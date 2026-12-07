@@ -1,0 +1,159 @@
+{
+  "development_only": true,
+  "formal_qualification": false,
+  "promotion_eligible": false,
+  "source_snapshot_sha256": "3ffee9f8a603594edb4407e7a1efda1da62d9e2c45527b9e1806da1ae2f8552a",
+  "base_sha256": "5dd2ca84c7b233aa6578b025c9259869f7e79391ce3236106a07fc9e56e261c8",
+  "profile": {
+    "path": "data/audit/v9/v9.9.3/gelu-distribution-c81.json",
+    "sha256": "2c669d1bfc23deaec24856b572bb955ceb9020cd46609d547f86302c95772388"
+  },
+  "microbenchmark": {
+    "path": "data/audit/v9/v9.9.3/gelu-saturation-c81.json",
+    "sha256": "eefa61365fd123b42002f8ca988eed69481db5847bec3b3b28027291d44d24ec"
+  },
+  "benchmark_source_sha256": "6cae567730cf3b2cd54c104d8a0002f0354f65e400500f54b6186be8af4d7f17",
+  "benchmark_source_difference": "After measurement changed only example profile initialization to equivalent struct literal to satisfy Clippy. Library source unchanged.",
+  "distribution": {
+    "f32": {
+      "distribution": {
+        "magnitude": [
+          0,
+          2419512,
+          3212616,
+          2659560,
+          1109102,
+          201936,
+          16711,
+          4245,
+          3181,
+          1809
+        ],
+        "negative_saturated": 3198,
+        "nonfinite": 0,
+        "positive_saturated": 6037,
+        "saturation_mismatches": 0,
+        "total": 9628672
+      },
+      "saturation_fraction": 0.0009591146110283952,
+      "output_sha256": "acac2dd48bc1a5eacd7a67478eb6a93db247935d6f73fa5d2050d080e05fcaa7"
+    },
+    "int8": {
+      "distribution": {
+        "magnitude": [
+          0,
+          2419512,
+          3212619,
+          2659557,
+          1109099,
+          201939,
+          16711,
+          4245,
+          3181,
+          1809
+        ],
+        "negative_saturated": 3198,
+        "nonfinite": 0,
+        "positive_saturated": 6037,
+        "saturation_mismatches": 0,
+        "total": 9628672
+      },
+      "saturation_fraction": 0.0009591146110283952,
+      "output_sha256": "5cb8ffaeada76625b01668ec6cb132cfabd8665b161369c272ce8cecf88a5a93"
+    }
+  },
+  "microbenchmark_metrics": {
+    "parity_cases": 13582923,
+    "rows": [
+      {
+        "saturation_permille": 0,
+        "baseline_ns": 22.736375,
+        "candidate_ns": 25.245708,
+        "speedup": 0.9006035798243408
+      },
+      {
+        "saturation_permille": 1,
+        "baseline_ns": 22.129,
+        "candidate_ns": 27.595375,
+        "speedup": 0.8019097403097439
+      },
+      {
+        "saturation_permille": 10,
+        "baseline_ns": 24.273667,
+        "candidate_ns": 30.76525,
+        "speedup": 0.788996253890347
+      },
+      {
+        "saturation_permille": 100,
+        "baseline_ns": 21.200833,
+        "candidate_ns": 24.560792,
+        "speedup": 0.8631982633133329
+      },
+      {
+        "saturation_permille": 500,
+        "baseline_ns": 25.957667,
+        "candidate_ns": 21.975417,
+        "speedup": 1.181213853643824
+      },
+      {
+        "saturation_permille": 1000,
+        "baseline_ns": 7.073458,
+        "candidate_ns": 7.069875,
+        "speedup": 1.000506798210718
+      }
+    ]
+  },
+  "checks": {
+    "models_no_default": 235,
+    "models_research": 257,
+    "python": 177,
+    "new_rust_tests": 1,
+    "new_python_tests": 3,
+    "standalone_parity_cases": 13582923,
+    "strict_clippy": true,
+    "fmt": true,
+    "diff_check": true
+  },
+  "c80_workspace": {
+    "completed_targets": 122,
+    "passed": 987,
+    "failed": 0,
+    "ignored": 1,
+    "complete_log": true,
+    "exit_status_not_retrieved": true,
+    "log_sha256": "8affd55c37a6268de1f8fbd8d8f8c9560dca85dbac0bbaca1a2a37f8b601a89d",
+    "source_snapshot_sha256": "cb32696eec312d2139d2b93df705b7fa9ea1f86187466c20193b59fca866b4a1"
+  },
+  "modified_sources": [
+    {
+      "path": "crates/alr-models/src/semantic_v95.rs",
+      "sha256": "4314be27bd36bc0aba62eb727b9a7df1c1c28c36f37570123c4c18d48693f24e"
+    },
+    {
+      "path": "crates/alr-models/examples/encoder_profile_c77.rs",
+      "sha256": "b2c3c83819843b50b97948e237eac5e0b2b940898556b2463c192a4ddb955594"
+    },
+    {
+      "path": "scripts/research/c81_gelu_saturation.rs",
+      "sha256": "04211751c185166f8da5dbc14691600a5495197e2bf22a9d7c08413c8634f30c"
+    },
+    {
+      "path": "scripts/v9_9_3_gelu_diagnostics_c81.py",
+      "sha256": "aadcc67e254cd0c38e682d7c6ad5294ec93f8e86d4331a20d097351c0f13d1b4"
+    },
+    {
+      "path": "tests/test_v9_9_3_gelu_diagnostics_c81.py",
+      "sha256": "7d06c7e2adacf2f1a076ffda00dd04794d190c4816901c3f2670db837d510384"
+    }
+  ],
+  "limitations": [
+    "Aggregate FFN inputs from 600 encodes per memory mode on fixed development pairs, not production activation distribution.",
+    "Standalone synthetic mixes, seven alternating batches per mix; no actual activation values retained.",
+    "Nonfinite parity permits NaN payload differences; finite outputs including signed zero compared bitwise.",
+    "Distribution collection overhead is not a latency measurement. Candidate remains research only.",
+    "No production shortcut integrated; synthetic microbenchmark is not representative latency of actual frozen activations.",
+    "C80 complete regression log verified; original process exit status not retrieved. C81 full workspace not rerun.",
+    "No new learned weights or semantic quality gains; D06/D07, independent exclusion, publisher training approval and formal 32-gate qualification pending."
+  ],
+  "decision": "RETAIN_C81_ACTIVATION_DIAGNOSTICS_REJECT_SATURATION_SHORTCUT_KEEP_ORIGINAL_FROZEN_MODEL"
+}

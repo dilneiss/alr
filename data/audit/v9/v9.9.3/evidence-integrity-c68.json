@@ -1,0 +1,73 @@
+{
+  "base_sha256": "5dd2ca84c7b233aa6578b025c9259869f7e79391ce3236106a07fc9e56e261c8",
+  "checks": {
+    "capability_governance_suite": {
+      "passed": 4,
+      "total": 4
+    },
+    "cargo_fmt_check": true,
+    "continual_security_suite": {
+      "passed": 3,
+      "total": 3
+    },
+    "evidence_unit_suite": {
+      "passed": 5,
+      "total": 5
+    },
+    "git_diff_check": true,
+    "new_integration_tests": {
+      "passed": 2,
+      "total": 2
+    },
+    "new_unit_tests": {
+      "passed": 3,
+      "total": 3
+    },
+    "python_v9_9_3": {
+      "passed": 162,
+      "total": 162
+    },
+    "restore_consistency_suite": {
+      "passed": 12,
+      "total": 12
+    },
+    "strict_targeted_clippy": true
+  },
+  "decision": "RETAIN_C68_EVIDENCE_INTEGRITY_KEEP_ORIGINAL_FROZEN_MODEL",
+  "development_only": true,
+  "fixes": [
+    "Checked integer additions and consistent finite bounded count-derived metrics before accepting submitted or stored evidence.",
+    "Recompute and verify evidence digests on persisted registry load and write; enable serde_json float_roundtrip feature to preserve exact floating-point parsing.",
+    "Recheck current policy digest, minimum samples, accuracy, FAR, trusted dataset identity/split and actual dataset digest before promotion, rollback and active restore.",
+    "Recheck signed evidence mode, original bundle bindings, evaluator identity/revision and HMAC under current key.",
+    "Completed unsuccessful revalidation removes activation eligibility and prior rollback pointer, preserving replay ledger history."
+  ],
+  "formal_qualification": false,
+  "limitations": [
+    "Registry self-digests are not cryptographic authentication of persisted state; filesystem ownership remains trusted.",
+    "Current dataset hashing still reads the entire file and is not race-free. No continuous revalidation of already-served snapshots.",
+    "Strict restoration requires current dataset trust/configuration and exact evidence digest; legacy rounded evidence or dynamically registered datasets missing from startup config may require operator migration/revalidation. No automatic digest repair.",
+    "New failed-revalidation demotion branch not independently tested end-to-end; signed key rotation tested at unit level, not via full REST.",
+    "Only targeted Windows suites run; no full workspace, Linux/release benchmarks, 32-gate qualification or independent D06/D07. Publisher approval remains blocked."
+  ],
+  "modified_sources": [
+    {
+      "path": "crates/alr-serving/Cargo.toml",
+      "sha256": "dd32c2e64dfffec06f785860ae90284f9efd172af8b1d72fd4f3cacde134851d"
+    },
+    {
+      "path": "crates/alr-serving/src/evidence.rs",
+      "sha256": "9a0664e98d2db52e383d5e48ef3b9f405bcaabe162a95ed8efea97718d26cbda"
+    },
+    {
+      "path": "crates/alr-serving/src/artifacts.rs",
+      "sha256": "9f547b5a35be4369f3dfc8c5e15f2608dcea9251bad78fe09d4d3a54c6374d06"
+    },
+    {
+      "path": "crates/alr-serving/tests/v8_9_restore_and_consistency_tests.rs",
+      "sha256": "79d02505fdbd47d39b4305c25bdbb763aee6e77bd42d7b795ecb7afc31020367"
+    }
+  ],
+  "promotion_eligible": false,
+  "source_snapshot_sha256": "8d086b4bc7abf4b61016dd0ed30730e6e843cdfe63e024c40155ca4c2dfbd9f3"
+}

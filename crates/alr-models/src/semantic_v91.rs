@@ -2763,12 +2763,7 @@ pub fn train_semantic_model_v91(
         v95: None,
     };
 
-    let model = SemanticCompilerModel {
-        spec,
-        vocab_q,
-        subword_q,
-        vocab_lookup,
-    };
+    let model = SemanticCompilerModel::from_parts(spec, vocab_q, subword_q, vocab_lookup);
     model.validate()?;
     Ok(model)
 }

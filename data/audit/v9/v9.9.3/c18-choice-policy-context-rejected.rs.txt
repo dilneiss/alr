@@ -1,0 +1,233 @@
+//! Research context ordering for Choice's finite semantic token window.
+//!
+//! Policy applicability is a retrieval signal, never an authorization or a
+//! replacement for the trained choice acceptance gate. Unresolved rules remain
+//! in the evidence inventory; only their position in an overflowing context
+//! changes. No condition is considered true merely because a rule mentions it.
+use crate::noul_evidence::{analyze, has_normative_condition};
+use crate::noul_v93::{fold_ascii_lower, split_clauses, tokenize_folded_words};
+
+pub(crate) struct ContextRecord<'a> {
+    pub text: &'a str,
+    pub subject: Option<&'a str>,
+    pub policy: bool,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Applicability {
+    Supported,
+    Opposed,
+    Unknown,
+}
+
+/// Recognize a single, explicit consequence-when-condition rule. Do not split
+/// compound antecedents or guess missing subjects, thresholds or alternatives.
+fn antecedent(text: &str) -> Option<String> {
+    if !has_normative_condition(text)
+        || text.contains([
+            '"', '\'', '\u{201c}', '\u{201d}', '\u{00ab}', '\u{00bb}', '\n', ';', ',', '?', '!',
+        ])
+    {
+        return None;
+    }
+    let words: Vec<_> = text
+        .trim()
+        .trim_end_matches('.')
+        .split_whitespace()
+        .collect();
+    let markers: Vec<_> = words
+        .iter()
+        .enumerate()
+        .filter(|(_, w)| {
+            matches!(
+                fold_ascii_lower(w).as_str(),
+                "when" | "whenever" | "if" | "quando" | "se" | "caso"
+            )
+        })
+        .map(|(i, _)| i)
+        .collect();
+    if markers.len() != 1 {
+        return None;
+    }
+    let i = markers[0];
+    if i < 2 || words.len().saturating_sub(i + 1) < 3 || words.len().saturating_sub(i + 1) > 24 {
+        return None;
+    }
+    let condition = words[i + 1..].join(" ");
+    if condition.contains('.')
+        || tokenize_folded_words(&condition).iter().any(|w| {
+            matches!(
+                w.as_str(),
+                "and" | "or" | "unless" | "except" | "e" | "ou" | "exceto" | "otherwise" | "senao"
+            )
+        })
+    {
+        return None;
+    }
+    Some(condition)
+}
+
+fn rule_record(record: &ContextRecord<'_>) -> bool {
+    has_normative_condition(record.text)
+}
+
+fn applicability(rule: &ContextRecord<'_>, records: &[ContextRecord<'_>]) -> Applicability {
+    let Some(condition) = antecedent(rule.text) else {
+        return Applicability::Unknown;
+    };
+    // Scope must be explicit; do not join facts from two different subjects.
+    let Some(subject) = rule.subject.filter(|s| !s.is_empty()) else {
+        return Applicability::Unknown;
+    };
+    let condition_words = tokenize_folded_words(&condition);
+    let mut support = false;
+    let mut opposed = false;
+    for record in records {
+        if record.policy || rule_record(record) || record.subject != Some(subject) {
+            continue;
+        }
+        let clauses = split_clauses(record.text);
+        // Exact contiguous assertion is intentionally narrower than a lexical
+        // overlap. Do not treat a report, hedge or temporal update as proof.
+        if clauses.len() != 1
+            || !clauses[0].is_factual
+            || clauses[0].superseded
+            || clauses[0].temporal_tag == "past"
+            || record
+                .text
+                .contains(['"', '\u{201c}', '\u{201d}', '\u{00ab}', '\u{00bb}'])
+        {
+            continue;
+        }
+        let evidence = analyze(record.text, &condition);
+        let actual = tokenize_folded_words(record.text);
+        if evidence.coverage < 1.0 {
+            continue;
+        }
+        match evidence.outcome().0 {
+            "affirmative" if actual == condition_words => support = true,
+            // Opposed is a conservative retrieval hint, not a verdict. It
+            // requires complete coverage and an explicit contrary relation.
+            "negative" => opposed = true,
+            "conflicting" => {
+                support = true;
+                opposed = true;
+            }
+            _ => {}
+        }
+    }
+    match (support, opposed) {
+        (true, false) => Applicability::Supported,
+        (false, true) => Applicability::Opposed,
+        _ => Applicability::Unknown,
+    }
+}
+
+/// Stable ordering only when the current neural context overflows. Facts and
+/// supported rules retain their relative order. Unknown/opposed rules move
+/// behind them, without deleting records or editing their original excerpts.
+pub(crate) fn semantic_context(
+    records: &[ContextRecord<'_>],
+    budget: usize,
+    count_tokens: impl Fn(&str) -> usize,
+) -> String {
+    let original = records
+        .iter()
+        .map(|r| r.text)
+        .collect::<Vec<_>>()
+        .join(". ");
+    if count_tokens(&original) <= budget
+        || !records.iter().any(rule_record)
+        || !records.iter().any(|r| !r.policy && !rule_record(r))
+    {
+        return original;
+    }
+    let (primary, deferred): (Vec<_>, Vec<_>) = records
+        .iter()
+        .partition(|r| !rule_record(r) || applicability(r, records) == Applicability::Supported);
+    primary
+        .into_iter()
+        .chain(deferred)
+        .map(|r| r.text)
+        .collect::<Vec<_>>()
+        .join(". ")
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    fn record(text: &str, policy: bool) -> ContextRecord<'_> {
+        ContextRecord {
+            text,
+            policy,
+            subject: Some("pump-17"),
+        }
+    }
+
+    #[test]
+    fn applicability_does_not_follow_from_rule_mentions_or_missing_facts() {
+        let rule = record(
+            "The manual requires inspection when the pump is leaking.",
+            true,
+        );
+        assert_eq!(
+            applicability(&rule, &[record(rule.text, true)]),
+            Applicability::Unknown
+        );
+        assert_eq!(
+            applicability(&rule, &[record("The pump is leaking.", false)]),
+            Applicability::Supported
+        );
+        assert_eq!(
+            applicability(&rule, &[record("The pump is not leaking.", false)]),
+            Applicability::Opposed
+        );
+        assert_eq!(
+            applicability(
+                &rule,
+                &[
+                    record("The pump is leaking.", false),
+                    record("The pump is not leaking.", false)
+                ]
+            ),
+            Applicability::Unknown
+        );
+        let mut other = record("The pump is leaking.", false);
+        other.subject = Some("pump-29");
+        assert_eq!(applicability(&rule, &[other]), Applicability::Unknown);
+        assert_eq!(
+            applicability(&rule, &[record("Maybe the pump is leaking.", false)]),
+            Applicability::Unknown
+        );
+    }
+
+    #[test]
+    fn only_overflowing_context_defers_unconfirmed_rules() {
+        let rule = "The manual requires inspection when the pump is leaking.";
+        let fact = "The pump operates normally.";
+        let records = [record(rule, true), record(fact, false)];
+        let count = |s: &str| s.split_whitespace().count();
+        assert_eq!(
+            semantic_context(&records, 128, count),
+            format!("{rule}. {fact}")
+        );
+        assert_eq!(
+            semantic_context(&records, 4, count),
+            format!("{fact}. {rule}")
+        );
+        let confirmed = "The pump is leaking.";
+        assert_eq!(
+            semantic_context(&[record(rule, true), record(confirmed, false)], 4, count),
+            format!("{rule}. {confirmed}")
+        );
+        let pt = "O manual exige inspeção quando a bomba está vazando.";
+        assert_eq!(
+            applicability(&record(pt, true), &[record("A bomba está vazando.", false)]),
+            Applicability::Supported
+        );
+        assert!(antecedent(
+            "The manual requires inspection when the pump leaks or the seal breaks."
+        )
+        .is_none());
+    }
+}

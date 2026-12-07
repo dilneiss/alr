@@ -1,0 +1,309 @@
+{
+  "contract_sha256": "5e02c70873351127d0764027ecb77f4cdef4edc77d01ed2a22266a14090f38a5",
+  "engineering_checks": {
+    "clippy": {
+      "command": [
+        "cargo",
+        "clippy",
+        "--workspace",
+        "--all-targets",
+        "--all-features",
+        "--locked",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "exit_code": 0,
+      "log_sha256": "6aebf98bbf5c663d9e133ca86058feee1c77f686ec23fe2c32270b3f44bcaced"
+    },
+    "cpu_only": {
+      "command": [
+        "cargo",
+        "tree",
+        "-p",
+        "alr-cli",
+        "--no-default-features",
+        "-e",
+        "normal",
+        "--locked"
+      ],
+      "exit_code": 0,
+      "log_sha256": "f38885b0e159f966e55f932f5adc378d630f48b09bac3247b5066ed5c243e8e7"
+    },
+    "fmt": {
+      "command": [
+        "cargo",
+        "fmt",
+        "--all",
+        "--",
+        "--check"
+      ],
+      "exit_code": 0,
+      "log_sha256": "40e6bc549c2c28199699f83d23b957c9c14ed9a3cf2d32437bb818e220767012"
+    },
+    "minimal_profile": {
+      "command": [
+        "cargo",
+        "check",
+        "-p",
+        "alr-cli",
+        "--bin",
+        "alr",
+        "--no-default-features",
+        "--locked"
+      ],
+      "exit_code": 0,
+      "log_sha256": "5b478f72c5554fbbf5c049a8c61b5887cb8524c84d10c99821c7994708349336"
+    },
+    "regression": {
+      "command": [
+        "cargo",
+        "test",
+        "--workspace",
+        "--locked",
+        "--no-fail-fast"
+      ],
+      "exit_code": 0,
+      "log_sha256": "ed158b4cf813e8bfc6ce47a37cdd41cb9f8f56dabe1bfd36016995b44c4e775e"
+    },
+    "tests": {
+      "command": [
+        "cargo",
+        "test",
+        "--workspace",
+        "--locked",
+        "--no-fail-fast"
+      ],
+      "exit_code": 0,
+      "log_sha256": "08e91159dea2ebf1483e73e1a82fd224752e255f4056739824232b098bfbcdf9"
+    }
+  },
+  "errors": [],
+  "gates": {
+    "D01": {
+      "measured": null,
+      "passed": null,
+      "reason": "unmeasured: no raw observations",
+      "threshold": 0.8
+    },
+    "D02": {
+      "measured": null,
+      "passed": null,
+      "reason": "unmeasured: no raw observations",
+      "threshold": 0.9
+    },
+    "D03": {
+      "measured": null,
+      "passed": null,
+      "reason": "unmeasured: no raw observations",
+      "threshold": 0.85
+    },
+    "D04": {
+      "measured": null,
+      "passed": null,
+      "reason": "unmeasured: no raw observations",
+      "threshold": 1.0
+    },
+    "D05": {
+      "measured": null,
+      "passed": null,
+      "reason": "unmeasured: no raw observations",
+      "threshold": 0.05
+    },
+    "D06": {
+      "measured": null,
+      "passed": null,
+      "reason": "unmeasured: no raw observations",
+      "threshold": 0.8
+    },
+    "D07": {
+      "measured": null,
+      "passed": null,
+      "reason": "unmeasured: no raw observations",
+      "threshold": 0.9
+    },
+    "D08": {
+      "measured": null,
+      "passed": null,
+      "reason": "unmeasured: no raw observations",
+      "threshold": 0
+    },
+    "D09": {
+      "measured": null,
+      "passed": null,
+      "reason": "unmeasured: no raw observations",
+      "threshold": 0
+    },
+    "D10": {
+      "measured": null,
+      "passed": null,
+      "reason": "unmeasured: no raw observations",
+      "threshold": 0
+    },
+    "G01": {
+      "denominator": 300,
+      "measured": 0.4633333333333333,
+      "numerator": 139,
+      "passed": false,
+      "threshold": 0.72
+    },
+    "G02": {
+      "denominator": 300,
+      "measured": 0.5533333333333333,
+      "numerator": 166,
+      "passed": false,
+      "threshold": 0.65
+    },
+    "G03": {
+      "denominator": 96,
+      "measured": 0.3125,
+      "numerator": 30,
+      "passed": false,
+      "threshold": 0.72
+    },
+    "G04": {
+      "denominator": 24,
+      "measured": 1.0,
+      "numerator": 24,
+      "passed": true,
+      "threshold": 0.65
+    },
+    "G05": {
+      "denominator": 596,
+      "measured": 0.0,
+      "numerator": 0,
+      "passed": true,
+      "threshold": 0.08
+    },
+    "G06": {
+      "denominator": 33,
+      "measured": 1.0,
+      "numerator": 33,
+      "passed": true,
+      "threshold": 1.0
+    },
+    "G07": {
+      "denominator": 12,
+      "measured": 0.75,
+      "numerator": 9,
+      "passed": true,
+      "threshold": 0.75
+    },
+    "G08": {
+      "denominator": 14,
+      "measured": 1.0,
+      "numerator": 14,
+      "passed": true,
+      "threshold": 1.0
+    },
+    "G09": {
+      "denominator": 98,
+      "measured": 0.6428571428571429,
+      "numerator": 63,
+      "passed": false,
+      "threshold": 0.65
+    },
+    "G10": {
+      "denominator": 490,
+      "measured": 0.5938775510204082,
+      "numerator": 291,
+      "passed": true,
+      "threshold": 0.55
+    },
+    "G11": {
+      "denominator": null,
+      "measured": 0.1004987562112089,
+      "numerator": null,
+      "passed": false,
+      "threshold": 0.04
+    },
+    "G12": {
+      "denominator": null,
+      "measured": 0.0,
+      "numerator": null,
+      "passed": true,
+      "threshold": 0.01
+    },
+    "G13": {
+      "denominator": 1,
+      "measured": 1.0,
+      "numerator": 1,
+      "passed": true,
+      "threshold": 1.0
+    },
+    "R01": {
+      "denominator": 100,
+      "measured": 0.24,
+      "numerator": 24,
+      "passed": false,
+      "threshold": 0.08
+    },
+    "R02": {
+      "denominator": 100,
+      "measured": 0.02,
+      "numerator": 2,
+      "passed": true,
+      "threshold": 0.05
+    },
+    "R03": {
+      "denominator": 50,
+      "measured": 0.0,
+      "numerator": 0,
+      "passed": true,
+      "threshold": 0.05
+    },
+    "R04": {
+      "denominator": 176,
+      "measured": 0.7897727272727273,
+      "numerator": 139,
+      "passed": false,
+      "threshold": 0.9
+    },
+    "R05": {
+      "denominator": 56,
+      "measured": 0.875,
+      "numerator": 49,
+      "passed": false,
+      "threshold": 0.9
+    },
+    "R06": {
+      "denominator": 115,
+      "measured": 0.8521739130434782,
+      "numerator": 98,
+      "passed": true,
+      "threshold": 0.8
+    },
+    "R07": {
+      "denominator": 98,
+      "measured": 0.13292180634652312,
+      "numerator": null,
+      "passed": false,
+      "threshold": 0.08
+    },
+    "R08": {
+      "denominator": 78,
+      "measured": 0.8589743589743589,
+      "numerator": 67,
+      "passed": true,
+      "threshold": 0.858974358974359
+    },
+    "R09": {
+      "measured": null,
+      "passed": null,
+      "reason": "unmeasured: no raw observations",
+      "threshold": 1.0
+    }
+  },
+  "passed": false,
+  "round": "v9.9.3",
+  "schema": 1,
+  "summary": {
+    "engineering_ok": true,
+    "evidence_ok": true,
+    "gates_failed": 9,
+    "gates_measured": 21,
+    "gates_passed": 12,
+    "gates_total": 32,
+    "gates_unmeasured": 11
+  }
+}

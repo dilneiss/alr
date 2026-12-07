@@ -1,0 +1,105 @@
+{
+  "development_only": true,
+  "formal_qualification": false,
+  "promotion_eligible": false,
+  "input_sha256": {
+    "base": "5dd2ca84c7b233aa6578b025c9259869f7e79391ce3236106a07fc9e56e261c8",
+    "bundle": "9d02ed93d044718a4237f2c6334bd09e3281dca6367208294d5bdde5f604d197",
+    "kit": "b4027eb38a398803311ffa483364b200b4f539bccb57ad7f13425df0e8cfd7bc"
+  },
+  "auxiliary_sha256": {
+    "v9_5_sp_vocab_24576.json": "dfcf769d885c6fd16530a471e7ab8006281a89826c487709ea6b0fb8dd9f3d1c",
+    "v9_5_e5_subword_init.npz": "3b8f8cd7c1278b8b75e03ee5ef1a199dda97c2462c5312fa0f96071ae4cb2dfb"
+  },
+  "trainer_sha256": "2299cf49f8478605325c6099ad02889db5c93502a9a174264f2ca88290278998",
+  "inventory_sha256": "47b8cc6921e9ea0363b56b1954b162285dbad2591a629263c06e8bad53489171",
+  "candidate_sha256": "2c59f8ceeba761f28879ab5b70c53056f277b13812644e5ed641069c14d22735",
+  "candidate_bytes": 9818410,
+  "steps": 400,
+  "seed": 104,
+  "limit_per_pool": 128,
+  "frozen_pairs": 19332,
+  "pooled_cache_max_abs_error": 2.2934749722480774e-05,
+  "before": {
+    "train:intent": {
+      "rows": 256,
+      "correct": 252,
+      "gold_shortlisted": 256,
+      "mean_k_excess": 0.6591672301292419
+    },
+    "train:kit": {
+      "rows": 295,
+      "correct": 108,
+      "gold_shortlisted": 295,
+      "mean_k_excess": 0.10266505181789398
+    },
+    "train:missing": {
+      "rows": 256,
+      "correct": null,
+      "gold_shortlisted": null,
+      "mean_k_excess": 0.4907016158103943
+    },
+    "holdout:intent": {
+      "rows": 256,
+      "correct": 253,
+      "gold_shortlisted": 256,
+      "mean_k_excess": 0.44307971000671387
+    },
+    "holdout:kit": {
+      "rows": 73,
+      "correct": 31,
+      "gold_shortlisted": 73,
+      "mean_k_excess": 0.0834321528673172
+    },
+    "holdout:missing": {
+      "rows": 256,
+      "correct": null,
+      "gold_shortlisted": null,
+      "mean_k_excess": 0.26100239157676697
+    }
+  },
+  "after_quantized": {
+    "train:intent": {
+      "rows": 256,
+      "correct": 256,
+      "gold_shortlisted": 256,
+      "mean_k_excess": 0.6810824871063232
+    },
+    "train:kit": {
+      "rows": 295,
+      "correct": 250,
+      "gold_shortlisted": 295,
+      "mean_k_excess": 0.15288931131362915
+    },
+    "train:missing": {
+      "rows": 256,
+      "correct": null,
+      "gold_shortlisted": null,
+      "mean_k_excess": 0.49427080154418945
+    },
+    "holdout:intent": {
+      "rows": 256,
+      "correct": 254,
+      "gold_shortlisted": 256,
+      "mean_k_excess": 0.4451890289783478
+    },
+    "holdout:kit": {
+      "rows": 73,
+      "correct": 33,
+      "gold_shortlisted": 73,
+      "mean_k_excess": 0.12690383195877075
+    },
+    "holdout:missing": {
+      "rows": 256,
+      "correct": null,
+      "gold_shortlisted": null,
+      "mean_k_excess": 0.2650107741355896
+    }
+  },
+  "limitations": [
+    "Torch surrogate omits structural negation penalties; exact Rust ranking and acceptance must be evaluated separately.",
+    "Replay protects only the probability-derived acceptance feature; other features can change with winner identity.",
+    "Gold-removed intent groups are derived negatives, not independently reviewed OOD examples.",
+    "Class and family holdouts are within legacy development data, not independent qualification."
+  ]
+}

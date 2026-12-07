@@ -230,6 +230,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         latest_continual_generation: 0,
         revoked_continual_digests: BTreeSet::new(),
         revoked_continual_ids: BTreeSet::new(),
+        dataset_inventory_sha256: None,
         updated_at: "2026-11-29T00:00:00Z".to_string(),
         updated_by: "admin".to_string(),
         checkpoint_sha256: "d".repeat(64),

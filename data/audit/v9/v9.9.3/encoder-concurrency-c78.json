@@ -1,0 +1,255 @@
+{
+  "development_only": true,
+  "formal_qualification": false,
+  "promotion_eligible": false,
+  "training_performed": false,
+  "source_snapshot_sha256": "ac8df8e5dc5ef3a0b333332271da885ff1aeed87782049d308d28667922a0dbf",
+  "base_sha256": "5dd2ca84c7b233aa6578b025c9259869f7e79391ce3236106a07fc9e56e261c8",
+  "binary_sha256": "37221de5e086e6ce2a5bbea2f3c83766ebe42c9e5db04309fa97aab3710ecf14",
+  "binary_bytes": 1192960,
+  "profile": "release",
+  "script_sha256": "d500717e83c4eaa37225a64874bfd3a7261b38b1260e018dc63ec282a94bb69e",
+  "host": "Windows-10-10.0.26300-SP0",
+  "logical_cpus": 20,
+  "modes": {
+    "f32": {
+      "action_authorized": false,
+      "candidate_sha256": "5dd2ca84c7b233aa6578b025c9259869f7e79391ce3236106a07fc9e56e261c8",
+      "fixture_sha256": "d9c41214f2f783d756aef0a2adb0305adf6ea5123b8d09403b0d6b955b39677a",
+      "formal_qualification": false,
+      "isolation": {
+        "entries": 4,
+        "hit_rate": 0.5,
+        "hits": 4,
+        "misses": 4
+      },
+      "matrix_bytes": 5357568,
+      "mode": "f32",
+      "research_only": true,
+      "rows": [
+        {
+          "cache": {
+            "entries": 0,
+            "hit_rate": 0.0,
+            "hits": 0,
+            "misses": 0
+          },
+          "clients": 1,
+          "p50_ms": 3.1077000000000004,
+          "p95_ms": 6.6406,
+          "p99_ms": 17.9705,
+          "phase": "uncached",
+          "requests": 192,
+          "verified": 192,
+          "wall_rps_including_verification": 269.69496656484745
+        },
+        {
+          "cache": {
+            "entries": 96,
+            "hit_rate": 1.0,
+            "hits": 768,
+            "misses": 0
+          },
+          "clients": 1,
+          "p50_ms": 0.08610000000000001,
+          "p95_ms": 0.21780000000000002,
+          "p99_ms": 0.2837,
+          "phase": "hot_scoped",
+          "requests": 384,
+          "verified": 384,
+          "wall_rps_including_verification": 8043.771523373022
+        },
+        {
+          "cache": {
+            "entries": 0,
+            "hit_rate": 0.0,
+            "hits": 0,
+            "misses": 0
+          },
+          "clients": 8,
+          "p50_ms": 2.7070000000000003,
+          "p95_ms": 6.0055000000000005,
+          "p99_ms": 9.5595,
+          "phase": "uncached",
+          "requests": 192,
+          "verified": 192,
+          "wall_rps_including_verification": 2259.1584164240817
+        },
+        {
+          "cache": {
+            "entries": 96,
+            "hit_rate": 1.0,
+            "hits": 768,
+            "misses": 0
+          },
+          "clients": 8,
+          "p50_ms": 0.15990000000000001,
+          "p95_ms": 0.2223,
+          "p99_ms": 0.3143,
+          "phase": "hot_scoped",
+          "requests": 384,
+          "verified": 384,
+          "wall_rps_including_verification": 26822.010812623106
+        },
+        {
+          "cache": {
+            "entries": 0,
+            "hit_rate": 0.0,
+            "hits": 0,
+            "misses": 0
+          },
+          "clients": 32,
+          "p50_ms": 3.2456,
+          "p95_ms": 50.5237,
+          "p99_ms": 69.6209,
+          "phase": "uncached",
+          "requests": 192,
+          "verified": 192,
+          "wall_rps_including_verification": 1677.336389812977
+        },
+        {
+          "cache": {
+            "entries": 96,
+            "hit_rate": 1.0,
+            "hits": 768,
+            "misses": 0
+          },
+          "clients": 32,
+          "p50_ms": 0.0997,
+          "p95_ms": 0.5011,
+          "p99_ms": 3.0427,
+          "phase": "hot_scoped",
+          "requests": 384,
+          "verified": 384,
+          "wall_rps_including_verification": 30871.393312805998
+        }
+      ],
+      "source_snapshot": "ac8df8e5dc5ef3a0b333332271da885ff1aeed87782049d308d28667922a0dbf",
+      "peak_working_set_bytes": 31322112,
+      "response_sha256": "49dce3f5a3edeee772dc332798d1a13a701d6cb0007ea1b6934e41ea382c7029"
+    },
+    "int8": {
+      "action_authorized": false,
+      "candidate_sha256": "5dd2ca84c7b233aa6578b025c9259869f7e79391ce3236106a07fc9e56e261c8",
+      "fixture_sha256": "d9c41214f2f783d756aef0a2adb0305adf6ea5123b8d09403b0d6b955b39677a",
+      "formal_qualification": false,
+      "isolation": {
+        "entries": 4,
+        "hit_rate": 0.5,
+        "hits": 4,
+        "misses": 4
+      },
+      "matrix_bytes": 0,
+      "mode": "int8",
+      "research_only": true,
+      "rows": [
+        {
+          "cache": {
+            "entries": 0,
+            "hit_rate": 0.0,
+            "hits": 0,
+            "misses": 0
+          },
+          "clients": 1,
+          "p50_ms": 3.8333,
+          "p95_ms": 4.96,
+          "p99_ms": 6.052700000000001,
+          "phase": "uncached",
+          "requests": 192,
+          "verified": 192,
+          "wall_rps_including_verification": 253.0775949087115
+        },
+        {
+          "cache": {
+            "entries": 96,
+            "hit_rate": 1.0,
+            "hits": 768,
+            "misses": 0
+          },
+          "clients": 1,
+          "p50_ms": 0.1071,
+          "p95_ms": 0.2222,
+          "p99_ms": 0.3042,
+          "phase": "hot_scoped",
+          "requests": 384,
+          "verified": 384,
+          "wall_rps_including_verification": 7122.427857595958
+        },
+        {
+          "cache": {
+            "entries": 0,
+            "hit_rate": 0.0,
+            "hits": 0,
+            "misses": 0
+          },
+          "clients": 8,
+          "p50_ms": 3.6317,
+          "p95_ms": 5.3799,
+          "p99_ms": 9.0466,
+          "phase": "uncached",
+          "requests": 192,
+          "verified": 192,
+          "wall_rps_including_verification": 1823.0813493080836
+        },
+        {
+          "cache": {
+            "entries": 96,
+            "hit_rate": 1.0,
+            "hits": 768,
+            "misses": 0
+          },
+          "clients": 8,
+          "p50_ms": 0.2285,
+          "p95_ms": 0.3169,
+          "p99_ms": 0.5138,
+          "phase": "hot_scoped",
+          "requests": 384,
+          "verified": 384,
+          "wall_rps_including_verification": 23331.69282368167
+        },
+        {
+          "cache": {
+            "entries": 0,
+            "hit_rate": 0.0,
+            "hits": 0,
+            "misses": 0
+          },
+          "clients": 32,
+          "p50_ms": 4.1261,
+          "p95_ms": 57.414,
+          "p99_ms": 79.5398,
+          "phase": "uncached",
+          "requests": 192,
+          "verified": 192,
+          "wall_rps_including_verification": 1534.6286558331476
+        },
+        {
+          "cache": {
+            "entries": 96,
+            "hit_rate": 1.0,
+            "hits": 768,
+            "misses": 0
+          },
+          "clients": 32,
+          "p50_ms": 0.24580000000000002,
+          "p95_ms": 0.4223,
+          "p99_ms": 1.6674,
+          "phase": "hot_scoped",
+          "requests": 384,
+          "verified": 384,
+          "wall_rps_including_verification": 17724.93122357416
+        }
+      ],
+      "source_snapshot": "ac8df8e5dc5ef3a0b333332271da885ff1aeed87782049d308d28667922a0dbf",
+      "peak_working_set_bytes": 30699520,
+      "response_sha256": "0df21e93f973b92131164c43a17e6e67167d413810b940420edca842f1fde0c4"
+    }
+  },
+  "total_verified": 3456,
+  "limitations": [
+    "Offline semantic encoder and factual relation only; no HTTP, runtime authorization or production serving.",
+    "12 repeated authored pairs in four synthetic cache scopes; uncached explicitly bypasses cache; hot prefilled. No cold concurrent insertion or sustained traffic test.",
+    "Latency excludes per-request digest verification, throughput includes it and thread creation. One host/run per mode; OS scheduling affects tail latency.",
+    "Peak process working set includes setup, cache and all phases. No accuracy or independent qualification claim."
+  ]
+}

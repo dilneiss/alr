@@ -1,0 +1,514 @@
+{
+  "development_only": true,
+  "formal_qualification": false,
+  "promotion_eligible": false,
+  "source_snapshot_sha256": "8055cb85b09163e179bca4c95553f364bc87c6ff0dfbbb1391b1009b9c3621c9",
+  "candidate_sha256": "5dd2ca84c7b233aa6578b025c9259869f7e79391ce3236106a07fc9e56e261c8",
+  "binary_sha256": "ca154ebc3ec7fcc917dfb621f14424755655e8f48d9a4f22a51589c01b4a8fb1",
+  "checks": {
+    "python_v9_9_3": 210,
+    "new_python_tests": 6,
+    "fresh_uncached_seeds": 5,
+    "staged_verification": true,
+    "tampered_g12_rejected": true,
+    "fmt": true,
+    "strict_workspace_clippy": true,
+    "full_staged_engineering_complete": false
+  },
+  "seeds": [
+    {
+      "seed": 101,
+      "capture": {
+        "path": "target/c96-fresh-seeds/seed101-eval.json",
+        "sha256": "b43e9ae634681962838f4b9d6b15f22cecb72707683de501f689bb0ad380337a"
+      },
+      "process_log": {
+        "path": "target/c96-fresh-seeds/seed101-process.log",
+        "sha256": "c372825a9e60797da608b35e061fef1aac9facad5c447fd5adf30756991d69ba"
+      },
+      "banking77": {
+        "correct_resolution": 0.2633333333333333,
+        "top1": 0.74,
+        "selective_accuracy": 0.8229166666666666,
+        "coverage": 0.32,
+        "missing_far": 0.13,
+        "outcomes": {
+          "accepted_wrong": 17,
+          "abstained_top1_wrong": 61,
+          "abstained_top1_correct": 143,
+          "accepted_correct": 79
+        }
+      },
+      "clinc150": {
+        "correct_resolution": 0.10333333333333333,
+        "top1": 0.55,
+        "selective_accuracy": 0.96875,
+        "coverage": 0.10666666666666667,
+        "missing_far": 0.01,
+        "outcomes": {
+          "abstained_top1_wrong": 134,
+          "accepted_wrong": 1,
+          "abstained_top1_correct": 134,
+          "accepted_correct": 31
+        }
+      },
+      "v96_unseen_transfer": {
+        "correct_resolution": 0.1875,
+        "top1": 0.6145833333333334,
+        "selective_accuracy": 1.0,
+        "coverage": 0.1875,
+        "missing_far": 0.0,
+        "outcomes": {
+          "abstained_top1_correct": 41,
+          "accepted_correct": 18,
+          "abstained_top1_wrong": 37
+        }
+      }
+    },
+    {
+      "seed": 102,
+      "capture": {
+        "path": "target/c96-fresh-seeds/seed102-eval.json",
+        "sha256": "59e9b7c7028190bc00184b84508f1f9caf9f4c84838c3d5ad02637a60d30a688"
+      },
+      "process_log": {
+        "path": "target/c96-fresh-seeds/seed102-process.log",
+        "sha256": "f8457a405e936d9f543490d8ffaa2be16bcd37ab370a4abc2e30da0484faf4b9"
+      },
+      "banking77": {
+        "correct_resolution": 0.31666666666666665,
+        "top1": 0.7266666666666667,
+        "selective_accuracy": 0.811965811965812,
+        "coverage": 0.39,
+        "missing_far": 0.12,
+        "outcomes": {
+          "accepted_wrong": 22,
+          "abstained_top1_wrong": 60,
+          "abstained_top1_correct": 123,
+          "accepted_correct": 95
+        }
+      },
+      "clinc150": {
+        "correct_resolution": 0.11333333333333333,
+        "top1": 0.5466666666666666,
+        "selective_accuracy": 0.9714285714285714,
+        "coverage": 0.11666666666666667,
+        "missing_far": 0.01,
+        "outcomes": {
+          "abstained_top1_wrong": 135,
+          "accepted_wrong": 1,
+          "abstained_top1_correct": 130,
+          "accepted_correct": 34
+        }
+      },
+      "v96_unseen_transfer": {
+        "correct_resolution": 0.20833333333333334,
+        "top1": 0.65625,
+        "selective_accuracy": 1.0,
+        "coverage": 0.20833333333333334,
+        "missing_far": 0.0,
+        "outcomes": {
+          "abstained_top1_correct": 43,
+          "accepted_correct": 20,
+          "abstained_top1_wrong": 33
+        }
+      }
+    },
+    {
+      "seed": 103,
+      "capture": {
+        "path": "target/c96-fresh-seeds/seed103-eval.json",
+        "sha256": "015bcf709c2ee43aeae6cb9fd319630791868f6c2494893d5fed2e5817f4cdf2"
+      },
+      "process_log": {
+        "path": "target/c96-fresh-seeds/seed103-process.log",
+        "sha256": "0689556b806515d1c464f680bd65c130e4b09475b685b2a033a8eb9d4b3a1368"
+      },
+      "banking77": {
+        "correct_resolution": 0.38333333333333336,
+        "top1": 0.7266666666666667,
+        "selective_accuracy": 0.8273381294964028,
+        "coverage": 0.4633333333333333,
+        "missing_far": 0.14,
+        "outcomes": {
+          "accepted_wrong": 24,
+          "abstained_top1_wrong": 58,
+          "abstained_top1_correct": 103,
+          "accepted_correct": 115
+        }
+      },
+      "clinc150": {
+        "correct_resolution": 0.14,
+        "top1": 0.5466666666666666,
+        "selective_accuracy": 0.9545454545454546,
+        "coverage": 0.14666666666666667,
+        "missing_far": 0.01,
+        "outcomes": {
+          "abstained_top1_wrong": 134,
+          "accepted_wrong": 2,
+          "accepted_correct": 42,
+          "abstained_top1_correct": 122
+        }
+      },
+      "v96_unseen_transfer": {
+        "correct_resolution": 0.23958333333333334,
+        "top1": 0.65625,
+        "selective_accuracy": 1.0,
+        "coverage": 0.23958333333333334,
+        "missing_far": 0.0,
+        "outcomes": {
+          "abstained_top1_correct": 40,
+          "accepted_correct": 23,
+          "abstained_top1_wrong": 33
+        }
+      }
+    },
+    {
+      "seed": 104,
+      "capture": {
+        "path": "target/c96-fresh-seeds/seed104-eval.json",
+        "sha256": "331ded6a6e19a63de8f7a6e346f78fb8416d49f8ba12d86a0cced79bc4b77d28"
+      },
+      "process_log": {
+        "path": "target/c96-fresh-seeds/seed104-process.log",
+        "sha256": "f7c5ec2dcf122c9bf0062ada114ed6526e2dab2e834960d46f728cb9e1ad2ef8"
+      },
+      "banking77": {
+        "correct_resolution": 0.4633333333333333,
+        "top1": 0.7233333333333334,
+        "selective_accuracy": 0.7897727272727273,
+        "coverage": 0.5866666666666667,
+        "missing_far": 0.24,
+        "outcomes": {
+          "accepted_wrong": 37,
+          "abstained_top1_wrong": 46,
+          "abstained_top1_correct": 78,
+          "accepted_correct": 139
+        }
+      },
+      "clinc150": {
+        "correct_resolution": 0.16333333333333333,
+        "top1": 0.5533333333333333,
+        "selective_accuracy": 0.875,
+        "coverage": 0.18666666666666668,
+        "missing_far": 0.02,
+        "outcomes": {
+          "abstained_top1_wrong": 127,
+          "accepted_wrong": 7,
+          "accepted_correct": 49,
+          "abstained_top1_correct": 117
+        }
+      },
+      "v96_unseen_transfer": {
+        "correct_resolution": 0.3125,
+        "top1": 0.65625,
+        "selective_accuracy": 0.9375,
+        "coverage": 0.3333333333333333,
+        "missing_far": 0.0,
+        "outcomes": {
+          "abstained_top1_correct": 33,
+          "accepted_correct": 30,
+          "abstained_top1_wrong": 31,
+          "accepted_wrong": 2
+        }
+      }
+    },
+    {
+      "seed": 105,
+      "capture": {
+        "path": "target/c96-fresh-seeds/seed105-eval.json",
+        "sha256": "2e8243904ae65f5a16b93d3041d12ca642a7206865fad0c725b245b997f63da2"
+      },
+      "process_log": {
+        "path": "target/c96-fresh-seeds/seed105-process.log",
+        "sha256": "95705768d9d37255e87c80cf7687917bed3bda4b7b6c48e0811d288dcb9cc051"
+      },
+      "banking77": {
+        "correct_resolution": 0.20666666666666667,
+        "top1": 0.7266666666666667,
+        "selective_accuracy": 0.9117647058823529,
+        "coverage": 0.22666666666666666,
+        "missing_far": 0.08,
+        "outcomes": {
+          "accepted_wrong": 6,
+          "abstained_top1_wrong": 76,
+          "abstained_top1_correct": 156,
+          "accepted_correct": 62
+        }
+      },
+      "clinc150": {
+        "correct_resolution": 0.08666666666666667,
+        "top1": 0.5433333333333333,
+        "selective_accuracy": 0.9629629629629629,
+        "coverage": 0.09,
+        "missing_far": 0.01,
+        "outcomes": {
+          "abstained_top1_wrong": 136,
+          "accepted_wrong": 1,
+          "abstained_top1_correct": 137,
+          "accepted_correct": 26
+        }
+      },
+      "v96_unseen_transfer": {
+        "correct_resolution": 0.09375,
+        "top1": 0.6458333333333334,
+        "selective_accuracy": 1.0,
+        "coverage": 0.09375,
+        "missing_far": 0.0,
+        "outcomes": {
+          "abstained_top1_correct": 53,
+          "accepted_correct": 9,
+          "abstained_top1_wrong": 34
+        }
+      }
+    }
+  ],
+  "continual": {
+    "path": "data/audit/v9/v9.9.3/continual-research-c96-seed104.json",
+    "sha256": "7d3b3d9b84ccb65f60c75368927c892109b2bad2ad7134b4fbb36a9d09a6125e"
+  },
+  "continual_process_log": {
+    "path": "target/c96-continual-process.log",
+    "sha256": "3189352b67ffb4f8ff3550a9ddddaf123143c315da228c68a4e697908f510348"
+  },
+  "verification": {
+    "path": "target/c96-continual-verification.json",
+    "sha256": "fd0aa0c1a6ca4d0c1a096d0a780637e97bc1566e6288e718a542ae360d5a12b0"
+  },
+  "summary": {
+    "engineering_ok": false,
+    "evidence_ok": true,
+    "gates_failed": 9,
+    "gates_measured": 21,
+    "gates_passed": 12,
+    "gates_total": 32,
+    "gates_unmeasured": 11
+  },
+  "gates": {
+    "D01": {
+      "measured": null,
+      "passed": null,
+      "reason": "unmeasured: no raw observations",
+      "threshold": 0.8
+    },
+    "D02": {
+      "measured": null,
+      "passed": null,
+      "reason": "unmeasured: no raw observations",
+      "threshold": 0.9
+    },
+    "D03": {
+      "measured": null,
+      "passed": null,
+      "reason": "unmeasured: no raw observations",
+      "threshold": 0.85
+    },
+    "D04": {
+      "measured": null,
+      "passed": null,
+      "reason": "unmeasured: no raw observations",
+      "threshold": 1.0
+    },
+    "D05": {
+      "measured": null,
+      "passed": null,
+      "reason": "unmeasured: no raw observations",
+      "threshold": 0.05
+    },
+    "D06": {
+      "measured": null,
+      "passed": null,
+      "reason": "unmeasured: no raw observations",
+      "threshold": 0.8
+    },
+    "D07": {
+      "measured": null,
+      "passed": null,
+      "reason": "unmeasured: no raw observations",
+      "threshold": 0.9
+    },
+    "D08": {
+      "measured": null,
+      "passed": null,
+      "reason": "unmeasured: no raw observations",
+      "threshold": 0
+    },
+    "D09": {
+      "measured": null,
+      "passed": null,
+      "reason": "unmeasured: no raw observations",
+      "threshold": 0
+    },
+    "D10": {
+      "measured": null,
+      "passed": null,
+      "reason": "unmeasured: no raw observations",
+      "threshold": 0
+    },
+    "G01": {
+      "denominator": 300,
+      "measured": 0.4633333333333333,
+      "numerator": 139,
+      "passed": false,
+      "threshold": 0.72
+    },
+    "G02": {
+      "denominator": 300,
+      "measured": 0.5533333333333333,
+      "numerator": 166,
+      "passed": false,
+      "threshold": 0.65
+    },
+    "G03": {
+      "denominator": 96,
+      "measured": 0.3125,
+      "numerator": 30,
+      "passed": false,
+      "threshold": 0.72
+    },
+    "G04": {
+      "denominator": 24,
+      "measured": 1.0,
+      "numerator": 24,
+      "passed": true,
+      "threshold": 0.65
+    },
+    "G05": {
+      "denominator": 596,
+      "measured": 0.0,
+      "numerator": 0,
+      "passed": true,
+      "threshold": 0.08
+    },
+    "G06": {
+      "denominator": 33,
+      "measured": 1.0,
+      "numerator": 33,
+      "passed": true,
+      "threshold": 1.0
+    },
+    "G07": {
+      "denominator": 12,
+      "measured": 0.75,
+      "numerator": 9,
+      "passed": true,
+      "threshold": 0.75
+    },
+    "G08": {
+      "denominator": 14,
+      "measured": 1.0,
+      "numerator": 14,
+      "passed": true,
+      "threshold": 1.0
+    },
+    "G09": {
+      "denominator": 98,
+      "measured": 0.6428571428571429,
+      "numerator": 63,
+      "passed": false,
+      "threshold": 0.65
+    },
+    "G10": {
+      "denominator": 490,
+      "measured": 0.5938775510204082,
+      "numerator": 291,
+      "passed": true,
+      "threshold": 0.55
+    },
+    "G11": {
+      "denominator": null,
+      "measured": 0.1004987562112089,
+      "numerator": null,
+      "passed": false,
+      "threshold": 0.04
+    },
+    "G12": {
+      "denominator": null,
+      "measured": 0.0,
+      "numerator": null,
+      "passed": true,
+      "threshold": 0.01
+    },
+    "G13": {
+      "denominator": 1,
+      "measured": 1.0,
+      "numerator": 1,
+      "passed": true,
+      "threshold": 1.0
+    },
+    "R01": {
+      "denominator": 100,
+      "measured": 0.24,
+      "numerator": 24,
+      "passed": false,
+      "threshold": 0.08
+    },
+    "R02": {
+      "denominator": 100,
+      "measured": 0.02,
+      "numerator": 2,
+      "passed": true,
+      "threshold": 0.05
+    },
+    "R03": {
+      "denominator": 50,
+      "measured": 0.0,
+      "numerator": 0,
+      "passed": true,
+      "threshold": 0.05
+    },
+    "R04": {
+      "denominator": 176,
+      "measured": 0.7897727272727273,
+      "numerator": 139,
+      "passed": false,
+      "threshold": 0.9
+    },
+    "R05": {
+      "denominator": 56,
+      "measured": 0.875,
+      "numerator": 49,
+      "passed": false,
+      "threshold": 0.9
+    },
+    "R06": {
+      "denominator": 115,
+      "measured": 0.8521739130434782,
+      "numerator": 98,
+      "passed": true,
+      "threshold": 0.8
+    },
+    "R07": {
+      "denominator": 98,
+      "measured": 0.13292180634652312,
+      "numerator": null,
+      "passed": false,
+      "threshold": 0.08
+    },
+    "R08": {
+      "denominator": 78,
+      "measured": 0.8589743589743589,
+      "numerator": 67,
+      "passed": true,
+      "threshold": 0.858974358974359
+    },
+    "R09": {
+      "measured": null,
+      "passed": null,
+      "reason": "unmeasured: no raw observations",
+      "threshold": 1.0
+    }
+  },
+  "diagnostics": {
+    "forgetting_max_drop": 0.0,
+    "restart_exact": 1.0,
+    "paired_cases": 1054,
+    "restart_decisions": 400
+  },
+  "limitations": [
+    "Research-profile evaluator; this is an isolated scientific verification, not a promoted qualification.",
+    "Canonical historical evidence unchanged; the new stage still requires complete engineering checks and remaining Decisions evidence.",
+    "Raw seed captures and staged logs are local under target; retain or regenerate before publication.",
+    "No learned HTTP transport or native release latency result in C96."
+  ]
+}

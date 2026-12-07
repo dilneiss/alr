@@ -1,0 +1,56 @@
+{
+  "development_only": true,
+  "formal_qualification": false,
+  "promotion_eligible": false,
+  "source_snapshot_sha256": "a2bb1d86fdf347747c3f5fce588eb5c0e75f71a458604b15e1593eac2de3b354",
+  "base_sha256": "5dd2ca84c7b233aa6578b025c9259869f7e79391ce3236106a07fc9e56e261c8",
+  "checks": {
+    "serving_library": 64,
+    "cpu_admission_integration": 1,
+    "restore_consistency": 16,
+    "semantic_runtime": 4,
+    "capability_governance": 4,
+    "continual_security": 6,
+    "python": 180,
+    "new_rust_tests": 1,
+    "extended_rust_tests": 1,
+    "strict_serving_clippy": true,
+    "fmt": true,
+    "diff_check": true
+  },
+  "c84_workspace": {
+    "completed_targets": 123,
+    "passed": 994,
+    "failed": 0,
+    "ignored": 1,
+    "complete_log": true,
+    "exit_status_not_retrieved": true,
+    "log_sha256": "ef7d868e4e50da0cdeb6103df96ab5dc0ce6d4b54a9539c4f040ad6882bafefa",
+    "source_snapshot_sha256": "8d28622f4dc23039b0ebab03a47153515082764655b9c85fa84060f5fb5a5908"
+  },
+  "modified_sources": [
+    {
+      "path": "crates/alr-serving/src/artifacts.rs",
+      "sha256": "73ddd1feecde9befb0ff8f2cfda4d0c15c39c22420c2c736d73ec3c2640e1e98"
+    },
+    {
+      "path": "crates/alr-serving/src/decisions.rs",
+      "sha256": "d215abdb2c003c3d277604ab92fbcfa4369172777f5af71122c3a2d86ddb561f"
+    },
+    {
+      "path": "crates/alr-serving/tests/v9_0_semantic_runtime_tests.rs",
+      "sha256": "271ff46379f5baa345b42e4948eef8c9e5a3da9005e855092a01b6a25d15a6bf"
+    },
+    {
+      "path": "crates/alr-serving/tests/v9_8_continual_security_tests.rs",
+      "sha256": "e94e63666823987e9dff0941ac732cc15a33f2480655928d9d7c5045c3c79758"
+    }
+  ],
+  "decision": "RETAIN_C85_GOVERNED_COMMIT_FENCE_AND_PROFILE_ISOLATION_KEEP_FROZEN_MODEL",
+  "limitations": [
+    "Commit fence covers governed local artifact/capability/continual mutations sharing lifecycle lock. It does not guarantee arrival order of network bytes, action-time authorization or global distributed linearizability; direct authority changes are rechecked, not serialized by that lock.",
+    "Strong commit now waits for lifecycle mutations; tail overhead not measured. No lock held over inference or async transport. Snapshot mode remains opt-in stale-tolerant.",
+    "Batch profile test verifies bank selection through authority-first tombstone rejection, not positive adapter accuracy. Canonical slot labels passed to score_with_bank do not match ordinary bank memory label keys; label/description binding and actual adaptation parity need separate investigation without weakening identifier invariance.",
+    "C84 complete log verified, terminal exit not retrieved. C85 final full workspace and release HTTP benchmark pending. No D06/D07, publisher approval or formal 32-gate qualification."
+  ]
+}

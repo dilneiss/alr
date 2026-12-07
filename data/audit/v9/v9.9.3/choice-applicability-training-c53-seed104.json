@@ -1,0 +1,118 @@
+{
+  "development_only": true,
+  "formal_qualification": false,
+  "promotion_eligible": false,
+  "source_snapshot_sha256": "e8236d28e8c9b3ae8f6d3ebc08f2a5f79f1b97b9ef0a8345af1da9c7bf86efdf",
+  "input_sha256": {
+    "base": "5dd2ca84c7b233aa6578b025c9259869f7e79391ce3236106a07fc9e56e261c8",
+    "bundle": "9d02ed93d044718a4237f2c6334bd09e3281dca6367208294d5bdde5f604d197",
+    "kit": "b4027eb38a398803311ffa483364b200b4f539bccb57ad7f13425df0e8cfd7bc"
+  },
+  "probe_sha256": "c72b584406739a35019cb068940a5ae4c61f92535827e06c1b30948e5148ad4e",
+  "trainer_sha256": "a83e247442dd1c907f1d2ceb8df6de7c3796f7dceea7ec82bee87ea20cf96e04",
+  "inventory_sha256": "47b8cc6921e9ea0363b56b1954b162285dbad2591a629263c06e8bad53489171",
+  "probe_inventory_sha256": "0ff0b3838452d6bf803858220e3862ddc10993e6d256245966b4379a254e610c",
+  "candidate_sha256": "7c711990c813fb17f2b9e5580232e3d60d5ec5b8bc1efe2fef90c1eaf50db624",
+  "candidate_bytes": 9698815,
+  "base_bytes": 9670857,
+  "steps": 600,
+  "seed": 104,
+  "baseline_replay": {
+    "rows": 1392,
+    "feature_max_abs_error": 3.552713678800501e-15,
+    "probability_max_abs_error": 3.3306690738754696e-16,
+    "winner_mismatches": 0,
+    "acceptance_mismatches": 0
+  },
+  "candidate_replay": {
+    "rows": 1392,
+    "feature_max_abs_error": 3.552713678800501e-15,
+    "probability_max_abs_error": 3.885780586188048e-16,
+    "winner_mismatches": 0,
+    "acceptance_mismatches": 0
+  },
+  "head_logit_max_abs_error": 4.887580871582031e-06,
+  "base_capture_sha256": "7200908dba9cf90f6236470ca1c01d5005c56408319c124249cb4c24bf2ed248",
+  "candidate_capture_sha256": "10cfd69f7ffde40beefbb69c89451b146ec678070f188fad7f4d54bc441ca1a5",
+  "before": {
+    "train:intent": {
+      "rows": 256,
+      "top1_correct": 252,
+      "accepted": 247,
+      "correct_accepted": 244
+    },
+    "train:kit": {
+      "rows": 295,
+      "top1_correct": 108,
+      "accepted": 30,
+      "correct_accepted": 17
+    },
+    "train:missing": {
+      "rows": 256,
+      "top1_correct": null,
+      "accepted": 68,
+      "correct_accepted": null
+    },
+    "holdout:intent": {
+      "rows": 256,
+      "top1_correct": 253,
+      "accepted": 247,
+      "correct_accepted": 246
+    },
+    "holdout:kit": {
+      "rows": 73,
+      "top1_correct": 31,
+      "accepted": 1,
+      "correct_accepted": 1
+    },
+    "holdout:missing": {
+      "rows": 256,
+      "top1_correct": null,
+      "accepted": 19,
+      "correct_accepted": null
+    }
+  },
+  "after_rust": {
+    "train:intent": {
+      "rows": 256,
+      "top1_correct": 252,
+      "accepted": 242,
+      "correct_accepted": 240
+    },
+    "train:kit": {
+      "rows": 295,
+      "top1_correct": 112,
+      "accepted": 106,
+      "correct_accepted": 44
+    },
+    "train:missing": {
+      "rows": 256,
+      "top1_correct": null,
+      "accepted": 31,
+      "correct_accepted": null
+    },
+    "holdout:intent": {
+      "rows": 256,
+      "top1_correct": 254,
+      "accepted": 237,
+      "correct_accepted": 236
+    },
+    "holdout:kit": {
+      "rows": 73,
+      "top1_correct": 31,
+      "accepted": 5,
+      "correct_accepted": 3
+    },
+    "holdout:missing": {
+      "rows": 256,
+      "top1_correct": null,
+      "accepted": 10,
+      "correct_accepted": null
+    }
+  },
+  "limitations": [
+    "Kit gold labels are weak applicability supervision because the observation alone may omit policy context; non-gold Kit options receive relative preference only.",
+    "Gold-removed intent pools are derived negatives. Class/family holdout is within legacy development data.",
+    "No production activation or change to acceptance thresholds; registered evaluation is separate."
+  ]
+}

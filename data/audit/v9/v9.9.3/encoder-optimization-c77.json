@@ -1,0 +1,82 @@
+{
+  "development_only": true,
+  "formal_qualification": false,
+  "promotion_eligible": false,
+  "source_snapshot_sha256": "9dce194382e160d763092331ec716d3d292ca0c628b80d13514b5690f535b634",
+  "base_sha256": "5dd2ca84c7b233aa6578b025c9259869f7e79391ce3236106a07fc9e56e261c8",
+  "baseline": {
+    "path": "data/audit/v9/v9.9.3/encoder-baseline-c77.json",
+    "sha256": "a33b31183d9d68b22f3716f0be4cff9fad8b6b44d7e343b93cd8bc7d40861a85"
+  },
+  "comparison": {
+    "path": "data/audit/v9/v9.9.3/encoder-comparison-c77.json",
+    "sha256": "56739dabc9cc80583b9bde4ee6b6584cee69c648202b74f159d95083e9f08e2a"
+  },
+  "benchmark_candidate_source_sha256": "d3ee8647b2e7f9a01c7a97e6828ca8608d1e122ebc39c7213bde3e38fda29854",
+  "benchmark_source_difference": "Only the new matrix parity unit test was appended to simd.rs after benchmark; benchmark did not include that test.",
+  "baseline_source_sha256": "515157ab0c108e0a79100681f99b043aad634caca4019e066ab4f7cb84614bff",
+  "checks": {
+    "matrix_bitwise_cases": 3120,
+    "research_models_unit": 255,
+    "no_default_models_unit": 234,
+    "python_v9_9_3": 168,
+    "new_python_tests": 3,
+    "new_rust_tests": 1,
+    "strict_models_clippy": true,
+    "fmt": true,
+    "diff_check": true
+  },
+  "int8_latency_reduction_p50": 0.1337065700642187,
+  "int8_latency_reduction_p95": 0.1282213501250481,
+  "comparison_metrics": {
+    "f32": {
+      "bitwise_output_parity": true,
+      "baseline_p50_us": 4213.200000000001,
+      "candidate_p50_us": 4304.900000000001,
+      "speedup": 0.9786986921879719,
+      "baseline_p95_us": 6970.4,
+      "candidate_p95_us": 7423.5,
+      "baseline_peak_bytes": 48652288,
+      "candidate_peak_bytes": 49672192
+    },
+    "int8": {
+      "bitwise_output_parity": true,
+      "baseline_p50_us": 6073.0,
+      "candidate_p50_us": 5261.0,
+      "speedup": 1.1543432807451055,
+      "baseline_p95_us": 10116.099999999999,
+      "candidate_p95_us": 8819.0,
+      "baseline_peak_bytes": 43278336,
+      "candidate_peak_bytes": 43323392
+    }
+  },
+  "modified_sources": [
+    {
+      "path": "crates/alr-models/Cargo.toml",
+      "sha256": "906163f1d0adfde71cca700d3f8bd21ad9e99f964026fc1846ade981707764a1"
+    },
+    {
+      "path": "crates/alr-models/src/simd.rs",
+      "sha256": "ced1b14a67fda64aabd80bebff6247fbe173edf0451ab3c3685ce5a49226f20c"
+    },
+    {
+      "path": "crates/alr-models/examples/encoder_profile_c77.rs",
+      "sha256": "642ce9a133ecfe0df53709b7075e106ed806daa5221596b2f35f3e943aaf441b"
+    },
+    {
+      "path": "scripts/v9_9_3_profile_encoder_c77.py",
+      "sha256": "cee5073af14201aa56406b2353ea14b83b226e7b321444b242763bf4371b2785"
+    },
+    {
+      "path": "tests/test_v9_9_3_profile_encoder.py",
+      "sha256": "7142124910dab3f49560098a59984b15d0d4db1e8be66596d4219e12d25aa272"
+    }
+  ],
+  "limitations": [
+    "Same fixed 300 development-fit pairs, no training or independent quality measurement. 3 process runs per implementation per mode, one Windows AVX2/FMA host, optimized research profile, no concurrent load or serving benchmark.",
+    "F32 arithmetic path unchanged, but observed F32 p50 +2.18% and p95 +6.50%; measurement variability/compiler layout not isolated. No claim of F32 speedup or proven latency nonregression.",
+    "3,120 finite kernel fixtures cover mixed/zero scales, bias/no bias and row/column/token tails on AVX2 host. Other architectures and full release/workspace regression after SIMD change pending.",
+    "No formal 32-gate qualification, D06/D07 or publisher training approval."
+  ],
+  "decision": "RETAIN_C77_INT8_SIMD_OPTIMIZATION_KEEP_ORIGINAL_FROZEN_MODEL"
+}

@@ -1,0 +1,330 @@
+{
+  "schema": 1,
+  "development_only": true,
+  "formal_qualification": false,
+  "base_sha256": "5dd2ca84c7b233aa6578b025c9259869f7e79391ce3236106a07fc9e56e261c8",
+  "artifact": "data/models/v9_9_3/v99_3_scoped_relations_seed104.alrsr1",
+  "artifact_sha256": "b27c3005e32b4b22ee2c25a42eabf1ab552efd6e384eb3e11654e4fc532a9a09",
+  "artifact_bytes": 9670884,
+  "training_bundle_sha256": "9d02ed93d044718a4237f2c6334bd09e3281dca6367208294d5bdde5f604d197",
+  "trainer_sha256": "283078a3198ae6cb2a96afc302acb16a997d3673fe46afaf5aaff4912497a5fb",
+  "generator_sha256": "b1cef1906c72ef9ce88e6c702cede60d666fca04b93c7679e5c6d32f3ec56026",
+  "train_inventory_sha256": "cc4443147649424c7edcbc28544c1578de1635b771c6c869d12c77b93cd6ae71",
+  "holdout_inventory_sha256": "5d37be92b2a4b29a0e8eed272ebc243cf43b81ac3cc2af1dbc7282500ae08676",
+  "train_rows": 672,
+  "holdout_rows": 224,
+  "train_families": 12,
+  "holdout_families": 4,
+  "train_labels": {
+    "0": 192,
+    "2": 192,
+    "1": 288
+  },
+  "replay_relation_pairs": 1800,
+  "replay_score_pairs": 1096,
+  "quarantined_score_groups": 2,
+  "trainable_parameters": 90787,
+  "steps": 400,
+  "seed": 104,
+  "device": "cuda",
+  "before": {
+    "train": {
+      "correct": 218,
+      "count": 672,
+      "accuracy": 0.3244047619047619,
+      "nll": 3.7021267414093018,
+      "by_kind": {
+        "assertion": {
+          "correct": 6,
+          "count": 48
+        },
+        "conditional": {
+          "correct": 0,
+          "count": 48
+        },
+        "coordinated_negation": {
+          "correct": 20,
+          "count": 48
+        },
+        "coordinated_negative_entailment": {
+          "correct": 32,
+          "count": 48
+        },
+        "different_entity": {
+          "correct": 0,
+          "count": 48
+        },
+        "different_entity_negated": {
+          "correct": 2,
+          "count": 48
+        },
+        "missing_predicate": {
+          "correct": 4,
+          "count": 48
+        },
+        "multi_clause": {
+          "correct": 28,
+          "count": 48
+        },
+        "multi_entity": {
+          "correct": 0,
+          "count": 48
+        },
+        "multi_entity_negation": {
+          "correct": 30,
+          "count": 48
+        },
+        "negated_hypothesis": {
+          "correct": 48,
+          "count": 48
+        },
+        "negation": {
+          "correct": 48,
+          "count": 48
+        },
+        "negative_entailment": {
+          "correct": 0,
+          "count": 48
+        },
+        "uncertain": {
+          "correct": 0,
+          "count": 48
+        }
+      }
+    },
+    "holdout": {
+      "correct": 74,
+      "count": 224,
+      "accuracy": 0.33035714285714285,
+      "nll": 4.176321506500244,
+      "by_kind": {
+        "assertion": {
+          "correct": 0,
+          "count": 16
+        },
+        "conditional": {
+          "correct": 0,
+          "count": 16
+        },
+        "coordinated_negation": {
+          "correct": 12,
+          "count": 16
+        },
+        "coordinated_negative_entailment": {
+          "correct": 10,
+          "count": 16
+        },
+        "different_entity": {
+          "correct": 0,
+          "count": 16
+        },
+        "different_entity_negated": {
+          "correct": 0,
+          "count": 16
+        },
+        "missing_predicate": {
+          "correct": 0,
+          "count": 16
+        },
+        "multi_clause": {
+          "correct": 8,
+          "count": 16
+        },
+        "multi_entity": {
+          "correct": 0,
+          "count": 16
+        },
+        "multi_entity_negation": {
+          "correct": 12,
+          "count": 16
+        },
+        "negated_hypothesis": {
+          "correct": 16,
+          "count": 16
+        },
+        "negation": {
+          "correct": 16,
+          "count": 16
+        },
+        "negative_entailment": {
+          "correct": 0,
+          "count": 16
+        },
+        "uncertain": {
+          "correct": 0,
+          "count": 16
+        }
+      }
+    }
+  },
+  "after_quantized": {
+    "train": {
+      "correct": 664,
+      "count": 672,
+      "accuracy": 0.9880952380952381,
+      "nll": 0.035566698759794235,
+      "by_kind": {
+        "assertion": {
+          "correct": 48,
+          "count": 48
+        },
+        "conditional": {
+          "correct": 48,
+          "count": 48
+        },
+        "coordinated_negation": {
+          "correct": 48,
+          "count": 48
+        },
+        "coordinated_negative_entailment": {
+          "correct": 48,
+          "count": 48
+        },
+        "different_entity": {
+          "correct": 48,
+          "count": 48
+        },
+        "different_entity_negated": {
+          "correct": 48,
+          "count": 48
+        },
+        "missing_predicate": {
+          "correct": 48,
+          "count": 48
+        },
+        "multi_clause": {
+          "correct": 48,
+          "count": 48
+        },
+        "multi_entity": {
+          "correct": 40,
+          "count": 48
+        },
+        "multi_entity_negation": {
+          "correct": 48,
+          "count": 48
+        },
+        "negated_hypothesis": {
+          "correct": 48,
+          "count": 48
+        },
+        "negation": {
+          "correct": 48,
+          "count": 48
+        },
+        "negative_entailment": {
+          "correct": 48,
+          "count": 48
+        },
+        "uncertain": {
+          "correct": 48,
+          "count": 48
+        }
+      }
+    },
+    "holdout": {
+      "correct": 182,
+      "count": 224,
+      "accuracy": 0.8125,
+      "nll": 0.6456242203712463,
+      "by_kind": {
+        "assertion": {
+          "correct": 16,
+          "count": 16
+        },
+        "conditional": {
+          "correct": 16,
+          "count": 16
+        },
+        "coordinated_negation": {
+          "correct": 16,
+          "count": 16
+        },
+        "coordinated_negative_entailment": {
+          "correct": 16,
+          "count": 16
+        },
+        "different_entity": {
+          "correct": 9,
+          "count": 16
+        },
+        "different_entity_negated": {
+          "correct": 9,
+          "count": 16
+        },
+        "missing_predicate": {
+          "correct": 10,
+          "count": 16
+        },
+        "multi_clause": {
+          "correct": 16,
+          "count": 16
+        },
+        "multi_entity": {
+          "correct": 2,
+          "count": 16
+        },
+        "multi_entity_negation": {
+          "correct": 16,
+          "count": 16
+        },
+        "negated_hypothesis": {
+          "correct": 16,
+          "count": 16
+        },
+        "negation": {
+          "correct": 16,
+          "count": 16
+        },
+        "negative_entailment": {
+          "correct": 16,
+          "count": 16
+        },
+        "uncertain": {
+          "correct": 8,
+          "count": 16
+        }
+      }
+    }
+  },
+  "replay_diagnostics": {
+    "relation_kl": 0.003718944266438484,
+    "score_nli_kl": 0.008437823504209518,
+    "score_logit_mae": 0.03648797422647476,
+    "relation_score_logit_mae": 0.07288648933172226
+  },
+  "loss_history": [
+    {
+      "step": 100,
+      "loss": 0.40011677145957947,
+      "relation_ce": 0.3407225012779236,
+      "score_anchor": 0.0061201611533761024
+    },
+    {
+      "step": 200,
+      "loss": 0.21750164031982422,
+      "relation_ce": 0.1759548932313919,
+      "score_anchor": 0.005351250991225243
+    },
+    {
+      "step": 300,
+      "loss": 0.19302025437355042,
+      "relation_ce": 0.14541824162006378,
+      "score_anchor": 0.004931277595460415
+    },
+    {
+      "step": 400,
+      "loss": 0.19024558365345,
+      "relation_ce": 0.14363572001457214,
+      "score_anchor": 0.004220404662191868
+    }
+  ],
+  "training_seconds": 26.130686399992555,
+  "unchanged_operating_points": true,
+  "limitations": [
+    "Synthetic supervision and synthetic holdout are not human-reviewed qualification.",
+    "New examples have distinct predicate families but shared generation templates; generalization is not established.",
+    "Replay distills the base model, not corrected independent labels.",
+    "Shared NOUL/Score relation trunk changed; full acceptance evaluation is required."
+  ]
+}

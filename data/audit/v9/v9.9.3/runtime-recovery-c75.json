@@ -1,0 +1,58 @@
+{
+  "development_only": true,
+  "formal_qualification": false,
+  "promotion_eligible": false,
+  "source_snapshot_sha256": "74bee9e299a2331e55c4b73da7fef7e61221632a02d57c0ecff9b36e8aac4dfb",
+  "base_sha256": "5dd2ca84c7b233aa6578b025c9259869f7e79391ce3236106a07fc9e56e261c8",
+  "benchmark": {
+    "path": "data/audit/v9/v9.9.3/runtime-bench-c75.json",
+    "sha256": "00d0680e57ce936118a84fb4371c7f5f79561a040f61181a804d14f08aef6841"
+  },
+  "benchmark_build_source_before_signature_fix": "c9fc759171c2d736b78b85ab9e1cb0efb1291e266863c552f4bc67b53d77125d",
+  "benchmark_worktree_snapshot": "74bee9e299a2331e55c4b73da7fef7e61221632a02d57c0ecff9b36e8aac4dfb",
+  "benchmark_scope": "minimal release, no learned artifact, warm repeated loopback REST, pre-signature-fix binary",
+  "workspace_before_fix": {
+    "passed": 984,
+    "failed": 1,
+    "ignored": 1,
+    "targets": 122
+  },
+  "post_fix": {
+    "evidence_integration": 3,
+    "serving_library": 59,
+    "restore_consistency": 16,
+    "strict_clippy": true,
+    "fmt": true,
+    "diff_check": true
+  },
+  "python_tests_passed": 162,
+  "decision": "RETAIN_C75_RECOVERY_AND_SIGNATURE_CONTRACT_KEEP_ORIGINAL_FROZEN_MODEL",
+  "modified_sources": [
+    {
+      "path": "crates/alr-serving/src/artifacts.rs",
+      "sha256": "b23e57f782c92b9b4050fa911429f88ea11a5cd01adeaf204302d61e86672cc9"
+    },
+    {
+      "path": "crates/alr-serving/src/evidence.rs",
+      "sha256": "4a7ec5001b867d9a53b9cb4aaf7511a06a6f18e6e47e21128fad5f24181631ac"
+    },
+    {
+      "path": "crates/alr-serving/tests/v8_9_restore_and_consistency_tests.rs",
+      "sha256": "4df91b7cfe35f0c42dcfcebcb72f07a934fc9f83e46a4354bc1a184025ebe655"
+    },
+    {
+      "path": "scripts/v9_9_3_bench_runtime_c75.py",
+      "sha256": "fc10e9a453f9d1832db68d9c784acaf9524f8799fafa7b33d52c374be53269e1"
+    },
+    {
+      "path": "docs/reports/v9.9.3-c75-dataset-recovery-runbook.md",
+      "sha256": "13806617aa41208cc19495b9ffc1218083949455672542372e5f9c2ee0925140"
+    }
+  ],
+  "limitations": [
+    "Full workspace not rerun after diagnostic correction; affected tests passed.",
+    "Benchmark before final signature error-order fix; worktree hash in raw benchmark is observed at measurement, not build source. No learned artifact, no semantic quality/qualification or sustained production load.",
+    "Preparation is not an authorization and requires offline operator recovery; disagreement between checkpoints requires independent review.",
+    "No Linux qualification, publisher approval or D06/D07."
+  ]
+}

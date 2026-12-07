@@ -1110,6 +1110,145 @@ unsafe fn matmul_i8_f32_seq_add_avx2(
     }
 }
 
+/// Four-token tile reuses each converted row across four independent inputs.
+/// The two-row grouping and per-lane accumulation order match the old 2x2
+/// kernel. Odd rows and the remaining 0..3 tokens retain its exact path.
+#[cfg(target_arch = "x86_64")]
+#[target_feature(enable = "avx2,fma")]
+#[allow(clippy::too_many_arguments)]
+unsafe fn matmul_i8_f32_seq_add_2x4_avx2(
+    q: &[i8],
+    scales: &[f32],
+    rows: usize,
+    cols: usize,
+    x_seq: &[f32],
+    seq_len: usize,
+    bias: Option<&[f32]>,
+    out_seq: &mut [f32],
+) {
+    use std::arch::x86_64::*;
+    let mut t = 0;
+    while t + 4 <= seq_len {
+        let x0 = unsafe { x_seq.as_ptr().add(t * cols) };
+        let x1 = unsafe { x_seq.as_ptr().add((t + 1) * cols) };
+        let x2 = unsafe { x_seq.as_ptr().add((t + 2) * cols) };
+        let x3 = unsafe { x_seq.as_ptr().add((t + 3) * cols) };
+        let mut r = 0;
+        while r + 2 <= rows {
+            let (sc0, sc1) = (scales[r], scales[r + 1]);
+            let (b0, b1) = bias.map_or((0.0, 0.0), |b| (b[r], b[r + 1]));
+            if sc0 == 0.0 && sc1 == 0.0 {
+                for j in 0..4 {
+                    out_seq[(t + j) * rows + r] = b0;
+                    out_seq[(t + j) * rows + r + 1] = b1;
+                }
+                r += 2;
+                continue;
+            }
+            let w0 = unsafe { q.as_ptr().add(r * cols) };
+            let w1 = unsafe { q.as_ptr().add((r + 1) * cols) };
+            let mut a00 = _mm256_setzero_ps();
+            let mut a01 = _mm256_setzero_ps();
+            let mut a02 = _mm256_setzero_ps();
+            let mut a03 = _mm256_setzero_ps();
+            let mut a10 = _mm256_setzero_ps();
+            let mut a11 = _mm256_setzero_ps();
+            let mut a12 = _mm256_setzero_ps();
+            let mut a13 = _mm256_setzero_ps();
+            let mut k = 0;
+            while k + 8 <= cols {
+                unsafe {
+                    let v0 = _mm256_loadu_ps(x0.add(k));
+                    let v1 = _mm256_loadu_ps(x1.add(k));
+                    let v2 = _mm256_loadu_ps(x2.add(k));
+                    let v3 = _mm256_loadu_ps(x3.add(k));
+                    let w = _mm256_cvtepi32_ps(_mm256_cvtepi8_epi32(_mm_loadl_epi64(
+                        w0.add(k).cast::<__m128i>(),
+                    )));
+                    a00 = _mm256_fmadd_ps(w, v0, a00);
+                    a01 = _mm256_fmadd_ps(w, v1, a01);
+                    a02 = _mm256_fmadd_ps(w, v2, a02);
+                    a03 = _mm256_fmadd_ps(w, v3, a03);
+                    let w = _mm256_cvtepi32_ps(_mm256_cvtepi8_epi32(_mm_loadl_epi64(
+                        w1.add(k).cast::<__m128i>(),
+                    )));
+                    a10 = _mm256_fmadd_ps(w, v0, a10);
+                    a11 = _mm256_fmadd_ps(w, v1, a11);
+                    a12 = _mm256_fmadd_ps(w, v2, a12);
+                    a13 = _mm256_fmadd_ps(w, v3, a13);
+                }
+                k += 8;
+            }
+            let mut s00 = unsafe { hsum_ps_avx2(a00) };
+            let mut s01 = unsafe { hsum_ps_avx2(a01) };
+            let mut s02 = unsafe { hsum_ps_avx2(a02) };
+            let mut s03 = unsafe { hsum_ps_avx2(a03) };
+            let mut s10 = unsafe { hsum_ps_avx2(a10) };
+            let mut s11 = unsafe { hsum_ps_avx2(a11) };
+            let mut s12 = unsafe { hsum_ps_avx2(a12) };
+            let mut s13 = unsafe { hsum_ps_avx2(a13) };
+            while k < cols {
+                unsafe {
+                    let w0 = f32::from(*w0.add(k));
+                    let w1 = f32::from(*w1.add(k));
+                    let x = *x0.add(k);
+                    s00 += w0 * x;
+                    s10 += w1 * x;
+                    let x = *x1.add(k);
+                    s01 += w0 * x;
+                    s11 += w1 * x;
+                    let x = *x2.add(k);
+                    s02 += w0 * x;
+                    s12 += w1 * x;
+                    let x = *x3.add(k);
+                    s03 += w0 * x;
+                    s13 += w1 * x;
+                }
+                k += 1;
+            }
+            out_seq[t * rows + r] = if sc0 == 0.0 { 0.0 } else { s00 * sc0 } + b0;
+            out_seq[(t + 1) * rows + r] = if sc0 == 0.0 { 0.0 } else { s01 * sc0 } + b0;
+            out_seq[(t + 2) * rows + r] = if sc0 == 0.0 { 0.0 } else { s02 * sc0 } + b0;
+            out_seq[(t + 3) * rows + r] = if sc0 == 0.0 { 0.0 } else { s03 * sc0 } + b0;
+            out_seq[t * rows + r + 1] = if sc1 == 0.0 { 0.0 } else { s10 * sc1 } + b1;
+            out_seq[(t + 1) * rows + r + 1] = if sc1 == 0.0 { 0.0 } else { s11 * sc1 } + b1;
+            out_seq[(t + 2) * rows + r + 1] = if sc1 == 0.0 { 0.0 } else { s12 * sc1 } + b1;
+            out_seq[(t + 3) * rows + r + 1] = if sc1 == 0.0 { 0.0 } else { s13 * sc1 } + b1;
+            r += 2;
+        }
+        // The legacy odd-row path uses a different reduction order. Keep it.
+        if r < rows {
+            let s = scales[r];
+            let b = bias.map_or(0.0, |bv| bv[r]);
+            let row = &q[r * cols..(r + 1) * cols];
+            for j in 0..4 {
+                out_seq[(t + j) * rows + r] = if s == 0.0 {
+                    b
+                } else {
+                    (unsafe { dot_i8_f32_avx2(row, &x_seq[(t + j) * cols..(t + j + 1) * cols]) })
+                        * s
+                        + b
+                };
+            }
+        }
+        t += 4;
+    }
+    if t < seq_len {
+        unsafe {
+            matmul_i8_f32_seq_add_avx2(
+                q,
+                scales,
+                rows,
+                cols,
+                &x_seq[t * cols..],
+                seq_len - t,
+                bias,
+                &mut out_seq[t * rows..],
+            )
+        };
+    }
+}
+
 /// Portable scalar batched matrix-sequence multiply `out_seq[t] = W * x_seq[t] + bias`.
 #[inline]
 pub fn matmul_f32_seq_add_scalar(
@@ -1210,7 +1349,7 @@ pub fn matmul_i8_f32_seq_add(
     {
         if has_avx2_fma() {
             unsafe {
-                matmul_i8_f32_seq_add_avx2(q, scales, rows, cols, x_seq, seq_len, bias, out_seq)
+                matmul_i8_f32_seq_add_2x4_avx2(q, scales, rows, cols, x_seq, seq_len, bias, out_seq)
             };
             return;
         }
@@ -2150,4 +2289,71 @@ mod tests {
             assert!((a.1 - b.1).abs() < 1e-12);
         }
     }
+}
+
+#[cfg(all(test, target_arch = "x86_64"))]
+#[test]
+fn c77_two_by_four_preserves_every_legacy_output_bit() {
+    if !has_avx2_fma() {
+        return;
+    }
+    let mut cases = 0;
+    for rows in [1, 2, 3, 4, 5, 7, 8, 9, 64, 96] {
+        for cols in [1, 7, 8, 9, 15, 16, 17, 31, 32, 33, 64, 96, 128] {
+            for tokens in [1, 2, 3, 4, 5, 6, 7, 8, 9, 16, 31, 64] {
+                let q: Vec<i8> = (0..rows * cols)
+                    .map(|i| ((i * 37 + 11) % 256) as u8 as i8)
+                    .collect();
+                let scales: Vec<f32> = (0..rows)
+                    .map(|r| {
+                        if r % 5 < 2 {
+                            0.0
+                        } else {
+                            0.003 * (r + 1) as f32
+                        }
+                    })
+                    .collect();
+                let x: Vec<f32> = (0..tokens * cols)
+                    .map(|i| (((i * 29 + 17) % 97) as f32 - 48.0) * 0.073)
+                    .collect();
+                let b: Vec<f32> = (0..rows)
+                    .map(|r| {
+                        if r % 5 < 2 {
+                            -0.0
+                        } else {
+                            r as f32 * 0.019 - 0.17
+                        }
+                    })
+                    .collect();
+                for bias in [None, Some(b.as_slice())] {
+                    let mut before = vec![f32::NAN; tokens * rows];
+                    let mut after = before.clone();
+                    unsafe {
+                        matmul_i8_f32_seq_add_avx2(
+                            &q,
+                            &scales,
+                            rows,
+                            cols,
+                            &x,
+                            tokens,
+                            bias,
+                            &mut before,
+                        );
+                        matmul_i8_f32_seq_add_2x4_avx2(
+                            &q, &scales, rows, cols, &x, tokens, bias, &mut after,
+                        );
+                    }
+                    assert!(
+                        before
+                            .iter()
+                            .zip(&after)
+                            .all(|(a, b)| a.to_bits() == b.to_bits()),
+                        "rows={rows} cols={cols} tokens={tokens}"
+                    );
+                    cases += 1;
+                }
+            }
+        }
+    }
+    assert_eq!(cases, 3120);
 }

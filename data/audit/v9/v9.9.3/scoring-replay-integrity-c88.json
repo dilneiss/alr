@@ -1,0 +1,42 @@
+{
+  "development_only": true,
+  "formal_qualification": false,
+  "promotion_eligible": false,
+  "source_snapshot_sha256": "434de902e030c9b0a0c136b93fd58e6fccf50b98564283533c179c3f8605d32b",
+  "base_sha256": "5dd2ca84c7b233aa6578b025c9259869f7e79391ce3236106a07fc9e56e261c8",
+  "checks": {
+    "models_no_default": 236,
+    "serving_library": 65,
+    "cpu_admission_integration": 1,
+    "restore_consistency": 16,
+    "semantic_runtime": 4,
+    "capability_governance": 4,
+    "v9_7_continual": 1,
+    "v9_8_continual_security": 6,
+    "python": 180,
+    "rust_total": 333,
+    "new_rust_tests": 1,
+    "extended_rust_tests": 2,
+    "strict_models_serving_clippy": true,
+    "fmt": true,
+    "diff_check": true
+  },
+  "modified_sources": [
+    {
+      "path": "crates/alr-models/src/continual_semantic.rs",
+      "sha256": "38bb704605d5cf6bcd3235b727279340653f8f0b153abbb83ed39e2948ffbcaf"
+    },
+    {
+      "path": "crates/alr-serving/src/learning.rs",
+      "sha256": "4e3cc55444d3e151c34ca38eb77b2e05bcd4486ce5f75f5c58b5a254306d3cf7"
+    }
+  ],
+  "decision": "RETAIN_C88_EXACT_SCORING_BINDING_AND_REPLAY_CONSISTENCY_KEEP_FROZEN_MODEL",
+  "limitations": [
+    "Existing evidence without scoring digest is readable but cannot authorize governed adaptation/promotion/rollback; serving startup quarantines restored active banks without current binding. Rebuild and independently validate; no silent migration.",
+    "Implementation contract uses explicitly versioned digest marker; future scoring algorithm changes require deliberate version bump. Existing encoder_digest_of samples weight prefixes rather than binding full encoder content and runtime representation mode; next audit required.",
+    "Replay probe fields now private Rust API; only capture produces them. Trusted in-process labels and capture provenance are not independent signatures. Reject duplicate probe text hashes within replay list; cross-source duplicate/family inventory remains a separate audit. Low-level raw scorers remain offline primitives.",
+    "One instead of two content digest computations per integrity check and seal; no measured wall-clock improvement. Full workspace and release HTTP benchmarks pending.",
+    "No D06/D07, publisher approval or formal 32-gate qualification."
+  ]
+}

@@ -1,0 +1,259 @@
+{
+  "development_only": true,
+  "formal_qualification": false,
+  "promotion_eligible": false,
+  "source_snapshot_sha256": "8055cb85b09163e179bca4c95553f364bc87c6ff0dfbbb1391b1009b9c3621c9",
+  "binary_sha256": "ca154ebc3ec7fcc917dfb621f14424755655e8f48d9a4f22a51589c01b4a8fb1",
+  "script_sha256": "ea29070cca0f3609d0f1540bf705f43380711e6e67807e2bd8d8a0abb27096c0",
+  "seed_order": [
+    101,
+    102,
+    103,
+    104,
+    105
+  ],
+  "captures": {
+    "101": {
+      "capture_sha256": "b43e9ae634681962838f4b9d6b15f22cecb72707683de501f689bb0ad380337a",
+      "log_sha256": "c372825a9e60797da608b35e061fef1aac9facad5c447fd5adf30756991d69ba",
+      "model_sha256": "355a0ffdb0fc604d00449152acd3c961d3b4aebcd116dfa991dd44c5f99040c6"
+    },
+    "102": {
+      "capture_sha256": "59e9b7c7028190bc00184b84508f1f9caf9f4c84838c3d5ad02637a60d30a688",
+      "log_sha256": "f8457a405e936d9f543490d8ffaa2be16bcd37ab370a4abc2e30da0484faf4b9",
+      "model_sha256": "4985599bdb9f2b5b59b36582c386d0c6b8a8a80dc5ed868ecb3f9ee1d6d24e36"
+    },
+    "103": {
+      "capture_sha256": "015bcf709c2ee43aeae6cb9fd319630791868f6c2494893d5fed2e5817f4cdf2",
+      "log_sha256": "0689556b806515d1c464f680bd65c130e4b09475b685b2a033a8eb9d4b3a1368",
+      "model_sha256": "79318cb19f4645040fcb362638295f13ead462db2959d13c0f7dd4da979ff7b1"
+    },
+    "104": {
+      "capture_sha256": "331ded6a6e19a63de8f7a6e346f78fb8416d49f8ba12d86a0cced79bc4b77d28",
+      "log_sha256": "f7c5ec2dcf122c9bf0062ada114ed6526e2dab2e834960d46f728cb9e1ad2ef8",
+      "model_sha256": "5dd2ca84c7b233aa6578b025c9259869f7e79391ce3236106a07fc9e56e261c8"
+    },
+    "105": {
+      "capture_sha256": "2e8243904ae65f5a16b93d3041d12ca642a7206865fad0c725b245b997f63da2",
+      "log_sha256": "95705768d9d37255e87c80cf7687917bed3bda4b7b6c48e0811d288dcb9cc051",
+      "model_sha256": "38d368cfa18697f3f66fcb3ec81ee03e616717a5e5713fa638bb46b15e8df9a5"
+    }
+  },
+  "domains": {
+    "banking77": {
+      "present": 300,
+      "missing": 100,
+      "counts": {
+        "all_top1_correct": 215,
+        "any_top1_correct": 223,
+        "none_top1_correct": 77,
+        "unanimous_top1_label": 292,
+        "majority_top1_correct": 218,
+        "all_resolved_correct": 59,
+        "any_resolved_correct": 142,
+        "correct_top1_all_abstained": 73,
+        "correct_top1_mixed_acceptance": 83,
+        "unanimous_correct_all_accepted": 59,
+        "shared_wrong_acceptance": 6
+      },
+      "rates": {
+        "all_top1_correct": 0.7166666666666667,
+        "any_top1_correct": 0.7433333333333333,
+        "none_top1_correct": 0.25666666666666665,
+        "unanimous_top1_label": 0.9733333333333334,
+        "majority_top1_correct": 0.7266666666666667,
+        "all_resolved_correct": 0.19666666666666666,
+        "any_resolved_correct": 0.47333333333333333,
+        "correct_top1_all_abstained": 0.24333333333333335,
+        "correct_top1_mixed_acceptance": 0.27666666666666667,
+        "unanimous_correct_all_accepted": 0.19666666666666666,
+        "shared_wrong_acceptance": 0.02
+      },
+      "mean_pairwise_top1_agreement": 0.986,
+      "seed_top1_stdev": 0.006497862896539292,
+      "seed_correct_resolution_stdev": 0.1004987562112089,
+      "seed_coverage_stdev": 0.13726292693626752,
+      "per_seed": [
+        {
+          "top1": 0.74,
+          "correct_resolution": 0.2633333333333333,
+          "coverage": 0.32
+        },
+        {
+          "top1": 0.7266666666666667,
+          "correct_resolution": 0.31666666666666665,
+          "coverage": 0.39
+        },
+        {
+          "top1": 0.7266666666666667,
+          "correct_resolution": 0.38333333333333336,
+          "coverage": 0.4633333333333333
+        },
+        {
+          "top1": 0.7233333333333334,
+          "correct_resolution": 0.4633333333333333,
+          "coverage": 0.5866666666666667
+        },
+        {
+          "top1": 0.7266666666666667,
+          "correct_resolution": 0.20666666666666667,
+          "coverage": 0.22666666666666666
+        }
+      ],
+      "missing_false_accept_any_seed": 24,
+      "missing_false_accept_all_seeds": 8,
+      "missing_far_by_seed": [
+        0.13,
+        0.12,
+        0.14,
+        0.24,
+        0.08
+      ]
+    },
+    "clinc150": {
+      "present": 300,
+      "missing": 100,
+      "counts": {
+        "all_top1_correct": 160,
+        "any_top1_correct": 168,
+        "none_top1_correct": 132,
+        "unanimous_top1_label": 278,
+        "majority_top1_correct": 164,
+        "all_resolved_correct": 25,
+        "any_resolved_correct": 50,
+        "correct_top1_all_abstained": 110,
+        "correct_top1_mixed_acceptance": 25,
+        "unanimous_correct_all_accepted": 25,
+        "shared_wrong_acceptance": 1
+      },
+      "rates": {
+        "all_top1_correct": 0.5333333333333333,
+        "any_top1_correct": 0.56,
+        "none_top1_correct": 0.44,
+        "unanimous_top1_label": 0.9266666666666666,
+        "majority_top1_correct": 0.5466666666666666,
+        "all_resolved_correct": 0.08333333333333333,
+        "any_resolved_correct": 0.16666666666666666,
+        "correct_top1_all_abstained": 0.36666666666666664,
+        "correct_top1_mixed_acceptance": 0.08333333333333333,
+        "unanimous_correct_all_accepted": 0.08333333333333333,
+        "shared_wrong_acceptance": 0.0033333333333333335
+      },
+      "mean_pairwise_top1_agreement": 0.962,
+      "seed_top1_stdev": 0.0038005847503304745,
+      "seed_correct_resolution_stdev": 0.030422944557612363,
+      "seed_coverage_stdev": 0.03810803356540747,
+      "per_seed": [
+        {
+          "top1": 0.55,
+          "correct_resolution": 0.10333333333333333,
+          "coverage": 0.10666666666666667
+        },
+        {
+          "top1": 0.5466666666666666,
+          "correct_resolution": 0.11333333333333333,
+          "coverage": 0.11666666666666667
+        },
+        {
+          "top1": 0.5466666666666666,
+          "correct_resolution": 0.14,
+          "coverage": 0.14666666666666667
+        },
+        {
+          "top1": 0.5533333333333333,
+          "correct_resolution": 0.16333333333333333,
+          "coverage": 0.18666666666666668
+        },
+        {
+          "top1": 0.5433333333333333,
+          "correct_resolution": 0.08666666666666667,
+          "coverage": 0.09
+        }
+      ],
+      "missing_false_accept_any_seed": 2,
+      "missing_false_accept_all_seeds": 1,
+      "missing_far_by_seed": [
+        0.01,
+        0.01,
+        0.01,
+        0.02,
+        0.01
+      ]
+    },
+    "v96_unseen_transfer": {
+      "present": 96,
+      "missing": 0,
+      "counts": {
+        "all_top1_correct": 59,
+        "any_top1_correct": 63,
+        "none_top1_correct": 33,
+        "unanimous_top1_label": 89,
+        "majority_top1_correct": 63,
+        "all_resolved_correct": 9,
+        "any_resolved_correct": 30,
+        "correct_top1_all_abstained": 29,
+        "correct_top1_mixed_acceptance": 21,
+        "unanimous_correct_all_accepted": 9,
+        "shared_wrong_acceptance": 0
+      },
+      "rates": {
+        "all_top1_correct": 0.6145833333333334,
+        "any_top1_correct": 0.65625,
+        "none_top1_correct": 0.34375,
+        "unanimous_top1_label": 0.9270833333333334,
+        "majority_top1_correct": 0.65625,
+        "all_resolved_correct": 0.09375,
+        "any_resolved_correct": 0.3125,
+        "correct_top1_all_abstained": 0.3020833333333333,
+        "correct_top1_mixed_acceptance": 0.21875,
+        "unanimous_correct_all_accepted": 0.09375,
+        "shared_wrong_acceptance": 0.0
+      },
+      "mean_pairwise_top1_agreement": 0.9635416666666666,
+      "seed_top1_stdev": 0.01804219591217579,
+      "seed_correct_resolution_stdev": 0.07967217989988726,
+      "seed_coverage_stdev": 0.08671523078444754,
+      "per_seed": [
+        {
+          "top1": 0.6145833333333334,
+          "correct_resolution": 0.1875,
+          "coverage": 0.1875
+        },
+        {
+          "top1": 0.65625,
+          "correct_resolution": 0.20833333333333334,
+          "coverage": 0.20833333333333334
+        },
+        {
+          "top1": 0.65625,
+          "correct_resolution": 0.23958333333333334,
+          "coverage": 0.23958333333333334
+        },
+        {
+          "top1": 0.65625,
+          "correct_resolution": 0.3125,
+          "coverage": 0.3333333333333333
+        },
+        {
+          "top1": 0.6458333333333334,
+          "correct_resolution": 0.09375,
+          "coverage": 0.09375
+        }
+      ],
+      "missing_false_accept_any_seed": null,
+      "missing_false_accept_all_seeds": null,
+      "missing_far_by_seed": [
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    }
+  },
+  "limitations": [
+    "Retrospective diagnostic on exposed validation, never used to select policy.",
+    "Any-seed correct is an oracle ceiling, not deployable accuracy.",
+    "No Rust or model change; no qualification credit."
+  ]
+}

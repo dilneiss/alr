@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "development_only": true,
+  "formal_qualification": false,
+  "base_sha256": "5dd2ca84c7b233aa6578b025c9259869f7e79391ce3236106a07fc9e56e261c8",
+  "donor_sha256": "6ad8e0ad9afa273a56d10b52da0748e8bbeac16b76a4cd048748b962d9c9f7ef",
+  "candidate_sha256": "cf5a2be83a733266d7ba8cc99e706c25f9bed679edaac0d57044ec56df7ea66b",
+  "artifact": "data/models/v9_9_3/v99_3_selective_retention_specialist_seed104.alrsr1",
+  "base_bytes": 9670857,
+  "artifact_bytes": 9811623,
+  "container_version": 2,
+  "legacy_section_rejection_marker": true,
+  "legacy_weights_and_operating_points_preserved": true
+}

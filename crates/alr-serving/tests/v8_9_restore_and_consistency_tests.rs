@@ -378,6 +378,748 @@ fn copy_dir_tree(src: &Path, dst: &Path) {
 }
 
 #[tokio::test]
+async fn c66_blob_binding_rejects_substitution_before_evaluation() {
+    let tmp = tempfile::tempdir().unwrap();
+    let data = tmp.path().join("live");
+    let auth = tmp.path().join("authority");
+    std::fs::create_dir_all(&auth).unwrap();
+    let cfg = build_config(
+        &data,
+        Some(&auth),
+        true,
+        "tenant_a",
+        &tmp.path().join("eval"),
+    );
+    let h = Harness::open(cfg);
+    let raw = build_artifact("original");
+    let sha = sha256_hex(&raw);
+    let inbox = data.join("artifacts/inbox");
+    std::fs::write(inbox.join("original.alrka"), &raw).unwrap();
+    let (status, body) = h
+        .call(
+            "POST",
+            "/v1/artifacts/import",
+            Some(IMPORTER_KEY),
+            Some(json!({"path":"original.alrka","artifact_id":"original"})),
+        )
+        .await;
+    assert_eq!(status, StatusCode::OK, "{body}");
+    let registry = data.join("artifacts/registry.json");
+    let before = std::fs::read(&registry).unwrap();
+    let blob = data.join("artifacts").join(format!("{sha}.alrka"));
+    // Same-length, validly serialized alternate artifact: this must fail
+    // binding, rather than run an evaluation and attach evidence to original.
+    let other = build_artifact("replaced");
+    assert_eq!(raw.len(), other.len());
+    assert_ne!(sha256_hex(&other), sha);
+    std::fs::write(&blob, other).unwrap();
+    let (status, body) = h
+        .call(
+            "POST",
+            "/v1/artifacts/validate",
+            Some(VALIDATOR_KEY),
+            Some(json!({"artifact_id":"original"})),
+        )
+        .await;
+    assert_eq!(status, StatusCode::BAD_REQUEST, "{body}");
+    assert_eq!(std::fs::read(&registry).unwrap(), before);
+    assert!(h.state.artifacts.active_identity().is_none());
+    // Restore exact bytes and prove normal validation still works.
+    std::fs::write(&blob, &raw).unwrap();
+    let (status, body) = h
+        .call(
+            "POST",
+            "/v1/artifacts/validate",
+            Some(VALIDATOR_KEY),
+            Some(json!({"artifact_id":"original"})),
+        )
+        .await;
+    assert_eq!(status, StatusCode::OK, "{body}");
+    assert_eq!(body["accepted"], true);
+    // Growth after validation must not activate a new generation.
+    std::fs::OpenOptions::new()
+        .write(true)
+        .open(&blob)
+        .unwrap()
+        .set_len(raw.len() as u64 + 1)
+        .unwrap();
+    let before = std::fs::read(&registry).unwrap();
+    let (status, body) = h
+        .call(
+            "POST",
+            "/v1/artifacts/promote",
+            Some(PROMOTER_KEY),
+            Some(json!({"artifact_id":"original"})),
+        )
+        .await;
+    assert_eq!(status, StatusCode::BAD_REQUEST, "{body}");
+    assert_eq!(std::fs::read(&registry).unwrap(), before);
+    assert!(h.state.artifacts.active_identity().is_none());
+}
+
+#[tokio::test]
+async fn c66_artifact_restore_rechecks_profile_and_size_ceiling() {
+    let tmp = tempfile::tempdir().unwrap();
+    let data = tmp.path().join("live");
+    let auth = tmp.path().join("authority");
+    std::fs::create_dir_all(&auth).unwrap();
+    let cfg = build_config(
+        &data,
+        Some(&auth),
+        true,
+        "tenant_a",
+        &tmp.path().join("eval"),
+    );
+    let raw = build_artifact("active");
+    let h = Harness::open(cfg.clone());
+    promote_artifact(&h, &data, "active", &raw).await;
+    drop(h);
+    let mut small = cfg.clone();
+    small.artifact_max_bytes = raw.len() - 1;
+    if let Ok(state) = AppState::new(small) {
+        assert!(state.artifacts.active_identity().is_none());
+    }
+    let mut closed = cfg.clone();
+    closed.artifact_profile = ArtifactProfile::ClosedWorld;
+    if let Ok(state) = AppState::new(closed) {
+        assert!(state.artifacts.active_identity().is_none());
+    }
+    let h = Harness::open(cfg);
+    assert_eq!(h.state.artifacts.active_identity().unwrap().0, "active");
+}
+
+#[tokio::test]
+async fn c66_invalid_registry_digest_rejected_before_blob_lookup() {
+    let tmp = tempfile::tempdir().unwrap();
+    let data = tmp.path().join("live");
+    let auth = tmp.path().join("authority");
+    std::fs::create_dir_all(&auth).unwrap();
+    let cfg = build_config(
+        &data,
+        Some(&auth),
+        true,
+        "tenant_a",
+        &tmp.path().join("eval"),
+    );
+    let h = Harness::open(cfg.clone());
+    let raw = build_artifact("candidate");
+    std::fs::write(data.join("artifacts/inbox/candidate.alrka"), raw).unwrap();
+    let (status, body) = h
+        .call(
+            "POST",
+            "/v1/artifacts/import",
+            Some(IMPORTER_KEY),
+            Some(json!({"path":"candidate.alrka","artifact_id":"candidate"})),
+        )
+        .await;
+    assert_eq!(status, StatusCode::OK, "{body}");
+    drop(h);
+    let registry = data.join("artifacts/registry.json");
+    let original = std::fs::read(&registry).unwrap();
+    let mut value: Value = serde_json::from_slice(&original).unwrap();
+    value["records"][0]["sha256"] = json!("../outside");
+    std::fs::write(&registry, serde_json::to_vec(&value).unwrap()).unwrap();
+    assert!(AppState::new(cfg.clone()).is_err());
+    std::fs::write(&registry, original).unwrap();
+    let h = Harness::open(cfg);
+    assert!(!h.state.artifacts.is_quarantined());
+}
+
+#[tokio::test]
+async fn c67_registry_invariants_reject_corrupt_snapshots() {
+    let tmp = tempfile::tempdir().unwrap();
+    let data = tmp.path().join("live");
+    let auth = tmp.path().join("authority");
+    std::fs::create_dir_all(&auth).unwrap();
+    let cfg = build_config(
+        &data,
+        Some(&auth),
+        true,
+        "tenant_a",
+        &tmp.path().join("eval"),
+    );
+    let h = Harness::open(cfg.clone());
+    promote_artifact(&h, &data, "first", &build_artifact("first")).await;
+    promote_artifact(&h, &data, "second", &build_artifact("second")).await;
+    let registry = data.join("artifacts/registry.json");
+    let original = std::fs::read(&registry).unwrap();
+    let before = h.state.artifacts.active_identity();
+    let (status, _) = h
+        .call(
+            "POST",
+            "/v1/artifacts/validate",
+            Some(VALIDATOR_KEY),
+            Some(json!({"artifact_id":"second"})),
+        )
+        .await;
+    assert_eq!(status, StatusCode::CONFLICT);
+    assert_eq!(h.state.artifacts.active_identity(), before);
+    assert_eq!(std::fs::read(&registry).unwrap(), original);
+    drop(h);
+    for case in 0..8 {
+        let mut v: Value = serde_json::from_slice(&original).unwrap();
+        match case {
+            0 => {
+                let duplicate = v["records"][0].clone();
+                v["records"].as_array_mut().unwrap().push(duplicate);
+            }
+            1 => v["active"] = json!("first"),
+            2 => v["records"][0]["state"] = json!("active"),
+            3 => v["previous_active"] = json!("missing"),
+            4 => v["records"][1]["verified_evidence"]["artifact_sha256"] = json!("a".repeat(64)),
+            5 => v["records"][1]["verified_evidence"] = Value::Null,
+            6 => v["evidence_ledger"] = json!([]),
+            7 => v["records"][1]["validator"] = v["records"][1]["importer"].clone(),
+            _ => unreachable!(),
+        }
+        std::fs::write(&registry, serde_json::to_vec(&v).unwrap()).unwrap();
+        assert!(
+            AppState::new(cfg.clone()).is_err(),
+            "registry mutation {case} accepted"
+        );
+    }
+    std::fs::OpenOptions::new()
+        .write(true)
+        .open(&registry)
+        .unwrap()
+        .set_len(64 * 1024 * 1024 + 1)
+        .unwrap();
+    assert!(
+        AppState::new(cfg.clone()).is_err(),
+        "oversize registry accepted"
+    );
+    std::fs::write(&registry, original).unwrap();
+    let h = Harness::open(cfg);
+    assert_eq!(h.state.artifacts.active_identity(), before);
+}
+
+#[tokio::test]
+async fn c68_activation_requires_current_policy_and_dataset() {
+    let tmp = tempfile::tempdir().unwrap();
+    let data = tmp.path().join("live");
+    let cfg = build_config(&data, None, false, "tenant_a", &tmp.path().join("eval"));
+    let h = Harness::open(cfg.clone());
+    let raw = build_artifact("candidate");
+    std::fs::write(data.join("artifacts/inbox/candidate.alrka"), raw).unwrap();
+    assert_eq!(
+        h.call(
+            "POST",
+            "/v1/artifacts/import",
+            Some(IMPORTER_KEY),
+            Some(json!({"path":"candidate.alrka","artifact_id":"candidate"}))
+        )
+        .await
+        .0,
+        StatusCode::OK
+    );
+    let (status, body) = h
+        .call(
+            "POST",
+            "/v1/artifacts/validate",
+            Some(VALIDATOR_KEY),
+            Some(json!({"artifact_id":"candidate"})),
+        )
+        .await;
+    assert_eq!(status, StatusCode::OK, "{body}");
+    assert_eq!(body["accepted"], true);
+    let path = &cfg.evaluation_datasets[0].path;
+    let original = std::fs::read(path).unwrap();
+    let registry = data.join("artifacts/registry.json");
+    let snapshot = std::fs::read(&registry).unwrap();
+    let mut changed = original.clone();
+    changed.push(b'\n');
+    std::fs::write(path, &changed).unwrap();
+    assert!(h.state.artifacts.promote("promoter", "candidate").is_err());
+    assert_eq!(std::fs::read(&registry).unwrap(), snapshot);
+    assert!(h.state.artifacts.active_identity().is_none());
+    std::fs::write(path, &original).unwrap();
+    drop(h);
+    let mut changed_cfg = cfg.clone();
+    changed_cfg.artifact_min_accuracy = 0.5;
+    assert_ne!(changed_cfg.artifact_min_accuracy, cfg.artifact_min_accuracy);
+    let h = Harness::open(changed_cfg);
+    assert!(h.state.artifacts.promote("promoter", "candidate").is_err());
+    assert_eq!(std::fs::read(&registry).unwrap(), snapshot);
+    let (status, body) = h
+        .call(
+            "POST",
+            "/v1/artifacts/validate",
+            Some(VALIDATOR_KEY),
+            Some(json!({"artifact_id":"candidate"})),
+        )
+        .await;
+    assert_eq!(status, StatusCode::OK, "{body}");
+    assert_eq!(body["accepted"], true);
+    h.state.artifacts.promote("promoter", "candidate").unwrap();
+    drop(h);
+    let restored = Harness::open(cfg);
+    assert!(
+        restored.state.artifacts.is_quarantined(),
+        "stale active policy restored"
+    );
+    assert!(restored.state.artifacts.active_identity().is_none());
+    let (status, body) = restored
+        .call(
+            "POST",
+            "/v1/artifacts/restore/reconcile",
+            Some(ADMIN_KEY),
+            Some(json!({"acknowledge_restore":true,"reason":"revalidate stale evidence"})),
+        )
+        .await;
+    assert_eq!(status, StatusCode::OK, "{body}");
+    assert!(restored.state.artifacts.active_identity().is_none());
+    assert!(restored
+        .state
+        .artifacts
+        .promote("promoter", "candidate")
+        .is_err());
+    let (status, body) = restored
+        .call(
+            "POST",
+            "/v1/artifacts/validate",
+            Some(VALIDATOR_KEY),
+            Some(json!({"artifact_id":"candidate"})),
+        )
+        .await;
+    assert_eq!(status, StatusCode::OK, "{body}");
+    assert_eq!(body["accepted"], true);
+    restored
+        .state
+        .artifacts
+        .promote("promoter", "candidate")
+        .unwrap();
+}
+
+#[tokio::test]
+async fn c75_interrupted_dataset_inventory_commits_preserve_recovery_bytes() {
+    use alr_serving::artifacts::DatasetTrust;
+    for cut in ["authority", "registry"] {
+        let tmp = tempfile::tempdir().unwrap();
+        let data = tmp.path().join("live");
+        let auth = tmp.path().join("authority");
+        std::fs::create_dir_all(&auth).unwrap();
+        let cfg = build_config(
+            &data,
+            Some(&auth),
+            true,
+            "tenant_a",
+            &tmp.path().join("eval"),
+        );
+        let mut ds = eval_dataset(&tmp.path().join("dynamic"));
+        ds.dataset_id = "c75-dynamic".into();
+        let h = Harness::open(cfg.clone());
+        h.state
+            .artifacts
+            .register_evaluation_dataset("producer", ds.clone())
+            .unwrap();
+        let root = data.join("artifacts");
+        let registry = root.join("registry.json");
+        let staged = root.join("dataset-inventory-prepared.json");
+        let authority = auth.join("tenant_a").join(AUTHORITY_CHECKPOINT_FILE);
+        let original = std::fs::read(&registry).unwrap();
+        let old_authority = std::fs::read(&authority).unwrap();
+        let path = if cut == "authority" {
+            &authority
+        } else {
+            &registry
+        };
+        let blocked = path.with_file_name(format!(
+            ".{}.tmp.{}",
+            path.file_name().unwrap().to_string_lossy(),
+            std::process::id()
+        ));
+        std::fs::create_dir(&blocked).unwrap();
+        assert!(h
+            .state
+            .artifacts
+            .approve_dataset("independent", &ds.dataset_id)
+            .is_err());
+        assert!(h.state.artifacts.is_quarantined());
+        assert_eq!(
+            h.state
+                .artifacts
+                .dataset_trust(&ds.dataset_id)
+                .unwrap()
+                .trust,
+            DatasetTrust::SelfDeclared
+        );
+        assert_eq!(std::fs::read(&registry).unwrap(), original);
+        let prepared = std::fs::read(&staged).unwrap();
+        std::fs::remove_dir(&blocked).unwrap();
+        drop(h);
+        if cut == "authority" {
+            assert_eq!(std::fs::read(&authority).unwrap(), old_authority);
+            // Preparation alone cannot grant trust. Even installing the
+            // prepared bytes is rejected before the authority committed.
+            std::fs::write(&registry, &prepared).unwrap();
+            assert!(AppState::new(cfg.clone()).is_err());
+            std::fs::write(&registry, &original).unwrap();
+            let h = Harness::open(cfg.clone());
+            assert_eq!(
+                h.state
+                    .artifacts
+                    .dataset_trust(&ds.dataset_id)
+                    .unwrap()
+                    .trust,
+                DatasetTrust::SelfDeclared
+            );
+            drop(h);
+            std::fs::remove_file(&staged).unwrap();
+            let h = Harness::open(cfg);
+            h.state
+                .artifacts
+                .approve_dataset("independent", &ds.dataset_id)
+                .unwrap();
+            assert!(!staged.exists());
+        } else {
+            assert_ne!(std::fs::read(&authority).unwrap(), old_authority);
+            assert!(AppState::new(cfg.clone()).is_err());
+            // Explicit offline recovery installs the exact prepared bytes;
+            // startup must still verify both authority bindings and HMACs.
+            std::fs::write(&registry, &prepared).unwrap();
+            let h = Harness::open(cfg.clone());
+            assert_eq!(
+                h.state
+                    .artifacts
+                    .dataset_trust(&ds.dataset_id)
+                    .unwrap()
+                    .trust,
+                DatasetTrust::OperatorApproved
+            );
+            drop(h);
+            std::fs::remove_file(&staged).unwrap();
+            let h = Harness::open(cfg);
+            assert!(!h.state.artifacts.is_quarantined());
+        }
+    }
+}
+
+#[tokio::test]
+async fn c74_authority_inventory_blocks_signed_registry_replay() {
+    let tmp = tempfile::tempdir().unwrap();
+    let data = tmp.path().join("live");
+    let auth = tmp.path().join("authority");
+    std::fs::create_dir_all(&auth).unwrap();
+    let cfg = build_config(
+        &data,
+        Some(&auth),
+        true,
+        "tenant_a",
+        &tmp.path().join("eval"),
+    );
+    let mut ds = eval_dataset(&tmp.path().join("dynamic"));
+    ds.dataset_id = "dynamic".into();
+    let h = Harness::open(cfg.clone());
+    h.state
+        .artifacts
+        .register_evaluation_dataset("producer", ds.clone())
+        .unwrap();
+    let registry = data.join("artifacts/registry.json");
+    let checkpoint = data.join("artifacts").join(REVOCATION_CHECKPOINT_FILE);
+    let old_registry = std::fs::read(&registry).unwrap();
+    let old_cp = std::fs::read(&checkpoint).unwrap();
+    h.state
+        .artifacts
+        .approve_dataset("independent", &ds.dataset_id)
+        .unwrap();
+    drop(h);
+    let current_registry = std::fs::read(&registry).unwrap();
+    let current_cp = std::fs::read(&checkpoint).unwrap();
+    let authority = auth.join("tenant_a").join(AUTHORITY_CHECKPOINT_FILE);
+    let current_auth = std::fs::read(&authority).unwrap();
+    // Restore a genuine signed older registration and its local checkpoint.
+    std::fs::write(&registry, &old_registry).unwrap();
+    assert!(AppState::new(cfg.clone()).is_err());
+    std::fs::write(&checkpoint, &old_cp).unwrap();
+    assert!(AppState::new(cfg.clone()).is_err());
+    assert_eq!(std::fs::read(&authority).unwrap(), current_auth);
+    // Delete the entire inventory, leaving the authoritative binding intact.
+    let mut removed: Value = serde_json::from_slice(&current_registry).unwrap();
+    removed["dynamic_datasets"] = json!([]);
+    std::fs::write(&registry, serde_json::to_vec(&removed).unwrap()).unwrap();
+    std::fs::write(&checkpoint, &current_cp).unwrap();
+    assert!(AppState::new(cfg.clone()).is_err());
+    std::fs::write(&registry, &current_registry).unwrap();
+    let h = Harness::open(cfg);
+    assert_eq!(
+        h.state
+            .artifacts
+            .dataset_trust(&ds.dataset_id)
+            .unwrap()
+            .trust,
+        alr_serving::artifacts::DatasetTrust::OperatorApproved
+    );
+}
+
+#[tokio::test]
+async fn c74_negative_revalidation_removes_prior_eligibility() {
+    let tmp = tempfile::tempdir().unwrap();
+    let data = tmp.path().join("live");
+    let cfg = build_config(&data, None, false, "tenant_a", &tmp.path().join("eval"));
+    let h = Harness::open(cfg.clone());
+    let raw = build_artifact("candidate");
+    std::fs::write(data.join("artifacts/inbox/candidate.alrka"), raw).unwrap();
+    assert_eq!(
+        h.call(
+            "POST",
+            "/v1/artifacts/import",
+            Some(IMPORTER_KEY),
+            Some(json!({"path":"candidate.alrka","artifact_id":"candidate"}))
+        )
+        .await
+        .0,
+        StatusCode::OK
+    );
+    let (status, accepted) = h
+        .call(
+            "POST",
+            "/v1/artifacts/validate",
+            Some(VALIDATOR_KEY),
+            Some(json!({"artifact_id":"candidate"})),
+        )
+        .await;
+    assert_eq!(status, StatusCode::OK, "{accepted}");
+    assert_eq!(accepted["accepted"], true);
+    drop(h);
+    // An explicitly operator-pinned replacement evaluation reverses labels.
+    let mut changed = cfg.clone();
+    changed.artifact_min_accuracy = 0.9;
+    let ds = &mut changed.evaluation_datasets[0];
+    let text = std::fs::read_to_string(&ds.path).unwrap();
+    let mut lines = Vec::new();
+    for line in text.lines() {
+        let mut v: Value = serde_json::from_str(line).unwrap();
+        if v["is_oos"] == false {
+            v["label"] = if v["label"] == "refund" {
+                json!("card")
+            } else {
+                json!("refund")
+            };
+        }
+        lines.push(v.to_string());
+    }
+    let bytes = lines.join("\n") + "\n";
+    std::fs::write(&ds.path, &bytes).unwrap();
+    ds.sha256 = sha256_hex(bytes.as_bytes());
+    let h = Harness::open(changed.clone());
+    let (status, rejected) = h
+        .call(
+            "POST",
+            "/v1/artifacts/validate",
+            Some(VALIDATOR_KEY),
+            Some(json!({"artifact_id":"candidate"})),
+        )
+        .await;
+    assert_eq!(status, StatusCode::OK, "{rejected}");
+    assert_eq!(rejected["accepted"], false, "{rejected}");
+    assert!(h.state.artifacts.promote("promoter", "candidate").is_err());
+    let registry: Value =
+        serde_json::from_slice(&std::fs::read(data.join("artifacts/registry.json")).unwrap())
+            .unwrap();
+    assert_eq!(registry["records"][0]["state"], "candidate");
+    assert!(registry["records"][0]["validator"].is_null());
+    assert_eq!(registry["evidence_ledger"].as_array().unwrap().len(), 1);
+    drop(h);
+    let h = Harness::open(changed);
+    assert!(h.state.artifacts.promote("promoter", "candidate").is_err());
+}
+
+#[tokio::test]
+async fn c69_dynamic_dataset_trust_survives_restart_only_with_bound_authority() {
+    use alr_serving::artifacts::DatasetTrust;
+    let tmp = tempfile::tempdir().unwrap();
+    let data = tmp.path().join("live");
+    let cfg = build_config(&data, None, false, "tenant_a", &tmp.path().join("eval"));
+    let mut ds = eval_dataset(&tmp.path().join("dynamic"));
+    ds.dataset_id = "dynamic-fixture".into();
+    let h = Harness::open(cfg.clone());
+    h.state
+        .artifacts
+        .register_evaluation_dataset("producer", ds.clone())
+        .unwrap();
+    assert_eq!(
+        h.state
+            .artifacts
+            .dataset_trust(&ds.dataset_id)
+            .unwrap()
+            .trust,
+        DatasetTrust::SelfDeclared
+    );
+    assert!(h
+        .state
+        .artifacts
+        .approve_dataset("producer", &ds.dataset_id)
+        .is_err());
+    drop(h);
+    let h = Harness::open(cfg.clone());
+    assert_eq!(
+        h.state
+            .artifacts
+            .dataset_trust(&ds.dataset_id)
+            .unwrap()
+            .trust,
+        DatasetTrust::SelfDeclared
+    );
+    assert!(h
+        .state
+        .artifacts
+        .approve_dataset("producer", &ds.dataset_id)
+        .is_err());
+    h.state
+        .artifacts
+        .approve_dataset("independent", &ds.dataset_id)
+        .unwrap();
+    drop(h);
+    let h = Harness::open(cfg.clone());
+    assert_eq!(
+        h.state
+            .artifacts
+            .dataset_trust(&ds.dataset_id)
+            .unwrap()
+            .trust,
+        DatasetTrust::OperatorApproved
+    );
+    let original = std::fs::read(&ds.path).unwrap();
+    std::fs::write(&ds.path, b"changed").unwrap();
+    assert!(h
+        .state
+        .artifacts
+        .approve_dataset("independent", &ds.dataset_id)
+        .is_err());
+    std::fs::write(&ds.path, original).unwrap();
+    let mut changed = ds.clone();
+    changed.split = "alternate_eval".into();
+    assert!(h
+        .state
+        .artifacts
+        .register_evaluation_dataset("producer", changed)
+        .is_err());
+    drop(h);
+    let registry = data.join("artifacts/registry.json");
+    let original = std::fs::read(&registry).unwrap();
+    let mut v: Value = serde_json::from_slice(&original).unwrap();
+    v["dynamic_datasets"][0]["trust"]["approved_by"] = json!("different-actor");
+    std::fs::write(&registry, serde_json::to_vec(&v).unwrap()).unwrap();
+    assert!(AppState::new(cfg.clone()).is_err());
+    std::fs::write(&registry, original).unwrap();
+    let mut no_key = cfg.clone();
+    no_key.revocation_hmac_key = None;
+    assert!(AppState::new(no_key).is_err());
+    let h = Harness::open(cfg);
+    assert_eq!(
+        h.state
+            .artifacts
+            .dataset_trust(&ds.dataset_id)
+            .unwrap()
+            .trust,
+        DatasetTrust::OperatorApproved
+    );
+}
+
+#[tokio::test]
+async fn c68_rollback_rejects_dataset_mutation_and_registry_evidence_tampering() {
+    let tmp = tempfile::tempdir().unwrap();
+    let data = tmp.path().join("live");
+    let cfg = build_config(&data, None, false, "tenant_a", &tmp.path().join("eval"));
+    let h = Harness::open(cfg.clone());
+    promote_artifact(&h, &data, "first", &build_artifact("first")).await;
+    promote_artifact(&h, &data, "second", &build_artifact("second")).await;
+    let registry = data.join("artifacts/registry.json");
+    let snapshot = std::fs::read(&registry).unwrap();
+    let path = &cfg.evaluation_datasets[0].path;
+    let original = std::fs::read(path).unwrap();
+    std::fs::write(path, b"changed").unwrap();
+    let active = h.state.artifacts.active_identity();
+    assert!(h.state.artifacts.rollback("promoter").is_err());
+    assert_eq!(h.state.artifacts.active_identity(), active);
+    assert_eq!(std::fs::read(&registry).unwrap(), snapshot);
+    std::fs::write(path, original).unwrap();
+    drop(h);
+    let mut v: Value = serde_json::from_slice(&snapshot).unwrap();
+    v["records"][0]["verified_evidence"]["metrics"]["ece"] = json!(0.987654321);
+    std::fs::write(&registry, serde_json::to_vec(&v).unwrap()).unwrap();
+    assert!(AppState::new(cfg.clone()).is_err());
+    std::fs::write(&registry, snapshot).unwrap();
+    let h = Harness::open(cfg);
+    h.state.artifacts.rollback("promoter").unwrap();
+    assert_eq!(h.state.artifacts.active_identity().unwrap().0, "first");
+}
+
+#[tokio::test]
+async fn c67_failed_registry_commit_quarantines_and_blocks_in_process_reconcile() {
+    let tmp = tempfile::tempdir().unwrap();
+    let data = tmp.path().join("live");
+    let auth = tmp.path().join("authority");
+    std::fs::create_dir_all(&auth).unwrap();
+    let cfg = build_config(
+        &data,
+        Some(&auth),
+        true,
+        "tenant_a",
+        &tmp.path().join("eval"),
+    );
+    let h = Harness::open(cfg.clone());
+    promote_artifact(&h, &data, "first", &build_artifact("first")).await;
+    let registry = data.join("artifacts/registry.json");
+    let original = std::fs::read(&registry).unwrap();
+    let temp = registry.with_file_name(format!(".registry.json.tmp.{}", std::process::id()));
+    std::fs::create_dir(&temp).unwrap();
+    let result = h.state.artifacts.rollback("promoter");
+    assert!(result.is_err());
+    assert!(h.state.artifacts.is_quarantined());
+    assert!(h.state.artifacts.active_identity().is_none());
+    assert_eq!(std::fs::read(&registry).unwrap(), original);
+    assert!(h
+        .state
+        .artifacts
+        .reconcile_restore(
+            "admin",
+            &json!({"acknowledge_restore":true,"reason":"test recovery"})
+        )
+        .is_err());
+    std::fs::remove_dir(&temp).unwrap();
+    drop(h);
+    let h = Harness::open(cfg);
+    assert_eq!(h.state.artifacts.active_identity().unwrap().0, "first");
+}
+
+#[tokio::test]
+async fn c67_failed_authority_commit_clears_serving_snapshot() {
+    let tmp = tempfile::tempdir().unwrap();
+    let data = tmp.path().join("live");
+    let auth = tmp.path().join("authority");
+    std::fs::create_dir_all(&auth).unwrap();
+    let cfg = build_config(
+        &data,
+        Some(&auth),
+        true,
+        "tenant_a",
+        &tmp.path().join("eval"),
+    );
+    let h = Harness::open(cfg);
+    promote_artifact(&h, &data, "first", &build_artifact("first")).await;
+    let checkpoint = auth.join("tenant_a").join(AUTHORITY_CHECKPOINT_FILE);
+    let temp = checkpoint.with_file_name(format!(
+        ".{}.tmp.{}",
+        AUTHORITY_CHECKPOINT_FILE,
+        std::process::id()
+    ));
+    std::fs::create_dir(&temp).unwrap();
+    assert!(h.state.artifacts.rollback("promoter").is_err());
+    assert!(h.state.artifacts.is_quarantined());
+    assert!(h.state.artifacts.active_identity().is_none());
+    assert!(h
+        .state
+        .artifacts
+        .reconcile_restore(
+            "admin",
+            &json!({"acknowledge_restore":true,"reason":"test recovery"})
+        )
+        .is_err());
+    std::fs::remove_dir(&temp).unwrap();
+}
+
+#[tokio::test]
 async fn restore_campaign_cases_1_to_8_prevent_resurrection_and_enforce_fail_closed_quarantine() {
     let root = temp_dir("restore_1_to_8");
     let eval_root = root.join("eval");
@@ -754,7 +1496,9 @@ async fn restore_campaign_cases_9_to_16_reconciliation_cache_and_recovery() {
     .unwrap();
     let h11 = Harness::open(cfg());
     assert!(h11.state.artifacts.is_quarantined());
-    assert_eq!(
+    // A malformed intent has unknown scope. Admin acknowledgement alone
+    // must not discard it or infer that no revocation was pending.
+    assert_ne!(
         h11.call(
             "POST",
             "/v1/artifacts/restore/reconcile",
@@ -765,7 +1509,15 @@ async fn restore_campaign_cases_9_to_16_reconciliation_cache_and_recovery() {
         .0,
         StatusCode::OK
     );
+    assert!(h11.state.artifacts.is_quarantined());
+    assert_eq!(
+        std::fs::read(live_dir.join("artifacts").join(REVOCATION_PENDING_FILE)).unwrap(),
+        b"{}"
+    );
     drop(h11);
+    // Fixture cleanup stands in for explicit operator repair, not a runtime
+    // mechanism for silently deleting an unknown intent.
+    std::fs::remove_file(live_dir.join("artifacts").join(REVOCATION_PENDING_FILE)).unwrap();
 
     // Case 12: Incomplete artifact import marker triggers quarantine cleanly!
     std::fs::write(

@@ -1,0 +1,61 @@
+{
+  "base_sha256": "5dd2ca84c7b233aa6578b025c9259869f7e79391ce3236106a07fc9e56e261c8",
+  "checks": {
+    "active_revalidation_rejected": true,
+    "capability_governance_suite": {
+      "passed": 4,
+      "total": 4
+    },
+    "cargo_fmt_check": true,
+    "git_diff_check": true,
+    "injected_commit_failures_contained": 2,
+    "new_integration_tests": {
+      "passed": 3,
+      "total": 3
+    },
+    "oversize_registry_rejected": true,
+    "python_v9_9_3": {
+      "passed": 162,
+      "total": 162
+    },
+    "registry_mutations_rejected": 8,
+    "restore_consistency_suite": {
+      "passed": 10,
+      "total": 10
+    },
+    "strict_targeted_clippy": true
+  },
+  "decision": "RETAIN_C67_RUNTIME_REGISTRY_HARDENING_KEEP_ORIGINAL_FROZEN_MODEL",
+  "development_only": true,
+  "fixes": [
+    "64 MiB registry read and persisted serialization ceiling; no silent empty registry on stat error.",
+    "Structural validation on load and persist: unique canonical IDs, valid blob digest/length, active/previous state consistency, generation exhaustion, verified evidence artifact/dataset and accepted ledger binding, independent validator metadata.",
+    "Reject in-place active revalidation and preserve last accepted evidence on failed revalidation of non-candidate records.",
+    "Quarantine and invalidate served snapshot on uncertain registry or artifact generation/revocation commit; block in-process reconciliation until restart; retain import intent on registry persistence failure.",
+    "Clear previous pointer when revoking a digest shared by the previous record."
+  ],
+  "formal_qualification": false,
+  "limitations": [
+    "Registry invariants are structural, not cryptographic authentication. Evidence digest recomputation, count/metric consistency and policy freshness at activation remain to be audited.",
+    "A failed revalidation of a previously accepted record preserves prior accepted evidence; this is not a new authorization under changed policy.",
+    "Quarantine is process-local; restart must use actual persisted registry and authority. No multi-file atomic transaction or exhaustive power-loss proof.",
+    "64 MiB write ceiling is checked after JSON serialization; not a strict bound on all in-memory allocations. Existing over-limit registries require operator migration.",
+    "Only targeted Windows suites; no full workspace, Linux release, global gate or independent D06/D07 qualification. Publisher training remains blocked."
+  ],
+  "modified_sources": [
+    {
+      "path": "crates/alr-serving/src/artifacts.rs",
+      "sha256": "520a25bfdbae8bdeae914d2747c302c0eb5691ab6064fe646788a721f6851a47"
+    },
+    {
+      "path": "crates/alr-serving/tests/v8_9_restore_and_consistency_tests.rs",
+      "sha256": "c59b30f7b00795beb4375778a2241c41f814f6cfaac1ac2d3f59e7bc44dc236a"
+    }
+  ],
+  "promotion_eligible": false,
+  "restore_test_executable": {
+    "path": "target/debug/deps/v8_9_restore_and_consistency_tests-4a552334b7b7687f.exe",
+    "sha256": "e892804fac2d3aea8fe83ed8709f0c3adcafe1e407c04ceec8b37f87f9e9f84b"
+  },
+  "source_snapshot_sha256": "0128f88671723267111c35b89143c71211d17f6e1716806c48304bff4fe58b64"
+}

@@ -1,0 +1,106 @@
+{
+  "development_only": true,
+  "formal_qualification": false,
+  "promotion_eligible": false,
+  "base_sha256": "5dd2ca84c7b233aa6578b025c9259869f7e79391ce3236106a07fc9e56e261c8",
+  "source_snapshot_sha256": "6cae567730cf3b2cd54c104d8a0002f0354f65e400500f54b6186be8af4d7f17",
+  "profile_sha256": "2c669d1bfc23deaec24856b572bb955ceb9020cd46609d547f86302c95772388",
+  "previous_sha256": "1ee1ed891609aaf8a5f18e9f88f9a2d19d3f4d45bbc43fffd14c2601e41b6536",
+  "fixture_sha256": "04211751c185166f8da5dbc14691600a5495197e2bf22a9d7c08413c8634f30c",
+  "binary_sha256": "e5a00f7aba52ab3fb8d0463db5b9cb657d39a659cdf3159a22abd98df897fe41",
+  "distribution": {
+    "f32": {
+      "distribution": {
+        "magnitude": [
+          0,
+          2419512,
+          3212616,
+          2659560,
+          1109102,
+          201936,
+          16711,
+          4245,
+          3181,
+          1809
+        ],
+        "negative_saturated": 3198,
+        "nonfinite": 0,
+        "positive_saturated": 6037,
+        "saturation_mismatches": 0,
+        "total": 9628672
+      },
+      "saturation_fraction": 0.0009591146110283952,
+      "output_sha256": "acac2dd48bc1a5eacd7a67478eb6a93db247935d6f73fa5d2050d080e05fcaa7"
+    },
+    "int8": {
+      "distribution": {
+        "magnitude": [
+          0,
+          2419512,
+          3212619,
+          2659557,
+          1109099,
+          201939,
+          16711,
+          4245,
+          3181,
+          1809
+        ],
+        "negative_saturated": 3198,
+        "nonfinite": 0,
+        "positive_saturated": 6037,
+        "saturation_mismatches": 0,
+        "total": 9628672
+      },
+      "saturation_fraction": 0.0009591146110283952,
+      "output_sha256": "5cb8ffaeada76625b01668ec6cb132cfabd8665b161369c272ce8cecf88a5a93"
+    }
+  },
+  "microbenchmark": {
+    "parity_cases": 13582923,
+    "rows": [
+      {
+        "saturation_permille": 0,
+        "baseline_ns": 22.736375,
+        "candidate_ns": 25.245708,
+        "speedup": 0.9006035798243408
+      },
+      {
+        "saturation_permille": 1,
+        "baseline_ns": 22.129,
+        "candidate_ns": 27.595375,
+        "speedup": 0.8019097403097439
+      },
+      {
+        "saturation_permille": 10,
+        "baseline_ns": 24.273667,
+        "candidate_ns": 30.76525,
+        "speedup": 0.788996253890347
+      },
+      {
+        "saturation_permille": 100,
+        "baseline_ns": 21.200833,
+        "candidate_ns": 24.560792,
+        "speedup": 0.8631982633133329
+      },
+      {
+        "saturation_permille": 500,
+        "baseline_ns": 25.957667,
+        "candidate_ns": 21.975417,
+        "speedup": 1.181213853643824
+      },
+      {
+        "saturation_permille": 1000,
+        "baseline_ns": 7.073458,
+        "candidate_ns": 7.069875,
+        "speedup": 1.000506798210718
+      }
+    ]
+  },
+  "limitations": [
+    "Aggregate FFN inputs from 600 encodes per memory mode on fixed development pairs, not production activation distribution.",
+    "Standalone synthetic mixes, seven alternating batches per mix; no actual activation values retained.",
+    "Nonfinite parity permits NaN payload differences; finite outputs including signed zero compared bitwise.",
+    "Distribution collection overhead is not a latency measurement. Candidate remains research only."
+  ]
+}

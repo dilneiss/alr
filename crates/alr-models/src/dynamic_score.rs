@@ -101,7 +101,36 @@ impl Rubric {
         self.to_scale(idx as f64 / denom)
     }
 
-    /// Stable deterministic digest of this rubric's levels, range, and direction.
+    /// Whether the effective numeric anchors differ from the uniform scale.
+    pub(crate) fn has_custom_anchors(&self) -> bool {
+        let denom = self.levels.len().saturating_sub(1).max(1) as f64;
+        self.levels
+            .iter()
+            .enumerate()
+            .any(|(i, _)| self.level_scale_value(i) != self.to_scale(i as f64 / denom))
+    }
+
+    /// Continuous expected score. Keep the historical uniform-scale path
+    /// bit-for-bit; on nonuniform scales use the actual level values instead.
+    pub(crate) fn expected_scale_value(
+        &self,
+        probabilities: &[f64],
+        ordinal_normalized: f64,
+    ) -> f64 {
+        if self.has_custom_anchors() {
+            probabilities
+                .iter()
+                .enumerate()
+                .map(|(i, &p)| self.level_scale_value(i) * p)
+                .sum::<f64>()
+                .clamp(self.min, self.max)
+        } else {
+            self.to_scale(ordinal_normalized)
+        }
+    }
+
+    /// Stable deterministic digest of this rubric's levels, range, direction,
+    /// and nonuniform effective anchors. Uniform rubrics keep their legacy ID.
     pub fn rubric_digest(&self) -> String {
         use sha2::{Digest, Sha256};
         let mut h = Sha256::new();
@@ -113,6 +142,12 @@ impl Rubric {
             h.update(b"|");
             h.update(lv.description.as_bytes());
             h.update(b"\n");
+        }
+        if self.has_custom_anchors() {
+            h.update(b"\0custom-scale-anchors-v1\0");
+            for i in 0..self.levels.len() {
+                h.update(self.level_scale_value(i).to_le_bytes());
+            }
         }
         let out = h.finalize();
         format!(
@@ -617,20 +652,8 @@ pub(crate) fn build_outcome_from_probs(
         .map(|(index, probability)| index as f64 * probability)
         .sum();
     let normalized = (expected_idx / denom).clamp(0.0, 1.0);
-    let has_custom_anchors = rubric.levels.iter().enumerate().any(|(i, l)| {
-        l.value
-            .is_some_and(|v| (v - rubric.to_scale(i as f64 / denom)).abs() > 1e-4)
-    });
-    let score = if has_custom_anchors {
-        weights
-            .iter()
-            .enumerate()
-            .map(|(i, &p)| rubric.level_scale_value(i) * p)
-            .sum::<f64>()
-            .clamp(rubric.min, rubric.max)
-    } else {
-        rubric.to_scale(normalized)
-    };
+    let has_custom_anchors = rubric.has_custom_anchors();
+    let score = rubric.expected_scale_value(&weights, normalized);
     let (mode, mode_prob) =
         weights
             .iter()
@@ -649,7 +672,11 @@ pub(crate) fn build_outcome_from_probs(
         .map(|&p| p * p.ln())
         .sum::<f64>();
     let norm_entropy = (entropy / max_ent).clamp(0.0, 1.0);
-    let interval = if let Some(hw_norm) = conformal_half_width_norm {
+    // An interval fitted for uniformly spaced ordinal levels is not an
+    // independently calibrated interval on an arbitrary nonuniform scale.
+    let interval = if has_custom_anchors {
+        (rubric.min, rubric.max)
+    } else if let Some(hw_norm) = conformal_half_width_norm {
         let half = (hw_norm * rubric.range()).max(0.05 * rubric.range());
         (
             (score - half).clamp(rubric.min, rubric.max),
@@ -682,12 +709,16 @@ pub(crate) fn build_outcome_from_probs(
         levels: rubric.levels.len(),
         score_distribution: weights,
         evidence_strength,
-        predictive_uncertainty: uncertainty,
+        predictive_uncertainty: if has_custom_anchors { 1.0 } else { uncertainty },
         applicable_rubric_id: Some(rubric_id),
         supporting_evidence,
         contradicting_evidence,
         uncertainty_reason,
-        calibration_status,
+        calibration_status: if has_custom_anchors {
+            "uncalibrated_custom_scale".to_string()
+        } else {
+            calibration_status
+        },
         action_authorized: false,
     }
 }
@@ -833,6 +864,7 @@ where
     }
 
     let overall_abstained = critical_abstain || abstained_weight > 0.5;
+    let custom_scale = mc.criteria.iter().any(|c| c.rubric.has_custom_anchors());
     let overall_normalized = if overall_abstained {
         0.5
     } else {
@@ -840,7 +872,7 @@ where
     };
     let span = mc.max - mc.min;
     let overall_score = (mc.min + overall_normalized * span).clamp(mc.min, mc.max);
-    let interval_80 = if overall_abstained {
+    let interval_80 = if overall_abstained || custom_scale {
         (mc.min, mc.max)
     } else {
         let hw = half_width_norm * span;
@@ -864,7 +896,7 @@ where
         overall_score: (overall_score * 1000.0).round() / 1000.0,
         overall_normalized,
         interval_80,
-        predictive_uncertainty: if overall_abstained {
+        predictive_uncertainty: if overall_abstained || custom_scale {
             1.0
         } else {
             unc_sq_sum.sqrt().clamp(0.0, 1.0)
@@ -1110,6 +1142,44 @@ mod tests {
         assert_eq!(outcome.confidence, 0.0);
         assert!(outcome.interval_80.1 - outcome.interval_80.0 >= 4.0);
         assert!(outcome.uncertainty_reason.is_some());
+    }
+
+    #[test]
+    fn nonuniform_anchors_preserve_distribution_and_distinguish_rubric_identity() {
+        let uniform =
+            parse_rubric(&json!({"min":0,"max":100,"levels":["low","medium","high"]})).unwrap();
+        let mut custom = uniform.clone();
+        custom.levels[1].value = Some(10.0);
+        let mut other = custom.clone();
+        other.levels[1].value = Some(20.0);
+        assert_ne!(custom.rubric_digest(), uniform.rubric_digest());
+        assert_ne!(custom.rubric_digest(), other.rubric_digest());
+        let mut explicit_uniform = uniform.clone();
+        explicit_uniform.levels[1].value = Some(50.0);
+        assert_eq!(explicit_uniform.rubric_digest(), uniform.rubric_digest());
+        let probabilities = [0.2, 0.6, 0.2];
+        assert_eq!(uniform.expected_scale_value(&probabilities, 0.5), 50.0);
+        assert_eq!(custom.expected_scale_value(&probabilities, 0.5), 26.0);
+        let out = build_outcome_from_probs(
+            &custom,
+            custom.rubric_digest(),
+            probabilities.to_vec(),
+            vec![],
+            vec![],
+            vec![],
+            1.0,
+            0,
+            "test".into(),
+            None,
+            "calibrated_conformal".into(),
+            Some(0.1),
+        );
+        assert_eq!(out.score, 26.0);
+        assert_eq!(out.probabilities, probabilities);
+        assert_eq!(out.interval_80, (0.0, 100.0));
+        assert_eq!(out.calibration_status, "uncalibrated_custom_scale");
+        assert_eq!(out.predictive_uncertainty, 1.0);
+        assert!(!out.action_authorized);
     }
 
     #[test]

@@ -1214,6 +1214,66 @@ impl LearningService {
         Ok(purged)
     }
 
+    pub(crate) fn recover_continual(
+        &self,
+        outcome: &crate::revocation::ReconcileOutcome,
+        actor: &str,
+    ) -> Result<(usize, usize), LearningServiceError> {
+        if outcome.continual_generation == 0
+            && outcome.revoked_continual_ids.is_empty()
+            && outcome.revoked_continual_digests.is_empty()
+            && !self.continual_semantic.has_persisted_state()
+        {
+            return Ok((0, 0));
+        }
+        let result = self.continual_semantic.reconcile_guarded(
+            &outcome.revoked_continual_digests,
+            &outcome.revoked_continual_ids,
+            outcome.continual_generation,
+            actor,
+            |generation| {
+                self.artifacts
+                    .revocation()
+                    .record_continual_generation_transition(generation, actor)
+                    .map_err(anyhow::Error::msg)
+            },
+        );
+        self.finish_continual_transition(result)
+    }
+
+    pub(crate) fn verify_active_continual_startup(&self) {
+        if self.artifacts.is_quarantined() {
+            return;
+        }
+        let encoder = self.artifacts.with_active_semantic_representation(|repr| {
+            repr.map(alr_models::continual_semantic::encoder_digest_of)
+        });
+        for bank in self.continual_semantic.active_banks() {
+            let view = self.artifacts.capability_authorization_state(
+                "choice",
+                &bank.domain,
+                &bank.task_profile,
+            );
+            let result = self.check_continual_evidence(
+                &bank,
+                &bank.domain,
+                encoder.as_deref().unwrap_or(""),
+            );
+            if let Err(error) = result {
+                self.artifacts.revocation().flag_quarantine(format!(
+                    "restored continual adapter {} has stale evidence: {error}",
+                    bank.adapter_id
+                ));
+            } else if !view.authorized {
+                self.artifacts.revocation().flag_quarantine(format!(
+                    "restored continual adapter {} has no current capability authorization",
+                    bank.adapter_id
+                ));
+            }
+        }
+        self.artifacts.sync_quarantine_state();
+    }
+
     #[allow(clippy::too_many_arguments)]
     pub fn semantic_observe(
         &self,
@@ -1469,18 +1529,8 @@ impl LearningService {
             )));
         }
 
-        let (ext_rows, pinned_criteria) = parse_continual_eval_dataset(&ds.path)?;
-        let effective_cands: Vec<(String, String)> = if let Some(pinned) = pinned_criteria {
-            pinned
-        } else {
-            candidates.to_vec()
-        };
-        if effective_cands.len() < 2 {
-            return Err(LearningServiceError::Invalid(
-                "continual validation requires at least two candidate descriptions (pinned in dataset or request)"
-                    .to_string(),
-            ));
-        }
+        let (ext_rows, pinned_criteria) = parse_continual_eval_dataset(&ds)?;
+        let effective_cands = require_pinned_criteria(pinned_criteria, candidates)?;
         let cand_labels: BTreeSet<&str> = effective_cands.iter().map(|(l, _)| l.as_str()).collect();
         for row in ext_rows.iter().filter(|r| !r.is_ood) {
             if !cand_labels.contains(row.label.as_str()) {
@@ -1575,6 +1625,16 @@ impl LearningService {
         adapter_id: &str,
         actor: &str,
     ) -> Result<Value, LearningServiceError> {
+        self.artifacts
+            .with_lifecycle_lock(|| self.semantic_promote_locked(domain, adapter_id, actor))
+    }
+
+    fn semantic_promote_locked(
+        &self,
+        domain: Option<&str>,
+        adapter_id: &str,
+        actor: &str,
+    ) -> Result<Value, LearningServiceError> {
         self.ensure_continual_not_quarantined()?;
         if !self.settings.enabled {
             return Err(LearningServiceError::Forbidden(
@@ -1600,9 +1660,15 @@ impl LearningService {
         }
 
         // Verify capability authorization / revocation state before promoting continual adaptation.
+        let profile = self
+            .continual_semantic
+            .candidate_task_profile(domain, adapter_id)
+            .ok_or_else(|| {
+                LearningServiceError::Governance("continual adapter not found".into())
+            })?;
         let cap_view = self
             .artifacts
-            .capability_status_summary(Some(domain), Some("default"));
+            .capability_status_summary(Some(domain), Some(&profile));
         let choice_view = &cap_view["capabilities"]["choice"];
         if choice_view["revocation_state"] == "revoked"
             || choice_view["revocation_state"] == "globally_revoked"
@@ -1623,41 +1689,25 @@ impl LearningService {
         }
 
         // Re-verify trusted evaluation dataset binding from candidate evidence before activation.
-        let bank = self
-            .continual_semantic
-            .promote_candidate_checked(domain, adapter_id, actor, Some(&active_enc))
-            .map_err(|e| LearningServiceError::Governance(e.to_string()))?;
-        if let Some(ev) = &bank.validation_evidence {
-            let ds_trusted = self
-                .artifacts
-                .dataset_trust(&ev.dataset_id)
-                .is_some_and(|t| t.trust.is_trusted());
-            let ds_cfg = self
-                .artifacts
-                .evaluation_datasets()
-                .into_iter()
-                .find(|d| d.dataset_id == ev.dataset_id);
-            let live_ok = ds_trusted
-                && ds_cfg.is_some_and(|ds| {
-                    crate::evidence::dataset_digest(&ds.path)
-                        .ok()
-                        .is_some_and(|dig| dig == ev.dataset_sha256 && ds.sha256 == dig)
-                });
-            if !live_ok {
-                let _ = self.continual_semantic.rollback_domain(domain, actor);
-                return Err(LearningServiceError::Governance(format!(
-                    "pinned validation dataset `{}` is no longer trusted or matches digest; continual promotion rolled back",
-                    ev.dataset_id
-                )));
-            }
-        }
-        self.artifacts
-            .revocation()
-            .record_continual_generation_transition(
-                self.continual_semantic.store_generation(),
-                actor,
-            )
-            .map_err(LearningServiceError::Io)?;
+        let result = self.continual_semantic.promote_candidate_guarded(
+            domain,
+            adapter_id,
+            actor,
+            Some(&active_enc),
+            |bank| {
+                if bank.task_profile != profile {
+                    anyhow::bail!("candidate task profile changed");
+                }
+                self.check_continual_evidence(bank, domain, &active_enc)
+            },
+            |generation| {
+                self.artifacts
+                    .revocation()
+                    .record_continual_generation_transition(generation, actor)
+                    .map_err(anyhow::Error::msg)
+            },
+        );
+        let bank = self.finish_continual_transition(result)?;
         self.artifacts.bump_commit_epoch_and_invalidate();
         Ok(json!({
             "tenant": self.tenant,
@@ -1676,33 +1726,52 @@ impl LearningService {
         domain: Option<&str>,
         actor: &str,
     ) -> Result<Value, LearningServiceError> {
+        self.artifacts
+            .with_lifecycle_lock(|| self.semantic_rollback_locked(domain, actor))
+    }
+
+    fn semantic_rollback_locked(
+        &self,
+        domain: Option<&str>,
+        actor: &str,
+    ) -> Result<Value, LearningServiceError> {
         self.ensure_continual_not_quarantined()?;
         let domain = domain.unwrap_or(&self.settings.domain);
-        let restored = self
+        let active_enc = self.artifacts.with_active_semantic_representation(|repr| {
+            repr.map(alr_models::continual_semantic::encoder_digest_of)
+        });
+        let profile = self
             .continual_semantic
-            .rollback_domain(domain, actor)
-            .map_err(|e| LearningServiceError::Governance(e.to_string()))?;
-        if let Some(b) = &restored {
-            if let Some(reason) = self
-                .artifacts
-                .revocation()
-                .check_continual_revoked(Some(&b.adapter_id), Some(&b.bank_sha256))
-            {
-                let _ = self.continual_semantic.purge_revoked(
-                    &BTreeSet::from([b.bank_sha256.clone()]),
-                    &BTreeSet::from([b.adapter_id.clone()]),
-                );
-                self.artifacts.bump_commit_epoch_and_invalidate();
-                return Err(LearningServiceError::Governance(reason));
-            }
-        }
-        self.artifacts
-            .revocation()
-            .record_continual_generation_transition(
-                self.continual_semantic.store_generation(),
-                actor,
-            )
-            .map_err(LearningServiceError::Io)?;
+            .previous_task_profile(domain)
+            .unwrap_or_else(|| "default".into());
+        let view = self
+            .artifacts
+            .capability_authorization_state("choice", domain, &profile);
+        let result = self.continual_semantic.rollback_domain_guarded(
+            domain,
+            actor,
+            |bank| {
+                if bank.task_profile != profile
+                    || matches!(
+                        view.revocation_state.as_str(),
+                        "revoked" | "globally_revoked"
+                    )
+                    || (self.artifacts.serve_config().capability_governance
+                        == crate::config::CapabilityGovernanceMode::Strict
+                        && !view.authorized)
+                {
+                    anyhow::bail!("rollback capability not authorized");
+                }
+                self.check_continual_evidence(bank, domain, active_enc.as_deref().unwrap_or(""))
+            },
+            |generation| {
+                self.artifacts
+                    .revocation()
+                    .record_continual_generation_transition(generation, actor)
+                    .map_err(anyhow::Error::msg)
+            },
+        );
+        let restored = self.finish_continual_transition(result)?;
         self.artifacts.bump_commit_epoch_and_invalidate();
         Ok(json!({
             "tenant": self.tenant,
@@ -1715,7 +1784,162 @@ impl LearningService {
         }))
     }
 
+    fn finish_continual_transition<T>(
+        &self,
+        result: anyhow::Result<T>,
+    ) -> Result<T, LearningServiceError> {
+        result.map_err(|e| {
+            if self.continual_semantic.commit_uncertain() {
+                self.artifacts
+                    .quarantine_uncertain_commit(format!("continual transition: {e}"));
+                LearningServiceError::Io(e.to_string())
+            } else {
+                LearningServiceError::Governance(e.to_string())
+            }
+        })
+    }
+
+    fn check_continual_evidence(
+        &self,
+        bank: &alr_models::continual_semantic::SemanticAdapterBank,
+        domain: &str,
+        encoder: &str,
+    ) -> anyhow::Result<()> {
+        bank.verify_integrity()?;
+        self.continual_semantic.verify_scoring_binding(bank)?;
+        let ev = bank
+            .validation_evidence
+            .as_ref()
+            .ok_or_else(|| anyhow::anyhow!("missing continual validation evidence"))?;
+        let cfg = self.artifacts.serve_config();
+        let policy = cfg
+            .capability_policies
+            .for_capability("choice")
+            .ok_or_else(|| anyhow::anyhow!("missing Choice policy"))?;
+        let effective = alr_models::continual_semantic::SemanticValidationPolicy {
+            min_validation_samples: cfg.continual_min_validation_samples.max(1),
+            min_ood_samples: cfg.continual_min_ood_samples.max(1),
+            min_accuracy: policy.min_accuracy,
+            max_ood_far: policy.max_far,
+            require_full_runtime_eval: true,
+            forbid_replay: true,
+            enforce_train_val_disjoint_families: true,
+        };
+        let stored_policy = ev.effective_policy.as_ref().unwrap_or(&effective);
+        stored_policy.validate()?;
+        if stored_policy.min_validation_samples != effective.min_validation_samples
+            || stored_policy.min_ood_samples != effective.min_ood_samples
+            || stored_policy.min_accuracy < effective.min_accuracy
+            || stored_policy.max_ood_far > effective.max_ood_far
+            || !stored_policy.require_full_runtime_eval
+            || !stored_policy.forbid_replay
+            || !stored_policy.enforce_train_val_disjoint_families
+        {
+            anyhow::bail!("continual validation policy no longer matches current requirements");
+        }
+        let expected_policy = alr_models::knowledge_artifact::sha256_hex(
+            format!(
+                "{}|{}",
+                policy.digest("choice"),
+                stored_policy.policy_digest("choice", domain, &bank.task_profile)
+            )
+            .as_bytes(),
+        );
+        if bank.tenant != self.tenant
+            || bank.domain != domain
+            || bank.capability != "choice"
+            || bank.encoder_digest != encoder
+            || ev.adapter_id != bank.adapter_id
+            || ev.adapter_content_digest != bank.adapter_content_digest
+            || ev.tenant != bank.tenant
+            || ev.domain != bank.domain
+            || ev.capability != bank.capability
+            || ev.task_profile != bank.task_profile
+            || ev.encoder_digest != bank.encoder_digest
+            || ev.compute_evidence_digest() != ev.evidence_digest
+            || !ev.passed
+            || ev.qualification_status != "qualified"
+            || ev.evaluation_mode != "full_runtime_trusted_dataset"
+            || ev.evaluator_id != "alr-serving"
+            || ev.evaluator_revision != cfg.engine_version
+            || ev.validator.trim().is_empty()
+            || ev.validator == bank.proposer
+            || ev.policy_digest != expected_policy
+            || !policy
+                .allowed_domains
+                .iter()
+                .any(|d| d == "*" || d == domain)
+            || !policy.allowed_task_profiles.contains(&bank.task_profile)
+            || ev.samples
+                < cfg
+                    .continual_min_validation_samples
+                    .max(1)
+                    .max(ev.min_validation_samples_required)
+            || ev.ood_samples
+                < cfg
+                    .continual_min_ood_samples
+                    .max(1)
+                    .max(ev.min_ood_samples_required)
+            || [ev.accuracy, ev.coverage, ev.selective_accuracy, ev.ood_far]
+                .iter()
+                .any(|v| !v.is_finite() || !(0.0..=1.0).contains(v))
+            || ev.accuracy < stored_policy.min_accuracy
+            || ev.ood_far > stored_policy.max_ood_far
+        {
+            anyhow::bail!(
+                "continual evidence is stale, inconsistent, or outside current Choice scope"
+            );
+        }
+        if let Some(reason) = self
+            .artifacts
+            .revocation()
+            .check_continual_revoked(Some(&bank.adapter_id), Some(&bank.bank_sha256))
+        {
+            anyhow::bail!("{reason}");
+        }
+        let ds = self
+            .artifacts
+            .evaluation_datasets()
+            .into_iter()
+            .find(|d| d.dataset_id == ev.dataset_id)
+            .ok_or_else(|| anyhow::anyhow!("missing pinned continual dataset"))?;
+        if !self
+            .artifacts
+            .dataset_trust(&ev.dataset_id)
+            .is_some_and(|t| t.trust.is_trusted())
+            || ds.split != ev.split
+            || ds.split.to_ascii_lowercase().contains("train")
+            || !ds.sha256.eq_ignore_ascii_case(&ev.dataset_sha256)
+            || !crate::evidence::dataset_digest(&ds.path)?.eq_ignore_ascii_case(&ev.dataset_sha256)
+        {
+            anyhow::bail!(
+                "pinned validation dataset `{}` is no longer trusted or matches digest",
+                ev.dataset_id
+            );
+        }
+        if bank.has_exact_digest() {
+            let (_, pinned) =
+                parse_continual_eval_dataset(&ds).map_err(|e| anyhow::anyhow!("{e}"))?;
+            let bound = ev
+                .bound_candidates
+                .as_ref()
+                .ok_or_else(|| anyhow::anyhow!("missing validated candidate inventory"))?;
+            require_pinned_criteria(pinned, bound).map_err(|e| anyhow::anyhow!("{e}"))?;
+        }
+        Ok(())
+    }
+
     pub fn semantic_revoke(
+        &self,
+        domain: Option<&str>,
+        actor: &str,
+        reason: &str,
+    ) -> Result<Value, LearningServiceError> {
+        self.artifacts
+            .with_lifecycle_lock(|| self.semantic_revoke_locked(domain, actor, reason))
+    }
+
+    fn semantic_revoke_locked(
         &self,
         domain: Option<&str>,
         actor: &str,
@@ -1728,54 +1952,43 @@ impl LearningService {
             ));
         }
         let domain = domain.unwrap_or(&self.settings.domain);
-        let active_summary = self.continual_semantic.active_adapters_summary();
-        let revoked_pairs = self
-            .continual_semantic
-            .revoke_domain(domain, actor, reason)
-            .map_err(|e| LearningServiceError::Governance(e.to_string()))?;
+        let result =
+            self.continual_semantic
+                .revoke_domain_guarded(domain, actor, reason, |gen, pairs| {
+                    for (aid, sha) in pairs {
+                        self.artifacts.revocation().begin_revocation_intent(
+                            crate::revocation::RevocationKind::ContinualAdapter,
+                            aid,
+                            Some(sha),
+                            gen.saturating_sub(1),
+                            actor,
+                            reason,
+                        )?;
+                        self.artifacts
+                            .revocation()
+                            .record_revocation(
+                                crate::revocation::RevocationKind::ContinualAdapter,
+                                aid,
+                                None,
+                                Some(sha),
+                                None,
+                                None,
+                                gen,
+                                None,
+                                None,
+                                actor,
+                                reason,
+                            )
+                            .map_err(anyhow::Error::msg)?;
+                        self.artifacts.revocation().finish_revocation_intent();
+                    }
+                    self.artifacts
+                        .revocation()
+                        .record_continual_generation_transition(gen, actor)
+                        .map_err(anyhow::Error::msg)
+                });
+        let revoked_pairs = self.finish_continual_transition(result)?;
         let gen = self.continual_semantic.store_generation();
-        if revoked_pairs.is_empty() {
-            for (d, aid, sha, _) in active_summary {
-                if d == domain {
-                    let _ = self.artifacts.revocation().record_revocation(
-                        crate::revocation::RevocationKind::ContinualAdapter,
-                        &aid,
-                        None,
-                        Some(&sha),
-                        None,
-                        None,
-                        gen,
-                        None,
-                        None,
-                        actor,
-                        reason,
-                    );
-                }
-            }
-        } else {
-            for (aid, sha) in &revoked_pairs {
-                self.artifacts
-                    .revocation()
-                    .record_revocation(
-                        crate::revocation::RevocationKind::ContinualAdapter,
-                        aid,
-                        None,
-                        Some(sha),
-                        None,
-                        None,
-                        gen,
-                        None,
-                        None,
-                        actor,
-                        reason,
-                    )
-                    .map_err(LearningServiceError::Io)?;
-            }
-        }
-        self.artifacts
-            .revocation()
-            .record_continual_generation_transition(gen, actor)
-            .map_err(LearningServiceError::Io)?;
         self.artifacts.bump_commit_epoch_and_invalidate();
         Ok(json!({
             "tenant": self.tenant,
@@ -1929,8 +2142,67 @@ type ParsedContinualEvalDataset = (
     Option<Vec<(String, String)>>,
 );
 
+fn require_pinned_criteria(
+    pinned: Option<Vec<(String, String)>>,
+    requested: &[(String, String)],
+) -> Result<Vec<(String, String)>, LearningServiceError> {
+    use alr_models::continual_semantic::{
+        canonical_candidate_set_digest, check_binding_candidates,
+    };
+    let pinned = pinned.ok_or_else(|| {
+        LearningServiceError::Invalid(
+            "continual validation requires criteria in the pinned dataset".into(),
+        )
+    })?;
+    check_binding_candidates(&pinned).map_err(|e| LearningServiceError::Invalid(e.to_string()))?;
+    if !requested.is_empty() {
+        check_binding_candidates(requested)
+            .map_err(|e| LearningServiceError::Invalid(e.to_string()))?;
+        if canonical_candidate_set_digest(requested) != canonical_candidate_set_digest(&pinned) {
+            return Err(LearningServiceError::Invalid(
+                "requested criteria differ from pinned dataset criteria".into(),
+            ));
+        }
+    }
+    Ok(pinned)
+}
+
+// JSON maps normally overwrite duplicate keys. Preserve and reject duplicates
+// before a pinned validation inventory can be interpreted ambiguously.
+struct PinnedCriteria(Vec<(String, String)>);
+
+impl<'de> Deserialize<'de> for PinnedCriteria {
+    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        struct CriteriaVisitor;
+        impl<'de> serde::de::Visitor<'de> for CriteriaVisitor {
+            type Value = PinnedCriteria;
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("a unique string-to-string criteria map")
+            }
+            fn visit_map<M: serde::de::MapAccess<'de>>(
+                self,
+                mut map: M,
+            ) -> Result<Self::Value, M::Error> {
+                let mut pairs = Vec::new();
+                let mut labels = BTreeSet::new();
+                while let Some((label, desc)) = map.next_entry::<String, String>()? {
+                    if !labels.insert(label.clone()) {
+                        return Err(serde::de::Error::custom("duplicate criteria label"));
+                    }
+                    pairs.push((label, desc));
+                }
+                pairs.sort();
+                alr_models::continual_semantic::check_binding_candidates(&pairs)
+                    .map_err(serde::de::Error::custom)?;
+                Ok(PinnedCriteria(pairs))
+            }
+        }
+        deserializer.deserialize_map(CriteriaVisitor)
+    }
+}
+
 fn parse_continual_eval_dataset(
-    path: &std::path::Path,
+    dataset: &crate::evidence::EvaluationDatasetConfig,
 ) -> Result<ParsedContinualEvalDataset, LearningServiceError> {
     #[derive(serde::Deserialize)]
     struct ContinualEvalRowRaw {
@@ -1941,30 +2213,24 @@ fn parse_continual_eval_dataset(
         #[serde(default)]
         is_oos: bool,
         #[serde(default)]
-        criteria: Option<serde_json::Map<String, Value>>,
+        criteria: Option<PinnedCriteria>,
     }
 
-    let raw = std::fs::read_to_string(path)
-        .map_err(|e| LearningServiceError::Io(format!("read continual eval dataset: {e}")))?;
+    let raw = crate::evidence::read_pinned_dataset(dataset)
+        .map_err(|e| LearningServiceError::Governance(e.to_string()))?;
+    let items: Vec<ContinualEvalRowRaw> = crate::evidence::parse_pinned_jsonl(&raw)
+        .map_err(|e| LearningServiceError::Invalid(e.to_string()))?;
     let mut rows = Vec::new();
     let mut pinned_criteria: Option<Vec<(String, String)>> = None;
-    for (idx, line) in raw.lines().enumerate() {
-        let trimmed = line.trim();
-        if trimmed.is_empty() {
-            continue;
-        }
-        let item: ContinualEvalRowRaw = serde_json::from_str(trimmed).map_err(|e| {
-            LearningServiceError::Invalid(format!(
-                "invalid continual eval JSONL row {}: {e}",
-                idx + 1
-            ))
-        })?;
-        if let Some(crit) = item.criteria {
-            let pairs: Vec<(String, String)> = crit
-                .into_iter()
-                .filter_map(|(k, v)| v.as_str().map(|s| (k, s.to_string())))
-                .collect();
-            if pairs.len() >= 2 && pinned_criteria.is_none() {
+    for (idx, item) in items.into_iter().enumerate() {
+        if let Some(PinnedCriteria(pairs)) = item.criteria {
+            if let Some(previous) = &pinned_criteria {
+                if previous != &pairs {
+                    return Err(LearningServiceError::Invalid(
+                        "conflicting pinned dataset criteria".into(),
+                    ));
+                }
+            } else {
                 pinned_criteria = Some(pairs);
             }
             if item.text.trim().is_empty() {
@@ -2023,6 +2289,50 @@ pub fn knowledge_from_bytes(bytes: &[u8]) -> Result<KnowledgeArtifact> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn c87_pinned_criteria_reject_conflicting_duplicate_and_unpinned_inventory() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("fixture.jsonl");
+        let header = r#"{"criteria":{"a":"Freeze stolen card","b":"Release wire transfer"}}"#;
+        let row = r#"{"text":"fixture validation text","label":"a"}"#;
+        let parse = |body: &str| {
+            std::fs::write(&path, body).unwrap();
+            parse_continual_eval_dataset(&EvaluationDatasetConfig {
+                dataset_id: "fixture".into(),
+                path: path.clone(),
+                sha256: sha256_hex(body.as_bytes()),
+                split: "validation".into(),
+                notes: None,
+            })
+        };
+        let (_, pinned) = parse(&format!("{header}\n{row}\n{header}\n")).unwrap();
+        let pairs = require_pinned_criteria(pinned.clone(), &[]).unwrap();
+        assert_eq!(pairs.len(), 2);
+        let reversed = pairs.iter().cloned().rev().collect::<Vec<_>>();
+        assert_eq!(
+            require_pinned_criteria(pinned.clone(), &reversed).unwrap(),
+            pairs
+        );
+        let mut changed = pairs.clone();
+        changed[0].1.push_str(" immediately");
+        assert!(require_pinned_criteria(pinned.clone(), &changed).is_err());
+        assert!(require_pinned_criteria(None, &pairs).is_err());
+        let (_, missing) = parse(row).unwrap();
+        assert!(require_pinned_criteria(missing, &pairs).is_err());
+        for invalid in [
+            r#"{"criteria":{"a":"Unfreeze stolen card","b":"Release wire transfer"}}"#,
+            r#"{"criteria":{"a":"Freeze stolen card","a":"Freeze stolen card","b":"Release wire transfer"}}"#,
+            r#"{"criteria":{"a":"Freeze stolen card","b":42}}"#,
+            r#"{"criteria":{"a":"Freeze stolen card"}}"#,
+            r#"{"criteria":{"a":"Freeze stolen card","b":"FREEZE STOLEN CARD!"}}"#,
+        ] {
+            assert!(
+                parse(&format!("{header}\n{invalid}\n{row}\n")).is_err(),
+                "{invalid}"
+            );
+        }
+    }
 
     #[test]
     fn settings_parse_from_environment_lookup() {

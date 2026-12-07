@@ -29,6 +29,7 @@ use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicBool, Ordering};
 
 pub const CONTINUAL_SEMANTIC_VERSION: u32 = 1;
 
@@ -116,6 +117,27 @@ pub fn canonical_candidate_set_digest(candidates: &[(String, String)]) -> String
         h.update(desc.as_bytes());
     }
     h.finalize().iter().map(|b| format!("{b:02x}")).collect()
+}
+
+// Exact description identity is deliberately stricter than fuzzy semantic
+// similarity. Canonical collisions are also rejected as ambiguous.
+pub fn check_binding_candidates(candidates: &[(String, String)]) -> Result<()> {
+    let mut labels = BTreeSet::new();
+    let mut descriptions = BTreeSet::new();
+    if candidates.len() < 2 {
+        bail!("candidate binding requires at least two candidates");
+    }
+    for (label, description) in candidates {
+        let canonical = crate::dynamic_choice::canonical_description(description);
+        if label.trim().is_empty()
+            || canonical.is_empty()
+            || !labels.insert(label.as_str())
+            || !descriptions.insert(canonical)
+        {
+            bail!("empty or ambiguous candidate binding");
+        }
+    }
+    Ok(())
 }
 
 /// Fail-closed validation requirements for promoting a continual semantic adapter.
@@ -231,6 +253,34 @@ impl Default for SemanticAdapterConfig {
     }
 }
 
+impl SemanticAdapterConfig {
+    /// Bind every configurable operand of score_with_bank_core, plus the
+    /// explicitly versioned implementation contract. Training budgets are
+    /// not scoring operands and do not invalidate qualified inference.
+    pub fn scoring_digest(&self) -> Result<String> {
+        let values = [
+            self.reliability_prior_k,
+            self.proto_logit_weight,
+            self.hard_neg_penalty,
+            self.proto_accept_floor,
+            self.min_margin_floor,
+        ];
+        if values.iter().any(|x| !x.is_finite() || *x < 0.0)
+            || self.reliability_prior_k == 0.0
+            || self.proto_accept_floor > 1.0
+            || self.min_margin_floor > 1.0
+        {
+            bail!("invalid continual scoring configuration");
+        }
+        let mut h = Sha256::new();
+        h.update(b"ALR-continual-scoring-v1\0");
+        for value in values {
+            h.update(value.to_bits().to_le_bytes());
+        }
+        Ok(h.finalize().iter().map(|b| format!("{b:02x}")).collect())
+    }
+}
+
 /// Held-out external validation item sourced from an independently approved dataset.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ValidationSampleInput {
@@ -244,16 +294,48 @@ pub struct ValidationSampleInput {
 /// raw PII text while proving exact equivalence to `score_with_bank`.
 #[derive(Debug, Clone)]
 pub struct TrustedRuntimeReplayProbe {
-    pub encoder_digest: String,
-    pub candidate_set_sha256: String,
-    pub text_sha256: String,
-    pub family_sha256: String,
-    pub intent_polarity: IntentPolarity,
-    pub base_outcome: SemanticChoiceOutcome,
-    pub query_vec: Vec<f32>,
-    pub candidate_desc_vecs: BTreeMap<String, Vec<f32>>,
-    pub label: Option<String>,
-    pub is_ood: bool,
+    encoder_digest: String,
+    candidate_set_sha256: String,
+    text_sha256: String,
+    family_sha256: String,
+    intent_polarity: IntentPolarity,
+    base_outcome: SemanticChoiceOutcome,
+    query_vec: Vec<f32>,
+    candidate_desc_vecs: BTreeMap<String, Vec<f32>>,
+    label: Option<String>,
+    is_ood: bool,
+}
+
+impl TrustedRuntimeReplayProbe {
+    fn verify_inventory(&self, candidates: &[(String, String)]) -> Result<()> {
+        check_binding_candidates(candidates)?;
+        let labels: BTreeSet<&str> = candidates.iter().map(|(label, _)| label.as_str()).collect();
+        let valid_vec = |v: &[f32]| {
+            !v.is_empty() && v.len() == self.query_vec.len() && v.iter().all(|x| x.is_finite())
+        };
+        if self.candidate_set_sha256 != canonical_candidate_set_digest(candidates)
+            || self.candidate_desc_vecs.len() != labels.len()
+            || !valid_vec(&self.query_vec)
+            || self
+                .candidate_desc_vecs
+                .iter()
+                .any(|(label, v)| !labels.contains(label.as_str()) || !valid_vec(v))
+            || (!self.is_ood && !self.label.as_deref().is_some_and(|l| labels.contains(l)))
+            || self
+                .base_outcome
+                .choice
+                .as_deref()
+                .is_some_and(|l| !labels.contains(l))
+            || self
+                .base_outcome
+                .ranking
+                .iter()
+                .any(|r| !labels.contains(r.label.as_str()))
+        {
+            bail!("runtime replay probe inventory mismatch");
+        }
+        Ok(())
+    }
 }
 
 /// Capture a deterministic `TrustedRuntimeReplayProbe` executing the exact full runtime
@@ -266,13 +348,16 @@ pub fn capture_runtime_replay_probe(
     is_ood: bool,
 ) -> TrustedRuntimeReplayProbe {
     let norm = query.split_whitespace().collect::<Vec<_>>().join(" ");
+    let mut ordered = candidates.to_vec();
+    ordered.sort();
+    let candidates = ordered.as_slice();
     let base_outcome = if model.spec.v95.is_some() {
-        decide_v95_choice(model, &norm, candidates)
+        decide_v95_choice(model, query, candidates)
     } else {
-        model.decide(&norm, candidates)
+        model.decide(query, candidates)
     };
-    let intent_polarity = extract_intent_representation(&norm).polarity;
-    let query_vec = encode_query_vec_cpu(model, &norm);
+    let intent_polarity = extract_intent_representation(query).polarity;
+    let query_vec = encode_query_vec_cpu(model, query);
     let mut candidate_desc_vecs = BTreeMap::new();
     for (lbl, desc) in candidates {
         candidate_desc_vecs.insert(lbl.clone(), encode_query_vec_cpu(model, desc));
@@ -435,8 +520,18 @@ pub struct AdapterValidationEvidence {
     pub split: String,
     #[serde(default)]
     pub candidate_set_sha256: String,
+    /// Exact validated label/description inventory. Legacy evidence lacks this
+    /// preimage and cannot authorize identifier-independent adapter scoring.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub bound_candidates: Option<Vec<(String, String)>>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub scoring_digest: Option<String>,
     #[serde(default)]
     pub policy_digest: String,
+    /// Explicit effective thresholds for reconstructing the existing policy
+    /// digest. Older evidence may omit this and must match the base policy.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub effective_policy: Option<SemanticValidationPolicy>,
     pub validator: String,
     #[serde(default)]
     pub evaluator_id: String,
@@ -470,7 +565,7 @@ pub struct AdapterValidationEvidence {
 
 impl AdapterValidationEvidence {
     pub fn compute_evidence_digest(&self) -> String {
-        let canonical = serde_json::json!({
+        let mut canonical = serde_json::json!({
             "schema": 2,
             "adapter_id": self.adapter_id,
             "adapter_content_digest": self.adapter_content_digest,
@@ -502,12 +597,36 @@ impl AdapterValidationEvidence {
             "qualification_status": self.qualification_status,
             "rejection_reasons": self.rejection_reasons,
         });
+        if self.bound_candidates.is_some() {
+            canonical["candidate_binding"] = serde_json::json!("exact-description-v1");
+        }
+        if let Some(digest) = &self.scoring_digest {
+            canonical["scoring_digest"] = serde_json::json!(digest);
+        }
         sha256_hex(canonical.to_string().as_bytes())
+    }
+
+    pub fn verify_candidate_binding(&self) -> Result<()> {
+        if let Some(candidates) = &self.bound_candidates {
+            check_binding_candidates(candidates)?;
+            if !candidates.windows(2).all(|p| p[0] < p[1]) {
+                bail!("noncanonical candidate binding order");
+            }
+            if canonical_candidate_set_digest(candidates) != self.candidate_set_sha256 {
+                bail!("validated candidate binding digest mismatch");
+            }
+            if self.compute_evidence_digest() != self.evidence_digest {
+                bail!("validated candidate binding evidence mismatch");
+            }
+        }
+        Ok(())
     }
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct SemanticAdapterBank {
+    #[serde(default = "legacy_bank_digest_version")]
+    pub digest_version: u8,
     pub adapter_id: String,
     pub tenant: String,
     pub domain: String,
@@ -531,7 +650,48 @@ pub struct SemanticAdapterBank {
     pub bank_sha256: String,
 }
 
+fn legacy_bank_digest_version() -> u8 {
+    1
+}
+
+const EXACT_BANK_DIGEST_VERSION: u8 = 2;
+
 impl SemanticAdapterBank {
+    pub fn has_exact_digest(&self) -> bool {
+        self.digest_version == EXACT_BANK_DIGEST_VERSION
+    }
+
+    fn check_exact_numeric_content(&self) -> Result<()> {
+        let mut dimension = None;
+        for (label, mem) in &self.entries {
+            if label.is_empty()
+                || label != &mem.label
+                || mem.support_count == 0
+                || mem.neg_count != mem.hard_negatives.len()
+                || !mem.intra_p15_cos.is_finite()
+                || !mem.intra_mean_cos.is_finite()
+            {
+                bail!("invalid adapter label memory");
+            }
+            for v in std::iter::once(&mem.centroid)
+                .chain(&mem.sub_prototypes)
+                .chain(&mem.hard_negatives)
+            {
+                let dim = *dimension.get_or_insert(v.len());
+                if dim == 0 || v.len() != dim || v.iter().any(|x| !x.is_finite()) {
+                    bail!("invalid adapter vector");
+                }
+            }
+        }
+        for v in &self.ood_negatives {
+            let dim = *dimension.get_or_insert(v.len());
+            if dim == 0 || v.len() != dim || v.iter().any(|x| !x.is_finite()) {
+                bail!("invalid adapter OOD vector");
+            }
+        }
+        Ok(())
+    }
+
     /// Digest binding the adapter's content and identity prior to validation/promotion.
     pub fn compute_content_digest(&self) -> Result<String> {
         let mut h = Sha256::new();
@@ -539,9 +699,21 @@ impl SemanticAdapterBank {
             h.update((s.len() as u64).to_le_bytes());
             h.update(s.as_bytes());
         };
+        if !matches!(self.digest_version, 1 | EXACT_BANK_DIGEST_VERSION) {
+            bail!("unsupported continual adapter digest version");
+        }
+        let exact = self.has_exact_digest();
+        if exact {
+            self.check_exact_numeric_content()?;
+            h.update(b"ALR-continual-bank-content-v2\0");
+        }
         let push_f32_q = |h: &mut Sha256, x: f32| {
-            let q = (f64::from(x) * 1_000_000.0).round() as i64;
-            h.update(q.to_le_bytes());
+            if exact {
+                h.update(x.to_bits().to_le_bytes());
+            } else {
+                let q = (f64::from(x) * 1_000_000.0).round() as i64;
+                h.update(q.to_le_bytes());
+            }
         };
 
         push_str(&mut h, &self.adapter_id);
@@ -562,6 +734,10 @@ impl SemanticAdapterBank {
             push_str(&mut h, &mem.label);
             h.update((mem.support_count as u64).to_le_bytes());
             h.update((mem.neg_count as u64).to_le_bytes());
+            if exact {
+                push_f32_q(&mut h, mem.intra_p15_cos);
+                push_f32_q(&mut h, mem.intra_mean_cos);
+            }
             h.update((mem.centroid.len() as u64).to_le_bytes());
             for &x in &mem.centroid {
                 push_f32_q(&mut h, x);
@@ -592,18 +768,31 @@ impl SemanticAdapterBank {
     }
 
     pub fn compute_digest(&self) -> Result<String> {
+        let content_dig = self.compute_content_digest()?;
+        self.compute_digest_from_content(&content_dig)
+    }
+
+    // Private: callers must supply the digest computed from this exact bank.
+    fn compute_digest_from_content(&self, content_dig: &str) -> Result<String> {
         let mut h = Sha256::new();
         let push_str = |h: &mut Sha256, s: &str| {
             h.update((s.len() as u64).to_le_bytes());
             h.update(s.as_bytes());
         };
+        let exact = self.has_exact_digest();
+        if exact {
+            h.update(b"ALR-continual-bank-state-v2\0");
+        }
         let push_f64_q = |h: &mut Sha256, x: f64| {
-            let q = (x * 1_000_000_000.0).round() as i64;
-            h.update(q.to_le_bytes());
+            if exact {
+                h.update(x.to_bits().to_le_bytes());
+            } else {
+                let q = (x * 1_000_000_000.0).round() as i64;
+                h.update(q.to_le_bytes());
+            }
         };
 
-        let content_dig = self.compute_content_digest()?;
-        push_str(&mut h, &content_dig);
+        push_str(&mut h, content_dig);
         push_str(&mut h, &self.adapter_content_digest);
         h.update(self.generation.to_le_bytes());
         push_str(&mut h, self.state.as_str());
@@ -612,6 +801,20 @@ impl SemanticAdapterBank {
         match &self.validation_evidence {
             None => h.update([0u8]),
             Some(ev) => {
+                if exact {
+                    if [ev.accuracy, ev.coverage, ev.selective_accuracy, ev.ood_far]
+                        .iter()
+                        .any(|v| !v.is_finite() || !(0.0..=1.0).contains(v))
+                    {
+                        bail!("invalid adapter evidence metrics");
+                    }
+                    if let Some(policy) = &ev.effective_policy {
+                        policy.validate()?;
+                    }
+                    let policy = serde_json::to_vec(&ev.effective_policy)?;
+                    h.update((policy.len() as u64).to_le_bytes());
+                    h.update(policy);
+                }
                 h.update([1u8]);
                 push_str(&mut h, &ev.adapter_id);
                 push_str(&mut h, &ev.adapter_content_digest);
@@ -647,27 +850,35 @@ impl SemanticAdapterBank {
                     push_str(&mut h, r);
                 }
                 push_str(&mut h, &ev.evidence_digest);
+                if ev.bound_candidates.is_some() {
+                    push_str(&mut h, "exact-description-v1");
+                }
             }
         }
         Ok(h.finalize().iter().map(|b| format!("{b:02x}")).collect())
     }
 
     pub fn seal(&mut self) -> Result<()> {
-        self.adapter_content_digest = self.compute_content_digest()?;
-        self.bank_sha256 = self.compute_digest()?;
+        let content = self.compute_content_digest()?;
+        self.adapter_content_digest = content;
+        self.bank_sha256 = self.compute_digest_from_content(&self.adapter_content_digest)?;
         Ok(())
     }
 
     pub fn verify_integrity(&self) -> Result<()> {
+        if let Some(ev) = &self.validation_evidence {
+            ev.verify_candidate_binding()?;
+        }
         let actual_content = self.compute_content_digest()?;
-        if !self.adapter_content_digest.is_empty() && actual_content != self.adapter_content_digest
+        if (self.has_exact_digest() || !self.adapter_content_digest.is_empty())
+            && actual_content != self.adapter_content_digest
         {
             bail!(
                 "continual semantic adapter content digest mismatch (expected {}, got {actual_content})",
                 self.adapter_content_digest
             );
         }
-        let actual = self.compute_digest()?;
+        let actual = self.compute_digest_from_content(&actual_content)?;
         if actual != self.bank_sha256 {
             bail!(
                 "continual semantic adapter integrity mismatch (expected {}, got {actual})",
@@ -833,50 +1044,17 @@ fn l2_normalize_vec(v: &mut [f32]) {
 
 pub fn encoder_digest_of(model: &SemanticCompilerModel) -> String {
     let mut h = Sha256::new();
-    h.update(
-        format!(
-            "repr_v={}|flavor={:?}|dim={}|trained_on={}|vq={}|sq={}",
-            model.spec.repr_version,
-            model.spec.flavor,
-            model.spec.dim,
-            model.spec.provenance.trained_on,
-            model.vocab_q.len(),
-            model.subword_q.len(),
-        )
-        .as_bytes(),
-    );
-    // Include deterministic slices of trained parameters so distinct weights/seeds never alias.
-    for &b in model.vocab_q.iter().take(256) {
-        h.update([b as u8]);
-    }
-    for &b in model.subword_q.iter().take(256) {
-        h.update([b as u8]);
-    }
-    for &w in model.spec.head_weights.iter().take(32) {
-        h.update(w.to_bits().to_le_bytes());
-    }
-    if let Some(v) = &model.spec.v95 {
-        h.update(
-            format!(
-                "|v95={}:{}:{}:{}:{}:{}:{}",
-                v.schema,
-                v.model_tag,
-                v.dim,
-                v.tok_dim,
-                v.cross_dim,
-                v.sp_pieces.len(),
-                v.layers.len()
-            )
-            .as_bytes(),
-        );
-        for &b in v.sent_proj.data.iter().take(256) {
-            h.update([b as u8]);
-        }
-        for &b in v.tok_proj.data.iter().take(128) {
-            h.update([b as u8]);
-        }
-    }
-    h.finalize().iter().map(|b| format!("{b:02x}")).collect()
+    h.update(b"ALR-continual-encoder-v2\0");
+    h.update(model.content_identity());
+    h.update([
+        match model.spec.v95.as_ref().map(|v| v.runtime_memory_mode()) {
+            None => 0,
+            Some(crate::semantic_v95::SemanticRuntimeMemoryMode::F32Dequantized) => 1,
+            Some(crate::semantic_v95::SemanticRuntimeMemoryMode::Int8Compact) => 2,
+        },
+    ]);
+    // Encode all bytes in one allocation, preserving the v2 lowercase digest.
+    hex::encode(h.finalize())
 }
 
 pub fn encode_query_vec_cpu(model: &SemanticCompilerModel, text: &str) -> Vec<f32> {
@@ -916,6 +1094,7 @@ pub struct ContinualSemanticStore {
     config: SemanticAdapterConfig,
     state: parking_lot::RwLock<PersistedContinualState>,
     access: parking_lot::Mutex<()>,
+    uncertain_commit: AtomicBool,
 }
 
 impl ContinualSemanticStore {
@@ -925,14 +1104,15 @@ impl ContinualSemanticStore {
         config: SemanticAdapterConfig,
     ) -> Result<Self> {
         let tenant = tenant.trim();
+        config.scoring_digest()?;
         if tenant.is_empty() {
             bail!("tenant must not be empty");
         }
         let dir = root.as_ref().join("semantic_continual").join(tenant);
         std::fs::create_dir_all(&dir)?;
         let path = dir.join("state.json");
-        let mut state: PersistedContinualState = if path.exists() {
-            let raw = std::fs::read(&path)?;
+        let mut state: PersistedContinualState = if path.try_exists()? {
+            let raw = crate::knowledge_artifact::read_artifact_bounded(&path, 64 * 1024 * 1024)?;
             let parsed: PersistedContinualState = serde_json::from_slice(&raw)?;
             if parsed.version != CONTINUAL_SEMANTIC_VERSION {
                 bail!(
@@ -940,17 +1120,67 @@ impl ContinualSemanticStore {
                     parsed.version
                 );
             }
-            for bank in parsed.active.values() {
+            if parsed.tenant != tenant {
+                bail!("tenant mismatch in persisted continual store");
+            }
+            for (domain, bank) in parsed.active.iter().chain(parsed.previous_active.iter()) {
                 bank.verify_integrity()?;
-                if bank.tenant != tenant {
+                if bank.tenant != tenant
+                    || bank.domain != *domain
+                    || bank.generation > parsed.generation
+                {
                     bail!("tenant mismatch in persisted semantic adapter");
+                }
+            }
+            let mut candidate_ids = BTreeSet::new();
+            for (domain, banks) in &parsed.candidates {
+                for bank in banks {
+                    bank.verify_integrity()?;
+                    if bank.tenant != tenant
+                        || bank.domain != *domain
+                        || !candidate_ids.insert(bank.adapter_id.as_str())
+                        || bank.generation > parsed.generation.saturating_add(1)
+                    {
+                        bail!("invalid or duplicate persisted continual candidate");
+                    }
+                    if let Some(ev) = &bank.validation_evidence {
+                        if ev.compute_evidence_digest() != ev.evidence_digest
+                            || ev.adapter_id != bank.adapter_id
+                            || ev.tenant != bank.tenant
+                            || ev.domain != bank.domain
+                            || ev.adapter_content_digest != bank.adapter_content_digest
+                            || ev.task_profile != bank.task_profile
+                            || ev.encoder_digest != bank.encoder_digest
+                            || ev.capability != bank.capability
+                        {
+                            bail!("persisted continual candidate evidence binding mismatch");
+                        }
+                    } else if bank.state == ContinualAdapterState::Validated
+                        || bank.state == ContinualAdapterState::Active
+                    {
+                        bail!("persisted qualified candidate lacks evidence");
+                    }
                 }
             }
             parsed
         } else {
             PersistedContinualState::empty(tenant)
         };
+        let mut observation_ids = BTreeSet::new();
         for obs in &mut state.observations {
+            if obs.obs_id.is_empty()
+                || obs.domain.trim().is_empty()
+                || !observation_ids.insert(obs.obs_id.clone())
+                || obs.vec.is_empty()
+                || obs.vec.iter().any(|v| !v.is_finite())
+            {
+                bail!("invalid or duplicate persisted continual observation");
+            }
+            if let Some(preview) = &obs.text_preview {
+                if sha256_hex(preview.to_ascii_lowercase().as_bytes()) != obs.text_sha256 {
+                    bail!("persisted observation preview digest mismatch");
+                }
+            }
             if obs.family_sha256.is_empty() {
                 obs.family_sha256 = obs
                     .text_preview
@@ -959,13 +1189,32 @@ impl ContinualSemanticStore {
                     .unwrap_or_else(|| obs.text_sha256.clone());
             }
         }
-        state.tenant = tenant.to_string();
+        // IDs consumed by prior validations/tombstones also reserve their
+        // sequence, even if the candidate itself is no longer retained.
+        for id in state
+            .candidates
+            .values()
+            .flatten()
+            .chain(state.active.values())
+            .chain(state.previous_active.values())
+            .map(|b| &b.adapter_id)
+            .chain(state.revoked_adapter_ids.keys())
+            .chain(state.used_evidence_digests.values())
+        {
+            if let Some(seq) = id
+                .rsplit_once("-s")
+                .and_then(|(_, n)| n.parse::<u64>().ok())
+            {
+                state.sequence = state.sequence.max(seq);
+            }
+        }
         Ok(Self {
             root: dir,
             tenant: tenant.to_string(),
             config,
             state: parking_lot::RwLock::new(state),
             access: parking_lot::Mutex::new(()),
+            uncertain_commit: AtomicBool::new(false),
         })
     }
 
@@ -973,9 +1222,25 @@ impl ContinualSemanticStore {
         &self.config
     }
 
+    pub fn verify_scoring_binding(&self, bank: &SemanticAdapterBank) -> Result<()> {
+        let expected = self.config.scoring_digest()?;
+        if bank
+            .validation_evidence
+            .as_ref()
+            .and_then(|ev| ev.scoring_digest.as_deref())
+            != Some(expected.as_str())
+        {
+            bail!("continual scoring configuration differs from validation or is unbound; rebuild and validate");
+        }
+        Ok(())
+    }
+
     fn persist(&self) -> Result<()> {
         let snap = self.state.read().clone();
         let bytes = serde_json::to_vec(&snap)?;
+        if bytes.len() > 64 * 1024 * 1024 {
+            bail!("continual state exceeds byte ceiling");
+        }
         crate::durable::write_atomic(&self.root.join("state.json"), &bytes)?;
         Ok(())
     }
@@ -1017,6 +1282,7 @@ impl ContinualSemanticStore {
         model: &SemanticCompilerModel,
         input: SemanticObservationInput<'_>,
     ) -> Result<(String, Partition, bool)> {
+        model.validate()?;
         let SemanticObservationInput {
             domain,
             text,
@@ -1028,6 +1294,9 @@ impl ContinualSemanticStore {
             persist_preview,
         } = input;
         let _guard = self.access.lock();
+        if self.commit_uncertain() {
+            bail!("continual commit outcome uncertain; restart required");
+        }
         let domain = domain.trim();
         let norm_text = text.split_whitespace().collect::<Vec<_>>().join(" ");
         if domain.is_empty() || norm_text.is_empty() {
@@ -1134,7 +1403,10 @@ impl ContinualSemanticStore {
             ));
         }
 
-        st.sequence += 1;
+        st.sequence = st
+            .sequence
+            .checked_add(1)
+            .ok_or_else(|| anyhow::anyhow!("continual sequence exhausted"))?;
         let seq = st.sequence;
         let part = target_partition;
         let oid = format!(
@@ -1185,7 +1457,11 @@ impl ContinualSemanticStore {
         proposer: &str,
         mechanism_override: Option<ContinualMechanism>,
     ) -> Result<SemanticAdapterBank> {
+        model.validate()?;
         let _guard = self.access.lock();
+        if self.commit_uncertain() {
+            bail!("continual commit outcome uncertain; restart required");
+        }
         let domain = domain.trim();
         let enc_digest = encoder_digest_of(model);
         let mech = mechanism_override.unwrap_or(self.config.mechanism);
@@ -1342,11 +1618,15 @@ impl ContinualSemanticStore {
         }
 
         let mut st = self.state.write();
-        st.sequence += 1;
+        st.sequence = st
+            .sequence
+            .checked_add(1)
+            .ok_or_else(|| anyhow::anyhow!("continual sequence exhausted"))?;
         let seq = st.sequence;
         let now = now_iso8601();
         let adapter_id = format!("semadp-{domain}-s{seq}");
         let mut bank = SemanticAdapterBank {
+            digest_version: EXACT_BANK_DIGEST_VERSION,
             adapter_id: adapter_id.clone(),
             tenant: self.tenant.clone(),
             domain: domain.to_string(),
@@ -1354,7 +1634,10 @@ impl ContinualSemanticStore {
             task_profile: default_task_profile(),
             encoder_digest: enc_digest,
             mechanism: mech,
-            generation: st.generation + 1,
+            generation: st
+                .generation
+                .checked_add(1)
+                .ok_or_else(|| anyhow::anyhow!("continual generation exhausted"))?,
             proposer: proposer.to_string(),
             state: ContinualAdapterState::Shadow,
             created_at: now.clone(),
@@ -1395,6 +1678,7 @@ impl ContinualSemanticStore {
         model: &SemanticCompilerModel,
         req: SemanticValidationRequest<'_>,
     ) -> Result<SemanticAdapterBank> {
+        model.validate()?;
         let SemanticValidationRequest {
             domain,
             adapter_id,
@@ -1480,9 +1764,16 @@ impl ContinualSemanticStore {
             ),
             _ => eff_policy.policy_digest("choice", domain, task_profile),
         };
+        check_binding_candidates(candidate_descs)?;
+        let mut ordered_candidates = candidate_descs.to_vec();
+        ordered_candidates.sort();
+        let candidate_descs = ordered_candidates.as_slice();
         let cand_digest = canonical_candidate_set_digest(candidate_descs);
 
         let _guard = self.access.lock();
+        if self.commit_uncertain() {
+            bail!("continual commit outcome uncertain; restart required");
+        }
         let enc_digest = encoder_digest_of(model);
         let mut st = self.state.write();
 
@@ -1570,6 +1861,9 @@ impl ContinualSemanticStore {
                 bail!("revoked adapter `{adapter_id}` cannot be validated");
             }
             bank_ref.verify_integrity()?;
+            if !bank_ref.has_exact_digest() {
+                bail!("legacy adapter must be rebuilt before validation");
+            }
         }
 
         // Verify zero train/validation contamination or proposer authorship on validation rows.
@@ -1616,7 +1910,12 @@ impl ContinualSemanticStore {
                 );
             }
         }
+        let mut replay_texts = BTreeSet::new();
         for probe in replay_probes {
+            probe.verify_inventory(candidate_descs)?;
+            if !replay_texts.insert(probe.text_sha256.as_str()) {
+                bail!("duplicate runtime replay probe");
+            }
             if probe.encoder_digest != enc_digest {
                 bail!("replay probe encoder_digest does not match active encoder");
             }
@@ -1631,7 +1930,9 @@ impl ContinualSemanticStore {
             }
         }
 
-        let bank_clone = st.candidates.get(domain).unwrap()[cand_pos].clone();
+        let mut bank_clone = st.candidates.get(domain).unwrap()[cand_pos].clone();
+        bank_clone.task_profile = task_profile.to_string();
+        bank_clone.seal()?;
 
         // Execute FULL production runtime policy across all validation & OOD items (never centroid shortcut!).
         let mut id_samples = 0usize;
@@ -1806,7 +2107,10 @@ impl ContinualSemanticStore {
             dataset_sha256: dataset_sha256.to_string(),
             split: split.to_string(),
             candidate_set_sha256: cand_digest,
+            bound_candidates: Some(candidate_descs.to_vec()),
+            scoring_digest: Some(self.config.scoring_digest()?),
             policy_digest,
+            effective_policy: Some(eff_policy.clone()),
             validator: validator.to_string(),
             evaluator_id: evaluator_id.to_string(),
             evaluator_revision: evaluator_revision.to_string(),
@@ -1885,8 +2189,34 @@ impl ContinualSemanticStore {
         actor: &str,
         expected_encoder_digest: Option<&str>,
     ) -> Result<SemanticAdapterBank> {
+        self.promote_candidate_guarded(
+            domain,
+            adapter_id,
+            actor,
+            expected_encoder_digest,
+            |_| Ok(()),
+            |_| Ok(()),
+        )
+    }
+
+    /// Guard and authority callbacks run under the store lifecycle lock.
+    /// Callbacks must not re-enter this store. Publish only after both durable
+    /// writes succeed; uncertainty requires restart/reconciliation.
+    pub fn promote_candidate_guarded(
+        &self,
+        domain: &str,
+        adapter_id: &str,
+        actor: &str,
+        expected_encoder_digest: Option<&str>,
+        preflight: impl FnOnce(&SemanticAdapterBank) -> Result<()>,
+        commit_authority: impl FnOnce(u64) -> Result<()>,
+    ) -> Result<SemanticAdapterBank> {
         let _guard = self.access.lock();
-        let mut st = self.state.write();
+        if self.commit_uncertain() {
+            bail!("continual commit outcome uncertain; restart required");
+        }
+        let mut live = self.state.write();
+        let mut st = live.clone();
         let store_gen = st.generation;
         let pos = st
             .candidates
@@ -1895,6 +2225,10 @@ impl ContinualSemanticStore {
             .ok_or_else(|| anyhow::anyhow!("adapter `{adapter_id}` not found in `{domain}`"))?;
         let mut bank = st.candidates.get(domain).unwrap()[pos].clone();
         bank.verify_integrity()?;
+        if !bank.has_exact_digest() {
+            bail!("legacy adapter must be rebuilt before promotion");
+        }
+        self.verify_scoring_binding(&bank)?;
         if bank.state != ContinualAdapterState::Validated {
             bail!(
                 "adapter `{adapter_id}` must be Validated before promotion (currently `{}`)",
@@ -1967,29 +2301,37 @@ impl ContinualSemanticStore {
         if ev.compute_evidence_digest() != ev.evidence_digest {
             bail!("adapter `{adapter_id}` validation evidence digest tampered");
         }
+        preflight(&bank)?;
         if let Some(prev) = st.active.remove(domain) {
             let mut demoted = prev;
             demoted.state = ContinualAdapterState::RolledBack;
             demoted.updated_at = now_iso8601();
-            let _ = demoted.seal();
+            demoted.seal()?;
             st.previous_active.insert(domain.to_string(), demoted);
         }
-        st.generation += 1;
+        st.generation = st
+            .generation
+            .checked_add(1)
+            .ok_or_else(|| anyhow::anyhow!("continual generation exhausted"))?;
         bank.generation = st.generation;
         bank.state = ContinualAdapterState::Active;
         bank.updated_at = now_iso8601();
         bank.seal()?;
         st.candidates.get_mut(domain).unwrap()[pos] = bank.clone();
         st.active.insert(domain.to_string(), bank.clone());
-        drop(st);
-        self.append_audit(
-            "promote",
-            actor,
-            domain,
-            adapter_id,
-            &format!("gen={}", bank.generation),
-        );
-        self.persist()?;
+        self.commit_transition(
+            &mut live,
+            st,
+            ContinualAuditEntry {
+                at: now_iso8601(),
+                action: "promote".into(),
+                actor: actor.into(),
+                domain: domain.into(),
+                subject: adapter_id.into(),
+                detail: format!("gen={}", bank.generation),
+            },
+            commit_authority,
+        )?;
         Ok(bank)
     }
 
@@ -1998,8 +2340,26 @@ impl ContinualSemanticStore {
         domain: &str,
         actor: &str,
     ) -> Result<Option<SemanticAdapterBank>> {
+        self.rollback_domain_guarded(domain, actor, |_| Ok(()), |_| Ok(()))
+    }
+
+    pub fn rollback_domain_guarded(
+        &self,
+        domain: &str,
+        actor: &str,
+        preflight: impl FnOnce(&SemanticAdapterBank) -> Result<()>,
+        commit_authority: impl FnOnce(u64) -> Result<()>,
+    ) -> Result<Option<SemanticAdapterBank>> {
         let _guard = self.access.lock();
-        let mut st = self.state.write();
+        if self.commit_uncertain() {
+            bail!("continual commit outcome uncertain; restart required");
+        }
+        let mut live = self.state.write();
+        let mut st = live.clone();
+        st.generation = st
+            .generation
+            .checked_add(1)
+            .ok_or_else(|| anyhow::anyhow!("continual generation exhausted"))?;
         st.active.remove(domain);
         let restored = if let Some(mut prev) = st.previous_active.remove(domain) {
             if st.revoked_digests.contains_key(&prev.bank_sha256)
@@ -2007,7 +2367,12 @@ impl ContinualSemanticStore {
             {
                 None
             } else {
-                st.generation += 1;
+                prev.verify_integrity()?;
+                if !prev.has_exact_digest() {
+                    bail!("legacy adapter cannot be restored; rebuild required");
+                }
+                self.verify_scoring_binding(&prev)?;
+                preflight(&prev)?;
                 prev.generation = st.generation;
                 prev.state = ContinualAdapterState::Active;
                 prev.updated_at = now_iso8601();
@@ -2016,23 +2381,83 @@ impl ContinualSemanticStore {
                 Some(prev)
             }
         } else {
-            st.generation += 1;
             None
         };
-        drop(st);
-        self.append_audit(
-            "rollback",
-            actor,
-            domain,
-            domain,
-            if restored.is_some() {
-                "restored_previous"
-            } else {
-                "cleared_to_zero_shot"
+        self.commit_transition(
+            &mut live,
+            st,
+            ContinualAuditEntry {
+                at: now_iso8601(),
+                action: "rollback".into(),
+                actor: actor.into(),
+                domain: domain.into(),
+                subject: domain.into(),
+                detail: if restored.is_some() {
+                    "restored_previous"
+                } else {
+                    "cleared_to_zero_shot"
+                }
+                .into(),
             },
-        );
-        self.persist()?;
+            commit_authority,
+        )?;
         Ok(restored)
+    }
+
+    fn commit_transition(
+        &self,
+        live: &mut PersistedContinualState,
+        mut staged: PersistedContinualState,
+        entry: ContinualAuditEntry,
+        commit_authority: impl FnOnce(u64) -> Result<()>,
+    ) -> Result<()> {
+        staged.ledger.push(entry.clone());
+        if staged.ledger.len() > 1000 {
+            staged.ledger.drain(0..staged.ledger.len() - 1000);
+        }
+        let bytes = serde_json::to_vec(&staged)?;
+        if bytes.len() > 64 * 1024 * 1024 {
+            bail!("continual state exceeds byte ceiling");
+        }
+        // Advance authority first: a crash before the local write leaves the
+        // durable store BEHIND its checkpoint, which startup detects.
+        let result = commit_authority(staged.generation).and_then(|_| {
+            crate::durable::write_atomic(&self.root.join("state.json"), &bytes)
+                .map_err(anyhow::Error::from)
+        });
+        if let Err(error) = result {
+            self.uncertain_commit.store(true, Ordering::Release);
+            return Err(error);
+        }
+        *live = staged;
+        // The durable state ledger is authoritative. This secondary diagnostic
+        // log does not determine the commit result.
+        if let Ok(line) = serde_json::to_string(&entry) {
+            let _ = crate::durable::append_line(&self.root.join("audit.jsonl"), &line);
+        }
+        Ok(())
+    }
+
+    pub fn commit_uncertain(&self) -> bool {
+        self.uncertain_commit.load(Ordering::Acquire)
+    }
+
+    pub fn candidate_task_profile(&self, domain: &str, adapter_id: &str) -> Option<String> {
+        self.state
+            .read()
+            .candidates
+            .get(domain)?
+            .iter()
+            .find(|b| b.adapter_id == adapter_id)
+            .map(|b| b.task_profile.clone())
+    }
+
+    pub fn previous_task_profile(&self, domain: &str) -> Option<String> {
+        self.state
+            .read()
+            .previous_active
+            .get(domain)
+            .map(|b| b.task_profile.clone())
     }
 
     pub fn revoke_domain(
@@ -2041,8 +2466,23 @@ impl ContinualSemanticStore {
         actor: &str,
         reason: &str,
     ) -> Result<Vec<(String, String)>> {
+        self.revoke_domain_guarded(domain, actor, reason, |_, _| Ok(()))
+    }
+
+    /// Record revocation authority before publishing any staged changes.
+    pub fn revoke_domain_guarded(
+        &self,
+        domain: &str,
+        actor: &str,
+        reason: &str,
+        commit_authority: impl FnOnce(u64, &[(String, String)]) -> Result<()>,
+    ) -> Result<Vec<(String, String)>> {
         let _guard = self.access.lock();
-        let mut st = self.state.write();
+        if self.commit_uncertain() {
+            bail!("continual commit outcome uncertain; restart required");
+        }
+        let mut live = self.state.write();
+        let mut st = live.clone();
         let mut revoked_pairs: Vec<(String, String)> = Vec::new();
         if let Some(mut act) = st.active.remove(domain) {
             revoked_pairs.push((act.adapter_id.clone(), act.bank_sha256.clone()));
@@ -2052,14 +2492,14 @@ impl ContinualSemanticStore {
                 .insert(act.adapter_id.clone(), reason.to_string());
             act.state = ContinualAdapterState::Revoked;
             act.updated_at = now_iso8601();
-            let _ = act.seal();
+            act.seal()?;
         }
-        if let Some(prev) = st.previous_active.get(domain).cloned() {
-            if st.revoked_digests.contains_key(&prev.bank_sha256)
-                || st.revoked_adapter_ids.contains_key(&prev.adapter_id)
-            {
-                st.previous_active.remove(domain);
-            }
+        if let Some(prev) = st.previous_active.remove(domain) {
+            revoked_pairs.push((prev.adapter_id.clone(), prev.bank_sha256.clone()));
+            st.revoked_digests
+                .insert(prev.bank_sha256, reason.to_string());
+            st.revoked_adapter_ids
+                .insert(prev.adapter_id, reason.to_string());
         }
         let mut extra_revokes: Vec<(String, String)> = Vec::new();
         if let Some(cands) = st.candidates.get_mut(domain) {
@@ -2069,6 +2509,7 @@ impl ContinualSemanticStore {
             {
                 extra_revokes.push((b.adapter_id.clone(), b.bank_sha256.clone()));
                 b.state = ContinualAdapterState::Revoked;
+                b.seal()?;
             }
         }
         for (aid, dig) in extra_revokes {
@@ -2076,11 +2517,113 @@ impl ContinualSemanticStore {
             st.revoked_digests.insert(dig, reason.to_string());
             st.revoked_adapter_ids.insert(aid, reason.to_string());
         }
-        st.generation += 1;
-        drop(st);
-        self.append_audit("revoke", actor, domain, domain, reason);
-        self.persist()?;
+        revoked_pairs.sort();
+        revoked_pairs.dedup();
+        st.generation = st
+            .generation
+            .checked_add(1)
+            .ok_or_else(|| anyhow::anyhow!("continual generation exhausted"))?;
+        self.commit_transition(
+            &mut live,
+            st,
+            ContinualAuditEntry {
+                at: now_iso8601(),
+                action: "revoke".into(),
+                actor: actor.into(),
+                domain: domain.into(),
+                subject: domain.into(),
+                detail: reason.into(),
+            },
+            |generation| commit_authority(generation, &revoked_pairs),
+        )?;
         Ok(revoked_pairs)
+    }
+
+    /// Recovery deliberately does not reactivate old banks or staged
+    /// validations. Preserve observations and revocation tombstones, advance
+    /// past the authority floor, and require a fresh compile/validation.
+    pub fn reconcile_guarded(
+        &self,
+        revoked_digests: &BTreeSet<String>,
+        revoked_ids: &BTreeSet<String>,
+        generation_floor: u64,
+        actor: &str,
+        commit_authority: impl FnOnce(u64) -> Result<()>,
+    ) -> Result<(usize, usize)> {
+        let _guard = self.access.lock();
+        if self.commit_uncertain() {
+            bail!("continual commit outcome uncertain; restart required");
+        }
+        let mut live = self.state.write();
+        let mut st = live.clone();
+        let banks: Vec<_> = st
+            .active
+            .values()
+            .chain(st.previous_active.values())
+            .chain(st.candidates.values().flatten())
+            .collect();
+        let discarded = banks
+            .iter()
+            .map(|b| b.adapter_id.as_str())
+            .collect::<BTreeSet<_>>()
+            .len();
+        let revoked = banks
+            .iter()
+            .filter(|b| {
+                revoked_digests.contains(&b.bank_sha256)
+                    || revoked_ids.contains(&b.adapter_id)
+                    || st.revoked_digests.contains_key(&b.bank_sha256)
+                    || st.revoked_adapter_ids.contains_key(&b.adapter_id)
+            })
+            .map(|b| b.adapter_id.as_str())
+            .collect::<BTreeSet<_>>()
+            .len();
+        for d in revoked_digests {
+            st.revoked_digests
+                .entry(d.clone())
+                .or_insert_with(|| "reconciled_revocation".into());
+        }
+        for id in revoked_ids {
+            st.revoked_adapter_ids
+                .entry(id.clone())
+                .or_insert_with(|| "reconciled_revocation".into());
+        }
+        st.active.clear();
+        st.previous_active.clear();
+        st.candidates.clear();
+        // Avoid reissuing IDs known to the independent authority after restoring
+        // a backup whose local sequence is older than the revoked adapter.
+        for id in st.revoked_adapter_ids.keys() {
+            if let Some(seq) = id
+                .rsplit_once("-s")
+                .and_then(|(_, n)| n.parse::<u64>().ok())
+            {
+                st.sequence = st.sequence.max(seq);
+            }
+        }
+        st.generation = st
+            .generation
+            .max(generation_floor)
+            .checked_add(1)
+            .ok_or_else(|| anyhow::anyhow!("continual generation exhausted"))?;
+        self.commit_transition(
+            &mut live,
+            st,
+            ContinualAuditEntry {
+                at: now_iso8601(),
+                action: "restore_reconcile".into(),
+                actor: actor.into(),
+                domain: "*".into(),
+                subject: "continual_store".into(),
+                detail: format!("discarded={discarded} revoked={revoked}"),
+            },
+            commit_authority,
+        )?;
+        Ok((revoked, discarded))
+    }
+
+    pub fn active_banks(&self) -> Vec<SemanticAdapterBank> {
+        self.state.read().active.values().cloned().collect()
     }
 
     /// Purge any active or rollback adapters matching revoked digests/ids during restore reconciliation.
@@ -2090,6 +2633,9 @@ impl ContinualSemanticStore {
         revoked_ids: &BTreeSet<String>,
     ) -> Result<usize> {
         let _guard = self.access.lock();
+        if self.commit_uncertain() {
+            bail!("continual commit outcome uncertain; restart required");
+        }
         let mut st = self.state.write();
         let mut purged = 0usize;
         for d in revoked_digests {
@@ -2174,6 +2720,9 @@ impl ContinualSemanticStore {
         encoder_digest: &str,
     ) -> Option<(SemanticAdapterBank, u64)> {
         let st = self.state.read();
+        if self.commit_uncertain() {
+            return None;
+        }
         let bank = st.active.get(domain)?;
         if bank.state != ContinualAdapterState::Active
             || bank.tenant != self.tenant
@@ -2193,6 +2742,9 @@ impl ContinualSemanticStore {
         encoder_digest: &str,
     ) -> Option<SemanticAdapterBank> {
         let st = self.state.read();
+        if self.commit_uncertain() {
+            return None;
+        }
         let bank = st.active.get(domain)?;
         if bank.state != ContinualAdapterState::Active
             || bank.tenant != self.tenant
@@ -2260,7 +2812,10 @@ impl ContinualSemanticStore {
     ) -> ContinualDecisionOutcome {
         let enc_digest = encoder_digest_of(model);
         let bank = self.active_bank_for(domain, &enc_digest);
-        self.score_with_bank(model, bank.as_ref(), query, candidates)
+        match bank.as_ref() {
+            Some(bank) => self.score_governed_bank(model, bank, query, candidates),
+            None => self.score_with_bank(model, None, query, candidates),
+        }
     }
 
     pub fn score_with_bank(
@@ -2270,6 +2825,9 @@ impl ContinualSemanticStore {
         query: &str,
         candidates: &[(String, String)],
     ) -> ContinualDecisionOutcome {
+        let mut ordered = candidates.to_vec();
+        ordered.sort();
+        let candidates = ordered.as_slice();
         let base: SemanticChoiceOutcome = if model.spec.v95.is_some() {
             decide_v95_choice(model, query, candidates)
         } else {
@@ -2284,6 +2842,104 @@ impl ContinualSemanticStore {
         self.score_with_bank_core(bank, polarity, &q_vec, base, &desc_vecs, candidates)
     }
 
+    /// Score using only the exact independently validated description inventory.
+    /// Caller labels are output aliases, never keys into learned memory. The
+    /// raw label-based scorer remains the validation/replay primitive.
+    pub fn score_bound_bank(
+        &self,
+        model: &SemanticCompilerModel,
+        bank: &SemanticAdapterBank,
+        query: &str,
+        candidates: &[(String, String)],
+    ) -> Option<ContinualDecisionOutcome> {
+        if bank.state != ContinualAdapterState::Active
+            || !bank.has_exact_digest()
+            || bank.tenant != self.tenant
+            || bank.encoder_digest != encoder_digest_of(model)
+            || bank.verify_integrity().is_err()
+            || self.verify_scoring_binding(bank).is_err()
+        {
+            return None;
+        }
+        let evidence = bank.validation_evidence.as_ref()?;
+        if !evidence.passed
+            || evidence.adapter_id != bank.adapter_id
+            || evidence.adapter_content_digest != bank.adapter_content_digest
+            || evidence.tenant != bank.tenant
+            || evidence.domain != bank.domain
+            || evidence.task_profile != bank.task_profile
+            || evidence.encoder_digest != bank.encoder_digest
+            || evidence.capability != bank.capability
+        {
+            return None;
+        }
+        let trusted = evidence.bound_candidates.as_ref()?;
+        check_binding_candidates(candidates).ok()?;
+        if candidates.len() != trusted.len() {
+            return None;
+        }
+        let aliases: BTreeMap<&str, &str> = candidates
+            .iter()
+            .map(|(label, desc)| (desc.as_str(), label.as_str()))
+            .collect();
+        let output_labels: BTreeMap<&str, &str> = trusted
+            .iter()
+            .map(|(label, desc)| Some((label.as_str(), *aliases.get(desc.as_str())?)))
+            .collect::<Option<_>>()?;
+        // Use the identical inventory and order that passed validation.
+        let mut out = self.score_with_bank(model, Some(bank), query, trusted);
+        if let Some(label) = out.choice.as_mut() {
+            *label = output_labels.get(label.as_str())?.to_string();
+        }
+        if let Some(label) = out.base_choice.as_mut() {
+            *label = output_labels.get(label.as_str())?.to_string();
+        }
+        for item in &mut out.ranking {
+            item.label = output_labels.get(item.label.as_str())?.to_string();
+        }
+        Some(out)
+    }
+
+    /// The active adapter's qualification covers only its bound inventory.
+    /// An unmatched inventory must not bypass its abstention/negation guards
+    /// by silently falling back to a less restrictive evaluator.
+    pub fn score_governed_bank(
+        &self,
+        model: &SemanticCompilerModel,
+        bank: &SemanticAdapterBank,
+        query: &str,
+        candidates: &[(String, String)],
+    ) -> ContinualDecisionOutcome {
+        self.score_bound_bank(model, bank, query, candidates)
+            .unwrap_or_else(|| {
+                let negated =
+                    extract_intent_representation(query).polarity == IntentPolarity::ActionNegated;
+                ContinualDecisionOutcome {
+                    choice: None,
+                    abstained: true,
+                    reason: if negated {
+                        "command_negation_guard"
+                    } else {
+                        "adapter_candidate_binding_unverified"
+                    }
+                    .to_string(),
+                    confidence: 0.0,
+                    margin: 0.0,
+                    missing_candidate: true,
+                    ambiguous: false,
+                    adapted: false,
+                    adapter_id: None,
+                    adapter_generation: 0,
+                    base_choice: None,
+                    base_abstained: true,
+                    matched_proto_cos: 0.0,
+                    hard_neg_penalty_applied: 0.0,
+                    ranking: Vec::new(),
+                    action_authorized: false,
+                }
+            })
+    }
+
     /// Evaluate the exact same full production policy from a precomputed `TrustedRuntimeReplayProbe`.
     pub fn score_with_bank_from_probe(
         &self,
@@ -2291,13 +2947,37 @@ impl ContinualSemanticStore {
         probe: &TrustedRuntimeReplayProbe,
         candidates: &[(String, String)],
     ) -> ContinualDecisionOutcome {
+        if probe.verify_inventory(candidates).is_err()
+            || bank.is_some_and(|b| b.encoder_digest != probe.encoder_digest)
+        {
+            return ContinualDecisionOutcome {
+                choice: None,
+                abstained: true,
+                reason: "runtime_replay_binding_unverified".into(),
+                confidence: 0.0,
+                margin: 0.0,
+                missing_candidate: true,
+                ambiguous: false,
+                adapted: false,
+                adapter_id: None,
+                adapter_generation: 0,
+                base_choice: None,
+                base_abstained: true,
+                matched_proto_cos: 0.0,
+                hard_neg_penalty_applied: 0.0,
+                ranking: Vec::new(),
+                action_authorized: false,
+            };
+        }
+        let mut ordered = candidates.to_vec();
+        ordered.sort();
         self.score_with_bank_core(
             bank,
             probe.intent_polarity,
             &probe.query_vec,
             probe.base_outcome.clone(),
             &probe.candidate_desc_vecs,
-            candidates,
+            &ordered,
         )
     }
 
@@ -2587,6 +3267,100 @@ mod tests {
         dir
     }
 
+    #[test]
+    fn c72_continual_store_rejects_foreign_tenant_and_oversize_snapshot() {
+        let root = test_temp_dir("c72-bounds");
+        let dir = root.join("semantic_continual").join("tenant-a");
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("state.json");
+        let foreign = PersistedContinualState::empty("tenant-b");
+        std::fs::write(&path, serde_json::to_vec(&foreign).unwrap()).unwrap();
+        assert!(
+            ContinualSemanticStore::open(&root, "tenant-a", SemanticAdapterConfig::default())
+                .is_err()
+        );
+        let valid = serde_json::to_vec(&PersistedContinualState::empty("tenant-a")).unwrap();
+        std::fs::write(&path, &valid).unwrap();
+        assert!(
+            ContinualSemanticStore::open(&root, "tenant-a", SemanticAdapterConfig::default())
+                .is_ok()
+        );
+        std::fs::OpenOptions::new()
+            .write(true)
+            .open(&path)
+            .unwrap()
+            .set_len(64 * 1024 * 1024 + 1)
+            .unwrap();
+        assert!(
+            ContinualSemanticStore::open(&root, "tenant-a", SemanticAdapterConfig::default())
+                .is_err()
+        );
+        std::fs::remove_dir_all(root).unwrap();
+    }
+
+    #[test]
+    fn c73_persisted_candidate_observation_and_sequence_integrity() {
+        let root = test_temp_dir("c73-inventory");
+        let cfg = SemanticAdapterConfig::default();
+        let store = ContinualSemanticStore::open(&root, "tenant-a", cfg.clone()).unwrap();
+        let model = mini_model(73);
+        for text in [
+            "block stolen bank card",
+            "freeze lost physical card",
+            "disable stolen plastic immediately",
+        ] {
+            store
+                .ingest_observation(
+                    &model,
+                    SemanticObservationInput {
+                        domain: "banking",
+                        text,
+                        label: Some("freeze_card"),
+                        wrong_label: None,
+                        source: SupervisionSource::RealTeacher,
+                        actor: "teacher",
+                        explicit_partition: Some(Partition::Train),
+                        persist_preview: true,
+                    },
+                )
+                .unwrap();
+        }
+        let bank = store
+            .compile_shadow_candidate(&model, "banking", "proposer", None)
+            .unwrap();
+        let path = root.join("semantic_continual/tenant-a/state.json");
+        let original = std::fs::read(&path).unwrap();
+        drop(store);
+        for mutation in 0..4 {
+            let mut state: PersistedContinualState = serde_json::from_slice(&original).unwrap();
+            match mutation {
+                0 => state.candidates.get_mut("banking").unwrap()[0].bank_sha256 = "broken".into(),
+                1 => state
+                    .candidates
+                    .get_mut("banking")
+                    .unwrap()
+                    .push(bank.clone()),
+                2 => state.observations.push(state.observations[0].clone()),
+                _ => state.observations[0].text_preview = Some("tampered".into()),
+            }
+            std::fs::write(&path, serde_json::to_vec(&state).unwrap()).unwrap();
+            assert!(ContinualSemanticStore::open(&root, "tenant-a", cfg.clone()).is_err());
+        }
+        let mut state: PersistedContinualState = serde_json::from_slice(&original).unwrap();
+        state.sequence = 0;
+        state
+            .used_evidence_digests
+            .insert("historical-evidence".into(), "semadp-banking-s999".into());
+        std::fs::write(&path, serde_json::to_vec(&state).unwrap()).unwrap();
+        let store = ContinualSemanticStore::open(&root, "tenant-a", cfg).unwrap();
+        let next = store
+            .compile_shadow_candidate(&model, "banking", "proposer", None)
+            .unwrap();
+        assert_eq!(next.adapter_id, "semadp-banking-s1000");
+        drop(store);
+        std::fs::remove_dir_all(root).unwrap();
+    }
+
     fn mini_model(seed: u64) -> SemanticCompilerModel {
         let groups = vec![
             ContrastiveGroup {
@@ -2630,6 +3404,33 @@ mod tests {
             },
         )
         .expect("train test semantic model")
+    }
+
+    #[test]
+    fn c88_scoring_digest_binds_all_five_operands_not_training_budgets() {
+        let cfg = SemanticAdapterConfig::default();
+        let digest = cfg.scoring_digest().unwrap();
+        for i in 0..5 {
+            let mut altered = cfg.clone();
+            let operand = match i {
+                0 => &mut altered.reliability_prior_k,
+                1 => &mut altered.proto_logit_weight,
+                2 => &mut altered.hard_neg_penalty,
+                3 => &mut altered.proto_accept_floor,
+                _ => &mut altered.min_margin_floor,
+            };
+            *operand = f64::from_bits(operand.to_bits() ^ 1);
+            assert_ne!(altered.scoring_digest().unwrap(), digest);
+        }
+        let mut budgets = cfg.clone();
+        budgets.max_labels += 1;
+        budgets.max_observations += 1;
+        assert_eq!(budgets.scoring_digest().unwrap(), digest);
+        for invalid in [f64::NAN, f64::INFINITY, -0.01, 1.01] {
+            let mut altered = cfg.clone();
+            altered.proto_accept_floor = invalid;
+            assert!(altered.scoring_digest().is_err());
+        }
     }
 
     #[test]
@@ -2798,10 +3599,136 @@ mod tests {
         assert_eq!(ev.qualification_status, "qualified");
         assert_eq!(ev.ood_samples, 1);
 
+        // Reopen the persisted validated candidate with a one-bit change in
+        // scoring policy. Promotion must not consume a generation or write.
+        let mut drift = cfg.clone();
+        drift.min_margin_floor = f64::from_bits(drift.min_margin_floor.to_bits() ^ 1);
+        let stale = ContinualSemanticStore::open(&root, "tenant-a", drift.clone()).unwrap();
+        let before = std::fs::read(root.join("semantic_continual/tenant-a/state.json")).unwrap();
+        assert!(stale
+            .promote_candidate("banking", &shadow.adapter_id, "promoter-carol")
+            .is_err());
+        assert_eq!(
+            std::fs::read(root.join("semantic_continual/tenant-a/state.json")).unwrap(),
+            before
+        );
+        drop(stale);
+
         let active = store
             .promote_candidate("banking", &shadow.adapter_id, "promoter-carol")
             .expect("promote validated");
         assert_eq!(active.state, ContinualAdapterState::Active);
+        // C89: neither governed memory nor a replay probe can cross a
+        // model identity after changing a byte beyond the old prefix hash.
+        let mut other_encoder = model.clone();
+        assert!(other_encoder.subword_q.len() > 256);
+        *other_encoder.subword_q.last_mut().unwrap() ^= 1;
+        assert_ne!(encoder_digest_of(&other_encoder), encoder_digest_of(&model));
+        assert!(store
+            .score_bound_bank(
+                &other_encoder,
+                &active,
+                "lock stolen credit card right away",
+                &cands
+            )
+            .is_none());
+        let incompatible_probe = capture_runtime_replay_probe(
+            &other_encoder,
+            "lock stolen credit card right away",
+            &cands,
+            Some("freeze_card"),
+            false,
+        );
+        let incompatible =
+            store.score_with_bank_from_probe(Some(&active), &incompatible_probe, &cands);
+        assert!(incompatible.abstained && !incompatible.action_authorized);
+        let stale = ContinualSemanticStore::open(&root, "tenant-a", drift).unwrap();
+        let rejected = stale.decide_with_active(
+            &model,
+            "banking",
+            "lock stolen credit card right away",
+            &cands,
+        );
+        assert!(rejected.abstained && !rejected.action_authorized && rejected.adapter_id.is_none());
+        drop(stale);
+        let mut unbound = active.clone();
+        let ev = unbound.validation_evidence.as_mut().unwrap();
+        ev.scoring_digest = None;
+        ev.evidence_digest = ev.compute_evidence_digest();
+        unbound.seal().unwrap();
+        assert!(unbound.verify_integrity().is_ok());
+        assert!(store.verify_scoring_binding(&unbound).is_err());
+        assert!(store
+            .score_bound_bank(
+                &model,
+                &unbound,
+                "lock stolen credit card right away",
+                &cands
+            )
+            .is_none());
+        let mut altered = active.clone();
+        altered.validation_evidence.as_mut().unwrap().scoring_digest = Some("0".repeat(64));
+        assert!(altered.verify_integrity().is_err());
+
+        // C87: all score-affecting numeric fields are exact, not rounded.
+        assert!(active.has_exact_digest());
+        let next_bit = |x: f32| f32::from_bits(x.to_bits() ^ 1);
+        for mutation in 0..9 {
+            let mut changed = active.clone();
+            let memory = changed.entries.values_mut().next().unwrap();
+            match mutation {
+                0 => memory.centroid[0] = next_bit(memory.centroid[0]),
+                1 => memory.intra_p15_cos = next_bit(memory.intra_p15_cos),
+                2 => memory.intra_mean_cos = next_bit(memory.intra_mean_cos),
+                3 => memory.sub_prototypes[0][0] = next_bit(memory.sub_prototypes[0][0]),
+                4 => memory.centroid[0] = f32::NAN,
+                5 => {
+                    memory.centroid.pop();
+                }
+                6 => changed.digest_version = 1,
+                7 => changed.digest_version = 255,
+                _ => changed.adapter_content_digest.clear(),
+            }
+            assert!(changed.verify_integrity().is_err(), "mutation {mutation}");
+        }
+        for mutation in 0..2 {
+            let mut changed = active.clone();
+            let ev = changed.validation_evidence.as_mut().unwrap();
+            if mutation == 0 {
+                ev.accuracy = f64::from_bits(ev.accuracy.to_bits() ^ 1);
+            } else {
+                let p = ev.effective_policy.as_mut().unwrap();
+                p.min_accuracy = f64::from_bits(p.min_accuracy.to_bits() ^ 1);
+            }
+            assert!(changed.verify_integrity().is_err());
+        }
+        let roundtrip: SemanticAdapterBank =
+            serde_json::from_slice(&serde_json::to_vec(&active).unwrap()).unwrap();
+        roundtrip.verify_integrity().unwrap();
+        assert_eq!(roundtrip.bank_sha256, active.bank_sha256);
+        // Legacy digests are readable but cannot activate governed scoring.
+        // Manufacture a version-1 fixture, not a migration of persisted data.
+        let mut old = active.clone();
+        old.digest_version = 1;
+        old.adapter_content_digest = old.compute_content_digest().unwrap();
+        let ev = old.validation_evidence.as_mut().unwrap();
+        ev.adapter_content_digest = old.adapter_content_digest.clone();
+        ev.evidence_digest = ev.compute_evidence_digest();
+        old.seal().unwrap();
+        let mut legacy_json = serde_json::to_value(&old).unwrap();
+        legacy_json
+            .as_object_mut()
+            .unwrap()
+            .remove("digest_version");
+        let old: SemanticAdapterBank = serde_json::from_value(legacy_json).unwrap();
+        old.verify_integrity().unwrap();
+        assert!(!old.has_exact_digest());
+        assert!(store
+            .score_bound_bank(&model, &old, "lock stolen credit card right away", &cands)
+            .is_none());
+        let denied =
+            store.score_governed_bank(&model, &old, "lock stolen credit card right away", &cands);
+        assert!(denied.abstained && !denied.action_authorized);
 
         let out_before = store.decide_with_active(
             &model,
@@ -2812,6 +3739,72 @@ mod tests {
         assert_eq!(out_before.choice.as_deref(), Some("freeze_card"));
         assert!(out_before.adapted);
         assert!(!out_before.action_authorized);
+
+        // C86: actual adaptation survives arbitrary aliases, including
+        // swapping the original labels, and reversing the supplied order.
+        let query = "lock stolen credit card right away";
+        let renamed: Vec<_> = cands
+            .iter()
+            .rev()
+            .enumerate()
+            .map(|(i, (_, desc))| (format!("opaque_{i}"), desc.clone()))
+            .collect();
+        let mapped = store
+            .score_bound_bank(&model, &active, query, &renamed)
+            .unwrap();
+        let winning_description = cands
+            .iter()
+            .find(|(label, _)| Some(label.as_str()) == out_before.choice.as_deref())
+            .unwrap()
+            .1
+            .as_str();
+        let alias = renamed
+            .iter()
+            .find(|(_, desc)| desc == winning_description)
+            .unwrap()
+            .0
+            .as_str();
+        assert_eq!(mapped.choice.as_deref(), Some(alias));
+        assert!(mapped.adapted);
+        assert_eq!(mapped.confidence.to_bits(), out_before.confidence.to_bits());
+        assert_eq!(mapped.margin.to_bits(), out_before.margin.to_bits());
+        assert!(!mapped.action_authorized);
+        let mut changed = cands.clone();
+        changed[0].1.push_str(" but not stolen");
+        assert!(store
+            .score_bound_bank(&model, &active, query, &changed)
+            .is_none());
+        assert!(store
+            .score_bound_bank(&model, &active, query, &cands[..1])
+            .is_none());
+        let mut duplicate = cands.clone();
+        duplicate[1].1 = duplicate[0].1.to_uppercase();
+        assert!(store
+            .score_bound_bank(&model, &active, query, &duplicate)
+            .is_none());
+        let mut tampered = active.clone();
+        tampered
+            .validation_evidence
+            .as_mut()
+            .unwrap()
+            .bound_candidates
+            .as_mut()
+            .unwrap()[0]
+            .1
+            .push('!');
+        assert!(tampered.verify_integrity().is_err());
+        assert!(store
+            .score_bound_bank(&model, &tampered, query, &cands)
+            .is_none());
+        let mut legacy = active.clone();
+        let ev = legacy.validation_evidence.as_mut().unwrap();
+        ev.bound_candidates = None;
+        ev.evidence_digest = ev.compute_evidence_digest();
+        legacy.seal().unwrap();
+        assert!(legacy.verify_integrity().is_ok());
+        assert!(store
+            .score_bound_bank(&model, &legacy, query, &cands)
+            .is_none());
 
         // Simulated restart from disk
         drop(store);
@@ -2828,6 +3821,14 @@ mod tests {
         );
         assert_eq!(out_after.choice, out_before.choice);
         assert_eq!(out_after.adapter_id, out_before.adapter_id);
+        let after_alias = reopened
+            .score_bound_bank(&model, &reloaded_bank, query, &renamed)
+            .unwrap();
+        assert_eq!(after_alias.choice, mapped.choice);
+        assert_eq!(
+            after_alias.confidence.to_bits(),
+            mapped.confidence.to_bits()
+        );
 
         // Atomic rollback clears active back to zero-shot when no prior active exists
         let restored = reopened
@@ -3390,6 +4391,52 @@ mod tests {
         assert_eq!(direct_first.choice, probe_first.choice);
         assert_eq!(direct_first.abstained, probe_first.abstained);
         assert!((direct_first.confidence - probe_first.confidence).abs() < 1e-9);
+        // Exact raw query preprocessing and canonical candidate order, even
+        // for negated, multiline, whitespace and OOD cases.
+        let reversed = cands.iter().cloned().rev().collect::<Vec<_>>();
+        for query in [
+            " lock   stolen\tplastic card today ",
+            "do not\nfreeze my card",
+            "weather forecast\r\ntomorrow",
+            "lock stolen plastic card today",
+        ] {
+            let probe =
+                capture_runtime_replay_probe(&model, query, &reversed, Some("freeze_card"), false);
+            let direct = store.score_with_bank(&model, Some(&sh2), query, &cands);
+            let replay = store.score_with_bank_from_probe(Some(&sh2), &probe, &reversed);
+            assert_eq!(
+                serde_json::to_vec(&direct).unwrap(),
+                serde_json::to_vec(&replay).unwrap()
+            );
+            let mut changed = cands.clone();
+            changed[0].1.push('!');
+            assert!(
+                store
+                    .score_with_bank_from_probe(Some(&sh2), &probe, &changed)
+                    .abstained
+            );
+        }
+        let duplicate = vec![probes[0].clone(), probes[0].clone()];
+        assert!(store
+            .validate_candidate(
+                &model,
+                SemanticValidationRequest {
+                    replay_probes: &duplicate,
+                    ..SemanticValidationRequest::bound(
+                        "banking",
+                        &sh2.adapter_id,
+                        "validator-2",
+                        "default",
+                        "duplicate-ds",
+                        "sha-duplicate",
+                        "validation",
+                        "eval-1",
+                        "rev-1",
+                        &cands
+                    )
+                }
+            )
+            .is_err());
 
         let val_probe = store
             .validate_candidate(

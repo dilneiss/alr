@@ -1002,6 +1002,33 @@ async fn v9_8_rest_mcp_validation_policy_provenance_and_contamination_gates() {
     assert_eq!(res_v5["qualified"], true);
 
     // Promote adp4 cleanly
+    // C70: stale dataset must not write, advance the generation, or displace
+    // the currently active adapter. The exact valid candidate can be retried.
+    let ds = cfg
+        .evaluation_datasets
+        .iter()
+        .find(|d| d.dataset_id == "banking_val")
+        .unwrap();
+    let original_ds = std::fs::read(&ds.path).unwrap();
+    let store = state.learning.continual_semantic();
+    let before_gen = store.store_generation();
+    let before_active = store.active_adapters_summary();
+    let mut changed_ds = original_ds.clone();
+    changed_ds.push(b'\n');
+    std::fs::write(&ds.path, changed_ds).unwrap();
+    let (st, res) = call_app(
+        state.clone(),
+        "POST",
+        "/v1/learning/semantic/promote",
+        Some(PROMOTER_KEY),
+        Some(json!({"domain":"banking","adapter_id":adp4})),
+    )
+    .await;
+    assert_eq!(st, StatusCode::CONFLICT, "{res}");
+    assert_eq!(store.store_generation(), before_gen);
+    assert_eq!(store.active_adapters_summary(), before_active);
+    assert!(!store.commit_uncertain());
+    std::fs::write(&ds.path, &original_ds).unwrap();
     let (st_p4, _) = call_app(
         state.clone(),
         "POST",
@@ -1011,6 +1038,18 @@ async fn v9_8_rest_mcp_validation_policy_provenance_and_contamination_gates() {
     )
     .await;
     assert_eq!(st_p4, StatusCode::OK);
+
+    // A stale rollback target is rejected without changing the active bank.
+    let before_gen = store.store_generation();
+    let before_active = store.active_adapters_summary();
+    std::fs::write(&ds.path, b"changed").unwrap();
+    assert!(state
+        .learning
+        .semantic_rollback(Some("banking"), "promoter")
+        .is_err());
+    assert_eq!(store.store_generation(), before_gen);
+    assert_eq!(store.active_adapters_summary(), before_active);
+    std::fs::write(&ds.path, original_ds).unwrap();
 
     // Promote adp5 -> MUST fail stale generation!
     let (st_p5_stale, res_p5_stale) = call_app(
@@ -1105,8 +1144,8 @@ async fn v9_8_rest_mcp_validation_policy_provenance_and_contamination_gates() {
             "domain": "banking",
             "state": "lock stolen plastic debit card immediately",
             "criteria": {
-                "freeze_card": "Freeze lost or stolen credit card",
-                "wire_hold": "International wire clearance hold"
+                "freeze_card": "Freeze lost or stolen physical credit card",
+                "wire_hold": "Incoming international bank wire transfer held for clearance"
             }
         })),
     )
@@ -1117,6 +1156,489 @@ async fn v9_8_rest_mcp_validation_policy_provenance_and_contamination_gates() {
     );
 
     let _ = std::fs::remove_dir_all(&root);
+}
+
+#[tokio::test]
+async fn c70_custom_profile_and_stronger_policy_are_bound_to_adapter() {
+    let root = temp_dir("c70-profile");
+    let data = root.join("live");
+    let eval = root.join("eval");
+    let inbox = data.join("artifacts/inbox");
+    std::fs::create_dir_all(&inbox).unwrap();
+    let mut cfg = build_config(
+        &data,
+        None,
+        &eval,
+        CapabilityGovernanceMode::LegacyArtifactBundle,
+    );
+    cfg.capability_policies
+        .choice
+        .allowed_task_profiles
+        .push("custom".into());
+    let state = Arc::new(AppState::new(cfg).unwrap());
+    state.warm_up().unwrap();
+    activate_ka(&state, &inbox, "c70-profile-ka", 17).await;
+    ingest_banking_train(&state).await;
+    let (status, compiled) = call_app(
+        state.clone(),
+        "POST",
+        "/v1/learning/semantic/compile",
+        Some(IMPORTER_KEY),
+        Some(json!({"domain":"banking"})),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK, "{compiled}");
+    let id = compiled["adapter_id"].as_str().unwrap();
+    let (status, validated) = call_app(state.clone(), "POST", "/v1/learning/semantic/validate", Some(VALIDATOR_KEY), Some(json!({"domain":"banking","adapter_id":id,"dataset_id":"banking_val","task_profile":"custom","min_accuracy":0.51}))).await;
+    assert_eq!(status, StatusCode::OK, "{validated}");
+    assert_eq!(validated["qualified"], true, "{validated}");
+    let (status, promoted) = call_app(
+        state.clone(),
+        "POST",
+        "/v1/learning/semantic/promote",
+        Some(PROMOTER_KEY),
+        Some(json!({"domain":"banking","adapter_id":id})),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK, "{promoted}");
+    let mut req = json!({"domain":"banking","task_profile":"custom","state":"lock my stolen plastic debit card immediately","criteria":{"freeze_card":"Freeze lost or stolen physical credit card","wire_hold":"Incoming international bank wire transfer held for clearance"}});
+    let (status, scoped) = call_app(
+        state.clone(),
+        "POST",
+        "/v1/dynamic/choice",
+        Some(READER_KEY),
+        Some(req.clone()),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK, "{scoped}");
+    assert_eq!(scoped["continual_adapter_id"], id);
+    assert_eq!(scoped["adapted"], true, "{scoped}");
+    assert_eq!(scoped["choice"], "freeze_card");
+    let mut aliases = req.clone();
+    // Swap the learned label names, leaving only descriptions as identity.
+    aliases["criteria"] = json!({"wire_hold":"Freeze lost or stolen physical credit card","freeze_card":"Incoming international bank wire transfer held for clearance"});
+    let (status, renamed) = call_app(
+        state.clone(),
+        "POST",
+        "/v1/dynamic/choice",
+        Some(READER_KEY),
+        Some(aliases.clone()),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK, "{renamed}");
+    assert_eq!(renamed["choice"], "wire_hold");
+    assert_eq!(renamed["adapted"], true);
+    for field in ["confidence", "margin", "abstained", "action_authorized"] {
+        assert_eq!(renamed[field], scoped[field], "{field}");
+    }
+    let mut changed = req.clone();
+    changed["criteria"]["freeze_card"] = json!("Unfreeze the stolen credit card");
+    let (status, rejected_binding) = call_app(
+        state.clone(),
+        "POST",
+        "/v1/dynamic/choice",
+        Some(READER_KEY),
+        Some(changed),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK, "{rejected_binding}");
+    assert!(rejected_binding["continual_adapter_id"].is_null());
+    assert_eq!(rejected_binding["abstained"], true);
+    assert_eq!(
+        rejected_binding["reason"],
+        "adapter_candidate_binding_unverified"
+    );
+    req["task_profile"] = json!("default");
+    let (status, unscoped) = call_app(
+        state.clone(),
+        "POST",
+        "/v1/dynamic/choice",
+        Some(READER_KEY),
+        Some(req),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK, "{unscoped}");
+    assert!(unscoped["continual_adapter_id"].is_null());
+    // Simulate authority-first revocation before local adapter removal. The
+    // matching profile must inspect the tombstone and fail closed even if
+    // scoring would abstain. An unrelated profile must not consult the bank.
+    let mut batch = json!({"consistency":"strong","domain":"banking","task_profile":"custom","evidence":[{"id":"e1","excerpt":"lock my stolen plastic debit card immediately"}],"questions":{"q":{"type":"choice","criteria":{"freeze_card":"Freeze lost or stolen physical credit card","wire_hold":"Incoming international bank wire transfer held for clearance"}}}});
+    let (status, matching) = call_app(
+        state.clone(),
+        "POST",
+        "/v1/decisions",
+        Some(READER_KEY),
+        Some(batch.clone()),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK, "{matching}");
+    assert_eq!(
+        matching["answers"]["q"]["decision_strategy"], "continual_semantic_choice",
+        "{matching}"
+    );
+    assert_eq!(matching["answers"]["q"]["answer"], scoped["choice"]);
+    let mut alias_batch = batch.clone();
+    alias_batch["questions"]["q"]["criteria"] = aliases["criteria"].clone();
+    let (status, renamed_batch) = call_app(
+        state.clone(),
+        "POST",
+        "/v1/decisions",
+        Some(READER_KEY),
+        Some(alias_batch),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK, "{renamed_batch}");
+    assert_eq!(renamed_batch["answers"]["q"]["answer"], renamed["choice"]);
+    assert_eq!(
+        renamed_batch["answers"]["q"]["decision_strategy"],
+        "continual_semantic_choice"
+    );
+    assert_eq!(
+        renamed_batch["answers"]["q"]["confidence"],
+        matching["answers"]["q"]["confidence"]
+    );
+    let mut negated = batch.clone();
+    negated["evidence"][0]["excerpt"] = json!("do not freeze my stolen credit card");
+    let (status, negated_batch) = call_app(
+        state.clone(),
+        "POST",
+        "/v1/decisions",
+        Some(READER_KEY),
+        Some(negated),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK, "{negated_batch}");
+    assert_eq!(
+        negated_batch["answers"]["q"]["status"], "abstained",
+        "{negated_batch}"
+    );
+    assert_eq!(negated_batch["answers"]["q"]["action_authorized"], false);
+    let store = state.learning.continual_semantic();
+    let bank = store
+        .active_banks()
+        .into_iter()
+        .find(|b| b.adapter_id == id)
+        .unwrap();
+    assert_eq!(bank.task_profile, "custom");
+    state
+        .artifacts
+        .revocation()
+        .record_revocation(
+            alr_serving::revocation::RevocationKind::ContinualAdapter,
+            id,
+            None,
+            Some(&bank.bank_sha256),
+            None,
+            None,
+            store.store_generation(),
+            None,
+            None,
+            "fixture-authority",
+            "c85 authority-first interleaving",
+        )
+        .unwrap();
+    let (status, matching) = call_app(
+        state.clone(),
+        "POST",
+        "/v1/decisions",
+        Some(READER_KEY),
+        Some(batch.clone()),
+    )
+    .await;
+    assert_eq!(
+        status,
+        StatusCode::CONFLICT,
+        "matching profile ignored revoked adapter: {matching}"
+    );
+    batch["task_profile"] = json!("default");
+    let (status, mismatched) = call_app(
+        state.clone(),
+        "POST",
+        "/v1/decisions",
+        Some(READER_KEY),
+        Some(batch),
+    )
+    .await;
+    assert_eq!(
+        status,
+        StatusCode::OK,
+        "unrelated profile consulted revoked adapter: {mismatched}"
+    );
+    assert_ne!(
+        mismatched["answers"]["q"]["decision_strategy"], "continual_semantic_choice",
+        "{mismatched}"
+    );
+    assert_eq!(mismatched["answers"]["q"]["action_authorized"], false);
+    drop(state);
+    std::fs::remove_dir_all(root).unwrap();
+}
+
+#[tokio::test]
+async fn c70_failed_continual_commits_never_publish_new_adapter() {
+    for fail_authority in [true, false] {
+        let root = temp_dir(if fail_authority {
+            "c70-authority"
+        } else {
+            "c70-local"
+        });
+        let data = root.join("live");
+        let auth = root.join("auth");
+        let eval = root.join("eval");
+        let inbox = data.join("artifacts/inbox");
+        std::fs::create_dir_all(&auth).unwrap();
+        std::fs::create_dir_all(&inbox).unwrap();
+        let cfg = build_config(
+            &data,
+            Some(&auth),
+            &eval,
+            CapabilityGovernanceMode::LegacyArtifactBundle,
+        );
+        let state = Arc::new(AppState::new(cfg.clone()).unwrap());
+        state.warm_up().unwrap();
+        activate_ka(&state, &inbox, "c70-ka", 17).await;
+        ingest_banking_train(&state).await;
+        let (status, compiled) = call_app(
+            state.clone(),
+            "POST",
+            "/v1/learning/semantic/compile",
+            Some(IMPORTER_KEY),
+            Some(json!({"domain":"banking"})),
+        )
+        .await;
+        assert_eq!(status, StatusCode::OK, "{compiled}");
+        let id = compiled["adapter_id"].as_str().unwrap();
+        let (status, validated) = call_app(
+            state.clone(),
+            "POST",
+            "/v1/learning/semantic/validate",
+            Some(VALIDATOR_KEY),
+            Some(json!({"domain":"banking","adapter_id":id,"dataset_id":"banking_val"})),
+        )
+        .await;
+        assert_eq!(status, StatusCode::OK, "{validated}");
+        assert_eq!(validated["qualified"], true);
+        let state_path = data
+            .join("learning-root/semantic_continual")
+            .join(&cfg.tenant)
+            .join("state.json");
+        let original = std::fs::read(&state_path).unwrap();
+        let checkpoint = auth.join(&cfg.tenant).join("authority-checkpoint.json");
+        let failing_path = if fail_authority {
+            &checkpoint
+        } else {
+            &state_path
+        };
+        let temp = failing_path.with_file_name(format!(
+            ".{}.tmp.{}",
+            failing_path.file_name().unwrap().to_string_lossy(),
+            std::process::id()
+        ));
+        std::fs::create_dir(&temp).unwrap();
+        let store = state.learning.continual_semantic();
+        let generation = store.store_generation();
+        let (status, result) = call_app(
+            state.clone(),
+            "POST",
+            "/v1/learning/semantic/promote",
+            Some(PROMOTER_KEY),
+            Some(json!({"domain":"banking","adapter_id":id})),
+        )
+        .await;
+        assert_eq!(status, StatusCode::INTERNAL_SERVER_ERROR, "{result}");
+        assert_eq!(store.store_generation(), generation);
+        assert!(store.active_adapters_summary().is_empty());
+        assert!(store.commit_uncertain());
+        assert!(state.artifacts.is_quarantined());
+        assert!(state.artifacts.active_identity().is_none());
+        assert_eq!(std::fs::read(&state_path).unwrap(), original);
+        assert!(state
+            .artifacts
+            .reconcile_restore(
+                "admin",
+                &json!({"acknowledge_restore":true,"reason":"test"})
+            )
+            .is_err());
+        std::fs::remove_dir(&temp).unwrap();
+        drop(state);
+        let restored = Arc::new(AppState::new(cfg.clone()).unwrap());
+        assert!(
+            restored.artifacts.is_quarantined(),
+            "incomplete transition must remain quarantined after restart"
+        );
+        assert!(restored
+            .learning
+            .continual_semantic()
+            .active_adapters_summary()
+            .is_empty());
+        let (status, body) = call_app(
+            restored.clone(),
+            "POST",
+            "/v1/artifacts/restore/reconcile",
+            Some(ADMIN_KEY),
+            Some(
+                json!({"acknowledge_restore":true,"reason":"recover interrupted continual commit"}),
+            ),
+        )
+        .await;
+        assert_eq!(status, StatusCode::OK, "{body}");
+        assert_eq!(body["discarded_continual_adapters"], 1);
+        assert!(restored.learning.continual_semantic().store_generation() > generation + 1);
+        assert!(!restored.artifacts.is_quarantined());
+        drop(restored);
+        let reopened = AppState::new(cfg).unwrap();
+        assert!(!reopened.artifacts.is_quarantined());
+        assert!(reopened
+            .learning
+            .continual_semantic()
+            .active_adapters_summary()
+            .is_empty());
+        drop(reopened);
+        std::fs::remove_dir_all(root).unwrap();
+    }
+}
+
+#[tokio::test]
+async fn c71_stale_active_evidence_and_interrupted_revocation_recover_safely() {
+    for stale_dataset in [true, false] {
+        let root = temp_dir(if stale_dataset {
+            "c71-stale"
+        } else {
+            "c71-revoke"
+        });
+        let data = root.join("live");
+        let auth = root.join("auth");
+        let eval = root.join("eval");
+        let inbox = data.join("artifacts/inbox");
+        std::fs::create_dir_all(&auth).unwrap();
+        std::fs::create_dir_all(&inbox).unwrap();
+        let cfg = build_config(
+            &data,
+            Some(&auth),
+            &eval,
+            CapabilityGovernanceMode::LegacyArtifactBundle,
+        );
+        let state = Arc::new(AppState::new(cfg.clone()).unwrap());
+        state.warm_up().unwrap();
+        activate_ka(&state, &inbox, "c71-ka", 17).await;
+        ingest_banking_train(&state).await;
+        let (status, compiled) = call_app(
+            state.clone(),
+            "POST",
+            "/v1/learning/semantic/compile",
+            Some(IMPORTER_KEY),
+            Some(json!({"domain":"banking"})),
+        )
+        .await;
+        assert_eq!(status, StatusCode::OK, "{compiled}");
+        let id = compiled["adapter_id"].as_str().unwrap();
+        let (status, validated) = call_app(
+            state.clone(),
+            "POST",
+            "/v1/learning/semantic/validate",
+            Some(VALIDATOR_KEY),
+            Some(json!({"domain":"banking","adapter_id":id,"dataset_id":"banking_val"})),
+        )
+        .await;
+        assert_eq!(status, StatusCode::OK, "{validated}");
+        assert_eq!(validated["qualified"], true);
+        let (status, promoted) = call_app(
+            state.clone(),
+            "POST",
+            "/v1/learning/semantic/promote",
+            Some(PROMOTER_KEY),
+            Some(json!({"domain":"banking","adapter_id":id})),
+        )
+        .await;
+        assert_eq!(status, StatusCode::OK, "{promoted}");
+        let generation = state.learning.continual_semantic().store_generation();
+        drop(state);
+        let state = Arc::new(AppState::new(cfg.clone()).unwrap());
+        assert!(!state.artifacts.is_quarantined());
+        assert_eq!(
+            state
+                .learning
+                .continual_semantic()
+                .active_adapters_summary()
+                .len(),
+            1
+        );
+        let ds = cfg
+            .evaluation_datasets
+            .iter()
+            .find(|d| d.dataset_id == "banking_val")
+            .unwrap();
+        let original_ds = std::fs::read(&ds.path).unwrap();
+        if stale_dataset {
+            std::fs::write(&ds.path, b"changed").unwrap();
+        } else {
+            let path = data
+                .join("learning-root/semantic_continual")
+                .join(&cfg.tenant)
+                .join("state.json");
+            let bytes = std::fs::read(&path).unwrap();
+            let temp = path.with_file_name(format!(".state.json.tmp.{}", std::process::id()));
+            std::fs::create_dir(&temp).unwrap();
+            let (status, response) = call_app(
+                state.clone(),
+                "POST",
+                "/v1/learning/semantic/revoke",
+                Some(REVOKER_KEY),
+                Some(json!({"domain":"banking","reason":"test interrupted revocation"})),
+            )
+            .await;
+            assert_eq!(status, StatusCode::INTERNAL_SERVER_ERROR, "{response}");
+            assert!(state.artifacts.is_quarantined());
+            assert_eq!(std::fs::read(&path).unwrap(), bytes);
+            assert!(state
+                .artifacts
+                .revocation()
+                .check_continual_revoked(Some(id), None)
+                .is_some());
+            std::fs::remove_dir(&temp).unwrap();
+        }
+        drop(state);
+        let restored = Arc::new(AppState::new(cfg.clone()).unwrap());
+        assert!(restored.artifacts.is_quarantined());
+        assert!(restored.artifacts.active_identity().is_none());
+        std::fs::write(&ds.path, original_ds).unwrap();
+        let (status, body) = call_app(
+            restored.clone(),
+            "POST",
+            "/v1/artifacts/restore/reconcile",
+            Some(ADMIN_KEY),
+            Some(json!({"acknowledge_restore":true,"reason":"discard stale adapters"})),
+        )
+        .await;
+        assert_eq!(status, StatusCode::OK, "{body}");
+        assert_eq!(body["discarded_continual_adapters"], 1);
+        assert_eq!(
+            body["purged_revoked_continual_adapters"],
+            if stale_dataset { 0 } else { 1 }
+        );
+        assert!(restored.learning.continual_semantic().store_generation() > generation);
+        assert!(restored
+            .learning
+            .continual_semantic()
+            .active_adapters_summary()
+            .is_empty());
+        drop(restored);
+        let reopened = Arc::new(AppState::new(cfg).unwrap());
+        assert!(!reopened.artifacts.is_quarantined());
+        assert!(reopened
+            .learning
+            .continual_semantic()
+            .active_adapters_summary()
+            .is_empty());
+        if !stale_dataset {
+            assert!(reopened
+                .artifacts
+                .revocation()
+                .check_continual_revoked(Some(id), None)
+                .is_some());
+        }
+        drop(reopened);
+        std::fs::remove_dir_all(root).unwrap();
+    }
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
@@ -1180,8 +1702,8 @@ async fn v9_8_revocation_restore_quarantine_cache_and_strong_consistency() {
         "consistency": "strong",
         "state": "lock my stolen plastic debit card immediately",
         "criteria": {
-            "freeze_card": "Freeze lost or stolen credit card",
-            "wire_hold": "International wire clearance hold"
+            "freeze_card": "Freeze lost or stolen physical credit card",
+            "wire_hold": "Incoming international bank wire transfer held for clearance"
         }
     });
     let (st_ok, res_ok) = call_app(

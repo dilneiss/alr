@@ -1,0 +1,242 @@
+{
+  "development_only": true,
+  "formal_qualification": false,
+  "promotion_eligible": false,
+  "source_snapshot_sha256": "8055cb85b09163e179bca4c95553f364bc87c6ff0dfbbb1391b1009b9c3621c9",
+  "base_sha256": "5dd2ca84c7b233aa6578b025c9259869f7e79391ce3236106a07fc9e56e261c8",
+  "script_sha256": "93f2d86577641df990b3a0b050a4e166f9c4dfbadcb8662348c32654a74edee1",
+  "inputs": {
+    "data/eval/v9/natural_splits.json": "238e6d8f4bc9cc93b16ded789224a7d6f1f5f66341e8bc7ccc266157a5c61c9c",
+    "data/eval/v9/banking77_descriptions.json": "c029dcb6d84ac9575840cdca6b2ec188488ff9f2726644ac47bf13d8284b6339",
+    "data/eval/v9/clinc150_descriptions.json": "e59fbce91fa10c6760fc3abdfb48f8296ede8308bdc3c79a6c5598f6a08f8df8",
+    "data/datasets/dev_export/banking77/train.jsonl": "69709bd38d70dc435c9972ce233a093b7b6b35fb23505a60ea00a86f9468b036",
+    "data/datasets/dev_export/banking77/calibration.jsonl": "478b72296ea262747a3a2e79fd31ac701308bcd4a4e802592258c83fd9575919",
+    "data/datasets/dev_export/banking77/validation.jsonl": "a302cc510a6fccf2c1a201d635bbe373afe36cdbea576ea250fd09e1d854c887",
+    "data/datasets/dev_export/clinc150/train.jsonl": "1849b421571fbc7e3545301cbfb4aa2980245470ab9b56ffd3509f35724123d8",
+    "data/datasets/dev_export/clinc150/calibration.jsonl": "d28584b32deb71ac8c9d8414f2161162c0e6a501b7ab4da3e8c84a09f5185987",
+    "data/datasets/dev_export/clinc150/validation.jsonl": "fa88add83d3ea5fe74087c776632b874e3b5da55bae0061841f2d28c0fbc0c66"
+  },
+  "seed_capture_sha256": {
+    "101": "b43e9ae634681962838f4b9d6b15f22cecb72707683de501f689bb0ad380337a",
+    "102": "59e9b7c7028190bc00184b84508f1f9caf9f4c84838c3d5ad02637a60d30a688",
+    "103": "015bcf709c2ee43aeae6cb9fd319630791868f6c2494893d5fed2e5817f4cdf2",
+    "104": "331ded6a6e19a63de8f7a6e346f78fb8416d49f8ba12d86a0cced79bc4b77d28",
+    "105": "2e8243904ae65f5a16b93d3041d12ca642a7206865fad0c725b245b997f63da2"
+  },
+  "train_overlap_removed": 1,
+  "training_classes": {
+    "banking77": 47,
+    "clinc150": 90
+  },
+  "training_rows": {
+    "banking77": 4157,
+    "clinc150": 8999
+  },
+  "policy": {
+    "weights": [
+      1.0,
+      0.25
+    ],
+    "cutoff": [
+      0.4,
+      0.16
+    ],
+    "calibration_min_top1": 0.3732876712328767,
+    "calibration_mean_top1": 0.40761157755192223,
+    "feasible_policies": 66,
+    "calibration": {
+      "banking77": {
+        "present": 310,
+        "top1": 0.44193548387096776,
+        "accepted": 22,
+        "correct_resolution": 0.07096774193548387,
+        "selective_accuracy": 1.0,
+        "negatives": {
+          "missing": {
+            "total": 104,
+            "false_accepts": 0,
+            "far": 0.0
+          }
+        }
+      },
+      "clinc150": {
+        "present": 292,
+        "top1": 0.3732876712328767,
+        "accepted": 21,
+        "correct_resolution": 0.06506849315068493,
+        "selective_accuracy": 0.9047619047619048,
+        "negatives": {
+          "missing": {
+            "total": 98,
+            "false_accepts": 1,
+            "far": 0.01020408163265306
+          },
+          "natural": {
+            "total": 50,
+            "false_accepts": 0,
+            "far": 0.0
+          }
+        }
+      }
+    }
+  },
+  "policy_sha256": "c05ebcaad9a7230837045c35fa6834400266733fb90a705e1a7233ae8a5bfb0a",
+  "evaluation": {
+    "banking77": {
+      "present": 300,
+      "top1": 0.5066666666666667,
+      "accepted": 12,
+      "correct_resolution": 0.04,
+      "selective_accuracy": 1.0,
+      "negatives": {
+        "missing": {
+          "total": 100,
+          "false_accepts": 1,
+          "far": 0.01
+        }
+      }
+    },
+    "clinc150": {
+      "present": 300,
+      "top1": 0.35,
+      "accepted": 7,
+      "correct_resolution": 0.02,
+      "selective_accuracy": 0.8571428571428571,
+      "negatives": {
+        "missing": {
+          "total": 100,
+          "false_accepts": 0,
+          "far": 0.0
+        },
+        "natural": {
+          "total": 50,
+          "false_accepts": 1,
+          "far": 0.02
+        }
+      }
+    }
+  },
+  "paraphrase_evaluation": {
+    "banking77": {
+      "present": 300,
+      "top1": 0.42,
+      "accepted": 12,
+      "correct_resolution": 0.04,
+      "selective_accuracy": 1.0,
+      "negatives": {
+        "missing": {
+          "total": 100,
+          "false_accepts": 0,
+          "far": 0.0
+        }
+      }
+    },
+    "clinc150": {
+      "present": 300,
+      "top1": 0.26666666666666666,
+      "accepted": 34,
+      "correct_resolution": 0.03666666666666667,
+      "selective_accuracy": 0.3235294117647059,
+      "negatives": {
+        "missing": {
+          "total": 100,
+          "false_accepts": 10,
+          "far": 0.1
+        },
+        "natural": {
+          "total": 50,
+          "false_accepts": 0,
+          "far": 0.0
+        }
+      }
+    }
+  },
+  "fixed_rrf_rank_only": {
+    "101": {
+      "banking77": {
+        "total": 300,
+        "baseline_top1": 0.74,
+        "fused_top1": 0.6333333333333333,
+        "rescued": 13,
+        "regressed": 45
+      },
+      "clinc150": {
+        "total": 300,
+        "baseline_top1": 0.55,
+        "fused_top1": 0.44666666666666666,
+        "rescued": 19,
+        "regressed": 50
+      }
+    },
+    "102": {
+      "banking77": {
+        "total": 300,
+        "baseline_top1": 0.7266666666666667,
+        "fused_top1": 0.6366666666666667,
+        "rescued": 15,
+        "regressed": 42
+      },
+      "clinc150": {
+        "total": 300,
+        "baseline_top1": 0.5466666666666666,
+        "fused_top1": 0.44666666666666666,
+        "rescued": 19,
+        "regressed": 49
+      }
+    },
+    "103": {
+      "banking77": {
+        "total": 300,
+        "baseline_top1": 0.7266666666666667,
+        "fused_top1": 0.6366666666666667,
+        "rescued": 16,
+        "regressed": 43
+      },
+      "clinc150": {
+        "total": 300,
+        "baseline_top1": 0.5466666666666666,
+        "fused_top1": 0.44,
+        "rescued": 18,
+        "regressed": 50
+      }
+    },
+    "104": {
+      "banking77": {
+        "total": 300,
+        "baseline_top1": 0.7233333333333334,
+        "fused_top1": 0.6366666666666667,
+        "rescued": 16,
+        "regressed": 42
+      },
+      "clinc150": {
+        "total": 300,
+        "baseline_top1": 0.5533333333333333,
+        "fused_top1": 0.43666666666666665,
+        "rescued": 16,
+        "regressed": 51
+      }
+    },
+    "105": {
+      "banking77": {
+        "total": 300,
+        "baseline_top1": 0.7266666666666667,
+        "fused_top1": 0.6266666666666667,
+        "rescued": 15,
+        "regressed": 45
+      },
+      "clinc150": {
+        "total": 300,
+        "baseline_top1": 0.5433333333333333,
+        "fused_top1": 0.44,
+        "rescued": 18,
+        "regressed": 49
+      }
+    }
+  },
+  "limitations": [
+    "CPU Python prototype, no deployed Rust change.",
+    "Class-disjoint train/calibration/validation; exact text overlap excluded from fit using input hashes, not evaluation labels.",
+    "RRF is a fixed rank-only diagnostic on captured top-10, not an approved acceptance policy.",
+    "Exposed development evaluation, not independent protected qualification."
+  ]
+}

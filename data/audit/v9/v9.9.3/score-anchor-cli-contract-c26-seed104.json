@@ -1,0 +1,146 @@
+{
+  "development_only": true,
+  "formal_qualification": false,
+  "request": {
+    "reference_time": "2026-12-01T00:00:00Z",
+    "evidence": [
+      {
+        "id": "observation",
+        "excerpt": "Degraded service for a team. Several team members cannot complete the usual tasks.",
+        "trust_tier": "unverified"
+      }
+    ],
+    "questions": {
+      "uniform": {
+        "type": "score",
+        "instructions": "Assess the observed service impact.",
+        "criteria": {
+          "min": 0,
+          "max": 100,
+          "levels": [
+            "no impact, informational only",
+            "degraded service for a team",
+            "total outage affecting all customers"
+          ]
+        }
+      },
+      "nonuniform": {
+        "type": "score",
+        "instructions": "Assess the observed service impact.",
+        "criteria": {
+          "min": 0,
+          "max": 100,
+          "levels": [
+            {
+              "label": "0",
+              "description": "no impact, informational only",
+              "value": 0
+            },
+            {
+              "label": "1",
+              "description": "degraded service for a team",
+              "value": 10
+            },
+            {
+              "label": "2",
+              "description": "total outage affecting all customers",
+              "value": 100
+            }
+          ]
+        }
+      }
+    }
+  },
+  "request_sha256": "8986443bb07a6e62e6218dbb2fc70c2f48c044d210980c939397d0b634001a97",
+  "candidate_sha256": "2e08fffa880bc6f01f58b019cfb8d7aef7dc6b0d63251386bf41f03252d0c7f7",
+  "executable_sha256": "3a204ea7d2456659ae2f74e95c5a7bc4dedefec282038dd8d7fe440a0f6b0cbd",
+  "answers": {
+    "nonuniform": {
+      "action_authorized": false,
+      "answer": 10.003,
+      "calibration_status": "uncalibrated_custom_scale",
+      "citations": [
+        {
+          "evidence_id": "observation",
+          "matched_excerpt": "Degraded service for a team. Several team members cannot complete the usual tasks.",
+          "polarity": "supporting",
+          "relevance": 0.4063,
+          "sha256": "6846ee9eb33df06ca1f81adabcb8fe70b16bbf584e14b436be749d8eff1674c1",
+          "source_type": "document",
+          "trust_tier": "unverified"
+        }
+      ],
+      "confidence": 0.982,
+      "decision_strategy": "semantic_v95_score",
+      "probabilities": {
+        "0": 6e-06,
+        "1": 0.999958,
+        "2": 3.5e-05
+      },
+      "question_id": "nonuniform",
+      "question_type": "score",
+      "reasoning": "v95_multilingual_score_accepted (score=10.003)",
+      "score_details": {
+        "interval_80": [
+          0.0,
+          100.0
+        ],
+        "level": 1,
+        "level_label": "1",
+        "levels": 3,
+        "max": 100.0,
+        "min": 0.0,
+        "monotone": true,
+        "monotone_violations": 0
+      },
+      "status": "resolved"
+    },
+    "uniform": {
+      "action_authorized": false,
+      "answer": 50.001,
+      "calibrated_probability": 1.0,
+      "calibration_status": "calibrated",
+      "citations": [
+        {
+          "evidence_id": "observation",
+          "matched_excerpt": "Degraded service for a team. Several team members cannot complete the usual tasks.",
+          "polarity": "supporting",
+          "relevance": 0.4063,
+          "sha256": "6846ee9eb33df06ca1f81adabcb8fe70b16bbf584e14b436be749d8eff1674c1",
+          "source_type": "document",
+          "trust_tier": "unverified"
+        }
+      ],
+      "confidence": 0.982,
+      "decision_strategy": "semantic_v95_score",
+      "probabilities": {
+        "0": 6e-06,
+        "1": 0.999958,
+        "2": 3.5e-05
+      },
+      "question_id": "uniform",
+      "question_type": "score",
+      "reasoning": "v95_multilingual_score_accepted (score=50.001)",
+      "score_details": {
+        "interval_80": [
+          17.855421342084313,
+          82.14749308168739
+        ],
+        "level": 1,
+        "level_label": "1",
+        "levels": 3,
+        "max": 100.0,
+        "min": 0.0,
+        "monotone": true,
+        "monotone_violations": 0
+      },
+      "status": "resolved"
+    }
+  },
+  "probability_parity": true,
+  "expected_scale_mapping_verified": true,
+  "limitations": [
+    "Authored synthetic example; not independent evaluation.",
+    "No calibration of nonuniform scale is claimed."
+  ]
+}

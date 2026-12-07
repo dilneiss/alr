@@ -1,0 +1,56 @@
+{
+  "development_only": true,
+  "formal_qualification": false,
+  "promotion_eligible": false,
+  "source_snapshot_sha256": "ae3d4399b397a2fab71d229a3a973dc179c3f44e8041f8006881f90ec924d63c",
+  "base_sha256": "5dd2ca84c7b233aa6578b025c9259869f7e79391ce3236106a07fc9e56e261c8",
+  "checks": {
+    "models_no_default": 237,
+    "serving_library": 65,
+    "cpu_admission_integration": 1,
+    "restore_consistency": 16,
+    "semantic_runtime": 4,
+    "capability_governance": 4,
+    "v9_7_continual": 1,
+    "v9_8_continual_security": 6,
+    "python": 180,
+    "rust_total": 334,
+    "new_rust_tests": 1,
+    "extended_rust_tests": 1,
+    "strict_models_serving_clippy_lib_tests_examples": true,
+    "workspace_all_targets_check_before_final_pin": true,
+    "fmt": true,
+    "diff_check": true
+  },
+  "modified_sources": [
+    {
+      "path": "crates/alr-models/src/semantic_compiler.rs",
+      "sha256": "91f9506b56db8ee6006227faca7031f4efb1216c12201ac3dedab496f8114d82"
+    },
+    {
+      "path": "crates/alr-models/src/semantic_v91.rs",
+      "sha256": "b62d27edcb11c873c30edf0e202533d13fba07ea4dfadf69df4ac09f8a90b2a5"
+    },
+    {
+      "path": "crates/alr-models/src/semantic_v95.rs",
+      "sha256": "11c9f0b08d46ca4405561315c7564711056c228b9110105bbfca36e81bfc7962"
+    },
+    {
+      "path": "crates/alr-models/src/continual_semantic.rs",
+      "sha256": "db7b8ab7e1e3116ae4338b0e50a3edfb37aac88108e3f6f6bd3808fa41cf0a41"
+    },
+    {
+      "path": "crates/alr-serving/src/artifacts.rs",
+      "sha256": "45b034d006ef6edd1406aa09dfb2ba74d76b11c46be691423abd36a50a250252"
+    }
+  ],
+  "decision": "RETAIN_C89_COMPLETE_SERIALIZED_ENCODER_IDENTITY_AND_PINNED_SERVING_PRECISION_KEEP_FROZEN_MODEL",
+  "limitations": [
+    "Identity covers complete serialized spec of supported valid finite models, quantized tables and actual sorted lookup; JSON does not distinguish arbitrary invalid NaN payloads. Not a new external signature or implementation binary attestation.",
+    "Old prefix encoder digests are incompatible with v2 identity. Do not silently migrate or requalify adapters; serving startup detects stale binding.",
+    "Mutable model owner invalidates identity/runtime on DerefMut; direct construction/moving fields via old struct layout is a Rust API change. Detached low-level V95 specs and concurrent precision switching in unpinned research models are not covered by governed model-owner guarantee.",
+    "Serving pins representation on restore/promotion/rollback; independent research clones remain configurable. No new numeric default.",
+    "Cold serialization/identity initialization and cached lookup overhead not benchmarked; full workspace tests and final all-targets check remain pending. All-targets compilation succeeded before final mode pin and additional test; final strict targeted Clippy and tests passed.",
+    "No D06/D07, publisher approval or formal 32-gate qualification."
+  ]
+}

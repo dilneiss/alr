@@ -555,6 +555,165 @@ async fn v9_0_semantic_artifact_lifecycle_rest_mcp_parity_and_safety_gates() {
     let _ = std::fs::remove_dir_all(&root);
 }
 
+fn build_c91_precision_fixture(tag: &str) -> Vec<u8> {
+    use alr_models::semantic_compiler::REPR_VERSION_V9_5;
+    use alr_models::semantic_v95::{QMatV95, SemanticV95Spec, V95_SENT_DIM};
+
+    let mut artifact = KnowledgeArtifact::from_bytes(&build_semantic_alrka1(tag)).unwrap();
+    let model = artifact.semantic_representation.as_mut().unwrap();
+    let dim = model.spec.dim;
+    let buckets = model.spec.subword_buckets;
+    let mut pieces: Vec<_> = (0..buckets).map(|i| format!("piece{i}")).collect();
+    for (i, token) in ["<s>", "<pad>", "</s>", "<unk>"].into_iter().enumerate() {
+        pieces[i] = token.into();
+    }
+    let mat = |rows: usize, cols: usize| QMatV95 {
+        rows,
+        cols,
+        scales: vec![0.01; rows],
+        data: vec![0; rows * cols],
+    };
+    let mut bias = vec![0.0; V95_SENT_DIM];
+    bias[0] = 1.0;
+    let mut spec_json = json!({
+        "schema":1,"model_tag":tag,"dim":dim,"tok_dim":8,"cross_dim":8,
+        "esim_hidden":8,"cross_hidden":8,"max_seq_len":16,"unk_id":3,
+        "sp_pieces":pieces,"sp_scores":vec![-1.0;buckets],
+        "pos_emb":mat(16,dim),"emb_scale":1.0,"ln0_g":vec![1.0;dim],
+        "ln0_b":vec![0.0;dim],"conv_w":vec![0.0;3*dim],"conv_b":vec![0.0;dim],
+        "ln1_g":vec![1.0;dim],"ln1_b":vec![0.0;dim],"layers":[],
+        "attn_pool_w":vec![0.0;dim],"attn_pool_b":0.0,"cls_mix":0.0,
+        "sent_proj":mat(V95_SENT_DIM,dim),"sent_bias":bias,
+        "tok_proj":mat(8,dim),"tok_bias":vec![0.0;8],
+        "xa_proj":mat(8,dim),"xa_bias":vec![0.0;8],
+        "esim_w":mat(8,32),"esim_b":vec![0.0;8],
+        "cross_hidden_w":mat(8,32),"cross_hidden_b":vec![0.0;8]
+    });
+    let heads = json!({
+        "w_cross_choice":vec![0.0;8],"b_cross_choice":0.0,
+        "w_nli":vec![vec![0.0;8];3],"b_nli":[0.0,0.0,0.0],
+        "w_cross_score":vec![0.0;8],"b_cross_score":0.0,
+        "choice_gate":{"rank_weights":[1.0,0.0,0.0,0.0,0.0],
+            "accept_weights":vec![0.0;10],"accept_bias":0.0,"platt_a":1.0,
+            "platt_b":0.0,"accept_threshold":0.5,"min_cos_floor":0.25,
+            "rerank_top_k":4,"score_temp":1.0},
+        "noul_cal":{"temp":1.0,"entail_threshold":0.5,"contradict_threshold":0.5,"min_margin":0.15},
+        "score_head":{"pair_weights":vec![0.0;7],"pair_temp":1.0,
+            "ood_weights":vec![0.0;6],"ood_bias":0.0,"ood_threshold":0.5,
+            "min_cos_floor":0.2,"conformal_q80_norm":0.2,"conformal_q90_norm":0.3}
+    });
+    spec_json
+        .as_object_mut()
+        .unwrap()
+        .extend(heads.as_object().unwrap().clone());
+    let spec: SemanticV95Spec =
+        serde_json::from_value(spec_json).expect("synthetic precision fixture");
+    model.spec.repr_version = REPR_VERSION_V9_5;
+    model.spec.v95 = Some(spec);
+    artifact.to_bytes().expect("serialize synthetic V95")
+}
+
+#[tokio::test]
+async fn c91_serving_precision_pinned_across_promotion_rollback_restart() {
+    use alr_models::continual_semantic::encoder_digest_of;
+    use alr_models::semantic_v95::SemanticRuntimeMemoryMode::{F32Dequantized, Int8Compact};
+
+    let root = tempfile::tempdir().unwrap();
+    let data_dir = root.path().join("live");
+    let authority = root.path().join("authority");
+    let eval = root.path().join("eval");
+    std::fs::create_dir_all(&authority).unwrap();
+    let config = || build_config(&data_dir, Some(&authority), &eval);
+    let state = Arc::new(AppState::new(config()).unwrap());
+    state.warm_up().unwrap();
+    let inbox = data_dir.join("artifacts").join("inbox");
+    std::fs::create_dir_all(&inbox).unwrap();
+
+    let assert_pinned = |state: &AppState, expected_id: &str| {
+        assert_eq!(state.artifacts.active_identity().unwrap().0, expected_id);
+        state
+            .artifacts
+            .with_active_semantic_representation(|model| {
+                let model = model.expect("active semantic representation");
+                let v = model.spec.v95.as_ref().expect("V95 representation");
+                let identity = encoder_digest_of(model);
+                let first = v.encode_text_cached(model, "refund");
+                assert_eq!(v.runtime_memory_mode(), F32Dequantized);
+                assert!(!v.set_runtime_memory_mode(Int8Compact));
+                assert!(v.set_runtime_memory_mode(F32Dequantized));
+                assert_eq!(encoder_digest_of(model), identity);
+                assert!(Arc::ptr_eq(&first, &v.encode_text_cached(model, "refund")));
+                identity
+            })
+    };
+
+    let mut identities = Vec::new();
+    for id in ["precision-a", "precision-b"] {
+        let file = format!("{id}.alrka");
+        let bytes = build_c91_precision_fixture(id);
+        let detached = KnowledgeArtifact::from_bytes(&bytes).unwrap();
+        assert!(
+            detached
+                .semantic_representation()
+                .unwrap()
+                .spec
+                .v95
+                .as_ref()
+                .unwrap()
+                .set_runtime_memory_mode(Int8Compact),
+            "fixture must start unpinned"
+        );
+        std::fs::write(inbox.join(&file), bytes).unwrap();
+        for (path, key, body) in [
+            (
+                "/v1/artifacts/import",
+                IMPORTER_KEY,
+                json!({"path":file,"artifact_id":id}),
+            ),
+            (
+                "/v1/artifacts/validate",
+                VALIDATOR_KEY,
+                json!({"artifact_id":id}),
+            ),
+            (
+                "/v1/artifacts/promote",
+                PROMOTER_KEY,
+                json!({"artifact_id":id}),
+            ),
+        ] {
+            let (status, response) =
+                call_app(state.clone(), "POST", path, Some(key), Some(body)).await;
+            assert_eq!(status, StatusCode::OK, "{path}: {response}");
+        }
+        identities.push(assert_pinned(&state, id));
+    }
+    assert_ne!(identities[0], identities[1]);
+    let (denied, _) = call_app(
+        state.clone(),
+        "POST",
+        "/v1/artifacts/rollback",
+        Some(PROMOTER_KEY),
+        None,
+    )
+    .await;
+    assert_eq!(denied, StatusCode::FORBIDDEN);
+    assert_eq!(assert_pinned(&state, "precision-b"), identities[1]);
+    let (status, response) = call_app(
+        state.clone(),
+        "POST",
+        "/v1/artifacts/rollback",
+        Some(ADMIN_KEY),
+        None,
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK, "rollback: {response}");
+    assert_eq!(assert_pinned(&state, "precision-a"), identities[0]);
+    drop(state);
+    let restored = AppState::new(config()).unwrap();
+    restored.warm_up().unwrap();
+    assert_eq!(assert_pinned(&restored, "precision-a"), identities[0]);
+}
+
 struct BarrierHook {
     target: RaceBoundary,
     entered_tx: parking_lot::Mutex<Option<SyncSender<()>>>,
@@ -585,6 +744,216 @@ impl ConcurrencyHook for BarrierHook {
             if let Some(rx) = self.release_rx.lock().take() {
                 let _ = rx.recv_timeout(Duration::from_secs(5));
             }
+        }
+    }
+}
+
+// Real loopback HTTP, two independently constructed routers, one governed
+// disposable semantic fixture. Never load the frozen research candidate.
+#[test]
+fn c84_shared_http_admission_and_semantic_load() {
+    let runtime = tokio::runtime::Builder::new_multi_thread()
+        .worker_threads(2)
+        .max_blocking_threads(1)
+        .enable_all()
+        .build()
+        .unwrap();
+    runtime.block_on(async {
+        let root = tempfile::tempdir().unwrap();
+        let data = root.path().join("live");
+        let mut cfg = build_config(&data, None, &root.path().join("eval"));
+        cfg.max_concurrent_requests = 1;
+        cfg.request_timeout = Duration::from_secs(1);
+        let state = Arc::new(AppState::new(cfg).unwrap());
+        state.warm_up().unwrap();
+        let inbox = data.join("artifacts/inbox");
+        std::fs::create_dir_all(&inbox).unwrap();
+        std::fs::write(inbox.join("c84-fixture.alrka"), build_semantic_alrka1("c84-fixture")).unwrap();
+        let client = reqwest::Client::builder().no_proxy().timeout(Duration::from_secs(10)).build().unwrap();
+        let mut urls = Vec::new();
+        let mut servers = Vec::new();
+        for _ in 0..2 {
+            let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+            urls.push(format!("http://{}", listener.local_addr().unwrap()));
+            let app = alr_serving::rest::router(state.clone());
+            let (stop, done) = tokio::sync::oneshot::channel();
+            let handle = tokio::spawn(async move { axum::serve(listener, app).with_graceful_shutdown(async { let _ = done.await; }).await.unwrap(); });
+            servers.push((stop,handle));
+        }
+        for (path,key,payload) in [
+            ("/v1/artifacts/import",IMPORTER_KEY,json!({"path":"c84-fixture.alrka","artifact_id":"c84-fixture"})),
+            ("/v1/artifacts/validate",VALIDATOR_KEY,json!({"artifact_id":"c84-fixture"})),
+            ("/v1/artifacts/promote",PROMOTER_KEY,json!({"artifact_id":"c84-fixture"})),
+        ] {
+            let response = client.post(format!("{}{path}",urls[0])).bearer_auth(key).json(&payload).send().await.unwrap();
+            let code=response.status(); let body:Value=response.json().await.unwrap(); assert_eq!(code,StatusCode::OK,"{path}: {body}");
+        }
+        let payload = json!({"state":"two debits hit after a single purchase checkout","criteria":{"dup_charge":"A payment processed more than once for one purchase","login_fail":"Customer cannot sign into the portal due to lockout"},"consistency":"strong"});
+        let request = |idx:usize, mcp:bool, body:Value| {
+            let client=client.clone();let url=urls[idx].clone();
+            async move {
+                let (path,body)=if mcp {("/mcp",json!({"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"alr.dynamic.choice","arguments":body}}))} else {("/v1/dynamic/choice",body)};
+                let start=std::time::Instant::now();
+                let response=client.post(format!("{url}{path}")).bearer_auth(READER_KEY).json(&body).send().await.unwrap();
+                let status=response.status();let value:Value=response.json().await.unwrap();
+                (status,if mcp&&status==StatusCode::OK {value["result"].clone()}else{value},start.elapsed().as_secs_f64()*1000.0)
+            }
+        };
+        // Completion accounting precedes permit destruction. Wait for a real
+        // HTTP admission rather than assuming a zero running gauge is enough.
+        let wait_capacity = || async {
+            tokio::time::timeout(Duration::from_secs(3), async {
+                loop {
+                    let status = client.get(format!("{}/health",urls[0])).send().await.unwrap().status();
+                    if status == StatusCode::OK { break; }
+                    assert_eq!(status,StatusCode::SERVICE_UNAVAILABLE);
+                    tokio::time::sleep(Duration::from_millis(1)).await;
+                }
+            }).await.unwrap();
+        };
+        let (status,gold,_) = request(0,false,payload.clone()).await;
+        assert_eq!(status,StatusCode::OK,"{gold}");assert_eq!(gold["representation_mode"],"semantic_alrka1");assert_eq!(gold["action_authorized"],false);
+        let stable = |value:&Value,expected:&Value| { for field in ["representation_mode","choice","generation","action_authorized","confidence","ranking"] {assert_eq!(value[field],expected[field],"{field}");} };
+        let mut sequential=Vec::new();
+        for i in 0..32 { let (status,value,ms)=request(i%2,i%2==1,payload.clone()).await;assert_eq!(status,StatusCode::OK);stable(&value,&gold);sequential.push(ms); }
+        // Two listeners cannot obtain two permits. Keep the sole CPU worker
+        // occupied deterministically through the HTTP deadline.
+        let (hook,entered,release)=BarrierHook::new(RaceBoundary::DuringInference);
+        state.artifacts.set_concurrency_hook(Some(hook));
+        let task=tokio::spawn(request(0,false,payload.clone()));
+        tokio::time::timeout(Duration::from_secs(3),async { loop { match entered.try_recv() { Ok(())=>break, Err(mpsc::TryRecvError::Empty)=>tokio::time::sleep(Duration::from_millis(1)).await, Err(e)=>panic!("hook failed: {e}") } } }).await.unwrap();
+        assert_eq!(request(1,true,payload.clone()).await.0,StatusCode::SERVICE_UNAVAILABLE);
+        assert_eq!(task.await.unwrap().0,StatusCode::REQUEST_TIMEOUT);
+        assert_eq!(state.http.snapshot()["cpu_jobs"]["running"],1);
+        assert_eq!(request(1,true,payload.clone()).await.0,StatusCode::SERVICE_UNAVAILABLE);
+        release.send(()).unwrap();
+        state.artifacts.set_concurrency_hook(None);
+        tokio::time::timeout(Duration::from_secs(3),async {while state.http.snapshot()["cpu_jobs"]["running"]!=0{tokio::time::sleep(Duration::from_millis(1)).await;}}).await.unwrap();
+        wait_capacity().await;
+        // The only blocking worker is now occupied by a test-only blocker.
+        let (entered_tx,entered_rx)=tokio::sync::oneshot::channel();
+        let (release_tx,release_rx)=mpsc::channel();
+        let blocker=tokio::task::spawn_blocking(move || {let _=entered_tx.send(());let _=release_rx.recv_timeout(Duration::from_secs(5));});
+        entered_rx.await.unwrap();
+        let before=state.http.snapshot();
+        assert_eq!(request(1,true,payload.clone()).await.0,StatusCode::REQUEST_TIMEOUT);
+        release_tx.send(()).unwrap();blocker.await.unwrap();
+        tokio::time::timeout(Duration::from_secs(3),async {while state.http.snapshot()["cpu_jobs"]["cancelled_before_start"]==before["cpu_jobs"]["cancelled_before_start"] {tokio::time::sleep(Duration::from_millis(1)).await;}}).await.unwrap();
+        let after=state.http.snapshot();assert_eq!(after["cpu_jobs"]["completed"],before["cpu_jobs"]["completed"]);assert_eq!(after["cpu_jobs"]["running"],0);
+        wait_capacity().await;
+        let (status,value,_)=request(0,false,payload.clone()).await;assert_eq!(status,StatusCode::OK);stable(&value,&gold);
+        // Mixed REST/MCP and repeated/distinct inputs, with a deliberately
+        // tiny admission budget. Verify all successful replies against gold.
+        let mut bodies=Vec::new();let mut expected=Vec::new();
+        for i in 0..4 {let mut body=payload.clone();if i>0{body["state"]=json!(format!("two debits hit after checkout case {i}"));}let (status,value,_)=request(0,false,body.clone()).await;assert_eq!(status,StatusCode::OK);assert_eq!(value["action_authorized"],false);bodies.push(body);expected.push(value);}
+        let mut accepted=0;let mut rejected=0;let mut samples=Vec::new();
+        let before=state.http.snapshot();
+        for _ in 0..8 { let mut tasks=Vec::new();for i in 0..8 {tasks.push((i%4,tokio::spawn(request(i%2,i%2==1,bodies[i%4].clone()))));}for (i,task) in tasks {let (status,value,ms)=task.await.unwrap();match status {StatusCode::OK=>{stable(&value,&expected[i]);accepted+=1;samples.push(ms);},StatusCode::SERVICE_UNAVAILABLE=>rejected+=1,_=>panic!("unexpected HTTP {status}: {value}")}} }
+        assert_eq!(accepted+rejected,64);assert!(accepted>0);
+        let diag:Value=client.get(format!("{}/v1/diagnostics",urls[1])).bearer_auth(READER_KEY).send().await.unwrap().error_for_status().unwrap().json().await.unwrap();
+        let http=&diag["http"];assert_eq!(diag["transport_limits"]["max_concurrent_requests"],1);
+        assert_eq!(http["cpu_jobs"]["completed"].as_u64().unwrap()-before["cpu_jobs"]["completed"].as_u64().unwrap(),accepted);
+        assert_eq!(http["rejected"]["overload"].as_u64().unwrap()-before["rejected"]["overload"].as_u64().unwrap(),rejected);
+        assert_eq!(http["rejected"]["timeout"],2);assert_eq!(http["cpu_timing"]["peak_running"],1);assert_eq!(http["cpu_timing"]["cancelled_queue_residence_us"]["samples"],1);
+        let p95=|mut v:Vec<f64>|{v.sort_by(f64::total_cmp);v[((v.len() as f64*0.95).ceil() as usize)-1]};
+        println!("C84_HTTP {}",json!({"sequential_requests":32,"sequential_p95_ms":p95(sequential),"mixed_offered":64,"mixed_completed":accepted,"mixed_rejected":rejected,"mixed_p95_ms":p95(samples),"timeout_verified":2,"overload_while_timed_out_worker_running":true,"cpu_timing":http["cpu_timing"],"cpu_jobs":http["cpu_jobs"]}));
+        for (stop,handle) in servers {let _=stop.send(());tokio::time::timeout(Duration::from_secs(3),handle).await.unwrap().unwrap();}
+    });
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn c85_strong_dynamic_and_batch_commit_before_capability_revocation() {
+    for batch in [false, true] {
+        let root = tempfile::tempdir().unwrap();
+        let data = root.path().join("live");
+        let state =
+            Arc::new(AppState::new(build_config(&data, None, &root.path().join("eval"))).unwrap());
+        state.warm_up().unwrap();
+        let inbox = data.join("artifacts/inbox");
+        std::fs::create_dir_all(&inbox).unwrap();
+        std::fs::write(inbox.join("c85.alrka"), build_semantic_alrka1("c85")).unwrap();
+        for (path, key, body) in [
+            (
+                "/v1/artifacts/import",
+                IMPORTER_KEY,
+                json!({"path":"c85.alrka","artifact_id":"c85"}),
+            ),
+            (
+                "/v1/artifacts/validate",
+                VALIDATOR_KEY,
+                json!({"artifact_id":"c85"}),
+            ),
+            (
+                "/v1/artifacts/promote",
+                PROMOTER_KEY,
+                json!({"artifact_id":"c85"}),
+            ),
+        ] {
+            let (status, body) = call_app(state.clone(), "POST", path, Some(key), Some(body)).await;
+            assert_eq!(status, StatusCode::OK, "{body}");
+        }
+        let criteria = json!({"dup_charge":"A payment processed more than once","login_fail":"Cannot login due to password lockout"});
+        let (path, body) = if batch {
+            (
+                "/v1/decisions",
+                json!({"consistency":"strong","domain":"default","task_profile":"default","evidence":[{"id":"e1","excerpt":"two debits hit after checkout"}],"questions":{"q":{"type":"choice","criteria":criteria}}}),
+            )
+        } else {
+            (
+                "/v1/dynamic/choice",
+                json!({"consistency":"strong","domain":"default","task_profile":"default","state":"two debits hit after checkout","criteria":criteria}),
+            )
+        };
+        let (hook, entered, release) = BarrierHook::new(RaceBoundary::AfterValidationBeforeCommit);
+        state.artifacts.set_concurrency_hook(Some(hook));
+        let reader = state.clone();
+        let payload = body.clone();
+        let infer = tokio::spawn(async move {
+            call_app(reader, "POST", path, Some(READER_KEY), Some(payload)).await
+        });
+        entered
+            .recv_timeout(Duration::from_secs(5))
+            .expect("commit hook reached");
+        let before = state.artifacts.revocation().revocation_seq();
+        let mutation = state.clone();
+        let (started_tx, started_rx) = tokio::sync::oneshot::channel();
+        let mut revoke = tokio::task::spawn_blocking(move || {
+            let _ = started_tx.send(());
+            mutation.artifacts.revoke_capability("revoker",&json!({"capability":"choice","domain":"default","task_profile":"default","reason":"c85 commit race"}))
+        });
+        started_rx.await.unwrap();
+        // Unlike checking only the served generation, this also protects the
+        // durable revocation write that occurs before served publication.
+        assert!(
+            tokio::time::timeout(Duration::from_millis(100), &mut revoke)
+                .await
+                .is_err(),
+            "revocation escaped commit lock"
+        );
+        assert_eq!(state.artifacts.revocation().revocation_seq(), before);
+        release.send(()).unwrap();
+        let (status, committed) = infer.await.unwrap();
+        assert_eq!(status, StatusCode::OK, "{committed}");
+        if batch {
+            assert_eq!(committed["answers"]["q"]["action_authorized"], false);
+        } else {
+            assert_eq!(committed["action_authorized"], false);
+            assert_eq!(committed["revocation_seq"], before);
+        }
+        revoke.await.unwrap().unwrap();
+        state.artifacts.set_concurrency_hook(None);
+        assert!(state.artifacts.revocation().revocation_seq() > before);
+        let (status, after) =
+            call_app(state.clone(), "POST", path, Some(READER_KEY), Some(body)).await;
+        assert_eq!(status, StatusCode::OK, "{after}");
+        if batch {
+            assert!(!after["answers"]["q"]["decision_strategy"]
+                .as_str()
+                .unwrap()
+                .contains("semantic"));
+        } else {
+            assert_eq!(after["capability_authorized"], false);
+            assert_eq!(after["representation_mode"], "lexical_r0");
         }
     }
 }

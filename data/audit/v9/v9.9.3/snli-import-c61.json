@@ -1,0 +1,64 @@
+{
+  "builder_sha256": "6b5c6f495f1236f87558c17f81fd87d045e025da4a4e0cbe77ea1bea06eb0ec1",
+  "counts": {
+    "complete_three_way_premises": 147335,
+    "conflicting_pair_groups": 82,
+    "duplicate_pair_rows": 809,
+    "no_gold": 785,
+    "selected_rows": 3600,
+    "selected_three_way_groups": 1200,
+    "source_rows": 550152
+  },
+  "development_only": true,
+  "formal_qualification": false,
+  "limitations": [
+    "Checksum obtained from X-Linked-ETag and verified against downloaded bytes. Only the TRAIN parquet is acquired.",
+    "Publisher declares CC BY-SA 4.0. Keep raw and derived text in ignored local storage; review attribution and share-alike implications before releasing a trained artifact. No project-specific legal approval is asserted.",
+    "Publisher NLI labels do not independently annotate premise identity, predicate alignment, information state or irrelevance. Neutral must not be treated as unrelated.",
+    "Parquet conversion omits original caption and pair IDs; row ordinal and file digest are the stable local source coordinates. Text-connected partitions are not image-family isolation or independent qualification.",
+    "No independent registered-text exclusion receipt, project-specific rights approval, or independent relation-dimension review. No weights fitted. Only sampled text-connected components are isolated; pretraining exposure and unsampled semantic overlap remain possible."
+  ],
+  "local_payload_path": "data/datasets/dev_export/snli/c61-corpus.json",
+  "local_payload_sha256": "66cdb6aec1c734e1fa6d0326e28bb110fd054bde6ca55a37c271c34c95dff1db",
+  "partitions": {
+    "fit": {
+      "families": 911,
+      "groups": 946,
+      "inventory_sha256": "1ff48bce8efdbac572b1f38a3d8754a17465056bd58ef2dc0e15c827e17907b0",
+      "labels": {
+        "contradiction": 946,
+        "entailment": 946,
+        "neutral": 946
+      },
+      "rows": 2838
+    },
+    "holdout": {
+      "families": 247,
+      "groups": 254,
+      "inventory_sha256": "0a1df779e76cd61f9612b87f893a5a9db5bb753083f0742fabf34f761af03103",
+      "labels": {
+        "contradiction": 254,
+        "entailment": 254,
+        "neutral": 254
+      },
+      "rows": 762
+    }
+  },
+  "promotion_eligible": false,
+  "protected_inputs": {
+    "data/datasets/dev_export/assin2/c60-relation-corpus.json": "c9afc82807280452b03c15954eb657d2a8b8c8c1554dade3553abde3c962dc08",
+    "data/datasets/dev_export/assin2/calibration.jsonl": "1d0eef848e6c8d34d25af1d8e1ffacd9daae677ab10f53d0df477928338e1ac8",
+    "data/datasets/dev_export/assin2/validation.jsonl": "b64f43952669e908a88f41f9ca9478e204f876fd651bfc11f8d81c7c51675bc4",
+    "data/datasets/dev_export/banking77/calibration.jsonl": "478b72296ea262747a3a2e79fd31ac701308bcd4a4e802592258c83fd9575919",
+    "data/datasets/dev_export/banking77/validation.jsonl": "a302cc510a6fccf2c1a201d635bbe373afe36cdbea576ea250fd09e1d854c887",
+    "data/datasets/dev_export/clinc150/calibration.jsonl": "d28584b32deb71ac8c9d8414f2161162c0e6a501b7ab4da3e8c84a09f5185987",
+    "data/datasets/dev_export/clinc150/validation.jsonl": "fa88add83d3ea5fe74087c776632b874e3b5da55bae0061841f2d28c0fbc0c66"
+  },
+  "protected_text_keys": 9686,
+  "pyarrow_version": "24.0.0",
+  "source_license": "CC-BY-SA-4.0",
+  "source_manifest_sha256": "dfe3939294f29dc81e55bdad98cecc3f97784b6ab643e530d5194205d04cfa02",
+  "source_revision": "cdb5c3d5eed6ead6e5a341c8e56e669bb666725b",
+  "source_sha256": "ef9a7b25d97390a62aeda7abe26aec8640600f50b818eaeb9107097d60ac6620",
+  "training_approved": false
+}

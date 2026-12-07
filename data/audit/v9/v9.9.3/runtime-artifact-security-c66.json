@@ -1,0 +1,62 @@
+{
+  "base_sha256": "5dd2ca84c7b233aa6578b025c9259869f7e79391ce3236106a07fc9e56e261c8",
+  "checks": {
+    "cargo_fmt_check": true,
+    "git_diff_check": true,
+    "new_adversarial_tests": {
+      "passed": 3,
+      "total": 3
+    },
+    "python_v9_9_3": {
+      "passed": 162,
+      "total": 162
+    },
+    "restore_consistency_suite": {
+      "passed": 7,
+      "total": 7
+    },
+    "strict_targeted_clippy": true
+  },
+  "decision": "RETAIN_C66_RUNTIME_HARDENING_KEEP_ORIGINAL_FROZEN_MODEL",
+  "development_only": true,
+  "findings": [
+    "Unbounded blob reads outside import and stat/read race on import/load.",
+    "Validation evaluated substituted bytes before rejecting digest mismatch.",
+    "Registry digest used in file path without syntax validation.",
+    "Restore and rollback did not reapply configured artifact profile."
+  ],
+  "fixes": [
+    "Shared bounded regular-file reader with preflight and opened-handle size checks plus limit+1 read sentinel; clamp to MAX_ARTIFACT_BYTES.",
+    "Stored blob reads bounded by registered length and operator ceiling, verify exact length and digest before parsing/evaluation.",
+    "Reject noncanonical lowercase hex digests before persisted record path construction.",
+    "Recheck profile before restore/rollback activation."
+  ],
+  "formal_qualification": false,
+  "limitations": [
+    "Local filesystem ownership remains trusted; checks do not provide OS-level race-free path resolution or registry authentication.",
+    "Registry JSON read itself is not bounded in this change.",
+    "Only targeted restore/consistency and Python suites run; no full workspace, Linux release or registered gate qualification.",
+    "No independent direct rollback/profile adversarial test; profile check added and existing rollback suite passed.",
+    "No publisher training or independent D06/D07 review."
+  ],
+  "modified_sources": [
+    {
+      "path": "crates/alr-models/src/knowledge_artifact.rs",
+      "sha256": "f7f6e480513dc073eb0f93bc7b897ce193e0511436eb74f0a73c70556531ecc0"
+    },
+    {
+      "path": "crates/alr-serving/src/artifacts.rs",
+      "sha256": "2ec82010ab7e9542d1b3c1c2aa2dec07bd1d94757ccb28bacf8b8e905dd6069e"
+    },
+    {
+      "path": "crates/alr-serving/tests/v8_9_restore_and_consistency_tests.rs",
+      "sha256": "bbfbbf93b999b33b77e5f28bc9fd5e480198ad3e82606b6d42523f848352101c"
+    }
+  ],
+  "promotion_eligible": false,
+  "source_snapshot_sha256": "94444fb47a1633b8736888a0b66588f819371626462d3a599e74efdbf22ace69",
+  "test_executable": {
+    "path": "target/debug/deps/v8_9_restore_and_consistency_tests-4a552334b7b7687f.exe",
+    "sha256": "faa642a8f2caa30a789bcbd1de672dad219c417419d456dcc68c95fd13572109"
+  }
+}

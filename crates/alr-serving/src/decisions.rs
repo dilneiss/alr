@@ -1270,6 +1270,7 @@ impl AppState {
                                 .learning
                                 .continual_semantic()
                                 .active_bank_snapshot(dom, &enc_dig)
+                                .filter(|(bank, _)| bank.task_profile == *prof)
                             {
                                 if let Some(reason) =
                                     self.artifacts.revocation().check_continual_revoked(
@@ -1682,6 +1683,9 @@ mod tests {
                 platt_a_v96: 1.0,
                 platt_b_v96: 0.0,
                 noul_cross: None,
+                factual_relation: None,
+                choice_projection: None,
+                choice_applicability: None,
             })),
         );
         let v95: SemanticV95Spec =
@@ -2561,6 +2565,94 @@ mod tests {
             "semantic model ran without base choice approval: {}",
             resp.answers["q"].reasoning
         );
+    }
+
+    #[tokio::test]
+    async fn document_agreement_respects_authenticated_trust_and_capability_gates() {
+        let tmp = TempDir::new().unwrap();
+        let state = build_strict_state(
+            tmp.path(),
+            permissive_policies(
+                CapabilityFallbackPolicy::FallbackToBaseline,
+                vec!["*".into()],
+            ),
+            Vec::new(),
+        );
+        let request = json!({
+            "reference_time":"2026-12-02T00:00:00Z",
+            "evidence":[
+                {"id":"manual","subject_id":"unit17","uri":"https://example.test/manual","excerpt":"The maintenance manual specifies annual inspection for 30 days at facility A17.","trust_tier":"verified_internal"},
+                {"id":"guide","subject_id":"unit17","uri":"https://example.test/guide","excerpt":"The operating guide confirms annual inspection for 30 days at facility A17.","trust_tier":"verified_internal"}
+            ],
+            "questions":{"agreement":{"type":"noul","proposition":"Annual 30 day inspection is consistent across the maintenance manual and the operating guide"}}
+        });
+        let (status, response) = call_rest_raw(
+            state.clone(),
+            "POST",
+            "/v1/decisions",
+            Some(ADMIN_KEY),
+            Some(&request.to_string()),
+            &[],
+        )
+        .await;
+        assert_eq!(status, StatusCode::OK, "{response}");
+        let answer = &response["answers"]["agreement"];
+        assert_eq!(
+            answer["decision_strategy"],
+            json!("deterministic_document_agreement"),
+            "{response}"
+        );
+        assert_eq!(answer["answer"], json!(true));
+        assert_eq!(answer["probabilities"], json!({}));
+        assert_eq!(answer["action_authorized"], json!(false));
+        let citations = answer["citations"].as_array().unwrap();
+        assert_eq!(citations.len(), 2);
+        for (i, citation) in citations.iter().enumerate() {
+            assert_eq!(citation["evidence_id"], request["evidence"][i]["id"]);
+            assert_eq!(
+                citation["matched_excerpt"],
+                request["evidence"][i]["excerpt"]
+            );
+        }
+        let (status, response) = call_rest_raw(
+            state,
+            "POST",
+            "/v1/decisions",
+            Some(READER_KEY),
+            Some(&request.to_string()),
+            &[],
+        )
+        .await;
+        assert_eq!(status, StatusCode::OK, "{response}");
+        assert_ne!(
+            response["answers"]["agreement"]["decision_strategy"],
+            json!("deterministic_document_agreement")
+        );
+        assert_eq!(
+            response["evidence_summary"]["items"][0]["trust_tier"],
+            json!("unverified")
+        );
+        let tmp2 = TempDir::new().unwrap();
+        let denied = build_strict_state(
+            tmp2.path(),
+            permissive_policies(CapabilityFallbackPolicy::Abstain, vec!["*".into()]),
+            Vec::new(),
+        );
+        let (status, response) = call_rest_raw(
+            denied,
+            "POST",
+            "/v1/decisions",
+            Some(ADMIN_KEY),
+            Some(&request.to_string()),
+            &[],
+        )
+        .await;
+        assert_eq!(status, StatusCode::OK, "{response}");
+        assert_eq!(
+            response["answers"]["agreement"]["decision_strategy"],
+            json!("capability_gate")
+        );
+        assert_eq!(response["answers"]["agreement"]["answer"], Value::Null);
     }
 
     #[tokio::test]

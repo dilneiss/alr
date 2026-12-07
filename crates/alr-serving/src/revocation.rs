@@ -15,7 +15,7 @@
 //!   `POST /v1/artifacts/restore/reconcile`.
 
 use alr_models::durable::{append_line, write_atomic};
-use alr_models::knowledge_artifact::{now_iso8601, sha256_hex};
+use alr_models::knowledge_artifact::{now_iso8601, read_artifact_bounded, sha256_hex};
 use parking_lot::Mutex;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
@@ -30,6 +30,9 @@ pub const IMPORT_INPROGRESS_FILE: &str = "import-inprogress.json";
 pub const AUTHORITY_LEDGER_FILE: &str = "authority-ledger.jsonl";
 pub const AUTHORITY_CHECKPOINT_FILE: &str = "authority-checkpoint.json";
 pub const GENESIS_HASH: &str = "0000000000000000000000000000000000000000000000000000000000000000";
+const MAX_LEDGER_BYTES: usize = 64 * 1024 * 1024;
+const MAX_CHECKPOINT_BYTES: usize = 64 * 1024 * 1024;
+const MAX_INTENT_BYTES: usize = 1024 * 1024;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -121,6 +124,10 @@ pub struct RevocationCheckpoint {
     pub revoked_continual_digests: BTreeSet<String>,
     #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
     pub revoked_continual_ids: BTreeSet<String>,
+    /// Exact inventory of durable dataset registrations, including their trust
+    /// state. Absent on legacy checkpoints; never implicitly adopt an inventory.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub dataset_inventory_sha256: Option<String>,
     pub updated_at: String,
     pub updated_by: String,
     pub checkpoint_sha256: String,
@@ -148,6 +155,7 @@ impl RevocationCheckpoint {
             latest_continual_generation: 0,
             revoked_continual_digests: BTreeSet::new(),
             revoked_continual_ids: BTreeSet::new(),
+            dataset_inventory_sha256: None,
             updated_at: now_iso8601(),
             updated_by: "system".to_string(),
             checkpoint_sha256: String::new(),
@@ -158,7 +166,7 @@ impl RevocationCheckpoint {
     }
 
     pub fn compute_sha256(&self) -> String {
-        let canonical = if self.latest_continual_generation == 0
+        let mut canonical = if self.latest_continual_generation == 0
             && self.revoked_continual_digests.is_empty()
             && self.revoked_continual_ids.is_empty()
         {
@@ -203,6 +211,9 @@ impl RevocationCheckpoint {
                 "updated_by": self.updated_by,
             })
         };
+        if let Some(digest) = &self.dataset_inventory_sha256 {
+            canonical["dataset_inventory_sha256"] = json!(digest);
+        }
         sha256_hex(canonical.to_string().as_bytes())
     }
 
@@ -224,6 +235,27 @@ impl RevocationCheckpoint {
                 "revocation checkpoint tenant `{}` does not match configured tenant `{expected_tenant}`",
                 self.tenant
             ));
+        }
+        if self.ledger_tip_hash.len() != 64
+            || !self
+                .ledger_tip_hash
+                .bytes()
+                .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
+        {
+            return Err("invalid checkpoint ledger digest syntax".into());
+        }
+        if hmac_key.is_none() && self.hmac_sha256.is_some() {
+            return Err("signed checkpoint requires its configured HMAC key".into());
+        }
+        if let Some(digest) = &self.dataset_inventory_sha256 {
+            if hmac_key.is_none()
+                || digest.len() != 64
+                || !digest
+                    .bytes()
+                    .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
+            {
+                return Err("dataset inventory requires an authenticated canonical digest".into());
+            }
         }
         let expected_sha = self.compute_sha256();
         if self.checkpoint_sha256 != expected_sha {
@@ -372,22 +404,19 @@ impl RevocationGuard {
                 "interrupted revocation persistence detected (`revocation-pending.json`)"
                     .to_string(),
             );
-            if let Ok(raw) = std::fs::read(&pending_rev_path) {
-                if let Ok(intent) = serde_json::from_slice::<PendingRevocationIntent>(&raw) {
-                    if intent.tenant == ctx.tenant {
-                        pending_revocation = Some(intent);
-                    } else {
-                        reasons.push(format!(
-                            "pending revocation tenant `{}` mismatches `{}`",
-                            intent.tenant, ctx.tenant
-                        ));
-                    }
-                }
+            match read_pending_intent(&pending_rev_path, ctx.tenant) {
+                Ok(intent) => pending_revocation = Some(intent),
+                Err(error) => reasons.push(error),
             }
         }
 
         let local_cp_existed = local_cp_path.exists();
         let local_ledger_existed = local_ledger_path.exists();
+        if local_cp_existed != local_ledger_existed {
+            reasons.push(
+                "incomplete local revocation history; checkpoint and ledger must coexist".into(),
+            );
+        }
         let mut local_ledger: Vec<RevocationEntry> = Vec::new();
         let mut local_checkpoint: Option<RevocationCheckpoint> = None;
 
@@ -407,6 +436,13 @@ impl RevocationGuard {
         if local_cp_existed {
             match read_and_verify_checkpoint(&local_cp_path, ctx.tenant, hmac_key.as_deref()) {
                 Ok(cp) => {
+                    if cp.authority_id != authority_id
+                        || cp.authority_configured != authority_dir.is_some()
+                    {
+                        reasons.push(
+                            "local checkpoint authority identity/configuration mismatch".into(),
+                        );
+                    }
                     if let Err(err) = verify_checkpoint_matches_ledger(&cp, &local_ledger) {
                         reasons.push(format!("local checkpoint vs ledger mismatch: {err}"));
                     }
@@ -525,7 +561,7 @@ impl RevocationGuard {
                         auth_root.display()
                     ));
                 }
-            } else if !auth_cp_path.exists() && prior_expected {
+            } else if !auth_cp_path.exists() && (prior_expected || auth_ledger_path.exists()) {
                 authority_mode = AuthorityMode::AuthorityUnavailable;
                 reasons.push(format!(
                     "independent revocation authority checkpoint missing at `{}` for existing/restored state",
@@ -548,6 +584,12 @@ impl RevocationGuard {
                 }
                 match read_and_verify_checkpoint(&auth_cp_path, ctx.tenant, hmac_key.as_deref()) {
                     Ok(cp) => {
+                        if cp.authority_id != authority_id || !cp.authority_configured {
+                            reasons.push(
+                                "independent checkpoint authority identity/configuration mismatch"
+                                    .into(),
+                            );
+                        }
                         if let Err(err) = verify_checkpoint_matches_ledger(&cp, &auth_ledger) {
                             authority_mode = AuthorityMode::AuthorityUnavailable;
                             reasons.push(format!("authority checkpoint vs ledger mismatch: {err}"));
@@ -649,7 +691,7 @@ impl RevocationGuard {
             }
         }
 
-        let restore_status = if reasons.is_empty() {
+        let mut restore_status = if reasons.is_empty() {
             RestoreStatus::Verified
         } else {
             RestoreStatus::Quarantined { reasons }
@@ -658,28 +700,44 @@ impl RevocationGuard {
         // Only initialize empty local/authority files on a genuinely clean cold start.
         if matches!(restore_status, RestoreStatus::Verified)
             && !local_cp_existed
+            && !local_ledger_existed
             && !ctx.registry_has_prior_state
         {
             checkpoint.seal(hmac_key.as_deref());
-            let _ = std::fs::create_dir_all(local_root);
-            let _ = write_atomic(&local_ledger_path, b"");
-            if let Ok(bytes) = serde_json::to_vec_pretty(&checkpoint) {
-                let _ = write_atomic(&local_cp_path, &bytes);
-            }
-            if let Some(auth_root) = &authority_dir {
-                if auth_root.exists() {
-                    let tenant_auth_dir = auth_root.join(ctx.tenant);
-                    let _ = std::fs::create_dir_all(&tenant_auth_dir);
-                    let auth_cp_path = tenant_auth_dir.join(AUTHORITY_CHECKPOINT_FILE);
-                    let auth_ledger_path = tenant_auth_dir.join(AUTHORITY_LEDGER_FILE);
-                    if !auth_cp_path.exists() {
-                        let _ = write_atomic(&auth_ledger_path, b"");
-                        if let Ok(bytes) = serde_json::to_vec_pretty(&checkpoint) {
-                            let _ = write_atomic(&auth_cp_path, &bytes);
+            let init = (|| -> Result<(), String> {
+                let bytes = checkpoint_bytes(&checkpoint)?;
+                if let Some(auth_root) = &authority_dir {
+                    if auth_root.exists() {
+                        let dir = auth_root.join(ctx.tenant);
+                        let cp = dir.join(AUTHORITY_CHECKPOINT_FILE);
+                        let ledger = dir.join(AUTHORITY_LEDGER_FILE);
+                        if auth_cp.is_none() {
+                            if cp.try_exists().map_err(|e| e.to_string())?
+                                || ledger.try_exists().map_err(|e| e.to_string())?
+                            {
+                                return Err(
+                                    "authority history appeared during initialization".into()
+                                );
+                            }
+                            write_atomic(&ledger, b"").map_err(|e| e.to_string())?;
+                            write_atomic(&cp, &bytes).map_err(|e| e.to_string())?;
+                            auth_cp = Some(checkpoint.clone());
                         }
-                        auth_cp = Some(checkpoint.clone());
                     }
                 }
+                if local_cp_path.try_exists().map_err(|e| e.to_string())?
+                    || local_ledger_path.try_exists().map_err(|e| e.to_string())?
+                {
+                    return Err("local history appeared during initialization".into());
+                }
+                write_atomic(&local_ledger_path, b"").map_err(|e| e.to_string())?;
+                write_atomic(&local_cp_path, &bytes).map_err(|e| e.to_string())?;
+                Ok(())
+            })();
+            if let Err(error) = init {
+                restore_status = RestoreStatus::Quarantined {
+                    reasons: vec![format!("genesis persistence failed: {error}")],
+                };
             }
         }
 
@@ -845,7 +903,13 @@ impl RevocationGuard {
             reason: reason.to_string(),
         };
         let bytes = serde_json::to_vec_pretty(&intent).map_err(std::io::Error::other)?;
-        write_atomic(&self.local_root.join(REVOCATION_PENDING_FILE), &bytes)
+        let path = self.local_root.join(REVOCATION_PENDING_FILE);
+        if path.try_exists()? || bytes.len() > MAX_INTENT_BYTES {
+            return Err(std::io::Error::other(
+                "pending revocation already exists or exceeds ceiling",
+            ));
+        }
+        write_atomic(&path, &bytes)
     }
 
     pub fn finish_revocation_intent(&self) {
@@ -876,6 +940,112 @@ impl RevocationGuard {
         guard.checkpoint.updated_by = actor.to_string();
         guard.checkpoint.seal(self.hmac_key.as_deref());
         self.persist_checkpoints_locked(&guard)
+    }
+
+    /// Check a registry inventory against both authenticated checkpoint copies.
+    /// Legacy empty inventories need no pin; nonempty legacy inventories are
+    /// deliberately not adopted automatically. Local-only deployments cannot
+    /// detect a coordinated restore of both registry and local checkpoint.
+    pub(crate) fn verify_dataset_inventory(&self, digest: Option<&str>) -> Result<(), String> {
+        let guard = self.inner.lock();
+        self.verify_inventory_locked(&guard, digest)
+    }
+
+    fn verify_inventory_locked(
+        &self,
+        state: &RevocationState,
+        digest: Option<&str>,
+    ) -> Result<(), String> {
+        let mismatch = || {
+            "dataset inventory differs from its authority binding; restore matching registry/checkpoints or explicitly migrate offline".to_string()
+        };
+        if state.checkpoint.dataset_inventory_sha256.as_deref() != digest {
+            return Err(mismatch());
+        }
+        if state
+            .authority_checkpoint
+            .as_ref()
+            .is_some_and(|cp| cp.dataset_inventory_sha256.as_deref() != digest)
+        {
+            return Err(mismatch());
+        }
+        let local = self.local_root.join(REVOCATION_CHECKPOINT_FILE);
+        let mut paths = vec![local];
+        if let Some(root) = &self.authority_dir {
+            paths.push(root.join(&self.tenant).join(AUTHORITY_CHECKPOINT_FILE));
+        }
+        for path in paths {
+            match read_and_verify_checkpoint(&path, &self.tenant, self.hmac_key.as_deref()) {
+                Ok(cp) if cp.dataset_inventory_sha256.as_deref() != digest => {
+                    return Err(mismatch())
+                }
+                Ok(_) => {}
+                Err(error) if digest.is_some() => {
+                    return Err(format!("cannot verify bound dataset inventory: {error}"))
+                }
+                Err(_) => {}
+            }
+        }
+        Ok(())
+    }
+
+    /// Called under the artifact lifecycle lock before publishing registry
+    /// changes. An interrupted commit never authorizes the older inventory.
+    pub(crate) fn bind_dataset_inventory(
+        &self,
+        old: Option<&str>,
+        new: &str,
+        actor: &str,
+    ) -> Result<(), String> {
+        let mut guard = self.inner.lock();
+        self.verify_inventory_locked(&guard, old)?;
+        let local = read_and_verify_checkpoint(
+            &self.local_root.join(REVOCATION_CHECKPOINT_FILE),
+            &self.tenant,
+            self.hmac_key.as_deref(),
+        )?;
+        if local != guard.checkpoint {
+            return Err("local authority changed before dataset inventory commit".into());
+        }
+        if self.hmac_key.as_deref().is_none_or(str::is_empty)
+            || new.len() != 64
+            || !new
+                .bytes()
+                .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
+        {
+            return Err("dataset inventory requires authenticated digest".into());
+        }
+        let mut cp = guard.checkpoint.clone();
+        cp.dataset_inventory_sha256 = Some(new.into());
+        cp.updated_at = now_iso8601();
+        cp.updated_by = actor.into();
+        cp.seal(self.hmac_key.as_deref());
+        let result = (|| -> Result<(), String> {
+            let bytes = checkpoint_bytes(&cp)?;
+            if let Some(root) = &self.authority_dir {
+                let path = root.join(&self.tenant).join(AUTHORITY_CHECKPOINT_FILE);
+                let existing =
+                    read_and_verify_checkpoint(&path, &self.tenant, self.hmac_key.as_deref())?;
+                if existing != guard.checkpoint {
+                    return Err("independent dataset inventory authority mismatch".into());
+                }
+                write_atomic(&path, &bytes).map_err(|e| e.to_string())?;
+            }
+            write_atomic(&self.local_root.join(REVOCATION_CHECKPOINT_FILE), &bytes)
+                .map_err(|e| e.to_string())?;
+            Ok(())
+        })();
+        if result.is_err() {
+            guard.restore_status = RestoreStatus::Quarantined {
+                reasons: vec!["dataset inventory commit incomplete".into()],
+            };
+            return result;
+        }
+        guard.checkpoint = cp.clone();
+        if self.authority_dir.is_some() {
+            guard.authority_checkpoint = Some(cp);
+        }
+        Ok(())
     }
 
     pub fn check_continual_revoked(
@@ -995,7 +1165,21 @@ impl RevocationGuard {
         reason: &str,
     ) -> Result<RevocationEntry, String> {
         let mut guard = self.inner.lock();
-        let seq = guard.checkpoint.revocation_seq + 1;
+        let prior_status = guard.restore_status.clone();
+        // Keep this fail-closed even for direct callers that do not wrap
+        // revocation in the artifact lifecycle service. The lock prevents
+        // readers seeing the temporary state on a successful commit.
+        guard.restore_status = RestoreStatus::Quarantined {
+            reasons: vec!["revocation commit incomplete".into()],
+        };
+        let seq = guard
+            .checkpoint
+            .revocation_seq
+            .checked_add(1)
+            .ok_or("revocation sequence exhausted")?;
+        if guard.ledger.last().map_or(0, |e| e.seq) != guard.checkpoint.revocation_seq {
+            return Err("checkpoint sequence does not match ledger; reconcile required".into());
+        }
         let prev_entry_hash = guard.checkpoint.ledger_tip_hash.clone();
         let mut entry = RevocationEntry {
             schema: 1,
@@ -1018,7 +1202,16 @@ impl RevocationGuard {
         entry.entry_hash = entry.compute_hash();
 
         let line = serde_json::to_string(&entry).map_err(|e| e.to_string())?;
-        append_line(&self.local_root.join(REVOCATION_LEDGER_FILE), &line)
+        let local_ledger = self.local_root.join(REVOCATION_LEDGER_FILE);
+        check_append_capacity(&local_ledger, &line)?;
+        if let Some(root) = &self.authority_dir {
+            if root.exists() {
+                check_append_capacity(&root.join(&self.tenant).join(AUTHORITY_LEDGER_FILE), &line)?;
+            } else if self.require_authority {
+                return Err("required authority unavailable".into());
+            }
+        }
+        append_line(&local_ledger, &line)
             .map_err(|e| format!("persist local revocation ledger: {e}"))?;
 
         if let Some(auth_root) = &self.authority_dir {
@@ -1080,6 +1273,7 @@ impl RevocationGuard {
         guard.ledger.push(entry.clone());
 
         self.persist_checkpoints_locked(&guard)?;
+        guard.restore_status = prior_status;
         Ok(entry)
     }
 
@@ -1095,6 +1289,32 @@ impl RevocationGuard {
         current_registry_generation: u64,
     ) -> Result<ReconcileOutcome, String> {
         let mut guard = self.inner.lock();
+        if matches!(guard.restore_status, RestoreStatus::Verified) {
+            guard.restore_status = RestoreStatus::Quarantined {
+                reasons: vec!["revocation reconciliation incomplete".into()],
+            };
+        }
+        if guard.checkpoint.authority_id != self.authority_id
+            || guard.checkpoint.authority_configured != self.authority_dir.is_some()
+            || (self.require_authority && self.authority_dir.is_none())
+        {
+            return Err(
+                "authority identity/configuration mismatch; restore original configuration".into(),
+            );
+        }
+        // Read disk again, not the startup snapshots: a complete append can
+        // survive a failed checkpoint write or an out-of-band authority update.
+        let local =
+            read_optional_ledger(&self.local_root.join(REVOCATION_LEDGER_FILE), &self.tenant)?;
+        let mut base_entries = extend_verified_chain(&guard.ledger, &local)?;
+        base_entries = extend_verified_chain(&base_entries, &guard.authority_ledger)?;
+        let cached_authority = guard.authority_checkpoint.clone();
+        let pending_path = self.local_root.join(REVOCATION_PENDING_FILE);
+        let pending = if pending_path.try_exists().map_err(|e| e.to_string())? {
+            Some(read_pending_intent(&pending_path, &self.tenant)?)
+        } else {
+            None
+        };
 
         let mut merged_digests = guard.checkpoint.revoked_digests.clone();
         let mut merged_artifacts = guard.checkpoint.revoked_artifact_ids.clone();
@@ -1109,12 +1329,29 @@ impl RevocationGuard {
             .max(current_registry_generation);
         let mut max_continual_gen = guard.checkpoint.latest_continual_generation;
         let mut max_restore_gen = guard.checkpoint.restore_generation;
+        // A previous recovery attempt may have durably advanced the local
+        // checkpoint while the independent write failed.
+        let local_cp_path = self.local_root.join(REVOCATION_CHECKPOINT_FILE);
+        let local_checkpoint = if local_cp_path.try_exists().map_err(|e| e.to_string())? {
+            Some(read_and_verify_checkpoint(
+                &local_cp_path,
+                &self.tenant,
+                self.hmac_key.as_deref(),
+            )?)
+        } else {
+            None
+        };
 
         // Re-read authoritative state live in case authority came back online or advanced while running.
         let mut authority_reachable = false;
         if let Some(auth_root) = &self.authority_dir {
             let tenant_auth_dir = auth_root.join(&self.tenant);
             let auth_cp_path = tenant_auth_dir.join(AUTHORITY_CHECKPOINT_FILE);
+            let auth_ledger_path = tenant_auth_dir.join(AUTHORITY_LEDGER_FILE);
+            if auth_root.exists() {
+                let fresh = read_optional_ledger(&auth_ledger_path, &self.tenant)?;
+                base_entries = extend_verified_chain(&base_entries, &fresh)?;
+            }
             if auth_root.exists() && auth_cp_path.exists() {
                 match read_and_verify_checkpoint(
                     &auth_cp_path,
@@ -1122,6 +1359,11 @@ impl RevocationGuard {
                     self.hmac_key.as_deref(),
                 ) {
                     Ok(cp) => {
+                        if cp.authority_id != self.authority_id || !cp.authority_configured {
+                            return Err(
+                                "independent authority identity/configuration mismatch".into()
+                            );
+                        }
                         authority_reachable = true;
                         merged_digests.extend(cp.revoked_digests.iter().cloned());
                         merged_artifacts.extend(cp.revoked_artifact_ids.iter().cloned());
@@ -1160,24 +1402,134 @@ impl RevocationGuard {
             }
         }
 
-        // Remove any lingering incomplete import or pending revocation markers cleanly.
-        let _ = std::fs::remove_file(self.local_root.join(IMPORT_INPROGRESS_FILE));
-        let _ = std::fs::remove_file(self.local_root.join(REVOCATION_PENDING_FILE));
+        // Include every authenticated checkpoint available, even if its tail
+        // was ahead/behind the other copy during a partial commit.
+        for cp in local_checkpoint
+            .iter()
+            .chain(cached_authority.iter())
+            .chain(guard.authority_checkpoint.iter())
+        {
+            if cp.dataset_inventory_sha256 != guard.checkpoint.dataset_inventory_sha256 {
+                return Err("dataset inventory history mismatch; refusing to reconcile".into());
+            }
+            if cp.authority_id != self.authority_id
+                || cp.authority_configured != self.authority_dir.is_some()
+            {
+                return Err("checkpoint authority identity/configuration mismatch".into());
+            }
+            if !checkpoint_is_prefix(cp, &base_entries) {
+                return Err(
+                    "checkpoint history is missing or divergent; operator repair required".into(),
+                );
+            }
+            merged_digests.extend(cp.revoked_digests.iter().cloned());
+            merged_artifacts.extend(cp.revoked_artifact_ids.iter().cloned());
+            merged_skills.extend(cp.revoked_skill_ids.iter().cloned());
+            merged_candidates.extend(cp.revoked_candidate_ids.iter().cloned());
+            merged_continual_digests.extend(cp.revoked_continual_digests.iter().cloned());
+            merged_continual_ids.extend(cp.revoked_continual_ids.iter().cloned());
+            max_seq = max_seq.max(cp.revocation_seq);
+            max_gen = max_gen.max(cp.latest_generation);
+            max_restore_gen = max_restore_gen.max(cp.restore_generation);
+            max_continual_gen = max_continual_gen.max(cp.latest_continual_generation);
+        }
+        if !checkpoint_is_prefix(&guard.checkpoint, &base_entries) {
+            return Err(
+                "local checkpoint history is missing or divergent; operator repair required".into(),
+            );
+        }
+        if guard.checkpoint.dataset_inventory_sha256.is_some()
+            && self.authority_dir.is_some()
+            && !authority_reachable
+        {
+            return Err(
+                "bound dataset inventory requires its independent authority for recovery".into(),
+            );
+        }
+        if let Some(intent) = pending {
+            if !base_entries.iter().any(|e| {
+                e.kind == intent.kind
+                    && e.target_id == intent.target_id
+                    && e.sha256 == intent.sha256
+                    && e.revoked_at >= intent.started_at
+            }) {
+                let generation = intent
+                    .generation_before
+                    .checked_add(1)
+                    .ok_or("intent generation exhausted")?;
+                let mut entry = RevocationEntry {
+                    schema: 1,
+                    seq: next_ledger_seq(&base_entries)?,
+                    tenant: self.tenant.clone(),
+                    kind: intent.kind,
+                    target_id: intent.target_id.clone(),
+                    artifact_id: (intent.kind == RevocationKind::Artifact)
+                        .then(|| intent.target_id.clone()),
+                    sha256: intent.sha256,
+                    skill_id: (intent.kind == RevocationKind::Skill)
+                        .then(|| intent.target_id.clone()),
+                    skill_version: None,
+                    generation,
+                    restore_generation: max_restore_gen,
+                    revoked_by: intent.actor,
+                    revoked_at: intent.started_at,
+                    reason: intent.reason,
+                    prev_entry_hash: ledger_tip(&base_entries),
+                    entry_hash: String::new(),
+                };
+                entry.entry_hash = entry.compute_hash();
+                base_entries.push(entry);
+            }
+        }
+        // Replay complete verified entries, not just checkpoint sets. This
+        // preserves revocations appended immediately before a failed seal.
+        for e in &base_entries {
+            if e.kind != RevocationKind::Capability {
+                merged_digests.extend(e.sha256.iter().cloned());
+                merged_artifacts.extend(e.artifact_id.iter().cloned());
+            }
+            merged_skills.extend(e.skill_id.iter().cloned());
+            match e.kind {
+                RevocationKind::Artifact => {
+                    merged_artifacts.insert(e.target_id.clone());
+                    max_gen = max_gen.max(e.generation);
+                }
+                RevocationKind::Skill => {
+                    merged_skills.insert(e.target_id.clone());
+                }
+                RevocationKind::LearningCandidate => {
+                    merged_candidates.insert(e.target_id.clone());
+                }
+                RevocationKind::ContinualAdapter => {
+                    merged_continual_ids.insert(e.target_id.clone());
+                    merged_continual_digests.extend(e.sha256.iter().cloned());
+                    max_continual_gen = max_continual_gen.max(e.generation);
+                }
+                RevocationKind::RestoreReconcile => {
+                    max_gen = max_gen.max(e.generation);
+                }
+                RevocationKind::Capability => {}
+            }
+            max_restore_gen = max_restore_gen.max(e.restore_generation);
+        }
+
+        // Keep intents until the reconciled checkpoint is durably written.
         remove_temp_blobs(&self.local_root);
         remove_temp_blobs(&self.local_root.join("blobs"));
 
         // Ensure valid ledger chain locally (rebuild from combined verified history if corrupt).
-        let next_seq = max_seq + 1;
-        let next_gen = max_gen + 1;
-        let next_restore_gen = max_restore_gen + 1;
-
-        let mut base_entries = if guard.authority_ledger.len() >= guard.ledger.len()
-            && !guard.authority_ledger.is_empty()
-        {
-            guard.authority_ledger.clone()
-        } else {
-            guard.ledger.clone()
-        };
+        if max_seq > base_entries.last().map_or(0, |e| e.seq) {
+            return Err(
+                "revocation sequence exceeds available history; operator repair required".into(),
+            );
+        }
+        let next_seq = next_ledger_seq(&base_entries)?;
+        let next_gen = max_gen
+            .checked_add(1)
+            .ok_or("artifact generation exhausted")?;
+        let next_restore_gen = max_restore_gen
+            .checked_add(1)
+            .ok_or("restore generation exhausted")?;
         let tip_hash = base_entries
             .last()
             .map(|e| e.entry_hash.clone())
@@ -1201,29 +1553,19 @@ impl RevocationGuard {
             prev_entry_hash: tip_hash,
             entry_hash: String::new(),
         };
-        // Fix seq monotonically if base_entries had fewer items than next_seq - 1.
-        reconcile_entry.seq = base_entries
-            .last()
-            .map(|e| e.seq + 1)
-            .unwrap_or(1)
-            .max(next_seq);
-        if let Some(last) = base_entries.last() {
-            if reconcile_entry.seq > last.seq + 1 {
-                // Gap cannot be broken cleanly inside hash chain; emit seq = last.seq + 1 and store max in checkpoint.
-                reconcile_entry.seq = last.seq + 1;
-            }
-        } else {
-            reconcile_entry.seq = 1;
-        }
         reconcile_entry.entry_hash = reconcile_entry.compute_hash();
         base_entries.push(reconcile_entry.clone());
 
         let ledger_text = base_entries
             .iter()
-            .filter_map(|e| serde_json::to_string(e).ok())
-            .collect::<Vec<_>>()
+            .map(serde_json::to_string)
+            .collect::<Result<Vec<_>, _>>()
+            .map_err(|e| e.to_string())?
             .join("\n")
             + "\n";
+        if ledger_text.len() > MAX_LEDGER_BYTES {
+            return Err("reconciled ledger exceeds byte ceiling".into());
+        }
         write_atomic(
             &self.local_root.join(REVOCATION_LEDGER_FILE),
             ledger_text.as_bytes(),
@@ -1235,7 +1577,7 @@ impl RevocationGuard {
             tenant: self.tenant.clone(),
             authority_id: self.authority_id.clone(),
             authority_configured: self.authority_dir.is_some(),
-            revocation_seq: reconcile_entry.seq.max(next_seq),
+            revocation_seq: reconcile_entry.seq,
             restore_generation: next_restore_gen,
             latest_generation: next_gen,
             ledger_tip_hash: reconcile_entry.entry_hash.clone(),
@@ -1248,25 +1590,29 @@ impl RevocationGuard {
             latest_continual_generation: max_continual_gen,
             revoked_continual_digests: merged_continual_digests.clone(),
             revoked_continual_ids: merged_continual_ids.clone(),
+            dataset_inventory_sha256: guard.checkpoint.dataset_inventory_sha256.clone(),
             updated_at: reconcile_entry.revoked_at.clone(),
             updated_by: actor.to_string(),
             checkpoint_sha256: String::new(),
             hmac_sha256: None,
         };
         cp.seal(self.hmac_key.as_deref());
-        let cp_bytes = serde_json::to_vec_pretty(&cp).map_err(|e| e.to_string())?;
+        let cp_bytes = checkpoint_bytes(&cp)?;
         write_atomic(&self.local_root.join(REVOCATION_CHECKPOINT_FILE), &cp_bytes)
             .map_err(|e| format!("write local revocation checkpoint: {e}"))?;
 
         if let Some(auth_root) = &self.authority_dir {
             if authority_reachable || (allow_unavailable_authority && auth_root.exists()) {
                 let auth_dir = auth_root.join(&self.tenant);
-                let _ = std::fs::create_dir_all(&auth_dir);
-                let _ = write_atomic(
+                std::fs::create_dir_all(&auth_dir)
+                    .map_err(|e| format!("create authority directory: {e}"))?;
+                write_atomic(
                     &auth_dir.join(AUTHORITY_LEDGER_FILE),
                     ledger_text.as_bytes(),
-                );
-                let _ = write_atomic(&auth_dir.join(AUTHORITY_CHECKPOINT_FILE), &cp_bytes);
+                )
+                .map_err(|e| format!("reconcile authority ledger: {e}"))?;
+                write_atomic(&auth_dir.join(AUTHORITY_CHECKPOINT_FILE), &cp_bytes)
+                    .map_err(|e| format!("reconcile authority checkpoint: {e}"))?;
                 guard.authority_checkpoint = Some(cp.clone());
                 guard.authority_ledger = base_entries.clone();
                 guard.authority_mode = AuthorityMode::IndependentAuthority;
@@ -1279,6 +1625,13 @@ impl RevocationGuard {
 
         guard.checkpoint = cp;
         guard.ledger = base_entries;
+        for name in [IMPORT_INPROGRESS_FILE, REVOCATION_PENDING_FILE] {
+            if let Err(error) = std::fs::remove_file(self.local_root.join(name)) {
+                if error.kind() != std::io::ErrorKind::NotFound {
+                    return Err(format!("remove reconciled intent: {error}"));
+                }
+            }
+        }
         guard.restore_status = RestoreStatus::Verified;
 
         Ok(ReconcileOutcome {
@@ -1393,7 +1746,8 @@ impl RevocationGuard {
     }
 
     fn persist_checkpoints_locked(&self, state: &RevocationState) -> Result<(), String> {
-        let bytes = serde_json::to_vec_pretty(&state.checkpoint).map_err(|e| e.to_string())?;
+        self.verify_inventory_locked(state, state.checkpoint.dataset_inventory_sha256.as_deref())?;
+        let bytes = checkpoint_bytes(&state.checkpoint)?;
         write_atomic(&self.local_root.join(REVOCATION_CHECKPOINT_FILE), &bytes)
             .map_err(|e| format!("persist local revocation checkpoint: {e}"))?;
 
@@ -1415,6 +1769,29 @@ impl RevocationGuard {
     }
 }
 
+fn checkpoint_bytes(cp: &RevocationCheckpoint) -> Result<Vec<u8>, String> {
+    let bytes = serde_json::to_vec_pretty(cp).map_err(|e| e.to_string())?;
+    if bytes.len() > MAX_CHECKPOINT_BYTES {
+        return Err("checkpoint exceeds byte ceiling".into());
+    }
+    Ok(bytes)
+}
+
+fn check_append_capacity(path: &Path, line: &str) -> Result<(), String> {
+    let metadata =
+        std::fs::metadata(path).map_err(|e| format!("stat ledger {}: {e}", path.display()))?;
+    if !metadata.is_file()
+        || line.len() > MAX_INTENT_BYTES
+        || metadata
+            .len()
+            .checked_add(line.len() as u64 + 1)
+            .is_none_or(|n| n > MAX_LEDGER_BYTES as u64)
+    {
+        return Err("ledger append exceeds ceiling or is not a regular file".into());
+    }
+    Ok(())
+}
+
 #[derive(Debug, Clone)]
 pub struct ReconcileOutcome {
     pub generation: u64,
@@ -1429,11 +1806,78 @@ pub struct ReconcileOutcome {
     pub revoked_continual_ids: BTreeSet<String>,
 }
 
+fn ledger_tip(entries: &[RevocationEntry]) -> String {
+    entries
+        .last()
+        .map(|e| e.entry_hash.clone())
+        .unwrap_or_else(|| GENESIS_HASH.into())
+}
+
+fn next_ledger_seq(entries: &[RevocationEntry]) -> Result<u64, String> {
+    entries
+        .last()
+        .map_or(0, |e| e.seq)
+        .checked_add(1)
+        .ok_or_else(|| "revocation sequence exhausted".into())
+}
+
+fn extend_verified_chain(
+    a: &[RevocationEntry],
+    b: &[RevocationEntry],
+) -> Result<Vec<RevocationEntry>, String> {
+    if a.iter().zip(b).any(|(x, y)| x.entry_hash != y.entry_hash) {
+        return Err("divergent revocation histories; refusing to overwrite either chain".into());
+    }
+    Ok(if a.len() >= b.len() {
+        a.to_vec()
+    } else {
+        b.to_vec()
+    })
+}
+
+fn checkpoint_is_prefix(cp: &RevocationCheckpoint, entries: &[RevocationEntry]) -> bool {
+    if cp.revocation_seq == 0 {
+        return cp.ledger_tip_hash == GENESIS_HASH;
+    }
+    usize::try_from(cp.revocation_seq - 1)
+        .ok()
+        .and_then(|i| entries.get(i))
+        .is_some_and(|e| e.seq == cp.revocation_seq && e.entry_hash == cp.ledger_tip_hash)
+}
+
+fn read_optional_ledger(path: &Path, tenant: &str) -> Result<Vec<RevocationEntry>, String> {
+    if path.try_exists().map_err(|e| e.to_string())? {
+        read_and_verify_ledger(path, tenant)
+    } else {
+        Ok(Vec::new())
+    }
+}
+
+fn read_pending_intent(path: &Path, tenant: &str) -> Result<PendingRevocationIntent, String> {
+    let raw = read_artifact_bounded(path, MAX_INTENT_BYTES).map_err(|e| e.to_string())?;
+    let intent: PendingRevocationIntent =
+        serde_json::from_slice(&raw).map_err(|e| format!("invalid pending revocation: {e}"))?;
+    if intent.schema != 1
+        || intent.tenant != tenant
+        || intent.target_id.trim().is_empty()
+        || intent.actor.trim().is_empty()
+        || intent.reason.trim().is_empty()
+        || intent.started_at.trim().is_empty()
+        || intent.kind == RevocationKind::RestoreReconcile
+        || (intent.kind == RevocationKind::Capability
+            && intent.sha256.as_deref().is_none_or(str::is_empty))
+    {
+        return Err("invalid pending revocation identity; operator repair required".into());
+    }
+    Ok(intent)
+}
+
 fn read_and_verify_ledger(
     path: &Path,
     expected_tenant: &str,
 ) -> Result<Vec<RevocationEntry>, String> {
-    let raw = std::fs::read_to_string(path).map_err(|e| format!("read {}: {e}", path.display()))?;
+    let raw = read_artifact_bounded(path, MAX_LEDGER_BYTES).map_err(|e| e.to_string())?;
+    let raw = std::str::from_utf8(&raw).map_err(|e| e.to_string())?;
     let mut entries = Vec::new();
     let mut prev_hash = GENESIS_HASH.to_string();
     let mut expected_seq = 1u64;
@@ -1472,7 +1916,9 @@ fn read_and_verify_ledger(
             return Err(format!("hash digest mismatch on ledger line {}", idx + 1));
         }
         prev_hash = entry.entry_hash.clone();
-        expected_seq += 1;
+        expected_seq = expected_seq
+            .checked_add(1)
+            .ok_or("revocation sequence exhausted")?;
         entries.push(entry);
     }
     Ok(entries)
@@ -1483,7 +1929,7 @@ fn read_and_verify_checkpoint(
     expected_tenant: &str,
     hmac_key: Option<&str>,
 ) -> Result<RevocationCheckpoint, String> {
-    let raw = std::fs::read(path).map_err(|e| format!("read {}: {e}", path.display()))?;
+    let raw = read_artifact_bounded(path, MAX_CHECKPOINT_BYTES).map_err(|e| e.to_string())?;
     let cp: RevocationCheckpoint =
         serde_json::from_slice(&raw).map_err(|e| format!("parse {}: {e}", path.display()))?;
     cp.verify(expected_tenant, hmac_key)?;
@@ -1502,9 +1948,9 @@ fn verify_checkpoint_matches_ledger(
         return Err("checkpoint ledger_tip_hash does not match revocation ledger tail".to_string());
     }
     if let Some(last) = ledger.last() {
-        if cp.revocation_seq < last.seq {
+        if cp.revocation_seq != last.seq {
             return Err(format!(
-                "checkpoint revocation_seq ({}) is behind ledger tail ({})",
+                "checkpoint revocation_seq ({}) differs from ledger tail ({})",
                 cp.revocation_seq, last.seq
             ));
         }
@@ -1514,6 +1960,40 @@ fn verify_checkpoint_matches_ledger(
     } else if cp.revocation_seq != 0 && cp.ledger_tip_hash == GENESIS_HASH {
         // An empty ledger cannot claim revocations without entries unless reconciled cleanly with an entry.
         return Err("checkpoint claims non-zero revocation_seq with empty ledger".to_string());
+    }
+    for e in ledger {
+        let common_missing = e.kind != RevocationKind::Capability
+            && (e
+                .sha256
+                .as_ref()
+                .is_some_and(|d| !cp.revoked_digests.contains(d))
+                || e.artifact_id
+                    .as_ref()
+                    .is_some_and(|id| !cp.revoked_artifact_ids.contains(id)));
+        let skill_missing = e
+            .skill_id
+            .as_ref()
+            .is_some_and(|id| !cp.revoked_skill_ids.contains(id));
+        let specific_missing = match e.kind {
+            RevocationKind::LearningCandidate => !cp.revoked_candidate_ids.contains(&e.target_id),
+            RevocationKind::ContinualAdapter => {
+                !cp.revoked_continual_ids.contains(&e.target_id)
+                    || e.sha256
+                        .as_ref()
+                        .is_some_and(|d| !cp.revoked_continual_digests.contains(d))
+                    || cp.latest_continual_generation < e.generation
+            }
+            RevocationKind::Artifact | RevocationKind::RestoreReconcile => {
+                cp.latest_generation < e.generation
+            }
+            _ => false,
+        };
+        if common_missing || skill_missing || specific_missing {
+            return Err(format!(
+                "checkpoint omits ledger revocation or generation at seq {}",
+                e.seq
+            ));
+        }
     }
     Ok(())
 }
@@ -1603,6 +2083,389 @@ mod tests {
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         dir
+    }
+
+    fn clean_context() -> StartupContext<'static> {
+        StartupContext {
+            tenant: "t1",
+            registry_tenant: None,
+            registry_generation: 0,
+            registry_has_prior_state: false,
+            active_artifact_id: None,
+            active_artifact_sha256: None,
+            previous_artifact_id: None,
+            previous_artifact_sha256: None,
+            blob_integrity_errors: &[],
+            active_skill_ids: &[],
+            active_learning_candidate_ids: &[],
+        }
+    }
+
+    fn fixture_guard(local: &Path, authority: &Path) -> RevocationGuard {
+        RevocationGuard::open(
+            local,
+            Some(authority.to_path_buf()),
+            true,
+            "fixture-authority".into(),
+            Some("fixture-secret-not-production".into()),
+            &clean_context(),
+        )
+    }
+
+    #[test]
+    fn c73_genesis_write_failure_does_not_report_verified() {
+        let root = temp_dir("c73-genesis");
+        let local = root.join("local");
+        let auth = root.join("auth");
+        std::fs::create_dir_all(&local).unwrap();
+        std::fs::create_dir_all(auth.join("t1")).unwrap();
+        let temp = auth.join("t1").join(format!(
+            ".{}.tmp.{}",
+            AUTHORITY_CHECKPOINT_FILE,
+            std::process::id()
+        ));
+        std::fs::create_dir(&temp).unwrap();
+        let guard = fixture_guard(&local, &auth);
+        assert!(guard.is_quarantined());
+        assert!(!local.join(REVOCATION_CHECKPOINT_FILE).exists());
+        assert!(auth.join("t1").join(AUTHORITY_LEDGER_FILE).exists());
+        drop(guard);
+        std::fs::remove_dir(&temp).unwrap();
+        let guard = fixture_guard(&local, &auth);
+        assert!(guard.is_quarantined());
+        assert!(guard
+            .reconcile("admin", "recover partial genesis", false, 0)
+            .is_err());
+        assert!(guard.is_quarantined());
+        guard
+            .reconcile("admin", "explicitly recover partial genesis", true, 0)
+            .unwrap();
+        assert!(!guard.is_quarantined());
+        drop(guard);
+        std::fs::remove_dir_all(root).unwrap();
+    }
+
+    #[test]
+    fn c73_identity_and_key_downgrades_cannot_reseal_history() {
+        let root = temp_dir("c73-identity");
+        let local = root.join("local");
+        let auth = root.join("auth");
+        std::fs::create_dir_all(&local).unwrap();
+        std::fs::create_dir_all(&auth).unwrap();
+        let guard = fixture_guard(&local, &auth);
+        assert!(!guard.is_quarantined());
+        drop(guard);
+        let path = local.join(REVOCATION_CHECKPOINT_FILE);
+        let before = std::fs::read(&path).unwrap();
+        for (dir, id, key) in [
+            (
+                Some(auth.clone()),
+                "wrong-authority",
+                Some("fixture-secret-not-production".into()),
+            ),
+            (
+                None,
+                "fixture-authority",
+                Some("fixture-secret-not-production".into()),
+            ),
+            (Some(auth.clone()), "fixture-authority", None),
+        ] {
+            let guard = RevocationGuard::open(&local, dir, false, id.into(), key, &clean_context());
+            assert!(guard.is_quarantined());
+            assert!(guard
+                .reconcile("admin", "attempt downgrade", true, 0)
+                .is_err());
+            assert_eq!(std::fs::read(&path).unwrap(), before);
+        }
+        let guard = fixture_guard(&local, &auth);
+        assert!(!guard.is_quarantined());
+        drop(guard);
+        std::fs::remove_dir_all(root).unwrap();
+    }
+
+    #[test]
+    fn c73_append_ceiling_preflight_does_not_write_other_copy() {
+        let root = temp_dir("c73-capacity");
+        let local = root.join("local");
+        let auth = root.join("auth");
+        std::fs::create_dir_all(&local).unwrap();
+        std::fs::create_dir_all(&auth).unwrap();
+        let guard = fixture_guard(&local, &auth);
+        let path = auth.join("t1").join(AUTHORITY_LEDGER_FILE);
+        std::fs::OpenOptions::new()
+            .write(true)
+            .open(&path)
+            .unwrap()
+            .set_len(MAX_LEDGER_BYTES as u64)
+            .unwrap();
+        assert!(guard
+            .record_capability_revocation(
+                "security", "artifact", "digest", "choice", "banking", "default", 0, "fixture"
+            )
+            .is_err());
+        assert!(guard.is_quarantined());
+        assert_eq!(
+            std::fs::metadata(&path).unwrap().len(),
+            MAX_LEDGER_BYTES as u64
+        );
+        assert_eq!(
+            std::fs::metadata(local.join(REVOCATION_LEDGER_FILE))
+                .unwrap()
+                .len(),
+            0
+        );
+        drop(guard);
+        std::fs::remove_dir_all(root).unwrap();
+    }
+
+    #[test]
+    fn c72_partial_checkpoint_commit_preserves_complete_ledger_tail() {
+        let root = temp_dir("c72-tail");
+        let local = root.join("local");
+        let auth = root.join("auth");
+        std::fs::create_dir_all(&local).unwrap();
+        std::fs::create_dir_all(&auth).unwrap();
+        let guard = fixture_guard(&local, &auth);
+        let cp = local.join(REVOCATION_CHECKPOINT_FILE);
+        let temp = cp.with_file_name(format!(
+            ".{}.tmp.{}",
+            REVOCATION_CHECKPOINT_FILE,
+            std::process::id()
+        ));
+        std::fs::create_dir(&temp).unwrap();
+        assert!(guard
+            .record_revocation(
+                RevocationKind::Artifact,
+                "lost",
+                Some("lost"),
+                Some("lost-digest"),
+                None,
+                None,
+                1,
+                None,
+                None,
+                "security",
+                "fixture revocation"
+            )
+            .is_err());
+        std::fs::remove_dir(&temp).unwrap();
+        drop(guard);
+        let guard = fixture_guard(&local, &auth);
+        assert!(guard.is_quarantined());
+        let out = guard
+            .reconcile("admin", "recover completed append", false, 0)
+            .unwrap();
+        assert!(out.revoked_artifact_ids.contains("lost"));
+        assert!(out.revoked_digests.contains("lost-digest"));
+        assert_eq!(out.revocation_seq, 2);
+        let chain = read_and_verify_ledger(&local.join(REVOCATION_LEDGER_FILE), "t1").unwrap();
+        assert_eq!(chain.len(), 2);
+        assert_eq!(chain[0].target_id, "lost");
+        assert_eq!(
+            chain,
+            read_and_verify_ledger(&auth.join("t1").join(AUTHORITY_LEDGER_FILE), "t1").unwrap()
+        );
+        drop(guard);
+        let ctx = StartupContext {
+            registry_generation: out.generation,
+            ..clean_context()
+        };
+        let guard = RevocationGuard::open(
+            &local,
+            Some(auth),
+            true,
+            "fixture-authority".into(),
+            Some("fixture-secret-not-production".into()),
+            &ctx,
+        );
+        assert!(!guard.is_quarantined());
+        assert!(guard
+            .check_digest_or_id_revoked(Some("lost"), None)
+            .is_some());
+        drop(guard);
+        std::fs::remove_dir_all(root).unwrap();
+    }
+
+    #[test]
+    fn c72_missing_checkpoint_does_not_erase_existing_ledger() {
+        let root = temp_dir("c72-missing-checkpoint");
+        let local = root.join("local");
+        let auth = root.join("auth");
+        std::fs::create_dir_all(&local).unwrap();
+        std::fs::create_dir_all(&auth).unwrap();
+        let guard = fixture_guard(&local, &auth);
+        guard
+            .record_capability_revocation(
+                "security", "artifact", "digest", "choice", "banking", "default", 0, "fixture",
+            )
+            .unwrap();
+        let path = local.join(REVOCATION_LEDGER_FILE);
+        let bytes = std::fs::read(&path).unwrap();
+        drop(guard);
+        std::fs::remove_file(local.join(REVOCATION_CHECKPOINT_FILE)).unwrap();
+        let guard = RevocationGuard::open(
+            &local,
+            None,
+            false,
+            "fixture-authority".into(),
+            Some("fixture-secret-not-production".into()),
+            &clean_context(),
+        );
+        assert!(guard.is_quarantined());
+        assert_eq!(std::fs::read(&path).unwrap(), bytes);
+        guard
+            .reconcile("admin", "recover existing ledger", false, 0)
+            .unwrap();
+        assert!(guard
+            .check_capability_revoked("digest", "choice", "banking", "default")
+            .is_some());
+        drop(guard);
+        std::fs::remove_dir_all(root).unwrap();
+    }
+
+    #[test]
+    fn c72_live_authority_tail_and_pending_capability_survive_reconcile() {
+        let root = temp_dir("c72-live");
+        let local = root.join("local");
+        let auth = root.join("auth");
+        std::fs::create_dir_all(&local).unwrap();
+        std::fs::create_dir_all(&auth).unwrap();
+        let guard = fixture_guard(&local, &auth);
+        // A second node advances the independent authority while the first
+        // node still holds its old in-memory ledger snapshot.
+        let second = root.join("second");
+        std::fs::create_dir_all(&second).unwrap();
+        for name in [REVOCATION_LEDGER_FILE, REVOCATION_CHECKPOINT_FILE] {
+            std::fs::copy(local.join(name), second.join(name)).unwrap();
+        }
+        let writer = fixture_guard(&second, &auth);
+        writer
+            .record_capability_revocation(
+                "security",
+                "artifact",
+                "digest",
+                "choice",
+                "banking",
+                "default",
+                0,
+                "remote revocation",
+            )
+            .unwrap();
+        guard
+            .begin_revocation_intent(
+                RevocationKind::Capability,
+                "choice|other|default",
+                Some("digest"),
+                0,
+                "security",
+                "pending revocation",
+            )
+            .unwrap();
+        let out = guard
+            .reconcile("admin", "recover live tail and intent", false, 0)
+            .unwrap();
+        assert_eq!(out.revocation_seq, 3);
+        assert!(guard
+            .check_capability_revoked("digest", "choice", "banking", "default")
+            .is_some());
+        assert!(guard
+            .check_capability_revoked("digest", "choice", "other", "default")
+            .is_some());
+        assert!(!local.join(REVOCATION_PENDING_FILE).exists());
+        assert_eq!(guard.revoked_capability_entries().len(), 2);
+        drop(writer);
+        drop(guard);
+        std::fs::remove_dir_all(root).unwrap();
+    }
+
+    #[test]
+    fn c72_divergent_chains_are_never_overwritten() {
+        let root = temp_dir("c72-fork");
+        let local = root.join("local");
+        let auth = root.join("auth");
+        std::fs::create_dir_all(&local).unwrap();
+        std::fs::create_dir_all(&auth).unwrap();
+        let guard = fixture_guard(&local, &auth);
+        let mut fork = guard
+            .record_capability_revocation(
+                "security", "artifact", "digest", "choice", "banking", "default", 0, "original",
+            )
+            .unwrap();
+        fork.target_id = "choice|other|default".into();
+        fork.entry_hash = fork.compute_hash();
+        let auth_path = auth.join("t1").join(AUTHORITY_LEDGER_FILE);
+        let local_path = local.join(REVOCATION_LEDGER_FILE);
+        let bytes = format!("{}\n", serde_json::to_string(&fork).unwrap());
+        std::fs::write(&auth_path, &bytes).unwrap();
+        let before = std::fs::read(&local_path).unwrap();
+        assert!(guard.reconcile("admin", "refuse fork", false, 0).is_err());
+        assert!(guard.is_quarantined());
+        assert_eq!(std::fs::read(&auth_path).unwrap(), bytes.as_bytes());
+        assert_eq!(std::fs::read(&local_path).unwrap(), before);
+        drop(guard);
+        std::fs::remove_dir_all(root).unwrap();
+    }
+
+    #[test]
+    fn c72_reconcile_write_failure_keeps_intent_and_retries_from_disk() {
+        let root = temp_dir("c72-reconcile-failure");
+        let local = root.join("local");
+        let auth = root.join("auth");
+        std::fs::create_dir_all(&local).unwrap();
+        std::fs::create_dir_all(&auth).unwrap();
+        let guard = fixture_guard(&local, &auth);
+        guard
+            .begin_revocation_intent(
+                RevocationKind::Capability,
+                "choice|banking|default",
+                Some("digest"),
+                0,
+                "security",
+                "pending fixture",
+            )
+            .unwrap();
+        let cp = auth.join("t1").join(AUTHORITY_CHECKPOINT_FILE);
+        let temp = cp.with_file_name(format!(
+            ".{}.tmp.{}",
+            AUTHORITY_CHECKPOINT_FILE,
+            std::process::id()
+        ));
+        std::fs::create_dir(&temp).unwrap();
+        assert!(guard
+            .reconcile("admin", "first recovery", false, 0)
+            .is_err());
+        assert!(guard.is_quarantined());
+        assert!(local.join(REVOCATION_PENDING_FILE).exists());
+        std::fs::remove_dir(&temp).unwrap();
+        let out = guard
+            .reconcile("admin", "retry recovery", false, 0)
+            .unwrap();
+        assert_eq!(out.revocation_seq, 3);
+        assert!(!guard.is_quarantined());
+        assert!(!local.join(REVOCATION_PENDING_FILE).exists());
+        assert_eq!(guard.revoked_capability_entries().len(), 1);
+        assert!(guard
+            .check_capability_revoked("digest", "choice", "banking", "default")
+            .is_some());
+        drop(guard);
+        let ctx = StartupContext {
+            registry_generation: out.generation,
+            ..clean_context()
+        };
+        let reopened = RevocationGuard::open(
+            &local,
+            Some(auth),
+            true,
+            "fixture-authority".into(),
+            Some("fixture-secret-not-production".into()),
+            &ctx,
+        );
+        assert!(!reopened.is_quarantined());
+        assert!(reopened
+            .check_capability_revoked("digest", "choice", "banking", "default")
+            .is_some());
+        drop(reopened);
+        std::fs::remove_dir_all(root).unwrap();
     }
 
     #[test]

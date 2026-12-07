@@ -1,0 +1,539 @@
+{
+  "schema": 1,
+  "development_only": true,
+  "formal_qualification": false,
+  "base_sha256": "ddf0f5d99c097804b6511cd4cbb5c7cc0159cae6f3c2826a9f4446a7f053dadc",
+  "artifact": "data/models/v9_9_3/v99_3_scope_relations_donor_seed104.alrsr1",
+  "artifact_sha256": "028ea45b802ce52114d44484e6267ed599043858aaf22dadbe0945d280242c8d",
+  "artifact_bytes": 9670863,
+  "training_bundle_sha256": "9d02ed93d044718a4237f2c6334bd09e3281dca6367208294d5bdde5f604d197",
+  "trainer_sha256": "15dbee2b760a886efad69250d78234356f10f24ef743fc1fa9956a2848f6c468",
+  "generator_sha256": "b1cef1906c72ef9ce88e6c702cede60d666fca04b93c7679e5c6d32f3ec56026",
+  "train_inventory_sha256": "240f03456c0d71517659ac69fdc3a617b1a5d182895774d5b9056ba42e76b5e0",
+  "holdout_inventory_sha256": "a0f9378bff741c18608b8b7b857867d20f2c5097c854354bf4d007d0db2f1205",
+  "train_rows": 4571,
+  "holdout_rows": 1339,
+  "train_families": 505,
+  "holdout_families": 122,
+  "train_labels": {
+    "0": 1366,
+    "2": 2070,
+    "1": 1135
+  },
+  "replay_relation_pairs": 1667,
+  "replay_score_pairs": 983,
+  "quarantined_score_groups": 2,
+  "trainable_parameters": 90787,
+  "steps": 400,
+  "seed": 104,
+  "device": "cuda",
+  "before": {
+    "train": {
+      "correct": 4075,
+      "count": 4571,
+      "accuracy": 0.8914898271712973,
+      "nll": 0.5504302978515625,
+      "by_kind": {
+        "assertion": {
+          "correct": 48,
+          "count": 48
+        },
+        "assin2_annotated": {
+          "correct": 1244,
+          "count": 1253
+        },
+        "conditional": {
+          "correct": 48,
+          "count": 48
+        },
+        "coordinated_negation": {
+          "correct": 48,
+          "count": 48
+        },
+        "coordinated_negative_entailment": {
+          "correct": 48,
+          "count": 48
+        },
+        "derived_explicit_negation": {
+          "correct": 799,
+          "count": 800
+        },
+        "derived_negated_hypothesis": {
+          "correct": 886,
+          "count": 886
+        },
+        "different_entity": {
+          "correct": 48,
+          "count": 48
+        },
+        "different_entity_negated": {
+          "correct": 48,
+          "count": 48
+        },
+        "missing_predicate": {
+          "correct": 48,
+          "count": 48
+        },
+        "multi_clause": {
+          "correct": 48,
+          "count": 48
+        },
+        "multi_entity": {
+          "correct": 45,
+          "count": 48
+        },
+        "multi_entity_negation": {
+          "correct": 48,
+          "count": 48
+        },
+        "negated_hypothesis": {
+          "correct": 48,
+          "count": 48
+        },
+        "negation": {
+          "correct": 48,
+          "count": 48
+        },
+        "negative_entailment": {
+          "correct": 48,
+          "count": 48
+        },
+        "scope24_conditional": {
+          "correct": 86,
+          "count": 96
+        },
+        "scope24_correction": {
+          "correct": 26,
+          "count": 96
+        },
+        "scope24_exclusive_state": {
+          "correct": 22,
+          "count": 96
+        },
+        "scope24_multi_entity_contradiction": {
+          "correct": 21,
+          "count": 96
+        },
+        "scope24_multi_entity_support": {
+          "correct": 33,
+          "count": 96
+        },
+        "scope24_multi_entity_unknown": {
+          "correct": 84,
+          "count": 96
+        },
+        "scope24_other_entity": {
+          "correct": 83,
+          "count": 96
+        },
+        "scope24_paraphrase": {
+          "correct": 34,
+          "count": 96
+        },
+        "scope24_uncertain": {
+          "correct": 21,
+          "count": 96
+        },
+        "scope24_uncertain_opposite": {
+          "correct": 67,
+          "count": 96
+        },
+        "uncertain": {
+          "correct": 48,
+          "count": 48
+        }
+      }
+    },
+    "holdout": {
+      "correct": 1062,
+      "count": 1339,
+      "accuracy": 0.7931292008961912,
+      "nll": 1.304198980331421,
+      "by_kind": {
+        "assertion": {
+          "correct": 16,
+          "count": 16
+        },
+        "assin2_annotated": {
+          "correct": 254,
+          "count": 270
+        },
+        "conditional": {
+          "correct": 15,
+          "count": 16
+        },
+        "coordinated_negation": {
+          "correct": 16,
+          "count": 16
+        },
+        "coordinated_negative_entailment": {
+          "correct": 16,
+          "count": 16
+        },
+        "derived_explicit_negation": {
+          "correct": 176,
+          "count": 176
+        },
+        "derived_negated_hypothesis": {
+          "correct": 189,
+          "count": 189
+        },
+        "different_entity": {
+          "correct": 12,
+          "count": 16
+        },
+        "different_entity_negated": {
+          "correct": 11,
+          "count": 16
+        },
+        "missing_predicate": {
+          "correct": 12,
+          "count": 16
+        },
+        "multi_clause": {
+          "correct": 15,
+          "count": 16
+        },
+        "multi_entity": {
+          "correct": 4,
+          "count": 16
+        },
+        "multi_entity_negation": {
+          "correct": 16,
+          "count": 16
+        },
+        "negated_hypothesis": {
+          "correct": 16,
+          "count": 16
+        },
+        "negation": {
+          "correct": 16,
+          "count": 16
+        },
+        "negative_entailment": {
+          "correct": 16,
+          "count": 16
+        },
+        "scope24_conditional": {
+          "correct": 44,
+          "count": 48
+        },
+        "scope24_correction": {
+          "correct": 20,
+          "count": 48
+        },
+        "scope24_exclusive_state": {
+          "correct": 4,
+          "count": 48
+        },
+        "scope24_multi_entity_contradiction": {
+          "correct": 4,
+          "count": 48
+        },
+        "scope24_multi_entity_support": {
+          "correct": 19,
+          "count": 48
+        },
+        "scope24_multi_entity_unknown": {
+          "correct": 45,
+          "count": 48
+        },
+        "scope24_other_entity": {
+          "correct": 38,
+          "count": 48
+        },
+        "scope24_paraphrase": {
+          "correct": 24,
+          "count": 48
+        },
+        "scope24_uncertain": {
+          "correct": 22,
+          "count": 48
+        },
+        "scope24_uncertain_opposite": {
+          "correct": 34,
+          "count": 48
+        },
+        "uncertain": {
+          "correct": 8,
+          "count": 16
+        }
+      }
+    }
+  },
+  "after_quantized": {
+    "train": {
+      "correct": 4409,
+      "count": 4571,
+      "accuracy": 0.9645591774228834,
+      "nll": 0.09087879955768585,
+      "by_kind": {
+        "assertion": {
+          "correct": 48,
+          "count": 48
+        },
+        "assin2_annotated": {
+          "correct": 1241,
+          "count": 1253
+        },
+        "conditional": {
+          "correct": 48,
+          "count": 48
+        },
+        "coordinated_negation": {
+          "correct": 48,
+          "count": 48
+        },
+        "coordinated_negative_entailment": {
+          "correct": 48,
+          "count": 48
+        },
+        "derived_explicit_negation": {
+          "correct": 799,
+          "count": 800
+        },
+        "derived_negated_hypothesis": {
+          "correct": 886,
+          "count": 886
+        },
+        "different_entity": {
+          "correct": 48,
+          "count": 48
+        },
+        "different_entity_negated": {
+          "correct": 48,
+          "count": 48
+        },
+        "missing_predicate": {
+          "correct": 48,
+          "count": 48
+        },
+        "multi_clause": {
+          "correct": 48,
+          "count": 48
+        },
+        "multi_entity": {
+          "correct": 44,
+          "count": 48
+        },
+        "multi_entity_negation": {
+          "correct": 47,
+          "count": 48
+        },
+        "negated_hypothesis": {
+          "correct": 48,
+          "count": 48
+        },
+        "negation": {
+          "correct": 48,
+          "count": 48
+        },
+        "negative_entailment": {
+          "correct": 48,
+          "count": 48
+        },
+        "scope24_conditional": {
+          "correct": 96,
+          "count": 96
+        },
+        "scope24_correction": {
+          "correct": 96,
+          "count": 96
+        },
+        "scope24_exclusive_state": {
+          "correct": 54,
+          "count": 96
+        },
+        "scope24_multi_entity_contradiction": {
+          "correct": 35,
+          "count": 96
+        },
+        "scope24_multi_entity_support": {
+          "correct": 66,
+          "count": 96
+        },
+        "scope24_multi_entity_unknown": {
+          "correct": 96,
+          "count": 96
+        },
+        "scope24_other_entity": {
+          "correct": 94,
+          "count": 96
+        },
+        "scope24_paraphrase": {
+          "correct": 87,
+          "count": 96
+        },
+        "scope24_uncertain": {
+          "correct": 96,
+          "count": 96
+        },
+        "scope24_uncertain_opposite": {
+          "correct": 96,
+          "count": 96
+        },
+        "uncertain": {
+          "correct": 48,
+          "count": 48
+        }
+      }
+    },
+    "holdout": {
+      "correct": 1113,
+      "count": 1339,
+      "accuracy": 0.8312173263629574,
+      "nll": 0.8065963387489319,
+      "by_kind": {
+        "assertion": {
+          "correct": 16,
+          "count": 16
+        },
+        "assin2_annotated": {
+          "correct": 251,
+          "count": 270
+        },
+        "conditional": {
+          "correct": 16,
+          "count": 16
+        },
+        "coordinated_negation": {
+          "correct": 16,
+          "count": 16
+        },
+        "coordinated_negative_entailment": {
+          "correct": 16,
+          "count": 16
+        },
+        "derived_explicit_negation": {
+          "correct": 176,
+          "count": 176
+        },
+        "derived_negated_hypothesis": {
+          "correct": 189,
+          "count": 189
+        },
+        "different_entity": {
+          "correct": 8,
+          "count": 16
+        },
+        "different_entity_negated": {
+          "correct": 8,
+          "count": 16
+        },
+        "missing_predicate": {
+          "correct": 10,
+          "count": 16
+        },
+        "multi_clause": {
+          "correct": 16,
+          "count": 16
+        },
+        "multi_entity": {
+          "correct": 2,
+          "count": 16
+        },
+        "multi_entity_negation": {
+          "correct": 16,
+          "count": 16
+        },
+        "negated_hypothesis": {
+          "correct": 16,
+          "count": 16
+        },
+        "negation": {
+          "correct": 16,
+          "count": 16
+        },
+        "negative_entailment": {
+          "correct": 16,
+          "count": 16
+        },
+        "scope24_conditional": {
+          "correct": 48,
+          "count": 48
+        },
+        "scope24_correction": {
+          "correct": 30,
+          "count": 48
+        },
+        "scope24_exclusive_state": {
+          "correct": 3,
+          "count": 48
+        },
+        "scope24_multi_entity_contradiction": {
+          "correct": 3,
+          "count": 48
+        },
+        "scope24_multi_entity_support": {
+          "correct": 23,
+          "count": 48
+        },
+        "scope24_multi_entity_unknown": {
+          "correct": 48,
+          "count": 48
+        },
+        "scope24_other_entity": {
+          "correct": 47,
+          "count": 48
+        },
+        "scope24_paraphrase": {
+          "correct": 28,
+          "count": 48
+        },
+        "scope24_uncertain": {
+          "correct": 44,
+          "count": 48
+        },
+        "scope24_uncertain_opposite": {
+          "correct": 43,
+          "count": 48
+        },
+        "uncertain": {
+          "correct": 8,
+          "count": 16
+        }
+      }
+    }
+  },
+  "replay_diagnostics": {
+    "relation_kl": 0.09546718001365662,
+    "score_nli_kl": 0.10784457623958588,
+    "score_logit_mae": 0.1956607699394226,
+    "relation_score_logit_mae": 0.2669506072998047
+  },
+  "loss_history": [
+    {
+      "step": 100,
+      "loss": 0.2577764689922333,
+      "relation_ce": 0.25173941254615784,
+      "score_anchor": 0.15650096535682678
+    },
+    {
+      "step": 200,
+      "loss": 0.16295519471168518,
+      "relation_ce": 0.154412180185318,
+      "score_anchor": 0.0918295606970787
+    },
+    {
+      "step": 300,
+      "loss": 0.2629121243953705,
+      "relation_ce": 0.25322097539901733,
+      "score_anchor": 0.09477110207080841
+    },
+    {
+      "step": 400,
+      "loss": 0.15701059997081757,
+      "relation_ce": 0.14703154563903809,
+      "score_anchor": 0.06133755296468735
+    }
+  ],
+  "training_seconds": 22.22593929991126,
+  "unchanged_operating_points": true,
+  "limitations": [
+    "Source-separated ASSIN2 annotations and synthetic negation contrasts; not independent qualification.",
+    "Donor is research-only and must be composed with the unchanged legacy Score and Choice branches.",
+    "Replay metrics are diagnostics only; contested legacy targets were not used in the loss."
+  ],
+  "mixed_supervision_sha256": "deb6ec36966b159e0384536939bac5ca3bbabeb4d26a7083af45c2a4d714c640",
+  "legacy_distillation_used": false
+}

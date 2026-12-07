@@ -90,14 +90,27 @@ def main() -> int:
     ap.add_argument('--binary', type=Path, required=True)
     ap.add_argument('--out', type=Path, required=True)
     ap.add_argument('--workers', type=int, default=12)
+    ap.add_argument('--require-compiled-source', action='store_true', help='Require the evaluator to attest the exact current source snapshot')
+    ap.add_argument('--capture-log', type=Path, help='Record an uncached source-bound continual capture for isolated review')
     args = ap.parse_args()
     if args.out.exists():
         raise SystemExit('Refusing to overwrite existing evidence')
     candidate, binary = args.candidate.resolve(), args.binary.resolve()
     c_sha, b_sha, source = digest(candidate), digest(binary), source_snapshot()
     cmd = [str(binary), '--eval-model', str(candidate), '--continual-only', '--workers', str(args.workers)]
+    if args.capture_log:
+        from v9_9_3_continual_inventory_c96 import INPUTS, validate_raw
+        if args.capture_log.exists() or not args.require_compiled_source or not 1 <= args.workers <= 32:
+            raise SystemExit('Capture requires a new log, compiled-source check and valid worker count')
+        dataset_pins = {p: digest(ROOT / p) for p in sorted(INPUTS)}
+        cmd = [str(binary), '--eval-model', str(candidate), '--continual-only', '--no-cache', '--workers', str(args.workers)]
     started = time.perf_counter()
     proc = subprocess.run(cmd, cwd=ROOT, capture_output=True, encoding='utf-8', errors='strict', timeout=1800)
+    if args.capture_log:
+        args.capture_log.parent.mkdir(parents=True, exist_ok=True)
+        with args.capture_log.open('x', encoding='utf-8') as stream:
+            stream.write(json.dumps({'argv': cmd, 'exit_code': proc.returncode, 'source_snapshot_sha256': source}) + '\n')
+            stream.write(proc.stdout + '\n--- stderr ---\n' + proc.stderr)
     if proc.returncode:
         raise SystemExit(f'Continual evaluator failed: {proc.returncode}; {proc.stderr[-500:]}')
     lines = [line.removeprefix('CONTINUAL_MODEL_JSON ') for line in proc.stdout.splitlines() if line.startswith('CONTINUAL_MODEL_JSON ')]
@@ -107,7 +120,14 @@ def main() -> int:
     if (raw['candidate_sha256'] != c_sha or raw['executable_sha256'] != b_sha
             or digest(candidate) != c_sha or digest(binary) != b_sha or source_snapshot() != source):
         raise SystemExit('Candidate/executable/source identity changed')
+    if args.require_compiled_source and raw.get('source_snapshot') != source:
+        raise SystemExit('Compiled evaluator source snapshot does not match current source')
     result = extract_evidence(raw)
+    if args.capture_log:
+        if any(digest(ROOT / p) != h for p, h in dataset_pins.items()):
+            raise SystemExit('Continual dataset changed during evaluation')
+        result = validate_raw(ROOT, raw)
+        result.update(dataset_sha256=dataset_pins, argv=cmd, process_log_sha256=digest(args.capture_log))
     result.update({'schema': 1, 'round': 'v9.9.3', 'stage': 'research_only',
                    'candidate': {'path': candidate.relative_to(ROOT).as_posix(), 'sha256': c_sha},
                    'executable': {'path': binary.relative_to(ROOT).as_posix(), 'sha256': b_sha},

@@ -1,0 +1,94 @@
+{
+  "development_only": true,
+  "formal_qualification": false,
+  "promotion_eligible": false,
+  "training_report_sha256": "360b51375f337ac2b156953edd8748fbea65224640ec1303cd805c3be084eb83",
+  "base_capture_sha256": "992458d864aaff4696cf501417791cf456cfc9694a4690e7035d84cc2be5d132",
+  "partitions": {
+    "fit": {
+      "counts": {
+        "groups": 108,
+        "nonunique_accepted": 0,
+        "pair_1_above_floor": 0,
+        "unique": 24,
+        "unique_top1_correct": 16,
+        "unique_gold_floor_pass": 0,
+        "unique_oracle_possible": 0,
+        "unique_correct_accepted": 0,
+        "pair_0_above_floor": 0,
+        "pair_-1_above_floor": 0,
+        "matched_comparisons": 72,
+        "true_app_gt_false": 51,
+        "true_app_gt_unknown": 52
+      },
+      "mean_pair_app_logit": {
+        "1": -2.7698377246658006,
+        "0": -3.0731838875346713,
+        "-1": -3.1308466345071793
+      },
+      "pair_counts": {
+        "1": 72,
+        "0": 72,
+        "-1": 72
+      }
+    },
+    "select": {
+      "counts": {
+        "groups": 36,
+        "nonunique_accepted": 1,
+        "pair_1_above_floor": 6,
+        "unique": 8,
+        "unique_top1_correct": 4,
+        "unique_gold_floor_pass": 2,
+        "unique_oracle_possible": 0,
+        "unique_correct_accepted": 0,
+        "pair_0_above_floor": 0,
+        "pair_-1_above_floor": 0,
+        "matched_comparisons": 24,
+        "true_app_gt_false": 24,
+        "true_app_gt_unknown": 22
+      },
+      "mean_pair_app_logit": {
+        "1": -1.4958485600848992,
+        "0": -2.3492430398861566,
+        "-1": -2.68299234410127
+      },
+      "pair_counts": {
+        "1": 24,
+        "0": 24,
+        "-1": 24
+      }
+    },
+    "report": {
+      "counts": {
+        "groups": 36,
+        "nonunique_accepted": 0,
+        "pair_1_above_floor": 6,
+        "unique": 8,
+        "unique_top1_correct": 6,
+        "unique_gold_floor_pass": 2,
+        "unique_oracle_possible": 0,
+        "unique_correct_accepted": 0,
+        "pair_0_above_floor": 6,
+        "pair_-1_above_floor": 0,
+        "matched_comparisons": 24,
+        "true_app_gt_false": 19,
+        "true_app_gt_unknown": 17
+      },
+      "mean_pair_app_logit": {
+        "1": -2.398925557732582,
+        "0": -2.6227529545625052,
+        "-1": -3.0784281194210052
+      },
+      "pair_counts": {
+        "1": 24,
+        "0": 24,
+        "-1": 24
+      }
+    }
+  },
+  "limitations": [
+    "Each synthetic logical case has two order variants, not independent examples. Matched comparisons keep the other predicate and order fixed.",
+    "Only frozen baseline is diagnosed; no rejected specialist is evaluated on the outer partition."
+  ]
+}

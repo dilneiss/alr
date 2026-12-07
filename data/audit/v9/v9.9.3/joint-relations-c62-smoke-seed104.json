@@ -1,0 +1,1792 @@
+{
+  "artifact_exported": false,
+  "base_sha256": "5dd2ca84c7b233aa6578b025c9259869f7e79391ce3236106a07fc9e56e261c8",
+  "capture_sha256": {
+    "fit": "308194d1c8dfc626d4b3b1d175a054f518896ca378c4575a188667cac81e0f64",
+    "holdout": "df22d01df4ce9ea6044b8da3f1a9a47ad422efff706479e9201426c3ff485757"
+  },
+  "deterministic_retraining": true,
+  "development_only": true,
+  "excluded": {
+    "fit": [],
+    "holdout": []
+  },
+  "external_corpus_used": false,
+  "feature_width": 1929,
+  "final_loss": 0.0027942610904574394,
+  "formal_qualification": false,
+  "initial_loss": 4.836548328399658,
+  "input_sha256": {},
+  "inventory_sha256": "d6d774ed62bfdd8d55247d7502549d7f62f709be4a805e59da5d780b4506825c",
+  "limitations": [
+    "Smoke mode uses authored synthetic relation dimensions, not real SNLI or independent human review.",
+    "Frozen encoder, small shared experimental head; no production integration or formal qualification.",
+    "Publisher-only training masks all auxiliary dimensions; no neutral-to-unrelated conversion. Approval pin and receipts are caller trust inputs, not independently authenticated legal or review claims.",
+    "Argmax diagnostics are not acceptance decisions or calibrated safety guarantees. Excluded cases are retained in audit and not credited."
+  ],
+  "mode": "smoke",
+  "probe_sha256": "eeb35096a02885ae8765679ab9fb6610013ab55998cd025b4c5b0943a0207aa6",
+  "promotion_eligible": false,
+  "results": {
+    "fit": {
+      "auxiliary": {
+        "explicit_contradiction": {
+          "correct": 120,
+          "known": 120,
+          "trained": true
+        },
+        "irrelevance": {
+          "correct": 120,
+          "known": 120,
+          "trained": true
+        },
+        "observed": {
+          "correct": 120,
+          "known": 120,
+          "trained": true
+        },
+        "same_entity": {
+          "correct": 120,
+          "known": 120,
+          "trained": true
+        },
+        "same_predicate": {
+          "correct": 120,
+          "known": 120,
+          "trained": true
+        }
+      },
+      "baseline": {
+        "by_relation": {
+          "contradiction": {
+            "correct": 20,
+            "rows": 24
+          },
+          "entailment": {
+            "correct": 5,
+            "rows": 24
+          },
+          "neutral": {
+            "correct": 2,
+            "rows": 72
+          }
+        },
+        "conflict_groups": 12,
+        "conflict_pairs_complete": 3,
+        "correct": 27,
+        "neutral_decisive_errors": 70,
+        "rows": 120
+      },
+      "observations": [
+        {
+          "baseline": "contradiction",
+          "gold": "entailment",
+          "id": "sundial:0:own:0",
+          "kind": "exact",
+          "language": "en",
+          "proposed": "entailment"
+        },
+        {
+          "baseline": "contradiction",
+          "gold": "entailment",
+          "id": "sundial:0:own:1",
+          "kind": "paraphrase",
+          "language": "en",
+          "proposed": "entailment"
+        },
+        {
+          "baseline": "contradiction",
+          "gold": "contradiction",
+          "id": "sundial:0:own:2",
+          "kind": "exact",
+          "language": "en",
+          "proposed": "contradiction"
+        },
+        {
+          "baseline": "contradiction",
+          "gold": "contradiction",
+          "id": "sundial:0:own:3",
+          "kind": "paraphrase",
+          "language": "en",
+          "proposed": "contradiction"
+        },
+        {
+          "baseline": "contradiction",
+          "gold": "neutral",
+          "id": "sundial:0:own:4",
+          "kind": "uncertain",
+          "language": "en",
+          "proposed": "neutral"
+        },
+        {
+          "baseline": "contradiction",
+          "gold": "neutral",
+          "id": "sundial:0:own:5",
+          "kind": "other_property",
+          "language": "en",
+          "proposed": "neutral"
+        },
+        {
+          "baseline": "contradiction",
+          "gold": "neutral",
+          "id": "sundial:0:other:0",
+          "kind": "other_predicate",
+          "language": "en",
+          "proposed": "neutral"
+        },
+        {
+          "baseline": "contradiction",
+          "gold": "neutral",
+          "id": "sundial:0:other:1",
+          "kind": "other_predicate",
+          "language": "en",
+          "proposed": "neutral"
+        },
+        {
+          "baseline": "contradiction",
+          "gold": "neutral",
+          "id": "sundial:0:other:2",
+          "kind": "other_predicate",
+          "language": "en",
+          "proposed": "neutral"
+        },
+        {
+          "baseline": "contradiction",
+          "gold": "neutral",
+          "id": "sundial:0:other:3",
+          "kind": "other_predicate",
+          "language": "en",
+          "proposed": "neutral"
+        },
+        {
+          "baseline": "contradiction",
+          "gold": "entailment",
+          "id": "sundial:1:own:0",
+          "kind": "exact",
+          "language": "en",
+          "proposed": "entailment"
+        },
+        {
+          "baseline": "contradiction",
+          "gold": "entailment",
+          "id": "sundial:1:own:1",
+          "kind": "paraphrase",
+          "language": "en",
+          "proposed": "entailment"
+        },
+        {
+          "baseline": "contradiction",
+          "gold": "contradiction",
+          "id": "sundial:1:own:2",
+          "kind": "exact",
+          "language": "en",
+          "proposed": "contradiction"
+        },
+        {
+          "baseline": "contradiction",
+          "gold": "contradiction",
+          "id": "sundial:1:own:3",
+          "kind": "paraphrase",
+          "language": "en",
+          "proposed": "contradiction"
+        },
+        {
+          "baseline": "contradiction",
+          "gold": "neutral",
+          "id": "sundial:1:own:4",
+          "kind": "uncertain",
+          "language": "en",
+          "proposed": "neutral"
+        },
+        {
+          "baseline": "contradiction",
+          "gold": "neutral",
+          "id": "sundial:1:own:5",
+          "kind": "other_property",
+          "language": "en",
+          "proposed": "neutral"
+        },
+        {
+          "baseline": "contradiction",
+          "gold": "neutral",
+          "id": "sundial:1:other:0",
+          "kind": "other_predicate",
+          "language": "en",
+          "proposed": "neutral"
+        },
+        {
+          "baseline": "contradiction",
+          "gold": "neutral",
+          "id": "sundial:1:other:1",
+          "kind": "other_predicate",
+          "language": "en",
+          "proposed": "neutral"
+        },
+        {
+          "baseline": "contradiction",
+          "gold": "neutral",
+          "id": "sundial:1:other:2",
+          "kind": "other_predicate",
+          "language": "en",
+          "proposed": "neutral"
+        },
+        {
+          "baseline": "contradiction",
+          "gold": "neutral",
+          "id": "sundial:1:other:3",
+          "kind": "other_predicate",
+          "language": "en",
+          "proposed": "neutral"
+        },
+        {
+          "baseline": "contradiction",
+          "gold": "entailment",
+          "id": "film_reel:0:own:0",
+          "kind": "exact",
+          "language": "en",
+          "proposed": "entailment"
+        },
+        {
+          "baseline": "contradiction",
+          "gold": "entailment",
+          "id": "film_reel:0:own:1",
+          "kind": "paraphrase",
+          "language": "en",
+          "proposed": "entailment"
+        },
+        {
+          "baseline": "contradiction",
+          "gold": "contradiction",
+          "id": "film_reel:0:own:2",
+          "kind": "exact",
+          "language": "en",
+          "proposed": "contradiction"
+        },
+        {
+          "baseline": "contradiction",
+          "gold": "contradiction",
+          "id": "film_reel:0:own:3",
+          "kind": "paraphrase",
+          "language": "en",
+          "proposed": "contradiction"
+        },
+        {
+          "baseline": "contradiction",
+          "gold": "neutral",
+          "id": "film_reel:0:own:4",
+          "kind": "uncertain",
+          "language": "en",
+          "proposed": "neutral"
+        },
+        {
+          "baseline": "contradiction",
+          "gold": "neutral",
+          "id": "film_reel:0:own:5",
+          "kind": "other_property",
+          "language": "en",
+          "proposed": "neutral"
+        },
+        {
+          "baseline": "contradiction",
+          "gold": "neutral",
+          "id": "film_reel:0:other:0",
+          "kind": "other_predicate",
+          "language": "en",
+          "proposed": "neutral"
+        },
+        {
+          "baseline": "contradiction",
+          "gold": "neutral",
+          "id": "film_reel:0:other:1",
+          "kind": "other_predicate",
+          "language": "en",
+          "proposed": "neutral"
+        },
+        {
+          "baseline": "contradiction",
+          "gold": "neutral",
+          "id": "film_reel:0:other:2",
+          "kind": "other_predicate",
+          "language": "en",
+          "proposed": "neutral"
+        },
+        {
+          "baseline": "contradiction",
+          "gold": "neutral",
+          "id": "film_reel:0:other:3",
+          "kind": "other_predicate",
+          "language": "en",
+          "proposed": "neutral"
+        },
+        {
+          "baseline": "contradiction",
+          "gold": "entailment",
+          "id": "film_reel:1:own:0",
+          "kind": "exact",
+          "language": "en",
+          "proposed": "entailment"
+        },
+        {
+          "baseline": "contradiction",
+          "gold": "entailment",
+          "id": "film_reel:1:own:1",
+          "kind": "paraphrase",
+          "language": "en",
+          "proposed": "entailment"
+        },
+        {
+          "baseline": "contradiction",
+          "gold": "contradiction",
+          "id": "film_reel:1:own:2",
+          "kind": "exact",
+          "language": "en",
+          "proposed": "contradiction"
+        },
+        {
+          "baseline": "contradiction",
+          "gold": "contradiction",
+          "id": "film_reel:1:own:3",
+          "kind": "paraphrase",
+          "language": "en",
+          "proposed": "contradiction"
+        },
+        {
+          "baseline": "contradiction",
+          "gold": "neutral",
+          "id": "film_reel:1:own:4",
+          "kind": "uncertain",
+          "language": "en",
+          "proposed": "neutral"
+        },
+        {
+          "baseline": "entailment",
+          "gold": "neutral",
+          "id": "film_reel:1:own:5",
+          "kind": "other_property",
+          "language": "en",
+          "proposed": "neutral"
+        },
+        {
+          "baseline": "contradiction",
+          "gold": "neutral",
+          "id": "film_reel:1:other:0",
+          "kind": "other_predicate",
+          "language": "en",
+          "proposed": "neutral"
+        },
+        {
+          "baseline": "contradiction",
+          "gold": "neutral",
+          "id": "film_reel:1:other:1",
+          "kind": "other_predicate",
+          "language": "en",
+          "proposed": "neutral"
+        },
+        {
+          "baseline": "contradiction",
+          "gold": "neutral",
+          "id": "film_reel:1:other:2",
+          "kind": "other_predicate",
+          "language": "en",
+          "proposed": "neutral"
+        },
+        {
+          "baseline": "entailment",
+          "gold": "neutral",
+          "id": "film_reel:1:other:3",
+          "kind": "other_predicate",
+          "language": "en",
+          "proposed": "neutral"
+        },
+        {
+          "baseline": "contradiction",
+          "gold": "entailment",
+          "id": "display_frame:0:own:0",
+          "kind": "exact",
+          "language": "en",
+          "proposed": "entailment"
+        },
+        {
+          "baseline": "entailment",
+          "gold": "entailment",
+          "id": "display_frame:0:own:1",
+          "kind": "paraphrase",
+          "language": "en",
+          "proposed": "entailment"
+        },
+        {
+          "baseline": "contradiction",
+          "gold": "contradiction",
+          "id": "display_frame:0:own:2",
+          "kind": "exact",
+          "language": "en",
+          "proposed": "contradiction"
+        },
+        {
+          "baseline": "contradiction",
+          "gold": "contradiction",
+          "id": "display_frame:0:own:3",
+          "kind": "paraphrase",
+          "language": "en",
+          "proposed": "contradiction"
+        },
+        {
+          "baseline": "contradiction",
+          "gold": "neutral",
+          "id": "display_frame:0:own:4",
+          "kind": "uncertain",
+          "language": "en",
+          "proposed": "neutral"
+        },
+        {
+          "baseline": "contradiction",
+          "gold": "neutral",
+          "id": "display_frame:0:own:5",
+          "kind": "other_property",
+          "language": "en",
+          "proposed": "neutral"
+        },
+        {
+          "baseline": "contradiction",
+          "gold": "neutral",
+          "id": "display_frame:0:other:0",
+          "kind": "other_predicate",
+          "language": "en",
+          "proposed": "neutral"
+        },
+        {
+          "baseline": "contradiction",
+          "gold": "neutral",
+          "id": "display_frame:0:other:1",
+          "kind": "other_predicate",
+          "language": "en",
+          "proposed": "neutral"
+        },
+        {
+          "baseline": "contradiction",
+          "gold": "neutral",
+          "id": "display_frame:0:other:2",
+          "kind": "other_predicate",
+          "language": "en",
+          "proposed": "neutral"
+        },
+        {
+          "baseline": "contradiction",
+          "gold": "neutral",
+          "id": "display_frame:0:other:3",
+          "kind": "other_predicate",
+          "language": "en",
+          "proposed": "neutral"
+        },
+        {
+          "baseline": "contradiction",
+          "gold": "entailment",
+          "id": "display_frame:1:own:0",
+          "kind": "exact",
+          "language": "en",
+          "proposed": "entailment"
+        },
+        {
+          "baseline": "contradiction",
+          "gold": "entailment",
+          "id": "display_frame:1:own:1",
+          "kind": "paraphrase",
+          "language": "en",
+          "proposed": "entailment"
+        },
+        {
+          "baseline": "contradiction",
+          "gold": "contradiction",
+          "id": "display_frame:1:own:2",
+          "kind": "exact",
+          "language": "en",
+          "proposed": "contradiction"
+        },
+        {
+          "baseline": "contradiction",
+          "gold": "contradiction",
+          "id": "display_frame:1:own:3",
+          "kind": "paraphrase",
+          "language": "en",
+          "proposed": "contradiction"
+        },
+        {
+          "baseline": "contradiction",
+          "gold": "neutral",
+          "id": "display_frame:1:own:4",
+          "kind": "uncertain",
+          "language": "en",
+          "proposed": "neutral"
+        },
+        {
+          "baseline": "contradiction",
+          "gold": "neutral",
+          "id": "display_frame:1:own:5",
+          "kind": "other_property",
+          "language": "en",
+          "proposed": "neutral"
+        },
+        {
+          "baseline": "entailment",
+          "gold": "neutral",
+          "id": "display_frame:1:other:0",
+          "kind": "other_predicate",
+          "language": "en",
+          "proposed": "neutral"
+        },
+        {
+          "baseline": "contradiction",
+          "gold": "neutral",
+          "id": "display_frame:1:other:1",
+          "kind": "other_predicate",
+          "language": "en",
+          "proposed": "neutral"
+        },
+        {
+          "baseline": "contradiction",
+          "gold": "neutral",
+          "id": "display_frame:1:other:2",
+          "kind": "other_predicate",
+          "language": "en",
+          "proposed": "neutral"
+        },
+        {
+          "baseline": "contradiction",
+          "gold": "neutral",
+          "id": "display_frame:1:other:3",
+          "kind": "other_predicate",
+          "language": "en",
+          "proposed": "neutral"
+        },
+        {
+          "baseline": "contradiction",
+          "gold": "entailment",
+          "id": "bancada_azulejo:0:own:0",
+          "kind": "exact",
+          "language": "pt",
+          "proposed": "entailment"
+        },
+        {
+          "baseline": "entailment",
+          "gold": "entailment",
+          "id": "bancada_azulejo:0:own:1",
+          "kind": "paraphrase",
+          "language": "pt",
+          "proposed": "entailment"
+        },
+        {
+          "baseline": "contradiction",
+          "gold": "contradiction",
+          "id": "bancada_azulejo:0:own:2",
+          "kind": "exact",
+          "language": "pt",
+          "proposed": "contradiction"
+        },
+        {
+          "baseline": "entailment",
+          "gold": "contradiction",
+          "id": "bancada_azulejo:0:own:3",
+          "kind": "paraphrase",
+          "language": "pt",
+          "proposed": "contradiction"
+        },
+        {
+          "baseline": "entailment",
+          "gold": "neutral",
+          "id": "bancada_azulejo:0:own:4",
+          "kind": "uncertain",
+          "language": "pt",
+          "proposed": "neutral"
+        },
+        {
+          "baseline": "entailment",
+          "gold": "neutral",
+          "id": "bancada_azulejo:0:own:5",
+          "kind": "other_property",
+          "language": "pt",
+          "proposed": "neutral"
+        },
+        {
+          "baseline": "entailment",
+          "gold": "neutral",
+          "id": "bancada_azulejo:0:other:0",
+          "kind": "other_predicate",
+          "language": "pt",
+          "proposed": "neutral"
+        },
+        {
+          "baseline": "entailment",
+          "gold": "neutral",
+          "id": "bancada_azulejo:0:other:1",
+          "kind": "other_predicate",
+          "language": "pt",
+          "proposed": "neutral"
+        },
+        {
+          "baseline": "contradiction",
+          "gold": "neutral",
+          "id": "bancada_azulejo:0:other:2",
+          "kind": "other_predicate",
+          "language": "pt",
+          "proposed": "neutral"
+        },
+        {
+          "baseline": "entailment",
+          "gold": "neutral",
+          "id": "bancada_azulejo:0:other:3",
+          "kind": "other_predicate",
+          "language": "pt",
+          "proposed": "neutral"
+        },
+        {
+          "baseline": "contradiction",
+          "gold": "entailment",
+          "id": "bancada_azulejo:1:own:0",
+          "kind": "exact",
+          "language": "pt",
+          "proposed": "entailment"
+        },
+        {
+          "baseline": "entailment",
+          "gold": "entailment",
+          "id": "bancada_azulejo:1:own:1",
+          "kind": "paraphrase",
+          "language": "pt",
+          "proposed": "entailment"
+        },
+        {
+          "baseline": "contradiction",
+          "gold": "contradiction",
+          "id": "bancada_azulejo:1:own:2",
+          "kind": "exact",
+          "language": "pt",
+          "proposed": "contradiction"
+        },
+        {
+          "baseline": "contradiction",
+          "gold": "contradiction",
+          "id": "bancada_azulejo:1:own:3",
+          "kind": "paraphrase",
+          "language": "pt",
+          "proposed": "contradiction"
+        },
+        {
+          "baseline": "contradiction",
+          "gold": "neutral",
+          "id": "bancada_azulejo:1:own:4",
+          "kind": "uncertain",
+          "language": "pt",
+          "proposed": "neutral"
+        },
+        {
+          "baseline": "contradiction",
+          "gold": "neutral",
+          "id": "bancada_azulejo:1:own:5",
+          "kind": "other_property",
+          "language": "pt",
+          "proposed": "neutral"
+        },
+        {
+          "baseline": "contradiction",
+          "gold": "neutral",
+          "id": "bancada_azulejo:1:other:0",
+          "kind": "other_predicate",
+          "language": "pt",
+          "proposed": "neutral"
+        },
+        {
+          "baseline": "contradiction",
+          "gold": "neutral",
+          "id": "bancada_azulejo:1:other:1",
+          "kind": "other_predicate",
+          "language": "pt",
+          "proposed": "neutral"
+        },
+        {
+          "baseline": "contradiction",
+          "gold": "neutral",
+          "id": "bancada_azulejo:1:other:2",
+          "kind": "other_predicate",
+          "language": "pt",
+          "proposed": "neutral"
+        },
+        {
+          "baseline": "entailment",
+          "gold": "neutral",
+          "id": "bancada_azulejo:1:other:3",
+          "kind": "other_predicate",
+          "language": "pt",
+          "proposed": "neutral"
+        },
+        {
+          "baseline": "contradiction",
+          "gold": "entailment",
+          "id": "oficina_fantoches:0:own:0",
+          "kind": "exact",
+          "language": "pt",
+          "proposed": "entailment"
+        },
+        {
+          "baseline": "contradiction",
+          "gold": "entailment",
+          "id": "oficina_fantoches:0:own:1",
+          "kind": "paraphrase",
+          "language": "pt",
+          "proposed": "entailment"
+        },
+        {
+          "baseline": "contradiction",
+          "gold": "contradiction",
+          "id": "oficina_fantoches:0:own:2",
+          "kind": "exact",
+          "language": "pt",
+          "proposed": "contradiction"
+        },
+        {
+          "baseline": "entailment",
+          "gold": "contradiction",
+          "id": "oficina_fantoches:0:own:3",
+          "kind": "paraphrase",
+          "language": "pt",
+          "proposed": "contradiction"
+        },
+        {
+          "baseline": "entailment",
+          "gold": "neutral",
+          "id": "oficina_fantoches:0:own:4",
+          "kind": "uncertain",
+          "language": "pt",
+          "proposed": "neutral"
+        },
+        {
+          "baseline": "entailment",
+          "gold": "neutral",
+          "id": "oficina_fantoches:0:own:5",
+          "kind": "other_property",
+          "language": "pt",
+          "proposed": "neutral"
+        },
+        {
+          "baseline": "contradiction",
+          "gold": "neutral",
+          "id": "oficina_fantoches:0:other:0",
+          "kind": "other_predicate",
+          "language": "pt",
+          "proposed": "neutral"
+        },
+        {
+          "baseline": "entailment",
+          "gold": "neutral",
+          "id": "oficina_fantoches:0:other:1",
+          "kind": "other_predicate",
+          "language": "pt",
+          "proposed": "neutral"
+        },
+        {
+          "baseline": "contradiction",
+          "gold": "neutral",
+          "id": "oficina_fantoches:0:other:2",
+          "kind": "other_predicate",
+          "language": "pt",
+          "proposed": "neutral"
+        },
+        {
+          "baseline": "contradiction",
+          "gold": "neutral",
+          "id": "oficina_fantoches:0:other:3",
+          "kind": "other_predicate",
+          "language": "pt",
+          "proposed": "neutral"
+        },
+        {
+          "baseline": "contradiction",
+          "gold": "entailment",
+          "id": "oficina_fantoches:1:own:0",
+          "kind": "exact",
+          "language": "pt",
+          "proposed": "entailment"
+        },
+        {
+          "baseline": "entailment",
+          "gold": "entailment",
+          "id": "oficina_fantoches:1:own:1",
+          "kind": "paraphrase",
+          "language": "pt",
+          "proposed": "entailment"
+        },
+        {
+          "baseline": "contradiction",
+          "gold": "contradiction",
+          "id": "oficina_fantoches:1:own:2",
+          "kind": "exact",
+          "language": "pt",
+          "proposed": "contradiction"
+        },
+        {
+          "baseline": "contradiction",
+          "gold": "contradiction",
+          "id": "oficina_fantoches:1:own:3",
+          "kind": "paraphrase",
+          "language": "pt",
+          "proposed": "contradiction"
+        },
+        {
+          "baseline": "entailment",
+          "gold": "neutral",
+          "id": "oficina_fantoches:1:own:4",
+          "kind": "uncertain",
+          "language": "pt",
+          "proposed": "neutral"
+        },
+        {
+          "baseline": "entailment",
+          "gold": "neutral",
+          "id": "oficina_fantoches:1:own:5",
+          "kind": "other_property",
+          "language": "pt",
+          "proposed": "neutral"
+        },
+        {
+          "baseline": "contradiction",
+          "gold": "neutral",
+          "id": "oficina_fantoches:1:other:0",
+          "kind": "other_predicate",
+          "language": "pt",
+          "proposed": "neutral"
+        },
+        {
+          "baseline": "contradiction",
+          "gold": "neutral",
+          "id": "oficina_fantoches:1:other:1",
+          "kind": "other_predicate",
+          "language": "pt",
+          "proposed": "neutral"
+        },
+        {
+          "baseline": "contradiction",
+          "gold": "neutral",
+          "id": "oficina_fantoches:1:other:2",
+          "kind": "other_predicate",
+          "language": "pt",
+          "proposed": "neutral"
+        },
+        {
+          "baseline": "entailment",
+          "gold": "neutral",
+          "id": "oficina_fantoches:1:other:3",
+          "kind": "other_predicate",
+          "language": "pt",
+          "proposed": "neutral"
+        },
+        {
+          "baseline": "contradiction",
+          "gold": "entailment",
+          "id": "sala_maquetes:0:own:0",
+          "kind": "exact",
+          "language": "pt",
+          "proposed": "entailment"
+        },
+        {
+          "baseline": "contradiction",
+          "gold": "entailment",
+          "id": "sala_maquetes:0:own:1",
+          "kind": "paraphrase",
+          "language": "pt",
+          "proposed": "entailment"
+        },
+        {
+          "baseline": "contradiction",
+          "gold": "contradiction",
+          "id": "sala_maquetes:0:own:2",
+          "kind": "exact",
+          "language": "pt",
+          "proposed": "contradiction"
+        },
+        {
+          "baseline": "entailment",
+          "gold": "contradiction",
+          "id": "sala_maquetes:0:own:3",
+          "kind": "paraphrase",
+          "language": "pt",
+          "proposed": "contradiction"
+        },
+        {
+          "baseline": "contradiction",
+          "gold": "neutral",
+          "id": "sala_maquetes:0:own:4",
+          "kind": "uncertain",
+          "language": "pt",
+          "proposed": "neutral"
+        },
+        {
+          "baseline": "neutral",
+          "gold": "neutral",
+          "id": "sala_maquetes:0:own:5",
+          "kind": "other_property",
+          "language": "pt",
+          "proposed": "neutral"
+        },
+        {
+          "baseline": "contradiction",
+          "gold": "neutral",
+          "id": "sala_maquetes:0:other:0",
+          "kind": "other_predicate",
+          "language": "pt",
+          "proposed": "neutral"
+        },
+        {
+          "baseline": "contradiction",
+          "gold": "neutral",
+          "id": "sala_maquetes:0:other:1",
+          "kind": "other_predicate",
+          "language": "pt",
+          "proposed": "neutral"
+        },
+        {
+          "baseline": "contradiction",
+          "gold": "neutral",
+          "id": "sala_maquetes:0:other:2",
+          "kind": "other_predicate",
+          "language": "pt",
+          "proposed": "neutral"
+        },
+        {
+          "baseline": "contradiction",
+          "gold": "neutral",
+          "id": "sala_maquetes:0:other:3",
+          "kind": "other_predicate",
+          "language": "pt",
+          "proposed": "neutral"
+        },
+        {
+          "baseline": "contradiction",
+          "gold": "entailment",
+          "id": "sala_maquetes:1:own:0",
+          "kind": "exact",
+          "language": "pt",
+          "proposed": "entailment"
+        },
+        {
+          "baseline": "entailment",
+          "gold": "entailment",
+          "id": "sala_maquetes:1:own:1",
+          "kind": "paraphrase",
+          "language": "pt",
+          "proposed": "entailment"
+        },
+        {
+          "baseline": "contradiction",
+          "gold": "contradiction",
+          "id": "sala_maquetes:1:own:2",
+          "kind": "exact",
+          "language": "pt",
+          "proposed": "contradiction"
+        },
+        {
+          "baseline": "entailment",
+          "gold": "contradiction",
+          "id": "sala_maquetes:1:own:3",
+          "kind": "paraphrase",
+          "language": "pt",
+          "proposed": "contradiction"
+        },
+        {
+          "baseline": "contradiction",
+          "gold": "neutral",
+          "id": "sala_maquetes:1:own:4",
+          "kind": "uncertain",
+          "language": "pt",
+          "proposed": "neutral"
+        },
+        {
+          "baseline": "entailment",
+          "gold": "neutral",
+          "id": "sala_maquetes:1:own:5",
+          "kind": "other_property",
+          "language": "pt",
+          "proposed": "neutral"
+        },
+        {
+          "baseline": "contradiction",
+          "gold": "neutral",
+          "id": "sala_maquetes:1:other:0",
+          "kind": "other_predicate",
+          "language": "pt",
+          "proposed": "neutral"
+        },
+        {
+          "baseline": "contradiction",
+          "gold": "neutral",
+          "id": "sala_maquetes:1:other:1",
+          "kind": "other_predicate",
+          "language": "pt",
+          "proposed": "neutral"
+        },
+        {
+          "baseline": "contradiction",
+          "gold": "neutral",
+          "id": "sala_maquetes:1:other:2",
+          "kind": "other_predicate",
+          "language": "pt",
+          "proposed": "neutral"
+        },
+        {
+          "baseline": "neutral",
+          "gold": "neutral",
+          "id": "sala_maquetes:1:other:3",
+          "kind": "other_predicate",
+          "language": "pt",
+          "proposed": "neutral"
+        }
+      ],
+      "paired": {
+        "new_neutral_decisive": 0,
+        "recovered": 93,
+        "regressed": 0
+      },
+      "proposed": {
+        "by_relation": {
+          "contradiction": {
+            "correct": 24,
+            "rows": 24
+          },
+          "entailment": {
+            "correct": 24,
+            "rows": 24
+          },
+          "neutral": {
+            "correct": 72,
+            "rows": 72
+          }
+        },
+        "conflict_groups": 12,
+        "conflict_pairs_complete": 12,
+        "correct": 120,
+        "neutral_decisive_errors": 0,
+        "rows": 120
+      }
+    },
+    "holdout": {
+      "auxiliary": {
+        "explicit_contradiction": {
+          "correct": 62,
+          "known": 80,
+          "trained": true
+        },
+        "irrelevance": {
+          "correct": 53,
+          "known": 80,
+          "trained": true
+        },
+        "observed": {
+          "correct": 76,
+          "known": 80,
+          "trained": true
+        },
+        "same_entity": {
+          "correct": 80,
+          "known": 80,
+          "trained": true
+        },
+        "same_predicate": {
+          "correct": 54,
+          "known": 80,
+          "trained": true
+        }
+      },
+      "baseline": {
+        "by_relation": {
+          "contradiction": {
+            "correct": 16,
+            "rows": 16
+          },
+          "entailment": {
+            "correct": 1,
+            "rows": 16
+          },
+          "neutral": {
+            "correct": 0,
+            "rows": 48
+          }
+        },
+        "conflict_groups": 8,
+        "conflict_pairs_complete": 1,
+        "correct": 17,
+        "neutral_decisive_errors": 48,
+        "rows": 80
+      },
+      "observations": [
+        {
+          "baseline": "contradiction",
+          "gold": "entailment",
+          "id": "music_stand:0:own:0",
+          "kind": "exact",
+          "language": "en",
+          "proposed": "entailment"
+        },
+        {
+          "baseline": "contradiction",
+          "gold": "entailment",
+          "id": "music_stand:0:own:1",
+          "kind": "paraphrase",
+          "language": "en",
+          "proposed": "contradiction"
+        },
+        {
+          "baseline": "contradiction",
+          "gold": "contradiction",
+          "id": "music_stand:0:own:2",
+          "kind": "exact",
+          "language": "en",
+          "proposed": "contradiction"
+        },
+        {
+          "baseline": "contradiction",
+          "gold": "contradiction",
+          "id": "music_stand:0:own:3",
+          "kind": "paraphrase",
+          "language": "en",
+          "proposed": "neutral"
+        },
+        {
+          "baseline": "contradiction",
+          "gold": "neutral",
+          "id": "music_stand:0:own:4",
+          "kind": "uncertain",
+          "language": "en",
+          "proposed": "neutral"
+        },
+        {
+          "baseline": "contradiction",
+          "gold": "neutral",
+          "id": "music_stand:0:own:5",
+          "kind": "other_property",
+          "language": "en",
+          "proposed": "neutral"
+        },
+        {
+          "baseline": "contradiction",
+          "gold": "neutral",
+          "id": "music_stand:0:other:0",
+          "kind": "other_predicate",
+          "language": "en",
+          "proposed": "neutral"
+        },
+        {
+          "baseline": "entailment",
+          "gold": "neutral",
+          "id": "music_stand:0:other:1",
+          "kind": "other_predicate",
+          "language": "en",
+          "proposed": "neutral"
+        },
+        {
+          "baseline": "contradiction",
+          "gold": "neutral",
+          "id": "music_stand:0:other:2",
+          "kind": "other_predicate",
+          "language": "en",
+          "proposed": "contradiction"
+        },
+        {
+          "baseline": "entailment",
+          "gold": "neutral",
+          "id": "music_stand:0:other:3",
+          "kind": "other_predicate",
+          "language": "en",
+          "proposed": "neutral"
+        },
+        {
+          "baseline": "contradiction",
+          "gold": "entailment",
+          "id": "music_stand:1:own:0",
+          "kind": "exact",
+          "language": "en",
+          "proposed": "entailment"
+        },
+        {
+          "baseline": "contradiction",
+          "gold": "entailment",
+          "id": "music_stand:1:own:1",
+          "kind": "paraphrase",
+          "language": "en",
+          "proposed": "neutral"
+        },
+        {
+          "baseline": "contradiction",
+          "gold": "contradiction",
+          "id": "music_stand:1:own:2",
+          "kind": "exact",
+          "language": "en",
+          "proposed": "contradiction"
+        },
+        {
+          "baseline": "contradiction",
+          "gold": "contradiction",
+          "id": "music_stand:1:own:3",
+          "kind": "paraphrase",
+          "language": "en",
+          "proposed": "neutral"
+        },
+        {
+          "baseline": "contradiction",
+          "gold": "neutral",
+          "id": "music_stand:1:own:4",
+          "kind": "uncertain",
+          "language": "en",
+          "proposed": "neutral"
+        },
+        {
+          "baseline": "contradiction",
+          "gold": "neutral",
+          "id": "music_stand:1:own:5",
+          "kind": "other_property",
+          "language": "en",
+          "proposed": "neutral"
+        },
+        {
+          "baseline": "contradiction",
+          "gold": "neutral",
+          "id": "music_stand:1:other:0",
+          "kind": "other_predicate",
+          "language": "en",
+          "proposed": "contradiction"
+        },
+        {
+          "baseline": "contradiction",
+          "gold": "neutral",
+          "id": "music_stand:1:other:1",
+          "kind": "other_predicate",
+          "language": "en",
+          "proposed": "contradiction"
+        },
+        {
+          "baseline": "contradiction",
+          "gold": "neutral",
+          "id": "music_stand:1:other:2",
+          "kind": "other_predicate",
+          "language": "en",
+          "proposed": "contradiction"
+        },
+        {
+          "baseline": "contradiction",
+          "gold": "neutral",
+          "id": "music_stand:1:other:3",
+          "kind": "other_predicate",
+          "language": "en",
+          "proposed": "neutral"
+        },
+        {
+          "baseline": "contradiction",
+          "gold": "entailment",
+          "id": "stencil:0:own:0",
+          "kind": "exact",
+          "language": "en",
+          "proposed": "entailment"
+        },
+        {
+          "baseline": "contradiction",
+          "gold": "entailment",
+          "id": "stencil:0:own:1",
+          "kind": "paraphrase",
+          "language": "en",
+          "proposed": "neutral"
+        },
+        {
+          "baseline": "contradiction",
+          "gold": "contradiction",
+          "id": "stencil:0:own:2",
+          "kind": "exact",
+          "language": "en",
+          "proposed": "contradiction"
+        },
+        {
+          "baseline": "contradiction",
+          "gold": "contradiction",
+          "id": "stencil:0:own:3",
+          "kind": "paraphrase",
+          "language": "en",
+          "proposed": "neutral"
+        },
+        {
+          "baseline": "contradiction",
+          "gold": "neutral",
+          "id": "stencil:0:own:4",
+          "kind": "uncertain",
+          "language": "en",
+          "proposed": "neutral"
+        },
+        {
+          "baseline": "contradiction",
+          "gold": "neutral",
+          "id": "stencil:0:own:5",
+          "kind": "other_property",
+          "language": "en",
+          "proposed": "neutral"
+        },
+        {
+          "baseline": "contradiction",
+          "gold": "neutral",
+          "id": "stencil:0:other:0",
+          "kind": "other_predicate",
+          "language": "en",
+          "proposed": "neutral"
+        },
+        {
+          "baseline": "contradiction",
+          "gold": "neutral",
+          "id": "stencil:0:other:1",
+          "kind": "other_predicate",
+          "language": "en",
+          "proposed": "contradiction"
+        },
+        {
+          "baseline": "contradiction",
+          "gold": "neutral",
+          "id": "stencil:0:other:2",
+          "kind": "other_predicate",
+          "language": "en",
+          "proposed": "contradiction"
+        },
+        {
+          "baseline": "contradiction",
+          "gold": "neutral",
+          "id": "stencil:0:other:3",
+          "kind": "other_predicate",
+          "language": "en",
+          "proposed": "contradiction"
+        },
+        {
+          "baseline": "contradiction",
+          "gold": "entailment",
+          "id": "stencil:1:own:0",
+          "kind": "exact",
+          "language": "en",
+          "proposed": "entailment"
+        },
+        {
+          "baseline": "contradiction",
+          "gold": "entailment",
+          "id": "stencil:1:own:1",
+          "kind": "paraphrase",
+          "language": "en",
+          "proposed": "contradiction"
+        },
+        {
+          "baseline": "contradiction",
+          "gold": "contradiction",
+          "id": "stencil:1:own:2",
+          "kind": "exact",
+          "language": "en",
+          "proposed": "contradiction"
+        },
+        {
+          "baseline": "contradiction",
+          "gold": "contradiction",
+          "id": "stencil:1:own:3",
+          "kind": "paraphrase",
+          "language": "en",
+          "proposed": "neutral"
+        },
+        {
+          "baseline": "contradiction",
+          "gold": "neutral",
+          "id": "stencil:1:own:4",
+          "kind": "uncertain",
+          "language": "en",
+          "proposed": "neutral"
+        },
+        {
+          "baseline": "contradiction",
+          "gold": "neutral",
+          "id": "stencil:1:own:5",
+          "kind": "other_property",
+          "language": "en",
+          "proposed": "neutral"
+        },
+        {
+          "baseline": "contradiction",
+          "gold": "neutral",
+          "id": "stencil:1:other:0",
+          "kind": "other_predicate",
+          "language": "en",
+          "proposed": "contradiction"
+        },
+        {
+          "baseline": "contradiction",
+          "gold": "neutral",
+          "id": "stencil:1:other:1",
+          "kind": "other_predicate",
+          "language": "en",
+          "proposed": "neutral"
+        },
+        {
+          "baseline": "contradiction",
+          "gold": "neutral",
+          "id": "stencil:1:other:2",
+          "kind": "other_predicate",
+          "language": "en",
+          "proposed": "contradiction"
+        },
+        {
+          "baseline": "contradiction",
+          "gold": "neutral",
+          "id": "stencil:1:other:3",
+          "kind": "other_predicate",
+          "language": "en",
+          "proposed": "neutral"
+        },
+        {
+          "baseline": "contradiction",
+          "gold": "entailment",
+          "id": "estojo_desenho:0:own:0",
+          "kind": "exact",
+          "language": "pt",
+          "proposed": "entailment"
+        },
+        {
+          "baseline": "entailment",
+          "gold": "entailment",
+          "id": "estojo_desenho:0:own:1",
+          "kind": "paraphrase",
+          "language": "pt",
+          "proposed": "contradiction"
+        },
+        {
+          "baseline": "contradiction",
+          "gold": "contradiction",
+          "id": "estojo_desenho:0:own:2",
+          "kind": "exact",
+          "language": "pt",
+          "proposed": "contradiction"
+        },
+        {
+          "baseline": "contradiction",
+          "gold": "contradiction",
+          "id": "estojo_desenho:0:own:3",
+          "kind": "paraphrase",
+          "language": "pt",
+          "proposed": "neutral"
+        },
+        {
+          "baseline": "contradiction",
+          "gold": "neutral",
+          "id": "estojo_desenho:0:own:4",
+          "kind": "uncertain",
+          "language": "pt",
+          "proposed": "neutral"
+        },
+        {
+          "baseline": "contradiction",
+          "gold": "neutral",
+          "id": "estojo_desenho:0:own:5",
+          "kind": "other_property",
+          "language": "pt",
+          "proposed": "neutral"
+        },
+        {
+          "baseline": "contradiction",
+          "gold": "neutral",
+          "id": "estojo_desenho:0:other:0",
+          "kind": "other_predicate",
+          "language": "pt",
+          "proposed": "contradiction"
+        },
+        {
+          "baseline": "entailment",
+          "gold": "neutral",
+          "id": "estojo_desenho:0:other:1",
+          "kind": "other_predicate",
+          "language": "pt",
+          "proposed": "neutral"
+        },
+        {
+          "baseline": "contradiction",
+          "gold": "neutral",
+          "id": "estojo_desenho:0:other:2",
+          "kind": "other_predicate",
+          "language": "pt",
+          "proposed": "contradiction"
+        },
+        {
+          "baseline": "contradiction",
+          "gold": "neutral",
+          "id": "estojo_desenho:0:other:3",
+          "kind": "other_predicate",
+          "language": "pt",
+          "proposed": "neutral"
+        },
+        {
+          "baseline": "contradiction",
+          "gold": "entailment",
+          "id": "estojo_desenho:1:own:0",
+          "kind": "exact",
+          "language": "pt",
+          "proposed": "entailment"
+        },
+        {
+          "baseline": "contradiction",
+          "gold": "entailment",
+          "id": "estojo_desenho:1:own:1",
+          "kind": "paraphrase",
+          "language": "pt",
+          "proposed": "neutral"
+        },
+        {
+          "baseline": "contradiction",
+          "gold": "contradiction",
+          "id": "estojo_desenho:1:own:2",
+          "kind": "exact",
+          "language": "pt",
+          "proposed": "contradiction"
+        },
+        {
+          "baseline": "contradiction",
+          "gold": "contradiction",
+          "id": "estojo_desenho:1:own:3",
+          "kind": "paraphrase",
+          "language": "pt",
+          "proposed": "neutral"
+        },
+        {
+          "baseline": "entailment",
+          "gold": "neutral",
+          "id": "estojo_desenho:1:own:4",
+          "kind": "uncertain",
+          "language": "pt",
+          "proposed": "neutral"
+        },
+        {
+          "baseline": "contradiction",
+          "gold": "neutral",
+          "id": "estojo_desenho:1:own:5",
+          "kind": "other_property",
+          "language": "pt",
+          "proposed": "neutral"
+        },
+        {
+          "baseline": "contradiction",
+          "gold": "neutral",
+          "id": "estojo_desenho:1:other:0",
+          "kind": "other_predicate",
+          "language": "pt",
+          "proposed": "neutral"
+        },
+        {
+          "baseline": "entailment",
+          "gold": "neutral",
+          "id": "estojo_desenho:1:other:1",
+          "kind": "other_predicate",
+          "language": "pt",
+          "proposed": "contradiction"
+        },
+        {
+          "baseline": "contradiction",
+          "gold": "neutral",
+          "id": "estojo_desenho:1:other:2",
+          "kind": "other_predicate",
+          "language": "pt",
+          "proposed": "neutral"
+        },
+        {
+          "baseline": "contradiction",
+          "gold": "neutral",
+          "id": "estojo_desenho:1:other:3",
+          "kind": "other_predicate",
+          "language": "pt",
+          "proposed": "neutral"
+        },
+        {
+          "baseline": "contradiction",
+          "gold": "entailment",
+          "id": "painel_cenografia:0:own:0",
+          "kind": "exact",
+          "language": "pt",
+          "proposed": "entailment"
+        },
+        {
+          "baseline": "contradiction",
+          "gold": "entailment",
+          "id": "painel_cenografia:0:own:1",
+          "kind": "paraphrase",
+          "language": "pt",
+          "proposed": "neutral"
+        },
+        {
+          "baseline": "contradiction",
+          "gold": "contradiction",
+          "id": "painel_cenografia:0:own:2",
+          "kind": "exact",
+          "language": "pt",
+          "proposed": "contradiction"
+        },
+        {
+          "baseline": "contradiction",
+          "gold": "contradiction",
+          "id": "painel_cenografia:0:own:3",
+          "kind": "paraphrase",
+          "language": "pt",
+          "proposed": "contradiction"
+        },
+        {
+          "baseline": "contradiction",
+          "gold": "neutral",
+          "id": "painel_cenografia:0:own:4",
+          "kind": "uncertain",
+          "language": "pt",
+          "proposed": "neutral"
+        },
+        {
+          "baseline": "contradiction",
+          "gold": "neutral",
+          "id": "painel_cenografia:0:own:5",
+          "kind": "other_property",
+          "language": "pt",
+          "proposed": "neutral"
+        },
+        {
+          "baseline": "contradiction",
+          "gold": "neutral",
+          "id": "painel_cenografia:0:other:0",
+          "kind": "other_predicate",
+          "language": "pt",
+          "proposed": "neutral"
+        },
+        {
+          "baseline": "contradiction",
+          "gold": "neutral",
+          "id": "painel_cenografia:0:other:1",
+          "kind": "other_predicate",
+          "language": "pt",
+          "proposed": "neutral"
+        },
+        {
+          "baseline": "contradiction",
+          "gold": "neutral",
+          "id": "painel_cenografia:0:other:2",
+          "kind": "other_predicate",
+          "language": "pt",
+          "proposed": "neutral"
+        },
+        {
+          "baseline": "contradiction",
+          "gold": "neutral",
+          "id": "painel_cenografia:0:other:3",
+          "kind": "other_predicate",
+          "language": "pt",
+          "proposed": "neutral"
+        },
+        {
+          "baseline": "contradiction",
+          "gold": "entailment",
+          "id": "painel_cenografia:1:own:0",
+          "kind": "exact",
+          "language": "pt",
+          "proposed": "entailment"
+        },
+        {
+          "baseline": "contradiction",
+          "gold": "entailment",
+          "id": "painel_cenografia:1:own:1",
+          "kind": "paraphrase",
+          "language": "pt",
+          "proposed": "entailment"
+        },
+        {
+          "baseline": "contradiction",
+          "gold": "contradiction",
+          "id": "painel_cenografia:1:own:2",
+          "kind": "exact",
+          "language": "pt",
+          "proposed": "contradiction"
+        },
+        {
+          "baseline": "contradiction",
+          "gold": "contradiction",
+          "id": "painel_cenografia:1:own:3",
+          "kind": "paraphrase",
+          "language": "pt",
+          "proposed": "contradiction"
+        },
+        {
+          "baseline": "contradiction",
+          "gold": "neutral",
+          "id": "painel_cenografia:1:own:4",
+          "kind": "uncertain",
+          "language": "pt",
+          "proposed": "neutral"
+        },
+        {
+          "baseline": "contradiction",
+          "gold": "neutral",
+          "id": "painel_cenografia:1:own:5",
+          "kind": "other_property",
+          "language": "pt",
+          "proposed": "neutral"
+        },
+        {
+          "baseline": "contradiction",
+          "gold": "neutral",
+          "id": "painel_cenografia:1:other:0",
+          "kind": "other_predicate",
+          "language": "pt",
+          "proposed": "neutral"
+        },
+        {
+          "baseline": "contradiction",
+          "gold": "neutral",
+          "id": "painel_cenografia:1:other:1",
+          "kind": "other_predicate",
+          "language": "pt",
+          "proposed": "neutral"
+        },
+        {
+          "baseline": "contradiction",
+          "gold": "neutral",
+          "id": "painel_cenografia:1:other:2",
+          "kind": "other_predicate",
+          "language": "pt",
+          "proposed": "neutral"
+        },
+        {
+          "baseline": "contradiction",
+          "gold": "neutral",
+          "id": "painel_cenografia:1:other:3",
+          "kind": "other_predicate",
+          "language": "pt",
+          "proposed": "contradiction"
+        }
+      ],
+      "paired": {
+        "new_neutral_decisive": 0,
+        "recovered": 44,
+        "regressed": 7
+      },
+      "proposed": {
+        "by_relation": {
+          "contradiction": {
+            "correct": 10,
+            "rows": 16
+          },
+          "entailment": {
+            "correct": 9,
+            "rows": 16
+          },
+          "neutral": {
+            "correct": 35,
+            "rows": 48
+          }
+        },
+        "conflict_groups": 8,
+        "conflict_pairs_complete": 1,
+        "correct": 54,
+        "neutral_decisive_errors": 13,
+        "rows": 80
+      }
+    }
+  },
+  "seed": 104,
+  "source_snapshot_sha256": "d4cace56ad3c1c9afff65884cd8a4a3a05e7934f5e4f133c46c4d60dbe26ebf5",
+  "steps": 240,
+  "trainer_sha256": "7093f83aa8cae1963a76edd5e44a8040ec599660836aaafe99b3a0614b23bde4"
+}

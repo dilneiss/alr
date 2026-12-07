@@ -18,7 +18,7 @@ use axum::{
     extract::State,
     http::{HeaderMap, StatusCode},
     response::{IntoResponse, Response},
-    Json,
+    Extension, Json,
 };
 use serde_json::{json, Value};
 use std::sync::Arc;
@@ -29,6 +29,7 @@ const PROTOCOL_VERSION: &str = "2024-11-05";
 pub async fn rpc_endpoint(
     State(state): State<Arc<AppState>>,
     headers: HeaderMap,
+    Extension(cpu): Extension<crate::security::CpuAdmission>,
     body: Bytes,
 ) -> Response {
     let principal = match state.auth.authenticate(&headers) {
@@ -77,7 +78,17 @@ pub async fn rpc_endpoint(
         return StatusCode::ACCEPTED.into_response();
     }
 
-    let outcome = dispatch(&state, &principal, &method, &params);
+    let outcome = if inference_tool(&method, &params) {
+        match cpu
+            .run(move || dispatch(&state, &principal, &method, &params))
+            .await
+        {
+            Ok(result) => result,
+            Err(error) => return crate::rest::ApiError::from(error).into_response(),
+        }
+    } else {
+        dispatch(&state, &principal, &method, &params)
+    };
     match outcome {
         Ok(result) => Json(json!({
             "jsonrpc": JSONRPC_VERSION,
@@ -92,6 +103,23 @@ pub async fn rpc_endpoint(
         }))
         .into_response(),
     }
+}
+
+// Explicit allowlist: never detach a governance mutation on HTTP timeout.
+fn inference_tool(method: &str, params: &Value) -> bool {
+    method == "tools/call"
+        && matches!(
+            params.get("name").and_then(Value::as_str),
+            Some(
+                "alr.decisions.evaluate"
+                    | "alr.decide"
+                    | "alr.skills.decide"
+                    | "alr.artifact.decide"
+                    | "alr.dynamic.choice"
+                    | "alr.dynamic.noul"
+                    | "alr.dynamic.score"
+            )
+        )
 }
 
 struct RpcError {

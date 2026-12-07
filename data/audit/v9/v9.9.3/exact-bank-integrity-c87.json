@@ -1,0 +1,46 @@
+{
+  "development_only": true,
+  "formal_qualification": false,
+  "promotion_eligible": false,
+  "source_snapshot_sha256": "b8203d5fb6d3b4cc619deae3d90b64b72433a8452ff823873904c8cef67004ff",
+  "base_sha256": "5dd2ca84c7b233aa6578b025c9259869f7e79391ce3236106a07fc9e56e261c8",
+  "checks": {
+    "models_no_default": 235,
+    "serving_library": 65,
+    "cpu_admission_integration": 1,
+    "restore_consistency": 16,
+    "semantic_runtime": 4,
+    "capability_governance": 4,
+    "v9_7_continual": 1,
+    "v9_8_continual_security": 6,
+    "python": 180,
+    "rust_total": 332,
+    "new_rust_tests": 1,
+    "extended_rust_tests": 1,
+    "strict_models_serving_clippy": true,
+    "fmt": true,
+    "diff_check": true
+  },
+  "modified_sources": [
+    {
+      "path": "crates/alr-models/Cargo.toml",
+      "sha256": "4fb56fc8f15f1127a31f3e76c4c79682e2f8f5930ba2a1ba622edcb130530718"
+    },
+    {
+      "path": "crates/alr-models/src/continual_semantic.rs",
+      "sha256": "e0ebffaae62214736f45d9065d162adf954e64a0c9f82e758b2f883edc5d7f76"
+    },
+    {
+      "path": "crates/alr-serving/src/learning.rs",
+      "sha256": "dd296cb0e3fa769fd991ab137d83349ec4cde59475e2497d16befe79b464f1f0"
+    }
+  ],
+  "decision": "RETAIN_C87_EXACT_BANK_DIGEST_AND_PINNED_CRITERIA_KEEP_FROZEN_MODEL",
+  "limitations": [
+    "V1 banks remain readable with their original digest but cannot validate, promote, restore previous active or perform governed adaptation. Recompile and independently validate new V2 banks; no silent migration.",
+    "V2 exact content/state digest binds numeric fields but is not external authentication; full-state attacker capable of resealing remains outside checksum guarantee. Scorer configuration itself not separately bound here.",
+    "Trusted validation datasets must now contain complete unique criteria; identical repeated headers permitted, conflicts rejected, request criteria if supplied must match. Headerless datasets need independently approved replacement.",
+    "No independent performance, replay-equivalence or semantic-quality benchmark in this round. Full workspace after C85-C87 and release HTTP overhead pending.",
+    "No D06/D07, publisher approval or formal 32-gate qualification."
+  ]
+}

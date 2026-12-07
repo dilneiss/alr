@@ -1,0 +1,228 @@
+{
+  "development_only": true,
+  "formal_qualification": false,
+  "promotion_eligible": false,
+  "profile": "release",
+  "binary_sha256": "c2c4d3023fd834a651fbbec53c2b9be452aafe68d376cab8642c3b800f26b143",
+  "binary_bytes": 12378624,
+  "source_snapshot_sha256": "8055cb85b09163e179bca4c95553f364bc87c6ff0dfbbb1391b1009b9c3621c9",
+  "script_sha256": "d925a34f20306d25e198231abe2a057190c89a64e487452b7298b514d28ab321",
+  "workload_sha256": "d4241f54b5c548b57cc0547d56dcdf35ba89f9acbc40902d20620b8af665115a",
+  "host": "Windows-10-10.0.26300-SP0",
+  "logical_cpus": 20,
+  "startup_ms": 539.9089000420645,
+  "idle_rss_bytes": 7950336,
+  "peak_working_set_bytes": 13049856,
+  "rows": [
+    {
+      "capability": "choice",
+      "transport": "rest",
+      "concurrency": 1,
+      "verified": 160,
+      "rps_including_validation": 691.7348493737355,
+      "p50_ms": 1.0294,
+      "p95_ms": 1.8512,
+      "p99_ms": 2.4209,
+      "rss_bytes": 8904704
+    },
+    {
+      "capability": "choice",
+      "transport": "rest",
+      "concurrency": 8,
+      "verified": 160,
+      "rps_including_validation": 2003.403282051149,
+      "p50_ms": 2.8856,
+      "p95_ms": 5.3129,
+      "p99_ms": 11.4793,
+      "rss_bytes": 10178560
+    },
+    {
+      "capability": "choice",
+      "transport": "rest",
+      "concurrency": 32,
+      "verified": 160,
+      "rps_including_validation": 1715.9023394287995,
+      "p50_ms": 6.6477,
+      "p95_ms": 17.5244,
+      "p99_ms": 25.3021,
+      "rss_bytes": 10731520
+    },
+    {
+      "capability": "choice",
+      "transport": "mcp",
+      "concurrency": 1,
+      "verified": 160,
+      "rps_including_validation": 798.9701272909786,
+      "p50_ms": 0.975,
+      "p95_ms": 1.5202,
+      "p99_ms": 2.1886,
+      "rss_bytes": 10473472
+    },
+    {
+      "capability": "choice",
+      "transport": "mcp",
+      "concurrency": 8,
+      "verified": 160,
+      "rps_including_validation": 1873.915911102672,
+      "p50_ms": 2.4894,
+      "p95_ms": 6.1931,
+      "p99_ms": 25.2676,
+      "rss_bytes": 10260480
+    },
+    {
+      "capability": "choice",
+      "transport": "mcp",
+      "concurrency": 32,
+      "verified": 160,
+      "rps_including_validation": 1756.0669380044992,
+      "p50_ms": 5.3177,
+      "p95_ms": 20.6739,
+      "p99_ms": 27.4432,
+      "rss_bytes": 10903552
+    },
+    {
+      "capability": "noul",
+      "transport": "rest",
+      "concurrency": 1,
+      "verified": 160,
+      "rps_including_validation": 1071.7151595593477,
+      "p50_ms": 0.5351,
+      "p95_ms": 1.3946,
+      "p99_ms": 1.5899,
+      "rss_bytes": 11251712
+    },
+    {
+      "capability": "noul",
+      "transport": "rest",
+      "concurrency": 8,
+      "verified": 160,
+      "rps_including_validation": 1744.9285298353927,
+      "p50_ms": 3.2802,
+      "p95_ms": 6.8377,
+      "p99_ms": 12.4506,
+      "rss_bytes": 11210752
+    },
+    {
+      "capability": "noul",
+      "transport": "rest",
+      "concurrency": 32,
+      "verified": 160,
+      "rps_including_validation": 1409.6531284011928,
+      "p50_ms": 8.0435,
+      "p95_ms": 26.927,
+      "p99_ms": 35.5781,
+      "rss_bytes": 11448320
+    },
+    {
+      "capability": "noul",
+      "transport": "mcp",
+      "concurrency": 1,
+      "verified": 160,
+      "rps_including_validation": 964.8632973777372,
+      "p50_ms": 0.7017,
+      "p95_ms": 1.5985,
+      "p99_ms": 1.9323,
+      "rss_bytes": 11304960
+    },
+    {
+      "capability": "noul",
+      "transport": "mcp",
+      "concurrency": 8,
+      "verified": 160,
+      "rps_including_validation": 2643.2605929301762,
+      "p50_ms": 2.5195,
+      "p95_ms": 4.5166,
+      "p99_ms": 5.8411,
+      "rss_bytes": 11104256
+    },
+    {
+      "capability": "noul",
+      "transport": "mcp",
+      "concurrency": 32,
+      "verified": 160,
+      "rps_including_validation": 2235.814106108801,
+      "p50_ms": 4.2481,
+      "p95_ms": 14.6813,
+      "p99_ms": 21.8406,
+      "rss_bytes": 11124736
+    },
+    {
+      "capability": "score",
+      "transport": "rest",
+      "concurrency": 1,
+      "verified": 160,
+      "rps_including_validation": 1189.905142193795,
+      "p50_ms": 0.6027,
+      "p95_ms": 0.7412,
+      "p99_ms": 0.9856,
+      "rss_bytes": 11468800
+    },
+    {
+      "capability": "score",
+      "transport": "rest",
+      "concurrency": 8,
+      "verified": 160,
+      "rps_including_validation": 2696.4171347791867,
+      "p50_ms": 2.3481,
+      "p95_ms": 4.7155,
+      "p99_ms": 6.6014,
+      "rss_bytes": 11329536
+    },
+    {
+      "capability": "score",
+      "transport": "rest",
+      "concurrency": 32,
+      "verified": 160,
+      "rps_including_validation": 2089.045568580625,
+      "p50_ms": 3.8305,
+      "p95_ms": 14.5198,
+      "p99_ms": 30.0328,
+      "rss_bytes": 11485184
+    },
+    {
+      "capability": "score",
+      "transport": "mcp",
+      "concurrency": 1,
+      "verified": 160,
+      "rps_including_validation": 1280.8576628572548,
+      "p50_ms": 0.6429,
+      "p95_ms": 0.7787,
+      "p99_ms": 1.1035,
+      "rss_bytes": 11661312
+    },
+    {
+      "capability": "score",
+      "transport": "mcp",
+      "concurrency": 8,
+      "verified": 160,
+      "rps_including_validation": 2087.132569400044,
+      "p50_ms": 2.5288,
+      "p95_ms": 5.2495,
+      "p99_ms": 12.5413,
+      "rss_bytes": 11427840
+    },
+    {
+      "capability": "score",
+      "transport": "mcp",
+      "concurrency": 32,
+      "verified": 160,
+      "rps_including_validation": 2177.0514318995583,
+      "p50_ms": 4.1932,
+      "p95_ms": 11.1339,
+      "p99_ms": 17.5983,
+      "rss_bytes": 11673600
+    }
+  ],
+  "reference_digests": {
+    "choice": "c0b14ee807638490d24ce0b86a7c5e6cc98179144cb530e41b48ed1aa07b439b",
+    "noul": "87d26b9d28256d756bb9184a5a6578b195d25f8641c325eaf9782112937769b8",
+    "score": "a09118a945dec221f1991f56b20acd183153399301bdd63da0d3c86377c32af8"
+  },
+  "total_verified": 2880,
+  "limitations": [
+    "Loopback on one host, repeated authored requests, warm fallback only.",
+    "No learned artifact or semantic capability activated; no accuracy gate credit.",
+    "Latency includes transport and response read; throughput includes strict validation.",
+    "A failed assertion aborts without a success report; not a long-duration load test."
+  ]
+}

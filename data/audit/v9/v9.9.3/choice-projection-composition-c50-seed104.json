@@ -1,0 +1,18 @@
+{
+  "development_only": true,
+  "formal_qualification": false,
+  "promotion_eligible": false,
+  "base_sha256": "5dd2ca84c7b233aa6578b025c9259869f7e79391ce3236106a07fc9e56e261c8",
+  "donor_sha256": "e4c0f5de286ec59b44eec0a16e770cb908ef7b13938233782244e7a0a06e997d",
+  "candidate_sha256": "f2ad5301b41db48130e8180f0ad2a55f36285d3b8b9da52283107cd7b1cc1fc4",
+  "artifact": "data/models/v9_9_3/v99_3_choice_projection_seed104.alrsr1",
+  "base_bytes": 9670857,
+  "artifact_bytes": 9818396,
+  "container_version": 3,
+  "section_flag": 1073741824,
+  "limitations": [
+    "Choice-only rank cosine; legacy cosine acceptance features preserved, but candidate identity and probability-dependent acceptance features can change.",
+    "All Choice callers use the same specialist; no dataset-specific routing.",
+    "C49 donor is reused without new fitting."
+  ]
+}

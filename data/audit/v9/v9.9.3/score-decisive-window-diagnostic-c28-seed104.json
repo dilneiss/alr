@@ -1,0 +1,931 @@
+{
+  "development_only": true,
+  "formal_qualification": false,
+  "diagnostic_only": true,
+  "window_report_sha256": "09a121eb0f455214660303b1f9b1cea5328dc67dcfec151675dd7c270daa8cc0",
+  "control_sha256": "c24480afe537a8bf679554f5a1482a07aca229c644403c767ca3848a7b9127ec",
+  "candidate_sha256": "2e08fffa880bc6f01f58b019cfb8d7aef7dc6b0d63251386bf41f03252d0c7f7",
+  "summary": {
+    "questions": 48,
+    "all_decisive_retrieved": 48,
+    "any_decisive_retrieved": 48,
+    "any_decisive_correct_modal": 23,
+    "gold_selected_mean_modal_correct": 23,
+    "gold_selected_mean_coverage": 48,
+    "any_document_correct_modal": 36,
+    "joined_modal_correct": 21
+  },
+  "by_family": {
+    "maturity": {
+      "questions": 12,
+      "all_decisive_retrieved": 12,
+      "any_decisive_retrieved": 12,
+      "any_decisive_correct_modal": 5,
+      "gold_selected_mean_modal_correct": 5,
+      "gold_selected_mean_coverage": 12,
+      "any_document_correct_modal": 12,
+      "joined_modal_correct": 5
+    },
+    "risco": {
+      "questions": 12,
+      "all_decisive_retrieved": 12,
+      "any_decisive_retrieved": 12,
+      "any_decisive_correct_modal": 7,
+      "gold_selected_mean_modal_correct": 7,
+      "gold_selected_mean_coverage": 12,
+      "any_document_correct_modal": 9,
+      "joined_modal_correct": 9
+    },
+    "risk": {
+      "questions": 12,
+      "all_decisive_retrieved": 12,
+      "any_decisive_retrieved": 12,
+      "any_decisive_correct_modal": 6,
+      "gold_selected_mean_modal_correct": 6,
+      "gold_selected_mean_coverage": 12,
+      "any_document_correct_modal": 7,
+      "joined_modal_correct": 5
+    },
+    "urgency": {
+      "questions": 12,
+      "all_decisive_retrieved": 12,
+      "any_decisive_retrieved": 12,
+      "any_decisive_correct_modal": 5,
+      "gold_selected_mean_modal_correct": 5,
+      "gold_selected_mean_coverage": 12,
+      "any_document_correct_modal": 8,
+      "joined_modal_correct": 2
+    }
+  },
+  "observations": [
+    {
+      "id": "v99_vendor_000/maturity",
+      "family": "maturity",
+      "gold": 2,
+      "decisive_ids": [
+        "ev_attestation"
+      ],
+      "retrieved_decisive_ids": [
+        "ev_attestation"
+      ],
+      "all_decisive_retrieved": true,
+      "decisive_accepted_windows": 1,
+      "any_decisive_correct_modal": true,
+      "gold_selected_mean_modal": 2,
+      "gold_selected_mean_expected": 1.999977954674496,
+      "any_document_correct_modal": true,
+      "joined_modal": 2
+    },
+    {
+      "id": "v99_vendor_001/maturity",
+      "family": "maturity",
+      "gold": 0,
+      "decisive_ids": [
+        "ev_attestation"
+      ],
+      "retrieved_decisive_ids": [
+        "ev_attestation"
+      ],
+      "all_decisive_retrieved": true,
+      "decisive_accepted_windows": 1,
+      "any_decisive_correct_modal": false,
+      "gold_selected_mean_modal": 2,
+      "gold_selected_mean_expected": 1.9999240153672624,
+      "any_document_correct_modal": true,
+      "joined_modal": 2
+    },
+    {
+      "id": "v99_vendor_002/maturity",
+      "family": "maturity",
+      "gold": 3,
+      "decisive_ids": [
+        "ev_attestation"
+      ],
+      "retrieved_decisive_ids": [
+        "ev_attestation"
+      ],
+      "all_decisive_retrieved": true,
+      "decisive_accepted_windows": 1,
+      "any_decisive_correct_modal": false,
+      "gold_selected_mean_modal": 2,
+      "gold_selected_mean_expected": 1.9999875318449338,
+      "any_document_correct_modal": true,
+      "joined_modal": 2
+    },
+    {
+      "id": "v99_vendor_003/maturity",
+      "family": "maturity",
+      "gold": 2,
+      "decisive_ids": [
+        "ev_attestation"
+      ],
+      "retrieved_decisive_ids": [
+        "ev_attestation"
+      ],
+      "all_decisive_retrieved": true,
+      "decisive_accepted_windows": 1,
+      "any_decisive_correct_modal": true,
+      "gold_selected_mean_modal": 2,
+      "gold_selected_mean_expected": 2.000554653801131,
+      "any_document_correct_modal": true,
+      "joined_modal": 2
+    },
+    {
+      "id": "v99_vendor_004/maturity",
+      "family": "maturity",
+      "gold": 3,
+      "decisive_ids": [
+        "ev_attestation"
+      ],
+      "retrieved_decisive_ids": [
+        "ev_attestation"
+      ],
+      "all_decisive_retrieved": true,
+      "decisive_accepted_windows": 1,
+      "any_decisive_correct_modal": false,
+      "gold_selected_mean_modal": 2,
+      "gold_selected_mean_expected": 1.9999676089999623,
+      "any_document_correct_modal": true,
+      "joined_modal": 2
+    },
+    {
+      "id": "v99_vendor_005/maturity",
+      "family": "maturity",
+      "gold": 0,
+      "decisive_ids": [
+        "ev_attestation"
+      ],
+      "retrieved_decisive_ids": [
+        "ev_attestation"
+      ],
+      "all_decisive_retrieved": true,
+      "decisive_accepted_windows": 1,
+      "any_decisive_correct_modal": false,
+      "gold_selected_mean_modal": 2,
+      "gold_selected_mean_expected": 1.9999458692335208,
+      "any_document_correct_modal": true,
+      "joined_modal": 2
+    },
+    {
+      "id": "v99_vendor_006/maturity",
+      "family": "maturity",
+      "gold": 2,
+      "decisive_ids": [
+        "ev_attestation"
+      ],
+      "retrieved_decisive_ids": [
+        "ev_attestation"
+      ],
+      "all_decisive_retrieved": true,
+      "decisive_accepted_windows": 1,
+      "any_decisive_correct_modal": true,
+      "gold_selected_mean_modal": 2,
+      "gold_selected_mean_expected": 1.9999712897356998,
+      "any_document_correct_modal": true,
+      "joined_modal": 2
+    },
+    {
+      "id": "v99_vendor_007/maturity",
+      "family": "maturity",
+      "gold": 2,
+      "decisive_ids": [
+        "ev_attestation"
+      ],
+      "retrieved_decisive_ids": [
+        "ev_attestation"
+      ],
+      "all_decisive_retrieved": true,
+      "decisive_accepted_windows": 1,
+      "any_decisive_correct_modal": true,
+      "gold_selected_mean_modal": 2,
+      "gold_selected_mean_expected": 1.9999556929209188,
+      "any_document_correct_modal": true,
+      "joined_modal": 2
+    },
+    {
+      "id": "v99_vendor_008/maturity",
+      "family": "maturity",
+      "gold": 3,
+      "decisive_ids": [
+        "ev_attestation"
+      ],
+      "retrieved_decisive_ids": [
+        "ev_attestation"
+      ],
+      "all_decisive_retrieved": true,
+      "decisive_accepted_windows": 1,
+      "any_decisive_correct_modal": false,
+      "gold_selected_mean_modal": 2,
+      "gold_selected_mean_expected": 1.9999660349501291,
+      "any_document_correct_modal": true,
+      "joined_modal": 2
+    },
+    {
+      "id": "v99_vendor_009/maturity",
+      "family": "maturity",
+      "gold": 0,
+      "decisive_ids": [
+        "ev_attestation"
+      ],
+      "retrieved_decisive_ids": [
+        "ev_attestation"
+      ],
+      "all_decisive_retrieved": true,
+      "decisive_accepted_windows": 1,
+      "any_decisive_correct_modal": false,
+      "gold_selected_mean_modal": 2,
+      "gold_selected_mean_expected": 2.0000123018350378,
+      "any_document_correct_modal": true,
+      "joined_modal": 2
+    },
+    {
+      "id": "v99_vendor_010/maturity",
+      "family": "maturity",
+      "gold": 3,
+      "decisive_ids": [
+        "ev_attestation"
+      ],
+      "retrieved_decisive_ids": [
+        "ev_attestation"
+      ],
+      "all_decisive_retrieved": true,
+      "decisive_accepted_windows": 1,
+      "any_decisive_correct_modal": false,
+      "gold_selected_mean_modal": 2,
+      "gold_selected_mean_expected": 1.9999434894352333,
+      "any_document_correct_modal": true,
+      "joined_modal": 2
+    },
+    {
+      "id": "v99_vendor_011/maturity",
+      "family": "maturity",
+      "gold": 2,
+      "decisive_ids": [
+        "ev_attestation"
+      ],
+      "retrieved_decisive_ids": [
+        "ev_attestation"
+      ],
+      "all_decisive_retrieved": true,
+      "decisive_accepted_windows": 1,
+      "any_decisive_correct_modal": true,
+      "gold_selected_mean_modal": 2,
+      "gold_selected_mean_expected": 2.000011446009794,
+      "any_document_correct_modal": true,
+      "joined_modal": 2
+    },
+    {
+      "id": "v99_refund_000/urgency",
+      "family": "urgency",
+      "gold": 2,
+      "decisive_ids": [
+        "ev_ledger"
+      ],
+      "retrieved_decisive_ids": [
+        "ev_ledger"
+      ],
+      "all_decisive_retrieved": true,
+      "decisive_accepted_windows": 1,
+      "any_decisive_correct_modal": true,
+      "gold_selected_mean_modal": 2,
+      "gold_selected_mean_expected": 1.6387348851371981,
+      "any_document_correct_modal": true,
+      "joined_modal": 0
+    },
+    {
+      "id": "v99_refund_001/urgency",
+      "family": "urgency",
+      "gold": 0,
+      "decisive_ids": [
+        "ev_ledger"
+      ],
+      "retrieved_decisive_ids": [
+        "ev_ledger"
+      ],
+      "all_decisive_retrieved": true,
+      "decisive_accepted_windows": 1,
+      "any_decisive_correct_modal": false,
+      "gold_selected_mean_modal": 2,
+      "gold_selected_mean_expected": 1.8386536138484728,
+      "any_document_correct_modal": false,
+      "joined_modal": 1
+    },
+    {
+      "id": "v99_refund_002/urgency",
+      "family": "urgency",
+      "gold": 2,
+      "decisive_ids": [
+        "ev_ledger"
+      ],
+      "retrieved_decisive_ids": [
+        "ev_ledger"
+      ],
+      "all_decisive_retrieved": true,
+      "decisive_accepted_windows": 1,
+      "any_decisive_correct_modal": true,
+      "gold_selected_mean_modal": 2,
+      "gold_selected_mean_expected": 2.0380614289266386,
+      "any_document_correct_modal": true,
+      "joined_modal": 2
+    },
+    {
+      "id": "v99_refund_003/urgency",
+      "family": "urgency",
+      "gold": 0,
+      "decisive_ids": [
+        "ev_ledger"
+      ],
+      "retrieved_decisive_ids": [
+        "ev_ledger"
+      ],
+      "all_decisive_retrieved": true,
+      "decisive_accepted_windows": 1,
+      "any_decisive_correct_modal": false,
+      "gold_selected_mean_modal": 3,
+      "gold_selected_mean_expected": 2.1207144495235206,
+      "any_document_correct_modal": false,
+      "joined_modal": 3
+    },
+    {
+      "id": "v99_refund_004/urgency",
+      "family": "urgency",
+      "gold": 2,
+      "decisive_ids": [
+        "ev_ledger"
+      ],
+      "retrieved_decisive_ids": [
+        "ev_ledger"
+      ],
+      "all_decisive_retrieved": true,
+      "decisive_accepted_windows": 1,
+      "any_decisive_correct_modal": false,
+      "gold_selected_mean_modal": 1,
+      "gold_selected_mean_expected": 1.2469928442894669,
+      "any_document_correct_modal": true,
+      "joined_modal": 1
+    },
+    {
+      "id": "v99_refund_005/urgency",
+      "family": "urgency",
+      "gold": 1,
+      "decisive_ids": [
+        "ev_ledger"
+      ],
+      "retrieved_decisive_ids": [
+        "ev_ledger"
+      ],
+      "all_decisive_retrieved": true,
+      "decisive_accepted_windows": 1,
+      "any_decisive_correct_modal": false,
+      "gold_selected_mean_modal": 2,
+      "gold_selected_mean_expected": 1.9957953420690822,
+      "any_document_correct_modal": true,
+      "joined_modal": 1
+    },
+    {
+      "id": "v99_refund_006/urgency",
+      "family": "urgency",
+      "gold": 2,
+      "decisive_ids": [
+        "ev_ledger"
+      ],
+      "retrieved_decisive_ids": [
+        "ev_ledger"
+      ],
+      "all_decisive_retrieved": true,
+      "decisive_accepted_windows": 1,
+      "any_decisive_correct_modal": true,
+      "gold_selected_mean_modal": 2,
+      "gold_selected_mean_expected": 2.0101906471888276,
+      "any_document_correct_modal": true,
+      "joined_modal": 1
+    },
+    {
+      "id": "v99_refund_007/urgency",
+      "family": "urgency",
+      "gold": 0,
+      "decisive_ids": [
+        "ev_ledger"
+      ],
+      "retrieved_decisive_ids": [
+        "ev_ledger"
+      ],
+      "all_decisive_retrieved": true,
+      "decisive_accepted_windows": 1,
+      "any_decisive_correct_modal": false,
+      "gold_selected_mean_modal": 3,
+      "gold_selected_mean_expected": 2.3941962471041176,
+      "any_document_correct_modal": false,
+      "joined_modal": 1
+    },
+    {
+      "id": "v99_refund_008/urgency",
+      "family": "urgency",
+      "gold": 2,
+      "decisive_ids": [
+        "ev_ledger"
+      ],
+      "retrieved_decisive_ids": [
+        "ev_ledger"
+      ],
+      "all_decisive_retrieved": true,
+      "decisive_accepted_windows": 1,
+      "any_decisive_correct_modal": true,
+      "gold_selected_mean_modal": 2,
+      "gold_selected_mean_expected": 1.82692666082371,
+      "any_document_correct_modal": true,
+      "joined_modal": 1
+    },
+    {
+      "id": "v99_refund_009/urgency",
+      "family": "urgency",
+      "gold": 0,
+      "decisive_ids": [
+        "ev_ledger"
+      ],
+      "retrieved_decisive_ids": [
+        "ev_ledger"
+      ],
+      "all_decisive_retrieved": true,
+      "decisive_accepted_windows": 1,
+      "any_decisive_correct_modal": false,
+      "gold_selected_mean_modal": 1,
+      "gold_selected_mean_expected": 1.7562411790297277,
+      "any_document_correct_modal": false,
+      "joined_modal": 1
+    },
+    {
+      "id": "v99_refund_010/urgency",
+      "family": "urgency",
+      "gold": 2,
+      "decisive_ids": [
+        "ev_ledger"
+      ],
+      "retrieved_decisive_ids": [
+        "ev_ledger"
+      ],
+      "all_decisive_retrieved": true,
+      "decisive_accepted_windows": 1,
+      "any_decisive_correct_modal": true,
+      "gold_selected_mean_modal": 2,
+      "gold_selected_mean_expected": 2.2120828410973106,
+      "any_document_correct_modal": true,
+      "joined_modal": 1
+    },
+    {
+      "id": "v99_refund_011/urgency",
+      "family": "urgency",
+      "gold": 0,
+      "decisive_ids": [
+        "ev_ledger"
+      ],
+      "retrieved_decisive_ids": [
+        "ev_ledger"
+      ],
+      "all_decisive_retrieved": true,
+      "decisive_accepted_windows": 1,
+      "any_decisive_correct_modal": false,
+      "gold_selected_mean_modal": 1,
+      "gold_selected_mean_expected": 1.366594190904608,
+      "any_document_correct_modal": true,
+      "joined_modal": 1
+    },
+    {
+      "id": "v99_pix_000/risco",
+      "family": "risco",
+      "gold": 3,
+      "decisive_ids": [
+        "ev_device"
+      ],
+      "retrieved_decisive_ids": [
+        "ev_device"
+      ],
+      "all_decisive_retrieved": true,
+      "decisive_accepted_windows": 1,
+      "any_decisive_correct_modal": false,
+      "gold_selected_mean_modal": 0,
+      "gold_selected_mean_expected": 0.15755051814339147,
+      "any_document_correct_modal": true,
+      "joined_modal": 0
+    },
+    {
+      "id": "v99_pix_001/risco",
+      "family": "risco",
+      "gold": 0,
+      "decisive_ids": [
+        "ev_device"
+      ],
+      "retrieved_decisive_ids": [
+        "ev_device"
+      ],
+      "all_decisive_retrieved": true,
+      "decisive_accepted_windows": 1,
+      "any_decisive_correct_modal": false,
+      "gold_selected_mean_modal": 1,
+      "gold_selected_mean_expected": 1.0000463259251733,
+      "any_document_correct_modal": false,
+      "joined_modal": 0
+    },
+    {
+      "id": "v99_pix_002/risco",
+      "family": "risco",
+      "gold": 0,
+      "decisive_ids": [
+        "ev_device"
+      ],
+      "retrieved_decisive_ids": [
+        "ev_device"
+      ],
+      "all_decisive_retrieved": true,
+      "decisive_accepted_windows": 1,
+      "any_decisive_correct_modal": false,
+      "gold_selected_mean_modal": 2,
+      "gold_selected_mean_expected": 1.99998728978305,
+      "any_document_correct_modal": false,
+      "joined_modal": 0
+    },
+    {
+      "id": "v99_pix_003/risco",
+      "family": "risco",
+      "gold": 3,
+      "decisive_ids": [
+        "ev_device"
+      ],
+      "retrieved_decisive_ids": [
+        "ev_device"
+      ],
+      "all_decisive_retrieved": true,
+      "decisive_accepted_windows": 1,
+      "any_decisive_correct_modal": true,
+      "gold_selected_mean_modal": 3,
+      "gold_selected_mean_expected": 3.0000000067866726,
+      "any_document_correct_modal": true,
+      "joined_modal": 3
+    },
+    {
+      "id": "v99_pix_004/risco",
+      "family": "risco",
+      "gold": 1,
+      "decisive_ids": [
+        "ev_device"
+      ],
+      "retrieved_decisive_ids": [
+        "ev_device"
+      ],
+      "all_decisive_retrieved": true,
+      "decisive_accepted_windows": 1,
+      "any_decisive_correct_modal": false,
+      "gold_selected_mean_modal": 4,
+      "gold_selected_mean_expected": 3.9999634027852227,
+      "any_document_correct_modal": false,
+      "joined_modal": 4
+    },
+    {
+      "id": "v99_pix_005/risco",
+      "family": "risco",
+      "gold": 0,
+      "decisive_ids": [
+        "ev_device"
+      ],
+      "retrieved_decisive_ids": [
+        "ev_device"
+      ],
+      "all_decisive_retrieved": true,
+      "decisive_accepted_windows": 1,
+      "any_decisive_correct_modal": true,
+      "gold_selected_mean_modal": 0,
+      "gold_selected_mean_expected": 1.4496449703833965,
+      "any_document_correct_modal": true,
+      "joined_modal": 0
+    },
+    {
+      "id": "v99_pix_006/risco",
+      "family": "risco",
+      "gold": 3,
+      "decisive_ids": [
+        "ev_device"
+      ],
+      "retrieved_decisive_ids": [
+        "ev_device"
+      ],
+      "all_decisive_retrieved": true,
+      "decisive_accepted_windows": 1,
+      "any_decisive_correct_modal": true,
+      "gold_selected_mean_modal": 3,
+      "gold_selected_mean_expected": 3.0163061565130005,
+      "any_document_correct_modal": true,
+      "joined_modal": 3
+    },
+    {
+      "id": "v99_pix_007/risco",
+      "family": "risco",
+      "gold": 0,
+      "decisive_ids": [
+        "ev_device"
+      ],
+      "retrieved_decisive_ids": [
+        "ev_device"
+      ],
+      "all_decisive_retrieved": true,
+      "decisive_accepted_windows": 1,
+      "any_decisive_correct_modal": true,
+      "gold_selected_mean_modal": 0,
+      "gold_selected_mean_expected": 0.6420455736878962,
+      "any_document_correct_modal": true,
+      "joined_modal": 0
+    },
+    {
+      "id": "v99_pix_008/risco",
+      "family": "risco",
+      "gold": 1,
+      "decisive_ids": [
+        "ev_device"
+      ],
+      "retrieved_decisive_ids": [
+        "ev_device"
+      ],
+      "all_decisive_retrieved": true,
+      "decisive_accepted_windows": 1,
+      "any_decisive_correct_modal": false,
+      "gold_selected_mean_modal": 0,
+      "gold_selected_mean_expected": 0.9385192269854856,
+      "any_document_correct_modal": true,
+      "joined_modal": 3
+    },
+    {
+      "id": "v99_pix_009/risco",
+      "family": "risco",
+      "gold": 3,
+      "decisive_ids": [
+        "ev_device"
+      ],
+      "retrieved_decisive_ids": [
+        "ev_device"
+      ],
+      "all_decisive_retrieved": true,
+      "decisive_accepted_windows": 1,
+      "any_decisive_correct_modal": true,
+      "gold_selected_mean_modal": 3,
+      "gold_selected_mean_expected": 3.010899192169398,
+      "any_document_correct_modal": true,
+      "joined_modal": 3
+    },
+    {
+      "id": "v99_pix_010/risco",
+      "family": "risco",
+      "gold": 0,
+      "decisive_ids": [
+        "ev_device"
+      ],
+      "retrieved_decisive_ids": [
+        "ev_device"
+      ],
+      "all_decisive_retrieved": true,
+      "decisive_accepted_windows": 1,
+      "any_decisive_correct_modal": true,
+      "gold_selected_mean_modal": 0,
+      "gold_selected_mean_expected": 1.0813196462741486,
+      "any_document_correct_modal": true,
+      "joined_modal": 0
+    },
+    {
+      "id": "v99_pix_011/risco",
+      "family": "risco",
+      "gold": 0,
+      "decisive_ids": [
+        "ev_device"
+      ],
+      "retrieved_decisive_ids": [
+        "ev_device"
+      ],
+      "all_decisive_retrieved": true,
+      "decisive_accepted_windows": 1,
+      "any_decisive_correct_modal": true,
+      "gold_selected_mean_modal": 0,
+      "gold_selected_mean_expected": 1.0497901158369596,
+      "any_document_correct_modal": true,
+      "joined_modal": 0
+    },
+    {
+      "id": "v99_contract_000/risk",
+      "family": "risk",
+      "gold": 0,
+      "decisive_ids": [
+        "ev_addendum"
+      ],
+      "retrieved_decisive_ids": [
+        "ev_addendum"
+      ],
+      "all_decisive_retrieved": true,
+      "decisive_accepted_windows": 1,
+      "any_decisive_correct_modal": false,
+      "gold_selected_mean_modal": 3,
+      "gold_selected_mean_expected": 2.3500425200713813,
+      "any_document_correct_modal": true,
+      "joined_modal": 0
+    },
+    {
+      "id": "v99_contract_001/risk",
+      "family": "risk",
+      "gold": 2,
+      "decisive_ids": [
+        "ev_addendum"
+      ],
+      "retrieved_decisive_ids": [
+        "ev_addendum"
+      ],
+      "all_decisive_retrieved": true,
+      "decisive_accepted_windows": 1,
+      "any_decisive_correct_modal": true,
+      "gold_selected_mean_modal": 2,
+      "gold_selected_mean_expected": 1.5702182121576282,
+      "any_document_correct_modal": true,
+      "joined_modal": 1
+    },
+    {
+      "id": "v99_contract_002/risk",
+      "family": "risk",
+      "gold": 0,
+      "decisive_ids": [
+        "ev_addendum"
+      ],
+      "retrieved_decisive_ids": [
+        "ev_addendum"
+      ],
+      "all_decisive_retrieved": true,
+      "decisive_accepted_windows": 1,
+      "any_decisive_correct_modal": false,
+      "gold_selected_mean_modal": 2,
+      "gold_selected_mean_expected": 2.203086254972083,
+      "any_document_correct_modal": false,
+      "joined_modal": 2
+    },
+    {
+      "id": "v99_contract_003/risk",
+      "family": "risk",
+      "gold": 2,
+      "decisive_ids": [
+        "ev_addendum"
+      ],
+      "retrieved_decisive_ids": [
+        "ev_addendum"
+      ],
+      "all_decisive_retrieved": true,
+      "decisive_accepted_windows": 1,
+      "any_decisive_correct_modal": true,
+      "gold_selected_mean_modal": 2,
+      "gold_selected_mean_expected": 1.5702182121576282,
+      "any_document_correct_modal": true,
+      "joined_modal": 3
+    },
+    {
+      "id": "v99_contract_004/risk",
+      "family": "risk",
+      "gold": 0,
+      "decisive_ids": [
+        "ev_addendum"
+      ],
+      "retrieved_decisive_ids": [
+        "ev_addendum"
+      ],
+      "all_decisive_retrieved": true,
+      "decisive_accepted_windows": 1,
+      "any_decisive_correct_modal": false,
+      "gold_selected_mean_modal": 2,
+      "gold_selected_mean_expected": 2.2449227874321,
+      "any_document_correct_modal": false,
+      "joined_modal": 2
+    },
+    {
+      "id": "v99_contract_005/risk",
+      "family": "risk",
+      "gold": 2,
+      "decisive_ids": [
+        "ev_addendum"
+      ],
+      "retrieved_decisive_ids": [
+        "ev_addendum"
+      ],
+      "all_decisive_retrieved": true,
+      "decisive_accepted_windows": 1,
+      "any_decisive_correct_modal": true,
+      "gold_selected_mean_modal": 2,
+      "gold_selected_mean_expected": 1.5702182121576282,
+      "any_document_correct_modal": true,
+      "joined_modal": 2
+    },
+    {
+      "id": "v99_contract_006/risk",
+      "family": "risk",
+      "gold": 0,
+      "decisive_ids": [
+        "ev_addendum"
+      ],
+      "retrieved_decisive_ids": [
+        "ev_addendum"
+      ],
+      "all_decisive_retrieved": true,
+      "decisive_accepted_windows": 1,
+      "any_decisive_correct_modal": false,
+      "gold_selected_mean_modal": 2,
+      "gold_selected_mean_expected": 2.2765236030915057,
+      "any_document_correct_modal": false,
+      "joined_modal": 2
+    },
+    {
+      "id": "v99_contract_007/risk",
+      "family": "risk",
+      "gold": 2,
+      "decisive_ids": [
+        "ev_addendum"
+      ],
+      "retrieved_decisive_ids": [
+        "ev_addendum"
+      ],
+      "all_decisive_retrieved": true,
+      "decisive_accepted_windows": 1,
+      "any_decisive_correct_modal": true,
+      "gold_selected_mean_modal": 2,
+      "gold_selected_mean_expected": 1.5702182121576282,
+      "any_document_correct_modal": true,
+      "joined_modal": 2
+    },
+    {
+      "id": "v99_contract_008/risk",
+      "family": "risk",
+      "gold": 0,
+      "decisive_ids": [
+        "ev_addendum"
+      ],
+      "retrieved_decisive_ids": [
+        "ev_addendum"
+      ],
+      "all_decisive_retrieved": true,
+      "decisive_accepted_windows": 1,
+      "any_decisive_correct_modal": false,
+      "gold_selected_mean_modal": 2,
+      "gold_selected_mean_expected": 2.191837746801644,
+      "any_document_correct_modal": false,
+      "joined_modal": 2
+    },
+    {
+      "id": "v99_contract_009/risk",
+      "family": "risk",
+      "gold": 2,
+      "decisive_ids": [
+        "ev_addendum"
+      ],
+      "retrieved_decisive_ids": [
+        "ev_addendum"
+      ],
+      "all_decisive_retrieved": true,
+      "decisive_accepted_windows": 1,
+      "any_decisive_correct_modal": true,
+      "gold_selected_mean_modal": 2,
+      "gold_selected_mean_expected": 1.5702182121576282,
+      "any_document_correct_modal": true,
+      "joined_modal": 2
+    },
+    {
+      "id": "v99_contract_010/risk",
+      "family": "risk",
+      "gold": 0,
+      "decisive_ids": [
+        "ev_addendum"
+      ],
+      "retrieved_decisive_ids": [
+        "ev_addendum"
+      ],
+      "all_decisive_retrieved": true,
+      "decisive_accepted_windows": 1,
+      "any_decisive_correct_modal": false,
+      "gold_selected_mean_modal": 2,
+      "gold_selected_mean_expected": 2.2182262433552964,
+      "any_document_correct_modal": false,
+      "joined_modal": 2
+    },
+    {
+      "id": "v99_contract_011/risk",
+      "family": "risk",
+      "gold": 2,
+      "decisive_ids": [
+        "ev_addendum"
+      ],
+      "retrieved_decisive_ids": [
+        "ev_addendum"
+      ],
+      "all_decisive_retrieved": true,
+      "decisive_accepted_windows": 1,
+      "any_decisive_correct_modal": true,
+      "gold_selected_mean_modal": 2,
+      "gold_selected_mean_expected": 1.5702182121576282,
+      "any_document_correct_modal": true,
+      "joined_modal": 2
+    }
+  ],
+  "limitations": [
+    "Uses registered gold decisive IDs after inference; not a deployable selector, calibration, or independent qualification.",
+    "A decisive document may be necessary but insufficient alone. An unrelated document may match the gold level coincidentally.",
+    "No gold IDs or answers are fed to the Rust probe."
+  ]
+}

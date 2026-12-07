@@ -1,0 +1,76 @@
+{
+  "schema": 1,
+  "development_only": true,
+  "formal_qualification": false,
+  "base_sha256": "5dd2ca84c7b233aa6578b025c9259869f7e79391ce3236106a07fc9e56e261c8",
+  "artifact_sha256": "f98a065ec03816cf4ba9f635872b26498234b3e83be59cec66be1e011a4fb127",
+  "artifact": "data/models/v9_9_3/v99_3_score_reconstructed_seed104.alrsr1",
+  "artifact_bytes": 9670846,
+  "training_bundle_sha256": "9d02ed93d044718a4237f2c6334bd09e3281dca6367208294d5bdde5f604d197",
+  "extractor_sha256": "5250cc5160ea1c22a4af0cac30a4070201b0f15d478e56b0460b046e68c69fbb",
+  "trainer_sha256": "d80c78a94a1054b7d6231d361be1023feae93710f818decc2ea8f15a57857794",
+  "seed": 104,
+  "steps": 300,
+  "device": "cuda",
+  "registered_rows": 125,
+  "training_rows": 97,
+  "holdout_rows": 28,
+  "holdout_rubric_sha256": [
+    "2e4f36bd41f66e743875cbf46249fe5841d3e074c11381d2c874e5a4871b5d7f",
+    "3a9efeb99335484a74fdf32bf7f84e9eb3b032d264288d4dbebd2c350ae2821d",
+    "3e460a7b8629b83fc949af5dd99899bb27e3a0f4898208b0fe3a5b2844826e69",
+    "8f531f842a1ef4b35767c6af6f564230531383c60521533d10e7f7bb57cd9fc7"
+  ],
+  "augmented_train_groups": 194,
+  "hard_negative_pairs": 692,
+  "sts_replay_pairs": 512,
+  "parity_mae": 0.0032750668469816446,
+  "parity_max": 0.2617246210575104,
+  "before": {
+    "train": {
+      "n": 194,
+      "modal_accuracy": 0.9948453608247423,
+      "ordinal_mae": 0.04022903666045072,
+      "nll": 0.026578073748399787
+    },
+    "holdout": {
+      "n": 28,
+      "modal_accuracy": 0.7857142857142857,
+      "ordinal_mae": 0.5914891293800143,
+      "nll": 0.46466916729754565
+    }
+  },
+  "after": {
+    "train": {
+      "n": 194,
+      "modal_accuracy": 0.9948453608247423,
+      "ordinal_mae": 0.035878807243054096,
+      "nll": 0.022944299220324475
+    },
+    "holdout": {
+      "n": 28,
+      "modal_accuracy": 0.7857142857142857,
+      "ordinal_mae": 0.5845013516330125,
+      "nll": 0.46249833618292413
+    }
+  },
+  "weight_delta_l2": 0.10122457891702652,
+  "unchanged_operating_points": true,
+  "training_seconds": 20.21996829996351,
+  "limitations": [
+    "Holdout is rubric-disjoint only for this refinement; pretrained base may have seen these rows.",
+    "Training metrics are uncalibrated rank/expectation diagnostics, not acceptance metrics.",
+    "No independent production qualification; full candidate evaluation required."
+  ],
+  "conflicting_training_groups": [],
+  "quarantined_rows": 0,
+  "redundant_training_rows": 0,
+  "original_score_training_rows": 125,
+  "reconstructed_corpus_sha256": "d692f9c16b14e0116adbeb866335549e3e32c9cc5699f31d5f20d60926a91657",
+  "reconstructed_train_rows": 2,
+  "reconstructed_holdout_rows": 23,
+  "context_augmentation": false,
+  "context_augmented_groups": 0,
+  "training_helper_sha256": "dd85ee1cb00acfeec842e63f609b77e3f0b7f5ca36d37ea469bbbeebf7ea19de",
+  "group_inventory_sha256": "c8830227a6cfe51c4251cbcfb4f4775dd593692eb143152fbc353d08d77dfd2c"
+}

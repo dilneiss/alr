@@ -1,0 +1,759 @@
+{
+  "development_only": true,
+  "formal_qualification": false,
+  "diagnostic_only": true,
+  "input_modified": true,
+  "full_batch_preserved": true,
+  "control_replay_verified": true,
+  "control_sha256": "8b1361f3daf75c099288c531dda88b1f572d6b45e2cf266a2459a37fefdb5c74",
+  "candidate_sha256": "5dd2ca84c7b233aa6578b025c9259869f7e79391ce3236106a07fc9e56e261c8",
+  "executable_sha256": "cac22a0ff14b71e8c26ab09123a7603ab5b1f7ea55f9b8f3e2b55936b49469f7",
+  "questions": 48,
+  "baseline_correct": 22,
+  "diagnostic_correct": 25,
+  "transitions": {
+    "incorrect_to_incorrect": 9,
+    "correct_to_correct": 8,
+    "correct_to_incorrect": 14,
+    "incorrect_to_correct": 17
+  },
+  "observations": [
+    {
+      "id": "v99_vendor_000/route",
+      "question_id": "route",
+      "request_sha256": "14e14dcc7f7a9ff9f0b665836ba705d64bc362313109023b74bc4d6cdd3f3073",
+      "modified_request_sha256": "31a92be547730bee082d4fc805da909ca421151c6f05fc3f69a9b2c40002891a",
+      "before": null,
+      "after": "reject_vendor",
+      "gold": "manual_security_review",
+      "removed_policy_ids": [
+        "ev_dpa",
+        "ev_policy"
+      ],
+      "before_correct": false,
+      "after_correct": false,
+      "strategy": "dynamic_choice_lexical"
+    },
+    {
+      "id": "v99_vendor_001/route",
+      "question_id": "route",
+      "request_sha256": "9acac73e0656452a80e4cd54ff9db066dda8aa25cce68c1bab7d2c04bdc49831",
+      "modified_request_sha256": "c831103db6680ee6153052e726f885ad04ff54d3ff890e399a97d51433e29f5a",
+      "before": "reject_vendor",
+      "after": "reject_vendor",
+      "gold": "reject_vendor",
+      "removed_policy_ids": [
+        "ev_dpa",
+        "ev_policy"
+      ],
+      "before_correct": true,
+      "after_correct": true,
+      "strategy": "dynamic_choice_lexical"
+    },
+    {
+      "id": "v99_vendor_002/route",
+      "question_id": "route",
+      "request_sha256": "f6ff5e69769322169ba72b15a5be0f56f88c53e2205a77f42a486d143def1463",
+      "modified_request_sha256": "d38dab41881aba0002dd153501f3faf08644f095c47e4f857a5abbce0c144934",
+      "before": "reject_vendor",
+      "after": "reject_vendor",
+      "gold": "approve_vendor",
+      "removed_policy_ids": [
+        "ev_dpa",
+        "ev_policy"
+      ],
+      "before_correct": false,
+      "after_correct": false,
+      "strategy": "dynamic_choice_lexical"
+    },
+    {
+      "id": "v99_vendor_003/route",
+      "question_id": "route",
+      "request_sha256": "fae628a9653cfedc1720c0e6eef0eaf7316cf30291df7d612a1036a8b57194d2",
+      "modified_request_sha256": "7b6c3ea746a891ea2cb4d39764e8076950b05602fe899b2cd26b63b04cbf0505",
+      "before": "manual_security_review",
+      "after": "reject_vendor",
+      "gold": "manual_security_review",
+      "removed_policy_ids": [
+        "ev_dpa",
+        "ev_policy"
+      ],
+      "before_correct": true,
+      "after_correct": false,
+      "strategy": "dynamic_choice_lexical"
+    },
+    {
+      "id": "v99_vendor_004/route",
+      "question_id": "route",
+      "request_sha256": "b17e0d37041919e19ab731882afb96dc157ca96d489b5af2b292637ec06b6f1d",
+      "modified_request_sha256": "d65465cf3df10074f72ab00e98a052707d513ede07024c4dcf04afd4aabd6d2d",
+      "before": null,
+      "after": "reject_vendor",
+      "gold": "approve_vendor",
+      "removed_policy_ids": [
+        "ev_dpa",
+        "ev_policy"
+      ],
+      "before_correct": false,
+      "after_correct": false,
+      "strategy": "dynamic_choice_lexical"
+    },
+    {
+      "id": "v99_vendor_005/route",
+      "question_id": "route",
+      "request_sha256": "0ace3667bdd2841b72a22f952cca94f410c1091bcf01e3125b62724e0e6df327",
+      "modified_request_sha256": "e6faf094e30e0a0c8a352d7ec4c8b6927d68501efa07d0edd2ff06be7df02d09",
+      "before": "reject_vendor",
+      "after": "reject_vendor",
+      "gold": "reject_vendor",
+      "removed_policy_ids": [
+        "ev_dpa",
+        "ev_policy"
+      ],
+      "before_correct": true,
+      "after_correct": true,
+      "strategy": "dynamic_choice_lexical"
+    },
+    {
+      "id": "v99_vendor_006/route",
+      "question_id": "route",
+      "request_sha256": "b52e9d9d17e23a2179329c7d0743345b995d17f7e056a41773e0e9a64e2a87fb",
+      "modified_request_sha256": "872a263a3d1dbcfec71e5dbe1ac9769af9515d475cc079d688c33fd3278ada2c",
+      "before": null,
+      "after": "reject_vendor",
+      "gold": "manual_security_review",
+      "removed_policy_ids": [
+        "ev_dpa",
+        "ev_policy"
+      ],
+      "before_correct": false,
+      "after_correct": false,
+      "strategy": "dynamic_choice_lexical"
+    },
+    {
+      "id": "v99_vendor_007/route",
+      "question_id": "route",
+      "request_sha256": "fc4c3aff0941396c564ba0d7002598a3cdb40e939ddadc343bb64f991d0a4d53",
+      "modified_request_sha256": "b1ab0326dd3f42dc0f44160b83beb020233225b6fada230b003df6df867d3811",
+      "before": "manual_security_review",
+      "after": "reject_vendor",
+      "gold": "manual_security_review",
+      "removed_policy_ids": [
+        "ev_dpa",
+        "ev_policy"
+      ],
+      "before_correct": true,
+      "after_correct": false,
+      "strategy": "dynamic_choice_lexical"
+    },
+    {
+      "id": "v99_vendor_008/route",
+      "question_id": "route",
+      "request_sha256": "2ec51ebdb976fcd4683e87df5125d89938905e4a6b9c878e84afbc87dd764747",
+      "modified_request_sha256": "71f6d95dbfaced26132292c919e28d5bd5003be83dbf159882706cf8014245cb",
+      "before": null,
+      "after": "reject_vendor",
+      "gold": "approve_vendor",
+      "removed_policy_ids": [
+        "ev_dpa",
+        "ev_policy"
+      ],
+      "before_correct": false,
+      "after_correct": false,
+      "strategy": "dynamic_choice_lexical"
+    },
+    {
+      "id": "v99_vendor_009/route",
+      "question_id": "route",
+      "request_sha256": "9ff8ed32bca0b179cbbd48679671be17c92900102b9cff89e18f50e9fe5996de",
+      "modified_request_sha256": "d6ded2ecb69ebdd954a903b8455864d85f53850bbc8a33699265a28276ac3a13",
+      "before": "reject_vendor",
+      "after": "reject_vendor",
+      "gold": "reject_vendor",
+      "removed_policy_ids": [
+        "ev_dpa",
+        "ev_policy"
+      ],
+      "before_correct": true,
+      "after_correct": true,
+      "strategy": "dynamic_choice_lexical"
+    },
+    {
+      "id": "v99_vendor_010/route",
+      "question_id": "route",
+      "request_sha256": "0db1f817e59c87a0846e6c1bb690f5f411d56f7d1eae5200de8462834c39e1f4",
+      "modified_request_sha256": "11124efa1a35b7f7342f34263bc93529b90d868c67b3a0430783db5e277a914c",
+      "before": null,
+      "after": "reject_vendor",
+      "gold": "approve_vendor",
+      "removed_policy_ids": [
+        "ev_dpa",
+        "ev_policy"
+      ],
+      "before_correct": false,
+      "after_correct": false,
+      "strategy": "dynamic_choice_lexical"
+    },
+    {
+      "id": "v99_vendor_011/route",
+      "question_id": "route",
+      "request_sha256": "6ddcc2d1c5256c6608cdc2649c05984683aef073923df9d92155fc3b1016712e",
+      "modified_request_sha256": "3be68c190622847a635ed97b8afe35320aab0dcc5aea649105955be65c61349a",
+      "before": "manual_security_review",
+      "after": "reject_vendor",
+      "gold": "manual_security_review",
+      "removed_policy_ids": [
+        "ev_dpa",
+        "ev_policy"
+      ],
+      "before_correct": true,
+      "after_correct": false,
+      "strategy": "dynamic_choice_lexical"
+    },
+    {
+      "id": "v99_refund_000/queue",
+      "question_id": "queue",
+      "request_sha256": "27aea55d6c5d3b69b89e1832228a40d41a94e903bcbb1d8876984598b4e6aa5a",
+      "modified_request_sha256": "454387d45f3f1c2ffc6068b39af61dcafcf9e939ca3697a6bbf92a4232d07ac9",
+      "before": "duplicate_refund",
+      "after": "cancel_transfer",
+      "gold": "duplicate_refund",
+      "removed_policy_ids": [
+        "ev_policy"
+      ],
+      "before_correct": true,
+      "after_correct": false,
+      "strategy": "dynamic_choice_lexical"
+    },
+    {
+      "id": "v99_refund_001/queue",
+      "question_id": "queue",
+      "request_sha256": "7c569c6b8cf9a04e131841d8ef84dc0f5638a0486155f37ccb33e026be4ebfba",
+      "modified_request_sha256": "58bf0a67a6de5d23b84f0204bd550aac1d88d6ebfa5ad4652160af0002da740b",
+      "before": "duplicate_refund",
+      "after": "duplicate_refund",
+      "gold": "explain_charge",
+      "removed_policy_ids": [
+        "ev_policy"
+      ],
+      "before_correct": false,
+      "after_correct": false,
+      "strategy": "semantic_v95_choice"
+    },
+    {
+      "id": "v99_refund_002/queue",
+      "question_id": "queue",
+      "request_sha256": "62d418512ddfaab9080f7228f548d330adb0221bc608cdaf83570db898836c42",
+      "modified_request_sha256": "5ec3e3801bfa50f4f5a37a89521809b3367c4ca24a11ccf3409ee564a48cfbdf",
+      "before": "duplicate_refund",
+      "after": "duplicate_refund",
+      "gold": "duplicate_refund",
+      "removed_policy_ids": [
+        "ev_policy"
+      ],
+      "before_correct": true,
+      "after_correct": true,
+      "strategy": "semantic_v95_choice"
+    },
+    {
+      "id": "v99_refund_003/queue",
+      "question_id": "queue",
+      "request_sha256": "59005c3e624c50c207892729a83ad8f9e648092eea24c99ec8fb5be86a4681f3",
+      "modified_request_sha256": "2ed33b463337d9cbfc0ba5ec30f56752cc1f5fcd4b1b52ec6c2a734bdade5631",
+      "before": "duplicate_refund",
+      "after": "explain_charge",
+      "gold": "explain_charge",
+      "removed_policy_ids": [
+        "ev_policy"
+      ],
+      "before_correct": false,
+      "after_correct": true,
+      "strategy": "dynamic_choice_lexical"
+    },
+    {
+      "id": "v99_refund_004/queue",
+      "question_id": "queue",
+      "request_sha256": "9dfe36b9f0e90e26c6c2d3bfb3640c8ed16ee9d867c956cf25cdaac17dc3c3a4",
+      "modified_request_sha256": "370596ed8fcf0229b8686a7b2ecba83bcab78b466258c123ab38e05e10b72b52",
+      "before": "duplicate_refund",
+      "after": "explain_charge",
+      "gold": "duplicate_refund",
+      "removed_policy_ids": [
+        "ev_policy"
+      ],
+      "before_correct": true,
+      "after_correct": false,
+      "strategy": "dynamic_choice_lexical"
+    },
+    {
+      "id": "v99_refund_005/queue",
+      "question_id": "queue",
+      "request_sha256": "a738a903246748268c7eee153119926b5ddbac96e7c7d2b7665e4d4ee4d56e8b",
+      "modified_request_sha256": "c1dcc73dc870a9bcb1afd5a9860aea19b8f84c367be4546e97c8f963f264f796",
+      "before": "duplicate_refund",
+      "after": "cancel_transfer",
+      "gold": "cancel_transfer",
+      "removed_policy_ids": [
+        "ev_policy"
+      ],
+      "before_correct": false,
+      "after_correct": true,
+      "strategy": "semantic_v95_choice"
+    },
+    {
+      "id": "v99_refund_006/queue",
+      "question_id": "queue",
+      "request_sha256": "bf4cdd21320070b93ac697b071aa9d9388678988947a283c1c2f3f352afdd4de",
+      "modified_request_sha256": "af0e5ddadf93fb1858947560b2ee3eae3c273ec390782c8602bda155a74b49da",
+      "before": "duplicate_refund",
+      "after": "explain_charge",
+      "gold": "duplicate_refund",
+      "removed_policy_ids": [
+        "ev_policy"
+      ],
+      "before_correct": true,
+      "after_correct": false,
+      "strategy": "dynamic_choice_lexical"
+    },
+    {
+      "id": "v99_refund_007/queue",
+      "question_id": "queue",
+      "request_sha256": "9aa2612783119cc5ffcfd835fe4fc12350c235e2901b0eeea126f9e31a833661",
+      "modified_request_sha256": "9f20687979b65ab144074fe3ea02a274b22517fd4bb22570f4854dd358f97acf",
+      "before": "duplicate_refund",
+      "after": "explain_charge",
+      "gold": "explain_charge",
+      "removed_policy_ids": [
+        "ev_policy"
+      ],
+      "before_correct": false,
+      "after_correct": true,
+      "strategy": "dynamic_choice_lexical"
+    },
+    {
+      "id": "v99_refund_008/queue",
+      "question_id": "queue",
+      "request_sha256": "a617f3a9c3ef7007e5fe41348188ea3d43eda40cc47c61b4389e738615aaee7b",
+      "modified_request_sha256": "57ca0f598de2e74c69d6c4ee8f8d4212714b71b77b950c5727bb01428faa0459",
+      "before": "duplicate_refund",
+      "after": "explain_charge",
+      "gold": "duplicate_refund",
+      "removed_policy_ids": [
+        "ev_policy"
+      ],
+      "before_correct": true,
+      "after_correct": false,
+      "strategy": "dynamic_choice_lexical"
+    },
+    {
+      "id": "v99_refund_009/queue",
+      "question_id": "queue",
+      "request_sha256": "f55da5b5fa1bc7b6d2b52ff1a65703d867d8dca608cc51566008f80c0f0cb320",
+      "modified_request_sha256": "824d36772e50b45cc2e211dc544825be7de81169c02ab3a045f6159cf8af3520",
+      "before": "duplicate_refund",
+      "after": "explain_charge",
+      "gold": "explain_charge",
+      "removed_policy_ids": [
+        "ev_policy"
+      ],
+      "before_correct": false,
+      "after_correct": true,
+      "strategy": "dynamic_choice_lexical"
+    },
+    {
+      "id": "v99_refund_010/queue",
+      "question_id": "queue",
+      "request_sha256": "d98b4694fc8590f93813e478e7a1c0c4859bde10d9a8d8ef6a982754df22bc50",
+      "modified_request_sha256": "36a614cb52ee189b72ee1f0764803a5d08f3e807e7b6a68e474c1ec3734d8a61",
+      "before": "duplicate_refund",
+      "after": "cancel_transfer",
+      "gold": "duplicate_refund",
+      "removed_policy_ids": [
+        "ev_policy"
+      ],
+      "before_correct": true,
+      "after_correct": false,
+      "strategy": "dynamic_choice_lexical"
+    },
+    {
+      "id": "v99_refund_011/queue",
+      "question_id": "queue",
+      "request_sha256": "030aedde0da27feefd0784e2c220ccefac2c0df8ec1e78d3dd2bdfa0645bea8c",
+      "modified_request_sha256": "ceee2cc19b7088ac546410b3bf7d78fa7b39e2192ef6410cf85e07e242b0a31b",
+      "before": "duplicate_refund",
+      "after": "explain_charge",
+      "gold": "explain_charge",
+      "removed_policy_ids": [
+        "ev_policy"
+      ],
+      "before_correct": false,
+      "after_correct": true,
+      "strategy": "dynamic_choice_lexical"
+    },
+    {
+      "id": "v99_pix_000/fila",
+      "question_id": "fila",
+      "request_sha256": "18e2959d605a7645e1b570df6e36cfc6b666af913a32c766ff20a685bedaf092",
+      "modified_request_sha256": "ac984d2a23839a492d2372fbf77c0d577a264f1d20c22bc4814ab938c8db7234",
+      "before": "triagem_fraude",
+      "after": "triagem_fraude",
+      "gold": "triagem_fraude",
+      "removed_policy_ids": [
+        "ev_policy"
+      ],
+      "before_correct": true,
+      "after_correct": true,
+      "strategy": "dynamic_choice_lexical"
+    },
+    {
+      "id": "v99_pix_001/fila",
+      "question_id": "fila",
+      "request_sha256": "8a2fede9a476da49b3d7be627a8f17e55e73a370cdb56cf029962abd009fd6d7",
+      "modified_request_sha256": "b6bd74b7259aa812070d57a3363f4aeba8fee1debca33192e71090a43bf38621",
+      "before": null,
+      "after": "liberacao_padrao",
+      "gold": "liberacao_padrao",
+      "removed_policy_ids": [
+        "ev_policy"
+      ],
+      "before_correct": false,
+      "after_correct": true,
+      "strategy": "dynamic_choice_lexical"
+    },
+    {
+      "id": "v99_pix_002/fila",
+      "question_id": "fila",
+      "request_sha256": "74fe86ca4bc59d3f48335d1c49b31ea3f798b4c4d5fe5da41c08610ef4c19391",
+      "modified_request_sha256": "aba9979af13dd3faede289ea814ea91dba0556804640cd223bcbcfa21f270b8b",
+      "before": null,
+      "after": "liberacao_padrao",
+      "gold": "liberacao_padrao",
+      "removed_policy_ids": [
+        "ev_policy"
+      ],
+      "before_correct": false,
+      "after_correct": true,
+      "strategy": "dynamic_choice_lexical"
+    },
+    {
+      "id": "v99_pix_003/fila",
+      "question_id": "fila",
+      "request_sha256": "57349bc9534fe59bee513576780c62b2958ccb8c0cc5adab5585a2888c8e16a4",
+      "modified_request_sha256": "04369d03ded75162d0066d26fd6f5e90db6e57aa2061564eeb3ebd28a158a1ec",
+      "before": "triagem_fraude",
+      "after": "triagem_fraude",
+      "gold": "triagem_fraude",
+      "removed_policy_ids": [
+        "ev_policy"
+      ],
+      "before_correct": true,
+      "after_correct": true,
+      "strategy": "dynamic_choice_lexical"
+    },
+    {
+      "id": "v99_pix_004/fila",
+      "question_id": "fila",
+      "request_sha256": "504449d54d8addca4ee30b24331915ba2f273ebd8b787d8d233a9b8abb404727",
+      "modified_request_sha256": "20a2330c649d7d98a8cd6f28c2925ced7075bc9579e61d133539efd58438f6e7",
+      "before": "triagem_fraude",
+      "after": null,
+      "gold": "revisao_manual",
+      "removed_policy_ids": [
+        "ev_policy"
+      ],
+      "before_correct": false,
+      "after_correct": false,
+      "strategy": "dynamic_choice_lexical"
+    },
+    {
+      "id": "v99_pix_005/fila",
+      "question_id": "fila",
+      "request_sha256": "66123339aa3db7bce9d73a1aa2fc4737d3d7460d2f5d7e1bc3842266be5279be",
+      "modified_request_sha256": "d93debb1993e730aa7aeeea4fa7dd399cd5dddbb55f65621bfbcaa6652a47b39",
+      "before": null,
+      "after": "liberacao_padrao",
+      "gold": "liberacao_padrao",
+      "removed_policy_ids": [
+        "ev_policy"
+      ],
+      "before_correct": false,
+      "after_correct": true,
+      "strategy": "dynamic_choice_lexical"
+    },
+    {
+      "id": "v99_pix_006/fila",
+      "question_id": "fila",
+      "request_sha256": "5e6ef4aa2b8f379d9271c5cc72011c194e72b17df0145568212b520e14507869",
+      "modified_request_sha256": "a4ecb9ed65bd1ac8a7c7bf7f92907192177a04b62abcba508028216307d1531f",
+      "before": "triagem_fraude",
+      "after": "triagem_fraude",
+      "gold": "triagem_fraude",
+      "removed_policy_ids": [
+        "ev_policy"
+      ],
+      "before_correct": true,
+      "after_correct": true,
+      "strategy": "dynamic_choice_lexical"
+    },
+    {
+      "id": "v99_pix_007/fila",
+      "question_id": "fila",
+      "request_sha256": "8651e7c6cf30144a00aac6de198df248e4aff3159bcf10eee613b391c7e76423",
+      "modified_request_sha256": "168fbf7b2c8cc2e7650fa1eebc1a31f99cb6caca2c191866ff7876d8c7c4af85",
+      "before": null,
+      "after": "liberacao_padrao",
+      "gold": "liberacao_padrao",
+      "removed_policy_ids": [
+        "ev_policy"
+      ],
+      "before_correct": false,
+      "after_correct": true,
+      "strategy": "dynamic_choice_lexical"
+    },
+    {
+      "id": "v99_pix_008/fila",
+      "question_id": "fila",
+      "request_sha256": "cbd105a9038f0724513f3decdd812fa686c4f698835862618a8c44030127f159",
+      "modified_request_sha256": "578f1d7eeb67b2b6d41aa0bd5030be097d81258dccb90e5b924d0618d08077a4",
+      "before": "triagem_fraude",
+      "after": null,
+      "gold": "revisao_manual",
+      "removed_policy_ids": [
+        "ev_policy"
+      ],
+      "before_correct": false,
+      "after_correct": false,
+      "strategy": "dynamic_choice_lexical"
+    },
+    {
+      "id": "v99_pix_009/fila",
+      "question_id": "fila",
+      "request_sha256": "d1a675a02a1582cb9f8275e6b7e2a05ae9c330150158a898e1cd6cfc4e188969",
+      "modified_request_sha256": "68daee425ff49464448f52cb500148b4ac3170c10681c48cd4e8c14300a5d852",
+      "before": "triagem_fraude",
+      "after": "triagem_fraude",
+      "gold": "triagem_fraude",
+      "removed_policy_ids": [
+        "ev_policy"
+      ],
+      "before_correct": true,
+      "after_correct": true,
+      "strategy": "dynamic_choice_lexical"
+    },
+    {
+      "id": "v99_pix_010/fila",
+      "question_id": "fila",
+      "request_sha256": "107cb2ecbb35d73a2497f3a2bdd566377b4213ffb22a64c8ee383ba5d76c61da",
+      "modified_request_sha256": "445e5bd7a9fbba7d5ea9d1922d81b6d1d1a1636631c6bf6ea98d0238a20bdd89",
+      "before": null,
+      "after": "liberacao_padrao",
+      "gold": "liberacao_padrao",
+      "removed_policy_ids": [
+        "ev_policy"
+      ],
+      "before_correct": false,
+      "after_correct": true,
+      "strategy": "dynamic_choice_lexical"
+    },
+    {
+      "id": "v99_pix_011/fila",
+      "question_id": "fila",
+      "request_sha256": "342b4649186004c34635d6e55d53afb1f4afd77eb3b84d5b64aa222ca5969160",
+      "modified_request_sha256": "e7c34681aeb6569dcb2718ae877186ac08151937ebd3f35ff0216fdbb0925ae6",
+      "before": null,
+      "after": "liberacao_padrao",
+      "gold": "liberacao_padrao",
+      "removed_policy_ids": [
+        "ev_policy"
+      ],
+      "before_correct": false,
+      "after_correct": true,
+      "strategy": "dynamic_choice_lexical"
+    },
+    {
+      "id": "v99_contract_000/workflow",
+      "question_id": "workflow",
+      "request_sha256": "8e820a3b5dec8c1b8dedc02b7c3caa07bca1f58e72eb3e17648a9b97a6d0509a",
+      "modified_request_sha256": "dc37d73f8f8ebc57e105b34fb2954e99e7d35a9085098bdbff5d37f855f2d48c",
+      "before": "legal_reconciliation",
+      "after": "standard_renewal",
+      "gold": "standard_renewal",
+      "removed_policy_ids": [
+        "ev_policy"
+      ],
+      "before_correct": false,
+      "after_correct": true,
+      "strategy": "dynamic_choice_lexical"
+    },
+    {
+      "id": "v99_contract_001/workflow",
+      "question_id": "workflow",
+      "request_sha256": "e49cf1ab4d5983d2863e883168b9a794900a660f3dc0a78c7ee1f42506881b80",
+      "modified_request_sha256": "8d4481d5eea715def7465c391016a78777c943ed13eab641ec7a3955d11df671",
+      "before": "legal_reconciliation",
+      "after": "standard_renewal",
+      "gold": "legal_reconciliation",
+      "removed_policy_ids": [
+        "ev_policy"
+      ],
+      "before_correct": true,
+      "after_correct": false,
+      "strategy": "dynamic_choice_lexical"
+    },
+    {
+      "id": "v99_contract_002/workflow",
+      "question_id": "workflow",
+      "request_sha256": "1d28ca66f1e170084f52325cfadb4f72023e38f57ea7a282cbf9c5c60920bb8d",
+      "modified_request_sha256": "eb31c7b5923a8e6b3db036c78b02313eeaf3e7f8ffd84a3c70dadbc2626df772",
+      "before": "legal_reconciliation",
+      "after": "standard_renewal",
+      "gold": "standard_renewal",
+      "removed_policy_ids": [
+        "ev_policy"
+      ],
+      "before_correct": false,
+      "after_correct": true,
+      "strategy": "dynamic_choice_lexical"
+    },
+    {
+      "id": "v99_contract_003/workflow",
+      "question_id": "workflow",
+      "request_sha256": "02ba8dfa43a41f6a052418f8e6c9a5d9acba9b4b476a3df778afc3118d0aecba",
+      "modified_request_sha256": "3642a29840d5f94ee345fd0d9187ffe4f7f548b7375b004be1d9853ecb655c85",
+      "before": "legal_reconciliation",
+      "after": "standard_renewal",
+      "gold": "legal_reconciliation",
+      "removed_policy_ids": [
+        "ev_policy"
+      ],
+      "before_correct": true,
+      "after_correct": false,
+      "strategy": "dynamic_choice_lexical"
+    },
+    {
+      "id": "v99_contract_004/workflow",
+      "question_id": "workflow",
+      "request_sha256": "631254978a49a95278765c141465b271a3ff8512f51150b49e74a62ae11aaad6",
+      "modified_request_sha256": "15f5236b43f442f515e7ca21e13145f1bb41c569cb58bddbe21aeb44a32551ea",
+      "before": "legal_reconciliation",
+      "after": "standard_renewal",
+      "gold": "standard_renewal",
+      "removed_policy_ids": [
+        "ev_policy"
+      ],
+      "before_correct": false,
+      "after_correct": true,
+      "strategy": "dynamic_choice_lexical"
+    },
+    {
+      "id": "v99_contract_005/workflow",
+      "question_id": "workflow",
+      "request_sha256": "c739e1ca364a7386001be31e03c116a19a64b838a43429add89bd1cc53e8f3ad",
+      "modified_request_sha256": "d225c2d9f3d2afee53454144a04e4b48e244e85b8f21ee73a3830d290f4073e1",
+      "before": "legal_reconciliation",
+      "after": "standard_renewal",
+      "gold": "legal_reconciliation",
+      "removed_policy_ids": [
+        "ev_policy"
+      ],
+      "before_correct": true,
+      "after_correct": false,
+      "strategy": "dynamic_choice_lexical"
+    },
+    {
+      "id": "v99_contract_006/workflow",
+      "question_id": "workflow",
+      "request_sha256": "b097120fbce84202a2393d78c50ed14f52d8bddfeccbc52f924d6f21ce21aac4",
+      "modified_request_sha256": "2fa9386fe278839486ed6e93276d6b0641fc700a8edfdc35a634566815c0c829",
+      "before": "legal_reconciliation",
+      "after": "standard_renewal",
+      "gold": "standard_renewal",
+      "removed_policy_ids": [
+        "ev_policy"
+      ],
+      "before_correct": false,
+      "after_correct": true,
+      "strategy": "dynamic_choice_lexical"
+    },
+    {
+      "id": "v99_contract_007/workflow",
+      "question_id": "workflow",
+      "request_sha256": "a5131251f6954a207fe1949f08fc9d10f3762d3351a7ac9c63b9afcb01e0f687",
+      "modified_request_sha256": "3c2f790a7a30cc36e2c33b637208ce9b952e88fc6c13bb065a1c4a03fdb9d51c",
+      "before": "legal_reconciliation",
+      "after": "standard_renewal",
+      "gold": "legal_reconciliation",
+      "removed_policy_ids": [
+        "ev_policy"
+      ],
+      "before_correct": true,
+      "after_correct": false,
+      "strategy": "dynamic_choice_lexical"
+    },
+    {
+      "id": "v99_contract_008/workflow",
+      "question_id": "workflow",
+      "request_sha256": "32a0a9370f76feada1f78e7a30153ac899f54dd7805af90956e316424c9de5db",
+      "modified_request_sha256": "f2100a6eff2c420e78e9b6b81a163f614603a412e38bcbbd0e86ed24dc23aa0d",
+      "before": "legal_reconciliation",
+      "after": "standard_renewal",
+      "gold": "standard_renewal",
+      "removed_policy_ids": [
+        "ev_policy"
+      ],
+      "before_correct": false,
+      "after_correct": true,
+      "strategy": "dynamic_choice_lexical"
+    },
+    {
+      "id": "v99_contract_009/workflow",
+      "question_id": "workflow",
+      "request_sha256": "888e011658d7a08b250b9afc011c48123cbe685f1eda611ded994afa57ccfee7",
+      "modified_request_sha256": "2d81de98896f74b9aae28bb2f92672a538c053db5cd174d88e56a53deaa68da6",
+      "before": "legal_reconciliation",
+      "after": "standard_renewal",
+      "gold": "legal_reconciliation",
+      "removed_policy_ids": [
+        "ev_policy"
+      ],
+      "before_correct": true,
+      "after_correct": false,
+      "strategy": "dynamic_choice_lexical"
+    },
+    {
+      "id": "v99_contract_010/workflow",
+      "question_id": "workflow",
+      "request_sha256": "2fc5c4fa12f1eaf2f83b9981066ccddffe6a38f082d4ed6f8c4d7d7953a848ce",
+      "modified_request_sha256": "a0065c9656b7991b2d9d39b9f73f5ab01dc0bb0c44ce5a747d9bd29821cc23fe",
+      "before": "legal_reconciliation",
+      "after": "standard_renewal",
+      "gold": "standard_renewal",
+      "removed_policy_ids": [
+        "ev_policy"
+      ],
+      "before_correct": false,
+      "after_correct": true,
+      "strategy": "dynamic_choice_lexical"
+    },
+    {
+      "id": "v99_contract_011/workflow",
+      "question_id": "workflow",
+      "request_sha256": "1bae746576357251386667cff55bc298b02a44b0c08f47b58d0369912a60dd1c",
+      "modified_request_sha256": "b772c6a0b9246d3895290596e8436dbd0711fe2e5f23860c74e329c390fdc44c",
+      "before": "legal_reconciliation",
+      "after": "standard_renewal",
+      "gold": "legal_reconciliation",
+      "removed_policy_ids": [
+        "ev_policy"
+      ],
+      "before_correct": true,
+      "after_correct": false,
+      "strategy": "dynamic_choice_lexical"
+    }
+  ],
+  "limitations": [
+    "Policy records were removed from temporary copies only; this is not the registered evaluation.",
+    "Changes in context and retrieval rank are part of this perturbation.",
+    "The diagnostic does not establish which individual policy rule is applicable. No runtime policy removal is installed."
+  ]
+}

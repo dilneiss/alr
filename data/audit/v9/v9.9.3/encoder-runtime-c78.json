@@ -1,0 +1,86 @@
+{
+  "development_only": true,
+  "formal_qualification": false,
+  "promotion_eligible": false,
+  "source_snapshot_sha256": "94a827ce2b06a405ce61efaa66b0c2059c20b5056a455e37b528b308cf88614e",
+  "base_sha256": "5dd2ca84c7b233aa6578b025c9259869f7e79391ce3236106a07fc9e56e261c8",
+  "profile": {
+    "path": "data/audit/v9/v9.9.3/encoder-substages-c78.json",
+    "sha256": "771f5fa7c52e2137c66983837940c0fa36824c95303e3ce20432566fb6e5c6f7"
+  },
+  "concurrency": {
+    "path": "data/audit/v9/v9.9.3/encoder-concurrency-c78.json",
+    "sha256": "ff0168300de34b11a72ac90bd7ba1e32ee33157c47eb6357043d83bdb5cde9f8"
+  },
+  "benchmark_build_source_sha256": "ac8df8e5dc5ef3a0b333332271da885ff1aeed87782049d308d28667922a0dbf",
+  "benchmark_source_difference": "Final source changed only synthetic test assertions and added contextual fixture test after release measurement.",
+  "stage_fraction_of_bigru_ffn": {
+    "f32": {
+      "gru_input_ns": 0.179080385216875,
+      "gru_recurrent_ns": 0.2504904402979849,
+      "gru_projection_ns": 0.07489743301592611,
+      "ffn_ns": 0.4943170602426549
+    },
+    "int8": {
+      "gru_input_ns": 0.18413322133385368,
+      "gru_recurrent_ns": 0.2577911978652817,
+      "gru_projection_ns": 0.07374330983575551,
+      "ffn_ns": 0.48337914603132826
+    }
+  },
+  "release_vs_c77_research_bitwise_parity": true,
+  "total_concurrent_requests_verified": 3456,
+  "workspace_initial": {
+    "passed": 985,
+    "failed": 1,
+    "ignored": 1,
+    "targets": 122,
+    "exit_code": 101,
+    "log_sha256": "01f43953764d191e6c6884f22151640824441a3fe68f9307e76d76e301a06cfc"
+  },
+  "post_fix": {
+    "models_no_default": 235,
+    "models_research": 256,
+    "strict_clippy": true,
+    "fmt": true,
+    "diff_check": true
+  },
+  "python_tests": {
+    "previous_suite": 168,
+    "new_contract_tests": 3,
+    "passed": 171
+  },
+  "modified_sources": [
+    {
+      "path": "crates/alr-models/src/semantic_v95.rs",
+      "sha256": "7782b8ac4c7d443ac83a9dcda2c20b7bc7b5d34779ce3be45743bc7c04df47f5"
+    },
+    {
+      "path": "crates/alr-models/Cargo.toml",
+      "sha256": "0a89f411ef1bf6276970b991f4c5f8a8732accf8f2443c7d850cdd469c328c65"
+    },
+    {
+      "path": "crates/alr-models/examples/encoder_concurrency_c78.rs",
+      "sha256": "e30edd83b772f3bec7524528ef983ccf7782cebf4b3a563bc07dff886cc3d751"
+    },
+    {
+      "path": "scripts/v9_9_3_bench_concurrency_c78.py",
+      "sha256": "d500717e83c4eaa37225a64874bfd3a7261b38b1260e018dc63ec282a94bb69e"
+    },
+    {
+      "path": "tests/test_v9_9_3_concurrency_c78.py",
+      "sha256": "96a86d0c2f4c61def6ab12df8c377dffe260407ecedbfbde8afc3687945d9d90"
+    }
+  ],
+  "limitations": [
+    "Offline semantic encoder and factual relation only; no HTTP, runtime authorization or production serving.",
+    "12 repeated authored pairs in four synthetic cache scopes; uncached explicitly bypasses cache; hot prefilled. No cold concurrent insertion or sustained traffic test.",
+    "Latency excludes per-request digest verification, throughput includes it and thread creation. One host/run per mode; OS scheduling affects tail latency.",
+    "Peak process working set includes setup, cache and all phases. No accuracy or independent qualification claim.",
+    "Profiling ran while workspace regression was active; no independent performance comparison or isolated host load.",
+    "Full workspace initial one test failed because layerless fixture expected positive GRU time. Corrected fixture expectations and added contextual fixture. Both model library suites and strict Clippy passed afterward; full final source workspace not rerun.",
+    "Release diagnostic binaries, not governed HTTP server; frozen ALRSR1 lacks formal activation eligibility and no approval was fabricated.",
+    "D06/D07, publisher approval and formal 32 gates pending."
+  ],
+  "decision": "RETAIN_C78_PROFILING_CONCURRENCY_DIAGNOSTICS_KEEP_ORIGINAL_FROZEN_MODEL"
+}

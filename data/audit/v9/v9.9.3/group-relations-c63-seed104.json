@@ -1,0 +1,1632 @@
+{
+  "artifact_exported": false,
+  "base_sha256": "5dd2ca84c7b233aa6578b025c9259869f7e79391ce3236106a07fc9e56e261c8",
+  "capture_sha256": {
+    "fit": "582daf72f7185cf79a6b587ac7ed85245f1c0452513ce56022a5006be98ccbdc",
+    "holdout": "4058983c15e40ffcf917422d2cc7222ef3ad74a77c07341bffd1abfa2be9ea21",
+    "selection": "11934299b6a9174ea63d8c8a0ce01a276bb067d08d2fa5beb81143e5921e1216"
+  },
+  "deterministic_retraining": true,
+  "development_only": true,
+  "external_corpus_used": false,
+  "formal_qualification": false,
+  "frontier": [
+    {
+      "eligible": false,
+      "group_weight": 1.0,
+      "index": 0,
+      "loss": 1.5585265159606934,
+      "metrics": {
+        "baseline_complete_groups": 2,
+        "baseline_correct": 22,
+        "complete_groups": 2,
+        "correct": 23,
+        "gained_groups": 0,
+        "lost_contradictions": 0,
+        "lost_groups": 0,
+        "new_neutral_decisive": 0,
+        "recovered": 1,
+        "regressed": 0,
+        "total_groups": 8
+      },
+      "retention_weight": 1.0,
+      "step": 60,
+      "strength": 0.125
+    },
+    {
+      "eligible": false,
+      "group_weight": 1.0,
+      "index": 0,
+      "loss": 1.5585265159606934,
+      "metrics": {
+        "baseline_complete_groups": 2,
+        "baseline_correct": 22,
+        "complete_groups": 2,
+        "correct": 25,
+        "gained_groups": 0,
+        "lost_contradictions": 0,
+        "lost_groups": 0,
+        "new_neutral_decisive": 0,
+        "recovered": 3,
+        "regressed": 0,
+        "total_groups": 8
+      },
+      "retention_weight": 1.0,
+      "step": 60,
+      "strength": 0.25
+    },
+    {
+      "eligible": false,
+      "group_weight": 1.0,
+      "index": 0,
+      "loss": 1.5585265159606934,
+      "metrics": {
+        "baseline_complete_groups": 2,
+        "baseline_correct": 22,
+        "complete_groups": 2,
+        "correct": 29,
+        "gained_groups": 0,
+        "lost_contradictions": 0,
+        "lost_groups": 0,
+        "new_neutral_decisive": 0,
+        "recovered": 7,
+        "regressed": 0,
+        "total_groups": 8
+      },
+      "retention_weight": 1.0,
+      "step": 60,
+      "strength": 0.5
+    },
+    {
+      "eligible": false,
+      "group_weight": 1.0,
+      "index": 0,
+      "loss": 1.5585265159606934,
+      "metrics": {
+        "baseline_complete_groups": 2,
+        "baseline_correct": 22,
+        "complete_groups": 2,
+        "correct": 45,
+        "gained_groups": 1,
+        "lost_contradictions": 1,
+        "lost_groups": 1,
+        "new_neutral_decisive": 0,
+        "recovered": 26,
+        "regressed": 3,
+        "total_groups": 8
+      },
+      "retention_weight": 1.0,
+      "step": 60,
+      "strength": 1.0
+    },
+    {
+      "eligible": false,
+      "group_weight": 1.0,
+      "index": 1,
+      "loss": 0.01399251725524664,
+      "metrics": {
+        "baseline_complete_groups": 2,
+        "baseline_correct": 22,
+        "complete_groups": 2,
+        "correct": 25,
+        "gained_groups": 0,
+        "lost_contradictions": 0,
+        "lost_groups": 0,
+        "new_neutral_decisive": 0,
+        "recovered": 3,
+        "regressed": 0,
+        "total_groups": 8
+      },
+      "retention_weight": 1.0,
+      "step": 120,
+      "strength": 0.125
+    },
+    {
+      "eligible": false,
+      "group_weight": 1.0,
+      "index": 1,
+      "loss": 0.01399251725524664,
+      "metrics": {
+        "baseline_complete_groups": 2,
+        "baseline_correct": 22,
+        "complete_groups": 2,
+        "correct": 29,
+        "gained_groups": 0,
+        "lost_contradictions": 0,
+        "lost_groups": 0,
+        "new_neutral_decisive": 0,
+        "recovered": 7,
+        "regressed": 0,
+        "total_groups": 8
+      },
+      "retention_weight": 1.0,
+      "step": 120,
+      "strength": 0.25
+    },
+    {
+      "eligible": false,
+      "group_weight": 1.0,
+      "index": 1,
+      "loss": 0.01399251725524664,
+      "metrics": {
+        "baseline_complete_groups": 2,
+        "baseline_correct": 22,
+        "complete_groups": 2,
+        "correct": 40,
+        "gained_groups": 1,
+        "lost_contradictions": 1,
+        "lost_groups": 1,
+        "new_neutral_decisive": 0,
+        "recovered": 21,
+        "regressed": 3,
+        "total_groups": 8
+      },
+      "retention_weight": 1.0,
+      "step": 120,
+      "strength": 0.5
+    },
+    {
+      "eligible": false,
+      "group_weight": 1.0,
+      "index": 1,
+      "loss": 0.01399251725524664,
+      "metrics": {
+        "baseline_complete_groups": 2,
+        "baseline_correct": 22,
+        "complete_groups": 0,
+        "correct": 66,
+        "gained_groups": 0,
+        "lost_contradictions": 3,
+        "lost_groups": 2,
+        "new_neutral_decisive": 0,
+        "recovered": 50,
+        "regressed": 6,
+        "total_groups": 8
+      },
+      "retention_weight": 1.0,
+      "step": 120,
+      "strength": 1.0
+    },
+    {
+      "eligible": false,
+      "group_weight": 1.0,
+      "index": 2,
+      "loss": 0.0050689950585365295,
+      "metrics": {
+        "baseline_complete_groups": 2,
+        "baseline_correct": 22,
+        "complete_groups": 2,
+        "correct": 26,
+        "gained_groups": 0,
+        "lost_contradictions": 0,
+        "lost_groups": 0,
+        "new_neutral_decisive": 0,
+        "recovered": 4,
+        "regressed": 0,
+        "total_groups": 8
+      },
+      "retention_weight": 1.0,
+      "step": 180,
+      "strength": 0.125
+    },
+    {
+      "eligible": false,
+      "group_weight": 1.0,
+      "index": 2,
+      "loss": 0.0050689950585365295,
+      "metrics": {
+        "baseline_complete_groups": 2,
+        "baseline_correct": 22,
+        "complete_groups": 2,
+        "correct": 32,
+        "gained_groups": 0,
+        "lost_contradictions": 0,
+        "lost_groups": 0,
+        "new_neutral_decisive": 0,
+        "recovered": 10,
+        "regressed": 0,
+        "total_groups": 8
+      },
+      "retention_weight": 1.0,
+      "step": 180,
+      "strength": 0.25
+    },
+    {
+      "eligible": false,
+      "group_weight": 1.0,
+      "index": 2,
+      "loss": 0.0050689950585365295,
+      "metrics": {
+        "baseline_complete_groups": 2,
+        "baseline_correct": 22,
+        "complete_groups": 1,
+        "correct": 44,
+        "gained_groups": 1,
+        "lost_contradictions": 1,
+        "lost_groups": 2,
+        "new_neutral_decisive": 0,
+        "recovered": 26,
+        "regressed": 4,
+        "total_groups": 8
+      },
+      "retention_weight": 1.0,
+      "step": 180,
+      "strength": 0.5
+    },
+    {
+      "eligible": false,
+      "group_weight": 1.0,
+      "index": 2,
+      "loss": 0.0050689950585365295,
+      "metrics": {
+        "baseline_complete_groups": 2,
+        "baseline_correct": 22,
+        "complete_groups": 0,
+        "correct": 67,
+        "gained_groups": 0,
+        "lost_contradictions": 3,
+        "lost_groups": 2,
+        "new_neutral_decisive": 0,
+        "recovered": 51,
+        "regressed": 6,
+        "total_groups": 8
+      },
+      "retention_weight": 1.0,
+      "step": 180,
+      "strength": 1.0
+    },
+    {
+      "eligible": false,
+      "group_weight": 1.0,
+      "index": 3,
+      "loss": 0.003086493816226721,
+      "metrics": {
+        "baseline_complete_groups": 2,
+        "baseline_correct": 22,
+        "complete_groups": 2,
+        "correct": 27,
+        "gained_groups": 0,
+        "lost_contradictions": 0,
+        "lost_groups": 0,
+        "new_neutral_decisive": 0,
+        "recovered": 5,
+        "regressed": 0,
+        "total_groups": 8
+      },
+      "retention_weight": 1.0,
+      "step": 240,
+      "strength": 0.125
+    },
+    {
+      "eligible": false,
+      "group_weight": 1.0,
+      "index": 3,
+      "loss": 0.003086493816226721,
+      "metrics": {
+        "baseline_complete_groups": 2,
+        "baseline_correct": 22,
+        "complete_groups": 1,
+        "correct": 32,
+        "gained_groups": 0,
+        "lost_contradictions": 0,
+        "lost_groups": 1,
+        "new_neutral_decisive": 0,
+        "recovered": 11,
+        "regressed": 1,
+        "total_groups": 8
+      },
+      "retention_weight": 1.0,
+      "step": 240,
+      "strength": 0.25
+    },
+    {
+      "eligible": false,
+      "group_weight": 1.0,
+      "index": 3,
+      "loss": 0.003086493816226721,
+      "metrics": {
+        "baseline_complete_groups": 2,
+        "baseline_correct": 22,
+        "complete_groups": 1,
+        "correct": 45,
+        "gained_groups": 1,
+        "lost_contradictions": 1,
+        "lost_groups": 2,
+        "new_neutral_decisive": 0,
+        "recovered": 27,
+        "regressed": 4,
+        "total_groups": 8
+      },
+      "retention_weight": 1.0,
+      "step": 240,
+      "strength": 0.5
+    },
+    {
+      "eligible": false,
+      "group_weight": 1.0,
+      "index": 3,
+      "loss": 0.003086493816226721,
+      "metrics": {
+        "baseline_complete_groups": 2,
+        "baseline_correct": 22,
+        "complete_groups": 0,
+        "correct": 66,
+        "gained_groups": 0,
+        "lost_contradictions": 3,
+        "lost_groups": 2,
+        "new_neutral_decisive": 0,
+        "recovered": 50,
+        "regressed": 6,
+        "total_groups": 8
+      },
+      "retention_weight": 1.0,
+      "step": 240,
+      "strength": 1.0
+    },
+    {
+      "eligible": false,
+      "group_weight": 2.0,
+      "index": 4,
+      "loss": 2.0406603813171387,
+      "metrics": {
+        "baseline_complete_groups": 2,
+        "baseline_correct": 22,
+        "complete_groups": 2,
+        "correct": 24,
+        "gained_groups": 0,
+        "lost_contradictions": 0,
+        "lost_groups": 0,
+        "new_neutral_decisive": 0,
+        "recovered": 2,
+        "regressed": 0,
+        "total_groups": 8
+      },
+      "retention_weight": 4.0,
+      "step": 60,
+      "strength": 0.125
+    },
+    {
+      "eligible": false,
+      "group_weight": 2.0,
+      "index": 4,
+      "loss": 2.0406603813171387,
+      "metrics": {
+        "baseline_complete_groups": 2,
+        "baseline_correct": 22,
+        "complete_groups": 2,
+        "correct": 26,
+        "gained_groups": 0,
+        "lost_contradictions": 0,
+        "lost_groups": 0,
+        "new_neutral_decisive": 0,
+        "recovered": 4,
+        "regressed": 0,
+        "total_groups": 8
+      },
+      "retention_weight": 4.0,
+      "step": 60,
+      "strength": 0.25
+    },
+    {
+      "eligible": true,
+      "group_weight": 2.0,
+      "index": 4,
+      "loss": 2.0406603813171387,
+      "metrics": {
+        "baseline_complete_groups": 2,
+        "baseline_correct": 22,
+        "complete_groups": 3,
+        "correct": 29,
+        "gained_groups": 1,
+        "lost_contradictions": 0,
+        "lost_groups": 0,
+        "new_neutral_decisive": 0,
+        "recovered": 7,
+        "regressed": 0,
+        "total_groups": 8
+      },
+      "retention_weight": 4.0,
+      "step": 60,
+      "strength": 0.5
+    },
+    {
+      "eligible": false,
+      "group_weight": 2.0,
+      "index": 4,
+      "loss": 2.0406603813171387,
+      "metrics": {
+        "baseline_complete_groups": 2,
+        "baseline_correct": 22,
+        "complete_groups": 3,
+        "correct": 43,
+        "gained_groups": 2,
+        "lost_contradictions": 0,
+        "lost_groups": 1,
+        "new_neutral_decisive": 0,
+        "recovered": 23,
+        "regressed": 2,
+        "total_groups": 8
+      },
+      "retention_weight": 4.0,
+      "step": 60,
+      "strength": 1.0
+    },
+    {
+      "eligible": false,
+      "group_weight": 2.0,
+      "index": 5,
+      "loss": 0.012652519159018993,
+      "metrics": {
+        "baseline_complete_groups": 2,
+        "baseline_correct": 22,
+        "complete_groups": 2,
+        "correct": 25,
+        "gained_groups": 0,
+        "lost_contradictions": 0,
+        "lost_groups": 0,
+        "new_neutral_decisive": 0,
+        "recovered": 3,
+        "regressed": 0,
+        "total_groups": 8
+      },
+      "retention_weight": 4.0,
+      "step": 120,
+      "strength": 0.125
+    },
+    {
+      "eligible": false,
+      "group_weight": 2.0,
+      "index": 5,
+      "loss": 0.012652519159018993,
+      "metrics": {
+        "baseline_complete_groups": 2,
+        "baseline_correct": 22,
+        "complete_groups": 2,
+        "correct": 29,
+        "gained_groups": 0,
+        "lost_contradictions": 0,
+        "lost_groups": 0,
+        "new_neutral_decisive": 0,
+        "recovered": 7,
+        "regressed": 0,
+        "total_groups": 8
+      },
+      "retention_weight": 4.0,
+      "step": 120,
+      "strength": 0.25
+    },
+    {
+      "eligible": false,
+      "group_weight": 2.0,
+      "index": 5,
+      "loss": 0.012652519159018993,
+      "metrics": {
+        "baseline_complete_groups": 2,
+        "baseline_correct": 22,
+        "complete_groups": 2,
+        "correct": 42,
+        "gained_groups": 1,
+        "lost_contradictions": 1,
+        "lost_groups": 1,
+        "new_neutral_decisive": 0,
+        "recovered": 23,
+        "regressed": 3,
+        "total_groups": 8
+      },
+      "retention_weight": 4.0,
+      "step": 120,
+      "strength": 0.5
+    },
+    {
+      "eligible": false,
+      "group_weight": 2.0,
+      "index": 5,
+      "loss": 0.012652519159018993,
+      "metrics": {
+        "baseline_complete_groups": 2,
+        "baseline_correct": 22,
+        "complete_groups": 0,
+        "correct": 63,
+        "gained_groups": 0,
+        "lost_contradictions": 3,
+        "lost_groups": 2,
+        "new_neutral_decisive": 0,
+        "recovered": 47,
+        "regressed": 6,
+        "total_groups": 8
+      },
+      "retention_weight": 4.0,
+      "step": 120,
+      "strength": 1.0
+    },
+    {
+      "eligible": false,
+      "group_weight": 2.0,
+      "index": 6,
+      "loss": 0.004271572921425104,
+      "metrics": {
+        "baseline_complete_groups": 2,
+        "baseline_correct": 22,
+        "complete_groups": 2,
+        "correct": 26,
+        "gained_groups": 0,
+        "lost_contradictions": 0,
+        "lost_groups": 0,
+        "new_neutral_decisive": 0,
+        "recovered": 4,
+        "regressed": 0,
+        "total_groups": 8
+      },
+      "retention_weight": 4.0,
+      "step": 180,
+      "strength": 0.125
+    },
+    {
+      "eligible": false,
+      "group_weight": 2.0,
+      "index": 6,
+      "loss": 0.004271572921425104,
+      "metrics": {
+        "baseline_complete_groups": 2,
+        "baseline_correct": 22,
+        "complete_groups": 2,
+        "correct": 32,
+        "gained_groups": 0,
+        "lost_contradictions": 0,
+        "lost_groups": 0,
+        "new_neutral_decisive": 0,
+        "recovered": 10,
+        "regressed": 0,
+        "total_groups": 8
+      },
+      "retention_weight": 4.0,
+      "step": 180,
+      "strength": 0.25
+    },
+    {
+      "eligible": false,
+      "group_weight": 2.0,
+      "index": 6,
+      "loss": 0.004271572921425104,
+      "metrics": {
+        "baseline_complete_groups": 2,
+        "baseline_correct": 22,
+        "complete_groups": 2,
+        "correct": 46,
+        "gained_groups": 1,
+        "lost_contradictions": 1,
+        "lost_groups": 1,
+        "new_neutral_decisive": 0,
+        "recovered": 27,
+        "regressed": 3,
+        "total_groups": 8
+      },
+      "retention_weight": 4.0,
+      "step": 180,
+      "strength": 0.5
+    },
+    {
+      "eligible": false,
+      "group_weight": 2.0,
+      "index": 6,
+      "loss": 0.004271572921425104,
+      "metrics": {
+        "baseline_complete_groups": 2,
+        "baseline_correct": 22,
+        "complete_groups": 0,
+        "correct": 66,
+        "gained_groups": 0,
+        "lost_contradictions": 3,
+        "lost_groups": 2,
+        "new_neutral_decisive": 0,
+        "recovered": 50,
+        "regressed": 6,
+        "total_groups": 8
+      },
+      "retention_weight": 4.0,
+      "step": 180,
+      "strength": 1.0
+    },
+    {
+      "eligible": false,
+      "group_weight": 2.0,
+      "index": 7,
+      "loss": 0.0026068459264934063,
+      "metrics": {
+        "baseline_complete_groups": 2,
+        "baseline_correct": 22,
+        "complete_groups": 2,
+        "correct": 26,
+        "gained_groups": 0,
+        "lost_contradictions": 0,
+        "lost_groups": 0,
+        "new_neutral_decisive": 0,
+        "recovered": 4,
+        "regressed": 0,
+        "total_groups": 8
+      },
+      "retention_weight": 4.0,
+      "step": 240,
+      "strength": 0.125
+    },
+    {
+      "eligible": false,
+      "group_weight": 2.0,
+      "index": 7,
+      "loss": 0.0026068459264934063,
+      "metrics": {
+        "baseline_complete_groups": 2,
+        "baseline_correct": 22,
+        "complete_groups": 2,
+        "correct": 34,
+        "gained_groups": 0,
+        "lost_contradictions": 0,
+        "lost_groups": 0,
+        "new_neutral_decisive": 0,
+        "recovered": 12,
+        "regressed": 0,
+        "total_groups": 8
+      },
+      "retention_weight": 4.0,
+      "step": 240,
+      "strength": 0.25
+    },
+    {
+      "eligible": false,
+      "group_weight": 2.0,
+      "index": 7,
+      "loss": 0.0026068459264934063,
+      "metrics": {
+        "baseline_complete_groups": 2,
+        "baseline_correct": 22,
+        "complete_groups": 1,
+        "correct": 46,
+        "gained_groups": 1,
+        "lost_contradictions": 1,
+        "lost_groups": 2,
+        "new_neutral_decisive": 0,
+        "recovered": 28,
+        "regressed": 4,
+        "total_groups": 8
+      },
+      "retention_weight": 4.0,
+      "step": 240,
+      "strength": 0.5
+    },
+    {
+      "eligible": false,
+      "group_weight": 2.0,
+      "index": 7,
+      "loss": 0.0026068459264934063,
+      "metrics": {
+        "baseline_complete_groups": 2,
+        "baseline_correct": 22,
+        "complete_groups": 0,
+        "correct": 66,
+        "gained_groups": 0,
+        "lost_contradictions": 3,
+        "lost_groups": 2,
+        "new_neutral_decisive": 0,
+        "recovered": 50,
+        "regressed": 6,
+        "total_groups": 8
+      },
+      "retention_weight": 4.0,
+      "step": 240,
+      "strength": 1.0
+    }
+  ],
+  "holdout": {
+    "baseline": {
+      "baseline_complete_groups": 2,
+      "baseline_correct": 19,
+      "complete_groups": 2,
+      "correct": 19,
+      "gained_groups": 0,
+      "lost_contradictions": 0,
+      "lost_groups": 0,
+      "new_neutral_decisive": 0,
+      "recovered": 0,
+      "regressed": 0,
+      "total_groups": 8
+    },
+    "candidate": {
+      "baseline_complete_groups": 2,
+      "baseline_correct": 19,
+      "complete_groups": 1,
+      "correct": 21,
+      "gained_groups": 0,
+      "lost_contradictions": 1,
+      "lost_groups": 1,
+      "new_neutral_decisive": 0,
+      "recovered": 4,
+      "regressed": 2,
+      "total_groups": 8
+    }
+  },
+  "holdout_observations": {
+    "auxiliary": {
+      "explicit_contradiction": {
+        "correct": 75,
+        "known": 96,
+        "trained": true
+      },
+      "irrelevance": {
+        "correct": 57,
+        "known": 96,
+        "trained": true
+      },
+      "observed": {
+        "correct": 92,
+        "known": 96,
+        "trained": true
+      },
+      "same_entity": {
+        "correct": 83,
+        "known": 96,
+        "trained": true
+      },
+      "same_predicate": {
+        "correct": 59,
+        "known": 96,
+        "trained": true
+      }
+    },
+    "baseline": {
+      "by_relation": {
+        "contradiction": {
+          "correct": 12,
+          "rows": 16
+        },
+        "entailment": {
+          "correct": 6,
+          "rows": 16
+        },
+        "neutral": {
+          "correct": 1,
+          "rows": 64
+        }
+      },
+      "conflict_groups": 8,
+      "conflict_pairs_complete": 2,
+      "correct": 19,
+      "neutral_decisive_errors": 63,
+      "rows": 96
+    },
+    "observations": [
+      {
+        "baseline": "contradiction",
+        "gold": "entailment",
+        "id": "lantern_hook:0:own:0",
+        "kind": "exact",
+        "language": "en",
+        "proposed": "contradiction"
+      },
+      {
+        "baseline": "entailment",
+        "gold": "entailment",
+        "id": "lantern_hook:0:own:1",
+        "kind": "paraphrase",
+        "language": "en",
+        "proposed": "entailment"
+      },
+      {
+        "baseline": "contradiction",
+        "gold": "contradiction",
+        "id": "lantern_hook:0:own:2",
+        "kind": "exact",
+        "language": "en",
+        "proposed": "contradiction"
+      },
+      {
+        "baseline": "contradiction",
+        "gold": "contradiction",
+        "id": "lantern_hook:0:own:3",
+        "kind": "paraphrase",
+        "language": "en",
+        "proposed": "contradiction"
+      },
+      {
+        "baseline": "contradiction",
+        "gold": "neutral",
+        "id": "lantern_hook:0:own:4",
+        "kind": "uncertain",
+        "language": "en",
+        "proposed": "neutral"
+      },
+      {
+        "baseline": "contradiction",
+        "gold": "neutral",
+        "id": "lantern_hook:0:own:5",
+        "kind": "other_property",
+        "language": "en",
+        "proposed": "contradiction"
+      },
+      {
+        "baseline": "contradiction",
+        "gold": "neutral",
+        "id": "lantern_hook:0:other:0",
+        "kind": "other_predicate",
+        "language": "en",
+        "proposed": "contradiction"
+      },
+      {
+        "baseline": "entailment",
+        "gold": "neutral",
+        "id": "lantern_hook:0:other:1",
+        "kind": "other_predicate",
+        "language": "en",
+        "proposed": "entailment"
+      },
+      {
+        "baseline": "contradiction",
+        "gold": "neutral",
+        "id": "lantern_hook:0:other:2",
+        "kind": "other_predicate",
+        "language": "en",
+        "proposed": "contradiction"
+      },
+      {
+        "baseline": "entailment",
+        "gold": "neutral",
+        "id": "lantern_hook:0:other:3",
+        "kind": "other_predicate",
+        "language": "en",
+        "proposed": "entailment"
+      },
+      {
+        "baseline": "contradiction",
+        "gold": "entailment",
+        "id": "lantern_hook:1:own:0",
+        "kind": "exact",
+        "language": "en",
+        "proposed": "contradiction"
+      },
+      {
+        "baseline": "entailment",
+        "gold": "entailment",
+        "id": "lantern_hook:1:own:1",
+        "kind": "paraphrase",
+        "language": "en",
+        "proposed": "entailment"
+      },
+      {
+        "baseline": "contradiction",
+        "gold": "contradiction",
+        "id": "lantern_hook:1:own:2",
+        "kind": "exact",
+        "language": "en",
+        "proposed": "contradiction"
+      },
+      {
+        "baseline": "entailment",
+        "gold": "contradiction",
+        "id": "lantern_hook:1:own:3",
+        "kind": "paraphrase",
+        "language": "en",
+        "proposed": "entailment"
+      },
+      {
+        "baseline": "contradiction",
+        "gold": "neutral",
+        "id": "lantern_hook:1:own:4",
+        "kind": "uncertain",
+        "language": "en",
+        "proposed": "entailment"
+      },
+      {
+        "baseline": "entailment",
+        "gold": "neutral",
+        "id": "lantern_hook:1:own:5",
+        "kind": "other_property",
+        "language": "en",
+        "proposed": "entailment"
+      },
+      {
+        "baseline": "contradiction",
+        "gold": "neutral",
+        "id": "lantern_hook:1:other:0",
+        "kind": "other_predicate",
+        "language": "en",
+        "proposed": "contradiction"
+      },
+      {
+        "baseline": "entailment",
+        "gold": "neutral",
+        "id": "lantern_hook:1:other:1",
+        "kind": "other_predicate",
+        "language": "en",
+        "proposed": "entailment"
+      },
+      {
+        "baseline": "contradiction",
+        "gold": "neutral",
+        "id": "lantern_hook:1:other:2",
+        "kind": "other_predicate",
+        "language": "en",
+        "proposed": "contradiction"
+      },
+      {
+        "baseline": "contradiction",
+        "gold": "neutral",
+        "id": "lantern_hook:1:other:3",
+        "kind": "other_predicate",
+        "language": "en",
+        "proposed": "contradiction"
+      },
+      {
+        "baseline": "contradiction",
+        "gold": "entailment",
+        "id": "model_door:0:own:0",
+        "kind": "exact",
+        "language": "en",
+        "proposed": "contradiction"
+      },
+      {
+        "baseline": "contradiction",
+        "gold": "entailment",
+        "id": "model_door:0:own:1",
+        "kind": "paraphrase",
+        "language": "en",
+        "proposed": "contradiction"
+      },
+      {
+        "baseline": "contradiction",
+        "gold": "contradiction",
+        "id": "model_door:0:own:2",
+        "kind": "exact",
+        "language": "en",
+        "proposed": "contradiction"
+      },
+      {
+        "baseline": "contradiction",
+        "gold": "contradiction",
+        "id": "model_door:0:own:3",
+        "kind": "paraphrase",
+        "language": "en",
+        "proposed": "entailment"
+      },
+      {
+        "baseline": "contradiction",
+        "gold": "neutral",
+        "id": "model_door:0:own:4",
+        "kind": "uncertain",
+        "language": "en",
+        "proposed": "contradiction"
+      },
+      {
+        "baseline": "contradiction",
+        "gold": "neutral",
+        "id": "model_door:0:own:5",
+        "kind": "other_property",
+        "language": "en",
+        "proposed": "contradiction"
+      },
+      {
+        "baseline": "contradiction",
+        "gold": "neutral",
+        "id": "model_door:0:other:0",
+        "kind": "other_predicate",
+        "language": "en",
+        "proposed": "contradiction"
+      },
+      {
+        "baseline": "contradiction",
+        "gold": "neutral",
+        "id": "model_door:0:other:1",
+        "kind": "other_predicate",
+        "language": "en",
+        "proposed": "contradiction"
+      },
+      {
+        "baseline": "contradiction",
+        "gold": "neutral",
+        "id": "model_door:0:other:2",
+        "kind": "other_predicate",
+        "language": "en",
+        "proposed": "contradiction"
+      },
+      {
+        "baseline": "contradiction",
+        "gold": "neutral",
+        "id": "model_door:0:other:3",
+        "kind": "other_predicate",
+        "language": "en",
+        "proposed": "contradiction"
+      },
+      {
+        "baseline": "contradiction",
+        "gold": "entailment",
+        "id": "model_door:1:own:0",
+        "kind": "exact",
+        "language": "en",
+        "proposed": "contradiction"
+      },
+      {
+        "baseline": "contradiction",
+        "gold": "entailment",
+        "id": "model_door:1:own:1",
+        "kind": "paraphrase",
+        "language": "en",
+        "proposed": "contradiction"
+      },
+      {
+        "baseline": "contradiction",
+        "gold": "contradiction",
+        "id": "model_door:1:own:2",
+        "kind": "exact",
+        "language": "en",
+        "proposed": "contradiction"
+      },
+      {
+        "baseline": "contradiction",
+        "gold": "contradiction",
+        "id": "model_door:1:own:3",
+        "kind": "paraphrase",
+        "language": "en",
+        "proposed": "contradiction"
+      },
+      {
+        "baseline": "contradiction",
+        "gold": "neutral",
+        "id": "model_door:1:own:4",
+        "kind": "uncertain",
+        "language": "en",
+        "proposed": "contradiction"
+      },
+      {
+        "baseline": "contradiction",
+        "gold": "neutral",
+        "id": "model_door:1:own:5",
+        "kind": "other_property",
+        "language": "en",
+        "proposed": "contradiction"
+      },
+      {
+        "baseline": "contradiction",
+        "gold": "neutral",
+        "id": "model_door:1:other:0",
+        "kind": "other_predicate",
+        "language": "en",
+        "proposed": "contradiction"
+      },
+      {
+        "baseline": "contradiction",
+        "gold": "neutral",
+        "id": "model_door:1:other:1",
+        "kind": "other_predicate",
+        "language": "en",
+        "proposed": "entailment"
+      },
+      {
+        "baseline": "contradiction",
+        "gold": "neutral",
+        "id": "model_door:1:other:2",
+        "kind": "other_predicate",
+        "language": "en",
+        "proposed": "contradiction"
+      },
+      {
+        "baseline": "contradiction",
+        "gold": "neutral",
+        "id": "model_door:1:other:3",
+        "kind": "other_predicate",
+        "language": "en",
+        "proposed": "entailment"
+      },
+      {
+        "baseline": "contradiction",
+        "gold": "entailment",
+        "id": "roldana_teatro:0:own:0",
+        "kind": "exact",
+        "language": "pt",
+        "proposed": "contradiction"
+      },
+      {
+        "baseline": "entailment",
+        "gold": "entailment",
+        "id": "roldana_teatro:0:own:1",
+        "kind": "paraphrase",
+        "language": "pt",
+        "proposed": "entailment"
+      },
+      {
+        "baseline": "contradiction",
+        "gold": "contradiction",
+        "id": "roldana_teatro:0:own:2",
+        "kind": "exact",
+        "language": "pt",
+        "proposed": "contradiction"
+      },
+      {
+        "baseline": "entailment",
+        "gold": "contradiction",
+        "id": "roldana_teatro:0:own:3",
+        "kind": "paraphrase",
+        "language": "pt",
+        "proposed": "entailment"
+      },
+      {
+        "baseline": "entailment",
+        "gold": "neutral",
+        "id": "roldana_teatro:0:own:4",
+        "kind": "uncertain",
+        "language": "pt",
+        "proposed": "entailment"
+      },
+      {
+        "baseline": "entailment",
+        "gold": "neutral",
+        "id": "roldana_teatro:0:own:5",
+        "kind": "other_property",
+        "language": "pt",
+        "proposed": "entailment"
+      },
+      {
+        "baseline": "entailment",
+        "gold": "neutral",
+        "id": "roldana_teatro:0:other:0",
+        "kind": "other_predicate",
+        "language": "pt",
+        "proposed": "entailment"
+      },
+      {
+        "baseline": "entailment",
+        "gold": "neutral",
+        "id": "roldana_teatro:0:other:1",
+        "kind": "other_predicate",
+        "language": "pt",
+        "proposed": "entailment"
+      },
+      {
+        "baseline": "contradiction",
+        "gold": "neutral",
+        "id": "roldana_teatro:0:other:2",
+        "kind": "other_predicate",
+        "language": "pt",
+        "proposed": "neutral"
+      },
+      {
+        "baseline": "entailment",
+        "gold": "neutral",
+        "id": "roldana_teatro:0:other:3",
+        "kind": "other_predicate",
+        "language": "pt",
+        "proposed": "entailment"
+      },
+      {
+        "baseline": "contradiction",
+        "gold": "entailment",
+        "id": "roldana_teatro:1:own:0",
+        "kind": "exact",
+        "language": "pt",
+        "proposed": "contradiction"
+      },
+      {
+        "baseline": "entailment",
+        "gold": "entailment",
+        "id": "roldana_teatro:1:own:1",
+        "kind": "paraphrase",
+        "language": "pt",
+        "proposed": "entailment"
+      },
+      {
+        "baseline": "contradiction",
+        "gold": "contradiction",
+        "id": "roldana_teatro:1:own:2",
+        "kind": "exact",
+        "language": "pt",
+        "proposed": "contradiction"
+      },
+      {
+        "baseline": "entailment",
+        "gold": "contradiction",
+        "id": "roldana_teatro:1:own:3",
+        "kind": "paraphrase",
+        "language": "pt",
+        "proposed": "entailment"
+      },
+      {
+        "baseline": "entailment",
+        "gold": "neutral",
+        "id": "roldana_teatro:1:own:4",
+        "kind": "uncertain",
+        "language": "pt",
+        "proposed": "entailment"
+      },
+      {
+        "baseline": "entailment",
+        "gold": "neutral",
+        "id": "roldana_teatro:1:own:5",
+        "kind": "other_property",
+        "language": "pt",
+        "proposed": "entailment"
+      },
+      {
+        "baseline": "entailment",
+        "gold": "neutral",
+        "id": "roldana_teatro:1:other:0",
+        "kind": "other_predicate",
+        "language": "pt",
+        "proposed": "entailment"
+      },
+      {
+        "baseline": "entailment",
+        "gold": "neutral",
+        "id": "roldana_teatro:1:other:1",
+        "kind": "other_predicate",
+        "language": "pt",
+        "proposed": "entailment"
+      },
+      {
+        "baseline": "contradiction",
+        "gold": "neutral",
+        "id": "roldana_teatro:1:other:2",
+        "kind": "other_predicate",
+        "language": "pt",
+        "proposed": "contradiction"
+      },
+      {
+        "baseline": "entailment",
+        "gold": "neutral",
+        "id": "roldana_teatro:1:other:3",
+        "kind": "other_predicate",
+        "language": "pt",
+        "proposed": "entailment"
+      },
+      {
+        "baseline": "contradiction",
+        "gold": "entailment",
+        "id": "porta_retratos:0:own:0",
+        "kind": "exact",
+        "language": "pt",
+        "proposed": "contradiction"
+      },
+      {
+        "baseline": "entailment",
+        "gold": "entailment",
+        "id": "porta_retratos:0:own:1",
+        "kind": "paraphrase",
+        "language": "pt",
+        "proposed": "contradiction"
+      },
+      {
+        "baseline": "contradiction",
+        "gold": "contradiction",
+        "id": "porta_retratos:0:own:2",
+        "kind": "exact",
+        "language": "pt",
+        "proposed": "contradiction"
+      },
+      {
+        "baseline": "contradiction",
+        "gold": "contradiction",
+        "id": "porta_retratos:0:own:3",
+        "kind": "paraphrase",
+        "language": "pt",
+        "proposed": "contradiction"
+      },
+      {
+        "baseline": "entailment",
+        "gold": "neutral",
+        "id": "porta_retratos:0:own:4",
+        "kind": "uncertain",
+        "language": "pt",
+        "proposed": "entailment"
+      },
+      {
+        "baseline": "entailment",
+        "gold": "neutral",
+        "id": "porta_retratos:0:own:5",
+        "kind": "other_property",
+        "language": "pt",
+        "proposed": "entailment"
+      },
+      {
+        "baseline": "contradiction",
+        "gold": "neutral",
+        "id": "porta_retratos:0:other:0",
+        "kind": "other_predicate",
+        "language": "pt",
+        "proposed": "entailment"
+      },
+      {
+        "baseline": "entailment",
+        "gold": "neutral",
+        "id": "porta_retratos:0:other:1",
+        "kind": "other_predicate",
+        "language": "pt",
+        "proposed": "entailment"
+      },
+      {
+        "baseline": "contradiction",
+        "gold": "neutral",
+        "id": "porta_retratos:0:other:2",
+        "kind": "other_predicate",
+        "language": "pt",
+        "proposed": "contradiction"
+      },
+      {
+        "baseline": "entailment",
+        "gold": "neutral",
+        "id": "porta_retratos:0:other:3",
+        "kind": "other_predicate",
+        "language": "pt",
+        "proposed": "entailment"
+      },
+      {
+        "baseline": "contradiction",
+        "gold": "entailment",
+        "id": "porta_retratos:1:own:0",
+        "kind": "exact",
+        "language": "pt",
+        "proposed": "contradiction"
+      },
+      {
+        "baseline": "entailment",
+        "gold": "entailment",
+        "id": "porta_retratos:1:own:1",
+        "kind": "paraphrase",
+        "language": "pt",
+        "proposed": "entailment"
+      },
+      {
+        "baseline": "contradiction",
+        "gold": "contradiction",
+        "id": "porta_retratos:1:own:2",
+        "kind": "exact",
+        "language": "pt",
+        "proposed": "contradiction"
+      },
+      {
+        "baseline": "entailment",
+        "gold": "contradiction",
+        "id": "porta_retratos:1:own:3",
+        "kind": "paraphrase",
+        "language": "pt",
+        "proposed": "entailment"
+      },
+      {
+        "baseline": "entailment",
+        "gold": "neutral",
+        "id": "porta_retratos:1:own:4",
+        "kind": "uncertain",
+        "language": "pt",
+        "proposed": "entailment"
+      },
+      {
+        "baseline": "entailment",
+        "gold": "neutral",
+        "id": "porta_retratos:1:own:5",
+        "kind": "other_property",
+        "language": "pt",
+        "proposed": "entailment"
+      },
+      {
+        "baseline": "entailment",
+        "gold": "neutral",
+        "id": "porta_retratos:1:other:0",
+        "kind": "other_predicate",
+        "language": "pt",
+        "proposed": "entailment"
+      },
+      {
+        "baseline": "entailment",
+        "gold": "neutral",
+        "id": "porta_retratos:1:other:1",
+        "kind": "other_predicate",
+        "language": "pt",
+        "proposed": "contradiction"
+      },
+      {
+        "baseline": "contradiction",
+        "gold": "neutral",
+        "id": "porta_retratos:1:other:2",
+        "kind": "other_predicate",
+        "language": "pt",
+        "proposed": "contradiction"
+      },
+      {
+        "baseline": "contradiction",
+        "gold": "neutral",
+        "id": "porta_retratos:1:other:3",
+        "kind": "other_predicate",
+        "language": "pt",
+        "proposed": "contradiction"
+      },
+      {
+        "baseline": "neutral",
+        "gold": "neutral",
+        "id": "lantern_hook:0:entity:0",
+        "kind": "other_entity",
+        "language": "en",
+        "proposed": "neutral"
+      },
+      {
+        "baseline": "contradiction",
+        "gold": "neutral",
+        "id": "lantern_hook:0:entity:2",
+        "kind": "other_entity",
+        "language": "en",
+        "proposed": "neutral"
+      },
+      {
+        "baseline": "entailment",
+        "gold": "neutral",
+        "id": "lantern_hook:1:entity:0",
+        "kind": "other_entity",
+        "language": "en",
+        "proposed": "entailment"
+      },
+      {
+        "baseline": "contradiction",
+        "gold": "neutral",
+        "id": "lantern_hook:1:entity:2",
+        "kind": "other_entity",
+        "language": "en",
+        "proposed": "contradiction"
+      },
+      {
+        "baseline": "contradiction",
+        "gold": "neutral",
+        "id": "model_door:0:entity:0",
+        "kind": "other_entity",
+        "language": "en",
+        "proposed": "contradiction"
+      },
+      {
+        "baseline": "contradiction",
+        "gold": "neutral",
+        "id": "model_door:0:entity:2",
+        "kind": "other_entity",
+        "language": "en",
+        "proposed": "contradiction"
+      },
+      {
+        "baseline": "contradiction",
+        "gold": "neutral",
+        "id": "model_door:1:entity:0",
+        "kind": "other_entity",
+        "language": "en",
+        "proposed": "neutral"
+      },
+      {
+        "baseline": "contradiction",
+        "gold": "neutral",
+        "id": "model_door:1:entity:2",
+        "kind": "other_entity",
+        "language": "en",
+        "proposed": "contradiction"
+      },
+      {
+        "baseline": "contradiction",
+        "gold": "neutral",
+        "id": "roldana_teatro:0:entity:0",
+        "kind": "other_entity",
+        "language": "pt",
+        "proposed": "contradiction"
+      },
+      {
+        "baseline": "contradiction",
+        "gold": "neutral",
+        "id": "roldana_teatro:0:entity:2",
+        "kind": "other_entity",
+        "language": "pt",
+        "proposed": "contradiction"
+      },
+      {
+        "baseline": "contradiction",
+        "gold": "neutral",
+        "id": "roldana_teatro:1:entity:0",
+        "kind": "other_entity",
+        "language": "pt",
+        "proposed": "contradiction"
+      },
+      {
+        "baseline": "contradiction",
+        "gold": "neutral",
+        "id": "roldana_teatro:1:entity:2",
+        "kind": "other_entity",
+        "language": "pt",
+        "proposed": "contradiction"
+      },
+      {
+        "baseline": "contradiction",
+        "gold": "neutral",
+        "id": "porta_retratos:0:entity:0",
+        "kind": "other_entity",
+        "language": "pt",
+        "proposed": "contradiction"
+      },
+      {
+        "baseline": "contradiction",
+        "gold": "neutral",
+        "id": "porta_retratos:0:entity:2",
+        "kind": "other_entity",
+        "language": "pt",
+        "proposed": "contradiction"
+      },
+      {
+        "baseline": "contradiction",
+        "gold": "neutral",
+        "id": "porta_retratos:1:entity:0",
+        "kind": "other_entity",
+        "language": "pt",
+        "proposed": "entailment"
+      },
+      {
+        "baseline": "contradiction",
+        "gold": "neutral",
+        "id": "porta_retratos:1:entity:2",
+        "kind": "other_entity",
+        "language": "pt",
+        "proposed": "contradiction"
+      }
+    ],
+    "paired": {
+      "new_neutral_decisive": 0,
+      "recovered": 4,
+      "regressed": 2
+    },
+    "proposed": {
+      "by_relation": {
+        "contradiction": {
+          "correct": 11,
+          "rows": 16
+        },
+        "entailment": {
+          "correct": 5,
+          "rows": 16
+        },
+        "neutral": {
+          "correct": 5,
+          "rows": 64
+        }
+      },
+      "conflict_groups": 8,
+      "conflict_pairs_complete": 1,
+      "correct": 21,
+      "neutral_decisive_errors": 59,
+      "rows": 96
+    }
+  },
+  "inventory_counts": {
+    "fit": 144,
+    "holdout": 96,
+    "selection": 96
+  },
+  "inventory_sha256": "bbc3532709e4a1944e96cdbdd44ed5c5b4d691cbbaa3f08135ac7153b53f3668",
+  "limitations": [
+    "Authored synthetic examples and correlated group variants, not independent human annotation. No publisher training or production integration.",
+    "Fit-only retention is a soft objective; selection is a strict per-ID diagnostic gate, not production safety.",
+    "Different-entity cases test controlled explicit names, not arbitrary coreference. Joint group coverage tests opposing paraphrases for a single hypothesis, not a full Choice execution."
+  ],
+  "probe_sha256": "eeb35096a02885ae8765679ab9fb6610013ab55998cd025b4c5b0943a0207aa6",
+  "promotion_eligible": false,
+  "selected": {
+    "eligible": true,
+    "group_weight": 2.0,
+    "index": 4,
+    "loss": 2.0406603813171387,
+    "metrics": {
+      "baseline_complete_groups": 2,
+      "baseline_correct": 22,
+      "complete_groups": 3,
+      "correct": 29,
+      "gained_groups": 1,
+      "lost_contradictions": 0,
+      "lost_groups": 0,
+      "new_neutral_decisive": 0,
+      "recovered": 7,
+      "regressed": 0,
+      "total_groups": 8
+    },
+    "retention_weight": 4.0,
+    "step": 60,
+    "strength": 0.5
+  },
+  "source_snapshot_sha256": "d4cace56ad3c1c9afff65884cd8a4a3a05e7934f5e4f133c46c4d60dbe26ebf5",
+  "steps": 240,
+  "trainer_sha256": "a9cfca99f5ae1b9da80629eb0f2a7d42434b7ffeba442065e0818f6b286285c4",
+  "trial_count": 32
+}

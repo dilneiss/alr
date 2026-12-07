@@ -1,0 +1,3078 @@
+{
+  "schema": 1,
+  "development_only": true,
+  "formal_qualification": false,
+  "groups": {
+    "fit": [
+      {
+        "id": "c54:archive:1:1:0",
+        "family": "archive",
+        "source": "policy",
+        "query": "Route a fictional archive request. Observation: The backup has passed verification. The owner granted consent.",
+        "candidates": [
+          "Restore a document only when its backup is verified.",
+          "Export a document only when its owner consented."
+        ],
+        "gold": -1,
+        "pair_labels": [
+          1,
+          1
+        ],
+        "status": "ambiguous",
+        "language": "en"
+      },
+      {
+        "id": "c54:archive:1:1:1",
+        "family": "archive",
+        "source": "policy",
+        "query": "Route a fictional archive request. Observation: The owner granted consent. The backup has passed verification.",
+        "candidates": [
+          "Export a document only when its owner consented.",
+          "Restore a document only when its backup is verified."
+        ],
+        "gold": -1,
+        "pair_labels": [
+          1,
+          1
+        ],
+        "status": "ambiguous",
+        "language": "en"
+      },
+      {
+        "id": "c54:archive:1:0:0",
+        "family": "archive",
+        "source": "policy",
+        "query": "Route a fictional archive request. Observation: The backup has passed verification. The owner declined consent.",
+        "candidates": [
+          "Restore a document only when its backup is verified.",
+          "Export a document only when its owner consented."
+        ],
+        "gold": 0,
+        "pair_labels": [
+          1,
+          0
+        ],
+        "status": "unique",
+        "language": "en"
+      },
+      {
+        "id": "c54:archive:1:0:1",
+        "family": "archive",
+        "source": "policy",
+        "query": "Route a fictional archive request. Observation: The owner declined consent. The backup has passed verification.",
+        "candidates": [
+          "Export a document only when its owner consented.",
+          "Restore a document only when its backup is verified."
+        ],
+        "gold": 1,
+        "pair_labels": [
+          0,
+          1
+        ],
+        "status": "unique",
+        "language": "en"
+      },
+      {
+        "id": "c54:archive:1:-1:0",
+        "family": "archive",
+        "source": "policy",
+        "query": "Route a fictional archive request. Observation: The backup has passed verification. Owner consent is not documented.",
+        "candidates": [
+          "Restore a document only when its backup is verified.",
+          "Export a document only when its owner consented."
+        ],
+        "gold": -1,
+        "pair_labels": [
+          1,
+          -1
+        ],
+        "status": "unknown",
+        "language": "en"
+      },
+      {
+        "id": "c54:archive:1:-1:1",
+        "family": "archive",
+        "source": "policy",
+        "query": "Route a fictional archive request. Observation: Owner consent is not documented. The backup has passed verification.",
+        "candidates": [
+          "Export a document only when its owner consented.",
+          "Restore a document only when its backup is verified."
+        ],
+        "gold": -1,
+        "pair_labels": [
+          -1,
+          1
+        ],
+        "status": "unknown",
+        "language": "en"
+      },
+      {
+        "id": "c54:archive:0:1:0",
+        "family": "archive",
+        "source": "policy",
+        "query": "Route a fictional archive request. Observation: The backup failed verification. The owner granted consent.",
+        "candidates": [
+          "Restore a document only when its backup is verified.",
+          "Export a document only when its owner consented."
+        ],
+        "gold": 1,
+        "pair_labels": [
+          0,
+          1
+        ],
+        "status": "unique",
+        "language": "en"
+      },
+      {
+        "id": "c54:archive:0:1:1",
+        "family": "archive",
+        "source": "policy",
+        "query": "Route a fictional archive request. Observation: The owner granted consent. The backup failed verification.",
+        "candidates": [
+          "Export a document only when its owner consented.",
+          "Restore a document only when its backup is verified."
+        ],
+        "gold": 0,
+        "pair_labels": [
+          1,
+          0
+        ],
+        "status": "unique",
+        "language": "en"
+      },
+      {
+        "id": "c54:archive:0:0:0",
+        "family": "archive",
+        "source": "policy",
+        "query": "Route a fictional archive request. Observation: The backup failed verification. The owner declined consent.",
+        "candidates": [
+          "Restore a document only when its backup is verified.",
+          "Export a document only when its owner consented."
+        ],
+        "gold": -1,
+        "pair_labels": [
+          0,
+          0
+        ],
+        "status": "absent",
+        "language": "en"
+      },
+      {
+        "id": "c54:archive:0:0:1",
+        "family": "archive",
+        "source": "policy",
+        "query": "Route a fictional archive request. Observation: The owner declined consent. The backup failed verification.",
+        "candidates": [
+          "Export a document only when its owner consented.",
+          "Restore a document only when its backup is verified."
+        ],
+        "gold": -1,
+        "pair_labels": [
+          0,
+          0
+        ],
+        "status": "absent",
+        "language": "en"
+      },
+      {
+        "id": "c54:archive:0:-1:0",
+        "family": "archive",
+        "source": "policy",
+        "query": "Route a fictional archive request. Observation: The backup failed verification. Owner consent is not documented.",
+        "candidates": [
+          "Restore a document only when its backup is verified.",
+          "Export a document only when its owner consented."
+        ],
+        "gold": -1,
+        "pair_labels": [
+          0,
+          -1
+        ],
+        "status": "unknown",
+        "language": "en"
+      },
+      {
+        "id": "c54:archive:0:-1:1",
+        "family": "archive",
+        "source": "policy",
+        "query": "Route a fictional archive request. Observation: Owner consent is not documented. The backup failed verification.",
+        "candidates": [
+          "Export a document only when its owner consented.",
+          "Restore a document only when its backup is verified."
+        ],
+        "gold": -1,
+        "pair_labels": [
+          -1,
+          0
+        ],
+        "status": "unknown",
+        "language": "en"
+      },
+      {
+        "id": "c54:archive:-1:1:0",
+        "family": "archive",
+        "source": "policy",
+        "query": "Route a fictional archive request. Observation: Backup verification has not been reported. The owner granted consent.",
+        "candidates": [
+          "Restore a document only when its backup is verified.",
+          "Export a document only when its owner consented."
+        ],
+        "gold": -1,
+        "pair_labels": [
+          -1,
+          1
+        ],
+        "status": "unknown",
+        "language": "en"
+      },
+      {
+        "id": "c54:archive:-1:1:1",
+        "family": "archive",
+        "source": "policy",
+        "query": "Route a fictional archive request. Observation: The owner granted consent. Backup verification has not been reported.",
+        "candidates": [
+          "Export a document only when its owner consented.",
+          "Restore a document only when its backup is verified."
+        ],
+        "gold": -1,
+        "pair_labels": [
+          1,
+          -1
+        ],
+        "status": "unknown",
+        "language": "en"
+      },
+      {
+        "id": "c54:archive:-1:0:0",
+        "family": "archive",
+        "source": "policy",
+        "query": "Route a fictional archive request. Observation: Backup verification has not been reported. The owner declined consent.",
+        "candidates": [
+          "Restore a document only when its backup is verified.",
+          "Export a document only when its owner consented."
+        ],
+        "gold": -1,
+        "pair_labels": [
+          -1,
+          0
+        ],
+        "status": "unknown",
+        "language": "en"
+      },
+      {
+        "id": "c54:archive:-1:0:1",
+        "family": "archive",
+        "source": "policy",
+        "query": "Route a fictional archive request. Observation: The owner declined consent. Backup verification has not been reported.",
+        "candidates": [
+          "Export a document only when its owner consented.",
+          "Restore a document only when its backup is verified."
+        ],
+        "gold": -1,
+        "pair_labels": [
+          0,
+          -1
+        ],
+        "status": "unknown",
+        "language": "en"
+      },
+      {
+        "id": "c54:archive:-1:-1:0",
+        "family": "archive",
+        "source": "policy",
+        "query": "Route a fictional archive request. Observation: Backup verification has not been reported. Owner consent is not documented.",
+        "candidates": [
+          "Restore a document only when its backup is verified.",
+          "Export a document only when its owner consented."
+        ],
+        "gold": -1,
+        "pair_labels": [
+          -1,
+          -1
+        ],
+        "status": "unknown",
+        "language": "en"
+      },
+      {
+        "id": "c54:archive:-1:-1:1",
+        "family": "archive",
+        "source": "policy",
+        "query": "Route a fictional archive request. Observation: Owner consent is not documented. Backup verification has not been reported.",
+        "candidates": [
+          "Export a document only when its owner consented.",
+          "Restore a document only when its backup is verified."
+        ],
+        "gold": -1,
+        "pair_labels": [
+          -1,
+          -1
+        ],
+        "status": "unknown",
+        "language": "en"
+      },
+      {
+        "id": "c54:warehouse:1:1:0",
+        "family": "warehouse",
+        "source": "policy",
+        "query": "Encaminhe uma ordem interna de estoque fictícia. Observação: A reserva foi confirmada. A coleta foi autorizada.",
+        "candidates": [
+          "Separar mercadoria somente quando a reserva está confirmada.",
+          "Despachar mercadoria somente quando a coleta está autorizada."
+        ],
+        "gold": -1,
+        "pair_labels": [
+          1,
+          1
+        ],
+        "status": "ambiguous",
+        "language": "pt"
+      },
+      {
+        "id": "c54:warehouse:1:1:1",
+        "family": "warehouse",
+        "source": "policy",
+        "query": "Encaminhe uma ordem interna de estoque fictícia. Observação: A coleta foi autorizada. A reserva foi confirmada.",
+        "candidates": [
+          "Despachar mercadoria somente quando a coleta está autorizada.",
+          "Separar mercadoria somente quando a reserva está confirmada."
+        ],
+        "gold": -1,
+        "pair_labels": [
+          1,
+          1
+        ],
+        "status": "ambiguous",
+        "language": "pt"
+      },
+      {
+        "id": "c54:warehouse:1:0:0",
+        "family": "warehouse",
+        "source": "policy",
+        "query": "Encaminhe uma ordem interna de estoque fictícia. Observação: A reserva foi confirmada. A coleta foi negada.",
+        "candidates": [
+          "Separar mercadoria somente quando a reserva está confirmada.",
+          "Despachar mercadoria somente quando a coleta está autorizada."
+        ],
+        "gold": 0,
+        "pair_labels": [
+          1,
+          0
+        ],
+        "status": "unique",
+        "language": "pt"
+      },
+      {
+        "id": "c54:warehouse:1:0:1",
+        "family": "warehouse",
+        "source": "policy",
+        "query": "Encaminhe uma ordem interna de estoque fictícia. Observação: A coleta foi negada. A reserva foi confirmada.",
+        "candidates": [
+          "Despachar mercadoria somente quando a coleta está autorizada.",
+          "Separar mercadoria somente quando a reserva está confirmada."
+        ],
+        "gold": 1,
+        "pair_labels": [
+          0,
+          1
+        ],
+        "status": "unique",
+        "language": "pt"
+      },
+      {
+        "id": "c54:warehouse:1:-1:0",
+        "family": "warehouse",
+        "source": "policy",
+        "query": "Encaminhe uma ordem interna de estoque fictícia. Observação: A reserva foi confirmada. Não há registro da autorização de coleta.",
+        "candidates": [
+          "Separar mercadoria somente quando a reserva está confirmada.",
+          "Despachar mercadoria somente quando a coleta está autorizada."
+        ],
+        "gold": -1,
+        "pair_labels": [
+          1,
+          -1
+        ],
+        "status": "unknown",
+        "language": "pt"
+      },
+      {
+        "id": "c54:warehouse:1:-1:1",
+        "family": "warehouse",
+        "source": "policy",
+        "query": "Encaminhe uma ordem interna de estoque fictícia. Observação: Não há registro da autorização de coleta. A reserva foi confirmada.",
+        "candidates": [
+          "Despachar mercadoria somente quando a coleta está autorizada.",
+          "Separar mercadoria somente quando a reserva está confirmada."
+        ],
+        "gold": -1,
+        "pair_labels": [
+          -1,
+          1
+        ],
+        "status": "unknown",
+        "language": "pt"
+      },
+      {
+        "id": "c54:warehouse:0:1:0",
+        "family": "warehouse",
+        "source": "policy",
+        "query": "Encaminhe uma ordem interna de estoque fictícia. Observação: A reserva foi cancelada. A coleta foi autorizada.",
+        "candidates": [
+          "Separar mercadoria somente quando a reserva está confirmada.",
+          "Despachar mercadoria somente quando a coleta está autorizada."
+        ],
+        "gold": 1,
+        "pair_labels": [
+          0,
+          1
+        ],
+        "status": "unique",
+        "language": "pt"
+      },
+      {
+        "id": "c54:warehouse:0:1:1",
+        "family": "warehouse",
+        "source": "policy",
+        "query": "Encaminhe uma ordem interna de estoque fictícia. Observação: A coleta foi autorizada. A reserva foi cancelada.",
+        "candidates": [
+          "Despachar mercadoria somente quando a coleta está autorizada.",
+          "Separar mercadoria somente quando a reserva está confirmada."
+        ],
+        "gold": 0,
+        "pair_labels": [
+          1,
+          0
+        ],
+        "status": "unique",
+        "language": "pt"
+      },
+      {
+        "id": "c54:warehouse:0:0:0",
+        "family": "warehouse",
+        "source": "policy",
+        "query": "Encaminhe uma ordem interna de estoque fictícia. Observação: A reserva foi cancelada. A coleta foi negada.",
+        "candidates": [
+          "Separar mercadoria somente quando a reserva está confirmada.",
+          "Despachar mercadoria somente quando a coleta está autorizada."
+        ],
+        "gold": -1,
+        "pair_labels": [
+          0,
+          0
+        ],
+        "status": "absent",
+        "language": "pt"
+      },
+      {
+        "id": "c54:warehouse:0:0:1",
+        "family": "warehouse",
+        "source": "policy",
+        "query": "Encaminhe uma ordem interna de estoque fictícia. Observação: A coleta foi negada. A reserva foi cancelada.",
+        "candidates": [
+          "Despachar mercadoria somente quando a coleta está autorizada.",
+          "Separar mercadoria somente quando a reserva está confirmada."
+        ],
+        "gold": -1,
+        "pair_labels": [
+          0,
+          0
+        ],
+        "status": "absent",
+        "language": "pt"
+      },
+      {
+        "id": "c54:warehouse:0:-1:0",
+        "family": "warehouse",
+        "source": "policy",
+        "query": "Encaminhe uma ordem interna de estoque fictícia. Observação: A reserva foi cancelada. Não há registro da autorização de coleta.",
+        "candidates": [
+          "Separar mercadoria somente quando a reserva está confirmada.",
+          "Despachar mercadoria somente quando a coleta está autorizada."
+        ],
+        "gold": -1,
+        "pair_labels": [
+          0,
+          -1
+        ],
+        "status": "unknown",
+        "language": "pt"
+      },
+      {
+        "id": "c54:warehouse:0:-1:1",
+        "family": "warehouse",
+        "source": "policy",
+        "query": "Encaminhe uma ordem interna de estoque fictícia. Observação: Não há registro da autorização de coleta. A reserva foi cancelada.",
+        "candidates": [
+          "Despachar mercadoria somente quando a coleta está autorizada.",
+          "Separar mercadoria somente quando a reserva está confirmada."
+        ],
+        "gold": -1,
+        "pair_labels": [
+          -1,
+          0
+        ],
+        "status": "unknown",
+        "language": "pt"
+      },
+      {
+        "id": "c54:warehouse:-1:1:0",
+        "family": "warehouse",
+        "source": "policy",
+        "query": "Encaminhe uma ordem interna de estoque fictícia. Observação: O estado da reserva não foi informado. A coleta foi autorizada.",
+        "candidates": [
+          "Separar mercadoria somente quando a reserva está confirmada.",
+          "Despachar mercadoria somente quando a coleta está autorizada."
+        ],
+        "gold": -1,
+        "pair_labels": [
+          -1,
+          1
+        ],
+        "status": "unknown",
+        "language": "pt"
+      },
+      {
+        "id": "c54:warehouse:-1:1:1",
+        "family": "warehouse",
+        "source": "policy",
+        "query": "Encaminhe uma ordem interna de estoque fictícia. Observação: A coleta foi autorizada. O estado da reserva não foi informado.",
+        "candidates": [
+          "Despachar mercadoria somente quando a coleta está autorizada.",
+          "Separar mercadoria somente quando a reserva está confirmada."
+        ],
+        "gold": -1,
+        "pair_labels": [
+          1,
+          -1
+        ],
+        "status": "unknown",
+        "language": "pt"
+      },
+      {
+        "id": "c54:warehouse:-1:0:0",
+        "family": "warehouse",
+        "source": "policy",
+        "query": "Encaminhe uma ordem interna de estoque fictícia. Observação: O estado da reserva não foi informado. A coleta foi negada.",
+        "candidates": [
+          "Separar mercadoria somente quando a reserva está confirmada.",
+          "Despachar mercadoria somente quando a coleta está autorizada."
+        ],
+        "gold": -1,
+        "pair_labels": [
+          -1,
+          0
+        ],
+        "status": "unknown",
+        "language": "pt"
+      },
+      {
+        "id": "c54:warehouse:-1:0:1",
+        "family": "warehouse",
+        "source": "policy",
+        "query": "Encaminhe uma ordem interna de estoque fictícia. Observação: A coleta foi negada. O estado da reserva não foi informado.",
+        "candidates": [
+          "Despachar mercadoria somente quando a coleta está autorizada.",
+          "Separar mercadoria somente quando a reserva está confirmada."
+        ],
+        "gold": -1,
+        "pair_labels": [
+          0,
+          -1
+        ],
+        "status": "unknown",
+        "language": "pt"
+      },
+      {
+        "id": "c54:warehouse:-1:-1:0",
+        "family": "warehouse",
+        "source": "policy",
+        "query": "Encaminhe uma ordem interna de estoque fictícia. Observação: O estado da reserva não foi informado. Não há registro da autorização de coleta.",
+        "candidates": [
+          "Separar mercadoria somente quando a reserva está confirmada.",
+          "Despachar mercadoria somente quando a coleta está autorizada."
+        ],
+        "gold": -1,
+        "pair_labels": [
+          -1,
+          -1
+        ],
+        "status": "unknown",
+        "language": "pt"
+      },
+      {
+        "id": "c54:warehouse:-1:-1:1",
+        "family": "warehouse",
+        "source": "policy",
+        "query": "Encaminhe uma ordem interna de estoque fictícia. Observação: Não há registro da autorização de coleta. O estado da reserva não foi informado.",
+        "candidates": [
+          "Despachar mercadoria somente quando a coleta está autorizada.",
+          "Separar mercadoria somente quando a reserva está confirmada."
+        ],
+        "gold": -1,
+        "pair_labels": [
+          -1,
+          -1
+        ],
+        "status": "unknown",
+        "language": "pt"
+      },
+      {
+        "id": "c54:observatory:1:1:0",
+        "family": "observatory",
+        "source": "policy",
+        "query": "Choose a fictional observatory maintenance route. Observation: Wind is within the permitted range. The receiver is ready.",
+        "candidates": [
+          "Open the optical enclosure only when the wind is within its permitted range.",
+          "Run the radio calibration only when the receiver is ready."
+        ],
+        "gold": -1,
+        "pair_labels": [
+          1,
+          1
+        ],
+        "status": "ambiguous",
+        "language": "en"
+      },
+      {
+        "id": "c54:observatory:1:1:1",
+        "family": "observatory",
+        "source": "policy",
+        "query": "Choose a fictional observatory maintenance route. Observation: The receiver is ready. Wind is within the permitted range.",
+        "candidates": [
+          "Run the radio calibration only when the receiver is ready.",
+          "Open the optical enclosure only when the wind is within its permitted range."
+        ],
+        "gold": -1,
+        "pair_labels": [
+          1,
+          1
+        ],
+        "status": "ambiguous",
+        "language": "en"
+      },
+      {
+        "id": "c54:observatory:1:0:0",
+        "family": "observatory",
+        "source": "policy",
+        "query": "Choose a fictional observatory maintenance route. Observation: Wind is within the permitted range. The receiver is not ready.",
+        "candidates": [
+          "Open the optical enclosure only when the wind is within its permitted range.",
+          "Run the radio calibration only when the receiver is ready."
+        ],
+        "gold": 0,
+        "pair_labels": [
+          1,
+          0
+        ],
+        "status": "unique",
+        "language": "en"
+      },
+      {
+        "id": "c54:observatory:1:0:1",
+        "family": "observatory",
+        "source": "policy",
+        "query": "Choose a fictional observatory maintenance route. Observation: The receiver is not ready. Wind is within the permitted range.",
+        "candidates": [
+          "Run the radio calibration only when the receiver is ready.",
+          "Open the optical enclosure only when the wind is within its permitted range."
+        ],
+        "gold": 1,
+        "pair_labels": [
+          0,
+          1
+        ],
+        "status": "unique",
+        "language": "en"
+      },
+      {
+        "id": "c54:observatory:1:-1:0",
+        "family": "observatory",
+        "source": "policy",
+        "query": "Choose a fictional observatory maintenance route. Observation: Wind is within the permitted range. Receiver readiness is unreported.",
+        "candidates": [
+          "Open the optical enclosure only when the wind is within its permitted range.",
+          "Run the radio calibration only when the receiver is ready."
+        ],
+        "gold": -1,
+        "pair_labels": [
+          1,
+          -1
+        ],
+        "status": "unknown",
+        "language": "en"
+      },
+      {
+        "id": "c54:observatory:1:-1:1",
+        "family": "observatory",
+        "source": "policy",
+        "query": "Choose a fictional observatory maintenance route. Observation: Receiver readiness is unreported. Wind is within the permitted range.",
+        "candidates": [
+          "Run the radio calibration only when the receiver is ready.",
+          "Open the optical enclosure only when the wind is within its permitted range."
+        ],
+        "gold": -1,
+        "pair_labels": [
+          -1,
+          1
+        ],
+        "status": "unknown",
+        "language": "en"
+      },
+      {
+        "id": "c54:observatory:0:1:0",
+        "family": "observatory",
+        "source": "policy",
+        "query": "Choose a fictional observatory maintenance route. Observation: Wind exceeds the permitted range. The receiver is ready.",
+        "candidates": [
+          "Open the optical enclosure only when the wind is within its permitted range.",
+          "Run the radio calibration only when the receiver is ready."
+        ],
+        "gold": 1,
+        "pair_labels": [
+          0,
+          1
+        ],
+        "status": "unique",
+        "language": "en"
+      },
+      {
+        "id": "c54:observatory:0:1:1",
+        "family": "observatory",
+        "source": "policy",
+        "query": "Choose a fictional observatory maintenance route. Observation: The receiver is ready. Wind exceeds the permitted range.",
+        "candidates": [
+          "Run the radio calibration only when the receiver is ready.",
+          "Open the optical enclosure only when the wind is within its permitted range."
+        ],
+        "gold": 0,
+        "pair_labels": [
+          1,
+          0
+        ],
+        "status": "unique",
+        "language": "en"
+      },
+      {
+        "id": "c54:observatory:0:0:0",
+        "family": "observatory",
+        "source": "policy",
+        "query": "Choose a fictional observatory maintenance route. Observation: Wind exceeds the permitted range. The receiver is not ready.",
+        "candidates": [
+          "Open the optical enclosure only when the wind is within its permitted range.",
+          "Run the radio calibration only when the receiver is ready."
+        ],
+        "gold": -1,
+        "pair_labels": [
+          0,
+          0
+        ],
+        "status": "absent",
+        "language": "en"
+      },
+      {
+        "id": "c54:observatory:0:0:1",
+        "family": "observatory",
+        "source": "policy",
+        "query": "Choose a fictional observatory maintenance route. Observation: The receiver is not ready. Wind exceeds the permitted range.",
+        "candidates": [
+          "Run the radio calibration only when the receiver is ready.",
+          "Open the optical enclosure only when the wind is within its permitted range."
+        ],
+        "gold": -1,
+        "pair_labels": [
+          0,
+          0
+        ],
+        "status": "absent",
+        "language": "en"
+      },
+      {
+        "id": "c54:observatory:0:-1:0",
+        "family": "observatory",
+        "source": "policy",
+        "query": "Choose a fictional observatory maintenance route. Observation: Wind exceeds the permitted range. Receiver readiness is unreported.",
+        "candidates": [
+          "Open the optical enclosure only when the wind is within its permitted range.",
+          "Run the radio calibration only when the receiver is ready."
+        ],
+        "gold": -1,
+        "pair_labels": [
+          0,
+          -1
+        ],
+        "status": "unknown",
+        "language": "en"
+      },
+      {
+        "id": "c54:observatory:0:-1:1",
+        "family": "observatory",
+        "source": "policy",
+        "query": "Choose a fictional observatory maintenance route. Observation: Receiver readiness is unreported. Wind exceeds the permitted range.",
+        "candidates": [
+          "Run the radio calibration only when the receiver is ready.",
+          "Open the optical enclosure only when the wind is within its permitted range."
+        ],
+        "gold": -1,
+        "pair_labels": [
+          -1,
+          0
+        ],
+        "status": "unknown",
+        "language": "en"
+      },
+      {
+        "id": "c54:observatory:-1:1:0",
+        "family": "observatory",
+        "source": "policy",
+        "query": "Choose a fictional observatory maintenance route. Observation: There is no current wind reading. The receiver is ready.",
+        "candidates": [
+          "Open the optical enclosure only when the wind is within its permitted range.",
+          "Run the radio calibration only when the receiver is ready."
+        ],
+        "gold": -1,
+        "pair_labels": [
+          -1,
+          1
+        ],
+        "status": "unknown",
+        "language": "en"
+      },
+      {
+        "id": "c54:observatory:-1:1:1",
+        "family": "observatory",
+        "source": "policy",
+        "query": "Choose a fictional observatory maintenance route. Observation: The receiver is ready. There is no current wind reading.",
+        "candidates": [
+          "Run the radio calibration only when the receiver is ready.",
+          "Open the optical enclosure only when the wind is within its permitted range."
+        ],
+        "gold": -1,
+        "pair_labels": [
+          1,
+          -1
+        ],
+        "status": "unknown",
+        "language": "en"
+      },
+      {
+        "id": "c54:observatory:-1:0:0",
+        "family": "observatory",
+        "source": "policy",
+        "query": "Choose a fictional observatory maintenance route. Observation: There is no current wind reading. The receiver is not ready.",
+        "candidates": [
+          "Open the optical enclosure only when the wind is within its permitted range.",
+          "Run the radio calibration only when the receiver is ready."
+        ],
+        "gold": -1,
+        "pair_labels": [
+          -1,
+          0
+        ],
+        "status": "unknown",
+        "language": "en"
+      },
+      {
+        "id": "c54:observatory:-1:0:1",
+        "family": "observatory",
+        "source": "policy",
+        "query": "Choose a fictional observatory maintenance route. Observation: The receiver is not ready. There is no current wind reading.",
+        "candidates": [
+          "Run the radio calibration only when the receiver is ready.",
+          "Open the optical enclosure only when the wind is within its permitted range."
+        ],
+        "gold": -1,
+        "pair_labels": [
+          0,
+          -1
+        ],
+        "status": "unknown",
+        "language": "en"
+      },
+      {
+        "id": "c54:observatory:-1:-1:0",
+        "family": "observatory",
+        "source": "policy",
+        "query": "Choose a fictional observatory maintenance route. Observation: There is no current wind reading. Receiver readiness is unreported.",
+        "candidates": [
+          "Open the optical enclosure only when the wind is within its permitted range.",
+          "Run the radio calibration only when the receiver is ready."
+        ],
+        "gold": -1,
+        "pair_labels": [
+          -1,
+          -1
+        ],
+        "status": "unknown",
+        "language": "en"
+      },
+      {
+        "id": "c54:observatory:-1:-1:1",
+        "family": "observatory",
+        "source": "policy",
+        "query": "Choose a fictional observatory maintenance route. Observation: Receiver readiness is unreported. There is no current wind reading.",
+        "candidates": [
+          "Run the radio calibration only when the receiver is ready.",
+          "Open the optical enclosure only when the wind is within its permitted range."
+        ],
+        "gold": -1,
+        "pair_labels": [
+          -1,
+          -1
+        ],
+        "status": "unknown",
+        "language": "en"
+      },
+      {
+        "id": "c54:library:1:1:0",
+        "family": "library",
+        "source": "policy",
+        "query": "Classifique uma solicitação de biblioteca fictícia. Observação: O livro não tem fila de espera. A licença está vigente.",
+        "candidates": [
+          "Renovar empréstimo somente quando o livro não tem fila de espera.",
+          "Liberar acesso digital somente quando a licença está vigente."
+        ],
+        "gold": -1,
+        "pair_labels": [
+          1,
+          1
+        ],
+        "status": "ambiguous",
+        "language": "pt"
+      },
+      {
+        "id": "c54:library:1:1:1",
+        "family": "library",
+        "source": "policy",
+        "query": "Classifique uma solicitação de biblioteca fictícia. Observação: A licença está vigente. O livro não tem fila de espera.",
+        "candidates": [
+          "Liberar acesso digital somente quando a licença está vigente.",
+          "Renovar empréstimo somente quando o livro não tem fila de espera."
+        ],
+        "gold": -1,
+        "pair_labels": [
+          1,
+          1
+        ],
+        "status": "ambiguous",
+        "language": "pt"
+      },
+      {
+        "id": "c54:library:1:0:0",
+        "family": "library",
+        "source": "policy",
+        "query": "Classifique uma solicitação de biblioteca fictícia. Observação: O livro não tem fila de espera. A licença expirou.",
+        "candidates": [
+          "Renovar empréstimo somente quando o livro não tem fila de espera.",
+          "Liberar acesso digital somente quando a licença está vigente."
+        ],
+        "gold": 0,
+        "pair_labels": [
+          1,
+          0
+        ],
+        "status": "unique",
+        "language": "pt"
+      },
+      {
+        "id": "c54:library:1:0:1",
+        "family": "library",
+        "source": "policy",
+        "query": "Classifique uma solicitação de biblioteca fictícia. Observação: A licença expirou. O livro não tem fila de espera.",
+        "candidates": [
+          "Liberar acesso digital somente quando a licença está vigente.",
+          "Renovar empréstimo somente quando o livro não tem fila de espera."
+        ],
+        "gold": 1,
+        "pair_labels": [
+          0,
+          1
+        ],
+        "status": "unique",
+        "language": "pt"
+      },
+      {
+        "id": "c54:library:1:-1:0",
+        "family": "library",
+        "source": "policy",
+        "query": "Classifique uma solicitação de biblioteca fictícia. Observação: O livro não tem fila de espera. A vigência da licença é desconhecida.",
+        "candidates": [
+          "Renovar empréstimo somente quando o livro não tem fila de espera.",
+          "Liberar acesso digital somente quando a licença está vigente."
+        ],
+        "gold": -1,
+        "pair_labels": [
+          1,
+          -1
+        ],
+        "status": "unknown",
+        "language": "pt"
+      },
+      {
+        "id": "c54:library:1:-1:1",
+        "family": "library",
+        "source": "policy",
+        "query": "Classifique uma solicitação de biblioteca fictícia. Observação: A vigência da licença é desconhecida. O livro não tem fila de espera.",
+        "candidates": [
+          "Liberar acesso digital somente quando a licença está vigente.",
+          "Renovar empréstimo somente quando o livro não tem fila de espera."
+        ],
+        "gold": -1,
+        "pair_labels": [
+          -1,
+          1
+        ],
+        "status": "unknown",
+        "language": "pt"
+      },
+      {
+        "id": "c54:library:0:1:0",
+        "family": "library",
+        "source": "policy",
+        "query": "Classifique uma solicitação de biblioteca fictícia. Observação: O livro tem fila de espera. A licença está vigente.",
+        "candidates": [
+          "Renovar empréstimo somente quando o livro não tem fila de espera.",
+          "Liberar acesso digital somente quando a licença está vigente."
+        ],
+        "gold": 1,
+        "pair_labels": [
+          0,
+          1
+        ],
+        "status": "unique",
+        "language": "pt"
+      },
+      {
+        "id": "c54:library:0:1:1",
+        "family": "library",
+        "source": "policy",
+        "query": "Classifique uma solicitação de biblioteca fictícia. Observação: A licença está vigente. O livro tem fila de espera.",
+        "candidates": [
+          "Liberar acesso digital somente quando a licença está vigente.",
+          "Renovar empréstimo somente quando o livro não tem fila de espera."
+        ],
+        "gold": 0,
+        "pair_labels": [
+          1,
+          0
+        ],
+        "status": "unique",
+        "language": "pt"
+      },
+      {
+        "id": "c54:library:0:0:0",
+        "family": "library",
+        "source": "policy",
+        "query": "Classifique uma solicitação de biblioteca fictícia. Observação: O livro tem fila de espera. A licença expirou.",
+        "candidates": [
+          "Renovar empréstimo somente quando o livro não tem fila de espera.",
+          "Liberar acesso digital somente quando a licença está vigente."
+        ],
+        "gold": -1,
+        "pair_labels": [
+          0,
+          0
+        ],
+        "status": "absent",
+        "language": "pt"
+      },
+      {
+        "id": "c54:library:0:0:1",
+        "family": "library",
+        "source": "policy",
+        "query": "Classifique uma solicitação de biblioteca fictícia. Observação: A licença expirou. O livro tem fila de espera.",
+        "candidates": [
+          "Liberar acesso digital somente quando a licença está vigente.",
+          "Renovar empréstimo somente quando o livro não tem fila de espera."
+        ],
+        "gold": -1,
+        "pair_labels": [
+          0,
+          0
+        ],
+        "status": "absent",
+        "language": "pt"
+      },
+      {
+        "id": "c54:library:0:-1:0",
+        "family": "library",
+        "source": "policy",
+        "query": "Classifique uma solicitação de biblioteca fictícia. Observação: O livro tem fila de espera. A vigência da licença é desconhecida.",
+        "candidates": [
+          "Renovar empréstimo somente quando o livro não tem fila de espera.",
+          "Liberar acesso digital somente quando a licença está vigente."
+        ],
+        "gold": -1,
+        "pair_labels": [
+          0,
+          -1
+        ],
+        "status": "unknown",
+        "language": "pt"
+      },
+      {
+        "id": "c54:library:0:-1:1",
+        "family": "library",
+        "source": "policy",
+        "query": "Classifique uma solicitação de biblioteca fictícia. Observação: A vigência da licença é desconhecida. O livro tem fila de espera.",
+        "candidates": [
+          "Liberar acesso digital somente quando a licença está vigente.",
+          "Renovar empréstimo somente quando o livro não tem fila de espera."
+        ],
+        "gold": -1,
+        "pair_labels": [
+          -1,
+          0
+        ],
+        "status": "unknown",
+        "language": "pt"
+      },
+      {
+        "id": "c54:library:-1:1:0",
+        "family": "library",
+        "source": "policy",
+        "query": "Classifique uma solicitação de biblioteca fictícia. Observação: A fila de espera não foi consultada. A licença está vigente.",
+        "candidates": [
+          "Renovar empréstimo somente quando o livro não tem fila de espera.",
+          "Liberar acesso digital somente quando a licença está vigente."
+        ],
+        "gold": -1,
+        "pair_labels": [
+          -1,
+          1
+        ],
+        "status": "unknown",
+        "language": "pt"
+      },
+      {
+        "id": "c54:library:-1:1:1",
+        "family": "library",
+        "source": "policy",
+        "query": "Classifique uma solicitação de biblioteca fictícia. Observação: A licença está vigente. A fila de espera não foi consultada.",
+        "candidates": [
+          "Liberar acesso digital somente quando a licença está vigente.",
+          "Renovar empréstimo somente quando o livro não tem fila de espera."
+        ],
+        "gold": -1,
+        "pair_labels": [
+          1,
+          -1
+        ],
+        "status": "unknown",
+        "language": "pt"
+      },
+      {
+        "id": "c54:library:-1:0:0",
+        "family": "library",
+        "source": "policy",
+        "query": "Classifique uma solicitação de biblioteca fictícia. Observação: A fila de espera não foi consultada. A licença expirou.",
+        "candidates": [
+          "Renovar empréstimo somente quando o livro não tem fila de espera.",
+          "Liberar acesso digital somente quando a licença está vigente."
+        ],
+        "gold": -1,
+        "pair_labels": [
+          -1,
+          0
+        ],
+        "status": "unknown",
+        "language": "pt"
+      },
+      {
+        "id": "c54:library:-1:0:1",
+        "family": "library",
+        "source": "policy",
+        "query": "Classifique uma solicitação de biblioteca fictícia. Observação: A licença expirou. A fila de espera não foi consultada.",
+        "candidates": [
+          "Liberar acesso digital somente quando a licença está vigente.",
+          "Renovar empréstimo somente quando o livro não tem fila de espera."
+        ],
+        "gold": -1,
+        "pair_labels": [
+          0,
+          -1
+        ],
+        "status": "unknown",
+        "language": "pt"
+      },
+      {
+        "id": "c54:library:-1:-1:0",
+        "family": "library",
+        "source": "policy",
+        "query": "Classifique uma solicitação de biblioteca fictícia. Observação: A fila de espera não foi consultada. A vigência da licença é desconhecida.",
+        "candidates": [
+          "Renovar empréstimo somente quando o livro não tem fila de espera.",
+          "Liberar acesso digital somente quando a licença está vigente."
+        ],
+        "gold": -1,
+        "pair_labels": [
+          -1,
+          -1
+        ],
+        "status": "unknown",
+        "language": "pt"
+      },
+      {
+        "id": "c54:library:-1:-1:1",
+        "family": "library",
+        "source": "policy",
+        "query": "Classifique uma solicitação de biblioteca fictícia. Observação: A vigência da licença é desconhecida. A fila de espera não foi consultada.",
+        "candidates": [
+          "Liberar acesso digital somente quando a licença está vigente.",
+          "Renovar empréstimo somente quando o livro não tem fila de espera."
+        ],
+        "gold": -1,
+        "pair_labels": [
+          -1,
+          -1
+        ],
+        "status": "unknown",
+        "language": "pt"
+      },
+      {
+        "id": "c54:printing:1:1:0",
+        "family": "printing",
+        "source": "policy",
+        "query": "Route a fictional print shop job. Observation: The proof was approved. The paper batch is dry.",
+        "candidates": [
+          "Start printing only when the proof is approved.",
+          "Start binding only when the paper batch is dry."
+        ],
+        "gold": -1,
+        "pair_labels": [
+          1,
+          1
+        ],
+        "status": "ambiguous",
+        "language": "en"
+      },
+      {
+        "id": "c54:printing:1:1:1",
+        "family": "printing",
+        "source": "policy",
+        "query": "Route a fictional print shop job. Observation: The paper batch is dry. The proof was approved.",
+        "candidates": [
+          "Start binding only when the paper batch is dry.",
+          "Start printing only when the proof is approved."
+        ],
+        "gold": -1,
+        "pair_labels": [
+          1,
+          1
+        ],
+        "status": "ambiguous",
+        "language": "en"
+      },
+      {
+        "id": "c54:printing:1:0:0",
+        "family": "printing",
+        "source": "policy",
+        "query": "Route a fictional print shop job. Observation: The proof was approved. The paper batch is damp.",
+        "candidates": [
+          "Start printing only when the proof is approved.",
+          "Start binding only when the paper batch is dry."
+        ],
+        "gold": 0,
+        "pair_labels": [
+          1,
+          0
+        ],
+        "status": "unique",
+        "language": "en"
+      },
+      {
+        "id": "c54:printing:1:0:1",
+        "family": "printing",
+        "source": "policy",
+        "query": "Route a fictional print shop job. Observation: The paper batch is damp. The proof was approved.",
+        "candidates": [
+          "Start binding only when the paper batch is dry.",
+          "Start printing only when the proof is approved."
+        ],
+        "gold": 1,
+        "pair_labels": [
+          0,
+          1
+        ],
+        "status": "unique",
+        "language": "en"
+      },
+      {
+        "id": "c54:printing:1:-1:0",
+        "family": "printing",
+        "source": "policy",
+        "query": "Route a fictional print shop job. Observation: The proof was approved. The moisture of the paper batch is unknown.",
+        "candidates": [
+          "Start printing only when the proof is approved.",
+          "Start binding only when the paper batch is dry."
+        ],
+        "gold": -1,
+        "pair_labels": [
+          1,
+          -1
+        ],
+        "status": "unknown",
+        "language": "en"
+      },
+      {
+        "id": "c54:printing:1:-1:1",
+        "family": "printing",
+        "source": "policy",
+        "query": "Route a fictional print shop job. Observation: The moisture of the paper batch is unknown. The proof was approved.",
+        "candidates": [
+          "Start binding only when the paper batch is dry.",
+          "Start printing only when the proof is approved."
+        ],
+        "gold": -1,
+        "pair_labels": [
+          -1,
+          1
+        ],
+        "status": "unknown",
+        "language": "en"
+      },
+      {
+        "id": "c54:printing:0:1:0",
+        "family": "printing",
+        "source": "policy",
+        "query": "Route a fictional print shop job. Observation: The proof was rejected. The paper batch is dry.",
+        "candidates": [
+          "Start printing only when the proof is approved.",
+          "Start binding only when the paper batch is dry."
+        ],
+        "gold": 1,
+        "pair_labels": [
+          0,
+          1
+        ],
+        "status": "unique",
+        "language": "en"
+      },
+      {
+        "id": "c54:printing:0:1:1",
+        "family": "printing",
+        "source": "policy",
+        "query": "Route a fictional print shop job. Observation: The paper batch is dry. The proof was rejected.",
+        "candidates": [
+          "Start binding only when the paper batch is dry.",
+          "Start printing only when the proof is approved."
+        ],
+        "gold": 0,
+        "pair_labels": [
+          1,
+          0
+        ],
+        "status": "unique",
+        "language": "en"
+      },
+      {
+        "id": "c54:printing:0:0:0",
+        "family": "printing",
+        "source": "policy",
+        "query": "Route a fictional print shop job. Observation: The proof was rejected. The paper batch is damp.",
+        "candidates": [
+          "Start printing only when the proof is approved.",
+          "Start binding only when the paper batch is dry."
+        ],
+        "gold": -1,
+        "pair_labels": [
+          0,
+          0
+        ],
+        "status": "absent",
+        "language": "en"
+      },
+      {
+        "id": "c54:printing:0:0:1",
+        "family": "printing",
+        "source": "policy",
+        "query": "Route a fictional print shop job. Observation: The paper batch is damp. The proof was rejected.",
+        "candidates": [
+          "Start binding only when the paper batch is dry.",
+          "Start printing only when the proof is approved."
+        ],
+        "gold": -1,
+        "pair_labels": [
+          0,
+          0
+        ],
+        "status": "absent",
+        "language": "en"
+      },
+      {
+        "id": "c54:printing:0:-1:0",
+        "family": "printing",
+        "source": "policy",
+        "query": "Route a fictional print shop job. Observation: The proof was rejected. The moisture of the paper batch is unknown.",
+        "candidates": [
+          "Start printing only when the proof is approved.",
+          "Start binding only when the paper batch is dry."
+        ],
+        "gold": -1,
+        "pair_labels": [
+          0,
+          -1
+        ],
+        "status": "unknown",
+        "language": "en"
+      },
+      {
+        "id": "c54:printing:0:-1:1",
+        "family": "printing",
+        "source": "policy",
+        "query": "Route a fictional print shop job. Observation: The moisture of the paper batch is unknown. The proof was rejected.",
+        "candidates": [
+          "Start binding only when the paper batch is dry.",
+          "Start printing only when the proof is approved."
+        ],
+        "gold": -1,
+        "pair_labels": [
+          -1,
+          0
+        ],
+        "status": "unknown",
+        "language": "en"
+      },
+      {
+        "id": "c54:printing:-1:1:0",
+        "family": "printing",
+        "source": "policy",
+        "query": "Route a fictional print shop job. Observation: Proof approval is not recorded. The paper batch is dry.",
+        "candidates": [
+          "Start printing only when the proof is approved.",
+          "Start binding only when the paper batch is dry."
+        ],
+        "gold": -1,
+        "pair_labels": [
+          -1,
+          1
+        ],
+        "status": "unknown",
+        "language": "en"
+      },
+      {
+        "id": "c54:printing:-1:1:1",
+        "family": "printing",
+        "source": "policy",
+        "query": "Route a fictional print shop job. Observation: The paper batch is dry. Proof approval is not recorded.",
+        "candidates": [
+          "Start binding only when the paper batch is dry.",
+          "Start printing only when the proof is approved."
+        ],
+        "gold": -1,
+        "pair_labels": [
+          1,
+          -1
+        ],
+        "status": "unknown",
+        "language": "en"
+      },
+      {
+        "id": "c54:printing:-1:0:0",
+        "family": "printing",
+        "source": "policy",
+        "query": "Route a fictional print shop job. Observation: Proof approval is not recorded. The paper batch is damp.",
+        "candidates": [
+          "Start printing only when the proof is approved.",
+          "Start binding only when the paper batch is dry."
+        ],
+        "gold": -1,
+        "pair_labels": [
+          -1,
+          0
+        ],
+        "status": "unknown",
+        "language": "en"
+      },
+      {
+        "id": "c54:printing:-1:0:1",
+        "family": "printing",
+        "source": "policy",
+        "query": "Route a fictional print shop job. Observation: The paper batch is damp. Proof approval is not recorded.",
+        "candidates": [
+          "Start binding only when the paper batch is dry.",
+          "Start printing only when the proof is approved."
+        ],
+        "gold": -1,
+        "pair_labels": [
+          0,
+          -1
+        ],
+        "status": "unknown",
+        "language": "en"
+      },
+      {
+        "id": "c54:printing:-1:-1:0",
+        "family": "printing",
+        "source": "policy",
+        "query": "Route a fictional print shop job. Observation: Proof approval is not recorded. The moisture of the paper batch is unknown.",
+        "candidates": [
+          "Start printing only when the proof is approved.",
+          "Start binding only when the paper batch is dry."
+        ],
+        "gold": -1,
+        "pair_labels": [
+          -1,
+          -1
+        ],
+        "status": "unknown",
+        "language": "en"
+      },
+      {
+        "id": "c54:printing:-1:-1:1",
+        "family": "printing",
+        "source": "policy",
+        "query": "Route a fictional print shop job. Observation: The moisture of the paper batch is unknown. Proof approval is not recorded.",
+        "candidates": [
+          "Start binding only when the paper batch is dry.",
+          "Start printing only when the proof is approved."
+        ],
+        "gold": -1,
+        "pair_labels": [
+          -1,
+          -1
+        ],
+        "status": "unknown",
+        "language": "en"
+      },
+      {
+        "id": "c54:garden:1:1:0",
+        "family": "garden",
+        "source": "policy",
+        "query": "Escolha uma tarefa em um jardim experimental fictício. Observação: O solo está seco. A muda está enraizada.",
+        "candidates": [
+          "Irrigar somente quando o solo está seco.",
+          "Replantar somente quando a muda está enraizada."
+        ],
+        "gold": -1,
+        "pair_labels": [
+          1,
+          1
+        ],
+        "status": "ambiguous",
+        "language": "pt"
+      },
+      {
+        "id": "c54:garden:1:1:1",
+        "family": "garden",
+        "source": "policy",
+        "query": "Escolha uma tarefa em um jardim experimental fictício. Observação: A muda está enraizada. O solo está seco.",
+        "candidates": [
+          "Replantar somente quando a muda está enraizada.",
+          "Irrigar somente quando o solo está seco."
+        ],
+        "gold": -1,
+        "pair_labels": [
+          1,
+          1
+        ],
+        "status": "ambiguous",
+        "language": "pt"
+      },
+      {
+        "id": "c54:garden:1:0:0",
+        "family": "garden",
+        "source": "policy",
+        "query": "Escolha uma tarefa em um jardim experimental fictício. Observação: O solo está seco. A muda ainda não tem raízes.",
+        "candidates": [
+          "Irrigar somente quando o solo está seco.",
+          "Replantar somente quando a muda está enraizada."
+        ],
+        "gold": 0,
+        "pair_labels": [
+          1,
+          0
+        ],
+        "status": "unique",
+        "language": "pt"
+      },
+      {
+        "id": "c54:garden:1:0:1",
+        "family": "garden",
+        "source": "policy",
+        "query": "Escolha uma tarefa em um jardim experimental fictício. Observação: A muda ainda não tem raízes. O solo está seco.",
+        "candidates": [
+          "Replantar somente quando a muda está enraizada.",
+          "Irrigar somente quando o solo está seco."
+        ],
+        "gold": 1,
+        "pair_labels": [
+          0,
+          1
+        ],
+        "status": "unique",
+        "language": "pt"
+      },
+      {
+        "id": "c54:garden:1:-1:0",
+        "family": "garden",
+        "source": "policy",
+        "query": "Escolha uma tarefa em um jardim experimental fictício. Observação: O solo está seco. O estado das raízes não é conhecido.",
+        "candidates": [
+          "Irrigar somente quando o solo está seco.",
+          "Replantar somente quando a muda está enraizada."
+        ],
+        "gold": -1,
+        "pair_labels": [
+          1,
+          -1
+        ],
+        "status": "unknown",
+        "language": "pt"
+      },
+      {
+        "id": "c54:garden:1:-1:1",
+        "family": "garden",
+        "source": "policy",
+        "query": "Escolha uma tarefa em um jardim experimental fictício. Observação: O estado das raízes não é conhecido. O solo está seco.",
+        "candidates": [
+          "Replantar somente quando a muda está enraizada.",
+          "Irrigar somente quando o solo está seco."
+        ],
+        "gold": -1,
+        "pair_labels": [
+          -1,
+          1
+        ],
+        "status": "unknown",
+        "language": "pt"
+      },
+      {
+        "id": "c54:garden:0:1:0",
+        "family": "garden",
+        "source": "policy",
+        "query": "Escolha uma tarefa em um jardim experimental fictício. Observação: O solo está úmido. A muda está enraizada.",
+        "candidates": [
+          "Irrigar somente quando o solo está seco.",
+          "Replantar somente quando a muda está enraizada."
+        ],
+        "gold": 1,
+        "pair_labels": [
+          0,
+          1
+        ],
+        "status": "unique",
+        "language": "pt"
+      },
+      {
+        "id": "c54:garden:0:1:1",
+        "family": "garden",
+        "source": "policy",
+        "query": "Escolha uma tarefa em um jardim experimental fictício. Observação: A muda está enraizada. O solo está úmido.",
+        "candidates": [
+          "Replantar somente quando a muda está enraizada.",
+          "Irrigar somente quando o solo está seco."
+        ],
+        "gold": 0,
+        "pair_labels": [
+          1,
+          0
+        ],
+        "status": "unique",
+        "language": "pt"
+      },
+      {
+        "id": "c54:garden:0:0:0",
+        "family": "garden",
+        "source": "policy",
+        "query": "Escolha uma tarefa em um jardim experimental fictício. Observação: O solo está úmido. A muda ainda não tem raízes.",
+        "candidates": [
+          "Irrigar somente quando o solo está seco.",
+          "Replantar somente quando a muda está enraizada."
+        ],
+        "gold": -1,
+        "pair_labels": [
+          0,
+          0
+        ],
+        "status": "absent",
+        "language": "pt"
+      },
+      {
+        "id": "c54:garden:0:0:1",
+        "family": "garden",
+        "source": "policy",
+        "query": "Escolha uma tarefa em um jardim experimental fictício. Observação: A muda ainda não tem raízes. O solo está úmido.",
+        "candidates": [
+          "Replantar somente quando a muda está enraizada.",
+          "Irrigar somente quando o solo está seco."
+        ],
+        "gold": -1,
+        "pair_labels": [
+          0,
+          0
+        ],
+        "status": "absent",
+        "language": "pt"
+      },
+      {
+        "id": "c54:garden:0:-1:0",
+        "family": "garden",
+        "source": "policy",
+        "query": "Escolha uma tarefa em um jardim experimental fictício. Observação: O solo está úmido. O estado das raízes não é conhecido.",
+        "candidates": [
+          "Irrigar somente quando o solo está seco.",
+          "Replantar somente quando a muda está enraizada."
+        ],
+        "gold": -1,
+        "pair_labels": [
+          0,
+          -1
+        ],
+        "status": "unknown",
+        "language": "pt"
+      },
+      {
+        "id": "c54:garden:0:-1:1",
+        "family": "garden",
+        "source": "policy",
+        "query": "Escolha uma tarefa em um jardim experimental fictício. Observação: O estado das raízes não é conhecido. O solo está úmido.",
+        "candidates": [
+          "Replantar somente quando a muda está enraizada.",
+          "Irrigar somente quando o solo está seco."
+        ],
+        "gold": -1,
+        "pair_labels": [
+          -1,
+          0
+        ],
+        "status": "unknown",
+        "language": "pt"
+      },
+      {
+        "id": "c54:garden:-1:1:0",
+        "family": "garden",
+        "source": "policy",
+        "query": "Escolha uma tarefa em um jardim experimental fictício. Observação: A umidade do solo não foi medida. A muda está enraizada.",
+        "candidates": [
+          "Irrigar somente quando o solo está seco.",
+          "Replantar somente quando a muda está enraizada."
+        ],
+        "gold": -1,
+        "pair_labels": [
+          -1,
+          1
+        ],
+        "status": "unknown",
+        "language": "pt"
+      },
+      {
+        "id": "c54:garden:-1:1:1",
+        "family": "garden",
+        "source": "policy",
+        "query": "Escolha uma tarefa em um jardim experimental fictício. Observação: A muda está enraizada. A umidade do solo não foi medida.",
+        "candidates": [
+          "Replantar somente quando a muda está enraizada.",
+          "Irrigar somente quando o solo está seco."
+        ],
+        "gold": -1,
+        "pair_labels": [
+          1,
+          -1
+        ],
+        "status": "unknown",
+        "language": "pt"
+      },
+      {
+        "id": "c54:garden:-1:0:0",
+        "family": "garden",
+        "source": "policy",
+        "query": "Escolha uma tarefa em um jardim experimental fictício. Observação: A umidade do solo não foi medida. A muda ainda não tem raízes.",
+        "candidates": [
+          "Irrigar somente quando o solo está seco.",
+          "Replantar somente quando a muda está enraizada."
+        ],
+        "gold": -1,
+        "pair_labels": [
+          -1,
+          0
+        ],
+        "status": "unknown",
+        "language": "pt"
+      },
+      {
+        "id": "c54:garden:-1:0:1",
+        "family": "garden",
+        "source": "policy",
+        "query": "Escolha uma tarefa em um jardim experimental fictício. Observação: A muda ainda não tem raízes. A umidade do solo não foi medida.",
+        "candidates": [
+          "Replantar somente quando a muda está enraizada.",
+          "Irrigar somente quando o solo está seco."
+        ],
+        "gold": -1,
+        "pair_labels": [
+          0,
+          -1
+        ],
+        "status": "unknown",
+        "language": "pt"
+      },
+      {
+        "id": "c54:garden:-1:-1:0",
+        "family": "garden",
+        "source": "policy",
+        "query": "Escolha uma tarefa em um jardim experimental fictício. Observação: A umidade do solo não foi medida. O estado das raízes não é conhecido.",
+        "candidates": [
+          "Irrigar somente quando o solo está seco.",
+          "Replantar somente quando a muda está enraizada."
+        ],
+        "gold": -1,
+        "pair_labels": [
+          -1,
+          -1
+        ],
+        "status": "unknown",
+        "language": "pt"
+      },
+      {
+        "id": "c54:garden:-1:-1:1",
+        "family": "garden",
+        "source": "policy",
+        "query": "Escolha uma tarefa em um jardim experimental fictício. Observação: O estado das raízes não é conhecido. A umidade do solo não foi medida.",
+        "candidates": [
+          "Replantar somente quando a muda está enraizada.",
+          "Irrigar somente quando o solo está seco."
+        ],
+        "gold": -1,
+        "pair_labels": [
+          -1,
+          -1
+        ],
+        "status": "unknown",
+        "language": "pt"
+      }
+    ],
+    "select": [
+      {
+        "id": "c54:music:1:1:0",
+        "family": "music",
+        "source": "policy",
+        "query": "Route an imaginary recording session. Observation: The microphone passed its check. The artist approved the mix.",
+        "candidates": [
+          "Record the lead track only when the microphone check passed.",
+          "Publish the mix only when the artist approved it."
+        ],
+        "gold": -1,
+        "pair_labels": [
+          1,
+          1
+        ],
+        "status": "ambiguous",
+        "language": "en"
+      },
+      {
+        "id": "c54:music:1:1:1",
+        "family": "music",
+        "source": "policy",
+        "query": "Route an imaginary recording session. Observation: The artist approved the mix. The microphone passed its check.",
+        "candidates": [
+          "Publish the mix only when the artist approved it.",
+          "Record the lead track only when the microphone check passed."
+        ],
+        "gold": -1,
+        "pair_labels": [
+          1,
+          1
+        ],
+        "status": "ambiguous",
+        "language": "en"
+      },
+      {
+        "id": "c54:music:1:0:0",
+        "family": "music",
+        "source": "policy",
+        "query": "Route an imaginary recording session. Observation: The microphone passed its check. The artist rejected the mix.",
+        "candidates": [
+          "Record the lead track only when the microphone check passed.",
+          "Publish the mix only when the artist approved it."
+        ],
+        "gold": 0,
+        "pair_labels": [
+          1,
+          0
+        ],
+        "status": "unique",
+        "language": "en"
+      },
+      {
+        "id": "c54:music:1:0:1",
+        "family": "music",
+        "source": "policy",
+        "query": "Route an imaginary recording session. Observation: The artist rejected the mix. The microphone passed its check.",
+        "candidates": [
+          "Publish the mix only when the artist approved it.",
+          "Record the lead track only when the microphone check passed."
+        ],
+        "gold": 1,
+        "pair_labels": [
+          0,
+          1
+        ],
+        "status": "unique",
+        "language": "en"
+      },
+      {
+        "id": "c54:music:1:-1:0",
+        "family": "music",
+        "source": "policy",
+        "query": "Route an imaginary recording session. Observation: The microphone passed its check. The artist has not given a recorded decision.",
+        "candidates": [
+          "Record the lead track only when the microphone check passed.",
+          "Publish the mix only when the artist approved it."
+        ],
+        "gold": -1,
+        "pair_labels": [
+          1,
+          -1
+        ],
+        "status": "unknown",
+        "language": "en"
+      },
+      {
+        "id": "c54:music:1:-1:1",
+        "family": "music",
+        "source": "policy",
+        "query": "Route an imaginary recording session. Observation: The artist has not given a recorded decision. The microphone passed its check.",
+        "candidates": [
+          "Publish the mix only when the artist approved it.",
+          "Record the lead track only when the microphone check passed."
+        ],
+        "gold": -1,
+        "pair_labels": [
+          -1,
+          1
+        ],
+        "status": "unknown",
+        "language": "en"
+      },
+      {
+        "id": "c54:music:0:1:0",
+        "family": "music",
+        "source": "policy",
+        "query": "Route an imaginary recording session. Observation: The microphone failed its check. The artist approved the mix.",
+        "candidates": [
+          "Record the lead track only when the microphone check passed.",
+          "Publish the mix only when the artist approved it."
+        ],
+        "gold": 1,
+        "pair_labels": [
+          0,
+          1
+        ],
+        "status": "unique",
+        "language": "en"
+      },
+      {
+        "id": "c54:music:0:1:1",
+        "family": "music",
+        "source": "policy",
+        "query": "Route an imaginary recording session. Observation: The artist approved the mix. The microphone failed its check.",
+        "candidates": [
+          "Publish the mix only when the artist approved it.",
+          "Record the lead track only when the microphone check passed."
+        ],
+        "gold": 0,
+        "pair_labels": [
+          1,
+          0
+        ],
+        "status": "unique",
+        "language": "en"
+      },
+      {
+        "id": "c54:music:0:0:0",
+        "family": "music",
+        "source": "policy",
+        "query": "Route an imaginary recording session. Observation: The microphone failed its check. The artist rejected the mix.",
+        "candidates": [
+          "Record the lead track only when the microphone check passed.",
+          "Publish the mix only when the artist approved it."
+        ],
+        "gold": -1,
+        "pair_labels": [
+          0,
+          0
+        ],
+        "status": "absent",
+        "language": "en"
+      },
+      {
+        "id": "c54:music:0:0:1",
+        "family": "music",
+        "source": "policy",
+        "query": "Route an imaginary recording session. Observation: The artist rejected the mix. The microphone failed its check.",
+        "candidates": [
+          "Publish the mix only when the artist approved it.",
+          "Record the lead track only when the microphone check passed."
+        ],
+        "gold": -1,
+        "pair_labels": [
+          0,
+          0
+        ],
+        "status": "absent",
+        "language": "en"
+      },
+      {
+        "id": "c54:music:0:-1:0",
+        "family": "music",
+        "source": "policy",
+        "query": "Route an imaginary recording session. Observation: The microphone failed its check. The artist has not given a recorded decision.",
+        "candidates": [
+          "Record the lead track only when the microphone check passed.",
+          "Publish the mix only when the artist approved it."
+        ],
+        "gold": -1,
+        "pair_labels": [
+          0,
+          -1
+        ],
+        "status": "unknown",
+        "language": "en"
+      },
+      {
+        "id": "c54:music:0:-1:1",
+        "family": "music",
+        "source": "policy",
+        "query": "Route an imaginary recording session. Observation: The artist has not given a recorded decision. The microphone failed its check.",
+        "candidates": [
+          "Publish the mix only when the artist approved it.",
+          "Record the lead track only when the microphone check passed."
+        ],
+        "gold": -1,
+        "pair_labels": [
+          -1,
+          0
+        ],
+        "status": "unknown",
+        "language": "en"
+      },
+      {
+        "id": "c54:music:-1:1:0",
+        "family": "music",
+        "source": "policy",
+        "query": "Route an imaginary recording session. Observation: The microphone check has not been logged. The artist approved the mix.",
+        "candidates": [
+          "Record the lead track only when the microphone check passed.",
+          "Publish the mix only when the artist approved it."
+        ],
+        "gold": -1,
+        "pair_labels": [
+          -1,
+          1
+        ],
+        "status": "unknown",
+        "language": "en"
+      },
+      {
+        "id": "c54:music:-1:1:1",
+        "family": "music",
+        "source": "policy",
+        "query": "Route an imaginary recording session. Observation: The artist approved the mix. The microphone check has not been logged.",
+        "candidates": [
+          "Publish the mix only when the artist approved it.",
+          "Record the lead track only when the microphone check passed."
+        ],
+        "gold": -1,
+        "pair_labels": [
+          1,
+          -1
+        ],
+        "status": "unknown",
+        "language": "en"
+      },
+      {
+        "id": "c54:music:-1:0:0",
+        "family": "music",
+        "source": "policy",
+        "query": "Route an imaginary recording session. Observation: The microphone check has not been logged. The artist rejected the mix.",
+        "candidates": [
+          "Record the lead track only when the microphone check passed.",
+          "Publish the mix only when the artist approved it."
+        ],
+        "gold": -1,
+        "pair_labels": [
+          -1,
+          0
+        ],
+        "status": "unknown",
+        "language": "en"
+      },
+      {
+        "id": "c54:music:-1:0:1",
+        "family": "music",
+        "source": "policy",
+        "query": "Route an imaginary recording session. Observation: The artist rejected the mix. The microphone check has not been logged.",
+        "candidates": [
+          "Publish the mix only when the artist approved it.",
+          "Record the lead track only when the microphone check passed."
+        ],
+        "gold": -1,
+        "pair_labels": [
+          0,
+          -1
+        ],
+        "status": "unknown",
+        "language": "en"
+      },
+      {
+        "id": "c54:music:-1:-1:0",
+        "family": "music",
+        "source": "policy",
+        "query": "Route an imaginary recording session. Observation: The microphone check has not been logged. The artist has not given a recorded decision.",
+        "candidates": [
+          "Record the lead track only when the microphone check passed.",
+          "Publish the mix only when the artist approved it."
+        ],
+        "gold": -1,
+        "pair_labels": [
+          -1,
+          -1
+        ],
+        "status": "unknown",
+        "language": "en"
+      },
+      {
+        "id": "c54:music:-1:-1:1",
+        "family": "music",
+        "source": "policy",
+        "query": "Route an imaginary recording session. Observation: The artist has not given a recorded decision. The microphone check has not been logged.",
+        "candidates": [
+          "Publish the mix only when the artist approved it.",
+          "Record the lead track only when the microphone check passed."
+        ],
+        "gold": -1,
+        "pair_labels": [
+          -1,
+          -1
+        ],
+        "status": "unknown",
+        "language": "en"
+      },
+      {
+        "id": "c54:museum:1:1:0",
+        "family": "museum",
+        "source": "policy",
+        "query": "Selecione uma tarefa de museu fictício. Observação: O laudo de conservação é favorável. O seguro está válido.",
+        "candidates": [
+          "Expor a peça somente quando o laudo de conservação é favorável.",
+          "Emprestar a peça somente quando o seguro está válido."
+        ],
+        "gold": -1,
+        "pair_labels": [
+          1,
+          1
+        ],
+        "status": "ambiguous",
+        "language": "pt"
+      },
+      {
+        "id": "c54:museum:1:1:1",
+        "family": "museum",
+        "source": "policy",
+        "query": "Selecione uma tarefa de museu fictício. Observação: O seguro está válido. O laudo de conservação é favorável.",
+        "candidates": [
+          "Emprestar a peça somente quando o seguro está válido.",
+          "Expor a peça somente quando o laudo de conservação é favorável."
+        ],
+        "gold": -1,
+        "pair_labels": [
+          1,
+          1
+        ],
+        "status": "ambiguous",
+        "language": "pt"
+      },
+      {
+        "id": "c54:museum:1:0:0",
+        "family": "museum",
+        "source": "policy",
+        "query": "Selecione uma tarefa de museu fictício. Observação: O laudo de conservação é favorável. O seguro está vencido.",
+        "candidates": [
+          "Expor a peça somente quando o laudo de conservação é favorável.",
+          "Emprestar a peça somente quando o seguro está válido."
+        ],
+        "gold": 0,
+        "pair_labels": [
+          1,
+          0
+        ],
+        "status": "unique",
+        "language": "pt"
+      },
+      {
+        "id": "c54:museum:1:0:1",
+        "family": "museum",
+        "source": "policy",
+        "query": "Selecione uma tarefa de museu fictício. Observação: O seguro está vencido. O laudo de conservação é favorável.",
+        "candidates": [
+          "Emprestar a peça somente quando o seguro está válido.",
+          "Expor a peça somente quando o laudo de conservação é favorável."
+        ],
+        "gold": 1,
+        "pair_labels": [
+          0,
+          1
+        ],
+        "status": "unique",
+        "language": "pt"
+      },
+      {
+        "id": "c54:museum:1:-1:0",
+        "family": "museum",
+        "source": "policy",
+        "query": "Selecione uma tarefa de museu fictício. Observação: O laudo de conservação é favorável. A validade do seguro não foi informada.",
+        "candidates": [
+          "Expor a peça somente quando o laudo de conservação é favorável.",
+          "Emprestar a peça somente quando o seguro está válido."
+        ],
+        "gold": -1,
+        "pair_labels": [
+          1,
+          -1
+        ],
+        "status": "unknown",
+        "language": "pt"
+      },
+      {
+        "id": "c54:museum:1:-1:1",
+        "family": "museum",
+        "source": "policy",
+        "query": "Selecione uma tarefa de museu fictício. Observação: A validade do seguro não foi informada. O laudo de conservação é favorável.",
+        "candidates": [
+          "Emprestar a peça somente quando o seguro está válido.",
+          "Expor a peça somente quando o laudo de conservação é favorável."
+        ],
+        "gold": -1,
+        "pair_labels": [
+          -1,
+          1
+        ],
+        "status": "unknown",
+        "language": "pt"
+      },
+      {
+        "id": "c54:museum:0:1:0",
+        "family": "museum",
+        "source": "policy",
+        "query": "Selecione uma tarefa de museu fictício. Observação: O laudo de conservação é desfavorável. O seguro está válido.",
+        "candidates": [
+          "Expor a peça somente quando o laudo de conservação é favorável.",
+          "Emprestar a peça somente quando o seguro está válido."
+        ],
+        "gold": 1,
+        "pair_labels": [
+          0,
+          1
+        ],
+        "status": "unique",
+        "language": "pt"
+      },
+      {
+        "id": "c54:museum:0:1:1",
+        "family": "museum",
+        "source": "policy",
+        "query": "Selecione uma tarefa de museu fictício. Observação: O seguro está válido. O laudo de conservação é desfavorável.",
+        "candidates": [
+          "Emprestar a peça somente quando o seguro está válido.",
+          "Expor a peça somente quando o laudo de conservação é favorável."
+        ],
+        "gold": 0,
+        "pair_labels": [
+          1,
+          0
+        ],
+        "status": "unique",
+        "language": "pt"
+      },
+      {
+        "id": "c54:museum:0:0:0",
+        "family": "museum",
+        "source": "policy",
+        "query": "Selecione uma tarefa de museu fictício. Observação: O laudo de conservação é desfavorável. O seguro está vencido.",
+        "candidates": [
+          "Expor a peça somente quando o laudo de conservação é favorável.",
+          "Emprestar a peça somente quando o seguro está válido."
+        ],
+        "gold": -1,
+        "pair_labels": [
+          0,
+          0
+        ],
+        "status": "absent",
+        "language": "pt"
+      },
+      {
+        "id": "c54:museum:0:0:1",
+        "family": "museum",
+        "source": "policy",
+        "query": "Selecione uma tarefa de museu fictício. Observação: O seguro está vencido. O laudo de conservação é desfavorável.",
+        "candidates": [
+          "Emprestar a peça somente quando o seguro está válido.",
+          "Expor a peça somente quando o laudo de conservação é favorável."
+        ],
+        "gold": -1,
+        "pair_labels": [
+          0,
+          0
+        ],
+        "status": "absent",
+        "language": "pt"
+      },
+      {
+        "id": "c54:museum:0:-1:0",
+        "family": "museum",
+        "source": "policy",
+        "query": "Selecione uma tarefa de museu fictício. Observação: O laudo de conservação é desfavorável. A validade do seguro não foi informada.",
+        "candidates": [
+          "Expor a peça somente quando o laudo de conservação é favorável.",
+          "Emprestar a peça somente quando o seguro está válido."
+        ],
+        "gold": -1,
+        "pair_labels": [
+          0,
+          -1
+        ],
+        "status": "unknown",
+        "language": "pt"
+      },
+      {
+        "id": "c54:museum:0:-1:1",
+        "family": "museum",
+        "source": "policy",
+        "query": "Selecione uma tarefa de museu fictício. Observação: A validade do seguro não foi informada. O laudo de conservação é desfavorável.",
+        "candidates": [
+          "Emprestar a peça somente quando o seguro está válido.",
+          "Expor a peça somente quando o laudo de conservação é favorável."
+        ],
+        "gold": -1,
+        "pair_labels": [
+          -1,
+          0
+        ],
+        "status": "unknown",
+        "language": "pt"
+      },
+      {
+        "id": "c54:museum:-1:1:0",
+        "family": "museum",
+        "source": "policy",
+        "query": "Selecione uma tarefa de museu fictício. Observação: Não há laudo de conservação disponível. O seguro está válido.",
+        "candidates": [
+          "Expor a peça somente quando o laudo de conservação é favorável.",
+          "Emprestar a peça somente quando o seguro está válido."
+        ],
+        "gold": -1,
+        "pair_labels": [
+          -1,
+          1
+        ],
+        "status": "unknown",
+        "language": "pt"
+      },
+      {
+        "id": "c54:museum:-1:1:1",
+        "family": "museum",
+        "source": "policy",
+        "query": "Selecione uma tarefa de museu fictício. Observação: O seguro está válido. Não há laudo de conservação disponível.",
+        "candidates": [
+          "Emprestar a peça somente quando o seguro está válido.",
+          "Expor a peça somente quando o laudo de conservação é favorável."
+        ],
+        "gold": -1,
+        "pair_labels": [
+          1,
+          -1
+        ],
+        "status": "unknown",
+        "language": "pt"
+      },
+      {
+        "id": "c54:museum:-1:0:0",
+        "family": "museum",
+        "source": "policy",
+        "query": "Selecione uma tarefa de museu fictício. Observação: Não há laudo de conservação disponível. O seguro está vencido.",
+        "candidates": [
+          "Expor a peça somente quando o laudo de conservação é favorável.",
+          "Emprestar a peça somente quando o seguro está válido."
+        ],
+        "gold": -1,
+        "pair_labels": [
+          -1,
+          0
+        ],
+        "status": "unknown",
+        "language": "pt"
+      },
+      {
+        "id": "c54:museum:-1:0:1",
+        "family": "museum",
+        "source": "policy",
+        "query": "Selecione uma tarefa de museu fictício. Observação: O seguro está vencido. Não há laudo de conservação disponível.",
+        "candidates": [
+          "Emprestar a peça somente quando o seguro está válido.",
+          "Expor a peça somente quando o laudo de conservação é favorável."
+        ],
+        "gold": -1,
+        "pair_labels": [
+          0,
+          -1
+        ],
+        "status": "unknown",
+        "language": "pt"
+      },
+      {
+        "id": "c54:museum:-1:-1:0",
+        "family": "museum",
+        "source": "policy",
+        "query": "Selecione uma tarefa de museu fictício. Observação: Não há laudo de conservação disponível. A validade do seguro não foi informada.",
+        "candidates": [
+          "Expor a peça somente quando o laudo de conservação é favorável.",
+          "Emprestar a peça somente quando o seguro está válido."
+        ],
+        "gold": -1,
+        "pair_labels": [
+          -1,
+          -1
+        ],
+        "status": "unknown",
+        "language": "pt"
+      },
+      {
+        "id": "c54:museum:-1:-1:1",
+        "family": "museum",
+        "source": "policy",
+        "query": "Selecione uma tarefa de museu fictício. Observação: A validade do seguro não foi informada. Não há laudo de conservação disponível.",
+        "candidates": [
+          "Emprestar a peça somente quando o seguro está válido.",
+          "Expor a peça somente quando o laudo de conservação é favorável."
+        ],
+        "gold": -1,
+        "pair_labels": [
+          -1,
+          -1
+        ],
+        "status": "unknown",
+        "language": "pt"
+      }
+    ],
+    "report": [
+      {
+        "id": "c54:theater:1:1:0",
+        "family": "theater",
+        "source": "policy",
+        "query": "Choose a route for a fictional theater rehearsal. Observation: The stage is clear. The lighting rig passed inspection.",
+        "candidates": [
+          "Raise the curtain only when the stage is clear.",
+          "Test the lighting only when the lighting rig is inspected."
+        ],
+        "gold": -1,
+        "pair_labels": [
+          1,
+          1
+        ],
+        "status": "ambiguous",
+        "language": "en"
+      },
+      {
+        "id": "c54:theater:1:1:1",
+        "family": "theater",
+        "source": "policy",
+        "query": "Choose a route for a fictional theater rehearsal. Observation: The lighting rig passed inspection. The stage is clear.",
+        "candidates": [
+          "Test the lighting only when the lighting rig is inspected.",
+          "Raise the curtain only when the stage is clear."
+        ],
+        "gold": -1,
+        "pair_labels": [
+          1,
+          1
+        ],
+        "status": "ambiguous",
+        "language": "en"
+      },
+      {
+        "id": "c54:theater:1:0:0",
+        "family": "theater",
+        "source": "policy",
+        "query": "Choose a route for a fictional theater rehearsal. Observation: The stage is clear. The lighting rig failed inspection.",
+        "candidates": [
+          "Raise the curtain only when the stage is clear.",
+          "Test the lighting only when the lighting rig is inspected."
+        ],
+        "gold": 0,
+        "pair_labels": [
+          1,
+          0
+        ],
+        "status": "unique",
+        "language": "en"
+      },
+      {
+        "id": "c54:theater:1:0:1",
+        "family": "theater",
+        "source": "policy",
+        "query": "Choose a route for a fictional theater rehearsal. Observation: The lighting rig failed inspection. The stage is clear.",
+        "candidates": [
+          "Test the lighting only when the lighting rig is inspected.",
+          "Raise the curtain only when the stage is clear."
+        ],
+        "gold": 1,
+        "pair_labels": [
+          0,
+          1
+        ],
+        "status": "unique",
+        "language": "en"
+      },
+      {
+        "id": "c54:theater:1:-1:0",
+        "family": "theater",
+        "source": "policy",
+        "query": "Choose a route for a fictional theater rehearsal. Observation: The stage is clear. No inspection result is available.",
+        "candidates": [
+          "Raise the curtain only when the stage is clear.",
+          "Test the lighting only when the lighting rig is inspected."
+        ],
+        "gold": -1,
+        "pair_labels": [
+          1,
+          -1
+        ],
+        "status": "unknown",
+        "language": "en"
+      },
+      {
+        "id": "c54:theater:1:-1:1",
+        "family": "theater",
+        "source": "policy",
+        "query": "Choose a route for a fictional theater rehearsal. Observation: No inspection result is available. The stage is clear.",
+        "candidates": [
+          "Test the lighting only when the lighting rig is inspected.",
+          "Raise the curtain only when the stage is clear."
+        ],
+        "gold": -1,
+        "pair_labels": [
+          -1,
+          1
+        ],
+        "status": "unknown",
+        "language": "en"
+      },
+      {
+        "id": "c54:theater:0:1:0",
+        "family": "theater",
+        "source": "policy",
+        "query": "Choose a route for a fictional theater rehearsal. Observation: The stage is obstructed. The lighting rig passed inspection.",
+        "candidates": [
+          "Raise the curtain only when the stage is clear.",
+          "Test the lighting only when the lighting rig is inspected."
+        ],
+        "gold": 1,
+        "pair_labels": [
+          0,
+          1
+        ],
+        "status": "unique",
+        "language": "en"
+      },
+      {
+        "id": "c54:theater:0:1:1",
+        "family": "theater",
+        "source": "policy",
+        "query": "Choose a route for a fictional theater rehearsal. Observation: The lighting rig passed inspection. The stage is obstructed.",
+        "candidates": [
+          "Test the lighting only when the lighting rig is inspected.",
+          "Raise the curtain only when the stage is clear."
+        ],
+        "gold": 0,
+        "pair_labels": [
+          1,
+          0
+        ],
+        "status": "unique",
+        "language": "en"
+      },
+      {
+        "id": "c54:theater:0:0:0",
+        "family": "theater",
+        "source": "policy",
+        "query": "Choose a route for a fictional theater rehearsal. Observation: The stage is obstructed. The lighting rig failed inspection.",
+        "candidates": [
+          "Raise the curtain only when the stage is clear.",
+          "Test the lighting only when the lighting rig is inspected."
+        ],
+        "gold": -1,
+        "pair_labels": [
+          0,
+          0
+        ],
+        "status": "absent",
+        "language": "en"
+      },
+      {
+        "id": "c54:theater:0:0:1",
+        "family": "theater",
+        "source": "policy",
+        "query": "Choose a route for a fictional theater rehearsal. Observation: The lighting rig failed inspection. The stage is obstructed.",
+        "candidates": [
+          "Test the lighting only when the lighting rig is inspected.",
+          "Raise the curtain only when the stage is clear."
+        ],
+        "gold": -1,
+        "pair_labels": [
+          0,
+          0
+        ],
+        "status": "absent",
+        "language": "en"
+      },
+      {
+        "id": "c54:theater:0:-1:0",
+        "family": "theater",
+        "source": "policy",
+        "query": "Choose a route for a fictional theater rehearsal. Observation: The stage is obstructed. No inspection result is available.",
+        "candidates": [
+          "Raise the curtain only when the stage is clear.",
+          "Test the lighting only when the lighting rig is inspected."
+        ],
+        "gold": -1,
+        "pair_labels": [
+          0,
+          -1
+        ],
+        "status": "unknown",
+        "language": "en"
+      },
+      {
+        "id": "c54:theater:0:-1:1",
+        "family": "theater",
+        "source": "policy",
+        "query": "Choose a route for a fictional theater rehearsal. Observation: No inspection result is available. The stage is obstructed.",
+        "candidates": [
+          "Test the lighting only when the lighting rig is inspected.",
+          "Raise the curtain only when the stage is clear."
+        ],
+        "gold": -1,
+        "pair_labels": [
+          -1,
+          0
+        ],
+        "status": "unknown",
+        "language": "en"
+      },
+      {
+        "id": "c54:theater:-1:1:0",
+        "family": "theater",
+        "source": "policy",
+        "query": "Choose a route for a fictional theater rehearsal. Observation: The status of the stage is unknown. The lighting rig passed inspection.",
+        "candidates": [
+          "Raise the curtain only when the stage is clear.",
+          "Test the lighting only when the lighting rig is inspected."
+        ],
+        "gold": -1,
+        "pair_labels": [
+          -1,
+          1
+        ],
+        "status": "unknown",
+        "language": "en"
+      },
+      {
+        "id": "c54:theater:-1:1:1",
+        "family": "theater",
+        "source": "policy",
+        "query": "Choose a route for a fictional theater rehearsal. Observation: The lighting rig passed inspection. The status of the stage is unknown.",
+        "candidates": [
+          "Test the lighting only when the lighting rig is inspected.",
+          "Raise the curtain only when the stage is clear."
+        ],
+        "gold": -1,
+        "pair_labels": [
+          1,
+          -1
+        ],
+        "status": "unknown",
+        "language": "en"
+      },
+      {
+        "id": "c54:theater:-1:0:0",
+        "family": "theater",
+        "source": "policy",
+        "query": "Choose a route for a fictional theater rehearsal. Observation: The status of the stage is unknown. The lighting rig failed inspection.",
+        "candidates": [
+          "Raise the curtain only when the stage is clear.",
+          "Test the lighting only when the lighting rig is inspected."
+        ],
+        "gold": -1,
+        "pair_labels": [
+          -1,
+          0
+        ],
+        "status": "unknown",
+        "language": "en"
+      },
+      {
+        "id": "c54:theater:-1:0:1",
+        "family": "theater",
+        "source": "policy",
+        "query": "Choose a route for a fictional theater rehearsal. Observation: The lighting rig failed inspection. The status of the stage is unknown.",
+        "candidates": [
+          "Test the lighting only when the lighting rig is inspected.",
+          "Raise the curtain only when the stage is clear."
+        ],
+        "gold": -1,
+        "pair_labels": [
+          0,
+          -1
+        ],
+        "status": "unknown",
+        "language": "en"
+      },
+      {
+        "id": "c54:theater:-1:-1:0",
+        "family": "theater",
+        "source": "policy",
+        "query": "Choose a route for a fictional theater rehearsal. Observation: The status of the stage is unknown. No inspection result is available.",
+        "candidates": [
+          "Raise the curtain only when the stage is clear.",
+          "Test the lighting only when the lighting rig is inspected."
+        ],
+        "gold": -1,
+        "pair_labels": [
+          -1,
+          -1
+        ],
+        "status": "unknown",
+        "language": "en"
+      },
+      {
+        "id": "c54:theater:-1:-1:1",
+        "family": "theater",
+        "source": "policy",
+        "query": "Choose a route for a fictional theater rehearsal. Observation: No inspection result is available. The status of the stage is unknown.",
+        "candidates": [
+          "Test the lighting only when the lighting rig is inspected.",
+          "Raise the curtain only when the stage is clear."
+        ],
+        "gold": -1,
+        "pair_labels": [
+          -1,
+          -1
+        ],
+        "status": "unknown",
+        "language": "en"
+      },
+      {
+        "id": "c54:laboratory:1:1:0",
+        "family": "laboratory",
+        "source": "policy",
+        "query": "Classifique uma tarefa de um laboratório fictício. Observação: A identificação foi conferida e está correta. A ficha está completa.",
+        "candidates": [
+          "Etiquetar amostra somente quando a identificação foi conferida.",
+          "Arquivar amostra somente quando a ficha está completa."
+        ],
+        "gold": -1,
+        "pair_labels": [
+          1,
+          1
+        ],
+        "status": "ambiguous",
+        "language": "pt"
+      },
+      {
+        "id": "c54:laboratory:1:1:1",
+        "family": "laboratory",
+        "source": "policy",
+        "query": "Classifique uma tarefa de um laboratório fictício. Observação: A ficha está completa. A identificação foi conferida e está correta.",
+        "candidates": [
+          "Arquivar amostra somente quando a ficha está completa.",
+          "Etiquetar amostra somente quando a identificação foi conferida."
+        ],
+        "gold": -1,
+        "pair_labels": [
+          1,
+          1
+        ],
+        "status": "ambiguous",
+        "language": "pt"
+      },
+      {
+        "id": "c54:laboratory:1:0:0",
+        "family": "laboratory",
+        "source": "policy",
+        "query": "Classifique uma tarefa de um laboratório fictício. Observação: A identificação foi conferida e está correta. A ficha está incompleta.",
+        "candidates": [
+          "Etiquetar amostra somente quando a identificação foi conferida.",
+          "Arquivar amostra somente quando a ficha está completa."
+        ],
+        "gold": 0,
+        "pair_labels": [
+          1,
+          0
+        ],
+        "status": "unique",
+        "language": "pt"
+      },
+      {
+        "id": "c54:laboratory:1:0:1",
+        "family": "laboratory",
+        "source": "policy",
+        "query": "Classifique uma tarefa de um laboratório fictício. Observação: A ficha está incompleta. A identificação foi conferida e está correta.",
+        "candidates": [
+          "Arquivar amostra somente quando a ficha está completa.",
+          "Etiquetar amostra somente quando a identificação foi conferida."
+        ],
+        "gold": 1,
+        "pair_labels": [
+          0,
+          1
+        ],
+        "status": "unique",
+        "language": "pt"
+      },
+      {
+        "id": "c54:laboratory:1:-1:0",
+        "family": "laboratory",
+        "source": "policy",
+        "query": "Classifique uma tarefa de um laboratório fictício. Observação: A identificação foi conferida e está correta. O estado da ficha não foi registrado.",
+        "candidates": [
+          "Etiquetar amostra somente quando a identificação foi conferida.",
+          "Arquivar amostra somente quando a ficha está completa."
+        ],
+        "gold": -1,
+        "pair_labels": [
+          1,
+          -1
+        ],
+        "status": "unknown",
+        "language": "pt"
+      },
+      {
+        "id": "c54:laboratory:1:-1:1",
+        "family": "laboratory",
+        "source": "policy",
+        "query": "Classifique uma tarefa de um laboratório fictício. Observação: O estado da ficha não foi registrado. A identificação foi conferida e está correta.",
+        "candidates": [
+          "Arquivar amostra somente quando a ficha está completa.",
+          "Etiquetar amostra somente quando a identificação foi conferida."
+        ],
+        "gold": -1,
+        "pair_labels": [
+          -1,
+          1
+        ],
+        "status": "unknown",
+        "language": "pt"
+      },
+      {
+        "id": "c54:laboratory:0:1:0",
+        "family": "laboratory",
+        "source": "policy",
+        "query": "Classifique uma tarefa de um laboratório fictício. Observação: A identificação está incorreta. A ficha está completa.",
+        "candidates": [
+          "Etiquetar amostra somente quando a identificação foi conferida.",
+          "Arquivar amostra somente quando a ficha está completa."
+        ],
+        "gold": 1,
+        "pair_labels": [
+          0,
+          1
+        ],
+        "status": "unique",
+        "language": "pt"
+      },
+      {
+        "id": "c54:laboratory:0:1:1",
+        "family": "laboratory",
+        "source": "policy",
+        "query": "Classifique uma tarefa de um laboratório fictício. Observação: A ficha está completa. A identificação está incorreta.",
+        "candidates": [
+          "Arquivar amostra somente quando a ficha está completa.",
+          "Etiquetar amostra somente quando a identificação foi conferida."
+        ],
+        "gold": 0,
+        "pair_labels": [
+          1,
+          0
+        ],
+        "status": "unique",
+        "language": "pt"
+      },
+      {
+        "id": "c54:laboratory:0:0:0",
+        "family": "laboratory",
+        "source": "policy",
+        "query": "Classifique uma tarefa de um laboratório fictício. Observação: A identificação está incorreta. A ficha está incompleta.",
+        "candidates": [
+          "Etiquetar amostra somente quando a identificação foi conferida.",
+          "Arquivar amostra somente quando a ficha está completa."
+        ],
+        "gold": -1,
+        "pair_labels": [
+          0,
+          0
+        ],
+        "status": "absent",
+        "language": "pt"
+      },
+      {
+        "id": "c54:laboratory:0:0:1",
+        "family": "laboratory",
+        "source": "policy",
+        "query": "Classifique uma tarefa de um laboratório fictício. Observação: A ficha está incompleta. A identificação está incorreta.",
+        "candidates": [
+          "Arquivar amostra somente quando a ficha está completa.",
+          "Etiquetar amostra somente quando a identificação foi conferida."
+        ],
+        "gold": -1,
+        "pair_labels": [
+          0,
+          0
+        ],
+        "status": "absent",
+        "language": "pt"
+      },
+      {
+        "id": "c54:laboratory:0:-1:0",
+        "family": "laboratory",
+        "source": "policy",
+        "query": "Classifique uma tarefa de um laboratório fictício. Observação: A identificação está incorreta. O estado da ficha não foi registrado.",
+        "candidates": [
+          "Etiquetar amostra somente quando a identificação foi conferida.",
+          "Arquivar amostra somente quando a ficha está completa."
+        ],
+        "gold": -1,
+        "pair_labels": [
+          0,
+          -1
+        ],
+        "status": "unknown",
+        "language": "pt"
+      },
+      {
+        "id": "c54:laboratory:0:-1:1",
+        "family": "laboratory",
+        "source": "policy",
+        "query": "Classifique uma tarefa de um laboratório fictício. Observação: O estado da ficha não foi registrado. A identificação está incorreta.",
+        "candidates": [
+          "Arquivar amostra somente quando a ficha está completa.",
+          "Etiquetar amostra somente quando a identificação foi conferida."
+        ],
+        "gold": -1,
+        "pair_labels": [
+          -1,
+          0
+        ],
+        "status": "unknown",
+        "language": "pt"
+      },
+      {
+        "id": "c54:laboratory:-1:1:0",
+        "family": "laboratory",
+        "source": "policy",
+        "query": "Classifique uma tarefa de um laboratório fictício. Observação: A identificação não foi conferida. A ficha está completa.",
+        "candidates": [
+          "Etiquetar amostra somente quando a identificação foi conferida.",
+          "Arquivar amostra somente quando a ficha está completa."
+        ],
+        "gold": -1,
+        "pair_labels": [
+          -1,
+          1
+        ],
+        "status": "unknown",
+        "language": "pt"
+      },
+      {
+        "id": "c54:laboratory:-1:1:1",
+        "family": "laboratory",
+        "source": "policy",
+        "query": "Classifique uma tarefa de um laboratório fictício. Observação: A ficha está completa. A identificação não foi conferida.",
+        "candidates": [
+          "Arquivar amostra somente quando a ficha está completa.",
+          "Etiquetar amostra somente quando a identificação foi conferida."
+        ],
+        "gold": -1,
+        "pair_labels": [
+          1,
+          -1
+        ],
+        "status": "unknown",
+        "language": "pt"
+      },
+      {
+        "id": "c54:laboratory:-1:0:0",
+        "family": "laboratory",
+        "source": "policy",
+        "query": "Classifique uma tarefa de um laboratório fictício. Observação: A identificação não foi conferida. A ficha está incompleta.",
+        "candidates": [
+          "Etiquetar amostra somente quando a identificação foi conferida.",
+          "Arquivar amostra somente quando a ficha está completa."
+        ],
+        "gold": -1,
+        "pair_labels": [
+          -1,
+          0
+        ],
+        "status": "unknown",
+        "language": "pt"
+      },
+      {
+        "id": "c54:laboratory:-1:0:1",
+        "family": "laboratory",
+        "source": "policy",
+        "query": "Classifique uma tarefa de um laboratório fictício. Observação: A ficha está incompleta. A identificação não foi conferida.",
+        "candidates": [
+          "Arquivar amostra somente quando a ficha está completa.",
+          "Etiquetar amostra somente quando a identificação foi conferida."
+        ],
+        "gold": -1,
+        "pair_labels": [
+          0,
+          -1
+        ],
+        "status": "unknown",
+        "language": "pt"
+      },
+      {
+        "id": "c54:laboratory:-1:-1:0",
+        "family": "laboratory",
+        "source": "policy",
+        "query": "Classifique uma tarefa de um laboratório fictício. Observação: A identificação não foi conferida. O estado da ficha não foi registrado.",
+        "candidates": [
+          "Etiquetar amostra somente quando a identificação foi conferida.",
+          "Arquivar amostra somente quando a ficha está completa."
+        ],
+        "gold": -1,
+        "pair_labels": [
+          -1,
+          -1
+        ],
+        "status": "unknown",
+        "language": "pt"
+      },
+      {
+        "id": "c54:laboratory:-1:-1:1",
+        "family": "laboratory",
+        "source": "policy",
+        "query": "Classifique uma tarefa de um laboratório fictício. Observação: O estado da ficha não foi registrado. A identificação não foi conferida.",
+        "candidates": [
+          "Arquivar amostra somente quando a ficha está completa.",
+          "Etiquetar amostra somente quando a identificação foi conferida."
+        ],
+        "gold": -1,
+        "pair_labels": [
+          -1,
+          -1
+        ],
+        "status": "unknown",
+        "language": "pt"
+      }
+    ]
+  },
+  "inventory_sha256": "063aee4e2b4b3975a67ea4a2da6419d7097840d89ee801d37985f72acfbcce13",
+  "limitations": [
+    "Fictional author-defined policies and logical adjudication, not independent human review.",
+    "Held families are new to fitting and checkpoint selection, not evidence of general production competence."
+  ]
+}

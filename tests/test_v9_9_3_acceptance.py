@@ -32,8 +32,11 @@ class AcceptanceVerifierTests(unittest.TestCase):
         self.files["five-seed-evaluation.json"]["seeds"] = self._seeds()
         checks = {}
         for name, cmd in verifier.COMMAND_RULES.items():
+            body = {"tests": "test result: ok. 1 passed; 0 failed; 0 ignored;",
+                    "regression": "test result: ok. 1 passed; 0 failed; 0 ignored;",
+                    "cpu_only": "alr-cli v0.1.0"}.get(name, "completed")
             checks[name] = {"command": cmd, "exit_code": 0,
-                            "log": self._file(f"data/audit/v9/v9.9.3/{name}.log", b"completed")}
+                            "log": self._engineering_log(name, body)}
         self.files["regression.json"]["engineering_checks"] = checks
         self.flush()
 
@@ -42,6 +45,12 @@ class AcceptanceVerifierTests(unittest.TestCase):
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(contents)
         return {"path": name, "sha256": hashlib.sha256(contents).hexdigest()}
+
+    def _engineering_log(self, name, body, exit_code=0, command=None, snapshot=None):
+        argv = verifier.COMMAND_RULES[name] if command is None else command
+        source = verifier.source_snapshot(self.root) if snapshot is None else snapshot
+        text = f"$ {' '.join(argv)}\nexit_code={exit_code}\nsource_snapshot_sha256={source}\n\n{body}\n"
+        return self._file(f"data/audit/v9/v9.9.3/{name}.log", text.encode())
 
     LABELS = ("a", "b", "yes", "no", "x", "same", "different", "answer")
     BANK_TEXT = "alpha item text"
@@ -141,6 +150,16 @@ class AcceptanceVerifierTests(unittest.TestCase):
         self.assertFalse(result["passed"])
         self.assertIsNone(result["gates"]["G01"]["passed"])
         self.assertIsNone(result["gates"]["D01"]["measured"])
+
+    def test_staged_evidence_is_verified_without_replacing_historical_audit(self):
+        stage = self.root / "staged"
+        stage.mkdir()
+        for name in self.inputs:
+            (stage / name).write_bytes((self.audit / name).read_bytes())
+        expected = verifier.verify(self.root)
+        (self.audit / "baseline.json").write_text("{}", encoding="utf-8")
+        self.assertEqual(verifier.verify(self.root, stage), expected)
+        self.assertNotEqual(verifier.verify(self.root), expected)
 
     def test_self_declared_pass_is_not_measurement(self):
         data = self.files["five-seed-evaluation.json"]
@@ -449,19 +468,67 @@ class AcceptanceVerifierTests(unittest.TestCase):
                             for error in result.get("engineering_errors", [])))
 
     def test_forbidden_production_dependency_is_detected(self):
-        self.files["regression.json"]["engineering_checks"]["cpu_only"]["log"] = self._file(
-            "data/audit/v9/v9.9.3/cpu.log", b"alr-cli v0.1.0\n|-- ort v2.0.0\n")
+        self.files["regression.json"]["engineering_checks"]["cpu_only"]["log"] = self._engineering_log(
+            "cpu_only", "alr-cli v0.1.0\n|-- ort v2.0.0")
         self.flush()
         result = verifier.verify(self.root)
         self.assertTrue(any("forbidden production dependencies" in error
                             for error in result.get("engineering_errors", [])))
 
     def test_failing_test_log_is_rejected(self):
-        self.files["regression.json"]["engineering_checks"]["tests"]["log"] = self._file(
-            "data/audit/v9/v9.9.3/test.log", b"test result: FAILED. 1 passed; 1 failed\n")
+        self.files["regression.json"]["engineering_checks"]["tests"]["log"] = self._engineering_log(
+            "tests", "test result: FAILED. 1 passed; 1 failed")
         self.flush()
         result = verifier.verify(self.root)
         self.assertTrue(any("failing test target" in error
+                            for error in result.get("engineering_errors", [])))
+
+    def test_filtered_workspace_test_command_is_rejected(self):
+        checks = self.files["regression.json"]["engineering_checks"]
+        checks["tests"]["command"] = verifier.COMMAND_RULES["tests"] + ["nonexistent_test"]
+        self.flush()
+        result = verifier.verify(self.root)
+        self.assertTrue(any("incomplete command" in error
+                            for error in result.get("engineering_errors", [])))
+
+    def test_exit_code_in_log_cannot_disagree_with_record(self):
+        checks = self.files["regression.json"]["engineering_checks"]
+        checks["fmt"]["log"] = self._engineering_log("fmt", "formatting failed", exit_code=1)
+        self.flush()
+        result = verifier.verify(self.root)
+        self.assertTrue(any("process log header" in error
+                            for error in result.get("engineering_errors", [])))
+
+    def test_wrong_command_in_log_rejected(self):
+        checks = self.files["regression.json"]["engineering_checks"]
+        checks["clippy"]["log"] = self._engineering_log("clippy", "completed", command=["cargo", "check"])
+        self.flush()
+        result = verifier.verify(self.root)
+        self.assertTrue(any("process log header" in error
+                            for error in result.get("engineering_errors", [])))
+
+    def test_zero_executed_tests_are_not_qualification(self):
+        checks = self.files["regression.json"]["engineering_checks"]
+        checks["tests"]["log"] = self._engineering_log("tests", "test result: ok. 0 passed; 0 failed; 0 ignored;")
+        self.flush()
+        result = verifier.verify(self.root)
+        self.assertTrue(any("nonempty test target" in error
+                            for error in result.get("engineering_errors", [])))
+
+    def test_empty_cpu_tree_cannot_qualify(self):
+        checks = self.files["regression.json"]["engineering_checks"]
+        checks["cpu_only"]["log"] = self._engineering_log("cpu_only", "completed")
+        self.flush()
+        result = verifier.verify(self.root)
+        self.assertTrue(any("missing production dependency tree" in error
+                            for error in result.get("engineering_errors", [])))
+
+    def test_stale_engineering_log_cannot_be_rebound_to_current_source(self):
+        checks = self.files["regression.json"]["engineering_checks"]
+        checks["fmt"]["log"] = self._engineering_log("fmt", "", snapshot="0" * 64)
+        self.flush()
+        result = verifier.verify(self.root)
+        self.assertTrue(any("stale or missing source snapshot" in error
                             for error in result.get("engineering_errors", [])))
 
     def test_source_snapshot_mismatch_is_rejected(self):

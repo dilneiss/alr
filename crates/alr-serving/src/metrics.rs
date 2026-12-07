@@ -6,7 +6,10 @@
 //! bucket upper bounds, which is why they are reported as approximate.
 
 use serde_json::{json, Value};
-use std::sync::atomic::{AtomicU64, Ordering};
+use std::{
+    sync::atomic::{AtomicU64, Ordering},
+    time::Instant,
+};
 
 const BOUNDS_US: [u64; 15] = [
     100,
@@ -38,6 +41,90 @@ pub struct HttpMetrics {
     timed_out: AtomicU64,
     total_micros: AtomicU64,
     buckets: [AtomicU64; 15],
+    cpu: parking_lot::Mutex<CpuJobCounts>,
+}
+
+#[derive(Clone, Default, serde::Serialize)]
+struct CpuJobCounts {
+    submitted: u64,
+    queued: u64,
+    running: u64,
+    completed: u64,
+    cancelled_before_start: u64,
+    panicked: u64,
+    #[serde(skip)]
+    peak_queued: u64,
+    #[serde(skip)]
+    peak_running: u64,
+    #[serde(skip)]
+    queue_wait: CpuTiming,
+    #[serde(skip)]
+    cancelled_queue_residence: CpuTiming,
+    #[serde(skip)]
+    execution: CpuTiming,
+}
+
+#[derive(Clone, Default)]
+struct CpuTiming {
+    total_us: u64,
+    buckets: [u64; 15],
+}
+
+impl CpuTiming {
+    fn observe(&mut self, since: Instant) {
+        let us = u64::try_from(since.elapsed().as_micros()).unwrap_or(u64::MAX);
+        self.total_us = self.total_us.saturating_add(us);
+        let bucket = BOUNDS_US
+            .iter()
+            .position(|bound| us <= *bound)
+            .unwrap_or(BOUNDS_US.len() - 1);
+        self.buckets[bucket] += 1;
+    }
+
+    fn snapshot(&self) -> Value {
+        let count: u64 = self.buckets.iter().sum();
+        json!({"samples": count, "mean": self.total_us.checked_div(count),
+            "p50": percentile(&self.buckets, count, 0.50), "p95": percentile(&self.buckets, count, 0.95),
+            "p99": percentile(&self.buckets, count, 0.99), "approximate": true,
+            "bucket_upper_bounds_us": BOUNDS_US, "bucket_counts": self.buckets})
+    }
+}
+
+/// Owns accounting even when Tokio drops an aborted queued closure.
+pub(crate) struct CpuJob {
+    metrics: std::sync::Arc<HttpMetrics>,
+    submitted_at: Instant,
+    started_at: Option<Instant>,
+}
+
+impl CpuJob {
+    pub(crate) fn start(&mut self) {
+        let mut counts = self.metrics.cpu.lock();
+        counts.queued -= 1;
+        counts.running += 1;
+        counts.peak_running = counts.peak_running.max(counts.running);
+        counts.queue_wait.observe(self.submitted_at);
+        self.started_at = Some(Instant::now());
+    }
+}
+
+impl Drop for CpuJob {
+    fn drop(&mut self) {
+        let mut counts = self.metrics.cpu.lock();
+        if let Some(started_at) = self.started_at {
+            counts.running -= 1;
+            counts.execution.observe(started_at);
+            if std::thread::panicking() {
+                counts.panicked += 1;
+            } else {
+                counts.completed += 1;
+            }
+        } else {
+            counts.queued -= 1;
+            counts.cancelled_before_start += 1;
+            counts.cancelled_queue_residence.observe(self.submitted_at);
+        }
+    }
 }
 
 impl Default for HttpMetrics {
@@ -60,6 +147,19 @@ impl HttpMetrics {
             timed_out: AtomicU64::new(0),
             total_micros: AtomicU64::new(0),
             buckets: std::array::from_fn(|_| AtomicU64::new(0)),
+            cpu: parking_lot::Mutex::new(CpuJobCounts::default()),
+        }
+    }
+
+    pub(crate) fn submit_cpu(self: &std::sync::Arc<Self>) -> CpuJob {
+        let mut counts = self.cpu.lock();
+        counts.submitted += 1;
+        counts.queued += 1;
+        counts.peak_queued = counts.peak_queued.max(counts.queued);
+        CpuJob {
+            metrics: self.clone(),
+            submitted_at: Instant::now(),
+            started_at: None,
         }
     }
 
@@ -102,6 +202,8 @@ impl HttpMetrics {
             .collect();
         let total: u64 = counts.iter().sum();
         let total_micros = self.total_micros.load(Ordering::Relaxed);
+        // One coherent CPU snapshot, without holding the lock while encoding JSON.
+        let cpu = self.cpu.lock().clone();
         json!({
             "requests": requests,
             "by_status_class": {
@@ -116,6 +218,14 @@ impl HttpMetrics {
                 "overload": self.overloaded.load(Ordering::Relaxed),
                 "timeout": self.timed_out.load(Ordering::Relaxed),
             },
+            "cpu_jobs": &cpu,
+            "cpu_timing": {
+                "peak_queued": cpu.peak_queued,
+                "peak_running": cpu.peak_running,
+                "queue_wait_us": cpu.queue_wait.snapshot(),
+                "cancelled_queue_residence_us": cpu.cancelled_queue_residence.snapshot(),
+                "execution_us": cpu.execution.snapshot(),
+            },
             "latency_us": {
                 "mean": total_micros.checked_div(requests).map_or(Value::Null, |mean| json!(mean)),
                 "p50": percentile(&counts, total, 0.50),
@@ -125,7 +235,7 @@ impl HttpMetrics {
                 "bucket_upper_bounds_us": BOUNDS_US,
                 "bucket_counts": counts,
             },
-            "cardinality": "fixed: status classes and latency buckets only",
+            "cardinality": "fixed: status classes, HTTP/CPU latency buckets and CPU job counters",
         })
     }
 }
@@ -176,5 +286,57 @@ mod tests {
     fn empty_metrics_report_null_percentiles() {
         let metrics = HttpMetrics::new();
         assert_eq!(metrics.snapshot()["latency_us"]["p50"], Value::Null);
+    }
+
+    #[test]
+    fn c83_cpu_timing_separates_started_cancelled_and_running_jobs() {
+        use std::{sync::Arc, time::Duration};
+        let metrics = Arc::new(HttpMetrics::new());
+        assert_eq!(
+            metrics.snapshot()["cpu_timing"]["queue_wait_us"]["p95"],
+            Value::Null
+        );
+        let mut a = metrics.submit_cpu();
+        let mut b = metrics.submit_cpu();
+        let cancelled = metrics.submit_cpu();
+        a.submitted_at = Instant::now() - Duration::from_millis(10);
+        a.start();
+        b.start();
+        let active = metrics.snapshot();
+        assert_eq!(active["cpu_timing"]["peak_queued"], 3);
+        assert_eq!(active["cpu_timing"]["peak_running"], 2);
+        assert_eq!(active["cpu_timing"]["queue_wait_us"]["samples"], 2);
+        assert_eq!(active["cpu_timing"]["execution_us"]["samples"], 0);
+        assert!(
+            active["cpu_timing"]["queue_wait_us"]["p95"]
+                .as_u64()
+                .unwrap_or(u64::MAX)
+                >= 10_000
+        );
+        drop(cancelled);
+        drop(a);
+        drop(b);
+        let done = metrics.snapshot();
+        assert_eq!(done["cpu_jobs"]["completed"], 2);
+        assert_eq!(done["cpu_jobs"]["cancelled_before_start"], 1);
+        assert_eq!(done["cpu_timing"]["queue_wait_us"]["samples"], 2);
+        assert_eq!(done["cpu_timing"]["execution_us"]["samples"], 2);
+        assert_eq!(
+            done["cpu_timing"]["cancelled_queue_residence_us"]["samples"],
+            1
+        );
+        for key in [
+            "queue_wait_us",
+            "execution_us",
+            "cancelled_queue_residence_us",
+        ] {
+            let h = &done["cpu_timing"][key];
+            let counts = h["bucket_counts"].as_array().unwrap();
+            assert_eq!(counts.len(), BOUNDS_US.len());
+            assert_eq!(
+                counts.iter().map(|n| n.as_u64().unwrap()).sum::<u64>(),
+                h["samples"].as_u64().unwrap()
+            );
+        }
     }
 }

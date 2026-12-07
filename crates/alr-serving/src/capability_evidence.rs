@@ -18,7 +18,6 @@ use alr_models::semantic_v94::{evaluate_score_v94, evaluate_score_v94_sts_pair};
 use alr_models::semantic_v95::{evaluate_score_v95, evaluate_score_v95_sts_pair};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
-use std::io::BufRead;
 
 /// Validated runtime operating point measured for one capability.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
@@ -221,41 +220,6 @@ fn normalize_noul_label(raw: &str) -> String {
         "CONFLICTING_EVIDENCE" | "CONFLICT" => "CONFLICTING_EVIDENCE".to_string(),
         _ => "UNKNOWN".to_string(),
     }
-}
-
-fn load_jsonl_values(path: &std::path::Path) -> Result<Vec<Value>, EvidenceError> {
-    let file = std::fs::File::open(path)
-        .map_err(|e| EvidenceError::Invalid(format!("cannot open {}: {e}", path.display())))?;
-    let reader = std::io::BufReader::new(file);
-    let mut rows = Vec::new();
-    for (idx, line) in reader.lines().enumerate() {
-        let raw = line.map_err(|e| {
-            EvidenceError::Invalid(format!(
-                "read error line {} of {}: {e}",
-                idx + 1,
-                path.display()
-            ))
-        })?;
-        let trimmed = raw.trim();
-        if trimmed.is_empty() {
-            continue;
-        }
-        let val: Value = serde_json::from_str(trimmed).map_err(|e| {
-            EvidenceError::Invalid(format!(
-                "invalid JSON line {} of {}: {e}",
-                idx + 1,
-                path.display()
-            ))
-        })?;
-        rows.push(val);
-    }
-    if rows.is_empty() {
-        return Err(EvidenceError::Invalid(format!(
-            "capability evaluation dataset {} is empty",
-            path.display()
-        )));
-    }
-    Ok(rows)
 }
 
 fn candidates_from_value(val: &Value) -> Result<Vec<Candidate>, EvidenceError> {
@@ -856,7 +820,8 @@ pub fn verify_capability_evaluation(
             .clone()
             .ok_or_else(|| EvidenceError::Signature("missing capability operating point".into()))?
     } else {
-        let rows = load_jsonl_values(&dataset.path)?;
+        let snapshot = crate::evidence::read_pinned_dataset(dataset)?;
+        let rows: Vec<Value> = crate::evidence::parse_pinned_jsonl(&snapshot)?;
         match capability.as_str() {
             "choice" => evaluate_choice_capability(artifact, decision, &rows)?,
             "noul" => evaluate_noul_capability(artifact, decision, &rows)?,

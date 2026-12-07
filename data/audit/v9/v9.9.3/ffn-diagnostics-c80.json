@@ -1,0 +1,92 @@
+{
+  "development_only": true,
+  "formal_qualification": false,
+  "promotion_eligible": false,
+  "source_snapshot_sha256": "cb32696eec312d2139d2b93df705b7fa9ea1f86187466c20193b59fca866b4a1",
+  "base_sha256": "5dd2ca84c7b233aa6578b025c9259869f7e79391ce3236106a07fc9e56e261c8",
+  "profile": {
+    "path": "data/audit/v9/v9.9.3/ffn-substages-c80.json",
+    "sha256": "1ee1ed891609aaf8a5f18e9f88f9a2d19d3f4d45bbc43fffd14c2601e41b6536"
+  },
+  "tile_diagnostics": {
+    "path": "data/audit/v9/v9.9.3/ffn-tiles-c80.json",
+    "sha256": "3b0ed399f7ccbf4c689b116bb92738f0b8143d48a072d402fb903b0b391e3bb6"
+  },
+  "profile_summary": {
+    "f32": {
+      "fraction_of_ffn": {
+        "ffn_input_ns": 0.324935761776609,
+        "ffn_gelu_ns": 0.36328578731166494,
+        "ffn_output_ns": 0.2893412865934395,
+        "ffn_residual_ns": 0.021624729636810763
+      },
+      "p50_us": 4497.2,
+      "output_sha256": "acac2dd48bc1a5eacd7a67478eb6a93db247935d6f73fa5d2050d080e05fcaa7"
+    },
+    "int8": {
+      "fraction_of_ffn": {
+        "ffn_input_ns": 0.34221353499798174,
+        "ffn_gelu_ns": 0.3049516816479238,
+        "ffn_output_ns": 0.33384538895236754,
+        "ffn_residual_ns": 0.018337075030707597
+      },
+      "p50_us": 5286.1,
+      "output_sha256": "5cb8ffaeada76625b01668ec6cb132cfabd8665b161369c272ce8cecf88a5a93"
+    }
+  },
+  "tile_summary": {
+    "2x3": {
+      "parity_cases": 2640,
+      "faster_cases": 8,
+      "median_speedup": 0.8350169180759718
+    },
+    "2x4": {
+      "parity_cases": 2640,
+      "faster_cases": 13,
+      "median_speedup": 1.0249551271675497
+    }
+  },
+  "checks": {
+    "models_no_default": 235,
+    "models_research": 256,
+    "python": 174,
+    "new_python_tests": 3,
+    "matrix_parity_cases": 5280,
+    "strict_clippy": true,
+    "fmt": true,
+    "diff_check": true
+  },
+  "workspace_observed": {
+    "completed_targets": 54,
+    "passed": 441,
+    "failed": 0,
+    "ignored": 1,
+    "complete": false,
+    "log_path": "target/c80-workspace-tests.log"
+  },
+  "modified_sources": [
+    {
+      "path": "crates/alr-models/src/semantic_v95.rs",
+      "sha256": "0bb7fc7217b5f1bb8f249d29c56dab66670b0e854edb99e1331fd6d0e4100b15"
+    },
+    {
+      "path": "scripts/research/c80_f32_tiles.rs",
+      "sha256": "feeb31ad7ae5574de4f8786ba7330bbb28b0a2c60c08ee195c7bb89d6eb5dda6"
+    },
+    {
+      "path": "scripts/v9_9_3_ffn_diagnostics_c80.py",
+      "sha256": "89267b995e0785d72c0f97b6c22c6ecd9cde21bef5b1b5f5bbd597602c1e7065"
+    },
+    {
+      "path": "tests/test_v9_9_3_ffn_diagnostics_c80.py",
+      "sha256": "a7beb26da0c158591f9acbb4b52e443f18551a13a3423e241a818f0253e2e9c2"
+    }
+  ],
+  "limitations": [
+    "Profile uses three optimized research processes per mode on fixed development-fit inventory, not HTTP or release qualification.",
+    "Standalone synthetic tile benchmark includes uncontrolled host scheduling and concurrent workspace compilation; reject insufficient evidence rather than claim causal slowdown.",
+    "Neither experimental tile was integrated. GELU arithmetic and default cache unchanged; no proven new latency improvement.",
+    "Full workspace regression incomplete at checkpoint; no new training, D06/D07 or formal qualification."
+  ],
+  "decision": "RETAIN_C80_FFN_INSTRUMENTATION_REJECT_F32_TILE_PROTOTYPES_KEEP_ORIGINAL_FROZEN_MODEL"
+}

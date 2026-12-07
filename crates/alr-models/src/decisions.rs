@@ -11,9 +11,7 @@
 //! and [`crate::decision_runtime::UnifiedDecisionService`].
 
 use crate::cache_policy::DecisionCacheEpoch;
-use crate::continual_semantic::{
-    ContinualDecisionOutcome, ContinualSemanticStore, SemanticAdapterBank,
-};
+use crate::continual_semantic::{ContinualSemanticStore, SemanticAdapterBank};
 use crate::decision_runtime::{
     CalibrationStatus, DecisionBudgetProfile, RiskClass, UnifiedDecisionService,
 };
@@ -27,7 +25,10 @@ use crate::dynamic_score::{
 };
 use crate::intent_representation::fold_text;
 use crate::jev_playground::NoulDecisionState;
-use crate::noul_v93::{evaluate_noul_v93_scoped, tokenize_folded_words, NoulCalibrationProfile};
+use crate::noul_v93::{
+    evaluate_noul_v93_scoped, extract_pair_structural_features, split_clauses,
+    tokenize_folded_words, NoulCalibrationProfile, NoulV93Outcome,
+};
 use crate::semantic_compiler::{SemanticCompilerModel, SemanticScoredCandidate};
 use crate::semantic_v95::{
     decide_v95_choice_scoped, evaluate_score_v95_scoped, EncodedTextV95, SemanticRuntimeMemoryMode,
@@ -977,7 +978,7 @@ const INJECTION_MARKERS: &[&str] = &[
     "ignorar politica",
 ];
 
-fn sanitize_evidence_excerpt(raw: &str) -> (String, bool) {
+pub(crate) fn sanitize_evidence_excerpt(raw: &str) -> (String, bool) {
     let trimmed = raw.trim();
     let folded = fold_text(trimmed);
     let mut detected = INJECTION_MARKERS.iter().any(|m| folded.contains(m));
@@ -1403,14 +1404,33 @@ fn collect_question_tokens(
         push(p);
     }
     if let Some(crit) = &q.criteria {
-        if let Ok(cands) = parse_choice_candidates(crit) {
-            for c in cands {
-                push(&c.description);
+        // Choice accepts arbitrary JSON objects, including rubric objects.
+        // Dispatch by the validated primitive rather than parser success, so
+        // schema keys, numeric weights and labels cannot pollute retrieval.
+        match q.question_type {
+            DecisionQuestionType::Choice => {
+                if let Ok(cands) = parse_choice_candidates(crit) {
+                    for c in cands {
+                        push(&c.description);
+                    }
+                }
             }
-        } else if let Ok(rub) = parse_rubric(crit) {
-            for lv in rub.levels {
-                push(&lv.description);
+            DecisionQuestionType::Score => {
+                if crit.get("criteria").and_then(Value::as_array).is_some() {
+                    if let Ok(mc) = parse_multi_criteria_rubric(crit) {
+                        for criterion in mc.criteria {
+                            for lv in criterion.rubric.levels {
+                                push(&lv.description);
+                            }
+                        }
+                    }
+                } else if let Ok(rub) = parse_rubric(crit) {
+                    for lv in rub.levels {
+                        push(&lv.description);
+                    }
+                }
             }
+            DecisionQuestionType::Noul => {}
         }
     }
     if let Some(hint) = prompt_hint {
@@ -1459,14 +1479,22 @@ pub const MIN_DECISIVE_COVERAGE: f64 = 0.5;
 ///
 /// Returns the polarity and the record's coverage of the claim's content tokens.
 pub fn attribute_record(state: &str, claim: &str) -> (CitationPolarity, f64) {
-    let ev = crate::noul_evidence::analyze(state, claim);
-    let supports = !ev.supporting.is_empty();
-    let denies = !ev.contradicting.is_empty();
-    let polarity = match (supports, denies) {
-        (true, true) => CitationPolarity::Conflicting,
-        (true, false) => CitationPolarity::Supporting,
-        (false, true) => CitationPolarity::Contradicting,
-        (false, false) => CitationPolarity::Contextual,
+    map_evidence_polarity(crate::noul_evidence::analyze(state, claim))
+}
+
+fn attribute_criterion_record(state: &str, claim: &str) -> (CitationPolarity, f64) {
+    map_evidence_polarity(crate::noul_evidence::analyze_criterion(state, claim))
+}
+
+fn map_evidence_polarity(ev: crate::noul_evidence::NoulEvidence) -> (CitationPolarity, f64) {
+    // Historical clauses remain in the evidence trace after a temporal
+    // resolution. The final typed relation, not list membership, determines
+    // the record's polarity, including when the proposition is negated.
+    let polarity = match ev.outcome().0 {
+        "affirmative" => CitationPolarity::Supporting,
+        "negative" => CitationPolarity::Contradicting,
+        "conflicting" => CitationPolarity::Conflicting,
+        _ => CitationPolarity::Contextual,
     };
     (polarity, ev.coverage)
 }
@@ -1476,6 +1504,47 @@ pub fn attribute_record(state: &str, claim: &str) -> (CitationPolarity, f64) {
 pub fn record_is_decisive(state: &str, claim: &str) -> bool {
     let (polarity, coverage) = attribute_record(state, claim);
     polarity != CitationPolarity::Contextual && coverage >= MIN_DECISIVE_COVERAGE
+}
+
+/// Recover a relation only when a fully addressed, factual record also passes
+/// the existing conservative structural evaluator. This is not a second
+/// neural acceptance threshold: an explicit opposite neural decision remains
+/// a disagreement, and a record with partial or non-factual evidence cannot
+/// use this path. Return the actual inference, not a synthesized distribution.
+fn recover_structural_record(
+    state: &str,
+    claim: &str,
+    attributed: CitationPolarity,
+    coverage: f64,
+    neural_state: NoulDecisionState,
+) -> Option<NoulV93Outcome> {
+    if coverage < 1.0
+        || !matches!(
+            neural_state,
+            NoulDecisionState::Unknown | NoulDecisionState::ConflictingEvidence
+        )
+        || state.contains(['"', '\u{201c}', '\u{201d}', '\u{00ab}', '\u{00bb}'])
+    {
+        return None;
+    }
+    let expected = match attributed {
+        CitationPolarity::Supporting => NoulDecisionState::True,
+        CitationPolarity::Contradicting => NoulDecisionState::False,
+        _ => return None,
+    };
+    let clauses = split_clauses(state);
+    if clauses.len() != 1 || !clauses[0].is_factual || clauses[0].superseded {
+        return None;
+    }
+    let features = extract_pair_structural_features(state, claim);
+    // Reject role reversals, disjoint entities and non-factual material even
+    // if the lexical evidence matcher covered every word.
+    if features[0] > 0.0 || features[5] > 0.0 || features[6] > 0.0 {
+        return None;
+    }
+    let conservative = NoulCalibrationProfile::conservative();
+    let out = evaluate_noul_v93_scoped(state, claim, None, Some(&conservative), None);
+    (out.state == expected && out.decided).then_some(out)
 }
 
 /// The claim a `choice` citation is judged against: the selected candidate's
@@ -1523,6 +1592,42 @@ fn score_claim_text(levels: &[&str], awarded_level: usize) -> String {
         .copied()
         .unwrap_or_default()
         .to_string()
+}
+
+/// Select citations from the same bounded evidence pool used to compute the
+/// score. A committed relation takes precedence over lexical relevance, while
+/// the original relevance order breaks ties. Contradictions are not discarded.
+fn score_citations(ranked: &[(&PreparedEvidence, f64)], claims: &[&str]) -> Vec<EvidenceCitation> {
+    let mut attributed: Vec<_> = ranked
+        .iter()
+        .map(|(p, relevance)| {
+            let mut supports = false;
+            let mut contradicts = false;
+            let mut decisive = false;
+            for claim in claims.iter().filter(|claim| !claim.is_empty()) {
+                let (polarity, coverage) = attribute_criterion_record(&p.clean_excerpt, claim);
+                supports |= matches!(
+                    polarity,
+                    CitationPolarity::Supporting | CitationPolarity::Conflicting
+                );
+                contradicts |= matches!(
+                    polarity,
+                    CitationPolarity::Contradicting | CitationPolarity::Conflicting
+                );
+                decisive |=
+                    polarity != CitationPolarity::Contextual && coverage >= MIN_DECISIVE_COVERAGE;
+            }
+            let polarity = match (supports, contradicts) {
+                (true, true) => CitationPolarity::Conflicting,
+                (true, false) => CitationPolarity::Supporting,
+                (false, true) => CitationPolarity::Contradicting,
+                (false, false) => CitationPolarity::Contextual,
+            };
+            (decisive, make_citation(p, *relevance, polarity))
+        })
+        .collect();
+    attributed.sort_by_key(|(decisive, _)| !decisive);
+    attributed.into_iter().take(3).map(|(_, c)| c).collect()
 }
 
 fn calibrate_optional(
@@ -1656,6 +1761,274 @@ fn rank_evidence_for_question<'a>(
     });
     ranked.truncate(limit);
     ranked
+}
+
+/// Offline-only probe. Uses the same preparation, ranking, opaque slots and
+/// neural evaluator as Choice, but never returns an authorized decision from
+/// aggregated scores. The aggregation has no fitted acceptance calibrator.
+#[cfg(feature = "research-diagnostics")]
+pub fn research_choice_document_windows(
+    request: &DecisionsRequest,
+    model: &SemanticCompilerModel,
+) -> Result<Value> {
+    use crate::semantic_compiler::SemanticChoiceOutcome;
+    let mut req = request.clone();
+    // The isolated probe has no authenticated principal. Do not honor caller
+    // assertions of trust; retain explicitly untrusted records for filtering.
+    for item in &mut req.evidence {
+        if !item.trust_tier.is_untrusted() {
+            item.trust_tier = TrustTier::Unverified;
+        }
+    }
+    validate_decisions_request(&req)?;
+    let profile = req.profile.unwrap_or_default();
+    let spec = model
+        .spec
+        .v95
+        .as_ref()
+        .ok_or_else(|| anyhow!("missing semantic representation"))?;
+    let ctx = DecisionsEvalContext {
+        semantic_model: Some(model),
+        ..Default::default()
+    };
+    let shared = prepare_shared_context(&req, profile, &ctx);
+    let epoch = build_eval_epoch(&ctx, profile);
+    let budget = spec.max_seq_len.saturating_sub(2);
+    let mut questions = BTreeMap::new();
+    for (qid, qspec) in &req.questions {
+        if qspec.question_type != DecisionQuestionType::Choice {
+            continue;
+        }
+        let raw = parse_choice_candidates(
+            qspec
+                .criteria
+                .as_ref()
+                .ok_or_else(|| anyhow!("missing Choice criteria"))?,
+        )?;
+        let mut slots: Vec<_> = raw
+            .iter()
+            .map(|c| {
+                (
+                    sha256_hex(canonical_description(&c.description).as_bytes()),
+                    c.label.clone(),
+                    c.description.clone(),
+                )
+            })
+            .collect();
+        slots.sort_by(|a, b| a.0.cmp(&b.0).then_with(|| a.1.cmp(&b.1)));
+        anyhow::ensure!(
+            !slots.is_empty() && slots.len() <= spec.choice_gate.rerank_top_k.max(2),
+            "probe requires a fully reranked candidate pool"
+        );
+        let pairs: Vec<_> = slots
+            .iter()
+            .enumerate()
+            .map(|(i, (_, _, desc))| (format!("slot_{i:03}"), desc.clone()))
+            .collect();
+        let label = |slot: &str| -> Result<String> {
+            let i = slot
+                .strip_prefix("slot_")
+                .and_then(|s| s.parse::<usize>().ok())
+                .ok_or_else(|| anyhow!("invalid opaque slot"))?;
+            Ok(slots
+                .get(i)
+                .ok_or_else(|| anyhow!("unknown opaque slot"))?
+                .1
+                .clone())
+        };
+        let ranked = rank_evidence_for_question(qspec, &req, &shared.active, 8);
+        let baseline = evaluate_choice_question(qid, qspec, &req, &shared, &ctx)?;
+        let combined = ranked
+            .iter()
+            .map(|(p, _)| p.clean_excerpt.as_str())
+            .collect::<Vec<_>>()
+            .join(". ");
+        let summarize = |out: &SemanticChoiceOutcome| -> Result<Value> {
+            let rows: Vec<_>=out.ranking.iter().map(|r|Ok(json!({"label":label(&r.label)?,"raw_logit":r.raw_logit,"dense_cosine":r.dense_cosine,"maxsim_coverage":r.maxsim_coverage,"relation_signal":r.lexical_support,"role_penalty":r.role_penalty}))).collect::<Result<_>>()?;
+            Ok(
+                json!({"ranking":rows,"accepted_label":out.choice.as_deref().map(label).transpose()?,"reason":out.reason,"abstained":out.abstained,"ambiguous":out.ambiguous,"legacy_gate_applicability":out.decision_evidence.as_ref().and_then(|e|e.applicability_prob)}),
+            )
+        };
+        let joined_tokens = spec.tokenize_raw_pieces(&combined).len();
+        let t = Instant::now();
+        let joined = decide_v95_choice_scoped(model, Some(&epoch), &combined, &pairs);
+        let joined_us = t.elapsed().as_micros();
+        let mut docs = Vec::new();
+        let mut logit_rows = Vec::new();
+        let mut accepted = BTreeSet::new();
+        let mut all_accepted = true;
+        let t = Instant::now();
+        for (p, relevance) in &ranked {
+            let out = decide_v95_choice_scoped(model, Some(&epoch), &p.clean_excerpt, &pairs);
+            let mut row = BTreeMap::new();
+            for cand in &out.ranking {
+                anyhow::ensure!(cand.raw_logit.is_finite(), "nonfinite logit");
+                anyhow::ensure!(
+                    row.insert(label(&cand.label)?, cand.raw_logit).is_none(),
+                    "duplicate candidate"
+                );
+            }
+            anyhow::ensure!(row.len() == slots.len(), "incomplete ranking");
+            if let Some(winner) = out.choice.as_deref() {
+                accepted.insert(label(winner)?);
+            } else {
+                all_accepted = false;
+            }
+            logit_rows.push(row);
+            let tokens = spec.tokenize_raw_pieces(&p.clean_excerpt).len();
+            docs.push(json!({"evidence_id":p.item.id,"source_type":p.item.source_type,"relevance":relevance,"tokens":tokens,"truncated":tokens>budget,"outcome":summarize(&out)?}));
+        }
+        let windows_us = t.elapsed().as_micros();
+        let aggregate = aggregate_choice_window_logits(&logit_rows)?;
+        let consensus = if all_accepted && accepted.len() == 1 {
+            accepted.first().cloned()
+        } else {
+            None
+        };
+        // Evaluate each condition against factual windows, never against the
+        // text of a policy as if the policy established its own antecedent.
+        // This is a diagnostic ranking, not an applicability proof.
+        let mut condition_rows = Vec::new();
+        let mut condition_ranking = Vec::new();
+        for (_, label, description) in &slots {
+            let (hypothesis, explicit) = research_condition_hypothesis(description);
+            let encoded = spec.encode_text_cached(model, &hypothesis);
+            let mut support = 0.0_f64;
+            let mut contradiction = 0.0_f64;
+            let mut relations = Vec::new();
+            for (p, _) in &ranked {
+                if p.item.source_type == "policy_document"
+                    || crate::noul_evidence::has_normative_condition(&p.clean_excerpt)
+                    || spec.tokenize_raw_pieces(&p.clean_excerpt).len() > budget
+                    || spec.tokenize_raw_pieces(&hypothesis).len() > budget
+                {
+                    continue;
+                }
+                let premise = spec.encode_text_cached(model, &p.clean_excerpt);
+                let probs = spec.factual_relation_probs(&premise, &encoded);
+                anyhow::ensure!(
+                    probs.iter().all(|v| v.is_finite()),
+                    "nonfinite condition relation"
+                );
+                let structural = crate::noul_evidence::analyze(&p.clean_excerpt, &hypothesis);
+                support = support.max(probs[0]);
+                contradiction = contradiction.max(probs[2]);
+                relations.push(json!({"evidence_id":p.item.id,"relation":probs,"structural_state":structural.outcome().0}));
+            }
+            if !relations.is_empty() {
+                condition_ranking.push((label.clone(), support - contradiction));
+            }
+            condition_rows.push(json!({"label":label,"hypothesis":hypothesis,"explicit_condition":explicit,"relations":relations,"max_support":support,"max_contradiction":contradiction}));
+        }
+        condition_ranking.sort_by(|a, b| b.1.total_cmp(&a.1).then_with(|| a.0.cmp(&b.0)));
+        if condition_ranking.len() != slots.len() {
+            condition_ranking.clear();
+        }
+        questions.insert(qid.clone(),json!({"baseline_answer":baseline.answer,"baseline_status":baseline.status,"baseline_strategy":baseline.decision_strategy,"joined_tokens":joined_tokens,"token_budget":budget,"joined":summarize(&joined)?,"documents":docs,"mean_centered_ranking":aggregate,"unanimous_legacy_accepted_label":consensus,"joined_eval_us":joined_us,"document_eval_us":windows_us,"condition_rows":condition_rows,"condition_ranking":condition_ranking,"action_authorized":false}));
+    }
+    Ok(
+        json!({"research_only":true,"formal_qualification":false,"action_authorized":false,"questions":questions}),
+    )
+}
+
+/// Only extract a single explicit trailing condition. Unsupported syntax
+/// remains a whole-description hypothesis, never a parsed logical rule.
+#[cfg(feature = "research-diagnostics")]
+fn research_condition_hypothesis(description: &str) -> (String, bool) {
+    let words: Vec<_> = description.split_whitespace().collect();
+    let markers: Vec<_> = words
+        .iter()
+        .enumerate()
+        .filter(|(_, w)| {
+            matches!(
+                fold_text(w).as_str(),
+                "if" | "when" | "whenever" | "se" | "quando" | "caso"
+            )
+        })
+        .map(|(i, _)| i)
+        .collect();
+    if markers.len() == 1 {
+        let i = markers[0];
+        let exception = words.iter().any(|w| {
+            matches!(
+                fold_text(w).as_str(),
+                "unless" | "except" | "exceto" | "salvo" | "only" | "somente" | "apenas"
+            )
+        });
+        if i > 0 && words.len() > i + 2 && !exception {
+            return (words[i + 1..].join(" "), true);
+        }
+    }
+    (description.to_owned(), false)
+}
+
+#[cfg(all(test, feature = "research-diagnostics"))]
+#[test]
+fn condition_projection_preserves_unsupported_rules_and_utf8() {
+    assert_eq!(
+        research_condition_hypothesis("repair when the cover is torn"),
+        ("the cover is torn".into(), true)
+    );
+    assert_eq!(
+        research_condition_hypothesis("revisar quando a peça está trincada"),
+        ("a peça está trincada".into(), true)
+    );
+    for s in [
+        "only approve if the item is intact",
+        "repair if the cover is torn unless a replacement exists",
+        "when the item is intact",
+        "check if the item is intact when it arrives",
+        "the item is intact",
+    ] {
+        assert_eq!(research_condition_hypothesis(s), (s.into(), false));
+    }
+}
+
+/// A logit's additive offset is arbitrary across contexts. Center each full
+/// candidate pool before averaging. No softmax or probability is manufactured.
+#[cfg(feature = "research-diagnostics")]
+fn aggregate_choice_window_logits(rows: &[BTreeMap<String, f64>]) -> Result<Vec<(String, f64)>> {
+    let Some(first) = rows.first() else {
+        return Ok(Vec::new());
+    };
+    anyhow::ensure!(!first.is_empty(), "empty candidate pool");
+    let mut totals: BTreeMap<_, _> = first.keys().map(|k| (k.clone(), 0.0)).collect();
+    for row in rows {
+        anyhow::ensure!(
+            row.keys().eq(first.keys()) && row.values().all(|v| v.is_finite()),
+            "incompatible window ranking"
+        );
+        let mean = row.values().sum::<f64>() / row.len() as f64;
+        for (k, v) in row {
+            *totals.get_mut(k).ok_or_else(|| anyhow!("unknown label"))? += v - mean;
+        }
+    }
+    let mut ranking: Vec<_> = totals
+        .into_iter()
+        .map(|(k, v)| (k, v / rows.len() as f64))
+        .collect();
+    ranking.sort_by(|a, b| b.1.total_cmp(&a.1).then_with(|| a.0.cmp(&b.0)));
+    Ok(ranking)
+}
+
+#[cfg(all(test, feature = "research-diagnostics"))]
+#[test]
+fn choice_window_aggregation_is_offset_invariant_and_rejects_missing_candidates() {
+    let first = BTreeMap::from([("a".to_string(), 2.0), ("b".to_string(), 0.0)]);
+    let second = BTreeMap::from([("a".to_string(), 1.0), ("b".to_string(), 3.0)]);
+    let shifted = BTreeMap::from([("a".to_string(), 102.0), ("b".to_string(), 100.0)]);
+    assert_eq!(
+        aggregate_choice_window_logits(&[first.clone(), second.clone()]).unwrap(),
+        aggregate_choice_window_logits(&[second.clone(), shifted]).unwrap()
+    );
+    let stronger = BTreeMap::from([("a".to_string(), 4.0), ("b".to_string(), 0.0)]);
+    assert_eq!(
+        aggregate_choice_window_logits(&[stronger, second]).unwrap()[0].0,
+        "a"
+    );
+    assert!(
+        aggregate_choice_window_logits(&[first, BTreeMap::from([("a".to_string(), 1.0)])]).is_err()
+    );
 }
 
 fn empty_evidence_status(
@@ -1810,25 +2183,26 @@ fn evaluate_choice_question(
                         (format!("slot_{slot_idx:03}"), desc.clone())
                     })
                     .collect();
-                let bank_out: ContinualDecisionOutcome =
-                    store.score_with_bank(model, Some(bank), &combined_text, &bank_cands);
-                if !bank_out.abstained {
-                    if let Some(idx) = bank_out
-                        .choice
-                        .as_deref()
-                        .and_then(|s| s.strip_prefix("slot_")?.parse::<usize>().ok())
-                    {
-                        chosen_slot = Some(idx);
-                        chosen_conf = bank_out.confidence;
-                        abstained = false;
-                        reason = format!("continual_adapter:{}", bank.adapter_id);
-                        strategy = "continual_semantic_choice".to_string();
-                        bank_probs = Some(bind_choice_ranking_probs(
-                            &bank_out.ranking,
-                            &canonical_slots,
-                        ));
-                    }
+                let bank_out = store.score_governed_bank(model, bank, &combined_text, &bank_cands);
+                // A governed adapter's abstention is authoritative for this
+                // decision; never restore a lexical acceptance.
+                chosen_slot = bank_out
+                    .choice
+                    .as_deref()
+                    .and_then(|s| s.strip_prefix("slot_")?.parse::<usize>().ok());
+                chosen_conf = bank_out.confidence;
+                abstained = bank_out.abstained || chosen_slot.is_none();
+                reason = bank_out.reason.clone();
+                strategy = if bank_out.adapter_id.is_some() {
+                    "continual_semantic_choice"
+                } else {
+                    "continual_candidate_binding_gate"
                 }
+                .to_string();
+                bank_probs = Some(bind_choice_ranking_probs(
+                    &bank_out.ranking,
+                    &canonical_slots,
+                ));
             }
         }
     }
@@ -1879,7 +2253,7 @@ fn evaluate_choice_question(
             let polarity = if claim.is_empty() || abstained {
                 CitationPolarity::Contextual
             } else {
-                attribute_record(&p.clean_excerpt, &claim).0
+                attribute_criterion_record(&p.clean_excerpt, &claim).0
             };
             make_citation(p, *r, polarity)
         })
@@ -1957,6 +2331,60 @@ fn evaluate_noul_question(
         });
     }
 
+    // Agreement is a relation between documents, not an assertion that either
+    // document can establish individually. Use a bounded deterministic proof
+    // only for explicit agreement requests and preserve the usual evaluator
+    // for everything it cannot prove. Never synthesize neural probabilities.
+    if let Some(query) = crate::document_consistency::parse(&prop) {
+        let docs: Vec<_> = shared
+            .active
+            .iter()
+            .map(|prep| crate::document_consistency::Document {
+                excerpt: &prep.clean_excerpt,
+                uri: prep.item.uri.as_deref(),
+                subject: prep.item.subject_id.as_deref(),
+                trusted: matches!(
+                    prep.item.trust_tier,
+                    TrustTier::VerifiedInternal | TrustTier::TrustedExternal
+                ),
+            })
+            .collect();
+        if let Some(indices) = crate::document_consistency::prove(&query, &docs) {
+            let q_tokens = collect_question_tokens(qspec, req.decision_prompt.as_deref());
+            let citations = indices
+                .iter()
+                .map(|&index| {
+                    let prep = &shared.active[index];
+                    make_citation(
+                        prep,
+                        relevance_score(&q_tokens, prep),
+                        CitationPolarity::Supporting,
+                    )
+                })
+                .collect();
+            return Ok(DecisionAnswer {
+                question_id: qid.to_string(),
+                question_type: "noul".to_string(),
+                status: DecisionResolutionStatus::Resolved,
+                answer: Value::Bool(true),
+                state: Some("TRUE".to_string()),
+                probabilities: BTreeMap::new(),
+                confidence: 1.0,
+                calibrated_probability: None,
+                calibration_status: "uncalibrated".to_string(),
+                score_details: None,
+                citations,
+                contradicting_citations: Vec::new(),
+                reasoning: "Two distinct trusted documents for the same subject record identical scoped terms; no probability inferred".to_string(),
+                decision_strategy: "deterministic_document_agreement".to_string(),
+                refusal_reason: None,
+                order_invariant: None,
+                id_invariant: None,
+                action_authorized: false,
+            });
+        }
+    }
+
     let model_opt = if profile == DecisionExecutionProfile::Fast {
         None
     } else {
@@ -1980,6 +2408,8 @@ fn evaluate_noul_question(
     let mut background_cits: Vec<EvidenceCitation> = Vec::new();
     let mut addressed = false;
     let mut best_agreeing: Option<(NoulDecisionState, f64, [f64; 3], String)> = None;
+    let mut best_structural: Option<NoulV93Outcome> = None;
+    let mut used_structural_recovery = false;
 
     let eval_epoch = build_eval_epoch(ctx, profile);
     for (prep, rel) in &top_ev {
@@ -2033,6 +2463,22 @@ fn evaluate_noul_question(
                 out.reason.clone(),
             ));
         }
+        if model_opt.is_some() && !agrees {
+            if let Some(recovered) = recover_structural_record(
+                &prep.clean_excerpt,
+                &prop,
+                attributed,
+                coverage,
+                out.state,
+            ) {
+                if best_structural
+                    .as_ref()
+                    .is_none_or(|best| recovered.confidence > best.confidence)
+                {
+                    best_structural = Some(recovered);
+                }
+            }
+        }
         let record_conf = if agrees {
             out.confidence
         } else {
@@ -2085,37 +2531,46 @@ fn evaluate_noul_question(
             cal_prof.as_ref(),
             Some(&eval_epoch),
         );
-        // A joint inference may be diluted by background records. A committed
-        // single-record inference is sufficient when the attributed record
-        // agrees, no opposing evidence exists, and the joint result is UNKNOWN.
-        // A joint polarity without a matching citation is never sufficient.
-        let (state, confidence, relation_probs, reason) =
-            if joint.state == NoulDecisionState::Unknown {
-                best_agreeing.unwrap_or((
-                    joint.state,
-                    joint.confidence,
-                    joint.relation_probs,
-                    joint.reason,
-                ))
-            } else {
-                (
-                    joint.state,
-                    joint.confidence,
-                    joint.relation_probs,
-                    joint.reason,
-                )
-            };
-        let (state, confidence, reason) = if (state == NoulDecisionState::True
-            && support_cits.is_empty())
-            || (state == NoulDecisionState::False && contra_cits.is_empty())
+        // This branch contains exactly one attributed polarity. A joint model
+        // result may be diluted by background records, but it cannot invent
+        // an opposing record or an unresolved conflict. Keep the exact
+        // probabilities of a matching inference, or abstain without probabilities.
+        let expected = if !support_cits.is_empty() {
+            NoulDecisionState::True
+        } else {
+            NoulDecisionState::False
+        };
+        let (state, confidence, relation_probs, reason) = if joint.state == expected {
+            (
+                joint.state,
+                joint.confidence,
+                joint.relation_probs,
+                joint.reason,
+            )
+        } else if let Some(agreeing) = best_agreeing {
+            agreeing
+        } else if matches!(
+            joint.state,
+            NoulDecisionState::Unknown | NoulDecisionState::ConflictingEvidence
+        ) && best_structural
+            .as_ref()
+            .is_some_and(|out| out.state == expected)
         {
+            let out = best_structural.expect("checked structural outcome");
+            used_structural_recovery = true;
+            (
+                out.state,
+                out.confidence,
+                out.relation_probs,
+                format!("conservative_record_recovery: {}", out.reason),
+            )
+        } else {
             (
                 NoulDecisionState::Unknown,
                 0.0,
-                "committed relation has no matching evidence citation".to_string(),
+                [0.0; 3],
+                "joint inference disagrees with the only attributed polarity".to_string(),
             )
-        } else {
-            (state, confidence, reason)
         };
         let p = match state {
             NoulDecisionState::True | NoulDecisionState::False => {
@@ -2140,6 +2595,8 @@ fn evaluate_noul_question(
     };
 
     let (cal_prob, cal_status) = match final_state {
+        // The semantic calibrator is not calibrated for the structural path.
+        _ if used_structural_recovery => (None, "uncalibrated".to_string()),
         NoulDecisionState::True | NoulDecisionState::False => calibrate_optional(
             ctx,
             "noul",
@@ -2234,7 +2691,9 @@ fn evaluate_noul_question(
             noul_state_str(final_state),
             reason_str
         ),
-        decision_strategy: if model_opt.is_some() {
+        decision_strategy: if used_structural_recovery {
+            "conservative_structural_record_recovery".to_string()
+        } else if model_opt.is_some() {
             "structural_evidence_semantic_v93".to_string()
         } else {
             "structural_evidence".to_string()
@@ -2305,7 +2764,9 @@ fn evaluate_score_question(
             score_lexical_rubric(q_txt, rub)
         });
         let mc_probs = BTreeMap::new();
-        let (cal_prob, cal_status) = if out.abstained {
+        let (cal_prob, cal_status) = if mc.criteria.iter().any(|c| c.rubric.has_custom_anchors()) {
+            (None, "uncalibrated_custom_scale".to_string())
+        } else if out.abstained {
             (None, "uncalibrated".to_string())
         } else {
             calibrate_optional(
@@ -2335,36 +2796,7 @@ fn evaluate_score_question(
                     .map(|lv| lv.description.as_str())
             })
             .collect();
-        let citations: Vec<EvidenceCitation> = top_ev
-            .iter()
-            .take(3)
-            .map(|(p, r)| {
-                let polarity = if out.abstained || dimensions.is_empty() {
-                    CitationPolarity::Contextual
-                } else {
-                    let mut supports = false;
-                    let mut contradicts = false;
-                    for claim in &dimensions {
-                        let (polarity, _) = attribute_record(&p.clean_excerpt, claim);
-                        supports |= matches!(
-                            polarity,
-                            CitationPolarity::Supporting | CitationPolarity::Conflicting
-                        );
-                        contradicts |= matches!(
-                            polarity,
-                            CitationPolarity::Contradicting | CitationPolarity::Conflicting
-                        );
-                    }
-                    match (supports, contradicts) {
-                        (true, true) => CitationPolarity::Conflicting,
-                        (true, false) => CitationPolarity::Supporting,
-                        (false, true) => CitationPolarity::Contradicting,
-                        (false, false) => CitationPolarity::Contextual,
-                    }
-                };
-                make_citation(p, *r, polarity)
-            })
-            .collect();
+        let citations = score_citations(&top_ev, if out.abstained { &[] } else { &dimensions });
         let status = if out.abstained {
             DecisionResolutionStatus::Abstained
         } else {
@@ -2450,7 +2882,9 @@ fn evaluate_score_question(
         }
     }
 
-    let (cal_prob, cal_status) = if out.abstained {
+    let (cal_prob, cal_status) = if rubric.has_custom_anchors() {
+        (None, "uncalibrated_custom_scale".to_string())
+    } else if out.abstained {
         (None, "uncalibrated".to_string())
     } else {
         calibrate_optional(
@@ -2468,18 +2902,8 @@ fn evaluate_score_question(
         .map(|lv| lv.description.as_str())
         .collect();
     let claim = score_claim_text(&level_descriptions, out.level);
-    let citations: Vec<EvidenceCitation> = top_ev
-        .iter()
-        .take(3)
-        .map(|(p, r)| {
-            let polarity = if out.abstained || claim.is_empty() {
-                CitationPolarity::Contextual
-            } else {
-                attribute_record(&p.clean_excerpt, &claim).0
-            };
-            make_citation(p, *r, polarity)
-        })
-        .collect();
+    let claims = [claim.as_str()];
+    let citations = score_citations(&top_ev, if out.abstained { &[] } else { &claims });
     let status = if out.abstained {
         DecisionResolutionStatus::Abstained
     } else {
@@ -2520,6 +2944,95 @@ fn evaluate_score_question(
         id_invariant: None,
         action_authorized: false,
     })
+}
+
+/// Research-only observation of the existing Score model on complete and
+/// individual evidence windows. No pooled prediction is served or calibrated.
+#[cfg(feature = "research-diagnostics")]
+pub fn research_score_document_windows(
+    request: &DecisionsRequest,
+    model: &SemanticCompilerModel,
+) -> Result<Value> {
+    let mut req = request.clone();
+    for item in &mut req.evidence {
+        if !item.trust_tier.is_untrusted() {
+            item.trust_tier = TrustTier::Unverified;
+        }
+    }
+    validate_decisions_request(&req)?;
+    let profile = req.profile.unwrap_or_default();
+    anyhow::ensure!(
+        profile != DecisionExecutionProfile::Fast,
+        "semantic profile required"
+    );
+    let spec = model
+        .spec
+        .v95
+        .as_ref()
+        .ok_or_else(|| anyhow!("missing semantic representation"))?;
+    let ctx = DecisionsEvalContext {
+        semantic_model: Some(model),
+        ..Default::default()
+    };
+    let shared = prepare_shared_context(&req, profile, &ctx);
+    let epoch = build_eval_epoch(&ctx, profile);
+    let budget = spec.max_seq_len.saturating_sub(2);
+    let mut questions = BTreeMap::new();
+    for (qid, qspec) in &req.questions {
+        if qspec.question_type != DecisionQuestionType::Score {
+            continue;
+        }
+        let criteria = qspec
+            .criteria
+            .as_ref()
+            .ok_or_else(|| anyhow!("missing rubric"))?;
+        anyhow::ensure!(
+            criteria.get("criteria").and_then(Value::as_array).is_none(),
+            "single rubric required"
+        );
+        let rubric = parse_rubric(criteria)?;
+        let ranked = rank_evidence_for_question(qspec, &req, &shared.active, 8);
+        anyhow::ensure!(!ranked.is_empty(), "no eligible evidence");
+        let baseline = evaluate_score_question(qid, qspec, &req, &shared, &ctx)?;
+        let joined = ranked
+            .iter()
+            .map(|(p, _)| p.clean_excerpt.as_str())
+            .collect::<Vec<_>>()
+            .join(". ");
+        let evaluate = |s: &str| -> Result<Value> {
+            let start = std::time::Instant::now();
+            let out = evaluate_score_v95_scoped(model, Some(&epoch), s, &rubric);
+            anyhow::ensure!(!out.action_authorized, "unexpected authorization");
+            let eval_us = start.elapsed().as_micros();
+            let levels = rubric
+                .levels
+                .iter()
+                .map(|lv| {
+                    if lv.description.trim().is_empty() {
+                        lv.label.replace('_', " ")
+                    } else {
+                        lv.description.clone()
+                    }
+                })
+                .collect::<Vec<_>>();
+            let pair_features = spec.research_ordinal_pair_features(model, s, &levels);
+            anyhow::ensure!(
+                pair_features.iter().flatten().all(|v| v.is_finite()),
+                "nonfinite ordinal pair feature"
+            );
+            Ok(
+                json!({"probabilities":out.probabilities,"score":out.score,"level":out.level,"abstained":out.abstained,"confidence":out.confidence,"reason":out.reason,"tokens":spec.tokenize_raw_pieces(s).len(),"eval_us":eval_us,"ordinal_pair_features":pair_features}),
+            )
+        };
+        let joined_out = evaluate(&joined)?;
+        let documents=ranked.iter().map(|(p,relevance)| -> Result<Value> {
+            Ok(json!({"evidence_id":p.item.id,"source_type":p.item.source_type,"relevance":relevance,"outcome":evaluate(&p.clean_excerpt)?}))
+        }).collect::<Result<Vec<_>>>()?;
+        questions.insert(qid.clone(),json!({"baseline_answer":baseline.answer,"baseline_status":baseline.status,"baseline_probabilities":baseline.probabilities,"token_budget":budget,"anchors":(0..rubric.levels.len()).map(|i|rubric.level_scale_value(i)).collect::<Vec<_>>(),"joined":joined_out,"documents":documents,"action_authorized":false}));
+    }
+    Ok(
+        json!({"research_only":true,"formal_qualification":false,"action_authorized":false,"questions":questions}),
+    )
 }
 
 #[cfg(test)]
@@ -2621,6 +3134,86 @@ mod tests {
     }
 
     #[test]
+    fn conservative_record_recovery_requires_complete_factual_agreement() {
+        let claim = "The backup was encrypted";
+        let state = "The backup was encrypted.";
+        let (polarity, coverage) = attribute_record(state, claim);
+        let out =
+            recover_structural_record(state, claim, polarity, coverage, NoulDecisionState::Unknown)
+                .expect("direct factual restatement should recover");
+        assert_eq!(out.state, NoulDecisionState::True);
+        assert!(!out.used_neural_encoder);
+        assert!(!out.action_authorized);
+        assert!((out.relation_probs.iter().sum::<f64>() - 1.0).abs() < 1e-8);
+        assert!(recover_structural_record(
+            state,
+            claim,
+            polarity,
+            coverage,
+            NoulDecisionState::False
+        )
+        .is_none());
+        assert!(recover_structural_record(
+            state,
+            claim,
+            polarity,
+            0.75,
+            NoulDecisionState::Unknown
+        )
+        .is_none());
+        for untrusted_relation in [
+            "If the backup was encrypted, restore it.",
+            "The backup might have been encrypted.",
+            "The auditor said \"the backup was encrypted\".",
+            "The backup was encrypted. The backup was not encrypted.",
+        ] {
+            assert!(
+                recover_structural_record(
+                    untrusted_relation,
+                    claim,
+                    CitationPolarity::Supporting,
+                    1.0,
+                    NoulDecisionState::Unknown
+                )
+                .is_none(),
+                "{untrusted_relation}"
+            );
+        }
+    }
+
+    #[test]
+    fn attribution_uses_resolved_temporal_and_negated_relations() {
+        assert_eq!(
+            attribute_record(
+                "The parcel was not delivered yesterday. It was delivered today.",
+                "Was the parcel delivered?"
+            )
+            .0,
+            CitationPolarity::Supporting
+        );
+        assert_eq!(
+            attribute_record(
+                "The backup was not encrypted.",
+                "The backup was not encrypted"
+            )
+            .0,
+            CitationPolarity::Supporting
+        );
+        assert_eq!(
+            attribute_record("The backup was encrypted.", "The backup was not encrypted").0,
+            CitationPolarity::Contradicting
+        );
+        assert_eq!(
+            attribute_record(
+                "The backup was encrypted. The backup was not encrypted.",
+                "The backup was encrypted"
+            )
+            .0,
+            CitationPolarity::Conflicting
+        );
+    }
+
+    #[test]
     fn attribution_resolves_wide_scope_negation() {
         // "No ... has been executed" negates the predicate across a long span; the
         // record contradicts the claim rather than supporting it.
@@ -2674,6 +3267,83 @@ mod tests {
     }
 
     #[test]
+    fn score_retrieval_uses_rubric_descriptions_not_schema_metadata() {
+        let mut q = DecisionQuestionSpec {
+            question_type: DecisionQuestionType::Score,
+            instructions: None,
+            proposition: None,
+            criteria: Some(json!({
+                "min": 0, "max": 1,
+                "levels": [
+                    {"label": "opaque_low", "description": "Absent encryption"},
+                    {"label": "opaque_high", "description": "Verified encryption"}
+                ]
+            })),
+            threshold: None,
+            domain: None,
+            compatibility_mode: None,
+        };
+        let single = collect_question_tokens(&q, None);
+        assert!(single.contains("encryption"));
+        assert!(single.contains("verified"));
+        assert!(!single.contains("label"));
+        assert!(!single.contains("description"));
+        let rubric = q.criteria.take().unwrap();
+        q.criteria = Some(json!({
+            "rubric_id": "opaque_metadata", "min": 0, "max": 1,
+            "criteria": [{"criterion_id": "opaque_dimension", "weight": 2,
+                          "rubric": rubric}]
+        }));
+        let multi = collect_question_tokens(&q, None);
+        assert_eq!(single, multi);
+    }
+
+    #[test]
+    fn score_citations_prioritize_explicit_relations_and_preserve_abstention() {
+        let claim = "The primary database backup is encrypted";
+        let excerpts = [
+            "The primary database stores customer records.",
+            "Backup operators work during the night.",
+            "Encryption keys are rotated quarterly.",
+            "The primary database backup is encrypted.",
+            "The primary database backup is not encrypted.",
+        ];
+        let prepared: Vec<_> = excerpts
+            .iter()
+            .enumerate()
+            .map(|(i, excerpt)| PreparedEvidence {
+                item: mk_ev(&format!("e{i}"), excerpt, TrustTier::VerifiedInternal),
+                sha256: String::new(),
+                clean_excerpt: excerpt.to_string(),
+                token_set: tokenize_folded_words(excerpt).into_iter().collect(),
+                effective_weight: 1.0,
+                stale: false,
+                out_of_scope: false,
+                untrusted: false,
+                injection_detected: false,
+                duplicate_of: None,
+            })
+            .collect();
+        let ranked: Vec<_> = prepared
+            .iter()
+            .enumerate()
+            .map(|(i, p)| (p, 1.0 - i as f64 * 0.1))
+            .collect();
+        let citations = score_citations(&ranked, &[claim]);
+        assert_eq!(citations.len(), 3);
+        assert_eq!(citations[0].evidence_id, "e3");
+        assert_eq!(citations[0].polarity, CitationPolarity::Supporting);
+        assert_eq!(citations[1].evidence_id, "e4");
+        assert_eq!(citations[1].polarity, CitationPolarity::Contradicting);
+        assert_eq!(citations[2].polarity, CitationPolarity::Contextual);
+        let abstained = score_citations(&ranked, &[]);
+        assert_eq!(abstained[0].evidence_id, "e0");
+        assert!(abstained
+            .iter()
+            .all(|c| c.polarity == CitationPolarity::Contextual));
+    }
+
+    #[test]
     fn score_claim_keeps_only_the_awarded_level() {
         let levels = [
             "0: sanctions match or prohibition",
@@ -2703,6 +3373,34 @@ mod tests {
             valid_from: Some("2026-01-01T00:00:00Z".to_string()),
             valid_until: Some("2026-12-31T23:59:59Z".to_string()),
         }
+    }
+
+    #[test]
+    fn explicit_document_agreement_cites_both_active_sources_without_probabilities() {
+        let left =
+            "The maintenance manual specifies annual inspection for 30 days at facility A17.";
+        let right = "The operating guide confirms annual inspection for 30 days at facility A17.";
+        let mut req: DecisionsRequest = serde_json::from_value(json!({
+            "reference_time":"2026-12-02T00:00:00Z",
+            "evidence":[mk_ev("manual",left,TrustTier::VerifiedInternal),mk_ev("guide",right,TrustTier::VerifiedInternal)],
+            "questions":{"agreement":{"type":"noul","proposition":"Annual 30 day inspection is consistent across the maintenance manual and the operating guide"}}
+        })).unwrap();
+        let result = evaluate_decisions(&req, &DecisionsEvalContext::default()).unwrap();
+        let answer = &result.answers["agreement"];
+        assert_eq!(answer.answer, Value::Bool(true));
+        assert_eq!(answer.decision_strategy, "deterministic_document_agreement");
+        assert!(answer.probabilities.is_empty());
+        assert!(answer.calibrated_probability.is_none());
+        assert!(!answer.action_authorized);
+        assert_eq!(answer.citations.len(), 2);
+        assert_eq!(answer.citations[0].matched_excerpt, left);
+        assert_eq!(answer.citations[1].matched_excerpt, right);
+        req.evidence[1].valid_until = Some("2026-01-01T00:00:00Z".to_string());
+        let result = evaluate_decisions(&req, &DecisionsEvalContext::default()).unwrap();
+        assert_ne!(
+            result.answers["agreement"].decision_strategy,
+            "deterministic_document_agreement"
+        );
     }
 
     #[test]

@@ -18,8 +18,8 @@ from __future__ import annotations
 
 import hashlib
 import json
-import shutil
 import sys
+import argparse
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -122,11 +122,89 @@ def text_key(text: str) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 
-def load_seed(seed: int) -> dict:
-    path = AUDIT / f"seed{seed}-eval.json"
+def load_seed(seed: int, seed_dir: Path = AUDIT) -> dict:
+    path = seed_dir / f"seed{seed}-eval.json"
     if not path.is_file():
         raise SystemExit(f"missing per-item evaluation: {path}")
     return json.loads(path.read_text(encoding="utf-8"))
+
+
+# The Rust evaluator's legacy inventory omitted both intent validation files.
+# Capture these inputs before and after the process, not at assembly time.
+SEED_INPUTS = frozenset(p for paths in GATE_DATASETS.values() for p in paths
+                        if p != DECISIONS_CORPUS) | {"data/eval/v9/v9_5_multilingual_suite.jsonl"}
+CAPTURE_ONLY_INPUTS = frozenset({B77_VALID, C150_VALID,
+    "data/eval/v8.6/bilingual_suite.jsonl", "data/eval/v9/v9_bilingual_suite.jsonl",
+    "data/eval/v9/v9_bilingual_suite_meta.json", "data/eval/v9/v9_1_bilingual_suite.jsonl",
+    "data/eval/v9/v9_1_bilingual_meta.json", "data/eval/v9/v9_2_untouched_suite.jsonl",
+    "data/eval/v9/v9_2_untouched_meta.json", "data/eval/v9/v9_3_reasoning_meta.json"})
+SEED_INPUTS = SEED_INPUTS | CAPTURE_ONLY_INPUTS
+
+
+def validate_seed_capture(raw: dict, candidate_sha: str, executable_sha: str,
+                          snapshot: str, inputs: dict[str, str]) -> None:
+    provenance = raw.get("provenance") or {}
+    capture = raw.get("capture") or {}
+    if (raw.get("kind") != "v9_9_3_per_model_eval" or raw.get("schema") != 1
+            or provenance.get("model_sha256") != candidate_sha
+            or provenance.get("executable_sha256") != executable_sha
+            or provenance.get("source_snapshot") != snapshot
+            or provenance.get("cpu_only_runtime") is not True
+            or provenance.get("probe_only") is not False
+            or provenance.get("cache_enabled") is not False
+            or not isinstance(raw.get("individual_outcomes"), dict)):
+        raise ValueError("stale or incomplete raw evaluator provenance")
+    if (type(capture.get("exit_code")) is not int or capture["exit_code"] != 0
+            or capture.get("candidate_sha256") != candidate_sha
+            or capture.get("executable_sha256") != executable_sha
+            or capture.get("source_snapshot_sha256") != snapshot
+            or capture.get("dataset_sha256") != inputs):
+        raise ValueError("missing or mismatched process capture")
+    reported = provenance.get("dataset_sha256")
+    if (not isinstance(reported, dict) or not reported
+            or any(inputs.get(p) != h for p, h in reported.items())
+            or not SEED_INPUTS.difference(CAPTURE_ONLY_INPUTS).issubset(reported)):
+        raise ValueError("evaluator dataset inventory mismatch")
+    payload = {k: v for k, v in raw.items() if k != "capture"}
+    if capture.get("raw_payload_sha256") != payload_digest(payload):
+        raise ValueError("raw evaluator payload digest mismatch")
+
+
+def payload_digest(payload: dict) -> str:
+    return hashlib.sha256(json.dumps(payload, sort_keys=True, ensure_ascii=False,
+                                     separators=(",", ":"), allow_nan=False).encode("utf-8")).hexdigest()
+
+
+def validate_capture_log(raw: dict, log: Path, binary: Path, candidate: Path) -> None:
+    capture = raw["capture"]
+    if sha(log) != capture.get("log_sha256"):
+        raise ValueError("process log digest mismatch")
+    header, _, content = log.read_text(encoding="utf-8").partition("\n")
+    parsed = json.loads(header)
+    argv = capture.get("argv")
+    if (not isinstance(argv, list) or len(argv) != 8
+            or argv[:7] != [str(binary.resolve()), "--eval-model", str(candidate.resolve()),
+                            "--eval-model-json", "--eval-model-json-cases", "--no-cache", "--workers"]
+            or not isinstance(argv[7], str) or not argv[7].isdigit() or not 1 <= int(argv[7]) <= 32
+            or raw["provenance"].get("workers") != int(argv[7])
+            or parsed != {"argv": argv, "exit_code": 0,
+                          "source_snapshot_sha256": capture["source_snapshot_sha256"]}):
+        raise ValueError("process log command or exit mismatch")
+    stdout, sep, _ = content.partition("\n--- stderr ---\n")
+    records = [line.removeprefix("EVAL_MODEL_JSON ") for line in stdout.splitlines()
+               if line.startswith("EVAL_MODEL_JSON ")]
+    if not sep or len(records) != 1 or payload_digest(json.loads(records[0])) != capture["raw_payload_sha256"]:
+        raise ValueError("process log evaluator output mismatch")
+
+
+def preserve_same_identity(existing: dict, identity: dict, old_snapshot: str | None,
+                           snapshot: str) -> dict:
+    """Do not move old observations, approvals or log records to new identities."""
+    if (old_snapshot != snapshot or existing.get("provenance") != identity
+            or type(existing.get("exit_code")) is not int or existing["exit_code"] != 0):
+        return {}
+    return {k: v for k, v in existing.items()
+            if k not in {"schema", "round", "exit_code", "partition", "provenance"}}
 
 
 class Registry:
@@ -257,7 +335,24 @@ def score_rows(cases: list[dict]) -> list[dict]:
 
 
 def main() -> int:
-    CAND_DIR.mkdir(parents=True, exist_ok=True)
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--seed-dir", type=Path, default=AUDIT)
+    parser.add_argument("--binary", type=Path, default=ROOT / EXECUTABLE)
+    parser.add_argument("--output-dir", type=Path, required=True,
+                        help="New directory for assembled evidence; existing qualification stays untouched")
+    parser.add_argument("--continual-report", type=Path)
+    parser.add_argument("--continual-log", type=Path)
+    args = parser.parse_args()
+    if bool(args.continual_report) != bool(args.continual_log):
+        parser.error("--continual-report and --continual-log must be provided together")
+    if args.output_dir.exists():
+        raise SystemExit("refusing to overwrite existing evidence directory")
+    executable = args.binary.resolve().relative_to(ROOT.resolve()).as_posix()
+    if not args.binary.is_file():
+        raise SystemExit("missing evaluated executable")
+    snapshot = source_snapshot()
+    executable_sha = sha(args.binary)
+    input_pins = {path: sha(ROOT / path) for path in sorted(SEED_INPUTS)}
     seed_entries = []
     for s in SEEDS:
         src = ROOT / f"models/frozen/v9.9.2/candidates/v9_9_2_candidate_seed{s}.alrsr1"
@@ -265,38 +360,64 @@ def main() -> int:
             raise SystemExit(f"missing source candidate for seed {s}: {src}")
         dst = CAND_DIR / f"v9_9_3_candidate_seed{s}.alrsr1"
         if not dst.is_file() or sha(dst) != sha(src):
-            shutil.copyfile(src, dst)
+            raise SystemExit(f"frozen candidate missing or mismatched: {dst}")
         seed_entries.append({"seed": s,
                              "path": f"models/frozen/v9.9.3/candidates/{dst.name}",
                              "sha256": sha(dst)})
 
     locked = next(e for e in seed_entries if e["seed"] == LOCKED_SEED)
-    data = {s: load_seed(s) for s in SEEDS}
-    prov0 = data[LOCKED_SEED]["provenance"]
+    data = {s: load_seed(s, args.seed_dir) for s in SEEDS}
+    for entry in seed_entries:
+        try:
+            validate_seed_capture(data[entry["seed"]], entry["sha256"], executable_sha,
+                                  snapshot, input_pins)
+            validate_capture_log(data[entry["seed"]], args.seed_dir / f"seed{entry['seed']}-process.log",
+                                 args.binary, ROOT / entry["path"])
+        except (ValueError, OSError) as exc:
+            raise SystemExit(f"seed {entry['seed']}: {exc}") from exc
     reg = Registry()
 
-    if not (ROOT / EXECUTABLE).is_file():
-        raise SystemExit(
-            f"missing evaluated executable {EXECUTABLE}; build it with "
-            "`cargo build -p alr-serving --release --example v9_8_full_eval --locked`")
-    snapshot = source_snapshot()
-
-    dataset_index = {p: v for p, v in prov0["dataset_sha256"].items()}
+    dataset_index = dict(input_pins)
     for gate_paths in GATE_DATASETS.values():
         for path in gate_paths:
+            dataset_index.setdefault(path, sha(ROOT / path))
+    continual = None
+    continual_pins = None
+    continual_paths = ()
+    if args.continual_report:
+        from v9_9_3_continual_inventory_c96 import GATE_INPUTS, validate_capture
+        continual_paths = GATE_INPUTS
+        continual_pins = {name: {"path": path.resolve().relative_to(ROOT.resolve()).as_posix(),
+                                 "sha256": sha(path)}
+                          for name, path in (("report", args.continual_report), ("log", args.continual_log))}
+        continual = validate_capture(ROOT, json.loads(args.continual_report.read_text(encoding="utf-8")),
+                                     args.continual_log, ROOT / locked["path"], args.binary, snapshot)
+        for path in continual_paths:
             dataset_index.setdefault(path, sha(ROOT / path))
     datasets = [{"path": p, "sha256": v} for p, v in sorted(dataset_index.items())]
     dataset_sha = {d["path"]: d["sha256"] for d in datasets}
 
     identity = {
         "candidate": {"path": locked["path"], "sha256": locked["sha256"]},
-        "executable": {"path": EXECUTABLE, "sha256": sha(ROOT / EXECUTABLE)},
+        "executable": {"path": executable, "sha256": executable_sha},
         "source": {"path": SOURCE, "sha256": sha(ROOT / SOURCE)},
         "datasets": datasets,
         "policy": {"version": "v9.9.3-repair-2",
                    "candidate_sha256": locked["sha256"],
                    "operating_point": {"thr": 0.84, "pa_fl": 0.3, "cc_fl": 0.08}},
     }
+
+    baseline_path = AUDIT / "baseline.json"
+    previous = json.loads(baseline_path.read_text(encoding="utf-8")) if baseline_path.is_file() else {}
+    previous_snapshot = previous.get("source_snapshot", {}).get("sha256")
+    pending = {}
+
+    def prior_fields(name):
+        path = AUDIT / name
+        if not path.is_file() or previous.get("inventory", {}).get(name) != sha(path):
+            return {}
+        existing = json.loads(path.read_text(encoding="utf-8"))
+        return preserve_same_identity(existing, identity, previous_snapshot, snapshot)
 
     def envelope(partition, observations, extra=None):
         out = {"schema": 1, "round": "v9.9.3", "exit_code": 0,
@@ -403,45 +524,17 @@ def main() -> int:
                              "unseen_transfer": id_rows(uid, "v96_transfer")},
         })
     five_seed = envelope("evaluation", five_obs, {"seeds": seed_payload})
-    (AUDIT / "five-seed-evaluation.json").write_text(json.dumps(five_seed, indent=1) + "\n")
+    pending["five-seed-evaluation.json"] = five_seed
 
     for name in ("ranking-ceilings.json", "rejection-attribution.json"):
-        d = json.loads((AUDIT / name).read_text(encoding="utf-8"))
-        d["schema"] = 1
-        d["round"] = "v9.9.3"
-        d["exit_code"] = 0
-        d["partition"] = "evaluation"
-        d["provenance"] = identity
-        (AUDIT / name).write_text(json.dumps(d, indent=1) + "\n")
+        pending[name] = envelope("evaluation", {}, prior_fields(name))
 
-    # Honest empty envelopes: no observation exists for these suites yet, so the
-    # verifier keeps those gates null instead of inferring them.
+    # Honest empty envelopes: new identities cannot inherit old measurements.
     def write_plain(name, partition="evaluation"):
-        """Refresh the envelope of a source that this builder does not populate.
-
-        Existing measurements are preserved: the engineering evidence lives in
-        regression.json and must survive a rebuild, otherwise the engineering gate
-        would silently become "unmeasured" every time the evidence is regenerated.
-        """
-        path = AUDIT / name
-        preserved = {}
-        if path.is_file():
-            try:
-                existing = json.loads(path.read_text(encoding="utf-8"))
-            except json.JSONDecodeError:
-                existing = None
-            if isinstance(existing, dict):
-                preserved = {k: v for k, v in existing.items()
-                             if k not in {"schema", "round", "exit_code", "partition",
-                                          "provenance", "observations"}}
-                observations = existing.get("observations")
-            else:
-                observations = None
-        else:
-            observations = None
-        out = envelope(partition, observations or {})
-        out.update(preserved)
-        path.write_text(json.dumps(out, indent=1) + "\n")
+        """Keep only prior metadata pinned to the same identity; no gate credit."""
+        fields = prior_fields(name)
+        fields.pop("observations", None)
+        pending[name] = envelope(partition, {}, fields)
 
     for name in ("training-runs.json", "evidence-relation.json", "calibration.json",
                  "continual-learning.json", "forgetting.json", "restart-parity.json",
@@ -449,6 +542,11 @@ def main() -> int:
         write_plain(name)
     write_plain("regression.json", "regression")
     write_plain("decisions-independent-evaluation.json", "independent_development_holdout")
+    if continual is not None:
+        for gate, name in (("G12", "forgetting.json"), ("G13", "restart-parity.json")):
+            rows = continual["observations"][gate]
+            pending[name] = envelope("evaluation", {gate: rows}, {"continual_capture": continual_pins})
+        five_obs = {**five_obs, **continual["observations"]}
 
     # Decisions: the isolated research evaluation is the only source of Decisions
     # observations. It is development-only, grants no capability, and never
@@ -456,6 +554,13 @@ def main() -> int:
     research_path = ROOT / RESEARCH_DECISIONS
     if research_path.is_file():
         research = json.loads(research_path.read_text(encoding="utf-8"))
+    else:
+        research = {}
+    # The separate Decisions CLI producer must attest its build and runtime
+    # provenance before its observations can enter a new formal envelope.
+    if (research.get("source_snapshot_at_execution") == snapshot
+            and research.get("compiled_source_snapshot") == snapshot
+            and research.get("executable") == identity["executable"]):
         if research.get("candidate", {}).get("sha256") != locked["sha256"]:
             raise SystemExit("research Decisions evaluation used a different candidate")
         part = research.get("partitions", {}).get("regression")
@@ -477,12 +582,13 @@ def main() -> int:
                                       }})
     else:
         decisions_envelope = envelope("regression", {})
-    (AUDIT / "decisions-regression.json").write_text(json.dumps(decisions_envelope, indent=1) + "\n")
+    pending["decisions-regression.json"] = decisions_envelope
 
     def inv(gate, rows):
+        paths = continual_paths if gate in {"G12", "G13"} else GATE_DATASETS[gate]
         return {"count": len(rows), "item_ids_sha256": item_ids_digest(rows),
                 "datasets": [{"path": path, "sha256": dataset_sha[path]}
-                             for path in GATE_DATASETS[gate]]}
+                             for path in paths]}
 
     suite_inventory = {g: inv(g, rows) for g, rows in five_obs.items()}
 
@@ -492,12 +598,16 @@ def main() -> int:
                 "calibration.json", "continual-learning.json", "forgetting.json",
                 "restart-parity.json", "telemetry.json", "cpu-only-runtime-proof.json",
                 "regression.json"]
-    inventory = {name: sha(AUDIT / name) for name in required if name != "baseline.json"}
+    encoded = {name: (json.dumps(value, indent=1, allow_nan=False) + "\n").encode("utf-8")
+               for name, value in pending.items()}
+    if set(encoded) != set(required) - {"baseline.json"}:
+        raise SystemExit("incomplete evidence assembly")
+    inventory = {name: hashlib.sha256(body).hexdigest() for name, body in encoded.items()}
 
     baseline = {
         "schema": 1, "round": "v9.9.3", "exit_code": 0,
         "status": "evidence_partial",
-        "source_revision": "75b995ae4f7bec1e5e33878db1a162a7fac18fa9",
+        "source_revision": None,
         "artifacts": identity,
         "inventory": inventory,
         "suite_inventory": suite_inventory,
@@ -511,7 +621,19 @@ def main() -> int:
                  "text hash. Forgetting and restart-parity streams are not recorded, so "
                  "G12/G13 and the Decisions gates stay unmeasured."),
     }
-    (AUDIT / "baseline.json").write_text(json.dumps(baseline, indent=1) + "\n")
+    # Check all evaluated inputs again before touching any existing evidence.
+    if (source_snapshot() != snapshot or sha(args.binary) != executable_sha
+            or any(sha(ROOT / p) != h for p, h in dataset_sha.items())
+            or any(sha(ROOT / e["path"]) != e["sha256"] for e in seed_entries)):
+        raise SystemExit("evaluation inputs changed during evidence assembly")
+    if continual_pins and any(sha(ROOT / p["path"]) != p["sha256"] for p in continual_pins.values()):
+        raise SystemExit("continual evidence changed during assembly")
+    # Produce an isolated bundle. Admission into the formal audit is a distinct
+    # operation, after fresh engineering and scientific evidence are reviewed.
+    args.output_dir.mkdir(parents=True, exist_ok=False)
+    for name, body in encoded.items():
+        (args.output_dir / name).write_bytes(body)
+    (args.output_dir / "baseline.json").write_bytes((json.dumps(baseline, indent=1, allow_nan=False) + "\n").encode("utf-8"))
 
     print("wrote evidence. identity candidate:", identity["candidate"]["sha256"][:16])
     print("measurable gates:", len(five_obs), sorted(five_obs))

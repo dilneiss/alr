@@ -29,7 +29,7 @@ use crate::evidence::{
     self, dataset_digest, hmac_sha256, EvaluationDatasetConfig, EvaluatorConfig, EvidenceMode,
     EvidencePolicy, SubmittedEvidence, VerifiedEvaluation,
 };
-use alr_models::knowledge_artifact::{sha256_hex, KnowledgeArtifact};
+use alr_models::knowledge_artifact::{read_artifact_bounded, sha256_hex, KnowledgeArtifact};
 use anyhow::{bail, Context, Result};
 use parking_lot::{Mutex, RwLock};
 use serde::{Deserialize, Serialize};
@@ -90,6 +90,80 @@ pub struct DatasetTrustRecord {
     /// Actor that independently approved it, when one did.
     pub approved_by: Option<String>,
     pub approved_at: Option<String>,
+}
+
+/// Only dynamic registrations with an authenticated local authority key are
+/// durable. Operator-pinned config remains an independent source of trust.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+struct DurableDatasetRegistration {
+    dataset: EvaluationDatasetConfig,
+    trust: DatasetTrustRecord,
+    hmac_sha256: String,
+}
+
+impl DurableDatasetRegistration {
+    fn mac(&self, tenant: &str, key: &str) -> Result<String> {
+        let bytes = serde_json::to_vec(&(
+            "alr-evaluation-dataset-registration-v1",
+            tenant,
+            &self.dataset,
+            &self.trust,
+        ))?;
+        Ok(hmac_sha256(key.as_bytes(), &bytes)
+            .iter()
+            .map(|b| format!("{b:02x}"))
+            .collect())
+    }
+
+    fn verify(&self, tenant: &str, key: &str) -> Result<()> {
+        let d = &self.dataset;
+        let t = &self.trust;
+        let registrant = t
+            .registrant
+            .as_deref()
+            .filter(|v| !v.trim().is_empty())
+            .context("missing dataset registrant")?;
+        let valid_trust = match t.trust {
+            DatasetTrust::SelfDeclared => t.approved_by.is_none() && t.approved_at.is_none(),
+            DatasetTrust::OperatorApproved => {
+                t.approved_by
+                    .as_deref()
+                    .is_some_and(|v| !v.trim().is_empty() && v != registrant)
+                    && t.approved_at
+                        .as_deref()
+                        .is_some_and(|v| !v.trim().is_empty())
+            }
+            DatasetTrust::OperatorPinned => false,
+        };
+        if d.dataset_id.trim().is_empty()
+            || t.dataset_id != d.dataset_id
+            || !valid_blob_digest(&d.sha256)
+            || d.split.trim().is_empty()
+            || d.split.to_ascii_lowercase().contains("train")
+            || !valid_trust
+            || self.hmac_sha256 != self.mac(tenant, key)?
+        {
+            bail!(
+                "invalid durable dataset registration or HMAC: {}",
+                d.dataset_id
+            );
+        }
+        Ok(())
+    }
+}
+
+fn dataset_inventory_digest(
+    registrations: &[DurableDatasetRegistration],
+) -> Result<Option<String>> {
+    if registrations.is_empty() {
+        return Ok(None);
+    }
+    let mut ordered: Vec<_> = registrations.iter().collect();
+    ordered.sort_by(|a, b| a.dataset.dataset_id.cmp(&b.dataset.dataset_id));
+    Ok(Some(sha256_hex(&serde_json::to_vec(&(
+        "alr-dataset-inventory-v1",
+        ordered,
+    ))?)))
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -241,7 +315,7 @@ impl CapabilityGrant {
 }
 
 /// Complete four-state capability authorization status returned for status APIs and requests.
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct CapabilityAuthorizationView {
     pub capability: String,
     pub domain: String,
@@ -280,6 +354,134 @@ struct RegistryFile {
     capability_grants: Vec<CapabilityGrant>,
     #[serde(default)]
     capability_evidence_ledger: Vec<CapabilityEvidenceUse>,
+    #[serde(default)]
+    dynamic_datasets: Vec<DurableDatasetRegistration>,
+}
+
+const MAX_REGISTRY_BYTES: usize = 64 * 1024 * 1024;
+
+fn valid_artifact_id(id: &str) -> bool {
+    !id.is_empty()
+        && id.len() <= 96
+        && id
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'-' | b'_' | b'.'))
+}
+
+impl RegistryFile {
+    fn validate_structure(&self) -> Result<()> {
+        if self.generation == u64::MAX {
+            bail!("artifact registry generation exhausted");
+        }
+        let mut ids = BTreeMap::new();
+        for r in &self.records {
+            if !valid_artifact_id(&r.artifact_id)
+                || !valid_blob_digest(&r.sha256)
+                || r.bytes == 0
+                || r.bytes > alr_models::knowledge_artifact::MAX_ARTIFACT_BYTES
+                || ids.insert(r.artifact_id.as_str(), r).is_some()
+            {
+                bail!("invalid or duplicate artifact registry record");
+            }
+            if let Some(e) = &r.verified_evidence {
+                e.verify_integrity()
+                    .with_context(|| format!("invalid persisted evidence for {}", r.artifact_id))?;
+                if e.artifact_sha256 != r.sha256
+                    || e.dataset_id != r.dataset_id
+                    || !valid_blob_digest(&e.evidence_digest)
+                    || !valid_blob_digest(&e.dataset_sha256.to_ascii_lowercase())
+                    || !valid_blob_digest(&e.configuration_sha256)
+                {
+                    bail!(
+                        "artifact registry evidence binding mismatch for {}",
+                        r.artifact_id
+                    );
+                }
+            }
+            if matches!(
+                r.state,
+                ArtifactState::Validated | ArtifactState::Active | ArtifactState::RolledBack
+            ) {
+                let e = r
+                    .verified_evidence
+                    .as_ref()
+                    .context("accepted artifact lacks validation evidence")?;
+                if r.validator
+                    .as_deref()
+                    .is_none_or(|v| v.trim().is_empty() || v == r.importer)
+                    || r.validated_at.is_none()
+                    || e.split.to_ascii_lowercase().contains("train")
+                {
+                    bail!(
+                        "accepted artifact lacks independent validation: {}",
+                        r.artifact_id
+                    );
+                }
+                let digest = match &r.submitted_evidence {
+                    Some(v) => serde_json::from_value::<SubmittedEvidence>(v.clone())?.digest(),
+                    None => e.evidence_digest.clone(),
+                };
+                if !self
+                    .evidence_ledger
+                    .iter()
+                    .any(|l| l.evidence_digest == digest && l.artifact_sha256 == r.sha256)
+                {
+                    bail!(
+                        "accepted artifact lacks bound evidence ledger entry: {}",
+                        r.artifact_id
+                    );
+                }
+            }
+        }
+        let active: Vec<_> = self
+            .records
+            .iter()
+            .filter(|r| r.state == ArtifactState::Active)
+            .collect();
+        match (self.active.as_deref(), active.as_slice()) {
+            (None, []) => {}
+            (Some(id), [r]) if id == r.artifact_id && self.generation > 0 => {}
+            _ => bail!("artifact registry active pointer/state mismatch"),
+        }
+        if let Some(prev) = self.previous_active.as_deref() {
+            if self.active.as_deref() == Some(prev)
+                || !ids.get(prev).is_some_and(|r| {
+                    matches!(
+                        r.state,
+                        ArtifactState::Validated | ArtifactState::RolledBack
+                    )
+                })
+            {
+                bail!("invalid previous artifact registry pointer");
+            }
+        }
+        Ok(())
+    }
+}
+
+/// Digests from persisted registry data are filenames, not arbitrary paths.
+fn valid_blob_digest(digest: &str) -> bool {
+    digest.len() == 64
+        && digest
+            .bytes()
+            .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
+}
+
+fn read_bound_blob(path: &Path, record: &ArtifactRecord, limit: usize) -> Result<Vec<u8>> {
+    let raw = read_artifact_bounded(path, limit.min(record.bytes))?;
+    if raw.len() != record.bytes || sha256_hex(&raw) != record.sha256 {
+        bail!("stored artifact no longer matches its registered length or digest");
+    }
+    Ok(raw)
+}
+
+fn pin_artifact_runtime(artifact: &KnowledgeArtifact) {
+    if let Some(v95) = artifact
+        .semantic_representation()
+        .and_then(|m| m.spec.v95.as_ref())
+    {
+        v95.pin_runtime_memory_mode();
+    }
 }
 
 #[derive(Debug, Clone)]
@@ -397,6 +599,7 @@ pub struct ArtifactService {
     revocation: Arc<crate::revocation::RevocationGuard>,
     cache_invalidators: RwLock<Vec<Arc<dyn Fn() + Send + Sync>>>,
     has_hook: AtomicBool,
+    uncertain_commit: AtomicBool,
     hook: RwLock<Option<Arc<dyn ConcurrencyHook>>>,
     access: Mutex<()>,
 }
@@ -411,8 +614,8 @@ impl ArtifactService {
         // A corrupt registry is a startup failure, not an empty registry. Silently
         // discarding it would forget revoked artifacts and the generation counter,
         // which is exactly the state a recovery must never invent.
-        let mut registry: RegistryFile = if registry_path.exists() {
-            let raw = std::fs::read(&registry_path)?;
+        let mut registry: RegistryFile = if registry_path.try_exists()? {
+            let raw = read_artifact_bounded(&registry_path, MAX_REGISTRY_BYTES)?;
             serde_json::from_slice(&raw).with_context(|| {
                 format!(
                     "artifact registry {} is not valid JSON; refusing to start with an empty registry",
@@ -422,10 +625,12 @@ impl ArtifactService {
         } else {
             RegistryFile::default()
         };
+        registry.validate_structure()?;
         let generation = registry.generation;
         // Datasets declared by the operator are the only ones trusted without a
         // separate approval step.
         let mut dataset_trust = std::collections::BTreeMap::new();
+        let mut datasets = config.evaluation_datasets.clone();
         for dataset in &config.evaluation_datasets {
             dataset_trust.insert(
                 dataset.dataset_id.clone(),
@@ -437,6 +642,36 @@ impl ArtifactService {
                     approved_at: None,
                 },
             );
+        }
+        if !registry.dynamic_datasets.is_empty() {
+            let key = config
+                .revocation_hmac_key
+                .as_deref()
+                .filter(|k| !k.is_empty())
+                .context("durable dataset registrations require the original authority HMAC key")?;
+            let mut seen = BTreeSet::new();
+            for registration in &registry.dynamic_datasets {
+                registration.verify(&config.tenant, key)?;
+                let ds = &registration.dataset;
+                if !seen.insert(ds.dataset_id.clone()) {
+                    bail!("duplicate durable dataset registration: {}", ds.dataset_id);
+                }
+                if let Some(pinned) = datasets.iter().find(|v| v.dataset_id == ds.dataset_id) {
+                    if !pinned.sha256.eq_ignore_ascii_case(&ds.sha256)
+                        || pinned.split != ds.split
+                        || pinned.path != ds.path
+                    {
+                        bail!(
+                            "operator dataset conflicts with durable registration: {}",
+                            ds.dataset_id
+                        );
+                    }
+                    // Explicit matching operator pin is authoritative.
+                    continue;
+                }
+                datasets.push(ds.clone());
+                dataset_trust.insert(ds.dataset_id.clone(), registration.trust.clone());
+            }
         }
 
         let active_record = registry
@@ -462,18 +697,11 @@ impl ArtifactService {
                 ArtifactState::Candidate | ArtifactState::Validated
             ) {
                 let blob_path = root.join(format!("{}.alrka", rec.sha256));
-                match std::fs::read(&blob_path) {
-                    Ok(bytes) => {
-                        if sha256_hex(&bytes) != rec.sha256 {
-                            blob_errors.push(format!(
-                                "incomplete or corrupted blob digest for candidate `{}`",
-                                rec.artifact_id
-                            ));
-                        }
-                    }
+                match read_bound_blob(&blob_path, rec, config.artifact_max_bytes) {
+                    Ok(_) => {}
                     Err(_) => {
                         blob_errors.push(format!(
-                            "missing blob for imported artifact `{}` (`{}`)",
+                            "missing, oversized or corrupted blob for imported artifact `{}` (`{}`)",
                             rec.artifact_id, rec.sha256
                         ));
                     }
@@ -485,7 +713,9 @@ impl ArtifactService {
             tenant: &config.tenant,
             registry_tenant: registry.tenant.as_deref(),
             registry_generation: registry.generation,
-            registry_has_prior_state: registry.generation > 0 || !registry.records.is_empty(),
+            registry_has_prior_state: registry.generation > 0
+                || !registry.records.is_empty()
+                || !registry.dynamic_datasets.is_empty(),
             active_artifact_id: registry.active.as_deref(),
             active_artifact_sha256: active_record.as_ref().map(|r| r.sha256.as_str()),
             previous_artifact_id: registry.previous_active.as_deref(),
@@ -503,6 +733,10 @@ impl ArtifactService {
             config.revocation_hmac_key.clone(),
             &ctx,
         ));
+        let inventory = dataset_inventory_digest(&registry.dynamic_datasets)?;
+        revocation
+            .verify_dataset_inventory(inventory.as_deref())
+            .map_err(anyhow::Error::msg)?;
         let quarantined = revocation.is_quarantined();
         let initial_restore_gen = revocation.restore_generation();
         if registry.tenant.is_none() && !registry_path.exists() {
@@ -519,7 +753,7 @@ impl ArtifactService {
             max_far: config.artifact_max_far as f64,
             decision: decision.clone(),
             engine_version: config.engine_version.clone(),
-            datasets: RwLock::new(config.evaluation_datasets.clone()),
+            datasets: RwLock::new(datasets),
             dataset_trust: RwLock::new(dataset_trust),
             evaluators: config.evaluators.clone(),
             evidence_mode: config.evidence_mode,
@@ -534,6 +768,7 @@ impl ArtifactService {
             revocation,
             cache_invalidators: RwLock::new(Vec::new()),
             has_hook: AtomicBool::new(false),
+            uncertain_commit: AtomicBool::new(false),
             hook: RwLock::new(None),
             access: Mutex::new(()),
         };
@@ -579,20 +814,13 @@ impl ArtifactService {
                 )
             })?;
             let path = service.artifact_path(&record.sha256);
-            let raw = std::fs::read(&path).with_context(|| {
+            let raw = read_bound_blob(&path, &record, service.max_bytes).with_context(|| {
                 format!(
                     "active artifact {} is missing at {}; refusing to start without the committed generation",
                     record.artifact_id,
                     path.display()
                 )
             })?;
-            if sha256_hex(&raw) != record.sha256 {
-                anyhow::bail!(
-                    "active artifact {} digest mismatch at {}; refusing to start without the committed generation",
-                    record.artifact_id,
-                    path.display()
-                );
-            }
             let artifact = KnowledgeArtifact::from_bytes(&raw).with_context(|| {
                 format!(
                     "active artifact {} is corrupt at {}; refusing to start without the committed generation",
@@ -600,6 +828,15 @@ impl ArtifactService {
                     path.display()
                 )
             })?;
+            service.check_profile(&artifact, "restore")?;
+            if let Err(error) = service.check_current_evidence(&record) {
+                service
+                    .revocation
+                    .flag_quarantine(format!("stale active artifact evidence: {error}"));
+                service.sync_quarantine_state();
+                return Ok(service);
+            }
+            pin_artifact_runtime(&artifact);
             service.served.write().active = Some(Active {
                 artifact_id: record.artifact_id,
                 sha256: record.sha256,
@@ -698,51 +935,55 @@ impl ArtifactService {
         registrant: &str,
         mut dataset: EvaluationDatasetConfig,
     ) -> Result<(), ArtifactError> {
-        if dataset.dataset_id.trim().is_empty() {
+        let _guard = self.access.lock();
+        self.ensure_not_quarantined()?;
+        if dataset.dataset_id.trim().is_empty() || registrant.trim().is_empty() {
             return Err(ArtifactError::Invalid(
                 "a registered dataset needs a non-empty id".to_string(),
             ));
         }
-        if dataset.split.to_ascii_lowercase().contains("train") {
+        if dataset.split.trim().is_empty() || dataset.split.to_ascii_lowercase().contains("train") {
             return Err(ArtifactError::Governance(
                 "a learning validation split cannot be a training split".to_string(),
             ));
         }
         let actual = evidence::dataset_digest(&dataset.path)
             .map_err(|error| ArtifactError::Invalid(error.to_string()))?;
-        if !dataset.sha256.is_empty() && dataset.sha256 != actual {
+        if !dataset.sha256.is_empty() && !dataset.sha256.eq_ignore_ascii_case(&actual) {
             return Err(ArtifactError::Invalid(format!(
                 "dataset `{}` digest {} does not match the pinned {}",
                 dataset.dataset_id, actual, dataset.sha256
             )));
         }
         dataset.sha256 = actual;
-        let mut datasets = self.datasets.write();
+        let datasets = self.datasets.read();
         if let Some(existing) = datasets
             .iter()
             .find(|existing| existing.dataset_id == dataset.dataset_id)
         {
-            if existing.sha256 != dataset.sha256 {
+            if !existing.sha256.eq_ignore_ascii_case(&dataset.sha256)
+                || existing.split != dataset.split
+                || existing.path != dataset.path
+            {
                 return Err(ArtifactError::Governance(format!(
-                    "dataset `{}` is already pinned to another digest",
+                    "dataset `{}` is already pinned to another identity",
                     dataset.dataset_id
                 )));
             }
             return Ok(());
         }
         let dataset_id = dataset.dataset_id.clone();
-        datasets.push(dataset);
+        let trust = DatasetTrustRecord {
+            dataset_id: dataset_id.clone(),
+            trust: DatasetTrust::SelfDeclared,
+            registrant: Some(registrant.to_string()),
+            approved_by: None,
+            approved_at: None,
+        };
         drop(datasets);
-        self.dataset_trust
-            .write()
-            .entry(dataset_id.clone())
-            .or_insert(DatasetTrustRecord {
-                dataset_id,
-                trust: DatasetTrust::SelfDeclared,
-                registrant: Some(registrant.to_string()),
-                approved_by: None,
-                approved_at: None,
-            });
+        self.persist_dataset_registration(&dataset, &trust)?;
+        self.datasets.write().push(dataset);
+        self.dataset_trust.write().insert(dataset_id, trust);
         Ok(())
     }
 
@@ -750,6 +991,8 @@ impl ArtifactService {
     /// must not be the registrant, and the file digest is re-verified from disk
     /// before the trust tier changes.
     pub fn approve_dataset(&self, actor: &str, dataset_id: &str) -> Result<Value, ArtifactError> {
+        let _guard = self.access.lock();
+        self.ensure_not_quarantined()?;
         let dataset = self
             .datasets
             .read()
@@ -760,6 +1003,18 @@ impl ArtifactService {
                 ArtifactError::NotFound(format!("unknown evaluation dataset `{dataset_id}`"))
             })?;
         let existing = self.dataset_trust.read().get(dataset_id).cloned();
+        if actor.trim().is_empty() {
+            return Err(ArtifactError::Governance(
+                "dataset approval requires an identified actor".into(),
+            ));
+        }
+        let actual = evidence::dataset_digest(&dataset.path)
+            .map_err(|error| ArtifactError::Invalid(error.to_string()))?;
+        if !actual.eq_ignore_ascii_case(&dataset.sha256) {
+            return Err(ArtifactError::Governance(format!(
+                "dataset `{dataset_id}` no longer matches its pinned digest; approval refused"
+            )));
+        }
         if let Some(record) = &existing {
             if record.registrant.as_deref() == Some(actor) {
                 return Err(ArtifactError::Governance(format!(
@@ -775,13 +1030,6 @@ impl ArtifactService {
                 }));
             }
         }
-        let actual = evidence::dataset_digest(&dataset.path)
-            .map_err(|error| ArtifactError::Invalid(error.to_string()))?;
-        if actual != dataset.sha256 {
-            return Err(ArtifactError::Governance(format!(
-                "dataset `{dataset_id}` no longer matches its pinned digest; approval refused"
-            )));
-        }
         let record = DatasetTrustRecord {
             dataset_id: dataset_id.to_string(),
             trust: DatasetTrust::OperatorApproved,
@@ -789,6 +1037,7 @@ impl ArtifactService {
             approved_by: Some(actor.to_string()),
             approved_at: Some(alr_models::knowledge_artifact::now_iso8601()),
         };
+        self.persist_dataset_registration(&dataset, &record)?;
         self.dataset_trust
             .write()
             .insert(dataset_id.to_string(), record.clone());
@@ -805,6 +1054,96 @@ impl ArtifactService {
 
     pub fn dataset_trust(&self, dataset_id: &str) -> Option<DatasetTrustRecord> {
         self.dataset_trust.read().get(dataset_id).cloned()
+    }
+
+    /// Called with the lifecycle lock held. With no configured HMAC key the
+    /// approval is intentionally session-local; never persist unsigned trust.
+    fn persist_dataset_registration(
+        &self,
+        dataset: &EvaluationDatasetConfig,
+        trust: &DatasetTrustRecord,
+    ) -> Result<(), ArtifactError> {
+        let Some(key) = self
+            .serve_config
+            .revocation_hmac_key
+            .as_deref()
+            .filter(|k| !k.is_empty())
+        else {
+            return Ok(());
+        };
+        let mut registration = DurableDatasetRegistration {
+            dataset: dataset.clone(),
+            trust: trust.clone(),
+            hmac_sha256: String::new(),
+        };
+        registration.hmac_sha256 = registration
+            .mac(&self.tenant, key)
+            .map_err(|e| ArtifactError::Invalid(e.to_string()))?;
+        registration
+            .verify(&self.tenant, key)
+            .map_err(|e| ArtifactError::Governance(e.to_string()))?;
+        let (old, updated, new, prepared) = {
+            let registry = self.registry.read();
+            let old = dataset_inventory_digest(&registry.dynamic_datasets)
+                .map_err(|e| ArtifactError::Invalid(e.to_string()))?;
+            let mut updated = registry.dynamic_datasets.clone();
+            updated.retain(|r| r.dataset.dataset_id != dataset.dataset_id);
+            updated.push(registration);
+            let new = dataset_inventory_digest(&updated)
+                .map_err(|e| ArtifactError::Invalid(e.to_string()))?
+                .expect("nonempty inventory");
+            // Retain the exact proposed registry bytes before advancing the
+            // authority. Recovery never needs to reconstruct approval times
+            // or signatures. Startup does not automatically apply this file.
+            let mut snapshot = registry.clone();
+            snapshot.tenant = Some(self.tenant.clone());
+            snapshot.dynamic_datasets = updated.clone();
+            snapshot
+                .validate_structure()
+                .map_err(|e| ArtifactError::Invalid(e.to_string()))?;
+            let prepared = serde_json::to_vec_pretty(&snapshot)
+                .map_err(|e| ArtifactError::Invalid(e.to_string()))?;
+            if prepared.len() > MAX_REGISTRY_BYTES {
+                return Err(ArtifactError::Invalid(
+                    "prepared registry exceeds size ceiling".into(),
+                ));
+            }
+            (old, updated, new, prepared)
+        };
+        let prepared_path = self.root.join("dataset-inventory-prepared.json");
+        if prepared_path
+            .try_exists()
+            .map_err(|e| ArtifactError::Io(e.to_string()))?
+        {
+            return Err(ArtifactError::Conflict(
+                "previous dataset inventory preparation requires operator inspection".into(),
+            ));
+        }
+        alr_models::durable::write_atomic(&prepared_path, &prepared)
+            .map_err(|e| ArtifactError::Io(e.to_string()))?;
+        if let Err(error) = self.revocation.bind_dataset_inventory(
+            old.as_deref(),
+            &new,
+            trust
+                .approved_by
+                .as_deref()
+                .or(trust.registrant.as_deref())
+                .unwrap_or("unknown"),
+        ) {
+            self.quarantine_uncertain_commit(error.clone());
+            return Err(ArtifactError::Io(error));
+        }
+        {
+            let mut registry = self.registry.write();
+            registry.dynamic_datasets = updated;
+        }
+        self.persist()
+            .map_err(|e| ArtifactError::Io(e.to_string()))?;
+        // The committed registry is authoritative. A failed cleanup must not
+        // turn a committed approval into an apparent failure; the retained
+        // preparation blocks the next change until inspected by an operator.
+        let _ = std::fs::remove_file(&prepared_path);
+        Ok(())
     }
 
     pub fn dataset_trust_records(&self) -> Vec<DatasetTrustRecord> {
@@ -828,11 +1167,104 @@ impl ArtifactService {
     }
 
     fn persist(&self) -> Result<()> {
-        let mut snapshot = self.registry.read().clone();
-        snapshot.tenant = Some(self.tenant.clone());
-        let bytes = serde_json::to_vec_pretty(&snapshot)?;
-        alr_models::durable::write_atomic(&self.registry_path(), &bytes)
-            .map_err(|error| anyhow::anyhow!("persist artifact registry: {error}"))?;
+        let result: Result<()> = (|| {
+            let mut snapshot = self.registry.read().clone();
+            snapshot.tenant = Some(self.tenant.clone());
+            snapshot.validate_structure()?;
+            let bytes = serde_json::to_vec_pretty(&snapshot)?;
+            if bytes.len() > MAX_REGISTRY_BYTES {
+                bail!("artifact registry exceeds size ceiling");
+            }
+            alr_models::durable::write_atomic(&self.registry_path(), &bytes)
+                .context("persist artifact registry")?;
+            Ok(())
+        })();
+        if let Err(ref error) = result {
+            self.quarantine_uncertain_commit(error.to_string());
+        }
+        result
+    }
+
+    pub(crate) fn quarantine_uncertain_commit(&self, reason: String) {
+        self.uncertain_commit.store(true, Ordering::Release);
+        self.revocation
+            .flag_quarantine(format!("uncertain artifact registry commit: {reason}"));
+        self.sync_quarantine_state();
+    }
+
+    /// Serialize continual activation with artifact/capability lifecycle changes.
+    pub(crate) fn with_lifecycle_lock<T>(&self, f: impl FnOnce() -> T) -> T {
+        let _guard = self.access.lock();
+        f()
+    }
+
+    fn evidence_policy(&self) -> EvidencePolicy {
+        EvidencePolicy {
+            min_accuracy: self.min_accuracy,
+            max_far: self.max_far,
+            min_samples: evidence::MIN_EVALUATION_SAMPLES,
+            artifact_profile: self.profile.as_str().to_string(),
+            engine_version: self.engine_version.clone(),
+            tenant: self.tenant.clone(),
+        }
+    }
+
+    /// Accepted evidence is historical, not a perpetual activation grant.
+    /// Recheck the current policy, evaluator authority and actual dataset bytes.
+    fn check_current_evidence(&self, record: &ArtifactRecord) -> Result<(), ArtifactError> {
+        let reject = |reason: &str| {
+            ArtifactError::Governance(format!(
+                "artifact `{}` requires current independent validation: {reason}",
+                record.artifact_id
+            ))
+        };
+        let e = record
+            .verified_evidence
+            .as_ref()
+            .ok_or_else(|| reject("missing evidence"))?;
+        let total = e
+            .verify_integrity()
+            .map_err(|err| reject(&err.to_string()))?;
+        let policy = self.evidence_policy();
+        if e.artifact_sha256 != record.sha256
+            || e.dataset_id != record.dataset_id
+            || e.configuration_sha256 != policy.digest()
+            || total < policy.min_samples
+            || e.metrics.accuracy < policy.min_accuracy
+            || e.metrics.far > policy.max_far
+        {
+            return Err(reject("artifact or evaluation policy mismatch"));
+        }
+        if !self
+            .dataset_trust
+            .read()
+            .get(&e.dataset_id)
+            .is_some_and(|t| t.trust.is_trusted())
+        {
+            return Err(reject("dataset is not currently trusted"));
+        }
+        let dataset = self
+            .datasets
+            .read()
+            .iter()
+            .find(|d| d.dataset_id == e.dataset_id)
+            .cloned()
+            .ok_or_else(|| reject("dataset is no longer configured"))?;
+        if !dataset.sha256.eq_ignore_ascii_case(&e.dataset_sha256)
+            || dataset.split != e.split
+            || e.split.to_ascii_lowercase().contains("train")
+            || dataset_digest(&dataset.path).map_err(|err| reject(&err.to_string()))?
+                != dataset.sha256.to_ascii_lowercase()
+        {
+            return Err(reject("dataset digest or split changed"));
+        }
+        evidence::verify_current_authority(
+            e,
+            record.submitted_evidence.as_ref(),
+            &self.evaluators,
+            self.evidence_mode,
+        )
+        .map_err(|err| reject(&err.to_string()))?;
         Ok(())
     }
 
@@ -855,16 +1287,8 @@ impl ArtifactService {
             }
         }
         let path = self.resolve_inbox_path(raw_path)?;
-        let metadata = std::fs::metadata(&path)
-            .map_err(|e| ArtifactError::Invalid(format!("cannot stat `{raw_path}`: {e}")))?;
-        if metadata.len() as usize > self.max_bytes {
-            return Err(ArtifactError::Invalid(format!(
-                "artifact is {} bytes, above ALR_ARTIFACT_MAX_BYTES {}",
-                metadata.len(),
-                self.max_bytes
-            )));
-        }
-        let raw = std::fs::read(&path).map_err(|e| ArtifactError::Io(e.to_string()))?;
+        let raw = read_artifact_bounded(&path, self.max_bytes)
+            .map_err(|e| ArtifactError::Invalid(format!("artifact read rejected: {e}")))?;
         let artifact = KnowledgeArtifact::from_bytes(&raw)
             .map_err(|e| ArtifactError::Invalid(format!("artifact rejected: {e}")))?;
         self.check_profile(&artifact, "import")?;
@@ -890,12 +1314,7 @@ impl ArtifactService {
                     .collect();
                 format!("{tag}-{}", &sha[..12])
             });
-        if artifact_id.is_empty()
-            || artifact_id.len() > 96
-            || !artifact_id
-                .chars()
-                .all(|c| c.is_ascii_alphanumeric() || matches!(c, '-' | '_' | '.'))
-        {
+        if !valid_artifact_id(&artifact_id) {
             return Err(ArtifactError::Invalid(
                 "`artifact_id` must be 1..=96 characters of [A-Za-z0-9-_.]".to_string(),
             ));
@@ -967,7 +1386,7 @@ impl ArtifactService {
         };
         self.registry.write().records.push(record.clone());
         if let Err(e) = self.persist() {
-            self.revocation.finish_import_intent();
+            // Preserve the pending import marker for restart reconciliation.
             return Err(ArtifactError::Io(e.to_string()));
         }
         self.revocation.finish_import_intent();
@@ -991,6 +1410,11 @@ impl ArtifactService {
                 "artifact `{artifact_id}` was revoked and cannot be re-validated"
             )));
         }
+        if record.state == ArtifactState::Active {
+            return Err(ArtifactError::Conflict(
+                "active artifact cannot be revalidated in place".to_string(),
+            ));
+        }
         if let Some(reason) = self
             .revocation
             .check_digest_or_id_revoked(Some(&record.artifact_id), Some(&record.sha256))
@@ -1002,20 +1426,13 @@ impl ArtifactService {
                 "`{actor}` imported `{artifact_id}` and cannot validate it"
             )));
         }
-        let raw = std::fs::read(self.artifact_path(&record.sha256))
-            .map_err(|e| ArtifactError::Io(e.to_string()))?;
+        let raw = read_bound_blob(&self.artifact_path(&record.sha256), &record, self.max_bytes)
+            .map_err(|e| ArtifactError::Invalid(e.to_string()))?;
         let recomputed = sha256_hex(&raw);
         let artifact = KnowledgeArtifact::from_bytes(&raw)
             .map_err(|e| ArtifactError::Invalid(e.to_string()))?;
         self.check_profile(&artifact, "validate")?;
-        let policy = EvidencePolicy {
-            min_accuracy: self.min_accuracy,
-            max_far: self.max_far,
-            min_samples: evidence::MIN_EVALUATION_SAMPLES,
-            artifact_profile: self.profile.as_str().to_string(),
-            engine_version: self.engine_version.clone(),
-            tenant: self.tenant.clone(),
-        };
+        let policy = self.evidence_policy();
         let submitted: Option<SubmittedEvidence> = record
             .submitted_evidence
             .clone()
@@ -1037,7 +1454,10 @@ impl ArtifactService {
         )
         .map_err(|e| ArtifactError::Governance(e.to_string()))?;
 
-        let total_samples = verified.counts.in_domain + verified.counts.out_of_domain;
+        let total_samples = verified
+            .counts
+            .checked_total()
+            .map_err(|e| ArtifactError::Invalid(e.to_string()))?;
         let samples_ok = total_samples >= policy.min_samples;
         let accuracy_ok = verified.metrics.accuracy >= self.min_accuracy;
         let far_ok = verified.metrics.far <= self.max_far;
@@ -1097,17 +1517,24 @@ impl ArtifactService {
             self.persist()
                 .map_err(|e| ArtifactError::Io(e.to_string()))?;
         } else {
-            // Keep the measurement for audit even when it does not clear policy.
+            // A completed failed evaluation supersedes activation eligibility.
+            // Retain replay ledger history but remove the previous rollback target.
             // The write guard must be released before persisting: `persist` takes a
             // read guard on the same lock, and holding a write guard across it
             // deadlocks the validator thread.
             {
                 let mut registry = self.registry.write();
+                if registry.previous_active.as_deref() == Some(artifact_id) {
+                    registry.previous_active = None;
+                }
                 if let Some(entry) = registry
                     .records
                     .iter_mut()
                     .find(|r| r.artifact_id == artifact_id)
                 {
+                    entry.state = ArtifactState::Candidate;
+                    entry.validator = None;
+                    entry.validated_at = None;
                     entry.verified_evidence = Some(verified.clone());
                 }
             }
@@ -1199,16 +1626,12 @@ impl ArtifactService {
                 "`{actor}` imported `{artifact_id}` and cannot promote it"
             )));
         }
-        let raw = std::fs::read(self.artifact_path(&record.sha256))
-            .map_err(|e| ArtifactError::Io(e.to_string()))?;
-        if sha256_hex(&raw) != record.sha256 {
-            return Err(ArtifactError::Invalid(
-                "stored artifact no longer matches its digest".to_string(),
-            ));
-        }
+        let raw = read_bound_blob(&self.artifact_path(&record.sha256), &record, self.max_bytes)
+            .map_err(|e| ArtifactError::Invalid(e.to_string()))?;
         let artifact = KnowledgeArtifact::from_bytes(&raw)
             .map_err(|e| ArtifactError::Invalid(e.to_string()))?;
         self.check_profile(&artifact, "promote")?;
+        self.check_current_evidence(&record)?;
 
         let (previous, generation) = {
             let mut registry = self.registry.write();
@@ -1235,8 +1658,12 @@ impl ArtifactService {
                 Some(&record.sha256),
                 actor,
             )
-            .map_err(ArtifactError::Io)?;
+            .map_err(|e| {
+                self.quarantine_uncertain_commit(e.clone());
+                ArtifactError::Io(e)
+            })?;
         self.fire_hook(RaceBoundary::BeforeMutationCommit);
+        pin_artifact_runtime(&artifact);
         let arc_artifact = Arc::new(artifact);
         {
             let mut served = self.served.write();
@@ -1292,7 +1719,10 @@ impl ArtifactService {
                 .map_err(|e| ArtifactError::Io(e.to_string()))?;
             self.revocation
                 .record_generation_transition(generation, None, None, actor)
-                .map_err(ArtifactError::Io)?;
+                .map_err(|e| {
+                    self.quarantine_uncertain_commit(e.clone());
+                    ArtifactError::Io(e)
+                })?;
             self.fire_hook(RaceBoundary::BeforeMutationCommit);
             {
                 let mut served = self.served.write();
@@ -1322,15 +1752,12 @@ impl ArtifactService {
         {
             return Err(ArtifactError::Conflict(reason));
         }
-        let raw = std::fs::read(self.artifact_path(&record.sha256))
-            .map_err(|e| ArtifactError::Io(e.to_string()))?;
-        if sha256_hex(&raw) != record.sha256 {
-            return Err(ArtifactError::Invalid(
-                "stored rollback artifact no longer matches its digest".to_string(),
-            ));
-        }
+        let raw = read_bound_blob(&self.artifact_path(&record.sha256), &record, self.max_bytes)
+            .map_err(|e| ArtifactError::Invalid(e.to_string()))?;
         let artifact = KnowledgeArtifact::from_bytes(&raw)
             .map_err(|e| ArtifactError::Invalid(e.to_string()))?;
+        self.check_profile(&artifact, "rollback")?;
+        self.check_current_evidence(&record)?;
         let generation = {
             let mut registry = self.registry.write();
             let current = registry.active.clone();
@@ -1350,8 +1777,12 @@ impl ArtifactService {
             .map_err(|e| ArtifactError::Io(e.to_string()))?;
         self.revocation
             .record_generation_transition(generation, Some(&target), Some(&record.sha256), actor)
-            .map_err(ArtifactError::Io)?;
+            .map_err(|e| {
+                self.quarantine_uncertain_commit(e.clone());
+                ArtifactError::Io(e)
+            })?;
         self.fire_hook(RaceBoundary::BeforeMutationCommit);
+        pin_artifact_runtime(&artifact);
         let arc_artifact = Arc::new(artifact);
         {
             let mut served = self.served.write();
@@ -1403,7 +1834,12 @@ impl ArtifactService {
         let new_generation = {
             let mut registry = self.registry.write();
             registry.active = None;
-            if registry.previous_active.as_deref() == Some(current.artifact_id.as_str()) {
+            if registry.previous_active.as_ref().is_some_and(|prev| {
+                registry
+                    .records
+                    .iter()
+                    .any(|r| &r.artifact_id == prev && r.sha256 == current.sha256)
+            }) {
                 registry.previous_active = None;
             }
             for entry in registry.records.iter_mut() {
@@ -1434,7 +1870,10 @@ impl ArtifactService {
                 actor,
                 reason,
             )
-            .map_err(ArtifactError::Io)?;
+            .map_err(|e| {
+                self.quarantine_uncertain_commit(e.clone());
+                ArtifactError::Io(e)
+            })?;
 
         self.fire_hook(RaceBoundary::BeforeMutationCommit);
         {
@@ -1495,6 +1934,8 @@ impl ArtifactService {
                 )
             })?
         };
+        let rev_seq_before = self.revocation.revocation_seq();
+        let restore_before = self.revocation.restore_generation();
         self.fire_hook(RaceBoundary::AfterSnapshot);
         self.fire_hook(RaceBoundary::DuringInference);
         let decision = snap.artifact.decide(text);
@@ -1502,6 +1943,8 @@ impl ArtifactService {
 
         if strong {
             self.fire_hook(RaceBoundary::BeforeValidation);
+            // Serialize with durable authority mutations, not just served publication.
+            let _lifecycle = self.access.lock();
             let commit_guard = self.served.read();
             if commit_guard.quarantined || self.revocation.is_quarantined() {
                 return Err(ArtifactError::Quarantined(
@@ -1509,6 +1952,13 @@ impl ArtifactService {
                 ));
             }
             let unchanged = commit_guard.generation == snap.generation
+                && commit_guard.commit_epoch == snap.commit_epoch
+                && self.revocation.revocation_seq() == rev_seq_before
+                && self.revocation.restore_generation() == restore_before
+                && self
+                    .revocation
+                    .check_digest_or_id_revoked(Some(&snap.artifact_id), Some(&snap.sha256))
+                    .is_none()
                 && commit_guard.active.as_ref().is_some_and(|current| {
                     current.artifact_id == snap.artifact_id
                         && current.sha256 == snap.sha256
@@ -1522,14 +1972,15 @@ impl ArtifactService {
                 )));
             }
             self.fire_hook(RaceBoundary::AfterValidationBeforeCommit);
+            self.verify_commit_authority(rev_seq_before, restore_before)?;
             let payload = json!({
                 "tenant": self.tenant,
                 "artifact_id": snap.artifact_id,
                 "artifact_sha256": snap.sha256,
                 "generation": snap.generation,
                 "commit_epoch": commit_guard.commit_epoch,
-                "revocation_seq": self.revocation.revocation_seq(),
-                "restore_generation": self.revocation.restore_generation(),
+                "revocation_seq": rev_seq_before,
+                "restore_generation": restore_before,
                 "consistency": "strong",
                 "decision": decision,
                 "action_authorized": false,
@@ -1544,8 +1995,8 @@ impl ArtifactService {
             "artifact_sha256": snap.sha256,
             "generation": snap.generation,
             "commit_epoch": snap.commit_epoch,
-            "revocation_seq": self.revocation.revocation_seq(),
-            "restore_generation": self.revocation.restore_generation(),
+            "revocation_seq": rev_seq_before,
+            "restore_generation": restore_before,
             "consistency": "snapshot",
             "decision": decision,
             "action_authorized": false,
@@ -1892,13 +2343,8 @@ impl ArtifactService {
         {
             return Err(ArtifactError::Conflict(reason));
         }
-        let raw = std::fs::read(self.artifact_path(&rec.sha256))
-            .map_err(|e| ArtifactError::Io(e.to_string()))?;
-        if sha256_hex(&raw) != rec.sha256 {
-            return Err(ArtifactError::Invalid(
-                "stored artifact digest changed on disk".to_string(),
-            ));
-        }
+        let raw = read_bound_blob(&self.artifact_path(&rec.sha256), &rec, self.max_bytes)
+            .map_err(|e| ArtifactError::Invalid(e.to_string()))?;
         let artifact = KnowledgeArtifact::from_bytes(&raw)
             .map_err(|e| ArtifactError::Invalid(e.to_string()))?;
 
@@ -2340,6 +2786,7 @@ impl ArtifactService {
             )
         };
         let rev_seq_before = self.revocation.revocation_seq();
+        let restore_before = self.revocation.restore_generation();
         let auth_before = self.compute_capability_authorization(
             quarantined,
             snap_active.as_ref(),
@@ -2363,8 +2810,11 @@ impl ArtifactService {
 
         if strong {
             self.fire_hook(RaceBoundary::BeforeValidation);
+            // All governed artifact, capability and continual mutations take
+            // this lock before changing authority or served state.
+            let _lifecycle = self.access.lock();
+            let commit_guard = self.served.read();
             let (c_quar, c_active, c_gen, c_epoch) = {
-                let commit_guard = self.served.read();
                 if commit_guard.quarantined || self.revocation.is_quarantined() {
                     return Err(ArtifactError::Quarantined(
                         "runtime entered restore quarantine before decision commit".to_string(),
@@ -2409,16 +2859,14 @@ impl ArtifactService {
                 domain,
                 task_profile,
             );
-            if auth_after.authorized != auth_before.authorized
-                || auth_after.revocation_state != auth_before.revocation_state
-                || auth_after.policy_digest != auth_before.policy_digest
-            {
+            if auth_after != auth_before {
                 return Err(ArtifactError::Conflict(format!(
                     "capability `{capability}` authorization changed during strong evaluation ({} -> {})",
                     auth_before.reason, auth_after.reason
                 )));
             }
             self.fire_hook(RaceBoundary::AfterValidationBeforeCommit);
+            self.verify_commit_authority(rev_seq_before, restore_before)?;
             let prov = DynamicChoiceArtifactProvenance {
                 tenant: self.tenant.clone(),
                 artifact_id: snap_active.as_ref().map(|a| a.artifact_id.clone()),
@@ -2426,7 +2874,7 @@ impl ArtifactService {
                 generation: snap_gen,
                 commit_epoch: c_epoch,
                 revocation_seq: rev_seq_after,
-                restore_generation: self.revocation.restore_generation(),
+                restore_generation: restore_before,
                 consistency: "strong",
                 semantic_representation_used: repr.is_some(),
             };
@@ -2440,7 +2888,7 @@ impl ArtifactService {
             generation: snap_gen,
             commit_epoch: snap_epoch,
             revocation_seq: rev_seq_before,
-            restore_generation: self.revocation.restore_generation(),
+            restore_generation: restore_before,
             consistency: "snapshot",
             semantic_representation_used: repr.is_some(),
         };
@@ -2573,6 +3021,7 @@ impl ArtifactService {
             )
         };
         let rev_seq_before = self.revocation.revocation_seq();
+        let restore_before = self.revocation.restore_generation();
         let unique_scopes: BTreeSet<(String, String, String)> = scopes.iter().cloned().collect();
         let mut auth_before_map = BTreeMap::new();
         for (capability, domain, task_profile) in &unique_scopes {
@@ -2602,7 +3051,7 @@ impl ArtifactService {
             artifact_generation: snap_gen,
             commit_epoch: snap_epoch,
             revocation_seq: rev_seq_before,
-            restore_generation: self.revocation.restore_generation(),
+            restore_generation: restore_before,
             semantic_representation: snap_active
                 .as_ref()
                 .and_then(|a| a.artifact.semantic_representation()),
@@ -2614,8 +3063,11 @@ impl ArtifactService {
 
         if strong {
             self.fire_hook(RaceBoundary::BeforeValidation);
+            // All governed artifact, capability and continual mutations take
+            // this lock before changing authority or served state.
+            let _lifecycle = self.access.lock();
+            let commit_guard = self.served.read();
             let (c_quar, c_active, c_gen) = {
-                let commit_guard = self.served.read();
                 if commit_guard.quarantined || self.revocation.is_quarantined() {
                     return Err(ArtifactError::Quarantined(
                         "runtime entered restore quarantine before batch decision commit"
@@ -2661,10 +3113,7 @@ impl ArtifactService {
                     domain,
                     task_profile,
                 );
-                if auth_after.authorized != auth_before.authorized
-                    || auth_after.revocation_state != auth_before.revocation_state
-                    || auth_after.policy_digest != auth_before.policy_digest
-                {
+                if &auth_after != auth_before {
                     return Err(ArtifactError::Conflict(format!(
                         "capability `{capability}` authorization for domain `{domain}` task_profile `{task_profile}` changed during strong batch evaluation ({} -> {})",
                         auth_before.reason, auth_after.reason
@@ -2672,9 +3121,28 @@ impl ArtifactService {
                 }
             }
             self.fire_hook(RaceBoundary::AfterValidationBeforeCommit);
+            self.verify_commit_authority(rev_seq_before, restore_before)?;
         }
 
         Ok(outcome)
+    }
+
+    // The lifecycle lock covers governed mutations in this AppState. Recheck
+    // separately managed revocation/quarantine changes before returning.
+    fn verify_commit_authority(&self, sequence: u64, restore: u64) -> Result<(), ArtifactError> {
+        if self.revocation.is_quarantined() {
+            return Err(ArtifactError::Quarantined(
+                "runtime entered quarantine before response commit".to_string(),
+            ));
+        }
+        if self.revocation.revocation_seq() != sequence
+            || self.revocation.restore_generation() != restore
+        {
+            return Err(ArtifactError::Conflict(
+                "authority changed before response commit; retry against current state".to_string(),
+            ));
+        }
+        Ok(())
     }
 
     pub fn verify_freshness(
@@ -2713,7 +3181,19 @@ impl ArtifactService {
     }
 
     pub fn reconcile_restore(&self, actor: &str, body: &Value) -> Result<Value, ArtifactError> {
+        self.reconcile_restore_with(actor, body, |_| Ok(json!({})))
+    }
+
+    pub(crate) fn reconcile_restore_with(
+        &self,
+        actor: &str,
+        body: &Value,
+        recover: impl FnOnce(&crate::revocation::ReconcileOutcome) -> Result<Value, ArtifactError>,
+    ) -> Result<Value, ArtifactError> {
         let _guard = self.access.lock();
+        if self.uncertain_commit.load(Ordering::Acquire) {
+            return Err(ArtifactError::Quarantined("artifact commit outcome is uncertain; restart and reconcile persisted state before resuming".to_string()));
+        }
         let acknowledge = body
             .get("acknowledge_restore")
             .and_then(|v| v.as_bool())
@@ -2739,11 +3219,25 @@ impl ArtifactService {
             .and_then(|v| v.as_bool())
             .unwrap_or(false);
 
+        // Keep serving disabled throughout all recovery steps, even though the
+        // authority reconciliation itself may have reached a verified state.
+        self.revocation
+            .flag_quarantine("restore reconciliation in progress".into());
+        self.sync_quarantine_state();
         let reg_gen = self.registry.read().generation;
         let outcome = self
             .revocation
             .reconcile(actor, reason, allow_unavailable_authority, reg_gen)
             .map_err(ArtifactError::Governance)?;
+
+        let inventory = dataset_inventory_digest(&self.registry.read().dynamic_datasets)
+            .map_err(|e| ArtifactError::Invalid(e.to_string()))?;
+        self.revocation
+            .verify_dataset_inventory(inventory.as_deref())
+            .map_err(|e| {
+                self.quarantine_uncertain_commit(e.clone());
+                ArtifactError::Governance(e)
+            })?;
 
         {
             let mut registry = self.registry.write();
@@ -2780,6 +3274,11 @@ impl ArtifactService {
         self.persist()
             .map_err(|e| ArtifactError::Io(e.to_string()))?;
 
+        let recovered = recover(&outcome).map_err(|error| {
+            self.quarantine_uncertain_commit(format!("restore recovery: {error}"));
+            error
+        })?;
+
         {
             let mut served = self.served.write();
             served.active = None;
@@ -2789,7 +3288,7 @@ impl ArtifactService {
         }
         self.invalidate_caches();
 
-        Ok(json!({
+        let mut response = json!({
             "tenant": self.tenant,
             "reconciled": true,
             "reconciled_by": actor,
@@ -2804,7 +3303,13 @@ impl ArtifactService {
             "revoked_digests_count": outcome.revoked_digests.len(),
             "revoked_skills_count": outcome.revoked_skill_ids.len(),
             "action_authorized": false,
-        }))
+        });
+        if let (Some(target), Some(fields)) = (response.as_object_mut(), recovered.as_object()) {
+            for (key, value) in fields {
+                target.insert(key.clone(), value.clone());
+            }
+        }
+        Ok(response)
     }
 
     pub fn status(&self) -> Value {

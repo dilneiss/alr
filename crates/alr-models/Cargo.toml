@@ -6,11 +6,88 @@ authors.workspace = true
 license.workspace = true
 publish = false
 
+[features]
+research-diagnostics = ["dep:hmac"]
+research-cache-singleflight = ["research-diagnostics"]
+research-durable-replay = ["research-diagnostics", "dep:rusqlite"]
+
+[[example]]
+name = "choice_document_windows"
+required-features = ["research-diagnostics"]
+
+[[example]]
+name = "score_document_windows"
+required-features = ["research-diagnostics"]
+
+[[example]]
+name = "scoped_conditions"
+required-features = ["research-diagnostics"]
+
+[[example]]
+name = "typed_facts"
+required-features = ["research-diagnostics"]
+
+[[example]]
+name = "schema_adapter"
+required-features = ["research-diagnostics"]
+
+[[example]]
+name = "authenticated_records"
+required-features = ["research-diagnostics"]
+
+[[example]]
+name = "text_facts"
+required-features = ["research-diagnostics"]
+
+[[example]]
+name = "information_states"
+required-features = ["research-diagnostics"]
+
+[[example]]
+name = "guarded_choice"
+required-features = ["research-diagnostics"]
+
+[[example]]
+name = "contrastive_conditions"
+required-features = ["research-diagnostics"]
+
+[[example]]
+name = "premise_alignment"
+required-features = ["research-diagnostics"]
+
+[[example]]
+name = "evidence_coverage"
+required-features = ["research-diagnostics"]
+
+[[example]]
+name = "joint_relation_features"
+required-features = ["research-diagnostics"]
+
+[[example]]
+name = "frozen_relation_bench"
+required-features = ["research-diagnostics"]
+
+[[example]]
+name = "encoder_profile_c77"
+required-features = ["research-diagnostics"]
+
+[[example]]
+name = "encoder_concurrency_c78"
+required-features = ["research-diagnostics"]
+
+[[example]]
+name = "cold_cache_c79"
+required-features = ["research-diagnostics"]
+
+[[example]]
+name = "mixed_admission_c83"
+required-features = ["research-diagnostics"]
+
 [dependencies]
 alr-core = { workspace = true }
 alr-execution = { workspace = true }
 serde = { workspace = true }
-serde_json = { workspace = true }
+serde_json = { workspace = true, features = ["float_roundtrip"] }
 uuid = { workspace = true }
 chrono = { workspace = true }
 anyhow = { workspace = true }
@@ -19,5 +96,7 @@ tracing = { workspace = true }
 tokio = { workspace = true }
 parking_lot = "0.12"
 sha2 = "0.10"
+hmac = { version = "0.12", optional = true }
+rusqlite = { workspace = true, optional = true }
 hex = "0.4"
 thiserror = { workspace = true }

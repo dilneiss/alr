@@ -1,0 +1,45 @@
+{
+  "schema": 1,
+  "development_only": true,
+  "formal_qualification": false,
+  "candidate_sha256": "2e08fffa880bc6f01f58b019cfb8d7aef7dc6b0d63251386bf41f03252d0c7f7",
+  "partition": "regression",
+  "questions": 240,
+  "answer_transitions": {
+    "incorrect_to_incorrect": 107,
+    "correct_to_correct": 133
+  },
+  "per_primitive": {
+    "choice": {
+      "incorrect_to_incorrect": 26,
+      "correct_to_correct": 22
+    },
+    "noul": {
+      "incorrect_to_incorrect": 39,
+      "correct_to_correct": 105
+    },
+    "score": {
+      "correct_to_correct": 6,
+      "incorrect_to_incorrect": 42
+    }
+  },
+  "recovered_question_ids": [],
+  "regressed_question_ids": [],
+  "changed_noul_states": {},
+  "decisive_evidence": {
+    "before": {
+      "found": 129,
+      "slots": 204
+    },
+    "after": {
+      "found": 129,
+      "slots": 204
+    }
+  },
+  "answer_correct": {
+    "before": 133,
+    "after": 133
+  },
+  "before_report_sha256": "c24480afe537a8bf679554f5a1482a07aca229c644403c767ca3848a7b9127ec",
+  "after_report_sha256": "67a02efc0fbf265053289bbb49c06c974d3e1e9f7bbadd5b352d99d74caaaabb"
+}

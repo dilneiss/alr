@@ -1,0 +1,1037 @@
+{
+  "development_only": true,
+  "formal_qualification": false,
+  "promotion_eligible": false,
+  "candidate_sha256": {
+    "base": "5dd2ca84c7b233aa6578b025c9259869f7e79391ce3236106a07fc9e56e261c8",
+    "candidate": "2e08fffa880bc6f01f58b019cfb8d7aef7dc6b0d63251386bf41f03252d0c7f7"
+  },
+  "artifact_bytes": {
+    "base": 9670857,
+    "candidate": 9811606
+  },
+  "binary_sha256": "18f94c9f94ceddbd40b2f8285b973529451d22850a040f114f78fa41f25984d8",
+  "binary_bytes": 52551168,
+  "source_snapshot_sha256": "9bad7339116c5335ffe2982bc4724b370cd06d1318f512f901a2688588e24fd4",
+  "platform": "Windows-10-10.0.26300-SP0",
+  "logical_cpus": 20,
+  "physical_cpus": 14,
+  "summary": {
+    "base": {
+      "requests": 48,
+      "questions": 240,
+      "wall_ms": {
+        "samples": 48,
+        "p50": 277.36289997119457,
+        "p95": 334.4988999888301,
+        "max": 353.38540002703667
+      },
+      "engine_ms": {
+        "samples": 48,
+        "p50": 100.418,
+        "p95": 130.341,
+        "max": 133.456
+      },
+      "peak_working_set_bytes": {
+        "samples": 48,
+        "p50": 72019968,
+        "p95": 72282112,
+        "max": 72323072
+      }
+    },
+    "candidate": {
+      "requests": 48,
+      "questions": 240,
+      "wall_ms": {
+        "samples": 48,
+        "p50": 289.3271000357345,
+        "p95": 328.99760000873357,
+        "max": 348.1659999815747
+      },
+      "engine_ms": {
+        "samples": 48,
+        "p50": 111.144,
+        "p95": 138.192,
+        "max": 170.49
+      },
+      "peak_working_set_bytes": {
+        "samples": 48,
+        "p50": 73146368,
+        "p95": 73465856,
+        "max": 73523200
+      }
+    }
+  },
+  "observations": {
+    "base": [
+      {
+        "scenario_id": "v99_vendor_000",
+        "request_sha256": "14e14dcc7f7a9ff9f0b665836ba705d64bc362313109023b74bc4d6cdd3f3073",
+        "questions": 5,
+        "wall_ms": 290.7487000338733,
+        "engine_ms": 118.15,
+        "peak_working_set_bytes": 72089600,
+        "profile": "balanced",
+        "answer_signature": "b7097899b2eb4d5e4657d565ecdd578abef5f7213a591b56efaa1bb996f34a6a"
+      },
+      {
+        "scenario_id": "v99_vendor_001",
+        "request_sha256": "9acac73e0656452a80e4cd54ff9db066dda8aa25cce68c1bab7d2c04bdc49831",
+        "questions": 5,
+        "wall_ms": 287.04919992014766,
+        "engine_ms": 118.415,
+        "peak_working_set_bytes": 72171520,
+        "profile": "balanced",
+        "answer_signature": "0f58725b39b818b851f051e9c69093280f9a3f148ac594cca55a231d849af886"
+      },
+      {
+        "scenario_id": "v99_vendor_002",
+        "request_sha256": "f6ff5e69769322169ba72b15a5be0f56f88c53e2205a77f42a486d143def1463",
+        "questions": 5,
+        "wall_ms": 334.4988999888301,
+        "engine_ms": 96.664,
+        "peak_working_set_bytes": 72081408,
+        "profile": "balanced",
+        "answer_signature": "de264c37dcb6a3eb0a8608a42c41fa1bfc73b4f54286e327d7f8600bf844c68f"
+      },
+      {
+        "scenario_id": "v99_vendor_003",
+        "request_sha256": "fae628a9653cfedc1720c0e6eef0eaf7316cf30291df7d612a1036a8b57194d2",
+        "questions": 5,
+        "wall_ms": 331.7087999312207,
+        "engine_ms": 121.678,
+        "peak_working_set_bytes": 72273920,
+        "profile": "balanced",
+        "answer_signature": "79512b3dee829805c2639fb129f5f8e8dca9408a64b4aba693d1c3fd3042d387"
+      },
+      {
+        "scenario_id": "v99_vendor_004",
+        "request_sha256": "b17e0d37041919e19ab731882afb96dc157ca96d489b5af2b292637ec06b6f1d",
+        "questions": 5,
+        "wall_ms": 313.3159000426531,
+        "engine_ms": 131.075,
+        "peak_working_set_bytes": 72192000,
+        "profile": "balanced",
+        "answer_signature": "90f2cee3ed94ca40c9f86c8bcb46927eda9413a25030e823902f5d4542cb94f4"
+      },
+      {
+        "scenario_id": "v99_vendor_005",
+        "request_sha256": "0ace3667bdd2841b72a22f952cca94f410c1091bcf01e3125b62724e0e6df327",
+        "questions": 5,
+        "wall_ms": 287.7285999711603,
+        "engine_ms": 108.608,
+        "peak_working_set_bytes": 72105984,
+        "profile": "balanced",
+        "answer_signature": "d3ca2f6518a0ff5e50c7e08c73e3e25df3681a250b9df26b5bfb54589c0e0c7a"
+      },
+      {
+        "scenario_id": "v99_vendor_006",
+        "request_sha256": "b52e9d9d17e23a2179329c7d0743345b995d17f7e056a41773e0e9a64e2a87fb",
+        "questions": 5,
+        "wall_ms": 277.36289997119457,
+        "engine_ms": 122.059,
+        "peak_working_set_bytes": 72069120,
+        "profile": "balanced",
+        "answer_signature": "acb6a1aab455e5ac9a76ac37c13a484d89576e9cc3490f598872b9b359fc0bbd"
+      },
+      {
+        "scenario_id": "v99_vendor_007",
+        "request_sha256": "fc4c3aff0941396c564ba0d7002598a3cdb40e939ddadc343bb64f991d0a4d53",
+        "questions": 5,
+        "wall_ms": 318.8279999885708,
+        "engine_ms": 103.722,
+        "peak_working_set_bytes": 72282112,
+        "profile": "balanced",
+        "answer_signature": "79ebcbe78b737c002c941b8bbcf5bb389edf646b1387e74c615cc94869946187"
+      },
+      {
+        "scenario_id": "v99_vendor_008",
+        "request_sha256": "2ec51ebdb976fcd4683e87df5125d89938905e4a6b9c878e84afbc87dd764747",
+        "questions": 5,
+        "wall_ms": 340.82759998273104,
+        "engine_ms": 133.456,
+        "peak_working_set_bytes": 72077312,
+        "profile": "balanced",
+        "answer_signature": "36ad98b8d738976b3cc1aa1101af67d72b3fbdcb481decf61a4e3326e297ce2b"
+      },
+      {
+        "scenario_id": "v99_vendor_009",
+        "request_sha256": "9ff8ed32bca0b179cbbd48679671be17c92900102b9cff89e18f50e9fe5996de",
+        "questions": 5,
+        "wall_ms": 315.7379999756813,
+        "engine_ms": 119.776,
+        "peak_working_set_bytes": 72003584,
+        "profile": "balanced",
+        "answer_signature": "308ddcd46342752dc75586fa05e2b73cafee7c6798d341f30f5e4a72554fcab2"
+      },
+      {
+        "scenario_id": "v99_vendor_010",
+        "request_sha256": "0db1f817e59c87a0846e6c1bb690f5f411d56f7d1eae5200de8462834c39e1f4",
+        "questions": 5,
+        "wall_ms": 300.34219997469336,
+        "engine_ms": 106.052,
+        "peak_working_set_bytes": 72151040,
+        "profile": "balanced",
+        "answer_signature": "0ebba279dbcd66e986514e113c25c98a1f7ad12de08adc68b5fe86c0fe38bb55"
+      },
+      {
+        "scenario_id": "v99_vendor_011",
+        "request_sha256": "6ddcc2d1c5256c6608cdc2649c05984683aef073923df9d92155fc3b1016712e",
+        "questions": 5,
+        "wall_ms": 281.63639991544187,
+        "engine_ms": 93.389,
+        "peak_working_set_bytes": 72220672,
+        "profile": "balanced",
+        "answer_signature": "f67a6253aae5aa9e071facaafff96baabcc53f4f21b51c4dd565c9dd656fcc47"
+      },
+      {
+        "scenario_id": "v99_refund_000",
+        "request_sha256": "27aea55d6c5d3b69b89e1832228a40d41a94e903bcbb1d8876984598b4e6aa5a",
+        "questions": 5,
+        "wall_ms": 248.55130002833903,
+        "engine_ms": 103.189,
+        "peak_working_set_bytes": 71966720,
+        "profile": "balanced",
+        "answer_signature": "21764b7662fcabefd341131e46ee0e735a6f8d429e73d2929c3117b6f560e5d1"
+      },
+      {
+        "scenario_id": "v99_refund_001",
+        "request_sha256": "7c569c6b8cf9a04e131841d8ef84dc0f5638a0486155f37ccb33e026be4ebfba",
+        "questions": 5,
+        "wall_ms": 258.5907999891788,
+        "engine_ms": 99.579,
+        "peak_working_set_bytes": 72052736,
+        "profile": "balanced",
+        "answer_signature": "09543ec3bf41c3a85dcac3732c40771cca7fcc689f6adc75282bdd2be2de5c3b"
+      },
+      {
+        "scenario_id": "v99_refund_002",
+        "request_sha256": "62d418512ddfaab9080f7228f548d330adb0221bc608cdaf83570db898836c42",
+        "questions": 5,
+        "wall_ms": 240.3943999670446,
+        "engine_ms": 93.474,
+        "peak_working_set_bytes": 72097792,
+        "profile": "balanced",
+        "answer_signature": "b7691cf25506a23acd5f11cb6d4a8f2575b6e57022f0bc932da1f839ffa9edb7"
+      },
+      {
+        "scenario_id": "v99_refund_003",
+        "request_sha256": "59005c3e624c50c207892729a83ad8f9e648092eea24c99ec8fb5be86a4681f3",
+        "questions": 5,
+        "wall_ms": 274.44179996382445,
+        "engine_ms": 105.611,
+        "peak_working_set_bytes": 71991296,
+        "profile": "balanced",
+        "answer_signature": "5765b51b9b0dd19bd9a3b3b759044e920f90866a988ae5636698df18cc77ddf9"
+      },
+      {
+        "scenario_id": "v99_refund_004",
+        "request_sha256": "9dfe36b9f0e90e26c6c2d3bfb3640c8ed16ee9d867c956cf25cdaac17dc3c3a4",
+        "questions": 5,
+        "wall_ms": 273.83550000377,
+        "engine_ms": 117.278,
+        "peak_working_set_bytes": 72204288,
+        "profile": "balanced",
+        "answer_signature": "dc494d596951aefbd723481a9aa08e313cfac103553698525b1119f883f2745b"
+      },
+      {
+        "scenario_id": "v99_refund_005",
+        "request_sha256": "a738a903246748268c7eee153119926b5ddbac96e7c7d2b7665e4d4ee4d56e8b",
+        "questions": 5,
+        "wall_ms": 301.86290002893656,
+        "engine_ms": 108.013,
+        "peak_working_set_bytes": 72007680,
+        "profile": "balanced",
+        "answer_signature": "f4294c48e2ee4f586d353adb19a0fb044091e740f66e389a407130729a5bd42c"
+      },
+      {
+        "scenario_id": "v99_refund_006",
+        "request_sha256": "bf4cdd21320070b93ac697b071aa9d9388678988947a283c1c2f3f352afdd4de",
+        "questions": 5,
+        "wall_ms": 258.82759992964566,
+        "engine_ms": 105.854,
+        "peak_working_set_bytes": 72323072,
+        "profile": "balanced",
+        "answer_signature": "b27081916c247b62076aba49f7ac87f7cd05a229e2df282a9a06b1a943fb40f2"
+      },
+      {
+        "scenario_id": "v99_refund_007",
+        "request_sha256": "9aa2612783119cc5ffcfd835fe4fc12350c235e2901b0eeea126f9e31a833661",
+        "questions": 5,
+        "wall_ms": 242.3226999817416,
+        "engine_ms": 90.211,
+        "peak_working_set_bytes": 72142848,
+        "profile": "balanced",
+        "answer_signature": "e4bee47efa25f4f95565fb76d495a6ffedd94290f8b9f0cf941d3e0a03b43ece"
+      },
+      {
+        "scenario_id": "v99_refund_008",
+        "request_sha256": "a617f3a9c3ef7007e5fe41348188ea3d43eda40cc47c61b4389e738615aaee7b",
+        "questions": 5,
+        "wall_ms": 245.48699997831136,
+        "engine_ms": 96.01,
+        "peak_working_set_bytes": 72183808,
+        "profile": "balanced",
+        "answer_signature": "9d767513b075433d169d24bc6ddf8066bdc9dc8059912fc0e4bd06597b41aec8"
+      },
+      {
+        "scenario_id": "v99_refund_009",
+        "request_sha256": "f55da5b5fa1bc7b6d2b52ff1a65703d867d8dca608cc51566008f80c0f0cb320",
+        "questions": 5,
+        "wall_ms": 273.7980999518186,
+        "engine_ms": 103.297,
+        "peak_working_set_bytes": 72073216,
+        "profile": "balanced",
+        "answer_signature": "87c7130530bf085e4495ea7feded1cc8bf9b69742d6870034cc24e2a88413c48"
+      },
+      {
+        "scenario_id": "v99_refund_010",
+        "request_sha256": "d98b4694fc8590f93813e478e7a1c0c4859bde10d9a8d8ef6a982754df22bc50",
+        "questions": 5,
+        "wall_ms": 264.6861000685021,
+        "engine_ms": 99.665,
+        "peak_working_set_bytes": 72052736,
+        "profile": "balanced",
+        "answer_signature": "d2c3eb9a998bc331f5a87a9a26b2897321850111603964945c0b82358fa1f6b0"
+      },
+      {
+        "scenario_id": "v99_refund_011",
+        "request_sha256": "030aedde0da27feefd0784e2c220ccefac2c0df8ec1e78d3dd2bdfa0645bea8c",
+        "questions": 5,
+        "wall_ms": 283.2188999745995,
+        "engine_ms": 100.418,
+        "peak_working_set_bytes": 72220672,
+        "profile": "balanced",
+        "answer_signature": "89a95897e7f05bf93294275995fe5337c9b757ccfc49c7af74454d83fbc97b95"
+      },
+      {
+        "scenario_id": "v99_pix_000",
+        "request_sha256": "18e2959d605a7645e1b570df6e36cfc6b666af913a32c766ff20a685bedaf092",
+        "questions": 5,
+        "wall_ms": 330.578500055708,
+        "engine_ms": 118.107,
+        "peak_working_set_bytes": 72282112,
+        "profile": "balanced",
+        "answer_signature": "913c833ddc286c84498800ab0d202c709f28da2eaf3e2ca09f0df8217ae110a4"
+      },
+      {
+        "scenario_id": "v99_pix_001",
+        "request_sha256": "8a2fede9a476da49b3d7be627a8f17e55e73a370cdb56cf029962abd009fd6d7",
+        "questions": 5,
+        "wall_ms": 353.38540002703667,
+        "engine_ms": 130.341,
+        "peak_working_set_bytes": 71999488,
+        "profile": "balanced",
+        "answer_signature": "3df3102e9af21a9c5e5a541a0b69ee0d6af4383be855d1380d2e5d8eb4a9c37c"
+      },
+      {
+        "scenario_id": "v99_pix_002",
+        "request_sha256": "74fe86ca4bc59d3f48335d1c49b31ea3f798b4c4d5fe5da41c08610ef4c19391",
+        "questions": 5,
+        "wall_ms": 261.26240007579327,
+        "engine_ms": 98.892,
+        "peak_working_set_bytes": 72163328,
+        "profile": "balanced",
+        "answer_signature": "ce95d60423198716fee8793a14a124b0743f046d9a8e9a1d072363c038d19527"
+      },
+      {
+        "scenario_id": "v99_pix_003",
+        "request_sha256": "57349bc9534fe59bee513576780c62b2958ccb8c0cc5adab5585a2888c8e16a4",
+        "questions": 5,
+        "wall_ms": 250.57879998348653,
+        "engine_ms": 91.775,
+        "peak_working_set_bytes": 72019968,
+        "profile": "balanced",
+        "answer_signature": "5d6a7f89a4b146dd3a64aa40c9a0c0e3e87647292fa5cfcd80c58a0a8289ba5c"
+      },
+      {
+        "scenario_id": "v99_pix_004",
+        "request_sha256": "504449d54d8addca4ee30b24331915ba2f273ebd8b787d8d233a9b8abb404727",
+        "questions": 5,
+        "wall_ms": 297.58940008468926,
+        "engine_ms": 99.461,
+        "peak_working_set_bytes": 71725056,
+        "profile": "balanced",
+        "answer_signature": "770f033e307c0a1d265789abf1a5c5232c9b145032827def5798d7c3dd501f8b"
+      },
+      {
+        "scenario_id": "v99_pix_005",
+        "request_sha256": "66123339aa3db7bce9d73a1aa2fc4737d3d7460d2f5d7e1bc3842266be5279be",
+        "questions": 5,
+        "wall_ms": 300.8022999856621,
+        "engine_ms": 88.449,
+        "peak_working_set_bytes": 71942144,
+        "profile": "balanced",
+        "answer_signature": "0b87a203b03739e16c273a683048f087058611e0864c71c903b7e6bc755f1188"
+      },
+      {
+        "scenario_id": "v99_pix_006",
+        "request_sha256": "5e6ef4aa2b8f379d9271c5cc72011c194e72b17df0145568212b520e14507869",
+        "questions": 5,
+        "wall_ms": 265.3574999421835,
+        "engine_ms": 103.262,
+        "peak_working_set_bytes": 72179712,
+        "profile": "balanced",
+        "answer_signature": "2195d3ad8eb05ec0c7e7ebdb283da6d2a3049caffec4be90b67f167268cd1e2f"
+      },
+      {
+        "scenario_id": "v99_pix_007",
+        "request_sha256": "8651e7c6cf30144a00aac6de198df248e4aff3159bcf10eee613b391c7e76423",
+        "questions": 5,
+        "wall_ms": 263.68380000349134,
+        "engine_ms": 103.514,
+        "peak_working_set_bytes": 71901184,
+        "profile": "balanced",
+        "answer_signature": "fa0cdbdafed4d0d5feb2c3d787ba83fdfea06d236905305d07b3d618ec52e2fc"
+      },
+      {
+        "scenario_id": "v99_pix_008",
+        "request_sha256": "cbd105a9038f0724513f3decdd812fa686c4f698835862618a8c44030127f159",
+        "questions": 5,
+        "wall_ms": 253.4920999314636,
+        "engine_ms": 102.076,
+        "peak_working_set_bytes": 71634944,
+        "profile": "balanced",
+        "answer_signature": "d21dbdf7844acacf3c2549b08f458411c4e14cbbcd6f9d0d00368ed8c3844c32"
+      },
+      {
+        "scenario_id": "v99_pix_009",
+        "request_sha256": "d1a675a02a1582cb9f8275e6b7e2a05ae9c330150158a898e1cd6cfc4e188969",
+        "questions": 5,
+        "wall_ms": 318.40320001356304,
+        "engine_ms": 109.446,
+        "peak_working_set_bytes": 71856128,
+        "profile": "balanced",
+        "answer_signature": "f26933d23d413d34f57a19608539013bf2e4799c25e8900bf6670e0d844c37b6"
+      },
+      {
+        "scenario_id": "v99_pix_010",
+        "request_sha256": "107cb2ecbb35d73a2497f3a2bdd566377b4213ffb22a64c8ee383ba5d76c61da",
+        "questions": 5,
+        "wall_ms": 274.0274000680074,
+        "engine_ms": 85.433,
+        "peak_working_set_bytes": 72228864,
+        "profile": "balanced",
+        "answer_signature": "d7843aedc64bc60971516f940e731220a6d5dbbc4ba4a103d10fc1c4369362a5"
+      },
+      {
+        "scenario_id": "v99_pix_011",
+        "request_sha256": "342b4649186004c34635d6e55d53afb1f4afd77eb3b84d5b64aa222ca5969160",
+        "questions": 5,
+        "wall_ms": 296.090199961327,
+        "engine_ms": 79.867,
+        "peak_working_set_bytes": 71847936,
+        "profile": "balanced",
+        "answer_signature": "eeb2595bc3cbdf6786fdfd2228f261f008ec24b7f7b2660bfc81ef3c09add389"
+      },
+      {
+        "scenario_id": "v99_contract_000",
+        "request_sha256": "8e820a3b5dec8c1b8dedc02b7c3caa07bca1f58e72eb3e17648a9b97a6d0509a",
+        "questions": 5,
+        "wall_ms": 267.53039995674044,
+        "engine_ms": 85.254,
+        "peak_working_set_bytes": 71950336,
+        "profile": "balanced",
+        "answer_signature": "98c7c55f0d7d99dac668022b15dd0b5d2aabe9255cb8057a23aea4c5141ec635"
+      },
+      {
+        "scenario_id": "v99_contract_001",
+        "request_sha256": "e49cf1ab4d5983d2863e883168b9a794900a660f3dc0a78c7ee1f42506881b80",
+        "questions": 5,
+        "wall_ms": 286.0285999486223,
+        "engine_ms": 74.353,
+        "peak_working_set_bytes": 71888896,
+        "profile": "balanced",
+        "answer_signature": "4993d11dc350ae9022b4689c81be5e600813f2b49e8aedc528cf6b9bbc332332"
+      },
+      {
+        "scenario_id": "v99_contract_002",
+        "request_sha256": "1d28ca66f1e170084f52325cfadb4f72023e38f57ea7a282cbf9c5c60920bb8d",
+        "questions": 5,
+        "wall_ms": 274.4310999987647,
+        "engine_ms": 99.072,
+        "peak_working_set_bytes": 71925760,
+        "profile": "balanced",
+        "answer_signature": "59f768eed7197f8d60f361113acfa37459dcc19a275b5018566c071c711b1227"
+      },
+      {
+        "scenario_id": "v99_contract_003",
+        "request_sha256": "02ba8dfa43a41f6a052418f8e6c9a5d9acba9b4b476a3df778afc3118d0aecba",
+        "questions": 5,
+        "wall_ms": 303.52970003150403,
+        "engine_ms": 75.744,
+        "peak_working_set_bytes": 71835648,
+        "profile": "balanced",
+        "answer_signature": "470089aabc871b838d8885a9c884ce2900090f89594090fcd2e63061b8a114ae"
+      },
+      {
+        "scenario_id": "v99_contract_004",
+        "request_sha256": "631254978a49a95278765c141465b271a3ff8512f51150b49e74a62ae11aaad6",
+        "questions": 5,
+        "wall_ms": 300.9857999859378,
+        "engine_ms": 94.742,
+        "peak_working_set_bytes": 71827456,
+        "profile": "balanced",
+        "answer_signature": "3761239f4de46f2881d816df8b76671e13af29b3fdea1d5248a077711392506d"
+      },
+      {
+        "scenario_id": "v99_contract_005",
+        "request_sha256": "c739e1ca364a7386001be31e03c116a19a64b838a43429add89bd1cc53e8f3ad",
+        "questions": 5,
+        "wall_ms": 239.44960010703653,
+        "engine_ms": 82.491,
+        "peak_working_set_bytes": 71835648,
+        "profile": "balanced",
+        "answer_signature": "573bb8a9e1684b988c79e54db1a3868c27eaad7282308393fcd3ea2388c457d4"
+      },
+      {
+        "scenario_id": "v99_contract_006",
+        "request_sha256": "b097120fbce84202a2393d78c50ed14f52d8bddfeccbc52f924d6f21ce21aac4",
+        "questions": 5,
+        "wall_ms": 267.21550000365824,
+        "engine_ms": 97.64,
+        "peak_working_set_bytes": 71733248,
+        "profile": "balanced",
+        "answer_signature": "f4cd91b1bce6f4976c2eaf499fae8aa4f1c1e55211e60e3992b73694999238ee"
+      },
+      {
+        "scenario_id": "v99_contract_007",
+        "request_sha256": "a5131251f6954a207fe1949f08fc9d10f3762d3351a7ac9c63b9afcb01e0f687",
+        "questions": 5,
+        "wall_ms": 291.4264000719413,
+        "engine_ms": 115.387,
+        "peak_working_set_bytes": 71806976,
+        "profile": "balanced",
+        "answer_signature": "28c94858578af5cc6a6a7af77116bb03a10d7bf8d2fc639abc0ee2bd94ae3c21"
+      },
+      {
+        "scenario_id": "v99_contract_008",
+        "request_sha256": "32a0a9370f76feada1f78e7a30153ac899f54dd7805af90956e316424c9de5db",
+        "questions": 5,
+        "wall_ms": 268.7548000831157,
+        "engine_ms": 100.673,
+        "peak_working_set_bytes": 71864320,
+        "profile": "balanced",
+        "answer_signature": "b60208cba138c3c964f8e46fc23c42a24e576c303259cbcd296266de9649c876"
+      },
+      {
+        "scenario_id": "v99_contract_009",
+        "request_sha256": "888e011658d7a08b250b9afc011c48123cbe685f1eda611ded994afa57ccfee7",
+        "questions": 5,
+        "wall_ms": 292.40489995572716,
+        "engine_ms": 74.027,
+        "peak_working_set_bytes": 71786496,
+        "profile": "balanced",
+        "answer_signature": "0a80bf1f93f91d95523282f59ebdb518e45154e65a994ca659004ad9f02ac0af"
+      },
+      {
+        "scenario_id": "v99_contract_010",
+        "request_sha256": "2fc5c4fa12f1eaf2f83b9981066ccddffe6a38f082d4ed6f8c4d7d7953a848ce",
+        "questions": 5,
+        "wall_ms": 276.8086000578478,
+        "engine_ms": 100.311,
+        "peak_working_set_bytes": 71962624,
+        "profile": "balanced",
+        "answer_signature": "978ad169314f11e2d6672880840687a89c42676bd292fe67174dc0b293043fdd"
+      },
+      {
+        "scenario_id": "v99_contract_011",
+        "request_sha256": "1bae746576357251386667cff55bc298b02a44b0c08f47b58d0369912a60dd1c",
+        "questions": 5,
+        "wall_ms": 246.33029999677092,
+        "engine_ms": 80.672,
+        "peak_working_set_bytes": 71680000,
+        "profile": "balanced",
+        "answer_signature": "bdc9eff96f82388b1e7952c60af7e856499d69002b72ac16d9120e1e35feb476"
+      }
+    ],
+    "candidate": [
+      {
+        "scenario_id": "v99_vendor_000",
+        "request_sha256": "14e14dcc7f7a9ff9f0b665836ba705d64bc362313109023b74bc4d6cdd3f3073",
+        "questions": 5,
+        "wall_ms": 329.0053999517113,
+        "engine_ms": 102.906,
+        "peak_working_set_bytes": 73265152,
+        "profile": "balanced",
+        "answer_signature": "27bc6e8c9a6057d19db9e6bf0da661248e8ec7252397ec2ca4a02f51407af8c8"
+      },
+      {
+        "scenario_id": "v99_vendor_001",
+        "request_sha256": "9acac73e0656452a80e4cd54ff9db066dda8aa25cce68c1bab7d2c04bdc49831",
+        "questions": 5,
+        "wall_ms": 301.10060004517436,
+        "engine_ms": 98.391,
+        "peak_working_set_bytes": 73420800,
+        "profile": "balanced",
+        "answer_signature": "f71f822d594c076964fb4284fe89f1f1fc53f49c5875823dff7b3c66e8814bb0"
+      },
+      {
+        "scenario_id": "v99_vendor_002",
+        "request_sha256": "f6ff5e69769322169ba72b15a5be0f56f88c53e2205a77f42a486d143def1463",
+        "questions": 5,
+        "wall_ms": 305.60390010941774,
+        "engine_ms": 128.396,
+        "peak_working_set_bytes": 73265152,
+        "profile": "balanced",
+        "answer_signature": "a49af2a8d3d88ab9e0b0dad6e68fccfa48ec2cb55b8195f1a6da53b7190f6368"
+      },
+      {
+        "scenario_id": "v99_vendor_003",
+        "request_sha256": "fae628a9653cfedc1720c0e6eef0eaf7316cf30291df7d612a1036a8b57194d2",
+        "questions": 5,
+        "wall_ms": 318.5508999740705,
+        "engine_ms": 135.415,
+        "peak_working_set_bytes": 73252864,
+        "profile": "balanced",
+        "answer_signature": "07ad50df0cb3cd3fa77a9c89988b6d68f9e79d2c4f73a17b6c98e3b4bf5347fe"
+      },
+      {
+        "scenario_id": "v99_vendor_004",
+        "request_sha256": "b17e0d37041919e19ab731882afb96dc157ca96d489b5af2b292637ec06b6f1d",
+        "questions": 5,
+        "wall_ms": 328.99760000873357,
+        "engine_ms": 134.713,
+        "peak_working_set_bytes": 73523200,
+        "profile": "balanced",
+        "answer_signature": "fdfb01bb76410a907a787ef11c0ece722b645525d218541fceacfadff07b81cc"
+      },
+      {
+        "scenario_id": "v99_vendor_005",
+        "request_sha256": "0ace3667bdd2841b72a22f952cca94f410c1091bcf01e3125b62724e0e6df327",
+        "questions": 5,
+        "wall_ms": 322.9959000600502,
+        "engine_ms": 170.49,
+        "peak_working_set_bytes": 73306112,
+        "profile": "balanced",
+        "answer_signature": "4df774b54071de92c33674b872c21eb52e17d048f71524afe52ae9ce2df806a7"
+      },
+      {
+        "scenario_id": "v99_vendor_006",
+        "request_sha256": "b52e9d9d17e23a2179329c7d0743345b995d17f7e056a41773e0e9a64e2a87fb",
+        "questions": 5,
+        "wall_ms": 269.24399996642023,
+        "engine_ms": 119.234,
+        "peak_working_set_bytes": 73150464,
+        "profile": "balanced",
+        "answer_signature": "3f0330ca4bcbb7f51b40baa26191be70f05a9bd112d2def4c908c7a1faa64834"
+      },
+      {
+        "scenario_id": "v99_vendor_007",
+        "request_sha256": "fc4c3aff0941396c564ba0d7002598a3cdb40e939ddadc343bb64f991d0a4d53",
+        "questions": 5,
+        "wall_ms": 291.42280004452914,
+        "engine_ms": 113.618,
+        "peak_working_set_bytes": 73383936,
+        "profile": "balanced",
+        "answer_signature": "d15a6d62ffb936f4c2603261e8d2d73c0842dbe2849123e7b050a4aee9b453a0"
+      },
+      {
+        "scenario_id": "v99_vendor_008",
+        "request_sha256": "2ec51ebdb976fcd4683e87df5125d89938905e4a6b9c878e84afbc87dd764747",
+        "questions": 5,
+        "wall_ms": 321.14620006177574,
+        "engine_ms": 143.719,
+        "peak_working_set_bytes": 73195520,
+        "profile": "balanced",
+        "answer_signature": "30056961e6234b04b003dc338561a06ffdedc3bf1150f8cbb9fbed3abbb4ee80"
+      },
+      {
+        "scenario_id": "v99_vendor_009",
+        "request_sha256": "9ff8ed32bca0b179cbbd48679671be17c92900102b9cff89e18f50e9fe5996de",
+        "questions": 5,
+        "wall_ms": 282.206799951382,
+        "engine_ms": 121.315,
+        "peak_working_set_bytes": 73408512,
+        "profile": "balanced",
+        "answer_signature": "8aeebc5c0c1ee760a6df819a3e467af2c33cac0596b0ef36164367961908a497"
+      },
+      {
+        "scenario_id": "v99_vendor_010",
+        "request_sha256": "0db1f817e59c87a0846e6c1bb690f5f411d56f7d1eae5200de8462834c39e1f4",
+        "questions": 5,
+        "wall_ms": 296.84600001201034,
+        "engine_ms": 134.59,
+        "peak_working_set_bytes": 73334784,
+        "profile": "balanced",
+        "answer_signature": "006da05c126d197c9d2774bc0d5a1631d4a1c17e230738563d72d94b1ce6fa69"
+      },
+      {
+        "scenario_id": "v99_vendor_011",
+        "request_sha256": "6ddcc2d1c5256c6608cdc2649c05984683aef073923df9d92155fc3b1016712e",
+        "questions": 5,
+        "wall_ms": 307.27490002755076,
+        "engine_ms": 128.991,
+        "peak_working_set_bytes": 73273344,
+        "profile": "balanced",
+        "answer_signature": "46c8ca43e90554115752cc16f0028b90db0b4ac28168b5638df81603723d764d"
+      },
+      {
+        "scenario_id": "v99_refund_000",
+        "request_sha256": "27aea55d6c5d3b69b89e1832228a40d41a94e903bcbb1d8876984598b4e6aa5a",
+        "questions": 5,
+        "wall_ms": 279.25210003741086,
+        "engine_ms": 121.492,
+        "peak_working_set_bytes": 73129984,
+        "profile": "balanced",
+        "answer_signature": "96a62c4de37696fed6788acb0e0d033effbeabe48aa82bb4d16897aa0359b4a5"
+      },
+      {
+        "scenario_id": "v99_refund_001",
+        "request_sha256": "7c569c6b8cf9a04e131841d8ef84dc0f5638a0486155f37ccb33e026be4ebfba",
+        "questions": 5,
+        "wall_ms": 310.48850005026907,
+        "engine_ms": 129.327,
+        "peak_working_set_bytes": 73482240,
+        "profile": "balanced",
+        "answer_signature": "962ccaf61c7b11ce83bfa5c9a6e588ad4054fb2bb10d3d4dc9dfa02a582363ea"
+      },
+      {
+        "scenario_id": "v99_refund_002",
+        "request_sha256": "62d418512ddfaab9080f7228f548d330adb0221bc608cdaf83570db898836c42",
+        "questions": 5,
+        "wall_ms": 248.890700051561,
+        "engine_ms": 98.181,
+        "peak_working_set_bytes": 73125888,
+        "profile": "balanced",
+        "answer_signature": "206d54a3c22375ce8d27eec315434cb795ea6c3ae9d3e5265e4f9fa7ae9b5710"
+      },
+      {
+        "scenario_id": "v99_refund_003",
+        "request_sha256": "59005c3e624c50c207892729a83ad8f9e648092eea24c99ec8fb5be86a4681f3",
+        "questions": 5,
+        "wall_ms": 244.51899994164705,
+        "engine_ms": 92.777,
+        "peak_working_set_bytes": 73334784,
+        "profile": "balanced",
+        "answer_signature": "089a95d4cd3b55a5cb71469b70560e0d8601f7a71cc5920ed2791b41b4433a80"
+      },
+      {
+        "scenario_id": "v99_refund_004",
+        "request_sha256": "9dfe36b9f0e90e26c6c2d3bfb3640c8ed16ee9d867c956cf25cdaac17dc3c3a4",
+        "questions": 5,
+        "wall_ms": 296.23580002225935,
+        "engine_ms": 111.144,
+        "peak_working_set_bytes": 73142272,
+        "profile": "balanced",
+        "answer_signature": "27d607d549515263b77966b5db3b6e0bbf6b41f69428c28046f7e0a2ea96728f"
+      },
+      {
+        "scenario_id": "v99_refund_005",
+        "request_sha256": "a738a903246748268c7eee153119926b5ddbac96e7c7d2b7665e4d4ee4d56e8b",
+        "questions": 5,
+        "wall_ms": 259.12980001885444,
+        "engine_ms": 99.007,
+        "peak_working_set_bytes": 73256960,
+        "profile": "balanced",
+        "answer_signature": "65b1b034c8d72b55087717e08a7a7145d257bee220a616d3ec9ded93e30bf549"
+      },
+      {
+        "scenario_id": "v99_refund_006",
+        "request_sha256": "bf4cdd21320070b93ac697b071aa9d9388678988947a283c1c2f3f352afdd4de",
+        "questions": 5,
+        "wall_ms": 266.0878000315279,
+        "engine_ms": 93.299,
+        "peak_working_set_bytes": 73375744,
+        "profile": "balanced",
+        "answer_signature": "210b35a4551ca713bd25c07ab16b5c7da973997369235d6cbaa01339b2deb3a5"
+      },
+      {
+        "scenario_id": "v99_refund_007",
+        "request_sha256": "9aa2612783119cc5ffcfd835fe4fc12350c235e2901b0eeea126f9e31a833661",
+        "questions": 5,
+        "wall_ms": 244.6280000731349,
+        "engine_ms": 94.032,
+        "peak_working_set_bytes": 73138176,
+        "profile": "balanced",
+        "answer_signature": "96e5502d67dacf6133062ca835ba2ee4d4e3afc1715da12a5d47044171eff93a"
+      },
+      {
+        "scenario_id": "v99_refund_008",
+        "request_sha256": "a617f3a9c3ef7007e5fe41348188ea3d43eda40cc47c61b4389e738615aaee7b",
+        "questions": 5,
+        "wall_ms": 291.54840006958693,
+        "engine_ms": 133.5,
+        "peak_working_set_bytes": 73232384,
+        "profile": "balanced",
+        "answer_signature": "c503f5961e494926ca2c23add2906ab6abbc698a7ab967115885dcb5e0dd275b"
+      },
+      {
+        "scenario_id": "v99_refund_009",
+        "request_sha256": "f55da5b5fa1bc7b6d2b52ff1a65703d867d8dca608cc51566008f80c0f0cb320",
+        "questions": 5,
+        "wall_ms": 306.1231999890879,
+        "engine_ms": 123.739,
+        "peak_working_set_bytes": 73146368,
+        "profile": "balanced",
+        "answer_signature": "8fcef3afaeb5eac7e181b0775cc794597d61df0c82a26161cf169ece63d8cb65"
+      },
+      {
+        "scenario_id": "v99_refund_010",
+        "request_sha256": "d98b4694fc8590f93813e478e7a1c0c4859bde10d9a8d8ef6a982754df22bc50",
+        "questions": 5,
+        "wall_ms": 279.03649990912527,
+        "engine_ms": 84.884,
+        "peak_working_set_bytes": 73240576,
+        "profile": "balanced",
+        "answer_signature": "b787152f84875ac8b2ab87d6e34cf144bdf4210de56064ec3e1b40064015ed17"
+      },
+      {
+        "scenario_id": "v99_refund_011",
+        "request_sha256": "030aedde0da27feefd0784e2c220ccefac2c0df8ec1e78d3dd2bdfa0645bea8c",
+        "questions": 5,
+        "wall_ms": 293.91460004262626,
+        "engine_ms": 119.539,
+        "peak_working_set_bytes": 73338880,
+        "profile": "balanced",
+        "answer_signature": "4b8e2730a5f6316027f339332180b4d25bc39f4f7667c90fddaca70e7c4a5c85"
+      },
+      {
+        "scenario_id": "v99_pix_000",
+        "request_sha256": "18e2959d605a7645e1b570df6e36cfc6b666af913a32c766ff20a685bedaf092",
+        "questions": 5,
+        "wall_ms": 270.8884000312537,
+        "engine_ms": 111.251,
+        "peak_working_set_bytes": 73465856,
+        "profile": "balanced",
+        "answer_signature": "913c833ddc286c84498800ab0d202c709f28da2eaf3e2ca09f0df8217ae110a4"
+      },
+      {
+        "scenario_id": "v99_pix_001",
+        "request_sha256": "8a2fede9a476da49b3d7be627a8f17e55e73a370cdb56cf029962abd009fd6d7",
+        "questions": 5,
+        "wall_ms": 317.55089992657304,
+        "engine_ms": 138.192,
+        "peak_working_set_bytes": 72957952,
+        "profile": "balanced",
+        "answer_signature": "c3d7ea29f16c5d83abfff912a6104ad43d825314597147c44a85c29631ebc848"
+      },
+      {
+        "scenario_id": "v99_pix_002",
+        "request_sha256": "74fe86ca4bc59d3f48335d1c49b31ea3f798b4c4d5fe5da41c08610ef4c19391",
+        "questions": 5,
+        "wall_ms": 295.19259999506176,
+        "engine_ms": 98.515,
+        "peak_working_set_bytes": 73097216,
+        "profile": "balanced",
+        "answer_signature": "083c48419f40fdfe887cdccc85dfc07a750af8b7ecf27ef8d7aa6b6ffafe787e"
+      },
+      {
+        "scenario_id": "v99_pix_003",
+        "request_sha256": "57349bc9534fe59bee513576780c62b2958ccb8c0cc5adab5585a2888c8e16a4",
+        "questions": 5,
+        "wall_ms": 296.44209996331483,
+        "engine_ms": 95.895,
+        "peak_working_set_bytes": 73166848,
+        "profile": "balanced",
+        "answer_signature": "948b62315aee03931953b87e79a352d48759dbff9a644444c403749f18b0cc38"
+      },
+      {
+        "scenario_id": "v99_pix_004",
+        "request_sha256": "504449d54d8addca4ee30b24331915ba2f273ebd8b787d8d233a9b8abb404727",
+        "questions": 5,
+        "wall_ms": 254.53619996551424,
+        "engine_ms": 103.077,
+        "peak_working_set_bytes": 72597504,
+        "profile": "balanced",
+        "answer_signature": "770f033e307c0a1d265789abf1a5c5232c9b145032827def5798d7c3dd501f8b"
+      },
+      {
+        "scenario_id": "v99_pix_005",
+        "request_sha256": "66123339aa3db7bce9d73a1aa2fc4737d3d7460d2f5d7e1bc3842266be5279be",
+        "questions": 5,
+        "wall_ms": 301.0569999460131,
+        "engine_ms": 133.236,
+        "peak_working_set_bytes": 73011200,
+        "profile": "balanced",
+        "answer_signature": "07a6f8fb5727a6386e95a40c2f100ce24592d7ea120125135ba7d56ea9470494"
+      },
+      {
+        "scenario_id": "v99_pix_006",
+        "request_sha256": "5e6ef4aa2b8f379d9271c5cc72011c194e72b17df0145568212b520e14507869",
+        "questions": 5,
+        "wall_ms": 289.3271000357345,
+        "engine_ms": 122.959,
+        "peak_working_set_bytes": 72925184,
+        "profile": "balanced",
+        "answer_signature": "3ba0c3c48d20cdbd25aeccdecd10d2b6489dd988e2f64e7dad8a3445e6d5564d"
+      },
+      {
+        "scenario_id": "v99_pix_007",
+        "request_sha256": "8651e7c6cf30144a00aac6de198df248e4aff3159bcf10eee613b391c7e76423",
+        "questions": 5,
+        "wall_ms": 284.32079998310655,
+        "engine_ms": 115.967,
+        "peak_working_set_bytes": 72941568,
+        "profile": "balanced",
+        "answer_signature": "29d3fa470dcf2e4dede5af166a9a0c0070aa7407f8165bcc0288350f5b912b38"
+      },
+      {
+        "scenario_id": "v99_pix_008",
+        "request_sha256": "cbd105a9038f0724513f3decdd812fa686c4f698835862618a8c44030127f159",
+        "questions": 5,
+        "wall_ms": 283.86709990445524,
+        "engine_ms": 98.243,
+        "peak_working_set_bytes": 72728576,
+        "profile": "balanced",
+        "answer_signature": "d21dbdf7844acacf3c2549b08f458411c4e14cbbcd6f9d0d00368ed8c3844c32"
+      },
+      {
+        "scenario_id": "v99_pix_009",
+        "request_sha256": "d1a675a02a1582cb9f8275e6b7e2a05ae9c330150158a898e1cd6cfc4e188969",
+        "questions": 5,
+        "wall_ms": 348.1659999815747,
+        "engine_ms": 118.534,
+        "peak_working_set_bytes": 73170944,
+        "profile": "balanced",
+        "answer_signature": "f44dc0e405e1cb6e8fad99015a04e1c19c9dadffd39b232d46bb12776c0e22d7"
+      },
+      {
+        "scenario_id": "v99_pix_010",
+        "request_sha256": "107cb2ecbb35d73a2497f3a2bdd566377b4213ffb22a64c8ee383ba5d76c61da",
+        "questions": 5,
+        "wall_ms": 263.16319999750704,
+        "engine_ms": 95.082,
+        "peak_working_set_bytes": 73293824,
+        "profile": "balanced",
+        "answer_signature": "039b9c0de34ec89be3bf5ee19a0719e7a2589f680c55e2de9b50863ccf28e6a4"
+      },
+      {
+        "scenario_id": "v99_pix_011",
+        "request_sha256": "342b4649186004c34635d6e55d53afb1f4afd77eb3b84d5b64aa222ca5969160",
+        "questions": 5,
+        "wall_ms": 279.5194999780506,
+        "engine_ms": 79.2,
+        "peak_working_set_bytes": 73113600,
+        "profile": "balanced",
+        "answer_signature": "80c989c6e923928b27fd14022575c9186fa213e97dcb4e20b18dfcd991bf3fd3"
+      },
+      {
+        "scenario_id": "v99_contract_000",
+        "request_sha256": "8e820a3b5dec8c1b8dedc02b7c3caa07bca1f58e72eb3e17648a9b97a6d0509a",
+        "questions": 5,
+        "wall_ms": 285.44020000845194,
+        "engine_ms": 111.144,
+        "peak_working_set_bytes": 72986624,
+        "profile": "balanced",
+        "answer_signature": "c2c279e620488bcd066099b10a3face6a6d46188a6f3f8b1022f353412343e45"
+      },
+      {
+        "scenario_id": "v99_contract_001",
+        "request_sha256": "e49cf1ab4d5983d2863e883168b9a794900a660f3dc0a78c7ee1f42506881b80",
+        "questions": 5,
+        "wall_ms": 298.74120000749826,
+        "engine_ms": 118.41,
+        "peak_working_set_bytes": 73056256,
+        "profile": "balanced",
+        "answer_signature": "65e29b2e486030231af6d6493b3085d1e99b02669ace47827c7cf686d71e4f58"
+      },
+      {
+        "scenario_id": "v99_contract_002",
+        "request_sha256": "1d28ca66f1e170084f52325cfadb4f72023e38f57ea7a282cbf9c5c60920bb8d",
+        "questions": 5,
+        "wall_ms": 284.5145999453962,
+        "engine_ms": 93.077,
+        "peak_working_set_bytes": 73007104,
+        "profile": "balanced",
+        "answer_signature": "59f768eed7197f8d60f361113acfa37459dcc19a275b5018566c071c711b1227"
+      },
+      {
+        "scenario_id": "v99_contract_003",
+        "request_sha256": "02ba8dfa43a41f6a052418f8e6c9a5d9acba9b4b476a3df778afc3118d0aecba",
+        "questions": 5,
+        "wall_ms": 305.4575000423938,
+        "engine_ms": 71.876,
+        "peak_working_set_bytes": 72830976,
+        "profile": "balanced",
+        "answer_signature": "e76cc04b8aa580040a3cc1b5962edd6cfc6e78f034c7f59ea13b58b4b7833b5e"
+      },
+      {
+        "scenario_id": "v99_contract_004",
+        "request_sha256": "631254978a49a95278765c141465b271a3ff8512f51150b49e74a62ae11aaad6",
+        "questions": 5,
+        "wall_ms": 266.6853000409901,
+        "engine_ms": 117.51,
+        "peak_working_set_bytes": 72978432,
+        "profile": "balanced",
+        "answer_signature": "d871bb984e85646665d9a8cc7e6661502fcf8c4466f98455926bf2583767ef0a"
+      },
+      {
+        "scenario_id": "v99_contract_005",
+        "request_sha256": "c739e1ca364a7386001be31e03c116a19a64b838a43429add89bd1cc53e8f3ad",
+        "questions": 5,
+        "wall_ms": 279.8394999699667,
+        "engine_ms": 100.396,
+        "peak_working_set_bytes": 73023488,
+        "profile": "balanced",
+        "answer_signature": "1c31b3d7a5caf92d42bbebd9fbbc3cb97b6009d8e1e2d16b8cab974ca4c327dd"
+      },
+      {
+        "scenario_id": "v99_contract_006",
+        "request_sha256": "b097120fbce84202a2393d78c50ed14f52d8bddfeccbc52f924d6f21ce21aac4",
+        "questions": 5,
+        "wall_ms": 278.9688999764621,
+        "engine_ms": 86.491,
+        "peak_working_set_bytes": 73052160,
+        "profile": "balanced",
+        "answer_signature": "615916b930a39d37b3b780080c41a310b17a2e6dcd95d1b9cbdd3d65f7989731"
+      },
+      {
+        "scenario_id": "v99_contract_007",
+        "request_sha256": "a5131251f6954a207fe1949f08fc9d10f3762d3351a7ac9c63b9afcb01e0f687",
+        "questions": 5,
+        "wall_ms": 258.4080999949947,
+        "engine_ms": 87.828,
+        "peak_working_set_bytes": 72822784,
+        "profile": "balanced",
+        "answer_signature": "f7f5b7f7e29c6fee11f7cafcdf06d12d95628c7051fd9c13e10ac9c7d018ee0e"
+      },
+      {
+        "scenario_id": "v99_contract_008",
+        "request_sha256": "32a0a9370f76feada1f78e7a30153ac899f54dd7805af90956e316424c9de5db",
+        "questions": 5,
+        "wall_ms": 285.1634999969974,
+        "engine_ms": 82.402,
+        "peak_working_set_bytes": 73158656,
+        "profile": "balanced",
+        "answer_signature": "b60208cba138c3c964f8e46fc23c42a24e576c303259cbcd296266de9649c876"
+      },
+      {
+        "scenario_id": "v99_contract_009",
+        "request_sha256": "888e011658d7a08b250b9afc011c48123cbe685f1eda611ded994afa57ccfee7",
+        "questions": 5,
+        "wall_ms": 300.92619999777526,
+        "engine_ms": 78.346,
+        "peak_working_set_bytes": 72974336,
+        "profile": "balanced",
+        "answer_signature": "e87a998f07f9c37af4dba10f260b209a9f5448d06637d922f1d99c838c1c2799"
+      },
+      {
+        "scenario_id": "v99_contract_010",
+        "request_sha256": "2fc5c4fa12f1eaf2f83b9981066ccddffe6a38f082d4ed6f8c4d7d7953a848ce",
+        "questions": 5,
+        "wall_ms": 251.6477000899613,
+        "engine_ms": 78.358,
+        "peak_working_set_bytes": 72953856,
+        "profile": "balanced",
+        "answer_signature": "74eb4fc2b6a32bdcd784625580d0ac806262af76c18e7d65349b612975323a74"
+      },
+      {
+        "scenario_id": "v99_contract_011",
+        "request_sha256": "1bae746576357251386667cff55bc298b02a44b0c08f47b58d0369912a60dd1c",
+        "questions": 5,
+        "wall_ms": 299.6868999907747,
+        "engine_ms": 79.392,
+        "peak_working_set_bytes": 72773632,
+        "profile": "balanced",
+        "answer_signature": "efa1116cd3269abaf3d7036bb26f0d5e51594ce1eff7ec67efe345412d8441f1"
+      }
+    ]
+  },
+  "limitations": [
+    "Single sequential request per scenario per model; no concurrent load, HTTP transport, or sustained warm-cache test.",
+    "Engine time is reported by evaluate_decisions; wall time includes process launch, artifact decode, research re-encoding and output. Polling adds up to approximately one polling interval.",
+    "Windows peak working set is sampled while the process is alive; an unsampled later peak may be missed. This is CLI process memory, not minimal server RSS.",
+    "No independent qualification or calibration. Both models are loaded through the read-only research CLI."
+  ]
+}

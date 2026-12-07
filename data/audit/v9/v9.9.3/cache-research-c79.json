@@ -1,0 +1,50 @@
+{
+  "development_only": true,
+  "formal_qualification": false,
+  "promotion_eligible": false,
+  "source_snapshot_sha256": "c06688ed676a384043eb7e7ffaaa689d2f2fc4ff8a77c61a513022655f9649e5",
+  "base_sha256": "5dd2ca84c7b233aa6578b025c9259869f7e79391ce3236106a07fc9e56e261c8",
+  "striped_comparison": {
+    "path": "data/audit/v9/v9.9.3/cold-cache-comparison-c79.json",
+    "sha256": "ebdc3d4e27bafbc360a1a62a346e2edb9eeaac64d6092cdc7a8aa1b8458635be"
+  },
+  "exact_key_comparison": {
+    "path": "data/audit/v9/v9.9.3/cold-cache-exact-key-c79.json",
+    "sha256": "2ec475cd70fed0cdbb7ccae52d9915f0a8dd6cf39d3b358fabb748105032985c"
+  },
+  "benchmark_source_difference": "Final code gates exact-key prototype under opt-in research-cache-singleflight feature; measured binaries predate feature gate. No algorithm change in enabled path.",
+  "checks": {
+    "models_no_default": 235,
+    "models_research_cache_singleflight": 258,
+    "python": 171,
+    "new_rust_tests": 2,
+    "strict_clippy": true,
+    "fmt": true,
+    "diff_check": true
+  },
+  "modified_sources": [
+    {
+      "path": "crates/alr-models/Cargo.toml",
+      "sha256": "3aa1370789642e04b61ae34d8d8ef1777305b3ca0f15f00fb62ecc0b0886b61b"
+    },
+    {
+      "path": "crates/alr-models/src/semantic_v95.rs",
+      "sha256": "31ada0436ac5d802355d55a1ce9619ea57f5bce8a9f65f56e93b59e2e769bc8b"
+    },
+    {
+      "path": "crates/alr-models/examples/cold_cache_c79.rs",
+      "sha256": "ca40d94ab0920f84be4e735d15c10eba254ec42d34f4780e8f1d8fa80c0fd30a"
+    },
+    {
+      "path": "scripts/v9_9_3_compare_cold_cache_c79.py",
+      "sha256": "30399ee9e9350c3c58ae28b64d40b868ec0684b0a0dc1ec59ed401c4f42305ea"
+    }
+  ],
+  "decision": "RETAIN_C79_EXACT_KEY_SINGLEFLIGHT_RESEARCH_ONLY_KEEP_DEFAULT_RUNTIME_AND_FROZEN_MODEL",
+  "limitations": [
+    "Both variants reduce duplicate encodes but regress some distinct-key latency; no universal latency improvement.",
+    "Research profile, fixed authored texts, synchronized bursts on one Windows host, thread creation and digest verification included in batch latency.",
+    "256 pending distinct keys, capacity fallback permits duplicate uncached computation for new keys; cache eviction/oversize and concurrent invalidation may also require re-encoding.",
+    "No production HTTP, full workspace rerun, new FFN microbenchmark or qualification. D06/D07 and publisher approval pending."
+  ]
+}

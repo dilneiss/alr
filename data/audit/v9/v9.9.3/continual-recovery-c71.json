@@ -1,0 +1,78 @@
+{
+  "base_sha256": "5dd2ca84c7b233aa6578b025c9259869f7e79391ce3236106a07fc9e56e261c8",
+  "checks": {
+    "cargo_fmt_check": true,
+    "continual_model_unit_suite": {
+      "passed": 4,
+      "total": 4
+    },
+    "continual_security_suite": {
+      "passed": 6,
+      "total": 6
+    },
+    "expanded_interrupted_promotion_recovery_scenarios": 2,
+    "git_diff_check": true,
+    "new_integration_scenarios": 2,
+    "new_integration_tests": {
+      "passed": 1,
+      "total": 1
+    },
+    "python_v9_9_3": {
+      "passed": 162,
+      "total": 162
+    },
+    "restore_consistency_suite": {
+      "passed": 13,
+      "total": 13
+    },
+    "strict_targeted_clippy": true
+  },
+  "decision": "RETAIN_C71_CONTINUAL_RECOVERY_HARDENING_KEEP_ORIGINAL_FROZEN_MODEL",
+  "development_only": true,
+  "fixes": [
+    "Verify active continual evidence, encoder, dataset, current policy and capability grant at startup; quarantine stale evidence.",
+    "Stage domain revocation, include prior active bank, record revocation intents and authority tombstones before local publish; quarantine on commit failure.",
+    "REST reconciliation retains artifact serving quarantine through recovery callback, discards active/previous/staged continual banks, merges revoked IDs/digests, preserves observations and advances generation beyond authority floor; commit authority and local state before releasing artifact service.",
+    "Propagate authority reconciliation write failures; retain pending markers until checkpoint persistence succeeds."
+  ],
+  "formal_qualification": false,
+  "limitations": [
+    "No fully atomic cross-file transaction; partial authority append/ledger divergence and failure before durable intent require additional failure injection and reconciliation audit.",
+    "REST recovery intentionally discards all continual banks, including previously valid staged candidates; fresh compile and validation required. Direct lower-level artifact-only reconciliation API does not perform full service cleanup.",
+    "Recovery keeps artifact serving quarantine, not a proof of atomic visibility across every skill/knowledge API.",
+    "Sequence floor includes known revoked IDs, not all historical unrevoked IDs. Dynamic dataset trust anti-rollback and failed artifact revalidation end-to-end tests remain pending.",
+    "No continuous dataset freshness checks during inference. Targeted Windows suites only; full workspace, Linux/release performance, independent D06/D07 and 32-gate qualification pending. Publisher approval still missing."
+  ],
+  "modified_sources": [
+    {
+      "path": "crates/alr-models/src/continual_semantic.rs",
+      "sha256": "1040a8471bbac297fe0a7c7edf40e9a68d0e047c660c90247a863065bdea06b2"
+    },
+    {
+      "path": "crates/alr-serving/src/artifacts.rs",
+      "sha256": "51a2a2faa773f15c860de4b84e1f8b4a2eb7ae1cf8c770711a0a2133c4e57e91"
+    },
+    {
+      "path": "crates/alr-serving/src/learning.rs",
+      "sha256": "22c7c0f60bbb67728a4a080e1196d818858f7341089fc81fd2c60f6ae7dce7ec"
+    },
+    {
+      "path": "crates/alr-serving/src/server.rs",
+      "sha256": "66ee0c0afba5926cc0770cb7f35efac808d0ecabaf7c0f0cb1817b4139bdd6f4"
+    },
+    {
+      "path": "crates/alr-serving/src/rest.rs",
+      "sha256": "28efff9d6fca9abd2e175db6bbe3556669516f929ccc71bd5c04259e611643ad"
+    },
+    {
+      "path": "crates/alr-serving/src/revocation.rs",
+      "sha256": "c1a98146eb9643c05d81d4492f953c211e2975a6de5394c63f28103724c489d7"
+    },
+    {
+      "path": "crates/alr-serving/tests/v9_8_continual_security_tests.rs",
+      "sha256": "0ce3629bc8b6f0aa7089b17275b15558a5ea27492f7f391c0d134c206572ea20"
+    }
+  ],
+  "promotion_eligible": false,
+  "source_snapshot_sha256": "ec4d7b22751882abe7da0d24387373968594c5e17a947c03780eaa260af3f9c9"
+}

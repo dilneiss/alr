@@ -1,0 +1,216 @@
+{
+  "development_only": true,
+  "formal_qualification": false,
+  "promotion_eligible": false,
+  "source_snapshot_sha256": "524b69875ca470f370e715ab835ca34cf02775c6cd98d3de7338e2170640ca55",
+  "base_sha256": "5dd2ca84c7b233aa6578b025c9259869f7e79391ce3236106a07fc9e56e261c8",
+  "binary_sha256": "02fdac6243c0b0b20a32240b7c024a9827061af2fc4b00046d72924258eb520e",
+  "modes": {
+    "f32": {
+      "raw": {
+        "base_sha256": "5dd2ca84c7b233aa6578b025c9259869f7e79391ce3236106a07fc9e56e261c8",
+        "development_only": true,
+        "formal_qualification": false,
+        "mode": "f32",
+        "promotion_eligible": false,
+        "rows": [
+          {
+            "cache_entries": 4,
+            "cache_hits": 10000,
+            "cache_misses": 4,
+            "cold_cache_ns": [
+              1918200.0,
+              2137800.0,
+              2544800.0,
+              1847900.0
+            ],
+            "content_identity": "78ee249c713e48236894b77bff64e1a0d879d9a82b6155f434d6093a61e62fdb",
+            "encoder_first_ns": 11100.0,
+            "encoder_identity": "2d6630b43e1aa5c7070cb9e7caef89d0f4ff63e776ad5f970ef6ac7f1308cab8",
+            "encoder_warm_ns_per_call": 3836.81,
+            "identity_cold_ns": 12612800.0,
+            "identity_warm_ns_per_call": 1.95,
+            "load_ns": 17944500.0,
+            "output_digests": [
+              "5c667e213a6f0038ce8a8a2d91dffb24926200faf605495b353543f73bd60e81",
+              "cce495700eea14b2ffce740d8bbd7c76d0d2ce30ddcd574c3a0e66fc2d91e8f4",
+              "04f25259d280bd6d3102564e5111e3c6b8d7de6112d8b97867906f17240a921f",
+              "6467e3af1ca3087661988d471f4a20248bcc97f348cd943e094abdf2849ac9c3"
+            ],
+            "runtime_init_ns": 17689300.0,
+            "warm_cache_ns_per_call": 765.69
+          },
+          {
+            "cache_entries": 4,
+            "cache_hits": 10000,
+            "cache_misses": 4,
+            "cold_cache_ns": [
+              1330400.0,
+              2089199.9999999998,
+              1997900.0,
+              1957400.0000000002
+            ],
+            "content_identity": "78ee249c713e48236894b77bff64e1a0d879d9a82b6155f434d6093a61e62fdb",
+            "encoder_first_ns": 10800.0,
+            "encoder_identity": "2d6630b43e1aa5c7070cb9e7caef89d0f4ff63e776ad5f970ef6ac7f1308cab8",
+            "encoder_warm_ns_per_call": 4962.51,
+            "identity_cold_ns": 13722700.0,
+            "identity_warm_ns_per_call": 2.06,
+            "load_ns": 19462000.0,
+            "output_digests": [
+              "5c667e213a6f0038ce8a8a2d91dffb24926200faf605495b353543f73bd60e81",
+              "cce495700eea14b2ffce740d8bbd7c76d0d2ce30ddcd574c3a0e66fc2d91e8f4",
+              "04f25259d280bd6d3102564e5111e3c6b8d7de6112d8b97867906f17240a921f",
+              "6467e3af1ca3087661988d471f4a20248bcc97f348cd943e094abdf2849ac9c3"
+            ],
+            "runtime_init_ns": 19591700.0,
+            "warm_cache_ns_per_call": 880.92
+          },
+          {
+            "cache_entries": 4,
+            "cache_hits": 10000,
+            "cache_misses": 4,
+            "cold_cache_ns": [
+              2187700.0,
+              2122100.0,
+              1684700.0,
+              1733400.0
+            ],
+            "content_identity": "78ee249c713e48236894b77bff64e1a0d879d9a82b6155f434d6093a61e62fdb",
+            "encoder_first_ns": 12700.0,
+            "encoder_identity": "2d6630b43e1aa5c7070cb9e7caef89d0f4ff63e776ad5f970ef6ac7f1308cab8",
+            "encoder_warm_ns_per_call": 4054.6,
+            "identity_cold_ns": 12874300.0,
+            "identity_warm_ns_per_call": 1.99,
+            "load_ns": 19648200.0,
+            "output_digests": [
+              "5c667e213a6f0038ce8a8a2d91dffb24926200faf605495b353543f73bd60e81",
+              "cce495700eea14b2ffce740d8bbd7c76d0d2ce30ddcd574c3a0e66fc2d91e8f4",
+              "04f25259d280bd6d3102564e5111e3c6b8d7de6112d8b97867906f17240a921f",
+              "6467e3af1ca3087661988d471f4a20248bcc97f348cd943e094abdf2849ac9c3"
+            ],
+            "runtime_init_ns": 19836600.0,
+            "warm_cache_ns_per_call": 732.8
+          }
+        ],
+        "source_snapshot": "524b69875ca470f370e715ab835ca34cf02775c6cd98d3de7338e2170640ca55"
+      },
+      "median": {
+        "load_ns": 19462000.0,
+        "identity_cold_ns": 12874300.0,
+        "identity_warm_ns_per_call": 1.99,
+        "encoder_first_ns": 11100.0,
+        "encoder_warm_ns_per_call": 4054.6,
+        "runtime_init_ns": 19591700.0,
+        "warm_cache_ns_per_call": 765.69,
+        "cold_cache_median_ns": 1977650.0
+      }
+    },
+    "int8": {
+      "raw": {
+        "base_sha256": "5dd2ca84c7b233aa6578b025c9259869f7e79391ce3236106a07fc9e56e261c8",
+        "development_only": true,
+        "formal_qualification": false,
+        "mode": "int8",
+        "promotion_eligible": false,
+        "rows": [
+          {
+            "cache_entries": 4,
+            "cache_hits": 10000,
+            "cache_misses": 4,
+            "cold_cache_ns": [
+              2342600.0,
+              2412500.0,
+              2514900.0,
+              2334100.0
+            ],
+            "content_identity": "78ee249c713e48236894b77bff64e1a0d879d9a82b6155f434d6093a61e62fdb",
+            "encoder_first_ns": 12400.0,
+            "encoder_identity": "fcb74421764015e199e3c8b88730c34afee2c6cc77ceccd04c7aced7d74e786b",
+            "encoder_warm_ns_per_call": 4116.59,
+            "identity_cold_ns": 13810700.0,
+            "identity_warm_ns_per_call": 2.12,
+            "load_ns": 19416500.0,
+            "output_digests": [
+              "cbe6141e3e4cae242442edfb5dcb6e058d532ed9fce93bc9f023d368887a00c4",
+              "bf4a05b109c3a7043e36380040818e629255fb1e12abd5839634772dffe61e9b",
+              "eaa81eff58c45ed74c362bd7e152c1820f14cdad4b8fc250df8d80315e922459",
+              "ec9ce1a2ccd9ca6cd0e6aeb51b8196722bfcee83bfd093198851c5d2c58e6a39"
+            ],
+            "runtime_init_ns": 22858200.0,
+            "warm_cache_ns_per_call": 723.5
+          },
+          {
+            "cache_entries": 4,
+            "cache_hits": 10000,
+            "cache_misses": 4,
+            "cold_cache_ns": [
+              1963100.0000000002,
+              2479800.0,
+              2553700.0,
+              2232700.0
+            ],
+            "content_identity": "78ee249c713e48236894b77bff64e1a0d879d9a82b6155f434d6093a61e62fdb",
+            "encoder_first_ns": 12300.0,
+            "encoder_identity": "fcb74421764015e199e3c8b88730c34afee2c6cc77ceccd04c7aced7d74e786b",
+            "encoder_warm_ns_per_call": 4444.5,
+            "identity_cold_ns": 15510400.0,
+            "identity_warm_ns_per_call": 2.19,
+            "load_ns": 20250300.0,
+            "output_digests": [
+              "cbe6141e3e4cae242442edfb5dcb6e058d532ed9fce93bc9f023d368887a00c4",
+              "bf4a05b109c3a7043e36380040818e629255fb1e12abd5839634772dffe61e9b",
+              "eaa81eff58c45ed74c362bd7e152c1820f14cdad4b8fc250df8d80315e922459",
+              "ec9ce1a2ccd9ca6cd0e6aeb51b8196722bfcee83bfd093198851c5d2c58e6a39"
+            ],
+            "runtime_init_ns": 18958400.0,
+            "warm_cache_ns_per_call": 803.27
+          },
+          {
+            "cache_entries": 4,
+            "cache_hits": 10000,
+            "cache_misses": 4,
+            "cold_cache_ns": [
+              2073199.9999999998,
+              2416700.0,
+              2787700.0,
+              2255700.0
+            ],
+            "content_identity": "78ee249c713e48236894b77bff64e1a0d879d9a82b6155f434d6093a61e62fdb",
+            "encoder_first_ns": 12600.0,
+            "encoder_identity": "fcb74421764015e199e3c8b88730c34afee2c6cc77ceccd04c7aced7d74e786b",
+            "encoder_warm_ns_per_call": 4815.81,
+            "identity_cold_ns": 13711900.0,
+            "identity_warm_ns_per_call": 8.18,
+            "load_ns": 20597300.0,
+            "output_digests": [
+              "cbe6141e3e4cae242442edfb5dcb6e058d532ed9fce93bc9f023d368887a00c4",
+              "bf4a05b109c3a7043e36380040818e629255fb1e12abd5839634772dffe61e9b",
+              "eaa81eff58c45ed74c362bd7e152c1820f14cdad4b8fc250df8d80315e922459",
+              "ec9ce1a2ccd9ca6cd0e6aeb51b8196722bfcee83bfd093198851c5d2c58e6a39"
+            ],
+            "runtime_init_ns": 17803800.0,
+            "warm_cache_ns_per_call": 710.21
+          }
+        ],
+        "source_snapshot": "524b69875ca470f370e715ab835ca34cf02775c6cd98d3de7338e2170640ca55"
+      },
+      "median": {
+        "load_ns": 20250300.0,
+        "identity_cold_ns": 13810700.0,
+        "identity_warm_ns_per_call": 2.19,
+        "encoder_first_ns": 12400.0,
+        "encoder_warm_ns_per_call": 4444.5,
+        "runtime_init_ns": 18958400.0,
+        "warm_cache_ns_per_call": 723.5,
+        "cold_cache_median_ns": 2377550.0
+      }
+    }
+  },
+  "limitations": [
+    "Three independent loads per precision; four authored inputs; sequential offline probe.",
+    "Cold cache timings exclude runtime and identity initialization, measured separately.",
+    "Same-binary fresh/cached parity only; no pre-C89 output comparison or HTTP qualification.",
+    "Run with research profile; not a production latency claim."
+  ]
+}

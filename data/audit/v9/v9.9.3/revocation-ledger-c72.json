@@ -1,0 +1,68 @@
+{
+  "base_sha256": "5dd2ca84c7b233aa6578b025c9259869f7e79391ce3236106a07fc9e56e261c8",
+  "checks": {
+    "capability_governance_suite": {
+      "passed": 4,
+      "total": 4
+    },
+    "cargo_fmt_check": true,
+    "continual_model_unit_suite": {
+      "passed": 5,
+      "total": 5
+    },
+    "continual_security_suite": {
+      "passed": 6,
+      "total": 6
+    },
+    "expanded_malformed_intent_integration": true,
+    "git_diff_check": true,
+    "new_continual_unit_tests": 1,
+    "new_revocation_unit_tests": 5,
+    "python_v9_9_3": {
+      "passed": 162,
+      "total": 162
+    },
+    "restore_consistency_suite": {
+      "passed": 13,
+      "total": 13
+    },
+    "revocation_unit_suite": {
+      "passed": 6,
+      "total": 6
+    },
+    "strict_serving_library_and_tests_clippy": true
+  },
+  "decision": "RETAIN_C72_REVOCATION_LEDGER_HARDENING_KEEP_ORIGINAL_FROZEN_MODEL",
+  "development_only": true,
+  "fixes": [
+    "Re-read local and independent ledgers during reconciliation; preserve complete verified prefix-compatible tails, replay revocation entries and retain tombstones from authenticated checkpoint snapshots.",
+    "Refuse divergent histories and missing checkpoint prefixes without overwriting histories. Exact sequence/tip and checkpoint revocation coverage checked at startup.",
+    "Recover valid pending intent as ledger entry, including scoped capability revocation; refuse malformed intent and prevent overwriting an outstanding intent. Retain markers until successful recovery.",
+    "Preserve local history when only the checkpoint is missing; direct revocation and reconciliation failures leave guard quarantined. Checked sequence/generation arithmetic.",
+    "Bound ledger/checkpoint reads to 64 MiB, pending intent to 1 MiB, reconciled ledger rewrite to 64 MiB; bound continual snapshot read/write to 64 MiB and verify tenant/domain/generation of active and previous banks. Checked continual sequence increments."
+  ],
+  "formal_qualification": false,
+  "limitations": [
+    "Incompatible valid forks and malformed ledger/intent require explicit operator repair; no automatic rechain or invented missing revocations. Legacy checkpoint sequence gaps require operator repair.",
+    "Hash chains are tamper-evident, not individual signed event authentication. Local pending intent and filesystem ownership remain trusted; independent authority and checkpoint HMAC needed for backup anti-rollback.",
+    "No distributed writer lock or cross-file atomic transaction. Live concurrent authority writers are not supported; partial malformed appends require repair. Normal append/checkpoint write size caps and cold-start write failure handling remain to be audited.",
+    "Continual snapshot validation does not yet fully validate every staged candidate/observation or prevent all historical identity replay; serialization can allocate before cap.",
+    "No full workspace, Linux/release benchmarks, independent D06/D07 or 32-gate qualification. Dynamic dataset trust anti-rollback and failed artifact revalidation end-to-end remain pending; publisher approvals absent."
+  ],
+  "modified_sources": [
+    {
+      "path": "crates/alr-serving/src/revocation.rs",
+      "sha256": "1ce6cb48a898ea7562335847b2100455ab5e97fa860467309bc431723925aac6"
+    },
+    {
+      "path": "crates/alr-models/src/continual_semantic.rs",
+      "sha256": "4b9288cf550c2281f37a3bd8afdd8ab78e388b2ccea503b5a23bbb49f6114ac2"
+    },
+    {
+      "path": "crates/alr-serving/tests/v8_9_restore_and_consistency_tests.rs",
+      "sha256": "d371410aebe417f5f68ec34c42befb099b4408f7dba82609935b29f7269ac18e"
+    }
+  ],
+  "promotion_eligible": false,
+  "source_snapshot_sha256": "b93ed01e7e51fb02ec3d69f90368c943e8aece81db59483679df352c487670c9"
+}

@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "development_only": true,
+  "formal_qualification": false,
+  "base_sha256": "5dd2ca84c7b233aa6578b025c9259869f7e79391ce3236106a07fc9e56e261c8",
+  "donor_sha256": "bb3e2d5f061f59bd6ad87e710f7c442e4483e75ace490901000856d764ca76c0",
+  "candidate_sha256": "0c97b69887420dfa8f7c68ea4e60c3a024e40be39159d03206e3d0435a172988",
+  "artifact": "data/models/v9_9_3/v99_3_retention_factual_specialist_seed104.alrsr1",
+  "base_bytes": 9670857,
+  "artifact_bytes": 9811629,
+  "container_version": 2,
+  "legacy_section_rejection_marker": true,
+  "legacy_weights_and_operating_points_preserved": true
+}

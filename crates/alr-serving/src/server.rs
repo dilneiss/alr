@@ -3,7 +3,7 @@
 use crate::config::ServeConfig;
 use crate::decision::DecisionRuntime;
 use crate::knowledge::KnowledgeService;
-use crate::security::HttpSecurityConfig;
+use crate::security::{HttpSecurityConfig, HttpSecurityState};
 use anyhow::{Context, Result};
 use serde_json::json;
 use std::future::IntoFuture;
@@ -26,7 +26,8 @@ pub struct AppState {
     pub teacher: Arc<crate::teacher::TeacherService>,
     pub learning: Arc<crate::learning::LearningService>,
     pub cascade: Arc<crate::cascade::CascadeService>,
-    pub limits: HttpSecurityConfig,
+    /// One transport admission domain per AppState, shared by all routers.
+    transport: HttpSecurityState,
     /// Semantic bounds for caller-supplied dynamic criteria (V8.8).
     pub input_limits: crate::limits::InputLimits,
     /// Fixed-cardinality HTTP diagnostics (V8.8).
@@ -139,6 +140,7 @@ impl AppState {
             continual_store.has_persisted_state(),
             &continual_store.active_adapters_summary(),
         );
+        learning.verify_active_continual_startup();
         artifacts.sync_quarantine_state();
         let cascade = Arc::new(
             crate::cascade::CascadeService::new(
@@ -151,6 +153,8 @@ impl AppState {
             .with_learning(learning.clone(), config.learning.domain.clone()),
         );
         let limits = HttpSecurityConfig::from_serve_config(&config);
+        let http = Arc::new(crate::metrics::HttpMetrics::new());
+        let transport = HttpSecurityState::new(limits).with_metrics(http.clone());
         let input_limits = crate::limits::InputLimits::from_env();
         let auth = crate::auth::Auth::new(&config);
         Ok(Self {
@@ -163,15 +167,24 @@ impl AppState {
             teacher,
             learning,
             cascade,
-            limits,
+            transport,
             input_limits,
-            http: Arc::new(crate::metrics::HttpMetrics::new()),
+            http,
             started: Instant::now(),
             requests: AtomicU64::new(0),
             ready: AtomicBool::new(false),
             shutting_down: AtomicBool::new(false),
             writer_locks,
         })
+    }
+
+    /// Immutable effective limits for this admission domain.
+    pub fn limits(&self) -> &HttpSecurityConfig {
+        &self.transport.config
+    }
+
+    pub(crate) fn transport(&self) -> HttpSecurityState {
+        self.transport.clone()
     }
 
     /// Load the persisted knowledge of the default domain and mark the process
@@ -290,6 +303,7 @@ impl AppState {
                         .learning
                         .continual_semantic()
                         .active_bank_snapshot(domain, &enc_dig)
+                        .filter(|(bank, _)| bank.task_profile == task_profile)
                     {
                         if let Some(reason) = self
                             .artifacts
@@ -312,12 +326,7 @@ impl AppState {
                             .iter()
                             .map(|c| (c.label.clone(), c.description.clone()))
                             .collect();
-                        let out = self.learning.continual_semantic().score_with_bank(
-                            model,
-                            Some(&bank),
-                            text,
-                            &pairs,
-                        );
+                        let out = self.learning.continual_semantic().score_governed_bank(model, &bank, text, &pairs);
                         if strong
                             && self.learning.continual_semantic().store_generation() != snap_cgen
                         {

@@ -32,11 +32,13 @@ use crate::simd::{
     matvec_i8_f32_add, scale_i8_add_f32,
 };
 use anyhow::{bail, Result};
+#[cfg(feature = "research-cache-singleflight")]
+use parking_lot::Mutex;
 use parking_lot::RwLock;
 use serde::{Deserialize, Deserializer, Serialize, Serializer};
 use sha2::{Digest, Sha256};
 use std::collections::{HashMap, VecDeque};
-use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::Arc;
 use std::time::Instant;
 
@@ -350,6 +352,20 @@ fn gelu_tanh(x: f32) -> f32 {
     0.5 * x * (1.0 + (SQRT_2_OVER_PI * (x + 0.044715 * x * x * x)).tanh())
 }
 
+/// Research-only exact saturation hypothesis. The finite guard preserves
+/// nonfinite reference behavior; negative saturation must return signed zero.
+#[cfg(feature = "research-diagnostics")]
+#[inline]
+fn gelu_saturation_c81(x: f32) -> f32 {
+    if x.is_finite() && x >= 5.5 {
+        x
+    } else if x.is_finite() && x <= -5.5 {
+        -0.0
+    } else {
+        gelu_tanh(x)
+    }
+}
+
 #[inline]
 fn layer_norm_inplace(v: &mut [f32], gamma: &[f32], beta: &[f32]) {
     let n = v.len() as f32;
@@ -445,6 +461,23 @@ impl GruLayerWeightsV95 {
             || self.ff_b2.len() != model_dim
         {
             bail!("layer{idx} FFN dimensions mismatch");
+        }
+        for (name, values) in [
+            ("b_ih_f", &self.b_ih_f),
+            ("b_hh_f", &self.b_hh_f),
+            ("b_ih_b", &self.b_ih_b),
+            ("b_hh_b", &self.b_hh_b),
+            ("proj_o_b", &self.proj_o_b),
+            ("ln_gru_g", &self.ln_gru_g),
+            ("ln_gru_b", &self.ln_gru_b),
+            ("ff_b1", &self.ff_b1),
+            ("ff_b2", &self.ff_b2),
+            ("ln_ff_g", &self.ln_ff_g),
+            ("ln_ff_b", &self.ln_ff_b),
+        ] {
+            if values.iter().any(|v| !v.is_finite()) {
+                bail!("layer{idx}.{name}: non-finite parameter");
+            }
         }
         Ok(())
     }
@@ -564,6 +597,122 @@ impl NoulCrossSpecV96 {
     }
 }
 
+/// Optional factual-only relation specialist. The legacy relation trunk and
+/// heads remain frozen for Score and the Choice acceptance features.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct FactualRelationSpec {
+    pub cross: NoulCrossSpecV96,
+    pub w_nli: [Vec<f32>; 3],
+    pub b_nli: [f32; 3],
+}
+
+impl FactualRelationSpec {
+    fn validate(&self, dim: usize, dx: usize, hx: usize, hidden: usize) -> Result<()> {
+        self.cross.validate(dim, dx, hx, hidden)?;
+        if self
+            .w_nli
+            .iter()
+            .any(|row| row.len() != hidden || row.iter().any(|v| !v.is_finite()))
+            || self.b_nli.iter().any(|v| !v.is_finite())
+        {
+            bail!("factual relation head dims or values invalid");
+        }
+        Ok(())
+    }
+
+    fn weight_bytes(&self) -> usize {
+        self.cross.weight_bytes()
+            + (self.w_nli.iter().map(Vec::len).sum::<usize>() + 3) * std::mem::size_of::<f32>()
+    }
+}
+
+/// Optional Choice-only retrieval projection. Acceptance cosine features and
+/// factual/ordinal representations continue to use the original projection.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ChoiceProjectionSpec {
+    pub projection: QMatV95,
+    pub bias: Vec<f32>,
+}
+
+impl ChoiceProjectionSpec {
+    fn validate(&self, dim: usize) -> Result<()> {
+        self.projection.validate("choice_projection")?;
+        if self.projection.rows != V95_SENT_DIM
+            || self.projection.cols != dim
+            || self.bias.len() != V95_SENT_DIM
+            || self.bias.iter().any(|x| !x.is_finite())
+        {
+            bail!("choice projection dimensions or values invalid");
+        }
+        Ok(())
+    }
+    fn weight_bytes(&self) -> usize {
+        self.projection.weight_bytes() + self.bias.len() * std::mem::size_of::<f32>()
+    }
+}
+
+/// Choice-only residual applicability head over frozen pair evidence. It never
+/// replaces the relation/Score heads or the acceptance operating point.
+pub const CHOICE_APP_FEATURES: usize = 41;
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ChoiceApplicabilitySpec {
+    pub hidden_weights: Vec<Vec<f32>>,
+    pub hidden_bias: Vec<f32>,
+    pub output_weights: Vec<f32>,
+    pub output_bias: f32,
+}
+
+impl ChoiceApplicabilitySpec {
+    fn validate(&self) -> Result<()> {
+        let n = self.hidden_weights.len();
+        if !(1..=64).contains(&n)
+            || self.hidden_bias.len() != n
+            || self.output_weights.len() != n
+            || self
+                .hidden_weights
+                .iter()
+                .any(|r| r.len() != CHOICE_APP_FEATURES)
+            || self
+                .hidden_weights
+                .iter()
+                .flatten()
+                .chain(&self.hidden_bias)
+                .chain(&self.output_weights)
+                .chain(std::iter::once(&self.output_bias))
+                .any(|x| !x.is_finite() || x.abs() > 64.0)
+        {
+            bail!("choice applicability head dimensions or values invalid");
+        }
+        Ok(())
+    }
+
+    fn weight_bytes(&self) -> usize {
+        (self.hidden_weights.iter().map(Vec::len).sum::<usize>()
+            + self.hidden_bias.len()
+            + self.output_weights.len()
+            + 1)
+            * std::mem::size_of::<f32>()
+    }
+
+    fn logit(&self, features: &[f32; CHOICE_APP_FEATURES], legacy: f64) -> f64 {
+        let mut residual = self.output_bias;
+        for ((row, bias), weight) in self
+            .hidden_weights
+            .iter()
+            .zip(&self.hidden_bias)
+            .zip(&self.output_weights)
+        {
+            residual += weight * (dot_f32(row, features) + bias).max(0.0);
+        }
+        if residual.is_finite() && legacy.is_finite() {
+            legacy + f64::from(residual.clamp(-12.0, 12.0))
+        } else {
+            -32.0
+        }
+    }
+}
+
 /// Optional V9.6 extensions preserved backward-compatibly inside `SemanticV95Spec`:
 /// - `sent_mean`: 384-d train-corpus mean vector subtracted to remove E5 anisotropy in cosine checks.
 /// - `w_pair_app` / `b_pair_app`: dedicated ESIM cross-attention binary pair-applicability head.
@@ -584,6 +733,12 @@ pub struct V96ExtensionsSpec {
     pub platt_b_v96: f64,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub noul_cross: Option<NoulCrossSpecV96>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub factual_relation: Option<FactualRelationSpec>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub choice_projection: Option<ChoiceProjectionSpec>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub choice_applicability: Option<ChoiceApplicabilitySpec>,
 }
 
 impl V96ExtensionsSpec {
@@ -617,6 +772,18 @@ impl V96ExtensionsSpec {
         if let Some(nc) = &self.noul_cross {
             nc.validate(model_dim, cross_dim, esim_hidden, cross_hidden)?;
         }
+        if let Some(factual) = &self.factual_relation {
+            if self.noul_cross.is_none() {
+                bail!("factual specialist requires the legacy relation branch");
+            }
+            factual.validate(model_dim, cross_dim, esim_hidden, cross_hidden)?;
+        }
+        if let Some(choice) = &self.choice_projection {
+            choice.validate(model_dim)?;
+        }
+        if let Some(app) = &self.choice_applicability {
+            app.validate()?;
+        }
         Ok(())
     }
 
@@ -627,6 +794,18 @@ impl V96ExtensionsSpec {
                 .noul_cross
                 .as_ref()
                 .map_or(0, NoulCrossSpecV96::weight_bytes)
+            + self
+                .factual_relation
+                .as_ref()
+                .map_or(0, FactualRelationSpec::weight_bytes)
+            + self
+                .choice_projection
+                .as_ref()
+                .map_or(0, ChoiceProjectionSpec::weight_bytes)
+            + self
+                .choice_applicability
+                .as_ref()
+                .map_or(0, ChoiceApplicabilitySpec::weight_bytes)
     }
 
     /// Compute cosine similarity after subtracting the train-corpus mean cone `sent_mean`.
@@ -656,8 +835,8 @@ impl V96ExtensionsSpec {
     }
 }
 
-#[derive(Debug, Serialize, Deserialize)]
-pub struct SemanticV95Spec {
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct SemanticV95Data {
     pub schema: u32,
     pub model_tag: String,
     pub dim: usize,
@@ -702,62 +881,45 @@ pub struct SemanticV95Spec {
     pub score_head: ScoreHeadV95,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub v96: Option<V96ExtensionsSpec>,
+}
+
+/// Owns serialized weights and their derived runtime. Mutable access invalidates
+/// the runtime even when the spec is detached from a SemanticCompilerModel.
+#[derive(Debug, Serialize, Deserialize)]
+#[serde(transparent)]
+pub struct SemanticV95Spec {
+    data: SemanticV95Data,
     #[serde(skip)]
     runtime_cache: Arc<RwLock<Option<Arc<UnigramRuntimeV95>>>>,
     #[serde(skip)]
     runtime_memory_mode: Arc<RwLock<SemanticRuntimeMemoryMode>>,
+    #[serde(skip)]
+    runtime_mode_pinned: AtomicBool,
+}
+
+impl std::ops::Deref for SemanticV95Spec {
+    type Target = SemanticV95Data;
+
+    fn deref(&self) -> &Self::Target {
+        &self.data
+    }
+}
+
+impl std::ops::DerefMut for SemanticV95Spec {
+    fn deref_mut(&mut self) -> &mut Self::Target {
+        self.invalidate_runtime();
+        &mut self.data
+    }
 }
 
 impl Clone for SemanticV95Spec {
     fn clone(&self) -> Self {
-        let mode = *self.runtime_memory_mode.read();
         Self {
-            schema: self.schema,
-            model_tag: self.model_tag.clone(),
-            dim: self.dim,
-            tok_dim: self.tok_dim,
-            cross_dim: self.cross_dim,
-            esim_hidden: self.esim_hidden,
-            cross_hidden: self.cross_hidden,
-            max_seq_len: self.max_seq_len,
-            unk_id: self.unk_id,
-            sp_pieces: self.sp_pieces.clone(),
-            sp_scores: self.sp_scores.clone(),
-            pos_emb: self.pos_emb.clone(),
-            emb_scale: self.emb_scale,
-            ln0_g: self.ln0_g.clone(),
-            ln0_b: self.ln0_b.clone(),
-            conv_w: self.conv_w.clone(),
-            conv_b: self.conv_b.clone(),
-            ln1_g: self.ln1_g.clone(),
-            ln1_b: self.ln1_b.clone(),
-            layers: self.layers.clone(),
-            attn_pool_w: self.attn_pool_w.clone(),
-            attn_pool_b: self.attn_pool_b,
-            cls_mix: self.cls_mix,
-            sent_proj: self.sent_proj.clone(),
-            sent_bias: self.sent_bias.clone(),
-            tok_proj: self.tok_proj.clone(),
-            tok_bias: self.tok_bias.clone(),
-            xa_proj: self.xa_proj.clone(),
-            xa_bias: self.xa_bias.clone(),
-            esim_w: self.esim_w.clone(),
-            esim_b: self.esim_b.clone(),
-            cross_hidden_w: self.cross_hidden_w.clone(),
-            cross_hidden_b: self.cross_hidden_b.clone(),
-            w_cross_choice: self.w_cross_choice.clone(),
-            b_cross_choice: self.b_cross_choice,
-            w_nli: self.w_nli.clone(),
-            b_nli: self.b_nli,
-            w_cross_score: self.w_cross_score.clone(),
-            b_cross_score: self.b_cross_score,
-            choice_gate: self.choice_gate.clone(),
-            noul_cal: self.noul_cal.clone(),
-            score_head: self.score_head.clone(),
-            v96: self.v96.clone(),
-            // Never share runtime_cache / text_cache across cloned specs.
+            data: self.data.clone(),
+            // Never share runtime/cache state across independent specs.
             runtime_cache: Arc::new(RwLock::new(None)),
-            runtime_memory_mode: Arc::new(RwLock::new(mode)),
+            runtime_memory_mode: Arc::new(RwLock::new(self.runtime_memory_mode())),
+            runtime_mode_pinned: AtomicBool::new(false),
         }
     }
 }
@@ -844,6 +1006,8 @@ pub struct CandidateCaptureV96 {
     pub cmd_neg_conflict: f64,
     pub final_logit: f64,
     pub reranked: bool,
+    /// Original pair representation, before any optional applicability residual.
+    pub applicability_features: Vec<f32>,
 }
 
 /// Take the per-candidate components captured by the most recent decision on this thread.
@@ -880,6 +1044,27 @@ pub struct SemanticV95StageProfile {
     pub tokenize_ns: u64,
     pub emb_conv_ns: u64,
     pub bigru_ffn_ns: u64,
+    #[serde(default)]
+    pub gru_input_ns: u64,
+    #[serde(default)]
+    pub gru_recurrent_ns: u64,
+    #[serde(default)]
+    pub gru_projection_ns: u64,
+    #[serde(default)]
+    pub ffn_ns: u64,
+    #[serde(default)]
+    pub ffn_input_ns: u64,
+    #[serde(default)]
+    pub ffn_gelu_ns: u64,
+    #[serde(default)]
+    pub ffn_output_ns: u64,
+    #[serde(default)]
+    pub ffn_residual_ns: u64,
+    /// Opt-in observation only. Not used by the production encoder.
+    #[serde(skip)]
+    pub collect_gelu_distribution: bool,
+    #[serde(default)]
+    pub gelu_distribution: GeluDistributionC81,
     pub pool_proj_ns: u64,
     pub maxsim_ns: u64,
     pub esim_cross_ns: u64,
@@ -887,6 +1072,64 @@ pub struct SemanticV95StageProfile {
     pub encode_calls: u64,
     pub cache_hits: u64,
     pub cross_calls: u64,
+}
+
+#[derive(Debug, Default, Clone, Serialize, Deserialize)]
+pub struct GeluDistributionC81 {
+    pub total: u64,
+    pub nonfinite: u64,
+    // Magnitude buckets: zero, (0,1), [1,2), [2,3), [3,4),
+    // [4,5), [5,5.5), [5.5,6), [6,8), [8,+inf).
+    pub magnitude: [u64; 10],
+    pub negative_saturated: u64,
+    pub positive_saturated: u64,
+    pub saturation_mismatches: u64,
+}
+
+#[cfg(feature = "research-diagnostics")]
+impl GeluDistributionC81 {
+    fn observe(&mut self, values: &[f32]) {
+        for &x in values {
+            self.total += 1;
+            if !x.is_finite() {
+                self.nonfinite += 1;
+                continue;
+            }
+            let a = x.abs();
+            let bucket = if a == 0.0 {
+                0
+            } else if a < 1.0 {
+                1
+            } else if a < 2.0 {
+                2
+            } else if a < 3.0 {
+                3
+            } else if a < 4.0 {
+                4
+            } else if a < 5.0 {
+                5
+            } else if a < 5.5 {
+                6
+            } else if a < 6.0 {
+                7
+            } else if a < 8.0 {
+                8
+            } else {
+                9
+            };
+            self.magnitude[bucket] += 1;
+            if a >= 5.5 {
+                if x.is_sign_negative() {
+                    self.negative_saturated += 1;
+                } else {
+                    self.positive_saturated += 1;
+                }
+                if gelu_tanh(x).to_bits() != gelu_saturation_c81(x).to_bits() {
+                    self.saturation_mismatches += 1;
+                }
+            }
+        }
+    }
 }
 
 struct LayerMatsRef<'a> {
@@ -900,6 +1143,9 @@ struct LayerMatsRef<'a> {
 }
 
 const TEXT_CACHE_SHARDS: usize = 8;
+// Bound pending distinct keys, never serialize different keys during encoding.
+#[cfg(feature = "research-cache-singleflight")]
+const TEXT_CACHE_MAX_BUILDERS: usize = 256;
 const TEXT_CACHE_MAX_PER_SHARD: usize = 1024;
 const TEXT_CACHE_MAX_BYTES_PER_SHARD: usize = 4 * 1024 * 1024;
 
@@ -919,13 +1165,59 @@ struct TextCacheShard {
     cur_bytes: usize,
 }
 
-type CachedModelFingerprint = (usize, usize, usize, usize, u64, [u8; 32]);
+#[cfg(feature = "research-cache-singleflight")]
+type TextCacheBuilders = Mutex<HashMap<[u8; 32], (Arc<Mutex<()>>, usize)>>;
+
+/// Count leases under the registry lock rather than inspecting Arc counts:
+/// concurrent destructors may still own references after leaving Drop.
+#[cfg(feature = "research-cache-singleflight")]
+struct TextCacheBuildLease<'a> {
+    registry: &'a TextCacheBuilders,
+    key: [u8; 32],
+    lock: Arc<Mutex<()>>,
+}
+
+#[cfg(feature = "research-cache-singleflight")]
+impl<'a> TextCacheBuildLease<'a> {
+    fn acquire(registry: &'a TextCacheBuilders, key: [u8; 32]) -> Option<Self> {
+        let mut pending = registry.lock();
+        let lock = if let Some((existing, count)) = pending.get_mut(&key) {
+            *count += 1;
+            Arc::clone(existing)
+        } else {
+            if pending.len() >= TEXT_CACHE_MAX_BUILDERS {
+                return None;
+            }
+            let lock = Arc::new(Mutex::new(()));
+            pending.insert(key, (Arc::clone(&lock), 1));
+            lock
+        };
+        Some(Self {
+            registry,
+            key,
+            lock,
+        })
+    }
+}
+
+#[cfg(feature = "research-cache-singleflight")]
+impl Drop for TextCacheBuildLease<'_> {
+    fn drop(&mut self) {
+        let mut pending = self.registry.lock();
+        if let Some((lock, count)) = pending.get_mut(&self.key) {
+            debug_assert!(Arc::ptr_eq(lock, &self.lock));
+            *count -= 1;
+            if *count == 0 {
+                pending.remove(&self.key);
+            }
+        }
+    }
+}
 
 #[derive(Debug)]
 struct UnigramRuntimeV95 {
     mode: SemanticRuntimeMemoryMode,
     runtime_digest: [u8; 32],
-    model_fp_cache: RwLock<Option<CachedModelFingerprint>>,
     nodes: Vec<TrieNode>,
     root_ascii_edges: [u32; 128],
     max_piece_chars: usize,
@@ -933,6 +1225,7 @@ struct UnigramRuntimeV95 {
     pos_emb: Option<F32Mat>,
     layers: Vec<LayerF32>,
     sent_proj: Option<F32Mat>,
+    choice_proj: Option<F32Mat>,
     tok_proj: Option<F32Mat>,
     xa_proj: Option<F32Mat>,
     esim_w: Option<F32Mat>,
@@ -940,7 +1233,12 @@ struct UnigramRuntimeV95 {
     noul_xa_proj: Option<F32Mat>,
     noul_esim_w: Option<F32Mat>,
     noul_cross_hidden_w: Option<F32Mat>,
+    factual_xa_proj: Option<F32Mat>,
+    factual_esim_w: Option<F32Mat>,
+    factual_cross_hidden_w: Option<F32Mat>,
     text_cache: [RwLock<TextCacheShard>; TEXT_CACHE_SHARDS],
+    #[cfg(feature = "research-cache-singleflight")]
+    text_cache_build: TextCacheBuilders,
     cache_hits: AtomicU64,
     cache_misses: AtomicU64,
 }
@@ -984,7 +1282,6 @@ impl UnigramRuntimeV95 {
         Self {
             mode: SemanticRuntimeMemoryMode::F32Dequantized,
             runtime_digest: [0u8; 32],
-            model_fp_cache: RwLock::new(None),
             nodes,
             root_ascii_edges,
             max_piece_chars,
@@ -992,6 +1289,7 @@ impl UnigramRuntimeV95 {
             pos_emb: None,
             layers: Vec::new(),
             sent_proj: None,
+            choice_proj: None,
             tok_proj: None,
             xa_proj: None,
             esim_w: None,
@@ -999,7 +1297,12 @@ impl UnigramRuntimeV95 {
             noul_xa_proj: None,
             noul_esim_w: None,
             noul_cross_hidden_w: None,
+            factual_xa_proj: None,
+            factual_esim_w: None,
+            factual_cross_hidden_w: None,
             text_cache: std::array::from_fn(|_| RwLock::new(TextCacheShard::default())),
+            #[cfg(feature = "research-cache-singleflight")]
+            text_cache_build: Mutex::new(HashMap::new()),
             cache_hits: AtomicU64::new(0),
             cache_misses: AtomicU64::new(0),
         }
@@ -1009,60 +1312,20 @@ impl UnigramRuntimeV95 {
         let mut rt = Self::build(&spec.sp_pieces, &spec.sp_scores, spec.unk_id);
         rt.mode = mode;
         let mut h = Sha256::new();
-        h.update(spec.model_tag.as_bytes());
-        h.update(spec.dim.to_le_bytes());
-        h.update(spec.tok_dim.to_le_bytes());
-        h.update(spec.cross_dim.to_le_bytes());
-        h.update(spec.unk_id.to_le_bytes());
+        h.update(b"ALR-v95-runtime-v2\0");
         h.update([match mode {
             SemanticRuntimeMemoryMode::F32Dequantized => 1,
             SemanticRuntimeMemoryMode::Int8Compact => 2,
         }]);
-        h.update((spec.sp_pieces.len() as u64).to_le_bytes());
-        for (p, &s) in spec.sp_pieces.iter().zip(spec.sp_scores.iter()) {
-            h.update((p.len() as u64).to_le_bytes());
-            h.update(p.as_bytes());
-            h.update(s.to_bits().to_le_bytes());
-        }
-        let hash_qmat = |hasher: &mut Sha256, q: &QMatV95| {
-            hasher.update((q.rows as u64).to_le_bytes());
-            hasher.update((q.cols as u64).to_le_bytes());
-            hasher.update((q.scales.len() as u64).to_le_bytes());
-            for &sc in &q.scales {
-                hasher.update(sc.to_bits().to_le_bytes());
-            }
-            hasher.update((q.data.len() as u64).to_le_bytes());
-            let q_u8: &[u8] =
-                unsafe { std::slice::from_raw_parts(q.data.as_ptr().cast::<u8>(), q.data.len()) };
-            hasher.update(q_u8);
-        };
-        for q in [
-            &spec.pos_emb,
-            &spec.sent_proj,
-            &spec.tok_proj,
-            &spec.xa_proj,
-            &spec.esim_w,
-            &spec.cross_hidden_w,
-        ] {
-            hash_qmat(&mut h, q);
-        }
-        for l in &spec.layers {
-            for q in [
-                &l.w_ih_f, &l.w_hh_f, &l.w_ih_b, &l.w_hh_b, &l.proj_o, &l.ff_w1, &l.ff_w2,
-            ] {
-                hash_qmat(&mut h, q);
-            }
-        }
-        if let Some(nc) = spec.v96.as_ref().and_then(|v| v.noul_cross.as_ref()) {
-            for q in [&nc.xa_proj, &nc.esim_w, &nc.cross_hidden_w] {
-                hash_qmat(&mut h, q);
-            }
-        }
+        serde_json::to_writer(&mut h, spec).expect("semantic runtime spec serialization");
         rt.runtime_digest = h.finalize().into();
         if mode == SemanticRuntimeMemoryMode::F32Dequantized {
             rt.pos_emb = Some(F32Mat::from_qmat(&spec.pos_emb));
             rt.layers = spec.layers.iter().map(LayerF32::from_layer).collect();
             rt.sent_proj = Some(F32Mat::from_qmat(&spec.sent_proj));
+            if let Some(choice) = spec.v96.as_ref().and_then(|v| v.choice_projection.as_ref()) {
+                rt.choice_proj = Some(F32Mat::from_qmat(&choice.projection));
+            }
             rt.tok_proj = Some(F32Mat::from_qmat(&spec.tok_proj));
             rt.xa_proj = Some(F32Mat::from_qmat(&spec.xa_proj));
             rt.esim_w = Some(F32Mat::from_qmat(&spec.esim_w));
@@ -1072,44 +1335,21 @@ impl UnigramRuntimeV95 {
                 rt.noul_esim_w = Some(F32Mat::from_qmat(&nc.esim_w));
                 rt.noul_cross_hidden_w = Some(F32Mat::from_qmat(&nc.cross_hidden_w));
             }
+            if let Some(factual) = spec.v96.as_ref().and_then(|v| v.factual_relation.as_ref()) {
+                rt.factual_xa_proj = Some(F32Mat::from_qmat(&factual.cross.xa_proj));
+                rt.factual_esim_w = Some(F32Mat::from_qmat(&factual.cross.esim_w));
+                rt.factual_cross_hidden_w = Some(F32Mat::from_qmat(&factual.cross.cross_hidden_w));
+            }
         }
         rt
     }
 
     fn model_tokenizer_digest(&self, model: &SemanticCompilerModel) -> [u8; 32] {
-        let sq = &model.subword_q;
-        let ss = &model.spec.subword_scales;
-        let sq_ptr = sq.as_ptr() as usize;
-        let sq_len = sq.len();
-        let ss_ptr = ss.as_ptr() as usize;
-        let ss_len = ss.len();
-        let mut csum = 0xcbf2_9ce4_8422_2325_u64;
-        let step = (sq_len / 32).max(1);
-        for i in (0..sq_len).step_by(step) {
-            csum = csum.wrapping_mul(0x0100_0000_01b3) ^ u64::from(sq[i] as u8);
-        }
-        let s_step = (ss_len / 16).max(1);
-        for i in (0..ss_len).step_by(s_step) {
-            csum = csum.wrapping_mul(0x0100_0000_01b3) ^ u64::from(ss[i].to_bits());
-        }
-        if let Some((p0, l0, p1, l1, cs, dig)) = *self.model_fp_cache.read() {
-            if p0 == sq_ptr && l0 == sq_len && p1 == ss_ptr && l1 == ss_len && cs == csum {
-                return dig;
-            }
-        }
         let mut h = Sha256::new();
+        h.update(b"ALR-v95-model-cache-v2\0");
         h.update(self.runtime_digest);
-        h.update(model.spec.repr_version.to_le_bytes());
-        h.update((sq_len as u64).to_le_bytes());
-        let sq_u8: &[u8] = unsafe { std::slice::from_raw_parts(sq.as_ptr().cast::<u8>(), sq_len) };
-        h.update(sq_u8);
-        h.update((ss_len as u64).to_le_bytes());
-        for &s in ss {
-            h.update(s.to_bits().to_le_bytes());
-        }
-        let dig: [u8; 32] = h.finalize().into();
-        *self.model_fp_cache.write() = Some((sq_ptr, sq_len, ss_ptr, ss_len, csum, dig));
-        dig
+        h.update(model.content_identity());
+        h.finalize().into()
     }
 
     #[inline]
@@ -1136,6 +1376,7 @@ impl UnigramRuntimeV95 {
                 .map(LayerF32::runtime_bytes)
                 .sum::<usize>()
             + self.sent_proj.as_ref().map_or(0, F32Mat::runtime_bytes)
+            + self.choice_proj.as_ref().map_or(0, F32Mat::runtime_bytes)
             + self.tok_proj.as_ref().map_or(0, F32Mat::runtime_bytes)
             + self.xa_proj.as_ref().map_or(0, F32Mat::runtime_bytes)
             + self.esim_w.as_ref().map_or(0, F32Mat::runtime_bytes)
@@ -1147,6 +1388,18 @@ impl UnigramRuntimeV95 {
             + self.noul_esim_w.as_ref().map_or(0, F32Mat::runtime_bytes)
             + self
                 .noul_cross_hidden_w
+                .as_ref()
+                .map_or(0, F32Mat::runtime_bytes)
+            + self
+                .factual_xa_proj
+                .as_ref()
+                .map_or(0, F32Mat::runtime_bytes)
+            + self
+                .factual_esim_w
+                .as_ref()
+                .map_or(0, F32Mat::runtime_bytes)
+            + self
+                .factual_cross_hidden_w
                 .as_ref()
                 .map_or(0, F32Mat::runtime_bytes)
     }
@@ -1356,15 +1609,24 @@ pub fn normalize_for_unigram(text: &str) -> String {
 pub struct EncodedTextV95 {
     pub token_count: usize,
     pub sent_vec: [f32; V95_SENT_DIM],
+    pub choice_sent_vec: Option<Box<[f32; V95_SENT_DIM]>>,
     pub tok_vecs: Vec<f32>,
     pub xa_vecs: Vec<f32>,
     pub noul_xa_vecs: Vec<f32>,
+    pub factual_xa_vecs: Vec<f32>,
 }
 
 impl EncodedTextV95 {
     fn estimated_bytes(&self) -> usize {
         std::mem::size_of::<Self>()
-            + (self.tok_vecs.len() + self.xa_vecs.len() + self.noul_xa_vecs.len())
+            + self
+                .choice_sent_vec
+                .as_ref()
+                .map_or(0, |_| V95_SENT_DIM * std::mem::size_of::<f32>())
+            + (self.tok_vecs.len()
+                + self.xa_vecs.len()
+                + self.noul_xa_vecs.len()
+                + self.factual_xa_vecs.len())
                 * std::mem::size_of::<f32>()
     }
 }
@@ -1435,6 +1697,73 @@ impl SemanticV95Spec {
         {
             bail!("v95 cross-attention head dims mismatch");
         }
+        for (name, values) in [
+            ("ln0_g", &self.ln0_g),
+            ("ln0_b", &self.ln0_b),
+            ("conv_w", &self.conv_w),
+            ("conv_b", &self.conv_b),
+            ("ln1_g", &self.ln1_g),
+            ("ln1_b", &self.ln1_b),
+            ("attn_pool_w", &self.attn_pool_w),
+            ("sent_bias", &self.sent_bias),
+            ("tok_bias", &self.tok_bias),
+            ("xa_bias", &self.xa_bias),
+            ("esim_b", &self.esim_b),
+            ("cross_hidden_b", &self.cross_hidden_b),
+            ("w_cross_choice", &self.w_cross_choice),
+            ("w_cross_score", &self.w_cross_score),
+        ] {
+            if values.iter().any(|v| !v.is_finite()) {
+                bail!("v95 {name}: non-finite parameter");
+            }
+        }
+        if self.w_nli.iter().flatten().any(|v| !v.is_finite()) {
+            bail!("v95 w_nli: non-finite parameter");
+        }
+        let c = &self.choice_gate;
+        if c.rank_weights
+            .iter()
+            .chain(&c.accept_weights)
+            .chain(&[
+                c.accept_bias,
+                c.platt_a,
+                c.platt_b,
+                c.accept_threshold,
+                c.min_cos_floor,
+                c.score_temp,
+            ])
+            .any(|v| !v.is_finite())
+        {
+            bail!("v95 choice gate: non-finite parameter");
+        }
+        let n = &self.noul_cal;
+        if [
+            n.temp,
+            n.entail_threshold,
+            n.contradict_threshold,
+            n.min_margin,
+        ]
+        .iter()
+        .any(|v| !v.is_finite())
+        {
+            bail!("v95 Noul calibration: non-finite parameter");
+        }
+        let s = &self.score_head;
+        if s.pair_weights
+            .iter()
+            .chain(&s.ood_weights)
+            .chain(&[
+                s.pair_temp,
+                s.ood_bias,
+                s.ood_threshold,
+                s.min_cos_floor,
+                s.conformal_q80_norm,
+                s.conformal_q90_norm,
+            ])
+            .any(|v| !v.is_finite())
+        {
+            bail!("v95 Score head: non-finite parameter");
+        }
         if let Some(ext) = &self.v96 {
             ext.validate(
                 self.dim,
@@ -1480,7 +1809,8 @@ impl SemanticV95Spec {
     }
 
     fn runtime(&self) -> Arc<UnigramRuntimeV95> {
-        let mode = *self.runtime_memory_mode.read();
+        let mode_guard = self.runtime_memory_mode.read();
+        let mode = *mode_guard;
         {
             let guard = self.runtime_cache.read();
             if let Some(rt) = guard.as_ref() {
@@ -1501,12 +1831,29 @@ impl SemanticV95Spec {
     }
 
     /// Select F32 pre-dequantized or INT8 compact matrix execution and rebuild runtime cache lazily.
-    pub fn set_runtime_memory_mode(&self, mode: SemanticRuntimeMemoryMode) {
+    pub(crate) fn invalidate_runtime(&self) {
+        *self.runtime_cache.write() = None;
+    }
+
+    /// Pin precision before publishing a governed artifact. The mode write
+    /// lock linearizes pinning with concurrent configuration attempts.
+    pub fn pin_runtime_memory_mode(&self) {
+        let _mode = self.runtime_memory_mode.write();
+        self.runtime_mode_pinned.store(true, Ordering::Release);
+    }
+
+    /// Returns false if a different representation was requested after pinning.
+    /// Research models and independent clones remain configurable.
+    pub fn set_runtime_memory_mode(&self, mode: SemanticRuntimeMemoryMode) -> bool {
         let mut mode_guard = self.runtime_memory_mode.write();
         if *mode_guard != mode {
+            if self.runtime_mode_pinned.load(Ordering::Acquire) {
+                return false;
+            }
             *mode_guard = mode;
             *self.runtime_cache.write() = None;
         }
+        true
     }
 
     /// Query currently configured runtime weight representation mode.
@@ -1602,8 +1949,25 @@ impl SemanticV95Spec {
                 return Arc::clone(hit);
             }
         }
+        // Never hold the shard lock during encoding or while waiting for a
+        // builder. Recheck under the exact-key lock before doing expensive
+        // work; the complete cache key remains the authority for reuse.
+        // At capacity, unrelated new keys use the original uncached build
+        // path rather than retaining unbounded coordination state.
+        #[cfg(feature = "research-cache-singleflight")]
+        let lease = TextCacheBuildLease::acquire(&rt.text_cache_build, key);
+        #[cfg(feature = "research-cache-singleflight")]
+        let _builder = lease.as_ref().map(|v| v.lock.lock());
+        #[cfg(feature = "research-cache-singleflight")]
+        {
+            let guard = rt.text_cache[shard_idx].read();
+            if let Some((hit, _)) = guard.map.get(&key) {
+                rt.cache_hits.fetch_add(1, Ordering::Relaxed);
+                return Arc::clone(hit);
+            }
+        }
         rt.cache_misses.fetch_add(1, Ordering::Relaxed);
-        let built = Arc::new(self.encode_text(model, text));
+        let built = Arc::new(self.encode_text_inner(model, text, None, &rt));
         let est_bytes = built.estimated_bytes() + 96;
         if est_bytes > TEXT_CACHE_MAX_BYTES_PER_SHARD {
             return built;
@@ -1630,7 +1994,7 @@ impl SemanticV95Spec {
 
     /// Forward contextual BiGRU + Conv + FFN encoder over `text`.
     pub fn encode_text(&self, model: &SemanticCompilerModel, text: &str) -> EncodedTextV95 {
-        self.encode_text_inner(model, text, None)
+        self.encode_text_inner(model, text, None, &self.runtime())
     }
 
     /// Forward encoder recording stage-level CPU timings into `prof`.
@@ -1640,7 +2004,7 @@ impl SemanticV95Spec {
         text: &str,
         prof: &mut SemanticV95StageProfile,
     ) -> EncodedTextV95 {
-        self.encode_text_inner(model, text, Some(prof))
+        self.encode_text_inner(model, text, Some(prof), &self.runtime())
     }
 
     fn encode_text_inner(
@@ -1648,14 +2012,15 @@ impl SemanticV95Spec {
         model: &SemanticCompilerModel,
         text: &str,
         prof: Option<&mut SemanticV95StageProfile>,
+        rt: &UnigramRuntimeV95,
     ) -> EncodedTextV95 {
         let mut fallback_scratch = None;
         V95_SCRATCH.with(|cell| {
             if let Ok(mut guard) = cell.try_borrow_mut() {
-                self.encode_text_with_scratch(model, text, &mut guard, prof)
+                self.encode_text_with_scratch(model, text, &mut guard, prof, rt)
             } else {
                 let s = fallback_scratch.get_or_insert_with(V95EncodeScratch::default);
-                self.encode_text_with_scratch(model, text, s, prof)
+                self.encode_text_with_scratch(model, text, s, prof, rt)
             }
         })
     }
@@ -1666,8 +2031,8 @@ impl SemanticV95Spec {
         text: &str,
         sc: &mut V95EncodeScratch,
         mut prof: Option<&mut SemanticV95StageProfile>,
+        rt: &UnigramRuntimeV95,
     ) -> EncodedTextV95 {
-        let rt = self.runtime();
         let t_tok0 = prof.as_ref().map(|_| Instant::now());
         rt.encode_pieces_into(text, sc);
         let max_inner = self.max_seq_len.saturating_sub(2);
@@ -1739,8 +2104,13 @@ impl SemanticV95Spec {
             sc.gh.resize(g3, 0.0);
 
             // Batched input-to-hidden across all tokens, then recurrent GRU scan
+            let t_input = prof.as_ref().map(|_| Instant::now());
             l_rt.w_ih_f
                 .matmul_add_seq(&sc.x, seq_len, Some(&layer.b_ih_f), &mut sc.gi_all);
+            if let (Some(p), Some(t0)) = (prof.as_deref_mut(), t_input) {
+                p.gru_input_ns += t0.elapsed().as_nanos() as u64;
+            }
+            let t_recurrent = prof.as_ref().map(|_| Instant::now());
             sc.h_prev.resize(h, 0.0);
             sc.h_prev.fill(0.0);
             for t in 0..seq_len {
@@ -1758,8 +2128,16 @@ impl SemanticV95Spec {
             }
 
             // Backward pass with batched input-to-hidden
+            if let (Some(p), Some(t0)) = (prof.as_deref_mut(), t_recurrent) {
+                p.gru_recurrent_ns += t0.elapsed().as_nanos() as u64;
+            }
+            let t_input = prof.as_ref().map(|_| Instant::now());
             l_rt.w_ih_b
                 .matmul_add_seq(&sc.x, seq_len, Some(&layer.b_ih_b), &mut sc.gi_all);
+            if let (Some(p), Some(t0)) = (prof.as_deref_mut(), t_input) {
+                p.gru_input_ns += t0.elapsed().as_nanos() as u64;
+            }
+            let t_recurrent = prof.as_ref().map(|_| Instant::now());
             sc.h_prev.fill(0.0);
             for t in (0..seq_len).rev() {
                 let gi = &sc.gi_all[t * g3..(t + 1) * g3];
@@ -1776,6 +2154,10 @@ impl SemanticV95Spec {
             }
 
             // Batched concat projection + residual LN + batched FFN
+            if let (Some(p), Some(t0)) = (prof.as_deref_mut(), t_recurrent) {
+                p.gru_recurrent_ns += t0.elapsed().as_nanos() as u64;
+            }
+            let t_projection = prof.as_ref().map(|_| Instant::now());
             sc.concat_h_all.resize(seq_len * 2 * h, 0.0);
             for t in 0..seq_len {
                 let dst_c = &mut sc.concat_h_all[t * 2 * h..(t + 1) * 2 * h];
@@ -1795,19 +2177,45 @@ impl SemanticV95Spec {
                 layer_norm_inplace(xt, &layer.ln_gru_g, &layer.ln_gru_b);
             }
 
+            if let (Some(p), Some(t0)) = (prof.as_deref_mut(), t_projection) {
+                p.gru_projection_ns += t0.elapsed().as_nanos() as u64;
+            }
+            let t_ffn = prof.as_ref().map(|_| Instant::now());
             sc.ff_mid_all.resize(seq_len * layer.ff_dim, 0.0);
             l_rt.ff_w1
                 .matmul_add_seq(&sc.x, seq_len, Some(&layer.ff_b1), &mut sc.ff_mid_all);
+            if let (Some(p), Some(t0)) = (prof.as_deref_mut(), t_ffn) {
+                p.ffn_input_ns += t0.elapsed().as_nanos() as u64;
+            }
+            #[cfg(feature = "research-diagnostics")]
+            if let Some(p) = prof.as_deref_mut().filter(|p| p.collect_gelu_distribution) {
+                p.gelu_distribution.observe(&sc.ff_mid_all);
+            }
+            let t_gelu = prof.as_ref().map(|_| Instant::now());
             for v in sc.ff_mid_all.iter_mut() {
                 *v = gelu_tanh(*v);
             }
+            if let (Some(p), Some(t0)) = (prof.as_deref_mut(), t_gelu) {
+                p.ffn_gelu_ns += t0.elapsed().as_nanos() as u64;
+            }
+            let t_output = prof.as_ref().map(|_| Instant::now());
             sc.ff_all.resize(seq_len * d, 0.0);
             l_rt.ff_w2
                 .matmul_add_seq(&sc.ff_mid_all, seq_len, Some(&layer.ff_b2), &mut sc.ff_all);
+            if let (Some(p), Some(t0)) = (prof.as_deref_mut(), t_output) {
+                p.ffn_output_ns += t0.elapsed().as_nanos() as u64;
+            }
+            let t_residual = prof.as_ref().map(|_| Instant::now());
             for t in 0..seq_len {
                 let xt = &mut sc.x[t * d..(t + 1) * d];
                 axpy_f32(xt, 1.0, &sc.ff_all[t * d..(t + 1) * d]);
                 layer_norm_inplace(xt, &layer.ln_ff_g, &layer.ln_ff_b);
+            }
+            if let (Some(p), Some(t0)) = (prof.as_deref_mut(), t_residual) {
+                p.ffn_residual_ns += t0.elapsed().as_nanos() as u64;
+            }
+            if let (Some(p), Some(t0)) = (prof.as_deref_mut(), t_ffn) {
+                p.ffn_ns += t0.elapsed().as_nanos() as u64;
             }
         }
         if let (Some(p), Some(t0)) = (prof.as_deref_mut(), t_gru0) {
@@ -1844,6 +2252,19 @@ impl SemanticV95Spec {
         rt.sent_proj_ref(self)
             .matvec_add(&sc.pooled, Some(&self.sent_bias), &mut sent_vec);
         l2_normalize_inplace(&mut sent_vec);
+        let choice_sent_vec = self
+            .v96
+            .as_ref()
+            .and_then(|v| v.choice_projection.as_ref())
+            .map(|choice| {
+                let mut vector = Box::new([0.0_f32; V95_SENT_DIM]);
+                rt.choice_proj
+                    .as_ref()
+                    .map_or(RuntimeMatRef::Int8(&choice.projection), RuntimeMatRef::F32)
+                    .matvec_add(&sc.pooled, Some(&choice.bias), vector.as_mut());
+                l2_normalize_inplace(vector.as_mut());
+                vector
+            });
 
         // Batched per-token MaxSim vectors + CrossAttn vectors
         let tok_rt = rt.tok_proj_ref(self);
@@ -1869,6 +2290,20 @@ impl SemanticV95Spec {
                 .map_or(RuntimeMatRef::Int8(&nc.xa_proj), RuntimeMatRef::F32);
             nxa_rt.matmul_add_seq(&sc.x, seq_len, Some(&nc.xa_bias), &mut noul_xa_vecs);
         }
+        let mut factual_xa_vecs = Vec::new();
+        if let Some(factual) = self.v96.as_ref().and_then(|v| v.factual_relation.as_ref()) {
+            factual_xa_vecs.resize(seq_len * self.cross_dim, 0.0);
+            let projection = rt.factual_xa_proj.as_ref().map_or(
+                RuntimeMatRef::Int8(&factual.cross.xa_proj),
+                RuntimeMatRef::F32,
+            );
+            projection.matmul_add_seq(
+                &sc.x,
+                seq_len,
+                Some(&factual.cross.xa_bias),
+                &mut factual_xa_vecs,
+            );
+        }
         if let (Some(p), Some(t0)) = (prof, t_pool0) {
             p.pool_proj_ns += t0.elapsed().as_nanos() as u64;
         }
@@ -1876,9 +2311,11 @@ impl SemanticV95Spec {
         EncodedTextV95 {
             token_count: seq_len,
             sent_vec,
+            choice_sent_vec,
             tok_vecs,
             xa_vecs,
             noul_xa_vecs,
+            factual_xa_vecs,
         }
     }
 
@@ -1945,7 +2382,8 @@ impl SemanticV95Spec {
         (choice_logit, nli_probs, score_logit)
     }
 
-    /// Noul/Score-only cross-attention skipping the Choice branch when disentangled `noul_cross` is active.
+    /// Legacy shared relation/Score features. Kept stable for Score and Choice
+    /// acceptance, even if an optional factual specialist is installed.
     pub fn cross_attend_pair_noul_only(
         &self,
         a: &EncodedTextV95,
@@ -2011,17 +2449,131 @@ impl SemanticV95Spec {
     #[inline]
     fn score_nli_from_hidden(&self, hc_noul: &[f32]) -> ([f64; 3], f64) {
         let score_logit = f64::from(dot_f32(&self.w_cross_score, hc_noul) + self.b_cross_score);
+        (
+            self.relation_probs_from_hidden(hc_noul, &self.w_nli, &self.b_nli),
+            score_logit,
+        )
+    }
+
+    fn relation_probs_from_hidden(
+        &self,
+        hidden: &[f32],
+        weights: &[Vec<f32>; 3],
+        bias: &[f32; 3],
+    ) -> [f64; 3] {
         let temp = self.noul_cal.temp.max(0.1);
         let mut nli_logits = [0.0_f64; 3];
         for (cls, slot) in nli_logits.iter_mut().enumerate() {
-            *slot = f64::from(dot_f32(&self.w_nli[cls], hc_noul) + self.b_nli[cls]) / temp;
+            *slot = f64::from(dot_f32(&weights[cls], hidden) + bias[cls]) / temp;
         }
         let max_nl = nli_logits.iter().copied().fold(f64::NEG_INFINITY, f64::max);
         let e0 = (nli_logits[0] - max_nl).exp();
         let e1 = (nli_logits[1] - max_nl).exp();
         let e2 = (nli_logits[2] - max_nl).exp();
         let esum = (e0 + e1 + e2).max(1e-12);
-        ([e0 / esum, e1 / esum, e2 / esum], score_logit)
+        [e0 / esum, e1 / esum, e2 / esum]
+    }
+
+    /// Factual inference only. Legacy artifacts use the original path; an
+    /// installed specialist cannot silently fall back on malformed encodings.
+    pub fn factual_relation_probs(&self, a: &EncodedTextV95, b: &EncodedTextV95) -> [f64; 3] {
+        let Some(factual) = self.v96.as_ref().and_then(|v| v.factual_relation.as_ref()) else {
+            return self.cross_attend_pair_noul_only(a, b).0;
+        };
+        let (la, lb, dx) = (a.token_count, b.token_count, self.cross_dim);
+        if la == 0
+            || lb == 0
+            || a.factual_xa_vecs.len() != la * dx
+            || b.factual_xa_vecs.len() != lb * dx
+        {
+            return [0.0, 1.0, 0.0];
+        }
+        let rt = self.runtime();
+        let nc = &factual.cross;
+        let branch = EsimCrossBranchRef {
+            dx,
+            hx: self.esim_hidden,
+            esim_rt: rt
+                .factual_esim_w
+                .as_ref()
+                .map_or(RuntimeMatRef::Int8(&nc.esim_w), RuntimeMatRef::F32),
+            esim_b: &nc.esim_b,
+            cross_rt: rt
+                .factual_cross_hidden_w
+                .as_ref()
+                .map_or(RuntimeMatRef::Int8(&nc.cross_hidden_w), RuntimeMatRef::F32),
+            cross_hidden_b: &nc.cross_hidden_b,
+        };
+        let mut stack = [0.0_f32; 256];
+        let mut heap = Vec::new();
+        let hidden = if self.cross_hidden <= stack.len() {
+            &mut stack[..self.cross_hidden]
+        } else {
+            heap.resize(self.cross_hidden, 0.0);
+            &mut heap
+        };
+        compute_esim_cross_hidden_into(
+            &a.factual_xa_vecs,
+            la,
+            &b.factual_xa_vecs,
+            lb,
+            &branch,
+            hidden,
+        );
+        self.relation_probs_from_hidden(hidden, &factual.w_nli, &factual.b_nli)
+    }
+
+    /// Offline ordinal specialist input. Preserve directional relations and
+    /// the coordinate-level interaction of the frozen sentence embeddings,
+    /// rather than collapsing all evidence into the legacy seven features.
+    #[cfg(feature = "research-diagnostics")]
+    pub fn research_ordinal_pair_features(
+        &self,
+        model: &SemanticCompilerModel,
+        query: &str,
+        levels: &[String],
+    ) -> Vec<Vec<f64>> {
+        let q = self.encode_text_cached(model, query);
+        levels
+            .iter()
+            .map(|level| {
+                let l = self.encode_text_cached(model, level);
+                let (q2l, l2q) = self.maxsim_pair(&q, &l);
+                let (nli, score) = self.cross_attend_pair_noul_only(&q, &l);
+                let (qm, qmm) = score_rubric_quantitative_alignment(query, level);
+                let mut row = vec![
+                    f64::from(dot_f32(&q.sent_vec, &l.sent_vec)),
+                    q2l,
+                    l2q,
+                    score,
+                    nli[0] - nli[2],
+                    qm,
+                    qmm,
+                ];
+                row.extend(self.factual_relation_probs(&q, &l));
+                row.extend(self.factual_relation_probs(&l, &q));
+                // Blockwise interactions preserve multiple semantic subspaces at
+                // bounded size, without fitting hundreds of embedding coordinates
+                // to a small development corpus.
+                for (a, b) in q
+                    .sent_vec
+                    .as_chunks::<24>()
+                    .0
+                    .iter()
+                    .zip(l.sent_vec.as_chunks::<24>().0)
+                {
+                    row.push(f64::from(dot_f32(a, b)));
+                    row.push(
+                        a.iter()
+                            .zip(b)
+                            .map(|(x, y)| f64::from((x - y).abs()))
+                            .sum::<f64>()
+                            / 24.0,
+                    );
+                }
+                row
+            })
+            .collect()
     }
 
     /// Bidirectional token-level ESIM cross-attention producing
@@ -2430,6 +2982,7 @@ pub fn decide_v95_choice_scoped(
         desc_sha: String,
         cos384: f64,
         cos_centered: f64,
+        rank_cosine: f64,
         ms_q2c: f64,
         ms_c2q: f64,
         fast_score: f64,
@@ -2440,6 +2993,7 @@ pub fn decide_v95_choice_scoped(
         cmd_neg_conflict: f64,
         final_logit: f64,
         enc: Arc<EncodedTextV95>,
+        applicability_features: Option<[f32; CHOICE_APP_FEATURES]>,
     }
 
     let w_rank = &v95.choice_gate.rank_weights;
@@ -2470,7 +3024,16 @@ pub fn decide_v95_choice_scoped(
             } else {
                 0.0
             };
-            let sim_rank = if has_v96 { cos_centered } else { cos384 };
+            let sim_rank = match (&v95.v96, &q_enc.choice_sent_vec, &c_enc.choice_sent_vec) {
+                (Some(ext), Some(q), Some(c)) => ext.centered_cosine(q.as_ref(), c.as_ref()),
+                _ => {
+                    if has_v96 {
+                        cos_centered
+                    } else {
+                        cos384
+                    }
+                }
+            };
             let fast_score = w_rank[0] * sim_rank + w_rank[1] * ms_q2c + w_rank[2] * ms_c2q
                 - 0.65 * cmd_neg_conflict;
             CandEval {
@@ -2478,6 +3041,7 @@ pub fn decide_v95_choice_scoped(
                 desc_sha: sha256_hex(desc),
                 cos384,
                 cos_centered,
+                rank_cosine: sim_rank,
                 ms_q2c,
                 ms_c2q,
                 fast_score,
@@ -2488,6 +3052,7 @@ pub fn decide_v95_choice_scoped(
                 cmd_neg_conflict,
                 final_logit: fast_score,
                 enc: c_enc,
+                applicability_features: None,
             }
         })
         .collect();
@@ -2499,14 +3064,57 @@ pub fn decide_v95_choice_scoped(
             .then_with(|| a.label.cmp(&b.label))
     });
     let top_k = v95.choice_gate.rerank_top_k.max(2).min(evals.len());
+    let capture = CAPTURE_V96_ACCEPT_FEATURES.load(std::sync::atomic::Ordering::Relaxed);
+    let specialist = v95
+        .v96
+        .as_ref()
+        .and_then(|v| v.choice_applicability.as_ref());
+    let score_pair = |item: &mut CandEval| {
+        let (cross, app, nli, _) = v95.cross_attend_pair_full(&q_enc, &item.enc);
+        item.cross_logit = cross;
+        item.pair_app_logit = app;
+        item.nli_ent = nli[0];
+        item.nli_con = nli[2];
+        if capture || specialist.is_some() {
+            let mut features = [0.0_f32; CHOICE_APP_FEATURES];
+            let scalars = [
+                item.cos_centered,
+                item.cos384,
+                item.ms_q2c,
+                item.ms_c2q,
+                cross.clamp(-16.0, 16.0) / 4.0,
+                app.clamp(-16.0, 16.0) / 4.0,
+                nli[0],
+                nli[2],
+                item.cmd_neg_conflict,
+            ];
+            for (dst, src) in features.iter_mut().zip(scalars) {
+                *dst = src as f32;
+            }
+            for (i, (a, b)) in q_enc
+                .sent_vec
+                .as_chunks::<24>()
+                .0
+                .iter()
+                .zip(item.enc.sent_vec.as_chunks::<24>().0)
+                .enumerate()
+            {
+                features[9 + 2 * i] = 16.0 * dot_f32(a, b);
+                features[10 + 2 * i] =
+                    16.0 * a.iter().zip(b).map(|(x, y)| (x - y).abs()).sum::<f32>() / 24.0;
+            }
+            if let Some(head) = specialist {
+                item.pair_app_logit = head.logit(&features, app);
+            }
+            if capture {
+                item.applicability_features = Some(features);
+            }
+        }
+    };
     let mut raw_cross = Vec::with_capacity(top_k);
     for item in evals.iter_mut().take(top_k) {
-        let (c_logit, pair_app_logit, nli_p, _) = v95.cross_attend_pair_full(&q_enc, &item.enc);
-        item.cross_logit = c_logit;
-        item.pair_app_logit = pair_app_logit;
-        item.nli_ent = nli_p[0];
-        item.nli_con = nli_p[2];
-        raw_cross.push(c_logit);
+        score_pair(item);
+        raw_cross.push(item.cross_logit);
     }
     let mean_cross = if raw_cross.is_empty() {
         0.0
@@ -2516,11 +3124,7 @@ pub fn decide_v95_choice_scoped(
     for item in evals.iter_mut().take(top_k) {
         // Non-negative bounded Cross-Attention refinement keeps top_k cleanly above non-shortlisted items.
         let cross_bonus = sigmoid_f64(item.cross_logit - mean_cross);
-        let sim_term = if has_v96 {
-            item.cos_centered
-        } else {
-            item.cos384
-        };
+        let sim_term = item.rank_cosine;
         let app_bonus = if has_v96 {
             w_rank[4] * sigmoid_f64(item.pair_app_logit)
         } else {
@@ -2544,15 +3148,11 @@ pub fn decide_v95_choice_scoped(
     // Developer instrumentation only: score the candidates that production never sends to
     // Cross-Attention so an offline ranker can be evaluated over a larger shortlist. The
     // recorded values are diagnostics; `final_logit` and the decision above are untouched.
-    if CAPTURE_V96_ACCEPT_FEATURES.load(std::sync::atomic::Ordering::Relaxed) {
+    if capture {
         let mut captured = Vec::with_capacity(evals.len());
         for (idx, item) in evals.iter_mut().enumerate() {
             if idx >= top_k {
-                let (c_logit, pa_logit, nli_p, _) = v95.cross_attend_pair_full(&q_enc, &item.enc);
-                item.cross_logit = c_logit;
-                item.pair_app_logit = pa_logit;
-                item.nli_ent = nli_p[0];
-                item.nli_con = nli_p[2];
+                score_pair(item);
             }
             captured.push(CandidateCaptureV96 {
                 label: item.label.clone(),
@@ -2568,6 +3168,9 @@ pub fn decide_v95_choice_scoped(
                 cmd_neg_conflict: item.cmd_neg_conflict,
                 final_logit: item.final_logit,
                 reranked: idx < top_k,
+                applicability_features: item
+                    .applicability_features
+                    .map_or_else(Vec::new, |f| f.to_vec()),
             });
         }
         LAST_V96_CANDIDATES.with(|slot| *slot.borrow_mut() = Some(captured));
@@ -2843,7 +3446,7 @@ pub fn predict_noul_relations_v95_scoped(
         .iter()
         .map(|cl| {
             let p_enc = v95.encode_text_cached_scoped(model, epoch, cl);
-            let (nli_probs, _) = v95.cross_attend_pair_noul_only(&p_enc, &h_enc);
+            let nli_probs = v95.factual_relation_probs(&p_enc, &h_enc);
             // `head_nli` outputs [entail, neutral, contradict]; `evaluate_noul_v93` expects [pe, pc, pn].
             [nli_probs[0], nli_probs[2], nli_probs[1]]
         })
@@ -2948,8 +3551,13 @@ fn evaluate_score_v95_internal(
             .map(|(i, &p)| (i as f64 / denom) * p)
             .sum::<f64>()
             .clamp(0.0, 1.0);
-        let half_w = (sh.conformal_q80_norm * rubric.range()).max(1e-4);
-        let pt_score = rubric.to_scale(expected_norm);
+        let custom_scale = rubric.has_custom_anchors();
+        let half_w = if custom_scale {
+            rubric.range()
+        } else {
+            (sh.conformal_q80_norm * rubric.range()).max(1e-4)
+        };
+        let pt_score = rubric.expected_scale_value(&probs, expected_norm);
         return RubricScoreOutcome {
             score: pt_score,
             normalized: expected_norm,
@@ -2978,7 +3586,11 @@ fn evaluate_score_v95_internal(
                 Vec::new()
             },
             uncertainty_reason: None,
-            calibration_status: "calibrated_v95_conformal".to_string(),
+            calibration_status: if custom_scale {
+                "uncalibrated_custom_scale".to_string()
+            } else {
+                "calibrated_v95_conformal".to_string()
+            },
             action_authorized: false,
         };
     }
@@ -3112,7 +3724,11 @@ fn evaluate_score_v95_internal(
             supporting_evidence: Vec::new(),
             contradicting_evidence: Vec::new(),
             uncertainty_reason: Some("out_of_domain_or_insufficient_rubric_alignment".to_string()),
-            calibration_status: "calibrated_v95_conformal".to_string(),
+            calibration_status: if rubric.has_custom_anchors() {
+                "uncalibrated_custom_scale".to_string()
+            } else {
+                "calibrated_v95_conformal".to_string()
+            },
             action_authorized: false,
         };
     }
@@ -3130,8 +3746,13 @@ fn evaluate_score_v95_internal(
         .max_by(|a, b| a.1.total_cmp(b.1))
         .map(|(i, _)| i)
         .unwrap_or(0);
-    let pt_score = rubric.to_scale(norm_pred);
-    let half_w = (sh.conformal_q80_norm * rubric.range()).max(1e-4);
+    let custom_scale = rubric.has_custom_anchors();
+    let pt_score = rubric.expected_scale_value(&probs, norm_pred);
+    let half_w = if custom_scale {
+        rubric.range()
+    } else {
+        (sh.conformal_q80_norm * rubric.range()).max(1e-4)
+    };
 
     RubricScoreOutcome {
         score: pt_score,
@@ -3157,7 +3778,11 @@ fn evaluate_score_v95_internal(
         supporting_evidence: vec![format!("v95_max_cos={max_cos:.3},max_ms={max_ms:.3}")],
         contradicting_evidence: Vec::new(),
         uncertainty_reason: None,
-        calibration_status: "calibrated_v95_conformal".to_string(),
+        calibration_status: if custom_scale {
+            "uncalibrated_custom_scale".to_string()
+        } else {
+            "calibrated_v95_conformal".to_string()
+        },
         action_authorized: false,
     }
 }
@@ -3173,7 +3798,16 @@ pub fn clause_entailment_score_v95(
     };
     let a = v95.encode_text_cached(model, clause);
     let b = v95.encode_text_cached(model, proposition);
-    let (ch, nli, _) = v95.cross_attend_pair(&a, &b);
+    let (ch, legacy_nli, _) = v95.cross_attend_pair(&a, &b);
+    let nli = if v95
+        .v96
+        .as_ref()
+        .is_some_and(|v| v.factual_relation.is_some())
+    {
+        v95.factual_relation_probs(&a, &b)
+    } else {
+        legacy_nli
+    };
     let clauses_n = split_clauses(clause).len();
     let _ = clauses_n;
     (ch, nli)
@@ -3293,10 +3927,10 @@ pub fn clone_compressed_v95(
     prune_quantile: f32,
 ) -> Option<(SemanticCompilerModel, CompressionVariantStats)> {
     let mut cloned = model.clone();
-    let v95 = cloned.spec.v95.as_mut()?;
-    let orig_spec = v95.weight_bytes();
     let subword_bytes =
         cloned.subword_q.len() + cloned.spec.subword_scales.len() * std::mem::size_of::<f32>();
+    let v95 = cloned.spec.v95.as_mut()?;
+    let orig_spec = v95.weight_bytes();
 
     let mut nz_sum = 0usize;
     let mut tot_sum = 0usize;
@@ -3331,6 +3965,18 @@ pub fn clone_compressed_v95(
         apply_qmat(&mut nc.xa_proj);
         apply_qmat(&mut nc.esim_w);
         apply_qmat(&mut nc.cross_hidden_w);
+    }
+    if let Some(factual) = v95
+        .v96
+        .as_mut()
+        .and_then(|ext| ext.factual_relation.as_mut())
+    {
+        apply_qmat(&mut factual.cross.xa_proj);
+        apply_qmat(&mut factual.cross.esim_w);
+        apply_qmat(&mut factual.cross.cross_hidden_w);
+    }
+    if let Some(choice) = v95.v96.as_mut().and_then(|v| v.choice_projection.as_mut()) {
+        apply_qmat(&mut choice.projection);
     }
 
     // Break Arc sharing so the clone gets an isolated fresh runtime cache.
@@ -3523,97 +4169,160 @@ mod tests {
 
         let cross_hidden = 8usize;
         let v95 = SemanticV95Spec {
-            schema: 1,
-            model_tag: "unit_v96_synth".to_string(),
-            dim: d,
-            tok_dim: 8,
-            cross_dim: 8,
-            esim_hidden: 8,
-            cross_hidden,
-            max_seq_len: 16,
-            unk_id: 3,
-            sp_pieces,
-            sp_scores,
-            pos_emb: dummy_qmat(16, d, 0.0),
-            emb_scale: 1.0,
-            ln0_g: vec![1.0; d],
-            ln0_b: vec![0.0; d],
-            conv_w: vec![0.0; 3 * d],
-            conv_b: vec![0.0; d],
-            ln1_g: vec![1.0; d],
-            ln1_b: vec![0.0; d],
-            layers: Vec::new(),
-            attn_pool_w: vec![0.0; d],
-            attn_pool_b: 0.0,
-            cls_mix: 0.0,
-            sent_proj: dummy_qmat(V95_SENT_DIM, d, 0.6),
-            sent_bias,
-            tok_proj: dummy_qmat(8, d, 0.5),
-            tok_bias: vec![0.0; 8],
-            xa_proj: dummy_qmat(8, d, 0.5),
-            xa_bias: vec![0.0; 8],
-            esim_w: dummy_qmat(8, 32, 0.2),
-            esim_b: vec![0.0; 8],
-            cross_hidden_w: dummy_qmat(cross_hidden, 32, 0.2),
-            cross_hidden_b: vec![0.0; cross_hidden],
-            w_cross_choice: vec![0.1; cross_hidden],
-            b_cross_choice: 0.0,
-            w_nli: [
-                vec![0.0; cross_hidden],
-                vec![0.1; cross_hidden],
-                vec![0.0; cross_hidden],
-            ],
-            b_nli: [0.0, 0.5, 0.0],
-            w_cross_score: vec![0.1; cross_hidden],
-            b_cross_score: 0.0,
-            choice_gate: ChoiceGateCalibratorV95 {
-                rank_weights: [1.5, 0.1, 0.1, 0.2, 0.2],
-                accept_weights: [0.0; V95_NUM_ACCEPT_FEATURES],
-                accept_bias: 0.0,
-                platt_a: 1.0,
-                platt_b: 0.0,
-                accept_threshold: 0.5,
-                min_cos_floor: 0.25,
-                rerank_top_k: 4,
-                score_temp: 0.25,
-            },
-            noul_cal: NoulCalibrationV95 {
-                temp: 1.0,
-                entail_threshold: 0.5,
-                contradict_threshold: 0.5,
-                min_margin: 0.15,
-            },
-            score_head: ScoreHeadV95 {
-                pair_weights: [1.0, 0.2, 0.2, 0.3, 0.1, 0.2, -0.2],
-                pair_temp: 1.0,
-                ood_weights: [1.0; V95_NUM_SCORE_OOD_FEATURES],
-                ood_bias: -1.0,
-                ood_threshold: 0.5,
-                min_cos_floor: 0.2,
-                conformal_q80_norm: 0.2,
-                conformal_q90_norm: 0.3,
-            },
-            v96: Some(V96ExtensionsSpec {
+            data: SemanticV95Data {
                 schema: 1,
-                sent_mean,
-                w_pair_app: vec![0.0; cross_hidden],
-                b_pair_app,
-                accept_weights_v96: [3.0, 0.5, 0.5, 0.5, 4.0, 0.5, 1.5, 1.5, 0.5, 1.0, 0.5, -4.0],
-                accept_bias_v96: -4.0,
-                accept_threshold_v96: 0.55,
-                min_pair_app_floor: 0.35,
-                min_cos_centered_floor: 0.25,
-                platt_a_v96: 1.0,
-                platt_b_v96: 0.0,
-                noul_cross: None,
-            }),
+                model_tag: "unit_v96_synth".to_string(),
+                dim: d,
+                tok_dim: 8,
+                cross_dim: 8,
+                esim_hidden: 8,
+                cross_hidden,
+                max_seq_len: 16,
+                unk_id: 3,
+                sp_pieces,
+                sp_scores,
+                pos_emb: dummy_qmat(16, d, 0.0),
+                emb_scale: 1.0,
+                ln0_g: vec![1.0; d],
+                ln0_b: vec![0.0; d],
+                conv_w: vec![0.0; 3 * d],
+                conv_b: vec![0.0; d],
+                ln1_g: vec![1.0; d],
+                ln1_b: vec![0.0; d],
+                layers: Vec::new(),
+                attn_pool_w: vec![0.0; d],
+                attn_pool_b: 0.0,
+                cls_mix: 0.0,
+                sent_proj: dummy_qmat(V95_SENT_DIM, d, 0.6),
+                sent_bias,
+                tok_proj: dummy_qmat(8, d, 0.5),
+                tok_bias: vec![0.0; 8],
+                xa_proj: dummy_qmat(8, d, 0.5),
+                xa_bias: vec![0.0; 8],
+                esim_w: dummy_qmat(8, 32, 0.2),
+                esim_b: vec![0.0; 8],
+                cross_hidden_w: dummy_qmat(cross_hidden, 32, 0.2),
+                cross_hidden_b: vec![0.0; cross_hidden],
+                w_cross_choice: vec![0.1; cross_hidden],
+                b_cross_choice: 0.0,
+                w_nli: [
+                    vec![0.0; cross_hidden],
+                    vec![0.1; cross_hidden],
+                    vec![0.0; cross_hidden],
+                ],
+                b_nli: [0.0, 0.5, 0.0],
+                w_cross_score: vec![0.1; cross_hidden],
+                b_cross_score: 0.0,
+                choice_gate: ChoiceGateCalibratorV95 {
+                    rank_weights: [1.5, 0.1, 0.1, 0.2, 0.2],
+                    accept_weights: [0.0; V95_NUM_ACCEPT_FEATURES],
+                    accept_bias: 0.0,
+                    platt_a: 1.0,
+                    platt_b: 0.0,
+                    accept_threshold: 0.5,
+                    min_cos_floor: 0.25,
+                    rerank_top_k: 4,
+                    score_temp: 0.25,
+                },
+                noul_cal: NoulCalibrationV95 {
+                    temp: 1.0,
+                    entail_threshold: 0.5,
+                    contradict_threshold: 0.5,
+                    min_margin: 0.15,
+                },
+                score_head: ScoreHeadV95 {
+                    pair_weights: [1.0, 0.2, 0.2, 0.3, 0.1, 0.2, -0.2],
+                    pair_temp: 1.0,
+                    ood_weights: [1.0; V95_NUM_SCORE_OOD_FEATURES],
+                    ood_bias: -1.0,
+                    ood_threshold: 0.5,
+                    min_cos_floor: 0.2,
+                    conformal_q80_norm: 0.2,
+                    conformal_q90_norm: 0.3,
+                },
+                v96: Some(V96ExtensionsSpec {
+                    schema: 1,
+                    sent_mean,
+                    w_pair_app: vec![0.0; cross_hidden],
+                    b_pair_app,
+                    accept_weights_v96: [
+                        3.0, 0.5, 0.5, 0.5, 4.0, 0.5, 1.5, 1.5, 0.5, 1.0, 0.5, -4.0,
+                    ],
+                    accept_bias_v96: -4.0,
+                    accept_threshold_v96: 0.55,
+                    min_pair_app_floor: 0.35,
+                    min_cos_centered_floor: 0.25,
+                    platt_a_v96: 1.0,
+                    platt_b_v96: 0.0,
+                    noul_cross: None,
+                    factual_relation: None,
+                    choice_projection: None,
+                    choice_applicability: None,
+                }),
+            },
             runtime_cache: Arc::new(RwLock::new(None)),
             runtime_memory_mode: Arc::new(RwLock::new(SemanticRuntimeMemoryMode::F32Dequantized)),
+            runtime_mode_pinned: AtomicBool::new(false),
         };
 
         model.spec.repr_version = REPR_VERSION_V9_6;
         model.spec.v95 = Some(v95);
         model
+    }
+
+    #[test]
+    #[cfg(feature = "research-diagnostics")]
+    fn ordinal_pair_features_preserve_legacy_prefix_and_are_finite() {
+        let model = build_synthetic_v96_model(1.6, 0.5);
+        let spec = model.spec.v95.as_ref().unwrap();
+        let levels = vec!["reset".to_string(), "import".to_string()];
+        let rows = spec.research_ordinal_pair_features(&model, "import", &levels);
+        assert_eq!(rows.len(), 2);
+        assert!(rows
+            .iter()
+            .all(|r| r.len() == 45 && r.iter().all(|v| v.is_finite())));
+        let q = spec.encode_text_cached(&model, "import");
+        let l = spec.encode_text_cached(&model, "import");
+        let (nli, score) = spec.cross_attend_pair_noul_only(&q, &l);
+        assert_eq!(rows[1][3], score);
+        assert_eq!(rows[1][4], nli[0] - nli[2]);
+        assert_eq!(&rows[1][7..10], &spec.factual_relation_probs(&q, &l));
+        assert_eq!(&rows[1][10..13], &spec.factual_relation_probs(&l, &q));
+    }
+
+    #[test]
+    fn semantic_score_honors_nonuniform_scale_without_changing_probabilities() {
+        let mut model = build_synthetic_v96_model(1.6, 0.5);
+        // Force acceptance only in the synthetic fixture to test score mapping.
+        let head = &mut model.spec.v95.as_mut().unwrap().score_head;
+        head.min_cos_floor = -1.0;
+        head.ood_bias = 20.0;
+        let uniform = crate::dynamic_score::parse_rubric(
+            &serde_json::json!({"min":0,"max":100,"levels":["reset","import","sourdough"]}),
+        )
+        .unwrap();
+        let mut custom = uniform.clone();
+        custom.levels[1].value = Some(10.0);
+        for (base, anchored) in [
+            (
+                evaluate_score_v95(&model, "import", &uniform),
+                evaluate_score_v95(&model, "import", &custom),
+            ),
+            (
+                evaluate_score_v95_sts_pair(&model, "import", "import", &uniform),
+                evaluate_score_v95_sts_pair(&model, "import", "import", &custom),
+            ),
+        ] {
+            assert!(!base.abstained && !anchored.abstained);
+            assert_eq!(base.probabilities, anchored.probabilities);
+            assert_eq!(base.level, anchored.level);
+            let expected = 10.0 * anchored.probabilities[1] + 100.0 * anchored.probabilities[2];
+            assert!((anchored.score - expected).abs() < 1e-9);
+            assert!((base.score - anchored.score - 40.0 * base.probabilities[1]).abs() < 1e-9);
+            assert_eq!(anchored.interval_80, (0.0, 100.0));
+            assert_eq!(anchored.calibration_status, "uncalibrated_custom_scale");
+            assert!(!anchored.action_authorized);
+        }
     }
 
     #[test]
@@ -3716,6 +4425,213 @@ mod tests {
         assert_eq!(id_out.choice.as_deref(), Some("pay_import_duty"));
         assert!(!id_out.abstained);
         assert_eq!(id_out.reason, "v96_multilingual_accepted");
+    }
+
+    #[test]
+    fn choice_projection_preserves_shared_vectors_and_rejects_missing_marker() {
+        let base = build_synthetic_v96_model(1.6, 0.5);
+        let v = base.spec.v95.as_ref().unwrap();
+        let a = v.encode_text(&base, "import tariff");
+        let b = v.encode_text(&base, "reset account");
+        let cross = v.cross_attend_pair_full(&a, &b);
+        let relation = v.factual_relation_probs(&a, &b);
+        let mut model = SemanticCompilerModel::from_bytes(&base.to_bytes().unwrap()).unwrap();
+        let v = model.spec.v95.as_mut().unwrap();
+        let weights = v.weight_bytes();
+        let choice = ChoiceProjectionSpec {
+            projection: dummy_qmat(V95_SENT_DIM, v.dim, 0.25),
+            bias: vec![0.1; V95_SENT_DIM],
+        };
+        let extra = choice.weight_bytes();
+        v.v96.as_mut().unwrap().choice_projection = Some(choice);
+        assert_eq!(v.weight_bytes(), weights + extra);
+        let raw = model.to_bytes().unwrap();
+        assert_eq!(u16::from_le_bytes([raw[8], raw[9]]), 3);
+        assert_ne!(raw[17] & 0x40, 0);
+        let decoded = SemanticCompilerModel::from_bytes(&raw).unwrap();
+        let v = decoded.spec.v95.as_ref().unwrap();
+        let aa = v.encode_text(&decoded, "import tariff");
+        let bb = v.encode_text(&decoded, "reset account");
+        assert_eq!(a.sent_vec, aa.sent_vec);
+        assert_eq!(b.sent_vec, bb.sent_vec);
+        assert_eq!(cross, v.cross_attend_pair_full(&aa, &bb));
+        assert_eq!(relation, v.factual_relation_probs(&aa, &bb));
+        let projected = aa.choice_sent_vec.unwrap();
+        assert_ne!(*projected, a.sent_vec);
+        v.set_runtime_memory_mode(SemanticRuntimeMemoryMode::Int8Compact);
+        let compact = v
+            .encode_text(&decoded, "import tariff")
+            .choice_sent_vec
+            .unwrap();
+        assert!(compact
+            .iter()
+            .zip(projected.iter())
+            .all(|(a, b)| (a - b).abs() < 1e-5));
+        let mut section = model.to_section_bytes().unwrap();
+        section[3] &= 0xbf;
+        assert!(SemanticCompilerModel::from_section_bytes(&section).is_err());
+        model
+            .spec
+            .v95
+            .as_mut()
+            .unwrap()
+            .v96
+            .as_mut()
+            .unwrap()
+            .choice_projection
+            .as_mut()
+            .unwrap()
+            .bias
+            .pop();
+        assert!(model.validate().is_err());
+    }
+
+    #[test]
+    fn choice_applicability_isolated_and_versioned() {
+        let base = build_synthetic_v96_model(1.6, 0.5);
+        let mut model = SemanticCompilerModel::from_bytes(&base.to_bytes().unwrap()).unwrap();
+        let v = model.spec.v95.as_mut().unwrap();
+        let weights = v.weight_bytes();
+        let head = ChoiceApplicabilitySpec {
+            hidden_weights: vec![vec![0.0; CHOICE_APP_FEATURES]],
+            hidden_bias: vec![0.0],
+            output_weights: vec![0.0],
+            output_bias: 2.0,
+        };
+        assert_eq!(head.logit(&[0.0; CHOICE_APP_FEATURES], -1.0), 1.0);
+        let extra = head.weight_bytes();
+        v.v96.as_mut().unwrap().choice_applicability = Some(head);
+        assert_eq!(v.weight_bytes(), weights + extra);
+        let bytes = model.to_bytes().unwrap();
+        assert_eq!(u16::from_le_bytes([bytes[8], bytes[9]]), 4);
+        assert_ne!(bytes[17] & 0x20, 0);
+        let model = SemanticCompilerModel::from_bytes(&bytes).unwrap();
+        let v = model.spec.v95.as_ref().unwrap();
+        let legacy = base.spec.v95.as_ref().unwrap();
+        let a = legacy.encode_text(&base, "import tariff");
+        let b = legacy.encode_text(&base, "reset account");
+        let aa = v.encode_text(&model, "import tariff");
+        let bb = v.encode_text(&model, "reset account");
+        assert_eq!(a.sent_vec, aa.sent_vec);
+        assert_eq!(
+            legacy.cross_attend_pair_full(&a, &b),
+            v.cross_attend_pair_full(&aa, &bb)
+        );
+        assert_eq!(
+            legacy.factual_relation_probs(&a, &b),
+            v.factual_relation_probs(&aa, &bb)
+        );
+        let candidates = vec![
+            ("a".into(), "import tariff".into()),
+            ("b".into(), "reset account".into()),
+        ];
+        let before = base.decide("import tariff", &candidates);
+        let after = model.decide("import tariff", &candidates);
+        assert_ne!(
+            before.decision_evidence.unwrap().structural_detail,
+            after.decision_evidence.unwrap().structural_detail
+        );
+        let mut section = model.to_section_bytes().unwrap();
+        section[3] &= 0xdf;
+        assert!(SemanticCompilerModel::from_section_bytes(&section).is_err());
+        let mut invalid = model.clone();
+        invalid
+            .spec
+            .v95
+            .as_mut()
+            .unwrap()
+            .v96
+            .as_mut()
+            .unwrap()
+            .choice_applicability
+            .as_mut()
+            .unwrap()
+            .output_bias = f32::NAN;
+        assert!(invalid.validate().is_err());
+    }
+
+    #[test]
+    fn factual_specialist_isolated_roundtrip_and_compact_parity() {
+        let mut base = build_synthetic_v96_model(1.6, 0.5);
+        let dim = base.spec.dim;
+        let v = base.spec.v95.as_mut().unwrap();
+        let cross = NoulCrossSpecV96 {
+            xa_proj: dummy_qmat(8, dim, 0.25),
+            xa_bias: vec![0.0; 8],
+            esim_w: dummy_qmat(8, 32, 0.4),
+            esim_b: vec![0.1; 8],
+            cross_hidden_w: dummy_qmat(8, 32, 0.35),
+            cross_hidden_b: vec![0.25; 8],
+        };
+        v.v96.as_mut().unwrap().noul_cross = Some(cross.clone());
+        let legacy = base.to_bytes().unwrap();
+        assert_eq!(u16::from_le_bytes([legacy[8], legacy[9]]), 1);
+        let mut model = SemanticCompilerModel::from_bytes(&legacy).unwrap();
+        let v = model.spec.v95.as_mut().unwrap();
+        let baseline_weight_bytes = v.weight_bytes();
+        let specialist = FactualRelationSpec {
+            cross,
+            w_nli: v.w_nli.clone(),
+            b_nli: v.b_nli,
+        };
+        let extra = specialist.weight_bytes();
+        v.v96.as_mut().unwrap().factual_relation = Some(specialist);
+        assert_eq!(v.weight_bytes(), baseline_weight_bytes + extra);
+        let raw = model.to_bytes().unwrap();
+        assert_eq!(u16::from_le_bytes([raw[8], raw[9]]), 2);
+        assert_ne!(raw[17] & 0x80, 0);
+        let decoded = SemanticCompilerModel::from_bytes(&raw).unwrap();
+        let v = decoded.spec.v95.as_ref().unwrap();
+        let a = v.encode_text(&decoded, "import tariff");
+        let b = v.encode_text(&decoded, "reset account");
+        let legacy_out = v.cross_attend_pair_full(&a, &b);
+        let legacy_score = v.cross_attend_pair_noul_only(&a, &b);
+        let factual = v.factual_relation_probs(&a, &b);
+        assert_eq!(legacy_score.0, factual);
+        let mut modified = decoded.clone();
+        modified
+            .spec
+            .v95
+            .as_mut()
+            .unwrap()
+            .v96
+            .as_mut()
+            .unwrap()
+            .factual_relation
+            .as_mut()
+            .unwrap()
+            .b_nli[0] += 4.0;
+        let v = modified.spec.v95.as_ref().unwrap();
+        let a = v.encode_text(&modified, "import tariff");
+        let b = v.encode_text(&modified, "reset account");
+        assert_eq!(legacy_out, v.cross_attend_pair_full(&a, &b));
+        assert_eq!(legacy_score, v.cross_attend_pair_noul_only(&a, &b));
+        let changed = v.factual_relation_probs(&a, &b);
+        assert!(changed[0] > factual[0]);
+        v.set_runtime_memory_mode(SemanticRuntimeMemoryMode::Int8Compact);
+        let a = v.encode_text(&modified, "import tariff");
+        let b = v.encode_text(&modified, "reset account");
+        let compact = v.factual_relation_probs(&a, &b);
+        for i in 0..3 {
+            assert!((compact[i] - changed[i]).abs() < 1e-5);
+        }
+        let mut section = model.to_section_bytes().unwrap();
+        section[3] &= 0x7f;
+        assert!(SemanticCompilerModel::from_section_bytes(&section).is_err());
+        modified
+            .spec
+            .v95
+            .as_mut()
+            .unwrap()
+            .v96
+            .as_mut()
+            .unwrap()
+            .factual_relation
+            .as_mut()
+            .unwrap()
+            .w_nli[0]
+            .pop();
+        assert!(modified.validate().is_err());
     }
 
     #[test]
@@ -3886,12 +4802,415 @@ mod tests {
         assert_eq!(prof.encode_calls, 4);
         assert!(prof.cross_calls >= 2);
         assert!(prof.pool_proj_ns > 0);
+        // This fixture intentionally has no contextual layers.
+        assert_eq!(
+            (
+                prof.gru_input_ns,
+                prof.gru_recurrent_ns,
+                prof.gru_projection_ns,
+                prof.ffn_ns
+            ),
+            (0, 0, 0, 0)
+        );
 
         let (comp, cstats) = clone_compressed_v95(&model, 4, 0.25).expect("compress v95");
         assert_eq!(cstats.bit_width, 4);
         assert!(cstats.total_packed_weight_bytes < cstats.total_original_weight_bytes);
         assert!(cstats.sparsity_ratio >= 0.10);
         assert!(comp.validate().is_ok());
+    }
+
+    #[test]
+    #[cfg(feature = "research-diagnostics")]
+    fn c81_gelu_distribution_keeps_signed_zero_and_complete_inventory() {
+        let mut p = GeluDistributionC81::default();
+        p.observe(&[
+            -0.0,
+            0.0,
+            0.5,
+            -1.0,
+            2.0,
+            3.0,
+            4.0,
+            5.0,
+            -5.5,
+            6.0,
+            -8.0,
+            f32::MAX,
+            -f32::MAX,
+            f32::INFINITY,
+            f32::NAN,
+        ]);
+        assert_eq!(p.total, 15);
+        assert_eq!(p.nonfinite, 2);
+        assert_eq!(p.magnitude, [2, 1, 1, 1, 1, 1, 1, 1, 1, 3]);
+        assert_eq!(
+            (
+                p.negative_saturated,
+                p.positive_saturated,
+                p.saturation_mismatches
+            ),
+            (3, 2, 0)
+        );
+        assert_eq!(gelu_saturation_c81(-8.0).to_bits(), (-0.0_f32).to_bits());
+    }
+
+    #[test]
+    fn c78_contextual_stage_profile_is_complete_and_preserves_encoding() {
+        let mut model = build_synthetic_v96_model(1.8, 2.5);
+        let spec = model.spec.v95.as_mut().unwrap();
+        let d = spec.dim;
+        let h = 8;
+        let f = 32;
+        spec.layers.push(GruLayerWeightsV95 {
+            hidden_dir: h,
+            ff_dim: f,
+            w_ih_f: dummy_qmat(3 * h, d, 0.2),
+            b_ih_f: vec![0.1; 3 * h],
+            w_hh_f: dummy_qmat(3 * h, h, 0.2),
+            b_hh_f: vec![0.1; 3 * h],
+            w_ih_b: dummy_qmat(3 * h, d, 0.3),
+            b_ih_b: vec![0.1; 3 * h],
+            w_hh_b: dummy_qmat(3 * h, h, 0.3),
+            b_hh_b: vec![0.1; 3 * h],
+            proj_o: dummy_qmat(d, 2 * h, 0.1),
+            proj_o_b: vec![0.0; d],
+            ln_gru_g: vec![1.0; d],
+            ln_gru_b: vec![0.0; d],
+            ff_w1: dummy_qmat(f, d, 0.2),
+            ff_b1: vec![0.1; f],
+            ff_w2: dummy_qmat(d, f, 0.2),
+            ff_b2: vec![0.0; d],
+            ln_ff_g: vec![1.0; d],
+            ln_ff_b: vec![0.0; d],
+        });
+        assert!(model.validate().is_ok());
+        let spec = model.spec.v95.as_ref().unwrap();
+        for mode in [
+            SemanticRuntimeMemoryMode::F32Dequantized,
+            SemanticRuntimeMemoryMode::Int8Compact,
+        ] {
+            spec.set_runtime_memory_mode(mode);
+            let expected = spec.encode_text(&model, "import reset");
+            let mut prof = SemanticV95StageProfile::default();
+            for _ in 0..32 {
+                let actual = spec.encode_text_profiled(&model, "import reset", &mut prof);
+                assert_eq!(actual.token_count, expected.token_count);
+                for (a, b) in [
+                    (&actual.sent_vec[..], &expected.sent_vec[..]),
+                    (&actual.tok_vecs[..], &expected.tok_vecs[..]),
+                    (&actual.xa_vecs[..], &expected.xa_vecs[..]),
+                ] {
+                    assert!(a
+                        .iter()
+                        .map(|v| v.to_bits())
+                        .eq(b.iter().map(|v| v.to_bits())));
+                }
+            }
+            assert_eq!(prof.encode_calls, 32);
+            assert!(
+                prof.gru_input_ns > 0
+                    && prof.gru_recurrent_ns > 0
+                    && prof.gru_projection_ns > 0
+                    && prof.ffn_ns > 0
+            );
+            assert!(
+                prof.gru_input_ns + prof.gru_recurrent_ns + prof.gru_projection_ns + prof.ffn_ns
+                    <= prof.bigru_ffn_ns
+            );
+            assert!(
+                prof.ffn_input_ns > 0
+                    && prof.ffn_gelu_ns > 0
+                    && prof.ffn_output_ns > 0
+                    && prof.ffn_residual_ns > 0
+            );
+            assert!(
+                prof.ffn_input_ns + prof.ffn_gelu_ns + prof.ffn_output_ns + prof.ffn_residual_ns
+                    <= prof.ffn_ns
+            );
+        }
+    }
+
+    #[test]
+    #[cfg(feature = "research-cache-singleflight")]
+    fn c79_pending_builders_are_bounded_and_release_on_unwind() {
+        let registry = TextCacheBuilders::default();
+        let keys: Vec<_> = (0..TEXT_CACHE_MAX_BUILDERS)
+            .map(|i| {
+                let mut key = [0u8; 32];
+                key[..8].copy_from_slice(&(i as u64).to_le_bytes());
+                key
+            })
+            .collect();
+        let mut leases: Vec<_> = keys
+            .iter()
+            .map(|k| TextCacheBuildLease::acquire(&registry, *k).unwrap())
+            .collect();
+        assert_eq!(registry.lock().len(), TEXT_CACHE_MAX_BUILDERS);
+        assert!(TextCacheBuildLease::acquire(&registry, [255; 32]).is_none());
+        let second = TextCacheBuildLease::acquire(&registry, keys[0]).unwrap();
+        assert!(Arc::ptr_eq(&second.lock, &leases[0].lock));
+        drop(leases.swap_remove(0));
+        assert_eq!(registry.lock().len(), TEXT_CACHE_MAX_BUILDERS);
+        drop(second);
+        assert_eq!(registry.lock().len(), TEXT_CACHE_MAX_BUILDERS - 1);
+        drop(leases);
+        assert!(registry.lock().is_empty());
+        let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+            let lease = TextCacheBuildLease::acquire(&registry, [255; 32]).unwrap();
+            let _guard = lease.lock.lock();
+            panic!("fixture unwind")
+        }));
+        assert!(registry.lock().is_empty());
+    }
+
+    #[test]
+    #[cfg(feature = "research-cache-singleflight")]
+    fn c79_simultaneous_cold_requests_share_one_encoding_per_scope() {
+        let model = build_synthetic_v96_model(1.8, 2.5);
+        let v = model.spec.v95.as_ref().unwrap();
+        for mode in [
+            SemanticRuntimeMemoryMode::F32Dequantized,
+            SemanticRuntimeMemoryMode::Int8Compact,
+        ] {
+            v.set_runtime_memory_mode(mode);
+            v.clear_text_cache();
+            v.reset_text_cache_stats();
+            let epochs: Vec<_> = (0..4)
+                .map(|i| DecisionCacheEpoch {
+                    tenant_id: format!("tenant-{}", i % 2),
+                    adapter_generation: (i / 2) as u64,
+                    revocation_epoch: (i / 2) as u64,
+                    ..Default::default()
+                })
+                .collect();
+            let barrier = std::sync::Barrier::new(32);
+            let results = std::thread::scope(|scope| {
+                let handles: Vec<_> = (0..32)
+                    .map(|i| {
+                        let epoch = &epochs[i % 4];
+                        let barrier = &barrier;
+                        let model = &model;
+                        scope.spawn(move || {
+                            barrier.wait();
+                            v.encode_text_cached_scoped(model, Some(epoch), "import reset")
+                        })
+                    })
+                    .collect();
+                handles
+                    .into_iter()
+                    .map(|h| h.join().unwrap())
+                    .collect::<Vec<_>>()
+            });
+            for (i, a) in results.iter().enumerate() {
+                for (j, b) in results[..i].iter().enumerate() {
+                    assert_eq!(Arc::ptr_eq(a, b), i % 4 == j % 4);
+                }
+            }
+            let st = v.text_cache_stats();
+            assert_eq!((st.misses, st.hits, st.entries), (4, 28, 4));
+            let uncached = v.encode_text(&model, "import reset");
+            assert!(results.iter().all(|r| r
+                .sent_vec
+                .iter()
+                .map(|x| x.to_bits())
+                .eq(uncached.sent_vec.iter().map(|x| x.to_bits()))));
+            v.clear_text_cache();
+            v.reset_text_cache_stats();
+            let next = v.encode_text_cached_scoped(&model, Some(&epochs[0]), "import reset");
+            assert!(!Arc::ptr_eq(&next, &results[0]));
+            assert_eq!(v.text_cache_stats().misses, 1);
+        }
+    }
+
+    #[test]
+    fn c92_detached_spec_mutation_invalidates_runtime_and_cache() {
+        let model = build_synthetic_v96_model(1.8, 2.5);
+        let mut spec = model.spec.v95.as_ref().unwrap().clone();
+        let before = spec.encode_text_cached(&model, "import");
+        let before_runtime = spec.runtime();
+        assert!(Arc::ptr_eq(
+            &before,
+            &spec.encode_text_cached(&model, "import")
+        ));
+        spec.sent_bias[1] += 1.0;
+        let after = spec.encode_text_cached(&model, "import");
+        assert!(!Arc::ptr_eq(&before_runtime, &spec.runtime()));
+        assert!(!Arc::ptr_eq(&before, &after));
+        assert_ne!(before.sent_vec, after.sent_vec);
+        assert_eq!(
+            after.sent_vec,
+            spec.clone().encode_text(&model, "import").sent_vec
+        );
+        assert_eq!(spec.text_cache_stats().misses, 1);
+        spec.sent_proj.scales.fill(0.0);
+        let changed = spec.encode_text_cached(&model, "import");
+        assert!(!Arc::ptr_eq(&after, &changed));
+        assert_eq!(
+            changed.sent_vec,
+            spec.clone().encode_text(&model, "import").sent_vec
+        );
+        let old_runtime = spec.runtime();
+        spec.sp_pieces[5] = "new-piece".into();
+        assert!(!Arc::ptr_eq(&old_runtime, &spec.runtime()));
+        assert_eq!(
+            spec.tokenize_wrapped("import"),
+            spec.clone().tokenize_wrapped("import")
+        );
+    }
+
+    #[test]
+    fn c92_nonfinite_model_parameters_rejected_before_serialization() {
+        let model = build_synthetic_v96_model(1.8, 2.5);
+        model.validate().unwrap();
+        type Mutation = fn(&mut SemanticCompilerModel);
+        let mutations: [(&str, Mutation); 12] = [
+            ("head bias", |m| m.spec.head_bias = f32::NAN),
+            ("calibration", |m| {
+                m.spec.calibration.accept_prob = f64::INFINITY
+            }),
+            ("provenance", |m| m.spec.provenance.train_ms = f64::NAN),
+            ("projection", |m| m.spec.proj_q = vec![f32::NEG_INFINITY]),
+            ("fusion", |m| {
+                m.spec.fusion = Some(crate::semantic_compiler::AdaptiveFusionSpec {
+                    lex_rank_weight: f64::NAN,
+                    ..Default::default()
+                })
+            }),
+            ("input norm", |m| {
+                m.spec.v95.as_mut().unwrap().ln0_g[0] = f32::NAN
+            }),
+            ("sentence bias", |m| {
+                m.spec.v95.as_mut().unwrap().sent_bias[0] = f32::INFINITY
+            }),
+            ("NLI weight", |m| {
+                m.spec.v95.as_mut().unwrap().w_nli[0][0] = f32::NAN
+            }),
+            ("choice gate", |m| {
+                m.spec.v95.as_mut().unwrap().choice_gate.rank_weights[0] = f64::NAN
+            }),
+            ("Noul calibration", |m| {
+                m.spec.v95.as_mut().unwrap().noul_cal.temp = f64::INFINITY
+            }),
+            ("Score head", |m| {
+                m.spec.v95.as_mut().unwrap().score_head.ood_weights[0] = f64::NEG_INFINITY
+            }),
+            ("specialist", |m| {
+                m.spec
+                    .v95
+                    .as_mut()
+                    .unwrap()
+                    .v96
+                    .as_mut()
+                    .unwrap()
+                    .b_pair_app = f32::NAN
+            }),
+        ];
+        for (name, mutate) in mutations {
+            let mut changed = model.clone();
+            mutate(&mut changed);
+            assert!(changed.validate().is_err(), "validation accepted {name}");
+            assert!(changed.to_bytes().is_err(), "serialization accepted {name}");
+        }
+        // Invalid JSON numeric content cannot be repaired by supplying a valid
+        // container checksum: the metadata decoder still rejects it.
+        let section = model.to_section_bytes().unwrap();
+        let n = u32::from_le_bytes(section[..4].try_into().unwrap()) as usize;
+        let mut meta: serde_json::Value = serde_json::from_slice(&section[4..4 + n]).unwrap();
+        meta["v95"]["sent_bias"][0] = serde_json::Value::Null;
+        let invalid_meta = serde_json::to_vec(&meta).unwrap();
+        let mut invalid_section = (invalid_meta.len() as u32).to_le_bytes().to_vec();
+        invalid_section.extend(invalid_meta);
+        invalid_section.extend_from_slice(&section[4 + n..]);
+        assert!(SemanticCompilerModel::from_section_bytes(&invalid_section).is_err());
+    }
+
+    #[test]
+    fn c91_encoder_digest_preserves_v2_bytes_for_all_modes() {
+        use crate::continual_semantic::encoder_digest_of;
+        let mut model = build_synthetic_v96_model(1.8, 2.5);
+        let reference = |m: &SemanticCompilerModel, mode: u8| {
+            let mut hash = Sha256::new();
+            hash.update(b"ALR-continual-encoder-v2\0");
+            hash.update(m.content_identity());
+            hash.update([mode]);
+            hash.finalize()
+                .iter()
+                .map(|b| format!("{b:02x}"))
+                .collect::<String>()
+        };
+        let v = model.spec.v95.as_ref().unwrap();
+        assert_eq!(encoder_digest_of(&model), reference(&model, 1));
+        assert!(v.set_runtime_memory_mode(SemanticRuntimeMemoryMode::Int8Compact));
+        assert_eq!(encoder_digest_of(&model), reference(&model, 2));
+        model.spec.v95 = None;
+        assert_eq!(encoder_digest_of(&model), reference(&model, 0));
+    }
+
+    #[test]
+    fn c89_complete_identity_invalidation_and_precision_pinning() {
+        use crate::continual_semantic::encoder_digest_of;
+        let mut model = build_synthetic_v96_model(1.8, 2.5);
+        let original = model.content_identity();
+        let encoder = encoder_digest_of(&model);
+        assert_eq!(model.clone().content_identity(), original);
+        assert_eq!(
+            SemanticCompilerModel::from_bytes(&model.to_bytes().unwrap())
+                .unwrap()
+                .content_identity(),
+            original
+        );
+        let v = model.spec.v95.as_ref().unwrap();
+        let before = v.encode_text_cached(&model, "import tariff");
+        assert!(Arc::ptr_eq(
+            &before,
+            &v.encode_text_cached(&model, "import tariff")
+        ));
+        // A byte beyond the old prefix fingerprint must change identity and
+        // invalidate every derived runtime/cache, even if this text is unaffected.
+        assert!(model.subword_q.len() > 256);
+        *model.subword_q.last_mut().unwrap() ^= 1;
+        let changed = model.content_identity();
+        assert_ne!(changed, original);
+        assert_ne!(encoder_digest_of(&model), encoder);
+        let v = model.spec.v95.as_ref().unwrap();
+        let after = v.encode_text_cached(&model, "import tariff");
+        assert!(!Arc::ptr_eq(&before, &after));
+        assert_eq!(v.text_cache_stats().misses, 1);
+        // An omitted bias is inference-affecting; cached output must match
+        // a fresh encoding after the mutation, not the pre-mutation cache.
+        model.spec.v95.as_mut().unwrap().sent_bias[1] += 1.0;
+        assert_ne!(model.content_identity(), changed);
+        let v = model.spec.v95.as_ref().unwrap();
+        let biased = v.encode_text_cached(&model, "import tariff");
+        assert_ne!(biased.sent_vec.as_ref(), after.sent_vec.as_ref());
+        assert_eq!(
+            biased.sent_vec.as_ref(),
+            v.encode_text(&model, "import tariff").sent_vec.as_ref()
+        );
+        let content = model.content_identity();
+        let f32_identity = encoder_digest_of(&model);
+        assert!(v.set_runtime_memory_mode(SemanticRuntimeMemoryMode::Int8Compact));
+        assert_eq!(model.content_identity(), content);
+        assert_ne!(encoder_digest_of(&model), f32_identity);
+        let int8 = v.encode_text_cached(&model, "import tariff");
+        assert!(!Arc::ptr_eq(&biased, &int8));
+        assert_eq!(v.text_cache_stats().misses, 1);
+        v.pin_runtime_memory_mode();
+        assert!(!v.set_runtime_memory_mode(SemanticRuntimeMemoryMode::F32Dequantized));
+        assert!(v.set_runtime_memory_mode(SemanticRuntimeMemoryMode::Int8Compact));
+        assert!(Arc::ptr_eq(
+            &int8,
+            &v.encode_text_cached(&model, "import tariff")
+        ));
+        let cloned = model.clone();
+        let cv = cloned.spec.v95.as_ref().unwrap();
+        assert!(cv.set_runtime_memory_mode(SemanticRuntimeMemoryMode::F32Dequantized));
+        assert_eq!(encoder_digest_of(&cloned), f32_identity);
+        assert_eq!(
+            v.runtime_memory_mode(),
+            SemanticRuntimeMemoryMode::Int8Compact
+        );
     }
 
     #[test]

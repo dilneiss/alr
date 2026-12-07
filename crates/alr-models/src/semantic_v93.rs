@@ -685,9 +685,37 @@ impl SemanticV93Spec {
                 || !rh.platt_b.is_finite()
                 || !rh.accept_threshold.is_finite()
                 || !rh.min_margin.is_finite()
+                || !rh.min_rel_entail_diff.is_finite()
                 || rh.weights.iter().any(|w| !w.is_finite())
             {
                 bail!("non-finite ChoiceRegimeHeadSpec parameter");
+            }
+        }
+        if self
+            .pool_u
+            .iter()
+            .chain(&self.xattn_wq)
+            .chain(&self.xattn_wk)
+            .chain(&self.router_weights)
+            .chain(&self.router_bias)
+            .chain(&self.router_means)
+            .chain(&self.router_stds)
+            .any(|v| !v.is_finite())
+            || [
+                self.noul_balanced_entail_thr,
+                self.noul_balanced_contra_thr,
+                self.noul_balanced_margin,
+                self.rerank_rel_weight,
+            ]
+            .iter()
+            .any(|v| !v.is_finite())
+        {
+            bail!("non-finite V9.3 relation or router parameter");
+        }
+        // Optional serialized tensors must be valid even when inactive.
+        if !self.use_sequence_encoder {
+            for gru in [&self.gru_fwd, &self.gru_bwd].into_iter().flatten() {
+                gru.validate(in_dim)?;
             }
         }
         Ok(())

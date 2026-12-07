@@ -1,0 +1,365 @@
+{
+  "development_only": true,
+  "formal_qualification": false,
+  "promotion_eligible": false,
+  "source_snapshot_sha256": "e8236d28e8c9b3ae8f6d3ebc08f2a5f79f1b97b9ef0a8345af1da9c7bf86efdf",
+  "input_sha256": {
+    "base": "5dd2ca84c7b233aa6578b025c9259869f7e79391ce3236106a07fc9e56e261c8",
+    "bundle": "9d02ed93d044718a4237f2c6334bd09e3281dca6367208294d5bdde5f604d197",
+    "kit": "b4027eb38a398803311ffa483364b200b4f539bccb57ad7f13425df0e8cfd7bc",
+    "policy": "ce851c2dbf9670cf162e09ac8b12061b4ca8eac039a4e3a02e62f7c59aa3e2fa"
+  },
+  "probe_sha256": "c72b584406739a35019cb068940a5ae4c61f92535827e06c1b30948e5148ad4e",
+  "trainer_sha256": "2528969b1c850b713a214148b4d32689ba03b63c307de3ccec9453ce5c3b3d28",
+  "inventory_sha256": "0ff2139dc05355f6d33a1fcc1ee85b7e600f05d1e0af5309622ae8209c645de0",
+  "partition_counts": {
+    "fit": 486,
+    "select": 170,
+    "report": 621
+  },
+  "baseline_replay": {
+    "rows": 1277,
+    "feature_max_abs_error": 3.552713678800501e-15,
+    "probability_max_abs_error": 3.3306690738754696e-16,
+    "winner_mismatches": 0,
+    "acceptance_mismatches": 0
+  },
+  "candidate_replay": null,
+  "head_logit_max_abs_error": null,
+  "steps": 400,
+  "seed": 104,
+  "trials": [
+    {
+      "step": 100,
+      "scale": 0.0625,
+      "retained_losses": 0,
+      "new_bad_accepts": 1,
+      "policy_correct_gain": 0,
+      "bad_accepts_recovered": 0,
+      "correct_gain": 0,
+      "eligible": false
+    },
+    {
+      "step": 100,
+      "scale": 0.125,
+      "retained_losses": 0,
+      "new_bad_accepts": 3,
+      "policy_correct_gain": 0,
+      "bad_accepts_recovered": 0,
+      "correct_gain": 0,
+      "eligible": false
+    },
+    {
+      "step": 100,
+      "scale": 0.25,
+      "retained_losses": 0,
+      "new_bad_accepts": 5,
+      "policy_correct_gain": 1,
+      "bad_accepts_recovered": 0,
+      "correct_gain": 1,
+      "eligible": false
+    },
+    {
+      "step": 100,
+      "scale": 0.5,
+      "retained_losses": 0,
+      "new_bad_accepts": 8,
+      "policy_correct_gain": 2,
+      "bad_accepts_recovered": 0,
+      "correct_gain": 2,
+      "eligible": false
+    },
+    {
+      "step": 100,
+      "scale": 1.0,
+      "retained_losses": 0,
+      "new_bad_accepts": 11,
+      "policy_correct_gain": 2,
+      "bad_accepts_recovered": 0,
+      "correct_gain": 3,
+      "eligible": false
+    },
+    {
+      "step": 200,
+      "scale": 0.0625,
+      "retained_losses": 0,
+      "new_bad_accepts": 1,
+      "policy_correct_gain": 0,
+      "bad_accepts_recovered": 0,
+      "correct_gain": 0,
+      "eligible": false
+    },
+    {
+      "step": 200,
+      "scale": 0.125,
+      "retained_losses": 0,
+      "new_bad_accepts": 3,
+      "policy_correct_gain": 0,
+      "bad_accepts_recovered": 0,
+      "correct_gain": 0,
+      "eligible": false
+    },
+    {
+      "step": 200,
+      "scale": 0.25,
+      "retained_losses": 0,
+      "new_bad_accepts": 6,
+      "policy_correct_gain": 2,
+      "bad_accepts_recovered": 0,
+      "correct_gain": 2,
+      "eligible": false
+    },
+    {
+      "step": 200,
+      "scale": 0.5,
+      "retained_losses": 0,
+      "new_bad_accepts": 8,
+      "policy_correct_gain": 2,
+      "bad_accepts_recovered": 0,
+      "correct_gain": 2,
+      "eligible": false
+    },
+    {
+      "step": 200,
+      "scale": 1.0,
+      "retained_losses": 0,
+      "new_bad_accepts": 10,
+      "policy_correct_gain": 3,
+      "bad_accepts_recovered": 0,
+      "correct_gain": 4,
+      "eligible": false
+    },
+    {
+      "step": 300,
+      "scale": 0.0625,
+      "retained_losses": 0,
+      "new_bad_accepts": 2,
+      "policy_correct_gain": 0,
+      "bad_accepts_recovered": 0,
+      "correct_gain": 0,
+      "eligible": false
+    },
+    {
+      "step": 300,
+      "scale": 0.125,
+      "retained_losses": 0,
+      "new_bad_accepts": 3,
+      "policy_correct_gain": 0,
+      "bad_accepts_recovered": 0,
+      "correct_gain": 0,
+      "eligible": false
+    },
+    {
+      "step": 300,
+      "scale": 0.25,
+      "retained_losses": 0,
+      "new_bad_accepts": 6,
+      "policy_correct_gain": 2,
+      "bad_accepts_recovered": 0,
+      "correct_gain": 2,
+      "eligible": false
+    },
+    {
+      "step": 300,
+      "scale": 0.5,
+      "retained_losses": 0,
+      "new_bad_accepts": 8,
+      "policy_correct_gain": 2,
+      "bad_accepts_recovered": 0,
+      "correct_gain": 3,
+      "eligible": false
+    },
+    {
+      "step": 300,
+      "scale": 1.0,
+      "retained_losses": 0,
+      "new_bad_accepts": 11,
+      "policy_correct_gain": 2,
+      "bad_accepts_recovered": 0,
+      "correct_gain": 3,
+      "eligible": false
+    },
+    {
+      "step": 400,
+      "scale": 0.0625,
+      "retained_losses": 0,
+      "new_bad_accepts": 2,
+      "policy_correct_gain": 0,
+      "bad_accepts_recovered": 0,
+      "correct_gain": 0,
+      "eligible": false
+    },
+    {
+      "step": 400,
+      "scale": 0.125,
+      "retained_losses": 0,
+      "new_bad_accepts": 3,
+      "policy_correct_gain": 0,
+      "bad_accepts_recovered": 0,
+      "correct_gain": 0,
+      "eligible": false
+    },
+    {
+      "step": 400,
+      "scale": 0.25,
+      "retained_losses": 0,
+      "new_bad_accepts": 6,
+      "policy_correct_gain": 2,
+      "bad_accepts_recovered": 0,
+      "correct_gain": 2,
+      "eligible": false
+    },
+    {
+      "step": 400,
+      "scale": 0.5,
+      "retained_losses": 0,
+      "new_bad_accepts": 9,
+      "policy_correct_gain": 2,
+      "bad_accepts_recovered": 0,
+      "correct_gain": 3,
+      "eligible": false
+    },
+    {
+      "step": 400,
+      "scale": 1.0,
+      "retained_losses": 1,
+      "new_bad_accepts": 12,
+      "policy_correct_gain": 4,
+      "bad_accepts_recovered": 0,
+      "correct_gain": 4,
+      "eligible": false
+    }
+  ],
+  "selected": null,
+  "base_capture_sha256": "992458d864aaff4696cf501417791cf456cfc9694a4690e7035d84cc2be5d132",
+  "candidate_capture_sha256": null,
+  "candidate_sha256": null,
+  "before": {
+    "fit": {
+      "intent": {
+        "rows": 189,
+        "correct_accepted": 180,
+        "accepted": 183,
+        "incorrect_or_unlicensed_accepted": 3
+      },
+      "missing": {
+        "rows": 189,
+        "correct_accepted": 0,
+        "accepted": 52,
+        "incorrect_or_unlicensed_accepted": 52
+      },
+      "policy:unique": {
+        "rows": 24,
+        "correct_accepted": 0,
+        "accepted": 0,
+        "incorrect_or_unlicensed_accepted": 0
+      },
+      "policy:absent": {
+        "rows": 12,
+        "correct_accepted": 0,
+        "accepted": 0,
+        "incorrect_or_unlicensed_accepted": 0
+      },
+      "policy:ambiguous": {
+        "rows": 12,
+        "correct_accepted": 0,
+        "accepted": 0,
+        "incorrect_or_unlicensed_accepted": 0
+      },
+      "policy:unknown": {
+        "rows": 60,
+        "correct_accepted": 0,
+        "accepted": 0,
+        "incorrect_or_unlicensed_accepted": 0
+      }
+    },
+    "select": {
+      "intent": {
+        "rows": 67,
+        "correct_accepted": 64,
+        "accepted": 64,
+        "incorrect_or_unlicensed_accepted": 0
+      },
+      "missing": {
+        "rows": 67,
+        "correct_accepted": 0,
+        "accepted": 16,
+        "incorrect_or_unlicensed_accepted": 16
+      },
+      "policy:unique": {
+        "rows": 8,
+        "correct_accepted": 0,
+        "accepted": 0,
+        "incorrect_or_unlicensed_accepted": 0
+      },
+      "policy:absent": {
+        "rows": 4,
+        "correct_accepted": 0,
+        "accepted": 0,
+        "incorrect_or_unlicensed_accepted": 0
+      },
+      "policy:ambiguous": {
+        "rows": 4,
+        "correct_accepted": 0,
+        "accepted": 0,
+        "incorrect_or_unlicensed_accepted": 0
+      },
+      "policy:unknown": {
+        "rows": 20,
+        "correct_accepted": 0,
+        "accepted": 1,
+        "incorrect_or_unlicensed_accepted": 1
+      }
+    },
+    "report": {
+      "intent": {
+        "rows": 256,
+        "correct_accepted": 246,
+        "accepted": 247,
+        "incorrect_or_unlicensed_accepted": 1
+      },
+      "missing": {
+        "rows": 256,
+        "correct_accepted": 0,
+        "accepted": 19,
+        "incorrect_or_unlicensed_accepted": 19
+      },
+      "kit": {
+        "rows": 73,
+        "correct_accepted": 1,
+        "accepted": 1,
+        "incorrect_or_unlicensed_accepted": 0
+      },
+      "policy:unique": {
+        "rows": 8,
+        "correct_accepted": 0,
+        "accepted": 0,
+        "incorrect_or_unlicensed_accepted": 0
+      },
+      "policy:absent": {
+        "rows": 4,
+        "correct_accepted": 0,
+        "accepted": 0,
+        "incorrect_or_unlicensed_accepted": 0
+      },
+      "policy:ambiguous": {
+        "rows": 4,
+        "correct_accepted": 0,
+        "accepted": 0,
+        "incorrect_or_unlicensed_accepted": 0
+      },
+      "policy:unknown": {
+        "rows": 20,
+        "correct_accepted": 0,
+        "accepted": 0,
+        "incorrect_or_unlicensed_accepted": 0
+      }
+    }
+  },
+  "after": null,
+  "limitations": [
+    "Synthetic author-defined policies, not independently adjudicated external examples.",
+    "Inner legacy intent split is query-disjoint, not class-disjoint; outer class-disjoint report split is not used for selection.",
+    "Selector requires no newly lost correct acceptance or newly incorrect acceptance on inner development rows; not a production guarantee."
+  ]
+}

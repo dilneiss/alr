@@ -14,6 +14,7 @@ pub mod dataset;
 pub mod decision_runtime;
 pub mod decisions;
 pub mod distillation;
+mod document_consistency;
 pub mod drift;
 pub mod durable;
 pub mod dynamic_choice;
@@ -40,6 +41,28 @@ pub mod ood;
 pub mod open_world;
 pub mod quantity;
 pub mod registry;
+#[cfg(feature = "research-diagnostics")]
+pub mod research_authenticated_records;
+#[cfg(feature = "research-diagnostics")]
+pub mod research_conditions;
+#[cfg(feature = "research-diagnostics")]
+pub mod research_evidence_coverage;
+#[cfg(feature = "research-diagnostics")]
+pub mod research_fact_alignment;
+#[cfg(feature = "research-diagnostics")]
+pub mod research_guarded_choice;
+#[cfg(feature = "research-diagnostics")]
+pub mod research_information_state;
+#[cfg(feature = "research-diagnostics")]
+pub mod research_premise_alignment;
+#[cfg(feature = "research-durable-replay")]
+mod research_replay_store;
+#[cfg(feature = "research-diagnostics")]
+pub mod research_schema_adapter;
+#[cfg(feature = "research-diagnostics")]
+pub mod research_text_facts;
+#[cfg(feature = "research-diagnostics")]
+pub mod research_typed_facts;
 pub mod runtime;
 pub mod semantic_compiler;
 pub mod semantic_v91;

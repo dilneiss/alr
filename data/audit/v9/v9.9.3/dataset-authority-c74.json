@@ -1,0 +1,19 @@
+{
+  "development_only": true,
+  "formal_qualification": false,
+  "promotion_eligible": false,
+  "source_snapshot_sha256": "f028f9b6a9ff716704fec12ac3c66d9f98afc43ffcb0b8019ea94c48b5db7f53",
+  "base_sha256": "5dd2ca84c7b233aa6578b025c9259869f7e79391ce3236106a07fc9e56e261c8",
+  "checks": {
+    "serving_library": 59,
+    "restore_consistency": 15,
+    "capability_governance": 4,
+    "continual_security": 6,
+    "python_v9_9_3": 162,
+    "total_passed": 246,
+    "strict_clippy": true,
+    "fmt": true,
+    "diff_check": true
+  },
+  "decision": "RETAIN_C74_DATASET_AUTHORITY_HARDENING_KEEP_ORIGINAL_FROZEN_MODEL"
+}

@@ -1,0 +1,66 @@
+{
+  "base_sha256": "5dd2ca84c7b233aa6578b025c9259869f7e79391ce3236106a07fc9e56e261c8",
+  "checks": {
+    "cargo_fmt_check": true,
+    "continual_model_unit_suite": {
+      "passed": 4,
+      "total": 4
+    },
+    "continual_security_suite": {
+      "passed": 5,
+      "total": 5
+    },
+    "expanded_existing_stale_dataset_test": true,
+    "git_diff_check": true,
+    "injected_commit_failures_contained": 2,
+    "new_integration_tests": {
+      "passed": 2,
+      "total": 2
+    },
+    "python_v9_9_3": {
+      "passed": 162,
+      "total": 162
+    },
+    "strict_targeted_clippy": true
+  },
+  "decision": "RETAIN_C70_CONTINUAL_ACTIVATION_HARDENING_KEEP_ORIGINAL_FROZEN_MODEL",
+  "development_only": true,
+  "fixes": [
+    "Preflight candidate and rollback evidence within the store lifecycle lock before any live state mutation. Verify encoder, content, qualification, combined policy digest, current dataset and revocation.",
+    "Stage a cloned state, checked generation increment, commit authority checkpoint before local store, publish only after both durable writes succeed. A failed commit flags uncertainty, disables snapshots and blocks mutation/reconciliation pending restart.",
+    "Serialize serving promotion, rollback and revocation with artifact/capability lifecycle; failed preflight leaves previous active state and generation unchanged.",
+    "Bind actual task profile before sealing validation content; preserve effective validation policy to verify stronger requested thresholds; scope runtime adapter use to matching profile."
+  ],
+  "formal_qualification": false,
+  "limitations": [
+    "No complete cross-file atomic transaction. Authority-first write makes interrupted local commit detectable via generation lag; failure paths before/during power loss not exhaustively proven.",
+    "Startup freshness of all previously active continual adapters and post-reconciliation generation repair still need audit. No continuous dataset verification at inference.",
+    "Revocation remains serialized but its own persistence path is not yet transactional; other existing mutation persistence paths remain out of scope.",
+    "Legacy stronger-than-default policy evidence lacking explicit effective policy may need a new validation; older non-default-profile evidence with incorrect content binding may require replacement.",
+    "Dynamic dataset trust anti-rollback and failed artifact revalidation end-to-end test remain pending. Only targeted Windows suites; no full workspace, release/Linux performance or formal 32-gate qualification. Publisher approval and independent D06/D07 pending."
+  ],
+  "modified_sources": [
+    {
+      "path": "crates/alr-models/src/continual_semantic.rs",
+      "sha256": "c4aae5b18a6baed2d04603bd7082791422ee61240616fad118084bf549995d65"
+    },
+    {
+      "path": "crates/alr-serving/src/artifacts.rs",
+      "sha256": "263b9c0ae72d57d31c33bd50e903cf212822a801c0662e9bd41732bc4cabb4bb"
+    },
+    {
+      "path": "crates/alr-serving/src/learning.rs",
+      "sha256": "d2c94fa3002e37ac898839ec194662f57610cbb740b2989f9ef2a27ca7f381c7"
+    },
+    {
+      "path": "crates/alr-serving/src/server.rs",
+      "sha256": "35beda91e001f37334dc9b3dac58d5d866358ee45ac04d481c0e9721fc0b72e6"
+    },
+    {
+      "path": "crates/alr-serving/tests/v9_8_continual_security_tests.rs",
+      "sha256": "427f21a6a0344f5b9451cecb6bb30ca3f86a6ddca12afdf4a0411583d9df641b"
+    }
+  ],
+  "promotion_eligible": false,
+  "source_snapshot_sha256": "46e566e49c3e74bb25462e448fa7f54162471c38fb31f01698eff2e3fde9df09"
+}

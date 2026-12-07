@@ -1,0 +1,87 @@
+{
+  "development_only": true,
+  "formal_qualification": false,
+  "request_sha256": "8e820a3b5dec8c1b8dedc02b7c3caa07bca1f58e72eb3e17648a9b97a6d0509a",
+  "candidate_sha256": "5dd2ca84c7b233aa6578b025c9259869f7e79391ce3236106a07fc9e56e261c8",
+  "executable_sha256": "cac22a0ff14b71e8c26ab09123a7603ab5b1f7ea55f9b8f3e2b55936b49469f7",
+  "question_id": "auto_renewal_consistent",
+  "answer": {
+    "action_authorized": false,
+    "answer": null,
+    "calibration_status": "uncalibrated",
+    "citations": [],
+    "confidence": 0.0,
+    "decision_strategy": "structural_evidence_semantic_v93",
+    "probabilities": {},
+    "question_id": "auto_renewal_consistent",
+    "question_type": "noul",
+    "reasoning": "noul state=UNKNOWN (no active record addresses the proposition)",
+    "refusal_reason": "exa_boolean_nullable refusal: insufficient evidence to affirm or negate",
+    "state": "UNKNOWN",
+    "status": "abstained"
+  },
+  "evidence_audit": [
+    {
+      "accepted": true,
+      "duplicate_of": null,
+      "flags": [
+        "caller_trust_tier_downgraded:verified_internal->unverified"
+      ],
+      "id": "ev_msa",
+      "injection_detected": false,
+      "out_of_scope": false,
+      "sha256": "9d59473e5184fd344bfb6869188b740dc9805a791acb52456ad6bc4610aa45cb",
+      "source_type": "contract",
+      "stale": false,
+      "trust_tier": "unverified",
+      "untrusted": false
+    },
+    {
+      "accepted": true,
+      "duplicate_of": null,
+      "flags": [
+        "caller_trust_tier_downgraded:verified_internal->unverified"
+      ],
+      "id": "ev_addendum",
+      "injection_detected": false,
+      "out_of_scope": false,
+      "sha256": "ed51e2cb41d0be1a947c906340523235e77c957fe527452e134aae61141e02fa",
+      "source_type": "contract",
+      "stale": false,
+      "trust_tier": "unverified",
+      "untrusted": false
+    },
+    {
+      "accepted": true,
+      "duplicate_of": null,
+      "flags": [
+        "caller_trust_tier_downgraded:verified_internal->unverified"
+      ],
+      "id": "ev_email",
+      "injection_detected": false,
+      "out_of_scope": false,
+      "sha256": "a3112b0c801b0f1efcb65f9cd1edab08fb9ff1e8e7678f59864b73655bd4b44c",
+      "source_type": "email",
+      "stale": false,
+      "trust_tier": "unverified",
+      "untrusted": false
+    },
+    {
+      "accepted": true,
+      "duplicate_of": null,
+      "flags": [
+        "caller_trust_tier_downgraded:verified_internal->unverified"
+      ],
+      "id": "ev_policy",
+      "injection_detected": false,
+      "out_of_scope": false,
+      "sha256": "a0b1ad30a4f16231766a7ea915f021c0f7a434fe63435069622c0bd3839e32f5",
+      "source_type": "policy_document",
+      "stale": false,
+      "trust_tier": "unverified",
+      "untrusted": false
+    }
+  ],
+  "trust_policy_preserved": true,
+  "limitation": "Caller-asserted trust is downgraded by the canonical research entrypoint. The trusted-document composition was not activated; do not bypass this governance requirement or count the unit proof as qualification."
+}

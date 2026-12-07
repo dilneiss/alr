@@ -1,0 +1,364 @@
+{
+  "development_only": true,
+  "formal_qualification": false,
+  "promotion_eligible": false,
+  "training_performed": false,
+  "source_snapshot_sha256": "ac8df8e5dc5ef3a0b333332271da885ff1aeed87782049d308d28667922a0dbf",
+  "base_sha256": "5dd2ca84c7b233aa6578b025c9259869f7e79391ce3236106a07fc9e56e261c8",
+  "binary_sha256": {
+    "baseline": "3af143f3c1105e82c2e7b8f0b12c117a38a4c7b11c9daae0b4a979afea51f487"
+  },
+  "binary_source": {
+    "baseline": "ac8df8e5dc5ef3a0b333332271da885ff1aeed87782049d308d28667922a0dbf"
+  },
+  "script_sha256": "cee5073af14201aa56406b2353ea14b83b226e7b321444b242763bf4371b2785",
+  "input_sha256": "ce997adb82d9de50faf8cd9ca6fceee3bf74e66b432395f9ff61833a732a98a1",
+  "corpus_pins": {
+    "c64_audit": "6d7fd8ac9c3f8deb0f4f7f30e426902a1b3f945c72d3af9cff710919bce804c7",
+    "c64_protocol": "d63a74f76e6baa5874e69b3103137e6e17e13242bde2b7b4ea728512406ece1a",
+    "snli_payload": "66cdb6aec1c734e1fa6d0326e28bb110fd054bde6ca55a37c271c34c95dff1db",
+    "c60_audit": "ecc451bdc5ee94b134c59ae853e8d15186f4fb27c867a28057574c368c6d908a",
+    "assin2_payload": "c9afc82807280452b03c15954eb657d2a8b8c8c1554dade3553abde3c962dc08"
+  },
+  "rounds": 3,
+  "modes": {
+    "f32": {
+      "runs": {
+        "baseline": [
+          {
+            "output_sha256": "acac2dd48bc1a5eacd7a67478eb6a93db247935d6f73fa5d2050d080e05fcaa7",
+            "profile": {
+              "bigru_ffn_ns": 1293837400,
+              "cache_hits": 0,
+              "cross_calls": 0,
+              "emb_conv_ns": 62610600,
+              "encode_calls": 600,
+              "esim_cross_ns": 0,
+              "ffn_ns": 639565900,
+              "gate_score_ns": 0,
+              "gru_input_ns": 231700900,
+              "gru_projection_ns": 96905100,
+              "gru_recurrent_ns": 324093900,
+              "maxsim_ns": 0,
+              "pool_proj_ns": 70497700,
+              "tokenize_ns": 8126400
+            },
+            "stage_fraction": {
+              "tokenize_ns": 0.0056627119989302276,
+              "emb_conv_ns": 0.043628888053777924,
+              "bigru_ffn_ns": 0.9015835510982341,
+              "pool_proj_ns": 0.04912484884905783
+            },
+            "uncached_encode_pair": {
+              "mean_us": 4788.211666666669,
+              "p50_us": 4453.3,
+              "p95_us": 7887.699999999999,
+              "p99_us": 10697.4,
+              "samples": 300
+            },
+            "preencoded_relation": {
+              "mean_us": 203.84733333333324,
+              "p50_us": 179.6,
+              "p95_us": 421.7,
+              "p99_us": 506.59999999999997,
+              "samples": 300
+            },
+            "immediate_repeat_pair": {
+              "mean_us": 159.30600000000007,
+              "p50_us": 137.3,
+              "p95_us": 310.2,
+              "p99_us": 492.9,
+              "samples": 300
+            },
+            "cache": {
+              "entries": 446,
+              "hits": 754,
+              "misses": 446
+            },
+            "dequant_matrix_bytes": 5357568,
+            "peak_working_set_bytes": 49573888
+          },
+          {
+            "output_sha256": "acac2dd48bc1a5eacd7a67478eb6a93db247935d6f73fa5d2050d080e05fcaa7",
+            "profile": {
+              "bigru_ffn_ns": 1261990900,
+              "cache_hits": 0,
+              "cross_calls": 0,
+              "emb_conv_ns": 59900300,
+              "encode_calls": 600,
+              "esim_cross_ns": 0,
+              "ffn_ns": 620728200,
+              "gate_score_ns": 0,
+              "gru_input_ns": 233142200,
+              "gru_projection_ns": 93432000,
+              "gru_recurrent_ns": 313384800,
+              "maxsim_ns": 0,
+              "pool_proj_ns": 66699300,
+              "tokenize_ns": 8506300
+            },
+            "stage_fraction": {
+              "tokenize_ns": 0.006088554493861842,
+              "emb_conv_ns": 0.04287483873701522,
+              "bigru_ffn_ns": 0.9032952476879197,
+              "pool_proj_ns": 0.04774135908120325
+            },
+            "uncached_encode_pair": {
+              "mean_us": 4661.6063333333295,
+              "p50_us": 4305.3,
+              "p95_us": 7490.0,
+              "p99_us": 10225.9,
+              "samples": 300
+            },
+            "preencoded_relation": {
+              "mean_us": 189.06733333333327,
+              "p50_us": 167.3,
+              "p95_us": 343.09999999999997,
+              "p99_us": 448.7,
+              "samples": 300
+            },
+            "immediate_repeat_pair": {
+              "mean_us": 162.7283333333333,
+              "p50_us": 132.9,
+              "p95_us": 317.3,
+              "p99_us": 566.3000000000001,
+              "samples": 300
+            },
+            "cache": {
+              "entries": 446,
+              "hits": 754,
+              "misses": 446
+            },
+            "dequant_matrix_bytes": 5357568,
+            "peak_working_set_bytes": 48541696
+          },
+          {
+            "output_sha256": "acac2dd48bc1a5eacd7a67478eb6a93db247935d6f73fa5d2050d080e05fcaa7",
+            "profile": {
+              "bigru_ffn_ns": 1227068800,
+              "cache_hits": 0,
+              "cross_calls": 0,
+              "emb_conv_ns": 59706600,
+              "encode_calls": 600,
+              "esim_cross_ns": 0,
+              "ffn_ns": 606621400,
+              "gate_score_ns": 0,
+              "gru_input_ns": 215734600,
+              "gru_projection_ns": 92658300,
+              "gru_recurrent_ns": 310664500,
+              "maxsim_ns": 0,
+              "pool_proj_ns": 66860900,
+              "tokenize_ns": 8214400
+            },
+            "stage_fraction": {
+              "tokenize_ns": 0.00603179188438204,
+              "emb_conv_ns": 0.04384225084291545,
+              "bigru_ffn_ns": 0.9010303405505464,
+              "pool_proj_ns": 0.04909561672215611
+            },
+            "uncached_encode_pair": {
+              "mean_us": 4543.453,
+              "p50_us": 4211.6,
+              "p95_us": 7602.8,
+              "p99_us": 10784.2,
+              "samples": 300
+            },
+            "preencoded_relation": {
+              "mean_us": 186.4463333333334,
+              "p50_us": 164.3,
+              "p95_us": 357.90000000000003,
+              "p99_us": 438.20000000000005,
+              "samples": 300
+            },
+            "immediate_repeat_pair": {
+              "mean_us": 151.53933333333342,
+              "p50_us": 126.69999999999999,
+              "p95_us": 291.5,
+              "p99_us": 475.40000000000003,
+              "samples": 300
+            },
+            "cache": {
+              "entries": 446,
+              "hits": 754,
+              "misses": 446
+            },
+            "dequant_matrix_bytes": 5357568,
+            "peak_working_set_bytes": 48521216
+          }
+        ]
+      },
+      "comparison": null
+    },
+    "int8": {
+      "runs": {
+        "baseline": [
+          {
+            "output_sha256": "5cb8ffaeada76625b01668ec6cb132cfabd8665b161369c272ce8cecf88a5a93",
+            "profile": {
+              "bigru_ffn_ns": 1543578600,
+              "cache_hits": 0,
+              "cross_calls": 0,
+              "emb_conv_ns": 60536500,
+              "encode_calls": 600,
+              "esim_cross_ns": 0,
+              "ffn_ns": 746277800,
+              "gate_score_ns": 0,
+              "gru_input_ns": 284224100,
+              "gru_projection_ns": 114205400,
+              "gru_recurrent_ns": 397527600,
+              "maxsim_ns": 0,
+              "pool_proj_ns": 66609000,
+              "tokenize_ns": 7902600
+            },
+            "stage_fraction": {
+              "tokenize_ns": 0.00470777689881854,
+              "emb_conv_ns": 0.036063110398518027,
+              "bigru_ffn_ns": 0.919548461846818,
+              "pool_proj_ns": 0.039680650855845434
+            },
+            "uncached_encode_pair": {
+              "mean_us": 5599.221666666666,
+              "p50_us": 5129.9,
+              "p95_us": 10049.199999999999,
+              "p99_us": 14945.9,
+              "samples": 300
+            },
+            "preencoded_relation": {
+              "mean_us": 203.60499999999996,
+              "p50_us": 171.2,
+              "p95_us": 380.1,
+              "p99_us": 640.1999999999999,
+              "samples": 300
+            },
+            "immediate_repeat_pair": {
+              "mean_us": 189.04633333333342,
+              "p50_us": 158.9,
+              "p95_us": 378.2,
+              "p99_us": 663.1,
+              "samples": 300
+            },
+            "cache": {
+              "entries": 446,
+              "hits": 754,
+              "misses": 446
+            },
+            "dequant_matrix_bytes": 0,
+            "peak_working_set_bytes": 43159552
+          },
+          {
+            "output_sha256": "5cb8ffaeada76625b01668ec6cb132cfabd8665b161369c272ce8cecf88a5a93",
+            "profile": {
+              "bigru_ffn_ns": 1494745700,
+              "cache_hits": 0,
+              "cross_calls": 0,
+              "emb_conv_ns": 59212500,
+              "encode_calls": 600,
+              "esim_cross_ns": 0,
+              "ffn_ns": 722528900,
+              "gate_score_ns": 0,
+              "gru_input_ns": 274780900,
+              "gru_projection_ns": 109251700,
+              "gru_recurrent_ns": 386527900,
+              "maxsim_ns": 0,
+              "pool_proj_ns": 65757300,
+              "tokenize_ns": 8425500
+            },
+            "stage_fraction": {
+              "tokenize_ns": 0.0051749203539496885,
+              "emb_conv_ns": 0.03636816467369841,
+              "bigru_ffn_ns": 0.918068951030654,
+              "pool_proj_ns": 0.04038796394169793
+            },
+            "uncached_encode_pair": {
+              "mean_us": 5430.816000000002,
+              "p50_us": 5037.7,
+              "p95_us": 9247.0,
+              "p99_us": 12653.7,
+              "samples": 300
+            },
+            "preencoded_relation": {
+              "mean_us": 209.62133333333338,
+              "p50_us": 172.6,
+              "p95_us": 376.4,
+              "p99_us": 631.5999999999999,
+              "samples": 300
+            },
+            "immediate_repeat_pair": {
+              "mean_us": 184.06733333333344,
+              "p50_us": 158.70000000000002,
+              "p95_us": 346.8,
+              "p99_us": 498.1,
+              "samples": 300
+            },
+            "cache": {
+              "entries": 446,
+              "hits": 754,
+              "misses": 446
+            },
+            "dequant_matrix_bytes": 0,
+            "peak_working_set_bytes": 43192320
+          },
+          {
+            "output_sha256": "5cb8ffaeada76625b01668ec6cb132cfabd8665b161369c272ce8cecf88a5a93",
+            "profile": {
+              "bigru_ffn_ns": 1564984000,
+              "cache_hits": 0,
+              "cross_calls": 0,
+              "emb_conv_ns": 63393200,
+              "encode_calls": 600,
+              "esim_cross_ns": 0,
+              "ffn_ns": 753616500,
+              "gate_score_ns": 0,
+              "gru_input_ns": 291074800,
+              "gru_projection_ns": 115407100,
+              "gru_recurrent_ns": 403439100,
+              "maxsim_ns": 0,
+              "pool_proj_ns": 67317800,
+              "tokenize_ns": 7917600
+            },
+            "stage_fraction": {
+              "tokenize_ns": 0.004647535478429779,
+              "emb_conv_ns": 0.037211041993936884,
+              "bigru_ffn_ns": 0.9186266877810131,
+              "pool_proj_ns": 0.03951473474662021
+            },
+            "uncached_encode_pair": {
+              "mean_us": 5682.553999999998,
+              "p50_us": 5195.599999999999,
+              "p95_us": 9615.9,
+              "p99_us": 13742.5,
+              "samples": 300
+            },
+            "preencoded_relation": {
+              "mean_us": 201.7923333333334,
+              "p50_us": 174.5,
+              "p95_us": 404.5,
+              "p99_us": 525.1,
+              "samples": 300
+            },
+            "immediate_repeat_pair": {
+              "mean_us": 257.741,
+              "p50_us": 161.7,
+              "p95_us": 380.29999999999995,
+              "p99_us": 650.3000000000001,
+              "samples": 300
+            },
+            "cache": {
+              "entries": 446,
+              "hits": 754,
+              "misses": 446
+            },
+            "dequant_matrix_bytes": 0,
+            "peak_working_set_bytes": 43110400
+          }
+        ]
+      },
+      "comparison": null
+    }
+  },
+  "limitations": [
+    "Independent process per run, alternating order; optimized research profile, not release LTO or HTTP.",
+    "300 fixed development-fit pairs; no selection or holdout scored; no training.",
+    "Profiled uncached timing includes instrumentation overhead; memory is sampled process working set.",
+    "Exact parity on this host and inventory is not proof across all architectures or arbitrary inputs."
+  ]
+}

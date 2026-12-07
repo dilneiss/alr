@@ -512,38 +512,52 @@ def engineering_checks(root: Path, regression: dict) -> dict:
     checks = regression.get("engineering_checks")
     require(isinstance(checks, dict) and set(checks) == set(COMMAND_RULES),
             "engineering checks: missing executed checks")
+    snapshot = source_snapshot(root)
     results = {}
     for name, required_command in COMMAND_RULES.items():
         record = checks[name]
         command = record.get("command") if isinstance(record, dict) else None
         require(isinstance(command, list),
                 f"engineering check {name}: invalid or missing command")
-        require(command[:len(required_command)] == required_command,
+        require(command == required_command,
                 f"engineering check {name}: incomplete command, expected {required_command}")
         require(type(record.get("exit_code")) is int and record["exit_code"] == 0,
                 f"engineering check {name}: not successfully executed")
         path, sha = artifact(root, record.get("log"), f"engineering check {name} log")
         text = (root / path).read_text(encoding="utf-8", errors="replace")
-        require(name == "fmt" or text.strip(),
-                f"engineering check {name}: empty process log")
+        header = text.splitlines()
+        require(len(header) >= 3 and header[0] == "$ " + " ".join(required_command)
+                and header[1] == "exit_code=0",
+                f"engineering check {name}: missing or inconsistent process log header")
+        require(header[2] == "source_snapshot_sha256=" + snapshot,
+                f"engineering check {name}: stale or missing source snapshot in log")
+        body = "\n".join(header[3:])
+        require(name == "fmt" or body.strip(),
+                f"engineering check {name}: empty process output")
         if name in {"tests", "regression"}:
             require("test result: FAILED" not in text,
                     f"engineering check {name}: the recorded log contains a failing test target")
             require("error[" not in text and "error: could not compile" not in text,
                     f"engineering check {name}: the recorded log contains a compile error")
+            require(re.search(r"test result: ok\. [1-9][0-9]* passed; 0 failed;", body) is not None,
+                    f"engineering check {name}: no successful nonempty test target")
         if name == "cpu_only":
-            offenders = sorted(tree_crates(text) & FORBIDDEN_CRATES)
+            require(re.search(r"^alr-cli v[0-9]", body, re.MULTILINE) is not None,
+                    "engineering check cpu_only: missing production dependency tree")
+            offenders = sorted(tree_crates(body) & FORBIDDEN_CRATES)
             require(not offenders,
                     f"engineering check cpu_only: forbidden production dependencies {offenders}")
         results[name] = {"command": command, "log_sha256": sha, "exit_code": 0}
     return results
 
 
-def verify(root: Path = ROOT) -> dict:
-    audit = root / AUDIT
+def verify(root: Path = ROOT, evidence_dir: Path | None = None) -> dict:
+    audit = (root / AUDIT if evidence_dir is None else evidence_dir).resolve()
+    if not audit.is_relative_to(root.resolve()):
+        raise ValueError("evidence directory must be inside the repository")
     result: dict = {"schema": 1, "round": "v9.9.3", "contract_sha256": CONTRACT_SHA256, "passed": False,
                     "gates": {gate: {"measured": None, "passed": None} for gate in IDS}, "errors": []}
-    contract_path = audit / "acceptance-contract.json"
+    contract_path = root / AUDIT / "acceptance-contract.json"
     try:
         require(contract_path.is_file() and digest(contract_path) == CONTRACT_SHA256, "immutable acceptance contract missing or modified")
         contract = json.loads(contract_path.read_text(encoding="utf-8"))
@@ -641,6 +655,21 @@ def verify(root: Path = ROOT) -> dict:
             for path, sha in bound.items():
                 require(registered.get(path) == sha,
                         f"{gate}: dataset {path} is not pinned by the evaluation identity")
+            if gate in {"G12", "G13"}:
+                from v9_9_3_continual_inventory_c96 import GATE_INPUTS, validate_capture
+                require(tuple(sorted(bound)) == GATE_INPUTS,
+                        f"{gate}: continual dataset inventory mismatch")
+                capture = evidence.get("continual_capture")
+                require(isinstance(capture, dict) and set(capture) == {"report", "log"},
+                        f"{gate}: missing source-bound continual capture")
+                report_path, _ = artifact(root, capture["report"], "continual report")
+                log_path, _ = artifact(root, capture["log"], "continual log")
+                report = json.loads((root / report_path).read_text(encoding="utf-8"))
+                checked = validate_capture(root, report, root / log_path,
+                                           root / identity["candidate"]["path"],
+                                           root / identity["executable"]["path"], snapshot["sha256"])
+                require(rows == checked["observations"][gate],
+                        f"{gate}: derived observations differ from captured process output")
             if gate in GOLD_JOIN:
                 path, text_field, label_field = GOLD_JOIN[gate]
                 table = gold_table(root, path, text_field, label_field)
@@ -717,9 +746,10 @@ def verify(root: Path = ROOT) -> dict:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=ROOT)
+    parser.add_argument("--evidence-dir", type=Path, help="Verify an isolated evidence bundle without replacing the historical audit")
     parser.add_argument("--output", type=Path, help="Write an honest fail-closed machine-readable result")
     args = parser.parse_args()
-    result = verify(args.root)
+    result = verify(args.root, args.evidence_dir)
     text = json.dumps(result, indent=2, sort_keys=True)
     if args.output:
         args.output.write_text(text + "\n", encoding="utf-8")

@@ -1,0 +1,128 @@
+{
+  "development_only": true,
+  "formal_qualification": false,
+  "promotion_eligible": false,
+  "input_sha256": {
+    "base": "5dd2ca84c7b233aa6578b025c9259869f7e79391ce3236106a07fc9e56e261c8",
+    "bundle": "9d02ed93d044718a4237f2c6334bd09e3281dca6367208294d5bdde5f604d197"
+  },
+  "auxiliary_sha256": {
+    "D:\\herd\\alr\\data\\cache\\v9_5_sp_vocab_24576.json": "dfcf769d885c6fd16530a471e7ab8006281a89826c487709ea6b0fb8dd9f3d1c",
+    "D:\\herd\\alr\\data\\cache\\v9_5_e5_subword_init.npz": "3b8f8cd7c1278b8b75e03ee5ef1a199dda97c2462c5312fa0f96071ae4cb2dfb"
+  },
+  "trainer_sha256": "ae6d891b93f74d454b72e153c508ab10659ebc178009c2865d2dff3a2549a039",
+  "inventory_sha256": "6ca6efab504f02226d33bb76078afacb830fb223b08b73f90efab27fc51617fc",
+  "artifact": "data/models/v9_9_3/v99_3_intent_projection_seed104.alrsr1",
+  "artifact_sha256": "e4c0f5de286ec59b44eec0a16e770cb908ef7b13938233782244e7a0a06e997d",
+  "steps": 600,
+  "seed": 104,
+  "device": "cuda",
+  "pooled_cache_max_abs_error": 2.6166439056396484e-05,
+  "trainable_parameters": 98688,
+  "before": {
+    "banking77_tr:train": [
+      {
+        "correct": 3211,
+        "total": 3351,
+        "top14": 3349
+      },
+      {
+        "correct": 3193,
+        "total": 3351,
+        "top14": 3349
+      }
+    ],
+    "banking77_tr:holdout": [
+      {
+        "correct": 780,
+        "total": 794,
+        "top14": 794
+      },
+      {
+        "correct": 774,
+        "total": 794,
+        "top14": 794
+      }
+    ],
+    "clinc150_tr:train": [
+      {
+        "correct": 7112,
+        "total": 7195,
+        "top14": 7194
+      },
+      {
+        "correct": 7079,
+        "total": 7195,
+        "top14": 7194
+      }
+    ],
+    "clinc150_tr:holdout": [
+      {
+        "correct": 1785,
+        "total": 1800,
+        "top14": 1800
+      },
+      {
+        "correct": 1789,
+        "total": 1800,
+        "top14": 1800
+      }
+    ]
+  },
+  "after_quantized": {
+    "banking77_tr:train": [
+      {
+        "correct": 3282,
+        "total": 3351,
+        "top14": 3350
+      },
+      {
+        "correct": 3270,
+        "total": 3351,
+        "top14": 3350
+      }
+    ],
+    "banking77_tr:holdout": [
+      {
+        "correct": 782,
+        "total": 794,
+        "top14": 794
+      },
+      {
+        "correct": 778,
+        "total": 794,
+        "top14": 794
+      }
+    ],
+    "clinc150_tr:train": [
+      {
+        "correct": 7139,
+        "total": 7195,
+        "top14": 7194
+      },
+      {
+        "correct": 7137,
+        "total": 7195,
+        "top14": 7195
+      }
+    ],
+    "clinc150_tr:holdout": [
+      {
+        "correct": 1784,
+        "total": 1800,
+        "top14": 1800
+      },
+      {
+        "correct": 1790,
+        "total": 1800,
+        "top14": 1800
+      }
+    ]
+  },
+  "limitations": [
+    "Only sentence projection is trained; shared sentence embeddings can affect Score and NOUL even with frozen task heads.",
+    "Class-disjoint holdout only for this fitting stage; original pretrained model saw legacy training classes.",
+    "Centered cosine ranking is a diagnostic, not the full Rust combined ranking or acceptance gate. No registered evaluation data used for fitting.",
+    "Single seed, no formal qualification."
+  ]
+}

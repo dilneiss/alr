@@ -1,0 +1,61 @@
+{
+  "development_only": true,
+  "formal_qualification": false,
+  "decision": "SERVING_INTEGRATION_VALIDATED_POLICY_REMOVAL_REJECTED_NOT_PROMOTED",
+  "promotion_eligible": false,
+  "serving_library_tests_passed": 47,
+  "serving_tests_no_default_features": true,
+  "models_unit_tests_previous_checkpoint": 227,
+  "python_tests_passed": 55,
+  "rest_authenticated_document_agreement_test": "document_agreement_respects_authenticated_trust_and_capability_gates",
+  "minimal_build_profile": "research",
+  "minimal_build_command": "cargo build -p alr-serve --no-default-features --profile research --locked",
+  "minimal_executable": "target/research/alr-serve.exe",
+  "minimal_executable_sha256": "720d3197a7ac848ac8cacaa85b36af2519a16964c6a1b69e93844a7aedc93769",
+  "minimal_executable_bytes": 12918272,
+  "minimal_help_exit": 0,
+  "normal_dependency_tree_sha256": "bd4b89a530c2a0b50da512172d95af53606a8ecabe03267fa422eee4e547682e",
+  "blocked_dependency_matches": [],
+  "source_snapshot_at_audit": "cef661a62b92a6d1a3dcb2d130a3db239ad238c570c082279a4017627ff31a51",
+  "diagnostic_path": "data/audit/v9/v9.9.3/choice-policy-removal-full-batch-seed104.json",
+  "diagnostic_sha256": "895de80b0ceeb96cf98b4c5a0b38b61f6e4ec1ecfd7a9e6bac4b82e97ed04c8d",
+  "initial_diagnostic_path": "data/audit/v9/v9.9.3/choice-policy-removal-diagnostic-seed104.json",
+  "initial_diagnostic_sha256": "4fcc3e2e8ce1967e40af161993e1fa4836977cb9707c3e3f10ea224bdbc9d460",
+  "diagnostic_script_sha256": "07933b187a378c3f514e7831ba71abdacb52b74f573fb30925d981fa17db185a",
+  "reference_report": "data/audit/v9/v9.9.3/decisions-research-document-agreement-seed104.json",
+  "reference_report_sha256": "8b1361f3daf75c099288c531dda88b1f572d6b45e2cf266a2459a37fefdb5c74",
+  "reference_answer_accuracy": 0.5166666666666667,
+  "reference_choice_correct": 22,
+  "policy_removed_choice_correct_diagnostic_only": 25,
+  "transitions": {
+    "incorrect_to_incorrect": 9,
+    "correct_to_correct": 8,
+    "correct_to_incorrect": 14,
+    "incorrect_to_correct": 17
+  },
+  "label_review_correction": [
+    {
+      "scenario": "v99_contract_002",
+      "question_id": "auto_renewal_consistent",
+      "expected": true,
+      "master_agreement": "The Master Services Agreement states that renewal requires written agreement of both parties with 40 days notice.",
+      "addendum": "The regional addendum confirms automatic renewal for twelve months with 40 days notice.",
+      "review_status": "possible_label_issue_requires_independent_review"
+    },
+    {
+      "scenario": "v99_contract_008",
+      "question_id": "auto_renewal_consistent",
+      "expected": true,
+      "master_agreement": "The Master Services Agreement states that renewal requires written agreement of both parties with 70 days notice.",
+      "addendum": "The regional addendum confirms automatic renewal for twelve months with 70 days notice.",
+      "review_status": "prior_flag_withdrawn_matching_terms"
+    }
+  ],
+  "limitations": [
+    "Authenticated REST tests use isolated fixtures and are not independent qualification.",
+    "Policy-removal inputs are modified diagnostic copies, not gate evidence. No removal is deployed.",
+    "Minimal executable uses research profile; final production distribution build, RSS and end-to-end latency remain pending.",
+    "No new end-to-end accuracy result for the changed test-only source. Prior reference is 124/240.",
+    "C16 review correction: 008 records matching terms; withdraw that flag. Only 002 remains a possible label issue requiring independent review; no gold changes."
+  ]
+}

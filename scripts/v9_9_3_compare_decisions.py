@@ -1,0 +1,123 @@
+#!/usr/bin/env python3
+"""Compare paired Decisions research runs without changing acceptance policy.
+
+Only runs of the same frozen candidate and the same question/gold inventory
+are comparable. The report is a development diagnostic, never qualification.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+from collections import Counter
+from pathlib import Path
+
+
+def indexed(rows: list[dict], name: str) -> dict[str, dict]:
+    result = {}
+    for row in rows:
+        key = row.get("id")
+        if not isinstance(key, str) or not key or key in result:
+            raise ValueError(f"{name}: missing or duplicate observation identity")
+        result[key] = row
+    return result
+
+
+def partition(report: dict, name: str) -> tuple[dict, dict, dict]:
+    if report.get("candidate_binding") != "verified" or not report.get("development_only"):
+        raise ValueError("a verified research run is required")
+    part = report["partitions"][name]
+    if part.get("candidate_binding_verified") is not True or part.get("failures"):
+        raise ValueError("incomplete or unbound partition")
+    answers = indexed(part["observations"]["D01"], "answers")
+    decisive = indexed(part["observations"]["D03"], "decisive evidence")
+    if not answers or len(answers) != part["questions"] or answers.keys() != decisive.keys():
+        raise ValueError("incomplete paired question inventory")
+    if any(type(row.get("correct")) is not bool for row in answers.values()):
+        raise ValueError("invalid answer correctness observation")
+    if sum(row["correct"] for row in answers.values()) != part["correct_answers"]:
+        raise ValueError("answer aggregate disagrees with observations")
+    return part, answers, decisive
+
+
+def compare(before: dict, after: dict, name: str = "regression", *, candidate_pair: tuple[str, str] | None = None) -> dict:
+    candidate = before["candidate"]["sha256"]
+    other = after["candidate"]["sha256"]
+    if candidate_pair is None and (not candidate or candidate != other):
+        raise ValueError("candidate digest mismatch")
+    if candidate_pair is not None:
+        if candidate_pair != (candidate, other) or candidate == other or not all(len(s) == 64 and all(c in '0123456789abcdef' for c in s) for s in candidate_pair):
+            raise ValueError("explicit candidate pair mismatch")
+        for left, right, label in [(before.get("executable", {}).get("sha256"), after.get("executable", {}).get("sha256"), "executable"), (before.get("source_snapshot_at_execution"), after.get("source_snapshot_at_execution"), "source snapshot")]:
+            if not isinstance(left, str) or len(left) != 64 or left != right:
+                raise ValueError(f"cross-candidate comparison requires identical {label}")
+    p0, a0, d0 = partition(before, name)
+    p1, a1, d1 = partition(after, name)
+    if a0.keys() != a1.keys():
+        raise ValueError("question inventory mismatch")
+    outcomes: Counter = Counter()
+    by_primitive: dict[str, Counter] = {}
+    recovered, regressed = [], []
+    changed_states: Counter = Counter()
+    for key in sorted(a0):
+        left, right = a0[key], a1[key]
+        if (left["primitive"] != right["primitive"]
+                or json.dumps(left["gold_answer"], sort_keys=True) != json.dumps(right["gold_answer"], sort_keys=True)
+                or set(d0[key]["decisive_evidence_ids"]) != set(d1[key]["decisive_evidence_ids"])):
+            raise ValueError(f"gold inventory mismatch: {key}")
+        transition = ("correct" if left["correct"] else "incorrect") + "_to_" + ("correct" if right["correct"] else "incorrect")
+        outcomes[transition] += 1
+        by_primitive.setdefault(left["primitive"], Counter())[transition] += 1
+        if transition == "incorrect_to_correct":
+            recovered.append(key)
+        elif transition == "correct_to_incorrect":
+            regressed.append(key)
+        if left["predicted_state"] != right["predicted_state"]:
+            changed_states[f"{left['predicted_state']} -> {right['predicted_state']}"] += 1
+    def recall(rows: dict) -> tuple[int, int]:
+        slots = sum(len(set(row["decisive_evidence_ids"])) for row in rows.values())
+        found = sum(len(set(row["decisive_evidence_ids"]) & set(row["cited_evidence_ids"])) for row in rows.values())
+        return found, slots
+    found0, slots0 = recall(d0)
+    found1, slots1 = recall(d1)
+    result = {
+        "schema": 1,
+        "development_only": True,
+        "formal_qualification": False,
+        "candidate_sha256": candidate,
+        "partition": name,
+        "questions": len(a0),
+        "answer_transitions": dict(outcomes),
+        "per_primitive": {key: dict(value) for key, value in sorted(by_primitive.items())},
+        "recovered_question_ids": recovered,
+        "regressed_question_ids": regressed,
+        "changed_noul_states": dict(changed_states),
+        "decisive_evidence": {"before": {"found": found0, "slots": slots0}, "after": {"found": found1, "slots": slots1}},
+        "answer_correct": {"before": p0["correct_answers"], "after": p1["correct_answers"]},
+    }
+    if candidate_pair is not None:
+        result.update({"comparison_kind": "cross_candidate_same_runtime", "before_candidate_sha256": candidate, "after_candidate_sha256": other, "executable_sha256": before["executable"]["sha256"], "source_snapshot_sha256": before["source_snapshot_at_execution"]})
+    return result
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("before", type=Path)
+    parser.add_argument("after", type=Path)
+    parser.add_argument("--partition", default="regression")
+    parser.add_argument("--output", type=Path)
+    parser.add_argument("--candidate-pair", nargs=2, metavar=("BASE_SHA256", "NEW_SHA256"), help="Explicitly compare two verified candidates on an identical executable and source snapshot")
+    args = parser.parse_args()
+    raw_before, raw_after = args.before.read_bytes(), args.after.read_bytes()
+    result = compare(json.loads(raw_before), json.loads(raw_after), args.partition, candidate_pair=tuple(args.candidate_pair) if args.candidate_pair else None)
+    result["before_report_sha256"] = hashlib.sha256(raw_before).hexdigest()
+    result["after_report_sha256"] = hashlib.sha256(raw_after).hexdigest()
+    payload = json.dumps(result, indent=2) + "\n"
+    if args.output:
+        with args.output.open("x", encoding="utf-8", newline="\n") as file:
+            file.write(payload)
+    print(payload, end="")
+
+
+if __name__ == "__main__":
+    main()

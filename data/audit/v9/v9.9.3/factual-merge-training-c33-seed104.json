@@ -1,0 +1,332 @@
+{
+  "development_only": true,
+  "formal_qualification": false,
+  "promotion_eligible": false,
+  "input_sha256": {
+    "base": "5dd2ca84c7b233aa6578b025c9259869f7e79391ce3236106a07fc9e56e261c8",
+    "donor": "ddf0f5d99c097804b6511cd4cbb5c7cc0159cae6f3c2826a9f4446a7f053dadc",
+    "corpus": "bcf34936693ddf9cfee6077e8e8560b063e578e728c59f0692bfa611769df016"
+  },
+  "trainer_sha256": "a9e6603f124deb7f6d643904158ecdd5f57f929f1430222705f32bbc35b6de66",
+  "artifact": "data/models/v9_9_3/v99_3_weight_merge_seed104.alrsr1",
+  "artifact_sha256": "2e08fffa880bc6f01f58b019cfb8d7aef7dc6b0d63251386bf41f03252d0c7f7",
+  "grid": [
+    0.0,
+    0.125,
+    0.25,
+    0.375,
+    0.5,
+    0.625,
+    0.75,
+    0.875,
+    1.0
+  ],
+  "retention_floor": 0.99,
+  "selected_alpha": 1.0,
+  "training_trials": [
+    {
+      "alpha": 0.0,
+      "count": 3611,
+      "correct": 2006,
+      "original_correct": 2006,
+      "original_correct_retention": 1.0,
+      "regressed": 0,
+      "recovered": 0,
+      "by_label": {
+        "0": {
+          "count": 1078,
+          "correct": 947
+        },
+        "1": {
+          "count": 655,
+          "correct": 331
+        },
+        "2": {
+          "count": 1878,
+          "correct": 728
+        }
+      }
+    },
+    {
+      "alpha": 0.125,
+      "count": 3611,
+      "correct": 2185,
+      "original_correct": 2006,
+      "original_correct_retention": 1.0,
+      "regressed": 0,
+      "recovered": 179,
+      "by_label": {
+        "0": {
+          "count": 1078,
+          "correct": 965
+        },
+        "1": {
+          "count": 655,
+          "correct": 342
+        },
+        "2": {
+          "count": 1878,
+          "correct": 878
+        }
+      }
+    },
+    {
+      "alpha": 0.25,
+      "count": 3611,
+      "correct": 2445,
+      "original_correct": 2006,
+      "original_correct_retention": 1.0,
+      "regressed": 0,
+      "recovered": 439,
+      "by_label": {
+        "0": {
+          "count": 1078,
+          "correct": 983
+        },
+        "1": {
+          "count": 655,
+          "correct": 348
+        },
+        "2": {
+          "count": 1878,
+          "correct": 1114
+        }
+      }
+    },
+    {
+      "alpha": 0.375,
+      "count": 3611,
+      "correct": 2818,
+      "original_correct": 2006,
+      "original_correct_retention": 1.0,
+      "regressed": 0,
+      "recovered": 812,
+      "by_label": {
+        "0": {
+          "count": 1078,
+          "correct": 1010
+        },
+        "1": {
+          "count": 655,
+          "correct": 377
+        },
+        "2": {
+          "count": 1878,
+          "correct": 1431
+        }
+      }
+    },
+    {
+      "alpha": 0.5,
+      "count": 3611,
+      "correct": 3195,
+      "original_correct": 2006,
+      "original_correct_retention": 0.9990029910269193,
+      "regressed": 2,
+      "recovered": 1191,
+      "by_label": {
+        "0": {
+          "count": 1078,
+          "correct": 1037
+        },
+        "1": {
+          "count": 655,
+          "correct": 444
+        },
+        "2": {
+          "count": 1878,
+          "correct": 1714
+        }
+      }
+    },
+    {
+      "alpha": 0.625,
+      "count": 3611,
+      "correct": 3397,
+      "original_correct": 2006,
+      "original_correct_retention": 0.9990029910269193,
+      "regressed": 2,
+      "recovered": 1393,
+      "by_label": {
+        "0": {
+          "count": 1078,
+          "correct": 1065
+        },
+        "1": {
+          "count": 655,
+          "correct": 491
+        },
+        "2": {
+          "count": 1878,
+          "correct": 1841
+        }
+      }
+    },
+    {
+      "alpha": 0.75,
+      "count": 3611,
+      "correct": 3506,
+      "original_correct": 2006,
+      "original_correct_retention": 0.9985044865403788,
+      "regressed": 3,
+      "recovered": 1503,
+      "by_label": {
+        "0": {
+          "count": 1078,
+          "correct": 1070
+        },
+        "1": {
+          "count": 655,
+          "correct": 568
+        },
+        "2": {
+          "count": 1878,
+          "correct": 1868
+        }
+      }
+    },
+    {
+      "alpha": 0.875,
+      "count": 3611,
+      "correct": 3583,
+      "original_correct": 2006,
+      "original_correct_retention": 0.9985044865403788,
+      "regressed": 3,
+      "recovered": 1580,
+      "by_label": {
+        "0": {
+          "count": 1078,
+          "correct": 1072
+        },
+        "1": {
+          "count": 655,
+          "correct": 634
+        },
+        "2": {
+          "count": 1878,
+          "correct": 1877
+        }
+      }
+    },
+    {
+      "alpha": 1.0,
+      "count": 3611,
+      "correct": 3598,
+      "original_correct": 2006,
+      "original_correct_retention": 0.9980059820538385,
+      "regressed": 4,
+      "recovered": 1596,
+      "by_label": {
+        "0": {
+          "count": 1078,
+          "correct": 1072
+        },
+        "1": {
+          "count": 655,
+          "correct": 649
+        },
+        "2": {
+          "count": 1878,
+          "correct": 1877
+        }
+      }
+    }
+  ],
+  "selected_training": {
+    "alpha": 1.0,
+    "count": 3611,
+    "correct": 3598,
+    "original_correct": 2006,
+    "original_correct_retention": 0.9980059820538385,
+    "regressed": 4,
+    "recovered": 1596,
+    "by_label": {
+      "0": {
+        "count": 1078,
+        "correct": 1072
+      },
+      "1": {
+        "count": 655,
+        "correct": 649
+      },
+      "2": {
+        "count": 1878,
+        "correct": 1877
+      }
+    }
+  },
+  "holdout": {
+    "base": {
+      "count": 859,
+      "correct": 452,
+      "original_correct": 452,
+      "original_correct_retention": 1.0,
+      "regressed": 0,
+      "recovered": 0,
+      "by_label": {
+        "0": {
+          "count": 253,
+          "correct": 203
+        },
+        "1": {
+          "count": 177,
+          "correct": 68
+        },
+        "2": {
+          "count": 429,
+          "correct": 181
+        }
+      }
+    },
+    "donor": {
+      "count": 859,
+      "correct": 808,
+      "original_correct": 452,
+      "original_correct_retention": 0.9889380530973452,
+      "regressed": 5,
+      "recovered": 361,
+      "by_label": {
+        "0": {
+          "count": 253,
+          "correct": 246
+        },
+        "1": {
+          "count": 177,
+          "correct": 133
+        },
+        "2": {
+          "count": 429,
+          "correct": 429
+        }
+      }
+    },
+    "selected": {
+      "count": 859,
+      "correct": 808,
+      "original_correct": 452,
+      "original_correct_retention": 0.9889380530973452,
+      "regressed": 5,
+      "recovered": 361,
+      "by_label": {
+        "0": {
+          "count": 253,
+          "correct": 246
+        },
+        "1": {
+          "count": 177,
+          "correct": 133
+        },
+        "2": {
+          "count": 429,
+          "correct": 429
+        }
+      }
+    }
+  },
+  "limitations": [
+    "Training-only grid selection; heldout metrics never select a coefficient.",
+    "Retention floor is an experimental constraint on training predictions, not a replacement for G12 or any gate.",
+    "Quantized weight-space merge assumes shared initialization; PyTorch predictions may differ from Rust.",
+    "Mixed annotated and synthetic supervision is not independent qualification. No calibration or routing changes."
+  ]
+}

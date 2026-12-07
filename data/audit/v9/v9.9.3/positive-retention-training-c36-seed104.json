@@ -1,0 +1,113 @@
+{
+  "development_only": true,
+  "formal_qualification": false,
+  "promotion_eligible": false,
+  "input_sha256": {
+    "base": "5dd2ca84c7b233aa6578b025c9259869f7e79391ce3236106a07fc9e56e261c8",
+    "bundle": "9d02ed93d044718a4237f2c6334bd09e3281dca6367208294d5bdde5f604d197",
+    "kit": "b4027eb38a398803311ffa483364b200b4f539bccb57ad7f13425df0e8cfd7bc"
+  },
+  "artifact": "data/models/v9_9_3/v99_3_positive_retention_seed104.alrsr1",
+  "artifact_sha256": "977992eac13d22fd3cedf886e4b2a2c5b85a1a70af6f65b86a516055d2506fbb",
+  "train_rows": 2775,
+  "holdout_rows": 73,
+  "excluded_shared_held_text": 0,
+  "train_inventory_sha256": "e11a1f5ea4113004793776737ab9ab34c2c0a4645ee1f966924ebe5b094c6bcc",
+  "holdout_inventory_sha256": "c970ad10cb1e4b4fc4f938d3e473e105eef7fbf353f7707cca62a7f246a6bcb7",
+  "steps": 400,
+  "device": "cuda",
+  "before": {
+    "train": {
+      "questions": 1535,
+      "shortlist_gold_present": 1534,
+      "correct": 1310,
+      "by_source": {
+        "intent": {
+          "count": 1239,
+          "correct": 1202
+        },
+        "kit": {
+          "count": 295,
+          "correct": 108
+        }
+      }
+    },
+    "holdout": {
+      "questions": 73,
+      "shortlist_gold_present": 73,
+      "correct": 31,
+      "by_source": {
+        "kit": {
+          "count": 73,
+          "correct": 31
+        }
+      }
+    },
+    "applicability_train": {
+      "intent_gold_count": 1239,
+      "intent_gold_above_app_floor": 1220,
+      "missing_count": 1240,
+      "missing_any_above_app_floor": 650,
+      "missing_winner_above_app_floor": 588,
+      "app_floor": 0.3,
+      "diagnostic_only": true
+    }
+  },
+  "after_quantized": {
+    "train": {
+      "questions": 1535,
+      "shortlist_gold_present": 1534,
+      "correct": 1321,
+      "by_source": {
+        "intent": {
+          "count": 1239,
+          "correct": 1206
+        },
+        "kit": {
+          "count": 295,
+          "correct": 115
+        }
+      }
+    },
+    "holdout": {
+      "questions": 73,
+      "shortlist_gold_present": 73,
+      "correct": 32,
+      "by_source": {
+        "kit": {
+          "count": 73,
+          "correct": 32
+        }
+      }
+    },
+    "applicability_train": {
+      "intent_gold_count": 1239,
+      "intent_gold_above_app_floor": 1213,
+      "missing_count": 1240,
+      "missing_any_above_app_floor": 386,
+      "missing_winner_above_app_floor": 358,
+      "app_floor": 0.3,
+      "diagnostic_only": true
+    }
+  },
+  "limitations": [
+    "Reconstructed Kit observation alone may omit task instructions or context; this is a narrow supervised experiment.",
+    "PyTorch shortlist approximates Rust ranking without structural negation penalty; actual Rust evaluation required.",
+    "Choice cross representation and applicability head both change; shared encoder and acceptance operating points stay frozen.",
+    "Holdout families are within legacy development data, not independent qualification.",
+    "Gold-removed single-label intent pools are derived training examples, not independent out-of-scope labels. Applicability-floor diagnostics do not measure the complete acceptance gate.",
+    "Fixed positive-retention weight is experimental; preserves training-only absolute gold logits, not the entire frozen acceptance feature vector. No benchmark-guided coefficient search."
+  ],
+  "missing_supervision": true,
+  "missing_training_rows": 1240,
+  "trainer_sha256": "a9c9379a384fab8c36801355223a02fa59efbd679282b85032c12b6b8f97a7ac",
+  "positive_retention": true,
+  "positive_retention_weight": 2.0,
+  "positive_floor_transitions": {
+    "preserved": 1212,
+    "lost": 8,
+    "recovered": 1,
+    "still_below": 18
+  },
+  "gold_cross_logit_mae": 0.06483153998851776
+}

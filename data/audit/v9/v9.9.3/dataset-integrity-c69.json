@@ -1,0 +1,78 @@
+{
+  "base_sha256": "5dd2ca84c7b233aa6578b025c9259869f7e79391ce3236106a07fc9e56e261c8",
+  "checks": {
+    "capability_governance_suite": {
+      "passed": 4,
+      "total": 4
+    },
+    "cargo_fmt_check": true,
+    "continual_security_suite": {
+      "passed": 3,
+      "total": 3
+    },
+    "evidence_unit_suite": {
+      "passed": 6,
+      "total": 6
+    },
+    "expanded_c68_recovery_test": true,
+    "git_diff_check": true,
+    "new_integration_tests": {
+      "passed": 1,
+      "total": 1
+    },
+    "new_unit_tests": {
+      "passed": 1,
+      "total": 1
+    },
+    "python_v9_9_3": {
+      "passed": 162,
+      "total": 162
+    },
+    "restore_consistency_suite": {
+      "passed": 13,
+      "total": 13
+    },
+    "strict_targeted_clippy": true
+  },
+  "decision": "RETAIN_C69_DATASET_INTEGRITY_KEEP_ORIGINAL_FROZEN_MODEL",
+  "development_only": true,
+  "fixes": [
+    "64 MiB dataset byte cap, 1 MiB JSONL line cap, 250000 nonblank row cap; 64 KiB streaming hash with bounded reads.",
+    "Shared bounded pinned snapshot and parser for classifier, capability and continual evaluation; parse only bytes checked against the expected digest.",
+    "Stale active evidence at startup quarantines the runtime; explicit admin reconciliation clears serving state, and fresh validation is required before promotion.",
+    "Dynamic dataset registration and approval persist with tenant-bound domain-separated HMAC when authority key is configured; restore checks MAC, trust metadata, duplicate identity and operator-pin conflicts.",
+    "No unsigned dynamic trust persisted; unchanged dataset identity and content required even for repeated approval."
+  ],
+  "formal_qualification": false,
+  "limitations": [
+    "No complete OS-level race-free pathname resolution or global memory bound; parsers still materialize bounded input and rows. Non-evaluation background corpus reader not changed.",
+    "HMAC authenticates individual records, not registry completeness or rollback/replay of old signed records. Trust stays session-local without a key; restoring sealed records requires original key. No key rotation migration implemented.",
+    "Historical datasets above ceilings need operator migration; no silent truncation.",
+    "Already-active snapshots are not continuously checked. Continual promotion ordering and failed-revalidation demotion still need focused tests.",
+    "Targeted Windows suites only; no full workspace, release/Linux performance, registered gate or independent D06/D07 qualification. Publisher training remains blocked."
+  ],
+  "modified_sources": [
+    {
+      "path": "crates/alr-serving/src/artifacts.rs",
+      "sha256": "19004aacbc2527cc4f312a0c786194ce24f454c3d01e04703f0f4b1005da83ff"
+    },
+    {
+      "path": "crates/alr-serving/src/evidence.rs",
+      "sha256": "863e766c241a40e49f1294a975c8606abd6081c0e6e24bcbcc1eb4453b7f6211"
+    },
+    {
+      "path": "crates/alr-serving/src/capability_evidence.rs",
+      "sha256": "7f1a030b2b59dcca4246e0714b1048bbf773f5788291d82d48fc992d91e69150"
+    },
+    {
+      "path": "crates/alr-serving/src/learning.rs",
+      "sha256": "30a7cf536b24a71e0e756535d7da5fdcac4cc0aedca3b966236466a638f99dd3"
+    },
+    {
+      "path": "crates/alr-serving/tests/v8_9_restore_and_consistency_tests.rs",
+      "sha256": "86d16af8c3dc560a7288399b88c691621963a330117a67ac2ab2ef4509808c3d"
+    }
+  ],
+  "promotion_eligible": false,
+  "source_snapshot_sha256": "06a01a2d5a82faa87d17e70b742259ee246e52ea270c86d48ad0d8da9a14b882"
+}

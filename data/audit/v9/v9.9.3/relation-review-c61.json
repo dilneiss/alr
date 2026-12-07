@@ -1,0 +1,28 @@
+{
+  "authority_status": "missing",
+  "builder_sha256": "e24eab20894daf72a9336ddeba1f7427792fcf2d0fb128dda3c2d4be9dbd7fa0",
+  "development_only": true,
+  "exclusion_status": "pending_independent_receipt",
+  "formal_qualification": false,
+  "independently_reviewed": 0,
+  "ledger_sha256": "9f604b85627ca8547381e4557c4279b6d850c7aea19351cfe676dfc1a133344e",
+  "packet_sha256": "a9faa8fef6c74bd009ccab1b95a48dcacc2f52f13bf126f773ddaf63db4ccf5b",
+  "promotion_eligible": false,
+  "rights_status": "pending_project_approval",
+  "source_partition_counts": {
+    "assin2": {
+      "fit": 195,
+      "holdout": 44
+    },
+    "snli": {
+      "fit": 2838,
+      "holdout": 762
+    }
+  },
+  "source_pins": {
+    "assin2": "c9afc82807280452b03c15954eb657d2a8b8c8c1554dade3553abde3c962dc08",
+    "snli": "66cdb6aec1c734e1fa6d0326e28bb110fd054bde6ca55a37c271c34c95dff1db"
+  },
+  "tasks": 3839,
+  "training_approved": false
+}

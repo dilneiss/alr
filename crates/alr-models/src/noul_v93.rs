@@ -94,6 +94,19 @@ pub struct ClauseSpan {
     pub superseded: bool,
     pub negated_polarity: bool,
     pub temporal_tag: String,
+    /// Inference-only subject copied from the preceding coordinated clause.
+    /// The original text remains available for exact evidence attribution.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub inherited_subject: Option<String>,
+}
+
+impl ClauseSpan {
+    fn inference_text(&self) -> std::borrow::Cow<'_, str> {
+        match &self.inherited_subject {
+            Some(subject) => std::borrow::Cow::Owned(format!("{subject} {}", self.text)),
+            None => std::borrow::Cow::Borrowed(&self.text),
+        }
+    }
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -296,20 +309,36 @@ pub(crate) fn normalize_question_to_statement(prop: &str) -> String {
 pub fn fold_ascii_lower(input: &str) -> String {
     let mut out = String::with_capacity(input.len());
     for ch in input.chars() {
-        let low = ch.to_ascii_lowercase();
-        let mapped = match low {
-            'á' | 'à' | 'â' | 'ã' | 'ä' | 'Á' | 'À' | 'Â' | 'Ã' | 'Ä' => 'a',
-            'é' | 'è' | 'ê' | 'ë' | 'É' | 'È' | 'Ê' | 'Ë' => 'e',
-            'í' | 'ì' | 'î' | 'ï' | 'Í' | 'Ì' | 'Î' | 'Ï' => 'i',
-            'ó' | 'ò' | 'ô' | 'õ' | 'ö' | 'Ó' | 'Ò' | 'Ô' | 'Õ' | 'Ö' => 'o',
-            'ú' | 'ù' | 'û' | 'ü' | 'Ú' | 'Ù' | 'Û' | 'Ü' => 'u',
-            'ç' | 'Ç' => 'c',
-            'ñ' | 'Ñ' => 'n',
-            other => other,
-        };
-        out.push(mapped);
+        out.push(fold_char(ch));
     }
     out
+}
+
+fn fold_char(ch: char) -> char {
+    match ch.to_ascii_lowercase() {
+        'á' | 'à' | 'â' | 'ã' | 'ä' | 'Á' | 'À' | 'Â' | 'Ã' | 'Ä' => 'a',
+        'é' | 'è' | 'ê' | 'ë' | 'É' | 'È' | 'Ê' | 'Ë' => 'e',
+        'í' | 'ì' | 'î' | 'ï' | 'Í' | 'Ì' | 'Î' | 'Ï' => 'i',
+        'ó' | 'ò' | 'ô' | 'õ' | 'ö' | 'Ó' | 'Ò' | 'Ô' | 'Õ' | 'Ö' => 'o',
+        'ú' | 'ù' | 'û' | 'ü' | 'Ú' | 'Ù' | 'Û' | 'Ü' => 'u',
+        'ç' | 'Ç' => 'c',
+        'ñ' | 'Ñ' => 'n',
+        other => other,
+    }
+}
+
+/// Keep byte-boundary correspondence when a multi-byte accent folds to ASCII.
+/// An offset found in the folded string is never a slice index into the source.
+fn fold_with_offsets(input: &str) -> (String, Vec<usize>) {
+    let mut folded = String::with_capacity(input.len());
+    let mut offsets = Vec::with_capacity(input.len() + 1);
+    for (offset, ch) in input.char_indices() {
+        let mapped = fold_char(ch);
+        offsets.extend(std::iter::repeat_n(offset, mapped.len_utf8()));
+        folded.push(mapped);
+    }
+    offsets.push(input.len());
+    (folded, offsets)
 }
 
 pub fn tokenize_folded_words(text: &str) -> Vec<String> {
@@ -466,7 +495,36 @@ fn collect_state_fields(
     }
 }
 
-fn split_discourse_clauses(text: &str) -> Vec<String> {
+/// A passive coordinated predicate can share both its subject and auxiliary
+/// with the preceding predicate. Splitting it creates a subjectless fragment
+/// that cannot be assessed as an independent assertion.
+fn shared_passive_predicate(left: &str, right: &str) -> bool {
+    fn regular_participle(word: &str) -> bool {
+        word.len() >= 4
+            && [
+                "ed", "ado", "ada", "ados", "adas", "ido", "ida", "idos", "idas",
+            ]
+            .iter()
+            .any(|suffix| word.ends_with(suffix))
+    }
+    let Some(last) = left.split_whitespace().next_back() else {
+        return false;
+    };
+    let mut rhs = right.split_whitespace();
+    let Some(first) = rhs.next() else {
+        return false;
+    };
+    // Restrict this to overt passive-agent complements, not arbitrary verbs
+    // after a conjunction. Contrast markers and independent subjects still split.
+    regular_participle(last.trim_matches(|c: char| !c.is_alphanumeric()))
+        && regular_participle(first)
+        && matches!(
+            rhs.next(),
+            Some("by" | "por" | "pelo" | "pela" | "pelos" | "pelas")
+        )
+}
+
+fn split_discourse_clauses(text: &str) -> Vec<(String, Option<String>)> {
     let normalized = text
         .replace('\r', "\n")
         .replace(['!', '?'], ".")
@@ -495,7 +553,7 @@ fn split_discourse_clauses(text: &str) -> Vec<String> {
         if s.is_empty() {
             continue;
         }
-        let lower = fold_ascii_lower(s);
+        let (lower, source_offsets) = fold_with_offsets(s);
         let pivots = [
             ", however ",
             ", but ",
@@ -521,8 +579,15 @@ fn split_discourse_clauses(text: &str) -> Vec<String> {
             let mut search_from = 0usize;
             while let Some(pos) = lower[search_from..].find(piv) {
                 let abs_pos = search_from + pos;
-                if abs_pos > 3 && abs_pos < s.len() {
-                    split_points.push(abs_pos);
+                let shared = matches!(piv, ", and " | ", e ")
+                    && shared_passive_predicate(&lower[..abs_pos], &lower[abs_pos + piv.len()..]);
+                let is_copula = piv == ", e "
+                    && matches!(
+                        &s[source_offsets[abs_pos + 2]..source_offsets[abs_pos + 3]],
+                        "é" | "É"
+                    );
+                if !shared && !is_copula && abs_pos > 3 && abs_pos < lower.len() {
+                    split_points.push(source_offsets[abs_pos]);
                 }
                 search_from = abs_pos + piv.len();
             }
@@ -563,7 +628,10 @@ fn split_discourse_clauses(text: &str) -> Vec<String> {
                 let abs_pos = search_from + pos;
                 let pt_copula_e = conj == " e " && {
                     let rhs = lower[abs_pos + conj.len()..].trim_start();
-                    rhs.starts_with("de ")
+                    matches!(
+                        &s[source_offsets[abs_pos + 1]..source_offsets[abs_pos + 2]],
+                        "é" | "É"
+                    ) || rhs.starts_with("de ")
                         || rhs.starts_with("no ")
                         || rhs.starts_with("na ")
                         || rhs.starts_with("um ")
@@ -572,11 +640,14 @@ fn split_discourse_clauses(text: &str) -> Vec<String> {
                         || rhs.starts_with("ao ")
                         || rhs.starts_with("em ")
                 };
-                if !pt_copula_e && abs_pos > 5 && abs_pos + conj.len() + 5 < lower.len() {
+                let shared = matches!(conj, " and " | " e ")
+                    && shared_passive_predicate(&lower[..abs_pos], &lower[abs_pos + conj.len()..]);
+                if !shared && !pt_copula_e && abs_pos > 5 && abs_pos + conj.len() + 5 < lower.len()
+                {
                     let left_wc = lower[..abs_pos].split_whitespace().count();
                     let right_wc = lower[abs_pos + conj.len()..].split_whitespace().count();
                     if left_wc >= min_words && right_wc >= min_words {
-                        split_points.push(abs_pos);
+                        split_points.push(source_offsets[abs_pos]);
                     }
                 }
                 search_from = abs_pos + conj.len();
@@ -603,24 +674,36 @@ fn split_discourse_clauses(text: &str) -> Vec<String> {
                 "embora ",
                 "enquanto ",
             ] {
-                if let Some(rest) = out
-                    .get(..pfx.len())
-                    .filter(|h| fold_ascii_lower(h) == pfx)
-                    .and_then(|_| out.get(pfx.len()..))
+                let (folded, offsets) = fold_with_offsets(out);
+                if folded.starts_with(pfx)
+                    && !(pfx == "e " && matches!(&out[..offsets[1]], "é" | "É"))
                 {
-                    out = rest.trim();
+                    out = out[offsets[pfx.len()]..].trim();
                 }
             }
             out.to_string()
         };
         if split_points.is_empty() {
-            raw_pieces.push(s.to_string());
+            raw_pieces.push((s.to_string(), None));
         } else {
+            let mut previous: Option<String> = None;
+            let inherited = |prior: Option<&str>, raw: &str| {
+                let leading = fold_ascii_lower(raw.trim().trim_start_matches(',').trim());
+                if !["but ", "and ", "mas ", "e "]
+                    .iter()
+                    .any(|prefix| leading.starts_with(prefix))
+                {
+                    return None;
+                }
+                crate::noul_evidence::inherited_subject(prior?, &trim_clause_edge(raw))
+            };
             for pt in split_points {
                 if pt > start && s.is_char_boundary(start) && s.is_char_boundary(pt) {
                     let piece = trim_clause_edge(&s[start..pt]);
                     if !piece.is_empty() {
-                        raw_pieces.push(piece);
+                        let subject = inherited(previous.as_deref(), &s[start..pt]);
+                        previous = Some(piece.clone());
+                        raw_pieces.push((piece, subject));
                     }
                     start = pt;
                 }
@@ -628,13 +711,14 @@ fn split_discourse_clauses(text: &str) -> Vec<String> {
             if start < s.len() && s.is_char_boundary(start) {
                 let tail = trim_clause_edge(&s[start..]);
                 if !tail.is_empty() {
-                    raw_pieces.push(tail);
+                    let subject = inherited(previous.as_deref(), &s[start..]);
+                    raw_pieces.push((tail, subject));
                 }
             }
         }
     }
     if raw_pieces.is_empty() && !text.trim().is_empty() {
-        raw_pieces.push(text.trim().to_string());
+        raw_pieces.push((text.trim().to_string(), None));
     }
     raw_pieces
 }
@@ -867,7 +951,7 @@ pub fn split_clauses(raw_state: &str) -> Vec<ClauseSpan> {
     let total = pieces.len();
     let mut spans = Vec::with_capacity(total);
 
-    for (idx, piece) in pieces.into_iter().enumerate() {
+    for (idx, (piece, inherited_subject)) in pieces.into_iter().enumerate() {
         let folded = fold_ascii_lower(&piece);
         let is_even_if = folded.contains("even if")
             || folded.contains("mesmo se")
@@ -945,6 +1029,7 @@ pub fn split_clauses(raw_state: &str) -> Vec<ClauseSpan> {
             superseded: false,
             negated_polarity: analyze_clause_negation(&piece),
             temporal_tag,
+            inherited_subject,
         });
     }
 
@@ -953,17 +1038,18 @@ pub fn split_clauses(raw_state: &str) -> Vec<ClauseSpan> {
     for i in 0..spans.len() {
         let later_corr = spans[i].is_correction;
         let later_cur = spans[i].temporal_tag == "current";
-        if !later_corr && !later_cur {
+        if !spans[i].is_factual || (!later_corr && !later_cur) {
             continue;
         }
-        let corr_stems = content_stems(&spans[i].text);
+        let later_text = spans[i].inference_text().into_owned();
+        let corr_stems = content_stems(&later_text);
         let corr_set: HashSet<&str> = corr_stems.iter().map(String::as_str).collect();
         let later_neg = spans[i].negated_polarity;
         for prev in spans.iter_mut().take(i) {
-            if !prev.is_factual {
+            if !prev.is_factual || has_scoped_entity_conflict(&later_text, &prev.inference_text()) {
                 continue;
             }
-            let prev_stems = content_stems(&prev.text);
+            let prev_stems = content_stems(&prev.inference_text());
             let prev_set: HashSet<&str> = prev_stems.iter().map(String::as_str).collect();
             let overlap = corr_set.intersection(&prev_set).count();
             let ant_flip = has_antonym_pair(&prev_stems, &corr_stems);
@@ -1578,7 +1664,7 @@ fn has_topic_entity_conflict(clause: &str, hypothesis: &str) -> bool {
     false
 }
 
-fn has_scoped_entity_conflict(clause: &str, hypothesis: &str) -> bool {
+pub(crate) fn has_scoped_entity_conflict(clause: &str, hypothesis: &str) -> bool {
     if has_topic_entity_conflict(clause, hypothesis) {
         return true;
     }
@@ -1619,10 +1705,11 @@ pub fn extract_pair_structural_features(
     let mut best_bigram = 0.0f64;
 
     for cl in &active_clauses {
-        if has_topic_entity_conflict(&cl.text, hypothesis) {
+        let resolved = cl.inference_text();
+        if has_topic_entity_conflict(&resolved, hypothesis) {
             continue;
         }
-        let p_stems = content_stems(&cl.text);
+        let p_stems = content_stems(&resolved);
         let p_set: HashSet<&str> = p_stems.iter().map(String::as_str).collect();
         let hits = h_set.intersection(&p_set).count();
         let recall = if h_set.is_empty() {
@@ -1666,12 +1753,12 @@ pub fn extract_pair_structural_features(
 
     let role_swap = active_clauses
         .iter()
-        .any(|c| detect_role_swap(&c.text, hypothesis));
+        .any(|c| detect_role_swap(&c.inference_text(), hypothesis));
     let (qty_ent, qty_con) = compare_quantities(
         &active_clauses
             .iter()
-            .filter(|c| !has_scoped_entity_conflict(&c.text, hypothesis))
-            .map(|c| c.text.as_str())
+            .filter(|c| !has_scoped_entity_conflict(&c.inference_text(), hypothesis))
+            .map(|c| c.inference_text())
             .collect::<Vec<_>>()
             .join(". "),
         hypothesis,
@@ -1679,11 +1766,11 @@ pub fn extract_pair_structural_features(
 
     let p_all_words: HashSet<String> = active_clauses
         .iter()
-        .flat_map(|c| tokenize_folded_words(&c.text))
+        .flat_map(|c| tokenize_folded_words(&c.inference_text()))
         .collect();
     let p_entities: HashSet<String> = active_clauses
         .iter()
-        .flat_map(|c| extract_named_entities(&c.text))
+        .flat_map(|c| extract_named_entities(&c.inference_text()))
         .collect();
     let h_entities = extract_named_entities(hypothesis);
     let h_scoped: Vec<(&str, &str)> = h_entities
@@ -1710,7 +1797,7 @@ pub fn extract_pair_structural_features(
     let topic_disjoint = !active_clauses.is_empty()
         && active_clauses
             .iter()
-            .all(|c| has_topic_entity_conflict(&c.text, hypothesis));
+            .all(|c| has_topic_entity_conflict(&c.inference_text(), hypothesis));
     let entity_disjoint = named_entity_disjoint || topic_disjoint;
 
     // Temporal conflict: explicit deadline / before-after inversion.
@@ -1847,8 +1934,8 @@ pub fn evaluate_noul_v93_scoped(
     // Also compute multi-clause in-premise bound check (ceiling vs actual across separate clauses)
     let joined_active = clauses
         .iter()
-        .filter(|c| !c.superseded && !has_scoped_entity_conflict(&c.text, proposition))
-        .map(|c| c.text.as_str())
+        .filter(|c| !c.superseded && !has_scoped_entity_conflict(&c.inference_text(), proposition))
+        .map(|c| c.inference_text())
         .collect::<Vec<_>>()
         .join(". ");
     let joint_quant = evaluate_quantitative_entailment(&joined_active, &prop_decl);
@@ -1856,6 +1943,7 @@ pub fn evaluate_noul_v93_scoped(
 
     let is_v96 =
         repr.is_some_and(|m| m.spec.repr_version >= crate::semantic_v95::REPR_VERSION_V9_6);
+    let inference_texts: Vec<_> = clauses.iter().map(ClauseSpan::inference_text).collect();
     let neural_per_clause: Vec<[f64; 3]> = repr
         .and_then(|m| {
             if m.spec.repr_version >= crate::semantic_v95::REPR_VERSION_V9_5 && m.spec.v95.is_some()
@@ -1867,14 +1955,14 @@ pub fn evaluate_noul_v93_scoped(
                 {
                     vec![raw_state.trim()]
                 } else {
-                    clauses.iter().map(|c| c.text.as_str()).collect()
+                    inference_texts.iter().map(|c| c.as_ref()).collect()
                 };
                 let prop_nn = prop_decl.as_str();
                 Some(crate::semantic_v95::predict_noul_relations_v95_scoped(
                     m, epoch, &texts, prop_nn,
                 ))
             } else if m.spec.v93.is_some() {
-                let texts: Vec<&str> = clauses.iter().map(|c| c.text.as_str()).collect();
+                let texts: Vec<&str> = inference_texts.iter().map(|c| c.as_ref()).collect();
                 Some(crate::semantic_v93::predict_clause_relations_batch(
                     m, &texts, &prop_decl,
                 ))
@@ -1912,8 +2000,9 @@ pub fn evaluate_noul_v93_scoped(
     let mut max_nonfactual_overlap = 0usize;
 
     for (idx, cl) in clauses.iter().enumerate() {
-        let c_words = tokenize_folded_words(&cl.text);
-        let c_stems: HashSet<String> = content_stems(&cl.text).into_iter().collect();
+        let resolved = &inference_texts[idx];
+        let c_words = tokenize_folded_words(resolved);
+        let c_stems: HashSet<String> = content_stems(resolved).into_iter().collect();
         let has_pronoun_anaphora = c_words.iter().any(|w| {
             matches!(
                 w.as_str(),
@@ -1940,9 +2029,9 @@ pub fn evaluate_noul_v93_scoped(
         // For ReportedClaim ("carrier says X" / "cliente confirma Y"), compute structural match
         // against the attributed inner proposition cleanly alongside neural logits.
         let inner_text = if cl.source == EvidenceSourceTag::ReportedClaim {
-            strip_reporting_prefix(&cl.text)
+            strip_reporting_prefix(resolved)
         } else {
-            cl.text.clone()
+            resolved.to_string()
         };
         let sf = extract_pair_structural_features(&inner_text, proposition);
         let inner_stems: HashSet<String> = content_stems(&inner_text).into_iter().collect();
@@ -2399,6 +2488,107 @@ mod tests {
         assert!(ent && !con);
         let (ent2, con2) = compare_quantities("The package weighs 2 kg", "Weight is under 1500 g");
         assert!(!ent2 && con2);
+    }
+
+    #[test]
+    fn test_discourse_offsets_preserve_accented_utf8_and_copulas() {
+        for (state, expected) in [
+            (
+                "A inspeção terminou, porém o relatório ainda está pendente.",
+                vec!["A inspeção terminou", "o relatório ainda está pendente"],
+            ),
+            (
+                "A autorização foi negada mas o técnico confirmou a revisão.",
+                vec!["A autorização foi negada", "o técnico confirmou a revisão"],
+            ),
+            (
+                "O técnico confirmou a inspeção e a equipe assinou o relatório.",
+                vec![
+                    "O técnico confirmou a inspeção",
+                    "a equipe assinou o relatório",
+                ],
+            ),
+            (
+                "A autorização solicitada é válida para todos os equipamentos.",
+                vec!["A autorização solicitada é válida para todos os equipamentos"],
+            ),
+        ] {
+            let clauses = split_clauses(state);
+            assert_eq!(
+                clauses.iter().map(|c| c.text.as_str()).collect::<Vec<_>>(),
+                expected,
+                "{state}"
+            );
+            assert!(clauses.iter().all(|c| state.contains(&c.text)));
+        }
+    }
+
+    #[test]
+    fn test_negative_auxiliary_inherits_subject_without_rewriting_evidence() {
+        let clauses =
+            split_clauses("Operator 17 inspected the console but did not approve the update.");
+        assert_eq!(clauses.len(), 2);
+        assert_eq!(clauses[1].inherited_subject.as_deref(), Some("Operator 17"));
+        assert_eq!(clauses[1].text, "did not approve the update");
+        assert_eq!(
+            clauses[1].inference_text(),
+            "Operator 17 did not approve the update"
+        );
+        let features = extract_pair_structural_features(
+            &clauses[1].inference_text(),
+            "Operator 17 approved the update",
+        );
+        assert!(features[1] > 0.5);
+        assert_eq!(features[6], 0.0);
+        for state in [
+            "Operator 17 inspected the console. But did not approve the update.",
+            "Operator 17 inspected the console but Operator 18 did not approve the update.",
+            "If Operator 17 inspected the console but did not approve the update.",
+        ] {
+            assert!(
+                split_clauses(state)
+                    .iter()
+                    .all(|clause| clause.inherited_subject.is_none()),
+                "{state}"
+            );
+        }
+    }
+
+    #[test]
+    fn test_shared_passive_predicate_keeps_subject_and_independent_subjects_split() {
+        for state in [
+            "The certificate was reviewed and signed by the inspector.",
+            "The certificate was reviewed, and signed by the inspector.",
+            "O certificado foi revisado e assinado pelo inspetor.",
+        ] {
+            assert_eq!(split_clauses(state).len(), 1, "{state}");
+        }
+        assert_eq!(
+            split_clauses("The certificate was reviewed and the inspector signed the report.")
+                .len(),
+            2
+        );
+        assert_eq!(
+            split_clauses("The certificate was reviewed but the inspector rejected it.").len(),
+            2
+        );
+    }
+
+    #[test]
+    fn test_nonfactual_and_cross_entity_updates_do_not_supersede() {
+        for state in [
+            "The container A17 is sealed. Actually, the container B29 is not sealed.",
+            "The container A17 was sealed yesterday. The container B29 is not sealed today.",
+            "The container A17 is sealed. Actually, maybe the container A17 is not sealed.",
+            "The container A17 was sealed yesterday. If the container A17 is not sealed today, inspect it.",
+        ] {
+            let clauses = split_clauses(state);
+            assert!(!clauses[0].superseded, "{state}: {clauses:?}");
+        }
+        let clauses = split_clauses(
+            "The container A17 is sealed. Actually, the container A17 is not sealed.",
+        );
+        assert!(clauses[0].superseded);
     }
 
     #[test]

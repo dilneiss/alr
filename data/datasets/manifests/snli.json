@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "dataset_id": "snli",
+  "revision": "cdb5c3d5eed6ead6e5a341c8e56e669bb666725b",
+  "upstream_version": "1.0",
+  "source_url": "https://nlp.stanford.edu/projects/snli/",
+  "mirror_url": "https://huggingface.co/datasets/stanfordnlp/snli/tree/cdb5c3d5eed6ead6e5a341c8e56e669bb666725b",
+  "license": "CC-BY-SA-4.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "attribution": "Bowman, Angeli, Potts and Manning (2015), A large annotated corpus for learning natural language inference, EMNLP 2015; Stanford NLP Group.",
+  "files": [{"partition": "train", "path": "train-cdb5c3d5.parquet", "url": "https://huggingface.co/datasets/stanfordnlp/snli/resolve/cdb5c3d5eed6ead6e5a341c8e56e669bb666725b/plain_text/train-00000-of-00001.parquet", "bytes": 19614612, "sha256": "ef9a7b25d97390a62aeda7abe26aec8640600f50b818eaeb9107097d60ac6620", "rows": 550152}],
+  "label_mapping": ["entailment", "neutral", "contradiction"],
+  "notes": ["Checksum obtained from X-Linked-ETag and verified against downloaded bytes. Only the TRAIN parquet is acquired.", "Publisher declares CC BY-SA 4.0. Keep raw and derived text in ignored local storage; review attribution and share-alike implications before releasing a trained artifact. No project-specific legal approval is asserted.", "Publisher NLI labels do not independently annotate premise identity, predicate alignment, information state or irrelevance. Neutral must not be treated as unrelated.", "Parquet conversion omits original caption and pair IDs; row ordinal and file digest are the stable local source coordinates. Text-connected partitions are not image-family isolation or independent qualification."]
+}

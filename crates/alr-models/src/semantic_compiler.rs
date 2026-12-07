@@ -17,9 +17,18 @@ use anyhow::{bail, Context, Result};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet, HashMap};
+use std::sync::OnceLock;
 
 pub const SEMANTIC_REPR_MAGIC: &[u8; 8] = b"ALRSR1\0\0";
 pub const SEMANTIC_REPR_VERSION: u16 = 1;
+/// Specialist-bearing artifacts require a reader that understands their
+/// routing. Older readers must reject them, not silently omit the specialist.
+pub const SEMANTIC_REPR_SPECIALIST_VERSION: u16 = 2;
+const SEMANTIC_SECTION_SPECIALIST_FLAG: u32 = 1 << 31;
+pub const SEMANTIC_REPR_CHOICE_PROJECTION_VERSION: u16 = 3;
+const SEMANTIC_SECTION_CHOICE_PROJECTION_FLAG: u32 = 1 << 30;
+pub const SEMANTIC_REPR_CHOICE_APPLICABILITY_VERSION: u16 = 4;
+const SEMANTIC_SECTION_CHOICE_APPLICABILITY_FLAG: u32 = 1 << 29;
 pub const REPR_VERSION_V9_0: u32 = 0;
 pub const REPR_VERSION_V9_1: u32 = 2;
 pub const REPR_VERSION_V9_2: u32 = 3;
@@ -332,10 +341,83 @@ pub struct SemanticModelSpec {
 /// Compact quantized candidate-conditioned semantic representation.
 #[derive(Debug, Clone)]
 pub struct SemanticCompilerModel {
+    data: SemanticCompilerData,
+    content_identity: OnceLock<[u8; 32]>,
+}
+
+/// Mutable model data is reached only through the owner's DerefMut, which
+/// invalidates derived runtime state and the cached complete identity.
+#[derive(Debug, Clone)]
+pub struct SemanticCompilerData {
     pub spec: SemanticModelSpec,
     pub(crate) vocab_q: Vec<i8>,
     pub(crate) subword_q: Vec<i8>,
     pub(crate) vocab_lookup: HashMap<String, usize>,
+}
+
+impl std::ops::Deref for SemanticCompilerModel {
+    type Target = SemanticCompilerData;
+    fn deref(&self) -> &Self::Target {
+        &self.data
+    }
+}
+
+impl std::ops::DerefMut for SemanticCompilerModel {
+    fn deref_mut(&mut self) -> &mut Self::Target {
+        self.content_identity.take();
+        if let Some(v) = &self.data.spec.v95 {
+            v.invalidate_runtime();
+        }
+        &mut self.data
+    }
+}
+
+impl SemanticCompilerModel {
+    pub(crate) fn from_parts(
+        spec: SemanticModelSpec,
+        vocab_q: Vec<i8>,
+        subword_q: Vec<i8>,
+        vocab_lookup: HashMap<String, usize>,
+    ) -> Self {
+        Self {
+            data: SemanticCompilerData {
+                spec,
+                vocab_q,
+                subword_q,
+                vocab_lookup,
+            },
+            content_identity: OnceLock::new(),
+        }
+    }
+
+    /// Complete serialized model identity, excluding transient runtime caches.
+    /// Includes actual lookup state as well as all serialized parameters.
+    pub fn content_identity(&self) -> [u8; 32] {
+        *self.content_identity.get_or_init(|| {
+            let mut h = Sha256::new();
+            h.update(b"ALR-complete-semantic-model-v1\0");
+            // Streaming avoids allocating a second complete serialized model.
+            serde_json::to_writer(&mut h, &self.spec).expect("semantic model spec serialization");
+            for q in [&self.vocab_q, &self.subword_q] {
+                h.update((q.len() as u64).to_le_bytes());
+                for chunk in q.chunks(4096) {
+                    let mut bytes = [0u8; 4096];
+                    for (dst, src) in bytes.iter_mut().zip(chunk) {
+                        *dst = *src as u8;
+                    }
+                    h.update(&bytes[..chunk.len()]);
+                }
+            }
+            let lookup: BTreeMap<_, _> = self.vocab_lookup.iter().collect();
+            h.update((lookup.len() as u64).to_le_bytes());
+            for (key, value) in lookup {
+                h.update((key.len() as u64).to_le_bytes());
+                h.update(key.as_bytes());
+                h.update((*value as u64).to_le_bytes());
+            }
+            h.finalize().into()
+        })
+    }
 }
 
 /// Scored candidate result returned by `SemanticCompilerModel::rank_candidates`.
@@ -1820,6 +1902,13 @@ impl SemanticCompilerModel {
                 fh.corr_threshold,
                 fh.joint_threshold,
                 fh.min_sem_margin,
+                fh.cal_app_ece,
+                fh.cal_app_brier,
+                fh.cal_corr_ece,
+                fh.cal_corr_brier,
+                fh.cal_joint_ece,
+                fh.cal_joint_brier,
+                fh.cal_joint_nll,
             ];
             if scalars.iter().any(|v| !v.is_finite())
                 || fh.app_weights.iter().any(|w| !w.is_finite())
@@ -1870,12 +1959,54 @@ impl SemanticCompilerModel {
         if !self.spec.logit_temp.is_finite() || self.spec.logit_temp <= 0.0 {
             bail!("invalid semantic temperature");
         }
+        let c = &self.spec.calibration;
+        if [
+            c.accept_prob,
+            c.min_margin,
+            c.min_raw_support,
+            c.platt_a,
+            c.platt_b,
+            c.w_margin,
+            c.w_zscore,
+            c.w_support,
+            c.cal_ece,
+            c.cal_brier,
+            c.target_oos_far,
+            self.spec.provenance.train_ms,
+        ]
+        .iter()
+        .any(|v| !v.is_finite())
+            || !self.spec.head_bias.is_finite()
+        {
+            bail!("non-finite semantic calibration, provenance or head bias");
+        }
+        if let Some(fusion) = &self.spec.fusion {
+            if [
+                fusion.lex_rank_weight,
+                fusion.concept_rank_weight,
+                fusion.agreement_bonus,
+                fusion.strong_r0_rescue_align,
+                fusion.strong_r0_rescue_margin,
+                fusion.strong_r0_max_conflict,
+            ]
+            .iter()
+            .any(|v| !v.is_finite())
+            {
+                bail!("non-finite semantic fusion parameter");
+            }
+        }
         for v in self
             .spec
             .vocab_idf
             .iter()
             .chain(self.spec.vocab_scales.iter())
             .chain(self.spec.subword_scales.iter())
+            .chain(self.spec.mean_center.iter())
+            .chain(self.spec.proj_q.iter())
+            .chain(self.spec.proj_q_bias.iter())
+            .chain(self.spec.proj_c.iter())
+            .chain(self.spec.proj_c_bias.iter())
+            .chain(self.spec.hadamard_weights.iter())
             .chain(self.spec.head_weights.iter())
             .chain(self.spec.extra_head_weights.iter())
             .chain(self.spec.ctx_proj_left.iter())
@@ -1962,7 +2093,45 @@ impl SemanticCompilerModel {
             + v95_bytes
     }
 
+    fn has_factual_specialist(&self) -> bool {
+        self.spec
+            .v95
+            .as_ref()
+            .and_then(|v| v.v96.as_ref())
+            .is_some_and(|v| v.factual_relation.is_some())
+    }
+
+    fn has_choice_projection(&self) -> bool {
+        self.spec
+            .v95
+            .as_ref()
+            .and_then(|v| v.v96.as_ref())
+            .is_some_and(|v| v.choice_projection.is_some())
+    }
+
+    fn container_version(&self) -> u16 {
+        if self.has_choice_applicability() {
+            SEMANTIC_REPR_CHOICE_APPLICABILITY_VERSION
+        } else if self.has_choice_projection() {
+            SEMANTIC_REPR_CHOICE_PROJECTION_VERSION
+        } else if self.has_factual_specialist() {
+            SEMANTIC_REPR_SPECIALIST_VERSION
+        } else {
+            SEMANTIC_REPR_VERSION
+        }
+    }
+
+    fn has_choice_applicability(&self) -> bool {
+        self.spec
+            .v95
+            .as_ref()
+            .and_then(|v| v.v96.as_ref())
+            .is_some_and(|v| v.choice_applicability.is_some())
+    }
+
     /// Encode section body embedded into `ALRKA1` (u32 meta_len + json + vocab_q + subword_q).
+    /// The high length bit marks specialist-bearing sections and makes old
+    /// readers reject these as out-of-bounds instead of dropping the extension.
     pub fn to_section_bytes(&self) -> Result<Vec<u8>> {
         self.validate()?;
         let meta = serde_json::to_vec(&self.spec)?;
@@ -1971,7 +2140,20 @@ impl SemanticCompilerModel {
             bail!("semantic section exceeds {MAX_SEMANTIC_BYTES} bytes");
         }
         let mut out = Vec::with_capacity(total);
-        out.extend_from_slice(&(meta.len() as u32).to_le_bytes());
+        let flag = (if self.has_factual_specialist() {
+            SEMANTIC_SECTION_SPECIALIST_FLAG
+        } else {
+            0
+        }) | if self.has_choice_projection() {
+            SEMANTIC_SECTION_CHOICE_PROJECTION_FLAG
+        } else {
+            0
+        } | if self.has_choice_applicability() {
+            SEMANTIC_SECTION_CHOICE_APPLICABILITY_FLAG
+        } else {
+            0
+        };
+        out.extend_from_slice(&((meta.len() as u32) | flag).to_le_bytes());
         out.extend_from_slice(&meta);
         out.extend(self.vocab_q.iter().map(|b| *b as u8));
         out.extend(self.subword_q.iter().map(|b| *b as u8));
@@ -1985,12 +2167,46 @@ impl SemanticCompilerModel {
         if body.len() < 4 {
             bail!("semantic section truncated");
         }
-        let meta_len = u32::from_le_bytes([body[0], body[1], body[2], body[3]]) as usize;
+        let raw_len = u32::from_le_bytes([body[0], body[1], body[2], body[3]]);
+        let specialist_flag = raw_len & SEMANTIC_SECTION_SPECIALIST_FLAG != 0;
+        let choice_flag = raw_len & SEMANTIC_SECTION_CHOICE_PROJECTION_FLAG != 0;
+        let app_flag = raw_len & SEMANTIC_SECTION_CHOICE_APPLICABILITY_FLAG != 0;
+        let meta_len = (raw_len
+            & !(SEMANTIC_SECTION_SPECIALIST_FLAG
+                | SEMANTIC_SECTION_CHOICE_PROJECTION_FLAG
+                | SEMANTIC_SECTION_CHOICE_APPLICABILITY_FLAG)) as usize;
         if meta_len == 0 || meta_len > body.len().saturating_sub(4) {
             bail!("invalid metadata length in semantic section");
         }
         let spec: SemanticModelSpec =
             serde_json::from_slice(&body[4..4 + meta_len]).context("semantic spec JSON decode")?;
+        if specialist_flag
+            != spec
+                .v95
+                .as_ref()
+                .and_then(|v| v.v96.as_ref())
+                .is_some_and(|v| v.factual_relation.is_some())
+        {
+            bail!("semantic section specialist marker mismatch");
+        }
+        if choice_flag
+            != spec
+                .v95
+                .as_ref()
+                .and_then(|v| v.v96.as_ref())
+                .is_some_and(|v| v.choice_projection.is_some())
+        {
+            bail!("semantic section choice projection marker mismatch");
+        }
+        if app_flag
+            != spec
+                .v95
+                .as_ref()
+                .and_then(|v| v.v96.as_ref())
+                .is_some_and(|v| v.choice_applicability.is_some())
+        {
+            bail!("semantic section choice applicability marker mismatch");
+        }
         if spec.dim > MAX_SEMANTIC_DIM
             || spec.vocab.len() > MAX_SEMANTIC_VOCAB
             || spec.subword_buckets > MAX_SUBWORD_BUCKETS
@@ -2023,12 +2239,7 @@ impl SemanticCompilerModel {
         for (i, w) in spec.vocab.iter().enumerate() {
             vocab_lookup.insert(w.clone(), i);
         }
-        let model = Self {
-            spec,
-            vocab_q,
-            subword_q,
-            vocab_lookup,
-        };
+        let model = Self::from_parts(spec, vocab_q, subword_q, vocab_lookup);
         model.validate()?;
         Ok(model)
     }
@@ -2038,7 +2249,8 @@ impl SemanticCompilerModel {
         let section = self.to_section_bytes()?;
         let mut out = Vec::with_capacity(8 + 2 + 4 + section.len() + 32);
         out.extend_from_slice(SEMANTIC_REPR_MAGIC);
-        out.extend_from_slice(&SEMANTIC_REPR_VERSION.to_le_bytes());
+        let version = self.container_version();
+        out.extend_from_slice(&version.to_le_bytes());
         out.extend_from_slice(&(section.len() as u32).to_le_bytes());
         out.extend_from_slice(&section);
         let digest = sha256_bytes(&out);
@@ -2054,7 +2266,13 @@ impl SemanticCompilerModel {
             bail!("not an ALRSR1 semantic artifact");
         }
         let ver = u16::from_le_bytes([raw[8], raw[9]]);
-        if ver != SEMANTIC_REPR_VERSION {
+        if !matches!(
+            ver,
+            SEMANTIC_REPR_VERSION
+                | SEMANTIC_REPR_SPECIALIST_VERSION
+                | SEMANTIC_REPR_CHOICE_PROJECTION_VERSION
+                | SEMANTIC_REPR_CHOICE_APPLICABILITY_VERSION
+        ) {
             bail!("unsupported ALRSR1 version {ver}");
         }
         let payload_end = raw.len() - 32;
@@ -2065,7 +2283,11 @@ impl SemanticCompilerModel {
         if 14 + sec_len != payload_end {
             bail!("ALRSR1 section length mismatch");
         }
-        Self::from_section_bytes(&raw[14..payload_end])
+        let model = Self::from_section_bytes(&raw[14..payload_end])?;
+        if ver != model.container_version() {
+            bail!("ALRSR1 specialist version mismatch");
+        }
+        Ok(model)
     }
 
     /// Append unseen domain tokens cleanly using teacher vectors without perturbing existing weights.
@@ -3075,12 +3297,7 @@ pub fn train_semantic_model(
         v94: None,
         v95: None,
     };
-    let model = SemanticCompilerModel {
-        spec,
-        vocab_q,
-        subword_q,
-        vocab_lookup,
-    };
+    let model = SemanticCompilerModel::from_parts(spec, vocab_q, subword_q, vocab_lookup);
     model.validate()?;
     Ok(model)
 }

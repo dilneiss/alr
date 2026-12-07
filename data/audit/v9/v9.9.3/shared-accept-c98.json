@@ -1,0 +1,1123 @@
+{
+  "development_only": true,
+  "formal_qualification": false,
+  "promotion_eligible": false,
+  "source_snapshot_sha256": "8055cb85b09163e179bca4c95553f364bc87c6ff0dfbbb1391b1009b9c3621c9",
+  "binary_sha256": "a92ce29e7004dd67db1c0be0716ad38e4a1fc81ab9e3f3f57b0da5a465bd9d49",
+  "base_sha256": "5dd2ca84c7b233aa6578b025c9259869f7e79391ce3236106a07fc9e56e261c8",
+  "model_pins": {
+    "101": "355a0ffdb0fc604d00449152acd3c961d3b4aebcd116dfa991dd44c5f99040c6",
+    "102": "4985599bdb9f2b5b59b36582c386d0c6b8a8a80dc5ed868ecb3f9ee1d6d24e36",
+    "103": "79318cb19f4645040fcb362638295f13ead462db2959d13c0f7dd4da979ff7b1",
+    "104": "5dd2ca84c7b233aa6578b025c9259869f7e79391ce3236106a07fc9e56e261c8",
+    "105": "38d368cfa18697f3f66fcb3ec81ee03e616717a5e5713fa638bb46b15e8df9a5"
+  },
+  "input_pins": {
+    "data\\eval\\v9\\natural_splits.json": "238e6d8f4bc9cc93b16ded789224a7d6f1f5f66341e8bc7ccc266157a5c61c9c",
+    "data\\eval\\v9\\banking77_descriptions.json": "c029dcb6d84ac9575840cdca6b2ec188488ff9f2726644ac47bf13d8284b6339",
+    "data\\eval\\v9\\clinc150_descriptions.json": "e59fbce91fa10c6760fc3abdfb48f8296ede8308bdc3c79a6c5598f6a08f8df8",
+    "data\\eval\\v8.6\\bilingual_suite.jsonl": "cf07a1e3f7573d34f042cf1193fca2cfad37b41c070f6b33477308841f476546",
+    "data\\eval\\v9\\v9_bilingual_suite.jsonl": "10f3a04dde5327dc56311e6702d8dd799e2436fbeaa4e534bd7b63b157fb4784",
+    "data\\eval\\v9\\v9_bilingual_suite_meta.json": "3ccb5abc89bbd013b098354afd8891e71e675bbbeb7b639bb7a6889b5436a6b1",
+    "data\\eval\\v9\\v9_1_bilingual_suite.jsonl": "2832ea0ac1f3a884222d09f626d6aa89f822229f0770dcd1c74736654d0c4c01",
+    "data\\eval\\v9\\v9_1_bilingual_meta.json": "294dfe1f23bf858a44dfdf399c76c5a49a6e62a7a3aaa43af7a374e2da5c2903",
+    "data\\eval\\v9\\v9_2_untouched_suite.jsonl": "ff6bfbfea4b020c47c339c0c615bb35b3d861efe666e8ff3600a173822a8db44",
+    "data\\eval\\v9\\v9_2_untouched_meta.json": "20de6e3a466722531dd0890bb5a3fcf8b780f51a443c02e8c5d77bd5a7599409",
+    "data\\datasets\\dev_export\\banking77\\calibration.jsonl": "478b72296ea262747a3a2e79fd31ac701308bcd4a4e802592258c83fd9575919",
+    "data\\datasets\\dev_export\\clinc150\\calibration.jsonl": "d28584b32deb71ac8c9d8414f2161162c0e6a501b7ab4da3e8c84a09f5185987",
+    "data\\datasets\\dev_export\\banking77\\validation.jsonl": "a302cc510a6fccf2c1a201d635bbe373afe36cdbea576ea250fd09e1d854c887",
+    "data\\datasets\\dev_export\\clinc150\\validation.jsonl": "fa88add83d3ea5fe74087c776632b874e3b5da55bae0061841f2d28c0fbc0c66",
+    "data\\datasets\\dev_export\\assin2\\validation.jsonl": "b64f43952669e908a88f41f9ca9478e204f876fd651bfc11f8d81c7c51675bc4",
+    "data\\datasets\\dev_export\\banking77\\train.jsonl": "69709bd38d70dc435c9972ce233a093b7b6b35fb23505a60ea00a86f9468b036"
+  },
+  "script_sha256": "19a5cfb752896d35adb1d2342ff0aeff25c01e079362a226ee76e8a42a85e89c",
+  "train_selected_ids": [
+    "b77_tr_05762",
+    "b77_tr_01560",
+    "b77_tr_04603",
+    "b77_tr_01137",
+    "b77_tr_08639",
+    "b77_tr_00012",
+    "b77_tr_02660",
+    "b77_tr_09500",
+    "b77_tr_06890",
+    "b77_tr_04521",
+    "b77_tr_01811",
+    "b77_tr_04995",
+    "b77_tr_05622",
+    "b77_tr_04439",
+    "b77_tr_09023",
+    "b77_tr_01469",
+    "b77_tr_00594",
+    "b77_tr_00895",
+    "b77_tr_08395",
+    "b77_tr_04089",
+    "b77_tr_07825",
+    "b77_tr_01534",
+    "b77_tr_05343",
+    "b77_tr_08060",
+    "b77_tr_04821",
+    "b77_tr_05206",
+    "b77_tr_00805",
+    "b77_tr_02032",
+    "b77_tr_01667",
+    "b77_tr_05376",
+    "b77_tr_06851",
+    "b77_tr_02972",
+    "b77_tr_01870",
+    "b77_tr_09104",
+    "b77_tr_07933",
+    "b77_tr_08598",
+    "b77_tr_07189",
+    "b77_tr_07594",
+    "b77_tr_02717",
+    "b77_tr_06666",
+    "b77_tr_03932",
+    "b77_tr_09813",
+    "b77_tr_06584",
+    "b77_tr_07754",
+    "b77_tr_08192",
+    "b77_tr_04203",
+    "b77_tr_03805",
+    "b77_tr_05754",
+    "b77_tr_01573",
+    "b77_tr_04608",
+    "b77_tr_01228",
+    "b77_tr_08633",
+    "b77_tr_00002",
+    "b77_tr_02519",
+    "b77_tr_09385",
+    "b77_tr_06980",
+    "b77_tr_04520",
+    "b77_tr_01790",
+    "b77_tr_05008",
+    "b77_tr_05625",
+    "b77_tr_04379",
+    "b77_tr_09002",
+    "b77_tr_01419",
+    "b77_tr_00671",
+    "b77_tr_00986",
+    "b77_tr_08400",
+    "b77_tr_04093",
+    "b77_tr_07903",
+    "b77_tr_01522",
+    "b77_tr_05308",
+    "b77_tr_08074",
+    "b77_tr_04851",
+    "b77_tr_05102",
+    "b77_tr_00761",
+    "b77_tr_01935",
+    "b77_tr_01762",
+    "b77_tr_05446",
+    "b77_tr_06820",
+    "b77_tr_02892",
+    "b77_tr_01884",
+    "b77_tr_09167",
+    "b77_tr_07939",
+    "b77_tr_08468",
+    "b77_tr_07185",
+    "b77_tr_07576",
+    "b77_tr_02852",
+    "b77_tr_06594",
+    "b77_tr_03929",
+    "b77_tr_09780",
+    "b77_tr_06498",
+    "b77_tr_07782",
+    "b77_tr_08203",
+    "b77_tr_04166",
+    "b77_tr_03833",
+    "b77_tr_05674",
+    "b77_tr_01647",
+    "b77_tr_04575",
+    "b77_tr_01153",
+    "b77_tr_08656",
+    "b77_tr_00024",
+    "b77_tr_02620",
+    "b77_tr_09363",
+    "b77_tr_06936",
+    "b77_tr_04494",
+    "b77_tr_01786",
+    "b77_tr_05062",
+    "b77_tr_05618",
+    "b77_tr_04340",
+    "b77_tr_09063",
+    "b77_tr_01402",
+    "b77_tr_00605",
+    "b77_tr_00891",
+    "b77_tr_08455",
+    "b77_tr_04059",
+    "b77_tr_07839",
+    "b77_tr_01508",
+    "b77_tr_05282",
+    "b77_tr_08066",
+    "b77_tr_04891",
+    "b77_tr_05141",
+    "b77_tr_00764",
+    "b77_tr_02054",
+    "b77_tr_01705",
+    "b77_tr_05384",
+    "b77_tr_06839",
+    "b77_tr_02975",
+    "b77_tr_01851",
+    "b77_tr_09130",
+    "b77_tr_08007",
+    "b77_tr_08476",
+    "b77_tr_07277",
+    "b77_tr_07599",
+    "b77_tr_02854",
+    "b77_tr_06627",
+    "b77_tr_03964",
+    "b77_tr_09782",
+    "b77_tr_06496",
+    "b77_tr_07746",
+    "b77_tr_08200",
+    "b77_tr_04228",
+    "b77_tr_03814",
+    "b77_tr_05759",
+    "b77_tr_01629",
+    "b77_tr_04618",
+    "b77_tr_01154",
+    "b77_tr_08658",
+    "b77_tr_00078",
+    "b77_tr_02656",
+    "b77_tr_09367",
+    "b77_tr_06898",
+    "b77_tr_04491",
+    "b77_tr_01804",
+    "b77_tr_05045",
+    "b77_tr_05610",
+    "b77_tr_04458",
+    "b77_tr_08991",
+    "b77_tr_01421",
+    "b77_tr_00706",
+    "b77_tr_00979",
+    "b77_tr_08441",
+    "b77_tr_04008",
+    "b77_tr_07806",
+    "b77_tr_01491",
+    "b77_tr_05339",
+    "b77_tr_08064",
+    "b77_tr_04861",
+    "b77_tr_05120",
+    "b77_tr_00826",
+    "b77_tr_02016",
+    "b77_tr_01731",
+    "b77_tr_05397",
+    "b77_tr_06826",
+    "b77_tr_02914",
+    "b77_tr_01908",
+    "b77_tr_09131",
+    "b77_tr_08042",
+    "b77_tr_08602",
+    "b77_tr_07195",
+    "b77_tr_07602",
+    "b77_tr_02856",
+    "b77_tr_06665",
+    "b77_tr_03955",
+    "b77_tr_09860",
+    "b77_tr_06511",
+    "b77_tr_07775",
+    "b77_tr_08196",
+    "b77_tr_04148",
+    "b77_tr_03868",
+    "b77_tr_05725",
+    "b77_tr_01567",
+    "b77_tr_04581",
+    "b77_tr_01208",
+    "b77_tr_08646",
+    "b77_tr_00062",
+    "b77_tr_02594",
+    "b77_tr_09425",
+    "b77_tr_06938",
+    "b77_tr_04525",
+    "b77_tr_01788",
+    "b77_tr_05023",
+    "b77_tr_05655",
+    "b77_tr_04398",
+    "b77_tr_09048",
+    "b77_tr_01366",
+    "b77_tr_00717",
+    "b77_tr_00994",
+    "b77_tr_08454",
+    "b77_tr_04099",
+    "b77_tr_07883",
+    "b77_tr_01548",
+    "b77_tr_05332",
+    "b77_tr_08119",
+    "b77_tr_04864",
+    "b77_tr_05173",
+    "b77_tr_00788",
+    "b77_tr_02055",
+    "b77_tr_01751",
+    "b77_tr_05412",
+    "b77_tr_06798",
+    "b77_tr_02895",
+    "b77_tr_01899",
+    "b77_tr_09177",
+    "b77_tr_08009",
+    "b77_tr_08564",
+    "b77_tr_07207",
+    "b77_tr_07662",
+    "b77_tr_02756",
+    "b77_tr_06721",
+    "b77_tr_03950",
+    "b77_tr_09834",
+    "b77_tr_06493",
+    "b77_tr_07770",
+    "b77_tr_08174",
+    "b77_tr_04214",
+    "b77_tr_03865",
+    "b77_tr_05807",
+    "b77_tr_01602",
+    "b77_tr_04627",
+    "b77_tr_01156",
+    "b77_tr_08622",
+    "b77_tr_00144",
+    "b77_tr_02635",
+    "b77_tr_09348",
+    "b77_tr_06959",
+    "b77_tr_04479",
+    "b77_tr_01795",
+    "b77_tr_05026",
+    "b77_tr_05621",
+    "b77_tr_04392",
+    "b77_tr_08960",
+    "b77_tr_01401",
+    "b77_tr_00729",
+    "b77_tr_00975",
+    "b77_tr_08423",
+    "b77_tr_04072",
+    "b77_tr_07871",
+    "b77_tr_01527",
+    "b77_tr_05288",
+    "b77_tr_08122",
+    "b77_tr_04817",
+    "b77_tr_05183",
+    "b77_tr_00864",
+    "b77_tr_01992",
+    "b77_tr_01694",
+    "b77_tr_05409",
+    "b77_tr_06848",
+    "b77_tr_02897",
+    "b77_tr_01915",
+    "b77_tr_09161",
+    "b77_tr_08046",
+    "b77_tr_08522",
+    "b77_tr_07297",
+    "b77_tr_07637",
+    "b77_tr_02704",
+    "b77_tr_06704",
+    "b77_tr_03973",
+    "b77_tr_09849",
+    "b77_tr_06581",
+    "b77_tr_07750",
+    "b77_tr_08180",
+    "b77_tr_04233",
+    "b77_tr_03784",
+    "b77_tr_05830",
+    "b77_tr_01568",
+    "b77_tr_04597",
+    "b77_tr_01143",
+    "b77_tr_08757",
+    "b77_tr_00074",
+    "b77_tr_02629",
+    "b77_tr_09435",
+    "b77_tr_06977",
+    "b77_tr_04533",
+    "b77_tr_01815",
+    "b77_tr_05061",
+    "b77_tr_05589",
+    "b77_tr_04394",
+    "b77_tr_09036",
+    "b77_tr_01422",
+    "b77_tr_00689",
+    "b77_tr_00896",
+    "b77_tr_08451",
+    "b77_tr_04058",
+    "b77_tr_07849",
+    "b77_tr_01524",
+    "b77_tr_05325",
+    "b77_tr_08063",
+    "b77_tr_04838",
+    "b77_tr_05235",
+    "b77_tr_00823",
+    "b77_tr_01934",
+    "b77_tr_01770",
+    "b77_tr_05466",
+    "b77_tr_06854",
+    "b77_tr_02997",
+    "b77_tr_01834",
+    "b77_tr_09103",
+    "b77_tr_07953",
+    "b77_tr_08604",
+    "b77_tr_07190",
+    "b77_tr_07648",
+    "b77_tr_02702",
+    "b77_tr_06712",
+    "b77_tr_03898",
+    "b77_tr_09784",
+    "b77_tr_06497",
+    "b77_tr_07800",
+    "b77_tr_08194",
+    "b77_tr_04183",
+    "b77_tr_03789",
+    "b77_tr_05695",
+    "b77_tr_01601",
+    "b77_tr_04630",
+    "b77_tr_01195",
+    "b77_tr_08719",
+    "b77_tr_00011",
+    "b77_tr_02558",
+    "b77_tr_09353",
+    "b77_tr_06990",
+    "b77_tr_04539",
+    "b77_tr_01794",
+    "b77_tr_05081",
+    "b77_tr_05652",
+    "b77_tr_04425",
+    "b77_tr_09035",
+    "b77_tr_01450",
+    "b77_tr_00679",
+    "b77_tr_00893",
+    "b77_tr_08399",
+    "b77_tr_04012",
+    "b77_tr_07852",
+    "b77_tr_01501",
+    "b77_tr_05305",
+    "b77_tr_08097",
+    "b77_tr_04898",
+    "b77_tr_05150",
+    "b77_tr_00790",
+    "b77_tr_02023",
+    "b77_tr_01752",
+    "b77_tr_05429",
+    "b77_tr_06813",
+    "b77_tr_02953",
+    "b77_tr_01868",
+    "b77_tr_09156",
+    "b77_tr_07949",
+    "b77_tr_08537",
+    "b77_tr_07169",
+    "b77_tr_07644",
+    "b77_tr_02740",
+    "b77_tr_06698",
+    "b77_tr_03952",
+    "b77_tr_09846",
+    "b77_tr_06563",
+    "b77_tr_07730",
+    "b77_tr_08195",
+    "b77_tr_04211",
+    "b77_tr_03827",
+    "b77_tr_05714",
+    "b77_tr_01561",
+    "b77_tr_04621",
+    "b77_tr_01230",
+    "b77_tr_08744",
+    "b77_tr_00100",
+    "b77_tr_02675",
+    "b77_tr_09424",
+    "b77_tr_06985",
+    "b77_tr_04486",
+    "b77_tr_01803",
+    "b77_tr_05033",
+    "b77_tr_05640",
+    "b77_tr_04364",
+    "b77_tr_08959",
+    "b77_tr_01468",
+    "b77_tr_00710",
+    "b77_tr_01005",
+    "b77_tr_08385",
+    "b77_tr_04036",
+    "b77_tr_07904",
+    "b77_tr_01505",
+    "b77_tr_05254",
+    "b77_tr_08162",
+    "b77_tr_04823",
+    "b77_tr_05136",
+    "b77_tr_00804",
+    "b77_tr_02074",
+    "b77_tr_01760",
+    "b77_tr_05456",
+    "b77_tr_06751",
+    "b77_tr_02901",
+    "b77_tr_01847",
+    "b77_tr_09097",
+    "b77_tr_07997",
+    "b77_tr_08574",
+    "b77_tr_07252",
+    "b77_tr_07677",
+    "b77_tr_02822",
+    "b77_tr_06680",
+    "b77_tr_03935",
+    "b77_tr_09826",
+    "b77_tr_06522",
+    "b77_tr_07685",
+    "b77_tr_08181",
+    "b77_tr_04150",
+    "b77_tr_03891",
+    "b77_tr_05779",
+    "b77_tr_01637",
+    "b77_tr_04602",
+    "b77_tr_01237",
+    "b77_tr_08760",
+    "b77_tr_00018",
+    "b77_tr_02581",
+    "b77_tr_09502",
+    "b77_tr_06994",
+    "b77_tr_04516",
+    "b77_tr_01785",
+    "b77_tr_04977",
+    "b77_tr_05614",
+    "b77_tr_04347",
+    "b77_tr_08977",
+    "b77_tr_01380",
+    "b77_tr_00592",
+    "b77_tr_00908",
+    "b77_tr_08440",
+    "b77_tr_04070",
+    "b77_tr_07838",
+    "b77_tr_01551",
+    "b77_tr_05306",
+    "b77_tr_08057",
+    "b77_tr_04908",
+    "b77_tr_05140",
+    "b77_tr_00867",
+    "b77_tr_01982",
+    "b77_tr_01744",
+    "b77_tr_05439",
+    "b77_tr_06879",
+    "b77_tr_02968",
+    "b77_tr_01842",
+    "b77_tr_09127",
+    "b77_tr_08019",
+    "b77_tr_08605",
+    "b77_tr_07309",
+    "b77_tr_07630",
+    "b77_tr_02738",
+    "b77_tr_06640",
+    "b77_tr_03956",
+    "b77_tr_09793",
+    "b77_tr_06537",
+    "b77_tr_07719",
+    "b77_tr_08186",
+    "b77_tr_04230",
+    "b77_tr_03840",
+    "b77_tr_05820",
+    "b77_tr_01636",
+    "b77_tr_04607",
+    "b77_tr_01147",
+    "b77_tr_08688",
+    "b77_tr_00041",
+    "b77_tr_02574",
+    "b77_tr_09488",
+    "b77_tr_06945",
+    "b77_tr_04496",
+    "b77_tr_01813",
+    "b77_tr_05049",
+    "b77_tr_05630",
+    "b77_tr_04432",
+    "b77_tr_09042",
+    "b77_tr_01384",
+    "b77_tr_00604",
+    "b77_tr_00927",
+    "b77_tr_08462",
+    "b77_tr_04052",
+    "b77_tr_07840",
+    "b77_tr_01526",
+    "b77_tr_05366",
+    "b77_tr_08137",
+    "b77_tr_04918",
+    "b77_tr_05188",
+    "b77_tr_00832",
+    "b77_tr_02073",
+    "b77_tr_01722",
+    "b77_tr_05523",
+    "b77_tr_06745",
+    "b77_tr_02950",
+    "b77_tr_01853",
+    "b77_tr_09141",
+    "b77_tr_08036",
+    "b77_tr_08588",
+    "b77_tr_07241",
+    "b77_tr_07650",
+    "b77_tr_02815",
+    "b77_tr_06685",
+    "b77_tr_03980",
+    "b77_tr_09812",
+    "b77_tr_06508",
+    "b77_tr_07783",
+    "b77_tr_08172",
+    "b77_tr_04105",
+    "b77_tr_03873",
+    "b77_tr_05699",
+    "b77_tr_01609",
+    "b77_tr_04578",
+    "b77_tr_01127",
+    "b77_tr_08665",
+    "b77_tr_00040",
+    "b77_tr_02643",
+    "b77_tr_09404",
+    "b77_tr_06953",
+    "b77_tr_04540",
+    "b77_tr_01798",
+    "b77_tr_04948",
+    "b77_tr_05660",
+    "b77_tr_04419",
+    "b77_tr_08961",
+    "b77_tr_01430",
+    "b77_tr_00583",
+    "b77_tr_00900",
+    "b77_tr_08428",
+    "b77_tr_04087",
+    "b77_tr_07814",
+    "b77_tr_01514",
+    "b77_tr_05294",
+    "b77_tr_08131",
+    "b77_tr_04829",
+    "b77_tr_05169",
+    "b77_tr_00754",
+    "b77_tr_02051",
+    "b77_tr_01715",
+    "b77_tr_05505",
+    "b77_tr_06862",
+    "b77_tr_02887",
+    "b77_tr_01902",
+    "b77_tr_09105",
+    "b77_tr_08038",
+    "b77_tr_08566",
+    "b77_tr_07267",
+    "b77_tr_07605",
+    "b77_tr_02800",
+    "b77_tr_06612",
+    "b77_tr_03899",
+    "b77_tr_09823",
+    "b77_tr_06579",
+    "b77_tr_07724",
+    "b77_tr_08168",
+    "b77_tr_04104",
+    "b77_tr_03842"
+  ],
+  "fit_stage_train_sha256": "71ff0586a2c8ce52a7cbfe5abc5401cb3b12a4fe0b1f259c00c19abb19e47308",
+  "capture_pins": {
+    "eval-101.jsonl": "622f9b4d6b3e00d743a1d6bfba4a960dc5f599906806b73a4c4129cd73048d59",
+    "eval-102.jsonl": "fae67b33be9bcfb54d0602c8ad13b7c1727a55d0b26297e2e714914c9eb9b4c4",
+    "eval-103.jsonl": "1a6ac02a9b83cfa3778ffe7361c0d08956a2d3f31a84a93d4cf0fac66a50db59",
+    "eval-104.jsonl": "02d34b27c7372a88347498f3b78d8763b7ed6ecbeea5d4b52b72dd88e6224d44",
+    "eval-105.jsonl": "99d5791abaeac0480518bf6ff8f2b0bf279e5e726f4479674be9ea690655f21f",
+    "fit-101.jsonl": "df1b3036a79ce651217b1175e0f988438211942b42e967f0d05d9f14c18c3423",
+    "fit-102.jsonl": "8ab23b80a3972c68d754a2d30b510505b4cd790805ee494c5746dbe62e6ae0e2",
+    "fit-103.jsonl": "7f54309f114bb37352b599a60bb8e188a1fd7b648eb4c47d6e6de91c79dd6165",
+    "fit-104.jsonl": "0a02e43e2d5583b63024d59e62f2229cb2ba4e4ed539dd4bef438865efeb2663",
+    "fit-105.jsonl": "9b6fab0606127d8aabd36ecc9e43e8e876bf69797f07307188c09b9470c86cb0",
+    "eval-101.log": "b6d3e9952c60635f271cf1be7d546503c07b725dc3e783e6ff531e0668cbf7a0",
+    "eval-102.log": "9cd86d2e8dcc50d54d9eba07871d98648068957151fdbb1f0b86dc7c45b4258c",
+    "eval-103.log": "72d8d6a47b55eb06093254d6b91a2b125285acb949dbeadbddffcbd497e35600",
+    "eval-104.log": "c622415d567e58e8b6d9fea50dc0c99ecc78ed97696b1e3e5fc0dafe8a78a78b",
+    "eval-105.log": "8cebe9d662233f06303098fc1c84774ac84faff168aa68c0a3f0a788c6e063a2",
+    "fit-101.log": "dbf90a05089d52a9ae5560d3316c1cf47fc9139e59e847ca13c8fd153db8d13c",
+    "fit-102.log": "8e6da77f6614731fbcae5bbd2302ff9d653fec0ea82adb8e0d7b6eae0e8ca400",
+    "fit-103.log": "90d8f69b37ad333e3cb54377a867115f84689bee188098d845d88445edb0ee17",
+    "fit-104.log": "05c537ada98a973d5a0cb6188635f9fb93fdf6eb9daf60ff2abb974e642972e6",
+    "fit-105.log": "be981d778bc41e7f48e9f20ccabfd1b808ad6a289493df12788e0cd69e3b0c93"
+  },
+  "policy_lock_sha256": "7cf4382e24633d3f8aaa6ad2b88be65e083e6cc792096333bf612df4576bed3b",
+  "policy": {
+    "selected": {
+      "weights": [
+        2.8009890565785396,
+        30.004775549312754,
+        3.066807729102802,
+        5.720265796076447,
+        1.8472378558720228,
+        -1.0154473495960878,
+        2.918534630798434,
+        6.744131793910009,
+        0.23457073341488635,
+        -1.0573173459486978,
+        0.07049869181848509,
+        0.0
+      ],
+      "bias": -38.69871020047557,
+      "threshold": 0.14500000000000002,
+      "regularization": 0.01,
+      "calibration": {
+        "101:bank": {
+          "present": 310,
+          "top1": 0.7451612903225806,
+          "accepted": 93,
+          "correct_resolution": 0.2903225806451613,
+          "selective_accuracy": 0.967741935483871,
+          "negatives": {
+            "bank_cal": {
+              "total": 104,
+              "far": 0.04807692307692308
+            }
+          }
+        },
+        "101:clinc": {
+          "present": 292,
+          "top1": 0.476027397260274,
+          "accepted": 23,
+          "correct_resolution": 0.07876712328767123,
+          "selective_accuracy": 1.0,
+          "negatives": {
+            "clinc_cal": {
+              "total": 50,
+              "far": 0.0
+            }
+          }
+        },
+        "102:bank": {
+          "present": 310,
+          "top1": 0.7419354838709677,
+          "accepted": 97,
+          "correct_resolution": 0.3,
+          "selective_accuracy": 0.9587628865979382,
+          "negatives": {
+            "bank_cal": {
+              "total": 104,
+              "far": 0.07692307692307693
+            }
+          }
+        },
+        "102:clinc": {
+          "present": 292,
+          "top1": 0.4794520547945205,
+          "accepted": 22,
+          "correct_resolution": 0.07534246575342465,
+          "selective_accuracy": 1.0,
+          "negatives": {
+            "clinc_cal": {
+              "total": 50,
+              "far": 0.0
+            }
+          }
+        },
+        "103:bank": {
+          "present": 310,
+          "top1": 0.7451612903225806,
+          "accepted": 96,
+          "correct_resolution": 0.2967741935483871,
+          "selective_accuracy": 0.9583333333333334,
+          "negatives": {
+            "bank_cal": {
+              "total": 104,
+              "far": 0.04807692307692308
+            }
+          }
+        },
+        "103:clinc": {
+          "present": 292,
+          "top1": 0.476027397260274,
+          "accepted": 24,
+          "correct_resolution": 0.0821917808219178,
+          "selective_accuracy": 1.0,
+          "negatives": {
+            "clinc_cal": {
+              "total": 50,
+              "far": 0.0
+            }
+          }
+        },
+        "104:bank": {
+          "present": 310,
+          "top1": 0.7419354838709677,
+          "accepted": 99,
+          "correct_resolution": 0.3064516129032258,
+          "selective_accuracy": 0.9595959595959596,
+          "negatives": {
+            "bank_cal": {
+              "total": 104,
+              "far": 0.0673076923076923
+            }
+          }
+        },
+        "104:clinc": {
+          "present": 292,
+          "top1": 0.4794520547945205,
+          "accepted": 23,
+          "correct_resolution": 0.07876712328767123,
+          "selective_accuracy": 1.0,
+          "negatives": {
+            "clinc_cal": {
+              "total": 50,
+              "far": 0.0
+            }
+          }
+        },
+        "105:bank": {
+          "present": 310,
+          "top1": 0.7419354838709677,
+          "accepted": 91,
+          "correct_resolution": 0.2838709677419355,
+          "selective_accuracy": 0.967032967032967,
+          "negatives": {
+            "bank_cal": {
+              "total": 104,
+              "far": 0.038461538461538464
+            }
+          }
+        },
+        "105:clinc": {
+          "present": 292,
+          "top1": 0.4794520547945205,
+          "accepted": 20,
+          "correct_resolution": 0.0684931506849315,
+          "selective_accuracy": 1.0,
+          "negatives": {
+            "clinc_cal": {
+              "total": 50,
+              "far": 0.0
+            }
+          }
+        }
+      },
+      "spread": {
+        "bank": 0.00871564908781051,
+        "clinc": 0.005193750304144897
+      }
+    },
+    "feasible_policies": 133,
+    "groups": 10,
+    "train_examples": 3760
+  },
+  "evaluation": {
+    "101": {
+      "bank": {
+        "baseline": {
+          "present": 300,
+          "top1": 0.74,
+          "accepted": 96,
+          "correct_resolution": 0.2633333333333333,
+          "selective_accuracy": 0.8229166666666666,
+          "negatives": {
+            "eval_bank": {
+              "total": 100,
+              "far": 0.13
+            }
+          }
+        },
+        "shared": {
+          "present": 300,
+          "top1": 0.74,
+          "accepted": 88,
+          "correct_resolution": 0.24666666666666667,
+          "selective_accuracy": 0.8409090909090909,
+          "negatives": {
+            "eval_bank": {
+              "total": 100,
+              "far": 0.08
+            }
+          }
+        }
+      },
+      "clinc": {
+        "baseline": {
+          "present": 300,
+          "top1": 0.55,
+          "accepted": 32,
+          "correct_resolution": 0.10333333333333333,
+          "selective_accuracy": 0.96875,
+          "negatives": {
+            "eval_clinc": {
+              "total": 100,
+              "far": 0.01
+            },
+            "eval_natural_oos": {
+              "total": 50,
+              "far": 0.0
+            }
+          }
+        },
+        "shared": {
+          "present": 300,
+          "top1": 0.55,
+          "accepted": 26,
+          "correct_resolution": 0.08666666666666667,
+          "selective_accuracy": 1.0,
+          "negatives": {
+            "eval_clinc": {
+              "total": 100,
+              "far": 0.0
+            },
+            "eval_natural_oos": {
+              "total": 50,
+              "far": 0.0
+            }
+          }
+        }
+      }
+    },
+    "102": {
+      "bank": {
+        "baseline": {
+          "present": 300,
+          "top1": 0.7266666666666667,
+          "accepted": 117,
+          "correct_resolution": 0.31666666666666665,
+          "selective_accuracy": 0.811965811965812,
+          "negatives": {
+            "eval_bank": {
+              "total": 100,
+              "far": 0.12
+            }
+          }
+        },
+        "shared": {
+          "present": 300,
+          "top1": 0.7266666666666667,
+          "accepted": 94,
+          "correct_resolution": 0.26,
+          "selective_accuracy": 0.8297872340425532,
+          "negatives": {
+            "eval_bank": {
+              "total": 100,
+              "far": 0.08
+            }
+          }
+        }
+      },
+      "clinc": {
+        "baseline": {
+          "present": 300,
+          "top1": 0.5466666666666666,
+          "accepted": 35,
+          "correct_resolution": 0.11333333333333333,
+          "selective_accuracy": 0.9714285714285714,
+          "negatives": {
+            "eval_clinc": {
+              "total": 100,
+              "far": 0.01
+            },
+            "eval_natural_oos": {
+              "total": 50,
+              "far": 0.0
+            }
+          }
+        },
+        "shared": {
+          "present": 300,
+          "top1": 0.5466666666666666,
+          "accepted": 26,
+          "correct_resolution": 0.08666666666666667,
+          "selective_accuracy": 1.0,
+          "negatives": {
+            "eval_clinc": {
+              "total": 100,
+              "far": 0.0
+            },
+            "eval_natural_oos": {
+              "total": 50,
+              "far": 0.0
+            }
+          }
+        }
+      }
+    },
+    "103": {
+      "bank": {
+        "baseline": {
+          "present": 300,
+          "top1": 0.7266666666666667,
+          "accepted": 139,
+          "correct_resolution": 0.38333333333333336,
+          "selective_accuracy": 0.8273381294964028,
+          "negatives": {
+            "eval_bank": {
+              "total": 100,
+              "far": 0.14
+            }
+          }
+        },
+        "shared": {
+          "present": 300,
+          "top1": 0.7266666666666667,
+          "accepted": 92,
+          "correct_resolution": 0.26,
+          "selective_accuracy": 0.8478260869565217,
+          "negatives": {
+            "eval_bank": {
+              "total": 100,
+              "far": 0.07
+            }
+          }
+        }
+      },
+      "clinc": {
+        "baseline": {
+          "present": 300,
+          "top1": 0.5466666666666666,
+          "accepted": 44,
+          "correct_resolution": 0.14,
+          "selective_accuracy": 0.9545454545454546,
+          "negatives": {
+            "eval_clinc": {
+              "total": 100,
+              "far": 0.01
+            },
+            "eval_natural_oos": {
+              "total": 50,
+              "far": 0.0
+            }
+          }
+        },
+        "shared": {
+          "present": 300,
+          "top1": 0.5466666666666666,
+          "accepted": 28,
+          "correct_resolution": 0.09333333333333334,
+          "selective_accuracy": 1.0,
+          "negatives": {
+            "eval_clinc": {
+              "total": 100,
+              "far": 0.0
+            },
+            "eval_natural_oos": {
+              "total": 50,
+              "far": 0.0
+            }
+          }
+        }
+      }
+    },
+    "104": {
+      "bank": {
+        "baseline": {
+          "present": 300,
+          "top1": 0.7233333333333334,
+          "accepted": 176,
+          "correct_resolution": 0.4633333333333333,
+          "selective_accuracy": 0.7897727272727273,
+          "negatives": {
+            "eval_bank": {
+              "total": 100,
+              "far": 0.24
+            }
+          }
+        },
+        "shared": {
+          "present": 300,
+          "top1": 0.7233333333333334,
+          "accepted": 88,
+          "correct_resolution": 0.24333333333333335,
+          "selective_accuracy": 0.8295454545454546,
+          "negatives": {
+            "eval_bank": {
+              "total": 100,
+              "far": 0.08
+            }
+          }
+        }
+      },
+      "clinc": {
+        "baseline": {
+          "present": 300,
+          "top1": 0.5533333333333333,
+          "accepted": 56,
+          "correct_resolution": 0.16333333333333333,
+          "selective_accuracy": 0.875,
+          "negatives": {
+            "eval_clinc": {
+              "total": 100,
+              "far": 0.02
+            },
+            "eval_natural_oos": {
+              "total": 50,
+              "far": 0.0
+            }
+          }
+        },
+        "shared": {
+          "present": 300,
+          "top1": 0.5533333333333333,
+          "accepted": 27,
+          "correct_resolution": 0.09,
+          "selective_accuracy": 1.0,
+          "negatives": {
+            "eval_clinc": {
+              "total": 100,
+              "far": 0.0
+            },
+            "eval_natural_oos": {
+              "total": 50,
+              "far": 0.0
+            }
+          }
+        }
+      }
+    },
+    "105": {
+      "bank": {
+        "baseline": {
+          "present": 300,
+          "top1": 0.7266666666666667,
+          "accepted": 68,
+          "correct_resolution": 0.20666666666666667,
+          "selective_accuracy": 0.9117647058823529,
+          "negatives": {
+            "eval_bank": {
+              "total": 100,
+              "far": 0.08
+            }
+          }
+        },
+        "shared": {
+          "present": 300,
+          "top1": 0.7266666666666667,
+          "accepted": 86,
+          "correct_resolution": 0.24333333333333335,
+          "selective_accuracy": 0.8488372093023255,
+          "negatives": {
+            "eval_bank": {
+              "total": 100,
+              "far": 0.07
+            }
+          }
+        }
+      },
+      "clinc": {
+        "baseline": {
+          "present": 300,
+          "top1": 0.5433333333333333,
+          "accepted": 27,
+          "correct_resolution": 0.08666666666666667,
+          "selective_accuracy": 0.9629629629629629,
+          "negatives": {
+            "eval_clinc": {
+              "total": 100,
+              "far": 0.01
+            },
+            "eval_natural_oos": {
+              "total": 50,
+              "far": 0.0
+            }
+          }
+        },
+        "shared": {
+          "present": 300,
+          "top1": 0.5433333333333333,
+          "accepted": 24,
+          "correct_resolution": 0.08,
+          "selective_accuracy": 1.0,
+          "negatives": {
+            "eval_clinc": {
+              "total": 100,
+              "far": 0.0
+            },
+            "eval_natural_oos": {
+              "total": 50,
+              "far": 0.0
+            }
+          }
+        }
+      }
+    }
+  },
+  "limitations": [
+    "Banking77 balanced train only; calibration spans Banking77 and CLINC150.",
+    "CLINC calibration negatives are natural OOS; dropped gold evaluated separately if policy qualifies.",
+    "Existing Rust dumper has local build provenance, not embedded source identity.",
+    "Python replay diagnostic, ranking and hard structural floors unchanged; no artifact activated.",
+    "No evaluation captured if all calibration policies fail constraints."
+  ]
+}

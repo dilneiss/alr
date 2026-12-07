@@ -1,0 +1,37 @@
+{
+  "base_sha256": "5dd2ca84c7b233aa6578b025c9259869f7e79391ce3236106a07fc9e56e261c8",
+  "checks": {
+    "capability_governance": 4,
+    "continual_model_unit": 6,
+    "continual_security": 6,
+    "diff_check": true,
+    "fmt": true,
+    "new_tests": 4,
+    "python_v9_9_3": 162,
+    "restore_consistency": 13,
+    "serving_library": 59,
+    "strict_clippy": true,
+    "total_passed": 250
+  },
+  "decision": "RETAIN_C73_AUTHORITY_HARDENING_KEEP_ORIGINAL_FROZEN_MODEL",
+  "development_only": true,
+  "formal_qualification": false,
+  "limitations": [
+    "Genesis partial authority recovery requires explicit administrative override; no distributed locking or cross-file atomicity.",
+    "Identity and key changes require operator migration; no silent reseal.",
+    "Continual checks cover retained IDs, candidate seals and observation preview hashes, not authenticated complete historical inventory.",
+    "No full workspace/Linux qualification, publisher approval or independent D06/D07."
+  ],
+  "modified_sources": [
+    {
+      "path": "crates/alr-serving/src/revocation.rs",
+      "sha256": "5b8711a0540c89740c27f845ed74c9f74294dfb5f2088888e629f5acb6940794"
+    },
+    {
+      "path": "crates/alr-models/src/continual_semantic.rs",
+      "sha256": "e8eaccbe4a41999368aac8645dd3cefca5398e446f5fe99a414da282a01db8f8"
+    }
+  ],
+  "promotion_eligible": false,
+  "source_snapshot_sha256": "a9507a698e77a444ca23d37ce5be606d1bd3e4c93e26d23f08948bd845511613"
+}

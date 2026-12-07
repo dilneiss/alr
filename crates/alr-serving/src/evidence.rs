@@ -33,6 +33,7 @@ use anyhow::{bail, Context, Result};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use std::collections::BTreeSet;
+use std::io::Read;
 use std::path::{Path, PathBuf};
 
 /// Evidence bundle format version.
@@ -41,6 +42,9 @@ pub const EVIDENCE_FORMAT_VERSION: u32 = 1;
 pub const EVIDENCE_IMPLEMENTATION: &str = "alr-serving evidence evaluator v1";
 /// Minimum number of evaluation rows accepted for promotion.
 pub const MIN_EVALUATION_SAMPLES: usize = 100;
+pub(crate) const MAX_DATASET_BYTES: usize = 64 * 1024 * 1024;
+pub(crate) const MAX_DATASET_LINE_BYTES: usize = 1024 * 1024;
+pub(crate) const MAX_DATASET_ROWS: usize = 250_000;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -126,6 +130,33 @@ pub struct EvaluationCounts {
     pub false_rejects: usize,
 }
 
+impl EvaluationCounts {
+    /// Check counts before any arithmetic or metric calculation, including
+    /// values supplied by a trusted but potentially faulty evaluator.
+    pub fn checked_total(&self) -> Result<usize, EvidenceError> {
+        let invalid =
+            || EvidenceError::Invalid("inconsistent or overflowing evaluation counts".to_string());
+        let total = self
+            .in_domain
+            .checked_add(self.out_of_domain)
+            .ok_or_else(invalid)?;
+        let outcomes = self
+            .correct
+            .checked_add(self.incorrect)
+            .and_then(|v| v.checked_add(self.abstentions))
+            .ok_or_else(invalid)?;
+        if self.in_domain == 0
+            || self.out_of_domain == 0
+            || outcomes != self.in_domain
+            || self.false_rejects > self.abstentions
+            || self.false_accepts > self.out_of_domain
+        {
+            return Err(invalid());
+        }
+        Ok(total)
+    }
+}
+
 #[derive(Debug, Clone, Default, Serialize, Deserialize, PartialEq)]
 pub struct EvidenceMetrics {
     pub accuracy: f64,
@@ -188,6 +219,21 @@ impl VerifiedEvaluation {
 
     pub fn recompute_digest(&mut self) {
         self.evidence_digest = sha256_hex(&self.canonical());
+    }
+
+    /// Self-consistency is not authentication: the registry remains a trusted
+    /// filesystem boundary. Never silently repair an existing evidence digest.
+    pub fn verify_integrity(&self) -> Result<usize, EvidenceError> {
+        let total = validate_measurement(&self.counts, &self.metrics)?;
+        if self.format_version != EVIDENCE_FORMAT_VERSION
+            || self.implementation != EVIDENCE_IMPLEMENTATION
+            || self.evidence_digest != sha256_hex(&self.canonical())
+        {
+            return Err(EvidenceError::Invalid(
+                "verified evidence digest or implementation mismatch".to_string(),
+            ));
+        }
+        Ok(total)
     }
 }
 
@@ -316,6 +362,50 @@ fn verify_signature(evidence: &SubmittedEvidence, key: &str) -> Result<(), Evide
     Ok(())
 }
 
+/// Recheck the accepted evidence mode and, for signed evidence, the original
+/// signature against the currently configured evaluator key and revision.
+pub(crate) fn verify_current_authority(
+    verified: &VerifiedEvaluation,
+    submitted: Option<&serde_json::Value>,
+    evaluators: &[EvaluatorConfig],
+    mode: EvidenceMode,
+) -> Result<(), EvidenceError> {
+    let invalid = |reason: &str| EvidenceError::Invalid(reason.to_string());
+    match verified.evidence_mode.as_str() {
+        "reevaluated" if mode != EvidenceMode::Signed => Ok(()),
+        "signed" if mode != EvidenceMode::Reevaluate => {
+            let original: SubmittedEvidence = serde_json::from_value(
+                submitted
+                    .cloned()
+                    .ok_or_else(|| invalid("signed evidence lacks original bundle"))?,
+            )
+            .map_err(|e| invalid(&e.to_string()))?;
+            validate_measurement(&original.counts, &original.metrics)?;
+            if original.format_version != verified.format_version
+                || original.artifact_sha256 != verified.artifact_sha256
+                || original.dataset_sha256 != verified.dataset_sha256
+                || original.split != verified.split
+                || original.configuration_sha256 != verified.configuration_sha256
+                || original.evaluator_id != verified.evaluator_id
+                || original.evaluator_revision != verified.evaluator_revision
+                || original.counts != verified.counts
+                || !metrics_match(&original.metrics, &verified.metrics)
+            {
+                return Err(invalid("signed and verified evidence disagree"));
+            }
+            let evaluator = evaluators
+                .iter()
+                .find(|e| {
+                    e.evaluator_id == original.evaluator_id
+                        && e.revision == original.evaluator_revision
+                })
+                .ok_or_else(|| EvidenceError::UntrustedEvaluator(original.evaluator_id.clone()))?;
+            verify_signature(&original, &evaluator.key)
+        }
+        _ => Err(invalid("evidence mode no longer authorized")),
+    }
+}
+
 fn constant_time_eq(a: &[u8], b: &[u8]) -> bool {
     if a.len() != b.len() {
         return false;
@@ -327,13 +417,17 @@ fn constant_time_eq(a: &[u8], b: &[u8]) -> bool {
     diff == 0
 }
 
-fn load_rows(config: &EvaluationDatasetConfig) -> Result<Vec<EvaluationRow>, EvidenceError> {
-    let bytes = std::fs::read(&config.path).map_err(|error| {
-        EvidenceError::Unavailable(format!(
-            "evaluation dataset `{}` is unreadable: {error}",
-            config.path.display()
-        ))
-    })?;
+pub(crate) fn read_pinned_dataset(
+    config: &EvaluationDatasetConfig,
+) -> Result<String, EvidenceError> {
+    let bytes =
+        alr_models::knowledge_artifact::read_artifact_bounded(&config.path, MAX_DATASET_BYTES)
+            .map_err(|error| {
+                EvidenceError::Unavailable(format!(
+                    "evaluation dataset `{}` is unreadable: {error}",
+                    config.path.display()
+                ))
+            })?;
     let actual = sha256_hex(&bytes);
     if actual != config.sha256.to_ascii_lowercase() {
         return Err(EvidenceError::Invalid(format!(
@@ -341,28 +435,51 @@ fn load_rows(config: &EvaluationDatasetConfig) -> Result<Vec<EvaluationRow>, Evi
             config.dataset_id, config.sha256
         )));
     }
-    let text = String::from_utf8(bytes)
-        .map_err(|e| EvidenceError::Invalid(format!("evaluation dataset is not UTF-8: {e}")))?;
+    String::from_utf8(bytes)
+        .map_err(|e| EvidenceError::Invalid(format!("evaluation dataset is not UTF-8: {e}")))
+}
+
+/// Parse the exact byte snapshot that was hashed, with shared row and line
+/// limits. Blank lines do not count as observations.
+pub(crate) fn parse_pinned_jsonl<T: serde::de::DeserializeOwned>(
+    text: &str,
+) -> Result<Vec<T>, EvidenceError> {
     let mut rows = Vec::new();
     for (index, line) in text.lines().enumerate() {
+        if line.len() > MAX_DATASET_LINE_BYTES {
+            return Err(EvidenceError::Invalid(format!(
+                "evaluation row {} exceeds line ceiling",
+                index + 1
+            )));
+        }
         let line = line.trim();
         if line.is_empty() {
             continue;
         }
-        let row: EvaluationRow = serde_json::from_str(line).map_err(|error| {
+        if rows.len() >= MAX_DATASET_ROWS {
+            return Err(EvidenceError::Invalid(
+                "evaluation dataset exceeds row ceiling".into(),
+            ));
+        }
+        let row: T = serde_json::from_str(line).map_err(|error| {
             EvidenceError::Invalid(format!("row {} is not valid JSON: {error}", index + 1))
         })?;
-        if row.text.trim().is_empty() {
-            return Err(EvidenceError::Invalid(format!(
-                "row {} has empty text",
-                index + 1
-            )));
-        }
         rows.push(row);
     }
     if rows.is_empty() {
         return Err(EvidenceError::Invalid(
             "evaluation dataset has no rows".to_string(),
+        ));
+    }
+    Ok(rows)
+}
+
+fn load_rows(config: &EvaluationDatasetConfig) -> Result<Vec<EvaluationRow>, EvidenceError> {
+    let text = read_pinned_dataset(config)?;
+    let rows: Vec<EvaluationRow> = parse_pinned_jsonl(&text)?;
+    if rows.iter().any(|r| r.text.trim().is_empty()) {
+        return Err(EvidenceError::Invalid(
+            "evaluation row has empty text".into(),
         ));
     }
     Ok(rows)
@@ -514,6 +631,34 @@ fn metrics_match(a: &EvidenceMetrics, b: &EvidenceMetrics) -> bool {
     pairs.iter().all(|(x, y)| (x - y).abs() <= 1e-9)
 }
 
+fn validate_measurement(
+    counts: &EvaluationCounts,
+    metrics: &EvidenceMetrics,
+) -> Result<usize, EvidenceError> {
+    let total = counts.checked_total()?;
+    let bounded = [
+        metrics.accuracy,
+        metrics.coverage,
+        metrics.selective_accuracy,
+        metrics.far,
+        metrics.false_reject_rate,
+        metrics.ece,
+        metrics.brier,
+    ];
+    if bounded
+        .iter()
+        .any(|v| !v.is_finite() || !(0.0..=1.0).contains(v))
+        || !metrics.nll.is_finite()
+        || metrics.nll < 0.0
+        || !metrics_match(&metrics_from_counts(counts, metrics), metrics)
+    {
+        return Err(EvidenceError::Invalid(
+            "invalid or inconsistent evaluation metrics".to_string(),
+        ));
+    }
+    Ok(total)
+}
+
 fn counts_match(a: &EvaluationCounts, b: &EvaluationCounts) -> bool {
     a == b
 }
@@ -599,6 +744,9 @@ pub fn verify_evaluation(
             }
             EvidenceMode::Either | EvidenceMode::Reevaluate => {}
         }
+        // Authenticate signed submissions before interpreting their claimed
+        // measurements. All modes still check counts before arithmetic.
+        validate_measurement(&evidence.counts, &evidence.metrics)?;
     } else if mode == EvidenceMode::Signed {
         return Err(EvidenceError::Invalid(
             "signed evidence mode requires a submitted evidence bundle".to_string(),
@@ -611,10 +759,11 @@ pub fn verify_evaluation(
         Some(counts) => {
             // Signed evidence is trusted for its counts, but the counts must be
             // structurally consistent with the dataset the validator loaded.
-            if counts.in_domain + counts.out_of_domain != rows.len() {
+            let total = counts.checked_total()?;
+            if total != rows.len() {
                 return Err(EvidenceError::Invalid(format!(
                     "signed evidence declares {} rows but the dataset has {}",
-                    counts.in_domain + counts.out_of_domain,
+                    total,
                     rows.len()
                 )));
             }
@@ -623,18 +772,6 @@ pub fn verify_evaluation(
             {
                 return Err(EvidenceError::Invalid(
                     "signed evidence disagrees with the dataset composition".to_string(),
-                ));
-            }
-            if counts.correct + counts.incorrect + counts.abstentions != counts.in_domain {
-                return Err(EvidenceError::Invalid(
-                    "signed evidence counts do not add up".to_string(),
-                ));
-            }
-            if counts.false_rejects > counts.abstentions
-                || counts.false_accepts > counts.out_of_domain
-            {
-                return Err(EvidenceError::Invalid(
-                    "signed evidence has impossible false accept/reject counts".to_string(),
                 ));
             }
             let claimed = submitted
@@ -703,18 +840,222 @@ pub fn verify_evaluation(
         evidence_digest: String::new(),
     };
     verified.recompute_digest();
+    verified.verify_integrity()?;
     Ok(verified)
 }
 
 /// Resolve and hash an evaluation dataset once, for configuration output.
 pub fn dataset_digest(path: &Path) -> Result<String> {
-    let bytes = std::fs::read(path).with_context(|| format!("read {}", path.display()))?;
-    Ok(sha256_hex(&bytes))
+    // Hash in constant memory; bound both preflight length and bytes read.
+    let check = |m: &std::fs::Metadata| -> Result<()> {
+        if !m.is_file() || m.len() > MAX_DATASET_BYTES as u64 {
+            bail!(
+                "{} is not a regular dataset within the byte ceiling",
+                path.display()
+            );
+        }
+        Ok(())
+    };
+    check(&std::fs::metadata(path)?)?;
+    let file = std::fs::File::open(path).with_context(|| format!("open {}", path.display()))?;
+    check(&file.metadata()?)?;
+    let mut reader = file.take(MAX_DATASET_BYTES as u64 + 1);
+    let mut hasher = Sha256::new();
+    let mut buffer = [0u8; 64 * 1024];
+    let mut total = 0usize;
+    loop {
+        let n = reader.read(&mut buffer)?;
+        if n == 0 {
+            break;
+        }
+        total += n;
+        if total > MAX_DATASET_BYTES {
+            bail!("dataset exceeds byte ceiling");
+        }
+        hasher.update(&buffer[..n]);
+    }
+    Ok(format!("{:x}", hasher.finalize()))
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn c69_pinned_snapshot_rejects_changed_bytes_and_limits() {
+        let tmp = tempfile::tempdir().unwrap();
+        let path = tmp.path().join("eval.jsonl");
+        let raw = b"{\"text\":\"fixture\",\"label\":\"yes\"}\r\n";
+        std::fs::write(&path, raw).unwrap();
+        let cfg = EvaluationDatasetConfig {
+            dataset_id: "fixture".into(),
+            path: path.clone(),
+            sha256: sha256_hex(raw),
+            split: "validation".into(),
+            notes: None,
+        };
+        assert_eq!(dataset_digest(&path).unwrap(), cfg.sha256);
+        let snapshot = read_pinned_dataset(&cfg).unwrap();
+        std::fs::write(&path, b"changed").unwrap();
+        assert!(read_pinned_dataset(&cfg).is_err());
+        let rows: Vec<EvaluationRow> = parse_pinned_jsonl(&snapshot).unwrap();
+        assert_eq!(rows.len(), 1);
+        assert_eq!(rows[0].text, "fixture");
+        assert!(
+            parse_pinned_jsonl::<serde_json::Value>(&" ".repeat(MAX_DATASET_LINE_BYTES + 1))
+                .is_err()
+        );
+        assert!(
+            parse_pinned_jsonl::<serde_json::Value>(&"{}\n".repeat(MAX_DATASET_ROWS + 1)).is_err()
+        );
+        std::fs::OpenOptions::new()
+            .write(true)
+            .open(&path)
+            .unwrap()
+            .set_len(MAX_DATASET_BYTES as u64 + 1)
+            .unwrap();
+        assert!(dataset_digest(&path).is_err());
+        assert!(read_pinned_dataset(&cfg).is_err());
+    }
+
+    fn fixture_verified() -> VerifiedEvaluation {
+        let counts = EvaluationCounts {
+            in_domain: 7,
+            out_of_domain: 3,
+            correct: 5,
+            incorrect: 1,
+            abstentions: 1,
+            false_accepts: 1,
+            false_rejects: 1,
+        };
+        let metrics = metrics_from_counts(
+            &counts,
+            &EvidenceMetrics {
+                ece: 0.12345678901234567,
+                brier: 0.23456789012345678,
+                nll: 1.2345678901234567,
+                ..Default::default()
+            },
+        );
+        let mut e = VerifiedEvaluation {
+            format_version: EVIDENCE_FORMAT_VERSION,
+            artifact_sha256: "a".repeat(64),
+            dataset_id: "fixture".into(),
+            dataset_sha256: "b".repeat(64),
+            split: "validation".into(),
+            evaluator_id: "e".into(),
+            evaluator_revision: "1".into(),
+            implementation: EVIDENCE_IMPLEMENTATION.into(),
+            configuration_sha256: "c".repeat(64),
+            counts,
+            metrics,
+            calibration_samples: 7,
+            evaluated_at: "now".into(),
+            evidence_mode: "reevaluated".into(),
+            evidence_digest: String::new(),
+        };
+        e.recompute_digest();
+        e
+    }
+
+    #[test]
+    fn c68_counts_and_metrics_reject_overflow_and_invalid_values() {
+        let e = fixture_verified();
+        assert_eq!(e.verify_integrity().unwrap(), 10);
+        let mut c = e.counts.clone();
+        c.in_domain = usize::MAX;
+        assert!(c.checked_total().is_err());
+        c = e.counts.clone();
+        c.correct = usize::MAX;
+        assert!(c.checked_total().is_err());
+        c = e.counts.clone();
+        c.false_accepts = 4;
+        assert!(c.checked_total().is_err());
+        c = e.counts.clone();
+        c.false_rejects = 2;
+        assert!(c.checked_total().is_err());
+        c = e.counts.clone();
+        c.abstentions = 0;
+        assert!(c.checked_total().is_err());
+        for m in [
+            EvidenceMetrics {
+                accuracy: 1.0,
+                ..e.metrics.clone()
+            },
+            EvidenceMetrics {
+                ece: f64::NAN,
+                ..e.metrics.clone()
+            },
+            EvidenceMetrics {
+                brier: 1.01,
+                ..e.metrics.clone()
+            },
+            EvidenceMetrics {
+                nll: -0.1,
+                ..e.metrics.clone()
+            },
+        ] {
+            assert!(validate_measurement(&e.counts, &m).is_err());
+        }
+    }
+
+    #[test]
+    fn c68_verified_digest_survives_json_round_trip_and_detects_changes() {
+        let original = fixture_verified();
+        let raw = serde_json::to_vec_pretty(&original).unwrap();
+        let mut parsed: VerifiedEvaluation = serde_json::from_slice(&raw).unwrap();
+        assert_eq!(parsed.verify_integrity().unwrap(), 10);
+        assert_eq!(parsed.canonical(), original.canonical());
+        parsed.metrics.ece = 0.5;
+        assert!(parsed.verify_integrity().is_err());
+    }
+
+    #[test]
+    fn c68_signed_authority_rejects_key_rotation_and_changed_mode() {
+        let mut e = fixture_verified();
+        e.evidence_mode = "signed".into();
+        e.recompute_digest();
+        let mut original = SubmittedEvidence {
+            format_version: e.format_version,
+            artifact_sha256: e.artifact_sha256.clone(),
+            dataset_sha256: e.dataset_sha256.clone(),
+            split: e.split.clone(),
+            evaluator_id: e.evaluator_id.clone(),
+            evaluator_revision: e.evaluator_revision.clone(),
+            configuration_sha256: e.configuration_sha256.clone(),
+            counts: e.counts.clone(),
+            metrics: e.metrics.clone(),
+            calibration_samples: e.calibration_samples,
+            evaluated_at: e.evaluated_at.clone(),
+            signature: None,
+        };
+        let mut evaluator = EvaluatorConfig {
+            evaluator_id: "e".into(),
+            revision: "1".into(),
+            key: "fixture-secret-only-123".into(),
+        };
+        sign(&mut original, &evaluator.key);
+        let raw = serde_json::to_value(&original).unwrap();
+        assert!(verify_current_authority(
+            &e,
+            Some(&raw),
+            &[evaluator.clone()],
+            EvidenceMode::Either
+        )
+        .is_ok());
+        assert!(verify_current_authority(
+            &e,
+            Some(&raw),
+            &[evaluator.clone()],
+            EvidenceMode::Reevaluate
+        )
+        .is_err());
+        assert!(verify_current_authority(&e, Some(&raw), &[], EvidenceMode::Signed).is_err());
+        evaluator.key = "rotated-fixture-secret-456".into();
+        assert!(
+            verify_current_authority(&e, Some(&raw), &[evaluator], EvidenceMode::Signed).is_err()
+        );
+    }
 
     #[test]
     fn hmac_matches_known_vector() {

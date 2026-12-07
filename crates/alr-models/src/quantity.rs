@@ -1657,6 +1657,155 @@ impl QuantitativeComparisonOutcome {
     }
 }
 
+/// A deliberately bounded cardinality parser for an explicit leading count
+/// of a noun phrase, rather than bare numeric identifiers or money amounts.
+/// Only a stated exact count can disprove a larger requested count. A smaller
+/// count without an exactness marker is not treated as an exhaustive total.
+pub(crate) fn explicit_count_mismatch(premise: &str, hypothesis: &str) -> bool {
+    fn count(word: &str) -> Option<u8> {
+        match word {
+            "single" | "one" | "unico" | "unica" => Some(1),
+            "two" | "dois" | "duas" => Some(2),
+            "three" | "tres" => Some(3),
+            "four" | "quatro" => Some(4),
+            "five" | "cinco" => Some(5),
+            _ => None,
+        }
+    }
+    fn parse(text: &str) -> Option<(u8, bool, Vec<String>)> {
+        let folded = fold_lower_ascii(text);
+        let words: Vec<_> = folded
+            .split(|c: char| !c.is_alphanumeric() && c != '-')
+            .filter(|word| !word.is_empty())
+            .collect();
+        if words.iter().any(|word| {
+            matches!(
+                *word,
+                "not"
+                    | "no"
+                    | "never"
+                    | "without"
+                    | "nao"
+                    | "nunca"
+                    | "sem"
+                    | "if"
+                    | "unless"
+                    | "when"
+                    | "whenever"
+                    | "se"
+                    | "caso"
+                    | "quando"
+                    | "may"
+                    | "might"
+                    | "could"
+                    | "would"
+                    | "should"
+                    | "must"
+                    | "perhaps"
+                    | "maybe"
+                    | "talvez"
+                    | "pode"
+                    | "deve"
+                    | "at-least"
+                    | "approximately"
+                    | "cerca"
+                    | "about"
+                    | "or"
+                    | "ou"
+                    | "and"
+                    | "e"
+                    | "but"
+                    | "mas"
+                    | "yesterday"
+                    | "today"
+                    | "tomorrow"
+                    | "previously"
+                    | "currently"
+                    | "ontem"
+                    | "hoje"
+                    | "amanha"
+                    | "anteriormente"
+                    | "atualmente"
+                    | "before"
+                    | "after"
+                    | "antes"
+                    | "depois"
+                    | "except"
+                    | "exceto"
+            )
+        }) {
+            return None;
+        }
+        let mut index = 0;
+        while words
+            .get(index)
+            .is_some_and(|w| matches!(*w, "a" | "an" | "the" | "o" | "um" | "uma"))
+        {
+            index += 1;
+        }
+        let marked_exact = words
+            .get(index)
+            .is_some_and(|w| matches!(*w, "exactly" | "only" | "exatamente" | "apenas"));
+        if marked_exact {
+            index += 1;
+        }
+        let marker = *words.get(index)?;
+        let value = count(marker)?;
+        let exact = marked_exact || matches!(marker, "single" | "unico" | "unica");
+        let tail = &words[index + 1..];
+        // Two shared leading content words anchor the counted noun phrase.
+        // Refuse units, another count, and underspecified bare quantities.
+        if tail.len() < 2
+            || tail[..2].iter().any(|w| {
+                is_quant_stopword(w)
+                    || w.len() < 3
+                    || !w.chars().all(char::is_alphabetic)
+                    || count(w).is_some()
+                    || parse_unit_id(w, None) != UnitId::Dimensionless
+            })
+        {
+            return None;
+        }
+        let rest = tail
+            .iter()
+            .filter(|w| !is_quant_stopword(w))
+            .map(|w| {
+                if w.len() > 4 && !w.ends_with("ss") && w.chars().all(char::is_alphabetic) {
+                    w.strip_suffix('s').unwrap_or(w).to_string()
+                } else {
+                    (*w).to_string()
+                }
+            })
+            .collect::<Vec<_>>();
+        Some((value, exact, rest))
+    }
+    let Some((wanted, _, query)) = parse(hypothesis) else {
+        return false;
+    };
+    let mut matched = false;
+    for clause in premise.split(['.', ';', '!', '?', '\n']) {
+        let Some((observed, exact, facts)) = parse(clause) else {
+            continue;
+        };
+        if facts.len() < 2 || facts[..2] != query[..2] {
+            continue;
+        }
+        let mut sequence = facts.iter();
+        if !query
+            .iter()
+            .all(|term| sequence.by_ref().any(|fact| fact == term))
+        {
+            continue;
+        }
+        // A competing same-scope assertion blocks this narrow exact-count proof.
+        if !exact || observed >= wanted {
+            return false;
+        }
+        matched = true;
+    }
+    matched
+}
+
 fn check_numeric_relation(
     pv: f64,
     pq_cmp: ComparatorKind,
@@ -1778,6 +1927,16 @@ pub fn evaluate_quantitative_entailment(
     premise: &str,
     hypothesis: &str,
 ) -> QuantitativeComparisonOutcome {
+    if explicit_count_mismatch(premise, hypothesis) {
+        return QuantitativeComparisonOutcome {
+            verdict: QuantitativeVerdict::False,
+            reason: "explicit_exact_cardinality_mismatch".to_string(),
+            entail_flag: false,
+            contradict_flag: true,
+            conflict_flag: false,
+            unknown_flag: false,
+        };
+    }
     let p_ev = extract_quantity_evidence(premise);
     let h_ev = extract_quantity_evidence(hypothesis);
     if p_ev.is_empty() && h_ev.is_empty() {
@@ -2265,6 +2424,31 @@ mod tests {
         assert!(DecimalValue::from_f64_rounded(f64::INFINITY, 2).is_err());
         let big = DecimalValue::from_i128(i128::MAX);
         assert!(big.checked_add(DecimalValue::from_i128(1)).is_err());
+    }
+
+    #[test]
+    fn exact_cardinality_requires_matching_counted_phrase_and_scope() {
+        let claim = "Two sealed packages appear for shipment AB-17";
+        let observed = "A single sealed package appears under shipment AB-17.";
+        assert!(explicit_count_mismatch(observed, claim));
+        assert_eq!(
+            evaluate_quantitative_entailment(observed, claim).verdict,
+            QuantitativeVerdict::False
+        );
+        for unrelated in [
+            "A single sealed package appears under shipment AB-18.",
+            "A single damaged package appears under shipment AB-17.",
+            "One sealed package appears under shipment AB-17.",
+            "A single sealed package appeared yesterday under shipment AB-17.",
+            "A single sealed package might appear under shipment AB-17.",
+            "A single sealed package appears under shipment AB-17. Two sealed packages appear for shipment AB-17.",
+        ] {
+            assert!(!explicit_count_mismatch(unrelated, claim), "{unrelated}");
+        }
+        assert!(explicit_count_mismatch(
+            "Uma única caixa lacrada para pedido AB-17",
+            "Duas caixas lacradas para pedido AB-17"
+        ));
     }
 
     #[test]

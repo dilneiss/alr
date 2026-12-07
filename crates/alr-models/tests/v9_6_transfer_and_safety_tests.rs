@@ -227,6 +227,9 @@ fn build_synthetic_v96_model(noul_cross_bias: f32) -> SemanticCompilerModel {
                     cross_hidden_w: dummy_qmat(cross_hidden, esim_hidden * 4, 0.15),
                     cross_hidden_b: vec![noul_cross_bias; cross_hidden],
                 }),
+                factual_relation: None,
+                choice_projection: None,
+                choice_applicability: None,
             })
             .unwrap(),
         ),

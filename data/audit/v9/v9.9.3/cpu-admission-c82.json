@@ -1,0 +1,54 @@
+{
+  "development_only": true,
+  "formal_qualification": false,
+  "promotion_eligible": false,
+  "source_snapshot_sha256": "e30ec0bdac7f9df918fffa19206bea40c167316e542b36cb28fb8983328512ee",
+  "base_sha256": "5dd2ca84c7b233aa6578b025c9259869f7e79391ce3236106a07fc9e56e261c8",
+  "checks": {
+    "serving_library": 62,
+    "cpu_admission_integration": 1,
+    "restore_consistency": 16,
+    "v9_3_runtime": 2,
+    "v9_4_runtime": 1,
+    "capability_governance": 4,
+    "continual_security": 6,
+    "legacy_http_security": 3,
+    "legacy_rest_mcp_parity": 2,
+    "python": 177,
+    "total_distinct_test_executions_in_final_suites": 274,
+    "new_rust_tests": 4,
+    "strict_serving_clippy_lib_tests_examples": true,
+    "fmt": true,
+    "diff_check": true
+  },
+  "modified_sources": [
+    {
+      "path": "crates/alr-serving/src/security.rs",
+      "sha256": "3af420fb7bce7c6c7202eec78e83021e135306696f39fda5317deabf8c234aa9"
+    },
+    {
+      "path": "crates/alr-serving/src/metrics.rs",
+      "sha256": "3b0dd0332bb7fb0fab8b6fdb13fe0cad49619897ffc1832645b160ad1a50a8f0"
+    },
+    {
+      "path": "crates/alr-serving/src/rest.rs",
+      "sha256": "6499f1d111d5803ad6d86a386d4c983f503bd47fc749e39cc51ba92e73bbf3fb"
+    },
+    {
+      "path": "crates/alr-serving/src/mcp.rs",
+      "sha256": "101854d102575f0768a26507849d71ff86b8067137ebb8438fcba2068e4ec1bd"
+    },
+    {
+      "path": "crates/alr-serving/tests/c82_cpu_admission_tests.rs",
+      "sha256": "235ed568246a87cbcd4934ba683fc2a9186829f932c5bf866ac4c601ad622224"
+    }
+  ],
+  "decision": "RETAIN_C82_BOUNDED_INFERENCE_WORKER_ADMISSION_KEEP_ORIGINAL_FROZEN_MODEL",
+  "limitations": [
+    "Existing per-router request admission bound, not an independent CPU worker limit. No worker cap tuning, queue fairness or latency/throughput improvement demonstrated.",
+    "Blocking inference cannot be forcibly interrupted once started; running work retains its permit until it exits. Queue cancellation may release capacity only when Tokio drops the queued closure.",
+    "Cascade may persist observations and was intentionally excluded along with administrative mutations. Such synchronous handlers and the legacy full playground retain prior timeout limitations.",
+    "Selected REST/MCP inference routes only; optional semantic ONNX feature not separately tested. Full workspace/Linux/release benchmark not rerun.",
+    "Frozen artifact not activated; no D06/D07, publisher approval or 32-gate qualification."
+  ]
+}

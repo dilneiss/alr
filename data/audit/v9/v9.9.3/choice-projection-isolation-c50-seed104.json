@@ -1,0 +1,103 @@
+{
+  "development_only": true,
+  "formal_qualification": false,
+  "promotion_eligible": false,
+  "input_sha256": {
+    "frontier": "aa96ea5f681887a0e6e5e22713c8a93829cb60621e8f469481d30e4d995d515e",
+    "base": "43932434508353391ad331dfb087a888f07942aaf508220c4da0083a2c1ddf26",
+    "candidate": "be97518e66d7b42e831213a2fbb28a627296c0a872b484c92d0e021f005b77f3"
+  },
+  "global_nonchoice_observations": {
+    "G06": {
+      "before_rows": 33,
+      "after_rows": 33,
+      "changed_ids": [],
+      "exact_parity": true
+    },
+    "G07": {
+      "before_rows": 12,
+      "after_rows": 12,
+      "changed_ids": [],
+      "exact_parity": true
+    },
+    "G08": {
+      "before_rows": 14,
+      "after_rows": 14,
+      "changed_ids": [],
+      "exact_parity": true
+    },
+    "G09": {
+      "before_rows": 115,
+      "after_rows": 115,
+      "changed_ids": [],
+      "exact_parity": true
+    },
+    "G10": {
+      "before_rows": 490,
+      "after_rows": 490,
+      "changed_ids": [],
+      "exact_parity": true
+    },
+    "R06": {
+      "before_rows": 115,
+      "after_rows": 115,
+      "changed_ids": [],
+      "exact_parity": true
+    },
+    "R07": {
+      "before_rows": 115,
+      "after_rows": 115,
+      "changed_ids": [],
+      "exact_parity": true
+    },
+    "R08": {
+      "before_rows": 78,
+      "after_rows": 78,
+      "changed_ids": [],
+      "exact_parity": true
+    }
+  },
+  "decisions_nonchoice_observations": {
+    "D01": {
+      "before_rows": 192,
+      "after_rows": 192,
+      "changed_ids": [],
+      "exact_parity": true
+    },
+    "D02": {
+      "before_rows": 196,
+      "after_rows": 196,
+      "changed_ids": [],
+      "exact_parity": true
+    },
+    "D03": {
+      "before_rows": 192,
+      "after_rows": 192,
+      "changed_ids": [],
+      "exact_parity": true
+    },
+    "D04": {
+      "before_rows": 196,
+      "after_rows": 196,
+      "changed_ids": [],
+      "exact_parity": true
+    },
+    "D08": {
+      "before_rows": 192,
+      "after_rows": 192,
+      "changed_ids": [],
+      "exact_parity": true
+    },
+    "D09": {
+      "before_rows": 192,
+      "after_rows": 192,
+      "changed_ids": [],
+      "exact_parity": true
+    }
+  },
+  "all_nonchoice_observations_equal": true,
+  "limitations": [
+    "Equality is restricted to the measured raw observations; not proof of universal noninterference or latency parity.",
+    "Choice ranking changes the probability-dependent acceptance features and winner identity."
+  ]
+}

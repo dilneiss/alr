@@ -1,0 +1,78 @@
+{
+  "development_only": true,
+  "formal_qualification": false,
+  "promotion_eligible": false,
+  "base_sha256": "2e08fffa880bc6f01f58b019cfb8d7aef7dc6b0d63251386bf41f03252d0c7f7",
+  "artifact_sha256": "cde735008c0909d4d1f46405ff052b9da1fa47eaddb4a4edc55d9888e0841e13",
+  "artifact": "data/models/v9_9_3/v99_3_ordinal_pair_head_seed104.alrsr1",
+  "corpus_sha256": "d692f9c16b14e0116adbeb866335549e3e32c9cc5699f31d5f20d60926a91657",
+  "extractor_sha256": "f0c8f20aa377c4409948921fbd3bb8d17cd97e168f30c802c9f676f349c1e01e",
+  "trainer_sha256": "ce6f0bd1819cfe19a870b5b30040069af293ffd2db1912dfc70d152893753d4c",
+  "seed": 104,
+  "steps": 400,
+  "training_rows": 97,
+  "holdout_rows": 28,
+  "training_groups": 194,
+  "holdout_rubric_sha256": [
+    "2e4f36bd41f66e743875cbf46249fe5841d3e074c11381d2c874e5a4871b5d7f",
+    "3a9efeb99335484a74fdf32bf7f84e9eb3b032d264288d4dbebd2c350ae2821d",
+    "3e460a7b8629b83fc949af5dd99899bb27e3a0f4898208b0fe3a5b2844826e69",
+    "8f531f842a1ef4b35767c6af6f564230531383c60521533d10e7f7bb57cd9fc7"
+  ],
+  "groups_sha256": "3c4fd7d9490244ba4c874ec422afa229ac864944fb0e9cdd1ad2964753b2138a",
+  "before": {
+    "train": {
+      "n": 194,
+      "modal_accuracy": 0.9948453608247423,
+      "ordinal_mae": 0.040229041282999804,
+      "nll": 0.026578068263131686,
+      "ranked_probability_score": 0.004294671535317158
+    },
+    "holdout": {
+      "n": 28,
+      "modal_accuracy": 0.7857142857142857,
+      "ordinal_mae": 0.5914891009466162,
+      "nll": 0.46466914670087706,
+      "ranked_probability_score": 0.13238772734176935
+    }
+  },
+  "after": {
+    "train": {
+      "n": 194,
+      "modal_accuracy": 0.9948453608247423,
+      "ordinal_mae": 0.03501014603457836,
+      "nll": 0.022478842678681703,
+      "ranked_probability_score": 0.004060638872038093
+    },
+    "holdout": {
+      "n": 28,
+      "modal_accuracy": 0.7857142857142857,
+      "ordinal_mae": 0.5761128286189585,
+      "nll": 0.46081757994656203,
+      "ranked_probability_score": 0.13482867018846306
+    }
+  },
+  "base_weights": [
+    2.4,
+    1.3,
+    0.9,
+    0.65,
+    0.2,
+    1.6,
+    -1.8
+  ],
+  "learned_weights": [
+    2.4070692344129636,
+    1.2963632771557518,
+    0.901393822478298,
+    0.6974809207546983,
+    0.2368904613208367,
+    1.6000196222934433,
+    -1.8000252380532191
+  ],
+  "limitations": [
+    "Rubric-disjoint refinement holdout is not independent of pretrained weights; translated rubrics may overlap semantically.",
+    "Only the seven Score pair-feature weights change; factual branch and acceptance operating points remain frozen.",
+    "New logits are not independently calibrated. Rank and distribution metrics do not qualify serving."
+  ]
+}

@@ -32,6 +32,7 @@ use anyhow::{bail, Context, Result};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet, HashMap};
+use std::io::Read;
 use std::path::Path;
 
 /// File magic. The trailing NULs keep the 8-byte field unambiguous.
@@ -50,6 +51,46 @@ pub const SECTION_ENTRY_BYTES: usize = 48;
 pub const TRAILER_BYTES: usize = 32;
 /// Upper bound on the number of sections.
 pub const MAX_SECTIONS: usize = 16;
+
+/// Read through a single opened handle, never allocating from an unchecked
+/// path length or reading past the configured ceiling plus a sentinel byte.
+/// The second size check also catches growth after the initial stat.
+pub fn read_artifact_bounded(path: &Path, limit: usize) -> Result<Vec<u8>> {
+    let limit = limit.min(MAX_ARTIFACT_BYTES);
+    // Reject an existing special file before open (opening a FIFO on Unix
+    // could otherwise block). Recheck the opened handle, not just the path.
+    let initial = std::fs::metadata(path).with_context(|| format!("stat {}", path.display()))?;
+    if !initial.is_file() || initial.len() > limit as u64 {
+        bail!(
+            "{} is not a regular artifact file within the {limit}-byte ceiling",
+            path.display()
+        );
+    }
+    let file = std::fs::File::open(path).with_context(|| format!("open {}", path.display()))?;
+    let metadata = file
+        .metadata()
+        .with_context(|| format!("stat {}", path.display()))?;
+    if !metadata.is_file() {
+        bail!("{} is not a regular artifact file", path.display());
+    }
+    if metadata.len() > limit as u64 {
+        bail!(
+            "{} is larger than the artifact ceiling ({limit} bytes)",
+            path.display()
+        );
+    }
+    let mut raw = Vec::new();
+    file.take(limit as u64 + 1)
+        .read_to_end(&mut raw)
+        .with_context(|| format!("read {}", path.display()))?;
+    if raw.len() > limit {
+        bail!(
+            "{} is larger than the artifact ceiling ({limit} bytes)",
+            path.display()
+        );
+    }
+    Ok(raw)
+}
 
 /// Declared decision capability. A closed-world classifier is *not* automatically
 /// a reliable open-world decision artifact.
@@ -994,12 +1035,7 @@ impl KnowledgeArtifact {
 
     /// Read an artifact from disk with a size ceiling.
     pub fn load(path: &Path) -> Result<Self> {
-        let metadata =
-            std::fs::metadata(path).with_context(|| format!("stat {}", path.display()))?;
-        if metadata.len() as usize > MAX_ARTIFACT_BYTES {
-            bail!("{} is larger than the artifact ceiling", path.display());
-        }
-        let raw = std::fs::read(path).with_context(|| format!("read {}", path.display()))?;
+        let raw = read_artifact_bounded(path, MAX_ARTIFACT_BYTES)?;
         Self::from_bytes(&raw)
     }
 

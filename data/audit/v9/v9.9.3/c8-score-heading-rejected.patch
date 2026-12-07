@@ -1,0 +1,183 @@
+diff --git a/crates/alr-models/src/decisions.rs b/crates/alr-models/src/decisions.rs
+index 5cd5ec6..68af979 100644
+--- a/crates/alr-models/src/decisions.rs
++++ b/crates/alr-models/src/decisions.rs
+@@ -1421,14 +1421,14 @@ fn collect_question_tokens(
+                 if crit.get("criteria").and_then(Value::as_array).is_some() {
+                     if let Ok(mc) = parse_multi_criteria_rubric(crit) {
+                         for criterion in mc.criteria {
+-                            for lv in criterion.rubric.levels {
+-                                push(&lv.description);
++                            for i in 0..criterion.rubric.levels.len() {
++                                push(criterion.rubric.semantic_level_description(i));
+                             }
+                         }
+                     }
+                 } else if let Ok(rub) = parse_rubric(crit) {
+-                    for lv in rub.levels {
+-                        push(&lv.description);
++                    for i in 0..rub.levels.len() {
++                        push(rub.semantic_level_description(i));
+                     }
+                 }
+             }
+@@ -2459,11 +2466,11 @@ fn evaluate_score_question(
+                     .criteria
+                     .iter()
+                     .find(|c| c.criterion_id == result.criterion_id)?;
+-                criterion
+-                    .rubric
+-                    .levels
+-                    .get(result.outcome.level)
+-                    .map(|lv| lv.description.as_str())
++                (result.outcome.level < criterion.rubric.levels.len()).then(|| {
++                    criterion
++                        .rubric
++                        .semantic_level_description(result.outcome.level)
++                })
+             })
+             .collect();
+         let citations = score_citations(&top_ev, if out.abstained { &[] } else { &dimensions });
+@@ -2564,10 +2571,8 @@ fn evaluate_score_question(
+             &out.reason,
+         )
+     };
+-    let level_descriptions: Vec<&str> = rubric
+-        .levels
+-        .iter()
+-        .map(|lv| lv.description.as_str())
++    let level_descriptions: Vec<&str> = (0..rubric.levels.len())
++        .map(|i| rubric.semantic_level_description(i))
+         .collect();
+     let claim = score_claim_text(&level_descriptions, out.level);
+     let claims = [claim.as_str()];
+diff --git a/crates/alr-models/src/dynamic_score.rs b/crates/alr-models/src/dynamic_score.rs
+index 73b8f5e..848a035 100644
+--- a/crates/alr-models/src/dynamic_score.rs
++++ b/crates/alr-models/src/dynamic_score.rs
+@@ -101,6 +101,46 @@ impl Rubric {
+         self.to_scale(idx as f64 / denom)
+     }
+ 
++    /// Strip a numeric heading only when the entire rubric consistently uses
++    /// its ordinal index (or its actual scale anchor) as a heading. Preserve
++    /// arbitrary numeric requirements such as `24:00 deadline` and the original
++    /// descriptions/labels in the wire format and rubric identity.
++    pub fn semantic_level_description(&self, idx: usize) -> &str {
++        let original = self.levels[idx].description.as_str();
++        fn heading(text: &str) -> Option<(f64, &str)> {
++            let (number, description) = text.trim().split_once(':')?;
++            let number = number.trim();
++            if number.is_empty()
++                || !number
++                    .chars()
++                    .all(|ch| ch.is_ascii_digit() || matches!(ch, '-' | '.'))
++            {
++                return None;
++            }
++            let value = number.parse::<f64>().ok()?;
++            // A clock/version-like numeric continuation is not a heading.
++            if !description.starts_with(char::is_whitespace)
++                && description.starts_with(|ch: char| ch.is_ascii_digit())
++            {
++                return None;
++            }
++            let description = description.trim();
++            (!description.is_empty() && value.is_finite()).then_some((value, description))
++        }
++        let ordinal = self.levels.iter().enumerate().all(|(i, level)| {
++            heading(&level.description).is_some_and(|(value, _)| value == i as f64)
++        });
++        let scale = self.levels.iter().enumerate().all(|(i, level)| {
++            heading(&level.description)
++                .is_some_and(|(value, _)| (value - self.level_scale_value(i)).abs() < 1e-9)
++        });
++        if ordinal || scale {
++            heading(original).map_or(original, |(_, description)| description)
++        } else {
++            original
++        }
++    }
++
+     /// Stable deterministic digest of this rubric's levels, range, and direction.
+     pub fn rubric_digest(&self) -> String {
+         use sha2::{Digest, Sha256};
+@@ -457,8 +497,9 @@ pub fn score(query: &str, rubric: &Rubric) -> RubricScoreOutcome {
+     let level_tokens_all: Vec<Vec<PolarToken>> = rubric
+         .levels
+         .iter()
+-        .map(|level| {
+-            let mut combined = extract_polar_tokens(&level.description);
++        .enumerate()
++        .map(|(idx, level)| {
++            let mut combined = extract_polar_tokens(rubric.semantic_level_description(idx));
+             if !level.label.chars().all(|c| c.is_ascii_digit()) {
+                 for tok in extract_polar_tokens(&level.label) {
+                     if !combined
+@@ -524,7 +565,7 @@ pub fn score(query: &str, rubric: &Rubric) -> RubricScoreOutcome {
+         let lex_score = (covered - contra_pen) / total.max(1e-9);
+         let pos_only = covered / total.max(1e-9);
+         let (q_match, q_contra) =
+-            score_rubric_quantitative_alignment(query, &rubric.levels[idx].description);
++            score_rubric_quantitative_alignment(query, rubric.semantic_level_description(idx));
+         if q_match > 0.0 {
+             matched.push(format!("quant_match:{q_match:.2}"));
+             all_supporting.insert(format!("quant_match:lvl_{idx}"));
+@@ -1213,6 +1254,37 @@ mod tests {
+         assert!(sep.all_inputs_with_fallback.mae > 0.5);
+     }
+ 
++    #[test]
++    fn ordinal_heading_is_metadata_not_quantitative_evidence() {
++        let numbered = parse_rubric(&json!([
++            "0: 12 sealed boxes",
++            "1: 24 sealed boxes",
++            "2: 36 sealed boxes"
++        ]))
++        .unwrap();
++        let plain = parse_rubric(&json!([
++            "12 sealed boxes",
++            "24 sealed boxes",
++            "36 sealed boxes"
++        ]))
++        .unwrap();
++        assert_eq!(numbered.semantic_level_description(0), "12 sealed boxes");
++        assert_eq!(numbered.levels[0].description, "0: 12 sealed boxes");
++        assert_eq!(
++            score("24 sealed boxes", &numbered).probabilities,
++            score("24 sealed boxes", &plain).probabilities
++        );
++        let clock = parse_rubric(&json!(["0:30 deadline", "1:00 deadline"])).unwrap();
++        assert_eq!(clock.semantic_level_description(0), "0:30 deadline");
++        let mixed = parse_rubric(&json!(["0: normal", "urgent"])).unwrap();
++        assert_eq!(mixed.semantic_level_description(0), "0: normal");
++        let anchored = parse_rubric(
++            &json!({"min": 10, "max": 30, "levels": ["10: low", "20: medium", "30: high"]}),
++        )
++        .unwrap();
++        assert_eq!(anchored.semantic_level_description(1), "medium");
++    }
++
+     #[test]
+     fn malformed_rubrics_are_refused() {
+         assert!(parse_rubric(&json!("text")).is_err());
+diff --git a/crates/alr-models/src/semantic_v95.rs b/crates/alr-models/src/semantic_v95.rs
+index 5ff078c..d613ca4 100644
+--- a/crates/alr-models/src/semantic_v95.rs
++++ b/crates/alr-models/src/semantic_v95.rs
+@@ -2996,11 +2996,12 @@ fn evaluate_score_v95_internal(
+     let mut max_entail = f64::NEG_INFINITY;
+     let mut max_qty_match = 0.0_f64;
+ 
+-    for lv in &rubric.levels {
+-        let lv_text = if lv.description.trim().is_empty() {
++    for (idx, lv) in rubric.levels.iter().enumerate() {
++        let description = rubric.semantic_level_description(idx);
++        let lv_text = if description.trim().is_empty() {
+             lv.label.replace('_', " ")
+         } else {
+-            lv.description.clone()
++            description.to_string()
+         };
+         let lv_enc = v95.encode_text_cached_scoped(model, epoch, &lv_text);
+         let cos384 = f64::from(dot_f32(&q_enc.sent_vec, &lv_enc.sent_vec));

@@ -1,0 +1,203 @@
+{
+  "development_only": true,
+  "formal_qualification": false,
+  "promotion_eligible": false,
+  "source_snapshot_sha256": "8d28622f4dc23039b0ebab03a47153515082764655b9c85fa84060f5fb5a5908",
+  "base_sha256": "5dd2ca84c7b233aa6578b025c9259869f7e79391ce3236106a07fc9e56e261c8",
+  "http_fixture": {
+    "cpu_jobs": {
+      "cancelled_before_start": 1,
+      "completed": 48,
+      "panicked": 0,
+      "queued": 0,
+      "running": 0,
+      "submitted": 49
+    },
+    "cpu_timing": {
+      "cancelled_queue_residence_us": {
+        "approximate": true,
+        "bucket_counts": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0
+        ],
+        "bucket_upper_bounds_us": [
+          100,
+          250,
+          500,
+          1000,
+          2500,
+          5000,
+          10000,
+          25000,
+          50000,
+          100000,
+          250000,
+          500000,
+          1000000,
+          5000000,
+          18446744073709551615
+        ],
+        "mean": 1015314,
+        "p50": 5000000,
+        "p95": 5000000,
+        "p99": 5000000,
+        "samples": 1
+      },
+      "execution_us": {
+        "approximate": true,
+        "bucket_counts": [
+          0,
+          0,
+          0,
+          0,
+          23,
+          24,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0
+        ],
+        "bucket_upper_bounds_us": [
+          100,
+          250,
+          500,
+          1000,
+          2500,
+          5000,
+          10000,
+          25000,
+          50000,
+          100000,
+          250000,
+          500000,
+          1000000,
+          5000000,
+          18446744073709551615
+        ],
+        "mean": 23540,
+        "p50": 5000,
+        "p95": 5000,
+        "p99": 5000000,
+        "samples": 48
+      },
+      "peak_queued": 1,
+      "peak_running": 1,
+      "queue_wait_us": {
+        "approximate": true,
+        "bucket_counts": [
+          36,
+          11,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "bucket_upper_bounds_us": [
+          100,
+          250,
+          500,
+          1000,
+          2500,
+          5000,
+          10000,
+          25000,
+          50000,
+          100000,
+          250000,
+          500000,
+          1000000,
+          5000000,
+          18446744073709551615
+        ],
+        "mean": 81,
+        "p50": 100,
+        "p95": 250,
+        "p99": 500,
+        "samples": 48
+      }
+    },
+    "mixed_completed": 9,
+    "mixed_offered": 64,
+    "mixed_p95_ms": 9.614899999999999,
+    "mixed_rejected": 55,
+    "overload_while_timed_out_worker_running": true,
+    "sequential_p95_ms": 6.1899,
+    "sequential_requests": 32,
+    "timeout_verified": 2
+  },
+  "http_fixture_profile": "debug",
+  "http_fixture_scope": "disposable synthetic governed ALRKA1, loopback only, one transport slot, one blocking worker, two routers sharing one AppState",
+  "targeted_log_sha256": "7419172a52f53b54553de4589cd3e4ab815e51e64f07a9346c4d2074b3ccb9da",
+  "checks": {
+    "serving_library": 64,
+    "cpu_admission_integration": 1,
+    "restore_consistency": 16,
+    "semantic_runtime": 3,
+    "python": 180,
+    "new_rust_tests": 2,
+    "strict_serving_clippy": true,
+    "fmt": true,
+    "diff_check": true
+  },
+  "workspace_observed": {
+    "completed_targets": 0,
+    "passed": 0,
+    "failed": 0,
+    "ignored": 0,
+    "complete": false,
+    "log_path": "target/c84-workspace-tests.log"
+  },
+  "modified_sources": [
+    {
+      "path": "crates/alr-serving/src/server.rs",
+      "sha256": "5b15f0d5613869ec9f2cddbf3a48e67d599105561ca8d08b30197f5ff9007585"
+    },
+    {
+      "path": "crates/alr-serving/src/rest.rs",
+      "sha256": "b524fd7ced8e4b16b51a30ce5b4771cbc41da5921dc4f1751aa283e1ce9d6fec"
+    },
+    {
+      "path": "crates/alr-serving/src/security.rs",
+      "sha256": "e01bc39a5f8627fbd6fe58e332ce6c7e044139df3cfd0aca28a4a38cd6a6aa6a"
+    },
+    {
+      "path": "crates/alr-serving/tests/v9_0_semantic_runtime_tests.rs",
+      "sha256": "0fdd59d9a58f319b3cb50a4cd2f0aa881789855d3f81fedbde1011d165066f9b"
+    }
+  ],
+  "decision": "RETAIN_C84_SHARED_APPSTATE_HTTP_ADMISSION_KEEP_ORIGINAL_FROZEN_MODEL",
+  "limitations": [
+    "Per-AppState admission only; independent processes/AppStates and legacy playground retain separate admission domains.",
+    "AppState public Rust limits field replaced with read-only limits() accessor; no HTTP configuration or wire schema change.",
+    "Real HTTP integration debug build on one host, synthetic legacy-bundle governed fixture, deliberately one permit and blocking worker; no production throughput, release latency, cache cold-hit distinction or transport overhead comparison claim.",
+    "Full workspace execution started but not completed at checkpoint; optional semantic feature and formal production qualification not established.",
+    "Frozen model never loaded in HTTP fixture; no D06/D07 or publisher approval, no formal 32-gate qualification."
+  ]
+}

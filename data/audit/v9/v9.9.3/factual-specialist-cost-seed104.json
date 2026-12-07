@@ -1,0 +1,123 @@
+{
+  "base": {
+    "artifact": "models\\frozen\\v9.9.3\\candidates\\v9_9_3_candidate_seed104.alrsr1",
+    "artifact_bytes": 9670857,
+    "model_weight_ram_bytes": 7892832,
+    "modes": [
+      {
+        "dequantized_matrix_bytes": 5357568,
+        "encoded_texts": 16,
+        "factual_pair": {
+          "mean_us": 136.419375,
+          "p50_us": 130.6,
+          "p95_us": 231.0,
+          "samples": 160
+        },
+        "legacy_pair": {
+          "mean_us": 135.03312499999993,
+          "p50_us": 123.39999999999999,
+          "p95_us": 235.70000000000002,
+          "samples": 160
+        },
+        "mode": "F32Dequantized",
+        "sample_factual_projection_bytes": 0,
+        "sample_total_projection_bytes": 108544,
+        "uncached_encoding": {
+          "mean_us": 1879.875625,
+          "p50_us": 1784.6,
+          "p95_us": 2890.1,
+          "samples": 320
+        }
+      },
+      {
+        "dequantized_matrix_bytes": 0,
+        "encoded_texts": 16,
+        "factual_pair": {
+          "mean_us": 173.54124999999993,
+          "p50_us": 155.20000000000002,
+          "p95_us": 324.1,
+          "samples": 160
+        },
+        "legacy_pair": {
+          "mean_us": 175.385,
+          "p50_us": 150.6,
+          "p95_us": 313.20000000000005,
+          "samples": 160
+        },
+        "mode": "Int8Compact",
+        "sample_factual_projection_bytes": 0,
+        "sample_total_projection_bytes": 108544,
+        "uncached_encoding": {
+          "mean_us": 2479.4103125,
+          "p50_us": 2479.2,
+          "p95_us": 3413.9,
+          "samples": 320
+        }
+      }
+    ]
+  },
+  "development_only": true,
+  "formal_qualification": false,
+  "scope": "single-process CPU; pre-encoded relation pairs; uncached text encoding; allocated weight/projection accounting, not RSS",
+  "specialist": {
+    "artifact": "data\\models\\v9_9_3\\v99_3_factual_specialist_seed104.alrsr1",
+    "artifact_bytes": 9811639,
+    "model_weight_ram_bytes": 7986796,
+    "modes": [
+      {
+        "dequantized_matrix_bytes": 5718016,
+        "encoded_texts": 16,
+        "factual_pair": {
+          "mean_us": 158.991875,
+          "p50_us": 129.4,
+          "p95_us": 313.0,
+          "samples": 160
+        },
+        "legacy_pair": {
+          "mean_us": 152.9875,
+          "p50_us": 128.70000000000002,
+          "p95_us": 284.7,
+          "samples": 160
+        },
+        "mode": "F32Dequantized",
+        "sample_factual_projection_bytes": 54272,
+        "sample_total_projection_bytes": 162816,
+        "uncached_encoding": {
+          "mean_us": 1851.7053125000002,
+          "p50_us": 1745.7,
+          "p95_us": 3048.8999999999996,
+          "samples": 320
+        }
+      },
+      {
+        "dequantized_matrix_bytes": 0,
+        "encoded_texts": 16,
+        "factual_pair": {
+          "mean_us": 184.70999999999998,
+          "p50_us": 154.9,
+          "p95_us": 338.59999999999997,
+          "samples": 160
+        },
+        "legacy_pair": {
+          "mean_us": 171.44125000000005,
+          "p50_us": 151.1,
+          "p95_us": 324.40000000000003,
+          "samples": 160
+        },
+        "mode": "Int8Compact",
+        "sample_factual_projection_bytes": 54272,
+        "sample_total_projection_bytes": 162816,
+        "uncached_encoding": {
+          "mean_us": 2621.5184374999994,
+          "p50_us": 2524.5,
+          "p95_us": 3854.7999999999997,
+          "samples": 320
+        }
+      }
+    ]
+  },
+  "executable_sha256": "b045b9829a711ffadeb3d418072e6fb25f983316be1e042768f36cf7de646d0d",
+  "base_sha256": "5dd2ca84c7b233aa6578b025c9259869f7e79391ce3236106a07fc9e56e261c8",
+  "candidate_sha256": "00d3cf9f51811ebe4811445cb483743d29f81c523ab695d69f3c8945fb485768",
+  "benchmark_source_sha256": "8f55441e0d76897b5f8940a337ea30b6e175aed3f415c2aff71abd54d42995dd"
+}

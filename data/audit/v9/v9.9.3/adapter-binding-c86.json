@@ -1,0 +1,52 @@
+{
+  "development_only": true,
+  "formal_qualification": false,
+  "promotion_eligible": false,
+  "source_snapshot_sha256": "f4ec7282a9ad6573c3bc0164877dbdb2b239999b0057ec7cd5bd8b788909c62b",
+  "base_sha256": "5dd2ca84c7b233aa6578b025c9259869f7e79391ce3236106a07fc9e56e261c8",
+  "checks": {
+    "models_no_default": 235,
+    "serving_library": 64,
+    "restore_consistency": 16,
+    "semantic_runtime": 4,
+    "capability_governance": 4,
+    "v9_7_continual": 1,
+    "v9_8_continual_security": 6,
+    "python": 180,
+    "rust_total": 330,
+    "extended_regressions": 3,
+    "strict_models_serving_clippy": true,
+    "fmt": true,
+    "diff_check": true
+  },
+  "modified_sources": [
+    {
+      "path": "crates/alr-models/src/continual_semantic.rs",
+      "sha256": "00e6af7a99f31a7ad525a56445355904f4f9756d5fb45f405f073ba89e17d6ab"
+    },
+    {
+      "path": "crates/alr-models/src/decisions.rs",
+      "sha256": "84934187db2bcc243db5423e07cb7c4dae1a2b43fb24a3303e1162b315a20fed"
+    },
+    {
+      "path": "crates/alr-serving/src/server.rs",
+      "sha256": "8ef2fd597ccc75fb08ee12a508227846324e9c1bffe931a59c542ab53f14403b"
+    },
+    {
+      "path": "crates/alr-serving/tests/v9_7_continual_semantic_tests.rs",
+      "sha256": "ed81fb0ed2e3ff05a3adcc296effc754a10d4d8fbdf8f4d8a9e2259384406d19"
+    },
+    {
+      "path": "crates/alr-serving/tests/v9_8_continual_security_tests.rs",
+      "sha256": "bd81da7413c519b8b57e96acac83da05b9c880ec9647be2ff6d12633f5c9f95a"
+    }
+  ],
+  "decision": "RETAIN_C86_EXACT_VALIDATED_ADAPTER_BINDING_AND_FAIL_CLOSED_GATE_KEEP_FROZEN_MODEL",
+  "limitations": [
+    "Full exact description inventory required; paraphrases, changed descriptions, subsets/supersets and canonical collisions do not receive adapter inference. Active legacy banks without inventory remain readable but abstain for their applicable scope until a newly validated adapter is promoted. No automatic migration or requalification.",
+    "Evidence digest binds the inventory via existing candidate-set SHA and new version marker. This is local checksum integrity, not a new external signature; an attacker able to reseal all state is outside this guarantee.",
+    "Raw score_with_bank and replay primitive remain label-based for offline validation; governed serving and decide_with_active use the new gate. No new broad semantic-quality evaluation.",
+    "Extra inventory/digest checks and canonical sort costs not benchmarked; full workspace after C85/C86 and release HTTP overhead pending.",
+    "No frozen weights modified, no D06/D07 or publisher approval, no formal 32-gate qualification."
+  ]
+}

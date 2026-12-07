@@ -22,7 +22,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::json;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
-use tokio::sync::Semaphore;
+use tokio::sync::{OwnedSemaphorePermit, Semaphore};
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct HttpSecurityConfig {
@@ -139,6 +139,72 @@ pub struct HttpSecurityState {
     rate_window: Arc<Mutex<RateWindow>>,
 }
 
+/// A request's transport admission remains owned by its blocking inference
+/// until that computation exits, even if the HTTP future is cancelled.
+#[derive(Clone)]
+pub struct CpuAdmission {
+    permit: Arc<OwnedSemaphorePermit>,
+    deadline: tokio::time::Instant,
+    metrics: Arc<crate::metrics::HttpMetrics>,
+}
+
+#[derive(Debug)]
+pub(crate) enum CpuWorkError {
+    Expired,
+    WorkerFailed,
+}
+
+struct CancelCpuOnDrop {
+    abort: tokio::task::AbortHandle,
+    cancelled: Arc<std::sync::atomic::AtomicBool>,
+}
+
+impl Drop for CancelCpuOnDrop {
+    fn drop(&mut self) {
+        self.cancelled
+            .store(true, std::sync::atomic::Ordering::Release);
+        // Tokio can abort a queued blocking job, not a running one.
+        self.abort.abort();
+    }
+}
+
+impl CpuAdmission {
+    /// Only for synchronous inference, never administrative mutations.
+    pub(crate) async fn run<T: Send + 'static>(
+        self,
+        work: impl FnOnce() -> T + Send + 'static,
+    ) -> Result<T, CpuWorkError> {
+        use std::sync::atomic::{AtomicBool, Ordering};
+        if tokio::time::Instant::now() >= self.deadline {
+            return Err(CpuWorkError::Expired);
+        }
+        let cancelled = Arc::new(AtomicBool::new(false));
+        let deadline = self.deadline;
+        let token = cancelled.clone();
+        let mut job = self.metrics.submit_cpu();
+        let handle = tokio::task::spawn_blocking(move || {
+            let _permit = self.permit;
+            if token.load(Ordering::Acquire) || tokio::time::Instant::now() >= self.deadline {
+                return Err(CpuWorkError::Expired);
+            }
+            job.start();
+            let output = work();
+            // Account before releasing admission, including on normal return.
+            drop(job);
+            Ok(output)
+        });
+        let _cancel = CancelCpuOnDrop {
+            abort: handle.abort_handle(),
+            cancelled,
+        };
+        let output = handle.await.map_err(|_| CpuWorkError::WorkerFailed)?;
+        if tokio::time::Instant::now() >= deadline {
+            return Err(CpuWorkError::Expired);
+        }
+        output
+    }
+}
+
 impl HttpSecurityState {
     pub fn new(config: HttpSecurityConfig) -> Self {
         let permits = config.max_concurrent_requests.max(1);
@@ -179,7 +245,7 @@ impl HttpSecurityState {
 /// Enforces rate limit, bounded concurrency, and request timeout cleanly.
 pub async fn enforce_limits(
     State(state): State<HttpSecurityState>,
-    req: Request,
+    mut req: Request,
     next: Next,
 ) -> Response {
     let started = Instant::now();
@@ -203,7 +269,7 @@ pub async fn enforce_limits(
         return resp;
     }
 
-    let Ok(_permit) = state.semaphore.clone().try_acquire_owned() else {
+    let Ok(permit) = state.semaphore.clone().try_acquire_owned() else {
         state.metrics.reject_overload();
         state
             .metrics
@@ -219,8 +285,19 @@ pub async fn enforce_limits(
     };
 
     let timeout = Duration::from_millis(state.config.request_timeout_ms.max(10));
-    match tokio::time::timeout(timeout, next.run(req)).await {
+    let deadline = tokio::time::Instant::now() + timeout;
+    let permit = Arc::new(permit);
+    req.extensions_mut().insert(CpuAdmission {
+        permit: permit.clone(),
+        deadline,
+        metrics: state.metrics.clone(),
+    });
+    let _permit = permit;
+    match tokio::time::timeout_at(deadline, next.run(req)).await {
         Ok(resp) => {
+            if resp.status() == StatusCode::REQUEST_TIMEOUT {
+                state.metrics.record_timeout();
+            }
             state
                 .metrics
                 .observe(resp.status().as_u16(), started.elapsed().as_micros() as u64);
@@ -269,6 +346,220 @@ pub async fn add_security_headers(req: Request, next: Next) -> Response {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[tokio::test]
+    async fn c84_rate_window_is_shared_across_router_clones_not_independent_states() {
+        use axum::{routing::get, Router};
+        use tower::ServiceExt;
+        let config = HttpSecurityConfig {
+            rate_limit_rps: 2,
+            ..Default::default()
+        };
+        let shared = HttpSecurityState::new(config.clone());
+        let make_router = |state: HttpSecurityState| {
+            Router::new()
+                .route("/", get(|| async { "ok" }))
+                .layer(axum::middleware::from_fn_with_state(state, enforce_limits))
+        };
+        let a = make_router(shared.clone());
+        let b = make_router(shared.clone());
+        let independent = make_router(HttpSecurityState::new(config));
+        let request = || {
+            axum::http::Request::builder()
+                .uri("/")
+                .body(axum::body::Body::empty())
+                .unwrap()
+        };
+        assert_eq!(
+            a.clone().oneshot(request()).await.unwrap().status(),
+            StatusCode::OK
+        );
+        assert_eq!(
+            b.clone().oneshot(request()).await.unwrap().status(),
+            StatusCode::OK
+        );
+        let denied = a.clone().oneshot(request()).await.unwrap();
+        assert_eq!(denied.status(), StatusCode::TOO_MANY_REQUESTS);
+        assert_eq!(denied.headers()["retry-after"], "1");
+        assert_eq!(
+            b.clone().oneshot(request()).await.unwrap().status(),
+            StatusCode::TOO_MANY_REQUESTS
+        );
+        assert_eq!(
+            independent.oneshot(request()).await.unwrap().status(),
+            StatusCode::OK
+        );
+        assert_eq!(shared.metrics.snapshot()["rejected"]["rate_limit"], 2);
+        // Move the shared window beyond its boundary deterministically.
+        shared.rate_window.lock().window_start = Instant::now() - Duration::from_secs(2);
+        assert_eq!(b.oneshot(request()).await.unwrap().status(), StatusCode::OK);
+        assert_eq!(a.oneshot(request()).await.unwrap().status(), StatusCode::OK);
+    }
+
+    #[tokio::test]
+    async fn c82_running_cpu_job_keeps_admission_after_timeout_or_client_cancel() {
+        use axum::{routing::get, Extension, Router};
+        use tower::ServiceExt;
+        for disconnect in [false, true] {
+            let state = HttpSecurityState::new(HttpSecurityConfig {
+                request_timeout_ms: if disconnect { 5000 } else { 100 },
+                max_concurrent_requests: 1,
+                ..Default::default()
+            });
+            let (entered_tx, entered_rx) = tokio::sync::oneshot::channel();
+            let (release_tx, release_rx) = std::sync::mpsc::channel();
+            let channels = Arc::new(Mutex::new(Some((entered_tx, release_rx))));
+            let app = Router::new()
+                .route(
+                    "/cpu",
+                    get(move |Extension(cpu): Extension<CpuAdmission>| {
+                        let (entered, release) = channels.lock().take().unwrap();
+                        async move {
+                            match cpu
+                                .run(move || {
+                                    let _ = entered.send(());
+                                    let _ = release.recv_timeout(Duration::from_secs(5));
+                                })
+                                .await
+                            {
+                                Ok(()) => StatusCode::OK,
+                                Err(CpuWorkError::Expired) => StatusCode::REQUEST_TIMEOUT,
+                                Err(CpuWorkError::WorkerFailed) => {
+                                    StatusCode::INTERNAL_SERVER_ERROR
+                                }
+                            }
+                        }
+                    }),
+                )
+                .route("/fast", get(|| async { "ok" }))
+                .layer(axum::middleware::from_fn_with_state(
+                    state.clone(),
+                    enforce_limits,
+                ));
+            let request = |uri: &str| {
+                axum::http::Request::builder()
+                    .uri(uri)
+                    .body(axum::body::Body::empty())
+                    .unwrap()
+            };
+            let slow = tokio::spawn(app.clone().oneshot(request("/cpu")));
+            tokio::time::timeout(Duration::from_secs(2), entered_rx)
+                .await
+                .unwrap()
+                .unwrap();
+            if disconnect {
+                slow.abort();
+                assert!(slow.await.unwrap_err().is_cancelled());
+            } else {
+                assert_eq!(
+                    slow.await.unwrap().unwrap().status(),
+                    StatusCode::REQUEST_TIMEOUT
+                );
+            }
+            assert_eq!(state.semaphore.available_permits(), 0);
+            assert_eq!(state.metrics.snapshot()["cpu_jobs"]["running"], 1);
+            assert_eq!(
+                app.clone()
+                    .oneshot(request("/fast"))
+                    .await
+                    .unwrap()
+                    .status(),
+                StatusCode::SERVICE_UNAVAILABLE
+            );
+            release_tx.send(()).unwrap();
+            tokio::time::timeout(Duration::from_secs(2), async {
+                while state.semaphore.available_permits() != 1 {
+                    tokio::time::sleep(Duration::from_millis(1)).await;
+                }
+            })
+            .await
+            .unwrap();
+            assert_eq!(
+                app.oneshot(request("/fast")).await.unwrap().status(),
+                StatusCode::OK
+            );
+            let snapshot = state.metrics.snapshot();
+            assert_eq!(
+                snapshot["cpu_jobs"],
+                json!({"submitted":1,"queued":0,"running":0,"completed":1,"cancelled_before_start":0,"panicked":0})
+            );
+            assert_eq!(snapshot["rejected"]["overload"], 1);
+            assert_eq!(
+                snapshot["rejected"]["timeout"],
+                if disconnect { 0 } else { 1 }
+            );
+        }
+    }
+
+    #[test]
+    fn c82_queued_cpu_job_is_discarded_without_execution_after_deadline() {
+        use axum::{routing::get, Extension, Router};
+        use std::sync::atomic::{AtomicBool, Ordering};
+        use tower::ServiceExt;
+        let runtime = tokio::runtime::Builder::new_current_thread()
+            .enable_all()
+            .max_blocking_threads(1)
+            .build()
+            .unwrap();
+        runtime.block_on(async {
+            let (entered_tx, entered_rx) = tokio::sync::oneshot::channel();
+            let (release_tx, release_rx) = std::sync::mpsc::channel();
+            let blocker = tokio::task::spawn_blocking(move || { let _ = entered_tx.send(()); let _ = release_rx.recv_timeout(Duration::from_secs(5)); });
+            entered_rx.await.unwrap();
+            let state = HttpSecurityState::new(HttpSecurityConfig { request_timeout_ms: 50, max_concurrent_requests: 1, ..Default::default() });
+            let executed = Arc::new(AtomicBool::new(false));
+            let flag = executed.clone();
+            let app = Router::new().route("/", get(move |Extension(cpu): Extension<CpuAdmission>| { let flag=flag.clone(); async move { let _=cpu.run(move || flag.store(true, Ordering::SeqCst)).await; StatusCode::OK } })).layer(axum::middleware::from_fn_with_state(state.clone(), enforce_limits));
+            let resp = app.oneshot(axum::http::Request::builder().uri("/").body(axum::body::Body::empty()).unwrap()).await.unwrap();
+            assert_eq!(resp.status(), StatusCode::REQUEST_TIMEOUT);
+            release_tx.send(()).unwrap(); blocker.await.unwrap();
+            tokio::time::timeout(Duration::from_secs(2), async { loop { let jobs=state.metrics.snapshot()["cpu_jobs"].clone(); if jobs["cancelled_before_start"]==1 && state.semaphore.available_permits()==1 { break; } tokio::time::sleep(Duration::from_millis(1)).await; } }).await.unwrap();
+            assert!(!executed.load(Ordering::SeqCst));
+            assert_eq!(state.metrics.snapshot()["cpu_jobs"], json!({"submitted":1,"queued":0,"running":0,"completed":0,"cancelled_before_start":1,"panicked":0}));
+        });
+    }
+
+    #[tokio::test]
+    async fn c82_worker_panic_releases_capacity_and_is_counted() {
+        use axum::{routing::get, Extension, Router};
+        use tower::ServiceExt;
+        let state = HttpSecurityState::new(HttpSecurityConfig {
+            max_concurrent_requests: 1,
+            ..Default::default()
+        });
+        let app = Router::new()
+            .route(
+                "/",
+                get(|Extension(cpu): Extension<CpuAdmission>| async move {
+                    assert!(matches!(
+                        cpu.run(|| panic!("fixture panic")).await,
+                        Err(CpuWorkError::WorkerFailed)
+                    ));
+                    StatusCode::INTERNAL_SERVER_ERROR
+                }),
+            )
+            .layer(axum::middleware::from_fn_with_state(
+                state.clone(),
+                enforce_limits,
+            ));
+        assert_eq!(
+            app.oneshot(
+                axum::http::Request::builder()
+                    .uri("/")
+                    .body(axum::body::Body::empty())
+                    .unwrap()
+            )
+            .await
+            .unwrap()
+            .status(),
+            StatusCode::INTERNAL_SERVER_ERROR
+        );
+        assert_eq!(state.semaphore.available_permits(), 1);
+        assert_eq!(
+            state.metrics.snapshot()["cpu_jobs"],
+            json!({"submitted":1,"queued":0,"running":0,"completed":0,"cancelled_before_start":0,"panicked":1})
+        );
+    }
 
     #[tokio::test]
     async fn a_handler_over_budget_returns_408_and_releases_the_permit() {

@@ -1,0 +1,52 @@
+{
+  "development_only": true,
+  "formal_qualification": false,
+  "promotion_eligible": false,
+  "source_snapshot_sha256": "34825784544018a9f2a5d90cf549b8e6003fa7a242de839550a9ec2a88e19b18",
+  "base_sha256": "5dd2ca84c7b233aa6578b025c9259869f7e79391ce3236106a07fc9e56e261c8",
+  "benchmark": {
+    "path": "data/audit/v9/v9.9.3/frozen-relations-c76.json",
+    "sha256": "1cdd2c3e9ca38d2f33ba7d68c19a3c237ca462c8f74bc209f1bae915a06471e8"
+  },
+  "workspace": {
+    "passed": 985,
+    "failed": 0,
+    "ignored": 1,
+    "targets": 122,
+    "exit_code": 0,
+    "log_sha256": "aae4fc19928117650aa317c8c07b216231ceeaf4e9a191f2fc4e20f57d987bc4"
+  },
+  "python_tests_passed": 165,
+  "new_python_tests": 3,
+  "strict_example_clippy": true,
+  "fmt": true,
+  "diff_check": true,
+  "training_performed": false,
+  "modified_sources": [
+    {
+      "path": "crates/alr-models/Cargo.toml",
+      "sha256": "ec5234bc160efc23dbf6139cfd3d626ad42c881d62cf4cff0cd89cfeb6614693"
+    },
+    {
+      "path": "crates/alr-models/examples/frozen_relation_bench.rs",
+      "sha256": "68ed07313e64f67174d3bd055dc75330ee671ae86a2d13c60f4e45e5b03071db"
+    },
+    {
+      "path": "scripts/v9_9_3_bench_frozen_relations_c76.py",
+      "sha256": "d9d4c716937d9225df3adf7d9186e1095b30d0e14c555af1c208f912d3d61fb4"
+    },
+    {
+      "path": "tests/test_v9_9_3_bench_frozen_relations.py",
+      "sha256": "473fa5505638a8f12b6a4b884d77cefe079cdbfbea528491820f2c8492b2fbed"
+    }
+  ],
+  "limitations": [
+    "Fit-only deterministic balanced samples: 60 SNLI three-way groups, 60 positive and 60 negative ASSIN2 pairs. No selection/holdout predictions; no weights trained.",
+    "ASSIN2 non-entailment is not a neutral/contradiction annotation.",
+    "Research optimized binary, not release LTO or HTTP. Timing is per pair; uncached encoding includes two encodes, warm pair includes lookup and relation. No server RSS claim.",
+    "OS peak sampled during child lifetime; raw probabilities/text not exported. No independent exclusion or publisher training approval; no qualification.",
+    "Single run per mode, concurrent workspace load; no steady-state serving claim.",
+    "One test ignored; library/integration default workspace feature matrix, not all features or formal qualification."
+  ],
+  "decision": "RETAIN_C76_READ_ONLY_DIAGNOSTIC_KEEP_ORIGINAL_FROZEN_MODEL"
+}

@@ -1,0 +1,342 @@
+{
+  "development_only": true,
+  "formal_qualification": false,
+  "promotion_eligible": false,
+  "training_performed": false,
+  "source_snapshot_sha256": "34825784544018a9f2a5d90cf549b8e6003fa7a242de839550a9ec2a88e19b18",
+  "base_sha256": "5dd2ca84c7b233aa6578b025c9259869f7e79391ce3236106a07fc9e56e261c8",
+  "binary_sha256": "3c0c45a4005455daef6b62dc2709bbb11315dd46904d6b2476f29bf7cc46f2e0",
+  "binary_bytes": 1239040,
+  "script_sha256": "d9d4c716937d9225df3adf7d9186e1095b30d0e14c555af1c208f912d3d61fb4",
+  "input_sha256": "ce997adb82d9de50faf8cd9ca6fceee3bf74e66b432395f9ff61833a732a98a1",
+  "source_pins": {
+    "c64_audit": "6d7fd8ac9c3f8deb0f4f7f30e426902a1b3f945c72d3af9cff710919bce804c7",
+    "c64_protocol": "d63a74f76e6baa5874e69b3103137e6e17e13242bde2b7b4ea728512406ece1a",
+    "snli_payload": "66cdb6aec1c734e1fa6d0326e28bb110fd054bde6ca55a37c271c34c95dff1db",
+    "c60_audit": "ecc451bdc5ee94b134c59ae853e8d15186f4fb27c867a28057574c368c6d908a",
+    "assin2_payload": "c9afc82807280452b03c15954eb657d2a8b8c8c1554dade3553abde3c962dc08"
+  },
+  "host": "Windows-10-10.0.26300-SP0",
+  "logical_cpus": 20,
+  "profile": "research",
+  "modes": {
+    "f32": {
+      "action_authorized": false,
+      "artifact_bytes": 9670857,
+      "cache": {
+        "entries": 446,
+        "hits": 754,
+        "misses": 446
+      },
+      "cache_fill_or_hit_pair": {
+        "mean_us": 3733.6959999999985,
+        "p50_us": 3250.4,
+        "p95_us": 7860.499999999999,
+        "p99_us": 9596.300000000001,
+        "samples": 300
+      },
+      "candidate_sha256": "5dd2ca84c7b233aa6578b025c9259869f7e79391ce3236106a07fc9e56e261c8",
+      "dequant_matrix_bytes": 5357568,
+      "formal_qualification": false,
+      "immediate_repeat_pair": {
+        "mean_us": 161.32000000000005,
+        "p50_us": 141.8,
+        "p95_us": 316.2,
+        "p99_us": 375.79999999999995,
+        "samples": 300
+      },
+      "inventory_sha256": "ce997adb82d9de50faf8cd9ca6fceee3bf74e66b432395f9ff61833a732a98a1",
+      "label_order": [
+        "entailment",
+        "neutral",
+        "contradiction"
+      ],
+      "load_us": 16588.100000000002,
+      "mode": "f32",
+      "preencoded_relation": {
+        "mean_us": 202.04199999999994,
+        "p50_us": 181.5,
+        "p95_us": 351.5,
+        "p99_us": 459.09999999999997,
+        "samples": 300
+      },
+      "research_only": true,
+      "runtime_init_us": 12585.199999999999,
+      "source_snapshot": "34825784544018a9f2a5d90cf549b8e6003fa7a242de839550a9ec2a88e19b18",
+      "uncached_encode_pair": {
+        "mean_us": 4938.8236666666635,
+        "p50_us": 4482.7,
+        "p95_us": 8479.5,
+        "p99_us": 10185.2,
+        "samples": 300
+      },
+      "weight_ram_bytes": 7892832,
+      "process": {
+        "wall_ms": 3011.552599957213,
+        "peak_working_set_bytes": 49586176,
+        "response_sha256": "0b56f40cd62f9eb049da9b4ac829f42c3aaa7be0ba1e882e720aca0a57df26d0"
+      },
+      "factual": {
+        "snli": {
+          "rows": 180,
+          "correct": 78,
+          "excluded": 0,
+          "confusion": {
+            "entailment": {
+              "entailment": 30,
+              "neutral": 11,
+              "contradiction": 19,
+              "excluded": 0
+            },
+            "neutral": {
+              "entailment": 21,
+              "neutral": 15,
+              "contradiction": 24,
+              "excluded": 0
+            },
+            "contradiction": {
+              "entailment": 16,
+              "neutral": 11,
+              "contradiction": 33,
+              "excluded": 0
+            }
+          },
+          "complete_groups": 1,
+          "total_groups": 60
+        },
+        "assin2": {
+          "rows": 120,
+          "correct": 115,
+          "excluded": 0,
+          "confusion": {
+            "entailment": {
+              "entailment": 60,
+              "non_entailment": 0,
+              "excluded": 0
+            },
+            "non_entailment": {
+              "entailment": 5,
+              "non_entailment": 55,
+              "excluded": 0
+            }
+          },
+          "complete_groups": 0,
+          "total_groups": 0
+        }
+      },
+      "legacy": {
+        "snli": {
+          "rows": 180,
+          "correct": 78,
+          "excluded": 0,
+          "confusion": {
+            "entailment": {
+              "entailment": 30,
+              "neutral": 11,
+              "contradiction": 19,
+              "excluded": 0
+            },
+            "neutral": {
+              "entailment": 21,
+              "neutral": 15,
+              "contradiction": 24,
+              "excluded": 0
+            },
+            "contradiction": {
+              "entailment": 16,
+              "neutral": 11,
+              "contradiction": 33,
+              "excluded": 0
+            }
+          },
+          "complete_groups": 1,
+          "total_groups": 60
+        },
+        "assin2": {
+          "rows": 120,
+          "correct": 115,
+          "excluded": 0,
+          "confusion": {
+            "entailment": {
+              "entailment": 60,
+              "non_entailment": 0,
+              "excluded": 0
+            },
+            "non_entailment": {
+              "entailment": 5,
+              "non_entailment": 55,
+              "excluded": 0
+            }
+          },
+          "complete_groups": 0,
+          "total_groups": 0
+        }
+      }
+    },
+    "int8": {
+      "action_authorized": false,
+      "artifact_bytes": 9670857,
+      "cache": {
+        "entries": 446,
+        "hits": 754,
+        "misses": 446
+      },
+      "cache_fill_or_hit_pair": {
+        "mean_us": 4649.671666666668,
+        "p50_us": 4199.2,
+        "p95_us": 8973.5,
+        "p99_us": 10357.0,
+        "samples": 300
+      },
+      "candidate_sha256": "5dd2ca84c7b233aa6578b025c9259869f7e79391ce3236106a07fc9e56e261c8",
+      "dequant_matrix_bytes": 0,
+      "formal_qualification": false,
+      "immediate_repeat_pair": {
+        "mean_us": 203.779,
+        "p50_us": 186.1,
+        "p95_us": 353.40000000000003,
+        "p99_us": 488.99999999999994,
+        "samples": 300
+      },
+      "inventory_sha256": "ce997adb82d9de50faf8cd9ca6fceee3bf74e66b432395f9ff61833a732a98a1",
+      "label_order": [
+        "entailment",
+        "neutral",
+        "contradiction"
+      ],
+      "load_us": 22945.2,
+      "mode": "int8",
+      "preencoded_relation": {
+        "mean_us": 215.5043333333333,
+        "p50_us": 197.9,
+        "p95_us": 376.7,
+        "p99_us": 681.5,
+        "samples": 300
+      },
+      "research_only": true,
+      "runtime_init_us": 12314.6,
+      "source_snapshot": "34825784544018a9f2a5d90cf549b8e6003fa7a242de839550a9ec2a88e19b18",
+      "uncached_encode_pair": {
+        "mean_us": 6275.936666666665,
+        "p50_us": 5903.4,
+        "p95_us": 9837.699999999999,
+        "p99_us": 12756.099999999999,
+        "samples": 300
+      },
+      "weight_ram_bytes": 7892832,
+      "process": {
+        "wall_ms": 3584.758299984969,
+        "peak_working_set_bytes": 42983424,
+        "response_sha256": "38afe10d056cfbfb362220c9f1ddd814231df01482032635c7d337e3e9fc58d4"
+      },
+      "factual": {
+        "snli": {
+          "rows": 180,
+          "correct": 78,
+          "excluded": 0,
+          "confusion": {
+            "entailment": {
+              "entailment": 30,
+              "neutral": 11,
+              "contradiction": 19,
+              "excluded": 0
+            },
+            "neutral": {
+              "entailment": 21,
+              "neutral": 15,
+              "contradiction": 24,
+              "excluded": 0
+            },
+            "contradiction": {
+              "entailment": 16,
+              "neutral": 11,
+              "contradiction": 33,
+              "excluded": 0
+            }
+          },
+          "complete_groups": 1,
+          "total_groups": 60
+        },
+        "assin2": {
+          "rows": 120,
+          "correct": 115,
+          "excluded": 0,
+          "confusion": {
+            "entailment": {
+              "entailment": 60,
+              "non_entailment": 0,
+              "excluded": 0
+            },
+            "non_entailment": {
+              "entailment": 5,
+              "non_entailment": 55,
+              "excluded": 0
+            }
+          },
+          "complete_groups": 0,
+          "total_groups": 0
+        }
+      },
+      "legacy": {
+        "snli": {
+          "rows": 180,
+          "correct": 78,
+          "excluded": 0,
+          "confusion": {
+            "entailment": {
+              "entailment": 30,
+              "neutral": 11,
+              "contradiction": 19,
+              "excluded": 0
+            },
+            "neutral": {
+              "entailment": 21,
+              "neutral": 15,
+              "contradiction": 24,
+              "excluded": 0
+            },
+            "contradiction": {
+              "entailment": 16,
+              "neutral": 11,
+              "contradiction": 33,
+              "excluded": 0
+            }
+          },
+          "complete_groups": 1,
+          "total_groups": 60
+        },
+        "assin2": {
+          "rows": 120,
+          "correct": 115,
+          "excluded": 0,
+          "confusion": {
+            "entailment": {
+              "entailment": 60,
+              "non_entailment": 0,
+              "excluded": 0
+            },
+            "non_entailment": {
+              "entailment": 5,
+              "non_entailment": 55,
+              "excluded": 0
+            }
+          },
+          "complete_groups": 0,
+          "total_groups": 0
+        }
+      }
+    }
+  },
+  "parity": {
+    "usable": 300,
+    "excluded": 0,
+    "max_probability_delta": 6.560062608684802e-07,
+    "factual_argmax_changes": 0
+  },
+  "limitations": [
+    "Fit-only deterministic balanced samples: 60 SNLI three-way groups, 60 positive and 60 negative ASSIN2 pairs. No selection/holdout predictions; no weights trained.",
+    "ASSIN2 non-entailment is not a neutral/contradiction annotation.",
+    "Research optimized binary, not release LTO or HTTP. Timing is per pair; uncached encoding includes two encodes, warm pair includes lookup and relation. No server RSS claim.",
+    "OS peak sampled during child lifetime; raw probabilities/text not exported. No independent exclusion or publisher training approval; no qualification."
+  ]
+}

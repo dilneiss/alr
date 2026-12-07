@@ -1,0 +1,655 @@
+{
+  "development_only": true,
+  "formal_qualification": false,
+  "diagnostic_only": true,
+  "input_modified": true,
+  "control_sha256": "8b1361f3daf75c099288c531dda88b1f572d6b45e2cf266a2459a37fefdb5c74",
+  "executable_sha256": "cac22a0ff14b71e8c26ab09123a7603ab5b1f7ea55f9b8f3e2b55936b49469f7",
+  "candidate_sha256": "5dd2ca84c7b233aa6578b025c9259869f7e79391ce3236106a07fc9e56e261c8",
+  "questions": 48,
+  "baseline_correct": 22,
+  "diagnostic_correct": 25,
+  "observations": [
+    {
+      "id": "v99_vendor_000/route",
+      "question_id": "route",
+      "before": null,
+      "after": "reject_vendor",
+      "gold": "manual_security_review",
+      "removed_policy_ids": [
+        "ev_dpa",
+        "ev_policy"
+      ],
+      "before_correct": false,
+      "after_correct": false,
+      "strategy": "dynamic_choice_lexical"
+    },
+    {
+      "id": "v99_vendor_001/route",
+      "question_id": "route",
+      "before": "reject_vendor",
+      "after": "reject_vendor",
+      "gold": "reject_vendor",
+      "removed_policy_ids": [
+        "ev_dpa",
+        "ev_policy"
+      ],
+      "before_correct": true,
+      "after_correct": true,
+      "strategy": "dynamic_choice_lexical"
+    },
+    {
+      "id": "v99_vendor_002/route",
+      "question_id": "route",
+      "before": "reject_vendor",
+      "after": "reject_vendor",
+      "gold": "approve_vendor",
+      "removed_policy_ids": [
+        "ev_dpa",
+        "ev_policy"
+      ],
+      "before_correct": false,
+      "after_correct": false,
+      "strategy": "dynamic_choice_lexical"
+    },
+    {
+      "id": "v99_vendor_003/route",
+      "question_id": "route",
+      "before": "manual_security_review",
+      "after": "reject_vendor",
+      "gold": "manual_security_review",
+      "removed_policy_ids": [
+        "ev_dpa",
+        "ev_policy"
+      ],
+      "before_correct": true,
+      "after_correct": false,
+      "strategy": "dynamic_choice_lexical"
+    },
+    {
+      "id": "v99_vendor_004/route",
+      "question_id": "route",
+      "before": null,
+      "after": "reject_vendor",
+      "gold": "approve_vendor",
+      "removed_policy_ids": [
+        "ev_dpa",
+        "ev_policy"
+      ],
+      "before_correct": false,
+      "after_correct": false,
+      "strategy": "dynamic_choice_lexical"
+    },
+    {
+      "id": "v99_vendor_005/route",
+      "question_id": "route",
+      "before": "reject_vendor",
+      "after": "reject_vendor",
+      "gold": "reject_vendor",
+      "removed_policy_ids": [
+        "ev_dpa",
+        "ev_policy"
+      ],
+      "before_correct": true,
+      "after_correct": true,
+      "strategy": "dynamic_choice_lexical"
+    },
+    {
+      "id": "v99_vendor_006/route",
+      "question_id": "route",
+      "before": null,
+      "after": "reject_vendor",
+      "gold": "manual_security_review",
+      "removed_policy_ids": [
+        "ev_dpa",
+        "ev_policy"
+      ],
+      "before_correct": false,
+      "after_correct": false,
+      "strategy": "dynamic_choice_lexical"
+    },
+    {
+      "id": "v99_vendor_007/route",
+      "question_id": "route",
+      "before": "manual_security_review",
+      "after": "reject_vendor",
+      "gold": "manual_security_review",
+      "removed_policy_ids": [
+        "ev_dpa",
+        "ev_policy"
+      ],
+      "before_correct": true,
+      "after_correct": false,
+      "strategy": "dynamic_choice_lexical"
+    },
+    {
+      "id": "v99_vendor_008/route",
+      "question_id": "route",
+      "before": null,
+      "after": "reject_vendor",
+      "gold": "approve_vendor",
+      "removed_policy_ids": [
+        "ev_dpa",
+        "ev_policy"
+      ],
+      "before_correct": false,
+      "after_correct": false,
+      "strategy": "dynamic_choice_lexical"
+    },
+    {
+      "id": "v99_vendor_009/route",
+      "question_id": "route",
+      "before": "reject_vendor",
+      "after": "reject_vendor",
+      "gold": "reject_vendor",
+      "removed_policy_ids": [
+        "ev_dpa",
+        "ev_policy"
+      ],
+      "before_correct": true,
+      "after_correct": true,
+      "strategy": "dynamic_choice_lexical"
+    },
+    {
+      "id": "v99_vendor_010/route",
+      "question_id": "route",
+      "before": null,
+      "after": "reject_vendor",
+      "gold": "approve_vendor",
+      "removed_policy_ids": [
+        "ev_dpa",
+        "ev_policy"
+      ],
+      "before_correct": false,
+      "after_correct": false,
+      "strategy": "dynamic_choice_lexical"
+    },
+    {
+      "id": "v99_vendor_011/route",
+      "question_id": "route",
+      "before": "manual_security_review",
+      "after": "reject_vendor",
+      "gold": "manual_security_review",
+      "removed_policy_ids": [
+        "ev_dpa",
+        "ev_policy"
+      ],
+      "before_correct": true,
+      "after_correct": false,
+      "strategy": "dynamic_choice_lexical"
+    },
+    {
+      "id": "v99_refund_000/queue",
+      "question_id": "queue",
+      "before": "duplicate_refund",
+      "after": "cancel_transfer",
+      "gold": "duplicate_refund",
+      "removed_policy_ids": [
+        "ev_policy"
+      ],
+      "before_correct": true,
+      "after_correct": false,
+      "strategy": "dynamic_choice_lexical"
+    },
+    {
+      "id": "v99_refund_001/queue",
+      "question_id": "queue",
+      "before": "duplicate_refund",
+      "after": "duplicate_refund",
+      "gold": "explain_charge",
+      "removed_policy_ids": [
+        "ev_policy"
+      ],
+      "before_correct": false,
+      "after_correct": false,
+      "strategy": "semantic_v95_choice"
+    },
+    {
+      "id": "v99_refund_002/queue",
+      "question_id": "queue",
+      "before": "duplicate_refund",
+      "after": "duplicate_refund",
+      "gold": "duplicate_refund",
+      "removed_policy_ids": [
+        "ev_policy"
+      ],
+      "before_correct": true,
+      "after_correct": true,
+      "strategy": "semantic_v95_choice"
+    },
+    {
+      "id": "v99_refund_003/queue",
+      "question_id": "queue",
+      "before": "duplicate_refund",
+      "after": "explain_charge",
+      "gold": "explain_charge",
+      "removed_policy_ids": [
+        "ev_policy"
+      ],
+      "before_correct": false,
+      "after_correct": true,
+      "strategy": "dynamic_choice_lexical"
+    },
+    {
+      "id": "v99_refund_004/queue",
+      "question_id": "queue",
+      "before": "duplicate_refund",
+      "after": "explain_charge",
+      "gold": "duplicate_refund",
+      "removed_policy_ids": [
+        "ev_policy"
+      ],
+      "before_correct": true,
+      "after_correct": false,
+      "strategy": "dynamic_choice_lexical"
+    },
+    {
+      "id": "v99_refund_005/queue",
+      "question_id": "queue",
+      "before": "duplicate_refund",
+      "after": "cancel_transfer",
+      "gold": "cancel_transfer",
+      "removed_policy_ids": [
+        "ev_policy"
+      ],
+      "before_correct": false,
+      "after_correct": true,
+      "strategy": "semantic_v95_choice"
+    },
+    {
+      "id": "v99_refund_006/queue",
+      "question_id": "queue",
+      "before": "duplicate_refund",
+      "after": "explain_charge",
+      "gold": "duplicate_refund",
+      "removed_policy_ids": [
+        "ev_policy"
+      ],
+      "before_correct": true,
+      "after_correct": false,
+      "strategy": "dynamic_choice_lexical"
+    },
+    {
+      "id": "v99_refund_007/queue",
+      "question_id": "queue",
+      "before": "duplicate_refund",
+      "after": "explain_charge",
+      "gold": "explain_charge",
+      "removed_policy_ids": [
+        "ev_policy"
+      ],
+      "before_correct": false,
+      "after_correct": true,
+      "strategy": "dynamic_choice_lexical"
+    },
+    {
+      "id": "v99_refund_008/queue",
+      "question_id": "queue",
+      "before": "duplicate_refund",
+      "after": "explain_charge",
+      "gold": "duplicate_refund",
+      "removed_policy_ids": [
+        "ev_policy"
+      ],
+      "before_correct": true,
+      "after_correct": false,
+      "strategy": "dynamic_choice_lexical"
+    },
+    {
+      "id": "v99_refund_009/queue",
+      "question_id": "queue",
+      "before": "duplicate_refund",
+      "after": "explain_charge",
+      "gold": "explain_charge",
+      "removed_policy_ids": [
+        "ev_policy"
+      ],
+      "before_correct": false,
+      "after_correct": true,
+      "strategy": "dynamic_choice_lexical"
+    },
+    {
+      "id": "v99_refund_010/queue",
+      "question_id": "queue",
+      "before": "duplicate_refund",
+      "after": "cancel_transfer",
+      "gold": "duplicate_refund",
+      "removed_policy_ids": [
+        "ev_policy"
+      ],
+      "before_correct": true,
+      "after_correct": false,
+      "strategy": "dynamic_choice_lexical"
+    },
+    {
+      "id": "v99_refund_011/queue",
+      "question_id": "queue",
+      "before": "duplicate_refund",
+      "after": "explain_charge",
+      "gold": "explain_charge",
+      "removed_policy_ids": [
+        "ev_policy"
+      ],
+      "before_correct": false,
+      "after_correct": true,
+      "strategy": "dynamic_choice_lexical"
+    },
+    {
+      "id": "v99_pix_000/fila",
+      "question_id": "fila",
+      "before": "triagem_fraude",
+      "after": "triagem_fraude",
+      "gold": "triagem_fraude",
+      "removed_policy_ids": [
+        "ev_policy"
+      ],
+      "before_correct": true,
+      "after_correct": true,
+      "strategy": "dynamic_choice_lexical"
+    },
+    {
+      "id": "v99_pix_001/fila",
+      "question_id": "fila",
+      "before": null,
+      "after": "liberacao_padrao",
+      "gold": "liberacao_padrao",
+      "removed_policy_ids": [
+        "ev_policy"
+      ],
+      "before_correct": false,
+      "after_correct": true,
+      "strategy": "dynamic_choice_lexical"
+    },
+    {
+      "id": "v99_pix_002/fila",
+      "question_id": "fila",
+      "before": null,
+      "after": "liberacao_padrao",
+      "gold": "liberacao_padrao",
+      "removed_policy_ids": [
+        "ev_policy"
+      ],
+      "before_correct": false,
+      "after_correct": true,
+      "strategy": "dynamic_choice_lexical"
+    },
+    {
+      "id": "v99_pix_003/fila",
+      "question_id": "fila",
+      "before": "triagem_fraude",
+      "after": "triagem_fraude",
+      "gold": "triagem_fraude",
+      "removed_policy_ids": [
+        "ev_policy"
+      ],
+      "before_correct": true,
+      "after_correct": true,
+      "strategy": "dynamic_choice_lexical"
+    },
+    {
+      "id": "v99_pix_004/fila",
+      "question_id": "fila",
+      "before": "triagem_fraude",
+      "after": null,
+      "gold": "revisao_manual",
+      "removed_policy_ids": [
+        "ev_policy"
+      ],
+      "before_correct": false,
+      "after_correct": false,
+      "strategy": "dynamic_choice_lexical"
+    },
+    {
+      "id": "v99_pix_005/fila",
+      "question_id": "fila",
+      "before": null,
+      "after": "liberacao_padrao",
+      "gold": "liberacao_padrao",
+      "removed_policy_ids": [
+        "ev_policy"
+      ],
+      "before_correct": false,
+      "after_correct": true,
+      "strategy": "dynamic_choice_lexical"
+    },
+    {
+      "id": "v99_pix_006/fila",
+      "question_id": "fila",
+      "before": "triagem_fraude",
+      "after": "triagem_fraude",
+      "gold": "triagem_fraude",
+      "removed_policy_ids": [
+        "ev_policy"
+      ],
+      "before_correct": true,
+      "after_correct": true,
+      "strategy": "dynamic_choice_lexical"
+    },
+    {
+      "id": "v99_pix_007/fila",
+      "question_id": "fila",
+      "before": null,
+      "after": "liberacao_padrao",
+      "gold": "liberacao_padrao",
+      "removed_policy_ids": [
+        "ev_policy"
+      ],
+      "before_correct": false,
+      "after_correct": true,
+      "strategy": "dynamic_choice_lexical"
+    },
+    {
+      "id": "v99_pix_008/fila",
+      "question_id": "fila",
+      "before": "triagem_fraude",
+      "after": null,
+      "gold": "revisao_manual",
+      "removed_policy_ids": [
+        "ev_policy"
+      ],
+      "before_correct": false,
+      "after_correct": false,
+      "strategy": "dynamic_choice_lexical"
+    },
+    {
+      "id": "v99_pix_009/fila",
+      "question_id": "fila",
+      "before": "triagem_fraude",
+      "after": "triagem_fraude",
+      "gold": "triagem_fraude",
+      "removed_policy_ids": [
+        "ev_policy"
+      ],
+      "before_correct": true,
+      "after_correct": true,
+      "strategy": "dynamic_choice_lexical"
+    },
+    {
+      "id": "v99_pix_010/fila",
+      "question_id": "fila",
+      "before": null,
+      "after": "liberacao_padrao",
+      "gold": "liberacao_padrao",
+      "removed_policy_ids": [
+        "ev_policy"
+      ],
+      "before_correct": false,
+      "after_correct": true,
+      "strategy": "dynamic_choice_lexical"
+    },
+    {
+      "id": "v99_pix_011/fila",
+      "question_id": "fila",
+      "before": null,
+      "after": "liberacao_padrao",
+      "gold": "liberacao_padrao",
+      "removed_policy_ids": [
+        "ev_policy"
+      ],
+      "before_correct": false,
+      "after_correct": true,
+      "strategy": "dynamic_choice_lexical"
+    },
+    {
+      "id": "v99_contract_000/workflow",
+      "question_id": "workflow",
+      "before": "legal_reconciliation",
+      "after": "standard_renewal",
+      "gold": "standard_renewal",
+      "removed_policy_ids": [
+        "ev_policy"
+      ],
+      "before_correct": false,
+      "after_correct": true,
+      "strategy": "dynamic_choice_lexical"
+    },
+    {
+      "id": "v99_contract_001/workflow",
+      "question_id": "workflow",
+      "before": "legal_reconciliation",
+      "after": "standard_renewal",
+      "gold": "legal_reconciliation",
+      "removed_policy_ids": [
+        "ev_policy"
+      ],
+      "before_correct": true,
+      "after_correct": false,
+      "strategy": "dynamic_choice_lexical"
+    },
+    {
+      "id": "v99_contract_002/workflow",
+      "question_id": "workflow",
+      "before": "legal_reconciliation",
+      "after": "standard_renewal",
+      "gold": "standard_renewal",
+      "removed_policy_ids": [
+        "ev_policy"
+      ],
+      "before_correct": false,
+      "after_correct": true,
+      "strategy": "dynamic_choice_lexical"
+    },
+    {
+      "id": "v99_contract_003/workflow",
+      "question_id": "workflow",
+      "before": "legal_reconciliation",
+      "after": "standard_renewal",
+      "gold": "legal_reconciliation",
+      "removed_policy_ids": [
+        "ev_policy"
+      ],
+      "before_correct": true,
+      "after_correct": false,
+      "strategy": "dynamic_choice_lexical"
+    },
+    {
+      "id": "v99_contract_004/workflow",
+      "question_id": "workflow",
+      "before": "legal_reconciliation",
+      "after": "standard_renewal",
+      "gold": "standard_renewal",
+      "removed_policy_ids": [
+        "ev_policy"
+      ],
+      "before_correct": false,
+      "after_correct": true,
+      "strategy": "dynamic_choice_lexical"
+    },
+    {
+      "id": "v99_contract_005/workflow",
+      "question_id": "workflow",
+      "before": "legal_reconciliation",
+      "after": "standard_renewal",
+      "gold": "legal_reconciliation",
+      "removed_policy_ids": [
+        "ev_policy"
+      ],
+      "before_correct": true,
+      "after_correct": false,
+      "strategy": "dynamic_choice_lexical"
+    },
+    {
+      "id": "v99_contract_006/workflow",
+      "question_id": "workflow",
+      "before": "legal_reconciliation",
+      "after": "standard_renewal",
+      "gold": "standard_renewal",
+      "removed_policy_ids": [
+        "ev_policy"
+      ],
+      "before_correct": false,
+      "after_correct": true,
+      "strategy": "dynamic_choice_lexical"
+    },
+    {
+      "id": "v99_contract_007/workflow",
+      "question_id": "workflow",
+      "before": "legal_reconciliation",
+      "after": "standard_renewal",
+      "gold": "legal_reconciliation",
+      "removed_policy_ids": [
+        "ev_policy"
+      ],
+      "before_correct": true,
+      "after_correct": false,
+      "strategy": "dynamic_choice_lexical"
+    },
+    {
+      "id": "v99_contract_008/workflow",
+      "question_id": "workflow",
+      "before": "legal_reconciliation",
+      "after": "standard_renewal",
+      "gold": "standard_renewal",
+      "removed_policy_ids": [
+        "ev_policy"
+      ],
+      "before_correct": false,
+      "after_correct": true,
+      "strategy": "dynamic_choice_lexical"
+    },
+    {
+      "id": "v99_contract_009/workflow",
+      "question_id": "workflow",
+      "before": "legal_reconciliation",
+      "after": "standard_renewal",
+      "gold": "legal_reconciliation",
+      "removed_policy_ids": [
+        "ev_policy"
+      ],
+      "before_correct": true,
+      "after_correct": false,
+      "strategy": "dynamic_choice_lexical"
+    },
+    {
+      "id": "v99_contract_010/workflow",
+      "question_id": "workflow",
+      "before": "legal_reconciliation",
+      "after": "standard_renewal",
+      "gold": "standard_renewal",
+      "removed_policy_ids": [
+        "ev_policy"
+      ],
+      "before_correct": false,
+      "after_correct": true,
+      "strategy": "dynamic_choice_lexical"
+    },
+    {
+      "id": "v99_contract_011/workflow",
+      "question_id": "workflow",
+      "before": "legal_reconciliation",
+      "after": "standard_renewal",
+      "gold": "legal_reconciliation",
+      "removed_policy_ids": [
+        "ev_policy"
+      ],
+      "before_correct": true,
+      "after_correct": false,
+      "strategy": "dynamic_choice_lexical"
+    }
+  ],
+  "limitations": [
+    "Policy records removed from temporary requests; not equivalent to the registered evaluation.",
+    "No production routing or trust changes.",
+    "Single-question batch change is confounded with policy removal."
+  ]
+}

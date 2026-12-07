@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "development_only": true,
+  "formal_qualification": false,
+  "base_sha256": "5dd2ca84c7b233aa6578b025c9259869f7e79391ce3236106a07fc9e56e261c8",
+  "donor_sha256": "b27c3005e32b4b22ee2c25a42eabf1ab552efd6e384eb3e11654e4fc532a9a09",
+  "candidate_sha256": "00d3cf9f51811ebe4811445cb483743d29f81c523ab695d69f3c8945fb485768",
+  "artifact": "data/models/v9_9_3/v99_3_factual_specialist_seed104.alrsr1",
+  "base_bytes": 9670857,
+  "artifact_bytes": 9811639,
+  "container_version": 2,
+  "legacy_section_rejection_marker": true,
+  "legacy_weights_and_operating_points_preserved": true
+}

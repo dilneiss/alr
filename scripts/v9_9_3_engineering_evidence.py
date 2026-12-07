@@ -13,27 +13,21 @@ the acceptance verifier fails closed on it.
 from __future__ import annotations
 
 import hashlib
+import argparse
 import json
 import os
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
+
+from verify_v9_9_3_acceptance import COMMAND_RULES, source_snapshot
 
 ROOT = Path(__file__).resolve().parent.parent
 AUDIT = ROOT / "data/audit/v9/v9.9.3"
 LOGS = AUDIT / "logs"
 AMBIENT_CREDENTIALS = ("ALR_PLAYGROUND_PASSWORD", "ALR_API_KEY")
-COMMANDS = {
-    "fmt": ["cargo", "fmt", "--all", "--", "--check"],
-    "clippy": ["cargo", "clippy", "--workspace", "--all-targets", "--all-features",
-               "--locked", "--", "-D", "warnings"],
-    "tests": ["cargo", "test", "--workspace", "--locked", "--no-fail-fast"],
-    "minimal_profile": ["cargo", "check", "-p", "alr-cli", "--bin", "alr",
-                        "--no-default-features", "--locked"],
-    "cpu_only": ["cargo", "tree", "-p", "alr-cli", "--no-default-features", "-e",
-                 "normal", "--locked"],
-    "regression": ["cargo", "test", "--workspace", "--locked", "--no-fail-fast"],
-}
+COMMANDS = COMMAND_RULES
 
 
 def sha256_file(path: Path) -> str:
@@ -44,17 +38,19 @@ def sha256_file(path: Path) -> str:
     return h.hexdigest()
 
 
-def run(name: str, command: list[str]) -> dict:
+def run(name: str, command: list[str], logs: Path, snapshot: str) -> dict:
+    if source_snapshot(ROOT) != snapshot:
+        raise RuntimeError("source snapshot changed before engineering check")
     env = {key: value for key, value in os.environ.items()
            if key not in AMBIENT_CREDENTIALS}
     proc = subprocess.run(command, cwd=ROOT, capture_output=True, text=True,
                           encoding="utf-8", errors="replace", env=env)
-    LOGS.mkdir(parents=True, exist_ok=True)
-    log = LOGS / f"engineering-{name}.log"
-    log.write_text(
-        f"$ {' '.join(command)}\nexit_code={proc.returncode}\n\n{proc.stdout}{proc.stderr}",
-        encoding="utf-8",
-    )
+    log = logs / f"engineering-{name}.log"
+    with log.open("x", encoding="utf-8") as stream:
+        stream.write(f"$ {' '.join(command)}\nexit_code={proc.returncode}\n"
+                     f"source_snapshot_sha256={snapshot}\n\n{proc.stdout}{proc.stderr}")
+    if source_snapshot(ROOT) != snapshot:
+        raise RuntimeError("source snapshot changed during engineering check; logs retained, no repin")
     print(f"{name}: exit {proc.returncode} -> {log.relative_to(ROOT).as_posix()}")
     return {
         "command": command,
@@ -63,24 +59,38 @@ def run(name: str, command: list[str]) -> dict:
     }
 
 
-def main() -> int:
-    regression_path = AUDIT / "regression.json"
-    if not regression_path.is_file():
-        print("ERROR: regression.json envelope is missing; run v9_9_3_build_evidence.py first",
+def main(evidence_dir: Path | None = None) -> int:
+    audit = AUDIT if evidence_dir is None else evidence_dir.resolve()
+    if not audit.resolve().is_relative_to(ROOT.resolve()):
+        raise ValueError("evidence directory must be inside the repository")
+    log_root = LOGS if evidence_dir is None else audit / "logs"
+    regression_path = audit / "regression.json"
+    baseline_path = audit / "baseline.json"
+    if not regression_path.is_file() or not baseline_path.is_file():
+        print("ERROR: evidence envelope is missing; run v9_9_3_build_evidence.py first",
               file=sys.stderr)
         return 1
-    # A single recorder owns the logs: stale files from an interrupted run must
-    # not be mistaken for this run's output.
-    for stale in LOGS.glob("engineering-*.log"):
-        stale.unlink()
+    snapshot = source_snapshot(ROOT)
+    baseline_pin = sha256_file(baseline_path)
+    regression_pin = sha256_file(regression_path)
+    baseline = json.loads(baseline_path.read_text(encoding="utf-8"))
     regression = json.loads(regression_path.read_text(encoding="utf-8"))
-    regression["engineering_checks"] = {name: run(name, command)
+    if (baseline.get("source_snapshot", {}).get("sha256") != snapshot
+            or baseline.get("inventory", {}).get("regression.json") != regression_pin
+            or regression.get("provenance") != baseline.get("artifacts")):
+        print("ERROR: stale or inconsistent evidence envelope; rebuild evidence before recording", file=sys.stderr)
+        return 1
+    log_root.mkdir(parents=True, exist_ok=True)
+    logs = Path(tempfile.mkdtemp(prefix="engineering-run-", dir=log_root))
+    regression["engineering_checks"] = {name: run(name, command, logs, snapshot)
                                         for name, command in COMMANDS.items()}
+    if (source_snapshot(ROOT) != snapshot or sha256_file(baseline_path) != baseline_pin
+            or sha256_file(regression_path) != regression_pin):
+        print("ERROR: evidence or source changed; logs retained without repinning", file=sys.stderr)
+        return 1
     regression_path.write_text(json.dumps(regression, indent=1) + "\n", encoding="utf-8")
 
     # The recorded evidence inventory must reference the log-bearing document.
-    baseline_path = AUDIT / "baseline.json"
-    baseline = json.loads(baseline_path.read_text(encoding="utf-8"))
     baseline["inventory"]["regression.json"] = sha256_file(regression_path)
     baseline_path.write_text(json.dumps(baseline, indent=1) + "\n", encoding="utf-8")
 
@@ -93,5 +103,11 @@ def main() -> int:
     return 0
 
 
+def cli() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--evidence-dir", type=Path)
+    return main(parser.parse_args().evidence_dir)
+
+
 if __name__ == "__main__":
-    raise SystemExit(main())
+    raise SystemExit(cli())

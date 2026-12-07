@@ -95,8 +95,19 @@ impl DecoupledChoicePolicyV94 {
         if !self.rerank_rel_weight.is_finite() {
             bail!("V9.4 DecoupledChoicePolicyV94 non-finite rerank_rel_weight");
         }
+        if self
+            .router_weights
+            .iter()
+            .chain(&self.router_bias)
+            .chain(&self.router_means)
+            .chain(&self.router_stds)
+            .any(|v| !v.is_finite())
+        {
+            bail!("V9.4 DecoupledChoicePolicyV94 non-finite router parameter");
+        }
         for h in &self.heads {
             if h.weights.len() != NUM_CHOICE_REGIME_FEATURES
+                || h.weights.iter().any(|v| !v.is_finite())
                 || !h.bias.is_finite()
                 || !h.platt_a.is_finite()
                 || !h.platt_b.is_finite()

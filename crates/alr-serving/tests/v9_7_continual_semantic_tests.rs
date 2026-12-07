@@ -701,8 +701,16 @@ async fn continual_semantic_rest_mcp_governance_restart_and_safety() {
     .await;
     assert_eq!(st_neg, StatusCode::OK, "neg guard: {res_neg}");
     assert_eq!(res_neg["abstained"], true);
+    assert!(res_neg["continual_adapter_id"].is_null());
     assert_eq!(res_neg["reason"], "command_negation_guard");
     assert_eq!(res_neg["action_authorized"], false);
+    // The original command-negation guard must still hold on a bound set.
+    let (status, bound_neg) = call_app(state.clone(), "POST", "/v1/dynamic/choice", Some(READER_KEY), Some(json!({"domain":"banking","state":"please do not freeze my stolen credit card","criteria":cands}))).await;
+    assert_eq!(status, StatusCode::OK, "{bound_neg}");
+    assert_eq!(bound_neg["continual_adapter_id"], adapter_id);
+    assert_eq!(bound_neg["abstained"], true);
+    assert_eq!(bound_neg["reason"], "command_negation_guard");
+    assert_eq!(bound_neg["action_authorized"], false);
 
     // Drop and recreate full AppState to prove persistence across process restart!
     drop(state);

@@ -1,0 +1,198 @@
+{
+  "development_only": true,
+  "formal_qualification": false,
+  "promotion_eligible": false,
+  "training_performed": false,
+  "source_snapshot_sha256": "6cae567730cf3b2cd54c104d8a0002f0354f65e400500f54b6186be8af4d7f17",
+  "base_sha256": "5dd2ca84c7b233aa6578b025c9259869f7e79391ce3236106a07fc9e56e261c8",
+  "binary_sha256": {
+    "baseline": "75402919a35486397932a284c5e647fd99a095a470fb1f848c69ded64fdde8a5"
+  },
+  "binary_source": {
+    "baseline": "6cae567730cf3b2cd54c104d8a0002f0354f65e400500f54b6186be8af4d7f17"
+  },
+  "script_sha256": "cee5073af14201aa56406b2353ea14b83b226e7b321444b242763bf4371b2785",
+  "input_sha256": "ce997adb82d9de50faf8cd9ca6fceee3bf74e66b432395f9ff61833a732a98a1",
+  "corpus_pins": {
+    "c64_audit": "6d7fd8ac9c3f8deb0f4f7f30e426902a1b3f945c72d3af9cff710919bce804c7",
+    "c64_protocol": "d63a74f76e6baa5874e69b3103137e6e17e13242bde2b7b4ea728512406ece1a",
+    "snli_payload": "66cdb6aec1c734e1fa6d0326e28bb110fd054bde6ca55a37c271c34c95dff1db",
+    "c60_audit": "ecc451bdc5ee94b134c59ae853e8d15186f4fb27c867a28057574c368c6d908a",
+    "assin2_payload": "c9afc82807280452b03c15954eb657d2a8b8c8c1554dade3553abde3c962dc08"
+  },
+  "rounds": 1,
+  "modes": {
+    "f32": {
+      "runs": {
+        "baseline": [
+          {
+            "output_sha256": "acac2dd48bc1a5eacd7a67478eb6a93db247935d6f73fa5d2050d080e05fcaa7",
+            "profile": {
+              "bigru_ffn_ns": 1385880000,
+              "cache_hits": 0,
+              "cross_calls": 0,
+              "emb_conv_ns": 60702600,
+              "encode_calls": 600,
+              "esim_cross_ns": 0,
+              "ffn_gelu_ns": 227582700,
+              "ffn_input_ns": 208478000,
+              "ffn_ns": 748675300,
+              "ffn_output_ns": 183608400,
+              "ffn_residual_ns": 14272100,
+              "gate_score_ns": 0,
+              "gelu_distribution": {
+                "magnitude": [
+                  0,
+                  2419512,
+                  3212616,
+                  2659560,
+                  1109102,
+                  201936,
+                  16711,
+                  4245,
+                  3181,
+                  1809
+                ],
+                "negative_saturated": 3198,
+                "nonfinite": 0,
+                "positive_saturated": 6037,
+                "saturation_mismatches": 0,
+                "total": 9628672
+              },
+              "gru_input_ns": 221501200,
+              "gru_projection_ns": 90928000,
+              "gru_recurrent_ns": 323313300,
+              "maxsim_ns": 0,
+              "pool_proj_ns": 70183900,
+              "tokenize_ns": 9007700
+            },
+            "stage_fraction": {
+              "tokenize_ns": 0.005903691385003102,
+              "emb_conv_ns": 0.03978478597947193,
+              "bigru_ffn_ns": 0.9083126454753265,
+              "pool_proj_ns": 0.04599887716019841
+            },
+            "uncached_encode_pair": {
+              "mean_us": 5090.917333333331,
+              "p50_us": 4698.400000000001,
+              "p95_us": 8974.0,
+              "p99_us": 11117.800000000001,
+              "samples": 300
+            },
+            "preencoded_relation": {
+              "mean_us": 191.35666666666674,
+              "p50_us": 167.5,
+              "p95_us": 344.9,
+              "p99_us": 489.5,
+              "samples": 300
+            },
+            "immediate_repeat_pair": {
+              "mean_us": 155.96100000000007,
+              "p50_us": 129.0,
+              "p95_us": 323.7,
+              "p99_us": 480.79999999999995,
+              "samples": 300
+            },
+            "cache": {
+              "entries": 446,
+              "hits": 754,
+              "misses": 446
+            },
+            "dequant_matrix_bytes": 5357568,
+            "peak_working_set_bytes": 48570368
+          }
+        ]
+      },
+      "comparison": null
+    },
+    "int8": {
+      "runs": {
+        "baseline": [
+          {
+            "output_sha256": "5cb8ffaeada76625b01668ec6cb132cfabd8665b161369c272ce8cecf88a5a93",
+            "profile": {
+              "bigru_ffn_ns": 1611529700,
+              "cache_hits": 0,
+              "cross_calls": 0,
+              "emb_conv_ns": 60469700,
+              "encode_calls": 600,
+              "esim_cross_ns": 0,
+              "ffn_gelu_ns": 226198100,
+              "ffn_input_ns": 243792100,
+              "ffn_ns": 832917600,
+              "ffn_output_ns": 242892700,
+              "ffn_residual_ns": 13444800,
+              "gate_score_ns": 0,
+              "gelu_distribution": {
+                "magnitude": [
+                  0,
+                  2419512,
+                  3212619,
+                  2659557,
+                  1109099,
+                  201939,
+                  16711,
+                  4245,
+                  3181,
+                  1809
+                ],
+                "negative_saturated": 3198,
+                "nonfinite": 0,
+                "positive_saturated": 6037,
+                "saturation_mismatches": 0,
+                "total": 9628672
+              },
+              "gru_input_ns": 279499800,
+              "gru_projection_ns": 113863300,
+              "gru_recurrent_ns": 383605900,
+              "maxsim_ns": 0,
+              "pool_proj_ns": 69727000,
+              "tokenize_ns": 6897100
+            },
+            "stage_fraction": {
+              "tokenize_ns": 0.003944302475632977,
+              "emb_conv_ns": 0.03458131496002427,
+              "bigru_ffn_ns": 0.9215990177416694,
+              "pool_proj_ns": 0.03987536482267338
+            },
+            "uncached_encode_pair": {
+              "mean_us": 5833.819000000003,
+              "p50_us": 5499.900000000001,
+              "p95_us": 8808.4,
+              "p99_us": 11704.5,
+              "samples": 300
+            },
+            "preencoded_relation": {
+              "mean_us": 195.10466666666667,
+              "p50_us": 160.4,
+              "p95_us": 390.6,
+              "p99_us": 569.4,
+              "samples": 300
+            },
+            "immediate_repeat_pair": {
+              "mean_us": 183.43,
+              "p50_us": 157.3,
+              "p95_us": 361.7,
+              "p99_us": 538.8,
+              "samples": 300
+            },
+            "cache": {
+              "entries": 446,
+              "hits": 754,
+              "misses": 446
+            },
+            "dequant_matrix_bytes": 0,
+            "peak_working_set_bytes": 43163648
+          }
+        ]
+      },
+      "comparison": null
+    }
+  },
+  "limitations": [
+    "Independent process per run, alternating order; optimized research profile, not release LTO or HTTP.",
+    "300 fixed development-fit pairs; no selection or holdout scored; no training.",
+    "Profiled uncached timing includes instrumentation overhead; memory is sampled process working set.",
+    "Exact parity on this host and inventory is not proof across all architectures or arbitrary inputs."
+  ]
+}

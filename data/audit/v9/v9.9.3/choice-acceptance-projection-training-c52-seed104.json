@@ -1,0 +1,112 @@
+{
+  "development_only": true,
+  "formal_qualification": false,
+  "promotion_eligible": false,
+  "source_snapshot_sha256": "47174a0a235b0245046010871ed2edc81e7d80180d6fdac38b722b10c46fe257",
+  "input_sha256": {
+    "base": "5dd2ca84c7b233aa6578b025c9259869f7e79391ce3236106a07fc9e56e261c8",
+    "bundle": "9d02ed93d044718a4237f2c6334bd09e3281dca6367208294d5bdde5f604d197",
+    "kit": "b4027eb38a398803311ffa483364b200b4f539bccb57ad7f13425df0e8cfd7bc"
+  },
+  "auxiliary_sha256": {
+    "v9_5_sp_vocab_24576.json": "dfcf769d885c6fd16530a471e7ab8006281a89826c487709ea6b0fb8dd9f3d1c",
+    "v9_5_e5_subword_init.npz": "3b8f8cd7c1278b8b75e03ee5ef1a199dda97c2462c5312fa0f96071ae4cb2dfb"
+  },
+  "probe_sha256": "db937d51445f0606830c9579f1fc2dc69c23461d886944a1d1c1fc37d29fe8ff",
+  "trainer_sha256": "e5e9b79735ab36d2d8d23bf760058b8b762870730a33a34a2befce4cdcb463cc",
+  "inventory_sha256": "47b8cc6921e9ea0363b56b1954b162285dbad2591a629263c06e8bad53489171",
+  "probe_inventory_sha256": "0ff0b3838452d6bf803858220e3862ddc10993e6d256245966b4379a254e610c",
+  "candidate_sha256": "fbf4dbc7942492d24f6d0f0d204b81a4104d5c1c8cd2544ac21ab7fbc248a658",
+  "steps": 400,
+  "seed": 104,
+  "baseline_replay": {
+    "rows": 1392,
+    "feature_max_abs_error": 3.552713678800501e-15,
+    "probability_max_abs_error": 3.3306690738754696e-16,
+    "winner_mismatches": 0,
+    "acceptance_mismatches": 0
+  },
+  "base_capture_sha256": "5947887112d384e20c85fc5aa30c8db0cba55d0e1cc54a172ea741afff7d428d",
+  "candidate_capture_sha256": "3e0050539e814d858e2e96dc5dd57172118a87e57670b9e0040f3cb6831c439b",
+  "before": {
+    "train:intent": {
+      "rows": 256,
+      "top1_correct": 252,
+      "accepted": 247,
+      "correct_accepted": 244
+    },
+    "train:kit": {
+      "rows": 295,
+      "top1_correct": 108,
+      "accepted": 30,
+      "correct_accepted": 17
+    },
+    "train:missing": {
+      "rows": 256,
+      "top1_correct": null,
+      "accepted": 68,
+      "correct_accepted": null
+    },
+    "holdout:intent": {
+      "rows": 256,
+      "top1_correct": 253,
+      "accepted": 247,
+      "correct_accepted": 246
+    },
+    "holdout:kit": {
+      "rows": 73,
+      "top1_correct": 31,
+      "accepted": 1,
+      "correct_accepted": 1
+    },
+    "holdout:missing": {
+      "rows": 256,
+      "top1_correct": null,
+      "accepted": 19,
+      "correct_accepted": null
+    }
+  },
+  "after_rust_quantized": {
+    "train:intent": {
+      "rows": 256,
+      "top1_correct": 256,
+      "accepted": 250,
+      "correct_accepted": 250
+    },
+    "train:kit": {
+      "rows": 295,
+      "top1_correct": 228,
+      "accepted": 21,
+      "correct_accepted": 18
+    },
+    "train:missing": {
+      "rows": 256,
+      "top1_correct": null,
+      "accepted": 15,
+      "correct_accepted": null
+    },
+    "holdout:intent": {
+      "rows": 256,
+      "top1_correct": 254,
+      "accepted": 247,
+      "correct_accepted": 246
+    },
+    "holdout:kit": {
+      "rows": 73,
+      "top1_correct": 33,
+      "accepted": 1,
+      "correct_accepted": 1
+    },
+    "holdout:missing": {
+      "rows": 256,
+      "top1_correct": null,
+      "accepted": 19,
+      "correct_accepted": null
+    }
+  },
+  "limitations": [
+    "Only the Torch projected-cosine delta is approximate during fitting; exact Rust captures are used for the baseline and final artifact.",
+    "Frozen pair floors cannot be repaired by the projection. Gold-removed intent rows are derived negatives, not independent OOD labels.",
+    "Class/family holdout is within legacy development data; no independent qualification."
+  ]
+}

@@ -176,6 +176,43 @@ const CORRECTION_MARKERS: &[&str] = &[
 
 const CONDITIONAL_PREFIXES: &[&str] = &["if ", "se ", "caso ", "unless ", "a menos que "];
 
+/// A normative rule describes what should happen under a condition, not an
+/// observation that the condition occurred. Require both a normative verb and
+/// a following conditional connective; a historical `when` alone is factual.
+pub(crate) fn has_normative_condition(text: &str) -> bool {
+    let tokens = tokens_of(text);
+    let mut normative = false;
+    for token in &tokens {
+        if matches!(
+            token.as_str(),
+            "require"
+                | "requires"
+                | "required"
+                | "must"
+                | "shall"
+                | "should"
+                | "exige"
+                | "exigem"
+                | "exigir"
+                | "deve"
+                | "devem"
+                | "devera"
+                | "determina"
+                | "determinam"
+        ) {
+            normative = true;
+        } else if normative
+            && matches!(
+                token.as_str(),
+                "if" | "unless" | "when" | "whenever" | "se" | "caso" | "quando"
+            )
+        {
+            return true;
+        }
+    }
+    false
+}
+
 /// Words that never identify what a proposition is about.
 const PROP_STOPWORDS: &[&str] = &[
     "was", "were", "is", "are", "did", "does", "do", "has", "have", "had", "will", "would", "can",
@@ -417,10 +454,12 @@ fn clause_facts(clause: &str) -> ClauseFacts {
     let conditional = CONDITIONAL_PREFIXES
         .iter()
         .any(|prefix| lowered.trim_start().starts_with(prefix));
-    let modality = if quoted {
-        "quoted"
-    } else if conditional {
+    let modality = if conditional {
         "conditional"
+    } else if has_normative_condition(clause) {
+        "normative_rule"
+    } else if quoted {
+        "quoted"
     } else {
         "asserted"
     };
@@ -486,7 +525,7 @@ fn detect_source(clause: &str) -> Option<String> {
 /// Split a state into clause-like units: sentence terminators, semicolons and
 /// explicit contrast connectors. Order is preserved because correction and
 /// temporal resolution depend on it.
-fn split_clauses(text: &str) -> Vec<String> {
+fn split_clauses(text: &str) -> Vec<(String, Option<String>)> {
     let mut sentences: Vec<String> = Vec::new();
     let mut current = String::new();
     let chars: Vec<char> = text.chars().collect();
@@ -523,19 +562,27 @@ fn split_clauses(text: &str) -> Vec<String> {
     let mut out = Vec::new();
     for sentence in sentences {
         let mut start = 0usize;
+        let mut antecedent: Option<String> = None;
         for (byte, word) in word_spans(&sentence) {
             let folded = canonical(&sentence[byte..byte + word]);
             if CONTRAST_CONNECTORS.contains(&folded.as_str()) && byte > start {
                 let head = sentence[start..byte].trim();
                 if !head.is_empty() {
-                    out.push(head.to_string());
+                    let subject = antecedent
+                        .as_deref()
+                        .and_then(|left| inherited_subject(left, head));
+                    out.push((head.to_string(), subject));
+                    antecedent = Some(head.to_string());
                 }
                 start = byte;
             }
         }
         let tail = sentence[start..].trim();
         if !tail.is_empty() {
-            out.push(tail.to_string());
+            let subject = antecedent
+                .as_deref()
+                .and_then(|left| inherited_subject(left, tail));
+            out.push((tail.to_string(), subject));
         }
     }
     out
@@ -561,8 +608,126 @@ fn word_spans(text: &str) -> Vec<(usize, usize)> {
     spans
 }
 
-fn match_clause(proposition: &[String], facts: &ClauseFacts) -> Option<EvidenceItem> {
-    if proposition.is_empty() || facts.modality == "conditional" {
+/// Resolve a narrow form of subject ellipsis: an explicitly coordinated
+/// negative auxiliary followed by a predicate, with a simple subject in the
+/// immediately preceding clause. Never cross a sentence or document boundary.
+/// The returned prefix is copied verbatim from the antecedent, not generated.
+pub(crate) fn inherited_subject(left: &str, right: &str) -> Option<String> {
+    let left = left.trim().trim_end_matches(',').trim();
+    let right = right.trim();
+    if left.contains(['"', '\u{201c}', '\u{201d}', ';', ':', ','])
+        || right.contains(['"', '\u{201c}', '\u{201d}', ':'])
+    {
+        return None;
+    }
+    let left_tokens = tokens_of(left);
+    let right_tokens = tokens_of(right);
+    let mut rhs = right_tokens.as_slice();
+    if rhs
+        .first()
+        .is_some_and(|t| matches!(t.as_str(), "but" | "and" | "mas" | "e"))
+    {
+        rhs = &rhs[1..];
+    }
+    let negative_aux = rhs.len() >= 3
+        && ((matches!(
+            rhs[0].as_str(),
+            "did" | "does" | "do" | "is" | "was" | "are" | "were" | "has" | "have" | "had"
+        ) && rhs[1] == "not")
+            || (matches!(rhs[0].as_str(), "is" | "was" | "are" | "were")
+                && rhs[1] == "no"
+                && rhs[2] == "longer")
+            || (rhs[0] == "nao"
+                && matches!(rhs[1].as_str(), "foi" | "esta" | "estava" | "tem" | "tinha")));
+    if !negative_aux
+        || left_tokens.iter().any(|t| {
+            matches!(
+                t.as_str(),
+                "if" | "unless"
+                    | "when"
+                    | "that"
+                    | "said"
+                    | "says"
+                    | "claimed"
+                    | "reported"
+                    | "might"
+                    | "could"
+                    | "would"
+                    | "maybe"
+                    | "se"
+                    | "caso"
+                    | "quando"
+                    | "que"
+                    | "disse"
+                    | "afirmou"
+                    | "talvez"
+                    | "poderia"
+                    | "and"
+                    | "or"
+                    | "but"
+                    | "e"
+                    | "ou"
+                    | "mas"
+            )
+        })
+        || has_normative_condition(left)
+    {
+        return None;
+    }
+    let verb = left_tokens.iter().position(|t| {
+        matches!(
+            t.as_str(),
+            "is" | "was"
+                | "are"
+                | "were"
+                | "has"
+                | "have"
+                | "had"
+                | "did"
+                | "foi"
+                | "esta"
+                | "estava"
+                | "tem"
+                | "tinha"
+        ) || (t.len() >= 4 && t.ends_with("ed"))
+    })?;
+    // A short determiner+noun phrase, or a named/code-qualified subject.
+    if !(1..=8).contains(&verb) {
+        return None;
+    }
+    let subject = &left_tokens[..verb];
+    let determined = matches!(subject[0].as_str(), "the" | "a" | "an" | "o" | "um" | "uma")
+        && subject.len() >= 2;
+    let identifier = subject.len() >= 2 && subject[1].chars().any(|c| c.is_ascii_digit());
+    if !determined && !identifier {
+        return None;
+    }
+    // Block prepositional phrases, embedded clauses, and coordinated subjects.
+    if subject
+        .iter()
+        .skip(1)
+        .any(|t| PROP_STOPWORDS.contains(&t.as_str()) || is_negation(t))
+    {
+        return None;
+    }
+    let spans = word_spans(left);
+    if spans.len() != left_tokens.len() {
+        return None;
+    }
+    let (start, len) = *spans.get(verb - 1)?;
+    Some(left[..start + len].to_string())
+}
+
+fn match_clause(
+    proposition: &[String],
+    facts: &ClauseFacts,
+    asks_rule: bool,
+    criterion_context: bool,
+) -> Option<EvidenceItem> {
+    if proposition.is_empty()
+        || facts.modality == "conditional"
+        || (facts.modality == "normative_rule" && !asks_rule && !criterion_context)
+    {
         return None;
     }
     let mut matched = Vec::new();
@@ -618,9 +783,13 @@ fn match_clause(proposition: &[String], facts: &ClauseFacts) -> Option<EvidenceI
     // anaphor. Without that, a clause covering "blocked" but not "card" could
     // invent a contradiction about a different object.
     let head_matched = hit.contains(&0);
-    let on_topic = coverage >= 0.75
-        || (head_matched && coverage >= 0.5 && polarity_marked)
-        || (coverage >= 0.5 && facts.has_anaphor && proposition.len() <= 2);
+    let on_topic = if facts.modality == "normative_rule" && !criterion_context {
+        coverage == 1.0
+    } else {
+        coverage >= 0.75
+            || (head_matched && coverage >= 0.5 && polarity_marked)
+            || (coverage >= 0.5 && facts.has_anaphor && proposition.len() <= 2)
+    };
     if !on_topic {
         return Some(item);
     }
@@ -651,20 +820,63 @@ fn temporal_rank_label(label: &str) -> u8 {
 /// Analyse a state against a proposition. Always returns evidence, even when it
 /// is insufficient: the caller decides how to report that.
 pub fn analyze(state: &str, proposition: &str) -> NoulEvidence {
+    analyze_for_purpose(state, proposition, false)
+}
+
+/// A policy can be relevant to an action criterion without establishing that
+/// its antecedent occurred. Keep this path separate from factual NOUL claims.
+pub(crate) fn analyze_criterion(state: &str, proposition: &str) -> NoulEvidence {
+    analyze_for_purpose(state, proposition, true)
+}
+
+fn analyze_for_purpose(state: &str, proposition: &str, criterion_context: bool) -> NoulEvidence {
+    let asks_rule = has_normative_condition(proposition);
     let proposition_tokens = proposition_tokens(proposition);
     let clauses = split_clauses(state);
     let mut parsed: Vec<(usize, EvidenceItem)> = Vec::new();
     let mut neutral: Vec<EvidenceItem> = Vec::new();
     let mut last_correction: Option<usize> = None;
 
-    for (index, clause) in clauses.iter().enumerate() {
-        let facts = clause_facts(clause);
-        if facts.correction {
+    for (index, (clause, subject)) in clauses.iter().enumerate() {
+        let resolved = if !criterion_context {
+            subject
+                .as_ref()
+                .map(|subject| format!("{subject} {clause}"))
+        } else {
+            None
+        };
+        let facts = clause_facts(resolved.as_deref().unwrap_or(clause));
+        if facts.correction && criterion_context {
             last_correction = Some(index);
         }
-        match match_clause(&proposition_tokens, &facts) {
+        match match_clause(&proposition_tokens, &facts, asks_rule, criterion_context) {
             Some(mut item) => {
+                // Use the same entity-scope guard as the relation engine. A
+                // nearly identical statement about a different scoped ID is
+                // neither proof nor refutation. Keep its original excerpt and
+                // matched tokens as contextual evidence.
+                if !criterion_context
+                    && crate::noul_v93::has_scoped_entity_conflict(
+                        resolved.as_deref().unwrap_or(clause),
+                        proposition,
+                    )
+                {
+                    item.role = "neutral".to_string();
+                } else if !criterion_context
+                    && facts.modality == "asserted"
+                    && crate::quantity::explicit_count_mismatch(clause, proposition)
+                {
+                    item.role = "contradicts".to_string();
+                }
                 item.clause = clause.trim().to_string();
+                // A correction can withdraw an earlier factual assertion only
+                // if the correction itself addresses the current proposition.
+                if facts.correction
+                    && !criterion_context
+                    && matches!(item.role.as_str(), "supports" | "contradicts")
+                {
+                    last_correction = Some(index);
+                }
                 parsed.push((index, item));
             }
             None => {
@@ -779,14 +991,25 @@ pub fn analyze(state: &str, proposition: &str) -> NoulEvidence {
     }
     let _ = settled_before_correction;
 
-    // A negated proposition inverts the settled polarity.
-    if resolved.is_none() && sufficient && proposition_is_negated(proposition) {
-        if !supporting.is_empty() && contradicting.is_empty() {
+    // Matching strips proposition negation, so restore its polarity exactly
+    // once for both the final outcome and the auditable clause roles. A
+    // temporal resolution or correction must also be inverted.
+    if sufficient && proposition_is_negated(proposition) {
+        if let Some(value) = resolved {
+            resolved = Some(!value);
+        } else if !supporting.is_empty() && contradicting.is_empty() {
             resolved = Some(false);
             reason = "proposition_negation_inverts_support".to_string();
         } else if supporting.is_empty() && !contradicting.is_empty() {
             resolved = Some(true);
             reason = "proposition_negation_inverts_denial".to_string();
+        }
+        std::mem::swap(&mut supporting, &mut contradicting);
+        for item in &mut supporting {
+            item.role = "supports".to_string();
+        }
+        for item in &mut contradicting {
+            item.role = "contradicts".to_string();
         }
     }
 
@@ -855,6 +1078,20 @@ mod tests {
     }
 
     #[test]
+    fn unrelated_or_wrong_entity_correction_cannot_erase_factual_evidence() {
+        let claim = "The container A17 was securely sealed by the technician";
+        for state in [
+            "The container A17 was securely sealed by the technician. Actually, the delivery schedule changed.",
+            "The container A17 was securely sealed by the technician. Actually, the container B29 was not securely sealed by the technician.",
+        ] {
+            let evidence = analyze(state, claim);
+            assert_eq!(evidence.outcome().0, "affirmative", "{evidence:?}");
+            assert_eq!(evidence.supporting.len(), 1);
+            assert!(evidence.contradicting.is_empty());
+        }
+    }
+
+    #[test]
     fn a_changed_state_is_resolved_by_temporal_scope() {
         let state = "The parcel was not delivered yesterday. It was delivered today.";
         let evidence = analyze(state, "was the parcel delivered?");
@@ -867,11 +1104,50 @@ mod tests {
     }
 
     #[test]
+    fn negated_temporal_proposition_inverts_resolved_truth_and_clause_roles() {
+        let state = "The parcel was not delivered yesterday. It was delivered today.";
+        let evidence = analyze(state, "Was the parcel not delivered?");
+        assert_eq!(evidence.conflict, ConflictKind::TemporalChange);
+        assert_eq!(evidence.resolved, Some(false));
+        assert_eq!(evidence.outcome().0, "negative");
+        assert!(evidence
+            .supporting
+            .iter()
+            .any(|item| item.clause.contains("yesterday")));
+        assert!(evidence
+            .contradicting
+            .iter()
+            .any(|item| item.clause.contains("today")));
+    }
+
+    #[test]
     fn a_different_entity_cannot_create_a_contradiction() {
         let state = "The card was blocked. The account was not blocked.";
         let evidence = analyze(state, "was the card blocked?");
         assert!(evidence.contradicting.is_empty(), "{evidence:?}");
         assert_eq!(evidence.outcome().0, "affirmative");
+    }
+
+    #[test]
+    fn explicit_entity_ids_gate_factual_attribution_even_at_high_coverage() {
+        let claim = "The container A17 was securely sealed by the technician";
+        for state in [
+            "The container B29 was securely sealed by the technician.",
+            "The container B29 was not securely sealed by the technician.",
+        ] {
+            let ev = analyze(state, claim);
+            assert_eq!(ev.outcome().0, "insufficient", "{ev:?}");
+            assert!(ev.supporting.is_empty() && ev.contradicting.is_empty());
+        }
+        let ev = analyze("The container B29 was not securely sealed by the technician. The container A17 was securely sealed by the technician.", claim);
+        assert_eq!(ev.outcome().0, "affirmative", "{ev:?}");
+        assert_eq!(ev.supporting.len(), 1);
+        assert!(ev.contradicting.is_empty());
+        let ev = analyze(
+            "A caixa B29 foi lacrada pelo técnico responsável.",
+            "A caixa A17 foi lacrada pelo técnico responsável",
+        );
+        assert_eq!(ev.outcome().0, "insufficient", "{ev:?}");
     }
 
     #[test]
@@ -882,11 +1158,73 @@ mod tests {
     }
 
     #[test]
+    fn normative_antecedents_do_not_establish_observed_facts() {
+        for (state, claim) in [
+            (
+                "Policy requires a manual review when the certificate is expired.",
+                "The certificate is expired",
+            ),
+            (
+                "The operator must isolate the device if it is compromised.",
+                "The device is compromised",
+            ),
+            (
+                "A norma exige revisão quando o equipamento está avariado.",
+                "O equipamento está avariado",
+            ),
+        ] {
+            let result = analyze(state, claim);
+            assert_eq!(result.outcome().0, "insufficient", "{result:?}");
+        }
+        assert_eq!(
+            analyze(
+                "The certificate expired when the system was offline.",
+                "The certificate expired"
+            )
+            .outcome()
+            .0,
+            "affirmative"
+        );
+        assert_eq!(analyze("Policy requires review when the certificate is expired. The certificate is active.", "The certificate is active").outcome().0, "affirmative");
+        let rule = "Policy requires review when the certificate is expired.";
+        assert_eq!(analyze(rule, rule).outcome().0, "affirmative");
+    }
+
+    #[test]
     fn compatible_extra_clauses_do_not_conflict() {
         let state = "The refund was issued but the customer has not received it.";
         let evidence = analyze(state, "was the refund issued?");
         assert!(evidence.contradicting.is_empty(), "{evidence:?}");
         assert_eq!(evidence.outcome().0, "affirmative");
+    }
+
+    #[test]
+    fn coordinated_negative_predicate_binds_only_same_sentence_subject() {
+        let state = "Operator 17 inspected the console but did not approve the update.";
+        let claim = "Operator 17 approved the update";
+        let evidence = analyze(state, claim);
+        assert_eq!(evidence.outcome().0, "negative", "{evidence:?}");
+        assert_eq!(
+            evidence.contradicting[0].clause,
+            "but did not approve the update"
+        );
+        assert!(state.contains(&evidence.contradicting[0].clause));
+        for unbound in [
+            "Operator 17 inspected the console. But did not approve the update.",
+            "Operator 17 inspected the console but Operator 18 did not approve the update.",
+            "If Operator 17 inspected the console but did not approve the update.",
+        ] {
+            assert!(
+                split_clauses(unbound)
+                    .iter()
+                    .all(|(_, subject)| subject.is_none()),
+                "{unbound}"
+            );
+        }
+        assert_eq!(
+            inherited_subject("O operador estava presente", "mas nao foi autorizado").as_deref(),
+            Some("O operador")
+        );
     }
 
     #[test]
