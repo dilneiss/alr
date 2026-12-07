@@ -1103,11 +1103,17 @@ fn analyze_for_purpose(state: &str, proposition: &str, criterion_context: bool) 
                 // neither proof nor refutation. Keep its original excerpt and
                 // matched tokens as contextual evidence.
                 if !criterion_context
-                    && crate::noul_v93::has_scoped_entity_conflict(
+                    && (crate::noul_v93::has_scoped_entity_conflict(
                         resolved.as_deref().unwrap_or(clause),
                         proposition,
-                    )
+                    ) || crate::noul_v93::detect_role_swap(
+                        resolved.as_deref().unwrap_or(clause),
+                        proposition,
+                    ))
                 {
+                    // The reverse action neither proves this claim nor, in
+                    // general, disproves it: both directed actions can occur.
+                    // Do not turn lexical coverage into decisive attribution.
                     item.role = "neutral".to_string();
                 } else if !criterion_context
                     && facts.modality == "asserted"
@@ -1290,6 +1296,24 @@ mod tests {
     use super::*;
 
     const PARCEL: &str = "The parcel was not delivered. The carrier says the address was wrong; the customer confirms the address is correct.";
+
+    #[test]
+    fn reversed_roles_are_not_supporting_citations() {
+        for (state, claim) in [
+            ("Alice paid Bob.", "Bob paid Alice"),
+            ("Bob was paid by Alice.", "Alice was paid by Bob"),
+            ("Ana transferiu para Carlos.", "Carlos transferiu para Ana"),
+            ("Alice paid Bob.", "Bob did not pay Alice"),
+        ] {
+            let result = analyze(state, claim);
+            assert_eq!(result.outcome().0, "insufficient", "{state}: {result:?}");
+        }
+        let result = analyze("Alice paid Bob. Bob paid Alice.", "Bob paid Alice");
+        assert_eq!(result.outcome().0, "affirmative", "{result:?}");
+        assert_eq!(result.supporting.len(), 1);
+        let result = analyze("Bob was paid by Alice.", "Alice paid Bob");
+        assert_eq!(result.outcome().0, "affirmative", "{result:?}");
+    }
 
     #[test]
     fn explicit_future_projection_is_not_current_evidence() {

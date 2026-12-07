@@ -1409,6 +1409,7 @@ fn extract_directional_triple(text: &str) -> Option<RoleTriple> {
             .filter(|w| {
                 !STOPWORDS_EN_PT.contains(&w.as_str())
                     && !matches!(w.as_str(), "was" | "were" | "is" | "been" | "foi" | "foram")
+                    && !matches!(w.as_str(), "not" | "nao" | "never" | "nunca" | "jamais")
             })
             .cloned()
             .collect();
@@ -1496,11 +1497,13 @@ pub fn detect_role_swap(premise: &str, hypothesis: &str) -> bool {
     let Some(ht) = extract_directional_triple(hypothesis) else {
         return false;
     };
-    let role_match = |lhs: &str, rhs: &str| -> bool {
-        let sl = stem_content_en_pt(lhs);
-        let sr = stem_content_en_pt(rhs);
-        !sl.is_empty() && !sr.is_empty() && (sl == sr || sl.contains(&sr) || sr.contains(&sl))
-    };
+    // A reversed pair of participants in a different action is not a role
+    // swap. Entity identities must not be stemmed or substring-matched:
+    // Ann and Anna, or account A1 and A10, can be distinct participants.
+    if pt.rel_stem != ht.rel_stem {
+        return false;
+    }
+    let role_match = |lhs: &str, rhs: &str| -> bool { !lhs.is_empty() && lhs == rhs };
     let a1 = &pt.actor;
     let a2 = &ht.actor;
     if role_match(a1, a2) {
@@ -2489,6 +2492,32 @@ mod tests {
         assert!(!analyze_clause_negation(
             "Nao e impossivel aprovar o reembolso"
         ));
+    }
+
+    #[test]
+    fn role_swap_requires_same_relation_and_exact_participants() {
+        for (premise, hypothesis) in [
+            ("Alice paid Bob", "Bob paid Alice"),
+            ("Bob was paid by Alice", "Alice was paid by Bob"),
+            ("Ana transferiu para Carlos", "Carlos transferiu para Ana"),
+        ] {
+            assert!(
+                detect_role_swap(premise, hypothesis),
+                "{premise} / {hypothesis}"
+            );
+        }
+        for (premise, hypothesis) in [
+            ("Alice paid Bob", "Bob hired Alice"),
+            ("Alice paid Bob", "Bob paid Alicea"),
+            ("Ann paid Bob", "Bob paid Anna"),
+            ("Ana transferiu para Carlos", "Carlos pagou Ana"),
+            ("Alice paid Bob", "Bob was paid by Alice"),
+        ] {
+            assert!(
+                !detect_role_swap(premise, hypothesis),
+                "{premise} / {hypothesis}"
+            );
+        }
     }
 
     #[test]
