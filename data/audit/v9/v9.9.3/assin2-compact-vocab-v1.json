@@ -1,0 +1,138 @@
+{
+  "binary_sha256": "f04d14f23c7defeb356ec520b2b9050a9d3af4bafd5625d2abdd1ce530b4959f",
+  "debug_replay": true,
+  "development_only": true,
+  "formal_qualification": false,
+  "prior_report_sha256": "2d6b34aa0141695e83795715d7dff76ad1cf15d03d7c869160ab4ca0128aa8a7",
+  "promotion_eligible": false,
+  "reused_validation": true,
+  "runtime_artifact": false,
+  "schema": 1,
+  "script_sha256": "17150b5c1bc8d0331f5bcc05c25410c0824578be35cb0f647c7b5f7a702ccebf",
+  "variants": {
+    "int16": {
+      "compact_bytes": 518171,
+      "compact_sha256": "a9dbc8347f19ac8c995d3c61deda6cef675fb70233446d0eb90b487b1a4ad739",
+      "original_bytes": 743968,
+      "original_sha256": "e90664dcc914de865502e4ff5e111d13523d514e8c6a303416b3e792dd66c4a3",
+      "roles": {
+        "calibration": {
+          "changed_decisions": 0,
+          "max_probability_error": 0.0,
+          "metrics": {
+            "accepted": 558,
+            "affirm_precision": 0.9491525423728814,
+            "correct_accepted": 511,
+            "correct_resolution": 0.5295336787564767,
+            "coverage": 0.5782383419689119,
+            "entailment_recall": 0.3514644351464435,
+            "false_affirm": 9,
+            "false_affirm_rate": 0.018480492813141684,
+            "false_negative": 38,
+            "negative_precision": 0.9002624671916011,
+            "rows": 965,
+            "selective_accuracy": 0.9157706093189965,
+            "true_affirm": 168,
+            "true_negative": 343
+          },
+          "rows": 965
+        },
+        "validation": {
+          "changed_decisions": 0,
+          "max_probability_error": 0.0,
+          "metrics": {
+            "accepted": 326,
+            "affirm_precision": 0.9489795918367347,
+            "correct_accepted": 304,
+            "correct_resolution": 0.5527272727272727,
+            "coverage": 0.5927272727272728,
+            "entailment_recall": 0.34065934065934067,
+            "false_affirm": 5,
+            "false_affirm_rate": 0.018050541516245487,
+            "false_negative": 17,
+            "negative_precision": 0.9254385964912281,
+            "rows": 550,
+            "selective_accuracy": 0.9325153374233128,
+            "true_affirm": 93,
+            "true_negative": 211
+          },
+          "rows": 550
+        }
+      },
+      "unchanged_section_sha256": [
+        "c6e14853259896e088d7ef7afa7b24b29ee19b6894fe384172a4f958acd037d1",
+        "4f9e8d58f4a287d2d733378f99701ad9f36bfb57c430f3b6ff231a22af7591e9",
+        "39bcf238c78a28a0160e19c46abb10035be6855736e50c21c585468bc8675ef6"
+      ]
+    },
+    "int8": {
+      "compact_bytes": 378635,
+      "compact_sha256": "f6aea307902a178296d0d6af67c711785a37c63886e98bfbde97660d5cb02088",
+      "original_bytes": 604432,
+      "original_sha256": "578bdbbed8606e04ce1d996f1c9c34f57898d6a432f9b831161b101deb3bd7e0",
+      "roles": {
+        "calibration": {
+          "changed_decisions": 0,
+          "max_probability_error": 0.0,
+          "metrics": {
+            "accepted": 560,
+            "affirm_precision": 0.949438202247191,
+            "correct_accepted": 513,
+            "correct_resolution": 0.5316062176165803,
+            "coverage": 0.5803108808290155,
+            "entailment_recall": 0.35355648535564854,
+            "false_affirm": 9,
+            "false_affirm_rate": 0.018480492813141684,
+            "false_negative": 38,
+            "negative_precision": 0.900523560209424,
+            "rows": 965,
+            "selective_accuracy": 0.9160714285714285,
+            "true_affirm": 169,
+            "true_negative": 344
+          },
+          "rows": 965
+        },
+        "validation": {
+          "changed_decisions": 0,
+          "max_probability_error": 0.0,
+          "metrics": {
+            "accepted": 326,
+            "affirm_precision": 0.9489795918367347,
+            "correct_accepted": 304,
+            "correct_resolution": 0.5527272727272727,
+            "coverage": 0.5927272727272728,
+            "entailment_recall": 0.34065934065934067,
+            "false_affirm": 5,
+            "false_affirm_rate": 0.018050541516245487,
+            "false_negative": 17,
+            "negative_precision": 0.9254385964912281,
+            "rows": 550,
+            "selective_accuracy": 0.9325153374233128,
+            "true_affirm": 93,
+            "true_negative": 211
+          },
+          "rows": 550
+        }
+      },
+      "unchanged_section_sha256": [
+        "16540e56438cda6aa3cfdc1835d5df87d21ae7a16b353b800f9447227c435f94",
+        "0734a167d445376730182844556e394287131bae8eecf8fac6b0179b83837b5b",
+        "39bcf238c78a28a0160e19c46abb10035be6855736e50c21c585468bc8675ef6"
+      ]
+    }
+  },
+  "vocabulary": {
+    "compact_bytes": 236127,
+    "compact_sha256": "8f55cb16d0371968e5956709ffdcea98545e1d5921459c4a79ae7bc97806fd74",
+    "original_bytes": 461924,
+    "original_sha256": "4987ad126db811538969522b08eeceb46b8d570a2cc905d4dfdc06abf2903305",
+    "terms": [
+      8388,
+      19514
+    ],
+    "unique_idf": [
+      258,
+      818
+    ]
+  }
+}

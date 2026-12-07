@@ -8,6 +8,7 @@ use std::collections::HashMap;
 use std::io::Read;
 
 const MAGIC: &[u8; 8] = b"ALRTFI01";
+const COMPACT_MAGIC: &[u8; 8] = b"ALRTFI02";
 const MAX_BYTES: usize = 4 * 1024 * 1024;
 type Sparse = Vec<(usize, f64)>;
 pub type RelationFeatureView<'a> = ([(usize, f64); STRUCTURAL_DIM], &'a [(usize, f64)]);
@@ -178,33 +179,86 @@ impl LexicalFeatures {
             *bytes = b;
             Ok(a)
         }
-        fn vocab(bytes: &mut &[u8], max: usize) -> Result<Vocabulary, HeadError> {
+        fn u16_value(bytes: &mut &[u8]) -> Result<usize, HeadError> {
+            Ok(u16::from_le_bytes(take(bytes, 2)?.try_into().expect("fixed size")) as usize)
+        }
+        fn idf_value(bytes: &mut &[u8]) -> Result<f64, HeadError> {
+            let idf = f64::from_le_bytes(take(bytes, 8)?.try_into().expect("fixed size"));
+            if !idf.is_finite() || !(1.0..=100.0).contains(&idf) {
+                return Err(HeadError::Invalid("invalid vocabulary IDF"));
+            }
+            Ok(idf)
+        }
+        fn vocab(bytes: &mut &[u8], max: usize, compact: bool) -> Result<Vocabulary, HeadError> {
             let count =
                 u32::from_le_bytes(take(bytes, 4)?.try_into().expect("fixed size")) as usize;
-            if !(1..=max).contains(&count) || count > bytes.len() / 11 {
+            if !(1..=max).contains(&count) || count > bytes.len() / if compact { 6 } else { 11 } {
                 return Err(HeadError::Invalid("vocabulary dimensions"));
             }
-            let mut terms = HashMap::with_capacity(count);
-            for index in 0..count {
-                let n =
-                    u16::from_le_bytes(take(bytes, 2)?.try_into().expect("fixed size")) as usize;
-                let idf = f64::from_le_bytes(take(bytes, 8)?.try_into().expect("fixed size"));
-                if !(1..=1024).contains(&n) || !idf.is_finite() || !(1.0..=100.0).contains(&idf) {
-                    return Err(HeadError::Invalid("invalid vocabulary entry"));
+            let mut idfs = Vec::new();
+            if compact {
+                let n = u16_value(bytes)?;
+                if !(1..=count).contains(&n) || n > bytes.len() / 8 {
+                    return Err(HeadError::Invalid("invalid IDF table dimensions"));
                 }
-                let term = std::str::from_utf8(take(bytes, n)?)
+                for _ in 0..n {
+                    let idf = idf_value(bytes)?;
+                    if idfs.last().is_some_and(|&last| last >= idf) {
+                        return Err(HeadError::Invalid("noncanonical IDF table"));
+                    }
+                    idfs.push(idf);
+                }
+            }
+            let mut terms = HashMap::with_capacity(count);
+            let mut previous = Vec::<u8>::new();
+            let mut used = vec![false; idfs.len()];
+            for index in 0..count {
+                let (raw, idf) = if compact {
+                    let prefix = u16_value(bytes)?;
+                    let suffix = u16_value(bytes)?;
+                    let id = u16_value(bytes)?;
+                    if prefix > previous.len()
+                        || suffix == 0
+                        || prefix + suffix > 1024
+                        || id >= idfs.len()
+                    {
+                        return Err(HeadError::Invalid("invalid compact vocabulary entry"));
+                    }
+                    let tail = take(bytes, suffix)?;
+                    // Strictly increasing byte order and maximal shared prefix.
+                    if prefix < previous.len() && tail[0] <= previous[prefix] {
+                        return Err(HeadError::Invalid("noncanonical compact vocabulary order"));
+                    }
+                    previous.truncate(prefix);
+                    previous.extend_from_slice(tail);
+                    used[id] = true;
+                    (previous.as_slice(), idfs[id])
+                } else {
+                    let n = u16_value(bytes)?;
+                    let idf = idf_value(bytes)?;
+                    if !(1..=1024).contains(&n) {
+                        return Err(HeadError::Invalid("invalid vocabulary entry"));
+                    }
+                    (take(bytes, n)?, idf)
+                };
+                let term = std::str::from_utf8(raw)
                     .map_err(|_| HeadError::Invalid("invalid vocabulary UTF-8"))?;
                 if terms.insert(term.to_owned(), (index, idf)).is_some() {
                     return Err(HeadError::Invalid("duplicate vocabulary term"));
                 }
             }
+            if used.iter().any(|&value| !value) {
+                return Err(HeadError::Invalid("unused compact IDF entry"));
+            }
             Ok(Vocabulary { terms })
         }
-        if take(&mut bytes, 8)? != MAGIC {
-            return Err(HeadError::Invalid("vocabulary magic"));
-        }
-        let word = vocab(&mut bytes, 20000)?;
-        let character = vocab(&mut bytes, 30000)?;
+        let compact = match take(&mut bytes, 8)? {
+            magic if magic == MAGIC => false,
+            magic if magic == COMPACT_MAGIC => true,
+            _ => return Err(HeadError::Invalid("vocabulary magic")),
+        };
+        let word = vocab(&mut bytes, 20000, compact)?;
+        let character = vocab(&mut bytes, 30000, compact)?;
         if !bytes.is_empty() {
             return Err(HeadError::Invalid("trailing vocabulary bytes"));
         }
@@ -289,6 +343,56 @@ impl LexicalFeatures {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn compact_fixture() -> Vec<u8> {
+        let mut out = COMPACT_MAGIC.to_vec();
+        for terms in [["aa", "aa bb"], ["aa ", " bb"]] {
+            let mut terms = terms;
+            terms.sort_unstable();
+            out.extend(2_u32.to_le_bytes());
+            out.extend(1_u16.to_le_bytes());
+            out.extend(1_f64.to_le_bytes());
+            let mut prev: &[u8] = b"";
+            for term in terms {
+                let bytes = term.as_bytes();
+                let n = prev.iter().zip(bytes).take_while(|(a, b)| a == b).count();
+                out.extend((n as u16).to_le_bytes());
+                out.extend(((bytes.len() - n) as u16).to_le_bytes());
+                out.extend(0_u16.to_le_bytes());
+                out.extend(&bytes[n..]);
+                prev = bytes;
+            }
+        }
+        out
+    }
+
+    #[test]
+    fn compact_vocabulary_reconstructs_terms_and_rejects_malformed_entries() {
+        let bytes = compact_fixture();
+        let v = LexicalFeatures::load(bytes.as_slice(), Sha256::digest(&bytes).into()).unwrap();
+        assert_eq!(v.coefficient_count(), 33);
+        assert_eq!(v.word.terms.get("aa bb"), Some(&(1, 1.0)));
+        assert_eq!(v.character.terms.get(" bb"), Some(&(0, 1.0)));
+        assert_eq!(
+            v.word.vector("aa aa bb", false),
+            LexicalFeatures::parse(&fixture())
+                .unwrap()
+                .word
+                .vector("aa aa bb", false)
+        );
+        for n in 0..bytes.len() {
+            assert!(LexicalFeatures::parse(&bytes[..n]).is_err());
+        }
+        let mut broken = bytes.clone();
+        broken[22..24].copy_from_slice(&1_u16.to_le_bytes());
+        assert!(LexicalFeatures::parse(&broken).is_err());
+        let mut broken = bytes.clone();
+        broken[26..28].copy_from_slice(&1_u16.to_le_bytes());
+        assert!(LexicalFeatures::parse(&broken).is_err());
+        let mut broken = bytes.clone();
+        broken.push(0);
+        assert!(LexicalFeatures::parse(&broken).is_err());
+    }
 
     fn fixture() -> Vec<u8> {
         let mut out = MAGIC.to_vec();
