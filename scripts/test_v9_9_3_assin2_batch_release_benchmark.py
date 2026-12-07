@@ -60,6 +60,13 @@ class BatchReleaseTests(unittest.TestCase):
         self.assertEqual(result['runs'],78)
         self.assertEqual(result['exact_predictions'],429000)
 
+    def test_committed_release_report_reconciles(self):
+        audit=Path(__file__).resolve().parents[1]/'data/audit/v9/v9.9.3'
+        result=verify_report((audit/'assin2-batch-release-v1.json').read_bytes(),(audit/'assin2-pool-replay-v1.json').read_bytes())
+        self.assertEqual(result['runs'],78)
+        self.assertEqual(result['exact_predictions'],429000)
+        self.assertFalse(result['formal_qualification'])
+
     def test_rejects_report_tampering(self):
         for mutation in ('summary','missing','identity','qualification','parity','parity_matrix'):
             report,prior=self.report_fixture();variant=report['variants']['int8']
