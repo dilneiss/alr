@@ -1235,28 +1235,7 @@ fn looks_like_entity_slot_word(w: &str) -> bool {
         )
 }
 
-/// Extract typed `QuantityEvidence` entries clause-by-clause with unit, comparator, role,
-/// temporal scope, locale ambiguity, and bounded entity slots.
-pub fn extract_quantity_evidence(text: &str) -> Vec<QuantityEvidence> {
-    let folded_all = fold_lower_ascii(text);
-    let has_text_pt_cue = folded_all.contains("r$")
-        || folded_all.contains("reais")
-        || folded_all.contains("graus")
-        || folded_all.contains("minutos")
-        || folded_all.contains("metros")
-        || folded_all.contains("ate ")
-        || folded_all.contains("exige")
-        || folded_all.contains("saldo")
-        || folded_all.contains("franquia");
-    let has_text_en_cue = folded_all.contains("the ")
-        || folded_all.contains("minutes")
-        || folded_all.contains("hours")
-        || folded_all.contains("meters")
-        || folded_all.contains("balance")
-        || folded_all.contains("roaming");
-
-    let mut results = Vec::new();
-
+fn quantity_clauses(folded_all: &str) -> Vec<String> {
     // Split ONLY on true clause boundaries (semicolon, newline, period + non-digit), preserving decimals like `11.4` and `1.500`.
     let mut clauses = Vec::new();
     let mut start = 0usize;
@@ -1285,6 +1264,108 @@ pub fn extract_quantity_evidence(text: &str) -> Vec<QuantityEvidence> {
         }
     }
 
+    clauses
+}
+
+// Relative time labels are scoped to a clause. Do not turn yesterday's
+// measurement into today's merely because it shares the same entity and unit.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum QuantityTimeWindow {
+    Current,
+    Historical,
+    Yesterday,
+    LastWeek,
+    LastMonth,
+    LastYear,
+    Planned,
+    Ambiguous,
+}
+
+fn quantity_time_window(text: &str) -> QuantityTimeWindow {
+    use QuantityTimeWindow::*;
+    let folded = fold_lower_ascii(text);
+    let words: Vec<_> = folded
+        .split(|c: char| !c.is_alphanumeric())
+        .filter(|s| !s.is_empty())
+        .collect();
+    let has = |tokens: &[&str]| words.windows(tokens.len()).any(|w| w == tokens);
+    let mut precise = Vec::new();
+    for (period, markers) in [
+        (Yesterday, &[&["yesterday"][..], &["ontem"]][..]),
+        (
+            LastWeek,
+            &[&["last", "week"][..], &["semana", "passada"]][..],
+        ),
+        (
+            LastMonth,
+            &[&["last", "month"][..], &["mes", "passado"]][..],
+        ),
+        (LastYear, &[&["last", "year"][..], &["ano", "passado"]][..]),
+    ] {
+        if markers.iter().any(|marker| has(marker)) {
+            precise.push(period);
+        }
+    }
+    let past = !precise.is_empty()
+        || words.iter().any(|w| {
+            matches!(
+                *w,
+                "previously" | "formerly" | "anteriormente" | "antigamente" | "ago"
+            )
+        });
+    let present = words.iter().any(|w| {
+        matches!(
+            *w,
+            "currently" | "today" | "now" | "presently" | "hoje" | "agora" | "atualmente"
+        )
+    });
+    let planned = words.iter().any(|w| {
+        matches!(
+            *w,
+            "planned" | "scheduled" | "previsto" | "prevista" | "tomorrow" | "amanha"
+        )
+    }) || [
+        &["next", "week"][..],
+        &["next", "month"],
+        &["next", "year"],
+        &["proxima", "semana"],
+        &["proximo", "mes"],
+        &["proximo", "ano"],
+    ]
+    .iter()
+    .any(|marker| has(marker));
+    if precise.len() > 1 || (past && (present || planned)) || (present && planned) {
+        Ambiguous
+    } else if planned {
+        Planned
+    } else if past {
+        precise.first().copied().unwrap_or(Historical)
+    } else {
+        Current
+    }
+}
+
+/// Extract typed `QuantityEvidence` entries clause-by-clause with unit, comparator, role,
+/// temporal scope, locale ambiguity, and bounded entity slots.
+pub fn extract_quantity_evidence(text: &str) -> Vec<QuantityEvidence> {
+    let folded_all = fold_lower_ascii(text);
+    let has_text_pt_cue = folded_all.contains("r$")
+        || folded_all.contains("reais")
+        || folded_all.contains("graus")
+        || folded_all.contains("minutos")
+        || folded_all.contains("metros")
+        || folded_all.contains("ate ")
+        || folded_all.contains("exige")
+        || folded_all.contains("saldo")
+        || folded_all.contains("franquia");
+    let has_text_en_cue = folded_all.contains("the ")
+        || folded_all.contains("minutes")
+        || folded_all.contains("hours")
+        || folded_all.contains("meters")
+        || folded_all.contains("balance")
+        || folded_all.contains("roaming");
+    let mut results = Vec::new();
+    let clauses = quantity_clauses(&folded_all);
     for (clause_idx, clause) in clauses.iter().enumerate() {
         let raw_toks: Vec<String> = clause
             .split_whitespace()
@@ -1321,19 +1402,10 @@ pub fn extract_quantity_evidence(text: &str) -> Vec<QuantityEvidence> {
             EvidenceTrustTag::Authoritative
         };
 
-        let temporal_scope = if clause.contains("previously")
-            || clause.contains("anteriormente")
-            || clause.contains("last week")
-            || clause.contains("yesterday")
-        {
-            TemporalScope::Historical
-        } else if clause.contains("planned")
-            || clause.contains("scheduled")
-            || clause.contains("previsto")
-        {
-            TemporalScope::Planned
-        } else {
-            TemporalScope::Current
+        let temporal_scope = match quantity_time_window(clause) {
+            QuantityTimeWindow::Current => TemporalScope::Current,
+            QuantityTimeWindow::Planned => TemporalScope::Planned,
+            _ => TemporalScope::Historical,
         };
 
         let is_delta_clause = clause.contains("increase")
@@ -1733,6 +1805,17 @@ impl QuantitativeComparisonOutcome {
             unknown_flag: true,
         }
     }
+
+    fn unknown_time() -> Self {
+        Self {
+            verdict: QuantitativeVerdict::Unknown,
+            reason: "unresolved_quantity_temporal_scope".to_string(),
+            entail_flag: false,
+            contradict_flag: false,
+            conflict_flag: false,
+            unknown_flag: true,
+        }
+    }
 }
 
 /// A deliberately bounded cardinality parser for an explicit leading count
@@ -2015,7 +2098,7 @@ pub fn evaluate_quantitative_entailment(
             unknown_flag: false,
         };
     }
-    let p_ev = extract_quantity_evidence(premise);
+    let mut p_ev = extract_quantity_evidence(premise);
     let h_ev = extract_quantity_evidence(hypothesis);
     if p_ev.is_empty() && h_ev.is_empty() {
         return QuantitativeComparisonOutcome::not_applicable();
@@ -2051,6 +2134,23 @@ pub fn evaluate_quantitative_entailment(
         || h_fold.contains("fora do limite")
         || h_fold.contains("insufficient")
         || h_fold.contains("insuficiente");
+
+    // Scope every observation, limit and transition before choosing any
+    // comparison pair. Unmarked quantities retain the existing current scope.
+    // Mixed time labels in one clause are unresolved, rather than guessed.
+    let query_time = quantity_time_window(hypothesis);
+    let periods: Vec<_> = quantity_clauses(&fold_lower_ascii(premise))
+        .iter()
+        .map(|clause| quantity_time_window(clause))
+        .collect();
+    let had_quantities = !p_ev.is_empty();
+    p_ev.retain(|q| {
+        query_time != QuantityTimeWindow::Ambiguous
+            && periods.get(q.clause_index) == Some(&query_time)
+    });
+    if had_quantities && p_ev.is_empty() && (!h_ev.is_empty() || asks_within || asks_exceeded) {
+        return QuantitativeComparisonOutcome::unknown_time();
+    }
 
     let query_scopes = explicit_quantity_scopes(hypothesis);
     let matches_query_scope = |q: &QuantityEvidence| {
@@ -2418,6 +2518,10 @@ pub fn evaluate_quantitative_entailment(
 /// SAME entity/slot/role/temporal scope (never flagging policy limits vs measurements or entity transitions).
 pub fn has_genuine_quantity_conflict(premise: &str) -> bool {
     let ev = extract_quantity_evidence(premise);
+    let periods: Vec<_> = quantity_clauses(&fold_lower_ascii(premise))
+        .iter()
+        .map(|clause| quantity_time_window(clause))
+        .collect();
     let observed: Vec<&QuantityEvidence> = ev
         .iter()
         .filter(|q| q.role == QuantityRole::ObservedValue)
@@ -2427,6 +2531,8 @@ pub fn has_genuine_quantity_conflict(premise: &str) -> bool {
             let a = observed[i];
             let b = observed[j];
             if a.clause_index == b.clause_index
+                || periods.get(a.clause_index) != periods.get(b.clause_index)
+                || periods.get(a.clause_index) == Some(&QuantityTimeWindow::Ambiguous)
                 || !same_quantity_scope(a, b)
                 || a.temporal_scope != b.temporal_scope
                 || !a.unit_family.is_compatible(b.unit_family)
@@ -2600,6 +2706,63 @@ mod tests {
             "Did churn increase by 20%?",
         );
         assert_eq!(rel_out.verdict, QuantitativeVerdict::True);
+    }
+
+    #[test]
+    fn quantitative_observations_require_compatible_time_periods() {
+        for (premise, hypothesis, expected) in [
+            (
+                "Yesterday account 101 balance was $180.",
+                "Account 101 balance currently exceeds $150.",
+                QuantitativeVerdict::Unknown,
+            ),
+            (
+                "Yesterday account 101 balance was $180. Currently account 101 balance is $120.",
+                "Account 101 balance exceeds $150.",
+                QuantitativeVerdict::False,
+            ),
+            (
+                "Currently account 101 balance is $120. Yesterday account 101 balance was $180.",
+                "Account 101 balance exceeds $150.",
+                QuantitativeVerdict::False,
+            ),
+            (
+                "Currently account 101 balance is $120. Yesterday account 101 balance was $180.",
+                "Yesterday account 101 balance exceeded $150.",
+                QuantitativeVerdict::True,
+            ),
+            (
+                "Last week account 101 balance was $180.",
+                "Yesterday account 101 balance exceeded $150.",
+                QuantitativeVerdict::Unknown,
+            ),
+            (
+                "Ontem a conta 101 tinha saldo de R$ 180.",
+                "Hoje a conta 101 tem saldo acima de R$ 150.",
+                QuantitativeVerdict::Unknown,
+            ),
+            (
+                "The order total is planned at $180.",
+                "Order total exceeds $150.",
+                QuantitativeVerdict::Unknown,
+            ),
+            (
+                "Yesterday account 101 limit was $100. Currently account 101 balance is $180.",
+                "Account 101 currently exceeds the limit.",
+                QuantitativeVerdict::Unknown,
+            ),
+            (
+                "Currently account 101 limit is $100. Currently account 101 balance is $180.",
+                "Account 101 currently exceeds the limit.",
+                QuantitativeVerdict::True,
+            ),
+        ] {
+            let result = evaluate_quantitative_entailment(premise, hypothesis);
+            assert_eq!(
+                result.verdict, expected,
+                "{premise} | {hypothesis}: {result:?}"
+            );
+        }
     }
 
     #[test]

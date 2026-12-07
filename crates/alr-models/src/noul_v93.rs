@@ -2918,6 +2918,61 @@ mod tests {
     }
 
     #[test]
+    fn quantitative_time_scope_preserves_current_and_historical_answers() {
+        for (records, claim, expected) in [
+            (
+                vec!["Yesterday account 101 balance was $180."],
+                "Account 101 balance currently exceeds $150",
+                NoulDecisionState::Unknown,
+            ),
+            (
+                vec![
+                    "Yesterday account 101 balance was $180.",
+                    "Currently account 101 balance is $120.",
+                ],
+                "Account 101 balance exceeds $150",
+                NoulDecisionState::False,
+            ),
+            (
+                vec![
+                    "Yesterday account 101 balance was $180.",
+                    "Currently account 101 balance is $120.",
+                ],
+                "Yesterday account 101 balance exceeded $150",
+                NoulDecisionState::True,
+            ),
+            (
+                vec!["Last week account 101 balance was $180."],
+                "Yesterday account 101 balance exceeded $150",
+                NoulDecisionState::Unknown,
+            ),
+            (
+                vec![
+                    "Yesterday account 101 limit was $100.",
+                    "Currently account 101 balance is $180.",
+                ],
+                "Account 101 currently exceeds the limit",
+                NoulDecisionState::Unknown,
+            ),
+            (
+                vec![
+                    "Currently account 101 limit is $100.",
+                    "Currently account 101 balance is $180.",
+                ],
+                "Account 101 currently exceeds the limit",
+                NoulDecisionState::True,
+            ),
+        ] {
+            for order in [records.clone(), records.into_iter().rev().collect()] {
+                let result =
+                    evaluate_noul_open_world_records_scoped(&order, claim, None, None, None);
+                assert_eq!(result.state, expected, "{order:?} | {claim}: {result:?}");
+                assert!(!result.action_authorized);
+            }
+        }
+    }
+
+    #[test]
     fn scoped_quantity_observations_survive_independent_record_order() {
         for (records, claim, expected) in [
             (
