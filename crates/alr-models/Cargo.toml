@@ -87,6 +87,10 @@ required-features = ["research-diagnostics"]
 name = "quantized_head_replay"
 required-features = ["research-diagnostics"]
 
+[[example]]
+name = "relation_feature_replay"
+required-features = ["research-diagnostics"]
+
 [dependencies]
 alr-core = { workspace = true }
 alr-execution = { workspace = true }

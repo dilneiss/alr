@@ -1,0 +1,126 @@
+{
+  "binary_sha256": "4ecf0555155ac5142995262109ad5724f3de394a69cae6e8eee7890aa4743a77",
+  "config_sha256": "39bcf238c78a28a0160e19c46abb10035be6855736e50c21c585468bc8675ef6",
+  "development_only": true,
+  "formal_qualification": false,
+  "lexical_scores_in_python": true,
+  "normalization_in_python": true,
+  "policy_in_rust": true,
+  "prior_report_sha256": "03744d707399156bcda4fc4889fc33e9945248587209ecf6fe31f42e67329585",
+  "promotion_eligible": false,
+  "reused_validation": true,
+  "runtime_artifact": false,
+  "schema": 1,
+  "script_sha256": "0e47565ba9a7730fae11b7999c22405122ac4276b5a1e7ed2834e191d3930a34",
+  "structural_features_in_rust": true,
+  "variants": {
+    "int16": {
+      "calibration": {
+        "changed_decisions": 0,
+        "feature_values": 12545,
+        "max_error": {
+          "features": 0.0,
+          "probability": 2.220446049250313e-16,
+          "scaled": 0.0
+        },
+        "metrics": {
+          "accepted": 558,
+          "affirm_precision": 0.9491525423728814,
+          "correct_accepted": 511,
+          "correct_resolution": 0.5295336787564767,
+          "coverage": 0.5782383419689119,
+          "entailment_recall": 0.3514644351464435,
+          "false_affirm": 9,
+          "false_affirm_rate": 0.018480492813141684,
+          "false_negative": 38,
+          "negative_precision": 0.9002624671916011,
+          "rows": 965,
+          "selective_accuracy": 0.9157706093189965,
+          "true_affirm": 168,
+          "true_negative": 343
+        },
+        "rows": 965
+      },
+      "validation": {
+        "changed_decisions": 0,
+        "feature_values": 7150,
+        "max_error": {
+          "features": 0.0,
+          "probability": 2.220446049250313e-16,
+          "scaled": 0.0
+        },
+        "metrics": {
+          "accepted": 326,
+          "affirm_precision": 0.9489795918367347,
+          "correct_accepted": 304,
+          "correct_resolution": 0.5527272727272727,
+          "coverage": 0.5927272727272728,
+          "entailment_recall": 0.34065934065934067,
+          "false_affirm": 5,
+          "false_affirm_rate": 0.018050541516245487,
+          "false_negative": 17,
+          "negative_precision": 0.9254385964912281,
+          "rows": 550,
+          "selective_accuracy": 0.9325153374233128,
+          "true_affirm": 93,
+          "true_negative": 211
+        },
+        "rows": 550
+      }
+    },
+    "int8": {
+      "calibration": {
+        "changed_decisions": 0,
+        "feature_values": 12545,
+        "max_error": {
+          "features": 0.0,
+          "probability": 2.220446049250313e-16,
+          "scaled": 0.0
+        },
+        "metrics": {
+          "accepted": 560,
+          "affirm_precision": 0.949438202247191,
+          "correct_accepted": 513,
+          "correct_resolution": 0.5316062176165803,
+          "coverage": 0.5803108808290155,
+          "entailment_recall": 0.35355648535564854,
+          "false_affirm": 9,
+          "false_affirm_rate": 0.018480492813141684,
+          "false_negative": 38,
+          "negative_precision": 0.900523560209424,
+          "rows": 965,
+          "selective_accuracy": 0.9160714285714285,
+          "true_affirm": 169,
+          "true_negative": 344
+        },
+        "rows": 965
+      },
+      "validation": {
+        "changed_decisions": 0,
+        "feature_values": 7150,
+        "max_error": {
+          "features": 0.0,
+          "probability": 2.220446049250313e-16,
+          "scaled": 0.0
+        },
+        "metrics": {
+          "accepted": 326,
+          "affirm_precision": 0.9489795918367347,
+          "correct_accepted": 304,
+          "correct_resolution": 0.5527272727272727,
+          "coverage": 0.5927272727272728,
+          "entailment_recall": 0.34065934065934067,
+          "false_affirm": 5,
+          "false_affirm_rate": 0.018050541516245487,
+          "false_negative": 17,
+          "negative_precision": 0.9254385964912281,
+          "rows": 550,
+          "selective_accuracy": 0.9325153374233128,
+          "true_affirm": 93,
+          "true_negative": 211
+        },
+        "rows": 550
+      }
+    }
+  }
+}
