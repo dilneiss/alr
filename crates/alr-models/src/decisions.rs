@@ -3506,6 +3506,81 @@ mod tests {
     }
 
     #[test]
+    fn attribution_shared_binary_subject_preserves_predicate_polarity() {
+        for (state, claim, polarity, decision) in [
+            (
+                "The card is active and not valid.",
+                "The card is active",
+                CitationPolarity::Supporting,
+                NoulDecisionState::True,
+            ),
+            (
+                "The card is active and not valid.",
+                "The card is valid",
+                CitationPolarity::Contradicting,
+                NoulDecisionState::False,
+            ),
+            (
+                "The card is active and valid.",
+                "The card is valid",
+                CitationPolarity::Supporting,
+                NoulDecisionState::True,
+            ),
+            (
+                "The card is not active and is valid.",
+                "The card is valid",
+                CitationPolarity::Supporting,
+                NoulDecisionState::True,
+            ),
+            (
+                "The card is not active and is valid.",
+                "The card is active",
+                CitationPolarity::Contradicting,
+                NoulDecisionState::False,
+            ),
+            (
+                "O cartão está ativo e válido.",
+                "O cartão está válido",
+                CitationPolarity::Supporting,
+                NoulDecisionState::True,
+            ),
+            (
+                "O cartão está ativo e não está válido.",
+                "O cartão está válido",
+                CitationPolarity::Contradicting,
+                NoulDecisionState::False,
+            ),
+            (
+                "O cartão não está ativo e está válido.",
+                "O cartão está válido",
+                CitationPolarity::Supporting,
+                NoulDecisionState::True,
+            ),
+            (
+                "The card is active and not active.",
+                "The card is active",
+                CitationPolarity::Conflicting,
+                NoulDecisionState::ConflictingEvidence,
+            ),
+            (
+                "The card is active and valid.",
+                "The terminal is valid",
+                CitationPolarity::Contextual,
+                NoulDecisionState::Unknown,
+            ),
+        ] {
+            assert_eq!(
+                attribute_record(state, claim).0,
+                polarity,
+                "{state} / {claim}"
+            );
+            let out = evaluate_noul_open_world_scoped(state, claim, None, None, None);
+            assert_eq!(out.state, decision, "{state} / {claim}: {out:?}");
+            assert!(!out.action_authorized);
+        }
+    }
+
+    #[test]
     fn attribution_independent_coordinated_states_keep_polarity() {
         for (state, claim, polarity, decision) in [
             (

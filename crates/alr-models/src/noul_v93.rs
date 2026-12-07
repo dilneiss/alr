@@ -579,6 +579,13 @@ fn split_discourse_clauses(text: &str) -> Vec<(String, Option<String>)> {
             raw_pieces.push((right.to_string(), None));
             continue;
         }
+        if let Some((left, right, prefix)) =
+            crate::noul_evidence::coordinated_shared_binary_states(s)
+        {
+            raw_pieces.push((left.to_string(), None));
+            raw_pieces.push((right.to_string(), Some(prefix)));
+            continue;
+        }
         let (lower, source_offsets) = fold_with_offsets(s);
         let pivots = [
             ", however ",

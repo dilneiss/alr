@@ -605,6 +605,60 @@ pub(crate) fn coordinated_binary_states(sentence: &str) -> Option<(&str, &str)> 
     None
 }
 
+/// Recover an explicit subject and, when unambiguous, its copula for a
+/// second coordinated binary predicate. The returned prefix is copied from
+/// the source; the right-hand evidence excerpt is never rewritten.
+pub(crate) fn coordinated_shared_binary_states(sentence: &str) -> Option<(&str, &str, String)> {
+    if sentence.contains([
+        '"', '\u{201c}', '\u{201d}', '\u{00ab}', '\u{00bb}', '?', ':', ';', '(', ')',
+    ]) {
+        return None;
+    }
+    for (offset, len) in word_spans(sentence) {
+        let connector = &sentence[offset..offset + len];
+        if !matches!(connector.to_ascii_lowercase().as_str(), "and" | "e") {
+            continue;
+        }
+        let left = sentence[..offset].trim().trim_end_matches(',').trim();
+        let right = sentence[offset + len..].trim();
+        let lhs = tokens_of(left);
+        let rhs = tokens_of(right);
+        let Some(frame) = binary_clause(&lhs) else {
+            continue;
+        };
+        let portuguese = lhs[0] != "the";
+        if portuguese != connector.eq_ignore_ascii_case("e") || rhs.is_empty() || rhs.len() > 3 {
+            continue;
+        }
+        let subject_end = 1 + frame.subject.len();
+        let verb_index = subject_end + usize::from(portuguese && lhs[subject_end] == "nao");
+        let verb = &lhs[verb_index];
+        let repeated_verb =
+            rhs[0] == *verb || (portuguese && rhs[0] == "nao" && rhs.get(1) == Some(verb));
+        // Negation before a shared auxiliary may govern both predicates.
+        // Only recover that case when the second auxiliary is explicit.
+        if !repeated_verb && (frame.negated || rhs.len() > 2) {
+            continue;
+        }
+        let spans = word_spans(left);
+        if spans.len() != lhs.len() {
+            continue;
+        }
+        let last = if repeated_verb {
+            subject_end - 1
+        } else {
+            verb_index
+        };
+        let (start, size) = spans[last];
+        let prefix = &left[..start + size];
+        let expanded = tokens_of(&format!("{prefix} {right}"));
+        if binary_clause(&expanded).is_some_and(|other| other.subject == frame.subject) {
+            return Some((left, right, prefix.to_string()));
+        }
+    }
+    None
+}
+
 /// Compare the identity and property of complete assertions in the closed
 /// binary-state inventory, independently of their truth polarity.
 pub(crate) fn binary_state_scope_matches(evidence: &str, claim: &str) -> Option<bool> {
@@ -1022,6 +1076,11 @@ fn split_clauses(text: &str) -> Vec<(String, Option<String>)> {
         if let Some((left, right)) = coordinated_binary_states(&sentence) {
             out.push((left.to_string(), None));
             out.push((right.to_string(), None));
+            continue;
+        }
+        if let Some((left, right, prefix)) = coordinated_shared_binary_states(&sentence) {
+            out.push((left.to_string(), None));
+            out.push((right.to_string(), Some(prefix)));
             continue;
         }
         let mut start = 0usize;
@@ -2367,6 +2426,68 @@ mod tests {
             emphatic_negation_spans(&tokens_of("not at all active")),
             vec![0..3]
         );
+    }
+
+    #[test]
+    fn shared_binary_state_parser_preserves_source_and_requires_unambiguous_scope() {
+        for (text, left, right, prefix) in [
+            (
+                "The card is active and not valid",
+                "The card is active",
+                "not valid",
+                "The card is",
+            ),
+            (
+                "The card is not active and is valid",
+                "The card is not active",
+                "is valid",
+                "The card",
+            ),
+            (
+                "O cartão está ativo e válido",
+                "O cartão está ativo",
+                "válido",
+                "O cartão está",
+            ),
+            (
+                "O cartão não está ativo e está válido",
+                "O cartão não está ativo",
+                "está válido",
+                "O cartão",
+            ),
+            (
+                "O cartão está ativo e não está válido",
+                "O cartão está ativo",
+                "não está válido",
+                "O cartão",
+            ),
+        ] {
+            let (actual_left, actual_right, actual_prefix) =
+                coordinated_shared_binary_states(text).expect(text);
+            assert_eq!(
+                (actual_left, actual_right, actual_prefix.as_str()),
+                (left, right, prefix)
+            );
+            assert!(
+                text.contains(actual_left)
+                    && text.contains(actual_right)
+                    && text.contains(&actual_prefix)
+            );
+        }
+        for text in [
+            "The card is not active and valid",
+            "O cartão não está ativo e válido",
+            "The card is active or valid",
+            "The card is active and valid?",
+            "If the card is active and valid",
+            "The card is active and the terminal is valid",
+            "The card is active and maybe valid",
+            "The card is active and valid and enabled",
+            "The certificate was reviewed and signed by the inspector",
+            "\"The card is active and valid\"",
+        ] {
+            assert!(coordinated_shared_binary_states(text).is_none(), "{text}");
+        }
     }
 
     #[test]
