@@ -4,8 +4,11 @@ use crate::research_relation_features::{
     normalize_relation_text_into, SelectivePolicy, StructuralScaler, STRUCTURAL_DIM,
 };
 pub use crate::research_relation_lexical::LookupProfile;
-use crate::research_relation_lexical::{LexicalFeatures, LexicalScratch, VocabularyStorage};
+use crate::research_relation_lexical::{
+    LexicalFeatures, LexicalScratch, PreparedLexicalText, VocabularyStorage,
+};
 use sha2::{Digest, Sha256};
+use std::collections::HashMap;
 use std::io::Read;
 use std::sync::{mpsc, Arc};
 use std::thread::{self, JoinHandle};
@@ -19,6 +22,63 @@ const MAX_BYTES: usize = HEADER + LIMITS[0] + LIMITS[1] + LIMITS[2] + LIMITS[3];
 pub const MAX_BATCH_ROWS: usize = 256;
 pub const MAX_BATCH_TEXT_BYTES: usize = 1024 * 1024;
 pub const MAX_BATCH_WORKERS: usize = 16;
+const CACHE_TEXT_LIMIT: usize = 2048;
+const CACHE_PAYLOAD_LIMIT: usize = 1024 * 1024;
+
+struct CachedText {
+    normalized: Box<str>,
+    lexical: PreparedLexicalText,
+}
+
+#[derive(Default)]
+struct BatchTextCache {
+    entries: HashMap<Box<str>, CachedText>,
+    payload_bytes: usize,
+}
+
+impl BatchTextCache {
+    fn build(model: &RelationBundle, rows: &[(&str, &str)]) -> Result<Self, HeadError> {
+        Self::build_with_budget(model, rows, CACHE_PAYLOAD_LIMIT)
+    }
+
+    fn build_with_budget(
+        model: &RelationBundle,
+        rows: &[(&str, &str)],
+        budget: usize,
+    ) -> Result<Self, HeadError> {
+        // A fresh cache for this batch and this exact immutable model only.
+        let mut counts = HashMap::new();
+        for text in rows.iter().flat_map(|&(a, b)| [a, b]) {
+            if text.len() <= CACHE_TEXT_LIMIT {
+                *counts.entry(text).or_insert(0_usize) += 1;
+            }
+        }
+        let mut cache = Self::default();
+        let mut scratch = LexicalScratch::default();
+        let mut normalized = String::new();
+        // First occurrence order, independent of randomized hash iteration.
+        for text in rows.iter().flat_map(|&(a, b)| [a, b]) {
+            if counts.remove(text).unwrap_or(0) < 2 {
+                continue;
+            }
+            normalize_relation_text_into(text, &mut normalized)?;
+            let lexical = model.vocabulary.prepare_text(&normalized, &mut scratch);
+            let bytes = text.len() + normalized.len() + lexical.payload_bytes();
+            if bytes > budget - cache.payload_bytes {
+                continue;
+            }
+            cache.payload_bytes += bytes;
+            cache.entries.insert(
+                text.into(),
+                CachedText {
+                    normalized: normalized.as_str().into(),
+                    lexical,
+                },
+            );
+        }
+        Ok(cache)
+    }
+}
 
 #[derive(serde::Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -86,6 +146,7 @@ struct PoolJob {
     text: String,
     ends: Vec<(usize, usize)>,
     output: Vec<RelationPrediction>,
+    cache: Option<Arc<BatchTextCache>>,
 }
 
 impl PoolJob {
@@ -114,10 +175,11 @@ impl PoolJob {
         let mut start = 0;
         for &(middle, end) in &self.ends {
             // Boundaries originate only from complete UTF-8 strings.
-            self.output.push(model.predict_with_scratch(
+            self.output.push(model.predict_with_cache(
                 &self.text[start..middle],
                 &self.text[middle..end],
                 scratch,
+                self.cache.as_deref(),
             )?);
             start = end;
         }
@@ -125,6 +187,7 @@ impl PoolJob {
     }
 
     fn release_input(&mut self) {
+        self.cache = None;
         self.text.clear();
         self.ends.clear();
         if self.text.capacity() > POOL_RETAINED_TEXT_BYTES {
@@ -149,16 +212,34 @@ struct PoolWorker {
 pub struct RelationBatchPool {
     workers: Vec<PoolWorker>,
     healthy: bool,
+    cache_model: Option<Arc<RelationBundle>>,
 }
 
 impl RelationBatchPool {
     pub fn new(model: Arc<RelationBundle>, workers: usize) -> Result<Self, HeadError> {
+        Self::new_inner(model, workers, false)
+    }
+
+    /// Opt-in batch-local shared text features; no cross-batch cache.
+    pub fn new_with_shared_features(
+        model: Arc<RelationBundle>,
+        workers: usize,
+    ) -> Result<Self, HeadError> {
+        Self::new_inner(model, workers, true)
+    }
+
+    fn new_inner(
+        model: Arc<RelationBundle>,
+        workers: usize,
+        shared_features: bool,
+    ) -> Result<Self, HeadError> {
         if !(1..=MAX_BATCH_WORKERS).contains(&workers) {
             return Err(HeadError::Invalid("relation pool worker limit"));
         }
         let mut pool = Self {
             workers: Vec::with_capacity(workers),
             healthy: true,
+            cache_model: shared_features.then(|| Arc::clone(&model)),
         };
         for _ in 0..workers {
             let (sender, jobs) = mpsc::sync_channel::<PoolJob>(1);
@@ -203,12 +284,18 @@ impl RelationBatchPool {
             return Err(HeadError::Invalid("relation pool unavailable"));
         }
         validate_batch(rows)?;
+        let cache = self
+            .cache_model
+            .as_ref()
+            .map(|model| BatchTextCache::build(model, rows).map(Arc::new))
+            .transpose()?;
         let chunk_size = rows.len().div_ceil(self.workers.len());
         let mut dispatched = 0;
         let mut failure = None;
         for (chunk, worker) in rows.chunks(chunk_size).zip(&mut self.workers) {
             let mut job = std::mem::take(&mut worker.job);
             job.prepare(chunk);
+            job.cache = cache.as_ref().map(Arc::clone);
             if let Err(error) = worker.sender.as_ref().expect("live pool").send(job) {
                 worker.job = error.0;
                 worker.job.release_input();
@@ -376,13 +463,31 @@ impl RelationBundle {
         hypothesis: &str,
         scratch: &mut RelationScratch,
     ) -> Result<RelationPrediction, HeadError> {
-        normalize_relation_text_into(premise, &mut scratch.premise)?;
-        normalize_relation_text_into(hypothesis, &mut scratch.hypothesis)?;
-        let (s, l) = self.vocabulary.features_with_scratch(
-            &scratch.premise,
-            &scratch.hypothesis,
+        self.predict_with_cache(premise, hypothesis, scratch, None)
+    }
+
+    fn predict_with_cache(
+        &self,
+        premise: &str,
+        hypothesis: &str,
+        scratch: &mut RelationScratch,
+        cache: Option<&BatchTextCache>,
+    ) -> Result<RelationPrediction, HeadError> {
+        let a = cache.and_then(|c| c.entries.get(premise));
+        let b = cache.and_then(|c| c.entries.get(hypothesis));
+        if a.is_none() {
+            normalize_relation_text_into(premise, &mut scratch.premise)?;
+        }
+        if b.is_none() {
+            normalize_relation_text_into(hypothesis, &mut scratch.hypothesis)?;
+        }
+        let (s, l) = self.vocabulary.features_with_prepared(
+            a.map_or(scratch.premise.as_str(), |v| v.normalized.as_ref()),
+            b.map_or(scratch.hypothesis.as_str(), |v| v.normalized.as_ref()),
             &self.config.scaler,
             &mut scratch.lexical,
+            a.map(|v| &v.lexical),
+            b.map(|v| &v.lexical),
         )?;
         let p = self.structural.probability(&s)?;
         let q = self.lexical.probability(l)?;
@@ -895,6 +1000,96 @@ mod tests {
         );
         pool.predict_batch_into(&rows, &mut out).unwrap();
         assert_eq!(out, expected);
+    }
+
+    #[test]
+    fn shared_text_cache_is_exact_bounded_and_role_independent() {
+        let b = fixture();
+        let model = RelationBundle::load(b.as_slice(), Sha256::digest(&b).into()).unwrap();
+        let long = "a".repeat(CACHE_TEXT_LIMIT + 1);
+        let pairs = [
+            ("aa aa", "aa"),
+            ("aa", "aa aa"),
+            ("AA AA", "aa"),
+            ("unique", "aa"),
+            (long.as_str(), long.as_str()),
+        ];
+        let cache = BatchTextCache::build(&model, &pairs).unwrap();
+        assert_eq!(cache.entries.len(), 2);
+        assert!(cache.entries.contains_key("aa aa") && cache.entries.contains_key("aa"));
+        assert!(!cache.entries.contains_key("AA AA") && !cache.entries.contains_key(long.as_str()));
+        assert!(cache.payload_bytes > 0 && cache.payload_bytes <= CACHE_PAYLOAD_LIMIT);
+        let mut scratch = RelationScratch::default();
+        for &(a, b) in &pairs {
+            let expected = model.predict(a, b).unwrap();
+            assert_eq!(
+                model
+                    .predict_with_cache(a, b, &mut scratch, Some(&cache))
+                    .unwrap(),
+                expected
+            );
+        }
+        let empty = BatchTextCache::build_with_budget(&model, &pairs, 0).unwrap();
+        assert!(empty.entries.is_empty());
+        assert_eq!(empty.payload_bytes, 0);
+        for &(a, b) in &pairs {
+            assert_eq!(
+                model
+                    .predict_with_cache(a, b, &mut scratch, Some(&empty))
+                    .unwrap(),
+                model.predict(a, b).unwrap()
+            );
+        }
+        assert!(BatchTextCache::build(&model, &[("", "")]).is_err());
+    }
+
+    #[test]
+    fn shared_pool_preserves_exact_predictions_and_discards_cache() {
+        let mut h = head(13);
+        h[32] = 2;
+        let mut lexical = head(23);
+        lexical[32] = 3;
+        let b = pack([h, lexical, vocab(), config()]);
+        let digest = Sha256::digest(&b).into();
+        let rows = [
+            ("aa aa", "aa"),
+            ("aa", "aa aa"),
+            ("aa aa", "zz"),
+            ("zz", "aa aa"),
+            ("AA\tAA", "aa"),
+            ("aa", "unique"),
+        ];
+        for profile in [
+            LookupProfile::Compact,
+            LookupProfile::ShortHash,
+            LookupProfile::Performance,
+        ] {
+            let model =
+                Arc::new(RelationBundle::load_with_profile(b.as_slice(), digest, profile).unwrap());
+            let expected = rows
+                .iter()
+                .map(|&(a, b)| model.predict(a, b).unwrap())
+                .collect::<Vec<_>>();
+            for workers in [1, 4, 16] {
+                let mut pool =
+                    RelationBatchPool::new_with_shared_features(Arc::clone(&model), workers)
+                        .unwrap();
+                let mut out = Vec::new();
+                pool.predict_batch_into(&rows, &mut out).unwrap();
+                assert_eq!(out, expected);
+                assert!(pool.workers.iter().all(|w| w.job.cache.is_none()));
+                for invalid in [[("aa", "aa"), ("", "")], [("aa", "aa"), ("", "aa")]] {
+                    assert!(pool.predict_batch_into(&invalid, &mut out).is_err());
+                    assert!(out.is_empty());
+                    assert!(pool.workers.iter().all(|w| w.job.cache.is_none()));
+                }
+                pool.predict_batch_into(&rows[..1], &mut out).unwrap();
+                assert_eq!(out, &expected[..1]);
+                pool.predict_batch_into(&rows, &mut out).unwrap();
+                assert_eq!(out, expected);
+            }
+            assert_eq!(Arc::strong_count(&model), 1);
+        }
     }
     #[test]
     fn rejects_corrupt_envelope_and_sections() {

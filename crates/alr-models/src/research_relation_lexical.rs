@@ -55,6 +55,19 @@ pub struct LexicalScratch {
     output: Sparse,
 }
 
+/// Role-independent, model-local vectors. Never serialized or exposed to
+/// callers who could associate them with a different model.
+pub(crate) struct PreparedLexicalText {
+    word: Box<[(usize, f64)]>,
+    character: Box<[(usize, f64)]>,
+}
+
+impl PreparedLexicalText {
+    pub(crate) fn payload_bytes(&self) -> usize {
+        std::mem::size_of_val(self.word.as_ref()) + std::mem::size_of_val(self.character.as_ref())
+    }
+}
+
 #[derive(Debug)]
 struct PackedVocabulary {
     arena: Box<[u8]>,
@@ -545,6 +558,46 @@ impl LexicalFeatures {
         scaler: &StructuralScaler,
         scratch: &'a mut LexicalScratch,
     ) -> Result<RelationFeatureView<'a>, HeadError> {
+        self.features_with_prepared(premise, hypothesis, scaler, scratch, None, None)
+    }
+
+    pub(crate) fn prepare_text(
+        &self,
+        text: &str,
+        scratch: &mut LexicalScratch,
+    ) -> PreparedLexicalText {
+        self.word.vector_into(
+            text,
+            false,
+            &mut scratch.hits,
+            &mut scratch.offsets,
+            &mut scratch.bigram,
+            &mut scratch.premise,
+        );
+        let word = scratch.premise.clone().into_boxed_slice();
+        self.character.vector_into(
+            text,
+            true,
+            &mut scratch.hits,
+            &mut scratch.offsets,
+            &mut scratch.bigram,
+            &mut scratch.premise,
+        );
+        PreparedLexicalText {
+            word,
+            character: scratch.premise.clone().into_boxed_slice(),
+        }
+    }
+
+    pub(crate) fn features_with_prepared<'a>(
+        &self,
+        premise: &str,
+        hypothesis: &str,
+        scaler: &StructuralScaler,
+        scratch: &'a mut LexicalScratch,
+        prepared_premise: Option<&PreparedLexicalText>,
+        prepared_hypothesis: Option<&PreparedLexicalText>,
+    ) -> Result<RelationFeatureView<'a>, HeadError> {
         scratch.output.clear();
         let structural = scaler.transform(structural_features_with_scratch(
             premise,
@@ -556,23 +609,41 @@ impl LexicalFeatures {
         let mut offset = STRUCTURAL_DIM;
         for (vocab, character) in [(&self.word, false), (&self.character, true)] {
             let n = vocab.len();
-            vocab.vector_into(
-                premise,
-                character,
-                &mut scratch.hits,
-                &mut scratch.offsets,
-                &mut scratch.bigram,
-                &mut scratch.premise,
-            );
-            vocab.vector_into(
-                hypothesis,
-                character,
-                &mut scratch.hits,
-                &mut scratch.offsets,
-                &mut scratch.bigram,
-                &mut scratch.hypothesis,
-            );
-            merge_pairs_into(&scratch.premise, &scratch.hypothesis, &mut scratch.pairs);
+            if prepared_premise.is_none() {
+                vocab.vector_into(
+                    premise,
+                    character,
+                    &mut scratch.hits,
+                    &mut scratch.offsets,
+                    &mut scratch.bigram,
+                    &mut scratch.premise,
+                );
+            }
+            if prepared_hypothesis.is_none() {
+                vocab.vector_into(
+                    hypothesis,
+                    character,
+                    &mut scratch.hits,
+                    &mut scratch.offsets,
+                    &mut scratch.bigram,
+                    &mut scratch.hypothesis,
+                );
+            }
+            let a = prepared_premise.map_or(scratch.premise.as_slice(), |p| {
+                if character {
+                    p.character.as_ref()
+                } else {
+                    p.word.as_ref()
+                }
+            });
+            let b = prepared_hypothesis.map_or(scratch.hypothesis.as_slice(), |p| {
+                if character {
+                    p.character.as_ref()
+                } else {
+                    p.word.as_ref()
+                }
+            });
+            merge_pairs_into(a, b, &mut scratch.pairs);
             let pairs = &scratch.pairs;
             out.reserve(5 * pairs.len());
             for block in 0..5 {

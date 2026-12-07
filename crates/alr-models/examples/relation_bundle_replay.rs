@@ -23,19 +23,22 @@ fn replay_batches(
     input: &mut impl BufRead,
     output: &mut impl Write,
     workers: Option<usize>,
-    persistent: bool,
+    mode: &str,
 ) -> anyhow::Result<()> {
     let mut line = String::new();
     let mut scratch = RelationScratch::default();
     let mut parallel_scratch = RelationBatchScratch::default();
     let mut predictions = Vec::new();
-    let mut pool = if persistent {
-        Some(RelationBatchPool::new(
-            Arc::clone(&model),
-            workers.ok_or_else(|| anyhow::anyhow!("missing pool worker count"))?,
-        )?)
-    } else {
-        None
+    let mut pool = match mode {
+        "--batch-pool" | "--batch-shared" => {
+            let n = workers.ok_or_else(|| anyhow::anyhow!("missing pool worker count"))?;
+            Some(if mode == "--batch-shared" {
+                RelationBatchPool::new_with_shared_features(Arc::clone(&model), n)?
+            } else {
+                RelationBatchPool::new(Arc::clone(&model), n)?
+            })
+        }
+        _ => None,
     };
     loop {
         line.clear();
@@ -155,7 +158,7 @@ fn batch_benchmark(
         "batch benchmark limits"
     );
     anyhow::ensure!(
-        matches!(mode, "scalar" | "sequential" | "scoped" | "pool"),
+        matches!(mode, "scalar" | "sequential" | "scoped" | "pool" | "shared"),
         "unknown batch benchmark mode"
     );
     anyhow::ensure!(
@@ -172,10 +175,13 @@ fn batch_benchmark(
         .map(|&(a, b)| model.predict(a, b))
         .collect::<Result<Vec<_>, _>>()?;
     let start = Instant::now();
-    let mut pool = if mode == "pool" {
-        Some(RelationBatchPool::new(Arc::clone(&model), workers)?)
-    } else {
-        None
+    let mut pool = match mode {
+        "pool" => Some(RelationBatchPool::new(Arc::clone(&model), workers)?),
+        "shared" => Some(RelationBatchPool::new_with_shared_features(
+            Arc::clone(&model),
+            workers,
+        )?),
+        _ => None,
     };
     let setup_ns = start.elapsed().as_nanos();
     let mut scratch = RelationScratch::default();
@@ -195,7 +201,7 @@ fn batch_benchmark(
                 "scoped" => {
                     model.predict_batch_parallel_into(chunk, workers, &mut parallel, &mut output)?
                 }
-                "pool" => pool
+                "pool" | "shared" => pool
                     .as_mut()
                     .expect("pool mode")
                     .predict_batch_into(chunk, &mut output)?,
@@ -249,9 +255,9 @@ fn main() -> anyhow::Result<()> {
     anyhow::ensure!(
         args.len() == 3
             || (args.len() == 4 && matches!(args[3].as_str(), "--bench" | "--vocab-storage" | "--batch"))
-            || (args.len() == 5 && matches!(args[3].as_str(), "--bench-threads" | "--batch-threads" | "--batch-pool"))
+            || (args.len() == 5 && matches!(args[3].as_str(), "--bench-threads" | "--batch-threads" | "--batch-pool" | "--batch-shared"))
             || (args.len() == 7 && args[3]=="--bench-batch"),
-        "usage: relation_bundle_replay BUNDLE SHA [--bench | --bench-threads N | --vocab-storage | --batch | --batch-threads N | --batch-pool N | --bench-batch MODE SIZE WORKERS] [--profile compact|short-hash|performance]"
+        "usage: relation_bundle_replay BUNDLE SHA [--bench | --bench-threads N | --vocab-storage | --batch | --batch-threads N | --batch-pool N | --batch-shared N | --bench-batch MODE SIZE WORKERS] [--profile compact|short-hash|performance]"
     );
     let workers = if args.len() == 5 {
         let n: usize = args[4].parse()?;
@@ -275,17 +281,13 @@ fn main() -> anyhow::Result<()> {
     }
     let mut input = io::stdin().lock();
     let mut output = io::BufWriter::new(io::stdout().lock());
-    if args
-        .get(3)
-        .is_some_and(|s| matches!(s.as_str(), "--batch" | "--batch-threads" | "--batch-pool"))
-    {
-        return replay_batches(
-            Arc::new(model),
-            &mut input,
-            &mut output,
-            workers,
-            args[3] == "--batch-pool",
-        );
+    if args.get(3).is_some_and(|s| {
+        matches!(
+            s.as_str(),
+            "--batch" | "--batch-threads" | "--batch-pool" | "--batch-shared"
+        )
+    }) {
+        return replay_batches(Arc::new(model), &mut input, &mut output, workers, &args[3]);
     }
     let mut line = String::new();
     let bench = args.len() >= 4;
