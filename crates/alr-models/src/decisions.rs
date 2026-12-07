@@ -26,7 +26,7 @@ use crate::dynamic_score::{
 use crate::intent_representation::fold_text;
 use crate::jev_playground::NoulDecisionState;
 use crate::noul_v93::{
-    evaluate_noul_v93_scoped, extract_pair_structural_features, split_clauses,
+    evaluate_noul_open_world_scoped, extract_pair_structural_features, split_clauses,
     tokenize_folded_words, NoulCalibrationProfile, NoulV93Outcome,
 };
 use crate::semantic_compiler::{SemanticCompilerModel, SemanticScoredCandidate};
@@ -1606,7 +1606,7 @@ fn recover_structural_record(
         return None;
     }
     let conservative = NoulCalibrationProfile::conservative();
-    let out = evaluate_noul_v93_scoped(state, claim, None, Some(&conservative), None);
+    let out = evaluate_noul_open_world_scoped(state, claim, None, Some(&conservative), None);
     (out.state == expected && out.decided).then_some(out)
 }
 
@@ -2633,7 +2633,7 @@ fn evaluate_noul_question(
             continue;
         }
         addressed = true;
-        let out = evaluate_noul_v93_scoped(
+        let out = evaluate_noul_open_world_scoped(
             &prep.clean_excerpt,
             &prop,
             model_opt,
@@ -2733,7 +2733,7 @@ fn evaluate_noul_question(
             .map(|(p, _)| p.clean_excerpt.as_str())
             .collect::<Vec<_>>()
             .join(". ");
-        let joint = evaluate_noul_v93_scoped(
+        let joint = evaluate_noul_open_world_scoped(
             &combined_state,
             &prop,
             model_opt,

@@ -12,7 +12,7 @@ use alr_models::dynamic_score::{parse_multi_criteria_rubric, parse_rubric};
 use alr_models::intent_representation::fold_text;
 use alr_models::jev_playground::NoulDecisionState;
 use alr_models::knowledge_artifact::sha256_hex;
-use alr_models::noul_v93::{evaluate_noul_v93, tokenize_folded_words};
+use alr_models::noul_v93::{evaluate_noul_open_world_scoped, tokenize_folded_words};
 use anyhow::{bail, Result};
 use serde::de::{DeserializeSeed, Deserializer, MapAccess, SeqAccess, Visitor};
 use serde_json::Value;
@@ -439,7 +439,7 @@ pub fn evaluate_decisions_guarded(args: Value, svc: &UnifiedDecisionService) -> 
                         .as_deref()
                         .or_else(|| qspec.instructions.as_ref().and_then(Value::as_str))
                         .unwrap_or("");
-                    let item_out = evaluate_noul_v93(&full, prop, None, None);
+                    let item_out = evaluate_noul_open_world_scoped(&full, prop, None, None, None);
                     let keep = match (ans.state.as_deref(), is_contra) {
                         (Some("TRUE"), false) => item_out.state == NoulDecisionState::True,
                         (Some("FALSE"), false) => item_out.state == NoulDecisionState::False,
@@ -475,6 +475,54 @@ pub fn evaluate_decisions_guarded(args: Value, svc: &UnifiedDecisionService) -> 
 mod tests {
     use super::*;
     use serde_json::json;
+
+    #[test]
+    fn open_world_reverse_payment_preserves_citation_integrity() {
+        let svc = UnifiedDecisionService::from_env("alr-semantic-v4");
+        for (direct, expected) in [
+            (None, "UNKNOWN"),
+            (Some("Bob paid Alice."), "TRUE"),
+            (Some("Bob did not pay Alice."), "FALSE"),
+        ] {
+            let mut evidence = vec![json!({"id":"reverse","excerpt":"Alice paid Bob."})];
+            if let Some(excerpt) = direct {
+                evidence.push(json!({"id":"direct","excerpt":excerpt}));
+            }
+            let input = json!({"profile":"fast","evidence":evidence,"questions":{"q":{"type":"noul","proposition":"Bob paid Alice"}}});
+            let result = evaluate_decisions_guarded(input, &svc).unwrap();
+            let answer = &result["answers"]["q"];
+            assert_eq!(answer["state"], expected, "{answer}");
+            assert_eq!(answer["action_authorized"], false);
+            if direct.is_none() {
+                assert!(answer["answer"].is_null());
+                assert_eq!(answer["probabilities"], json!({}));
+            }
+            let citations = answer["citations"].as_array().expect("citations array");
+            if direct.is_some() {
+                let expected_polarity = if expected == "TRUE" {
+                    "supporting"
+                } else {
+                    "contradicting"
+                };
+                assert!(citations.iter().any(|c| c["evidence_id"] == "direct" && c["polarity"] == expected_polarity), "{answer}");
+            } else {
+                assert!(
+                    citations.iter().all(|c| c["polarity"] == "contextual"),
+                    "{answer}"
+                );
+            }
+            for citation in citations.iter().chain(
+                answer["contradicting_citations"]
+                    .as_array()
+                    .into_iter()
+                    .flatten(),
+            ) {
+                if citation["evidence_id"] == "reverse" {
+                    assert_eq!(citation["polarity"], "contextual", "{answer}");
+                }
+            }
+        }
+    }
 
     #[test]
     fn c106_score_conflict_retains_citations_in_standalone_mcp() {

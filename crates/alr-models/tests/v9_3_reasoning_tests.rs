@@ -3,7 +3,9 @@
 use alr_models::dynamic_choice::{decide_with_representation, Candidate, DynamicChoiceOptions};
 use alr_models::frozen_candidate::{inspect_candidate_file, FrozenModelArtifact};
 use alr_models::jev_playground::{JevQuestionInput, JevTypedJudgeEngine, NoulDecisionState};
-use alr_models::noul_v93::{evaluate_noul_v93, normalize_state_text_for_noul, ConflictKind};
+use alr_models::noul_v93::{
+    evaluate_noul_open_world_scoped, evaluate_noul_v93, normalize_state_text_for_noul, ConflictKind,
+};
 use alr_models::semantic_compiler::{
     ContrastiveGroup, RepresentationFlavor, SemanticCompilerModel, SemanticTrainConfig,
     REPR_VERSION_V9_2, REPR_VERSION_V9_3,
@@ -257,6 +259,22 @@ fn v9_3_noul_4state_bilingual_negation_correction_conflict_and_entities() {
     let msg =
         normalize_state_text_for_noul(r#"{"customer_message":"O cartao foi desbloqueado agora."}"#);
     assert!(msg.contains("desbloqueado"));
+}
+
+#[test]
+fn open_world_reverse_action_cannot_be_resolved_by_neural_fallback() {
+    let model = build_tiny_v93_model();
+    for state in ["Alice paid Bob.", "Alice paid Bob. Alice paid Bob."] {
+        let out =
+            evaluate_noul_open_world_scoped(state, "Bob paid Alice", Some(&model), None, None);
+        assert!(out.used_neural_encoder);
+        assert_eq!(out.state, NoulDecisionState::Unknown, "{out:?}");
+        assert!(!out.decided && !out.action_authorized);
+        assert!(out
+            .evidence_items
+            .iter()
+            .all(|slot| slot.neutral_score == 1.0));
+    }
 }
 
 #[test]

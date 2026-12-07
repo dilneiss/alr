@@ -1970,10 +1970,48 @@ pub fn evaluate_noul_v93_scoped(
     profile: Option<&NoulCalibrationProfile>,
     epoch: Option<&DecisionCacheEpoch>,
 ) -> NoulV93Outcome {
+    evaluate_noul_with_role_scope(raw_state, proposition, repr, profile, epoch, false)
+}
+
+/// Evaluate independent evidence records in an open world: a detected reverse
+/// action is not proof of either polarity of the queried action. Keep the
+/// historical single-event evaluator available for its registered benchmarks.
+pub fn evaluate_noul_open_world_scoped(
+    raw_state: &str,
+    proposition: &str,
+    repr: Option<&SemanticCompilerModel>,
+    profile: Option<&NoulCalibrationProfile>,
+    epoch: Option<&DecisionCacheEpoch>,
+) -> NoulV93Outcome {
+    evaluate_noul_with_role_scope(raw_state, proposition, repr, profile, epoch, true)
+}
+
+fn evaluate_noul_with_role_scope(
+    raw_state: &str,
+    proposition: &str,
+    repr: Option<&SemanticCompilerModel>,
+    profile: Option<&NoulCalibrationProfile>,
+    epoch: Option<&DecisionCacheEpoch>,
+    open_world: bool,
+) -> NoulV93Outcome {
     let clauses = split_clauses(raw_state);
     let prop_decl = normalize_question_to_statement(proposition);
     let h_stems: HashSet<String> = content_stems(&prop_decl).into_iter().collect();
     let h_neg = analyze_clause_negation(proposition);
+
+    let reverse_context = |cl: &ClauseSpan| {
+        if !open_world || cl.superseded {
+            return false;
+        }
+        let text = cl.inference_text();
+        let inner = if cl.source == EvidenceSourceTag::ReportedClaim {
+            strip_reporting_prefix(&text)
+        } else {
+            text.into_owned()
+        };
+        detect_role_swap(&inner, &prop_decl)
+    };
+    let has_reverse_context = clauses.iter().any(reverse_context);
 
     // Preserve the legacy single-event role-swap contract, but when the state
     // explicitly addresses the queried direction, an additional reverse action
@@ -1993,6 +2031,7 @@ pub fn evaluate_noul_v93_scoped(
         .iter()
         .filter(|c| {
             !c.superseded
+                && !reverse_context(c)
                 && !matches!(
                     c.source,
                     EvidenceSourceTag::Hedged | EvidenceSourceTag::ConditionalHypothetical
@@ -2097,14 +2136,16 @@ pub fn evaluate_noul_v93_scoped(
         } else {
             resolved.to_string()
         };
-        if direct_frame.as_ref().is_some_and(|claim| {
-            simple_role_frame(&inner_text).is_some_and(|fact| {
-                fact.rel_stem == claim.rel_stem
-                    && fact.actor == claim.patient
-                    && fact.patient == claim.actor
-                    && detect_role_swap(&inner_text, &prop_decl)
+        if reverse_context(cl)
+            || direct_frame.as_ref().is_some_and(|claim| {
+                simple_role_frame(&inner_text).is_some_and(|fact| {
+                    fact.rel_stem == claim.rel_stem
+                        && fact.actor == claim.patient
+                        && fact.patient == claim.actor
+                        && detect_role_swap(&inner_text, &prop_decl)
+                })
             })
-        }) {
+        {
             // Retain the source excerpt for audit but exclude it from votes and
             // cross-clause coreference/union support for the queried direction.
             slots.push(NoulEvidenceSlot {
@@ -2438,6 +2479,7 @@ pub fn evaluate_noul_v93_scoped(
     let force_unknown = !has_conflict
         && (quant_force_unknown
             || entity_blocked
+            || (has_reverse_context && best_ent == 0.0 && best_con == 0.0)
             || (max_matching_factual_overlap == 0 && max_nonfactual_overlap > 0));
 
     if best_ent == 0.0
@@ -2557,6 +2599,73 @@ mod tests {
         assert!(!analyze_clause_negation(
             "Nao e impossivel aprovar o reembolso"
         ));
+    }
+
+    #[test]
+    fn open_world_role_scope_preserves_both_truth_and_uncertainty() {
+        for (state, claim, expected) in [
+            (
+                "Alice paid Bob.",
+                "Bob paid Alice",
+                NoulDecisionState::Unknown,
+            ),
+            (
+                "Alice paid Bob.",
+                "Did Bob pay Alice?",
+                NoulDecisionState::Unknown,
+            ),
+            (
+                "Alice paid Bob.",
+                "Bob did not pay Alice",
+                NoulDecisionState::Unknown,
+            ),
+            (
+                "Ana pagou Carlos.",
+                "Carlos pagou Ana",
+                NoulDecisionState::Unknown,
+            ),
+            (
+                "Bob was paid by Alice.",
+                "Alice was paid by Bob",
+                NoulDecisionState::Unknown,
+            ),
+            (
+                "Alice paid Bob. The door is open.",
+                "Bob paid Alice",
+                NoulDecisionState::Unknown,
+            ),
+            (
+                "Alice paid Bob. Bob paid Alice.",
+                "Bob paid Alice",
+                NoulDecisionState::True,
+            ),
+            (
+                "Alice paid Bob. Bob did not pay Alice.",
+                "Bob paid Alice",
+                NoulDecisionState::False,
+            ),
+            (
+                "Alice paid Bob. Bob paid Alice. Bob did not pay Alice.",
+                "Bob paid Alice",
+                NoulDecisionState::ConflictingEvidence,
+            ),
+            ("Alice met Bob.", "Bob met Alice", NoulDecisionState::True),
+        ] {
+            let result = evaluate_noul_open_world_scoped(state, claim, None, None, None);
+            assert_eq!(result.state, expected, "{state} / {claim}: {result:?}");
+            assert!(!result.action_authorized);
+            if expected == NoulDecisionState::Unknown {
+                assert!(!result.decided);
+                assert!(
+                    result.relation_probs[2]
+                        > result.relation_probs[0].max(result.relation_probs[1])
+                );
+                assert_eq!(result.evidence_items[0].neutral_score, 1.0);
+            }
+        }
+        let historical = evaluate_noul_v93("Alice paid Bob.", "Bob paid Alice", None, None);
+        assert_eq!(historical.state, NoulDecisionState::False);
+        assert_eq!(historical.conflict_kind, ConflictKind::RoleSwap);
     }
 
     #[test]
