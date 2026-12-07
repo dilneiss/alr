@@ -3506,6 +3506,25 @@ mod tests {
     }
 
     #[test]
+    fn attribution_residual_cnf_entailment_requires_consistency() {
+        for (state, claim, polarity, decision) in [
+            ("The card is active or valid or enabled. The card is active or invalid. The card is active or disabled.", "The card is active", CitationPolarity::Supporting, NoulDecisionState::True),
+            ("The card is active or valid or enabled. The card is active or invalid. The card is active or disabled.", "The card is inactive", CitationPolarity::Contradicting, NoulDecisionState::False),
+            ("The card is inactive or valid or enabled. The card is inactive or invalid. The card is inactive or disabled.", "The card is active", CitationPolarity::Contradicting, NoulDecisionState::False),
+            ("O cartão está ativo ou válido ou aberto. O cartão está ativo ou inválido. O cartão está ativo ou fechado.", "O cartão está ativo", CitationPolarity::Supporting, NoulDecisionState::True),
+            ("The card is active or valid or enabled. The card is active or invalid.", "The card is active", CitationPolarity::Contextual, NoulDecisionState::Unknown),
+            ("The card is active or valid or enabled. The card is active or invalid. The card is active or disabled.", "The card is valid", CitationPolarity::Contextual, NoulDecisionState::Unknown),
+            ("The card is active or valid or enabled. The card is active or invalid. The card is active or disabled. The terminal is active or valid. The terminal is active or invalid. The terminal is inactive or valid. The terminal is inactive or invalid.", "The card is active", CitationPolarity::Contextual, NoulDecisionState::Unknown),
+            ("The card is active or valid or enabled. The card is active or invalid. The card is active or disabled. The terminal is active or valid or enabled.", "The card is active", CitationPolarity::Supporting, NoulDecisionState::True),
+        ] {
+            assert_eq!(attribute_record(state, claim).0, polarity, "{state} / {claim}");
+            let out = evaluate_noul_open_world_scoped(state, claim, None, None, None);
+            assert_eq!(out.state, decision, "{state} / {claim}: {out:?}");
+            assert!(!out.action_authorized);
+        }
+    }
+
+    #[test]
     fn attribution_multi_alternative_disjunction_requires_elimination() {
         for (state, claim, polarity, decision) in [
             ("The card is active or valid or enabled.", "The card is active", CitationPolarity::Contextual, NoulDecisionState::Unknown),

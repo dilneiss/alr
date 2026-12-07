@@ -866,6 +866,121 @@ fn unresolved_binary_constraint_result(
     }
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum SatSearch {
+    Satisfiable,
+    Unsatisfiable,
+    BudgetExhausted,
+}
+
+/// Deterministic DPLL with a shared search-node budget. Exhaustion is not
+/// evidence of unsatisfiability. Every recursive branch fixes a new variable.
+fn search_residual_cnf(
+    clauses: &[Vec<(usize, bool)>],
+    mut assignment: Vec<Option<bool>>,
+    budget: &mut usize,
+) -> SatSearch {
+    if *budget == 0 {
+        return SatSearch::BudgetExhausted;
+    }
+    *budget -= 1;
+    let branch = loop {
+        let mut changed = false;
+        let mut shortest: Option<(usize, usize, bool)> = None;
+        for clause in clauses {
+            if clause
+                .iter()
+                .any(|&(i, value)| assignment[i] == Some(value))
+            {
+                continue;
+            }
+            let mut pending = clause.iter().filter(|&&(i, _)| assignment[i].is_none());
+            let Some(&(index, value)) = pending.next() else {
+                return SatSearch::Unsatisfiable;
+            };
+            let count = 1 + pending.count();
+            if count == 1 {
+                assignment[index] = Some(value);
+                changed = true;
+            } else if shortest.is_none_or(|(best, _, _)| count < best) {
+                shortest = Some((count, index, value));
+            }
+        }
+        if changed {
+            continue;
+        }
+        break shortest;
+    };
+    let Some((_, index, value)) = branch else {
+        return SatSearch::Satisfiable;
+    };
+    let mut first = assignment.clone();
+    first[index] = Some(value);
+    match search_residual_cnf(clauses, first, budget) {
+        SatSearch::Unsatisfiable => {
+            assignment[index] = Some(!value);
+            search_residual_cnf(clauses, assignment, budget)
+        }
+        other => other,
+    }
+}
+
+/// Prove a signed atom only when one assignment has a model and the opposite
+/// assignment is proven impossible. Both searches share the same budget.
+fn residual_cnf_constraint_result(
+    residual: &[Vec<BinaryLiteral>],
+    known: &BTreeMap<BinaryScope, bool>,
+    claim: &BinaryLiteral,
+    mut budget: usize,
+) -> BinaryConstraintResult {
+    let mut indices = BTreeMap::new();
+    let clauses: Vec<Vec<_>> = residual
+        .iter()
+        .map(|clause| {
+            clause
+                .iter()
+                .map(|literal| {
+                    let next = indices.len();
+                    let index = *indices.entry(literal.scope.clone()).or_insert(next);
+                    (index, literal.value)
+                })
+                .collect()
+        })
+        .collect();
+    let assignment = vec![None; indices.len()];
+    if let Some(value) = known.get(&claim.scope) {
+        return match search_residual_cnf(&clauses, assignment, &mut budget) {
+            SatSearch::Satisfiable => BinaryConstraintResult::Entailed(*value == claim.value),
+            SatSearch::Unsatisfiable => BinaryConstraintResult::Inconsistent,
+            SatSearch::BudgetExhausted => BinaryConstraintResult::Undetermined,
+        };
+    }
+    let Some(&index) = indices.get(&claim.scope) else {
+        return match search_residual_cnf(&clauses, assignment, &mut budget) {
+            SatSearch::Unsatisfiable => BinaryConstraintResult::Inconsistent,
+            _ => BinaryConstraintResult::Undetermined,
+        };
+    };
+    let mut positive = assignment.clone();
+    positive[index] = Some(claim.value);
+    let mut negative = assignment;
+    negative[index] = Some(!claim.value);
+    let positive = search_residual_cnf(&clauses, positive, &mut budget);
+    let negative = search_residual_cnf(&clauses, negative, &mut budget);
+    match (positive, negative) {
+        (SatSearch::Satisfiable, SatSearch::Unsatisfiable) => {
+            BinaryConstraintResult::Entailed(true)
+        }
+        (SatSearch::Unsatisfiable, SatSearch::Satisfiable) => {
+            BinaryConstraintResult::Entailed(false)
+        }
+        (SatSearch::Unsatisfiable, SatSearch::Unsatisfiable) => {
+            BinaryConstraintResult::Inconsistent
+        }
+        _ => BinaryConstraintResult::Undetermined,
+    }
+}
+
 /// A bounded single-record proof of an atomic binary claim. Unit propagation
 /// and implication reachability prove consequences of explicit disjunctions. Reject
 /// conflicting observations or unsatisfied clauses rather than infer from an
@@ -962,9 +1077,8 @@ pub(crate) fn binary_disjunction_elimination(state: &str, claim: &str) -> Option
             break;
         }
     }
-    // Preserve the exact 2-CNF solver whenever propagation reduces all
-    // unresolved clauses to two alternatives. Do not claim a proof if a
-    // wider residual clause would require a different satisfiability solver.
+    // Preserve the exact 2-CNF solver for binary residuals. Wider clauses
+    // use bounded SAT search; exhaustion never produces a symbolic proof.
     let mut residual = Vec::new();
     for alternatives in &disjunctions {
         if alternatives
@@ -976,13 +1090,21 @@ pub(crate) fn binary_disjunction_elimination(state: &str, claim: &str) -> Option
         let remaining: Vec<_> = alternatives
             .iter()
             .filter(|literal| !known.contains_key(&literal.scope))
+            .cloned()
             .collect();
-        let [left, right] = remaining.as_slice() else {
-            return None;
-        };
-        residual.push(((*left).clone(), (*right).clone()));
+        residual.push(remaining);
     }
-    match unresolved_binary_constraint_result(&residual, &known, &claim) {
+    const SAT_SEARCH_NODE_BUDGET: usize = 8192;
+    let result = if residual.iter().all(|clause| clause.len() == 2) {
+        let binary: Vec<_> = residual
+            .into_iter()
+            .map(|clause| (clause[0].clone(), clause[1].clone()))
+            .collect();
+        unresolved_binary_constraint_result(&binary, &known, &claim)
+    } else {
+        residual_cnf_constraint_result(&residual, &known, &claim, SAT_SEARCH_NODE_BUDGET)
+    };
+    match result {
         BinaryConstraintResult::Entailed(value) => Some(value),
         BinaryConstraintResult::Inconsistent | BinaryConstraintResult::Undetermined => None,
     }
@@ -2784,6 +2906,93 @@ mod tests {
         assert_eq!(
             emphatic_negation_spans(&tokens_of("not at all active")),
             vec![0..3]
+        );
+    }
+
+    #[test]
+    fn residual_cnf_matches_exhaustive_three_variable_models() {
+        let scopes: Vec<BinaryScope> = (0..3).map(|i| (vec![format!("v{i}")], 0)).collect();
+        let all_clauses: Vec<Vec<BinaryLiteral>> = (0..8usize)
+            .map(|mask| {
+                scopes
+                    .iter()
+                    .enumerate()
+                    .map(|(i, scope)| BinaryLiteral {
+                        scope: scope.clone(),
+                        value: mask & (1 << i) != 0,
+                    })
+                    .collect()
+            })
+            .collect();
+        for mask in 0..256usize {
+            let clauses: Vec<_> = all_clauses
+                .iter()
+                .enumerate()
+                .filter(|(i, _)| mask & (1 << i) != 0)
+                .map(|(_, clause)| clause.clone())
+                .collect();
+            let models: Vec<_> = (0..8usize)
+                .filter(|&model| {
+                    (0..8usize)
+                        .filter(|i| mask & (1 << i) != 0)
+                        .all(|i| model != (i ^ 7))
+                })
+                .collect();
+            for (i, scope) in scopes.iter().enumerate() {
+                for value in [false, true] {
+                    let claim = BinaryLiteral {
+                        scope: scope.clone(),
+                        value,
+                    };
+                    let matches = |model: &usize| (*model & (1 << i) != 0) == value;
+                    let expected = if models.is_empty() {
+                        BinaryConstraintResult::Inconsistent
+                    } else if models.iter().all(matches) {
+                        BinaryConstraintResult::Entailed(true)
+                    } else if models.iter().all(|model| !matches(model)) {
+                        BinaryConstraintResult::Entailed(false)
+                    } else {
+                        BinaryConstraintResult::Undetermined
+                    };
+                    assert_eq!(
+                        residual_cnf_constraint_result(&clauses, &BTreeMap::new(), &claim, 8192),
+                        expected,
+                        "mask={mask}, variable={i}, value={value}"
+                    );
+                }
+            }
+        }
+        let claim = BinaryLiteral {
+            scope: scopes[0].clone(),
+            value: true,
+        };
+        assert_eq!(
+            residual_cnf_constraint_result(&all_clauses, &BTreeMap::new(), &claim, 0),
+            BinaryConstraintResult::Undetermined
+        );
+        assert_eq!(
+            residual_cnf_constraint_result(&all_clauses, &BTreeMap::new(), &claim, 1),
+            BinaryConstraintResult::Undetermined
+        );
+        let known = BTreeMap::from([(claim.scope.clone(), true)]);
+        // The residual solver receives only clauses with unassigned scopes.
+        let other = vec![vec![
+            BinaryLiteral {
+                scope: scopes[1].clone(),
+                value: true,
+            },
+            BinaryLiteral {
+                scope: scopes[2].clone(),
+                value: true,
+            },
+        ]];
+        assert_eq!(
+            residual_cnf_constraint_result(&other, &known, &claim, 0),
+            BinaryConstraintResult::Undetermined
+        );
+        assert_eq!(
+            residual_cnf_constraint_result(&other, &known, &claim, 8192),
+            BinaryConstraintResult::Entailed(true)
         );
     }
 
