@@ -3,7 +3,7 @@ use crate::research_quantized_head::{HeadError, QuantizedHead};
 use crate::research_relation_features::{
     normalize_relation_text, SelectivePolicy, StructuralScaler, STRUCTURAL_DIM,
 };
-use crate::research_relation_lexical::LexicalFeatures;
+use crate::research_relation_lexical::{LexicalFeatures, LexicalScratch};
 use sha2::{Digest, Sha256};
 use std::io::Read;
 
@@ -24,6 +24,12 @@ pub struct RelationBundle {
     lexical: QuantizedHead,
     vocabulary: LexicalFeatures,
     config: Config,
+}
+
+/// Independent working storage for a single caller or worker.
+#[derive(Default)]
+pub struct RelationScratch {
+    lexical: LexicalScratch,
 }
 
 #[derive(Debug, serde::Serialize, PartialEq)]
@@ -105,13 +111,26 @@ impl RelationBundle {
         premise: &str,
         hypothesis: &str,
     ) -> Result<RelationPrediction, HeadError> {
+        self.predict_with_scratch(premise, hypothesis, &mut RelationScratch::default())
+    }
+
+    /// Reuse lexical working buffers without sharing mutable state across workers.
+    pub fn predict_with_scratch(
+        &self,
+        premise: &str,
+        hypothesis: &str,
+        scratch: &mut RelationScratch,
+    ) -> Result<RelationPrediction, HeadError> {
         let premise = normalize_relation_text(premise)?;
         let hypothesis = normalize_relation_text(hypothesis)?;
-        let (s, l) = self
-            .vocabulary
-            .features(&premise, &hypothesis, &self.config.scaler)?;
+        let (s, l) = self.vocabulary.features_with_scratch(
+            &premise,
+            &hypothesis,
+            &self.config.scaler,
+            &mut scratch.lexical,
+        )?;
         let p = self.structural.probability(&s)?;
-        let q = self.lexical.probability(&l)?;
+        let q = self.lexical.probability(l)?;
         Ok(RelationPrediction {
             structural_probability: p,
             lexical_probability: q,

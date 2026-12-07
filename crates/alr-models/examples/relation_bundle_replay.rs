@@ -1,5 +1,5 @@
 //! Research replay and bounded single/multi-threaded in-process benchmark.
-use alr_models::research_relation_bundle::{RelationBundle, RelationPrediction};
+use alr_models::research_relation_bundle::{RelationBundle, RelationPrediction, RelationScratch};
 use std::io::{self, BufRead, Read, Write};
 use std::sync::Barrier;
 use std::time::Instant;
@@ -34,13 +34,17 @@ fn parallel_benchmark(
             let expected = &expected;
             handles.push(scope.spawn(move || -> anyhow::Result<Vec<u128>> {
                 let mut times = Vec::with_capacity(iterations.div_ceil(workers));
+                let mut scratch = RelationScratch::default();
                 ready.wait();
                 for i in (worker..iterations).step_by(workers) {
                     let index = i % rows.len();
                     let row = &rows[index];
                     let one = Instant::now();
-                    let prediction =
-                        std::hint::black_box(model.predict(&row.premise, &row.hypothesis)?);
+                    let prediction = std::hint::black_box(model.predict_with_scratch(
+                        &row.premise,
+                        &row.hypothesis,
+                        &mut scratch,
+                    )?);
                     times.push(one.elapsed().as_nanos());
                     anyhow::ensure!(
                         prediction == expected[index],
@@ -101,6 +105,7 @@ fn main() -> anyhow::Result<()> {
     let bench = args.len() >= 4;
     let mut rows = Vec::new();
     let mut input_bytes = 0usize;
+    let mut scratch = RelationScratch::default();
     loop {
         line.clear();
         let n = (&mut input).take(262145).read_line(&mut line)?;
@@ -117,7 +122,10 @@ fn main() -> anyhow::Result<()> {
             );
             rows.push(row);
         } else {
-            serde_json::to_writer(&mut output, &model.predict(&row.premise, &row.hypothesis)?)?;
+            serde_json::to_writer(
+                &mut output,
+                &model.predict_with_scratch(&row.premise, &row.hypothesis, &mut scratch)?,
+            )?;
             writeln!(output)?;
         }
     }
@@ -130,14 +138,22 @@ fn main() -> anyhow::Result<()> {
     } else if bench {
         anyhow::ensure!(!rows.is_empty(), "empty benchmark");
         for row in &rows {
-            std::hint::black_box(model.predict(&row.premise, &row.hypothesis)?);
+            std::hint::black_box(model.predict_with_scratch(
+                &row.premise,
+                &row.hypothesis,
+                &mut scratch,
+            )?);
         }
         let mut timings = Vec::with_capacity(rows.len() * 10);
         let start = Instant::now();
         for _ in 0..10 {
             for row in &rows {
                 let one = Instant::now();
-                std::hint::black_box(model.predict(&row.premise, &row.hypothesis)?);
+                std::hint::black_box(model.predict_with_scratch(
+                    &row.premise,
+                    &row.hypothesis,
+                    &mut scratch,
+                )?);
                 timings.push(one.elapsed().as_nanos());
             }
         }

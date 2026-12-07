@@ -8,6 +8,21 @@ use std::io::Read;
 const MAGIC: &[u8; 8] = b"ALRTFI01";
 const MAX_BYTES: usize = 4 * 1024 * 1024;
 type Sparse = Vec<(usize, f64)>;
+pub type RelationFeatureView<'a> = ([(usize, f64); STRUCTURAL_DIM], &'a [(usize, f64)]);
+
+/// Caller-owned, reusable working storage. No model or decision state is
+/// cached. Contents are overwritten logically on each extraction; this is
+/// not a secure-memory/zeroization facility.
+#[derive(Default)]
+pub struct LexicalScratch {
+    hits: Sparse,
+    offsets: Vec<usize>,
+    bigram: String,
+    premise: Sparse,
+    hypothesis: Sparse,
+    pairs: Vec<(usize, f64, f64)>,
+    output: Sparse,
+}
 
 #[derive(Debug)]
 struct Vocabulary {
@@ -15,10 +30,36 @@ struct Vocabulary {
 }
 
 impl Vocabulary {
+    #[cfg(test)]
     fn vector(&self, text: &str, character: bool) -> Sparse {
+        let mut scratch = LexicalScratch::default();
+        self.vector_into(
+            text,
+            character,
+            &mut scratch.hits,
+            &mut scratch.offsets,
+            &mut scratch.bigram,
+            &mut scratch.premise,
+        );
+        scratch.premise
+    }
+
+    fn vector_into(
+        &self,
+        text: &str,
+        character: bool,
+        hits: &mut Sparse,
+        offsets: &mut Vec<usize>,
+        bigram: &mut String,
+        out: &mut Sparse,
+    ) {
         // Append hits contiguously, then reduce runs in coefficient order.
         // This avoids one tree lookup/allocation per distinct feature.
-        let mut hits = Vec::with_capacity(text.len());
+        hits.clear();
+        hits.reserve(text.len());
+        out.clear();
+        offsets.clear();
+        bigram.clear();
         let mut add = |term: &str| {
             if let Some(&(index, idf)) = self.terms.get(term) {
                 hits.push((index, idf));
@@ -27,7 +68,7 @@ impl Vocabulary {
         if character {
             // The caller already enforces single ASCII spaces and a scoped
             // lowercase alphabet. Slice by Unicode scalar boundaries.
-            let mut offsets: Vec<_> = text.char_indices().map(|(i, _)| i).collect();
+            offsets.extend(text.char_indices().map(|(i, _)| i));
             offsets.push(text.len());
             for n in 3..=5 {
                 for pair in offsets.windows(n + 1) {
@@ -35,24 +76,24 @@ impl Vocabulary {
                 }
             }
         } else {
-            let words: Vec<_> = text
+            let words = text
                 .split(|c: char| !(c.is_alphanumeric() || c == '_'))
-                .filter(|s| s.chars().take(2).count() == 2)
-                .collect();
-            for word in &words {
+                .filter(|s| s.chars().take(2).count() == 2);
+            let mut previous = None;
+            for word in words {
                 add(word);
-            }
-            let mut bigram = String::new();
-            for pair in words.windows(2) {
-                bigram.clear();
-                bigram.push_str(pair[0]);
-                bigram.push(' ');
-                bigram.push_str(pair[1]);
-                add(&bigram);
+                if let Some(prev) = previous {
+                    bigram.clear();
+                    bigram.push_str(prev);
+                    bigram.push(' ');
+                    bigram.push_str(word);
+                    add(bigram);
+                }
+                previous = Some(word);
             }
         }
         hits.sort_unstable_by_key(|&(index, _)| index);
-        let mut out = Vec::with_capacity(hits.len());
+        out.reserve(hits.len());
         let mut start = 0;
         while start < hits.len() {
             let (index, idf) = hits[start];
@@ -65,18 +106,18 @@ impl Vocabulary {
         }
         let norm = out.iter().map(|(_, v)| v * v).sum::<f64>().sqrt();
         if norm > 0.0 {
-            for (_, v) in &mut out {
+            for (_, v) in out.iter_mut() {
                 *v /= norm;
             }
         }
-        out
     }
 }
 
 /// Linear union of sorted unique vectors. Retain index order for reproducible
 /// floating-point accumulation in both the old and new inference paths.
-fn merge_pairs(a: &[(usize, f64)], b: &[(usize, f64)]) -> Vec<(usize, f64, f64)> {
-    let mut pairs = Vec::with_capacity(a.len() + b.len());
+fn merge_pairs_into(a: &[(usize, f64)], b: &[(usize, f64)], pairs: &mut Vec<(usize, f64, f64)>) {
+    pairs.clear();
+    pairs.reserve(a.len() + b.len());
     let (mut i, mut j) = (0, 0);
     while i < a.len() || j < b.len() {
         match (a.get(i), b.get(j)) {
@@ -96,6 +137,12 @@ fn merge_pairs(a: &[(usize, f64)], b: &[(usize, f64)]) -> Vec<(usize, f64, f64)>
             _ => unreachable!("loop requires a remaining entry"),
         }
     }
+}
+
+#[cfg(test)]
+fn merge_pairs(a: &[(usize, f64)], b: &[(usize, f64)]) -> Vec<(usize, f64, f64)> {
+    let mut pairs = Vec::new();
+    merge_pairs_into(a, b, &mut pairs);
     pairs
 }
 
@@ -172,17 +219,48 @@ impl LexicalFeatures {
         hypothesis: &str,
         scaler: &StructuralScaler,
     ) -> Result<([(usize, f64); STRUCTURAL_DIM], Sparse), HeadError> {
+        let mut scratch = LexicalScratch::default();
+        let (structural, _) =
+            self.features_with_scratch(premise, hypothesis, scaler, &mut scratch)?;
+        Ok((structural, scratch.output))
+    }
+
+    /// Reuse caller-owned buffers; returned features borrow the scratch.
+    pub fn features_with_scratch<'a>(
+        &self,
+        premise: &str,
+        hypothesis: &str,
+        scaler: &StructuralScaler,
+        scratch: &'a mut LexicalScratch,
+    ) -> Result<RelationFeatureView<'a>, HeadError> {
+        scratch.output.clear();
         let structural = scaler.transform(structural_features(premise, hypothesis)?)?;
-        let mut out = structural.to_vec();
+        let out = &mut scratch.output;
+        out.extend_from_slice(&structural);
         let mut offset = STRUCTURAL_DIM;
         for (vocab, character) in [(&self.word, false), (&self.character, true)] {
             let n = vocab.terms.len();
-            let a = vocab.vector(premise, character);
-            let b = vocab.vector(hypothesis, character);
-            let pairs = merge_pairs(&a, &b);
+            vocab.vector_into(
+                premise,
+                character,
+                &mut scratch.hits,
+                &mut scratch.offsets,
+                &mut scratch.bigram,
+                &mut scratch.premise,
+            );
+            vocab.vector_into(
+                hypothesis,
+                character,
+                &mut scratch.hits,
+                &mut scratch.offsets,
+                &mut scratch.bigram,
+                &mut scratch.hypothesis,
+            );
+            merge_pairs_into(&scratch.premise, &scratch.hypothesis, &mut scratch.pairs);
+            let pairs = &scratch.pairs;
             out.reserve(5 * pairs.len());
             for block in 0..5 {
-                for &(i, a, b) in &pairs {
+                for &(i, a, b) in pairs {
                     let value = match block {
                         0 => a,
                         1 => b,
@@ -285,5 +363,39 @@ mod tests {
             v.word.vector("aa aa aa bb", false),
             vec![(0, raw / norm), (1, 1. / norm)]
         );
+    }
+
+    #[test]
+    fn reused_scratch_has_no_stale_features_after_long_short_or_invalid_input() {
+        let v = LexicalFeatures::parse(&fixture()).unwrap();
+        let scaler: StructuralScaler =
+            serde_json::from_value(serde_json::json!({"mean":vec![0.;13],"scale":vec![1.;13]}))
+                .unwrap();
+        let mut scratch = LexicalScratch::default();
+        let long = "aa bb ".repeat(100) + "aa";
+        for (a, b) in [
+            (long.as_str(), "aa bb"),
+            ("zz", "yy"),
+            ("aa bb", "aa bb"),
+            ("aa", "bb"),
+        ] {
+            let expected = v.features(a, b, &scaler).unwrap();
+            let (s, l) = v
+                .features_with_scratch(a, b, &scaler, &mut scratch)
+                .unwrap();
+            assert_eq!(s, expected.0);
+            assert_eq!(l, expected.1);
+            assert!(l.windows(2).all(|w| w[0].0 < w[1].0));
+        }
+        assert!(v
+            .features_with_scratch("", "aa", &scaler, &mut scratch)
+            .is_err());
+        let expected = v.features("zz", "yy", &scaler).unwrap();
+        let (s, l) = v
+            .features_with_scratch("zz", "yy", &scaler, &mut scratch)
+            .unwrap();
+        assert_eq!(s, expected.0);
+        assert_eq!(l, expected.1);
+        assert_eq!(l.len(), STRUCTURAL_DIM);
     }
 }
