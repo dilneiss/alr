@@ -970,11 +970,13 @@ pub fn split_clauses(raw_state: &str) -> Vec<ClauseSpan> {
                 || folded.starts_with("se ")
                 || folded.contains(", se "));
         let is_hedged = piece.ends_with('?')
+            || crate::noul_evidence::has_explicit_future_projection(&piece)
             || HEDGED_MARKERS
                 .iter()
                 .any(|m| contains_word_prefix_marker(&folded, m));
         let is_reported = !is_conditional && !is_hedged && has_reporting_attribution_frame(&folded);
-        let is_correction = !piece.ends_with('?')
+        let is_correction = !is_hedged
+            && !is_conditional
             && CORRECTION_MARKERS
                 .iter()
                 .any(|m| contains_word_prefix_marker(&folded, m));
@@ -1019,7 +1021,9 @@ pub fn split_clauses(raw_state: &str) -> Vec<ClauseSpan> {
             source,
             EvidenceSourceTag::Authoritative | EvidenceSourceTag::Correction
         );
-        let temporal_tag = if is_past && !is_current {
+        let temporal_tag = if crate::noul_evidence::has_explicit_future_projection(&piece) {
+            "future".to_string()
+        } else if is_past && !is_current {
             "past".to_string()
         } else if is_current {
             "current".to_string()
@@ -1944,7 +1948,10 @@ pub fn evaluate_noul_v93_scoped(
         .iter()
         .filter(|c| {
             !c.superseded
-                && !c.text.ends_with('?')
+                && !matches!(
+                    c.source,
+                    EvidenceSourceTag::Hedged | EvidenceSourceTag::ConditionalHypothetical
+                )
                 && !has_scoped_entity_conflict(&c.inference_text(), proposition)
         })
         .map(|c| c.inference_text())
@@ -2492,6 +2499,40 @@ mod tests {
             "Carlos transferiu para Ana"
         ));
         assert!(!detect_role_swap("Alice paid Bob", "Alice paid Bob"));
+    }
+
+    #[test]
+    fn nonfactual_quantities_cannot_override_observations() {
+        let profile = NoulCalibrationProfile::conservative();
+        for state in [
+            "If the order total is $180, review the invoice.",
+            "The order total might be $180.",
+            "The order total will be $180 tomorrow.",
+        ] {
+            let result = evaluate_noul_v93(state, "Order exceeds $150", None, Some(&profile));
+            assert_eq!(
+                result.state,
+                NoulDecisionState::Unknown,
+                "{state}: {result:?}"
+            );
+        }
+        for (state, expected) in [
+            (
+                "The order total is $120. The order total might be $180.",
+                NoulDecisionState::False,
+            ),
+            (
+                "The order total is $180. The order total might be $120.",
+                NoulDecisionState::True,
+            ),
+            (
+                "The order total is $120. The order total will be $180 tomorrow.",
+                NoulDecisionState::False,
+            ),
+        ] {
+            let result = evaluate_noul_v93(state, "Order exceeds $150", None, Some(&profile));
+            assert_eq!(result.state, expected, "{state}: {result:?}");
+        }
     }
 
     #[test]

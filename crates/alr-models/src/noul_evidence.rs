@@ -641,6 +641,34 @@ fn has_epistemic_modality(tokens: &[String]) -> bool {
     })
 }
 
+/// Explicit future state projections cannot establish an observed state. Use
+/// bounded grammatical cues plus a future date marker, not bare topic words.
+/// A claim about a schedule itself requires separate typed schedule evidence.
+pub(crate) fn has_explicit_future_projection(clause: &str) -> bool {
+    let tokens = tokens_of(clause);
+    let future_date = tokens
+        .iter()
+        .any(|t| matches!(t.as_str(), "tomorrow" | "amanha"))
+        || tokens.windows(2).any(|w| {
+            matches!(
+                (w[0].as_str(), w[1].as_str()),
+                ("next", "week" | "month" | "year")
+                    | ("proxima", "semana")
+                    | ("proximo", "mes" | "ano")
+            )
+        });
+    future_date
+        && (tokens
+            .windows(2)
+            .any(|w| matches!((w[0].as_str(), w[1].as_str()), ("will" | "wont", "be")))
+            || tokens
+                .windows(3)
+                .any(|w| w[0] == "will" && w[1] == "not" && w[2] == "be")
+            || tokens
+                .iter()
+                .any(|t| matches!(t.as_str(), "estara" | "estarao" | "sera" | "serao")))
+}
+
 fn clause_facts(clause: &str) -> ClauseFacts {
     let tokens = tokens_of(clause);
     let lowered = canonical(clause);
@@ -652,7 +680,7 @@ fn clause_facts(clause: &str) -> ClauseFacts {
         "interrogative"
     } else if conditional {
         "conditional"
-    } else if has_epistemic_modality(&tokens) {
+    } else if has_explicit_future_projection(clause) || has_epistemic_modality(&tokens) {
         "hypothetical"
     } else if has_normative_condition(clause) {
         "normative_rule"
@@ -1262,6 +1290,26 @@ mod tests {
     use super::*;
 
     const PARCEL: &str = "The parcel was not delivered. The carrier says the address was wrong; the customer confirms the address is correct.";
+
+    #[test]
+    fn explicit_future_projection_is_not_current_evidence() {
+        for (state, claim) in [
+            ("The gate will be closed tomorrow.", "The gate is closed"),
+            ("O portão estará fechado amanhã.", "O portão está fechado"),
+            (
+                "The gate is open today. The gate will be closed tomorrow.",
+                "The gate is open",
+            ),
+        ] {
+            let expected = if state.contains("today") {
+                "affirmative"
+            } else {
+                "insufficient"
+            };
+            let result = analyze(state, claim);
+            assert_eq!(result.outcome().0, expected, "{state}: {result:?}");
+        }
+    }
 
     #[test]
     fn interrogative_evidence_never_establishes_a_fact() {
