@@ -1,0 +1,136 @@
+{
+  "benchmark_scope": "single thread, one warmup pass, ten measured passes, native predict only; excludes JSON and process startup; no RSS measurement",
+  "binary_bytes": 416256,
+  "binary_sha256": "16460c924039246b35fa054d714a36f44e2cd38f063b08fc67dd1ac942d609c9",
+  "development_only": true,
+  "formal_qualification": false,
+  "host": "Windows-10-10.0.26300-SP0",
+  "prior_report_sha256": "583794334f093e19bd34a6d5469af62d23c8c2727ad420af6e0480fc3cc265cc",
+  "processor": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+  "promotion_eligible": false,
+  "reference_sha256": "fe4fc8d2bcb44ff2c22750914d3f753d1c95cae9380f2d5010f42dc59de65f5b",
+  "reused_validation": true,
+  "runtime_artifact": false,
+  "schema": 1,
+  "script_sha256": "12167dc8977fb508abb53d767383965de0b54414eceb23948161630cbb6a53cf",
+  "variants": {
+    "int16": {
+      "benchmark": {
+        "elapsed_ns": 712407800,
+        "iterations": 5500,
+        "load_ns": 6880200,
+        "p50_ns": 109500,
+        "p95_ns": 258600,
+        "p99_ns": 381800,
+        "rows": 550,
+        "throughput_per_second": 7720.2972791707225
+      },
+      "bundle_bytes": 743968,
+      "bundle_sha256": "e90664dcc914de865502e4ff5e111d13523d514e8c6a303416b3e792dd66c4a3",
+      "envelope_bytes": 152,
+      "roles": {
+        "calibration": {
+          "changed_decisions": 0,
+          "max_probability_error": 0.0,
+          "metrics": {
+            "accepted": 558,
+            "affirm_precision": 0.9491525423728814,
+            "correct_accepted": 511,
+            "correct_resolution": 0.5295336787564767,
+            "coverage": 0.5782383419689119,
+            "entailment_recall": 0.3514644351464435,
+            "false_affirm": 9,
+            "false_affirm_rate": 0.018480492813141684,
+            "false_negative": 38,
+            "negative_precision": 0.9002624671916011,
+            "rows": 965,
+            "selective_accuracy": 0.9157706093189965,
+            "true_affirm": 168,
+            "true_negative": 343
+          },
+          "rows": 965
+        },
+        "validation": {
+          "changed_decisions": 0,
+          "max_probability_error": 0.0,
+          "metrics": {
+            "accepted": 326,
+            "affirm_precision": 0.9489795918367347,
+            "correct_accepted": 304,
+            "correct_resolution": 0.5527272727272727,
+            "coverage": 0.5927272727272728,
+            "entailment_recall": 0.34065934065934067,
+            "false_affirm": 5,
+            "false_affirm_rate": 0.018050541516245487,
+            "false_negative": 17,
+            "negative_precision": 0.9254385964912281,
+            "rows": 550,
+            "selective_accuracy": 0.9325153374233128,
+            "true_affirm": 93,
+            "true_negative": 211
+          },
+          "rows": 550
+        }
+      }
+    },
+    "int8": {
+      "benchmark": {
+        "elapsed_ns": 629849800,
+        "iterations": 5500,
+        "load_ns": 7234300,
+        "p50_ns": 96000,
+        "p95_ns": 249200,
+        "p99_ns": 359700,
+        "rows": 550,
+        "throughput_per_second": 8732.240607205084
+      },
+      "bundle_bytes": 604432,
+      "bundle_sha256": "578bdbbed8606e04ce1d996f1c9c34f57898d6a432f9b831161b101deb3bd7e0",
+      "envelope_bytes": 152,
+      "roles": {
+        "calibration": {
+          "changed_decisions": 0,
+          "max_probability_error": 0.0,
+          "metrics": {
+            "accepted": 560,
+            "affirm_precision": 0.949438202247191,
+            "correct_accepted": 513,
+            "correct_resolution": 0.5316062176165803,
+            "coverage": 0.5803108808290155,
+            "entailment_recall": 0.35355648535564854,
+            "false_affirm": 9,
+            "false_affirm_rate": 0.018480492813141684,
+            "false_negative": 38,
+            "negative_precision": 0.900523560209424,
+            "rows": 965,
+            "selective_accuracy": 0.9160714285714285,
+            "true_affirm": 169,
+            "true_negative": 344
+          },
+          "rows": 965
+        },
+        "validation": {
+          "changed_decisions": 0,
+          "max_probability_error": 0.0,
+          "metrics": {
+            "accepted": 326,
+            "affirm_precision": 0.9489795918367347,
+            "correct_accepted": 304,
+            "correct_resolution": 0.5527272727272727,
+            "coverage": 0.5927272727272728,
+            "entailment_recall": 0.34065934065934067,
+            "false_affirm": 5,
+            "false_affirm_rate": 0.018050541516245487,
+            "false_negative": 17,
+            "negative_precision": 0.9254385964912281,
+            "rows": 550,
+            "selective_accuracy": 0.9325153374233128,
+            "true_affirm": 93,
+            "true_negative": 211
+          },
+          "rows": 550
+        }
+      }
+    }
+  }
+}
