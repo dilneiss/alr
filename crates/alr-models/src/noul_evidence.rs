@@ -689,7 +689,55 @@ pub(crate) fn has_ambiguous_binary_negation(sentence: &str) -> bool {
 /// Recognize full binary frames and alternatives sharing a subject/copula;
 /// do not treat arbitrary occurrences of "or" as epistemic uncertainty.
 pub(crate) fn has_binary_disjunction(sentence: &str) -> bool {
-    binary_disjunction_parts(sentence).is_some()
+    binary_disjunction_frames(sentence).is_some()
+}
+
+/// Parse repeated, homogeneous disjunctions. A list either repeats the
+/// complete frame in each alternative or shares the first subject/copula.
+/// Do not guess the subject of a bare predicate after an explicit new one.
+fn binary_disjunction_frames(sentence: &str) -> Option<Vec<Vec<String>>> {
+    if let Some((left, right)) = binary_disjunction_parts(sentence) {
+        return Some(vec![left, right]);
+    }
+    let tokens = tokens_of(sentence);
+    let tokens = if matches!(tokens.first().map(String::as_str), Some("either" | "ou")) {
+        &tokens[1..]
+    } else {
+        &tokens[..]
+    };
+    let connector = match tokens.first()?.as_str() {
+        "the" => "or",
+        "o" | "a" | "os" | "as" => "ou",
+        _ => return None,
+    };
+    let parts: Vec<_> = tokens.split(|token| token == connector).collect();
+    if parts.len() < 3 {
+        return None;
+    }
+    let first = binary_clause(parts[0])?;
+    let subject_end = 1 + first.subject.len();
+    let verb_index = subject_end + usize::from(parts[0][subject_end] == "nao");
+    let mut frames = vec![parts[0].to_vec()];
+    let explicit = binary_clause(parts[1]).is_some();
+    for part in &parts[1..] {
+        let frame = if explicit {
+            binary_clause(part)?;
+            part.to_vec()
+        } else {
+            // Only bare known predicates; not a mixture of explicit and
+            // inherited subjects, and not a guessed auxiliary or negation.
+            if part.len() != 1 {
+                return None;
+            }
+            let mut expanded = parts[0][..subject_end].to_vec();
+            expanded.push(parts[0][verb_index].clone());
+            expanded.extend_from_slice(part);
+            binary_clause(&expanded)?;
+            expanded
+        };
+        frames.push(frame);
+    }
+    Some(frames)
 }
 
 fn binary_disjunction_parts(sentence: &str) -> Option<(Vec<String>, Vec<String>)> {
@@ -859,15 +907,21 @@ pub(crate) fn binary_disjunction_elimination(state: &str, claim: &str) -> Option
         {
             return None;
         }
-        if let Some((left, right)) = binary_disjunction_parts(part) {
-            let left = binary_clause(&left)?;
-            let right = binary_clause(&right)?;
-            let a = BinaryLiteral::from(&left);
-            let b = BinaryLiteral::from(&right);
-            if left.negated || right.negated || a.scope == b.scope {
+        if let Some(frames) = binary_disjunction_frames(part) {
+            if frames.len() > 8 {
                 return None;
             }
-            disjunctions.push((a, b));
+            let mut scopes = BTreeSet::new();
+            let mut literals = Vec::new();
+            for tokens in frames {
+                let frame = binary_clause(&tokens)?;
+                let literal = BinaryLiteral::from(&frame);
+                if frame.negated || !scopes.insert(literal.scope.clone()) {
+                    return None;
+                }
+                literals.push(literal);
+            }
+            disjunctions.push(literals);
         } else {
             if facts.modality != "asserted" {
                 return None;
@@ -889,25 +943,46 @@ pub(crate) fn binary_disjunction_elimination(state: &str, claim: &str) -> Option
     // contradiction cannot be hidden by premise order.
     loop {
         let before = known.len();
-        for (left, right) in &disjunctions {
-            let a = known.get(&left.scope).map(|v| *v == left.value);
-            let b = known.get(&right.scope).map(|v| *v == right.value);
-            match (a, b) {
-                (Some(false), Some(false)) => return None,
-                (Some(false), None) => {
-                    known.insert(right.scope.clone(), right.value);
-                }
-                (None, Some(false)) => {
-                    known.insert(left.scope.clone(), left.value);
-                }
-                _ => {}
+        for alternatives in &disjunctions {
+            if alternatives
+                .iter()
+                .any(|literal| known.get(&literal.scope) == Some(&literal.value))
+            {
+                continue;
+            }
+            let mut unknown = alternatives
+                .iter()
+                .filter(|literal| !known.contains_key(&literal.scope));
+            let remaining = unknown.next()?;
+            if unknown.next().is_none() {
+                known.insert(remaining.scope.clone(), remaining.value);
             }
         }
         if known.len() == before {
             break;
         }
     }
-    match unresolved_binary_constraint_result(&disjunctions, &known, &claim) {
+    // Preserve the exact 2-CNF solver whenever propagation reduces all
+    // unresolved clauses to two alternatives. Do not claim a proof if a
+    // wider residual clause would require a different satisfiability solver.
+    let mut residual = Vec::new();
+    for alternatives in &disjunctions {
+        if alternatives
+            .iter()
+            .any(|literal| known.get(&literal.scope) == Some(&literal.value))
+        {
+            continue;
+        }
+        let remaining: Vec<_> = alternatives
+            .iter()
+            .filter(|literal| !known.contains_key(&literal.scope))
+            .collect();
+        let [left, right] = remaining.as_slice() else {
+            return None;
+        };
+        residual.push(((*left).clone(), (*right).clone()));
+    }
+    match unresolved_binary_constraint_result(&residual, &known, &claim) {
         BinaryConstraintResult::Entailed(value) => Some(value),
         BinaryConstraintResult::Inconsistent | BinaryConstraintResult::Undetermined => None,
     }
