@@ -1,0 +1,21 @@
+{
+  "counts": {
+    "assin2/calibration.jsonl": 227,
+    "assin2/train.jsonl": 4404,
+    "assin2/validation.jsonl": 97,
+    "banking77/calibration.jsonl": 1461,
+    "banking77/train.jsonl": 6962,
+    "banking77/validation.jsonl": 1570,
+    "clinc150/calibration.jsonl": 1547,
+    "clinc150/train.jsonl": 15096,
+    "clinc150/validation.jsonl": 1549
+  },
+  "excluded": 2290,
+  "exclusion_ledger_sha256": "049cb8dfcb4c8bac656dca8a704e56c3535ff9c0959dfbbcfee0f780a719c5e3",
+  "formal_qualification": false,
+  "manifest_sha256": "a9c47da8750f8d79358b60739c592331bd6b62bbeb91f6636a7a1376218a9e73",
+  "rows": 32913,
+  "schema": 1,
+  "verified": true,
+  "verifier_sha256": "d14454c8ed17852a05cc329b392678adaaa1a6ed51a7a1e3ea003fb2f3545245"
+}

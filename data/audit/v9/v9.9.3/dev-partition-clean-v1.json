@@ -1,0 +1,206 @@
+{
+  "audit_helper_sha256": "5ccc24ad0dddd513b337faca055edf5a5a538ff8790b288f33d02f6d7bafafdc",
+  "comparisons": {
+    "assin2/calibration/validation": {
+      "conflicting_observations": 0,
+      "left_overlap_rows": 0,
+      "reversed_pair_observations": 0,
+      "right_overlap_rows": 0,
+      "shared_ids": 0,
+      "shared_observations": 0,
+      "shared_text_components": 13
+    },
+    "assin2/train/calibration": {
+      "conflicting_observations": 0,
+      "left_overlap_rows": 0,
+      "reversed_pair_observations": 0,
+      "right_overlap_rows": 0,
+      "shared_ids": 0,
+      "shared_observations": 0,
+      "shared_text_components": 184
+    },
+    "assin2/train/validation": {
+      "conflicting_observations": 0,
+      "left_overlap_rows": 0,
+      "reversed_pair_observations": 0,
+      "right_overlap_rows": 0,
+      "shared_ids": 0,
+      "shared_observations": 0,
+      "shared_text_components": 78
+    },
+    "banking77/calibration/validation": {
+      "conflicting_observations": 0,
+      "left_overlap_rows": 0,
+      "reversed_pair_observations": 0,
+      "right_overlap_rows": 0,
+      "shared_ids": 0,
+      "shared_observations": 0,
+      "shared_text_components": 0
+    },
+    "banking77/train/calibration": {
+      "conflicting_observations": 0,
+      "left_overlap_rows": 0,
+      "reversed_pair_observations": 0,
+      "right_overlap_rows": 0,
+      "shared_ids": 0,
+      "shared_observations": 0,
+      "shared_text_components": 0
+    },
+    "banking77/train/validation": {
+      "conflicting_observations": 0,
+      "left_overlap_rows": 0,
+      "reversed_pair_observations": 0,
+      "right_overlap_rows": 0,
+      "shared_ids": 0,
+      "shared_observations": 0,
+      "shared_text_components": 0
+    },
+    "clinc150/calibration/validation": {
+      "conflicting_observations": 0,
+      "left_overlap_rows": 0,
+      "reversed_pair_observations": 0,
+      "right_overlap_rows": 0,
+      "shared_ids": 0,
+      "shared_observations": 0,
+      "shared_text_components": 0
+    },
+    "clinc150/train/calibration": {
+      "conflicting_observations": 0,
+      "left_overlap_rows": 0,
+      "reversed_pair_observations": 0,
+      "right_overlap_rows": 0,
+      "shared_ids": 0,
+      "shared_observations": 0,
+      "shared_text_components": 0
+    },
+    "clinc150/train/validation": {
+      "conflicting_observations": 0,
+      "left_overlap_rows": 0,
+      "reversed_pair_observations": 0,
+      "right_overlap_rows": 0,
+      "shared_ids": 0,
+      "shared_observations": 0,
+      "shared_text_components": 0
+    }
+  },
+  "cross_intent_overlap": 0,
+  "development_only": true,
+  "formal_qualification": false,
+  "limitations": [
+    "No protected final data accessed",
+    "Shared individual sentence components may remain",
+    "No semantic paraphrase or model-training provenance guarantee"
+  ],
+  "partitions": {
+    "assin2/calibration.jsonl": {
+      "after": 227,
+      "before": 1002,
+      "classes": 2,
+      "excluded": 775,
+      "reasons": {
+        "cross_inventory_family": 773,
+        "identical_target_repeat": 2
+      },
+      "sha256": "95a470dec5673fcd336f656fb93de0778c58dc9142e01f500628fb5a6192acb0"
+    },
+    "assin2/train.jsonl": {
+      "after": 4404,
+      "before": 5498,
+      "classes": 2,
+      "excluded": 1094,
+      "reasons": {
+        "conflicting_targets": 40,
+        "cross_inventory_family": 1049,
+        "identical_target_repeat": 5
+      },
+      "sha256": "cf5fc4aedf6170bcc4ef5b813b43b427f1323503c9323cb902d0df2c48208e32"
+    },
+    "assin2/validation.jsonl": {
+      "after": 97,
+      "before": 500,
+      "classes": 2,
+      "excluded": 403,
+      "reasons": {
+        "cross_inventory_family": 403
+      },
+      "sha256": "d569d0f43be7a0bc9bbd263af048678441a9634b76a743c31513ceaa1f062a43"
+    },
+    "banking77/calibration.jsonl": {
+      "after": 1461,
+      "before": 1464,
+      "classes": 77,
+      "excluded": 3,
+      "reasons": {
+        "cross_inventory_family": 3
+      },
+      "sha256": "cf4a33a31a6ded6411ce69f8c0bdee1065296bce520c42ba828ce434fc48e975"
+    },
+    "banking77/train.jsonl": {
+      "after": 6962,
+      "before": 6967,
+      "classes": 77,
+      "excluded": 5,
+      "reasons": {
+        "cross_inventory_family": 5
+      },
+      "sha256": "cfb1396137680079a0be2e3353f8b534d8cc9e191dd7c6abaa5e6d083b116870"
+    },
+    "banking77/validation.jsonl": {
+      "after": 1570,
+      "before": 1572,
+      "classes": 77,
+      "excluded": 2,
+      "reasons": {
+        "cross_inventory_family": 2
+      },
+      "sha256": "d939cc01137c9554de16b6244d26c5262764ad8832ff2eb4dfaf1ce98686e12f"
+    },
+    "clinc150/calibration.jsonl": {
+      "after": 1547,
+      "before": 1550,
+      "classes": 151,
+      "excluded": 3,
+      "reasons": {
+        "cross_inventory_family": 3
+      },
+      "sha256": "585ec3f0d5c2e411c63be57e0b6d2bf9eeb7e85a4e8b1d3fef3fb4aca53168e2"
+    },
+    "clinc150/train.jsonl": {
+      "after": 15096,
+      "before": 15100,
+      "classes": 151,
+      "excluded": 4,
+      "reasons": {
+        "cross_inventory_family": 4
+      },
+      "sha256": "67045ce6fd179f716548baeadbe680806847071053a2b2b39a0c3c294f13a8cf"
+    },
+    "clinc150/validation.jsonl": {
+      "after": 1549,
+      "before": 1550,
+      "classes": 151,
+      "excluded": 1,
+      "reasons": {
+        "cross_inventory_family": 1
+      },
+      "sha256": "f06799c87c5d7eaea5abda34aa7ae8e01ba66ada35799337bb058db5552c3496"
+    }
+  },
+  "policy": "exclude complete cross-inventory families; no reassignment; quarantine conflicting directional targets; retain first exact-target repeat",
+  "promotion_eligible": false,
+  "schema": 1,
+  "script_sha256": "42a86530911bbb12cda68b39ffdd2ba90e892dacee2cf05fe5b9e3bf8c878df7",
+  "source_sha256": {
+    "data/datasets/dev_export/assin2/calibration.jsonl": "1d0eef848e6c8d34d25af1d8e1ffacd9daae677ab10f53d0df477928338e1ac8",
+    "data/datasets/dev_export/assin2/train.jsonl": "f9fd917598e249c984a5f6ff3dd5a68774093d4b3ac09cd154c4e2795f921b3c",
+    "data/datasets/dev_export/assin2/validation.jsonl": "b64f43952669e908a88f41f9ca9478e204f876fd651bfc11f8d81c7c51675bc4",
+    "data/datasets/dev_export/banking77/calibration.jsonl": "478b72296ea262747a3a2e79fd31ac701308bcd4a4e802592258c83fd9575919",
+    "data/datasets/dev_export/banking77/train.jsonl": "69709bd38d70dc435c9972ce233a093b7b6b35fb23505a60ea00a86f9468b036",
+    "data/datasets/dev_export/banking77/validation.jsonl": "a302cc510a6fccf2c1a201d635bbe373afe36cdbea576ea250fd09e1d854c887",
+    "data/datasets/dev_export/clinc150/calibration.jsonl": "d28584b32deb71ac8c9d8414f2161162c0e6a501b7ab4da3e8c84a09f5185987",
+    "data/datasets/dev_export/clinc150/train.jsonl": "1849b421571fbc7e3545301cbfb4aa2980245470ab9b56ffd3509f35724123d8",
+    "data/datasets/dev_export/clinc150/validation.jsonl": "fa88add83d3ea5fe74087c776632b874e3b5da55bae0061841f2d28c0fbc0c66"
+  },
+  "strict_clean": true,
+  "version": "clean-v1"
+}
