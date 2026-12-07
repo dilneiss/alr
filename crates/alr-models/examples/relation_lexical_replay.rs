@@ -1,6 +1,8 @@
 //! Native research replay from scoped normalized text.
 use alr_models::research_quantized_head::QuantizedHead;
-use alr_models::research_relation_features::{SelectivePolicy, StructuralScaler, STRUCTURAL_DIM};
+use alr_models::research_relation_features::{
+    normalize_relation_text, SelectivePolicy, StructuralScaler, STRUCTURAL_DIM,
+};
 use alr_models::research_relation_lexical::LexicalFeatures;
 use sha2::{Digest, Sha256};
 use std::io::{self, BufRead, Read, Write};
@@ -28,8 +30,8 @@ fn digest(s: &str) -> anyhow::Result<[u8; 32]> {
 fn main() -> anyhow::Result<()> {
     let args: Vec<_> = std::env::args().collect();
     anyhow::ensure!(
-        args.len() == 9,
-        "usage: relation_lexical_replay STRUCTURAL SHA LEXICAL SHA VOCAB SHA CONFIG SHA"
+        args.len() == 9 || (args.len() == 10 && args[9] == "--raw"),
+        "usage: relation_lexical_replay STRUCTURAL SHA LEXICAL SHA VOCAB SHA CONFIG SHA [--raw]"
     );
     let structural = QuantizedHead::load(std::fs::File::open(&args[1])?, digest(&args[2])?)?;
     let lexical = QuantizedHead::load(std::fs::File::open(&args[3])?, digest(&args[4])?)?;
@@ -58,14 +60,18 @@ fn main() -> anyhow::Result<()> {
             break;
         }
         anyhow::ensure!(n <= 262144, "oversized row");
-        let row: Row = serde_json::from_str(&line)?;
+        let mut row: Row = serde_json::from_str(&line)?;
+        if args.len() == 10 {
+            row.premise = normalize_relation_text(&row.premise)?;
+            row.hypothesis = normalize_relation_text(&row.hypothesis)?;
+        }
         let (s, l) = vocab.features(&row.premise, &row.hypothesis, &config.scaler)?;
         let p = structural.probability(&s)?;
         let q = lexical.probability(&l)?;
         let decision = config.policy.decide(p, q)?;
         serde_json::to_writer(
             &mut output,
-            &serde_json::json!({"features":l,"structural_probability":p,"lexical_probability":q,"decision":decision}),
+            &serde_json::json!({"premise_normalized":row.premise,"hypothesis_normalized":row.hypothesis,"features":l,"structural_probability":p,"lexical_probability":q,"decision":decision}),
         )?;
         writeln!(output)?;
     }

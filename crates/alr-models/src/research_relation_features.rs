@@ -1,7 +1,7 @@
 //! Research-only directional relation features for the Portuguese binary baseline.
 //!
-//! The text contract is NFC, casefolded, whitespace-collapsed input. This
-//! module does not implement Python's full Unicode normalization contract.
+//! A bounded Portuguese/Latin subset of NFC, casefolding and whitespace
+//! normalization. Unsupported text fails closed; this is not general Unicode.
 use crate::research_quantized_head::HeadError;
 use std::collections::HashSet;
 
@@ -26,60 +26,147 @@ fn flag(value: bool) -> f64 {
     }
 }
 
+/// Normalize raw text within the supported Portuguese/Latin domain.
+/// Only the listed canonical compositions and single-character case folds
+/// are supported. Do not silently approximate arbitrary Unicode text.
+pub fn normalize_relation_text(raw: &str) -> Result<String, HeadError> {
+    if raw.len() > MAX_TEXT_BYTES {
+        return Err(HeadError::Invalid("relation text size limit"));
+    }
+    let mut out = String::with_capacity(raw.len());
+    let mut pending_space = false;
+    let mut chars = raw.chars().peekable();
+    while let Some(c) = chars.next() {
+        // Python str.split includes these four additional ASCII separators.
+        if c.is_whitespace() || matches!(c, '\u{1c}'..='\u{1f}') {
+            pending_space = !out.is_empty();
+            continue;
+        }
+        let mut lower = c.to_lowercase();
+        let mut value = lower
+            .next()
+            .ok_or(HeadError::Invalid("empty case mapping"))?;
+        if lower.next().is_some() {
+            return Err(HeadError::Invalid(
+                "unsupported multi-character case mapping",
+            ));
+        }
+        if let Some(&mark) = chars.peek() {
+            let composed = match mark {
+                '\u{300}' => match value {
+                    'a' => Some('à'),
+                    'e' => Some('è'),
+                    'i' => Some('ì'),
+                    'o' => Some('ò'),
+                    'u' => Some('ù'),
+                    _ => None,
+                },
+                '\u{301}' => match value {
+                    'a' => Some('á'),
+                    'e' => Some('é'),
+                    'i' => Some('í'),
+                    'o' => Some('ó'),
+                    'u' => Some('ú'),
+                    _ => None,
+                },
+                '\u{302}' => match value {
+                    'a' => Some('â'),
+                    'e' => Some('ê'),
+                    'i' => Some('î'),
+                    'o' => Some('ô'),
+                    'u' => Some('û'),
+                    _ => None,
+                },
+                '\u{303}' => match value {
+                    'a' => Some('ã'),
+                    'o' => Some('õ'),
+                    'n' => Some('ñ'),
+                    _ => None,
+                },
+                '\u{308}' => match value {
+                    'a' => Some('ä'),
+                    'e' => Some('ë'),
+                    'i' => Some('ï'),
+                    'o' => Some('ö'),
+                    'u' => Some('ü'),
+                    _ => None,
+                },
+                '\u{327}' if value == 'c' => Some('ç'),
+                _ => None,
+            };
+            if let Some(composed) = composed {
+                value = composed;
+                chars.next();
+            }
+        }
+        if pending_space {
+            out.push(' ');
+            pending_space = false;
+        }
+        out.push(value);
+    }
+    validate_normalized_text(&out)?;
+    Ok(out)
+}
+
 /// Compute the fixed thirteen features in the original training order.
 /// This is a scoped normalized Portuguese/Latin text contract, not a general
 /// Unicode Python regex implementation. Reject unsupported characters.
+fn validate_normalized_text(text: &str) -> Result<(), HeadError> {
+    if text.is_empty()
+        || text.len() > MAX_TEXT_BYTES
+        || text.trim() != text
+        || text.contains("  ")
+        || text.chars().any(|c| {
+            !(c == ' '
+                || (c.is_ascii_graphic() && !c.is_ascii_uppercase())
+                || matches!(
+                    c,
+                    'à' | 'á'
+                        | 'â'
+                        | 'ã'
+                        | 'ä'
+                        | 'é'
+                        | 'ê'
+                        | 'ë'
+                        | 'è'
+                        | 'í'
+                        | 'ì'
+                        | 'î'
+                        | 'ï'
+                        | 'ó'
+                        | 'ò'
+                        | 'ô'
+                        | 'õ'
+                        | 'ö'
+                        | 'ú'
+                        | 'ù'
+                        | 'û'
+                        | 'ü'
+                        | 'ç'
+                        | 'ñ'
+                        | '\u{200b}'
+                        | '“'
+                        | '”'
+                        | '‘'
+                        | '’'
+                        | '–'
+                        | '—'
+                        | '…'
+                ))
+        })
+    {
+        return Err(HeadError::Invalid("unsupported normalized relation text"));
+    }
+    Ok(())
+}
+
 pub fn structural_features(
     premise: &str,
     hypothesis: &str,
 ) -> Result<[f64; STRUCTURAL_DIM], HeadError> {
-    for text in [premise, hypothesis] {
-        if text.is_empty()
-            || text.len() > MAX_TEXT_BYTES
-            || text.trim() != text
-            || text.contains("  ")
-            || text.chars().any(|c| {
-                !(c == ' '
-                    || (c.is_ascii_graphic() && !c.is_ascii_uppercase())
-                    || matches!(
-                        c,
-                        'à' | 'á'
-                            | 'â'
-                            | 'ã'
-                            | 'ä'
-                            | 'é'
-                            | 'ê'
-                            | 'ë'
-                            | 'è'
-                            | 'í'
-                            | 'ì'
-                            | 'î'
-                            | 'ï'
-                            | 'ó'
-                            | 'ò'
-                            | 'ô'
-                            | 'õ'
-                            | 'ö'
-                            | 'ú'
-                            | 'ù'
-                            | 'û'
-                            | 'ü'
-                            | 'ç'
-                            | 'ñ'
-                            | '\u{200b}'
-                            | '“'
-                            | '”'
-                            | '‘'
-                            | '’'
-                            | '–'
-                            | '—'
-                            | '…'
-                    ))
-            })
-        {
-            return Err(HeadError::Invalid("unsupported normalized relation text"));
-        }
-    }
+    validate_normalized_text(premise)?;
+    validate_normalized_text(hypothesis)?;
     let a = tokens(premise);
     let b = tokens(hypothesis);
     let x: HashSet<_> = a.iter().copied().collect();
@@ -187,6 +274,40 @@ impl SelectivePolicy {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn normalizes_supported_raw_text_and_rejects_other_domains() {
+        assert_eq!(
+            normalize_relation_text("\t  NÃO\u{a0} TEM\u{1c}2  GATOS\n").unwrap(),
+            "não tem 2 gatos"
+        );
+        assert_eq!(
+            normalize_relation_text("AC\u{327}A\u{303}O E\u{301} CAFE\u{301}").unwrap(),
+            "ação é café"
+        );
+        assert_eq!(
+            normalize_relation_text("À Á Â Ã Ä È É Ê Ë Ì Í Î Ï Ò Ó Ô Õ Ö Ù Ú Û Ü Ç Ñ").unwrap(),
+            "à á â ã ä è é ê ë ì í î ï ò ó ô õ ö ù ú û ü ç ñ"
+        );
+        assert_eq!(
+            normalize_relation_text("A\u{200b}B — C").unwrap(),
+            "a\u{200b}b — c"
+        );
+        for text in [
+            "",
+            " \t",
+            "ß",
+            "İ",
+            "東京",
+            "😀",
+            "a\u{301}\u{308}",
+            "x\u{301}",
+            "a\0b",
+        ] {
+            assert!(normalize_relation_text(text).is_err(), "{text:?}");
+        }
+        assert!(normalize_relation_text(&"x".repeat(MAX_TEXT_BYTES + 1)).is_err());
+    }
 
     #[test]
     fn structural_direction_negation_and_numeric_tokens() {
