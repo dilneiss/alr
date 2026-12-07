@@ -173,6 +173,36 @@ test('FPS declares its target goal and ammunition exhaustion', () => {
     assert.match(a.element('game-result-banner').textContent, /ammunition exhausted/);
 });
 
+test('FPS executes the Rust aim angles without spending ammunition', () => {
+    const a = setup();
+    a.run('currentGame = "fps"; threeCamera = {rotation:{x:0,y:0},updateMatrixWorld(){}}; threeAmmo=30; engineDecision={action:"AIM",payload:{target_id:7,yaw:2.8,pitch:0.12}}; applyFpsEngineAction();');
+    assert.ok(Math.abs(a.run('threeCamera.rotation.y') - (2.8 - Math.PI)) < 1e-10);
+    assert.equal(a.run('threeCamera.rotation.x'), 0.12);
+    assert.equal(a.run('threeAmmo'), 30);
+    assert.equal(a.run('threeKills'), 0);
+});
+
+test('Tetris game-over response stops descent without modifying the board', () => {
+    const a = setup();
+    a.select('tetris');
+    const before = a.run('JSON.stringify(tetrisGrid)');
+    a.run('gameMode="ai"; engineDecision={action:"GAME_OVER",payload:{reason:"no_legal_placement"}}; updateTetris();');
+    a.expectEnded();
+    assert.equal(a.run('JSON.stringify(tetrisGrid)'), before);
+    assert.match(a.element('game-result-banner').textContent, /no legal placement/);
+});
+
+test('Tetris rejects a colliding plan without locking or moving the piece', () => {
+    const a = setup();
+    a.select('tetris');
+    a.run('tetrisGrid[0][0]=1; gameMode="ai"; engineDecision={action:"PLACE",payload:{rotation:[[1,1],[1,1]],column:0}};');
+    const before = a.run('JSON.stringify({piece:tetrisPiece,grid:tetrisGrid})');
+    a.run('updateTetris();');
+    assert.equal(a.run('JSON.stringify({piece:tetrisPiece,grid:tetrisGrid})'), before);
+    assert.equal(a.run('gameRunning'), false);
+    assert.match(a.element('tel-game-shield').textContent, /Invalid Tetris placement/);
+});
+
 test('Retry is opt-in, scheduled once, and cancelled on switching or disabling', () => {
     const a = setup();
     a.select('pong');

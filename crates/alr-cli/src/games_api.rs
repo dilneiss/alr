@@ -396,14 +396,50 @@ fn decide_pong(observation: &Value) -> Decision {
     let ball_y = number(observation, "ball_y")?;
     let ball_x = number(observation, "ball_x")?;
     let ball_vx = number(observation, "ball_vx")?;
+    let ball_vy = number(observation, "ball_vy").unwrap_or(0.0);
     let paddle_y = number(observation, "paddle_y")?;
     let paddle_height = number(observation, "paddle_height").unwrap_or(60.0);
     let height = number(observation, "height").unwrap_or(420.0);
+    let width = number(observation, "width").unwrap_or(560.0);
     let paddle_speed = number(observation, "paddle_speed").unwrap_or(9.0);
+    let right_paddle_y = number(observation, "right_paddle_y").unwrap_or(180.0);
+    if ![
+        ball_x,
+        ball_y,
+        ball_vx,
+        ball_vy,
+        paddle_y,
+        right_paddle_y,
+        height,
+        width,
+        paddle_height,
+        paddle_speed,
+    ]
+    .iter()
+    .all(|v| v.is_finite())
+        || height <= 24.0
+        || width <= 72.0
+        || paddle_height <= 0.0
+        || paddle_height > height
+        || paddle_speed <= 0.0
+    {
+        return Err("invalid Pong geometry".to_string());
+    }
 
-    let intercept = |paddle_top: f32, toward: bool| -> &'static str {
+    // Match the renderer's discrete crossing tick and reflected wall trajectory.
+    let predict = |plane: f32, toward: bool| {
+        if !toward || ball_vx.abs() < 0.001 {
+            return height / 2.0;
+        }
+        let ticks = ((plane - ball_x) / ball_vx).ceil().max(1.0);
+        let span = height - 24.0;
+        let phase = (ball_y + ball_vy * ticks - 12.0).rem_euclid(2.0 * span);
+        12.0 + phase.min(2.0 * span - phase)
+    };
+    let left_target = predict(36.0, ball_vx < 0.0);
+    let right_target = predict(width - 36.0, ball_vx > 0.0);
+    let intercept = |paddle_top: f32, target: f32| -> &'static str {
         let center = paddle_top + paddle_height / 2.0;
-        let target = if toward { ball_y } else { height / 2.0 };
         let delta = target - center;
         if delta > paddle_speed {
             "DOWN"
@@ -414,13 +450,12 @@ fn decide_pong(observation: &Value) -> Decision {
         }
     };
 
-    let action = intercept(paddle_y, ball_vx < 0.0);
-    let right_paddle_y = number(observation, "right_paddle_y").unwrap_or(180.0);
-    let right_action = intercept(right_paddle_y, ball_vx > 0.0);
+    let action = intercept(paddle_y, left_target);
+    let right_action = intercept(right_paddle_y, right_target);
     Ok((
         action.to_string(),
         "alr-engine/pong.intercept",
-        json!({ "ball_x": ball_x, "right_action": right_action }),
+        json!({ "ball_x": ball_x, "right_action": right_action, "left_intercept_y": left_target, "right_intercept_y": right_target }),
     ))
 }
 
@@ -630,20 +665,33 @@ fn decide_fps(observation: &Value, seed: u64) -> Decision {
     env.targets = targets;
     env.terminal = false;
 
+    if env.player.ammo == 0 {
+        return Ok(("STAY".to_string(), "alr-games/fps.target_in_fov", json!({})));
+    }
     match env.find_closest_target_in_fov() {
         Some((id, screen_x, screen_y)) => {
-            let under_crosshair = env
+            let target = env
                 .targets
                 .iter()
                 .find(|t| t.id == id)
-                .map(|t| env.is_target_under_crosshair(t, 45.0))
-                .unwrap_or(false);
+                .ok_or_else(|| "missing selected FPS target".to_string())?;
+            let dx = target.position.x - env.player.position.x;
+            let dy = target.position.y - env.player.position.y;
+            let dz = target.position.z - env.player.position.z;
+            let pitch = dy.atan2(dx.hypot(dz));
+            let yaw = dx.atan2(dz);
+            // A shot must intersect the target sphere, not merely fall within
+            // a fixed pixel tolerance independent of distance and radius.
+            let offset = Vec3::new(dx, dy, dz);
+            let along = offset.dot(&env.forward_vector());
+            let perpendicular_sq = (offset.dot(&offset) - along * along).max(0.0);
+            let under_crosshair = along > 0.0 && perpendicular_sq <= target.radius * target.radius;
             let (action, payload) = if under_crosshair {
                 ("SHOOT", json!({ "target_id": id }))
             } else {
                 (
                     "AIM",
-                    json!({ "target_id": id, "x": screen_x, "y": screen_y }),
+                    json!({ "target_id": id, "x": screen_x, "y": screen_y, "yaw": yaw, "pitch": pitch }),
                 )
             };
             Ok((action.to_string(), "alr-games/fps.target_in_fov", payload))
@@ -806,8 +854,18 @@ fn decide_tetris(observation: &Value) -> Decision {
                 .unwrap_or_default()
         })
         .collect();
-    if shape.is_empty() {
-        return Err("tetris observation has no piece shape".to_string());
+    let piece_width = shape.first().map_or(0, Vec::len);
+    if shape.is_empty()
+        || shape.len() > 4
+        || !(1..=4).contains(&piece_width)
+        || shape.iter().any(|row| row.len() != piece_width)
+        || !shape.iter().flatten().any(|cell| *cell != 0)
+    {
+        return Err("invalid Tetris piece shape".to_string());
+    }
+    let piece_y = integer(observation, "piece_y").unwrap_or(0);
+    if !(0..20).contains(&piece_y) {
+        return Err("invalid Tetris piece row".to_string());
     }
 
     let rotations = rotate_unique(shape);
@@ -819,10 +877,10 @@ fn decide_tetris(observation: &Value) -> Decision {
     for rotation in &rotations {
         let piece_width = rotation.first().map(Vec::len).unwrap_or(1) as i32;
         for column in 0..=(10 - piece_width) {
-            if collides(&grid, column, 0, rotation) {
+            if collides(&grid, column, piece_y, rotation) {
                 continue;
             }
-            let mut drop = 0i32;
+            let mut drop = piece_y;
             while !collides(&grid, column, drop + 1, rotation) {
                 drop += 1;
             }
@@ -853,6 +911,13 @@ fn decide_tetris(observation: &Value) -> Decision {
         }
     }
 
+    if best_score == f32::MIN {
+        return Ok((
+            "GAME_OVER".to_string(),
+            "alr-engine/tetris.dellacherie",
+            json!({"reason":"no_legal_placement"}),
+        ));
+    }
     Ok((
         "PLACE".to_string(),
         "alr-engine/tetris.dellacherie",
@@ -888,6 +953,44 @@ mod tests {
     #[test]
     fn unknown_game_is_rejected() {
         assert!(decide("doom", &json!({}), 1).is_err());
+    }
+
+    #[test]
+    fn pong_predicts_wall_reflection_instead_of_chasing_current_y() {
+        let observation = json!({
+            "ball_x": 136.0, "ball_y": 380.0, "ball_vx": -10.0, "ball_vy": 20.0,
+            "paddle_y": 206.0, "right_paddle_y": 180.0,
+            "height": 420.0, "width": 560.0, "paddle_height": 60.0, "paddle_speed": 9.0
+        });
+        let (action, _, payload) = decide_pong(&observation).unwrap();
+        assert_eq!(action, "STAY");
+        assert_eq!(payload["left_intercept_y"].as_f64(), Some(236.0));
+        assert_eq!(payload["right_action"], "STAY");
+    }
+
+    #[test]
+    fn fps_aims_at_off_center_targets_and_never_shoots_without_ammunition() {
+        let mut observation = json!({
+            "player": {"position":{"x":0.0,"y":1.6,"z":4.5},"pitch":0.0,"yaw":std::f32::consts::PI,"ammo":30},
+            "targets": [{"id":7,"position":{"x":4.0,"y":2.6,"z":-6.0},"radius":0.45,"hp":100.0,"alive":true}]
+        });
+        let (action, _, payload) = decide_fps(&observation, 42).unwrap();
+        assert_eq!(action, "AIM");
+        assert_eq!(payload["target_id"], 7);
+        observation["player"]["yaw"] = payload["yaw"].clone();
+        observation["player"]["pitch"] = payload["pitch"].clone();
+        assert_eq!(decide_fps(&observation, 42).unwrap().0, "SHOOT");
+        observation["player"]["ammo"] = json!(0);
+        assert_eq!(decide_fps(&observation, 42).unwrap().0, "STAY");
+    }
+
+    #[test]
+    fn tetris_reports_no_legal_placement_without_inventing_a_default() {
+        let observation = json!({"grid":vec![vec![1;10];20],"shape":[[1,1],[1,1]]});
+        let (action, _, payload) = decide_tetris(&observation).unwrap();
+        assert_eq!(action, "GAME_OVER");
+        assert!(payload.get("rotation").is_none());
+        assert!(decide_tetris(&json!({"grid":vec![vec![0;10];20],"shape":[[1,1],[1]]})).is_err());
     }
 
     #[test]

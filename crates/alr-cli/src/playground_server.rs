@@ -14228,7 +14228,9 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
             if (game === 'tetris') {
                 return {
                     grid: tetrisGrid.map(row => row.map(cell => cell ? 1 : 0)),
-                    shape: tetrisPiece ? tetrisPiece.shape : [[1,1],[1,1]]
+                    shape: tetrisPiece ? tetrisPiece.shape : [[1,1],[1,1]],
+                    piece_x: tetrisPiece ? tetrisPiece.x : 3,
+                    piece_y: tetrisPiece ? tetrisPiece.y : 0
                 };
             }
             return {};
@@ -15261,6 +15263,20 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
 
         function applyFpsEngineAction() {
             const action = engineDecision ? engineDecision.action : 'STAY';
+            if (action === 'AIM') {
+                const aim = engineDecision.payload;
+                if (!threeCamera || !aim || !Number.isFinite(aim.yaw) || !Number.isFinite(aim.pitch)) {
+                    pauseForEngineError(new Error('Invalid FPS aim returned by the engine'));
+                    return;
+                }
+                // Rust uses +Z forward at yaw zero, Three.js uses -Z.
+                threeCamera.rotation.y = aim.yaw - Math.PI;
+                threeCamera.rotation.x = aim.pitch;
+                threeCamera.updateMatrixWorld();
+                telGameShield.textContent = `🧠 FPS • AIM #${aim.target_id} via ALR engine`;
+                telGameShield.style.color = "#10b981";
+                return;
+            }
             if (action !== 'SHOOT') {
                 telGameShield.textContent = `🧠 FPS • ${action} via ALR engine`;
                 telGameShield.style.color = "#10b981";
@@ -15298,17 +15314,19 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
         function updateThreeFps() {
             if (!threeScene || !window.THREE) return;
 
-            // Movimento 3D dos Alvos
+            // Apply the decision to the same target positions the engine observed.
+            if (gameMode === 'ai') applyFpsEngineAction();
+            if (gameFinished) {
+                threeRenderer.render(threeScene, threeCamera);
+                return;
+            }
+
+            // Animate targets after applying the decision.
             threeTargets.forEach((t, i) => {
                 t.rotation.y += 0.05;
                 t.rotation.z += 0.02;
                 t.position.y = 1.8 + Math.sin(gameSteps * 0.08 + i) * 0.6;
             });
-
-            // The only shooter in ALR mode is the Rust engine: SHOOT carries a target id.
-            if (gameMode === 'ai') {
-                applyFpsEngineAction();
-            }
 
             if (threeGun && threeGun.position.z > 3.8) {
                 threeGun.position.z -= 0.04;
@@ -15484,21 +15502,31 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
         let tetrisPlannedPiece = null;
 
         function applyTetrisEnginePlan() {
-            if (!tetrisPiece || !engineDecision || !engineDecision.payload) return;
+            if (!tetrisPiece || !engineDecision || !engineDecision.payload) return false;
             if (tetrisPlannedPiece === tetrisPiece) return;
+            if (engineDecision.action === 'GAME_OVER') {
+                finishGame("Game over — no legal placement");
+                return false;
+            }
             const payload = engineDecision.payload;
-            if (!Array.isArray(payload.rotation)) return;
+            if (engineDecision.action !== 'PLACE' || !Array.isArray(payload.rotation) ||
+                !payload.rotation.length || !Number.isInteger(payload.column) ||
+                checkTetrisCollision(payload.column, tetrisPiece.y, payload.rotation)) {
+                pauseForEngineError(new Error('Invalid Tetris placement returned by the engine'));
+                return false;
+            }
             const width = payload.rotation[0].length;
             tetrisPiece.shape = payload.rotation;
             tetrisPiece.x = Math.max(0, Math.min(10 - width, payload.column));
             tetrisPlannedPiece = tetrisPiece;
             telGameShield.textContent = `🧠 Tetris • rotation ${payload.rotation.length}×${width} at column ${tetrisPiece.x}`;
             telGameShield.style.color = "#10b981";
+            return true;
         }
 
         function updateTetris() {
             if (!tetrisPiece) return;
-            if (gameMode === 'ai') applyTetrisEnginePlan();
+            if (gameMode === 'ai' && applyTetrisEnginePlan() === false) return;
 
             // Simula descida da peça
             if (!checkTetrisCollision(tetrisPiece.x, tetrisPiece.y + 1, tetrisPiece.shape)) {
