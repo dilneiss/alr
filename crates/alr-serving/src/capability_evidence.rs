@@ -179,12 +179,91 @@ pub struct VerifiedCapabilityEvaluation {
     pub evaluator_revision: String,
     pub evaluator_kind: String,
     pub verified_mode: String,
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub verified_signature_hex: String,
     pub evidence_digest: String,
     pub operating_point: CapabilityOperatingPoint,
     pub passed_policy: bool,
     pub policy_failures: Vec<String>,
     pub evaluated_by: String,
     pub evaluated_at: String,
+}
+
+impl VerifiedCapabilityEvaluation {
+    fn proof_digest(&self) -> String {
+        let proof = json!({
+            "schema": "alr-capability-eval-proof-v2",
+            "capability": self.capability,
+            "tenant": self.tenant,
+            "domain": self.domain,
+            "task_profile": self.task_profile,
+            "policy_digest": self.policy_digest,
+            "artifact_sha256": self.artifact_sha256,
+            "dataset_id": self.dataset_id,
+            "dataset_sha256": self.dataset_sha256,
+            "split": self.split,
+            "evaluator_id": self.evaluator_id,
+            "evaluator_revision": self.evaluator_revision,
+            "verified_mode": self.verified_mode,
+            "verified_signature_hex": self.verified_signature_hex,
+            "operating_point": self.operating_point,
+        });
+        sha256_hex(proof.to_string().as_bytes())
+    }
+
+    /// Recheck persisted authority before approval or authorization. A legacy
+    /// proof cannot establish whether an `either` evaluation was signed.
+    pub(crate) fn verify_current_authority(
+        &self,
+        evaluators: &[EvaluatorConfig],
+        mode: EvidenceMode,
+    ) -> Result<(), EvidenceError> {
+        self.operating_point
+            .validate_consistency(&self.capability)?;
+        if self.proof_digest() != self.evidence_digest {
+            return Err(EvidenceError::Invalid(
+                "capability evaluation proof is stale or changed; re-validate capability".into(),
+            ));
+        }
+        match self.verified_mode.as_str() {
+            "reevaluated"
+                if mode != EvidenceMode::Signed && self.verified_signature_hex.is_empty() =>
+            {
+                Ok(())
+            }
+            "signed" if mode != EvidenceMode::Reevaluate => {
+                let evaluator = evaluators
+                    .iter()
+                    .find(|e| {
+                        e.evaluator_id == self.evaluator_id && e.revision == self.evaluator_revision
+                    })
+                    .ok_or_else(|| EvidenceError::UntrustedEvaluator(self.evaluator_id.clone()))?;
+                let original = SubmittedCapabilityEvidence {
+                    artifact_sha256: self.artifact_sha256.clone(),
+                    tenant: self.tenant.clone(),
+                    domain: self.domain.clone(),
+                    capability: self.capability.clone(),
+                    task_profile: self.task_profile.clone(),
+                    dataset_id: self.dataset_id.clone(),
+                    split: self.split.clone(),
+                    evaluator_id: self.evaluator_id.clone(),
+                    evaluator_revision: self.evaluator_revision.clone(),
+                    operating_point: Some(self.operating_point.clone()),
+                    rubric: None,
+                    signature_hex: self.verified_signature_hex.clone(),
+                };
+                verify_capability_signature(
+                    &original,
+                    &self.dataset_sha256,
+                    &self.policy_digest,
+                    &evaluator.key,
+                )
+            }
+            _ => Err(EvidenceError::Invalid(
+                "capability evidence mode no longer authorized".into(),
+            )),
+        }
+    }
 }
 
 fn constant_time_eq(a: &[u8], b: &[u8]) -> bool {
@@ -983,24 +1062,7 @@ pub fn verify_capability_evaluation(
     let policy_failures = check_policy_thresholds(&capability, policy, &operating_point);
     let passed_policy = policy_failures.is_empty();
 
-    let canonical_proof = json!({
-        "schema": "alr-capability-eval-proof-v1",
-        "capability": capability,
-        "tenant": evidence.tenant,
-        "domain": domain,
-        "task_profile": task_profile,
-        "policy_digest": policy_digest,
-        "artifact_sha256": expected_sha256,
-        "dataset_id": dataset.dataset_id,
-        "dataset_sha256": actual_ds_sha,
-        "split": dataset.split,
-        "evaluator_id": evidence.evaluator_id,
-        "evaluator_revision": evidence.evaluator_revision,
-        "operating_point": &operating_point,
-    });
-    let evidence_digest = sha256_hex(canonical_proof.to_string().as_bytes());
-
-    Ok(VerifiedCapabilityEvaluation {
+    let mut verified = VerifiedCapabilityEvaluation {
         capability,
         tenant: evidence.tenant.clone(),
         domain: domain.to_string(),
@@ -1013,19 +1075,120 @@ pub fn verify_capability_evaluation(
         evaluator_id: evidence.evaluator_id.clone(),
         evaluator_revision: evidence.evaluator_revision.clone(),
         evaluator_kind: evaluator_kind.to_string(),
-        verified_mode: mode.as_str().to_string(),
-        evidence_digest,
+        verified_mode: if try_signed { "signed" } else { "reevaluated" }.to_string(),
+        verified_signature_hex: if try_signed {
+            evidence.signature_hex.trim().to_ascii_lowercase()
+        } else {
+            String::new()
+        },
+        evidence_digest: String::new(),
         operating_point,
         passed_policy,
         policy_failures,
         evaluated_by: evaluated_by.to_string(),
         evaluated_at: evaluated_at.to_string(),
-    })
+    };
+    verified.evidence_digest = verified.proof_digest();
+    Ok(verified)
 }
 
 #[cfg(test)]
 mod precision_tests {
     use super::*;
+
+    #[test]
+    fn persisted_capability_authority_rejects_rotation_removal_and_mode_drift() {
+        let mut submitted = evidence();
+        submitted.operating_point = Some(CapabilityOperatingPoint {
+            samples: 4,
+            known_samples: 3,
+            ood_samples: 1,
+            accepted: 3,
+            accuracy: 1.0,
+            far: 0.0,
+            exact_agreement: 1.0,
+            mae: 0.0,
+            ece: 0.1,
+            ood_abstention: 1.0,
+            coverage: 1.0,
+        });
+        sign_capability_evidence(&mut submitted, "dataset-hash", "policy-hash", "old-key").unwrap();
+        let mut verified = VerifiedCapabilityEvaluation {
+            capability: submitted.capability,
+            tenant: submitted.tenant,
+            domain: submitted.domain,
+            task_profile: submitted.task_profile,
+            policy_digest: "policy-hash".into(),
+            artifact_sha256: submitted.artifact_sha256,
+            dataset_id: submitted.dataset_id,
+            dataset_sha256: "dataset-hash".into(),
+            split: submitted.split,
+            evaluator_id: submitted.evaluator_id,
+            evaluator_revision: submitted.evaluator_revision,
+            evaluator_kind: "test".into(),
+            verified_mode: "signed".into(),
+            verified_signature_hex: submitted.signature_hex,
+            evidence_digest: String::new(),
+            operating_point: submitted.operating_point.unwrap(),
+            passed_policy: true,
+            policy_failures: vec![],
+            evaluated_by: "validator".into(),
+            evaluated_at: "test".into(),
+        };
+        verified.evidence_digest = verified.proof_digest();
+        let evaluator = EvaluatorConfig {
+            evaluator_id: verified.evaluator_id.clone(),
+            revision: verified.evaluator_revision.clone(),
+            key: "old-key".into(),
+        };
+        let restored: VerifiedCapabilityEvaluation =
+            serde_json::from_str(&serde_json::to_string(&verified).unwrap()).unwrap();
+        assert!(restored
+            .verify_current_authority(std::slice::from_ref(&evaluator), EvidenceMode::Either)
+            .is_ok());
+        assert!(restored
+            .verify_current_authority(std::slice::from_ref(&evaluator), EvidenceMode::Signed)
+            .is_ok());
+        assert!(restored
+            .verify_current_authority(std::slice::from_ref(&evaluator), EvidenceMode::Reevaluate)
+            .is_err());
+        assert!(restored
+            .verify_current_authority(&[], EvidenceMode::Either)
+            .is_err());
+        let rotated = EvaluatorConfig {
+            key: "new-key".into(),
+            ..evaluator.clone()
+        };
+        assert!(restored
+            .verify_current_authority(&[rotated], EvidenceMode::Either)
+            .is_err());
+        let revised = EvaluatorConfig {
+            revision: "v2".into(),
+            ..evaluator.clone()
+        };
+        assert!(restored
+            .verify_current_authority(&[revised], EvidenceMode::Either)
+            .is_err());
+        let mut forged = restored.clone();
+        forged.verified_mode = "reevaluated".into();
+        forged.verified_signature_hex.clear();
+        assert!(forged
+            .verify_current_authority(&[], EvidenceMode::Either)
+            .is_err());
+        forged.evidence_digest = forged.proof_digest();
+        assert!(forged
+            .verify_current_authority(&[], EvidenceMode::Either)
+            .is_ok());
+        assert!(forged
+            .verify_current_authority(&[], EvidenceMode::Signed)
+            .is_err());
+        let mut legacy = restored;
+        legacy.verified_mode = "either".into();
+        legacy.verified_signature_hex.clear();
+        assert!(legacy
+            .verify_current_authority(&[evaluator], EvidenceMode::Either)
+            .is_err());
+    }
 
     fn evidence() -> SubmittedCapabilityEvidence {
         SubmittedCapabilityEvidence {

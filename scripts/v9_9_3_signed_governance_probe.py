@@ -59,7 +59,11 @@ def main():
                         help="Use 1 only for reproducing the historical V1 server capture")
     parser.add_argument("--multi-capability", action="store_true",
                         help="Use the two-artifact multi-cap fixture and exercise all three capabilities")
+    parser.add_argument("--authority-restart", action="store_true",
+                        help="Also exercise approved grants across evaluator authority changes")
     args = parser.parse_args()
+    if args.authority_restart and not args.multi_capability:
+        parser.error("authority restart checks require --multi-capability")
     if args.multi_capability and args.protocol_version != 2:
         parser.error("multi-capability checks require V2")
     if args.out.exists():
@@ -274,6 +278,77 @@ def main():
                         rows.append(dict(transport=transport, control="alternate_no_implicit_grant", status=status,
                                          expected_accepted=False, passed=passed))
                         print(transport, "alternate_no_implicit_grant", status, passed, flush=True)
+                    if args.authority_restart:
+                        def approve(transport, cap, expected, label):
+                            route, body = wire(transport, "approve", dict(capability=cap, domain="default", task_profile="default"))
+                            status, response = request(base, route, body, keys["promoter"])
+                            result = response.get("result", {}) if transport == "mcp" else response
+                            accepted = status == 200 and result.get("capability_state", {}).get("authorized") is True
+                            denied = (status == 403 if transport == "rest" else status == 200) and "capability evaluation authority changed" in json.dumps(response.get("error", ""))
+                            passed = accepted if expected else denied
+                            rows.append(dict(transport=transport, control=f"{label}/{cap}/approval", status=status,
+                                             expected_accepted=expected, passed=passed))
+                            print(transport, label, cap, "approval", passed, flush=True)
+
+                        def authority_status(label, expected):
+                            for transport in ("rest", "mcp"):
+                                route, body = wire(transport, "status", dict(domain="default", task_profile="default"))
+                                status, response = request(base, route, body, keys["reader"])
+                                result = response.get("result", {}) if transport == "mcp" else response
+                                for cap in signed:
+                                    state = result.get("capabilities", {}).get(cap, {})
+                                    passed = (status == 200 and state.get("authorized") is expected and
+                                              (expected or "authority changed" in state.get("reason", "")))
+                                    rows.append(dict(transport=transport, control=f"{label}/{cap}/status", status=status,
+                                                     expected_accepted=expected, passed=passed))
+                                    print(transport, label, cap, "status", passed, flush=True)
+
+                        def restart(evaluator_configs, mode="either"):
+                            nonlocal proc
+                            proc.terminate()
+                            proc.wait(timeout=10)
+                            env.update(ALR_EVALUATORS=json.dumps(evaluator_configs), ALR_EVIDENCE_MODE=mode)
+                            proc = subprocess.Popen([str(binary), "serve"], cwd=root, env=env,
+                                                    stdout=log, stderr=subprocess.STDOUT)
+                            deadline = time.monotonic() + 30
+                            while time.monotonic() < deadline:
+                                if proc.poll() is not None:
+                                    raise RuntimeError("restart server exited")
+                                try:
+                                    if request(base, "/ready")[0] == 200:
+                                        return
+                                except (OSError, ValueError):
+                                    pass
+                                time.sleep(.25)
+                            raise RuntimeError("restart readiness timeout")
+
+                        original_config = [dict(evaluator_id="probe", revision="v1", key=evaluator)]
+                        rotated_key = secrets.token_hex(32)
+                        rotated_config = [dict(evaluator_id="probe", revision="v1", key=rotated_key)]
+                        for cap in signed:
+                            approve("rest", cap, True, "initial")
+                        authority_status("initial", True)
+                        restart(original_config)
+                        authority_status("unchanged_restart", True)
+                        restart(rotated_config)
+                        authority_status("rotated_key", False)
+                        for transport in ("rest", "mcp"):
+                            for cap in signed:
+                                approve(transport, cap, False, "rotated_key")
+                        restart([])
+                        authority_status("removed_evaluator", False)
+                        restart([dict(evaluator_id="probe", revision="v2", key=evaluator)])
+                        authority_status("changed_revision", False)
+                        restart(original_config, "reevaluate")
+                        authority_status("changed_mode", False)
+                        restart(rotated_config)
+                        for cap, original in signed.items():
+                            payload = {**original, "artifact_sha256": pins["alternate_artifact"]}
+                            payload["signature_hex"] = sign(payload, pins[payload["dataset_id"]],
+                                                            policy_digest(policies[cap], capability=cap), rotated_key)
+                            check("rest", f"{cap}/rotated_fresh_signature", payload, True)
+                            approve("mcp", cap, True, "rotated_fresh")
+                        authority_status("rotated_reapproved", True)
             finally:
                 proc.terminate()
                 try:
@@ -286,7 +361,8 @@ def main():
     if alternate is not None and sha(alternate) != pins["alternate_artifact"]:
         raise RuntimeError("alternate artifact drift during capture")
     report = dict(schema=1, signature_protocol=args.protocol_version, development_only=True, formal_qualification=False,
-                  source_snapshot=snapshot, input_sha256=pins, multi_capability=args.multi_capability, controls=rows,
+                  source_snapshot=snapshot, input_sha256=pins, multi_capability=args.multi_capability,
+                  authority_restart=args.authority_restart, controls=rows,
                   passed=sum(row["passed"] for row in rows), total=len(rows))
     with args.out.open("x", encoding="utf8") as output:
         json.dump(report, output, indent=2)

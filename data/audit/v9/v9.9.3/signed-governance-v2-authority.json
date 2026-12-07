@@ -1,0 +1,1009 @@
+{
+  "schema": 1,
+  "signature_protocol": 2,
+  "development_only": true,
+  "formal_qualification": false,
+  "source_snapshot": "a84aaa0fea2691eb3b0cadacafb0d0a60969150e0755a131129e43c55ba498ab",
+  "input_sha256": {
+    "server": "757f575afbfc8f35e46c7f6defd7b246369861f894b67ccbc8564c166f347124",
+    "artifact": "29a535ae6dc331f603b7eed2e4f74e876d0d37c881d6c0e81c1998df18674589",
+    "fixture": "fc1e259e117388fa0b8a18765ac309757cf567955e7fa5473673359c47d032a7",
+    "cap_choice_eval": "8827040337f5977ae320d37288f81aa55a4051105d51f6088f26f4c0b3424621",
+    "cap_noul_eval": "13eb66dff4ecd7fd6f8aed14d1ba09e6b150dcf0d91cdf292d2f78e4ec862849",
+    "cap_score_eval": "4f376826c4e03af29ba507001c4d2a4d3b0d1d4b869f94741ea7002247be6478",
+    "alternate_artifact": "fc8baef7c5a89ee2da9dca93d86cad95467b5d9072dc540bf698a81613b78885"
+  },
+  "multi_capability": true,
+  "authority_restart": true,
+  "controls": [
+    {
+      "transport": "rest",
+      "control": "valid_signature",
+      "status": 200,
+      "expected_accepted": true,
+      "passed": true
+    },
+    {
+      "transport": "rest",
+      "control": "changed_domain",
+      "status": 403,
+      "expected_accepted": false,
+      "passed": true
+    },
+    {
+      "transport": "rest",
+      "control": "changed_metric",
+      "status": 403,
+      "expected_accepted": false,
+      "passed": true
+    },
+    {
+      "transport": "rest",
+      "control": "sub_micro_metric",
+      "status": 403,
+      "expected_accepted": false,
+      "passed": true
+    },
+    {
+      "transport": "rest",
+      "control": "legacy_signature",
+      "status": 403,
+      "expected_accepted": false,
+      "passed": true
+    },
+    {
+      "transport": "rest",
+      "control": "invalid_signature",
+      "status": 403,
+      "expected_accepted": false,
+      "passed": true
+    },
+    {
+      "transport": "rest",
+      "control": "changed_revision",
+      "status": 403,
+      "expected_accepted": false,
+      "passed": true
+    },
+    {
+      "transport": "rest",
+      "control": "changed_dataset",
+      "status": 403,
+      "expected_accepted": false,
+      "passed": true
+    },
+    {
+      "transport": "rest",
+      "control": "changed_tenant",
+      "status": 403,
+      "expected_accepted": false,
+      "passed": true
+    },
+    {
+      "transport": "rest",
+      "control": "signed_out_of_range",
+      "status": 403,
+      "expected_accepted": false,
+      "passed": true
+    },
+    {
+      "transport": "rest",
+      "control": "signed_count_mismatch",
+      "status": 403,
+      "expected_accepted": false,
+      "passed": true
+    },
+    {
+      "transport": "rest",
+      "control": "signed_partition_mismatch",
+      "status": 403,
+      "expected_accepted": false,
+      "passed": true
+    },
+    {
+      "transport": "rest",
+      "control": "signed_accept_overflow",
+      "status": 403,
+      "expected_accepted": false,
+      "passed": true
+    },
+    {
+      "transport": "rest",
+      "control": "signed_empty",
+      "status": 403,
+      "expected_accepted": false,
+      "passed": true
+    },
+    {
+      "transport": "rest",
+      "control": "signed_fractional_accuracy",
+      "status": 403,
+      "expected_accepted": false,
+      "passed": true
+    },
+    {
+      "transport": "rest",
+      "control": "signed_inconsistent_coverage",
+      "status": 403,
+      "expected_accepted": false,
+      "passed": true
+    },
+    {
+      "transport": "rest",
+      "control": "signed_inconsistent_abstention",
+      "status": 403,
+      "expected_accepted": false,
+      "passed": true
+    },
+    {
+      "transport": "rest",
+      "control": "signed_inconsistent_mae",
+      "status": 403,
+      "expected_accepted": false,
+      "passed": true
+    },
+    {
+      "transport": "rest",
+      "control": "signed_inconsistent_agreement",
+      "status": 403,
+      "expected_accepted": false,
+      "passed": true
+    },
+    {
+      "transport": "rest",
+      "control": "signature_without_operating_point",
+      "status": 403,
+      "expected_accepted": false,
+      "passed": true
+    },
+    {
+      "transport": "rest",
+      "control": "no_implicit_grant",
+      "status": 200,
+      "expected_accepted": false,
+      "passed": true
+    },
+    {
+      "transport": "mcp",
+      "control": "valid_signature",
+      "status": 200,
+      "expected_accepted": true,
+      "passed": true
+    },
+    {
+      "transport": "mcp",
+      "control": "changed_domain",
+      "status": 200,
+      "expected_accepted": false,
+      "passed": true
+    },
+    {
+      "transport": "mcp",
+      "control": "changed_metric",
+      "status": 200,
+      "expected_accepted": false,
+      "passed": true
+    },
+    {
+      "transport": "mcp",
+      "control": "sub_micro_metric",
+      "status": 200,
+      "expected_accepted": false,
+      "passed": true
+    },
+    {
+      "transport": "mcp",
+      "control": "legacy_signature",
+      "status": 200,
+      "expected_accepted": false,
+      "passed": true
+    },
+    {
+      "transport": "mcp",
+      "control": "invalid_signature",
+      "status": 200,
+      "expected_accepted": false,
+      "passed": true
+    },
+    {
+      "transport": "mcp",
+      "control": "changed_revision",
+      "status": 200,
+      "expected_accepted": false,
+      "passed": true
+    },
+    {
+      "transport": "mcp",
+      "control": "changed_dataset",
+      "status": 200,
+      "expected_accepted": false,
+      "passed": true
+    },
+    {
+      "transport": "mcp",
+      "control": "changed_tenant",
+      "status": 200,
+      "expected_accepted": false,
+      "passed": true
+    },
+    {
+      "transport": "mcp",
+      "control": "signed_out_of_range",
+      "status": 200,
+      "expected_accepted": false,
+      "passed": true
+    },
+    {
+      "transport": "mcp",
+      "control": "signed_count_mismatch",
+      "status": 200,
+      "expected_accepted": false,
+      "passed": true
+    },
+    {
+      "transport": "mcp",
+      "control": "signed_partition_mismatch",
+      "status": 200,
+      "expected_accepted": false,
+      "passed": true
+    },
+    {
+      "transport": "mcp",
+      "control": "signed_accept_overflow",
+      "status": 200,
+      "expected_accepted": false,
+      "passed": true
+    },
+    {
+      "transport": "mcp",
+      "control": "signed_empty",
+      "status": 200,
+      "expected_accepted": false,
+      "passed": true
+    },
+    {
+      "transport": "mcp",
+      "control": "signed_fractional_accuracy",
+      "status": 200,
+      "expected_accepted": false,
+      "passed": true
+    },
+    {
+      "transport": "mcp",
+      "control": "signed_inconsistent_coverage",
+      "status": 200,
+      "expected_accepted": false,
+      "passed": true
+    },
+    {
+      "transport": "mcp",
+      "control": "signed_inconsistent_abstention",
+      "status": 200,
+      "expected_accepted": false,
+      "passed": true
+    },
+    {
+      "transport": "mcp",
+      "control": "signed_inconsistent_mae",
+      "status": 200,
+      "expected_accepted": false,
+      "passed": true
+    },
+    {
+      "transport": "mcp",
+      "control": "signed_inconsistent_agreement",
+      "status": 200,
+      "expected_accepted": false,
+      "passed": true
+    },
+    {
+      "transport": "mcp",
+      "control": "signature_without_operating_point",
+      "status": 200,
+      "expected_accepted": false,
+      "passed": true
+    },
+    {
+      "transport": "mcp",
+      "control": "no_implicit_grant",
+      "status": 200,
+      "expected_accepted": false,
+      "passed": true
+    },
+    {
+      "transport": "rest",
+      "control": "noul/valid_signature",
+      "status": 200,
+      "expected_accepted": true,
+      "passed": true
+    },
+    {
+      "transport": "rest",
+      "control": "noul/tampered_accuracy",
+      "status": 403,
+      "expected_accepted": false,
+      "passed": true
+    },
+    {
+      "transport": "rest",
+      "control": "noul/tampered_coverage",
+      "status": 403,
+      "expected_accepted": false,
+      "passed": true
+    },
+    {
+      "transport": "rest",
+      "control": "noul/tampered_far",
+      "status": 403,
+      "expected_accepted": false,
+      "passed": true
+    },
+    {
+      "transport": "rest",
+      "control": "noul/tampered_ece",
+      "status": 403,
+      "expected_accepted": false,
+      "passed": true
+    },
+    {
+      "transport": "rest",
+      "control": "noul/signed_inconsistent_accepted",
+      "status": 403,
+      "expected_accepted": false,
+      "passed": true
+    },
+    {
+      "transport": "rest",
+      "control": "noul/cross_capability_signature",
+      "status": 403,
+      "expected_accepted": false,
+      "passed": true
+    },
+    {
+      "transport": "rest",
+      "control": "score/valid_signature",
+      "status": 200,
+      "expected_accepted": true,
+      "passed": true
+    },
+    {
+      "transport": "rest",
+      "control": "score/tampered_accuracy",
+      "status": 403,
+      "expected_accepted": false,
+      "passed": true
+    },
+    {
+      "transport": "rest",
+      "control": "score/tampered_coverage",
+      "status": 403,
+      "expected_accepted": false,
+      "passed": true
+    },
+    {
+      "transport": "rest",
+      "control": "score/tampered_far",
+      "status": 403,
+      "expected_accepted": false,
+      "passed": true
+    },
+    {
+      "transport": "rest",
+      "control": "score/tampered_ece",
+      "status": 403,
+      "expected_accepted": false,
+      "passed": true
+    },
+    {
+      "transport": "rest",
+      "control": "score/signed_inconsistent_accepted",
+      "status": 403,
+      "expected_accepted": false,
+      "passed": true
+    },
+    {
+      "transport": "rest",
+      "control": "score/cross_capability_signature",
+      "status": 403,
+      "expected_accepted": false,
+      "passed": true
+    },
+    {
+      "transport": "mcp",
+      "control": "noul/valid_signature",
+      "status": 200,
+      "expected_accepted": true,
+      "passed": true
+    },
+    {
+      "transport": "mcp",
+      "control": "noul/tampered_accuracy",
+      "status": 200,
+      "expected_accepted": false,
+      "passed": true
+    },
+    {
+      "transport": "mcp",
+      "control": "noul/tampered_coverage",
+      "status": 200,
+      "expected_accepted": false,
+      "passed": true
+    },
+    {
+      "transport": "mcp",
+      "control": "noul/tampered_far",
+      "status": 200,
+      "expected_accepted": false,
+      "passed": true
+    },
+    {
+      "transport": "mcp",
+      "control": "noul/tampered_ece",
+      "status": 200,
+      "expected_accepted": false,
+      "passed": true
+    },
+    {
+      "transport": "mcp",
+      "control": "noul/signed_inconsistent_accepted",
+      "status": 200,
+      "expected_accepted": false,
+      "passed": true
+    },
+    {
+      "transport": "mcp",
+      "control": "noul/cross_capability_signature",
+      "status": 200,
+      "expected_accepted": false,
+      "passed": true
+    },
+    {
+      "transport": "mcp",
+      "control": "score/valid_signature",
+      "status": 200,
+      "expected_accepted": true,
+      "passed": true
+    },
+    {
+      "transport": "mcp",
+      "control": "score/tampered_accuracy",
+      "status": 200,
+      "expected_accepted": false,
+      "passed": true
+    },
+    {
+      "transport": "mcp",
+      "control": "score/tampered_coverage",
+      "status": 200,
+      "expected_accepted": false,
+      "passed": true
+    },
+    {
+      "transport": "mcp",
+      "control": "score/tampered_far",
+      "status": 200,
+      "expected_accepted": false,
+      "passed": true
+    },
+    {
+      "transport": "mcp",
+      "control": "score/tampered_ece",
+      "status": 200,
+      "expected_accepted": false,
+      "passed": true
+    },
+    {
+      "transport": "mcp",
+      "control": "score/signed_inconsistent_accepted",
+      "status": 200,
+      "expected_accepted": false,
+      "passed": true
+    },
+    {
+      "transport": "mcp",
+      "control": "score/cross_capability_signature",
+      "status": 200,
+      "expected_accepted": false,
+      "passed": true
+    },
+    {
+      "transport": "rest",
+      "control": "choice/cross_artifact_replay",
+      "status": 403,
+      "expected_accepted": false,
+      "passed": true
+    },
+    {
+      "transport": "rest",
+      "control": "choice/alternate_fresh_signature",
+      "status": 200,
+      "expected_accepted": true,
+      "passed": true
+    },
+    {
+      "transport": "rest",
+      "control": "noul/cross_artifact_replay",
+      "status": 403,
+      "expected_accepted": false,
+      "passed": true
+    },
+    {
+      "transport": "rest",
+      "control": "noul/alternate_fresh_signature",
+      "status": 200,
+      "expected_accepted": true,
+      "passed": true
+    },
+    {
+      "transport": "rest",
+      "control": "score/cross_artifact_replay",
+      "status": 403,
+      "expected_accepted": false,
+      "passed": true
+    },
+    {
+      "transport": "rest",
+      "control": "score/alternate_fresh_signature",
+      "status": 200,
+      "expected_accepted": true,
+      "passed": true
+    },
+    {
+      "transport": "rest",
+      "control": "alternate_no_implicit_grant",
+      "status": 200,
+      "expected_accepted": false,
+      "passed": true
+    },
+    {
+      "transport": "mcp",
+      "control": "choice/cross_artifact_replay",
+      "status": 200,
+      "expected_accepted": false,
+      "passed": true
+    },
+    {
+      "transport": "mcp",
+      "control": "choice/alternate_fresh_signature",
+      "status": 200,
+      "expected_accepted": true,
+      "passed": true
+    },
+    {
+      "transport": "mcp",
+      "control": "noul/cross_artifact_replay",
+      "status": 200,
+      "expected_accepted": false,
+      "passed": true
+    },
+    {
+      "transport": "mcp",
+      "control": "noul/alternate_fresh_signature",
+      "status": 200,
+      "expected_accepted": true,
+      "passed": true
+    },
+    {
+      "transport": "mcp",
+      "control": "score/cross_artifact_replay",
+      "status": 200,
+      "expected_accepted": false,
+      "passed": true
+    },
+    {
+      "transport": "mcp",
+      "control": "score/alternate_fresh_signature",
+      "status": 200,
+      "expected_accepted": true,
+      "passed": true
+    },
+    {
+      "transport": "mcp",
+      "control": "alternate_no_implicit_grant",
+      "status": 200,
+      "expected_accepted": false,
+      "passed": true
+    },
+    {
+      "transport": "rest",
+      "control": "initial/choice/approval",
+      "status": 200,
+      "expected_accepted": true,
+      "passed": true
+    },
+    {
+      "transport": "rest",
+      "control": "initial/noul/approval",
+      "status": 200,
+      "expected_accepted": true,
+      "passed": true
+    },
+    {
+      "transport": "rest",
+      "control": "initial/score/approval",
+      "status": 200,
+      "expected_accepted": true,
+      "passed": true
+    },
+    {
+      "transport": "rest",
+      "control": "initial/choice/status",
+      "status": 200,
+      "expected_accepted": true,
+      "passed": true
+    },
+    {
+      "transport": "rest",
+      "control": "initial/noul/status",
+      "status": 200,
+      "expected_accepted": true,
+      "passed": true
+    },
+    {
+      "transport": "rest",
+      "control": "initial/score/status",
+      "status": 200,
+      "expected_accepted": true,
+      "passed": true
+    },
+    {
+      "transport": "mcp",
+      "control": "initial/choice/status",
+      "status": 200,
+      "expected_accepted": true,
+      "passed": true
+    },
+    {
+      "transport": "mcp",
+      "control": "initial/noul/status",
+      "status": 200,
+      "expected_accepted": true,
+      "passed": true
+    },
+    {
+      "transport": "mcp",
+      "control": "initial/score/status",
+      "status": 200,
+      "expected_accepted": true,
+      "passed": true
+    },
+    {
+      "transport": "rest",
+      "control": "unchanged_restart/choice/status",
+      "status": 200,
+      "expected_accepted": true,
+      "passed": true
+    },
+    {
+      "transport": "rest",
+      "control": "unchanged_restart/noul/status",
+      "status": 200,
+      "expected_accepted": true,
+      "passed": true
+    },
+    {
+      "transport": "rest",
+      "control": "unchanged_restart/score/status",
+      "status": 200,
+      "expected_accepted": true,
+      "passed": true
+    },
+    {
+      "transport": "mcp",
+      "control": "unchanged_restart/choice/status",
+      "status": 200,
+      "expected_accepted": true,
+      "passed": true
+    },
+    {
+      "transport": "mcp",
+      "control": "unchanged_restart/noul/status",
+      "status": 200,
+      "expected_accepted": true,
+      "passed": true
+    },
+    {
+      "transport": "mcp",
+      "control": "unchanged_restart/score/status",
+      "status": 200,
+      "expected_accepted": true,
+      "passed": true
+    },
+    {
+      "transport": "rest",
+      "control": "rotated_key/choice/status",
+      "status": 200,
+      "expected_accepted": false,
+      "passed": true
+    },
+    {
+      "transport": "rest",
+      "control": "rotated_key/noul/status",
+      "status": 200,
+      "expected_accepted": false,
+      "passed": true
+    },
+    {
+      "transport": "rest",
+      "control": "rotated_key/score/status",
+      "status": 200,
+      "expected_accepted": false,
+      "passed": true
+    },
+    {
+      "transport": "mcp",
+      "control": "rotated_key/choice/status",
+      "status": 200,
+      "expected_accepted": false,
+      "passed": true
+    },
+    {
+      "transport": "mcp",
+      "control": "rotated_key/noul/status",
+      "status": 200,
+      "expected_accepted": false,
+      "passed": true
+    },
+    {
+      "transport": "mcp",
+      "control": "rotated_key/score/status",
+      "status": 200,
+      "expected_accepted": false,
+      "passed": true
+    },
+    {
+      "transport": "rest",
+      "control": "rotated_key/choice/approval",
+      "status": 403,
+      "expected_accepted": false,
+      "passed": true
+    },
+    {
+      "transport": "rest",
+      "control": "rotated_key/noul/approval",
+      "status": 403,
+      "expected_accepted": false,
+      "passed": true
+    },
+    {
+      "transport": "rest",
+      "control": "rotated_key/score/approval",
+      "status": 403,
+      "expected_accepted": false,
+      "passed": true
+    },
+    {
+      "transport": "mcp",
+      "control": "rotated_key/choice/approval",
+      "status": 200,
+      "expected_accepted": false,
+      "passed": true
+    },
+    {
+      "transport": "mcp",
+      "control": "rotated_key/noul/approval",
+      "status": 200,
+      "expected_accepted": false,
+      "passed": true
+    },
+    {
+      "transport": "mcp",
+      "control": "rotated_key/score/approval",
+      "status": 200,
+      "expected_accepted": false,
+      "passed": true
+    },
+    {
+      "transport": "rest",
+      "control": "removed_evaluator/choice/status",
+      "status": 200,
+      "expected_accepted": false,
+      "passed": true
+    },
+    {
+      "transport": "rest",
+      "control": "removed_evaluator/noul/status",
+      "status": 200,
+      "expected_accepted": false,
+      "passed": true
+    },
+    {
+      "transport": "rest",
+      "control": "removed_evaluator/score/status",
+      "status": 200,
+      "expected_accepted": false,
+      "passed": true
+    },
+    {
+      "transport": "mcp",
+      "control": "removed_evaluator/choice/status",
+      "status": 200,
+      "expected_accepted": false,
+      "passed": true
+    },
+    {
+      "transport": "mcp",
+      "control": "removed_evaluator/noul/status",
+      "status": 200,
+      "expected_accepted": false,
+      "passed": true
+    },
+    {
+      "transport": "mcp",
+      "control": "removed_evaluator/score/status",
+      "status": 200,
+      "expected_accepted": false,
+      "passed": true
+    },
+    {
+      "transport": "rest",
+      "control": "changed_revision/choice/status",
+      "status": 200,
+      "expected_accepted": false,
+      "passed": true
+    },
+    {
+      "transport": "rest",
+      "control": "changed_revision/noul/status",
+      "status": 200,
+      "expected_accepted": false,
+      "passed": true
+    },
+    {
+      "transport": "rest",
+      "control": "changed_revision/score/status",
+      "status": 200,
+      "expected_accepted": false,
+      "passed": true
+    },
+    {
+      "transport": "mcp",
+      "control": "changed_revision/choice/status",
+      "status": 200,
+      "expected_accepted": false,
+      "passed": true
+    },
+    {
+      "transport": "mcp",
+      "control": "changed_revision/noul/status",
+      "status": 200,
+      "expected_accepted": false,
+      "passed": true
+    },
+    {
+      "transport": "mcp",
+      "control": "changed_revision/score/status",
+      "status": 200,
+      "expected_accepted": false,
+      "passed": true
+    },
+    {
+      "transport": "rest",
+      "control": "changed_mode/choice/status",
+      "status": 200,
+      "expected_accepted": false,
+      "passed": true
+    },
+    {
+      "transport": "rest",
+      "control": "changed_mode/noul/status",
+      "status": 200,
+      "expected_accepted": false,
+      "passed": true
+    },
+    {
+      "transport": "rest",
+      "control": "changed_mode/score/status",
+      "status": 200,
+      "expected_accepted": false,
+      "passed": true
+    },
+    {
+      "transport": "mcp",
+      "control": "changed_mode/choice/status",
+      "status": 200,
+      "expected_accepted": false,
+      "passed": true
+    },
+    {
+      "transport": "mcp",
+      "control": "changed_mode/noul/status",
+      "status": 200,
+      "expected_accepted": false,
+      "passed": true
+    },
+    {
+      "transport": "mcp",
+      "control": "changed_mode/score/status",
+      "status": 200,
+      "expected_accepted": false,
+      "passed": true
+    },
+    {
+      "transport": "rest",
+      "control": "choice/rotated_fresh_signature",
+      "status": 200,
+      "expected_accepted": true,
+      "passed": true
+    },
+    {
+      "transport": "mcp",
+      "control": "rotated_fresh/choice/approval",
+      "status": 200,
+      "expected_accepted": true,
+      "passed": true
+    },
+    {
+      "transport": "rest",
+      "control": "noul/rotated_fresh_signature",
+      "status": 200,
+      "expected_accepted": true,
+      "passed": true
+    },
+    {
+      "transport": "mcp",
+      "control": "rotated_fresh/noul/approval",
+      "status": 200,
+      "expected_accepted": true,
+      "passed": true
+    },
+    {
+      "transport": "rest",
+      "control": "score/rotated_fresh_signature",
+      "status": 200,
+      "expected_accepted": true,
+      "passed": true
+    },
+    {
+      "transport": "mcp",
+      "control": "rotated_fresh/score/approval",
+      "status": 200,
+      "expected_accepted": true,
+      "passed": true
+    },
+    {
+      "transport": "rest",
+      "control": "rotated_reapproved/choice/status",
+      "status": 200,
+      "expected_accepted": true,
+      "passed": true
+    },
+    {
+      "transport": "rest",
+      "control": "rotated_reapproved/noul/status",
+      "status": 200,
+      "expected_accepted": true,
+      "passed": true
+    },
+    {
+      "transport": "rest",
+      "control": "rotated_reapproved/score/status",
+      "status": 200,
+      "expected_accepted": true,
+      "passed": true
+    },
+    {
+      "transport": "mcp",
+      "control": "rotated_reapproved/choice/status",
+      "status": 200,
+      "expected_accepted": true,
+      "passed": true
+    },
+    {
+      "transport": "mcp",
+      "control": "rotated_reapproved/noul/status",
+      "status": 200,
+      "expected_accepted": true,
+      "passed": true
+    },
+    {
+      "transport": "mcp",
+      "control": "rotated_reapproved/score/status",
+      "status": 200,
+      "expected_accepted": true,
+      "passed": true
+    }
+  ],
+  "passed": 141,
+  "total": 141
+}

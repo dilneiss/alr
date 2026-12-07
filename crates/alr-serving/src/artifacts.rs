@@ -2172,6 +2172,13 @@ impl ArtifactService {
             view.eval_dataset_id = Some(ev.dataset_id.clone());
             view.eval_dataset_sha256 = Some(ev.dataset_sha256.clone());
             view.evidence_digest = Some(ev.evidence_digest.clone());
+            if let Err(error) =
+                ev.verify_current_authority(&self.evaluators, self.serve_config.evidence_mode)
+            {
+                view.passed_policy = false;
+                view.reason = format!("capability evaluation authority changed: {error}");
+                return view;
+            }
         } else {
             view.reason = format!(
                 "capability `{capability}` not independently evaluated for domain `{domain}` task_profile `{task_profile}`"
@@ -2536,6 +2543,23 @@ impl ArtifactService {
             return Err(ArtifactError::Governance(
                 "capability evaluation policy_digest does not match current active policy; re-validate capability"
                     .to_string(),
+            ));
+        }
+        eval.verify_current_authority(&self.evaluators, self.serve_config.evidence_mode)
+            .map_err(|error| {
+                ArtifactError::Governance(format!(
+                    "capability evaluation authority changed: {error}"
+                ))
+            })?;
+        if !crate::capability_evidence::check_policy_thresholds(
+            &capability,
+            policy,
+            &eval.operating_point,
+        )
+        .is_empty()
+        {
+            return Err(ArtifactError::Governance(
+                "capability evaluation no longer passes active policy".into(),
             ));
         }
         if policy.require_distinct_approver
