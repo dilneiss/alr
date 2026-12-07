@@ -1096,7 +1096,7 @@ fn split_clauses_for_window(
     spans
 }
 
-fn is_portuguese_clause(words: &[String], raw: &str) -> bool {
+pub(crate) fn is_portuguese_clause(words: &[String], raw: &str) -> bool {
     if raw.chars().any(|c| {
         matches!(
             c,
@@ -1245,7 +1245,10 @@ pub fn analyze_clause_negation(clause: &str) -> bool {
         }
     }
 
-    for w in &words {
+    for (index, w) in words.iter().enumerate() {
+        if crate::noul_evidence::is_additive_focus_cue(&words, index) {
+            continue;
+        }
         if *w == "nao" || *w == "nunca" || *w == "jamais" {
             has_nao = true;
             neg_count += 1;
@@ -2955,6 +2958,60 @@ mod tests {
             "Carlos transferiu para Ana"
         ));
         assert!(!detect_role_swap("Alice paid Bob", "Alice paid Bob"));
+    }
+
+    #[test]
+    fn additive_focus_does_not_reverse_observed_polarity() {
+        for (text, negated) in [
+            ("The payment was not only recorded but also verified", false),
+            ("The payment was not only recorded", false),
+            (
+                "O pagamento não apenas foi registrado, mas também verificado",
+                false,
+            ),
+            ("O pagamento não foi registrado no sistema", true),
+            ("O pagamento foi registrado no sistema", false),
+            ("No payment was recorded", true),
+            ("The payment was not recorded", true),
+            ("The payment was not just yet recorded", true),
+        ] {
+            assert_eq!(analyze_clause_negation(text), negated, "{text}");
+        }
+    }
+
+    #[test]
+    fn open_world_additive_focus_preserves_positive_and_negative_evidence() {
+        for (state, claim, expected) in [
+            (
+                "The payment was not only recorded but also verified.",
+                "The payment was recorded",
+                NoulDecisionState::True,
+            ),
+            (
+                "The payment was not only recorded but also verified.",
+                "The payment was not recorded",
+                NoulDecisionState::False,
+            ),
+            (
+                "O pagamento no sistema foi registrado.",
+                "O pagamento foi registrado",
+                NoulDecisionState::True,
+            ),
+            (
+                "O pagamento não foi registrado no sistema.",
+                "O pagamento foi registrado no sistema",
+                NoulDecisionState::False,
+            ),
+            (
+                "No payment was recorded.",
+                "The payment was recorded",
+                NoulDecisionState::False,
+            ),
+        ] {
+            let result = evaluate_noul_open_world_scoped(state, claim, None, None, None);
+            assert_eq!(result.state, expected, "{state} / {claim}: {result:?}");
+            assert!(!result.action_authorized);
+        }
     }
 
     #[test]

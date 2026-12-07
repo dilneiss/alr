@@ -635,14 +635,32 @@ fn token_matches(left: &str, right: &str) -> bool {
 /// Position of the negation cue that scopes the token at `position`, if any.
 /// The cue is returned, not a boolean, so the same cue scoping several
 /// proposition tokens is still one negation ("no duplicate charge").
-fn negation_position(tokens: &[String], position: usize) -> Option<usize> {
+/// "Not only X" and "não apenas X" assert X rather than negate it.
+/// A second independent negation, if present, remains a polarity cue.
+pub(crate) fn is_additive_focus_cue(tokens: &[String], index: usize) -> bool {
+    matches!(
+        (
+            tokens.get(index).map(String::as_str),
+            tokens.get(index + 1).map(String::as_str)
+        ),
+        (Some("not"), Some("only")) | (Some("nao"), Some("apenas" | "somente" | "so"))
+    )
+}
+
+fn contextual_negation(tokens: &[String], index: usize, portuguese: bool) -> bool {
+    is_negation(&tokens[index])
+        && !(portuguese && tokens[index] == "no")
+        && !is_additive_focus_cue(tokens, index)
+}
+
+fn negation_position(tokens: &[String], position: usize, portuguese: bool) -> Option<usize> {
     for back in 1..=3 {
         if position < back {
             break;
         }
         let index = position - back;
         let token = &tokens[index];
-        if is_negation(token) {
+        if contextual_negation(tokens, index, portuguese) {
             return Some(index);
         }
         if SCOPE_BOUNDARIES.contains(&token.as_str()) {
@@ -654,6 +672,7 @@ fn negation_position(tokens: &[String], position: usize) -> Option<usize> {
 
 struct ClauseFacts {
     tokens: Vec<String>,
+    portuguese: bool,
     source: Option<String>,
     temporal: &'static str,
     modality: &'static str,
@@ -809,6 +828,7 @@ fn clause_facts(clause: &str) -> ClauseFacts {
         "unspecified"
     };
     ClauseFacts {
+        portuguese: crate::noul_v93::is_portuguese_clause(&tokens, clause),
         source: detect_source(clause),
         temporal,
         modality,
@@ -1232,7 +1252,7 @@ fn match_clause(
         {
             hit.insert(index);
             matched.push(token.clone());
-            if let Some(cue) = negation_position(&facts.tokens, position) {
+            if let Some(cue) = negation_position(&facts.tokens, position, facts.portuguese) {
                 cues.insert(cue);
             }
             continue;
@@ -1246,7 +1266,7 @@ fn match_clause(
                 hit.insert(index);
                 matched.push(token.clone());
                 antonym = Some(opposite.to_string());
-                if let Some(cue) = negation_position(&facts.tokens, position) {
+                if let Some(cue) = negation_position(&facts.tokens, position, facts.portuguese) {
                     cues.insert(cue);
                 }
                 break;
@@ -1291,9 +1311,9 @@ fn match_clause(
 }
 
 fn proposition_is_negated(proposition: &str) -> bool {
-    tokens_of(proposition)
-        .iter()
-        .any(|token| is_negation(token))
+    let tokens = tokens_of(proposition);
+    let portuguese = crate::noul_v93::is_portuguese_clause(&tokens, proposition);
+    (0..tokens.len()).any(|index| contextual_negation(&tokens, index, portuguese))
 }
 
 fn temporal_rank_label(label: &str) -> u8 {
@@ -2178,6 +2198,54 @@ mod tests {
             "{evidence:?}"
         );
         assert_eq!(evidence.outcome().0, "conflicting");
+    }
+
+    #[test]
+    fn additive_focus_and_portuguese_prepositions_are_not_negations() {
+        for (state, claim, expected) in [
+            (
+                "O pagamento no sistema foi registrado.",
+                "O pagamento foi registrado",
+                "affirmative",
+            ),
+            (
+                "O pagamento foi registrado no sistema.",
+                "O pagamento foi registrado no sistema",
+                "affirmative",
+            ),
+            (
+                "O pagamento foi registrado no sistema.",
+                "O pagamento foi registrado",
+                "affirmative",
+            ),
+            (
+                "O pagamento não foi registrado no sistema.",
+                "O pagamento foi registrado no sistema",
+                "negative",
+            ),
+            (
+                "The payment was not only recorded but also verified.",
+                "The payment was recorded",
+                "affirmative",
+            ),
+            (
+                "The payment was recorded.",
+                "The payment was not only recorded but also verified",
+                "insufficient",
+            ),
+            (
+                "No payment was recorded.",
+                "The payment was recorded",
+                "negative",
+            ),
+        ] {
+            let result = analyze(state, claim);
+            assert_eq!(
+                result.outcome().0,
+                expected,
+                "{state} / {claim}: {result:?}"
+            );
+        }
     }
 
     #[test]
