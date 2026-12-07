@@ -32,7 +32,7 @@
 
 use crate::intent_representation::fold_text;
 use serde::{Deserialize, Serialize};
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 
 /// Tokens that negate the predicate they scope.
 const NEGATIONS: &[&str] = &[
@@ -730,9 +730,72 @@ fn binary_disjunction_parts(sentence: &str) -> Option<(Vec<String>, Vec<String>)
     None
 }
 
-/// A two-premise, single-record proof of an atomic binary claim. Restrict
-/// this to unqualified explicit assertions and distinct positive alternatives;
-/// no correction, quoted text, time shift, cross-record or chained inference.
+type BinaryScope = (Vec<String>, usize);
+
+#[derive(Clone)]
+struct BinaryLiteral {
+    scope: BinaryScope,
+    value: bool,
+}
+
+impl From<&BinaryClause<'_>> for BinaryLiteral {
+    fn from(frame: &BinaryClause<'_>) -> Self {
+        Self {
+            scope: (frame.subject.to_vec(), frame.axis),
+            value: frame.positive ^ frame.negated,
+        }
+    }
+}
+
+/// Check the remaining unassigned binary clauses for satisfiability. Unit
+/// propagation alone cannot detect every contradictory cycle in a 2-CNF.
+fn unresolved_binary_constraints_consistent(
+    disjunctions: &[(BinaryLiteral, BinaryLiteral)],
+    known: &BTreeMap<BinaryScope, bool>,
+) -> bool {
+    let mut indices = BTreeMap::new();
+    let mut edges = Vec::new();
+    for (left, right) in disjunctions {
+        if known.contains_key(&left.scope) || known.contains_key(&right.scope) {
+            continue;
+        }
+        let mut node = |literal: &BinaryLiteral| {
+            let next = indices.len();
+            let index = *indices.entry(literal.scope.clone()).or_insert(next);
+            index * 2 + usize::from(literal.value)
+        };
+        let a = node(left);
+        let b = node(right);
+        edges.push((a ^ 1, b));
+        edges.push((b ^ 1, a));
+    }
+    let mut graph = vec![Vec::new(); indices.len() * 2];
+    for (from, to) in edges {
+        graph[from].push(to);
+    }
+    let reaches = |start: usize, target: usize| {
+        let mut seen = vec![false; graph.len()];
+        let mut stack = vec![start];
+        while let Some(node) = stack.pop() {
+            if node == target {
+                return true;
+            }
+            if !seen[node] {
+                seen[node] = true;
+                stack.extend(graph[node].iter().copied());
+            }
+        }
+        false
+    };
+    (0..graph.len())
+        .step_by(2)
+        .all(|node| !(reaches(node, node ^ 1) && reaches(node ^ 1, node)))
+}
+
+/// A bounded single-record proof of an atomic binary claim. Unit propagation
+/// can eliminate alternatives across multiple explicit disjunctions. Reject
+/// conflicting observations or unsatisfied clauses rather than infer from an
+/// inconsistent premise set. No cross-record, correction or temporal inference.
 /// The result is relative to the signed claim, not its unsigned predicate.
 pub(crate) fn binary_disjunction_elimination(state: &str, claim: &str) -> Option<bool> {
     if !state
@@ -750,55 +813,76 @@ pub(crate) fn binary_disjunction_elimination(state: &str, claim: &str) -> Option
         .split(['.', ';'])
         .map(str::trim)
         .collect();
-    let [first, second] = parts.as_slice() else {
-        return None;
-    };
-    let (disjunction, observation) = if has_binary_disjunction(first) {
-        (*first, *second)
-    } else {
-        (*second, *first)
-    };
-    let (left, right) = binary_disjunction_parts(disjunction)?;
-    let left = binary_clause(&left)?;
-    let right = binary_clause(&right)?;
-    let same_scope =
-        |a: &BinaryClause<'_>, b: &BinaryClause<'_>| a.subject == b.subject && a.axis == b.axis;
-    let polarity = |frame: &BinaryClause<'_>| frame.positive ^ frame.negated;
-    if left.negated || right.negated || same_scope(&left, &right) {
-        return None;
-    }
-    let obs = clause_facts(observation);
-    let disj = clause_facts(disjunction);
-    if obs.modality != "asserted"
-        || obs.source.is_some()
-        || obs.correction
-        || obs.temporal != "unspecified"
-        || disj.source.is_some()
-        || disj.correction
-        || disj.temporal != "unspecified"
-        || has_epistemic_uncertainty(disjunction)
-        || has_normative_condition(disjunction)
+    if !(2..=32).contains(&parts.len())
         || has_epistemic_uncertainty(claim)
         || explicit_state_query_window(claim).is_some()
     {
         return None;
     }
-    let observation = binary_clause(&obs.tokens)?;
     let claim_tokens = tokens_of(claim);
-    let claim = binary_clause(&claim_tokens)?;
-    let (eliminated, surviving) = if same_scope(&observation, &left) {
-        (&left, &right)
-    } else {
-        (&right, &left)
-    };
-    if same_scope(&observation, eliminated)
-        && polarity(&observation) != polarity(eliminated)
-        && same_scope(&claim, surviving)
-    {
-        Some(polarity(&claim) == polarity(surviving))
-    } else {
-        None
+    let claim = BinaryLiteral::from(&binary_clause(&claim_tokens)?);
+    let mut known = BTreeMap::<BinaryScope, bool>::new();
+    let mut disjunctions = Vec::new();
+    for part in parts {
+        let facts = clause_facts(part);
+        if facts.source.is_some()
+            || facts.correction
+            || facts.temporal != "unspecified"
+            || has_epistemic_uncertainty(part)
+            || has_normative_condition(part)
+        {
+            return None;
+        }
+        if let Some((left, right)) = binary_disjunction_parts(part) {
+            let left = binary_clause(&left)?;
+            let right = binary_clause(&right)?;
+            let a = BinaryLiteral::from(&left);
+            let b = BinaryLiteral::from(&right);
+            if left.negated || right.negated || a.scope == b.scope {
+                return None;
+            }
+            disjunctions.push((a, b));
+        } else {
+            if facts.modality != "asserted" {
+                return None;
+            }
+            let literal = BinaryLiteral::from(&binary_clause(&facts.tokens)?);
+            if known
+                .insert(literal.scope, literal.value)
+                .is_some_and(|old| old != literal.value)
+            {
+                return None;
+            }
+        }
     }
+    if disjunctions.is_empty() || known.is_empty() || known.contains_key(&claim.scope) {
+        return None;
+    }
+    // Each productive pass assigns at least one previously unknown scope.
+    // Continue to a fixed point even after finding the query so a subsequent
+    // contradiction cannot be hidden by premise order.
+    loop {
+        let before = known.len();
+        for (left, right) in &disjunctions {
+            let a = known.get(&left.scope).map(|v| *v == left.value);
+            let b = known.get(&right.scope).map(|v| *v == right.value);
+            match (a, b) {
+                (Some(false), Some(false)) => return None,
+                (Some(false), None) => {
+                    known.insert(right.scope.clone(), right.value);
+                }
+                (None, Some(false)) => {
+                    known.insert(left.scope.clone(), left.value);
+                }
+                _ => {}
+            }
+        }
+        if known.len() == before {
+            break;
+        }
+    }
+    let result = known.get(&claim.scope).map(|value| *value == claim.value)?;
+    unresolved_binary_constraints_consistent(&disjunctions, &known).then_some(result)
 }
 
 /// Compare the identity and property of complete assertions in the closed
@@ -2597,6 +2681,47 @@ mod tests {
         assert_eq!(
             emphatic_negation_spans(&tokens_of("not at all active")),
             vec![0..3]
+        );
+    }
+
+    #[test]
+    fn unresolved_binary_constraints_match_exhaustive_two_variable_models() {
+        let a = (vec!["a".to_string()], 0);
+        let b = (vec!["b".to_string()], 0);
+        let alternatives = [(false, false), (false, true), (true, false), (true, true)];
+        for mask in 0..16usize {
+            let clauses: Vec<_> = alternatives
+                .iter()
+                .enumerate()
+                .filter(|(i, _)| mask & (1 << i) != 0)
+                .map(|(_, &(x, y))| {
+                    (
+                        BinaryLiteral {
+                            scope: a.clone(),
+                            value: x,
+                        },
+                        BinaryLiteral {
+                            scope: b.clone(),
+                            value: y,
+                        },
+                    )
+                })
+                .collect();
+            let expected = alternatives.iter().any(|&(x, y)| {
+                clauses
+                    .iter()
+                    .all(|(left, right)| x == left.value || y == right.value)
+            });
+            assert_eq!(
+                unresolved_binary_constraints_consistent(&clauses, &BTreeMap::new()),
+                expected,
+                "mask={mask}"
+            );
+        }
+        let inconsistent = "The card is active or valid. The card is not valid. The terminal is active or valid. The terminal is active or invalid. The terminal is inactive or valid. The terminal is inactive or invalid.";
+        assert_eq!(
+            binary_disjunction_elimination(inconsistent, "The card is active"),
+            None
         );
     }
 

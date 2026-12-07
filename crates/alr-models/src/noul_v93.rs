@@ -2075,7 +2075,7 @@ fn evaluate_noul_with_role_scope(
     open_world: bool,
 ) -> NoulV93Outcome {
     let raw_state = records.first().copied().unwrap_or_default();
-    // A complete symbolic two-premise proof is not a neural prediction.
+    // A complete bounded symbolic proof is not a neural prediction.
     // Keep its joint source excerpt and apply the existing operating profiles.
     if open_world && records.len() == 1 {
         if let Some(entailed) =
