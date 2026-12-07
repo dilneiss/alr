@@ -67,6 +67,13 @@ class ProfileBenchmarkTests(unittest.TestCase):
         self.assertEqual(result['exact_predictions'],495000)
         self.assertFalse(result['formal_qualification'])
 
+    def test_committed_release_evidence_reconciles(self):
+        audit=Path(__file__).resolve().parents[1]/'data/audit/v9/v9.9.3'
+        result=verify_report((audit/'assin2-profile-release-v1.json').read_bytes(),(audit/'assin2-lookup-profiles-v1.json').read_bytes())
+        self.assertEqual(result['runs'],90)
+        self.assertEqual(result['exact_predictions'],495000)
+        self.assertFalse(result['formal_qualification'])
+
     def test_saved_report_rejects_tampering(self):
         for field in ('summary','frontier','identity','qualification'):
             report,prior=self.report_fixture()
