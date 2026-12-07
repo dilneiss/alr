@@ -747,12 +747,21 @@ impl From<&BinaryClause<'_>> for BinaryLiteral {
     }
 }
 
-/// Check the remaining unassigned binary clauses for satisfiability. Unit
-/// propagation alone cannot detect every contradictory cycle in a 2-CNF.
-fn unresolved_binary_constraints_consistent(
+#[derive(Debug, PartialEq, Eq)]
+enum BinaryConstraintResult {
+    Inconsistent,
+    Undetermined,
+    Entailed(bool),
+}
+
+/// Check residual 2-CNF satisfiability and prove a signed query when its
+/// opposite implies it. Called only after unit propagation reaches a fixed
+/// point, so every clause mentioning a known scope is already satisfied.
+fn unresolved_binary_constraint_result(
     disjunctions: &[(BinaryLiteral, BinaryLiteral)],
     known: &BTreeMap<BinaryScope, bool>,
-) -> bool {
+    claim: &BinaryLiteral,
+) -> BinaryConstraintResult {
     let mut indices = BTreeMap::new();
     let mut edges = Vec::new();
     for (left, right) in disjunctions {
@@ -787,13 +796,30 @@ fn unresolved_binary_constraints_consistent(
         }
         false
     };
-    (0..graph.len())
+    let consistent = (0..graph.len())
         .step_by(2)
-        .all(|node| !(reaches(node, node ^ 1) && reaches(node ^ 1, node)))
+        .all(|node| !(reaches(node, node ^ 1) && reaches(node ^ 1, node)));
+    if !consistent {
+        return BinaryConstraintResult::Inconsistent;
+    }
+    if let Some(value) = known.get(&claim.scope) {
+        return BinaryConstraintResult::Entailed(*value == claim.value);
+    }
+    let Some(index) = indices.get(&claim.scope) else {
+        return BinaryConstraintResult::Undetermined;
+    };
+    let node = index * 2 + usize::from(claim.value);
+    if reaches(node ^ 1, node) {
+        BinaryConstraintResult::Entailed(true)
+    } else if reaches(node, node ^ 1) {
+        BinaryConstraintResult::Entailed(false)
+    } else {
+        BinaryConstraintResult::Undetermined
+    }
 }
 
 /// A bounded single-record proof of an atomic binary claim. Unit propagation
-/// can eliminate alternatives across multiple explicit disjunctions. Reject
+/// and implication reachability prove consequences of explicit disjunctions. Reject
 /// conflicting observations or unsatisfied clauses rather than infer from an
 /// inconsistent premise set. No cross-record, correction or temporal inference.
 /// The result is relative to the signed claim, not its unsigned predicate.
@@ -855,7 +881,7 @@ pub(crate) fn binary_disjunction_elimination(state: &str, claim: &str) -> Option
             }
         }
     }
-    if disjunctions.is_empty() || known.is_empty() || known.contains_key(&claim.scope) {
+    if disjunctions.is_empty() || known.contains_key(&claim.scope) {
         return None;
     }
     // Each productive pass assigns at least one previously unknown scope.
@@ -881,8 +907,10 @@ pub(crate) fn binary_disjunction_elimination(state: &str, claim: &str) -> Option
             break;
         }
     }
-    let result = known.get(&claim.scope).map(|value| *value == claim.value)?;
-    unresolved_binary_constraints_consistent(&disjunctions, &known).then_some(result)
+    match unresolved_binary_constraint_result(&disjunctions, &known, &claim) {
+        BinaryConstraintResult::Entailed(value) => Some(value),
+        BinaryConstraintResult::Inconsistent | BinaryConstraintResult::Undetermined => None,
+    }
 }
 
 /// Compare the identity and property of complete assertions in the closed
@@ -2707,16 +2735,39 @@ mod tests {
                     )
                 })
                 .collect();
-            let expected = alternatives.iter().any(|&(x, y)| {
-                clauses
-                    .iter()
-                    .all(|(left, right)| x == left.value || y == right.value)
-            });
-            assert_eq!(
-                unresolved_binary_constraints_consistent(&clauses, &BTreeMap::new()),
-                expected,
-                "mask={mask}"
-            );
+            let models: Vec<_> = alternatives
+                .iter()
+                .copied()
+                .filter(|&(x, y)| {
+                    clauses
+                        .iter()
+                        .all(|(left, right)| x == left.value || y == right.value)
+                })
+                .collect();
+            for (scope, position) in [(&a, 0), (&b, 1)] {
+                for value in [false, true] {
+                    let claim = BinaryLiteral {
+                        scope: scope.clone(),
+                        value,
+                    };
+                    let matches =
+                        |&(x, y): &(bool, bool)| (if position == 0 { x } else { y }) == value;
+                    let expected = if models.is_empty() {
+                        BinaryConstraintResult::Inconsistent
+                    } else if models.iter().all(matches) {
+                        BinaryConstraintResult::Entailed(true)
+                    } else if models.iter().all(|model| !matches(model)) {
+                        BinaryConstraintResult::Entailed(false)
+                    } else {
+                        BinaryConstraintResult::Undetermined
+                    };
+                    assert_eq!(
+                        unresolved_binary_constraint_result(&clauses, &BTreeMap::new(), &claim),
+                        expected,
+                        "mask={mask}, position={position}, value={value}"
+                    );
+                }
+            }
         }
         let inconsistent = "The card is active or valid. The card is not valid. The terminal is active or valid. The terminal is active or invalid. The terminal is inactive or valid. The terminal is inactive or invalid.";
         assert_eq!(

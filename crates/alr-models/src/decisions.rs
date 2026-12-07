@@ -3506,6 +3506,25 @@ mod tests {
     }
 
     #[test]
+    fn attribution_binary_resolution_without_initial_observation() {
+        for (state, claim, polarity, decision) in [
+            ("The card is active or valid. The card is active or invalid.", "The card is active", CitationPolarity::Supporting, NoulDecisionState::True),
+            ("The card is active or valid. The card is active or invalid.", "The card is not active", CitationPolarity::Contradicting, NoulDecisionState::False),
+            ("The card is inactive or valid. The card is inactive or invalid.", "The card is active", CitationPolarity::Contradicting, NoulDecisionState::False),
+            ("O cartão está ativo ou válido. O cartão está ativo ou inválido.", "O cartão está ativo", CitationPolarity::Supporting, NoulDecisionState::True),
+            ("The card is active or valid. The card is active or invalid.", "The card is valid", CitationPolarity::Contextual, NoulDecisionState::Unknown),
+            ("The card is active or valid. The card is inactive or invalid.", "The card is active", CitationPolarity::Contextual, NoulDecisionState::Unknown),
+            ("The card is active or valid. The card is active or invalid. The card is inactive or valid. The card is inactive or invalid.", "The card is active", CitationPolarity::Contextual, NoulDecisionState::Unknown),
+            ("The card is active or valid. The card is active or invalid. The terminal is active.", "The card is active", CitationPolarity::Supporting, NoulDecisionState::True),
+        ] {
+            assert_eq!(attribute_record(state, claim).0, polarity, "{state} / {claim}");
+            let out = evaluate_noul_open_world_scoped(state, claim, None, None, None);
+            assert_eq!(out.state, decision, "{state} / {claim}: {out:?}");
+            assert!(!out.action_authorized);
+        }
+    }
+
+    #[test]
     fn attribution_chained_binary_elimination_is_consistent() {
         for (state, claim, polarity, decision) in [
             ("The card is active or valid. The card is invalid or enabled. The card is not enabled.", "The card is active", CitationPolarity::Supporting, NoulDecisionState::True),
