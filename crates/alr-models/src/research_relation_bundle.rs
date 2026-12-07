@@ -308,6 +308,39 @@ fn balanced_assignment(rows: &[(&str, &str)], workers: usize) -> Vec<Vec<usize>>
     groups
 }
 
+/// Conservative experimental policy, fixed before further timing. Only the
+/// four-worker configuration has consistent evidence on clustered workloads.
+/// The peak must exceed a lower bound on any assignment by at least 25%.
+/// Integer arithmetic avoids rounding-dependent scheduling decisions.
+fn should_balance(rows: &[(&str, &str)], workers: usize) -> bool {
+    if workers != 4 || rows.len() < 32 {
+        return false;
+    }
+    let chunk_size = rows.len().div_ceil(workers);
+    let mut total = 0;
+    let mut peak = 0;
+    let mut largest = 0;
+    for chunk in rows.chunks(chunk_size) {
+        let mut load = 0;
+        for (a, b) in chunk {
+            let cost = 1 + a.len() + b.len();
+            load += cost;
+            largest = largest.max(cost);
+        }
+        total += load;
+        peak = peak.max(load);
+    }
+    let lower_bound = largest.max(total.div_ceil(workers));
+    peak * 4 >= lower_bound * 5
+}
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum PoolScheduling {
+    Contiguous,
+    Balanced,
+    Adaptive,
+}
+
 /// Experimental persistent worker pool. One mutable caller, one bounded batch
 /// in flight, immutable shared model. Each job uses a reusable UTF-8 arena.
 /// Input lengths are cleared after execution; capacity may retain old bytes.
@@ -317,7 +350,7 @@ pub struct RelationBatchPool {
     healthy: bool,
     cache_model: Option<Arc<RelationBundle>>,
     parallel_cache: bool,
-    balanced: bool,
+    scheduling: PoolScheduling,
 }
 
 /// Opt-in diagnostics for one successful pool batch. Caller phases are
@@ -327,6 +360,9 @@ pub struct RelationBatchPool {
 pub struct RelationBatchMetrics {
     pub rows: usize,
     pub active_workers: usize,
+    /// Present only for the adaptive strategy; legacy report schema is unchanged.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub adaptive_balanced: Option<bool>,
     pub cache_candidates: usize,
     pub cache_entries: usize,
     pub cached_occurrences: usize,
@@ -370,7 +406,14 @@ impl RelationBatchPool {
     /// Results retain input order; workers still use persistent local scratch.
     pub fn new_balanced(model: Arc<RelationBundle>, workers: usize) -> Result<Self, HeadError> {
         let mut pool = Self::new_inner(model, workers, false)?;
-        pool.balanced = true;
+        pool.scheduling = PoolScheduling::Balanced;
+        Ok(pool)
+    }
+
+    /// Experimental conservative scheduling; no learned state or cache.
+    pub fn new_adaptive(model: Arc<RelationBundle>, workers: usize) -> Result<Self, HeadError> {
+        let mut pool = Self::new_inner(model, workers, false)?;
+        pool.scheduling = PoolScheduling::Adaptive;
         Ok(pool)
     }
 
@@ -387,7 +430,7 @@ impl RelationBatchPool {
             healthy: true,
             cache_model: shared_features.then(|| Arc::clone(&model)),
             parallel_cache: false,
-            balanced: false,
+            scheduling: PoolScheduling::Contiguous,
         };
         for _ in 0..workers {
             let (sender, jobs) = mpsc::sync_channel::<PoolJob>(1);
@@ -587,9 +630,18 @@ impl RelationBatchPool {
         };
         let start = metrics.as_ref().map(|_| Instant::now());
         let chunk_size = rows.len().div_ceil(self.workers.len());
-        let assignment = self
-            .balanced
-            .then(|| balanced_assignment(rows, self.workers.len()));
+        let balance = match self.scheduling {
+            PoolScheduling::Contiguous => false,
+            PoolScheduling::Balanced => true,
+            PoolScheduling::Adaptive => {
+                let selected = should_balance(rows, self.workers.len());
+                if let Some(m) = metrics.as_deref_mut() {
+                    m.adaptive_balanced = Some(selected);
+                }
+                selected
+            }
+        };
+        let assignment = balance.then(|| balanced_assignment(rows, self.workers.len()));
         let active = assignment
             .as_ref()
             .map_or(rows.len().div_ceil(chunk_size), Vec::len);
@@ -1271,6 +1323,80 @@ mod tests {
                 all.sort_unstable();
                 assert_eq!(all, (0..n).collect::<Vec<_>>());
             }
+        }
+    }
+
+    #[test]
+    fn adaptive_policy_respects_skew_size_worker_and_indivisible_cost_bounds() {
+        let long = "aa ".repeat(200);
+        let mut clustered = vec![("aa", "aa"); 64];
+        clustered[..16].fill((long.as_str(), "aa"));
+        assert!(should_balance(&clustered, 4));
+        for workers in [1, 2, 3, 8, 16] {
+            assert!(!should_balance(&clustered, workers));
+        }
+        assert!(!should_balance(&clustered[..31], 4));
+        let mut uniform = vec![("aa", "aa"); 64];
+        assert!(!should_balance(&uniform, 4));
+        uniform[0] = (long.as_str(), "aa");
+        assert!(!should_balance(&uniform, 4));
+        let mut interleaved = vec![("aa", "aa"); 64];
+        for i in (0..64).step_by(4) {
+            interleaved[i] = (long.as_str(), "aa");
+        }
+        assert!(!should_balance(&interleaved, 4));
+        // Exact inclusive boundary: peak 55, lower bound 44.
+        let mut boundary = vec![("aa", "aa"); 32];
+        boundary[..8].fill(("aaaa", "aa"));
+        boundary[0] = ("aaa", "aa");
+        assert!(should_balance(&boundary, 4));
+        boundary[1] = ("aaa", "aa");
+        assert!(!should_balance(&boundary, 4));
+    }
+
+    #[test]
+    fn adaptive_pool_switches_per_batch_without_changing_predictions() {
+        let b = fixture();
+        let digest = Sha256::digest(&b).into();
+        let long = "aa aaa ".repeat(200);
+        let mut rows = vec![("aa", "aaa"); 64];
+        rows[..16].fill((long.as_str(), "aa"));
+        for profile in [
+            LookupProfile::Compact,
+            LookupProfile::ShortHash,
+            LookupProfile::Performance,
+        ] {
+            let model =
+                Arc::new(RelationBundle::load_with_profile(b.as_slice(), digest, profile).unwrap());
+            let expected = rows
+                .iter()
+                .map(|&(a, b)| model.predict(a, b).unwrap())
+                .collect::<Vec<_>>();
+            let mut pool = RelationBatchPool::new_adaptive(Arc::clone(&model), 4).unwrap();
+            let mut out = Vec::new();
+            for _ in 0..3 {
+                let m = pool.predict_batch_profiled_into(&rows, &mut out).unwrap();
+                assert_eq!(m.adaptive_balanced, Some(true));
+                assert_eq!(out, expected);
+                let m = pool
+                    .predict_batch_profiled_into(&rows[16..], &mut out)
+                    .unwrap();
+                assert_eq!(m.adaptive_balanced, Some(false));
+                assert_eq!(out, &expected[16..]);
+                let mut invalid = rows.clone();
+                invalid[63] = ("", "");
+                assert!(pool.predict_batch_into(&invalid, &mut out).is_err());
+                assert!(out.is_empty());
+            }
+            pool.predict_batch_into(&rows, &mut out).unwrap();
+            assert_eq!(out, expected);
+            let mut normal = RelationBatchPool::new(Arc::clone(&model), 4).unwrap();
+            let m = normal.predict_batch_profiled_into(&rows, &mut out).unwrap();
+            assert_eq!(m.adaptive_balanced, None);
+            assert!(serde_json::to_value(m)
+                .unwrap()
+                .get("adaptive_balanced")
+                .is_none());
         }
     }
 

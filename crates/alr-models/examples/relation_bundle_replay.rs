@@ -30,9 +30,12 @@ fn replay_batches(
     let mut parallel_scratch = RelationBatchScratch::default();
     let mut predictions = Vec::new();
     let mut pool = match mode {
-        "--batch-pool" | "--batch-shared" | "--batch-prepared" | "--batch-balanced" => {
+        "--batch-pool" | "--batch-shared" | "--batch-prepared" | "--batch-balanced"
+        | "--batch-adaptive" => {
             let n = workers.ok_or_else(|| anyhow::anyhow!("missing pool worker count"))?;
-            Some(if mode == "--batch-balanced" {
+            Some(if mode == "--batch-adaptive" {
+                RelationBatchPool::new_adaptive(Arc::clone(&model), n)?
+            } else if mode == "--batch-balanced" {
                 RelationBatchPool::new_balanced(Arc::clone(&model), n)?
             } else if mode == "--batch-prepared" {
                 RelationBatchPool::new_with_parallel_features(Arc::clone(&model), n)?
@@ -164,7 +167,14 @@ fn batch_benchmark(
     anyhow::ensure!(
         matches!(
             mode,
-            "scalar" | "sequential" | "scoped" | "pool" | "shared" | "prepared" | "balanced"
+            "scalar"
+                | "sequential"
+                | "scoped"
+                | "pool"
+                | "shared"
+                | "prepared"
+                | "balanced"
+                | "adaptive"
         ),
         "unknown batch benchmark mode"
     );
@@ -184,6 +194,10 @@ fn batch_benchmark(
     let start = Instant::now();
     let mut pool = match mode {
         "pool" => Some(RelationBatchPool::new(Arc::clone(&model), workers)?),
+        "adaptive" => Some(RelationBatchPool::new_adaptive(
+            Arc::clone(&model),
+            workers,
+        )?),
         "balanced" => Some(RelationBatchPool::new_balanced(
             Arc::clone(&model),
             workers,
@@ -216,7 +230,7 @@ fn batch_benchmark(
                 "scoped" => {
                     model.predict_batch_parallel_into(chunk, workers, &mut parallel, &mut output)?
                 }
-                "pool" | "shared" | "prepared" | "balanced" => pool
+                "pool" | "shared" | "prepared" | "balanced" | "adaptive" => pool
                     .as_mut()
                     .expect("pool mode")
                     .predict_batch_into(chunk, &mut output)?,
@@ -285,10 +299,11 @@ fn profile_batches(
         .collect::<Result<Vec<_>, _>>()?;
     let mut pool = match mode {
         "pool" => RelationBatchPool::new(Arc::clone(&model), workers)?,
+        "adaptive" => RelationBatchPool::new_adaptive(Arc::clone(&model), workers)?,
         "balanced" => RelationBatchPool::new_balanced(Arc::clone(&model), workers)?,
         "shared" => RelationBatchPool::new_with_shared_features(Arc::clone(&model), workers)?,
         "prepared" => RelationBatchPool::new_with_parallel_features(Arc::clone(&model), workers)?,
-        _ => anyhow::bail!("profile mode must be pool, shared, prepared or balanced"),
+        _ => anyhow::bail!("profile mode must be pool, shared, prepared, balanced or adaptive"),
     };
     let mut output = Vec::new();
     let mut samples = Vec::new();
@@ -321,9 +336,9 @@ fn main() -> anyhow::Result<()> {
     anyhow::ensure!(
         args.len() == 3
             || (args.len() == 4 && matches!(args[3].as_str(), "--bench" | "--vocab-storage" | "--batch"))
-            || (args.len() == 5 && matches!(args[3].as_str(), "--bench-threads" | "--batch-threads" | "--batch-pool" | "--batch-shared" | "--batch-prepared" | "--batch-balanced"))
+            || (args.len() == 5 && matches!(args[3].as_str(), "--bench-threads" | "--batch-threads" | "--batch-pool" | "--batch-shared" | "--batch-prepared" | "--batch-balanced" | "--batch-adaptive"))
             || (args.len() == 7 && matches!(args[3].as_str(),"--bench-batch"|"--profile-batch")),
-        "usage: relation_bundle_replay BUNDLE SHA [--bench | --bench-threads N | --vocab-storage | --batch | --batch-threads N | --batch-pool N | --batch-shared N | --batch-prepared N | --batch-balanced N | --bench-batch MODE SIZE WORKERS | --profile-batch MODE SIZE WORKERS] [--profile compact|short-hash|performance]"
+        "usage: relation_bundle_replay BUNDLE SHA [--bench | --bench-threads N | --vocab-storage | --batch | --batch-threads N | --batch-pool N | --batch-shared N | --batch-prepared N | --batch-balanced N | --batch-adaptive N | --bench-batch MODE SIZE WORKERS | --profile-batch MODE SIZE WORKERS] [--profile compact|short-hash|performance]"
     );
     let workers = if args.len() == 5 {
         let n: usize = args[4].parse()?;
@@ -356,6 +371,7 @@ fn main() -> anyhow::Result<()> {
                 | "--batch-shared"
                 | "--batch-prepared"
                 | "--batch-balanced"
+                | "--batch-adaptive"
         )
     }) {
         return replay_batches(Arc::new(model), &mut input, &mut output, workers, &args[3]);
