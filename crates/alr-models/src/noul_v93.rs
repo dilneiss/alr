@@ -2078,35 +2078,58 @@ fn evaluate_noul_with_role_scope(
     // A complete bounded symbolic proof is not a neural prediction.
     // Keep its joint source excerpt and apply the existing operating profiles.
     if open_world && records.len() == 1 {
-        if let Some(entailed) =
-            crate::noul_evidence::binary_disjunction_elimination(raw_state, proposition)
-        {
-            let probs = if entailed {
-                [1.0, 0.0, 0.0]
-            } else {
-                [0.0, 1.0, 0.0]
-            };
+        use crate::noul_evidence::BinaryConstraintResult;
+        let symbolic = crate::noul_evidence::compound_binary_claim_result(raw_state, proposition)
+            .map(|result| match result {
+                BinaryConstraintResult::Entailed(true) => {
+                    ([1.0, 0.0, 0.0], false, "compound_binary_entailment")
+                }
+                BinaryConstraintResult::Entailed(false) => {
+                    ([0.0, 1.0, 0.0], false, "compound_binary_entailment")
+                }
+                BinaryConstraintResult::Inconsistent => {
+                    ([0.0, 0.0, 1.0], true, "compound_binary_inconsistent")
+                }
+                BinaryConstraintResult::Undetermined => {
+                    ([0.0, 0.0, 1.0], true, "compound_binary_undetermined")
+                }
+            })
+            .or_else(|| {
+                crate::noul_evidence::binary_disjunction_elimination(raw_state, proposition).map(
+                    |entailed| {
+                        (
+                            if entailed {
+                                [1.0, 0.0, 0.0]
+                            } else {
+                                [0.0, 1.0, 0.0]
+                            },
+                            false,
+                            "binary_disjunction_elimination",
+                        )
+                    },
+                )
+            });
+        if let Some((probs, force_unknown, reason)) = symbolic {
             let default = NoulCalibrationProfile::default();
             let mut balanced = decide_profile(
                 probs,
                 false,
-                false,
+                force_unknown,
                 ConflictKind::None,
                 profile.unwrap_or(&default),
             );
             let mut conservative = decide_profile(
                 probs,
                 false,
-                false,
+                force_unknown,
                 ConflictKind::None,
                 &NoulCalibrationProfile::conservative(),
             );
-            let reason = "binary_disjunction_elimination".to_string();
-            if balanced.decided {
-                balanced.reason = reason.clone();
+            if balanced.decided || force_unknown {
+                balanced.reason = reason.to_string();
             }
-            if conservative.decided {
-                conservative.reason = reason;
+            if conservative.decided || force_unknown {
+                conservative.reason = reason.to_string();
             }
             return NoulV93Outcome {
                 state: balanced.state,

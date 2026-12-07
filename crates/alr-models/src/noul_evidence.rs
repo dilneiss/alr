@@ -796,7 +796,7 @@ impl From<&BinaryClause<'_>> for BinaryLiteral {
 }
 
 #[derive(Debug, PartialEq, Eq)]
-enum BinaryConstraintResult {
+pub(crate) enum BinaryConstraintResult {
     Inconsistent,
     Undetermined,
     Entailed(bool),
@@ -979,6 +979,150 @@ fn residual_cnf_constraint_result(
         }
         _ => BinaryConstraintResult::Undetermined,
     }
+}
+
+/// A flat homogeneous conjunction or disjunction of known signed states.
+/// Mixed operators, group negation and guessed ellipsis are not parsed.
+fn compound_binary_formula(text: &str) -> Option<(bool, Vec<BinaryLiteral>)> {
+    let (conjunction, frames) = if let Some((left, right)) = coordinated_binary_states(text) {
+        (true, vec![tokens_of(left), tokens_of(right)])
+    } else if let Some((left, right, prefix)) = coordinated_shared_binary_states(text) {
+        (
+            true,
+            vec![tokens_of(left), tokens_of(&format!("{prefix} {right}"))],
+        )
+    } else {
+        let frames = binary_disjunction_frames(text)?;
+        // A leading negated shared copula can change the scope of OR.
+        if frames
+            .iter()
+            .any(|tokens| binary_clause(tokens).is_none_or(|frame| frame.negated))
+        {
+            return None;
+        }
+        (false, frames)
+    };
+    if !(2..=8).contains(&frames.len()) {
+        return None;
+    }
+    let literals = frames
+        .iter()
+        .map(|tokens| binary_clause(tokens).map(|frame| BinaryLiteral::from(&frame)))
+        .collect::<Option<Vec<_>>>()?;
+    Some((conjunction, literals))
+}
+
+/// Compile explicit flat formulae into CNF, applying De Morgan's law when
+/// testing the complement. A compound claim is not a union of lexical votes.
+fn append_binary_formula(
+    clauses: &mut Vec<Vec<BinaryLiteral>>,
+    conjunction: bool,
+    literals: &[BinaryLiteral],
+    negate: bool,
+) {
+    let signed: Vec<_> = literals
+        .iter()
+        .cloned()
+        .map(|mut literal| {
+            literal.value ^= negate;
+            literal
+        })
+        .collect();
+    if conjunction ^ negate {
+        clauses.extend(signed.into_iter().map(|literal| vec![literal]));
+    } else {
+        clauses.push(signed);
+    }
+}
+
+fn search_binary_formula(clauses: &[Vec<BinaryLiteral>], budget: &mut usize) -> SatSearch {
+    let mut indices = BTreeMap::new();
+    let indexed: Vec<Vec<_>> = clauses
+        .iter()
+        .map(|clause| {
+            clause
+                .iter()
+                .map(|literal| {
+                    let next = indices.len();
+                    let index = *indices.entry(literal.scope.clone()).or_insert(next);
+                    (index, literal.value)
+                })
+                .collect()
+        })
+        .collect();
+    search_residual_cnf(&indexed, vec![None; indices.len()], budget)
+}
+
+/// Evaluate an entire supported compound query in one fully parsed record.
+/// A recognized but undecidable formula is handled explicitly, not passed to
+/// lexical fallback. Unrecognized records retain the historical evaluator.
+pub(crate) fn compound_binary_claim_result(
+    state: &str,
+    claim: &str,
+) -> Option<BinaryConstraintResult> {
+    if !state
+        .chars()
+        .all(|c| c.is_alphanumeric() || c.is_whitespace() || matches!(c, '.' | ';'))
+        || !claim
+            .trim()
+            .trim_end_matches('.')
+            .chars()
+            .all(|c| c.is_alphanumeric() || c.is_whitespace())
+        || has_epistemic_uncertainty(claim)
+        || has_normative_condition(claim)
+        || explicit_state_query_window(claim).is_some()
+    {
+        return None;
+    }
+    let (conjunction, query) = compound_binary_formula(claim)?;
+    let parts: Vec<_> = state
+        .trim()
+        .trim_end_matches('.')
+        .split(['.', ';'])
+        .map(str::trim)
+        .collect();
+    if !(1..=32).contains(&parts.len()) {
+        return None;
+    }
+    let mut clauses = Vec::new();
+    for part in parts {
+        let facts = clause_facts(part);
+        if facts.source.is_some()
+            || facts.correction
+            || facts.temporal != "unspecified"
+            || has_epistemic_uncertainty(part)
+            || has_normative_condition(part)
+        {
+            return None;
+        }
+        if let Some((and, literals)) = compound_binary_formula(part) {
+            append_binary_formula(&mut clauses, and, &literals, false);
+        } else {
+            if facts.modality != "asserted" {
+                return None;
+            }
+            let literal = BinaryLiteral::from(&binary_clause(&facts.tokens)?);
+            clauses.push(vec![literal]);
+        }
+    }
+    let mut positive = clauses.clone();
+    append_binary_formula(&mut positive, conjunction, &query, false);
+    append_binary_formula(&mut clauses, conjunction, &query, true);
+    let mut budget = 8192;
+    let yes = search_binary_formula(&positive, &mut budget);
+    let no = search_binary_formula(&clauses, &mut budget);
+    Some(match (yes, no) {
+        (SatSearch::Satisfiable, SatSearch::Unsatisfiable) => {
+            BinaryConstraintResult::Entailed(true)
+        }
+        (SatSearch::Unsatisfiable, SatSearch::Satisfiable) => {
+            BinaryConstraintResult::Entailed(false)
+        }
+        (SatSearch::Unsatisfiable, SatSearch::Unsatisfiable) => {
+            BinaryConstraintResult::Inconsistent
+        }
+        _ => BinaryConstraintResult::Undetermined,
+    })
 }
 
 /// A bounded single-record proof of an atomic binary claim. Unit propagation
@@ -1966,6 +2110,49 @@ pub(crate) fn analyze_criterion(state: &str, proposition: &str) -> NoulEvidence 
 
 fn analyze_for_purpose(state: &str, proposition: &str, criterion_context: bool) -> NoulEvidence {
     if !criterion_context {
+        if let Some(result) = compound_binary_claim_result(state, proposition) {
+            let tokens = proposition_tokens(proposition);
+            let (role, sufficient, reason) = match result {
+                BinaryConstraintResult::Entailed(true) => {
+                    ("supports", true, "compound_binary_entailment")
+                }
+                BinaryConstraintResult::Entailed(false) => {
+                    ("contradicts", true, "compound_binary_entailment")
+                }
+                BinaryConstraintResult::Inconsistent => {
+                    ("neutral", false, "compound_binary_inconsistent")
+                }
+                BinaryConstraintResult::Undetermined => {
+                    ("neutral", false, "compound_binary_undetermined")
+                }
+            };
+            let mut item = EvidenceItem::new(state, role);
+            item.modality = "joint_inference".to_string();
+            if sufficient {
+                item.matched = tokens.clone();
+                item.coverage = 1.0;
+            }
+            return NoulEvidence {
+                proposition: proposition.trim().to_string(),
+                proposition_tokens: tokens,
+                supporting: if role == "supports" {
+                    vec![item.clone()]
+                } else {
+                    vec![]
+                },
+                contradicting: if role == "contradicts" {
+                    vec![item.clone()]
+                } else {
+                    vec![]
+                },
+                neutral: if !sufficient { vec![item] } else { vec![] },
+                coverage: if sufficient { 1.0 } else { 0.0 },
+                sufficient,
+                conflict: ConflictKind::None,
+                resolved: None,
+                reason: reason.to_string(),
+            };
+        }
         if let Some(entailed) = binary_disjunction_elimination(state, proposition) {
             let tokens = proposition_tokens(proposition);
             let mut item =
@@ -2907,6 +3094,61 @@ mod tests {
             emphatic_negation_spans(&tokens_of("not at all active")),
             vec![0..3]
         );
+    }
+
+    #[test]
+    fn compound_binary_formula_complements_match_truth_tables() {
+        let scopes: Vec<BinaryScope> = (0..3).map(|i| (vec![format!("v{i}")], 0)).collect();
+        for signs in 0..8usize {
+            let literals: Vec<_> = scopes
+                .iter()
+                .enumerate()
+                .map(|(i, scope)| BinaryLiteral {
+                    scope: scope.clone(),
+                    value: signs & (1 << i) != 0,
+                })
+                .collect();
+            for conjunction in [false, true] {
+                for negate in [false, true] {
+                    for assignment in 0..8usize {
+                        let mut clauses: Vec<_> = scopes
+                            .iter()
+                            .enumerate()
+                            .map(|(i, scope)| {
+                                vec![BinaryLiteral {
+                                    scope: scope.clone(),
+                                    value: assignment & (1 << i) != 0,
+                                }]
+                            })
+                            .collect();
+                        append_binary_formula(&mut clauses, conjunction, &literals, negate);
+                        let matches = (0..3).map(|i| (signs & (1 << i)) == (assignment & (1 << i)));
+                        let value = if conjunction {
+                            matches.clone().all(|v| v)
+                        } else {
+                            matches.clone().any(|v| v)
+                        };
+                        let expected = if value ^ negate {
+                            SatSearch::Satisfiable
+                        } else {
+                            SatSearch::Unsatisfiable
+                        };
+                        assert_eq!(search_binary_formula(&clauses, &mut 8192), expected, "signs={signs}, conjunction={conjunction}, negate={negate}, assignment={assignment}");
+                    }
+                }
+            }
+        }
+        for unsupported in [
+            "The card is not active and valid",
+            "The card is active and valid or enabled",
+            "The card is active or not valid",
+            "The card might be active and valid",
+        ] {
+            assert!(
+                compound_binary_formula(unsupported).is_none(),
+                "{unsupported}"
+            );
+        }
     }
 
     #[test]

@@ -3506,6 +3506,31 @@ mod tests {
     }
 
     #[test]
+    fn attribution_compound_binary_queries_require_complete_proof() {
+        for (state, claim, polarity, decision) in [
+            ("The card is active.", "The card is active and valid", CitationPolarity::Contextual, NoulDecisionState::Unknown),
+            ("The card is active. The card is valid.", "The card is active and valid", CitationPolarity::Supporting, NoulDecisionState::True),
+            ("The card is active. The card is invalid.", "The card is active and valid", CitationPolarity::Contradicting, NoulDecisionState::False),
+            ("The card is active or valid.", "The card is active or valid", CitationPolarity::Supporting, NoulDecisionState::True),
+            ("The card is active or valid.", "The card is active and valid", CitationPolarity::Contextual, NoulDecisionState::Unknown),
+            ("The card is inactive. The card is invalid.", "The card is active or valid", CitationPolarity::Contradicting, NoulDecisionState::False),
+            ("The card is inactive.", "The card is active or valid", CitationPolarity::Contextual, NoulDecisionState::Unknown),
+            ("The card is active and not valid.", "The card is active and not valid", CitationPolarity::Supporting, NoulDecisionState::True),
+            ("O cartão está ativo. O cartão está válido.", "O cartão está ativo e válido", CitationPolarity::Supporting, NoulDecisionState::True),
+            ("O cartão está ativo ou válido.", "O cartão está ativo ou válido", CitationPolarity::Supporting, NoulDecisionState::True),
+            ("The card is active. The terminal is valid.", "The card is active and valid", CitationPolarity::Contextual, NoulDecisionState::Unknown),
+            ("The card is active. The terminal is valid.", "The card is active and the terminal is valid", CitationPolarity::Supporting, NoulDecisionState::True),
+            ("The card is active. The card is inactive. The card is valid.", "The card is active and valid", CitationPolarity::Contextual, NoulDecisionState::Unknown),
+            ("The card is active or valid. The card is active or invalid. The terminal is valid.", "The card is active and the terminal is valid", CitationPolarity::Supporting, NoulDecisionState::True),
+        ] {
+            assert_eq!(attribute_record(state, claim).0, polarity, "{state} / {claim}");
+            let out = evaluate_noul_open_world_scoped(state, claim, None, None, None);
+            assert_eq!(out.state, decision, "{state} / {claim}: {out:?}");
+            assert!(!out.action_authorized);
+        }
+    }
+
+    #[test]
     fn attribution_residual_cnf_entailment_requires_consistency() {
         for (state, claim, polarity, decision) in [
             ("The card is active or valid or enabled. The card is active or invalid. The card is active or disabled.", "The card is active", CitationPolarity::Supporting, NoulDecisionState::True),
