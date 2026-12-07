@@ -1146,6 +1146,7 @@ pub(crate) fn is_portuguese_clause(words: &[String], raw: &str) -> bool {
                 | "fatura"
                 | "endereco"
                 | "boleto"
+                | "pagamento"
                 | "saldo"
                 | "entrega"
                 | "foi"
@@ -1234,19 +1235,30 @@ pub fn analyze_clause_negation(clause: &str) -> bool {
     let mut has_nao = false;
     let mut has_pt_concord = false;
     let mut morph_neg_count = 0usize;
-    let mut matched_multi_no = false;
-
+    // A recognized phrase is one cue, not an additional negation on top of
+    // its constituent particles. Match whole tokens and consume each span.
+    let mut phrase_members = vec![false; words.len()];
     for pat in multi_word_neg_phrases {
-        if folded.contains(pat) {
-            neg_count += 1;
-            if pat.contains("no ") || pat.contains("nenhum") {
-                matched_multi_no = true;
+        let phrase: Vec<_> = pat.split_whitespace().collect();
+        for (start, window) in words.windows(phrase.len()).enumerate() {
+            let end = start + phrase.len();
+            if phrase_members[start..end].iter().any(|covered| *covered)
+                || !window.iter().map(String::as_str).eq(phrase.iter().copied())
+            {
+                continue;
             }
+            phrase_members[start..end].fill(true);
+            neg_count += 1;
         }
     }
 
     for (index, w) in words.iter().enumerate() {
         if crate::noul_evidence::is_additive_focus_cue(&words, index) {
+            continue;
+        }
+        if phrase_members[index] {
+            has_nao |= matches!(w.as_str(), "nao" | "nunca" | "jamais");
+            has_pt_concord |= pt_concord_reinforcers.contains(&w.as_str());
             continue;
         }
         if *w == "nao" || *w == "nunca" || *w == "jamais" {
@@ -1256,8 +1268,8 @@ pub fn analyze_clause_negation(clause: &str) -> bool {
             has_pt_concord = true;
             neg_count += 1;
         } else if *w == "no" {
-            // In PT-BR, "no" is preposition "in the"; skip if PT or already counted via multi-word phrase.
-            if !is_pt && !matched_multi_no {
+            // In PT-BR, "no" is the preposition "in the".
+            if !is_pt {
                 neg_count += 1;
             }
         } else if neg_particles.contains(&w.as_str()) {
@@ -2958,6 +2970,22 @@ mod tests {
             "Carlos transferiu para Ana"
         ));
         assert!(!detect_role_swap("Alice paid Bob", "Alice paid Bob"));
+    }
+
+    #[test]
+    fn multiword_negation_cues_are_counted_once() {
+        for (text, negated) in [
+            ("The payment was not at all recorded", true),
+            ("The card is no longer active", true),
+            ("The card is by no means active", true),
+            ("O pagamento não mais consta no sistema", true),
+            ("O pagamento foi de jeito nenhum registrado", true),
+            ("O pagamento de modo algum foi registrado", true),
+            ("The payment was recorded", false),
+            ("O pagamento consta no sistema", false),
+        ] {
+            assert_eq!(analyze_clause_negation(text), negated, "{text}");
+        }
     }
 
     #[test]
