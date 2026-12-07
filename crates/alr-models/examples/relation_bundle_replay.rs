@@ -141,6 +141,102 @@ fn parallel_benchmark(
     )
 }
 
+fn batch_benchmark(
+    model: RelationBundle,
+    rows: &[Row],
+    mode: &str,
+    size: usize,
+    workers: usize,
+    load_ns: u128,
+) -> anyhow::Result<serde_json::Value> {
+    anyhow::ensure!(!rows.is_empty(), "empty benchmark");
+    anyhow::ensure!(
+        (1..=MAX_BATCH_ROWS).contains(&size) && (1..=MAX_BATCH_WORKERS).contains(&workers),
+        "batch benchmark limits"
+    );
+    anyhow::ensure!(
+        matches!(mode, "scalar" | "sequential" | "scoped" | "pool"),
+        "unknown batch benchmark mode"
+    );
+    anyhow::ensure!(
+        !matches!(mode, "scalar" | "sequential") || workers == 1,
+        "single-worker mode requires one worker"
+    );
+    let model = Arc::new(model);
+    let pairs = rows
+        .iter()
+        .map(|r| (r.premise.as_str(), r.hypothesis.as_str()))
+        .collect::<Vec<_>>();
+    let expected = pairs
+        .iter()
+        .map(|&(a, b)| model.predict(a, b))
+        .collect::<Result<Vec<_>, _>>()?;
+    let start = Instant::now();
+    let mut pool = if mode == "pool" {
+        Some(RelationBatchPool::new(Arc::clone(&model), workers)?)
+    } else {
+        None
+    };
+    let setup_ns = start.elapsed().as_nanos();
+    let mut scratch = RelationScratch::default();
+    let mut parallel = RelationBatchScratch::default();
+    let mut output = Vec::new();
+    let mut invoke =
+        |chunk: &[(&str, &str)], reference: &[RelationPrediction]| -> anyhow::Result<u128> {
+            let start = Instant::now();
+            match mode {
+                "scalar" => {
+                    output.clear();
+                    for &(a, b) in chunk {
+                        output.push(model.predict_with_scratch(a, b, &mut scratch)?);
+                    }
+                }
+                "sequential" => model.predict_batch_into(chunk, &mut scratch, &mut output)?,
+                "scoped" => {
+                    model.predict_batch_parallel_into(chunk, workers, &mut parallel, &mut output)?
+                }
+                "pool" => pool
+                    .as_mut()
+                    .expect("pool mode")
+                    .predict_batch_into(chunk, &mut output)?,
+                _ => unreachable!(),
+            }
+            let elapsed = start.elapsed().as_nanos();
+            anyhow::ensure!(
+                std::hint::black_box(&output) == reference,
+                "batch benchmark prediction mismatch"
+            );
+            Ok(elapsed)
+        };
+    // One untimed pass, then ten complete passes. The measured unit is a
+    // whole chunk, not a per-item latency or an online serving SLA.
+    // Keep output comparison in the wall throughput but outside chunk timing.
+    let mut times = Vec::with_capacity(rows.len().div_ceil(size) * 10);
+    let mut elapsed = 0;
+    for pass in 0..=10 {
+        let start = Instant::now();
+        for (chunk, reference) in pairs.chunks(size).zip(expected.chunks(size)) {
+            let duration = invoke(chunk, reference)?;
+            if pass > 0 {
+                times.push(duration);
+            }
+        }
+        if pass > 0 {
+            elapsed += start.elapsed().as_nanos();
+        }
+    }
+    let iterations = rows.len() * 10;
+    anyhow::ensure!(
+        elapsed > 0 && times.len() == rows.len().div_ceil(size) * 10,
+        "incomplete batch benchmark"
+    );
+    times.sort_unstable();
+    let q = |p: usize| times[(times.len() * p).div_ceil(100) - 1];
+    Ok(
+        serde_json::json!({"mode":mode,"batch_size":size,"workers":workers,"rows":rows.len(),"iterations":iterations,"batches":times.len(),"exact_predictions":iterations,"load_ns":load_ns,"setup_ns":setup_ns,"elapsed_ns":elapsed,"batch_p50_ns":q(50),"batch_p95_ns":q(95),"batch_p99_ns":q(99),"throughput_per_second":iterations as f64*1e9/elapsed as f64}),
+    )
+}
+
 fn main() -> anyhow::Result<()> {
     let mut args: Vec<_> = std::env::args().collect();
     let profile = if args.len() >= 5 && args[args.len() - 2] == "--profile" {
@@ -153,8 +249,9 @@ fn main() -> anyhow::Result<()> {
     anyhow::ensure!(
         args.len() == 3
             || (args.len() == 4 && matches!(args[3].as_str(), "--bench" | "--vocab-storage" | "--batch"))
-            || (args.len() == 5 && matches!(args[3].as_str(), "--bench-threads" | "--batch-threads" | "--batch-pool")),
-        "usage: relation_bundle_replay BUNDLE SHA [--bench | --bench-threads N | --vocab-storage | --batch | --batch-threads N | --batch-pool N] [--profile compact|short-hash|performance]"
+            || (args.len() == 5 && matches!(args[3].as_str(), "--bench-threads" | "--batch-threads" | "--batch-pool"))
+            || (args.len() == 7 && args[3]=="--bench-batch"),
+        "usage: relation_bundle_replay BUNDLE SHA [--bench | --bench-threads N | --vocab-storage | --batch | --batch-threads N | --batch-pool N | --bench-batch MODE SIZE WORKERS] [--profile compact|short-hash|performance]"
     );
     let workers = if args.len() == 5 {
         let n: usize = args[4].parse()?;
@@ -217,6 +314,22 @@ fn main() -> anyhow::Result<()> {
             )?;
             writeln!(output)?;
         }
+    }
+    if args.get(3).is_some_and(|s| s == "--bench-batch") {
+        serde_json::to_writer(
+            &mut output,
+            &batch_benchmark(
+                model,
+                &rows,
+                &args[4],
+                args[5].parse()?,
+                args[6].parse()?,
+                load_ns,
+            )?,
+        )?;
+        writeln!(output)?;
+        output.flush()?;
+        return Ok(());
     }
     if let Some(workers) = workers {
         serde_json::to_writer(
