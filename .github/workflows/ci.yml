@@ -111,6 +111,7 @@ jobs:
           python3 -m unittest discover -s scripts -p test_v9_9_3_assin2_shared_batch_benchmark.py -v
           python3 -m unittest discover -s scripts -p test_v9_9_3_assin2_pool_phase_profile.py -v
           python3 -m unittest discover -s scripts -p test_v9_9_3_assin2_prepared_batch.py -v
+          python3 -m unittest discover -s scripts -p test_v9_9_3_assin2_prepared_batch_benchmark.py -v
           python3 -m unittest discover -s scripts -p test_v9_9_3_assin2_relation_interactions.py -v
           python3 -m unittest discover -s scripts -p test_v9_9_3_assin2_conservative_calibration.py -v
           python3 -m unittest discover -s scripts -p test_v9_9_3_assin2_batch_release_benchmark.py -v
