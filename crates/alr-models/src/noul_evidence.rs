@@ -659,6 +659,32 @@ pub(crate) fn coordinated_shared_binary_states(sentence: &str) -> Option<(&str, 
     None
 }
 
+/// Negation of a shared copula followed by two properties can deny either
+/// the conjunction or its first member. Neither individual property is
+/// entailed under every reading. Keep the original assertion contextual.
+pub(crate) fn has_ambiguous_binary_negation(sentence: &str) -> bool {
+    for (offset, len) in word_spans(sentence) {
+        let connector = &sentence[offset..offset + len];
+        if !matches!(connector.to_ascii_lowercase().as_str(), "and" | "e") {
+            continue;
+        }
+        let lhs = tokens_of(sentence[..offset].trim());
+        let rhs = tokens_of(sentence[offset + len..].trim());
+        let Some(frame) = binary_clause(&lhs) else {
+            continue;
+        };
+        if !frame.negated || (lhs[0] != "the") != connector.eq_ignore_ascii_case("e") {
+            continue;
+        }
+        if let [predicate] = rhs.as_slice() {
+            return BINARY_STATES
+                .iter()
+                .any(|(a, b)| predicate == a || predicate == b);
+        }
+    }
+    false
+}
+
 /// Compare the identity and property of complete assertions in the closed
 /// binary-state inventory, independently of their truth polarity.
 pub(crate) fn binary_state_scope_matches(evidence: &str, claim: &str) -> Option<bool> {
@@ -957,7 +983,10 @@ fn clause_facts(clause: &str) -> ClauseFacts {
         "interrogative"
     } else if conditional {
         "conditional"
-    } else if has_explicit_future_projection(clause) || has_epistemic_uncertainty(clause) {
+    } else if has_explicit_future_projection(clause)
+        || has_epistemic_uncertainty(clause)
+        || has_ambiguous_binary_negation(clause)
+    {
         "hypothetical"
     } else if has_normative_condition(clause) {
         "normative_rule"
@@ -1070,6 +1099,10 @@ fn split_clauses(text: &str) -> Vec<(String, Option<String>)> {
     for sentence in sentences {
         // Keep the whole question non-assertive, including coordinated parts.
         if sentence.ends_with('?') {
+            out.push((sentence, None));
+            continue;
+        }
+        if has_ambiguous_binary_negation(&sentence) {
             out.push((sentence, None));
             continue;
         }

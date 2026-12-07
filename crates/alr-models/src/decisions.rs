@@ -3506,6 +3506,75 @@ mod tests {
     }
 
     #[test]
+    fn attribution_ambiguous_shared_negation_abstains() {
+        for (state, claim, polarity, decision) in [
+            (
+                "The card is not active and valid.",
+                "The card is active",
+                CitationPolarity::Contextual,
+                NoulDecisionState::Unknown,
+            ),
+            (
+                "The card is not active and valid.",
+                "The card is valid",
+                CitationPolarity::Contextual,
+                NoulDecisionState::Unknown,
+            ),
+            (
+                "The card is not active and valid.",
+                "The card is not active",
+                CitationPolarity::Contextual,
+                NoulDecisionState::Unknown,
+            ),
+            (
+                "O cartão não está ativo e válido.",
+                "O cartão está ativo",
+                CitationPolarity::Contextual,
+                NoulDecisionState::Unknown,
+            ),
+            (
+                "O cartão não está ativo e válido.",
+                "O cartão está válido",
+                CitationPolarity::Contextual,
+                NoulDecisionState::Unknown,
+            ),
+            (
+                "The card is active. The card is not active and valid.",
+                "The card is active",
+                CitationPolarity::Supporting,
+                NoulDecisionState::True,
+            ),
+            (
+                "The card is not valid. The card is not active and valid.",
+                "The card is valid",
+                CitationPolarity::Contradicting,
+                NoulDecisionState::False,
+            ),
+            (
+                "The card is not active and is valid.",
+                "The card is valid",
+                CitationPolarity::Supporting,
+                NoulDecisionState::True,
+            ),
+            (
+                "The card is active and not valid.",
+                "The card is valid",
+                CitationPolarity::Contradicting,
+                NoulDecisionState::False,
+            ),
+        ] {
+            assert_eq!(
+                attribute_record(state, claim).0,
+                polarity,
+                "{state} / {claim}"
+            );
+            let out = evaluate_noul_open_world_scoped(state, claim, None, None, None);
+            assert_eq!(out.state, decision, "{state} / {claim}: {out:?}");
+            assert!(!out.action_authorized);
+        }
+    }
+
+    #[test]
     fn attribution_shared_binary_subject_preserves_predicate_polarity() {
         for (state, claim, polarity, decision) in [
             (
