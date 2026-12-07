@@ -32,6 +32,12 @@ class SharedBatchBenchmarkTests(unittest.TestCase):
         self.assertEqual(result['exact_predictions'],330000)
         self.assertFalse(result['formal_qualification'])
 
+    def test_committed_release_evidence(self):
+        result=verify_report((self.audit/'assin2-shared-batch-release-v1.json').read_bytes(),self.shared_raw,self.prior_raw)
+        self.assertEqual(result['runs'],60)
+        self.assertEqual(result['exact_predictions'],330000)
+        self.assertFalse(result['formal_qualification'])
+
     def test_rejects_bad_identity_and_qualification(self):
         for field,value in [('shared_report_sha256','0'*64),('prior_release_sha256','0'*64),('binary_sha256',json.loads(self.shared_raw)['binary_sha256']),('promotion_eligible',True),('rejected_controls',77)]:
             with self.subTest(field=field),self.assertRaises(ValueError): self.verify(dict(self.fixture,**{field:value}))
