@@ -3506,6 +3506,93 @@ mod tests {
     }
 
     #[test]
+    fn attribution_emphatic_negation_agrees_with_noul() {
+        for (state, claim, polarity, decision) in [
+            (
+                "The payment was not at all recorded.",
+                "The payment was recorded",
+                CitationPolarity::Contradicting,
+                NoulDecisionState::False,
+            ),
+            (
+                "The payment was by no means recorded.",
+                "The payment was recorded",
+                CitationPolarity::Contradicting,
+                NoulDecisionState::False,
+            ),
+            (
+                "The payment was in no way recorded.",
+                "The payment was recorded",
+                CitationPolarity::Contradicting,
+                NoulDecisionState::False,
+            ),
+            (
+                "O pagamento de modo algum foi registrado.",
+                "O pagamento foi registrado",
+                CitationPolarity::Contradicting,
+                NoulDecisionState::False,
+            ),
+            (
+                "O pagamento de forma alguma foi registrado.",
+                "O pagamento foi registrado",
+                CitationPolarity::Contradicting,
+                NoulDecisionState::False,
+            ),
+            (
+                "The payment was recorded.",
+                "The payment was not at all recorded",
+                CitationPolarity::Contradicting,
+                NoulDecisionState::False,
+            ),
+            (
+                "The payment was not at all recorded.",
+                "The payment was not recorded",
+                CitationPolarity::Supporting,
+                NoulDecisionState::True,
+            ),
+            (
+                "The payment was recorded.",
+                "The payment was recorded",
+                CitationPolarity::Supporting,
+                NoulDecisionState::True,
+            ),
+            (
+                "O pagamento foi registrado.",
+                "O pagamento de modo algum foi registrado",
+                CitationPolarity::Contradicting,
+                NoulDecisionState::False,
+            ),
+            (
+                "O pagamento de modo algum foi registrado.",
+                "O pagamento não foi registrado",
+                CitationPolarity::Supporting,
+                NoulDecisionState::True,
+            ),
+            (
+                "The payment was not at all recorded. The customer was notified.",
+                "The customer was notified",
+                CitationPolarity::Supporting,
+                NoulDecisionState::True,
+            ),
+            (
+                "If the payment was not at all recorded, notify the customer.",
+                "The payment was recorded",
+                CitationPolarity::Contextual,
+                NoulDecisionState::Unknown,
+            ),
+        ] {
+            assert_eq!(
+                attribute_record(state, claim).0,
+                polarity,
+                "{state} / {claim}"
+            );
+            let out = evaluate_noul_open_world_scoped(state, claim, None, None, None);
+            assert_eq!(out.state, decision, "{state} / {claim}: {out:?}");
+            assert!(!out.action_authorized);
+        }
+    }
+
+    #[test]
     fn attribution_resolves_wide_scope_negation() {
         // "No ... has been executed" negates the predicate across a long span; the
         // record contradicts the claim rather than supporting it.

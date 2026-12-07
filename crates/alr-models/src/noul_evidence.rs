@@ -451,8 +451,13 @@ pub(crate) fn current_binary_state_content(text: &str) -> Option<String> {
 }
 
 fn proposition_tokens(proposition: &str) -> Vec<String> {
-    tokens_of(proposition)
+    let tokens = tokens_of(proposition);
+    let emphatic = emphatic_negation_spans(&tokens);
+    tokens
         .into_iter()
+        .enumerate()
+        .filter(|(index, _)| !emphatic.iter().any(|span| span.contains(index)))
+        .map(|(_, token)| token)
         .filter(|token| token.len() >= 2)
         .filter(|token| !PROP_STOPWORDS.contains(&token.as_str()))
         .filter(|token| !NEGATIONS.contains(&token.as_str()))
@@ -647,19 +652,76 @@ pub(crate) fn is_additive_focus_cue(tokens: &[String], index: usize) -> bool {
     )
 }
 
+/// Shared inventory of emphatic negative cues. Temporal and failure
+/// expressions are excluded because they can carry separate event qualifiers.
+pub(crate) fn emphatic_negation_spans(tokens: &[String]) -> Vec<std::ops::Range<usize>> {
+    const PHRASES: &[&[&str]] = &[
+        &["by", "no", "means"],
+        &["in", "no", "way"],
+        &["not", "at", "all"],
+        &["de", "forma", "alguma"],
+        &["de", "modo", "algum"],
+        &["de", "jeito", "nenhum"],
+        &["de", "maneira", "nenhuma"],
+    ];
+    let mut spans = Vec::new();
+    let mut start = 0;
+    while start < tokens.len() {
+        if let Some(phrase) = PHRASES.iter().find(|phrase| {
+            // "Not at all locations" is a quantifier, not emphatic negation.
+            // Only normalize this ambiguous construction before a recognized
+            // state predicate or a regular English past participle.
+            let emphatic_all = *phrase != &["not", "at", "all"]
+                || tokens.get(start + phrase.len()).is_some_and(|next| {
+                    next.len() >= 4 && next.ends_with("ed")
+                        || BINARY_STATES
+                            .iter()
+                            .chain(ANTONYMS)
+                            .any(|(a, b)| next == a || next == b)
+                });
+            emphatic_all
+                && tokens
+                    .get(start..start + phrase.len())
+                    .is_some_and(|window| {
+                        window.iter().map(String::as_str).eq(phrase.iter().copied())
+                    })
+        }) {
+            let end = start + phrase.len();
+            spans.push(start..end);
+            start = end;
+        } else {
+            start += 1;
+        }
+    }
+    spans
+}
+
 fn contextual_negation(tokens: &[String], index: usize, portuguese: bool) -> bool {
     is_negation(&tokens[index])
         && !(portuguese && tokens[index] == "no")
         && !is_additive_focus_cue(tokens, index)
 }
 
-fn negation_position(tokens: &[String], position: usize, portuguese: bool) -> Option<usize> {
+fn negation_position(
+    tokens: &[String],
+    position: usize,
+    portuguese: bool,
+    emphatic: &[std::ops::Range<usize>],
+) -> Option<usize> {
     for back in 1..=3 {
         if position < back {
             break;
         }
         let index = position - back;
         let token = &tokens[index];
+        if let Some(span) = emphatic.iter().find(|span| span.contains(&index)) {
+            // Anchor the cue at the beginning of its span, even when its end
+            // is the part nearest the predicate. Never count internal tokens.
+            if span.end <= position {
+                return Some(span.start);
+            }
+            continue;
+        }
         if contextual_negation(tokens, index, portuguese) {
             return Some(index);
         }
@@ -1244,6 +1306,7 @@ fn match_clause(
     let mut hit: BTreeSet<usize> = BTreeSet::new();
     let mut cues: BTreeSet<usize> = BTreeSet::new();
     let mut antonym: Option<String> = None;
+    let emphatic = emphatic_negation_spans(&facts.tokens);
     for (index, token) in proposition.iter().enumerate() {
         if let Some(position) = facts
             .tokens
@@ -1252,7 +1315,9 @@ fn match_clause(
         {
             hit.insert(index);
             matched.push(token.clone());
-            if let Some(cue) = negation_position(&facts.tokens, position, facts.portuguese) {
+            if let Some(cue) =
+                negation_position(&facts.tokens, position, facts.portuguese, &emphatic)
+            {
                 cues.insert(cue);
             }
             continue;
@@ -1266,7 +1331,9 @@ fn match_clause(
                 hit.insert(index);
                 matched.push(token.clone());
                 antonym = Some(opposite.to_string());
-                if let Some(cue) = negation_position(&facts.tokens, position, facts.portuguese) {
+                if let Some(cue) =
+                    negation_position(&facts.tokens, position, facts.portuguese, &emphatic)
+                {
                     cues.insert(cue);
                 }
                 break;
@@ -1313,7 +1380,8 @@ fn match_clause(
 fn proposition_is_negated(proposition: &str) -> bool {
     let tokens = tokens_of(proposition);
     let portuguese = crate::noul_v93::is_portuguese_clause(&tokens, proposition);
-    (0..tokens.len()).any(|index| contextual_negation(&tokens, index, portuguese))
+    !emphatic_negation_spans(&tokens).is_empty()
+        || (0..tokens.len()).any(|index| contextual_negation(&tokens, index, portuguese))
 }
 
 fn temporal_rank_label(label: &str) -> u8 {
@@ -2246,6 +2314,19 @@ mod tests {
                 "{state} / {claim}: {result:?}"
             );
         }
+    }
+
+    #[test]
+    fn emphatic_negation_does_not_consume_quantifier_phrases() {
+        assert!(emphatic_negation_spans(&tokens_of("not at all locations")).is_empty());
+        assert_eq!(
+            emphatic_negation_spans(&tokens_of("not at all recorded")),
+            vec![0..3]
+        );
+        assert_eq!(
+            emphatic_negation_spans(&tokens_of("not at all active")),
+            vec![0..3]
+        );
     }
 
     #[test]

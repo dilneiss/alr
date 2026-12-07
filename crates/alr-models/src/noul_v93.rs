@@ -426,7 +426,22 @@ pub fn stem_content_en_pt(tok: &str) -> String {
 }
 
 pub fn content_stems(text: &str) -> Vec<String> {
-    tokenize_folded_words(text)
+    let mut words = tokenize_folded_words(text);
+    // Emphatic and plain negation express the same polarity. Keep the
+    // canonical negative token for structural overlap rather than treating
+    // the intensifier as another entity or predicate.
+    for span in crate::noul_evidence::emphatic_negation_spans(&words)
+        .into_iter()
+        .rev()
+    {
+        let marker = if words[span.start] == "de" {
+            "nao"
+        } else {
+            "not"
+        };
+        words.splice(span, std::iter::once(marker.to_string()));
+    }
+    words
         .into_iter()
         .filter(|w| w.len() >= 2 && !STOPWORDS_EN_PT.contains(&w.as_str()))
         .map(|w| stem_content_en_pt(&w))
@@ -1208,12 +1223,9 @@ pub fn analyze_clause_negation(clause: &str) -> bool {
         "unable to ",
         "refused to ",
         "declined to ",
-        "by no means",
-        "in no way",
         "under no circumstances",
         "on no account",
         "at no point",
-        "not at all",
         "no longer",
         "far from ",
         "ceased to ",
@@ -1221,10 +1233,6 @@ pub fn analyze_clause_negation(clause: &str) -> bool {
         "recusou ",
         "impedido de ",
         "incapaz de ",
-        "de forma alguma",
-        "de modo algum",
-        "de jeito nenhum",
-        "de maneira nenhuma",
         "em hipotese alguma",
         "nao mais",
         "parou de ",
@@ -1238,6 +1246,10 @@ pub fn analyze_clause_negation(clause: &str) -> bool {
     // A recognized phrase is one cue, not an additional negation on top of
     // its constituent particles. Match whole tokens and consume each span.
     let mut phrase_members = vec![false; words.len()];
+    for span in crate::noul_evidence::emphatic_negation_spans(&words) {
+        phrase_members[span].fill(true);
+        neg_count += 1;
+    }
     for pat in multi_word_neg_phrases {
         let phrase: Vec<_> = pat.split_whitespace().collect();
         for (start, window) in words.windows(phrase.len()).enumerate() {
