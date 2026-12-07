@@ -85,6 +85,9 @@ jobs:
       - name: Verify Documentation Links
         run: python3 scripts/check_doc_links.py
 
+      - name: Test Development Partition Audit
+        run: python3 -m unittest discover -s scripts -p test_v9_9_3_audit_dev_partitions.py -v
+
       # AGENTS.md section 2.1: artifacts are written in English, data fixtures are exempt.
       # The allowlist carries the policy exemptions and inline `i18n-exempt` blocks mark
       # pt-BR fixtures inside translated files. The scope lists the areas that are already
