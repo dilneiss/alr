@@ -116,8 +116,8 @@ languages inside a new block of code.
    * Never hide failing security checks, dependency audits, SBOM generation, smoke verification, or checksum validation with `|| true` or `continue-on-error: true` on required release/CI jobs.
    * Keep CI and release pipelines reproducible (`--locked`), multi-platform CPU-only, concurrency-guarded, and least-privilege (`permissions` per workflow/job).
    * Run dependency vulnerability audits before expensive workspace builds and tests; never bypass a failing audit.
-   * After completing each authorized task, validate locally, commit only its reviewed files, and push to the repository. Preserve unrelated worktree and index changes; never force-push or stage unrelated research artifacts.
-   * Verify the GitHub Actions workflow for the exact pushed commit SHA, not merely the latest run on the branch. Inspect failed jobs and logs, fix root causes, and repeat validation. Report pending, cancelled, skipped, or inaccessible checks accurately; only a successful required workflow confirms remote CI completion.
+   * After completing each authorized task, run relevant local tests and quality checks before committing only its reviewed files. Do not require a push or remote CI run for every commit; batch publication or push when explicitly requested. Preserve unrelated worktree and index changes; never force-push or stage unrelated research artifacts.
+   * When publication or release validation is requested, verify GitHub Actions for the exact pushed commit SHA, not merely the latest run on the branch. Inspect failed jobs and logs, fix root causes, and repeat validation. Report pending, cancelled, skipped, or inaccessible checks accurately; only a successful required workflow confirms remote CI completion.
    * A dependency or source change invalidates prior source-bound qualification for the new snapshot. Keep historical evidence intact and recapture against the new identity before scientific promotion, even when the engineering CI passes.
 10. **Repository Hygiene & Clean Checkouts**:
    * Never commit `__pycache__/`, `*.pyc`, editor scratch files, local databases, or untracked build/telemetry dumps.
@@ -213,6 +213,8 @@ The `scripts/v9_9_2_fix_manifests.py` script verifies:
 ---
 
 ## 3.3 Outcome-Based Development and Mandatory Acceptance
+
+**Reliability-first directive (2026-12-07, project owner):** The primary mission is semantic correctness and reliability: meet the unchanged acceptance contract, improve correct resolution and evidence grounding, reduce false positives and false negatives, and preserve appropriate abstention, calibration, and generalization. Prioritize substantive improvements to the decision engine over throughput, binary size, RAM consumption, quantization, or scheduling. Do not trade correctness for resource savings. Resource measurements required by the existing contract remain valid obligations, but discretionary resource optimization is deferred until the semantic objectives are met. If RAM usage then warrants optimization, ask the owner before pursuing it. Keep the CPU-only production boundary and fail-closed safeguards intact; no additional hardware or runtime dependency is implicitly authorized.
 
 1. Implementing code does not establish that the objective was achieved.
 2. A failed acceptance criterion keeps the corresponding task incomplete.
