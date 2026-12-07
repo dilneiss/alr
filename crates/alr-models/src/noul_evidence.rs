@@ -580,6 +580,31 @@ fn binary_clause(tokens: &[String]) -> Option<BinaryClause<'_>> {
     })
 }
 
+/// Separate two complete binary state assertions joined by an affirmative
+/// conjunction. Never infer a missing subject or split a conditional, quoted,
+/// disjunctive or otherwise qualified assertion using this narrow grammar.
+pub(crate) fn coordinated_binary_states(sentence: &str) -> Option<(&str, &str)> {
+    if sentence.contains([
+        '"', '\u{201c}', '\u{201d}', '\u{00ab}', '\u{00bb}', '?', ':', ';',
+    ]) {
+        return None;
+    }
+    for (offset, len) in word_spans(sentence) {
+        let connector = &sentence[offset..offset + len];
+        if !matches!(connector.to_ascii_lowercase().as_str(), "and" | "e") {
+            continue;
+        }
+        let left = sentence[..offset].trim().trim_end_matches(',').trim();
+        let right = sentence[offset + len..].trim();
+        let left_tokens = tokens_of(left);
+        let right_tokens = tokens_of(right);
+        if binary_clause(&left_tokens).is_some() && binary_clause(&right_tokens).is_some() {
+            return Some((left, right));
+        }
+    }
+    None
+}
+
 /// Compare the identity and property of complete assertions in the closed
 /// binary-state inventory, independently of their truth polarity.
 pub(crate) fn binary_state_scope_matches(evidence: &str, claim: &str) -> Option<bool> {
@@ -599,13 +624,10 @@ fn binary_relation(
         return None;
     }
     let evidence = binary_clause(&facts.tokens)?;
-    if evidence.axis != claim.axis {
-        return None;
-    }
     let mut item = EvidenceItem::new("", "neutral");
-    if evidence.subject != claim.subject {
-        // Both sides identify explicit, distinct subjects. Do not fall back
-        // to partial overlap on a shared state adjective.
+    if evidence.subject != claim.subject || evidence.axis != claim.axis {
+        // Both sides are complete frames. Neither another subject nor
+        // another property can establish this claim by lexical overlap.
         return Some(item);
     }
     // Proposition negation is restored once by analyze_for_purpose. The
@@ -995,6 +1017,11 @@ fn split_clauses(text: &str) -> Vec<(String, Option<String>)> {
         // Keep the whole question non-assertive, including coordinated parts.
         if sentence.ends_with('?') {
             out.push((sentence, None));
+            continue;
+        }
+        if let Some((left, right)) = coordinated_binary_states(&sentence) {
+            out.push((left.to_string(), None));
+            out.push((right.to_string(), None));
             continue;
         }
         let mut start = 0usize;
@@ -2340,6 +2367,30 @@ mod tests {
             emphatic_negation_spans(&tokens_of("not at all active")),
             vec![0..3]
         );
+    }
+
+    #[test]
+    fn coordinated_binary_state_parser_requires_complete_assertions() {
+        assert_eq!(
+            coordinated_binary_states("The card is active, and the terminal is not active"),
+            Some(("The card is active", "the terminal is not active"))
+        );
+        assert_eq!(
+            coordinated_binary_states("O cartão não está ativo e o terminal está ativo"),
+            Some(("O cartão não está ativo", "o terminal está ativo"))
+        );
+        for text in [
+            "If the card is active and the terminal is active",
+            "The card is active or the terminal is active",
+            "The card is active and the terminal is active?",
+            "The card is active and valid",
+            "The card is active and the terminal might be active",
+            "The certificate was reviewed and signed by the inspector",
+            "The card is active and the terminal is active and the server is active",
+            "\"The card is active and the terminal is active\"",
+        ] {
+            assert!(coordinated_binary_states(text).is_none(), "{text}");
+        }
     }
 
     #[test]

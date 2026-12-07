@@ -574,6 +574,11 @@ fn split_discourse_clauses(text: &str) -> Vec<(String, Option<String>)> {
             raw_pieces.push((s.to_string(), None));
             continue;
         }
+        if let Some((left, right)) = crate::noul_evidence::coordinated_binary_states(s) {
+            raw_pieces.push((left.to_string(), None));
+            raw_pieces.push((right.to_string(), None));
+            continue;
+        }
         let (lower, source_offsets) = fold_with_offsets(s);
         let pivots = [
             ", however ",
@@ -2139,22 +2144,6 @@ fn evaluate_noul_with_role_scope(
         })
         .collect();
 
-    // An antecedent supplies the subject, not a vote for another property.
-    // Where a bound pronoun explicitly addresses a known binary state, keep
-    // other complete binary frames on different properties/subjects neutral.
-    let has_bound_state = open_world
-        && clauses.iter().enumerate().any(|(idx, cl)| {
-            cl.is_factual
-                && !cl.superseded
-                && !time_blocked[idx]
-                && !unresolved_pronouns[idx]
-                && crate::noul_evidence::starts_state_pronoun(&cl.text)
-                && crate::noul_evidence::binary_state_scope_matches(
-                    &inference_texts[idx],
-                    &prop_decl,
-                ) == Some(true)
-        });
-
     // Also compute multi-clause in-premise bound check (ceiling vs actual across separate clauses)
     let joined_active = clauses
         .iter()
@@ -2270,7 +2259,9 @@ fn evaluate_noul_with_role_scope(
         };
         if time_blocked[idx]
             || unresolved_pronouns[idx]
-            || (has_bound_state
+            // Complete binary assertions about other subjects/properties do
+            // not vote, even if their state words or polarity overlap.
+            || (open_world
                 && crate::noul_evidence::binary_state_scope_matches(&inner_text, &prop_decl)
                     == Some(false))
             || reverse_context(cl)

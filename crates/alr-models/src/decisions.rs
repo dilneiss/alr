@@ -3506,6 +3506,93 @@ mod tests {
     }
 
     #[test]
+    fn attribution_independent_coordinated_states_keep_polarity() {
+        for (state, claim, polarity, decision) in [
+            (
+                "The card is not active and the terminal is active.",
+                "The terminal is active",
+                CitationPolarity::Supporting,
+                NoulDecisionState::True,
+            ),
+            (
+                "The card is not active and the terminal is active.",
+                "The card is active",
+                CitationPolarity::Contradicting,
+                NoulDecisionState::False,
+            ),
+            (
+                "The card is active and the terminal is not active.",
+                "The card is active",
+                CitationPolarity::Supporting,
+                NoulDecisionState::True,
+            ),
+            (
+                "The card is active and the terminal is not active.",
+                "The terminal is active",
+                CitationPolarity::Contradicting,
+                NoulDecisionState::False,
+            ),
+            (
+                "O cartão não está ativo e o terminal está ativo.",
+                "O terminal está ativo",
+                CitationPolarity::Supporting,
+                NoulDecisionState::True,
+            ),
+            (
+                "O cartão está ativo e o terminal não está ativo.",
+                "O terminal está ativo",
+                CitationPolarity::Contradicting,
+                NoulDecisionState::False,
+            ),
+            (
+                "The card is not active and the card is active.",
+                "The card is active",
+                CitationPolarity::Conflicting,
+                NoulDecisionState::ConflictingEvidence,
+            ),
+            (
+                "The card is active and the terminal is active.",
+                "The server is active",
+                CitationPolarity::Contextual,
+                NoulDecisionState::Unknown,
+            ),
+            (
+                "The card is active and the card is not valid.",
+                "The card is active",
+                CitationPolarity::Supporting,
+                NoulDecisionState::True,
+            ),
+            (
+                "The card is active and the card is not valid.",
+                "The card is valid",
+                CitationPolarity::Contradicting,
+                NoulDecisionState::False,
+            ),
+            (
+                "The card is active.",
+                "The card is valid",
+                CitationPolarity::Contextual,
+                NoulDecisionState::Unknown,
+            ),
+            (
+                "The terminal is active.",
+                "The card is active",
+                CitationPolarity::Contextual,
+                NoulDecisionState::Unknown,
+            ),
+        ] {
+            assert_eq!(
+                attribute_record(state, claim).0,
+                polarity,
+                "{state} / {claim}"
+            );
+            let out = evaluate_noul_open_world_scoped(state, claim, None, None, None);
+            assert_eq!(out.state, decision, "{state} / {claim}: {out:?}");
+            assert!(!out.action_authorized);
+        }
+    }
+
+    #[test]
     fn attribution_nested_epistemic_negation_is_not_observation() {
         for (state, claim) in [
             (
