@@ -1,0 +1,136 @@
+{
+ "development_only": true,
+ "formal_qualification": false,
+ "promotion_eligible": false,
+ "source_snapshot_sha256": "1472721cec1b49686eed5f7643f5b54f6e8b95c2de5458c32cd9d92b3d671869",
+ "base_sha256": "5dd2ca84c7b233aa6578b025c9259869f7e79391ce3236106a07fc9e56e261c8",
+ "before_sha256": "740400cf5413f445711a2975989366fb4da812f536154fb8044c9cdebcc582ec",
+ "after_sha256": "4656764440f345eab65d355d08140e754664a4db25b126f33b1668d6ff22d2e3",
+ "script_sha256": "b2c68dd4982a86db0c33aa65f2197013687703ad1f946b06b02b09d4c455a66d",
+ "control_lock_sha256": "0f3e0451ed72d55096b89c92d2143df7201946c70a462da5b98c594a829e9f46",
+ "controls": {
+  "all": {
+   "before": {
+    "total": 24,
+    "expected_conflict": 6,
+    "detected_conflict": 14,
+    "true_conflict": 6,
+    "false_veto": 8,
+    "resolved": 10
+   },
+   "after": {
+    "total": 24,
+    "expected_conflict": 6,
+    "detected_conflict": 6,
+    "true_conflict": 6,
+    "false_veto": 0,
+    "resolved": 18
+   }
+  },
+  "explicit": {
+   "before": {
+    "total": 6,
+    "expected_conflict": 6,
+    "detected_conflict": 6,
+    "true_conflict": 6,
+    "false_veto": 0,
+    "resolved": 0
+   },
+   "after": {
+    "total": 6,
+    "expected_conflict": 6,
+    "detected_conflict": 6,
+    "true_conflict": 6,
+    "false_veto": 0,
+    "resolved": 0
+   }
+  },
+  "modal": {
+   "before": {
+    "total": 6,
+    "expected_conflict": 0,
+    "detected_conflict": 5,
+    "true_conflict": 0,
+    "false_veto": 5,
+    "resolved": 1
+   },
+   "after": {
+    "total": 6,
+    "expected_conflict": 0,
+    "detected_conflict": 0,
+    "true_conflict": 0,
+    "false_veto": 0,
+    "resolved": 6
+   }
+  },
+  "hedged": {
+   "before": {
+    "total": 6,
+    "expected_conflict": 0,
+    "detected_conflict": 3,
+    "true_conflict": 0,
+    "false_veto": 3,
+    "resolved": 3
+   },
+   "after": {
+    "total": 6,
+    "expected_conflict": 0,
+    "detected_conflict": 0,
+    "true_conflict": 0,
+    "false_veto": 0,
+    "resolved": 6
+   }
+  },
+  "compatible": {
+   "before": {
+    "total": 6,
+    "expected_conflict": 0,
+    "detected_conflict": 0,
+    "true_conflict": 0,
+    "false_veto": 0,
+    "resolved": 6
+   },
+   "after": {
+    "total": 6,
+    "expected_conflict": 0,
+    "detected_conflict": 0,
+    "true_conflict": 0,
+    "false_veto": 0,
+    "resolved": 6
+   }
+  }
+ },
+ "files": {
+  "badge-compatible.json": "6c488b47a82b15a06126349d01385df3032d0153fe4d33f1fd296158a3b6c34c",
+  "badge-explicit.json": "de52f01bc50486bf93d786785e2e54b0977a07c72488c41f912f05e06a4b2c53",
+  "badge-hedged.json": "80c114c2a84dfa7e589d6cdf4774e53bdc533cdd7bacb83f05dc7ad2de1d868b",
+  "badge-modal.json": "afd37ee3a241ec89af7f67c7dc6b148cdeb6107677e2f248763515abe8cc54f9",
+  "battery-compatible.json": "aec6459d56181206233609f1f653543619853feedce5bb799bcf8b0bcc3b55d4",
+  "battery-explicit.json": "17b9802d633193a29ba031e5a4642187adcaf2694c41354644799f78d9157759",
+  "battery-hedged.json": "d8340caafb9684cc5755e2b4466d4be8c1871dbed38c3c71cac419a7729722d9",
+  "battery-modal.json": "4af558256fae40299c0cda24c9eadd429cbed7162d4d41bcf51cc805a82e8f2c",
+  "control-captures.json": "41fbe544ce471e000ea4dd3abeb482341b36cafeeb474ee98975a31000e2517a",
+  "control-lock.json": "0f3e0451ed72d55096b89c92d2143df7201946c70a462da5b98c594a829e9f46",
+  "gate-compatible.json": "98d7a3680afc16dee6a718ecce3350b1e8286ca580c3fe8f22f93df32ce04146",
+  "gate-explicit.json": "7dd4cb879bcf0c368b86813d31ab35ece4256e5a6a3ff7bc2c90fb216ef3fe2e",
+  "gate-hedged.json": "55056c9e9f002428e01df4744eefff1fbeb75446c69e3b818a4439f9ffdb8302",
+  "gate-modal.json": "7c46dcbdcf4fead7dee55c82826363250ad633d5b0c2851f6a8480f48de40e1d",
+  "generator-compatible.json": "ccfebe98f0b751cd7d48670946b9a6d8735f9ec5787f4c9fcb23c7943bcdeb06",
+  "generator-explicit.json": "673afbe1f2ff561732794f72bfdb1b6655554fef55e56a484ca205acbf6185de",
+  "generator-hedged.json": "e838ed7abe56a33cf2f459ef236f9361e186775faa030a041cb35f22cc7cfc3d",
+  "generator-modal.json": "81f108c4b01f13ffb763a2e290257621265178f73940ce4bde12c8c086202e78",
+  "pump-compatible.json": "a64aab5388fe00099c5f4755bbaf5a8be3b908e34d40da53c57afb36ec792460",
+  "pump-explicit.json": "5ed2660aaff1ff0415ca971634a92b704a0991102780b768f95f350cb03c8c64",
+  "pump-hedged.json": "8098e74052093adc32017a6936220b3026e1218c9386392038d43c29d376d964",
+  "pump-modal.json": "99f9a7174389e6b1e0573e7b0e5a5b17479fd655a806813011595e9c2f9ab81f",
+  "seal-compatible.json": "8d03f690cc3002e3082c7afa2a2455c063c5247970e68d19accaa52871fb4cfb",
+  "seal-explicit.json": "6e82396822363360cf08f14d1c295d2926ee09bc3ae3697a68b61503c8d2c12f",
+  "seal-hedged.json": "56306d87abc14d579602760a170f8a0fd90d11a4d345a7a684bce076e01a6b1c",
+  "seal-modal.json": "4013763734b76b5028825db4e2f939e129fd7f5cccb4ec87fbd21fe0a34cb9e6"
+ },
+ "limitations": [
+  "Authored bilingual engineering controls, not independently reviewed.",
+  "New families separate from C107 controls but informed by C108 unit tests.",
+  "Conflict-veto correctness only; lack of veto does not establish score sufficiency."
+ ]
+}

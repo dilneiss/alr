@@ -68,12 +68,29 @@ pub struct Rubric {
 
 impl Rubric {
     pub fn range(&self) -> f64 {
-        (self.max - self.min).max(1e-9)
+        let span = self.max - self.min;
+        if span.is_finite() && span > 0.0 {
+            span
+        } else {
+            1e-9
+        }
     }
 
     /// Map a normalized position (`0` = first level, `1` = last) onto the scale.
     pub fn to_scale(&self, normalized: f64) -> f64 {
         let normalized = normalized.clamp(0.0, 1.0);
+        if normalized == 0.0 {
+            return match self.direction {
+                ScoreDirection::Ascending => self.min,
+                ScoreDirection::Descending => self.max,
+            };
+        }
+        if normalized == 1.0 {
+            return match self.direction {
+                ScoreDirection::Ascending => self.max,
+                ScoreDirection::Descending => self.min,
+            };
+        }
         match self.direction {
             ScoreDirection::Ascending => self.min + normalized * self.range(),
             ScoreDirection::Descending => self.max - normalized * self.range(),
@@ -160,12 +177,19 @@ impl Rubric {
     }
 }
 
-/// Parse the `criteria` payload of a `score` question.
-///
-/// Accepted shapes:
-/// * `["low", "medium", "high"]` — ordered levels, scale `0..n-1`;
-/// * `{"levels": [...], "min": 1, "max": 5, "direction": "ascending"}`;
-/// * `{"levels": [{"label": "P1", "description": "...", "value": 1}, ...]}`.
+fn parse_optional_number(value: Option<&Value>, field: &str) -> anyhow::Result<Option<f64>> {
+    match value {
+        None | Some(Value::Null) => Ok(None),
+        Some(v) => v
+            .as_f64()
+            .filter(|v| v.is_finite())
+            .map(Some)
+            .ok_or_else(|| anyhow::anyhow!("{field} must be a finite number")),
+    }
+}
+
+/// Parse an ordinal rubric from a level array or an object with levels, scale,
+/// direction and optional numeric anchors. Reject ambiguous effective levels.
 pub fn parse_rubric(criteria: &Value) -> anyhow::Result<Rubric> {
     use anyhow::{bail, Context};
     let empty = |what: &str| anyhow::anyhow!("rubric {what} must not be empty");
@@ -193,7 +217,7 @@ pub fn parse_rubric(criteria: &Value) -> anyhow::Result<Rubric> {
                             .and_then(|value| value.as_str())
                             .unwrap_or("")
                             .to_string(),
-                        value: map.get("value").and_then(|value| value.as_f64()),
+                        value: parse_optional_number(map.get("value"), "rubric level value")?,
                     }),
                     other => bail!("rubric level is neither a string nor an object: {other}"),
                 })
@@ -239,24 +263,21 @@ pub fn parse_rubric(criteria: &Value) -> anyhow::Result<Rubric> {
                             .and_then(|value| value.as_str())
                             .unwrap_or("")
                             .to_string(),
-                        value: level.get("value").and_then(|value| value.as_f64()),
+                        value: parse_optional_number(level.get("value"), "rubric level value")?,
                     }),
                     other => bail!("rubric level is neither a string nor an object: {other}"),
                 })
                 .collect::<anyhow::Result<Vec<_>>>()?;
-            let min = map
-                .get("min")
-                .and_then(|value| value.as_f64())
-                .unwrap_or(0.0);
-            let max = map
-                .get("max")
-                .and_then(|value| value.as_f64())
+            let min = parse_optional_number(map.get("min"), "rubric min")?.unwrap_or(0.0);
+            let max = parse_optional_number(map.get("max"), "rubric max")?
                 .unwrap_or((items.len() as f64) - 1.0);
-            let direction = map
-                .get("direction")
-                .and_then(|value| value.as_str())
-                .and_then(ScoreDirection::parse)
-                .unwrap_or(ScoreDirection::Ascending);
+            let direction = match map.get("direction") {
+                None | Some(Value::Null) => ScoreDirection::Ascending,
+                Some(value) => value
+                    .as_str()
+                    .and_then(ScoreDirection::parse)
+                    .context("invalid rubric direction")?,
+            };
             let unit = map
                 .get("unit")
                 .and_then(|value| value.as_str())
@@ -268,7 +289,7 @@ pub fn parse_rubric(criteria: &Value) -> anyhow::Result<Rubric> {
     if raw_levels.len() < 2 {
         bail!("a rubric needs at least two levels");
     }
-    if max <= min || !min.is_finite() || !max.is_finite() {
+    if max <= min || !min.is_finite() || !max.is_finite() || !(max - min).is_finite() {
         bail!("rubric `max` must be finite and greater than `min`");
     }
     if raw_levels
@@ -277,17 +298,50 @@ pub fn parse_rubric(criteria: &Value) -> anyhow::Result<Rubric> {
     {
         bail!("every rubric level has an empty description");
     }
-    Ok(Rubric {
+    let rubric = Rubric {
         levels: raw_levels,
         min,
         max,
         direction,
         unit,
-    })
+    };
+    let mut labels = BTreeSet::new();
+    let mut previous = None;
+    for (index, level) in rubric.levels.iter().enumerate() {
+        if level.label.trim().is_empty() || !labels.insert(level.label.as_str()) {
+            bail!("rubric level labels must be nonempty and unique");
+        }
+        if level.value.is_some_and(|v| v < min || v > max) {
+            bail!("rubric level {index} value is outside the scale");
+        }
+        let value = rubric.level_scale_value(index);
+        if !value.is_finite() || value < min || value > max {
+            bail!("rubric level {index} has an invalid scale value");
+        }
+        if previous.is_some_and(|p| match direction {
+            ScoreDirection::Ascending => value <= p,
+            ScoreDirection::Descending => value >= p,
+        }) {
+            bail!("rubric level values must be strictly ordered by direction");
+        }
+        previous = Some(value);
+    }
+    Ok(rubric)
 }
 
 fn default_calibration_status() -> String {
     "uncalibrated_structural".to_string()
+}
+
+/// Keep the historical three-decimal presentation on ordinary scales, without
+/// collapsing narrow scales or overflowing the intermediate multiplication.
+pub(crate) fn rounded_scale_score(score: f64, min: f64, max: f64) -> f64 {
+    let scaled = score * 1000.0;
+    if max - min <= 0.001 || !scaled.is_finite() {
+        score.clamp(min, max)
+    } else {
+        (scaled.round() / 1000.0).clamp(min, max)
+    }
 }
 
 /// One scored rubric.
@@ -579,7 +633,7 @@ pub fn score(query: &str, rubric: &Rubric) -> RubricScoreOutcome {
     if !has_meaningful_evidence {
         let midpoint = rubric.to_scale(0.5);
         return RubricScoreOutcome {
-            score: (midpoint * 1000.0).round() / 1000.0,
+            score: rounded_scale_score(midpoint, rubric.min, rubric.max),
             normalized: 0.5,
             level: rubric.levels.len() / 2,
             level_label: rubric.levels[rubric.levels.len() / 2].label.clone(),
@@ -694,7 +748,7 @@ pub(crate) fn build_outcome_from_probs(
     let confidence = mode_prob.clamp(0.0, 0.99);
 
     RubricScoreOutcome {
-        score: (score * 1000.0).round() / 1000.0,
+        score: rounded_scale_score(score, rubric.min, rubric.max),
         normalized,
         level: mode,
         level_label: rubric.levels[mode].label.clone(),
@@ -775,9 +829,9 @@ pub fn parse_multi_criteria_rubric(spec: &Value) -> anyhow::Result<MultiCriteria
         .and_then(|v| v.as_str())
         .unwrap_or("multi_criteria")
         .to_string();
-    let min = obj.get("min").and_then(|v| v.as_f64()).unwrap_or(0.0);
-    let max = obj.get("max").and_then(|v| v.as_f64()).unwrap_or(100.0);
-    if !min.is_finite() || !max.is_finite() || max <= min {
+    let min = parse_optional_number(obj.get("min"), "multi-criteria min")?.unwrap_or(0.0);
+    let max = parse_optional_number(obj.get("max"), "multi-criteria max")?.unwrap_or(100.0);
+    if !min.is_finite() || !max.is_finite() || max <= min || !(max - min).is_finite() {
         bail!("multi-criteria `max` must exceed `min`");
     }
     let arr = obj
@@ -788,6 +842,8 @@ pub fn parse_multi_criteria_rubric(spec: &Value) -> anyhow::Result<MultiCriteria
         bail!("multi-criteria `criteria` must not be empty");
     }
     let mut criteria = Vec::with_capacity(arr.len());
+    let mut ids = BTreeSet::new();
+    let mut total_weight = 0.0;
     for (idx, item) in arr.iter().enumerate() {
         let cmap = item
             .as_object()
@@ -798,9 +854,16 @@ pub fn parse_multi_criteria_rubric(spec: &Value) -> anyhow::Result<MultiCriteria
             .and_then(|v| v.as_str())
             .map(str::to_string)
             .unwrap_or_else(|| format!("c_{idx}"));
-        let weight = cmap.get("weight").and_then(|v| v.as_f64()).unwrap_or(1.0);
+        if cid.trim().is_empty() || !ids.insert(cid.clone()) {
+            bail!("criterion IDs must be nonempty and unique");
+        }
+        let weight = parse_optional_number(cmap.get("weight"), "criterion weight")?.unwrap_or(1.0);
         if !weight.is_finite() || weight <= 0.0 {
             bail!("criterion `{cid}` weight must be finite and positive");
+        }
+        total_weight += weight;
+        if !total_weight.is_finite() {
+            bail!("total criterion weight must be finite");
         }
         let critical = cmap
             .get("critical")
@@ -832,7 +895,12 @@ pub fn score_multi_criteria<F>(
 where
     F: FnMut(&str, &Rubric) -> RubricScoreOutcome,
 {
-    let total_w: f64 = mc.criteria.iter().map(|c| c.weight).sum::<f64>().max(1e-9);
+    let total_w = mc.criteria.iter().map(|c| c.weight).sum::<f64>();
+    let total_w = if total_w.is_finite() && total_w > 0.0 {
+        total_w
+    } else {
+        1e-9
+    };
     let mut norm_sum = 0.0;
     let mut unc_sq_sum = 0.0;
     let mut half_width_norm = 0.0;
@@ -893,7 +961,7 @@ where
 
     MultiCriteriaScoreOutcome {
         rubric_id: mc.rubric_id.clone(),
-        overall_score: (overall_score * 1000.0).round() / 1000.0,
+        overall_score: rounded_scale_score(overall_score, mc.min, mc.max),
         overall_normalized,
         interval_80,
         predictive_uncertainty: if overall_abstained || custom_scale {
@@ -1289,5 +1357,91 @@ mod tests {
         assert!(parse_rubric(&json!([])).is_err());
         assert!(parse_rubric(&json!(["only one"])).is_err());
         assert!(parse_rubric(&json!({"levels": ["a", "b"], "min": 5, "max": 1})).is_err());
+    }
+
+    #[test]
+    fn c102_rejects_ambiguous_labels_and_invalid_scale_values() {
+        for rubric in [
+            json!([{"label":"same","description":"low"},{"label":"same","description":"high"}]),
+            json!([{"label":" ","description":"low"},"high"]),
+            json!([{"label":"1","description":"low"},"high"]),
+            json!({"levels":["low","high"],"direction":"sideways"}),
+            json!({"levels":["low","high"],"min":"0"}),
+            json!({"levels":["low","high"],"min":-1e308,"max":1e308}),
+            json!({"levels":[{"description":"low","value":"0"},"high"]}),
+            json!({"levels":[{"description":"low","value":-1},"high"]}),
+            json!({"levels":[{"description":"low","value":1},"high"]}),
+            json!({"direction":"descending","levels":[{"description":"high","value":0},"low"]}),
+            json!({"min":0,"max":10,"levels":["low",{"description":"middle","value":9},{"description":"high","value":8}]}),
+        ] {
+            assert!(parse_rubric(&rubric).is_err(), "accepted {rubric}");
+        }
+    }
+
+    #[test]
+    fn c102_valid_anchors_and_tiny_scale_preserve_order() {
+        let descending = parse_rubric(&json!({"min":0,"max":100,"direction":"descending",
+            "levels":["high",{"description":"medium","value":20},"low"]}))
+        .unwrap();
+        assert_eq!(
+            (0..3)
+                .map(|i| descending.level_scale_value(i))
+                .collect::<Vec<_>>(),
+            vec![100., 20., 0.]
+        );
+        let tiny =
+            parse_rubric(&json!({"min":0,"max":1e-12,"levels":["low","medium","high"]})).unwrap();
+        assert_eq!(tiny.level_scale_value(1), 5e-13);
+        assert_eq!(tiny.level_scale_value(2), tiny.max);
+        assert_eq!(tiny.from_scale(tiny.max), 1.0);
+    }
+
+    #[test]
+    fn c102_multi_criteria_rejects_duplicate_ids_and_weight_overflow() {
+        for criteria in [
+            json!([{"id":"same","rubric":["low","high"]},{"id":"same","rubric":["low","high"]}]),
+            json!([{"id":" ","rubric":["low","high"]}]),
+            json!([{"weight":"1","rubric":["low","high"]}]),
+            json!([{"weight":1e308,"rubric":["low","high"]},{"weight":1e308,"rubric":["low","high"]}]),
+        ] {
+            assert!(parse_multi_criteria_rubric(&json!({"criteria":criteria})).is_err());
+        }
+    }
+
+    #[test]
+    fn c102_multi_criteria_weight_scaling_is_invariant() {
+        let build = |scale: f64| {
+            parse_multi_criteria_rubric(&json!({"criteria":[
+                {"weight":scale,"rubric":["no encryption","verified encryption"]},
+                {"weight":2.*scale,"rubric":["no backup","verified backup"]}
+            ]}))
+            .unwrap()
+        };
+        let evaluate = |scale| {
+            score_multi_criteria(
+                "Verified encryption and verified backup",
+                &build(scale),
+                score,
+            )
+        };
+        let ordinary = evaluate(1.);
+        let small = evaluate(1e-12);
+        assert!(!ordinary.abstained);
+        assert_eq!(ordinary.abstained, small.abstained);
+        assert_eq!(ordinary.overall_score, small.overall_score);
+        assert_eq!(ordinary.interval_80, small.interval_80);
+    }
+
+    #[test]
+    fn c102_score_presentation_stays_in_range_and_preserves_narrow_scales() {
+        assert_eq!(rounded_scale_score(0.00045, 0.0004, 0.0005), 0.00045);
+        assert_eq!(rounded_scale_score(1.234567, 0., 5.), 1.235);
+        assert_eq!(rounded_scale_score(1.0001, 1.0001, 3.), 1.0001);
+        assert_eq!(rounded_scale_score(1e308, 0., 1e308), 1e308);
+        let rubric =
+            parse_rubric(&json!({"min":1e-12,"max":3e-12,"levels":["low","high"]})).unwrap();
+        let out = score("", &rubric);
+        assert!(out.abstained);
+        assert!((out.score - 2e-12).abs() <= 2e-12 * f64::EPSILON);
     }
 }

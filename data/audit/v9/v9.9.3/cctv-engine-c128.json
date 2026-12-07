@@ -1,0 +1,58 @@
+{
+  "schema": 1,
+  "development_only": true,
+  "formal_qualification": false,
+  "promotion_eligible": false,
+  "source_snapshot": "880b85e2218e7d2b5db6b829dc7ea75174b16d0f41c67cd39069b76a3226ef0f",
+  "probe_source_snapshot": "fdd555555746f8e982514fb7e297edda8fed6f0f8cbcd852f063c6454e4ed912",
+  "inputs": [
+    {
+      "path": "scripts/c128_prepare_cctv_candidate.py",
+      "sha256": "5cea399b23dee4c28a8b0329b0ddbd398390ca43da04674ac151181df1267aab"
+    },
+    {
+      "path": "scripts/c128_cctv_engine_probe.rs",
+      "sha256": "d6454be69ae9f5a55519f9fda104b3096c09fbd602530775887eac08345da615"
+    },
+    {
+      "path": "target/c128-cctv-engine/baseline.rs",
+      "sha256": "8e6ebc1f7128757e2f2b5ef1793f81b77ba70db5f551bbcd2855b1b218569da8"
+    },
+    {
+      "path": "target/c128-cctv-engine/candidate.rs",
+      "sha256": "7077aef165ca16bd274a8ed4982756e560998d1d2bc355494313f123036681d2"
+    },
+    {
+      "path": "target/c128-cctv-engine/debug.exe",
+      "sha256": "0a6da0cac1a83d5ae24f911c025ef0267344b90145989856ec9d5ffb0d98a9c7"
+    },
+    {
+      "path": "target/c128-cctv-engine/optimized.exe",
+      "sha256": "df48e05684c922e83b295f7e2586ff5fea614eb17d1bb2097c7d1df494dad25d"
+    },
+    {
+      "path": "target/c128-cctv-engine/debug.log",
+      "sha256": "a2b135f1cc89695f2fbb7addd58a2a1b4783e60b7cb02f8b798f07f202d0f014"
+    },
+    {
+      "path": "target/c128-cctv-engine/optimized.log",
+      "sha256": "43cdcff036e610f92c1600a790bc56451d38b0511a2a933eaa915356eb2fe3c8"
+    },
+    {
+      "path": "target/c128-historical-verification.json",
+      "sha256": "3867af51186f020e18a0bae54158417071e9d6147a864ea7f35cb4dcf605d9d1"
+    }
+  ],
+  "summary": {
+    "parity_frames_per_profile": 1260,
+    "malformed_buffers": 5,
+    "debug_baseline_us": 1914.26,
+    "debug_candidate_us": 546.422,
+    "optimized_baseline_us": 320.576,
+    "optimized_candidate_us": 111.78,
+    "cargo_debug_tests": 9,
+    "cargo_debug_latency_us": 658,
+    "historical_engineering_passed": 5,
+    "historical_engineering_failed": 1
+  }
+}

@@ -1,0 +1,1279 @@
+{
+  "schema": 1,
+  "development_only": true,
+  "promotion_eligible": false,
+  "source_snapshot": "ef7e5c2c4f331944c857d087a2fb023165666ccdad6f9adc002a896fcb642b1e",
+  "inputs": {
+    "capture": {
+      "path": "data/audit/v9/v9.9.3/decisions-capture-c110.json",
+      "sha256": "83f9920f78db82973aa4fcdbd4f11416b3d2d3504e17060d69d88fd6dc64f6c9"
+    },
+    "candidate": {
+      "path": "models/frozen/v9.9.3/candidates/v9_9_3_candidate_seed104.alrsr1",
+      "sha256": "5dd2ca84c7b233aa6578b025c9259869f7e79391ce3236106a07fc9e56e261c8"
+    },
+    "binary": {
+      "path": "target/research/alr.exe",
+      "sha256": "6ed1d65e3e9fca725a4d4b7ba2e83b23c40a95a46b0b59fe0531d4d62386a6fd"
+    }
+  },
+  "diagnostics": {
+    "questions": 240,
+    "totals": {
+      "resolved": 137,
+      "uncited": 0,
+      "wrong_exact_answer": 61,
+      "missing_decisive_evidence": 24,
+      "no_registered_decisive_evidence": 0
+    },
+    "by_primitive": {
+      "noul": {
+        "resolved": 52,
+        "uncited": 0,
+        "wrong_exact_answer": 4,
+        "missing_decisive_evidence": 0,
+        "no_registered_decisive_evidence": 0
+      },
+      "score": {
+        "resolved": 48,
+        "uncited": 0,
+        "wrong_exact_answer": 42,
+        "missing_decisive_evidence": 24,
+        "no_registered_decisive_evidence": 0
+      },
+      "choice": {
+        "resolved": 37,
+        "uncited": 0,
+        "wrong_exact_answer": 15,
+        "missing_decisive_evidence": 0,
+        "no_registered_decisive_evidence": 0
+      }
+    },
+    "uncited_resolved_lower_bound": 0.0,
+    "review_cases": [
+      {
+        "id": "v99_vendor_000/maturity",
+        "primitive": "score",
+        "gold_answer": 2,
+        "answer": 1.99,
+        "cited_evidence_ids": [
+          "ev_dpa",
+          "ev_history",
+          "ev_screening"
+        ],
+        "missing_decisive_evidence_ids": [
+          "ev_attestation"
+        ],
+        "flags": {
+          "resolved": true,
+          "uncited": false,
+          "wrong_exact_answer": true,
+          "missing_decisive_evidence": true,
+          "no_registered_decisive_evidence": false
+        }
+      },
+      {
+        "id": "v99_vendor_001/maturity",
+        "primitive": "score",
+        "gold_answer": 0,
+        "answer": 1.998,
+        "cited_evidence_ids": [
+          "ev_attestation",
+          "ev_dpa",
+          "ev_screening"
+        ],
+        "missing_decisive_evidence_ids": [],
+        "flags": {
+          "resolved": true,
+          "uncited": false,
+          "wrong_exact_answer": true,
+          "missing_decisive_evidence": false,
+          "no_registered_decisive_evidence": false
+        }
+      },
+      {
+        "id": "v99_vendor_002/route",
+        "primitive": "choice",
+        "gold_answer": "approve_vendor",
+        "answer": "reject_vendor",
+        "cited_evidence_ids": [
+          "ev_attestation",
+          "ev_policy",
+          "ev_screening"
+        ],
+        "missing_decisive_evidence_ids": [],
+        "flags": {
+          "resolved": true,
+          "uncited": false,
+          "wrong_exact_answer": true,
+          "missing_decisive_evidence": false,
+          "no_registered_decisive_evidence": false
+        }
+      },
+      {
+        "id": "v99_vendor_002/maturity",
+        "primitive": "score",
+        "gold_answer": 3,
+        "answer": 1.999,
+        "cited_evidence_ids": [
+          "ev_dpa",
+          "ev_history",
+          "ev_screening"
+        ],
+        "missing_decisive_evidence_ids": [
+          "ev_attestation"
+        ],
+        "flags": {
+          "resolved": true,
+          "uncited": false,
+          "wrong_exact_answer": true,
+          "missing_decisive_evidence": true,
+          "no_registered_decisive_evidence": false
+        }
+      },
+      {
+        "id": "v99_vendor_003/maturity",
+        "primitive": "score",
+        "gold_answer": 2,
+        "answer": 1.996,
+        "cited_evidence_ids": [
+          "ev_attestation",
+          "ev_dpa",
+          "ev_screening"
+        ],
+        "missing_decisive_evidence_ids": [],
+        "flags": {
+          "resolved": true,
+          "uncited": false,
+          "wrong_exact_answer": true,
+          "missing_decisive_evidence": false,
+          "no_registered_decisive_evidence": false
+        }
+      },
+      {
+        "id": "v99_vendor_004/maturity",
+        "primitive": "score",
+        "gold_answer": 3,
+        "answer": 1.998,
+        "cited_evidence_ids": [
+          "ev_dpa",
+          "ev_history",
+          "ev_screening"
+        ],
+        "missing_decisive_evidence_ids": [
+          "ev_attestation"
+        ],
+        "flags": {
+          "resolved": true,
+          "uncited": false,
+          "wrong_exact_answer": true,
+          "missing_decisive_evidence": true,
+          "no_registered_decisive_evidence": false
+        }
+      },
+      {
+        "id": "v99_vendor_005/maturity",
+        "primitive": "score",
+        "gold_answer": 0,
+        "answer": 1.999,
+        "cited_evidence_ids": [
+          "ev_attestation",
+          "ev_dpa",
+          "ev_screening"
+        ],
+        "missing_decisive_evidence_ids": [],
+        "flags": {
+          "resolved": true,
+          "uncited": false,
+          "wrong_exact_answer": true,
+          "missing_decisive_evidence": false,
+          "no_registered_decisive_evidence": false
+        }
+      },
+      {
+        "id": "v99_vendor_006/maturity",
+        "primitive": "score",
+        "gold_answer": 2,
+        "answer": 1.985,
+        "cited_evidence_ids": [
+          "ev_dpa",
+          "ev_history",
+          "ev_screening"
+        ],
+        "missing_decisive_evidence_ids": [
+          "ev_attestation"
+        ],
+        "flags": {
+          "resolved": true,
+          "uncited": false,
+          "wrong_exact_answer": true,
+          "missing_decisive_evidence": true,
+          "no_registered_decisive_evidence": false
+        }
+      },
+      {
+        "id": "v99_vendor_007/maturity",
+        "primitive": "score",
+        "gold_answer": 2,
+        "answer": 1.999,
+        "cited_evidence_ids": [
+          "ev_attestation",
+          "ev_dpa",
+          "ev_screening"
+        ],
+        "missing_decisive_evidence_ids": [],
+        "flags": {
+          "resolved": true,
+          "uncited": false,
+          "wrong_exact_answer": true,
+          "missing_decisive_evidence": false,
+          "no_registered_decisive_evidence": false
+        }
+      },
+      {
+        "id": "v99_vendor_008/maturity",
+        "primitive": "score",
+        "gold_answer": 3,
+        "answer": 1.998,
+        "cited_evidence_ids": [
+          "ev_dpa",
+          "ev_history",
+          "ev_screening"
+        ],
+        "missing_decisive_evidence_ids": [
+          "ev_attestation"
+        ],
+        "flags": {
+          "resolved": true,
+          "uncited": false,
+          "wrong_exact_answer": true,
+          "missing_decisive_evidence": true,
+          "no_registered_decisive_evidence": false
+        }
+      },
+      {
+        "id": "v99_vendor_009/maturity",
+        "primitive": "score",
+        "gold_answer": 0,
+        "answer": 1.999,
+        "cited_evidence_ids": [
+          "ev_attestation",
+          "ev_dpa",
+          "ev_screening"
+        ],
+        "missing_decisive_evidence_ids": [],
+        "flags": {
+          "resolved": true,
+          "uncited": false,
+          "wrong_exact_answer": true,
+          "missing_decisive_evidence": false,
+          "no_registered_decisive_evidence": false
+        }
+      },
+      {
+        "id": "v99_vendor_010/maturity",
+        "primitive": "score",
+        "gold_answer": 3,
+        "answer": 1.999,
+        "cited_evidence_ids": [
+          "ev_dpa",
+          "ev_history",
+          "ev_screening"
+        ],
+        "missing_decisive_evidence_ids": [
+          "ev_attestation"
+        ],
+        "flags": {
+          "resolved": true,
+          "uncited": false,
+          "wrong_exact_answer": true,
+          "missing_decisive_evidence": true,
+          "no_registered_decisive_evidence": false
+        }
+      },
+      {
+        "id": "v99_vendor_011/maturity",
+        "primitive": "score",
+        "gold_answer": 2,
+        "answer": 1.999,
+        "cited_evidence_ids": [
+          "ev_attestation",
+          "ev_dpa",
+          "ev_screening"
+        ],
+        "missing_decisive_evidence_ids": [],
+        "flags": {
+          "resolved": true,
+          "uncited": false,
+          "wrong_exact_answer": true,
+          "missing_decisive_evidence": false,
+          "no_registered_decisive_evidence": false
+        }
+      },
+      {
+        "id": "v99_refund_000/urgency",
+        "primitive": "score",
+        "gold_answer": 2,
+        "answer": 0.353,
+        "cited_evidence_ids": [
+          "ev_policy",
+          "ev_profile",
+          "ev_transcript"
+        ],
+        "missing_decisive_evidence_ids": [
+          "ev_ledger"
+        ],
+        "flags": {
+          "resolved": true,
+          "uncited": false,
+          "wrong_exact_answer": true,
+          "missing_decisive_evidence": true,
+          "no_registered_decisive_evidence": false
+        }
+      },
+      {
+        "id": "v99_refund_001/queue",
+        "primitive": "choice",
+        "gold_answer": "explain_charge",
+        "answer": "duplicate_refund",
+        "cited_evidence_ids": [
+          "ev_ledger",
+          "ev_policy",
+          "ev_transcript"
+        ],
+        "missing_decisive_evidence_ids": [],
+        "flags": {
+          "resolved": true,
+          "uncited": false,
+          "wrong_exact_answer": true,
+          "missing_decisive_evidence": false,
+          "no_registered_decisive_evidence": false
+        }
+      },
+      {
+        "id": "v99_refund_001/urgency",
+        "primitive": "score",
+        "gold_answer": 0,
+        "answer": 1.0,
+        "cited_evidence_ids": [
+          "ev_policy",
+          "ev_profile",
+          "ev_transcript"
+        ],
+        "missing_decisive_evidence_ids": [
+          "ev_ledger"
+        ],
+        "flags": {
+          "resolved": true,
+          "uncited": false,
+          "wrong_exact_answer": true,
+          "missing_decisive_evidence": true,
+          "no_registered_decisive_evidence": false
+        }
+      },
+      {
+        "id": "v99_refund_002/urgency",
+        "primitive": "score",
+        "gold_answer": 2,
+        "answer": 2.0,
+        "cited_evidence_ids": [
+          "ev_policy",
+          "ev_profile",
+          "ev_transcript"
+        ],
+        "missing_decisive_evidence_ids": [
+          "ev_ledger"
+        ],
+        "flags": {
+          "resolved": true,
+          "uncited": false,
+          "wrong_exact_answer": false,
+          "missing_decisive_evidence": true,
+          "no_registered_decisive_evidence": false
+        }
+      },
+      {
+        "id": "v99_refund_003/queue",
+        "primitive": "choice",
+        "gold_answer": "explain_charge",
+        "answer": "duplicate_refund",
+        "cited_evidence_ids": [
+          "ev_ledger",
+          "ev_policy",
+          "ev_transcript"
+        ],
+        "missing_decisive_evidence_ids": [],
+        "flags": {
+          "resolved": true,
+          "uncited": false,
+          "wrong_exact_answer": true,
+          "missing_decisive_evidence": false,
+          "no_registered_decisive_evidence": false
+        }
+      },
+      {
+        "id": "v99_refund_003/urgency",
+        "primitive": "score",
+        "gold_answer": 0,
+        "answer": 2.993,
+        "cited_evidence_ids": [
+          "ev_policy",
+          "ev_profile",
+          "ev_transcript"
+        ],
+        "missing_decisive_evidence_ids": [
+          "ev_ledger"
+        ],
+        "flags": {
+          "resolved": true,
+          "uncited": false,
+          "wrong_exact_answer": true,
+          "missing_decisive_evidence": true,
+          "no_registered_decisive_evidence": false
+        }
+      },
+      {
+        "id": "v99_refund_004/urgency",
+        "primitive": "score",
+        "gold_answer": 2,
+        "answer": 1.014,
+        "cited_evidence_ids": [
+          "ev_policy",
+          "ev_profile",
+          "ev_transcript"
+        ],
+        "missing_decisive_evidence_ids": [
+          "ev_ledger"
+        ],
+        "flags": {
+          "resolved": true,
+          "uncited": false,
+          "wrong_exact_answer": true,
+          "missing_decisive_evidence": true,
+          "no_registered_decisive_evidence": false
+        }
+      },
+      {
+        "id": "v99_refund_005/queue",
+        "primitive": "choice",
+        "gold_answer": "cancel_transfer",
+        "answer": "duplicate_refund",
+        "cited_evidence_ids": [
+          "ev_ledger",
+          "ev_policy",
+          "ev_transcript"
+        ],
+        "missing_decisive_evidence_ids": [],
+        "flags": {
+          "resolved": true,
+          "uncited": false,
+          "wrong_exact_answer": true,
+          "missing_decisive_evidence": false,
+          "no_registered_decisive_evidence": false
+        }
+      },
+      {
+        "id": "v99_refund_005/urgency",
+        "primitive": "score",
+        "gold_answer": 1,
+        "answer": 1.001,
+        "cited_evidence_ids": [
+          "ev_policy",
+          "ev_profile",
+          "ev_transcript"
+        ],
+        "missing_decisive_evidence_ids": [
+          "ev_ledger"
+        ],
+        "flags": {
+          "resolved": true,
+          "uncited": false,
+          "wrong_exact_answer": true,
+          "missing_decisive_evidence": true,
+          "no_registered_decisive_evidence": false
+        }
+      },
+      {
+        "id": "v99_refund_006/urgency",
+        "primitive": "score",
+        "gold_answer": 2,
+        "answer": 1.015,
+        "cited_evidence_ids": [
+          "ev_policy",
+          "ev_profile",
+          "ev_transcript"
+        ],
+        "missing_decisive_evidence_ids": [
+          "ev_ledger"
+        ],
+        "flags": {
+          "resolved": true,
+          "uncited": false,
+          "wrong_exact_answer": true,
+          "missing_decisive_evidence": true,
+          "no_registered_decisive_evidence": false
+        }
+      },
+      {
+        "id": "v99_refund_007/queue",
+        "primitive": "choice",
+        "gold_answer": "explain_charge",
+        "answer": "duplicate_refund",
+        "cited_evidence_ids": [
+          "ev_ledger",
+          "ev_policy",
+          "ev_transcript"
+        ],
+        "missing_decisive_evidence_ids": [],
+        "flags": {
+          "resolved": true,
+          "uncited": false,
+          "wrong_exact_answer": true,
+          "missing_decisive_evidence": false,
+          "no_registered_decisive_evidence": false
+        }
+      },
+      {
+        "id": "v99_refund_007/urgency",
+        "primitive": "score",
+        "gold_answer": 0,
+        "answer": 1.01,
+        "cited_evidence_ids": [
+          "ev_policy",
+          "ev_profile",
+          "ev_transcript"
+        ],
+        "missing_decisive_evidence_ids": [
+          "ev_ledger"
+        ],
+        "flags": {
+          "resolved": true,
+          "uncited": false,
+          "wrong_exact_answer": true,
+          "missing_decisive_evidence": true,
+          "no_registered_decisive_evidence": false
+        }
+      },
+      {
+        "id": "v99_refund_008/urgency",
+        "primitive": "score",
+        "gold_answer": 2,
+        "answer": 1.015,
+        "cited_evidence_ids": [
+          "ev_policy",
+          "ev_profile",
+          "ev_transcript"
+        ],
+        "missing_decisive_evidence_ids": [
+          "ev_ledger"
+        ],
+        "flags": {
+          "resolved": true,
+          "uncited": false,
+          "wrong_exact_answer": true,
+          "missing_decisive_evidence": true,
+          "no_registered_decisive_evidence": false
+        }
+      },
+      {
+        "id": "v99_refund_009/queue",
+        "primitive": "choice",
+        "gold_answer": "explain_charge",
+        "answer": "duplicate_refund",
+        "cited_evidence_ids": [
+          "ev_ledger",
+          "ev_policy",
+          "ev_transcript"
+        ],
+        "missing_decisive_evidence_ids": [],
+        "flags": {
+          "resolved": true,
+          "uncited": false,
+          "wrong_exact_answer": true,
+          "missing_decisive_evidence": false,
+          "no_registered_decisive_evidence": false
+        }
+      },
+      {
+        "id": "v99_refund_009/urgency",
+        "primitive": "score",
+        "gold_answer": 0,
+        "answer": 1.011,
+        "cited_evidence_ids": [
+          "ev_policy",
+          "ev_profile",
+          "ev_transcript"
+        ],
+        "missing_decisive_evidence_ids": [
+          "ev_ledger"
+        ],
+        "flags": {
+          "resolved": true,
+          "uncited": false,
+          "wrong_exact_answer": true,
+          "missing_decisive_evidence": true,
+          "no_registered_decisive_evidence": false
+        }
+      },
+      {
+        "id": "v99_refund_010/urgency",
+        "primitive": "score",
+        "gold_answer": 2,
+        "answer": 1.001,
+        "cited_evidence_ids": [
+          "ev_policy",
+          "ev_profile",
+          "ev_transcript"
+        ],
+        "missing_decisive_evidence_ids": [
+          "ev_ledger"
+        ],
+        "flags": {
+          "resolved": true,
+          "uncited": false,
+          "wrong_exact_answer": true,
+          "missing_decisive_evidence": true,
+          "no_registered_decisive_evidence": false
+        }
+      },
+      {
+        "id": "v99_refund_011/queue",
+        "primitive": "choice",
+        "gold_answer": "explain_charge",
+        "answer": "duplicate_refund",
+        "cited_evidence_ids": [
+          "ev_ledger",
+          "ev_policy",
+          "ev_transcript"
+        ],
+        "missing_decisive_evidence_ids": [],
+        "flags": {
+          "resolved": true,
+          "uncited": false,
+          "wrong_exact_answer": true,
+          "missing_decisive_evidence": false,
+          "no_registered_decisive_evidence": false
+        }
+      },
+      {
+        "id": "v99_refund_011/urgency",
+        "primitive": "score",
+        "gold_answer": 0,
+        "answer": 1.014,
+        "cited_evidence_ids": [
+          "ev_policy",
+          "ev_profile",
+          "ev_transcript"
+        ],
+        "missing_decisive_evidence_ids": [
+          "ev_ledger"
+        ],
+        "flags": {
+          "resolved": true,
+          "uncited": false,
+          "wrong_exact_answer": true,
+          "missing_decisive_evidence": true,
+          "no_registered_decisive_evidence": false
+        }
+      },
+      {
+        "id": "v99_pix_000/risco",
+        "primitive": "score",
+        "gold_answer": 3,
+        "answer": 0.358,
+        "cited_evidence_ids": [
+          "ev_claim",
+          "ev_device",
+          "ev_policy"
+        ],
+        "missing_decisive_evidence_ids": [],
+        "flags": {
+          "resolved": true,
+          "uncited": false,
+          "wrong_exact_answer": true,
+          "missing_decisive_evidence": false,
+          "no_registered_decisive_evidence": false
+        }
+      },
+      {
+        "id": "v99_pix_001/risco",
+        "primitive": "score",
+        "gold_answer": 0,
+        "answer": 0.519,
+        "cited_evidence_ids": [
+          "ev_beneficiary",
+          "ev_claim",
+          "ev_policy"
+        ],
+        "missing_decisive_evidence_ids": [
+          "ev_device"
+        ],
+        "flags": {
+          "resolved": true,
+          "uncited": false,
+          "wrong_exact_answer": true,
+          "missing_decisive_evidence": true,
+          "no_registered_decisive_evidence": false
+        }
+      },
+      {
+        "id": "v99_pix_002/risco",
+        "primitive": "score",
+        "gold_answer": 0,
+        "answer": 0.15,
+        "cited_evidence_ids": [
+          "ev_beneficiary",
+          "ev_claim",
+          "ev_policy"
+        ],
+        "missing_decisive_evidence_ids": [
+          "ev_device"
+        ],
+        "flags": {
+          "resolved": true,
+          "uncited": false,
+          "wrong_exact_answer": true,
+          "missing_decisive_evidence": true,
+          "no_registered_decisive_evidence": false
+        }
+      },
+      {
+        "id": "v99_pix_003/risco",
+        "primitive": "score",
+        "gold_answer": 3,
+        "answer": 2.998,
+        "cited_evidence_ids": [
+          "ev_beneficiary",
+          "ev_device",
+          "ev_policy"
+        ],
+        "missing_decisive_evidence_ids": [],
+        "flags": {
+          "resolved": true,
+          "uncited": false,
+          "wrong_exact_answer": true,
+          "missing_decisive_evidence": false,
+          "no_registered_decisive_evidence": false
+        }
+      },
+      {
+        "id": "v99_pix_004/fila",
+        "primitive": "choice",
+        "gold_answer": "revisao_manual",
+        "answer": "triagem_fraude",
+        "cited_evidence_ids": [
+          "ev_beneficiary",
+          "ev_device",
+          "ev_policy"
+        ],
+        "missing_decisive_evidence_ids": [],
+        "flags": {
+          "resolved": true,
+          "uncited": false,
+          "wrong_exact_answer": true,
+          "missing_decisive_evidence": false,
+          "no_registered_decisive_evidence": false
+        }
+      },
+      {
+        "id": "v99_pix_004/risco",
+        "primitive": "score",
+        "gold_answer": 1,
+        "answer": 3.747,
+        "cited_evidence_ids": [
+          "ev_claim",
+          "ev_device",
+          "ev_policy"
+        ],
+        "missing_decisive_evidence_ids": [],
+        "flags": {
+          "resolved": true,
+          "uncited": false,
+          "wrong_exact_answer": true,
+          "missing_decisive_evidence": false,
+          "no_registered_decisive_evidence": false
+        }
+      },
+      {
+        "id": "v99_pix_005/risco",
+        "primitive": "score",
+        "gold_answer": 0,
+        "answer": 0.063,
+        "cited_evidence_ids": [
+          "ev_beneficiary",
+          "ev_claim",
+          "ev_policy"
+        ],
+        "missing_decisive_evidence_ids": [
+          "ev_device"
+        ],
+        "flags": {
+          "resolved": true,
+          "uncited": false,
+          "wrong_exact_answer": true,
+          "missing_decisive_evidence": true,
+          "no_registered_decisive_evidence": false
+        }
+      },
+      {
+        "id": "v99_pix_006/risco",
+        "primitive": "score",
+        "gold_answer": 3,
+        "answer": 1.69,
+        "cited_evidence_ids": [
+          "ev_beneficiary",
+          "ev_device",
+          "ev_policy"
+        ],
+        "missing_decisive_evidence_ids": [],
+        "flags": {
+          "resolved": true,
+          "uncited": false,
+          "wrong_exact_answer": true,
+          "missing_decisive_evidence": false,
+          "no_registered_decisive_evidence": false
+        }
+      },
+      {
+        "id": "v99_pix_007/risco",
+        "primitive": "score",
+        "gold_answer": 0,
+        "answer": 0.086,
+        "cited_evidence_ids": [
+          "ev_beneficiary",
+          "ev_claim",
+          "ev_policy"
+        ],
+        "missing_decisive_evidence_ids": [
+          "ev_device"
+        ],
+        "flags": {
+          "resolved": true,
+          "uncited": false,
+          "wrong_exact_answer": true,
+          "missing_decisive_evidence": true,
+          "no_registered_decisive_evidence": false
+        }
+      },
+      {
+        "id": "v99_pix_008/fila",
+        "primitive": "choice",
+        "gold_answer": "revisao_manual",
+        "answer": "triagem_fraude",
+        "cited_evidence_ids": [
+          "ev_beneficiary",
+          "ev_device",
+          "ev_policy"
+        ],
+        "missing_decisive_evidence_ids": [],
+        "flags": {
+          "resolved": true,
+          "uncited": false,
+          "wrong_exact_answer": true,
+          "missing_decisive_evidence": false,
+          "no_registered_decisive_evidence": false
+        }
+      },
+      {
+        "id": "v99_pix_008/risco",
+        "primitive": "score",
+        "gold_answer": 1,
+        "answer": 1.692,
+        "cited_evidence_ids": [
+          "ev_claim",
+          "ev_device",
+          "ev_policy"
+        ],
+        "missing_decisive_evidence_ids": [],
+        "flags": {
+          "resolved": true,
+          "uncited": false,
+          "wrong_exact_answer": true,
+          "missing_decisive_evidence": false,
+          "no_registered_decisive_evidence": false
+        }
+      },
+      {
+        "id": "v99_pix_009/risco",
+        "primitive": "score",
+        "gold_answer": 3,
+        "answer": 1.566,
+        "cited_evidence_ids": [
+          "ev_beneficiary",
+          "ev_device",
+          "ev_policy"
+        ],
+        "missing_decisive_evidence_ids": [],
+        "flags": {
+          "resolved": true,
+          "uncited": false,
+          "wrong_exact_answer": true,
+          "missing_decisive_evidence": false,
+          "no_registered_decisive_evidence": false
+        }
+      },
+      {
+        "id": "v99_pix_010/risco",
+        "primitive": "score",
+        "gold_answer": 0,
+        "answer": 0.082,
+        "cited_evidence_ids": [
+          "ev_beneficiary",
+          "ev_claim",
+          "ev_policy"
+        ],
+        "missing_decisive_evidence_ids": [
+          "ev_device"
+        ],
+        "flags": {
+          "resolved": true,
+          "uncited": false,
+          "wrong_exact_answer": true,
+          "missing_decisive_evidence": true,
+          "no_registered_decisive_evidence": false
+        }
+      },
+      {
+        "id": "v99_pix_011/risco",
+        "primitive": "score",
+        "gold_answer": 0,
+        "answer": 0.053,
+        "cited_evidence_ids": [
+          "ev_beneficiary",
+          "ev_claim",
+          "ev_policy"
+        ],
+        "missing_decisive_evidence_ids": [
+          "ev_device"
+        ],
+        "flags": {
+          "resolved": true,
+          "uncited": false,
+          "wrong_exact_answer": true,
+          "missing_decisive_evidence": true,
+          "no_registered_decisive_evidence": false
+        }
+      },
+      {
+        "id": "v99_contract_000/addendum_terminates_renewal",
+        "primitive": "noul",
+        "gold_answer": false,
+        "answer": true,
+        "cited_evidence_ids": [
+          "ev_addendum"
+        ],
+        "missing_decisive_evidence_ids": [],
+        "flags": {
+          "resolved": true,
+          "uncited": false,
+          "wrong_exact_answer": true,
+          "missing_decisive_evidence": false,
+          "no_registered_decisive_evidence": false
+        }
+      },
+      {
+        "id": "v99_contract_000/workflow",
+        "primitive": "choice",
+        "gold_answer": "standard_renewal",
+        "answer": "legal_reconciliation",
+        "cited_evidence_ids": [
+          "ev_addendum",
+          "ev_msa",
+          "ev_policy"
+        ],
+        "missing_decisive_evidence_ids": [],
+        "flags": {
+          "resolved": true,
+          "uncited": false,
+          "wrong_exact_answer": true,
+          "missing_decisive_evidence": false,
+          "no_registered_decisive_evidence": false
+        }
+      },
+      {
+        "id": "v99_contract_001/risk",
+        "primitive": "score",
+        "gold_answer": 2,
+        "answer": 1.126,
+        "cited_evidence_ids": [
+          "ev_addendum",
+          "ev_email",
+          "ev_policy"
+        ],
+        "missing_decisive_evidence_ids": [],
+        "flags": {
+          "resolved": true,
+          "uncited": false,
+          "wrong_exact_answer": true,
+          "missing_decisive_evidence": false,
+          "no_registered_decisive_evidence": false
+        }
+      },
+      {
+        "id": "v99_contract_002/workflow",
+        "primitive": "choice",
+        "gold_answer": "standard_renewal",
+        "answer": "legal_reconciliation",
+        "cited_evidence_ids": [
+          "ev_addendum",
+          "ev_email",
+          "ev_policy"
+        ],
+        "missing_decisive_evidence_ids": [],
+        "flags": {
+          "resolved": true,
+          "uncited": false,
+          "wrong_exact_answer": true,
+          "missing_decisive_evidence": false,
+          "no_registered_decisive_evidence": false
+        }
+      },
+      {
+        "id": "v99_contract_002/risk",
+        "primitive": "score",
+        "gold_answer": 0,
+        "answer": 2.0,
+        "cited_evidence_ids": [
+          "ev_addendum",
+          "ev_email",
+          "ev_policy"
+        ],
+        "missing_decisive_evidence_ids": [],
+        "flags": {
+          "resolved": true,
+          "uncited": false,
+          "wrong_exact_answer": true,
+          "missing_decisive_evidence": false,
+          "no_registered_decisive_evidence": false
+        }
+      },
+      {
+        "id": "v99_contract_003/risk",
+        "primitive": "score",
+        "gold_answer": 2,
+        "answer": 3.0,
+        "cited_evidence_ids": [
+          "ev_addendum",
+          "ev_email",
+          "ev_policy"
+        ],
+        "missing_decisive_evidence_ids": [],
+        "flags": {
+          "resolved": true,
+          "uncited": false,
+          "wrong_exact_answer": true,
+          "missing_decisive_evidence": false,
+          "no_registered_decisive_evidence": false
+        }
+      },
+      {
+        "id": "v99_contract_004/addendum_terminates_renewal",
+        "primitive": "noul",
+        "gold_answer": false,
+        "answer": true,
+        "cited_evidence_ids": [
+          "ev_addendum"
+        ],
+        "missing_decisive_evidence_ids": [],
+        "flags": {
+          "resolved": true,
+          "uncited": false,
+          "wrong_exact_answer": true,
+          "missing_decisive_evidence": false,
+          "no_registered_decisive_evidence": false
+        }
+      },
+      {
+        "id": "v99_contract_004/workflow",
+        "primitive": "choice",
+        "gold_answer": "standard_renewal",
+        "answer": "legal_reconciliation",
+        "cited_evidence_ids": [
+          "ev_addendum",
+          "ev_msa",
+          "ev_policy"
+        ],
+        "missing_decisive_evidence_ids": [],
+        "flags": {
+          "resolved": true,
+          "uncited": false,
+          "wrong_exact_answer": true,
+          "missing_decisive_evidence": false,
+          "no_registered_decisive_evidence": false
+        }
+      },
+      {
+        "id": "v99_contract_004/risk",
+        "primitive": "score",
+        "gold_answer": 0,
+        "answer": 2.006,
+        "cited_evidence_ids": [
+          "ev_addendum",
+          "ev_email",
+          "ev_policy"
+        ],
+        "missing_decisive_evidence_ids": [],
+        "flags": {
+          "resolved": true,
+          "uncited": false,
+          "wrong_exact_answer": true,
+          "missing_decisive_evidence": false,
+          "no_registered_decisive_evidence": false
+        }
+      },
+      {
+        "id": "v99_contract_006/addendum_terminates_renewal",
+        "primitive": "noul",
+        "gold_answer": false,
+        "answer": true,
+        "cited_evidence_ids": [
+          "ev_addendum"
+        ],
+        "missing_decisive_evidence_ids": [],
+        "flags": {
+          "resolved": true,
+          "uncited": false,
+          "wrong_exact_answer": true,
+          "missing_decisive_evidence": false,
+          "no_registered_decisive_evidence": false
+        }
+      },
+      {
+        "id": "v99_contract_006/workflow",
+        "primitive": "choice",
+        "gold_answer": "standard_renewal",
+        "answer": "legal_reconciliation",
+        "cited_evidence_ids": [
+          "ev_addendum",
+          "ev_msa",
+          "ev_policy"
+        ],
+        "missing_decisive_evidence_ids": [],
+        "flags": {
+          "resolved": true,
+          "uncited": false,
+          "wrong_exact_answer": true,
+          "missing_decisive_evidence": false,
+          "no_registered_decisive_evidence": false
+        }
+      },
+      {
+        "id": "v99_contract_006/risk",
+        "primitive": "score",
+        "gold_answer": 0,
+        "answer": 2.006,
+        "cited_evidence_ids": [
+          "ev_addendum",
+          "ev_email",
+          "ev_policy"
+        ],
+        "missing_decisive_evidence_ids": [],
+        "flags": {
+          "resolved": true,
+          "uncited": false,
+          "wrong_exact_answer": true,
+          "missing_decisive_evidence": false,
+          "no_registered_decisive_evidence": false
+        }
+      },
+      {
+        "id": "v99_contract_008/workflow",
+        "primitive": "choice",
+        "gold_answer": "standard_renewal",
+        "answer": "legal_reconciliation",
+        "cited_evidence_ids": [
+          "ev_addendum",
+          "ev_email",
+          "ev_policy"
+        ],
+        "missing_decisive_evidence_ids": [],
+        "flags": {
+          "resolved": true,
+          "uncited": false,
+          "wrong_exact_answer": true,
+          "missing_decisive_evidence": false,
+          "no_registered_decisive_evidence": false
+        }
+      },
+      {
+        "id": "v99_contract_008/risk",
+        "primitive": "score",
+        "gold_answer": 0,
+        "answer": 2.006,
+        "cited_evidence_ids": [
+          "ev_addendum",
+          "ev_email",
+          "ev_policy"
+        ],
+        "missing_decisive_evidence_ids": [],
+        "flags": {
+          "resolved": true,
+          "uncited": false,
+          "wrong_exact_answer": true,
+          "missing_decisive_evidence": false,
+          "no_registered_decisive_evidence": false
+        }
+      },
+      {
+        "id": "v99_contract_010/addendum_terminates_renewal",
+        "primitive": "noul",
+        "gold_answer": false,
+        "answer": true,
+        "cited_evidence_ids": [
+          "ev_addendum"
+        ],
+        "missing_decisive_evidence_ids": [],
+        "flags": {
+          "resolved": true,
+          "uncited": false,
+          "wrong_exact_answer": true,
+          "missing_decisive_evidence": false,
+          "no_registered_decisive_evidence": false
+        }
+      },
+      {
+        "id": "v99_contract_010/workflow",
+        "primitive": "choice",
+        "gold_answer": "standard_renewal",
+        "answer": "legal_reconciliation",
+        "cited_evidence_ids": [
+          "ev_addendum",
+          "ev_email",
+          "ev_policy"
+        ],
+        "missing_decisive_evidence_ids": [],
+        "flags": {
+          "resolved": true,
+          "uncited": false,
+          "wrong_exact_answer": true,
+          "missing_decisive_evidence": false,
+          "no_registered_decisive_evidence": false
+        }
+      },
+      {
+        "id": "v99_contract_010/risk",
+        "primitive": "score",
+        "gold_answer": 0,
+        "answer": 2.005,
+        "cited_evidence_ids": [
+          "ev_addendum",
+          "ev_email",
+          "ev_policy"
+        ],
+        "missing_decisive_evidence_ids": [],
+        "flags": {
+          "resolved": true,
+          "uncited": false,
+          "wrong_exact_answer": true,
+          "missing_decisive_evidence": false,
+          "no_registered_decisive_evidence": false
+        }
+      }
+    ],
+    "D05": {
+      "measured": null,
+      "passed": null,
+      "reason": "No registered per-answer support gold; exact answer agreement and evidence recall are not support labels."
+    }
+  }
+}

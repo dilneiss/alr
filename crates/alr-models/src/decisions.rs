@@ -20,8 +20,8 @@ use crate::dynamic_choice::{
     DynamicChoiceOutcome,
 };
 use crate::dynamic_score::{
-    parse_multi_criteria_rubric, parse_rubric, score as score_lexical_rubric, score_multi_criteria,
-    Rubric, RubricScoreOutcome,
+    parse_multi_criteria_rubric, parse_rubric, rounded_scale_score, score as score_lexical_rubric,
+    score_multi_criteria, Rubric, RubricScoreOutcome,
 };
 use crate::intent_representation::fold_text;
 use crate::jev_playground::NoulDecisionState;
@@ -496,6 +496,10 @@ pub struct EvidenceProcessingReport {
 pub struct ScoreDetails {
     pub level: usize,
     pub level_label: String,
+    /// Numeric anchor of the awarded ordinal level, not the expected score.
+    /// Absent for abstentions and aggregated multi-criteria scores.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub level_value: Option<f64>,
     pub levels: usize,
     pub min: f64,
     pub max: f64,
@@ -738,11 +742,20 @@ pub fn validate_decisions_request(req: &DecisionsRequest) -> Result<()> {
         if let Some(ts) = &item.retrieved_at {
             parse_timestamp_epoch_secs(ts)?;
         }
-        if let Some(ts) = &item.valid_from {
-            parse_timestamp_epoch_secs(ts)?;
-        }
-        if let Some(ts) = &item.valid_until {
-            parse_timestamp_epoch_secs(ts)?;
+        let valid_from = item
+            .valid_from
+            .as_deref()
+            .map(parse_timestamp_epoch_secs)
+            .transpose()?;
+        let valid_until = item
+            .valid_until
+            .as_deref()
+            .map(parse_timestamp_epoch_secs)
+            .transpose()?;
+        if let (Some(from), Some(until)) = (valid_from, valid_until) {
+            if from > until {
+                bail!("evidence `{}` has an inverted validity window", item.id);
+            }
         }
     }
     if let Some(ts) = &req.reference_time {
@@ -879,7 +892,19 @@ pub fn parse_timestamp_epoch_secs(raw: &str) -> Result<i64> {
     let d: i64 = dparts[2]
         .parse()
         .map_err(|_| anyhow!("invalid day in `{raw}`"))?;
-    if !(1..=12).contains(&m) || !(1..=31).contains(&d) {
+    // Bound civil years before arithmetic and reject impossible calendar dates.
+    // Unix epoch inputs retain the full signed i64 range.
+    if !(1..=9999).contains(&y) || !(1..=12).contains(&m) {
+        bail!("out-of-range calendar date `{raw}`");
+    }
+    let leap = y % 4 == 0 && (y % 100 != 0 || y % 400 == 0);
+    let month_days = match m {
+        2 if leap => 29,
+        2 => 28,
+        4 | 6 | 9 | 11 => 30,
+        _ => 31,
+    };
+    if !(1..=month_days).contains(&d) {
         bail!("out-of-range calendar date `{raw}`");
     }
     let days = days_from_civil(y, m, d);
@@ -904,11 +929,21 @@ pub fn parse_timestamp_epoch_secs(raw: &str) -> Result<i64> {
             let tm: i64 = tz_parts[1]
                 .parse()
                 .map_err(|_| anyhow!("invalid tz minute `{raw}`"))?;
+            if !(0..=23).contains(&th) || !(0..=59).contains(&tm) {
+                bail!("out-of-range timezone offset `{raw}`");
+            }
             (&tp[..pos], sign * (th * 3600 + tm * 60))
         } else {
             (tp, 0i64)
         };
-        let hms_clean = hms_raw.split('.').next().unwrap_or(hms_raw);
+        let hms_clean = if let Some((whole, fraction)) = hms_raw.split_once('.') {
+            if fraction.is_empty() || !fraction.bytes().all(|b| b.is_ascii_digit()) {
+                bail!("invalid fractional seconds `{raw}`");
+            }
+            whole
+        } else {
+            hms_raw
+        };
         let tparts: Vec<&str> = hms_clean.split(':').collect();
         if tparts.len() < 2 || tparts.len() > 3 {
             bail!("invalid time component `{raw}`");
@@ -1010,30 +1045,37 @@ pub(crate) fn sanitize_evidence_excerpt(raw: &str) -> (String, bool) {
     (clean_clauses.join(". "), true)
 }
 
-fn check_subject_scope(item: &DecisionEvidenceItem, subject: Option<&DecisionSubject>) -> bool {
-    let Some(subj) = subject else {
-        return true;
-    };
-    let mut subject_keys: Vec<String> = vec![subj.id.to_ascii_lowercase()];
-    if let Some(name) = &subj.name {
-        if !name.trim().is_empty() {
-            subject_keys.push(fold_text(name));
-        }
-    }
-    for alias in &subj.aliases {
-        if !alias.trim().is_empty() {
-            subject_keys.push(fold_text(alias));
-        }
-    }
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum SubjectBinding {
+    Unspecified,
+    DeclaredMatch,
+    DeclaredMismatch,
+}
 
-    if let Some(item_subj) = &item.subject_id {
-        let norm = fold_text(item_subj);
-        let matches = subject_keys
-            .iter()
-            .any(|k| !k.is_empty() && (norm == *k || norm == subj.id.to_ascii_lowercase()));
-        return matches;
+/// Identity bindings are opaque, not semantic text. Accept literal declared
+/// aliases for compatibility, but never create identity equivalence through
+/// accent folding, case folding or fuzzy matching. A missing binding is
+/// unknown, not proof of either identity. Caller metadata is not authentication.
+fn subject_binding(
+    item: &DecisionEvidenceItem,
+    subject: Option<&DecisionSubject>,
+) -> SubjectBinding {
+    let (Some(subj), Some(binding)) = (subject, item.subject_id.as_deref()) else {
+        return SubjectBinding::Unspecified;
+    };
+    if !binding.trim().is_empty()
+        && (binding == subj.id
+            || subj.name.as_deref() == Some(binding)
+            || subj.aliases.iter().any(|alias| alias == binding))
+    {
+        SubjectBinding::DeclaredMatch
+    } else {
+        SubjectBinding::DeclaredMismatch
     }
-    true
+}
+
+fn check_subject_scope(item: &DecisionEvidenceItem, subject: Option<&DecisionSubject>) -> bool {
+    subject_binding(item, subject) != SubjectBinding::DeclaredMismatch
 }
 
 fn parse_choice_candidates(criteria: &Value) -> Result<Vec<Candidate>> {
@@ -1210,17 +1252,38 @@ fn prepare_shared_context(
                 flags.push("expired_valid_until".to_string());
             }
         }
+        let published = item
+            .published_at
+            .as_deref()
+            .and_then(|s| parse_timestamp_epoch_secs(s).ok());
+        let retrieved = item
+            .retrieved_at
+            .as_deref()
+            .and_then(|s| parse_timestamp_epoch_secs(s).ok());
+        let future_limit = if req.reference_time.is_some() {
+            ref_epoch
+        } else {
+            ref_epoch.saturating_add(300)
+        };
+        if published.is_some_and(|ts| ts > future_limit)
+            || retrieved.is_some_and(|ts| ts > future_limit)
+        {
+            stale = true;
+            flags.push("future_timestamp".to_string());
+        }
         if let Some(max_age) = req.max_evidence_age_secs {
-            let item_ts = item
-                .published_at
-                .as_deref()
-                .or(item.retrieved_at.as_deref())
-                .and_then(|s| parse_timestamp_epoch_secs(s).ok());
-            if let Some(ts) = item_ts {
-                if ref_epoch.saturating_sub(ts) > max_age as i64 {
+            match published.or(retrieved) {
+                // Signed subtraction and u64 conversion must not overflow at
+                // opposite i64 endpoints or wrap a large configured age.
+                Some(ts) if i128::from(ref_epoch) - i128::from(ts) > i128::from(max_age) => {
                     stale = true;
                     flags.push("exceeds_max_evidence_age".to_string());
                 }
+                None => {
+                    stale = true;
+                    flags.push("missing_timestamp_for_freshness".to_string());
+                }
+                _ => {}
             }
         }
         if stale {
@@ -1594,6 +1657,59 @@ fn score_claim_text(levels: &[&str], awarded_level: usize) -> String {
         .to_string()
 }
 
+/// Preserve the actual evidence for a committed Score attribution. A short
+/// contiguous span is acceptable only if it independently reproduces the
+/// original relation at the required coverage. Otherwise retain the bounded
+/// source record (e.g. a conflict spanning two sentences).
+fn score_relation_citation(
+    record: &PreparedEvidence,
+    relevance: f64,
+    polarity: CitationPolarity,
+    claims: &[&str],
+    full_coverage: bool,
+) -> EvidenceCitation {
+    let mut citation = make_citation(record, relevance, polarity);
+    if polarity == CitationPolarity::Contextual {
+        return citation;
+    }
+    let full = record.clean_excerpt.trim();
+    citation.matched_excerpt = full.to_string();
+    if full.chars().count() <= 240 || claims.len() != 1 {
+        return citation;
+    }
+    let claim = claims[0];
+    let relation = |span: &str| {
+        if full_coverage {
+            attribute_record(span, claim)
+        } else {
+            attribute_criterion_record(span, claim)
+        }
+    };
+    let (expected, coverage) = relation(full);
+    let minimum = if full_coverage {
+        1.0
+    } else {
+        MIN_DECISIVE_COVERAGE
+    };
+    if expected != polarity || coverage < minimum {
+        return citation;
+    }
+    // Bound the extra relation evaluations. Keeping the complete sanitized
+    // record is safer than guessing when this search budget is exhausted.
+    for segment in full.split_inclusive(['\n', '.', ';']).take(64) {
+        let span = segment.trim();
+        if span.is_empty() || span.chars().count() > 240 {
+            continue;
+        }
+        let (observed, span_coverage) = relation(span);
+        if observed == polarity && span_coverage >= coverage {
+            citation.matched_excerpt = span.to_string();
+            break;
+        }
+    }
+    citation
+}
+
 /// Select citations from the same bounded evidence pool used to compute the
 /// score. A committed relation takes precedence over lexical relevance, while
 /// the original relevance order breaks ties. Contradictions are not discarded.
@@ -1603,31 +1719,109 @@ fn score_citations(ranked: &[(&PreparedEvidence, f64)], claims: &[&str]) -> Vec<
         .map(|(p, relevance)| {
             let mut supports = false;
             let mut contradicts = false;
-            let mut decisive = false;
+            let mut conflicting = false;
             for claim in claims.iter().filter(|claim| !claim.is_empty()) {
                 let (polarity, coverage) = attribute_criterion_record(&p.clean_excerpt, claim);
-                supports |= matches!(
-                    polarity,
-                    CitationPolarity::Supporting | CitationPolarity::Conflicting
-                );
-                contradicts |= matches!(
-                    polarity,
-                    CitationPolarity::Contradicting | CitationPolarity::Conflicting
-                );
-                decisive |=
-                    polarity != CitationPolarity::Contextual && coverage >= MIN_DECISIVE_COVERAGE;
+                if coverage < MIN_DECISIVE_COVERAGE {
+                    continue;
+                }
+                supports |= polarity == CitationPolarity::Supporting;
+                contradicts |= polarity == CitationPolarity::Contradicting;
+                conflicting |= polarity == CitationPolarity::Conflicting;
             }
-            let polarity = match (supports, contradicts) {
-                (true, true) => CitationPolarity::Conflicting,
-                (true, false) => CitationPolarity::Supporting,
-                (false, true) => CitationPolarity::Contradicting,
-                (false, false) => CitationPolarity::Contextual,
+            // Opposing relations to different dimensions do not establish
+            // an internally contradictory record about the same proposition.
+            let polarity = match (conflicting, supports, contradicts) {
+                (true, _, _) => CitationPolarity::Conflicting,
+                (false, true, false) => CitationPolarity::Supporting,
+                (false, false, true) => CitationPolarity::Contradicting,
+                _ => CitationPolarity::Contextual,
             };
-            (decisive, make_citation(p, *relevance, polarity))
+            (
+                polarity != CitationPolarity::Contextual,
+                score_relation_citation(p, *relevance, polarity, claims, false),
+            )
         })
         .collect();
     attributed.sort_by_key(|(decisive, _)| !decisive);
     attributed.into_iter().take(3).map(|(_, c)| c).collect()
+}
+
+/// Explicit contradiction is a structural veto, not a learned score or a
+/// claim that topical evidence is sufficient. Compare each factual criterion
+/// independently, require full claim coverage, and never mix dimensions.
+fn score_conflict_answer(
+    qid: &str,
+    ranked: &[(&PreparedEvidence, f64)],
+    claims: impl IntoIterator<Item = String>,
+) -> Option<DecisionAnswer> {
+    for claim in claims {
+        if claim.trim().is_empty() {
+            continue;
+        }
+        let mut supporting = Vec::new();
+        let mut opposing = Vec::new();
+        let mut internal_conflict = false;
+        for (record, relevance) in ranked {
+            let (polarity, coverage) = attribute_record(&record.clean_excerpt, &claim);
+            if coverage < 1.0 {
+                continue;
+            }
+            match polarity {
+                CitationPolarity::Supporting => supporting.push(score_relation_citation(
+                    record,
+                    *relevance,
+                    polarity,
+                    &[&claim],
+                    true,
+                )),
+                CitationPolarity::Contradicting => opposing.push(score_relation_citation(
+                    record,
+                    *relevance,
+                    polarity,
+                    &[&claim],
+                    true,
+                )),
+                CitationPolarity::Conflicting => {
+                    internal_conflict = true;
+                    opposing.push(score_relation_citation(
+                        record,
+                        *relevance,
+                        polarity,
+                        &[&claim],
+                        true,
+                    ));
+                }
+                CitationPolarity::Contextual => {}
+            }
+        }
+        if internal_conflict || (!supporting.is_empty() && !opposing.is_empty()) {
+            supporting.truncate(3);
+            opposing.truncate(3);
+            let reason = "explicit contradiction within a score criterion".to_string();
+            return Some(DecisionAnswer {
+                question_id: qid.to_string(),
+                question_type: "score".to_string(),
+                status: DecisionResolutionStatus::ConflictingEvidence,
+                answer: Value::Null,
+                state: None,
+                probabilities: BTreeMap::new(),
+                confidence: 0.0,
+                calibrated_probability: None,
+                calibration_status: "uncalibrated".to_string(),
+                score_details: None,
+                citations: supporting,
+                contradicting_citations: opposing,
+                reasoning: reason.clone(),
+                decision_strategy: "score_structural_conflict_gate".to_string(),
+                refusal_reason: Some(reason),
+                order_invariant: None,
+                id_invariant: None,
+                action_authorized: false,
+            });
+        }
+    }
+    None
 }
 
 fn calibrate_optional(
@@ -1751,16 +1945,31 @@ fn rank_evidence_for_question<'a>(
     limit: usize,
 ) -> Vec<(&'a PreparedEvidence, f64)> {
     let q_tokens = collect_question_tokens(qspec, req.decision_prompt.as_deref());
-    let mut ranked: Vec<(&PreparedEvidence, f64)> = pool
+    // The legacy relevance saturates at eight shared words. For Score, a
+    // broad batch prompt can therefore tie a rubric-bearing record with
+    // unrelated background. Preserve the trust-weighted primary score, but
+    // resolve ties using uncapped question-local overlap before opaque IDs.
+    let local_tokens = (qspec.question_type == DecisionQuestionType::Score)
+        .then(|| collect_question_tokens(qspec, None));
+    let mut ranked: Vec<(&PreparedEvidence, f64, usize)> = pool
         .iter()
-        .map(|p| (p, relevance_score(&q_tokens, p)))
+        .map(|p| {
+            let local_hits = local_tokens
+                .as_ref()
+                .map_or(0, |tokens| tokens.intersection(&p.token_set).count());
+            (p, relevance_score(&q_tokens, p), local_hits)
+        })
         .collect();
     ranked.sort_by(|a, b| {
         b.1.total_cmp(&a.1)
+            .then_with(|| b.2.cmp(&a.2))
             .then_with(|| a.0.item.id.cmp(&b.0.item.id))
     });
     ranked.truncate(limit);
     ranked
+        .into_iter()
+        .map(|(p, relevance, _)| (p, relevance))
+        .collect()
 }
 
 /// Offline-only probe. Uses the same preparation, ranking, opaque slots and
@@ -2753,6 +2962,15 @@ fn evaluate_score_question(
 
     if crit.get("criteria").and_then(Value::as_array).is_some() {
         let mc = parse_multi_criteria_rubric(crit)?;
+        if let Some(conflict) = score_conflict_answer(
+            qid,
+            &top_ev,
+            mc.criteria
+                .iter()
+                .flat_map(|c| c.rubric.levels.iter().map(|lv| lv.description.clone())),
+        ) {
+            return Ok(conflict);
+        }
         let out = score_multi_criteria(&combined_text, &mc, |q_txt, rub| {
             if profile != DecisionExecutionProfile::Fast {
                 if let Some(m) = ctx.semantic_model {
@@ -2805,7 +3023,7 @@ fn evaluate_score_question(
         let answer = if out.abstained {
             Value::Null
         } else {
-            json!((out.overall_score * 1000.0).round() / 1000.0)
+            json!(rounded_scale_score(out.overall_score, mc.min, mc.max))
         };
         return Ok(DecisionAnswer {
             question_id: qid.to_string(),
@@ -2821,6 +3039,7 @@ fn evaluate_score_question(
             score_details: Some(ScoreDetails {
                 level: 0,
                 level_label: mc.rubric_id,
+                level_value: None,
                 levels: out.criteria_breakdown.len(),
                 min: mc.min,
                 max: mc.max,
@@ -2856,6 +3075,13 @@ fn evaluate_score_question(
         "lexical_score"
     };
     let rubric: Rubric = parse_rubric(crit)?;
+    if let Some(conflict) = score_conflict_answer(
+        qid,
+        &top_ev,
+        rubric.levels.iter().map(|lv| lv.description.clone()),
+    ) {
+        return Ok(conflict);
+    }
     let out: RubricScoreOutcome = if profile != DecisionExecutionProfile::Fast {
         if let Some(m) = ctx.semantic_model {
             if m.spec.v95.is_some() {
@@ -2912,7 +3138,7 @@ fn evaluate_score_question(
     let answer = if out.abstained {
         Value::Null
     } else {
-        json!((out.score * 1000.0).round() / 1000.0)
+        json!(rounded_scale_score(out.score, rubric.min, rubric.max))
     };
 
     Ok(DecisionAnswer {
@@ -2928,6 +3154,7 @@ fn evaluate_score_question(
         score_details: Some(ScoreDetails {
             level: out.level,
             level_label: out.level_label.clone(),
+            level_value: (!out.abstained).then(|| rubric.level_scale_value(out.level)),
             levels: out.levels,
             min: rubric.min,
             max: rubric.max,
@@ -2944,6 +3171,45 @@ fn evaluate_score_question(
         id_invariant: None,
         action_authorized: false,
     })
+}
+
+/// Research-only conservative input selection. Never silently drop a record
+/// with a full factual relation to a rubric level to make the input fit.
+#[cfg(feature = "research-diagnostics")]
+fn research_score_relation_budget(
+    ranked: &[(&PreparedEvidence, f64)],
+    levels: &[String],
+    budget: usize,
+    count: impl Fn(&str) -> usize,
+) -> std::result::Result<(String, Vec<String>), &'static str> {
+    if levels.iter().any(|level| count(level) > budget) {
+        return Err("rubric_exceeds_budget");
+    }
+    let mut supporting = false;
+    let mut selected = Vec::new();
+    let mut texts = Vec::new();
+    for (record, _) in ranked {
+        let mut decisive = false;
+        for level in levels {
+            let (polarity, coverage) = attribute_record(&record.clean_excerpt, level);
+            if coverage == 1.0 && polarity != CitationPolarity::Contextual {
+                decisive = true;
+                supporting |= polarity == CitationPolarity::Supporting;
+            }
+        }
+        if decisive {
+            selected.push(record.item.id.clone());
+            texts.push(record.clean_excerpt.as_str());
+        }
+    }
+    if !supporting {
+        return Err("no_full_supporting_relation");
+    }
+    let text = texts.join(". ");
+    if count(&text) > budget {
+        return Err("decisive_records_exceed_budget");
+    }
+    Ok((text, selected))
 }
 
 /// Research-only observation of the existing Score model on complete and
@@ -3025,10 +3291,36 @@ pub fn research_score_document_windows(
             )
         };
         let joined_out = evaluate(&joined)?;
+        let levels: Vec<_> = rubric
+            .levels
+            .iter()
+            .map(|lv| {
+                if lv.description.trim().is_empty() {
+                    lv.label.replace('_', " ")
+                } else {
+                    lv.description.clone()
+                }
+            })
+            .collect();
+        let relation_budget = if baseline.status == DecisionResolutionStatus::ConflictingEvidence {
+            json!({"status":"conflict_veto","selected":[],"outcome":null,"action_authorized":false})
+        } else {
+            match research_score_relation_budget(&ranked, &levels, budget, |text| {
+                spec.tokenize_raw_pieces(text).len()
+            }) {
+                Ok((text, selected)) => {
+                    let out = evaluate(&text)?;
+                    json!({"status":"evaluated","selected":selected,"outcome":out,"action_authorized":false})
+                }
+                Err(reason) => {
+                    json!({"status":reason,"selected":[],"outcome":null,"action_authorized":false})
+                }
+            }
+        };
         let documents=ranked.iter().map(|(p,relevance)| -> Result<Value> {
             Ok(json!({"evidence_id":p.item.id,"source_type":p.item.source_type,"relevance":relevance,"outcome":evaluate(&p.clean_excerpt)?}))
         }).collect::<Result<Vec<_>>>()?;
-        questions.insert(qid.clone(),json!({"baseline_answer":baseline.answer,"baseline_status":baseline.status,"baseline_probabilities":baseline.probabilities,"token_budget":budget,"anchors":(0..rubric.levels.len()).map(|i|rubric.level_scale_value(i)).collect::<Vec<_>>(),"joined":joined_out,"documents":documents,"action_authorized":false}));
+        questions.insert(qid.clone(),json!({"baseline_answer":baseline.answer,"baseline_status":baseline.status,"baseline_probabilities":baseline.probabilities,"token_budget":budget,"anchors":(0..rubric.levels.len()).map(|i|rubric.level_scale_value(i)).collect::<Vec<_>>(),"joined":joined_out,"documents":documents,"relation_budget":relation_budget,"action_authorized":false}));
     }
     Ok(
         json!({"research_only":true,"formal_qualification":false,"action_authorized":false,"questions":questions}),
@@ -3299,6 +3591,119 @@ mod tests {
     }
 
     #[test]
+    fn c122_opaque_subject_bindings_do_not_fold_distinct_identities() {
+        let subj = DecisionSubject {
+            id: "unidade-Á7".into(),
+            entity_type: None,
+            name: Some("Unidade Central".into()),
+            aliases: vec!["central-A7".into(), " ".into()],
+            attributes: None,
+        };
+        let mut item = mk_ev(
+            "e",
+            "The device is operational.",
+            TrustTier::VerifiedInternal,
+        );
+        for (binding, expected) in [
+            (None, SubjectBinding::Unspecified),
+            (Some("unidade-Á7"), SubjectBinding::DeclaredMatch),
+            (Some("Unidade Central"), SubjectBinding::DeclaredMatch),
+            (Some("central-A7"), SubjectBinding::DeclaredMatch),
+            (Some("unidade-á7"), SubjectBinding::DeclaredMismatch),
+            (Some("unidade-A7"), SubjectBinding::DeclaredMismatch),
+            (Some("unidade-a7"), SubjectBinding::DeclaredMismatch),
+            (Some("central-a7"), SubjectBinding::DeclaredMismatch),
+            (Some("unidade central"), SubjectBinding::DeclaredMismatch),
+            (Some(" "), SubjectBinding::DeclaredMismatch),
+            (Some(""), SubjectBinding::DeclaredMismatch),
+        ] {
+            item.subject_id = binding.map(str::to_string);
+            assert_eq!(subject_binding(&item, Some(&subj)), expected, "{binding:?}");
+            assert_eq!(
+                check_subject_scope(&item, Some(&subj)),
+                expected != SubjectBinding::DeclaredMismatch
+            );
+            assert_eq!(subject_binding(&item, None), SubjectBinding::Unspecified);
+        }
+        // ASCII and lowercase accent collisions were formerly accepted.
+        let mut subj = subj;
+        subj.id = "conta-a".into();
+        for foreign in ["conta-á", "CONTA-A"] {
+            item.subject_id = Some(foreign.into());
+            assert!(!check_subject_scope(&item, Some(&subj)));
+        }
+    }
+
+    #[test]
+    fn c117_score_rank_resolves_saturated_prompt_ties_before_opaque_ids() {
+        let prompt = "Annual operational inventory review regional administrative archive planning schedule staff records";
+        for (yes, no) in [
+            (
+                "The hydraulic pump is inspected",
+                "The hydraulic pump is not inspected",
+            ),
+            (
+                "The chemical container is sealed",
+                "The chemical container is not sealed",
+            ),
+            (
+                "The optical sensor is aligned",
+                "The optical sensor is not aligned",
+            ),
+        ] {
+            let mut evidence = (0..8)
+                .map(|i| {
+                    mk_ev(
+                        &format!("a{i}"),
+                        &format!("{prompt}. Archive entry {i}."),
+                        TrustTier::VerifiedInternal,
+                    )
+                })
+                .collect::<Vec<_>>();
+            evidence.push(mk_ev(
+                "z1",
+                &format!("{prompt}. {yes}."),
+                TrustTier::VerifiedInternal,
+            ));
+            evidence.push(mk_ev(
+                "z2",
+                &format!("{prompt}. {no}."),
+                TrustTier::VerifiedInternal,
+            ));
+            let mut req: DecisionsRequest = serde_json::from_value(json!({
+                "decisionPrompt":prompt,"profile":"fast","reference_time":"2026-12-02T00:00:00Z",
+                "evidence":evidence,"questions":{"s":{"type":"score","criteria":[no,yes]}}
+            }))
+            .unwrap();
+            let ctx = DecisionsEvalContext::default();
+            for _ in 0..2 {
+                let shared = prepare_shared_context(&req, DecisionExecutionProfile::Fast, &ctx);
+                assert_eq!(shared.active.len(), 10);
+                let q = &req.questions["s"];
+                let tokens = collect_question_tokens(q, Some(prompt));
+                let mut legacy: Vec<_> = shared.active.iter().collect();
+                legacy.sort_by(|a, b| {
+                    relevance_score(&tokens, b)
+                        .total_cmp(&relevance_score(&tokens, a))
+                        .then_with(|| a.item.id.cmp(&b.item.id))
+                });
+                assert!(legacy[..8].iter().all(|p| p.item.id.starts_with('a')));
+                let ranked = rank_evidence_for_question(q, &req, &shared.active, 8);
+                assert!(ranked[..2].iter().all(|(p, _)| p.item.id.starts_with('z')));
+                let result = evaluate_decisions(&req, &ctx).unwrap();
+                let answer = &result.answers["s"];
+                assert_eq!(
+                    answer.status,
+                    DecisionResolutionStatus::ConflictingEvidence,
+                    "{yes}: {answer:?}"
+                );
+                assert!(answer.answer.is_null() && !answer.action_authorized);
+                req.evidence.reverse();
+            }
+        }
+    }
+
+    #[test]
     fn score_citations_prioritize_explicit_relations_and_preserve_abstention() {
         let claim = "The primary database backup is encrypted";
         let excerpts = [
@@ -3341,6 +3746,169 @@ mod tests {
         assert!(abstained
             .iter()
             .all(|c| c.polarity == CitationPolarity::Contextual));
+    }
+
+    #[test]
+    fn c116_score_citations_preserve_late_relations_and_joint_conflicts() {
+        let filler = "Informações administrativas e histórico geral. ".repeat(8);
+        for (yes, no) in [
+            (
+                "The pressure gauge is calibrated",
+                "The pressure gauge is not calibrated",
+            ),
+            (
+                "The emergency hatch is locked",
+                "The emergency hatch is not locked",
+            ),
+            (
+                "The turbine rotor is balanced",
+                "The turbine rotor is not balanced",
+            ),
+        ] {
+            let positive = format!("{filler}{yes}.");
+            let negative = format!("{filler}{no}.");
+            let req: DecisionsRequest = serde_json::from_value(json!({
+                "profile":"fast", "reference_time":"2026-12-02T00:00:00Z",
+                "evidence":[mk_ev("a",&positive,TrustTier::VerifiedInternal),mk_ev("b",&negative,TrustTier::VerifiedInternal)],
+                "questions":{"s":{"type":"score","criteria":[no,yes]}}
+            })).unwrap();
+            let response = evaluate_decisions(&req, &DecisionsEvalContext::default()).unwrap();
+            let answer = &response.answers["s"];
+            assert_eq!(
+                answer.status,
+                DecisionResolutionStatus::ConflictingEvidence,
+                "{yes}: {answer:?}"
+            );
+            for citation in answer
+                .citations
+                .iter()
+                .chain(&answer.contradicting_citations)
+            {
+                let original = if citation.evidence_id == "a" {
+                    &positive
+                } else {
+                    &negative
+                };
+                assert!(original.contains(&citation.matched_excerpt));
+                assert!(citation.matched_excerpt.contains(" is "), "{citation:?}");
+                assert_eq!(
+                    attribute_record(&citation.matched_excerpt, no).0,
+                    citation.polarity
+                );
+                assert!(citation.matched_excerpt.chars().count() <= 240);
+            }
+            let joint = format!("{positive} {no}.");
+            let mut joint_req = req.clone();
+            joint_req.evidence = vec![mk_ev("joint", &joint, TrustTier::VerifiedInternal)];
+            let response =
+                evaluate_decisions(&joint_req, &DecisionsEvalContext::default()).unwrap();
+            let answer = &response.answers["s"];
+            assert_eq!(
+                answer.status,
+                DecisionResolutionStatus::ConflictingEvidence,
+                "{yes}: {answer:?}"
+            );
+            let citation = &answer.contradicting_citations[0];
+            assert_eq!(citation.polarity, CitationPolarity::Conflicting);
+            assert_eq!(citation.matched_excerpt, joint);
+        }
+    }
+
+    #[test]
+    fn c106_score_conflicts_are_not_numeric_answers_across_families() {
+        for (yes, no) in [
+            (
+                "The database backup is encrypted",
+                "The database backup is not encrypted",
+            ),
+            (
+                "The laboratory sample is sealed",
+                "The laboratory sample is not sealed",
+            ),
+            ("The water valve is closed", "The water valve is not closed"),
+            ("The shipment is inspected", "The shipment is not inspected"),
+        ] {
+            let mut req: DecisionsRequest = serde_json::from_value(json!({
+                "profile":"fast", "reference_time":"2026-12-02T00:00:00Z", "subject":{"id":"acct_42"},
+                "evidence":[mk_ev("a",yes,TrustTier::VerifiedInternal),mk_ev("b",no,TrustTier::VerifiedInternal)],
+                "questions":{"s":{"type":"score","criteria":[no,yes]}}
+            })).unwrap();
+            for _ in 0..2 {
+                let result = evaluate_decisions(&req, &DecisionsEvalContext::default()).unwrap();
+                let answer = &result.answers["s"];
+                assert_eq!(
+                    answer.status,
+                    DecisionResolutionStatus::ConflictingEvidence,
+                    "{yes}: {answer:?}"
+                );
+                assert!(
+                    answer.answer.is_null()
+                        && answer.probabilities.is_empty()
+                        && answer.score_details.is_none()
+                        && answer.calibrated_probability.is_none()
+                        && !answer.action_authorized
+                );
+                assert_eq!(answer.citations.len(), 1);
+                assert_eq!(answer.contradicting_citations.len(), 1);
+                assert_ne!(
+                    answer.citations[0].evidence_id,
+                    answer.contradicting_citations[0].evidence_id
+                );
+                req.evidence.reverse();
+            }
+            req.evidence
+                .iter_mut()
+                .find(|e| e.id == "b")
+                .unwrap()
+                .subject_id = Some("foreign".into());
+            let result = evaluate_decisions(&req, &DecisionsEvalContext::default()).unwrap();
+            assert_ne!(
+                result.answers["s"].status,
+                DecisionResolutionStatus::ConflictingEvidence
+            );
+        }
+    }
+
+    #[test]
+    fn c106_score_same_record_conflict_and_separate_dimensions() {
+        let mut req: DecisionsRequest=serde_json::from_value(json!({
+            "profile":"fast","reference_time":"2026-12-02T00:00:00Z",
+            "evidence":[mk_ev("a","The backup is encrypted. The backup is not encrypted.",TrustTier::VerifiedInternal)],
+            "questions":{"s":{"type":"score","criteria":["The backup is not encrypted","The backup is encrypted"]}}
+        })).unwrap();
+        let result = evaluate_decisions(&req, &DecisionsEvalContext::default()).unwrap();
+        assert_eq!(
+            result.answers["s"].status,
+            DecisionResolutionStatus::ConflictingEvidence
+        );
+        assert_eq!(
+            result.answers["s"].contradicting_citations[0].polarity,
+            CitationPolarity::Conflicting
+        );
+        req.evidence = vec![mk_ev(
+            "a",
+            "The backup is encrypted. The water valve is not closed.",
+            TrustTier::VerifiedInternal,
+        )];
+        req.questions.get_mut("s").unwrap().criteria = Some(json!({"criteria":[
+            {"id":"backup","rubric":["The backup is not encrypted","The backup is encrypted"]},
+            {"id":"valve","rubric":["The water valve is not closed","The water valve is closed"]}
+        ]}));
+        let result = evaluate_decisions(&req, &DecisionsEvalContext::default()).unwrap();
+        assert_ne!(
+            result.answers["s"].status,
+            DecisionResolutionStatus::ConflictingEvidence
+        );
+        req.evidence.push(mk_ev(
+            "b",
+            "The backup is not encrypted.",
+            TrustTier::VerifiedInternal,
+        ));
+        let result = evaluate_decisions(&req, &DecisionsEvalContext::default()).unwrap();
+        assert_eq!(
+            result.answers["s"].status,
+            DecisionResolutionStatus::ConflictingEvidence
+        );
     }
 
     #[test]
@@ -3400,6 +3968,110 @@ mod tests {
         assert_ne!(
             result.answers["agreement"].decision_strategy,
             "deterministic_document_agreement"
+        );
+    }
+
+    #[test]
+    fn c105_rejects_invalid_dates_and_offsets_without_overflow() {
+        for invalid in [
+            "2026-02-29",
+            "2026-04-31",
+            "1900-02-29",
+            "0-01-01",
+            "9223372036854775807-01-01",
+            "2026-12-01T12:00:00+24:00",
+            "2026-12-01T12:00:00+02:60",
+            "2026-12-01T12:00:00.xyzZ",
+        ] {
+            assert!(
+                parse_timestamp_epoch_secs(invalid).is_err(),
+                "accepted {invalid}"
+            );
+        }
+        assert!(parse_timestamp_epoch_secs("2000-02-29T12:00:00.123Z").is_ok());
+        assert_eq!(
+            parse_timestamp_epoch_secs("2026-12-01T03:00:00+03:00").unwrap(),
+            parse_timestamp_epoch_secs("2026-12-01T00:00:00Z").unwrap()
+        );
+        assert_eq!(
+            parse_timestamp_epoch_secs("unix:-9223372036854775808").unwrap(),
+            i64::MIN
+        );
+    }
+
+    #[test]
+    fn c105_temporal_scope_controls_across_rubric_families() {
+        for (claim, low) in [
+            (
+                "The database backup is encrypted",
+                "The database backup is not encrypted",
+            ),
+            (
+                "The laboratory sample is sealed",
+                "The laboratory sample is not sealed",
+            ),
+            ("The water valve is closed", "The water valve is not closed"),
+            ("The shipment is inspected", "The shipment is not inspected"),
+        ] {
+            let mut req: DecisionsRequest = serde_json::from_value(json!({
+                "profile":"fast", "subject":{"id":"acct_42"},
+                "reference_time":"2026-12-02T00:00:00Z", "max_evidence_age_secs":86400,
+                "evidence":[mk_ev("target",claim,TrustTier::VerifiedInternal)],
+                "questions":{"rating":{"type":"score","criteria":[low,claim]}}
+            }))
+            .unwrap();
+            let clean = evaluate_decisions(&req, &DecisionsEvalContext::default()).unwrap();
+            assert_eq!(clean.evidence_summary.accepted_active, 1);
+            for case in 0..4 {
+                let mut modified = req.clone();
+                let item = &mut modified.evidence[0];
+                match case {
+                    0 => {
+                        item.published_at = None;
+                        item.retrieved_at = None;
+                    }
+                    1 => {
+                        item.published_at = Some("2026-12-03T00:00:00Z".into());
+                    }
+                    2 => {
+                        item.retrieved_at = Some("2026-12-03T00:00:00Z".into());
+                    }
+                    _ => {
+                        item.subject_id = Some("different_entity".into());
+                    }
+                }
+                let response =
+                    evaluate_decisions(&modified, &DecisionsEvalContext::default()).unwrap();
+                let answer = &response.answers["rating"];
+                assert_eq!(response.evidence_summary.accepted_active, 0);
+                assert_ne!(answer.status, DecisionResolutionStatus::Resolved);
+                assert!(
+                    answer.answer.is_null()
+                        && answer.probabilities.is_empty()
+                        && !answer.action_authorized
+                );
+            }
+            req.evidence[0].valid_from = Some("2027-01-01".into());
+            assert!(validate_decisions_request(&req).is_err());
+        }
+    }
+
+    #[test]
+    fn c105_age_limit_is_unsigned_and_exact_at_epoch_endpoints() {
+        let mut req: DecisionsRequest = serde_json::from_value(json!({
+            "profile":"fast", "reference_time":"unix:9223372036854775807",
+            "max_evidence_age_secs":u64::MAX,
+            "evidence":[{"id":"record","excerpt":"The system is active","published_at":"unix:-9223372036854775808","trust_tier":"verified_internal"}],
+            "questions":{"active":{"type":"noul","proposition":"The system is active"}}
+        })).unwrap();
+        let result = evaluate_decisions(&req, &DecisionsEvalContext::default()).unwrap();
+        assert_eq!(result.evidence_summary.accepted_active, 1);
+        req.max_evidence_age_secs = Some(u64::MAX - 1);
+        let result = evaluate_decisions(&req, &DecisionsEvalContext::default()).unwrap();
+        assert_eq!(result.evidence_summary.accepted_active, 0);
+        assert_eq!(
+            result.answers["active"].status,
+            DecisionResolutionStatus::StaleEvidence
         );
     }
 
@@ -3525,6 +4197,7 @@ mod tests {
             "Customer KYC verification passed last year",
             TrustTier::VerifiedInternal,
         );
+        stale.valid_from = Some("2024-01-01T00:00:00Z".to_string());
         stale.valid_until = Some("2025-01-01T00:00:00Z".to_string());
 
         let evs = vec![
@@ -3665,6 +4338,48 @@ mod tests {
     }
 
     #[test]
+    fn c102_score_reports_selected_anchor_separately_from_expectation() {
+        let criteria = json!({"min":0,"max":100,"levels":[
+            {"label":"none","description":"no data loss","value":0},
+            {"label":"partial","description":"partial data loss","value":20},
+            {"label":"total","description":"total irreversible data loss","value":100}
+        ]});
+        let mut req: DecisionsRequest = serde_json::from_value(json!({
+            "profile":"fast", "reference_time":"2026-12-02T00:00:00Z",
+            "subject":{"id":"acct_42"}, "evidence":[],
+            "questions":{"severity":{"type":"score","criteria":criteria}}
+        }))
+        .unwrap();
+        req.evidence.push(mk_ev(
+            "e1",
+            "Total irreversible data loss.",
+            TrustTier::VerifiedInternal,
+        ));
+        let response = evaluate_decisions(&req, &DecisionsEvalContext::default()).unwrap();
+        let answer = &response.answers["severity"];
+        assert_eq!(answer.status, DecisionResolutionStatus::Resolved);
+        let details = answer.score_details.as_ref().unwrap();
+        let rubric = parse_rubric(req.questions["severity"].criteria.as_ref().unwrap()).unwrap();
+        assert_eq!(
+            details.level_value,
+            Some(rubric.level_scale_value(details.level))
+        );
+        let expected: f64 = rubric
+            .levels
+            .iter()
+            .enumerate()
+            .map(|(i, level)| rubric.level_scale_value(i) * answer.probabilities[&level.label])
+            .sum();
+        assert!((answer.answer.as_f64().unwrap() - expected).abs() < 0.001);
+        assert!(!answer.action_authorized);
+        let wire = serde_json::to_value(answer).unwrap();
+        assert_eq!(
+            wire["score_details"]["level_value"],
+            json!(details.level_value.unwrap())
+        );
+    }
+
+    #[test]
     fn abstained_score_emits_empty_probabilities_and_bind_choice_ranking_maps_labels() {
         let mut qs = BTreeMap::new();
         qs.insert(
@@ -3708,6 +4423,10 @@ mod tests {
         let sc = &resp.answers["sc"];
         if sc.status != DecisionResolutionStatus::Resolved {
             assert!(sc.probabilities.is_empty());
+            assert!(sc
+                .score_details
+                .as_ref()
+                .is_none_or(|details| details.level_value.is_none()));
             assert!(sc.calibrated_probability.is_none());
             assert_eq!(sc.calibration_status, "uncalibrated");
         }

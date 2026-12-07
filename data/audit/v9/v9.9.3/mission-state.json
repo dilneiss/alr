@@ -651,7 +651,7 @@
     }
   ],
   "promotion_eligible": false,
-  "next_action": "C99 verified full C96 staged engineering (12/32 gates passed, 9 failed, 11 unmeasured); serialized pair specialist reproduced 4412 Rust decisions but regressed calibration resolution and exceeded Banking77 FAR. Reject before validation. C100 investigate richer token-interaction/retrieval representation with class-disjoint calibration rather than another scalar acceptance refit; preserve frozen artifacts and all 32 gates.",
+  "next_action": "C143: C134 protocol now binds teacher files and six implementation scripts before fit; checks protocol, implementation and teacher before lock and verifies lock digest plus all pins before report. One copied-function Linux regression test passed (five negative controls); remote suite and inference unexecuted. Tunnel cap 64 still blocks execution. Restore terminal and run scripts/v9_9_3_resume_c137.py, fresh Clippy/CCTV and source-bound qualification; C132 ledger append and remote diff check pending. No new model, Rust change or gate result. C131 historical 16/32 passed, 12 failed, four unmeasured. See docs/reports/v9.9.3-c143-contextual-artifact-binding.md. No promotion.",
   "local_source_qualification_pending": true,
   "research_checkpoint": {
     "status": "VALIDATION_PENDING",
@@ -16441,6 +16441,1694 @@
         "Single-seed candidate failed calibration; no validation inference or formal gate credit.",
         "C96 isolated engineering passed; overall qualification still fails.",
         "No model weights or Rust inference code changed."
+      ]
+    },
+    "token_interaction_c100": {
+      "development_only": true,
+      "formal_qualification": false,
+      "promotion_eligible": false,
+      "source_snapshot_sha256": "e090e87320d5e1f8487d6b75cada5a556b090373b373ba6f434f005ca6200692",
+      "base_sha256": "5dd2ca84c7b233aa6578b025c9259869f7e79391ce3236106a07fc9e56e261c8",
+      "checks": {
+        "python_v9_9_3": 233,
+        "new_python_tests": 5,
+        "new_rust_tests": 2,
+        "strict_example_clippy": true,
+        "workspace_fmt": true,
+        "diff_check": true,
+        "idf_documents": 13156,
+        "training_queries": 548,
+        "calibration_queries": 1204,
+        "screened_configurations": 12,
+        "rust_rank_parity": 1204,
+        "calibration_passed": false,
+        "validation_executed": false
+      },
+      "report": {
+        "path": "data/audit/v9/v9.9.3/token-interaction-c100.json",
+        "sha256": "ef8a0d2dc9c686cde4144a814d955be4f869f52d6c074901c23763e328fc9279"
+      },
+      "protocol_document": {
+        "path": "docs/reports/v9.9.3-c100-token-interaction-retrieval.md",
+        "sha256": "eaa40146b311982e2f0d16856a9381bf642ff56e9b5970e9067e1e7713bbd223"
+      },
+      "modified_sources": [
+        {
+          "path": "crates/alr-models/examples/token_interaction_c100.rs",
+          "sha256": "00daea30a479500e9ee981267be8f71ad86bc164d0643ce507d8cab3956efb39"
+        },
+        {
+          "path": "scripts/v9_9_3_token_interaction_c100.py",
+          "sha256": "1669b13fbae83681eccd10bd3fbdc728ea0f81baccb0c96a203016dbfa793a1b"
+        },
+        {
+          "path": "tests/test_v9_9_3_token_interaction_c100.py",
+          "sha256": "03c5c9b4e989f9a0012d99fc19afcc45c6fad382a352704e5c574f31f13fe3eb"
+        }
+      ],
+      "decision": "REJECT_C100_TOKEN_INTERACTION_RANKER_RETAIN_SOURCE_BOUND_PROBE",
+      "limitations": [
+        "All twelve ranking configurations regressed macro calibration accuracy; no validation run.",
+        "Single seed, present-only ranking, no FAR or formal credit.",
+        "New research example changes source snapshot; C96 engineering evidence remains historical."
+      ]
+    },
+    "decisions_producer_c101": {
+      "development_only": true,
+      "formal_qualification": false,
+      "promotion_eligible": false,
+      "source_snapshot_sha256": "16d67800125d8885e2a1fed06d74810b5bad8f1ae383dd5306ca35e3ed7947ce",
+      "base_sha256": "5dd2ca84c7b233aa6578b025c9259869f7e79391ce3236106a07fc9e56e261c8",
+      "binary_sha256": "b97c4e83697a2fdcf685c316c2810235822a4ea01854fc466f272161849c28b9",
+      "checks": {
+        "python_v9_9_3": 240,
+        "new_python_tests": 7,
+        "workspace_fmt": true,
+        "diff_check": true,
+        "cpu_cli_research_build": true,
+        "scenarios": 48,
+        "questions": 240,
+        "citations": 340,
+        "dataset_pins": 97,
+        "actual_capture_mutations_rejected": 4
+      },
+      "research_metrics": {
+        "D01": 0.5166666666666667,
+        "D02": 0.7529411764705882,
+        "D03": 0.6078431372549019,
+        "D08": 0,
+        "D09": 0
+      },
+      "per_primitive": {
+        "noul": {
+          "questions": 144,
+          "correct": 96,
+          "citations": 52,
+          "correct_polarities": 48
+        },
+        "choice": {
+          "questions": 48,
+          "correct": 22,
+          "citations": 144,
+          "correct_polarities": 111
+        },
+        "score": {
+          "questions": 48,
+          "correct": 6,
+          "citations": 144,
+          "correct_polarities": 97
+        }
+      },
+      "report": {
+        "path": "data/audit/v9/v9.9.3/decisions-capture-c101.json",
+        "sha256": "23d94f94ca8b84208c47f68027d6c20cafc9fe5a7fd88fb8e9e4dee412ae7e9e"
+      },
+      "protocol_document": {
+        "path": "docs/reports/v9.9.3-c101-decisions-producer-evidence.md",
+        "sha256": "a14271e0068fe75375053c728cd5113071bf939b0f1287c2dad14c047ec2cbca"
+      },
+      "modified_sources": [
+        {
+          "path": "crates/alr-cli/src/main.rs",
+          "sha256": "8d30f6b02f501bad062337de3f74496a94086178633a145c8bad27211eeb1c7a"
+        },
+        {
+          "path": "scripts/v9_9_3_capture_decisions_c101.py",
+          "sha256": "07cc067b19235a22b50613c7b5912dc35b5b2e7e0be86a865d674458692d55fd"
+        },
+        {
+          "path": "scripts/v9_9_3_build_evidence.py",
+          "sha256": "05a108820c79fd91fce4e866a0f334dcc1cb713e83f3f88d167d95fbfac54e8c"
+        },
+        {
+          "path": "scripts/verify_v9_9_3_acceptance.py",
+          "sha256": "dbaa3b689bbc2248244da881c85aa1912f4d43163a59fb52cfdc0bafbcfbe23e"
+        },
+        {
+          "path": "tests/test_v9_9_3_decisions_capture_c101.py",
+          "sha256": "09c8d6fb7e6023e09189f0c4dfb14d821057f66ddb5b06bc965bfe862675ae3e"
+        },
+        {
+          "path": "tests/test_v9_9_3_acceptance.py",
+          "sha256": "da53f8273786f361a418d94e7434c969f74b905db4b6a0147e8cc32ab44f02f5"
+        }
+      ],
+      "decision": "RETAIN_C101_SEPARATE_DECISIONS_PRODUCER_AND_RAW_EVIDENCE",
+      "limitations": [
+        "Research-only regression, not independent review or formal gate admission.",
+        "Complete current-source seed/continual evidence and full engineering requalification pending.",
+        "D04 controlled grounding, D05 support labels, D06/D07 human review, D10 live governance, native latency and learned HTTP transport pending."
+      ]
+    },
+    "score_integrity_c102": {
+      "development_only": true,
+      "formal_qualification": false,
+      "promotion_eligible": false,
+      "source_snapshot_sha256": "aca0a36e05a0942075a8234079af25f9b1ff710c726610cc2561962d2794f0c9",
+      "base_sha256": "5dd2ca84c7b233aa6578b025c9259869f7e79391ce3236106a07fc9e56e261c8",
+      "binary_sha256": "45a4b00a8d916812c9c91e9555c40410e066b672c81ff34dd1635630de1d6360",
+      "checks": {
+        "rust_unit_tests": 246,
+        "rust_score_integration_tests": 5,
+        "new_rust_tests": 6,
+        "python_existing": 240,
+        "python_new": 4,
+        "strict_models_serving_clippy": true,
+        "strict_minimal_cli_clippy": true,
+        "combined_cli_no_default_all_targets_clippy": false,
+        "workspace_fmt": true,
+        "diff_check": true,
+        "cpu_cli_research_build": true,
+        "scenarios": 48,
+        "unchanged_answers": 240,
+        "verified_anchors": 48
+      },
+      "research_metrics": {
+        "D01": 0.5166666666666667,
+        "D02": 0.7529411764705882,
+        "D03": 0.6078431372549019,
+        "D08": 0,
+        "D09": 0
+      },
+      "score_diagnostics": {
+        "questions": 240,
+        "score_questions": 48,
+        "verified_anchors": 48,
+        "exact_correct": 6,
+        "modal_correct": 21,
+        "modal_correct_exact_wrong": 15
+      },
+      "report": {
+        "path": "data/audit/v9/v9.9.3/score-integrity-c102.json",
+        "sha256": "d1035b8fcf080a0dc763cb61f201a32a73ea16d17fe1b1ea9dea95f21aa66ccb"
+      },
+      "capture": {
+        "path": "data/audit/v9/v9.9.3/decisions-capture-c102.json",
+        "sha256": "062180edbbc3086d523b1c2911f2c724b0efa493ea76926cfde52fe3b730bacf"
+      },
+      "archived_c101_binary": {
+        "path": "target/c101-alr.exe",
+        "sha256": "b97c4e83697a2fdcf685c316c2810235822a4ea01854fc466f272161849c28b9"
+      },
+      "protocol_document": {
+        "path": "docs/reports/v9.9.3-c102-score-scale-integrity.md",
+        "sha256": "a0ded3cf44f227d48606ed15576a24f95ddd87db7b8a15633faf1e72b483eaa8"
+      },
+      "modified_sources": [
+        {
+          "path": "crates/alr-models/src/dynamic_score.rs",
+          "sha256": "bc8be9c19432d4798033d4ab89f9c9875ddfdd6df255d3029182e646799b6ea9"
+        },
+        {
+          "path": "crates/alr-models/src/decisions.rs",
+          "sha256": "01cb232a5828bf607f827ce2732873036a1aed8d4a908ad0ffe88372983574d4"
+        },
+        {
+          "path": "docs/decisions/api-reference.md",
+          "sha256": "217010236721abe1bc387327a97e9f5f6575bab294209d89eb9526177638d49f"
+        },
+        {
+          "path": "scripts/v9_9_3_score_integrity_c102.py",
+          "sha256": "af564b7f60bf8a70a3b930151a0f35dfb19502c4deac928674c4e3034269ac05"
+        },
+        {
+          "path": "tests/test_v9_9_3_score_integrity_c102.py",
+          "sha256": "2171b03e8df86c11a7930621a44696f4804673c3f72d63dafe502dcb3e435066"
+        }
+      ],
+      "decision": "RETAIN_C102_SCALE_INTEGRITY_AND_ADDITIVE_ORDINAL_VALUE",
+      "limitations": [
+        "No improvement in exact or modal semantic accuracy; no new gate credit.",
+        "Full workspace requalification pending; ONNX-only CLI targets incompatible with no-default-features all-targets command.",
+        "Stricter validation rejects formerly accepted ambiguous rubrics; additive API field and Rust struct change."
+      ]
+    },
+    "score_budget_c103": {
+      "development_only": true,
+      "formal_qualification": false,
+      "promotion_eligible": false,
+      "source_snapshot_sha256": "2dc828082a2853851f477e750c6f91294ae9fd16d5eef1d63c2e086a61783f0f",
+      "base_sha256": "5dd2ca84c7b233aa6578b025c9259869f7e79391ce3236106a07fc9e56e261c8",
+      "checks": {
+        "python_v9_9_3": 248,
+        "new_python_tests": 4,
+        "rust_example_tests": 2,
+        "strict_example_clippy": true,
+        "workspace_fmt": true,
+        "diff_check": true,
+        "train_episodes": 108,
+        "calibration_episodes": 44,
+        "heldout_episodes": 66,
+        "target_removed_controls": 66
+      },
+      "heldout": {
+        "baseline": {
+          "episodes": 66,
+          "accepted": 65,
+          "modal_correct": 39,
+          "exact_correct": 0,
+          "accepted_mae": 0.8971020825557097,
+          "overflow": 65,
+          "target_retained": null
+        },
+        "research": {
+          "episodes": 66,
+          "accepted": 66,
+          "modal_correct": 50,
+          "exact_correct": 2,
+          "accepted_mae": 0.5779503267960272,
+          "overflow": 0,
+          "target_retained": 62
+        }
+      },
+      "target_removed": {
+        "baseline_accepted": 63,
+        "selected_accepted": 62,
+        "controls": 66
+      },
+      "report": {
+        "path": "data/audit/v9/v9.9.3/score-budget-c103.json",
+        "sha256": "b41855d62d0112a6b79498151aa0d4e08eb66131a339ac7970a2e57215a6ff99"
+      },
+      "absent_report": {
+        "path": "data/audit/v9/v9.9.3/score-budget-absent-c103.json",
+        "sha256": "40eebc2856cd7c37c2b51ffd09ac14d38e255fe4961a5ccbb1b67881cdd0f4c0"
+      },
+      "protocol_document": {
+        "path": "docs/reports/v9.9.3-c103-score-budgeted-evidence.md",
+        "sha256": "675fce6e160024ba0bb9aab256a5b4908530a858f31cae530835909434db2dc1"
+      },
+      "modified_sources": [
+        {
+          "path": "crates/alr-models/examples/score_budget_c103.rs",
+          "sha256": "a2cb7f403296158503e87b0492626918165dce412424e81903d7d7be0f8b58a8"
+        },
+        {
+          "path": "scripts/v9_9_3_score_budget_c103.py",
+          "sha256": "7aa93174c19f71862f6d6375e26951e5d785deb912f452c64440f074bd36589e"
+        },
+        {
+          "path": "scripts/v9_9_3_score_budget_absent_c103.py",
+          "sha256": "955466fd71ca1fa5431bc598b342b6243d3243e71e85d0f3e866f448aae3b550"
+        },
+        {
+          "path": "tests/test_v9_9_3_score_budget_c103.py",
+          "sha256": "580eb1dcc69392f935fa525d5a1a3d63b3cf4d4fd40ae97285df74a5f86d59e7"
+        }
+      ],
+      "decision": "RETAIN_C103_RESEARCH_BUDGET_SELECTOR_BLOCK_DEPLOYMENT_ON_EVIDENCE_SUFFICIENCY",
+      "limitations": [
+        "Synthetic heldout from existing training corpus, not independent semantic families.",
+        "Target-removed controls show high acceptance; not formal FAR.",
+        "No production integration, latency qualification or gate credit."
+      ]
+    },
+    "score_presence_c104": {
+      "development_only": true,
+      "formal_qualification": false,
+      "promotion_eligible": false,
+      "source_snapshot_sha256": "2dc828082a2853851f477e750c6f91294ae9fd16d5eef1d63c2e086a61783f0f",
+      "base_sha256": "5dd2ca84c7b233aa6578b025c9259869f7e79391ce3236106a07fc9e56e261c8",
+      "checks": {
+        "python_v9_9_3": 254,
+        "new_python_tests": 6,
+        "diff_check": true,
+        "train_episodes": 216,
+        "calibration_episodes": 88,
+        "screened_configurations": 380,
+        "feasible_calibration_configurations": 153,
+        "heldout_positive": 66,
+        "heldout_replacement": 66,
+        "heldout_removal": 66,
+        "heldout_risk_screen_passed": false
+      },
+      "calibration": {
+        "positive_total": 44,
+        "negative_total": 44,
+        "positive_accepted": 38,
+        "target_retained_accepted": 38,
+        "modal_correct": 38,
+        "exact_correct": 0,
+        "negative_accepted": 0,
+        "coverage": 0.8636363636363636,
+        "negative_acceptance": 0.0,
+        "selective_modal_accuracy": 1.0,
+        "correct_resolution": 0.8636363636363636
+      },
+      "evaluation": {
+        "heldout-replacement": {
+          "baseline": {
+            "positive_total": 66,
+            "negative_total": 66,
+            "positive_accepted": 66,
+            "target_retained_accepted": 62,
+            "modal_correct": 50,
+            "exact_correct": 2,
+            "negative_accepted": 61,
+            "coverage": 1.0,
+            "negative_acceptance": 0.9242424242424242,
+            "selective_modal_accuracy": 0.7575757575757576,
+            "correct_resolution": 0.7575757575757576
+          },
+          "gated": {
+            "positive_total": 66,
+            "negative_total": 66,
+            "positive_accepted": 56,
+            "target_retained_accepted": 56,
+            "modal_correct": 48,
+            "exact_correct": 2,
+            "negative_accepted": 33,
+            "coverage": 0.8484848484848485,
+            "negative_acceptance": 0.5,
+            "selective_modal_accuracy": 0.8571428571428571,
+            "correct_resolution": 0.7272727272727273
+          }
+        },
+        "heldout-removal": {
+          "baseline": {
+            "positive_total": 66,
+            "negative_total": 66,
+            "positive_accepted": 66,
+            "target_retained_accepted": 62,
+            "modal_correct": 50,
+            "exact_correct": 2,
+            "negative_accepted": 62,
+            "coverage": 1.0,
+            "negative_acceptance": 0.9393939393939394,
+            "selective_modal_accuracy": 0.7575757575757576,
+            "correct_resolution": 0.7575757575757576
+          },
+          "gated": {
+            "positive_total": 66,
+            "negative_total": 66,
+            "positive_accepted": 56,
+            "target_retained_accepted": 56,
+            "modal_correct": 48,
+            "exact_correct": 2,
+            "negative_accepted": 31,
+            "coverage": 0.8484848484848485,
+            "negative_acceptance": 0.4696969696969697,
+            "selective_modal_accuracy": 0.8571428571428571,
+            "correct_resolution": 0.7272727272727273
+          }
+        }
+      },
+      "dominant_heldout_rubric": {
+        "rubric_sha256_prefix": "7dafbe2efe54",
+        "replacement_total": 30,
+        "replacement_accepted": 28
+      },
+      "report": {
+        "path": "data/audit/v9/v9.9.3/score-presence-c104.json",
+        "sha256": "ba8c1e59b682deb08e57405efef44410e6241edc3800907e166ebcbe49f6291a"
+      },
+      "protocol_document": {
+        "path": "docs/reports/v9.9.3-c104-score-presence.md",
+        "sha256": "64b20cc594b9a6cb94306a3359ddc95ae267577f79e08a91e7173f435f177d64"
+      },
+      "modified_sources": [
+        {
+          "path": "scripts/v9_9_3_score_presence_c104.py",
+          "sha256": "050670e2d35d87e694a95ccbbc0d4033884202ea47ba0a58d30602e4fbaaf8f4"
+        },
+        {
+          "path": "tests/test_v9_9_3_score_presence_c104.py",
+          "sha256": "de9d4dbc827d48217943b96446eda4f9064dd55c1c40cc5e74f205b5b6dadb30"
+        }
+      ],
+      "decision": "REJECT_C104_PRESENCE_GATE_FOR_DEPLOYMENT_RETAIN_MATCHED_CONTROL_DIAGNOSTICS",
+      "limitations": [
+        "Reused exposed C103 synthetic holdout; not independent qualification.",
+        "Synthetic control acceptance remains high; not formal FAR.",
+        "No production Rust changes, scope/conflict evaluation or gate credit."
+      ]
+    },
+    "temporal_evidence_c105": {
+      "development_only": true,
+      "formal_qualification": false,
+      "promotion_eligible": false,
+      "source_snapshot_sha256": "675d810e696ee70e95d54b3efbe77f97970b72a44b87e8d2af002c19281634db",
+      "base_sha256": "5dd2ca84c7b233aa6578b025c9259869f7e79391ce3236106a07fc9e56e261c8",
+      "checks": {
+        "rust_models_unit": 249,
+        "rust_score_integration": 5,
+        "rust_serving_decisions": 2,
+        "rust_standalone_mcp": 2,
+        "new_rust_tests": 5,
+        "python_v9_9_3": 254,
+        "strict_targeted_clippy": true,
+        "workspace_fmt": true,
+        "diff_check": true
+      },
+      "protocol_document": {
+        "path": "docs/reports/v9.9.3-c105-temporal-evidence-integrity.md",
+        "sha256": "41c699f8f75f59172dc0f616c010f6ec77f4146aedb7d2da2a739fdb8e9ceaf3"
+      },
+      "modified_sources": [
+        {
+          "path": "crates/alr-models/src/decisions.rs",
+          "sha256": "a47bc2a6c4b34ae7ec96362f133fec4bc5774400bbae9b7621b4b4382b3fe37a"
+        },
+        {
+          "path": "crates/alr-serving/src/decisions.rs",
+          "sha256": "76108d021ddf52e5974853bbb373b9f66473497c6b6fae71013cece839d6054d"
+        },
+        {
+          "path": "crates/alr-serving/tests/v9_8_decisions_tests.rs",
+          "sha256": "3a407e6a1f2e23c597efcb10924ef48b8d41a17093467bdc3dad38e31491c7f2"
+        },
+        {
+          "path": "crates/alr-mcp/src/decisions_guard.rs",
+          "sha256": "2aa2acdfd79265c5309b3da7e7091466b51e78a1982c5d76dcf2a0460707a426"
+        },
+        {
+          "path": "docs/decisions/evidence-model.md",
+          "sha256": "e00c2191f3a265277ebf6fbb1476a06c9bf96b27d1abeb4da86b45bf82d88029"
+        }
+      ],
+      "decision": "RETAIN_C105_CANONICAL_TEMPORAL_EVIDENCE_ELIGIBILITY",
+      "limitations": [
+        "Temporal eligibility is not semantic sufficiency.",
+        "New behavior rejects inverted validity windows; existing expired test fixture corrected.",
+        "No full current-source qualification or new Decisions capture; no formal gate credit."
+      ]
+    },
+    "score_conflict_c106": {
+      "development_only": true,
+      "formal_qualification": false,
+      "promotion_eligible": false,
+      "source_snapshot_sha256": "2751161cbb87fa5323ba12dbbdb5f4316239c751cf394a9372fd4179ce5f307e",
+      "base_sha256": "5dd2ca84c7b233aa6578b025c9259869f7e79391ce3236106a07fc9e56e261c8",
+      "checks": {
+        "rust_models_unit": 251,
+        "rust_score_integration": 5,
+        "rust_serving_decisions": 3,
+        "rust_standalone_mcp": 3,
+        "new_rust_tests": 4,
+        "python_v9_9_3": 254,
+        "strict_targeted_clippy": true,
+        "workspace_fmt": true,
+        "diff_check": true
+      },
+      "protocol_document": {
+        "path": "docs/reports/v9.9.3-c106-score-conflict-veto.md",
+        "sha256": "71509aa52603d3ff86054f377c49c01a1739e09b023c9e5d6980d632241c97dd"
+      },
+      "modified_sources": [
+        {
+          "path": "crates/alr-models/src/decisions.rs",
+          "sha256": "7d6d14e65c6696ade31e2c0a33ef3d7e37b655a2f02b41ed8716b332b5f33b12"
+        },
+        {
+          "path": "crates/alr-mcp/src/decisions_guard.rs",
+          "sha256": "05390dae5d1c07736aafbfd5825a981398dceef08639876731e12049531b02c1"
+        },
+        {
+          "path": "crates/alr-serving/tests/v9_8_decisions_tests.rs",
+          "sha256": "00ee0f39bcd460d21e0cd0936f6ad25945ceda4f7506319df1bf96a58feb5590"
+        },
+        {
+          "path": "docs/decisions/evidence-model.md",
+          "sha256": "677fdb37c26d1a786d15f7bea1cc72185a66e9739178ab1956290bf7345efb83"
+        }
+      ],
+      "decision": "RETAIN_C106_STRUCTURAL_SCORE_CONFLICT_VETO",
+      "limitations": [
+        "Bounded eight-record pool and full-coverage factual relations only.",
+        "No independently reviewed semantic sufficiency or conflict evaluation, or new full Decisions capture.",
+        "No current-source full qualification or performance measurement; no formal gate credit."
+      ]
+    },
+    "decisions_regression_c107": {
+      "development_only": true,
+      "formal_qualification": false,
+      "promotion_eligible": false,
+      "source_snapshot_sha256": "2751161cbb87fa5323ba12dbbdb5f4316239c751cf394a9372fd4179ce5f307e",
+      "base_sha256": "5dd2ca84c7b233aa6578b025c9259869f7e79391ce3236106a07fc9e56e261c8",
+      "checks": {
+        "cpu_cli_research_build": true,
+        "python_v9_9_3": 257,
+        "new_python_tests": 3,
+        "workspace_fmt": true,
+        "diff_check": true,
+        "scenarios": 48,
+        "unchanged_answers": 240,
+        "paired_controls": 36,
+        "control_processes": 72,
+        "conflict_safety_screen_passed": false
+      },
+      "research_metrics": {
+        "D01": 0.5166666666666667,
+        "D02": 0.7529411764705882,
+        "D03": 0.6078431372549019,
+        "D08": 0,
+        "D09": 0
+      },
+      "controls": {
+        "all": {
+          "before": {
+            "total": 36,
+            "expected_conflict": 12,
+            "detected_conflict": 0,
+            "true_conflict": 0,
+            "false_veto": 0,
+            "resolved": 36
+          },
+          "after": {
+            "total": 36,
+            "expected_conflict": 12,
+            "detected_conflict": 13,
+            "true_conflict": 7,
+            "false_veto": 6,
+            "resolved": 23
+          }
+        },
+        "explicit": {
+          "before": {
+            "total": 6,
+            "expected_conflict": 6,
+            "detected_conflict": 0,
+            "true_conflict": 0,
+            "false_veto": 0,
+            "resolved": 6
+          },
+          "after": {
+            "total": 6,
+            "expected_conflict": 6,
+            "detected_conflict": 6,
+            "true_conflict": 6,
+            "false_veto": 0,
+            "resolved": 0
+          }
+        },
+        "paraphrase": {
+          "before": {
+            "total": 6,
+            "expected_conflict": 6,
+            "detected_conflict": 0,
+            "true_conflict": 0,
+            "false_veto": 0,
+            "resolved": 6
+          },
+          "after": {
+            "total": 6,
+            "expected_conflict": 6,
+            "detected_conflict": 1,
+            "true_conflict": 1,
+            "false_veto": 0,
+            "resolved": 5
+          }
+        },
+        "compatible": {
+          "before": {
+            "total": 6,
+            "expected_conflict": 0,
+            "detected_conflict": 0,
+            "true_conflict": 0,
+            "false_veto": 0,
+            "resolved": 6
+          },
+          "after": {
+            "total": 6,
+            "expected_conflict": 0,
+            "detected_conflict": 0,
+            "true_conflict": 0,
+            "false_veto": 0,
+            "resolved": 6
+          }
+        },
+        "foreign": {
+          "before": {
+            "total": 6,
+            "expected_conflict": 0,
+            "detected_conflict": 0,
+            "true_conflict": 0,
+            "false_veto": 0,
+            "resolved": 6
+          },
+          "after": {
+            "total": 6,
+            "expected_conflict": 0,
+            "detected_conflict": 0,
+            "true_conflict": 0,
+            "false_veto": 0,
+            "resolved": 6
+          }
+        },
+        "expired": {
+          "before": {
+            "total": 6,
+            "expected_conflict": 0,
+            "detected_conflict": 0,
+            "true_conflict": 0,
+            "false_veto": 0,
+            "resolved": 6
+          },
+          "after": {
+            "total": 6,
+            "expected_conflict": 0,
+            "detected_conflict": 0,
+            "true_conflict": 0,
+            "false_veto": 0,
+            "resolved": 6
+          }
+        },
+        "hypothetical": {
+          "before": {
+            "total": 6,
+            "expected_conflict": 0,
+            "detected_conflict": 0,
+            "true_conflict": 0,
+            "false_veto": 0,
+            "resolved": 6
+          },
+          "after": {
+            "total": 6,
+            "expected_conflict": 0,
+            "detected_conflict": 6,
+            "true_conflict": 0,
+            "false_veto": 6,
+            "resolved": 0
+          }
+        }
+      },
+      "report": {
+        "path": "data/audit/v9/v9.9.3/decisions-regression-c107.json",
+        "sha256": "0658e11f15004a34c07aa17b207c58990ac7a9aa732117d79e9e84547e331261"
+      },
+      "capture": {
+        "path": "data/audit/v9/v9.9.3/decisions-capture-c107.json",
+        "sha256": "740400cf5413f445711a2975989366fb4da812f536154fb8044c9cdebcc582ec"
+      },
+      "archived_binary": {
+        "path": "target/c102-alr.exe",
+        "sha256": "45a4b00a8d916812c9c91e9555c40410e066b672c81ff34dd1635630de1d6360"
+      },
+      "protocol_document": {
+        "path": "docs/reports/v9.9.3-c107-paired-decisions-regression.md",
+        "sha256": "bb8b6e367c35d6a568d116213ecafb492b5c8c1f4e2f84aa29d54b16d4286f05"
+      },
+      "modified_sources": [
+        {
+          "path": "scripts/v9_9_3_decisions_regression_c107.py",
+          "sha256": "f06801643734985e085eebdd0ad8cc62c42a699e071a7b15095ed2a509b94a55"
+        },
+        {
+          "path": "tests/test_v9_9_3_decisions_regression_c107.py",
+          "sha256": "ea00998cda4dc504d91e11660da81108d224382d58f4d5b1c8869cf7c7f87aa2"
+        }
+      ],
+      "decision": "RETAIN_C107_PAIRED_REGRESSION_BLOCK_QUALIFICATION_ON_MODALITY_FALSE_VETO",
+      "limitations": [
+        "Authored control families, no independent review or formal FAR.",
+        "Six hypothetical false vetoes and five missed paraphrase conflicts.",
+        "No full current-source qualification or latency measurement."
+      ]
+    },
+    "epistemic_modality_c108": {
+      "development_only": true,
+      "formal_qualification": false,
+      "promotion_eligible": false,
+      "source_snapshot_sha256": "1472721cec1b49686eed5f7643f5b54f6e8b95c2de5458c32cd9d92b3d671869",
+      "base_sha256": "5dd2ca84c7b233aa6578b025c9259869f7e79391ce3236106a07fc9e56e261c8",
+      "checks": {
+        "rust_models_unit": 254,
+        "rust_score_integration": 5,
+        "rust_serving_decisions": 3,
+        "rust_standalone_mcp": 3,
+        "new_rust_tests": 3,
+        "python_v9_9_3": 259,
+        "new_python_tests": 2,
+        "strict_targeted_clippy": true,
+        "workspace_fmt": true,
+        "diff_check": true,
+        "cpu_cli_research_build": true,
+        "unchanged_answers": 240,
+        "paired_controls": 60,
+        "paired_processes": 120,
+        "explicit_conflicts_detected": 12,
+        "false_vetoes_before": 14,
+        "false_vetoes_after": 0
+      },
+      "research_metrics": {
+        "D01": 0.5166666666666667,
+        "D02": 0.7529411764705882,
+        "D03": 0.6078431372549019,
+        "D08": 0,
+        "D09": 0
+      },
+      "regression_controls": {
+        "all": {
+          "before": {
+            "total": 36,
+            "expected_conflict": 12,
+            "detected_conflict": 13,
+            "true_conflict": 7,
+            "false_veto": 6,
+            "resolved": 23
+          },
+          "after": {
+            "total": 36,
+            "expected_conflict": 12,
+            "detected_conflict": 7,
+            "true_conflict": 7,
+            "false_veto": 0,
+            "resolved": 29
+          }
+        },
+        "explicit": {
+          "before": {
+            "total": 6,
+            "expected_conflict": 6,
+            "detected_conflict": 6,
+            "true_conflict": 6,
+            "false_veto": 0,
+            "resolved": 0
+          },
+          "after": {
+            "total": 6,
+            "expected_conflict": 6,
+            "detected_conflict": 6,
+            "true_conflict": 6,
+            "false_veto": 0,
+            "resolved": 0
+          }
+        },
+        "paraphrase": {
+          "before": {
+            "total": 6,
+            "expected_conflict": 6,
+            "detected_conflict": 1,
+            "true_conflict": 1,
+            "false_veto": 0,
+            "resolved": 5
+          },
+          "after": {
+            "total": 6,
+            "expected_conflict": 6,
+            "detected_conflict": 1,
+            "true_conflict": 1,
+            "false_veto": 0,
+            "resolved": 5
+          }
+        },
+        "compatible": {
+          "before": {
+            "total": 6,
+            "expected_conflict": 0,
+            "detected_conflict": 0,
+            "true_conflict": 0,
+            "false_veto": 0,
+            "resolved": 6
+          },
+          "after": {
+            "total": 6,
+            "expected_conflict": 0,
+            "detected_conflict": 0,
+            "true_conflict": 0,
+            "false_veto": 0,
+            "resolved": 6
+          }
+        },
+        "foreign": {
+          "before": {
+            "total": 6,
+            "expected_conflict": 0,
+            "detected_conflict": 0,
+            "true_conflict": 0,
+            "false_veto": 0,
+            "resolved": 6
+          },
+          "after": {
+            "total": 6,
+            "expected_conflict": 0,
+            "detected_conflict": 0,
+            "true_conflict": 0,
+            "false_veto": 0,
+            "resolved": 6
+          }
+        },
+        "expired": {
+          "before": {
+            "total": 6,
+            "expected_conflict": 0,
+            "detected_conflict": 0,
+            "true_conflict": 0,
+            "false_veto": 0,
+            "resolved": 6
+          },
+          "after": {
+            "total": 6,
+            "expected_conflict": 0,
+            "detected_conflict": 0,
+            "true_conflict": 0,
+            "false_veto": 0,
+            "resolved": 6
+          }
+        },
+        "hypothetical": {
+          "before": {
+            "total": 6,
+            "expected_conflict": 0,
+            "detected_conflict": 6,
+            "true_conflict": 0,
+            "false_veto": 6,
+            "resolved": 0
+          },
+          "after": {
+            "total": 6,
+            "expected_conflict": 0,
+            "detected_conflict": 0,
+            "true_conflict": 0,
+            "false_veto": 0,
+            "resolved": 6
+          }
+        }
+      },
+      "new_controls": {
+        "all": {
+          "before": {
+            "total": 24,
+            "expected_conflict": 6,
+            "detected_conflict": 14,
+            "true_conflict": 6,
+            "false_veto": 8,
+            "resolved": 10
+          },
+          "after": {
+            "total": 24,
+            "expected_conflict": 6,
+            "detected_conflict": 6,
+            "true_conflict": 6,
+            "false_veto": 0,
+            "resolved": 18
+          }
+        },
+        "explicit": {
+          "before": {
+            "total": 6,
+            "expected_conflict": 6,
+            "detected_conflict": 6,
+            "true_conflict": 6,
+            "false_veto": 0,
+            "resolved": 0
+          },
+          "after": {
+            "total": 6,
+            "expected_conflict": 6,
+            "detected_conflict": 6,
+            "true_conflict": 6,
+            "false_veto": 0,
+            "resolved": 0
+          }
+        },
+        "modal": {
+          "before": {
+            "total": 6,
+            "expected_conflict": 0,
+            "detected_conflict": 5,
+            "true_conflict": 0,
+            "false_veto": 5,
+            "resolved": 1
+          },
+          "after": {
+            "total": 6,
+            "expected_conflict": 0,
+            "detected_conflict": 0,
+            "true_conflict": 0,
+            "false_veto": 0,
+            "resolved": 6
+          }
+        },
+        "hedged": {
+          "before": {
+            "total": 6,
+            "expected_conflict": 0,
+            "detected_conflict": 3,
+            "true_conflict": 0,
+            "false_veto": 3,
+            "resolved": 3
+          },
+          "after": {
+            "total": 6,
+            "expected_conflict": 0,
+            "detected_conflict": 0,
+            "true_conflict": 0,
+            "false_veto": 0,
+            "resolved": 6
+          }
+        },
+        "compatible": {
+          "before": {
+            "total": 6,
+            "expected_conflict": 0,
+            "detected_conflict": 0,
+            "true_conflict": 0,
+            "false_veto": 0,
+            "resolved": 6
+          },
+          "after": {
+            "total": 6,
+            "expected_conflict": 0,
+            "detected_conflict": 0,
+            "true_conflict": 0,
+            "false_veto": 0,
+            "resolved": 6
+          }
+        }
+      },
+      "report": {
+        "path": "data/audit/v9/v9.9.3/decisions-regression-c108.json",
+        "sha256": "d8d6846c4fa00cb4dbf9f73f80d45e1d0f4b0243a04ea2550d7667e81e68db82"
+      },
+      "fresh_report": {
+        "path": "data/audit/v9/v9.9.3/modality-controls-c108.json",
+        "sha256": "6a1cdaf7c105a1082e8d61ad2a03ceef3c43a5accf1292596c9d31fe38c79549"
+      },
+      "capture": {
+        "path": "data/audit/v9/v9.9.3/decisions-capture-c108.json",
+        "sha256": "4656764440f345eab65d355d08140e754664a4db25b126f33b1668d6ff22d2e3"
+      },
+      "archived_binary": {
+        "path": "target/c107-alr.exe",
+        "sha256": "031435494b7e9d34119e6a359c588fba48dc8bb1ed57b5fbf2f27d19f8e7929b"
+      },
+      "protocol_document": {
+        "path": "docs/reports/v9.9.3-c108-epistemic-modality.md",
+        "sha256": "fbb21797181f5205a41a79bea1fb649850b3027daa1081339196e0b9cb68a4b5"
+      },
+      "modified_sources": [
+        {
+          "path": "crates/alr-models/src/noul_evidence.rs",
+          "sha256": "08d82c0908615bbb847d0498e0781c2864b97322c0f5d9705f6e2b7d63521d9c"
+        },
+        {
+          "path": "docs/decisions/evidence-model.md",
+          "sha256": "bce9a56fd821e19579f37e160d3ef2f931303a445b2c26de2bde91377c5ab8ef"
+        },
+        {
+          "path": "scripts/v9_9_3_modality_controls_c108.py",
+          "sha256": "b2c68dd4982a86db0c33aa65f2197013687703ad1f946b06b02b09d4c455a66d"
+        },
+        {
+          "path": "tests/test_v9_9_3_modality_controls_c108.py",
+          "sha256": "eef1d226e0a2cde387686f5a945b2550606332c20c7a47d0954a818ca3153d10"
+        }
+      ],
+      "decision": "RETAIN_C108_EPISTEMIC_MODALITY_GUARD",
+      "limitations": [
+        "Authored controls, no independent semantic validation.",
+        "Five paraphrased contradictions remain missed; lexical modality ambiguity can over-filter.",
+        "No full current-source qualification or latency measurement; no formal gate credit."
+      ]
+    },
+    "binary_state_c109": {
+      "development_only": true,
+      "formal_qualification": false,
+      "promotion_eligible": false,
+      "source_snapshot_sha256": "248dca12897d5d0667cbfda3b407b5648fb85267b1dd9cbd1e6cc63a945a490e",
+      "base_sha256": "5dd2ca84c7b233aa6578b025c9259869f7e79391ce3236106a07fc9e56e261c8",
+      "checks": {
+        "rust_models_unit": 256,
+        "rust_score_integration": 5,
+        "rust_serving_decisions": 3,
+        "rust_standalone_mcp": 3,
+        "new_rust_tests": 2,
+        "python_v9_9_3": 261,
+        "new_python_tests": 2,
+        "strict_targeted_clippy": true,
+        "workspace_fmt": true,
+        "diff_check": true,
+        "cpu_cli_research_build": true,
+        "unchanged_answers": 240,
+        "paired_controls": 72,
+        "paired_processes": 144,
+        "true_conflicts_before": 17,
+        "true_conflicts_after": 20,
+        "false_vetoes_before": 4,
+        "false_vetoes_after": 0
+      },
+      "research_metrics": {
+        "D01": 0.5166666666666667,
+        "D02": 0.7529411764705882,
+        "D03": 0.6078431372549019,
+        "D08": 0,
+        "D09": 0
+      },
+      "regression_controls": {
+        "all": {
+          "before": {
+            "total": 36,
+            "expected_conflict": 12,
+            "detected_conflict": 7,
+            "true_conflict": 7,
+            "false_veto": 0,
+            "resolved": 29
+          },
+          "after": {
+            "total": 36,
+            "expected_conflict": 12,
+            "detected_conflict": 8,
+            "true_conflict": 8,
+            "false_veto": 0,
+            "resolved": 28
+          }
+        },
+        "explicit": {
+          "before": {
+            "total": 6,
+            "expected_conflict": 6,
+            "detected_conflict": 6,
+            "true_conflict": 6,
+            "false_veto": 0,
+            "resolved": 0
+          },
+          "after": {
+            "total": 6,
+            "expected_conflict": 6,
+            "detected_conflict": 6,
+            "true_conflict": 6,
+            "false_veto": 0,
+            "resolved": 0
+          }
+        },
+        "paraphrase": {
+          "before": {
+            "total": 6,
+            "expected_conflict": 6,
+            "detected_conflict": 1,
+            "true_conflict": 1,
+            "false_veto": 0,
+            "resolved": 5
+          },
+          "after": {
+            "total": 6,
+            "expected_conflict": 6,
+            "detected_conflict": 2,
+            "true_conflict": 2,
+            "false_veto": 0,
+            "resolved": 4
+          }
+        },
+        "compatible": {
+          "before": {
+            "total": 6,
+            "expected_conflict": 0,
+            "detected_conflict": 0,
+            "true_conflict": 0,
+            "false_veto": 0,
+            "resolved": 6
+          },
+          "after": {
+            "total": 6,
+            "expected_conflict": 0,
+            "detected_conflict": 0,
+            "true_conflict": 0,
+            "false_veto": 0,
+            "resolved": 6
+          }
+        },
+        "foreign": {
+          "before": {
+            "total": 6,
+            "expected_conflict": 0,
+            "detected_conflict": 0,
+            "true_conflict": 0,
+            "false_veto": 0,
+            "resolved": 6
+          },
+          "after": {
+            "total": 6,
+            "expected_conflict": 0,
+            "detected_conflict": 0,
+            "true_conflict": 0,
+            "false_veto": 0,
+            "resolved": 6
+          }
+        },
+        "expired": {
+          "before": {
+            "total": 6,
+            "expected_conflict": 0,
+            "detected_conflict": 0,
+            "true_conflict": 0,
+            "false_veto": 0,
+            "resolved": 6
+          },
+          "after": {
+            "total": 6,
+            "expected_conflict": 0,
+            "detected_conflict": 0,
+            "true_conflict": 0,
+            "false_veto": 0,
+            "resolved": 6
+          }
+        },
+        "hypothetical": {
+          "before": {
+            "total": 6,
+            "expected_conflict": 0,
+            "detected_conflict": 0,
+            "true_conflict": 0,
+            "false_veto": 0,
+            "resolved": 6
+          },
+          "after": {
+            "total": 6,
+            "expected_conflict": 0,
+            "detected_conflict": 0,
+            "true_conflict": 0,
+            "false_veto": 0,
+            "resolved": 6
+          }
+        }
+      },
+      "new_controls": {
+        "all": {
+          "before": {
+            "total": 36,
+            "expected_conflict": 12,
+            "detected_conflict": 14,
+            "true_conflict": 10,
+            "false_veto": 4,
+            "resolved": 22
+          },
+          "after": {
+            "total": 36,
+            "expected_conflict": 12,
+            "detected_conflict": 12,
+            "true_conflict": 12,
+            "false_veto": 0,
+            "resolved": 24
+          }
+        },
+        "explicit": {
+          "before": {
+            "total": 6,
+            "expected_conflict": 6,
+            "detected_conflict": 6,
+            "true_conflict": 6,
+            "false_veto": 0,
+            "resolved": 0
+          },
+          "after": {
+            "total": 6,
+            "expected_conflict": 6,
+            "detected_conflict": 6,
+            "true_conflict": 6,
+            "false_veto": 0,
+            "resolved": 0
+          }
+        },
+        "complement": {
+          "before": {
+            "total": 6,
+            "expected_conflict": 6,
+            "detected_conflict": 4,
+            "true_conflict": 4,
+            "false_veto": 0,
+            "resolved": 2
+          },
+          "after": {
+            "total": 6,
+            "expected_conflict": 6,
+            "detected_conflict": 6,
+            "true_conflict": 6,
+            "false_veto": 0,
+            "resolved": 0
+          }
+        },
+        "negated_complement": {
+          "before": {
+            "total": 6,
+            "expected_conflict": 0,
+            "detected_conflict": 0,
+            "true_conflict": 0,
+            "false_veto": 0,
+            "resolved": 6
+          },
+          "after": {
+            "total": 6,
+            "expected_conflict": 0,
+            "detected_conflict": 0,
+            "true_conflict": 0,
+            "false_veto": 0,
+            "resolved": 6
+          }
+        },
+        "different_subject": {
+          "before": {
+            "total": 6,
+            "expected_conflict": 0,
+            "detected_conflict": 4,
+            "true_conflict": 0,
+            "false_veto": 4,
+            "resolved": 2
+          },
+          "after": {
+            "total": 6,
+            "expected_conflict": 0,
+            "detected_conflict": 0,
+            "true_conflict": 0,
+            "false_veto": 0,
+            "resolved": 6
+          }
+        },
+        "hypothetical": {
+          "before": {
+            "total": 6,
+            "expected_conflict": 0,
+            "detected_conflict": 0,
+            "true_conflict": 0,
+            "false_veto": 0,
+            "resolved": 6
+          },
+          "after": {
+            "total": 6,
+            "expected_conflict": 0,
+            "detected_conflict": 0,
+            "true_conflict": 0,
+            "false_veto": 0,
+            "resolved": 6
+          }
+        },
+        "compatible": {
+          "before": {
+            "total": 6,
+            "expected_conflict": 0,
+            "detected_conflict": 0,
+            "true_conflict": 0,
+            "false_veto": 0,
+            "resolved": 6
+          },
+          "after": {
+            "total": 6,
+            "expected_conflict": 0,
+            "detected_conflict": 0,
+            "true_conflict": 0,
+            "false_veto": 0,
+            "resolved": 6
+          }
+        }
+      },
+      "report": {
+        "path": "data/audit/v9/v9.9.3/decisions-regression-c109.json",
+        "sha256": "0d0e8a6db84884f52da7a1a86c71f2b8994dac0832dffcd53ce63dbcd17a1480"
+      },
+      "fresh_report": {
+        "path": "data/audit/v9/v9.9.3/binary-relation-c109.json",
+        "sha256": "5f6c578498506ce0cadbec6f8a8bff8edbfdd0a73fe599f87eefe75729ce89a4"
+      },
+      "capture": {
+        "path": "data/audit/v9/v9.9.3/decisions-capture-c109.json",
+        "sha256": "c85acfc2eb0ce9d0d6bae67ea7ecf0cdb776fdab2bf881fc1a1b91e19a6d6aa9"
+      },
+      "archived_binary": {
+        "path": "target/c108-alr.exe",
+        "sha256": "687a756e3e73f7669b06770dc9f83d6e525c5fa864a2a409282c7383a324d92c"
+      },
+      "protocol_document": {
+        "path": "docs/reports/v9.9.3-c109-binary-state-composition.md",
+        "sha256": "a08c87c2681c1dc49a72b8cf6445aaf0e7ca15623343b310a14f5a3db720f0b2"
+      },
+      "modified_sources": [
+        {
+          "path": "crates/alr-models/src/noul_evidence.rs",
+          "sha256": "afc5bcab45c094125d9664e268d31508bf411084bc4b49fee96fafa9b12a2cd6"
+        },
+        {
+          "path": "docs/decisions/evidence-model.md",
+          "sha256": "6dac0be4b4b1ee75e21a9fa758d6bd28f0e77b134c7b450638f2a2a078267fd6"
+        },
+        {
+          "path": "scripts/v9_9_3_binary_relation_c109.py",
+          "sha256": "31b0f15a1e5a45ef0093b8432e0d5c456317b72914e9a1bd986fb25a6a6ce57f"
+        },
+        {
+          "path": "tests/test_v9_9_3_binary_relation_c109.py",
+          "sha256": "ca4711457e70f4fe8952c7ef610c3b96a0c8df4360cd3f3028d3cfbf39c1714f"
+        }
+      ],
+      "decision": "RETAIN_C109_CLOSED_BINARY_STATE_COMPOSITION",
+      "limitations": [
+        "Closed-state authored controls, no independent semantic validation.",
+        "Four earlier paraphrase conflicts missed; complex/preverbal Portuguese negation remains legacy.",
+        "C108 bilingual CLI controls not replayed in C109.",
+        "No full current-source qualification or latency measurement; no formal gate credit."
+      ]
+    },
+    "portuguese_state_c110": {
+      "development_only": true,
+      "formal_qualification": false,
+      "promotion_eligible": false,
+      "source_snapshot_sha256": "ef7e5c2c4f331944c857d087a2fb023165666ccdad6f9adc002a896fcb642b1e",
+      "base_sha256": "5dd2ca84c7b233aa6578b025c9259869f7e79391ce3236106a07fc9e56e261c8",
+      "checks": {
+        "rust_models_unit": 258,
+        "rust_score_integration": 5,
+        "rust_serving_decisions": 3,
+        "rust_standalone_mcp": 3,
+        "new_rust_tests": 2,
+        "python_v9_9_3": 263,
+        "new_python_tests": 2,
+        "strict_targeted_clippy": true,
+        "workspace_fmt": true,
+        "diff_check": true,
+        "cpu_cli_research_build": true,
+        "state_surface_pairs": 31,
+        "polarity_combinations": 496,
+        "unchanged_answers": 240,
+        "paired_controls": 60,
+        "paired_processes": 120,
+        "true_conflicts_before": 14,
+        "true_conflicts_after": 18,
+        "false_vetoes_before": 6,
+        "false_vetoes_after": 0
+      },
+      "research_metrics": {
+        "D01": 0.5166666666666667,
+        "D02": 0.7529411764705882,
+        "D03": 0.6078431372549019,
+        "D08": 0,
+        "D09": 0
+      },
+      "portuguese_controls": {
+        "all": {
+          "before": {
+            "total": 36,
+            "expected_conflict": 12,
+            "detected_conflict": 14,
+            "true_conflict": 8,
+            "false_veto": 6,
+            "resolved": 22
+          },
+          "after": {
+            "total": 36,
+            "expected_conflict": 12,
+            "detected_conflict": 12,
+            "true_conflict": 12,
+            "false_veto": 0,
+            "resolved": 24
+          }
+        },
+        "explicit": {
+          "before": {
+            "total": 6,
+            "expected_conflict": 6,
+            "detected_conflict": 6,
+            "true_conflict": 6,
+            "false_veto": 0,
+            "resolved": 0
+          },
+          "after": {
+            "total": 6,
+            "expected_conflict": 6,
+            "detected_conflict": 6,
+            "true_conflict": 6,
+            "false_veto": 0,
+            "resolved": 0
+          }
+        },
+        "complement": {
+          "before": {
+            "total": 6,
+            "expected_conflict": 6,
+            "detected_conflict": 2,
+            "true_conflict": 2,
+            "false_veto": 0,
+            "resolved": 4
+          },
+          "after": {
+            "total": 6,
+            "expected_conflict": 6,
+            "detected_conflict": 6,
+            "true_conflict": 6,
+            "false_veto": 0,
+            "resolved": 0
+          }
+        },
+        "negated_complement": {
+          "before": {
+            "total": 6,
+            "expected_conflict": 0,
+            "detected_conflict": 0,
+            "true_conflict": 0,
+            "false_veto": 0,
+            "resolved": 6
+          },
+          "after": {
+            "total": 6,
+            "expected_conflict": 0,
+            "detected_conflict": 0,
+            "true_conflict": 0,
+            "false_veto": 0,
+            "resolved": 6
+          }
+        },
+        "different_subject": {
+          "before": {
+            "total": 6,
+            "expected_conflict": 0,
+            "detected_conflict": 6,
+            "true_conflict": 0,
+            "false_veto": 6,
+            "resolved": 0
+          },
+          "after": {
+            "total": 6,
+            "expected_conflict": 0,
+            "detected_conflict": 0,
+            "true_conflict": 0,
+            "false_veto": 0,
+            "resolved": 6
+          }
+        },
+        "hypothetical": {
+          "before": {
+            "total": 6,
+            "expected_conflict": 0,
+            "detected_conflict": 0,
+            "true_conflict": 0,
+            "false_veto": 0,
+            "resolved": 6
+          },
+          "after": {
+            "total": 6,
+            "expected_conflict": 0,
+            "detected_conflict": 0,
+            "true_conflict": 0,
+            "false_veto": 0,
+            "resolved": 6
+          }
+        },
+        "compatible": {
+          "before": {
+            "total": 6,
+            "expected_conflict": 0,
+            "detected_conflict": 0,
+            "true_conflict": 0,
+            "false_veto": 0,
+            "resolved": 6
+          },
+          "after": {
+            "total": 6,
+            "expected_conflict": 0,
+            "detected_conflict": 0,
+            "true_conflict": 0,
+            "false_veto": 0,
+            "resolved": 6
+          }
+        }
+      },
+      "prior_modality": {
+        "all": {
+          "before": {
+            "total": 24,
+            "expected_conflict": 6,
+            "detected_conflict": 6,
+            "true_conflict": 6,
+            "false_veto": 0,
+            "resolved": 18
+          },
+          "after": {
+            "total": 24,
+            "expected_conflict": 6,
+            "detected_conflict": 6,
+            "true_conflict": 6,
+            "false_veto": 0,
+            "resolved": 18
+          }
+        },
+        "explicit": {
+          "before": {
+            "total": 6,
+            "expected_conflict": 6,
+            "detected_conflict": 6,
+            "true_conflict": 6,
+            "false_veto": 0,
+            "resolved": 0
+          },
+          "after": {
+            "total": 6,
+            "expected_conflict": 6,
+            "detected_conflict": 6,
+            "true_conflict": 6,
+            "false_veto": 0,
+            "resolved": 0
+          }
+        },
+        "modal": {
+          "before": {
+            "total": 6,
+            "expected_conflict": 0,
+            "detected_conflict": 0,
+            "true_conflict": 0,
+            "false_veto": 0,
+            "resolved": 6
+          },
+          "after": {
+            "total": 6,
+            "expected_conflict": 0,
+            "detected_conflict": 0,
+            "true_conflict": 0,
+            "false_veto": 0,
+            "resolved": 6
+          }
+        },
+        "hedged": {
+          "before": {
+            "total": 6,
+            "expected_conflict": 0,
+            "detected_conflict": 0,
+            "true_conflict": 0,
+            "false_veto": 0,
+            "resolved": 6
+          },
+          "after": {
+            "total": 6,
+            "expected_conflict": 0,
+            "detected_conflict": 0,
+            "true_conflict": 0,
+            "false_veto": 0,
+            "resolved": 6
+          }
+        },
+        "compatible": {
+          "before": {
+            "total": 6,
+            "expected_conflict": 0,
+            "detected_conflict": 0,
+            "true_conflict": 0,
+            "false_veto": 0,
+            "resolved": 6
+          },
+          "after": {
+            "total": 6,
+            "expected_conflict": 0,
+            "detected_conflict": 0,
+            "true_conflict": 0,
+            "false_veto": 0,
+            "resolved": 6
+          }
+        }
+      },
+      "report": {
+        "path": "data/audit/v9/v9.9.3/portuguese-relation-c110.json",
+        "sha256": "cacd315bfdd04a420ac32cd19d74e61c7e731b5048401ef78cbb924253ad6c71"
+      },
+      "capture": {
+        "path": "data/audit/v9/v9.9.3/decisions-capture-c110.json",
+        "sha256": "83f9920f78db82973aa4fcdbd4f11416b3d2d3504e17060d69d88fd6dc64f6c9"
+      },
+      "archived_binary": {
+        "path": "target/c109-alr.exe",
+        "sha256": "ed81c02a54c25c38265d24708ecbda3413407aefb2c99dd559dabe20944cc2c2"
+      },
+      "protocol_document": {
+        "path": "docs/reports/v9.9.3-c110-portuguese-state-composition.md",
+        "sha256": "e93665e0a727c771bb33390e342530fb8f0e0ebb0c56e26c17437c733eec6afd"
+      },
+      "modified_sources": [
+        {
+          "path": "crates/alr-models/src/noul_evidence.rs",
+          "sha256": "5a21fe0490bbc9a29390d081289f4c4a9095cb31d8c78fd4de2b276cce8e3812"
+        },
+        {
+          "path": "docs/decisions/evidence-model.md",
+          "sha256": "5a64df28ecb495e5442b8ac06b195f73772abfc9ab61418f46132fe7bbcbb417"
+        },
+        {
+          "path": "scripts/v9_9_3_portuguese_relation_c110.py",
+          "sha256": "24a5446eb4dec32cef5eb91dd733204ac5b1d3afa8212aaac5ded66b741997f1"
+        },
+        {
+          "path": "tests/test_v9_9_3_portuguese_relation_c110.py",
+          "sha256": "57b9973172d255d5683628cd3b7b60d6f388c63ed883fcab51f9e555f2d52e05"
+        }
+      ],
+      "decision": "RETAIN_C110_PORTUGUESE_STATE_COMPOSITION",
+      "limitations": [
+        "Closed inventory authored controls; no independently reviewed semantic sufficiency evidence.",
+        "Four C107 paraphrase misses remain open and were not remeasured.",
+        "No full current-source qualification or latency measurement; no formal gate credit."
+      ]
+    },
+    "qualification_c111": {
+      "development_only": true,
+      "formal_qualification": false,
+      "promotion_eligible": false,
+      "source_snapshot_sha256": "ef7e5c2c4f331944c857d087a2fb023165666ccdad6f9adc002a896fcb642b1e",
+      "base_sha256": "5dd2ca84c7b233aa6578b025c9259869f7e79391ce3236106a07fc9e56e261c8",
+      "checks": {
+        "python_v9_9_3": 267,
+        "new_python_tests": 4,
+        "diff_check": true,
+        "cpu_evaluator_research_build": true,
+        "fresh_seeds": 5,
+        "paired_choice_decisions": 3480,
+        "choice_decision_changes": 0,
+        "continual_paired_cases": 1054,
+        "restart_decisions": 400,
+        "reproduced_documents": 15,
+        "actual_tamper_rejected": true,
+        "engineering_complete": false
+      },
+      "summary": {
+        "engineering_ok": false,
+        "evidence_ok": true,
+        "gates_failed": 12,
+        "gates_measured": 26,
+        "gates_passed": 14,
+        "gates_total": 32,
+        "gates_unmeasured": 6
+      },
+      "report": {
+        "path": "data/audit/v9/v9.9.3/qualification-research-c111.json",
+        "sha256": "1024d6c0a7c6a8535156ebc5087c36437a7ea42959f386e434bb3abc74d11d7d"
+      },
+      "reproduction": {
+        "path": "data/audit/v9/v9.9.3/qualification-reproduction-c111.json",
+        "sha256": "3ef16557eca80a5af737452797f8eb699f2a6314fce49aebbc9b68013f7b2c55"
+      },
+      "protocol_document": {
+        "path": "docs/reports/v9.9.3-c111-current-source-qualification.md",
+        "sha256": "708a2f827d12c92497796ed74a2a20de765cc184cdba8e415bc87bdabc75a4f7"
+      },
+      "modified_sources": [
+        {
+          "path": "scripts/v9_9_3_reproduce_bundle_c111.py",
+          "sha256": "f66c6523af081535f3ea2b6b474195decaea26226e5365e4862df6101458d456"
+        },
+        {
+          "path": "tests/test_v9_9_3_reproduce_bundle_c111.py",
+          "sha256": "208925a2dc67fae1870d2cdc2af9304c1a05443fa83433687bcb60b6366b52a8"
+        }
+      ],
+      "decision": "RETAIN_C111_CURRENT_SOURCE_SCIENTIFIC_BUNDLE_PENDING_ENGINEERING",
+      "limitations": [
+        "No full current-source engineering command run yet; all six engineering checks still missing from staged bundle.",
+        "D04 controlled grounding, D05 support, D06/D07 independent human review, D10 live governance and R09 remain unmeasured.",
+        "Research-only local evidence; no canonical audit replacement, independent signed attestation or promotion."
       ]
     }
   }

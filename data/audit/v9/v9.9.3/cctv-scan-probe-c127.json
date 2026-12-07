@@ -1,0 +1,56 @@
+{
+  "schema": 1,
+  "development_only": true,
+  "formal_qualification": false,
+  "promotion_eligible": false,
+  "source_snapshot": "fdd555555746f8e982514fb7e297edda8fed6f0f8cbcd852f063c6454e4ed912",
+  "rustc": "1.98.1",
+  "inputs": [
+    {
+      "path": "scripts/c127_cctv_scan_probe.rs",
+      "sha256": "2f6d78314d6fc7267b36b04f55c935aa6c90037a5d63f2cbb4b306c87c720cf1"
+    },
+    {
+      "path": "target/c127-cctv-probe/block-probe.rs",
+      "sha256": "aa0955ea0f0ce575489221f9d1de4592e36adce7a4d5369f457614b5949e41d4"
+    },
+    {
+      "path": "target/c127-cctv-probe/debug.exe",
+      "sha256": "c1b29517ddf40f12aca42be166e752d29eaeab9b22acbe773b01f022a3b4d25a"
+    },
+    {
+      "path": "target/c127-cctv-probe/release.exe",
+      "sha256": "a3d5bbc6090caf60be1567f318bdce252193fe5cea63c72fdfbbf244b4e85cdd"
+    },
+    {
+      "path": "target/c127-cctv-probe/debug-row.exe",
+      "sha256": "47fb1e2229db7302774cb913e82aa86695f0720610e5051111cc365d615f4acf"
+    },
+    {
+      "path": "target/c127-cctv-probe/release-row.exe",
+      "sha256": "f052016c375a6fcfbe15dfeb7ca37b33ac1081a0a96f9579244cac5eb21e2083"
+    },
+    {
+      "path": "target/c127-cctv-probe/debug.log",
+      "sha256": "42e296de6bad3f4f5b3e282092ee33f3281f6283f92e7284151e5753c594b622"
+    },
+    {
+      "path": "target/c127-cctv-probe/release.log",
+      "sha256": "2562d89ca208c9ff2e9add7c7918954c1e356201bfd7a401c42ad3017663d32d"
+    },
+    {
+      "path": "target/c127-cctv-probe/debug-row.log",
+      "sha256": "8446ebc9a39cdf41f483b2b4700a7e4b9bd279e3fed18df015904c6705ab7d10"
+    },
+    {
+      "path": "target/c127-cctv-probe/release-row.log",
+      "sha256": "65aabf678ee645637f34378be4578f59f396be25af5314c7fd1a211229943ec1"
+    }
+  ],
+  "logs": {
+    "debug.log": "parity_cases=378\nmode=0 baseline_us=1595.020 block_us=377.230 ratio=0.237\nmode=1 baseline_us=1711.520 block_us=692.565 ratio=0.405\nmode=2 baseline_us=3893.970 block_us=5728.665 ratio=1.471\nmode=3 baseline_us=1654.480 block_us=2856.830 ratio=1.727\nmode=5 baseline_us=1732.260 block_us=2093.085 ratio=1.208\n",
+    "release.log": "parity_cases=378\nmode=0 baseline_us=278.450 block_us=43.120 ratio=0.155\nmode=1 baseline_us=297.680 block_us=72.280 ratio=0.243\nmode=2 baseline_us=509.615 block_us=456.840 ratio=0.896\nmode=3 baseline_us=273.225 block_us=235.665 ratio=0.863\nmode=5 baseline_us=324.725 block_us=253.000 ratio=0.779\n",
+    "debug-row.log": "parity_cases=378\nmode=0 baseline_us=1543.965 block_us=404.605 ratio=0.262 row_us=60.515 row_ratio=0.039\nmode=1 baseline_us=1703.635 block_us=697.195 ratio=0.409 row_us=612.410 row_ratio=0.359\nmode=2 baseline_us=3803.245 block_us=5687.665 ratio=1.495 row_us=4171.060 row_ratio=1.097\nmode=3 baseline_us=1747.720 block_us=2874.295 ratio=1.645 row_us=1680.440 row_ratio=0.962\nmode=5 baseline_us=1990.055 block_us=2394.365 ratio=1.203 row_us=2093.550 row_ratio=1.052\n",
+    "release-row.log": "parity_cases=378\nmode=0 baseline_us=332.240 block_us=46.995 ratio=0.141 row_us=17.305 row_ratio=0.052\nmode=1 baseline_us=396.165 block_us=95.160 ratio=0.240 row_us=116.355 row_ratio=0.294\nmode=2 baseline_us=573.195 block_us=582.865 ratio=1.017 row_us=453.925 row_ratio=0.792\nmode=3 baseline_us=304.235 block_us=306.035 ratio=1.006 row_us=286.090 row_ratio=0.940\nmode=5 baseline_us=356.175 block_us=293.260 ratio=0.823 row_us=326.245 row_ratio=0.916\n"
+  }
+}

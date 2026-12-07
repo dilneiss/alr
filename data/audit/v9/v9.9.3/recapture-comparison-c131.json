@@ -1,0 +1,233 @@
+{
+  "schema": 1,
+  "development_only": true,
+  "formal_qualification": false,
+  "promotion_eligible": false,
+  "old_source": "fdd555555746f8e982514fb7e297edda8fed6f0f8cbcd852f063c6454e4ed912",
+  "source_snapshot": "880b85e2218e7d2b5db6b829dc7ea75174b16d0f41c67cd39069b76a3226ef0f",
+  "inputs": [
+    {
+      "path": "target/c130-prior-producers/v9_8_full_eval.exe",
+      "sha256": "613dba8477569cd01e2194607c6b1c2e067c65dcac58b160398cd867e47eda8b"
+    },
+    {
+      "path": "target/research/examples/v9_8_full_eval.exe",
+      "sha256": "251dea5896b6a272e0a833a81dae983ef4ad1934ce97a9e41a884aebccca327d"
+    },
+    {
+      "path": "models/frozen/v9.9.3/candidates/v9_9_3_candidate_seed101.alrsr1",
+      "sha256": "355a0ffdb0fc604d00449152acd3c961d3b4aebcd116dfa991dd44c5f99040c6"
+    },
+    {
+      "path": "target/c123-fresh-seeds/seed101-eval.json",
+      "sha256": "502786937027ff01509cb30fe3065c7e75e24e345b2eaaef157e48576a7ea729"
+    },
+    {
+      "path": "target/c123-fresh-seeds/seed101-process.log",
+      "sha256": "6cc5765d863e45f8436681f2bf1b7a1319f1cbe635fc2ec7f4178194bbf15d84"
+    },
+    {
+      "path": "target/c130-fresh-seeds/seed101-eval.json",
+      "sha256": "5e9703a8b15685cb0ffaf5e6b850d1a60e10e75119978d6e9efa9e5e04cb23e6"
+    },
+    {
+      "path": "target/c130-fresh-seeds/seed101-process.log",
+      "sha256": "edf771bff74183bbb3d966ebcd7c6778b8d4d82cb1d5158566b580835f274c6f"
+    },
+    {
+      "path": "models/frozen/v9.9.3/candidates/v9_9_3_candidate_seed102.alrsr1",
+      "sha256": "4985599bdb9f2b5b59b36582c386d0c6b8a8a80dc5ed868ecb3f9ee1d6d24e36"
+    },
+    {
+      "path": "target/c123-fresh-seeds/seed102-eval.json",
+      "sha256": "8cc2b3d12bebf968f975130e9a6cb0c339d4cead2e43929464072c766e6015e2"
+    },
+    {
+      "path": "target/c123-fresh-seeds/seed102-process.log",
+      "sha256": "f3155db1b2b005cd719f24b4ac125870c1430b8a80cbb51341ec20c5cb6d5573"
+    },
+    {
+      "path": "target/c130-fresh-seeds/seed102-eval.json",
+      "sha256": "e3ac1f36fd5afcbf17a3ed7cb0d4bf3787e83d59970bc3d674809c7948fee321"
+    },
+    {
+      "path": "target/c130-fresh-seeds/seed102-process.log",
+      "sha256": "073f709b849b11a29bac4a3c7709a9164858cf4319f22c49e37694049f69f7fa"
+    },
+    {
+      "path": "models/frozen/v9.9.3/candidates/v9_9_3_candidate_seed103.alrsr1",
+      "sha256": "79318cb19f4645040fcb362638295f13ead462db2959d13c0f7dd4da979ff7b1"
+    },
+    {
+      "path": "target/c123-fresh-seeds/seed103-eval.json",
+      "sha256": "28bcd928dc4f4589baa904688908d4fd7b1f7549c7661c513182880ce72fa428"
+    },
+    {
+      "path": "target/c123-fresh-seeds/seed103-process.log",
+      "sha256": "5703ab92cc804504419ad3d334e094bcfda2406e2446eba8738935ea0628bd6d"
+    },
+    {
+      "path": "target/c130-fresh-seeds/seed103-eval.json",
+      "sha256": "47d53e4fe067fa35ee70f84a7d48c34825d1d7d5363793f22db33af7030fdc47"
+    },
+    {
+      "path": "target/c130-fresh-seeds/seed103-process.log",
+      "sha256": "436dca636b63ac67b000010c0ab3abc685edfc0074f401a1601dc2509c1bcb41"
+    },
+    {
+      "path": "models/frozen/v9.9.3/candidates/v9_9_3_candidate_seed104.alrsr1",
+      "sha256": "5dd2ca84c7b233aa6578b025c9259869f7e79391ce3236106a07fc9e56e261c8"
+    },
+    {
+      "path": "target/c123-fresh-seeds/seed104-eval.json",
+      "sha256": "3d1ed4ccd9b59cee4c0a84e6e45643475cff187688dd029ec3a0d0161573a48f"
+    },
+    {
+      "path": "target/c123-fresh-seeds/seed104-process.log",
+      "sha256": "bcb12622809f649e2cbcfbe24eba1610b3061c377272deebf74e7b2084c287df"
+    },
+    {
+      "path": "target/c130-fresh-seeds/seed104-eval.json",
+      "sha256": "9db7a2ebcce86226688c5dd35090ff03b6c69fc87976a1c771a6c0d4c62ee699"
+    },
+    {
+      "path": "target/c130-fresh-seeds/seed104-process.log",
+      "sha256": "131116fdaca4985947d3eedd4ec8e4033e7df0e4d37794e61ea8638a7d97ec17"
+    },
+    {
+      "path": "models/frozen/v9.9.3/candidates/v9_9_3_candidate_seed105.alrsr1",
+      "sha256": "38d368cfa18697f3f66fcb3ec81ee03e616717a5e5713fa638bb46b15e8df9a5"
+    },
+    {
+      "path": "target/c123-fresh-seeds/seed105-eval.json",
+      "sha256": "0b90120a273019bd867d7d883ca31527b23cf93a0f875aac50316378a4d37cea"
+    },
+    {
+      "path": "target/c123-fresh-seeds/seed105-process.log",
+      "sha256": "806c67a2e6141a895a2221a46bdc887308a794cada2733fe1e9a7ef17a3d74b6"
+    },
+    {
+      "path": "target/c130-fresh-seeds/seed105-eval.json",
+      "sha256": "21611b9e7e3bf2c1c9a958d757f46af26d945b9433bffa623104219341adbb8c"
+    },
+    {
+      "path": "target/c130-fresh-seeds/seed105-process.log",
+      "sha256": "d8afe52c5ba4d8f86baec72471474f4639a426900c588d146cd63621899ee894"
+    }
+  ],
+  "datasets": {
+    "data/audit/v8/v8.7-noul-reliability.json": "bab5816005fadd876b02af2f712f7eef1cb78822cd145319b77cc9a0755bb19b",
+    "data/datasets/dev_export/assin2/validation.jsonl": "b64f43952669e908a88f41f9ca9478e204f876fd651bfc11f8d81c7c51675bc4",
+    "data/datasets/dev_export/banking77/validation.jsonl": "a302cc510a6fccf2c1a201d635bbe373afe36cdbea576ea250fd09e1d854c887",
+    "data/datasets/dev_export/clinc150/validation.jsonl": "fa88add83d3ea5fe74087c776632b874e3b5da55bae0061841f2d28c0fbc0c66",
+    "data/eval/v8.6/bilingual_suite.jsonl": "cf07a1e3f7573d34f042cf1193fca2cfad37b41c070f6b33477308841f476546",
+    "data/eval/v9/banking77_descriptions.json": "c029dcb6d84ac9575840cdca6b2ec188488ff9f2726644ac47bf13d8284b6339",
+    "data/eval/v9/clinc150_descriptions.json": "e59fbce91fa10c6760fc3abdfb48f8296ede8308bdc3c79a6c5598f6a08f8df8",
+    "data/eval/v9/natural_splits.json": "238e6d8f4bc9cc93b16ded789224a7d6f1f5f66341e8bc7ccc266157a5c61c9c",
+    "data/eval/v9/v9_1_bilingual_meta.json": "294dfe1f23bf858a44dfdf399c76c5a49a6e62a7a3aaa43af7a374e2da5c2903",
+    "data/eval/v9/v9_1_bilingual_suite.jsonl": "2832ea0ac1f3a884222d09f626d6aa89f822229f0770dcd1c74736654d0c4c01",
+    "data/eval/v9/v9_2_untouched_meta.json": "20de6e3a466722531dd0890bb5a3fcf8b780f51a443c02e8c5d77bd5a7599409",
+    "data/eval/v9/v9_2_untouched_suite.jsonl": "ff6bfbfea4b020c47c339c0c615bb35b3d861efe666e8ff3600a173822a8db44",
+    "data/eval/v9/v9_3_reasoning_meta.json": "2031db5a9c3bd76218b09ccc3218797f76d7a0742f419dacffb80a34b8863cd6",
+    "data/eval/v9/v9_3_reasoning_suite.jsonl": "293cfd55eda0e88d33afed1eb5645c04bfea0487227a63b5d502af0a91d9408d",
+    "data/eval/v9/v9_4_score_suite.jsonl": "dd575d814f6c96c924657c734875e10f58d3088bb04df5b27136746927565ee1",
+    "data/eval/v9/v9_5_fresh_quantity_suite.jsonl": "bd94eb233fe427f28a11cfdaa0bc0ef65d162b178e70f0888fd6e680072f0b07",
+    "data/eval/v9/v9_5_multilingual_suite.jsonl": "aad50505f375ee81931286df0d92a2c272ca8e144668c607805da98bdee02c97",
+    "data/eval/v9/v9_5_nli_3way_suite.jsonl": "15d7bf6e6f6204ba3f74aa6d0a7f1f7350ede5b16ccf535e0df785bc4d8ba7a6",
+    "data/eval/v9/v9_6_transfer_meta.json": "f38eb7fb683f8e1d410c2c5d80eae7c34c0126fdc40817c32f1b312396736ab9",
+    "data/eval/v9/v9_6_transfer_suite.jsonl": "aa654f53829651daa71261440249534704e1d5ccb188b0163f767a7f16dbeb39",
+    "data/eval/v9/v9_bilingual_suite.jsonl": "10f3a04dde5327dc56311e6702d8dd799e2436fbeaa4e534bd7b63b157fb4784",
+    "data/eval/v9/v9_bilingual_suite_meta.json": "3ccb5abc89bbd013b098354afd8891e71e675bbbeb7b639bb7a6889b5436a6b1"
+  },
+  "summary": {
+    "cases": 3480,
+    "changed": 0
+  },
+  "seeds": {
+    "101": {
+      "banking77": {
+        "cases": 300,
+        "changed": 0,
+        "changes": []
+      },
+      "clinc150": {
+        "cases": 300,
+        "changed": 0,
+        "changes": []
+      },
+      "v96_unseen_transfer": {
+        "cases": 96,
+        "changed": 0,
+        "changes": []
+      }
+    },
+    "102": {
+      "banking77": {
+        "cases": 300,
+        "changed": 0,
+        "changes": []
+      },
+      "clinc150": {
+        "cases": 300,
+        "changed": 0,
+        "changes": []
+      },
+      "v96_unseen_transfer": {
+        "cases": 96,
+        "changed": 0,
+        "changes": []
+      }
+    },
+    "103": {
+      "banking77": {
+        "cases": 300,
+        "changed": 0,
+        "changes": []
+      },
+      "clinc150": {
+        "cases": 300,
+        "changed": 0,
+        "changes": []
+      },
+      "v96_unseen_transfer": {
+        "cases": 96,
+        "changed": 0,
+        "changes": []
+      }
+    },
+    "104": {
+      "banking77": {
+        "cases": 300,
+        "changed": 0,
+        "changes": []
+      },
+      "clinc150": {
+        "cases": 300,
+        "changed": 0,
+        "changes": []
+      },
+      "v96_unseen_transfer": {
+        "cases": 96,
+        "changed": 0,
+        "changes": []
+      }
+    },
+    "105": {
+      "banking77": {
+        "cases": 300,
+        "changed": 0,
+        "changes": []
+      },
+      "clinc150": {
+        "cases": 300,
+        "changed": 0,
+        "changes": []
+      },
+      "v96_unseen_transfer": {
+        "cases": 96,
+        "changed": 0,
+        "changes": []
+      }
+    }
+  }
+}

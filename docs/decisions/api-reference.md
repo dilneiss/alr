@@ -67,7 +67,7 @@ Existing compatibility routes (`/v1/systemone`, `/api/v1/decisions`, `alr.decide
 - **`questions`**: `1..=100` items (accepts a JSON map `{ "<id>": { ... } }` or array `[ { "id": "<id>", ... } ]`).
 - **`question_id`**: Must match `^[A-Za-z0-9_-]{1,64}$`.
 - **`Choice` options**: `2..=255` candidate entries (map or array of strings/objects). Evaluated canonically independent of candidate ordering or opaque label identifiers.
-- **`Score` levels**: `2..=10` ordinal levels (single rubric or multi-criteria rubric).
+- **`Score` levels**: `2..=10` ordinal levels (single rubric or multi-criteria rubric). Level labels must be unique and nonblank. Explicit numeric anchors must lie within the finite scale and all effective anchors must be strictly ordered in the declared direction. Multi-criteria IDs must be unique and weights positive with a finite sum.
 - **`evidence`**: Up to `256` items, max `16 KiB` per excerpt, max `256 KiB` total evidence bytes.
 - **`decisionPrompt`**: Max `16 KiB`.
 - **JSON depth**: Bounded at `16`.
@@ -83,6 +83,8 @@ Existing compatibility routes (`/v1/systemone`, `/api/v1/decisions`, `alr.decide
 ---
 
 ## Response Shape & Error Semantics
+
+For a resolved single-rubric `Score`, `answer` is the continuous expected value on the rubric's scale, while `score_details.level` is the selected ordinal index and `score_details.level_value` is that level's numeric anchor. These values need not be equal. The additive `level_value` field is omitted for abstentions and multi-criteria aggregation. Probabilities retain their canonical level labels; no rounding to the nearest ordinal level is applied to the expected score. Ordinary numeric scores retain three-decimal presentation, with narrow scales preserving their precision and all reported values bounded by the scale.
 
 | Status Code | Meaning |
 |---|---|

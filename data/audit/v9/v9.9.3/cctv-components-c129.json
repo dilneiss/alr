@@ -1,0 +1,48 @@
+{
+  "schema": 1,
+  "development_only": true,
+  "formal_qualification": false,
+  "promotion_eligible": false,
+  "source_snapshot": "880b85e2218e7d2b5db6b829dc7ea75174b16d0f41c67cd39069b76a3226ef0f",
+  "inputs": [
+    {
+      "path": "scripts/c129_prepare_cctv_components.py",
+      "sha256": "6a87af5708ff174c5d77d2a7b78dfbf822cde9c45fb96c88f64428cce60a6e1f"
+    },
+    {
+      "path": "scripts/c129_cctv_components_probe.rs",
+      "sha256": "b20ab27874d58673adbf2c720701e57043501f604a99a82078bb47b6be66539c"
+    },
+    {
+      "path": "target/c129-cctv-components/baseline.rs",
+      "sha256": "f2dfaaedbc4708dbf31f2a1cec4f9ff575f370d06247ca9af4749327319fd416"
+    },
+    {
+      "path": "target/c129-cctv-components/candidate.rs",
+      "sha256": "cf5fd3e1a19031f68ba201dc09f9bd9fe3d7df839d5ab5c08bb59a8bce872cd8"
+    },
+    {
+      "path": "target/c129-cctv-components/debug.exe",
+      "sha256": "eb551440f8888b5c0ac81274db621392d7704f3475aec04a470065758c8417e8"
+    },
+    {
+      "path": "target/c129-cctv-components/optimized.exe",
+      "sha256": "803ee50ba1f8b07fa702ed82686f384e804e3ce1bd1aee96446e0d77b30523bc"
+    },
+    {
+      "path": "target/c129-cctv-components/debug.log",
+      "sha256": "4fa6c24215b9b41bfa186b1d69af5691b707750650bfd42e7978d195118a23da"
+    },
+    {
+      "path": "target/c129-cctv-components/optimized.log",
+      "sha256": "feecd0291fb7e2150958b6e9155ea7597fbe10acaf04f5b95b1b1b389f6ee533"
+    }
+  ],
+  "summary": {
+    "parity_frames_per_profile": 2592,
+    "disposition": "not_integrated_mixed_latency",
+    "python_passed": 312,
+    "python_skipped": 1,
+    "release_status": "pending_at_checkpoint"
+  }
+}

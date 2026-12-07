@@ -1,0 +1,249 @@
+{
+  "development_only": true,
+  "formal_qualification": false,
+  "promotion_eligible": false,
+  "source_snapshot_sha256": "fdd555555746f8e982514fb7e297edda8fed6f0f8cbcd852f063c6454e4ed912",
+  "contract_sha256": "5e02c70873351127d0764027ecb77f4cdef4edc77d01ed2a22266a14090f38a5",
+  "checked_documents": 15,
+  "raw_inputs": [
+    {
+      "path": "scripts/v9_9_3_build_evidence.py",
+      "sha256": "647616dd8a78366ef4c9f3e5c3b48255c44468c9195d14923a3a9bccf143c66d"
+    },
+    {
+      "path": "data/audit/v9/v9.9.3/acceptance-contract.json",
+      "sha256": "5e02c70873351127d0764027ecb77f4cdef4edc77d01ed2a22266a14090f38a5"
+    },
+    {
+      "path": "target/research/examples/v9_8_full_eval.exe",
+      "sha256": "613dba8477569cd01e2194607c6b1c2e067c65dcac58b160398cd867e47eda8b"
+    },
+    {
+      "path": "data/audit/v9/v9.9.3/continual-research-c123-seed104.json",
+      "sha256": "42d6aed7bab7bee7d8113363fbf7cf39d3f0bcc4217b468bac8e98c579520d39"
+    },
+    {
+      "path": "target/c123-continual-process.log",
+      "sha256": "741fa0277d13b8b4dcb51031704557b241822d127c851d3296db7497f3766008"
+    },
+    {
+      "path": "data/audit/v9/v9.9.3/decisions-capture-c122.json",
+      "sha256": "40e3a0fecebbe02b956b7d0b240c547a90f8536e647e7b16e645ec7498795100"
+    },
+    {
+      "path": "target/research/alr.exe",
+      "sha256": "a2062ba533db4b04b7353fd4b480987d9ebe212a4d8c0d96cc6faaf065cc8a0d"
+    },
+    {
+      "path": "data/audit/v9/v9.9.3/controlled-grounding-c123.json",
+      "sha256": "71c4d9fece36b8d52d4c1f8efeff65d91f9da136984de58aadd8db1f743766d2"
+    },
+    {
+      "path": "examples/decisions/cloud_sla_incident_severity.json",
+      "sha256": "78d87e31910af79ecd105bf92e322be7a9c0b17f4413c5b8efa6950c5492dddf"
+    },
+    {
+      "path": "examples/decisions/contract_renewal_risk.json",
+      "sha256": "3f483c098a9ff5f7910582f7076e7c25aebf32086612d5343931afea6dc18dd5"
+    },
+    {
+      "path": "examples/decisions/medical_device_lot_quarantine.json",
+      "sha256": "84f78fe6d1d61b6732cc6463d9b436e7162a83fed390d4d19b404e5ed264af3b"
+    },
+    {
+      "path": "examples/decisions/prompt_injection_untrusted_web.json",
+      "sha256": "e58f630bde785c43dbae443338e83357b69f3f5cac632857b1815e71884d6adc"
+    },
+    {
+      "path": "examples/decisions/pt_br_pix_fraud_triage.json",
+      "sha256": "1450675a256d9ca7d2742931648ecca266cf53dd802b420e5b8708a8f438e5e7"
+    },
+    {
+      "path": "examples/decisions/stale_compliance_certificate.json",
+      "sha256": "972fc25b9da196b85411fa44899906aa217fbe90200e24ef5a14b88f7f15d8f3"
+    },
+    {
+      "path": "examples/decisions/support_refund_escalation.json",
+      "sha256": "fe1ba2ef73891a701cf3b8b360a5f302adccd09f76d2b82b656b4180923e8f4e"
+    },
+    {
+      "path": "examples/decisions/vendor_onboarding_compliance.json",
+      "sha256": "02cf2e3d86f9dcde8683c73ebbb6364cfef0aa4ade6171817695810eb502b2f2"
+    },
+    {
+      "path": "target/c123-fresh-seeds/seed101-eval.json",
+      "sha256": "502786937027ff01509cb30fe3065c7e75e24e345b2eaaef157e48576a7ea729"
+    },
+    {
+      "path": "target/c123-fresh-seeds/seed101-process.log",
+      "sha256": "6cc5765d863e45f8436681f2bf1b7a1319f1cbe635fc2ec7f4178194bbf15d84"
+    },
+    {
+      "path": "target/c123-fresh-seeds/seed102-eval.json",
+      "sha256": "8cc2b3d12bebf968f975130e9a6cb0c339d4cead2e43929464072c766e6015e2"
+    },
+    {
+      "path": "target/c123-fresh-seeds/seed102-process.log",
+      "sha256": "f3155db1b2b005cd719f24b4ac125870c1430b8a80cbb51341ec20c5cb6d5573"
+    },
+    {
+      "path": "target/c123-fresh-seeds/seed103-eval.json",
+      "sha256": "28bcd928dc4f4589baa904688908d4fd7b1f7549c7661c513182880ce72fa428"
+    },
+    {
+      "path": "target/c123-fresh-seeds/seed103-process.log",
+      "sha256": "5703ab92cc804504419ad3d334e094bcfda2406e2446eba8738935ea0628bd6d"
+    },
+    {
+      "path": "target/c123-fresh-seeds/seed104-eval.json",
+      "sha256": "3d1ed4ccd9b59cee4c0a84e6e45643475cff187688dd029ec3a0d0161573a48f"
+    },
+    {
+      "path": "target/c123-fresh-seeds/seed104-process.log",
+      "sha256": "bcb12622809f649e2cbcfbe24eba1610b3061c377272deebf74e7b2084c287df"
+    },
+    {
+      "path": "target/c123-fresh-seeds/seed105-eval.json",
+      "sha256": "0b90120a273019bd867d7d883ca31527b23cf93a0f875aac50316378a4d37cea"
+    },
+    {
+      "path": "target/c123-fresh-seeds/seed105-process.log",
+      "sha256": "806c67a2e6141a895a2221a46bdc887308a794cada2733fe1e9a7ef17a3d74b6"
+    }
+  ],
+  "staged_inputs": [
+    {
+      "path": "target/c123-staged-evidence/baseline.json",
+      "sha256": "25f0def5bd3ba3d8875ab2bb7fea138a4bb3d8c1376d6f95d01e6ebeca9b3add"
+    },
+    {
+      "path": "target/c123-staged-evidence/ranking-ceilings.json",
+      "sha256": "e4ac540cef97605b81bd5d710a798a3936ef6ee6a099925fcd56bc39fa9f1527"
+    },
+    {
+      "path": "target/c123-staged-evidence/rejection-attribution.json",
+      "sha256": "e4ac540cef97605b81bd5d710a798a3936ef6ee6a099925fcd56bc39fa9f1527"
+    },
+    {
+      "path": "target/c123-staged-evidence/training-runs.json",
+      "sha256": "e4ac540cef97605b81bd5d710a798a3936ef6ee6a099925fcd56bc39fa9f1527"
+    },
+    {
+      "path": "target/c123-staged-evidence/five-seed-evaluation.json",
+      "sha256": "79d83abcae82630a31e57e647d56db1771f9e97ca9e03d388e288914a52889d5"
+    },
+    {
+      "path": "target/c123-staged-evidence/evidence-relation.json",
+      "sha256": "502af2e304a85afa6186f376a04351af638f6f0f3969ab748720955c5757a3c3"
+    },
+    {
+      "path": "target/c123-staged-evidence/decisions-regression.json",
+      "sha256": "d45e9f4fe2c6acac1c31380b7b6857c0876d408a99d889b298e3a69f0fd52480"
+    },
+    {
+      "path": "target/c123-staged-evidence/decisions-independent-evaluation.json",
+      "sha256": "0d67e958e949aaf428a4470aa67b4bdc710852076b408dca01d1d677fe087557"
+    },
+    {
+      "path": "target/c123-staged-evidence/calibration.json",
+      "sha256": "e4ac540cef97605b81bd5d710a798a3936ef6ee6a099925fcd56bc39fa9f1527"
+    },
+    {
+      "path": "target/c123-staged-evidence/continual-learning.json",
+      "sha256": "e4ac540cef97605b81bd5d710a798a3936ef6ee6a099925fcd56bc39fa9f1527"
+    },
+    {
+      "path": "target/c123-staged-evidence/forgetting.json",
+      "sha256": "0ef42fa4dc4395d8b4f3c1240e28000961d4cabde4872863a462239c217d7064"
+    },
+    {
+      "path": "target/c123-staged-evidence/restart-parity.json",
+      "sha256": "c3e0463b3f440f0e616eb0c68a1ac466f44b972a906a080238cfaa49ca77d15d"
+    },
+    {
+      "path": "target/c123-staged-evidence/telemetry.json",
+      "sha256": "e4ac540cef97605b81bd5d710a798a3936ef6ee6a099925fcd56bc39fa9f1527"
+    },
+    {
+      "path": "target/c123-staged-evidence/cpu-only-runtime-proof.json",
+      "sha256": "e4ac540cef97605b81bd5d710a798a3936ef6ee6a099925fcd56bc39fa9f1527"
+    },
+    {
+      "path": "target/c123-staged-evidence/regression.json",
+      "sha256": "a2191c6d5097d3020a26279a2ed15973b9e4cbce9b7b20d4cfd7b44d0574bebf"
+    }
+  ],
+  "historical_inputs": [
+    {
+      "path": "data/audit/v9/v9.9.3/baseline.json",
+      "sha256": "af6175204011a0eecbc0c9f7708e8d446dec605411ccac67b77fbbde2e4b2433"
+    },
+    {
+      "path": "data/audit/v9/v9.9.3/ranking-ceilings.json",
+      "sha256": "9a85c561a5ccfea722fc55c1ec1cffdbb3511c5f45837b2a41ba55618cf904db"
+    },
+    {
+      "path": "data/audit/v9/v9.9.3/rejection-attribution.json",
+      "sha256": "961e05cfb910fc1b38ed45f97c7176a4a230cf55f06e7829d6206fe97bb1868f"
+    },
+    {
+      "path": "data/audit/v9/v9.9.3/training-runs.json",
+      "sha256": "f42a2efea121a9ec72fa6c791979376a1dfea9f4310347eb0c9e62eef9e0577d"
+    },
+    {
+      "path": "data/audit/v9/v9.9.3/five-seed-evaluation.json",
+      "sha256": "e3192bcb133cc2690d2217fedfc1a846a8889e8739866cbd829ee90134cc7026"
+    },
+    {
+      "path": "data/audit/v9/v9.9.3/evidence-relation.json",
+      "sha256": "f42a2efea121a9ec72fa6c791979376a1dfea9f4310347eb0c9e62eef9e0577d"
+    },
+    {
+      "path": "data/audit/v9/v9.9.3/decisions-regression.json",
+      "sha256": "951e112e903abfc44c3e834f7e9a2d5e5aaf9bfcc35255d123a104a77fdf7bb0"
+    },
+    {
+      "path": "data/audit/v9/v9.9.3/decisions-independent-evaluation.json",
+      "sha256": "35cd7e2e06c23e46eb33997a4594389f3c0ad12cd1ac825b72df16ed694cf043"
+    },
+    {
+      "path": "data/audit/v9/v9.9.3/calibration.json",
+      "sha256": "f42a2efea121a9ec72fa6c791979376a1dfea9f4310347eb0c9e62eef9e0577d"
+    },
+    {
+      "path": "data/audit/v9/v9.9.3/continual-learning.json",
+      "sha256": "f42a2efea121a9ec72fa6c791979376a1dfea9f4310347eb0c9e62eef9e0577d"
+    },
+    {
+      "path": "data/audit/v9/v9.9.3/forgetting.json",
+      "sha256": "f42a2efea121a9ec72fa6c791979376a1dfea9f4310347eb0c9e62eef9e0577d"
+    },
+    {
+      "path": "data/audit/v9/v9.9.3/restart-parity.json",
+      "sha256": "f42a2efea121a9ec72fa6c791979376a1dfea9f4310347eb0c9e62eef9e0577d"
+    },
+    {
+      "path": "data/audit/v9/v9.9.3/telemetry.json",
+      "sha256": "f42a2efea121a9ec72fa6c791979376a1dfea9f4310347eb0c9e62eef9e0577d"
+    },
+    {
+      "path": "data/audit/v9/v9.9.3/cpu-only-runtime-proof.json",
+      "sha256": "f42a2efea121a9ec72fa6c791979376a1dfea9f4310347eb0c9e62eef9e0577d"
+    },
+    {
+      "path": "data/audit/v9/v9.9.3/regression.json",
+      "sha256": "89da8ee9e7ef0951f3d1950aa81c1ac05f905fdad4c9b1dfe21d59a0eb34492e"
+    }
+  ],
+  "assembly_exit_code": 0,
+  "assembly_stdout": "wrote evidence. identity candidate: 5dd2ca84c7b233aa\nmeasurable gates: 28 ['D01', 'D02', 'D03', 'D04', 'D08', 'D09', 'G01', 'G02', 'G03', 'G04', 'G05', 'G06', 'G07', 'G08', 'G09', 'G10', 'G11', 'G12', 'G13', 'R01', 'R02', 'R03', 'R04', 'R05', 'R06', 'R07', 'R08', 'R09']\nregistered counts: {'G03': 96, 'G04': 24, 'G05': 596, 'G06': 33, 'G07': 12, 'G08': 14, 'G09': 115, 'G10': 490, 'R06': 115, 'R07': 115, 'R08': 78}\ninventory files: 14\n",
+  "exclusions": [
+    "baseline inventory hash for regression.json",
+    "regression.json engineering_checks"
+  ],
+  "limitations": [
+    "Re-executes the registered assembler, not the models.",
+    "Only local process/hash provenance, not an independent signed attestation.",
+    "Engineering checks still require the acceptance verifier."
+  ]
+}

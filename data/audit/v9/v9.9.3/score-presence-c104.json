@@ -1,0 +1,237 @@
+{
+ "development_only": true,
+ "formal_qualification": false,
+ "promotion_eligible": false,
+ "source_snapshot_sha256": "2dc828082a2853851f477e750c6f91294ae9fd16d5eef1d63c2e086a61783f0f",
+ "base_sha256": "5dd2ca84c7b233aa6578b025c9259869f7e79391ce3236106a07fc9e56e261c8",
+ "probe_sha256": "7d0181948fc39b9a8f4c545999d8d45c3c19cc00fdc042a1eccdf7b14cfee33e",
+ "original_report_sha256": "b41855d62d0112a6b79498151aa0d4e08eb66131a339ac7970a2e57215a6ff99",
+ "selector_sha256": "d7de591fcb1774d9a0defbfbf682dd31cfd874d6cfe9a483dfa58723b712a586",
+ "script_sha256": "050670e2d35d87e694a95ccbbc0d4033884202ea47ba0a58d30602e4fbaaf8f4",
+ "bundle_sha256": "9d02ed93d044718a4237f2c6334bd09e3281dca6367208294d5bdde5f604d197",
+ "rubric_groups": [
+  8,
+  4,
+  4
+ ],
+ "overlap_removed": 0,
+ "train_episodes": 216,
+ "calibration_episodes": 88,
+ "calibration": {
+  "baseline": {
+   "positive_total": 44,
+   "negative_total": 44,
+   "positive_accepted": 44,
+   "target_retained_accepted": 41,
+   "modal_correct": 42,
+   "exact_correct": 0,
+   "negative_accepted": 39,
+   "coverage": 1.0,
+   "negative_acceptance": 0.8863636363636364,
+   "selective_modal_accuracy": 0.9545454545454546,
+   "correct_resolution": 0.9545454545454546
+  },
+  "policy": {
+   "selected": {
+    "regularization": 1.0,
+    "threshold": 0.43,
+    "head": {
+     "weights": [
+      3.8857751815119745,
+      2.83665919749403,
+      0.014483676439550262,
+      9.377966134371203,
+      -8.292720638919373,
+      -1.8295436152555082,
+      0.11083134956168596,
+      0.01329545756993134,
+      -0.05409022024389069,
+      -3.114637275458019,
+      -0.24515970554823702,
+      -0.5671491913015027,
+      19.86715079407481,
+      3.4782971380751606,
+      1.126691704026345,
+      1.1535119814237544
+     ],
+     "bias": -19.90487223314672
+    },
+    "metrics": {
+     "positive_total": 44,
+     "negative_total": 44,
+     "positive_accepted": 38,
+     "target_retained_accepted": 38,
+     "modal_correct": 38,
+     "exact_correct": 0,
+     "negative_accepted": 0,
+     "coverage": 0.8636363636363636,
+     "negative_acceptance": 0.0,
+     "selective_modal_accuracy": 1.0,
+     "correct_resolution": 0.8636363636363636
+    },
+    "passed": true
+   },
+   "safe_frontier": {
+    "regularization": 1.0,
+    "threshold": 0.4,
+    "head": {
+     "weights": [
+      3.8857751815119745,
+      2.83665919749403,
+      0.014483676439550262,
+      9.377966134371203,
+      -8.292720638919373,
+      -1.8295436152555082,
+      0.11083134956168596,
+      0.01329545756993134,
+      -0.05409022024389069,
+      -3.114637275458019,
+      -0.24515970554823702,
+      -0.5671491913015027,
+      19.86715079407481,
+      3.4782971380751606,
+      1.126691704026345,
+      1.1535119814237544
+     ],
+     "bias": -19.90487223314672
+    },
+    "metrics": {
+     "positive_total": 44,
+     "negative_total": 44,
+     "positive_accepted": 39,
+     "target_retained_accepted": 38,
+     "modal_correct": 39,
+     "exact_correct": 0,
+     "negative_accepted": 1,
+     "coverage": 0.8863636363636364,
+     "negative_acceptance": 0.022727272727272728,
+     "selective_modal_accuracy": 1.0,
+     "correct_resolution": 0.8863636363636364
+    },
+    "passed": false
+   },
+   "coverage_frontier": {
+    "regularization": 1.0,
+    "threshold": 0.41,
+    "head": {
+     "weights": [
+      3.8857751815119745,
+      2.83665919749403,
+      0.014483676439550262,
+      9.377966134371203,
+      -8.292720638919373,
+      -1.8295436152555082,
+      0.11083134956168596,
+      0.01329545756993134,
+      -0.05409022024389069,
+      -3.114637275458019,
+      -0.24515970554823702,
+      -0.5671491913015027,
+      19.86715079407481,
+      3.4782971380751606,
+      1.126691704026345,
+      1.1535119814237544
+     ],
+     "bias": -19.90487223314672
+    },
+    "metrics": {
+     "positive_total": 44,
+     "negative_total": 44,
+     "positive_accepted": 38,
+     "target_retained_accepted": 38,
+     "modal_correct": 38,
+     "exact_correct": 0,
+     "negative_accepted": 0,
+     "coverage": 0.8636363636363636,
+     "negative_acceptance": 0.0,
+     "selective_modal_accuracy": 1.0,
+     "correct_resolution": 0.8636363636363636
+    },
+    "passed": true
+   },
+   "evaluated": 380,
+   "feasible": 153,
+   "min_modal": 35
+  }
+ },
+ "evaluation": {
+  "heldout-replacement": {
+   "baseline": {
+    "positive_total": 66,
+    "negative_total": 66,
+    "positive_accepted": 66,
+    "target_retained_accepted": 62,
+    "modal_correct": 50,
+    "exact_correct": 2,
+    "negative_accepted": 61,
+    "coverage": 1.0,
+    "negative_acceptance": 0.9242424242424242,
+    "selective_modal_accuracy": 0.7575757575757576,
+    "correct_resolution": 0.7575757575757576
+   },
+   "gated": {
+    "positive_total": 66,
+    "negative_total": 66,
+    "positive_accepted": 56,
+    "target_retained_accepted": 56,
+    "modal_correct": 48,
+    "exact_correct": 2,
+    "negative_accepted": 33,
+    "coverage": 0.8484848484848485,
+    "negative_acceptance": 0.5,
+    "selective_modal_accuracy": 0.8571428571428571,
+    "correct_resolution": 0.7272727272727273
+   }
+  },
+  "heldout-removal": {
+   "baseline": {
+    "positive_total": 66,
+    "negative_total": 66,
+    "positive_accepted": 66,
+    "target_retained_accepted": 62,
+    "modal_correct": 50,
+    "exact_correct": 2,
+    "negative_accepted": 62,
+    "coverage": 1.0,
+    "negative_acceptance": 0.9393939393939394,
+    "selective_modal_accuracy": 0.7575757575757576,
+    "correct_resolution": 0.7575757575757576
+   },
+   "gated": {
+    "positive_total": 66,
+    "negative_total": 66,
+    "positive_accepted": 56,
+    "target_retained_accepted": 56,
+    "modal_correct": 48,
+    "exact_correct": 2,
+    "negative_accepted": 31,
+    "coverage": 0.8484848484848485,
+    "negative_acceptance": 0.4696969696969697,
+    "selective_modal_accuracy": 0.8571428571428571,
+    "correct_resolution": 0.7272727272727273
+   }
+  }
+ },
+ "files": {
+  "calibration-capture.json": "985cc2531492d2380cebe5be6b403cec25441717fcc224d21fca03afb8b5d9a5",
+  "calibration-inventory.json": "715b18d771c2c3f730de16d60413e3e92e19fa5bd59dc376e5fc332a61ea3221",
+  "calibration.log": "25adb7a7d8eb3ff3e87e1631034ec2b894a421c6ac07cf947a4ce55328cea84c",
+  "heldout-removal-capture.json": "75bd6230d8c5051f5b0446a2f8711a05cdb358c4154f4be46816ddc6cfb48fd5",
+  "heldout-removal-inventory.json": "20306600f286d9d1eb55a35f1a924c871095c46c175ce8885d7fcfcee3ac5e46",
+  "heldout-removal.log": "e5e1f142251d442c058fe5c50fb18c2aaa6e469f84a9e512517d0c47e1be4d79",
+  "heldout-replacement-capture.json": "eeb77564c2dbf48a3daa9e29076def12f75bdf49105be46ffd31cc7b2fa9ec08",
+  "heldout-replacement-inventory.json": "4ff797ad2e2434edb3c5e0e4b7d54e1843db670a9a6a15286fe8d1ef124464a5",
+  "heldout-replacement.log": "f665c128b231b3377d285ad72e27855aa1a726d326a24831eb029aee69cb3a1f",
+  "selection-lock.json": "f6902e8b42a019b9f071300e68a6e74bed2aba9e0e8b13b1c01a4539e328e817",
+  "train-capture.json": "87d647584b627b9a44588ec4bc96ec8b1c05e7e47c2ba728b95ddc98650d0ce3",
+  "train-inventory.json": "e92c9a7283b6f0d4bf23a486f20a77e1b14a644e21e71fe62af59c8ba2ad833b",
+  "train.log": "6ab8efee280b42084939d4f51215df7ceb3f29fd3f85668c0e8e612b22ba17c9"
+ },
+ "limitations": [
+  "Synthetic matched-cardinality replacement controls, not independent OOD or formal FAR.",
+  "C103 holdout already exposed; if screened in, evaluation is a retrospective diagnostic only.",
+  "No production admission or probability rewriting. Gate can only suppress resolved outcomes.",
+  "Rubric-text split does not prove independent semantic-family or backbone separation.",
+  "No heldout run when strict calibration fails."
+ ]
+}

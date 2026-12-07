@@ -114,6 +114,101 @@ async fn call_mcp(state: Arc<AppState>, key: &str, tool: &str, args: Value) -> (
 }
 
 #[tokio::test]
+async fn c106_score_conflict_preserves_both_polarities_on_rest_and_mcp() {
+    let tmp = TempDir::new().unwrap();
+    let data = tmp.path().join("data");
+    let auth = tmp.path().join("auth");
+    std::fs::create_dir_all(&data).unwrap();
+    std::fs::create_dir_all(&auth).unwrap();
+    let state = Arc::new(AppState::new(test_config(&data, &auth)).unwrap());
+    state.warm_up().unwrap();
+    let filler = "General administrative history with no factual claim about the asset. ".repeat(5);
+    let payload = json!({"profile":"fast","reference_time":"2026-12-02T00:00:00Z",
+        "evidence":[{"id":"a","excerpt":format!("{filler}The backup is encrypted.")},{"id":"b","excerpt":format!("{filler}The backup is not encrypted.")}],
+        "questions":{"q":{"type":"score","criteria":["The backup is not encrypted","The backup is encrypted"]}}});
+    let (status, rest) = call_rest(
+        state.clone(),
+        "POST",
+        "/v1/decisions",
+        Some(READER_KEY),
+        Some(payload.clone()),
+    )
+    .await;
+    let (mcp_status, mcp) = call_mcp(state, READER_KEY, "alr.decisions.evaluate", payload).await;
+    assert_eq!(status, StatusCode::OK, "{rest}");
+    assert_eq!(mcp_status, StatusCode::OK, "{mcp}");
+    assert!(mcp["error"].is_null(), "{mcp}");
+    let a = &rest["answers"]["q"];
+    assert_eq!(a, &mcp["result"]["answers"]["q"]);
+    assert_eq!(a["status"], "conflicting_evidence");
+    assert!(
+        a["answer"].is_null()
+            && a["score_details"].is_null()
+            && a["calibrated_probability"].is_null()
+    );
+    assert_eq!(a["probabilities"], json!({}));
+    assert_eq!(a["citations"][0]["polarity"], "supporting");
+    assert_eq!(a["contradicting_citations"][0]["polarity"], "contradicting");
+    assert_eq!(
+        a["citations"][0]["matched_excerpt"],
+        "The backup is not encrypted."
+    );
+    assert_eq!(
+        a["contradicting_citations"][0]["matched_excerpt"],
+        "The backup is encrypted."
+    );
+    assert_eq!(a["action_authorized"], false);
+}
+
+#[tokio::test]
+async fn c105_temporal_eligibility_matches_rest_and_mcp() {
+    let tmp = TempDir::new().unwrap();
+    let data = tmp.path().join("data");
+    let auth = tmp.path().join("auth");
+    std::fs::create_dir_all(&data).unwrap();
+    std::fs::create_dir_all(&auth).unwrap();
+    let state = Arc::new(AppState::new(test_config(&data, &auth)).unwrap());
+    state.warm_up().unwrap();
+    for (published, expected_flag) in [
+        (None, "missing_timestamp_for_freshness"),
+        (Some("2026-12-03T00:00:00Z"), "future_timestamp"),
+        (Some("2026-11-01T00:00:00Z"), "exceeds_max_evidence_age"),
+    ] {
+        let payload = json!({"profile":"fast","reference_time":"2026-12-02T00:00:00Z","max_evidence_age_secs":86400,
+            "evidence":[{"id":"record","excerpt":"The backup is encrypted.","published_at":published,"valid_from":"2026-01-01","valid_until":"2026-12-31"}],
+            "questions":{"q":{"type":"score","criteria":["The backup is not encrypted","The backup is encrypted"]}}});
+        let (status, rest) = call_rest(
+            state.clone(),
+            "POST",
+            "/v1/decisions",
+            Some(READER_KEY),
+            Some(payload.clone()),
+        )
+        .await;
+        let (mcp_status, mcp) =
+            call_mcp(state.clone(), READER_KEY, "alr.decisions.evaluate", payload).await;
+        assert_eq!(status, StatusCode::OK, "{rest}");
+        assert_eq!(mcp_status, StatusCode::OK, "{mcp}");
+        assert!(mcp["error"].is_null(), "{mcp}");
+        for res in [&rest, &mcp["result"]] {
+            let audit = &res["evidence_summary"]["items"][0];
+            assert_eq!(res["evidence_summary"]["accepted_active"], 0);
+            assert_eq!(audit["stale"], true);
+            assert!(
+                audit["flags"]
+                    .as_array()
+                    .unwrap()
+                    .contains(&json!(expected_flag)),
+                "{audit}"
+            );
+            assert_eq!(res["answers"]["q"]["status"], "stale_evidence");
+            assert!(res["answers"]["q"]["answer"].is_null());
+            assert_eq!(res["answers"]["q"]["probabilities"], json!({}));
+        }
+    }
+}
+
+#[tokio::test]
 async fn v9_8_decisions_rest_mcp_parity_attribution_security_and_bounds() {
     let tmp = TempDir::new().unwrap();
     let data = tmp.path().join("data");

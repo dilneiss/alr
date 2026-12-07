@@ -1,0 +1,149 @@
+{
+  "schema": 1,
+  "development_only": true,
+  "formal_qualification": false,
+  "promotion_eligible": false,
+  "source_snapshot": "39110626f7bbd8a7f4996365912ffdbea6fcf9194fc0beec2ffcc654636e39c2",
+  "protocol": {
+    "schema": 1,
+    "variants": [
+      "direct",
+      "anchors",
+      "equal_blend"
+    ],
+    "views": [
+      "primary",
+      "paraphrase"
+    ],
+    "selection": "no per-view regression and >=1pp macro gain vs direct",
+    "split_manifest_sha256": "a43cae81003d596986b8ec2e239c550cb3731779ea8d62d38ca84bd25073e8a3",
+    "fit_sha256": "fcb46112b73aea63a88fcae434eb60e1d7d0d322c3308f91ff8b76944f05ca17",
+    "canonical_role_sha256": {
+      "inner-fit": "e492bcc7ec10ad6f69d13528b13981713b88526517e2cca2e4936efa0771363a",
+      "inner-selection": "565eca509a44a1b3756fa8e0224d067a08ea6f2742316647521f8bffaace5cda"
+    },
+    "source_snapshot": "39110626f7bbd8a7f4996365912ffdbea6fcf9194fc0beec2ffcc654636e39c2",
+    "script_sha256": "a6b2d6905d784fb9bba20d2cc04771894162bcd219a0919b525864a03491069b",
+    "teacher_inputs": {
+      "models/semantic/e5-small-int8/manifest.json": "e6eea450142ad3fd97583f9e67f131e3372de960a2e2c4f3c6a2d72e3cf70e0e",
+      "models/semantic/e5-small-int8/model.onnx": "8da4c9ba0ad59f58e8566839425d7fd6339d31414d0ce5cba2d7d0afb75dd8b6",
+      "models/semantic/e5-small-int8/tokenizer.json": "0b44a9d7b51c3c62626640cda0e2c2f70fdacdc25bbbd68038369d14ebdf4c39",
+      "models/semantic/e5-small-int8/config.json": "bbb7c1333fc4b3e27fbc9cd5d2070aabcc1d4dfb99917c3633e772f97545a6b6",
+      "models/semantic/e5-small-int8/tokenizer_config.json": "a1d6bc8734a6f635dc158508bef000f8e2e5a759c7d92f984b2c86e5ff53425b",
+      "models/semantic/e5-small-int8/special_tokens_map.json": "d05497f1da52c5e09554c0cd874037a083e1dc1b9cfd48034d1c717f1afc07a7"
+    },
+    "implementation_inputs": {
+      "scripts/v9_9_3_contextual_anchors_c134.py": "a6b2d6905d784fb9bba20d2cc04771894162bcd219a0919b525864a03491069b",
+      "scripts/v9_9_3_inner_split_c133.py": "326f6d1b0df6e46ff96e99b4abffa280dd6a6a78a48a65b4b203d3e24f082610",
+      "scripts/v9_9_3_contextual_screen_c132.py": "e69a0ce60bcc57b14162849446e018e92bd806f6f05b72c78f3810e0a58aa5cf",
+      "scripts/v9_9_3_contrastive_surfaces_c131.py": "fd9c16d734b2e4a7219466084925d811e61393e42c5154687d451b3b4975517c",
+      "scripts/v9_9_3_lexical_anchor_c97.py": "93f2d86577641df990b3a0b050a4e166f9c4dfbadcb8662348c32654a74edee1",
+      "scripts/v9_9_3_build_evidence.py": "647616dd8a78366ef4c9f3e5c3b48255c44468c9195d14923a3a9bccf143c66d"
+    }
+  },
+  "lock": {
+    "protocol_sha256": "b4a0042fcacf8dfb106ec2f7aed54c7755fda90193ee1448a7320cecbf811582",
+    "weights_sha256": "6e79625ee44efe93cf6bb0d3697feaac8b04f446f9fb55643179db6a3ef018c5"
+  },
+  "selection_lock_sha256": "4348204fc834bcfe3ac13c68ab3fb7595770fb649a30378d9fcce6fe3e329d36",
+  "teacher_inputs": {
+    "models/semantic/e5-small-int8/manifest.json": "e6eea450142ad3fd97583f9e67f131e3372de960a2e2c4f3c6a2d72e3cf70e0e",
+    "models/semantic/e5-small-int8/model.onnx": "8da4c9ba0ad59f58e8566839425d7fd6339d31414d0ce5cba2d7d0afb75dd8b6",
+    "models/semantic/e5-small-int8/tokenizer.json": "0b44a9d7b51c3c62626640cda0e2c2f70fdacdc25bbbd68038369d14ebdf4c39",
+    "models/semantic/e5-small-int8/config.json": "bbb7c1333fc4b3e27fbc9cd5d2070aabcc1d4dfb99917c3633e772f97545a6b6",
+    "models/semantic/e5-small-int8/tokenizer_config.json": "a1d6bc8734a6f635dc158508bef000f8e2e5a759c7d92f984b2c86e5ff53425b",
+    "models/semantic/e5-small-int8/special_tokens_map.json": "d05497f1da52c5e09554c0cd874037a083e1dc1b9cfd48034d1c717f1afc07a7"
+  },
+  "metrics": {
+    "banking77:primary": {
+      "direct": {
+        "total": 144,
+        "correct": 85,
+        "tied": 0
+      },
+      "anchors": {
+        "total": 144,
+        "correct": 51,
+        "tied": 0
+      },
+      "equal_blend": {
+        "total": 144,
+        "correct": 62,
+        "tied": 0
+      }
+    },
+    "banking77:paraphrase": {
+      "direct": {
+        "total": 144,
+        "correct": 83,
+        "tied": 0
+      },
+      "anchors": {
+        "total": 144,
+        "correct": 53,
+        "tied": 0
+      },
+      "equal_blend": {
+        "total": 144,
+        "correct": 65,
+        "tied": 0
+      }
+    },
+    "clinc150:primary": {
+      "direct": {
+        "total": 288,
+        "correct": 239,
+        "tied": 0
+      },
+      "anchors": {
+        "total": 288,
+        "correct": 202,
+        "tied": 0
+      },
+      "equal_blend": {
+        "total": 288,
+        "correct": 224,
+        "tied": 0
+      }
+    },
+    "clinc150:paraphrase": {
+      "direct": {
+        "total": 288,
+        "correct": 205,
+        "tied": 0
+      },
+      "anchors": {
+        "total": 288,
+        "correct": 143,
+        "tied": 0
+      },
+      "equal_blend": {
+        "total": 288,
+        "correct": 177,
+        "tied": 0
+      }
+    }
+  },
+  "decision": {
+    "selected": null,
+    "outcomes": {
+      "anchors": {
+        "worst_delta": -0.2361111111111111,
+        "macro_delta": -0.1970486111111111,
+        "eligible": false
+      },
+      "equal_blend": {
+        "worst_delta": -0.1597222222222222,
+        "macro_delta": -0.10850694444444443,
+        "eligible": false
+      }
+    },
+    "teacher_eligible": false,
+    "promotion_eligible": false
+  },
+  "limitations": [
+    "Inner model-selection results only, not an independent external evaluation.",
+    "Raw E5 pretraining overlap is not independently established.",
+    "No OOS/acceptance, student distillation or Rust deployment."
+  ]
+}

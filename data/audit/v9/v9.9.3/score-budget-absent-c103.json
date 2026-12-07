@@ -1,0 +1,24 @@
+{
+ "development_only": true,
+ "formal_qualification": false,
+ "promotion_eligible": false,
+ "source_snapshot_sha256": "2dc828082a2853851f477e750c6f91294ae9fd16d5eef1d63c2e086a61783f0f",
+ "base_sha256": "5dd2ca84c7b233aa6578b025c9259869f7e79391ce3236106a07fc9e56e261c8",
+ "probe_sha256": "7d0181948fc39b9a8f4c545999d8d45c3c19cc00fdc042a1eccdf7b14cfee33e",
+ "original_experiment_sha256": "b41855d62d0112a6b79498151aa0d4e08eb66131a339ac7970a2e57215a6ff99",
+ "policy_sha256": "d7de591fcb1774d9a0defbfbf682dd31cfd874d6cfe9a483dfa58723b712a586",
+ "script_sha256": "955466fd71ca1fa5431bc598b342b6243d3243e71e85d0f3e866f448aae3b550",
+ "controls": 66,
+ "baseline_accepted": 63,
+ "selected_accepted": 62,
+ "files": {
+  "target-removed-capture.json": "b29dd2447ae0b02889df2c0c23b7bcb3c697ae875d50f8db0860ec48862f9415",
+  "target-removed-inventory.json": "d725fa14c57c509cd9d57796666ed0f6733a333d8314adb001ad9d574eaa62ce",
+  "target-removed.log": "f04bf3c35cd76b32c05eded34882fd7885c8cbe7aad72f4b111196bff4b56c7e"
+ },
+ "limitations": [
+  "Synthetic target-record removal, not independently labeled natural OOD.",
+  "Other records may contain information relevant to the target scale; acceptance is diagnostic, not formal FAR.",
+  "Policy locked before this diagnostic; no refit or threshold changes."
+ ]
+}

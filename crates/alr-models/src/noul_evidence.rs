@@ -402,6 +402,131 @@ fn antonyms_of(token: &str) -> Vec<&'static str> {
         .collect()
 }
 
+// A deliberately small inventory of binary operational states already used
+// by the V93 relation engine. Unlike unrestricted affix stripping, these
+// pairs do not invent a complement for an arbitrary word.
+const BINARY_STATES: &[(&str, &str)] = &[
+    ("locked", "unlocked"),
+    ("online", "offline"),
+    ("enabled", "disabled"),
+    ("included", "excluded"),
+    ("present", "absent"),
+    ("paid", "unpaid"),
+    ("valid", "invalid"),
+    ("active", "inactive"),
+    ("open", "closed"),
+    ("ativo", "inativo"),
+    ("ativado", "desativado"),
+    ("incluido", "excluido"),
+    ("presente", "ausente"),
+    ("valido", "invalido"),
+    ("aberto", "fechado"),
+    ("aberta", "fechada"),
+    ("ativa", "inativa"),
+    ("ativos", "inativos"),
+    ("ativas", "inativas"),
+    ("ativada", "desativada"),
+    ("ativados", "desativados"),
+    ("ativadas", "desativadas"),
+    ("incluida", "excluida"),
+    ("incluidos", "excluidos"),
+    ("incluidas", "excluidas"),
+    ("presentes", "ausentes"),
+    ("valida", "invalida"),
+    ("validos", "invalidos"),
+    ("validas", "invalidas"),
+    ("abertos", "fechados"),
+    ("abertas", "fechadas"),
+];
+
+struct BinaryClause<'a> {
+    subject: &'a [String],
+    axis: usize,
+    positive: bool,
+    predicate: &'a str,
+    negated: bool,
+}
+
+/// Recognize only a complete, short copular state assertion. No noun-to-verb
+/// inference, affix heuristics, embedded conditions or cross-entity matching.
+fn binary_clause(tokens: &[String]) -> Option<BinaryClause<'_>> {
+    let (first, rest) = tokens.split_first()?;
+    if !matches!(first.as_str(), "the" | "o" | "a" | "os" | "as") {
+        return None;
+    }
+    let verb = rest.iter().position(|t| {
+        matches!(
+            t.as_str(),
+            "is" | "are" | "remains" | "remain" | "esta" | "estao" | "permanece" | "permanecem"
+        )
+    })?;
+    let portuguese = matches!(first.as_str(), "o" | "a" | "os" | "as");
+    let preverbal_negation = portuguese
+        && verb > 0
+        && rest[verb - 1] == "nao"
+        && matches!(
+            rest[verb].as_str(),
+            "esta" | "estao" | "permanece" | "permanecem"
+        );
+    let subject_end = verb - usize::from(preverbal_negation);
+    let subject = &rest[..subject_end];
+    if subject.is_empty()
+        || subject.len() > 5
+        || subject
+            .iter()
+            .any(|t| PROP_STOPWORDS.contains(&t.as_str()) || is_negation(t))
+    {
+        return None;
+    }
+    let (negated, predicate) = match &rest[verb + 1..] {
+        [p] => (preverbal_negation, p.as_str()),
+        [n, p] if !preverbal_negation && matches!(n.as_str(), "not" | "nao") => (true, p.as_str()),
+        _ => return None,
+    };
+    let (axis, &(positive, _)) = BINARY_STATES
+        .iter()
+        .enumerate()
+        .find(|(_, (a, b))| predicate == *a || predicate == *b)?;
+    Some(BinaryClause {
+        subject,
+        axis,
+        positive: predicate == positive,
+        predicate,
+        negated,
+    })
+}
+
+fn binary_relation(
+    claim: &BinaryClause<'_>,
+    facts: &ClauseFacts,
+    proposition: &[String],
+) -> Option<EvidenceItem> {
+    if facts.modality != "asserted" || facts.temporal != "unspecified" || facts.source.is_some() {
+        return None;
+    }
+    let evidence = binary_clause(&facts.tokens)?;
+    if evidence.axis != claim.axis {
+        return None;
+    }
+    let mut item = EvidenceItem::new("", "neutral");
+    if evidence.subject != claim.subject {
+        // Both sides identify explicit, distinct subjects. Do not fall back
+        // to partial overlap on a shared state adjective.
+        return Some(item);
+    }
+    // Proposition negation is restored once by analyze_for_purpose. The
+    // relation here is against its unsigned predicate.
+    let agrees = (evidence.positive ^ evidence.negated) == claim.positive;
+    item.role = if agrees { "supports" } else { "contradicts" }.to_string();
+    item.coverage = 1.0;
+    item.matched = proposition.to_vec();
+    item.negations = usize::from(evidence.negated);
+    if evidence.positive != claim.positive {
+        item.antonym = Some(evidence.predicate.to_string());
+    }
+    Some(item)
+}
+
 /// Surface-form match: exact, or a conservative suffix inflection ("succeed" /
 /// "succeeded", "arrive" / "arrived") with a bounded length difference. This is
 /// deliberately not a stemmer: unrelated words that share a prefix of four
@@ -447,6 +572,75 @@ struct ClauseFacts {
     has_anaphor: bool,
 }
 
+/// Conservative lexical modality, separate from deontic requirements. Whole
+/// tokens avoid interpreting names such as Mayfield as uncertainty. Bare May
+/// in a calendar date is not a modal auxiliary.
+fn has_epistemic_modality(tokens: &[String]) -> bool {
+    tokens.iter().enumerate().any(|(i, token)| {
+        let t = token.as_str();
+        if matches!(
+            t,
+            "might"
+                | "could"
+                | "would"
+                | "maybe"
+                | "perhaps"
+                | "possibly"
+                | "probably"
+                | "allegedly"
+                | "apparently"
+                | "talvez"
+                | "possivelmente"
+                | "provavelmente"
+                | "aparentemente"
+                | "supostamente"
+                | "poderia"
+                | "poderiam"
+        ) {
+            return true;
+        }
+        if t == "may" {
+            let date_neighbor = [
+                i.checked_sub(1).and_then(|j| tokens.get(j)),
+                tokens.get(i + 1),
+            ]
+            .into_iter()
+            .flatten()
+            .any(|s| s.bytes().all(|b| b.is_ascii_digit()));
+            return !date_neighbor;
+        }
+        false
+    }) || tokens.windows(2).any(|w| {
+        matches!(
+            (w[0].as_str(), w[1].as_str()),
+            ("not", "confirmed" | "verified")
+                | (
+                    "nao",
+                    "confirmado" | "confirmada" | "verificado" | "verificada"
+                )
+                | ("pode" | "podem", "ser" | "estar" | "nao")
+                | ("sem", "confirmacao")
+        )
+    }) || tokens.windows(3).any(|w| {
+        matches!(
+            (w[0].as_str(), w[1].as_str(), w[2].as_str()),
+            ("not", "been", "confirmed" | "verified")
+                | (
+                    "nao",
+                    "foi" | "foram" | "esta" | "estao",
+                    "confirmado"
+                        | "confirmada"
+                        | "confirmados"
+                        | "confirmadas"
+                        | "verificado"
+                        | "verificada"
+                        | "verificados"
+                        | "verificadas"
+                )
+        )
+    })
+}
+
 fn clause_facts(clause: &str) -> ClauseFacts {
     let tokens = tokens_of(clause);
     let lowered = canonical(clause);
@@ -456,6 +650,8 @@ fn clause_facts(clause: &str) -> ClauseFacts {
         .any(|prefix| lowered.trim_start().starts_with(prefix));
     let modality = if conditional {
         "conditional"
+    } else if has_epistemic_modality(&tokens) {
+        "hypothetical"
     } else if has_normative_condition(clause) {
         "normative_rule"
     } else if quoted {
@@ -726,6 +922,7 @@ fn match_clause(
 ) -> Option<EvidenceItem> {
     if proposition.is_empty()
         || facts.modality == "conditional"
+        || facts.modality == "hypothetical"
         || (facts.modality == "normative_rule" && !asks_rule && !criterion_context)
     {
         return None;
@@ -832,6 +1029,8 @@ pub(crate) fn analyze_criterion(state: &str, proposition: &str) -> NoulEvidence 
 fn analyze_for_purpose(state: &str, proposition: &str, criterion_context: bool) -> NoulEvidence {
     let asks_rule = has_normative_condition(proposition);
     let proposition_tokens = proposition_tokens(proposition);
+    let claim_surface = tokens_of(proposition);
+    let binary_claim = binary_clause(&claim_surface);
     let clauses = split_clauses(state);
     let mut parsed: Vec<(usize, EvidenceItem)> = Vec::new();
     let mut neutral: Vec<EvidenceItem> = Vec::new();
@@ -846,10 +1045,18 @@ fn analyze_for_purpose(state: &str, proposition: &str, criterion_context: bool) 
             None
         };
         let facts = clause_facts(resolved.as_deref().unwrap_or(clause));
-        if facts.correction && criterion_context {
+        if facts.correction
+            && criterion_context
+            && facts.modality != "hypothetical"
+            && facts.modality != "conditional"
+        {
             last_correction = Some(index);
         }
-        match match_clause(&proposition_tokens, &facts, asks_rule, criterion_context) {
+        match binary_claim
+            .as_ref()
+            .and_then(|claim| binary_relation(claim, &facts, &proposition_tokens))
+            .or_else(|| match_clause(&proposition_tokens, &facts, asks_rule, criterion_context))
+        {
             Some(mut item) => {
                 // Use the same entity-scope guard as the relation engine. A
                 // nearly identical statement about a different scoped ID is
@@ -1151,6 +1358,77 @@ mod tests {
     }
 
     #[test]
+    fn c108_epistemic_negation_is_not_a_fact() {
+        for (state, claim) in [
+            (
+                "The generator may not be operational.",
+                "The generator is operational",
+            ),
+            ("The badge might be valid.", "The badge is valid"),
+            ("The seal could be damaged.", "The seal is damaged"),
+            (
+                "The manifest is probably incomplete.",
+                "The manifest is incomplete",
+            ),
+            (
+                "A bateria pode nao estar carregada.",
+                "A bateria esta carregada",
+            ),
+            ("Talvez a bomba esteja ativa.", "A bomba esta ativa"),
+            (
+                "O portao nao foi confirmado como fechado.",
+                "O portao esta fechado",
+            ),
+        ] {
+            for ev in [analyze(state, claim), analyze_criterion(state, claim)] {
+                assert_eq!(ev.outcome().0, "insufficient", "{state}: {ev:?}");
+                assert!(ev.supporting.is_empty() && ev.contradicting.is_empty());
+                assert!(ev.neutral.iter().any(|i| i.modality == "hypothetical"));
+            }
+        }
+    }
+
+    #[test]
+    fn c108_uncertain_correction_does_not_erase_fact() {
+        let claim = "The generator is operational";
+        let state =
+            "The generator is operational. Actually the generator might not be operational.";
+        for result in [analyze(state, claim), analyze_criterion(state, claim)] {
+            assert_eq!(result.outcome().0, "affirmative", "{result:?}");
+            assert!(result.contradicting.is_empty());
+        }
+        assert_eq!(
+            analyze(
+                "The generator is operational. The generator is not operational.",
+                claim
+            )
+            .outcome()
+            .0,
+            "conflicting"
+        );
+    }
+
+    #[test]
+    fn c108_calendar_and_normative_controls() {
+        for (state, claim) in [
+            (
+                "The badge was activated on May 12.",
+                "The badge was activated",
+            ),
+            (
+                "The Mayfield badge is valid.",
+                "The Mayfield badge is valid",
+            ),
+            (
+                "The operator must isolate the device if it is compromised.",
+                "The operator must isolate the device if it is compromised.",
+            ),
+        ] {
+            assert_eq!(analyze(state, claim).outcome().0, "affirmative", "{state}");
+        }
+    }
+
+    #[test]
     fn hypothetical_clauses_are_not_evidence() {
         let state = "If the parcel does not arrive by friday the customer will ask for a refund.";
         let evidence = analyze(state, "did the parcel arrive?");
@@ -1225,6 +1503,148 @@ mod tests {
             inherited_subject("O operador estava presente", "mas nao foi autorizado").as_deref(),
             Some("O operador")
         );
+    }
+
+    #[test]
+    fn c109_binary_state_composes_lexical_and_explicit_negation() {
+        for (claim, opposite) in [
+            ("The console is online", "The console remains offline"),
+            ("The account is enabled", "The account is disabled"),
+            ("The field is included", "The field is excluded"),
+            ("O recurso esta ativo", "O recurso permanece inativo"),
+        ] {
+            for relation in [analyze(opposite, claim), analyze_criterion(opposite, claim)] {
+                assert_eq!(relation.outcome().0, "negative", "{relation:?}");
+                assert_eq!(relation.coverage, 1.0);
+            }
+            let both = format!("{claim}. {opposite}.");
+            assert_eq!(analyze(&both, claim).outcome().0, "conflicting");
+        }
+        assert_eq!(
+            analyze("The console is not offline", "The console is online")
+                .outcome()
+                .0,
+            "affirmative"
+        );
+        assert_eq!(
+            analyze("The console is offline", "The console is not online")
+                .outcome()
+                .0,
+            "affirmative"
+        );
+        assert_eq!(
+            analyze("The console is not offline", "The console is not online")
+                .outcome()
+                .0,
+            "negative"
+        );
+    }
+
+    #[test]
+    fn c109_binary_state_requires_identical_subject_and_assertion() {
+        for state in [
+            "The remote console is offline",
+            "The backup console is offline",
+            "The consoles are offline",
+            "The console might be offline",
+            "The console is probably offline",
+        ] {
+            let result = analyze(state, "The console is online");
+            assert!(
+                result.supporting.is_empty() && result.contradicting.is_empty(),
+                "{state}: {result:?}"
+            );
+        }
+        assert_eq!(
+            analyze("The console is online", "The console is online")
+                .outcome()
+                .0,
+            "affirmative"
+        );
+        assert_eq!(
+            analyze("The console is offline", "The console is offline")
+                .outcome()
+                .0,
+            "affirmative"
+        );
+    }
+
+    #[test]
+    fn c110_portuguese_preverbal_negation_composes_without_scope_leakage() {
+        for (yes, no, opposite, negated_opposite, other) in [
+            (
+                "O acesso esta ativo",
+                "O acesso nao esta ativo",
+                "O acesso permanece inativo",
+                "O acesso nao permanece inativo",
+                "O acesso reserva nao esta ativo",
+            ),
+            (
+                "A porta esta aberta",
+                "A porta nao esta aberta",
+                "A porta permanece fechada",
+                "A porta nao permanece fechada",
+                "A porta lateral nao esta aberta",
+            ),
+            (
+                "Os registros estao incluidos",
+                "Os registros nao estao incluidos",
+                "Os registros permanecem excluidos",
+                "Os registros nao permanecem excluidos",
+                "Os registros externos nao estao incluidos",
+            ),
+        ] {
+            for evaluate in [analyze as fn(&str, &str) -> NoulEvidence, analyze_criterion] {
+                assert_eq!(evaluate(no, yes).outcome().0, "negative");
+                assert_eq!(evaluate(opposite, no).outcome().0, "affirmative");
+                assert_eq!(evaluate(negated_opposite, yes).outcome().0, "affirmative");
+                assert_eq!(evaluate(negated_opposite, no).outcome().0, "negative");
+                assert_eq!(evaluate(other, yes).outcome().0, "insufficient");
+                assert_eq!(evaluate(other, no).outcome().0, "insufficient");
+            }
+        }
+    }
+
+    #[test]
+    fn c110_closed_inventory_is_unambiguous_and_all_polarities_compose() {
+        let mut vocabulary = BTreeSet::new();
+        for (i, &(positive, negative)) in BINARY_STATES.iter().enumerate() {
+            assert!(vocabulary.insert(positive));
+            assert!(vocabulary.insert(negative));
+            // All surface pairs are explicit; no automatic suffix inversion.
+            let portuguese = i >= 9;
+            let assertion = |predicate: &str, negate: bool| {
+                if portuguese {
+                    format!(
+                        "O recurso {}esta {predicate}",
+                        if negate { "nao " } else { "" }
+                    )
+                } else {
+                    format!(
+                        "The resource is {}{predicate}",
+                        if negate { "not " } else { "" }
+                    )
+                }
+            };
+            for (p, p_truth) in [(positive, true), (negative, false)] {
+                for (q, q_truth) in [(positive, true), (negative, false)] {
+                    for p_neg in [false, true] {
+                        for q_neg in [false, true] {
+                            let state = assertion(p, p_neg);
+                            let claim = assertion(q, q_neg);
+                            let expected = if (p_truth ^ p_neg) == (q_truth ^ q_neg) {
+                                "affirmative"
+                            } else {
+                                "negative"
+                            };
+                            let result = analyze(&state, &claim);
+                            assert_eq!(result.outcome().0, expected, "{state} / {claim}");
+                            assert_eq!(result.coverage, 1.0);
+                        }
+                    }
+                }
+            }
+        }
     }
 
     #[test]

@@ -21,7 +21,7 @@ use alr_models::continual_semantic::{
 };
 use alr_models::decision_runtime::CalibrationStatus;
 use alr_models::decisions::{
-    evaluate_decisions, parse_timestamp_epoch_secs, validate_decisions_request, DecisionAnswer,
+    evaluate_decisions, validate_decisions_request, CitationPolarity, DecisionAnswer,
     DecisionQuestionSpec, DecisionQuestionType, DecisionResolutionStatus, DecisionsBatchStats,
     DecisionsEvalContext, DecisionsRequest, DecisionsResponse, EvidenceCitation, TrustTier,
     DECISIONS_SCHEMA_VERSION,
@@ -40,7 +40,7 @@ use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 use std::fmt;
-use std::time::{Instant, SystemTime, UNIX_EPOCH};
+use std::time::Instant;
 
 #[derive(Debug)]
 pub enum DecisionsServiceError {
@@ -128,7 +128,6 @@ pub struct PreparedDecisionsInput {
     pub original_sha256_by_id: HashMap<String, String>,
     pub clean_excerpt_by_id: HashMap<String, String>,
     pub extra_flags_by_id: HashMap<String, Vec<String>>,
-    pub forced_stale_ids: HashSet<String>,
     pub forced_out_of_scope_ids: HashSet<String>,
     pub forced_injection_ids: HashSet<String>,
     pub forced_untrusted_ids: HashSet<String>,
@@ -384,13 +383,6 @@ fn scan_and_clean_injection(raw: &str) -> (String, bool, Vec<String>) {
         return (String::new(), true, extra_flags);
     }
     (clean_clauses.join(". "), true, extra_flags)
-}
-
-fn current_utc_epoch_secs() -> i64 {
-    SystemTime::now()
-        .duration_since(UNIX_EPOCH)
-        .map(|d| d.as_secs() as i64)
-        .unwrap_or(0)
 }
 
 fn subject_keys_for(subject: &alr_models::decisions::DecisionSubject) -> Vec<String> {
@@ -711,18 +703,10 @@ pub fn validate_and_sanitize_decisions_request(
         validate_question_contract(qid, qspec)?;
     }
 
-    let now_epoch = current_utc_epoch_secs();
-    let ref_epoch = req
-        .reference_time
-        .as_deref()
-        .and_then(|s| parse_timestamp_epoch_secs(s).ok())
-        .unwrap_or(now_epoch);
-
     let mut sanitized = req.clone();
     let mut original_sha256_by_id = HashMap::with_capacity(req.evidence.len());
     let mut clean_excerpt_by_id = HashMap::with_capacity(req.evidence.len());
     let mut extra_flags_by_id: HashMap<String, Vec<String>> = HashMap::new();
-    let mut forced_stale_ids = HashSet::new();
     let mut forced_out_of_scope_ids = HashSet::new();
     let mut forced_injection_ids = HashSet::new();
     let mut forced_untrusted_ids = HashSet::new();
@@ -756,49 +740,8 @@ pub fn validate_and_sanitize_decisions_request(
             _ => {}
         }
 
-        // Temporal validity interval, future timestamp, and required freshness checks.
-        let mut force_stale = false;
-        let vf_epoch = item
-            .valid_from
-            .as_deref()
-            .and_then(|s| parse_timestamp_epoch_secs(s).ok());
-        let vu_epoch = item
-            .valid_until
-            .as_deref()
-            .and_then(|s| parse_timestamp_epoch_secs(s).ok());
-        if let (Some(vf), Some(vu)) = (vf_epoch, vu_epoch) {
-            if vf > vu {
-                force_stale = true;
-                flags.push("invalid_validity_interval".to_string());
-            }
-        }
-        let pub_epoch = item
-            .published_at
-            .as_deref()
-            .and_then(|s| parse_timestamp_epoch_secs(s).ok());
-        let ret_epoch = item
-            .retrieved_at
-            .as_deref()
-            .and_then(|s| parse_timestamp_epoch_secs(s).ok());
-        let future_limit = if req.reference_time.is_some() {
-            ref_epoch
-        } else {
-            ref_epoch.saturating_add(300)
-        };
-        if pub_epoch.is_some_and(|ts| ts > future_limit)
-            || ret_epoch.is_some_and(|ts| ts > future_limit)
-        {
-            force_stale = true;
-            flags.push("future_timestamp".to_string());
-        }
-        if req.max_evidence_age_secs.is_some() && pub_epoch.is_none() && ret_epoch.is_none() {
-            force_stale = true;
-            flags.push("missing_timestamp_for_freshness".to_string());
-        }
-        if force_stale {
-            forced_stale_ids.insert(item.id.clone());
-            item.valid_until = Some("1970-01-01T00:00:00Z".to_string());
-        }
+        // The core evidence pipeline owns temporal eligibility. Preserve all
+        // submitted timestamps; rewriting valid_until creates false intervals.
 
         // Prompt injection EN/PT-BR/Unicode obfuscation isolation.
         let (clean_inj, inj_detected, inj_flags) = scan_and_clean_injection(&item.excerpt);
@@ -874,7 +817,6 @@ pub fn validate_and_sanitize_decisions_request(
         original_sha256_by_id,
         clean_excerpt_by_id,
         extra_flags_by_id,
-        forced_stale_ids,
         forced_out_of_scope_ids,
         forced_injection_ids,
         forced_untrusted_ids,
@@ -998,6 +940,7 @@ struct CitationFixContext<'a> {
     clean_excerpt_by_id: &'a HashMap<String, String>,
     original_sha256_by_id: &'a HashMap<String, String>,
     target_tokens: &'a BTreeSet<String>,
+    preserve_score_relation: bool,
 }
 
 /// Finalise citations for the wire: restore the source digest and shorten each
@@ -1015,6 +958,9 @@ fn finalize_citation_list(citations: &mut [EvidenceCitation], fix_ctx: &Citation
     for cit in citations.iter_mut() {
         if let Some(orig_sha) = fix_ctx.original_sha256_by_id.get(&cit.evidence_id) {
             cit.sha256 = orig_sha.clone();
+        }
+        if fix_ctx.preserve_score_relation && cit.polarity != CitationPolarity::Contextual {
+            continue;
         }
         let full_excerpt = fix_ctx
             .clean_excerpt_by_id
@@ -1042,10 +988,6 @@ pub fn postprocess_decisions_response(
     for item_audit in &mut resp.evidence_summary.items {
         if let Some(orig_sha) = prepared.original_sha256_by_id.get(&item_audit.id) {
             item_audit.sha256 = orig_sha.clone();
-        }
-        if prepared.forced_stale_ids.contains(&item_audit.id) {
-            item_audit.stale = true;
-            item_audit.flags.retain(|f| f != "expired_valid_until");
         }
         if prepared.forced_out_of_scope_ids.contains(&item_audit.id) {
             item_audit.out_of_scope = true;
@@ -1128,6 +1070,7 @@ pub fn postprocess_decisions_response(
             clean_excerpt_by_id: &prepared.clean_excerpt_by_id,
             original_sha256_by_id: &prepared.original_sha256_by_id,
             target_tokens: &target_tokens,
+            preserve_score_relation: qspec.question_type == DecisionQuestionType::Score,
         };
         finalize_citation_list(&mut ans.citations, &fix_ctx);
         finalize_citation_list(&mut ans.contradicting_citations, &fix_ctx);
@@ -2833,13 +2776,33 @@ mod tests {
             assert_ne!(c["evidence_id"], json!("d2"));
         }
 
-        // 7. Temporal integrity: future timestamp, invalid validity interval, and missing date with max_evidence_age_secs.
+        // 7. Malformed validity windows reject the request; well-formed but
+        // ineligible evidence is excluded without rejecting the whole request.
+        let invalid_window_req = json!({
+            "reference_time": "2026-12-03T00:00:00Z",
+            "evidence": [{"id": "e_inv_range", "excerpt": "Acme passed audit.", "published_at": "2026-12-02T12:00:00Z", "valid_from": "2026-12-10T00:00:00Z", "valid_until": "2026-12-01T00:00:00Z"}],
+            "questions": {"q": {"type": "noul", "proposition": "Acme passed audit"}}
+        });
+        let (st_invalid_window, res_invalid_window) = call_rest_raw(
+            state.clone(),
+            "POST",
+            "/v1/decisions",
+            Some(READER_KEY),
+            Some(&invalid_window_req.to_string()),
+            &[],
+        )
+        .await;
+        assert_eq!(st_invalid_window, StatusCode::BAD_REQUEST);
+        assert!(res_invalid_window["error"]
+            .as_str()
+            .is_some_and(|message| message.contains("inverted validity window")));
+
         let temp_req = json!({
             "reference_time": "2026-12-03T00:00:00Z",
             "max_evidence_age_secs": 86400,
             "evidence": [
                 {"id": "e_future", "excerpt": "Acme passed audit.", "published_at": "2027-05-01T00:00:00Z"},
-                {"id": "e_inv_range", "excerpt": "Acme passed audit.", "published_at": "2026-12-02T12:00:00Z", "valid_from": "2026-12-10T00:00:00Z", "valid_until": "2026-12-01T00:00:00Z"},
+                {"id": "e_not_yet_valid", "excerpt": "Acme passed audit.", "published_at": "2026-12-02T12:00:00Z", "valid_from": "2026-12-10T00:00:00Z", "valid_until": "2027-01-01T00:00:00Z"},
                 {"id": "e_undated", "excerpt": "Acme passed audit."}
             ],
             "questions": {"q": {"type": "noul", "proposition": "Acme passed audit"}}

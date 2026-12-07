@@ -45,7 +45,7 @@ fn main() -> Result<()> {
     let result = research_score_document_windows(&request, &model)?;
     serde_json::to_writer(
         std::io::stdout().lock(),
-        &json!({"candidate_sha256":hex::encode(Sha256::digest(&raw)),"request_sha256":hex::encode(Sha256::digest(&req_raw)),"result":result}),
+        &json!({"source_snapshot":option_env!("ALR_SOURCE_SNAPSHOT"),"candidate_sha256":hex::encode(Sha256::digest(&raw)),"request_sha256":hex::encode(Sha256::digest(&req_raw)),"result":result}),
     )?;
     Ok(())
 }

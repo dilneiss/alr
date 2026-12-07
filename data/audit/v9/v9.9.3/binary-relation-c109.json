@@ -1,0 +1,185 @@
+{
+ "development_only": true,
+ "formal_qualification": false,
+ "promotion_eligible": false,
+ "source_snapshot_sha256": "248dca12897d5d0667cbfda3b407b5648fb85267b1dd9cbd1e6cc63a945a490e",
+ "base_sha256": "5dd2ca84c7b233aa6578b025c9259869f7e79391ce3236106a07fc9e56e261c8",
+ "before_sha256": "4656764440f345eab65d355d08140e754664a4db25b126f33b1668d6ff22d2e3",
+ "after_sha256": "c85acfc2eb0ce9d0d6bae67ea7ecf0cdb776fdab2bf881fc1a1b91e19a6d6aa9",
+ "archived_binary_sha256": "687a756e3e73f7669b06770dc9f83d6e525c5fa864a2a409282c7383a324d92c",
+ "script_sha256": "31b0f15a1e5a45ef0093b8432e0d5c456317b72914e9a1bd986fb25a6a6ce57f",
+ "control_lock_sha256": "eafb0d5a88025eeaf6487d9d86082faf1f4ece844611dd054459318dc1e73e87",
+ "controls": {
+  "all": {
+   "before": {
+    "total": 36,
+    "expected_conflict": 12,
+    "detected_conflict": 14,
+    "true_conflict": 10,
+    "false_veto": 4,
+    "resolved": 22
+   },
+   "after": {
+    "total": 36,
+    "expected_conflict": 12,
+    "detected_conflict": 12,
+    "true_conflict": 12,
+    "false_veto": 0,
+    "resolved": 24
+   }
+  },
+  "explicit": {
+   "before": {
+    "total": 6,
+    "expected_conflict": 6,
+    "detected_conflict": 6,
+    "true_conflict": 6,
+    "false_veto": 0,
+    "resolved": 0
+   },
+   "after": {
+    "total": 6,
+    "expected_conflict": 6,
+    "detected_conflict": 6,
+    "true_conflict": 6,
+    "false_veto": 0,
+    "resolved": 0
+   }
+  },
+  "complement": {
+   "before": {
+    "total": 6,
+    "expected_conflict": 6,
+    "detected_conflict": 4,
+    "true_conflict": 4,
+    "false_veto": 0,
+    "resolved": 2
+   },
+   "after": {
+    "total": 6,
+    "expected_conflict": 6,
+    "detected_conflict": 6,
+    "true_conflict": 6,
+    "false_veto": 0,
+    "resolved": 0
+   }
+  },
+  "negated_complement": {
+   "before": {
+    "total": 6,
+    "expected_conflict": 0,
+    "detected_conflict": 0,
+    "true_conflict": 0,
+    "false_veto": 0,
+    "resolved": 6
+   },
+   "after": {
+    "total": 6,
+    "expected_conflict": 0,
+    "detected_conflict": 0,
+    "true_conflict": 0,
+    "false_veto": 0,
+    "resolved": 6
+   }
+  },
+  "different_subject": {
+   "before": {
+    "total": 6,
+    "expected_conflict": 0,
+    "detected_conflict": 4,
+    "true_conflict": 0,
+    "false_veto": 4,
+    "resolved": 2
+   },
+   "after": {
+    "total": 6,
+    "expected_conflict": 0,
+    "detected_conflict": 0,
+    "true_conflict": 0,
+    "false_veto": 0,
+    "resolved": 6
+   }
+  },
+  "hypothetical": {
+   "before": {
+    "total": 6,
+    "expected_conflict": 0,
+    "detected_conflict": 0,
+    "true_conflict": 0,
+    "false_veto": 0,
+    "resolved": 6
+   },
+   "after": {
+    "total": 6,
+    "expected_conflict": 0,
+    "detected_conflict": 0,
+    "true_conflict": 0,
+    "false_veto": 0,
+    "resolved": 6
+   }
+  },
+  "compatible": {
+   "before": {
+    "total": 6,
+    "expected_conflict": 0,
+    "detected_conflict": 0,
+    "true_conflict": 0,
+    "false_veto": 0,
+    "resolved": 6
+   },
+   "after": {
+    "total": 6,
+    "expected_conflict": 0,
+    "detected_conflict": 0,
+    "true_conflict": 0,
+    "false_veto": 0,
+    "resolved": 6
+   }
+  }
+ },
+ "files": {
+  "column-compatible.json": "5dc81fe5c47a06c668d51037bb39037124ec89f5b7e74f308f6a429e839052b5",
+  "column-complement.json": "0455738b83c95674a148bc7593766450c7c7f5e07c2a2160a3f4b70e9cde723f",
+  "column-different_subject.json": "70eb2f6b747a19954b06507b30dada2553c8bc321ded79feccac9966388df938",
+  "column-explicit.json": "ebf441af0df4e4af7b5bf3b77462510ac4932e26e07b984528aec18c5b1b21bb",
+  "column-hypothetical.json": "e76c89e49e9890edb367ede088f818553e564255bfab73713efda81adc2defed",
+  "column-negated_complement.json": "97846cdacf36e635f9d8a66806dd0932f593194b9daada178674499d7b598dc5",
+  "control-captures.json": "d12afb3154bc8f2b768057f702b50d77abba4b375ed761743b412d96e09467af",
+  "control-lock.json": "eafb0d5a88025eeaf6487d9d86082faf1f4ece844611dd054459318dc1e73e87",
+  "credential-compatible.json": "8a60dbf8365ff381e6a2c339f4bb6472831db134de39ebb35fe4fd18b2fa8aa7",
+  "credential-complement.json": "6d3125fe6fdce56822ea63f12ddb15fa17dc6de47cb98bd57c25ec76ea8fe806",
+  "credential-different_subject.json": "01b3a84c1f4e23c646219556d38bba31e808ebae4c0d94a949c1afb067ddd293",
+  "credential-explicit.json": "17885e6fc0b7f0fd4768c47b8e17718e3f7b8418c64826226cb7542cd67f1a49",
+  "credential-hypothetical.json": "ab1da2e68500435dfc557bd6258d02acef508cf3b4d35af956c6526e59210d35",
+  "credential-negated_complement.json": "f8a860e856e1d60fe0645a62244108ccdbf60a6366561e0bc8b77c320c6e6c2c",
+  "gateway-compatible.json": "8ca51b1ae6f6f2cea94b8fb9080e8ea705cea404f853b7e33569342cddc716cd",
+  "gateway-complement.json": "faad8af7e5020fc9e9a4fb995e8f77c521a51b6cd527db70516d091258d320a0",
+  "gateway-different_subject.json": "30fb33ea35d49a2b1c3960c50ac605e974a3edd09f2501aa10ff96f699bd6f25",
+  "gateway-explicit.json": "67502fd3c9a648fe1286b22ac30233c577884eeddf62ee7b662a1580c19d5e65",
+  "gateway-hypothetical.json": "287bdbf374210d4d4ba309187796f5a22366957ffe4fc53a31c2c6fbdc09b3f8",
+  "gateway-negated_complement.json": "13c664d7729410a5cee21e21522ee895f5364305f5a7833a0a3f79f91a7c0cf8",
+  "policy-compatible.json": "153190a4f4ef0c1abf7e176710694ea06b5989ca9f2ece22954244617159fe21",
+  "policy-complement.json": "d1584491ed942eb6dc071440d900df34d59b633e4ebc0d7580366b1163088c49",
+  "policy-different_subject.json": "817aa727bdfbf1bedc0d9636ce3a89bbc0ca697b2046d2031c9e4c236fc4d8a9",
+  "policy-explicit.json": "64cada3c441b4c629823a085fe722e674148a48585fe92a6a62153575ccc947c",
+  "policy-hypothetical.json": "664f65769f542b5dd61e579578aeb3c9ab422482818efc1eb4e7512f84d3c134",
+  "policy-negated_complement.json": "1e07607c87f72caec4319175a23c312c83e2e64866e2c6f7523aa0ee596309ce",
+  "terminal-compatible.json": "5dfa53972611acff54ce3221164f084213739f73b40e8f4a9c84ae03140e9496",
+  "terminal-complement.json": "6fa22ded2d22ce00421050b745a89ecce359ec8f755a4ba2c10926e82529a6d4",
+  "terminal-different_subject.json": "ac725e8fdd5699779988d97d57bb58ecbbf501c40d6f3aa56cb0b4fd7357fc20",
+  "terminal-explicit.json": "40e26ed6ec367dc68e9c92fb63adb339d5f90ac5de7eaec5522edf8c956a08c8",
+  "terminal-hypothetical.json": "f32262a3868656f2701039216deec0109408a17018094633cd64bcc9b6d3fd5e",
+  "terminal-negated_complement.json": "03e2d0d0d54516172a4b790ac783da055f35388cbb3743c38f879ba87434774b",
+  "workspace-compatible.json": "6f3fc7e675f553fbfc104628c7617e86873e3fc54f7d7a17a40853d982926679",
+  "workspace-complement.json": "2a34f3fab958705513849165d08dcdff1b1c9958bed617f762db11182d731d5e",
+  "workspace-different_subject.json": "d8f052be447fe7b1cc36a27ef16ac5270f54cf8ff0eac6cce491f9974bcbfd2e",
+  "workspace-explicit.json": "6654ce7eff8a22981a4404177f48b504c67c864f1db053f3a41fe4dacacce435",
+  "workspace-hypothetical.json": "6f56d67e767967d9255a5edf4a6074e7ce8b7172a1c3bcb1293bb5baf4c26b94",
+  "workspace-negated_complement.json": "cd00a19e556f8b15b302b94f92fbf291bb56ad37d1df1cad8e04b107507ab36e"
+ },
+ "limitations": [
+  "Authored controls informed by the closed operational-state inventory; not independent labels.",
+  "Tests explicit subject equality and complement composition, not unrestricted paraphrase recognition.",
+  "No conflict does not imply that a numerical Score is supported."
+ ]
+}

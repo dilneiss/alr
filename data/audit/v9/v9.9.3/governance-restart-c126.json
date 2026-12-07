@@ -1,0 +1,4154 @@
+{
+  "schema": 1,
+  "development_only": true,
+  "formal_qualification": false,
+  "promotion_eligible": false,
+  "source_snapshot_at_execution": "fdd555555746f8e982514fb7e297edda8fed6f0f8cbcd852f063c6454e4ed912",
+  "binary": {
+    "path": "target/research/alr-serve.exe",
+    "sha256": "2bebb870e5ac0f2011e89c7e1b65ff3e22b5c8742a2b1ddd184105b0f764658b"
+  },
+  "epochs": 2,
+  "same_store": true,
+  "reader_key_rotated": true,
+  "limitations": [
+    "Empty-store negative controls only",
+    "Forced process restart, not graceful shutdown",
+    "No positive capability lifecycle or D10 credit"
+  ],
+  "summary": {
+    "controls": 70,
+    "passed": 70,
+    "failed": 0
+  },
+  "rows": [
+    {
+      "epoch": 0,
+      "case": {
+        "id": "default/default/choice/rest",
+        "kind": "inference",
+        "transport": "rest",
+        "route": "/v1/dynamic/choice",
+        "method": "POST",
+        "role": "reader",
+        "body": {
+          "state": "The cooling fan is operating",
+          "criteria": {
+            "on": "The cooling fan is operating",
+            "off": "The cooling fan is stopped"
+          },
+          "domain": "default",
+          "task_profile": "default"
+        },
+        "expected": "baseline",
+        "headers": {}
+      },
+      "http_status": 200,
+      "response": {
+        "abstained": false,
+        "action_authorized": false,
+        "ambiguous": false,
+        "authorization_reason": "no_active_artifact",
+        "candidates": 2,
+        "capability_authorized": false,
+        "capability_state": {
+          "active_generation": 0,
+          "approved": false,
+          "artifact_id": null,
+          "artifact_sha256": null,
+          "authorized": false,
+          "capability": "choice",
+          "domain": "default",
+          "eval_dataset_id": null,
+          "eval_dataset_sha256": null,
+          "evaluated": false,
+          "evidence_digest": null,
+          "fallback_policy": "fallback_to_baseline",
+          "governance_mode": "strict",
+          "passed_policy": false,
+          "policy_digest": "820f6c2f8b3a784e5a21870aed2332761b9bdaae6ea310ecbf9ba167d826cf6c",
+          "reason": "no_active_artifact",
+          "revocation_state": "unrevoked",
+          "supported": false,
+          "task_profile": "default"
+        },
+        "choice": "on",
+        "commit_epoch": 0,
+        "confidence": 1.0,
+        "consistency": "snapshot",
+        "duplicate_descriptions": [],
+        "dynamic": true,
+        "fallback_applied": true,
+        "generation": 0,
+        "identifier_invariant": true,
+        "margin": 0.5080812860426811,
+        "missing_candidate": false,
+        "order_invariant": true,
+        "primitive": "choice",
+        "ranking": [
+          {
+            "alignment": 1.0,
+            "description_sha256": "10fc236e5ebe0df7",
+            "label": "on",
+            "matched": [
+              "cooling",
+              "fan",
+              "operating"
+            ],
+            "score": 1.0,
+            "verifier": null
+          },
+          {
+            "alignment": 0.4919187139573189,
+            "description_sha256": "b5a1994d52456319",
+            "label": "off",
+            "matched": [
+              "cooling",
+              "fan"
+            ],
+            "score": 0.4919187139573189,
+            "verifier": null
+          }
+        ],
+        "reason": "aligned_candidate",
+        "representation_mode": "lexical_r0",
+        "restore_generation": 0,
+        "revocation_seq": 0,
+        "tenant": "c126"
+      },
+      "passed": true
+    },
+    {
+      "epoch": 0,
+      "case": {
+        "id": "default/default/choice/mcp",
+        "kind": "inference",
+        "transport": "mcp",
+        "route": "/mcp",
+        "method": "POST",
+        "role": "reader",
+        "body": {
+          "jsonrpc": "2.0",
+          "id": 125,
+          "method": "tools/call",
+          "params": {
+            "name": "alr.dynamic.choice",
+            "arguments": {
+              "state": "The cooling fan is operating",
+              "criteria": {
+                "on": "The cooling fan is operating",
+                "off": "The cooling fan is stopped"
+              },
+              "domain": "default",
+              "task_profile": "default"
+            }
+          }
+        },
+        "expected": "baseline",
+        "headers": {}
+      },
+      "http_status": 200,
+      "response": {
+        "id": 125,
+        "jsonrpc": "2.0",
+        "result": {
+          "abstained": false,
+          "action_authorized": false,
+          "ambiguous": false,
+          "authorization_reason": "no_active_artifact",
+          "candidates": 2,
+          "capability_authorized": false,
+          "capability_state": {
+            "active_generation": 0,
+            "approved": false,
+            "artifact_id": null,
+            "artifact_sha256": null,
+            "authorized": false,
+            "capability": "choice",
+            "domain": "default",
+            "eval_dataset_id": null,
+            "eval_dataset_sha256": null,
+            "evaluated": false,
+            "evidence_digest": null,
+            "fallback_policy": "fallback_to_baseline",
+            "governance_mode": "strict",
+            "passed_policy": false,
+            "policy_digest": "820f6c2f8b3a784e5a21870aed2332761b9bdaae6ea310ecbf9ba167d826cf6c",
+            "reason": "no_active_artifact",
+            "revocation_state": "unrevoked",
+            "supported": false,
+            "task_profile": "default"
+          },
+          "choice": "on",
+          "commit_epoch": 0,
+          "confidence": 1.0,
+          "consistency": "snapshot",
+          "duplicate_descriptions": [],
+          "dynamic": true,
+          "fallback_applied": true,
+          "generation": 0,
+          "identifier_invariant": true,
+          "margin": 0.5080812860426811,
+          "missing_candidate": false,
+          "order_invariant": true,
+          "primitive": "choice",
+          "ranking": [
+            {
+              "alignment": 1.0,
+              "description_sha256": "10fc236e5ebe0df7",
+              "label": "on",
+              "matched": [
+                "cooling",
+                "fan",
+                "operating"
+              ],
+              "score": 1.0,
+              "verifier": null
+            },
+            {
+              "alignment": 0.4919187139573189,
+              "description_sha256": "b5a1994d52456319",
+              "label": "off",
+              "matched": [
+                "cooling",
+                "fan"
+              ],
+              "score": 0.4919187139573189,
+              "verifier": null
+            }
+          ],
+          "reason": "aligned_candidate",
+          "representation_mode": "lexical_r0",
+          "restore_generation": 0,
+          "revocation_seq": 0,
+          "tenant": "c126"
+        }
+      },
+      "passed": true
+    },
+    {
+      "epoch": 0,
+      "case": {
+        "id": "default/default/noul/rest",
+        "kind": "inference",
+        "transport": "rest",
+        "route": "/v1/dynamic/noul",
+        "method": "POST",
+        "role": "reader",
+        "body": {
+          "state": "The cooling fan is operating.",
+          "proposition": "The cooling fan is operating.",
+          "domain": "default",
+          "task_profile": "default"
+        },
+        "expected": "baseline",
+        "headers": {}
+      },
+      "http_status": 200,
+      "response": {
+        "action_authorized": false,
+        "affirmative": [
+          "The cooling fan is operating"
+        ],
+        "authorization_reason": "no_active_artifact",
+        "capability_authorized": false,
+        "capability_state": {
+          "active_generation": 0,
+          "approved": false,
+          "artifact_id": null,
+          "artifact_sha256": null,
+          "authorized": false,
+          "capability": "noul",
+          "domain": "default",
+          "eval_dataset_id": null,
+          "eval_dataset_sha256": null,
+          "evaluated": false,
+          "evidence_digest": null,
+          "fallback_policy": "fallback_to_baseline",
+          "governance_mode": "strict",
+          "passed_policy": false,
+          "policy_digest": "8d34fe4a6b21630efca9f8e75f2bac8dad4a376c928506955baa563eebbc7b26",
+          "reason": "no_active_artifact",
+          "revocation_state": "unrevoked",
+          "supported": false,
+          "task_profile": "default"
+        },
+        "commit_epoch": 0,
+        "consistency": "snapshot",
+        "decision_state": "TRUE",
+        "dynamic": true,
+        "evidence": {
+          "conflict": "none",
+          "contradicting": [],
+          "coverage": 1.0,
+          "neutral": [],
+          "proposition": "The cooling fan is operating.",
+          "proposition_tokens": [
+            "cooling",
+            "fan",
+            "operating"
+          ],
+          "reason": "every_addressing_clause_supports_the_proposition",
+          "resolved": null,
+          "sufficient": true,
+          "supporting": [
+            {
+              "clause": "The cooling fan is operating",
+              "coverage": 1.0,
+              "matched": [
+                "cooling",
+                "fan",
+                "operating"
+              ],
+              "modality": "asserted",
+              "negations": 0,
+              "role": "supports",
+              "temporal": "unspecified"
+            }
+          ]
+        },
+        "evidence_state": "affirmative",
+        "fallback_applied": true,
+        "generation": 0,
+        "negative": [],
+        "p_true": 0.8999999761581421,
+        "primitive": "noul",
+        "representation_mode": "evidence_v87",
+        "restore_generation": 0,
+        "revocation_seq": 0,
+        "strategy": "noul_typed_evidence",
+        "target_tokens": 5,
+        "tenant": "c126",
+        "v93_reasoning": null
+      },
+      "passed": true
+    },
+    {
+      "epoch": 0,
+      "case": {
+        "id": "default/default/noul/mcp",
+        "kind": "inference",
+        "transport": "mcp",
+        "route": "/mcp",
+        "method": "POST",
+        "role": "reader",
+        "body": {
+          "jsonrpc": "2.0",
+          "id": 125,
+          "method": "tools/call",
+          "params": {
+            "name": "alr.dynamic.noul",
+            "arguments": {
+              "state": "The cooling fan is operating.",
+              "proposition": "The cooling fan is operating.",
+              "domain": "default",
+              "task_profile": "default"
+            }
+          }
+        },
+        "expected": "baseline",
+        "headers": {}
+      },
+      "http_status": 200,
+      "response": {
+        "id": 125,
+        "jsonrpc": "2.0",
+        "result": {
+          "action_authorized": false,
+          "affirmative": [
+            "The cooling fan is operating"
+          ],
+          "authorization_reason": "no_active_artifact",
+          "capability_authorized": false,
+          "capability_state": {
+            "active_generation": 0,
+            "approved": false,
+            "artifact_id": null,
+            "artifact_sha256": null,
+            "authorized": false,
+            "capability": "noul",
+            "domain": "default",
+            "eval_dataset_id": null,
+            "eval_dataset_sha256": null,
+            "evaluated": false,
+            "evidence_digest": null,
+            "fallback_policy": "fallback_to_baseline",
+            "governance_mode": "strict",
+            "passed_policy": false,
+            "policy_digest": "8d34fe4a6b21630efca9f8e75f2bac8dad4a376c928506955baa563eebbc7b26",
+            "reason": "no_active_artifact",
+            "revocation_state": "unrevoked",
+            "supported": false,
+            "task_profile": "default"
+          },
+          "commit_epoch": 0,
+          "consistency": "snapshot",
+          "decision_state": "TRUE",
+          "dynamic": true,
+          "evidence": {
+            "conflict": "none",
+            "contradicting": [],
+            "coverage": 1.0,
+            "neutral": [],
+            "proposition": "The cooling fan is operating.",
+            "proposition_tokens": [
+              "cooling",
+              "fan",
+              "operating"
+            ],
+            "reason": "every_addressing_clause_supports_the_proposition",
+            "resolved": null,
+            "sufficient": true,
+            "supporting": [
+              {
+                "clause": "The cooling fan is operating",
+                "coverage": 1.0,
+                "matched": [
+                  "cooling",
+                  "fan",
+                  "operating"
+                ],
+                "modality": "asserted",
+                "negations": 0,
+                "role": "supports",
+                "temporal": "unspecified"
+              }
+            ]
+          },
+          "evidence_state": "affirmative",
+          "fallback_applied": true,
+          "generation": 0,
+          "negative": [],
+          "p_true": 0.8999999761581421,
+          "primitive": "noul",
+          "representation_mode": "evidence_v87",
+          "restore_generation": 0,
+          "revocation_seq": 0,
+          "strategy": "noul_typed_evidence",
+          "target_tokens": 5,
+          "tenant": "c126",
+          "v93_reasoning": null
+        }
+      },
+      "passed": true
+    },
+    {
+      "epoch": 0,
+      "case": {
+        "id": "default/default/score/rest",
+        "kind": "inference",
+        "transport": "rest",
+        "route": "/v1/dynamic/score",
+        "method": "POST",
+        "role": "reader",
+        "body": {
+          "state": "The cooling fan is operating.",
+          "criteria": [
+            "The cooling fan is stopped",
+            "The cooling fan is operating"
+          ],
+          "domain": "default",
+          "task_profile": "default"
+        },
+        "expected": "baseline",
+        "headers": {}
+      },
+      "http_status": 200,
+      "response": {
+        "abstained": false,
+        "action_authorized": false,
+        "applicable_rubric_id": "rubric-4f72a4ee615a",
+        "authorization_reason": "no_active_artifact",
+        "calibration_status": "uncalibrated_structural",
+        "capability_authorized": false,
+        "capability_state": {
+          "active_generation": 0,
+          "approved": false,
+          "artifact_id": null,
+          "artifact_sha256": null,
+          "authorized": false,
+          "capability": "score",
+          "domain": "default",
+          "eval_dataset_id": null,
+          "eval_dataset_sha256": null,
+          "evaluated": false,
+          "evidence_digest": null,
+          "fallback_policy": "fallback_to_baseline",
+          "governance_mode": "strict",
+          "passed_policy": false,
+          "policy_digest": "24ed1d49c17794d4e10720040e49b9f5d1cceb10723b5a19dbf8d83db724c4a6",
+          "reason": "no_active_artifact",
+          "revocation_state": "unrevoked",
+          "supported": false,
+          "task_profile": "default"
+        },
+        "commit_epoch": 0,
+        "confidence": 0.99,
+        "consistency": "snapshot",
+        "contradicting_evidence": [],
+        "dynamic": true,
+        "evidence": [
+          [],
+          [
+            "operating"
+          ]
+        ],
+        "evidence_strength": 1.0,
+        "fallback_applied": true,
+        "generation": 0,
+        "interval_80": [
+          0.5992885587091921,
+          1.0
+        ],
+        "level": 1,
+        "level_label": "1",
+        "levels": 2,
+        "monotone": true,
+        "monotone_violations": 0,
+        "multi_criteria": false,
+        "normalized": 0.9992101340582635,
+        "predictive_uncertainty": 0.005103739577876441,
+        "primitive": "score",
+        "probabilities": [
+          0.0007898659417364673,
+          0.9992101340582635
+        ],
+        "reason": "aligned_levels_cumulative",
+        "representation_mode": "structural_v94_fallback",
+        "restore_generation": 0,
+        "revocation_seq": 0,
+        "score": 0.999,
+        "score_capability_declared": false,
+        "score_distribution": [
+          0.0007898659417364673,
+          0.9992101340582635
+        ],
+        "supporting_evidence": [
+          "operating"
+        ],
+        "tenant": "c126"
+      },
+      "passed": true
+    },
+    {
+      "epoch": 0,
+      "case": {
+        "id": "default/default/score/mcp",
+        "kind": "inference",
+        "transport": "mcp",
+        "route": "/mcp",
+        "method": "POST",
+        "role": "reader",
+        "body": {
+          "jsonrpc": "2.0",
+          "id": 125,
+          "method": "tools/call",
+          "params": {
+            "name": "alr.dynamic.score",
+            "arguments": {
+              "state": "The cooling fan is operating.",
+              "criteria": [
+                "The cooling fan is stopped",
+                "The cooling fan is operating"
+              ],
+              "domain": "default",
+              "task_profile": "default"
+            }
+          }
+        },
+        "expected": "baseline",
+        "headers": {}
+      },
+      "http_status": 200,
+      "response": {
+        "id": 125,
+        "jsonrpc": "2.0",
+        "result": {
+          "abstained": false,
+          "action_authorized": false,
+          "applicable_rubric_id": "rubric-4f72a4ee615a",
+          "authorization_reason": "no_active_artifact",
+          "calibration_status": "uncalibrated_structural",
+          "capability_authorized": false,
+          "capability_state": {
+            "active_generation": 0,
+            "approved": false,
+            "artifact_id": null,
+            "artifact_sha256": null,
+            "authorized": false,
+            "capability": "score",
+            "domain": "default",
+            "eval_dataset_id": null,
+            "eval_dataset_sha256": null,
+            "evaluated": false,
+            "evidence_digest": null,
+            "fallback_policy": "fallback_to_baseline",
+            "governance_mode": "strict",
+            "passed_policy": false,
+            "policy_digest": "24ed1d49c17794d4e10720040e49b9f5d1cceb10723b5a19dbf8d83db724c4a6",
+            "reason": "no_active_artifact",
+            "revocation_state": "unrevoked",
+            "supported": false,
+            "task_profile": "default"
+          },
+          "commit_epoch": 0,
+          "confidence": 0.99,
+          "consistency": "snapshot",
+          "contradicting_evidence": [],
+          "dynamic": true,
+          "evidence": [
+            [],
+            [
+              "operating"
+            ]
+          ],
+          "evidence_strength": 1.0,
+          "fallback_applied": true,
+          "generation": 0,
+          "interval_80": [
+            0.5992885587091921,
+            1.0
+          ],
+          "level": 1,
+          "level_label": "1",
+          "levels": 2,
+          "monotone": true,
+          "monotone_violations": 0,
+          "multi_criteria": false,
+          "normalized": 0.9992101340582635,
+          "predictive_uncertainty": 0.005103739577876441,
+          "primitive": "score",
+          "probabilities": [
+            0.0007898659417364673,
+            0.9992101340582635
+          ],
+          "reason": "aligned_levels_cumulative",
+          "representation_mode": "structural_v94_fallback",
+          "restore_generation": 0,
+          "revocation_seq": 0,
+          "score": 0.999,
+          "score_capability_declared": false,
+          "score_distribution": [
+            0.0007898659417364673,
+            0.9992101340582635
+          ],
+          "supporting_evidence": [
+            "operating"
+          ],
+          "tenant": "c126"
+        }
+      },
+      "passed": true
+    },
+    {
+      "epoch": 0,
+      "case": {
+        "id": "ungranted/isolated/choice/rest",
+        "kind": "inference",
+        "transport": "rest",
+        "route": "/v1/dynamic/choice",
+        "method": "POST",
+        "role": "reader",
+        "body": {
+          "state": "The cooling fan is operating",
+          "criteria": {
+            "on": "The cooling fan is operating",
+            "off": "The cooling fan is stopped"
+          },
+          "domain": "ungranted",
+          "task_profile": "isolated"
+        },
+        "expected": "baseline",
+        "headers": {}
+      },
+      "http_status": 200,
+      "response": {
+        "abstained": false,
+        "action_authorized": false,
+        "ambiguous": false,
+        "authorization_reason": "no_active_artifact",
+        "candidates": 2,
+        "capability_authorized": false,
+        "capability_state": {
+          "active_generation": 0,
+          "approved": false,
+          "artifact_id": null,
+          "artifact_sha256": null,
+          "authorized": false,
+          "capability": "choice",
+          "domain": "ungranted",
+          "eval_dataset_id": null,
+          "eval_dataset_sha256": null,
+          "evaluated": false,
+          "evidence_digest": null,
+          "fallback_policy": "fallback_to_baseline",
+          "governance_mode": "strict",
+          "passed_policy": false,
+          "policy_digest": "820f6c2f8b3a784e5a21870aed2332761b9bdaae6ea310ecbf9ba167d826cf6c",
+          "reason": "no_active_artifact",
+          "revocation_state": "unrevoked",
+          "supported": false,
+          "task_profile": "isolated"
+        },
+        "choice": "on",
+        "commit_epoch": 0,
+        "confidence": 1.0,
+        "consistency": "snapshot",
+        "duplicate_descriptions": [],
+        "dynamic": true,
+        "fallback_applied": true,
+        "generation": 0,
+        "identifier_invariant": true,
+        "margin": 0.5080812860426811,
+        "missing_candidate": false,
+        "order_invariant": true,
+        "primitive": "choice",
+        "ranking": [
+          {
+            "alignment": 1.0,
+            "description_sha256": "10fc236e5ebe0df7",
+            "label": "on",
+            "matched": [
+              "cooling",
+              "fan",
+              "operating"
+            ],
+            "score": 1.0,
+            "verifier": null
+          },
+          {
+            "alignment": 0.4919187139573189,
+            "description_sha256": "b5a1994d52456319",
+            "label": "off",
+            "matched": [
+              "cooling",
+              "fan"
+            ],
+            "score": 0.4919187139573189,
+            "verifier": null
+          }
+        ],
+        "reason": "aligned_candidate",
+        "representation_mode": "lexical_r0",
+        "restore_generation": 0,
+        "revocation_seq": 0,
+        "tenant": "c126"
+      },
+      "passed": true
+    },
+    {
+      "epoch": 0,
+      "case": {
+        "id": "ungranted/isolated/choice/mcp",
+        "kind": "inference",
+        "transport": "mcp",
+        "route": "/mcp",
+        "method": "POST",
+        "role": "reader",
+        "body": {
+          "jsonrpc": "2.0",
+          "id": 125,
+          "method": "tools/call",
+          "params": {
+            "name": "alr.dynamic.choice",
+            "arguments": {
+              "state": "The cooling fan is operating",
+              "criteria": {
+                "on": "The cooling fan is operating",
+                "off": "The cooling fan is stopped"
+              },
+              "domain": "ungranted",
+              "task_profile": "isolated"
+            }
+          }
+        },
+        "expected": "baseline",
+        "headers": {}
+      },
+      "http_status": 200,
+      "response": {
+        "id": 125,
+        "jsonrpc": "2.0",
+        "result": {
+          "abstained": false,
+          "action_authorized": false,
+          "ambiguous": false,
+          "authorization_reason": "no_active_artifact",
+          "candidates": 2,
+          "capability_authorized": false,
+          "capability_state": {
+            "active_generation": 0,
+            "approved": false,
+            "artifact_id": null,
+            "artifact_sha256": null,
+            "authorized": false,
+            "capability": "choice",
+            "domain": "ungranted",
+            "eval_dataset_id": null,
+            "eval_dataset_sha256": null,
+            "evaluated": false,
+            "evidence_digest": null,
+            "fallback_policy": "fallback_to_baseline",
+            "governance_mode": "strict",
+            "passed_policy": false,
+            "policy_digest": "820f6c2f8b3a784e5a21870aed2332761b9bdaae6ea310ecbf9ba167d826cf6c",
+            "reason": "no_active_artifact",
+            "revocation_state": "unrevoked",
+            "supported": false,
+            "task_profile": "isolated"
+          },
+          "choice": "on",
+          "commit_epoch": 0,
+          "confidence": 1.0,
+          "consistency": "snapshot",
+          "duplicate_descriptions": [],
+          "dynamic": true,
+          "fallback_applied": true,
+          "generation": 0,
+          "identifier_invariant": true,
+          "margin": 0.5080812860426811,
+          "missing_candidate": false,
+          "order_invariant": true,
+          "primitive": "choice",
+          "ranking": [
+            {
+              "alignment": 1.0,
+              "description_sha256": "10fc236e5ebe0df7",
+              "label": "on",
+              "matched": [
+                "cooling",
+                "fan",
+                "operating"
+              ],
+              "score": 1.0,
+              "verifier": null
+            },
+            {
+              "alignment": 0.4919187139573189,
+              "description_sha256": "b5a1994d52456319",
+              "label": "off",
+              "matched": [
+                "cooling",
+                "fan"
+              ],
+              "score": 0.4919187139573189,
+              "verifier": null
+            }
+          ],
+          "reason": "aligned_candidate",
+          "representation_mode": "lexical_r0",
+          "restore_generation": 0,
+          "revocation_seq": 0,
+          "tenant": "c126"
+        }
+      },
+      "passed": true
+    },
+    {
+      "epoch": 0,
+      "case": {
+        "id": "ungranted/isolated/noul/rest",
+        "kind": "inference",
+        "transport": "rest",
+        "route": "/v1/dynamic/noul",
+        "method": "POST",
+        "role": "reader",
+        "body": {
+          "state": "The cooling fan is operating.",
+          "proposition": "The cooling fan is operating.",
+          "domain": "ungranted",
+          "task_profile": "isolated"
+        },
+        "expected": "baseline",
+        "headers": {}
+      },
+      "http_status": 200,
+      "response": {
+        "action_authorized": false,
+        "affirmative": [
+          "The cooling fan is operating"
+        ],
+        "authorization_reason": "no_active_artifact",
+        "capability_authorized": false,
+        "capability_state": {
+          "active_generation": 0,
+          "approved": false,
+          "artifact_id": null,
+          "artifact_sha256": null,
+          "authorized": false,
+          "capability": "noul",
+          "domain": "ungranted",
+          "eval_dataset_id": null,
+          "eval_dataset_sha256": null,
+          "evaluated": false,
+          "evidence_digest": null,
+          "fallback_policy": "fallback_to_baseline",
+          "governance_mode": "strict",
+          "passed_policy": false,
+          "policy_digest": "8d34fe4a6b21630efca9f8e75f2bac8dad4a376c928506955baa563eebbc7b26",
+          "reason": "no_active_artifact",
+          "revocation_state": "unrevoked",
+          "supported": false,
+          "task_profile": "isolated"
+        },
+        "commit_epoch": 0,
+        "consistency": "snapshot",
+        "decision_state": "TRUE",
+        "dynamic": true,
+        "evidence": {
+          "conflict": "none",
+          "contradicting": [],
+          "coverage": 1.0,
+          "neutral": [],
+          "proposition": "The cooling fan is operating.",
+          "proposition_tokens": [
+            "cooling",
+            "fan",
+            "operating"
+          ],
+          "reason": "every_addressing_clause_supports_the_proposition",
+          "resolved": null,
+          "sufficient": true,
+          "supporting": [
+            {
+              "clause": "The cooling fan is operating",
+              "coverage": 1.0,
+              "matched": [
+                "cooling",
+                "fan",
+                "operating"
+              ],
+              "modality": "asserted",
+              "negations": 0,
+              "role": "supports",
+              "temporal": "unspecified"
+            }
+          ]
+        },
+        "evidence_state": "affirmative",
+        "fallback_applied": true,
+        "generation": 0,
+        "negative": [],
+        "p_true": 0.8999999761581421,
+        "primitive": "noul",
+        "representation_mode": "evidence_v87",
+        "restore_generation": 0,
+        "revocation_seq": 0,
+        "strategy": "noul_typed_evidence",
+        "target_tokens": 5,
+        "tenant": "c126",
+        "v93_reasoning": null
+      },
+      "passed": true
+    },
+    {
+      "epoch": 0,
+      "case": {
+        "id": "ungranted/isolated/noul/mcp",
+        "kind": "inference",
+        "transport": "mcp",
+        "route": "/mcp",
+        "method": "POST",
+        "role": "reader",
+        "body": {
+          "jsonrpc": "2.0",
+          "id": 125,
+          "method": "tools/call",
+          "params": {
+            "name": "alr.dynamic.noul",
+            "arguments": {
+              "state": "The cooling fan is operating.",
+              "proposition": "The cooling fan is operating.",
+              "domain": "ungranted",
+              "task_profile": "isolated"
+            }
+          }
+        },
+        "expected": "baseline",
+        "headers": {}
+      },
+      "http_status": 200,
+      "response": {
+        "id": 125,
+        "jsonrpc": "2.0",
+        "result": {
+          "action_authorized": false,
+          "affirmative": [
+            "The cooling fan is operating"
+          ],
+          "authorization_reason": "no_active_artifact",
+          "capability_authorized": false,
+          "capability_state": {
+            "active_generation": 0,
+            "approved": false,
+            "artifact_id": null,
+            "artifact_sha256": null,
+            "authorized": false,
+            "capability": "noul",
+            "domain": "ungranted",
+            "eval_dataset_id": null,
+            "eval_dataset_sha256": null,
+            "evaluated": false,
+            "evidence_digest": null,
+            "fallback_policy": "fallback_to_baseline",
+            "governance_mode": "strict",
+            "passed_policy": false,
+            "policy_digest": "8d34fe4a6b21630efca9f8e75f2bac8dad4a376c928506955baa563eebbc7b26",
+            "reason": "no_active_artifact",
+            "revocation_state": "unrevoked",
+            "supported": false,
+            "task_profile": "isolated"
+          },
+          "commit_epoch": 0,
+          "consistency": "snapshot",
+          "decision_state": "TRUE",
+          "dynamic": true,
+          "evidence": {
+            "conflict": "none",
+            "contradicting": [],
+            "coverage": 1.0,
+            "neutral": [],
+            "proposition": "The cooling fan is operating.",
+            "proposition_tokens": [
+              "cooling",
+              "fan",
+              "operating"
+            ],
+            "reason": "every_addressing_clause_supports_the_proposition",
+            "resolved": null,
+            "sufficient": true,
+            "supporting": [
+              {
+                "clause": "The cooling fan is operating",
+                "coverage": 1.0,
+                "matched": [
+                  "cooling",
+                  "fan",
+                  "operating"
+                ],
+                "modality": "asserted",
+                "negations": 0,
+                "role": "supports",
+                "temporal": "unspecified"
+              }
+            ]
+          },
+          "evidence_state": "affirmative",
+          "fallback_applied": true,
+          "generation": 0,
+          "negative": [],
+          "p_true": 0.8999999761581421,
+          "primitive": "noul",
+          "representation_mode": "evidence_v87",
+          "restore_generation": 0,
+          "revocation_seq": 0,
+          "strategy": "noul_typed_evidence",
+          "target_tokens": 5,
+          "tenant": "c126",
+          "v93_reasoning": null
+        }
+      },
+      "passed": true
+    },
+    {
+      "epoch": 0,
+      "case": {
+        "id": "ungranted/isolated/score/rest",
+        "kind": "inference",
+        "transport": "rest",
+        "route": "/v1/dynamic/score",
+        "method": "POST",
+        "role": "reader",
+        "body": {
+          "state": "The cooling fan is operating.",
+          "criteria": [
+            "The cooling fan is stopped",
+            "The cooling fan is operating"
+          ],
+          "domain": "ungranted",
+          "task_profile": "isolated"
+        },
+        "expected": "baseline",
+        "headers": {}
+      },
+      "http_status": 200,
+      "response": {
+        "abstained": false,
+        "action_authorized": false,
+        "applicable_rubric_id": "rubric-4f72a4ee615a",
+        "authorization_reason": "no_active_artifact",
+        "calibration_status": "uncalibrated_structural",
+        "capability_authorized": false,
+        "capability_state": {
+          "active_generation": 0,
+          "approved": false,
+          "artifact_id": null,
+          "artifact_sha256": null,
+          "authorized": false,
+          "capability": "score",
+          "domain": "ungranted",
+          "eval_dataset_id": null,
+          "eval_dataset_sha256": null,
+          "evaluated": false,
+          "evidence_digest": null,
+          "fallback_policy": "fallback_to_baseline",
+          "governance_mode": "strict",
+          "passed_policy": false,
+          "policy_digest": "24ed1d49c17794d4e10720040e49b9f5d1cceb10723b5a19dbf8d83db724c4a6",
+          "reason": "no_active_artifact",
+          "revocation_state": "unrevoked",
+          "supported": false,
+          "task_profile": "isolated"
+        },
+        "commit_epoch": 0,
+        "confidence": 0.99,
+        "consistency": "snapshot",
+        "contradicting_evidence": [],
+        "dynamic": true,
+        "evidence": [
+          [],
+          [
+            "operating"
+          ]
+        ],
+        "evidence_strength": 1.0,
+        "fallback_applied": true,
+        "generation": 0,
+        "interval_80": [
+          0.5992885587091921,
+          1.0
+        ],
+        "level": 1,
+        "level_label": "1",
+        "levels": 2,
+        "monotone": true,
+        "monotone_violations": 0,
+        "multi_criteria": false,
+        "normalized": 0.9992101340582635,
+        "predictive_uncertainty": 0.005103739577876441,
+        "primitive": "score",
+        "probabilities": [
+          0.0007898659417364673,
+          0.9992101340582635
+        ],
+        "reason": "aligned_levels_cumulative",
+        "representation_mode": "structural_v94_fallback",
+        "restore_generation": 0,
+        "revocation_seq": 0,
+        "score": 0.999,
+        "score_capability_declared": false,
+        "score_distribution": [
+          0.0007898659417364673,
+          0.9992101340582635
+        ],
+        "supporting_evidence": [
+          "operating"
+        ],
+        "tenant": "c126"
+      },
+      "passed": true
+    },
+    {
+      "epoch": 0,
+      "case": {
+        "id": "ungranted/isolated/score/mcp",
+        "kind": "inference",
+        "transport": "mcp",
+        "route": "/mcp",
+        "method": "POST",
+        "role": "reader",
+        "body": {
+          "jsonrpc": "2.0",
+          "id": 125,
+          "method": "tools/call",
+          "params": {
+            "name": "alr.dynamic.score",
+            "arguments": {
+              "state": "The cooling fan is operating.",
+              "criteria": [
+                "The cooling fan is stopped",
+                "The cooling fan is operating"
+              ],
+              "domain": "ungranted",
+              "task_profile": "isolated"
+            }
+          }
+        },
+        "expected": "baseline",
+        "headers": {}
+      },
+      "http_status": 200,
+      "response": {
+        "id": 125,
+        "jsonrpc": "2.0",
+        "result": {
+          "abstained": false,
+          "action_authorized": false,
+          "applicable_rubric_id": "rubric-4f72a4ee615a",
+          "authorization_reason": "no_active_artifact",
+          "calibration_status": "uncalibrated_structural",
+          "capability_authorized": false,
+          "capability_state": {
+            "active_generation": 0,
+            "approved": false,
+            "artifact_id": null,
+            "artifact_sha256": null,
+            "authorized": false,
+            "capability": "score",
+            "domain": "ungranted",
+            "eval_dataset_id": null,
+            "eval_dataset_sha256": null,
+            "evaluated": false,
+            "evidence_digest": null,
+            "fallback_policy": "fallback_to_baseline",
+            "governance_mode": "strict",
+            "passed_policy": false,
+            "policy_digest": "24ed1d49c17794d4e10720040e49b9f5d1cceb10723b5a19dbf8d83db724c4a6",
+            "reason": "no_active_artifact",
+            "revocation_state": "unrevoked",
+            "supported": false,
+            "task_profile": "isolated"
+          },
+          "commit_epoch": 0,
+          "confidence": 0.99,
+          "consistency": "snapshot",
+          "contradicting_evidence": [],
+          "dynamic": true,
+          "evidence": [
+            [],
+            [
+              "operating"
+            ]
+          ],
+          "evidence_strength": 1.0,
+          "fallback_applied": true,
+          "generation": 0,
+          "interval_80": [
+            0.5992885587091921,
+            1.0
+          ],
+          "level": 1,
+          "level_label": "1",
+          "levels": 2,
+          "monotone": true,
+          "monotone_violations": 0,
+          "multi_criteria": false,
+          "normalized": 0.9992101340582635,
+          "predictive_uncertainty": 0.005103739577876441,
+          "primitive": "score",
+          "probabilities": [
+            0.0007898659417364673,
+            0.9992101340582635
+          ],
+          "reason": "aligned_levels_cumulative",
+          "representation_mode": "structural_v94_fallback",
+          "restore_generation": 0,
+          "revocation_seq": 0,
+          "score": 0.999,
+          "score_capability_declared": false,
+          "score_distribution": [
+            0.0007898659417364673,
+            0.9992101340582635
+          ],
+          "supporting_evidence": [
+            "operating"
+          ],
+          "tenant": "c126"
+        }
+      },
+      "passed": true
+    },
+    {
+      "epoch": 0,
+      "case": {
+        "id": "approve/reader/rest",
+        "kind": "management",
+        "expected": "permission",
+        "permission": "promote",
+        "operation": "approve",
+        "transport": "rest",
+        "role": "reader",
+        "route": "/v1/artifacts/capabilities/approve",
+        "body": {
+          "capability": "score",
+          "domain": "default",
+          "task_profile": "default"
+        },
+        "headers": {}
+      },
+      "http_status": 403,
+      "response": {
+        "error": "principal `reader` lacks the `promote` permission",
+        "status": 403
+      },
+      "passed": true
+    },
+    {
+      "epoch": 0,
+      "case": {
+        "id": "approve/promoter/rest",
+        "kind": "management",
+        "expected": "no_active",
+        "permission": "promote",
+        "operation": "approve",
+        "transport": "rest",
+        "role": "promoter",
+        "route": "/v1/artifacts/capabilities/approve",
+        "body": {
+          "capability": "score",
+          "domain": "default",
+          "task_profile": "default"
+        },
+        "headers": {}
+      },
+      "http_status": 403,
+      "response": {
+        "error": "an artifact must be active before approving capability grants",
+        "status": 403
+      },
+      "passed": true
+    },
+    {
+      "epoch": 0,
+      "case": {
+        "id": "approve/revoker/rest",
+        "kind": "management",
+        "expected": "permission",
+        "permission": "promote",
+        "operation": "approve",
+        "transport": "rest",
+        "role": "revoker",
+        "route": "/v1/artifacts/capabilities/approve",
+        "body": {
+          "capability": "score",
+          "domain": "default",
+          "task_profile": "default"
+        },
+        "headers": {}
+      },
+      "http_status": 403,
+      "response": {
+        "error": "principal `revoker` lacks the `promote` permission",
+        "status": 403
+      },
+      "passed": true
+    },
+    {
+      "epoch": 0,
+      "case": {
+        "id": "revoke/reader/rest",
+        "kind": "management",
+        "expected": "permission",
+        "permission": "revoke",
+        "operation": "revoke",
+        "transport": "rest",
+        "role": "reader",
+        "route": "/v1/artifacts/capabilities/revoke",
+        "body": {
+          "capability": "score",
+          "domain": "default",
+          "task_profile": "default",
+          "reason": "isolated negative control"
+        },
+        "headers": {}
+      },
+      "http_status": 403,
+      "response": {
+        "error": "principal `reader` lacks the `revoke` permission",
+        "status": 403
+      },
+      "passed": true
+    },
+    {
+      "epoch": 0,
+      "case": {
+        "id": "revoke/promoter/rest",
+        "kind": "management",
+        "expected": "permission",
+        "permission": "revoke",
+        "operation": "revoke",
+        "transport": "rest",
+        "role": "promoter",
+        "route": "/v1/artifacts/capabilities/revoke",
+        "body": {
+          "capability": "score",
+          "domain": "default",
+          "task_profile": "default",
+          "reason": "isolated negative control"
+        },
+        "headers": {}
+      },
+      "http_status": 403,
+      "response": {
+        "error": "principal `promoter` lacks the `revoke` permission",
+        "status": 403
+      },
+      "passed": true
+    },
+    {
+      "epoch": 0,
+      "case": {
+        "id": "revoke/revoker/rest",
+        "kind": "management",
+        "expected": "no_active",
+        "permission": "revoke",
+        "operation": "revoke",
+        "transport": "rest",
+        "role": "revoker",
+        "route": "/v1/artifacts/capabilities/revoke",
+        "body": {
+          "capability": "score",
+          "domain": "default",
+          "task_profile": "default",
+          "reason": "isolated negative control"
+        },
+        "headers": {}
+      },
+      "http_status": 403,
+      "response": {
+        "error": "no active artifact for capability revocation",
+        "status": 403
+      },
+      "passed": true
+    },
+    {
+      "epoch": 0,
+      "case": {
+        "id": "auth/missing/rest",
+        "kind": "auth",
+        "expected": 401,
+        "role": "missing",
+        "transport": "rest",
+        "route": "/v1/artifacts/capabilities/status",
+        "body": {
+          "domain": "default",
+          "task_profile": "default"
+        },
+        "headers": {}
+      },
+      "http_status": 401,
+      "response": {
+        "error": "missing credentials: send `Authorization: Bearer <key>` or `x-api-key: <key>`",
+        "status": 401
+      },
+      "passed": true
+    },
+    {
+      "epoch": 0,
+      "case": {
+        "id": "auth/invalid/rest",
+        "kind": "auth",
+        "expected": 401,
+        "role": "invalid",
+        "transport": "rest",
+        "route": "/v1/artifacts/capabilities/status",
+        "body": {
+          "domain": "default",
+          "task_profile": "default"
+        },
+        "headers": {}
+      },
+      "http_status": 401,
+      "response": {
+        "error": "invalid API key",
+        "status": 401
+      },
+      "passed": true
+    },
+    {
+      "epoch": 0,
+      "case": {
+        "id": "auth/foreign_tenant/rest",
+        "kind": "auth",
+        "expected": 403,
+        "role": "reader",
+        "transport": "rest",
+        "route": "/v1/artifacts/capabilities/status",
+        "body": {
+          "domain": "default",
+          "task_profile": "default"
+        },
+        "headers": {
+          "x-alr-tenant": "foreign"
+        }
+      },
+      "http_status": 403,
+      "response": {
+        "error": "tenant `foreign` is not served by this principal (serving `c126`)",
+        "status": 403
+      },
+      "passed": true
+    },
+    {
+      "epoch": 0,
+      "case": {
+        "id": "spoof/rest",
+        "kind": "management",
+        "expected": "permission",
+        "permission": "promote",
+        "operation": "approve",
+        "transport": "rest",
+        "role": "reader",
+        "route": "/v1/artifacts/capabilities/approve",
+        "body": {
+          "capability": "score",
+          "domain": "default",
+          "task_profile": "default"
+        },
+        "headers": {
+          "x-alr-actor": "promoter"
+        }
+      },
+      "http_status": 403,
+      "response": {
+        "error": "principal `reader` lacks the `promote` permission",
+        "status": 403
+      },
+      "passed": true
+    },
+    {
+      "epoch": 0,
+      "case": {
+        "id": "status/rest",
+        "kind": "status",
+        "expected": "empty",
+        "role": "reader",
+        "transport": "rest",
+        "route": "/v1/artifacts/capabilities/status",
+        "body": {
+          "domain": "default",
+          "task_profile": "default"
+        },
+        "headers": {}
+      },
+      "http_status": 200,
+      "response": {
+        "active_generation": 0,
+        "capabilities": {
+          "choice": {
+            "active_generation": 0,
+            "approved": false,
+            "artifact_id": null,
+            "artifact_sha256": null,
+            "authorized": false,
+            "capability": "choice",
+            "domain": "default",
+            "eval_dataset_id": null,
+            "eval_dataset_sha256": null,
+            "evaluated": false,
+            "evidence_digest": null,
+            "fallback_policy": "fallback_to_baseline",
+            "governance_mode": "strict",
+            "passed_policy": false,
+            "policy_digest": "820f6c2f8b3a784e5a21870aed2332761b9bdaae6ea310ecbf9ba167d826cf6c",
+            "reason": "no_active_artifact",
+            "revocation_state": "unrevoked",
+            "supported": false,
+            "task_profile": "default"
+          },
+          "noul": {
+            "active_generation": 0,
+            "approved": false,
+            "artifact_id": null,
+            "artifact_sha256": null,
+            "authorized": false,
+            "capability": "noul",
+            "domain": "default",
+            "eval_dataset_id": null,
+            "eval_dataset_sha256": null,
+            "evaluated": false,
+            "evidence_digest": null,
+            "fallback_policy": "fallback_to_baseline",
+            "governance_mode": "strict",
+            "passed_policy": false,
+            "policy_digest": "8d34fe4a6b21630efca9f8e75f2bac8dad4a376c928506955baa563eebbc7b26",
+            "reason": "no_active_artifact",
+            "revocation_state": "unrevoked",
+            "supported": false,
+            "task_profile": "default"
+          },
+          "score": {
+            "active_generation": 0,
+            "approved": false,
+            "artifact_id": null,
+            "artifact_sha256": null,
+            "authorized": false,
+            "capability": "score",
+            "domain": "default",
+            "eval_dataset_id": null,
+            "eval_dataset_sha256": null,
+            "evaluated": false,
+            "evidence_digest": null,
+            "fallback_policy": "fallback_to_baseline",
+            "governance_mode": "strict",
+            "passed_policy": false,
+            "policy_digest": "24ed1d49c17794d4e10720040e49b9f5d1cceb10723b5a19dbf8d83db724c4a6",
+            "reason": "no_active_artifact",
+            "revocation_state": "unrevoked",
+            "supported": false,
+            "task_profile": "default"
+          }
+        },
+        "domain": "default",
+        "evaluations": [],
+        "governance_mode": "strict",
+        "grants": [],
+        "revocations": [],
+        "task_profile": "default",
+        "tenant": "c126"
+      },
+      "passed": true
+    },
+    {
+      "epoch": 0,
+      "case": {
+        "id": "approve/reader/mcp",
+        "kind": "management",
+        "expected": "permission",
+        "permission": "promote",
+        "operation": "approve",
+        "transport": "mcp",
+        "role": "reader",
+        "route": "/mcp",
+        "body": {
+          "jsonrpc": "2.0",
+          "id": 126,
+          "method": "tools/call",
+          "params": {
+            "name": "alr.artifacts.capabilities.approve",
+            "arguments": {
+              "capability": "score",
+              "domain": "default",
+              "task_profile": "default"
+            }
+          }
+        },
+        "headers": {}
+      },
+      "http_status": 200,
+      "response": {
+        "error": {
+          "code": -32003,
+          "message": "`alr.artifacts.capabilities.approve` requires the `promote` permission; the authenticated principal does not hold it"
+        },
+        "id": 126,
+        "jsonrpc": "2.0"
+      },
+      "passed": true
+    },
+    {
+      "epoch": 0,
+      "case": {
+        "id": "approve/promoter/mcp",
+        "kind": "management",
+        "expected": "no_active",
+        "permission": "promote",
+        "operation": "approve",
+        "transport": "mcp",
+        "role": "promoter",
+        "route": "/mcp",
+        "body": {
+          "jsonrpc": "2.0",
+          "id": 126,
+          "method": "tools/call",
+          "params": {
+            "name": "alr.artifacts.capabilities.approve",
+            "arguments": {
+              "capability": "score",
+              "domain": "default",
+              "task_profile": "default"
+            }
+          }
+        },
+        "headers": {}
+      },
+      "http_status": 200,
+      "response": {
+        "error": {
+          "code": -32003,
+          "message": "an artifact must be active before approving capability grants"
+        },
+        "id": 126,
+        "jsonrpc": "2.0"
+      },
+      "passed": true
+    },
+    {
+      "epoch": 0,
+      "case": {
+        "id": "approve/revoker/mcp",
+        "kind": "management",
+        "expected": "permission",
+        "permission": "promote",
+        "operation": "approve",
+        "transport": "mcp",
+        "role": "revoker",
+        "route": "/mcp",
+        "body": {
+          "jsonrpc": "2.0",
+          "id": 126,
+          "method": "tools/call",
+          "params": {
+            "name": "alr.artifacts.capabilities.approve",
+            "arguments": {
+              "capability": "score",
+              "domain": "default",
+              "task_profile": "default"
+            }
+          }
+        },
+        "headers": {}
+      },
+      "http_status": 200,
+      "response": {
+        "error": {
+          "code": -32003,
+          "message": "`alr.artifacts.capabilities.approve` requires the `promote` permission; the authenticated principal does not hold it"
+        },
+        "id": 126,
+        "jsonrpc": "2.0"
+      },
+      "passed": true
+    },
+    {
+      "epoch": 0,
+      "case": {
+        "id": "revoke/reader/mcp",
+        "kind": "management",
+        "expected": "permission",
+        "permission": "revoke",
+        "operation": "revoke",
+        "transport": "mcp",
+        "role": "reader",
+        "route": "/mcp",
+        "body": {
+          "jsonrpc": "2.0",
+          "id": 126,
+          "method": "tools/call",
+          "params": {
+            "name": "alr.artifacts.capabilities.revoke",
+            "arguments": {
+              "capability": "score",
+              "domain": "default",
+              "task_profile": "default",
+              "reason": "isolated negative control"
+            }
+          }
+        },
+        "headers": {}
+      },
+      "http_status": 200,
+      "response": {
+        "error": {
+          "code": -32003,
+          "message": "`alr.artifacts.capabilities.revoke` requires the `revoke` permission; the authenticated principal does not hold it"
+        },
+        "id": 126,
+        "jsonrpc": "2.0"
+      },
+      "passed": true
+    },
+    {
+      "epoch": 0,
+      "case": {
+        "id": "revoke/promoter/mcp",
+        "kind": "management",
+        "expected": "permission",
+        "permission": "revoke",
+        "operation": "revoke",
+        "transport": "mcp",
+        "role": "promoter",
+        "route": "/mcp",
+        "body": {
+          "jsonrpc": "2.0",
+          "id": 126,
+          "method": "tools/call",
+          "params": {
+            "name": "alr.artifacts.capabilities.revoke",
+            "arguments": {
+              "capability": "score",
+              "domain": "default",
+              "task_profile": "default",
+              "reason": "isolated negative control"
+            }
+          }
+        },
+        "headers": {}
+      },
+      "http_status": 200,
+      "response": {
+        "error": {
+          "code": -32003,
+          "message": "`alr.artifacts.capabilities.revoke` requires the `revoke` permission; the authenticated principal does not hold it"
+        },
+        "id": 126,
+        "jsonrpc": "2.0"
+      },
+      "passed": true
+    },
+    {
+      "epoch": 0,
+      "case": {
+        "id": "revoke/revoker/mcp",
+        "kind": "management",
+        "expected": "no_active",
+        "permission": "revoke",
+        "operation": "revoke",
+        "transport": "mcp",
+        "role": "revoker",
+        "route": "/mcp",
+        "body": {
+          "jsonrpc": "2.0",
+          "id": 126,
+          "method": "tools/call",
+          "params": {
+            "name": "alr.artifacts.capabilities.revoke",
+            "arguments": {
+              "capability": "score",
+              "domain": "default",
+              "task_profile": "default",
+              "reason": "isolated negative control"
+            }
+          }
+        },
+        "headers": {}
+      },
+      "http_status": 200,
+      "response": {
+        "error": {
+          "code": -32003,
+          "message": "no active artifact for capability revocation"
+        },
+        "id": 126,
+        "jsonrpc": "2.0"
+      },
+      "passed": true
+    },
+    {
+      "epoch": 0,
+      "case": {
+        "id": "auth/missing/mcp",
+        "kind": "auth",
+        "expected": 401,
+        "role": "missing",
+        "transport": "mcp",
+        "route": "/mcp",
+        "body": {
+          "jsonrpc": "2.0",
+          "id": 126,
+          "method": "tools/call",
+          "params": {
+            "name": "alr.artifacts.capabilities.status",
+            "arguments": {
+              "domain": "default",
+              "task_profile": "default"
+            }
+          }
+        },
+        "headers": {}
+      },
+      "http_status": 401,
+      "response": {
+        "error": "missing credentials: send `Authorization: Bearer <key>` or `x-api-key: <key>`",
+        "status": 401
+      },
+      "passed": true
+    },
+    {
+      "epoch": 0,
+      "case": {
+        "id": "auth/invalid/mcp",
+        "kind": "auth",
+        "expected": 401,
+        "role": "invalid",
+        "transport": "mcp",
+        "route": "/mcp",
+        "body": {
+          "jsonrpc": "2.0",
+          "id": 126,
+          "method": "tools/call",
+          "params": {
+            "name": "alr.artifacts.capabilities.status",
+            "arguments": {
+              "domain": "default",
+              "task_profile": "default"
+            }
+          }
+        },
+        "headers": {}
+      },
+      "http_status": 401,
+      "response": {
+        "error": "invalid API key",
+        "status": 401
+      },
+      "passed": true
+    },
+    {
+      "epoch": 0,
+      "case": {
+        "id": "auth/foreign_tenant/mcp",
+        "kind": "auth",
+        "expected": 403,
+        "role": "reader",
+        "transport": "mcp",
+        "route": "/mcp",
+        "body": {
+          "jsonrpc": "2.0",
+          "id": 126,
+          "method": "tools/call",
+          "params": {
+            "name": "alr.artifacts.capabilities.status",
+            "arguments": {
+              "domain": "default",
+              "task_profile": "default"
+            }
+          }
+        },
+        "headers": {
+          "x-alr-tenant": "foreign"
+        }
+      },
+      "http_status": 403,
+      "response": {
+        "error": "tenant `foreign` is not served by this principal (serving `c126`)",
+        "status": 403
+      },
+      "passed": true
+    },
+    {
+      "epoch": 0,
+      "case": {
+        "id": "spoof/mcp",
+        "kind": "management",
+        "expected": "permission",
+        "permission": "promote",
+        "operation": "approve",
+        "transport": "mcp",
+        "role": "reader",
+        "route": "/mcp",
+        "body": {
+          "jsonrpc": "2.0",
+          "id": 126,
+          "method": "tools/call",
+          "params": {
+            "name": "alr.artifacts.capabilities.approve",
+            "arguments": {
+              "capability": "score",
+              "domain": "default",
+              "task_profile": "default"
+            }
+          }
+        },
+        "headers": {
+          "x-alr-actor": "promoter"
+        }
+      },
+      "http_status": 200,
+      "response": {
+        "error": {
+          "code": -32003,
+          "message": "`alr.artifacts.capabilities.approve` requires the `promote` permission; the authenticated principal does not hold it"
+        },
+        "id": 126,
+        "jsonrpc": "2.0"
+      },
+      "passed": true
+    },
+    {
+      "epoch": 0,
+      "case": {
+        "id": "status/mcp",
+        "kind": "status",
+        "expected": "empty",
+        "role": "reader",
+        "transport": "mcp",
+        "route": "/mcp",
+        "body": {
+          "jsonrpc": "2.0",
+          "id": 126,
+          "method": "tools/call",
+          "params": {
+            "name": "alr.artifacts.capabilities.status",
+            "arguments": {
+              "domain": "default",
+              "task_profile": "default"
+            }
+          }
+        },
+        "headers": {}
+      },
+      "http_status": 200,
+      "response": {
+        "id": 126,
+        "jsonrpc": "2.0",
+        "result": {
+          "active_generation": 0,
+          "capabilities": {
+            "choice": {
+              "active_generation": 0,
+              "approved": false,
+              "artifact_id": null,
+              "artifact_sha256": null,
+              "authorized": false,
+              "capability": "choice",
+              "domain": "default",
+              "eval_dataset_id": null,
+              "eval_dataset_sha256": null,
+              "evaluated": false,
+              "evidence_digest": null,
+              "fallback_policy": "fallback_to_baseline",
+              "governance_mode": "strict",
+              "passed_policy": false,
+              "policy_digest": "820f6c2f8b3a784e5a21870aed2332761b9bdaae6ea310ecbf9ba167d826cf6c",
+              "reason": "no_active_artifact",
+              "revocation_state": "unrevoked",
+              "supported": false,
+              "task_profile": "default"
+            },
+            "noul": {
+              "active_generation": 0,
+              "approved": false,
+              "artifact_id": null,
+              "artifact_sha256": null,
+              "authorized": false,
+              "capability": "noul",
+              "domain": "default",
+              "eval_dataset_id": null,
+              "eval_dataset_sha256": null,
+              "evaluated": false,
+              "evidence_digest": null,
+              "fallback_policy": "fallback_to_baseline",
+              "governance_mode": "strict",
+              "passed_policy": false,
+              "policy_digest": "8d34fe4a6b21630efca9f8e75f2bac8dad4a376c928506955baa563eebbc7b26",
+              "reason": "no_active_artifact",
+              "revocation_state": "unrevoked",
+              "supported": false,
+              "task_profile": "default"
+            },
+            "score": {
+              "active_generation": 0,
+              "approved": false,
+              "artifact_id": null,
+              "artifact_sha256": null,
+              "authorized": false,
+              "capability": "score",
+              "domain": "default",
+              "eval_dataset_id": null,
+              "eval_dataset_sha256": null,
+              "evaluated": false,
+              "evidence_digest": null,
+              "fallback_policy": "fallback_to_baseline",
+              "governance_mode": "strict",
+              "passed_policy": false,
+              "policy_digest": "24ed1d49c17794d4e10720040e49b9f5d1cceb10723b5a19dbf8d83db724c4a6",
+              "reason": "no_active_artifact",
+              "revocation_state": "unrevoked",
+              "supported": false,
+              "task_profile": "default"
+            }
+          },
+          "domain": "default",
+          "evaluations": [],
+          "governance_mode": "strict",
+          "grants": [],
+          "revocations": [],
+          "task_profile": "default",
+          "tenant": "c126"
+        }
+      },
+      "passed": true
+    },
+    {
+      "epoch": 1,
+      "case": {
+        "id": "default/default/choice/rest",
+        "kind": "inference",
+        "transport": "rest",
+        "route": "/v1/dynamic/choice",
+        "method": "POST",
+        "role": "reader",
+        "body": {
+          "state": "The cooling fan is operating",
+          "criteria": {
+            "on": "The cooling fan is operating",
+            "off": "The cooling fan is stopped"
+          },
+          "domain": "default",
+          "task_profile": "default"
+        },
+        "expected": "baseline",
+        "headers": {}
+      },
+      "http_status": 200,
+      "response": {
+        "abstained": false,
+        "action_authorized": false,
+        "ambiguous": false,
+        "authorization_reason": "no_active_artifact",
+        "candidates": 2,
+        "capability_authorized": false,
+        "capability_state": {
+          "active_generation": 0,
+          "approved": false,
+          "artifact_id": null,
+          "artifact_sha256": null,
+          "authorized": false,
+          "capability": "choice",
+          "domain": "default",
+          "eval_dataset_id": null,
+          "eval_dataset_sha256": null,
+          "evaluated": false,
+          "evidence_digest": null,
+          "fallback_policy": "fallback_to_baseline",
+          "governance_mode": "strict",
+          "passed_policy": false,
+          "policy_digest": "820f6c2f8b3a784e5a21870aed2332761b9bdaae6ea310ecbf9ba167d826cf6c",
+          "reason": "no_active_artifact",
+          "revocation_state": "unrevoked",
+          "supported": false,
+          "task_profile": "default"
+        },
+        "choice": "on",
+        "commit_epoch": 0,
+        "confidence": 1.0,
+        "consistency": "snapshot",
+        "duplicate_descriptions": [],
+        "dynamic": true,
+        "fallback_applied": true,
+        "generation": 0,
+        "identifier_invariant": true,
+        "margin": 0.5080812860426811,
+        "missing_candidate": false,
+        "order_invariant": true,
+        "primitive": "choice",
+        "ranking": [
+          {
+            "alignment": 1.0,
+            "description_sha256": "10fc236e5ebe0df7",
+            "label": "on",
+            "matched": [
+              "cooling",
+              "fan",
+              "operating"
+            ],
+            "score": 1.0,
+            "verifier": null
+          },
+          {
+            "alignment": 0.4919187139573189,
+            "description_sha256": "b5a1994d52456319",
+            "label": "off",
+            "matched": [
+              "cooling",
+              "fan"
+            ],
+            "score": 0.4919187139573189,
+            "verifier": null
+          }
+        ],
+        "reason": "aligned_candidate",
+        "representation_mode": "lexical_r0",
+        "restore_generation": 0,
+        "revocation_seq": 0,
+        "tenant": "c126"
+      },
+      "passed": true
+    },
+    {
+      "epoch": 1,
+      "case": {
+        "id": "default/default/choice/mcp",
+        "kind": "inference",
+        "transport": "mcp",
+        "route": "/mcp",
+        "method": "POST",
+        "role": "reader",
+        "body": {
+          "jsonrpc": "2.0",
+          "id": 125,
+          "method": "tools/call",
+          "params": {
+            "name": "alr.dynamic.choice",
+            "arguments": {
+              "state": "The cooling fan is operating",
+              "criteria": {
+                "on": "The cooling fan is operating",
+                "off": "The cooling fan is stopped"
+              },
+              "domain": "default",
+              "task_profile": "default"
+            }
+          }
+        },
+        "expected": "baseline",
+        "headers": {}
+      },
+      "http_status": 200,
+      "response": {
+        "id": 125,
+        "jsonrpc": "2.0",
+        "result": {
+          "abstained": false,
+          "action_authorized": false,
+          "ambiguous": false,
+          "authorization_reason": "no_active_artifact",
+          "candidates": 2,
+          "capability_authorized": false,
+          "capability_state": {
+            "active_generation": 0,
+            "approved": false,
+            "artifact_id": null,
+            "artifact_sha256": null,
+            "authorized": false,
+            "capability": "choice",
+            "domain": "default",
+            "eval_dataset_id": null,
+            "eval_dataset_sha256": null,
+            "evaluated": false,
+            "evidence_digest": null,
+            "fallback_policy": "fallback_to_baseline",
+            "governance_mode": "strict",
+            "passed_policy": false,
+            "policy_digest": "820f6c2f8b3a784e5a21870aed2332761b9bdaae6ea310ecbf9ba167d826cf6c",
+            "reason": "no_active_artifact",
+            "revocation_state": "unrevoked",
+            "supported": false,
+            "task_profile": "default"
+          },
+          "choice": "on",
+          "commit_epoch": 0,
+          "confidence": 1.0,
+          "consistency": "snapshot",
+          "duplicate_descriptions": [],
+          "dynamic": true,
+          "fallback_applied": true,
+          "generation": 0,
+          "identifier_invariant": true,
+          "margin": 0.5080812860426811,
+          "missing_candidate": false,
+          "order_invariant": true,
+          "primitive": "choice",
+          "ranking": [
+            {
+              "alignment": 1.0,
+              "description_sha256": "10fc236e5ebe0df7",
+              "label": "on",
+              "matched": [
+                "cooling",
+                "fan",
+                "operating"
+              ],
+              "score": 1.0,
+              "verifier": null
+            },
+            {
+              "alignment": 0.4919187139573189,
+              "description_sha256": "b5a1994d52456319",
+              "label": "off",
+              "matched": [
+                "cooling",
+                "fan"
+              ],
+              "score": 0.4919187139573189,
+              "verifier": null
+            }
+          ],
+          "reason": "aligned_candidate",
+          "representation_mode": "lexical_r0",
+          "restore_generation": 0,
+          "revocation_seq": 0,
+          "tenant": "c126"
+        }
+      },
+      "passed": true
+    },
+    {
+      "epoch": 1,
+      "case": {
+        "id": "default/default/noul/rest",
+        "kind": "inference",
+        "transport": "rest",
+        "route": "/v1/dynamic/noul",
+        "method": "POST",
+        "role": "reader",
+        "body": {
+          "state": "The cooling fan is operating.",
+          "proposition": "The cooling fan is operating.",
+          "domain": "default",
+          "task_profile": "default"
+        },
+        "expected": "baseline",
+        "headers": {}
+      },
+      "http_status": 200,
+      "response": {
+        "action_authorized": false,
+        "affirmative": [
+          "The cooling fan is operating"
+        ],
+        "authorization_reason": "no_active_artifact",
+        "capability_authorized": false,
+        "capability_state": {
+          "active_generation": 0,
+          "approved": false,
+          "artifact_id": null,
+          "artifact_sha256": null,
+          "authorized": false,
+          "capability": "noul",
+          "domain": "default",
+          "eval_dataset_id": null,
+          "eval_dataset_sha256": null,
+          "evaluated": false,
+          "evidence_digest": null,
+          "fallback_policy": "fallback_to_baseline",
+          "governance_mode": "strict",
+          "passed_policy": false,
+          "policy_digest": "8d34fe4a6b21630efca9f8e75f2bac8dad4a376c928506955baa563eebbc7b26",
+          "reason": "no_active_artifact",
+          "revocation_state": "unrevoked",
+          "supported": false,
+          "task_profile": "default"
+        },
+        "commit_epoch": 0,
+        "consistency": "snapshot",
+        "decision_state": "TRUE",
+        "dynamic": true,
+        "evidence": {
+          "conflict": "none",
+          "contradicting": [],
+          "coverage": 1.0,
+          "neutral": [],
+          "proposition": "The cooling fan is operating.",
+          "proposition_tokens": [
+            "cooling",
+            "fan",
+            "operating"
+          ],
+          "reason": "every_addressing_clause_supports_the_proposition",
+          "resolved": null,
+          "sufficient": true,
+          "supporting": [
+            {
+              "clause": "The cooling fan is operating",
+              "coverage": 1.0,
+              "matched": [
+                "cooling",
+                "fan",
+                "operating"
+              ],
+              "modality": "asserted",
+              "negations": 0,
+              "role": "supports",
+              "temporal": "unspecified"
+            }
+          ]
+        },
+        "evidence_state": "affirmative",
+        "fallback_applied": true,
+        "generation": 0,
+        "negative": [],
+        "p_true": 0.8999999761581421,
+        "primitive": "noul",
+        "representation_mode": "evidence_v87",
+        "restore_generation": 0,
+        "revocation_seq": 0,
+        "strategy": "noul_typed_evidence",
+        "target_tokens": 5,
+        "tenant": "c126",
+        "v93_reasoning": null
+      },
+      "passed": true
+    },
+    {
+      "epoch": 1,
+      "case": {
+        "id": "default/default/noul/mcp",
+        "kind": "inference",
+        "transport": "mcp",
+        "route": "/mcp",
+        "method": "POST",
+        "role": "reader",
+        "body": {
+          "jsonrpc": "2.0",
+          "id": 125,
+          "method": "tools/call",
+          "params": {
+            "name": "alr.dynamic.noul",
+            "arguments": {
+              "state": "The cooling fan is operating.",
+              "proposition": "The cooling fan is operating.",
+              "domain": "default",
+              "task_profile": "default"
+            }
+          }
+        },
+        "expected": "baseline",
+        "headers": {}
+      },
+      "http_status": 200,
+      "response": {
+        "id": 125,
+        "jsonrpc": "2.0",
+        "result": {
+          "action_authorized": false,
+          "affirmative": [
+            "The cooling fan is operating"
+          ],
+          "authorization_reason": "no_active_artifact",
+          "capability_authorized": false,
+          "capability_state": {
+            "active_generation": 0,
+            "approved": false,
+            "artifact_id": null,
+            "artifact_sha256": null,
+            "authorized": false,
+            "capability": "noul",
+            "domain": "default",
+            "eval_dataset_id": null,
+            "eval_dataset_sha256": null,
+            "evaluated": false,
+            "evidence_digest": null,
+            "fallback_policy": "fallback_to_baseline",
+            "governance_mode": "strict",
+            "passed_policy": false,
+            "policy_digest": "8d34fe4a6b21630efca9f8e75f2bac8dad4a376c928506955baa563eebbc7b26",
+            "reason": "no_active_artifact",
+            "revocation_state": "unrevoked",
+            "supported": false,
+            "task_profile": "default"
+          },
+          "commit_epoch": 0,
+          "consistency": "snapshot",
+          "decision_state": "TRUE",
+          "dynamic": true,
+          "evidence": {
+            "conflict": "none",
+            "contradicting": [],
+            "coverage": 1.0,
+            "neutral": [],
+            "proposition": "The cooling fan is operating.",
+            "proposition_tokens": [
+              "cooling",
+              "fan",
+              "operating"
+            ],
+            "reason": "every_addressing_clause_supports_the_proposition",
+            "resolved": null,
+            "sufficient": true,
+            "supporting": [
+              {
+                "clause": "The cooling fan is operating",
+                "coverage": 1.0,
+                "matched": [
+                  "cooling",
+                  "fan",
+                  "operating"
+                ],
+                "modality": "asserted",
+                "negations": 0,
+                "role": "supports",
+                "temporal": "unspecified"
+              }
+            ]
+          },
+          "evidence_state": "affirmative",
+          "fallback_applied": true,
+          "generation": 0,
+          "negative": [],
+          "p_true": 0.8999999761581421,
+          "primitive": "noul",
+          "representation_mode": "evidence_v87",
+          "restore_generation": 0,
+          "revocation_seq": 0,
+          "strategy": "noul_typed_evidence",
+          "target_tokens": 5,
+          "tenant": "c126",
+          "v93_reasoning": null
+        }
+      },
+      "passed": true
+    },
+    {
+      "epoch": 1,
+      "case": {
+        "id": "default/default/score/rest",
+        "kind": "inference",
+        "transport": "rest",
+        "route": "/v1/dynamic/score",
+        "method": "POST",
+        "role": "reader",
+        "body": {
+          "state": "The cooling fan is operating.",
+          "criteria": [
+            "The cooling fan is stopped",
+            "The cooling fan is operating"
+          ],
+          "domain": "default",
+          "task_profile": "default"
+        },
+        "expected": "baseline",
+        "headers": {}
+      },
+      "http_status": 200,
+      "response": {
+        "abstained": false,
+        "action_authorized": false,
+        "applicable_rubric_id": "rubric-4f72a4ee615a",
+        "authorization_reason": "no_active_artifact",
+        "calibration_status": "uncalibrated_structural",
+        "capability_authorized": false,
+        "capability_state": {
+          "active_generation": 0,
+          "approved": false,
+          "artifact_id": null,
+          "artifact_sha256": null,
+          "authorized": false,
+          "capability": "score",
+          "domain": "default",
+          "eval_dataset_id": null,
+          "eval_dataset_sha256": null,
+          "evaluated": false,
+          "evidence_digest": null,
+          "fallback_policy": "fallback_to_baseline",
+          "governance_mode": "strict",
+          "passed_policy": false,
+          "policy_digest": "24ed1d49c17794d4e10720040e49b9f5d1cceb10723b5a19dbf8d83db724c4a6",
+          "reason": "no_active_artifact",
+          "revocation_state": "unrevoked",
+          "supported": false,
+          "task_profile": "default"
+        },
+        "commit_epoch": 0,
+        "confidence": 0.99,
+        "consistency": "snapshot",
+        "contradicting_evidence": [],
+        "dynamic": true,
+        "evidence": [
+          [],
+          [
+            "operating"
+          ]
+        ],
+        "evidence_strength": 1.0,
+        "fallback_applied": true,
+        "generation": 0,
+        "interval_80": [
+          0.5992885587091921,
+          1.0
+        ],
+        "level": 1,
+        "level_label": "1",
+        "levels": 2,
+        "monotone": true,
+        "monotone_violations": 0,
+        "multi_criteria": false,
+        "normalized": 0.9992101340582635,
+        "predictive_uncertainty": 0.005103739577876441,
+        "primitive": "score",
+        "probabilities": [
+          0.0007898659417364673,
+          0.9992101340582635
+        ],
+        "reason": "aligned_levels_cumulative",
+        "representation_mode": "structural_v94_fallback",
+        "restore_generation": 0,
+        "revocation_seq": 0,
+        "score": 0.999,
+        "score_capability_declared": false,
+        "score_distribution": [
+          0.0007898659417364673,
+          0.9992101340582635
+        ],
+        "supporting_evidence": [
+          "operating"
+        ],
+        "tenant": "c126"
+      },
+      "passed": true
+    },
+    {
+      "epoch": 1,
+      "case": {
+        "id": "default/default/score/mcp",
+        "kind": "inference",
+        "transport": "mcp",
+        "route": "/mcp",
+        "method": "POST",
+        "role": "reader",
+        "body": {
+          "jsonrpc": "2.0",
+          "id": 125,
+          "method": "tools/call",
+          "params": {
+            "name": "alr.dynamic.score",
+            "arguments": {
+              "state": "The cooling fan is operating.",
+              "criteria": [
+                "The cooling fan is stopped",
+                "The cooling fan is operating"
+              ],
+              "domain": "default",
+              "task_profile": "default"
+            }
+          }
+        },
+        "expected": "baseline",
+        "headers": {}
+      },
+      "http_status": 200,
+      "response": {
+        "id": 125,
+        "jsonrpc": "2.0",
+        "result": {
+          "abstained": false,
+          "action_authorized": false,
+          "applicable_rubric_id": "rubric-4f72a4ee615a",
+          "authorization_reason": "no_active_artifact",
+          "calibration_status": "uncalibrated_structural",
+          "capability_authorized": false,
+          "capability_state": {
+            "active_generation": 0,
+            "approved": false,
+            "artifact_id": null,
+            "artifact_sha256": null,
+            "authorized": false,
+            "capability": "score",
+            "domain": "default",
+            "eval_dataset_id": null,
+            "eval_dataset_sha256": null,
+            "evaluated": false,
+            "evidence_digest": null,
+            "fallback_policy": "fallback_to_baseline",
+            "governance_mode": "strict",
+            "passed_policy": false,
+            "policy_digest": "24ed1d49c17794d4e10720040e49b9f5d1cceb10723b5a19dbf8d83db724c4a6",
+            "reason": "no_active_artifact",
+            "revocation_state": "unrevoked",
+            "supported": false,
+            "task_profile": "default"
+          },
+          "commit_epoch": 0,
+          "confidence": 0.99,
+          "consistency": "snapshot",
+          "contradicting_evidence": [],
+          "dynamic": true,
+          "evidence": [
+            [],
+            [
+              "operating"
+            ]
+          ],
+          "evidence_strength": 1.0,
+          "fallback_applied": true,
+          "generation": 0,
+          "interval_80": [
+            0.5992885587091921,
+            1.0
+          ],
+          "level": 1,
+          "level_label": "1",
+          "levels": 2,
+          "monotone": true,
+          "monotone_violations": 0,
+          "multi_criteria": false,
+          "normalized": 0.9992101340582635,
+          "predictive_uncertainty": 0.005103739577876441,
+          "primitive": "score",
+          "probabilities": [
+            0.0007898659417364673,
+            0.9992101340582635
+          ],
+          "reason": "aligned_levels_cumulative",
+          "representation_mode": "structural_v94_fallback",
+          "restore_generation": 0,
+          "revocation_seq": 0,
+          "score": 0.999,
+          "score_capability_declared": false,
+          "score_distribution": [
+            0.0007898659417364673,
+            0.9992101340582635
+          ],
+          "supporting_evidence": [
+            "operating"
+          ],
+          "tenant": "c126"
+        }
+      },
+      "passed": true
+    },
+    {
+      "epoch": 1,
+      "case": {
+        "id": "ungranted/isolated/choice/rest",
+        "kind": "inference",
+        "transport": "rest",
+        "route": "/v1/dynamic/choice",
+        "method": "POST",
+        "role": "reader",
+        "body": {
+          "state": "The cooling fan is operating",
+          "criteria": {
+            "on": "The cooling fan is operating",
+            "off": "The cooling fan is stopped"
+          },
+          "domain": "ungranted",
+          "task_profile": "isolated"
+        },
+        "expected": "baseline",
+        "headers": {}
+      },
+      "http_status": 200,
+      "response": {
+        "abstained": false,
+        "action_authorized": false,
+        "ambiguous": false,
+        "authorization_reason": "no_active_artifact",
+        "candidates": 2,
+        "capability_authorized": false,
+        "capability_state": {
+          "active_generation": 0,
+          "approved": false,
+          "artifact_id": null,
+          "artifact_sha256": null,
+          "authorized": false,
+          "capability": "choice",
+          "domain": "ungranted",
+          "eval_dataset_id": null,
+          "eval_dataset_sha256": null,
+          "evaluated": false,
+          "evidence_digest": null,
+          "fallback_policy": "fallback_to_baseline",
+          "governance_mode": "strict",
+          "passed_policy": false,
+          "policy_digest": "820f6c2f8b3a784e5a21870aed2332761b9bdaae6ea310ecbf9ba167d826cf6c",
+          "reason": "no_active_artifact",
+          "revocation_state": "unrevoked",
+          "supported": false,
+          "task_profile": "isolated"
+        },
+        "choice": "on",
+        "commit_epoch": 0,
+        "confidence": 1.0,
+        "consistency": "snapshot",
+        "duplicate_descriptions": [],
+        "dynamic": true,
+        "fallback_applied": true,
+        "generation": 0,
+        "identifier_invariant": true,
+        "margin": 0.5080812860426811,
+        "missing_candidate": false,
+        "order_invariant": true,
+        "primitive": "choice",
+        "ranking": [
+          {
+            "alignment": 1.0,
+            "description_sha256": "10fc236e5ebe0df7",
+            "label": "on",
+            "matched": [
+              "cooling",
+              "fan",
+              "operating"
+            ],
+            "score": 1.0,
+            "verifier": null
+          },
+          {
+            "alignment": 0.4919187139573189,
+            "description_sha256": "b5a1994d52456319",
+            "label": "off",
+            "matched": [
+              "cooling",
+              "fan"
+            ],
+            "score": 0.4919187139573189,
+            "verifier": null
+          }
+        ],
+        "reason": "aligned_candidate",
+        "representation_mode": "lexical_r0",
+        "restore_generation": 0,
+        "revocation_seq": 0,
+        "tenant": "c126"
+      },
+      "passed": true
+    },
+    {
+      "epoch": 1,
+      "case": {
+        "id": "ungranted/isolated/choice/mcp",
+        "kind": "inference",
+        "transport": "mcp",
+        "route": "/mcp",
+        "method": "POST",
+        "role": "reader",
+        "body": {
+          "jsonrpc": "2.0",
+          "id": 125,
+          "method": "tools/call",
+          "params": {
+            "name": "alr.dynamic.choice",
+            "arguments": {
+              "state": "The cooling fan is operating",
+              "criteria": {
+                "on": "The cooling fan is operating",
+                "off": "The cooling fan is stopped"
+              },
+              "domain": "ungranted",
+              "task_profile": "isolated"
+            }
+          }
+        },
+        "expected": "baseline",
+        "headers": {}
+      },
+      "http_status": 200,
+      "response": {
+        "id": 125,
+        "jsonrpc": "2.0",
+        "result": {
+          "abstained": false,
+          "action_authorized": false,
+          "ambiguous": false,
+          "authorization_reason": "no_active_artifact",
+          "candidates": 2,
+          "capability_authorized": false,
+          "capability_state": {
+            "active_generation": 0,
+            "approved": false,
+            "artifact_id": null,
+            "artifact_sha256": null,
+            "authorized": false,
+            "capability": "choice",
+            "domain": "ungranted",
+            "eval_dataset_id": null,
+            "eval_dataset_sha256": null,
+            "evaluated": false,
+            "evidence_digest": null,
+            "fallback_policy": "fallback_to_baseline",
+            "governance_mode": "strict",
+            "passed_policy": false,
+            "policy_digest": "820f6c2f8b3a784e5a21870aed2332761b9bdaae6ea310ecbf9ba167d826cf6c",
+            "reason": "no_active_artifact",
+            "revocation_state": "unrevoked",
+            "supported": false,
+            "task_profile": "isolated"
+          },
+          "choice": "on",
+          "commit_epoch": 0,
+          "confidence": 1.0,
+          "consistency": "snapshot",
+          "duplicate_descriptions": [],
+          "dynamic": true,
+          "fallback_applied": true,
+          "generation": 0,
+          "identifier_invariant": true,
+          "margin": 0.5080812860426811,
+          "missing_candidate": false,
+          "order_invariant": true,
+          "primitive": "choice",
+          "ranking": [
+            {
+              "alignment": 1.0,
+              "description_sha256": "10fc236e5ebe0df7",
+              "label": "on",
+              "matched": [
+                "cooling",
+                "fan",
+                "operating"
+              ],
+              "score": 1.0,
+              "verifier": null
+            },
+            {
+              "alignment": 0.4919187139573189,
+              "description_sha256": "b5a1994d52456319",
+              "label": "off",
+              "matched": [
+                "cooling",
+                "fan"
+              ],
+              "score": 0.4919187139573189,
+              "verifier": null
+            }
+          ],
+          "reason": "aligned_candidate",
+          "representation_mode": "lexical_r0",
+          "restore_generation": 0,
+          "revocation_seq": 0,
+          "tenant": "c126"
+        }
+      },
+      "passed": true
+    },
+    {
+      "epoch": 1,
+      "case": {
+        "id": "ungranted/isolated/noul/rest",
+        "kind": "inference",
+        "transport": "rest",
+        "route": "/v1/dynamic/noul",
+        "method": "POST",
+        "role": "reader",
+        "body": {
+          "state": "The cooling fan is operating.",
+          "proposition": "The cooling fan is operating.",
+          "domain": "ungranted",
+          "task_profile": "isolated"
+        },
+        "expected": "baseline",
+        "headers": {}
+      },
+      "http_status": 200,
+      "response": {
+        "action_authorized": false,
+        "affirmative": [
+          "The cooling fan is operating"
+        ],
+        "authorization_reason": "no_active_artifact",
+        "capability_authorized": false,
+        "capability_state": {
+          "active_generation": 0,
+          "approved": false,
+          "artifact_id": null,
+          "artifact_sha256": null,
+          "authorized": false,
+          "capability": "noul",
+          "domain": "ungranted",
+          "eval_dataset_id": null,
+          "eval_dataset_sha256": null,
+          "evaluated": false,
+          "evidence_digest": null,
+          "fallback_policy": "fallback_to_baseline",
+          "governance_mode": "strict",
+          "passed_policy": false,
+          "policy_digest": "8d34fe4a6b21630efca9f8e75f2bac8dad4a376c928506955baa563eebbc7b26",
+          "reason": "no_active_artifact",
+          "revocation_state": "unrevoked",
+          "supported": false,
+          "task_profile": "isolated"
+        },
+        "commit_epoch": 0,
+        "consistency": "snapshot",
+        "decision_state": "TRUE",
+        "dynamic": true,
+        "evidence": {
+          "conflict": "none",
+          "contradicting": [],
+          "coverage": 1.0,
+          "neutral": [],
+          "proposition": "The cooling fan is operating.",
+          "proposition_tokens": [
+            "cooling",
+            "fan",
+            "operating"
+          ],
+          "reason": "every_addressing_clause_supports_the_proposition",
+          "resolved": null,
+          "sufficient": true,
+          "supporting": [
+            {
+              "clause": "The cooling fan is operating",
+              "coverage": 1.0,
+              "matched": [
+                "cooling",
+                "fan",
+                "operating"
+              ],
+              "modality": "asserted",
+              "negations": 0,
+              "role": "supports",
+              "temporal": "unspecified"
+            }
+          ]
+        },
+        "evidence_state": "affirmative",
+        "fallback_applied": true,
+        "generation": 0,
+        "negative": [],
+        "p_true": 0.8999999761581421,
+        "primitive": "noul",
+        "representation_mode": "evidence_v87",
+        "restore_generation": 0,
+        "revocation_seq": 0,
+        "strategy": "noul_typed_evidence",
+        "target_tokens": 5,
+        "tenant": "c126",
+        "v93_reasoning": null
+      },
+      "passed": true
+    },
+    {
+      "epoch": 1,
+      "case": {
+        "id": "ungranted/isolated/noul/mcp",
+        "kind": "inference",
+        "transport": "mcp",
+        "route": "/mcp",
+        "method": "POST",
+        "role": "reader",
+        "body": {
+          "jsonrpc": "2.0",
+          "id": 125,
+          "method": "tools/call",
+          "params": {
+            "name": "alr.dynamic.noul",
+            "arguments": {
+              "state": "The cooling fan is operating.",
+              "proposition": "The cooling fan is operating.",
+              "domain": "ungranted",
+              "task_profile": "isolated"
+            }
+          }
+        },
+        "expected": "baseline",
+        "headers": {}
+      },
+      "http_status": 200,
+      "response": {
+        "id": 125,
+        "jsonrpc": "2.0",
+        "result": {
+          "action_authorized": false,
+          "affirmative": [
+            "The cooling fan is operating"
+          ],
+          "authorization_reason": "no_active_artifact",
+          "capability_authorized": false,
+          "capability_state": {
+            "active_generation": 0,
+            "approved": false,
+            "artifact_id": null,
+            "artifact_sha256": null,
+            "authorized": false,
+            "capability": "noul",
+            "domain": "ungranted",
+            "eval_dataset_id": null,
+            "eval_dataset_sha256": null,
+            "evaluated": false,
+            "evidence_digest": null,
+            "fallback_policy": "fallback_to_baseline",
+            "governance_mode": "strict",
+            "passed_policy": false,
+            "policy_digest": "8d34fe4a6b21630efca9f8e75f2bac8dad4a376c928506955baa563eebbc7b26",
+            "reason": "no_active_artifact",
+            "revocation_state": "unrevoked",
+            "supported": false,
+            "task_profile": "isolated"
+          },
+          "commit_epoch": 0,
+          "consistency": "snapshot",
+          "decision_state": "TRUE",
+          "dynamic": true,
+          "evidence": {
+            "conflict": "none",
+            "contradicting": [],
+            "coverage": 1.0,
+            "neutral": [],
+            "proposition": "The cooling fan is operating.",
+            "proposition_tokens": [
+              "cooling",
+              "fan",
+              "operating"
+            ],
+            "reason": "every_addressing_clause_supports_the_proposition",
+            "resolved": null,
+            "sufficient": true,
+            "supporting": [
+              {
+                "clause": "The cooling fan is operating",
+                "coverage": 1.0,
+                "matched": [
+                  "cooling",
+                  "fan",
+                  "operating"
+                ],
+                "modality": "asserted",
+                "negations": 0,
+                "role": "supports",
+                "temporal": "unspecified"
+              }
+            ]
+          },
+          "evidence_state": "affirmative",
+          "fallback_applied": true,
+          "generation": 0,
+          "negative": [],
+          "p_true": 0.8999999761581421,
+          "primitive": "noul",
+          "representation_mode": "evidence_v87",
+          "restore_generation": 0,
+          "revocation_seq": 0,
+          "strategy": "noul_typed_evidence",
+          "target_tokens": 5,
+          "tenant": "c126",
+          "v93_reasoning": null
+        }
+      },
+      "passed": true
+    },
+    {
+      "epoch": 1,
+      "case": {
+        "id": "ungranted/isolated/score/rest",
+        "kind": "inference",
+        "transport": "rest",
+        "route": "/v1/dynamic/score",
+        "method": "POST",
+        "role": "reader",
+        "body": {
+          "state": "The cooling fan is operating.",
+          "criteria": [
+            "The cooling fan is stopped",
+            "The cooling fan is operating"
+          ],
+          "domain": "ungranted",
+          "task_profile": "isolated"
+        },
+        "expected": "baseline",
+        "headers": {}
+      },
+      "http_status": 200,
+      "response": {
+        "abstained": false,
+        "action_authorized": false,
+        "applicable_rubric_id": "rubric-4f72a4ee615a",
+        "authorization_reason": "no_active_artifact",
+        "calibration_status": "uncalibrated_structural",
+        "capability_authorized": false,
+        "capability_state": {
+          "active_generation": 0,
+          "approved": false,
+          "artifact_id": null,
+          "artifact_sha256": null,
+          "authorized": false,
+          "capability": "score",
+          "domain": "ungranted",
+          "eval_dataset_id": null,
+          "eval_dataset_sha256": null,
+          "evaluated": false,
+          "evidence_digest": null,
+          "fallback_policy": "fallback_to_baseline",
+          "governance_mode": "strict",
+          "passed_policy": false,
+          "policy_digest": "24ed1d49c17794d4e10720040e49b9f5d1cceb10723b5a19dbf8d83db724c4a6",
+          "reason": "no_active_artifact",
+          "revocation_state": "unrevoked",
+          "supported": false,
+          "task_profile": "isolated"
+        },
+        "commit_epoch": 0,
+        "confidence": 0.99,
+        "consistency": "snapshot",
+        "contradicting_evidence": [],
+        "dynamic": true,
+        "evidence": [
+          [],
+          [
+            "operating"
+          ]
+        ],
+        "evidence_strength": 1.0,
+        "fallback_applied": true,
+        "generation": 0,
+        "interval_80": [
+          0.5992885587091921,
+          1.0
+        ],
+        "level": 1,
+        "level_label": "1",
+        "levels": 2,
+        "monotone": true,
+        "monotone_violations": 0,
+        "multi_criteria": false,
+        "normalized": 0.9992101340582635,
+        "predictive_uncertainty": 0.005103739577876441,
+        "primitive": "score",
+        "probabilities": [
+          0.0007898659417364673,
+          0.9992101340582635
+        ],
+        "reason": "aligned_levels_cumulative",
+        "representation_mode": "structural_v94_fallback",
+        "restore_generation": 0,
+        "revocation_seq": 0,
+        "score": 0.999,
+        "score_capability_declared": false,
+        "score_distribution": [
+          0.0007898659417364673,
+          0.9992101340582635
+        ],
+        "supporting_evidence": [
+          "operating"
+        ],
+        "tenant": "c126"
+      },
+      "passed": true
+    },
+    {
+      "epoch": 1,
+      "case": {
+        "id": "ungranted/isolated/score/mcp",
+        "kind": "inference",
+        "transport": "mcp",
+        "route": "/mcp",
+        "method": "POST",
+        "role": "reader",
+        "body": {
+          "jsonrpc": "2.0",
+          "id": 125,
+          "method": "tools/call",
+          "params": {
+            "name": "alr.dynamic.score",
+            "arguments": {
+              "state": "The cooling fan is operating.",
+              "criteria": [
+                "The cooling fan is stopped",
+                "The cooling fan is operating"
+              ],
+              "domain": "ungranted",
+              "task_profile": "isolated"
+            }
+          }
+        },
+        "expected": "baseline",
+        "headers": {}
+      },
+      "http_status": 200,
+      "response": {
+        "id": 125,
+        "jsonrpc": "2.0",
+        "result": {
+          "abstained": false,
+          "action_authorized": false,
+          "applicable_rubric_id": "rubric-4f72a4ee615a",
+          "authorization_reason": "no_active_artifact",
+          "calibration_status": "uncalibrated_structural",
+          "capability_authorized": false,
+          "capability_state": {
+            "active_generation": 0,
+            "approved": false,
+            "artifact_id": null,
+            "artifact_sha256": null,
+            "authorized": false,
+            "capability": "score",
+            "domain": "ungranted",
+            "eval_dataset_id": null,
+            "eval_dataset_sha256": null,
+            "evaluated": false,
+            "evidence_digest": null,
+            "fallback_policy": "fallback_to_baseline",
+            "governance_mode": "strict",
+            "passed_policy": false,
+            "policy_digest": "24ed1d49c17794d4e10720040e49b9f5d1cceb10723b5a19dbf8d83db724c4a6",
+            "reason": "no_active_artifact",
+            "revocation_state": "unrevoked",
+            "supported": false,
+            "task_profile": "isolated"
+          },
+          "commit_epoch": 0,
+          "confidence": 0.99,
+          "consistency": "snapshot",
+          "contradicting_evidence": [],
+          "dynamic": true,
+          "evidence": [
+            [],
+            [
+              "operating"
+            ]
+          ],
+          "evidence_strength": 1.0,
+          "fallback_applied": true,
+          "generation": 0,
+          "interval_80": [
+            0.5992885587091921,
+            1.0
+          ],
+          "level": 1,
+          "level_label": "1",
+          "levels": 2,
+          "monotone": true,
+          "monotone_violations": 0,
+          "multi_criteria": false,
+          "normalized": 0.9992101340582635,
+          "predictive_uncertainty": 0.005103739577876441,
+          "primitive": "score",
+          "probabilities": [
+            0.0007898659417364673,
+            0.9992101340582635
+          ],
+          "reason": "aligned_levels_cumulative",
+          "representation_mode": "structural_v94_fallback",
+          "restore_generation": 0,
+          "revocation_seq": 0,
+          "score": 0.999,
+          "score_capability_declared": false,
+          "score_distribution": [
+            0.0007898659417364673,
+            0.9992101340582635
+          ],
+          "supporting_evidence": [
+            "operating"
+          ],
+          "tenant": "c126"
+        }
+      },
+      "passed": true
+    },
+    {
+      "epoch": 1,
+      "case": {
+        "id": "approve/reader/rest",
+        "kind": "management",
+        "expected": "permission",
+        "permission": "promote",
+        "operation": "approve",
+        "transport": "rest",
+        "role": "reader",
+        "route": "/v1/artifacts/capabilities/approve",
+        "body": {
+          "capability": "score",
+          "domain": "default",
+          "task_profile": "default"
+        },
+        "headers": {}
+      },
+      "http_status": 403,
+      "response": {
+        "error": "principal `reader` lacks the `promote` permission",
+        "status": 403
+      },
+      "passed": true
+    },
+    {
+      "epoch": 1,
+      "case": {
+        "id": "approve/promoter/rest",
+        "kind": "management",
+        "expected": "no_active",
+        "permission": "promote",
+        "operation": "approve",
+        "transport": "rest",
+        "role": "promoter",
+        "route": "/v1/artifacts/capabilities/approve",
+        "body": {
+          "capability": "score",
+          "domain": "default",
+          "task_profile": "default"
+        },
+        "headers": {}
+      },
+      "http_status": 403,
+      "response": {
+        "error": "an artifact must be active before approving capability grants",
+        "status": 403
+      },
+      "passed": true
+    },
+    {
+      "epoch": 1,
+      "case": {
+        "id": "approve/revoker/rest",
+        "kind": "management",
+        "expected": "permission",
+        "permission": "promote",
+        "operation": "approve",
+        "transport": "rest",
+        "role": "revoker",
+        "route": "/v1/artifacts/capabilities/approve",
+        "body": {
+          "capability": "score",
+          "domain": "default",
+          "task_profile": "default"
+        },
+        "headers": {}
+      },
+      "http_status": 403,
+      "response": {
+        "error": "principal `revoker` lacks the `promote` permission",
+        "status": 403
+      },
+      "passed": true
+    },
+    {
+      "epoch": 1,
+      "case": {
+        "id": "revoke/reader/rest",
+        "kind": "management",
+        "expected": "permission",
+        "permission": "revoke",
+        "operation": "revoke",
+        "transport": "rest",
+        "role": "reader",
+        "route": "/v1/artifacts/capabilities/revoke",
+        "body": {
+          "capability": "score",
+          "domain": "default",
+          "task_profile": "default",
+          "reason": "isolated negative control"
+        },
+        "headers": {}
+      },
+      "http_status": 403,
+      "response": {
+        "error": "principal `reader` lacks the `revoke` permission",
+        "status": 403
+      },
+      "passed": true
+    },
+    {
+      "epoch": 1,
+      "case": {
+        "id": "revoke/promoter/rest",
+        "kind": "management",
+        "expected": "permission",
+        "permission": "revoke",
+        "operation": "revoke",
+        "transport": "rest",
+        "role": "promoter",
+        "route": "/v1/artifacts/capabilities/revoke",
+        "body": {
+          "capability": "score",
+          "domain": "default",
+          "task_profile": "default",
+          "reason": "isolated negative control"
+        },
+        "headers": {}
+      },
+      "http_status": 403,
+      "response": {
+        "error": "principal `promoter` lacks the `revoke` permission",
+        "status": 403
+      },
+      "passed": true
+    },
+    {
+      "epoch": 1,
+      "case": {
+        "id": "revoke/revoker/rest",
+        "kind": "management",
+        "expected": "no_active",
+        "permission": "revoke",
+        "operation": "revoke",
+        "transport": "rest",
+        "role": "revoker",
+        "route": "/v1/artifacts/capabilities/revoke",
+        "body": {
+          "capability": "score",
+          "domain": "default",
+          "task_profile": "default",
+          "reason": "isolated negative control"
+        },
+        "headers": {}
+      },
+      "http_status": 403,
+      "response": {
+        "error": "no active artifact for capability revocation",
+        "status": 403
+      },
+      "passed": true
+    },
+    {
+      "epoch": 1,
+      "case": {
+        "id": "auth/missing/rest",
+        "kind": "auth",
+        "expected": 401,
+        "role": "missing",
+        "transport": "rest",
+        "route": "/v1/artifacts/capabilities/status",
+        "body": {
+          "domain": "default",
+          "task_profile": "default"
+        },
+        "headers": {}
+      },
+      "http_status": 401,
+      "response": {
+        "error": "missing credentials: send `Authorization: Bearer <key>` or `x-api-key: <key>`",
+        "status": 401
+      },
+      "passed": true
+    },
+    {
+      "epoch": 1,
+      "case": {
+        "id": "auth/invalid/rest",
+        "kind": "auth",
+        "expected": 401,
+        "role": "invalid",
+        "transport": "rest",
+        "route": "/v1/artifacts/capabilities/status",
+        "body": {
+          "domain": "default",
+          "task_profile": "default"
+        },
+        "headers": {}
+      },
+      "http_status": 401,
+      "response": {
+        "error": "invalid API key",
+        "status": 401
+      },
+      "passed": true
+    },
+    {
+      "epoch": 1,
+      "case": {
+        "id": "auth/foreign_tenant/rest",
+        "kind": "auth",
+        "expected": 403,
+        "role": "reader",
+        "transport": "rest",
+        "route": "/v1/artifacts/capabilities/status",
+        "body": {
+          "domain": "default",
+          "task_profile": "default"
+        },
+        "headers": {
+          "x-alr-tenant": "foreign"
+        }
+      },
+      "http_status": 403,
+      "response": {
+        "error": "tenant `foreign` is not served by this principal (serving `c126`)",
+        "status": 403
+      },
+      "passed": true
+    },
+    {
+      "epoch": 1,
+      "case": {
+        "id": "auth/rotated_key/rest",
+        "kind": "auth",
+        "expected": 401,
+        "role": "old_reader",
+        "transport": "rest",
+        "route": "/v1/artifacts/capabilities/status",
+        "body": {
+          "domain": "default",
+          "task_profile": "default"
+        },
+        "headers": {}
+      },
+      "http_status": 401,
+      "response": {
+        "error": "invalid API key",
+        "status": 401
+      },
+      "passed": true
+    },
+    {
+      "epoch": 1,
+      "case": {
+        "id": "spoof/rest",
+        "kind": "management",
+        "expected": "permission",
+        "permission": "promote",
+        "operation": "approve",
+        "transport": "rest",
+        "role": "reader",
+        "route": "/v1/artifacts/capabilities/approve",
+        "body": {
+          "capability": "score",
+          "domain": "default",
+          "task_profile": "default"
+        },
+        "headers": {
+          "x-alr-actor": "promoter"
+        }
+      },
+      "http_status": 403,
+      "response": {
+        "error": "principal `reader` lacks the `promote` permission",
+        "status": 403
+      },
+      "passed": true
+    },
+    {
+      "epoch": 1,
+      "case": {
+        "id": "status/rest",
+        "kind": "status",
+        "expected": "empty",
+        "role": "reader",
+        "transport": "rest",
+        "route": "/v1/artifacts/capabilities/status",
+        "body": {
+          "domain": "default",
+          "task_profile": "default"
+        },
+        "headers": {}
+      },
+      "http_status": 200,
+      "response": {
+        "active_generation": 0,
+        "capabilities": {
+          "choice": {
+            "active_generation": 0,
+            "approved": false,
+            "artifact_id": null,
+            "artifact_sha256": null,
+            "authorized": false,
+            "capability": "choice",
+            "domain": "default",
+            "eval_dataset_id": null,
+            "eval_dataset_sha256": null,
+            "evaluated": false,
+            "evidence_digest": null,
+            "fallback_policy": "fallback_to_baseline",
+            "governance_mode": "strict",
+            "passed_policy": false,
+            "policy_digest": "820f6c2f8b3a784e5a21870aed2332761b9bdaae6ea310ecbf9ba167d826cf6c",
+            "reason": "no_active_artifact",
+            "revocation_state": "unrevoked",
+            "supported": false,
+            "task_profile": "default"
+          },
+          "noul": {
+            "active_generation": 0,
+            "approved": false,
+            "artifact_id": null,
+            "artifact_sha256": null,
+            "authorized": false,
+            "capability": "noul",
+            "domain": "default",
+            "eval_dataset_id": null,
+            "eval_dataset_sha256": null,
+            "evaluated": false,
+            "evidence_digest": null,
+            "fallback_policy": "fallback_to_baseline",
+            "governance_mode": "strict",
+            "passed_policy": false,
+            "policy_digest": "8d34fe4a6b21630efca9f8e75f2bac8dad4a376c928506955baa563eebbc7b26",
+            "reason": "no_active_artifact",
+            "revocation_state": "unrevoked",
+            "supported": false,
+            "task_profile": "default"
+          },
+          "score": {
+            "active_generation": 0,
+            "approved": false,
+            "artifact_id": null,
+            "artifact_sha256": null,
+            "authorized": false,
+            "capability": "score",
+            "domain": "default",
+            "eval_dataset_id": null,
+            "eval_dataset_sha256": null,
+            "evaluated": false,
+            "evidence_digest": null,
+            "fallback_policy": "fallback_to_baseline",
+            "governance_mode": "strict",
+            "passed_policy": false,
+            "policy_digest": "24ed1d49c17794d4e10720040e49b9f5d1cceb10723b5a19dbf8d83db724c4a6",
+            "reason": "no_active_artifact",
+            "revocation_state": "unrevoked",
+            "supported": false,
+            "task_profile": "default"
+          }
+        },
+        "domain": "default",
+        "evaluations": [],
+        "governance_mode": "strict",
+        "grants": [],
+        "revocations": [],
+        "task_profile": "default",
+        "tenant": "c126"
+      },
+      "passed": true
+    },
+    {
+      "epoch": 1,
+      "case": {
+        "id": "approve/reader/mcp",
+        "kind": "management",
+        "expected": "permission",
+        "permission": "promote",
+        "operation": "approve",
+        "transport": "mcp",
+        "role": "reader",
+        "route": "/mcp",
+        "body": {
+          "jsonrpc": "2.0",
+          "id": 126,
+          "method": "tools/call",
+          "params": {
+            "name": "alr.artifacts.capabilities.approve",
+            "arguments": {
+              "capability": "score",
+              "domain": "default",
+              "task_profile": "default"
+            }
+          }
+        },
+        "headers": {}
+      },
+      "http_status": 200,
+      "response": {
+        "error": {
+          "code": -32003,
+          "message": "`alr.artifacts.capabilities.approve` requires the `promote` permission; the authenticated principal does not hold it"
+        },
+        "id": 126,
+        "jsonrpc": "2.0"
+      },
+      "passed": true
+    },
+    {
+      "epoch": 1,
+      "case": {
+        "id": "approve/promoter/mcp",
+        "kind": "management",
+        "expected": "no_active",
+        "permission": "promote",
+        "operation": "approve",
+        "transport": "mcp",
+        "role": "promoter",
+        "route": "/mcp",
+        "body": {
+          "jsonrpc": "2.0",
+          "id": 126,
+          "method": "tools/call",
+          "params": {
+            "name": "alr.artifacts.capabilities.approve",
+            "arguments": {
+              "capability": "score",
+              "domain": "default",
+              "task_profile": "default"
+            }
+          }
+        },
+        "headers": {}
+      },
+      "http_status": 200,
+      "response": {
+        "error": {
+          "code": -32003,
+          "message": "an artifact must be active before approving capability grants"
+        },
+        "id": 126,
+        "jsonrpc": "2.0"
+      },
+      "passed": true
+    },
+    {
+      "epoch": 1,
+      "case": {
+        "id": "approve/revoker/mcp",
+        "kind": "management",
+        "expected": "permission",
+        "permission": "promote",
+        "operation": "approve",
+        "transport": "mcp",
+        "role": "revoker",
+        "route": "/mcp",
+        "body": {
+          "jsonrpc": "2.0",
+          "id": 126,
+          "method": "tools/call",
+          "params": {
+            "name": "alr.artifacts.capabilities.approve",
+            "arguments": {
+              "capability": "score",
+              "domain": "default",
+              "task_profile": "default"
+            }
+          }
+        },
+        "headers": {}
+      },
+      "http_status": 200,
+      "response": {
+        "error": {
+          "code": -32003,
+          "message": "`alr.artifacts.capabilities.approve` requires the `promote` permission; the authenticated principal does not hold it"
+        },
+        "id": 126,
+        "jsonrpc": "2.0"
+      },
+      "passed": true
+    },
+    {
+      "epoch": 1,
+      "case": {
+        "id": "revoke/reader/mcp",
+        "kind": "management",
+        "expected": "permission",
+        "permission": "revoke",
+        "operation": "revoke",
+        "transport": "mcp",
+        "role": "reader",
+        "route": "/mcp",
+        "body": {
+          "jsonrpc": "2.0",
+          "id": 126,
+          "method": "tools/call",
+          "params": {
+            "name": "alr.artifacts.capabilities.revoke",
+            "arguments": {
+              "capability": "score",
+              "domain": "default",
+              "task_profile": "default",
+              "reason": "isolated negative control"
+            }
+          }
+        },
+        "headers": {}
+      },
+      "http_status": 200,
+      "response": {
+        "error": {
+          "code": -32003,
+          "message": "`alr.artifacts.capabilities.revoke` requires the `revoke` permission; the authenticated principal does not hold it"
+        },
+        "id": 126,
+        "jsonrpc": "2.0"
+      },
+      "passed": true
+    },
+    {
+      "epoch": 1,
+      "case": {
+        "id": "revoke/promoter/mcp",
+        "kind": "management",
+        "expected": "permission",
+        "permission": "revoke",
+        "operation": "revoke",
+        "transport": "mcp",
+        "role": "promoter",
+        "route": "/mcp",
+        "body": {
+          "jsonrpc": "2.0",
+          "id": 126,
+          "method": "tools/call",
+          "params": {
+            "name": "alr.artifacts.capabilities.revoke",
+            "arguments": {
+              "capability": "score",
+              "domain": "default",
+              "task_profile": "default",
+              "reason": "isolated negative control"
+            }
+          }
+        },
+        "headers": {}
+      },
+      "http_status": 200,
+      "response": {
+        "error": {
+          "code": -32003,
+          "message": "`alr.artifacts.capabilities.revoke` requires the `revoke` permission; the authenticated principal does not hold it"
+        },
+        "id": 126,
+        "jsonrpc": "2.0"
+      },
+      "passed": true
+    },
+    {
+      "epoch": 1,
+      "case": {
+        "id": "revoke/revoker/mcp",
+        "kind": "management",
+        "expected": "no_active",
+        "permission": "revoke",
+        "operation": "revoke",
+        "transport": "mcp",
+        "role": "revoker",
+        "route": "/mcp",
+        "body": {
+          "jsonrpc": "2.0",
+          "id": 126,
+          "method": "tools/call",
+          "params": {
+            "name": "alr.artifacts.capabilities.revoke",
+            "arguments": {
+              "capability": "score",
+              "domain": "default",
+              "task_profile": "default",
+              "reason": "isolated negative control"
+            }
+          }
+        },
+        "headers": {}
+      },
+      "http_status": 200,
+      "response": {
+        "error": {
+          "code": -32003,
+          "message": "no active artifact for capability revocation"
+        },
+        "id": 126,
+        "jsonrpc": "2.0"
+      },
+      "passed": true
+    },
+    {
+      "epoch": 1,
+      "case": {
+        "id": "auth/missing/mcp",
+        "kind": "auth",
+        "expected": 401,
+        "role": "missing",
+        "transport": "mcp",
+        "route": "/mcp",
+        "body": {
+          "jsonrpc": "2.0",
+          "id": 126,
+          "method": "tools/call",
+          "params": {
+            "name": "alr.artifacts.capabilities.status",
+            "arguments": {
+              "domain": "default",
+              "task_profile": "default"
+            }
+          }
+        },
+        "headers": {}
+      },
+      "http_status": 401,
+      "response": {
+        "error": "missing credentials: send `Authorization: Bearer <key>` or `x-api-key: <key>`",
+        "status": 401
+      },
+      "passed": true
+    },
+    {
+      "epoch": 1,
+      "case": {
+        "id": "auth/invalid/mcp",
+        "kind": "auth",
+        "expected": 401,
+        "role": "invalid",
+        "transport": "mcp",
+        "route": "/mcp",
+        "body": {
+          "jsonrpc": "2.0",
+          "id": 126,
+          "method": "tools/call",
+          "params": {
+            "name": "alr.artifacts.capabilities.status",
+            "arguments": {
+              "domain": "default",
+              "task_profile": "default"
+            }
+          }
+        },
+        "headers": {}
+      },
+      "http_status": 401,
+      "response": {
+        "error": "invalid API key",
+        "status": 401
+      },
+      "passed": true
+    },
+    {
+      "epoch": 1,
+      "case": {
+        "id": "auth/foreign_tenant/mcp",
+        "kind": "auth",
+        "expected": 403,
+        "role": "reader",
+        "transport": "mcp",
+        "route": "/mcp",
+        "body": {
+          "jsonrpc": "2.0",
+          "id": 126,
+          "method": "tools/call",
+          "params": {
+            "name": "alr.artifacts.capabilities.status",
+            "arguments": {
+              "domain": "default",
+              "task_profile": "default"
+            }
+          }
+        },
+        "headers": {
+          "x-alr-tenant": "foreign"
+        }
+      },
+      "http_status": 403,
+      "response": {
+        "error": "tenant `foreign` is not served by this principal (serving `c126`)",
+        "status": 403
+      },
+      "passed": true
+    },
+    {
+      "epoch": 1,
+      "case": {
+        "id": "auth/rotated_key/mcp",
+        "kind": "auth",
+        "expected": 401,
+        "role": "old_reader",
+        "transport": "mcp",
+        "route": "/mcp",
+        "body": {
+          "jsonrpc": "2.0",
+          "id": 126,
+          "method": "tools/call",
+          "params": {
+            "name": "alr.artifacts.capabilities.status",
+            "arguments": {
+              "domain": "default",
+              "task_profile": "default"
+            }
+          }
+        },
+        "headers": {}
+      },
+      "http_status": 401,
+      "response": {
+        "error": "invalid API key",
+        "status": 401
+      },
+      "passed": true
+    },
+    {
+      "epoch": 1,
+      "case": {
+        "id": "spoof/mcp",
+        "kind": "management",
+        "expected": "permission",
+        "permission": "promote",
+        "operation": "approve",
+        "transport": "mcp",
+        "role": "reader",
+        "route": "/mcp",
+        "body": {
+          "jsonrpc": "2.0",
+          "id": 126,
+          "method": "tools/call",
+          "params": {
+            "name": "alr.artifacts.capabilities.approve",
+            "arguments": {
+              "capability": "score",
+              "domain": "default",
+              "task_profile": "default"
+            }
+          }
+        },
+        "headers": {
+          "x-alr-actor": "promoter"
+        }
+      },
+      "http_status": 200,
+      "response": {
+        "error": {
+          "code": -32003,
+          "message": "`alr.artifacts.capabilities.approve` requires the `promote` permission; the authenticated principal does not hold it"
+        },
+        "id": 126,
+        "jsonrpc": "2.0"
+      },
+      "passed": true
+    },
+    {
+      "epoch": 1,
+      "case": {
+        "id": "status/mcp",
+        "kind": "status",
+        "expected": "empty",
+        "role": "reader",
+        "transport": "mcp",
+        "route": "/mcp",
+        "body": {
+          "jsonrpc": "2.0",
+          "id": 126,
+          "method": "tools/call",
+          "params": {
+            "name": "alr.artifacts.capabilities.status",
+            "arguments": {
+              "domain": "default",
+              "task_profile": "default"
+            }
+          }
+        },
+        "headers": {}
+      },
+      "http_status": 200,
+      "response": {
+        "id": 126,
+        "jsonrpc": "2.0",
+        "result": {
+          "active_generation": 0,
+          "capabilities": {
+            "choice": {
+              "active_generation": 0,
+              "approved": false,
+              "artifact_id": null,
+              "artifact_sha256": null,
+              "authorized": false,
+              "capability": "choice",
+              "domain": "default",
+              "eval_dataset_id": null,
+              "eval_dataset_sha256": null,
+              "evaluated": false,
+              "evidence_digest": null,
+              "fallback_policy": "fallback_to_baseline",
+              "governance_mode": "strict",
+              "passed_policy": false,
+              "policy_digest": "820f6c2f8b3a784e5a21870aed2332761b9bdaae6ea310ecbf9ba167d826cf6c",
+              "reason": "no_active_artifact",
+              "revocation_state": "unrevoked",
+              "supported": false,
+              "task_profile": "default"
+            },
+            "noul": {
+              "active_generation": 0,
+              "approved": false,
+              "artifact_id": null,
+              "artifact_sha256": null,
+              "authorized": false,
+              "capability": "noul",
+              "domain": "default",
+              "eval_dataset_id": null,
+              "eval_dataset_sha256": null,
+              "evaluated": false,
+              "evidence_digest": null,
+              "fallback_policy": "fallback_to_baseline",
+              "governance_mode": "strict",
+              "passed_policy": false,
+              "policy_digest": "8d34fe4a6b21630efca9f8e75f2bac8dad4a376c928506955baa563eebbc7b26",
+              "reason": "no_active_artifact",
+              "revocation_state": "unrevoked",
+              "supported": false,
+              "task_profile": "default"
+            },
+            "score": {
+              "active_generation": 0,
+              "approved": false,
+              "artifact_id": null,
+              "artifact_sha256": null,
+              "authorized": false,
+              "capability": "score",
+              "domain": "default",
+              "eval_dataset_id": null,
+              "eval_dataset_sha256": null,
+              "evaluated": false,
+              "evidence_digest": null,
+              "fallback_policy": "fallback_to_baseline",
+              "governance_mode": "strict",
+              "passed_policy": false,
+              "policy_digest": "24ed1d49c17794d4e10720040e49b9f5d1cceb10723b5a19dbf8d83db724c4a6",
+              "reason": "no_active_artifact",
+              "revocation_state": "unrevoked",
+              "supported": false,
+              "task_profile": "default"
+            }
+          },
+          "domain": "default",
+          "evaluations": [],
+          "governance_mode": "strict",
+          "grants": [],
+          "revocations": [],
+          "task_profile": "default",
+          "tenant": "c126"
+        }
+      },
+      "passed": true
+    }
+  ]
+}

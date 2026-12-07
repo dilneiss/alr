@@ -71,9 +71,11 @@ GATE_DATASETS = {
     "R06": (V94_SCORE,),
     "R07": (V94_SCORE,),
     "R08": (V93_REASON,),
+    "R09": (V93_REASON,),
     "D01": (DECISIONS_CORPUS,),
     "D02": (DECISIONS_CORPUS,),
     "D03": (DECISIONS_CORPUS,),
+    "D08": (DECISIONS_CORPUS,),
     "D09": (DECISIONS_CORPUS,),
 }
 
@@ -342,9 +344,19 @@ def main() -> int:
                         help="New directory for assembled evidence; existing qualification stays untouched")
     parser.add_argument("--continual-report", type=Path)
     parser.add_argument("--continual-log", type=Path)
+    parser.add_argument("--decisions-report", type=Path)
+    parser.add_argument("--decisions-binary", type=Path)
+    parser.add_argument("--quantity-regression", action="store_true",
+                        help="Include the registered R09 historical quantity subset")
+    parser.add_argument("--grounding-report", type=Path,
+                        help="Include the separate controlled D04 capture")
     args = parser.parse_args()
+    if bool(args.decisions_report) != bool(args.decisions_binary):
+        parser.error("--decisions-report and --decisions-binary must be provided together")
     if bool(args.continual_report) != bool(args.continual_log):
         parser.error("--continual-report and --continual-log must be provided together")
+    if args.grounding_report and not args.decisions_binary:
+        parser.error("--grounding-report requires --decisions-binary")
     if args.output_dir.exists():
         raise SystemExit("refusing to overwrite existing evidence directory")
     executable = args.binary.resolve().relative_to(ROOT.resolve()).as_posix()
@@ -394,6 +406,14 @@ def main() -> int:
                                      args.continual_log, ROOT / locked["path"], args.binary, snapshot)
         for path in continual_paths:
             dataset_index.setdefault(path, sha(ROOT / path))
+    grounding_rows = grounding_pins = None
+    if args.grounding_report:
+        from v9_9_3_controlled_grounding_c114 import INPUTS, validate_capture, pin
+        grounding_report = json.loads(args.grounding_report.read_text(encoding="utf-8"))
+        grounding_pins = {"report": pin(ROOT, args.grounding_report), "executable": pin(ROOT, args.decisions_binary)}
+        grounding_rows = validate_capture(ROOT, grounding_report, ROOT / locked["path"], args.decisions_binary, snapshot)
+        for path in INPUTS:
+            dataset_index[path] = grounding_report["inputs"][path]
     datasets = [{"path": p, "sha256": v} for p, v in sorted(dataset_index.items())]
     dataset_sha = {d["path"]: d["sha256"] for d in datasets}
 
@@ -541,6 +561,16 @@ def main() -> int:
                  "telemetry.json", "cpu-only-runtime-proof.json"):
         write_plain(name)
     write_plain("regression.json", "regression")
+    if args.quantity_regression:
+        from v9_9_3_quantity_regression_c113 import derive_rows
+        quantity = derive_rows(ROOT, locked_data)
+        quantity_inputs = {name: {"path": path.resolve().relative_to(ROOT.resolve()).as_posix(),
+                                  "sha256": sha(path)}
+                           for name, path in (("report", args.seed_dir / f"seed{LOCKED_SEED}-eval.json"),
+                                              ("log", args.seed_dir / f"seed{LOCKED_SEED}-process.log"))}
+        pending["regression.json"] = envelope("regression", {"R09": quantity},
+                                             {"quantity_capture": quantity_inputs})
+        five_obs["R09"] = quantity
     write_plain("decisions-independent-evaluation.json", "independent_development_holdout")
     if continual is not None:
         for gate, name in (("G12", "forgetting.json"), ("G13", "restart-parity.json")):
@@ -548,44 +578,25 @@ def main() -> int:
             pending[name] = envelope("evaluation", {gate: rows}, {"continual_capture": continual_pins})
         five_obs = {**five_obs, **continual["observations"]}
 
-    # Decisions: the isolated research evaluation is the only source of Decisions
-    # observations. It is development-only, grants no capability, and never
-    # authorizes an action; if it was not run, the gates stay unmeasured.
-    research_path = ROOT / RESEARCH_DECISIONS
-    if research_path.is_file():
-        research = json.loads(research_path.read_text(encoding="utf-8"))
-    else:
-        research = {}
-    # The separate Decisions CLI producer must attest its build and runtime
-    # provenance before its observations can enter a new formal envelope.
-    if (research.get("source_snapshot_at_execution") == snapshot
-            and research.get("compiled_source_snapshot") == snapshot
-            and research.get("executable") == identity["executable"]):
-        if research.get("candidate", {}).get("sha256") != locked["sha256"]:
-            raise SystemExit("research Decisions evaluation used a different candidate")
-        part = research.get("partitions", {}).get("regression")
-        if not isinstance(part, dict) or not part.get("candidate_binding_verified"):
-            raise SystemExit("research Decisions evaluation is not bound to the candidate")
-        obs = part.get("observations") or {}
-        if obs.get("D09") and any(r.get("action_authorized") for r in obs["D09"]):
-            raise SystemExit("research Decisions evaluation authorized an action")
-        five_obs = {**five_obs, **{g: obs[g] for g in ("D01", "D02", "D03", "D09") if obs.get(g)}}
-        decisions_envelope = envelope("regression", {g: five_obs[g] for g in
-                                                     ("D01", "D02", "D03", "D09")
-                                                     if g in five_obs},
-                                      {"research_evaluation": {
-                                          "path": RESEARCH_DECISIONS,
-                                          "sha256": sha(research_path),
-                                          "development_only": True,
-                                          "candidate_binding": research.get("candidate_binding"),
-                                          "unmeasurable_here": research.get("unmeasurable_here"),
-                                      }})
-    else:
-        decisions_envelope = envelope("regression", {})
+    decisions_envelope = envelope("regression", {})
+    decisions_pins = None
+    if args.decisions_report:
+        from v9_9_3_capture_decisions_c101 import GATES, validate_capture, pin
+        decisions_pins = {"report": pin(ROOT, args.decisions_report),
+                          "executable": pin(ROOT, args.decisions_binary)}
+        research = json.loads(args.decisions_report.read_text(encoding="utf-8"))
+        checked = validate_capture(ROOT, research, ROOT / locked["path"], args.decisions_binary, snapshot)
+        obs = {g: checked[g] for g in GATES}
+        five_obs.update(obs)
+        decisions_envelope = envelope("regression", obs, {"decisions_capture": decisions_pins})
     pending["decisions-regression.json"] = decisions_envelope
+    if grounding_rows is not None:
+        pending["evidence-relation.json"] = envelope("controlled", {"D04": grounding_rows},
+                                                     {"grounding_capture": grounding_pins})
+        five_obs["D04"] = grounding_rows
 
     def inv(gate, rows):
-        paths = continual_paths if gate in {"G12", "G13"} else GATE_DATASETS[gate]
+        paths = continual_paths if gate in {"G12", "G13"} else INPUTS if gate == "D04" else GATE_DATASETS[gate]
         return {"count": len(rows), "item_ids_sha256": item_ids_digest(rows),
                 "datasets": [{"path": path, "sha256": dataset_sha[path]}
                              for path in paths]}
@@ -616,10 +627,9 @@ def main() -> int:
             "scope": "Cargo.toml, Cargo.lock, crates/**/*.rs, tests/**/*.rs",
         },
         "independent_review": None,
-        "note": ("Gate inventories are derived from the registered source datasets "
-                 "before evaluation; gold labels are joined to those datasets by item "
-                 "text hash. Forgetting and restart-parity streams are not recorded, so "
-                 "G12/G13 and the Decisions gates stay unmeasured."),
+        "note": ("Gate inventories are derived from registered source datasets. "
+                 "Continual and Decisions observations require their own validated "
+                 "captures; gates without such captures remain unmeasured."),
     }
     # Check all evaluated inputs again before touching any existing evidence.
     if (source_snapshot() != snapshot or sha(args.binary) != executable_sha
@@ -628,6 +638,14 @@ def main() -> int:
         raise SystemExit("evaluation inputs changed during evidence assembly")
     if continual_pins and any(sha(ROOT / p["path"]) != p["sha256"] for p in continual_pins.values()):
         raise SystemExit("continual evidence changed during assembly")
+    if decisions_pins and any(sha(ROOT / p["path"]) != p["sha256"] for p in decisions_pins.values()):
+        raise SystemExit("Decisions evidence changed during assembly")
+    if decisions_pins and any(sha(ROOT / p) != h for p, h in research["inputs"].items()):
+        raise SystemExit("Decisions corpus changed during assembly")
+    if args.quantity_regression and any(sha(ROOT / p["path"]) != p["sha256"] for p in quantity_inputs.values()):
+        raise SystemExit("Quantity capture changed during assembly")
+    if grounding_pins and any(sha(ROOT / p["path"]) != p["sha256"] for p in grounding_pins.values()):
+        raise SystemExit("Controlled grounding capture changed during assembly")
     # Produce an isolated bundle. Admission into the formal audit is a distinct
     # operation, after fresh engineering and scientific evidence are reviewed.
     args.output_dir.mkdir(parents=True, exist_ok=False)

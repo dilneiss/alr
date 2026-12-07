@@ -1959,6 +1959,11 @@ async fn main() -> Result<()> {
                 let mut output = serde_json::to_value(&resp)?;
                 output["candidate_sha256"] = serde_json::Value::String(research_sha);
                 output["decoded_semantic_sha256"] = serde_json::Value::String(decoded_sha);
+                output["compiled_source_snapshot"] =
+                    serde_json::json!(option_env!("ALR_SOURCE_SNAPSHOT"));
+                output["research_request_sha256"] = serde_json::Value::String(
+                    alr_models::knowledge_artifact::sha256_hex(raw.as_bytes()),
+                );
                 output["research_only"] = serde_json::Value::Bool(true);
                 output["capability_grants"] = serde_json::json!([]);
                 output["production_activation"] = serde_json::Value::Bool(false);

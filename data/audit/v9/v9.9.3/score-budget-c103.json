@@ -1,0 +1,124 @@
+{
+ "development_only": true,
+ "formal_qualification": false,
+ "promotion_eligible": false,
+ "base_sha256": "5dd2ca84c7b233aa6578b025c9259869f7e79391ce3236106a07fc9e56e261c8",
+ "source_snapshot_sha256": "2dc828082a2853851f477e750c6f91294ae9fd16d5eef1d63c2e086a61783f0f",
+ "probe_sha256": "7d0181948fc39b9a8f4c545999d8d45c3c19cc00fdc042a1eccdf7b14cfee33e",
+ "bundle_sha256": "9d02ed93d044718a4237f2c6334bd09e3281dca6367208294d5bdde5f604d197",
+ "script_sha256": "7aa93174c19f71862f6d6375e26951e5d785deb912f452c64440f074bd36589e",
+ "rubric_groups": [
+  8,
+  4,
+  4
+ ],
+ "partition_rows": [
+  54,
+  22,
+  33
+ ],
+ "overlap_keys_removed": 0,
+ "quarantined_conflict_groups": 2,
+ "redundant_rows": 40,
+ "training_episodes": 108,
+ "calibration_episodes": 44,
+ "token_budget": 62,
+ "calibration": {
+  "baseline": {
+   "episodes": 44,
+   "accepted": 44,
+   "modal_correct": 35,
+   "exact_correct": 0,
+   "accepted_mae": 0.5590478634706229,
+   "overflow": 44,
+   "target_retained": null
+  },
+  "choices": [
+   {
+    "policy": "packed.json",
+    "metrics": {
+     "episodes": 44,
+     "accepted": 44,
+     "modal_correct": 42,
+     "exact_correct": 0,
+     "accepted_mae": 0.3430269540059896,
+     "overflow": 0,
+     "target_retained": 41
+    },
+    "passed": true
+   },
+   {
+    "policy": "top-one.json",
+    "metrics": {
+     "episodes": 44,
+     "accepted": 44,
+     "modal_correct": 41,
+     "exact_correct": 9,
+     "accepted_mae": 0.1985890134132833,
+     "overflow": 0,
+     "target_retained": 37
+    },
+    "passed": false
+   }
+  ],
+  "selected": {
+   "policy": "packed.json",
+   "metrics": {
+    "episodes": 44,
+    "accepted": 44,
+    "modal_correct": 42,
+    "exact_correct": 0,
+    "accepted_mae": 0.3430269540059896,
+    "overflow": 0,
+    "target_retained": 41
+   },
+   "passed": true
+  }
+ },
+ "evaluation": {
+  "baseline": {
+   "episodes": 66,
+   "accepted": 65,
+   "modal_correct": 39,
+   "exact_correct": 0,
+   "accepted_mae": 0.8971020825557097,
+   "overflow": 65,
+   "target_retained": null
+  },
+  "research": {
+   "episodes": 66,
+   "accepted": 66,
+   "modal_correct": 50,
+   "exact_correct": 2,
+   "accepted_mae": 0.5779503267960272,
+   "overflow": 0,
+   "target_retained": 62
+  }
+ },
+ "files": {
+  "cal-capture.json": "8da88c1c8ca1b53596fee8ef3e1d91ac2f5580824270422e94e683fcf17894d0",
+  "cal-inventory.json": "07473df98c3a032775196b116c32b4c23b88f5a2b98ac1ba8502c4013fd73ac9",
+  "cal-packed-capture.json": "05ec213a4e1db2add6ff091fb1bf738220c01b4ca6f60548b20cc5913d651b92",
+  "cal-packed-inventory.json": "07473df98c3a032775196b116c32b4c23b88f5a2b98ac1ba8502c4013fd73ac9",
+  "cal-packed.log": "509fe6409a2750f6015ce2e479b2e79127ff484f72427f5551de59291f592393",
+  "cal-top-one-capture.json": "4b4f0bdfa3c10ac3f6839a3be8842c4db1aa77f7d9e76065095a4863bbc0b009",
+  "cal-top-one-inventory.json": "07473df98c3a032775196b116c32b4c23b88f5a2b98ac1ba8502c4013fd73ac9",
+  "cal-top-one.log": "1b4e9214e6b6a7fe3fc63ffeceeb4fc288c1107c531a6d3f6ce88667d2c21f03",
+  "cal.log": "822729f2a328d6d1fedac8c730610321e4c498da5d97cd53147f23bfc23a12d7",
+  "heldout-capture.json": "d3027d216991edef4f9da690ce94023c3a1642fbcaee2d63ba8047677961f662",
+  "heldout-inventory.json": "ad62933a813ef57befac3809a048f2156df7108330c57a33f8acd0c92c8f9ec7",
+  "heldout.log": "f7c3e22926f523144d86b2c25b5bbc61a604988dc3ec78b6f4a6a5ab920c4002",
+  "packed.json": "d7de591fcb1774d9a0defbfbf682dd31cfd874d6cfe9a483dfa58723b712a586",
+  "selection-lock.json": "52613f9878d8314d75c1627fb984d2066a460bfb758fc55fee53af48bc82d6dc",
+  "top-one.json": "bc8326705a4a586a28ffa65cd54516dc249de48c8ff828f5a02385bddcb236f8",
+  "train-capture.json": "c8e6ab776f88f8afff219478deb7b0a45700189c53a824490891a3b646c15427",
+  "train-inventory.json": "dceeaf4d4868e392e4418073c8db5f39cff287e731612db9c443957dd9222951",
+  "train.log": "0d2410a7fe6ddee80b36fa517aadfbb737e1c10c67a9c85ac66626fbf2250bba"
+ },
+ "limitations": [
+  "Synthetic single-target records with unrelated distractors from the same partition; not real multi-document entailment.",
+  "Exact rubric-text groups and normalized query disjointness, not independent semantic families or pretrained-backbone holdout.",
+  "Existing training-derived data only. No Decisions regression or protected evaluation used for policy selection.",
+  "No acceptance calibration for packed evidence; no serving integration or gate credit."
+ ]
+}

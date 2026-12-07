@@ -74,9 +74,11 @@ GATE_DATASETS = {
     "R06": ("data/eval/v9/v9_4_score_suite.jsonl",),
     "R07": ("data/eval/v9/v9_4_score_suite.jsonl",),
     "R08": ("data/eval/v9/v9_3_reasoning_suite.jsonl",),
+    "R09": ("data/eval/v9/v9_3_reasoning_suite.jsonl",),
     "D01": ("data/audit/v9/v9.9-decisions-corpus.json",),
     "D02": ("data/audit/v9/v9.9-decisions-corpus.json",),
     "D03": ("data/audit/v9/v9.9-decisions-corpus.json",),
+    "D08": ("data/audit/v9/v9.9-decisions-corpus.json",),
     "D09": ("data/audit/v9/v9.9-decisions-corpus.json",),
 }
 # Gold integrity. A label that merely exists somewhere in a description file is
@@ -670,6 +672,39 @@ def verify(root: Path = ROOT, evidence_dir: Path | None = None) -> dict:
                                            root / identity["executable"]["path"], snapshot["sha256"])
                 require(rows == checked["observations"][gate],
                         f"{gate}: derived observations differ from captured process output")
+            if gate in {"D01", "D02", "D03", "D08", "D09"}:
+                from v9_9_3_capture_decisions_c101 import validate_capture
+                capture = evidence.get("decisions_capture")
+                require(isinstance(capture, dict) and set(capture) == {"report", "executable"},
+                        f"{gate}: missing source-bound Decisions producer")
+                report_path, _ = artifact(root, capture["report"], "Decisions capture")
+                executable_path, _ = artifact(root, capture["executable"], "Decisions executable")
+                checked = validate_capture(root, json.loads((root / report_path).read_text(encoding="utf-8")),
+                                           root / identity["candidate"]["path"], root / executable_path,
+                                           snapshot["sha256"])
+                require(rows == checked[gate], f"{gate}: observations differ from captured Decisions output")
+            if gate == "D04":
+                from v9_9_3_controlled_grounding_c114 import INPUTS, validate_capture
+                require(tuple(sorted(bound)) == INPUTS, "D04: controlled dataset inventory mismatch")
+                capture = evidence.get("grounding_capture")
+                require(isinstance(capture, dict) and set(capture) == {"report", "executable"},
+                        "D04: missing controlled grounding producer")
+                report_path, _ = artifact(root, capture["report"], "grounding capture")
+                executable_path, _ = artifact(root, capture["executable"], "grounding executable")
+                checked = validate_capture(root, json.loads((root / report_path).read_text(encoding="utf-8")),
+                                           root / identity["candidate"]["path"], root / executable_path, snapshot["sha256"])
+                require(rows == checked, "D04: observations differ from controlled capture")
+            if gate == "R09":
+                from v9_9_3_quantity_regression_c113 import validate_capture
+                capture = evidence.get("quantity_capture")
+                require(isinstance(capture, dict) and set(capture) == {"report", "log"},
+                        "R09: missing source-bound quantity capture")
+                raw_path, _ = artifact(root, capture["report"], "quantity report")
+                log_path, _ = artifact(root, capture["log"], "quantity log")
+                checked = validate_capture(root, json.loads((root / raw_path).read_text(encoding="utf-8")),
+                                           root / log_path, root / identity["candidate"]["path"],
+                                           root / identity["executable"]["path"], snapshot["sha256"])
+                require(rows == checked, "R09: observations differ from registered captured quantity subset")
             if gate in GOLD_JOIN:
                 path, text_field, label_field = GOLD_JOIN[gate]
                 table = gold_table(root, path, text_field, label_field)
@@ -703,7 +738,7 @@ def verify(root: Path = ROOT, evidence_dir: Path | None = None) -> dict:
             result["gates"][gate] = {"measured": measured, "passed": passed,
                                      "numerator": numerator, "denominator": denominator,
                                      "threshold": entry["threshold"]}
-        except (InvalidEvidence, KeyError, TypeError, ValueError, ArithmeticError) as exc:
+        except (InvalidEvidence, KeyError, TypeError, ValueError, ArithmeticError, OSError) as exc:
             result["errors"].append(f"{gate}: {exc}")
     related = (("D01", ("D02", "D03", "D05", "D08", "D09")),
                ("D06", ("D07",)))

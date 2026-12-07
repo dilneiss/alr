@@ -3,7 +3,7 @@
 
 use alr_models::decision_runtime::{RiskClass, UnifiedDecisionService};
 use alr_models::decisions::{
-    check_json_depth, evaluate_decisions, parse_timestamp_epoch_secs, validate_decisions_request,
+    check_json_depth, evaluate_decisions, validate_decisions_request, CitationPolarity,
     DecisionQuestionSpec, DecisionQuestionType, DecisionResolutionStatus, DecisionsEvalContext,
     DecisionsRequest, DecisionsResponse, EvidenceCitation, TrustTier, DECISIONS_MAX_JSON_DEPTH,
 };
@@ -18,7 +18,6 @@ use serde::de::{DeserializeSeed, Deserializer, MapAccess, SeqAccess, Visitor};
 use serde_json::Value;
 use std::collections::{BTreeSet, HashMap, HashSet};
 use std::fmt;
-use std::time::{SystemTime, UNIX_EPOCH};
 
 struct StrictJsonSeed {
     depth: usize,
@@ -146,13 +145,6 @@ fn validate_finite_numbers(value: &Value) -> Result<()> {
         _ => {}
     }
     Ok(())
-}
-
-fn current_utc_epoch_secs() -> i64 {
-    SystemTime::now()
-        .duration_since(UNIX_EPOCH)
-        .map(|d| d.as_secs() as i64)
-        .unwrap_or(0)
 }
 
 const ZERO_WIDTH_CHARS: &[char] = &[
@@ -330,18 +322,10 @@ pub fn evaluate_decisions_guarded(args: Value, svc: &UnifiedDecisionService) -> 
         other => bail!("unknown risk_class `{other}`"),
     };
 
-    let now_epoch = current_utc_epoch_secs();
-    let ref_epoch = dec_req
-        .reference_time
-        .as_deref()
-        .and_then(|s| parse_timestamp_epoch_secs(s).ok())
-        .unwrap_or(now_epoch);
-
     let mut sanitized = dec_req.clone();
     let mut orig_sha = HashMap::new();
     let mut clean_excerpts = HashMap::new();
     let mut extra_flags: HashMap<String, Vec<String>> = HashMap::new();
-    let mut forced_stale = HashSet::new();
 
     for item in &mut sanitized.evidence {
         let actual_sha = sha256_hex(item.excerpt.as_bytes());
@@ -362,46 +346,7 @@ pub fn evaluate_decisions_guarded(args: Value, svc: &UnifiedDecisionService) -> 
             item.trust_tier = TrustTier::Unverified;
             flags.push("caller_trust_tier_downgraded".to_string());
         }
-        let vf = item
-            .valid_from
-            .as_deref()
-            .and_then(|s| parse_timestamp_epoch_secs(s).ok());
-        let vu = item
-            .valid_until
-            .as_deref()
-            .and_then(|s| parse_timestamp_epoch_secs(s).ok());
-        let pub_ts = item
-            .published_at
-            .as_deref()
-            .and_then(|s| parse_timestamp_epoch_secs(s).ok());
-        let ret_ts = item
-            .retrieved_at
-            .as_deref()
-            .and_then(|s| parse_timestamp_epoch_secs(s).ok());
-        let future_lim = if dec_req.reference_time.is_some() {
-            ref_epoch
-        } else {
-            ref_epoch.saturating_add(300)
-        };
-        let mut stale = false;
-        if let (Some(a), Some(b)) = (vf, vu) {
-            if a > b {
-                stale = true;
-                flags.push("invalid_validity_interval".to_string());
-            }
-        }
-        if pub_ts.is_some_and(|ts| ts > future_lim) || ret_ts.is_some_and(|ts| ts > future_lim) {
-            stale = true;
-            flags.push("future_timestamp".to_string());
-        }
-        if dec_req.max_evidence_age_secs.is_some() && pub_ts.is_none() && ret_ts.is_none() {
-            stale = true;
-            flags.push("missing_timestamp_for_freshness".to_string());
-        }
-        if stale {
-            forced_stale.insert(item.id.clone());
-            item.valid_until = Some("1970-01-01T00:00:00Z".to_string());
-        }
+        // Temporal eligibility is evaluated once in the shared core.
         let (cleaned, inj) = clean_injection(&item.excerpt);
         if inj {
             flags.push("prompt_injection_isolated".to_string());
@@ -431,10 +376,6 @@ pub fn evaluate_decisions_guarded(args: Value, svc: &UnifiedDecisionService) -> 
     for audit in &mut resp.evidence_summary.items {
         if let Some(sha) = orig_sha.get(&audit.id) {
             audit.sha256 = sha.clone();
-        }
-        if forced_stale.contains(&audit.id) {
-            audit.stale = true;
-            audit.flags.retain(|f| f != "expired_valid_until");
         }
         if let Some(extra) = extra_flags.get(&audit.id) {
             for f in extra {
@@ -487,7 +428,11 @@ pub fn evaluate_decisions_guarded(args: Value, svc: &UnifiedDecisionService) -> 
                     .get(&c.evidence_id)
                     .cloned()
                     .unwrap_or_else(|| c.matched_excerpt.clone());
-                c.matched_excerpt = extract_span(&full, &target_toks);
+                if qspec.question_type != DecisionQuestionType::Score
+                    || c.polarity == CitationPolarity::Contextual
+                {
+                    c.matched_excerpt = extract_span(&full, &target_toks);
+                }
                 if qspec.question_type == DecisionQuestionType::Noul {
                     let prop = qspec
                         .proposition
@@ -510,7 +455,10 @@ pub fn evaluate_decisions_guarded(args: Value, svc: &UnifiedDecisionService) -> 
                     if keep {
                         out.push(c);
                     }
-                } else if ans.status == DecisionResolutionStatus::Resolved {
+                } else if ans.status == DecisionResolutionStatus::Resolved
+                    || (qspec.question_type == DecisionQuestionType::Score
+                        && ans.status == DecisionResolutionStatus::ConflictingEvidence)
+                {
                     out.push(c);
                 }
             }
@@ -527,6 +475,48 @@ pub fn evaluate_decisions_guarded(args: Value, svc: &UnifiedDecisionService) -> 
 mod tests {
     use super::*;
     use serde_json::json;
+
+    #[test]
+    fn c106_score_conflict_retains_citations_in_standalone_mcp() {
+        let svc = UnifiedDecisionService::from_env("alr-semantic-v4");
+        let filler =
+            "General administrative history with no factual claim about the asset. ".repeat(5);
+        let input = json!({"profile":"fast","reference_time":"2026-12-02T00:00:00Z",
+            "evidence":[{"id":"a","excerpt":format!("{filler}The water valve is closed.")},{"id":"b","excerpt":format!("{filler}The water valve is not closed.")}],
+            "questions":{"q":{"type":"score","criteria":["The water valve is not closed","The water valve is closed"]}}});
+        let r = evaluate_decisions_guarded(input, &svc).unwrap();
+        let a = &r["answers"]["q"];
+        assert_eq!(a["status"], "conflicting_evidence");
+        assert!(a["answer"].is_null() && a["score_details"].is_null());
+        assert_eq!(a["probabilities"], json!({}));
+        assert_eq!(a["citations"][0]["polarity"], "supporting");
+        assert_eq!(a["contradicting_citations"][0]["polarity"], "contradicting");
+        assert_eq!(
+            a["citations"][0]["matched_excerpt"],
+            "The water valve is not closed."
+        );
+        assert_eq!(
+            a["contradicting_citations"][0]["matched_excerpt"],
+            "The water valve is closed."
+        );
+        assert_eq!(a["action_authorized"], false);
+    }
+
+    #[test]
+    fn c105_standalone_mcp_retains_temporal_audit_without_synthetic_dates() {
+        let svc = UnifiedDecisionService::from_env("alr-semantic-v4");
+        let input = json!({"profile":"fast","reference_time":"2026-12-02T00:00:00Z","max_evidence_age_secs":86400,
+            "evidence":[{"id":"e","excerpt":"The water valve is closed.","valid_from":"2026-01-01","valid_until":"2026-12-31"}],
+            "questions":{"q":{"type":"score","criteria":["The water valve is not closed","The water valve is closed"]}}});
+        let res = evaluate_decisions_guarded(input, &svc).unwrap();
+        assert_eq!(res["evidence_summary"]["accepted_active"], 0);
+        assert_eq!(res["answers"]["q"]["status"], "stale_evidence");
+        assert!(res["answers"]["q"]["answer"].is_null());
+        assert!(res["evidence_summary"]["items"][0]["flags"]
+            .as_array()
+            .unwrap()
+            .contains(&json!("missing_timestamp_for_freshness")));
+    }
 
     #[test]
     fn mcp_guard_rejects_duplicate_keys_bad_risk_forged_sha_and_removes_45_45_10() {

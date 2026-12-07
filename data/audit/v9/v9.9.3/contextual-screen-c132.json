@@ -1,0 +1,82 @@
+{
+  "schema": 1,
+  "development_only": true,
+  "formal_qualification": false,
+  "promotion_eligible": false,
+  "source_snapshot": "880b85e2218e7d2b5db6b829dc7ea75174b16d0f41c67cd39069b76a3226ef0f",
+  "protocol": {
+    "seed": 104,
+    "per_class": 8,
+    "steps": 160,
+    "teacher_min_top1": 0.9,
+    "teacher_revision": "614241f622f53c4eeff9890bdc4f31cfecc418b3",
+    "teacher_sha256": "8da4c9ba0ad59f58e8566839425d7fd6339d31414d0ce5cba2d7d0afb75dd8b6",
+    "script_sha256": "e69a0ce60bcc57b14162849446e018e92bd806f6f05b72c78f3810e0a58aa5cf",
+    "max_tokens": 128,
+    "provider": "CPUExecutionProvider"
+  },
+  "lock": {
+    "weights_sha256": "c1203be49dcad3b34d43ce0d8ce2d2b49ea36cab768d4fafd2d0d9ee8010bc85",
+    "protocol_sha256": "8b1901dc5ca4ecfb9377cc201362c715e742a0f861cf787342e2c593a7d0030f"
+  },
+  "training_queries": 1096,
+  "training_classes": 137,
+  "loss_first": 3.7333366870880127,
+  "loss_last": 0.38184183835983276,
+  "inputs": {
+    "models/semantic/e5-small-int8/manifest.json": "e6eea450142ad3fd97583f9e67f131e3372de960a2e2c4f3c6a2d72e3cf70e0e",
+    "models/semantic/e5-small-int8/model.onnx": "8da4c9ba0ad59f58e8566839425d7fd6339d31414d0ce5cba2d7d0afb75dd8b6",
+    "models/semantic/e5-small-int8/tokenizer.json": "0b44a9d7b51c3c62626640cda0e2c2f70fdacdc25bbbd68038369d14ebdf4c39",
+    "models/semantic/e5-small-int8/config.json": "bbb7c1333fc4b3e27fbc9cd5d2070aabcc1d4dfb99917c3633e772f97545a6b6",
+    "models/semantic/e5-small-int8/tokenizer_config.json": "a1d6bc8734a6f635dc158508bef000f8e2e5a759c7d92f984b2c86e5ff53425b",
+    "models/semantic/e5-small-int8/special_tokens_map.json": "d05497f1da52c5e09554c0cd874037a083e1dc1b9cfd48034d1c717f1afc07a7",
+    "data/audit/v9/v9.9.3/token-interaction-c100.json": "ef8a0d2dc9c686cde4144a814d955be4f869f52d6c074901c23763e328fc9279",
+    "target/c100-token-interaction/train-inventory.json": "6a5a080ad1985eaaf78e0a6e11df4f354dcf215df7ea4a28c103c665cfb9092d",
+    "target/c100-token-interaction/cal-inventory.json": "93fea0bdbd35c8e07326ab58bea3a1b70873169c857550d311ec345ed68dc49c",
+    "target/c100-token-interaction/cal-capture.json": "50601cbbe03ff6b9cb78bdcaf6dde1c443b06c69620872a814ee0cf34939a275",
+    "data/eval/v9/natural_splits.json": "238e6d8f4bc9cc93b16ded789224a7d6f1f5f66341e8bc7ccc266157a5c61c9c",
+    "data/eval/v9/banking77_descriptions.json": "c029dcb6d84ac9575840cdca6b2ec188488ff9f2726644ac47bf13d8284b6339",
+    "data/eval/v9/clinc150_descriptions.json": "e59fbce91fa10c6760fc3abdfb48f8296ede8308bdc3c79a6c5598f6a08f8df8",
+    "data/datasets/dev_export/banking77/train.jsonl": "69709bd38d70dc435c9972ce233a093b7b6b35fb23505a60ea00a86f9468b036",
+    "data/datasets/dev_export/banking77/calibration.jsonl": "478b72296ea262747a3a2e79fd31ac701308bcd4a4e802592258c83fd9575919",
+    "data/datasets/dev_export/clinc150/train.jsonl": "1849b421571fbc7e3545301cbfb4aa2980245470ab9b56ffd3509f35724123d8",
+    "data/datasets/dev_export/clinc150/calibration.jsonl": "d28584b32deb71ac8c9d8414f2161162c0e6a501b7ab4da3e8c84a09f5185987"
+  },
+  "metrics": {
+    "banking77:primary": {
+      "total": 310,
+      "frozen_correct": 230,
+      "teacher_correct": 178,
+      "adapted_correct": 206
+    },
+    "banking77:paraphrase": {
+      "total": 310,
+      "frozen_correct": 185,
+      "teacher_correct": 166,
+      "adapted_correct": 163
+    },
+    "clinc150:primary": {
+      "total": 292,
+      "frozen_correct": 140,
+      "teacher_correct": 200,
+      "adapted_correct": 184
+    },
+    "clinc150:paraphrase": {
+      "total": 292,
+      "frozen_correct": 116,
+      "teacher_correct": 142,
+      "adapted_correct": 138
+    }
+  },
+  "screen": {
+    "worst_delta": -0.07741935483870968,
+    "macro_delta": 0.019410075121520105,
+    "minimum_adapted_top1": 0.4726027397260274,
+    "teacher_eligible": false
+  },
+  "limitations": [
+    "Offline contextual teacher adaptation only; not distillation or a deployable student.",
+    "Calibration rank-only screen; OOS, acceptance and independent evaluation not performed.",
+    "License/revision checked against local manifest, not a new independent upstream audit."
+  ]
+}

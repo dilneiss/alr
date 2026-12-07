@@ -134,6 +134,15 @@ class AcceptanceVerifierTests(unittest.TestCase):
         self.assertEqual(len(verifier.IDS), 32)
         self.assertEqual(verifier.digest(self.audit / "acceptance-contract.json"), verifier.CONTRACT_SHA256)
 
+    def test_decisions_cannot_borrow_semantic_evaluator_identity(self):
+        evidence = self.files["decisions-regression.json"]
+        evidence["partition"] = "regression"
+        evidence["observations"]["D01"] = [{"id": "case/q", "gold_answer": "a", "answer": "a"}]
+        self.flush()
+        result = verifier.verify(self.root)
+        self.assertIsNone(result["gates"]["D01"]["passed"])
+        self.assertTrue(any("missing source-bound Decisions producer" in error for error in result["errors"]))
+
     def test_explicit_uncited_questions_and_exact_citation_inventory(self):
         questions = [{"id": "q1", "cited_evidence_ids": ["e1", "e2"]},
                      {"id": "q2", "cited_evidence_ids": []}]

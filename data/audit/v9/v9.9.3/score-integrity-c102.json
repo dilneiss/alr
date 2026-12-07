@@ -1,0 +1,61 @@
+{
+  "counts": {
+    "questions": 240,
+    "score_questions": 48,
+    "verified_anchors": 48,
+    "exact_correct": 6,
+    "modal_correct": 21,
+    "modal_correct_exact_wrong": 15
+  },
+  "by_family": {
+    "vendor": {
+      "questions": 12,
+      "exact_correct": 0,
+      "modal_correct": 5
+    },
+    "refund": {
+      "questions": 12,
+      "exact_correct": 1,
+      "modal_correct": 2
+    },
+    "pix": {
+      "questions": 12,
+      "exact_correct": 0,
+      "modal_correct": 9
+    },
+    "contract": {
+      "questions": 12,
+      "exact_correct": 5,
+      "modal_correct": 5
+    }
+  },
+  "changed_answers": [],
+  "unchanged_answers": 240,
+  "development_only": true,
+  "formal_qualification": false,
+  "promotion_eligible": false,
+  "before_sha256": "23d94f94ca8b84208c47f68027d6c20cafc9fe5a7fd88fb8e9e4dee412ae7e9e",
+  "after_sha256": "062180edbbc3086d523b1c2911f2c724b0efa493ea76926cfde52fe3b730bacf",
+  "archived_binary_sha256": "b97c4e83697a2fdcf685c316c2810235822a4ea01854fc466f272161849c28b9",
+  "source_snapshot_sha256": "aca0a36e05a0942075a8234079af25f9b1ff710c726610cc2561962d2794f0c9",
+  "base_sha256": "5dd2ca84c7b233aa6578b025c9259869f7e79391ce3236106a07fc9e56e261c8",
+  "before_metrics": {
+    "D01": 0.5166666666666667,
+    "D02": 0.7529411764705882,
+    "D03": 0.6078431372549019,
+    "D08": 0,
+    "D09": 0
+  },
+  "after_metrics": {
+    "D01": 0.5166666666666667,
+    "D02": 0.7529411764705882,
+    "D03": 0.6078431372549019,
+    "D08": 0,
+    "D09": 0
+  },
+  "limitations": [
+    "Ordinal correctness is diagnostic only; D01 continues exact answer comparison.",
+    "Existing regression corpus only, not independent review.",
+    "Archived old binary verified by hash, not re-executed."
+  ]
+}

@@ -1,0 +1,58 @@
+{
+  "schema": 1,
+  "development_only": true,
+  "formal_qualification": false,
+  "promotion_eligible": false,
+  "diagnostic_only": true,
+  "source_snapshot_at_analysis": "880b85e2218e7d2b5db6b829dc7ea75174b16d0f41c67cd39069b76a3226ef0f",
+  "historical_source": "e090e87320d5e1f8487d6b75cada5a556b090373b373ba6f434f005ca6200692",
+  "inputs": {
+    "data/audit/v9/v9.9.3/token-interaction-c100.json": "ef8a0d2dc9c686cde4144a814d955be4f869f52d6c074901c23763e328fc9279",
+    "target/c100-token-interaction/cal-inventory.json": "93fea0bdbd35c8e07326ab58bea3a1b70873169c857550d311ec345ed68dc49c",
+    "target/c100-token-interaction/cal-capture.json": "50601cbbe03ff6b9cb78bdcaf6dde1c443b06c69620872a814ee0cf34939a275",
+    "data/eval/v9/natural_splits.json": "238e6d8f4bc9cc93b16ded789224a7d6f1f5f66341e8bc7ccc266157a5c61c9c",
+    "data/eval/v9/banking77_descriptions.json": "c029dcb6d84ac9575840cdca6b2ec188488ff9f2726644ac47bf13d8284b6339",
+    "data/eval/v9/clinc150_descriptions.json": "e59fbce91fa10c6760fc3abdfb48f8296ede8308bdc3c79a6c5598f6a08f8df8",
+    "data/datasets/dev_export/banking77/calibration.jsonl": "478b72296ea262747a3a2e79fd31ac701308bcd4a4e802592258c83fd9575919",
+    "data/datasets/dev_export/clinc150/calibration.jsonl": "d28584b32deb71ac8c9d8414f2161162c0e6a501b7ab4da3e8c84a09f5185987"
+  },
+  "summary": {
+    "banking77": {
+      "pairs": 310,
+      "primary_only": 73,
+      "same_winner": 174,
+      "either_top3": 292,
+      "both_top3": 250,
+      "either_top5": 300,
+      "neither_top5": 10,
+      "primary_top1": 230,
+      "paraphrase_top1": 185,
+      "primary_top3": 275,
+      "paraphrase_top3": 267,
+      "both_top1": 157,
+      "neither_top1": 52,
+      "paraphrase_only": 28
+    },
+    "clinc150": {
+      "pairs": 292,
+      "neither_top1": 99,
+      "same_winner": 68,
+      "either_top3": 229,
+      "both_top3": 121,
+      "either_top5": 252,
+      "neither_top5": 40,
+      "primary_top1": 140,
+      "paraphrase_top1": 116,
+      "primary_top3": 192,
+      "paraphrase_top3": 158,
+      "paraphrase_only": 53,
+      "both_top1": 63,
+      "primary_only": 77
+    }
+  },
+  "limitations": [
+    "Historical C100 calibration captures only, no new inference.",
+    "Oracle top-k is an upper bound, not deployable accuracy.",
+    "No model fitting, threshold change or protected evaluation."
+  ]
+}

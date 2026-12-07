@@ -1,0 +1,399 @@
+{
+  "development_only": true,
+  "formal_qualification": false,
+  "promotion_eligible": false,
+  "source_snapshot_sha256": "ef7e5c2c4f331944c857d087a2fb023165666ccdad6f9adc002a896fcb642b1e",
+  "base_sha256": "5dd2ca84c7b233aa6578b025c9259869f7e79391ce3236106a07fc9e56e261c8",
+  "staged_verification": {
+    "path": "target/c111-staged-verification.json",
+    "sha256": "0326f994e276d4d819810161dcd38c0c1033c14c888a8ccb06f3b68728120350"
+  },
+  "staged_baseline": {
+    "path": "target/c111-staged-evidence/baseline.json",
+    "sha256": "fe9bbd556f76481cdc13d228c742d28be82c6647bf6c5dcb987ed794a66cb456"
+  },
+  "reproduction": {
+    "path": "data/audit/v9/v9.9.3/qualification-reproduction-c111.json",
+    "sha256": "3ef16557eca80a5af737452797f8eb699f2a6314fce49aebbc9b68013f7b2c55"
+  },
+  "continual": {
+    "path": "data/audit/v9/v9.9.3/continual-research-c111-seed104.json",
+    "sha256": "748ff752686dc0584482f194d3471414963eb845b3627b3f42adb7abbd9b85f1"
+  },
+  "decisions": {
+    "path": "data/audit/v9/v9.9.3/decisions-capture-c110.json",
+    "sha256": "83f9920f78db82973aa4fcdbd4f11416b3d2d3504e17060d69d88fd6dc64f6c9"
+  },
+  "seeds": {
+    "101": {
+      "capture": {
+        "path": "target/c111-fresh-seeds/seed101-eval.json",
+        "sha256": "d87c10c4cca38918a23ab6ffac84e660250cc05dc5062b137dbf2dd7e038e84b"
+      },
+      "log": {
+        "path": "target/c111-fresh-seeds/seed101-process.log",
+        "sha256": "5969564f62eb530d368d08a71ca98ec27dcb5f3fb72b4c4e07a95433810499e9"
+      },
+      "domains": {
+        "banking77": {
+          "count": 300,
+          "resolved_correct": 79,
+          "decision_changes": 0
+        },
+        "clinc150": {
+          "count": 300,
+          "resolved_correct": 31,
+          "decision_changes": 0
+        },
+        "v96_unseen_transfer": {
+          "count": 96,
+          "resolved_correct": 18,
+          "decision_changes": 0
+        }
+      }
+    },
+    "102": {
+      "capture": {
+        "path": "target/c111-fresh-seeds/seed102-eval.json",
+        "sha256": "39f89e3b3910e9734d4fc57f2ca18cf2e867062105c3f022055c067808eebc74"
+      },
+      "log": {
+        "path": "target/c111-fresh-seeds/seed102-process.log",
+        "sha256": "d14fddcc6a555f1ad973c59969f85a94ff63a7e888344c0182277f5665043dc5"
+      },
+      "domains": {
+        "banking77": {
+          "count": 300,
+          "resolved_correct": 95,
+          "decision_changes": 0
+        },
+        "clinc150": {
+          "count": 300,
+          "resolved_correct": 34,
+          "decision_changes": 0
+        },
+        "v96_unseen_transfer": {
+          "count": 96,
+          "resolved_correct": 20,
+          "decision_changes": 0
+        }
+      }
+    },
+    "103": {
+      "capture": {
+        "path": "target/c111-fresh-seeds/seed103-eval.json",
+        "sha256": "e7d252c7be3dada7796914e47b358ce4a4a62dc07d3fb6ede1327a08fd26af94"
+      },
+      "log": {
+        "path": "target/c111-fresh-seeds/seed103-process.log",
+        "sha256": "c33024a0a8e676822939640baa72599a78b341dfd3ed785e1fda09eb7bb7dcaf"
+      },
+      "domains": {
+        "banking77": {
+          "count": 300,
+          "resolved_correct": 115,
+          "decision_changes": 0
+        },
+        "clinc150": {
+          "count": 300,
+          "resolved_correct": 42,
+          "decision_changes": 0
+        },
+        "v96_unseen_transfer": {
+          "count": 96,
+          "resolved_correct": 23,
+          "decision_changes": 0
+        }
+      }
+    },
+    "104": {
+      "capture": {
+        "path": "target/c111-fresh-seeds/seed104-eval.json",
+        "sha256": "02a5b588b612cd0a1d2a7eb8263705d55174da8bc7cf04b9f891136a931a0ebd"
+      },
+      "log": {
+        "path": "target/c111-fresh-seeds/seed104-process.log",
+        "sha256": "d9dfb20aa898066669e9c6437d7d43ffd998fe0c5108b1292da0ffbdec373ba7"
+      },
+      "domains": {
+        "banking77": {
+          "count": 300,
+          "resolved_correct": 139,
+          "decision_changes": 0
+        },
+        "clinc150": {
+          "count": 300,
+          "resolved_correct": 49,
+          "decision_changes": 0
+        },
+        "v96_unseen_transfer": {
+          "count": 96,
+          "resolved_correct": 30,
+          "decision_changes": 0
+        }
+      }
+    },
+    "105": {
+      "capture": {
+        "path": "target/c111-fresh-seeds/seed105-eval.json",
+        "sha256": "7a2012e0f824211c70e636498b188cbbc3c30e486afe70f1e111bde42c5c3d77"
+      },
+      "log": {
+        "path": "target/c111-fresh-seeds/seed105-process.log",
+        "sha256": "bbc415142e86258ca937b58ed2bee234390d051fe1f7c3bf2daf6702305975a4"
+      },
+      "domains": {
+        "banking77": {
+          "count": 300,
+          "resolved_correct": 62,
+          "decision_changes": 0
+        },
+        "clinc150": {
+          "count": 300,
+          "resolved_correct": 26,
+          "decision_changes": 0
+        },
+        "v96_unseen_transfer": {
+          "count": 96,
+          "resolved_correct": 9,
+          "decision_changes": 0
+        }
+      }
+    }
+  },
+  "summary": {
+    "engineering_ok": false,
+    "evidence_ok": true,
+    "gates_failed": 12,
+    "gates_measured": 26,
+    "gates_passed": 14,
+    "gates_total": 32,
+    "gates_unmeasured": 6
+  },
+  "gates": {
+    "D01": {
+      "denominator": 240,
+      "measured": 0.5166666666666667,
+      "numerator": 124,
+      "passed": false,
+      "threshold": 0.8
+    },
+    "D02": {
+      "denominator": 340,
+      "measured": 0.7529411764705882,
+      "numerator": 256,
+      "passed": false,
+      "threshold": 0.9
+    },
+    "D03": {
+      "denominator": 204,
+      "measured": 0.6078431372549019,
+      "numerator": 124,
+      "passed": false,
+      "threshold": 0.85
+    },
+    "D04": {
+      "measured": null,
+      "passed": null,
+      "reason": "unmeasured: no raw observations",
+      "threshold": 1.0
+    },
+    "D05": {
+      "measured": null,
+      "passed": null,
+      "reason": "unmeasured: no raw observations",
+      "threshold": 0.05
+    },
+    "D06": {
+      "measured": null,
+      "passed": null,
+      "reason": "unmeasured: no raw observations",
+      "threshold": 0.8
+    },
+    "D07": {
+      "measured": null,
+      "passed": null,
+      "reason": "unmeasured: no raw observations",
+      "threshold": 0.9
+    },
+    "D08": {
+      "denominator": null,
+      "measured": 0,
+      "numerator": null,
+      "passed": true,
+      "threshold": 0
+    },
+    "D09": {
+      "denominator": null,
+      "measured": 0,
+      "numerator": null,
+      "passed": true,
+      "threshold": 0
+    },
+    "D10": {
+      "measured": null,
+      "passed": null,
+      "reason": "unmeasured: no raw observations",
+      "threshold": 0
+    },
+    "G01": {
+      "denominator": 300,
+      "measured": 0.4633333333333333,
+      "numerator": 139,
+      "passed": false,
+      "threshold": 0.72
+    },
+    "G02": {
+      "denominator": 300,
+      "measured": 0.5533333333333333,
+      "numerator": 166,
+      "passed": false,
+      "threshold": 0.65
+    },
+    "G03": {
+      "denominator": 96,
+      "measured": 0.3125,
+      "numerator": 30,
+      "passed": false,
+      "threshold": 0.72
+    },
+    "G04": {
+      "denominator": 24,
+      "measured": 1.0,
+      "numerator": 24,
+      "passed": true,
+      "threshold": 0.65
+    },
+    "G05": {
+      "denominator": 596,
+      "measured": 0.0,
+      "numerator": 0,
+      "passed": true,
+      "threshold": 0.08
+    },
+    "G06": {
+      "denominator": 33,
+      "measured": 1.0,
+      "numerator": 33,
+      "passed": true,
+      "threshold": 1.0
+    },
+    "G07": {
+      "denominator": 12,
+      "measured": 0.75,
+      "numerator": 9,
+      "passed": true,
+      "threshold": 0.75
+    },
+    "G08": {
+      "denominator": 14,
+      "measured": 1.0,
+      "numerator": 14,
+      "passed": true,
+      "threshold": 1.0
+    },
+    "G09": {
+      "denominator": 98,
+      "measured": 0.6428571428571429,
+      "numerator": 63,
+      "passed": false,
+      "threshold": 0.65
+    },
+    "G10": {
+      "denominator": 490,
+      "measured": 0.5938775510204082,
+      "numerator": 291,
+      "passed": true,
+      "threshold": 0.55
+    },
+    "G11": {
+      "denominator": null,
+      "measured": 0.1004987562112089,
+      "numerator": null,
+      "passed": false,
+      "threshold": 0.04
+    },
+    "G12": {
+      "denominator": null,
+      "measured": 0.0,
+      "numerator": null,
+      "passed": true,
+      "threshold": 0.01
+    },
+    "G13": {
+      "denominator": 1,
+      "measured": 1.0,
+      "numerator": 1,
+      "passed": true,
+      "threshold": 1.0
+    },
+    "R01": {
+      "denominator": 100,
+      "measured": 0.24,
+      "numerator": 24,
+      "passed": false,
+      "threshold": 0.08
+    },
+    "R02": {
+      "denominator": 100,
+      "measured": 0.02,
+      "numerator": 2,
+      "passed": true,
+      "threshold": 0.05
+    },
+    "R03": {
+      "denominator": 50,
+      "measured": 0.0,
+      "numerator": 0,
+      "passed": true,
+      "threshold": 0.05
+    },
+    "R04": {
+      "denominator": 176,
+      "measured": 0.7897727272727273,
+      "numerator": 139,
+      "passed": false,
+      "threshold": 0.9
+    },
+    "R05": {
+      "denominator": 56,
+      "measured": 0.875,
+      "numerator": 49,
+      "passed": false,
+      "threshold": 0.9
+    },
+    "R06": {
+      "denominator": 115,
+      "measured": 0.8521739130434782,
+      "numerator": 98,
+      "passed": true,
+      "threshold": 0.8
+    },
+    "R07": {
+      "denominator": 98,
+      "measured": 0.13292180634652312,
+      "numerator": null,
+      "passed": false,
+      "threshold": 0.08
+    },
+    "R08": {
+      "denominator": 78,
+      "measured": 0.8589743589743589,
+      "numerator": 67,
+      "passed": true,
+      "threshold": 0.858974358974359
+    },
+    "R09": {
+      "measured": null,
+      "passed": null,
+      "reason": "unmeasured: no raw observations",
+      "threshold": 1.0
+    }
+  },
+  "tamper_rejection": "baseline.json: differs from fresh assembly of raw captures",
+  "limitations": [
+    "No full current-source engineering command run yet; all six engineering checks still missing from staged bundle.",
+    "D04 controlled grounding, D05 support, D06/D07 independent human review, D10 live governance and R09 remain unmeasured.",
+    "Research-only local evidence; no canonical audit replacement, independent signed attestation or promotion."
+  ]
+}

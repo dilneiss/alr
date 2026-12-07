@@ -199,7 +199,10 @@ impl CctvSurveillanceEngine {
         let w = current_frame.width as usize;
         let h = current_frame.height as usize;
 
-        if w == 0 || h == 0 {
+        let Some(expected_len) = w.checked_mul(h).and_then(|n| n.checked_mul(4)) else {
+            return Vec::new();
+        };
+        if w == 0 || h == 0 || current_frame.data.len() != expected_len {
             return Vec::new();
         }
 
@@ -233,44 +236,45 @@ impl CctvSurveillanceEngine {
 
         // 1. Diferenciação temporal de quadros ultra-rápida via iteradores sem overhead de bounds-check
         let mut total_motion_pixels = 0usize;
-        let mut x = 0usize;
-        let mut y = 0usize;
-        let mut gy_offset = 0usize;
-        let (curr_chunks, _) = current_frame.data.as_chunks::<4>();
-        let (prev_chunks, _) = prev.data.as_chunks::<4>();
-
-        for (curr_px, prev_px) in curr_chunks.iter().zip(prev_chunks.iter()) {
-            let dr = (curr_px[0] as i16 - prev_px[0] as i16).abs();
-            let dg = (curr_px[1] as i16 - prev_px[1] as i16).abs();
-            let db = (curr_px[2] as i16 - prev_px[2] as i16).abs();
-
-            if dr + dg + db >= thresh_sum {
-                let gx = x >> 2;
-                let cell_idx = gy_offset + gx;
-                if cell_idx < self.cell_info.len() {
-                    let cell = &mut self.cell_info[cell_idx];
-                    if cell.count == 0 {
-                        cell.min_x = x as u16;
-                        cell.max_x = x as u16;
-                        cell.min_y = y as u16;
-                        cell.max_y = y as u16;
-                    } else {
-                        cell.min_x = cell.min_x.min(x as u16);
-                        cell.max_x = cell.max_x.max(x as u16);
-                        cell.min_y = cell.min_y.min(y as u16);
-                        cell.max_y = cell.max_y.max(y as u16);
-                    }
-                    cell.count += 1;
-                    total_motion_pixels += 1;
-                }
+        for (y, (curr_row, prev_row)) in current_frame
+            .data
+            .chunks_exact(w * 4)
+            .zip(prev.data.chunks_exact(w * 4))
+            .enumerate()
+        {
+            // Equal RGBA rows imply zero RGB distance. A zero threshold
+            // intentionally counts even unchanged pixels as motion.
+            if self.motion_threshold != 0 && curr_row == prev_row {
+                continue;
             }
+            let gy_offset = (y >> 2) * grid_w;
+            let (curr_chunks, _) = curr_row.as_chunks::<4>();
+            let (prev_chunks, _) = prev_row.as_chunks::<4>();
+            for (x, (curr_px, prev_px)) in curr_chunks.iter().zip(prev_chunks).enumerate() {
+                let dr = (curr_px[0] as i16 - prev_px[0] as i16).abs();
+                let dg = (curr_px[1] as i16 - prev_px[1] as i16).abs();
+                let db = (curr_px[2] as i16 - prev_px[2] as i16).abs();
 
-            x += 1;
-            if x == w {
-                x = 0;
-                y += 1;
-                let gy = y >> 2;
-                gy_offset = gy * grid_w;
+                if dr + dg + db >= thresh_sum {
+                    let gx = x >> 2;
+                    let cell_idx = gy_offset + gx;
+                    if cell_idx < self.cell_info.len() {
+                        let cell = &mut self.cell_info[cell_idx];
+                        if cell.count == 0 {
+                            cell.min_x = x as u16;
+                            cell.max_x = x as u16;
+                            cell.min_y = y as u16;
+                            cell.max_y = y as u16;
+                        } else {
+                            cell.min_x = cell.min_x.min(x as u16);
+                            cell.max_x = cell.max_x.max(x as u16);
+                            cell.min_y = cell.min_y.min(y as u16);
+                            cell.max_y = cell.max_y.max(y as u16);
+                        }
+                        cell.count += 1;
+                        total_motion_pixels += 1;
+                    }
+                }
             }
         }
 

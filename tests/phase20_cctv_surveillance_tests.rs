@@ -188,6 +188,57 @@ fn test_cctv_windows_toast_notification_dispatch() {
 }
 
 #[test]
+fn c128_invalid_buffers_preserve_background_and_valid_motion() {
+    let mut engine = CctvSurveillanceEngine::new();
+    let initial = create_background(31, 29, RgbaColor::new(20, 20, 20, 255));
+    assert!(engine.process_frame(&initial).is_empty());
+    for len in [0, 1, 31 * 29 * 4 - 1, 31 * 29 * 4 + 1, 31 * 29 * 4 + 4] {
+        assert!(engine
+            .process_frame(&RawImage::new(31, 29, vec![255; len]))
+            .is_empty());
+    }
+    let mut moved = initial.clone();
+    moved.draw_rect(3, 5, 7, 9, RgbaColor::new(200, 200, 200, 255));
+    let events = engine.process_frame(&moved);
+    assert_eq!(events.len(), 1);
+    assert_eq!(
+        (
+            events[0].bbox.x,
+            events[0].bbox.y,
+            events[0].bbox.width,
+            events[0].bbox.height
+        ),
+        (3, 5, 7, 9)
+    );
+    assert!(engine.process_frame(&moved).is_empty());
+}
+
+#[test]
+fn c128_row_skip_preserves_alpha_and_zero_threshold_semantics() {
+    let mut engine = CctvSurveillanceEngine::new();
+    let initial = create_background(17, 19, RgbaColor::new(20, 20, 20, 255));
+    assert!(engine.process_frame(&initial).is_empty());
+    let mut alpha = initial.clone();
+    for pixel in alpha.data.as_chunks_mut::<4>().0 {
+        pixel[3] = 0;
+    }
+    assert!(engine.process_frame(&alpha).is_empty());
+    engine.set_motion_threshold(0);
+    let events = engine.process_frame(&alpha);
+    assert_eq!(events.len(), 1);
+    assert_eq!(
+        (
+            events[0].bbox.x,
+            events[0].bbox.y,
+            events[0].bbox.width,
+            events[0].bbox.height
+        ),
+        (0, 0, 17, 19)
+    );
+    assert_eq!(events[0].motion_intensity, 1.0);
+}
+
+#[test]
 fn test_cctv_submillisecond_cpu_latency() {
     let mut engine = CctvSurveillanceEngine::new();
     let bg_color = RgbaColor::new(20, 20, 20, 255);
