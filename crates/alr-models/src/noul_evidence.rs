@@ -1035,6 +1035,170 @@ fn append_binary_formula(
     }
 }
 
+enum GroupedBinaryFormula {
+    Atom(BinaryLiteral),
+    Flat(bool, Vec<BinaryLiteral>),
+    Group(bool, Vec<GroupedBinaryFormula>),
+    Not(Box<GroupedBinaryFormula>),
+}
+
+fn outer_binary_group(text: &str) -> Option<&str> {
+    let inner = text.strip_prefix('(')?.strip_suffix(')')?;
+    let mut depth = 0usize;
+    for ch in inner.chars() {
+        match ch {
+            '(' => depth += 1,
+            ')' => depth = depth.checked_sub(1)?,
+            _ => {}
+        }
+    }
+    (depth == 0).then_some(inner)
+}
+
+/// Only explicit grouping determines mixed operator precedence. At each
+/// level, accept a homogeneous connector; never infer a missing group.
+fn grouped_binary_formula(text: &str, depth: usize) -> Option<GroupedBinaryFormula> {
+    let text = text.trim();
+    if depth > 12
+        || text.is_empty()
+        || text.len() > 4096
+        || !text
+            .chars()
+            .all(|c| c.is_alphanumeric() || c.is_whitespace() || matches!(c, '(' | ')'))
+    {
+        return None;
+    }
+    if !text.contains(['(', ')']) {
+        if let Some((and, literals)) = compound_binary_formula(text) {
+            return Some(GroupedBinaryFormula::Flat(and, literals));
+        }
+        let tokens = tokens_of(text);
+        if tokens
+            .iter()
+            .any(|t| matches!(t.as_str(), "and" | "or" | "e" | "ou"))
+        {
+            return None;
+        }
+        return Some(GroupedBinaryFormula::Atom(BinaryLiteral::from(
+            &binary_clause(&tokens)?,
+        )));
+    }
+    if let Some(inner) = outer_binary_group(text) {
+        return grouped_binary_formula(inner, depth + 1);
+    }
+    let mut nesting = 0usize;
+    let mut previous = 0;
+    let mut splits = Vec::new();
+    let mut connector = None;
+    for (offset, len) in word_spans(text) {
+        for ch in text[previous..offset].chars() {
+            match ch {
+                '(' => nesting += 1,
+                ')' => nesting = nesting.checked_sub(1)?,
+                _ => {}
+            }
+        }
+        previous = offset + len;
+        let word = text[offset..previous].to_ascii_lowercase();
+        if nesting == 0 && matches!(word.as_str(), "and" | "or" | "e" | "ou") {
+            if connector.as_ref().is_some_and(|first| first != &word) {
+                return None;
+            }
+            connector = Some(word);
+            splits.push((offset, previous));
+        }
+    }
+    for ch in text[previous..].chars() {
+        match ch {
+            '(' => nesting += 1,
+            ')' => nesting = nesting.checked_sub(1)?,
+            _ => {}
+        }
+    }
+    if nesting != 0 || splits.len() > 7 {
+        return None;
+    }
+    if let Some(connector) = connector {
+        let mut children = Vec::new();
+        let mut start = 0;
+        for (left, right) in splits {
+            children.push(grouped_binary_formula(&text[start..left], depth + 1)?);
+            start = right;
+        }
+        children.push(grouped_binary_formula(&text[start..], depth + 1)?);
+        return Some(GroupedBinaryFormula::Group(
+            matches!(connector.as_str(), "and" | "e"),
+            children,
+        ));
+    }
+    let (start, len) = *word_spans(text).first()?;
+    if start == 0 && matches!(canonical(&text[..len]).as_str(), "not" | "nao") {
+        let inner = outer_binary_group(text[len..].trim())?;
+        return Some(GroupedBinaryFormula::Not(Box::new(grouped_binary_formula(
+            inner,
+            depth + 1,
+        )?)));
+    }
+    None
+}
+
+/// Distribute OR over AND only within explicit size limits. Exhaustion of
+/// compilation capacity is not a proof. Group negation follows De Morgan.
+fn grouped_binary_cnf(
+    formula: &GroupedBinaryFormula,
+    negate: bool,
+) -> Option<Vec<Vec<BinaryLiteral>>> {
+    const MAX_CLAUSES: usize = 256;
+    const MAX_WIDTH: usize = 64;
+    match formula {
+        GroupedBinaryFormula::Atom(literal) => {
+            let mut literal = literal.clone();
+            literal.value ^= negate;
+            Some(vec![vec![literal]])
+        }
+        GroupedBinaryFormula::Flat(and, literals) => {
+            let mut clauses = Vec::new();
+            append_binary_formula(&mut clauses, *and, literals, negate);
+            Some(clauses)
+        }
+        GroupedBinaryFormula::Not(inner) => grouped_binary_cnf(inner, !negate),
+        GroupedBinaryFormula::Group(and, children) => {
+            let conjunction = *and ^ negate;
+            let mut clauses = if conjunction {
+                Vec::new()
+            } else {
+                vec![vec![]]
+            };
+            for child in children {
+                let next = grouped_binary_cnf(child, negate)?;
+                if conjunction {
+                    if clauses.len() + next.len() > MAX_CLAUSES {
+                        return None;
+                    }
+                    clauses.extend(next);
+                } else {
+                    if clauses.len() * next.len() > MAX_CLAUSES {
+                        return None;
+                    }
+                    let mut distributed = Vec::new();
+                    for left in &clauses {
+                        for right in &next {
+                            if left.len() + right.len() > MAX_WIDTH {
+                                return None;
+                            }
+                            let mut clause = left.clone();
+                            clause.extend(right.iter().cloned());
+                            distributed.push(clause);
+                        }
+                    }
+                    clauses = distributed;
+                }
+            }
+            Some(clauses)
+        }
+    }
+}
+
 fn search_binary_formula(clauses: &[Vec<BinaryLiteral>], budget: &mut usize) -> SatSearch {
     let mut indices = BTreeMap::new();
     let indexed: Vec<Vec<_>> = clauses
@@ -1050,6 +1214,9 @@ fn search_binary_formula(clauses: &[Vec<BinaryLiteral>], budget: &mut usize) -> 
                 .collect()
         })
         .collect();
+    if indices.len() > 256 {
+        return SatSearch::BudgetExhausted;
+    }
     search_residual_cnf(&indexed, vec![None; indices.len()], budget)
 }
 
@@ -1062,19 +1229,25 @@ pub(crate) fn compound_binary_claim_result(
 ) -> Option<BinaryConstraintResult> {
     if !state
         .chars()
-        .all(|c| c.is_alphanumeric() || c.is_whitespace() || matches!(c, '.' | ';'))
+        .all(|c| c.is_alphanumeric() || c.is_whitespace() || matches!(c, '.' | ';' | '(' | ')'))
         || !claim
             .trim()
             .trim_end_matches('.')
             .chars()
-            .all(|c| c.is_alphanumeric() || c.is_whitespace())
+            .all(|c| c.is_alphanumeric() || c.is_whitespace() || matches!(c, '(' | ')'))
         || has_epistemic_uncertainty(claim)
         || has_normative_condition(claim)
         || explicit_state_query_window(claim).is_some()
     {
         return None;
     }
-    let (conjunction, query) = compound_binary_formula(claim)?;
+    let query = grouped_binary_formula(claim.trim().trim_end_matches('.'), 0)?;
+    if matches!(query, GroupedBinaryFormula::Atom(_))
+        && !state.contains(['(', ')'])
+        && !claim.contains(['(', ')'])
+    {
+        return None;
+    }
     let parts: Vec<_> = state
         .trim()
         .trim_end_matches('.')
@@ -1095,19 +1268,30 @@ pub(crate) fn compound_binary_claim_result(
         {
             return None;
         }
-        if let Some((and, literals)) = compound_binary_formula(part) {
-            append_binary_formula(&mut clauses, and, &literals, false);
-        } else {
-            if facts.modality != "asserted" {
-                return None;
-            }
-            let literal = BinaryLiteral::from(&binary_clause(&facts.tokens)?);
-            clauses.push(vec![literal]);
+        let formula = grouped_binary_formula(part, 0)?;
+        if matches!(formula, GroupedBinaryFormula::Atom(_))
+            && !part.contains(['(', ')'])
+            && facts.modality != "asserted"
+        {
+            return None;
         }
+        let Some(compiled) = grouped_binary_cnf(&formula, false) else {
+            return Some(BinaryConstraintResult::Undetermined);
+        };
+        if clauses.len() + compiled.len() > 1024 {
+            return Some(BinaryConstraintResult::Undetermined);
+        }
+        clauses.extend(compiled);
     }
     let mut positive = clauses.clone();
-    append_binary_formula(&mut positive, conjunction, &query, false);
-    append_binary_formula(&mut clauses, conjunction, &query, true);
+    let (Some(yes_cnf), Some(no_cnf)) = (
+        grouped_binary_cnf(&query, false),
+        grouped_binary_cnf(&query, true),
+    ) else {
+        return Some(BinaryConstraintResult::Undetermined);
+    };
+    positive.extend(yes_cnf);
+    clauses.extend(no_cnf);
     let mut budget = 8192;
     let yes = search_binary_formula(&positive, &mut budget);
     let no = search_binary_formula(&clauses, &mut budget);
@@ -3094,6 +3278,89 @@ mod tests {
             emphatic_negation_spans(&tokens_of("not at all active")),
             vec![0..3]
         );
+    }
+
+    #[test]
+    fn grouped_binary_formulas_match_truth_tables_and_reject_ambiguous_scope() {
+        let formulas = [
+            (
+                "(The card is active and valid) or (The terminal is active)",
+                0,
+            ),
+            (
+                "The card is active and (The card is valid or the terminal is active)",
+                1,
+            ),
+            (
+                "not ((The card is active and valid) or (The terminal is active))",
+                2,
+            ),
+            (
+                "not (The card is active) or (The card is valid and the terminal is active)",
+                3,
+            ),
+            ("not (not (The card is active and valid))", 4),
+        ];
+        let atoms = [
+            "The card is active",
+            "The card is valid",
+            "The terminal is active",
+        ];
+        for (source, kind) in formulas {
+            let formula = grouped_binary_formula(source, 0).expect(source);
+            for mask in 0..8usize {
+                let (a, b, c) = (mask & 1 != 0, mask & 2 != 0, mask & 4 != 0);
+                let expected = match kind {
+                    0 => (a && b) || c,
+                    1 => a && (b || c),
+                    2 => !((a && b) || c),
+                    3 => !a || (b && c),
+                    _ => a && b,
+                };
+                for negate in [false, true] {
+                    let mut clauses = grouped_binary_cnf(&formula, negate).unwrap();
+                    for (i, atom) in atoms.iter().enumerate() {
+                        let tokens = tokens_of(atom);
+                        let mut literal = BinaryLiteral::from(&binary_clause(&tokens).unwrap());
+                        literal.value = mask & (1 << i) != 0;
+                        clauses.push(vec![literal]);
+                    }
+                    let actual = search_binary_formula(&clauses, &mut 8192);
+                    assert_eq!(
+                        actual,
+                        if expected ^ negate {
+                            SatSearch::Satisfiable
+                        } else {
+                            SatSearch::Unsatisfiable
+                        },
+                        "{source}, mask={mask}, negate={negate}"
+                    );
+                }
+            }
+        }
+        for malformed in [
+            "(The card is active",
+            "The card is active)",
+            "(The card is active) and (The card is valid) or (The terminal is active)",
+            "not ()",
+            "(The card is active) or",
+            "(The card might be active)",
+            "The card is not active and valid",
+        ] {
+            assert!(
+                grouped_binary_formula(malformed, 0).is_none(),
+                "{malformed}"
+            );
+        }
+        let deep = format!("{}The card is active{}", "(".repeat(14), ")".repeat(14));
+        assert!(grouped_binary_formula(&deep, 0).is_none());
+        let wide = GroupedBinaryFormula::Group(
+            false,
+            (0..9)
+                .map(|_| grouped_binary_formula("The card is active and valid", 0).unwrap())
+                .collect(),
+        );
+        assert!(grouped_binary_cnf(&wide, false).is_none());
     }
 
     #[test]

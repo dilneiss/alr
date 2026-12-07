@@ -3506,6 +3506,29 @@ mod tests {
     }
 
     #[test]
+    fn attribution_grouped_binary_formula_respects_scope() {
+        for (state, claim, polarity, decision) in [
+            ("The card is active. The card is valid.", "(The card is active and valid) or (The terminal is active)", CitationPolarity::Supporting, NoulDecisionState::True),
+            ("The card is active. The card is invalid. The terminal is inactive.", "(The card is active and valid) or (The terminal is active)", CitationPolarity::Contradicting, NoulDecisionState::False),
+            ("The card is active.", "(The card is active and valid) or (The terminal is active)", CitationPolarity::Contextual, NoulDecisionState::Unknown),
+            ("The card is active. The card is invalid.", "not (The card is active and valid)", CitationPolarity::Supporting, NoulDecisionState::True),
+            ("The card is active. The card is valid.", "not (The card is active and valid)", CitationPolarity::Contradicting, NoulDecisionState::False),
+            ("The card is active.", "not (The card is active and valid)", CitationPolarity::Contextual, NoulDecisionState::Unknown),
+            ("not (The card is active or valid).", "The card is active", CitationPolarity::Contradicting, NoulDecisionState::False),
+            ("not (The card is active and valid).", "The card is active", CitationPolarity::Contextual, NoulDecisionState::Unknown),
+            ("(The card is active and valid) or (The terminal is active). The terminal is inactive.", "The card is valid", CitationPolarity::Supporting, NoulDecisionState::True),
+            ("O cartão está ativo. O cartão está inválido.", "não (O cartão está ativo e válido)", CitationPolarity::Supporting, NoulDecisionState::True),
+            ("não (O cartão está ativo ou válido).", "O cartão está válido", CitationPolarity::Contradicting, NoulDecisionState::False),
+            ("The card is active. The card is inactive.", "not (The card is active and valid)", CitationPolarity::Contextual, NoulDecisionState::Unknown),
+        ] {
+            assert_eq!(attribute_record(state, claim).0, polarity, "{state} / {claim}");
+            let out = evaluate_noul_open_world_scoped(state, claim, None, None, None);
+            assert_eq!(out.state, decision, "{state} / {claim}: {out:?}");
+            assert!(!out.action_authorized);
+        }
+    }
+
+    #[test]
     fn attribution_compound_binary_queries_require_complete_proof() {
         for (state, claim, polarity, decision) in [
             ("The card is active.", "The card is active and valid", CitationPolarity::Contextual, NoulDecisionState::Unknown),
