@@ -685,6 +685,47 @@ pub(crate) fn has_ambiguous_binary_negation(sentence: &str) -> bool {
     false
 }
 
+/// A bounded disjunction does not establish either alternative in isolation.
+/// Recognize full binary frames and alternatives sharing a subject/copula;
+/// do not treat arbitrary occurrences of "or" as epistemic uncertainty.
+pub(crate) fn has_binary_disjunction(sentence: &str) -> bool {
+    for (offset, len) in word_spans(sentence) {
+        let connector = &sentence[offset..offset + len];
+        if !matches!(connector.to_ascii_lowercase().as_str(), "or" | "ou") {
+            continue;
+        }
+        let lhs = tokens_of(sentence[..offset].trim());
+        let rhs = tokens_of(sentence[offset + len..].trim());
+        let lhs = if matches!(lhs.first().map(String::as_str), Some("either" | "ou")) {
+            &lhs[1..]
+        } else {
+            &lhs[..]
+        };
+        let Some(frame) = binary_clause(lhs) else {
+            continue;
+        };
+        if (lhs[0] != "the") != connector.eq_ignore_ascii_case("ou") {
+            continue;
+        }
+        if binary_clause(&rhs).is_some() {
+            return true;
+        }
+        let subject_end = 1 + frame.subject.len();
+        let verb_index = subject_end + usize::from(lhs[subject_end] == "nao");
+        let mut expanded = lhs[..subject_end].to_vec();
+        if rhs.first() != Some(&lhs[verb_index])
+            && !(rhs.first().is_some_and(|t| t == "nao") && rhs.get(1) == Some(&lhs[verb_index]))
+        {
+            expanded.push(lhs[verb_index].clone());
+        }
+        expanded.extend(rhs);
+        if binary_clause(&expanded).is_some() {
+            return true;
+        }
+    }
+    false
+}
+
 /// Compare the identity and property of complete assertions in the closed
 /// binary-state inventory, independently of their truth polarity.
 pub(crate) fn binary_state_scope_matches(evidence: &str, claim: &str) -> Option<bool> {
@@ -986,6 +1027,7 @@ fn clause_facts(clause: &str) -> ClauseFacts {
     } else if has_explicit_future_projection(clause)
         || has_epistemic_uncertainty(clause)
         || has_ambiguous_binary_negation(clause)
+        || has_binary_disjunction(clause)
     {
         "hypothetical"
     } else if has_normative_condition(clause) {
@@ -1102,7 +1144,7 @@ fn split_clauses(text: &str) -> Vec<(String, Option<String>)> {
             out.push((sentence, None));
             continue;
         }
-        if has_ambiguous_binary_negation(&sentence) {
+        if has_ambiguous_binary_negation(&sentence) || has_binary_disjunction(&sentence) {
             out.push((sentence, None));
             continue;
         }

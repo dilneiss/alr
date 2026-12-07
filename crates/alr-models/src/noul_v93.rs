@@ -574,7 +574,9 @@ fn split_discourse_clauses(text: &str) -> Vec<(String, Option<String>)> {
             raw_pieces.push((s.to_string(), None));
             continue;
         }
-        if crate::noul_evidence::has_ambiguous_binary_negation(s) {
+        if crate::noul_evidence::has_ambiguous_binary_negation(s)
+            || crate::noul_evidence::has_binary_disjunction(s)
+        {
             raw_pieces.push((s.to_string(), None));
             continue;
         }
@@ -1009,6 +1011,7 @@ fn split_clauses_for_window(
                 || folded.contains(", se "));
         let is_hedged = piece.ends_with('?')
             || crate::noul_evidence::has_ambiguous_binary_negation(&piece)
+            || crate::noul_evidence::has_binary_disjunction(&piece)
             || crate::noul_evidence::has_explicit_future_projection(&piece)
             || crate::noul_evidence::has_epistemic_uncertainty(&piece)
             || HEDGED_MARKERS

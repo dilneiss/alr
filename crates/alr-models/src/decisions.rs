@@ -3506,6 +3506,81 @@ mod tests {
     }
 
     #[test]
+    fn attribution_binary_disjunction_does_not_assert_either_member() {
+        for (state, claim, polarity, decision) in [
+            (
+                "The card is active or valid.",
+                "The card is active",
+                CitationPolarity::Contextual,
+                NoulDecisionState::Unknown,
+            ),
+            (
+                "The card is active or valid.",
+                "The card is valid",
+                CitationPolarity::Contextual,
+                NoulDecisionState::Unknown,
+            ),
+            (
+                "The card is active or the terminal is active.",
+                "The terminal is active",
+                CitationPolarity::Contextual,
+                NoulDecisionState::Unknown,
+            ),
+            (
+                "Either the card is active or the terminal is active.",
+                "The card is active",
+                CitationPolarity::Contextual,
+                NoulDecisionState::Unknown,
+            ),
+            (
+                "The card is active or not valid.",
+                "The card is valid",
+                CitationPolarity::Contextual,
+                NoulDecisionState::Unknown,
+            ),
+            (
+                "O cartão está ativo ou válido.",
+                "O cartão está válido",
+                CitationPolarity::Contextual,
+                NoulDecisionState::Unknown,
+            ),
+            (
+                "O cartão está ativo ou o terminal está ativo.",
+                "O terminal está ativo",
+                CitationPolarity::Contextual,
+                NoulDecisionState::Unknown,
+            ),
+            (
+                "The card is active. The card is active or valid.",
+                "The card is active",
+                CitationPolarity::Supporting,
+                NoulDecisionState::True,
+            ),
+            (
+                "The card is not valid. The card is active or valid.",
+                "The card is valid",
+                CitationPolarity::Contradicting,
+                NoulDecisionState::False,
+            ),
+            (
+                "The card is active and valid.",
+                "The card is valid",
+                CitationPolarity::Supporting,
+                NoulDecisionState::True,
+            ),
+        ] {
+            assert_eq!(
+                attribute_record(state, claim).0,
+                polarity,
+                "{state} / {claim}"
+            );
+            let out = evaluate_noul_open_world_scoped(state, claim, None, None, None);
+            assert_eq!(out.state, decision, "{state} / {claim}: {out:?}");
+            assert!(!out.action_authorized);
+        }
+    }
+
+    #[test]
     fn attribution_ambiguous_shared_negation_abstains() {
         for (state, claim, polarity, decision) in [
             (
