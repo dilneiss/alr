@@ -56,10 +56,25 @@ def run(binary):
                     if not 0<r['batch_p50_ns']<=r['batch_p95_ns']<=r['batch_p99_ns']<=r['elapsed_ns'] or not math.isclose(r['throughput_per_second'],60e9/r['elapsed_ns'],rel_tol=1e-12):
                         raise ValueError('benchmark timing mismatch')
                     cases+=1
+                    profiled=replay(args+['--profile-batch',mode,'4','4']+suffix,payload)
+                    if len(profiled)!=1 or profiled[0]['exact_predictions']!=60 or len(profiled[0]['samples'])!=20:
+                        raise ValueError('profile output inventory mismatch')
+                    for i,sample in enumerate(profiled[0]['samples']):
+                        n=4 if i%2==0 else 2
+                        if sample['rows']!=n or sample['active_workers']!=n or sample['worker_compute_max_ns']>sample['total_ns']:
+                            raise ValueError('profile chunk mismatch')
+                        phases=('validate_ns','cache_count_ns','cache_prepare_ns','dispatch_ns','collect_ns','assemble_ns')
+                        if sum(sample[k] for k in phases)>sample['total_ns']:
+                            raise ValueError('profile phase mismatch')
+                        # First chunk repeats aa, aa aa, and aaa; second repeats aa and ação.
+                        expected_entries=3 if i%2==0 else 2
+                        if sample['cache_entries']!=(expected_entries if mode=='shared' else 0):
+                            raise ValueError('profile cache admission mismatch')
+                    cases+=1
                 invalid=subprocess.run(args+['--batch-shared','4']+suffix,input=json.dumps([pairs[0],dict(premise='',hypothesis='')])+'\n',text=True,encoding='utf8',capture_output=True,timeout=30)
                 if invalid.returncode==0 or invalid.stdout.strip():raise ValueError('invalid frame emitted results')
                 cases+=1
-    if cases!=30:raise ValueError('incomplete synthetic test inventory')
+    if cases!=42:raise ValueError('incomplete synthetic test inventory')
     print(f'OK: {cases} synthetic batch CLI checks across both widths and all profiles')
 
 

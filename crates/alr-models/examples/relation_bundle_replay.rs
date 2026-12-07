@@ -243,6 +243,55 @@ fn batch_benchmark(
     )
 }
 
+fn profile_batches(
+    model: RelationBundle,
+    rows: &[Row],
+    mode: &str,
+    size: usize,
+    workers: usize,
+    load_ns: u128,
+) -> anyhow::Result<serde_json::Value> {
+    anyhow::ensure!(
+        !rows.is_empty() && (1..=MAX_BATCH_ROWS).contains(&size),
+        "profile batch limits"
+    );
+    anyhow::ensure!(
+        (1..=MAX_BATCH_WORKERS).contains(&workers),
+        "profile worker limits"
+    );
+    let model = Arc::new(model);
+    let pairs = rows
+        .iter()
+        .map(|r| (r.premise.as_str(), r.hypothesis.as_str()))
+        .collect::<Vec<_>>();
+    let expected = pairs
+        .iter()
+        .map(|&(a, b)| model.predict(a, b))
+        .collect::<Result<Vec<_>, _>>()?;
+    let mut pool = match mode {
+        "pool" => RelationBatchPool::new(Arc::clone(&model), workers)?,
+        "shared" => RelationBatchPool::new_with_shared_features(Arc::clone(&model), workers)?,
+        _ => anyhow::bail!("profile mode must be pool or shared"),
+    };
+    let mut output = Vec::new();
+    let mut samples = Vec::new();
+    for pass in 0..=10 {
+        for (chunk, reference) in pairs.chunks(size).zip(expected.chunks(size)) {
+            let metrics = pool.predict_batch_profiled_into(chunk, &mut output)?;
+            anyhow::ensure!(
+                std::hint::black_box(&output) == reference,
+                "profile prediction mismatch"
+            );
+            if pass > 0 {
+                samples.push(metrics);
+            }
+        }
+    }
+    Ok(
+        serde_json::json!({"mode":mode,"batch_size":size,"workers":workers,"rows":rows.len(),"exact_predictions":rows.len()*10,"load_ns":load_ns,"samples":samples}),
+    )
+}
+
 fn main() -> anyhow::Result<()> {
     let mut args: Vec<_> = std::env::args().collect();
     let profile = if args.len() >= 5 && args[args.len() - 2] == "--profile" {
@@ -256,8 +305,8 @@ fn main() -> anyhow::Result<()> {
         args.len() == 3
             || (args.len() == 4 && matches!(args[3].as_str(), "--bench" | "--vocab-storage" | "--batch"))
             || (args.len() == 5 && matches!(args[3].as_str(), "--bench-threads" | "--batch-threads" | "--batch-pool" | "--batch-shared"))
-            || (args.len() == 7 && args[3]=="--bench-batch"),
-        "usage: relation_bundle_replay BUNDLE SHA [--bench | --bench-threads N | --vocab-storage | --batch | --batch-threads N | --batch-pool N | --batch-shared N | --bench-batch MODE SIZE WORKERS] [--profile compact|short-hash|performance]"
+            || (args.len() == 7 && matches!(args[3].as_str(),"--bench-batch"|"--profile-batch")),
+        "usage: relation_bundle_replay BUNDLE SHA [--bench | --bench-threads N | --vocab-storage | --batch | --batch-threads N | --batch-pool N | --batch-shared N | --bench-batch MODE SIZE WORKERS | --profile-batch MODE SIZE WORKERS] [--profile compact|short-hash|performance]"
     );
     let workers = if args.len() == 5 {
         let n: usize = args[4].parse()?;
@@ -316,6 +365,22 @@ fn main() -> anyhow::Result<()> {
             )?;
             writeln!(output)?;
         }
+    }
+    if args.get(3).is_some_and(|s| s == "--profile-batch") {
+        serde_json::to_writer(
+            &mut output,
+            &profile_batches(
+                model,
+                &rows,
+                &args[4],
+                args[5].parse()?,
+                args[6].parse()?,
+                load_ns,
+            )?,
+        )?;
+        writeln!(output)?;
+        output.flush()?;
+        return Ok(());
     }
     if args.get(3).is_some_and(|s| s == "--bench-batch") {
         serde_json::to_writer(

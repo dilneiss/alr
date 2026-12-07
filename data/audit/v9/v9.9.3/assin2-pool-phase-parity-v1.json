@@ -1,0 +1,1218 @@
+{
+  "arena_report_sha256": "13137c1f0019d052d68413f7a278ff77006a71673bb251776f1323b697c1c255",
+  "batch_sizes": [
+    1,
+    64,
+    256
+  ],
+  "binary_sha256": "e2d503d53688364e873ac1bd2716fc0b08883caa1e6ea2c3206c3843e08f3af3",
+  "cache_payload_limit_bytes": 1048576,
+  "cache_text_limit_bytes": 2048,
+  "debug_replay": true,
+  "decision_comparisons": 81810,
+  "development_only": true,
+  "formal_qualification": false,
+  "mode": "shared-batch-features",
+  "parallel_report_sha256": "f8fce1196e15cc15fd2ff40befa1594bfc71ef35fff2b127fded6af81f8604ad",
+  "prior_report_sha256": "883e2be0fe317055adabbe9b6cd7892aa3f51f9313e53262d50d805f6977a88a",
+  "probability_comparisons": 163620,
+  "profiles": [
+    "compact",
+    "short-hash",
+    "performance"
+  ],
+  "promotion_eligible": false,
+  "reference_sha256": "c50549babda2089cfa2e4309e417615bd0870e6872fa21481a5f6dd0bf7660e2",
+  "rejected_controls": 78,
+  "reused_validation": true,
+  "runtime_artifact": false,
+  "schema": 1,
+  "script_sha256": "9c98f771ffdc4ff1bb6bfd53995502d5f4d998be690d1bbb74530b186a97fe88",
+  "variants": {
+    "int16": {
+      "bundle_sha256": "a9dbc8347f19ac8c995d3c61deda6cef675fb70233446d0eb90b487b1a4ad739",
+      "rejected_controls": {
+        "compact": [
+          "empty",
+          "invalid_second",
+          "malformed_json",
+          "not_an_array",
+          "oversized_frame",
+          "oversized_text",
+          "too_many",
+          "total_text_budget",
+          "unknown_field",
+          "unsupported_unicode",
+          "workers_-1",
+          "workers_0",
+          "workers_17"
+        ],
+        "performance": [
+          "empty",
+          "invalid_second",
+          "malformed_json",
+          "not_an_array",
+          "oversized_frame",
+          "oversized_text",
+          "too_many",
+          "total_text_budget",
+          "unknown_field",
+          "unsupported_unicode",
+          "workers_-1",
+          "workers_0",
+          "workers_17"
+        ],
+        "short-hash": [
+          "empty",
+          "invalid_second",
+          "malformed_json",
+          "not_an_array",
+          "oversized_frame",
+          "oversized_text",
+          "too_many",
+          "total_text_budget",
+          "unknown_field",
+          "unsupported_unicode",
+          "workers_-1",
+          "workers_0",
+          "workers_17"
+        ]
+      },
+      "roles": {
+        "calibration": {
+          "compact": {
+            "metrics": {
+              "accepted": 558,
+              "affirm_precision": 0.9491525423728814,
+              "correct_accepted": 511,
+              "correct_resolution": 0.5295336787564767,
+              "coverage": 0.5782383419689119,
+              "entailment_recall": 0.3514644351464435,
+              "false_affirm": 9,
+              "false_affirm_rate": 0.018480492813141684,
+              "false_negative": 38,
+              "negative_precision": 0.9002624671916011,
+              "rows": 965,
+              "selective_accuracy": 0.9157706093189965,
+              "true_affirm": 168,
+              "true_negative": 343
+            },
+            "runs": {
+              "1": {
+                "1": {
+                  "changed_decisions": 0,
+                  "frames": 965,
+                  "max_frame_rows": 1,
+                  "max_probability_error": 0.0,
+                  "rows": 965
+                },
+                "16": {
+                  "changed_decisions": 0,
+                  "frames": 965,
+                  "max_frame_rows": 1,
+                  "max_probability_error": 0.0,
+                  "rows": 965
+                },
+                "4": {
+                  "changed_decisions": 0,
+                  "frames": 965,
+                  "max_frame_rows": 1,
+                  "max_probability_error": 0.0,
+                  "rows": 965
+                }
+              },
+              "256": {
+                "1": {
+                  "changed_decisions": 0,
+                  "frames": 4,
+                  "max_frame_rows": 256,
+                  "max_probability_error": 0.0,
+                  "rows": 965
+                },
+                "16": {
+                  "changed_decisions": 0,
+                  "frames": 4,
+                  "max_frame_rows": 256,
+                  "max_probability_error": 0.0,
+                  "rows": 965
+                },
+                "4": {
+                  "changed_decisions": 0,
+                  "frames": 4,
+                  "max_frame_rows": 256,
+                  "max_probability_error": 0.0,
+                  "rows": 965
+                }
+              },
+              "64": {
+                "1": {
+                  "changed_decisions": 0,
+                  "frames": 16,
+                  "max_frame_rows": 64,
+                  "max_probability_error": 0.0,
+                  "rows": 965
+                },
+                "16": {
+                  "changed_decisions": 0,
+                  "frames": 16,
+                  "max_frame_rows": 64,
+                  "max_probability_error": 0.0,
+                  "rows": 965
+                },
+                "4": {
+                  "changed_decisions": 0,
+                  "frames": 16,
+                  "max_frame_rows": 64,
+                  "max_probability_error": 0.0,
+                  "rows": 965
+                }
+              }
+            }
+          },
+          "performance": {
+            "metrics": {
+              "accepted": 558,
+              "affirm_precision": 0.9491525423728814,
+              "correct_accepted": 511,
+              "correct_resolution": 0.5295336787564767,
+              "coverage": 0.5782383419689119,
+              "entailment_recall": 0.3514644351464435,
+              "false_affirm": 9,
+              "false_affirm_rate": 0.018480492813141684,
+              "false_negative": 38,
+              "negative_precision": 0.9002624671916011,
+              "rows": 965,
+              "selective_accuracy": 0.9157706093189965,
+              "true_affirm": 168,
+              "true_negative": 343
+            },
+            "runs": {
+              "1": {
+                "1": {
+                  "changed_decisions": 0,
+                  "frames": 965,
+                  "max_frame_rows": 1,
+                  "max_probability_error": 0.0,
+                  "rows": 965
+                },
+                "16": {
+                  "changed_decisions": 0,
+                  "frames": 965,
+                  "max_frame_rows": 1,
+                  "max_probability_error": 0.0,
+                  "rows": 965
+                },
+                "4": {
+                  "changed_decisions": 0,
+                  "frames": 965,
+                  "max_frame_rows": 1,
+                  "max_probability_error": 0.0,
+                  "rows": 965
+                }
+              },
+              "256": {
+                "1": {
+                  "changed_decisions": 0,
+                  "frames": 4,
+                  "max_frame_rows": 256,
+                  "max_probability_error": 0.0,
+                  "rows": 965
+                },
+                "16": {
+                  "changed_decisions": 0,
+                  "frames": 4,
+                  "max_frame_rows": 256,
+                  "max_probability_error": 0.0,
+                  "rows": 965
+                },
+                "4": {
+                  "changed_decisions": 0,
+                  "frames": 4,
+                  "max_frame_rows": 256,
+                  "max_probability_error": 0.0,
+                  "rows": 965
+                }
+              },
+              "64": {
+                "1": {
+                  "changed_decisions": 0,
+                  "frames": 16,
+                  "max_frame_rows": 64,
+                  "max_probability_error": 0.0,
+                  "rows": 965
+                },
+                "16": {
+                  "changed_decisions": 0,
+                  "frames": 16,
+                  "max_frame_rows": 64,
+                  "max_probability_error": 0.0,
+                  "rows": 965
+                },
+                "4": {
+                  "changed_decisions": 0,
+                  "frames": 16,
+                  "max_frame_rows": 64,
+                  "max_probability_error": 0.0,
+                  "rows": 965
+                }
+              }
+            }
+          },
+          "short-hash": {
+            "metrics": {
+              "accepted": 558,
+              "affirm_precision": 0.9491525423728814,
+              "correct_accepted": 511,
+              "correct_resolution": 0.5295336787564767,
+              "coverage": 0.5782383419689119,
+              "entailment_recall": 0.3514644351464435,
+              "false_affirm": 9,
+              "false_affirm_rate": 0.018480492813141684,
+              "false_negative": 38,
+              "negative_precision": 0.9002624671916011,
+              "rows": 965,
+              "selective_accuracy": 0.9157706093189965,
+              "true_affirm": 168,
+              "true_negative": 343
+            },
+            "runs": {
+              "1": {
+                "1": {
+                  "changed_decisions": 0,
+                  "frames": 965,
+                  "max_frame_rows": 1,
+                  "max_probability_error": 0.0,
+                  "rows": 965
+                },
+                "16": {
+                  "changed_decisions": 0,
+                  "frames": 965,
+                  "max_frame_rows": 1,
+                  "max_probability_error": 0.0,
+                  "rows": 965
+                },
+                "4": {
+                  "changed_decisions": 0,
+                  "frames": 965,
+                  "max_frame_rows": 1,
+                  "max_probability_error": 0.0,
+                  "rows": 965
+                }
+              },
+              "256": {
+                "1": {
+                  "changed_decisions": 0,
+                  "frames": 4,
+                  "max_frame_rows": 256,
+                  "max_probability_error": 0.0,
+                  "rows": 965
+                },
+                "16": {
+                  "changed_decisions": 0,
+                  "frames": 4,
+                  "max_frame_rows": 256,
+                  "max_probability_error": 0.0,
+                  "rows": 965
+                },
+                "4": {
+                  "changed_decisions": 0,
+                  "frames": 4,
+                  "max_frame_rows": 256,
+                  "max_probability_error": 0.0,
+                  "rows": 965
+                }
+              },
+              "64": {
+                "1": {
+                  "changed_decisions": 0,
+                  "frames": 16,
+                  "max_frame_rows": 64,
+                  "max_probability_error": 0.0,
+                  "rows": 965
+                },
+                "16": {
+                  "changed_decisions": 0,
+                  "frames": 16,
+                  "max_frame_rows": 64,
+                  "max_probability_error": 0.0,
+                  "rows": 965
+                },
+                "4": {
+                  "changed_decisions": 0,
+                  "frames": 16,
+                  "max_frame_rows": 64,
+                  "max_probability_error": 0.0,
+                  "rows": 965
+                }
+              }
+            }
+          }
+        },
+        "validation": {
+          "compact": {
+            "metrics": {
+              "accepted": 326,
+              "affirm_precision": 0.9489795918367347,
+              "correct_accepted": 304,
+              "correct_resolution": 0.5527272727272727,
+              "coverage": 0.5927272727272728,
+              "entailment_recall": 0.34065934065934067,
+              "false_affirm": 5,
+              "false_affirm_rate": 0.018050541516245487,
+              "false_negative": 17,
+              "negative_precision": 0.9254385964912281,
+              "rows": 550,
+              "selective_accuracy": 0.9325153374233128,
+              "true_affirm": 93,
+              "true_negative": 211
+            },
+            "runs": {
+              "1": {
+                "1": {
+                  "changed_decisions": 0,
+                  "frames": 550,
+                  "max_frame_rows": 1,
+                  "max_probability_error": 0.0,
+                  "rows": 550
+                },
+                "16": {
+                  "changed_decisions": 0,
+                  "frames": 550,
+                  "max_frame_rows": 1,
+                  "max_probability_error": 0.0,
+                  "rows": 550
+                },
+                "4": {
+                  "changed_decisions": 0,
+                  "frames": 550,
+                  "max_frame_rows": 1,
+                  "max_probability_error": 0.0,
+                  "rows": 550
+                }
+              },
+              "256": {
+                "1": {
+                  "changed_decisions": 0,
+                  "frames": 3,
+                  "max_frame_rows": 256,
+                  "max_probability_error": 0.0,
+                  "rows": 550
+                },
+                "16": {
+                  "changed_decisions": 0,
+                  "frames": 3,
+                  "max_frame_rows": 256,
+                  "max_probability_error": 0.0,
+                  "rows": 550
+                },
+                "4": {
+                  "changed_decisions": 0,
+                  "frames": 3,
+                  "max_frame_rows": 256,
+                  "max_probability_error": 0.0,
+                  "rows": 550
+                }
+              },
+              "64": {
+                "1": {
+                  "changed_decisions": 0,
+                  "frames": 9,
+                  "max_frame_rows": 64,
+                  "max_probability_error": 0.0,
+                  "rows": 550
+                },
+                "16": {
+                  "changed_decisions": 0,
+                  "frames": 9,
+                  "max_frame_rows": 64,
+                  "max_probability_error": 0.0,
+                  "rows": 550
+                },
+                "4": {
+                  "changed_decisions": 0,
+                  "frames": 9,
+                  "max_frame_rows": 64,
+                  "max_probability_error": 0.0,
+                  "rows": 550
+                }
+              }
+            }
+          },
+          "performance": {
+            "metrics": {
+              "accepted": 326,
+              "affirm_precision": 0.9489795918367347,
+              "correct_accepted": 304,
+              "correct_resolution": 0.5527272727272727,
+              "coverage": 0.5927272727272728,
+              "entailment_recall": 0.34065934065934067,
+              "false_affirm": 5,
+              "false_affirm_rate": 0.018050541516245487,
+              "false_negative": 17,
+              "negative_precision": 0.9254385964912281,
+              "rows": 550,
+              "selective_accuracy": 0.9325153374233128,
+              "true_affirm": 93,
+              "true_negative": 211
+            },
+            "runs": {
+              "1": {
+                "1": {
+                  "changed_decisions": 0,
+                  "frames": 550,
+                  "max_frame_rows": 1,
+                  "max_probability_error": 0.0,
+                  "rows": 550
+                },
+                "16": {
+                  "changed_decisions": 0,
+                  "frames": 550,
+                  "max_frame_rows": 1,
+                  "max_probability_error": 0.0,
+                  "rows": 550
+                },
+                "4": {
+                  "changed_decisions": 0,
+                  "frames": 550,
+                  "max_frame_rows": 1,
+                  "max_probability_error": 0.0,
+                  "rows": 550
+                }
+              },
+              "256": {
+                "1": {
+                  "changed_decisions": 0,
+                  "frames": 3,
+                  "max_frame_rows": 256,
+                  "max_probability_error": 0.0,
+                  "rows": 550
+                },
+                "16": {
+                  "changed_decisions": 0,
+                  "frames": 3,
+                  "max_frame_rows": 256,
+                  "max_probability_error": 0.0,
+                  "rows": 550
+                },
+                "4": {
+                  "changed_decisions": 0,
+                  "frames": 3,
+                  "max_frame_rows": 256,
+                  "max_probability_error": 0.0,
+                  "rows": 550
+                }
+              },
+              "64": {
+                "1": {
+                  "changed_decisions": 0,
+                  "frames": 9,
+                  "max_frame_rows": 64,
+                  "max_probability_error": 0.0,
+                  "rows": 550
+                },
+                "16": {
+                  "changed_decisions": 0,
+                  "frames": 9,
+                  "max_frame_rows": 64,
+                  "max_probability_error": 0.0,
+                  "rows": 550
+                },
+                "4": {
+                  "changed_decisions": 0,
+                  "frames": 9,
+                  "max_frame_rows": 64,
+                  "max_probability_error": 0.0,
+                  "rows": 550
+                }
+              }
+            }
+          },
+          "short-hash": {
+            "metrics": {
+              "accepted": 326,
+              "affirm_precision": 0.9489795918367347,
+              "correct_accepted": 304,
+              "correct_resolution": 0.5527272727272727,
+              "coverage": 0.5927272727272728,
+              "entailment_recall": 0.34065934065934067,
+              "false_affirm": 5,
+              "false_affirm_rate": 0.018050541516245487,
+              "false_negative": 17,
+              "negative_precision": 0.9254385964912281,
+              "rows": 550,
+              "selective_accuracy": 0.9325153374233128,
+              "true_affirm": 93,
+              "true_negative": 211
+            },
+            "runs": {
+              "1": {
+                "1": {
+                  "changed_decisions": 0,
+                  "frames": 550,
+                  "max_frame_rows": 1,
+                  "max_probability_error": 0.0,
+                  "rows": 550
+                },
+                "16": {
+                  "changed_decisions": 0,
+                  "frames": 550,
+                  "max_frame_rows": 1,
+                  "max_probability_error": 0.0,
+                  "rows": 550
+                },
+                "4": {
+                  "changed_decisions": 0,
+                  "frames": 550,
+                  "max_frame_rows": 1,
+                  "max_probability_error": 0.0,
+                  "rows": 550
+                }
+              },
+              "256": {
+                "1": {
+                  "changed_decisions": 0,
+                  "frames": 3,
+                  "max_frame_rows": 256,
+                  "max_probability_error": 0.0,
+                  "rows": 550
+                },
+                "16": {
+                  "changed_decisions": 0,
+                  "frames": 3,
+                  "max_frame_rows": 256,
+                  "max_probability_error": 0.0,
+                  "rows": 550
+                },
+                "4": {
+                  "changed_decisions": 0,
+                  "frames": 3,
+                  "max_frame_rows": 256,
+                  "max_probability_error": 0.0,
+                  "rows": 550
+                }
+              },
+              "64": {
+                "1": {
+                  "changed_decisions": 0,
+                  "frames": 9,
+                  "max_frame_rows": 64,
+                  "max_probability_error": 0.0,
+                  "rows": 550
+                },
+                "16": {
+                  "changed_decisions": 0,
+                  "frames": 9,
+                  "max_frame_rows": 64,
+                  "max_probability_error": 0.0,
+                  "rows": 550
+                },
+                "4": {
+                  "changed_decisions": 0,
+                  "frames": 9,
+                  "max_frame_rows": 64,
+                  "max_probability_error": 0.0,
+                  "rows": 550
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "int8": {
+      "bundle_sha256": "f6aea307902a178296d0d6af67c711785a37c63886e98bfbde97660d5cb02088",
+      "rejected_controls": {
+        "compact": [
+          "empty",
+          "invalid_second",
+          "malformed_json",
+          "not_an_array",
+          "oversized_frame",
+          "oversized_text",
+          "too_many",
+          "total_text_budget",
+          "unknown_field",
+          "unsupported_unicode",
+          "workers_-1",
+          "workers_0",
+          "workers_17"
+        ],
+        "performance": [
+          "empty",
+          "invalid_second",
+          "malformed_json",
+          "not_an_array",
+          "oversized_frame",
+          "oversized_text",
+          "too_many",
+          "total_text_budget",
+          "unknown_field",
+          "unsupported_unicode",
+          "workers_-1",
+          "workers_0",
+          "workers_17"
+        ],
+        "short-hash": [
+          "empty",
+          "invalid_second",
+          "malformed_json",
+          "not_an_array",
+          "oversized_frame",
+          "oversized_text",
+          "too_many",
+          "total_text_budget",
+          "unknown_field",
+          "unsupported_unicode",
+          "workers_-1",
+          "workers_0",
+          "workers_17"
+        ]
+      },
+      "roles": {
+        "calibration": {
+          "compact": {
+            "metrics": {
+              "accepted": 560,
+              "affirm_precision": 0.949438202247191,
+              "correct_accepted": 513,
+              "correct_resolution": 0.5316062176165803,
+              "coverage": 0.5803108808290155,
+              "entailment_recall": 0.35355648535564854,
+              "false_affirm": 9,
+              "false_affirm_rate": 0.018480492813141684,
+              "false_negative": 38,
+              "negative_precision": 0.900523560209424,
+              "rows": 965,
+              "selective_accuracy": 0.9160714285714285,
+              "true_affirm": 169,
+              "true_negative": 344
+            },
+            "runs": {
+              "1": {
+                "1": {
+                  "changed_decisions": 0,
+                  "frames": 965,
+                  "max_frame_rows": 1,
+                  "max_probability_error": 0.0,
+                  "rows": 965
+                },
+                "16": {
+                  "changed_decisions": 0,
+                  "frames": 965,
+                  "max_frame_rows": 1,
+                  "max_probability_error": 0.0,
+                  "rows": 965
+                },
+                "4": {
+                  "changed_decisions": 0,
+                  "frames": 965,
+                  "max_frame_rows": 1,
+                  "max_probability_error": 0.0,
+                  "rows": 965
+                }
+              },
+              "256": {
+                "1": {
+                  "changed_decisions": 0,
+                  "frames": 4,
+                  "max_frame_rows": 256,
+                  "max_probability_error": 0.0,
+                  "rows": 965
+                },
+                "16": {
+                  "changed_decisions": 0,
+                  "frames": 4,
+                  "max_frame_rows": 256,
+                  "max_probability_error": 0.0,
+                  "rows": 965
+                },
+                "4": {
+                  "changed_decisions": 0,
+                  "frames": 4,
+                  "max_frame_rows": 256,
+                  "max_probability_error": 0.0,
+                  "rows": 965
+                }
+              },
+              "64": {
+                "1": {
+                  "changed_decisions": 0,
+                  "frames": 16,
+                  "max_frame_rows": 64,
+                  "max_probability_error": 0.0,
+                  "rows": 965
+                },
+                "16": {
+                  "changed_decisions": 0,
+                  "frames": 16,
+                  "max_frame_rows": 64,
+                  "max_probability_error": 0.0,
+                  "rows": 965
+                },
+                "4": {
+                  "changed_decisions": 0,
+                  "frames": 16,
+                  "max_frame_rows": 64,
+                  "max_probability_error": 0.0,
+                  "rows": 965
+                }
+              }
+            }
+          },
+          "performance": {
+            "metrics": {
+              "accepted": 560,
+              "affirm_precision": 0.949438202247191,
+              "correct_accepted": 513,
+              "correct_resolution": 0.5316062176165803,
+              "coverage": 0.5803108808290155,
+              "entailment_recall": 0.35355648535564854,
+              "false_affirm": 9,
+              "false_affirm_rate": 0.018480492813141684,
+              "false_negative": 38,
+              "negative_precision": 0.900523560209424,
+              "rows": 965,
+              "selective_accuracy": 0.9160714285714285,
+              "true_affirm": 169,
+              "true_negative": 344
+            },
+            "runs": {
+              "1": {
+                "1": {
+                  "changed_decisions": 0,
+                  "frames": 965,
+                  "max_frame_rows": 1,
+                  "max_probability_error": 0.0,
+                  "rows": 965
+                },
+                "16": {
+                  "changed_decisions": 0,
+                  "frames": 965,
+                  "max_frame_rows": 1,
+                  "max_probability_error": 0.0,
+                  "rows": 965
+                },
+                "4": {
+                  "changed_decisions": 0,
+                  "frames": 965,
+                  "max_frame_rows": 1,
+                  "max_probability_error": 0.0,
+                  "rows": 965
+                }
+              },
+              "256": {
+                "1": {
+                  "changed_decisions": 0,
+                  "frames": 4,
+                  "max_frame_rows": 256,
+                  "max_probability_error": 0.0,
+                  "rows": 965
+                },
+                "16": {
+                  "changed_decisions": 0,
+                  "frames": 4,
+                  "max_frame_rows": 256,
+                  "max_probability_error": 0.0,
+                  "rows": 965
+                },
+                "4": {
+                  "changed_decisions": 0,
+                  "frames": 4,
+                  "max_frame_rows": 256,
+                  "max_probability_error": 0.0,
+                  "rows": 965
+                }
+              },
+              "64": {
+                "1": {
+                  "changed_decisions": 0,
+                  "frames": 16,
+                  "max_frame_rows": 64,
+                  "max_probability_error": 0.0,
+                  "rows": 965
+                },
+                "16": {
+                  "changed_decisions": 0,
+                  "frames": 16,
+                  "max_frame_rows": 64,
+                  "max_probability_error": 0.0,
+                  "rows": 965
+                },
+                "4": {
+                  "changed_decisions": 0,
+                  "frames": 16,
+                  "max_frame_rows": 64,
+                  "max_probability_error": 0.0,
+                  "rows": 965
+                }
+              }
+            }
+          },
+          "short-hash": {
+            "metrics": {
+              "accepted": 560,
+              "affirm_precision": 0.949438202247191,
+              "correct_accepted": 513,
+              "correct_resolution": 0.5316062176165803,
+              "coverage": 0.5803108808290155,
+              "entailment_recall": 0.35355648535564854,
+              "false_affirm": 9,
+              "false_affirm_rate": 0.018480492813141684,
+              "false_negative": 38,
+              "negative_precision": 0.900523560209424,
+              "rows": 965,
+              "selective_accuracy": 0.9160714285714285,
+              "true_affirm": 169,
+              "true_negative": 344
+            },
+            "runs": {
+              "1": {
+                "1": {
+                  "changed_decisions": 0,
+                  "frames": 965,
+                  "max_frame_rows": 1,
+                  "max_probability_error": 0.0,
+                  "rows": 965
+                },
+                "16": {
+                  "changed_decisions": 0,
+                  "frames": 965,
+                  "max_frame_rows": 1,
+                  "max_probability_error": 0.0,
+                  "rows": 965
+                },
+                "4": {
+                  "changed_decisions": 0,
+                  "frames": 965,
+                  "max_frame_rows": 1,
+                  "max_probability_error": 0.0,
+                  "rows": 965
+                }
+              },
+              "256": {
+                "1": {
+                  "changed_decisions": 0,
+                  "frames": 4,
+                  "max_frame_rows": 256,
+                  "max_probability_error": 0.0,
+                  "rows": 965
+                },
+                "16": {
+                  "changed_decisions": 0,
+                  "frames": 4,
+                  "max_frame_rows": 256,
+                  "max_probability_error": 0.0,
+                  "rows": 965
+                },
+                "4": {
+                  "changed_decisions": 0,
+                  "frames": 4,
+                  "max_frame_rows": 256,
+                  "max_probability_error": 0.0,
+                  "rows": 965
+                }
+              },
+              "64": {
+                "1": {
+                  "changed_decisions": 0,
+                  "frames": 16,
+                  "max_frame_rows": 64,
+                  "max_probability_error": 0.0,
+                  "rows": 965
+                },
+                "16": {
+                  "changed_decisions": 0,
+                  "frames": 16,
+                  "max_frame_rows": 64,
+                  "max_probability_error": 0.0,
+                  "rows": 965
+                },
+                "4": {
+                  "changed_decisions": 0,
+                  "frames": 16,
+                  "max_frame_rows": 64,
+                  "max_probability_error": 0.0,
+                  "rows": 965
+                }
+              }
+            }
+          }
+        },
+        "validation": {
+          "compact": {
+            "metrics": {
+              "accepted": 326,
+              "affirm_precision": 0.9489795918367347,
+              "correct_accepted": 304,
+              "correct_resolution": 0.5527272727272727,
+              "coverage": 0.5927272727272728,
+              "entailment_recall": 0.34065934065934067,
+              "false_affirm": 5,
+              "false_affirm_rate": 0.018050541516245487,
+              "false_negative": 17,
+              "negative_precision": 0.9254385964912281,
+              "rows": 550,
+              "selective_accuracy": 0.9325153374233128,
+              "true_affirm": 93,
+              "true_negative": 211
+            },
+            "runs": {
+              "1": {
+                "1": {
+                  "changed_decisions": 0,
+                  "frames": 550,
+                  "max_frame_rows": 1,
+                  "max_probability_error": 0.0,
+                  "rows": 550
+                },
+                "16": {
+                  "changed_decisions": 0,
+                  "frames": 550,
+                  "max_frame_rows": 1,
+                  "max_probability_error": 0.0,
+                  "rows": 550
+                },
+                "4": {
+                  "changed_decisions": 0,
+                  "frames": 550,
+                  "max_frame_rows": 1,
+                  "max_probability_error": 0.0,
+                  "rows": 550
+                }
+              },
+              "256": {
+                "1": {
+                  "changed_decisions": 0,
+                  "frames": 3,
+                  "max_frame_rows": 256,
+                  "max_probability_error": 0.0,
+                  "rows": 550
+                },
+                "16": {
+                  "changed_decisions": 0,
+                  "frames": 3,
+                  "max_frame_rows": 256,
+                  "max_probability_error": 0.0,
+                  "rows": 550
+                },
+                "4": {
+                  "changed_decisions": 0,
+                  "frames": 3,
+                  "max_frame_rows": 256,
+                  "max_probability_error": 0.0,
+                  "rows": 550
+                }
+              },
+              "64": {
+                "1": {
+                  "changed_decisions": 0,
+                  "frames": 9,
+                  "max_frame_rows": 64,
+                  "max_probability_error": 0.0,
+                  "rows": 550
+                },
+                "16": {
+                  "changed_decisions": 0,
+                  "frames": 9,
+                  "max_frame_rows": 64,
+                  "max_probability_error": 0.0,
+                  "rows": 550
+                },
+                "4": {
+                  "changed_decisions": 0,
+                  "frames": 9,
+                  "max_frame_rows": 64,
+                  "max_probability_error": 0.0,
+                  "rows": 550
+                }
+              }
+            }
+          },
+          "performance": {
+            "metrics": {
+              "accepted": 326,
+              "affirm_precision": 0.9489795918367347,
+              "correct_accepted": 304,
+              "correct_resolution": 0.5527272727272727,
+              "coverage": 0.5927272727272728,
+              "entailment_recall": 0.34065934065934067,
+              "false_affirm": 5,
+              "false_affirm_rate": 0.018050541516245487,
+              "false_negative": 17,
+              "negative_precision": 0.9254385964912281,
+              "rows": 550,
+              "selective_accuracy": 0.9325153374233128,
+              "true_affirm": 93,
+              "true_negative": 211
+            },
+            "runs": {
+              "1": {
+                "1": {
+                  "changed_decisions": 0,
+                  "frames": 550,
+                  "max_frame_rows": 1,
+                  "max_probability_error": 0.0,
+                  "rows": 550
+                },
+                "16": {
+                  "changed_decisions": 0,
+                  "frames": 550,
+                  "max_frame_rows": 1,
+                  "max_probability_error": 0.0,
+                  "rows": 550
+                },
+                "4": {
+                  "changed_decisions": 0,
+                  "frames": 550,
+                  "max_frame_rows": 1,
+                  "max_probability_error": 0.0,
+                  "rows": 550
+                }
+              },
+              "256": {
+                "1": {
+                  "changed_decisions": 0,
+                  "frames": 3,
+                  "max_frame_rows": 256,
+                  "max_probability_error": 0.0,
+                  "rows": 550
+                },
+                "16": {
+                  "changed_decisions": 0,
+                  "frames": 3,
+                  "max_frame_rows": 256,
+                  "max_probability_error": 0.0,
+                  "rows": 550
+                },
+                "4": {
+                  "changed_decisions": 0,
+                  "frames": 3,
+                  "max_frame_rows": 256,
+                  "max_probability_error": 0.0,
+                  "rows": 550
+                }
+              },
+              "64": {
+                "1": {
+                  "changed_decisions": 0,
+                  "frames": 9,
+                  "max_frame_rows": 64,
+                  "max_probability_error": 0.0,
+                  "rows": 550
+                },
+                "16": {
+                  "changed_decisions": 0,
+                  "frames": 9,
+                  "max_frame_rows": 64,
+                  "max_probability_error": 0.0,
+                  "rows": 550
+                },
+                "4": {
+                  "changed_decisions": 0,
+                  "frames": 9,
+                  "max_frame_rows": 64,
+                  "max_probability_error": 0.0,
+                  "rows": 550
+                }
+              }
+            }
+          },
+          "short-hash": {
+            "metrics": {
+              "accepted": 326,
+              "affirm_precision": 0.9489795918367347,
+              "correct_accepted": 304,
+              "correct_resolution": 0.5527272727272727,
+              "coverage": 0.5927272727272728,
+              "entailment_recall": 0.34065934065934067,
+              "false_affirm": 5,
+              "false_affirm_rate": 0.018050541516245487,
+              "false_negative": 17,
+              "negative_precision": 0.9254385964912281,
+              "rows": 550,
+              "selective_accuracy": 0.9325153374233128,
+              "true_affirm": 93,
+              "true_negative": 211
+            },
+            "runs": {
+              "1": {
+                "1": {
+                  "changed_decisions": 0,
+                  "frames": 550,
+                  "max_frame_rows": 1,
+                  "max_probability_error": 0.0,
+                  "rows": 550
+                },
+                "16": {
+                  "changed_decisions": 0,
+                  "frames": 550,
+                  "max_frame_rows": 1,
+                  "max_probability_error": 0.0,
+                  "rows": 550
+                },
+                "4": {
+                  "changed_decisions": 0,
+                  "frames": 550,
+                  "max_frame_rows": 1,
+                  "max_probability_error": 0.0,
+                  "rows": 550
+                }
+              },
+              "256": {
+                "1": {
+                  "changed_decisions": 0,
+                  "frames": 3,
+                  "max_frame_rows": 256,
+                  "max_probability_error": 0.0,
+                  "rows": 550
+                },
+                "16": {
+                  "changed_decisions": 0,
+                  "frames": 3,
+                  "max_frame_rows": 256,
+                  "max_probability_error": 0.0,
+                  "rows": 550
+                },
+                "4": {
+                  "changed_decisions": 0,
+                  "frames": 3,
+                  "max_frame_rows": 256,
+                  "max_probability_error": 0.0,
+                  "rows": 550
+                }
+              },
+              "64": {
+                "1": {
+                  "changed_decisions": 0,
+                  "frames": 9,
+                  "max_frame_rows": 64,
+                  "max_probability_error": 0.0,
+                  "rows": 550
+                },
+                "16": {
+                  "changed_decisions": 0,
+                  "frames": 9,
+                  "max_frame_rows": 64,
+                  "max_probability_error": 0.0,
+                  "rows": 550
+                },
+                "4": {
+                  "changed_decisions": 0,
+                  "frames": 9,
+                  "max_frame_rows": 64,
+                  "max_probability_error": 0.0,
+                  "rows": 550
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "workers": [
+    1,
+    4,
+    16
+  ]
+}

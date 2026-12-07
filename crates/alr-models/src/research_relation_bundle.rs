@@ -12,6 +12,7 @@ use std::collections::HashMap;
 use std::io::Read;
 use std::sync::{mpsc, Arc};
 use std::thread::{self, JoinHandle};
+use std::time::Instant;
 
 const MAGIC: &[u8; 8] = b"ALRREL01";
 const HEADER: usize = 8 + 4 * 36;
@@ -37,15 +38,27 @@ struct BatchTextCache {
 }
 
 impl BatchTextCache {
+    #[cfg(test)]
     fn build(model: &RelationBundle, rows: &[(&str, &str)]) -> Result<Self, HeadError> {
         Self::build_with_budget(model, rows, CACHE_PAYLOAD_LIMIT)
     }
 
+    #[cfg(test)]
     fn build_with_budget(
         model: &RelationBundle,
         rows: &[(&str, &str)],
         budget: usize,
     ) -> Result<Self, HeadError> {
+        Self::build_inner(model, rows, budget, None)
+    }
+
+    fn build_inner(
+        model: &RelationBundle,
+        rows: &[(&str, &str)],
+        budget: usize,
+        mut metrics: Option<&mut RelationBatchMetrics>,
+    ) -> Result<Self, HeadError> {
+        let start = metrics.as_ref().map(|_| Instant::now());
         // A fresh cache for this batch and this exact immutable model only.
         let mut counts = HashMap::new();
         for text in rows.iter().flat_map(|&(a, b)| [a, b]) {
@@ -53,13 +66,21 @@ impl BatchTextCache {
                 *counts.entry(text).or_insert(0_usize) += 1;
             }
         }
+        if let Some(m) = metrics.as_deref_mut() {
+            m.cache_count_ns = start.expect("profiled").elapsed().as_nanos();
+        }
+        let start = metrics.as_ref().map(|_| Instant::now());
         let mut cache = Self::default();
         let mut scratch = LexicalScratch::default();
         let mut normalized = String::new();
         // First occurrence order, independent of randomized hash iteration.
         for text in rows.iter().flat_map(|&(a, b)| [a, b]) {
-            if counts.remove(text).unwrap_or(0) < 2 {
+            let count = counts.remove(text).unwrap_or(0);
+            if count < 2 {
                 continue;
+            }
+            if let Some(m) = metrics.as_deref_mut() {
+                m.cache_candidates += 1;
             }
             normalize_relation_text_into(text, &mut normalized)?;
             let lexical = model.vocabulary.prepare_text(&normalized, &mut scratch);
@@ -68,6 +89,10 @@ impl BatchTextCache {
                 continue;
             }
             cache.payload_bytes += bytes;
+            if let Some(m) = metrics.as_deref_mut() {
+                m.cache_entries += 1;
+                m.cached_occurrences += count;
+            }
             cache.entries.insert(
                 text.into(),
                 CachedText {
@@ -75,6 +100,10 @@ impl BatchTextCache {
                     lexical,
                 },
             );
+        }
+        if let Some(m) = metrics {
+            m.cache_prepare_ns = start.expect("profiled").elapsed().as_nanos();
+            m.cache_payload_bytes = cache.payload_bytes;
         }
         Ok(cache)
     }
@@ -147,6 +176,8 @@ struct PoolJob {
     ends: Vec<(usize, usize)>,
     output: Vec<RelationPrediction>,
     cache: Option<Arc<BatchTextCache>>,
+    profile: bool,
+    worker_compute_ns: u128,
 }
 
 impl PoolJob {
@@ -215,6 +246,28 @@ pub struct RelationBatchPool {
     cache_model: Option<Arc<RelationBundle>>,
 }
 
+/// Opt-in diagnostics for one successful pool batch. Caller phases are
+/// sequential wall intervals; worker durations overlap each other and dispatch.
+/// The payload and occurrence counts are exact admissions, not timing estimates.
+#[derive(Debug, Default, serde::Serialize)]
+pub struct RelationBatchMetrics {
+    pub rows: usize,
+    pub active_workers: usize,
+    pub cache_candidates: usize,
+    pub cache_entries: usize,
+    pub cached_occurrences: usize,
+    pub cache_payload_bytes: usize,
+    pub validate_ns: u128,
+    pub cache_count_ns: u128,
+    pub cache_prepare_ns: u128,
+    pub dispatch_ns: u128,
+    pub collect_ns: u128,
+    pub assemble_ns: u128,
+    pub worker_compute_sum_ns: u128,
+    pub worker_compute_max_ns: u128,
+    pub total_ns: u128,
+}
+
 impl RelationBatchPool {
     pub fn new(model: Arc<RelationBundle>, workers: usize) -> Result<Self, HeadError> {
         Self::new_inner(model, workers, false)
@@ -248,7 +301,9 @@ impl RelationBatchPool {
             let handle = thread::Builder::new().spawn(move || {
                 let mut scratch = RelationScratch::default();
                 while let Ok(mut job) = jobs.recv() {
+                    let start = job.profile.then(Instant::now);
                     let result = job.predict(&model, &mut scratch);
+                    job.worker_compute_ns = start.map_or(0, |s| s.elapsed().as_nanos());
                     job.release_input();
                     if result.is_err() {
                         job.output.clear();
@@ -279,16 +334,51 @@ impl RelationBatchPool {
         rows: &[(&str, &str)],
         output: &mut Vec<RelationPrediction>,
     ) -> Result<(), HeadError> {
+        self.predict_inner(rows, output, None)
+    }
+
+    /// Measure phases without enabling instrumentation in ordinary pool calls.
+    /// No metrics are returned for a failed batch.
+    pub fn predict_batch_profiled_into(
+        &mut self,
+        rows: &[(&str, &str)],
+        output: &mut Vec<RelationPrediction>,
+    ) -> Result<RelationBatchMetrics, HeadError> {
+        let mut metrics = RelationBatchMetrics::default();
+        self.predict_inner(rows, output, Some(&mut metrics))?;
+        Ok(metrics)
+    }
+
+    fn predict_inner(
+        &mut self,
+        rows: &[(&str, &str)],
+        output: &mut Vec<RelationPrediction>,
+        mut metrics: Option<&mut RelationBatchMetrics>,
+    ) -> Result<(), HeadError> {
+        let total = metrics.as_ref().map(|_| Instant::now());
         output.clear();
         if !self.healthy {
             return Err(HeadError::Invalid("relation pool unavailable"));
         }
         validate_batch(rows)?;
+        if let Some(m) = metrics.as_deref_mut() {
+            m.rows = rows.len();
+            m.validate_ns = total.expect("profiled").elapsed().as_nanos();
+        }
         let cache = self
             .cache_model
             .as_ref()
-            .map(|model| BatchTextCache::build(model, rows).map(Arc::new))
+            .map(|model| {
+                BatchTextCache::build_inner(
+                    model,
+                    rows,
+                    CACHE_PAYLOAD_LIMIT,
+                    metrics.as_deref_mut(),
+                )
+                .map(Arc::new)
+            })
             .transpose()?;
+        let start = metrics.as_ref().map(|_| Instant::now());
         let chunk_size = rows.len().div_ceil(self.workers.len());
         let mut dispatched = 0;
         let mut failure = None;
@@ -296,6 +386,7 @@ impl RelationBatchPool {
             let mut job = std::mem::take(&mut worker.job);
             job.prepare(chunk);
             job.cache = cache.as_ref().map(Arc::clone);
+            job.profile = metrics.is_some();
             if let Err(error) = worker.sender.as_ref().expect("live pool").send(job) {
                 worker.job = error.0;
                 worker.job.release_input();
@@ -306,10 +397,20 @@ impl RelationBatchPool {
             }
             dispatched += 1;
         }
+        if let Some(m) = metrics.as_deref_mut() {
+            m.active_workers = dispatched;
+            m.dispatch_ns = start.expect("profiled").elapsed().as_nanos();
+        }
+        let start = metrics.as_ref().map(|_| Instant::now());
         // Drain every dispatched job before returning, even if another failed.
         for worker in &mut self.workers[..dispatched] {
             match worker.receiver.recv() {
                 Ok((result, job)) => {
+                    if let Some(m) = metrics.as_deref_mut() {
+                        m.worker_compute_sum_ns += job.worker_compute_ns;
+                        m.worker_compute_max_ns =
+                            m.worker_compute_max_ns.max(job.worker_compute_ns);
+                    }
                     worker.job = job;
                     if let Err(error) = result {
                         if failure.is_none() {
@@ -325,6 +426,10 @@ impl RelationBatchPool {
                 }
             }
         }
+        if let Some(m) = metrics.as_deref_mut() {
+            m.collect_ns = start.expect("profiled").elapsed().as_nanos();
+        }
+        let start = metrics.as_ref().map(|_| Instant::now());
         if failure.is_none()
             && self.workers[..dispatched]
                 .iter()
@@ -345,6 +450,12 @@ impl RelationBatchPool {
         output.reserve(rows.len());
         for worker in &mut self.workers[..dispatched] {
             output.append(&mut worker.job.output);
+        }
+        // Include dropping the final shared-cache reference in assembly cost.
+        drop(cache);
+        if let Some(m) = metrics {
+            m.assemble_ns = start.expect("profiled").elapsed().as_nanos();
+            m.total_ns = total.expect("profiled").elapsed().as_nanos();
         }
         Ok(())
     }
@@ -1041,6 +1152,70 @@ mod tests {
             );
         }
         assert!(BatchTextCache::build(&model, &[("", "")]).is_err());
+    }
+
+    #[test]
+    fn profiled_pool_reconciles_phases_cache_counts_and_predictions() {
+        let b = fixture();
+        let model =
+            Arc::new(RelationBundle::load(b.as_slice(), Sha256::digest(&b).into()).unwrap());
+        let rows = [
+            ("aa", "aaa"),
+            ("aaa", "aa"),
+            ("aa", "unique"),
+            ("ação", "aa"),
+        ];
+        let expected = rows
+            .iter()
+            .map(|&(a, b)| model.predict(a, b).unwrap())
+            .collect::<Vec<_>>();
+        for shared in [false, true] {
+            let mut pool = RelationBatchPool::new_inner(Arc::clone(&model), 3, shared).unwrap();
+            let mut out = Vec::new();
+            let m = pool.predict_batch_profiled_into(&rows, &mut out).unwrap();
+            assert_eq!(out, expected);
+            assert_eq!(m.rows, 4);
+            assert_eq!(m.active_workers, 2);
+            assert!(
+                m.validate_ns
+                    + m.cache_count_ns
+                    + m.cache_prepare_ns
+                    + m.dispatch_ns
+                    + m.collect_ns
+                    + m.assemble_ns
+                    <= m.total_ns
+            );
+            assert!(
+                m.worker_compute_max_ns <= m.total_ns
+                    && m.worker_compute_max_ns <= m.worker_compute_sum_ns
+            );
+            assert!(m.worker_compute_sum_ns <= m.worker_compute_max_ns * m.active_workers as u128);
+            if shared {
+                assert_eq!(
+                    (m.cache_candidates, m.cache_entries, m.cached_occurrences),
+                    (2, 2, 6)
+                );
+                assert!(m.cache_payload_bytes > 0 && m.cache_payload_bytes <= CACHE_PAYLOAD_LIMIT);
+            } else {
+                assert_eq!(
+                    (
+                        m.cache_candidates,
+                        m.cache_entries,
+                        m.cached_occurrences,
+                        m.cache_payload_bytes
+                    ),
+                    (0, 0, 0, 0)
+                );
+                assert_eq!(m.cache_count_ns + m.cache_prepare_ns, 0);
+            }
+            assert!(pool
+                .predict_batch_profiled_into(&[("aa", "aa"), ("", "")], &mut out)
+                .is_err());
+            assert!(out.is_empty());
+            pool.predict_batch_into(&rows, &mut out).unwrap();
+            assert_eq!(out, expected);
+            assert!(pool.workers.iter().all(|w| w.job.worker_compute_ns == 0));
+        }
     }
 
     #[test]
