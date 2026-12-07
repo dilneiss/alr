@@ -496,6 +496,16 @@ fn binary_clause(tokens: &[String]) -> Option<BinaryClause<'_>> {
     })
 }
 
+/// Compare the identity and property of complete assertions in the closed
+/// binary-state inventory, independently of their truth polarity.
+pub(crate) fn binary_state_scope_matches(evidence: &str, claim: &str) -> Option<bool> {
+    let evidence_tokens = tokens_of(evidence);
+    let claim_tokens = tokens_of(claim);
+    let evidence = binary_clause(&evidence_tokens)?;
+    let claim = binary_clause(&claim_tokens)?;
+    Some(evidence.subject == claim.subject && evidence.axis == claim.axis)
+}
+
 fn binary_relation(
     claim: &BinaryClause<'_>,
     facts: &ClauseFacts,
@@ -842,6 +852,153 @@ fn word_spans(text: &str) -> Vec<(usize, usize)> {
     spans
 }
 
+fn state_copula(token: &str) -> bool {
+    matches!(
+        token,
+        "is" | "was"
+            | "are"
+            | "were"
+            | "remains"
+            | "remain"
+            | "esta"
+            | "estava"
+            | "estao"
+            | "estavam"
+            | "foi"
+            | "foram"
+            | "permanece"
+            | "permanecem"
+    )
+}
+
+/// A bare state pronoun is not itself an entity identifier. Demonstratives
+/// used as determiners ("this card") are deliberately not included.
+pub(crate) fn starts_state_pronoun(text: &str) -> bool {
+    let tokens = tokens_of(text);
+    tokens
+        .first()
+        .is_some_and(|t| ANAPHORS.contains(&t.as_str()))
+        && (tokens.get(1).is_some_and(|t| state_copula(t))
+            || (tokens.get(1).is_some_and(|t| t == "nao")
+                && tokens.get(2).is_some_and(|t| state_copula(t))))
+}
+
+/// Only a short, explicit, single-subject state assertion is eligible to bind
+/// a pronoun. Reject embedded clauses, additional objects and qualifiers we
+/// cannot interpret; keep the subject's original surface form.
+fn explicit_state_subject(text: &str) -> Option<String> {
+    if text.contains(['"', '\u{201c}', '\u{201d}', '?', ':', ';', ',']) {
+        return None;
+    }
+    let facts = clause_facts(text);
+    if facts.modality != "asserted" || facts.source.is_some() || facts.correction {
+        return None;
+    }
+    let tokens = &facts.tokens;
+    if !matches!(tokens.first()?.as_str(), "the" | "o" | "a" | "os" | "as") {
+        return None;
+    }
+    let verb = tokens.iter().position(|t| state_copula(t))?;
+    // This resolver supports singular it/ele/ela only. A plural state is not
+    // an eligible antecedent even if its predicate happens to match.
+    if !matches!(
+        tokens[verb].as_str(),
+        "is" | "was" | "remains" | "esta" | "estava" | "foi" | "permanece"
+    ) {
+        return None;
+    }
+    let end = verb - usize::from(verb > 0 && tokens[verb - 1] == "nao");
+    if !(2..=5).contains(&end)
+        || tokens[1..end].iter().any(|t| {
+            PROP_STOPWORDS.contains(&t.as_str()) || ANAPHORS.contains(&t.as_str()) || is_negation(t)
+        })
+    {
+        return None;
+    }
+    let tail = &tokens[verb + 1..];
+    let tail = if tail.first().is_some_and(|t| t == "not" || t == "nao") {
+        &tail[1..]
+    } else {
+        tail
+    };
+    let predicate = tail.first()?.as_str();
+    let known_state = BINARY_STATES
+        .iter()
+        .chain(ANTONYMS)
+        .any(|(a, b)| predicate == *a || predicate == *b)
+        || matches!(
+            predicate,
+            "blocked" | "unblocked" | "bloqueado" | "bloqueada" | "desbloqueado" | "desbloqueada"
+        );
+    if !known_state
+        || tail.len() > 2
+        || (tail.len() == 2
+            && !matches!(
+                tail[1].as_str(),
+                "yesterday"
+                    | "today"
+                    | "now"
+                    | "previously"
+                    | "currently"
+                    | "ontem"
+                    | "hoje"
+                    | "agora"
+                    | "anteriormente"
+                    | "atualmente"
+            ))
+    {
+        return None;
+    }
+    let spans = word_spans(text);
+    if spans.len() != tokens.len() {
+        return None;
+    }
+    let (start, len) = spans[end - 1];
+    Some(text[..start + len].trim().to_string())
+}
+
+/// Bind only an adjacent, unambiguous explicit state subject. An immediately
+/// competing subject makes the reference unresolved rather than guessing.
+#[derive(Default)]
+pub(crate) struct StatePronounContext {
+    previous: Option<String>,
+    preceding: Option<String>,
+}
+
+impl StatePronounContext {
+    pub(crate) fn observe(&mut self, text: &str) -> Option<String> {
+        let resolved = if starts_state_pronoun(text) {
+            self.previous.as_ref().and_then(|subject| {
+                if self
+                    .preceding
+                    .as_ref()
+                    .is_some_and(|other| tokens_of(other) != tokens_of(subject))
+                {
+                    return None;
+                }
+                let tokens = tokens_of(text);
+                let head = tokens_of(subject);
+                let compatible = matches!(
+                    (tokens[0].as_str(), head[0].as_str()),
+                    ("it", "the") | ("ele", "o") | ("ela", "a")
+                );
+                if !compatible {
+                    return None;
+                }
+                let (start, len) = *word_spans(text).first()?;
+                let candidate = format!("{subject} {}", text[start + len..].trim());
+                explicit_state_subject(&candidate).map(|_| candidate)
+            })
+        } else {
+            None
+        };
+        let next = explicit_state_subject(resolved.as_deref().unwrap_or(text));
+        self.preceding = self.previous.take();
+        self.previous = next;
+        resolved
+    }
+}
+
 /// Resolve a narrow form of subject ellipsis: an explicitly coordinated
 /// negative auxiliary followed by a predicate, with a simple subject in the
 /// immediately preceding clause. Never cross a sentence or document boundary.
@@ -1014,17 +1171,16 @@ fn match_clause(
     item.temporal = facts.temporal.to_string();
     item.modality = facts.modality.to_string();
     item.coverage = coverage;
-    // Partial coverage is only enough to settle the proposition when the clause
-    // carries polarity evidence for the same entity, or continues it with an
-    // anaphor. Without that, a clause covering "blocked" but not "card" could
-    // invent a contradiction about a different object.
+    // Partial factual coverage requires polarity evidence for the same entity.
+    // The criterion-specific legacy anaphor rule is separate from factual
+    // attribution, where a state pronoun must have a bound antecedent.
     let head_matched = hit.contains(&0);
     let on_topic = if facts.modality == "normative_rule" && !criterion_context {
         coverage == 1.0
     } else {
         coverage >= 0.75
             || (head_matched && coverage >= 0.5 && polarity_marked)
-            || (coverage >= 0.5 && facts.has_anaphor && proposition.len() <= 2)
+            || (criterion_context && coverage >= 0.5 && facts.has_anaphor && proposition.len() <= 2)
     };
     if !on_topic {
         return Some(item);
@@ -1074,15 +1230,31 @@ fn analyze_for_purpose(state: &str, proposition: &str, criterion_context: bool) 
     let mut parsed: Vec<(usize, EvidenceItem)> = Vec::new();
     let mut neutral: Vec<EvidenceItem> = Vec::new();
     let mut last_correction: Option<usize> = None;
+    let mut pronouns = StatePronounContext::default();
 
     for (index, (clause, subject)) in clauses.iter().enumerate() {
-        let resolved = if !criterion_context {
+        let mut resolved = if !criterion_context {
             subject
                 .as_ref()
                 .map(|subject| format!("{subject} {clause}"))
         } else {
             None
         };
+        if !criterion_context {
+            let inferred = pronouns.observe(resolved.as_deref().unwrap_or(clause));
+            if inferred.is_some() {
+                resolved = inferred;
+            }
+            if starts_state_pronoun(clause) && resolved.is_none() {
+                let facts = clause_facts(clause);
+                let mut item = EvidenceItem::new(clause, "neutral");
+                item.modality = facts.modality.to_string();
+                item.temporal = facts.temporal.to_string();
+                item.source = facts.source;
+                neutral.push(item);
+                continue;
+            }
+        }
         let facts = clause_facts(resolved.as_deref().unwrap_or(clause));
         if facts.correction
             && criterion_context
@@ -1402,6 +1574,60 @@ mod tests {
             assert_eq!(evidence.outcome().0, "affirmative", "{evidence:?}");
             assert_eq!(evidence.supporting.len(), 1);
             assert!(evidence.contradicting.is_empty());
+        }
+    }
+
+    #[test]
+    fn pronoun_state_requires_an_actual_antecedent() {
+        for (state, claim, expected) in [
+            ("It is locked.", "The card is locked", "insufficient"),
+            (
+                "The card is active. The account is active. It is locked.",
+                "The card is locked",
+                "insufficient",
+            ),
+            (
+                "The card is active. The account is active. It is locked.",
+                "The account is locked",
+                "insufficient",
+            ),
+            (
+                "The account is active. It is locked.",
+                "The account is locked",
+                "affirmative",
+            ),
+            (
+                "Is the card active? It is locked.",
+                "The card is locked",
+                "insufficient",
+            ),
+            (
+                "The card is active. It is not locked.",
+                "The card is locked",
+                "negative",
+            ),
+            (
+                "The card is active. It is locked.",
+                "The card is locked",
+                "affirmative",
+            ),
+            (
+                "O cartão está ativo. A conta está ativa. Ela está bloqueada.",
+                "O cartão está bloqueado",
+                "insufficient",
+            ),
+            (
+                "A conta está ativa. Ela está fechada.",
+                "A conta está fechada",
+                "affirmative",
+            ),
+        ] {
+            let result = analyze(state, claim);
+            assert_eq!(
+                result.outcome().0,
+                expected,
+                "{state} / {claim}: {result:?}"
+            );
         }
     }
 

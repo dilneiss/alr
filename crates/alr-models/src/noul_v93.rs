@@ -2026,19 +2026,56 @@ fn evaluate_noul_with_role_scope(
         })
     });
 
+    // Open-world evidence uses the same bounded pronoun binding as citations.
+    // Keep the original clause in audit slots, and never let an unresolved
+    // reference enter numeric, structural, neural or union evidence.
+    let mut pronoun_context = crate::noul_evidence::StatePronounContext::default();
+    let (inference_texts, unresolved_pronouns): (Vec<_>, Vec<_>) = clauses
+        .iter()
+        .map(|cl| {
+            let original = cl.inference_text();
+            if open_world {
+                if let Some(resolved) = pronoun_context.observe(&original) {
+                    return (std::borrow::Cow::Owned(resolved), false);
+                }
+                let unresolved = crate::noul_evidence::starts_state_pronoun(&original);
+                (original, unresolved)
+            } else {
+                (original, false)
+            }
+        })
+        .unzip();
+
+    // An antecedent supplies the subject, not a vote for another property.
+    // Where a bound pronoun explicitly addresses a known binary state, keep
+    // other complete binary frames on different properties/subjects neutral.
+    let has_bound_state = open_world
+        && clauses.iter().enumerate().any(|(idx, cl)| {
+            cl.is_factual
+                && !cl.superseded
+                && !unresolved_pronouns[idx]
+                && crate::noul_evidence::starts_state_pronoun(&cl.text)
+                && crate::noul_evidence::binary_state_scope_matches(
+                    &inference_texts[idx],
+                    &prop_decl,
+                ) == Some(true)
+        });
+
     // Also compute multi-clause in-premise bound check (ceiling vs actual across separate clauses)
     let joined_active = clauses
         .iter()
-        .filter(|c| {
+        .enumerate()
+        .filter(|(idx, c)| {
             !c.superseded
+                && !unresolved_pronouns[*idx]
                 && !reverse_context(c)
                 && !matches!(
                     c.source,
                     EvidenceSourceTag::Hedged | EvidenceSourceTag::ConditionalHypothetical
                 )
-                && !has_scoped_entity_conflict(&c.inference_text(), proposition)
+                && !has_scoped_entity_conflict(&inference_texts[*idx], proposition)
         })
-        .map(|c| c.inference_text())
+        .map(|(idx, _)| inference_texts[idx].as_ref())
         .collect::<Vec<_>>()
         .join(". ");
     let joint_quant = evaluate_quantitative_entailment(&joined_active, &prop_decl);
@@ -2046,7 +2083,6 @@ fn evaluate_noul_with_role_scope(
 
     let is_v96 =
         repr.is_some_and(|m| m.spec.repr_version >= crate::semantic_v95::REPR_VERSION_V9_6);
-    let inference_texts: Vec<_> = clauses.iter().map(ClauseSpan::inference_text).collect();
     let neural_per_clause: Vec<[f64; 3]> = repr
         .and_then(|m| {
             if m.spec.repr_version >= crate::semantic_v95::REPR_VERSION_V9_5 && m.spec.v95.is_some()
@@ -2136,7 +2172,11 @@ fn evaluate_noul_with_role_scope(
         } else {
             resolved.to_string()
         };
-        if reverse_context(cl)
+        if unresolved_pronouns[idx]
+            || (has_bound_state
+                && crate::noul_evidence::binary_state_scope_matches(&inner_text, &prop_decl)
+                    == Some(false))
+            || reverse_context(cl)
             || direct_frame.as_ref().is_some_and(|claim| {
                 simple_role_frame(&inner_text).is_some_and(|fact| {
                     fact.rel_stem == claim.rel_stem
@@ -2164,7 +2204,7 @@ fn evaluate_noul_with_role_scope(
         let sf = extract_pair_structural_features(&inner_text, proposition);
         let inner_stems: HashSet<String> = content_stems(&inner_text).into_iter().collect();
         let mut effective_stems = inner_stems.clone();
-        if has_pronoun_anaphora && cl.is_factual {
+        if !open_world && has_pronoun_anaphora && cl.is_factual {
             for st in &antecedent_stems {
                 if h_stems.contains(st) {
                     effective_stems.insert(st.clone());
@@ -2480,6 +2520,9 @@ fn evaluate_noul_with_role_scope(
         && (quant_force_unknown
             || entity_blocked
             || (has_reverse_context && best_ent == 0.0 && best_con == 0.0)
+            || (unresolved_pronouns.iter().any(|unresolved| *unresolved)
+                && best_ent == 0.0
+                && best_con == 0.0)
             || (max_matching_factual_overlap == 0 && max_nonfactual_overlap > 0));
 
     if best_ent == 0.0
@@ -2599,6 +2642,50 @@ mod tests {
         assert!(!analyze_clause_negation(
             "Nao e impossivel aprovar o reembolso"
         ));
+    }
+
+    #[test]
+    fn open_world_pronouns_do_not_import_all_previous_entities() {
+        for (state, claim, expected) in [
+            (
+                "It is locked.",
+                "The card is locked",
+                NoulDecisionState::Unknown,
+            ),
+            (
+                "The card is active. The account is active. It is locked.",
+                "The card is locked",
+                NoulDecisionState::Unknown,
+            ),
+            (
+                "The card is active. The account is active. It is locked.",
+                "The account is locked",
+                NoulDecisionState::Unknown,
+            ),
+            (
+                "The account is active. It is locked.",
+                "The account is locked",
+                NoulDecisionState::True,
+            ),
+            (
+                "Is the card active? It is locked.",
+                "The card is locked",
+                NoulDecisionState::Unknown,
+            ),
+            (
+                "The card is active. It is not locked.",
+                "The card is locked",
+                NoulDecisionState::False,
+            ),
+            (
+                "The card is active. It is locked.",
+                "The card is locked",
+                NoulDecisionState::True,
+            ),
+        ] {
+            let result = evaluate_noul_open_world_scoped(state, claim, None, None, None);
+            assert_eq!(result.state, expected, "{state} / {claim}: {result:?}");
+        }
     }
 
     #[test]
