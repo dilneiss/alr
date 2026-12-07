@@ -278,17 +278,18 @@ impl CapabilityPolicyConfig {
         }
     }
 
-    /// Deterministic SHA-256 digest binding a grant to exact policy thresholds & scopes.
+    /// V2 deterministic SHA-256 digest binding a grant to exact binary64 thresholds and scopes.
+    /// Existing V1 grants must be independently revalidated and approved.
     pub fn digest(&self, capability: &str) -> String {
         let canonical = serde_json::json!({
-            "schema": 1,
+            "schema": 2,
             "capability": capability,
-            "min_accuracy": format!("{:.6}", self.min_accuracy),
-            "max_far": format!("{:.6}", self.max_far),
-            "min_exact_agreement": format!("{:.6}", self.min_exact_agreement),
-            "max_mae": format!("{:.6}", self.max_mae),
-            "max_ece": format!("{:.6}", self.max_ece),
-            "min_ood_abstention": format!("{:.6}", self.min_ood_abstention),
+            "min_accuracy": format!("{:016x}", self.min_accuracy.to_bits()),
+            "max_far": format!("{:016x}", self.max_far.to_bits()),
+            "min_exact_agreement": format!("{:016x}", self.min_exact_agreement.to_bits()),
+            "max_mae": format!("{:016x}", self.max_mae.to_bits()),
+            "max_ece": format!("{:016x}", self.max_ece.to_bits()),
+            "min_ood_abstention": format!("{:016x}", self.min_ood_abstention.to_bits()),
             "fallback_policy": self.fallback_policy.as_str(),
             "allowed_domains": self.allowed_domains,
             "allowed_task_profiles": self.allowed_task_profiles,

@@ -95,6 +95,8 @@ fn constant_time_eq(a: &[u8], b: &[u8]) -> bool {
     diff == 0
 }
 
+// V2 binds the exact IEEE-754 binary64 values used by policy comparisons.
+// Six-decimal rounding allowed different values to share a valid signature.
 fn canonical_signature_message(
     evidence: &SubmittedCapabilityEvidence,
     dataset_sha256: &str,
@@ -102,7 +104,7 @@ fn canonical_signature_message(
     op: &CapabilityOperatingPoint,
 ) -> Vec<u8> {
     json!({
-        "schema": "alr-capability-evidence-v1",
+        "schema": "alr-capability-evidence-v2",
         "artifact_sha256": evidence.artifact_sha256,
         "tenant": evidence.tenant,
         "domain": evidence.domain,
@@ -119,13 +121,13 @@ fn canonical_signature_message(
             "known_samples": op.known_samples,
             "ood_samples": op.ood_samples,
             "accepted": op.accepted,
-            "accuracy": format!("{:.6}", op.accuracy),
-            "far": format!("{:.6}", op.far),
-            "exact_agreement": format!("{:.6}", op.exact_agreement),
-            "mae": format!("{:.6}", op.mae),
-            "ece": format!("{:.6}", op.ece),
-            "ood_abstention": format!("{:.6}", op.ood_abstention),
-            "coverage": format!("{:.6}", op.coverage),
+            "accuracy": format!("{:016x}", op.accuracy.to_bits()),
+            "far": format!("{:016x}", op.far.to_bits()),
+            "exact_agreement": format!("{:016x}", op.exact_agreement.to_bits()),
+            "mae": format!("{:016x}", op.mae.to_bits()),
+            "ece": format!("{:016x}", op.ece.to_bits()),
+            "ood_abstention": format!("{:016x}", op.ood_abstention.to_bits()),
+            "coverage": format!("{:016x}", op.coverage.to_bits()),
         }
     })
     .to_string()
@@ -873,4 +875,112 @@ pub fn verify_capability_evaluation(
         evaluated_by: evaluated_by.to_string(),
         evaluated_at: evaluated_at.to_string(),
     })
+}
+
+#[cfg(test)]
+mod precision_tests {
+    use super::*;
+
+    fn evidence() -> SubmittedCapabilityEvidence {
+        SubmittedCapabilityEvidence {
+            artifact_sha256: "artifact".into(),
+            tenant: "tenant".into(),
+            domain: "default".into(),
+            capability: "choice".into(),
+            task_profile: "default".into(),
+            dataset_id: "dataset".into(),
+            split: "operational_eval".into(),
+            evaluator_id: "evaluator".into(),
+            evaluator_revision: "v1".into(),
+            operating_point: Some(CapabilityOperatingPoint {
+                samples: 100,
+                known_samples: 80,
+                ood_samples: 20,
+                accepted: 60,
+                accuracy: 0.5,
+                far: 0.5,
+                exact_agreement: 0.5,
+                mae: 0.5,
+                ece: 0.5,
+                ood_abstention: 0.5,
+                coverage: 0.5,
+            }),
+            rubric: None,
+            signature_hex: String::new(),
+        }
+    }
+
+    #[test]
+    fn precision_signature_rejects_single_bit_changes_to_every_metric() {
+        let mut signed = evidence();
+        sign_capability_evidence(&mut signed, "dataset-hash", "policy-hash", "key").unwrap();
+        let roundtrip: SubmittedCapabilityEvidence =
+            serde_json::from_str(&serde_json::to_string(&signed).unwrap()).unwrap();
+        verify_capability_signature(&roundtrip, "dataset-hash", "policy-hash", "key").unwrap();
+        for field in [
+            "accuracy",
+            "far",
+            "exact_agreement",
+            "mae",
+            "ece",
+            "ood_abstention",
+            "coverage",
+        ] {
+            let mut altered = serde_json::to_value(&signed).unwrap();
+            altered["operating_point"][field] = json!(0.5_f64.next_up());
+            let altered = serde_json::from_value(altered).unwrap();
+            assert!(
+                verify_capability_signature(&altered, "dataset-hash", "policy-hash", "key")
+                    .is_err(),
+                "{field}"
+            );
+        }
+    }
+
+    #[test]
+    fn precision_policy_digest_changes_for_every_threshold() {
+        let policy = CapabilityPolicyConfig::default_score();
+        let original = policy.digest("score");
+        for field in [
+            "min_accuracy",
+            "max_far",
+            "min_exact_agreement",
+            "max_mae",
+            "max_ece",
+            "min_ood_abstention",
+        ] {
+            let mut altered = serde_json::to_value(&policy).unwrap();
+            altered[field] = json!(altered[field].as_f64().unwrap().next_up());
+            let altered: CapabilityPolicyConfig = serde_json::from_value(altered).unwrap();
+            assert_ne!(original, altered.digest("score"), "{field}");
+        }
+    }
+
+    #[test]
+    fn precision_legacy_signature_cannot_authorize_v2() {
+        let mut signed = evidence();
+        let bytes = canonical_signature_message(
+            &signed,
+            "dataset-hash",
+            "policy-hash",
+            signed.operating_point.as_ref().unwrap(),
+        );
+        let mut legacy: Value = serde_json::from_slice(&bytes).unwrap();
+        legacy["schema"] = json!("alr-capability-evidence-v1");
+        for field in [
+            "accuracy",
+            "far",
+            "exact_agreement",
+            "mae",
+            "ece",
+            "ood_abstention",
+            "coverage",
+        ] {
+            legacy["operating_point"][field] = json!("0.500000");
+        }
+        signed.signature_hex = hex::encode(hmac_sha256(b"key", legacy.to_string().as_bytes()));
+        assert!(
+            verify_capability_signature(&signed, "dataset-hash", "policy-hash", "key").is_err()
+        );
+    }
 }

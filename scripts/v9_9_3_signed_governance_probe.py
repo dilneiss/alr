@@ -13,6 +13,7 @@ import os
 import secrets
 import shutil
 import socket
+import struct
 import subprocess
 import tempfile
 import time
@@ -26,20 +27,24 @@ def canonical(value):
     return json.dumps(value, sort_keys=True, separators=(",", ":")).encode()
 
 
-def policy_digest(policy):
-    fields = {**policy, "schema": 1, "capability": "choice"}
+def encode_float(value, version):
+    return struct.pack(">d", value).hex() if version == 2 else f"{value:.6f}"
+
+
+def policy_digest(policy, version=2):
+    fields = {**policy, "schema": version, "capability": "choice"}
     for key, val in fields.items():
         if isinstance(val, float):
-            fields[key] = f"{val:.6f}"
+            fields[key] = encode_float(val, version)
     return hashlib.sha256(canonical(fields)).hexdigest()
 
 
-def sign(evidence, dataset_sha, digest, key):
+def sign(evidence, dataset_sha, digest, key, version=2):
     body = {k: v for k, v in evidence.items() if k != "signature_hex"}
-    body.update(schema="alr-capability-evidence-v1", dataset_sha256=dataset_sha,
+    body.update(schema=f"alr-capability-evidence-v{version}", dataset_sha256=dataset_sha,
                 policy_digest=digest)
     body["operating_point"] = {
-        k: f"{v:.6f}" if isinstance(v, float) else v
+        k: encode_float(v, version) if isinstance(v, float) else v
         for k, v in evidence["operating_point"].items()
     }
     return hmac.new(key.encode(), canonical(body), hashlib.sha256).hexdigest()
@@ -50,6 +55,8 @@ def main():
     parser.add_argument("--binary", type=Path, required=True)
     parser.add_argument("--fixture", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--protocol-version", type=int, choices=(1, 2), default=2,
+                        help="Use 1 only for reproducing the historical V1 server capture")
     args = parser.parse_args()
     if args.out.exists():
         parser.error("output already exists")
@@ -139,7 +146,8 @@ def main():
                                                      accepted=60, accuracy=.75, far=0., exact_agreement=.75,
                                                      mae=0., ece=.1, ood_abstention=1., coverage=.6))
                 evidence["signature_hex"] = sign(evidence, pins["cap_choice_eval"],
-                                                  policy_digest(policy), evaluator)
+                                                  policy_digest(policy, args.protocol_version), evaluator,
+                                                  args.protocol_version)
 
                 def check(transport, label, payload, accepted):
                     route, body = wire(transport, "validate", payload)
@@ -160,6 +168,11 @@ def main():
                     check(transport, "changed_domain", {**evidence, "domain": "other"}, False)
                     check(transport, "changed_metric", {**evidence, "operating_point": {
                         **evidence["operating_point"], "accuracy": .95}}, False)
+                    if args.protocol_version == 2:
+                        check(transport, "sub_micro_metric", {**evidence, "operating_point": {
+                            **evidence["operating_point"], "accuracy": .7500001}}, False)
+                        check(transport, "legacy_signature", {**evidence, "signature_hex": sign(
+                            evidence, pins["cap_choice_eval"], policy_digest(policy, 1), evaluator, 1)}, False)
                     check(transport, "invalid_signature", {**evidence, "signature_hex": "00" * 32}, False)
                     check(transport, "changed_revision", {**evidence, "evaluator_revision": "v2"}, False)
                     check(transport, "changed_dataset", {**evidence, "dataset_id": "fixture"}, False)
@@ -181,7 +194,7 @@ def main():
                     proc.wait(timeout=10)
     if source_snapshot() != snapshot or sha(binary) != pins["server"] or sha(artifact) != pins["artifact"] or any(sha(p) != pins[n] for n, p in files.items()):
         raise RuntimeError("input drift during capture")
-    report = dict(schema=1, development_only=True, formal_qualification=False,
+    report = dict(schema=1, signature_protocol=args.protocol_version, development_only=True, formal_qualification=False,
                   source_snapshot=snapshot, input_sha256=pins, controls=rows,
                   passed=sum(row["passed"] for row in rows), total=len(rows))
     with args.out.open("x", encoding="utf8") as output:
