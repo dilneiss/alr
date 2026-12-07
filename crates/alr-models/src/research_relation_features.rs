@@ -3,15 +3,85 @@
 //! A bounded Portuguese/Latin subset of NFC, casefolding and whitespace
 //! normalization. Unsupported text fails closed; this is not general Unicode.
 use crate::research_quantized_head::HeadError;
-use std::collections::HashSet;
+use std::cmp::Ordering;
 
 pub const STRUCTURAL_DIM: usize = 13;
 const MAX_TEXT_BYTES: usize = 16 * 1024;
 
-fn tokens(text: &str) -> Vec<&str> {
-    text.split(|c: char| !(c.is_alphanumeric() || c == '_'))
-        .filter(|s| !s.is_empty())
-        .collect()
+type Span = (usize, usize);
+
+#[derive(Default)]
+struct TokenScratch {
+    ordered: Vec<Span>,
+    unique: Vec<Span>,
+    bigrams: Vec<(Span, Span)>,
+}
+
+/// Reusable offsets only; no borrowed input or hashed token identities persist.
+#[derive(Default)]
+pub struct StructuralScratch {
+    premise: TokenScratch,
+    hypothesis: TokenScratch,
+}
+
+fn word(text: &str, span: Span) -> &str {
+    &text[span.0..span.1]
+}
+
+fn bigram(text: &str, spans: (Span, Span)) -> (&str, &str) {
+    (word(text, spans.0), word(text, spans.1))
+}
+
+impl TokenScratch {
+    fn fill(&mut self, text: &str) {
+        self.ordered.clear();
+        self.unique.clear();
+        self.bigrams.clear();
+        let mut start = None;
+        for (i, c) in text.char_indices() {
+            if c.is_alphanumeric() || c == '_' {
+                start.get_or_insert(i);
+            } else if let Some(begin) = start.take() {
+                self.ordered.push((begin, i));
+            }
+        }
+        if let Some(begin) = start {
+            self.ordered.push((begin, text.len()));
+        }
+        self.unique.extend_from_slice(&self.ordered);
+        self.unique
+            .sort_unstable_by(|&a, &b| word(text, a).cmp(word(text, b)));
+        self.unique
+            .dedup_by(|a, b| word(text, *a) == word(text, *b));
+        self.bigrams
+            .extend(self.ordered.windows(2).map(|w| (w[0], w[1])));
+        self.bigrams
+            .sort_unstable_by(|&a, &b| bigram(text, a).cmp(&bigram(text, b)));
+        self.bigrams
+            .dedup_by(|a, b| bigram(text, *a) == bigram(text, *b));
+    }
+}
+
+fn common_count<T, U>(
+    a: &[T],
+    b: &[U],
+    mut compare: impl FnMut(&T, &U) -> Ordering,
+    mut on_equal: impl FnMut(&T),
+) -> usize {
+    let (mut i, mut j, mut count) = (0, 0, 0);
+    while i < a.len() && j < b.len() {
+        match compare(&a[i], &b[j]) {
+            Ordering::Less => i += 1,
+            Ordering::Greater => j += 1,
+            Ordering::Equal => {
+                count += 1;
+                on_equal(&a[i]);
+                i += 1;
+                j += 1;
+            }
+        }
+    }
+    count
 }
 
 fn ratio(a: usize, b: usize) -> f64 {
@@ -30,10 +100,17 @@ fn flag(value: bool) -> f64 {
 /// Only the listed canonical compositions and single-character case folds
 /// are supported. Do not silently approximate arbitrary Unicode text.
 pub fn normalize_relation_text(raw: &str) -> Result<String, HeadError> {
+    let mut out = String::new();
+    normalize_relation_text_into(raw, &mut out)?;
+    Ok(out)
+}
+
+pub(crate) fn normalize_relation_text_into(raw: &str, out: &mut String) -> Result<(), HeadError> {
+    out.clear();
     if raw.len() > MAX_TEXT_BYTES {
         return Err(HeadError::Invalid("relation text size limit"));
     }
-    let mut out = String::with_capacity(raw.len());
+    out.reserve(raw.len());
     let mut pending_space = false;
     let mut chars = raw.chars().peekable();
     while let Some(c) = chars.next() {
@@ -105,8 +182,8 @@ pub fn normalize_relation_text(raw: &str) -> Result<String, HeadError> {
         }
         out.push(value);
     }
-    validate_normalized_text(&out)?;
-    Ok(out)
+    validate_normalized_text(out)?;
+    Ok(())
 }
 
 /// Compute the fixed thirteen features in the original training order.
@@ -165,48 +242,65 @@ pub fn structural_features(
     premise: &str,
     hypothesis: &str,
 ) -> Result<[f64; STRUCTURAL_DIM], HeadError> {
+    structural_features_with_scratch(premise, hypothesis, &mut StructuralScratch::default())
+}
+
+pub fn structural_features_with_scratch(
+    premise: &str,
+    hypothesis: &str,
+    scratch: &mut StructuralScratch,
+) -> Result<[f64; STRUCTURAL_DIM], HeadError> {
     validate_normalized_text(premise)?;
     validate_normalized_text(hypothesis)?;
-    let a = tokens(premise);
-    let b = tokens(hypothesis);
-    let x: HashSet<_> = a.iter().copied().collect();
-    let y: HashSet<_> = b.iter().copied().collect();
-    let common = x.intersection(&y).count();
-    let neg = |set: &HashSet<&str>| {
-        set.iter().any(|s| {
-            matches!(
-                *s,
-                "não" | "nunca" | "nem" | "sem" | "nenhum" | "nenhuma" | "jamais"
-            )
-        })
+    scratch.premise.fill(premise);
+    scratch.hypothesis.fill(hypothesis);
+    let a = &scratch.premise;
+    let b = &scratch.hypothesis;
+    let x = &a.unique;
+    let y = &b.unique;
+    let digit = |s: &str| s.bytes().any(|c| c.is_ascii_digit());
+    let neg = |s: &str| {
+        matches!(
+            s,
+            "não" | "nunca" | "nem" | "sem" | "nenhum" | "nenhuma" | "jamais"
+        )
     };
-    let digits = |set: &HashSet<&str>| {
-        set.iter()
-            .filter(|s| s.bytes().any(|c| c.is_ascii_digit()))
-            .count()
-    };
-    let digit_common = x
-        .intersection(&y)
-        .filter(|s| s.bytes().any(|c| c.is_ascii_digit()))
-        .count();
-    let ba: HashSet<_> = a.windows(2).map(|v| (v[0], v[1])).collect();
-    let bb: HashSet<_> = b.windows(2).map(|v| (v[0], v[1])).collect();
-    let na = neg(&x);
-    let nb = neg(&y);
+    let mut digit_common = 0;
+    let common = common_count(
+        x,
+        y,
+        |&i, &j| word(premise, i).cmp(word(hypothesis, j)),
+        |&i| digit_common += usize::from(digit(word(premise, i))),
+    );
+    let da = x.iter().filter(|&&i| digit(word(premise, i))).count();
+    let db = y.iter().filter(|&&i| digit(word(hypothesis, i))).count();
+    let na = x.iter().any(|&i| neg(word(premise, i)));
+    let nb = y.iter().any(|&i| neg(word(hypothesis, i)));
+    let bc = common_count(
+        &a.bigrams,
+        &b.bigrams,
+        |&i, &j| bigram(premise, i).cmp(&bigram(hypothesis, j)),
+        |_| {},
+    );
+    let same = a.ordered.len() == b.ordered.len()
+        && a.ordered
+            .iter()
+            .zip(&b.ordered)
+            .all(|(&i, &j)| word(premise, i) == word(hypothesis, j));
     Ok([
-        ratio(common, x.union(&y).count()),
+        ratio(common, x.len() + y.len() - common),
         ratio(common, x.len()),
         ratio(common, y.len()),
-        ratio(a.len(), b.len()),
-        ratio(b.len(), a.len()),
-        x.difference(&y).count() as f64,
-        y.difference(&x).count() as f64,
+        ratio(a.ordered.len(), b.ordered.len()),
+        ratio(b.ordered.len(), a.ordered.len()),
+        (x.len() - common) as f64,
+        (y.len() - common) as f64,
         flag(na),
         flag(nb),
         flag(na != nb),
-        flag(digits(&x) != digit_common || digits(&y) != digit_common),
-        ratio(ba.intersection(&bb).count(), ba.union(&bb).count()),
-        flag(a == b),
+        flag(da != digit_common || db != digit_common),
+        ratio(bc, a.bigrams.len() + b.bigrams.len() - bc),
+        flag(same),
     ])
 }
 
@@ -274,6 +368,95 @@ impl SelectivePolicy {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::collections::HashSet;
+
+    // Independent reference retaining the original hash-set semantics.
+    fn reference(a: &str, b: &str) -> [f64; STRUCTURAL_DIM] {
+        fn tokens(s: &str) -> Vec<&str> {
+            s.split(|c: char| !(c.is_alphanumeric() || c == '_'))
+                .filter(|s| !s.is_empty())
+                .collect()
+        }
+        let a = tokens(a);
+        let b = tokens(b);
+        let x: HashSet<_> = a.iter().copied().collect();
+        let y: HashSet<_> = b.iter().copied().collect();
+        let common = x.intersection(&y).count();
+        let neg = |s: &HashSet<&str>| {
+            s.iter().any(|s| {
+                matches!(
+                    *s,
+                    "não" | "nunca" | "nem" | "sem" | "nenhum" | "nenhuma" | "jamais"
+                )
+            })
+        };
+        let digit = |s: &&str| s.bytes().any(|c| c.is_ascii_digit());
+        let dc = x.intersection(&y).filter(|s| digit(s)).count();
+        let da = x.iter().filter(|s| digit(s)).count();
+        let db = y.iter().filter(|s| digit(s)).count();
+        let ba: HashSet<_> = a.windows(2).map(|w| (w[0], w[1])).collect();
+        let bb: HashSet<_> = b.windows(2).map(|w| (w[0], w[1])).collect();
+        let na = neg(&x);
+        let nb = neg(&y);
+        [
+            ratio(common, x.union(&y).count()),
+            ratio(common, x.len()),
+            ratio(common, y.len()),
+            ratio(a.len(), b.len()),
+            ratio(b.len(), a.len()),
+            x.difference(&y).count() as f64,
+            y.difference(&x).count() as f64,
+            flag(na),
+            flag(nb),
+            flag(na != nb),
+            flag(da != dc || db != dc),
+            ratio(ba.intersection(&bb).count(), ba.union(&bb).count()),
+            flag(a == b),
+        ]
+    }
+
+    #[test]
+    fn sorted_structural_scratch_matches_hashset_reference() {
+        let long = "ação não 2 gato ".repeat(100) + "fim";
+        let cases = [
+            "...",
+            "—",
+            "a",
+            "não não nem",
+            "sem 2 gatos",
+            "2 3 2",
+            "a_b b2 a_b",
+            "ação, café!",
+            "a a b a",
+            "b a b",
+            long.as_str(),
+        ];
+        let mut scratch = StructuralScratch::default();
+        for a in cases {
+            for b in cases {
+                assert_eq!(
+                    structural_features_with_scratch(a, b, &mut scratch).unwrap(),
+                    reference(a, b),
+                    "{a:?} / {b:?}"
+                );
+            }
+        }
+        assert!(structural_features_with_scratch("", "a", &mut scratch).is_err());
+        assert_eq!(
+            structural_features_with_scratch("...", "a", &mut scratch).unwrap(),
+            reference("...", "a")
+        );
+    }
+
+    #[test]
+    fn normalization_buffer_reuse_replaces_previous_text() {
+        let mut out = String::new();
+        normalize_relation_text_into("  NÃO  TEM   CAFÉ ", &mut out).unwrap();
+        assert_eq!(out, "não tem café");
+        assert!(normalize_relation_text_into("東京", &mut out).is_err());
+        normalize_relation_text_into("A", &mut out).unwrap();
+        assert_eq!(out, "a");
+    }
 
     #[test]
     fn normalizes_supported_raw_text_and_rejects_other_domains() {

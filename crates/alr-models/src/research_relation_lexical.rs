@@ -1,6 +1,8 @@
 //! Bounded lexical feature extraction for the frozen normalized-text baseline.
 use crate::research_quantized_head::HeadError;
-use crate::research_relation_features::{structural_features, StructuralScaler, STRUCTURAL_DIM};
+use crate::research_relation_features::{
+    structural_features_with_scratch, StructuralScaler, StructuralScratch, STRUCTURAL_DIM,
+};
 use sha2::{Digest, Sha256};
 use std::collections::HashMap;
 use std::io::Read;
@@ -15,6 +17,7 @@ pub type RelationFeatureView<'a> = ([(usize, f64); STRUCTURAL_DIM], &'a [(usize,
 /// not a secure-memory/zeroization facility.
 #[derive(Default)]
 pub struct LexicalScratch {
+    structural: StructuralScratch,
     hits: Sparse,
     offsets: Vec<usize>,
     bigram: String,
@@ -234,7 +237,11 @@ impl LexicalFeatures {
         scratch: &'a mut LexicalScratch,
     ) -> Result<RelationFeatureView<'a>, HeadError> {
         scratch.output.clear();
-        let structural = scaler.transform(structural_features(premise, hypothesis)?)?;
+        let structural = scaler.transform(structural_features_with_scratch(
+            premise,
+            hypothesis,
+            &mut scratch.structural,
+        )?)?;
         let out = &mut scratch.output;
         out.extend_from_slice(&structural);
         let mut offset = STRUCTURAL_DIM;
