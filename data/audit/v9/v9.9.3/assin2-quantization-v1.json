@@ -1,0 +1,175 @@
+{
+  "baseline_sha256": "39be2581cb54132797708f255414a0f790f4ffa2ec8c9fce98b66b9e51e91c45",
+  "block_size": 256,
+  "development_only": true,
+  "float64_coefficient_payload_bytes": 1116304,
+  "formal_qualification": false,
+  "frozen_policy": {
+    "guard": 0.5,
+    "negative": 0.57,
+    "positive": 0.94,
+    "weight": 1.0
+  },
+  "fusion_sha256": "c9255e381c1a0967c59c4f96a7119bea8e860cefedcf30827377cccfcc3d4faa",
+  "limitations": [
+    "Only coefficients quantized; vocabulary, IDF and scaler excluded from size comparison.",
+    "Python sparse floating-point inference after dequantization, not integer or Rust runtime inference.",
+    "Reused development data; no scientific qualification."
+  ],
+  "model_sha256": "0b5d87a1d4012ca63b505c27ceda4947c884d12b3b59875a9a0cfd0254239832",
+  "partition_sha256": {
+    "calibration": "6e6f72aea468b3bd47600562cae0a250b8ee6d475d178c2d0be48631b2d88aeb",
+    "train": "183532722041650cac55fa6a44713c43832a3a55dc9640c84e6691b8b4b45c48",
+    "validation": "216bc721fe8d58f7d123f4adbb3fee08ab65dd229fc26b58525cbcd0b00a3f5b"
+  },
+  "prediction_sha256": {
+    "lexical_pair": "1fd113470271fb078d635a5323c29a2e5031ad1bfb4f314ec455c25fd82d681a",
+    "structural_pair": "86fbb1f3434cb002ffef28154418039bc48274c46e5c2261f66d49290088d54c"
+  },
+  "promotion_eligible": false,
+  "reused_validation": true,
+  "runtime_artifact": false,
+  "schema": 1,
+  "script_sha256": "1fb9655f00a0ec02850771fa43d4582dc1d3657d12be8703e5653a130e544e90",
+  "source_manifest_sha256": "d14a231045817fca2d015c9f8adc8f350dedd3a964b15d375bdd4eaa0bd7209b",
+  "variants": {
+    "int16": {
+      "archive_bytes": 282924,
+      "coefficient_payload_bytes": 281276,
+      "roles": {
+        "calibration": {
+          "changed_decisions": 0,
+          "lost_acceptances": 0,
+          "metrics": {
+            "accepted": 558,
+            "affirm_precision": 0.9491525423728814,
+            "correct_accepted": 511,
+            "correct_resolution": 0.5295336787564767,
+            "coverage": 0.5782383419689119,
+            "entailment_recall": 0.3514644351464435,
+            "false_affirm": 9,
+            "false_affirm_rate": 0.018480492813141684,
+            "false_negative": 38,
+            "negative_precision": 0.9002624671916011,
+            "rows": 965,
+            "selective_accuracy": 0.9157706093189965,
+            "true_affirm": 168,
+            "true_negative": 343
+          },
+          "newly_accepted": 0,
+          "probability_error": {
+            "lexical_pair": {
+              "max_abs": 3.5635574105352674e-05,
+              "mean_abs": 4.3841306245670574e-06
+            },
+            "structural_pair": {
+              "max_abs": 3.2222984215124484e-05,
+              "mean_abs": 2.8292615474810255e-06
+            }
+          }
+        },
+        "validation": {
+          "changed_decisions": 0,
+          "lost_acceptances": 0,
+          "metrics": {
+            "accepted": 326,
+            "affirm_precision": 0.9489795918367347,
+            "correct_accepted": 304,
+            "correct_resolution": 0.5527272727272727,
+            "coverage": 0.5927272727272728,
+            "entailment_recall": 0.34065934065934067,
+            "false_affirm": 5,
+            "false_affirm_rate": 0.018050541516245487,
+            "false_negative": 17,
+            "negative_precision": 0.9254385964912281,
+            "rows": 550,
+            "selective_accuracy": 0.9325153374233128,
+            "true_affirm": 93,
+            "true_negative": 211
+          },
+          "newly_accepted": 0,
+          "probability_error": {
+            "lexical_pair": {
+              "max_abs": 4.079679431445715e-05,
+              "mean_abs": 4.701179680710877e-06
+            },
+            "structural_pair": {
+              "max_abs": 3.102883625538677e-05,
+              "mean_abs": 2.760563785348432e-06
+            }
+          }
+        }
+      },
+      "sha256": "509c55d97cee2de326940a4d27ebc23c542949d1b4a766886b6a5f794d01f21e"
+    },
+    "int8": {
+      "archive_bytes": 143388,
+      "coefficient_payload_bytes": 141740,
+      "roles": {
+        "calibration": {
+          "changed_decisions": 2,
+          "lost_acceptances": 0,
+          "metrics": {
+            "accepted": 560,
+            "affirm_precision": 0.949438202247191,
+            "correct_accepted": 513,
+            "correct_resolution": 0.5316062176165803,
+            "coverage": 0.5803108808290155,
+            "entailment_recall": 0.35355648535564854,
+            "false_affirm": 9,
+            "false_affirm_rate": 0.018480492813141684,
+            "false_negative": 38,
+            "negative_precision": 0.900523560209424,
+            "rows": 965,
+            "selective_accuracy": 0.9160714285714285,
+            "true_affirm": 169,
+            "true_negative": 344
+          },
+          "newly_accepted": 2,
+          "probability_error": {
+            "lexical_pair": {
+              "max_abs": 0.004545610419238955,
+              "mean_abs": 0.0005301667757985824
+            },
+            "structural_pair": {
+              "max_abs": 0.008657938529593734,
+              "mean_abs": 0.0014411819322462543
+            }
+          }
+        },
+        "validation": {
+          "changed_decisions": 0,
+          "lost_acceptances": 0,
+          "metrics": {
+            "accepted": 326,
+            "affirm_precision": 0.9489795918367347,
+            "correct_accepted": 304,
+            "correct_resolution": 0.5527272727272727,
+            "coverage": 0.5927272727272728,
+            "entailment_recall": 0.34065934065934067,
+            "false_affirm": 5,
+            "false_affirm_rate": 0.018050541516245487,
+            "false_negative": 17,
+            "negative_precision": 0.9254385964912281,
+            "rows": 550,
+            "selective_accuracy": 0.9325153374233128,
+            "true_affirm": 93,
+            "true_negative": 211
+          },
+          "newly_accepted": 0,
+          "probability_error": {
+            "lexical_pair": {
+              "max_abs": 0.004481385258752579,
+              "mean_abs": 0.0005666307830493478
+            },
+            "structural_pair": {
+              "max_abs": 0.00959081957313962,
+              "mean_abs": 0.0012995473028786623
+            }
+          }
+        }
+      },
+      "sha256": "f7c51ac1a1b9947e1fe9673f70f19a300d7c35d6df23d0e824cfd7ec286e4be7"
+    }
+  }
+}

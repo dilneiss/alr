@@ -1,3 +1,5 @@
 # Minimal Python dependencies required by CI workflow gates.
 # Kept explicit so `actions/setup-python` can cache pip by this file's hash.
 pyyaml
+# Offline coefficient quantization unit tests; never a runtime dependency.
+numpy>=1.26.4,<3
