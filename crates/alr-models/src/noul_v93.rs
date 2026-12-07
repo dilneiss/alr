@@ -971,6 +971,7 @@ pub fn split_clauses(raw_state: &str) -> Vec<ClauseSpan> {
                 || folded.contains(", se "));
         let is_hedged = piece.ends_with('?')
             || crate::noul_evidence::has_explicit_future_projection(&piece)
+            || crate::noul_evidence::has_epistemic_uncertainty(&piece)
             || HEDGED_MARKERS
                 .iter()
                 .any(|m| contains_word_prefix_marker(&folded, m));
@@ -2914,6 +2915,67 @@ mod tests {
             "Carlos transferiu para Ana"
         ));
         assert!(!detect_role_swap("Alice paid Bob", "Alice paid Bob"));
+    }
+
+    #[test]
+    fn epistemic_modality_cannot_supply_facts_or_supersede_observations() {
+        let profile = NoulCalibrationProfile::conservative();
+        for (state, claim, expected) in [
+            (
+                "The card is probably locked.",
+                "The card is locked",
+                NoulDecisionState::Unknown,
+            ),
+            (
+                "The card may not be locked.",
+                "The card is locked",
+                NoulDecisionState::Unknown,
+            ),
+            (
+                "The card could remain locked.",
+                "The card is locked",
+                NoulDecisionState::Unknown,
+            ),
+            (
+                "O cartão provavelmente está bloqueado.",
+                "O cartão está bloqueado",
+                NoulDecisionState::Unknown,
+            ),
+            (
+                "O cartão pode estar bloqueado.",
+                "O cartão está bloqueado",
+                NoulDecisionState::Unknown,
+            ),
+            (
+                "The order total probably is $180.",
+                "Order exceeds $150",
+                NoulDecisionState::Unknown,
+            ),
+            (
+                "The order total is $120. Correction: the order total probably is $180.",
+                "Order exceeds $150",
+                NoulDecisionState::False,
+            ),
+            (
+                "The badge was activated on May 12.",
+                "The badge was activated",
+                NoulDecisionState::True,
+            ),
+            (
+                "The Mayfield badge is valid.",
+                "The Mayfield badge is valid",
+                NoulDecisionState::True,
+            ),
+        ] {
+            let result = evaluate_noul_open_world_scoped(state, claim, None, Some(&profile), None);
+            assert_eq!(result.state, expected, "{state}: {result:?}");
+            if expected == NoulDecisionState::Unknown {
+                assert!(
+                    split_clauses(state).iter().all(|c| !c.is_factual),
+                    "{state}"
+                );
+            }
+        }
     }
 
     #[test]

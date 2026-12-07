@@ -599,6 +599,9 @@ fn has_epistemic_modality(tokens: &[String]) -> bool {
                 | "probably"
                 | "allegedly"
                 | "apparently"
+                | "supposedly"
+                | "purportedly"
+                | "presumably"
                 | "talvez"
                 | "possivelmente"
                 | "provavelmente"
@@ -606,6 +609,7 @@ fn has_epistemic_modality(tokens: &[String]) -> bool {
                 | "supostamente"
                 | "poderia"
                 | "poderiam"
+                | "presumivelmente"
         ) {
             return true;
         }
@@ -651,6 +655,20 @@ fn has_epistemic_modality(tokens: &[String]) -> bool {
     })
 }
 
+/// Shared observation guard for structural reasoning and citation attribution.
+/// Explicit uncertainty labels are recognized at the start of a clause, not
+/// merely because an entity has a name such as "draft invoice".
+pub(crate) fn has_epistemic_uncertainty(clause: &str) -> bool {
+    let tokens = tokens_of(clause);
+    has_epistemic_modality(&tokens)
+        || tokens.first().is_some_and(|token| {
+            matches!(
+                token.as_str(),
+                "unconfirmed" | "unverified" | "rumor" | "rumour" | "boato" | "rumores"
+            )
+        })
+}
+
 /// Explicit future state projections cannot establish an observed state. Use
 /// bounded grammatical cues plus a future date marker, not bare topic words.
 /// A claim about a schedule itself requires separate typed schedule evidence.
@@ -690,7 +708,7 @@ fn clause_facts(clause: &str) -> ClauseFacts {
         "interrogative"
     } else if conditional {
         "conditional"
-    } else if has_explicit_future_projection(clause) || has_epistemic_modality(&tokens) {
+    } else if has_explicit_future_projection(clause) || has_epistemic_uncertainty(clause) {
         "hypothetical"
     } else if has_normative_condition(clause) {
         "normative_rule"
@@ -1688,6 +1706,30 @@ mod tests {
             "A caixa A17 foi lacrada pelo técnico responsável",
         );
         assert_eq!(ev.outcome().0, "insufficient", "{ev:?}");
+    }
+
+    #[test]
+    fn uncertain_verification_and_rumors_cannot_settle_observations() {
+        for (state, claim) in [
+            ("Unconfirmed: the card is locked.", "The card is locked"),
+            ("Unverified: the card is not locked.", "The card is locked"),
+            ("Rumor: the card is locked.", "The card is locked"),
+            ("Boato: o cartão está bloqueado.", "O cartão está bloqueado"),
+            ("The card is supposedly locked.", "The card is locked"),
+        ] {
+            let result = analyze(state, claim);
+            assert_eq!(result.outcome().0, "insufficient", "{state}: {result:?}");
+            assert!(result.supporting.is_empty() && result.contradicting.is_empty());
+        }
+        assert_eq!(
+            analyze(
+                "The draft invoice is approved.",
+                "The draft invoice is approved"
+            )
+            .outcome()
+            .0,
+            "affirmative"
+        );
     }
 
     #[test]
