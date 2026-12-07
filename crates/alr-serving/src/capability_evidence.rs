@@ -192,7 +192,7 @@ pub struct VerifiedCapabilityEvaluation {
 impl VerifiedCapabilityEvaluation {
     fn proof_digest(&self) -> String {
         let proof = json!({
-            "schema": "alr-capability-eval-proof-v2",
+            "schema": "alr-capability-eval-proof-v3",
             "capability": self.capability,
             "tenant": self.tenant,
             "domain": self.domain,
@@ -543,6 +543,7 @@ fn validate_dataset_rows(
         }
         Ok(())
     }
+    let mut seen = std::collections::HashMap::new();
     for (index, row) in rows.iter().enumerate() {
         validate_row(capability, task_profile, row).map_err(|error| {
             EvidenceError::Invalid(format!(
@@ -550,8 +551,97 @@ fn validate_dataset_rows(
                 index + 1
             ))
         })?;
+        // Use the actual evaluation inputs rather than row IDs, metadata or gold
+        // labels. A repeated input must not receive additional statistical weight.
+        let (identity, target) = dataset_observation_identity(capability, task_profile, row)?;
+        if let Some((previous, previous_target)) =
+            seen.insert(identity, (index + 1, target.clone()))
+        {
+            let kind = if previous_target == target {
+                "duplicate"
+            } else {
+                "conflicting"
+            };
+            return Err(EvidenceError::Invalid(format!(
+                "{capability} evaluation row {}: {kind} observation also present at row {previous}",
+                index + 1
+            )));
+        }
     }
     Ok(())
+}
+
+/// Called after schema validation. Normalize transport aliases and metadata,
+/// preserve text case/punctuation, and keep ordered STS pairs distinct.
+fn dataset_observation_identity(
+    capability: &str,
+    task_profile: &str,
+    row: &Value,
+) -> Result<(String, Value), EvidenceError> {
+    let text = |fields: &[&str]| -> String {
+        fields
+            .iter()
+            .find_map(|f| row.get(*f).and_then(Value::as_str))
+            .unwrap_or_default()
+            .trim()
+            .to_string()
+    };
+    let gold = || {
+        row.get("gold_label")
+            .or_else(|| row.get("label"))
+            .cloned()
+            .unwrap_or(Value::Null)
+    };
+    let (input, target) = match capability {
+        "choice" => {
+            let mut candidates = candidates_from_value(&row["candidates"])?;
+            candidates.sort_by(|a, b| a.label.cmp(&b.label));
+            (
+                json!([text(&["state", "query", "text"]), candidates]),
+                gold(),
+            )
+        }
+        "noul" => (
+            json!([
+                text(&["state", "text"]),
+                text(&["proposition"]),
+                row.get("criteria")
+            ]),
+            json!(normalize_noul_label(gold().as_str().unwrap_or_default())),
+        ),
+        "score" => {
+            let rubric = parse_rubric(
+                row.get("rubric")
+                    .or_else(|| row.get("criteria"))
+                    .ok_or_else(|| EvidenceError::Invalid("missing pinned Score rubric".into()))?,
+            )
+            .map_err(|e| EvidenceError::Invalid(format!("invalid Score rubric: {e}")))?;
+            let input = if task_profile == "sts_pair" {
+                json!([text(&["premise"]), text(&["hypothesis"]), rubric])
+            } else {
+                json!([text(&["state", "text"]), rubric])
+            };
+            let target = if row.get("ood").and_then(Value::as_bool).unwrap_or(false) {
+                Value::Null
+            } else {
+                let norm = row
+                    .get("target_norm")
+                    .and_then(Value::as_f64)
+                    .unwrap_or_else(|| {
+                        (row["target_score"].as_f64().unwrap_or_default() - rubric.min)
+                            / rubric.range().max(1e-9)
+                    });
+                json!(norm.clamp(0.0, 1.0))
+            };
+            (input, target)
+        }
+        _ => {
+            return Err(EvidenceError::Invalid(
+                "unsupported capability inventory".into(),
+            ))
+        }
+    };
+    Ok((sha256_hex(input.to_string().as_bytes()), target))
 }
 
 fn candidates_from_value(val: &Value) -> Result<Vec<Candidate>, EvidenceError> {
@@ -1243,6 +1333,53 @@ pub fn verify_capability_evaluation(
 #[cfg(test)]
 mod precision_tests {
     use super::*;
+
+    #[test]
+    fn repeated_semantic_inputs_cannot_inflate_evaluation_counts() {
+        let choice = json!({"state":"sample", "candidates":["a","b"], "gold_label":"a"});
+        let duplicate = json!({"id":"different", "query":" sample ", "candidates":[{"label":"b","description":"b"},"a"], "label":"a"});
+        let conflict = json!({"text":"sample", "candidates":["b","a"], "gold_label":null});
+        let distinct = json!({"state":"sample", "candidates":["a","c"], "gold_label":"a"});
+        for (row, expected) in [
+            (duplicate, "duplicate observation"),
+            (conflict, "conflicting observation"),
+        ] {
+            let err =
+                validate_dataset_rows("choice", "default", &[choice.clone(), row]).unwrap_err();
+            assert!(err.to_string().contains(expected), "{err}");
+        }
+        assert!(validate_dataset_rows("choice", "default", &[choice, distinct]).is_ok());
+        let noul = json!({"state":"evidence", "proposition":"claim", "label":"ENTAILMENT"});
+        let dup = json!({"text":"evidence", "proposition":"claim", "gold_label":"TRUE"});
+        let conflict = json!({"state":"evidence", "proposition":"claim", "label":"FALSE"});
+        let distinct = json!({"state":"evidence", "proposition":"another claim", "label":"FALSE"});
+        for (row, expected) in [
+            (dup, "duplicate observation"),
+            (conflict, "conflicting observation"),
+        ] {
+            let err = validate_dataset_rows("noul", "default", &[noul.clone(), row]).unwrap_err();
+            assert!(err.to_string().contains(expected), "{err}");
+        }
+        assert!(validate_dataset_rows("noul", "default", &[noul, distinct]).is_ok());
+        let score = json!({"state":"sample", "rubric":["low","high"], "target_norm":0.5});
+        let dup = json!({"text":"sample", "criteria":["low","high"], "target_score":0.5});
+        let conflict = json!({"state":"sample", "rubric":["low","high"], "ood":true});
+        let distinct = json!({"state":"sample", "rubric":["bad","good"], "target_norm":0.5});
+        for (row, expected) in [
+            (dup, "duplicate observation"),
+            (conflict, "conflicting observation"),
+        ] {
+            let err = validate_dataset_rows("score", "default", &[score.clone(), row]).unwrap_err();
+            assert!(err.to_string().contains(expected), "{err}");
+        }
+        assert!(validate_dataset_rows("score", "default", &[score, distinct]).is_ok());
+        let pair =
+            json!({"premise":"a", "hypothesis":"b", "rubric":["low","high"], "target_norm":0.5});
+        let reverse =
+            json!({"premise":"b", "hypothesis":"a", "rubric":["low","high"], "target_norm":0.5});
+        assert!(validate_dataset_rows("score", "sts_pair", &[pair.clone(), reverse]).is_ok());
+        assert!(validate_dataset_rows("score", "sts_pair", &[pair.clone(), pair]).is_err());
+    }
 
     #[test]
     fn capability_dataset_schema_rejects_ambiguous_and_malformed_rows() {
