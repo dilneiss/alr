@@ -1,7 +1,8 @@
 // Optional real-browser smoke test. Uses Node 24's built-in WebSocket and a
 // locally installed Chromium browser, so no package installation is required.
 // Serves the exact embedded HTML and repository assets on a private localhost
-// port; API responses are test fixtures, never live service calls.
+// port; API responses are test fixtures unless ALR_TEST_GAME_API points to
+// the isolated Rust integration server.
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { createServer } from 'node:http';
@@ -27,7 +28,7 @@ assert.ok(browserPath, 'Set CHROME_PATH to an installed Chromium browser');
 const profile = mkdtempSync(join(tmpdir(), 'alr-playground-smoke-'));
 const types = { '.js': 'application/javascript', '.json': 'application/json', '.css': 'text/css', '.png': 'image/png', '.webp': 'image/webp', '.svg': 'image/svg+xml' };
 const staticRoot = resolve(root, 'static');
-const server = createServer((req, res) => {
+const server = createServer(async (req, res) => {
     const path = new URL(req.url, 'http://127.0.0.1').pathname;
     if (path === '/') {
         res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
@@ -38,6 +39,20 @@ const server = createServer((req, res) => {
         if (file.startsWith(staticRoot + sep) && existsSync(file)) {
             res.writeHead(200, { 'Content-Type': types[extname(file)] || 'application/octet-stream' });
             return res.end(readFileSync(file));
+        }
+    }
+    if (process.env.ALR_TEST_GAME_API && /^\/api\/v1\/games\/[a-z]+\/step$/.test(path) && req.method === 'POST') {
+        try {
+            const chunks = [];
+            for await (const chunk of req) chunks.push(chunk);
+            const upstream = await fetch(process.env.ALR_TEST_GAME_API + path, {
+                method: 'POST', headers: {'Content-Type':'application/json'}, body: Buffer.concat(chunks),
+            });
+            res.writeHead(upstream.status, {'Content-Type':'application/json'});
+            return res.end(await upstream.text());
+        } catch {
+            res.writeHead(502, {'Content-Type':'application/json'});
+            return res.end('{"error":"Test game API unavailable"}');
         }
     }
     res.writeHead(200, { 'Content-Type': 'application/json' });
@@ -130,6 +145,26 @@ try {
         assert.equal(state.webgl, true, 'FPS WebGL context');
         assert.doesNotMatch([state.title, state.controls, state.score].join(' '), /[ãõçáéíóúâêôà]|\b(?:Jogador|Inimigo|Fichas|Mão|Espaço|aguardando)\b/i);
         console.log(`Browser rendered ${game}: ${state.title}`);
+    }
+    if (process.env.ALR_TEST_GAME_API) {
+        const fps = await evaluate(`(async () => {
+            switchGame('fps');
+            gameMode = 'ai';
+            let rngState = 42;
+            const originalRandom = Math.random;
+            Math.random = () => { rngState = (Math.imul(rngState,1664525)+1013904223)>>>0; return rngState/4294967296; };
+            try {
+                for(let i=0;i<180 && !gameFinished;i++){
+                    await gameLoopTick();
+                    if(telGameShield.textContent.includes('engine unavailable')) throw Error(telGameShield.textContent);
+                }
+                return {ticks:gameSteps,kills:threeKills,ammo:threeAmmo,finished:gameFinished,result:gameResultBanner.textContent};
+            } finally { Math.random = originalRandom; }
+        })()`);
+        console.log('Live FPS WebGL:', JSON.stringify(fps));
+        assert.equal(fps.finished, true, 'FPS must reach a declared terminal state');
+        assert.equal(fps.kills, 10, 'FPS should reach its target goal');
+        assert.equal(fps.ammo, 10, 'Each target requires exactly two shots');
     }
     await evaluate('switchGame("pong"); gameMode="human"; for(let i=0;i<7;i++){pongBall={x:561,y:10,vx:8,vy:0};updatePong();} drawGameFrame();');
     assert.match(await evaluate('gameResultBanner.innerText'), /Blue wins.*7:0/);

@@ -14567,12 +14567,16 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
             gameTickInFlight = token;
             try {
             const gameAtTick = currentGame;
+            const modeAtTick = gameMode;
             gameSteps++;
             engineDecision = null;
-            if (gameMode === 'ai') {
+            const needsEngine = gameAtTick === 'worms'
+                ? !wormsMissile && (gameMode === 'ai' || wormsTurn === 'R')
+                : gameMode === 'ai';
+            if (needsEngine) {
                 try {
                     const decision = await engineStep(gameAtTick, buildObservation(gameAtTick), token);
-                    if (!decision || token !== gameLoopToken || gameAtTick !== currentGame || gameMode !== 'ai') return;
+                    if (!decision || token !== gameLoopToken || gameAtTick !== currentGame || gameMode !== modeAtTick) return;
                     engineDecision = decision;
                 } catch (error) {
                     if (token === gameLoopToken) pauseForEngineError(error);
@@ -14580,7 +14584,7 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
                 }
                 // The user switched games or handed control back to the player
                 // while the engine was answering: drop the late AI decision.
-                if (gameAtTick !== currentGame || gameMode !== 'ai') return;
+                if (gameAtTick !== currentGame || gameMode !== modeAtTick) return;
             }
             if (currentGame === 'snake') {
                 updateSnake();
@@ -15363,8 +15367,11 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
                     return;
                 }
                 playerInput.fire = false;
-                if (gameMode === 'ai') {
-                    if (!engineDecision || !engineDecision.payload) {
+                if (!humanTurn) {
+                    if (!engineDecision || engineDecision.action !== 'FIRE' || !engineDecision.payload ||
+                        !Number.isFinite(engineDecision.payload.angle) || !Number.isFinite(engineDecision.payload.power) ||
+                        engineDecision.payload.angle < 0 || engineDecision.payload.angle > 180 ||
+                        engineDecision.payload.power < 10 || engineDecision.payload.power > 100) {
                         pauseForEngineError(new Error('Worms engine returned no aiming solution'));
                         return;
                     }

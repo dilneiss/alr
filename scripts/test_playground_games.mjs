@@ -235,3 +235,45 @@ test('A delayed engine response after reset cannot move or overwrite a new match
     assert.equal(a.run('gameSteps'), 0);
     assert.notEqual(a.element('tel-game-engine').textContent, 'test');
 });
+
+test('live Rust HTTP: autonomous renderer ticks and Worms match', {skip: !process.env.ALR_TEST_GAME_API}, async () => {
+    const base = process.env.ALR_TEST_GAME_API;
+    for (const game of ['snake', 'dino', 'pong', 'cards', 'bomberman', 'tetris', 'worms']) {
+        const a = setup();
+        let requests = 0;
+        let predictedImpact = null;
+        a.sandbox.fetch = async (path, options) => {
+            requests++;
+            const response = await fetch(base + path, options);
+            assert.equal(response.status, 200, game);
+            const result = await response.json();
+            assert.equal(result.game, game);
+            assert.ok(result.engine && result.action);
+            if (game === 'worms') predictedImpact = result.payload.impact_x;
+            return {ok: true, json: async () => result};
+        };
+        // Reproducible random sequence for each independent simulation.
+        a.run('let rngState = 42; Math.random = () => { rngState = (Math.imul(rngState,1664525)+1013904223)>>>0; return rngState/4294967296; };');
+        a.select(game);
+        a.run('gameMode="ai";');
+        const limit = game === 'worms' ? 1600 : 240;
+        for (let tick = 0; tick < limit && !a.run('gameFinished'); tick++) {
+            const before = game === 'worms' ? a.run('wormsMissile !== null') : false;
+            const turn = game === 'worms' ? a.run('wormsTurn') : '';
+            const hp = game === 'worms' ? a.run('wormsTurn==="L" ? wormR.hp : wormL.hp') : 0;
+            await a.run('gameLoopTick()');
+            assert.doesNotMatch(a.element('tel-game-shield').textContent, /engine unavailable/i, game);
+            if (game === 'worms' && before && !a.run('wormsMissile !== null')) {
+                assert.notEqual(predictedImpact, null);
+                const expectedHit = Math.abs(predictedImpact - (turn === 'L' ? 470 : 70)) < 42;
+                assert.equal(a.run(turn === 'L' ? 'wormR.hp' : 'wormL.hp'), Math.max(0, hp - (expectedHit ? 35 : 0)));
+            }
+        }
+        assert.ok(requests > 0, game);
+        if (game === 'worms') {
+            assert.equal(a.run('gameFinished'), true, 'Worms did not finish within the tick budget');
+            assert.match(a.element('game-result-banner').textContent, /Battle ended/);
+        }
+        console.log(`Live ${game}: ${a.run('gameSteps')} ticks, ${requests} HTTP decisions, terminal=${a.run('gameFinished')}`);
+    }
+});

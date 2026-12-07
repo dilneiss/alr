@@ -17,8 +17,7 @@ use std::time::Instant;
 use alr_games::{
     Bomb, BombermanEnemy, BombermanEnvironment, BombermanPlayer, Card, CardAction,
     CardGameEnvironment, CardRank, CardSuit, CellType, ChromeDinoEnvironment, DinoObservation,
-    FpsGameEnvironment, GamePhase, ObstacleType, PlayerState3D, Target3D, Worm,
-    WormsGameEnvironment,
+    FpsGameEnvironment, GamePhase, ObstacleType, PlayerState3D, Target3D,
 };
 use alr_world::Vec3;
 
@@ -701,51 +700,87 @@ fn decide_fps(observation: &Value, seed: u64) -> Decision {
 }
 
 // ---------------------------------------------------------------------------
-// Worms — alr-games trajectory search (`recommend_aim`).
+// Worms — trajectory search in the Playground's pixel coordinate system.
 // ---------------------------------------------------------------------------
 
-fn decide_worms(observation: &Value, seed: u64) -> Decision {
-    let terrain: Vec<f32> = array(observation, "terrain")?
-        .iter()
-        .filter_map(Value::as_f64)
-        .map(|v| v as f32)
-        .collect();
-    if terrain.len() < 3 {
-        return Err("worms observation has no terrain".to_string());
+fn playground_worms_impact(
+    terrain: &[f64],
+    start_x: f64,
+    wind: f64,
+    angle: f64,
+    power: f64,
+) -> Option<usize> {
+    let radians = angle.to_radians();
+    let mut x = start_x;
+    let mut y = terrain[start_x.floor() as usize] - 18.0;
+    let mut vx = radians.cos() * power * 0.22;
+    let mut vy = -radians.sin() * power * 0.22;
+    for _ in 0..256 {
+        x += vx;
+        y += vy;
+        vy += 0.35;
+        vx += wind * 0.015;
+        if x < -20.0 || x > terrain.len() as f64 + 20.0 || y > 450.0 {
+            return None;
+        }
+        if x >= 0.0 && x < terrain.len() as f64 {
+            let column = x.floor() as usize;
+            if y >= terrain[column] {
+                return Some(column);
+            }
+        }
     }
-    let mut worms = Vec::new();
-    for worm in array(observation, "worms")? {
-        worms.push(Worm {
-            id: integer(worm, "id").unwrap_or(worms.len() as i32) as usize,
-            team: integer(worm, "team").unwrap_or(0) as u8,
-            x: number(worm, "x")?,
-            y: number(worm, "y")?,
-            hp: number(worm, "hp").unwrap_or(100.0),
-            max_hp: number(worm, "max_hp").unwrap_or(100.0),
-            alive: boolean(worm, "alive").unwrap_or(true),
-            angle_deg: number(worm, "angle")?,
-            power: number(worm, "power")?,
-        });
-    }
-    if worms.len() < 2 {
-        return Err("worms requires two worms".to_string());
-    }
-    let active = integer(observation, "active_worm_idx").unwrap_or(0) as usize;
+    None
+}
 
-    let mut env = WormsGameEnvironment::new(seed);
-    env.width = terrain.len();
-    env.terrain_heights = terrain;
-    env.worms = worms;
-    env.active_worm_idx = active.min(env.worms.len() - 1);
-    env.wind = number(observation, "wind").unwrap_or(0.0);
-    if env.active_worm_idx == 1 {
-        env.worms.swap(0, 1);
+fn decide_worms(observation: &Value, _seed: u64) -> Decision {
+    let terrain: Vec<f64> = array(observation, "terrain")?
+        .iter()
+        .map(|v| {
+            v.as_f64()
+                .filter(|n| n.is_finite())
+                .ok_or("invalid Worms terrain height")
+        })
+        .collect::<Result<_, _>>()?;
+    if terrain.len() != 560 {
+        return Err("Worms requires a 560-column Playground terrain".to_string());
     }
-    let (angle, power) = env.recommend_aim();
+    let worms = array(observation, "worms")?;
+    let active = integer(observation, "active_worm_idx").unwrap_or(0);
+    if worms.len() != 2 || !(0..=1).contains(&active) {
+        return Err("Worms requires two worms and a valid active index".to_string());
+    }
+    let shooter = number(&worms[active as usize], "x")? as f64;
+    let target = number(&worms[1 - active as usize], "x")? as f64;
+    let wind = observation
+        .get("wind")
+        .and_then(Value::as_f64)
+        .unwrap_or(0.0);
+    if ![shooter, target].iter().all(|x| (0.0..560.0).contains(x)) || !(-3.0..=3.0).contains(&wind)
+    {
+        return Err("invalid Worms position or wind".to_string());
+    }
+    // Search both directions using exactly the renderer's launch, gravity,
+    // wind and terrain impact convention. Prefer direct damage, then proximity.
+    let mut best: Option<(f64, i32, i32, usize)> = None;
+    for angle in (5..=175).step_by(2) {
+        for power in (10..=100).step_by(2) {
+            if let Some(impact) =
+                playground_worms_impact(&terrain, shooter, wind, angle as f64, power as f64)
+            {
+                let distance = (impact as f64 - target).abs();
+                if best.is_none_or(|(old, ..)| distance < old) {
+                    best = Some((distance, angle, power, impact));
+                }
+            }
+        }
+    }
+    let (distance, angle, power, impact) =
+        best.ok_or_else(|| "no Worms terrain impact found".to_string())?;
     Ok((
         "FIRE".to_string(),
-        "alr-games/worms.recommend_aim",
-        json!({ "angle": angle, "power": power }),
+        "alr-engine/worms.playground_trajectory",
+        json!({ "angle": angle, "power": power, "impact_x": impact, "predicted_hit": distance < 42.0 }),
     ))
 }
 
@@ -991,6 +1026,30 @@ mod tests {
         assert_eq!(action, "GAME_OVER");
         assert!(payload.get("rotation").is_none());
         assert!(decide_tetris(&json!({"grid":vec![vec![0;10];20],"shape":[[1,1],[1]]})).is_err());
+    }
+
+    #[test]
+    fn worms_prediction_hits_both_directions_on_renderer_terrain() {
+        let terrain: Vec<f64> = (0..560)
+            .map(|x| 330.0 + (x as f64 * 0.015).sin() * 35.0 + (x as f64 * 0.03).cos() * 15.0)
+            .collect();
+        for active in [0, 1] {
+            for wind in [-3.0, 0.0, 3.0] {
+                let observation = json!({
+                    "terrain": terrain,
+                    "worms": [{"x":70,"y":terrain[70],"hp":100,"angle":42,"power":58},{"x":470,"y":terrain[470],"hp":100,"angle":138,"power":55}],
+                    "active_worm_idx": active, "wind": wind
+                });
+                let (action, _, payload) = decide_worms(&observation, 42).unwrap();
+                assert_eq!(action, "FIRE");
+                assert_eq!(
+                    payload["predicted_hit"], true,
+                    "{active} / {wind}: {payload}"
+                );
+                let target = if active == 0 { 470 } else { 70 };
+                assert!((payload["impact_x"].as_i64().unwrap() - target).abs() < 42);
+            }
+        }
     }
 
     #[test]
