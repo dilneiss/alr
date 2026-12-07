@@ -142,9 +142,13 @@ def main():
                                 domain="default", capability="choice", task_profile="default",
                                 dataset_id="cap_choice_eval", split="operational_eval",
                                 evaluator_id="probe", evaluator_revision="v1",
-                                operating_point=dict(samples=100, known_samples=80, ood_samples=20,
-                                                     accepted=60, accuracy=.75, far=0., exact_agreement=.75,
-                                                     mae=0., ece=.1, ood_abstention=1., coverage=.6))
+                                operating_point=dict(samples=4, known_samples=3, ood_samples=1,
+                                                     accepted=3, accuracy=1., far=0., exact_agreement=1.,
+                                                     mae=0., ece=.1, ood_abstention=1., coverage=1.))
+                if args.protocol_version == 1:
+                    evidence["operating_point"] = dict(samples=100, known_samples=80, ood_samples=20,
+                                                       accepted=60, accuracy=.75, far=0., exact_agreement=.75,
+                                                       mae=0., ece=.1, ood_abstention=1., coverage=.6)
                 evidence["signature_hex"] = sign(evidence, pins["cap_choice_eval"],
                                                   policy_digest(policy, args.protocol_version), evaluator,
                                                   args.protocol_version)
@@ -170,13 +174,26 @@ def main():
                         **evidence["operating_point"], "accuracy": .95}}, False)
                     if args.protocol_version == 2:
                         check(transport, "sub_micro_metric", {**evidence, "operating_point": {
-                            **evidence["operating_point"], "accuracy": .7500001}}, False)
+                            **evidence["operating_point"], "accuracy": .9999999}}, False)
                         check(transport, "legacy_signature", {**evidence, "signature_hex": sign(
                             evidence, pins["cap_choice_eval"], policy_digest(policy, 1), evaluator, 1)}, False)
                     check(transport, "invalid_signature", {**evidence, "signature_hex": "00" * 32}, False)
                     check(transport, "changed_revision", {**evidence, "evaluator_revision": "v2"}, False)
                     check(transport, "changed_dataset", {**evidence, "dataset_id": "fixture"}, False)
                     check(transport, "changed_tenant", {**evidence, "tenant": "foreign"}, False)
+                    if args.protocol_version == 2:
+                        for label, changes in (
+                            ("signed_out_of_range", {"far": -0.1}),
+                            ("signed_count_mismatch", {"samples": 5, "known_samples": 4}),
+                            ("signed_partition_mismatch", {"known_samples": 2, "ood_samples": 2}),
+                            ("signed_accept_overflow", {"accepted": 5}),
+                            ("signed_empty", {"samples": 0, "known_samples": 0, "ood_samples": 0, "accepted": 0}),
+                        ):
+                            invalid = {**evidence, "operating_point": {**evidence["operating_point"], **changes}}
+                            invalid["signature_hex"] = sign(invalid, pins["cap_choice_eval"], policy_digest(policy), evaluator)
+                            check(transport, label, invalid, False)
+                        check(transport, "signature_without_operating_point",
+                              {k: v for k, v in evidence.items() if k != "operating_point"}, False)
                     route, body = wire(transport, "status", dict(domain="default", task_profile="default"))
                     status, response = request(base, route, body, keys["reader"])
                     result = response.get("result", {}) if transport == "mcp" else response

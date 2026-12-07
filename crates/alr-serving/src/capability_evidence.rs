@@ -7,8 +7,7 @@
 use crate::config::{CapabilityPolicyConfig, ServeConfig};
 use crate::decision::DecisionRuntime;
 use crate::evidence::{
-    dataset_digest, hmac_sha256, EvaluationDatasetConfig, EvaluatorConfig, EvidenceError,
-    EvidenceMode,
+    hmac_sha256, EvaluationDatasetConfig, EvaluatorConfig, EvidenceError, EvidenceMode,
 };
 use alr_models::dynamic_choice::{Candidate, DynamicChoiceOptions};
 use alr_models::dynamic_score::{parse_rubric, Rubric};
@@ -33,6 +32,35 @@ pub struct CapabilityOperatingPoint {
     pub ece: f64,
     pub ood_abstention: f64,
     pub coverage: f64,
+}
+
+impl CapabilityOperatingPoint {
+    fn validate_structure(&self) -> Result<(), EvidenceError> {
+        if self.samples == 0
+            || self.known_samples.checked_add(self.ood_samples) != Some(self.samples)
+            || self.accepted > self.samples
+        {
+            return Err(EvidenceError::Invalid(
+                "invalid capability operating point sample counts".into(),
+            ));
+        }
+        for (name, value) in [
+            ("accuracy", self.accuracy),
+            ("far", self.far),
+            ("exact_agreement", self.exact_agreement),
+            ("mae", self.mae),
+            ("ece", self.ece),
+            ("ood_abstention", self.ood_abstention),
+            ("coverage", self.coverage),
+        ] {
+            if !value.is_finite() || !(0.0..=1.0).contains(&value) {
+                return Err(EvidenceError::Invalid(format!(
+                    "capability operating point {name} must be finite and in [0, 1]"
+                )));
+            }
+        }
+        Ok(())
+    }
 }
 
 /// Request/attestation bundle submitted to validate a single capability of an artifact.
@@ -633,11 +661,59 @@ fn simple_ece(confs: &[f64], hits: &[bool]) -> f64 {
     ece
 }
 
+fn validate_signed_inventory(
+    capability: &str,
+    op: &CapabilityOperatingPoint,
+    rows: &[Value],
+) -> Result<(), EvidenceError> {
+    op.validate_structure()?;
+    let mut known = 0usize;
+    for row in rows {
+        let is_known = match capability {
+            "choice" => row
+                .get("gold_label")
+                .or_else(|| row.get("label"))
+                .and_then(Value::as_str)
+                .is_some_and(|s| !s.trim().is_empty()),
+            "noul" => {
+                let label = row
+                    .get("gold_label")
+                    .or_else(|| row.get("label"))
+                    .and_then(Value::as_str)
+                    .ok_or_else(|| EvidenceError::Invalid("noul row missing label".into()))?;
+                matches!(normalize_noul_label(label).as_str(), "TRUE" | "FALSE")
+            }
+            "score" => !row.get("ood").and_then(Value::as_bool).unwrap_or(false),
+            _ => {
+                return Err(EvidenceError::Invalid(
+                    "unsupported capability inventory".into(),
+                ))
+            }
+        };
+        known += usize::from(is_known);
+    }
+    if op.samples != rows.len() || op.known_samples != known || op.ood_samples != rows.len() - known
+    {
+        return Err(EvidenceError::Invalid(
+            "signed capability counts do not match pinned dataset inventory".into(),
+        ));
+    }
+    if known == 0 || op.ood_samples == 0 {
+        return Err(EvidenceError::Invalid(
+            "signed capability evidence requires known and OOD samples".into(),
+        ));
+    }
+    Ok(())
+}
+
 pub fn check_policy_thresholds(
     capability: &str,
     policy: &CapabilityPolicyConfig,
     op: &CapabilityOperatingPoint,
 ) -> Vec<String> {
+    if let Err(error) = op.validate_structure() {
+        return vec![error.to_string()];
+    }
     let mut failures = Vec::new();
     if op.accuracy < policy.min_accuracy {
         failures.push(format!(
@@ -789,21 +865,13 @@ pub fn verify_capability_evaluation(
             evidence.split, dataset.split
         )));
     }
-    let actual_ds_sha = dataset_digest(&dataset.path)
-        .map_err(|e| EvidenceError::Invalid(format!("cannot hash dataset: {e}")))?;
-    if actual_ds_sha != dataset.sha256 {
-        return Err(EvidenceError::Invalid(format!(
-            "dataset `{}` SHA-256 on disk ({actual_ds_sha}) does not match pinned ({})",
-            dataset.dataset_id, dataset.sha256
-        )));
-    }
+    let snapshot = crate::evidence::read_pinned_dataset(dataset)?;
+    let actual_ds_sha = sha256_hex(snapshot.as_bytes());
 
     // 4. Evidence mode verification (Signed / Reevaluate / Either)
     let mode = config.evidence_mode;
     let try_signed = matches!(mode, EvidenceMode::Signed)
-        || (matches!(mode, EvidenceMode::Either)
-            && !evidence.signature_hex.trim().is_empty()
-            && evidence.operating_point.is_some());
+        || (matches!(mode, EvidenceMode::Either) && !evidence.signature_hex.trim().is_empty());
 
     let operating_point = if try_signed {
         let eval_cfg = evaluators
@@ -817,12 +885,14 @@ pub fn verify_capability_evaluation(
             )));
         }
         verify_capability_signature(evidence, &actual_ds_sha, &policy_digest, &eval_cfg.key)?;
-        evidence
+        let op = evidence
             .operating_point
             .clone()
-            .ok_or_else(|| EvidenceError::Signature("missing capability operating point".into()))?
+            .ok_or_else(|| EvidenceError::Signature("missing capability operating point".into()))?;
+        let rows: Vec<Value> = crate::evidence::parse_pinned_jsonl(&snapshot)?;
+        validate_signed_inventory(&capability, &op, &rows)?;
+        op
     } else {
-        let snapshot = crate::evidence::read_pinned_dataset(dataset)?;
         let rows: Vec<Value> = crate::evidence::parse_pinned_jsonl(&snapshot)?;
         match capability.as_str() {
             "choice" => evaluate_choice_capability(artifact, decision, &rows)?,
@@ -834,6 +904,7 @@ pub fn verify_capability_evaluation(
         }
     };
 
+    operating_point.validate_structure()?;
     let policy_failures = check_policy_thresholds(&capability, policy, &operating_point);
     let passed_policy = policy_failures.is_empty();
 
@@ -982,5 +1053,100 @@ mod precision_tests {
         assert!(
             verify_capability_signature(&signed, "dataset-hash", "policy-hash", "key").is_err()
         );
+    }
+
+    #[test]
+    fn operating_point_rejects_invalid_metrics_and_counts() {
+        let valid = evidence().operating_point.unwrap();
+        assert!(valid.validate_structure().is_ok());
+        for field in [
+            "accuracy",
+            "far",
+            "exact_agreement",
+            "mae",
+            "ece",
+            "ood_abstention",
+            "coverage",
+        ] {
+            for value in [-0.01, 1.01] {
+                let mut raw = serde_json::to_value(&valid).unwrap();
+                raw[field] = json!(value);
+                let invalid: CapabilityOperatingPoint = serde_json::from_value(raw).unwrap();
+                assert!(invalid.validate_structure().is_err(), "{field}: {value}");
+                assert!(!check_policy_thresholds(
+                    "choice",
+                    &CapabilityPolicyConfig::default_choice(),
+                    &invalid
+                )
+                .is_empty());
+            }
+        }
+        for value in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
+            let mut invalid = valid.clone();
+            invalid.accuracy = value;
+            assert!(invalid.validate_structure().is_err());
+        }
+        for (samples, known, ood, accepted) in [
+            (0, 0, 0, 0),
+            (100, 79, 20, 60),
+            (100, 80, 20, 101),
+            (usize::MAX, usize::MAX, 1, 0),
+        ] {
+            let invalid = CapabilityOperatingPoint {
+                samples,
+                known_samples: known,
+                ood_samples: ood,
+                accepted,
+                ..valid.clone()
+            };
+            assert!(invalid.validate_structure().is_err());
+        }
+    }
+
+    #[test]
+    fn signed_inventory_matches_each_capability_and_rejects_missing_partitions() {
+        let valid = CapabilityOperatingPoint {
+            samples: 2,
+            known_samples: 1,
+            ood_samples: 1,
+            accepted: 1,
+            ..evidence().operating_point.unwrap()
+        };
+        for (capability, rows) in [
+            (
+                "choice",
+                vec![json!({"gold_label":"a"}), json!({"gold_label":null})],
+            ),
+            (
+                "noul",
+                vec![
+                    json!({"label":"TRUE"}),
+                    json!({"label":"CONFLICTING_EVIDENCE"}),
+                ],
+            ),
+            ("score", vec![json!({"ood":false}), json!({"ood":true})]),
+        ] {
+            assert!(validate_signed_inventory(capability, &valid, &rows).is_ok());
+            let inflated = CapabilityOperatingPoint {
+                samples: 3,
+                known_samples: 2,
+                ..valid.clone()
+            };
+            assert!(validate_signed_inventory(capability, &inflated, &rows).is_err());
+            let missing_ood = CapabilityOperatingPoint {
+                samples: 1,
+                known_samples: 1,
+                ood_samples: 0,
+                ..valid.clone()
+            };
+            assert!(validate_signed_inventory(capability, &missing_ood, &rows[..1]).is_err());
+            let missing_known = CapabilityOperatingPoint {
+                samples: 1,
+                known_samples: 0,
+                ood_samples: 1,
+                ..valid.clone()
+            };
+            assert!(validate_signed_inventory(capability, &missing_known, &rows[1..]).is_err());
+        }
     }
 }
