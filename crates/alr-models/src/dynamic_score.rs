@@ -938,7 +938,7 @@ where
         1e-9
     };
     let mut norm_sum = 0.0;
-    let mut unc_sq_sum = 0.0;
+    let mut uncertainty_sum = 0.0;
     let mut lower_norm = 0.0;
     let mut upper_norm = 0.0;
     let mut abstained_weight = 0.0;
@@ -965,7 +965,15 @@ where
         norm_sum += w * val_norm;
         lower_norm += w * lo;
         upper_norm += w * hi;
-        unc_sq_sum += w * w * out.predictive_uncertainty * out.predictive_uncertainty;
+        // All criteria receive the same evidence. Independence is not established,
+        // and this heuristic is not a variance estimate. A weighted mean retains
+        // uncertainty when evidence is repeated instead of rewarding duplication.
+        let uncertainty = if out.abstained || !(0.0..=1.0).contains(&out.predictive_uncertainty) {
+            1.0
+        } else {
+            out.predictive_uncertainty
+        };
+        uncertainty_sum += w * uncertainty;
         if out.abstained {
             abstained_weight += w;
             if c.critical {
@@ -1015,7 +1023,7 @@ where
         predictive_uncertainty: if overall_abstained || custom_scale {
             1.0
         } else {
-            unc_sq_sum.sqrt().clamp(0.0, 1.0)
+            uncertainty_sum.clamp(0.0, 1.0)
         },
         abstained: overall_abstained,
         uncertainty_reason,
@@ -1461,6 +1469,47 @@ mod tests {
         assert_eq!(sep.abstained_rows, 1);
         assert!((sep.accepted_only.mae - 0.0).abs() < 1e-9);
         assert!(sep.all_inputs_with_fallback.mae > 0.5);
+    }
+
+    #[test]
+    fn multi_criteria_uncertainty_does_not_shrink_for_duplicate_evidence() {
+        for count in [1, 2, 8, 32] {
+            let criteria = (0..count)
+                .map(|_| json!({"rubric":["low","high"]}))
+                .collect::<Vec<_>>();
+            let spec = parse_multi_criteria_rubric(&json!({"criteria":criteria})).unwrap();
+            let out = score_multi_criteria("same evidence", &spec, |_, rubric| {
+                let mut result = score("high", rubric);
+                result.abstained = false;
+                result.predictive_uncertainty = 0.6;
+                result
+            });
+            assert!(!out.abstained);
+            assert!(
+                (out.predictive_uncertainty - 0.6).abs() < 1e-12,
+                "{count}: {out:?}"
+            );
+            assert!(!out.action_authorized);
+        }
+    }
+
+    #[test]
+    fn multi_criteria_uncertainty_retains_unknown_weight() {
+        let spec = parse_multi_criteria_rubric(&json!({"criteria":[
+            {"weight":3,"rubric":["low","high"]},
+            {"weight":1,"rubric":["absent","present"]}
+        ]}))
+        .unwrap();
+        for uncertainty in [0.0, f64::NAN, f64::INFINITY] {
+            let out = score_multi_criteria("high", &spec, |_, rubric| {
+                let mut result = score("high", rubric);
+                result.abstained = rubric.levels[0].description == "absent";
+                result.predictive_uncertainty = if result.abstained { uncertainty } else { 0.2 };
+                result
+            });
+            assert!(!out.abstained);
+            assert!((out.predictive_uncertainty - 0.4).abs() < 1e-12, "{out:?}");
+        }
     }
 
     #[test]
