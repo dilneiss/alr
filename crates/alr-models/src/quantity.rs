@@ -1927,10 +1927,22 @@ pub(crate) fn explicit_count_mismatch(premise: &str, hypothesis: &str) -> bool {
         {
             return None;
         }
+        // Preserve scope-bearing words instead of deleting prepositions and
+        // accepting arbitrary additional restrictions. Retain the established
+        // shipment-reference equivalence only for an explicit shipment ID.
         let rest = tail
             .iter()
-            .filter(|w| !is_quant_stopword(w))
-            .map(|w| {
+            .enumerate()
+            .map(|(index, w)| {
+                if *w == "under"
+                    && tail.get(index + 1) == Some(&"shipment")
+                    && tail.get(index + 2).is_some_and(|id| {
+                        id.chars().any(|c| c.is_ascii_digit())
+                            && id.chars().any(|c| c.is_ascii_alphabetic())
+                    })
+                {
+                    return "for".to_string();
+                }
                 if w.len() > 4 && !w.ends_with("ss") && w.chars().all(char::is_alphabetic) {
                     w.strip_suffix('s').unwrap_or(w).to_string()
                 } else {
@@ -1948,14 +1960,9 @@ pub(crate) fn explicit_count_mismatch(premise: &str, hypothesis: &str) -> bool {
         let Some((observed, exact, facts)) = parse(clause) else {
             continue;
         };
-        if facts.len() < 2 || facts[..2] != query[..2] {
-            continue;
-        }
-        let mut sequence = facts.iter();
-        if !query
-            .iter()
-            .all(|term| sequence.by_ref().any(|fact| fact == term))
-        {
+        // Exact cardinality of a restricted subset cannot disprove the
+        // cardinality of the larger set. Require the same bounded surface.
+        if facts != query {
             continue;
         }
         // A competing same-scope assertion blocks this narrow exact-count proof.
@@ -3027,6 +3034,32 @@ mod tests {
         assert!(DecimalValue::from_f64_rounded(f64::INFINITY, 2).is_err());
         let big = DecimalValue::from_i128(i128::MAX);
         assert!(big.checked_add(DecimalValue::from_i128(1)).is_err());
+    }
+
+    #[test]
+    fn exact_cardinality_of_a_subset_does_not_refute_the_total() {
+        let claim = "Two sealed packages appear for shipment AB-17";
+        for subset in [
+            "A single sealed package appears for shipment AB-17 in warehouse A.",
+            "A single sealed package appears for shipment AB-17 on the upper shelf.",
+            "A single sealed package appears for shipment AB-17 in the morning.",
+            "A single sealed package appears from shipment AB-17.",
+        ] {
+            assert!(!explicit_count_mismatch(subset, claim), "{subset}");
+            assert_ne!(
+                evaluate_quantitative_entailment(subset, claim).verdict,
+                QuantitativeVerdict::False,
+                "{subset}"
+            );
+        }
+        assert!(!explicit_count_mismatch(
+            "Uma única caixa lacrada para pedido AB-17 no depósito central",
+            "Duas caixas lacradas para pedido AB-17"
+        ));
+        assert!(explicit_count_mismatch(
+            "A single sealed package appears under shipment AB-17.",
+            claim
+        ));
     }
 
     #[test]
