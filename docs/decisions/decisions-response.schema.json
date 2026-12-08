@@ -5,10 +5,10 @@
   "type": "object",
   "$defs": {
     "joint_temporal_scope": {
-      "description": "Untimed logical assumptions or the common explicitly declared validity interval in epoch seconds, inclusive.",
+      "description": "Untimed logical assumptions or the common explicitly declared validity interval in epoch seconds and optional nanosecond remainders, inclusive. Omitted remainders are zero.",
       "oneOf": [
         { "type": "object", "required": ["basis"], "properties": { "basis": { "const": "untimed" } }, "additionalProperties": false },
-        { "type": "object", "required": ["basis", "reference_epoch", "valid_from_epoch", "valid_until_epoch"], "properties": { "basis": { "const": "explicit_validity" }, "reference_epoch": { "type": "integer" }, "valid_from_epoch": { "type": "integer" }, "valid_until_epoch": { "type": "integer" } }, "additionalProperties": false }
+        { "type": "object", "required": ["basis", "reference_epoch", "valid_from_epoch", "valid_until_epoch"], "properties": { "basis": { "const": "explicit_validity" }, "reference_epoch": { "type": "integer" }, "valid_from_epoch": { "type": "integer" }, "valid_until_epoch": { "type": "integer" }, "reference_nanos": { "type": "integer", "minimum": 0, "maximum": 999999999 }, "valid_from_nanos": { "type": "integer", "minimum": 0, "maximum": 999999999 }, "valid_until_nanos": { "type": "integer", "minimum": 0, "maximum": 999999999 } }, "additionalProperties": false }
       ]
     },
     "evidence_citation": {

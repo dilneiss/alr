@@ -540,18 +540,28 @@ mod tests {
     fn joint_temporal_scope_mcp_transport() {
         let svc = UnifiedDecisionService::from_env("alr-semantic-v4");
         for conflict in [false, true] {
-            for compatible in [true, false] {
+            for variant in 0..4 {
                 let mut input = json!({"profile":"fast","reference_time":"unix:100","evidence":[{"id":"a","excerpt":"The card 101 is active or valid.","valid_from":"unix:1","valid_until":"unix:100"},{"id":"b","excerpt":"The card 101 is invalid.","valid_from":"unix:100","valid_until":"unix:200"}],"questions":{"q":{"type":"noul","proposition":"The card 101 is active"}}});
                 if conflict {
                     input["evidence"].as_array_mut().unwrap().push(json!({"id":"c","excerpt":"The card 101 is inactive.","valid_from":"unix:1","valid_until":"unix:200"}));
                     input["questions"]["q"]["proposition"] = json!("The card 101 is open");
                 }
-                if !compatible {
+                if variant == 1 {
                     input["evidence"][1]
                         .as_object_mut()
                         .unwrap()
                         .remove("valid_from");
                     input["evidence"][1]["published_at"] = json!("unix:50");
+                }
+                if variant >= 2 {
+                    input["reference_time"] = json!("1970-01-01T00:01:40.500000001Z");
+                    input["evidence"][0]["valid_until"] = json!(if variant == 2 {
+                        "1970-01-01T00:01:40.500000001Z"
+                    } else {
+                        "1970-01-01T00:01:40.500000000Z"
+                    });
+                    input["evidence"][1]["valid_from"] =
+                        json!("1970-01-01T03:01:40.500000001+03:00");
                 }
                 let result = evaluate_decisions_guarded(input, &svc).unwrap();
                 let answer = &result["answers"]["q"];
@@ -560,10 +570,16 @@ mod tests {
                 } else {
                     "joint_proof"
                 };
-                if compatible {
+                if variant == 0 {
                     assert_eq!(
                         answer[key]["temporal_scope"],
                         json!({"basis":"explicit_validity","reference_epoch":100,"valid_from_epoch":100,"valid_until_epoch":100}),
+                        "{answer}"
+                    );
+                } else if variant == 2 {
+                    assert_eq!(
+                        answer[key]["temporal_scope"],
+                        json!({"basis":"explicit_validity","reference_epoch":100,"valid_from_epoch":100,"valid_until_epoch":100,"reference_nanos":500000001,"valid_from_nanos":500000001,"valid_until_nanos":500000001}),
                         "{answer}"
                     );
                 } else {

@@ -475,7 +475,26 @@ pub enum JointTemporalScope {
         reference_epoch: i64,
         valid_from_epoch: i64,
         valid_until_epoch: i64,
+        #[serde(default, skip_serializing_if = "is_zero_nanos")]
+        reference_nanos: u32,
+        #[serde(default, skip_serializing_if = "is_zero_nanos")]
+        valid_from_nanos: u32,
+        #[serde(default, skip_serializing_if = "is_zero_nanos")]
+        valid_until_nanos: u32,
     },
+}
+
+const NANOS_PER_SECOND: i128 = 1_000_000_000;
+
+fn is_zero_nanos(value: &u32) -> bool {
+    *value == 0
+}
+
+fn split_epoch_nanos(value: i128) -> (i64, u32) {
+    (
+        value.div_euclid(NANOS_PER_SECOND) as i64,
+        value.rem_euclid(NANOS_PER_SECOND) as u32,
+    )
 }
 
 fn joint_temporal_scope(
@@ -495,16 +514,11 @@ fn joint_temporal_scope(
     }
     // Publication and retrieval do not prove validity. Require an explicit
     // common instant and a complete asserted interval for every record.
-    // The existing timestamp parser is second-resolution; do not silently
-    // merge potentially disjoint subsecond windows in this proof path.
-    let epoch = |raw: &str| {
-        (!raw.contains('.'))
-            .then(|| parse_timestamp_epoch_secs(raw).ok())
-            .flatten()
-    };
+    // Keep the exact subsecond boundaries throughout the intersection.
+    let epoch = |raw: &str| parse_timestamp_epoch_nanos(raw).ok();
     let reference_epoch = epoch(reference_time?)?;
-    let mut valid_from_epoch = i64::MIN;
-    let mut valid_until_epoch = i64::MAX;
+    let mut valid_from_epoch = i128::MIN;
+    let mut valid_until_epoch = i128::MAX;
     for record in records {
         valid_from_epoch = valid_from_epoch.max(epoch(record.valid_from.as_deref()?)?);
         valid_until_epoch = valid_until_epoch.min(epoch(record.valid_until.as_deref()?)?);
@@ -520,13 +534,20 @@ fn joint_temporal_scope(
             }
         }
     }
-    (valid_from_epoch <= reference_epoch && reference_epoch <= valid_until_epoch).then_some(
-        JointTemporalScope::ExplicitValidity {
-            reference_epoch,
-            valid_from_epoch,
-            valid_until_epoch,
-        },
-    )
+    if !(valid_from_epoch <= reference_epoch && reference_epoch <= valid_until_epoch) {
+        return None;
+    }
+    let (reference_epoch, reference_nanos) = split_epoch_nanos(reference_epoch);
+    let (valid_from_epoch, valid_from_nanos) = split_epoch_nanos(valid_from_epoch);
+    let (valid_until_epoch, valid_until_nanos) = split_epoch_nanos(valid_until_epoch);
+    Some(JointTemporalScope::ExplicitValidity {
+        reference_epoch,
+        valid_from_epoch,
+        valid_until_epoch,
+        reference_nanos,
+        valid_from_nanos,
+        valid_until_nanos,
+    })
 }
 
 /// A sufficient set of premises, not a list of individually decisive votes.
@@ -1064,12 +1085,12 @@ pub fn validate_decisions_request(req: &DecisionsRequest) -> Result<()> {
         let valid_from = item
             .valid_from
             .as_deref()
-            .map(parse_timestamp_epoch_secs)
+            .map(parse_timestamp_epoch_nanos)
             .transpose()?;
         let valid_until = item
             .valid_until
             .as_deref()
-            .map(parse_timestamp_epoch_secs)
+            .map(parse_timestamp_epoch_nanos)
             .transpose()?;
         if let (Some(from), Some(until)) = (valid_from, valid_until) {
             if from > until {
@@ -1179,6 +1200,12 @@ fn sha256_hex(bytes: &[u8]) -> String {
 
 /// Parses ISO-8601 / RFC3339 (`YYYY-MM-DD`, `YYYY-MM-DDTHH:MM:SSZ`, offsets) or unix epochs.
 pub fn parse_timestamp_epoch_secs(raw: &str) -> Result<i64> {
+    Ok(split_epoch_nanos(parse_timestamp_epoch_nanos(raw)?).0)
+}
+
+/// Exact UTC instant with nanosecond precision, retaining the full signed
+/// i64 Unix-second range. No floating-point rounding or leap-second aliasing.
+fn parse_timestamp_epoch_nanos(raw: &str) -> Result<i128> {
     let s = raw.trim();
     if s.is_empty() {
         bail!("empty timestamp");
@@ -1187,11 +1214,13 @@ pub fn parse_timestamp_epoch_secs(raw: &str) -> Result<i64> {
         return rest
             .trim()
             .parse::<i64>()
+            .map(|seconds| i128::from(seconds) * NANOS_PER_SECOND)
             .map_err(|_| anyhow!("invalid unix timestamp `{raw}`"));
     }
     if s.bytes().all(|b| b.is_ascii_digit() || b == b'-') && !s.contains('-') {
         return s
             .parse::<i64>()
+            .map(|seconds| i128::from(seconds) * NANOS_PER_SECOND)
             .map_err(|_| anyhow!("invalid integer timestamp `{raw}`"));
     }
     let (date_part, time_part_opt) = match s.find(['T', 't', ' ']) {
@@ -1228,7 +1257,7 @@ pub fn parse_timestamp_epoch_secs(raw: &str) -> Result<i64> {
     }
     let days = days_from_civil(y, m, d);
 
-    let (hh, mm, ss, tz_offset_secs) = if let Some(tp) = time_part_opt {
+    let (hh, mm, ss, tz_offset_secs, nanos) = if let Some(tp) = time_part_opt {
         let (hms_raw, tz_secs) = if let Some(base) = tp.strip_suffix(['Z', 'z']) {
             (base, 0i64)
         } else if let Some(pos) = tp.rfind(['+', '-']) {
@@ -1255,13 +1284,20 @@ pub fn parse_timestamp_epoch_secs(raw: &str) -> Result<i64> {
         } else {
             (tp, 0i64)
         };
-        let hms_clean = if let Some((whole, fraction)) = hms_raw.split_once('.') {
-            if fraction.is_empty() || !fraction.bytes().all(|b| b.is_ascii_digit()) {
+        let (hms_clean, nanos) = if let Some((whole, fraction)) = hms_raw.split_once('.') {
+            if fraction.is_empty()
+                || fraction.len() > 9
+                || !fraction.bytes().all(|b| b.is_ascii_digit())
+                || whole.split(':').count() != 3
+            {
                 bail!("invalid fractional seconds `{raw}`");
             }
-            whole
+            let digits = fraction
+                .parse::<i128>()
+                .map_err(|_| anyhow!("invalid fractional seconds `{raw}`"))?;
+            (whole, digits * 10_i128.pow((9 - fraction.len()) as u32))
         } else {
-            hms_raw
+            (hms_raw, 0)
         };
         let tparts: Vec<&str> = hms_clean.split(':').collect();
         if tparts.len() < 2 || tparts.len() > 3 {
@@ -1280,15 +1316,18 @@ pub fn parse_timestamp_epoch_secs(raw: &str) -> Result<i64> {
         } else {
             0
         };
-        if !(0..=23).contains(&hh) || !(0..=59).contains(&mm) || !(0..=60).contains(&ss) {
+        if !(0..=23).contains(&hh) || !(0..=59).contains(&mm) || !(0..=59).contains(&ss) {
             bail!("out-of-range time in `{raw}`");
         }
-        (hh, mm, ss, tz_secs)
+        (hh, mm, ss, tz_secs, nanos)
     } else {
-        (0, 0, 0, 0)
+        (0, 0, 0, 0, 0)
     };
 
-    Ok(days * 86_400 + hh * 3600 + mm * 60 + ss - tz_offset_secs)
+    Ok(
+        i128::from(days * 86_400 + hh * 3600 + mm * 60 + ss - tz_offset_secs) * NANOS_PER_SECOND
+            + nanos,
+    )
 }
 
 /// Howard Hinnant's civil-to-days algorithm (epoch = 1970-01-01).
@@ -1302,10 +1341,10 @@ fn days_from_civil(year: i64, month: i64, day: i64) -> i64 {
     era * 146_097 + doe - 719_468
 }
 
-fn current_utc_epoch_secs() -> i64 {
+fn current_utc_epoch_nanos() -> i128 {
     SystemTime::now()
         .duration_since(UNIX_EPOCH)
-        .map(|d| d.as_secs() as i64)
+        .map(|d| i128::from(d.as_secs()) * NANOS_PER_SECOND + i128::from(d.subsec_nanos()))
         .unwrap_or(0)
 }
 
@@ -1481,7 +1520,7 @@ struct PreparedEvidence {
 }
 
 struct SharedBatchContext {
-    ref_epoch: i64,
+    ref_epoch: i128,
     active: Vec<PreparedEvidence>,
     stale_matching: Vec<PreparedEvidence>,
     out_of_scope_items: Vec<PreparedEvidence>,
@@ -1500,8 +1539,8 @@ fn prepare_shared_context(
     let ref_epoch = req
         .reference_time
         .as_deref()
-        .and_then(|s| parse_timestamp_epoch_secs(s).ok())
-        .unwrap_or_else(current_utc_epoch_secs);
+        .and_then(|s| parse_timestamp_epoch_nanos(s).ok())
+        .unwrap_or_else(current_utc_epoch_nanos);
 
     let mut raw_items = req.evidence.clone();
     if raw_items.is_empty() {
@@ -1554,7 +1593,7 @@ fn prepare_shared_context(
         if let Some(vf) = item
             .valid_from
             .as_deref()
-            .and_then(|s| parse_timestamp_epoch_secs(s).ok())
+            .and_then(|s| parse_timestamp_epoch_nanos(s).ok())
         {
             if ref_epoch < vf {
                 stale = true;
@@ -1564,7 +1603,7 @@ fn prepare_shared_context(
         if let Some(vu) = item
             .valid_until
             .as_deref()
-            .and_then(|s| parse_timestamp_epoch_secs(s).ok())
+            .and_then(|s| parse_timestamp_epoch_nanos(s).ok())
         {
             if ref_epoch > vu {
                 stale = true;
@@ -1574,15 +1613,15 @@ fn prepare_shared_context(
         let published = item
             .published_at
             .as_deref()
-            .and_then(|s| parse_timestamp_epoch_secs(s).ok());
+            .and_then(|s| parse_timestamp_epoch_nanos(s).ok());
         let retrieved = item
             .retrieved_at
             .as_deref()
-            .and_then(|s| parse_timestamp_epoch_secs(s).ok());
+            .and_then(|s| parse_timestamp_epoch_nanos(s).ok());
         let future_limit = if req.reference_time.is_some() {
             ref_epoch
         } else {
-            ref_epoch.saturating_add(300)
+            ref_epoch.saturating_add(300 * NANOS_PER_SECOND)
         };
         if published.is_some_and(|ts| ts > future_limit)
             || retrieved.is_some_and(|ts| ts > future_limit)
@@ -1594,7 +1633,7 @@ fn prepare_shared_context(
             match published.or(retrieved) {
                 // Signed subtraction and u64 conversion must not overflow at
                 // opposite i64 endpoints or wrap a large configured age.
-                Some(ts) if i128::from(ref_epoch) - i128::from(ts) > i128::from(max_age) => {
+                Some(ts) if ref_epoch - ts > i128::from(max_age) * NANOS_PER_SECOND => {
                     stale = true;
                     flags.push("exceeds_max_evidence_age".to_string());
                 }
@@ -5215,6 +5254,60 @@ mod tests {
     }
 
     #[test]
+    fn fractional_temporal_boundaries_preserve_evidence_eligibility() {
+        let mut req: DecisionsRequest = serde_json::from_value(json!({"profile":"fast","reference_time":"2026-12-02T00:00:00.500000001Z","evidence":[{"id":"a","excerpt":"The card 101 is active.","valid_from":"2026-12-02T00:00:00.500000002Z","valid_until":"2026-12-02T00:00:00.9Z"}],"questions":{"q":{"type":"noul","proposition":"The card 101 is active"}}})).unwrap();
+        let out = evaluate_decisions(&req, &DecisionsEvalContext::default()).unwrap();
+        assert_eq!(
+            out.evidence_summary.accepted_active, 0,
+            "a future interval cannot support the current query"
+        );
+        req.evidence[0].valid_from = Some("2026-12-02T00:00:00.100Z".into());
+        req.evidence[0].valid_until = Some("2026-12-02T00:00:00.500000000Z".into());
+        assert_eq!(
+            evaluate_decisions(&req, &DecisionsEvalContext::default())
+                .unwrap()
+                .evidence_summary
+                .accepted_active,
+            0
+        );
+        req.evidence[0].valid_until = req.reference_time.clone();
+        assert_eq!(
+            evaluate_decisions(&req, &DecisionsEvalContext::default())
+                .unwrap()
+                .evidence_summary
+                .accepted_active,
+            1
+        );
+        req.evidence[0].published_at = Some("2026-12-02T00:00:00.500000002Z".into());
+        assert_eq!(
+            evaluate_decisions(&req, &DecisionsEvalContext::default())
+                .unwrap()
+                .evidence_summary
+                .accepted_active,
+            0
+        );
+        req.evidence[0].published_at = Some("2026-12-01T23:59:59.500000000Z".into());
+        req.max_evidence_age_secs = Some(1);
+        assert_eq!(
+            evaluate_decisions(&req, &DecisionsEvalContext::default())
+                .unwrap()
+                .evidence_summary
+                .accepted_active,
+            0
+        );
+        req.evidence[0].published_at = Some("2026-12-01T23:59:59.500000001Z".into());
+        assert_eq!(
+            evaluate_decisions(&req, &DecisionsEvalContext::default())
+                .unwrap()
+                .evidence_summary
+                .accepted_active,
+            1
+        );
+        req.evidence[0].valid_from = Some("2026-12-02T00:00:00.500000002Z".into());
+        assert!(validate_decisions_request(&req).is_err());
+    }
+
+    #[test]
     fn joint_binary_proof_requires_shared_temporal_scope() {
         let mut req: DecisionsRequest = serde_json::from_value(json!({"profile":"fast","reference_time":"2026-12-02T00:00:00Z","evidence":[mk_ev("a","The card 101 is active or valid.",TrustTier::VerifiedInternal),mk_ev("b","The card 101 is invalid.",TrustTier::VerifiedInternal)],"questions":{"q":{"type":"noul","proposition":"The card 101 is active"}}})).unwrap();
         let explicit = req.clone();
@@ -5246,7 +5339,7 @@ mod tests {
             // offsets must normalize to the same instant, not the same string.
             base.evidence[0].valid_until = Some("2026-12-01T21:00:00-03:00".into());
             base.evidence[1].valid_from = Some("2026-12-02T03:00:00+03:00".into());
-            for variant in 0..9 {
+            for variant in 0..12 {
                 let mut case = base.clone();
                 match variant {
                     0 => {}
@@ -5270,7 +5363,24 @@ mod tests {
                     5 => case.reference_time = None,
                     6 => case.evidence[1].valid_from = Some("2026-12-02T00:00:00.500Z".into()),
                     7 => case.evidence[1].published_at = Some("2026-12-02T00:00:01Z".into()),
-                    _ => case.reference_time = Some("2026-12-02T00:00:00.250Z".into()),
+                    8 => case.reference_time = Some("2026-12-02T00:00:00.250Z".into()),
+                    9 | 10 => {
+                        case.reference_time = Some("2026-12-02T00:00:00.500000001Z".into());
+                        case.evidence[0].valid_until =
+                            Some("2026-12-01T21:00:00.500000001-03:00".into());
+                        case.evidence[1].valid_from =
+                            Some("2026-12-02T03:00:00.500000001+03:00".into());
+                        if variant == 10 {
+                            case.evidence[1].published_at =
+                                Some("2026-12-02T00:00:00.500000002Z".into());
+                        }
+                    }
+                    _ => {
+                        case.reference_time = Some("2026-12-02T00:00:00.500000001Z".into());
+                        case.evidence[0].valid_until =
+                            Some("2026-12-02T00:00:00.500000000Z".into());
+                        case.evidence[1].valid_from = case.reference_time.clone();
+                    }
                 }
                 let response = evaluate_decisions(&case, &DecisionsEvalContext::default()).unwrap();
                 let answer = &response.answers["q"];
@@ -5286,14 +5396,18 @@ mod tests {
                         .and_then(|p| p.temporal_scope.as_ref())
                 };
                 match variant {
-                    0 => {
+                    0 | 9 => {
                         let epoch = parse_timestamp_epoch_secs("2026-12-02T00:00:00Z").unwrap();
+                        let nanos = if variant == 9 { 500_000_001 } else { 0 };
                         assert_eq!(
                             scope,
                             Some(&JointTemporalScope::ExplicitValidity {
                                 reference_epoch: epoch,
                                 valid_from_epoch: epoch,
-                                valid_until_epoch: epoch
+                                valid_until_epoch: epoch,
+                                reference_nanos: nanos,
+                                valid_from_nanos: nanos,
+                                valid_until_nanos: nanos,
                             })
                         );
                     }
@@ -5560,6 +5674,9 @@ mod tests {
             "2026-12-01T12:00:00+24:00",
             "2026-12-01T12:00:00+02:60",
             "2026-12-01T12:00:00.xyzZ",
+            "2026-12-01T12:00:00.0000000001Z",
+            "2026-12-01T12:00.5Z",
+            "2026-12-01T12:00:60Z",
         ] {
             assert!(
                 parse_timestamp_epoch_secs(invalid).is_err(),
@@ -5567,6 +5684,19 @@ mod tests {
             );
         }
         assert!(parse_timestamp_epoch_secs("2000-02-29T12:00:00.123Z").is_ok());
+        assert_eq!(
+            parse_timestamp_epoch_nanos("1969-12-31T23:59:59.999999999Z").unwrap(),
+            -1
+        );
+        assert_eq!(split_epoch_nanos(-1), (-1, 999_999_999));
+        assert_eq!(
+            parse_timestamp_epoch_nanos("1970-01-01T03:00:00.000000001+03:00").unwrap(),
+            1
+        );
+        assert_eq!(
+            parse_timestamp_epoch_nanos("unix:9223372036854775807").unwrap(),
+            i128::from(i64::MAX) * NANOS_PER_SECOND
+        );
         assert_eq!(
             parse_timestamp_epoch_secs("2026-12-01T03:00:00+03:00").unwrap(),
             parse_timestamp_epoch_secs("2026-12-01T00:00:00Z").unwrap()
