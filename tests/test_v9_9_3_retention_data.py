@@ -3,7 +3,8 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'scripts'))
-from v9_9_3_retention_data import retention_indices,paired_retention,correct_teacher_positions
+from v9_9_3_retention_data import retention_indices,paired_retention,correct_teacher_positions,retention_groups,sample_grouped_retention
+import numpy as np
 from v9_9_3_relation_training_data import fingerprint
 
 
@@ -16,6 +17,20 @@ def corpus(train,held):
 
 
 class RetentionTests(unittest.TestCase):
+    def test_grouped_retention_is_balanced_and_reproducible(self):
+        rows = [dict(kind='common' if i < 12 else 'rare', language='en', label=0) for i in range(16)]
+        groups = retention_groups(rows, list(range(16)))
+        draw = sample_grouped_retention(groups, 8, np.random.default_rng(7))
+        self.assertEqual(draw, sample_grouped_retention(groups, 8, np.random.default_rng(7)))
+        self.assertEqual(len(set(draw)), 8)
+        self.assertEqual(sum(i >= 12 for i in draw), 4)
+        draw = sample_grouped_retention(groups, 16, np.random.default_rng(7))
+        self.assertEqual(set(draw), set(range(16)))
+        with self.assertRaises(ValueError):
+            sample_grouped_retention(groups, 17, np.random.default_rng(7))
+        with self.assertRaises(ValueError):
+            retention_groups(rows, [0, 0])
+
     def test_selective_teacher_retains_only_correct_training_predictions(self):
         self.assertEqual(correct_teacher_positions([2,0,1],[2,1,1],[0,1,2]),[0,2])
         with self.assertRaisesRegex(ValueError,'No correct'):correct_teacher_positions([0],[1],[0])

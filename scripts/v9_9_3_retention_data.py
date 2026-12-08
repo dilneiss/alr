@@ -62,3 +62,36 @@ def correct_teacher_positions(indices, predictions, labels):
     if not selected:
         raise ValueError('No correct teacher targets')
     return selected
+
+
+def retention_groups(rows, retained):
+    """Group replay positions by supervision kind, language and gold relation."""
+    if not retained or len(set(retained)) != len(retained):
+        raise ValueError('Invalid grouped retention inventory')
+    groups = {}
+    for pos, index in enumerate(retained):
+        if not 0 <= index < len(rows):
+            raise ValueError('Retention index out of range')
+        row = rows[index]
+        group = (row['kind'], row['language'], row['label'])
+        groups.setdefault(group, []).append(pos)
+    return dict(sorted(groups.items()))
+
+
+def sample_grouped_retention(groups, size, rng):
+    """Draw balanced rounds across groups, without replacement within a batch.
+
+    Small groups are exhausted before redistributing their remaining quota.
+    The caller owns the RNG so all sampling is reproducible from the seed.
+    """
+    if not groups or not 0 < size <= sum(map(len, groups.values())):
+        raise ValueError('Invalid grouped retention batch size')
+    queues = [list(rng.permutation(positions)) for positions in groups.values()]
+    batch = []
+    while len(batch) < size:
+        for index in rng.permutation(len(queues)):
+            if queues[index]:
+                batch.append(int(queues[index].pop()))
+                if len(batch) == size:
+                    break
+    return batch

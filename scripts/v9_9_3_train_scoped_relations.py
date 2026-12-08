@@ -25,7 +25,7 @@ import v9_6_train_pytorch as v96
 import v9_8_calibrate_and_train as v98
 from v9_9_3_relation_training_data import build, fingerprint
 from v9_9_3_score_training_data import clean_score_rows
-from v9_9_3_retention_data import retention_indices, paired_retention, correct_teacher_positions
+from v9_9_3_retention_data import retention_indices, paired_retention, correct_teacher_positions, retention_groups, sample_grouped_retention
 
 ROOT = Path(__file__).resolve().parents[1]
 CACHE = ROOT / "data/cache"
@@ -47,6 +47,7 @@ def main():
     p.add_argument("--retention-corpus", type=Path, help="Prior training inventory for frozen-specialist distillation; holdouts excluded")
     p.add_argument("--retain-correct-only", action="store_true", help="Distil only teacher predictions agreeing with clean training labels")
     p.add_argument("--retention-weight", type=float, default=2.0, help="Fixed training-only distillation weight (default: 2)")
+    p.add_argument("--retention-sampling", choices=["uniform", "group-balanced"], default="uniform", help="Balance training-only replay by kind, language and relation")
     a = p.parse_args()
     if a.steps < 1 or a.out.exists() or a.audit.exists():
         raise ValueError("Invalid steps or existing experiment")
@@ -56,6 +57,8 @@ def main():
         raise ValueError('Retention weight must be finite and in (0, 100]')
     if a.retention_weight != 2.0 and not a.retention_corpus:
         raise ValueError('Nondefault retention weight requires a prior training inventory')
+    if a.retention_sampling != 'uniform' and not a.retention_corpus:
+        raise ValueError('Grouped retention sampling requires a prior training inventory')
     torch.manual_seed(a.seed)
     torch.set_num_threads(4)
     rng = np.random.default_rng(a.seed)
@@ -164,6 +167,8 @@ def main():
             held_before,_ = all_infer(ht)
             held_before = held_before.argmax(-1).cpu().tolist()
         retention_rng = np.random.default_rng(a.seed+1000)
+        groups = retention_groups(train, retained)
+        retention_draw_counts = Counter()
     with torch.no_grad():
         rn, rscore = all_infer(rr); sn, ss = all_infer(rs)
         rn, sn = (rn/temperature).softmax(-1),(sn/temperature).softmax(-1)
@@ -185,7 +190,11 @@ def main():
         # Do not distil contested legacy NLI targets into the repaired corpus.
         loss = supervised+0.02*anchor if mixed_sha else supervised+1.5*distill+1.0*score_distill+1.5*score_anchor+0.02*anchor
         if retained is not None:
-            ri_old = retention_rng.choice(len(retained),size=min(72,len(retained)),replace=False)
+            batch_size = min(72, len(retained))
+            ri_old = (sample_grouped_retention(groups, batch_size, retention_rng)
+                      if a.retention_sampling == 'group-balanced' else
+                      retention_rng.choice(len(retained), size=batch_size, replace=False))
+            retention_draw_counts.update(train[retained[int(i)]]['kind'] for i in ri_old)
             old_logits,_ = infer(tr[[retained[int(i)] for i in ri_old]])
             retention_loss = F.kl_div(F.log_softmax(old_logits/retention_temperature,dim=-1),teacher_targets[ri_old],reduction='batchmean')*retention_temperature**2
             loss = loss + retention_weight*retention_loss
@@ -223,6 +232,7 @@ def main():
         if sha(a.retention_corpus)!=retention_sha: raise ValueError('Retention corpus changed during training')
         audit.update(retention_corpus_sha256=retention_sha,retention_training_rows=len(retained),retention_temperature=retention_temperature,retention_weight=retention_weight,retention_paired_holdout=retention_report,retention_teacher_sha256=sha(a.base))
         audit.update(retention_inventory_count=retention_inventory_count,retention_correct_only=a.retain_correct_only,retention_indices_sha256=fingerprint(retained))
+        audit.update(retention_sampling=a.retention_sampling, retention_group_count=len(groups), retention_draw_counts=dict(retention_draw_counts), retention_sampler_sha256=sha(Path(__file__).with_name('v9_9_3_retention_data.py')))
         audit['limitations'].append('Retention targets are predictions of the frozen prior specialist on prior training rows only; neither holdout nor Decisions labels enter the loss.')
         if a.retain_correct_only:
             audit['limitations'].append('Only teacher predictions agreeing with the clean training labels are distilled. This constrains known-correct training behavior, not independent generalization.')
