@@ -2993,6 +2993,12 @@ fn match_clause(
     let head_matched = hit.contains(&0);
     let on_topic = if facts.modality == "normative_rule" && !criterion_context {
         coverage == 1.0
+    } else if !criterion_context && facts.source.is_some() && !polarity_marked {
+        // A report naming a source and a topic does not establish a missing
+        // action or qualifier. Preserve explicit negation/antonym handling
+        // and full lexical matches; do not infer the missing relation from
+        // the reporting verb itself.
+        coverage == 1.0
     } else {
         coverage >= 0.75
             || (head_matched && coverage >= 0.5 && polarity_marked)
@@ -3460,6 +3466,65 @@ mod tests {
         let evidence = analyze(PARCEL, "was the parcel delivered?");
         assert_eq!(evidence.outcome().0, "negative", "{evidence:?}");
         assert!(evidence.contradicting[0].negations >= 1);
+    }
+
+    #[test]
+    fn partially_matched_reports_do_not_establish_missing_actions() {
+        for (state, claim) in [
+            (
+                "The regional committee confirms annual equipment inspections.",
+                "The regional committee cancels annual equipment inspections",
+            ),
+            (
+                "The technical director reports quarterly safety reviews.",
+                "The technical director suspends quarterly safety reviews",
+            ),
+            (
+                "A diretoria regional confirma auditorias técnicas anuais.",
+                "A diretoria regional cancela auditorias técnicas anuais",
+            ),
+            (
+                "O supervisor técnico informa revisões mensais obrigatórias.",
+                "O supervisor técnico suspende revisões mensais obrigatórias",
+            ),
+        ] {
+            let result = analyze(state, claim);
+            assert_eq!(
+                result.outcome().0,
+                "insufficient",
+                "{state} / {claim}: {result:?}"
+            );
+            assert!(result.supporting.is_empty() && result.contradicting.is_empty());
+        }
+        for (state, claim, expected) in [
+            (
+                "The regional committee confirms annual equipment inspections.",
+                "The regional committee confirms annual equipment inspections",
+                "affirmative",
+            ),
+            (
+                "The inspector reports that the equipment is not available.",
+                "The equipment is available",
+                "negative",
+            ),
+            (
+                "A diretoria regional confirma auditorias técnicas anuais.",
+                "A diretoria regional confirma auditorias técnicas anuais",
+                "affirmative",
+            ),
+            (
+                "O supervisor informa que o equipamento não está disponível.",
+                "O equipamento está disponível",
+                "negative",
+            ),
+        ] {
+            let result = analyze(state, claim);
+            assert_eq!(
+                result.outcome().0,
+                expected,
+                "{state} / {claim}: {result:?}"
+            );
+        }
     }
 
     #[test]
