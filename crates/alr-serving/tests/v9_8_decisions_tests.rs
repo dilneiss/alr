@@ -553,17 +553,27 @@ async fn exact_binary_score_preserves_scale_and_provenance_across_transports() {
     std::fs::create_dir_all(&auth).unwrap();
     let state = Arc::new(AppState::new(test_config(&data, &auth)).unwrap());
     state.warm_up().unwrap();
-    for (low, high) in [
+    for (low, high, low_alt, high_alt) in [
         (
             "The access terminal is inactive",
             "The access terminal is active",
+            "The access terminal is not active",
+            "The access terminal is not inactive",
         ),
-        ("A válvula está fechada", "A válvula está aberta"),
+        (
+            "A válvula está fechada",
+            "A válvula está aberta",
+            "A válvula não está aberta",
+            "A válvula não está fechada",
+        ),
     ] {
         for (direction, first, last) in [("ascending", 15, 85), ("descending", 85, 15)] {
-            for (excerpt, value, label, other) in
-                [(low, first, "first", "last"), (high, last, "last", "first")]
-            {
+            for (excerpt, value, label, other) in [
+                (low, first, "first", "last"),
+                (high, last, "last", "first"),
+                (low_alt, first, "first", "last"),
+                (high_alt, last, "last", "first"),
+            ] {
                 for profile in ["fast", "balanced", "deep_local"] {
                     let payload = json!({"profile":profile,"reference_time":"2026-12-02T00:00:00Z","subject":{"id":"asset"},"evidence":[{"id":"e","excerpt":format!("{excerpt}."),"subject_id":"asset","trust_tier":"verified_internal"}],"questions":{"q":{"type":"score","criteria":{"min":0,"max":100,"direction":direction,"levels":[{"label":"first","description":low,"value":first},{"label":"last","description":high,"value":last}]}}}});
                     let (status, rest) = call_rest(

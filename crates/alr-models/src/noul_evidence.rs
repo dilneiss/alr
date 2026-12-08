@@ -2142,10 +2142,14 @@ fn strict_binary_tokens(text: &str) -> Option<Vec<String>> {
     Some(facts.tokens)
 }
 
-/// Verify mutually exclusive rubric states without folding participant names
-/// or treating a different copula, time window or modality as equivalent.
-pub(crate) fn atomic_binary_state_complements(left: &str, right: &str) -> bool {
+/// Compare complete binary states without folding participant names or
+/// treating a different copula, time window or modality as equivalent.
+/// None means the relation cannot be proved; Some(false) means opposition.
+pub(crate) fn atomic_binary_state_relation(left: &str, right: &str) -> Option<bool> {
     fn surface_prefix(text: &str) -> Option<Vec<&str>> {
+        if text.len() > 4096 {
+            return None;
+        }
         let text = text.trim();
         let text = text.strip_suffix('.').unwrap_or(text).trim_end();
         let mut words: Vec<_> = text.split_whitespace().collect();
@@ -2157,21 +2161,15 @@ pub(crate) fn atomic_binary_state_complements(left: &str, right: &str) -> bool {
         }
         Some(words)
     }
-    let (Some(a), Some(b)) = (surface_prefix(left), surface_prefix(right)) else {
-        return false;
-    };
-    if a != b {
-        return false;
+    if surface_prefix(left)? != surface_prefix(right)? {
+        return None;
     }
-    let (Some(a), Some(b)) = (strict_binary_tokens(left), strict_binary_tokens(right)) else {
-        return false;
-    };
-    let (Some(a), Some(b)) = (binary_clause(&a), binary_clause(&b)) else {
-        return false;
-    };
-    a.subject == b.subject
-        && a.axis == b.axis
-        && (a.positive != a.negated) != (b.positive != b.negated)
+    let a = strict_binary_tokens(left)?;
+    let b = strict_binary_tokens(right)?;
+    let a = binary_clause(&a)?;
+    let b = binary_clause(&b)?;
+    (a.subject == b.subject && a.axis == b.axis)
+        .then_some((a.positive != a.negated) == (b.positive != b.negated))
 }
 
 /// Within the existing closed binary-state vocabulary, a negated opposite

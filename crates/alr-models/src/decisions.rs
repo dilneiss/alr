@@ -4161,7 +4161,7 @@ fn evaluate_noul_question(
 }
 
 /// Only a fully observed, mutually exclusive binary rubric can bypass the
-/// probabilistic scorer. All eligible records must be exact restatements of
+/// probabilistic scorer. All eligible records must prove
 /// the same level; never drop contextual or potentially opposing evidence.
 fn exact_binary_state_score(
     qid: &str,
@@ -4171,29 +4171,19 @@ fn exact_binary_state_score(
     if !(1..=8).contains(&ranked.len()) || rubric.levels.len() != 2 {
         return None;
     }
-    let surface = |text: &str| -> String {
-        let text = text.trim();
-        text.strip_suffix('.')
-            .unwrap_or(text)
-            .trim_end()
-            .to_string()
-    };
+    use crate::noul_evidence::atomic_binary_state_relation;
     let left = &rubric.levels[0].description;
     let right = &rubric.levels[1].description;
-    if !crate::noul_evidence::atomic_binary_state_complements(left, right) {
+    if atomic_binary_state_relation(left, right) != Some(false) {
         return None;
     }
-    let levels = [surface(left), surface(right)];
-    let first = surface(&ranked[0].0.clean_excerpt);
-    let level = levels
-        .iter()
-        .position(|description| *description == first)?;
-    if !ranked
-        .iter()
-        .all(|(record, _)| surface(&record.clean_excerpt) == first)
-    {
-        return None;
+    let first = atomic_binary_state_relation(&ranked[0].0.clean_excerpt, left)?;
+    for (record, _) in &ranked[1..] {
+        if atomic_binary_state_relation(&record.clean_excerpt, left) != Some(first) {
+            return None;
+        }
     }
+    let level = usize::from(!first);
     let score = rubric.level_scale_value(level);
     let citations = ranked
         .iter()
@@ -8156,6 +8146,91 @@ mod tests {
             max_evidence_age_secs: None,
         };
         assert!(validate_decisions_request(&req_ok).is_ok());
+    }
+
+    #[test]
+    fn binary_state_relation_preserves_surface_identity_and_scope() {
+        use crate::noul_evidence::atomic_binary_state_relation;
+        let claim = "The terminal is enabled";
+        for excerpt in [
+            "The other terminal is not disabled",
+            "The terminal was not disabled",
+            "The terminal remains not disabled",
+            "The terminal is not disabled today",
+            "The terminal is not disabled?",
+            "If the terminal is not disabled",
+            "The terminal is not disabled and the gate is locked",
+            "The terminal is not disabled. The terminal is disabled.",
+            "The technician says the terminal is not disabled",
+            "The terminal is not offline",
+        ] {
+            assert_eq!(
+                atomic_binary_state_relation(excerpt, claim),
+                None,
+                "{excerpt}"
+            );
+        }
+        assert_eq!(
+            atomic_binary_state_relation("A valvula não está fechada", "A válvula está aberta"),
+            None
+        );
+        assert_eq!(
+            atomic_binary_state_relation("The terminal is not disabled", claim),
+            Some(true)
+        );
+        assert_eq!(
+            atomic_binary_state_relation("The terminal is not enabled", claim),
+            Some(false)
+        );
+    }
+
+    #[test]
+    fn score_binary_equivalent_forms_preserve_exact_anchor() {
+        for (low, high, low_alt, high_alt) in [
+            (
+                "The terminal is disabled",
+                "The terminal is enabled",
+                "The terminal is not enabled",
+                "The terminal is not disabled",
+            ),
+            (
+                "A válvula está fechada",
+                "A válvula está aberta",
+                "A válvula não está aberta",
+                "A válvula não está fechada",
+            ),
+            (
+                "The gate is locked",
+                "The gate is unlocked",
+                "The gate is not unlocked",
+                "The gate is not locked",
+            ),
+        ] {
+            for (base, alt, expected) in [(low, low_alt, 0.0), (high, high_alt, 1.0)] {
+                for excerpts in [vec![alt], vec![base, alt], vec![alt, base]] {
+                    let evidence: Vec<_> = excerpts
+                        .iter()
+                        .enumerate()
+                        .map(|(i, text)| mk_ev(&format!("e{i}"), text, TrustTier::VerifiedInternal))
+                        .collect();
+                    let req: DecisionsRequest = serde_json::from_value(json!({"profile":"fast","reference_time":"2026-12-02T00:00:00Z","evidence":evidence,"questions":{"s":{"type":"score","criteria":[low,high]}}})).unwrap();
+                    let out = evaluate_decisions(&req, &DecisionsEvalContext::default()).unwrap();
+                    let answer = &out.answers["s"];
+                    assert_eq!(
+                        answer.answer.as_f64(),
+                        Some(expected),
+                        "{excerpts:?}: {answer:?}"
+                    );
+                    assert_eq!(answer.decision_strategy, "symbolic_binary_state_score");
+                    assert!(answer.calibrated_probability.is_none() && !answer.action_authorized);
+                    assert_eq!(answer.citations.len(), excerpts.len());
+                    assert!(answer
+                        .citations
+                        .iter()
+                        .all(|c| c.polarity == CitationPolarity::Supporting));
+                }
+            }
+        }
     }
 
     #[test]
