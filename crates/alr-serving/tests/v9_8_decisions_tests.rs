@@ -161,6 +161,58 @@ async fn c106_score_conflict_preserves_both_polarities_on_rest_and_mcp() {
 }
 
 #[tokio::test]
+async fn score_wider_conflict_scope_and_budget_match_rest_and_mcp() {
+    let tmp = TempDir::new().unwrap();
+    let data = tmp.path().join("data");
+    let auth = tmp.path().join("auth");
+    std::fs::create_dir_all(&data).unwrap();
+    std::fs::create_dir_all(&auth).unwrap();
+    let state = Arc::new(AppState::new(test_config(&data, &auth)).unwrap());
+    state.warm_up().unwrap();
+    let mut records: Vec<_> = (0..8).map(|i| json!({"id":format!("a{i}"),"excerpt":format!("The pressure gauge is calibrated. Administrative note {i}.")})).collect();
+    records.push(json!({"id":"z","excerpt":"The pressure gauge is not calibrated."}));
+    let large: Vec<_> = (0..129).map(|i| json!({"id":format!("record_{i:03}"),"excerpt":format!("Administrative note number {i}.")})).collect();
+    for (evidence, expected) in [(records, "conflicting_evidence"), (large, "abstained")] {
+        let payload = json!({"profile":"fast","reference_time":"2026-12-02T00:00:00Z", "evidence":evidence,
+            "questions":{"q":{"type":"score","criteria":["The pressure gauge is calibrated","The pressure gauge is replaced"]}}});
+        let (status, rest) = call_rest(
+            state.clone(),
+            "POST",
+            "/v1/decisions",
+            Some(READER_KEY),
+            Some(payload.clone()),
+        )
+        .await;
+        let (mcp_status, mcp) =
+            call_mcp(state.clone(), READER_KEY, "alr.decisions.evaluate", payload).await;
+        assert_eq!(status, StatusCode::OK, "{rest}");
+        assert_eq!(mcp_status, StatusCode::OK, "{mcp}");
+        assert!(mcp["error"].is_null(), "{mcp}");
+        let answer = &rest["answers"]["q"];
+        assert_eq!(answer, &mcp["result"]["answers"]["q"]);
+        assert_eq!(answer["status"], expected, "{answer}");
+        assert!(answer["answer"].is_null() && answer["score_details"].is_null());
+        assert_eq!(answer["probabilities"], json!({}));
+        assert_eq!(answer["action_authorized"], false);
+        if expected == "conflicting_evidence" {
+            assert_eq!(rest["evidence_summary"]["accepted_active"], 9);
+            assert!(answer["contradicting_citations"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .any(|c| c["evidence_id"] == "z"));
+        } else {
+            assert_eq!(rest["evidence_summary"]["accepted_active"], 129);
+            assert_eq!(
+                answer["refusal_reason"],
+                "score_conflict_scope_budget_exhausted"
+            );
+            assert_eq!(answer["citations"], json!([]));
+        }
+    }
+}
+
+#[tokio::test]
 async fn c105_temporal_eligibility_matches_rest_and_mcp() {
     let tmp = TempDir::new().unwrap();
     let data = tmp.path().join("data");

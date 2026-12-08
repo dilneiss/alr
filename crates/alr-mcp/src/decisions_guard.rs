@@ -808,6 +808,26 @@ mod tests {
     }
 
     #[test]
+    fn score_wider_scope_abstains_on_budget_exhaustion_in_standalone_mcp() {
+        let svc = UnifiedDecisionService::from_env("alr-semantic-v4");
+        let records: Vec<_> = (0..129).map(|i| json!({"id":format!("record_{i:03}"),"excerpt":format!("Administrative note number {i}.")})).collect();
+        let input = json!({"profile":"fast","reference_time":"2026-12-02T00:00:00Z","evidence":records,
+            "questions":{"q":{"type":"score","criteria":["The water valve is closed","The water valve is open"]}}});
+        let result = evaluate_decisions_guarded(input, &svc).unwrap();
+        let answer = &result["answers"]["q"];
+        assert_eq!(result["evidence_summary"]["accepted_active"], 129);
+        assert_eq!(answer["status"], "abstained");
+        assert_eq!(
+            answer["refusal_reason"],
+            "score_conflict_scope_budget_exhausted"
+        );
+        assert!(answer["answer"].is_null() && answer["score_details"].is_null());
+        assert_eq!(answer["probabilities"], json!({}));
+        assert_eq!(answer["citations"], json!([]));
+        assert_eq!(answer["action_authorized"], false);
+    }
+
+    #[test]
     fn c105_standalone_mcp_retains_temporal_audit_without_synthetic_dates() {
         let svc = UnifiedDecisionService::from_env("alr-semantic-v4");
         let input = json!({"profile":"fast","reference_time":"2026-12-02T00:00:00Z","max_evidence_age_secs":86400,

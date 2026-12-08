@@ -86,6 +86,8 @@ Existing compatibility routes (`/v1/systemone`, `/api/v1/decisions`, `alr.decide
 
 For a resolved single-rubric `Score`, `answer` is the continuous expected value on the rubric's scale, while `score_details.level` is the selected ordinal index and `score_details.level_value` is that level's numeric anchor. These values need not be equal. The additive `level_value` field is omitted for abstentions and multi-criteria aggregation. Probabilities retain their canonical level labels; no rounding to the nearest ordinal level is applied to the expected score. Ordinary numeric scores retain three-decimal presentation, with narrow scales preserving their precision and all reported values bounded by the scale.
 
+Score retains its eight-record inference window. Its explicit factual conflict guard checks the wider eligible inventory when the extension fits at most 256 record/criterion-level pairs and 1 MiB of cumulative pair input bytes. If the extension exceeds these bounds, a detected conflict within the original window still returns `conflicting_evidence`; otherwise the response abstains with `refusal_reason: "score_conflict_scope_budget_exhausted"`, a null answer, empty probabilities and no authorization. These limits govern admission to the wider scan, not total request execution time. They do not establish general logical consistency or guarantee detection of implicit contradictions.
+
 | Status Code | Meaning |
 |---|---|
 | `200 OK` | Batch evaluated cleanly. Check per-question `status` (`resolved`, `uncertain`, `abstained`, `conflicting_evidence`, `stale_evidence`, `out_of_scope`, `refused`). |
