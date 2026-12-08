@@ -28,9 +28,10 @@ struct Gold {
 
 fn main() -> Result<()> {
     let args: Vec<_> = std::env::args().skip(1).collect();
+    let all_pairs = args.get(2).is_some_and(|arg| arg == "--all-pairs");
     ensure!(
-        args.len() == 2,
-        "expected diagnostic inventory and candidate artifact"
+        args.len() == 2 || (args.len() == 3 && all_pairs),
+        "expected diagnostic inventory and candidate artifact [--all-pairs]"
     );
     let inventory = std::fs::read(&args[0])?;
     let raw = std::fs::read(&args[1])?;
@@ -90,8 +91,9 @@ fn main() -> Result<()> {
                 let decisive = gold.decisive_evidence.contains(&record.id);
                 let (attributed, coverage) = attribute_record(&record.excerpt, claim);
                 // Raw pair diagnostics deliberately bypass selection, cleaning and the
-                // final decision guard. Only gold decisive pairs incur neural work.
-                let layers = if decisive {
+                // final decision guard. By default only gold decisive pairs
+                // incur neural work; opt in to measure contextual false positives.
+                let layers = if decisive || all_pairs {
                     let probs = predict_noul_relations_v95(&model, &[&record.excerpt], claim)[0];
                     ensure!(probs.iter().all(|p| p.is_finite()), "nonfinite relation");
                     let relation = ["supporting", "contradicting", "contextual"][(0..3)
