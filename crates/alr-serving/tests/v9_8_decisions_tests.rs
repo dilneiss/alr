@@ -114,6 +114,75 @@ async fn call_mcp(state: Arc<AppState>, key: &str, tool: &str, args: Value) -> (
 }
 
 #[tokio::test]
+async fn negated_binary_opposite_preserves_scope_and_conflicts_across_transports() {
+    let tmp = TempDir::new().unwrap();
+    let data = tmp.path().join("data");
+    let auth = tmp.path().join("auth");
+    std::fs::create_dir_all(&data).unwrap();
+    std::fs::create_dir_all(&auth).unwrap();
+    let state = Arc::new(AppState::new(test_config(&data, &auth)).unwrap());
+    state.warm_up().unwrap();
+    for (claim, support, oppose, other) in [
+        (
+            "The door 73 is closed",
+            "The door 73 is not open.",
+            "The door 73 is open.",
+            "The door 74 is open.",
+        ),
+        (
+            "A porta 83 está online",
+            "A porta 83 não está offline.",
+            "A porta 83 está offline.",
+            "A porta 84 está offline.",
+        ),
+    ] {
+        for (records, expected) in [
+            (vec![support], "TRUE"),
+            (vec![support, other], "TRUE"),
+            (vec![other], "UNKNOWN"),
+            (vec![support, oppose], "CONFLICTING_EVIDENCE"),
+        ] {
+            for reverse in [false, true] {
+                let mut evidence: Vec<_> = records.iter().enumerate().map(|(i, record)| json!({"id":format!("e{i}"),"excerpt":record,"trust_tier":"verified_internal","subject_id":"asset_group","valid_from":"2026-01-01T00:00:00Z","valid_until":"2026-12-31T23:59:59Z"})).collect();
+                if reverse {
+                    evidence.reverse();
+                }
+                let payload = json!({"profile":"fast","reference_time":"2026-12-02T00:00:00Z","subject":{"id":"asset_group"},"evidence":evidence,"questions":{"q":{"type":"noul","proposition":claim}}});
+                let (status, rest) = call_rest(
+                    state.clone(),
+                    "POST",
+                    "/v1/decisions",
+                    Some(READER_KEY),
+                    Some(payload.clone()),
+                )
+                .await;
+                let (mcp_status, mcp) =
+                    call_mcp(state.clone(), READER_KEY, "alr.decisions.evaluate", payload).await;
+                assert_eq!(status, StatusCode::OK, "{rest}");
+                assert_eq!(mcp_status, StatusCode::OK, "{mcp}");
+                let answer = &rest["answers"]["q"];
+                assert_eq!(answer, &mcp["result"]["answers"]["q"]);
+                assert_eq!(answer["state"], expected, "{claim}: {answer}");
+                assert_eq!(answer["action_authorized"], false);
+                if expected == "TRUE" {
+                    assert_eq!(answer["answer"], true);
+                    assert_eq!(answer["citations"].as_array().unwrap().len(), 1);
+                    assert_eq!(answer["citations"][0]["evidence_id"], "e0");
+                    assert_eq!(answer["citations"][0]["polarity"], "supporting");
+                } else {
+                    assert!(answer["answer"].is_null());
+                    assert_eq!(answer["probabilities"], json!({}));
+                    if expected == "CONFLICTING_EVIDENCE" {
+                        assert_eq!(answer["citations"][0]["evidence_id"], "e0");
+                        assert_eq!(answer["contradicting_citations"][0]["evidence_id"], "e1");
+                    }
+                }
+            }
+        }
+    }
+}
+
+#[tokio::test]
 async fn c106_score_conflict_preserves_both_polarities_on_rest_and_mcp() {
     let tmp = TempDir::new().unwrap();
     let data = tmp.path().join("data");
