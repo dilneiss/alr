@@ -616,6 +616,77 @@ async fn exact_binary_score_preserves_scale_and_provenance_across_transports() {
 }
 
 #[tokio::test]
+async fn exact_multi_binary_score_preserves_dimensions_across_transports() {
+    let tmp = TempDir::new().unwrap();
+    let data = tmp.path().join("data");
+    let auth = tmp.path().join("auth");
+    std::fs::create_dir_all(&data).unwrap();
+    std::fs::create_dir_all(&auth).unwrap();
+    let state = Arc::new(AppState::new(test_config(&data, &auth)).unwrap());
+    state.warm_up().unwrap();
+    for reverse in [false, true] {
+        for (terminal, valve, score) in [
+            (
+                "The terminal is not disabled",
+                "A válvula não está fechada",
+                97.5,
+            ),
+            (
+                "The terminal is not enabled",
+                "A válvula não está aberta",
+                22.5,
+            ),
+        ] {
+            let mut evidence = vec![
+                json!({"id":"a","excerpt":terminal,"subject_id":"asset"}),
+                json!({"id":"b","excerpt":valve,"subject_id":"asset"}),
+            ];
+            let mut criteria = vec![
+                json!({"id":"terminal","weight":3,"critical":true,"rubric":{"min":0,"max":100,"levels":[{"description":"The terminal is disabled","value":10},{"description":"The terminal is enabled","value":90}]}}),
+                json!({"id":"valve","weight":1,"rubric":{"min":0,"max":10,"direction":"descending","levels":[{"description":"A válvula está aberta","value":8},{"description":"A válvula está fechada","value":2}]}}),
+            ];
+            if reverse {
+                evidence.reverse();
+                criteria.reverse();
+            }
+            for profile in ["fast", "balanced", "deep_local"] {
+                let payload = json!({"profile":profile,"reference_time":"2026-12-02T00:00:00Z","subject":{"id":"asset"},"evidence":evidence,"questions":{"q":{"type":"score","criteria":{"min":10,"max":110,"criteria":criteria}}}});
+                let (status, rest) = call_rest(
+                    state.clone(),
+                    "POST",
+                    "/v1/decisions",
+                    Some(READER_KEY),
+                    Some(payload.clone()),
+                )
+                .await;
+                let (mcp_status, mcp) =
+                    call_mcp(state.clone(), READER_KEY, "alr.decisions.evaluate", payload).await;
+                assert_eq!(status, StatusCode::OK, "{rest}");
+                assert_eq!(mcp_status, StatusCode::OK, "{mcp}");
+                assert!(mcp["error"].is_null(), "{mcp}");
+                let answer = &rest["answers"]["q"];
+                assert_eq!(answer, &mcp["result"]["answers"]["q"]);
+                assert_eq!(answer["answer"].as_f64(), Some(score), "{answer}");
+                assert_eq!(
+                    answer["decision_strategy"],
+                    "symbolic_binary_multi_criteria_score"
+                );
+                assert_eq!(answer["calibration_status"], "uncalibrated");
+                assert!(answer["calibrated_probability"].is_null());
+                assert_eq!(answer["probabilities"], json!({}));
+                assert_eq!(answer["action_authorized"], false);
+                assert_eq!(answer["citations"].as_array().unwrap().len(), 2);
+                for (i, (id, excerpt)) in [("a", terminal), ("b", valve)].iter().enumerate() {
+                    assert_eq!(answer["citations"][i]["evidence_id"], *id);
+                    assert_eq!(answer["citations"][i]["polarity"], "supporting");
+                    assert_eq!(answer["citations"][i]["matched_excerpt"], *excerpt);
+                }
+            }
+        }
+    }
+}
+
+#[tokio::test]
 async fn c106_score_conflict_preserves_both_polarities_on_rest_and_mcp() {
     let tmp = TempDir::new().unwrap();
     let data = tmp.path().join("data");

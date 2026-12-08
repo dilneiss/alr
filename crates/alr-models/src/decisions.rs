@@ -21,7 +21,7 @@ use crate::dynamic_choice::{
 };
 use crate::dynamic_score::{
     parse_multi_criteria_rubric, parse_rubric, rounded_scale_score, score as score_lexical_rubric,
-    score_multi_criteria, Rubric, RubricScoreOutcome,
+    score_multi_criteria, MultiCriteriaRubric, Rubric, RubricScoreOutcome,
 };
 use crate::intent_representation::fold_text;
 use crate::jev_playground::NoulDecisionState;
@@ -4234,6 +4234,97 @@ fn exact_binary_state_score(
     })
 }
 
+/// Resolve only complete, disjoint binary dimensions, retaining at least
+/// one original citation per dimension within the existing three-cite cap.
+/// Every eligible record must belong to exactly one dimension and agree
+/// with its other records. Otherwise keep the existing scorer and guards.
+fn exact_binary_multi_criteria_score(
+    qid: &str,
+    ranked: &[(&PreparedEvidence, f64)],
+    mc: &MultiCriteriaRubric,
+) -> Option<DecisionAnswer> {
+    use crate::noul_evidence::atomic_binary_state_relation;
+    if !(2..=3).contains(&mc.criteria.len()) || !(1..=8).contains(&ranked.len()) {
+        return None;
+    }
+    if mc.criteria.iter().any(|c| {
+        c.rubric.levels.len() != 2
+            || atomic_binary_state_relation(
+                &c.rubric.levels[0].description,
+                &c.rubric.levels[1].description,
+            ) != Some(false)
+    }) {
+        return None;
+    }
+    let mut proven = vec![None; mc.criteria.len()];
+    for (record, relevance) in ranked {
+        let mut matches = mc.criteria.iter().enumerate().filter_map(|(i, c)| {
+            atomic_binary_state_relation(&record.clean_excerpt, &c.rubric.levels[0].description)
+                .map(|supports_first| (i, usize::from(!supports_first)))
+        });
+        let (dimension, level) = matches.next()?;
+        if matches.next().is_some() {
+            return None;
+        }
+        match proven[dimension] {
+            Some((previous, _, _)) if previous != level => return None,
+            Some(_) => {}
+            None => proven[dimension] = Some((level, *record, *relevance)),
+        }
+    }
+    let total_weight: f64 = mc.criteria.iter().map(|c| c.weight).sum();
+    let mut normalized = 0.0;
+    let mut citations = Vec::with_capacity(mc.criteria.len());
+    for (c, proof) in mc.criteria.iter().zip(proven) {
+        let (level, record, relevance) = proof?;
+        let fraction =
+            ((c.rubric.level_scale_value(level) - c.rubric.min) / c.rubric.range()).clamp(0.0, 1.0);
+        normalized += (c.weight / total_weight) * fraction;
+        let mut citation = make_citation(record, relevance, CitationPolarity::Supporting);
+        citation.matched_excerpt = record.clean_excerpt.clone();
+        citations.push(citation);
+    }
+    // Keep citation order independent of criterion presentation order.
+    citations.sort_by(|a, b| a.evidence_id.cmp(&b.evidence_id));
+    let score = rounded_scale_score(
+        (mc.min + normalized.clamp(0.0, 1.0) * (mc.max - mc.min)).clamp(mc.min, mc.max),
+        mc.min,
+        mc.max,
+    );
+    Some(DecisionAnswer {
+        question_id: qid.to_string(),
+        question_type: "score".to_string(),
+        status: DecisionResolutionStatus::Resolved,
+        answer: json!(score),
+        state: None,
+        probabilities: BTreeMap::new(),
+        confidence: 1.0,
+        calibrated_probability: None,
+        calibration_status: "uncalibrated".to_string(),
+        score_details: Some(ScoreDetails {
+            level: 0,
+            level_label: mc.rubric_id.clone(),
+            level_value: None,
+            levels: mc.criteria.len(),
+            min: mc.min,
+            max: mc.max,
+            interval_80: (mc.min, mc.max),
+            monotone: true,
+            monotone_violations: 0,
+        }),
+        citations,
+        contradicting_citations: Vec::new(),
+        joint_proof: None,
+        joint_conflict: None,
+        reasoning: "exact disjoint binary rubric dimensions".to_string(),
+        decision_strategy: "symbolic_binary_multi_criteria_score".to_string(),
+        refusal_reason: None,
+        order_invariant: None,
+        id_invariant: None,
+        action_authorized: false,
+    })
+}
+
 fn evaluate_score_question(
     qid: &str,
     qspec: &DecisionQuestionSpec,
@@ -4294,6 +4385,9 @@ fn evaluate_score_question(
                 .collect(),
         ) {
             return Ok(conflict);
+        }
+        if let Some(proof) = exact_binary_multi_criteria_score(qid, &ranked, &mc) {
+            return Ok(proof);
         }
         let out = score_multi_criteria(&combined_text, &mc, |q_txt, rub| {
             if profile != DecisionExecutionProfile::Fast {
@@ -8182,6 +8276,146 @@ mod tests {
             atomic_binary_state_relation("The terminal is not enabled", claim),
             Some(false)
         );
+    }
+
+    #[test]
+    fn score_multi_binary_proof_requires_complete_disjoint_dimensions() {
+        let first = json!({"id":"terminal","critical":true,"rubric":["The terminal is disabled","The terminal is enabled"]});
+        let second =
+            json!({"id":"valve","rubric":["A válvula está fechada","A válvula está aberta"]});
+        let third = json!({"id":"gate","rubric":["The gate is locked","The gate is unlocked"]});
+        let a = "The terminal is enabled";
+        let b = "A válvula está fechada";
+        let c = "The gate is unlocked";
+        let evaluate = |criteria: Vec<Value>, excerpts: Vec<&str>| {
+            let evidence: Vec<_> = excerpts
+                .iter()
+                .enumerate()
+                .map(|(i, text)| mk_ev(&format!("e{i}"), text, TrustTier::VerifiedInternal))
+                .collect();
+            let req: DecisionsRequest = serde_json::from_value(json!({"profile":"fast","reference_time":"2026-12-02T00:00:00Z","evidence":evidence,"questions":{"s":{"type":"score","criteria":{"criteria":criteria}}}})).unwrap();
+            evaluate_decisions(&req, &DecisionsEvalContext::default())
+                .unwrap()
+                .answers
+                .remove("s")
+                .unwrap()
+        };
+        let complete = evaluate(
+            vec![first.clone(), second.clone(), third.clone()],
+            vec![a, b, c, "The terminal is not disabled"],
+        );
+        assert_eq!(
+            complete.decision_strategy,
+            "symbolic_binary_multi_criteria_score"
+        );
+        assert_eq!(complete.answer.as_f64(), Some(66.667));
+        assert_eq!(complete.citations.len(), 3);
+        assert!(complete
+            .citations
+            .iter()
+            .any(|citation| citation.matched_excerpt == b));
+        assert!(complete
+            .citations
+            .iter()
+            .any(|citation| citation.matched_excerpt == c));
+        let mut duplicate = first.clone();
+        duplicate["id"] = json!("duplicate");
+        for (criteria, excerpts) in [
+            (vec![first.clone(), second.clone()], vec![a]),
+            (
+                vec![first.clone(), second.clone()],
+                vec![a, b, "The other terminal is enabled"],
+            ),
+            (
+                vec![first.clone(), second.clone()],
+                vec![a, b, "The terminal is disabled"],
+            ),
+            (
+                vec![first.clone(), second.clone()],
+                vec!["If the terminal is enabled", b],
+            ),
+            (vec![first.clone(), second.clone(), duplicate], vec![a, b]),
+            (
+                vec![
+                    first.clone(),
+                    second.clone(),
+                    third.clone(),
+                    json!({"id":"other","rubric":["The motor is active","The motor is inactive"]}),
+                ],
+                vec![a, b, c, "The motor is active"],
+            ),
+            (
+                vec![
+                    first.clone(),
+                    second.clone(),
+                    json!({"id":"open","rubric":["low risk","medium risk","high risk"]}),
+                ],
+                vec![a, b, "low risk"],
+            ),
+        ] {
+            let answer = evaluate(criteria, excerpts);
+            assert_ne!(
+                answer.decision_strategy,
+                "symbolic_binary_multi_criteria_score"
+            );
+            assert!(!answer.action_authorized);
+        }
+        let conflict = evaluate(vec![first, second], vec![a, b, "The terminal is disabled"]);
+        assert_eq!(
+            conflict.status,
+            DecisionResolutionStatus::ConflictingEvidence
+        );
+        assert!(conflict.answer.is_null());
+    }
+
+    #[test]
+    fn score_multi_binary_proofs_preserve_weighted_scale_and_dimension_citations() {
+        let a = ["The terminal is disabled", "The terminal is enabled"];
+        let b = ["A válvula está aberta", "A válvula está fechada"];
+        for reverse in [false, true] {
+            let mut evidence = vec![
+                mk_ev(
+                    "a",
+                    "The terminal is not disabled",
+                    TrustTier::VerifiedInternal,
+                ),
+                mk_ev(
+                    "b",
+                    "A válvula não está fechada",
+                    TrustTier::VerifiedInternal,
+                ),
+            ];
+            let mut criteria = vec![
+                json!({"id":"terminal","weight":3,"critical":true,"rubric":{"min":0,"max":100,"levels":[{"description":a[0],"value":10},{"description":a[1],"value":90}]}}),
+                json!({"id":"valve","weight":1,"rubric":{"min":0,"max":10,"direction":"descending","levels":[{"description":b[0],"value":8},{"description":b[1],"value":2}]}}),
+            ];
+            if reverse {
+                evidence.reverse();
+                criteria.reverse();
+            }
+            let req: DecisionsRequest = serde_json::from_value(json!({"profile":"fast","reference_time":"2026-12-02T00:00:00Z","evidence":evidence,"questions":{"s":{"type":"score","criteria":{"min":10,"max":110,"criteria":criteria}}}})).unwrap();
+            let result = evaluate_decisions(&req, &DecisionsEvalContext::default()).unwrap();
+            let answer = &result.answers["s"];
+            assert_eq!(answer.answer.as_f64(), Some(97.5), "{answer:?}");
+            assert_eq!(
+                answer.decision_strategy,
+                "symbolic_binary_multi_criteria_score"
+            );
+            assert!(
+                answer.calibrated_probability.is_none()
+                    && !answer.action_authorized
+                    && answer.probabilities.is_empty()
+            );
+            assert_eq!(
+                answer.score_details.as_ref().unwrap().interval_80,
+                (10.0, 110.0)
+            );
+            assert_eq!(answer.citations.len(), 2);
+            assert!(answer
+                .citations
+                .iter()
+                .all(|c| c.polarity == CitationPolarity::Supporting));
+        }
     }
 
     #[test]
