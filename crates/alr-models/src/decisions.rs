@@ -764,7 +764,8 @@ impl DecisionAnswer {
         );
         let expected = joint_replacement_context(effective_request, &replay.report);
         let replay_ids: BTreeSet<_> = replay.active.iter().map(|p| p.item.id.clone()).collect();
-        if *reported != expected
+        if !replacement_selection_agrees(effective_request, &replay.report)
+            || *reported != expected
             || &replay_ids != accepted_ids
             || !expected
                 .iter()
@@ -1675,6 +1676,7 @@ fn verified_replacement_activation(
 fn apply_verified_replacements(
     preliminary: &mut [(usize, PreparedEvidence, Vec<String>)],
     reference: i128,
+    req: &DecisionsRequest,
 ) -> usize {
     let ids: HashMap<_, _> = preliminary
         .iter()
@@ -1744,6 +1746,19 @@ fn apply_verified_replacements(
             }
         }
     }
+    // Cross-check planned retirements before changing any eligibility.
+    let planned: BTreeMap<_, _> = replacements
+        .iter()
+        .map(|(index, successor)| (preliminary[*index].1.item.id.clone(), successor.clone()))
+        .collect();
+    if independently_retired_versions(req).as_ref() != Some(&planned) {
+        for (i, (_, prep, flags)) in preliminary.iter_mut().enumerate() {
+            if prep.item.supersedes.is_some() || children[i] > 0 {
+                flags.push("replacement_verification_mismatch".to_string());
+            }
+        }
+        return 0;
+    }
     for i in rejected {
         preliminary[i]
             .2
@@ -1759,6 +1774,136 @@ fn apply_verified_replacements(
         flags.push(format!("superseded_by:{successor_id}"));
     }
     newly_stale
+}
+
+/// Independent topology check: walk successors from roots without building
+/// undirected components or trusting the producer's retirement flags. Commit
+/// a path only after reaching its leaf through valid, unique links. Rootless
+/// cycles and missing-parent paths cannot produce a retirement. Edge identity
+/// and timestamp parsing are shared policy, not independently authenticated.
+fn independently_retired_versions(req: &DecisionsRequest) -> Option<BTreeMap<String, String>> {
+    let mut retired = BTreeMap::new();
+    let Some(raw_reference) = req.reference_time.as_deref() else {
+        return Some(retired);
+    };
+    let reference = parse_timestamp_epoch_nanos(raw_reference).ok()?;
+    let mut records = BTreeMap::new();
+    let mut successors: BTreeMap<&str, Vec<&str>> = BTreeMap::new();
+    for item in &req.evidence {
+        if records.insert(item.id.as_str(), item).is_some() {
+            return None;
+        }
+        if let Some(parent) = item.supersedes.as_deref() {
+            successors.entry(parent).or_default().push(item.id.as_str());
+        }
+    }
+    let eligible = |item: &DecisionEvidenceItem| {
+        let (clean, injection) = sanitize_evidence_excerpt(&item.excerpt);
+        item.trust_tier == TrustTier::VerifiedInternal
+            && check_subject_scope(item, req.subject.as_ref())
+            && !injection
+            && !clean.trim().is_empty()
+            && clean.trim() == item.excerpt.trim()
+    };
+    let timing = |item: &DecisionEvidenceItem| -> Option<(i128, i128, i128)> {
+        let start = parse_timestamp_epoch_nanos(item.valid_from.as_deref()?).ok()?;
+        let end = parse_timestamp_epoch_nanos(item.valid_until.as_deref()?).ok()?;
+        let published = parse_timestamp_epoch_nanos(item.published_at.as_deref()?).ok()?;
+        let retrieved = match item.retrieved_at.as_deref() {
+            Some(raw) => parse_timestamp_epoch_nanos(raw).ok()?,
+            None => i128::MIN,
+        };
+        if start > end {
+            return None;
+        }
+        Some((start, published, start.max(published).max(retrieved)))
+    };
+    for (&root, _) in records.iter().filter(|(_, item)| item.supersedes.is_none()) {
+        let mut path = BTreeMap::new();
+        let mut current = root;
+        let mut visited = BTreeSet::new();
+        let valid = loop {
+            if !visited.insert(current) {
+                break false;
+            }
+            let Some(next) = successors.get(current) else {
+                break true;
+            };
+            let [next] = next.as_slice() else {
+                break false;
+            };
+            let (old, new) = (records[current], records[next]);
+            if !eligible(old)
+                || !eligible(new)
+                || old.source_type != new.source_type
+                || old.uri != new.uri
+                || old.uri.as_deref().is_none_or(|s| s.trim().is_empty())
+                || old.subject_id != new.subject_id
+                || old
+                    .subject_id
+                    .as_deref()
+                    .is_none_or(|s| s.trim().is_empty())
+                || !crate::noul_evidence::verified_replacement_scope_matches(
+                    &old.excerpt,
+                    &new.excerpt,
+                )
+            {
+                break false;
+            }
+            let (
+                Some((old_start, old_pub, old_available)),
+                Some((new_start, new_pub, new_available)),
+            ) = (timing(old), timing(new))
+            else {
+                break false;
+            };
+            if old_start >= new_start || old_pub >= new_pub || old_available > new_available {
+                break false;
+            }
+            if new_available <= reference {
+                path.insert(current.to_string(), next.to_string());
+            }
+            current = next;
+        };
+        if valid {
+            retired.extend(path);
+        }
+    }
+    Some(retired)
+}
+
+fn replacement_selection_agrees(req: &DecisionsRequest, report: &EvidenceProcessingReport) -> bool {
+    if !req.evidence.iter().any(|item| item.supersedes.is_some()) {
+        return true;
+    }
+    let Some(expected) = independently_retired_versions(req) else {
+        return false;
+    };
+    let mut actual = BTreeMap::new();
+    for audit in &report.items {
+        if audit
+            .flags
+            .iter()
+            .any(|flag| flag == "replacement_verification_mismatch")
+        {
+            return false;
+        }
+        for successor in audit
+            .flags
+            .iter()
+            .filter_map(|flag| flag.strip_prefix("superseded_by:"))
+        {
+            if audit.accepted
+                || !audit.stale
+                || actual
+                    .insert(audit.id.clone(), successor.to_string())
+                    .is_some()
+            {
+                return false;
+            }
+        }
+    }
+    expected == actual
 }
 
 /// Include all declared graph participants when any edge was applied. This
@@ -1956,7 +2101,7 @@ fn prepare_shared_context(
     }
 
     if req.reference_time.is_some() {
-        stale_count += apply_verified_replacements(&mut preliminary, ref_epoch);
+        stale_count += apply_verified_replacements(&mut preliminary, ref_epoch, req);
     }
 
     // Deduplicate structurally equivalent texts among otherwise eligible items, preferring highest trust_tier
@@ -3425,6 +3570,7 @@ fn evaluate_noul_question(
     let temporal_scope = joint_temporal_scope(&temporal_records, req.reference_time.as_deref());
     if let Some(temporal_scope) = temporal_scope.filter(|_| {
         !addressed
+            && replacement_selection_agrees(req, &shared.report)
             && (2..=10).contains(&top_ev.len())
             && top_ev.len() == shared.active.len()
             && shared.report.deduplicated_count == 0
@@ -5656,6 +5802,90 @@ mod tests {
                     "variant={variant}: {forged:?}"
                 );
                 assert_eq!(forged.state.as_deref(), Some("UNKNOWN"));
+            }
+        }
+    }
+
+    #[test]
+    fn independent_replacement_verifier_matches_exhaustive_small_graphs() {
+        let ids = ["v0", "v1", "v2"];
+        let parents = [None, Some("v0"), Some("v1"), Some("v2"), Some("missing")];
+        for graph in 0..125usize {
+            let mut records = Vec::new();
+            for (i, id) in ids.iter().enumerate() {
+                let mut item = mk_ev(id, "The card 101 is active.", TrustTier::VerifiedInternal);
+                item.uri = Some("https://internal.example/card101".into());
+                item.subject_id = Some("card101".into());
+                item.valid_from = Some(format!("unix:{}", 10 + i * 10));
+                item.published_at = item.valid_from.clone();
+                item.retrieved_at = item.valid_from.clone();
+                item.valid_until = Some("unix:100".into());
+                item.supersedes = parents[(graph / 5usize.pow(i as u32)) % 5].map(str::to_string);
+                records.push(item);
+            }
+            for instant in [10, 20, 30, 40] {
+                // Oracle: enumerate every chronological subset. It is a valid
+                // isolated path iff its root has no predecessor, every next
+                // member names the preceding one, and no outside record
+                // references a member. This does not traverse graph edges.
+                let mut expected = BTreeMap::new();
+                for mask in 1..8usize {
+                    let path: Vec<_> = (0..3).filter(|i| mask & (1 << i) != 0).collect();
+                    if records[path[0]].supersedes.is_some()
+                        || !path.windows(2).all(|pair| {
+                            records[pair[1]].supersedes.as_deref() == Some(ids[pair[0]])
+                        })
+                    {
+                        continue;
+                    }
+                    if records.iter().enumerate().any(|(i, item)| {
+                        !path.contains(&i)
+                            && path
+                                .iter()
+                                .any(|&j| item.supersedes.as_deref() == Some(ids[j]))
+                    }) {
+                        continue;
+                    }
+                    for pair in path.windows(2) {
+                        if instant >= 10 + pair[1] * 10 {
+                            expected.insert(ids[pair[0]].to_string(), ids[pair[1]].to_string());
+                        }
+                    }
+                }
+                let req: DecisionsRequest = serde_json::from_value(json!({"profile":"fast","reference_time":format!("unix:{instant}"),"evidence":records,"questions":{"q":{"type":"noul","proposition":"The card 101 is active"}}})).unwrap();
+                assert_eq!(
+                    independently_retired_versions(&req),
+                    Some(expected.clone()),
+                    "graph={graph}, instant={instant}"
+                );
+                let replay = prepare_shared_context(
+                    &req,
+                    DecisionExecutionProfile::Fast,
+                    &DecisionsEvalContext::default(),
+                );
+                assert!(
+                    replacement_selection_agrees(&req, &replay.report),
+                    "graph={graph}, instant={instant}"
+                );
+                if let Some((id, _)) = expected.first_key_value() {
+                    let mut forged = replay.report.clone();
+                    forged
+                        .items
+                        .iter_mut()
+                        .find(|item| &item.id == id)
+                        .unwrap()
+                        .accepted = true;
+                    assert!(!replacement_selection_agrees(&req, &forged));
+                    let mut forged = replay.report.clone();
+                    forged
+                        .items
+                        .iter_mut()
+                        .find(|item| &item.id == id)
+                        .unwrap()
+                        .flags
+                        .retain(|flag| !flag.starts_with("superseded_by:"));
+                    assert!(!replacement_selection_agrees(&req, &forged));
+                }
             }
         }
     }
