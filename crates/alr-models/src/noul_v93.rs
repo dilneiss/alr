@@ -2125,6 +2125,60 @@ fn evaluate_noul_with_role_scope(
     if open_world && !records.is_empty() {
         use crate::noul_evidence::BinaryConstraintResult;
         let independent = records.len() > 1;
+        if !independent {
+            if let Some((support, denial)) =
+                crate::noul_evidence::atomic_denial_conflict(raw_state, proposition)
+            {
+                let probs = [0.5, 0.5, 0.0];
+                let default = NoulCalibrationProfile::default();
+                let balanced = decide_profile(
+                    probs,
+                    true,
+                    false,
+                    ConflictKind::Polarity,
+                    profile.unwrap_or(&default),
+                );
+                let conservative = decide_profile(
+                    probs,
+                    true,
+                    false,
+                    ConflictKind::Polarity,
+                    &NoulCalibrationProfile::conservative(),
+                );
+                let mut evidence = [(support, false), (denial, true)];
+                // Preserve source order rather than ordering by polarity.
+                evidence.sort_by_key(|(text, _)| raw_state.find(text).unwrap_or(usize::MAX));
+                return NoulV93Outcome {
+                    state: balanced.state,
+                    relation: "NEUTRAL".to_string(),
+                    relation_probs: probs,
+                    confidence: balanced.confidence,
+                    decided: false,
+                    conflict_kind: ConflictKind::Polarity,
+                    reason: "atomic_denial_conflict".to_string(),
+                    balanced,
+                    conservative,
+                    evidence_items: evidence
+                        .into_iter()
+                        .enumerate()
+                        .map(|(index, (text, negated))| NoulEvidenceSlot {
+                            clause_idx: index,
+                            text: text.to_string(),
+                            source: EvidenceSourceTag::Authoritative,
+                            negated_polarity: negated,
+                            superseded_by_correction: false,
+                            entail_score: if negated { 0.0 } else { 1.0 },
+                            contradict_score: if negated { 1.0 } else { 0.0 },
+                            neutral_score: 0.0,
+                            conflict_kind: ConflictKind::Polarity,
+                        })
+                        .collect(),
+                    joint_conflict_records: Vec::new(),
+                    used_neural_encoder: false,
+                    action_authorized: false,
+                };
+            }
+        }
         let symbolic = crate::noul_evidence::compound_binary_records_result(records, proposition)
             .map(|result| match result {
                 BinaryConstraintResult::Entailed(true) => (
@@ -3662,6 +3716,63 @@ mod tests {
                 assert_eq!(result.state, expected, "{order:?} | {claim}: {result:?}");
                 assert!(!result.action_authorized);
             }
+        }
+    }
+
+    #[test]
+    fn explicit_denial_and_restated_claim_conflict_within_one_record() {
+        for (claim, denial) in [
+            (
+                "The librarian lent the astronomy book",
+                "The librarian did not lend the astronomy book",
+            ),
+            (
+                "The courier sent the parcels",
+                "The courier did not send any parcels",
+            ),
+            (
+                "A arquiteta revisou o projeto",
+                "A arquiteta não revisou nenhum projeto",
+            ),
+        ] {
+            for record in [format!("{claim}. {denial}."), format!("{denial}. {claim}.")] {
+                let evidence = crate::noul_evidence::analyze(&record, claim);
+                assert_eq!(
+                    evidence.outcome().0,
+                    "conflicting",
+                    "{record}: {evidence:?}"
+                );
+                let result = evaluate_noul_open_world_scoped(&record, claim, None, None, None);
+                assert_eq!(
+                    result.state,
+                    NoulDecisionState::ConflictingEvidence,
+                    "{record}: {result:?}"
+                );
+                assert!(!result.decided && !result.action_authorized);
+                assert!(!result.used_neural_encoder);
+                assert_eq!(result.evidence_items.len(), 2);
+                assert!(result
+                    .evidence_items
+                    .iter()
+                    .any(|item| item.text == claim && item.entail_score == 1.0));
+                assert!(result
+                    .evidence_items
+                    .iter()
+                    .any(|item| item.text == denial && item.contradict_score == 1.0));
+            }
+        }
+        let claim = "The courier sent the parcels";
+        for record in [
+            "The courier sent the parcels. The courier did not send any letters.",
+            "The courier sent the parcels. The merchant did not send any parcels.",
+            "The courier sent the parcels. The courier did not send any parcels yesterday.",
+            "The courier sent the parcels. The courier did not send any parcels?",
+            "The courier sent the parcels. If the courier did not send any parcels.",
+            "The courier sent the parcels. The courier did not send any parcels. This is hypothetical.",
+            "The courier sent the parcels. Correction: The courier did not send any parcels.",
+            "The courier sent the parcels. \"The courier did not send any parcels.\"",
+        ] {
+            assert!(crate::noul_evidence::atomic_denial_conflict(record, claim).is_none(), "{record}");
         }
     }
 

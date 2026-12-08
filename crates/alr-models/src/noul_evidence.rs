@@ -2385,6 +2385,38 @@ pub(crate) fn atomic_quantified_object_denial(evidence: &str, claim: &str) -> bo
     }
 }
 
+/// Two explicit sentences containing an exact affirmative restatement and a
+/// proven atomic denial form a polarity conflict. Do not strip contextual
+/// sentences, quotations, corrections or temporal qualifiers to obtain it.
+/// Return the original sentence slices in support/denial order.
+pub(crate) fn atomic_denial_conflict<'a>(
+    state: &'a str,
+    claim: &str,
+) -> Option<(&'a str, &'a str)> {
+    let state = state.trim();
+    if state.len() > 8192 {
+        return None;
+    }
+    let body = state.strip_suffix('.')?;
+    let (first, second) = body.split_once(". ")?;
+    let first = first.trim();
+    let second = second.trim();
+    if first.contains('.') || second.contains('.') {
+        return None;
+    }
+    let claim = claim.trim();
+    let claim = claim.strip_suffix('.').unwrap_or(claim).trim_end();
+    let (support, denial) = if first == claim {
+        (first, second)
+    } else if second == claim {
+        (second, first)
+    } else {
+        return None;
+    };
+    (atomic_irregular_past_denial(denial, claim) || atomic_quantified_object_denial(denial, claim))
+        .then_some((support, denial))
+}
+
 /// A replacement must describe one complete, identified, factual property,
 /// not merely share vocabulary or contain a matching fragment.
 pub(crate) fn verified_replacement_scope_matches(previous: &str, successor: &str) -> bool {
@@ -3298,6 +3330,28 @@ pub(crate) fn analyze_criterion(state: &str, proposition: &str) -> NoulEvidence 
 
 fn analyze_for_purpose(state: &str, proposition: &str, criterion_context: bool) -> NoulEvidence {
     if !criterion_context {
+        if let Some((support, denial)) = atomic_denial_conflict(state, proposition) {
+            let tokens = proposition_tokens(proposition);
+            let mut positive = EvidenceItem::new(support, "supports");
+            positive.matched = tokens.clone();
+            positive.coverage = 1.0;
+            let mut negative = EvidenceItem::new(denial, "contradicts");
+            negative.matched = tokens.clone();
+            negative.coverage = 1.0;
+            negative.negations = 1;
+            return NoulEvidence {
+                proposition: proposition.trim().to_string(),
+                proposition_tokens: tokens,
+                supporting: vec![positive],
+                contradicting: vec![negative],
+                neutral: vec![],
+                coverage: 1.0,
+                sufficient: true,
+                conflict: ConflictKind::SelfContradiction,
+                resolved: None,
+                reason: "atomic_denial_conflict".to_string(),
+            };
+        }
         if let Some(result) = compound_binary_claim_result(state, proposition) {
             let tokens = proposition_tokens(proposition);
             let (role, sufficient, reason) = match result {
