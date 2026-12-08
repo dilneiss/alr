@@ -2160,6 +2160,116 @@ pub(crate) fn atomic_binary_negated_opposite(evidence: &str, claim: &str) -> boo
         && left.negated != right.negated
 }
 
+/// Exact simple-past transitive frame with English do-support. Irregular
+/// forms are equivalent only in the predicate slot, never in entity names.
+/// Do not infer missing objects, quantifier subsumption or temporal scope.
+pub(crate) fn atomic_irregular_past_denial(evidence: &str, claim: &str) -> bool {
+    fn surface(text: &str) -> Option<Vec<&str>> {
+        let text = text.trim();
+        let text = text.strip_suffix('.').unwrap_or(text).trim_end();
+        if text.len() > 4096 || !text.bytes().all(|b| b.is_ascii_alphabetic() || b == b' ') {
+            return None;
+        }
+        let facts = clause_facts(text);
+        if facts.modality != "asserted"
+            || facts.temporal != "unspecified"
+            || facts.source.is_some()
+            || facts.correction
+            || facts.has_anaphor
+        {
+            return None;
+        }
+        Some(text.split_whitespace().collect())
+    }
+    fn definite_phrase(words: &[&str], subject: bool) -> bool {
+        (2..=3).contains(&words.len())
+            && words[0] == if subject { "The" } else { "the" }
+            && words[1..].iter().all(|word| {
+                word.bytes().all(|b| b.is_ascii_lowercase())
+                    && !NEGATIONS.contains(word)
+                    && !DETERMINERS.contains(word)
+                    && !SCOPE_BOUNDARIES.contains(word)
+                    && !matches!(
+                        *word,
+                        "any"
+                            | "all"
+                            | "every"
+                            | "some"
+                            | "only"
+                            | "also"
+                            | "who"
+                            | "whom"
+                            | "whose"
+                            | "which"
+                            | "that"
+                            | "if"
+                            | "unless"
+                            | "when"
+                            | "where"
+                            | "while"
+                            | "before"
+                            | "after"
+                            | "during"
+                            | "for"
+                            | "to"
+                            | "from"
+                            | "with"
+                            | "by"
+                            | "of"
+                            | "in"
+                            | "on"
+                            | "at"
+                            | "as"
+                            | "did"
+                            | "does"
+                            | "was"
+                            | "were"
+                            | "is"
+                            | "are"
+                            | "be"
+                            | "have"
+                            | "had"
+                            | "has"
+                    )
+            })
+    }
+    // Fast reject before allocating or classifying unrelated records.
+    if !evidence.contains(" did not ") {
+        return false;
+    }
+    let (Some(left), Some(right)) = (surface(evidence), surface(claim)) else {
+        return false;
+    };
+    let Some(i) = left.windows(2).position(|w| w == ["did", "not"]) else {
+        return false;
+    };
+    let Some(base) = left.get(i + 2) else {
+        return false;
+    };
+    let past = match *base {
+        "lend" => "lent",
+        "send" => "sent",
+        "buy" => "bought",
+        "sell" => "sold",
+        "give" => "gave",
+        "take" => "took",
+        "find" => "found",
+        "bring" => "brought",
+        "catch" => "caught",
+        "build" => "built",
+        "choose" => "chose",
+        _ => return false,
+    };
+    let actor = &left[..i];
+    let object = &left[i + 3..];
+    definite_phrase(actor, true)
+        && definite_phrase(object, false)
+        && right.len() == actor.len() + 1 + object.len()
+        && right.starts_with(actor)
+        && right[i] == past
+        && right[i + 1..] == *object
+}
+
 /// A replacement must describe one complete, identified, factual property,
 /// not merely share vocabulary or contain a matching fragment.
 pub(crate) fn verified_replacement_scope_matches(previous: &str, successor: &str) -> bool {
@@ -3135,11 +3245,25 @@ fn analyze_for_purpose(state: &str, proposition: &str, criterion_context: bool) 
                 reason: "grouped_binary_scope_unverified".to_string(),
             };
         }
-        if let Some(entailed) = binary_disjunction_elimination(state, proposition) {
+        if let Some((entailed, reason)) = binary_disjunction_elimination(state, proposition)
+            .map(|value| (value, "binary_disjunction_elimination"))
+            .or_else(|| {
+                atomic_irregular_past_denial(state, proposition)
+                    .then_some((false, "atomic_irregular_past_denial"))
+            })
+        {
             let tokens = proposition_tokens(proposition);
             let mut item =
                 EvidenceItem::new(state, if entailed { "supports" } else { "contradicts" });
-            item.modality = "joint_inference".to_string();
+            item.modality = if reason == "atomic_irregular_past_denial" {
+                "asserted"
+            } else {
+                "joint_inference"
+            }
+            .to_string();
+            if reason == "atomic_irregular_past_denial" {
+                item.negations = 1;
+            }
             item.matched = tokens.clone();
             item.coverage = 1.0;
             return NoulEvidence {
@@ -3152,7 +3276,7 @@ fn analyze_for_purpose(state: &str, proposition: &str, criterion_context: bool) 
                 sufficient: true,
                 conflict: ConflictKind::None,
                 resolved: None,
-                reason: "binary_disjunction_elimination".to_string(),
+                reason: reason.to_string(),
             };
         }
     }

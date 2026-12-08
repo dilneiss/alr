@@ -4024,7 +4024,12 @@ fn evaluate_noul_question(
 
     let (cal_prob, cal_status) = match final_state {
         // The semantic calibrator is not calibrated for the structural path.
-        _ if used_structural_recovery || reason_str == "exact_reporting_act_identity" => {
+        _ if used_structural_recovery
+            || matches!(
+                reason_str.as_str(),
+                "exact_reporting_act_identity" | "atomic_irregular_past_denial"
+            ) =>
+        {
             (None, "uncalibrated".to_string())
         }
         NoulDecisionState::True | NoulDecisionState::False => calibrate_optional(
@@ -4125,6 +4130,8 @@ fn evaluate_noul_question(
         ),
         decision_strategy: if reason_str == "exact_reporting_act_identity" {
             "symbolic_reporting_act_identity".to_string()
+        } else if reason_str == "atomic_irregular_past_denial" {
+            "symbolic_irregular_past_denial".to_string()
         } else if used_structural_recovery {
             "conservative_structural_record_recovery".to_string()
         } else if model_opt.is_some() {

@@ -2160,6 +2160,11 @@ fn evaluate_noul_with_role_scope(
                     return Some(([1.0, 0.0, 0.0], false, "exact_reporting_act_identity"));
                 }
                 if !independent
+                    && crate::noul_evidence::atomic_irregular_past_denial(raw_state, proposition)
+                {
+                    return Some(([0.0, 1.0, 0.0], false, "atomic_irregular_past_denial"));
+                }
+                if !independent
                     && crate::noul_evidence::atomic_binary_negated_opposite(raw_state, proposition)
                 {
                     return Some(([1.0, 0.0, 0.0], false, "atomic_binary_negated_opposite"));
@@ -2239,7 +2244,7 @@ fn evaluate_noul_with_role_scope(
                         } else {
                             EvidenceSourceTag::Authoritative
                         },
-                        negated_polarity: false,
+                        negated_polarity: reason == "atomic_irregular_past_denial",
                         superseded_by_correction: false,
                         // A premise is not independently an entailment of the
                         // joint query. Preserve record boundaries without votes.
@@ -3649,6 +3654,113 @@ mod tests {
                 assert_eq!(result.state, expected, "{order:?} | {claim}: {result:?}");
                 assert!(!result.action_authorized);
             }
+        }
+    }
+
+    #[test]
+    fn irregular_past_denial_requires_identical_actor_and_object() {
+        use crate::noul_evidence::{analyze, atomic_irregular_past_denial};
+        for (state, claim) in [
+            (
+                "The librarian did not lend the astronomy book.",
+                "The librarian lent the astronomy book",
+            ),
+            (
+                "The courier did not send the parcel.",
+                "The courier sent the parcel",
+            ),
+            (
+                "The merchant did not sell the bicycle.",
+                "The merchant sold the bicycle",
+            ),
+            (
+                "The engineer did not build the prototype.",
+                "The engineer built the prototype",
+            ),
+            (
+                "The shopper did not buy the lamp.",
+                "The shopper bought the lamp",
+            ),
+            (
+                "The buyer did not choose the blue chair.",
+                "The buyer chose the blue chair",
+            ),
+        ] {
+            assert!(
+                atomic_irregular_past_denial(state, claim),
+                "{state} / {claim}"
+            );
+            let ev = analyze(state, claim);
+            assert_eq!(ev.outcome().0, "negative");
+            assert_eq!(ev.coverage, 1.0);
+            let result = evaluate_noul_open_world_scoped(state, claim, None, None, None);
+            assert_eq!(result.state, NoulDecisionState::False);
+            assert_eq!(result.reason, "atomic_irregular_past_denial");
+            assert!(result.evidence_items[0].negated_polarity);
+            assert!(!result.used_neural_encoder && !result.action_authorized);
+        }
+        for (state, claim) in [
+            (
+                "The editor did not write the article.",
+                "The editor wrote the article",
+            ),
+            (
+                "The courier did not send the parcel.",
+                "The merchant sent the parcel",
+            ),
+            (
+                "The courier did not send the parcel.",
+                "The courier sent the letter",
+            ),
+            (
+                "The courier did not send the parcel.",
+                "The courier sold the parcel",
+            ),
+            (
+                "The courier did not send the parcel.",
+                "The courier sent the blue parcel",
+            ),
+            (
+                "The courier did not send the parcel.",
+                "The courier did not send the parcel",
+            ),
+            (
+                "The courier did not send the parcel yesterday.",
+                "The courier sent the parcel",
+            ),
+            (
+                "The courier did not send any parcels.",
+                "The courier sent the parcel",
+            ),
+            (
+                "The courier did not only send the parcel.",
+                "The courier sent the parcel",
+            ),
+            (
+                "If the courier did not send the parcel.",
+                "The courier sent the parcel",
+            ),
+            (
+                "The manager says the courier did not send the parcel.",
+                "The courier sent the parcel",
+            ),
+            (
+                "The courier did not send the parcel?",
+                "The courier sent the parcel",
+            ),
+            (
+                "The courier did not send the parcel. The courier sent the parcel.",
+                "The courier sent the parcel",
+            ),
+            (
+                "The courier did not send the parcel and letter.",
+                "The courier sent the parcel and letter",
+            ),
+        ] {
+            assert!(
+                !atomic_irregular_past_denial(state, claim),
+                "{state} / {claim}"
+            );
         }
     }
 
