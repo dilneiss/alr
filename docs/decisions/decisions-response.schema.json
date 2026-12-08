@@ -4,6 +4,13 @@
   "title": "ALR DecisionsResponse",
   "type": "object",
   "$defs": {
+    "joint_temporal_scope": {
+      "description": "Untimed logical assumptions or the common explicitly declared validity interval in epoch seconds, inclusive.",
+      "oneOf": [
+        { "type": "object", "required": ["basis"], "properties": { "basis": { "const": "untimed" } }, "additionalProperties": false },
+        { "type": "object", "required": ["basis", "reference_epoch", "valid_from_epoch", "valid_until_epoch"], "properties": { "basis": { "const": "explicit_validity" }, "reference_epoch": { "type": "integer" }, "valid_from_epoch": { "type": "integer" }, "valid_until_epoch": { "type": "integer" } }, "additionalProperties": false }
+      ]
+    },
     "evidence_citation": {
       "type": "object",
       "required": [
@@ -125,11 +132,12 @@
           "joint_proof": {
             "type": "object",
             "description": "A jointly sufficient set of complete premises. Individual premise polarity remains contextual; this is not a calibrated probability.",
-            "required": ["method", "conclusion", "proposition", "premises"],
+            "required": ["method", "conclusion", "proposition", "premises", "temporal_scope"],
             "properties": {
               "method": { "const": "bounded_binary_sat_v1" },
               "conclusion": { "type": "boolean" },
               "proposition": { "type": "string", "minLength": 1, "description": "Exact trimmed NOUL query bound to the verified conclusion." },
+              "temporal_scope": { "$ref": "#/$defs/joint_temporal_scope" },
               "premises": { "type": "array", "minItems": 2, "maxItems": 10, "items": { "$ref": "#/$defs/evidence_citation" } },
               "consistency_context": { "type": "array", "maxItems": 8, "items": { "$ref": "#/$defs/evidence_citation" }, "description": "Records checked in the original consistent set but removed after proving the same conclusion without them. Together with premises, at most ten distinct records." }
             }
@@ -137,10 +145,11 @@
           "joint_conflict": {
             "type": "object",
             "description": "Verified jointly inconsistent records. Diagnostic only; the answer remains UNKNOWN and no query polarity is inferred.",
-            "required": ["method", "proposition", "conflicting_records"],
+            "required": ["method", "proposition", "conflicting_records", "temporal_scope"],
             "properties": {
               "method": { "const": "bounded_binary_conflict_v1" },
               "proposition": { "type": "string", "minLength": 1 },
+              "temporal_scope": { "$ref": "#/$defs/joint_temporal_scope" },
               "conflicting_records": { "type": "array", "minItems": 1, "maxItems": 10, "items": { "$ref": "#/$defs/evidence_citation" } },
               "checked_context": { "type": "array", "maxItems": 9, "items": { "$ref": "#/$defs/evidence_citation" } }
             }

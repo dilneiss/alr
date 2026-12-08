@@ -466,6 +466,69 @@ pub struct EvidenceCitation {
     pub matched_excerpt: String,
 }
 
+/// Temporal assumptions of a cross-record proof or conflict diagnostic.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(tag = "basis", rename_all = "snake_case")]
+pub enum JointTemporalScope {
+    Untimed,
+    ExplicitValidity {
+        reference_epoch: i64,
+        valid_from_epoch: i64,
+        valid_until_epoch: i64,
+    },
+}
+
+fn joint_temporal_scope(
+    records: &[&DecisionEvidenceItem],
+    reference_time: Option<&str>,
+) -> Option<JointTemporalScope> {
+    if !(2..=10).contains(&records.len()) {
+        return None;
+    }
+    if records.iter().all(|record| {
+        record.published_at.is_none()
+            && record.retrieved_at.is_none()
+            && record.valid_from.is_none()
+            && record.valid_until.is_none()
+    }) {
+        return Some(JointTemporalScope::Untimed);
+    }
+    // Publication and retrieval do not prove validity. Require an explicit
+    // common instant and a complete asserted interval for every record.
+    // The existing timestamp parser is second-resolution; do not silently
+    // merge potentially disjoint subsecond windows in this proof path.
+    let epoch = |raw: &str| {
+        (!raw.contains('.'))
+            .then(|| parse_timestamp_epoch_secs(raw).ok())
+            .flatten()
+    };
+    let reference_epoch = epoch(reference_time?)?;
+    let mut valid_from_epoch = i64::MIN;
+    let mut valid_until_epoch = i64::MAX;
+    for record in records {
+        valid_from_epoch = valid_from_epoch.max(epoch(record.valid_from.as_deref()?)?);
+        valid_until_epoch = valid_until_epoch.min(epoch(record.valid_until.as_deref()?)?);
+        for timestamp in [
+            record.published_at.as_deref(),
+            record.retrieved_at.as_deref(),
+        ]
+        .into_iter()
+        .flatten()
+        {
+            if epoch(timestamp)? > reference_epoch {
+                return None;
+            }
+        }
+    }
+    (valid_from_epoch <= reference_epoch && reference_epoch <= valid_until_epoch).then_some(
+        JointTemporalScope::ExplicitValidity {
+            reference_epoch,
+            valid_from_epoch,
+            valid_until_epoch,
+        },
+    )
+}
+
 /// A sufficient set of premises, not a list of individually decisive votes.
 /// The conclusion is logical conditional on these premises, not a calibrated
 /// empirical probability or authentication of the sources.
@@ -475,6 +538,8 @@ pub struct JointEvidenceProof {
     pub conclusion: bool,
     #[serde(default)]
     pub proposition: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub temporal_scope: Option<JointTemporalScope>,
     pub premises: Vec<EvidenceCitation>,
     /// Records checked in the original consistent set but not needed by
     /// the reduced proof. Retain their provenance across transport guards.
@@ -525,6 +590,8 @@ impl JointEvidenceProof {
 pub struct JointConflictDiagnostic {
     pub method: String,
     pub proposition: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub temporal_scope: Option<JointTemporalScope>,
     pub conflicting_records: Vec<EvidenceCitation>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub checked_context: Vec<EvidenceCitation>,
@@ -629,6 +696,44 @@ pub struct DecisionAnswer {
 }
 
 impl DecisionAnswer {
+    /// Independently recompute the common temporal scope from the request,
+    /// including checked context excluded from the reduced demonstration.
+    pub fn enforce_joint_temporal_scope(
+        &mut self,
+        req: &DecisionsRequest,
+        accepted_ids: &BTreeSet<String>,
+    ) {
+        let reported = if let Some(proof) = &self.joint_proof {
+            &proof.temporal_scope
+        } else if let Some(conflict) = &self.joint_conflict {
+            &conflict.temporal_scope
+        } else {
+            return;
+        };
+        let records: Vec<_> = req
+            .evidence
+            .iter()
+            .filter(|record| accepted_ids.contains(&record.id))
+            .collect();
+        let expected = joint_temporal_scope(&records, req.reference_time.as_deref());
+        if records.len() != accepted_ids.len() || expected.is_none() || *reported != expected {
+            self.joint_proof = None;
+            self.joint_conflict = None;
+            self.status = DecisionResolutionStatus::Abstained;
+            self.answer = Value::Null;
+            self.state = Some("UNKNOWN".to_string());
+            self.probabilities.clear();
+            self.confidence = 0.0;
+            self.calibrated_probability = None;
+            self.calibration_status = "uncalibrated".to_string();
+            self.citations.clear();
+            self.contradicting_citations.clear();
+            self.reasoning =
+                "joint temporal scope verification failed; UNKNOWN preserved".to_string();
+            self.refusal_reason = Some("joint_temporal_scope_mismatch".to_string());
+            self.action_authorized = false;
+        }
+    }
     /// A diagnostic must remain bound to the complete accepted source set
     /// and cannot turn an abstention into an asserted Boolean answer.
     pub fn enforce_joint_conflict_provenance(
@@ -2991,14 +3096,17 @@ fn evaluate_noul_question(
     // A set of contextual records may jointly establish a proposition. Do
     // not override an individually decisive record or omit active premises
     // through ranking, and do not silently combine different subject bindings.
-    if !addressed
-        && (2..=10).contains(&top_ev.len())
-        && top_ev.len() == shared.active.len()
-        && shared.report.deduplicated_count == 0
-        && top_ev
-            .iter()
-            .all(|(p, _)| !p.injection_detected && p.item.subject_id == top_ev[0].0.item.subject_id)
-    {
+    let temporal_records: Vec<_> = top_ev.iter().map(|(p, _)| &p.item).collect();
+    let temporal_scope = joint_temporal_scope(&temporal_records, req.reference_time.as_deref());
+    if let Some(temporal_scope) = temporal_scope.filter(|_| {
+        !addressed
+            && (2..=10).contains(&top_ev.len())
+            && top_ev.len() == shared.active.len()
+            && shared.report.deduplicated_count == 0
+            && top_ev.iter().all(|(p, _)| {
+                !p.injection_detected && p.item.subject_id == top_ev[0].0.item.subject_id
+            })
+    }) {
         let records: Vec<_> = top_ev
             .iter()
             .map(|(p, _)| p.clean_excerpt.as_str())
@@ -3027,6 +3135,7 @@ fn evaluate_noul_question(
             let diagnostic = JointConflictDiagnostic {
                 method: "bounded_binary_conflict_v1".to_string(),
                 proposition: prop.clone(),
+                temporal_scope: Some(temporal_scope.clone()),
                 conflicting_records,
                 checked_context,
             };
@@ -3070,6 +3179,7 @@ fn evaluate_noul_question(
                 method: "bounded_binary_sat_v1".to_string(),
                 conclusion,
                 proposition: prop.clone(),
+                temporal_scope: Some(temporal_scope),
                 premises,
                 consistency_context,
             };
@@ -5101,6 +5211,134 @@ mod tests {
             ));
             let out = evaluate_decisions(&inconsistent, &DecisionsEvalContext::default()).unwrap();
             assert!(out.answers["q"].joint_proof.is_none() && out.answers["q"].answer.is_null());
+        }
+    }
+
+    #[test]
+    fn joint_binary_proof_requires_shared_temporal_scope() {
+        let mut req: DecisionsRequest = serde_json::from_value(json!({"profile":"fast","reference_time":"2026-12-02T00:00:00Z","evidence":[mk_ev("a","The card 101 is active or valid.",TrustTier::VerifiedInternal),mk_ev("b","The card 101 is invalid.",TrustTier::VerifiedInternal)],"questions":{"q":{"type":"noul","proposition":"The card 101 is active"}}})).unwrap();
+        let explicit = req.clone();
+        // Publication or retrieval alone does not establish simultaneous validity.
+        req.evidence[0].valid_from = None;
+        req.evidence[0].valid_until = None;
+        req.evidence[1].valid_from = None;
+        req.evidence[1].valid_until = None;
+        req.evidence[1].published_at = Some("2026-11-01T00:00:00Z".into());
+        let out = evaluate_decisions(&req, &DecisionsEvalContext::default()).unwrap();
+        assert_eq!(out.evidence_summary.accepted_active, 2);
+        assert!(
+            out.answers["q"].answer.is_null() && out.answers["q"].joint_proof.is_none(),
+            "{:?}",
+            out.answers["q"]
+        );
+        for conflict in [false, true] {
+            let mut base = explicit.clone();
+            if conflict {
+                base.evidence.push(mk_ev(
+                    "c",
+                    "The card 101 is inactive.",
+                    TrustTier::VerifiedInternal,
+                ));
+                base.questions.get_mut("q").unwrap().proposition =
+                    Some("The card 101 is open".into());
+            }
+            // The windows touch at exactly the requested instant. Timezone
+            // offsets must normalize to the same instant, not the same string.
+            base.evidence[0].valid_until = Some("2026-12-01T21:00:00-03:00".into());
+            base.evidence[1].valid_from = Some("2026-12-02T03:00:00+03:00".into());
+            for variant in 0..9 {
+                let mut case = base.clone();
+                match variant {
+                    0 => {}
+                    1 => case.evidence[1].valid_from = None,
+                    2 => {
+                        for item in &mut case.evidence {
+                            item.published_at = None;
+                            item.retrieved_at = None;
+                            item.valid_from = None;
+                            item.valid_until = None;
+                        }
+                    }
+                    3 => {
+                        let item = &mut case.evidence[1];
+                        item.published_at = None;
+                        item.retrieved_at = None;
+                        item.valid_from = None;
+                        item.valid_until = None;
+                    }
+                    4 => case.evidence[0].valid_until = Some("2026-12-01T23:59:59Z".into()),
+                    5 => case.reference_time = None,
+                    6 => case.evidence[1].valid_from = Some("2026-12-02T00:00:00.500Z".into()),
+                    7 => case.evidence[1].published_at = Some("2026-12-02T00:00:01Z".into()),
+                    _ => case.reference_time = Some("2026-12-02T00:00:00.250Z".into()),
+                }
+                let response = evaluate_decisions(&case, &DecisionsEvalContext::default()).unwrap();
+                let answer = &response.answers["q"];
+                let scope = if conflict {
+                    answer
+                        .joint_conflict
+                        .as_ref()
+                        .and_then(|p| p.temporal_scope.as_ref())
+                } else {
+                    answer
+                        .joint_proof
+                        .as_ref()
+                        .and_then(|p| p.temporal_scope.as_ref())
+                };
+                match variant {
+                    0 => {
+                        let epoch = parse_timestamp_epoch_secs("2026-12-02T00:00:00Z").unwrap();
+                        assert_eq!(
+                            scope,
+                            Some(&JointTemporalScope::ExplicitValidity {
+                                reference_epoch: epoch,
+                                valid_from_epoch: epoch,
+                                valid_until_epoch: epoch
+                            })
+                        );
+                    }
+                    2 => assert_eq!(scope, Some(&JointTemporalScope::Untimed)),
+                    _ => {
+                        assert!(
+                            scope.is_none(),
+                            "conflict={conflict}, variant={variant}: {answer:?}"
+                        );
+                        assert!(answer.answer.is_null());
+                    }
+                }
+                if scope.is_some() {
+                    let ids: BTreeSet<_> = response
+                        .evidence_summary
+                        .items
+                        .iter()
+                        .filter(|item| item.accepted)
+                        .map(|item| item.id.clone())
+                        .collect();
+                    let mut verified = answer.clone();
+                    verified.enforce_joint_temporal_scope(&case, &ids);
+                    assert!(verified.joint_proof.is_some() || verified.joint_conflict.is_some());
+                    let mut forged = answer.clone();
+                    if let Some(proof) = &mut forged.joint_proof {
+                        proof.temporal_scope = None;
+                    }
+                    if let Some(diagnostic) = &mut forged.joint_conflict {
+                        diagnostic.temporal_scope = None;
+                    }
+                    forged.enforce_joint_temporal_scope(&case, &ids);
+                    assert!(
+                        forged.joint_proof.is_none()
+                            && forged.joint_conflict.is_none()
+                            && forged.answer.is_null()
+                    );
+                    case.evidence[0].published_at = Some("2026-12-03T00:00:00Z".into());
+                    verified.enforce_joint_temporal_scope(&case, &ids);
+                    assert!(
+                        verified.joint_proof.is_none()
+                            && verified.joint_conflict.is_none()
+                            && verified.answer.is_null()
+                    );
+                }
+            }
         }
     }
 

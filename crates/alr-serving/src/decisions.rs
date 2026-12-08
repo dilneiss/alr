@@ -1028,6 +1028,7 @@ pub fn postprocess_decisions_response(
         .collect();
     for (qid, ans) in &mut resp.answers {
         ans.action_authorized = false;
+        ans.enforce_joint_temporal_scope(req, &accepted_ids);
         ans.enforce_joint_proof_provenance(
             req.questions.get(qid),
             &accepted_ids,
@@ -2672,6 +2673,62 @@ mod tests {
                 }
             } else {
                 assert!(answer.get("joint_conflict").is_none());
+            }
+        }
+    }
+
+    #[tokio::test]
+    async fn joint_temporal_scope_rest_transport() {
+        let tmp = TempDir::new().unwrap();
+        let state = build_strict_state(
+            tmp.path(),
+            permissive_policies(
+                CapabilityFallbackPolicy::FallbackToBaseline,
+                vec!["*".into()],
+            ),
+            Vec::new(),
+        );
+        for conflict in [false, true] {
+            for compatible in [true, false] {
+                let mut input = json!({"profile":"fast","reference_time":"unix:100","evidence":[{"id":"a","excerpt":"The card 101 is active or valid.","valid_from":"unix:1","valid_until":"unix:100"},{"id":"b","excerpt":"The card 101 is invalid.","valid_from":"unix:100","valid_until":"unix:200"}],"questions":{"q":{"type":"noul","proposition":"The card 101 is active"}}});
+                if conflict {
+                    input["evidence"].as_array_mut().unwrap().push(json!({"id":"c","excerpt":"The card 101 is inactive.","valid_from":"unix:1","valid_until":"unix:200"}));
+                    input["questions"]["q"]["proposition"] = json!("The card 101 is open");
+                }
+                if !compatible {
+                    input["evidence"][1]
+                        .as_object_mut()
+                        .unwrap()
+                        .remove("valid_from");
+                    input["evidence"][1]["published_at"] = json!("unix:50");
+                }
+                let (status, result) = call_rest_raw(
+                    state.clone(),
+                    "POST",
+                    "/v1/decisions",
+                    Some(READER_KEY),
+                    Some(&input.to_string()),
+                    &[],
+                )
+                .await;
+                assert_eq!(status, StatusCode::OK, "{result}");
+                let answer = &result["answers"]["q"];
+                let key = if conflict {
+                    "joint_conflict"
+                } else {
+                    "joint_proof"
+                };
+                if compatible {
+                    assert_eq!(
+                        answer[key]["temporal_scope"],
+                        json!({"basis":"explicit_validity","reference_epoch":100,"valid_from_epoch":100,"valid_until_epoch":100}),
+                        "{answer}"
+                    );
+                } else {
+                    assert!(answer.get(key).is_none(), "{answer}");
+                    assert!(answer["answer"].is_null());
+                }
+                assert_eq!(answer["action_authorized"], false);
             }
         }
     }
