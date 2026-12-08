@@ -2169,6 +2169,35 @@ fn check_numeric_relation(
     }
 }
 
+/// Compare direct bounded quantities as sets, not as endpoint observations.
+/// Exact-point comparisons retain the existing numerical compatibility policy.
+fn direct_quantity_relation(evidence: &QuantityEvidence, claim: &QuantityEvidence) -> (bool, bool) {
+    if evidence.comparator == ComparatorKind::Exact && claim.comparator == ComparatorKind::Exact {
+        return check_numeric_relation(
+            evidence.canonical_f64,
+            evidence.comparator,
+            claim.canonical_f64,
+            claim.comparator,
+        );
+    }
+    if evidence.locale_ambiguity == LocaleAmbiguity::Ambiguous
+        || claim.locale_ambiguity == LocaleAmbiguity::Ambiguous
+    {
+        return (false, false);
+    }
+    let order = if evidence.unit_id == claim.unit_id {
+        evidence.raw_value.cmp_exact(&claim.raw_value)
+    } else {
+        let (Some(a), Some(b)) = (score_exact_base(evidence), score_exact_base(claim)) else {
+            return (false, false);
+        };
+        a.cmp_exact(&b)
+    };
+    order.map_or((false, false), |order| {
+        score_comparator_relation(order, evidence.comparator, claim.comparator)
+    })
+}
+
 fn strip_source_markers(slots: &BTreeSet<String>) -> BTreeSet<String> {
     slots
         .iter()
@@ -2571,12 +2600,7 @@ pub fn evaluate_quantitative_entailment(
     if competing_observed.len() >= 2 && pq.role == QuantityRole::ObservedValue {
         let pq_topic = strip_source_markers(&pq.entity_slots);
         let mut distinct_verdicts = BTreeSet::new();
-        distinct_verdicts.insert(check_numeric_relation(
-            pq.canonical_f64,
-            pq.comparator,
-            hq.canonical_f64,
-            hq.comparator,
-        ));
+        distinct_verdicts.insert(direct_quantity_relation(pq, hq));
         for obs in &competing_observed {
             let obs_topic = strip_source_markers(&obs.entity_slots);
             let same_topic = obs_topic == pq_topic
@@ -2584,12 +2608,7 @@ pub fn evaluate_quantitative_entailment(
                     && !obs_topic.is_empty()
                     && (obs_topic.is_subset(&pq_topic) || pq_topic.is_subset(&obs_topic)));
             if obs.clause_index != pq.clause_index && same_topic && same_quantity_scope(obs, pq) {
-                distinct_verdicts.insert(check_numeric_relation(
-                    obs.canonical_f64,
-                    obs.comparator,
-                    hq.canonical_f64,
-                    hq.comparator,
-                ));
+                distinct_verdicts.insert(direct_quantity_relation(obs, hq));
             }
         }
         if distinct_verdicts.len() > 1 {
@@ -2604,12 +2623,7 @@ pub fn evaluate_quantitative_entailment(
         }
     }
 
-    let (entail, contra) = check_numeric_relation(
-        pq.canonical_f64,
-        pq.comparator,
-        hq.canonical_f64,
-        hq.comparator,
-    );
+    let (entail, contra) = direct_quantity_relation(pq, hq);
     // Bare exact unitless numbers without inequality comparators (e.g. version strings like
     // `TLS 1.3`, document IDs like `ISO 27001` or `Invoice 900`) are topic identifiers, not
     // settled magnitudes; never let matching identifiers override negation or polarity in Noul.
@@ -2875,6 +2889,74 @@ pub fn score_rubric_quantitative_alignment(input_text: &str, level_desc: &str) -
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn noul_direct_bounds_require_set_inclusion_or_disjointness() {
+        use QuantitativeVerdict::{False, True, Unknown};
+        for (evidence, claim, expected) in [
+            (
+                "Latency is less than 20 seconds.",
+                "Latency is more than 10 seconds.",
+                Unknown,
+            ),
+            (
+                "Latency is more than 10 seconds.",
+                "Latency is less than 20 seconds.",
+                Unknown,
+            ),
+            (
+                "Latency is more than 10 seconds.",
+                "Latency is more than 10 seconds.",
+                True,
+            ),
+            (
+                "Latency is at most 10 seconds.",
+                "Latency is at least 10 seconds.",
+                Unknown,
+            ),
+            (
+                "Latency is less than 10 seconds.",
+                "Latency is at least 10 seconds.",
+                False,
+            ),
+            (
+                "Latency is 10.0001 seconds.",
+                "Latency is more than 10 seconds.",
+                True,
+            ),
+            (
+                "Latency is 9.9999 seconds.",
+                "Latency is at least 10 seconds.",
+                False,
+            ),
+            (
+                "Latency is less than 10000 ms.",
+                "Latency is at least 10 seconds.",
+                False,
+            ),
+            (
+                "Latency is more than 9999 ms.",
+                "Latency is at least 10 seconds.",
+                Unknown,
+            ),
+            (
+                "A latência é menor que 20 segundos.",
+                "A latência é maior que 10 segundos.",
+                Unknown,
+            ),
+            (
+                "A latência é maior que 10 segundos.",
+                "A latência é pelo menos 10 segundos.",
+                True,
+            ),
+        ] {
+            assert_eq!(
+                evaluate_quantitative_entailment(evidence, claim).verdict,
+                expected,
+                "{evidence} / {claim}"
+            );
+        }
+    }
 
     #[test]
     fn score_symbolic_bounds_preserve_strict_and_inclusive_boundaries() {
