@@ -970,6 +970,41 @@ fn strip_reporting_prefix(text: &str) -> String {
     trimmed.to_string()
 }
 
+/// A record can establish that a reporting act occurred without establishing
+/// the truth of its embedded assertion. Only exact, unquoted, single-clause
+/// asserted reporting acts qualify here. Do not erase the source or predicate,
+/// equate different reporting verbs, or project a report into a world fact.
+fn exact_reporting_act(state: &str, proposition: &str) -> bool {
+    fn surface(text: &str) -> Option<&str> {
+        let text = text.trim();
+        let text = text.strip_suffix('.').unwrap_or(text).trim_end();
+        (!text.is_empty()
+            && text.len() <= 4096
+            && text.chars().all(|c| c.is_alphanumeric() || c == ' '))
+        .then_some(text)
+    }
+    let (Some(state), Some(claim)) = (surface(state), surface(proposition)) else {
+        return false;
+    };
+    if state != claim {
+        return false;
+    }
+    let clauses = split_clauses(state);
+    if clauses.len() != 1
+        || clauses[0].source != EvidenceSourceTag::ReportedClaim
+        || clauses[0].superseded
+        || clauses[0].negated_polarity
+        || clauses[0].is_correction
+    {
+        return false;
+    }
+    let evidence = crate::noul_evidence::analyze(state, claim);
+    evidence.outcome().0 == "affirmative"
+        && evidence.coverage == 1.0
+        && evidence.supporting.len() == 1
+        && evidence.supporting[0].modality == "asserted"
+}
+
 fn contains_word_prefix_marker(haystack: &str, marker: &str) -> bool {
     let mut start = 0usize;
     while let Some(rel) = haystack[start..].find(marker) {
@@ -2115,6 +2150,9 @@ fn evaluate_noul_with_role_scope(
                 }
             })
             .or_else(|| {
+                if !independent && exact_reporting_act(raw_state, proposition) {
+                    return Some(([1.0, 0.0, 0.0], false, "exact_reporting_act_identity"));
+                }
                 if !independent
                     && crate::noul_evidence::atomic_binary_negated_opposite(raw_state, proposition)
                 {
@@ -2190,7 +2228,11 @@ fn evaluate_noul_with_role_scope(
                         } else {
                             record.trim().to_string()
                         },
-                        source: EvidenceSourceTag::Authoritative,
+                        source: if reason == "exact_reporting_act_identity" {
+                            EvidenceSourceTag::ReportedClaim
+                        } else {
+                            EvidenceSourceTag::Authoritative
+                        },
                         negated_polarity: false,
                         superseded_by_correction: false,
                         // A premise is not independently an entailment of the
@@ -3602,6 +3644,69 @@ mod tests {
                 assert!(!result.action_authorized);
             }
         }
+    }
+
+    #[test]
+    fn exact_reporting_act_proof_preserves_report_scope() {
+        for claim in [
+            "The regional board confirms monthly safety inspections",
+            "O fiscal confirma que o terminal está ativo",
+        ] {
+            let state = format!("{claim}.");
+            assert!(exact_reporting_act(&state, claim), "{claim}");
+            let result = evaluate_noul_open_world_scoped(&state, claim, None, None, None);
+            assert_eq!(result.state, NoulDecisionState::True);
+            assert_eq!(result.reason, "exact_reporting_act_identity");
+            assert_eq!(
+                result.evidence_items[0].source,
+                EvidenceSourceTag::ReportedClaim
+            );
+            assert!(!result.used_neural_encoder && !result.action_authorized);
+        }
+        for (state, claim) in [
+            (
+                "The inspector reports that the terminal is active.",
+                "The terminal is active",
+            ),
+            (
+                "The inspector reports that the terminal is active.",
+                "The engineer reports that the terminal is active",
+            ),
+            (
+                "The inspector says the terminal is active.",
+                "The inspector reports that the terminal is active",
+            ),
+            (
+                "The inspector reports that the terminal is not active.",
+                "The inspector reports that the terminal is not active",
+            ),
+            (
+                "If the inspector reports that the terminal is active.",
+                "If the inspector reports that the terminal is active",
+            ),
+            (
+                "The inspector might report that the terminal is active.",
+                "The inspector might report that the terminal is active",
+            ),
+            (
+                "\"The inspector reports that the terminal is active.\"",
+                "The inspector reports that the terminal is active",
+            ),
+            (
+                "The inspector reports that the terminal is active?",
+                "The inspector reports that the terminal is active",
+            ),
+        ] {
+            assert!(!exact_reporting_act(state, claim), "{state} / {claim}");
+        }
+        let result = evaluate_noul_open_world_scoped(
+            "The inspector reports that the terminal is active.",
+            "The terminal is active",
+            None,
+            None,
+            None,
+        );
+        assert_eq!(result.state, NoulDecisionState::Unknown);
     }
 
     #[test]
