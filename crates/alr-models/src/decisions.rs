@@ -474,6 +474,10 @@ pub struct JointEvidenceProof {
     pub method: String,
     pub conclusion: bool,
     pub premises: Vec<EvidenceCitation>,
+    /// Records checked in the original consistent set but not needed by
+    /// the reduced proof. Retain their provenance across transport guards.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub consistency_context: Vec<EvidenceCitation>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -570,14 +574,19 @@ impl DecisionAnswer {
             && self.state.as_deref() == Some(if proof.conclusion { "TRUE" } else { "FALSE" })
             && proof.method == "bounded_binary_sat_v1"
             && (2..=10).contains(&proof.premises.len())
-            && proof.premises.iter().all(|p| {
-                ids.insert(p.evidence_id.as_str())
-                    && p.polarity == CitationPolarity::Contextual
-                    && original_digests.get(&p.evidence_id) == Some(&p.sha256)
-                    && clean_excerpts
-                        .get(&p.evidence_id)
-                        .is_some_and(|text| text.trim() == p.matched_excerpt)
-            });
+            && proof.premises.len() + proof.consistency_context.len() <= 10
+            && proof
+                .premises
+                .iter()
+                .chain(&proof.consistency_context)
+                .all(|p| {
+                    ids.insert(p.evidence_id.as_str())
+                        && p.polarity == CitationPolarity::Contextual
+                        && original_digests.get(&p.evidence_id) == Some(&p.sha256)
+                        && clean_excerpts
+                            .get(&p.evidence_id)
+                            .is_some_and(|text| text.trim() == p.matched_excerpt)
+                });
         if !valid {
             self.joint_proof = None;
             self.status = DecisionResolutionStatus::Abstained;
@@ -1579,6 +1588,60 @@ fn make_citation(
         polarity,
         matched_excerpt: excerpt_preview,
     }
+}
+
+/// Remove a record only after the remaining set independently proves the
+/// same conclusion. Keep a two-record minimum for the joint contract. A
+/// deterministic deletion pass is bounded by the original record count;
+/// solver exhaustion retains the candidate rather than guessing redundancy.
+fn reduce_joint_binary_premises(
+    records: &[(&PreparedEvidence, f64)],
+    claim: &str,
+    conclusion: bool,
+) -> (Vec<EvidenceCitation>, Vec<EvidenceCitation>) {
+    use crate::noul_evidence::{compound_binary_records_result, BinaryConstraintResult};
+    let mut retained: Vec<_> = (0..records.len()).collect();
+    let mut order = retained.clone();
+    // Content identity, rather than input order or caller-assigned ID,
+    // determines which equivalent proof is preferred.
+    order.sort_by(|&a, &b| {
+        records[a]
+            .0
+            .sha256
+            .cmp(&records[b].0.sha256)
+            .then_with(|| records[a].0.clean_excerpt.cmp(&records[b].0.clean_excerpt))
+    });
+    for candidate in order {
+        if retained.len() <= 2 {
+            break;
+        }
+        let trial: Vec<_> = retained
+            .iter()
+            .copied()
+            .filter(|&i| i != candidate)
+            .collect();
+        let excerpts: Vec<_> = trial
+            .iter()
+            .map(|&i| records[i].0.clean_excerpt.as_str())
+            .collect();
+        if compound_binary_records_result(&excerpts, claim)
+            == Some(BinaryConstraintResult::Entailed(conclusion))
+        {
+            retained = trial;
+        }
+    }
+    let mut premises = Vec::new();
+    let mut context = Vec::new();
+    for (i, (p, rel)) in records.iter().enumerate() {
+        let mut citation = make_citation(p, *rel, CitationPolarity::Contextual);
+        citation.matched_excerpt = p.clean_excerpt.clone();
+        if retained.contains(&i) {
+            premises.push(citation);
+        } else {
+            context.push(citation);
+        }
+    }
+    (premises, context)
 }
 
 /// Minimum share of a claim's content tokens that a record must cover before it
@@ -2802,21 +2865,15 @@ fn evaluate_noul_question(
             )
         {
             let conclusion = joint.state == NoulDecisionState::True;
-            let premises = top_ev
-                .iter()
-                .map(|(p, rel)| {
-                    let mut citation = make_citation(p, *rel, CitationPolarity::Contextual);
-                    citation.matched_excerpt = p.clean_excerpt.clone();
-                    citation
-                })
-                .collect();
+            let (premises, consistency_context) =
+                reduce_joint_binary_premises(&top_ev, &prop, conclusion);
             return Ok(DecisionAnswer {
                 question_id: qid.to_string(), question_type: "noul".to_string(),
                 status: DecisionResolutionStatus::Resolved, answer: Value::Bool(conclusion),
                 state: Some(noul_state_str(joint.state).to_string()), probabilities: BTreeMap::new(),
                 confidence: joint.confidence, calibrated_probability: None, calibration_status: "uncalibrated".to_string(),
                 score_details: None, citations: Vec::new(), contradicting_citations: Vec::new(),
-                joint_proof: Some(JointEvidenceProof { method: "bounded_binary_sat_v1".to_string(), conclusion, premises }),
+                joint_proof: Some(JointEvidenceProof { method: "bounded_binary_sat_v1".to_string(), conclusion, premises, consistency_context }),
                 reasoning: "Conclusion follows jointly from the listed premises; no individual citation or calibrated probability is asserted".to_string(),
                 decision_strategy: "cross_record_binary_entailment".to_string(), refusal_reason: None,
                 order_invariant: None, id_invariant: None, action_authorized: false,
@@ -4713,6 +4770,66 @@ mod tests {
             trust_tier: trust,
             valid_from: Some("2026-01-01T00:00:00Z".to_string()),
             valid_until: Some("2026-12-31T23:59:59Z".to_string()),
+        }
+    }
+
+    #[test]
+    fn joint_proof_removes_redundant_records_without_hiding_consistency_context() {
+        let claim = "The card 101 is active";
+        let records = [
+            ("a", "The card 101 is active or valid."),
+            ("b", "The card 101 is invalid."),
+            ("c", "The terminal 202 is active."),
+            ("d", "The card 101 is disabled."),
+        ];
+        for reverse in [false, true] {
+            let mut evidence: Vec<_> = records
+                .iter()
+                .map(|(id, source)| mk_ev(id, source, TrustTier::VerifiedInternal))
+                .collect();
+            if reverse {
+                evidence.reverse();
+            }
+            let req: DecisionsRequest = serde_json::from_value(json!({"profile":"fast","reference_time":"2026-12-02T00:00:00Z","evidence":evidence,"questions":{"q":{"type":"noul","proposition":claim}}})).unwrap();
+            let mut answer = evaluate_decisions(&req, &DecisionsEvalContext::default())
+                .unwrap()
+                .answers
+                .remove("q")
+                .unwrap();
+            assert_eq!(answer.answer, Value::Bool(true));
+            let wire = serde_json::to_value(&answer).unwrap();
+            let proof = &wire["joint_proof"];
+            let ids = |key: &str| {
+                proof[key]
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .map(|p| p["evidence_id"].as_str().unwrap())
+                    .collect::<BTreeSet<_>>()
+            };
+            assert_eq!(ids("premises"), BTreeSet::from(["a", "b"]));
+            assert_eq!(ids("consistency_context"), BTreeSet::from(["c", "d"]));
+            let mut digests: HashMap<_, _> = records
+                .iter()
+                .map(|(id, source)| (id.to_string(), sha256_hex(source.as_bytes())))
+                .collect();
+            let excerpts: HashMap<_, _> = records
+                .iter()
+                .map(|(id, source)| (id.to_string(), source.to_string()))
+                .collect();
+            answer.enforce_joint_proof_provenance(&digests, &excerpts);
+            assert!(answer.joint_proof.is_some());
+            digests.insert("c".to_string(), "0".repeat(64));
+            answer.enforce_joint_proof_provenance(&digests, &excerpts);
+            assert!(answer.joint_proof.is_none() && answer.answer.is_null());
+            let mut inconsistent = req.clone();
+            inconsistent.evidence.push(mk_ev(
+                "e",
+                "The terminal 202 is inactive.",
+                TrustTier::VerifiedInternal,
+            ));
+            let out = evaluate_decisions(&inconsistent, &DecisionsEvalContext::default()).unwrap();
+            assert!(out.answers["q"].joint_proof.is_none() && out.answers["q"].answer.is_null());
         }
     }
 

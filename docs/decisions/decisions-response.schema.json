@@ -129,7 +129,8 @@
             "properties": {
               "method": { "const": "bounded_binary_sat_v1" },
               "conclusion": { "type": "boolean" },
-              "premises": { "type": "array", "minItems": 2, "maxItems": 10, "items": { "$ref": "#/$defs/evidence_citation" } }
+              "premises": { "type": "array", "minItems": 2, "maxItems": 10, "items": { "$ref": "#/$defs/evidence_citation" } },
+              "consistency_context": { "type": "array", "maxItems": 8, "items": { "$ref": "#/$defs/evidence_citation" }, "description": "Records checked in the original consistent set but removed after proving the same conclusion without them. Together with premises, at most ten distinct records." }
             }
           },
           "reasoning": { "type": "string" },
