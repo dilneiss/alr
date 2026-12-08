@@ -2116,39 +2116,72 @@ pub(crate) fn binary_state_scope_matches(evidence: &str, claim: &str) -> Option<
     Some(evidence.subject == claim.subject && evidence.axis == claim.axis)
 }
 
+fn strict_binary_tokens(text: &str) -> Option<Vec<String>> {
+    let text = text.trim();
+    let text = text.strip_suffix('.').unwrap_or(text).trim();
+    if text.len() > 4096
+        || !text
+            .chars()
+            .all(|c| c.is_alphanumeric() || c.is_whitespace())
+    {
+        return None;
+    }
+    let facts = clause_facts(text);
+    if facts.modality != "asserted"
+        || facts.temporal != "unspecified"
+        || facts.source.is_some()
+        || facts.correction
+        || facts.has_anaphor
+        || facts
+            .tokens
+            .iter()
+            .any(|t| matches!(t.as_str(), "and" | "or" | "e" | "ou"))
+    {
+        return None;
+    }
+    Some(facts.tokens)
+}
+
+/// Verify mutually exclusive rubric states without folding participant names
+/// or treating a different copula, time window or modality as equivalent.
+pub(crate) fn atomic_binary_state_complements(left: &str, right: &str) -> bool {
+    fn surface_prefix(text: &str) -> Option<Vec<&str>> {
+        let text = text.trim();
+        let text = text.strip_suffix('.').unwrap_or(text).trim_end();
+        let mut words: Vec<_> = text.split_whitespace().collect();
+        words.pop()?;
+        words.retain(|word| !matches!(*word, "not" | "não"));
+        // Require simple present copulas; no persistence or tense inference.
+        if !matches!(words.last().copied(), Some("is" | "are" | "está" | "estão")) {
+            return None;
+        }
+        Some(words)
+    }
+    let (Some(a), Some(b)) = (surface_prefix(left), surface_prefix(right)) else {
+        return false;
+    };
+    if a != b {
+        return false;
+    }
+    let (Some(a), Some(b)) = (strict_binary_tokens(left), strict_binary_tokens(right)) else {
+        return false;
+    };
+    let (Some(a), Some(b)) = (binary_clause(&a), binary_clause(&b)) else {
+        return false;
+    };
+    a.subject == b.subject
+        && a.axis == b.axis
+        && (a.positive != a.negated) != (b.positive != b.negated)
+}
+
 /// Within the existing closed binary-state vocabulary, a negated opposite
 /// predicate has the same value. Restrict this shortcut to one whole asserted
 /// frame on each side, never a fragment, temporal or reported statement.
 pub(crate) fn atomic_binary_negated_opposite(evidence: &str, claim: &str) -> bool {
-    fn strict_tokens(text: &str) -> Option<Vec<String>> {
-        let text = text.trim();
-        let text = text.strip_suffix('.').unwrap_or(text).trim();
-        if text.len() > 4096
-            || !text
-                .chars()
-                .all(|c| c.is_alphanumeric() || c.is_whitespace())
-        {
-            return None;
-        }
-        let facts = clause_facts(text);
-        if facts.modality != "asserted"
-            || facts.temporal != "unspecified"
-            || facts.source.is_some()
-            || facts.correction
-            || facts.has_anaphor
-            || facts
-                .tokens
-                .iter()
-                .any(|t| matches!(t.as_str(), "and" | "or" | "e" | "ou"))
-        {
-            return None;
-        }
-        Some(facts.tokens)
-    }
-    let Some(left) = strict_tokens(evidence) else {
+    let Some(left) = strict_binary_tokens(evidence) else {
         return false;
     };
-    let Some(right) = strict_tokens(claim) else {
+    let Some(right) = strict_binary_tokens(claim) else {
         return false;
     };
     let (Some(left), Some(right)) = (binary_clause(&left), binary_clause(&right)) else {

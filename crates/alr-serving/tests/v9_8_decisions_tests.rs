@@ -545,6 +545,67 @@ async fn action_voice_conflict_preserves_relative_polarity_across_transports() {
 }
 
 #[tokio::test]
+async fn exact_binary_score_preserves_scale_and_provenance_across_transports() {
+    let tmp = TempDir::new().unwrap();
+    let data = tmp.path().join("data");
+    let auth = tmp.path().join("auth");
+    std::fs::create_dir_all(&data).unwrap();
+    std::fs::create_dir_all(&auth).unwrap();
+    let state = Arc::new(AppState::new(test_config(&data, &auth)).unwrap());
+    state.warm_up().unwrap();
+    for (low, high) in [
+        (
+            "The access terminal is inactive",
+            "The access terminal is active",
+        ),
+        ("A válvula está fechada", "A válvula está aberta"),
+    ] {
+        for (direction, first, last) in [("ascending", 15, 85), ("descending", 85, 15)] {
+            for (excerpt, value, label, other) in
+                [(low, first, "first", "last"), (high, last, "last", "first")]
+            {
+                for profile in ["fast", "balanced", "deep_local"] {
+                    let payload = json!({"profile":profile,"reference_time":"2026-12-02T00:00:00Z","subject":{"id":"asset"},"evidence":[{"id":"e","excerpt":format!("{excerpt}."),"subject_id":"asset","trust_tier":"verified_internal"}],"questions":{"q":{"type":"score","criteria":{"min":0,"max":100,"direction":direction,"levels":[{"label":"first","description":low,"value":first},{"label":"last","description":high,"value":last}]}}}});
+                    let (status, rest) = call_rest(
+                        state.clone(),
+                        "POST",
+                        "/v1/decisions",
+                        Some(READER_KEY),
+                        Some(payload.clone()),
+                    )
+                    .await;
+                    let (mcp_status, mcp) =
+                        call_mcp(state.clone(), READER_KEY, "alr.decisions.evaluate", payload)
+                            .await;
+                    assert_eq!(status, StatusCode::OK, "{rest}");
+                    assert_eq!(mcp_status, StatusCode::OK, "{mcp}");
+                    assert!(mcp["error"].is_null(), "{mcp}");
+                    let answer = &rest["answers"]["q"];
+                    assert_eq!(answer, &mcp["result"]["answers"]["q"]);
+                    assert_eq!(answer["answer"].as_f64(), Some(value as f64), "{answer}");
+                    assert_eq!(
+                        answer["score_details"]["level_value"].as_f64(),
+                        Some(value as f64)
+                    );
+                    assert_eq!(answer["probabilities"][label].as_f64(), Some(1.0));
+                    assert_eq!(answer["probabilities"][other].as_f64(), Some(0.0));
+                    assert_eq!(answer["decision_strategy"], "symbolic_binary_state_score");
+                    assert_eq!(answer["calibration_status"], "uncalibrated");
+                    assert!(answer["calibrated_probability"].is_null());
+                    assert_eq!(answer["action_authorized"], false);
+                    assert_eq!(answer["citations"][0]["evidence_id"], "e");
+                    assert_eq!(answer["citations"][0]["polarity"], "supporting");
+                    assert_eq!(
+                        answer["citations"][0]["matched_excerpt"],
+                        format!("{excerpt}.")
+                    );
+                }
+            }
+        }
+    }
+}
+
+#[tokio::test]
 async fn c106_score_conflict_preserves_both_polarities_on_rest_and_mcp() {
     let tmp = TempDir::new().unwrap();
     let data = tmp.path().join("data");

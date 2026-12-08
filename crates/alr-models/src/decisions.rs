@@ -4160,6 +4160,90 @@ fn evaluate_noul_question(
     })
 }
 
+/// Only a fully observed, mutually exclusive binary rubric can bypass the
+/// probabilistic scorer. All eligible records must be exact restatements of
+/// the same level; never drop contextual or potentially opposing evidence.
+fn exact_binary_state_score(
+    qid: &str,
+    ranked: &[(&PreparedEvidence, f64)],
+    rubric: &Rubric,
+) -> Option<DecisionAnswer> {
+    if !(1..=8).contains(&ranked.len()) || rubric.levels.len() != 2 {
+        return None;
+    }
+    let surface = |text: &str| -> String {
+        let text = text.trim();
+        text.strip_suffix('.')
+            .unwrap_or(text)
+            .trim_end()
+            .to_string()
+    };
+    let left = &rubric.levels[0].description;
+    let right = &rubric.levels[1].description;
+    if !crate::noul_evidence::atomic_binary_state_complements(left, right) {
+        return None;
+    }
+    let levels = [surface(left), surface(right)];
+    let first = surface(&ranked[0].0.clean_excerpt);
+    let level = levels
+        .iter()
+        .position(|description| *description == first)?;
+    if !ranked
+        .iter()
+        .all(|(record, _)| surface(&record.clean_excerpt) == first)
+    {
+        return None;
+    }
+    let score = rubric.level_scale_value(level);
+    let citations = ranked
+        .iter()
+        .take(3)
+        .map(|(record, relevance)| {
+            let mut citation = make_citation(record, *relevance, CitationPolarity::Supporting);
+            citation.matched_excerpt = record.clean_excerpt.clone();
+            citation
+        })
+        .collect();
+    Some(DecisionAnswer {
+        question_id: qid.to_string(),
+        question_type: "score".to_string(),
+        status: DecisionResolutionStatus::Resolved,
+        answer: json!(score),
+        state: None,
+        probabilities: rubric
+            .levels
+            .iter()
+            .enumerate()
+            .map(|(i, lv)| (lv.label.clone(), if i == level { 1.0 } else { 0.0 }))
+            .collect(),
+        confidence: 1.0,
+        calibrated_probability: None,
+        calibration_status: "uncalibrated".to_string(),
+        score_details: Some(ScoreDetails {
+            level,
+            level_label: rubric.levels[level].label.clone(),
+            level_value: Some(score),
+            levels: 2,
+            min: rubric.min,
+            max: rubric.max,
+            // No fitted uncertainty model exists for this proof path.
+            interval_80: (rubric.min, rubric.max),
+            monotone: true,
+            monotone_violations: 0,
+        }),
+        citations,
+        contradicting_citations: Vec::new(),
+        joint_proof: None,
+        joint_conflict: None,
+        reasoning: "exact mutually exclusive binary rubric state".to_string(),
+        decision_strategy: "symbolic_binary_state_score".to_string(),
+        refusal_reason: None,
+        order_invariant: None,
+        id_invariant: None,
+        action_authorized: false,
+    })
+}
+
 fn evaluate_score_question(
     qid: &str,
     qspec: &DecisionQuestionSpec,
@@ -4337,6 +4421,9 @@ fn evaluate_score_question(
             .collect(),
     ) {
         return Ok(conflict);
+    }
+    if let Some(proof) = exact_binary_state_score(qid, &ranked, &rubric) {
+        return Ok(proof);
     }
     let out: RubricScoreOutcome = if profile != DecisionExecutionProfile::Fast {
         if let Some(m) = ctx.semantic_model {
@@ -8069,6 +8156,89 @@ mod tests {
             max_evidence_age_secs: None,
         };
         assert!(validate_decisions_request(&req_ok).is_ok());
+    }
+
+    #[test]
+    fn score_binary_shortcut_does_not_discard_context_or_ambiguity() {
+        let low = "The access terminal is inactive";
+        let high = "The access terminal is active";
+        for (levels, excerpts) in [
+            (vec![low, high], vec!["The other terminal is active"]),
+            (
+                vec![low, high],
+                vec![high, "The terminal was inspected yesterday"],
+            ),
+            (
+                vec![low, high],
+                vec!["The access terminal is active. The access terminal is inactive."],
+            ),
+            (vec![low, high], vec![low, high]),
+            (
+                vec![low, high],
+                vec!["The technician reports that the access terminal is active"],
+            ),
+            (vec![low, high], vec!["If the access terminal is active"]),
+            (vec![low, "The other terminal is active"], vec![low]),
+            (vec![low, "The access terminal is online"], vec![low]),
+            (vec![low, "The access terminal is not active"], vec![low]),
+            (
+                vec![low, high, "The access terminal is being repaired"],
+                vec![high],
+            ),
+        ] {
+            let evidence: Vec<_> = excerpts
+                .iter()
+                .enumerate()
+                .map(|(i, excerpt)| mk_ev(&format!("e{i}"), excerpt, TrustTier::VerifiedInternal))
+                .collect();
+            let req: DecisionsRequest = serde_json::from_value(json!({"profile":"fast","reference_time":"2026-12-02T00:00:00Z","evidence":evidence,"questions":{"s":{"type":"score","criteria":levels}}})).unwrap();
+            let out = evaluate_decisions(&req, &DecisionsEvalContext::default()).unwrap();
+            let answer = &out.answers["s"];
+            assert_ne!(
+                answer.decision_strategy, "symbolic_binary_state_score",
+                "{excerpts:?} / {levels:?}"
+            );
+            assert!(!answer.action_authorized);
+            if excerpts == [low, high]
+                || excerpts == ["The access terminal is active. The access terminal is inactive."]
+            {
+                assert_eq!(answer.status, DecisionResolutionStatus::ConflictingEvidence);
+                assert!(answer.answer.is_null());
+            }
+        }
+    }
+
+    #[test]
+    fn score_exact_binary_state_uses_proven_numeric_anchor() {
+        for (low, high) in [
+            (
+                "The access terminal is inactive",
+                "The access terminal is active",
+            ),
+            ("A válvula está fechada", "A válvula está aberta"),
+            ("The switch is not enabled", "The switch is enabled"),
+        ] {
+            for (direction, first, last) in [("ascending", 15, 85), ("descending", 85, 15)] {
+                for (excerpt, value, label) in [(low, first, "first"), (high, last, "last")] {
+                    let req: DecisionsRequest = serde_json::from_value(json!({"profile":"fast","reference_time":"2026-12-02T00:00:00Z","evidence":[mk_ev("e", &format!("{excerpt}."), TrustTier::VerifiedInternal)],"questions":{"s":{"type":"score","criteria":{"min":0,"max":100,"direction":direction,"levels":[{"label":"first","description":low,"value":first},{"label":"last","description":high,"value":last}]}}}})).unwrap();
+                    let out = evaluate_decisions(&req, &DecisionsEvalContext::default()).unwrap();
+                    let answer = &out.answers["s"];
+                    assert_eq!(
+                        answer.answer.as_f64(),
+                        Some(value as f64),
+                        "{excerpt}: {answer:?}"
+                    );
+                    assert_eq!(
+                        answer.score_details.as_ref().unwrap().level_value,
+                        Some(value as f64)
+                    );
+                    assert_eq!(answer.probabilities[label], 1.0);
+                    assert_eq!(answer.decision_strategy, "symbolic_binary_state_score");
+                    assert!(answer.calibrated_probability.is_none() && !answer.action_authorized);
+                    assert_eq!(answer.citations[0].polarity, CitationPolarity::Supporting);
+                }
+            }
+        }
     }
 
     #[test]
