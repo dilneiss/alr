@@ -2987,17 +2987,12 @@ fn match_clause(
     item.temporal = facts.temporal.to_string();
     item.modality = facts.modality.to_string();
     item.coverage = coverage;
-    // Partial factual coverage requires polarity evidence for the same entity.
+    // Factual lexical attribution requires coverage of every content token.
+    // Negation of an unrelated predicate cannot compensate for a missing one.
     // The criterion-specific legacy anaphor rule is separate from factual
     // attribution, where a state pronoun must have a bound antecedent.
     let head_matched = hit.contains(&0);
-    let on_topic = if facts.modality == "normative_rule" && !criterion_context {
-        coverage == 1.0
-    } else if !criterion_context && !polarity_marked {
-        // Unmarked lexical overlap cannot establish an omitted predicate or
-        // qualifier, regardless of whether a reporting source is present.
-        // Keep partial matches contextual rather than inventing a relation.
-        // Explicit polarity and the dedicated structural paths are separate.
+    let on_topic = if !criterion_context {
         coverage == 1.0
     } else {
         coverage >= 0.75
@@ -3747,6 +3742,35 @@ mod tests {
             .contradicting
             .iter()
             .any(|item| item.clause.contains("today")));
+    }
+
+    #[test]
+    fn negation_of_unmatched_action_does_not_refute_another_action() {
+        for (state, claim) in [
+            (
+                "The operator did not inspect the safety valve.",
+                "The operator repaired the safety valve",
+            ),
+            (
+                "The engineer did not photograph the damaged panel.",
+                "The engineer replaced the damaged panel",
+            ),
+            (
+                "O operador não inspecionou a válvula principal.",
+                "O operador substituiu a válvula principal",
+            ),
+            (
+                "A equipe não fotografou o painel danificado.",
+                "A equipe reparou o painel danificado",
+            ),
+        ] {
+            let evidence = analyze(state, claim);
+            assert_eq!(
+                evidence.outcome().0,
+                "insufficient",
+                "{state} / {claim}: {evidence:?}"
+            );
+        }
     }
 
     #[test]
