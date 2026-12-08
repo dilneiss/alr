@@ -1086,6 +1086,46 @@ fn material_implication(
     )
 }
 
+// Count the existing postfix representation without allocating or cloning it.
+// This prevents nested equivalences from expanding their operand trees without
+// a bound; the certificate format and the solver's independent limits remain
+// unchanged.
+fn expanded_binary_tokens(formula: &GroupedBinaryFormula) -> usize {
+    match formula {
+        GroupedBinaryFormula::Atom(_) => 1,
+        GroupedBinaryFormula::Flat(_, literals) => {
+            literals.len().saturating_mul(2).saturating_sub(1)
+        }
+        GroupedBinaryFormula::Group(_, children) => children
+            .iter()
+            .fold(children.len().saturating_sub(1), |count, child| {
+                count.saturating_add(expanded_binary_tokens(child))
+            }),
+        GroupedBinaryFormula::Not(inner) => expanded_binary_tokens(inner).saturating_add(1),
+    }
+}
+
+fn bounded_binary_equivalence(
+    left: GroupedBinaryFormula,
+    right: GroupedBinaryFormula,
+) -> Option<GroupedBinaryFormula> {
+    const MAX_EQUIVALENCE_TOKENS: usize = 512;
+    let expanded = expanded_binary_tokens(&left)
+        .saturating_add(expanded_binary_tokens(&right))
+        .saturating_mul(2)
+        .saturating_add(5);
+    if expanded > MAX_EQUIVALENCE_TOKENS {
+        return None;
+    }
+    Some(GroupedBinaryFormula::Group(
+        true,
+        vec![
+            material_implication(left.clone(), right.clone()),
+            material_implication(right, left),
+        ],
+    ))
+}
+
 /// Parse exactly `if (A) then (B)` or `se (A) então (B)`.
 /// Explicit operand boundaries are mandatory: no inferred scope, causal
 /// interpretation, or assertion of either operand in isolation.
@@ -1140,8 +1180,8 @@ fn grouped_binary_formula(text: &str, depth: usize) -> Option<GroupedBinaryFormu
     if let Some(inner) = outer_binary_group(text) {
         return grouped_binary_formula(inner, depth + 1);
     }
-    // Infix conditionals have an explicit direction. Equivalence is
-    // restricted to atomic operands to avoid exponential tree expansion.
+    // Infix conditionals have an explicit direction. Compound equivalence
+    // is expanded only after checking its bounded postfix size.
     if let Some(close) = first_binary_group_end(text) {
         let tail = text[close + 1..].trim();
         if let Some(open) = tail.find('(') {
@@ -1165,18 +1205,7 @@ fn grouped_binary_formula(text: &str, depth: usize) -> Option<GroupedBinaryFormu
                 return match direction {
                     1 => Some(material_implication(left, right)),
                     -1 => Some(material_implication(right, left)),
-                    _ if matches!(left, GroupedBinaryFormula::Atom(_))
-                        && matches!(right, GroupedBinaryFormula::Atom(_)) =>
-                    {
-                        Some(GroupedBinaryFormula::Group(
-                            true,
-                            vec![
-                                material_implication(left.clone(), right.clone()),
-                                material_implication(right, left),
-                            ],
-                        ))
-                    }
-                    _ => None,
+                    _ => bounded_binary_equivalence(left, right),
                 };
             }
         }
@@ -3987,6 +4016,80 @@ mod tests {
     }
 
     #[test]
+    fn compound_equivalence_preserves_truth_tables_and_expansion_bounds() {
+        for (source, atoms) in [
+            ("(The card 101 is active and valid) if and only if (The terminal 202 is online or open)", ["The card 101 is active", "The card 101 is valid", "The terminal 202 is online", "The terminal 202 is open"]),
+            ("(O cartão 101 está ativo e válido) se e somente se (O terminal 202 está ativo ou aberto)", ["O cartão 101 está ativo", "O cartão 101 está válido", "O terminal 202 está ativo", "O terminal 202 está aberto"]),
+        ] {
+            let formula = grouped_binary_formula(source, 0).expect(source);
+            assert_eq!(expanded_binary_tokens(&formula), 17);
+            for mask in 0..16usize {
+                let expected = ((mask & 3) == 3) == ((mask & 12) != 0);
+                let mut assignment = BTreeMap::new();
+                let mut facts = Vec::new();
+                for (i, atom) in atoms.iter().enumerate() {
+                    let mut literal = BinaryLiteral::from(&binary_clause(&tokens_of(atom)).unwrap());
+                    literal.value = mask & (1 << i) != 0;
+                    assignment.insert(literal.scope.clone(), literal.value);
+                    facts.push(vec![literal]);
+                }
+                assert_eq!(partial_binary_value(&formula, &assignment), Some(expected));
+                for negate in [false, true] {
+                    let mut clauses = grouped_binary_cnf(&formula, negate).unwrap();
+                    clauses.extend(facts.clone());
+                    assert_eq!(search_binary_formula(&clauses, &mut 8192), if expected ^ negate { SatSearch::Satisfiable } else { SatSearch::Unsatisfiable });
+                }
+            }
+        }
+        let atom = "The card 101 is active";
+        let mut nested = atom.to_string();
+        let mut size = 1;
+        for _ in 0..6 {
+            nested = format!("({nested}) if and only if ({atom})");
+            size = 2 * (size + 1) + 5;
+            assert_eq!(
+                expanded_binary_tokens(&grouped_binary_formula(&nested, 0).unwrap()),
+                size
+            );
+        }
+        let oversized = format!("({nested}) if and only if ({atom})");
+        assert!(grouped_binary_formula(&oversized, 0).is_none());
+        assert!(grouped_binary_fallback_blocked(&[&oversized], atom));
+        let rule = "(The card 101 is active and valid) if and only if (The terminal 202 is online or open)";
+        assert_eq!(
+            compound_binary_records_result(
+                &[rule, "The card 101 is active", "The card 101 is valid"],
+                "The terminal 202 is online"
+            ),
+            Some(BinaryConstraintResult::Undetermined)
+        );
+        assert_eq!(
+            compound_binary_records_result(
+                &[rule, "The terminal 202 is online"],
+                "The card 101 is valid"
+            ),
+            Some(BinaryConstraintResult::Entailed(true))
+        );
+        assert!(independently_verify_binary_records(
+            &[rule, "The terminal 202 is online"],
+            "The card 101 is valid",
+            true
+        ));
+        assert_eq!(
+            compound_binary_records_result(
+                &[
+                    rule,
+                    "The card 101 is active",
+                    "The card 101 is valid",
+                    "The terminal 202 is offline"
+                ],
+                "The terminal 202 is open"
+            ),
+            Some(BinaryConstraintResult::Entailed(true))
+        );
+    }
+
+    #[test]
     fn necessary_sufficient_and_equivalent_conditions_preserve_direction() {
         for (a, not_a, b, not_b, only_if, if_, iff) in [
             (
@@ -4048,7 +4151,6 @@ mod tests {
             "(The card 101 is active) only if The terminal 202 is online",
             "(The card 101 is active) only if (The terminal 202 is online) or (The terminal 202 is valid)",
             "(The card 101 is active) ) only if (The terminal 202 is online)",
-            "(The card 101 is active and valid) if and only if (The terminal 202 is online)",
             "(The card 101 is active) if and only if (The terminal 202 might be online)",
         ] {
             assert!(grouped_binary_formula(malformed, 0).is_none(), "{malformed}");

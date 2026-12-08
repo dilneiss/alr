@@ -5767,6 +5767,58 @@ mod tests {
     }
 
     #[test]
+    fn compound_equivalence_recovers_conclusions_without_asserting_alternatives() {
+        let rule = "(The card 101 is active and valid) if and only if (The terminal 202 is online or open).";
+        for (records, claim, expected) in [
+            (
+                vec![rule, "The terminal 202 is online."],
+                "The card 101 is valid",
+                "TRUE",
+            ),
+            (
+                vec![rule, "The card 101 is active.", "The card 101 is valid."],
+                "The terminal 202 is online",
+                "UNKNOWN",
+            ),
+            (
+                vec![
+                    rule,
+                    "The card 101 is active.",
+                    "The card 101 is valid.",
+                    "The terminal 202 is offline.",
+                ],
+                "The terminal 202 is open",
+                "TRUE",
+            ),
+        ] {
+            for order in [records.clone(), records.iter().copied().rev().collect()] {
+                let evidence: Vec<_> = order
+                    .iter()
+                    .enumerate()
+                    .map(|(i, text)| mk_ev(&format!("r{i}"), text, TrustTier::VerifiedInternal))
+                    .collect();
+                let req: DecisionsRequest = serde_json::from_value(json!({"profile":"fast","reference_time":"2026-12-02T00:00:00Z","evidence":evidence,"questions":{"q":{"type":"noul","proposition":claim}}})).unwrap();
+                let out = evaluate_decisions(&req, &DecisionsEvalContext::default()).unwrap();
+                let answer = &out.answers["q"];
+                assert_eq!(
+                    answer.state.as_deref(),
+                    Some(expected),
+                    "{order:?}: {answer:?}"
+                );
+                assert!(!answer.action_authorized);
+                if expected == "TRUE" {
+                    let proof = answer.joint_proof.as_ref().expect("joint proof");
+                    assert!(
+                        proof.verifies_conclusion(claim) && proof.logical_certificate.is_some()
+                    );
+                } else {
+                    assert!(answer.answer.is_null() && answer.joint_proof.is_none());
+                }
+            }
+        }
+    }
+
+    #[test]
     fn chained_grouped_conditions_produce_portable_joint_proofs() {
         let chain = [
             "(The card 101 is active) only if (The terminal 202 is online).",

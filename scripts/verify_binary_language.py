@@ -123,7 +123,9 @@ def parse(text, depth=0):
                     return left + ["not"] + right + ["or"]
                 if direction == -1:
                     return right + ["not"] + left + ["or"]
-                if len(left) != 1 or len(right) != 1 or not isinstance(left[0], tuple) or not isinstance(right[0], tuple):
+                # Bound the expanded representation before duplicating either
+                # operand; retain the original portable NOT/OR/AND format.
+                if 2 * (len(left) + len(right)) + 5 > 512:
                     reject()
                 return left + ["not"] + right + ["or"] + right + ["not"] + left + ["or", "and"]
     # Explicitly bounded material implication, independently lowered to

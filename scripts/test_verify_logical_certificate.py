@@ -131,6 +131,24 @@ class PortableCertificateTests(unittest.TestCase):
             with self.subTest(text=text), self.assertRaises(ValueError):
                 parse(text)
 
+    def test_compound_equivalence_and_expansion_limit(self):
+        for left, right, connector in [
+            ("The card 101 is active and valid", "The terminal 202 is online or open", "if and only if"),
+            ("O cartão 101 está ativo e válido", "O terminal 202 está ativo ou aberto", "se e somente se"),
+        ]:
+            a, b = parse(left), parse(right)
+            result = parse(f"({left}) {connector} ({right})")
+            self.assertEqual(result, a + ["not"] + b + ["or"] + b + ["not"] + a + ["or", "and"])
+            self.assertEqual(len(result), 17)
+        atom = "The card 101 is active"
+        nested, size = atom, 1
+        for _ in range(6):
+            nested = f"({nested}) if and only if ({atom})"
+            size = 2 * (size + 1) + 5
+            self.assertEqual(len(parse(nested)), size)
+        with self.assertRaises(ValueError):
+            parse(f"({nested}) if and only if ({atom})")
+
     def test_necessary_sufficient_and_equivalent_conditions(self):
         for a, b, necessary, sufficient, equivalence in [
             ("The card 101 is active", "The terminal 202 is online", "only if", "if", "if and only if"),
@@ -141,7 +159,7 @@ class PortableCertificateTests(unittest.TestCase):
             self.assertEqual(parse(f"({a}) {necessary} ({b})"), forward)
             self.assertEqual(parse(f"({a}) {sufficient} ({b})"), reverse)
             self.assertEqual(parse(f"({a}) {equivalence} ({b})"), forward + reverse + ["and"])
-            for invalid in [f"({a}) {necessary} {b}", f"({a}) {equivalence} ({b}) or ({a})", f"({a}) ) {necessary} ({b})", f"(({a}) or ({b})) {equivalence} ({b})"]:
+            for invalid in [f"({a}) {necessary} {b}", f"({a}) {equivalence} ({b}) or ({a})", f"({a}) ) {necessary} ({b})"]:
                 with self.subTest(invalid=invalid), self.assertRaises(ValueError):
                     parse(invalid)
         formulas = {"atoms": [{"subject": ["card", "101"], "positive": "active", "negative": "inactive"}, {"subject": ["terminal", "202"], "positive": "online", "negative": "offline"}], "query": [2], "records": [[1, "not", 2, "or"], [1]]}
