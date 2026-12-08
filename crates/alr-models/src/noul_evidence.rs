@@ -2526,6 +2526,47 @@ pub(crate) fn atomic_irregular_action_relation(
         let participant = |phrase: &[&str], subject| {
             definite_phrase(phrase, subject) || matches!(phrase, [single] if name(single))
         };
+        fn identity<'a>(phrase: &'a [&'a str]) -> &'a [&'a str] {
+            if matches!(phrase.first(), Some(&"The" | &"the")) {
+                &phrase[1..]
+            } else {
+                phrase
+            }
+        }
+        if let Some(by) = words.iter().position(|w| *w == "by") {
+            if by <= to + 1 {
+                return None;
+            }
+            let i = words[..to]
+                .iter()
+                .position(|w| matches!(*w, "was" | "were"))?;
+            let object = &words[..i];
+            let recipient = &words[to + 1..by];
+            let actor = &words[by + 1..];
+            let part = match (&words[i..to], negated) {
+                (["was" | "were", "not", part], true) | (["was" | "were", part], false) => *part,
+                _ => return None,
+            };
+            let predicate = IRREGULAR_ACTION_FORMS
+                .iter()
+                .find_map(|&(base, _, participle)| {
+                    (matches!(base, "send" | "give" | "lend" | "bring" | "sell")
+                        && participle == part)
+                        .then_some(base)
+                })?;
+            if !participant(object, true)
+                || !participant(recipient, false)
+                || !participant(actor, false)
+            {
+                return None;
+            }
+            return Some(RecipientAction {
+                actor: identity(actor),
+                object: identity(object),
+                recipient: identity(recipient),
+                predicate,
+            });
+        }
         let recipient = &words[to + 1..];
         if !participant(recipient, false) {
             return None;
@@ -2555,9 +2596,9 @@ pub(crate) fn atomic_irregular_action_relation(
             let object = &words[i + 1..to];
             if participant(actor, true) && participant(object, false) {
                 return Some(RecipientAction {
-                    actor,
-                    object,
-                    recipient,
+                    actor: identity(actor),
+                    object: identity(object),
+                    recipient: identity(recipient),
                     predicate: base,
                 });
             }
@@ -4251,6 +4292,66 @@ mod tests {
                 assert_eq!(
                     analyze(evidence, claim).outcome().0,
                     if entailed { "affirmative" } else { "negative" }
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn passive_recipient_actions_preserve_polarity_and_scope() {
+        for (base, past, participle) in [
+            ("send", "sent", "sent"),
+            ("give", "gave", "given"),
+            ("lend", "lent", "lent"),
+            ("bring", "brought", "brought"),
+            ("sell", "sold", "sold"),
+        ] {
+            let active = format!("The clerk {past} the parcel to Daniel");
+            let denial = format!("The clerk did not {base} the parcel to Daniel");
+            let passive = format!("The parcel was {participle} to Daniel by the clerk");
+            let passive_denial = format!("The parcel was not {participle} to Daniel by the clerk");
+            for (evidence, claim, expected, negated) in [
+                (&passive, &active, true, false),
+                (&active, &passive, true, false),
+                (&passive_denial, &active, false, true),
+                (&denial, &passive, false, true),
+                (&passive_denial, &denial, true, true),
+                (&passive, &denial, false, false),
+            ] {
+                assert_eq!(
+                    atomic_irregular_action_relation(evidence, claim),
+                    Some((expected, negated)),
+                    "{evidence} / {claim}"
+                );
+                assert_eq!(
+                    analyze(evidence, claim).outcome().0,
+                    if expected { "affirmative" } else { "negative" }
+                );
+            }
+            assert_eq!(
+                analyze(&format!("The lamp is on. {passive_denial}."), &active)
+                    .outcome()
+                    .0,
+                "negative"
+            );
+            assert_eq!(
+                analyze(&format!("{active}. {passive_denial}."), &active)
+                    .outcome()
+                    .0,
+                "conflicting"
+            );
+            for unrelated in [
+                format!("The parcel was not {participle} to David by the clerk"),
+                format!("The parcel was not {participle} to Daniel by the manager"),
+                format!("The letter was not {participle} to Daniel by the clerk"),
+                format!("The parcel was not {participle} to Daniel"),
+                format!("The parcel was not {participle} to Daniel by the clerk yesterday"),
+                format!("If the parcel was not {participle} to Daniel by the clerk"),
+            ] {
+                assert_eq!(
+                    atomic_irregular_action_relation(&unrelated, &active),
+                    None,
+                    "{unrelated}"
                 );
             }
         }
