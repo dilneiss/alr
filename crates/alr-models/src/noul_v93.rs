@@ -2276,6 +2276,11 @@ fn evaluate_noul_with_role_scope(
                     return Some(([0.0, 1.0, 0.0], false, "atomic_quantified_object_denial"));
                 }
                 if !independent
+                    && crate::noul_evidence::atomic_event_class_denial(raw_state, proposition)
+                {
+                    return Some(([0.0, 1.0, 0.0], false, "atomic_event_class_denial"));
+                }
+                if !independent
                     && crate::noul_evidence::atomic_binary_negated_opposite(raw_state, proposition)
                 {
                     return Some(([1.0, 0.0, 0.0], false, "atomic_binary_negated_opposite"));
@@ -2357,7 +2362,9 @@ fn evaluate_noul_with_role_scope(
                         },
                         negated_polarity: matches!(
                             reason,
-                            "atomic_irregular_past_denial" | "atomic_quantified_object_denial"
+                            "atomic_irregular_past_denial"
+                                | "atomic_quantified_object_denial"
+                                | "atomic_event_class_denial"
                         ) || (reason == "atomic_irregular_action_relation"
                             && record.contains(" not ")),
                         superseded_by_correction: false,
@@ -3934,6 +3941,64 @@ mod tests {
             "The courier sent the parcels. \"The courier did not send any parcels.\"",
         ] {
             assert!(crate::noul_evidence::atomic_denial_conflict(record, claim).is_none(), "{record}");
+        }
+    }
+
+    #[test]
+    fn nominal_event_denials_refute_only_the_same_action_and_event_class() {
+        use crate::noul_evidence::analyze;
+        for (state, claim) in [
+            ("Inspector 42 did not authorize an inspection.", "Inspector 42 authorized inspection of the west platform"),
+            ("The foreman did not order any replacement.", "The foreman ordered the replacement of the motor"),
+            ("Technician 07 checked the panel but did not request a repair.", "Technician 07 requested repair of the control panel"),
+            ("Archivist 31 asked for the index to be printed but did not request a digitization.", "Archivist 31 requested digitization of the collection"),
+        ] {
+            let attribution = analyze(state, claim);
+            assert_eq!(attribution.outcome().0, "negative", "{state} / {claim}: {attribution:?}");
+            assert_eq!(attribution.coverage, 1.0);
+            let answer = evaluate_noul_open_world_scoped(state, claim, None, None, None);
+            assert_eq!(answer.state, NoulDecisionState::False, "{state} / {claim}: {answer:?}");
+            assert_eq!(answer.reason, "atomic_event_class_denial");
+            assert!(!answer.used_neural_encoder && !answer.action_authorized);
+        }
+        let claim = "Technician 07 requested repair of the control panel";
+        for state in [
+            "Technician 08 did not request a repair.",
+            "Technician 07 did not authorize a repair.",
+            "Technician 07 did not request a replacement.",
+            "Technician 07 did not request a repair of the pump.",
+            "Technician 07 did not request a temporary repair.",
+            "Technician 07 did not request a repair yesterday.",
+            "Technician 07 did not request a repair?",
+            "If Technician 07 did not request a repair.",
+            "Technician 07 might not request a repair.",
+            "Technician 07 checked the panel. But did not request a repair.",
+            "Technician 07 checked the panel but Technician 08 did not request a repair.",
+            "Technician 07 asked for the panel to be repaired but did not request a repair.",
+            "Technician 07 said that the assistant checked the panel but did not request a repair.",
+            "Technician 07 checked the panel but did not request a repair if approved.",
+            "Technician 07 did not request a repair but requested repair of the control panel.",
+            "Technician 07 did not request a repair. Technician 07 requested repair of the control panel.",
+        ] {
+            assert!(!crate::noul_evidence::atomic_event_class_denial(state, claim), "{state}");
+        }
+        assert!(!crate::noul_evidence::atomic_event_class_denial(
+            "Inspector 42 inspected the panel but did not perform an inspection.",
+            "Inspector 42 performed inspection of the panel"
+        ));
+        let denial = "Technician 07 did not request a repair.";
+        for state in [format!("{denial} {claim}."), format!("{claim}. {denial}")] {
+            assert_eq!(analyze(&state, claim).outcome().0, "conflicting");
+            assert_eq!(
+                evaluate_noul_open_world_scoped(&state, claim, None, None, None).state,
+                NoulDecisionState::ConflictingEvidence
+            );
+        }
+        for records in [[denial, claim], [claim, denial]] {
+            assert_eq!(
+                evaluate_noul_open_world_records_scoped(&records, claim, None, None, None).state,
+                NoulDecisionState::ConflictingEvidence
+            );
         }
     }
 

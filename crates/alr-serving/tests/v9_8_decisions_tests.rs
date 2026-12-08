@@ -462,6 +462,78 @@ async fn atomic_denial_conflict_within_record_preserves_transport_contract() {
 }
 
 #[tokio::test]
+async fn event_class_denials_and_conflicts_match_rest_and_mcp() {
+    let tmp = TempDir::new().unwrap();
+    let data = tmp.path().join("data");
+    let auth = tmp.path().join("auth");
+    std::fs::create_dir_all(&data).unwrap();
+    std::fs::create_dir_all(&auth).unwrap();
+    let state = Arc::new(AppState::new(test_config(&data, &auth)).unwrap());
+    state.warm_up().unwrap();
+    let claim = "Coordinator 53 authorized installation of the new antenna";
+    let denial = "Coordinator 53 checked the plan but did not authorize an installation.";
+    for (records, expected) in [
+        (vec![denial], "FALSE"),
+        (vec![claim], "TRUE"),
+        (
+            vec!["Coordinator 54 did not authorize an installation."],
+            "UNKNOWN",
+        ),
+        (
+            vec!["Coordinator 53 did not authorize an installation?"],
+            "UNKNOWN",
+        ),
+        (vec![denial, claim], "CONFLICTING_EVIDENCE"),
+        (vec![claim, denial], "CONFLICTING_EVIDENCE"),
+    ] {
+        for profile in ["fast", "balanced", "deep_local"] {
+            let evidence: Vec<_> = records.iter().enumerate().map(|(index, excerpt)| json!({"id":format!("record{index}"), "excerpt":excerpt,"subject_id":"asset","trust_tier":"verified_internal"})).collect();
+            let payload = json!({"profile":profile,"reference_time":"2026-12-02T00:00:00Z","subject":{"id":"asset"},"evidence":evidence,"questions":{"q":{"type":"noul","proposition":claim}}});
+            let (status, rest) = call_rest(
+                state.clone(),
+                "POST",
+                "/v1/decisions",
+                Some(READER_KEY),
+                Some(payload.clone()),
+            )
+            .await;
+            let (mcp_status, mcp) =
+                call_mcp(state.clone(), READER_KEY, "alr.decisions.evaluate", payload).await;
+            assert_eq!(status, StatusCode::OK, "{rest}");
+            assert_eq!(mcp_status, StatusCode::OK, "{mcp}");
+            let answer = &rest["answers"]["q"];
+            assert_eq!(answer, &mcp["result"]["answers"]["q"]);
+            assert_eq!(
+                answer["state"], expected,
+                "{profile}: {records:?}: {answer}"
+            );
+            assert_eq!(answer["action_authorized"], false);
+            let mut citations = answer["citations"].as_array().cloned().unwrap_or_default();
+            citations.extend(
+                answer["contradicting_citations"]
+                    .as_array()
+                    .cloned()
+                    .unwrap_or_default(),
+            );
+            if expected == "TRUE" || expected == "FALSE" || expected == "CONFLICTING_EVIDENCE" {
+                if expected != "FALSE" {
+                    assert!(citations.iter().any(|c| c["polarity"] == "supporting" && c["matched_excerpt"] == claim), "{answer}");
+                }
+                if expected != "TRUE" {
+                    assert!(
+                        citations
+                            .iter()
+                            .any(|c| c["polarity"] == "contradicting"
+                                && c["matched_excerpt"] == denial),
+                        "{answer}"
+                    );
+                }
+            }
+        }
+    }
+}
+
+#[tokio::test]
 async fn symbolic_choices_and_scores_preserve_transport_proofs() {
     let tmp = TempDir::new().unwrap();
     let data = tmp.path().join("data");

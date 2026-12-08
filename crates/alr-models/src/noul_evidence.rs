@@ -2831,6 +2831,160 @@ pub(crate) fn atomic_quantified_object_denial(evidence: &str, claim: &str) -> bo
     }
 }
 
+/// A negative existential over a named event class refutes a narrower
+/// positive event of that class. This grammar does not generalize arbitrary
+/// compound nouns, synonyms, tense changes or restricted negative scopes.
+pub(crate) fn atomic_event_class_denial(evidence: &str, claim: &str) -> bool {
+    const ACTIONS: &[(&str, &str)] = &[
+        ("authorize", "authorized"),
+        ("approve", "approved"),
+        ("request", "requested"),
+        ("order", "ordered"),
+        ("perform", "performed"),
+        ("schedule", "scheduled"),
+    ];
+    const EVENTS: &[&str] = &[
+        "inspection",
+        "repair",
+        "replacement",
+        "digitization",
+        "installation",
+        "removal",
+        "shipment",
+        "delivery",
+        "cancellation",
+        "approval",
+        "audit",
+        "translation",
+        "publication",
+        "registration",
+        "renewal",
+    ];
+    fn surface(text: &str) -> Option<&str> {
+        let text = atomic_conflict_surface(text);
+        if text.is_empty()
+            || text.len() > 1024
+            || !text.bytes().all(|b| b.is_ascii_alphanumeric() || b == b' ')
+        {
+            return None;
+        }
+        let facts = clause_facts(text);
+        (facts.modality == "asserted"
+            && facts.temporal == "unspecified"
+            && !facts.correction
+            && !facts.has_anaphor)
+            .then_some(text)
+    }
+    fn actor(words: &[&str]) -> bool {
+        definite_action_phrase(words, true)
+            || matches!(words, [name] if action_participant_name(name) && *name != "The")
+            || matches!(words, [name, id] if action_participant_name(name) && *name != "The"
+                && !id.is_empty() && id.len() <= 12 && id.bytes().all(|b| b.is_ascii_digit()))
+    }
+    // A preceding action is admissible only in a complete affirmative frame
+    // with the same actor. In particular, do not inherit an actor from a
+    // reported, relative, conditional or unfinished clause.
+    fn preceding_action(words: &[&str], event: &str, action: &str) -> bool {
+        // A different physical action can itself instantiate a performed
+        // event (e.g. inspecting a panel performs an inspection). Do not
+        // resolve that possible conflict through the coordination shortcut.
+        if action == "performed" || words.iter().any(|w| *w == event || *w == action) {
+            return false;
+        }
+        if let Some((verb, object)) = words.split_first() {
+            if matches!(
+                *verb,
+                "checked"
+                    | "inspected"
+                    | "reviewed"
+                    | "examined"
+                    | "opened"
+                    | "closed"
+                    | "cleaned"
+                    | "measured"
+                    | "read"
+                    | "sorted"
+            ) && definite_action_phrase(object, false)
+            {
+                return true;
+            }
+        }
+        // An explicit request for a different passive event is not an
+        // assertion of the requested event. Only a closed vocabulary is
+        // admitted; unknown or potentially equivalent event heads abstain.
+        if let Some(rest) = words.strip_prefix(&["asked", "for"]) {
+            if let Some((participle, rest)) = rest.split_last() {
+                if let Some(object) = rest.strip_suffix(&["to", "be"]) {
+                    let nominal = match *participle {
+                        "printed" => "printing",
+                        "explained" => "explanation",
+                        "translated" => "translation",
+                        "digitized" => "digitization",
+                        "repaired" => "repair",
+                        "inspected" => "inspection",
+                        "installed" => "installation",
+                        "replaced" => "replacement",
+                        "removed" => "removal",
+                        "published" => "publication",
+                        "cancelled" | "canceled" => "cancellation",
+                        _ => return false,
+                    };
+                    return nominal != event && definite_action_phrase(object, false);
+                }
+            }
+        }
+        false
+    }
+    if !evidence.contains(" did not ") {
+        return false;
+    }
+    let (Some(evidence), Some(claim)) = (surface(evidence), surface(claim)) else {
+        return false;
+    };
+    if clause_facts(claim).source.is_some() {
+        return false;
+    }
+    let right: Vec<_> = claim.split_whitespace().collect();
+    let Some((verb_pos, (base, past))) = right.iter().enumerate().find_map(|(i, word)| {
+        ACTIONS
+            .iter()
+            .find(|(_, past)| word == past)
+            .map(|action| (i, *action))
+    }) else {
+        return false;
+    };
+    let subject = &right[..verb_pos];
+    if !actor(subject) {
+        return false;
+    }
+    let mut object = &right[verb_pos + 1..];
+    if object
+        .first()
+        .is_some_and(|w| matches!(*w, "a" | "an" | "the"))
+    {
+        object = &object[1..];
+    }
+    let [event, "of", complement @ ..] = object else {
+        return false;
+    };
+    if !EVENTS.contains(event) || !definite_action_phrase(complement, false) {
+        return false;
+    }
+    let left: Vec<_> = evidence.split_whitespace().collect();
+    let Some(rest) = left.strip_prefix(subject) else {
+        return false;
+    };
+    let denial = if let Some(split) = rest.iter().position(|w| *w == "but") {
+        if !preceding_action(&rest[..split], event, past) {
+            return false;
+        }
+        &rest[split + 1..]
+    } else {
+        rest
+    };
+    matches!(denial, ["did", "not", verb, "a" | "an" | "any", class] if *verb == base && class == event)
+}
+
 /// Keep grammatical negation separate from the relation to the proposition.
 pub(crate) struct AtomicConflictEvidence<'a> {
     pub(crate) text: &'a str,
@@ -2864,7 +3018,9 @@ fn collect_atomic_conflict<'a>(
             (true, has_atomic_negation(sentence))
         } else if let Some(relation) = atomic_irregular_action_relation(sentence, claim) {
             relation
-        } else if atomic_quantified_object_denial(sentence, claim) {
+        } else if atomic_quantified_object_denial(sentence, claim)
+            || atomic_event_class_denial(sentence, claim)
+        {
             (false, true)
         } else {
             return None;
@@ -3997,6 +4153,13 @@ fn analyze_for_purpose(state: &str, proposition: &str, criterion_context: bool) 
                         false,
                         true,
                         "atomic_quantified_object_denial",
+                    ))
+                })
+                .or_else(|| {
+                    atomic_event_class_denial(state, proposition).then_some((
+                        false,
+                        true,
+                        "atomic_event_class_denial",
                     ))
                 })
         {
