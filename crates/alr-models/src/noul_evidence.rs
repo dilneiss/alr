@@ -2413,6 +2413,11 @@ const IRREGULAR_ACTION_FORMS: &[(&str, &str, &str)] = &[
     ("catch", "caught", "caught"),
     ("build", "built", "built"),
     ("choose", "chose", "chosen"),
+    ("break", "broke", "broken"),
+    ("draw", "drew", "drawn"),
+    ("throw", "threw", "thrown"),
+    ("tear", "tore", "torn"),
+    ("steal", "stole", "stolen"),
 ];
 
 fn irregular_past_form(base: &str) -> Option<&'static str> {

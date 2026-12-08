@@ -4229,6 +4229,68 @@ mod tests {
     }
 
     #[test]
+    fn additional_irregular_actions_preserve_polarity_and_voice() {
+        use crate::noul_evidence::atomic_irregular_action_relation;
+        for (base, past, part, actor, object) in [
+            ("break", "broke", "broken", "operator", "seal"),
+            ("draw", "drew", "drawn", "artist", "portrait"),
+            ("throw", "threw", "thrown", "player", "ball"),
+            ("tear", "tore", "torn", "worker", "sheet"),
+            ("steal", "stole", "stolen", "thief", "wallet"),
+        ] {
+            let positive = format!("The {actor} {past} the {object}");
+            let negative = format!("The {actor} did not {base} the {object}");
+            let passive = format!("The {object} was {part} by the {actor}");
+            let passive_negative = format!("The {object} was not {part} by the {actor}");
+            for (state, claim, expected) in [
+                (&negative, &positive, false),
+                (&negative, &passive, false),
+                (&passive_negative, &positive, false),
+                (&positive, &passive, true),
+                (&passive_negative, &negative, true),
+            ] {
+                assert_eq!(
+                    atomic_irregular_action_relation(state, claim).map(|r| r.0),
+                    Some(expected),
+                    "{state} / {claim}"
+                );
+                let result = evaluate_noul_open_world_scoped(state, claim, None, None, None);
+                assert_eq!(
+                    result.state,
+                    if expected {
+                        NoulDecisionState::True
+                    } else {
+                        NoulDecisionState::False
+                    },
+                    "{state} / {claim}: {result:?}"
+                );
+                assert!(!result.used_neural_encoder && !result.action_authorized);
+            }
+            for unrelated in [
+                format!("The {actor} did not {base} the other {object}"),
+                format!("The witness did not {base} the {object}"),
+                format!("The {actor} did not {base} the {object} yesterday"),
+                format!("If the {actor} did not {base} the {object}"),
+                format!("The {object} was not {part}"),
+            ] {
+                assert_eq!(
+                    atomic_irregular_action_relation(&unrelated, &positive),
+                    None,
+                    "{unrelated}"
+                );
+            }
+            let conflict = format!("{positive}. {negative}.");
+            assert_eq!(
+                crate::noul_evidence::analyze(&conflict, &positive)
+                    .outcome()
+                    .0,
+                "conflicting",
+                "{conflict}"
+            );
+        }
+    }
+
+    #[test]
     fn irregular_past_denial_requires_identical_actor_and_object() {
         use crate::noul_evidence::{analyze, atomic_irregular_past_denial};
         for (state, claim) in [
