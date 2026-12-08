@@ -230,6 +230,79 @@ async fn c106_score_conflict_preserves_both_polarities_on_rest_and_mcp() {
 }
 
 #[tokio::test]
+async fn noul_wider_conflict_scope_and_budget_match_rest_and_mcp() {
+    let tmp = TempDir::new().unwrap();
+    let data = tmp.path().join("data");
+    let auth = tmp.path().join("auth");
+    std::fs::create_dir_all(&data).unwrap();
+    std::fs::create_dir_all(&auth).unwrap();
+    let state = Arc::new(AppState::new(test_config(&data, &auth)).unwrap());
+    state.warm_up().unwrap();
+    let claim = "The pressure gauge is calibrated";
+    let evidence_for = |count: usize, excerpt: &str| -> Vec<Value> {
+        (0..count).map(|i| json!({"id":format!("a{i:03}"),"excerpt":format!("{excerpt}. Administrative note {i}."),"subject_id":"asset"})).collect()
+    };
+    let mut cases = Vec::new();
+    for (inside, outside, resolved) in [
+        (claim, "The pressure gauge is not calibrated", "TRUE"),
+        ("The pressure gauge is not calibrated", claim, "FALSE"),
+    ] {
+        let mut records = evidence_for(10, inside);
+        records.push(json!({"id":"z","excerpt":outside,"subject_id":"asset"}));
+        cases.push((records.clone(), "CONFLICTING_EVIDENCE", 11));
+        records.reverse();
+        cases.push((records.clone(), "CONFLICTING_EVIDENCE", 11));
+        records[0]["subject_id"] = json!("foreign");
+        cases.push((records, resolved, 10));
+    }
+    cases.push((evidence_for(138, claim), "TRUE", 138));
+    cases.push((evidence_for(139, claim), "UNKNOWN", 139));
+    for (evidence, expected, active) in cases {
+        let payload = json!({"profile":"fast","reference_time":"2026-12-02T00:00:00Z","subject":{"id":"asset"},"evidence":evidence,"questions":{"q":{"type":"noul","proposition":claim}}});
+        let (status, rest) = call_rest(
+            state.clone(),
+            "POST",
+            "/v1/decisions",
+            Some(READER_KEY),
+            Some(payload.clone()),
+        )
+        .await;
+        let (mcp_status, mcp) =
+            call_mcp(state.clone(), READER_KEY, "alr.decisions.evaluate", payload).await;
+        assert_eq!(status, StatusCode::OK, "{rest}");
+        assert_eq!(mcp_status, StatusCode::OK, "{mcp}");
+        assert!(mcp["error"].is_null(), "{mcp}");
+        let answer = &rest["answers"]["q"];
+        assert_eq!(answer, &mcp["result"]["answers"]["q"]);
+        assert_eq!(rest["evidence_summary"]["accepted_active"], active);
+        assert_eq!(answer["state"], expected, "{answer}");
+        assert_eq!(answer["action_authorized"], false);
+        match expected {
+            "TRUE" | "FALSE" => assert_eq!(answer["answer"], expected == "TRUE"),
+            "CONFLICTING_EVIDENCE" => {
+                assert!(answer["answer"].is_null());
+                assert_eq!(answer["probabilities"], json!({}));
+                assert!(answer["citations"]
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .chain(answer["contradicting_citations"].as_array().unwrap())
+                    .any(|c| c["evidence_id"] == "z"));
+            }
+            _ => {
+                assert!(answer["answer"].is_null());
+                assert_eq!(answer["probabilities"], json!({}));
+                assert_eq!(answer["citations"], json!([]));
+                assert_eq!(
+                    answer["refusal_reason"],
+                    "noul_conflict_scope_budget_exhausted"
+                );
+            }
+        }
+    }
+}
+
+#[tokio::test]
 async fn score_wider_conflict_scope_and_budget_match_rest_and_mcp() {
     let tmp = TempDir::new().unwrap();
     let data = tmp.path().join("data");
