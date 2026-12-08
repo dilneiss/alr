@@ -2153,22 +2153,26 @@ fn prepare_shared_context(
         stale_count += apply_verified_replacements(&mut preliminary, ref_epoch, req);
     }
 
-    // Deduplicate structurally equivalent texts among otherwise eligible items, preferring highest trust_tier
+    // Deduplicate exact sanitized excerpts among otherwise eligible items.
+    // A folded token key erases operators, signs, case and question modality.
+    // These differences can change facts and must survive evidence selection.
     let mut best_for_canonical: HashMap<String, (usize, TrustTier, String)> = HashMap::new();
     for (idx, prep, _) in &preliminary {
         if prep.stale || prep.out_of_scope || prep.untrusted || prep.clean_excerpt.is_empty() {
             continue;
         }
-        let key = canonical_description(&prep.clean_excerpt);
-        if key.is_empty() {
+        if prep.token_set.is_empty() {
             continue;
         }
-        let replace = match best_for_canonical.get(&key) {
+        let replace = match best_for_canonical.get(&prep.clean_excerpt) {
             None => true,
             Some((_, cur_tier, _)) => prep.item.trust_tier < *cur_tier,
         };
         if replace {
-            best_for_canonical.insert(key, (*idx, prep.item.trust_tier, prep.item.id.clone()));
+            best_for_canonical.insert(
+                prep.clean_excerpt.clone(),
+                (*idx, prep.item.trust_tier, prep.item.id.clone()),
+            );
         }
     }
 
@@ -2180,7 +2184,6 @@ fn prepare_shared_context(
     let mut deduplicated_count = 0usize;
 
     for (idx, mut prep, mut flags) in preliminary {
-        let can_key = canonical_description(&prep.clean_excerpt);
         let mut accepted = false;
         if prep.out_of_scope {
             out_of_scope_items.push(prep.clone());
@@ -2188,7 +2191,7 @@ fn prepare_shared_context(
             stale_matching.push(prep.clone());
         } else if prep.untrusted || (prep.injection_detected && prep.clean_excerpt.is_empty()) {
             untrusted_items.push(prep.clone());
-        } else if let Some((best_idx, _, rep_id)) = best_for_canonical.get(&can_key) {
+        } else if let Some((best_idx, _, rep_id)) = best_for_canonical.get(&prep.clean_excerpt) {
             if *best_idx != idx {
                 deduplicated_count += 1;
                 prep.duplicate_of = Some(rep_id.clone());
@@ -8068,6 +8071,44 @@ mod tests {
             max_evidence_age_secs: None,
         };
         assert!(validate_decisions_request(&req).is_err());
+    }
+
+    #[test]
+    fn evidence_dedup_preserves_assertion_modality_and_operators() {
+        let assertion = "The backup valve is closed.";
+        let question = "The backup valve is closed?";
+        let mut req: DecisionsRequest = serde_json::from_value(json!({
+            "profile":"fast", "reference_time":"2026-12-02T00:00:00Z",
+            "evidence":[
+                mk_ev("question",question,TrustTier::VerifiedInternal),
+                mk_ev("assertion",assertion,TrustTier::VerifiedInternal),
+                mk_ev("duplicate",assertion,TrustTier::Unverified),
+                mk_ev("lower","Pressure <= 15 kPa.",TrustTier::VerifiedInternal),
+                mk_ev("upper","Pressure >= 15 kPa.",TrustTier::VerifiedInternal),
+                mk_ev("negative","Offset is -5 mm.",TrustTier::VerifiedInternal),
+                mk_ev("positive","Offset is +5 mm.",TrustTier::VerifiedInternal)
+            ],
+            "questions":{"q":{"type":"noul","proposition":"The backup valve is closed"}}
+        }))
+        .unwrap();
+        for _ in 0..2 {
+            let out = evaluate_decisions(&req, &DecisionsEvalContext::default()).unwrap();
+            assert_eq!(out.evidence_summary.deduplicated_count, 1);
+            assert_eq!(out.evidence_summary.accepted_active, 6);
+            assert_eq!(out.answers["q"].state.as_deref(), Some("TRUE"));
+            assert!(out.answers["q"].citations.iter().any(
+                |c| c.evidence_id == "assertion" && c.polarity == CitationPolarity::Supporting
+            ));
+            assert!(
+                out.answers["q"]
+                    .citations
+                    .iter()
+                    .all(|c| c.evidence_id != "question"
+                        || c.polarity == CitationPolarity::Contextual)
+            );
+            assert!(!out.action_authorized);
+            req.evidence.reverse();
+        }
     }
 
     #[test]
