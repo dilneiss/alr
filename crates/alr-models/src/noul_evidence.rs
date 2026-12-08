@@ -2993,11 +2993,11 @@ fn match_clause(
     let head_matched = hit.contains(&0);
     let on_topic = if facts.modality == "normative_rule" && !criterion_context {
         coverage == 1.0
-    } else if !criterion_context && facts.source.is_some() && !polarity_marked {
-        // A report naming a source and a topic does not establish a missing
-        // action or qualifier. Preserve explicit negation/antonym handling
-        // and full lexical matches; do not infer the missing relation from
-        // the reporting verb itself.
+    } else if !criterion_context && !polarity_marked {
+        // Unmarked lexical overlap cannot establish an omitted predicate or
+        // qualifier, regardless of whether a reporting source is present.
+        // Keep partial matches contextual rather than inventing a relation.
+        // Explicit polarity and the dedicated structural paths are separate.
         coverage == 1.0
     } else {
         coverage >= 0.75
@@ -3515,6 +3515,69 @@ mod tests {
             (
                 "O supervisor informa que o equipamento não está disponível.",
                 "O equipamento está disponível",
+                "negative",
+            ),
+        ] {
+            let result = analyze(state, claim);
+            assert_eq!(
+                result.outcome().0,
+                expected,
+                "{state} / {claim}: {result:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn unmarked_partial_facts_do_not_establish_missing_predicates_or_qualifiers() {
+        for (state, claim) in [
+            (
+                "The maintenance team schedules annual turbine inspections.",
+                "The maintenance team cancels annual turbine inspections",
+            ),
+            (
+                "A equipe técnica agenda verificações mensais obrigatórias.",
+                "A equipe técnica suspende verificações mensais obrigatórias",
+            ),
+            (
+                "The operator inspected the safety valve.",
+                "The operator repaired the safety valve",
+            ),
+            (
+                "O operador inspecionou a válvula principal.",
+                "O operador substituiu a válvula principal",
+            ),
+            (
+                "The supervisor approved the maintenance request.",
+                "The supervisor approved the emergency maintenance request",
+            ),
+        ] {
+            let result = analyze(state, claim);
+            assert_eq!(
+                result.outcome().0,
+                "insufficient",
+                "{state} / {claim}: {result:?}"
+            );
+            assert!(result.supporting.is_empty() && result.contradicting.is_empty());
+        }
+        for (state, claim, expected) in [
+            (
+                "The maintenance team cancels annual turbine inspections.",
+                "The maintenance team cancels annual turbine inspections",
+                "affirmative",
+            ),
+            (
+                "A equipe técnica suspende verificações mensais obrigatórias.",
+                "A equipe técnica suspende verificações mensais obrigatórias",
+                "affirmative",
+            ),
+            (
+                "The operator did not repair the safety valve.",
+                "The operator repaired the safety valve",
+                "negative",
+            ),
+            (
+                "O operador não substituiu a válvula principal.",
+                "O operador substituiu a válvula principal",
                 "negative",
             ),
         ] {
