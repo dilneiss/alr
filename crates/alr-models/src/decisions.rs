@@ -1093,6 +1093,25 @@ fn build_eval_epoch(
     epoch
 }
 
+/// Keep the established canonical order, but break a folded-key collision
+/// using the exact description, never the caller-controlled identifier.
+fn canonical_choice_slots(candidates: &[Candidate]) -> Vec<(usize, String, String, String)> {
+    let mut slots: Vec<_> = candidates
+        .iter()
+        .enumerate()
+        .map(|(index, candidate)| {
+            (
+                index,
+                sha256_hex(canonical_description(&candidate.description).as_bytes()),
+                candidate.label.clone(),
+                candidate.description.clone(),
+            )
+        })
+        .collect();
+    slots.sort_by(|a, b| a.1.cmp(&b.1).then_with(|| a.3.cmp(&b.3)));
+    slots
+}
+
 fn bind_choice_ranking_probs(
     ranking: &[SemanticScoredCandidate],
     canonical_slots: &[(usize, String, String, String)],
@@ -2979,17 +2998,7 @@ pub fn research_choice_document_windows(
                 .as_ref()
                 .ok_or_else(|| anyhow!("missing Choice criteria"))?,
         )?;
-        let mut slots: Vec<_> = raw
-            .iter()
-            .map(|c| {
-                (
-                    sha256_hex(canonical_description(&c.description).as_bytes()),
-                    c.label.clone(),
-                    c.description.clone(),
-                )
-            })
-            .collect();
-        slots.sort_by(|a, b| a.0.cmp(&b.0).then_with(|| a.1.cmp(&b.1)));
+        let slots = canonical_choice_slots(&raw);
         anyhow::ensure!(
             !slots.is_empty() && slots.len() <= spec.choice_gate.rerank_top_k.max(2),
             "probe requires a fully reranked candidate pool"
@@ -2997,7 +3006,7 @@ pub fn research_choice_document_windows(
         let pairs: Vec<_> = slots
             .iter()
             .enumerate()
-            .map(|(i, (_, _, desc))| (format!("slot_{i:03}"), desc.clone()))
+            .map(|(i, (_, _, _, desc))| (format!("slot_{i:03}"), desc.clone()))
             .collect();
         let label = |slot: &str| -> Result<String> {
             let i = slot
@@ -3007,7 +3016,7 @@ pub fn research_choice_document_windows(
             Ok(slots
                 .get(i)
                 .ok_or_else(|| anyhow!("unknown opaque slot"))?
-                .1
+                .2
                 .clone())
         };
         let ranked = rank_evidence_for_question(qspec, &req, &shared.active, 8);
@@ -3064,7 +3073,7 @@ pub fn research_choice_document_windows(
         // This is a diagnostic ranking, not an applicability proof.
         let mut condition_rows = Vec::new();
         let mut condition_ranking = Vec::new();
-        for (_, label, description) in &slots {
+        for (_, _, label, description) in &slots {
             let (hypothesis, explicit) = research_condition_hypothesis(description);
             let encoded = spec.encode_text_cached(model, &hypothesis);
             let mut support = 0.0_f64;
@@ -3320,18 +3329,9 @@ fn evaluate_choice_question(
         .join(". ");
 
     // Order-invariant and label-ID-invariant canonicalization:
-    // Sort by (canonical_description_sha256, original_index) and evaluate under neutral
-    // internal slot keys (`__slot_000..`), mapping the winner back to the caller's label.
-    let mut canonical_slots: Vec<(usize, String, String, String)> = raw_cands
-        .iter()
-        .enumerate()
-        .map(|(i, c)| {
-            let desc_canon = canonical_description(&c.description);
-            let sha = sha256_hex(desc_canon.as_bytes());
-            (i, sha, c.label.clone(), c.description.clone())
-        })
-        .collect();
-    canonical_slots.sort_by(|a, b| a.1.cmp(&b.1).then_with(|| a.2.cmp(&b.2)));
+    // Internal slot identities are derived from descriptions, even when
+    // punctuation-sensitive alternatives share a folded token digest.
+    let canonical_slots = canonical_choice_slots(&raw_cands);
 
     let opaque_cands: Vec<Candidate> = canonical_slots
         .iter()
@@ -5684,6 +5684,62 @@ mod tests {
         }
         req.questions.get_mut("q").unwrap().criteria = Some(json!({"A":"closed","a":"open"}));
         assert!(validate_decisions_request(&req).is_ok());
+    }
+
+    #[test]
+    fn choice_slots_ignore_caller_ids_when_folded_keys_collide() {
+        let descriptions = [
+            "Pressure <= 15 kPa",
+            "Pressure >= 15 kPa",
+            "Offset -5 mm",
+            "Offset +5 mm",
+            "Pump A is active",
+            "Pump a is active",
+            "Manual inspection",
+        ];
+        let original: Vec<_> = descriptions
+            .iter()
+            .enumerate()
+            .map(|(i, d)| Candidate::new(&format!("id_{i}"), d))
+            .collect();
+        let mut renamed: Vec<_> = descriptions
+            .iter()
+            .enumerate()
+            .map(|(i, d)| Candidate::new(&format!("id_{}", descriptions.len() - i), d))
+            .collect();
+        renamed.reverse();
+        let a = canonical_choice_slots(&original);
+        let b = canonical_choice_slots(&renamed);
+        assert_eq!(a.len(), descriptions.len());
+        assert_eq!(
+            a.iter().map(|s| &s.3).collect::<Vec<_>>(),
+            b.iter().map(|s| &s.3).collect::<Vec<_>>()
+        );
+        assert!(a
+            .windows(2)
+            .all(|pair| (&pair[0].1, &pair[0].3) < (&pair[1].1, &pair[1].3)));
+        assert_eq!(a.iter().map(|s| &s.1).collect::<BTreeSet<_>>().len(), 4);
+        for slots in [&a, &b] {
+            let ranking: Vec<_> = slots
+                .iter()
+                .enumerate()
+                .map(|(i, _)| SemanticScoredCandidate {
+                    label: format!("slot_{i:03}"),
+                    description_sha256: String::new(),
+                    raw_logit: i as f64,
+                    compatibility_prob: (i + 1) as f64 / 10.0,
+                    dense_cosine: 0.0,
+                    maxsim_coverage: 0.0,
+                    lexical_support: 0.0,
+                    role_penalty: 0.0,
+                    features: [0.0; crate::semantic_compiler::NUM_PAIRWISE_FEATURES],
+                })
+                .collect();
+            let bound = bind_choice_ranking_probs(&ranking, slots);
+            for (i, slot) in slots.iter().enumerate() {
+                assert_eq!(bound[&slot.2], (i + 1) as f64 / 10.0);
+            }
+        }
     }
 
     #[test]
