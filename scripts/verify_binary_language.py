@@ -90,6 +90,42 @@ def parse(text, depth=0):
         reject()
     if outer:
         return parse(" ".join(words[1:-1]), depth + 1)
+    if words[0] == "(":
+        level = 0
+        close = None
+        for i, word in enumerate(words):
+            if word == "(":
+                level += 1
+            elif word == ")":
+                level -= 1
+                if level == 0:
+                    close = i
+                    break
+        if close is not None and "(" in words[close + 1:]:
+            right_open = words.index("(", close + 1)
+            connector = tuple(fold(word) for word in words[close + 1:right_open])
+            directions = {("only", "if"): 1, ("somente", "se"): 1, ("if",): -1, ("se",): -1, ("if", "and", "only", "if"): 0, ("se", "e", "somente", "se"): 0}
+            if connector in directions:
+                if words[-1] != ")":
+                    reject()
+                level = 0
+                for i in range(right_open, len(words)):
+                    if words[i] == "(":
+                        level += 1
+                    elif words[i] == ")":
+                        level -= 1
+                        if level == 0 and i != len(words) - 1:
+                            reject()
+                left = parse(" ".join(words[1:close]), depth + 1)
+                right = parse(" ".join(words[right_open + 1:-1]), depth + 1)
+                direction = directions[connector]
+                if direction == 1:
+                    return left + ["not"] + right + ["or"]
+                if direction == -1:
+                    return right + ["not"] + left + ["or"]
+                if len(left) != 1 or len(right) != 1 or not isinstance(left[0], tuple) or not isinstance(right[0], tuple):
+                    reject()
+                return left + ["not"] + right + ["or"] + right + ["not"] + left + ["or", "and"]
     # Explicitly bounded material implication, independently lowered to
     # postfix NOT/OR. Neither operand is asserted by the rule alone.
     if words[0] in ("if", "se") and words[1:2] == ["("]:

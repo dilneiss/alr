@@ -131,6 +131,24 @@ class PortableCertificateTests(unittest.TestCase):
             with self.subTest(text=text), self.assertRaises(ValueError):
                 parse(text)
 
+    def test_necessary_sufficient_and_equivalent_conditions(self):
+        for a, b, necessary, sufficient, equivalence in [
+            ("The card 101 is active", "The terminal 202 is online", "only if", "if", "if and only if"),
+            ("O cartão 101 está ativo", "O terminal 202 está válido", "somente se", "se", "se e somente se"),
+        ]:
+            forward = parse(a) + ["not"] + parse(b) + ["or"]
+            reverse = parse(b) + ["not"] + parse(a) + ["or"]
+            self.assertEqual(parse(f"({a}) {necessary} ({b})"), forward)
+            self.assertEqual(parse(f"({a}) {sufficient} ({b})"), reverse)
+            self.assertEqual(parse(f"({a}) {equivalence} ({b})"), forward + reverse + ["and"])
+            for invalid in [f"({a}) {necessary} {b}", f"({a}) {equivalence} ({b}) or ({a})", f"({a}) ) {necessary} ({b})", f"(({a}) or ({b})) {equivalence} ({b})"]:
+                with self.subTest(invalid=invalid), self.assertRaises(ValueError):
+                    parse(invalid)
+        formulas = {"atoms": [{"subject": ["card", "101"], "positive": "active", "negative": "inactive"}, {"subject": ["terminal", "202"], "positive": "online", "negative": "offline"}], "query": [2], "records": [[1, "not", 2, "or"], [1]]}
+        verify_translation(formulas, "The terminal 202 is online", ["(The card 101 is active) only if (The terminal 202 is online).", "The card 101 is active."])
+        with self.assertRaisesRegex(ValueError, "independent translation record mismatch"):
+            verify_translation(formulas, "The terminal 202 is online", ["(The card 101 is active) if (The terminal 202 is online).", "The card 101 is active."])
+
     def test_explicit_grouped_conditionals(self):
         for prefix, connector, antecedent, consequent in [
             ("If", "then", "The card 101 is active", "The terminal 202 is online"),

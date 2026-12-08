@@ -1056,6 +1056,36 @@ fn outer_binary_group(text: &str) -> Option<&str> {
     (depth == 0).then_some(inner)
 }
 
+fn first_binary_group_end(text: &str) -> Option<usize> {
+    if !text.starts_with('(') {
+        return None;
+    }
+    let mut nesting = 0usize;
+    for (offset, ch) in text.char_indices() {
+        match ch {
+            '(' => nesting += 1,
+            ')' => {
+                nesting = nesting.checked_sub(1)?;
+                if nesting == 0 {
+                    return Some(offset);
+                }
+            }
+            _ => {}
+        }
+    }
+    None
+}
+
+fn material_implication(
+    left: GroupedBinaryFormula,
+    right: GroupedBinaryFormula,
+) -> GroupedBinaryFormula {
+    GroupedBinaryFormula::Group(
+        false,
+        vec![GroupedBinaryFormula::Not(Box::new(left)), right],
+    )
+}
+
 /// Parse exactly `if (A) then (B)` or `se (A) então (B)`.
 /// Explicit operand boundaries are mandatory: no inferred scope, causal
 /// interpretation, or assertion of either operand in isolation.
@@ -1067,22 +1097,7 @@ fn grouped_binary_implication(text: &str, depth: usize) -> Option<GroupedBinaryF
         "se" => "entao",
         _ => return None,
     };
-    let mut nesting = 0usize;
-    let mut close = None;
-    for (offset, ch) in text[open..].char_indices() {
-        match ch {
-            '(' => nesting += 1,
-            ')' => {
-                nesting = nesting.checked_sub(1)?;
-                if nesting == 0 {
-                    close = Some(open + offset);
-                    break;
-                }
-            }
-            _ => {}
-        }
-    }
-    let close = close?;
+    let close = open + first_binary_group_end(&text[open..])?;
     let tail = text[close + 1..].trim();
     let next_open = tail.find('(')?;
     if canonical(tail[..next_open].trim()) != connector {
@@ -1091,10 +1106,7 @@ fn grouped_binary_implication(text: &str, depth: usize) -> Option<GroupedBinaryF
     let left = grouped_binary_formula(&text[open + 1..close], depth + 1)?;
     let right = grouped_binary_formula(outer_binary_group(&tail[next_open..])?, depth + 1)?;
     // Material implication: A -> B is exactly (!A || B).
-    Some(GroupedBinaryFormula::Group(
-        false,
-        vec![GroupedBinaryFormula::Not(Box::new(left)), right],
-    ))
+    Some(material_implication(left, right))
 }
 
 /// Only explicit grouping determines mixed operator precedence. At each
@@ -1127,6 +1139,47 @@ fn grouped_binary_formula(text: &str, depth: usize) -> Option<GroupedBinaryFormu
     }
     if let Some(inner) = outer_binary_group(text) {
         return grouped_binary_formula(inner, depth + 1);
+    }
+    // Infix conditionals have an explicit direction. Equivalence is
+    // restricted to atomic operands to avoid exponential tree expansion.
+    if let Some(close) = first_binary_group_end(text) {
+        let tail = text[close + 1..].trim();
+        if let Some(open) = tail.find('(') {
+            let connector = tokens_of(&tail[..open]);
+            let words: Vec<_> = connector.iter().map(String::as_str).collect();
+            let direction = match words.as_slice() {
+                ["only", "if"] | ["somente", "se"] => Some(1),
+                ["if"] | ["se"] => Some(-1),
+                ["if", "and", "only", "if"] | ["se", "e", "somente", "se"] => Some(0),
+                _ => None,
+            };
+            if let Some(direction) = direction {
+                if !tail[..open]
+                    .chars()
+                    .all(|ch| ch.is_alphabetic() || ch.is_whitespace())
+                {
+                    return None;
+                }
+                let left = grouped_binary_formula(&text[1..close], depth + 1)?;
+                let right = grouped_binary_formula(outer_binary_group(&tail[open..])?, depth + 1)?;
+                return match direction {
+                    1 => Some(material_implication(left, right)),
+                    -1 => Some(material_implication(right, left)),
+                    _ if matches!(left, GroupedBinaryFormula::Atom(_))
+                        && matches!(right, GroupedBinaryFormula::Atom(_)) =>
+                    {
+                        Some(GroupedBinaryFormula::Group(
+                            true,
+                            vec![
+                                material_implication(left.clone(), right.clone()),
+                                material_implication(right, left),
+                            ],
+                        ))
+                    }
+                    _ => None,
+                };
+            }
+        }
     }
     if text
         .find('(')
@@ -3931,6 +3984,93 @@ mod tests {
             "The card 101 is open",
             false
         ));
+    }
+
+    #[test]
+    fn necessary_sufficient_and_equivalent_conditions_preserve_direction() {
+        for (a, not_a, b, not_b, only_if, if_, iff) in [
+            (
+                "The card 101 is active",
+                "The card 101 is inactive",
+                "The terminal 202 is online",
+                "The terminal 202 is offline",
+                "only if",
+                "if",
+                "if and only if",
+            ),
+            (
+                "O cartão 101 está ativo",
+                "O cartão 101 está inativo",
+                "O terminal 202 está válido",
+                "O terminal 202 está inválido",
+                "somente se",
+                "se",
+                "se e somente se",
+            ),
+        ] {
+            for (connector, forward, reverse) in [
+                (only_if, true, false),
+                (if_, false, true),
+                (iff, true, true),
+            ] {
+                let rule = format!("({a}) {connector} ({b})");
+                for claim in [a, b, not_a, not_b] {
+                    assert_eq!(
+                        compound_binary_claim_result(&rule, claim),
+                        Some(BinaryConstraintResult::Undetermined),
+                        "{rule} / {claim}"
+                    );
+                }
+                for (fact, claim, supported) in [
+                    (a, b, forward),
+                    (not_b, not_a, forward),
+                    (b, a, reverse),
+                    (not_a, not_b, reverse),
+                ] {
+                    let expected = Some(if supported {
+                        BinaryConstraintResult::Entailed(true)
+                    } else {
+                        BinaryConstraintResult::Undetermined
+                    });
+                    assert_eq!(
+                        compound_binary_records_result(&[&rule, fact], claim),
+                        expected,
+                        "{rule}: {fact} / {claim}"
+                    );
+                    assert_eq!(
+                        compound_binary_records_result(&[fact, &rule], claim),
+                        expected
+                    );
+                }
+            }
+        }
+        for malformed in [
+            "(The card 101 is active) only if The terminal 202 is online",
+            "(The card 101 is active) only if (The terminal 202 is online) or (The terminal 202 is valid)",
+            "(The card 101 is active) ) only if (The terminal 202 is online)",
+            "(The card 101 is active and valid) if and only if (The terminal 202 is online)",
+            "(The card 101 is active) if and only if (The terminal 202 might be online)",
+        ] {
+            assert!(grouped_binary_formula(malformed, 0).is_none(), "{malformed}");
+            assert!(grouped_binary_fallback_blocked(&[malformed], "The terminal 202 is online"));
+        }
+        let chain = [
+            "(The card 101 is active) only if (The terminal 202 is online)",
+            "(The device 303 is valid) if (The terminal 202 is online)",
+            "(The device 303 is valid) if and only if (The account 404 is open)",
+            "The card 101 is active",
+        ];
+        for records in [chain, [chain[3], chain[2], chain[0], chain[1]]] {
+            assert_eq!(
+                compound_binary_records_result(&records, "The account 404 is open"),
+                Some(BinaryConstraintResult::Entailed(true))
+            );
+            assert!(independently_verify_binary_records(
+                &records,
+                "The account 404 is open",
+                true
+            ));
+        }
     }
 
     #[test]

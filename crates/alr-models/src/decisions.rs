@@ -5767,6 +5767,44 @@ mod tests {
     }
 
     #[test]
+    fn chained_grouped_conditions_produce_portable_joint_proofs() {
+        let chain = [
+            "(The card 101 is active) only if (The terminal 202 is online).",
+            "(The device 303 is valid) if (The terminal 202 is online).",
+            "(The device 303 is valid) if and only if (The account 404 is open).",
+            "The card 101 is active.",
+        ];
+        let claim = "The account 404 is open";
+        for order in [[0, 1, 2, 3], [3, 2, 0, 1]] {
+            let evidence: Vec<_> = order
+                .iter()
+                .map(|&i| mk_ev(&format!("r{i}"), chain[i], TrustTier::VerifiedInternal))
+                .collect();
+            let req: DecisionsRequest = serde_json::from_value(json!({"profile":"fast","reference_time":"2026-12-02T00:00:00Z","evidence":evidence,"questions":{"q":{"type":"noul","proposition":claim}}})).unwrap();
+            let out = evaluate_decisions(&req, &DecisionsEvalContext::default()).unwrap();
+            let answer = &out.answers["q"];
+            assert_eq!(answer.state.as_deref(), Some("TRUE"), "{answer:?}");
+            let proof = answer.joint_proof.as_ref().expect("joint proof");
+            assert!(proof.verifies_conclusion(claim) && proof.logical_certificate.is_some());
+            assert_eq!(proof.premises.len(), 4);
+            assert!(!answer.action_authorized);
+            for omitted in [0, 1, 2, 3] {
+                let mut missing = req.clone();
+                missing
+                    .evidence
+                    .retain(|item| item.id != format!("r{omitted}"));
+                let out = evaluate_decisions(&missing, &DecisionsEvalContext::default()).unwrap();
+                assert_eq!(
+                    out.answers["q"].state.as_deref(),
+                    Some("UNKNOWN"),
+                    "omitted={omitted}: {:?}",
+                    out.answers["q"]
+                );
+            }
+        }
+    }
+
+    #[test]
     fn grouped_conditionals_produce_joint_proofs_without_asserting_the_rule_operands() {
         for (rule, fact, claim) in [
             (
