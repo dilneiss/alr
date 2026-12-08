@@ -589,11 +589,14 @@ pub fn score(query: &str, rubric: &Rubric) -> RubricScoreOutcome {
         })
         .collect();
 
-    // Document frequency across levels: tokens shared by all levels carry zero discrimination.
-    let mut frequency: BTreeMap<&str, usize> = BTreeMap::new();
+    // Only tokens shared with the same polarity across all levels are
+    // boilerplate. A negated predicate can distinguish otherwise identical levels.
+    let mut frequency: BTreeMap<(&str, bool), usize> = BTreeMap::new();
     for tokens in &level_tokens_all {
         for token in tokens {
-            *frequency.entry(token.stem.as_str()).or_default() += 1;
+            *frequency
+                .entry((token.stem.as_str(), token.negated))
+                .or_default() += 1;
         }
     }
     let count = rubric.levels.len().max(1) as f64;
@@ -610,31 +613,33 @@ pub fn score(query: &str, rubric: &Rubric) -> RubricScoreOutcome {
         let mut contra_pen = 0.0;
         let mut total = 0.0;
         for token in tokens_of_level {
-            let df = *frequency.get(token.stem.as_str()).unwrap_or(&1) as f64;
+            let df = *frequency
+                .get(&(token.stem.as_str(), token.negated))
+                .unwrap_or(&1) as f64;
             if df >= count && !token.is_concept {
                 // Skip pure boilerplate tokens present in literally every rubric level.
                 continue;
             }
             let weight = (count / df).ln().max(0.0) + 0.5;
             total += weight;
-            let mut best_hit = 0.0f64;
-            let mut hit_contradicts = false;
+            let mut best_support = 0.0f64;
+            let mut best_contradiction = 0.0f64;
             for q_tok in &query_tokens {
                 let (sim, pol_flip) = token_similarity(q_tok, token);
-                if sim > best_hit {
-                    best_hit = sim;
-                    hit_contradicts = pol_flip;
+                if pol_flip {
+                    best_contradiction = best_contradiction.max(sim);
+                } else {
+                    best_support = best_support.max(sim);
                 }
             }
-            if best_hit > 0.0 {
-                if hit_contradicts {
-                    contra_pen += weight * best_hit * 0.85;
-                    all_contradicting.insert(format!("negated:{}", token.raw));
-                } else {
-                    covered += weight * best_hit;
-                    matched.push(token.raw.clone());
-                    all_supporting.insert(token.raw.clone());
-                }
+            // Equally strong opposite observations do not prove either polarity.
+            if best_contradiction > best_support {
+                contra_pen += weight * best_contradiction * 0.85;
+                all_contradicting.insert(format!("negated:{}", token.raw));
+            } else if best_support > best_contradiction {
+                covered += weight * best_support;
+                matched.push(token.raw.clone());
+                all_supporting.insert(token.raw.clone());
             }
         }
         let lex_score = (covered - contra_pen) / total.max(1e-9);
@@ -1240,6 +1245,29 @@ mod tests {
             zero.score < 1.0,
             "level 0 must NOT flatten to 2.0: {zero:?}"
         );
+    }
+
+    #[test]
+    fn lexical_score_distinguishes_opposite_polarities_of_shared_terms() {
+        for (positive, negative) in [("sealed", "not sealed"), ("lacrado", "não lacrado")] {
+            let rubric = parse_rubric(&json!([negative, positive])).unwrap();
+            for (query, expected) in [(negative, 0), (positive, 1)] {
+                let result = score(query, &rubric);
+                assert!(!result.abstained, "{query}: {result:?}");
+                assert_eq!(result.level, expected, "{query}: {result:?}");
+                assert!(result.probabilities[expected] > 0.9);
+            }
+        }
+    }
+
+    #[test]
+    fn lexical_score_does_not_pick_polarity_from_evidence_order() {
+        let rubric = parse_rubric(&json!(["not sealed", "sealed"])).unwrap();
+        for query in ["sealed and not sealed", "not sealed and sealed"] {
+            let result = score(query, &rubric);
+            assert!(result.abstained, "{query}: {result:?}");
+            assert_eq!(result.confidence, 0.0);
+        }
     }
 
     #[test]
