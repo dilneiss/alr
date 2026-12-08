@@ -553,6 +553,15 @@ fn joint_temporal_scope(
     })
 }
 
+/// Full source snapshot of a submitted replacement-graph participant.
+/// Retired records are provenance, never premises for the current query.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct ReplacementWitness {
+    pub record: DecisionEvidenceItem,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub superseded_by: Option<String>,
+}
+
 /// A sufficient set of premises, not a list of individually decisive votes.
 /// The conclusion is logical conditional on these premises, not a calibrated
 /// empirical probability or authentication of the sources.
@@ -569,6 +578,8 @@ pub struct JointEvidenceProof {
     /// the reduced proof. Retain their provenance across transport guards.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub consistency_context: Vec<EvidenceCitation>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub replacement_context: Vec<ReplacementWitness>,
 }
 
 impl JointEvidenceProof {
@@ -619,6 +630,8 @@ pub struct JointConflictDiagnostic {
     pub conflicting_records: Vec<EvidenceCitation>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub checked_context: Vec<EvidenceCitation>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub replacement_context: Vec<ReplacementWitness>,
 }
 
 impl JointConflictDiagnostic {
@@ -720,6 +733,59 @@ pub struct DecisionAnswer {
 }
 
 impl DecisionAnswer {
+    /// Replay evidence selection with the transport's effective trust policy.
+    /// Bind every replacement participant, including excluded historical
+    /// records, and do not accept caller-supplied audit flags as authority.
+    pub fn enforce_joint_replacement_context(
+        &mut self,
+        effective_request: &DecisionsRequest,
+        accepted_ids: &BTreeSet<String>,
+        original_digests: &HashMap<String, String>,
+    ) {
+        let reported = if let Some(proof) = &self.joint_proof {
+            &proof.replacement_context
+        } else if let Some(conflict) = &self.joint_conflict {
+            &conflict.replacement_context
+        } else {
+            return;
+        };
+        if reported.is_empty()
+            && !effective_request
+                .evidence
+                .iter()
+                .any(|item| item.supersedes.is_some())
+        {
+            return;
+        }
+        let replay = prepare_shared_context(
+            effective_request,
+            DecisionExecutionProfile::Fast,
+            &DecisionsEvalContext::default(),
+        );
+        let expected = joint_replacement_context(effective_request, &replay.report);
+        let replay_ids: BTreeSet<_> = replay.active.iter().map(|p| p.item.id.clone()).collect();
+        if *reported != expected
+            || &replay_ids != accepted_ids
+            || !expected
+                .iter()
+                .all(|w| original_digests.get(&w.record.id) == w.record.sha256.as_ref())
+        {
+            self.joint_proof = None;
+            self.joint_conflict = None;
+            self.status = DecisionResolutionStatus::Abstained;
+            self.answer = Value::Null;
+            self.state = Some("UNKNOWN".to_string());
+            self.probabilities.clear();
+            self.confidence = 0.0;
+            self.calibrated_probability = None;
+            self.calibration_status = "uncalibrated".to_string();
+            self.citations.clear();
+            self.contradicting_citations.clear();
+            self.reasoning = "joint replacement provenance mismatch; UNKNOWN preserved".to_string();
+            self.refusal_reason = Some("joint_replacement_context_mismatch".to_string());
+            self.action_authorized = false;
+        }
+    }
     /// Independently recompute the common temporal scope from the request,
     /// including checked context excluded from the reduced demonstration.
     pub fn enforce_joint_temporal_scope(
@@ -1693,6 +1759,56 @@ fn apply_verified_replacements(
         flags.push(format!("superseded_by:{successor_id}"));
     }
     newly_stale
+}
+
+/// Include all declared graph participants when any edge was applied. This
+/// keeps future and rejected links visible, rather than selectively hiding
+/// the inputs that determine whether the component is valid.
+fn joint_replacement_context(
+    req: &DecisionsRequest,
+    report: &EvidenceProcessingReport,
+) -> Vec<ReplacementWitness> {
+    let retired: BTreeMap<_, _> = report
+        .items
+        .iter()
+        .filter_map(|audit| {
+            audit
+                .flags
+                .iter()
+                .find_map(|flag| flag.strip_prefix("superseded_by:"))
+                .map(|next| (audit.id.as_str(), next))
+        })
+        .collect();
+    if retired.is_empty() {
+        return Vec::new();
+    }
+    let participants: BTreeSet<_> = req
+        .evidence
+        .iter()
+        .filter_map(|item| {
+            item.supersedes
+                .as_deref()
+                .map(|target| [item.id.as_str(), target])
+        })
+        .flatten()
+        .collect();
+    let mut context: Vec<_> = req
+        .evidence
+        .iter()
+        .filter(|item| participants.contains(item.id.as_str()))
+        .map(|item| {
+            let mut record = item.clone();
+            record.sha256 = Some(sha256_hex(record.excerpt.as_bytes()));
+            ReplacementWitness {
+                superseded_by: retired
+                    .get(record.id.as_str())
+                    .map(|next| (*next).to_string()),
+                record,
+            }
+        })
+        .collect();
+    context.sort_by(|a, b| a.record.id.cmp(&b.record.id));
+    context
 }
 
 fn prepare_shared_context(
@@ -3309,11 +3425,6 @@ fn evaluate_noul_question(
     let temporal_scope = joint_temporal_scope(&temporal_records, req.reference_time.as_deref());
     if let Some(temporal_scope) = temporal_scope.filter(|_| {
         !addressed
-            && !shared.report.items.iter().any(|item| {
-                item.flags
-                    .iter()
-                    .any(|flag| flag.starts_with("superseded_by:"))
-            })
             && (2..=10).contains(&top_ev.len())
             && top_ev.len() == shared.active.len()
             && shared.report.deduplicated_count == 0
@@ -3352,6 +3463,7 @@ fn evaluate_noul_question(
                 temporal_scope: Some(temporal_scope.clone()),
                 conflicting_records,
                 checked_context,
+                replacement_context: joint_replacement_context(req, &shared.report),
             };
             if diagnostic.verifies_inconsistency(&prop) {
                 return Ok(DecisionAnswer {
@@ -3396,6 +3508,7 @@ fn evaluate_noul_question(
                 temporal_scope: Some(temporal_scope),
                 premises,
                 consistency_context,
+                replacement_context: joint_replacement_context(req, &shared.report),
             };
             if proof.verifies_conclusion(&prop) {
                 return Ok(DecisionAnswer {
@@ -5426,6 +5539,124 @@ mod tests {
             ));
             let out = evaluate_decisions(&inconsistent, &DecisionsEvalContext::default()).unwrap();
             assert!(out.answers["q"].joint_proof.is_none() && out.answers["q"].answer.is_null());
+        }
+    }
+
+    #[test]
+    fn joint_reasoning_preserves_replacement_history_without_using_retired_versions() {
+        for conflict in [false, true] {
+            let mut evidence = vec![
+                mk_ev(
+                    "a",
+                    "The card 101 is active or valid.",
+                    TrustTier::VerifiedInternal,
+                ),
+                mk_ev("old", "The card 101 is valid.", TrustTier::VerifiedInternal),
+            ];
+            let mut successor = evidence[1].clone();
+            successor.id = "new".into();
+            successor.excerpt = "The card 101 is invalid.".into();
+            successor.published_at = Some("2026-12-02T00:00:00Z".into());
+            successor.retrieved_at = successor.published_at.clone();
+            successor.valid_from = successor.published_at.clone();
+            successor.supersedes = Some("old".into());
+            evidence.push(successor);
+            if conflict {
+                evidence.push(mk_ev(
+                    "c",
+                    "The card 101 is inactive.",
+                    TrustTier::VerifiedInternal,
+                ));
+            }
+            let claim = if conflict {
+                "The card 101 is open"
+            } else {
+                "The card 101 is active"
+            };
+            let req: DecisionsRequest = serde_json::from_value(json!({"profile":"fast","reference_time":"2026-12-02T00:00:00Z","evidence":evidence,"questions":{"q":{"type":"noul","proposition":claim}}})).unwrap();
+            let out = evaluate_decisions(&req, &DecisionsEvalContext::default()).unwrap();
+            let answer = &out.answers["q"];
+            let wire = serde_json::to_value(answer).unwrap();
+            let result = &wire[if conflict {
+                "joint_conflict"
+            } else {
+                "joint_proof"
+            }];
+            assert!(result.is_object(), "{wire}");
+            let history = result["replacement_context"].as_array().unwrap();
+            assert_eq!(history.len(), 2);
+            assert_eq!(
+                history.iter().find(|w| w["record"]["id"] == "old").unwrap()["superseded_by"],
+                "new"
+            );
+            assert_eq!(
+                answer.state.as_deref(),
+                Some(if conflict { "UNKNOWN" } else { "TRUE" })
+            );
+            assert!(!answer.action_authorized);
+            let accepted_ids: BTreeSet<_> = out
+                .evidence_summary
+                .items
+                .iter()
+                .filter(|a| a.accepted)
+                .map(|a| a.id.clone())
+                .collect();
+            let digests: HashMap<_, _> = req
+                .evidence
+                .iter()
+                .map(|e| (e.id.clone(), sha256_hex(e.excerpt.as_bytes())))
+                .collect();
+            assert!(!accepted_ids.contains("old"));
+            let mut verified = answer.clone();
+            verified.enforce_joint_replacement_context(&req, &accepted_ids, &digests);
+            assert!(verified.joint_proof.is_some() || verified.joint_conflict.is_some());
+            for variant in 0..5 {
+                let mut forged = answer.clone();
+                let mut changed_req = req.clone();
+                let mut changed_digests = digests.clone();
+                let mut changed_ids = accepted_ids.clone();
+                let context = if let Some(p) = &mut forged.joint_proof {
+                    &mut p.replacement_context
+                } else {
+                    &mut forged.joint_conflict.as_mut().unwrap().replacement_context
+                };
+                match variant {
+                    0 => context.clear(),
+                    1 => {
+                        context
+                            .iter_mut()
+                            .find(|w| w.record.id == "old")
+                            .unwrap()
+                            .superseded_by = None
+                    }
+                    2 => {
+                        changed_digests.insert("old".into(), "0".repeat(64));
+                    }
+                    3 => {
+                        changed_req
+                            .evidence
+                            .iter_mut()
+                            .find(|e| e.id == "new")
+                            .unwrap()
+                            .trust_tier = TrustTier::Unverified
+                    }
+                    _ => {
+                        changed_ids.insert("old".into());
+                    }
+                }
+                forged.enforce_joint_replacement_context(
+                    &changed_req,
+                    &changed_ids,
+                    &changed_digests,
+                );
+                assert!(
+                    forged.joint_proof.is_none()
+                        && forged.joint_conflict.is_none()
+                        && forged.answer.is_null(),
+                    "variant={variant}: {forged:?}"
+                );
+                assert_eq!(forged.state.as_deref(), Some("UNKNOWN"));
+            }
         }
     }
 

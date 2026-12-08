@@ -395,6 +395,7 @@ pub fn evaluate_decisions_guarded(args: Value, svc: &UnifiedDecisionService) -> 
         .collect();
     for (qid, ans) in &mut resp.answers {
         ans.action_authorized = false;
+        ans.enforce_joint_replacement_context(&sanitized, &accepted_ids, &orig_sha);
         ans.enforce_joint_temporal_scope(&dec_req, &accepted_ids);
         ans.enforce_joint_proof_provenance(
             dec_req.questions.get(qid),
