@@ -25,6 +25,7 @@ import torch.nn.functional as F
 import v9_6_train_pytorch as v96
 import v9_7_train_pytorch as v97
 import v9_8_calibrate_and_train as v98
+from v9_9_3_relation_sampling import sample_class, sampled_sources
 
 ROOT = v96.ROOT
 CACHE = ROOT / "data/cache"
@@ -44,9 +45,13 @@ def main() -> int:
     ap.add_argument("--batch-per-class", type=int, default=32)
     ap.add_argument("--seed", type=int, default=104)
     ap.add_argument("--device", choices=["auto", "cuda", "cpu"], default="auto")
+    ap.add_argument("--max-flip-fraction", type=float, default=None,
+                    help="Optional experimental cap on synthetic flip draws per class")
     args = ap.parse_args()
     if args.steps < 1 or args.batch_per_class < 1:
         raise ValueError("Positive steps and batch size required")
+    if args.max_flip_fraction is not None and not 0 <= args.max_flip_fraction <= 1:
+        raise ValueError("Invalid flip fraction")
     base, out, audit = (ROOT / args.base, ROOT / args.out, ROOT / args.audit_out)
     if out.exists() or audit.exists():
         raise ValueError("Experiment already exists")
@@ -79,6 +84,7 @@ def main() -> int:
     del sent, tv
     # Explicit labels from the train bundle. No synthetic label from lexical overlap.
     by_class = [[], [], []]
+    by_class_source = [[], [], []]
     seen = set()
     sources = Counter()
     for row in bundle["noul_train"]:
@@ -88,7 +94,9 @@ def main() -> int:
             continue
         seen.add((a, b, label))
         by_class[label].append((a, b, label))
-        sources[str(row.get("source", "unknown"))] += 1
+        source = str(row.get("source", "unknown"))
+        by_class_source[label].append(source)
+        sources[source] += 1
     if any(not group for group in by_class):
         raise ValueError("Missing relation class")
     arrays = [np.asarray(group, dtype=np.int64) for group in by_class]
@@ -123,9 +131,14 @@ def main() -> int:
         torch.cuda.reset_peak_memory_stats(device)
     net.train()
     hist = []
+    draws_by_class = [Counter(), Counter(), Counter()]
     started = time.perf_counter()
     for step in range(args.steps):
-        sample = np.concatenate([g[rng.integers(0, len(g), args.batch_per_class)] for g in arrays])
+        indices = [sample_class(rng, src, args.batch_per_class, args.max_flip_fraction)
+                   for src in by_class_source]
+        sample = np.concatenate([g[i] for g, i in zip(arrays, indices)])
+        for counts, src, i in zip(draws_by_class, by_class_source, indices):
+            counts.update(sampled_sources(src, i))
         a, b, y = torch.from_numpy(sample).to(device).T
         replay_idx = rng.integers(0, len(replay), 48)
         ra, rb = torch.from_numpy(replay[replay_idx]).to(device).T
@@ -172,12 +185,17 @@ def main() -> int:
     spec["provenance"]["epochs"] = args.steps
     spec["provenance"]["trained_on"] = "v9_9_3_relation_supervision_with_score_replay"
     v["model_tag"] = f"v99_3_evidence_relation_seed{args.seed}"
+    if args.max_flip_fraction is not None:
+        v["model_tag"] += f"_flip_cap_{args.max_flip_fraction:g}"
     size = v96.write_alrsr1_file(spec, subwords, out)
     result = {"schema": 1, "round": "v9.9.3", "stage": "research_only",
               "base_sha256": digest(base), "artifact": args.out, "artifact_sha256": digest(out),
               "artifact_bytes": size, "seed": args.seed, "steps": args.steps,
               "training_bundle_sha256": digest(bundle_path), "teacher_embeddings_sha256": digest(emb_path),
               "class_counts": dict(zip(LABELS, map(len, arrays))), "sources": dict(sources),
+              "max_flip_fraction": args.max_flip_fraction,
+              "sampled_sources_by_class": dict(zip(LABELS, map(dict, draws_by_class))),
+              "sampling_script_sha256": digest(Path(__file__).with_name("v9_9_3_relation_sampling.py")),
               "replay_pairs": len(replay), "trainable_params": sum(p.numel() for p in params),
               "precision": "bf16" if use_bf16 else "fp32", "device": device.type,
               "training_seconds": elapsed,
