@@ -1348,6 +1348,29 @@ pub(crate) fn quantity_time_window(text: &str) -> QuantityTimeWindow {
 /// Extract typed `QuantityEvidence` entries clause-by-clause with unit, comparator, role,
 /// temporal scope, locale ambiguity, and bounded entity slots.
 pub fn extract_quantity_evidence(text: &str) -> Vec<QuantityEvidence> {
+    extract_quantity_evidence_impl(text, false)
+}
+
+// Keep symbolic operators on the exact-bound Score path until the legacy
+// Noul floating-point comparisons have equivalent interval semantics.
+fn symbolic_comparator_prefix(token: &str) -> Option<(ComparatorKind, &str)> {
+    for (prefix, kind) in [
+        ("<=", ComparatorKind::AtMost),
+        (">=", ComparatorKind::AtLeast),
+        ("≤", ComparatorKind::AtMost),
+        ("≥", ComparatorKind::AtLeast),
+        ("<", ComparatorKind::LessThan),
+        (">", ComparatorKind::GreaterThan),
+        ("=", ComparatorKind::Exact),
+    ] {
+        if let Some(rest) = token.strip_prefix(prefix) {
+            return Some((kind, rest));
+        }
+    }
+    None
+}
+
+fn extract_quantity_evidence_impl(text: &str, symbolic: bool) -> Vec<QuantityEvidence> {
     let folded_all = fold_lower_ascii(text);
     let has_text_pt_cue = folded_all.contains("r$")
         || folded_all.contains("reais")
@@ -1370,13 +1393,17 @@ pub fn extract_quantity_evidence(text: &str) -> Vec<QuantityEvidence> {
         let raw_toks: Vec<String> = clause
             .split_whitespace()
             .map(|s| {
-                s.trim_matches(|c: char| {
-                    matches!(
-                        c,
-                        '(' | ')' | '[' | ']' | '"' | '\'' | ',' | ':' | '!' | '?'
-                    )
-                })
-                .to_string()
+                let trimmed = s.trim_matches(|c: char| {
+                    matches!(c, '(' | ')' | '[' | ']' | '"' | '\'' | ',' | ':' | '?')
+                        || (!symbolic && c == '!')
+                });
+                // A leading bang may be part of an unsupported inequality
+                // operator. Never strip it into an equality sign.
+                if symbolic && trimmed.chars().any(char::is_alphanumeric) {
+                    trimmed.trim_end_matches('!').to_string()
+                } else {
+                    trimmed.to_string()
+                }
             })
             .filter(|s| !s.is_empty())
             .collect();
@@ -1449,7 +1476,28 @@ pub fn extract_quantity_evidence(text: &str) -> Vec<QuantityEvidence> {
             {
                 continue;
             }
-            let Some((num_part, att_unit_opt, prefix_cur)) = split_token_number_and_unit(w) else {
+            let mut number = w.as_str();
+            let mut symbol = None;
+            if symbolic {
+                let has_operator =
+                    |token: &str| token.contains(['<', '>', '=', '≤', '≥', '≠', '!', '≈']);
+                if let Some((kind, rest)) = symbolic_comparator_prefix(number) {
+                    if rest.is_empty() || has_operator(rest) || has_operator(prev) {
+                        continue;
+                    }
+                    number = rest;
+                    symbol = Some(kind);
+                } else if has_operator(number) {
+                    continue;
+                } else if has_operator(prev) {
+                    match symbolic_comparator_prefix(prev) {
+                        Some((kind, "")) if !has_operator(prev2) => symbol = Some(kind),
+                        _ => continue,
+                    }
+                }
+            }
+            let Some((num_part, att_unit_opt, prefix_cur)) = split_token_number_and_unit(number)
+            else {
                 continue;
             };
 
@@ -1525,7 +1573,9 @@ pub fn extract_quantity_evidence(text: &str) -> Vec<QuantityEvidence> {
 
             let canonical_dec = unit_id.to_base(raw_dec).unwrap_or(raw_dec);
             let window_prev = format!("{prev3} {prev2} {prev}");
-            let cmp = if window_prev.contains("at most")
+            let cmp = if let Some(kind) = symbol {
+                kind
+            } else if window_prev.contains("at most")
                 || window_prev.contains("no more than")
                 || window_prev.contains("up to")
                 || window_prev.contains("does not exceed")
@@ -2705,8 +2755,8 @@ fn score_comparator_relation(
 /// Quantitative threshold alignment for a rubric level. Exact finite unit
 /// comparisons preserve open/closed boundaries and incomplete knowledge.
 pub fn score_rubric_quantitative_alignment(input_text: &str, level_desc: &str) -> (f64, f64) {
-    let raw_in = extract_quantity_evidence(input_text);
-    let lvl_q = extract_quantity_evidence(level_desc);
+    let raw_in = extract_quantity_evidence_impl(input_text, true);
+    let lvl_q = extract_quantity_evidence_impl(level_desc, true);
     if raw_in.is_empty() || lvl_q.is_empty() {
         return (0.0, 0.0);
     }
@@ -2825,6 +2875,55 @@ pub fn score_rubric_quantitative_alignment(input_text: &str, level_desc: &str) -
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn score_symbolic_bounds_preserve_strict_and_inclusive_boundaries() {
+        for (operator, expected) in [
+            ("<", (0.0, 1.0)),
+            ("<=", (1.0, 0.0)),
+            ("≤", (1.0, 0.0)),
+            (">", (0.0, 1.0)),
+            (">=", (1.0, 0.0)),
+            ("≥", (1.0, 0.0)),
+        ] {
+            for separator in ["", " "] {
+                let level = format!("Latency is {operator}{separator}10 seconds.");
+                assert_eq!(
+                    score_rubric_quantitative_alignment("Latency is 10 seconds.", &level),
+                    expected,
+                    "{level}"
+                );
+            }
+        }
+        assert_eq!(
+            score_rubric_quantitative_alignment(
+                "Latency is <= 10 seconds.",
+                "Latency is >= 10 seconds."
+            ),
+            (0.0, 0.0)
+        );
+        assert_eq!(
+            score_rubric_quantitative_alignment(
+                "Latency is < 10 seconds.",
+                "Latency is >= 10 seconds."
+            ),
+            (0.0, 1.0)
+        );
+        assert_eq!(
+            score_rubric_quantitative_alignment(
+                "Latency is 10 seconds.",
+                "Latency is != 10 seconds."
+            ),
+            (0.0, 0.0)
+        );
+        assert_eq!(
+            score_rubric_quantitative_alignment(
+                "Latency is 10 seconds.",
+                "Latency is < = 10 seconds."
+            ),
+            (0.0, 0.0)
+        );
+    }
 
     #[test]
     fn score_comparator_relation_matches_finite_witness_oracle() {
