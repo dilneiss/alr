@@ -2512,7 +2512,9 @@ fn choice_discriminating_terms(cands: &[Candidate], chosen: &str) -> Vec<String>
     let Some((_, chosen_tokens)) = token_sets.iter().find(|(label, _)| *label == chosen) else {
         return Vec::new();
     };
-    let mut terms: Vec<String> = chosen_tokens
+    // With no unique terms, the lexical projection cannot establish a
+    // distinction. Never reintroduce shared tokens as alleged evidence.
+    chosen_tokens
         .iter()
         .filter(|t| t.len() >= 3)
         .filter(|t| {
@@ -2521,12 +2523,7 @@ fn choice_discriminating_terms(cands: &[Candidate], chosen: &str) -> Vec<String>
                 .any(|(label, set)| *label != chosen && set.contains(*t))
         })
         .cloned()
-        .collect();
-    if terms.is_empty() {
-        terms = chosen_tokens.iter().cloned().collect();
-        terms.sort();
-    }
-    terms
+        .collect()
 }
 
 /// Attribute a score against its awarded level, not a concatenation of
@@ -2635,6 +2632,19 @@ fn score_citations(ranked: &[(&PreparedEvidence, f64)], claims: &[&str]) -> Vec<
             score_relation_citation(record, relevance, polarity, claims, false)
         })
         .collect()
+}
+
+fn choice_citations(
+    ranked: &[(&PreparedEvidence, f64)],
+    candidates: &[Candidate],
+    chosen: Option<&str>,
+) -> Vec<EvidenceCitation> {
+    let claim = chosen
+        .map(|label| choice_discriminating_terms(candidates, label).join(" "))
+        .unwrap_or_default();
+    // Use the same coverage, polarity and verified-span policy as Score.
+    // Selection is still bounded to the original eight-record window.
+    score_citations(ranked, &[claim.as_str()])
 }
 
 /// Explicit contradiction is a structural veto, not a learned score or a
@@ -3387,30 +3397,15 @@ fn evaluate_choice_question(
         (None, "uncalibrated".to_string())
     };
 
-    // Attribution: only a record that actually addresses the *selected* candidate's
-    // discriminating terms may be cited as supporting or contradicting it.
-    let claim = chosen_label
-        .as_deref()
-        .and_then(|lbl| {
-            qspec
-                .criteria
-                .as_ref()
-                .and_then(|c| parse_choice_candidates(c).ok())
-                .map(|cands| choice_discriminating_terms(&cands, lbl).join(" "))
-        })
-        .unwrap_or_default();
-    let citations: Vec<EvidenceCitation> = top_ev
-        .iter()
-        .take(3)
-        .map(|(p, r)| {
-            let polarity = if claim.is_empty() || abstained {
-                CitationPolarity::Contextual
-            } else {
-                attribute_criterion_record(&p.clean_excerpt, &claim).0
-            };
-            make_citation(p, *r, polarity)
-        })
-        .collect();
+    let citations = choice_citations(
+        &top_ev,
+        &raw_cands,
+        if abstained {
+            None
+        } else {
+            chosen_label.as_deref()
+        },
+    );
 
     let (status, answer, refusal_reason) = if abstained || chosen_label.is_none() {
         let desc = format!("abstained choice ({reason})");
@@ -5337,6 +5332,14 @@ mod tests {
         // justify the manual-review option.
         assert!(!manual.contains(&"sanctions".to_string()));
         assert!(!manual.contains(&"match".to_string()));
+        let overlapping = vec![
+            Candidate::new("a", "approve vendor"),
+            Candidate::new("b", "vendor approve"),
+            Candidate::new("c", "manual vendor review"),
+        ];
+        assert!(choice_discriminating_terms(&overlapping, "a").is_empty());
+        assert!(choice_discriminating_terms(&overlapping, "b").is_empty());
+        assert!(choice_discriminating_terms(&overlapping, "missing").is_empty());
     }
 
     #[test]
@@ -5527,6 +5530,25 @@ mod tests {
         assert!(abstained
             .iter()
             .all(|c| c.polarity == CitationPolarity::Contextual));
+        let candidates = vec![
+            Candidate::new("a", claim),
+            Candidate::new("b", "manual review"),
+        ];
+        let choice = choice_citations(&ranked, &candidates, Some("a"));
+        assert_eq!(choice[0].evidence_id, "e3");
+        assert_eq!(choice[0].polarity, CitationPolarity::Supporting);
+        assert_eq!(choice[1].evidence_id, "e4");
+        assert_eq!(choice[1].polarity, CitationPolarity::Contradicting);
+        let indistinguishable = vec![Candidate::new("a", claim), Candidate::new("b", claim)];
+        for citations in [
+            choice_citations(&ranked, &indistinguishable, Some("a")),
+            choice_citations(&ranked, &candidates, None),
+        ] {
+            assert_eq!(citations[0].evidence_id, "e0");
+            assert!(citations
+                .iter()
+                .all(|c| c.polarity == CitationPolarity::Contextual));
+        }
     }
 
     #[test]
