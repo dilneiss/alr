@@ -3254,6 +3254,25 @@ fn empty_evidence_status(
     )
 }
 
+/// Share the bounded factual option proofs between Choice and Score. The
+/// grammar, not the caller's label or question wording, identifies applicability.
+fn exact_option_proof(
+    records: &[&str],
+    descriptions: &[&str],
+) -> Option<(crate::quantity::SymbolicOptionProof, &'static str)> {
+    use crate::quantity::SymbolicOptionProof::NotApplicable;
+    let measurement = crate::quantity::symbolic_measurement_options(records, descriptions);
+    if measurement != NotApplicable {
+        return Some((measurement, "symbolic_measurement"));
+    }
+    let binary = crate::noul_evidence::atomic_binary_state_options(records, descriptions);
+    if binary != NotApplicable {
+        return Some((binary, "symbolic_binary_state"));
+    }
+    let interval = crate::noul_evidence::atomic_numeric_interval_options(records, descriptions);
+    (interval != NotApplicable).then_some((interval, "symbolic_numeric_interval"))
+}
+
 fn evaluate_choice_question(
     qid: &str,
     qspec: &DecisionQuestionSpec,
@@ -3332,89 +3351,83 @@ fn evaluate_choice_question(
     if ctx.continual_store.is_none() || ctx.continual_bank.is_none() {
         use crate::quantity::SymbolicOptionProof;
         let descriptions: Vec<_> = raw_cands.iter().map(|c| c.description.as_str()).collect();
-        if descriptions
+        let records: Vec<_> = shared
+            .active
             .iter()
-            .any(|s| crate::quantity::has_symbolic_numeric_comparison(s))
-        {
-            let records: Vec<_> = shared
-                .active
+            .map(|p| p.clean_excerpt.as_str())
+            .collect();
+        if let Some((proof, strategy)) = exact_option_proof(&records, &descriptions) {
+            let selected = match proof {
+                SymbolicOptionProof::Unique(index) => Some(raw_cands[index].label.as_str()),
+                _ => None,
+            };
+            let resolved = selected.is_some();
+            let citations = top_ev
                 .iter()
-                .map(|p| p.clean_excerpt.as_str())
-                .collect();
-            let proof = crate::quantity::symbolic_measurement_options(&records, &descriptions);
-            if proof != SymbolicOptionProof::NotApplicable {
-                let selected = match proof {
-                    SymbolicOptionProof::Unique(index) => Some(raw_cands[index].label.as_str()),
-                    _ => None,
-                };
-                let resolved = selected.is_some();
-                let citations = top_ev
-                    .iter()
-                    .take(3)
-                    .map(|(record, relevance)| {
-                        let mut citation = make_citation(
-                            record,
-                            *relevance,
-                            if resolved {
-                                CitationPolarity::Supporting
-                            } else {
-                                CitationPolarity::Contextual
-                            },
-                        );
+                .take(3)
+                .map(|(record, relevance)| {
+                    let mut citation = make_citation(
+                        record,
+                        *relevance,
                         if resolved {
-                            citation.matched_excerpt = record.clean_excerpt.clone();
-                        }
-                        citation
-                    })
-                    .collect();
-                let reason = if resolved {
-                    "unique entailed measurement with all rivals refuted"
+                            CitationPolarity::Supporting
+                        } else {
+                            CitationPolarity::Contextual
+                        },
+                    );
+                    if resolved {
+                        citation.matched_excerpt = record.clean_excerpt.clone();
+                    }
+                    citation
+                })
+                .collect();
+            let reason = if resolved {
+                "unique entailed alternative with all rivals refuted"
+            } else {
+                "symbolic_alternative_not_uniquely_proven"
+            };
+            return Ok(DecisionAnswer {
+                question_id: qid.to_string(),
+                question_type: "choice".to_string(),
+                status: if resolved {
+                    DecisionResolutionStatus::Resolved
                 } else {
-                    "symbolic_measurement_not_uniquely_proven"
-                };
-                return Ok(DecisionAnswer {
-                    question_id: qid.to_string(),
-                    question_type: "choice".to_string(),
-                    status: if resolved {
-                        DecisionResolutionStatus::Resolved
-                    } else {
-                        DecisionResolutionStatus::Abstained
-                    },
-                    answer: selected.map_or(Value::Null, |label| json!(label)),
-                    state: None,
-                    probabilities: if resolved {
-                        raw_cands
-                            .iter()
-                            .map(|c| {
-                                (
-                                    c.label.clone(),
-                                    if Some(c.label.as_str()) == selected {
-                                        1.0
-                                    } else {
-                                        0.0
-                                    },
-                                )
-                            })
-                            .collect()
-                    } else {
-                        BTreeMap::new()
-                    },
-                    confidence: if resolved { 1.0 } else { 0.0 },
-                    calibrated_probability: None,
-                    calibration_status: "uncalibrated".to_string(),
-                    score_details: None,
-                    citations,
-                    contradicting_citations: Vec::new(),
-                    joint_proof: None,
-                    joint_conflict: None,
-                    reasoning: reason.to_string(),
-                    decision_strategy: "symbolic_measurement_choice".to_string(),
-                    refusal_reason: (!resolved).then(|| reason.to_string()),
-                    order_invariant: Some(true),
-                    id_invariant: Some(true),
-                    action_authorized: false,
-                });
-            }
+                    DecisionResolutionStatus::Abstained
+                },
+                answer: selected.map_or(Value::Null, |label| json!(label)),
+                state: None,
+                probabilities: if resolved {
+                    raw_cands
+                        .iter()
+                        .map(|c| {
+                            (
+                                c.label.clone(),
+                                if Some(c.label.as_str()) == selected {
+                                    1.0
+                                } else {
+                                    0.0
+                                },
+                            )
+                        })
+                        .collect()
+                } else {
+                    BTreeMap::new()
+                },
+                confidence: if resolved { 1.0 } else { 0.0 },
+                calibrated_probability: None,
+                calibration_status: "uncalibrated".to_string(),
+                score_details: None,
+                citations,
+                contradicting_citations: Vec::new(),
+                joint_proof: None,
+                joint_conflict: None,
+                reasoning: reason.to_string(),
+                decision_strategy: format!("{strategy}_choice"),
+                refusal_reason: (!resolved).then(|| reason.to_string()),
+                order_invariant: Some(true),
+                id_invariant: Some(true),
+                action_authorized: false,
+            });
         }
     }
     let combined_text = top_ev
@@ -4258,40 +4271,6 @@ fn evaluate_noul_question(
     })
 }
 
-/// Only a fully observed, mutually exclusive binary rubric can bypass the
-/// probabilistic scorer. All eligible records must prove
-/// the same level; never drop contextual or potentially opposing evidence.
-fn exact_binary_state_score(
-    qid: &str,
-    ranked: &[(&PreparedEvidence, f64)],
-    rubric: &Rubric,
-) -> Option<DecisionAnswer> {
-    if !(1..=8).contains(&ranked.len()) || rubric.levels.len() != 2 {
-        return None;
-    }
-    use crate::noul_evidence::atomic_binary_state_relation;
-    let left = &rubric.levels[0].description;
-    let right = &rubric.levels[1].description;
-    if atomic_binary_state_relation(left, right) != Some(false) {
-        return None;
-    }
-    let first = atomic_binary_state_relation(&ranked[0].0.clean_excerpt, left)?;
-    for (record, _) in &ranked[1..] {
-        if atomic_binary_state_relation(&record.clean_excerpt, left) != Some(first) {
-            return None;
-        }
-    }
-    let level = usize::from(!first);
-    Some(exact_ordinal_score_answer(
-        qid,
-        ranked,
-        rubric,
-        level,
-        "exact mutually exclusive binary rubric state",
-        "symbolic_binary_state_score",
-    ))
-}
-
 fn exact_ordinal_score_answer(
     qid: &str,
     ranked: &[(&PreparedEvidence, f64)],
@@ -4622,36 +4601,30 @@ fn evaluate_score_question(
     ) {
         return Ok(conflict);
     }
-    if let Some(proof) = exact_binary_state_score(qid, &ranked, &rubric) {
-        return Ok(proof);
-    }
     let levels: Vec<_> = rubric
         .levels
         .iter()
         .map(|lv| lv.description.as_str())
         .collect();
-    if levels
+    let records: Vec<_> = ranked
         .iter()
-        .any(|s| crate::quantity::has_symbolic_numeric_comparison(s))
-    {
+        .map(|(record, _)| record.clean_excerpt.as_str())
+        .collect();
+    if let Some((proof, strategy)) = exact_option_proof(&records, &levels) {
         use crate::quantity::SymbolicOptionProof;
-        let records: Vec<_> = ranked
-            .iter()
-            .map(|(record, _)| record.clean_excerpt.as_str())
-            .collect();
-        match crate::quantity::symbolic_measurement_options(&records, &levels) {
+        match proof {
             SymbolicOptionProof::Unique(level) => {
                 return Ok(exact_ordinal_score_answer(
                     qid,
                     &ranked,
                     &rubric,
                     level,
-                    "unique entailed measurement with all rival levels refuted",
-                    "symbolic_measurement_score",
+                    "unique entailed level with all rival levels refuted",
+                    &format!("{strategy}_score"),
                 ));
             }
             SymbolicOptionProof::Unresolved => {
-                let reason = "symbolic_measurement_not_uniquely_proven";
+                let reason = "symbolic_alternative_not_uniquely_proven";
                 return Ok(DecisionAnswer {
                     question_id: qid.to_string(),
                     question_type: "score".to_string(),
@@ -4668,7 +4641,11 @@ fn evaluate_score_question(
                     joint_proof: None,
                     joint_conflict: None,
                     reasoning: reason.to_string(),
-                    decision_strategy: "symbolic_measurement_score".to_string(),
+                    decision_strategy: if strategy == "symbolic_measurement" {
+                        format!("{strategy}_score")
+                    } else {
+                        format!("{strategy}_score_unresolved")
+                    },
                     refusal_reason: Some(reason.to_string()),
                     order_invariant: None,
                     id_invariant: None,
@@ -4676,23 +4653,6 @@ fn evaluate_score_question(
                 });
             }
             SymbolicOptionProof::NotApplicable => {}
-        }
-    }
-    if ranked.len() <= 8 {
-        let records: Vec<_> = ranked
-            .iter()
-            .map(|(record, _)| record.clean_excerpt.as_str())
-            .collect();
-        if let Some(level) = crate::noul_evidence::atomic_numeric_interval_level(&records, &levels)
-        {
-            return Ok(exact_ordinal_score_answer(
-                qid,
-                &ranked,
-                &rubric,
-                level,
-                "exact measurement within a complete numeric partition",
-                "symbolic_numeric_interval_score",
-            ));
         }
     }
     let out: RubricScoreOutcome = if profile != DecisionExecutionProfile::Fast {
@@ -5083,6 +5043,113 @@ mod tests {
             attribute_criterion_record("Latency is 15 seconds.", "Latency is <15 seconds"),
             (CitationPolarity::Contradicting, 1.0)
         );
+    }
+
+    #[test]
+    fn exact_state_and_interval_choices_share_score_proofs() {
+        for (levels, records, expected) in [
+            (
+                vec!["The hatch is locked", "The hatch is unlocked"],
+                vec!["The hatch is not locked."],
+                Some(1),
+            ),
+            (
+                vec!["The hatch is locked", "The hatch is unlocked"],
+                vec!["The hatch is not unlocked."],
+                Some(0),
+            ),
+            (
+                vec!["A comporta está aberta", "A comporta está fechada"],
+                vec!["A comporta não está aberta."],
+                Some(1),
+            ),
+            (
+                vec!["The hatch is locked", "The hatch is unlocked"],
+                vec!["The hatch is locked?"],
+                None,
+            ),
+            (
+                vec!["The hatch is locked", "The hatch is unlocked"],
+                vec!["The other hatch is locked."],
+                None,
+            ),
+            (
+                vec!["The hatch is locked", "The hatch is unlocked"],
+                vec!["The hatch is locked.", "The hatch is unlocked."],
+                None,
+            ),
+            (
+                vec![
+                    "The cable length is less than 2 meters",
+                    "The cable length is at least 2 and less than 3 meters",
+                    "The cable length is at least 3 meters",
+                ],
+                vec!["The cable length is 2 meters."],
+                Some(1),
+            ),
+            (
+                vec![
+                    "The cable length is less than 2 meters",
+                    "The cable length is at least 2 and less than 3 meters",
+                    "The cable length is at least 3 meters",
+                ],
+                vec!["The cable length is 3 meters?"],
+                None,
+            ),
+            (
+                vec![
+                    "The cable length is less than 2 meters",
+                    "The cable length is at least 2 and less than 3 meters",
+                    "The cable length is at least 3 meters",
+                ],
+                vec!["The cable length is 3 meters."],
+                Some(2),
+            ),
+        ] {
+            for profile in ["fast", "balanced", "deep_local"] {
+                // Deliberately reverse the lexical order of the caller labels.
+                let criteria: BTreeMap<_, _> = levels
+                    .iter()
+                    .enumerate()
+                    .map(|(i, s)| (format!("option_{}", 9 - i), *s))
+                    .collect();
+                let req: DecisionsRequest = serde_json::from_value(json!({
+                    "profile":profile,"reference_time":"2026-12-02T00:00:00Z",
+                    "evidence":records.iter().enumerate().map(|(i,s)| mk_ev(&format!("e{i}"),s,TrustTier::VerifiedInternal)).collect::<Vec<_>>(),
+                    "questions":{"choice":{"type":"choice","criteria":criteria},"score":{"type":"score","criteria":{"min":0,"max":(levels.len()-1),"levels":levels}}}
+                })).unwrap();
+                let out = evaluate_decisions(&req, &DecisionsEvalContext::default()).unwrap();
+                let choice = &out.answers["choice"];
+                let score = &out.answers["score"];
+                let label = expected.map(|i| format!("option_{}", 9 - i));
+                assert_eq!(
+                    choice.answer.as_str(),
+                    label.as_deref(),
+                    "{profile}: {records:?}: {choice:?}"
+                );
+                assert_eq!(
+                    score.answer.as_f64(),
+                    expected.map(|i| i as f64),
+                    "{profile}: {records:?}: {score:?}"
+                );
+                assert!(
+                    !out.action_authorized && !choice.action_authorized && !score.action_authorized
+                );
+                for answer in [choice, score] {
+                    if expected.is_some() {
+                        assert_eq!(answer.status, DecisionResolutionStatus::Resolved);
+                        assert!(answer
+                            .citations
+                            .iter()
+                            .any(|c| c.polarity == CitationPolarity::Supporting
+                                && records.contains(&c.matched_excerpt.as_str())));
+                    } else {
+                        assert!(answer.probabilities.is_empty());
+                        assert_ne!(answer.status, DecisionResolutionStatus::Resolved);
+                    }
+                }
+            }
+        }
     }
 
     #[test]

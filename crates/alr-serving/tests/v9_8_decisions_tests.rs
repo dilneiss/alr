@@ -534,6 +534,108 @@ async fn event_class_denials_and_conflicts_match_rest_and_mcp() {
 }
 
 #[tokio::test]
+async fn exact_state_and_interval_options_match_rest_and_mcp() {
+    let tmp = TempDir::new().unwrap();
+    let data = tmp.path().join("data");
+    let auth = tmp.path().join("auth");
+    std::fs::create_dir_all(&data).unwrap();
+    std::fs::create_dir_all(&auth).unwrap();
+    let state = Arc::new(AppState::new(test_config(&data, &auth)).unwrap());
+    state.warm_up().unwrap();
+    for (levels, excerpt, expected) in [
+        (
+            vec!["The sensor is online", "The sensor is offline"],
+            "The sensor is not online.",
+            Some(1),
+        ),
+        (
+            vec!["A luz está ativa", "A luz está inativa"],
+            "A luz não está inativa.",
+            Some(0),
+        ),
+        (
+            vec!["The sensor is online", "The sensor is offline"],
+            "The sensor is online?",
+            None,
+        ),
+        (
+            vec![
+                "The travel time is less than 60 seconds",
+                "The travel time is at least 60 and less than 120 seconds",
+                "The travel time is at least 120 seconds",
+            ],
+            "The travel time is 1.00 minutes.",
+            Some(1),
+        ),
+        (
+            vec![
+                "The travel time is less than 60 seconds",
+                "The travel time is at least 60 and less than 120 seconds",
+                "The travel time is at least 120 seconds",
+            ],
+            "The travel time is 2 minutes.",
+            Some(2),
+        ),
+        (
+            vec![
+                "The travel time is less than 60 seconds",
+                "The travel time is at least 60 and less than 120 seconds",
+                "The travel time is at least 120 seconds",
+            ],
+            "The travel time is 2 minutes?",
+            None,
+        ),
+    ] {
+        for profile in ["fast", "balanced", "deep_local"] {
+            let criteria: std::collections::BTreeMap<_, _> = levels
+                .iter()
+                .enumerate()
+                .map(|(i, s)| (format!("opt{}", 9 - i), *s))
+                .collect();
+            let payload = json!({"profile":profile,"reference_time":"2026-12-02T00:00:00Z","subject":{"id":"asset"},"evidence":[{"id":"record","excerpt":excerpt,"subject_id":"asset","trust_tier":"verified_internal"}],"questions":{
+                "choice":{"type":"choice","criteria":criteria},
+                "score":{"type":"score","criteria":{"min":0,"max":levels.len()-1,"levels":levels}}
+            }});
+            let (status, rest) = call_rest(
+                state.clone(),
+                "POST",
+                "/v1/decisions",
+                Some(READER_KEY),
+                Some(payload.clone()),
+            )
+            .await;
+            let (mcp_status, mcp) =
+                call_mcp(state.clone(), READER_KEY, "alr.decisions.evaluate", payload).await;
+            assert_eq!(status, StatusCode::OK, "{rest}");
+            assert_eq!(mcp_status, StatusCode::OK, "{mcp}");
+            assert_eq!(rest["answers"], mcp["result"]["answers"]);
+            let chosen = expected.map_or(Value::Null, |i| json!(format!("opt{}", 9 - i)));
+            let score = expected.map_or(Value::Null, |i| json!(i as f64));
+            for (qid, target) in [("choice", chosen), ("score", score)] {
+                let answer = &rest["answers"][qid];
+                assert_eq!(answer["answer"], target, "{profile}: {excerpt}: {answer}");
+                assert_eq!(answer["action_authorized"], false);
+                if expected.is_some() {
+                    assert_eq!(answer["status"], "resolved");
+                    assert!(
+                        answer["citations"]
+                            .as_array()
+                            .unwrap()
+                            .iter()
+                            .any(|c| c["polarity"] == "supporting"
+                                && c["matched_excerpt"] == excerpt),
+                        "{answer}"
+                    );
+                } else {
+                    assert_eq!(answer["status"], "abstained");
+                    assert!(answer["probabilities"].as_object().unwrap().is_empty());
+                }
+            }
+        }
+    }
+}
+
+#[tokio::test]
 async fn symbolic_choices_and_scores_preserve_transport_proofs() {
     let tmp = TempDir::new().unwrap();
     let data = tmp.path().join("data");

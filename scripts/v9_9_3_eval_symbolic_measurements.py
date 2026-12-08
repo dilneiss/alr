@@ -99,14 +99,14 @@ def evaluate(binary, candidate, cases):
                              unauthorized=sum(r["action_authorized"] for r in rows)), observations=rows)
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+def main(inventory_builder=inventory, description=__doc__):
+    parser = argparse.ArgumentParser(description=description)
     for name in ("before", "after", "candidate", "output"):
         parser.add_argument("--" + name, required=True, type=Path)
     args = parser.parse_args()
     if args.output.exists():
         raise ValueError("Refusing overwrite")
-    cases = list(inventory())
+    cases = list(inventory_builder())
     before, after = [evaluate(p.resolve(), args.candidate.resolve(), cases) for p in (args.before, args.after)]
     if before["candidate_sha256"] != after["candidate_sha256"]:
         raise ValueError("Paired candidate mismatch")

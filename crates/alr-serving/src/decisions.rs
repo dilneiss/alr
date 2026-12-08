@@ -1107,7 +1107,12 @@ pub fn postprocess_decisions_response(
 
         // Handle Choice duplicate descriptions without changing canonical probabilities.
         let symbolic_choice = qspec.question_type == DecisionQuestionType::Choice
-            && ans.decision_strategy == "symbolic_measurement_choice";
+            && matches!(
+                ans.decision_strategy.as_str(),
+                "symbolic_measurement_choice"
+                    | "symbolic_binary_state_choice"
+                    | "symbolic_numeric_interval_choice"
+            );
         if qspec.question_type == DecisionQuestionType::Choice
             && choice_has_duplicate_descriptions(qspec, symbolic_choice)
         {

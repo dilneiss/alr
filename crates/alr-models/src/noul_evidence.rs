@@ -2172,10 +2172,43 @@ pub(crate) fn atomic_binary_state_relation(left: &str, right: &str) -> Option<bo
         .then_some((a.positive != a.negated) == (b.positive != b.negated))
 }
 
+/// Recognize a complete complementary pair before inspecting the evidence.
+/// An unresolved proof must not be mistaken for an ordinary intent task.
+pub(crate) fn atomic_binary_state_options(
+    records: &[&str],
+    options: &[&str],
+) -> crate::quantity::SymbolicOptionProof {
+    use crate::quantity::SymbolicOptionProof::*;
+    let [left, right] = options else {
+        return NotApplicable;
+    };
+    if atomic_binary_state_relation(left, right) != Some(false) {
+        return NotApplicable;
+    }
+    if !(1..=8).contains(&records.len()) {
+        return Unresolved;
+    }
+    let Some(first) = atomic_binary_state_relation(records[0], left) else {
+        return Unresolved;
+    };
+    if records.iter().all(|record| {
+        atomic_binary_state_relation(record, left) == Some(first)
+            && atomic_binary_state_relation(record, right) == Some(!first)
+    }) {
+        Unique(usize::from(!first))
+    } else {
+        Unresolved
+    }
+}
+
 /// Prove a unique level in a complete partition of one explicitly named
 /// measurement. Intervals are lower-inclusive and upper-exclusive, with
 /// unbounded outer levels. Keep locale and unit handling deliberately narrow.
-pub(crate) fn atomic_numeric_interval_level(records: &[&str], levels: &[&str]) -> Option<usize> {
+pub(crate) fn atomic_numeric_interval_options(
+    records: &[&str],
+    levels: &[&str],
+) -> crate::quantity::SymbolicOptionProof {
+    use crate::quantity::SymbolicOptionProof::*;
     use crate::quantity::{parse_unit_id, DecimalValue, UnitFamily};
     use std::cmp::Ordering;
 
@@ -2324,61 +2357,78 @@ pub(crate) fn atomic_numeric_interval_level(records: &[&str], levels: &[&str]) -
         })
     }
 
-    if !(1..=8).contains(&records.len()) || !(2..=10).contains(&levels.len()) {
-        return None;
+    if !(2..=10).contains(&levels.len()) {
+        return NotApplicable;
     }
-    let first = frame(records[0])?;
-    let observed = first.observed?;
-    for record in &records[1..] {
-        let other = frame(record)?;
-        if other.scope != first.scope
-            || other.family != first.family
-            || other.observed != Some(observed)
-        {
-            return None;
-        }
-    }
-    let bands: Vec<_> = levels
-        .iter()
-        .map(|level| frame(level))
-        .collect::<Option<_>>()?;
+    let Some(bands): Option<Vec<_>> = levels.iter().map(|level| frame(level)).collect() else {
+        return NotApplicable;
+    };
+    let first = &bands[0];
     if bands
         .iter()
         .any(|b| b.scope != first.scope || b.family != first.family || b.observed.is_some())
     {
-        return None;
+        return NotApplicable;
     }
     // Walk the partition by exact boundary equality, independent of rubric order.
     let mut visited = vec![false; bands.len()];
     let mut lower = None;
-    let mut winner = None;
     for step in 0..bands.len() {
         let mut next = bands
             .iter()
             .enumerate()
             .filter(|(i, b)| !visited[*i] && b.lower == lower);
-        let (idx, band) = next.next()?;
+        let Some((idx, band)) = next.next() else {
+            return NotApplicable;
+        };
         if next.next().is_some() || (band.upper.is_none() != (step + 1 == bands.len())) {
-            return None;
-        }
-        let above = match band.lower {
-            Some(lo) => observed.cmp_exact(&lo).ok()? != Ordering::Less,
-            None => true,
-        };
-        let below = match band.upper {
-            Some(hi) => observed.cmp_exact(&hi).ok()? == Ordering::Less,
-            None => true,
-        };
-        if above && below {
-            if winner.is_some() {
-                return None;
-            }
-            winner = Some(idx);
+            return NotApplicable;
         }
         visited[idx] = true;
         lower = band.upper;
     }
-    winner
+    let resolve = || -> Option<usize> {
+        if !(1..=8).contains(&records.len()) {
+            return None;
+        }
+        let observed = frame(records[0])?.observed?;
+        for record in records {
+            let other = frame(record)?;
+            if other.scope != first.scope
+                || other.family != first.family
+                || other.observed != Some(observed)
+            {
+                return None;
+            }
+        }
+        let mut winner = None;
+        for (idx, band) in bands.iter().enumerate() {
+            let above = match band.lower {
+                Some(lo) => observed.cmp_exact(&lo).ok()? != Ordering::Less,
+                None => true,
+            };
+            let below = match band.upper {
+                Some(hi) => observed.cmp_exact(&hi).ok()? == Ordering::Less,
+                None => true,
+            };
+            if above && below {
+                if winner.is_some() {
+                    return None;
+                }
+                winner = Some(idx);
+            }
+        }
+        winner
+    };
+    resolve().map_or(Unresolved, Unique)
+}
+
+#[cfg(test)]
+pub(crate) fn atomic_numeric_interval_level(records: &[&str], levels: &[&str]) -> Option<usize> {
+    match atomic_numeric_interval_options(records, levels) {
+        crate::quantity::SymbolicOptionProof::Unique(index) => Some(index),
+        _ => None,
+    }
 }
 
 /// Within the existing closed binary-state vocabulary, a negated opposite
