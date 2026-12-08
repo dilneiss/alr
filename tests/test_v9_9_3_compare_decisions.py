@@ -59,6 +59,19 @@ class CompareDecisionsTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "gold inventory"):
             compare(baseline, altered)
 
+    def test_evidence_loss_is_separated_by_answer_correctness(self):
+        before, after = fixture(False), fixture(False)
+        for report, cited in ((before, ["e", "e"]), (after, [])):
+            part = report["partitions"]["regression"]
+            part["observations"]["D03"][0]["cited_evidence_ids"] = cited
+            part["observations"]["D01"].append({"id": "s/q2", "primitive": "noul", "gold_answer": True, "correct": True, "predicted_state": "TRUE"})
+            part["observations"]["D03"].append({"id": "s/q2", "decisive_evidence_ids": ["f", "g"], "cited_evidence_ids": ["f"] if report is before else ["g"]})
+            part["questions"] = 2
+            part["correct_answers"] = 1
+        strata = compare(before, after)["decisive_evidence_by_answer_transition"]
+        self.assertEqual(strata["incorrect_to_incorrect"], {"questions": 1, "slots": 1, "before_found": 1, "after_found": 0, "lost": 1, "gained": 0})
+        self.assertEqual(strata["correct_to_correct"], {"questions": 1, "slots": 2, "before_found": 1, "after_found": 1, "lost": 1, "gained": 1})
+
     def test_rejects_duplicate_question_or_forged_aggregate(self):
         baseline = fixture(False)
         altered = copy.deepcopy(baseline)

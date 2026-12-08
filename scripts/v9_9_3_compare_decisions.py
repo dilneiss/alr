@@ -59,6 +59,7 @@ def compare(before: dict, after: dict, name: str = "regression", *, candidate_pa
     by_primitive: dict[str, Counter] = {}
     recovered, regressed = [], []
     changed_states: Counter = Counter()
+    evidence_by_transition: dict[str, dict] = {}
     for key in sorted(a0):
         left, right = a0[key], a1[key]
         if (left["primitive"] != right["primitive"]
@@ -68,6 +69,19 @@ def compare(before: dict, after: dict, name: str = "regression", *, candidate_pa
         transition = ("correct" if left["correct"] else "incorrect") + "_to_" + ("correct" if right["correct"] else "incorrect")
         outcomes[transition] += 1
         by_primitive.setdefault(left["primitive"], Counter())[transition] += 1
+        gold_evidence = set(d0[key]["decisive_evidence_ids"])
+        before_found = gold_evidence & set(d0[key]["cited_evidence_ids"])
+        after_found = gold_evidence & set(d1[key]["cited_evidence_ids"])
+        evidence = evidence_by_transition.setdefault(transition, {
+            "questions": 0, "slots": 0, "before_found": 0,
+            "after_found": 0, "lost": 0, "gained": 0,
+        })
+        evidence["questions"] += 1
+        evidence["slots"] += len(gold_evidence)
+        evidence["before_found"] += len(before_found)
+        evidence["after_found"] += len(after_found)
+        evidence["lost"] += len(before_found - after_found)
+        evidence["gained"] += len(after_found - before_found)
         if transition == "incorrect_to_correct":
             recovered.append(key)
         elif transition == "correct_to_incorrect":
@@ -93,6 +107,7 @@ def compare(before: dict, after: dict, name: str = "regression", *, candidate_pa
         "regressed_question_ids": regressed,
         "changed_noul_states": dict(changed_states),
         "decisive_evidence": {"before": {"found": found0, "slots": slots0}, "after": {"found": found1, "slots": slots1}},
+        "decisive_evidence_by_answer_transition": evidence_by_transition,
         "answer_correct": {"before": p0["correct_answers"], "after": p1["correct_answers"]},
     }
     if candidate_pair is not None:
