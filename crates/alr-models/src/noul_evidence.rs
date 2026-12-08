@@ -799,6 +799,7 @@ impl From<&BinaryClause<'_>> for BinaryLiteral {
 pub(crate) enum BinaryConstraintResult {
     Inconsistent,
     Undetermined,
+    BudgetExhausted,
     Entailed(bool),
 }
 
@@ -873,6 +874,20 @@ enum SatSearch {
     BudgetExhausted,
 }
 
+/// Remove repeated literals and tautological clauses before branching. A
+/// tautology is always satisfied; repeated copies of a literal are a single
+/// constraint, not independent alternatives. Keep empty clauses intact.
+fn normalize_indexed_cnf(clauses: &mut Vec<Vec<(usize, bool)>>) {
+    clauses.retain_mut(|clause| {
+        if clause.len() < 2 {
+            return true;
+        }
+        clause.sort_unstable();
+        clause.dedup();
+        !clause.windows(2).any(|pair| pair[0].0 == pair[1].0)
+    });
+}
+
 /// Deterministic DPLL with a shared search-node budget. Exhaustion is not
 /// evidence of unsatisfiability. Every recursive branch fixes a new variable.
 fn search_residual_cnf(
@@ -934,7 +949,7 @@ fn residual_cnf_constraint_result(
     mut budget: usize,
 ) -> BinaryConstraintResult {
     let mut indices = BTreeMap::new();
-    let clauses: Vec<Vec<_>> = residual
+    let mut clauses: Vec<Vec<_>> = residual
         .iter()
         .map(|clause| {
             clause
@@ -947,18 +962,20 @@ fn residual_cnf_constraint_result(
                 .collect()
         })
         .collect();
+    normalize_indexed_cnf(&mut clauses);
     let assignment = vec![None; indices.len()];
     if let Some(value) = known.get(&claim.scope) {
         return match search_residual_cnf(&clauses, assignment, &mut budget) {
             SatSearch::Satisfiable => BinaryConstraintResult::Entailed(*value == claim.value),
             SatSearch::Unsatisfiable => BinaryConstraintResult::Inconsistent,
-            SatSearch::BudgetExhausted => BinaryConstraintResult::Undetermined,
+            SatSearch::BudgetExhausted => BinaryConstraintResult::BudgetExhausted,
         };
     }
     let Some(&index) = indices.get(&claim.scope) else {
         return match search_residual_cnf(&clauses, assignment, &mut budget) {
             SatSearch::Unsatisfiable => BinaryConstraintResult::Inconsistent,
-            _ => BinaryConstraintResult::Undetermined,
+            SatSearch::Satisfiable => BinaryConstraintResult::Undetermined,
+            SatSearch::BudgetExhausted => BinaryConstraintResult::BudgetExhausted,
         };
     };
     let mut positive = assignment.clone();
@@ -968,6 +985,9 @@ fn residual_cnf_constraint_result(
     let positive = search_residual_cnf(&clauses, positive, &mut budget);
     let negative = search_residual_cnf(&clauses, negative, &mut budget);
     match (positive, negative) {
+        (SatSearch::BudgetExhausted, _) | (_, SatSearch::BudgetExhausted) => {
+            BinaryConstraintResult::BudgetExhausted
+        }
         (SatSearch::Satisfiable, SatSearch::Unsatisfiable) => {
             BinaryConstraintResult::Entailed(true)
         }
@@ -1350,7 +1370,7 @@ fn grouped_binary_cnf(
 
 fn search_binary_formula(clauses: &[Vec<BinaryLiteral>], budget: &mut usize) -> SatSearch {
     let mut indices = BTreeMap::new();
-    let indexed: Vec<Vec<_>> = clauses
+    let mut indexed: Vec<Vec<_>> = clauses
         .iter()
         .map(|clause| {
             clause
@@ -1366,6 +1386,7 @@ fn search_binary_formula(clauses: &[Vec<BinaryLiteral>], budget: &mut usize) -> 
     if indices.len() > 256 {
         return SatSearch::BudgetExhausted;
     }
+    normalize_indexed_cnf(&mut indexed);
     search_residual_cnf(&indexed, vec![None; indices.len()], budget)
 }
 
@@ -1553,14 +1574,22 @@ pub(crate) fn compound_binary_records_result(
     records: &[&str],
     claim: &str,
 ) -> Option<BinaryConstraintResult> {
+    compound_binary_records_with_budget(records, claim, 8192)
+}
+
+fn compound_binary_records_with_budget(
+    records: &[&str],
+    claim: &str,
+    mut budget: usize,
+) -> Option<BinaryConstraintResult> {
     let (query, formulas) = parse_binary_records(records, claim)?;
     let mut clauses = Vec::new();
     for formula in &formulas {
         let Some(compiled) = grouped_binary_cnf(formula, false) else {
-            return Some(BinaryConstraintResult::Undetermined);
+            return Some(BinaryConstraintResult::BudgetExhausted);
         };
         if clauses.len() + compiled.len() > 1024 {
-            return Some(BinaryConstraintResult::Undetermined);
+            return Some(BinaryConstraintResult::BudgetExhausted);
         }
         clauses.extend(compiled);
     }
@@ -1569,14 +1598,16 @@ pub(crate) fn compound_binary_records_result(
         grouped_binary_cnf(&query, false),
         grouped_binary_cnf(&query, true),
     ) else {
-        return Some(BinaryConstraintResult::Undetermined);
+        return Some(BinaryConstraintResult::BudgetExhausted);
     };
     positive.extend(yes_cnf);
     clauses.extend(no_cnf);
-    let mut budget = 8192;
     let yes = search_binary_formula(&positive, &mut budget);
     let no = search_binary_formula(&clauses, &mut budget);
     Some(match (yes, no) {
+        (SatSearch::BudgetExhausted, _) | (_, SatSearch::BudgetExhausted) => {
+            BinaryConstraintResult::BudgetExhausted
+        }
         (SatSearch::Satisfiable, SatSearch::Unsatisfiable) => {
             BinaryConstraintResult::Entailed(true)
         }
@@ -2069,7 +2100,9 @@ pub(crate) fn binary_disjunction_elimination(state: &str, claim: &str) -> Option
     };
     match result {
         BinaryConstraintResult::Entailed(value) => Some(value),
-        BinaryConstraintResult::Inconsistent | BinaryConstraintResult::Undetermined => None,
+        BinaryConstraintResult::Inconsistent
+        | BinaryConstraintResult::Undetermined
+        | BinaryConstraintResult::BudgetExhausted => None,
     }
 }
 
@@ -2977,6 +3010,9 @@ fn analyze_for_purpose(state: &str, proposition: &str, criterion_context: bool) 
                 }
                 BinaryConstraintResult::Undetermined => {
                     ("neutral", false, "compound_binary_undetermined")
+                }
+                BinaryConstraintResult::BudgetExhausted => {
+                    ("neutral", false, "compound_binary_budget_exhausted")
                 }
             };
             let mut item = EvidenceItem::new(state, role);
@@ -4062,6 +4098,100 @@ mod tests {
     }
 
     #[test]
+    fn indexed_cnf_normalization_preserves_every_two_variable_truth_table() {
+        let literals = [(0, false), (0, true), (1, false), (1, true)];
+        // Include duplicate literals, tautologies and the empty clause.
+        let mut inventory = vec![vec![]];
+        for &a in &literals {
+            inventory.push(vec![a]);
+            for &b in &literals {
+                inventory.push(vec![a, b]);
+                for &c in &literals {
+                    inventory.push(vec![a, b, c]);
+                }
+            }
+        }
+        let evaluate = |clauses: &[Vec<(usize, bool)>], model: usize| {
+            clauses.iter().all(|clause| {
+                clause
+                    .iter()
+                    .any(|&(index, value)| ((model & (1 << index)) != 0) == value)
+            })
+        };
+        for first in &inventory {
+            for second in &inventory {
+                let original = vec![first.clone(), second.clone()];
+                let mut normalized = original.clone();
+                normalize_indexed_cnf(&mut normalized);
+                for model in 0..4 {
+                    assert_eq!(
+                        evaluate(&original, model),
+                        evaluate(&normalized, model),
+                        "{original:?}, model={model}"
+                    );
+                }
+                let expected = if (0..4).any(|model| evaluate(&original, model)) {
+                    SatSearch::Satisfiable
+                } else {
+                    SatSearch::Unsatisfiable
+                };
+                assert_eq!(
+                    search_residual_cnf(&normalized, vec![None; 2], &mut 32),
+                    expected,
+                    "{original:?}"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn redundant_cnf_literals_do_not_consume_branch_budget() {
+        let raw = vec![vec![(0, true), (0, false)], vec![(1, true), (1, true)]];
+        assert_eq!(
+            search_residual_cnf(&raw, vec![None; 2], &mut 1),
+            SatSearch::BudgetExhausted
+        );
+        let mut normalized = raw;
+        normalize_indexed_cnf(&mut normalized);
+        assert_eq!(normalized, vec![vec![(1, true)]]);
+        assert_eq!(
+            search_residual_cnf(&normalized, vec![None; 2], &mut 1),
+            SatSearch::Satisfiable
+        );
+        normalized.push(vec![]);
+        normalize_indexed_cnf(&mut normalized);
+        assert_eq!(
+            search_residual_cnf(&normalized, vec![None; 2], &mut 1),
+            SatSearch::Unsatisfiable
+        );
+    }
+
+    #[test]
+    fn symbolic_budget_exhaustion_is_not_logical_indeterminacy() {
+        let records = [
+            "The card 101 is active or valid.",
+            "The card 101 is invalid.",
+        ];
+        let claim = "The card 101 is active";
+        assert_eq!(
+            compound_binary_records_with_budget(&records, claim, 0),
+            Some(BinaryConstraintResult::BudgetExhausted)
+        );
+        assert_eq!(
+            compound_binary_records_result(&records, claim),
+            Some(BinaryConstraintResult::Entailed(true))
+        );
+        let ambiguous = [
+            "The card 101 is active or valid.",
+            "The terminal 202 is online.",
+        ];
+        assert_eq!(
+            compound_binary_records_result(&ambiguous, claim),
+            Some(BinaryConstraintResult::Undetermined)
+        );
+    }
+
+    #[test]
     fn partial_binary_conflict_guard_preserves_whole_records_and_identity() {
         let fact = "The card 101 is active.";
         let alternative = "The card 101 is inactive or valid.";
@@ -4651,11 +4781,11 @@ mod tests {
         };
         assert_eq!(
             residual_cnf_constraint_result(&all_clauses, &BTreeMap::new(), &claim, 0),
-            BinaryConstraintResult::Undetermined
+            BinaryConstraintResult::BudgetExhausted
         );
         assert_eq!(
             residual_cnf_constraint_result(&all_clauses, &BTreeMap::new(), &claim, 1),
-            BinaryConstraintResult::Undetermined
+            BinaryConstraintResult::BudgetExhausted
         );
         let known = BTreeMap::from([(claim.scope.clone(), true)]);
         // The residual solver receives only clauses with unassigned scopes.
@@ -4671,7 +4801,7 @@ mod tests {
         ]];
         assert_eq!(
             residual_cnf_constraint_result(&other, &known, &claim, 0),
-            BinaryConstraintResult::Undetermined
+            BinaryConstraintResult::BudgetExhausted
         );
         assert_eq!(
             residual_cnf_constraint_result(&other, &known, &claim, 8192),

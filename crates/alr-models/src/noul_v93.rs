@@ -2110,6 +2110,9 @@ fn evaluate_noul_with_role_scope(
                 BinaryConstraintResult::Undetermined => {
                     ([0.0, 0.0, 1.0], true, "compound_binary_undetermined")
                 }
+                BinaryConstraintResult::BudgetExhausted => {
+                    ([0.0, 0.0, 1.0], true, "compound_binary_budget_exhausted")
+                }
             })
             .or_else(|| {
                 if crate::noul_evidence::partial_binary_inconsistency(records, proposition) {
@@ -2238,7 +2241,11 @@ fn evaluate_noul_with_role_scope(
         };
         detect_role_swap(&inner, &prop_decl)
     };
-    let has_reverse_context = clauses.iter().any(reverse_context);
+    // Role-direction extraction is deterministic for the original clause and
+    // proposition. Reuse the exact result across the quantitative and voting
+    // passes, without substituting pronoun-resolved text or changing scope.
+    let reverse_contexts: Vec<bool> = clauses.iter().map(reverse_context).collect();
+    let has_reverse_context = reverse_contexts.iter().any(|&reversed| reversed);
 
     // Preserve the legacy single-event role-swap contract, but when the state
     // explicitly addresses the queried direction, an additional reverse action
@@ -2295,7 +2302,7 @@ fn evaluate_noul_with_role_scope(
             !c.superseded
                 && !time_blocked[*idx]
                 && !unresolved_pronouns[*idx]
-                && !reverse_context(c)
+                && !reverse_contexts[*idx]
                 && !matches!(
                     c.source,
                     EvidenceSourceTag::Hedged | EvidenceSourceTag::ConditionalHypothetical
@@ -2407,7 +2414,7 @@ fn evaluate_noul_with_role_scope(
             || (open_world
                 && crate::noul_evidence::binary_state_scope_matches(&inner_text, &prop_decl)
                     == Some(false))
-            || reverse_context(cl)
+            || reverse_contexts[idx]
             || direct_frame.as_ref().is_some_and(|claim| {
                 simple_role_frame(&inner_text).is_some_and(|fact| {
                     fact.rel_stem == claim.rel_stem
@@ -2997,6 +3004,11 @@ mod tests {
     #[test]
     fn unsupported_context_does_not_turn_grouped_alternatives_into_facts() {
         for (formula, claim) in [
+            ("The card 101 is active or valid.", "The card 101 is active"),
+            (
+                "O cartão 101 está ativo ou válido.",
+                "O cartão 101 está ativo",
+            ),
             (
                 "(The card 101 is active and valid) or (The terminal 202 is active).",
                 "The card 101 is active",

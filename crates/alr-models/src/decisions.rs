@@ -3609,6 +3609,9 @@ fn evaluate_noul_question(
     // omit active premises through ranking, or combine subject bindings.
     let temporal_records: Vec<_> = top_ev.iter().map(|(p, _)| &p.item).collect();
     let temporal_scope = joint_temporal_scope(&temporal_records, req.reference_time.as_deref());
+    // Reuse the exact uncalibrated, model-free outcome in the fallback path
+    // when that path would otherwise execute the identical evaluation.
+    let mut reusable_joint = None;
     if let Some(temporal_scope) = temporal_scope.filter(|_| {
         replacement_selection_agrees(req, &shared.report)
             && (2..=10).contains(&top_ev.len())
@@ -3682,11 +3685,13 @@ fn evaluate_noul_question(
             "compound_binary_inconsistent"
                 | "grouped_binary_scope_unverified"
                 | "partial_binary_inconsistency"
+                | "compound_binary_budget_exhausted"
         ) {
             // A bounded primary inconsistency result without a verified
             // diagnostic must not fall through to a decisive individual vote.
             let grouped = joint.reason == "grouped_binary_scope_unverified";
             let partial = joint.reason == "partial_binary_inconsistency";
+            let exhausted = joint.reason == "compound_binary_budget_exhausted";
             return Ok(DecisionAnswer {
                 question_id: qid.to_string(),
                 question_type: "noul".to_string(),
@@ -3702,9 +3707,9 @@ fn evaluate_noul_question(
                 contradicting_citations: Vec::new(),
                 joint_proof: None,
                 joint_conflict: None,
-                reasoning: if grouped { "Grouped Boolean scope could not be verified; UNKNOWN preserved" } else if partial { "A parsed subset is inconsistent; remaining records are unverified; UNKNOWN preserved" } else { "Potential joint inconsistency could not be independently certified; UNKNOWN preserved" }.to_string(),
-                decision_strategy: if grouped { "grouped_binary_scope_guard" } else if partial { "partial_binary_inconsistency_guard" } else { "cross_record_binary_conflict" }.to_string(),
-                refusal_reason: Some(if grouped { "grouped_binary_scope_unverified" } else if partial { "partial_binary_inconsistency" } else { "joint_conflict_verification_failed" }.to_string()),
+                reasoning: if exhausted { "Symbolic solver capacity exhausted; consistency not verified; UNKNOWN preserved" } else if grouped { "Grouped Boolean scope could not be verified; UNKNOWN preserved" } else if partial { "A parsed subset is inconsistent; remaining records are unverified; UNKNOWN preserved" } else { "Potential joint inconsistency could not be independently certified; UNKNOWN preserved" }.to_string(),
+                decision_strategy: if exhausted { "compound_binary_budget_guard" } else if grouped { "grouped_binary_scope_guard" } else if partial { "partial_binary_inconsistency_guard" } else { "cross_record_binary_conflict" }.to_string(),
+                refusal_reason: Some(if exhausted { "compound_binary_budget_exhausted" } else if grouped { "grouped_binary_scope_unverified" } else if partial { "partial_binary_inconsistency" } else { "joint_conflict_verification_failed" }.to_string()),
                 order_invariant: None,
                 id_invariant: None,
                 action_authorized: false,
@@ -3752,6 +3757,9 @@ fn evaluate_noul_question(
             });
             }
         }
+        if model_opt.is_none() && cal_prof.is_none() {
+            reusable_joint = Some(joint);
+        }
     }
 
     let (final_state, final_conf, reason_str, joint_probs) = if !addressed {
@@ -3772,17 +3780,19 @@ fn evaluate_noul_question(
             BTreeMap::new(),
         )
     } else {
-        let records = top_ev
-            .iter()
-            .map(|(p, _)| p.clean_excerpt.as_str())
-            .collect::<Vec<_>>();
-        let joint = evaluate_noul_open_world_records_scoped(
-            &records,
-            &prop,
-            model_opt,
-            cal_prof.as_ref(),
-            Some(&eval_epoch),
-        );
+        let joint = reusable_joint.unwrap_or_else(|| {
+            let records = top_ev
+                .iter()
+                .map(|(p, _)| p.clean_excerpt.as_str())
+                .collect::<Vec<_>>();
+            evaluate_noul_open_world_records_scoped(
+                &records,
+                &prop,
+                model_opt,
+                cal_prof.as_ref(),
+                Some(&eval_epoch),
+            )
+        });
         // This branch contains exactly one attributed polarity. A joint model
         // result may be diluted by background records, but it cannot invent
         // an opposing record or an unresolved conflict. Keep the exact
@@ -5766,6 +5776,53 @@ mod tests {
             ));
             let out = evaluate_decisions(&inconsistent, &DecisionsEvalContext::default()).unwrap();
             assert!(out.answers["q"].joint_proof.is_none() && out.answers["q"].answer.is_null());
+        }
+    }
+
+    #[test]
+    fn solver_capacity_exhaustion_cannot_recover_an_individual_vote() {
+        let claim = "The card 101 is active";
+        let wide = (200..205)
+            .map(|id| format!("((The card {id} is active and valid) and (The terminal {id} is active and valid))"))
+            .collect::<Vec<_>>()
+            .join(" or ");
+        for proposition in [claim, "The card 101 is inactive"] {
+            for reverse in [false, true] {
+                let mut evidence = vec![
+                    mk_ev("direct", claim, TrustTier::VerifiedInternal),
+                    mk_ev("wide", &wide, TrustTier::VerifiedInternal),
+                ];
+                if reverse {
+                    evidence.reverse();
+                }
+                let req: DecisionsRequest = serde_json::from_value(json!({"profile":"fast","reference_time":"2026-12-02T00:00:00Z","evidence":evidence,"questions":{"q":{"type":"noul","proposition":proposition}}})).unwrap();
+                let out = evaluate_decisions(&req, &DecisionsEvalContext::default()).unwrap();
+                let answer = &out.answers["q"];
+                assert_eq!(answer.state.as_deref(), Some("UNKNOWN"), "{answer:?}");
+                assert_eq!(
+                    answer.refusal_reason.as_deref(),
+                    Some("compound_binary_budget_exhausted"),
+                    "{answer:?}"
+                );
+                assert!(
+                    answer.answer.is_null()
+                        && answer.probabilities.is_empty()
+                        && answer.joint_proof.is_none()
+                        && answer.joint_conflict.is_none()
+                        && !answer.action_authorized
+                );
+                let mut control = req.clone();
+                control.evidence.retain(|item| item.id == "direct");
+                let out = evaluate_decisions(&control, &DecisionsEvalContext::default()).unwrap();
+                assert_eq!(
+                    out.answers["q"].state.as_deref(),
+                    Some(if proposition == claim {
+                        "TRUE"
+                    } else {
+                        "FALSE"
+                    })
+                );
+            }
         }
     }
 
