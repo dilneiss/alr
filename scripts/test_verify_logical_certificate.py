@@ -13,6 +13,7 @@ from verify_certificate_sources import load_json_bytes, load_source_request
 from verify_certificate_time import parse_instant, verify_temporal_scope
 from verify_certificate_history import verify_history
 from certificate_request_signature import DOMAIN, sign_request, verify_request_signature
+from certificate_evidence_signature import SCOPE_FIELDS, record_message, sign_evidence, verify_evidence_attestations
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric import ed25519, ec
 
@@ -403,6 +404,99 @@ class PortableCertificateTests(unittest.TestCase):
         ]:
             with self.subTest(length=len(sig), key_length=len(key)), self.assertRaises(ValueError):
                 verify_request_signature(request_bytes, sig, key)
+
+    @staticmethod
+    def signed_evidence(request):
+        bundle = {"format": "alr_evidence_ed25519_v1", "signatures": {}}
+        registry = {"format": "alr_evidence_trust_v1", "keys": {}}
+        secrets = {}
+        for record in request["evidence"]:
+            key = ed25519.Ed25519PrivateKey.generate()
+            private_pem = key.private_bytes(serialization.Encoding.PEM, serialization.PrivateFormat.PKCS8, serialization.NoEncryption())
+            entry = sign_evidence(record, private_pem)
+            fingerprint = entry["key_sha256"]
+            bundle["signatures"][record["id"]] = entry
+            registry["keys"][fingerprint] = {"public_key_hex": key.public_key().public_bytes_raw().hex(), "scopes": [{field: record[field] for field in SCOPE_FIELDS}]}
+            secrets[record["id"]] = private_pem
+        return bundle, registry, secrets
+
+    def test_individual_evidence_signatures_and_scope(self):
+        request = self.original_request(4)
+        bundle, registry, secrets = self.signed_evidence(request)
+        self.assertEqual(verify_evidence_attestations(request, bundle, registry)["verified_evidence_signature_count"], 2)
+        reversed_request = copy.deepcopy(request)
+        reversed_request["evidence"].reverse()
+        self.assertEqual(verify_evidence_attestations(reversed_request, bundle, registry), verify_evidence_attestations(request, bundle, registry))
+        self.assertEqual(record_message(request["evidence"][0]), record_message(dict(reversed(list(request["evidence"][0].items())))))
+        for variant in range(15):
+            changed, signatures, trust = copy.deepcopy(request), copy.deepcopy(bundle), copy.deepcopy(registry)
+            record = changed["evidence"][0]
+            entry = signatures["signatures"]["r0"]
+            fingerprint = entry["key_sha256"]
+            if variant == 0:
+                record["excerpt"] = "O cartão 101 está ativo."
+                record["sha256"] = hashlib.sha256(record["excerpt"].encode()).hexdigest()
+            elif variant in (1, 2, 3, 4):
+                field, value = [("uri", "https://foreign.example"), ("subject_id", "foreign"), ("source_type", "email"), ("trust_tier", "trusted_external")][variant - 1]
+                record[field] = value
+                # A cryptographically valid signature cannot enlarge scope.
+                signatures["signatures"]["r0"] = sign_evidence(record, secrets["r0"])
+            elif variant == 5:
+                record["valid_until"] = "unix:1"
+            elif variant == 6:
+                record["supersedes"] = "r1"
+            elif variant == 7:
+                signatures["signatures"].pop("r0")
+            elif variant == 8:
+                signatures["signatures"]["extra"] = copy.deepcopy(entry)
+            elif variant == 9:
+                signatures["signatures"]["r0"] = signatures["signatures"]["r1"]
+            elif variant == 10:
+                trust["keys"].pop(fingerprint)
+            elif variant == 11:
+                trust["keys"][fingerprint]["public_key_hex"] = "00" * 32
+            elif variant == 12:
+                entry["signature_hex"] = sign_request(record_message(record), secrets["r0"]).hex()
+            elif variant == 13:
+                record["unknown"] = "unsupported"
+            else:
+                record["retrieved_at"] = None
+            with self.subTest(variant=variant), self.assertRaises(ValueError):
+                verify_evidence_attestations(changed, signatures, trust)
+
+    def test_signed_evidence_history_and_cli(self):
+        path = Path(__file__).resolve().parents[1] / "docs/decisions/replacement-certificate-fixtures.json"
+        for fixture in json.loads(path.read_text(encoding="utf-8")):
+            request = fixture["request"]
+            bundle, registry, secrets = self.signed_evidence(request)
+            self.assertEqual(verify_evidence_attestations(request, bundle, registry)["verified_evidence_signature_count"], len(request["evidence"]))
+            verify(fixture["answer"], fixture["proposition"], source_request=request)
+            omitted = copy.deepcopy(bundle)
+            omitted["signatures"].pop("old")
+            with self.assertRaisesRegex(ValueError, "coverage mismatch"):
+                verify_evidence_attestations(request, omitted, registry)
+            with tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                source, response, sigfile, trustfile = (root / name for name in ("request.json", "response.json", "signatures.json", "registry.json"))
+                source.write_text(json.dumps(request), encoding="utf-8")
+                response.write_text(json.dumps({"answers": {"q": fixture["answer"]}}), encoding="utf-8")
+                sigfile.write_text(json.dumps(bundle), encoding="utf-8")
+                trustfile.write_text(json.dumps(registry), encoding="utf-8")
+                base = [sys.executable, str(Path(__file__).with_name("verify_logical_certificate.py")), str(response), "--question", "q", "--proposition", fixture["proposition"], "--source-request", str(source)]
+                flags = ["--evidence-signatures", str(sigfile), "--evidence-trust-registry", str(trustfile)]
+                report = json.loads(subprocess.run(base + flags, capture_output=True, text=True, check=True).stdout)
+                self.assertTrue(report["verified_evidence_signatures"])
+                self.assertFalse(report["verified_request_signature"])
+                self.assertEqual(report["verified_evidence_signature_count"], len(request["evidence"]))
+                self.assertEqual(subprocess.run(base + flags[:2], capture_output=True).returncode, 1)
+                sigfile.write_text(json.dumps(omitted), encoding="utf-8")
+                self.assertEqual(subprocess.run(base + flags, capture_output=True).returncode, 1)
+                private, output = root / "test-private.pem", root / "single.json"
+                private.write_bytes(secrets["old"])
+                cmd = [sys.executable, str(Path(__file__).with_name("sign_certificate_evidence.py")), str(source), "--evidence-id", "old", "--private-key", str(private), "--signature-out", str(output)]
+                subprocess.run(cmd, capture_output=True, check=True)
+                self.assertEqual(json.loads(output.read_text(encoding="utf-8"))["signatures"], {"old": bundle["signatures"]["old"]})
+                self.assertEqual(subprocess.run(cmd, capture_output=True).returncode, 1)
 
     def test_signed_request_cli_end_to_end(self):
         script = Path(__file__).with_name("verify_logical_certificate.py")

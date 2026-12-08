@@ -16,6 +16,7 @@ import sys
 from verify_binary_language import verify_translation
 from verify_certificate_sources import load_json_bytes, load_source_request, verify_source_request
 from certificate_request_signature import verify_request_signature
+from certificate_evidence_signature import verify_evidence_attestations
 
 
 def require(condition, message):
@@ -141,6 +142,8 @@ def main():
     parser.add_argument("--source-request-sha256", help="Optional independently trusted SHA-256 of the exact original request file bytes")
     parser.add_argument("--source-request-signature", help="Raw detached 64-byte Ed25519 signature of the original request")
     parser.add_argument("--trusted-public-key", help="Independently trusted Ed25519 public key in PEM format (required with signature)")
+    parser.add_argument("--evidence-signatures", help="Detached JSON bundle of individual evidence signatures")
+    parser.add_argument("--evidence-trust-registry", help="Independently trusted JSON registry with exact signer scopes")
     args = parser.parse_args()
     try:
         if args.source_request_sha256 is not None and args.source_request is None:
@@ -148,6 +151,9 @@ def main():
         signed = args.source_request_signature is not None or args.trusted_public_key is not None
         if signed and not (args.source_request and args.source_request_signature and args.trusted_public_key):
             raise ValueError("signed request mode requires --source-request, --source-request-signature and --trusted-public-key")
+        attest = args.evidence_signatures is not None or args.evidence_trust_registry is not None
+        if attest and not (args.source_request and args.evidence_signatures and args.evidence_trust_registry):
+            raise ValueError("evidence signature mode requires --source-request, --evidence-signatures and --evidence-trust-registry")
         with open(args.file, "rb") as source:
             answer = load_json_bytes(source.read())
         if args.question is not None:
@@ -155,6 +161,7 @@ def main():
         original_request = None
         request_digest = None
         signer_key_sha256 = None
+        attestation_report = {"verified_evidence_signature_count": 0, "evidence_signer_key_sha256": []}
         if args.source_request is not None:
             with open(args.source_request, "rb") as source:
                 raw_request = source.read()
@@ -167,11 +174,14 @@ def main():
                 signer_key_sha256 = verify_request_signature(raw_request, signature, public_key)
             original_request, request_digest = load_source_request(raw_request, args.source_request_sha256)
             require(isinstance(original_request, dict), "invalid original request")
+        if attest:
+            with open(args.evidence_signatures, "rb") as bundle_file, open(args.evidence_trust_registry, "rb") as registry_file:
+                attestation_report = verify_evidence_attestations(original_request, load_json_bytes(bundle_file.read()), load_json_bytes(registry_file.read()))
         counts = verify(answer, args.proposition, strict_language=args.strict_language, source_request=original_request, expected_question=args.question)
     except (OSError, ValueError, TypeError, KeyError, IndexError, RecursionError) as error:
         print(f"INVALID: {error}", file=sys.stderr)
         return 1
-    print(json.dumps({"verified_formal_consequence": True, "verified_language_translation": args.strict_language or original_request is not None, "verified_submitted_source_set": original_request is not None, "verified_declared_temporal_scope": original_request is not None, "verified_replacement_history": original_request is not None, "verified_pinned_request_digest": args.source_request_sha256 is not None, "verified_request_signature": signer_key_sha256 is not None, "signer_key_sha256": signer_key_sha256, "source_request_sha256": request_digest, **counts}))
+    print(json.dumps({"verified_formal_consequence": True, "verified_language_translation": args.strict_language or original_request is not None, "verified_submitted_source_set": original_request is not None, "verified_declared_temporal_scope": original_request is not None, "verified_replacement_history": original_request is not None, "verified_pinned_request_digest": args.source_request_sha256 is not None, "verified_request_signature": signer_key_sha256 is not None, "signer_key_sha256": signer_key_sha256, "source_request_sha256": request_digest, "verified_evidence_signatures": attest, **attestation_report, **counts}))
     return 0
 
 
