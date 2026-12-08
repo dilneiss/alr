@@ -3,7 +3,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'scripts'))
-from v9_9_3_retention_data import retention_indices,paired_retention,correct_teacher_positions,retention_groups,sample_grouped_retention
+from v9_9_3_retention_data import retention_indices,paired_retention,correct_teacher_positions,retention_groups,sample_grouped_retention,hard_example_weights
 import numpy as np
 from v9_9_3_relation_training_data import fingerprint
 
@@ -17,6 +17,16 @@ def corpus(train,held):
 
 
 class RetentionTests(unittest.TestCase):
+    def test_hard_example_weights_are_bounded_and_aligned(self):
+        self.assertEqual(hard_example_weights([0, 1, 1], [0, 2, 1], 4), [1.0, 4.0, 1.0])
+        self.assertEqual(hard_example_weights([0], [2], 1), [1.0])
+        for weight in (0, 17, float('nan'), float('inf')):
+            with self.assertRaises(ValueError):
+                hard_example_weights([0], [1], weight)
+        for predictions, labels in (([], []), ([0], [0, 1]), ([3], [1])):
+            with self.assertRaises(ValueError):
+                hard_example_weights(predictions, labels, 4)
+
     def test_grouped_retention_is_balanced_and_reproducible(self):
         rows = [dict(kind='common' if i < 12 else 'rare', language='en', label=0) for i in range(16)]
         groups = retention_groups(rows, list(range(16)))

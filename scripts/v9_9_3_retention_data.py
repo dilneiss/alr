@@ -4,6 +4,8 @@ Only rows already in the new training split may be replayed. Neither old nor
 new holdout texts are eligible. This is a development-only constraint, not
 independent qualification.
 """
+import math
+
 from v9_9_3_build_mixed_relations import key
 from v9_9_3_relation_training_data import fingerprint
 
@@ -62,6 +64,17 @@ def correct_teacher_positions(indices, predictions, labels):
     if not selected:
         raise ValueError('No correct teacher targets')
     return selected
+
+
+def hard_example_weights(predictions, labels, weight):
+    """Fixed supervised weights from initial predictions on training rows only."""
+    if not math.isfinite(weight) or not 1 <= weight <= 16:
+        raise ValueError('Hard-example weight must be finite and in [1, 16]')
+    if not labels or len(predictions) != len(labels):
+        raise ValueError('Incomplete training prediction inventory')
+    if any(x not in (0, 1, 2) for x in list(predictions) + list(labels)):
+        raise ValueError('Invalid relation label')
+    return [1.0 if pred == gold else float(weight) for pred, gold in zip(predictions, labels)]
 
 
 def retention_groups(rows, retained):
