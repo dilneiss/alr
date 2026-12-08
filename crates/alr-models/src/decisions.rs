@@ -5767,6 +5767,42 @@ mod tests {
     }
 
     #[test]
+    fn natural_group_negation_produces_verifiable_joint_conclusions() {
+        for (premise, factual, claim) in [
+            (
+                "It is not true that (The card 101 is active and valid).",
+                "The card 101 is valid.",
+                "The card 101 is inactive",
+            ),
+            (
+                "Não é verdade que (O cartão 101 está ativo e válido).",
+                "O cartão 101 está válido.",
+                "O cartão 101 está inativo",
+            ),
+        ] {
+            for records in [[premise, factual], [factual, premise]] {
+                let evidence: Vec<_> = records
+                    .iter()
+                    .enumerate()
+                    .map(|(i, text)| mk_ev(&format!("r{i}"), text, TrustTier::VerifiedInternal))
+                    .collect();
+                let req: DecisionsRequest = serde_json::from_value(json!({"profile":"fast","reference_time":"2026-12-02T00:00:00Z","evidence":evidence,"questions":{"q":{"type":"noul","proposition":claim}}})).unwrap();
+                let out = evaluate_decisions(&req, &DecisionsEvalContext::default()).unwrap();
+                let answer = &out.answers["q"];
+                assert_eq!(
+                    answer.state.as_deref(),
+                    Some("TRUE"),
+                    "{records:?}: {answer:?}"
+                );
+                let proof = answer.joint_proof.as_ref().expect("joint proof");
+                assert!(proof.verifies_conclusion(claim));
+                assert!(proof.logical_certificate.is_some());
+                assert!(!answer.action_authorized);
+            }
+        }
+    }
+
+    #[test]
     fn mixed_grouped_records_preserve_unknown_without_fabricated_votes() {
         let claim = "The card 101 is active";
         let grouped = "(The card 101 is inactive and valid) or (The terminal 202 is active).";

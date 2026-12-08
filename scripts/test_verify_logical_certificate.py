@@ -131,6 +131,25 @@ class PortableCertificateTests(unittest.TestCase):
             with self.subTest(text=text), self.assertRaises(ValueError):
                 parse(text)
 
+    def test_explicit_natural_group_negation(self):
+        for prefix, atom_a, atom_b in [
+            ("It is not true that", "The card 101 is active", "The card 101 is valid"),
+            ("Não é verdade que", "O cartão 101 está ativo", "O cartão 101 está válido"),
+        ]:
+            for connector, operator in [("and", "and"), ("or", "or")] if prefix.startswith("It") else [("e", "and"), ("ou", "or")]:
+                formula = f"{prefix} ({atom_a} {connector} {atom_b})"
+                self.assertEqual(parse(formula), parse(atom_a) + parse(atom_b) + [operator, "not"])
+                self.assertEqual(parse(f"{prefix} ({formula})"), parse(formula) + ["not"])
+                with self.assertRaises(ValueError):
+                    parse(f"{prefix} ({atom_a}) {connector} ({atom_b})")
+            with self.assertRaises(ValueError):
+                parse(f"{prefix} ({atom_a}")
+        atoms = [{"subject": ["card", "101"], "positive": "active", "negative": "inactive"}, {"subject": ["card", "101"], "positive": "valid", "negative": "invalid"}]
+        formulas = {"atoms": atoms, "query": [-1], "records": [[1, 2, "and", "not"], [2]]}
+        verify_translation(formulas, "The card 101 is inactive", ["It is not true that (The card 101 is active and valid).", "The card 101 is valid."])
+        with self.assertRaisesRegex(ValueError, "independent translation record mismatch"):
+            verify_translation(formulas, "The card 101 is inactive", ["It is not true that (The card 101 is active or valid).", "The card 101 is valid."])
+
     def test_original_requests_bind_all_exports(self):
         for i, fixture in enumerate(self.fixtures):
             request = self.original_request(i)

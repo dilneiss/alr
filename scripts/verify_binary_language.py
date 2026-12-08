@@ -90,6 +90,25 @@ def parse(text, depth=0):
         reject()
     if outer:
         return parse(" ".join(words[1:-1]), depth + 1)
+    # A natural negation prefix binds exactly one complete explicit group.
+    # Reject trailing connectors instead of guessing where negation ends.
+    folded = [fold(word) for word in words]
+    for prefix in (["it", "is", "not", "true", "that"], ["nao", "e", "verdade", "que"]):
+        size = len(prefix)
+        if folded[:size] != prefix:
+            continue
+        rest = words[size:]
+        if len(rest) < 3 or rest[0] != "(" or rest[-1] != ")":
+            reject()
+        nesting = 0
+        for i, word in enumerate(rest):
+            if word == "(":
+                nesting += 1
+            elif word == ")":
+                nesting -= 1
+                if nesting == 0 and i != len(rest) - 1:
+                    reject()
+        return parse(" ".join(rest[1:-1]), depth + 1) + ["not"]
     if splits:
         connectors = {words[i] for i in splits}
         if len(connectors) != 1 or len(splits) > 7:

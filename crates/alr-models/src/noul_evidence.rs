@@ -1087,6 +1087,25 @@ fn grouped_binary_formula(text: &str, depth: usize) -> Option<GroupedBinaryFormu
     if let Some(inner) = outer_binary_group(text) {
         return grouped_binary_formula(inner, depth + 1);
     }
+    // The natural-language negation must govern exactly one explicit group.
+    // Do not guess its scope when a connector follows the closing parenthesis.
+    if let Some(open) = text.find('(') {
+        let prefix = tokens_of(&text[..open]);
+        if matches!(
+            prefix
+                .iter()
+                .map(String::as_str)
+                .collect::<Vec<_>>()
+                .as_slice(),
+            ["it", "is", "not", "true", "that"] | ["nao", "e", "verdade", "que"]
+        ) {
+            let inner = outer_binary_group(&text[open..])?;
+            return Some(GroupedBinaryFormula::Not(Box::new(grouped_binary_formula(
+                inner,
+                depth + 1,
+            )?)));
+        }
+    }
     let mut nesting = 0usize;
     let mut previous = 0;
     let mut splits = Vec::new();
@@ -3863,6 +3882,88 @@ mod tests {
             "The card 101 is open",
             false
         ));
+    }
+
+    #[test]
+    fn explicit_natural_group_negation_preserves_truth_conditions() {
+        for (negated, positive, disjunction) in [
+            (
+                "It is not true that (The card 101 is active or valid)",
+                "The card 101 is active",
+                true,
+            ),
+            (
+                "It is not true that (The card 101 is active and valid)",
+                "The card 101 is active",
+                false,
+            ),
+            (
+                "Não é verdade que (O cartão 101 está ativo ou válido)",
+                "O cartão 101 está ativo",
+                true,
+            ),
+            (
+                "Não é verdade que (O cartão 101 está ativo e válido)",
+                "O cartão 101 está ativo",
+                false,
+            ),
+        ] {
+            assert_eq!(
+                compound_binary_claim_result(negated, positive),
+                Some(if disjunction {
+                    BinaryConstraintResult::Entailed(false)
+                } else {
+                    BinaryConstraintResult::Undetermined
+                }),
+                "{negated}"
+            );
+        }
+        for (records, claim, expected) in [
+            (
+                vec![
+                    "It is not true that (The card 101 is active and valid)",
+                    "The card 101 is valid",
+                ],
+                "The card 101 is inactive",
+                BinaryConstraintResult::Entailed(true),
+            ),
+            (
+                vec![
+                    "Não é verdade que (O cartão 101 está ativo e válido)",
+                    "O cartão 101 está válido",
+                ],
+                "O cartão 101 está inativo",
+                BinaryConstraintResult::Entailed(true),
+            ),
+            (
+                vec!["The card 101 is active", "The card 101 is valid"],
+                "It is not true that (The card 101 is active and valid)",
+                BinaryConstraintResult::Entailed(false),
+            ),
+        ] {
+            let expected = Some(expected);
+            assert_eq!(compound_binary_records_result(&records, claim), expected);
+            let reversed: Vec<_> = records.iter().copied().rev().collect();
+            assert_eq!(compound_binary_records_result(&reversed, claim), expected);
+        }
+        for malformed in [
+            "It is not true that (The card 101 is active) or (The card 101 is valid)",
+            "Não é verdade que (O cartão 101 está ativo) ou (O cartão 101 está válido)",
+            "It is not true that (The card 101 is active",
+            "It is not true that ()",
+            "It is not true that (The card 101 might be active)",
+            "The manager says it is not true that (The card 101 is active)",
+        ] {
+            assert!(
+                grouped_binary_formula(malformed, 0).is_none(),
+                "{malformed}"
+            );
+            assert!(
+                grouped_binary_fallback_blocked(&[malformed], "The card 101 is active")
+                    || !malformed.contains("active"),
+                "{malformed}"
+            );
+        }
     }
 
     #[test]
