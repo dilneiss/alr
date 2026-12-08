@@ -134,6 +134,17 @@
               "consistency_context": { "type": "array", "maxItems": 8, "items": { "$ref": "#/$defs/evidence_citation" }, "description": "Records checked in the original consistent set but removed after proving the same conclusion without them. Together with premises, at most ten distinct records." }
             }
           },
+          "joint_conflict": {
+            "type": "object",
+            "description": "Verified jointly inconsistent records. Diagnostic only; the answer remains UNKNOWN and no query polarity is inferred.",
+            "required": ["method", "proposition", "conflicting_records"],
+            "properties": {
+              "method": { "const": "bounded_binary_conflict_v1" },
+              "proposition": { "type": "string", "minLength": 1 },
+              "conflicting_records": { "type": "array", "minItems": 1, "maxItems": 10, "items": { "$ref": "#/$defs/evidence_citation" } },
+              "checked_context": { "type": "array", "maxItems": 9, "items": { "$ref": "#/$defs/evidence_citation" } }
+            }
+          },
           "reasoning": { "type": "string" },
           "decision_strategy": { "type": "string" },
           "refusal_reason": { "type": ["string", "null"] },

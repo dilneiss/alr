@@ -520,6 +520,36 @@ impl JointEvidenceProof {
     }
 }
 
+/// A verified inconsistent subset, not evidence for either query polarity.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct JointConflictDiagnostic {
+    pub method: String,
+    pub proposition: String,
+    pub conflicting_records: Vec<EvidenceCitation>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub checked_context: Vec<EvidenceCitation>,
+}
+
+impl JointConflictDiagnostic {
+    pub fn verifies_inconsistency(&self, expected_proposition: &str) -> bool {
+        if self.method != "bounded_binary_conflict_v1"
+            || self.proposition != expected_proposition.trim()
+            || self.conflicting_records.is_empty()
+            || !(2..=10).contains(&(self.conflicting_records.len() + self.checked_context.len()))
+        {
+            return false;
+        }
+        let records: Vec<_> = self
+            .conflicting_records
+            .iter()
+            .chain(&self.checked_context)
+            .map(|p| p.matched_excerpt.as_str())
+            .collect();
+        let indices: Vec<_> = (0..self.conflicting_records.len()).collect();
+        crate::noul_evidence::verify_binary_conflict_subset(&records, &self.proposition, &indices)
+    }
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct EvidenceItemAudit {
     pub id: String,
@@ -583,6 +613,8 @@ pub struct DecisionAnswer {
     pub contradicting_citations: Vec<EvidenceCitation>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub joint_proof: Option<JointEvidenceProof>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub joint_conflict: Option<JointConflictDiagnostic>,
     pub reasoning: String,
     /// Specialist that produced this decision, not merely a loaded model.
     #[serde(default, skip_serializing_if = "String::is_empty")]
@@ -597,6 +629,65 @@ pub struct DecisionAnswer {
 }
 
 impl DecisionAnswer {
+    /// A diagnostic must remain bound to the complete accepted source set
+    /// and cannot turn an abstention into an asserted Boolean answer.
+    pub fn enforce_joint_conflict_provenance(
+        &mut self,
+        question: Option<&DecisionQuestionSpec>,
+        accepted_ids: &BTreeSet<String>,
+        original_digests: &HashMap<String, String>,
+        clean_excerpts: &HashMap<String, String>,
+    ) {
+        let Some(diagnostic) = &self.joint_conflict else {
+            return;
+        };
+        let mut ids = BTreeSet::new();
+        let valid = self.status == DecisionResolutionStatus::Abstained
+            && self.answer.is_null()
+            && self.state.as_deref() == Some("UNKNOWN")
+            && !self.action_authorized
+            && self.probabilities.is_empty()
+            && self.calibrated_probability.is_none()
+            && self.joint_proof.is_none()
+            && self.citations.is_empty()
+            && self.contradicting_citations.is_empty()
+            && diagnostic
+                .conflicting_records
+                .iter()
+                .chain(&diagnostic.checked_context)
+                .all(|p| {
+                    ids.insert(p.evidence_id.as_str())
+                        && p.polarity == CitationPolarity::Contextual
+                        && original_digests.get(&p.evidence_id) == Some(&p.sha256)
+                        && clean_excerpts
+                            .get(&p.evidence_id)
+                            .is_some_and(|text| text.trim() == p.matched_excerpt)
+                })
+            && ids
+                .iter()
+                .copied()
+                .eq(accepted_ids.iter().map(String::as_str))
+            && question
+                .filter(|q| q.question_type == DecisionQuestionType::Noul)
+                .and_then(|q| extract_proposition(&self.question_id, q).ok())
+                .is_some_and(|claim| diagnostic.verifies_inconsistency(&claim));
+        if !valid {
+            self.joint_conflict = None;
+            self.joint_proof = None;
+            self.status = DecisionResolutionStatus::Abstained;
+            self.answer = Value::Null;
+            self.state = Some("UNKNOWN".to_string());
+            self.probabilities.clear();
+            self.confidence = 0.0;
+            self.calibrated_probability = None;
+            self.calibration_status = "uncalibrated".to_string();
+            self.citations.clear();
+            self.contradicting_citations.clear();
+            self.reasoning = "joint conflict verification failed; UNKNOWN preserved".to_string();
+            self.refusal_reason = Some("joint_conflict_verification_failed".to_string());
+            self.action_authorized = false;
+        }
+    }
     /// Transport preprocessing may isolate injection or foreign-entity clauses.
     /// A proof bound to modified input must not survive as a resolved answer.
     /// Preserve complete premise excerpts instead of the usual preview span.
@@ -612,6 +703,7 @@ impl DecisionAnswer {
         };
         let mut ids = BTreeSet::new();
         let valid = self.status == DecisionResolutionStatus::Resolved
+            && self.joint_conflict.is_none()
             && !self.action_authorized
             && self.probabilities.is_empty()
             && self.calibrated_probability.is_none()
@@ -644,6 +736,7 @@ impl DecisionAnswer {
                 .is_some_and(|claim| proof.verifies_conclusion(&claim));
         if !valid {
             self.joint_proof = None;
+            self.joint_conflict = None;
             self.status = DecisionResolutionStatus::Abstained;
             self.answer = Value::Null;
             self.state = Some("UNKNOWN".to_string());
@@ -1988,6 +2081,7 @@ fn score_conflict_answer(
                 citations: supporting,
                 contradicting_citations: opposing,
                 joint_proof: None,
+                joint_conflict: None,
                 reasoning: reason.clone(),
                 decision_strategy: "score_structural_conflict_gate".to_string(),
                 refusal_reason: Some(reason),
@@ -2480,6 +2574,7 @@ fn evaluate_choice_question(
             citations: Vec::new(),
             contradicting_citations: Vec::new(),
             joint_proof: None,
+            joint_conflict: None,
             reasoning: reason.clone(),
             decision_strategy: "evidence_gate".to_string(),
             refusal_reason: Some(reason),
@@ -2670,6 +2765,7 @@ fn evaluate_choice_question(
         citations,
         contradicting_citations: Vec::new(),
         joint_proof: None,
+        joint_conflict: None,
         reasoning: match &chosen_label {
             Some(lbl) if !abstained => {
                 format!("selected `{lbl}` via {strategy} grounded in active evidence")
@@ -2710,6 +2806,7 @@ fn evaluate_noul_question(
             citations: Vec::new(),
             contradicting_citations: Vec::new(),
             joint_proof: None,
+            joint_conflict: None,
             reasoning: reason.clone(),
             decision_strategy: "evidence_gate".to_string(),
             refusal_reason: Some(reason),
@@ -2764,6 +2861,7 @@ fn evaluate_noul_question(
                 citations,
                 contradicting_citations: Vec::new(),
                 joint_proof: None,
+                joint_conflict: None,
                 reasoning: "Two distinct trusted documents for the same subject record identical scoped terms; no probability inferred".to_string(),
                 decision_strategy: "deterministic_document_agreement".to_string(),
                 refusal_reason: None,
@@ -2912,6 +3010,52 @@ fn evaluate_noul_question(
             cal_prof.as_ref(),
             Some(&eval_epoch),
         );
+        if joint.reason == "compound_binary_inconsistent"
+            && !joint.joint_conflict_records.is_empty()
+        {
+            let mut conflicting_records = Vec::new();
+            let mut checked_context = Vec::new();
+            for (i, (p, rel)) in top_ev.iter().enumerate() {
+                let mut citation = make_citation(p, *rel, CitationPolarity::Contextual);
+                citation.matched_excerpt = p.clean_excerpt.clone();
+                if joint.joint_conflict_records.contains(&i) {
+                    conflicting_records.push(citation);
+                } else {
+                    checked_context.push(citation);
+                }
+            }
+            let diagnostic = JointConflictDiagnostic {
+                method: "bounded_binary_conflict_v1".to_string(),
+                proposition: prop.clone(),
+                conflicting_records,
+                checked_context,
+            };
+            if diagnostic.verifies_inconsistency(&prop) {
+                return Ok(DecisionAnswer {
+                    question_id: qid.to_string(),
+                    question_type: "noul".to_string(),
+                    status: DecisionResolutionStatus::Abstained,
+                    answer: Value::Null,
+                    state: Some("UNKNOWN".to_string()),
+                    probabilities: BTreeMap::new(),
+                    confidence: 0.0,
+                    calibrated_probability: None,
+                    calibration_status: "uncalibrated".to_string(),
+                    score_details: None,
+                    citations: Vec::new(),
+                    contradicting_citations: Vec::new(),
+                    joint_proof: None,
+                    joint_conflict: Some(diagnostic),
+                    reasoning: "Verified inconsistent subset; no Boolean conclusion inferred"
+                        .to_string(),
+                    decision_strategy: "cross_record_binary_conflict".to_string(),
+                    refusal_reason: Some("joint_premises_inconsistent".to_string()),
+                    order_invariant: None,
+                    id_invariant: None,
+                    action_authorized: false,
+                });
+            }
+        }
         if joint.decided
             && joint.reason == "cross_record_binary_entailment"
             && matches!(
@@ -2937,6 +3081,7 @@ fn evaluate_noul_question(
                 confidence: joint.confidence, calibrated_probability: None, calibration_status: "uncalibrated".to_string(),
                 score_details: None, citations: Vec::new(), contradicting_citations: Vec::new(),
                 joint_proof: Some(proof),
+                joint_conflict: None,
                 reasoning: "Conclusion follows jointly from the listed premises; no individual citation or calibrated probability is asserted".to_string(),
                 decision_strategy: "cross_record_binary_entailment".to_string(), refusal_reason: None,
                 order_invariant: None, id_invariant: None, action_authorized: false,
@@ -3130,6 +3275,7 @@ fn evaluate_noul_question(
         citations,
         contradicting_citations: contradicting,
         joint_proof: None,
+        joint_conflict: None,
         reasoning: format!(
             "noul state={} ({})",
             noul_state_str(final_state),
@@ -3177,6 +3323,7 @@ fn evaluate_score_question(
             citations: Vec::new(),
             contradicting_citations: Vec::new(),
             joint_proof: None,
+            joint_conflict: None,
             reasoning: reason.clone(),
             decision_strategy: "evidence_gate".to_string(),
             refusal_reason: Some(reason),
@@ -3286,6 +3433,7 @@ fn evaluate_score_question(
             citations,
             contradicting_citations: Vec::new(),
             joint_proof: None,
+            joint_conflict: None,
             reasoning: out
                 .uncertainty_reason
                 .clone()
@@ -3402,6 +3550,7 @@ fn evaluate_score_question(
         citations,
         contradicting_citations: Vec::new(),
         joint_proof: None,
+        joint_conflict: None,
         reasoning: format!("{} (score={:.3})", out.reason, out.score),
         decision_strategy: score_strategy.to_string(),
         refusal_reason: out.uncertainty_reason,
@@ -4952,6 +5101,113 @@ mod tests {
             ));
             let out = evaluate_decisions(&inconsistent, &DecisionsEvalContext::default()).unwrap();
             assert!(out.answers["q"].joint_proof.is_none() && out.answers["q"].answer.is_null());
+        }
+    }
+
+    #[test]
+    fn joint_conflict_api_reports_only_verified_inconsistent_records() {
+        let claim = "The card 101 is open";
+        let records = [
+            ("a", "The card 101 is active or valid."),
+            ("b", "The card 101 is inactive."),
+            ("c", "The card 101 is invalid."),
+            ("d", "The terminal 202 is active."),
+        ];
+        for reverse in [false, true] {
+            let mut evidence: Vec<_> = records
+                .iter()
+                .map(|(id, text)| mk_ev(id, text, TrustTier::VerifiedInternal))
+                .collect();
+            if reverse {
+                evidence.reverse();
+            }
+            let req: DecisionsRequest = serde_json::from_value(json!({"profile":"fast","reference_time":"2026-12-02T00:00:00Z","evidence":evidence,"questions":{"q":{"type":"noul","proposition":claim}}})).unwrap();
+            let out = evaluate_decisions(&req, &DecisionsEvalContext::default()).unwrap();
+            let answer = &out.answers["q"];
+            assert_eq!(answer.state.as_deref(), Some("UNKNOWN"));
+            assert!(answer.answer.is_null() && answer.joint_proof.is_none());
+            assert!(
+                answer.citations.is_empty()
+                    && answer.contradicting_citations.is_empty()
+                    && answer.probabilities.is_empty()
+            );
+            assert!(!answer.action_authorized);
+            let wire = serde_json::to_value(answer).unwrap();
+            let diagnostic = &wire["joint_conflict"];
+            assert_eq!(diagnostic["proposition"], claim);
+            let ids = |key: &str| {
+                diagnostic[key]
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .map(|p| p["evidence_id"].as_str().unwrap())
+                    .collect::<BTreeSet<_>>()
+            };
+            assert_eq!(ids("conflicting_records"), BTreeSet::from(["a", "b", "c"]));
+            assert_eq!(ids("checked_context"), BTreeSet::from(["d"]));
+            let digests: HashMap<_, _> = records
+                .iter()
+                .map(|(id, source)| (id.to_string(), sha256_hex(source.as_bytes())))
+                .collect();
+            let excerpts: HashMap<_, _> = records
+                .iter()
+                .map(|(id, source)| (id.to_string(), source.to_string()))
+                .collect();
+            let accepted_ids = digests.keys().cloned().collect();
+            let mut verified = answer.clone();
+            verified.enforce_joint_conflict_provenance(
+                req.questions.get("q"),
+                &accepted_ids,
+                &digests,
+                &excerpts,
+            );
+            assert!(verified.joint_conflict.is_some());
+            for variant in 0..5 {
+                let mut forged = answer.clone();
+                let diagnostic = forged.joint_conflict.as_mut().unwrap();
+                match variant {
+                    0 => {
+                        std::mem::swap(
+                            &mut diagnostic.conflicting_records[0],
+                            &mut diagnostic.checked_context[0],
+                        );
+                    }
+                    1 => {
+                        diagnostic.checked_context.clear();
+                    }
+                    2 => diagnostic.proposition = "The card 101 is closed".to_string(),
+                    3 => diagnostic.conflicting_records[0].sha256 = "0".repeat(64),
+                    _ => {
+                        forged.answer = Value::Bool(false);
+                        forged.state = Some("FALSE".to_string());
+                    }
+                }
+                forged.enforce_joint_conflict_provenance(
+                    req.questions.get("q"),
+                    &accepted_ids,
+                    &digests,
+                    &excerpts,
+                );
+                assert!(
+                    forged.joint_conflict.is_none() && forged.answer.is_null(),
+                    "variant={variant}: {forged:?}"
+                );
+                assert_eq!(forged.state.as_deref(), Some("UNKNOWN"));
+            }
+            for variant in 0..3 {
+                let mut rejected = req.clone();
+                let b = rejected.evidence.iter_mut().find(|p| p.id == "b").unwrap();
+                match variant {
+                    0 => b.excerpt = "The card 102 is inactive.".to_string(),
+                    1 => b.excerpt = "The card 101 might be inactive.".to_string(),
+                    _ => b.valid_until = Some("2026-01-01T00:00:00Z".to_string()),
+                }
+                let out = evaluate_decisions(&rejected, &DecisionsEvalContext::default()).unwrap();
+                assert!(serde_json::to_value(&out.answers["q"])
+                    .unwrap()
+                    .get("joint_conflict")
+                    .is_none());
+            }
         }
     }
 

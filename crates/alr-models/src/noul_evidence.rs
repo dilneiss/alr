@@ -1581,6 +1581,57 @@ pub(crate) fn binary_conflict_record_indices(records: &[&str], claim: &str) -> V
     retained
 }
 
+/// Verify the exact claimed inconsistent subset against a fully parsed
+/// original record set. No query polarity is inferred from inconsistency.
+pub(crate) fn verify_binary_conflict_subset(
+    records: &[&str],
+    claim: &str,
+    indices: &[usize],
+) -> bool {
+    if !(2..=10).contains(&records.len())
+        || indices.is_empty()
+        || indices.iter().any(|&i| i >= records.len())
+    {
+        return false;
+    }
+    let selected: BTreeSet<_> = indices.iter().copied().collect();
+    if selected.len() != indices.len() {
+        return false;
+    }
+    let Some((query, formulas)) = parse_binary_records(records, claim) else {
+        return false;
+    };
+    let mut start = 0;
+    let mut subset = Vec::new();
+    for (i, record) in records.iter().enumerate() {
+        let count = record
+            .trim()
+            .trim_end_matches('.')
+            .split(['.', ';'])
+            .count();
+        let Some(part) = formulas.get(start..start + count) else {
+            return false;
+        };
+        if selected.contains(&i) {
+            subset.extend_from_slice(part);
+        }
+        start += count;
+    }
+    if start != formulas.len() {
+        return false;
+    }
+    let mut scopes = BTreeSet::new();
+    collect_binary_scopes(&query, &mut scopes);
+    for formula in &subset {
+        collect_binary_scopes(formula, &mut scopes);
+    }
+    if scopes.len() > 256 {
+        return false;
+    }
+    let scopes: Vec<_> = scopes.into_iter().collect();
+    enumerate_binary_models(&subset, &query, &scopes, &mut BTreeMap::new(), &mut 32768) == Some(0)
+}
+
 /// A bounded single-record proof of an atomic binary claim. Unit propagation
 /// and implication reachability prove consequences of explicit disjunctions. Reject
 /// conflicting observations or unsatisfied clauses rather than infer from an
