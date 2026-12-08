@@ -1230,6 +1230,7 @@ pub(crate) fn is_portuguese_clause(words: &[String], raw: &str) -> bool {
                 | "saldo"
                 | "entrega"
                 | "foi"
+                | "foram"
                 | "para"
                 | "pelo"
                 | "pela"

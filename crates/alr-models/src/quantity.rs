@@ -1825,6 +1825,7 @@ impl QuantitativeComparisonOutcome {
 pub(crate) fn explicit_count_mismatch(premise: &str, hypothesis: &str) -> bool {
     fn count(word: &str) -> Option<u8> {
         match word {
+            "nenhum" | "nenhuma" => Some(0),
             "single" | "one" | "unico" | "unica" => Some(1),
             "two" | "dois" | "duas" => Some(2),
             "three" | "tres" => Some(3),
@@ -1842,7 +1843,64 @@ pub(crate) fn explicit_count_mismatch(premise: &str, hypothesis: &str) -> bool {
             .split(|c: char| !c.is_alphanumeric() && c != '-')
             .filter(|word| !word.is_empty())
             .collect();
-        if words.iter().any(|word| {
+        let mut index = 0;
+        while words
+            .get(index)
+            .is_some_and(|w| matches!(*w, "a" | "an" | "the" | "o" | "um" | "uma"))
+        {
+            index += 1;
+        }
+        let marked_exact = words
+            .get(index)
+            .is_some_and(|w| matches!(*w, "exactly" | "only" | "exatamente" | "apenas"));
+        if marked_exact {
+            index += 1;
+        }
+        let marker = *words.get(index)?;
+        let value = count(marker)?;
+        let tail = &words[index + 1..];
+        // Recognize a bounded Portuguese past-passive frame before treating
+        // the contraction "no" (em + o) as a locative preposition.
+        let pt_aux = matches!(
+            marker,
+            "nenhum"
+                | "nenhuma"
+                | "unico"
+                | "unica"
+                | "dois"
+                | "duas"
+                | "tres"
+                | "quatro"
+                | "cinco"
+        )
+        .then(|| {
+            let i = tail.iter().position(|w| matches!(*w, "foi" | "foram"))?;
+            let part = *tail.get(i + 1)?;
+            let part = part.strip_suffix('s').unwrap_or(part);
+            ((1..=2).contains(&i)
+                && part.len() > 4
+                && part.chars().all(char::is_alphabetic)
+                && ["ado", "ada", "ido", "ida"]
+                    .iter()
+                    .any(|suffix| part.ends_with(suffix)))
+            .then_some(i)
+        })
+        .flatten();
+        if value == 0 && (pt_aux.is_none() || index != 0) {
+            return None;
+        }
+        if words.iter().enumerate().any(|(position, word)| {
+            if *word == "no"
+                && pt_aux.is_some_and(|i| position > index + i + 2)
+                && words
+                    .get(position + 1)
+                    .is_some_and(|next| next.chars().all(char::is_alphabetic))
+            {
+                return false;
+            }
+            if matches!(*word, "nenhum" | "nenhuma") && position != index {
+                return true;
+            }
             matches!(
                 *word,
                 "not"
@@ -1900,27 +1958,13 @@ pub(crate) fn explicit_count_mismatch(premise: &str, hypothesis: &str) -> bool {
         }) {
             return None;
         }
-        let mut index = 0;
-        while words
-            .get(index)
-            .is_some_and(|w| matches!(*w, "a" | "an" | "the" | "o" | "um" | "uma"))
-        {
-            index += 1;
-        }
-        let marked_exact = words
-            .get(index)
-            .is_some_and(|w| matches!(*w, "exactly" | "only" | "exatamente" | "apenas"));
-        if marked_exact {
-            index += 1;
-        }
-        let marker = *words.get(index)?;
-        let value = count(marker)?;
-        let exact = marked_exact || matches!(marker, "single" | "unico" | "unica");
-        let tail = &words[index + 1..];
-        // Two shared leading content words anchor the counted noun phrase.
+        let exact = marked_exact || value == 0 || matches!(marker, "single" | "unico" | "unica");
+        // Two shared leading content words anchor the generic counted phrase.
+        // A validated Portuguese passive has its own explicit predicate anchor.
         // Refuse units, another count, and underspecified bare quantities.
+        let anchor_len = pt_aux.unwrap_or(2);
         if tail.len() < 2
-            || tail[..2].iter().any(|w| {
+            || tail[..anchor_len].iter().any(|w| {
                 is_quant_stopword(w)
                     || w.len() < 3
                     || !w.chars().all(char::is_alphabetic)
@@ -1937,6 +1981,12 @@ pub(crate) fn explicit_count_mismatch(premise: &str, hypothesis: &str) -> bool {
             .iter()
             .enumerate()
             .map(|(index, w)| {
+                if pt_aux == Some(index) {
+                    return "foi".to_string();
+                }
+                if pt_aux.is_some_and(|i| index < i) && w.ends_with("ores") {
+                    return w.strip_suffix("es").unwrap_or(w).to_string();
+                }
                 // Past passive agreement changes with noun cardinality, not
                 // with event identity. Do not normalize other tense forms.
                 if matches!(*w, "was" | "were")
@@ -3079,6 +3129,38 @@ mod tests {
             "A single sealed package appears under shipment AB-17.",
             claim
         ));
+    }
+
+    #[test]
+    fn portuguese_zero_count_requires_same_passive_event_scope() {
+        for (claim, denial) in [
+            (
+                "Dois sensores foram instalados no painel QZ-82",
+                "Nenhum sensor foi instalado no painel QZ-82.",
+            ),
+            (
+                "Duas placas foram removidas na oficina QZ-82",
+                "Nenhuma placa foi removida na oficina QZ-82.",
+            ),
+        ] {
+            assert!(explicit_count_mismatch(denial, claim), "{denial} / {claim}");
+            assert_eq!(
+                crate::noul_evidence::analyze(denial, claim).outcome().0,
+                "negative"
+            );
+        }
+        let claim = "Dois sensores foram instalados no painel QZ-82";
+        for contextual in [
+            "Nenhum sensor foi instalado no painel QZ-83.",
+            "Nenhum sensor foi instalado no painel QZ-82 no lado esquerdo.",
+            "Nenhum sensor foi instalado no painel QZ-82?",
+            "Nenhum sensor foi instalado no painel QZ-82 ontem.",
+            "Nenhum sensor foi removido no painel QZ-82.",
+            "Nenhum sensor foi instalado no painel QZ-82 ou no QZ-83.",
+            "Nenhum sensor foi instalado no painel QZ-82. Dois sensores foram instalados no painel QZ-82.",
+        ] {
+            assert!(!explicit_count_mismatch(contextual, claim), "{contextual}");
+        }
     }
 
     #[test]
