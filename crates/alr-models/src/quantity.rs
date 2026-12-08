@@ -2568,6 +2568,34 @@ pub fn has_genuine_quantity_conflict(premise: &str) -> bool {
 
 /// Quantitative threshold alignment score between a text input and a rubric level description
 /// (returns `(matched_score, contradicted_penalty)` in `[0.0, 1.0]`).
+fn score_exact_base(q: &QuantityEvidence) -> Option<DecimalValue> {
+    // Maximum fractional precision added by the finite factors in to_base.
+    // Reject a conversion that could require rounding rather than comparing
+    // the rounded value as if it were an exact boundary.
+    let extra_scale = match q.unit_id {
+        UnitId::Ounce => 9,
+        UnitId::Pound => 5,
+        UnitId::Foot | UnitId::Inch => 4,
+        UnitId::Milligram
+        | UnitId::Millimeter
+        | UnitId::Mile
+        | UnitId::Millisecond
+        | UnitId::Kilobyte => 3,
+        UnitId::Centimeter | UnitId::CurrencyCents(_) => 2,
+        UnitId::Byte
+        | UnitId::Kibibyte
+        | UnitId::Mebibyte
+        | UnitId::Gibibyte
+        | UnitId::Tebibyte => 6,
+        UnitId::Fahrenheit | UnitId::Kelvin | UnitId::PerMinute | UnitId::PerHour => return None,
+        _ => 0,
+    };
+    if q.raw_value.normalized().scale.saturating_add(extra_scale) > MAX_DECIMAL_SCALE {
+        return None;
+    }
+    q.unit_id.to_base(q.raw_value).ok()
+}
+
 pub fn score_rubric_quantitative_alignment(input_text: &str, level_desc: &str) -> (f64, f64) {
     let raw_in = extract_quantity_evidence(input_text);
     let lvl_q = extract_quantity_evidence(level_desc);
@@ -2616,6 +2644,12 @@ pub fn score_rubric_quantitative_alignment(input_text: &str, level_desc: &str) -
             {
                 continue;
             }
+            // Identified entities may carry several measurements of the same
+            // physical dimension (total, shipping, tax, balance, fee). Require
+            // matching extracted slots rather than borrowing another property.
+            if !quantity_scopes(&lq.entity_slots).is_empty() && iq.entity_slots != lq.entity_slots {
+                continue;
+            }
             if !iq.unit_family.is_compatible(lq.unit_family) {
                 continue;
             }
@@ -2629,13 +2663,58 @@ pub fn score_rubric_quantitative_alignment(input_text: &str, level_desc: &str) -
             {
                 continue;
             }
+            let relation = if iq.comparator == ComparatorKind::Exact {
+                // A point on either side of a strict threshold is not equal
+                // to that threshold. Reject ambiguous or failed conversions.
+                if iq.locale_ambiguity == LocaleAmbiguity::Ambiguous
+                    || lq.locale_ambiguity == LocaleAmbiguity::Ambiguous
+                {
+                    continue;
+                }
+                let order = if iq.unit_id == lq.unit_id {
+                    iq.raw_value.cmp_exact(&lq.raw_value)
+                } else {
+                    // The canonical conversion uses rounded division for
+                    // rates and Fahrenheit; retain their existing heuristic.
+                    if matches!(iq.unit_family, UnitFamily::Rate | UnitFamily::Temperature) {
+                        checked += 1;
+                        let (e, c) = check_numeric_relation(
+                            iq.canonical_f64,
+                            iq.comparator,
+                            lq.canonical_f64,
+                            lq.comparator,
+                        );
+                        hits += f64::from(e && !c);
+                        misses += f64::from(c);
+                        continue;
+                    }
+                    let (Some(a), Some(b)) = (score_exact_base(iq), score_exact_base(lq)) else {
+                        continue;
+                    };
+                    a.cmp_exact(&b)
+                };
+                let Ok(order) = order else {
+                    continue;
+                };
+                use std::cmp::Ordering::{Equal, Greater, Less};
+                let matches = match lq.comparator {
+                    ComparatorKind::Exact => order == Equal,
+                    ComparatorKind::GreaterThan => order == Greater,
+                    ComparatorKind::AtLeast => order != Less,
+                    ComparatorKind::LessThan => order == Less,
+                    ComparatorKind::AtMost => order != Greater,
+                };
+                (matches, !matches)
+            } else {
+                check_numeric_relation(
+                    iq.canonical_f64,
+                    iq.comparator,
+                    lq.canonical_f64,
+                    lq.comparator,
+                )
+            };
             checked += 1;
-            let (e, c) = check_numeric_relation(
-                iq.canonical_f64,
-                iq.comparator,
-                lq.canonical_f64,
-                lq.comparator,
-            );
+            let (e, c) = relation;
             if e && !c {
                 hits += 1.0;
             } else if c {
@@ -2655,6 +2734,104 @@ pub fn score_rubric_quantitative_alignment(input_text: &str, level_desc: &str) -
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn score_quantities_do_not_transfer_between_properties_of_one_id() {
+        for (evidence, level, expected) in [
+            (
+                "Order 101 shipping is $180.",
+                "Order 101 total exceeds $150.",
+                (0.0, 0.0),
+            ),
+            (
+                "Account 101 balance is $120. Account 101 fee is $180.",
+                "Account 101 balance exceeds $150.",
+                (0.0, 1.0),
+            ),
+            (
+                "Account 101 fee is $180. Account 101 balance is $120.",
+                "Account 101 balance exceeds $150.",
+                (0.0, 1.0),
+            ),
+            (
+                "Order 101 total is $180.",
+                "Order 101 total exceeds $150.",
+                (1.0, 0.0),
+            ),
+            (
+                "Order 101 is $180.",
+                "Order 101 total exceeds $150.",
+                (0.0, 0.0),
+            ),
+            (
+                "O pedido 101 frete é R$ 180.",
+                "O pedido 101 total é maior que R$ 150.",
+                (0.0, 0.0),
+            ),
+        ] {
+            assert_eq!(
+                score_rubric_quantitative_alignment(evidence, level),
+                expected,
+                "{evidence} / {level}"
+            );
+        }
+    }
+
+    #[test]
+    fn score_quantity_point_comparisons_preserve_strict_boundaries() {
+        for (evidence, level, expected) in [
+            (
+                "The response time is 9999 ms.",
+                "The response time is less than 10 seconds.",
+                (1.0, 0.0),
+            ),
+            (
+                "The response time is 99999 ms.",
+                "The response time is at least 100 seconds.",
+                (0.0, 1.0),
+            ),
+            (
+                "The response time is 100000 ms.",
+                "The response time is at least 100 seconds.",
+                (1.0, 0.0),
+            ),
+            (
+                "The response time is 100001 ms.",
+                "The response time is greater than 100 seconds.",
+                (1.0, 0.0),
+            ),
+            (
+                "The response time is 100000 ms.",
+                "The response time is greater than 100 seconds.",
+                (0.0, 1.0),
+            ),
+        ] {
+            assert_eq!(
+                score_rubric_quantitative_alignment(evidence, level),
+                expected,
+                "{evidence} / {level}"
+            );
+        }
+    }
+
+    #[test]
+    fn score_exact_conversion_rejects_rounding_and_overflow() {
+        let mut q = extract_quantity_evidence("The distance is 1 millimeters.").remove(0);
+        q.raw_value = DecimalValue::from_str_exact("0.000000000001").unwrap();
+        assert!(score_exact_base(&q).is_none());
+        q.raw_value = DecimalValue::from_str_exact("0.000000001").unwrap();
+        assert_eq!(
+            score_exact_base(&q),
+            Some(DecimalValue::from_str_exact("0.000000000001").unwrap())
+        );
+        q.unit_id = UnitId::Kilometer;
+        q.raw_value = DecimalValue::from_i128(i128::MAX);
+        assert!(score_exact_base(&q).is_none());
+        assert_eq!(
+            score_rubric_quantitative_alignment("Latency measured at 1.500", "Latency above 2"),
+            (0.0, 0.0)
+        );
+    }
 
     #[test]
     fn score_quantitative_alignment_respects_explicit_identity_and_period() {
