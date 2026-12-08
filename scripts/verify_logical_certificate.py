@@ -135,7 +135,7 @@ def main():
     parser.add_argument("--question", help="Question ID when input is a full response")
     parser.add_argument("--proposition", required=True, help="Expected original proposition")
     parser.add_argument("--strict-language", action="store_true", help="Also require independent reconstruction in the restricted English/Portuguese grammar")
-    parser.add_argument("--source-request", help="Independently retained original Decisions request; implies strict language and requires the complete submitted record set")
+    parser.add_argument("--source-request", help="Independently retained original Decisions request; implies strict language and requires all nonretired records plus verified replacement history")
     parser.add_argument("--source-request-sha256", help="Optional independently trusted SHA-256 of the exact original request file bytes")
     args = parser.parse_args()
     try:
@@ -155,7 +155,7 @@ def main():
     except (OSError, ValueError, TypeError, KeyError, IndexError, RecursionError) as error:
         print(f"INVALID: {error}", file=sys.stderr)
         return 1
-    print(json.dumps({"verified_formal_consequence": True, "verified_language_translation": args.strict_language or original_request is not None, "verified_submitted_source_set": original_request is not None, "verified_declared_temporal_scope": original_request is not None, "verified_pinned_request_digest": args.source_request_sha256 is not None, "source_request_sha256": request_digest, **counts}))
+    print(json.dumps({"verified_formal_consequence": True, "verified_language_translation": args.strict_language or original_request is not None, "verified_submitted_source_set": original_request is not None, "verified_declared_temporal_scope": original_request is not None, "verified_replacement_history": original_request is not None, "verified_pinned_request_digest": args.source_request_sha256 is not None, "source_request_sha256": request_digest, **counts}))
     return 0
 
 

@@ -11,6 +11,7 @@ from verify_logical_certificate import verify
 from verify_binary_language import parse, verify_translation
 from verify_certificate_sources import load_json_bytes, load_source_request
 from verify_certificate_time import parse_instant, verify_temporal_scope
+from verify_certificate_history import verify_history
 
 
 class PortableCertificateTests(unittest.TestCase):
@@ -287,6 +288,7 @@ class PortableCertificateTests(unittest.TestCase):
                 self.assertIs(report["verified_language_translation"], language)
                 self.assertIs(report["verified_submitted_source_set"], sources)
                 self.assertIs(report["verified_declared_temporal_scope"], sources)
+                self.assertIs(report["verified_replacement_history"], sources)
                 self.assertIs(report["verified_pinned_request_digest"], pinned)
                 self.assertEqual(report["source_request_sha256"], digest if sources else None)
             for flags in [["--source-request-sha256", digest], ["--source-request", str(request_path), "--source-request-sha256", "0" * 64]]:
@@ -299,6 +301,72 @@ class PortableCertificateTests(unittest.TestCase):
             response_path.write_bytes(b'{"answers":{},"answers":{}}')
             result = subprocess.run(base, capture_output=True, text=True)
             self.assertEqual(result.returncode, 1)
+
+    def test_actual_replacement_exports_and_forged_history(self):
+        path = Path(__file__).resolve().parents[1] / "docs/decisions/replacement-certificate-fixtures.json"
+        fixtures = json.loads(path.read_text(encoding="utf-8"))
+        self.assertEqual(len(fixtures), 2)
+        for fixture in fixtures:
+            claim = fixture["proposition"]
+            verify(fixture["answer"], claim, source_request=fixture["request"])
+            reversed_request = copy.deepcopy(fixture["request"])
+            reversed_request["evidence"].reverse()
+            verify(fixture["answer"], claim, source_request=reversed_request)
+            for variant in range(14):
+                answer = copy.deepcopy(fixture["answer"])
+                request = copy.deepcopy(fixture["request"])
+                result = answer.get("joint_proof") or answer["joint_conflict"]
+                old = next(record for record in request["evidence"] if record["id"] == "old")
+                new = next(record for record in request["evidence"] if record["id"] == "new")
+                witness = next(w for w in result["replacement_context"] if w["record"]["id"] == "old")
+                if variant == 0:
+                    result["replacement_context"].clear()
+                elif variant == 1:
+                    witness.pop("superseded_by")
+                elif variant == 2:
+                    witness["record"]["sha256"] = "0" * 64
+                elif variant == 3:
+                    old["excerpt"] = "The card 102 is valid."
+                elif variant == 4:
+                    old["trust_tier"] = "unverified"
+                elif variant == 5:
+                    old["uri"] = "https://foreign.example"
+                elif variant == 6:
+                    old["subject_id"] = "foreign"
+                elif variant == 7:
+                    old["supersedes"] = "new"
+                elif variant == 8:
+                    fork = copy.deepcopy(new)
+                    fork["id"] = "fork"
+                    request["evidence"].append(fork)
+                elif variant == 9:
+                    new["supersedes"] = "missing"
+                elif variant == 10:
+                    new["retrieved_at"] = "2026-12-02T00:00:00.000000001Z"
+                elif variant == 11:
+                    old["published_at"] = new["published_at"]
+                elif variant == 12:
+                    old["excerpt"] = "The card 101 is valid or active."
+                else:
+                    request["subject"] = {"id": "foreign"}
+                verify(answer, claim, strict_language=True)
+                with self.subTest(claim=claim, variant=variant), self.assertRaises(ValueError):
+                    verify(answer, claim, source_request=request)
+
+    def test_replacement_chain_exact_activation(self):
+        records = {}
+        for i, (identifier, text) in enumerate([("v1", "The card 101 is valid."), ("v2", "The card 101 is invalid."), ("v3", "The card 101 is valid.")]):
+            record = {"id": identifier, "excerpt": text, "sha256": hashlib.sha256(text.encode()).hexdigest(), "source_type": "document", "uri": "https://internal.example/card101", "subject_id": "card101", "trust_tier": "verified_internal", "valid_from": f"unix:{10 + i * 10}", "valid_until": "unix:100", "published_at": f"unix:{10 + i * 10}", "retrieved_at": f"unix:{10 + i * 10}"}
+            if i:
+                record["supersedes"] = f"v{i}"
+            records[identifier] = record
+        records["v3"]["retrieved_at"] = "1970-01-01T00:00:30.000000001Z"
+        records["v3"]["valid_until"] = "unix:40"
+        for instant, retired in [("unix:19", {}), ("unix:20", {"v1": "v2"}), ("unix:30", {"v1": "v2"}), ("1970-01-01T00:00:30.000000001Z", {"v1": "v2", "v2": "v3"}), ("unix:41", {"v1": "v2", "v2": "v3"})]:
+            witnesses = [{"record": record, **({"superseded_by": retired[identifier]} if identifier in retired else {})} for identifier, record in sorted(records.items())] if retired else []
+            self.assertEqual(verify_history(records, {"replacement_context": witnesses}, instant), set(retired))
+        with self.assertRaisesRegex(ValueError, "witness mismatch"):
+            verify_history(records, {"replacement_context": []}, "unix:41")
 
 
 if __name__ == "__main__":

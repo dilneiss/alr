@@ -1,7 +1,7 @@
 """Bind a portable certificate to an independently retained Decisions request.
 
-The initial full-set contract deliberately rejects omitted, retired, or
-filtered records. It checks exact source bytes, submitted metadata and
+The full-set contract permits independently verified retirements, but
+rejects other omissions. It checks exact source bytes, submitted metadata and
 declared temporal scope, not authorship or the authority of trust labels.
 """
 
@@ -11,6 +11,7 @@ import json
 import re
 
 from verify_certificate_time import verify_temporal_scope
+from verify_certificate_history import verify_history
 
 
 def require(condition, message):
@@ -54,15 +55,13 @@ def verify_source_request(answer, result, citations, request, expected_propositi
     proposition = question.get("proposition")
     require(isinstance(proposition, str) and proposition.strip() and proposition.strip() == expected_proposition.strip(), "original proposition mismatch (explicit proposition required)")
     require(answer.get("question_type") == "noul", "answer question type mismatch")
-    require(not result.get("replacement_context"), "source-request mode does not support replacement history")
     records = request.get("evidence")
-    require(isinstance(records, list) and 2 <= len(records) <= 10, "original evidence set size unsupported")
+    require(isinstance(records, list) and 2 <= len(records) <= 64, "original evidence set size unsupported")
     by_id = {}
     for record in records:
         require(isinstance(record, dict), "invalid original record")
         identifier = record.get("id")
         require(isinstance(identifier, str) and identifier.strip() and identifier not in by_id, "duplicate or invalid original evidence ID")
-        require(record.get("supersedes") is None, "source-request mode does not support replacement declarations")
         aliases = [key for key in ("excerpt", "text", "content") if key in record]
         require(len(aliases) == 1, "original record must supply exactly one excerpt field")
         excerpt = record[aliases[0]]
@@ -72,12 +71,31 @@ def verify_source_request(answer, result, citations, request, expected_propositi
         require(supplied_digest is None or supplied_digest == digest, "original supplied digest mismatch")
         source_type, uri, trust = record.get("source_type", "document"), record.get("uri"), record.get("trust_tier", "unverified")
         require(isinstance(source_type, str) and (uri is None or isinstance(uri, str)) and trust in ("verified_internal", "trusted_external", "unverified", "untrusted"), "invalid original source metadata")
-        by_id[identifier] = (excerpt, digest, source_type, uri, trust)
-    require(set(by_id) == {citation["evidence_id"] for citation in citations}, "original evidence set mismatch: every submitted record must be present")
+        require(trust != "untrusted", "untrusted original source unsupported")
+        snapshot = {"id": identifier, "excerpt": excerpt, "sha256": digest, "source_type": source_type, "uri": uri, "trust_tier": trust}
+        for field in ("subject_id", "published_at", "retrieved_at", "valid_from", "valid_until"):
+            value = record.get(field)
+            require(value is None or isinstance(value, str), "invalid original source metadata")
+            snapshot[field] = value
+        if record.get("supersedes") is not None:
+            require(isinstance(record["supersedes"], str), "invalid predecessor ID")
+            snapshot["supersedes"] = record["supersedes"]
+        by_id[identifier] = snapshot
+    subject = request.get("subject")
+    if subject is not None:
+        require(isinstance(subject, dict) and isinstance(subject.get("id"), str), "invalid original subject")
+        aliases = subject.get("aliases", [])
+        require(isinstance(aliases, list) and all(isinstance(alias, str) for alias in aliases), "invalid original subject aliases")
+        allowed = [subject["id"], subject.get("name"), *aliases]
+        require(all(record["subject_id"] is None or (record["subject_id"].strip() and record["subject_id"] in allowed) for record in by_id.values()), "original subject scope mismatch")
+    retired = verify_history(by_id, result, request.get("reference_time"))
+    active = set(by_id) - retired
+    require(active == {citation["evidence_id"] for citation in citations}, "original evidence set mismatch: every nonretired record must be present")
+    require(len({by_id[identifier]["subject_id"] for identifier in active}) == 1, "mixed active subject binding")
     for citation in citations:
-        excerpt, digest, source_type, uri, trust = by_id[citation["evidence_id"]]
-        require(citation["sha256"] == digest, "original source bytes mismatch")
+        record = by_id[citation["evidence_id"]]
+        require(citation["sha256"] == record["sha256"], "original source bytes mismatch")
         # Deliberately allow only trimming, never rewritten/sanitized text.
-        require(citation["matched_excerpt"] == excerpt.strip(), "original excerpt mismatch")
-        require(citation.get("source_type") == source_type and citation.get("uri") == uri and citation.get("trust_tier") == trust, "original source metadata mismatch")
-    verify_temporal_scope(request, result)
+        require(citation["matched_excerpt"] == record["excerpt"].strip(), "original excerpt mismatch")
+        require(all(citation.get(field) == record[field] for field in ("source_type", "uri", "trust_tier")), "original source metadata mismatch")
+    verify_temporal_scope({**request, "evidence": [record for identifier, record in by_id.items() if identifier in active]}, result)

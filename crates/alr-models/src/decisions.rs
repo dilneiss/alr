@@ -5802,6 +5802,25 @@ mod tests {
                 .map(|e| (e.id.clone(), sha256_hex(e.excerpt.as_bytes())))
                 .collect();
             assert!(!accepted_ids.contains("old"));
+            let fixtures: Vec<Value> = serde_json::from_str(include_str!(
+                "../../../docs/decisions/replacement-certificate-fixtures.json"
+            ))
+            .unwrap();
+            let fixture = &fixtures[usize::from(conflict)];
+            assert_eq!(fixture["request"], serde_json::to_value(&req).unwrap());
+            assert_eq!(fixture["proposition"], claim);
+            let field = if conflict {
+                "joint_conflict"
+            } else {
+                "joint_proof"
+            };
+            for key in [
+                "replacement_context",
+                "logical_certificate",
+                "temporal_scope",
+            ] {
+                assert_eq!(fixture["answer"][field][key], wire[field][key]);
+            }
             let mut verified = answer.clone();
             verified.enforce_joint_replacement_context(&req, &accepted_ids, &digests);
             assert!(verified.joint_proof.is_some() || verified.joint_conflict.is_some());
