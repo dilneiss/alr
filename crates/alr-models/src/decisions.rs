@@ -1533,98 +1533,155 @@ struct SharedBatchContext {
     prep_us: u128,
 }
 
-/// Apply only unambiguous, explicitly declared replacements from the same
-/// verified source and property. Publication order alone never revokes a
-/// record. Replacement persists after the successor expires, so an old
-/// state cannot be silently revived. The request must name its as-of time.
+/// Validate a replacement edge independently of the requested historical
+/// instant. Return when the successor becomes both effective and available.
+fn verified_replacement_activation(
+    previous: &PreparedEvidence,
+    successor: &PreparedEvidence,
+) -> Option<i128> {
+    let (old, new) = (&previous.item, &successor.item);
+    let eligible = |prep: &PreparedEvidence| {
+        prep.item.trust_tier == TrustTier::VerifiedInternal
+            && !prep.out_of_scope
+            && !prep.injection_detected
+            && !prep.untrusted
+            && prep.clean_excerpt.trim() == prep.item.excerpt.trim()
+    };
+    if !eligible(previous)
+        || !eligible(successor)
+        || old.source_type != new.source_type
+        || old.uri.as_ref().is_none_or(|uri| uri.trim().is_empty())
+        || old.uri != new.uri
+        || old
+            .subject_id
+            .as_ref()
+            .is_none_or(|id| id.trim().is_empty())
+        || old.subject_id != new.subject_id
+        || !crate::noul_evidence::verified_replacement_scope_matches(
+            &previous.clean_excerpt,
+            &successor.clean_excerpt,
+        )
+    {
+        return None;
+    }
+    let epoch = |raw: &Option<String>| {
+        raw.as_deref()
+            .and_then(|s| parse_timestamp_epoch_nanos(s).ok())
+    };
+    let (
+        Some(old_start),
+        Some(old_end),
+        Some(new_start),
+        Some(new_end),
+        Some(old_published),
+        Some(new_published),
+    ) = (
+        epoch(&old.valid_from),
+        epoch(&old.valid_until),
+        epoch(&new.valid_from),
+        epoch(&new.valid_until),
+        epoch(&old.published_at),
+        epoch(&new.published_at),
+    )
+    else {
+        return None;
+    };
+    if old_start > old_end
+        || new_start > new_end
+        || old_start >= new_start
+        || old_published >= new_published
+    {
+        return None;
+    }
+    let old_available = old_start
+        .max(old_published)
+        .max(epoch(&old.retrieved_at).unwrap_or(i128::MIN));
+    let new_available = new_start
+        .max(new_published)
+        .max(epoch(&new.retrieved_at).unwrap_or(i128::MIN));
+    (old_available <= new_available).then_some(new_available)
+}
+
+/// Validate the entire connected replacement component before retiring any
+/// record. A missing link, fork, cycle or invalid edge blocks that component
+/// atomically. Independent components remain eligible. Apply only edges
+/// effective at the explicit as-of instant; expiration never revives history.
 fn apply_verified_replacements(
     preliminary: &mut [(usize, PreparedEvidence, Vec<String>)],
     reference: i128,
 ) -> usize {
-    let mut incidence = HashMap::<String, usize>::new();
     let ids: HashMap<_, _> = preliminary
         .iter()
         .enumerate()
         .map(|(i, (_, prep, _))| (prep.item.id.clone(), i))
         .collect();
-    for (_, prep, _) in preliminary.iter() {
+    let n = preliminary.len();
+    let mut neighbors = vec![Vec::new(); n];
+    let mut parents = vec![None; n];
+    let mut children = vec![0usize; n];
+    let mut missing = vec![false; n];
+    for (i, (_, prep, _)) in preliminary.iter().enumerate() {
         if let Some(target) = &prep.item.supersedes {
-            *incidence.entry(prep.item.id.clone()).or_default() += 1;
-            *incidence.entry(target.clone()).or_default() += 1;
+            if let Some(&parent) = ids.get(target) {
+                parents[i] = Some(parent);
+                children[parent] += 1;
+                neighbors[parent].push(i);
+                neighbors[i].push(parent);
+            } else {
+                missing[i] = true;
+            }
         }
     }
+    let mut seen = vec![false; n];
     let mut replacements = Vec::new();
-    for (_, successor, _) in preliminary.iter() {
-        let Some(target) = &successor.item.supersedes else {
-            continue;
-        };
-        if incidence.get(target) != Some(&1) || incidence.get(&successor.item.id) != Some(&1) {
+    let mut rejected = Vec::new();
+    for start in 0..n {
+        if seen[start] || (neighbors[start].is_empty() && !missing[start]) {
             continue;
         }
-        let Some(&index) = ids.get(target) else {
-            continue;
-        };
-        let previous = &preliminary[index].1;
-        let (old, new) = (&previous.item, &successor.item);
-        let eligible = |prep: &PreparedEvidence| {
-            prep.item.trust_tier == TrustTier::VerifiedInternal
-                && !prep.out_of_scope
-                && !prep.injection_detected
-                && !prep.untrusted
-                && prep.clean_excerpt.trim() == prep.item.excerpt.trim()
-        };
-        if !eligible(previous)
-            || !eligible(successor)
-            || old.source_type != new.source_type
-            || old.uri.as_ref().is_none_or(|uri| uri.trim().is_empty())
-            || old.uri != new.uri
-            || old
-                .subject_id
-                .as_ref()
-                .is_none_or(|id| id.trim().is_empty())
-            || old.subject_id != new.subject_id
-            || !crate::noul_evidence::verified_replacement_scope_matches(
-                &previous.clean_excerpt,
-                &successor.clean_excerpt,
-            )
+        let mut component = Vec::new();
+        let mut pending = vec![start];
+        seen[start] = true;
+        while let Some(i) = pending.pop() {
+            component.push(i);
+            for &neighbor in &neighbors[i] {
+                if !seen[neighbor] {
+                    seen[neighbor] = true;
+                    pending.push(neighbor);
+                }
+            }
+        }
+        // Each successor names at most one parent. A connected component
+        // with one root, no missing parent and no fork is necessarily a path.
+        if component.iter().any(|&i| missing[i] || children[i] > 1)
+            || component.iter().filter(|&&i| parents[i].is_none()).count() != 1
         {
+            rejected.extend(component);
             continue;
         }
-        let epoch = |raw: &Option<String>| {
-            raw.as_deref()
-                .and_then(|s| parse_timestamp_epoch_nanos(s).ok())
-        };
-        let (
-            Some(old_start),
-            Some(old_end),
-            Some(new_start),
-            Some(new_end),
-            Some(old_published),
-            Some(new_published),
-        ) = (
-            epoch(&old.valid_from),
-            epoch(&old.valid_until),
-            epoch(&new.valid_from),
-            epoch(&new.valid_until),
-            epoch(&old.published_at),
-            epoch(&new.published_at),
-        )
-        else {
+        let edges: Option<Vec<_>> = component
+            .iter()
+            .filter_map(|&i| parents[i].map(|parent| (parent, i)))
+            .map(|(parent, i)| {
+                let activation =
+                    verified_replacement_activation(&preliminary[parent].1, &preliminary[i].1)?;
+                Some((parent, i, activation))
+            })
+            .collect();
+        let Some(edges) = edges else {
+            rejected.extend(component);
             continue;
         };
-        if old_start > old_end
-            || new_start > new_end
-            || old_start >= new_start
-            || old_published >= new_published
-            || new_start > reference
-            || new_published > reference
-            || [old, new]
-                .iter()
-                .any(|item| epoch(&item.retrieved_at).is_some_and(|time| time > reference))
-        {
-            continue;
+        for (parent, i, activation) in edges {
+            if activation <= reference {
+                replacements.push((parent, preliminary[i].1.item.id.clone()));
+            }
         }
-        replacements.push((index, new.id.clone()));
+    }
+    for i in rejected {
+        preliminary[i]
+            .2
+            .push("replacement_component_rejected".to_string());
     }
     let mut newly_stale = 0;
     for (index, successor_id) in replacements {
@@ -5369,6 +5426,134 @@ mod tests {
             ));
             let out = evaluate_decisions(&inconsistent, &DecisionsEvalContext::default()).unwrap();
             assert!(out.answers["q"].joint_proof.is_none() && out.answers["q"].answer.is_null());
+        }
+    }
+
+    #[test]
+    fn verified_replacement_chains_are_atomic_and_temporally_ordered() {
+        let mut first = mk_ev("v1", "The card 101 is active.", TrustTier::VerifiedInternal);
+        first.published_at = Some("unix:10".into());
+        first.retrieved_at = Some("unix:10".into());
+        first.valid_from = Some("unix:10".into());
+        first.valid_until = Some("unix:100".into());
+        let mut second = first.clone();
+        second.id = "v2".into();
+        second.excerpt = "The card 101 is inactive.".into();
+        second.published_at = Some("unix:20".into());
+        second.retrieved_at = Some("unix:20".into());
+        second.valid_from = Some("unix:20".into());
+        second.supersedes = Some("v1".into());
+        let mut third = second.clone();
+        third.id = "v3".into();
+        third.excerpt = "The card 101 is active.".into();
+        third.published_at = Some("unix:30".into());
+        third.retrieved_at = Some("unix:32".into());
+        third.valid_from = Some("unix:30".into());
+        third.valid_until = Some("unix:40".into());
+        third.supersedes = Some("v2".into());
+        let versions = vec![first, second, third];
+        for (instant, expected, active_id) in [
+            (15, "TRUE", Some("v1")),
+            (20, "FALSE", Some("v2")),
+            (31, "FALSE", Some("v2")),
+            (32, "TRUE", Some("v3")),
+            (40, "TRUE", Some("v3")),
+            (41, "UNKNOWN", None),
+        ] {
+            for order in [[0, 1, 2], [2, 1, 0], [1, 2, 0]] {
+                let evidence: Vec<_> = order.iter().map(|&i| versions[i].clone()).collect();
+                let req: DecisionsRequest = serde_json::from_value(json!({"profile":"fast","reference_time":format!("unix:{instant}"),"evidence":evidence,"questions":{"q":{"type":"noul","proposition":"The card 101 is active"}}})).unwrap();
+                let out = evaluate_decisions(&req, &DecisionsEvalContext::default()).unwrap();
+                assert_eq!(
+                    out.answers["q"].state.as_deref(),
+                    Some(expected),
+                    "{instant} / {order:?}: {:?}",
+                    out.answers["q"]
+                );
+                let active: Vec<_> = out
+                    .evidence_summary
+                    .items
+                    .iter()
+                    .filter(|a| a.accepted)
+                    .map(|a| a.id.as_str())
+                    .collect();
+                assert_eq!(active, active_id.into_iter().collect::<Vec<_>>());
+                for (id, next, effective) in [("v1", "v2", 20), ("v2", "v3", 32)] {
+                    let audit = out
+                        .evidence_summary
+                        .items
+                        .iter()
+                        .find(|a| a.id == id)
+                        .unwrap();
+                    assert_eq!(
+                        audit.flags.contains(&format!("superseded_by:{next}")),
+                        instant >= effective
+                    );
+                }
+            }
+        }
+        for variant in 0..8 {
+            let mut evidence = versions.clone();
+            match variant {
+                0 => evidence[0].supersedes = Some("v3".into()),
+                1 => {
+                    let mut fork = evidence[2].clone();
+                    fork.id = "fork".into();
+                    evidence.push(fork);
+                }
+                2 => evidence[0].supersedes = Some("missing".into()),
+                3 => evidence[2].trust_tier = TrustTier::Unverified,
+                4 => evidence[2].uri = Some("https://foreign.example/card".into()),
+                5 => evidence[2].excerpt = "The card 102 is active.".into(),
+                6 => evidence[2].published_at = Some("unix:20".into()),
+                _ => evidence[1].retrieved_at = Some("unix:35".into()),
+            }
+            let req: DecisionsRequest = serde_json::from_value(json!({"profile":"fast","reference_time":"unix:36","evidence":evidence,"questions":{"q":{"type":"noul","proposition":"The card 101 is active"}}})).unwrap();
+            let out = evaluate_decisions(&req, &DecisionsEvalContext::default()).unwrap();
+            assert!(
+                out.evidence_summary.items.iter().all(|a| !a
+                    .flags
+                    .iter()
+                    .any(|flag| flag.starts_with("superseded_by:"))),
+                "variant {variant}: {:?}",
+                out.evidence_summary
+            );
+            assert!(
+                out.evidence_summary.items.iter().all(|a| a
+                    .flags
+                    .iter()
+                    .any(|flag| flag == "replacement_component_rejected")),
+                "variant {variant}"
+            );
+            assert_eq!(
+                out.answers["q"].state.as_deref(),
+                Some("CONFLICTING_EVIDENCE"),
+                "variant {variant}"
+            );
+            // An invalid component must not disable an independent valid chain.
+            let mut independent = req.clone();
+            for (id, excerpt, instant, predecessor) in [
+                ("x1", "The terminal 202 is active.", 10, None),
+                ("x2", "The terminal 202 is inactive.", 20, Some("x1")),
+            ] {
+                let mut item = versions[0].clone();
+                item.id = id.into();
+                item.uri = Some("https://internal.example/terminal202".into());
+                item.excerpt = excerpt.into();
+                item.published_at = Some(format!("unix:{instant}"));
+                item.retrieved_at = item.published_at.clone();
+                item.valid_from = item.published_at.clone();
+                item.supersedes = predecessor.map(str::to_string);
+                independent.evidence.push(item);
+            }
+            let out = evaluate_decisions(&independent, &DecisionsEvalContext::default()).unwrap();
+            let audit = out
+                .evidence_summary
+                .items
+                .iter()
+                .find(|a| a.id == "x1")
+                .unwrap();
+            assert!(!audit.accepted && audit.flags.contains(&"superseded_by:x2".to_string()));
         }
     }
 
