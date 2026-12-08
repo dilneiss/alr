@@ -2980,6 +2980,48 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn joint_conflict_overrides_direct_evidence_rest_transport() {
+        let tmp = TempDir::new().unwrap();
+        let state = build_strict_state(
+            tmp.path(),
+            permissive_policies(
+                CapabilityFallbackPolicy::FallbackToBaseline,
+                vec!["*".into()],
+            ),
+            Vec::new(),
+        );
+        for claim in ["The card 101 is active", "The card 101 is inactive"] {
+            let input = json!({"profile":"fast","evidence":[{"id":"a","excerpt":"The card 101 is active."},{"id":"b","excerpt":"The card 101 is inactive or valid."},{"id":"c","excerpt":"The card 101 is invalid."}],"questions":{"q":{"type":"noul","proposition":claim}}});
+            let (status, result) = call_rest_raw(
+                state.clone(),
+                "POST",
+                "/v1/decisions",
+                Some(READER_KEY),
+                Some(&input.to_string()),
+                &[],
+            )
+            .await;
+            assert_eq!(status, StatusCode::OK, "{result}");
+            let answer = &result["answers"]["q"];
+            assert_eq!(answer["state"], "UNKNOWN", "{answer}");
+            assert!(answer["answer"].is_null());
+            assert_eq!(answer["probabilities"], json!({}));
+            assert_eq!(
+                answer["joint_conflict"]["conflicting_records"]
+                    .as_array()
+                    .unwrap()
+                    .len(),
+                3
+            );
+            assert_eq!(
+                answer["joint_conflict"]["logical_certificate"]["format"],
+                "alr_postfix_truth_table_v1"
+            );
+            assert_eq!(answer["action_authorized"], false);
+        }
+    }
+
+    #[tokio::test]
     async fn joint_binary_proof_survives_rest_transport_with_complete_sources() {
         let tmp = TempDir::new().unwrap();
         let state = build_strict_state(

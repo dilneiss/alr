@@ -606,6 +606,31 @@ mod tests {
     }
 
     #[test]
+    fn joint_conflict_overrides_direct_evidence_mcp_transport() {
+        let svc = UnifiedDecisionService::from_env("alr-semantic-v4");
+        for claim in ["The card 101 is active", "The card 101 is inactive"] {
+            let input = json!({"profile":"fast","evidence":[{"id":"a","excerpt":"The card 101 is active."},{"id":"b","excerpt":"The card 101 is inactive or valid."},{"id":"c","excerpt":"The card 101 is invalid."}],"questions":{"q":{"type":"noul","proposition":claim}}});
+            let result = evaluate_decisions_guarded(input, &svc).unwrap();
+            let answer = &result["answers"]["q"];
+            assert_eq!(answer["state"], "UNKNOWN", "{answer}");
+            assert!(answer["answer"].is_null());
+            assert_eq!(answer["probabilities"], json!({}));
+            assert_eq!(
+                answer["joint_conflict"]["conflicting_records"]
+                    .as_array()
+                    .unwrap()
+                    .len(),
+                3
+            );
+            assert_eq!(
+                answer["joint_conflict"]["logical_certificate"]["format"],
+                "alr_postfix_truth_table_v1"
+            );
+            assert_eq!(answer["action_authorized"], false);
+        }
+    }
+
+    #[test]
     fn joint_binary_proof_survives_mcp_guard_without_individual_votes() {
         let svc = UnifiedDecisionService::from_env("alr-semantic-v4");
         let left = "The card 101 is active or valid.";

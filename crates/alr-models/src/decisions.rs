@@ -3602,14 +3602,15 @@ fn evaluate_noul_question(
         }
     }
 
-    // A set of contextual records may jointly establish a proposition. Do
-    // not override an individually decisive record or omit active premises
-    // through ranking, and do not silently combine different subject bindings.
+    // A set of contextual records may jointly establish a proposition. Check
+    // consistency even when a direct citation addresses the claim: a Boolean
+    // conclusion cannot follow from a proven inconsistent complete set.
+    // Preserve ordinary individual attribution for consistent sets, never
+    // omit active premises through ranking, or combine subject bindings.
     let temporal_records: Vec<_> = top_ev.iter().map(|(p, _)| &p.item).collect();
     let temporal_scope = joint_temporal_scope(&temporal_records, req.reference_time.as_deref());
     if let Some(temporal_scope) = temporal_scope.filter(|_| {
-        !addressed
-            && replacement_selection_agrees(req, &shared.report)
+        replacement_selection_agrees(req, &shared.report)
             && (2..=10).contains(&top_ev.len())
             && top_ev.len() == shared.active.len()
             && shared.report.deduplicated_count == 0
@@ -3621,13 +3622,10 @@ fn evaluate_noul_question(
             .iter()
             .map(|(p, _)| p.clean_excerpt.as_str())
             .collect();
-        let joint = evaluate_noul_open_world_records_scoped(
-            &records,
-            &prop,
-            model_opt,
-            cal_prof.as_ref(),
-            Some(&eval_epoch),
-        );
+        // Direct attribution already ran above. Avoid a second learned-model
+        // evaluation merely to discover whether the symbolic set conflicts.
+        let joint =
+            evaluate_noul_open_world_records_scoped(&records, &prop, None, None, Some(&eval_epoch));
         if joint.reason == "compound_binary_inconsistent"
             && !joint.joint_conflict_records.is_empty()
         {
@@ -3679,7 +3677,34 @@ fn evaluate_noul_question(
                 });
             }
         }
-        if joint.decided
+        if joint.reason == "compound_binary_inconsistent" {
+            // A bounded primary inconsistency result without a verified
+            // diagnostic must not fall through to a decisive individual vote.
+            return Ok(DecisionAnswer {
+                question_id: qid.to_string(),
+                question_type: "noul".to_string(),
+                status: DecisionResolutionStatus::Abstained,
+                answer: Value::Null,
+                state: Some("UNKNOWN".to_string()),
+                probabilities: BTreeMap::new(),
+                confidence: 0.0,
+                calibrated_probability: None,
+                calibration_status: "uncalibrated".to_string(),
+                score_details: None,
+                citations: Vec::new(),
+                contradicting_citations: Vec::new(),
+                joint_proof: None,
+                joint_conflict: None,
+                reasoning: "Potential joint inconsistency could not be independently certified; UNKNOWN preserved".to_string(),
+                decision_strategy: "cross_record_binary_conflict".to_string(),
+                refusal_reason: Some("joint_conflict_verification_failed".to_string()),
+                order_invariant: None,
+                id_invariant: None,
+                action_authorized: false,
+            });
+        }
+        if !addressed
+            && joint.decided
             && joint.reason == "cross_record_binary_entailment"
             && matches!(
                 joint.state,
@@ -5734,6 +5759,94 @@ mod tests {
             ));
             let out = evaluate_decisions(&inconsistent, &DecisionsEvalContext::default()).unwrap();
             assert!(out.answers["q"].joint_proof.is_none() && out.answers["q"].answer.is_null());
+        }
+    }
+
+    #[test]
+    fn direct_evidence_cannot_hide_a_joint_binary_contradiction() {
+        for (records, claim, opposite) in [
+            (
+                [
+                    "The card 101 is active.",
+                    "The card 101 is inactive or valid.",
+                    "The card 101 is invalid.",
+                ],
+                "The card 101 is active",
+                "The card 101 is inactive",
+            ),
+            (
+                [
+                    "O cartão 101 está ativo.",
+                    "O cartão 101 está inativo ou válido.",
+                    "O cartão 101 está inválido.",
+                ],
+                "O cartão 101 está ativo",
+                "O cartão 101 está inativo",
+            ),
+        ] {
+            for proposition in [claim, opposite] {
+                for order in [[0, 1, 2], [2, 0, 1], [1, 2, 0]] {
+                    let evidence: Vec<_> = order
+                        .iter()
+                        .map(|&i| mk_ev(&format!("r{i}"), records[i], TrustTier::VerifiedInternal))
+                        .collect();
+                    let req: DecisionsRequest = serde_json::from_value(json!({"profile":"fast","reference_time":"2026-12-02T00:00:00Z","evidence":evidence,"questions":{"q":{"type":"noul","proposition":proposition}}})).unwrap();
+                    let out = evaluate_decisions(&req, &DecisionsEvalContext::default()).unwrap();
+                    let answer = &out.answers["q"];
+                    assert_eq!(
+                        answer.state.as_deref(),
+                        Some("UNKNOWN"),
+                        "{proposition} {order:?}: {answer:?}"
+                    );
+                    assert!(
+                        answer.answer.is_null()
+                            && answer.probabilities.is_empty()
+                            && !answer.action_authorized
+                    );
+                    assert!(answer
+                        .joint_conflict
+                        .as_ref()
+                        .is_some_and(|d| d.verifies_inconsistency(proposition)));
+                    // Removing the disjunction, expiring it, or assigning it
+                    // to a distinct declared subject must not erase a valid
+                    // direct decision. No unrelated conflict may be invented.
+                    for variant in 0..3 {
+                        let mut control = req.clone();
+                        match variant {
+                            0 => control.evidence.retain(|e| e.id != "r1"),
+                            1 => {
+                                control
+                                    .evidence
+                                    .iter_mut()
+                                    .find(|e| e.id == "r1")
+                                    .unwrap()
+                                    .valid_until = Some("2026-12-01T23:59:59Z".into());
+                            }
+                            _ => {
+                                control
+                                    .evidence
+                                    .iter_mut()
+                                    .find(|e| e.id == "r1")
+                                    .unwrap()
+                                    .subject_id = Some("other_subject".into());
+                            }
+                        }
+                        let out =
+                            evaluate_decisions(&control, &DecisionsEvalContext::default()).unwrap();
+                        let answer = &out.answers["q"];
+                        assert_eq!(
+                            answer.state.as_deref(),
+                            Some(if proposition == claim {
+                                "TRUE"
+                            } else {
+                                "FALSE"
+                            }),
+                            "control={variant} {answer:?}"
+                        );
+                        assert!(answer.joint_conflict.is_none() && answer.joint_proof.is_none());
+                    }
+                }
+            }
         }
     }
 
