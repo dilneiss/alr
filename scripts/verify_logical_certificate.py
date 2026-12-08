@@ -1,7 +1,8 @@
 """Check an ALR portable Boolean certificate using only Python's standard library.
 
-This proves a consequence of the supplied formalization, not correctness of
-the natural-language translation, source authenticity or temporal eligibility.
+By default this proves a consequence of the supplied formalization. The
+optional strict language check independently parses a restricted grammar.
+Neither mode authenticates sources or establishes temporal eligibility.
 """
 
 import argparse
@@ -9,6 +10,8 @@ import hashlib
 import json
 import re
 import sys
+
+from verify_binary_language import verify_translation
 
 
 def require(condition, message):
@@ -48,7 +51,7 @@ def evaluate(tokens, assignment):
     return stack[0]
 
 
-def verify(answer, expected_proposition):
+def verify(answer, expected_proposition, *, strict_language=False):
     """Return model counts, or raise ValueError on missing/invalid certificates."""
     require(isinstance(answer, dict), "expected answer object")
     require(answer.get("action_authorized") is False, "unexpected authorization")
@@ -117,6 +120,8 @@ def verify(answer, expected_proposition):
             complete_models += 1
     if conclusion is not None:
         require(selected_models > 0 and complete_models > 0, "inconsistent premises cannot prove a conclusion")
+    if strict_language:
+        verify_translation(formulas, expected_proposition, [citation["matched_excerpt"] for citation in citations])
     return {"assignments_checked": 1 << len(atoms), "selected_models": selected_models, "complete_models": complete_models}
 
 
@@ -125,17 +130,18 @@ def main():
     parser.add_argument("file", help="JSON Decisions answer or response")
     parser.add_argument("--question", help="Question ID when input is a full response")
     parser.add_argument("--proposition", required=True, help="Expected original proposition")
+    parser.add_argument("--strict-language", action="store_true", help="Also require independent reconstruction in the restricted English/Portuguese grammar")
     args = parser.parse_args()
     try:
         with open(args.file, encoding="utf-8") as source:
             answer = json.load(source)
         if args.question is not None:
             answer = answer["answers"][args.question]
-        counts = verify(answer, args.proposition)
+        counts = verify(answer, args.proposition, strict_language=args.strict_language)
     except (OSError, ValueError, TypeError, KeyError, IndexError, RecursionError) as error:
         print(f"INVALID: {error}", file=sys.stderr)
         return 1
-    print(json.dumps({"verified_formal_consequence": True, **counts}))
+    print(json.dumps({"verified_formal_consequence": True, "verified_language_translation": args.strict_language, **counts}))
     return 0
 
 

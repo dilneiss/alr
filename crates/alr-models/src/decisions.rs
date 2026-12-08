@@ -5893,6 +5893,22 @@ mod tests {
                 "not (The card 101 is active and valid)",
                 false,
             ),
+            (
+                vec![
+                    "O cartão 101 está ativo ou válido.",
+                    "O cartão 101 está inválido.",
+                ],
+                "O cartão 101 está ativo",
+                false,
+            ),
+            (
+                vec![
+                    "O cartão 101 está ativo ou válido.",
+                    "O cartão 101 está inválido.",
+                ],
+                "O cartão 101 não está ativo",
+                false,
+            ),
         ] {
             let evidence: Vec<_> = records
                 .iter()
