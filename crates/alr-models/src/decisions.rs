@@ -2707,6 +2707,65 @@ fn score_conflict_answer(
     None
 }
 
+/// Keep the inference window at eight records, but do not silently resolve a
+/// score when its wider eligible inventory contains a fully attributed conflict.
+/// Bound the additional relation work independently of the input size limit.
+fn score_conflict_scope_answer(
+    qid: &str,
+    ranked: &[(&PreparedEvidence, f64)],
+    claims: Vec<String>,
+) -> Option<DecisionAnswer> {
+    const INFERENCE_WINDOW: usize = 8;
+    const MAX_RELATION_PAIRS: usize = 256;
+    const MAX_RELATION_INPUT_BYTES: usize = 1024 * 1024;
+    if ranked.len() <= INFERENCE_WINDOW {
+        return score_conflict_answer(qid, ranked, claims);
+    }
+    let claim_count = claims.len();
+    let record_bytes = ranked.iter().fold(0usize, |sum, (record, _)| {
+        sum.saturating_add(record.clean_excerpt.len())
+    });
+    let claim_bytes = claims
+        .iter()
+        .fold(0usize, |sum, claim| sum.saturating_add(claim.len()));
+    let work_bytes = record_bytes
+        .saturating_mul(claim_count)
+        .saturating_add(claim_bytes.saturating_mul(ranked.len()));
+    if ranked.len().saturating_mul(claim_count) <= MAX_RELATION_PAIRS
+        && work_bytes <= MAX_RELATION_INPUT_BYTES
+    {
+        return score_conflict_answer(qid, ranked, claims);
+    }
+    // A conflict in the original window is still reportable. Otherwise the
+    // wider consistency check is incomplete, not evidence of consistency.
+    if let Some(conflict) = score_conflict_answer(qid, &ranked[..INFERENCE_WINDOW], claims) {
+        return Some(conflict);
+    }
+    let reason = "score_conflict_scope_budget_exhausted".to_string();
+    Some(DecisionAnswer {
+        question_id: qid.to_string(),
+        question_type: "score".to_string(),
+        status: DecisionResolutionStatus::Abstained,
+        answer: Value::Null,
+        state: None,
+        probabilities: BTreeMap::new(),
+        confidence: 0.0,
+        calibrated_probability: None,
+        calibration_status: "uncalibrated".to_string(),
+        score_details: None,
+        citations: Vec::new(),
+        contradicting_citations: Vec::new(),
+        joint_proof: None,
+        joint_conflict: None,
+        reasoning: reason.clone(),
+        decision_strategy: "score_conflict_scope_guard".to_string(),
+        refusal_reason: Some(reason),
+        order_invariant: None,
+        id_invariant: None,
+        action_authorized: false,
+    })
+}
+
 fn calibrate_optional(
     ctx: &DecisionsEvalContext<'_>,
     primitive: &str,
@@ -4006,7 +4065,8 @@ fn evaluate_score_question(
         });
     }
 
-    let top_ev = rank_evidence_for_question(qspec, req, &shared.active, 8);
+    let ranked = rank_evidence_for_question(qspec, req, &shared.active, shared.active.len());
+    let top_ev = ranked.iter().take(8).copied().collect::<Vec<_>>();
     let combined_text = top_ev
         .iter()
         .map(|(p, _)| p.clean_excerpt.as_str())
@@ -4018,12 +4078,13 @@ fn evaluate_score_question(
 
     if crit.get("criteria").and_then(Value::as_array).is_some() {
         let mc = parse_multi_criteria_rubric(crit)?;
-        if let Some(conflict) = score_conflict_answer(
+        if let Some(conflict) = score_conflict_scope_answer(
             qid,
-            &top_ev,
+            &ranked,
             mc.criteria
                 .iter()
-                .flat_map(|c| c.rubric.levels.iter().map(|lv| lv.description.clone())),
+                .flat_map(|c| c.rubric.levels.iter().map(|lv| lv.description.clone()))
+                .collect(),
         ) {
             return Ok(conflict);
         }
@@ -4133,10 +4194,14 @@ fn evaluate_score_question(
         "lexical_score"
     };
     let rubric: Rubric = parse_rubric(crit)?;
-    if let Some(conflict) = score_conflict_answer(
+    if let Some(conflict) = score_conflict_scope_answer(
         qid,
-        &top_ev,
-        rubric.levels.iter().map(|lv| lv.description.clone()),
+        &ranked,
+        rubric
+            .levels
+            .iter()
+            .map(|lv| lv.description.clone())
+            .collect(),
     ) {
         return Ok(conflict);
     }
@@ -5462,6 +5527,98 @@ mod tests {
         assert!(abstained
             .iter()
             .all(|c| c.polarity == CitationPolarity::Contextual));
+    }
+
+    #[test]
+    fn score_conflict_guard_checks_eligible_records_outside_inference_window() {
+        let yes = "The pressure gauge is calibrated";
+        let no = "The pressure gauge is not calibrated";
+        let mut evidence: Vec<_> = (0..8)
+            .map(|i| {
+                mk_ev(
+                    &format!("a{i}"),
+                    &format!("{yes}. Administrative note {i}."),
+                    TrustTier::VerifiedInternal,
+                )
+            })
+            .collect();
+        evidence.push(mk_ev("z", no, TrustTier::Unverified));
+        let mut req: DecisionsRequest = serde_json::from_value(json!({
+            "profile":"fast", "reference_time":"2026-12-02T00:00:00Z", "subject":{"id":"acct_42"},
+            "evidence":evidence, "questions":{"s":{"type":"score","criteria":[no,yes]}}
+        }))
+        .unwrap();
+        let ctx = DecisionsEvalContext::default();
+        let shared = prepare_shared_context(&req, DecisionExecutionProfile::Fast, &ctx);
+        let ranked = rank_evidence_for_question(&req.questions["s"], &req, &shared.active, 8);
+        assert_eq!(ranked.len(), 8);
+        assert!(ranked.iter().all(|(p, _)| p.item.id != "z"));
+        assert!(score_conflict_answer("s", &ranked, [yes.to_string()]).is_none());
+        for rubric in [
+            json!([no, yes]),
+            json!({"criteria":[{"id":"gauge","rubric":[no,yes]}]}),
+        ] {
+            req.questions.get_mut("s").unwrap().criteria = Some(rubric);
+            for _ in 0..2 {
+                let response = evaluate_decisions(&req, &ctx).unwrap();
+                let answer = &response.answers["s"];
+                assert_eq!(
+                    answer.status,
+                    DecisionResolutionStatus::ConflictingEvidence,
+                    "{answer:?}"
+                );
+                assert!(
+                    answer.answer.is_null()
+                        && answer.probabilities.is_empty()
+                        && !answer.action_authorized
+                );
+                assert!(answer
+                    .citations
+                    .iter()
+                    .chain(&answer.contradicting_citations)
+                    .any(|c| c.evidence_id == "z"));
+                req.evidence.reverse();
+            }
+        }
+        req.evidence
+            .iter_mut()
+            .find(|e| e.id == "z")
+            .unwrap()
+            .subject_id = Some("foreign".to_string());
+        let answer = &evaluate_decisions(&req, &ctx).unwrap().answers["s"];
+        assert_ne!(answer.status, DecisionResolutionStatus::ConflictingEvidence);
+    }
+
+    #[test]
+    fn score_conflict_scope_exhaustion_is_not_consistency() {
+        let yes = "The pressure gauge is calibrated";
+        let no = "The pressure gauge is not calibrated";
+        let req: DecisionsRequest = serde_json::from_value(json!({
+            "profile":"fast", "reference_time":"2026-12-02T00:00:00Z",
+            "evidence":[mk_ev("a",yes,TrustTier::VerifiedInternal),mk_ev("b",no,TrustTier::VerifiedInternal)],
+            "questions":{"s":{"type":"score","criteria":[no,yes]}}
+        })).unwrap();
+        let ctx = DecisionsEvalContext::default();
+        let shared = prepare_shared_context(&req, DecisionExecutionProfile::Fast, &ctx);
+        let positive = shared.active.iter().find(|p| p.item.id == "a").unwrap();
+        let negative = shared.active.iter().find(|p| p.item.id == "b").unwrap();
+        let mut ranked = vec![(positive, 1.0); 129];
+        let claims = || vec![yes.to_string(), no.to_string()];
+        let answer = score_conflict_scope_answer("s", &ranked, claims()).unwrap();
+        assert_eq!(answer.status, DecisionResolutionStatus::Abstained);
+        assert_eq!(
+            answer.refusal_reason.as_deref(),
+            Some("score_conflict_scope_budget_exhausted")
+        );
+        assert!(
+            answer.answer.is_null()
+                && answer.probabilities.is_empty()
+                && answer.citations.is_empty()
+                && !answer.action_authorized
+        );
+        ranked[7] = (negative, 1.0);
+        let answer = score_conflict_scope_answer("s", &ranked, claims()).unwrap();
+        assert_eq!(answer.status, DecisionResolutionStatus::ConflictingEvidence);
     }
 
     #[test]
