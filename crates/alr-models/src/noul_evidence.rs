@@ -2558,6 +2558,24 @@ pub(crate) fn atomic_irregular_action_relation(
             predicate,
         })
     }
+    // A short named payment frame has no article. Preserve both participant
+    // identities and the direction of payment when resolving pay/paid.
+    fn named_payment<'a>(words: &[&'a str]) -> Option<(&'a str, &'a str)> {
+        fn name(word: &str) -> bool {
+            let mut bytes = word.bytes();
+            word.len() >= 2
+                && bytes.next().is_some_and(|b| b.is_ascii_uppercase())
+                && bytes.all(|b| b.is_ascii_lowercase())
+        }
+        let (actor, object) = match words {
+            [actor, "paid", object] | [actor, "did", "not", "pay", object] => (*actor, *object),
+            [object, "was", "paid", "by", actor] | [object, "was", "not", "paid", "by", actor] => {
+                (*actor, *object)
+            }
+            _ => return None,
+        };
+        (name(actor) && name(object) && actor != object).then_some((actor, object))
+    }
     // Fast reject before allocating or classifying unrelated records.
     let left_negated = evidence.contains(" not ");
     let right_negated = claim.contains(" not ");
@@ -2566,6 +2584,9 @@ pub(crate) fn atomic_irregular_action_relation(
     }
     let left = surface(evidence)?;
     let right = surface(claim)?;
+    if let (Some(a), Some(b)) = (named_payment(&left), named_payment(&right)) {
+        return (a == b).then_some((left_negated == right_negated, left_negated));
+    }
     let a = action(&left, left_negated)?;
     let b = action(&right, right_negated)?;
     (a == b).then_some((left_negated == right_negated, left_negated))
@@ -4097,6 +4118,58 @@ mod tests {
     use super::*;
 
     const PARCEL: &str = "The parcel was not delivered. The carrier says the address was wrong; the customer confirms the address is correct.";
+
+    #[test]
+    fn named_payment_denial_preserves_direction_and_participant_identity() {
+        for (evidence, claim, expected) in [
+            (
+                "Daniel did not pay Maria.",
+                "Daniel paid Maria",
+                Some((false, true)),
+            ),
+            (
+                "Maria was not paid by Daniel.",
+                "Daniel paid Maria",
+                Some((false, true)),
+            ),
+            (
+                "Daniel paid Maria.",
+                "Maria was paid by Daniel",
+                Some((true, false)),
+            ),
+            (
+                "Daniel did not pay Maria.",
+                "Maria was not paid by Daniel",
+                Some((true, true)),
+            ),
+            ("Maria did not pay Daniel.", "Daniel paid Maria", None),
+            ("Daniel did not pay Mariana.", "Daniel paid Maria", None),
+            (
+                "Daniel did not pay Maria yesterday.",
+                "Daniel paid Maria",
+                None,
+            ),
+            ("If Daniel did not pay Maria.", "Daniel paid Maria", None),
+            (
+                "Daniel did not pay Maria USD 20.",
+                "Daniel paid Maria",
+                None,
+            ),
+            ("Daniel did not pay Maria?", "Daniel paid Maria", None),
+        ] {
+            assert_eq!(
+                atomic_irregular_action_relation(evidence, claim),
+                expected,
+                "{evidence} / {claim}"
+            );
+            if let Some((entailed, _)) = expected {
+                assert_eq!(
+                    analyze(evidence, claim).outcome().0,
+                    if entailed { "affirmative" } else { "negative" }
+                );
+            }
+        }
+    }
 
     #[test]
     fn reversed_roles_are_not_supporting_citations() {
