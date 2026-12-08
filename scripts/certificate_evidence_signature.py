@@ -10,6 +10,7 @@ import json
 import re
 
 from certificate_request_signature import _backend
+from verify_certificate_time import parse_instant
 
 DOMAIN = b"ALR\x00decisions-evidence-record\x00v1\x00"
 FIELDS = {"id", "excerpt", "text", "content", "sha256", "source_type", "uri", "trust_tier", "subject_id", "published_at", "retrieved_at", "valid_from", "valid_until", "supersedes"}
@@ -42,10 +43,27 @@ def sign_evidence(record, private_pem, password=None):
     return {"key_sha256": fingerprint, "signature_hex": key.sign(record_message(record)).hex()}
 
 
-def verify_evidence_attestations(request, bundle, registry):
+def key_lifecycle(entry, verification_instant):
+    """Check authority at the relying party's verification instant, not at
+    a timestamp asserted in the signed record. No trusted signing time is
+    available, so expired or revoked keys cannot be grandfathered in.
+    """
+    start = parse_instant(entry["not_before"])
+    end = parse_instant(entry["not_after"])
+    revoked = entry["revoked_at"]
+    revoked = parse_instant(revoked) if revoked is not None else None
+    require(start < end, "invalid key validity interval")
+    # A key can be revoked before activation (e.g. compromise in provisioning).
+    return start <= verification_instant < end and (revoked is None or verification_instant < revoked)
+
+
+def verify_evidence_attestations(request, bundle, registry, *, verification_time=None):
     """Require one authorized signature for every submitted record, retired or not."""
     require(isinstance(bundle, dict) and set(bundle) == {"format", "signatures"} and bundle["format"] == "alr_evidence_ed25519_v1", "invalid evidence signature bundle")
-    require(isinstance(registry, dict) and set(registry) == {"format", "keys"} and registry["format"] == "alr_evidence_trust_v1", "invalid evidence trust registry")
+    require(isinstance(registry, dict) and set(registry) == {"format", "keys"} and registry["format"] in ("alr_evidence_trust_v1", "alr_evidence_trust_v2"), "invalid evidence trust registry")
+    lifecycle = registry["format"] == "alr_evidence_trust_v2"
+    require(lifecycle == (verification_time is not None), "key lifecycle verification requires a v2 registry and explicit trusted verification time")
+    instant = parse_instant(verification_time) if lifecycle else None
     signatures, keys = bundle["signatures"], registry["keys"]
     require(isinstance(signatures, dict) and isinstance(keys, dict) and 1 <= len(keys) <= 64, "invalid signature inventory")
     require(isinstance(request, dict) and isinstance(request.get("evidence"), list) and 2 <= len(request["evidence"]) <= 64, "invalid signed evidence set")
@@ -59,7 +77,11 @@ def verify_evidence_attestations(request, bundle, registry):
     trusted = {}
     for fingerprint, entry in keys.items():
         require(isinstance(fingerprint, str) and re.fullmatch(r"[0-9a-f]{64}", fingerprint), "invalid key fingerprint")
-        require(isinstance(entry, dict) and set(entry) == {"public_key_hex", "scopes"}, "invalid trusted key entry")
+        fields = {"public_key_hex", "scopes"}
+        if lifecycle:
+            fields |= {"not_before", "not_after", "revoked_at"}
+        require(isinstance(entry, dict) and set(entry) == fields, "invalid trusted key entry")
+        currently_authorized = key_lifecycle(entry, instant) if lifecycle else True
         public_hex, scopes = entry["public_key_hex"], entry["scopes"]
         require(isinstance(public_hex, str) and re.fullmatch(r"[0-9a-f]{64}", public_hex), "invalid Ed25519 public key")
         raw = bytes.fromhex(public_hex)
@@ -70,7 +92,7 @@ def verify_evidence_attestations(request, bundle, registry):
             require(isinstance(scope, dict) and set(scope) == set(SCOPE_FIELDS) and all(isinstance(value, str) and value.strip() for value in scope.values()), "invalid exact key scope")
             require(scope["trust_tier"] in ("verified_internal", "trusted_external", "unverified"), "invalid key trust scope")
             allowed.add(tuple(scope[field] for field in SCOPE_FIELDS))
-        trusted[fingerprint] = (public_type.from_public_bytes(raw), allowed)
+        trusted[fingerprint] = (public_type.from_public_bytes(raw), allowed, currently_authorized)
     used = set()
     for identifier, (record, message) in records.items():
         entry = signatures[identifier]
@@ -78,11 +100,12 @@ def verify_evidence_attestations(request, bundle, registry):
         fingerprint, signature = entry["key_sha256"], entry["signature_hex"]
         require(isinstance(fingerprint, str) and fingerprint in trusted, "untrusted evidence signer")
         require(isinstance(signature, str) and re.fullmatch(r"[0-9a-f]{128}", signature), "invalid evidence signature encoding")
-        key, scopes = trusted[fingerprint]
+        key, scopes, currently_authorized = trusted[fingerprint]
+        require(currently_authorized, "evidence signer inactive, expired or revoked at verification time")
         require(tuple(record[field] for field in SCOPE_FIELDS) in scopes, "evidence signer outside authorized scope")
         try:
             key.verify(bytes.fromhex(signature), message)
         except invalid_signature as error:
             raise ValueError("evidence signature verification failed") from error
         used.add(fingerprint)
-    return {"verified_evidence_signature_count": len(records), "evidence_signer_key_sha256": sorted(used)}
+    return {"verified_evidence_signature_count": len(records), "evidence_signer_key_sha256": sorted(used), "verified_evidence_key_lifecycle": lifecycle, "evidence_key_verification_time": verification_time}

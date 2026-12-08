@@ -144,6 +144,7 @@ def main():
     parser.add_argument("--trusted-public-key", help="Independently trusted Ed25519 public key in PEM format (required with signature)")
     parser.add_argument("--evidence-signatures", help="Detached JSON bundle of individual evidence signatures")
     parser.add_argument("--evidence-trust-registry", help="Independently trusted JSON registry with exact signer scopes")
+    parser.add_argument("--evidence-key-verification-time", help="Independently trusted verification instant; requires a v2 evidence trust registry")
     args = parser.parse_args()
     try:
         if args.source_request_sha256 is not None and args.source_request is None:
@@ -154,6 +155,8 @@ def main():
         attest = args.evidence_signatures is not None or args.evidence_trust_registry is not None
         if attest and not (args.source_request and args.evidence_signatures and args.evidence_trust_registry):
             raise ValueError("evidence signature mode requires --source-request, --evidence-signatures and --evidence-trust-registry")
+        if args.evidence_key_verification_time is not None and not attest:
+            raise ValueError("key lifecycle verification requires evidence signature mode")
         with open(args.file, "rb") as source:
             answer = load_json_bytes(source.read())
         if args.question is not None:
@@ -161,7 +164,7 @@ def main():
         original_request = None
         request_digest = None
         signer_key_sha256 = None
-        attestation_report = {"verified_evidence_signature_count": 0, "evidence_signer_key_sha256": []}
+        attestation_report = {"verified_evidence_signature_count": 0, "evidence_signer_key_sha256": [], "verified_evidence_key_lifecycle": False, "evidence_key_verification_time": None}
         if args.source_request is not None:
             with open(args.source_request, "rb") as source:
                 raw_request = source.read()
@@ -176,7 +179,7 @@ def main():
             require(isinstance(original_request, dict), "invalid original request")
         if attest:
             with open(args.evidence_signatures, "rb") as bundle_file, open(args.evidence_trust_registry, "rb") as registry_file:
-                attestation_report = verify_evidence_attestations(original_request, load_json_bytes(bundle_file.read()), load_json_bytes(registry_file.read()))
+                attestation_report = verify_evidence_attestations(original_request, load_json_bytes(bundle_file.read()), load_json_bytes(registry_file.read()), verification_time=args.evidence_key_verification_time)
         counts = verify(answer, args.proposition, strict_language=args.strict_language, source_request=original_request, expected_question=args.question)
     except (OSError, ValueError, TypeError, KeyError, IndexError, RecursionError) as error:
         print(f"INVALID: {error}", file=sys.stderr)

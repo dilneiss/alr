@@ -498,6 +498,101 @@ class PortableCertificateTests(unittest.TestCase):
                 self.assertEqual(json.loads(output.read_text(encoding="utf-8"))["signatures"], {"old": bundle["signatures"]["old"]})
                 self.assertEqual(subprocess.run(cmd, capture_output=True).returncode, 1)
 
+    @staticmethod
+    def lifecycle_registry(registry):
+        registry = copy.deepcopy(registry)
+        registry["format"] = "alr_evidence_trust_v2"
+        for entry in registry["keys"].values():
+            entry.update(not_before="2026-12-01T00:00:00Z", not_after="2027-01-01T00:00:00Z", revoked_at=None)
+        return registry
+
+    def test_key_lifecycle_exact_boundaries_and_no_downgrade(self):
+        request = self.original_request(0)
+        bundle, legacy, _ = self.signed_evidence(request)
+        registry = self.lifecycle_registry(legacy)
+        key = bundle["signatures"]["r0"]["key_sha256"]
+        at = "2026-12-07T00:00:00.000000001Z"
+        def verify_at(changed, when=at):
+            return verify_evidence_attestations(request, bundle, changed, verification_time=when)
+        self.assertFalse(verify_evidence_attestations(request, bundle, legacy)["verified_evidence_key_lifecycle"])
+        result = verify_at(registry)
+        self.assertTrue(result["verified_evidence_key_lifecycle"])
+        self.assertEqual(result["evidence_key_verification_time"], at)
+        for field, value, passes in [
+            ("not_before", "2026-12-07T00:00:00.000000001Z", True),
+            ("not_before", "2026-12-07T00:00:00.000000002Z", False),
+            ("not_after", "2026-12-07T00:00:00.000000002Z", True),
+            ("not_after", "2026-12-07T00:00:00.000000001Z", False),
+            ("revoked_at", "2026-12-06T21:00:00.000000002-03:00", True),
+            ("revoked_at", "2026-12-06T21:00:00.000000001-03:00", False),
+            ("revoked_at", "2026-11-01T00:00:00Z", False),
+            ("not_after", "2026-12-01T00:00:00Z", False),
+            ("not_after", "2026-11-01T00:00:00Z", False),
+            ("not_before", None, False),
+            ("revoked_at", "not a timestamp", False),
+        ]:
+            changed = copy.deepcopy(registry)
+            changed["keys"][key][field] = value
+            with self.subTest(field=field, value=value):
+                if passes:
+                    self.assertTrue(verify_at(changed)["verified_evidence_key_lifecycle"])
+                else:
+                    with self.assertRaises(ValueError):
+                        verify_at(changed)
+        for changed, when in [(registry, None), (legacy, at), (registry, ""), (registry, "2026-12-07T00:00:00"), (registry, "2027-01-01T00:00:00Z")]:
+            with self.subTest(when=when), self.assertRaises(ValueError):
+                verify_at(changed, when)
+        changed = copy.deepcopy(registry)
+        changed["keys"][key].pop("revoked_at")
+        with self.assertRaises(ValueError):
+            verify_at(changed)
+
+    def test_key_rotation_requires_current_authority_for_retired_evidence(self):
+        path = Path(__file__).resolve().parents[1] / "docs/decisions/replacement-certificate-fixtures.json"
+        fixture = json.loads(path.read_text(encoding="utf-8"))[0]
+        request = fixture["request"]
+        bundle, legacy, _ = self.signed_evidence(request)
+        registry = self.lifecycle_registry(legacy)
+        at = "2026-12-07T00:00:00Z"
+        old_fingerprint = bundle["signatures"]["old"]["key_sha256"]
+        registry["keys"][old_fingerprint]["revoked_at"] = at
+        # The old record predates revocation and is retired, but its signature
+        # remains mandatory for a trustworthy reconstruction of history.
+        with self.assertRaisesRegex(ValueError, "inactive, expired or revoked"):
+            verify_evidence_attestations(request, bundle, registry, verification_time=at)
+        old = next(record for record in request["evidence"] if record["id"] == "old")
+        replacement = ed25519.Ed25519PrivateKey.generate()
+        private = replacement.private_bytes(serialization.Encoding.PEM, serialization.PrivateFormat.PKCS8, serialization.NoEncryption())
+        signature = sign_evidence(old, private)
+        fingerprint = signature["key_sha256"]
+        registry["keys"][fingerprint] = {"public_key_hex": replacement.public_key().public_bytes_raw().hex(), "scopes": [{field: old[field] for field in SCOPE_FIELDS}], "not_before": at, "not_after": "2027-02-01T00:00:00Z", "revoked_at": None}
+        bundle["signatures"]["old"] = signature
+        result = verify_evidence_attestations(request, bundle, registry, verification_time=at)
+        self.assertNotIn(old_fingerprint, result["evidence_signer_key_sha256"])
+        self.assertIn(fingerprint, result["evidence_signer_key_sha256"])
+        verify(fixture["answer"], fixture["proposition"], source_request=request)
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            source, response, sigfile, trustfile = (root / name for name in ("request.json", "response.json", "signatures.json", "registry.json"))
+            source.write_text(json.dumps(request), encoding="utf-8")
+            response.write_text(json.dumps({"answers": {"q": fixture["answer"]}}), encoding="utf-8")
+            sigfile.write_text(json.dumps(bundle), encoding="utf-8")
+            trustfile.write_text(json.dumps(registry), encoding="utf-8")
+            base = [sys.executable, str(Path(__file__).with_name("verify_logical_certificate.py")), str(response), "--question", "q", "--proposition", fixture["proposition"]]
+            flags = ["--source-request", str(source), "--evidence-signatures", str(sigfile), "--evidence-trust-registry", str(trustfile)]
+            timed = ["--evidence-key-verification-time", at]
+            result = json.loads(subprocess.run(base + flags + timed, capture_output=True, text=True, check=True).stdout)
+            self.assertTrue(result["verified_evidence_key_lifecycle"])
+            self.assertEqual(result["evidence_key_verification_time"], at)
+            for invalid in [base + flags, base + timed]:
+                result = subprocess.run(invalid, capture_output=True, text=True)
+                self.assertEqual(result.returncode, 1)
+                self.assertEqual(result.stdout, "")
+            trustfile.write_text(json.dumps(legacy), encoding="utf-8")
+            result = subprocess.run(base + flags + timed, capture_output=True, text=True)
+            self.assertEqual(result.returncode, 1)
+            self.assertEqual(result.stdout, "")
+
     def test_signed_request_cli_end_to_end(self):
         script = Path(__file__).with_name("verify_logical_certificate.py")
         signer = Path(__file__).with_name("sign_certificate_request.py")
