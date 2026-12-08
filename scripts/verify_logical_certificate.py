@@ -1,0 +1,143 @@
+"""Check an ALR portable Boolean certificate using only Python's standard library.
+
+This proves a consequence of the supplied formalization, not correctness of
+the natural-language translation, source authenticity or temporal eligibility.
+"""
+
+import argparse
+import hashlib
+import json
+import re
+import sys
+
+
+def require(condition, message):
+    if not condition:
+        raise ValueError(message)
+
+
+def check_tokens(tokens, count):
+    require(isinstance(tokens, list) and tokens, "empty formula")
+    depth = 0
+    for token in tokens:
+        if type(token) is int:
+            require(1 <= abs(token) <= count, "invalid atom index")
+            depth += 1
+        elif token == "not":
+            require(depth >= 1, "invalid unary operator")
+        elif token in ("and", "or"):
+            require(depth >= 2, "invalid binary operator")
+            depth -= 1
+        else:
+            raise ValueError("unknown formula token")
+    require(depth == 1, "invalid formula stack")
+
+
+def evaluate(tokens, assignment):
+    stack = []
+    for token in tokens:
+        if type(token) is int:
+            value = bool(assignment & (1 << (abs(token) - 1)))
+            stack.append(value if token > 0 else not value)
+        elif token == "not":
+            stack[-1] = not stack[-1]
+        else:
+            right = stack.pop()
+            left = stack.pop()
+            stack.append(left and right if token == "and" else left or right)
+    return stack[0]
+
+
+def verify(answer, expected_proposition):
+    """Return model counts, or raise ValueError on missing/invalid certificates."""
+    require(isinstance(answer, dict), "expected answer object")
+    require(answer.get("action_authorized") is False, "unexpected authorization")
+    proof, conflict = answer.get("joint_proof"), answer.get("joint_conflict")
+    require((proof is None) != (conflict is None), "expected exactly one joint result")
+    result = proof if proof is not None else conflict
+    require(isinstance(result, dict), "invalid joint result")
+    require(result.get("proposition") == expected_proposition.strip(), "query mismatch")
+    certificate = result.get("logical_certificate")
+    require(isinstance(certificate, dict), "portable certificate unavailable")
+    require(certificate.get("format") == "alr_postfix_truth_table_v1", "unknown format")
+    require(certificate.get("proposition") == result["proposition"], "certificate query mismatch")
+    if proof is not None:
+        require(result.get("method") == "bounded_binary_sat_v1", "unknown proof method")
+        conclusion = result.get("conclusion")
+        require(type(conclusion) is bool and answer.get("answer") is conclusion, "answer mismatch")
+        require(answer.get("state") == ("TRUE" if conclusion else "FALSE"), "state mismatch")
+        selected, context = result.get("premises"), result.get("consistency_context", [])
+    else:
+        require(result.get("method") == "bounded_binary_conflict_v1", "unknown conflict method")
+        conclusion = None
+        require("answer" in answer and answer["answer"] is None and answer.get("state") == "UNKNOWN", "conflict is not an abstention")
+        selected, context = result.get("conflicting_records"), result.get("checked_context", [])
+    require("conclusion" in certificate and certificate["conclusion"] is conclusion, "certificate conclusion mismatch")
+    require(isinstance(selected, list) and isinstance(context, list), "invalid record lists")
+    citations = selected + context
+    require((2 if proof is not None else 1) <= len(selected) and 2 <= len(citations) <= 10, "record limit")
+    require(type(certificate.get("selected_count")) is int and certificate["selected_count"] == len(selected), "selected count mismatch")
+    bindings = certificate.get("bindings")
+    require(isinstance(bindings, list) and len(bindings) == len(citations), "binding count mismatch")
+    ids = set()
+    for citation, binding in zip(citations, bindings):
+        require(isinstance(citation, dict) and isinstance(binding, dict), "invalid binding")
+        identifier, digest, excerpt = citation.get("evidence_id"), citation.get("sha256"), citation.get("matched_excerpt")
+        require(isinstance(identifier, str) and identifier and identifier not in ids, "duplicate or invalid evidence ID")
+        ids.add(identifier)
+        require(isinstance(digest, str) and re.fullmatch(r"[0-9a-f]{64}", digest), "invalid digest")
+        require(isinstance(excerpt, str) and citation.get("polarity") == "contextual", "invalid citation")
+        require(binding == {"evidence_id": identifier, "source_sha256": digest, "excerpt_sha256": hashlib.sha256(excerpt.encode("utf-8")).hexdigest()}, "binding mismatch")
+    formulas = certificate.get("formulas")
+    require(isinstance(formulas, dict), "invalid formalization")
+    atoms, query, records = formulas.get("atoms"), formulas.get("query"), formulas.get("records")
+    require(isinstance(atoms, list) and 1 <= len(atoms) <= 12, "atom limit")
+    identities = set()
+    for atom in atoms:
+        require(isinstance(atom, dict) and set(atom) == {"subject", "positive", "negative"}, "invalid atom")
+        subject, positive, negative = atom["subject"], atom["positive"], atom["negative"]
+        require(isinstance(subject, list) and len(subject) >= 2 and all(isinstance(s, str) and s for s in subject) and subject[-1].isascii() and subject[-1].isdigit(), "invalid subject")
+        require(isinstance(positive, str) and isinstance(negative, str) and positive and negative and positive != negative, "invalid property")
+        identity = (tuple(subject), positive, negative)
+        require(identity not in identities, "duplicate atom")
+        identities.add(identity)
+    require(isinstance(records, list) and len(records) == len(citations), "formula count mismatch")
+    require(all(isinstance(f, list) for f in [query, *records]), "invalid formula list")
+    require(sum(map(len, [query, *records])) <= 512, "token limit")
+    for formula in [query, *records]:
+        check_tokens(formula, len(atoms))
+    selected_models = complete_models = 0
+    for assignment in range(1 << len(atoms)):
+        if not all(evaluate(formula, assignment) for formula in records[:len(selected)]):
+            continue
+        selected_models += 1
+        require(conclusion is not None, "satisfying assignment refutes inconsistency")
+        require(evaluate(query, assignment) is conclusion, "countermodel refutes conclusion")
+        if all(evaluate(formula, assignment) for formula in records[len(selected):]):
+            complete_models += 1
+    if conclusion is not None:
+        require(selected_models > 0 and complete_models > 0, "inconsistent premises cannot prove a conclusion")
+    return {"assignments_checked": 1 << len(atoms), "selected_models": selected_models, "complete_models": complete_models}
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("file", help="JSON Decisions answer or response")
+    parser.add_argument("--question", help="Question ID when input is a full response")
+    parser.add_argument("--proposition", required=True, help="Expected original proposition")
+    args = parser.parse_args()
+    try:
+        with open(args.file, encoding="utf-8") as source:
+            answer = json.load(source)
+        if args.question is not None:
+            answer = answer["answers"][args.question]
+        counts = verify(answer, args.proposition)
+    except (OSError, ValueError, TypeError, KeyError, IndexError, RecursionError) as error:
+        print(f"INVALID: {error}", file=sys.stderr)
+        return 1
+    print(json.dumps({"verified_formal_consequence": True, **counts}))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

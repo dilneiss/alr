@@ -82,6 +82,7 @@ jobs:
           PY
           python3 scripts/prepare_release_metadata.py --sha "${{ github.sha }}" --run-number "${{ github.run_number }}" --notes-out /tmp/ci-release-notes.md
           python3 -m unittest discover -s scripts -p test_ensure_release_tag.py -v
+          python3 -m unittest discover -s scripts -p test_verify_logical_certificate.py -v
 
       - name: Verify Documentation Links
         run: python3 scripts/check_doc_links.py

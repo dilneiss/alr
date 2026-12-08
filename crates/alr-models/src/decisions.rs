@@ -562,6 +562,27 @@ pub struct ReplacementWitness {
     pub superseded_by: Option<String>,
 }
 
+/// Export an explicitly bounded formalization, with exact record order and
+/// bindings to the cited excerpts. Source authenticity and interpretation of
+/// natural language remain separate from checking the formal consequence.
+fn portable_joint_certificate(
+    proposition: &str,
+    conclusion: Option<bool>,
+    selected: &[EvidenceCitation],
+    context: &[EvidenceCitation],
+) -> Option<Value> {
+    let citations: Vec<_> = selected.iter().chain(context).collect();
+    let excerpts: Vec<_> = citations
+        .iter()
+        .map(|p| p.matched_excerpt.as_str())
+        .collect();
+    let formulas = crate::noul_evidence::portable_binary_formulas(&excerpts, proposition)?;
+    let bindings: Vec<_> = citations.iter().map(|p| json!({"evidence_id":p.evidence_id,"source_sha256":p.sha256,"excerpt_sha256":sha256_hex(p.matched_excerpt.as_bytes())})).collect();
+    Some(
+        json!({"format":"alr_postfix_truth_table_v1","proposition":proposition,"conclusion":conclusion,"selected_count":selected.len(),"bindings":bindings,"formulas":formulas}),
+    )
+}
+
 /// A sufficient set of premises, not a list of individually decisive votes.
 /// The conclusion is logical conditional on these premises, not a calibrated
 /// empirical probability or authentication of the sources.
@@ -580,6 +601,8 @@ pub struct JointEvidenceProof {
     pub consistency_context: Vec<EvidenceCitation>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub replacement_context: Vec<ReplacementWitness>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub logical_certificate: Option<Value>,
 }
 
 impl JointEvidenceProof {
@@ -590,6 +613,13 @@ impl JointEvidenceProof {
             || self.proposition != expected_proposition.trim()
             || !(2..=10).contains(&self.premises.len())
             || self.premises.len() + self.consistency_context.len() > 10
+            || self.logical_certificate
+                != portable_joint_certificate(
+                    &self.proposition,
+                    Some(self.conclusion),
+                    &self.premises,
+                    &self.consistency_context,
+                )
         {
             return false;
         }
@@ -632,6 +662,8 @@ pub struct JointConflictDiagnostic {
     pub checked_context: Vec<EvidenceCitation>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub replacement_context: Vec<ReplacementWitness>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub logical_certificate: Option<Value>,
 }
 
 impl JointConflictDiagnostic {
@@ -640,6 +672,13 @@ impl JointConflictDiagnostic {
             || self.proposition != expected_proposition.trim()
             || self.conflicting_records.is_empty()
             || !(2..=10).contains(&(self.conflicting_records.len() + self.checked_context.len()))
+            || self.logical_certificate
+                != portable_joint_certificate(
+                    &self.proposition,
+                    None,
+                    &self.conflicting_records,
+                    &self.checked_context,
+                )
         {
             return false;
         }
@@ -3603,6 +3642,8 @@ fn evaluate_noul_question(
                     checked_context.push(citation);
                 }
             }
+            let logical_certificate =
+                portable_joint_certificate(&prop, None, &conflicting_records, &checked_context);
             let diagnostic = JointConflictDiagnostic {
                 method: "bounded_binary_conflict_v1".to_string(),
                 proposition: prop.clone(),
@@ -3610,6 +3651,7 @@ fn evaluate_noul_question(
                 conflicting_records,
                 checked_context,
                 replacement_context: joint_replacement_context(req, &shared.report),
+                logical_certificate,
             };
             if diagnostic.verifies_inconsistency(&prop) {
                 return Ok(DecisionAnswer {
@@ -3647,6 +3689,12 @@ fn evaluate_noul_question(
             let conclusion = joint.state == NoulDecisionState::True;
             let (premises, consistency_context) =
                 reduce_joint_binary_premises(&top_ev, &prop, conclusion);
+            let logical_certificate = portable_joint_certificate(
+                &prop,
+                Some(conclusion),
+                &premises,
+                &consistency_context,
+            );
             let proof = JointEvidenceProof {
                 method: "bounded_binary_sat_v1".to_string(),
                 conclusion,
@@ -3655,6 +3703,7 @@ fn evaluate_noul_question(
                 premises,
                 consistency_context,
                 replacement_context: joint_replacement_context(req, &shared.report),
+                logical_certificate,
             };
             if proof.verifies_conclusion(&prop) {
                 return Ok(DecisionAnswer {
@@ -5802,6 +5851,88 @@ mod tests {
                     "variant={variant}: {forged:?}"
                 );
                 assert_eq!(forged.state.as_deref(), Some("UNKNOWN"));
+            }
+        }
+    }
+
+    #[test]
+    fn portable_joint_certificates_bind_formulas_and_original_queries() {
+        let mut fixtures = Vec::new();
+        for (records, claim, conflict) in [
+            (
+                vec![
+                    "The card 101 is active or valid.",
+                    "The card 101 is invalid.",
+                ],
+                "The card 101 is active",
+                false,
+            ),
+            (
+                vec![
+                    "The card 101 is active or valid.",
+                    "The card 101 is invalid.",
+                ],
+                "The card 101 is inactive",
+                false,
+            ),
+            (
+                vec![
+                    "The card 101 is active or valid.",
+                    "The card 101 is invalid.",
+                    "The card 101 is inactive.",
+                    "The terminal 202 is active.",
+                ],
+                "The card 101 is open",
+                true,
+            ),
+            (
+                vec![
+                    "(The card 101 is active and valid) or (The terminal 202 is active).",
+                    "The terminal 202 is inactive.",
+                ],
+                "not (The card 101 is active and valid)",
+                false,
+            ),
+        ] {
+            let evidence: Vec<_> = records
+                .iter()
+                .enumerate()
+                .map(|(i, text)| mk_ev(&format!("r{i}"), text, TrustTier::VerifiedInternal))
+                .collect();
+            let req: DecisionsRequest = serde_json::from_value(json!({"profile":"fast","reference_time":"2026-12-02T00:00:00Z","evidence":evidence,"questions":{"q":{"type":"noul","proposition":claim}}})).unwrap();
+            let answer = evaluate_decisions(&req, &DecisionsEvalContext::default())
+                .unwrap()
+                .answers
+                .remove("q")
+                .unwrap();
+            let mut forged = answer.clone();
+            if conflict {
+                let diagnostic = forged.joint_conflict.as_mut().unwrap();
+                assert!(diagnostic.verifies_inconsistency(claim));
+                assert!(diagnostic.logical_certificate.is_some());
+                diagnostic.logical_certificate.as_mut().unwrap()["formulas"]["query"] = json!([1]);
+                assert!(!diagnostic.verifies_inconsistency(claim));
+            } else {
+                let proof = forged.joint_proof.as_mut().unwrap();
+                assert!(proof.verifies_conclusion(claim));
+                assert!(proof.logical_certificate.is_some());
+                proof.logical_certificate = None;
+                assert!(!proof.verifies_conclusion(claim));
+            }
+            fixtures.push(json!({"proposition":claim,"answer":answer}));
+        }
+        let published: Vec<Value> = serde_json::from_str(include_str!(
+            "../../../docs/decisions/logical-certificate-fixtures.json"
+        ))
+        .unwrap();
+        assert_eq!(fixtures.len(), published.len());
+        for (current, recorded) in fixtures.iter().zip(&published) {
+            assert_eq!(current["proposition"], recorded["proposition"]);
+            for key in ["joint_proof", "joint_conflict"] {
+                assert_eq!(
+                    current["answer"][key]["logical_certificate"],
+                    recorded["answer"][key]["logical_certificate"]
+                );
             }
         }
     }

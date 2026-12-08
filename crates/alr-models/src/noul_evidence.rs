@@ -1423,6 +1423,98 @@ fn collect_binary_scopes(formula: &GroupedBinaryFormula, scopes: &mut BTreeSet<B
     }
 }
 
+/// Portable, bounded formalization. The verifier needs no ALR parser or
+/// solver. Signed atom indices are one-based; operators are postfix.
+pub(crate) fn portable_binary_formulas(records: &[&str], claim: &str) -> Option<serde_json::Value> {
+    use serde_json::json;
+    if !(2..=10).contains(&records.len()) {
+        return None;
+    }
+    let (query, formulas) = parse_binary_records(records, claim)?;
+    let mut scopes = BTreeSet::new();
+    collect_binary_scopes(&query, &mut scopes);
+    for formula in &formulas {
+        collect_binary_scopes(formula, &mut scopes);
+    }
+    if scopes.is_empty() || scopes.len() > 12 {
+        return None;
+    }
+    let indices: BTreeMap<_, _> = scopes
+        .iter()
+        .enumerate()
+        .map(|(i, scope)| (scope.clone(), (i + 1) as i32))
+        .collect();
+    fn encode(
+        formula: &GroupedBinaryFormula,
+        indices: &BTreeMap<BinaryScope, i32>,
+        out: &mut Vec<serde_json::Value>,
+    ) {
+        let literal = |lit: &BinaryLiteral| {
+            json!(if lit.value {
+                indices[&lit.scope]
+            } else {
+                -indices[&lit.scope]
+            })
+        };
+        match formula {
+            GroupedBinaryFormula::Atom(lit) => out.push(literal(lit)),
+            GroupedBinaryFormula::Flat(and, lits) => {
+                for (i, lit) in lits.iter().enumerate() {
+                    out.push(literal(lit));
+                    if i > 0 {
+                        out.push(json!(if *and { "and" } else { "or" }));
+                    }
+                }
+            }
+            GroupedBinaryFormula::Group(and, children) => {
+                for (i, child) in children.iter().enumerate() {
+                    encode(child, indices, out);
+                    if i > 0 {
+                        out.push(json!(if *and { "and" } else { "or" }));
+                    }
+                }
+            }
+            GroupedBinaryFormula::Not(child) => {
+                encode(child, indices, out);
+                out.push(json!("not"));
+            }
+        }
+    }
+    let mut query_tokens = Vec::new();
+    encode(&query, &indices, &mut query_tokens);
+    let mut total = query_tokens.len();
+    let mut start = 0;
+    let mut grouped = Vec::new();
+    for record in records {
+        let count = record
+            .trim()
+            .trim_end_matches('.')
+            .split(['.', ';'])
+            .count();
+        let mut tokens = Vec::new();
+        for (i, formula) in formulas.get(start..start + count)?.iter().enumerate() {
+            encode(formula, &indices, &mut tokens);
+            if i > 0 {
+                tokens.push(json!("and"));
+            }
+        }
+        start += count;
+        total += tokens.len();
+        grouped.push(tokens);
+    }
+    if start != formulas.len() || total > 512 {
+        return None;
+    }
+    let atoms: Vec<_> = scopes
+        .iter()
+        .map(|(subject, axis)| {
+            let (positive, negative) = BINARY_STATES[*axis];
+            json!({"subject":subject,"positive":positive,"negative":negative})
+        })
+        .collect();
+    Some(json!({"atoms":atoms,"query":query_tokens,"records":grouped}))
+}
+
 /// Bit 0: a model refutes the query; bit 1: a model supports it. No model
 /// means inconsistency. An exhausted search never certifies a conclusion.
 fn enumerate_binary_models(

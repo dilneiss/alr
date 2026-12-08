@@ -4,6 +4,23 @@
   "title": "ALR DecisionsResponse",
   "type": "object",
   "$defs": {
+    "logical_certificate": {
+      "type": "object",
+      "required": ["format", "proposition", "conclusion", "selected_count", "bindings", "formulas"],
+      "properties": {
+        "format": { "const": "alr_postfix_truth_table_v1" },
+        "proposition": { "type": "string", "minLength": 1 },
+        "conclusion": { "type": ["boolean", "null"] },
+        "selected_count": { "type": "integer", "minimum": 1, "maximum": 10 },
+        "bindings": { "type": "array", "minItems": 2, "maxItems": 10, "items": { "type": "object", "required": ["evidence_id", "source_sha256", "excerpt_sha256"], "properties": { "evidence_id": { "type": "string" }, "source_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }, "excerpt_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" } }, "additionalProperties": false } },
+        "formulas": { "type": "object", "required": ["atoms", "query", "records"], "properties": {
+          "atoms": { "type": "array", "minItems": 1, "maxItems": 12, "items": { "type": "object", "required": ["subject", "positive", "negative"], "properties": { "subject": { "type": "array", "minItems": 2, "items": { "type": "string" } }, "positive": { "type": "string" }, "negative": { "type": "string" } }, "additionalProperties": false } },
+          "query": { "$ref": "#/$defs/postfix_formula" },
+          "records": { "type": "array", "minItems": 2, "maxItems": 10, "items": { "$ref": "#/$defs/postfix_formula" } }
+        }, "additionalProperties": false }
+      }, "additionalProperties": false
+    },
+    "postfix_formula": { "type": "array", "minItems": 1, "maxItems": 512, "items": { "oneOf": [{ "type": "integer", "minimum": -12, "maximum": 12, "not": { "const": 0 } }, { "enum": ["and", "or", "not"] }] } },
     "replacement_witness": {
       "type": "object",
       "required": ["record"],
@@ -165,7 +182,8 @@
               "temporal_scope": { "$ref": "#/$defs/joint_temporal_scope" },
               "premises": { "type": "array", "minItems": 2, "maxItems": 10, "items": { "$ref": "#/$defs/evidence_citation" } },
               "consistency_context": { "type": "array", "maxItems": 8, "items": { "$ref": "#/$defs/evidence_citation" }, "description": "Records checked in the original consistent set but removed after proving the same conclusion without them. Together with premises, at most ten distinct records." },
-              "replacement_context": { "type": "array", "items": { "$ref": "#/$defs/replacement_witness" }, "description": "Complete submitted replacement-graph participants when any replacement was applied. Historical records are provenance only, not logical premises." }
+              "replacement_context": { "type": "array", "items": { "$ref": "#/$defs/replacement_witness" }, "description": "Complete submitted replacement-graph participants when any replacement was applied. Historical records are provenance only, not logical premises." },
+              "logical_certificate": { "$ref": "#/$defs/logical_certificate" }
             }
           },
           "joint_conflict": {
@@ -178,7 +196,8 @@
               "temporal_scope": { "$ref": "#/$defs/joint_temporal_scope" },
               "conflicting_records": { "type": "array", "minItems": 1, "maxItems": 10, "items": { "$ref": "#/$defs/evidence_citation" } },
               "checked_context": { "type": "array", "maxItems": 9, "items": { "$ref": "#/$defs/evidence_citation" } },
-              "replacement_context": { "type": "array", "items": { "$ref": "#/$defs/replacement_witness" } }
+              "replacement_context": { "type": "array", "items": { "$ref": "#/$defs/replacement_witness" } },
+              "logical_certificate": { "$ref": "#/$defs/logical_certificate" }
             }
           },
           "reasoning": { "type": "string" },
