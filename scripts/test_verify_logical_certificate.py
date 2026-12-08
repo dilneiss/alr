@@ -131,6 +131,21 @@ class PortableCertificateTests(unittest.TestCase):
             with self.subTest(text=text), self.assertRaises(ValueError):
                 parse(text)
 
+    def test_explicit_grouped_conditionals(self):
+        for prefix, connector, antecedent, consequent in [
+            ("If", "then", "The card 101 is active", "The terminal 202 is online"),
+            ("Se", "então", "O cartão 101 está ativo", "O terminal 202 está válido"),
+        ]:
+            rule = f"{prefix} ({antecedent}) {connector} ({consequent})"
+            self.assertEqual(parse(rule), parse(antecedent) + ["not"] + parse(consequent) + ["or"])
+            for malformed in [f"{prefix} ({antecedent}) {connector} {consequent}", f"{rule} or ({antecedent})", f"{prefix} () {connector} ({consequent})"]:
+                with self.subTest(malformed=malformed), self.assertRaises(ValueError):
+                    parse(malformed)
+        formulas = {"atoms": [{"subject": ["card", "101"], "positive": "active", "negative": "inactive"}, {"subject": ["terminal", "202"], "positive": "online", "negative": "offline"}], "query": [2], "records": [[1, "not", 2, "or"], [1]]}
+        verify_translation(formulas, "The terminal 202 is online", ["If (The card 101 is active) then (The terminal 202 is online).", "The card 101 is active."])
+        with self.assertRaisesRegex(ValueError, "independent translation record mismatch"):
+            verify_translation(formulas, "The terminal 202 is online", ["If (The terminal 202 is online) then (The card 101 is active).", "The card 101 is active."])
+
     def test_explicit_natural_group_negation(self):
         for prefix, atom_a, atom_b in [
             ("It is not true that", "The card 101 is active", "The card 101 is valid"),

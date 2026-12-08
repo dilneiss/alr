@@ -1056,6 +1056,47 @@ fn outer_binary_group(text: &str) -> Option<&str> {
     (depth == 0).then_some(inner)
 }
 
+/// Parse exactly `if (A) then (B)` or `se (A) então (B)`.
+/// Explicit operand boundaries are mandatory: no inferred scope, causal
+/// interpretation, or assertion of either operand in isolation.
+fn grouped_binary_implication(text: &str, depth: usize) -> Option<GroupedBinaryFormula> {
+    let open = text.find('(')?;
+    let prefix = canonical(text[..open].trim());
+    let connector = match prefix.as_str() {
+        "if" => "then",
+        "se" => "entao",
+        _ => return None,
+    };
+    let mut nesting = 0usize;
+    let mut close = None;
+    for (offset, ch) in text[open..].char_indices() {
+        match ch {
+            '(' => nesting += 1,
+            ')' => {
+                nesting = nesting.checked_sub(1)?;
+                if nesting == 0 {
+                    close = Some(open + offset);
+                    break;
+                }
+            }
+            _ => {}
+        }
+    }
+    let close = close?;
+    let tail = text[close + 1..].trim();
+    let next_open = tail.find('(')?;
+    if canonical(tail[..next_open].trim()) != connector {
+        return None;
+    }
+    let left = grouped_binary_formula(&text[open + 1..close], depth + 1)?;
+    let right = grouped_binary_formula(outer_binary_group(&tail[next_open..])?, depth + 1)?;
+    // Material implication: A -> B is exactly (!A || B).
+    Some(GroupedBinaryFormula::Group(
+        false,
+        vec![GroupedBinaryFormula::Not(Box::new(left)), right],
+    ))
+}
+
 /// Only explicit grouping determines mixed operator precedence. At each
 /// level, accept a homogeneous connector; never infer a missing group.
 fn grouped_binary_formula(text: &str, depth: usize) -> Option<GroupedBinaryFormula> {
@@ -1086,6 +1127,12 @@ fn grouped_binary_formula(text: &str, depth: usize) -> Option<GroupedBinaryFormu
     }
     if let Some(inner) = outer_binary_group(text) {
         return grouped_binary_formula(inner, depth + 1);
+    }
+    if text
+        .find('(')
+        .is_some_and(|open| matches!(canonical(text[..open].trim()).as_str(), "if" | "se"))
+    {
+        return grouped_binary_implication(text, depth);
     }
     // The natural-language negation must govern exactly one explicit group.
     // Do not guess its scope when a connector follows the closing parenthesis.
@@ -1263,12 +1310,14 @@ pub(crate) fn grouped_binary_fallback_blocked(records: &[&str], claim: &str) -> 
                     return false;
                 }
                 let tokens = tokens_of(part);
-                tokens
+                tokens.iter().any(|t| {
+                    matches!(
+                        t.as_str(),
+                        "and" | "or" | "e" | "ou" | "not" | "nao" | "if" | "then" | "se" | "entao"
+                    )
+                }) && tokens
                     .iter()
-                    .any(|t| matches!(t.as_str(), "and" | "or" | "e" | "ou" | "not" | "nao"))
-                    && tokens
-                        .iter()
-                        .any(|t| BINARY_STATES.iter().any(|(yes, no)| t == yes || t == no))
+                    .any(|t| BINARY_STATES.iter().any(|(yes, no)| t == yes || t == no))
             })
     };
     grouped(claim) || records.iter().any(|record| grouped(record))
@@ -3882,6 +3931,100 @@ mod tests {
             "The card 101 is open",
             false
         ));
+    }
+
+    #[test]
+    fn explicit_grouped_conditionals_do_not_assert_either_operand() {
+        for (rule, antecedent, consequent, opposite_antecedent, opposite_consequent) in [
+            (
+                "If (The card 101 is active) then (The terminal 202 is online)",
+                "The card 101 is active",
+                "The terminal 202 is online",
+                "The card 101 is inactive",
+                "The terminal 202 is offline",
+            ),
+            (
+                "Se (O cartão 101 está ativo) então (O terminal 202 está válido)",
+                "O cartão 101 está ativo",
+                "O terminal 202 está válido",
+                "O cartão 101 está inativo",
+                "O terminal 202 está inválido",
+            ),
+        ] {
+            for claim in [antecedent, consequent] {
+                assert_eq!(
+                    compound_binary_claim_result(rule, claim),
+                    Some(BinaryConstraintResult::Undetermined),
+                    "{rule}: {claim}"
+                );
+            }
+            for (fact, claim, expected) in [
+                (
+                    antecedent,
+                    consequent,
+                    BinaryConstraintResult::Entailed(true),
+                ),
+                (
+                    opposite_consequent,
+                    opposite_antecedent,
+                    BinaryConstraintResult::Entailed(true),
+                ),
+                (consequent, antecedent, BinaryConstraintResult::Undetermined),
+                (
+                    opposite_antecedent,
+                    opposite_consequent,
+                    BinaryConstraintResult::Undetermined,
+                ),
+                (
+                    antecedent,
+                    opposite_consequent,
+                    BinaryConstraintResult::Entailed(false),
+                ),
+            ] {
+                let expected = Some(expected);
+                assert_eq!(
+                    compound_binary_records_result(&[rule, fact], claim),
+                    expected,
+                    "{rule}: {fact} / {claim}"
+                );
+                assert_eq!(
+                    compound_binary_records_result(&[fact, rule], claim),
+                    expected
+                );
+            }
+            assert_eq!(
+                compound_binary_records_result(
+                    &[rule, antecedent, opposite_consequent],
+                    consequent
+                ),
+                Some(BinaryConstraintResult::Inconsistent)
+            );
+        }
+        for malformed in [
+            "If (The card 101 is active) then The terminal 202 is online",
+            "If (The card 101 is active) then (The terminal 202 is online) or (The terminal 202 is valid)",
+            "If (The card 101 is active) então (The terminal 202 is online)",
+            "If (The card 101 is active) then (The terminal 202 might be online)",
+            "If (The card 101 is active) then (The terminal 202 must be online)",
+            "If () then (The terminal 202 is online)",
+        ] {
+            assert!(grouped_binary_formula(malformed, 0).is_none(), "{malformed}");
+            assert!(grouped_binary_fallback_blocked(&[malformed], "The terminal 202 is online"), "{malformed}");
+        }
+        let rule =
+            "If (The card 101 is active and valid) then (The terminal 202 is online or valid)";
+        assert_eq!(
+            compound_binary_records_result(
+                &[
+                    rule,
+                    "The card 101 is active",
+                    "The card 101 is valid",
+                    "The terminal 202 is offline"
+                ],
+                "The terminal 202 is valid"
+            ),
+            Some(BinaryConstraintResult::Entailed(true))
+        );
     }
 
     #[test]

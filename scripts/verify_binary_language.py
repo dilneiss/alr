@@ -90,6 +90,33 @@ def parse(text, depth=0):
         reject()
     if outer:
         return parse(" ".join(words[1:-1]), depth + 1)
+    # Explicitly bounded material implication, independently lowered to
+    # postfix NOT/OR. Neither operand is asserted by the rule alone.
+    if words[0] in ("if", "se") and words[1:2] == ["("]:
+        level = 0
+        close = None
+        for i in range(1, len(words)):
+            if words[i] == "(":
+                level += 1
+            elif words[i] == ")":
+                level -= 1
+                if level == 0:
+                    close = i
+                    break
+        connector = "then" if words[0] == "if" else "entao"
+        if close is None or close + 4 >= len(words) or fold(words[close + 1]) != connector or words[close + 2] != "(" or words[-1] != ")":
+            reject()
+        level = 0
+        for i in range(close + 2, len(words)):
+            if words[i] == "(":
+                level += 1
+            elif words[i] == ")":
+                level -= 1
+                if level == 0 and i != len(words) - 1:
+                    reject()
+        left = parse(" ".join(words[2:close]), depth + 1)
+        right = parse(" ".join(words[close + 3:-1]), depth + 1)
+        return left + ["not"] + right + ["or"]
     # A natural negation prefix binds exactly one complete explicit group.
     # Reject trailing connectors instead of guessing where negation ends.
     folded = [fold(word) for word in words]

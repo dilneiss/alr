@@ -5767,6 +5767,44 @@ mod tests {
     }
 
     #[test]
+    fn grouped_conditionals_produce_joint_proofs_without_asserting_the_rule_operands() {
+        for (rule, fact, claim) in [
+            (
+                "If (The card 101 is active) then (The terminal 202 is online).",
+                "The card 101 is active.",
+                "The terminal 202 is online",
+            ),
+            (
+                "Se (O cartão 101 está ativo) então (O terminal 202 está válido).",
+                "O cartão 101 está ativo.",
+                "O terminal 202 está válido",
+            ),
+        ] {
+            for records in [vec![rule, fact], vec![fact, rule], vec![rule]] {
+                let evidence: Vec<_> = records
+                    .iter()
+                    .enumerate()
+                    .map(|(i, text)| mk_ev(&format!("r{i}"), text, TrustTier::VerifiedInternal))
+                    .collect();
+                let req: DecisionsRequest = serde_json::from_value(json!({"profile":"fast","reference_time":"2026-12-02T00:00:00Z","evidence":evidence,"questions":{"q":{"type":"noul","proposition":claim}}})).unwrap();
+                let out = evaluate_decisions(&req, &DecisionsEvalContext::default()).unwrap();
+                let answer = &out.answers["q"];
+                if records.len() == 1 {
+                    assert_eq!(answer.state.as_deref(), Some("UNKNOWN"), "{answer:?}");
+                    assert!(answer.answer.is_null() && answer.joint_proof.is_none());
+                } else {
+                    assert_eq!(answer.state.as_deref(), Some("TRUE"), "{answer:?}");
+                    let proof = answer.joint_proof.as_ref().expect("joint proof");
+                    assert!(
+                        proof.verifies_conclusion(claim) && proof.logical_certificate.is_some()
+                    );
+                }
+                assert!(!answer.action_authorized);
+            }
+        }
+    }
+
+    #[test]
     fn natural_group_negation_produces_verifiable_joint_conclusions() {
         for (premise, factual, claim) in [
             (
