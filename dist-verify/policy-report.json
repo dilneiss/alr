@@ -1,0 +1,27 @@
+{
+  "schema": 2,
+  "version": "0.1.0",
+  "crate_count_in_sbom": 335,
+  "cyclonedx_file": "alr-verify.cdx.json",
+  "spdx_file": "alr-verify.spdx.json",
+  "tree_checks": {
+    "alr-cli-minimal": {
+      "minimal_onnx_free": true,
+      "gpu_deps_found": []
+    },
+    "alr-serve-minimal": {
+      "minimal_onnx_free": true,
+      "gpu_deps_found": []
+    },
+    "alr-cli-default": {
+      "minimal_onnx_free": false,
+      "gpu_deps_found": []
+    },
+    "alr-serve-semantic": {
+      "minimal_onnx_free": false,
+      "gpu_deps_found": []
+    }
+  },
+  "cpu_only_verified": true,
+  "onnx_free_minimal_verified": true
+}

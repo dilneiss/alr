@@ -1,0 +1,5279 @@
+{
+  "schema": 1,
+  "development_only": true,
+  "formal_qualification": false,
+  "promotion_eligible": false,
+  "source_snapshot": "39110626f7bbd8a7f4996365912ffdbea6fcf9194fc0beec2ffcc654636e39c2",
+  "protocol": {
+    "schema": 1,
+    "source_snapshot": "39110626f7bbd8a7f4996365912ffdbea6fcf9194fc0beec2ffcc654636e39c2",
+    "features": [
+      "direct",
+      "query_maxsim",
+      "candidate_maxsim",
+      "query_coverage",
+      "candidate_coverage"
+    ],
+    "hard_negatives": 5,
+    "regularization": 1.0,
+    "selection": "no view regression and macro gain >= 1pp; diagnostic only",
+    "reused_development_selection": true,
+    "inputs": {
+      "scripts\\v9_9_3_contextual_token_rank_c145.py": "d6ae8c2876cf7fa08673214b65f1a89070890c46c7916984dbb620a10e558a5b",
+      "scripts\\v9_9_3_inner_split_c133.py": "326f6d1b0df6e46ff96e99b4abffa280dd6a6a78a48a65b4b203d3e24f082610",
+      "scripts\\v9_9_3_contextual_anchors_c134.py": "a6b2d6905d784fb9bba20d2cc04771894162bcd219a0919b525864a03491069b",
+      "scripts\\v9_9_3_contextual_screen_c132.py": "e69a0ce60bcc57b14162849446e018e92bd806f6f05b72c78f3810e0a58aa5cf",
+      "scripts\\v9_9_3_contrastive_surfaces_c131.py": "fd9c16d734b2e4a7219466084925d811e61393e42c5154687d451b3b4975517c",
+      "scripts\\v9_9_3_lexical_anchor_c97.py": "93f2d86577641df990b3a0b050a4e166f9c4dfbadcb8662348c32654a74edee1",
+      "scripts\\v9_9_3_build_evidence.py": "647616dd8a78366ef4c9f3e5c3b48255c44468c9195d14923a3a9bccf143c66d",
+      "models\\semantic\\e5-small-int8\\manifest.json": "e6eea450142ad3fd97583f9e67f131e3372de960a2e2c4f3c6a2d72e3cf70e0e",
+      "models\\semantic\\e5-small-int8\\model.onnx": "8da4c9ba0ad59f58e8566839425d7fd6339d31414d0ce5cba2d7d0afb75dd8b6",
+      "models\\semantic\\e5-small-int8\\tokenizer.json": "0b44a9d7b51c3c62626640cda0e2c2f70fdacdc25bbbd68038369d14ebdf4c39",
+      "models\\semantic\\e5-small-int8\\config.json": "bbb7c1333fc4b3e27fbc9cd5d2070aabcc1d4dfb99917c3633e772f97545a6b6",
+      "models\\semantic\\e5-small-int8\\tokenizer_config.json": "a1d6bc8734a6f635dc158508bef000f8e2e5a759c7d92f984b2c86e5ff53425b",
+      "models\\semantic\\e5-small-int8\\special_tokens_map.json": "d05497f1da52c5e09554c0cd874037a083e1dc1b9cfd48034d1c717f1afc07a7",
+      "target\\c100-token-interaction\\train-inventory.json": "6a5a080ad1985eaaf78e0a6e11df4f354dcf215df7ea4a28c103c665cfb9092d",
+      "data\\eval\\v9\\natural_splits.json": "238e6d8f4bc9cc93b16ded789224a7d6f1f5f66341e8bc7ccc266157a5c61c9c",
+      "data\\eval\\v9\\banking77_descriptions.json": "c029dcb6d84ac9575840cdca6b2ec188488ff9f2726644ac47bf13d8284b6339",
+      "data\\eval\\v9\\clinc150_descriptions.json": "e59fbce91fa10c6760fc3abdfb48f8296ede8308bdc3c79a6c5598f6a08f8df8",
+      "data\\datasets\\dev_export\\banking77\\train.jsonl": "69709bd38d70dc435c9972ce233a093b7b6b35fb23505a60ea00a86f9468b036",
+      "data\\datasets\\dev_export\\clinc150\\train.jsonl": "1849b421571fbc7e3545301cbfb4aa2980245470ab9b56ffd3509f35724123d8",
+      "target\\c133-inner-split\\manifest.json": "a43cae81003d596986b8ec2e239c550cb3731779ea8d62d38ca84bd25073e8a3",
+      "target\\c133-inner-split\\inner-fit.json": "fcb46112b73aea63a88fcae434eb60e1d7d0d322c3308f91ff8b76944f05ca17",
+      "target\\c133-inner-split\\inner-selection.json": "f845a773add9d7be7a76985d2de625bb9fed0f7b1598c04b6abd9dbc4a15668f"
+    }
+  },
+  "weights_sha256": "0cc0ea0e7522820c6cfa1cf6333b4c22db0a28dda6ab1a7be0976cc7563fb676",
+  "selection_lock_sha256": "c5036367bdab5176088c14133247da524bfb80f0a4c7709a682c40e5c27499b0",
+  "metrics": {
+    "banking77:primary": {
+      "total": 144,
+      "direct_correct": 85,
+      "candidate_correct": 90,
+      "rescued": 15,
+      "regressed": 10
+    },
+    "banking77:paraphrase": {
+      "total": 144,
+      "direct_correct": 83,
+      "candidate_correct": 73,
+      "rescued": 14,
+      "regressed": 24
+    },
+    "clinc150:primary": {
+      "total": 288,
+      "direct_correct": 239,
+      "candidate_correct": 235,
+      "rescued": 20,
+      "regressed": 24
+    },
+    "clinc150:paraphrase": {
+      "total": 288,
+      "direct_correct": 205,
+      "candidate_correct": 182,
+      "rescued": 13,
+      "regressed": 36
+    }
+  },
+  "observations": {
+    "banking77:primary": [
+      {
+        "id": "b77_tr_08658",
+        "direct": 5,
+        "contextual_ranker": 0,
+        "gold": 0
+      },
+      {
+        "id": "b77_tr_08700",
+        "direct": 5,
+        "contextual_ranker": 5,
+        "gold": 0
+      },
+      {
+        "id": "b77_tr_08744",
+        "direct": 0,
+        "contextual_ranker": 0,
+        "gold": 0
+      },
+      {
+        "id": "b77_tr_08782",
+        "direct": 5,
+        "contextual_ranker": 5,
+        "gold": 0
+      },
+      {
+        "id": "b77_tr_08736",
+        "direct": 5,
+        "contextual_ranker": 5,
+        "gold": 0
+      },
+      {
+        "id": "b77_tr_08661",
+        "direct": 4,
+        "contextual_ranker": 0,
+        "gold": 0
+      },
+      {
+        "id": "b77_tr_08727",
+        "direct": 5,
+        "contextual_ranker": 5,
+        "gold": 0
+      },
+      {
+        "id": "b77_tr_08690",
+        "direct": 4,
+        "contextual_ranker": 0,
+        "gold": 0
+      },
+      {
+        "id": "b77_tr_08669",
+        "direct": 4,
+        "contextual_ranker": 0,
+        "gold": 0
+      },
+      {
+        "id": "b77_tr_08684",
+        "direct": 5,
+        "contextual_ranker": 0,
+        "gold": 0
+      },
+      {
+        "id": "b77_tr_08622",
+        "direct": 5,
+        "contextual_ranker": 5,
+        "gold": 0
+      },
+      {
+        "id": "b77_tr_08650",
+        "direct": 5,
+        "contextual_ranker": 0,
+        "gold": 0
+      },
+      {
+        "id": "b77_tr_08628",
+        "direct": 5,
+        "contextual_ranker": 5,
+        "gold": 0
+      },
+      {
+        "id": "b77_tr_08627",
+        "direct": 1,
+        "contextual_ranker": 1,
+        "gold": 0
+      },
+      {
+        "id": "b77_tr_08760",
+        "direct": 5,
+        "contextual_ranker": 0,
+        "gold": 0
+      },
+      {
+        "id": "b77_tr_08702",
+        "direct": 5,
+        "contextual_ranker": 0,
+        "gold": 0
+      },
+      {
+        "id": "b77_tr_01421",
+        "direct": 1,
+        "contextual_ranker": 1,
+        "gold": 1
+      },
+      {
+        "id": "b77_tr_01436",
+        "direct": 1,
+        "contextual_ranker": 1,
+        "gold": 1
+      },
+      {
+        "id": "b77_tr_01396",
+        "direct": 1,
+        "contextual_ranker": 1,
+        "gold": 1
+      },
+      {
+        "id": "b77_tr_01373",
+        "direct": 1,
+        "contextual_ranker": 1,
+        "gold": 1
+      },
+      {
+        "id": "b77_tr_01466",
+        "direct": 1,
+        "contextual_ranker": 1,
+        "gold": 1
+      },
+      {
+        "id": "b77_tr_01411",
+        "direct": 1,
+        "contextual_ranker": 1,
+        "gold": 1
+      },
+      {
+        "id": "b77_tr_01418",
+        "direct": 8,
+        "contextual_ranker": 2,
+        "gold": 1
+      },
+      {
+        "id": "b77_tr_01450",
+        "direct": 1,
+        "contextual_ranker": 1,
+        "gold": 1
+      },
+      {
+        "id": "b77_tr_01361",
+        "direct": 1,
+        "contextual_ranker": 1,
+        "gold": 1
+      },
+      {
+        "id": "b77_tr_01463",
+        "direct": 1,
+        "contextual_ranker": 1,
+        "gold": 1
+      },
+      {
+        "id": "b77_tr_01379",
+        "direct": 1,
+        "contextual_ranker": 1,
+        "gold": 1
+      },
+      {
+        "id": "b77_tr_01412",
+        "direct": 1,
+        "contextual_ranker": 1,
+        "gold": 1
+      },
+      {
+        "id": "b77_tr_01444",
+        "direct": 1,
+        "contextual_ranker": 1,
+        "gold": 1
+      },
+      {
+        "id": "b77_tr_01404",
+        "direct": 1,
+        "contextual_ranker": 1,
+        "gold": 1
+      },
+      {
+        "id": "b77_tr_01467",
+        "direct": 1,
+        "contextual_ranker": 1,
+        "gold": 1
+      },
+      {
+        "id": "b77_tr_01451",
+        "direct": 4,
+        "contextual_ranker": 1,
+        "gold": 1
+      },
+      {
+        "id": "b77_tr_04008",
+        "direct": 7,
+        "contextual_ranker": 3,
+        "gold": 2
+      },
+      {
+        "id": "b77_tr_04065",
+        "direct": 7,
+        "contextual_ranker": 2,
+        "gold": 2
+      },
+      {
+        "id": "b77_tr_04058",
+        "direct": 7,
+        "contextual_ranker": 0,
+        "gold": 2
+      },
+      {
+        "id": "b77_tr_04077",
+        "direct": 1,
+        "contextual_ranker": 1,
+        "gold": 2
+      },
+      {
+        "id": "b77_tr_04050",
+        "direct": 7,
+        "contextual_ranker": 7,
+        "gold": 2
+      },
+      {
+        "id": "b77_tr_04031",
+        "direct": 7,
+        "contextual_ranker": 7,
+        "gold": 2
+      },
+      {
+        "id": "b77_tr_04057",
+        "direct": 3,
+        "contextual_ranker": 3,
+        "gold": 2
+      },
+      {
+        "id": "b77_tr_04082",
+        "direct": 6,
+        "contextual_ranker": 7,
+        "gold": 2
+      },
+      {
+        "id": "b77_tr_04034",
+        "direct": 5,
+        "contextual_ranker": 0,
+        "gold": 2
+      },
+      {
+        "id": "b77_tr_04070",
+        "direct": 3,
+        "contextual_ranker": 3,
+        "gold": 2
+      },
+      {
+        "id": "b77_tr_04022",
+        "direct": 7,
+        "contextual_ranker": 5,
+        "gold": 2
+      },
+      {
+        "id": "b77_tr_04084",
+        "direct": 7,
+        "contextual_ranker": 7,
+        "gold": 2
+      },
+      {
+        "id": "b77_tr_04099",
+        "direct": 3,
+        "contextual_ranker": 2,
+        "gold": 2
+      },
+      {
+        "id": "b77_tr_04075",
+        "direct": 5,
+        "contextual_ranker": 0,
+        "gold": 2
+      },
+      {
+        "id": "b77_tr_04025",
+        "direct": 7,
+        "contextual_ranker": 3,
+        "gold": 2
+      },
+      {
+        "id": "b77_tr_04012",
+        "direct": 7,
+        "contextual_ranker": 0,
+        "gold": 2
+      },
+      {
+        "id": "b77_tr_07875",
+        "direct": 2,
+        "contextual_ranker": 2,
+        "gold": 3
+      },
+      {
+        "id": "b77_tr_07811",
+        "direct": 3,
+        "contextual_ranker": 3,
+        "gold": 3
+      },
+      {
+        "id": "b77_tr_07832",
+        "direct": 4,
+        "contextual_ranker": 4,
+        "gold": 3
+      },
+      {
+        "id": "b77_tr_07890",
+        "direct": 3,
+        "contextual_ranker": 3,
+        "gold": 3
+      },
+      {
+        "id": "b77_tr_07833",
+        "direct": 4,
+        "contextual_ranker": 4,
+        "gold": 3
+      },
+      {
+        "id": "b77_tr_07844",
+        "direct": 4,
+        "contextual_ranker": 3,
+        "gold": 3
+      },
+      {
+        "id": "b77_tr_07924",
+        "direct": 3,
+        "contextual_ranker": 3,
+        "gold": 3
+      },
+      {
+        "id": "b77_tr_07852",
+        "direct": 3,
+        "contextual_ranker": 3,
+        "gold": 3
+      },
+      {
+        "id": "b77_tr_07857",
+        "direct": 3,
+        "contextual_ranker": 3,
+        "gold": 3
+      },
+      {
+        "id": "b77_tr_07929",
+        "direct": 3,
+        "contextual_ranker": 3,
+        "gold": 3
+      },
+      {
+        "id": "b77_tr_07816",
+        "direct": 3,
+        "contextual_ranker": 3,
+        "gold": 3
+      },
+      {
+        "id": "b77_tr_07847",
+        "direct": 7,
+        "contextual_ranker": 2,
+        "gold": 3
+      },
+      {
+        "id": "b77_tr_07899",
+        "direct": 3,
+        "contextual_ranker": 3,
+        "gold": 3
+      },
+      {
+        "id": "b77_tr_07870",
+        "direct": 4,
+        "contextual_ranker": 3,
+        "gold": 3
+      },
+      {
+        "id": "b77_tr_07928",
+        "direct": 3,
+        "contextual_ranker": 3,
+        "gold": 3
+      },
+      {
+        "id": "b77_tr_07825",
+        "direct": 4,
+        "contextual_ranker": 3,
+        "gold": 3
+      },
+      {
+        "id": "b77_tr_09175",
+        "direct": 7,
+        "contextual_ranker": 7,
+        "gold": 4
+      },
+      {
+        "id": "b77_tr_09136",
+        "direct": 4,
+        "contextual_ranker": 4,
+        "gold": 4
+      },
+      {
+        "id": "b77_tr_09068",
+        "direct": 7,
+        "contextual_ranker": 7,
+        "gold": 4
+      },
+      {
+        "id": "b77_tr_09173",
+        "direct": 4,
+        "contextual_ranker": 4,
+        "gold": 4
+      },
+      {
+        "id": "b77_tr_09124",
+        "direct": 8,
+        "contextual_ranker": 7,
+        "gold": 4
+      },
+      {
+        "id": "b77_tr_09140",
+        "direct": 7,
+        "contextual_ranker": 7,
+        "gold": 4
+      },
+      {
+        "id": "b77_tr_09106",
+        "direct": 7,
+        "contextual_ranker": 7,
+        "gold": 4
+      },
+      {
+        "id": "b77_tr_09103",
+        "direct": 4,
+        "contextual_ranker": 4,
+        "gold": 4
+      },
+      {
+        "id": "b77_tr_09123",
+        "direct": 7,
+        "contextual_ranker": 7,
+        "gold": 4
+      },
+      {
+        "id": "b77_tr_09130",
+        "direct": 4,
+        "contextual_ranker": 4,
+        "gold": 4
+      },
+      {
+        "id": "b77_tr_09168",
+        "direct": 4,
+        "contextual_ranker": 7,
+        "gold": 4
+      },
+      {
+        "id": "b77_tr_09071",
+        "direct": 4,
+        "contextual_ranker": 4,
+        "gold": 4
+      },
+      {
+        "id": "b77_tr_09081",
+        "direct": 4,
+        "contextual_ranker": 4,
+        "gold": 4
+      },
+      {
+        "id": "b77_tr_09077",
+        "direct": 7,
+        "contextual_ranker": 7,
+        "gold": 4
+      },
+      {
+        "id": "b77_tr_09091",
+        "direct": 4,
+        "contextual_ranker": 7,
+        "gold": 4
+      },
+      {
+        "id": "b77_tr_09116",
+        "direct": 4,
+        "contextual_ranker": 4,
+        "gold": 4
+      },
+      {
+        "id": "b77_tr_02716",
+        "direct": 5,
+        "contextual_ranker": 1,
+        "gold": 5
+      },
+      {
+        "id": "b77_tr_02707",
+        "direct": 5,
+        "contextual_ranker": 5,
+        "gold": 5
+      },
+      {
+        "id": "b77_tr_02725",
+        "direct": 5,
+        "contextual_ranker": 5,
+        "gold": 5
+      },
+      {
+        "id": "b77_tr_02759",
+        "direct": 5,
+        "contextual_ranker": 5,
+        "gold": 5
+      },
+      {
+        "id": "b77_tr_02807",
+        "direct": 5,
+        "contextual_ranker": 5,
+        "gold": 5
+      },
+      {
+        "id": "b77_tr_02748",
+        "direct": 5,
+        "contextual_ranker": 1,
+        "gold": 5
+      },
+      {
+        "id": "b77_tr_02819",
+        "direct": 5,
+        "contextual_ranker": 5,
+        "gold": 5
+      },
+      {
+        "id": "b77_tr_02745",
+        "direct": 5,
+        "contextual_ranker": 5,
+        "gold": 5
+      },
+      {
+        "id": "b77_tr_02777",
+        "direct": 5,
+        "contextual_ranker": 0,
+        "gold": 5
+      },
+      {
+        "id": "b77_tr_02864",
+        "direct": 5,
+        "contextual_ranker": 5,
+        "gold": 5
+      },
+      {
+        "id": "b77_tr_02775",
+        "direct": 5,
+        "contextual_ranker": 5,
+        "gold": 5
+      },
+      {
+        "id": "b77_tr_02755",
+        "direct": 5,
+        "contextual_ranker": 5,
+        "gold": 5
+      },
+      {
+        "id": "b77_tr_02698",
+        "direct": 5,
+        "contextual_ranker": 5,
+        "gold": 5
+      },
+      {
+        "id": "b77_tr_02735",
+        "direct": 4,
+        "contextual_ranker": 5,
+        "gold": 5
+      },
+      {
+        "id": "b77_tr_02706",
+        "direct": 5,
+        "contextual_ranker": 5,
+        "gold": 5
+      },
+      {
+        "id": "b77_tr_02852",
+        "direct": 5,
+        "contextual_ranker": 5,
+        "gold": 5
+      },
+      {
+        "id": "b77_tr_03984",
+        "direct": 6,
+        "contextual_ranker": 6,
+        "gold": 6
+      },
+      {
+        "id": "b77_tr_03898",
+        "direct": 6,
+        "contextual_ranker": 6,
+        "gold": 6
+      },
+      {
+        "id": "b77_tr_03899",
+        "direct": 6,
+        "contextual_ranker": 6,
+        "gold": 6
+      },
+      {
+        "id": "b77_tr_03895",
+        "direct": 6,
+        "contextual_ranker": 6,
+        "gold": 6
+      },
+      {
+        "id": "b77_tr_03966",
+        "direct": 6,
+        "contextual_ranker": 6,
+        "gold": 6
+      },
+      {
+        "id": "b77_tr_03922",
+        "direct": 6,
+        "contextual_ranker": 5,
+        "gold": 6
+      },
+      {
+        "id": "b77_tr_03932",
+        "direct": 6,
+        "contextual_ranker": 6,
+        "gold": 6
+      },
+      {
+        "id": "b77_tr_03962",
+        "direct": 6,
+        "contextual_ranker": 6,
+        "gold": 6
+      },
+      {
+        "id": "b77_tr_03955",
+        "direct": 6,
+        "contextual_ranker": 6,
+        "gold": 6
+      },
+      {
+        "id": "b77_tr_03902",
+        "direct": 6,
+        "contextual_ranker": 6,
+        "gold": 6
+      },
+      {
+        "id": "b77_tr_03942",
+        "direct": 6,
+        "contextual_ranker": 6,
+        "gold": 6
+      },
+      {
+        "id": "b77_tr_03961",
+        "direct": 6,
+        "contextual_ranker": 6,
+        "gold": 6
+      },
+      {
+        "id": "b77_tr_03930",
+        "direct": 6,
+        "contextual_ranker": 6,
+        "gold": 6
+      },
+      {
+        "id": "b77_tr_03960",
+        "direct": 6,
+        "contextual_ranker": 6,
+        "gold": 6
+      },
+      {
+        "id": "b77_tr_03975",
+        "direct": 6,
+        "contextual_ranker": 6,
+        "gold": 6
+      },
+      {
+        "id": "b77_tr_03910",
+        "direct": 6,
+        "contextual_ranker": 6,
+        "gold": 6
+      },
+      {
+        "id": "b77_tr_04160",
+        "direct": 7,
+        "contextual_ranker": 7,
+        "gold": 7
+      },
+      {
+        "id": "b77_tr_04129",
+        "direct": 7,
+        "contextual_ranker": 7,
+        "gold": 7
+      },
+      {
+        "id": "b77_tr_04200",
+        "direct": 7,
+        "contextual_ranker": 7,
+        "gold": 7
+      },
+      {
+        "id": "b77_tr_04141",
+        "direct": 7,
+        "contextual_ranker": 7,
+        "gold": 7
+      },
+      {
+        "id": "b77_tr_04136",
+        "direct": 7,
+        "contextual_ranker": 7,
+        "gold": 7
+      },
+      {
+        "id": "b77_tr_04184",
+        "direct": 7,
+        "contextual_ranker": 7,
+        "gold": 7
+      },
+      {
+        "id": "b77_tr_04171",
+        "direct": 7,
+        "contextual_ranker": 7,
+        "gold": 7
+      },
+      {
+        "id": "b77_tr_04145",
+        "direct": 7,
+        "contextual_ranker": 7,
+        "gold": 7
+      },
+      {
+        "id": "b77_tr_04161",
+        "direct": 2,
+        "contextual_ranker": 2,
+        "gold": 7
+      },
+      {
+        "id": "b77_tr_04211",
+        "direct": 7,
+        "contextual_ranker": 7,
+        "gold": 7
+      },
+      {
+        "id": "b77_tr_04194",
+        "direct": 7,
+        "contextual_ranker": 7,
+        "gold": 7
+      },
+      {
+        "id": "b77_tr_04181",
+        "direct": 7,
+        "contextual_ranker": 7,
+        "gold": 7
+      },
+      {
+        "id": "b77_tr_04180",
+        "direct": 7,
+        "contextual_ranker": 2,
+        "gold": 7
+      },
+      {
+        "id": "b77_tr_04155",
+        "direct": 7,
+        "contextual_ranker": 7,
+        "gold": 7
+      },
+      {
+        "id": "b77_tr_04192",
+        "direct": 7,
+        "contextual_ranker": 7,
+        "gold": 7
+      },
+      {
+        "id": "b77_tr_04204",
+        "direct": 7,
+        "contextual_ranker": 7,
+        "gold": 7
+      },
+      {
+        "id": "b77_tr_03857",
+        "direct": 6,
+        "contextual_ranker": 6,
+        "gold": 8
+      },
+      {
+        "id": "b77_tr_03862",
+        "direct": 4,
+        "contextual_ranker": 2,
+        "gold": 8
+      },
+      {
+        "id": "b77_tr_03891",
+        "direct": 6,
+        "contextual_ranker": 6,
+        "gold": 8
+      },
+      {
+        "id": "b77_tr_03848",
+        "direct": 8,
+        "contextual_ranker": 8,
+        "gold": 8
+      },
+      {
+        "id": "b77_tr_03811",
+        "direct": 8,
+        "contextual_ranker": 2,
+        "gold": 8
+      },
+      {
+        "id": "b77_tr_03775",
+        "direct": 4,
+        "contextual_ranker": 4,
+        "gold": 8
+      },
+      {
+        "id": "b77_tr_03785",
+        "direct": 8,
+        "contextual_ranker": 2,
+        "gold": 8
+      },
+      {
+        "id": "b77_tr_03825",
+        "direct": 4,
+        "contextual_ranker": 4,
+        "gold": 8
+      },
+      {
+        "id": "b77_tr_03868",
+        "direct": 6,
+        "contextual_ranker": 6,
+        "gold": 8
+      },
+      {
+        "id": "b77_tr_03790",
+        "direct": 8,
+        "contextual_ranker": 6,
+        "gold": 8
+      },
+      {
+        "id": "b77_tr_03824",
+        "direct": 6,
+        "contextual_ranker": 6,
+        "gold": 8
+      },
+      {
+        "id": "b77_tr_03830",
+        "direct": 6,
+        "contextual_ranker": 6,
+        "gold": 8
+      },
+      {
+        "id": "b77_tr_03796",
+        "direct": 6,
+        "contextual_ranker": 6,
+        "gold": 8
+      },
+      {
+        "id": "b77_tr_03805",
+        "direct": 6,
+        "contextual_ranker": 6,
+        "gold": 8
+      },
+      {
+        "id": "b77_tr_03835",
+        "direct": 8,
+        "contextual_ranker": 8,
+        "gold": 8
+      },
+      {
+        "id": "b77_tr_03800",
+        "direct": 8,
+        "contextual_ranker": 8,
+        "gold": 8
+      }
+    ],
+    "banking77:paraphrase": [
+      {
+        "id": "b77_tr_08658",
+        "direct": 7,
+        "contextual_ranker": 0,
+        "gold": 0
+      },
+      {
+        "id": "b77_tr_08700",
+        "direct": 5,
+        "contextual_ranker": 5,
+        "gold": 0
+      },
+      {
+        "id": "b77_tr_08744",
+        "direct": 4,
+        "contextual_ranker": 5,
+        "gold": 0
+      },
+      {
+        "id": "b77_tr_08782",
+        "direct": 4,
+        "contextual_ranker": 0,
+        "gold": 0
+      },
+      {
+        "id": "b77_tr_08736",
+        "direct": 0,
+        "contextual_ranker": 5,
+        "gold": 0
+      },
+      {
+        "id": "b77_tr_08661",
+        "direct": 4,
+        "contextual_ranker": 2,
+        "gold": 0
+      },
+      {
+        "id": "b77_tr_08727",
+        "direct": 5,
+        "contextual_ranker": 5,
+        "gold": 0
+      },
+      {
+        "id": "b77_tr_08690",
+        "direct": 7,
+        "contextual_ranker": 7,
+        "gold": 0
+      },
+      {
+        "id": "b77_tr_08669",
+        "direct": 4,
+        "contextual_ranker": 5,
+        "gold": 0
+      },
+      {
+        "id": "b77_tr_08684",
+        "direct": 4,
+        "contextual_ranker": 5,
+        "gold": 0
+      },
+      {
+        "id": "b77_tr_08622",
+        "direct": 5,
+        "contextual_ranker": 0,
+        "gold": 0
+      },
+      {
+        "id": "b77_tr_08650",
+        "direct": 5,
+        "contextual_ranker": 5,
+        "gold": 0
+      },
+      {
+        "id": "b77_tr_08628",
+        "direct": 5,
+        "contextual_ranker": 0,
+        "gold": 0
+      },
+      {
+        "id": "b77_tr_08627",
+        "direct": 3,
+        "contextual_ranker": 3,
+        "gold": 0
+      },
+      {
+        "id": "b77_tr_08760",
+        "direct": 4,
+        "contextual_ranker": 2,
+        "gold": 0
+      },
+      {
+        "id": "b77_tr_08702",
+        "direct": 4,
+        "contextual_ranker": 0,
+        "gold": 0
+      },
+      {
+        "id": "b77_tr_01421",
+        "direct": 1,
+        "contextual_ranker": 1,
+        "gold": 1
+      },
+      {
+        "id": "b77_tr_01436",
+        "direct": 1,
+        "contextual_ranker": 1,
+        "gold": 1
+      },
+      {
+        "id": "b77_tr_01396",
+        "direct": 1,
+        "contextual_ranker": 1,
+        "gold": 1
+      },
+      {
+        "id": "b77_tr_01373",
+        "direct": 1,
+        "contextual_ranker": 1,
+        "gold": 1
+      },
+      {
+        "id": "b77_tr_01466",
+        "direct": 1,
+        "contextual_ranker": 1,
+        "gold": 1
+      },
+      {
+        "id": "b77_tr_01411",
+        "direct": 1,
+        "contextual_ranker": 1,
+        "gold": 1
+      },
+      {
+        "id": "b77_tr_01418",
+        "direct": 4,
+        "contextual_ranker": 3,
+        "gold": 1
+      },
+      {
+        "id": "b77_tr_01450",
+        "direct": 1,
+        "contextual_ranker": 1,
+        "gold": 1
+      },
+      {
+        "id": "b77_tr_01361",
+        "direct": 1,
+        "contextual_ranker": 8,
+        "gold": 1
+      },
+      {
+        "id": "b77_tr_01463",
+        "direct": 1,
+        "contextual_ranker": 1,
+        "gold": 1
+      },
+      {
+        "id": "b77_tr_01379",
+        "direct": 1,
+        "contextual_ranker": 1,
+        "gold": 1
+      },
+      {
+        "id": "b77_tr_01412",
+        "direct": 1,
+        "contextual_ranker": 3,
+        "gold": 1
+      },
+      {
+        "id": "b77_tr_01444",
+        "direct": 1,
+        "contextual_ranker": 1,
+        "gold": 1
+      },
+      {
+        "id": "b77_tr_01404",
+        "direct": 1,
+        "contextual_ranker": 1,
+        "gold": 1
+      },
+      {
+        "id": "b77_tr_01467",
+        "direct": 1,
+        "contextual_ranker": 1,
+        "gold": 1
+      },
+      {
+        "id": "b77_tr_01451",
+        "direct": 1,
+        "contextual_ranker": 1,
+        "gold": 1
+      },
+      {
+        "id": "b77_tr_04008",
+        "direct": 8,
+        "contextual_ranker": 8,
+        "gold": 2
+      },
+      {
+        "id": "b77_tr_04065",
+        "direct": 7,
+        "contextual_ranker": 2,
+        "gold": 2
+      },
+      {
+        "id": "b77_tr_04058",
+        "direct": 4,
+        "contextual_ranker": 2,
+        "gold": 2
+      },
+      {
+        "id": "b77_tr_04077",
+        "direct": 1,
+        "contextual_ranker": 1,
+        "gold": 2
+      },
+      {
+        "id": "b77_tr_04050",
+        "direct": 7,
+        "contextual_ranker": 7,
+        "gold": 2
+      },
+      {
+        "id": "b77_tr_04031",
+        "direct": 7,
+        "contextual_ranker": 7,
+        "gold": 2
+      },
+      {
+        "id": "b77_tr_04057",
+        "direct": 3,
+        "contextual_ranker": 3,
+        "gold": 2
+      },
+      {
+        "id": "b77_tr_04082",
+        "direct": 7,
+        "contextual_ranker": 7,
+        "gold": 2
+      },
+      {
+        "id": "b77_tr_04034",
+        "direct": 3,
+        "contextual_ranker": 0,
+        "gold": 2
+      },
+      {
+        "id": "b77_tr_04070",
+        "direct": 3,
+        "contextual_ranker": 2,
+        "gold": 2
+      },
+      {
+        "id": "b77_tr_04022",
+        "direct": 3,
+        "contextual_ranker": 8,
+        "gold": 2
+      },
+      {
+        "id": "b77_tr_04084",
+        "direct": 7,
+        "contextual_ranker": 2,
+        "gold": 2
+      },
+      {
+        "id": "b77_tr_04099",
+        "direct": 3,
+        "contextual_ranker": 3,
+        "gold": 2
+      },
+      {
+        "id": "b77_tr_04075",
+        "direct": 5,
+        "contextual_ranker": 5,
+        "gold": 2
+      },
+      {
+        "id": "b77_tr_04025",
+        "direct": 8,
+        "contextual_ranker": 8,
+        "gold": 2
+      },
+      {
+        "id": "b77_tr_04012",
+        "direct": 8,
+        "contextual_ranker": 8,
+        "gold": 2
+      },
+      {
+        "id": "b77_tr_07875",
+        "direct": 3,
+        "contextual_ranker": 3,
+        "gold": 3
+      },
+      {
+        "id": "b77_tr_07811",
+        "direct": 3,
+        "contextual_ranker": 3,
+        "gold": 3
+      },
+      {
+        "id": "b77_tr_07832",
+        "direct": 3,
+        "contextual_ranker": 3,
+        "gold": 3
+      },
+      {
+        "id": "b77_tr_07890",
+        "direct": 3,
+        "contextual_ranker": 3,
+        "gold": 3
+      },
+      {
+        "id": "b77_tr_07833",
+        "direct": 3,
+        "contextual_ranker": 3,
+        "gold": 3
+      },
+      {
+        "id": "b77_tr_07844",
+        "direct": 3,
+        "contextual_ranker": 3,
+        "gold": 3
+      },
+      {
+        "id": "b77_tr_07924",
+        "direct": 3,
+        "contextual_ranker": 3,
+        "gold": 3
+      },
+      {
+        "id": "b77_tr_07852",
+        "direct": 3,
+        "contextual_ranker": 3,
+        "gold": 3
+      },
+      {
+        "id": "b77_tr_07857",
+        "direct": 3,
+        "contextual_ranker": 3,
+        "gold": 3
+      },
+      {
+        "id": "b77_tr_07929",
+        "direct": 3,
+        "contextual_ranker": 3,
+        "gold": 3
+      },
+      {
+        "id": "b77_tr_07816",
+        "direct": 3,
+        "contextual_ranker": 3,
+        "gold": 3
+      },
+      {
+        "id": "b77_tr_07847",
+        "direct": 3,
+        "contextual_ranker": 3,
+        "gold": 3
+      },
+      {
+        "id": "b77_tr_07899",
+        "direct": 3,
+        "contextual_ranker": 3,
+        "gold": 3
+      },
+      {
+        "id": "b77_tr_07870",
+        "direct": 4,
+        "contextual_ranker": 4,
+        "gold": 3
+      },
+      {
+        "id": "b77_tr_07928",
+        "direct": 3,
+        "contextual_ranker": 3,
+        "gold": 3
+      },
+      {
+        "id": "b77_tr_07825",
+        "direct": 4,
+        "contextual_ranker": 3,
+        "gold": 3
+      },
+      {
+        "id": "b77_tr_09175",
+        "direct": 4,
+        "contextual_ranker": 4,
+        "gold": 4
+      },
+      {
+        "id": "b77_tr_09136",
+        "direct": 4,
+        "contextual_ranker": 2,
+        "gold": 4
+      },
+      {
+        "id": "b77_tr_09068",
+        "direct": 4,
+        "contextual_ranker": 4,
+        "gold": 4
+      },
+      {
+        "id": "b77_tr_09173",
+        "direct": 4,
+        "contextual_ranker": 4,
+        "gold": 4
+      },
+      {
+        "id": "b77_tr_09124",
+        "direct": 4,
+        "contextual_ranker": 1,
+        "gold": 4
+      },
+      {
+        "id": "b77_tr_09140",
+        "direct": 4,
+        "contextual_ranker": 3,
+        "gold": 4
+      },
+      {
+        "id": "b77_tr_09106",
+        "direct": 4,
+        "contextual_ranker": 2,
+        "gold": 4
+      },
+      {
+        "id": "b77_tr_09103",
+        "direct": 4,
+        "contextual_ranker": 4,
+        "gold": 4
+      },
+      {
+        "id": "b77_tr_09123",
+        "direct": 3,
+        "contextual_ranker": 3,
+        "gold": 4
+      },
+      {
+        "id": "b77_tr_09130",
+        "direct": 4,
+        "contextual_ranker": 4,
+        "gold": 4
+      },
+      {
+        "id": "b77_tr_09168",
+        "direct": 4,
+        "contextual_ranker": 4,
+        "gold": 4
+      },
+      {
+        "id": "b77_tr_09071",
+        "direct": 4,
+        "contextual_ranker": 2,
+        "gold": 4
+      },
+      {
+        "id": "b77_tr_09081",
+        "direct": 4,
+        "contextual_ranker": 3,
+        "gold": 4
+      },
+      {
+        "id": "b77_tr_09077",
+        "direct": 4,
+        "contextual_ranker": 3,
+        "gold": 4
+      },
+      {
+        "id": "b77_tr_09091",
+        "direct": 4,
+        "contextual_ranker": 4,
+        "gold": 4
+      },
+      {
+        "id": "b77_tr_09116",
+        "direct": 4,
+        "contextual_ranker": 4,
+        "gold": 4
+      },
+      {
+        "id": "b77_tr_02716",
+        "direct": 4,
+        "contextual_ranker": 5,
+        "gold": 5
+      },
+      {
+        "id": "b77_tr_02707",
+        "direct": 5,
+        "contextual_ranker": 5,
+        "gold": 5
+      },
+      {
+        "id": "b77_tr_02725",
+        "direct": 4,
+        "contextual_ranker": 5,
+        "gold": 5
+      },
+      {
+        "id": "b77_tr_02759",
+        "direct": 4,
+        "contextual_ranker": 5,
+        "gold": 5
+      },
+      {
+        "id": "b77_tr_02807",
+        "direct": 5,
+        "contextual_ranker": 5,
+        "gold": 5
+      },
+      {
+        "id": "b77_tr_02748",
+        "direct": 4,
+        "contextual_ranker": 4,
+        "gold": 5
+      },
+      {
+        "id": "b77_tr_02819",
+        "direct": 5,
+        "contextual_ranker": 5,
+        "gold": 5
+      },
+      {
+        "id": "b77_tr_02745",
+        "direct": 5,
+        "contextual_ranker": 5,
+        "gold": 5
+      },
+      {
+        "id": "b77_tr_02777",
+        "direct": 5,
+        "contextual_ranker": 5,
+        "gold": 5
+      },
+      {
+        "id": "b77_tr_02864",
+        "direct": 4,
+        "contextual_ranker": 3,
+        "gold": 5
+      },
+      {
+        "id": "b77_tr_02775",
+        "direct": 5,
+        "contextual_ranker": 5,
+        "gold": 5
+      },
+      {
+        "id": "b77_tr_02755",
+        "direct": 2,
+        "contextual_ranker": 2,
+        "gold": 5
+      },
+      {
+        "id": "b77_tr_02698",
+        "direct": 0,
+        "contextual_ranker": 2,
+        "gold": 5
+      },
+      {
+        "id": "b77_tr_02735",
+        "direct": 4,
+        "contextual_ranker": 2,
+        "gold": 5
+      },
+      {
+        "id": "b77_tr_02706",
+        "direct": 5,
+        "contextual_ranker": 0,
+        "gold": 5
+      },
+      {
+        "id": "b77_tr_02852",
+        "direct": 4,
+        "contextual_ranker": 0,
+        "gold": 5
+      },
+      {
+        "id": "b77_tr_03984",
+        "direct": 6,
+        "contextual_ranker": 6,
+        "gold": 6
+      },
+      {
+        "id": "b77_tr_03898",
+        "direct": 6,
+        "contextual_ranker": 6,
+        "gold": 6
+      },
+      {
+        "id": "b77_tr_03899",
+        "direct": 8,
+        "contextual_ranker": 8,
+        "gold": 6
+      },
+      {
+        "id": "b77_tr_03895",
+        "direct": 6,
+        "contextual_ranker": 6,
+        "gold": 6
+      },
+      {
+        "id": "b77_tr_03966",
+        "direct": 8,
+        "contextual_ranker": 6,
+        "gold": 6
+      },
+      {
+        "id": "b77_tr_03922",
+        "direct": 6,
+        "contextual_ranker": 5,
+        "gold": 6
+      },
+      {
+        "id": "b77_tr_03932",
+        "direct": 8,
+        "contextual_ranker": 8,
+        "gold": 6
+      },
+      {
+        "id": "b77_tr_03962",
+        "direct": 8,
+        "contextual_ranker": 8,
+        "gold": 6
+      },
+      {
+        "id": "b77_tr_03955",
+        "direct": 8,
+        "contextual_ranker": 8,
+        "gold": 6
+      },
+      {
+        "id": "b77_tr_03902",
+        "direct": 6,
+        "contextual_ranker": 6,
+        "gold": 6
+      },
+      {
+        "id": "b77_tr_03942",
+        "direct": 8,
+        "contextual_ranker": 8,
+        "gold": 6
+      },
+      {
+        "id": "b77_tr_03961",
+        "direct": 6,
+        "contextual_ranker": 6,
+        "gold": 6
+      },
+      {
+        "id": "b77_tr_03930",
+        "direct": 6,
+        "contextual_ranker": 6,
+        "gold": 6
+      },
+      {
+        "id": "b77_tr_03960",
+        "direct": 6,
+        "contextual_ranker": 8,
+        "gold": 6
+      },
+      {
+        "id": "b77_tr_03975",
+        "direct": 6,
+        "contextual_ranker": 6,
+        "gold": 6
+      },
+      {
+        "id": "b77_tr_03910",
+        "direct": 8,
+        "contextual_ranker": 8,
+        "gold": 6
+      },
+      {
+        "id": "b77_tr_04160",
+        "direct": 3,
+        "contextual_ranker": 3,
+        "gold": 7
+      },
+      {
+        "id": "b77_tr_04129",
+        "direct": 3,
+        "contextual_ranker": 3,
+        "gold": 7
+      },
+      {
+        "id": "b77_tr_04200",
+        "direct": 3,
+        "contextual_ranker": 2,
+        "gold": 7
+      },
+      {
+        "id": "b77_tr_04141",
+        "direct": 7,
+        "contextual_ranker": 2,
+        "gold": 7
+      },
+      {
+        "id": "b77_tr_04136",
+        "direct": 3,
+        "contextual_ranker": 2,
+        "gold": 7
+      },
+      {
+        "id": "b77_tr_04184",
+        "direct": 3,
+        "contextual_ranker": 3,
+        "gold": 7
+      },
+      {
+        "id": "b77_tr_04171",
+        "direct": 7,
+        "contextual_ranker": 7,
+        "gold": 7
+      },
+      {
+        "id": "b77_tr_04145",
+        "direct": 7,
+        "contextual_ranker": 4,
+        "gold": 7
+      },
+      {
+        "id": "b77_tr_04161",
+        "direct": 3,
+        "contextual_ranker": 2,
+        "gold": 7
+      },
+      {
+        "id": "b77_tr_04211",
+        "direct": 7,
+        "contextual_ranker": 3,
+        "gold": 7
+      },
+      {
+        "id": "b77_tr_04194",
+        "direct": 3,
+        "contextual_ranker": 2,
+        "gold": 7
+      },
+      {
+        "id": "b77_tr_04181",
+        "direct": 7,
+        "contextual_ranker": 7,
+        "gold": 7
+      },
+      {
+        "id": "b77_tr_04180",
+        "direct": 7,
+        "contextual_ranker": 7,
+        "gold": 7
+      },
+      {
+        "id": "b77_tr_04155",
+        "direct": 3,
+        "contextual_ranker": 2,
+        "gold": 7
+      },
+      {
+        "id": "b77_tr_04192",
+        "direct": 7,
+        "contextual_ranker": 3,
+        "gold": 7
+      },
+      {
+        "id": "b77_tr_04204",
+        "direct": 3,
+        "contextual_ranker": 2,
+        "gold": 7
+      },
+      {
+        "id": "b77_tr_03857",
+        "direct": 8,
+        "contextual_ranker": 6,
+        "gold": 8
+      },
+      {
+        "id": "b77_tr_03862",
+        "direct": 8,
+        "contextual_ranker": 8,
+        "gold": 8
+      },
+      {
+        "id": "b77_tr_03891",
+        "direct": 8,
+        "contextual_ranker": 8,
+        "gold": 8
+      },
+      {
+        "id": "b77_tr_03848",
+        "direct": 8,
+        "contextual_ranker": 6,
+        "gold": 8
+      },
+      {
+        "id": "b77_tr_03811",
+        "direct": 8,
+        "contextual_ranker": 8,
+        "gold": 8
+      },
+      {
+        "id": "b77_tr_03775",
+        "direct": 8,
+        "contextual_ranker": 8,
+        "gold": 8
+      },
+      {
+        "id": "b77_tr_03785",
+        "direct": 8,
+        "contextual_ranker": 8,
+        "gold": 8
+      },
+      {
+        "id": "b77_tr_03825",
+        "direct": 8,
+        "contextual_ranker": 4,
+        "gold": 8
+      },
+      {
+        "id": "b77_tr_03868",
+        "direct": 8,
+        "contextual_ranker": 6,
+        "gold": 8
+      },
+      {
+        "id": "b77_tr_03790",
+        "direct": 8,
+        "contextual_ranker": 8,
+        "gold": 8
+      },
+      {
+        "id": "b77_tr_03824",
+        "direct": 6,
+        "contextual_ranker": 6,
+        "gold": 8
+      },
+      {
+        "id": "b77_tr_03830",
+        "direct": 8,
+        "contextual_ranker": 6,
+        "gold": 8
+      },
+      {
+        "id": "b77_tr_03796",
+        "direct": 8,
+        "contextual_ranker": 6,
+        "gold": 8
+      },
+      {
+        "id": "b77_tr_03805",
+        "direct": 8,
+        "contextual_ranker": 6,
+        "gold": 8
+      },
+      {
+        "id": "b77_tr_03835",
+        "direct": 8,
+        "contextual_ranker": 8,
+        "gold": 8
+      },
+      {
+        "id": "b77_tr_03800",
+        "direct": 8,
+        "contextual_ranker": 8,
+        "gold": 8
+      }
+    ],
+    "clinc150:primary": [
+      {
+        "id": "clinc_tr_12889",
+        "direct": 10,
+        "contextual_ranker": 0,
+        "gold": 0
+      },
+      {
+        "id": "clinc_tr_12817",
+        "direct": 0,
+        "contextual_ranker": 0,
+        "gold": 0
+      },
+      {
+        "id": "clinc_tr_12839",
+        "direct": 0,
+        "contextual_ranker": 0,
+        "gold": 0
+      },
+      {
+        "id": "clinc_tr_12848",
+        "direct": 10,
+        "contextual_ranker": 0,
+        "gold": 0
+      },
+      {
+        "id": "clinc_tr_12829",
+        "direct": 15,
+        "contextual_ranker": 15,
+        "gold": 0
+      },
+      {
+        "id": "clinc_tr_12887",
+        "direct": 0,
+        "contextual_ranker": 0,
+        "gold": 0
+      },
+      {
+        "id": "clinc_tr_12860",
+        "direct": 0,
+        "contextual_ranker": 0,
+        "gold": 0
+      },
+      {
+        "id": "clinc_tr_12809",
+        "direct": 0,
+        "contextual_ranker": 0,
+        "gold": 0
+      },
+      {
+        "id": "clinc_tr_12847",
+        "direct": 0,
+        "contextual_ranker": 0,
+        "gold": 0
+      },
+      {
+        "id": "clinc_tr_12838",
+        "direct": 0,
+        "contextual_ranker": 0,
+        "gold": 0
+      },
+      {
+        "id": "clinc_tr_12894",
+        "direct": 0,
+        "contextual_ranker": 15,
+        "gold": 0
+      },
+      {
+        "id": "clinc_tr_12870",
+        "direct": 10,
+        "contextual_ranker": 0,
+        "gold": 0
+      },
+      {
+        "id": "clinc_tr_12831",
+        "direct": 0,
+        "contextual_ranker": 0,
+        "gold": 0
+      },
+      {
+        "id": "clinc_tr_12850",
+        "direct": 0,
+        "contextual_ranker": 15,
+        "gold": 0
+      },
+      {
+        "id": "clinc_tr_12884",
+        "direct": 10,
+        "contextual_ranker": 15,
+        "gold": 0
+      },
+      {
+        "id": "clinc_tr_12851",
+        "direct": 10,
+        "contextual_ranker": 0,
+        "gold": 0
+      },
+      {
+        "id": "clinc_tr_05662",
+        "direct": 1,
+        "contextual_ranker": 1,
+        "gold": 1
+      },
+      {
+        "id": "clinc_tr_05627",
+        "direct": 1,
+        "contextual_ranker": 1,
+        "gold": 1
+      },
+      {
+        "id": "clinc_tr_05632",
+        "direct": 1,
+        "contextual_ranker": 1,
+        "gold": 1
+      },
+      {
+        "id": "clinc_tr_05681",
+        "direct": 1,
+        "contextual_ranker": 1,
+        "gold": 1
+      },
+      {
+        "id": "clinc_tr_05639",
+        "direct": 1,
+        "contextual_ranker": 1,
+        "gold": 1
+      },
+      {
+        "id": "clinc_tr_05652",
+        "direct": 1,
+        "contextual_ranker": 1,
+        "gold": 1
+      },
+      {
+        "id": "clinc_tr_05663",
+        "direct": 1,
+        "contextual_ranker": 1,
+        "gold": 1
+      },
+      {
+        "id": "clinc_tr_05671",
+        "direct": 1,
+        "contextual_ranker": 1,
+        "gold": 1
+      },
+      {
+        "id": "clinc_tr_05633",
+        "direct": 1,
+        "contextual_ranker": 1,
+        "gold": 1
+      },
+      {
+        "id": "clinc_tr_05653",
+        "direct": 10,
+        "contextual_ranker": 10,
+        "gold": 1
+      },
+      {
+        "id": "clinc_tr_05649",
+        "direct": 1,
+        "contextual_ranker": 1,
+        "gold": 1
+      },
+      {
+        "id": "clinc_tr_05622",
+        "direct": 1,
+        "contextual_ranker": 1,
+        "gold": 1
+      },
+      {
+        "id": "clinc_tr_05611",
+        "direct": 1,
+        "contextual_ranker": 1,
+        "gold": 1
+      },
+      {
+        "id": "clinc_tr_05648",
+        "direct": 1,
+        "contextual_ranker": 1,
+        "gold": 1
+      },
+      {
+        "id": "clinc_tr_05606",
+        "direct": 1,
+        "contextual_ranker": 1,
+        "gold": 1
+      },
+      {
+        "id": "clinc_tr_05668",
+        "direct": 1,
+        "contextual_ranker": 1,
+        "gold": 1
+      },
+      {
+        "id": "clinc_tr_14999",
+        "direct": 2,
+        "contextual_ranker": 11,
+        "gold": 2
+      },
+      {
+        "id": "clinc_tr_14940",
+        "direct": 2,
+        "contextual_ranker": 11,
+        "gold": 2
+      },
+      {
+        "id": "clinc_tr_14962",
+        "direct": 2,
+        "contextual_ranker": 2,
+        "gold": 2
+      },
+      {
+        "id": "clinc_tr_14991",
+        "direct": 2,
+        "contextual_ranker": 2,
+        "gold": 2
+      },
+      {
+        "id": "clinc_tr_14966",
+        "direct": 2,
+        "contextual_ranker": 11,
+        "gold": 2
+      },
+      {
+        "id": "clinc_tr_14926",
+        "direct": 2,
+        "contextual_ranker": 11,
+        "gold": 2
+      },
+      {
+        "id": "clinc_tr_14987",
+        "direct": 2,
+        "contextual_ranker": 2,
+        "gold": 2
+      },
+      {
+        "id": "clinc_tr_14992",
+        "direct": 2,
+        "contextual_ranker": 2,
+        "gold": 2
+      },
+      {
+        "id": "clinc_tr_14967",
+        "direct": 11,
+        "contextual_ranker": 11,
+        "gold": 2
+      },
+      {
+        "id": "clinc_tr_14912",
+        "direct": 2,
+        "contextual_ranker": 2,
+        "gold": 2
+      },
+      {
+        "id": "clinc_tr_14901",
+        "direct": 2,
+        "contextual_ranker": 2,
+        "gold": 2
+      },
+      {
+        "id": "clinc_tr_14983",
+        "direct": 2,
+        "contextual_ranker": 11,
+        "gold": 2
+      },
+      {
+        "id": "clinc_tr_14980",
+        "direct": 2,
+        "contextual_ranker": 11,
+        "gold": 2
+      },
+      {
+        "id": "clinc_tr_14925",
+        "direct": 2,
+        "contextual_ranker": 11,
+        "gold": 2
+      },
+      {
+        "id": "clinc_tr_14956",
+        "direct": 2,
+        "contextual_ranker": 2,
+        "gold": 2
+      },
+      {
+        "id": "clinc_tr_14997",
+        "direct": 2,
+        "contextual_ranker": 2,
+        "gold": 2
+      },
+      {
+        "id": "clinc_tr_09193",
+        "direct": 3,
+        "contextual_ranker": 3,
+        "gold": 3
+      },
+      {
+        "id": "clinc_tr_09120",
+        "direct": 3,
+        "contextual_ranker": 3,
+        "gold": 3
+      },
+      {
+        "id": "clinc_tr_09186",
+        "direct": 3,
+        "contextual_ranker": 3,
+        "gold": 3
+      },
+      {
+        "id": "clinc_tr_09115",
+        "direct": 10,
+        "contextual_ranker": 15,
+        "gold": 3
+      },
+      {
+        "id": "clinc_tr_09176",
+        "direct": 3,
+        "contextual_ranker": 3,
+        "gold": 3
+      },
+      {
+        "id": "clinc_tr_09185",
+        "direct": 3,
+        "contextual_ranker": 3,
+        "gold": 3
+      },
+      {
+        "id": "clinc_tr_09131",
+        "direct": 3,
+        "contextual_ranker": 3,
+        "gold": 3
+      },
+      {
+        "id": "clinc_tr_09148",
+        "direct": 3,
+        "contextual_ranker": 3,
+        "gold": 3
+      },
+      {
+        "id": "clinc_tr_09174",
+        "direct": 3,
+        "contextual_ranker": 3,
+        "gold": 3
+      },
+      {
+        "id": "clinc_tr_09153",
+        "direct": 10,
+        "contextual_ranker": 15,
+        "gold": 3
+      },
+      {
+        "id": "clinc_tr_09143",
+        "direct": 3,
+        "contextual_ranker": 3,
+        "gold": 3
+      },
+      {
+        "id": "clinc_tr_09105",
+        "direct": 3,
+        "contextual_ranker": 3,
+        "gold": 3
+      },
+      {
+        "id": "clinc_tr_09109",
+        "direct": 3,
+        "contextual_ranker": 3,
+        "gold": 3
+      },
+      {
+        "id": "clinc_tr_09184",
+        "direct": 3,
+        "contextual_ranker": 3,
+        "gold": 3
+      },
+      {
+        "id": "clinc_tr_09190",
+        "direct": 3,
+        "contextual_ranker": 3,
+        "gold": 3
+      },
+      {
+        "id": "clinc_tr_09171",
+        "direct": 3,
+        "contextual_ranker": 3,
+        "gold": 3
+      },
+      {
+        "id": "clinc_tr_10757",
+        "direct": 4,
+        "contextual_ranker": 4,
+        "gold": 4
+      },
+      {
+        "id": "clinc_tr_10769",
+        "direct": 4,
+        "contextual_ranker": 4,
+        "gold": 4
+      },
+      {
+        "id": "clinc_tr_10789",
+        "direct": 4,
+        "contextual_ranker": 4,
+        "gold": 4
+      },
+      {
+        "id": "clinc_tr_10724",
+        "direct": 4,
+        "contextual_ranker": 4,
+        "gold": 4
+      },
+      {
+        "id": "clinc_tr_10706",
+        "direct": 4,
+        "contextual_ranker": 4,
+        "gold": 4
+      },
+      {
+        "id": "clinc_tr_10716",
+        "direct": 4,
+        "contextual_ranker": 4,
+        "gold": 4
+      },
+      {
+        "id": "clinc_tr_10722",
+        "direct": 4,
+        "contextual_ranker": 4,
+        "gold": 4
+      },
+      {
+        "id": "clinc_tr_10748",
+        "direct": 4,
+        "contextual_ranker": 4,
+        "gold": 4
+      },
+      {
+        "id": "clinc_tr_10776",
+        "direct": 4,
+        "contextual_ranker": 4,
+        "gold": 4
+      },
+      {
+        "id": "clinc_tr_10705",
+        "direct": 4,
+        "contextual_ranker": 4,
+        "gold": 4
+      },
+      {
+        "id": "clinc_tr_10796",
+        "direct": 4,
+        "contextual_ranker": 4,
+        "gold": 4
+      },
+      {
+        "id": "clinc_tr_10745",
+        "direct": 4,
+        "contextual_ranker": 4,
+        "gold": 4
+      },
+      {
+        "id": "clinc_tr_10797",
+        "direct": 17,
+        "contextual_ranker": 4,
+        "gold": 4
+      },
+      {
+        "id": "clinc_tr_10735",
+        "direct": 4,
+        "contextual_ranker": 4,
+        "gold": 4
+      },
+      {
+        "id": "clinc_tr_10709",
+        "direct": 4,
+        "contextual_ranker": 4,
+        "gold": 4
+      },
+      {
+        "id": "clinc_tr_10777",
+        "direct": 4,
+        "contextual_ranker": 4,
+        "gold": 4
+      },
+      {
+        "id": "clinc_tr_00364",
+        "direct": 5,
+        "contextual_ranker": 9,
+        "gold": 5
+      },
+      {
+        "id": "clinc_tr_00370",
+        "direct": 5,
+        "contextual_ranker": 5,
+        "gold": 5
+      },
+      {
+        "id": "clinc_tr_00388",
+        "direct": 5,
+        "contextual_ranker": 5,
+        "gold": 5
+      },
+      {
+        "id": "clinc_tr_00346",
+        "direct": 5,
+        "contextual_ranker": 5,
+        "gold": 5
+      },
+      {
+        "id": "clinc_tr_00300",
+        "direct": 5,
+        "contextual_ranker": 5,
+        "gold": 5
+      },
+      {
+        "id": "clinc_tr_00307",
+        "direct": 5,
+        "contextual_ranker": 5,
+        "gold": 5
+      },
+      {
+        "id": "clinc_tr_00344",
+        "direct": 5,
+        "contextual_ranker": 5,
+        "gold": 5
+      },
+      {
+        "id": "clinc_tr_00376",
+        "direct": 5,
+        "contextual_ranker": 5,
+        "gold": 5
+      },
+      {
+        "id": "clinc_tr_00333",
+        "direct": 5,
+        "contextual_ranker": 5,
+        "gold": 5
+      },
+      {
+        "id": "clinc_tr_00337",
+        "direct": 5,
+        "contextual_ranker": 5,
+        "gold": 5
+      },
+      {
+        "id": "clinc_tr_00347",
+        "direct": 5,
+        "contextual_ranker": 5,
+        "gold": 5
+      },
+      {
+        "id": "clinc_tr_00332",
+        "direct": 5,
+        "contextual_ranker": 5,
+        "gold": 5
+      },
+      {
+        "id": "clinc_tr_00396",
+        "direct": 5,
+        "contextual_ranker": 5,
+        "gold": 5
+      },
+      {
+        "id": "clinc_tr_00353",
+        "direct": 5,
+        "contextual_ranker": 5,
+        "gold": 5
+      },
+      {
+        "id": "clinc_tr_00311",
+        "direct": 5,
+        "contextual_ranker": 5,
+        "gold": 5
+      },
+      {
+        "id": "clinc_tr_00345",
+        "direct": 5,
+        "contextual_ranker": 5,
+        "gold": 5
+      },
+      {
+        "id": "clinc_tr_01791",
+        "direct": 6,
+        "contextual_ranker": 6,
+        "gold": 6
+      },
+      {
+        "id": "clinc_tr_01769",
+        "direct": 6,
+        "contextual_ranker": 6,
+        "gold": 6
+      },
+      {
+        "id": "clinc_tr_01735",
+        "direct": 6,
+        "contextual_ranker": 6,
+        "gold": 6
+      },
+      {
+        "id": "clinc_tr_01797",
+        "direct": 6,
+        "contextual_ranker": 6,
+        "gold": 6
+      },
+      {
+        "id": "clinc_tr_01765",
+        "direct": 6,
+        "contextual_ranker": 6,
+        "gold": 6
+      },
+      {
+        "id": "clinc_tr_01776",
+        "direct": 6,
+        "contextual_ranker": 6,
+        "gold": 6
+      },
+      {
+        "id": "clinc_tr_01766",
+        "direct": 6,
+        "contextual_ranker": 6,
+        "gold": 6
+      },
+      {
+        "id": "clinc_tr_01711",
+        "direct": 6,
+        "contextual_ranker": 6,
+        "gold": 6
+      },
+      {
+        "id": "clinc_tr_01751",
+        "direct": 6,
+        "contextual_ranker": 6,
+        "gold": 6
+      },
+      {
+        "id": "clinc_tr_01786",
+        "direct": 6,
+        "contextual_ranker": 6,
+        "gold": 6
+      },
+      {
+        "id": "clinc_tr_01760",
+        "direct": 6,
+        "contextual_ranker": 6,
+        "gold": 6
+      },
+      {
+        "id": "clinc_tr_01768",
+        "direct": 6,
+        "contextual_ranker": 6,
+        "gold": 6
+      },
+      {
+        "id": "clinc_tr_01743",
+        "direct": 6,
+        "contextual_ranker": 6,
+        "gold": 6
+      },
+      {
+        "id": "clinc_tr_01774",
+        "direct": 6,
+        "contextual_ranker": 6,
+        "gold": 6
+      },
+      {
+        "id": "clinc_tr_01740",
+        "direct": 6,
+        "contextual_ranker": 6,
+        "gold": 6
+      },
+      {
+        "id": "clinc_tr_01710",
+        "direct": 6,
+        "contextual_ranker": 6,
+        "gold": 6
+      },
+      {
+        "id": "clinc_tr_13467",
+        "direct": 14,
+        "contextual_ranker": 7,
+        "gold": 7
+      },
+      {
+        "id": "clinc_tr_13440",
+        "direct": 9,
+        "contextual_ranker": 9,
+        "gold": 7
+      },
+      {
+        "id": "clinc_tr_13452",
+        "direct": 14,
+        "contextual_ranker": 7,
+        "gold": 7
+      },
+      {
+        "id": "clinc_tr_13457",
+        "direct": 7,
+        "contextual_ranker": 0,
+        "gold": 7
+      },
+      {
+        "id": "clinc_tr_13479",
+        "direct": 4,
+        "contextual_ranker": 4,
+        "gold": 7
+      },
+      {
+        "id": "clinc_tr_13447",
+        "direct": 7,
+        "contextual_ranker": 7,
+        "gold": 7
+      },
+      {
+        "id": "clinc_tr_13421",
+        "direct": 14,
+        "contextual_ranker": 7,
+        "gold": 7
+      },
+      {
+        "id": "clinc_tr_13420",
+        "direct": 14,
+        "contextual_ranker": 14,
+        "gold": 7
+      },
+      {
+        "id": "clinc_tr_13438",
+        "direct": 9,
+        "contextual_ranker": 9,
+        "gold": 7
+      },
+      {
+        "id": "clinc_tr_13487",
+        "direct": 7,
+        "contextual_ranker": 7,
+        "gold": 7
+      },
+      {
+        "id": "clinc_tr_13489",
+        "direct": 7,
+        "contextual_ranker": 7,
+        "gold": 7
+      },
+      {
+        "id": "clinc_tr_13472",
+        "direct": 6,
+        "contextual_ranker": 17,
+        "gold": 7
+      },
+      {
+        "id": "clinc_tr_13401",
+        "direct": 7,
+        "contextual_ranker": 7,
+        "gold": 7
+      },
+      {
+        "id": "clinc_tr_13448",
+        "direct": 7,
+        "contextual_ranker": 7,
+        "gold": 7
+      },
+      {
+        "id": "clinc_tr_13450",
+        "direct": 14,
+        "contextual_ranker": 7,
+        "gold": 7
+      },
+      {
+        "id": "clinc_tr_13418",
+        "direct": 14,
+        "contextual_ranker": 7,
+        "gold": 7
+      },
+      {
+        "id": "clinc_tr_07219",
+        "direct": 4,
+        "contextual_ranker": 8,
+        "gold": 8
+      },
+      {
+        "id": "clinc_tr_07227",
+        "direct": 8,
+        "contextual_ranker": 8,
+        "gold": 8
+      },
+      {
+        "id": "clinc_tr_07269",
+        "direct": 8,
+        "contextual_ranker": 17,
+        "gold": 8
+      },
+      {
+        "id": "clinc_tr_07276",
+        "direct": 8,
+        "contextual_ranker": 8,
+        "gold": 8
+      },
+      {
+        "id": "clinc_tr_07212",
+        "direct": 8,
+        "contextual_ranker": 8,
+        "gold": 8
+      },
+      {
+        "id": "clinc_tr_07226",
+        "direct": 8,
+        "contextual_ranker": 3,
+        "gold": 8
+      },
+      {
+        "id": "clinc_tr_07210",
+        "direct": 8,
+        "contextual_ranker": 8,
+        "gold": 8
+      },
+      {
+        "id": "clinc_tr_07206",
+        "direct": 8,
+        "contextual_ranker": 8,
+        "gold": 8
+      },
+      {
+        "id": "clinc_tr_07294",
+        "direct": 8,
+        "contextual_ranker": 8,
+        "gold": 8
+      },
+      {
+        "id": "clinc_tr_07257",
+        "direct": 8,
+        "contextual_ranker": 8,
+        "gold": 8
+      },
+      {
+        "id": "clinc_tr_07275",
+        "direct": 8,
+        "contextual_ranker": 8,
+        "gold": 8
+      },
+      {
+        "id": "clinc_tr_07262",
+        "direct": 8,
+        "contextual_ranker": 8,
+        "gold": 8
+      },
+      {
+        "id": "clinc_tr_07292",
+        "direct": 12,
+        "contextual_ranker": 8,
+        "gold": 8
+      },
+      {
+        "id": "clinc_tr_07256",
+        "direct": 8,
+        "contextual_ranker": 8,
+        "gold": 8
+      },
+      {
+        "id": "clinc_tr_07232",
+        "direct": 8,
+        "contextual_ranker": 8,
+        "gold": 8
+      },
+      {
+        "id": "clinc_tr_07273",
+        "direct": 8,
+        "contextual_ranker": 17,
+        "gold": 8
+      },
+      {
+        "id": "clinc_tr_10410",
+        "direct": 9,
+        "contextual_ranker": 9,
+        "gold": 9
+      },
+      {
+        "id": "clinc_tr_10421",
+        "direct": 9,
+        "contextual_ranker": 9,
+        "gold": 9
+      },
+      {
+        "id": "clinc_tr_10476",
+        "direct": 9,
+        "contextual_ranker": 9,
+        "gold": 9
+      },
+      {
+        "id": "clinc_tr_10453",
+        "direct": 9,
+        "contextual_ranker": 9,
+        "gold": 9
+      },
+      {
+        "id": "clinc_tr_10436",
+        "direct": 9,
+        "contextual_ranker": 9,
+        "gold": 9
+      },
+      {
+        "id": "clinc_tr_10454",
+        "direct": 9,
+        "contextual_ranker": 9,
+        "gold": 9
+      },
+      {
+        "id": "clinc_tr_10464",
+        "direct": 9,
+        "contextual_ranker": 9,
+        "gold": 9
+      },
+      {
+        "id": "clinc_tr_10430",
+        "direct": 9,
+        "contextual_ranker": 9,
+        "gold": 9
+      },
+      {
+        "id": "clinc_tr_10490",
+        "direct": 9,
+        "contextual_ranker": 9,
+        "gold": 9
+      },
+      {
+        "id": "clinc_tr_10403",
+        "direct": 9,
+        "contextual_ranker": 9,
+        "gold": 9
+      },
+      {
+        "id": "clinc_tr_10474",
+        "direct": 9,
+        "contextual_ranker": 9,
+        "gold": 9
+      },
+      {
+        "id": "clinc_tr_10411",
+        "direct": 9,
+        "contextual_ranker": 9,
+        "gold": 9
+      },
+      {
+        "id": "clinc_tr_10484",
+        "direct": 9,
+        "contextual_ranker": 9,
+        "gold": 9
+      },
+      {
+        "id": "clinc_tr_10428",
+        "direct": 7,
+        "contextual_ranker": 7,
+        "gold": 9
+      },
+      {
+        "id": "clinc_tr_10424",
+        "direct": 9,
+        "contextual_ranker": 9,
+        "gold": 9
+      },
+      {
+        "id": "clinc_tr_10495",
+        "direct": 9,
+        "contextual_ranker": 9,
+        "gold": 9
+      },
+      {
+        "id": "clinc_tr_06129",
+        "direct": 10,
+        "contextual_ranker": 15,
+        "gold": 10
+      },
+      {
+        "id": "clinc_tr_06174",
+        "direct": 10,
+        "contextual_ranker": 10,
+        "gold": 10
+      },
+      {
+        "id": "clinc_tr_06122",
+        "direct": 6,
+        "contextual_ranker": 15,
+        "gold": 10
+      },
+      {
+        "id": "clinc_tr_06146",
+        "direct": 4,
+        "contextual_ranker": 4,
+        "gold": 10
+      },
+      {
+        "id": "clinc_tr_06176",
+        "direct": 6,
+        "contextual_ranker": 6,
+        "gold": 10
+      },
+      {
+        "id": "clinc_tr_06165",
+        "direct": 10,
+        "contextual_ranker": 10,
+        "gold": 10
+      },
+      {
+        "id": "clinc_tr_06124",
+        "direct": 10,
+        "contextual_ranker": 10,
+        "gold": 10
+      },
+      {
+        "id": "clinc_tr_06197",
+        "direct": 10,
+        "contextual_ranker": 10,
+        "gold": 10
+      },
+      {
+        "id": "clinc_tr_06149",
+        "direct": 10,
+        "contextual_ranker": 10,
+        "gold": 10
+      },
+      {
+        "id": "clinc_tr_06145",
+        "direct": 10,
+        "contextual_ranker": 15,
+        "gold": 10
+      },
+      {
+        "id": "clinc_tr_06159",
+        "direct": 10,
+        "contextual_ranker": 10,
+        "gold": 10
+      },
+      {
+        "id": "clinc_tr_06110",
+        "direct": 4,
+        "contextual_ranker": 4,
+        "gold": 10
+      },
+      {
+        "id": "clinc_tr_06160",
+        "direct": 10,
+        "contextual_ranker": 13,
+        "gold": 10
+      },
+      {
+        "id": "clinc_tr_06113",
+        "direct": 10,
+        "contextual_ranker": 10,
+        "gold": 10
+      },
+      {
+        "id": "clinc_tr_06182",
+        "direct": 10,
+        "contextual_ranker": 10,
+        "gold": 10
+      },
+      {
+        "id": "clinc_tr_06114",
+        "direct": 10,
+        "contextual_ranker": 10,
+        "gold": 10
+      },
+      {
+        "id": "clinc_tr_07092",
+        "direct": 11,
+        "contextual_ranker": 11,
+        "gold": 11
+      },
+      {
+        "id": "clinc_tr_07017",
+        "direct": 11,
+        "contextual_ranker": 11,
+        "gold": 11
+      },
+      {
+        "id": "clinc_tr_07050",
+        "direct": 11,
+        "contextual_ranker": 11,
+        "gold": 11
+      },
+      {
+        "id": "clinc_tr_07041",
+        "direct": 11,
+        "contextual_ranker": 11,
+        "gold": 11
+      },
+      {
+        "id": "clinc_tr_07007",
+        "direct": 11,
+        "contextual_ranker": 11,
+        "gold": 11
+      },
+      {
+        "id": "clinc_tr_07074",
+        "direct": 11,
+        "contextual_ranker": 11,
+        "gold": 11
+      },
+      {
+        "id": "clinc_tr_07014",
+        "direct": 11,
+        "contextual_ranker": 11,
+        "gold": 11
+      },
+      {
+        "id": "clinc_tr_07018",
+        "direct": 11,
+        "contextual_ranker": 11,
+        "gold": 11
+      },
+      {
+        "id": "clinc_tr_07058",
+        "direct": 11,
+        "contextual_ranker": 11,
+        "gold": 11
+      },
+      {
+        "id": "clinc_tr_07029",
+        "direct": 11,
+        "contextual_ranker": 11,
+        "gold": 11
+      },
+      {
+        "id": "clinc_tr_07022",
+        "direct": 11,
+        "contextual_ranker": 11,
+        "gold": 11
+      },
+      {
+        "id": "clinc_tr_07004",
+        "direct": 11,
+        "contextual_ranker": 11,
+        "gold": 11
+      },
+      {
+        "id": "clinc_tr_07069",
+        "direct": 11,
+        "contextual_ranker": 11,
+        "gold": 11
+      },
+      {
+        "id": "clinc_tr_07086",
+        "direct": 11,
+        "contextual_ranker": 11,
+        "gold": 11
+      },
+      {
+        "id": "clinc_tr_07056",
+        "direct": 11,
+        "contextual_ranker": 11,
+        "gold": 11
+      },
+      {
+        "id": "clinc_tr_07015",
+        "direct": 11,
+        "contextual_ranker": 11,
+        "gold": 11
+      },
+      {
+        "id": "clinc_tr_06289",
+        "direct": 12,
+        "contextual_ranker": 12,
+        "gold": 12
+      },
+      {
+        "id": "clinc_tr_06245",
+        "direct": 12,
+        "contextual_ranker": 12,
+        "gold": 12
+      },
+      {
+        "id": "clinc_tr_06252",
+        "direct": 12,
+        "contextual_ranker": 12,
+        "gold": 12
+      },
+      {
+        "id": "clinc_tr_06210",
+        "direct": 12,
+        "contextual_ranker": 12,
+        "gold": 12
+      },
+      {
+        "id": "clinc_tr_06203",
+        "direct": 12,
+        "contextual_ranker": 12,
+        "gold": 12
+      },
+      {
+        "id": "clinc_tr_06243",
+        "direct": 12,
+        "contextual_ranker": 12,
+        "gold": 12
+      },
+      {
+        "id": "clinc_tr_06290",
+        "direct": 14,
+        "contextual_ranker": 12,
+        "gold": 12
+      },
+      {
+        "id": "clinc_tr_06287",
+        "direct": 14,
+        "contextual_ranker": 12,
+        "gold": 12
+      },
+      {
+        "id": "clinc_tr_06228",
+        "direct": 12,
+        "contextual_ranker": 12,
+        "gold": 12
+      },
+      {
+        "id": "clinc_tr_06206",
+        "direct": 12,
+        "contextual_ranker": 12,
+        "gold": 12
+      },
+      {
+        "id": "clinc_tr_06220",
+        "direct": 14,
+        "contextual_ranker": 14,
+        "gold": 12
+      },
+      {
+        "id": "clinc_tr_06215",
+        "direct": 12,
+        "contextual_ranker": 12,
+        "gold": 12
+      },
+      {
+        "id": "clinc_tr_06205",
+        "direct": 14,
+        "contextual_ranker": 12,
+        "gold": 12
+      },
+      {
+        "id": "clinc_tr_06219",
+        "direct": 12,
+        "contextual_ranker": 12,
+        "gold": 12
+      },
+      {
+        "id": "clinc_tr_06298",
+        "direct": 12,
+        "contextual_ranker": 12,
+        "gold": 12
+      },
+      {
+        "id": "clinc_tr_06264",
+        "direct": 12,
+        "contextual_ranker": 12,
+        "gold": 12
+      },
+      {
+        "id": "clinc_tr_08392",
+        "direct": 13,
+        "contextual_ranker": 13,
+        "gold": 13
+      },
+      {
+        "id": "clinc_tr_08320",
+        "direct": 1,
+        "contextual_ranker": 13,
+        "gold": 13
+      },
+      {
+        "id": "clinc_tr_08349",
+        "direct": 13,
+        "contextual_ranker": 13,
+        "gold": 13
+      },
+      {
+        "id": "clinc_tr_08389",
+        "direct": 13,
+        "contextual_ranker": 13,
+        "gold": 13
+      },
+      {
+        "id": "clinc_tr_08336",
+        "direct": 13,
+        "contextual_ranker": 13,
+        "gold": 13
+      },
+      {
+        "id": "clinc_tr_08315",
+        "direct": 1,
+        "contextual_ranker": 13,
+        "gold": 13
+      },
+      {
+        "id": "clinc_tr_08317",
+        "direct": 13,
+        "contextual_ranker": 13,
+        "gold": 13
+      },
+      {
+        "id": "clinc_tr_08346",
+        "direct": 13,
+        "contextual_ranker": 13,
+        "gold": 13
+      },
+      {
+        "id": "clinc_tr_08348",
+        "direct": 13,
+        "contextual_ranker": 13,
+        "gold": 13
+      },
+      {
+        "id": "clinc_tr_08376",
+        "direct": 13,
+        "contextual_ranker": 13,
+        "gold": 13
+      },
+      {
+        "id": "clinc_tr_08316",
+        "direct": 13,
+        "contextual_ranker": 13,
+        "gold": 13
+      },
+      {
+        "id": "clinc_tr_08382",
+        "direct": 13,
+        "contextual_ranker": 13,
+        "gold": 13
+      },
+      {
+        "id": "clinc_tr_08394",
+        "direct": 1,
+        "contextual_ranker": 13,
+        "gold": 13
+      },
+      {
+        "id": "clinc_tr_08329",
+        "direct": 13,
+        "contextual_ranker": 13,
+        "gold": 13
+      },
+      {
+        "id": "clinc_tr_08308",
+        "direct": 1,
+        "contextual_ranker": 1,
+        "gold": 13
+      },
+      {
+        "id": "clinc_tr_08312",
+        "direct": 13,
+        "contextual_ranker": 13,
+        "gold": 13
+      },
+      {
+        "id": "clinc_tr_05286",
+        "direct": 14,
+        "contextual_ranker": 14,
+        "gold": 14
+      },
+      {
+        "id": "clinc_tr_05238",
+        "direct": 14,
+        "contextual_ranker": 14,
+        "gold": 14
+      },
+      {
+        "id": "clinc_tr_05217",
+        "direct": 14,
+        "contextual_ranker": 14,
+        "gold": 14
+      },
+      {
+        "id": "clinc_tr_05259",
+        "direct": 14,
+        "contextual_ranker": 14,
+        "gold": 14
+      },
+      {
+        "id": "clinc_tr_05297",
+        "direct": 14,
+        "contextual_ranker": 14,
+        "gold": 14
+      },
+      {
+        "id": "clinc_tr_05215",
+        "direct": 14,
+        "contextual_ranker": 14,
+        "gold": 14
+      },
+      {
+        "id": "clinc_tr_05263",
+        "direct": 14,
+        "contextual_ranker": 14,
+        "gold": 14
+      },
+      {
+        "id": "clinc_tr_05254",
+        "direct": 14,
+        "contextual_ranker": 14,
+        "gold": 14
+      },
+      {
+        "id": "clinc_tr_05283",
+        "direct": 14,
+        "contextual_ranker": 14,
+        "gold": 14
+      },
+      {
+        "id": "clinc_tr_05253",
+        "direct": 14,
+        "contextual_ranker": 14,
+        "gold": 14
+      },
+      {
+        "id": "clinc_tr_05241",
+        "direct": 14,
+        "contextual_ranker": 14,
+        "gold": 14
+      },
+      {
+        "id": "clinc_tr_05209",
+        "direct": 14,
+        "contextual_ranker": 14,
+        "gold": 14
+      },
+      {
+        "id": "clinc_tr_05264",
+        "direct": 14,
+        "contextual_ranker": 14,
+        "gold": 14
+      },
+      {
+        "id": "clinc_tr_05230",
+        "direct": 14,
+        "contextual_ranker": 14,
+        "gold": 14
+      },
+      {
+        "id": "clinc_tr_05296",
+        "direct": 14,
+        "contextual_ranker": 14,
+        "gold": 14
+      },
+      {
+        "id": "clinc_tr_05275",
+        "direct": 14,
+        "contextual_ranker": 14,
+        "gold": 14
+      },
+      {
+        "id": "clinc_tr_03422",
+        "direct": 15,
+        "contextual_ranker": 15,
+        "gold": 15
+      },
+      {
+        "id": "clinc_tr_03427",
+        "direct": 15,
+        "contextual_ranker": 15,
+        "gold": 15
+      },
+      {
+        "id": "clinc_tr_03445",
+        "direct": 3,
+        "contextual_ranker": 11,
+        "gold": 15
+      },
+      {
+        "id": "clinc_tr_03462",
+        "direct": 15,
+        "contextual_ranker": 15,
+        "gold": 15
+      },
+      {
+        "id": "clinc_tr_03498",
+        "direct": 10,
+        "contextual_ranker": 15,
+        "gold": 15
+      },
+      {
+        "id": "clinc_tr_03491",
+        "direct": 12,
+        "contextual_ranker": 12,
+        "gold": 15
+      },
+      {
+        "id": "clinc_tr_03473",
+        "direct": 15,
+        "contextual_ranker": 15,
+        "gold": 15
+      },
+      {
+        "id": "clinc_tr_03432",
+        "direct": 15,
+        "contextual_ranker": 15,
+        "gold": 15
+      },
+      {
+        "id": "clinc_tr_03465",
+        "direct": 10,
+        "contextual_ranker": 15,
+        "gold": 15
+      },
+      {
+        "id": "clinc_tr_03406",
+        "direct": 15,
+        "contextual_ranker": 15,
+        "gold": 15
+      },
+      {
+        "id": "clinc_tr_03493",
+        "direct": 15,
+        "contextual_ranker": 15,
+        "gold": 15
+      },
+      {
+        "id": "clinc_tr_03455",
+        "direct": 15,
+        "contextual_ranker": 15,
+        "gold": 15
+      },
+      {
+        "id": "clinc_tr_03413",
+        "direct": 15,
+        "contextual_ranker": 15,
+        "gold": 15
+      },
+      {
+        "id": "clinc_tr_03489",
+        "direct": 11,
+        "contextual_ranker": 3,
+        "gold": 15
+      },
+      {
+        "id": "clinc_tr_03460",
+        "direct": 15,
+        "contextual_ranker": 15,
+        "gold": 15
+      },
+      {
+        "id": "clinc_tr_03411",
+        "direct": 15,
+        "contextual_ranker": 15,
+        "gold": 15
+      },
+      {
+        "id": "clinc_tr_05734",
+        "direct": 16,
+        "contextual_ranker": 3,
+        "gold": 16
+      },
+      {
+        "id": "clinc_tr_05749",
+        "direct": 12,
+        "contextual_ranker": 4,
+        "gold": 16
+      },
+      {
+        "id": "clinc_tr_05764",
+        "direct": 14,
+        "contextual_ranker": 12,
+        "gold": 16
+      },
+      {
+        "id": "clinc_tr_05741",
+        "direct": 12,
+        "contextual_ranker": 12,
+        "gold": 16
+      },
+      {
+        "id": "clinc_tr_05700",
+        "direct": 16,
+        "contextual_ranker": 12,
+        "gold": 16
+      },
+      {
+        "id": "clinc_tr_05719",
+        "direct": 12,
+        "contextual_ranker": 12,
+        "gold": 16
+      },
+      {
+        "id": "clinc_tr_05783",
+        "direct": 12,
+        "contextual_ranker": 12,
+        "gold": 16
+      },
+      {
+        "id": "clinc_tr_05736",
+        "direct": 16,
+        "contextual_ranker": 12,
+        "gold": 16
+      },
+      {
+        "id": "clinc_tr_05763",
+        "direct": 12,
+        "contextual_ranker": 12,
+        "gold": 16
+      },
+      {
+        "id": "clinc_tr_05751",
+        "direct": 16,
+        "contextual_ranker": 16,
+        "gold": 16
+      },
+      {
+        "id": "clinc_tr_05784",
+        "direct": 16,
+        "contextual_ranker": 12,
+        "gold": 16
+      },
+      {
+        "id": "clinc_tr_05750",
+        "direct": 16,
+        "contextual_ranker": 16,
+        "gold": 16
+      },
+      {
+        "id": "clinc_tr_05777",
+        "direct": 12,
+        "contextual_ranker": 12,
+        "gold": 16
+      },
+      {
+        "id": "clinc_tr_05767",
+        "direct": 16,
+        "contextual_ranker": 16,
+        "gold": 16
+      },
+      {
+        "id": "clinc_tr_05731",
+        "direct": 16,
+        "contextual_ranker": 12,
+        "gold": 16
+      },
+      {
+        "id": "clinc_tr_05715",
+        "direct": 12,
+        "contextual_ranker": 12,
+        "gold": 16
+      },
+      {
+        "id": "clinc_tr_10864",
+        "direct": 17,
+        "contextual_ranker": 17,
+        "gold": 17
+      },
+      {
+        "id": "clinc_tr_10800",
+        "direct": 17,
+        "contextual_ranker": 14,
+        "gold": 17
+      },
+      {
+        "id": "clinc_tr_10837",
+        "direct": 17,
+        "contextual_ranker": 17,
+        "gold": 17
+      },
+      {
+        "id": "clinc_tr_10895",
+        "direct": 17,
+        "contextual_ranker": 1,
+        "gold": 17
+      },
+      {
+        "id": "clinc_tr_10879",
+        "direct": 17,
+        "contextual_ranker": 17,
+        "gold": 17
+      },
+      {
+        "id": "clinc_tr_10829",
+        "direct": 17,
+        "contextual_ranker": 17,
+        "gold": 17
+      },
+      {
+        "id": "clinc_tr_10801",
+        "direct": 17,
+        "contextual_ranker": 17,
+        "gold": 17
+      },
+      {
+        "id": "clinc_tr_10860",
+        "direct": 17,
+        "contextual_ranker": 17,
+        "gold": 17
+      },
+      {
+        "id": "clinc_tr_10875",
+        "direct": 17,
+        "contextual_ranker": 17,
+        "gold": 17
+      },
+      {
+        "id": "clinc_tr_10854",
+        "direct": 17,
+        "contextual_ranker": 17,
+        "gold": 17
+      },
+      {
+        "id": "clinc_tr_10842",
+        "direct": 17,
+        "contextual_ranker": 17,
+        "gold": 17
+      },
+      {
+        "id": "clinc_tr_10893",
+        "direct": 17,
+        "contextual_ranker": 17,
+        "gold": 17
+      },
+      {
+        "id": "clinc_tr_10834",
+        "direct": 17,
+        "contextual_ranker": 17,
+        "gold": 17
+      },
+      {
+        "id": "clinc_tr_10839",
+        "direct": 17,
+        "contextual_ranker": 17,
+        "gold": 17
+      },
+      {
+        "id": "clinc_tr_10830",
+        "direct": 17,
+        "contextual_ranker": 17,
+        "gold": 17
+      },
+      {
+        "id": "clinc_tr_10847",
+        "direct": 17,
+        "contextual_ranker": 17,
+        "gold": 17
+      }
+    ],
+    "clinc150:paraphrase": [
+      {
+        "id": "clinc_tr_12889",
+        "direct": 3,
+        "contextual_ranker": 7,
+        "gold": 0
+      },
+      {
+        "id": "clinc_tr_12817",
+        "direct": 4,
+        "contextual_ranker": 0,
+        "gold": 0
+      },
+      {
+        "id": "clinc_tr_12839",
+        "direct": 4,
+        "contextual_ranker": 7,
+        "gold": 0
+      },
+      {
+        "id": "clinc_tr_12848",
+        "direct": 0,
+        "contextual_ranker": 0,
+        "gold": 0
+      },
+      {
+        "id": "clinc_tr_12829",
+        "direct": 3,
+        "contextual_ranker": 3,
+        "gold": 0
+      },
+      {
+        "id": "clinc_tr_12887",
+        "direct": 7,
+        "contextual_ranker": 7,
+        "gold": 0
+      },
+      {
+        "id": "clinc_tr_12860",
+        "direct": 3,
+        "contextual_ranker": 0,
+        "gold": 0
+      },
+      {
+        "id": "clinc_tr_12809",
+        "direct": 3,
+        "contextual_ranker": 7,
+        "gold": 0
+      },
+      {
+        "id": "clinc_tr_12847",
+        "direct": 3,
+        "contextual_ranker": 7,
+        "gold": 0
+      },
+      {
+        "id": "clinc_tr_12838",
+        "direct": 8,
+        "contextual_ranker": 0,
+        "gold": 0
+      },
+      {
+        "id": "clinc_tr_12894",
+        "direct": 7,
+        "contextual_ranker": 7,
+        "gold": 0
+      },
+      {
+        "id": "clinc_tr_12870",
+        "direct": 0,
+        "contextual_ranker": 0,
+        "gold": 0
+      },
+      {
+        "id": "clinc_tr_12831",
+        "direct": 7,
+        "contextual_ranker": 7,
+        "gold": 0
+      },
+      {
+        "id": "clinc_tr_12850",
+        "direct": 9,
+        "contextual_ranker": 7,
+        "gold": 0
+      },
+      {
+        "id": "clinc_tr_12884",
+        "direct": 7,
+        "contextual_ranker": 7,
+        "gold": 0
+      },
+      {
+        "id": "clinc_tr_12851",
+        "direct": 0,
+        "contextual_ranker": 0,
+        "gold": 0
+      },
+      {
+        "id": "clinc_tr_05662",
+        "direct": 1,
+        "contextual_ranker": 13,
+        "gold": 1
+      },
+      {
+        "id": "clinc_tr_05627",
+        "direct": 13,
+        "contextual_ranker": 13,
+        "gold": 1
+      },
+      {
+        "id": "clinc_tr_05632",
+        "direct": 15,
+        "contextual_ranker": 1,
+        "gold": 1
+      },
+      {
+        "id": "clinc_tr_05681",
+        "direct": 13,
+        "contextual_ranker": 13,
+        "gold": 1
+      },
+      {
+        "id": "clinc_tr_05639",
+        "direct": 13,
+        "contextual_ranker": 13,
+        "gold": 1
+      },
+      {
+        "id": "clinc_tr_05652",
+        "direct": 13,
+        "contextual_ranker": 13,
+        "gold": 1
+      },
+      {
+        "id": "clinc_tr_05663",
+        "direct": 1,
+        "contextual_ranker": 13,
+        "gold": 1
+      },
+      {
+        "id": "clinc_tr_05671",
+        "direct": 13,
+        "contextual_ranker": 13,
+        "gold": 1
+      },
+      {
+        "id": "clinc_tr_05633",
+        "direct": 13,
+        "contextual_ranker": 0,
+        "gold": 1
+      },
+      {
+        "id": "clinc_tr_05653",
+        "direct": 13,
+        "contextual_ranker": 1,
+        "gold": 1
+      },
+      {
+        "id": "clinc_tr_05649",
+        "direct": 13,
+        "contextual_ranker": 1,
+        "gold": 1
+      },
+      {
+        "id": "clinc_tr_05622",
+        "direct": 13,
+        "contextual_ranker": 13,
+        "gold": 1
+      },
+      {
+        "id": "clinc_tr_05611",
+        "direct": 13,
+        "contextual_ranker": 13,
+        "gold": 1
+      },
+      {
+        "id": "clinc_tr_05648",
+        "direct": 13,
+        "contextual_ranker": 13,
+        "gold": 1
+      },
+      {
+        "id": "clinc_tr_05606",
+        "direct": 13,
+        "contextual_ranker": 13,
+        "gold": 1
+      },
+      {
+        "id": "clinc_tr_05668",
+        "direct": 13,
+        "contextual_ranker": 13,
+        "gold": 1
+      },
+      {
+        "id": "clinc_tr_14999",
+        "direct": 2,
+        "contextual_ranker": 11,
+        "gold": 2
+      },
+      {
+        "id": "clinc_tr_14940",
+        "direct": 2,
+        "contextual_ranker": 2,
+        "gold": 2
+      },
+      {
+        "id": "clinc_tr_14962",
+        "direct": 2,
+        "contextual_ranker": 2,
+        "gold": 2
+      },
+      {
+        "id": "clinc_tr_14991",
+        "direct": 2,
+        "contextual_ranker": 2,
+        "gold": 2
+      },
+      {
+        "id": "clinc_tr_14966",
+        "direct": 2,
+        "contextual_ranker": 11,
+        "gold": 2
+      },
+      {
+        "id": "clinc_tr_14926",
+        "direct": 2,
+        "contextual_ranker": 2,
+        "gold": 2
+      },
+      {
+        "id": "clinc_tr_14987",
+        "direct": 2,
+        "contextual_ranker": 2,
+        "gold": 2
+      },
+      {
+        "id": "clinc_tr_14992",
+        "direct": 2,
+        "contextual_ranker": 2,
+        "gold": 2
+      },
+      {
+        "id": "clinc_tr_14967",
+        "direct": 2,
+        "contextual_ranker": 11,
+        "gold": 2
+      },
+      {
+        "id": "clinc_tr_14912",
+        "direct": 2,
+        "contextual_ranker": 2,
+        "gold": 2
+      },
+      {
+        "id": "clinc_tr_14901",
+        "direct": 2,
+        "contextual_ranker": 11,
+        "gold": 2
+      },
+      {
+        "id": "clinc_tr_14983",
+        "direct": 2,
+        "contextual_ranker": 2,
+        "gold": 2
+      },
+      {
+        "id": "clinc_tr_14980",
+        "direct": 2,
+        "contextual_ranker": 2,
+        "gold": 2
+      },
+      {
+        "id": "clinc_tr_14925",
+        "direct": 2,
+        "contextual_ranker": 11,
+        "gold": 2
+      },
+      {
+        "id": "clinc_tr_14956",
+        "direct": 2,
+        "contextual_ranker": 2,
+        "gold": 2
+      },
+      {
+        "id": "clinc_tr_14997",
+        "direct": 2,
+        "contextual_ranker": 11,
+        "gold": 2
+      },
+      {
+        "id": "clinc_tr_09193",
+        "direct": 11,
+        "contextual_ranker": 11,
+        "gold": 3
+      },
+      {
+        "id": "clinc_tr_09120",
+        "direct": 7,
+        "contextual_ranker": 11,
+        "gold": 3
+      },
+      {
+        "id": "clinc_tr_09186",
+        "direct": 3,
+        "contextual_ranker": 3,
+        "gold": 3
+      },
+      {
+        "id": "clinc_tr_09115",
+        "direct": 3,
+        "contextual_ranker": 3,
+        "gold": 3
+      },
+      {
+        "id": "clinc_tr_09176",
+        "direct": 3,
+        "contextual_ranker": 5,
+        "gold": 3
+      },
+      {
+        "id": "clinc_tr_09185",
+        "direct": 3,
+        "contextual_ranker": 3,
+        "gold": 3
+      },
+      {
+        "id": "clinc_tr_09131",
+        "direct": 3,
+        "contextual_ranker": 3,
+        "gold": 3
+      },
+      {
+        "id": "clinc_tr_09148",
+        "direct": 3,
+        "contextual_ranker": 11,
+        "gold": 3
+      },
+      {
+        "id": "clinc_tr_09174",
+        "direct": 3,
+        "contextual_ranker": 3,
+        "gold": 3
+      },
+      {
+        "id": "clinc_tr_09153",
+        "direct": 13,
+        "contextual_ranker": 3,
+        "gold": 3
+      },
+      {
+        "id": "clinc_tr_09143",
+        "direct": 3,
+        "contextual_ranker": 11,
+        "gold": 3
+      },
+      {
+        "id": "clinc_tr_09105",
+        "direct": 3,
+        "contextual_ranker": 3,
+        "gold": 3
+      },
+      {
+        "id": "clinc_tr_09109",
+        "direct": 3,
+        "contextual_ranker": 3,
+        "gold": 3
+      },
+      {
+        "id": "clinc_tr_09184",
+        "direct": 3,
+        "contextual_ranker": 3,
+        "gold": 3
+      },
+      {
+        "id": "clinc_tr_09190",
+        "direct": 3,
+        "contextual_ranker": 3,
+        "gold": 3
+      },
+      {
+        "id": "clinc_tr_09171",
+        "direct": 3,
+        "contextual_ranker": 3,
+        "gold": 3
+      },
+      {
+        "id": "clinc_tr_10757",
+        "direct": 4,
+        "contextual_ranker": 4,
+        "gold": 4
+      },
+      {
+        "id": "clinc_tr_10769",
+        "direct": 4,
+        "contextual_ranker": 4,
+        "gold": 4
+      },
+      {
+        "id": "clinc_tr_10789",
+        "direct": 4,
+        "contextual_ranker": 4,
+        "gold": 4
+      },
+      {
+        "id": "clinc_tr_10724",
+        "direct": 4,
+        "contextual_ranker": 4,
+        "gold": 4
+      },
+      {
+        "id": "clinc_tr_10706",
+        "direct": 4,
+        "contextual_ranker": 4,
+        "gold": 4
+      },
+      {
+        "id": "clinc_tr_10716",
+        "direct": 4,
+        "contextual_ranker": 17,
+        "gold": 4
+      },
+      {
+        "id": "clinc_tr_10722",
+        "direct": 4,
+        "contextual_ranker": 17,
+        "gold": 4
+      },
+      {
+        "id": "clinc_tr_10748",
+        "direct": 4,
+        "contextual_ranker": 17,
+        "gold": 4
+      },
+      {
+        "id": "clinc_tr_10776",
+        "direct": 4,
+        "contextual_ranker": 4,
+        "gold": 4
+      },
+      {
+        "id": "clinc_tr_10705",
+        "direct": 17,
+        "contextual_ranker": 17,
+        "gold": 4
+      },
+      {
+        "id": "clinc_tr_10796",
+        "direct": 4,
+        "contextual_ranker": 16,
+        "gold": 4
+      },
+      {
+        "id": "clinc_tr_10745",
+        "direct": 17,
+        "contextual_ranker": 4,
+        "gold": 4
+      },
+      {
+        "id": "clinc_tr_10797",
+        "direct": 17,
+        "contextual_ranker": 17,
+        "gold": 4
+      },
+      {
+        "id": "clinc_tr_10735",
+        "direct": 4,
+        "contextual_ranker": 4,
+        "gold": 4
+      },
+      {
+        "id": "clinc_tr_10709",
+        "direct": 4,
+        "contextual_ranker": 4,
+        "gold": 4
+      },
+      {
+        "id": "clinc_tr_10777",
+        "direct": 4,
+        "contextual_ranker": 4,
+        "gold": 4
+      },
+      {
+        "id": "clinc_tr_00364",
+        "direct": 5,
+        "contextual_ranker": 5,
+        "gold": 5
+      },
+      {
+        "id": "clinc_tr_00370",
+        "direct": 5,
+        "contextual_ranker": 5,
+        "gold": 5
+      },
+      {
+        "id": "clinc_tr_00388",
+        "direct": 5,
+        "contextual_ranker": 0,
+        "gold": 5
+      },
+      {
+        "id": "clinc_tr_00346",
+        "direct": 5,
+        "contextual_ranker": 0,
+        "gold": 5
+      },
+      {
+        "id": "clinc_tr_00300",
+        "direct": 5,
+        "contextual_ranker": 5,
+        "gold": 5
+      },
+      {
+        "id": "clinc_tr_00307",
+        "direct": 5,
+        "contextual_ranker": 5,
+        "gold": 5
+      },
+      {
+        "id": "clinc_tr_00344",
+        "direct": 5,
+        "contextual_ranker": 16,
+        "gold": 5
+      },
+      {
+        "id": "clinc_tr_00376",
+        "direct": 5,
+        "contextual_ranker": 5,
+        "gold": 5
+      },
+      {
+        "id": "clinc_tr_00333",
+        "direct": 5,
+        "contextual_ranker": 5,
+        "gold": 5
+      },
+      {
+        "id": "clinc_tr_00337",
+        "direct": 5,
+        "contextual_ranker": 5,
+        "gold": 5
+      },
+      {
+        "id": "clinc_tr_00347",
+        "direct": 5,
+        "contextual_ranker": 5,
+        "gold": 5
+      },
+      {
+        "id": "clinc_tr_00332",
+        "direct": 6,
+        "contextual_ranker": 4,
+        "gold": 5
+      },
+      {
+        "id": "clinc_tr_00396",
+        "direct": 5,
+        "contextual_ranker": 2,
+        "gold": 5
+      },
+      {
+        "id": "clinc_tr_00353",
+        "direct": 5,
+        "contextual_ranker": 5,
+        "gold": 5
+      },
+      {
+        "id": "clinc_tr_00311",
+        "direct": 14,
+        "contextual_ranker": 17,
+        "gold": 5
+      },
+      {
+        "id": "clinc_tr_00345",
+        "direct": 5,
+        "contextual_ranker": 13,
+        "gold": 5
+      },
+      {
+        "id": "clinc_tr_01791",
+        "direct": 6,
+        "contextual_ranker": 6,
+        "gold": 6
+      },
+      {
+        "id": "clinc_tr_01769",
+        "direct": 6,
+        "contextual_ranker": 6,
+        "gold": 6
+      },
+      {
+        "id": "clinc_tr_01735",
+        "direct": 6,
+        "contextual_ranker": 6,
+        "gold": 6
+      },
+      {
+        "id": "clinc_tr_01797",
+        "direct": 6,
+        "contextual_ranker": 6,
+        "gold": 6
+      },
+      {
+        "id": "clinc_tr_01765",
+        "direct": 6,
+        "contextual_ranker": 6,
+        "gold": 6
+      },
+      {
+        "id": "clinc_tr_01776",
+        "direct": 6,
+        "contextual_ranker": 6,
+        "gold": 6
+      },
+      {
+        "id": "clinc_tr_01766",
+        "direct": 6,
+        "contextual_ranker": 6,
+        "gold": 6
+      },
+      {
+        "id": "clinc_tr_01711",
+        "direct": 6,
+        "contextual_ranker": 6,
+        "gold": 6
+      },
+      {
+        "id": "clinc_tr_01751",
+        "direct": 6,
+        "contextual_ranker": 6,
+        "gold": 6
+      },
+      {
+        "id": "clinc_tr_01786",
+        "direct": 4,
+        "contextual_ranker": 14,
+        "gold": 6
+      },
+      {
+        "id": "clinc_tr_01760",
+        "direct": 6,
+        "contextual_ranker": 6,
+        "gold": 6
+      },
+      {
+        "id": "clinc_tr_01768",
+        "direct": 6,
+        "contextual_ranker": 6,
+        "gold": 6
+      },
+      {
+        "id": "clinc_tr_01743",
+        "direct": 6,
+        "contextual_ranker": 6,
+        "gold": 6
+      },
+      {
+        "id": "clinc_tr_01774",
+        "direct": 1,
+        "contextual_ranker": 1,
+        "gold": 6
+      },
+      {
+        "id": "clinc_tr_01740",
+        "direct": 6,
+        "contextual_ranker": 6,
+        "gold": 6
+      },
+      {
+        "id": "clinc_tr_01710",
+        "direct": 6,
+        "contextual_ranker": 6,
+        "gold": 6
+      },
+      {
+        "id": "clinc_tr_13467",
+        "direct": 7,
+        "contextual_ranker": 7,
+        "gold": 7
+      },
+      {
+        "id": "clinc_tr_13440",
+        "direct": 7,
+        "contextual_ranker": 7,
+        "gold": 7
+      },
+      {
+        "id": "clinc_tr_13452",
+        "direct": 7,
+        "contextual_ranker": 7,
+        "gold": 7
+      },
+      {
+        "id": "clinc_tr_13457",
+        "direct": 7,
+        "contextual_ranker": 7,
+        "gold": 7
+      },
+      {
+        "id": "clinc_tr_13479",
+        "direct": 7,
+        "contextual_ranker": 7,
+        "gold": 7
+      },
+      {
+        "id": "clinc_tr_13447",
+        "direct": 7,
+        "contextual_ranker": 7,
+        "gold": 7
+      },
+      {
+        "id": "clinc_tr_13421",
+        "direct": 7,
+        "contextual_ranker": 7,
+        "gold": 7
+      },
+      {
+        "id": "clinc_tr_13420",
+        "direct": 7,
+        "contextual_ranker": 7,
+        "gold": 7
+      },
+      {
+        "id": "clinc_tr_13438",
+        "direct": 7,
+        "contextual_ranker": 7,
+        "gold": 7
+      },
+      {
+        "id": "clinc_tr_13487",
+        "direct": 7,
+        "contextual_ranker": 7,
+        "gold": 7
+      },
+      {
+        "id": "clinc_tr_13489",
+        "direct": 7,
+        "contextual_ranker": 7,
+        "gold": 7
+      },
+      {
+        "id": "clinc_tr_13472",
+        "direct": 7,
+        "contextual_ranker": 14,
+        "gold": 7
+      },
+      {
+        "id": "clinc_tr_13401",
+        "direct": 7,
+        "contextual_ranker": 7,
+        "gold": 7
+      },
+      {
+        "id": "clinc_tr_13448",
+        "direct": 7,
+        "contextual_ranker": 7,
+        "gold": 7
+      },
+      {
+        "id": "clinc_tr_13450",
+        "direct": 7,
+        "contextual_ranker": 7,
+        "gold": 7
+      },
+      {
+        "id": "clinc_tr_13418",
+        "direct": 7,
+        "contextual_ranker": 7,
+        "gold": 7
+      },
+      {
+        "id": "clinc_tr_07219",
+        "direct": 8,
+        "contextual_ranker": 8,
+        "gold": 8
+      },
+      {
+        "id": "clinc_tr_07227",
+        "direct": 8,
+        "contextual_ranker": 8,
+        "gold": 8
+      },
+      {
+        "id": "clinc_tr_07269",
+        "direct": 8,
+        "contextual_ranker": 5,
+        "gold": 8
+      },
+      {
+        "id": "clinc_tr_07276",
+        "direct": 8,
+        "contextual_ranker": 8,
+        "gold": 8
+      },
+      {
+        "id": "clinc_tr_07212",
+        "direct": 8,
+        "contextual_ranker": 8,
+        "gold": 8
+      },
+      {
+        "id": "clinc_tr_07226",
+        "direct": 8,
+        "contextual_ranker": 0,
+        "gold": 8
+      },
+      {
+        "id": "clinc_tr_07210",
+        "direct": 8,
+        "contextual_ranker": 16,
+        "gold": 8
+      },
+      {
+        "id": "clinc_tr_07206",
+        "direct": 8,
+        "contextual_ranker": 8,
+        "gold": 8
+      },
+      {
+        "id": "clinc_tr_07294",
+        "direct": 8,
+        "contextual_ranker": 8,
+        "gold": 8
+      },
+      {
+        "id": "clinc_tr_07257",
+        "direct": 8,
+        "contextual_ranker": 8,
+        "gold": 8
+      },
+      {
+        "id": "clinc_tr_07275",
+        "direct": 8,
+        "contextual_ranker": 8,
+        "gold": 8
+      },
+      {
+        "id": "clinc_tr_07262",
+        "direct": 8,
+        "contextual_ranker": 8,
+        "gold": 8
+      },
+      {
+        "id": "clinc_tr_07292",
+        "direct": 8,
+        "contextual_ranker": 8,
+        "gold": 8
+      },
+      {
+        "id": "clinc_tr_07256",
+        "direct": 8,
+        "contextual_ranker": 8,
+        "gold": 8
+      },
+      {
+        "id": "clinc_tr_07232",
+        "direct": 8,
+        "contextual_ranker": 8,
+        "gold": 8
+      },
+      {
+        "id": "clinc_tr_07273",
+        "direct": 8,
+        "contextual_ranker": 17,
+        "gold": 8
+      },
+      {
+        "id": "clinc_tr_10410",
+        "direct": 4,
+        "contextual_ranker": 9,
+        "gold": 9
+      },
+      {
+        "id": "clinc_tr_10421",
+        "direct": 9,
+        "contextual_ranker": 9,
+        "gold": 9
+      },
+      {
+        "id": "clinc_tr_10476",
+        "direct": 9,
+        "contextual_ranker": 9,
+        "gold": 9
+      },
+      {
+        "id": "clinc_tr_10453",
+        "direct": 9,
+        "contextual_ranker": 3,
+        "gold": 9
+      },
+      {
+        "id": "clinc_tr_10436",
+        "direct": 9,
+        "contextual_ranker": 9,
+        "gold": 9
+      },
+      {
+        "id": "clinc_tr_10454",
+        "direct": 7,
+        "contextual_ranker": 7,
+        "gold": 9
+      },
+      {
+        "id": "clinc_tr_10464",
+        "direct": 9,
+        "contextual_ranker": 9,
+        "gold": 9
+      },
+      {
+        "id": "clinc_tr_10430",
+        "direct": 9,
+        "contextual_ranker": 9,
+        "gold": 9
+      },
+      {
+        "id": "clinc_tr_10490",
+        "direct": 9,
+        "contextual_ranker": 9,
+        "gold": 9
+      },
+      {
+        "id": "clinc_tr_10403",
+        "direct": 9,
+        "contextual_ranker": 9,
+        "gold": 9
+      },
+      {
+        "id": "clinc_tr_10474",
+        "direct": 9,
+        "contextual_ranker": 9,
+        "gold": 9
+      },
+      {
+        "id": "clinc_tr_10411",
+        "direct": 9,
+        "contextual_ranker": 7,
+        "gold": 9
+      },
+      {
+        "id": "clinc_tr_10484",
+        "direct": 9,
+        "contextual_ranker": 9,
+        "gold": 9
+      },
+      {
+        "id": "clinc_tr_10428",
+        "direct": 7,
+        "contextual_ranker": 7,
+        "gold": 9
+      },
+      {
+        "id": "clinc_tr_10424",
+        "direct": 9,
+        "contextual_ranker": 9,
+        "gold": 9
+      },
+      {
+        "id": "clinc_tr_10495",
+        "direct": 9,
+        "contextual_ranker": 14,
+        "gold": 9
+      },
+      {
+        "id": "clinc_tr_06129",
+        "direct": 3,
+        "contextual_ranker": 7,
+        "gold": 10
+      },
+      {
+        "id": "clinc_tr_06174",
+        "direct": 10,
+        "contextual_ranker": 10,
+        "gold": 10
+      },
+      {
+        "id": "clinc_tr_06122",
+        "direct": 7,
+        "contextual_ranker": 7,
+        "gold": 10
+      },
+      {
+        "id": "clinc_tr_06146",
+        "direct": 15,
+        "contextual_ranker": 7,
+        "gold": 10
+      },
+      {
+        "id": "clinc_tr_06176",
+        "direct": 11,
+        "contextual_ranker": 11,
+        "gold": 10
+      },
+      {
+        "id": "clinc_tr_06165",
+        "direct": 10,
+        "contextual_ranker": 10,
+        "gold": 10
+      },
+      {
+        "id": "clinc_tr_06124",
+        "direct": 10,
+        "contextual_ranker": 10,
+        "gold": 10
+      },
+      {
+        "id": "clinc_tr_06197",
+        "direct": 10,
+        "contextual_ranker": 10,
+        "gold": 10
+      },
+      {
+        "id": "clinc_tr_06149",
+        "direct": 10,
+        "contextual_ranker": 10,
+        "gold": 10
+      },
+      {
+        "id": "clinc_tr_06145",
+        "direct": 7,
+        "contextual_ranker": 7,
+        "gold": 10
+      },
+      {
+        "id": "clinc_tr_06159",
+        "direct": 10,
+        "contextual_ranker": 10,
+        "gold": 10
+      },
+      {
+        "id": "clinc_tr_06110",
+        "direct": 8,
+        "contextual_ranker": 7,
+        "gold": 10
+      },
+      {
+        "id": "clinc_tr_06160",
+        "direct": 10,
+        "contextual_ranker": 10,
+        "gold": 10
+      },
+      {
+        "id": "clinc_tr_06113",
+        "direct": 10,
+        "contextual_ranker": 7,
+        "gold": 10
+      },
+      {
+        "id": "clinc_tr_06182",
+        "direct": 13,
+        "contextual_ranker": 10,
+        "gold": 10
+      },
+      {
+        "id": "clinc_tr_06114",
+        "direct": 10,
+        "contextual_ranker": 10,
+        "gold": 10
+      },
+      {
+        "id": "clinc_tr_07092",
+        "direct": 11,
+        "contextual_ranker": 11,
+        "gold": 11
+      },
+      {
+        "id": "clinc_tr_07017",
+        "direct": 11,
+        "contextual_ranker": 11,
+        "gold": 11
+      },
+      {
+        "id": "clinc_tr_07050",
+        "direct": 11,
+        "contextual_ranker": 11,
+        "gold": 11
+      },
+      {
+        "id": "clinc_tr_07041",
+        "direct": 11,
+        "contextual_ranker": 11,
+        "gold": 11
+      },
+      {
+        "id": "clinc_tr_07007",
+        "direct": 11,
+        "contextual_ranker": 11,
+        "gold": 11
+      },
+      {
+        "id": "clinc_tr_07074",
+        "direct": 11,
+        "contextual_ranker": 11,
+        "gold": 11
+      },
+      {
+        "id": "clinc_tr_07014",
+        "direct": 11,
+        "contextual_ranker": 11,
+        "gold": 11
+      },
+      {
+        "id": "clinc_tr_07018",
+        "direct": 11,
+        "contextual_ranker": 11,
+        "gold": 11
+      },
+      {
+        "id": "clinc_tr_07058",
+        "direct": 11,
+        "contextual_ranker": 11,
+        "gold": 11
+      },
+      {
+        "id": "clinc_tr_07029",
+        "direct": 11,
+        "contextual_ranker": 11,
+        "gold": 11
+      },
+      {
+        "id": "clinc_tr_07022",
+        "direct": 11,
+        "contextual_ranker": 11,
+        "gold": 11
+      },
+      {
+        "id": "clinc_tr_07004",
+        "direct": 11,
+        "contextual_ranker": 11,
+        "gold": 11
+      },
+      {
+        "id": "clinc_tr_07069",
+        "direct": 11,
+        "contextual_ranker": 11,
+        "gold": 11
+      },
+      {
+        "id": "clinc_tr_07086",
+        "direct": 11,
+        "contextual_ranker": 11,
+        "gold": 11
+      },
+      {
+        "id": "clinc_tr_07056",
+        "direct": 11,
+        "contextual_ranker": 11,
+        "gold": 11
+      },
+      {
+        "id": "clinc_tr_07015",
+        "direct": 11,
+        "contextual_ranker": 11,
+        "gold": 11
+      },
+      {
+        "id": "clinc_tr_06289",
+        "direct": 13,
+        "contextual_ranker": 13,
+        "gold": 12
+      },
+      {
+        "id": "clinc_tr_06245",
+        "direct": 13,
+        "contextual_ranker": 13,
+        "gold": 12
+      },
+      {
+        "id": "clinc_tr_06252",
+        "direct": 12,
+        "contextual_ranker": 13,
+        "gold": 12
+      },
+      {
+        "id": "clinc_tr_06210",
+        "direct": 17,
+        "contextual_ranker": 13,
+        "gold": 12
+      },
+      {
+        "id": "clinc_tr_06203",
+        "direct": 17,
+        "contextual_ranker": 16,
+        "gold": 12
+      },
+      {
+        "id": "clinc_tr_06243",
+        "direct": 13,
+        "contextual_ranker": 13,
+        "gold": 12
+      },
+      {
+        "id": "clinc_tr_06290",
+        "direct": 12,
+        "contextual_ranker": 12,
+        "gold": 12
+      },
+      {
+        "id": "clinc_tr_06287",
+        "direct": 7,
+        "contextual_ranker": 7,
+        "gold": 12
+      },
+      {
+        "id": "clinc_tr_06228",
+        "direct": 13,
+        "contextual_ranker": 13,
+        "gold": 12
+      },
+      {
+        "id": "clinc_tr_06206",
+        "direct": 17,
+        "contextual_ranker": 16,
+        "gold": 12
+      },
+      {
+        "id": "clinc_tr_06220",
+        "direct": 17,
+        "contextual_ranker": 17,
+        "gold": 12
+      },
+      {
+        "id": "clinc_tr_06215",
+        "direct": 12,
+        "contextual_ranker": 12,
+        "gold": 12
+      },
+      {
+        "id": "clinc_tr_06205",
+        "direct": 17,
+        "contextual_ranker": 14,
+        "gold": 12
+      },
+      {
+        "id": "clinc_tr_06219",
+        "direct": 12,
+        "contextual_ranker": 12,
+        "gold": 12
+      },
+      {
+        "id": "clinc_tr_06298",
+        "direct": 12,
+        "contextual_ranker": 12,
+        "gold": 12
+      },
+      {
+        "id": "clinc_tr_06264",
+        "direct": 12,
+        "contextual_ranker": 12,
+        "gold": 12
+      },
+      {
+        "id": "clinc_tr_08392",
+        "direct": 17,
+        "contextual_ranker": 1,
+        "gold": 13
+      },
+      {
+        "id": "clinc_tr_08320",
+        "direct": 13,
+        "contextual_ranker": 13,
+        "gold": 13
+      },
+      {
+        "id": "clinc_tr_08349",
+        "direct": 1,
+        "contextual_ranker": 1,
+        "gold": 13
+      },
+      {
+        "id": "clinc_tr_08389",
+        "direct": 13,
+        "contextual_ranker": 1,
+        "gold": 13
+      },
+      {
+        "id": "clinc_tr_08336",
+        "direct": 1,
+        "contextual_ranker": 1,
+        "gold": 13
+      },
+      {
+        "id": "clinc_tr_08315",
+        "direct": 1,
+        "contextual_ranker": 1,
+        "gold": 13
+      },
+      {
+        "id": "clinc_tr_08317",
+        "direct": 13,
+        "contextual_ranker": 13,
+        "gold": 13
+      },
+      {
+        "id": "clinc_tr_08346",
+        "direct": 1,
+        "contextual_ranker": 1,
+        "gold": 13
+      },
+      {
+        "id": "clinc_tr_08348",
+        "direct": 1,
+        "contextual_ranker": 1,
+        "gold": 13
+      },
+      {
+        "id": "clinc_tr_08376",
+        "direct": 1,
+        "contextual_ranker": 1,
+        "gold": 13
+      },
+      {
+        "id": "clinc_tr_08316",
+        "direct": 13,
+        "contextual_ranker": 13,
+        "gold": 13
+      },
+      {
+        "id": "clinc_tr_08382",
+        "direct": 1,
+        "contextual_ranker": 1,
+        "gold": 13
+      },
+      {
+        "id": "clinc_tr_08394",
+        "direct": 1,
+        "contextual_ranker": 14,
+        "gold": 13
+      },
+      {
+        "id": "clinc_tr_08329",
+        "direct": 13,
+        "contextual_ranker": 1,
+        "gold": 13
+      },
+      {
+        "id": "clinc_tr_08308",
+        "direct": 1,
+        "contextual_ranker": 1,
+        "gold": 13
+      },
+      {
+        "id": "clinc_tr_08312",
+        "direct": 13,
+        "contextual_ranker": 13,
+        "gold": 13
+      },
+      {
+        "id": "clinc_tr_05286",
+        "direct": 14,
+        "contextual_ranker": 14,
+        "gold": 14
+      },
+      {
+        "id": "clinc_tr_05238",
+        "direct": 7,
+        "contextual_ranker": 7,
+        "gold": 14
+      },
+      {
+        "id": "clinc_tr_05217",
+        "direct": 7,
+        "contextual_ranker": 7,
+        "gold": 14
+      },
+      {
+        "id": "clinc_tr_05259",
+        "direct": 7,
+        "contextual_ranker": 14,
+        "gold": 14
+      },
+      {
+        "id": "clinc_tr_05297",
+        "direct": 7,
+        "contextual_ranker": 7,
+        "gold": 14
+      },
+      {
+        "id": "clinc_tr_05215",
+        "direct": 14,
+        "contextual_ranker": 14,
+        "gold": 14
+      },
+      {
+        "id": "clinc_tr_05263",
+        "direct": 7,
+        "contextual_ranker": 7,
+        "gold": 14
+      },
+      {
+        "id": "clinc_tr_05254",
+        "direct": 14,
+        "contextual_ranker": 14,
+        "gold": 14
+      },
+      {
+        "id": "clinc_tr_05283",
+        "direct": 14,
+        "contextual_ranker": 14,
+        "gold": 14
+      },
+      {
+        "id": "clinc_tr_05253",
+        "direct": 14,
+        "contextual_ranker": 14,
+        "gold": 14
+      },
+      {
+        "id": "clinc_tr_05241",
+        "direct": 7,
+        "contextual_ranker": 14,
+        "gold": 14
+      },
+      {
+        "id": "clinc_tr_05209",
+        "direct": 7,
+        "contextual_ranker": 7,
+        "gold": 14
+      },
+      {
+        "id": "clinc_tr_05264",
+        "direct": 7,
+        "contextual_ranker": 7,
+        "gold": 14
+      },
+      {
+        "id": "clinc_tr_05230",
+        "direct": 7,
+        "contextual_ranker": 14,
+        "gold": 14
+      },
+      {
+        "id": "clinc_tr_05296",
+        "direct": 7,
+        "contextual_ranker": 7,
+        "gold": 14
+      },
+      {
+        "id": "clinc_tr_05275",
+        "direct": 7,
+        "contextual_ranker": 7,
+        "gold": 14
+      },
+      {
+        "id": "clinc_tr_03422",
+        "direct": 15,
+        "contextual_ranker": 15,
+        "gold": 15
+      },
+      {
+        "id": "clinc_tr_03427",
+        "direct": 15,
+        "contextual_ranker": 0,
+        "gold": 15
+      },
+      {
+        "id": "clinc_tr_03445",
+        "direct": 2,
+        "contextual_ranker": 2,
+        "gold": 15
+      },
+      {
+        "id": "clinc_tr_03462",
+        "direct": 15,
+        "contextual_ranker": 15,
+        "gold": 15
+      },
+      {
+        "id": "clinc_tr_03498",
+        "direct": 13,
+        "contextual_ranker": 3,
+        "gold": 15
+      },
+      {
+        "id": "clinc_tr_03491",
+        "direct": 7,
+        "contextual_ranker": 7,
+        "gold": 15
+      },
+      {
+        "id": "clinc_tr_03473",
+        "direct": 15,
+        "contextual_ranker": 15,
+        "gold": 15
+      },
+      {
+        "id": "clinc_tr_03432",
+        "direct": 0,
+        "contextual_ranker": 0,
+        "gold": 15
+      },
+      {
+        "id": "clinc_tr_03465",
+        "direct": 15,
+        "contextual_ranker": 0,
+        "gold": 15
+      },
+      {
+        "id": "clinc_tr_03406",
+        "direct": 15,
+        "contextual_ranker": 15,
+        "gold": 15
+      },
+      {
+        "id": "clinc_tr_03493",
+        "direct": 15,
+        "contextual_ranker": 15,
+        "gold": 15
+      },
+      {
+        "id": "clinc_tr_03455",
+        "direct": 15,
+        "contextual_ranker": 15,
+        "gold": 15
+      },
+      {
+        "id": "clinc_tr_03413",
+        "direct": 15,
+        "contextual_ranker": 15,
+        "gold": 15
+      },
+      {
+        "id": "clinc_tr_03489",
+        "direct": 2,
+        "contextual_ranker": 2,
+        "gold": 15
+      },
+      {
+        "id": "clinc_tr_03460",
+        "direct": 15,
+        "contextual_ranker": 15,
+        "gold": 15
+      },
+      {
+        "id": "clinc_tr_03411",
+        "direct": 15,
+        "contextual_ranker": 15,
+        "gold": 15
+      },
+      {
+        "id": "clinc_tr_05734",
+        "direct": 16,
+        "contextual_ranker": 16,
+        "gold": 16
+      },
+      {
+        "id": "clinc_tr_05749",
+        "direct": 16,
+        "contextual_ranker": 16,
+        "gold": 16
+      },
+      {
+        "id": "clinc_tr_05764",
+        "direct": 16,
+        "contextual_ranker": 16,
+        "gold": 16
+      },
+      {
+        "id": "clinc_tr_05741",
+        "direct": 16,
+        "contextual_ranker": 16,
+        "gold": 16
+      },
+      {
+        "id": "clinc_tr_05700",
+        "direct": 16,
+        "contextual_ranker": 16,
+        "gold": 16
+      },
+      {
+        "id": "clinc_tr_05719",
+        "direct": 16,
+        "contextual_ranker": 16,
+        "gold": 16
+      },
+      {
+        "id": "clinc_tr_05783",
+        "direct": 16,
+        "contextual_ranker": 16,
+        "gold": 16
+      },
+      {
+        "id": "clinc_tr_05736",
+        "direct": 16,
+        "contextual_ranker": 16,
+        "gold": 16
+      },
+      {
+        "id": "clinc_tr_05763",
+        "direct": 16,
+        "contextual_ranker": 16,
+        "gold": 16
+      },
+      {
+        "id": "clinc_tr_05751",
+        "direct": 16,
+        "contextual_ranker": 16,
+        "gold": 16
+      },
+      {
+        "id": "clinc_tr_05784",
+        "direct": 16,
+        "contextual_ranker": 16,
+        "gold": 16
+      },
+      {
+        "id": "clinc_tr_05750",
+        "direct": 16,
+        "contextual_ranker": 16,
+        "gold": 16
+      },
+      {
+        "id": "clinc_tr_05777",
+        "direct": 16,
+        "contextual_ranker": 16,
+        "gold": 16
+      },
+      {
+        "id": "clinc_tr_05767",
+        "direct": 16,
+        "contextual_ranker": 16,
+        "gold": 16
+      },
+      {
+        "id": "clinc_tr_05731",
+        "direct": 16,
+        "contextual_ranker": 16,
+        "gold": 16
+      },
+      {
+        "id": "clinc_tr_05715",
+        "direct": 16,
+        "contextual_ranker": 16,
+        "gold": 16
+      },
+      {
+        "id": "clinc_tr_10864",
+        "direct": 17,
+        "contextual_ranker": 17,
+        "gold": 17
+      },
+      {
+        "id": "clinc_tr_10800",
+        "direct": 17,
+        "contextual_ranker": 4,
+        "gold": 17
+      },
+      {
+        "id": "clinc_tr_10837",
+        "direct": 17,
+        "contextual_ranker": 17,
+        "gold": 17
+      },
+      {
+        "id": "clinc_tr_10895",
+        "direct": 17,
+        "contextual_ranker": 7,
+        "gold": 17
+      },
+      {
+        "id": "clinc_tr_10879",
+        "direct": 17,
+        "contextual_ranker": 17,
+        "gold": 17
+      },
+      {
+        "id": "clinc_tr_10829",
+        "direct": 17,
+        "contextual_ranker": 17,
+        "gold": 17
+      },
+      {
+        "id": "clinc_tr_10801",
+        "direct": 17,
+        "contextual_ranker": 17,
+        "gold": 17
+      },
+      {
+        "id": "clinc_tr_10860",
+        "direct": 17,
+        "contextual_ranker": 17,
+        "gold": 17
+      },
+      {
+        "id": "clinc_tr_10875",
+        "direct": 17,
+        "contextual_ranker": 17,
+        "gold": 17
+      },
+      {
+        "id": "clinc_tr_10854",
+        "direct": 17,
+        "contextual_ranker": 17,
+        "gold": 17
+      },
+      {
+        "id": "clinc_tr_10842",
+        "direct": 17,
+        "contextual_ranker": 17,
+        "gold": 17
+      },
+      {
+        "id": "clinc_tr_10893",
+        "direct": 17,
+        "contextual_ranker": 17,
+        "gold": 17
+      },
+      {
+        "id": "clinc_tr_10834",
+        "direct": 17,
+        "contextual_ranker": 17,
+        "gold": 17
+      },
+      {
+        "id": "clinc_tr_10839",
+        "direct": 17,
+        "contextual_ranker": 17,
+        "gold": 17
+      },
+      {
+        "id": "clinc_tr_10830",
+        "direct": 17,
+        "contextual_ranker": 17,
+        "gold": 17
+      },
+      {
+        "id": "clinc_tr_10847",
+        "direct": 17,
+        "contextual_ranker": 17,
+        "gold": 17
+      }
+    ]
+  },
+  "decision": {
+    "macro_delta": -0.03211805555555555,
+    "worst_delta": -0.0798611111111111,
+    "diagnostic_pass": false,
+    "teacher_eligible": false,
+    "promotion_eligible": false
+  }
+}

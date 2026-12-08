@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "development_only": true,
+  "evaluation_only": true,
+  "formal_qualification": false,
+  "promotion_eligible": false,
+  "gate_credit": false,
+  "source_snapshot": "39110626f7bbd8a7f4996365912ffdbea6fcf9194fc0beec2ffcc654636e39c2",
+  "capture": {
+    "path": "data/audit/v9/v9.9.3/decisions-capture-c146.json",
+    "sha256": "d80448b33f08bc730a8c823789cdefb388f12abe2206b8ab068f52c12ebc1c7c"
+  },
+  "packet_sha256": "2f80a0b1d2c2db964d7dac43a1d9ce23a0502065643ae7728ba205ebe856643a",
+  "documents": {
+    "review-packet.json": "d67461aad397be2b57b9ac10f47b75e94d65226da739833a27421cf67730873f",
+    "private-ledger.json": "563b650b6c88257b0da8b59a3ec3e39bbbb1d5dca53ba66e530ccfa411e98f4e",
+    "review-template.json": "e9b9648f6ec13c3145ffb8c0469bd25efbd9072a37e26a862aa3e2a7c9b9bdbb"
+  },
+  "tasks": 240,
+  "resolved": 137,
+  "reviewed": 0,
+  "diagnostic": null,
+  "independently_authenticated": false
+}

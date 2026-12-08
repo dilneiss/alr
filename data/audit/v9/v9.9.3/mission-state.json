@@ -651,7 +651,7 @@
     }
   ],
   "promotion_eligible": false,
-  "next_action": "C143: C134 protocol now binds teacher files and six implementation scripts before fit; checks protocol, implementation and teacher before lock and verifies lock digest plus all pins before report. One copied-function Linux regression test passed (five negative controls); remote suite and inference unexecuted. Tunnel cap 64 still blocks execution. Restore terminal and run scripts/v9_9_3_resume_c137.py, fresh Clippy/CCTV and source-bound qualification; C132 ledger append and remote diff check pending. No new model, Rust change or gate result. C131 historical 16/32 passed, 12 failed, four unmeasured. See docs/reports/v9.9.3-c143-contextual-artifact-binding.md. No promotion.",
+  "next_action": "C166: six engineering commands executed and all exited zero on source 1caa290b425169b57eb5d35c07a2e6a9c8fe178c6e27ad13e3d16d1a4b754fca; two full workspace runs each 1029 passed/0 failed/1 ignored, all six log hashes verified. Fresh verifier target/c166-staged-verification.json engineering_ok=true/evidence_ok=true, 16 passed/12 failed/4 unmeasured; all scientific gate records unchanged from C165. Security commit three distribution builds passed, macOS pending at inspection. Concurrent commit 2ba1ec4 adds signed-governance probe; review its evidence before further governance research. Prioritize remaining scientific blockers, no promotion. See docs/reports/v9.9.3-c166-engineering-requalification.md.",
   "local_source_qualification_pending": true,
   "research_checkpoint": {
     "status": "VALIDATION_PENDING",

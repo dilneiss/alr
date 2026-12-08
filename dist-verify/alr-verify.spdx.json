@@ -1,0 +1,3030 @@
+{
+  "spdxVersion": "SPDX-2.3",
+  "dataLicense": "CC0-1.0",
+  "SPDXID": "SPDXRef-DOCUMENT",
+  "name": "alr-0.1.0",
+  "documentNamespace": "https://github.com/dilneiss/alr/spdx/779db479-d858-41ee-b149-6392da72a978",
+  "creationInfo": {
+    "created": "2026-12-07T12:41:13Z",
+    "creators": [
+      "Tool: generate_sbom_and_verify_release.py"
+    ]
+  },
+  "packages": [
+    {
+      "name": "adler2",
+      "SPDXID": "SPDXRef-Package-0",
+      "versionInfo": "2.0.1",
+      "downloadLocation": "https://github.com/oyvindln/adler2",
+      "filesAnalyzed": false,
+      "licenseConcluded": "0BSD OR MIT OR Apache-2.0",
+      "licenseDeclared": "0BSD OR MIT OR Apache-2.0"
+    },
+    {
+      "name": "aho-corasick",
+      "SPDXID": "SPDXRef-Package-1",
+      "versionInfo": "1.1.5",
+      "downloadLocation": "https://github.com/BurntSushi/aho-corasick",
+      "filesAnalyzed": false,
+      "licenseConcluded": "Unlicense OR MIT",
+      "licenseDeclared": "Unlicense OR MIT"
+    },
+    {
+      "name": "alr-agent",
+      "SPDXID": "SPDXRef-Package-2",
+      "versionInfo": "0.1.0",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT",
+      "licenseDeclared": "MIT"
+    },
+    {
+      "name": "alr-browser",
+      "SPDXID": "SPDXRef-Package-3",
+      "versionInfo": "0.1.0",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT",
+      "licenseDeclared": "MIT"
+    },
+    {
+      "name": "alr-cli",
+      "SPDXID": "SPDXRef-Package-4",
+      "versionInfo": "0.1.0",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT",
+      "licenseDeclared": "MIT"
+    },
+    {
+      "name": "alr-connectors",
+      "SPDXID": "SPDXRef-Package-5",
+      "versionInfo": "0.1.0",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT",
+      "licenseDeclared": "MIT"
+    },
+    {
+      "name": "alr-core",
+      "SPDXID": "SPDXRef-Package-6",
+      "versionInfo": "0.1.0",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT",
+      "licenseDeclared": "MIT"
+    },
+    {
+      "name": "alr-environment",
+      "SPDXID": "SPDXRef-Package-7",
+      "versionInfo": "0.1.0",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT",
+      "licenseDeclared": "MIT"
+    },
+    {
+      "name": "alr-execution",
+      "SPDXID": "SPDXRef-Package-8",
+      "versionInfo": "0.1.0",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT",
+      "licenseDeclared": "MIT"
+    },
+    {
+      "name": "alr-games",
+      "SPDXID": "SPDXRef-Package-9",
+      "versionInfo": "0.1.0",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT",
+      "licenseDeclared": "MIT"
+    },
+    {
+      "name": "alr-improvement",
+      "SPDXID": "SPDXRef-Package-10",
+      "versionInfo": "0.1.0",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT",
+      "licenseDeclared": "MIT"
+    },
+    {
+      "name": "alr-learning",
+      "SPDXID": "SPDXRef-Package-11",
+      "versionInfo": "0.1.0",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT",
+      "licenseDeclared": "MIT"
+    },
+    {
+      "name": "alr-llm",
+      "SPDXID": "SPDXRef-Package-12",
+      "versionInfo": "0.1.0",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT",
+      "licenseDeclared": "MIT"
+    },
+    {
+      "name": "alr-mcp",
+      "SPDXID": "SPDXRef-Package-13",
+      "versionInfo": "0.1.0",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT",
+      "licenseDeclared": "MIT"
+    },
+    {
+      "name": "alr-memory",
+      "SPDXID": "SPDXRef-Package-14",
+      "versionInfo": "0.1.0",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT",
+      "licenseDeclared": "MIT"
+    },
+    {
+      "name": "alr-models",
+      "SPDXID": "SPDXRef-Package-15",
+      "versionInfo": "0.1.0",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT",
+      "licenseDeclared": "MIT"
+    },
+    {
+      "name": "alr-multiagent",
+      "SPDXID": "SPDXRef-Package-16",
+      "versionInfo": "0.1.0",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT",
+      "licenseDeclared": "MIT"
+    },
+    {
+      "name": "alr-perception",
+      "SPDXID": "SPDXRef-Package-17",
+      "versionInfo": "0.1.0",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT",
+      "licenseDeclared": "MIT"
+    },
+    {
+      "name": "alr-sandbox",
+      "SPDXID": "SPDXRef-Package-18",
+      "versionInfo": "0.1.0",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT",
+      "licenseDeclared": "MIT"
+    },
+    {
+      "name": "alr-semantic",
+      "SPDXID": "SPDXRef-Package-19",
+      "versionInfo": "0.1.0",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT",
+      "licenseDeclared": "MIT"
+    },
+    {
+      "name": "alr-serve",
+      "SPDXID": "SPDXRef-Package-20",
+      "versionInfo": "0.1.0",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT",
+      "licenseDeclared": "MIT"
+    },
+    {
+      "name": "alr-serving",
+      "SPDXID": "SPDXRef-Package-21",
+      "versionInfo": "0.1.0",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT",
+      "licenseDeclared": "MIT"
+    },
+    {
+      "name": "alr-snake",
+      "SPDXID": "SPDXRef-Package-22",
+      "versionInfo": "0.1.0",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT",
+      "licenseDeclared": "MIT"
+    },
+    {
+      "name": "alr-spatial",
+      "SPDXID": "SPDXRef-Package-23",
+      "versionInfo": "0.1.0",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT",
+      "licenseDeclared": "MIT"
+    },
+    {
+      "name": "alr-transfer",
+      "SPDXID": "SPDXRef-Package-24",
+      "versionInfo": "0.1.0",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT",
+      "licenseDeclared": "MIT"
+    },
+    {
+      "name": "alr-validation",
+      "SPDXID": "SPDXRef-Package-25",
+      "versionInfo": "0.1.0",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT",
+      "licenseDeclared": "MIT"
+    },
+    {
+      "name": "alr-world",
+      "SPDXID": "SPDXRef-Package-26",
+      "versionInfo": "0.1.0",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT",
+      "licenseDeclared": "MIT"
+    },
+    {
+      "name": "android_system_properties",
+      "SPDXID": "SPDXRef-Package-27",
+      "versionInfo": "0.1.6",
+      "downloadLocation": "https://github.com/nical/android_system_properties",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT OR Apache-2.0",
+      "licenseDeclared": "MIT OR Apache-2.0"
+    },
+    {
+      "name": "anstream",
+      "SPDXID": "SPDXRef-Package-28",
+      "versionInfo": "1.0.0",
+      "downloadLocation": "https://github.com/rust-cli/anstyle.git",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT OR Apache-2.0",
+      "licenseDeclared": "MIT OR Apache-2.0"
+    },
+    {
+      "name": "anstyle",
+      "SPDXID": "SPDXRef-Package-29",
+      "versionInfo": "1.0.14",
+      "downloadLocation": "https://github.com/rust-cli/anstyle.git",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT OR Apache-2.0",
+      "licenseDeclared": "MIT OR Apache-2.0"
+    },
+    {
+      "name": "anstyle-parse",
+      "SPDXID": "SPDXRef-Package-30",
+      "versionInfo": "1.0.0",
+      "downloadLocation": "https://github.com/rust-cli/anstyle.git",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT OR Apache-2.0",
+      "licenseDeclared": "MIT OR Apache-2.0"
+    },
+    {
+      "name": "anstyle-query",
+      "SPDXID": "SPDXRef-Package-31",
+      "versionInfo": "1.1.5",
+      "downloadLocation": "https://github.com/rust-cli/anstyle.git",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT OR Apache-2.0",
+      "licenseDeclared": "MIT OR Apache-2.0"
+    },
+    {
+      "name": "anstyle-wincon",
+      "SPDXID": "SPDXRef-Package-32",
+      "versionInfo": "3.0.11",
+      "downloadLocation": "https://github.com/rust-cli/anstyle.git",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT OR Apache-2.0",
+      "licenseDeclared": "MIT OR Apache-2.0"
+    },
+    {
+      "name": "anyhow",
+      "SPDXID": "SPDXRef-Package-33",
+      "versionInfo": "1.0.104",
+      "downloadLocation": "https://github.com/dtolnay/anyhow",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT OR Apache-2.0",
+      "licenseDeclared": "MIT OR Apache-2.0"
+    },
+    {
+      "name": "async-trait",
+      "SPDXID": "SPDXRef-Package-34",
+      "versionInfo": "0.1.92",
+      "downloadLocation": "https://github.com/dtolnay/async-trait",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT OR Apache-2.0",
+      "licenseDeclared": "MIT OR Apache-2.0"
+    },
+    {
+      "name": "atomic-waker",
+      "SPDXID": "SPDXRef-Package-35",
+      "versionInfo": "1.1.2",
+      "downloadLocation": "https://github.com/smol-rs/atomic-waker",
+      "filesAnalyzed": false,
+      "licenseConcluded": "Apache-2.0 OR MIT",
+      "licenseDeclared": "Apache-2.0 OR MIT"
+    },
+    {
+      "name": "autocfg",
+      "SPDXID": "SPDXRef-Package-36",
+      "versionInfo": "1.5.1",
+      "downloadLocation": "https://github.com/cuviper/autocfg",
+      "filesAnalyzed": false,
+      "licenseConcluded": "Apache-2.0 OR MIT",
+      "licenseDeclared": "Apache-2.0 OR MIT"
+    },
+    {
+      "name": "axum",
+      "SPDXID": "SPDXRef-Package-37",
+      "versionInfo": "0.7.9",
+      "downloadLocation": "https://github.com/tokio-rs/axum",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT",
+      "licenseDeclared": "MIT"
+    },
+    {
+      "name": "axum-core",
+      "SPDXID": "SPDXRef-Package-38",
+      "versionInfo": "0.4.5",
+      "downloadLocation": "https://github.com/tokio-rs/axum",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT",
+      "licenseDeclared": "MIT"
+    },
+    {
+      "name": "base64",
+      "SPDXID": "SPDXRef-Package-39",
+      "versionInfo": "0.13.1",
+      "downloadLocation": "https://github.com/marshallpierce/rust-base64",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT/Apache-2.0",
+      "licenseDeclared": "MIT/Apache-2.0"
+    },
+    {
+      "name": "base64",
+      "SPDXID": "SPDXRef-Package-40",
+      "versionInfo": "0.22.1",
+      "downloadLocation": "https://github.com/marshallpierce/rust-base64",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT OR Apache-2.0",
+      "licenseDeclared": "MIT OR Apache-2.0"
+    },
+    {
+      "name": "base64",
+      "SPDXID": "SPDXRef-Package-41",
+      "versionInfo": "0.23.1",
+      "downloadLocation": "https://github.com/marshallpierce/rust-base64",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT OR Apache-2.0",
+      "licenseDeclared": "MIT OR Apache-2.0"
+    },
+    {
+      "name": "base64ct",
+      "SPDXID": "SPDXRef-Package-42",
+      "versionInfo": "1.8.3",
+      "downloadLocation": "https://github.com/RustCrypto/formats",
+      "filesAnalyzed": false,
+      "licenseConcluded": "Apache-2.0 OR MIT",
+      "licenseDeclared": "Apache-2.0 OR MIT"
+    },
+    {
+      "name": "bitflags",
+      "SPDXID": "SPDXRef-Package-43",
+      "versionInfo": "2.13.2",
+      "downloadLocation": "https://github.com/bitflags/bitflags",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT OR Apache-2.0",
+      "licenseDeclared": "MIT OR Apache-2.0"
+    },
+    {
+      "name": "block-buffer",
+      "SPDXID": "SPDXRef-Package-44",
+      "versionInfo": "0.10.4",
+      "downloadLocation": "https://github.com/RustCrypto/utils",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT OR Apache-2.0",
+      "licenseDeclared": "MIT OR Apache-2.0"
+    },
+    {
+      "name": "bumpalo",
+      "SPDXID": "SPDXRef-Package-45",
+      "versionInfo": "3.20.3",
+      "downloadLocation": "https://github.com/fitzgen/bumpalo",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT OR Apache-2.0",
+      "licenseDeclared": "MIT OR Apache-2.0"
+    },
+    {
+      "name": "bytemuck",
+      "SPDXID": "SPDXRef-Package-46",
+      "versionInfo": "1.25.2",
+      "downloadLocation": "https://github.com/Lokathor/bytemuck",
+      "filesAnalyzed": false,
+      "licenseConcluded": "Zlib OR Apache-2.0 OR MIT",
+      "licenseDeclared": "Zlib OR Apache-2.0 OR MIT"
+    },
+    {
+      "name": "byteorder-lite",
+      "SPDXID": "SPDXRef-Package-47",
+      "versionInfo": "0.1.0",
+      "downloadLocation": "https://github.com/image-rs/byteorder-lite",
+      "filesAnalyzed": false,
+      "licenseConcluded": "Unlicense OR MIT",
+      "licenseDeclared": "Unlicense OR MIT"
+    },
+    {
+      "name": "bytes",
+      "SPDXID": "SPDXRef-Package-48",
+      "versionInfo": "1.12.1",
+      "downloadLocation": "https://github.com/tokio-rs/bytes",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT",
+      "licenseDeclared": "MIT"
+    },
+    {
+      "name": "cc",
+      "SPDXID": "SPDXRef-Package-49",
+      "versionInfo": "1.11.0",
+      "downloadLocation": "https://github.com/rust-lang/cc-rs",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT OR Apache-2.0",
+      "licenseDeclared": "MIT OR Apache-2.0"
+    },
+    {
+      "name": "cfg-if",
+      "SPDXID": "SPDXRef-Package-50",
+      "versionInfo": "1.0.5",
+      "downloadLocation": "https://github.com/rust-lang/cfg-if",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT OR Apache-2.0",
+      "licenseDeclared": "MIT OR Apache-2.0"
+    },
+    {
+      "name": "cfg_aliases",
+      "SPDXID": "SPDXRef-Package-51",
+      "versionInfo": "0.2.2",
+      "downloadLocation": "https://github.com/katharostech/cfg_aliases",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT",
+      "licenseDeclared": "MIT"
+    },
+    {
+      "name": "chacha20",
+      "SPDXID": "SPDXRef-Package-52",
+      "versionInfo": "0.10.2",
+      "downloadLocation": "https://github.com/RustCrypto/stream-ciphers",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT OR Apache-2.0",
+      "licenseDeclared": "MIT OR Apache-2.0"
+    },
+    {
+      "name": "chrono",
+      "SPDXID": "SPDXRef-Package-53",
+      "versionInfo": "0.4.45",
+      "downloadLocation": "https://github.com/chronotope/chrono",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT OR Apache-2.0",
+      "licenseDeclared": "MIT OR Apache-2.0"
+    },
+    {
+      "name": "clap",
+      "SPDXID": "SPDXRef-Package-54",
+      "versionInfo": "4.6.7",
+      "downloadLocation": "https://github.com/clap-rs/clap",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT OR Apache-2.0",
+      "licenseDeclared": "MIT OR Apache-2.0"
+    },
+    {
+      "name": "clap_builder",
+      "SPDXID": "SPDXRef-Package-55",
+      "versionInfo": "4.6.7",
+      "downloadLocation": "https://github.com/clap-rs/clap",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT OR Apache-2.0",
+      "licenseDeclared": "MIT OR Apache-2.0"
+    },
+    {
+      "name": "clap_derive",
+      "SPDXID": "SPDXRef-Package-56",
+      "versionInfo": "4.6.7",
+      "downloadLocation": "https://github.com/clap-rs/clap",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT OR Apache-2.0",
+      "licenseDeclared": "MIT OR Apache-2.0"
+    },
+    {
+      "name": "clap_lex",
+      "SPDXID": "SPDXRef-Package-57",
+      "versionInfo": "1.1.1",
+      "downloadLocation": "https://github.com/clap-rs/clap",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT OR Apache-2.0",
+      "licenseDeclared": "MIT OR Apache-2.0"
+    },
+    {
+      "name": "colorchoice",
+      "SPDXID": "SPDXRef-Package-58",
+      "versionInfo": "1.0.5",
+      "downloadLocation": "https://github.com/rust-cli/anstyle.git",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT OR Apache-2.0",
+      "licenseDeclared": "MIT OR Apache-2.0"
+    },
+    {
+      "name": "colored",
+      "SPDXID": "SPDXRef-Package-59",
+      "versionInfo": "2.2.0",
+      "downloadLocation": "https://github.com/mackwic/colored",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MPL-2.0",
+      "licenseDeclared": "MPL-2.0"
+    },
+    {
+      "name": "console",
+      "SPDXID": "SPDXRef-Package-60",
+      "versionInfo": "0.15.11",
+      "downloadLocation": "https://github.com/console-rs/console",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT",
+      "licenseDeclared": "MIT"
+    },
+    {
+      "name": "core-foundation",
+      "SPDXID": "SPDXRef-Package-61",
+      "versionInfo": "0.10.1",
+      "downloadLocation": "https://github.com/servo/core-foundation-rs",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT OR Apache-2.0",
+      "licenseDeclared": "MIT OR Apache-2.0"
+    },
+    {
+      "name": "core-foundation-sys",
+      "SPDXID": "SPDXRef-Package-62",
+      "versionInfo": "0.8.7",
+      "downloadLocation": "https://github.com/servo/core-foundation-rs",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT OR Apache-2.0",
+      "licenseDeclared": "MIT OR Apache-2.0"
+    },
+    {
+      "name": "cpufeatures",
+      "SPDXID": "SPDXRef-Package-63",
+      "versionInfo": "0.2.17",
+      "downloadLocation": "https://github.com/RustCrypto/utils",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT OR Apache-2.0",
+      "licenseDeclared": "MIT OR Apache-2.0"
+    },
+    {
+      "name": "cpufeatures",
+      "SPDXID": "SPDXRef-Package-64",
+      "versionInfo": "0.3.1",
+      "downloadLocation": "https://github.com/RustCrypto/utils",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT OR Apache-2.0",
+      "licenseDeclared": "MIT OR Apache-2.0"
+    },
+    {
+      "name": "crc32fast",
+      "SPDXID": "SPDXRef-Package-65",
+      "versionInfo": "1.5.4",
+      "downloadLocation": "https://github.com/srijs/rust-crc32fast",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT OR Apache-2.0",
+      "licenseDeclared": "MIT OR Apache-2.0"
+    },
+    {
+      "name": "crossbeam-deque",
+      "SPDXID": "SPDXRef-Package-66",
+      "versionInfo": "0.8.8",
+      "downloadLocation": "https://github.com/crossbeam-rs/crossbeam",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT OR Apache-2.0",
+      "licenseDeclared": "MIT OR Apache-2.0"
+    },
+    {
+      "name": "crossbeam-epoch",
+      "SPDXID": "SPDXRef-Package-67",
+      "versionInfo": "0.9.21",
+      "downloadLocation": "https://github.com/crossbeam-rs/crossbeam",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT OR Apache-2.0",
+      "licenseDeclared": "MIT OR Apache-2.0"
+    },
+    {
+      "name": "crossbeam-utils",
+      "SPDXID": "SPDXRef-Package-68",
+      "versionInfo": "0.8.23",
+      "downloadLocation": "https://github.com/crossbeam-rs/crossbeam",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT OR Apache-2.0",
+      "licenseDeclared": "MIT OR Apache-2.0"
+    },
+    {
+      "name": "crypto-common",
+      "SPDXID": "SPDXRef-Package-69",
+      "versionInfo": "0.1.7",
+      "downloadLocation": "https://github.com/RustCrypto/traits",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT OR Apache-2.0",
+      "licenseDeclared": "MIT OR Apache-2.0"
+    },
+    {
+      "name": "darling",
+      "SPDXID": "SPDXRef-Package-70",
+      "versionInfo": "0.20.11",
+      "downloadLocation": "https://github.com/TedDriggs/darling",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT",
+      "licenseDeclared": "MIT"
+    },
+    {
+      "name": "darling_core",
+      "SPDXID": "SPDXRef-Package-71",
+      "versionInfo": "0.20.11",
+      "downloadLocation": "https://github.com/TedDriggs/darling",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT",
+      "licenseDeclared": "MIT"
+    },
+    {
+      "name": "darling_macro",
+      "SPDXID": "SPDXRef-Package-72",
+      "versionInfo": "0.20.11",
+      "downloadLocation": "https://github.com/TedDriggs/darling",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT",
+      "licenseDeclared": "MIT"
+    },
+    {
+      "name": "der",
+      "SPDXID": "SPDXRef-Package-73",
+      "versionInfo": "0.8.3",
+      "downloadLocation": "https://github.com/RustCrypto/formats",
+      "filesAnalyzed": false,
+      "licenseConcluded": "Apache-2.0 OR MIT",
+      "licenseDeclared": "Apache-2.0 OR MIT"
+    },
+    {
+      "name": "derive_builder",
+      "SPDXID": "SPDXRef-Package-74",
+      "versionInfo": "0.20.2",
+      "downloadLocation": "https://github.com/colin-kiegel/rust-derive-builder",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT OR Apache-2.0",
+      "licenseDeclared": "MIT OR Apache-2.0"
+    },
+    {
+      "name": "derive_builder_core",
+      "SPDXID": "SPDXRef-Package-75",
+      "versionInfo": "0.20.2",
+      "downloadLocation": "https://github.com/colin-kiegel/rust-derive-builder",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT OR Apache-2.0",
+      "licenseDeclared": "MIT OR Apache-2.0"
+    },
+    {
+      "name": "derive_builder_macro",
+      "SPDXID": "SPDXRef-Package-76",
+      "versionInfo": "0.20.2",
+      "downloadLocation": "https://github.com/colin-kiegel/rust-derive-builder",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT OR Apache-2.0",
+      "licenseDeclared": "MIT OR Apache-2.0"
+    },
+    {
+      "name": "digest",
+      "SPDXID": "SPDXRef-Package-77",
+      "versionInfo": "0.10.7",
+      "downloadLocation": "https://github.com/RustCrypto/traits",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT OR Apache-2.0",
+      "licenseDeclared": "MIT OR Apache-2.0"
+    },
+    {
+      "name": "displaydoc",
+      "SPDXID": "SPDXRef-Package-78",
+      "versionInfo": "0.2.7",
+      "downloadLocation": "https://github.com/yaahc/displaydoc",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT OR Apache-2.0",
+      "licenseDeclared": "MIT OR Apache-2.0"
+    },
+    {
+      "name": "either",
+      "SPDXID": "SPDXRef-Package-79",
+      "versionInfo": "1.19.0",
+      "downloadLocation": "https://github.com/rayon-rs/either",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT OR Apache-2.0",
+      "licenseDeclared": "MIT OR Apache-2.0"
+    },
+    {
+      "name": "encode_unicode",
+      "SPDXID": "SPDXRef-Package-80",
+      "versionInfo": "1.0.0",
+      "downloadLocation": "https://github.com/tormol/encode_unicode",
+      "filesAnalyzed": false,
+      "licenseConcluded": "Apache-2.0 OR MIT",
+      "licenseDeclared": "Apache-2.0 OR MIT"
+    },
+    {
+      "name": "errno",
+      "SPDXID": "SPDXRef-Package-81",
+      "versionInfo": "0.3.14",
+      "downloadLocation": "https://github.com/lambda-fairy/rust-errno",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT OR Apache-2.0",
+      "licenseDeclared": "MIT OR Apache-2.0"
+    },
+    {
+      "name": "esaxx-rs",
+      "SPDXID": "SPDXRef-Package-82",
+      "versionInfo": "0.1.10",
+      "downloadLocation": "https://github.com/Narsil/esaxx-rs",
+      "filesAnalyzed": false,
+      "licenseConcluded": "Apache-2.0",
+      "licenseDeclared": "Apache-2.0"
+    },
+    {
+      "name": "fallible-iterator",
+      "SPDXID": "SPDXRef-Package-83",
+      "versionInfo": "0.3.0",
+      "downloadLocation": "https://github.com/sfackler/rust-fallible-iterator",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT/Apache-2.0",
+      "licenseDeclared": "MIT/Apache-2.0"
+    },
+    {
+      "name": "fallible-streaming-iterator",
+      "SPDXID": "SPDXRef-Package-84",
+      "versionInfo": "0.1.9",
+      "downloadLocation": "https://github.com/sfackler/fallible-streaming-iterator",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT/Apache-2.0",
+      "licenseDeclared": "MIT/Apache-2.0"
+    },
+    {
+      "name": "fastrand",
+      "SPDXID": "SPDXRef-Package-85",
+      "versionInfo": "2.5.0",
+      "downloadLocation": "https://github.com/smol-rs/fastrand",
+      "filesAnalyzed": false,
+      "licenseConcluded": "Apache-2.0 OR MIT",
+      "licenseDeclared": "Apache-2.0 OR MIT"
+    },
+    {
+      "name": "fdeflate",
+      "SPDXID": "SPDXRef-Package-86",
+      "versionInfo": "0.3.7",
+      "downloadLocation": "https://github.com/image-rs/fdeflate",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT OR Apache-2.0",
+      "licenseDeclared": "MIT OR Apache-2.0"
+    },
+    {
+      "name": "filetime",
+      "SPDXID": "SPDXRef-Package-87",
+      "versionInfo": "0.2.30",
+      "downloadLocation": "https://github.com/alexcrichton/filetime",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT/Apache-2.0",
+      "licenseDeclared": "MIT/Apache-2.0"
+    },
+    {
+      "name": "find-msvc-tools",
+      "SPDXID": "SPDXRef-Package-88",
+      "versionInfo": "0.1.15",
+      "downloadLocation": "https://github.com/rust-lang/cc-rs",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT OR Apache-2.0",
+      "licenseDeclared": "MIT OR Apache-2.0"
+    },
+    {
+      "name": "flate2",
+      "SPDXID": "SPDXRef-Package-89",
+      "versionInfo": "1.1.10",
+      "downloadLocation": "https://github.com/rust-lang/flate2-rs",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT OR Apache-2.0",
+      "licenseDeclared": "MIT OR Apache-2.0"
+    },
+    {
+      "name": "fnv",
+      "SPDXID": "SPDXRef-Package-90",
+      "versionInfo": "1.0.7",
+      "downloadLocation": "https://github.com/servo/rust-fnv",
+      "filesAnalyzed": false,
+      "licenseConcluded": "Apache-2.0 / MIT",
+      "licenseDeclared": "Apache-2.0 / MIT"
+    },
+    {
+      "name": "foldhash",
+      "SPDXID": "SPDXRef-Package-91",
+      "versionInfo": "0.2.0",
+      "downloadLocation": "https://github.com/orlp/foldhash",
+      "filesAnalyzed": false,
+      "licenseConcluded": "Zlib",
+      "licenseDeclared": "Zlib"
+    },
+    {
+      "name": "foreign-types",
+      "SPDXID": "SPDXRef-Package-92",
+      "versionInfo": "0.3.2",
+      "downloadLocation": "https://github.com/sfackler/foreign-types",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT/Apache-2.0",
+      "licenseDeclared": "MIT/Apache-2.0"
+    },
+    {
+      "name": "foreign-types-shared",
+      "SPDXID": "SPDXRef-Package-93",
+      "versionInfo": "0.1.1",
+      "downloadLocation": "https://github.com/sfackler/foreign-types",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT/Apache-2.0",
+      "licenseDeclared": "MIT/Apache-2.0"
+    },
+    {
+      "name": "form_urlencoded",
+      "SPDXID": "SPDXRef-Package-94",
+      "versionInfo": "1.2.3",
+      "downloadLocation": "https://github.com/servo/rust-url",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT OR Apache-2.0",
+      "licenseDeclared": "MIT OR Apache-2.0"
+    },
+    {
+      "name": "futures-channel",
+      "SPDXID": "SPDXRef-Package-95",
+      "versionInfo": "0.3.34",
+      "downloadLocation": "https://github.com/rust-lang/futures-rs",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT OR Apache-2.0",
+      "licenseDeclared": "MIT OR Apache-2.0"
+    },
+    {
+      "name": "futures-core",
+      "SPDXID": "SPDXRef-Package-96",
+      "versionInfo": "0.3.34",
+      "downloadLocation": "https://github.com/rust-lang/futures-rs",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT OR Apache-2.0",
+      "licenseDeclared": "MIT OR Apache-2.0"
+    },
+    {
+      "name": "futures-task",
+      "SPDXID": "SPDXRef-Package-97",
+      "versionInfo": "0.3.34",
+      "downloadLocation": "https://github.com/rust-lang/futures-rs",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT OR Apache-2.0",
+      "licenseDeclared": "MIT OR Apache-2.0"
+    },
+    {
+      "name": "futures-util",
+      "SPDXID": "SPDXRef-Package-98",
+      "versionInfo": "0.3.34",
+      "downloadLocation": "https://github.com/rust-lang/futures-rs",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT OR Apache-2.0",
+      "licenseDeclared": "MIT OR Apache-2.0"
+    },
+    {
+      "name": "generic-array",
+      "SPDXID": "SPDXRef-Package-99",
+      "versionInfo": "0.14.7",
+      "downloadLocation": "https://github.com/fizyk20/generic-array.git",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT",
+      "licenseDeclared": "MIT"
+    },
+    {
+      "name": "getrandom",
+      "SPDXID": "SPDXRef-Package-100",
+      "versionInfo": "0.2.17",
+      "downloadLocation": "https://github.com/rust-random/getrandom",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT OR Apache-2.0",
+      "licenseDeclared": "MIT OR Apache-2.0"
+    },
+    {
+      "name": "getrandom",
+      "SPDXID": "SPDXRef-Package-101",
+      "versionInfo": "0.4.3",
+      "downloadLocation": "https://github.com/rust-random/getrandom",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT OR Apache-2.0",
+      "licenseDeclared": "MIT OR Apache-2.0"
+    },
+    {
+      "name": "hashbrown",
+      "SPDXID": "SPDXRef-Package-102",
+      "versionInfo": "0.17.2",
+      "downloadLocation": "https://github.com/rust-lang/hashbrown",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT OR Apache-2.0",
+      "licenseDeclared": "MIT OR Apache-2.0"
+    },
+    {
+      "name": "hashlink",
+      "SPDXID": "SPDXRef-Package-103",
+      "versionInfo": "0.12.2",
+      "downloadLocation": "https://github.com/djc/hashlink",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT OR Apache-2.0",
+      "licenseDeclared": "MIT OR Apache-2.0"
+    },
+    {
+      "name": "heck",
+      "SPDXID": "SPDXRef-Package-104",
+      "versionInfo": "0.5.0",
+      "downloadLocation": "https://github.com/withoutboats/heck",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT OR Apache-2.0",
+      "licenseDeclared": "MIT OR Apache-2.0"
+    },
+    {
+      "name": "hex",
+      "SPDXID": "SPDXRef-Package-105",
+      "versionInfo": "0.4.3",
+      "downloadLocation": "https://github.com/KokaKiwi/rust-hex",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT OR Apache-2.0",
+      "licenseDeclared": "MIT OR Apache-2.0"
+    },
+    {
+      "name": "hmac",
+      "SPDXID": "SPDXRef-Package-106",
+      "versionInfo": "0.12.1",
+      "downloadLocation": "https://github.com/RustCrypto/MACs",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT OR Apache-2.0",
+      "licenseDeclared": "MIT OR Apache-2.0"
+    },
+    {
+      "name": "http",
+      "SPDXID": "SPDXRef-Package-107",
+      "versionInfo": "1.5.0",
+      "downloadLocation": "https://github.com/hyperium/http",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT OR Apache-2.0",
+      "licenseDeclared": "MIT OR Apache-2.0"
+    },
+    {
+      "name": "http-body",
+      "SPDXID": "SPDXRef-Package-108",
+      "versionInfo": "1.1.0",
+      "downloadLocation": "https://github.com/hyperium/http-body",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT",
+      "licenseDeclared": "MIT"
+    },
+    {
+      "name": "http-body-util",
+      "SPDXID": "SPDXRef-Package-109",
+      "versionInfo": "0.1.5",
+      "downloadLocation": "https://github.com/hyperium/http-body",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT",
+      "licenseDeclared": "MIT"
+    },
+    {
+      "name": "httparse",
+      "SPDXID": "SPDXRef-Package-110",
+      "versionInfo": "1.10.1",
+      "downloadLocation": "https://github.com/seanmonstar/httparse",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT OR Apache-2.0",
+      "licenseDeclared": "MIT OR Apache-2.0"
+    },
+    {
+      "name": "httpdate",
+      "SPDXID": "SPDXRef-Package-111",
+      "versionInfo": "1.0.3",
+      "downloadLocation": "https://github.com/pyfisch/httpdate",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT OR Apache-2.0",
+      "licenseDeclared": "MIT OR Apache-2.0"
+    },
+    {
+      "name": "hyper",
+      "SPDXID": "SPDXRef-Package-112",
+      "versionInfo": "1.12.0",
+      "downloadLocation": "https://github.com/hyperium/hyper",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT",
+      "licenseDeclared": "MIT"
+    },
+    {
+      "name": "hyper-rustls",
+      "SPDXID": "SPDXRef-Package-113",
+      "versionInfo": "0.27.10",
+      "downloadLocation": "https://github.com/rustls/hyper-rustls",
+      "filesAnalyzed": false,
+      "licenseConcluded": "Apache-2.0 OR ISC OR MIT",
+      "licenseDeclared": "Apache-2.0 OR ISC OR MIT"
+    },
+    {
+      "name": "hyper-util",
+      "SPDXID": "SPDXRef-Package-114",
+      "versionInfo": "0.1.21",
+      "downloadLocation": "https://github.com/hyperium/hyper-util",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT",
+      "licenseDeclared": "MIT"
+    },
+    {
+      "name": "iana-time-zone",
+      "SPDXID": "SPDXRef-Package-115",
+      "versionInfo": "0.1.65",
+      "downloadLocation": "https://github.com/strawlab/iana-time-zone",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT OR Apache-2.0",
+      "licenseDeclared": "MIT OR Apache-2.0"
+    },
+    {
+      "name": "iana-time-zone-haiku",
+      "SPDXID": "SPDXRef-Package-116",
+      "versionInfo": "0.1.2",
+      "downloadLocation": "https://github.com/strawlab/iana-time-zone",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT OR Apache-2.0",
+      "licenseDeclared": "MIT OR Apache-2.0"
+    },
+    {
+      "name": "icu_collections",
+      "SPDXID": "SPDXRef-Package-117",
+      "versionInfo": "2.4.0",
+      "downloadLocation": "https://github.com/unicode-org/icu4x",
+      "filesAnalyzed": false,
+      "licenseConcluded": "Unicode-3.0",
+      "licenseDeclared": "Unicode-3.0"
+    },
+    {
+      "name": "icu_locale_core",
+      "SPDXID": "SPDXRef-Package-118",
+      "versionInfo": "2.4.0",
+      "downloadLocation": "https://github.com/unicode-org/icu4x",
+      "filesAnalyzed": false,
+      "licenseConcluded": "Unicode-3.0",
+      "licenseDeclared": "Unicode-3.0"
+    },
+    {
+      "name": "icu_normalizer",
+      "SPDXID": "SPDXRef-Package-119",
+      "versionInfo": "2.4.0",
+      "downloadLocation": "https://github.com/unicode-org/icu4x",
+      "filesAnalyzed": false,
+      "licenseConcluded": "Unicode-3.0",
+      "licenseDeclared": "Unicode-3.0"
+    },
+    {
+      "name": "icu_normalizer_data",
+      "SPDXID": "SPDXRef-Package-120",
+      "versionInfo": "2.4.0",
+      "downloadLocation": "https://github.com/unicode-org/icu4x",
+      "filesAnalyzed": false,
+      "licenseConcluded": "Unicode-3.0",
+      "licenseDeclared": "Unicode-3.0"
+    },
+    {
+      "name": "icu_properties",
+      "SPDXID": "SPDXRef-Package-121",
+      "versionInfo": "2.4.0",
+      "downloadLocation": "https://github.com/unicode-org/icu4x",
+      "filesAnalyzed": false,
+      "licenseConcluded": "Unicode-3.0",
+      "licenseDeclared": "Unicode-3.0"
+    },
+    {
+      "name": "icu_properties_data",
+      "SPDXID": "SPDXRef-Package-122",
+      "versionInfo": "2.4.0",
+      "downloadLocation": "https://github.com/unicode-org/icu4x",
+      "filesAnalyzed": false,
+      "licenseConcluded": "Unicode-3.0",
+      "licenseDeclared": "Unicode-3.0"
+    },
+    {
+      "name": "icu_provider",
+      "SPDXID": "SPDXRef-Package-123",
+      "versionInfo": "2.4.0",
+      "downloadLocation": "https://github.com/unicode-org/icu4x",
+      "filesAnalyzed": false,
+      "licenseConcluded": "Unicode-3.0",
+      "licenseDeclared": "Unicode-3.0"
+    },
+    {
+      "name": "ident_case",
+      "SPDXID": "SPDXRef-Package-124",
+      "versionInfo": "1.0.1",
+      "downloadLocation": "https://github.com/TedDriggs/ident_case",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT/Apache-2.0",
+      "licenseDeclared": "MIT/Apache-2.0"
+    },
+    {
+      "name": "idna",
+      "SPDXID": "SPDXRef-Package-125",
+      "versionInfo": "1.1.0",
+      "downloadLocation": "https://github.com/servo/rust-url/",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT OR Apache-2.0",
+      "licenseDeclared": "MIT OR Apache-2.0"
+    },
+    {
+      "name": "idna_adapter",
+      "SPDXID": "SPDXRef-Package-126",
+      "versionInfo": "1.2.2",
+      "downloadLocation": "https://github.com/hsivonen/idna_adapter",
+      "filesAnalyzed": false,
+      "licenseConcluded": "Apache-2.0 OR MIT",
+      "licenseDeclared": "Apache-2.0 OR MIT"
+    },
+    {
+      "name": "image",
+      "SPDXID": "SPDXRef-Package-127",
+      "versionInfo": "0.25.10",
+      "downloadLocation": "https://github.com/image-rs/image",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT OR Apache-2.0",
+      "licenseDeclared": "MIT OR Apache-2.0"
+    },
+    {
+      "name": "image-webp",
+      "SPDXID": "SPDXRef-Package-128",
+      "versionInfo": "0.2.4",
+      "downloadLocation": "https://github.com/image-rs/image-webp",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT OR Apache-2.0",
+      "licenseDeclared": "MIT OR Apache-2.0"
+    },
+    {
+      "name": "indicatif",
+      "SPDXID": "SPDXRef-Package-129",
+      "versionInfo": "0.17.11",
+      "downloadLocation": "https://github.com/console-rs/indicatif",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT",
+      "licenseDeclared": "MIT"
+    },
+    {
+      "name": "ipnet",
+      "SPDXID": "SPDXRef-Package-130",
+      "versionInfo": "2.12.2",
+      "downloadLocation": "https://github.com/krisprice/ipnet",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT OR Apache-2.0",
+      "licenseDeclared": "MIT OR Apache-2.0"
+    },
+    {
+      "name": "is_terminal_polyfill",
+      "SPDXID": "SPDXRef-Package-131",
+      "versionInfo": "1.70.2",
+      "downloadLocation": "https://github.com/polyfill-rs/is_terminal_polyfill",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT OR Apache-2.0",
+      "licenseDeclared": "MIT OR Apache-2.0"
+    },
+    {
+      "name": "itertools",
+      "SPDXID": "SPDXRef-Package-132",
+      "versionInfo": "0.11.0",
+      "downloadLocation": "https://github.com/rust-itertools/itertools",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT OR Apache-2.0",
+      "licenseDeclared": "MIT OR Apache-2.0"
+    },
+    {
+      "name": "itertools",
+      "SPDXID": "SPDXRef-Package-133",
+      "versionInfo": "0.12.1",
+      "downloadLocation": "https://github.com/rust-itertools/itertools",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT OR Apache-2.0",
+      "licenseDeclared": "MIT OR Apache-2.0"
+    },
+    {
+      "name": "itoa",
+      "SPDXID": "SPDXRef-Package-134",
+      "versionInfo": "1.0.18",
+      "downloadLocation": "https://github.com/dtolnay/itoa",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT OR Apache-2.0",
+      "licenseDeclared": "MIT OR Apache-2.0"
+    },
+    {
+      "name": "js-sys",
+      "SPDXID": "SPDXRef-Package-135",
+      "versionInfo": "0.3.107",
+      "downloadLocation": "https://github.com/wasm-bindgen/wasm-bindgen/tree/master/crates/js-sys",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT OR Apache-2.0",
+      "licenseDeclared": "MIT OR Apache-2.0"
+    },
+    {
+      "name": "lazy_static",
+      "SPDXID": "SPDXRef-Package-136",
+      "versionInfo": "1.5.1",
+      "downloadLocation": "https://github.com/rust-lang-nursery/lazy-static.rs",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT OR Apache-2.0",
+      "licenseDeclared": "MIT OR Apache-2.0"
+    },
+    {
+      "name": "libc",
+      "SPDXID": "SPDXRef-Package-137",
+      "versionInfo": "0.2.191",
+      "downloadLocation": "https://github.com/rust-lang/libc",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT OR Apache-2.0",
+      "licenseDeclared": "MIT OR Apache-2.0"
+    },
+    {
+      "name": "libsqlite3-sys",
+      "SPDXID": "SPDXRef-Package-138",
+      "versionInfo": "0.39.1",
+      "downloadLocation": "https://github.com/rusqlite/rusqlite",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT",
+      "licenseDeclared": "MIT"
+    },
+    {
+      "name": "linux-raw-sys",
+      "SPDXID": "SPDXRef-Package-139",
+      "versionInfo": "0.12.1",
+      "downloadLocation": "https://github.com/sunfishcode/linux-raw-sys",
+      "filesAnalyzed": false,
+      "licenseConcluded": "Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT",
+      "licenseDeclared": "Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT"
+    },
+    {
+      "name": "litemap",
+      "SPDXID": "SPDXRef-Package-140",
+      "versionInfo": "0.8.3",
+      "downloadLocation": "https://github.com/unicode-org/icu4x",
+      "filesAnalyzed": false,
+      "licenseConcluded": "Unicode-3.0",
+      "licenseDeclared": "Unicode-3.0"
+    },
+    {
+      "name": "lock_api",
+      "SPDXID": "SPDXRef-Package-141",
+      "versionInfo": "0.4.14",
+      "downloadLocation": "https://github.com/Amanieu/parking_lot",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT OR Apache-2.0",
+      "licenseDeclared": "MIT OR Apache-2.0"
+    },
+    {
+      "name": "log",
+      "SPDXID": "SPDXRef-Package-142",
+      "versionInfo": "0.4.35",
+      "downloadLocation": "https://github.com/rust-lang/log",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT OR Apache-2.0",
+      "licenseDeclared": "MIT OR Apache-2.0"
+    },
+    {
+      "name": "lru-slab",
+      "SPDXID": "SPDXRef-Package-143",
+      "versionInfo": "0.1.3",
+      "downloadLocation": "https://github.com/Ralith/lru-slab",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT OR Apache-2.0 OR Zlib",
+      "licenseDeclared": "MIT OR Apache-2.0 OR Zlib"
+    },
+    {
+      "name": "macro_rules_attribute",
+      "SPDXID": "SPDXRef-Package-144",
+      "versionInfo": "0.2.3",
+      "downloadLocation": "https://github.com/danielhenrymantilla/macro_rules_attribute-rs",
+      "filesAnalyzed": false,
+      "licenseConcluded": "Apache-2.0 OR MIT OR Zlib",
+      "licenseDeclared": "Apache-2.0 OR MIT OR Zlib"
+    },
+    {
+      "name": "macro_rules_attribute-proc_macro",
+      "SPDXID": "SPDXRef-Package-145",
+      "versionInfo": "0.2.3",
+      "downloadLocation": "https://github.com/danielhenrymantilla/macro_rules_attribute-rs",
+      "filesAnalyzed": false,
+      "licenseConcluded": "Apache-2.0 OR MIT OR Zlib",
+      "licenseDeclared": "Apache-2.0 OR MIT OR Zlib"
+    },
+    {
+      "name": "matchit",
+      "SPDXID": "SPDXRef-Package-146",
+      "versionInfo": "0.7.3",
+      "downloadLocation": "https://github.com/ibraheemdev/matchit",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT AND BSD-3-Clause",
+      "licenseDeclared": "MIT AND BSD-3-Clause"
+    },
+    {
+      "name": "matrixmultiply",
+      "SPDXID": "SPDXRef-Package-147",
+      "versionInfo": "0.3.11",
+      "downloadLocation": "https://github.com/bluss/matrixmultiply/",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT/Apache-2.0",
+      "licenseDeclared": "MIT/Apache-2.0"
+    },
+    {
+      "name": "memchr",
+      "SPDXID": "SPDXRef-Package-148",
+      "versionInfo": "2.8.3",
+      "downloadLocation": "https://github.com/BurntSushi/memchr",
+      "filesAnalyzed": false,
+      "licenseConcluded": "Unlicense OR MIT",
+      "licenseDeclared": "Unlicense OR MIT"
+    },
+    {
+      "name": "mime",
+      "SPDXID": "SPDXRef-Package-149",
+      "versionInfo": "0.3.18",
+      "downloadLocation": "https://github.com/hyperium/mime",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT OR Apache-2.0",
+      "licenseDeclared": "MIT OR Apache-2.0"
+    },
+    {
+      "name": "minimal-lexical",
+      "SPDXID": "SPDXRef-Package-150",
+      "versionInfo": "0.2.1",
+      "downloadLocation": "https://github.com/Alexhuszagh/minimal-lexical",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT/Apache-2.0",
+      "licenseDeclared": "MIT/Apache-2.0"
+    },
+    {
+      "name": "miniz_oxide",
+      "SPDXID": "SPDXRef-Package-151",
+      "versionInfo": "0.8.9",
+      "downloadLocation": "https://github.com/Frommi/miniz_oxide/tree/master/miniz_oxide",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT OR Zlib OR Apache-2.0",
+      "licenseDeclared": "MIT OR Zlib OR Apache-2.0"
+    },
+    {
+      "name": "miniz_oxide",
+      "SPDXID": "SPDXRef-Package-152",
+      "versionInfo": "0.9.1",
+      "downloadLocation": "https://github.com/Frommi/miniz_oxide/tree/master/miniz_oxide",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT OR Zlib OR Apache-2.0",
+      "licenseDeclared": "MIT OR Zlib OR Apache-2.0"
+    },
+    {
+      "name": "mio",
+      "SPDXID": "SPDXRef-Package-153",
+      "versionInfo": "1.2.4",
+      "downloadLocation": "https://github.com/tokio-rs/mio",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT",
+      "licenseDeclared": "MIT"
+    },
+    {
+      "name": "monostate",
+      "SPDXID": "SPDXRef-Package-154",
+      "versionInfo": "0.1.18",
+      "downloadLocation": "https://github.com/dtolnay/monostate",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT OR Apache-2.0",
+      "licenseDeclared": "MIT OR Apache-2.0"
+    },
+    {
+      "name": "monostate-impl",
+      "SPDXID": "SPDXRef-Package-155",
+      "versionInfo": "0.1.18",
+      "downloadLocation": "https://github.com/dtolnay/monostate",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT OR Apache-2.0",
+      "licenseDeclared": "MIT OR Apache-2.0"
+    },
+    {
+      "name": "moxcms",
+      "SPDXID": "SPDXRef-Package-156",
+      "versionInfo": "0.8.1",
+      "downloadLocation": "https://github.com/awxkee/moxcms.git",
+      "filesAnalyzed": false,
+      "licenseConcluded": "BSD-3-Clause OR Apache-2.0",
+      "licenseDeclared": "BSD-3-Clause OR Apache-2.0"
+    },
+    {
+      "name": "native-tls",
+      "SPDXID": "SPDXRef-Package-157",
+      "versionInfo": "0.2.18",
+      "downloadLocation": "https://github.com/rust-native-tls/rust-native-tls",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT OR Apache-2.0",
+      "licenseDeclared": "MIT OR Apache-2.0"
+    },
+    {
+      "name": "ndarray",
+      "SPDXID": "SPDXRef-Package-158",
+      "versionInfo": "0.16.1",
+      "downloadLocation": "https://github.com/rust-ndarray/ndarray",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT OR Apache-2.0",
+      "licenseDeclared": "MIT OR Apache-2.0"
+    },
+    {
+      "name": "nom",
+      "SPDXID": "SPDXRef-Package-159",
+      "versionInfo": "7.1.3",
+      "downloadLocation": "https://github.com/Geal/nom",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT",
+      "licenseDeclared": "MIT"
+    },
+    {
+      "name": "nu-ansi-term",
+      "SPDXID": "SPDXRef-Package-160",
+      "versionInfo": "0.50.3",
+      "downloadLocation": "https://github.com/nushell/nu-ansi-term",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT",
+      "licenseDeclared": "MIT"
+    },
+    {
+      "name": "num-complex",
+      "SPDXID": "SPDXRef-Package-161",
+      "versionInfo": "0.4.6",
+      "downloadLocation": "https://github.com/rust-num/num-complex",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT OR Apache-2.0",
+      "licenseDeclared": "MIT OR Apache-2.0"
+    },
+    {
+      "name": "num-integer",
+      "SPDXID": "SPDXRef-Package-162",
+      "versionInfo": "0.1.47",
+      "downloadLocation": "https://github.com/rust-num/num-integer",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT OR Apache-2.0",
+      "licenseDeclared": "MIT OR Apache-2.0"
+    },
+    {
+      "name": "num-traits",
+      "SPDXID": "SPDXRef-Package-163",
+      "versionInfo": "0.2.19",
+      "downloadLocation": "https://github.com/rust-num/num-traits",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT OR Apache-2.0",
+      "licenseDeclared": "MIT OR Apache-2.0"
+    },
+    {
+      "name": "number_prefix",
+      "SPDXID": "SPDXRef-Package-164",
+      "versionInfo": "0.4.0",
+      "downloadLocation": "https://github.com/ogham/rust-number-prefix",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT",
+      "licenseDeclared": "MIT"
+    },
+    {
+      "name": "once_cell",
+      "SPDXID": "SPDXRef-Package-165",
+      "versionInfo": "1.21.4",
+      "downloadLocation": "https://github.com/matklad/once_cell",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT OR Apache-2.0",
+      "licenseDeclared": "MIT OR Apache-2.0"
+    },
+    {
+      "name": "once_cell_polyfill",
+      "SPDXID": "SPDXRef-Package-166",
+      "versionInfo": "1.70.2",
+      "downloadLocation": "https://github.com/polyfill-rs/once_cell_polyfill",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT OR Apache-2.0",
+      "licenseDeclared": "MIT OR Apache-2.0"
+    },
+    {
+      "name": "onig",
+      "SPDXID": "SPDXRef-Package-167",
+      "versionInfo": "6.5.3",
+      "downloadLocation": "https://github.com/iwillspeak/rust-onig",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT",
+      "licenseDeclared": "MIT"
+    },
+    {
+      "name": "onig_sys",
+      "SPDXID": "SPDXRef-Package-168",
+      "versionInfo": "69.9.3",
+      "downloadLocation": "https://github.com/rust-onig/rust-onig",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT",
+      "licenseDeclared": "MIT"
+    },
+    {
+      "name": "openssl",
+      "SPDXID": "SPDXRef-Package-169",
+      "versionInfo": "0.10.82",
+      "downloadLocation": "https://github.com/rust-openssl/rust-openssl",
+      "filesAnalyzed": false,
+      "licenseConcluded": "Apache-2.0",
+      "licenseDeclared": "Apache-2.0"
+    },
+    {
+      "name": "openssl-macros",
+      "SPDXID": "SPDXRef-Package-170",
+      "versionInfo": "0.1.1",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT/Apache-2.0",
+      "licenseDeclared": "MIT/Apache-2.0"
+    },
+    {
+      "name": "openssl-probe",
+      "SPDXID": "SPDXRef-Package-171",
+      "versionInfo": "0.2.2",
+      "downloadLocation": "https://github.com/rustls/openssl-probe",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT OR Apache-2.0",
+      "licenseDeclared": "MIT OR Apache-2.0"
+    },
+    {
+      "name": "openssl-sys",
+      "SPDXID": "SPDXRef-Package-172",
+      "versionInfo": "0.9.118",
+      "downloadLocation": "https://github.com/rust-openssl/rust-openssl",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT",
+      "licenseDeclared": "MIT"
+    },
+    {
+      "name": "ort",
+      "SPDXID": "SPDXRef-Package-173",
+      "versionInfo": "2.0.0-rc.10",
+      "downloadLocation": "https://github.com/pykeio/ort",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT OR Apache-2.0",
+      "licenseDeclared": "MIT OR Apache-2.0"
+    },
+    {
+      "name": "ort-sys",
+      "SPDXID": "SPDXRef-Package-174",
+      "versionInfo": "2.0.0-rc.10",
+      "downloadLocation": "https://github.com/pykeio/ort",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT OR Apache-2.0",
+      "licenseDeclared": "MIT OR Apache-2.0"
+    },
+    {
+      "name": "parking_lot",
+      "SPDXID": "SPDXRef-Package-175",
+      "versionInfo": "0.12.5",
+      "downloadLocation": "https://github.com/Amanieu/parking_lot",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT OR Apache-2.0",
+      "licenseDeclared": "MIT OR Apache-2.0"
+    },
+    {
+      "name": "parking_lot_core",
+      "SPDXID": "SPDXRef-Package-176",
+      "versionInfo": "0.9.12",
+      "downloadLocation": "https://github.com/Amanieu/parking_lot",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT OR Apache-2.0",
+      "licenseDeclared": "MIT OR Apache-2.0"
+    },
+    {
+      "name": "paste",
+      "SPDXID": "SPDXRef-Package-177",
+      "versionInfo": "1.0.15",
+      "downloadLocation": "https://github.com/dtolnay/paste",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT OR Apache-2.0",
+      "licenseDeclared": "MIT OR Apache-2.0"
+    },
+    {
+      "name": "pastey",
+      "SPDXID": "SPDXRef-Package-178",
+      "versionInfo": "0.2.3",
+      "downloadLocation": "https://github.com/as1100k/pastey",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT OR Apache-2.0",
+      "licenseDeclared": "MIT OR Apache-2.0"
+    },
+    {
+      "name": "pem-rfc7468",
+      "SPDXID": "SPDXRef-Package-179",
+      "versionInfo": "1.0.0",
+      "downloadLocation": "https://github.com/RustCrypto/formats",
+      "filesAnalyzed": false,
+      "licenseConcluded": "Apache-2.0 OR MIT",
+      "licenseDeclared": "Apache-2.0 OR MIT"
+    },
+    {
+      "name": "percent-encoding",
+      "SPDXID": "SPDXRef-Package-180",
+      "versionInfo": "2.3.2",
+      "downloadLocation": "https://github.com/servo/rust-url/",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT OR Apache-2.0",
+      "licenseDeclared": "MIT OR Apache-2.0"
+    },
+    {
+      "name": "pin-project-lite",
+      "SPDXID": "SPDXRef-Package-181",
+      "versionInfo": "0.2.19",
+      "downloadLocation": "https://github.com/taiki-e/pin-project-lite",
+      "filesAnalyzed": false,
+      "licenseConcluded": "Apache-2.0 OR MIT",
+      "licenseDeclared": "Apache-2.0 OR MIT"
+    },
+    {
+      "name": "pkg-config",
+      "SPDXID": "SPDXRef-Package-182",
+      "versionInfo": "0.3.34",
+      "downloadLocation": "https://github.com/rust-lang/pkg-config-rs",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT OR Apache-2.0",
+      "licenseDeclared": "MIT OR Apache-2.0"
+    },
+    {
+      "name": "png",
+      "SPDXID": "SPDXRef-Package-183",
+      "versionInfo": "0.18.1",
+      "downloadLocation": "https://github.com/image-rs/image-png",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT OR Apache-2.0",
+      "licenseDeclared": "MIT OR Apache-2.0"
+    },
+    {
+      "name": "portable-atomic",
+      "SPDXID": "SPDXRef-Package-184",
+      "versionInfo": "1.15.0",
+      "downloadLocation": "https://github.com/taiki-e/portable-atomic",
+      "filesAnalyzed": false,
+      "licenseConcluded": "Apache-2.0 OR MIT",
+      "licenseDeclared": "Apache-2.0 OR MIT"
+    },
+    {
+      "name": "portable-atomic-util",
+      "SPDXID": "SPDXRef-Package-185",
+      "versionInfo": "0.2.8",
+      "downloadLocation": "https://github.com/taiki-e/portable-atomic-util",
+      "filesAnalyzed": false,
+      "licenseConcluded": "Apache-2.0 OR MIT",
+      "licenseDeclared": "Apache-2.0 OR MIT"
+    },
+    {
+      "name": "potential_utf",
+      "SPDXID": "SPDXRef-Package-186",
+      "versionInfo": "0.1.6",
+      "downloadLocation": "https://github.com/unicode-org/icu4x",
+      "filesAnalyzed": false,
+      "licenseConcluded": "Unicode-3.0",
+      "licenseDeclared": "Unicode-3.0"
+    },
+    {
+      "name": "ppv-lite86",
+      "SPDXID": "SPDXRef-Package-187",
+      "versionInfo": "0.2.21",
+      "downloadLocation": "https://github.com/cryptocorrosion/cryptocorrosion",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT OR Apache-2.0",
+      "licenseDeclared": "MIT OR Apache-2.0"
+    },
+    {
+      "name": "proc-macro2",
+      "SPDXID": "SPDXRef-Package-188",
+      "versionInfo": "1.0.107",
+      "downloadLocation": "https://github.com/dtolnay/proc-macro2",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT OR Apache-2.0",
+      "licenseDeclared": "MIT OR Apache-2.0"
+    },
+    {
+      "name": "pxfm",
+      "SPDXID": "SPDXRef-Package-189",
+      "versionInfo": "0.1.30",
+      "downloadLocation": "https://github.com/awxkee/pxfm",
+      "filesAnalyzed": false,
+      "licenseConcluded": "BSD-3-Clause OR Apache-2.0",
+      "licenseDeclared": "BSD-3-Clause OR Apache-2.0"
+    },
+    {
+      "name": "quick-error",
+      "SPDXID": "SPDXRef-Package-190",
+      "versionInfo": "2.0.1",
+      "downloadLocation": "http://github.com/tailhook/quick-error",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT/Apache-2.0",
+      "licenseDeclared": "MIT/Apache-2.0"
+    },
+    {
+      "name": "quinn",
+      "SPDXID": "SPDXRef-Package-191",
+      "versionInfo": "0.11.12",
+      "downloadLocation": "https://github.com/quinn-rs/quinn",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT OR Apache-2.0",
+      "licenseDeclared": "MIT OR Apache-2.0"
+    },
+    {
+      "name": "quinn-proto",
+      "SPDXID": "SPDXRef-Package-192",
+      "versionInfo": "0.11.19",
+      "downloadLocation": "https://github.com/quinn-rs/quinn",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT OR Apache-2.0",
+      "licenseDeclared": "MIT OR Apache-2.0"
+    },
+    {
+      "name": "quinn-udp",
+      "SPDXID": "SPDXRef-Package-193",
+      "versionInfo": "0.5.16",
+      "downloadLocation": "https://github.com/quinn-rs/quinn",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT OR Apache-2.0",
+      "licenseDeclared": "MIT OR Apache-2.0"
+    },
+    {
+      "name": "quote",
+      "SPDXID": "SPDXRef-Package-194",
+      "versionInfo": "1.0.47",
+      "downloadLocation": "https://github.com/dtolnay/quote",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT OR Apache-2.0",
+      "licenseDeclared": "MIT OR Apache-2.0"
+    },
+    {
+      "name": "r-efi",
+      "SPDXID": "SPDXRef-Package-195",
+      "versionInfo": "6.0.0",
+      "downloadLocation": "https://github.com/r-efi/r-efi",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT OR Apache-2.0 OR LGPL-2.1-or-later",
+      "licenseDeclared": "MIT OR Apache-2.0 OR LGPL-2.1-or-later"
+    },
+    {
+      "name": "rand",
+      "SPDXID": "SPDXRef-Package-196",
+      "versionInfo": "0.8.8",
+      "downloadLocation": "https://github.com/rust-random/rand",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT OR Apache-2.0",
+      "licenseDeclared": "MIT OR Apache-2.0"
+    },
+    {
+      "name": "rand",
+      "SPDXID": "SPDXRef-Package-197",
+      "versionInfo": "0.10.3",
+      "downloadLocation": "https://github.com/rust-random/rand",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT OR Apache-2.0",
+      "licenseDeclared": "MIT OR Apache-2.0"
+    },
+    {
+      "name": "rand_chacha",
+      "SPDXID": "SPDXRef-Package-198",
+      "versionInfo": "0.3.1",
+      "downloadLocation": "https://github.com/rust-random/rand",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT OR Apache-2.0",
+      "licenseDeclared": "MIT OR Apache-2.0"
+    },
+    {
+      "name": "rand_core",
+      "SPDXID": "SPDXRef-Package-199",
+      "versionInfo": "0.6.4",
+      "downloadLocation": "https://github.com/rust-random/rand",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT OR Apache-2.0",
+      "licenseDeclared": "MIT OR Apache-2.0"
+    },
+    {
+      "name": "rand_core",
+      "SPDXID": "SPDXRef-Package-200",
+      "versionInfo": "0.10.1",
+      "downloadLocation": "https://github.com/rust-random/rand_core",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT OR Apache-2.0",
+      "licenseDeclared": "MIT OR Apache-2.0"
+    },
+    {
+      "name": "rand_pcg",
+      "SPDXID": "SPDXRef-Package-201",
+      "versionInfo": "0.10.2",
+      "downloadLocation": "https://github.com/rust-random/rngs",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT OR Apache-2.0",
+      "licenseDeclared": "MIT OR Apache-2.0"
+    },
+    {
+      "name": "rawpointer",
+      "SPDXID": "SPDXRef-Package-202",
+      "versionInfo": "0.2.1",
+      "downloadLocation": "https://github.com/bluss/rawpointer/",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT/Apache-2.0",
+      "licenseDeclared": "MIT/Apache-2.0"
+    },
+    {
+      "name": "rayon",
+      "SPDXID": "SPDXRef-Package-203",
+      "versionInfo": "1.12.0",
+      "downloadLocation": "https://github.com/rayon-rs/rayon",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT OR Apache-2.0",
+      "licenseDeclared": "MIT OR Apache-2.0"
+    },
+    {
+      "name": "rayon-cond",
+      "SPDXID": "SPDXRef-Package-204",
+      "versionInfo": "0.3.0",
+      "downloadLocation": "https://github.com/cuviper/rayon-cond",
+      "filesAnalyzed": false,
+      "licenseConcluded": "Apache-2.0/MIT",
+      "licenseDeclared": "Apache-2.0/MIT"
+    },
+    {
+      "name": "rayon-core",
+      "SPDXID": "SPDXRef-Package-205",
+      "versionInfo": "1.13.0",
+      "downloadLocation": "https://github.com/rayon-rs/rayon",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT OR Apache-2.0",
+      "licenseDeclared": "MIT OR Apache-2.0"
+    },
+    {
+      "name": "redox_syscall",
+      "SPDXID": "SPDXRef-Package-206",
+      "versionInfo": "0.5.18",
+      "downloadLocation": "https://gitlab.redox-os.org/redox-os/syscall",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT",
+      "licenseDeclared": "MIT"
+    },
+    {
+      "name": "regex",
+      "SPDXID": "SPDXRef-Package-207",
+      "versionInfo": "1.13.1",
+      "downloadLocation": "https://github.com/rust-lang/regex",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT OR Apache-2.0",
+      "licenseDeclared": "MIT OR Apache-2.0"
+    },
+    {
+      "name": "regex-automata",
+      "SPDXID": "SPDXRef-Package-208",
+      "versionInfo": "0.4.18",
+      "downloadLocation": "https://github.com/rust-lang/regex",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT OR Apache-2.0",
+      "licenseDeclared": "MIT OR Apache-2.0"
+    },
+    {
+      "name": "regex-syntax",
+      "SPDXID": "SPDXRef-Package-209",
+      "versionInfo": "0.8.11",
+      "downloadLocation": "https://github.com/rust-lang/regex",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT OR Apache-2.0",
+      "licenseDeclared": "MIT OR Apache-2.0"
+    },
+    {
+      "name": "reqwest",
+      "SPDXID": "SPDXRef-Package-210",
+      "versionInfo": "0.12.28",
+      "downloadLocation": "https://github.com/seanmonstar/reqwest",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT OR Apache-2.0",
+      "licenseDeclared": "MIT OR Apache-2.0"
+    },
+    {
+      "name": "ring",
+      "SPDXID": "SPDXRef-Package-211",
+      "versionInfo": "0.17.14",
+      "downloadLocation": "https://github.com/briansmith/ring",
+      "filesAnalyzed": false,
+      "licenseConcluded": "Apache-2.0 AND ISC",
+      "licenseDeclared": "Apache-2.0 AND ISC"
+    },
+    {
+      "name": "rsqlite-vfs",
+      "SPDXID": "SPDXRef-Package-212",
+      "versionInfo": "0.2.0",
+      "downloadLocation": "https://github.com/Spxg/sqlite-wasm-rs",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT",
+      "licenseDeclared": "MIT"
+    },
+    {
+      "name": "rusqlite",
+      "SPDXID": "SPDXRef-Package-213",
+      "versionInfo": "0.41.1",
+      "downloadLocation": "https://github.com/rusqlite/rusqlite",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT",
+      "licenseDeclared": "MIT"
+    },
+    {
+      "name": "rustc-hash",
+      "SPDXID": "SPDXRef-Package-214",
+      "versionInfo": "2.1.3",
+      "downloadLocation": "https://github.com/rust-lang/rustc-hash",
+      "filesAnalyzed": false,
+      "licenseConcluded": "Apache-2.0 OR MIT",
+      "licenseDeclared": "Apache-2.0 OR MIT"
+    },
+    {
+      "name": "rustix",
+      "SPDXID": "SPDXRef-Package-215",
+      "versionInfo": "1.1.6",
+      "downloadLocation": "https://github.com/bytecodealliance/rustix",
+      "filesAnalyzed": false,
+      "licenseConcluded": "Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT",
+      "licenseDeclared": "Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT"
+    },
+    {
+      "name": "rustls",
+      "SPDXID": "SPDXRef-Package-216",
+      "versionInfo": "0.23.46",
+      "downloadLocation": "https://github.com/rustls/rustls",
+      "filesAnalyzed": false,
+      "licenseConcluded": "Apache-2.0 OR ISC OR MIT",
+      "licenseDeclared": "Apache-2.0 OR ISC OR MIT"
+    },
+    {
+      "name": "rustls-pki-types",
+      "SPDXID": "SPDXRef-Package-217",
+      "versionInfo": "1.15.1",
+      "downloadLocation": "https://github.com/rustls/pki-types",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT OR Apache-2.0",
+      "licenseDeclared": "MIT OR Apache-2.0"
+    },
+    {
+      "name": "rustls-webpki",
+      "SPDXID": "SPDXRef-Package-218",
+      "versionInfo": "0.103.16",
+      "downloadLocation": "https://github.com/rustls/webpki",
+      "filesAnalyzed": false,
+      "licenseConcluded": "ISC",
+      "licenseDeclared": "ISC"
+    },
+    {
+      "name": "rustversion",
+      "SPDXID": "SPDXRef-Package-219",
+      "versionInfo": "1.0.23",
+      "downloadLocation": "https://github.com/dtolnay/rustversion",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT OR Apache-2.0",
+      "licenseDeclared": "MIT OR Apache-2.0"
+    },
+    {
+      "name": "ryu",
+      "SPDXID": "SPDXRef-Package-220",
+      "versionInfo": "1.0.23",
+      "downloadLocation": "https://github.com/dtolnay/ryu",
+      "filesAnalyzed": false,
+      "licenseConcluded": "Apache-2.0 OR BSL-1.0",
+      "licenseDeclared": "Apache-2.0 OR BSL-1.0"
+    },
+    {
+      "name": "schannel",
+      "SPDXID": "SPDXRef-Package-221",
+      "versionInfo": "0.1.30",
+      "downloadLocation": "https://github.com/steffengy/schannel-rs",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT",
+      "licenseDeclared": "MIT"
+    },
+    {
+      "name": "scopeguard",
+      "SPDXID": "SPDXRef-Package-222",
+      "versionInfo": "1.2.0",
+      "downloadLocation": "https://github.com/bluss/scopeguard",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT OR Apache-2.0",
+      "licenseDeclared": "MIT OR Apache-2.0"
+    },
+    {
+      "name": "security-framework",
+      "SPDXID": "SPDXRef-Package-223",
+      "versionInfo": "3.7.0",
+      "downloadLocation": "https://github.com/kornelski/rust-security-framework",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT OR Apache-2.0",
+      "licenseDeclared": "MIT OR Apache-2.0"
+    },
+    {
+      "name": "security-framework-sys",
+      "SPDXID": "SPDXRef-Package-224",
+      "versionInfo": "2.17.0",
+      "downloadLocation": "https://github.com/kornelski/rust-security-framework",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT OR Apache-2.0",
+      "licenseDeclared": "MIT OR Apache-2.0"
+    },
+    {
+      "name": "serde",
+      "SPDXID": "SPDXRef-Package-225",
+      "versionInfo": "1.0.229",
+      "downloadLocation": "https://github.com/serde-rs/serde",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT OR Apache-2.0",
+      "licenseDeclared": "MIT OR Apache-2.0"
+    },
+    {
+      "name": "serde_core",
+      "SPDXID": "SPDXRef-Package-226",
+      "versionInfo": "1.0.229",
+      "downloadLocation": "https://github.com/serde-rs/serde",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT OR Apache-2.0",
+      "licenseDeclared": "MIT OR Apache-2.0"
+    },
+    {
+      "name": "serde_derive",
+      "SPDXID": "SPDXRef-Package-227",
+      "versionInfo": "1.0.229",
+      "downloadLocation": "https://github.com/serde-rs/serde",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT OR Apache-2.0",
+      "licenseDeclared": "MIT OR Apache-2.0"
+    },
+    {
+      "name": "serde_json",
+      "SPDXID": "SPDXRef-Package-228",
+      "versionInfo": "1.0.157",
+      "downloadLocation": "https://github.com/serde-rs/json",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT OR Apache-2.0",
+      "licenseDeclared": "MIT OR Apache-2.0"
+    },
+    {
+      "name": "serde_path_to_error",
+      "SPDXID": "SPDXRef-Package-229",
+      "versionInfo": "0.1.20",
+      "downloadLocation": "https://github.com/dtolnay/path-to-error",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT OR Apache-2.0",
+      "licenseDeclared": "MIT OR Apache-2.0"
+    },
+    {
+      "name": "serde_urlencoded",
+      "SPDXID": "SPDXRef-Package-230",
+      "versionInfo": "0.7.1",
+      "downloadLocation": "https://github.com/nox/serde_urlencoded",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT/Apache-2.0",
+      "licenseDeclared": "MIT/Apache-2.0"
+    },
+    {
+      "name": "sha2",
+      "SPDXID": "SPDXRef-Package-231",
+      "versionInfo": "0.10.9",
+      "downloadLocation": "https://github.com/RustCrypto/hashes",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT OR Apache-2.0",
+      "licenseDeclared": "MIT OR Apache-2.0"
+    },
+    {
+      "name": "sharded-slab",
+      "SPDXID": "SPDXRef-Package-232",
+      "versionInfo": "0.1.7",
+      "downloadLocation": "https://github.com/hawkw/sharded-slab",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT",
+      "licenseDeclared": "MIT"
+    },
+    {
+      "name": "shlex",
+      "SPDXID": "SPDXRef-Package-233",
+      "versionInfo": "2.0.1",
+      "downloadLocation": "https://github.com/comex/rust-shlex",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT OR Apache-2.0",
+      "licenseDeclared": "MIT OR Apache-2.0"
+    },
+    {
+      "name": "signal-hook-registry",
+      "SPDXID": "SPDXRef-Package-234",
+      "versionInfo": "1.4.8",
+      "downloadLocation": "https://github.com/vorner/signal-hook",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT OR Apache-2.0",
+      "licenseDeclared": "MIT OR Apache-2.0"
+    },
+    {
+      "name": "simd-adler32",
+      "SPDXID": "SPDXRef-Package-235",
+      "versionInfo": "0.3.10",
+      "downloadLocation": "https://github.com/mcountryman/simd-adler32",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT",
+      "licenseDeclared": "MIT"
+    },
+    {
+      "name": "slab",
+      "SPDXID": "SPDXRef-Package-236",
+      "versionInfo": "0.4.12",
+      "downloadLocation": "https://github.com/tokio-rs/slab",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT",
+      "licenseDeclared": "MIT"
+    },
+    {
+      "name": "smallvec",
+      "SPDXID": "SPDXRef-Package-237",
+      "versionInfo": "1.16.4",
+      "downloadLocation": "https://github.com/servo/rust-smallvec",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT OR Apache-2.0",
+      "licenseDeclared": "MIT OR Apache-2.0"
+    },
+    {
+      "name": "smallvec",
+      "SPDXID": "SPDXRef-Package-238",
+      "versionInfo": "2.0.0-alpha.10",
+      "downloadLocation": "https://github.com/servo/rust-smallvec",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT OR Apache-2.0",
+      "licenseDeclared": "MIT OR Apache-2.0"
+    },
+    {
+      "name": "socket2",
+      "SPDXID": "SPDXRef-Package-239",
+      "versionInfo": "0.6.5",
+      "downloadLocation": "https://github.com/rust-lang/socket2",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT OR Apache-2.0",
+      "licenseDeclared": "MIT OR Apache-2.0"
+    },
+    {
+      "name": "spm_precompiled",
+      "SPDXID": "SPDXRef-Package-240",
+      "versionInfo": "0.1.4",
+      "downloadLocation": "https://github.com/huggingface/spm_precompiled",
+      "filesAnalyzed": false,
+      "licenseConcluded": "Apache-2.0",
+      "licenseDeclared": "Apache-2.0"
+    },
+    {
+      "name": "sqlite-wasm-rs",
+      "SPDXID": "SPDXRef-Package-241",
+      "versionInfo": "0.6.3",
+      "downloadLocation": "https://github.com/Spxg/sqlite-wasm-rs",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT",
+      "licenseDeclared": "MIT"
+    },
+    {
+      "name": "stable_deref_trait",
+      "SPDXID": "SPDXRef-Package-242",
+      "versionInfo": "1.2.1",
+      "downloadLocation": "https://github.com/storyyeller/stable_deref_trait",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT OR Apache-2.0",
+      "licenseDeclared": "MIT OR Apache-2.0"
+    },
+    {
+      "name": "strsim",
+      "SPDXID": "SPDXRef-Package-243",
+      "versionInfo": "0.11.1",
+      "downloadLocation": "https://github.com/rapidfuzz/strsim-rs",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT",
+      "licenseDeclared": "MIT"
+    },
+    {
+      "name": "subtle",
+      "SPDXID": "SPDXRef-Package-244",
+      "versionInfo": "2.6.1",
+      "downloadLocation": "https://github.com/dalek-cryptography/subtle",
+      "filesAnalyzed": false,
+      "licenseConcluded": "BSD-3-Clause",
+      "licenseDeclared": "BSD-3-Clause"
+    },
+    {
+      "name": "syn",
+      "SPDXID": "SPDXRef-Package-245",
+      "versionInfo": "2.0.119",
+      "downloadLocation": "https://github.com/dtolnay/syn",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT OR Apache-2.0",
+      "licenseDeclared": "MIT OR Apache-2.0"
+    },
+    {
+      "name": "syn",
+      "SPDXID": "SPDXRef-Package-246",
+      "versionInfo": "3.0.9",
+      "downloadLocation": "https://github.com/dtolnay/syn",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT OR Apache-2.0",
+      "licenseDeclared": "MIT OR Apache-2.0"
+    },
+    {
+      "name": "sync_wrapper",
+      "SPDXID": "SPDXRef-Package-247",
+      "versionInfo": "1.0.2",
+      "downloadLocation": "https://github.com/Actyx/sync_wrapper",
+      "filesAnalyzed": false,
+      "licenseConcluded": "Apache-2.0",
+      "licenseDeclared": "Apache-2.0"
+    },
+    {
+      "name": "synstructure",
+      "SPDXID": "SPDXRef-Package-248",
+      "versionInfo": "0.14.0",
+      "downloadLocation": "https://github.com/mystor/synstructure",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT",
+      "licenseDeclared": "MIT"
+    },
+    {
+      "name": "tar",
+      "SPDXID": "SPDXRef-Package-249",
+      "versionInfo": "0.4.46",
+      "downloadLocation": "https://github.com/composefs/tar-rs",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT OR Apache-2.0",
+      "licenseDeclared": "MIT OR Apache-2.0"
+    },
+    {
+      "name": "tempfile",
+      "SPDXID": "SPDXRef-Package-250",
+      "versionInfo": "3.27.0",
+      "downloadLocation": "https://github.com/Stebalien/tempfile",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT OR Apache-2.0",
+      "licenseDeclared": "MIT OR Apache-2.0"
+    },
+    {
+      "name": "thiserror",
+      "SPDXID": "SPDXRef-Package-251",
+      "versionInfo": "1.0.69",
+      "downloadLocation": "https://github.com/dtolnay/thiserror",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT OR Apache-2.0",
+      "licenseDeclared": "MIT OR Apache-2.0"
+    },
+    {
+      "name": "thiserror",
+      "SPDXID": "SPDXRef-Package-252",
+      "versionInfo": "2.0.21",
+      "downloadLocation": "https://github.com/dtolnay/thiserror",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT OR Apache-2.0",
+      "licenseDeclared": "MIT OR Apache-2.0"
+    },
+    {
+      "name": "thiserror-impl",
+      "SPDXID": "SPDXRef-Package-253",
+      "versionInfo": "1.0.69",
+      "downloadLocation": "https://github.com/dtolnay/thiserror",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT OR Apache-2.0",
+      "licenseDeclared": "MIT OR Apache-2.0"
+    },
+    {
+      "name": "thiserror-impl",
+      "SPDXID": "SPDXRef-Package-254",
+      "versionInfo": "2.0.21",
+      "downloadLocation": "https://github.com/dtolnay/thiserror",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT OR Apache-2.0",
+      "licenseDeclared": "MIT OR Apache-2.0"
+    },
+    {
+      "name": "thread_local",
+      "SPDXID": "SPDXRef-Package-255",
+      "versionInfo": "1.1.10",
+      "downloadLocation": "https://github.com/Amanieu/thread_local-rs",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT OR Apache-2.0",
+      "licenseDeclared": "MIT OR Apache-2.0"
+    },
+    {
+      "name": "tinystr",
+      "SPDXID": "SPDXRef-Package-256",
+      "versionInfo": "0.8.5",
+      "downloadLocation": "https://github.com/unicode-org/icu4x",
+      "filesAnalyzed": false,
+      "licenseConcluded": "Unicode-3.0",
+      "licenseDeclared": "Unicode-3.0"
+    },
+    {
+      "name": "tinyvec",
+      "SPDXID": "SPDXRef-Package-257",
+      "versionInfo": "1.13.3",
+      "downloadLocation": "https://github.com/Lokathor/tinyvec",
+      "filesAnalyzed": false,
+      "licenseConcluded": "Zlib OR Apache-2.0 OR MIT",
+      "licenseDeclared": "Zlib OR Apache-2.0 OR MIT"
+    },
+    {
+      "name": "tokenizers",
+      "SPDXID": "SPDXRef-Package-258",
+      "versionInfo": "0.20.4",
+      "downloadLocation": "https://github.com/huggingface/tokenizers",
+      "filesAnalyzed": false,
+      "licenseConcluded": "Apache-2.0",
+      "licenseDeclared": "Apache-2.0"
+    },
+    {
+      "name": "tokio",
+      "SPDXID": "SPDXRef-Package-259",
+      "versionInfo": "1.54.1",
+      "downloadLocation": "https://github.com/tokio-rs/tokio",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT",
+      "licenseDeclared": "MIT"
+    },
+    {
+      "name": "tokio-macros",
+      "SPDXID": "SPDXRef-Package-260",
+      "versionInfo": "2.7.2",
+      "downloadLocation": "https://github.com/tokio-rs/tokio",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT",
+      "licenseDeclared": "MIT"
+    },
+    {
+      "name": "tokio-rustls",
+      "SPDXID": "SPDXRef-Package-261",
+      "versionInfo": "0.26.6",
+      "downloadLocation": "https://github.com/rustls/tokio-rustls",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT OR Apache-2.0",
+      "licenseDeclared": "MIT OR Apache-2.0"
+    },
+    {
+      "name": "tower",
+      "SPDXID": "SPDXRef-Package-262",
+      "versionInfo": "0.5.3",
+      "downloadLocation": "https://github.com/tower-rs/tower",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT",
+      "licenseDeclared": "MIT"
+    },
+    {
+      "name": "tower-http",
+      "SPDXID": "SPDXRef-Package-263",
+      "versionInfo": "0.6.11",
+      "downloadLocation": "https://github.com/tower-rs/tower-http",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT",
+      "licenseDeclared": "MIT"
+    },
+    {
+      "name": "tower-layer",
+      "SPDXID": "SPDXRef-Package-264",
+      "versionInfo": "0.3.3",
+      "downloadLocation": "https://github.com/tower-rs/tower",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT",
+      "licenseDeclared": "MIT"
+    },
+    {
+      "name": "tower-service",
+      "SPDXID": "SPDXRef-Package-265",
+      "versionInfo": "0.3.3",
+      "downloadLocation": "https://github.com/tower-rs/tower",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT",
+      "licenseDeclared": "MIT"
+    },
+    {
+      "name": "tracing",
+      "SPDXID": "SPDXRef-Package-266",
+      "versionInfo": "0.1.44",
+      "downloadLocation": "https://github.com/tokio-rs/tracing",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT",
+      "licenseDeclared": "MIT"
+    },
+    {
+      "name": "tracing-attributes",
+      "SPDXID": "SPDXRef-Package-267",
+      "versionInfo": "0.1.31",
+      "downloadLocation": "https://github.com/tokio-rs/tracing",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT",
+      "licenseDeclared": "MIT"
+    },
+    {
+      "name": "tracing-core",
+      "SPDXID": "SPDXRef-Package-268",
+      "versionInfo": "0.1.36",
+      "downloadLocation": "https://github.com/tokio-rs/tracing",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT",
+      "licenseDeclared": "MIT"
+    },
+    {
+      "name": "tracing-log",
+      "SPDXID": "SPDXRef-Package-269",
+      "versionInfo": "0.2.0",
+      "downloadLocation": "https://github.com/tokio-rs/tracing",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT",
+      "licenseDeclared": "MIT"
+    },
+    {
+      "name": "tracing-subscriber",
+      "SPDXID": "SPDXRef-Package-270",
+      "versionInfo": "0.3.23",
+      "downloadLocation": "https://github.com/tokio-rs/tracing",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT",
+      "licenseDeclared": "MIT"
+    },
+    {
+      "name": "try-lock",
+      "SPDXID": "SPDXRef-Package-271",
+      "versionInfo": "0.2.5",
+      "downloadLocation": "https://github.com/seanmonstar/try-lock",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT",
+      "licenseDeclared": "MIT"
+    },
+    {
+      "name": "typenum",
+      "SPDXID": "SPDXRef-Package-272",
+      "versionInfo": "1.20.1",
+      "downloadLocation": "https://github.com/paholg/typenum",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT OR Apache-2.0",
+      "licenseDeclared": "MIT OR Apache-2.0"
+    },
+    {
+      "name": "unicode-ident",
+      "SPDXID": "SPDXRef-Package-273",
+      "versionInfo": "1.0.27",
+      "downloadLocation": "https://github.com/dtolnay/unicode-ident",
+      "filesAnalyzed": false,
+      "licenseConcluded": "(MIT OR Apache-2.0) AND Unicode-3.0",
+      "licenseDeclared": "(MIT OR Apache-2.0) AND Unicode-3.0"
+    },
+    {
+      "name": "unicode-normalization-alignments",
+      "SPDXID": "SPDXRef-Package-274",
+      "versionInfo": "0.1.12",
+      "downloadLocation": "https://github.com/n1t0/unicode-normalization",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT/Apache-2.0",
+      "licenseDeclared": "MIT/Apache-2.0"
+    },
+    {
+      "name": "unicode-segmentation",
+      "SPDXID": "SPDXRef-Package-275",
+      "versionInfo": "1.13.3",
+      "downloadLocation": "https://github.com/unicode-rs/unicode-segmentation",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT OR Apache-2.0",
+      "licenseDeclared": "MIT OR Apache-2.0"
+    },
+    {
+      "name": "unicode-width",
+      "SPDXID": "SPDXRef-Package-276",
+      "versionInfo": "0.2.2",
+      "downloadLocation": "https://github.com/unicode-rs/unicode-width",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT OR Apache-2.0",
+      "licenseDeclared": "MIT OR Apache-2.0"
+    },
+    {
+      "name": "unicode_categories",
+      "SPDXID": "SPDXRef-Package-277",
+      "versionInfo": "0.1.1",
+      "downloadLocation": "https://github.com/swgillespie/unicode-categories",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT OR Apache-2.0",
+      "licenseDeclared": "MIT OR Apache-2.0"
+    },
+    {
+      "name": "untrusted",
+      "SPDXID": "SPDXRef-Package-278",
+      "versionInfo": "0.9.0",
+      "downloadLocation": "https://github.com/briansmith/untrusted",
+      "filesAnalyzed": false,
+      "licenseConcluded": "ISC",
+      "licenseDeclared": "ISC"
+    },
+    {
+      "name": "ureq",
+      "SPDXID": "SPDXRef-Package-279",
+      "versionInfo": "3.5.2",
+      "downloadLocation": "https://github.com/algesten/ureq",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT OR Apache-2.0",
+      "licenseDeclared": "MIT OR Apache-2.0"
+    },
+    {
+      "name": "ureq-proto",
+      "SPDXID": "SPDXRef-Package-280",
+      "versionInfo": "0.7.1",
+      "downloadLocation": "https://github.com/algesten/ureq-proto",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT OR Apache-2.0",
+      "licenseDeclared": "MIT OR Apache-2.0"
+    },
+    {
+      "name": "url",
+      "SPDXID": "SPDXRef-Package-281",
+      "versionInfo": "2.5.9",
+      "downloadLocation": "https://github.com/servo/rust-url",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT OR Apache-2.0",
+      "licenseDeclared": "MIT OR Apache-2.0"
+    },
+    {
+      "name": "utf8-zero",
+      "SPDXID": "SPDXRef-Package-282",
+      "versionInfo": "0.8.1",
+      "downloadLocation": "https://github.com/algesten/utf8-zero",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT OR Apache-2.0",
+      "licenseDeclared": "MIT OR Apache-2.0"
+    },
+    {
+      "name": "utf8_iter",
+      "SPDXID": "SPDXRef-Package-283",
+      "versionInfo": "1.1.0",
+      "downloadLocation": "https://github.com/hsivonen/utf8_iter",
+      "filesAnalyzed": false,
+      "licenseConcluded": "Apache-2.0 OR MIT",
+      "licenseDeclared": "Apache-2.0 OR MIT"
+    },
+    {
+      "name": "utf8parse",
+      "SPDXID": "SPDXRef-Package-284",
+      "versionInfo": "0.2.2",
+      "downloadLocation": "https://github.com/alacritty/vte",
+      "filesAnalyzed": false,
+      "licenseConcluded": "Apache-2.0 OR MIT",
+      "licenseDeclared": "Apache-2.0 OR MIT"
+    },
+    {
+      "name": "utf_types",
+      "SPDXID": "SPDXRef-Package-285",
+      "versionInfo": "1.0.0",
+      "downloadLocation": "https://github.com/hsivonen/utf_types",
+      "filesAnalyzed": false,
+      "licenseConcluded": "Apache-2.0 OR MIT",
+      "licenseDeclared": "Apache-2.0 OR MIT"
+    },
+    {
+      "name": "uuid",
+      "SPDXID": "SPDXRef-Package-286",
+      "versionInfo": "1.29.0",
+      "downloadLocation": "https://github.com/uuid-rs/uuid",
+      "filesAnalyzed": false,
+      "licenseConcluded": "Apache-2.0 OR MIT",
+      "licenseDeclared": "Apache-2.0 OR MIT"
+    },
+    {
+      "name": "valuable",
+      "SPDXID": "SPDXRef-Package-287",
+      "versionInfo": "0.1.1",
+      "downloadLocation": "https://github.com/tokio-rs/valuable",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT",
+      "licenseDeclared": "MIT"
+    },
+    {
+      "name": "vcpkg",
+      "SPDXID": "SPDXRef-Package-288",
+      "versionInfo": "0.2.15",
+      "downloadLocation": "https://github.com/mcgoo/vcpkg-rs",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT/Apache-2.0",
+      "licenseDeclared": "MIT/Apache-2.0"
+    },
+    {
+      "name": "version_check",
+      "SPDXID": "SPDXRef-Package-289",
+      "versionInfo": "0.9.5",
+      "downloadLocation": "https://github.com/SergioBenitez/version_check",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT/Apache-2.0",
+      "licenseDeclared": "MIT/Apache-2.0"
+    },
+    {
+      "name": "want",
+      "SPDXID": "SPDXRef-Package-290",
+      "versionInfo": "0.3.2",
+      "downloadLocation": "https://github.com/seanmonstar/want",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT",
+      "licenseDeclared": "MIT"
+    },
+    {
+      "name": "wasi",
+      "SPDXID": "SPDXRef-Package-291",
+      "versionInfo": "0.11.1+wasi-snapshot-preview1",
+      "downloadLocation": "https://github.com/bytecodealliance/wasi",
+      "filesAnalyzed": false,
+      "licenseConcluded": "Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT",
+      "licenseDeclared": "Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT"
+    },
+    {
+      "name": "wasm-bindgen",
+      "SPDXID": "SPDXRef-Package-292",
+      "versionInfo": "0.2.130",
+      "downloadLocation": "https://github.com/wasm-bindgen/wasm-bindgen",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT OR Apache-2.0",
+      "licenseDeclared": "MIT OR Apache-2.0"
+    },
+    {
+      "name": "wasm-bindgen-futures",
+      "SPDXID": "SPDXRef-Package-293",
+      "versionInfo": "0.4.80",
+      "downloadLocation": "https://github.com/wasm-bindgen/wasm-bindgen/tree/master/crates/futures",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT OR Apache-2.0",
+      "licenseDeclared": "MIT OR Apache-2.0"
+    },
+    {
+      "name": "wasm-bindgen-macro",
+      "SPDXID": "SPDXRef-Package-294",
+      "versionInfo": "0.2.130",
+      "downloadLocation": "https://github.com/wasm-bindgen/wasm-bindgen/tree/master/crates/macro",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT OR Apache-2.0",
+      "licenseDeclared": "MIT OR Apache-2.0"
+    },
+    {
+      "name": "wasm-bindgen-macro-support",
+      "SPDXID": "SPDXRef-Package-295",
+      "versionInfo": "0.2.130",
+      "downloadLocation": "https://github.com/wasm-bindgen/wasm-bindgen/tree/main/crates/macro-support",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT OR Apache-2.0",
+      "licenseDeclared": "MIT OR Apache-2.0"
+    },
+    {
+      "name": "wasm-bindgen-shared",
+      "SPDXID": "SPDXRef-Package-296",
+      "versionInfo": "0.2.130",
+      "downloadLocation": "https://github.com/wasm-bindgen/wasm-bindgen/tree/master/crates/shared",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT OR Apache-2.0",
+      "licenseDeclared": "MIT OR Apache-2.0"
+    },
+    {
+      "name": "web-sys",
+      "SPDXID": "SPDXRef-Package-297",
+      "versionInfo": "0.3.107",
+      "downloadLocation": "https://github.com/wasm-bindgen/wasm-bindgen/tree/master/crates/web-sys",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT OR Apache-2.0",
+      "licenseDeclared": "MIT OR Apache-2.0"
+    },
+    {
+      "name": "web-time",
+      "SPDXID": "SPDXRef-Package-298",
+      "versionInfo": "1.1.0",
+      "downloadLocation": "https://github.com/daxpedda/web-time",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT OR Apache-2.0",
+      "licenseDeclared": "MIT OR Apache-2.0"
+    },
+    {
+      "name": "webpki-root-certs",
+      "SPDXID": "SPDXRef-Package-299",
+      "versionInfo": "1.0.12",
+      "downloadLocation": "https://github.com/rustls/webpki-roots",
+      "filesAnalyzed": false,
+      "licenseConcluded": "CDLA-Permissive-2.0",
+      "licenseDeclared": "CDLA-Permissive-2.0"
+    },
+    {
+      "name": "webpki-roots",
+      "SPDXID": "SPDXRef-Package-300",
+      "versionInfo": "1.0.10",
+      "downloadLocation": "https://github.com/rustls/webpki-roots",
+      "filesAnalyzed": false,
+      "licenseConcluded": "CDLA-Permissive-2.0",
+      "licenseDeclared": "CDLA-Permissive-2.0"
+    },
+    {
+      "name": "windows-core",
+      "SPDXID": "SPDXRef-Package-301",
+      "versionInfo": "0.62.2",
+      "downloadLocation": "https://github.com/microsoft/windows-rs",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT OR Apache-2.0",
+      "licenseDeclared": "MIT OR Apache-2.0"
+    },
+    {
+      "name": "windows-implement",
+      "SPDXID": "SPDXRef-Package-302",
+      "versionInfo": "0.60.2",
+      "downloadLocation": "https://github.com/microsoft/windows-rs",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT OR Apache-2.0",
+      "licenseDeclared": "MIT OR Apache-2.0"
+    },
+    {
+      "name": "windows-interface",
+      "SPDXID": "SPDXRef-Package-303",
+      "versionInfo": "0.59.3",
+      "downloadLocation": "https://github.com/microsoft/windows-rs",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT OR Apache-2.0",
+      "licenseDeclared": "MIT OR Apache-2.0"
+    },
+    {
+      "name": "windows-link",
+      "SPDXID": "SPDXRef-Package-304",
+      "versionInfo": "0.2.1",
+      "downloadLocation": "https://github.com/microsoft/windows-rs",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT OR Apache-2.0",
+      "licenseDeclared": "MIT OR Apache-2.0"
+    },
+    {
+      "name": "windows-result",
+      "SPDXID": "SPDXRef-Package-305",
+      "versionInfo": "0.4.1",
+      "downloadLocation": "https://github.com/microsoft/windows-rs",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT OR Apache-2.0",
+      "licenseDeclared": "MIT OR Apache-2.0"
+    },
+    {
+      "name": "windows-strings",
+      "SPDXID": "SPDXRef-Package-306",
+      "versionInfo": "0.5.1",
+      "downloadLocation": "https://github.com/microsoft/windows-rs",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT OR Apache-2.0",
+      "licenseDeclared": "MIT OR Apache-2.0"
+    },
+    {
+      "name": "windows-sys",
+      "SPDXID": "SPDXRef-Package-307",
+      "versionInfo": "0.52.0",
+      "downloadLocation": "https://github.com/microsoft/windows-rs",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT OR Apache-2.0",
+      "licenseDeclared": "MIT OR Apache-2.0"
+    },
+    {
+      "name": "windows-sys",
+      "SPDXID": "SPDXRef-Package-308",
+      "versionInfo": "0.59.0",
+      "downloadLocation": "https://github.com/microsoft/windows-rs",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT OR Apache-2.0",
+      "licenseDeclared": "MIT OR Apache-2.0"
+    },
+    {
+      "name": "windows-sys",
+      "SPDXID": "SPDXRef-Package-309",
+      "versionInfo": "0.61.2",
+      "downloadLocation": "https://github.com/microsoft/windows-rs",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT OR Apache-2.0",
+      "licenseDeclared": "MIT OR Apache-2.0"
+    },
+    {
+      "name": "windows-targets",
+      "SPDXID": "SPDXRef-Package-310",
+      "versionInfo": "0.52.6",
+      "downloadLocation": "https://github.com/microsoft/windows-rs",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT OR Apache-2.0",
+      "licenseDeclared": "MIT OR Apache-2.0"
+    },
+    {
+      "name": "windows_aarch64_gnullvm",
+      "SPDXID": "SPDXRef-Package-311",
+      "versionInfo": "0.52.6",
+      "downloadLocation": "https://github.com/microsoft/windows-rs",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT OR Apache-2.0",
+      "licenseDeclared": "MIT OR Apache-2.0"
+    },
+    {
+      "name": "windows_aarch64_msvc",
+      "SPDXID": "SPDXRef-Package-312",
+      "versionInfo": "0.52.6",
+      "downloadLocation": "https://github.com/microsoft/windows-rs",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT OR Apache-2.0",
+      "licenseDeclared": "MIT OR Apache-2.0"
+    },
+    {
+      "name": "windows_i686_gnu",
+      "SPDXID": "SPDXRef-Package-313",
+      "versionInfo": "0.52.6",
+      "downloadLocation": "https://github.com/microsoft/windows-rs",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT OR Apache-2.0",
+      "licenseDeclared": "MIT OR Apache-2.0"
+    },
+    {
+      "name": "windows_i686_gnullvm",
+      "SPDXID": "SPDXRef-Package-314",
+      "versionInfo": "0.52.6",
+      "downloadLocation": "https://github.com/microsoft/windows-rs",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT OR Apache-2.0",
+      "licenseDeclared": "MIT OR Apache-2.0"
+    },
+    {
+      "name": "windows_i686_msvc",
+      "SPDXID": "SPDXRef-Package-315",
+      "versionInfo": "0.52.6",
+      "downloadLocation": "https://github.com/microsoft/windows-rs",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT OR Apache-2.0",
+      "licenseDeclared": "MIT OR Apache-2.0"
+    },
+    {
+      "name": "windows_x86_64_gnu",
+      "SPDXID": "SPDXRef-Package-316",
+      "versionInfo": "0.52.6",
+      "downloadLocation": "https://github.com/microsoft/windows-rs",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT OR Apache-2.0",
+      "licenseDeclared": "MIT OR Apache-2.0"
+    },
+    {
+      "name": "windows_x86_64_gnullvm",
+      "SPDXID": "SPDXRef-Package-317",
+      "versionInfo": "0.52.6",
+      "downloadLocation": "https://github.com/microsoft/windows-rs",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT OR Apache-2.0",
+      "licenseDeclared": "MIT OR Apache-2.0"
+    },
+    {
+      "name": "windows_x86_64_msvc",
+      "SPDXID": "SPDXRef-Package-318",
+      "versionInfo": "0.52.6",
+      "downloadLocation": "https://github.com/microsoft/windows-rs",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT OR Apache-2.0",
+      "licenseDeclared": "MIT OR Apache-2.0"
+    },
+    {
+      "name": "writeable",
+      "SPDXID": "SPDXRef-Package-319",
+      "versionInfo": "0.6.4",
+      "downloadLocation": "https://github.com/unicode-org/icu4x",
+      "filesAnalyzed": false,
+      "licenseConcluded": "Unicode-3.0",
+      "licenseDeclared": "Unicode-3.0"
+    },
+    {
+      "name": "xattr",
+      "SPDXID": "SPDXRef-Package-320",
+      "versionInfo": "1.7.0",
+      "downloadLocation": "https://github.com/Stebalien/xattr",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT OR Apache-2.0",
+      "licenseDeclared": "MIT OR Apache-2.0"
+    },
+    {
+      "name": "yoke",
+      "SPDXID": "SPDXRef-Package-321",
+      "versionInfo": "0.8.4",
+      "downloadLocation": "https://github.com/unicode-org/icu4x",
+      "filesAnalyzed": false,
+      "licenseConcluded": "Unicode-3.0",
+      "licenseDeclared": "Unicode-3.0"
+    },
+    {
+      "name": "yoke-derive",
+      "SPDXID": "SPDXRef-Package-322",
+      "versionInfo": "0.8.4",
+      "downloadLocation": "https://github.com/unicode-org/icu4x",
+      "filesAnalyzed": false,
+      "licenseConcluded": "Unicode-3.0",
+      "licenseDeclared": "Unicode-3.0"
+    },
+    {
+      "name": "zerocopy",
+      "SPDXID": "SPDXRef-Package-323",
+      "versionInfo": "0.8.63",
+      "downloadLocation": "https://github.com/google/zerocopy",
+      "filesAnalyzed": false,
+      "licenseConcluded": "BSD-2-Clause OR Apache-2.0 OR MIT",
+      "licenseDeclared": "BSD-2-Clause OR Apache-2.0 OR MIT"
+    },
+    {
+      "name": "zerocopy-derive",
+      "SPDXID": "SPDXRef-Package-324",
+      "versionInfo": "0.8.63",
+      "downloadLocation": "https://github.com/google/zerocopy",
+      "filesAnalyzed": false,
+      "licenseConcluded": "BSD-2-Clause OR Apache-2.0 OR MIT",
+      "licenseDeclared": "BSD-2-Clause OR Apache-2.0 OR MIT"
+    },
+    {
+      "name": "zerofrom",
+      "SPDXID": "SPDXRef-Package-325",
+      "versionInfo": "0.1.8",
+      "downloadLocation": "https://github.com/unicode-org/icu4x",
+      "filesAnalyzed": false,
+      "licenseConcluded": "Unicode-3.0",
+      "licenseDeclared": "Unicode-3.0"
+    },
+    {
+      "name": "zerofrom-derive",
+      "SPDXID": "SPDXRef-Package-326",
+      "versionInfo": "0.1.8",
+      "downloadLocation": "https://github.com/unicode-org/icu4x",
+      "filesAnalyzed": false,
+      "licenseConcluded": "Unicode-3.0",
+      "licenseDeclared": "Unicode-3.0"
+    },
+    {
+      "name": "zeroize",
+      "SPDXID": "SPDXRef-Package-327",
+      "versionInfo": "1.9.1",
+      "downloadLocation": "https://github.com/RustCrypto/utils",
+      "filesAnalyzed": false,
+      "licenseConcluded": "Apache-2.0 OR MIT",
+      "licenseDeclared": "Apache-2.0 OR MIT"
+    },
+    {
+      "name": "zerotrie",
+      "SPDXID": "SPDXRef-Package-328",
+      "versionInfo": "0.2.5",
+      "downloadLocation": "https://github.com/unicode-org/icu4x",
+      "filesAnalyzed": false,
+      "licenseConcluded": "Unicode-3.0",
+      "licenseDeclared": "Unicode-3.0"
+    },
+    {
+      "name": "zerovec",
+      "SPDXID": "SPDXRef-Package-329",
+      "versionInfo": "0.11.9",
+      "downloadLocation": "https://github.com/unicode-org/icu4x",
+      "filesAnalyzed": false,
+      "licenseConcluded": "Unicode-3.0",
+      "licenseDeclared": "Unicode-3.0"
+    },
+    {
+      "name": "zerovec-derive",
+      "SPDXID": "SPDXRef-Package-330",
+      "versionInfo": "0.11.7",
+      "downloadLocation": "https://github.com/unicode-org/icu4x",
+      "filesAnalyzed": false,
+      "licenseConcluded": "Unicode-3.0",
+      "licenseDeclared": "Unicode-3.0"
+    },
+    {
+      "name": "zlib-rs",
+      "SPDXID": "SPDXRef-Package-331",
+      "versionInfo": "0.6.8",
+      "downloadLocation": "https://github.com/trifectatechfoundation/zlib-rs",
+      "filesAnalyzed": false,
+      "licenseConcluded": "Zlib",
+      "licenseDeclared": "Zlib"
+    },
+    {
+      "name": "zmij",
+      "SPDXID": "SPDXRef-Package-332",
+      "versionInfo": "1.0.23",
+      "downloadLocation": "https://github.com/dtolnay/zmij",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT",
+      "licenseDeclared": "MIT"
+    },
+    {
+      "name": "zune-core",
+      "SPDXID": "SPDXRef-Package-333",
+      "versionInfo": "0.5.3",
+      "downloadLocation": "https://github.com/etemesi254/zune-image",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT OR Apache-2.0 OR Zlib",
+      "licenseDeclared": "MIT OR Apache-2.0 OR Zlib"
+    },
+    {
+      "name": "zune-jpeg",
+      "SPDXID": "SPDXRef-Package-334",
+      "versionInfo": "0.5.15",
+      "downloadLocation": "https://github.com/etemesi254/zune-image/tree/dev/crates/zune-jpeg",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT OR Apache-2.0 OR Zlib",
+      "licenseDeclared": "MIT OR Apache-2.0 OR Zlib"
+    }
+  ]
+}

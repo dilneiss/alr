@@ -1,0 +1,6150 @@
+{
+  "schema": 1,
+  "development_only": true,
+  "formal_qualification": false,
+  "promotion_eligible": false,
+  "source_snapshot": "39110626f7bbd8a7f4996365912ffdbea6fcf9194fc0beec2ffcc654636e39c2",
+  "protocol": {
+    "schema": 1,
+    "source_snapshot": "39110626f7bbd8a7f4996365912ffdbea6fcf9194fc0beec2ffcc654636e39c2",
+    "residual": 0.25,
+    "clip": 3.0,
+    "formula": "z(contextual)+0.25*clip(z(translation),-3,3)",
+    "criterion": "no per-view regression and >=1pp macro improvement over direct E5",
+    "reused_development_selection": true,
+    "inputs": {
+      "D:\\herd\\alr\\target\\c151-translation-binary\\translation.alrlt": "390e3aaa4df285dc912bf52396a0dc074a8a21308da0d22855a6e1a98361987d",
+      "D:\\herd\\alr\\data\\audit\\v9\\v9.9.3\\contextual-anchors-c134.json": "c9830d3622de263a7299f8b2c0f559c3918c67a4c2c8da27b9ce690aa57df65b",
+      "D:\\herd\\alr\\data\\audit\\v9\\v9.9.3\\translation-c150.json": "f5bc33b034032780115096c0318c7d1870e2cdee63c8e24c6869945c397edd78",
+      "D:\\herd\\alr\\target\\c133-inner-split\\manifest.json": "a43cae81003d596986b8ec2e239c550cb3731779ea8d62d38ca84bd25073e8a3",
+      "D:\\herd\\alr\\target\\c133-inner-split\\inner-fit.json": "fcb46112b73aea63a88fcae434eb60e1d7d0d322c3308f91ff8b76944f05ca17",
+      "D:\\herd\\alr\\target\\c133-inner-split\\inner-selection.json": "f845a773add9d7be7a76985d2de625bb9fed0f7b1598c04b6abd9dbc4a15668f",
+      "D:\\herd\\alr\\target\\c100-token-interaction\\train-inventory.json": "6a5a080ad1985eaaf78e0a6e11df4f354dcf215df7ea4a28c103c665cfb9092d",
+      "D:\\herd\\alr\\data\\eval\\v9\\natural_splits.json": "238e6d8f4bc9cc93b16ded789224a7d6f1f5f66341e8bc7ccc266157a5c61c9c",
+      "D:\\herd\\alr\\data\\eval\\v9\\banking77_descriptions.json": "c029dcb6d84ac9575840cdca6b2ec188488ff9f2726644ac47bf13d8284b6339",
+      "D:\\herd\\alr\\data\\eval\\v9\\clinc150_descriptions.json": "e59fbce91fa10c6760fc3abdfb48f8296ede8308bdc3c79a6c5598f6a08f8df8",
+      "D:\\herd\\alr\\data\\datasets\\dev_export\\banking77\\train.jsonl": "69709bd38d70dc435c9972ce233a093b7b6b35fb23505a60ea00a86f9468b036",
+      "D:\\herd\\alr\\data\\datasets\\dev_export\\clinc150\\train.jsonl": "1849b421571fbc7e3545301cbfb4aa2980245470ab9b56ffd3509f35724123d8",
+      "D:\\herd\\alr\\models\\semantic\\e5-small-int8\\manifest.json": "e6eea450142ad3fd97583f9e67f131e3372de960a2e2c4f3c6a2d72e3cf70e0e",
+      "D:\\herd\\alr\\models\\semantic\\e5-small-int8\\model.onnx": "8da4c9ba0ad59f58e8566839425d7fd6339d31414d0ce5cba2d7d0afb75dd8b6",
+      "D:\\herd\\alr\\models\\semantic\\e5-small-int8\\tokenizer.json": "0b44a9d7b51c3c62626640cda0e2c2f70fdacdc25bbbd68038369d14ebdf4c39",
+      "D:\\herd\\alr\\models\\semantic\\e5-small-int8\\config.json": "bbb7c1333fc4b3e27fbc9cd5d2070aabcc1d4dfb99917c3633e772f97545a6b6",
+      "D:\\herd\\alr\\models\\semantic\\e5-small-int8\\tokenizer_config.json": "a1d6bc8734a6f635dc158508bef000f8e2e5a759c7d92f984b2c86e5ff53425b",
+      "D:\\herd\\alr\\models\\semantic\\e5-small-int8\\special_tokens_map.json": "d05497f1da52c5e09554c0cd874037a083e1dc1b9cfd48034d1c717f1afc07a7",
+      "D:\\herd\\alr\\scripts\\v9_9_3_contextual_translation_c153.py": "53688815d91ec80e96dab72cec83a9b9e01fd313ae6b1678da7b30961057afb3",
+      "D:\\herd\\alr\\scripts\\v9_9_3_translation_c150.py": "e2cb7aa55304132abaec2ec561d1ed0b7ecc5c8535d1639c5e5c8412ec52c6f6",
+      "D:\\herd\\alr\\scripts\\v9_9_3_translation_binary_c151.py": "25e6f8f4077ebf96a79ab18edd4cfcf2ab00737c48be3a84e73e633b285146d9",
+      "D:\\herd\\alr\\scripts\\v9_9_3_contextual_anchors_c134.py": "a6b2d6905d784fb9bba20d2cc04771894162bcd219a0919b525864a03491069b",
+      "D:\\herd\\alr\\scripts\\v9_9_3_contextual_screen_c132.py": "e69a0ce60bcc57b14162849446e018e92bd806f6f05b72c78f3810e0a58aa5cf",
+      "D:\\herd\\alr\\scripts\\v9_9_3_inner_split_c133.py": "326f6d1b0df6e46ff96e99b4abffa280dd6a6a78a48a65b4b203d3e24f082610",
+      "D:\\herd\\alr\\scripts\\v9_9_3_contrastive_surfaces_c131.py": "fd9c16d734b2e4a7219466084925d811e61393e42c5154687d451b3b4975517c",
+      "D:\\herd\\alr\\scripts\\v9_9_3_lexical_anchor_c97.py": "93f2d86577641df990b3a0b050a4e166f9c4dfbadcb8662348c32654a74edee1",
+      "D:\\herd\\alr\\scripts\\v9_9_3_build_evidence.py": "647616dd8a78366ef4c9f3e5c3b48255c44468c9195d14923a3a9bccf143c66d"
+    }
+  },
+  "selection_lock_sha256": "07de04ac45b7354a468564b690698c09c858fa076d17db89bcb39487eedcbc2a",
+  "metrics": {
+    "banking77:primary": {
+      "total": 144,
+      "direct": 85,
+      "translation": 56,
+      "fusion": 91,
+      "rescued": 9,
+      "regressed": 3
+    },
+    "banking77:paraphrase": {
+      "total": 144,
+      "direct": 83,
+      "translation": 61,
+      "fusion": 85,
+      "rescued": 8,
+      "regressed": 6
+    },
+    "clinc150:primary": {
+      "total": 288,
+      "direct": 239,
+      "translation": 120,
+      "fusion": 246,
+      "rescued": 10,
+      "regressed": 3
+    },
+    "clinc150:paraphrase": {
+      "total": 288,
+      "direct": 205,
+      "translation": 115,
+      "fusion": 214,
+      "rescued": 14,
+      "regressed": 5
+    }
+  },
+  "observations": {
+    "banking77:primary": [
+      {
+        "id": "b77_tr_08658",
+        "gold": 0,
+        "direct": 5,
+        "translation": 5,
+        "fusion": 5
+      },
+      {
+        "id": "b77_tr_08700",
+        "gold": 0,
+        "direct": 5,
+        "translation": 0,
+        "fusion": 5
+      },
+      {
+        "id": "b77_tr_08744",
+        "gold": 0,
+        "direct": 0,
+        "translation": 0,
+        "fusion": 0
+      },
+      {
+        "id": "b77_tr_08782",
+        "gold": 0,
+        "direct": 5,
+        "translation": 5,
+        "fusion": 5
+      },
+      {
+        "id": "b77_tr_08736",
+        "gold": 0,
+        "direct": 5,
+        "translation": 5,
+        "fusion": 5
+      },
+      {
+        "id": "b77_tr_08661",
+        "gold": 0,
+        "direct": 4,
+        "translation": 5,
+        "fusion": 1
+      },
+      {
+        "id": "b77_tr_08727",
+        "gold": 0,
+        "direct": 5,
+        "translation": 5,
+        "fusion": 5
+      },
+      {
+        "id": "b77_tr_08690",
+        "gold": 0,
+        "direct": 4,
+        "translation": 5,
+        "fusion": 4
+      },
+      {
+        "id": "b77_tr_08669",
+        "gold": 0,
+        "direct": 4,
+        "translation": 5,
+        "fusion": 4
+      },
+      {
+        "id": "b77_tr_08684",
+        "gold": 0,
+        "direct": 5,
+        "translation": 5,
+        "fusion": 5
+      },
+      {
+        "id": "b77_tr_08622",
+        "gold": 0,
+        "direct": 5,
+        "translation": 5,
+        "fusion": 5
+      },
+      {
+        "id": "b77_tr_08650",
+        "gold": 0,
+        "direct": 5,
+        "translation": 5,
+        "fusion": 5
+      },
+      {
+        "id": "b77_tr_08628",
+        "gold": 0,
+        "direct": 5,
+        "translation": 0,
+        "fusion": 5
+      },
+      {
+        "id": "b77_tr_08627",
+        "gold": 0,
+        "direct": 1,
+        "translation": 5,
+        "fusion": 0
+      },
+      {
+        "id": "b77_tr_08760",
+        "gold": 0,
+        "direct": 5,
+        "translation": 5,
+        "fusion": 5
+      },
+      {
+        "id": "b77_tr_08702",
+        "gold": 0,
+        "direct": 5,
+        "translation": 5,
+        "fusion": 5
+      },
+      {
+        "id": "b77_tr_01421",
+        "gold": 1,
+        "direct": 1,
+        "translation": 1,
+        "fusion": 1
+      },
+      {
+        "id": "b77_tr_01436",
+        "gold": 1,
+        "direct": 1,
+        "translation": 5,
+        "fusion": 1
+      },
+      {
+        "id": "b77_tr_01396",
+        "gold": 1,
+        "direct": 1,
+        "translation": 2,
+        "fusion": 1
+      },
+      {
+        "id": "b77_tr_01373",
+        "gold": 1,
+        "direct": 1,
+        "translation": 7,
+        "fusion": 1
+      },
+      {
+        "id": "b77_tr_01466",
+        "gold": 1,
+        "direct": 1,
+        "translation": 1,
+        "fusion": 1
+      },
+      {
+        "id": "b77_tr_01411",
+        "gold": 1,
+        "direct": 1,
+        "translation": 2,
+        "fusion": 1
+      },
+      {
+        "id": "b77_tr_01418",
+        "gold": 1,
+        "direct": 8,
+        "translation": 8,
+        "fusion": 8
+      },
+      {
+        "id": "b77_tr_01450",
+        "gold": 1,
+        "direct": 1,
+        "translation": 1,
+        "fusion": 1
+      },
+      {
+        "id": "b77_tr_01361",
+        "gold": 1,
+        "direct": 1,
+        "translation": 1,
+        "fusion": 1
+      },
+      {
+        "id": "b77_tr_01463",
+        "gold": 1,
+        "direct": 1,
+        "translation": 4,
+        "fusion": 1
+      },
+      {
+        "id": "b77_tr_01379",
+        "gold": 1,
+        "direct": 1,
+        "translation": 8,
+        "fusion": 1
+      },
+      {
+        "id": "b77_tr_01412",
+        "gold": 1,
+        "direct": 1,
+        "translation": 2,
+        "fusion": 1
+      },
+      {
+        "id": "b77_tr_01444",
+        "gold": 1,
+        "direct": 1,
+        "translation": 6,
+        "fusion": 1
+      },
+      {
+        "id": "b77_tr_01404",
+        "gold": 1,
+        "direct": 1,
+        "translation": 7,
+        "fusion": 1
+      },
+      {
+        "id": "b77_tr_01467",
+        "gold": 1,
+        "direct": 1,
+        "translation": 1,
+        "fusion": 1
+      },
+      {
+        "id": "b77_tr_01451",
+        "gold": 1,
+        "direct": 4,
+        "translation": 2,
+        "fusion": 2
+      },
+      {
+        "id": "b77_tr_04008",
+        "gold": 2,
+        "direct": 7,
+        "translation": 2,
+        "fusion": 7
+      },
+      {
+        "id": "b77_tr_04065",
+        "gold": 2,
+        "direct": 7,
+        "translation": 2,
+        "fusion": 2
+      },
+      {
+        "id": "b77_tr_04058",
+        "gold": 2,
+        "direct": 7,
+        "translation": 0,
+        "fusion": 7
+      },
+      {
+        "id": "b77_tr_04077",
+        "gold": 2,
+        "direct": 1,
+        "translation": 1,
+        "fusion": 1
+      },
+      {
+        "id": "b77_tr_04050",
+        "gold": 2,
+        "direct": 7,
+        "translation": 4,
+        "fusion": 7
+      },
+      {
+        "id": "b77_tr_04031",
+        "gold": 2,
+        "direct": 7,
+        "translation": 3,
+        "fusion": 7
+      },
+      {
+        "id": "b77_tr_04057",
+        "gold": 2,
+        "direct": 3,
+        "translation": 5,
+        "fusion": 7
+      },
+      {
+        "id": "b77_tr_04082",
+        "gold": 2,
+        "direct": 6,
+        "translation": 2,
+        "fusion": 6
+      },
+      {
+        "id": "b77_tr_04034",
+        "gold": 2,
+        "direct": 5,
+        "translation": 4,
+        "fusion": 5
+      },
+      {
+        "id": "b77_tr_04070",
+        "gold": 2,
+        "direct": 3,
+        "translation": 4,
+        "fusion": 3
+      },
+      {
+        "id": "b77_tr_04022",
+        "gold": 2,
+        "direct": 7,
+        "translation": 0,
+        "fusion": 7
+      },
+      {
+        "id": "b77_tr_04084",
+        "gold": 2,
+        "direct": 7,
+        "translation": 2,
+        "fusion": 7
+      },
+      {
+        "id": "b77_tr_04099",
+        "gold": 2,
+        "direct": 3,
+        "translation": 2,
+        "fusion": 2
+      },
+      {
+        "id": "b77_tr_04075",
+        "gold": 2,
+        "direct": 5,
+        "translation": 0,
+        "fusion": 5
+      },
+      {
+        "id": "b77_tr_04025",
+        "gold": 2,
+        "direct": 7,
+        "translation": 2,
+        "fusion": 7
+      },
+      {
+        "id": "b77_tr_04012",
+        "gold": 2,
+        "direct": 7,
+        "translation": 2,
+        "fusion": 7
+      },
+      {
+        "id": "b77_tr_07875",
+        "gold": 3,
+        "direct": 2,
+        "translation": 7,
+        "fusion": 3
+      },
+      {
+        "id": "b77_tr_07811",
+        "gold": 3,
+        "direct": 3,
+        "translation": 3,
+        "fusion": 3
+      },
+      {
+        "id": "b77_tr_07832",
+        "gold": 3,
+        "direct": 4,
+        "translation": 2,
+        "fusion": 4
+      },
+      {
+        "id": "b77_tr_07890",
+        "gold": 3,
+        "direct": 3,
+        "translation": 4,
+        "fusion": 3
+      },
+      {
+        "id": "b77_tr_07833",
+        "gold": 3,
+        "direct": 4,
+        "translation": 7,
+        "fusion": 4
+      },
+      {
+        "id": "b77_tr_07844",
+        "gold": 3,
+        "direct": 4,
+        "translation": 2,
+        "fusion": 3
+      },
+      {
+        "id": "b77_tr_07924",
+        "gold": 3,
+        "direct": 3,
+        "translation": 2,
+        "fusion": 3
+      },
+      {
+        "id": "b77_tr_07852",
+        "gold": 3,
+        "direct": 3,
+        "translation": 3,
+        "fusion": 3
+      },
+      {
+        "id": "b77_tr_07857",
+        "gold": 3,
+        "direct": 3,
+        "translation": 3,
+        "fusion": 3
+      },
+      {
+        "id": "b77_tr_07929",
+        "gold": 3,
+        "direct": 3,
+        "translation": 2,
+        "fusion": 3
+      },
+      {
+        "id": "b77_tr_07816",
+        "gold": 3,
+        "direct": 3,
+        "translation": 3,
+        "fusion": 3
+      },
+      {
+        "id": "b77_tr_07847",
+        "gold": 3,
+        "direct": 7,
+        "translation": 4,
+        "fusion": 2
+      },
+      {
+        "id": "b77_tr_07899",
+        "gold": 3,
+        "direct": 3,
+        "translation": 3,
+        "fusion": 3
+      },
+      {
+        "id": "b77_tr_07870",
+        "gold": 3,
+        "direct": 4,
+        "translation": 3,
+        "fusion": 3
+      },
+      {
+        "id": "b77_tr_07928",
+        "gold": 3,
+        "direct": 3,
+        "translation": 3,
+        "fusion": 3
+      },
+      {
+        "id": "b77_tr_07825",
+        "gold": 3,
+        "direct": 4,
+        "translation": 3,
+        "fusion": 3
+      },
+      {
+        "id": "b77_tr_09175",
+        "gold": 4,
+        "direct": 7,
+        "translation": 7,
+        "fusion": 7
+      },
+      {
+        "id": "b77_tr_09136",
+        "gold": 4,
+        "direct": 4,
+        "translation": 4,
+        "fusion": 4
+      },
+      {
+        "id": "b77_tr_09068",
+        "gold": 4,
+        "direct": 7,
+        "translation": 4,
+        "fusion": 7
+      },
+      {
+        "id": "b77_tr_09173",
+        "gold": 4,
+        "direct": 4,
+        "translation": 4,
+        "fusion": 4
+      },
+      {
+        "id": "b77_tr_09124",
+        "gold": 4,
+        "direct": 8,
+        "translation": 0,
+        "fusion": 4
+      },
+      {
+        "id": "b77_tr_09140",
+        "gold": 4,
+        "direct": 7,
+        "translation": 7,
+        "fusion": 7
+      },
+      {
+        "id": "b77_tr_09106",
+        "gold": 4,
+        "direct": 7,
+        "translation": 7,
+        "fusion": 7
+      },
+      {
+        "id": "b77_tr_09103",
+        "gold": 4,
+        "direct": 4,
+        "translation": 7,
+        "fusion": 4
+      },
+      {
+        "id": "b77_tr_09123",
+        "gold": 4,
+        "direct": 7,
+        "translation": 4,
+        "fusion": 7
+      },
+      {
+        "id": "b77_tr_09130",
+        "gold": 4,
+        "direct": 4,
+        "translation": 4,
+        "fusion": 4
+      },
+      {
+        "id": "b77_tr_09168",
+        "gold": 4,
+        "direct": 4,
+        "translation": 4,
+        "fusion": 4
+      },
+      {
+        "id": "b77_tr_09071",
+        "gold": 4,
+        "direct": 4,
+        "translation": 1,
+        "fusion": 4
+      },
+      {
+        "id": "b77_tr_09081",
+        "gold": 4,
+        "direct": 4,
+        "translation": 1,
+        "fusion": 4
+      },
+      {
+        "id": "b77_tr_09077",
+        "gold": 4,
+        "direct": 7,
+        "translation": 7,
+        "fusion": 7
+      },
+      {
+        "id": "b77_tr_09091",
+        "gold": 4,
+        "direct": 4,
+        "translation": 1,
+        "fusion": 4
+      },
+      {
+        "id": "b77_tr_09116",
+        "gold": 4,
+        "direct": 4,
+        "translation": 7,
+        "fusion": 4
+      },
+      {
+        "id": "b77_tr_02716",
+        "gold": 5,
+        "direct": 5,
+        "translation": 1,
+        "fusion": 5
+      },
+      {
+        "id": "b77_tr_02707",
+        "gold": 5,
+        "direct": 5,
+        "translation": 5,
+        "fusion": 5
+      },
+      {
+        "id": "b77_tr_02725",
+        "gold": 5,
+        "direct": 5,
+        "translation": 5,
+        "fusion": 5
+      },
+      {
+        "id": "b77_tr_02759",
+        "gold": 5,
+        "direct": 5,
+        "translation": 0,
+        "fusion": 5
+      },
+      {
+        "id": "b77_tr_02807",
+        "gold": 5,
+        "direct": 5,
+        "translation": 5,
+        "fusion": 5
+      },
+      {
+        "id": "b77_tr_02748",
+        "gold": 5,
+        "direct": 5,
+        "translation": 1,
+        "fusion": 5
+      },
+      {
+        "id": "b77_tr_02819",
+        "gold": 5,
+        "direct": 5,
+        "translation": 0,
+        "fusion": 5
+      },
+      {
+        "id": "b77_tr_02745",
+        "gold": 5,
+        "direct": 5,
+        "translation": 5,
+        "fusion": 5
+      },
+      {
+        "id": "b77_tr_02777",
+        "gold": 5,
+        "direct": 5,
+        "translation": 5,
+        "fusion": 5
+      },
+      {
+        "id": "b77_tr_02864",
+        "gold": 5,
+        "direct": 5,
+        "translation": 5,
+        "fusion": 5
+      },
+      {
+        "id": "b77_tr_02775",
+        "gold": 5,
+        "direct": 5,
+        "translation": 0,
+        "fusion": 5
+      },
+      {
+        "id": "b77_tr_02755",
+        "gold": 5,
+        "direct": 5,
+        "translation": 5,
+        "fusion": 5
+      },
+      {
+        "id": "b77_tr_02698",
+        "gold": 5,
+        "direct": 5,
+        "translation": 5,
+        "fusion": 5
+      },
+      {
+        "id": "b77_tr_02735",
+        "gold": 5,
+        "direct": 4,
+        "translation": 0,
+        "fusion": 5
+      },
+      {
+        "id": "b77_tr_02706",
+        "gold": 5,
+        "direct": 5,
+        "translation": 0,
+        "fusion": 5
+      },
+      {
+        "id": "b77_tr_02852",
+        "gold": 5,
+        "direct": 5,
+        "translation": 5,
+        "fusion": 5
+      },
+      {
+        "id": "b77_tr_03984",
+        "gold": 6,
+        "direct": 6,
+        "translation": 6,
+        "fusion": 6
+      },
+      {
+        "id": "b77_tr_03898",
+        "gold": 6,
+        "direct": 6,
+        "translation": 6,
+        "fusion": 6
+      },
+      {
+        "id": "b77_tr_03899",
+        "gold": 6,
+        "direct": 6,
+        "translation": 6,
+        "fusion": 6
+      },
+      {
+        "id": "b77_tr_03895",
+        "gold": 6,
+        "direct": 6,
+        "translation": 8,
+        "fusion": 6
+      },
+      {
+        "id": "b77_tr_03966",
+        "gold": 6,
+        "direct": 6,
+        "translation": 6,
+        "fusion": 6
+      },
+      {
+        "id": "b77_tr_03922",
+        "gold": 6,
+        "direct": 6,
+        "translation": 5,
+        "fusion": 6
+      },
+      {
+        "id": "b77_tr_03932",
+        "gold": 6,
+        "direct": 6,
+        "translation": 8,
+        "fusion": 6
+      },
+      {
+        "id": "b77_tr_03962",
+        "gold": 6,
+        "direct": 6,
+        "translation": 8,
+        "fusion": 6
+      },
+      {
+        "id": "b77_tr_03955",
+        "gold": 6,
+        "direct": 6,
+        "translation": 6,
+        "fusion": 6
+      },
+      {
+        "id": "b77_tr_03902",
+        "gold": 6,
+        "direct": 6,
+        "translation": 6,
+        "fusion": 6
+      },
+      {
+        "id": "b77_tr_03942",
+        "gold": 6,
+        "direct": 6,
+        "translation": 6,
+        "fusion": 6
+      },
+      {
+        "id": "b77_tr_03961",
+        "gold": 6,
+        "direct": 6,
+        "translation": 6,
+        "fusion": 6
+      },
+      {
+        "id": "b77_tr_03930",
+        "gold": 6,
+        "direct": 6,
+        "translation": 8,
+        "fusion": 6
+      },
+      {
+        "id": "b77_tr_03960",
+        "gold": 6,
+        "direct": 6,
+        "translation": 5,
+        "fusion": 6
+      },
+      {
+        "id": "b77_tr_03975",
+        "gold": 6,
+        "direct": 6,
+        "translation": 8,
+        "fusion": 6
+      },
+      {
+        "id": "b77_tr_03910",
+        "gold": 6,
+        "direct": 6,
+        "translation": 6,
+        "fusion": 6
+      },
+      {
+        "id": "b77_tr_04160",
+        "gold": 7,
+        "direct": 7,
+        "translation": 3,
+        "fusion": 7
+      },
+      {
+        "id": "b77_tr_04129",
+        "gold": 7,
+        "direct": 7,
+        "translation": 7,
+        "fusion": 7
+      },
+      {
+        "id": "b77_tr_04200",
+        "gold": 7,
+        "direct": 7,
+        "translation": 1,
+        "fusion": 7
+      },
+      {
+        "id": "b77_tr_04141",
+        "gold": 7,
+        "direct": 7,
+        "translation": 2,
+        "fusion": 7
+      },
+      {
+        "id": "b77_tr_04136",
+        "gold": 7,
+        "direct": 7,
+        "translation": 2,
+        "fusion": 7
+      },
+      {
+        "id": "b77_tr_04184",
+        "gold": 7,
+        "direct": 7,
+        "translation": 2,
+        "fusion": 7
+      },
+      {
+        "id": "b77_tr_04171",
+        "gold": 7,
+        "direct": 7,
+        "translation": 7,
+        "fusion": 7
+      },
+      {
+        "id": "b77_tr_04145",
+        "gold": 7,
+        "direct": 7,
+        "translation": 3,
+        "fusion": 7
+      },
+      {
+        "id": "b77_tr_04161",
+        "gold": 7,
+        "direct": 2,
+        "translation": 2,
+        "fusion": 2
+      },
+      {
+        "id": "b77_tr_04211",
+        "gold": 7,
+        "direct": 7,
+        "translation": 7,
+        "fusion": 7
+      },
+      {
+        "id": "b77_tr_04194",
+        "gold": 7,
+        "direct": 7,
+        "translation": 2,
+        "fusion": 7
+      },
+      {
+        "id": "b77_tr_04181",
+        "gold": 7,
+        "direct": 7,
+        "translation": 8,
+        "fusion": 7
+      },
+      {
+        "id": "b77_tr_04180",
+        "gold": 7,
+        "direct": 7,
+        "translation": 2,
+        "fusion": 2
+      },
+      {
+        "id": "b77_tr_04155",
+        "gold": 7,
+        "direct": 7,
+        "translation": 7,
+        "fusion": 7
+      },
+      {
+        "id": "b77_tr_04192",
+        "gold": 7,
+        "direct": 7,
+        "translation": 8,
+        "fusion": 7
+      },
+      {
+        "id": "b77_tr_04204",
+        "gold": 7,
+        "direct": 7,
+        "translation": 2,
+        "fusion": 2
+      },
+      {
+        "id": "b77_tr_03857",
+        "gold": 8,
+        "direct": 6,
+        "translation": 6,
+        "fusion": 6
+      },
+      {
+        "id": "b77_tr_03862",
+        "gold": 8,
+        "direct": 4,
+        "translation": 1,
+        "fusion": 7
+      },
+      {
+        "id": "b77_tr_03891",
+        "gold": 8,
+        "direct": 6,
+        "translation": 6,
+        "fusion": 6
+      },
+      {
+        "id": "b77_tr_03848",
+        "gold": 8,
+        "direct": 8,
+        "translation": 8,
+        "fusion": 8
+      },
+      {
+        "id": "b77_tr_03811",
+        "gold": 8,
+        "direct": 8,
+        "translation": 6,
+        "fusion": 8
+      },
+      {
+        "id": "b77_tr_03775",
+        "gold": 8,
+        "direct": 4,
+        "translation": 8,
+        "fusion": 4
+      },
+      {
+        "id": "b77_tr_03785",
+        "gold": 8,
+        "direct": 8,
+        "translation": 6,
+        "fusion": 8
+      },
+      {
+        "id": "b77_tr_03825",
+        "gold": 8,
+        "direct": 4,
+        "translation": 8,
+        "fusion": 4
+      },
+      {
+        "id": "b77_tr_03868",
+        "gold": 8,
+        "direct": 6,
+        "translation": 6,
+        "fusion": 6
+      },
+      {
+        "id": "b77_tr_03790",
+        "gold": 8,
+        "direct": 8,
+        "translation": 6,
+        "fusion": 6
+      },
+      {
+        "id": "b77_tr_03824",
+        "gold": 8,
+        "direct": 6,
+        "translation": 6,
+        "fusion": 6
+      },
+      {
+        "id": "b77_tr_03830",
+        "gold": 8,
+        "direct": 6,
+        "translation": 6,
+        "fusion": 6
+      },
+      {
+        "id": "b77_tr_03796",
+        "gold": 8,
+        "direct": 6,
+        "translation": 6,
+        "fusion": 6
+      },
+      {
+        "id": "b77_tr_03805",
+        "gold": 8,
+        "direct": 6,
+        "translation": 0,
+        "fusion": 6
+      },
+      {
+        "id": "b77_tr_03835",
+        "gold": 8,
+        "direct": 8,
+        "translation": 8,
+        "fusion": 8
+      },
+      {
+        "id": "b77_tr_03800",
+        "gold": 8,
+        "direct": 8,
+        "translation": 8,
+        "fusion": 8
+      }
+    ],
+    "banking77:paraphrase": [
+      {
+        "id": "b77_tr_08658",
+        "gold": 0,
+        "direct": 7,
+        "translation": 0,
+        "fusion": 7
+      },
+      {
+        "id": "b77_tr_08700",
+        "gold": 0,
+        "direct": 5,
+        "translation": 5,
+        "fusion": 5
+      },
+      {
+        "id": "b77_tr_08744",
+        "gold": 0,
+        "direct": 4,
+        "translation": 1,
+        "fusion": 4
+      },
+      {
+        "id": "b77_tr_08782",
+        "gold": 0,
+        "direct": 4,
+        "translation": 0,
+        "fusion": 4
+      },
+      {
+        "id": "b77_tr_08736",
+        "gold": 0,
+        "direct": 0,
+        "translation": 5,
+        "fusion": 0
+      },
+      {
+        "id": "b77_tr_08661",
+        "gold": 0,
+        "direct": 4,
+        "translation": 0,
+        "fusion": 7
+      },
+      {
+        "id": "b77_tr_08727",
+        "gold": 0,
+        "direct": 5,
+        "translation": 0,
+        "fusion": 5
+      },
+      {
+        "id": "b77_tr_08690",
+        "gold": 0,
+        "direct": 7,
+        "translation": 0,
+        "fusion": 7
+      },
+      {
+        "id": "b77_tr_08669",
+        "gold": 0,
+        "direct": 4,
+        "translation": 8,
+        "fusion": 7
+      },
+      {
+        "id": "b77_tr_08684",
+        "gold": 0,
+        "direct": 4,
+        "translation": 0,
+        "fusion": 4
+      },
+      {
+        "id": "b77_tr_08622",
+        "gold": 0,
+        "direct": 5,
+        "translation": 0,
+        "fusion": 0
+      },
+      {
+        "id": "b77_tr_08650",
+        "gold": 0,
+        "direct": 5,
+        "translation": 0,
+        "fusion": 5
+      },
+      {
+        "id": "b77_tr_08628",
+        "gold": 0,
+        "direct": 5,
+        "translation": 5,
+        "fusion": 5
+      },
+      {
+        "id": "b77_tr_08627",
+        "gold": 0,
+        "direct": 3,
+        "translation": 0,
+        "fusion": 3
+      },
+      {
+        "id": "b77_tr_08760",
+        "gold": 0,
+        "direct": 4,
+        "translation": 5,
+        "fusion": 7
+      },
+      {
+        "id": "b77_tr_08702",
+        "gold": 0,
+        "direct": 4,
+        "translation": 1,
+        "fusion": 4
+      },
+      {
+        "id": "b77_tr_01421",
+        "gold": 1,
+        "direct": 1,
+        "translation": 1,
+        "fusion": 1
+      },
+      {
+        "id": "b77_tr_01436",
+        "gold": 1,
+        "direct": 1,
+        "translation": 1,
+        "fusion": 1
+      },
+      {
+        "id": "b77_tr_01396",
+        "gold": 1,
+        "direct": 1,
+        "translation": 1,
+        "fusion": 1
+      },
+      {
+        "id": "b77_tr_01373",
+        "gold": 1,
+        "direct": 1,
+        "translation": 1,
+        "fusion": 1
+      },
+      {
+        "id": "b77_tr_01466",
+        "gold": 1,
+        "direct": 1,
+        "translation": 1,
+        "fusion": 1
+      },
+      {
+        "id": "b77_tr_01411",
+        "gold": 1,
+        "direct": 1,
+        "translation": 4,
+        "fusion": 1
+      },
+      {
+        "id": "b77_tr_01418",
+        "gold": 1,
+        "direct": 4,
+        "translation": 1,
+        "fusion": 1
+      },
+      {
+        "id": "b77_tr_01450",
+        "gold": 1,
+        "direct": 1,
+        "translation": 1,
+        "fusion": 1
+      },
+      {
+        "id": "b77_tr_01361",
+        "gold": 1,
+        "direct": 1,
+        "translation": 7,
+        "fusion": 1
+      },
+      {
+        "id": "b77_tr_01463",
+        "gold": 1,
+        "direct": 1,
+        "translation": 1,
+        "fusion": 1
+      },
+      {
+        "id": "b77_tr_01379",
+        "gold": 1,
+        "direct": 1,
+        "translation": 1,
+        "fusion": 1
+      },
+      {
+        "id": "b77_tr_01412",
+        "gold": 1,
+        "direct": 1,
+        "translation": 1,
+        "fusion": 1
+      },
+      {
+        "id": "b77_tr_01444",
+        "gold": 1,
+        "direct": 1,
+        "translation": 6,
+        "fusion": 1
+      },
+      {
+        "id": "b77_tr_01404",
+        "gold": 1,
+        "direct": 1,
+        "translation": 1,
+        "fusion": 1
+      },
+      {
+        "id": "b77_tr_01467",
+        "gold": 1,
+        "direct": 1,
+        "translation": 7,
+        "fusion": 1
+      },
+      {
+        "id": "b77_tr_01451",
+        "gold": 1,
+        "direct": 1,
+        "translation": 1,
+        "fusion": 1
+      },
+      {
+        "id": "b77_tr_04008",
+        "gold": 2,
+        "direct": 8,
+        "translation": 8,
+        "fusion": 8
+      },
+      {
+        "id": "b77_tr_04065",
+        "gold": 2,
+        "direct": 7,
+        "translation": 3,
+        "fusion": 7
+      },
+      {
+        "id": "b77_tr_04058",
+        "gold": 2,
+        "direct": 4,
+        "translation": 5,
+        "fusion": 4
+      },
+      {
+        "id": "b77_tr_04077",
+        "gold": 2,
+        "direct": 1,
+        "translation": 8,
+        "fusion": 1
+      },
+      {
+        "id": "b77_tr_04050",
+        "gold": 2,
+        "direct": 7,
+        "translation": 8,
+        "fusion": 7
+      },
+      {
+        "id": "b77_tr_04031",
+        "gold": 2,
+        "direct": 7,
+        "translation": 3,
+        "fusion": 7
+      },
+      {
+        "id": "b77_tr_04057",
+        "gold": 2,
+        "direct": 3,
+        "translation": 8,
+        "fusion": 3
+      },
+      {
+        "id": "b77_tr_04082",
+        "gold": 2,
+        "direct": 7,
+        "translation": 8,
+        "fusion": 7
+      },
+      {
+        "id": "b77_tr_04034",
+        "gold": 2,
+        "direct": 3,
+        "translation": 0,
+        "fusion": 3
+      },
+      {
+        "id": "b77_tr_04070",
+        "gold": 2,
+        "direct": 3,
+        "translation": 3,
+        "fusion": 3
+      },
+      {
+        "id": "b77_tr_04022",
+        "gold": 2,
+        "direct": 3,
+        "translation": 0,
+        "fusion": 3
+      },
+      {
+        "id": "b77_tr_04084",
+        "gold": 2,
+        "direct": 7,
+        "translation": 3,
+        "fusion": 7
+      },
+      {
+        "id": "b77_tr_04099",
+        "gold": 2,
+        "direct": 3,
+        "translation": 3,
+        "fusion": 3
+      },
+      {
+        "id": "b77_tr_04075",
+        "gold": 2,
+        "direct": 5,
+        "translation": 5,
+        "fusion": 5
+      },
+      {
+        "id": "b77_tr_04025",
+        "gold": 2,
+        "direct": 8,
+        "translation": 2,
+        "fusion": 8
+      },
+      {
+        "id": "b77_tr_04012",
+        "gold": 2,
+        "direct": 8,
+        "translation": 8,
+        "fusion": 8
+      },
+      {
+        "id": "b77_tr_07875",
+        "gold": 3,
+        "direct": 3,
+        "translation": 2,
+        "fusion": 3
+      },
+      {
+        "id": "b77_tr_07811",
+        "gold": 3,
+        "direct": 3,
+        "translation": 2,
+        "fusion": 3
+      },
+      {
+        "id": "b77_tr_07832",
+        "gold": 3,
+        "direct": 3,
+        "translation": 3,
+        "fusion": 3
+      },
+      {
+        "id": "b77_tr_07890",
+        "gold": 3,
+        "direct": 3,
+        "translation": 7,
+        "fusion": 3
+      },
+      {
+        "id": "b77_tr_07833",
+        "gold": 3,
+        "direct": 3,
+        "translation": 1,
+        "fusion": 3
+      },
+      {
+        "id": "b77_tr_07844",
+        "gold": 3,
+        "direct": 3,
+        "translation": 4,
+        "fusion": 3
+      },
+      {
+        "id": "b77_tr_07924",
+        "gold": 3,
+        "direct": 3,
+        "translation": 4,
+        "fusion": 3
+      },
+      {
+        "id": "b77_tr_07852",
+        "gold": 3,
+        "direct": 3,
+        "translation": 2,
+        "fusion": 3
+      },
+      {
+        "id": "b77_tr_07857",
+        "gold": 3,
+        "direct": 3,
+        "translation": 1,
+        "fusion": 3
+      },
+      {
+        "id": "b77_tr_07929",
+        "gold": 3,
+        "direct": 3,
+        "translation": 3,
+        "fusion": 3
+      },
+      {
+        "id": "b77_tr_07816",
+        "gold": 3,
+        "direct": 3,
+        "translation": 4,
+        "fusion": 3
+      },
+      {
+        "id": "b77_tr_07847",
+        "gold": 3,
+        "direct": 3,
+        "translation": 4,
+        "fusion": 4
+      },
+      {
+        "id": "b77_tr_07899",
+        "gold": 3,
+        "direct": 3,
+        "translation": 4,
+        "fusion": 3
+      },
+      {
+        "id": "b77_tr_07870",
+        "gold": 3,
+        "direct": 4,
+        "translation": 1,
+        "fusion": 3
+      },
+      {
+        "id": "b77_tr_07928",
+        "gold": 3,
+        "direct": 3,
+        "translation": 3,
+        "fusion": 3
+      },
+      {
+        "id": "b77_tr_07825",
+        "gold": 3,
+        "direct": 4,
+        "translation": 1,
+        "fusion": 3
+      },
+      {
+        "id": "b77_tr_09175",
+        "gold": 4,
+        "direct": 4,
+        "translation": 1,
+        "fusion": 4
+      },
+      {
+        "id": "b77_tr_09136",
+        "gold": 4,
+        "direct": 4,
+        "translation": 3,
+        "fusion": 3
+      },
+      {
+        "id": "b77_tr_09068",
+        "gold": 4,
+        "direct": 4,
+        "translation": 4,
+        "fusion": 4
+      },
+      {
+        "id": "b77_tr_09173",
+        "gold": 4,
+        "direct": 4,
+        "translation": 4,
+        "fusion": 4
+      },
+      {
+        "id": "b77_tr_09124",
+        "gold": 4,
+        "direct": 4,
+        "translation": 1,
+        "fusion": 4
+      },
+      {
+        "id": "b77_tr_09140",
+        "gold": 4,
+        "direct": 4,
+        "translation": 1,
+        "fusion": 4
+      },
+      {
+        "id": "b77_tr_09106",
+        "gold": 4,
+        "direct": 4,
+        "translation": 4,
+        "fusion": 4
+      },
+      {
+        "id": "b77_tr_09103",
+        "gold": 4,
+        "direct": 4,
+        "translation": 4,
+        "fusion": 4
+      },
+      {
+        "id": "b77_tr_09123",
+        "gold": 4,
+        "direct": 3,
+        "translation": 4,
+        "fusion": 4
+      },
+      {
+        "id": "b77_tr_09130",
+        "gold": 4,
+        "direct": 4,
+        "translation": 4,
+        "fusion": 4
+      },
+      {
+        "id": "b77_tr_09168",
+        "gold": 4,
+        "direct": 4,
+        "translation": 4,
+        "fusion": 4
+      },
+      {
+        "id": "b77_tr_09071",
+        "gold": 4,
+        "direct": 4,
+        "translation": 2,
+        "fusion": 2
+      },
+      {
+        "id": "b77_tr_09081",
+        "gold": 4,
+        "direct": 4,
+        "translation": 4,
+        "fusion": 4
+      },
+      {
+        "id": "b77_tr_09077",
+        "gold": 4,
+        "direct": 4,
+        "translation": 4,
+        "fusion": 4
+      },
+      {
+        "id": "b77_tr_09091",
+        "gold": 4,
+        "direct": 4,
+        "translation": 1,
+        "fusion": 4
+      },
+      {
+        "id": "b77_tr_09116",
+        "gold": 4,
+        "direct": 4,
+        "translation": 3,
+        "fusion": 4
+      },
+      {
+        "id": "b77_tr_02716",
+        "gold": 5,
+        "direct": 4,
+        "translation": 4,
+        "fusion": 4
+      },
+      {
+        "id": "b77_tr_02707",
+        "gold": 5,
+        "direct": 5,
+        "translation": 0,
+        "fusion": 5
+      },
+      {
+        "id": "b77_tr_02725",
+        "gold": 5,
+        "direct": 4,
+        "translation": 5,
+        "fusion": 4
+      },
+      {
+        "id": "b77_tr_02759",
+        "gold": 5,
+        "direct": 4,
+        "translation": 5,
+        "fusion": 4
+      },
+      {
+        "id": "b77_tr_02807",
+        "gold": 5,
+        "direct": 5,
+        "translation": 5,
+        "fusion": 5
+      },
+      {
+        "id": "b77_tr_02748",
+        "gold": 5,
+        "direct": 4,
+        "translation": 0,
+        "fusion": 4
+      },
+      {
+        "id": "b77_tr_02819",
+        "gold": 5,
+        "direct": 5,
+        "translation": 5,
+        "fusion": 5
+      },
+      {
+        "id": "b77_tr_02745",
+        "gold": 5,
+        "direct": 5,
+        "translation": 5,
+        "fusion": 5
+      },
+      {
+        "id": "b77_tr_02777",
+        "gold": 5,
+        "direct": 5,
+        "translation": 5,
+        "fusion": 5
+      },
+      {
+        "id": "b77_tr_02864",
+        "gold": 5,
+        "direct": 4,
+        "translation": 5,
+        "fusion": 4
+      },
+      {
+        "id": "b77_tr_02775",
+        "gold": 5,
+        "direct": 5,
+        "translation": 5,
+        "fusion": 5
+      },
+      {
+        "id": "b77_tr_02755",
+        "gold": 5,
+        "direct": 2,
+        "translation": 5,
+        "fusion": 2
+      },
+      {
+        "id": "b77_tr_02698",
+        "gold": 5,
+        "direct": 0,
+        "translation": 0,
+        "fusion": 0
+      },
+      {
+        "id": "b77_tr_02735",
+        "gold": 5,
+        "direct": 4,
+        "translation": 0,
+        "fusion": 4
+      },
+      {
+        "id": "b77_tr_02706",
+        "gold": 5,
+        "direct": 5,
+        "translation": 1,
+        "fusion": 5
+      },
+      {
+        "id": "b77_tr_02852",
+        "gold": 5,
+        "direct": 4,
+        "translation": 0,
+        "fusion": 4
+      },
+      {
+        "id": "b77_tr_03984",
+        "gold": 6,
+        "direct": 6,
+        "translation": 6,
+        "fusion": 6
+      },
+      {
+        "id": "b77_tr_03898",
+        "gold": 6,
+        "direct": 6,
+        "translation": 6,
+        "fusion": 6
+      },
+      {
+        "id": "b77_tr_03899",
+        "gold": 6,
+        "direct": 8,
+        "translation": 6,
+        "fusion": 8
+      },
+      {
+        "id": "b77_tr_03895",
+        "gold": 6,
+        "direct": 6,
+        "translation": 6,
+        "fusion": 6
+      },
+      {
+        "id": "b77_tr_03966",
+        "gold": 6,
+        "direct": 8,
+        "translation": 6,
+        "fusion": 6
+      },
+      {
+        "id": "b77_tr_03922",
+        "gold": 6,
+        "direct": 6,
+        "translation": 8,
+        "fusion": 3
+      },
+      {
+        "id": "b77_tr_03932",
+        "gold": 6,
+        "direct": 8,
+        "translation": 6,
+        "fusion": 8
+      },
+      {
+        "id": "b77_tr_03962",
+        "gold": 6,
+        "direct": 8,
+        "translation": 6,
+        "fusion": 8
+      },
+      {
+        "id": "b77_tr_03955",
+        "gold": 6,
+        "direct": 8,
+        "translation": 6,
+        "fusion": 8
+      },
+      {
+        "id": "b77_tr_03902",
+        "gold": 6,
+        "direct": 6,
+        "translation": 6,
+        "fusion": 6
+      },
+      {
+        "id": "b77_tr_03942",
+        "gold": 6,
+        "direct": 8,
+        "translation": 6,
+        "fusion": 6
+      },
+      {
+        "id": "b77_tr_03961",
+        "gold": 6,
+        "direct": 6,
+        "translation": 6,
+        "fusion": 6
+      },
+      {
+        "id": "b77_tr_03930",
+        "gold": 6,
+        "direct": 6,
+        "translation": 6,
+        "fusion": 6
+      },
+      {
+        "id": "b77_tr_03960",
+        "gold": 6,
+        "direct": 6,
+        "translation": 5,
+        "fusion": 6
+      },
+      {
+        "id": "b77_tr_03975",
+        "gold": 6,
+        "direct": 6,
+        "translation": 6,
+        "fusion": 6
+      },
+      {
+        "id": "b77_tr_03910",
+        "gold": 6,
+        "direct": 8,
+        "translation": 8,
+        "fusion": 8
+      },
+      {
+        "id": "b77_tr_04160",
+        "gold": 7,
+        "direct": 3,
+        "translation": 5,
+        "fusion": 3
+      },
+      {
+        "id": "b77_tr_04129",
+        "gold": 7,
+        "direct": 3,
+        "translation": 8,
+        "fusion": 3
+      },
+      {
+        "id": "b77_tr_04200",
+        "gold": 7,
+        "direct": 3,
+        "translation": 2,
+        "fusion": 3
+      },
+      {
+        "id": "b77_tr_04141",
+        "gold": 7,
+        "direct": 7,
+        "translation": 2,
+        "fusion": 7
+      },
+      {
+        "id": "b77_tr_04136",
+        "gold": 7,
+        "direct": 3,
+        "translation": 2,
+        "fusion": 3
+      },
+      {
+        "id": "b77_tr_04184",
+        "gold": 7,
+        "direct": 3,
+        "translation": 7,
+        "fusion": 3
+      },
+      {
+        "id": "b77_tr_04171",
+        "gold": 7,
+        "direct": 7,
+        "translation": 7,
+        "fusion": 7
+      },
+      {
+        "id": "b77_tr_04145",
+        "gold": 7,
+        "direct": 7,
+        "translation": 2,
+        "fusion": 7
+      },
+      {
+        "id": "b77_tr_04161",
+        "gold": 7,
+        "direct": 3,
+        "translation": 7,
+        "fusion": 3
+      },
+      {
+        "id": "b77_tr_04211",
+        "gold": 7,
+        "direct": 7,
+        "translation": 8,
+        "fusion": 7
+      },
+      {
+        "id": "b77_tr_04194",
+        "gold": 7,
+        "direct": 3,
+        "translation": 3,
+        "fusion": 3
+      },
+      {
+        "id": "b77_tr_04181",
+        "gold": 7,
+        "direct": 7,
+        "translation": 2,
+        "fusion": 7
+      },
+      {
+        "id": "b77_tr_04180",
+        "gold": 7,
+        "direct": 7,
+        "translation": 3,
+        "fusion": 7
+      },
+      {
+        "id": "b77_tr_04155",
+        "gold": 7,
+        "direct": 3,
+        "translation": 7,
+        "fusion": 7
+      },
+      {
+        "id": "b77_tr_04192",
+        "gold": 7,
+        "direct": 7,
+        "translation": 2,
+        "fusion": 7
+      },
+      {
+        "id": "b77_tr_04204",
+        "gold": 7,
+        "direct": 3,
+        "translation": 2,
+        "fusion": 3
+      },
+      {
+        "id": "b77_tr_03857",
+        "gold": 8,
+        "direct": 8,
+        "translation": 6,
+        "fusion": 8
+      },
+      {
+        "id": "b77_tr_03862",
+        "gold": 8,
+        "direct": 8,
+        "translation": 8,
+        "fusion": 8
+      },
+      {
+        "id": "b77_tr_03891",
+        "gold": 8,
+        "direct": 8,
+        "translation": 5,
+        "fusion": 8
+      },
+      {
+        "id": "b77_tr_03848",
+        "gold": 8,
+        "direct": 8,
+        "translation": 6,
+        "fusion": 6
+      },
+      {
+        "id": "b77_tr_03811",
+        "gold": 8,
+        "direct": 8,
+        "translation": 6,
+        "fusion": 8
+      },
+      {
+        "id": "b77_tr_03775",
+        "gold": 8,
+        "direct": 8,
+        "translation": 6,
+        "fusion": 8
+      },
+      {
+        "id": "b77_tr_03785",
+        "gold": 8,
+        "direct": 8,
+        "translation": 6,
+        "fusion": 8
+      },
+      {
+        "id": "b77_tr_03825",
+        "gold": 8,
+        "direct": 8,
+        "translation": 6,
+        "fusion": 8
+      },
+      {
+        "id": "b77_tr_03868",
+        "gold": 8,
+        "direct": 8,
+        "translation": 6,
+        "fusion": 8
+      },
+      {
+        "id": "b77_tr_03790",
+        "gold": 8,
+        "direct": 8,
+        "translation": 6,
+        "fusion": 8
+      },
+      {
+        "id": "b77_tr_03824",
+        "gold": 8,
+        "direct": 6,
+        "translation": 6,
+        "fusion": 6
+      },
+      {
+        "id": "b77_tr_03830",
+        "gold": 8,
+        "direct": 8,
+        "translation": 6,
+        "fusion": 8
+      },
+      {
+        "id": "b77_tr_03796",
+        "gold": 8,
+        "direct": 8,
+        "translation": 6,
+        "fusion": 6
+      },
+      {
+        "id": "b77_tr_03805",
+        "gold": 8,
+        "direct": 8,
+        "translation": 0,
+        "fusion": 8
+      },
+      {
+        "id": "b77_tr_03835",
+        "gold": 8,
+        "direct": 8,
+        "translation": 6,
+        "fusion": 8
+      },
+      {
+        "id": "b77_tr_03800",
+        "gold": 8,
+        "direct": 8,
+        "translation": 6,
+        "fusion": 8
+      }
+    ],
+    "clinc150:primary": [
+      {
+        "id": "clinc_tr_12889",
+        "gold": 0,
+        "direct": 10,
+        "translation": 0,
+        "fusion": 0
+      },
+      {
+        "id": "clinc_tr_12817",
+        "gold": 0,
+        "direct": 0,
+        "translation": 0,
+        "fusion": 0
+      },
+      {
+        "id": "clinc_tr_12839",
+        "gold": 0,
+        "direct": 0,
+        "translation": 0,
+        "fusion": 0
+      },
+      {
+        "id": "clinc_tr_12848",
+        "gold": 0,
+        "direct": 10,
+        "translation": 0,
+        "fusion": 10
+      },
+      {
+        "id": "clinc_tr_12829",
+        "gold": 0,
+        "direct": 15,
+        "translation": 8,
+        "fusion": 0
+      },
+      {
+        "id": "clinc_tr_12887",
+        "gold": 0,
+        "direct": 0,
+        "translation": 0,
+        "fusion": 0
+      },
+      {
+        "id": "clinc_tr_12860",
+        "gold": 0,
+        "direct": 0,
+        "translation": 0,
+        "fusion": 0
+      },
+      {
+        "id": "clinc_tr_12809",
+        "gold": 0,
+        "direct": 0,
+        "translation": 8,
+        "fusion": 0
+      },
+      {
+        "id": "clinc_tr_12847",
+        "gold": 0,
+        "direct": 0,
+        "translation": 0,
+        "fusion": 0
+      },
+      {
+        "id": "clinc_tr_12838",
+        "gold": 0,
+        "direct": 0,
+        "translation": 0,
+        "fusion": 0
+      },
+      {
+        "id": "clinc_tr_12894",
+        "gold": 0,
+        "direct": 0,
+        "translation": 0,
+        "fusion": 0
+      },
+      {
+        "id": "clinc_tr_12870",
+        "gold": 0,
+        "direct": 10,
+        "translation": 0,
+        "fusion": 10
+      },
+      {
+        "id": "clinc_tr_12831",
+        "gold": 0,
+        "direct": 0,
+        "translation": 0,
+        "fusion": 0
+      },
+      {
+        "id": "clinc_tr_12850",
+        "gold": 0,
+        "direct": 0,
+        "translation": 14,
+        "fusion": 0
+      },
+      {
+        "id": "clinc_tr_12884",
+        "gold": 0,
+        "direct": 10,
+        "translation": 0,
+        "fusion": 10
+      },
+      {
+        "id": "clinc_tr_12851",
+        "gold": 0,
+        "direct": 10,
+        "translation": 0,
+        "fusion": 10
+      },
+      {
+        "id": "clinc_tr_05662",
+        "gold": 1,
+        "direct": 1,
+        "translation": 12,
+        "fusion": 1
+      },
+      {
+        "id": "clinc_tr_05627",
+        "gold": 1,
+        "direct": 1,
+        "translation": 12,
+        "fusion": 1
+      },
+      {
+        "id": "clinc_tr_05632",
+        "gold": 1,
+        "direct": 1,
+        "translation": 12,
+        "fusion": 10
+      },
+      {
+        "id": "clinc_tr_05681",
+        "gold": 1,
+        "direct": 1,
+        "translation": 12,
+        "fusion": 1
+      },
+      {
+        "id": "clinc_tr_05639",
+        "gold": 1,
+        "direct": 1,
+        "translation": 12,
+        "fusion": 1
+      },
+      {
+        "id": "clinc_tr_05652",
+        "gold": 1,
+        "direct": 1,
+        "translation": 12,
+        "fusion": 1
+      },
+      {
+        "id": "clinc_tr_05663",
+        "gold": 1,
+        "direct": 1,
+        "translation": 12,
+        "fusion": 1
+      },
+      {
+        "id": "clinc_tr_05671",
+        "gold": 1,
+        "direct": 1,
+        "translation": 10,
+        "fusion": 1
+      },
+      {
+        "id": "clinc_tr_05633",
+        "gold": 1,
+        "direct": 1,
+        "translation": 1,
+        "fusion": 1
+      },
+      {
+        "id": "clinc_tr_05653",
+        "gold": 1,
+        "direct": 10,
+        "translation": 4,
+        "fusion": 10
+      },
+      {
+        "id": "clinc_tr_05649",
+        "gold": 1,
+        "direct": 1,
+        "translation": 12,
+        "fusion": 1
+      },
+      {
+        "id": "clinc_tr_05622",
+        "gold": 1,
+        "direct": 1,
+        "translation": 12,
+        "fusion": 1
+      },
+      {
+        "id": "clinc_tr_05611",
+        "gold": 1,
+        "direct": 1,
+        "translation": 12,
+        "fusion": 1
+      },
+      {
+        "id": "clinc_tr_05648",
+        "gold": 1,
+        "direct": 1,
+        "translation": 12,
+        "fusion": 1
+      },
+      {
+        "id": "clinc_tr_05606",
+        "gold": 1,
+        "direct": 1,
+        "translation": 1,
+        "fusion": 1
+      },
+      {
+        "id": "clinc_tr_05668",
+        "gold": 1,
+        "direct": 1,
+        "translation": 12,
+        "fusion": 1
+      },
+      {
+        "id": "clinc_tr_14999",
+        "gold": 2,
+        "direct": 2,
+        "translation": 2,
+        "fusion": 2
+      },
+      {
+        "id": "clinc_tr_14940",
+        "gold": 2,
+        "direct": 2,
+        "translation": 11,
+        "fusion": 11
+      },
+      {
+        "id": "clinc_tr_14962",
+        "gold": 2,
+        "direct": 2,
+        "translation": 2,
+        "fusion": 2
+      },
+      {
+        "id": "clinc_tr_14991",
+        "gold": 2,
+        "direct": 2,
+        "translation": 2,
+        "fusion": 2
+      },
+      {
+        "id": "clinc_tr_14966",
+        "gold": 2,
+        "direct": 2,
+        "translation": 2,
+        "fusion": 2
+      },
+      {
+        "id": "clinc_tr_14926",
+        "gold": 2,
+        "direct": 2,
+        "translation": 2,
+        "fusion": 2
+      },
+      {
+        "id": "clinc_tr_14987",
+        "gold": 2,
+        "direct": 2,
+        "translation": 11,
+        "fusion": 2
+      },
+      {
+        "id": "clinc_tr_14992",
+        "gold": 2,
+        "direct": 2,
+        "translation": 2,
+        "fusion": 2
+      },
+      {
+        "id": "clinc_tr_14967",
+        "gold": 2,
+        "direct": 11,
+        "translation": 2,
+        "fusion": 2
+      },
+      {
+        "id": "clinc_tr_14912",
+        "gold": 2,
+        "direct": 2,
+        "translation": 2,
+        "fusion": 2
+      },
+      {
+        "id": "clinc_tr_14901",
+        "gold": 2,
+        "direct": 2,
+        "translation": 2,
+        "fusion": 2
+      },
+      {
+        "id": "clinc_tr_14983",
+        "gold": 2,
+        "direct": 2,
+        "translation": 2,
+        "fusion": 2
+      },
+      {
+        "id": "clinc_tr_14980",
+        "gold": 2,
+        "direct": 2,
+        "translation": 2,
+        "fusion": 2
+      },
+      {
+        "id": "clinc_tr_14925",
+        "gold": 2,
+        "direct": 2,
+        "translation": 2,
+        "fusion": 2
+      },
+      {
+        "id": "clinc_tr_14956",
+        "gold": 2,
+        "direct": 2,
+        "translation": 2,
+        "fusion": 2
+      },
+      {
+        "id": "clinc_tr_14997",
+        "gold": 2,
+        "direct": 2,
+        "translation": 2,
+        "fusion": 2
+      },
+      {
+        "id": "clinc_tr_09193",
+        "gold": 3,
+        "direct": 3,
+        "translation": 3,
+        "fusion": 3
+      },
+      {
+        "id": "clinc_tr_09120",
+        "gold": 3,
+        "direct": 3,
+        "translation": 0,
+        "fusion": 3
+      },
+      {
+        "id": "clinc_tr_09186",
+        "gold": 3,
+        "direct": 3,
+        "translation": 8,
+        "fusion": 3
+      },
+      {
+        "id": "clinc_tr_09115",
+        "gold": 3,
+        "direct": 10,
+        "translation": 7,
+        "fusion": 10
+      },
+      {
+        "id": "clinc_tr_09176",
+        "gold": 3,
+        "direct": 3,
+        "translation": 11,
+        "fusion": 3
+      },
+      {
+        "id": "clinc_tr_09185",
+        "gold": 3,
+        "direct": 3,
+        "translation": 3,
+        "fusion": 3
+      },
+      {
+        "id": "clinc_tr_09131",
+        "gold": 3,
+        "direct": 3,
+        "translation": 3,
+        "fusion": 3
+      },
+      {
+        "id": "clinc_tr_09148",
+        "gold": 3,
+        "direct": 3,
+        "translation": 0,
+        "fusion": 3
+      },
+      {
+        "id": "clinc_tr_09174",
+        "gold": 3,
+        "direct": 3,
+        "translation": 3,
+        "fusion": 3
+      },
+      {
+        "id": "clinc_tr_09153",
+        "gold": 3,
+        "direct": 10,
+        "translation": 17,
+        "fusion": 10
+      },
+      {
+        "id": "clinc_tr_09143",
+        "gold": 3,
+        "direct": 3,
+        "translation": 17,
+        "fusion": 3
+      },
+      {
+        "id": "clinc_tr_09105",
+        "gold": 3,
+        "direct": 3,
+        "translation": 3,
+        "fusion": 3
+      },
+      {
+        "id": "clinc_tr_09109",
+        "gold": 3,
+        "direct": 3,
+        "translation": 3,
+        "fusion": 3
+      },
+      {
+        "id": "clinc_tr_09184",
+        "gold": 3,
+        "direct": 3,
+        "translation": 3,
+        "fusion": 3
+      },
+      {
+        "id": "clinc_tr_09190",
+        "gold": 3,
+        "direct": 3,
+        "translation": 0,
+        "fusion": 3
+      },
+      {
+        "id": "clinc_tr_09171",
+        "gold": 3,
+        "direct": 3,
+        "translation": 3,
+        "fusion": 3
+      },
+      {
+        "id": "clinc_tr_10757",
+        "gold": 4,
+        "direct": 4,
+        "translation": 17,
+        "fusion": 4
+      },
+      {
+        "id": "clinc_tr_10769",
+        "gold": 4,
+        "direct": 4,
+        "translation": 8,
+        "fusion": 4
+      },
+      {
+        "id": "clinc_tr_10789",
+        "gold": 4,
+        "direct": 4,
+        "translation": 4,
+        "fusion": 4
+      },
+      {
+        "id": "clinc_tr_10724",
+        "gold": 4,
+        "direct": 4,
+        "translation": 17,
+        "fusion": 4
+      },
+      {
+        "id": "clinc_tr_10706",
+        "gold": 4,
+        "direct": 4,
+        "translation": 17,
+        "fusion": 4
+      },
+      {
+        "id": "clinc_tr_10716",
+        "gold": 4,
+        "direct": 4,
+        "translation": 6,
+        "fusion": 4
+      },
+      {
+        "id": "clinc_tr_10722",
+        "gold": 4,
+        "direct": 4,
+        "translation": 5,
+        "fusion": 4
+      },
+      {
+        "id": "clinc_tr_10748",
+        "gold": 4,
+        "direct": 4,
+        "translation": 4,
+        "fusion": 4
+      },
+      {
+        "id": "clinc_tr_10776",
+        "gold": 4,
+        "direct": 4,
+        "translation": 8,
+        "fusion": 4
+      },
+      {
+        "id": "clinc_tr_10705",
+        "gold": 4,
+        "direct": 4,
+        "translation": 17,
+        "fusion": 4
+      },
+      {
+        "id": "clinc_tr_10796",
+        "gold": 4,
+        "direct": 4,
+        "translation": 8,
+        "fusion": 4
+      },
+      {
+        "id": "clinc_tr_10745",
+        "gold": 4,
+        "direct": 4,
+        "translation": 8,
+        "fusion": 4
+      },
+      {
+        "id": "clinc_tr_10797",
+        "gold": 4,
+        "direct": 17,
+        "translation": 1,
+        "fusion": 0
+      },
+      {
+        "id": "clinc_tr_10735",
+        "gold": 4,
+        "direct": 4,
+        "translation": 4,
+        "fusion": 4
+      },
+      {
+        "id": "clinc_tr_10709",
+        "gold": 4,
+        "direct": 4,
+        "translation": 15,
+        "fusion": 4
+      },
+      {
+        "id": "clinc_tr_10777",
+        "gold": 4,
+        "direct": 4,
+        "translation": 4,
+        "fusion": 4
+      },
+      {
+        "id": "clinc_tr_00364",
+        "gold": 5,
+        "direct": 5,
+        "translation": 9,
+        "fusion": 5
+      },
+      {
+        "id": "clinc_tr_00370",
+        "gold": 5,
+        "direct": 5,
+        "translation": 5,
+        "fusion": 5
+      },
+      {
+        "id": "clinc_tr_00388",
+        "gold": 5,
+        "direct": 5,
+        "translation": 14,
+        "fusion": 5
+      },
+      {
+        "id": "clinc_tr_00346",
+        "gold": 5,
+        "direct": 5,
+        "translation": 5,
+        "fusion": 5
+      },
+      {
+        "id": "clinc_tr_00300",
+        "gold": 5,
+        "direct": 5,
+        "translation": 7,
+        "fusion": 5
+      },
+      {
+        "id": "clinc_tr_00307",
+        "gold": 5,
+        "direct": 5,
+        "translation": 7,
+        "fusion": 5
+      },
+      {
+        "id": "clinc_tr_00344",
+        "gold": 5,
+        "direct": 5,
+        "translation": 15,
+        "fusion": 5
+      },
+      {
+        "id": "clinc_tr_00376",
+        "gold": 5,
+        "direct": 5,
+        "translation": 7,
+        "fusion": 5
+      },
+      {
+        "id": "clinc_tr_00333",
+        "gold": 5,
+        "direct": 5,
+        "translation": 5,
+        "fusion": 5
+      },
+      {
+        "id": "clinc_tr_00337",
+        "gold": 5,
+        "direct": 5,
+        "translation": 5,
+        "fusion": 5
+      },
+      {
+        "id": "clinc_tr_00347",
+        "gold": 5,
+        "direct": 5,
+        "translation": 16,
+        "fusion": 5
+      },
+      {
+        "id": "clinc_tr_00332",
+        "gold": 5,
+        "direct": 5,
+        "translation": 15,
+        "fusion": 5
+      },
+      {
+        "id": "clinc_tr_00396",
+        "gold": 5,
+        "direct": 5,
+        "translation": 17,
+        "fusion": 5
+      },
+      {
+        "id": "clinc_tr_00353",
+        "gold": 5,
+        "direct": 5,
+        "translation": 17,
+        "fusion": 5
+      },
+      {
+        "id": "clinc_tr_00311",
+        "gold": 5,
+        "direct": 5,
+        "translation": 15,
+        "fusion": 5
+      },
+      {
+        "id": "clinc_tr_00345",
+        "gold": 5,
+        "direct": 5,
+        "translation": 9,
+        "fusion": 5
+      },
+      {
+        "id": "clinc_tr_01791",
+        "gold": 6,
+        "direct": 6,
+        "translation": 13,
+        "fusion": 6
+      },
+      {
+        "id": "clinc_tr_01769",
+        "gold": 6,
+        "direct": 6,
+        "translation": 8,
+        "fusion": 6
+      },
+      {
+        "id": "clinc_tr_01735",
+        "gold": 6,
+        "direct": 6,
+        "translation": 8,
+        "fusion": 6
+      },
+      {
+        "id": "clinc_tr_01797",
+        "gold": 6,
+        "direct": 6,
+        "translation": 11,
+        "fusion": 6
+      },
+      {
+        "id": "clinc_tr_01765",
+        "gold": 6,
+        "direct": 6,
+        "translation": 15,
+        "fusion": 6
+      },
+      {
+        "id": "clinc_tr_01776",
+        "gold": 6,
+        "direct": 6,
+        "translation": 16,
+        "fusion": 6
+      },
+      {
+        "id": "clinc_tr_01766",
+        "gold": 6,
+        "direct": 6,
+        "translation": 8,
+        "fusion": 6
+      },
+      {
+        "id": "clinc_tr_01711",
+        "gold": 6,
+        "direct": 6,
+        "translation": 1,
+        "fusion": 6
+      },
+      {
+        "id": "clinc_tr_01751",
+        "gold": 6,
+        "direct": 6,
+        "translation": 17,
+        "fusion": 6
+      },
+      {
+        "id": "clinc_tr_01786",
+        "gold": 6,
+        "direct": 6,
+        "translation": 8,
+        "fusion": 6
+      },
+      {
+        "id": "clinc_tr_01760",
+        "gold": 6,
+        "direct": 6,
+        "translation": 13,
+        "fusion": 6
+      },
+      {
+        "id": "clinc_tr_01768",
+        "gold": 6,
+        "direct": 6,
+        "translation": 13,
+        "fusion": 6
+      },
+      {
+        "id": "clinc_tr_01743",
+        "gold": 6,
+        "direct": 6,
+        "translation": 9,
+        "fusion": 6
+      },
+      {
+        "id": "clinc_tr_01774",
+        "gold": 6,
+        "direct": 6,
+        "translation": 13,
+        "fusion": 6
+      },
+      {
+        "id": "clinc_tr_01740",
+        "gold": 6,
+        "direct": 6,
+        "translation": 2,
+        "fusion": 6
+      },
+      {
+        "id": "clinc_tr_01710",
+        "gold": 6,
+        "direct": 6,
+        "translation": 13,
+        "fusion": 6
+      },
+      {
+        "id": "clinc_tr_13467",
+        "gold": 7,
+        "direct": 14,
+        "translation": 7,
+        "fusion": 7
+      },
+      {
+        "id": "clinc_tr_13440",
+        "gold": 7,
+        "direct": 9,
+        "translation": 7,
+        "fusion": 9
+      },
+      {
+        "id": "clinc_tr_13452",
+        "gold": 7,
+        "direct": 14,
+        "translation": 15,
+        "fusion": 14
+      },
+      {
+        "id": "clinc_tr_13457",
+        "gold": 7,
+        "direct": 7,
+        "translation": 7,
+        "fusion": 7
+      },
+      {
+        "id": "clinc_tr_13479",
+        "gold": 7,
+        "direct": 4,
+        "translation": 4,
+        "fusion": 4
+      },
+      {
+        "id": "clinc_tr_13447",
+        "gold": 7,
+        "direct": 7,
+        "translation": 7,
+        "fusion": 7
+      },
+      {
+        "id": "clinc_tr_13421",
+        "gold": 7,
+        "direct": 14,
+        "translation": 0,
+        "fusion": 14
+      },
+      {
+        "id": "clinc_tr_13420",
+        "gold": 7,
+        "direct": 14,
+        "translation": 7,
+        "fusion": 14
+      },
+      {
+        "id": "clinc_tr_13438",
+        "gold": 7,
+        "direct": 9,
+        "translation": 7,
+        "fusion": 9
+      },
+      {
+        "id": "clinc_tr_13487",
+        "gold": 7,
+        "direct": 7,
+        "translation": 0,
+        "fusion": 7
+      },
+      {
+        "id": "clinc_tr_13489",
+        "gold": 7,
+        "direct": 7,
+        "translation": 7,
+        "fusion": 7
+      },
+      {
+        "id": "clinc_tr_13472",
+        "gold": 7,
+        "direct": 6,
+        "translation": 7,
+        "fusion": 6
+      },
+      {
+        "id": "clinc_tr_13401",
+        "gold": 7,
+        "direct": 7,
+        "translation": 7,
+        "fusion": 7
+      },
+      {
+        "id": "clinc_tr_13448",
+        "gold": 7,
+        "direct": 7,
+        "translation": 7,
+        "fusion": 7
+      },
+      {
+        "id": "clinc_tr_13450",
+        "gold": 7,
+        "direct": 14,
+        "translation": 0,
+        "fusion": 14
+      },
+      {
+        "id": "clinc_tr_13418",
+        "gold": 7,
+        "direct": 14,
+        "translation": 7,
+        "fusion": 14
+      },
+      {
+        "id": "clinc_tr_07219",
+        "gold": 8,
+        "direct": 4,
+        "translation": 16,
+        "fusion": 4
+      },
+      {
+        "id": "clinc_tr_07227",
+        "gold": 8,
+        "direct": 8,
+        "translation": 9,
+        "fusion": 8
+      },
+      {
+        "id": "clinc_tr_07269",
+        "gold": 8,
+        "direct": 8,
+        "translation": null,
+        "fusion": 8
+      },
+      {
+        "id": "clinc_tr_07276",
+        "gold": 8,
+        "direct": 8,
+        "translation": null,
+        "fusion": 8
+      },
+      {
+        "id": "clinc_tr_07212",
+        "gold": 8,
+        "direct": 8,
+        "translation": 8,
+        "fusion": 8
+      },
+      {
+        "id": "clinc_tr_07226",
+        "gold": 8,
+        "direct": 8,
+        "translation": 8,
+        "fusion": 8
+      },
+      {
+        "id": "clinc_tr_07210",
+        "gold": 8,
+        "direct": 8,
+        "translation": 1,
+        "fusion": 8
+      },
+      {
+        "id": "clinc_tr_07206",
+        "gold": 8,
+        "direct": 8,
+        "translation": 8,
+        "fusion": 8
+      },
+      {
+        "id": "clinc_tr_07294",
+        "gold": 8,
+        "direct": 8,
+        "translation": 6,
+        "fusion": 8
+      },
+      {
+        "id": "clinc_tr_07257",
+        "gold": 8,
+        "direct": 8,
+        "translation": 8,
+        "fusion": 8
+      },
+      {
+        "id": "clinc_tr_07275",
+        "gold": 8,
+        "direct": 8,
+        "translation": 9,
+        "fusion": 8
+      },
+      {
+        "id": "clinc_tr_07262",
+        "gold": 8,
+        "direct": 8,
+        "translation": 17,
+        "fusion": 8
+      },
+      {
+        "id": "clinc_tr_07292",
+        "gold": 8,
+        "direct": 12,
+        "translation": 13,
+        "fusion": 12
+      },
+      {
+        "id": "clinc_tr_07256",
+        "gold": 8,
+        "direct": 8,
+        "translation": 11,
+        "fusion": 8
+      },
+      {
+        "id": "clinc_tr_07232",
+        "gold": 8,
+        "direct": 8,
+        "translation": 9,
+        "fusion": 8
+      },
+      {
+        "id": "clinc_tr_07273",
+        "gold": 8,
+        "direct": 8,
+        "translation": 8,
+        "fusion": 8
+      },
+      {
+        "id": "clinc_tr_10410",
+        "gold": 9,
+        "direct": 9,
+        "translation": 5,
+        "fusion": 9
+      },
+      {
+        "id": "clinc_tr_10421",
+        "gold": 9,
+        "direct": 9,
+        "translation": 5,
+        "fusion": 9
+      },
+      {
+        "id": "clinc_tr_10476",
+        "gold": 9,
+        "direct": 9,
+        "translation": 16,
+        "fusion": 9
+      },
+      {
+        "id": "clinc_tr_10453",
+        "gold": 9,
+        "direct": 9,
+        "translation": 13,
+        "fusion": 9
+      },
+      {
+        "id": "clinc_tr_10436",
+        "gold": 9,
+        "direct": 9,
+        "translation": 5,
+        "fusion": 9
+      },
+      {
+        "id": "clinc_tr_10454",
+        "gold": 9,
+        "direct": 9,
+        "translation": 10,
+        "fusion": 9
+      },
+      {
+        "id": "clinc_tr_10464",
+        "gold": 9,
+        "direct": 9,
+        "translation": 17,
+        "fusion": 9
+      },
+      {
+        "id": "clinc_tr_10430",
+        "gold": 9,
+        "direct": 9,
+        "translation": 10,
+        "fusion": 9
+      },
+      {
+        "id": "clinc_tr_10490",
+        "gold": 9,
+        "direct": 9,
+        "translation": 5,
+        "fusion": 9
+      },
+      {
+        "id": "clinc_tr_10403",
+        "gold": 9,
+        "direct": 9,
+        "translation": 0,
+        "fusion": 14
+      },
+      {
+        "id": "clinc_tr_10474",
+        "gold": 9,
+        "direct": 9,
+        "translation": 13,
+        "fusion": 9
+      },
+      {
+        "id": "clinc_tr_10411",
+        "gold": 9,
+        "direct": 9,
+        "translation": 12,
+        "fusion": 9
+      },
+      {
+        "id": "clinc_tr_10484",
+        "gold": 9,
+        "direct": 9,
+        "translation": 16,
+        "fusion": 9
+      },
+      {
+        "id": "clinc_tr_10428",
+        "gold": 9,
+        "direct": 7,
+        "translation": 7,
+        "fusion": 7
+      },
+      {
+        "id": "clinc_tr_10424",
+        "gold": 9,
+        "direct": 9,
+        "translation": 12,
+        "fusion": 9
+      },
+      {
+        "id": "clinc_tr_10495",
+        "gold": 9,
+        "direct": 9,
+        "translation": 14,
+        "fusion": 9
+      },
+      {
+        "id": "clinc_tr_06129",
+        "gold": 10,
+        "direct": 10,
+        "translation": 10,
+        "fusion": 10
+      },
+      {
+        "id": "clinc_tr_06174",
+        "gold": 10,
+        "direct": 10,
+        "translation": 10,
+        "fusion": 10
+      },
+      {
+        "id": "clinc_tr_06122",
+        "gold": 10,
+        "direct": 6,
+        "translation": 10,
+        "fusion": 10
+      },
+      {
+        "id": "clinc_tr_06146",
+        "gold": 10,
+        "direct": 4,
+        "translation": 10,
+        "fusion": 4
+      },
+      {
+        "id": "clinc_tr_06176",
+        "gold": 10,
+        "direct": 6,
+        "translation": 10,
+        "fusion": 6
+      },
+      {
+        "id": "clinc_tr_06165",
+        "gold": 10,
+        "direct": 10,
+        "translation": 10,
+        "fusion": 10
+      },
+      {
+        "id": "clinc_tr_06124",
+        "gold": 10,
+        "direct": 10,
+        "translation": 10,
+        "fusion": 10
+      },
+      {
+        "id": "clinc_tr_06197",
+        "gold": 10,
+        "direct": 10,
+        "translation": 10,
+        "fusion": 10
+      },
+      {
+        "id": "clinc_tr_06149",
+        "gold": 10,
+        "direct": 10,
+        "translation": 10,
+        "fusion": 10
+      },
+      {
+        "id": "clinc_tr_06145",
+        "gold": 10,
+        "direct": 10,
+        "translation": 15,
+        "fusion": 10
+      },
+      {
+        "id": "clinc_tr_06159",
+        "gold": 10,
+        "direct": 10,
+        "translation": 7,
+        "fusion": 10
+      },
+      {
+        "id": "clinc_tr_06110",
+        "gold": 10,
+        "direct": 4,
+        "translation": 10,
+        "fusion": 10
+      },
+      {
+        "id": "clinc_tr_06160",
+        "gold": 10,
+        "direct": 10,
+        "translation": 10,
+        "fusion": 10
+      },
+      {
+        "id": "clinc_tr_06113",
+        "gold": 10,
+        "direct": 10,
+        "translation": 1,
+        "fusion": 10
+      },
+      {
+        "id": "clinc_tr_06182",
+        "gold": 10,
+        "direct": 10,
+        "translation": 10,
+        "fusion": 10
+      },
+      {
+        "id": "clinc_tr_06114",
+        "gold": 10,
+        "direct": 10,
+        "translation": 10,
+        "fusion": 10
+      },
+      {
+        "id": "clinc_tr_07092",
+        "gold": 11,
+        "direct": 11,
+        "translation": 11,
+        "fusion": 11
+      },
+      {
+        "id": "clinc_tr_07017",
+        "gold": 11,
+        "direct": 11,
+        "translation": 11,
+        "fusion": 11
+      },
+      {
+        "id": "clinc_tr_07050",
+        "gold": 11,
+        "direct": 11,
+        "translation": 11,
+        "fusion": 11
+      },
+      {
+        "id": "clinc_tr_07041",
+        "gold": 11,
+        "direct": 11,
+        "translation": 11,
+        "fusion": 11
+      },
+      {
+        "id": "clinc_tr_07007",
+        "gold": 11,
+        "direct": 11,
+        "translation": 11,
+        "fusion": 11
+      },
+      {
+        "id": "clinc_tr_07074",
+        "gold": 11,
+        "direct": 11,
+        "translation": 11,
+        "fusion": 11
+      },
+      {
+        "id": "clinc_tr_07014",
+        "gold": 11,
+        "direct": 11,
+        "translation": 11,
+        "fusion": 11
+      },
+      {
+        "id": "clinc_tr_07018",
+        "gold": 11,
+        "direct": 11,
+        "translation": 11,
+        "fusion": 11
+      },
+      {
+        "id": "clinc_tr_07058",
+        "gold": 11,
+        "direct": 11,
+        "translation": 11,
+        "fusion": 11
+      },
+      {
+        "id": "clinc_tr_07029",
+        "gold": 11,
+        "direct": 11,
+        "translation": 11,
+        "fusion": 11
+      },
+      {
+        "id": "clinc_tr_07022",
+        "gold": 11,
+        "direct": 11,
+        "translation": 11,
+        "fusion": 11
+      },
+      {
+        "id": "clinc_tr_07004",
+        "gold": 11,
+        "direct": 11,
+        "translation": 11,
+        "fusion": 11
+      },
+      {
+        "id": "clinc_tr_07069",
+        "gold": 11,
+        "direct": 11,
+        "translation": 11,
+        "fusion": 11
+      },
+      {
+        "id": "clinc_tr_07086",
+        "gold": 11,
+        "direct": 11,
+        "translation": 11,
+        "fusion": 11
+      },
+      {
+        "id": "clinc_tr_07056",
+        "gold": 11,
+        "direct": 11,
+        "translation": 11,
+        "fusion": 11
+      },
+      {
+        "id": "clinc_tr_07015",
+        "gold": 11,
+        "direct": 11,
+        "translation": 11,
+        "fusion": 11
+      },
+      {
+        "id": "clinc_tr_06289",
+        "gold": 12,
+        "direct": 12,
+        "translation": 12,
+        "fusion": 12
+      },
+      {
+        "id": "clinc_tr_06245",
+        "gold": 12,
+        "direct": 12,
+        "translation": 12,
+        "fusion": 12
+      },
+      {
+        "id": "clinc_tr_06252",
+        "gold": 12,
+        "direct": 12,
+        "translation": 16,
+        "fusion": 12
+      },
+      {
+        "id": "clinc_tr_06210",
+        "gold": 12,
+        "direct": 12,
+        "translation": 13,
+        "fusion": 12
+      },
+      {
+        "id": "clinc_tr_06203",
+        "gold": 12,
+        "direct": 12,
+        "translation": 14,
+        "fusion": 12
+      },
+      {
+        "id": "clinc_tr_06243",
+        "gold": 12,
+        "direct": 12,
+        "translation": 13,
+        "fusion": 12
+      },
+      {
+        "id": "clinc_tr_06290",
+        "gold": 12,
+        "direct": 14,
+        "translation": 5,
+        "fusion": 14
+      },
+      {
+        "id": "clinc_tr_06287",
+        "gold": 12,
+        "direct": 14,
+        "translation": 14,
+        "fusion": 14
+      },
+      {
+        "id": "clinc_tr_06228",
+        "gold": 12,
+        "direct": 12,
+        "translation": 13,
+        "fusion": 12
+      },
+      {
+        "id": "clinc_tr_06206",
+        "gold": 12,
+        "direct": 12,
+        "translation": 14,
+        "fusion": 12
+      },
+      {
+        "id": "clinc_tr_06220",
+        "gold": 12,
+        "direct": 14,
+        "translation": 6,
+        "fusion": 14
+      },
+      {
+        "id": "clinc_tr_06215",
+        "gold": 12,
+        "direct": 12,
+        "translation": 14,
+        "fusion": 12
+      },
+      {
+        "id": "clinc_tr_06205",
+        "gold": 12,
+        "direct": 14,
+        "translation": 0,
+        "fusion": 14
+      },
+      {
+        "id": "clinc_tr_06219",
+        "gold": 12,
+        "direct": 12,
+        "translation": 4,
+        "fusion": 12
+      },
+      {
+        "id": "clinc_tr_06298",
+        "gold": 12,
+        "direct": 12,
+        "translation": 13,
+        "fusion": 12
+      },
+      {
+        "id": "clinc_tr_06264",
+        "gold": 12,
+        "direct": 12,
+        "translation": 14,
+        "fusion": 12
+      },
+      {
+        "id": "clinc_tr_08392",
+        "gold": 13,
+        "direct": 13,
+        "translation": 13,
+        "fusion": 13
+      },
+      {
+        "id": "clinc_tr_08320",
+        "gold": 13,
+        "direct": 1,
+        "translation": 13,
+        "fusion": 13
+      },
+      {
+        "id": "clinc_tr_08349",
+        "gold": 13,
+        "direct": 13,
+        "translation": 13,
+        "fusion": 13
+      },
+      {
+        "id": "clinc_tr_08389",
+        "gold": 13,
+        "direct": 13,
+        "translation": 13,
+        "fusion": 13
+      },
+      {
+        "id": "clinc_tr_08336",
+        "gold": 13,
+        "direct": 13,
+        "translation": 13,
+        "fusion": 13
+      },
+      {
+        "id": "clinc_tr_08315",
+        "gold": 13,
+        "direct": 1,
+        "translation": 13,
+        "fusion": 13
+      },
+      {
+        "id": "clinc_tr_08317",
+        "gold": 13,
+        "direct": 13,
+        "translation": 13,
+        "fusion": 13
+      },
+      {
+        "id": "clinc_tr_08346",
+        "gold": 13,
+        "direct": 13,
+        "translation": 13,
+        "fusion": 13
+      },
+      {
+        "id": "clinc_tr_08348",
+        "gold": 13,
+        "direct": 13,
+        "translation": 13,
+        "fusion": 13
+      },
+      {
+        "id": "clinc_tr_08376",
+        "gold": 13,
+        "direct": 13,
+        "translation": 13,
+        "fusion": 13
+      },
+      {
+        "id": "clinc_tr_08316",
+        "gold": 13,
+        "direct": 13,
+        "translation": 13,
+        "fusion": 13
+      },
+      {
+        "id": "clinc_tr_08382",
+        "gold": 13,
+        "direct": 13,
+        "translation": 13,
+        "fusion": 13
+      },
+      {
+        "id": "clinc_tr_08394",
+        "gold": 13,
+        "direct": 1,
+        "translation": 13,
+        "fusion": 1
+      },
+      {
+        "id": "clinc_tr_08329",
+        "gold": 13,
+        "direct": 13,
+        "translation": 13,
+        "fusion": 13
+      },
+      {
+        "id": "clinc_tr_08308",
+        "gold": 13,
+        "direct": 1,
+        "translation": 13,
+        "fusion": 13
+      },
+      {
+        "id": "clinc_tr_08312",
+        "gold": 13,
+        "direct": 13,
+        "translation": 13,
+        "fusion": 13
+      },
+      {
+        "id": "clinc_tr_05286",
+        "gold": 14,
+        "direct": 14,
+        "translation": 0,
+        "fusion": 14
+      },
+      {
+        "id": "clinc_tr_05238",
+        "gold": 14,
+        "direct": 14,
+        "translation": 7,
+        "fusion": 14
+      },
+      {
+        "id": "clinc_tr_05217",
+        "gold": 14,
+        "direct": 14,
+        "translation": 9,
+        "fusion": 14
+      },
+      {
+        "id": "clinc_tr_05259",
+        "gold": 14,
+        "direct": 14,
+        "translation": 7,
+        "fusion": 14
+      },
+      {
+        "id": "clinc_tr_05297",
+        "gold": 14,
+        "direct": 14,
+        "translation": 7,
+        "fusion": 14
+      },
+      {
+        "id": "clinc_tr_05215",
+        "gold": 14,
+        "direct": 14,
+        "translation": 3,
+        "fusion": 14
+      },
+      {
+        "id": "clinc_tr_05263",
+        "gold": 14,
+        "direct": 14,
+        "translation": 16,
+        "fusion": 14
+      },
+      {
+        "id": "clinc_tr_05254",
+        "gold": 14,
+        "direct": 14,
+        "translation": 15,
+        "fusion": 14
+      },
+      {
+        "id": "clinc_tr_05283",
+        "gold": 14,
+        "direct": 14,
+        "translation": 17,
+        "fusion": 14
+      },
+      {
+        "id": "clinc_tr_05253",
+        "gold": 14,
+        "direct": 14,
+        "translation": 12,
+        "fusion": 14
+      },
+      {
+        "id": "clinc_tr_05241",
+        "gold": 14,
+        "direct": 14,
+        "translation": 17,
+        "fusion": 14
+      },
+      {
+        "id": "clinc_tr_05209",
+        "gold": 14,
+        "direct": 14,
+        "translation": 17,
+        "fusion": 14
+      },
+      {
+        "id": "clinc_tr_05264",
+        "gold": 14,
+        "direct": 14,
+        "translation": 14,
+        "fusion": 14
+      },
+      {
+        "id": "clinc_tr_05230",
+        "gold": 14,
+        "direct": 14,
+        "translation": 17,
+        "fusion": 14
+      },
+      {
+        "id": "clinc_tr_05296",
+        "gold": 14,
+        "direct": 14,
+        "translation": 7,
+        "fusion": 14
+      },
+      {
+        "id": "clinc_tr_05275",
+        "gold": 14,
+        "direct": 14,
+        "translation": 17,
+        "fusion": 14
+      },
+      {
+        "id": "clinc_tr_03422",
+        "gold": 15,
+        "direct": 15,
+        "translation": 2,
+        "fusion": 15
+      },
+      {
+        "id": "clinc_tr_03427",
+        "gold": 15,
+        "direct": 15,
+        "translation": 17,
+        "fusion": 15
+      },
+      {
+        "id": "clinc_tr_03445",
+        "gold": 15,
+        "direct": 3,
+        "translation": 8,
+        "fusion": 3
+      },
+      {
+        "id": "clinc_tr_03462",
+        "gold": 15,
+        "direct": 15,
+        "translation": 17,
+        "fusion": 15
+      },
+      {
+        "id": "clinc_tr_03498",
+        "gold": 15,
+        "direct": 10,
+        "translation": 8,
+        "fusion": 10
+      },
+      {
+        "id": "clinc_tr_03491",
+        "gold": 15,
+        "direct": 12,
+        "translation": 15,
+        "fusion": 12
+      },
+      {
+        "id": "clinc_tr_03473",
+        "gold": 15,
+        "direct": 15,
+        "translation": 8,
+        "fusion": 15
+      },
+      {
+        "id": "clinc_tr_03432",
+        "gold": 15,
+        "direct": 15,
+        "translation": 9,
+        "fusion": 15
+      },
+      {
+        "id": "clinc_tr_03465",
+        "gold": 15,
+        "direct": 10,
+        "translation": 3,
+        "fusion": 10
+      },
+      {
+        "id": "clinc_tr_03406",
+        "gold": 15,
+        "direct": 15,
+        "translation": 9,
+        "fusion": 15
+      },
+      {
+        "id": "clinc_tr_03493",
+        "gold": 15,
+        "direct": 15,
+        "translation": 17,
+        "fusion": 15
+      },
+      {
+        "id": "clinc_tr_03455",
+        "gold": 15,
+        "direct": 15,
+        "translation": 9,
+        "fusion": 15
+      },
+      {
+        "id": "clinc_tr_03413",
+        "gold": 15,
+        "direct": 15,
+        "translation": 15,
+        "fusion": 15
+      },
+      {
+        "id": "clinc_tr_03489",
+        "gold": 15,
+        "direct": 11,
+        "translation": 15,
+        "fusion": 15
+      },
+      {
+        "id": "clinc_tr_03460",
+        "gold": 15,
+        "direct": 15,
+        "translation": 9,
+        "fusion": 15
+      },
+      {
+        "id": "clinc_tr_03411",
+        "gold": 15,
+        "direct": 15,
+        "translation": 8,
+        "fusion": 15
+      },
+      {
+        "id": "clinc_tr_05734",
+        "gold": 16,
+        "direct": 16,
+        "translation": 12,
+        "fusion": 16
+      },
+      {
+        "id": "clinc_tr_05749",
+        "gold": 16,
+        "direct": 12,
+        "translation": 13,
+        "fusion": 12
+      },
+      {
+        "id": "clinc_tr_05764",
+        "gold": 16,
+        "direct": 14,
+        "translation": 16,
+        "fusion": 12
+      },
+      {
+        "id": "clinc_tr_05741",
+        "gold": 16,
+        "direct": 12,
+        "translation": 8,
+        "fusion": 12
+      },
+      {
+        "id": "clinc_tr_05700",
+        "gold": 16,
+        "direct": 16,
+        "translation": 13,
+        "fusion": 16
+      },
+      {
+        "id": "clinc_tr_05719",
+        "gold": 16,
+        "direct": 12,
+        "translation": 13,
+        "fusion": 12
+      },
+      {
+        "id": "clinc_tr_05783",
+        "gold": 16,
+        "direct": 12,
+        "translation": 13,
+        "fusion": 12
+      },
+      {
+        "id": "clinc_tr_05736",
+        "gold": 16,
+        "direct": 16,
+        "translation": 13,
+        "fusion": 16
+      },
+      {
+        "id": "clinc_tr_05763",
+        "gold": 16,
+        "direct": 12,
+        "translation": 13,
+        "fusion": 12
+      },
+      {
+        "id": "clinc_tr_05751",
+        "gold": 16,
+        "direct": 16,
+        "translation": 16,
+        "fusion": 16
+      },
+      {
+        "id": "clinc_tr_05784",
+        "gold": 16,
+        "direct": 16,
+        "translation": 16,
+        "fusion": 16
+      },
+      {
+        "id": "clinc_tr_05750",
+        "gold": 16,
+        "direct": 16,
+        "translation": 13,
+        "fusion": 16
+      },
+      {
+        "id": "clinc_tr_05777",
+        "gold": 16,
+        "direct": 12,
+        "translation": 13,
+        "fusion": 12
+      },
+      {
+        "id": "clinc_tr_05767",
+        "gold": 16,
+        "direct": 16,
+        "translation": 13,
+        "fusion": 16
+      },
+      {
+        "id": "clinc_tr_05731",
+        "gold": 16,
+        "direct": 16,
+        "translation": 16,
+        "fusion": 16
+      },
+      {
+        "id": "clinc_tr_05715",
+        "gold": 16,
+        "direct": 12,
+        "translation": 17,
+        "fusion": 12
+      },
+      {
+        "id": "clinc_tr_10864",
+        "gold": 17,
+        "direct": 17,
+        "translation": 7,
+        "fusion": 17
+      },
+      {
+        "id": "clinc_tr_10800",
+        "gold": 17,
+        "direct": 17,
+        "translation": 15,
+        "fusion": 17
+      },
+      {
+        "id": "clinc_tr_10837",
+        "gold": 17,
+        "direct": 17,
+        "translation": 17,
+        "fusion": 17
+      },
+      {
+        "id": "clinc_tr_10895",
+        "gold": 17,
+        "direct": 17,
+        "translation": 1,
+        "fusion": 17
+      },
+      {
+        "id": "clinc_tr_10879",
+        "gold": 17,
+        "direct": 17,
+        "translation": 1,
+        "fusion": 17
+      },
+      {
+        "id": "clinc_tr_10829",
+        "gold": 17,
+        "direct": 17,
+        "translation": 17,
+        "fusion": 17
+      },
+      {
+        "id": "clinc_tr_10801",
+        "gold": 17,
+        "direct": 17,
+        "translation": 17,
+        "fusion": 17
+      },
+      {
+        "id": "clinc_tr_10860",
+        "gold": 17,
+        "direct": 17,
+        "translation": 17,
+        "fusion": 17
+      },
+      {
+        "id": "clinc_tr_10875",
+        "gold": 17,
+        "direct": 17,
+        "translation": 4,
+        "fusion": 17
+      },
+      {
+        "id": "clinc_tr_10854",
+        "gold": 17,
+        "direct": 17,
+        "translation": 1,
+        "fusion": 17
+      },
+      {
+        "id": "clinc_tr_10842",
+        "gold": 17,
+        "direct": 17,
+        "translation": 7,
+        "fusion": 17
+      },
+      {
+        "id": "clinc_tr_10893",
+        "gold": 17,
+        "direct": 17,
+        "translation": 1,
+        "fusion": 17
+      },
+      {
+        "id": "clinc_tr_10834",
+        "gold": 17,
+        "direct": 17,
+        "translation": 7,
+        "fusion": 17
+      },
+      {
+        "id": "clinc_tr_10839",
+        "gold": 17,
+        "direct": 17,
+        "translation": 1,
+        "fusion": 17
+      },
+      {
+        "id": "clinc_tr_10830",
+        "gold": 17,
+        "direct": 17,
+        "translation": 7,
+        "fusion": 17
+      },
+      {
+        "id": "clinc_tr_10847",
+        "gold": 17,
+        "direct": 17,
+        "translation": 7,
+        "fusion": 17
+      }
+    ],
+    "clinc150:paraphrase": [
+      {
+        "id": "clinc_tr_12889",
+        "gold": 0,
+        "direct": 3,
+        "translation": 0,
+        "fusion": 3
+      },
+      {
+        "id": "clinc_tr_12817",
+        "gold": 0,
+        "direct": 4,
+        "translation": 0,
+        "fusion": 4
+      },
+      {
+        "id": "clinc_tr_12839",
+        "gold": 0,
+        "direct": 4,
+        "translation": 0,
+        "fusion": 0
+      },
+      {
+        "id": "clinc_tr_12848",
+        "gold": 0,
+        "direct": 0,
+        "translation": 0,
+        "fusion": 0
+      },
+      {
+        "id": "clinc_tr_12829",
+        "gold": 0,
+        "direct": 3,
+        "translation": 0,
+        "fusion": 3
+      },
+      {
+        "id": "clinc_tr_12887",
+        "gold": 0,
+        "direct": 7,
+        "translation": 0,
+        "fusion": 7
+      },
+      {
+        "id": "clinc_tr_12860",
+        "gold": 0,
+        "direct": 3,
+        "translation": 0,
+        "fusion": 0
+      },
+      {
+        "id": "clinc_tr_12809",
+        "gold": 0,
+        "direct": 3,
+        "translation": 7,
+        "fusion": 7
+      },
+      {
+        "id": "clinc_tr_12847",
+        "gold": 0,
+        "direct": 3,
+        "translation": 0,
+        "fusion": 7
+      },
+      {
+        "id": "clinc_tr_12838",
+        "gold": 0,
+        "direct": 8,
+        "translation": 0,
+        "fusion": 8
+      },
+      {
+        "id": "clinc_tr_12894",
+        "gold": 0,
+        "direct": 7,
+        "translation": 0,
+        "fusion": 7
+      },
+      {
+        "id": "clinc_tr_12870",
+        "gold": 0,
+        "direct": 0,
+        "translation": 7,
+        "fusion": 0
+      },
+      {
+        "id": "clinc_tr_12831",
+        "gold": 0,
+        "direct": 7,
+        "translation": 0,
+        "fusion": 7
+      },
+      {
+        "id": "clinc_tr_12850",
+        "gold": 0,
+        "direct": 9,
+        "translation": 7,
+        "fusion": 7
+      },
+      {
+        "id": "clinc_tr_12884",
+        "gold": 0,
+        "direct": 7,
+        "translation": 0,
+        "fusion": 7
+      },
+      {
+        "id": "clinc_tr_12851",
+        "gold": 0,
+        "direct": 0,
+        "translation": 0,
+        "fusion": 0
+      },
+      {
+        "id": "clinc_tr_05662",
+        "gold": 1,
+        "direct": 1,
+        "translation": 13,
+        "fusion": 1
+      },
+      {
+        "id": "clinc_tr_05627",
+        "gold": 1,
+        "direct": 13,
+        "translation": 1,
+        "fusion": 13
+      },
+      {
+        "id": "clinc_tr_05632",
+        "gold": 1,
+        "direct": 15,
+        "translation": 2,
+        "fusion": 1
+      },
+      {
+        "id": "clinc_tr_05681",
+        "gold": 1,
+        "direct": 13,
+        "translation": 1,
+        "fusion": 13
+      },
+      {
+        "id": "clinc_tr_05639",
+        "gold": 1,
+        "direct": 13,
+        "translation": 1,
+        "fusion": 13
+      },
+      {
+        "id": "clinc_tr_05652",
+        "gold": 1,
+        "direct": 13,
+        "translation": 1,
+        "fusion": 13
+      },
+      {
+        "id": "clinc_tr_05663",
+        "gold": 1,
+        "direct": 1,
+        "translation": 13,
+        "fusion": 13
+      },
+      {
+        "id": "clinc_tr_05671",
+        "gold": 1,
+        "direct": 13,
+        "translation": 1,
+        "fusion": 1
+      },
+      {
+        "id": "clinc_tr_05633",
+        "gold": 1,
+        "direct": 13,
+        "translation": 13,
+        "fusion": 13
+      },
+      {
+        "id": "clinc_tr_05653",
+        "gold": 1,
+        "direct": 13,
+        "translation": 4,
+        "fusion": 1
+      },
+      {
+        "id": "clinc_tr_05649",
+        "gold": 1,
+        "direct": 13,
+        "translation": 13,
+        "fusion": 13
+      },
+      {
+        "id": "clinc_tr_05622",
+        "gold": 1,
+        "direct": 13,
+        "translation": 13,
+        "fusion": 13
+      },
+      {
+        "id": "clinc_tr_05611",
+        "gold": 1,
+        "direct": 13,
+        "translation": 13,
+        "fusion": 13
+      },
+      {
+        "id": "clinc_tr_05648",
+        "gold": 1,
+        "direct": 13,
+        "translation": 1,
+        "fusion": 13
+      },
+      {
+        "id": "clinc_tr_05606",
+        "gold": 1,
+        "direct": 13,
+        "translation": 1,
+        "fusion": 13
+      },
+      {
+        "id": "clinc_tr_05668",
+        "gold": 1,
+        "direct": 13,
+        "translation": 13,
+        "fusion": 13
+      },
+      {
+        "id": "clinc_tr_14999",
+        "gold": 2,
+        "direct": 2,
+        "translation": 2,
+        "fusion": 2
+      },
+      {
+        "id": "clinc_tr_14940",
+        "gold": 2,
+        "direct": 2,
+        "translation": 2,
+        "fusion": 2
+      },
+      {
+        "id": "clinc_tr_14962",
+        "gold": 2,
+        "direct": 2,
+        "translation": 2,
+        "fusion": 2
+      },
+      {
+        "id": "clinc_tr_14991",
+        "gold": 2,
+        "direct": 2,
+        "translation": 2,
+        "fusion": 2
+      },
+      {
+        "id": "clinc_tr_14966",
+        "gold": 2,
+        "direct": 2,
+        "translation": 2,
+        "fusion": 2
+      },
+      {
+        "id": "clinc_tr_14926",
+        "gold": 2,
+        "direct": 2,
+        "translation": 2,
+        "fusion": 2
+      },
+      {
+        "id": "clinc_tr_14987",
+        "gold": 2,
+        "direct": 2,
+        "translation": 2,
+        "fusion": 2
+      },
+      {
+        "id": "clinc_tr_14992",
+        "gold": 2,
+        "direct": 2,
+        "translation": 2,
+        "fusion": 2
+      },
+      {
+        "id": "clinc_tr_14967",
+        "gold": 2,
+        "direct": 2,
+        "translation": 2,
+        "fusion": 2
+      },
+      {
+        "id": "clinc_tr_14912",
+        "gold": 2,
+        "direct": 2,
+        "translation": 2,
+        "fusion": 2
+      },
+      {
+        "id": "clinc_tr_14901",
+        "gold": 2,
+        "direct": 2,
+        "translation": 2,
+        "fusion": 2
+      },
+      {
+        "id": "clinc_tr_14983",
+        "gold": 2,
+        "direct": 2,
+        "translation": 2,
+        "fusion": 2
+      },
+      {
+        "id": "clinc_tr_14980",
+        "gold": 2,
+        "direct": 2,
+        "translation": 2,
+        "fusion": 2
+      },
+      {
+        "id": "clinc_tr_14925",
+        "gold": 2,
+        "direct": 2,
+        "translation": 2,
+        "fusion": 2
+      },
+      {
+        "id": "clinc_tr_14956",
+        "gold": 2,
+        "direct": 2,
+        "translation": 2,
+        "fusion": 2
+      },
+      {
+        "id": "clinc_tr_14997",
+        "gold": 2,
+        "direct": 2,
+        "translation": 5,
+        "fusion": 2
+      },
+      {
+        "id": "clinc_tr_09193",
+        "gold": 3,
+        "direct": 11,
+        "translation": 3,
+        "fusion": 3
+      },
+      {
+        "id": "clinc_tr_09120",
+        "gold": 3,
+        "direct": 7,
+        "translation": 7,
+        "fusion": 7
+      },
+      {
+        "id": "clinc_tr_09186",
+        "gold": 3,
+        "direct": 3,
+        "translation": 3,
+        "fusion": 3
+      },
+      {
+        "id": "clinc_tr_09115",
+        "gold": 3,
+        "direct": 3,
+        "translation": 3,
+        "fusion": 3
+      },
+      {
+        "id": "clinc_tr_09176",
+        "gold": 3,
+        "direct": 3,
+        "translation": 3,
+        "fusion": 3
+      },
+      {
+        "id": "clinc_tr_09185",
+        "gold": 3,
+        "direct": 3,
+        "translation": 3,
+        "fusion": 3
+      },
+      {
+        "id": "clinc_tr_09131",
+        "gold": 3,
+        "direct": 3,
+        "translation": 3,
+        "fusion": 3
+      },
+      {
+        "id": "clinc_tr_09148",
+        "gold": 3,
+        "direct": 3,
+        "translation": 3,
+        "fusion": 3
+      },
+      {
+        "id": "clinc_tr_09174",
+        "gold": 3,
+        "direct": 3,
+        "translation": 3,
+        "fusion": 3
+      },
+      {
+        "id": "clinc_tr_09153",
+        "gold": 3,
+        "direct": 13,
+        "translation": 3,
+        "fusion": 3
+      },
+      {
+        "id": "clinc_tr_09143",
+        "gold": 3,
+        "direct": 3,
+        "translation": 3,
+        "fusion": 3
+      },
+      {
+        "id": "clinc_tr_09105",
+        "gold": 3,
+        "direct": 3,
+        "translation": 3,
+        "fusion": 3
+      },
+      {
+        "id": "clinc_tr_09109",
+        "gold": 3,
+        "direct": 3,
+        "translation": 3,
+        "fusion": 3
+      },
+      {
+        "id": "clinc_tr_09184",
+        "gold": 3,
+        "direct": 3,
+        "translation": 3,
+        "fusion": 3
+      },
+      {
+        "id": "clinc_tr_09190",
+        "gold": 3,
+        "direct": 3,
+        "translation": 3,
+        "fusion": 3
+      },
+      {
+        "id": "clinc_tr_09171",
+        "gold": 3,
+        "direct": 3,
+        "translation": 3,
+        "fusion": 3
+      },
+      {
+        "id": "clinc_tr_10757",
+        "gold": 4,
+        "direct": 4,
+        "translation": 4,
+        "fusion": 4
+      },
+      {
+        "id": "clinc_tr_10769",
+        "gold": 4,
+        "direct": 4,
+        "translation": 4,
+        "fusion": 4
+      },
+      {
+        "id": "clinc_tr_10789",
+        "gold": 4,
+        "direct": 4,
+        "translation": 4,
+        "fusion": 4
+      },
+      {
+        "id": "clinc_tr_10724",
+        "gold": 4,
+        "direct": 4,
+        "translation": 4,
+        "fusion": 4
+      },
+      {
+        "id": "clinc_tr_10706",
+        "gold": 4,
+        "direct": 4,
+        "translation": 4,
+        "fusion": 4
+      },
+      {
+        "id": "clinc_tr_10716",
+        "gold": 4,
+        "direct": 4,
+        "translation": 17,
+        "fusion": 17
+      },
+      {
+        "id": "clinc_tr_10722",
+        "gold": 4,
+        "direct": 4,
+        "translation": 4,
+        "fusion": 4
+      },
+      {
+        "id": "clinc_tr_10748",
+        "gold": 4,
+        "direct": 4,
+        "translation": 16,
+        "fusion": 17
+      },
+      {
+        "id": "clinc_tr_10776",
+        "gold": 4,
+        "direct": 4,
+        "translation": 4,
+        "fusion": 4
+      },
+      {
+        "id": "clinc_tr_10705",
+        "gold": 4,
+        "direct": 17,
+        "translation": 4,
+        "fusion": 4
+      },
+      {
+        "id": "clinc_tr_10796",
+        "gold": 4,
+        "direct": 4,
+        "translation": 2,
+        "fusion": 4
+      },
+      {
+        "id": "clinc_tr_10745",
+        "gold": 4,
+        "direct": 17,
+        "translation": 4,
+        "fusion": 4
+      },
+      {
+        "id": "clinc_tr_10797",
+        "gold": 4,
+        "direct": 17,
+        "translation": 14,
+        "fusion": 17
+      },
+      {
+        "id": "clinc_tr_10735",
+        "gold": 4,
+        "direct": 4,
+        "translation": 1,
+        "fusion": 4
+      },
+      {
+        "id": "clinc_tr_10709",
+        "gold": 4,
+        "direct": 4,
+        "translation": 14,
+        "fusion": 4
+      },
+      {
+        "id": "clinc_tr_10777",
+        "gold": 4,
+        "direct": 4,
+        "translation": 4,
+        "fusion": 4
+      },
+      {
+        "id": "clinc_tr_00364",
+        "gold": 5,
+        "direct": 5,
+        "translation": 6,
+        "fusion": 5
+      },
+      {
+        "id": "clinc_tr_00370",
+        "gold": 5,
+        "direct": 5,
+        "translation": 5,
+        "fusion": 5
+      },
+      {
+        "id": "clinc_tr_00388",
+        "gold": 5,
+        "direct": 5,
+        "translation": 7,
+        "fusion": 5
+      },
+      {
+        "id": "clinc_tr_00346",
+        "gold": 5,
+        "direct": 5,
+        "translation": 16,
+        "fusion": 5
+      },
+      {
+        "id": "clinc_tr_00300",
+        "gold": 5,
+        "direct": 5,
+        "translation": 4,
+        "fusion": 5
+      },
+      {
+        "id": "clinc_tr_00307",
+        "gold": 5,
+        "direct": 5,
+        "translation": 4,
+        "fusion": 5
+      },
+      {
+        "id": "clinc_tr_00344",
+        "gold": 5,
+        "direct": 5,
+        "translation": 15,
+        "fusion": 5
+      },
+      {
+        "id": "clinc_tr_00376",
+        "gold": 5,
+        "direct": 5,
+        "translation": 4,
+        "fusion": 5
+      },
+      {
+        "id": "clinc_tr_00333",
+        "gold": 5,
+        "direct": 5,
+        "translation": 5,
+        "fusion": 5
+      },
+      {
+        "id": "clinc_tr_00337",
+        "gold": 5,
+        "direct": 5,
+        "translation": 5,
+        "fusion": 5
+      },
+      {
+        "id": "clinc_tr_00347",
+        "gold": 5,
+        "direct": 5,
+        "translation": 4,
+        "fusion": 5
+      },
+      {
+        "id": "clinc_tr_00332",
+        "gold": 5,
+        "direct": 6,
+        "translation": 15,
+        "fusion": 6
+      },
+      {
+        "id": "clinc_tr_00396",
+        "gold": 5,
+        "direct": 5,
+        "translation": 14,
+        "fusion": 5
+      },
+      {
+        "id": "clinc_tr_00353",
+        "gold": 5,
+        "direct": 5,
+        "translation": 17,
+        "fusion": 5
+      },
+      {
+        "id": "clinc_tr_00311",
+        "gold": 5,
+        "direct": 14,
+        "translation": 9,
+        "fusion": 14
+      },
+      {
+        "id": "clinc_tr_00345",
+        "gold": 5,
+        "direct": 5,
+        "translation": 6,
+        "fusion": 5
+      },
+      {
+        "id": "clinc_tr_01791",
+        "gold": 6,
+        "direct": 6,
+        "translation": 14,
+        "fusion": 6
+      },
+      {
+        "id": "clinc_tr_01769",
+        "gold": 6,
+        "direct": 6,
+        "translation": 16,
+        "fusion": 6
+      },
+      {
+        "id": "clinc_tr_01735",
+        "gold": 6,
+        "direct": 6,
+        "translation": 9,
+        "fusion": 6
+      },
+      {
+        "id": "clinc_tr_01797",
+        "gold": 6,
+        "direct": 6,
+        "translation": 2,
+        "fusion": 6
+      },
+      {
+        "id": "clinc_tr_01765",
+        "gold": 6,
+        "direct": 6,
+        "translation": 14,
+        "fusion": 6
+      },
+      {
+        "id": "clinc_tr_01776",
+        "gold": 6,
+        "direct": 6,
+        "translation": 9,
+        "fusion": 6
+      },
+      {
+        "id": "clinc_tr_01766",
+        "gold": 6,
+        "direct": 6,
+        "translation": 17,
+        "fusion": 6
+      },
+      {
+        "id": "clinc_tr_01711",
+        "gold": 6,
+        "direct": 6,
+        "translation": 17,
+        "fusion": 6
+      },
+      {
+        "id": "clinc_tr_01751",
+        "gold": 6,
+        "direct": 6,
+        "translation": 8,
+        "fusion": 6
+      },
+      {
+        "id": "clinc_tr_01786",
+        "gold": 6,
+        "direct": 4,
+        "translation": 6,
+        "fusion": 14
+      },
+      {
+        "id": "clinc_tr_01760",
+        "gold": 6,
+        "direct": 6,
+        "translation": 8,
+        "fusion": 6
+      },
+      {
+        "id": "clinc_tr_01768",
+        "gold": 6,
+        "direct": 6,
+        "translation": 17,
+        "fusion": 6
+      },
+      {
+        "id": "clinc_tr_01743",
+        "gold": 6,
+        "direct": 6,
+        "translation": 9,
+        "fusion": 6
+      },
+      {
+        "id": "clinc_tr_01774",
+        "gold": 6,
+        "direct": 1,
+        "translation": 14,
+        "fusion": 14
+      },
+      {
+        "id": "clinc_tr_01740",
+        "gold": 6,
+        "direct": 6,
+        "translation": 12,
+        "fusion": 6
+      },
+      {
+        "id": "clinc_tr_01710",
+        "gold": 6,
+        "direct": 6,
+        "translation": 16,
+        "fusion": 6
+      },
+      {
+        "id": "clinc_tr_13467",
+        "gold": 7,
+        "direct": 7,
+        "translation": 4,
+        "fusion": 7
+      },
+      {
+        "id": "clinc_tr_13440",
+        "gold": 7,
+        "direct": 7,
+        "translation": 10,
+        "fusion": 7
+      },
+      {
+        "id": "clinc_tr_13452",
+        "gold": 7,
+        "direct": 7,
+        "translation": 1,
+        "fusion": 7
+      },
+      {
+        "id": "clinc_tr_13457",
+        "gold": 7,
+        "direct": 7,
+        "translation": 2,
+        "fusion": 7
+      },
+      {
+        "id": "clinc_tr_13479",
+        "gold": 7,
+        "direct": 7,
+        "translation": 4,
+        "fusion": 4
+      },
+      {
+        "id": "clinc_tr_13447",
+        "gold": 7,
+        "direct": 7,
+        "translation": 7,
+        "fusion": 7
+      },
+      {
+        "id": "clinc_tr_13421",
+        "gold": 7,
+        "direct": 7,
+        "translation": 0,
+        "fusion": 7
+      },
+      {
+        "id": "clinc_tr_13420",
+        "gold": 7,
+        "direct": 7,
+        "translation": 4,
+        "fusion": 7
+      },
+      {
+        "id": "clinc_tr_13438",
+        "gold": 7,
+        "direct": 7,
+        "translation": 0,
+        "fusion": 7
+      },
+      {
+        "id": "clinc_tr_13487",
+        "gold": 7,
+        "direct": 7,
+        "translation": 0,
+        "fusion": 7
+      },
+      {
+        "id": "clinc_tr_13489",
+        "gold": 7,
+        "direct": 7,
+        "translation": 4,
+        "fusion": 7
+      },
+      {
+        "id": "clinc_tr_13472",
+        "gold": 7,
+        "direct": 7,
+        "translation": 4,
+        "fusion": 7
+      },
+      {
+        "id": "clinc_tr_13401",
+        "gold": 7,
+        "direct": 7,
+        "translation": 0,
+        "fusion": 7
+      },
+      {
+        "id": "clinc_tr_13448",
+        "gold": 7,
+        "direct": 7,
+        "translation": 0,
+        "fusion": 7
+      },
+      {
+        "id": "clinc_tr_13450",
+        "gold": 7,
+        "direct": 7,
+        "translation": 0,
+        "fusion": 7
+      },
+      {
+        "id": "clinc_tr_13418",
+        "gold": 7,
+        "direct": 7,
+        "translation": 7,
+        "fusion": 7
+      },
+      {
+        "id": "clinc_tr_07219",
+        "gold": 8,
+        "direct": 8,
+        "translation": 7,
+        "fusion": 8
+      },
+      {
+        "id": "clinc_tr_07227",
+        "gold": 8,
+        "direct": 8,
+        "translation": 11,
+        "fusion": 8
+      },
+      {
+        "id": "clinc_tr_07269",
+        "gold": 8,
+        "direct": 8,
+        "translation": null,
+        "fusion": 8
+      },
+      {
+        "id": "clinc_tr_07276",
+        "gold": 8,
+        "direct": 8,
+        "translation": null,
+        "fusion": 8
+      },
+      {
+        "id": "clinc_tr_07212",
+        "gold": 8,
+        "direct": 8,
+        "translation": 14,
+        "fusion": 8
+      },
+      {
+        "id": "clinc_tr_07226",
+        "gold": 8,
+        "direct": 8,
+        "translation": 4,
+        "fusion": 8
+      },
+      {
+        "id": "clinc_tr_07210",
+        "gold": 8,
+        "direct": 8,
+        "translation": 6,
+        "fusion": 8
+      },
+      {
+        "id": "clinc_tr_07206",
+        "gold": 8,
+        "direct": 8,
+        "translation": 9,
+        "fusion": 8
+      },
+      {
+        "id": "clinc_tr_07294",
+        "gold": 8,
+        "direct": 8,
+        "translation": 9,
+        "fusion": 8
+      },
+      {
+        "id": "clinc_tr_07257",
+        "gold": 8,
+        "direct": 8,
+        "translation": 11,
+        "fusion": 8
+      },
+      {
+        "id": "clinc_tr_07275",
+        "gold": 8,
+        "direct": 8,
+        "translation": 9,
+        "fusion": 8
+      },
+      {
+        "id": "clinc_tr_07262",
+        "gold": 8,
+        "direct": 8,
+        "translation": 9,
+        "fusion": 8
+      },
+      {
+        "id": "clinc_tr_07292",
+        "gold": 8,
+        "direct": 8,
+        "translation": 12,
+        "fusion": 8
+      },
+      {
+        "id": "clinc_tr_07256",
+        "gold": 8,
+        "direct": 8,
+        "translation": 11,
+        "fusion": 8
+      },
+      {
+        "id": "clinc_tr_07232",
+        "gold": 8,
+        "direct": 8,
+        "translation": 11,
+        "fusion": 8
+      },
+      {
+        "id": "clinc_tr_07273",
+        "gold": 8,
+        "direct": 8,
+        "translation": 17,
+        "fusion": 8
+      },
+      {
+        "id": "clinc_tr_10410",
+        "gold": 9,
+        "direct": 4,
+        "translation": 7,
+        "fusion": 9
+      },
+      {
+        "id": "clinc_tr_10421",
+        "gold": 9,
+        "direct": 9,
+        "translation": 7,
+        "fusion": 9
+      },
+      {
+        "id": "clinc_tr_10476",
+        "gold": 9,
+        "direct": 9,
+        "translation": 16,
+        "fusion": 9
+      },
+      {
+        "id": "clinc_tr_10453",
+        "gold": 9,
+        "direct": 9,
+        "translation": 17,
+        "fusion": 9
+      },
+      {
+        "id": "clinc_tr_10436",
+        "gold": 9,
+        "direct": 9,
+        "translation": 7,
+        "fusion": 9
+      },
+      {
+        "id": "clinc_tr_10454",
+        "gold": 9,
+        "direct": 7,
+        "translation": 5,
+        "fusion": 7
+      },
+      {
+        "id": "clinc_tr_10464",
+        "gold": 9,
+        "direct": 9,
+        "translation": 13,
+        "fusion": 9
+      },
+      {
+        "id": "clinc_tr_10430",
+        "gold": 9,
+        "direct": 9,
+        "translation": 1,
+        "fusion": 9
+      },
+      {
+        "id": "clinc_tr_10490",
+        "gold": 9,
+        "direct": 9,
+        "translation": 17,
+        "fusion": 9
+      },
+      {
+        "id": "clinc_tr_10403",
+        "gold": 9,
+        "direct": 9,
+        "translation": 14,
+        "fusion": 9
+      },
+      {
+        "id": "clinc_tr_10474",
+        "gold": 9,
+        "direct": 9,
+        "translation": 1,
+        "fusion": 9
+      },
+      {
+        "id": "clinc_tr_10411",
+        "gold": 9,
+        "direct": 9,
+        "translation": 5,
+        "fusion": 9
+      },
+      {
+        "id": "clinc_tr_10484",
+        "gold": 9,
+        "direct": 9,
+        "translation": 16,
+        "fusion": 9
+      },
+      {
+        "id": "clinc_tr_10428",
+        "gold": 9,
+        "direct": 7,
+        "translation": 5,
+        "fusion": 7
+      },
+      {
+        "id": "clinc_tr_10424",
+        "gold": 9,
+        "direct": 9,
+        "translation": 5,
+        "fusion": 9
+      },
+      {
+        "id": "clinc_tr_10495",
+        "gold": 9,
+        "direct": 9,
+        "translation": 7,
+        "fusion": 9
+      },
+      {
+        "id": "clinc_tr_06129",
+        "gold": 10,
+        "direct": 3,
+        "translation": 10,
+        "fusion": 3
+      },
+      {
+        "id": "clinc_tr_06174",
+        "gold": 10,
+        "direct": 10,
+        "translation": 10,
+        "fusion": 10
+      },
+      {
+        "id": "clinc_tr_06122",
+        "gold": 10,
+        "direct": 7,
+        "translation": 10,
+        "fusion": 7
+      },
+      {
+        "id": "clinc_tr_06146",
+        "gold": 10,
+        "direct": 15,
+        "translation": 10,
+        "fusion": 15
+      },
+      {
+        "id": "clinc_tr_06176",
+        "gold": 10,
+        "direct": 11,
+        "translation": 10,
+        "fusion": 11
+      },
+      {
+        "id": "clinc_tr_06165",
+        "gold": 10,
+        "direct": 10,
+        "translation": 10,
+        "fusion": 10
+      },
+      {
+        "id": "clinc_tr_06124",
+        "gold": 10,
+        "direct": 10,
+        "translation": 10,
+        "fusion": 10
+      },
+      {
+        "id": "clinc_tr_06197",
+        "gold": 10,
+        "direct": 10,
+        "translation": 10,
+        "fusion": 10
+      },
+      {
+        "id": "clinc_tr_06149",
+        "gold": 10,
+        "direct": 10,
+        "translation": 10,
+        "fusion": 10
+      },
+      {
+        "id": "clinc_tr_06145",
+        "gold": 10,
+        "direct": 7,
+        "translation": 10,
+        "fusion": 7
+      },
+      {
+        "id": "clinc_tr_06159",
+        "gold": 10,
+        "direct": 10,
+        "translation": 4,
+        "fusion": 10
+      },
+      {
+        "id": "clinc_tr_06110",
+        "gold": 10,
+        "direct": 8,
+        "translation": 6,
+        "fusion": 8
+      },
+      {
+        "id": "clinc_tr_06160",
+        "gold": 10,
+        "direct": 10,
+        "translation": 10,
+        "fusion": 10
+      },
+      {
+        "id": "clinc_tr_06113",
+        "gold": 10,
+        "direct": 10,
+        "translation": 14,
+        "fusion": 10
+      },
+      {
+        "id": "clinc_tr_06182",
+        "gold": 10,
+        "direct": 13,
+        "translation": 14,
+        "fusion": 10
+      },
+      {
+        "id": "clinc_tr_06114",
+        "gold": 10,
+        "direct": 10,
+        "translation": 10,
+        "fusion": 10
+      },
+      {
+        "id": "clinc_tr_07092",
+        "gold": 11,
+        "direct": 11,
+        "translation": 11,
+        "fusion": 11
+      },
+      {
+        "id": "clinc_tr_07017",
+        "gold": 11,
+        "direct": 11,
+        "translation": 15,
+        "fusion": 11
+      },
+      {
+        "id": "clinc_tr_07050",
+        "gold": 11,
+        "direct": 11,
+        "translation": 11,
+        "fusion": 11
+      },
+      {
+        "id": "clinc_tr_07041",
+        "gold": 11,
+        "direct": 11,
+        "translation": 11,
+        "fusion": 11
+      },
+      {
+        "id": "clinc_tr_07007",
+        "gold": 11,
+        "direct": 11,
+        "translation": 11,
+        "fusion": 11
+      },
+      {
+        "id": "clinc_tr_07074",
+        "gold": 11,
+        "direct": 11,
+        "translation": 11,
+        "fusion": 11
+      },
+      {
+        "id": "clinc_tr_07014",
+        "gold": 11,
+        "direct": 11,
+        "translation": 11,
+        "fusion": 11
+      },
+      {
+        "id": "clinc_tr_07018",
+        "gold": 11,
+        "direct": 11,
+        "translation": 3,
+        "fusion": 11
+      },
+      {
+        "id": "clinc_tr_07058",
+        "gold": 11,
+        "direct": 11,
+        "translation": 11,
+        "fusion": 11
+      },
+      {
+        "id": "clinc_tr_07029",
+        "gold": 11,
+        "direct": 11,
+        "translation": 11,
+        "fusion": 11
+      },
+      {
+        "id": "clinc_tr_07022",
+        "gold": 11,
+        "direct": 11,
+        "translation": 11,
+        "fusion": 11
+      },
+      {
+        "id": "clinc_tr_07004",
+        "gold": 11,
+        "direct": 11,
+        "translation": 11,
+        "fusion": 11
+      },
+      {
+        "id": "clinc_tr_07069",
+        "gold": 11,
+        "direct": 11,
+        "translation": 11,
+        "fusion": 11
+      },
+      {
+        "id": "clinc_tr_07086",
+        "gold": 11,
+        "direct": 11,
+        "translation": 11,
+        "fusion": 11
+      },
+      {
+        "id": "clinc_tr_07056",
+        "gold": 11,
+        "direct": 11,
+        "translation": 11,
+        "fusion": 11
+      },
+      {
+        "id": "clinc_tr_07015",
+        "gold": 11,
+        "direct": 11,
+        "translation": 11,
+        "fusion": 11
+      },
+      {
+        "id": "clinc_tr_06289",
+        "gold": 12,
+        "direct": 13,
+        "translation": 1,
+        "fusion": 13
+      },
+      {
+        "id": "clinc_tr_06245",
+        "gold": 12,
+        "direct": 13,
+        "translation": 12,
+        "fusion": 13
+      },
+      {
+        "id": "clinc_tr_06252",
+        "gold": 12,
+        "direct": 12,
+        "translation": 12,
+        "fusion": 12
+      },
+      {
+        "id": "clinc_tr_06210",
+        "gold": 12,
+        "direct": 17,
+        "translation": 6,
+        "fusion": 17
+      },
+      {
+        "id": "clinc_tr_06203",
+        "gold": 12,
+        "direct": 17,
+        "translation": 12,
+        "fusion": 12
+      },
+      {
+        "id": "clinc_tr_06243",
+        "gold": 12,
+        "direct": 13,
+        "translation": 12,
+        "fusion": 13
+      },
+      {
+        "id": "clinc_tr_06290",
+        "gold": 12,
+        "direct": 12,
+        "translation": 2,
+        "fusion": 12
+      },
+      {
+        "id": "clinc_tr_06287",
+        "gold": 12,
+        "direct": 7,
+        "translation": 7,
+        "fusion": 7
+      },
+      {
+        "id": "clinc_tr_06228",
+        "gold": 12,
+        "direct": 13,
+        "translation": 12,
+        "fusion": 13
+      },
+      {
+        "id": "clinc_tr_06206",
+        "gold": 12,
+        "direct": 17,
+        "translation": 14,
+        "fusion": 17
+      },
+      {
+        "id": "clinc_tr_06220",
+        "gold": 12,
+        "direct": 17,
+        "translation": 9,
+        "fusion": 17
+      },
+      {
+        "id": "clinc_tr_06215",
+        "gold": 12,
+        "direct": 12,
+        "translation": 12,
+        "fusion": 12
+      },
+      {
+        "id": "clinc_tr_06205",
+        "gold": 12,
+        "direct": 17,
+        "translation": 14,
+        "fusion": 17
+      },
+      {
+        "id": "clinc_tr_06219",
+        "gold": 12,
+        "direct": 12,
+        "translation": 12,
+        "fusion": 12
+      },
+      {
+        "id": "clinc_tr_06298",
+        "gold": 12,
+        "direct": 12,
+        "translation": 10,
+        "fusion": 12
+      },
+      {
+        "id": "clinc_tr_06264",
+        "gold": 12,
+        "direct": 12,
+        "translation": 12,
+        "fusion": 12
+      },
+      {
+        "id": "clinc_tr_08392",
+        "gold": 13,
+        "direct": 17,
+        "translation": 1,
+        "fusion": 1
+      },
+      {
+        "id": "clinc_tr_08320",
+        "gold": 13,
+        "direct": 13,
+        "translation": 13,
+        "fusion": 13
+      },
+      {
+        "id": "clinc_tr_08349",
+        "gold": 13,
+        "direct": 1,
+        "translation": 1,
+        "fusion": 1
+      },
+      {
+        "id": "clinc_tr_08389",
+        "gold": 13,
+        "direct": 13,
+        "translation": 6,
+        "fusion": 13
+      },
+      {
+        "id": "clinc_tr_08336",
+        "gold": 13,
+        "direct": 1,
+        "translation": 1,
+        "fusion": 1
+      },
+      {
+        "id": "clinc_tr_08315",
+        "gold": 13,
+        "direct": 1,
+        "translation": 1,
+        "fusion": 1
+      },
+      {
+        "id": "clinc_tr_08317",
+        "gold": 13,
+        "direct": 13,
+        "translation": 1,
+        "fusion": 13
+      },
+      {
+        "id": "clinc_tr_08346",
+        "gold": 13,
+        "direct": 1,
+        "translation": 6,
+        "fusion": 1
+      },
+      {
+        "id": "clinc_tr_08348",
+        "gold": 13,
+        "direct": 1,
+        "translation": 1,
+        "fusion": 1
+      },
+      {
+        "id": "clinc_tr_08376",
+        "gold": 13,
+        "direct": 1,
+        "translation": 1,
+        "fusion": 1
+      },
+      {
+        "id": "clinc_tr_08316",
+        "gold": 13,
+        "direct": 13,
+        "translation": 4,
+        "fusion": 13
+      },
+      {
+        "id": "clinc_tr_08382",
+        "gold": 13,
+        "direct": 1,
+        "translation": 1,
+        "fusion": 1
+      },
+      {
+        "id": "clinc_tr_08394",
+        "gold": 13,
+        "direct": 1,
+        "translation": 1,
+        "fusion": 1
+      },
+      {
+        "id": "clinc_tr_08329",
+        "gold": 13,
+        "direct": 13,
+        "translation": 1,
+        "fusion": 1
+      },
+      {
+        "id": "clinc_tr_08308",
+        "gold": 13,
+        "direct": 1,
+        "translation": 11,
+        "fusion": 1
+      },
+      {
+        "id": "clinc_tr_08312",
+        "gold": 13,
+        "direct": 13,
+        "translation": 1,
+        "fusion": 13
+      },
+      {
+        "id": "clinc_tr_05286",
+        "gold": 14,
+        "direct": 14,
+        "translation": 0,
+        "fusion": 14
+      },
+      {
+        "id": "clinc_tr_05238",
+        "gold": 14,
+        "direct": 7,
+        "translation": 5,
+        "fusion": 7
+      },
+      {
+        "id": "clinc_tr_05217",
+        "gold": 14,
+        "direct": 7,
+        "translation": 17,
+        "fusion": 7
+      },
+      {
+        "id": "clinc_tr_05259",
+        "gold": 14,
+        "direct": 7,
+        "translation": 2,
+        "fusion": 14
+      },
+      {
+        "id": "clinc_tr_05297",
+        "gold": 14,
+        "direct": 7,
+        "translation": 7,
+        "fusion": 7
+      },
+      {
+        "id": "clinc_tr_05215",
+        "gold": 14,
+        "direct": 14,
+        "translation": 14,
+        "fusion": 14
+      },
+      {
+        "id": "clinc_tr_05263",
+        "gold": 14,
+        "direct": 7,
+        "translation": 7,
+        "fusion": 7
+      },
+      {
+        "id": "clinc_tr_05254",
+        "gold": 14,
+        "direct": 14,
+        "translation": 14,
+        "fusion": 14
+      },
+      {
+        "id": "clinc_tr_05283",
+        "gold": 14,
+        "direct": 14,
+        "translation": 9,
+        "fusion": 14
+      },
+      {
+        "id": "clinc_tr_05253",
+        "gold": 14,
+        "direct": 14,
+        "translation": 16,
+        "fusion": 14
+      },
+      {
+        "id": "clinc_tr_05241",
+        "gold": 14,
+        "direct": 7,
+        "translation": 14,
+        "fusion": 7
+      },
+      {
+        "id": "clinc_tr_05209",
+        "gold": 14,
+        "direct": 7,
+        "translation": 4,
+        "fusion": 7
+      },
+      {
+        "id": "clinc_tr_05264",
+        "gold": 14,
+        "direct": 7,
+        "translation": 17,
+        "fusion": 7
+      },
+      {
+        "id": "clinc_tr_05230",
+        "gold": 14,
+        "direct": 7,
+        "translation": 14,
+        "fusion": 7
+      },
+      {
+        "id": "clinc_tr_05296",
+        "gold": 14,
+        "direct": 7,
+        "translation": 7,
+        "fusion": 7
+      },
+      {
+        "id": "clinc_tr_05275",
+        "gold": 14,
+        "direct": 7,
+        "translation": 9,
+        "fusion": 7
+      },
+      {
+        "id": "clinc_tr_03422",
+        "gold": 15,
+        "direct": 15,
+        "translation": 12,
+        "fusion": 15
+      },
+      {
+        "id": "clinc_tr_03427",
+        "gold": 15,
+        "direct": 15,
+        "translation": 10,
+        "fusion": 15
+      },
+      {
+        "id": "clinc_tr_03445",
+        "gold": 15,
+        "direct": 2,
+        "translation": 14,
+        "fusion": 2
+      },
+      {
+        "id": "clinc_tr_03462",
+        "gold": 15,
+        "direct": 15,
+        "translation": 10,
+        "fusion": 15
+      },
+      {
+        "id": "clinc_tr_03498",
+        "gold": 15,
+        "direct": 13,
+        "translation": 6,
+        "fusion": 13
+      },
+      {
+        "id": "clinc_tr_03491",
+        "gold": 15,
+        "direct": 7,
+        "translation": 7,
+        "fusion": 7
+      },
+      {
+        "id": "clinc_tr_03473",
+        "gold": 15,
+        "direct": 15,
+        "translation": 16,
+        "fusion": 15
+      },
+      {
+        "id": "clinc_tr_03432",
+        "gold": 15,
+        "direct": 0,
+        "translation": 10,
+        "fusion": 0
+      },
+      {
+        "id": "clinc_tr_03465",
+        "gold": 15,
+        "direct": 15,
+        "translation": 6,
+        "fusion": 15
+      },
+      {
+        "id": "clinc_tr_03406",
+        "gold": 15,
+        "direct": 15,
+        "translation": 10,
+        "fusion": 15
+      },
+      {
+        "id": "clinc_tr_03493",
+        "gold": 15,
+        "direct": 15,
+        "translation": 10,
+        "fusion": 15
+      },
+      {
+        "id": "clinc_tr_03455",
+        "gold": 15,
+        "direct": 15,
+        "translation": 10,
+        "fusion": 15
+      },
+      {
+        "id": "clinc_tr_03413",
+        "gold": 15,
+        "direct": 15,
+        "translation": 8,
+        "fusion": 15
+      },
+      {
+        "id": "clinc_tr_03489",
+        "gold": 15,
+        "direct": 2,
+        "translation": 15,
+        "fusion": 15
+      },
+      {
+        "id": "clinc_tr_03460",
+        "gold": 15,
+        "direct": 15,
+        "translation": 10,
+        "fusion": 15
+      },
+      {
+        "id": "clinc_tr_03411",
+        "gold": 15,
+        "direct": 15,
+        "translation": 7,
+        "fusion": 15
+      },
+      {
+        "id": "clinc_tr_05734",
+        "gold": 16,
+        "direct": 16,
+        "translation": 16,
+        "fusion": 16
+      },
+      {
+        "id": "clinc_tr_05749",
+        "gold": 16,
+        "direct": 16,
+        "translation": 1,
+        "fusion": 16
+      },
+      {
+        "id": "clinc_tr_05764",
+        "gold": 16,
+        "direct": 16,
+        "translation": 16,
+        "fusion": 16
+      },
+      {
+        "id": "clinc_tr_05741",
+        "gold": 16,
+        "direct": 16,
+        "translation": 9,
+        "fusion": 16
+      },
+      {
+        "id": "clinc_tr_05700",
+        "gold": 16,
+        "direct": 16,
+        "translation": 16,
+        "fusion": 16
+      },
+      {
+        "id": "clinc_tr_05719",
+        "gold": 16,
+        "direct": 16,
+        "translation": 6,
+        "fusion": 16
+      },
+      {
+        "id": "clinc_tr_05783",
+        "gold": 16,
+        "direct": 16,
+        "translation": 15,
+        "fusion": 16
+      },
+      {
+        "id": "clinc_tr_05736",
+        "gold": 16,
+        "direct": 16,
+        "translation": 16,
+        "fusion": 16
+      },
+      {
+        "id": "clinc_tr_05763",
+        "gold": 16,
+        "direct": 16,
+        "translation": 17,
+        "fusion": 16
+      },
+      {
+        "id": "clinc_tr_05751",
+        "gold": 16,
+        "direct": 16,
+        "translation": 9,
+        "fusion": 16
+      },
+      {
+        "id": "clinc_tr_05784",
+        "gold": 16,
+        "direct": 16,
+        "translation": 4,
+        "fusion": 16
+      },
+      {
+        "id": "clinc_tr_05750",
+        "gold": 16,
+        "direct": 16,
+        "translation": 9,
+        "fusion": 16
+      },
+      {
+        "id": "clinc_tr_05777",
+        "gold": 16,
+        "direct": 16,
+        "translation": 9,
+        "fusion": 16
+      },
+      {
+        "id": "clinc_tr_05767",
+        "gold": 16,
+        "direct": 16,
+        "translation": 16,
+        "fusion": 16
+      },
+      {
+        "id": "clinc_tr_05731",
+        "gold": 16,
+        "direct": 16,
+        "translation": 9,
+        "fusion": 16
+      },
+      {
+        "id": "clinc_tr_05715",
+        "gold": 16,
+        "direct": 16,
+        "translation": 16,
+        "fusion": 16
+      },
+      {
+        "id": "clinc_tr_10864",
+        "gold": 17,
+        "direct": 17,
+        "translation": 4,
+        "fusion": 17
+      },
+      {
+        "id": "clinc_tr_10800",
+        "gold": 17,
+        "direct": 17,
+        "translation": 17,
+        "fusion": 17
+      },
+      {
+        "id": "clinc_tr_10837",
+        "gold": 17,
+        "direct": 17,
+        "translation": 17,
+        "fusion": 17
+      },
+      {
+        "id": "clinc_tr_10895",
+        "gold": 17,
+        "direct": 17,
+        "translation": 15,
+        "fusion": 17
+      },
+      {
+        "id": "clinc_tr_10879",
+        "gold": 17,
+        "direct": 17,
+        "translation": 12,
+        "fusion": 17
+      },
+      {
+        "id": "clinc_tr_10829",
+        "gold": 17,
+        "direct": 17,
+        "translation": 7,
+        "fusion": 17
+      },
+      {
+        "id": "clinc_tr_10801",
+        "gold": 17,
+        "direct": 17,
+        "translation": 17,
+        "fusion": 17
+      },
+      {
+        "id": "clinc_tr_10860",
+        "gold": 17,
+        "direct": 17,
+        "translation": 16,
+        "fusion": 17
+      },
+      {
+        "id": "clinc_tr_10875",
+        "gold": 17,
+        "direct": 17,
+        "translation": 9,
+        "fusion": 17
+      },
+      {
+        "id": "clinc_tr_10854",
+        "gold": 17,
+        "direct": 17,
+        "translation": 13,
+        "fusion": 17
+      },
+      {
+        "id": "clinc_tr_10842",
+        "gold": 17,
+        "direct": 17,
+        "translation": 9,
+        "fusion": 17
+      },
+      {
+        "id": "clinc_tr_10893",
+        "gold": 17,
+        "direct": 17,
+        "translation": 13,
+        "fusion": 17
+      },
+      {
+        "id": "clinc_tr_10834",
+        "gold": 17,
+        "direct": 17,
+        "translation": 7,
+        "fusion": 17
+      },
+      {
+        "id": "clinc_tr_10839",
+        "gold": 17,
+        "direct": 17,
+        "translation": 15,
+        "fusion": 17
+      },
+      {
+        "id": "clinc_tr_10830",
+        "gold": 17,
+        "direct": 17,
+        "translation": 7,
+        "fusion": 17
+      },
+      {
+        "id": "clinc_tr_10847",
+        "gold": 17,
+        "direct": 17,
+        "translation": 7,
+        "fusion": 17
+      }
+    ]
+  },
+  "decision": {
+    "macro_delta": 0.027777777777777776,
+    "worst_delta": 0.013888888888888888,
+    "diagnostic_pass": true,
+    "teacher_eligible": false,
+    "promotion_eligible": false
+  },
+  "limitations": [
+    "Previously exposed C133 development split, fixed diagnostic only.",
+    "Offline E5 comparator, not approved teacher or production runtime.",
+    "No OOS, independent evaluation, frozen ALR gain or gate credit."
+  ]
+}
