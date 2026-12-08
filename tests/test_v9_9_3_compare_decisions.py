@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from v9_9_3_compare_decisions import compare
+from v9_9_3_compare_decisions import compare, noul_outcome
 
 
 def fixture(correct: bool) -> dict:
@@ -47,6 +47,29 @@ class CompareDecisionsTests(unittest.TestCase):
         self.assertEqual(result["recovered_question_ids"], ["s/q"])
         self.assertEqual(result["decisive_evidence"]["after"], {"found": 1, "slots": 1})
         self.assertFalse(result["formal_qualification"])
+
+    def test_noul_outcomes_distinguish_errors_from_abstention(self):
+        cases = [(True, "TRUE", "correct_true"), (False, "FALSE", "correct_false"),
+                 ("UNKNOWN", "UNKNOWN", "correct_unknown"), (False, "TRUE", "false_positive"),
+                 (True, "FALSE", "false_negative"), (True, "UNKNOWN", "missed_true"),
+                 (False, "UNKNOWN", "missed_false"), ("UNKNOWN", "TRUE", "unsupported_true"),
+                 ("UNKNOWN", "FALSE", "unsupported_false"), (True, "CONFLICTING_EVIDENCE", "unexpected_conflict")]
+        for gold, state, expected in cases:
+            with self.subTest(gold=gold, state=state):
+                self.assertEqual(noul_outcome({"id": "q", "gold_answer": gold, "predicted_state": state}), expected)
+        with self.assertRaisesRegex(ValueError, "unsupported Noul gold"):
+            noul_outcome({"id": "q", "gold_answer": 1, "predicted_state": "TRUE"})
+        with self.assertRaisesRegex(ValueError, "invalid Noul predicted"):
+            noul_outcome({"id": "q", "gold_answer": True, "predicted_state": None})
+
+    def test_false_positive_to_abstention_does_not_increase_accuracy(self):
+        before, after = fixture(False), fixture(False)
+        for report, state in ((before, "TRUE"), (after, "UNKNOWN")):
+            row = report["partitions"]["regression"]["observations"]["D01"][0]
+            row.update(gold_answer=False, predicted_state=state)
+        result = compare(before, after)
+        self.assertEqual(result["answer_transitions"], {"incorrect_to_incorrect": 1})
+        self.assertEqual(result["noul_outcomes"]["transitions"], {"false_positive -> missed_false": 1})
 
     def test_rejects_changed_candidate_or_gold(self):
         baseline = fixture(False)

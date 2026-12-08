@@ -40,6 +40,28 @@ def partition(report: dict, name: str) -> tuple[dict, dict, dict]:
     return part, answers, decisive
 
 
+def noul_outcome(row: dict) -> str:
+    """Separate wrong committed decisions from unresolved expected decisions."""
+    gold, state = row["gold_answer"], row["predicted_state"]
+    if type(gold) is bool:
+        expected = "TRUE" if gold else "FALSE"
+    elif gold == "UNKNOWN":
+        expected = "UNKNOWN"
+    else:
+        raise ValueError(f"unsupported Noul gold state: {row['id']}")
+    if state not in ("TRUE", "FALSE", "UNKNOWN", "CONFLICTING_EVIDENCE"):
+        raise ValueError(f"invalid Noul predicted state: {row['id']}")
+    if state == expected:
+        return f"correct_{state.lower()}"
+    if state == "CONFLICTING_EVIDENCE":
+        return "unexpected_conflict"
+    if expected == "UNKNOWN":
+        return f"unsupported_{state.lower()}"
+    if state == "UNKNOWN":
+        return f"missed_{expected.lower()}"
+    return "false_positive" if state == "TRUE" else "false_negative"
+
+
 def compare(before: dict, after: dict, name: str = "regression", *, candidate_pair: tuple[str, str] | None = None) -> dict:
     candidate = before["candidate"]["sha256"]
     other = after["candidate"]["sha256"]
@@ -60,6 +82,9 @@ def compare(before: dict, after: dict, name: str = "regression", *, candidate_pa
     recovered, regressed = [], []
     changed_states: Counter = Counter()
     evidence_by_transition: dict[str, dict] = {}
+    noul_before: Counter = Counter()
+    noul_after: Counter = Counter()
+    noul_transitions: Counter = Counter()
     for key in sorted(a0):
         left, right = a0[key], a1[key]
         if (left["primitive"] != right["primitive"]
@@ -69,6 +94,11 @@ def compare(before: dict, after: dict, name: str = "regression", *, candidate_pa
         transition = ("correct" if left["correct"] else "incorrect") + "_to_" + ("correct" if right["correct"] else "incorrect")
         outcomes[transition] += 1
         by_primitive.setdefault(left["primitive"], Counter())[transition] += 1
+        if left["primitive"] == "noul":
+            old, new = noul_outcome(left), noul_outcome(right)
+            noul_before[old] += 1
+            noul_after[new] += 1
+            noul_transitions[f"{old} -> {new}"] += 1
         gold_evidence = set(d0[key]["decisive_evidence_ids"])
         before_found = gold_evidence & set(d0[key]["cited_evidence_ids"])
         after_found = gold_evidence & set(d1[key]["cited_evidence_ids"])
@@ -106,6 +136,8 @@ def compare(before: dict, after: dict, name: str = "regression", *, candidate_pa
         "recovered_question_ids": recovered,
         "regressed_question_ids": regressed,
         "changed_noul_states": dict(changed_states),
+        "noul_outcomes": {"before": dict(noul_before), "after": dict(noul_after),
+                          "transitions": dict(noul_transitions)},
         "decisive_evidence": {"before": {"found": found0, "slots": slots0}, "after": {"found": found1, "slots": slots1}},
         "decisive_evidence_by_answer_transition": evidence_by_transition,
         "answer_correct": {"before": p0["correct_answers"], "after": p1["correct_answers"]},
