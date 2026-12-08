@@ -2596,6 +2596,38 @@ fn score_exact_base(q: &QuantityEvidence) -> Option<DecimalValue> {
     q.unit_id.to_base(q.raw_value).ok()
 }
 
+/// Relate nonempty point/half-line sets. Optional endpoints store whether
+/// the boundary is inclusive. Partial overlap proves neither relation.
+fn score_comparator_relation(
+    order: std::cmp::Ordering,
+    evidence: ComparatorKind,
+    claim: ComparatorKind,
+) -> (bool, bool) {
+    use std::cmp::Ordering::{Equal, Greater, Less};
+    let bounds = |kind| match kind {
+        ComparatorKind::Exact => (Some(true), Some(true)),
+        ComparatorKind::GreaterThan => (Some(false), None),
+        ComparatorKind::AtLeast => (Some(true), None),
+        ComparatorKind::LessThan => (None, Some(false)),
+        ComparatorKind::AtMost => (None, Some(true)),
+    };
+    let (el, eu) = bounds(evidence);
+    let (cl, cu) = bounds(claim);
+    let lower_contained =
+        cl.is_none_or(|c| el.is_some_and(|e| order == Greater || (order == Equal && (!e || c))));
+    let upper_contained =
+        cu.is_none_or(|c| eu.is_some_and(|e| order == Less || (order == Equal && (!e || c))));
+    let disjoint = eu
+        .zip(cl)
+        .is_some_and(|(e, c)| order == Less || (order == Equal && !(e && c)))
+        || el
+            .zip(cu)
+            .is_some_and(|(e, c)| order == Greater || (order == Equal && !(e && c)));
+    (lower_contained && upper_contained, disjoint)
+}
+
+/// Quantitative threshold alignment for a rubric level. Exact finite unit
+/// comparisons preserve open/closed boundaries and incomplete knowledge.
 pub fn score_rubric_quantitative_alignment(input_text: &str, level_desc: &str) -> (f64, f64) {
     let raw_in = extract_quantity_evidence(input_text);
     let lvl_q = extract_quantity_evidence(level_desc);
@@ -2663,31 +2695,29 @@ pub fn score_rubric_quantitative_alignment(input_text: &str, level_desc: &str) -
             {
                 continue;
             }
-            let relation = if iq.comparator == ComparatorKind::Exact {
-                // A point on either side of a strict threshold is not equal
-                // to that threshold. Reject ambiguous or failed conversions.
-                if iq.locale_ambiguity == LocaleAmbiguity::Ambiguous
-                    || lq.locale_ambiguity == LocaleAmbiguity::Ambiguous
-                {
+            if iq.locale_ambiguity == LocaleAmbiguity::Ambiguous
+                || lq.locale_ambiguity == LocaleAmbiguity::Ambiguous
+            {
+                continue;
+            }
+            let relation = if iq.unit_id != lq.unit_id
+                && matches!(iq.unit_family, UnitFamily::Rate | UnitFamily::Temperature)
+            {
+                // Preserve legacy cross-unit point comparisons. Approximate
+                // conversions must not establish implication between bounds.
+                if iq.comparator != ComparatorKind::Exact {
                     continue;
                 }
+                check_numeric_relation(
+                    iq.canonical_f64,
+                    iq.comparator,
+                    lq.canonical_f64,
+                    lq.comparator,
+                )
+            } else {
                 let order = if iq.unit_id == lq.unit_id {
                     iq.raw_value.cmp_exact(&lq.raw_value)
                 } else {
-                    // The canonical conversion uses rounded division for
-                    // rates and Fahrenheit; retain their existing heuristic.
-                    if matches!(iq.unit_family, UnitFamily::Rate | UnitFamily::Temperature) {
-                        checked += 1;
-                        let (e, c) = check_numeric_relation(
-                            iq.canonical_f64,
-                            iq.comparator,
-                            lq.canonical_f64,
-                            lq.comparator,
-                        );
-                        hits += f64::from(e && !c);
-                        misses += f64::from(c);
-                        continue;
-                    }
                     let (Some(a), Some(b)) = (score_exact_base(iq), score_exact_base(lq)) else {
                         continue;
                     };
@@ -2696,22 +2726,7 @@ pub fn score_rubric_quantitative_alignment(input_text: &str, level_desc: &str) -
                 let Ok(order) = order else {
                     continue;
                 };
-                use std::cmp::Ordering::{Equal, Greater, Less};
-                let matches = match lq.comparator {
-                    ComparatorKind::Exact => order == Equal,
-                    ComparatorKind::GreaterThan => order == Greater,
-                    ComparatorKind::AtLeast => order != Less,
-                    ComparatorKind::LessThan => order == Less,
-                    ComparatorKind::AtMost => order != Greater,
-                };
-                (matches, !matches)
-            } else {
-                check_numeric_relation(
-                    iq.canonical_f64,
-                    iq.comparator,
-                    lq.canonical_f64,
-                    lq.comparator,
-                )
+                score_comparator_relation(order, iq.comparator, lq.comparator)
             };
             checked += 1;
             let (e, c) = relation;
@@ -2734,6 +2749,113 @@ pub fn score_rubric_quantitative_alignment(input_text: &str, level_desc: &str) -
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn score_comparator_relation_matches_finite_witness_oracle() {
+        let comparators = [
+            ComparatorKind::Exact,
+            ComparatorKind::GreaterThan,
+            ComparatorKind::AtLeast,
+            ComparatorKind::LessThan,
+            ComparatorKind::AtMost,
+        ];
+        let holds = |x: i32, boundary: i32, comparator| match comparator {
+            ComparatorKind::Exact => x == boundary,
+            ComparatorKind::GreaterThan => x > boundary,
+            ComparatorKind::AtLeast => x >= boundary,
+            ComparatorKind::LessThan => x < boundary,
+            ComparatorKind::AtMost => x <= boundary,
+        };
+        // Samples on, between and outside both endpoints cover every
+        // membership cell for points and half-lines.
+        for evidence in comparators {
+            for claim in comparators {
+                for boundary in [-2, 0, 2] {
+                    let witnesses: Vec<_> = (-4..=4).filter(|&x| holds(x, 0, evidence)).collect();
+                    assert!(!witnesses.is_empty());
+                    let entail = witnesses.iter().all(|&x| holds(x, boundary, claim));
+                    let contradict = witnesses.iter().all(|&x| !holds(x, boundary, claim));
+                    assert_eq!(
+                        score_comparator_relation(0.cmp(&boundary), evidence, claim),
+                        (entail, contradict),
+                        "{evidence:?} / {claim:?} / {boundary}"
+                    );
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn score_quantity_bounds_require_implication_or_disjointness() {
+        for (evidence, level, expected) in [
+            (
+                "Latency is more than 10 seconds.",
+                "Latency is more than 20 seconds.",
+                (0.0, 0.0),
+            ),
+            (
+                "Latency is less than 20 seconds.",
+                "Latency is less than 10 seconds.",
+                (0.0, 0.0),
+            ),
+            (
+                "Latency is more than 20 seconds.",
+                "Latency is more than 10 seconds.",
+                (1.0, 0.0),
+            ),
+            (
+                "Latency is less than 10 seconds.",
+                "Latency is less than 20 seconds.",
+                (1.0, 0.0),
+            ),
+            (
+                "Latency is at least 10 seconds.",
+                "Latency is more than 10 seconds.",
+                (0.0, 0.0),
+            ),
+            (
+                "Latency is more than 10 seconds.",
+                "Latency is at least 10 seconds.",
+                (1.0, 0.0),
+            ),
+            (
+                "Latency is at least 10 seconds.",
+                "Latency is less than 10 seconds.",
+                (0.0, 1.0),
+            ),
+            (
+                "Latency is at most 10 seconds.",
+                "Latency is at least 10 seconds.",
+                (0.0, 0.0),
+            ),
+            (
+                "Latency is less than 10 seconds.",
+                "Latency is 10 seconds.",
+                (0.0, 1.0),
+            ),
+            (
+                "Latency is at most 10 seconds.",
+                "Latency is 10 seconds.",
+                (0.0, 0.0),
+            ),
+            (
+                "Latency is more than 9999 ms.",
+                "Latency is at least 10 seconds.",
+                (0.0, 0.0),
+            ),
+            (
+                "Latency is less than 10000 ms.",
+                "Latency is at least 10 seconds.",
+                (0.0, 1.0),
+            ),
+        ] {
+            assert_eq!(
+                score_rubric_quantitative_alignment(evidence, level),
+                expected,
+                "{evidence} / {level}"
+            );
+        }
+    }
 
     #[test]
     fn score_quantities_do_not_transfer_between_properties_of_one_id() {
