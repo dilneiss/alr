@@ -2,7 +2,8 @@
 
 By default this proves a consequence of the supplied formalization. The
 optional strict language check independently parses a restricted grammar.
-Neither mode authenticates sources or establishes temporal eligibility.
+An independently retained request can additionally bind all submitted source
+bytes. These checks do not establish source authorship or temporal eligibility.
 """
 
 import argparse
@@ -12,6 +13,7 @@ import re
 import sys
 
 from verify_binary_language import verify_translation
+from verify_certificate_sources import load_json_bytes, load_source_request, verify_source_request
 
 
 def require(condition, message):
@@ -51,7 +53,7 @@ def evaluate(tokens, assignment):
     return stack[0]
 
 
-def verify(answer, expected_proposition, *, strict_language=False):
+def verify(answer, expected_proposition, *, strict_language=False, source_request=None, expected_question=None):
     """Return model counts, or raise ValueError on missing/invalid certificates."""
     require(isinstance(answer, dict), "expected answer object")
     require(answer.get("action_authorized") is False, "unexpected authorization")
@@ -120,7 +122,9 @@ def verify(answer, expected_proposition, *, strict_language=False):
             complete_models += 1
     if conclusion is not None:
         require(selected_models > 0 and complete_models > 0, "inconsistent premises cannot prove a conclusion")
-    if strict_language:
+    if source_request is not None:
+        verify_source_request(answer, result, citations, source_request, expected_proposition, expected_question)
+    if strict_language or source_request is not None:
         verify_translation(formulas, expected_proposition, [citation["matched_excerpt"] for citation in citations])
     return {"assignments_checked": 1 << len(atoms), "selected_models": selected_models, "complete_models": complete_models}
 
@@ -131,17 +135,27 @@ def main():
     parser.add_argument("--question", help="Question ID when input is a full response")
     parser.add_argument("--proposition", required=True, help="Expected original proposition")
     parser.add_argument("--strict-language", action="store_true", help="Also require independent reconstruction in the restricted English/Portuguese grammar")
+    parser.add_argument("--source-request", help="Independently retained original Decisions request; implies strict language and requires the complete submitted record set")
+    parser.add_argument("--source-request-sha256", help="Optional independently trusted SHA-256 of the exact original request file bytes")
     args = parser.parse_args()
     try:
-        with open(args.file, encoding="utf-8") as source:
-            answer = json.load(source)
+        if args.source_request_sha256 is not None and args.source_request is None:
+            raise ValueError("--source-request-sha256 requires --source-request")
+        with open(args.file, "rb") as source:
+            answer = load_json_bytes(source.read())
         if args.question is not None:
             answer = answer["answers"][args.question]
-        counts = verify(answer, args.proposition, strict_language=args.strict_language)
+        original_request = None
+        request_digest = None
+        if args.source_request is not None:
+            with open(args.source_request, "rb") as source:
+                original_request, request_digest = load_source_request(source.read(), args.source_request_sha256)
+            require(isinstance(original_request, dict), "invalid original request")
+        counts = verify(answer, args.proposition, strict_language=args.strict_language, source_request=original_request, expected_question=args.question)
     except (OSError, ValueError, TypeError, KeyError, IndexError, RecursionError) as error:
         print(f"INVALID: {error}", file=sys.stderr)
         return 1
-    print(json.dumps({"verified_formal_consequence": True, "verified_language_translation": args.strict_language, **counts}))
+    print(json.dumps({"verified_formal_consequence": True, "verified_language_translation": args.strict_language or original_request is not None, "verified_submitted_source_set": original_request is not None, "verified_pinned_request_digest": args.source_request_sha256 is not None, "source_request_sha256": request_digest, **counts}))
     return 0
 
 

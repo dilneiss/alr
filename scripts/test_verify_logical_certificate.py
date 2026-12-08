@@ -2,10 +2,14 @@ import copy
 import hashlib
 import json
 from pathlib import Path
+import subprocess
+import sys
+import tempfile
 import unittest
 
 from verify_logical_certificate import verify
 from verify_binary_language import parse, verify_translation
+from verify_certificate_sources import load_json_bytes, load_source_request
 
 
 class PortableCertificateTests(unittest.TestCase):
@@ -13,6 +17,22 @@ class PortableCertificateTests(unittest.TestCase):
     def setUpClass(cls):
         path = Path(__file__).resolve().parents[1] / "docs/decisions/logical-certificate-fixtures.json"
         cls.fixtures = json.loads(path.read_text(encoding="utf-8"))
+
+    @staticmethod
+    def original_request(index):
+        # Independently specified original inputs, not reconstructed from
+        # the response under verification. Match the Rust fixture inventory.
+        english = ["The card 101 is active or valid.", "The card 101 is invalid."]
+        portuguese = ["O cartão 101 está ativo ou válido.", "O cartão 101 está inválido."]
+        records, claim = [
+            (english, "The card 101 is active"),
+            (english, "The card 101 is inactive"),
+            (english + ["The card 101 is inactive.", "The terminal 202 is active."], "The card 101 is open"),
+            (["(The card 101 is active and valid) or (The terminal 202 is active).", "The terminal 202 is inactive."], "not (The card 101 is active and valid)"),
+            (portuguese, "O cartão 101 está ativo"),
+            (portuguese, "O cartão 101 não está ativo"),
+        ][index]
+        return {"profile": "fast", "reference_time": "2026-12-02T00:00:00Z", "questions": {"q": {"type": "noul", "proposition": claim}}, "evidence": [{"id": f"r{i}", "source_type": "document", "uri": f"https://internal.example/r{i}", "excerpt": excerpt, "trust_tier": "verified_internal", "subject_id": "acct_42", "published_at": "2026-12-01T10:00:00Z", "retrieved_at": "2026-12-01T10:05:00Z", "valid_from": "2026-01-01T00:00:00Z", "valid_until": "2026-12-31T23:59:59Z"} for i, excerpt in enumerate(records)]}
 
     def test_actual_rust_exports(self):
         for fixture in self.fixtures:
@@ -104,6 +124,117 @@ class PortableCertificateTests(unittest.TestCase):
         for text in ["The card is active", "The card 101 might be active", "The card 101 is not active and valid", "The card 101 is active or not valid", "The card 101 is active and valid or open", "The card 101 is active or", "The card 101 is active if valid", "O cartão 101 é ativo", "The card 101 is active (", "The card 101 is active?", "The card 101 is active or The terminal 202 is valid or open"]:
             with self.subTest(text=text), self.assertRaises(ValueError):
                 parse(text)
+
+    def test_original_requests_bind_all_exports(self):
+        for i, fixture in enumerate(self.fixtures):
+            request = self.original_request(i)
+            with self.subTest(i=i):
+                self.assertEqual(verify(fixture["answer"], fixture["proposition"], strict_language=True), verify(fixture["answer"], fixture["proposition"], source_request=request, expected_question="q"))
+                request["evidence"].reverse()
+                verify(fixture["answer"], fixture["proposition"], source_request=request)
+
+    def test_original_request_rejects_coherent_source_and_formula_forgery(self):
+        fixture = self.fixtures[0]
+        answer = copy.deepcopy(fixture["answer"])
+        proof = answer["joint_proof"]
+        cert = proof["logical_certificate"]
+        index = next(i for i, record in enumerate(proof["premises"]) if record["evidence_id"] == "r0")
+        citation = proof["premises"][index]
+        citation["matched_excerpt"] = "The card 101 is active."
+        digest = hashlib.sha256(citation["matched_excerpt"].encode()).hexdigest()
+        citation["sha256"] = digest
+        cert["bindings"][index].update(source_sha256=digest, excerpt_sha256=digest)
+        cert["formulas"]["records"][index] = cert["formulas"]["query"].copy()
+        # The fabricated source and its formula are now consistent, and even
+        # independent language verification alone accepts the altered proof.
+        verify(answer, fixture["proposition"], strict_language=True)
+        with self.assertRaisesRegex(ValueError, "original source bytes mismatch"):
+            verify(answer, fixture["proposition"], source_request=self.original_request(0))
+
+    def test_original_request_rejects_omission_and_metadata_changes(self):
+        fixture = self.fixtures[2]
+        for variant in range(10):
+            request = self.original_request(2)
+            answer = copy.deepcopy(fixture["answer"])
+            if variant == 0:
+                # Omit irrelevant context from the certificate; the resulting
+                # conflict is still mathematically and linguistically valid.
+                result = answer["joint_conflict"]
+                cert = result["logical_certificate"]
+                self.assertEqual(len(result["checked_context"]), 1)
+                self.assertEqual(cert["bindings"][-1]["evidence_id"], "r3")
+                self.assertEqual(cert["formulas"]["atoms"][-1]["subject"], ["terminal", "202"])
+                result["checked_context"].clear()
+                cert["bindings"].pop()
+                cert["formulas"]["records"].pop()
+                cert["formulas"]["atoms"].pop()
+                verify(answer, fixture["proposition"], strict_language=True)
+            elif variant == 1:
+                request["evidence"].append(copy.deepcopy(request["evidence"][0]))
+            elif variant == 2:
+                request["evidence"][0]["excerpt"] += " "
+            elif variant == 3:
+                request["evidence"][0]["sha256"] = "0" * 64
+            elif variant == 4:
+                request["evidence"][0]["text"] = request["evidence"][0]["excerpt"]
+            elif variant == 5:
+                request["evidence"][0]["uri"] = "https://other.example"
+            elif variant == 6:
+                request["evidence"][0]["trust_tier"] = "unverified"
+            elif variant == 7:
+                request["questions"]["q"]["proposition"] = "The card 101 is closed"
+            elif variant == 8:
+                request["evidence"][0]["supersedes"] = "r3"
+            else:
+                answer["question_id"] = "other"
+            with self.subTest(variant=variant), self.assertRaises(ValueError):
+                verify(answer, fixture["proposition"], source_request=request, expected_question="q")
+
+    def test_request_byte_pin_and_ambiguous_json(self):
+        request = self.original_request(0)
+        raw = json.dumps(request, ensure_ascii=False).encode("utf-8")
+        digest = hashlib.sha256(raw).hexdigest()
+        self.assertEqual(load_source_request(raw, digest), (request, digest))
+        with self.assertRaisesRegex(ValueError, "pinned request digest mismatch"):
+            load_source_request(raw + b" ", digest)
+        for malformed in [b'{"evidence":[],"evidence":[]}', b'{"questions":{"q":{"type":"noul","type":"choice"}}}', b'{"x":NaN}']:
+            with self.subTest(malformed=malformed), self.assertRaises(ValueError):
+                load_json_bytes(malformed)
+
+    def test_source_request_cli_and_pin(self):
+        fixture = self.fixtures[0]
+        script = Path(__file__).with_name("verify_logical_certificate.py")
+        with tempfile.TemporaryDirectory() as directory:
+            response_path = Path(directory) / "response.json"
+            request_path = Path(directory) / "request.json"
+            response_path.write_text(json.dumps({"answers": {"q": fixture["answer"]}}), encoding="utf-8")
+            raw = json.dumps(self.original_request(0)).encode("utf-8")
+            request_path.write_bytes(raw)
+            digest = hashlib.sha256(raw).hexdigest()
+            base = [sys.executable, str(script), str(response_path), "--question", "q", "--proposition", fixture["proposition"]]
+            for flags, language, sources, pinned in [
+                ([], False, False, False),
+                (["--strict-language"], True, False, False),
+                (["--source-request", str(request_path)], True, True, False),
+                (["--source-request", str(request_path), "--source-request-sha256", digest], True, True, True),
+            ]:
+                result = subprocess.run(base + flags, capture_output=True, text=True, check=True)
+                report = json.loads(result.stdout)
+                self.assertTrue(report["verified_formal_consequence"])
+                self.assertIs(report["verified_language_translation"], language)
+                self.assertIs(report["verified_submitted_source_set"], sources)
+                self.assertIs(report["verified_pinned_request_digest"], pinned)
+                self.assertEqual(report["source_request_sha256"], digest if sources else None)
+            for flags in [["--source-request-sha256", digest], ["--source-request", str(request_path), "--source-request-sha256", "0" * 64]]:
+                result = subprocess.run(base + flags, capture_output=True, text=True)
+                self.assertEqual(result.returncode, 1)
+                self.assertTrue(result.stderr.startswith("INVALID:"))
+            request_path.write_bytes(b"null")
+            result = subprocess.run(base + ["--source-request", str(request_path)], capture_output=True, text=True)
+            self.assertEqual(result.returncode, 1)
+            response_path.write_bytes(b'{"answers":{},"answers":{}}')
+            result = subprocess.run(base, capture_output=True, text=True)
+            self.assertEqual(result.returncode, 1)
 
 
 if __name__ == "__main__":
