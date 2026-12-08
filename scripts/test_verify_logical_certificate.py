@@ -10,6 +10,7 @@ import unittest
 from verify_logical_certificate import verify
 from verify_binary_language import parse, verify_translation
 from verify_certificate_sources import load_json_bytes, load_source_request
+from verify_certificate_time import parse_instant, verify_temporal_scope
 
 
 class PortableCertificateTests(unittest.TestCase):
@@ -201,6 +202,68 @@ class PortableCertificateTests(unittest.TestCase):
             with self.subTest(malformed=malformed), self.assertRaises(ValueError):
                 load_json_bytes(malformed)
 
+    def test_independent_temporal_scope_rejects_forgery(self):
+        # A certificate can remain mathematically and linguistically correct
+        # while its declared source validity is false.
+        for index in (0, 2):
+            fixture = self.fixtures[index]
+            for variant in range(12):
+                request = self.original_request(index)
+                answer = copy.deepcopy(fixture["answer"])
+                result = answer.get("joint_proof") or answer["joint_conflict"]
+                if variant == 0:
+                    request["evidence"][0]["valid_from"] = "2026-12-02T00:00:00.000000001Z"
+                elif variant == 1:
+                    request["evidence"][0]["valid_until"] = "2026-12-01T23:59:59.999999999Z"
+                elif variant == 2:
+                    request["evidence"][0]["published_at"] = "2026-12-02T00:00:00.000000001Z"
+                elif variant == 3:
+                    request["evidence"][0]["retrieved_at"] = "2026-12-02T00:00:00.000000001Z"
+                elif variant == 4:
+                    request["evidence"][0].pop("valid_from")
+                elif variant == 5:
+                    request.pop("reference_time")
+                elif variant == 6:
+                    request["max_evidence_age_secs"] = 50399
+                elif variant == 7:
+                    result["temporal_scope"]["valid_until_epoch"] += 1
+                elif variant == 8:
+                    result["temporal_scope"] = {"basis": "untimed"}
+                elif variant == 9:
+                    result.pop("temporal_scope")
+                elif variant == 10:
+                    result["temporal_scope"]["reference_epoch"] = float(result["temporal_scope"]["reference_epoch"])
+                else:
+                    request["evidence"][0]["valid_from"] = "2026-02-30"
+                verify(answer, fixture["proposition"], strict_language=True)
+                with self.subTest(index=index, variant=variant), self.assertRaises(ValueError):
+                    verify(answer, fixture["proposition"], source_request=request)
+
+    def test_exact_temporal_boundaries_and_untimed_assumptions(self):
+        request = {"reference_time": "1970-01-01T00:01:40.500000001Z", "max_evidence_age_secs": 1, "evidence": [
+            {"valid_from": "unix:1", "valid_until": "1970-01-01T00:01:40.500000001Z", "published_at": "1970-01-01T00:01:39.500000001Z"},
+            {"valid_from": "1970-01-01T03:01:40.500000001+03:00", "valid_until": "unix:200", "retrieved_at": "1970-01-01T00:01:39.500000001Z"},
+        ]}
+        result = {"temporal_scope": {"basis": "explicit_validity", "reference_epoch": 100, "valid_from_epoch": 100, "valid_until_epoch": 100, "reference_nanos": 500000001, "valid_from_nanos": 500000001, "valid_until_nanos": 500000001}}
+        verify_temporal_scope(request, result)
+        for field, value in [("published_at", "1970-01-01T00:01:39.500000000Z"), ("valid_until", "1970-01-01T00:01:40.500000000Z")]:
+            changed = copy.deepcopy(request)
+            changed["evidence"][0][field] = value
+            with self.assertRaises(ValueError):
+                verify_temporal_scope(changed, result)
+        request = {"evidence": [{}, {}]}
+        verify_temporal_scope(request, {"temporal_scope": {"basis": "untimed"}})
+        request["max_evidence_age_secs"] = 100
+        with self.assertRaises(ValueError):
+            verify_temporal_scope(request, {"temporal_scope": {"basis": "untimed"}})
+        self.assertEqual(parse_instant("1969-12-31T23:59:59.999999999Z"), -1)
+        self.assertEqual(parse_instant("unix:-9223372036854775808"), -(1 << 63) * 10**9)
+        self.assertEqual(parse_instant("unix:9223372036854775807"), ((1 << 63) - 1) * 10**9)
+        self.assertEqual(parse_instant("2000-02-29"), 951782400 * 10**9)
+        for invalid in ["1900-02-29", "2026-12-01T12:00:60Z", "2026-12-01T12:00:00.0000000001Z", "2026-12-01T12:00:00", "2026-12-01T12:00:00+24:00", "unix:9223372036854775808"]:
+            with self.subTest(invalid=invalid), self.assertRaises(ValueError):
+                parse_instant(invalid)
+
     def test_source_request_cli_and_pin(self):
         fixture = self.fixtures[0]
         script = Path(__file__).with_name("verify_logical_certificate.py")
@@ -223,6 +286,7 @@ class PortableCertificateTests(unittest.TestCase):
                 self.assertTrue(report["verified_formal_consequence"])
                 self.assertIs(report["verified_language_translation"], language)
                 self.assertIs(report["verified_submitted_source_set"], sources)
+                self.assertIs(report["verified_declared_temporal_scope"], sources)
                 self.assertIs(report["verified_pinned_request_digest"], pinned)
                 self.assertEqual(report["source_request_sha256"], digest if sources else None)
             for flags in [["--source-request-sha256", digest], ["--source-request", str(request_path), "--source-request-sha256", "0" * 64]]:

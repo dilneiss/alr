@@ -3,7 +3,7 @@
 By default this proves a consequence of the supplied formalization. The
 optional strict language check independently parses a restricted grammar.
 An independently retained request can additionally bind all submitted source
-bytes. These checks do not establish source authorship or temporal eligibility.
+bytes and declared temporal eligibility. These checks do not establish source authorship.
 """
 
 import argparse
@@ -155,7 +155,7 @@ def main():
     except (OSError, ValueError, TypeError, KeyError, IndexError, RecursionError) as error:
         print(f"INVALID: {error}", file=sys.stderr)
         return 1
-    print(json.dumps({"verified_formal_consequence": True, "verified_language_translation": args.strict_language or original_request is not None, "verified_submitted_source_set": original_request is not None, "verified_pinned_request_digest": args.source_request_sha256 is not None, "source_request_sha256": request_digest, **counts}))
+    print(json.dumps({"verified_formal_consequence": True, "verified_language_translation": args.strict_language or original_request is not None, "verified_submitted_source_set": original_request is not None, "verified_declared_temporal_scope": original_request is not None, "verified_pinned_request_digest": args.source_request_sha256 is not None, "source_request_sha256": request_digest, **counts}))
     return 0
 
 

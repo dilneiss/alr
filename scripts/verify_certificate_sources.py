@@ -1,14 +1,16 @@
 """Bind a portable certificate to an independently retained Decisions request.
 
 The initial full-set contract deliberately rejects omitted, retired, or
-filtered records. It checks exact source bytes and submitted metadata, not
-source authorship, evidence eligibility, or the authority of trust labels.
+filtered records. It checks exact source bytes, submitted metadata and
+declared temporal scope, not authorship or the authority of trust labels.
 """
 
 import hashlib
 import hmac
 import json
 import re
+
+from verify_certificate_time import verify_temporal_scope
 
 
 def require(condition, message):
@@ -78,3 +80,4 @@ def verify_source_request(answer, result, citations, request, expected_propositi
         # Deliberately allow only trimming, never rewritten/sanitized text.
         require(citation["matched_excerpt"] == excerpt.strip(), "original excerpt mismatch")
         require(citation.get("source_type") == source_type and citation.get("uri") == uri and citation.get("trust_tier") == trust, "original source metadata mismatch")
+    verify_temporal_scope(request, result)
