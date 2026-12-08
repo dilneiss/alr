@@ -462,6 +462,89 @@ async fn atomic_denial_conflict_within_record_preserves_transport_contract() {
 }
 
 #[tokio::test]
+async fn action_voice_conflict_preserves_relative_polarity_across_transports() {
+    let tmp = TempDir::new().unwrap();
+    let data = tmp.path().join("data");
+    let auth = tmp.path().join("auth");
+    std::fs::create_dir_all(&data).unwrap();
+    std::fs::create_dir_all(&auth).unwrap();
+    let state = Arc::new(AppState::new(test_config(&data, &auth)).unwrap());
+    state.warm_up().unwrap();
+    let positive = "The buyer chose the chair.";
+    let negative = "The buyer did not choose the chair.";
+    for (claim, support_id, opposition_id) in [
+        ("The chair was chosen by the buyer", "positive", "negative"),
+        (
+            "The chair was not chosen by the buyer",
+            "negative",
+            "positive",
+        ),
+    ] {
+        for reverse in [false, true] {
+            for independent in [false, true] {
+                let mut records = [("positive", positive), ("negative", negative)];
+                if reverse {
+                    records.reverse();
+                }
+                let evidence = if independent {
+                    records.iter().map(|(id, excerpt)| json!({"id":id,"excerpt":excerpt,"subject_id":"asset","trust_tier":"verified_internal"})).collect::<Vec<_>>()
+                } else {
+                    vec![
+                        json!({"id":"mixed","excerpt":format!("{} {}", records[0].1, records[1].1),"subject_id":"asset","trust_tier":"verified_internal"}),
+                    ]
+                };
+                for profile in ["fast", "balanced", "deep_local"] {
+                    let payload = json!({"profile":profile,"reference_time":"2026-12-02T00:00:00Z","subject":{"id":"asset"},"evidence":evidence,"questions":{"q":{"type":"noul","proposition":claim}}});
+                    let (status, rest) = call_rest(
+                        state.clone(),
+                        "POST",
+                        "/v1/decisions",
+                        Some(READER_KEY),
+                        Some(payload.clone()),
+                    )
+                    .await;
+                    let (mcp_status, mcp) =
+                        call_mcp(state.clone(), READER_KEY, "alr.decisions.evaluate", payload)
+                            .await;
+                    assert_eq!(status, StatusCode::OK, "{rest}");
+                    assert_eq!(mcp_status, StatusCode::OK, "{mcp}");
+                    assert!(mcp["error"].is_null(), "{mcp}");
+                    let answer = &rest["answers"]["q"];
+                    assert_eq!(answer, &mcp["result"]["answers"]["q"]);
+                    assert_eq!(answer["state"], "CONFLICTING_EVIDENCE", "{claim}: {answer}");
+                    assert!(answer["answer"].is_null());
+                    assert_eq!(answer["probabilities"], json!({}));
+                    assert!(answer["calibrated_probability"].is_null());
+                    assert_eq!(answer["action_authorized"], false);
+                    if independent {
+                        assert_eq!(answer["citations"][0]["evidence_id"], support_id);
+                        assert_eq!(answer["citations"][0]["polarity"], "supporting");
+                        assert_eq!(
+                            answer["contradicting_citations"][0]["evidence_id"],
+                            opposition_id
+                        );
+                        assert_eq!(
+                            answer["contradicting_citations"][0]["polarity"],
+                            "contradicting"
+                        );
+                    } else {
+                        assert_eq!(answer["contradicting_citations"][0]["evidence_id"], "mixed");
+                        assert_eq!(
+                            answer["contradicting_citations"][0]["polarity"],
+                            "conflicting"
+                        );
+                        assert_eq!(
+                            answer["contradicting_citations"][0]["matched_excerpt"],
+                            format!("{} {}", records[0].1, records[1].1)
+                        );
+                    }
+                }
+            }
+        }
+    }
+}
+
+#[tokio::test]
 async fn c106_score_conflict_preserves_both_polarities_on_rest_and_mcp() {
     let tmp = TempDir::new().unwrap();
     let data = tmp.path().join("data");

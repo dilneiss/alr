@@ -2326,6 +2326,7 @@ pub(crate) fn atomic_irregular_action_relation(
     (a == b).then_some((left_negated == right_negated, left_negated))
 }
 
+#[cfg(test)]
 pub(crate) fn atomic_irregular_past_denial(evidence: &str, claim: &str) -> bool {
     evidence.contains(" not ")
         && atomic_irregular_action_relation(evidence, claim) == Some((false, true))
@@ -2440,49 +2441,73 @@ pub(crate) fn atomic_quantified_object_denial(evidence: &str, claim: &str) -> bo
     }
 }
 
-/// A bounded record made entirely of exact affirmative restatements and
-/// proven atomic denials forms a polarity conflict when both occur. Repeated
+/// Keep grammatical negation separate from the relation to the proposition.
+pub(crate) struct AtomicConflictEvidence<'a> {
+    pub(crate) text: &'a str,
+    pub(crate) supports: bool,
+    pub(crate) negated: bool,
+}
+
+fn atomic_conflict_surface(text: &str) -> &str {
+    let text = text.trim();
+    text.strip_suffix('.').unwrap_or(text).trim_end()
+}
+
+fn has_atomic_negation(text: &str) -> bool {
+    text.contains(" not ") || text.contains(" não ")
+}
+
+fn collect_atomic_conflict<'a>(
+    sentences: impl Iterator<Item = &'a str>,
+    claim: &str,
+) -> Option<Vec<AtomicConflictEvidence<'a>>> {
+    let claim = atomic_conflict_surface(claim);
+    let mut evidence = Vec::new();
+    let (mut has_support, mut has_opposition) = (false, false);
+    for sentence in sentences {
+        if evidence.len() == 32 || sentence.is_empty() || sentence.contains('.') {
+            return None;
+        }
+        // Identity alone cannot establish a conflict: the opposing record
+        // must pass a complete atomic proof for this same proposition.
+        let (supports, negated) = if sentence == claim {
+            (true, has_atomic_negation(sentence))
+        } else if let Some(relation) = atomic_irregular_action_relation(sentence, claim) {
+            relation
+        } else if atomic_quantified_object_denial(sentence, claim) {
+            (false, true)
+        } else {
+            return None;
+        };
+        has_support |= supports;
+        has_opposition |= !supports;
+        evidence.push(AtomicConflictEvidence {
+            text: sentence,
+            supports,
+            negated,
+        });
+    }
+    (has_support && has_opposition).then_some(evidence)
+}
+
+/// A bounded record made entirely of proven atomic relations forms a
+/// polarity conflict when support and opposition both occur. Repeated
 /// assertions must not hide a conflict. Reject the entire shortcut if any
 /// sentence is outside this grammar; do not erase discourse qualifiers.
-/// Return the original sentence slices and their polarities in source order.
+/// Return the original sentence slices and their relations in source order.
 pub(crate) fn atomic_denial_conflict<'a>(
     state: &'a str,
     claim: &str,
-) -> Option<Vec<(&'a str, bool)>> {
+) -> Option<Vec<AtomicConflictEvidence<'a>>> {
     let state = state.trim();
     if state.len() > 8192 {
         return None;
     }
     let body = state.strip_suffix('.')?;
-    if !body.contains(". ") {
+    if !body.contains(". ") || !(has_atomic_negation(body) || has_atomic_negation(claim)) {
         return None;
     }
-    let claim = claim.trim();
-    let claim = claim.strip_suffix('.').unwrap_or(claim).trim_end();
-    let sentences = body.split(". ").map(str::trim);
-    // Check for an exact positive before doing the more expensive proof.
-    if !sentences.clone().any(|sentence| sentence == claim) {
-        return None;
-    }
-    let mut evidence = Vec::new();
-    let mut has_denial = false;
-    for sentence in sentences {
-        if evidence.len() == 32 || sentence.is_empty() || sentence.contains('.') {
-            return None;
-        }
-        let negated = if sentence == claim {
-            false
-        } else if atomic_irregular_past_denial(sentence, claim)
-            || atomic_quantified_object_denial(sentence, claim)
-        {
-            has_denial = true;
-            true
-        } else {
-            return None;
-        };
-        evidence.push((sentence, negated));
-    }
-    has_denial.then_some(evidence)
+    collect_atomic_conflict(body.split(". ").map(str::trim), claim)
 }
 
 /// Prove a polarity conflict across independently scoped atomic records.
@@ -2491,37 +2516,19 @@ pub(crate) fn atomic_denial_conflict<'a>(
 pub(crate) fn atomic_denial_records_conflict<'a>(
     records: &[&'a str],
     claim: &str,
-) -> Option<Vec<(&'a str, bool)>> {
+) -> Option<Vec<AtomicConflictEvidence<'a>>> {
     if !(2..=32).contains(&records.len())
         || records.iter().map(|record| record.len()).sum::<usize>() > 8192
     {
         return None;
     }
-    fn surface(text: &str) -> &str {
-        let text = text.trim();
-        text.strip_suffix('.').unwrap_or(text).trim_end()
-    }
-    let claim = surface(claim);
-    if !records.iter().any(|record| surface(record) == claim) {
+    if !has_atomic_negation(claim) && !records.iter().any(|record| has_atomic_negation(record)) {
         return None;
     }
-    let mut evidence = Vec::with_capacity(records.len());
-    let mut has_denial = false;
-    for record in records {
-        let sentence = surface(record);
-        let negated = if sentence == claim {
-            false
-        } else if atomic_irregular_past_denial(record, claim)
-            || atomic_quantified_object_denial(record, claim)
-        {
-            has_denial = true;
-            true
-        } else {
-            return None;
-        };
-        evidence.push((sentence, negated));
-    }
-    has_denial.then_some(evidence)
+    collect_atomic_conflict(
+        records.iter().map(|record| atomic_conflict_surface(record)),
+        claim,
+    )
 }
 
 /// A replacement must describe one complete, identified, factual property,
@@ -3441,15 +3448,21 @@ fn analyze_for_purpose(state: &str, proposition: &str, criterion_context: bool) 
             let tokens = proposition_tokens(proposition);
             let (contradicting, supporting) = evidence
                 .into_iter()
-                .map(|(text, negated)| {
-                    let mut item =
-                        EvidenceItem::new(text, if negated { "contradicts" } else { "supports" });
+                .map(|evidence| {
+                    let mut item = EvidenceItem::new(
+                        evidence.text,
+                        if evidence.supports {
+                            "supports"
+                        } else {
+                            "contradicts"
+                        },
+                    );
                     item.matched = tokens.clone();
                     item.coverage = 1.0;
-                    item.negations = usize::from(negated);
+                    item.negations = usize::from(evidence.negated);
                     item
                 })
-                .partition(|item| item.negations != 0);
+                .partition(|item| item.role == "contradicts");
             return NoulEvidence {
                 proposition: proposition.trim().to_string(),
                 proposition_tokens: tokens,

@@ -2165,14 +2165,14 @@ fn evaluate_noul_with_role_scope(
                 evidence_items: evidence
                     .into_iter()
                     .enumerate()
-                    .map(|(index, (text, negated))| NoulEvidenceSlot {
+                    .map(|(index, evidence)| NoulEvidenceSlot {
                         clause_idx: index,
-                        text: text.to_string(),
+                        text: evidence.text.to_string(),
                         source: EvidenceSourceTag::Authoritative,
-                        negated_polarity: negated,
+                        negated_polarity: evidence.negated,
                         superseded_by_correction: false,
-                        entail_score: if negated { 0.0 } else { 1.0 },
-                        contradict_score: if negated { 1.0 } else { 0.0 },
+                        entail_score: if evidence.supports { 1.0 } else { 0.0 },
+                        contradict_score: if evidence.supports { 0.0 } else { 1.0 },
                         neutral_score: 0.0,
                         conflict_kind: ConflictKind::Polarity,
                     })
@@ -4019,6 +4019,53 @@ mod tests {
                 !atomic_quantified_object_denial(state, claim),
                 "{state} / {claim}"
             );
+        }
+    }
+
+    #[test]
+    fn action_voice_conflicts_distinguish_negation_from_contradiction() {
+        let positive = "The buyer chose the chair";
+        let negative = "The buyer did not choose the chair";
+        for (claim, positive_supports) in [
+            ("The chair was chosen by the buyer", true),
+            ("The chair was not chosen by the buyer", false),
+            (negative, false),
+        ] {
+            for records in [[positive, negative], [negative, positive]] {
+                let record = format!("{}. {}.", records[0], records[1]);
+                let typed = crate::noul_evidence::analyze(&record, claim);
+                assert_eq!(
+                    typed.outcome().0,
+                    "conflicting",
+                    "{record} / {claim}: {typed:?}"
+                );
+                for result in [
+                    evaluate_noul_open_world_scoped(&record, claim, None, None, None),
+                    evaluate_noul_open_world_records_scoped(&records, claim, None, None, None),
+                ] {
+                    assert_eq!(
+                        result.state,
+                        NoulDecisionState::ConflictingEvidence,
+                        "{record} / {claim}: {result:?}"
+                    );
+                    assert!(
+                        !result.used_neural_encoder && !result.decided && !result.action_authorized
+                    );
+                    assert_eq!(result.evidence_items.len(), 2);
+                    for (slot, text) in result.evidence_items.iter().zip(records) {
+                        let negated = text == negative;
+                        let supports = if negated {
+                            !positive_supports
+                        } else {
+                            positive_supports
+                        };
+                        assert_eq!(slot.text, text);
+                        assert_eq!(slot.negated_polarity, negated);
+                        assert_eq!(slot.entail_score, if supports { 1.0 } else { 0.0 });
+                        assert_eq!(slot.contradict_score, if supports { 0.0 } else { 1.0 });
+                    }
+                }
+            }
         }
     }
 
