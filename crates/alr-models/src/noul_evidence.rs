@@ -4092,9 +4092,14 @@ fn analyze_for_purpose(state: &str, proposition: &str, criterion_context: bool) 
                     item.role = "neutral".to_string();
                 } else if !criterion_context
                     && facts.modality == "asserted"
+                    && facts.source.is_none()
                     && crate::quantity::explicit_count_mismatch(clause, proposition)
                 {
                     item.role = "contradicts".to_string();
+                    // The exact count parser proves full scope agreement even
+                    // when the count words and grammatical number differ.
+                    item.matched = proposition_tokens.clone();
+                    item.coverage = 1.0;
                 }
                 item.clause = clause.trim().to_string();
                 // A correction can withdraw an earlier factual assertion only

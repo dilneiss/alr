@@ -1834,6 +1834,9 @@ pub(crate) fn explicit_count_mismatch(premise: &str, hypothesis: &str) -> bool {
         }
     }
     fn parse(text: &str) -> Option<(u8, bool, Vec<String>)> {
+        if text.contains(['?', '"', '\u{201c}', '\u{201d}', '\u{00ab}', '\u{00bb}']) {
+            return None;
+        }
         let folded = fold_lower_ascii(text);
         let words: Vec<_> = folded
             .split(|c: char| !c.is_alphanumeric() && c != '-')
@@ -1934,6 +1937,17 @@ pub(crate) fn explicit_count_mismatch(premise: &str, hypothesis: &str) -> bool {
             .iter()
             .enumerate()
             .map(|(index, w)| {
+                // Past passive agreement changes with noun cardinality, not
+                // with event identity. Do not normalize other tense forms.
+                if matches!(*w, "was" | "were")
+                    && tail.get(index + 1).is_some_and(|next| {
+                        next.len() > 4
+                            && next.ends_with("ed")
+                            && next.chars().all(char::is_alphabetic)
+                    })
+                {
+                    return "was".to_string();
+                }
                 if *w == "under"
                     && tail.get(index + 1) == Some(&"shipment")
                     && tail.get(index + 2).is_some_and(|id| {
@@ -1956,7 +1970,12 @@ pub(crate) fn explicit_count_mismatch(premise: &str, hypothesis: &str) -> bool {
         return false;
     };
     let mut matched = false;
-    for clause in premise.split(['.', ';', '!', '?', '\n']) {
+    // Preserve question punctuation and reject quoted content rather than
+    // interpreting a quoted fragment as an independent count assertion.
+    if premise.contains(['"', '\u{201c}', '\u{201d}', '\u{00ab}', '\u{00bb}']) {
+        return false;
+    }
+    for clause in premise.split_inclusive(['.', ';', '!', '?', '\n']) {
         let Some((observed, exact, facts)) = parse(clause) else {
             continue;
         };
@@ -3060,6 +3079,35 @@ mod tests {
             "A single sealed package appears under shipment AB-17.",
             claim
         ));
+    }
+
+    #[test]
+    fn exact_count_passive_agreement_preserves_scope_and_assertion() {
+        let claim = "Two steel brackets were installed in cabinet TZ-81";
+        let exact = "Exactly one steel bracket was installed in cabinet TZ-81.";
+        assert!(explicit_count_mismatch(exact, claim));
+        assert_eq!(
+            crate::noul_evidence::analyze(exact, claim).outcome().0,
+            "negative"
+        );
+        for contextual in [
+            "One steel bracket was installed in cabinet TZ-81.",
+            "Exactly one steel bracket was installed in cabinet TZ-82.",
+            "Exactly one steel bracket was installed in cabinet TZ-81 on the upper shelf.",
+            "Exactly one steel bracket was installed in cabinet TZ-81 yesterday.",
+            "Exactly one steel bracket might be installed in cabinet TZ-81.",
+            "Exactly one steel bracket was installed in cabinet TZ-81?",
+            "The report asks: \"Exactly one steel bracket was installed in cabinet TZ-81.\"",
+            "Exactly one steel bracket will be installed in cabinet TZ-81.",
+        ] {
+            assert!(!explicit_count_mismatch(contextual, claim), "{contextual}");
+        }
+        let conflict = format!("{exact} {claim}.");
+        assert!(!explicit_count_mismatch(&conflict, claim));
+        assert_eq!(
+            crate::noul_evidence::analyze(&conflict, claim).outcome().0,
+            "conflicting"
+        );
     }
 
     #[test]
