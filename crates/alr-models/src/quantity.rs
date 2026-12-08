@@ -2872,7 +2872,7 @@ fn score_comparator_relation(
 /// Quantitative threshold alignment for a rubric level. Exact finite unit
 /// comparisons preserve open/closed boundaries and incomplete knowledge.
 pub fn score_rubric_quantitative_alignment(input_text: &str, level_desc: &str) -> (f64, f64) {
-    let raw_in = extract_quantity_evidence_impl(input_text, true);
+    let mut raw_in = extract_quantity_evidence_impl(input_text, true);
     let lvl_q = extract_quantity_evidence_impl(level_desc, true);
     if raw_in.is_empty() || lvl_q.is_empty() {
         return (0.0, 0.0);
@@ -2885,7 +2885,31 @@ pub fn score_rubric_quantitative_alignment(input_text: &str, level_desc: &str) -
             .map(|clause| quantity_time_window(clause))
             .collect::<Vec<_>>()
     };
-    let input_periods = periods(input_text);
+    let input_clauses = quantity_clauses(&fold_lower_ascii(input_text));
+    let input_periods: Vec<_> = input_clauses
+        .iter()
+        .map(|clause| quantity_time_window(clause))
+        .collect();
+    // A number in an interrogative or hypothetical clause is not a measured
+    // value. Keep the original clause indices so filtering cannot shift scope.
+    let observed_clauses: Vec<_> = input_clauses
+        .iter()
+        .map(|clause| {
+            !clause.contains('?')
+                && !["if ", "se ", "caso ", "unless ", "a menos que "]
+                    .iter()
+                    .any(|prefix| clause.starts_with(prefix))
+                && !crate::noul_evidence::has_epistemic_uncertainty(clause)
+                && !crate::noul_evidence::has_explicit_future_projection(clause)
+        })
+        .collect();
+    raw_in.retain(|q| {
+        q.source_tag != EvidenceTrustTag::ConditionalHypothetical
+            && observed_clauses.get(q.clause_index) == Some(&true)
+    });
+    if raw_in.is_empty() {
+        return (0.0, 0.0);
+    }
     let level_periods = periods(level_desc);
     // When both observed measurements and SLA/policy limit bounds exist in the input text
     // (e.g. "resolved in 96 hours breaching 72 hour limit"), evaluate rubric thresholds strictly
@@ -3225,6 +3249,56 @@ mod tests {
                 }
             }
         }
+    }
+
+    #[test]
+    fn score_quantities_require_observations_not_questions_or_hypotheses() {
+        let level = "Latency is less than 10 seconds.";
+        for input in [
+            "Latency is 5 seconds?",
+            "Is latency 5 seconds?",
+            "If latency is 5 seconds, proceed.",
+            "Latency might be 5 seconds.",
+            "Latency could be 5 seconds.",
+            "Perhaps latency is 5 seconds.",
+            "Latency will be 5 seconds tomorrow.",
+            "Latency is 20 seconds?",
+        ] {
+            assert_eq!(
+                score_rubric_quantitative_alignment(input, level),
+                (0.0, 0.0),
+                "{input}"
+            );
+        }
+        for input in [
+            "A latência é 5 segundos?",
+            "Se a latência é 5 segundos, prossiga.",
+            "Talvez a latência seja 5 segundos.",
+        ] {
+            assert_eq!(
+                score_rubric_quantitative_alignment(input, "A latência é menor que 10 segundos."),
+                (0.0, 0.0),
+                "{input}"
+            );
+        }
+        assert_eq!(
+            score_rubric_quantitative_alignment("Latency is 5 seconds.", level),
+            (1.0, 0.0)
+        );
+        assert_eq!(
+            score_rubric_quantitative_alignment(
+                "Latency is 20 seconds?; Latency is 5 seconds.",
+                level
+            ),
+            (1.0, 0.0)
+        );
+        assert_eq!(
+            score_rubric_quantitative_alignment(
+                "Latency is 5 seconds?; Latency is 20 seconds.",
+                level
+            ),
+            (0.0, 1.0)
+        );
     }
 
     #[test]
