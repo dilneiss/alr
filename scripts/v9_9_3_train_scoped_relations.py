@@ -11,6 +11,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import math
 import struct
 import time
 from collections import Counter
@@ -45,11 +46,16 @@ def main():
     p.add_argument("--mixed-supervision", type=Path, help="Versioned source-separated relation corpus for isolated specialist")
     p.add_argument("--retention-corpus", type=Path, help="Prior training inventory for frozen-specialist distillation; holdouts excluded")
     p.add_argument("--retain-correct-only", action="store_true", help="Distil only teacher predictions agreeing with clean training labels")
+    p.add_argument("--retention-weight", type=float, default=2.0, help="Fixed training-only distillation weight (default: 2)")
     a = p.parse_args()
     if a.steps < 1 or a.out.exists() or a.audit.exists():
         raise ValueError("Invalid steps or existing experiment")
     if a.retain_correct_only and not a.retention_corpus:
         raise ValueError('Selective retention requires a prior training inventory')
+    if not math.isfinite(a.retention_weight) or not 0 < a.retention_weight <= 100:
+        raise ValueError('Retention weight must be finite and in (0, 100]')
+    if a.retention_weight != 2.0 and not a.retention_corpus:
+        raise ValueError('Nondefault retention weight requires a prior training inventory')
     torch.manual_seed(a.seed)
     torch.set_num_threads(4)
     rng = np.random.default_rng(a.seed)
@@ -145,7 +151,7 @@ def main():
         return {"correct":sum(correct),"count":len(correct),"accuracy":sum(correct)/len(correct),"nll":float(F.cross_entropy(logits/temperature,target)),"by_kind":by_kind}
     before = {"train":metrics(tr,labels,train),"holdout":metrics(ht,held_labels,held)}
     retention_temperature = 2.0
-    retention_weight = 2.0
+    retention_weight = a.retention_weight
     if retained is not None:
         with torch.no_grad():
             teacher_logits,_ = all_infer(tr[retained])
