@@ -4005,6 +4005,111 @@ mod tests {
     }
 
     #[test]
+    fn irregular_denial_preserves_participants_across_active_and_passive_voice() {
+        for (state, claim) in [
+            (
+                "The courier did not send the parcel.",
+                "The parcel was sent by the courier",
+            ),
+            (
+                "The parcel was not sent by the courier.",
+                "The courier sent the parcel",
+            ),
+            (
+                "The buyer did not choose the chair.",
+                "The chair was chosen by the buyer",
+            ),
+            (
+                "The chair was not chosen by the buyer.",
+                "The buyer chose the chair",
+            ),
+            (
+                "The engineer did not build the prototype.",
+                "The prototype was built by the engineer",
+            ),
+            (
+                "The prototype was not built by the engineer.",
+                "The engineer built the prototype",
+            ),
+        ] {
+            let evidence = crate::noul_evidence::analyze(state, claim);
+            assert_eq!(
+                evidence.outcome().0,
+                "negative",
+                "{state} / {claim}: {evidence:?}"
+            );
+            let result = evaluate_noul_open_world_scoped(state, claim, None, None, None);
+            assert_eq!(
+                result.state,
+                NoulDecisionState::False,
+                "{state} / {claim}: {result:?}"
+            );
+            assert_eq!(result.reason, "atomic_irregular_past_denial");
+            assert!(!result.used_neural_encoder && !result.action_authorized);
+        }
+        for (state, claim) in [
+            (
+                "The parcel was not sent by the courier.",
+                "The merchant sent the parcel",
+            ),
+            (
+                "The parcel was not sent by the courier.",
+                "The courier sent the letter",
+            ),
+            (
+                "The parcel was not sent by the courier.",
+                "The parcel sent the courier",
+            ),
+            (
+                "The parcel was not sent by the courier.",
+                "The courier sold the parcel",
+            ),
+            (
+                "The parcel was not sent by the courier.",
+                "The courier sent the red parcel",
+            ),
+            ("The parcel was not sent.", "The courier sent the parcel"),
+            (
+                "The parcel was not sent by the courier yesterday.",
+                "The courier sent the parcel",
+            ),
+            (
+                "If the parcel was not sent by the courier.",
+                "The courier sent the parcel",
+            ),
+            (
+                "The parcel was not sent by the courier?",
+                "The courier sent the parcel",
+            ),
+            (
+                "The parcel was not sent by the courier.",
+                "The courier did not send the parcel",
+            ),
+            (
+                "The parcel was not sent by the courier.",
+                "The courier sends the parcel",
+            ),
+            (
+                "The courier did not send the parcel.",
+                "The parcel was sent",
+            ),
+            (
+                "The courier did not send the parcel.",
+                "The parcel was sent by the merchant",
+            ),
+            (
+                "The courier did not choose the parcel.",
+                "The parcel was chose by the courier",
+            ),
+        ] {
+            assert!(
+                !crate::noul_evidence::atomic_irregular_past_denial(state, claim),
+                "{state} / {claim}"
+            );
+        }
+    }
+
+    #[test]
     fn irregular_past_denial_requires_identical_actor_and_object() {
         use crate::noul_evidence::{analyze, atomic_irregular_past_denial};
         for (state, claim) in [

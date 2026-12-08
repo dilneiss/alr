@@ -2160,25 +2160,29 @@ pub(crate) fn atomic_binary_negated_opposite(evidence: &str, claim: &str) -> boo
         && left.negated != right.negated
 }
 
+// Base, simple past, past participle. Keep morphology in the predicate slot.
+const IRREGULAR_ACTION_FORMS: &[(&str, &str, &str)] = &[
+    ("lend", "lent", "lent"),
+    ("send", "sent", "sent"),
+    ("buy", "bought", "bought"),
+    ("sell", "sold", "sold"),
+    ("give", "gave", "given"),
+    ("take", "took", "taken"),
+    ("find", "found", "found"),
+    ("bring", "brought", "brought"),
+    ("catch", "caught", "caught"),
+    ("build", "built", "built"),
+    ("choose", "chose", "chosen"),
+];
+
 fn irregular_past_form(base: &str) -> Option<&'static str> {
-    Some(match base {
-        "lend" => "lent",
-        "send" => "sent",
-        "buy" => "bought",
-        "sell" => "sold",
-        "give" => "gave",
-        "take" => "took",
-        "find" => "found",
-        "bring" => "brought",
-        "catch" => "caught",
-        "build" => "built",
-        "choose" => "chose",
-        _ => return None,
-    })
+    IRREGULAR_ACTION_FORMS
+        .iter()
+        .find_map(|&(b, past, _)| (b == base).then_some(past))
 }
 
-/// Exact simple-past transitive frame with English do-support. Irregular
-/// forms are equivalent only in the predicate slot, never in entity names.
+/// Exact simple-past transitive denial in active or explicit-agent passive
+/// voice. Irregular forms are equivalent only in the predicate slot.
 /// Do not infer missing objects, quantifier subsumption or temporal scope.
 pub(crate) fn atomic_irregular_past_denial(evidence: &str, claim: &str) -> bool {
     fn surface(text: &str) -> Option<Vec<&str>> {
@@ -2250,30 +2254,73 @@ pub(crate) fn atomic_irregular_past_denial(evidence: &str, claim: &str) -> bool 
                     )
             })
     }
+    #[derive(PartialEq, Eq)]
+    struct Action<'a> {
+        actor: &'a [&'a str],
+        object: &'a [&'a str],
+        predicate: &'static str,
+    }
+    fn action<'a>(words: &'a [&'a str], negated: bool) -> Option<Action<'a>> {
+        if let Some(by) = words.iter().position(|w| *w == "by") {
+            let actor = &words[by + 1..];
+            let i = words[..by]
+                .iter()
+                .position(|w| matches!(*w, "was" | "were"))?;
+            let object = &words[..i];
+            let part = match (&words[i..by], negated) {
+                (["was" | "were", "not", part], true) | (["was" | "were", part], false) => *part,
+                _ => return None,
+            };
+            let predicate = IRREGULAR_ACTION_FORMS
+                .iter()
+                .find_map(|&(base, _, participle)| (participle == part).then_some(base))?;
+            if !definite_phrase(actor, false) || !definite_phrase(object, true) {
+                return None;
+            }
+            return Some(Action {
+                actor: &actor[1..],
+                object: &object[1..],
+                predicate,
+            });
+        }
+        let i = words.iter().position(|w| *w == "the")?;
+        let object = &words[i..];
+        let (actor, predicate) = if negated {
+            let start = i.checked_sub(3)?;
+            let ["did", "not", base] = &words[start..i] else {
+                return None;
+            };
+            let predicate = IRREGULAR_ACTION_FORMS
+                .iter()
+                .find_map(|&(b, _, _)| (b == *base).then_some(b))?;
+            (&words[..start], predicate)
+        } else {
+            let start = i.checked_sub(1)?;
+            let predicate = IRREGULAR_ACTION_FORMS
+                .iter()
+                .find_map(|&(base, past, _)| (past == words[start]).then_some(base))?;
+            (&words[..start], predicate)
+        };
+        if !definite_phrase(actor, true) || !definite_phrase(object, false) {
+            return None;
+        }
+        Some(Action {
+            actor: &actor[1..],
+            object: &object[1..],
+            predicate,
+        })
+    }
     // Fast reject before allocating or classifying unrelated records.
-    if !evidence.contains(" did not ") {
+    if !evidence.contains(" did not ")
+        && !evidence.contains(" was not ")
+        && !evidence.contains(" were not ")
+    {
         return false;
     }
     let (Some(left), Some(right)) = (surface(evidence), surface(claim)) else {
         return false;
     };
-    let Some(i) = left.windows(2).position(|w| w == ["did", "not"]) else {
-        return false;
-    };
-    let Some(base) = left.get(i + 2) else {
-        return false;
-    };
-    let Some(past) = irregular_past_form(base) else {
-        return false;
-    };
-    let actor = &left[..i];
-    let object = &left[i + 3..];
-    definite_phrase(actor, true)
-        && definite_phrase(object, false)
-        && right.len() == actor.len() + 1 + object.len()
-        && right.starts_with(actor)
-        && right[i] == past
-        && right[i + 1..] == *object
+    matches!((action(&left, true), action(&right, false)), (Some(a), Some(b)) if a == b)
 }
 
 /// A denial over every member of an explicitly named class refutes a
