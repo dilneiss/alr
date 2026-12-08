@@ -462,6 +462,104 @@ async fn atomic_denial_conflict_within_record_preserves_transport_contract() {
 }
 
 #[tokio::test]
+async fn symbolic_measurements_match_rest_and_mcp() {
+    let tmp = TempDir::new().unwrap();
+    let data = tmp.path().join("data");
+    let auth = tmp.path().join("auth");
+    std::fs::create_dir_all(&data).unwrap();
+    std::fs::create_dir_all(&auth).unwrap();
+    let state = Arc::new(AppState::new(test_config(&data, &auth)).unwrap());
+    state.warm_up().unwrap();
+    for (excerpt, claim, expected, polarity) in [
+        (
+            "Latency is 10 seconds.",
+            "Latency is <10 seconds",
+            "FALSE",
+            "contradicting",
+        ),
+        (
+            "Latency is 10 seconds.",
+            "Latency is <=10 seconds",
+            "TRUE",
+            "supporting",
+        ),
+        (
+            "Latency is <20 seconds.",
+            "Latency is >10 seconds",
+            "UNKNOWN",
+            "contextual",
+        ),
+        (
+            "Latency is 10 seconds?",
+            "Latency is <=10 seconds",
+            "UNKNOWN",
+            "contextual",
+        ),
+        (
+            "A latência é 10 segundos.",
+            "A latência é ≥10 segundos",
+            "TRUE",
+            "supporting",
+        ),
+        (
+            "Latency is 10001 ms.",
+            "Latency is >10 seconds",
+            "TRUE",
+            "supporting",
+        ),
+        (
+            "Latency is 10 seconds.",
+            "Latency is !=10 seconds",
+            "UNKNOWN",
+            "contextual",
+        ),
+    ] {
+        for profile in ["fast", "balanced", "deep_local"] {
+            let payload = json!({"profile":profile,"reference_time":"2026-12-02T00:00:00Z","subject":{"id":"asset"},"evidence":[{"id":"record","excerpt":excerpt,"subject_id":"asset","trust_tier":"verified_internal"}],"questions":{"q":{"type":"noul","proposition":claim}}});
+            let (status, rest) = call_rest(
+                state.clone(),
+                "POST",
+                "/v1/decisions",
+                Some(READER_KEY),
+                Some(payload.clone()),
+            )
+            .await;
+            let (mcp_status, mcp) =
+                call_mcp(state.clone(), READER_KEY, "alr.decisions.evaluate", payload).await;
+            assert_eq!(status, StatusCode::OK, "{rest}");
+            assert_eq!(mcp_status, StatusCode::OK, "{mcp}");
+            assert!(mcp["error"].is_null(), "{mcp}");
+            let answer = &rest["answers"]["q"];
+            assert_eq!(answer, &mcp["result"]["answers"]["q"]);
+            assert_eq!(
+                answer["state"], expected,
+                "{profile}: {excerpt} / {claim}: {answer}"
+            );
+            assert_eq!(answer["action_authorized"], false);
+            let citations = answer["citations"]
+                .as_array()
+                .map(Vec::as_slice)
+                .unwrap_or(&[]);
+            if expected == "UNKNOWN" {
+                assert!(answer["answer"].is_null());
+                assert!(
+                    citations.iter().all(|c| c["polarity"] == "contextual"),
+                    "{answer}"
+                );
+            } else {
+                assert_eq!(answer["answer"], expected == "TRUE");
+                assert!(
+                    citations.iter().any(|c| c["evidence_id"] == "record"
+                        && c["polarity"] == polarity
+                        && c["matched_excerpt"] == excerpt),
+                    "{answer}"
+                );
+            }
+        }
+    }
+}
+
+#[tokio::test]
 async fn exact_count_scope_matches_rest_and_mcp() {
     let tmp = TempDir::new().unwrap();
     let data = tmp.path().join("data");
