@@ -46,6 +46,7 @@ from v9_9_2_eval_decisions import (  # noqa: E402
     answer_matches,
     load_inventory,
     norm,
+    unique_pairs,
 )
 from verify_v9_9_3_acceptance import measure
 from v9_9_3_build_evidence import source_snapshot
@@ -64,6 +65,10 @@ def repo_relative(path: Path) -> str:
         raise SystemExit(f"path outside the repository: {resolved}") from exc
 
 
+def reject_nonfinite(value: str) -> None:
+    raise ValueError(f"non-finite JSON constant: {value}")
+
+
 def run_scenario(binary: Path, scenario: dict, candidate: Path) -> dict:
     started = time.perf_counter()
     try:
@@ -75,13 +80,16 @@ def run_scenario(binary: Path, scenario: dict, candidate: Path) -> dict:
             return {"scenario_id": scenario["id"], "ok": False,
                     "error": (proc.stderr or proc.stdout)[-800:]}
         return {"scenario_id": scenario["id"], "ok": True,
-                "response": json.loads(proc.stdout),
+                "response": json.loads(proc.stdout, object_pairs_hook=unique_pairs,
+                                       parse_constant=reject_nonfinite),
                 "dt_ms": (time.perf_counter() - started) * 1000}
-    except (subprocess.TimeoutExpired, json.JSONDecodeError, OSError) as exc:
+    except (subprocess.TimeoutExpired, ValueError, OSError) as exc:
         return {"scenario_id": scenario["id"], "ok": False, "error": str(exc)[:800]}
 
 
 def research_binding(response: dict, expected_sha: str, questions: dict) -> tuple[bool, list[str]]:
+    if not isinstance(response, dict):
+        return False, ["response is not a JSON object"]
     reasons: list[str] = []
     if response.get("candidate_sha256") != expected_sha:
         reasons.append("candidate digest not attested")
@@ -135,6 +143,10 @@ def score(inventory: list[dict], results: list[dict], candidate_sha: str) -> dic
         if not ok:
             bound = False
             failures.extend(f"{sid}: {reason}" for reason in reasons)
+            # Never credit predictions, citations or probability traces from a
+            # scenario whose actual model or authorization cannot be verified.
+            # The caller marks the partition unbound and rejects promotion.
+            continue
         answers = response.get("answers", {})
         raw_trace = response.get("canonical_probability_trace")
         if raw_trace is not None and (not isinstance(raw_trace, dict) or set(raw_trace) != set(scenario["questions"])):
