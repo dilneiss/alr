@@ -2508,6 +2508,62 @@ pub(crate) fn atomic_irregular_action_relation(
         object: &'a [&'a str],
         predicate: &'static str,
     }
+    fn name(word: &str) -> bool {
+        let mut bytes = word.bytes();
+        word.len() >= 2
+            && bytes.next().is_some_and(|b| b.is_ascii_uppercase())
+            && bytes.all(|b| b.is_ascii_lowercase())
+    }
+    #[derive(PartialEq, Eq)]
+    struct RecipientAction<'a> {
+        actor: &'a [&'a str],
+        object: &'a [&'a str],
+        recipient: &'a [&'a str],
+        predicate: &'static str,
+    }
+    fn recipient_action<'a>(words: &'a [&'a str], negated: bool) -> Option<RecipientAction<'a>> {
+        let to = words.iter().position(|w| *w == "to")?;
+        let participant = |phrase: &[&str], subject| {
+            definite_phrase(phrase, subject) || matches!(phrase, [single] if name(single))
+        };
+        let recipient = &words[to + 1..];
+        if !participant(recipient, false) {
+            return None;
+        }
+        // Match the complete active frame. No inferred or omitted argument,
+        // additional qualifier, or arbitrary verb stemming is permitted.
+        for (base, past, _) in IRREGULAR_ACTION_FORMS.iter().copied() {
+            if !matches!(base, "send" | "give" | "lend" | "bring" | "sell") {
+                continue;
+            }
+            let Some(i) = words[..to]
+                .iter()
+                .position(|w| *w == if negated { base } else { past })
+            else {
+                continue;
+            };
+            let start = if negated {
+                let start = i.checked_sub(2)?;
+                if words[start..i] != ["did", "not"] {
+                    continue;
+                }
+                start
+            } else {
+                i
+            };
+            let actor = &words[..start];
+            let object = &words[i + 1..to];
+            if participant(actor, true) && participant(object, false) {
+                return Some(RecipientAction {
+                    actor,
+                    object,
+                    recipient,
+                    predicate: base,
+                });
+            }
+        }
+        None
+    }
     fn action<'a>(words: &'a [&'a str], negated: bool) -> Option<Action<'a>> {
         if let Some(by) = words.iter().position(|w| *w == "by") {
             let actor = &words[by + 1..];
@@ -2561,12 +2617,6 @@ pub(crate) fn atomic_irregular_action_relation(
     // A short named payment frame has no article. Preserve both participant
     // identities and the direction of payment when resolving pay/paid.
     fn named_payment<'a>(words: &[&'a str]) -> Option<(&'a str, &'a str)> {
-        fn name(word: &str) -> bool {
-            let mut bytes = word.bytes();
-            word.len() >= 2
-                && bytes.next().is_some_and(|b| b.is_ascii_uppercase())
-                && bytes.all(|b| b.is_ascii_lowercase())
-        }
         let (actor, object) = match words {
             [actor, "paid", object] | [actor, "did", "not", "pay", object] => (*actor, *object),
             [object, "was", "paid", "by", actor] | [object, "was", "not", "paid", "by", actor] => {
@@ -2584,6 +2634,12 @@ pub(crate) fn atomic_irregular_action_relation(
     }
     let left = surface(evidence)?;
     let right = surface(claim)?;
+    if let (Some(a), Some(b)) = (
+        recipient_action(&left, left_negated),
+        recipient_action(&right, right_negated),
+    ) {
+        return (a == b).then_some((left_negated == right_negated, left_negated));
+    }
     if let (Some(a), Some(b)) = (named_payment(&left), named_payment(&right)) {
         return (a == b).then_some((left_negated == right_negated, left_negated));
     }
@@ -3871,6 +3927,12 @@ fn analyze_for_purpose(state: &str, proposition: &str, criterion_context: bool) 
     let mut neutral: Vec<EvidenceItem> = Vec::new();
     let mut last_correction: Option<usize> = None;
     let mut pronouns = StatePronounContext::default();
+    let recipient_sentences: BTreeSet<&str> = if !criterion_context && proposition.contains(" to ")
+    {
+        state.split(". ").map(atomic_conflict_surface).collect()
+    } else {
+        BTreeSet::new()
+    };
 
     for (index, (clause, subject)) in clauses.iter().enumerate() {
         let mut resolved = if !criterion_context {
@@ -3914,9 +3976,32 @@ fn analyze_for_purpose(state: &str, proposition: &str, criterion_context: bool) 
         {
             last_correction = Some(index);
         }
-        match binary_claim
-            .as_ref()
-            .and_then(|claim| binary_relation(claim, &facts, &proposition_tokens))
+        // A complete original sentence with a recipient may prove an irregular
+        // past denial even inside a mixed record. Do not apply this shortcut
+        // to reconstructed, contrast-split or interrogative fragments.
+        let recipient_relation = if !criterion_context
+            && resolved.is_none()
+            && clause.contains(" to ")
+            && recipient_sentences.contains(clause.as_str())
+        {
+            atomic_irregular_action_relation(clause, proposition).map(|(_, negated)| {
+                // The final attribution pass restores claim negation once.
+                let mut item =
+                    EvidenceItem::new(clause, if negated { "contradicts" } else { "supports" });
+                item.matched = proposition_tokens.clone();
+                item.coverage = 1.0;
+                item.negations = usize::from(negated);
+                item
+            })
+        } else {
+            None
+        };
+        match recipient_relation
+            .or_else(|| {
+                binary_claim
+                    .as_ref()
+                    .and_then(|claim| binary_relation(claim, &facts, &proposition_tokens))
+            })
             .or_else(|| match_clause(&proposition_tokens, &facts, asks_rule, criterion_context))
         {
             Some(mut item) => {
@@ -4172,19 +4257,73 @@ mod tests {
     }
 
     #[test]
+    fn irregular_recipient_actions_preserve_all_three_arguments() {
+        for (base, past) in [
+            ("send", "sent"),
+            ("give", "gave"),
+            ("lend", "lent"),
+            ("bring", "brought"),
+            ("sell", "sold"),
+        ] {
+            let claim = format!("Clara {past} the parcel to Daniel");
+            let denial = format!("Clara did not {base} the parcel to Daniel");
+            assert_eq!(
+                atomic_irregular_action_relation(&denial, &claim),
+                Some((false, true))
+            );
+            assert_eq!(
+                atomic_irregular_action_relation(&claim, &denial),
+                Some((false, false))
+            );
+            assert_eq!(
+                atomic_irregular_action_relation(&denial, &denial),
+                Some((true, true))
+            );
+            assert_eq!(analyze(&denial, &claim).outcome().0, "negative");
+            assert_eq!(analyze(&claim, &denial).outcome().0, "negative");
+            assert_eq!(
+                analyze(&format!("{claim}. {denial}."), &claim).outcome().0,
+                "conflicting"
+            );
+            for unrelated in [
+                format!("Daniel did not {base} the parcel to Clara"),
+                format!("Clara did not {base} the parcel to David"),
+                format!("Clara did not {base} the letter to Daniel"),
+                format!("Clara did not {base} the parcel to Daniel yesterday"),
+                format!("If Clara did not {base} the parcel to Daniel"),
+                format!("Clara did not {base} the parcel to Daniel?"),
+                format!("Clara did not {base} the parcel"),
+            ] {
+                assert_eq!(
+                    atomic_irregular_action_relation(&unrelated, &claim),
+                    None,
+                    "{unrelated}"
+                );
+            }
+        }
+        let negative = "Clara did not send the parcel to Daniel";
+        assert_eq!(
+            analyze(&format!("The lamp is on. {negative}."), negative)
+                .outcome()
+                .0,
+            "affirmative"
+        );
+    }
+
+    #[test]
     fn swapping_patient_and_recipient_does_not_establish_a_fact() {
         for (state, claim, direct, denial) in [
             (
                 "Alice sent Bob to Carol.",
                 "Alice sent Carol to Bob",
                 "Alice sent Carol to Bob.",
-                "Alice never sent Carol to Bob.",
+                "Alice did not send Carol to Bob.",
             ),
             (
                 "The dispatcher sent the courier to the manager.",
                 "The dispatcher sent the manager to the courier",
                 "The dispatcher sent the manager to the courier.",
-                "The dispatcher never sent the manager to the courier.",
+                "The dispatcher did not send the manager to the courier.",
             ),
             (
                 "Ana enviou o técnico para o gerente.",
