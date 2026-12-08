@@ -1235,6 +1235,16 @@ pub fn validate_decisions_request(req: &DecisionsRequest) -> Result<()> {
                         cands.len()
                     );
                 }
+                let mut labels = BTreeSet::new();
+                for candidate in &cands {
+                    if candidate.label.trim().is_empty() || !labels.insert(candidate.label.as_str())
+                    {
+                        bail!("choice question `{qid}` requires nonblank, unique candidate labels");
+                    }
+                    if candidate.description.trim().is_empty() {
+                        bail!("choice question `{qid}` requires nonblank candidate descriptions");
+                    }
+                }
             }
             DecisionQuestionType::Noul => {
                 let prop = extract_proposition(qid, q)?;
@@ -3273,6 +3283,14 @@ fn evaluate_choice_question(
         .collect::<Vec<_>>()
         .join(". ");
 
+    // Identical raw descriptions cannot distinguish opaque labels, regardless
+    // of the scorer or adapter used below. Keep punctuation-sensitive variants
+    // distinct here: a numeric operator or logical grouping can change meaning.
+    let mut exact_descriptions = BTreeSet::new();
+    let indistinguishable_candidates = raw_cands
+        .iter()
+        .any(|candidate| !exact_descriptions.insert(candidate.description.trim()));
+
     // Order-invariant and label-ID-invariant canonicalization:
     // Sort by (canonical_description_sha256, original_index) and evaluate under neutral
     // internal slot keys (`__slot_000..`), mapping the winner back to the caller's label.
@@ -3370,6 +3388,13 @@ fn evaluate_choice_question(
         }
     }
 
+    if indistinguishable_candidates {
+        chosen_slot = None;
+        chosen_conf = 0.0;
+        abstained = true;
+        reason = "identical_candidate_descriptions".to_string();
+        strategy = "choice_candidate_identity_guard".to_string();
+    }
     let chosen_label = chosen_slot.and_then(|idx| canonical_slots.get(idx).map(|c| c.2.clone()));
     let probs = if abstained || chosen_label.is_none() {
         BTreeMap::new()
@@ -5310,6 +5335,69 @@ mod tests {
             "Vendor A0 holds active SOC 2 Type II certification.",
             "Vendor A0 has agreed to a five year exclusive supply commitment"
         ));
+    }
+
+    #[test]
+    fn choice_candidate_identity_rejects_invalid_labels_and_blank_descriptions() {
+        let mut req: DecisionsRequest = serde_json::from_value(json!({
+            "profile":"fast", "reference_time":"2026-12-02T00:00:00Z",
+            "evidence":[mk_ev("a","The water valve is closed.",TrustTier::VerifiedInternal)],
+            "questions":{"q":{"type":"choice","criteria":["closed","open"]}}
+        }))
+        .unwrap();
+        for criteria in [
+            json!([{"id":"same","description":"closed"},{"id":"same","description":"open"}]),
+            json!(["closed", "closed"]),
+            json!({"":"closed","b":"open"}),
+            json!({"a":"   ","b":"open"}),
+        ] {
+            req.questions.get_mut("q").unwrap().criteria = Some(criteria);
+            assert!(validate_decisions_request(&req).is_err());
+            assert!(evaluate_decisions(&req, &DecisionsEvalContext::default()).is_err());
+        }
+        req.questions.get_mut("q").unwrap().criteria = Some(json!({"A":"closed","a":"open"}));
+        assert!(validate_decisions_request(&req).is_ok());
+    }
+
+    #[test]
+    fn choice_identical_descriptions_abstain_across_profiles_and_label_orders() {
+        let mut req: DecisionsRequest = serde_json::from_value(json!({
+            "profile":"fast", "reference_time":"2026-12-02T00:00:00Z",
+            "evidence":[mk_ev("a","The water valve is closed.",TrustTier::VerifiedInternal)],
+            "questions":{"q":{"type":"choice","criteria":[{"id":"a","description":"The water valve is closed"},{"id":"b","description":"The water valve is closed "},{"id":"c","description":"The water valve is open"}]}}
+        })).unwrap();
+        for profile in [
+            DecisionExecutionProfile::Fast,
+            DecisionExecutionProfile::Balanced,
+            DecisionExecutionProfile::DeepLocal,
+        ] {
+            req.profile = Some(profile);
+            for _ in 0..2 {
+                let res = evaluate_decisions(&req, &DecisionsEvalContext::default()).unwrap();
+                let a = &res.answers["q"];
+                assert_eq!(a.status, DecisionResolutionStatus::Abstained);
+                assert_eq!(a.decision_strategy, "choice_candidate_identity_guard");
+                assert!(
+                    a.answer.is_null()
+                        && a.probabilities.is_empty()
+                        && a.calibrated_probability.is_none()
+                        && !a.action_authorized
+                );
+                assert!(a
+                    .citations
+                    .iter()
+                    .all(|c| c.polarity == CitationPolarity::Contextual));
+                req.questions
+                    .get_mut("q")
+                    .unwrap()
+                    .criteria
+                    .as_mut()
+                    .unwrap()
+                    .as_array_mut()
+                    .unwrap()
+                    .reverse();
+            }
+        }
     }
 
     #[test]

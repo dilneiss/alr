@@ -66,7 +66,7 @@ Existing compatibility routes (`/v1/systemone`, `/api/v1/decisions`, `alr.decide
 
 - **`questions`**: `1..=100` items (accepts a JSON map `{ "<id>": { ... } }` or array `[ { "id": "<id>", ... } ]`).
 - **`question_id`**: Must match `^[A-Za-z0-9_-]{1,64}$`.
-- **`Choice` options**: `2..=255` candidate entries (map or array of strings/objects). Evaluated canonically independent of candidate ordering or opaque label identifiers.
+- **`Choice` options**: `2..=255` candidate entries (map or array of strings/objects). Labels must be nonblank and unique by exact identity; descriptions must be nonblank. Evaluated canonically independent of candidate ordering or opaque label identifiers. Identical descriptions after trimming outer whitespace trigger abstention with `choice_candidate_identity_guard`, rather than selecting an arbitrary label.
 - **`Score` levels**: `2..=10` ordinal levels (single rubric or multi-criteria rubric). Level labels must be unique and nonblank. Explicit numeric anchors must lie within the finite scale and all effective anchors must be strictly ordered in the declared direction. Multi-criteria IDs must be unique and weights positive with a finite sum.
 - **`evidence`**: Up to `256` items, max `16 KiB` per excerpt, max `256 KiB` total evidence bytes.
 - **`decisionPrompt`**: Max `16 KiB`.
