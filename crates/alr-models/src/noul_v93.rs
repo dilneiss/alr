@@ -2115,6 +2115,11 @@ fn evaluate_noul_with_role_scope(
                 }
             })
             .or_else(|| {
+                if !independent
+                    && crate::noul_evidence::atomic_binary_negated_opposite(raw_state, proposition)
+                {
+                    return Some(([1.0, 0.0, 0.0], false, "atomic_binary_negated_opposite"));
+                }
                 if crate::noul_evidence::partial_binary_inconsistency(records, proposition) {
                     return Some(([0.0, 0.0, 1.0], true, "partial_binary_inconsistency"));
                 }
@@ -3414,6 +3419,52 @@ mod tests {
             ("The payment was not just yet recorded", true),
         ] {
             assert_eq!(analyze_clause_negation(text), negated, "{text}");
+        }
+    }
+
+    #[test]
+    fn open_world_negated_binary_opposites_preserve_truth() {
+        for (state, claim) in [
+            ("The door 73 is not open.", "The door 73 is closed"),
+            ("The door 73 is closed.", "The door 73 is not open"),
+            ("A porta 83 não está offline.", "A porta 83 está online"),
+            ("A porta 83 está online.", "A porta 83 não está offline"),
+            (
+                "The terminal 19 is not disabled.",
+                "The terminal 19 is enabled",
+            ),
+            ("O cartão 24 não está inválido.", "O cartão 24 está válido"),
+        ] {
+            let answer = evaluate_noul_open_world_scoped(state, claim, None, None, None);
+            assert_eq!(
+                answer.state,
+                NoulDecisionState::True,
+                "{state} / {claim}: {answer:?}"
+            );
+            assert_eq!(answer.reason, "atomic_binary_negated_opposite");
+            assert!(!answer.action_authorized);
+        }
+        for (state, claim) in [
+            ("The door 74 is not open", "The door 73 is closed"),
+            ("The door 73 is not open", "The door 73 is not closed"),
+            ("The door 73 is not open", "The door 73 is locked"),
+            ("The door 73 is not open?", "The door 73 is closed"),
+            ("The door 73 may not be open", "The door 73 is closed"),
+            ("The door 73 is not open today", "The door 73 is closed"),
+            (
+                "The door 73 is not open. The door 73 is open.",
+                "The door 73 is closed",
+            ),
+            ("The door 73 is not open or closed", "The door 73 is closed"),
+            ("If the door 73 is not open", "The door 73 is closed"),
+            ("\"The door 73 is not open\"", "The door 73 is closed"),
+        ] {
+            assert!(
+                !crate::noul_evidence::atomic_binary_negated_opposite(state, claim),
+                "{state} / {claim}"
+            );
+            let answer = evaluate_noul_open_world_scoped(state, claim, None, None, None);
+            assert_ne!(answer.reason, "atomic_binary_negated_opposite");
         }
     }
 

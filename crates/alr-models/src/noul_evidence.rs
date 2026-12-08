@@ -2116,6 +2116,50 @@ pub(crate) fn binary_state_scope_matches(evidence: &str, claim: &str) -> Option<
     Some(evidence.subject == claim.subject && evidence.axis == claim.axis)
 }
 
+/// Within the existing closed binary-state vocabulary, a negated opposite
+/// predicate has the same value. Restrict this shortcut to one whole asserted
+/// frame on each side, never a fragment, temporal or reported statement.
+pub(crate) fn atomic_binary_negated_opposite(evidence: &str, claim: &str) -> bool {
+    fn strict_tokens(text: &str) -> Option<Vec<String>> {
+        let text = text.trim();
+        let text = text.strip_suffix('.').unwrap_or(text).trim();
+        if text.len() > 4096
+            || !text
+                .chars()
+                .all(|c| c.is_alphanumeric() || c.is_whitespace())
+        {
+            return None;
+        }
+        let facts = clause_facts(text);
+        if facts.modality != "asserted"
+            || facts.temporal != "unspecified"
+            || facts.source.is_some()
+            || facts.correction
+            || facts.has_anaphor
+            || facts
+                .tokens
+                .iter()
+                .any(|t| matches!(t.as_str(), "and" | "or" | "e" | "ou"))
+        {
+            return None;
+        }
+        Some(facts.tokens)
+    }
+    let Some(left) = strict_tokens(evidence) else {
+        return false;
+    };
+    let Some(right) = strict_tokens(claim) else {
+        return false;
+    };
+    let (Some(left), Some(right)) = (binary_clause(&left), binary_clause(&right)) else {
+        return false;
+    };
+    left.subject == right.subject
+        && left.axis == right.axis
+        && left.positive != right.positive
+        && left.negated != right.negated
+}
+
 /// A replacement must describe one complete, identified, factual property,
 /// not merely share vocabulary or contain a matching fragment.
 pub(crate) fn verified_replacement_scope_matches(previous: &str, successor: &str) -> bool {
