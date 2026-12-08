@@ -24,7 +24,8 @@ import torch.nn.functional as F
 
 import v9_6_train_pytorch as v96
 import v9_8_calibrate_and_train as v98
-from v9_9_3_score_training_data import clean_score_rows, contextual_variants
+from v9_9_3_score_training_data import (clean_score_rows, contextual_variants,
+                                         isolated_score_replay, split_score_groups)
 from v9_9_3_reconstruct_kit_choice import fingerprint
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -33,10 +34,6 @@ CACHE = ROOT / "data/cache"
 
 def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
-
-
-def group_key(levels):
-    return hashlib.sha256(json.dumps(levels, ensure_ascii=False).encode()).hexdigest()
 
 
 def variants(levels):
@@ -48,19 +45,7 @@ def variants(levels):
 
 
 def split_groups(rows, seed):
-    keys = sorted({group_key(r["levels"]) for r in rows})
-    if len(keys) < 4:
-        raise ValueError("Insufficient independent rubric groups")
-    rng = np.random.default_rng(seed)
-    rng.shuffle(keys)
-    held = set(keys[:max(1, len(keys) // 4)])
-    train = [r for r in rows if group_key(r["levels"]) not in held]
-    # A text appearing under two rubrics is not an independent held-out input.
-    train_texts = {r["text"] for r in train}
-    test = [r for r in rows if group_key(r["levels"]) in held and r["text"] not in train_texts]
-    if not train or not test:
-        raise ValueError("Empty disjoint split")
-    return train, test, sorted(held)
+    return split_score_groups(rows, np.random.default_rng(seed))
 
 
 def main():
@@ -131,8 +116,7 @@ def main():
         raise ValueError("Feature inventory mismatch")
     print("Exact Rust features extracted", flush=True)
     # Cache only the unique Score/STS texts; no full-corpus GPU allocation.
-    held_texts = {r["text"] for r in holdout}
-    replay = [r for r in bundle["assin_sts_train"] if r["premise"] not in held_texts and r["hypothesis"] not in held_texts]
+    replay = isolated_score_replay(bundle["assin_sts_train"], holdout)
     replay = [replay[i] for i in rng.choice(len(replay), size=min(512,len(replay)), replace=False)]
     all_texts = list(dict.fromkeys([s for g in groups for s in [g["text"], *g["levels"]]] + [s for r in replay for s in [r["premise"],r["hypothesis"]]]))
     lookup = {s:i for i,s in enumerate(all_texts)}

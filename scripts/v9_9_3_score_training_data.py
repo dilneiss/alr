@@ -8,7 +8,44 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
+import unicodedata
 from collections import defaultdict
+
+
+def normalized_text(text):
+    return " ".join(unicodedata.normalize("NFC", text).casefold().split())
+
+
+def rubric_partition_key(levels):
+    """Group reordered or numerically prefixed rubrics for split isolation only.
+
+    Never use this key to merge labels or change the ordinal level order.
+    """
+    canonical = sorted(normalized_text(re.sub(r"^\s*\d+\s*:\s+", "", level))
+                       for level in levels)
+    return hashlib.sha256(json.dumps(canonical, ensure_ascii=False).encode()).hexdigest()
+
+
+def split_score_groups(rows, rng):
+    keys = sorted({rubric_partition_key(row["levels"]) for row in rows})
+    if len(keys) < 4:
+        raise ValueError("Insufficient independent rubric groups")
+    rng.shuffle(keys)
+    held = set(keys[:max(1, len(keys) // 4)])
+    train = [r for r in rows if rubric_partition_key(r["levels"]) not in held]
+    train_texts = {normalized_text(r["text"]) for r in train}
+    test = [r for r in rows if rubric_partition_key(r["levels"]) in held
+            and normalized_text(r["text"]) not in train_texts]
+    if not train or not test:
+        raise ValueError("Empty disjoint split")
+    return train, test, sorted(held)
+
+
+def isolated_score_replay(rows, holdout):
+    held_texts = {normalized_text(r["text"]) for r in holdout}
+    return [r for r in rows if normalized_text(r["premise"]) not in held_texts
+            and normalized_text(r["hypothesis"]) not in held_texts]
 
 
 def clean_score_rows(raw_rows):
