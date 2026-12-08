@@ -1496,10 +1496,24 @@ fn extract_directional_triple(text: &str) -> Option<RoleTriple> {
     }
 
     for (vi, vw) in words.iter().enumerate() {
-        let stem = stem_content_en_pt(vw);
-        let matched_rel = TRANSITIVE_REL_ROOTS
-            .iter()
-            .any(|root| stem.starts_with(root) || vw.starts_with(root));
+        // Match additional asymmetric actions by explicit inflected forms,
+        // not arbitrary prefixes (e.g. an inspection noun is not a verb).
+        let additional_relation = match vw.as_str() {
+            "inspect" | "inspects" | "inspected" | "inspecting" => Some("inspect"),
+            "repair" | "repairs" | "repaired" | "repairing" => Some("repair"),
+            "inspeciona" | "inspecionou" | "inspecionar" | "inspecionado" | "inspecionada" => {
+                Some("inspecion")
+            }
+            "repara" | "reparou" | "reparar" | "reparado" | "reparada" => Some("repar"),
+            _ => None,
+        };
+        let stem = additional_relation
+            .map(str::to_owned)
+            .unwrap_or_else(|| stem_content_en_pt(vw));
+        let matched_rel = additional_relation.is_some()
+            || TRANSITIVE_REL_ROOTS
+                .iter()
+                .any(|root| stem.starts_with(root) || vw.starts_with(root));
         if !matched_rel || vi == 0 || vi + 1 >= words.len() {
             continue;
         }

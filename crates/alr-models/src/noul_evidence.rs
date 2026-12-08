@@ -4172,6 +4172,57 @@ mod tests {
     }
 
     #[test]
+    fn inspection_and_repair_roles_cannot_be_reversed() {
+        for (state, claim) in [
+            (
+                "The nurse inspected the technician.",
+                "The technician inspected the nurse",
+            ),
+            (
+                "The technician was inspected by the nurse.",
+                "The nurse was inspected by the technician",
+            ),
+            (
+                "The mechanic repaired the robot.",
+                "The robot repaired the mechanic",
+            ),
+            (
+                "O técnico inspecionou o operador.",
+                "O operador inspecionou o técnico",
+            ),
+            ("O robô reparou o técnico.", "O técnico reparou o robô"),
+        ] {
+            let result = analyze(state, claim);
+            assert_eq!(
+                result.outcome().0,
+                "insufficient",
+                "{state} / {claim}: {result:?}"
+            );
+            assert!(result.supporting.is_empty() && result.contradicting.is_empty());
+        }
+        for (state, claim) in [
+            (
+                "The nurse inspected the technician.",
+                "The nurse inspected the technician",
+            ),
+            (
+                "The technician was inspected by the nurse.",
+                "The nurse inspected the technician",
+            ),
+            (
+                "O técnico inspecionou o operador.",
+                "O técnico inspecionou o operador",
+            ),
+        ] {
+            assert_eq!(
+                analyze(state, claim).outcome().0,
+                "affirmative",
+                "{state} / {claim}"
+            );
+        }
+    }
+
+    #[test]
     fn reversed_roles_are_not_supporting_citations() {
         for (state, claim) in [
             ("Alice paid Bob.", "Bob paid Alice"),
