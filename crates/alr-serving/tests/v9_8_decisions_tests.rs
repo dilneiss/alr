@@ -271,6 +271,110 @@ async fn factual_scope_guards_preserve_unknown_and_exact_polarity_across_transpo
 }
 
 #[tokio::test]
+async fn quantified_denials_preserve_polarity_scope_and_conflict_across_transports() {
+    let tmp = TempDir::new().unwrap();
+    let data = tmp.path().join("data");
+    let auth = tmp.path().join("auth");
+    std::fs::create_dir_all(&data).unwrap();
+    std::fs::create_dir_all(&auth).unwrap();
+    let state = Arc::new(AppState::new(test_config(&data, &auth)).unwrap());
+    state.warm_up().unwrap();
+    for (claim, denial, support, distractor) in [
+        (
+            "The courier sent the parcels",
+            "The courier did not send any parcels.",
+            "The courier sent the parcels.",
+            "The courier did not send any letters.",
+        ),
+        (
+            "A arquiteta revisou o projeto",
+            "A arquiteta não revisou nenhum projeto.",
+            "A arquiteta revisou o projeto.",
+            "A arquiteta não assinou nenhum projeto.",
+        ),
+    ] {
+        for (records, expected, decisive) in [
+            (vec![("denial", denial, "asset")], "FALSE", true),
+            (
+                vec![("denial", denial, "asset"), ("other", distractor, "asset")],
+                "FALSE",
+                true,
+            ),
+            (vec![("other", distractor, "asset")], "UNKNOWN", false),
+            (
+                vec![("support", support, "asset"), ("denial", denial, "asset")],
+                "CONFLICTING_EVIDENCE",
+                false,
+            ),
+            (
+                vec![
+                    ("support", support, "asset"),
+                    ("denial", denial, "different_asset"),
+                ],
+                "TRUE",
+                false,
+            ),
+        ] {
+            for profile in ["fast", "balanced", "deep_local"] {
+                for reverse in [false, true] {
+                    let mut evidence: Vec<_> = records.iter().map(|(id, excerpt, subject)| json!({"id":id,"excerpt":excerpt,"subject_id":subject,"trust_tier":"verified_internal"})).collect();
+                    if reverse {
+                        evidence.reverse();
+                    }
+                    let payload = json!({"profile":profile,"reference_time":"2026-12-02T00:00:00Z","subject":{"id":"asset"},"evidence":evidence,"questions":{"q":{"type":"noul","proposition":claim}}});
+                    let (status, rest) = call_rest(
+                        state.clone(),
+                        "POST",
+                        "/v1/decisions",
+                        Some(READER_KEY),
+                        Some(payload.clone()),
+                    )
+                    .await;
+                    let (mcp_status, mcp) =
+                        call_mcp(state.clone(), READER_KEY, "alr.decisions.evaluate", payload)
+                            .await;
+                    assert_eq!(status, StatusCode::OK, "{rest}");
+                    assert_eq!(mcp_status, StatusCode::OK, "{mcp}");
+                    assert!(mcp["error"].is_null(), "{mcp}");
+                    let answer = &rest["answers"]["q"];
+                    assert_eq!(answer, &mcp["result"]["answers"]["q"]);
+                    assert_eq!(answer["state"], expected, "{claim} / {profile}: {answer}");
+                    assert_eq!(answer["action_authorized"], false);
+                    assert!(answer["calibrated_probability"].is_null());
+                    assert_eq!(answer["calibration_status"], "uncalibrated");
+                    if decisive {
+                        assert_eq!(answer["answer"], false);
+                        assert_eq!(answer["citations"].as_array().unwrap().len(), 1);
+                        assert_eq!(answer["citations"][0]["evidence_id"], "denial");
+                        assert_eq!(answer["citations"][0]["polarity"], "contradicting");
+                        if records.len() == 1 {
+                            assert_eq!(
+                                answer["decision_strategy"],
+                                "symbolic_quantified_object_denial"
+                            );
+                        }
+                    } else if expected == "TRUE" {
+                        assert_eq!(answer["answer"], true);
+                        assert_eq!(answer["citations"].as_array().unwrap().len(), 1);
+                        assert_eq!(answer["citations"][0]["evidence_id"], "support");
+                    } else {
+                        assert!(answer["answer"].is_null());
+                        assert_eq!(answer["probabilities"], json!({}));
+                        if expected == "CONFLICTING_EVIDENCE" {
+                            assert_eq!(answer["citations"][0]["evidence_id"], "support");
+                            assert_eq!(
+                                answer["contradicting_citations"][0]["evidence_id"],
+                                "denial"
+                            );
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+#[tokio::test]
 async fn c106_score_conflict_preserves_both_polarities_on_rest_and_mcp() {
     let tmp = TempDir::new().unwrap();
     let data = tmp.path().join("data");

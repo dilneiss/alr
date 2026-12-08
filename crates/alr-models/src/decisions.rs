@@ -3611,6 +3611,7 @@ fn evaluate_noul_question(
     let mut best_agreeing: Option<(NoulDecisionState, f64, [f64; 3], String)> = None;
     let mut best_structural: Option<NoulV93Outcome> = None;
     let mut used_structural_recovery = false;
+    let mut reusable_joint = None;
 
     let eval_epoch = build_eval_epoch(ctx, profile);
     for (prep, rel) in &top_ev {
@@ -3700,6 +3701,13 @@ fn evaluate_noul_question(
             }
             CitationPolarity::Contextual => {}
         }
+        // With one ranked record the later joint fallback has exactly the
+        // same input, model, calibration profile and cache epoch as this
+        // individual evaluation. Keep the full outcome, including its reason.
+        // Multiple records still require the existing joint consistency path.
+        if top_ev.len() == 1 {
+            reusable_joint = Some(out);
+        }
     }
 
     // Ranking limits neural inference, not the scope of direct contradiction
@@ -3777,7 +3785,6 @@ fn evaluate_noul_question(
     let temporal_scope = joint_temporal_scope(&temporal_records, req.reference_time.as_deref());
     // Reuse the exact uncalibrated, model-free outcome in the fallback path
     // when that path would otherwise execute the identical evaluation.
-    let mut reusable_joint = None;
     if let Some(temporal_scope) = temporal_scope.filter(|_| {
         replacement_selection_agrees(req, &shared.report)
             && (2..=10).contains(&top_ev.len())
