@@ -1351,8 +1351,7 @@ pub fn extract_quantity_evidence(text: &str) -> Vec<QuantityEvidence> {
     extract_quantity_evidence_impl(text, false)
 }
 
-// Keep symbolic operators on the exact-bound Score path until the legacy
-// Noul floating-point comparisons have equivalent interval semantics.
+// Shared symbolic comparator vocabulary for exact-bound evaluation paths.
 fn symbolic_comparator_prefix(token: &str) -> Option<(ComparatorKind, &str)> {
     for (prefix, kind) in [
         ("<=", ComparatorKind::AtMost),
@@ -2198,6 +2197,104 @@ fn direct_quantity_relation(evidence: &QuantityEvidence, claim: &QuantityEvidenc
     })
 }
 
+/// Detect numerical comparison syntax, including unsupported combinations.
+/// Do not let those expressions silently become exact observations.
+fn has_symbolic_numeric_comparison(text: &str) -> bool {
+    // A single pass also bounds the cost of long malformed operator runs.
+    let mut after_operator = false;
+    for c in text.chars() {
+        if matches!(c, '<' | '>' | '=' | '≤' | '≥' | '≠' | '≈') {
+            after_operator = true;
+        } else if after_operator && c.is_ascii_digit() {
+            return true;
+        } else if !c.is_whitespace() && !matches!(c, '+' | '-' | '$' | '€' | '£') {
+            after_operator = false;
+        }
+    }
+    false
+}
+
+/// A bounded direct measurement frame. Match the complete subject, require a
+/// recognized unit and forbid modifiers, extra clauses and implicit arguments.
+fn simple_symbolic_measurement(text: &str) -> Option<(&str, QuantityEvidence)> {
+    let text = text.trim();
+    let text = text.strip_suffix('.').unwrap_or(text);
+    let (subject, value) = text.split_once(" is ").or_else(|| text.split_once(" é "))?;
+    let words: Vec<_> = subject.split_whitespace().collect();
+    let noun = match words.as_slice() {
+        [noun] => *noun,
+        [article, noun] if matches!(*article, "The" | "the" | "A" | "a" | "O" | "o") => *noun,
+        _ => return None,
+    };
+    if noun.len() < 3 || !noun.chars().all(char::is_alphabetic) {
+        return None;
+    }
+    let value = value.trim();
+    let (expected_cmp, value) =
+        symbolic_comparator_prefix(value).unwrap_or((ComparatorKind::Exact, value));
+    let mut parts = value.split_whitespace();
+    let number = parts.next()?;
+    let unit = parts.next()?;
+    if parts.next().is_some() || parse_unit_id(unit, None) == UnitId::Dimensionless {
+        return None;
+    }
+    let digits = number.strip_prefix(['+', '-']).unwrap_or(number);
+    if !digits.starts_with(|ch: char| ch.is_ascii_digit())
+        || !digits.ends_with(|ch: char| ch.is_ascii_digit())
+        || !digits
+            .chars()
+            .all(|ch| ch.is_ascii_digit() || matches!(ch, '.' | ','))
+    {
+        return None;
+    }
+    let mut quantities = extract_quantity_evidence_impl(text, true);
+    if quantities.len() != 1 {
+        return None;
+    }
+    let quantity = quantities.pop()?;
+    if quantity.comparator != expected_cmp
+        || quantity.locale_ambiguity == LocaleAmbiguity::Ambiguous
+        || quantity.unit_id != parse_unit_id(unit, None)
+        || quantity.source_tag != EvidenceTrustTag::Authoritative
+        || quantity.is_delta_query
+    {
+        return None;
+    }
+    Some((subject, quantity))
+}
+
+fn symbolic_measurement_relation(premise: &str, hypothesis: &str) -> QuantitativeComparisonOutcome {
+    let relation = || {
+        let (a_subject, a) = simple_symbolic_measurement(premise)?;
+        let (b_subject, b) = simple_symbolic_measurement(hypothesis)?;
+        if a_subject != b_subject || a.unit_family != b.unit_family {
+            return None;
+        }
+        let order = if a.unit_id == b.unit_id {
+            a.raw_value.cmp_exact(&b.raw_value)
+        } else {
+            score_exact_base(&a)?.cmp_exact(&score_exact_base(&b)?)
+        }
+        .ok()?;
+        Some(score_comparator_relation(order, a.comparator, b.comparator))
+    };
+    let (entail, contradict) = relation().unwrap_or((false, false));
+    QuantitativeComparisonOutcome {
+        verdict: if entail {
+            QuantitativeVerdict::True
+        } else if contradict {
+            QuantitativeVerdict::False
+        } else {
+            QuantitativeVerdict::Unknown
+        },
+        reason: "typed_quantity_comparison".to_string(),
+        entail_flag: entail,
+        contradict_flag: contradict,
+        conflict_flag: false,
+        unknown_flag: !entail && !contradict,
+    }
+}
+
 fn strip_source_markers(slots: &BTreeSet<String>) -> BTreeSet<String> {
     slots
         .iter()
@@ -2243,6 +2340,9 @@ pub fn evaluate_quantitative_entailment(
     premise: &str,
     hypothesis: &str,
 ) -> QuantitativeComparisonOutcome {
+    if has_symbolic_numeric_comparison(premise) || has_symbolic_numeric_comparison(hypothesis) {
+        return symbolic_measurement_relation(premise, hypothesis);
+    }
     if explicit_count_mismatch(premise, hypothesis) {
         return QuantitativeComparisonOutcome {
             verdict: QuantitativeVerdict::False,
@@ -2889,6 +2989,88 @@ pub fn score_rubric_quantitative_alignment(input_text: &str, level_desc: &str) -
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn noul_symbolic_measurements_require_exact_scope_and_boundaries() {
+        use QuantitativeVerdict::{False, True, Unknown};
+        for (premise, claim, expected) in [
+            ("Latency is 10 seconds.", "Latency is <10 seconds.", False),
+            ("Latency is 10 seconds.", "Latency is ≤ 10 seconds.", True),
+            (
+                "Latency is <20 seconds.",
+                "Latency is >10 seconds.",
+                Unknown,
+            ),
+            ("Latency is <10 seconds.", "Latency is >=10 seconds.", False),
+            (
+                "Latency is <=10 seconds.",
+                "Latency is >=10 seconds.",
+                Unknown,
+            ),
+            ("Latency is 10001 ms.", "Latency is >10 seconds.", True),
+            (
+                "Latency is 10.0001 seconds.",
+                "Latency is =10 seconds.",
+                False,
+            ),
+            (
+                "A latência é 10 segundos.",
+                "A latência é ≥10 segundos.",
+                True,
+            ),
+            (
+                "Latency is 10 seconds.",
+                "Duration is <=10 seconds.",
+                Unknown,
+            ),
+            (
+                "Latency is 10 seconds?",
+                "Latency is <=10 seconds.",
+                Unknown,
+            ),
+            (
+                "If latency is 10 seconds.",
+                "Latency is <=10 seconds.",
+                Unknown,
+            ),
+            (
+                "Latency is 10 seconds yesterday.",
+                "Latency is <=10 seconds.",
+                Unknown,
+            ),
+            (
+                "Latency is 10 seconds.",
+                "Latency is !=10 seconds.",
+                Unknown,
+            ),
+            (
+                "Latency is 10 seconds.",
+                "Latency is < = 10 seconds.",
+                Unknown,
+            ),
+            (
+                "Latency is 1.500 seconds.",
+                "Latency is >10 seconds.",
+                Unknown,
+            ),
+            (
+                "Latency is 10 seconds.",
+                "Latency is <=10 kilograms.",
+                Unknown,
+            ),
+            (
+                "Latency is 10 seconds. Latency is 20 seconds.",
+                "Latency is <=10 seconds.",
+                Unknown,
+            ),
+        ] {
+            assert_eq!(
+                evaluate_quantitative_entailment(premise, claim).verdict,
+                expected,
+                "{premise} / {claim}"
+            );
+        }
+    }
 
     #[test]
     fn noul_direct_bounds_require_set_inclusion_or_disjointness() {
