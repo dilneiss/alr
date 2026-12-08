@@ -3596,7 +3596,11 @@ fn evaluate_noul_question(
         })
     });
 
-    let top_ev = rank_evidence_for_question(qspec, req, &shared.active, 10);
+    const INFERENCE_WINDOW: usize = 10;
+    const MAX_EXTRA_RELATIONS: usize = 128;
+    const MAX_EXTRA_RELATION_BYTES: usize = 1024 * 1024;
+    let mut top_ev = rank_evidence_for_question(qspec, req, &shared.active, shared.active.len());
+    let outside_window = top_ev.split_off(top_ev.len().min(INFERENCE_WINDOW));
     let mut support_cits = Vec::new();
     let mut contra_cits = Vec::new();
     let mut best_true_conf = 0.0f64;
@@ -3695,6 +3699,72 @@ fn evaluate_noul_question(
                 contra_cits.push(make_citation(prep, *rel, CitationPolarity::Conflicting));
             }
             CitationPolarity::Contextual => {}
+        }
+    }
+
+    // Ranking limits neural inference, not the scope of direct contradiction
+    // checks. A lower-ranked eligible record must be able to veto a Boolean
+    // answer, but cannot supply a new resolved answer or neural confidence.
+    if addressed && !saw_item_conflict && (support_cits.is_empty() != contra_cits.is_empty()) {
+        let expected = if support_cits.is_empty() {
+            CitationPolarity::Contradicting
+        } else {
+            CitationPolarity::Supporting
+        };
+        let mut checked_bytes = 0usize;
+        for (index, (prep, rel)) in outside_window.iter().enumerate() {
+            checked_bytes = checked_bytes
+                .saturating_add(prep.clean_excerpt.len())
+                .saturating_add(prop.len());
+            if index >= MAX_EXTRA_RELATIONS || checked_bytes > MAX_EXTRA_RELATION_BYTES {
+                return Ok(DecisionAnswer {
+                    question_id: qid.to_string(),
+                    question_type: "noul".to_string(),
+                    status: DecisionResolutionStatus::Abstained,
+                    answer: Value::Null,
+                    state: Some("UNKNOWN".to_string()),
+                    probabilities: BTreeMap::new(),
+                    confidence: 0.0,
+                    calibrated_probability: None,
+                    calibration_status: "uncalibrated".to_string(),
+                    score_details: None,
+                    citations: Vec::new(),
+                    contradicting_citations: Vec::new(),
+                    joint_proof: None,
+                    joint_conflict: None,
+                    reasoning:
+                        "Direct contradiction scope exceeds the bounded check; UNKNOWN preserved"
+                            .to_string(),
+                    decision_strategy: "noul_conflict_scope_guard".to_string(),
+                    refusal_reason: Some("noul_conflict_scope_budget_exhausted".to_string()),
+                    order_invariant: None,
+                    id_invariant: None,
+                    action_authorized: false,
+                });
+            }
+            let (polarity, coverage) = attribute_record(&prep.clean_excerpt, &prop);
+            if coverage < MIN_DECISIVE_COVERAGE
+                || polarity == expected
+                || polarity == CitationPolarity::Contextual
+            {
+                continue;
+            }
+            match polarity {
+                CitationPolarity::Supporting => {
+                    support_cits.push(make_citation(prep, *rel, polarity))
+                }
+                CitationPolarity::Contradicting => {
+                    contra_cits.push(make_citation(prep, *rel, polarity))
+                }
+                CitationPolarity::Conflicting => {
+                    saw_item_conflict = true;
+                    contra_cits.push(make_citation(prep, *rel, polarity));
+                }
+                CitationPolarity::Contextual => unreachable!("contextual records excluded above"),
+            }
+            // One attributed opposition is sufficient for the existing
+            // conflict branch. Do not claim exhaustive conflict enumeration.
+            break;
         }
     }
 
@@ -5655,6 +5725,103 @@ mod tests {
                 .iter()
                 .all(|c| c.polarity == CitationPolarity::Contextual));
         }
+    }
+
+    #[test]
+    fn noul_conflict_guard_checks_direct_opposition_outside_inference_window() {
+        let claim = "The pressure gauge is calibrated";
+        for (inside, outside) in [
+            (claim, "The pressure gauge is not calibrated"),
+            ("The pressure gauge is not calibrated", claim),
+        ] {
+            let mut evidence: Vec<_> = (0..10)
+                .map(|i| {
+                    mk_ev(
+                        &format!("a{i}"),
+                        &format!("{inside}. Administrative note {i}."),
+                        TrustTier::VerifiedInternal,
+                    )
+                })
+                .collect();
+            evidence.push(mk_ev("z", outside, TrustTier::Unverified));
+            let mut req: DecisionsRequest = serde_json::from_value(json!({
+                "profile":"fast", "reference_time":"2026-12-02T00:00:00Z", "subject":{"id":"acct_42"},
+                "evidence":evidence, "questions":{"q":{"type":"noul","proposition":claim}}
+            })).unwrap();
+            let ctx = DecisionsEvalContext::default();
+            let shared = prepare_shared_context(&req, DecisionExecutionProfile::Fast, &ctx);
+            assert_eq!(shared.active.len(), 11);
+            let ranked = rank_evidence_for_question(&req.questions["q"], &req, &shared.active, 10);
+            assert!(ranked.iter().all(|(p, _)| p.item.id != "z"));
+            for _ in 0..2 {
+                let answer = &evaluate_decisions(&req, &ctx).unwrap().answers["q"];
+                assert_eq!(
+                    answer.status,
+                    DecisionResolutionStatus::ConflictingEvidence,
+                    "{answer:?}"
+                );
+                assert!(
+                    answer.answer.is_null()
+                        && answer.probabilities.is_empty()
+                        && !answer.action_authorized
+                );
+                assert!(answer
+                    .citations
+                    .iter()
+                    .chain(&answer.contradicting_citations)
+                    .any(|c| c.evidence_id == "z"));
+                req.evidence.reverse();
+            }
+            req.evidence
+                .iter_mut()
+                .find(|e| e.id == "z")
+                .unwrap()
+                .subject_id = Some("foreign".to_string());
+            let answer = &evaluate_decisions(&req, &ctx).unwrap().answers["q"];
+            assert_eq!(
+                answer.status,
+                DecisionResolutionStatus::Resolved,
+                "{answer:?}"
+            );
+            assert_eq!(answer.answer, Value::Bool(inside == claim));
+        }
+    }
+
+    #[test]
+    fn noul_conflict_scope_exhaustion_preserves_unknown() {
+        let claim = "The pressure gauge is calibrated";
+        let evidence: Vec<_> = (0..139)
+            .map(|i| {
+                mk_ev(
+                    &format!("a{i:03}"),
+                    &format!("{claim}. Administrative note {i}."),
+                    TrustTier::VerifiedInternal,
+                )
+            })
+            .collect();
+        let mut req: DecisionsRequest = serde_json::from_value(json!({
+            "profile":"fast", "reference_time":"2026-12-02T00:00:00Z",
+            "evidence":evidence, "questions":{"q":{"type":"noul","proposition":claim}}
+        }))
+        .unwrap();
+        let ctx = DecisionsEvalContext::default();
+        let shared = prepare_shared_context(&req, DecisionExecutionProfile::Fast, &ctx);
+        assert_eq!(shared.active.len(), 139);
+        let answer = &evaluate_decisions(&req, &ctx).unwrap().answers["q"];
+        assert_eq!(answer.status, DecisionResolutionStatus::Abstained);
+        assert_eq!(
+            answer.refusal_reason.as_deref(),
+            Some("noul_conflict_scope_budget_exhausted")
+        );
+        assert!(
+            answer.answer.is_null()
+                && answer.probabilities.is_empty()
+                && answer.citations.is_empty()
+                && !answer.action_authorized
+        );
+        req.evidence.truncate(138);
+        let answer = &evaluate_decisions(&req, &ctx).unwrap().answers["q"];
+        assert_eq!(answer.answer, Value::Bool(true), "{answer:?}");
     }
 
     #[test]
