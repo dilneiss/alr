@@ -4149,6 +4149,7 @@ fn evaluate_noul_question(
                     | "atomic_irregular_past_denial"
                     | "atomic_irregular_action_relation"
                     | "atomic_quantified_object_denial"
+                    | "natural_measurement_relation"
             ) =>
         {
             (None, "uncalibrated".to_string())
@@ -5205,6 +5206,133 @@ mod tests {
                         .citations
                         .iter()
                         .all(|c| c.polarity == CitationPolarity::Contextual));
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn natural_measurement_bounds_match_noul_and_citation_scope() {
+        for (excerpt, claim, expected, polarity) in [
+            (
+                "The transit time is 120000 ms.",
+                "The transit time is at least 2 minutes",
+                "TRUE",
+                CitationPolarity::Supporting,
+            ),
+            (
+                "The transit time is 119999 ms.",
+                "The transit time is at least 2 minutes",
+                "FALSE",
+                CitationPolarity::Contradicting,
+            ),
+            (
+                "The transit time is 2 minutes.",
+                "The transit time is less than 2 minutes",
+                "FALSE",
+                CitationPolarity::Contradicting,
+            ),
+            (
+                "The transit time is 90 seconds.",
+                "The transit time is at least 60 and less than 120 seconds",
+                "TRUE",
+                CitationPolarity::Supporting,
+            ),
+            (
+                "The transit time is less than 120 seconds.",
+                "The transit time is at least 60 seconds",
+                "UNKNOWN",
+                CitationPolarity::Contextual,
+            ),
+            (
+                "The transit time is at least 120 seconds.",
+                "The transit time is less than 2 minutes",
+                "FALSE",
+                CitationPolarity::Contradicting,
+            ),
+            (
+                "The transit time is at least 120 seconds.",
+                "The transit time is at least 1 minutes",
+                "TRUE",
+                CitationPolarity::Supporting,
+            ),
+            (
+                "A massa é 1999 gramas.",
+                "A massa é pelo menos 2 quilogramas",
+                "FALSE",
+                CitationPolarity::Contradicting,
+            ),
+            (
+                "A massa é 2000 gramas.",
+                "A massa é pelo menos 2 quilogramas",
+                "TRUE",
+                CitationPolarity::Supporting,
+            ),
+            (
+                "The transit time is 2 minutes?",
+                "The transit time is at least 2 minutes",
+                "UNKNOWN",
+                CitationPolarity::Contextual,
+            ),
+            (
+                "The backup time is 2 minutes.",
+                "The transit time is at least 2 minutes",
+                "UNKNOWN",
+                CitationPolarity::Contextual,
+            ),
+            (
+                "The transit time is 2 kilograms.",
+                "The transit time is at least 2 minutes",
+                "UNKNOWN",
+                CitationPolarity::Contextual,
+            ),
+            (
+                "The transit time was 2 minutes.",
+                "The transit time is at least 2 minutes",
+                "UNKNOWN",
+                CitationPolarity::Contextual,
+            ),
+            (
+                "The transit time is 2.000 minutes.",
+                "The transit time is at least 2 minutes",
+                "UNKNOWN",
+                CitationPolarity::Contextual,
+            ),
+            (
+                "The transit time is 2 minutes tomorrow.",
+                "The transit time is at least 2 minutes",
+                "UNKNOWN",
+                CitationPolarity::Contextual,
+            ),
+        ] {
+            assert_eq!(
+                attribute_record(excerpt, claim).0,
+                polarity,
+                "{excerpt} / {claim}"
+            );
+            for profile in ["fast", "balanced", "deep_local"] {
+                let req: DecisionsRequest = serde_json::from_value(json!({
+                    "profile":profile,"reference_time":"2026-12-02T00:00:00Z",
+                    "evidence":[mk_ev("record",excerpt,TrustTier::VerifiedInternal)],
+                    "questions":{"q":{"type":"noul","proposition":claim}}
+                }))
+                .unwrap();
+                let out = evaluate_decisions(&req, &DecisionsEvalContext::default()).unwrap();
+                let answer = &out.answers["q"];
+                assert_eq!(
+                    answer.state.as_deref(),
+                    Some(expected),
+                    "{profile}: {excerpt} / {claim}: {answer:?}"
+                );
+                assert!(!answer.action_authorized && !out.action_authorized);
+                if expected == "UNKNOWN" {
+                    assert!(answer.answer.is_null());
+                    assert!(answer.citations.iter().all(|c| c.polarity == polarity));
+                } else {
+                    assert!(answer.calibrated_probability.is_none());
+                    assert!(answer.citations.iter().any(|c| c.evidence_id == "record"
+                        && c.polarity == polarity
+                        && c.matched_excerpt == excerpt));
                 }
             }
         }

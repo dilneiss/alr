@@ -2245,6 +2245,22 @@ fn evaluate_noul_with_role_scope(
                 }
             })
             .or_else(|| {
+                if !independent {
+                    if let Some(verdict) = crate::noul_evidence::atomic_numeric_interval_relation(
+                        raw_state,
+                        proposition,
+                    ) {
+                        return Some(match verdict {
+                            QuantitativeVerdict::True => {
+                                ([1.0, 0.0, 0.0], false, "natural_measurement_relation")
+                            }
+                            QuantitativeVerdict::False => {
+                                ([0.0, 1.0, 0.0], false, "natural_measurement_relation")
+                            }
+                            _ => ([0.0, 0.0, 1.0], true, "natural_measurement_unresolved"),
+                        });
+                    }
+                }
                 if !independent && exact_reporting_act(raw_state, proposition) {
                     return Some(([1.0, 0.0, 0.0], false, "exact_reporting_act_identity"));
                 }

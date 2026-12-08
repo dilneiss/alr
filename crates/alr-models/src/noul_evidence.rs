@@ -2201,6 +2201,234 @@ pub(crate) fn atomic_binary_state_options(
     }
 }
 
+use crate::quantity::{parse_unit_id, DecimalValue, QuantitativeVerdict, UnitFamily};
+
+type NumericBound = Option<DecimalValue>;
+struct NumericIntervalFrame<'a> {
+    scope: Vec<&'a str>,
+    family: UnitFamily,
+    lower: NumericBound,
+    upper: NumericBound,
+    observed: NumericBound,
+}
+
+impl NumericIntervalFrame<'_> {
+    fn contains_observation(&self, observed: DecimalValue) -> Option<bool> {
+        use std::cmp::Ordering;
+        let above = match self.lower {
+            Some(lo) => observed.cmp_exact(&lo).ok()? != Ordering::Less,
+            None => true,
+        };
+        let below = match self.upper {
+            Some(hi) => observed.cmp_exact(&hi).ok()? == Ordering::Less,
+            None => true,
+        };
+        Some(above && below)
+    }
+}
+fn numeric_interval_number(raw: &str) -> Option<DecimalValue> {
+    let mut parts = raw.split(['.', ',']);
+    let whole = parts.next()?;
+    if whole.is_empty() || !whole.bytes().all(|c| c.is_ascii_digit()) {
+        return None;
+    }
+    if let Some(frac) = parts.next() {
+        // Three fractional digits can instead mean a thousands group.
+        if !(1..=2).contains(&frac.len())
+            || !frac.bytes().all(|c| c.is_ascii_digit())
+            || parts.next().is_some()
+        {
+            return None;
+        }
+    }
+    DecimalValue::from_str_exact(&raw.replace(',', ".")).ok()
+}
+fn numeric_interval_frame(text: &str) -> Option<NumericIntervalFrame<'_>> {
+    use std::cmp::Ordering;
+    if text.len() > 4096 {
+        return None;
+    }
+    let text = text.trim();
+    let text = text.strip_suffix('.').unwrap_or(text).trim_end();
+    let words: Vec<_> = text.split_whitespace().collect();
+    let (article, copula) = match words.first().copied()? {
+        "The" => ("The", "is"),
+        "O" => ("O", "é"),
+        "A" => ("A", "é"),
+        _ => return None,
+    };
+    let i = words.iter().position(|w| *w == copula)?;
+    if !(2..=6).contains(&i)
+        || words[0] != article
+        || !words[1..i]
+            .iter()
+            .all(|w| w.chars().all(char::is_alphabetic))
+    {
+        return None;
+    }
+    let facts = clause_facts(text);
+    if facts.modality != "asserted"
+        || facts.temporal != "unspecified"
+        || facts.source.is_some()
+        || facts.correction
+        || facts.has_anaphor
+    {
+        return None;
+    }
+    if words[1..i].iter().any(|w| {
+        matches!(
+            canonical(w).as_str(),
+            "not"
+                | "nao"
+                | "and"
+                | "or"
+                | "e"
+                | "ou"
+                | "if"
+                | "se"
+                | "whether"
+                | "than"
+                | "que"
+                | "is"
+                | "are"
+                | "was"
+                | "were"
+                | "esta"
+                | "estava"
+        )
+    }) {
+        return None;
+    }
+    let unit = *words.last()?;
+    // Only units with exact finite decimal conversion factors. The input
+    // precision bound (two decimal digits) prevents conversion rounding.
+    if !matches!(
+        unit,
+        "seconds"
+            | "minutes"
+            | "hours"
+            | "milliseconds"
+            | "meters"
+            | "kilometers"
+            | "grams"
+            | "kilograms"
+            | "segundos"
+            | "minutos"
+            | "horas"
+            | "milissegundos"
+            | "metros"
+            | "quilômetros"
+            | "gramas"
+            | "quilogramas"
+            | "ms"
+            | "kg"
+            | "km"
+    ) {
+        return None;
+    }
+    let unit = parse_unit_id(unit, None);
+    let family = unit.family();
+    if !matches!(
+        family,
+        UnitFamily::Duration | UnitFamily::Mass | UnitFamily::Distance
+    ) {
+        return None;
+    }
+    let convert = |value: &str| unit.to_base(numeric_interval_number(value)?).ok();
+    let suffix = words.get(i + 1..words.len().checked_sub(1)?)?;
+    let (lower, upper, observed) = match (article, suffix) {
+        (_, [n]) => (None, None, Some(convert(n)?)),
+        ("The", ["less", "than", n]) | ("O" | "A", ["menor", "que", n]) => {
+            (None, Some(convert(n)?), None)
+        }
+        ("The", ["at", "least", n]) | ("O" | "A", ["pelo", "menos", n]) => {
+            (Some(convert(n)?), None, None)
+        }
+        ("The", ["at", "least", lo, "and", "less", "than", hi])
+        | ("O" | "A", ["pelo", "menos", lo, "e", "menor", "que", hi]) => {
+            (Some(convert(lo)?), Some(convert(hi)?), None)
+        }
+        _ => return None,
+    };
+    if let (Some(lo), Some(hi)) = (lower, upper) {
+        if lo.cmp_exact(&hi).ok()? != Ordering::Less {
+            return None;
+        }
+    }
+    Some(NumericIntervalFrame {
+        scope: words[..=i].to_vec(),
+        family,
+        lower,
+        upper,
+        observed,
+    })
+}
+
+/// Compare the same strict half-open interval frames used by Choice and Score.
+/// None denotes a claim outside this grammar; Unknown denotes an applicable
+/// claim with no proof. Neither lexical overlap nor a partially overlapping
+/// interval establishes the proposition. Scope is exact, including copula.
+pub(crate) fn atomic_numeric_interval_relation(
+    evidence: &str,
+    claim: &str,
+) -> Option<QuantitativeVerdict> {
+    use std::cmp::Ordering;
+    use QuantitativeVerdict::*;
+    // Fast rejection for the overwhelmingly common non-bound claims.
+    if ![
+        " is less than ",
+        " is at least ",
+        " é menor que ",
+        " é pelo menos ",
+    ]
+    .iter()
+    .any(|marker| claim.contains(marker))
+    {
+        return None;
+    }
+    let claim = numeric_interval_frame(claim)?;
+    if claim.observed.is_some() {
+        return None;
+    }
+    let compare = || -> Option<QuantitativeVerdict> {
+        let evidence = numeric_interval_frame(evidence)?;
+        if evidence.scope != claim.scope || evidence.family != claim.family {
+            return None;
+        }
+        if let Some(value) = evidence.observed {
+            return Some(if claim.contains_observation(value)? {
+                True
+            } else {
+                False
+            });
+        }
+        let within_lower = match (evidence.lower, claim.lower) {
+            (_, None) => true,
+            (Some(a), Some(b)) => a.cmp_exact(&b).ok()? != Ordering::Less,
+            (None, Some(_)) => false,
+        };
+        let within_upper = match (evidence.upper, claim.upper) {
+            (_, None) => true,
+            (Some(a), Some(b)) => a.cmp_exact(&b).ok()? != Ordering::Greater,
+            (None, Some(_)) => false,
+        };
+        if within_lower && within_upper {
+            return Some(True);
+        }
+        // The exclusive upper endpoint never intersects an equal inclusive
+        // lower endpoint, so equality here proves disjointness as well.
+        for (upper, lower) in [(evidence.upper, claim.lower), (claim.upper, evidence.lower)] {
+            if let (Some(hi), Some(lo)) = (upper, lower) {
+                if hi.cmp_exact(&lo).ok()? != Ordering::Greater {
+                    return Some(False);
+                }
+            }
+        }
+        Some(Unknown)
+    };
+    Some(compare().unwrap_or(Unknown))
+}
+
 /// Prove a unique level in a complete partition of one explicitly named
 /// measurement. Intervals are lower-inclusive and upper-exclusive, with
 /// unbounded outer levels. Keep locale and unit handling deliberately narrow.
@@ -2209,158 +2437,15 @@ pub(crate) fn atomic_numeric_interval_options(
     levels: &[&str],
 ) -> crate::quantity::SymbolicOptionProof {
     use crate::quantity::SymbolicOptionProof::*;
-    use crate::quantity::{parse_unit_id, DecimalValue, UnitFamily};
-    use std::cmp::Ordering;
-
-    type Bound = Option<DecimalValue>;
-    struct Frame<'a> {
-        scope: Vec<&'a str>,
-        family: UnitFamily,
-        lower: Bound,
-        upper: Bound,
-        observed: Bound,
-    }
-    fn number(raw: &str) -> Option<DecimalValue> {
-        let mut parts = raw.split(['.', ',']);
-        let whole = parts.next()?;
-        if whole.is_empty() || !whole.bytes().all(|c| c.is_ascii_digit()) {
-            return None;
-        }
-        if let Some(frac) = parts.next() {
-            // Three fractional digits can instead mean a thousands group.
-            if !(1..=2).contains(&frac.len())
-                || !frac.bytes().all(|c| c.is_ascii_digit())
-                || parts.next().is_some()
-            {
-                return None;
-            }
-        }
-        DecimalValue::from_str_exact(&raw.replace(',', ".")).ok()
-    }
-    fn frame(text: &str) -> Option<Frame<'_>> {
-        if text.len() > 4096 {
-            return None;
-        }
-        let text = text.trim();
-        let text = text.strip_suffix('.').unwrap_or(text).trim_end();
-        let words: Vec<_> = text.split_whitespace().collect();
-        let (article, copula) = match words.first().copied()? {
-            "The" => ("The", "is"),
-            "O" => ("O", "é"),
-            "A" => ("A", "é"),
-            _ => return None,
-        };
-        let i = words.iter().position(|w| *w == copula)?;
-        if !(2..=6).contains(&i)
-            || words[0] != article
-            || !words[1..i]
-                .iter()
-                .all(|w| w.chars().all(char::is_alphabetic))
-        {
-            return None;
-        }
-        let facts = clause_facts(text);
-        if facts.modality != "asserted"
-            || facts.temporal != "unspecified"
-            || facts.source.is_some()
-            || facts.correction
-            || facts.has_anaphor
-        {
-            return None;
-        }
-        if words[1..i].iter().any(|w| {
-            matches!(
-                canonical(w).as_str(),
-                "not"
-                    | "nao"
-                    | "and"
-                    | "or"
-                    | "e"
-                    | "ou"
-                    | "if"
-                    | "se"
-                    | "whether"
-                    | "than"
-                    | "que"
-                    | "is"
-                    | "are"
-                    | "was"
-                    | "were"
-                    | "esta"
-                    | "estava"
-            )
-        }) {
-            return None;
-        }
-        let unit = *words.last()?;
-        // Only units with exact finite decimal conversion factors. The input
-        // precision bound (two decimal digits) prevents conversion rounding.
-        if !matches!(
-            unit,
-            "seconds"
-                | "minutes"
-                | "hours"
-                | "milliseconds"
-                | "meters"
-                | "kilometers"
-                | "grams"
-                | "kilograms"
-                | "segundos"
-                | "minutos"
-                | "horas"
-                | "milissegundos"
-                | "metros"
-                | "quilômetros"
-                | "gramas"
-                | "quilogramas"
-                | "ms"
-                | "kg"
-                | "km"
-        ) {
-            return None;
-        }
-        let unit = parse_unit_id(unit, None);
-        let family = unit.family();
-        if !matches!(
-            family,
-            UnitFamily::Duration | UnitFamily::Mass | UnitFamily::Distance
-        ) {
-            return None;
-        }
-        let convert = |value: &str| unit.to_base(number(value)?).ok();
-        let suffix = words.get(i + 1..words.len().checked_sub(1)?)?;
-        let (lower, upper, observed) = match (article, suffix) {
-            (_, [n]) => (None, None, Some(convert(n)?)),
-            ("The", ["less", "than", n]) | ("O" | "A", ["menor", "que", n]) => {
-                (None, Some(convert(n)?), None)
-            }
-            ("The", ["at", "least", n]) | ("O" | "A", ["pelo", "menos", n]) => {
-                (Some(convert(n)?), None, None)
-            }
-            ("The", ["at", "least", lo, "and", "less", "than", hi])
-            | ("O" | "A", ["pelo", "menos", lo, "e", "menor", "que", hi]) => {
-                (Some(convert(lo)?), Some(convert(hi)?), None)
-            }
-            _ => return None,
-        };
-        if let (Some(lo), Some(hi)) = (lower, upper) {
-            if lo.cmp_exact(&hi).ok()? != Ordering::Less {
-                return None;
-            }
-        }
-        Some(Frame {
-            scope: words[..=i].to_vec(),
-            family,
-            lower,
-            upper,
-            observed,
-        })
-    }
 
     if !(2..=10).contains(&levels.len()) {
         return NotApplicable;
     }
-    let Some(bands): Option<Vec<_>> = levels.iter().map(|level| frame(level)).collect() else {
+    let Some(bands): Option<Vec<_>> = levels
+        .iter()
+        .map(|level| numeric_interval_frame(level))
+        .collect()
+    else {
         return NotApplicable;
     };
     let first = &bands[0];
@@ -2391,9 +2476,9 @@ pub(crate) fn atomic_numeric_interval_options(
         if !(1..=8).contains(&records.len()) {
             return None;
         }
-        let observed = frame(records[0])?.observed?;
+        let observed = numeric_interval_frame(records[0])?.observed?;
         for record in records {
-            let other = frame(record)?;
+            let other = numeric_interval_frame(record)?;
             if other.scope != first.scope
                 || other.family != first.family
                 || other.observed != Some(observed)
@@ -2403,15 +2488,7 @@ pub(crate) fn atomic_numeric_interval_options(
         }
         let mut winner = None;
         for (idx, band) in bands.iter().enumerate() {
-            let above = match band.lower {
-                Some(lo) => observed.cmp_exact(&lo).ok()? != Ordering::Less,
-                None => true,
-            };
-            let below = match band.upper {
-                Some(hi) => observed.cmp_exact(&hi).ok()? == Ordering::Less,
-                None => true,
-            };
-            if above && below {
+            if band.contains_observation(observed)? {
                 if winner.is_some() {
                     return None;
                 }
@@ -4043,13 +4120,27 @@ fn analyze_for_purpose(state: &str, proposition: &str, criterion_context: bool) 
         // Symbolic operators are semantic content, not lexical punctuation.
         // Use the same bounded proof as the quantitative engine, including
         // its abstention on unsupported scope or incomplete measurements.
-        if crate::quantity::has_symbolic_numeric_comparison(state)
+        let quantitative = if crate::quantity::has_symbolic_numeric_comparison(state)
             || crate::quantity::has_symbolic_numeric_comparison(proposition)
         {
+            Some((
+                crate::quantity::symbolic_measurement_relation(state, proposition).verdict,
+                "symbolic_measurement_relation",
+                "symbolic_measurement_unresolved",
+            ))
+        } else {
+            atomic_numeric_interval_relation(state, proposition).map(|verdict| {
+                (
+                    verdict,
+                    "natural_measurement_relation",
+                    "natural_measurement_unresolved",
+                )
+            })
+        };
+        if let Some((verdict, resolved_reason, unresolved_reason)) = quantitative {
             use crate::quantity::QuantitativeVerdict;
-            let relation = crate::quantity::symbolic_measurement_relation(state, proposition);
             let tokens = proposition_tokens(proposition);
-            let role = match relation.verdict {
+            let role = match verdict {
                 QuantitativeVerdict::True => "supports",
                 QuantitativeVerdict::False => "contradicts",
                 _ => "neutral",
@@ -4079,9 +4170,9 @@ fn analyze_for_purpose(state: &str, proposition: &str, criterion_context: bool) 
                 conflict: ConflictKind::None,
                 resolved: None,
                 reason: if sufficient {
-                    "symbolic_measurement_relation"
+                    resolved_reason
                 } else {
-                    "symbolic_measurement_unresolved"
+                    unresolved_reason
                 }
                 .to_string(),
             };

@@ -534,6 +534,114 @@ async fn event_class_denials_and_conflicts_match_rest_and_mcp() {
 }
 
 #[tokio::test]
+async fn natural_measurement_bounds_and_conflicts_match_rest_and_mcp() {
+    let tmp = TempDir::new().unwrap();
+    let data = tmp.path().join("data");
+    let auth = tmp.path().join("auth");
+    std::fs::create_dir_all(&data).unwrap();
+    std::fs::create_dir_all(&auth).unwrap();
+    let state = Arc::new(AppState::new(test_config(&data, &auth)).unwrap());
+    state.warm_up().unwrap();
+    let positive = "The travel duration is 120000 ms.";
+    let negative = "The travel duration is 119999 ms.";
+    for (claim, excerpts, expected) in [
+        (
+            "The travel duration is at least 2 minutes",
+            vec![positive],
+            "TRUE",
+        ),
+        (
+            "The travel duration is at least 2 minutes",
+            vec![negative],
+            "FALSE",
+        ),
+        (
+            "The travel duration is at least 2 minutes",
+            vec!["The travel duration is 2 minutes?"],
+            "UNKNOWN",
+        ),
+        (
+            "The travel duration is at least 2 minutes",
+            vec!["The travel duration is less than 3 minutes."],
+            "UNKNOWN",
+        ),
+        (
+            "The travel duration is at least 2 minutes",
+            vec![positive, negative],
+            "CONFLICTING_EVIDENCE",
+        ),
+        (
+            "The travel duration is at least 2 minutes",
+            vec![negative, positive],
+            "CONFLICTING_EVIDENCE",
+        ),
+        (
+            "A carga é pelo menos 2 quilogramas",
+            vec!["A carga é 2000 gramas."],
+            "TRUE",
+        ),
+    ] {
+        for profile in ["fast", "balanced", "deep_local"] {
+            let evidence: Vec<_> = excerpts.iter().enumerate().map(|(i, excerpt)| json!({"id":format!("record{i}"),"excerpt":excerpt,"subject_id":"asset","trust_tier":"verified_internal"})).collect();
+            let payload = json!({"profile":profile,"reference_time":"2026-12-02T00:00:00Z","subject":{"id":"asset"},"evidence":evidence,"questions":{"q":{"type":"noul","proposition":claim}}});
+            let (status, rest) = call_rest(
+                state.clone(),
+                "POST",
+                "/v1/decisions",
+                Some(READER_KEY),
+                Some(payload.clone()),
+            )
+            .await;
+            let (mcp_status, mcp) =
+                call_mcp(state.clone(), READER_KEY, "alr.decisions.evaluate", payload).await;
+            assert_eq!(status, StatusCode::OK, "{rest}");
+            assert_eq!(mcp_status, StatusCode::OK, "{mcp}");
+            let answer = &rest["answers"]["q"];
+            assert_eq!(answer, &mcp["result"]["answers"]["q"]);
+            assert_eq!(
+                answer["state"], expected,
+                "{profile}: {excerpts:?}: {answer}"
+            );
+            assert_eq!(answer["action_authorized"], false);
+            let mut citations = answer["citations"].as_array().cloned().unwrap_or_default();
+            citations.extend(
+                answer["contradicting_citations"]
+                    .as_array()
+                    .cloned()
+                    .unwrap_or_default(),
+            );
+            if expected == "UNKNOWN" || expected == "CONFLICTING_EVIDENCE" {
+                assert!(answer["answer"].is_null());
+            }
+            if expected == "CONFLICTING_EVIDENCE" {
+                for (excerpt, polarity) in [(positive, "supporting"), (negative, "contradicting")] {
+                    assert!(
+                        citations
+                            .iter()
+                            .any(|c| c["polarity"] == polarity && c["matched_excerpt"] == excerpt),
+                        "{answer}"
+                    );
+                }
+            } else {
+                let polarity = match expected {
+                    "TRUE" => "supporting",
+                    "FALSE" => "contradicting",
+                    _ => "contextual",
+                };
+                assert!(citations.iter().all(|c| c["polarity"] == polarity));
+                if expected != "UNKNOWN" {
+                    assert!(
+                        citations.iter().any(|c| c["matched_excerpt"] == excerpts[0]
+                            && c["evidence_id"] == "record0"),
+                        "{answer}"
+                    );
+                }
+            }
+        }
+    }
+}
+
+#[tokio::test]
 async fn exact_state_and_interval_options_match_rest_and_mcp() {
     let tmp = TempDir::new().unwrap();
     let data = tmp.path().join("data");
