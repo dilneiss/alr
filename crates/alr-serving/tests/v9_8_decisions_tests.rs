@@ -462,6 +462,96 @@ async fn atomic_denial_conflict_within_record_preserves_transport_contract() {
 }
 
 #[tokio::test]
+async fn recipient_action_roles_and_polarity_match_rest_and_mcp() {
+    let tmp = TempDir::new().unwrap();
+    let data = tmp.path().join("data");
+    let auth = tmp.path().join("auth");
+    std::fs::create_dir_all(&data).unwrap();
+    std::fs::create_dir_all(&auth).unwrap();
+    let state = Arc::new(AppState::new(test_config(&data, &auth)).unwrap());
+    state.warm_up().unwrap();
+    let claim = "Clara sent Daniel to Maria";
+    let support = "Daniel was sent to Maria by Clara.";
+    let denial = "Clara did not send Daniel to Maria.";
+    let swapped = "Maria was sent to Daniel by Clara.";
+    for (records, expected, support_id, contradiction_id) in [
+        (vec![("swap", swapped)], "UNKNOWN", None, None),
+        (
+            vec![("support", support), ("swap", swapped)],
+            "TRUE",
+            Some("support"),
+            None,
+        ),
+        (
+            vec![("denial", denial), ("swap", swapped)],
+            "FALSE",
+            None,
+            Some("denial"),
+        ),
+        (
+            vec![("support", support), ("denial", denial), ("swap", swapped)],
+            "CONFLICTING_EVIDENCE",
+            Some("support"),
+            Some("denial"),
+        ),
+    ] {
+        for profile in ["fast", "balanced", "deep_local"] {
+            let evidence: Vec<_> = records.iter().map(|(id, excerpt)| json!({"id":id,"excerpt":excerpt,"subject_id":"asset","trust_tier":"verified_internal"})).collect();
+            let payload = json!({"profile":profile,"reference_time":"2026-12-02T00:00:00Z","subject":{"id":"asset"},"evidence":evidence,"questions":{"q":{"type":"noul","proposition":claim}}});
+            let (status, rest) = call_rest(
+                state.clone(),
+                "POST",
+                "/v1/decisions",
+                Some(READER_KEY),
+                Some(payload.clone()),
+            )
+            .await;
+            let (mcp_status, mcp) =
+                call_mcp(state.clone(), READER_KEY, "alr.decisions.evaluate", payload).await;
+            assert_eq!(status, StatusCode::OK, "{rest}");
+            assert_eq!(mcp_status, StatusCode::OK, "{mcp}");
+            assert!(mcp["error"].is_null(), "{mcp}");
+            let answer = &rest["answers"]["q"];
+            assert_eq!(answer, &mcp["result"]["answers"]["q"]);
+            assert_eq!(answer["state"], expected, "{profile}: {answer}");
+            assert_eq!(answer["action_authorized"], false);
+            for field in ["citations", "contradicting_citations"] {
+                let citations = answer[field].as_array().map(Vec::as_slice).unwrap_or(&[]);
+                assert!(
+                    !citations.iter().any(|c| c["evidence_id"] == "swap"),
+                    "{answer}"
+                );
+            }
+            let citations = answer["citations"]
+                .as_array()
+                .map(Vec::as_slice)
+                .unwrap_or(&[]);
+            let opposing = answer["contradicting_citations"]
+                .as_array()
+                .map(Vec::as_slice)
+                .unwrap_or(&[]);
+            for (id, polarity) in [
+                (support_id, "supporting"),
+                (contradiction_id, "contradicting"),
+            ] {
+                if let Some(id) = id {
+                    assert!(
+                        citations
+                            .iter()
+                            .chain(opposing.iter())
+                            .any(|c| c["evidence_id"] == id && c["polarity"] == polarity),
+                        "{answer}"
+                    );
+                }
+            }
+            if expected == "UNKNOWN" || expected == "CONFLICTING_EVIDENCE" {
+                assert!(answer["answer"].is_null());
+            }
+        }
+    }
+}
+
+#[tokio::test]
 async fn action_voice_conflict_preserves_relative_polarity_across_transports() {
     let tmp = TempDir::new().unwrap();
     let data = tmp.path().join("data");
