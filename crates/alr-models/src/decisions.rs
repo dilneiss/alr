@@ -3677,9 +3677,13 @@ fn evaluate_noul_question(
                 });
             }
         }
-        if joint.reason == "compound_binary_inconsistent" {
+        if matches!(
+            joint.reason.as_str(),
+            "compound_binary_inconsistent" | "grouped_binary_scope_unverified"
+        ) {
             // A bounded primary inconsistency result without a verified
             // diagnostic must not fall through to a decisive individual vote.
+            let grouped = joint.reason == "grouped_binary_scope_unverified";
             return Ok(DecisionAnswer {
                 question_id: qid.to_string(),
                 question_type: "noul".to_string(),
@@ -3695,9 +3699,9 @@ fn evaluate_noul_question(
                 contradicting_citations: Vec::new(),
                 joint_proof: None,
                 joint_conflict: None,
-                reasoning: "Potential joint inconsistency could not be independently certified; UNKNOWN preserved".to_string(),
-                decision_strategy: "cross_record_binary_conflict".to_string(),
-                refusal_reason: Some("joint_conflict_verification_failed".to_string()),
+                reasoning: if grouped { "Grouped Boolean scope could not be verified; UNKNOWN preserved" } else { "Potential joint inconsistency could not be independently certified; UNKNOWN preserved" }.to_string(),
+                decision_strategy: if grouped { "grouped_binary_scope_guard" } else { "cross_record_binary_conflict" }.to_string(),
+                refusal_reason: Some(if grouped { "grouped_binary_scope_unverified" } else { "joint_conflict_verification_failed" }.to_string()),
                 order_invariant: None,
                 id_invariant: None,
                 action_authorized: false,
@@ -5760,6 +5764,63 @@ mod tests {
             let out = evaluate_decisions(&inconsistent, &DecisionsEvalContext::default()).unwrap();
             assert!(out.answers["q"].joint_proof.is_none() && out.answers["q"].answer.is_null());
         }
+    }
+
+    #[test]
+    fn mixed_grouped_records_preserve_unknown_without_fabricated_votes() {
+        let claim = "The card 101 is active";
+        let grouped = "(The card 101 is inactive and valid) or (The terminal 202 is active).";
+        let noise = "The service desk (operations) handles customer requests.";
+        let direct = "The card 101 is active.";
+        let merged = format!("{grouped} {noise}");
+        assert_eq!(
+            attribute_record(&merged, claim).0,
+            CitationPolarity::Contextual
+        );
+        for records in [
+            vec![grouped, noise],
+            vec![noise, grouped],
+            vec![merged.as_str()],
+            vec![direct, grouped, noise],
+            vec![noise, grouped, direct],
+        ] {
+            let evidence: Vec<_> = records
+                .iter()
+                .enumerate()
+                .map(|(i, text)| mk_ev(&format!("r{i}"), text, TrustTier::VerifiedInternal))
+                .collect();
+            let req: DecisionsRequest = serde_json::from_value(json!({"profile":"fast","reference_time":"2026-12-02T00:00:00Z","evidence":evidence,"questions":{"q":{"type":"noul","proposition":claim}}})).unwrap();
+            let out = evaluate_decisions(&req, &DecisionsEvalContext::default()).unwrap();
+            let answer = &out.answers["q"];
+            assert_eq!(
+                answer.state.as_deref(),
+                Some("UNKNOWN"),
+                "{records:?}: {answer:?}"
+            );
+            assert!(
+                answer.answer.is_null()
+                    && answer.probabilities.is_empty()
+                    && !answer.action_authorized
+            );
+            assert!(answer.joint_conflict.is_none() && answer.joint_proof.is_none());
+            assert!(answer
+                .citations
+                .iter()
+                .all(|c| c.polarity == CitationPolarity::Contextual));
+        }
+        let evidence = vec![
+            mk_ev("a", direct, TrustTier::VerifiedInternal),
+            mk_ev("b", noise, TrustTier::VerifiedInternal),
+        ];
+        let req: DecisionsRequest = serde_json::from_value(json!({"profile":"fast","reference_time":"2026-12-02T00:00:00Z","evidence":evidence,"questions":{"q":{"type":"noul","proposition":claim}}})).unwrap();
+        assert_eq!(
+            evaluate_decisions(&req, &DecisionsEvalContext::default())
+                .unwrap()
+                .answers["q"]
+                .state
+                .as_deref(),
+            Some("TRUE")
+        );
     }
 
     #[test]

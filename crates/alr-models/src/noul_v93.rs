@@ -2112,6 +2112,9 @@ fn evaluate_noul_with_role_scope(
                 }
             })
             .or_else(|| {
+                if crate::noul_evidence::grouped_binary_fallback_blocked(records, proposition) {
+                    return Some(([0.0, 0.0, 1.0], true, "grouped_binary_scope_unverified"));
+                }
                 if independent {
                     return None;
                 }
@@ -2954,6 +2957,48 @@ mod tests {
                 }
                 assert!(!result.action_authorized);
             }
+        }
+    }
+
+    #[test]
+    fn unsupported_context_does_not_turn_grouped_alternatives_into_facts() {
+        for (formula, claim) in [
+            (
+                "(The card 101 is active and valid) or (The terminal 202 is active).",
+                "The card 101 is active",
+            ),
+            (
+                "(The card 101 is active) or (The terminal 202 is active).",
+                "The card 101 is active",
+            ),
+            (
+                "(O cartão 101 está ativo e válido) ou (O terminal 202 está ativo).",
+                "O cartão 101 está ativo",
+            ),
+            (
+                "not (The card 101 is active and valid).",
+                "The card 101 is inactive",
+            ),
+        ] {
+            let noise = "The service desk handles customer requests.";
+            for records in [vec![formula, noise], vec![noise, formula]] {
+                let out =
+                    evaluate_noul_open_world_records_scoped(&records, claim, None, None, None);
+                assert_eq!(
+                    out.state,
+                    NoulDecisionState::Unknown,
+                    "{records:?} / {claim}: {out:?}"
+                );
+                assert!(!out.action_authorized);
+            }
+            let combined = format!("{formula} {noise}");
+            let out =
+                evaluate_noul_open_world_records_scoped(&[&combined], claim, None, None, None);
+            assert_eq!(
+                out.state,
+                NoulDecisionState::Unknown,
+                "{combined} / {claim}: {out:?}"
+            );
         }
     }
 

@@ -606,6 +606,22 @@ mod tests {
     }
 
     #[test]
+    fn joint_grouped_scope_guard_mcp_transport() {
+        let svc = UnifiedDecisionService::from_env("alr-semantic-v4");
+        let input = json!({"profile":"fast","evidence":[{"id":"a","excerpt":"The card 101 is active."},{"id":"b","excerpt":"(The card 101 is inactive and valid) or (The terminal 202 is active)."},{"id":"c","excerpt":"The service desk handles customer requests."}],"questions":{"q":{"type":"noul","proposition":"The card 101 is active"}}});
+        let result = evaluate_decisions_guarded(input, &svc).unwrap();
+        let answer = &result["answers"]["q"];
+        assert_eq!(answer["state"], "UNKNOWN", "{answer}");
+        assert_eq!(answer["refusal_reason"], "grouped_binary_scope_unverified");
+        assert!(
+            answer["answer"].is_null()
+                && answer["joint_conflict"].is_null()
+                && answer["joint_proof"].is_null()
+        );
+        assert_eq!(answer["action_authorized"], false);
+    }
+
+    #[test]
     fn joint_conflict_overrides_direct_evidence_mcp_transport() {
         let svc = UnifiedDecisionService::from_env("alr-semantic-v4");
         for claim in ["The card 101 is active", "The card 101 is inactive"] {

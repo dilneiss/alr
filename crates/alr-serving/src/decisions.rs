@@ -2980,6 +2980,39 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn joint_grouped_scope_guard_rest_transport() {
+        let tmp = TempDir::new().unwrap();
+        let state = build_strict_state(
+            tmp.path(),
+            permissive_policies(
+                CapabilityFallbackPolicy::FallbackToBaseline,
+                vec!["*".into()],
+            ),
+            Vec::new(),
+        );
+        let input = json!({"profile":"fast","evidence":[{"id":"a","excerpt":"The card 101 is active."},{"id":"b","excerpt":"(The card 101 is inactive and valid) or (The terminal 202 is active)."},{"id":"c","excerpt":"The service desk handles customer requests."}],"questions":{"q":{"type":"noul","proposition":"The card 101 is active"}}});
+        let (status, result) = call_rest_raw(
+            state,
+            "POST",
+            "/v1/decisions",
+            Some(READER_KEY),
+            Some(&input.to_string()),
+            &[],
+        )
+        .await;
+        assert_eq!(status, StatusCode::OK, "{result}");
+        let answer = &result["answers"]["q"];
+        assert_eq!(answer["state"], "UNKNOWN", "{answer}");
+        assert_eq!(answer["refusal_reason"], "grouped_binary_scope_unverified");
+        assert!(
+            answer["answer"].is_null()
+                && answer["joint_conflict"].is_null()
+                && answer["joint_proof"].is_null()
+        );
+        assert_eq!(answer["action_authorized"], false);
+    }
+
+    #[tokio::test]
     async fn joint_conflict_overrides_direct_evidence_rest_transport() {
         let tmp = TempDir::new().unwrap();
         let state = build_strict_state(

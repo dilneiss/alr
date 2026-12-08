@@ -1231,6 +1231,30 @@ pub(crate) fn compound_binary_claim_result(
     compound_binary_records_result(&[state], claim)
 }
 
+/// A parenthesized Boolean expression must not be fed into a clause
+/// splitter that ignores grouping. Detect even malformed or unsupported
+/// grouped binary syntax, but leave ordinary parenthetical prose alone.
+pub(crate) fn grouped_binary_fallback_blocked(records: &[&str], claim: &str) -> bool {
+    let grouped = |text: &str| {
+        text.trim()
+            .trim_end_matches('.')
+            .split(['.', ';'])
+            .any(|part| {
+                if !part.contains(['(', ')']) {
+                    return false;
+                }
+                let tokens = tokens_of(part);
+                tokens
+                    .iter()
+                    .any(|t| matches!(t.as_str(), "and" | "or" | "e" | "ou" | "not" | "nao"))
+                    && tokens
+                        .iter()
+                        .any(|t| BINARY_STATES.iter().any(|(yes, no)| t == yes || t == no))
+            })
+    };
+    grouped(claim) || records.iter().any(|record| grouped(record))
+}
+
 // Independent records do not establish co-reference merely by repeating a
 // generic noun. Require the same explicit numeric identifier as part of
 // each complete subject frame before combining premises across records.
@@ -2784,6 +2808,22 @@ fn analyze_for_purpose(state: &str, proposition: &str, criterion_context: bool) 
                 conflict: ConflictKind::None,
                 resolved: None,
                 reason: reason.to_string(),
+            };
+        }
+        if grouped_binary_fallback_blocked(&[state], proposition) {
+            let mut item = EvidenceItem::new(state, "neutral");
+            item.modality = "joint_inference".to_string();
+            return NoulEvidence {
+                proposition: proposition.trim().to_string(),
+                proposition_tokens: proposition_tokens(proposition),
+                supporting: Vec::new(),
+                contradicting: Vec::new(),
+                neutral: vec![item],
+                coverage: 0.0,
+                sufficient: false,
+                conflict: ConflictKind::None,
+                resolved: None,
+                reason: "grouped_binary_scope_unverified".to_string(),
             };
         }
         if let Some(entailed) = binary_disjunction_elimination(state, proposition) {
