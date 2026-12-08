@@ -687,6 +687,79 @@ async fn exact_multi_binary_score_preserves_dimensions_across_transports() {
 }
 
 #[tokio::test]
+async fn exact_numeric_interval_score_preserves_boundaries_across_transports() {
+    let tmp = TempDir::new().unwrap();
+    let data = tmp.path().join("data");
+    let auth = tmp.path().join("auth");
+    std::fs::create_dir_all(&data).unwrap();
+    std::fs::create_dir_all(&auth).unwrap();
+    let state = Arc::new(AppState::new(test_config(&data, &auth)).unwrap());
+    state.warm_up().unwrap();
+    for (prefix, unit, levels, observations) in [
+        (
+            "The response time is",
+            "seconds",
+            [
+                "The response time is less than 10 seconds",
+                "The response time is at least 10 and less than 20 seconds",
+                "The response time is at least 20 seconds",
+            ],
+            ["9.5", "10", "19.99", "20"],
+        ),
+        (
+            "O tempo de resposta é",
+            "segundos",
+            [
+                "O tempo de resposta é menor que 10 segundos",
+                "O tempo de resposta é pelo menos 10 e menor que 20 segundos",
+                "O tempo de resposta é pelo menos 20 segundos",
+            ],
+            ["9,5", "10", "19,99", "20"],
+        ),
+    ] {
+        for (observation, level, expected) in observations
+            .into_iter()
+            .zip([0, 1, 1, 2])
+            .map(|(v, i)| (v, i, [0, 30, 100][i]))
+        {
+            let excerpt = format!("{prefix} {observation} {unit}.");
+            for profile in ["fast", "balanced", "deep_local"] {
+                let payload = json!({"profile":profile,"reference_time":"2026-12-02T00:00:00Z","subject":{"id":"asset"},"evidence":[{"id":"e","excerpt":excerpt,"subject_id":"asset"}],"questions":{"q":{"type":"score","criteria":{"min":0,"max":100,"levels":[{"description":levels[0],"value":0},{"description":levels[1],"value":30},{"description":levels[2],"value":100}]}}}});
+                let (status, rest) = call_rest(
+                    state.clone(),
+                    "POST",
+                    "/v1/decisions",
+                    Some(READER_KEY),
+                    Some(payload.clone()),
+                )
+                .await;
+                let (mcp_status, mcp) =
+                    call_mcp(state.clone(), READER_KEY, "alr.decisions.evaluate", payload).await;
+                assert_eq!(status, StatusCode::OK, "{rest}");
+                assert_eq!(mcp_status, StatusCode::OK, "{mcp}");
+                assert!(mcp["error"].is_null(), "{mcp}");
+                let answer = &rest["answers"]["q"];
+                assert_eq!(answer, &mcp["result"]["answers"]["q"]);
+                assert_eq!(answer["answer"].as_f64(), Some(expected as f64), "{answer}");
+                assert_eq!(
+                    answer["decision_strategy"],
+                    "symbolic_numeric_interval_score"
+                );
+                assert_eq!(answer["score_details"]["level"], level);
+                assert_eq!(
+                    answer["probabilities"][level.to_string()].as_f64(),
+                    Some(1.0)
+                );
+                assert!(answer["calibrated_probability"].is_null());
+                assert_eq!(answer["action_authorized"], false);
+                assert_eq!(answer["citations"][0]["polarity"], "supporting");
+                assert_eq!(answer["citations"][0]["matched_excerpt"], excerpt);
+            }
+        }
+    }
+}
+
+#[tokio::test]
 async fn c106_score_conflict_preserves_both_polarities_on_rest_and_mcp() {
     let tmp = TempDir::new().unwrap();
     let data = tmp.path().join("data");

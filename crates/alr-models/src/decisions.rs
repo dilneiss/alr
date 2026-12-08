@@ -4184,6 +4184,24 @@ fn exact_binary_state_score(
         }
     }
     let level = usize::from(!first);
+    Some(exact_ordinal_score_answer(
+        qid,
+        ranked,
+        rubric,
+        level,
+        "exact mutually exclusive binary rubric state",
+        "symbolic_binary_state_score",
+    ))
+}
+
+fn exact_ordinal_score_answer(
+    qid: &str,
+    ranked: &[(&PreparedEvidence, f64)],
+    rubric: &Rubric,
+    level: usize,
+    reason: &str,
+    strategy: &str,
+) -> DecisionAnswer {
     let score = rubric.level_scale_value(level);
     let citations = ranked
         .iter()
@@ -4194,7 +4212,7 @@ fn exact_binary_state_score(
             citation
         })
         .collect();
-    Some(DecisionAnswer {
+    DecisionAnswer {
         question_id: qid.to_string(),
         question_type: "score".to_string(),
         status: DecisionResolutionStatus::Resolved,
@@ -4213,7 +4231,7 @@ fn exact_binary_state_score(
             level,
             level_label: rubric.levels[level].label.clone(),
             level_value: Some(score),
-            levels: 2,
+            levels: rubric.levels.len(),
             min: rubric.min,
             max: rubric.max,
             // No fitted uncertainty model exists for this proof path.
@@ -4225,13 +4243,13 @@ fn exact_binary_state_score(
         contradicting_citations: Vec::new(),
         joint_proof: None,
         joint_conflict: None,
-        reasoning: "exact mutually exclusive binary rubric state".to_string(),
-        decision_strategy: "symbolic_binary_state_score".to_string(),
+        reasoning: reason.to_string(),
+        decision_strategy: strategy.to_string(),
         refusal_reason: None,
         order_invariant: None,
         id_invariant: None,
         action_authorized: false,
-    })
+    }
 }
 
 /// Resolve only complete, disjoint binary dimensions, retaining at least
@@ -4508,6 +4526,28 @@ fn evaluate_score_question(
     }
     if let Some(proof) = exact_binary_state_score(qid, &ranked, &rubric) {
         return Ok(proof);
+    }
+    if ranked.len() <= 8 {
+        let records: Vec<_> = ranked
+            .iter()
+            .map(|(record, _)| record.clean_excerpt.as_str())
+            .collect();
+        let levels: Vec<_> = rubric
+            .levels
+            .iter()
+            .map(|lv| lv.description.as_str())
+            .collect();
+        if let Some(level) = crate::noul_evidence::atomic_numeric_interval_level(&records, &levels)
+        {
+            return Ok(exact_ordinal_score_answer(
+                qid,
+                &ranked,
+                &rubric,
+                level,
+                "exact measurement within a complete numeric partition",
+                "symbolic_numeric_interval_score",
+            ));
+        }
     }
     let out: RubricScoreOutcome = if profile != DecisionExecutionProfile::Fast {
         if let Some(m) = ctx.semantic_model {
@@ -8276,6 +8316,137 @@ mod tests {
             atomic_binary_state_relation("The terminal is not enabled", claim),
             Some(false)
         );
+    }
+
+    #[test]
+    fn numeric_interval_proof_rejects_ambiguous_partitions_and_observations() {
+        use crate::noul_evidence::atomic_numeric_interval_level as prove;
+        let levels = [
+            "The response time is less than 10 seconds",
+            "The response time is at least 10 and less than 20 seconds",
+            "The response time is at least 20 seconds",
+        ];
+        let observed = "The response time is 12 seconds";
+        assert_eq!(
+            prove(&[observed, "The response time is 12.00 seconds."], &levels),
+            Some(1)
+        );
+        assert_eq!(
+            prove(&[observed], &[levels[2], levels[0], levels[1]]),
+            Some(2)
+        );
+        let pt = [
+            "O tempo de resposta é menor que 10 segundos",
+            "O tempo de resposta é pelo menos 10 e menor que 20 segundos",
+            "O tempo de resposta é pelo menos 20 segundos",
+        ];
+        for (observed, expected) in [
+            ("O tempo de resposta é 9,99 segundos", 0),
+            ("O tempo de resposta é 10 segundos", 1),
+            ("O tempo de resposta é 20 segundos", 2),
+        ] {
+            assert_eq!(prove(&[observed], &pt), Some(expected), "{observed}");
+        }
+        for text in [
+            "The other response time is 12 seconds",
+            "The response time was 12 seconds",
+            "The response time is 12 minutes",
+            "The response time is 12.000 seconds",
+            "The response time is 12,000 seconds",
+            "The response time is 12 seconds today",
+            "The response time is 12 seconds?",
+            "If the response time is 12 seconds",
+            "The response time is at least 12 seconds",
+            "The response time is 12 seconds. The response time is 19 seconds.",
+            "The response time is 12 seconds and the backup is active",
+            "The response time is 999999999999999999999999999999999999999999999999999 seconds",
+        ] {
+            assert_eq!(prove(&[text], &levels), None, "{text}");
+        }
+        assert_eq!(
+            prove(&[observed, "The response time is 13 seconds"], &levels),
+            None
+        );
+        assert_eq!(
+            prove(&[observed, "The response time is 21 seconds"], &levels),
+            None
+        );
+        assert_eq!(prove(&[observed], &[levels[0], levels[2]]), None);
+        assert_eq!(
+            prove(
+                &[observed],
+                &[
+                    levels[0],
+                    "The response time is at least 9 and less than 20 seconds",
+                    levels[2]
+                ]
+            ),
+            None
+        );
+        assert_eq!(
+            prove(
+                &[observed],
+                &[
+                    levels[0],
+                    "The response time is at least 10 and less than 10 seconds",
+                    levels[2]
+                ]
+            ),
+            None
+        );
+        assert_eq!(
+            prove(&[observed], &[levels[0], levels[1], levels[1], levels[2]]),
+            None
+        );
+        assert_eq!(
+            prove(
+                &[observed],
+                &[
+                    levels[0],
+                    levels[1],
+                    "The other response time is at least 20 seconds"
+                ]
+            ),
+            None
+        );
+        assert_eq!(
+            prove(
+                &[observed],
+                &[
+                    levels[0],
+                    levels[1],
+                    "The response time is at least 20 minutes"
+                ]
+            ),
+            None
+        );
+    }
+
+    #[test]
+    fn score_numeric_intervals_resolve_exact_anchors() {
+        let descriptions = [
+            "The response time is less than 10 seconds",
+            "The response time is at least 10 and less than 20 seconds",
+            "The response time is at least 20 seconds",
+        ];
+        for (value, expected) in [("9.5", 0.0), ("10", 30.0), ("19.99", 30.0), ("20", 100.0)] {
+            let evidence = vec![mk_ev(
+                "e",
+                &format!("The response time is {value} seconds."),
+                TrustTier::VerifiedInternal,
+            )];
+            let req: DecisionsRequest = serde_json::from_value(json!({"profile":"fast","reference_time":"2026-12-02T00:00:00Z","evidence":evidence,"questions":{"s":{"type":"score","criteria":{"min":0,"max":100,"levels":[{"description":descriptions[0],"value":0},{"description":descriptions[1],"value":30},{"description":descriptions[2],"value":100}]}}}})).unwrap();
+            let out = evaluate_decisions(&req, &DecisionsEvalContext::default()).unwrap();
+            let answer = &out.answers["s"];
+            assert_eq!(
+                answer.answer.as_f64(),
+                Some(expected),
+                "{value}: {answer:?}"
+            );
+            assert_eq!(answer.decision_strategy, "symbolic_numeric_interval_score");
+            assert!(answer.calibrated_probability.is_none() && !answer.action_authorized);
+            assert_eq!(answer.citations[0].polarity, CitationPolarity::Supporting);
+        }
     }
 
     #[test]

@@ -2172,6 +2172,205 @@ pub(crate) fn atomic_binary_state_relation(left: &str, right: &str) -> Option<bo
         .then_some((a.positive != a.negated) == (b.positive != b.negated))
 }
 
+/// Prove a unique level in a complete partition of one explicitly named
+/// measurement. Intervals are lower-inclusive and upper-exclusive, with
+/// unbounded outer levels. Keep locale and unit handling deliberately narrow.
+pub(crate) fn atomic_numeric_interval_level(records: &[&str], levels: &[&str]) -> Option<usize> {
+    use crate::quantity::DecimalValue;
+    use std::cmp::Ordering;
+
+    type Bound = Option<DecimalValue>;
+    struct Frame<'a> {
+        scope: Vec<&'a str>,
+        unit: &'a str,
+        lower: Bound,
+        upper: Bound,
+        observed: Bound,
+    }
+    fn number(raw: &str) -> Option<DecimalValue> {
+        let mut parts = raw.split(['.', ',']);
+        let whole = parts.next()?;
+        if whole.is_empty() || !whole.bytes().all(|c| c.is_ascii_digit()) {
+            return None;
+        }
+        if let Some(frac) = parts.next() {
+            // Three fractional digits can instead mean a thousands group.
+            if !(1..=2).contains(&frac.len())
+                || !frac.bytes().all(|c| c.is_ascii_digit())
+                || parts.next().is_some()
+            {
+                return None;
+            }
+        }
+        DecimalValue::from_str_exact(&raw.replace(',', ".")).ok()
+    }
+    fn frame(text: &str) -> Option<Frame<'_>> {
+        if text.len() > 4096 {
+            return None;
+        }
+        let text = text.trim();
+        let text = text.strip_suffix('.').unwrap_or(text).trim_end();
+        let words: Vec<_> = text.split_whitespace().collect();
+        let (article, copula) = match words.first().copied()? {
+            "The" => ("The", "is"),
+            "O" => ("O", "é"),
+            "A" => ("A", "é"),
+            _ => return None,
+        };
+        let i = words.iter().position(|w| *w == copula)?;
+        if !(2..=6).contains(&i)
+            || words[0] != article
+            || !words[1..i]
+                .iter()
+                .all(|w| w.chars().all(char::is_alphabetic))
+        {
+            return None;
+        }
+        let facts = clause_facts(text);
+        if facts.modality != "asserted"
+            || facts.temporal != "unspecified"
+            || facts.source.is_some()
+            || facts.correction
+            || facts.has_anaphor
+        {
+            return None;
+        }
+        if words[1..i].iter().any(|w| {
+            matches!(
+                canonical(w).as_str(),
+                "not"
+                    | "nao"
+                    | "and"
+                    | "or"
+                    | "e"
+                    | "ou"
+                    | "if"
+                    | "se"
+                    | "whether"
+                    | "than"
+                    | "que"
+                    | "is"
+                    | "are"
+                    | "was"
+                    | "were"
+                    | "esta"
+                    | "estava"
+            )
+        }) {
+            return None;
+        }
+        let unit = *words.last()?;
+        // Literal unit agreement: no approximate conversion or dimensionless fallback.
+        if !matches!(
+            unit,
+            "seconds"
+                | "minutes"
+                | "hours"
+                | "milliseconds"
+                | "meters"
+                | "kilometers"
+                | "grams"
+                | "kilograms"
+                | "segundos"
+                | "minutos"
+                | "horas"
+                | "milissegundos"
+                | "metros"
+                | "quilômetros"
+                | "gramas"
+                | "quilogramas"
+                | "ms"
+                | "kg"
+                | "km"
+        ) {
+            return None;
+        }
+        let suffix = words.get(i + 1..words.len().checked_sub(1)?)?;
+        let (lower, upper, observed) = match (article, suffix) {
+            (_, [n]) => (None, None, Some(number(n)?)),
+            ("The", ["less", "than", n]) | ("O" | "A", ["menor", "que", n]) => {
+                (None, Some(number(n)?), None)
+            }
+            ("The", ["at", "least", n]) | ("O" | "A", ["pelo", "menos", n]) => {
+                (Some(number(n)?), None, None)
+            }
+            ("The", ["at", "least", lo, "and", "less", "than", hi])
+            | ("O" | "A", ["pelo", "menos", lo, "e", "menor", "que", hi]) => {
+                (Some(number(lo)?), Some(number(hi)?), None)
+            }
+            _ => return None,
+        };
+        if let (Some(lo), Some(hi)) = (lower, upper) {
+            if lo.cmp_exact(&hi).ok()? != Ordering::Less {
+                return None;
+            }
+        }
+        Some(Frame {
+            scope: words[..=i].to_vec(),
+            unit,
+            lower,
+            upper,
+            observed,
+        })
+    }
+
+    if !(1..=8).contains(&records.len()) || !(2..=10).contains(&levels.len()) {
+        return None;
+    }
+    let first = frame(records[0])?;
+    let observed = first.observed?;
+    for record in &records[1..] {
+        let other = frame(record)?;
+        if other.scope != first.scope
+            || other.unit != first.unit
+            || other.observed != Some(observed)
+        {
+            return None;
+        }
+    }
+    let bands: Vec<_> = levels
+        .iter()
+        .map(|level| frame(level))
+        .collect::<Option<_>>()?;
+    if bands
+        .iter()
+        .any(|b| b.scope != first.scope || b.unit != first.unit || b.observed.is_some())
+    {
+        return None;
+    }
+    // Walk the partition by exact boundary equality, independent of rubric order.
+    let mut visited = vec![false; bands.len()];
+    let mut lower = None;
+    let mut winner = None;
+    for step in 0..bands.len() {
+        let mut next = bands
+            .iter()
+            .enumerate()
+            .filter(|(i, b)| !visited[*i] && b.lower == lower);
+        let (idx, band) = next.next()?;
+        if next.next().is_some() || (band.upper.is_none() != (step + 1 == bands.len())) {
+            return None;
+        }
+        let above = match band.lower {
+            Some(lo) => observed.cmp_exact(&lo).ok()? != Ordering::Less,
+            None => true,
+        };
+        let below = match band.upper {
+            Some(hi) => observed.cmp_exact(&hi).ok()? == Ordering::Less,
+            None => true,
+        };
+        if above && below {
+            if winner.is_some() {
+                return None;
+            }
+            winner = Some(idx);
+        }
+        visited[idx] = true;
+        lower = band.upper;
+    }
+    winner
+}
+
 /// Within the existing closed binary-state vocabulary, a negated opposite
 /// predicate has the same value. Restrict this shortcut to one whole asserted
 /// frame on each side, never a fragment, temporal or reported statement.
