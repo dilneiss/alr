@@ -1424,6 +1424,29 @@ fn identified_binary_formula(formula: &GroupedBinaryFormula) -> bool {
     }
 }
 
+fn parse_binary_record_part(part: &str, independent: bool) -> Option<GroupedBinaryFormula> {
+    let facts = clause_facts(part);
+    if facts.source.is_some()
+        || facts.correction
+        || facts.temporal != "unspecified"
+        || has_epistemic_uncertainty(part)
+        || has_normative_condition(part)
+    {
+        return None;
+    }
+    let formula = grouped_binary_formula(part, 0)?;
+    if independent && !identified_binary_formula(&formula) {
+        return None;
+    }
+    if matches!(formula, GroupedBinaryFormula::Atom(_))
+        && !part.contains(['(', ')'])
+        && facts.modality != "asserted"
+    {
+        return None;
+    }
+    Some(formula)
+}
+
 fn parse_binary_records(
     records: &[&str],
     claim: &str,
@@ -1473,26 +1496,8 @@ fn parse_binary_records(
     let mut formulas = Vec::new();
     let mut has_compound = !matches!(query, GroupedBinaryFormula::Atom(_));
     for part in parts {
-        let facts = clause_facts(part);
-        if facts.source.is_some()
-            || facts.correction
-            || facts.temporal != "unspecified"
-            || has_epistemic_uncertainty(part)
-            || has_normative_condition(part)
-        {
-            return None;
-        }
-        let formula = grouped_binary_formula(part, 0)?;
-        if independent && !identified_binary_formula(&formula) {
-            return None;
-        }
+        let formula = parse_binary_record_part(part, independent)?;
         has_compound |= !matches!(formula, GroupedBinaryFormula::Atom(_));
-        if matches!(formula, GroupedBinaryFormula::Atom(_))
-            && !part.contains(['(', ')'])
-            && facts.modality != "asserted"
-        {
-            return None;
-        }
         formulas.push(formula);
     }
     // Preserve the existing direct-observation conflict path for atomic
@@ -1501,6 +1506,47 @@ fn parse_binary_records(
         return None;
     }
     Some((query, formulas))
+}
+
+/// A verified inconsistent subset is grounds for abstention, never a proof
+/// of query polarity or completeness. Select only whole, strictly parsed
+/// records; do not salvage individual clauses from an unsupported record.
+/// The caller invokes this only when the complete symbolic parse failed.
+pub(crate) fn partial_binary_inconsistency(records: &[&str], claim: &str) -> bool {
+    if !(3..=10).contains(&records.len()) {
+        return false;
+    }
+    let selected: Vec<_> = records
+        .iter()
+        .copied()
+        .filter(|record| {
+            if record.len() > 4096
+                || !record.chars().all(|c| {
+                    c.is_alphanumeric() || c.is_whitespace() || matches!(c, '.' | ';' | '(' | ')')
+                })
+            {
+                return false;
+            }
+            let mut parts = record.trim().trim_end_matches('.').split(['.', ';']);
+            parts
+                .by_ref()
+                .take(32)
+                .all(|part| parse_binary_record_part(part.trim(), true).is_some())
+                && parts.next().is_none()
+        })
+        .collect();
+    if selected.len() < 2 || selected.len() == records.len() {
+        return false;
+    }
+    if compound_binary_records_result(&selected, claim)
+        != Some(BinaryConstraintResult::Inconsistent)
+    {
+        return false;
+    }
+    // The separate tree enumerator must agree. Keep the original full-set
+    // certificate contract: no partial-set certificate or polarity is emitted.
+    let indices: Vec<_> = (0..selected.len()).collect();
+    verify_binary_conflict_subset(&selected, claim, &indices)
 }
 
 pub(crate) fn compound_binary_records_result(
@@ -4013,6 +4059,63 @@ mod tests {
             "The card 101 is open",
             false
         ));
+    }
+
+    #[test]
+    fn partial_binary_conflict_guard_preserves_whole_records_and_identity() {
+        let fact = "The card 101 is active.";
+        let alternative = "The card 101 is inactive or valid.";
+        let negative = "The card 101 is invalid.";
+        let noise = "The service desk handles customer requests.";
+        let claim = "The card 101 is active";
+        assert!(partial_binary_inconsistency(
+            &[fact, alternative, negative, noise],
+            claim
+        ));
+        assert!(partial_binary_inconsistency(
+            &[noise, negative, alternative, fact],
+            claim
+        ));
+        // The complete symbolic verifier, not this guard, handles a fully
+        // parsed set. A consistent subset cannot prove the complete set.
+        assert!(!partial_binary_inconsistency(
+            &[fact, alternative, negative],
+            claim
+        ));
+        assert!(!partial_binary_inconsistency(
+            &[alternative, negative, noise],
+            claim
+        ));
+        for replacement in [
+            "The card 102 is invalid.",
+            "The card 101 might be invalid.",
+            "The card 101 was invalid yesterday.",
+            "The card 101 is invalid. The service desk handles customer requests.",
+            "The card is invalid.",
+        ] {
+            assert!(
+                !partial_binary_inconsistency(&[fact, alternative, replacement, noise], claim),
+                "{replacement}"
+            );
+        }
+        assert!(!partial_binary_inconsistency(
+            &[fact, alternative, negative, noise],
+            "The card is active"
+        ));
+        let over_limit = [
+            fact,
+            alternative,
+            negative,
+            noise,
+            noise,
+            noise,
+            noise,
+            noise,
+            noise,
+            noise,
+            noise,
+        ];
+        assert!(!partial_binary_inconsistency(&over_limit, claim));
     }
 
     #[test]

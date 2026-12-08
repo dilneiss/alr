@@ -3679,11 +3679,14 @@ fn evaluate_noul_question(
         }
         if matches!(
             joint.reason.as_str(),
-            "compound_binary_inconsistent" | "grouped_binary_scope_unverified"
+            "compound_binary_inconsistent"
+                | "grouped_binary_scope_unverified"
+                | "partial_binary_inconsistency"
         ) {
             // A bounded primary inconsistency result without a verified
             // diagnostic must not fall through to a decisive individual vote.
             let grouped = joint.reason == "grouped_binary_scope_unverified";
+            let partial = joint.reason == "partial_binary_inconsistency";
             return Ok(DecisionAnswer {
                 question_id: qid.to_string(),
                 question_type: "noul".to_string(),
@@ -3699,9 +3702,9 @@ fn evaluate_noul_question(
                 contradicting_citations: Vec::new(),
                 joint_proof: None,
                 joint_conflict: None,
-                reasoning: if grouped { "Grouped Boolean scope could not be verified; UNKNOWN preserved" } else { "Potential joint inconsistency could not be independently certified; UNKNOWN preserved" }.to_string(),
-                decision_strategy: if grouped { "grouped_binary_scope_guard" } else { "cross_record_binary_conflict" }.to_string(),
-                refusal_reason: Some(if grouped { "grouped_binary_scope_unverified" } else { "joint_conflict_verification_failed" }.to_string()),
+                reasoning: if grouped { "Grouped Boolean scope could not be verified; UNKNOWN preserved" } else if partial { "A parsed subset is inconsistent; remaining records are unverified; UNKNOWN preserved" } else { "Potential joint inconsistency could not be independently certified; UNKNOWN preserved" }.to_string(),
+                decision_strategy: if grouped { "grouped_binary_scope_guard" } else if partial { "partial_binary_inconsistency_guard" } else { "cross_record_binary_conflict" }.to_string(),
+                refusal_reason: Some(if grouped { "grouped_binary_scope_unverified" } else if partial { "partial_binary_inconsistency" } else { "joint_conflict_verification_failed" }.to_string()),
                 order_invariant: None,
                 id_invariant: None,
                 action_authorized: false,
@@ -5763,6 +5766,68 @@ mod tests {
             ));
             let out = evaluate_decisions(&inconsistent, &DecisionsEvalContext::default()).unwrap();
             assert!(out.answers["q"].joint_proof.is_none() && out.answers["q"].answer.is_null());
+        }
+    }
+
+    #[test]
+    fn mixed_binary_conflict_abstains_without_claiming_complete_set_proof() {
+        for (records, claim, opposite) in [
+            (
+                [
+                    "The card 101 is active.",
+                    "The card 101 is inactive or valid.",
+                    "The card 101 is invalid.",
+                    "The service desk handles customer requests.",
+                ],
+                "The card 101 is active",
+                "The card 101 is inactive",
+            ),
+            (
+                [
+                    "O cartão 101 está ativo.",
+                    "O cartão 101 está inativo ou válido.",
+                    "O cartão 101 está inválido.",
+                    "A equipe atende solicitações.",
+                ],
+                "O cartão 101 está ativo",
+                "O cartão 101 está inativo",
+            ),
+        ] {
+            for proposition in [claim, opposite] {
+                for order in [[0, 1, 2, 3], [3, 2, 0, 1]] {
+                    let evidence: Vec<_> = order
+                        .iter()
+                        .map(|&i| mk_ev(&format!("r{i}"), records[i], TrustTier::VerifiedInternal))
+                        .collect();
+                    let req: DecisionsRequest = serde_json::from_value(json!({"profile":"fast","reference_time":"2026-12-02T00:00:00Z","evidence":evidence,"questions":{"q":{"type":"noul","proposition":proposition}}})).unwrap();
+                    let out = evaluate_decisions(&req, &DecisionsEvalContext::default()).unwrap();
+                    let answer = &out.answers["q"];
+                    assert_eq!(answer.state.as_deref(), Some("UNKNOWN"), "{answer:?}");
+                    assert_eq!(
+                        answer.refusal_reason.as_deref(),
+                        Some("partial_binary_inconsistency")
+                    );
+                    assert!(
+                        answer.answer.is_null()
+                            && answer.probabilities.is_empty()
+                            && answer.joint_proof.is_none()
+                            && answer.joint_conflict.is_none()
+                            && !answer.action_authorized
+                    );
+                    let mut control = req.clone();
+                    control.evidence.retain(|item| item.id != "r1");
+                    let out =
+                        evaluate_decisions(&control, &DecisionsEvalContext::default()).unwrap();
+                    assert_eq!(
+                        out.answers["q"].state.as_deref(),
+                        Some(if proposition == claim {
+                            "TRUE"
+                        } else {
+                            "FALSE"
+                        })
+                    );
+                }
+            }
         }
     }
 

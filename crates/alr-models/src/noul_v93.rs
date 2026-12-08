@@ -2112,6 +2112,9 @@ fn evaluate_noul_with_role_scope(
                 }
             })
             .or_else(|| {
+                if crate::noul_evidence::partial_binary_inconsistency(records, proposition) {
+                    return Some(([0.0, 0.0, 1.0], true, "partial_binary_inconsistency"));
+                }
                 if crate::noul_evidence::grouped_binary_fallback_blocked(records, proposition) {
                     return Some(([0.0, 0.0, 1.0], true, "grouped_binary_scope_unverified"));
                 }
@@ -2956,6 +2959,37 @@ mod tests {
                         .all(|item| item.entail_score == 0.0 && item.contradict_score == 0.0));
                 }
                 assert!(!result.action_authorized);
+            }
+        }
+    }
+
+    #[test]
+    fn mixed_unparsed_context_cannot_mask_a_binary_inconsistent_subset() {
+        for (records, claim) in [
+            (
+                [
+                    "The card 101 is active.",
+                    "The card 101 is inactive or valid.",
+                    "The card 101 is invalid.",
+                    "The service desk handles customer requests.",
+                ],
+                "The card 101 is active",
+            ),
+            (
+                [
+                    "O cartão 101 está ativo.",
+                    "O cartão 101 está inativo ou válido.",
+                    "O cartão 101 está inválido.",
+                    "A equipe atende solicitações.",
+                ],
+                "O cartão 101 está ativo",
+            ),
+        ] {
+            for order in [records, [records[3], records[2], records[0], records[1]]] {
+                let out = evaluate_noul_open_world_records_scoped(&order, claim, None, None, None);
+                assert_eq!(out.state, NoulDecisionState::Unknown, "{order:?}: {out:?}");
+                assert_eq!(out.reason, "partial_binary_inconsistency");
+                assert!(out.joint_conflict_records.is_empty() && !out.action_authorized);
             }
         }
     }
