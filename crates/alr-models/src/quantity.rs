@@ -2199,7 +2199,7 @@ fn direct_quantity_relation(evidence: &QuantityEvidence, claim: &QuantityEvidenc
 
 /// Detect numerical comparison syntax, including unsupported combinations.
 /// Do not let those expressions silently become exact observations.
-fn has_symbolic_numeric_comparison(text: &str) -> bool {
+pub(crate) fn has_symbolic_numeric_comparison(text: &str) -> bool {
     // A single pass also bounds the cost of long malformed operator runs.
     let mut after_operator = false;
     for c in text.chars() {
@@ -2263,7 +2263,10 @@ fn simple_symbolic_measurement(text: &str) -> Option<(&str, QuantityEvidence)> {
     Some((subject, quantity))
 }
 
-fn symbolic_measurement_relation(premise: &str, hypothesis: &str) -> QuantitativeComparisonOutcome {
+pub(crate) fn symbolic_measurement_relation(
+    premise: &str,
+    hypothesis: &str,
+) -> QuantitativeComparisonOutcome {
     let relation = || {
         let (a_subject, a) = simple_symbolic_measurement(premise)?;
         let (b_subject, b) = simple_symbolic_measurement(hypothesis)?;

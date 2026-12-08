@@ -3834,6 +3834,52 @@ pub(crate) fn analyze_criterion(state: &str, proposition: &str) -> NoulEvidence 
 
 fn analyze_for_purpose(state: &str, proposition: &str, criterion_context: bool) -> NoulEvidence {
     if !criterion_context {
+        // Symbolic operators are semantic content, not lexical punctuation.
+        // Use the same bounded proof as the quantitative engine, including
+        // its abstention on unsupported scope or incomplete measurements.
+        if crate::quantity::has_symbolic_numeric_comparison(state)
+            || crate::quantity::has_symbolic_numeric_comparison(proposition)
+        {
+            use crate::quantity::QuantitativeVerdict;
+            let relation = crate::quantity::symbolic_measurement_relation(state, proposition);
+            let tokens = proposition_tokens(proposition);
+            let role = match relation.verdict {
+                QuantitativeVerdict::True => "supports",
+                QuantitativeVerdict::False => "contradicts",
+                _ => "neutral",
+            };
+            let sufficient = role != "neutral";
+            let mut item = EvidenceItem::new(state, role);
+            if sufficient {
+                item.matched = tokens.clone();
+                item.coverage = 1.0;
+            }
+            return NoulEvidence {
+                proposition: proposition.trim().to_string(),
+                proposition_tokens: tokens,
+                supporting: if role == "supports" {
+                    vec![item.clone()]
+                } else {
+                    vec![]
+                },
+                contradicting: if role == "contradicts" {
+                    vec![item.clone()]
+                } else {
+                    vec![]
+                },
+                neutral: if sufficient { vec![] } else { vec![item] },
+                coverage: if sufficient { 1.0 } else { 0.0 },
+                sufficient,
+                conflict: ConflictKind::None,
+                resolved: None,
+                reason: if sufficient {
+                    "symbolic_measurement_relation"
+                } else {
+                    "symbolic_measurement_unresolved"
+                }
+                .to_string(),
+            };
+        }
         if let Some(evidence) = atomic_denial_conflict(state, proposition) {
             let tokens = proposition_tokens(proposition);
             let (contradicting, supporting) = evidence

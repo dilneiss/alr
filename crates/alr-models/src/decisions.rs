@@ -4898,6 +4898,120 @@ mod tests {
     }
 
     #[test]
+    fn symbolic_measurement_decisions_preserve_citation_polarity() {
+        for (excerpt, claim, expected, polarity) in [
+            (
+                "Latency is 10 seconds.",
+                "Latency is <10 seconds",
+                "FALSE",
+                CitationPolarity::Contradicting,
+            ),
+            (
+                "Latency is 10 seconds.",
+                "Latency is <=10 seconds",
+                "TRUE",
+                CitationPolarity::Supporting,
+            ),
+            (
+                "Latency is <20 seconds.",
+                "Latency is >10 seconds",
+                "UNKNOWN",
+                CitationPolarity::Contextual,
+            ),
+            (
+                "Latency is 10 seconds?",
+                "Latency is <=10 seconds",
+                "UNKNOWN",
+                CitationPolarity::Contextual,
+            ),
+        ] {
+            for profile in ["fast", "balanced", "deep_local"] {
+                let req: DecisionsRequest = serde_json::from_value(json!({
+                    "profile":profile, "reference_time":"2026-12-02T00:00:00Z",
+                    "evidence":[mk_ev("record",excerpt,TrustTier::VerifiedInternal)],
+                    "questions":{"q":{"type":"noul","proposition":claim}}
+                }))
+                .unwrap();
+                let out = evaluate_decisions(&req, &DecisionsEvalContext::default()).unwrap();
+                let answer = &out.answers["q"];
+                assert_eq!(
+                    answer.state.as_deref(),
+                    Some(expected),
+                    "{profile}: {excerpt} / {claim}: {answer:?}"
+                );
+                assert!(!answer.action_authorized);
+                assert!(!out.action_authorized);
+                if expected == "UNKNOWN" {
+                    assert!(answer.answer.is_null());
+                    assert!(answer.citations.iter().all(|c| c.polarity == polarity));
+                } else {
+                    assert!(
+                        answer
+                            .citations
+                            .iter()
+                            .any(|c| c.evidence_id == "record" && c.polarity == polarity),
+                        "{answer:?}"
+                    );
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn symbolic_measurement_attribution_preserves_operators_and_scope() {
+        use CitationPolarity::{Contextual, Contradicting, Supporting};
+        for (state, claim, expected) in [
+            (
+                "Latency is 10 seconds.",
+                "Latency is <10 seconds",
+                Contradicting,
+            ),
+            (
+                "Latency is 10 seconds.",
+                "Latency is <=10 seconds",
+                Supporting,
+            ),
+            (
+                "Latency is <20 seconds.",
+                "Latency is >10 seconds",
+                Contextual,
+            ),
+            ("Latency is 10001 ms.", "Latency is >10 seconds", Supporting),
+            (
+                "Latency is 10 seconds?",
+                "Latency is <=10 seconds",
+                Contextual,
+            ),
+            (
+                "Duration is 10 seconds.",
+                "Latency is <=10 seconds",
+                Contextual,
+            ),
+            (
+                "Latency is 10 seconds.",
+                "Latency is !=10 seconds",
+                Contextual,
+            ),
+            (
+                "Latency is 10 seconds.",
+                "Latency is <=10 kilograms",
+                Contextual,
+            ),
+            (
+                "A latência é 10 segundos.",
+                "A latência é ≥10 segundos",
+                Supporting,
+            ),
+        ] {
+            let (polarity, coverage) = attribute_record(state, claim);
+            assert_eq!(polarity, expected, "{state} / {claim}");
+            if expected != Contextual {
+                assert_eq!(coverage, 1.0);
+            }
+        }
+    }
+
+    #[test]
     fn conservative_record_recovery_requires_complete_factual_agreement() {
         let claim = "The backup was encrypted";
         let state = "The backup was encrypted.";
