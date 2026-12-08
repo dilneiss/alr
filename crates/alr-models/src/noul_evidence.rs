@@ -4172,6 +4172,53 @@ mod tests {
     }
 
     #[test]
+    fn swapping_patient_and_recipient_does_not_establish_a_fact() {
+        for (state, claim, direct, denial) in [
+            (
+                "Alice sent Bob to Carol.",
+                "Alice sent Carol to Bob",
+                "Alice sent Carol to Bob.",
+                "Alice never sent Carol to Bob.",
+            ),
+            (
+                "The dispatcher sent the courier to the manager.",
+                "The dispatcher sent the manager to the courier",
+                "The dispatcher sent the manager to the courier.",
+                "The dispatcher never sent the manager to the courier.",
+            ),
+            (
+                "Ana enviou o técnico para o gerente.",
+                "Ana enviou o gerente para o técnico",
+                "Ana enviou o gerente para o técnico.",
+                "Ana não enviou o gerente para o técnico.",
+            ),
+        ] {
+            let result = analyze(state, claim);
+            assert_eq!(
+                result.outcome().0,
+                "insufficient",
+                "{state} / {claim}: {result:?}"
+            );
+            assert!(result.supporting.is_empty() && result.contradicting.is_empty());
+            assert_eq!(analyze(direct, claim).outcome().0, "affirmative");
+            assert_eq!(
+                analyze(&format!("{state} {direct}"), claim).outcome().0,
+                "affirmative"
+            );
+            assert_eq!(
+                analyze(&format!("{state} {denial}"), claim).outcome().0,
+                "negative"
+            );
+            assert_eq!(
+                analyze(&format!("{state} {direct} {denial}"), claim)
+                    .outcome()
+                    .0,
+                "conflicting"
+            );
+        }
+    }
+
+    #[test]
     fn inspection_and_repair_roles_cannot_be_reversed() {
         for (state, claim) in [
             (

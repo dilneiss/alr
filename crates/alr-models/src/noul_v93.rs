@@ -1661,7 +1661,19 @@ pub fn detect_role_swap(premise: &str, hypothesis: &str) -> bool {
     let a1 = &pt.actor;
     let a2 = &ht.actor;
     if role_match(a1, a2) {
-        return false;
+        // A three-part action can reverse the patient and recipient while
+        // keeping the actor unchanged. Require explicit, distinct arguments
+        // on both sides; an omitted recipient is not evidence of a reversal.
+        return match (pt.recipient.as_deref(), ht.recipient.as_deref()) {
+            (Some(p_recipient), Some(h_recipient)) => {
+                pt.patient != p_recipient
+                    && a1 != &pt.patient
+                    && a1 != p_recipient
+                    && role_match(&pt.patient, h_recipient)
+                    && role_match(p_recipient, &ht.patient)
+            }
+            _ => false,
+        };
     }
     let p_objs: Vec<&str> = std::iter::once(pt.patient.as_str())
         .chain(pt.recipient.as_deref())
