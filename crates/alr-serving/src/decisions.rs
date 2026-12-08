@@ -855,7 +855,7 @@ pub fn validate_and_sanitize_decisions_request(
     })
 }
 
-fn choice_has_duplicate_descriptions(qspec: &DecisionQuestionSpec) -> bool {
+fn choice_has_duplicate_descriptions(qspec: &DecisionQuestionSpec, exact_identity: bool) -> bool {
     let Some(crit) = &qspec.criteria else {
         return false;
     };
@@ -864,7 +864,14 @@ fn choice_has_duplicate_descriptions(qspec: &DecisionQuestionSpec) -> bool {
     };
     let mut seen = HashSet::new();
     for c in cands {
-        let canon = canonical_description(&c.description);
+        // The exact mathematical proof preserves comparison operators and
+        // numeric signs. Folding those away would discard distinct choices.
+        // All heuristic and adapter strategies retain the broader veto.
+        let canon = if exact_identity {
+            c.description.trim().to_string()
+        } else {
+            canonical_description(&c.description)
+        };
         if !canon.is_empty() && !seen.insert(canon) {
             return true;
         }
@@ -1099,8 +1106,10 @@ pub fn postprocess_decisions_response(
         }
 
         // Handle Choice duplicate descriptions without changing canonical probabilities.
+        let symbolic_choice = qspec.question_type == DecisionQuestionType::Choice
+            && ans.decision_strategy == "symbolic_measurement_choice";
         if qspec.question_type == DecisionQuestionType::Choice
-            && choice_has_duplicate_descriptions(qspec)
+            && choice_has_duplicate_descriptions(qspec, symbolic_choice)
         {
             ans.status = DecisionResolutionStatus::Abstained;
             ans.answer = Value::Null;
@@ -1127,7 +1136,8 @@ pub fn postprocess_decisions_response(
             clean_excerpt_by_id: &prepared.clean_excerpt_by_id,
             original_sha256_by_id: &prepared.original_sha256_by_id,
             target_tokens: &target_tokens,
-            preserve_score_relation: qspec.question_type == DecisionQuestionType::Score,
+            preserve_score_relation: qspec.question_type == DecisionQuestionType::Score
+                || symbolic_choice,
         };
         finalize_citation_list(&mut ans.citations, &fix_ctx);
         finalize_citation_list(&mut ans.contradicting_citations, &fix_ctx);

@@ -462,6 +462,71 @@ async fn atomic_denial_conflict_within_record_preserves_transport_contract() {
 }
 
 #[tokio::test]
+async fn symbolic_choices_and_scores_preserve_transport_proofs() {
+    let tmp = TempDir::new().unwrap();
+    let data = tmp.path().join("data");
+    let auth = tmp.path().join("auth");
+    std::fs::create_dir_all(&data).unwrap();
+    std::fs::create_dir_all(&auth).unwrap();
+    let state = Arc::new(AppState::new(test_config(&data, &auth)).unwrap());
+    state.warm_up().unwrap();
+    for (excerpt, chosen, score) in [
+        ("Mass is 2000 grams.", json!("upper"), json!(4.0)),
+        ("Mass is 1999 grams.", json!("lower"), json!(0.0)),
+        ("Mass is ≤2 kilograms.", Value::Null, Value::Null),
+        ("Mass is 2 kilograms?", Value::Null, Value::Null),
+    ] {
+        for profile in ["fast", "balanced", "deep_local"] {
+            let payload = json!({"profile":profile,"reference_time":"2026-12-02T00:00:00Z","subject":{"id":"asset"},"evidence":[{"id":"record","excerpt":excerpt,"subject_id":"asset","trust_tier":"verified_internal"}],"questions":{
+                "choice":{"type":"choice","criteria":{"lower":"Mass is <2 kilograms","upper":"Mass is ≥2 kilograms"}},
+                "score":{"type":"score","criteria":{"min":0,"max":4,"levels":["Mass is <2 kilograms","Mass is ≥2 kilograms"]}},
+                "duplicate":{"type":"choice","criteria":{"a":"Mass is ≥2 kilograms","b":"Mass is ≥2 kilograms"}}
+            }});
+            let (status, rest) = call_rest(
+                state.clone(),
+                "POST",
+                "/v1/decisions",
+                Some(READER_KEY),
+                Some(payload.clone()),
+            )
+            .await;
+            let (mcp_status, mcp) =
+                call_mcp(state.clone(), READER_KEY, "alr.decisions.evaluate", payload).await;
+            assert_eq!(status, StatusCode::OK, "{rest}");
+            assert_eq!(mcp_status, StatusCode::OK, "{mcp}");
+            assert_eq!(rest["answers"], mcp["result"]["answers"]);
+            for (qid, expected) in [("choice", &chosen), ("score", &score)] {
+                let answer = &rest["answers"][qid];
+                assert_eq!(
+                    &answer["answer"], expected,
+                    "{profile}: {excerpt}: {answer}"
+                );
+                assert_eq!(answer["action_authorized"], false);
+                if expected.is_null() {
+                    assert_eq!(answer["status"], "abstained");
+                    assert!(answer["probabilities"].as_object().unwrap().is_empty());
+                } else {
+                    assert_eq!(answer["status"], "resolved");
+                    assert!(
+                        answer["citations"]
+                            .as_array()
+                            .unwrap()
+                            .iter()
+                            .any(|c| c["evidence_id"] == "record"
+                                && c["polarity"] == "supporting"
+                                && c["matched_excerpt"] == excerpt),
+                        "{answer}"
+                    );
+                }
+            }
+            assert!(rest["answers"]["duplicate"]["answer"].is_null());
+            assert_eq!(rest["answers"]["duplicate"]["status"], "abstained");
+            assert_eq!(rest["answers"]["duplicate"]["action_authorized"], false);
+        }
+    }
+}
+
+#[tokio::test]
 async fn symbolic_measurements_match_rest_and_mcp() {
     let tmp = TempDir::new().unwrap();
     let data = tmp.path().join("data");

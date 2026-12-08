@@ -2268,18 +2268,9 @@ pub(crate) fn symbolic_measurement_relation(
     hypothesis: &str,
 ) -> QuantitativeComparisonOutcome {
     let relation = || {
-        let (a_subject, a) = simple_symbolic_measurement(premise)?;
-        let (b_subject, b) = simple_symbolic_measurement(hypothesis)?;
-        if a_subject != b_subject || a.unit_family != b.unit_family {
-            return None;
-        }
-        let order = if a.unit_id == b.unit_id {
-            a.raw_value.cmp_exact(&b.raw_value)
-        } else {
-            score_exact_base(&a)?.cmp_exact(&score_exact_base(&b)?)
-        }
-        .ok()?;
-        Some(score_comparator_relation(order, a.comparator, b.comparator))
+        let a = simple_symbolic_measurement(premise)?;
+        let b = simple_symbolic_measurement(hypothesis)?;
+        symbolic_pair_relation(&a, &b)
     };
     let (entail, contradict) = relation().unwrap_or((false, false));
     QuantitativeComparisonOutcome {
@@ -2296,6 +2287,87 @@ pub(crate) fn symbolic_measurement_relation(
         conflict_flag: false,
         unknown_flag: !entail && !contradict,
     }
+}
+
+fn symbolic_pair_relation(
+    a: &(&str, QuantityEvidence),
+    b: &(&str, QuantityEvidence),
+) -> Option<(bool, bool)> {
+    let ((a_subject, a), (b_subject, b)) = (a, b);
+    if a_subject != b_subject || a.unit_family != b.unit_family {
+        return None;
+    }
+    let order = if a.unit_id == b.unit_id {
+        a.raw_value.cmp_exact(&b.raw_value)
+    } else {
+        score_exact_base(a)?.cmp_exact(&score_exact_base(b)?)
+    }
+    .ok()?;
+    Some(score_comparator_relation(order, a.comparator, b.comparator))
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum SymbolicOptionProof {
+    NotApplicable,
+    Unresolved,
+    Unique(usize),
+}
+
+/// A narrow factual alternative inventory, not a generic routing classifier.
+/// Every active record must describe the same exact set of possible values.
+/// A winner must be entailed and every rival must be explicitly disjoint.
+pub(crate) fn symbolic_measurement_options(
+    records: &[&str],
+    alternatives: &[&str],
+) -> SymbolicOptionProof {
+    use SymbolicOptionProof::*;
+    if alternatives.len() < 2
+        || !alternatives
+            .iter()
+            .any(|s| has_symbolic_numeric_comparison(s))
+    {
+        return NotApplicable;
+    }
+    let Some(options) = alternatives
+        .iter()
+        .map(|s| simple_symbolic_measurement(s))
+        .collect::<Option<Vec<_>>>()
+    else {
+        return NotApplicable;
+    };
+    let first = &options[0];
+    if options
+        .iter()
+        .any(|o| o.0 != first.0 || o.1.unit_family != first.1.unit_family)
+    {
+        return NotApplicable;
+    }
+    if records.is_empty() || records.len() > 8 {
+        return Unresolved;
+    }
+    let Some(observations) = records
+        .iter()
+        .map(|s| simple_symbolic_measurement(s))
+        .collect::<Option<Vec<_>>>()
+    else {
+        return Unresolved;
+    };
+    let observation = &observations[0];
+    if observations.iter().skip(1).any(|other| {
+        symbolic_pair_relation(observation, other) != Some((true, false))
+            || symbolic_pair_relation(other, observation) != Some((true, false))
+    }) {
+        return Unresolved;
+    }
+    let mut winner = None;
+    for (idx, option) in options.iter().enumerate() {
+        match symbolic_pair_relation(observation, option) {
+            Some((true, false)) if winner.is_none() => winner = Some(idx),
+            Some((false, true)) => {}
+            _ => return Unresolved,
+        }
+    }
+    winner.map_or(Unresolved, Unique)
 }
 
 fn strip_source_markers(slots: &BTreeSet<String>) -> BTreeSet<String> {

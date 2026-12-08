@@ -2460,6 +2460,11 @@ pub fn attribute_record(state: &str, claim: &str) -> (CitationPolarity, f64) {
 }
 
 fn attribute_criterion_record(state: &str, claim: &str) -> (CitationPolarity, f64) {
+    if crate::quantity::has_symbolic_numeric_comparison(claim)
+        || crate::quantity::has_symbolic_numeric_comparison(state)
+    {
+        return attribute_record(state, claim);
+    }
     map_evidence_polarity(crate::noul_evidence::analyze_criterion(state, claim))
 }
 
@@ -3321,6 +3326,96 @@ fn evaluate_choice_question(
             id_invariant: Some(true),
             action_authorized: false,
         });
+    }
+    // Governed adapters retain authority over their own decisions. The exact
+    // symbolic path is limited to a complete, same-measurement inventory.
+    if ctx.continual_store.is_none() || ctx.continual_bank.is_none() {
+        use crate::quantity::SymbolicOptionProof;
+        let descriptions: Vec<_> = raw_cands.iter().map(|c| c.description.as_str()).collect();
+        if descriptions
+            .iter()
+            .any(|s| crate::quantity::has_symbolic_numeric_comparison(s))
+        {
+            let records: Vec<_> = shared
+                .active
+                .iter()
+                .map(|p| p.clean_excerpt.as_str())
+                .collect();
+            let proof = crate::quantity::symbolic_measurement_options(&records, &descriptions);
+            if proof != SymbolicOptionProof::NotApplicable {
+                let selected = match proof {
+                    SymbolicOptionProof::Unique(index) => Some(raw_cands[index].label.as_str()),
+                    _ => None,
+                };
+                let resolved = selected.is_some();
+                let citations = top_ev
+                    .iter()
+                    .take(3)
+                    .map(|(record, relevance)| {
+                        let mut citation = make_citation(
+                            record,
+                            *relevance,
+                            if resolved {
+                                CitationPolarity::Supporting
+                            } else {
+                                CitationPolarity::Contextual
+                            },
+                        );
+                        if resolved {
+                            citation.matched_excerpt = record.clean_excerpt.clone();
+                        }
+                        citation
+                    })
+                    .collect();
+                let reason = if resolved {
+                    "unique entailed measurement with all rivals refuted"
+                } else {
+                    "symbolic_measurement_not_uniquely_proven"
+                };
+                return Ok(DecisionAnswer {
+                    question_id: qid.to_string(),
+                    question_type: "choice".to_string(),
+                    status: if resolved {
+                        DecisionResolutionStatus::Resolved
+                    } else {
+                        DecisionResolutionStatus::Abstained
+                    },
+                    answer: selected.map_or(Value::Null, |label| json!(label)),
+                    state: None,
+                    probabilities: if resolved {
+                        raw_cands
+                            .iter()
+                            .map(|c| {
+                                (
+                                    c.label.clone(),
+                                    if Some(c.label.as_str()) == selected {
+                                        1.0
+                                    } else {
+                                        0.0
+                                    },
+                                )
+                            })
+                            .collect()
+                    } else {
+                        BTreeMap::new()
+                    },
+                    confidence: if resolved { 1.0 } else { 0.0 },
+                    calibrated_probability: None,
+                    calibration_status: "uncalibrated".to_string(),
+                    score_details: None,
+                    citations,
+                    contradicting_citations: Vec::new(),
+                    joint_proof: None,
+                    joint_conflict: None,
+                    reasoning: reason.to_string(),
+                    decision_strategy: "symbolic_measurement_choice".to_string(),
+                    refusal_reason: (!resolved).then(|| reason.to_string()),
+                    order_invariant: Some(true),
+                    id_invariant: Some(true),
+                    action_authorized: false,
+                });
+            }
+        }
     }
     let combined_text = top_ev
         .iter()
@@ -4530,15 +4625,63 @@ fn evaluate_score_question(
     if let Some(proof) = exact_binary_state_score(qid, &ranked, &rubric) {
         return Ok(proof);
     }
-    if ranked.len() <= 8 {
+    let levels: Vec<_> = rubric
+        .levels
+        .iter()
+        .map(|lv| lv.description.as_str())
+        .collect();
+    if levels
+        .iter()
+        .any(|s| crate::quantity::has_symbolic_numeric_comparison(s))
+    {
+        use crate::quantity::SymbolicOptionProof;
         let records: Vec<_> = ranked
             .iter()
             .map(|(record, _)| record.clean_excerpt.as_str())
             .collect();
-        let levels: Vec<_> = rubric
-            .levels
+        match crate::quantity::symbolic_measurement_options(&records, &levels) {
+            SymbolicOptionProof::Unique(level) => {
+                return Ok(exact_ordinal_score_answer(
+                    qid,
+                    &ranked,
+                    &rubric,
+                    level,
+                    "unique entailed measurement with all rival levels refuted",
+                    "symbolic_measurement_score",
+                ));
+            }
+            SymbolicOptionProof::Unresolved => {
+                let reason = "symbolic_measurement_not_uniquely_proven";
+                return Ok(DecisionAnswer {
+                    question_id: qid.to_string(),
+                    question_type: "score".to_string(),
+                    status: DecisionResolutionStatus::Abstained,
+                    answer: Value::Null,
+                    state: None,
+                    probabilities: BTreeMap::new(),
+                    confidence: 0.0,
+                    calibrated_probability: None,
+                    calibration_status: "uncalibrated".to_string(),
+                    score_details: None,
+                    citations: score_citations(&top_ev, &[]),
+                    contradicting_citations: Vec::new(),
+                    joint_proof: None,
+                    joint_conflict: None,
+                    reasoning: reason.to_string(),
+                    decision_strategy: "symbolic_measurement_score".to_string(),
+                    refusal_reason: Some(reason.to_string()),
+                    order_invariant: None,
+                    id_invariant: None,
+                    action_authorized: false,
+                });
+            }
+            SymbolicOptionProof::NotApplicable => {}
+        }
+    }
+    if ranked.len() <= 8 {
+        let records: Vec<_> = ranked
             .iter()
-            .map(|lv| lv.description.as_str())
+            .map(|(record, _)| record.clean_excerpt.as_str())
             .collect();
         if let Some(level) = crate::noul_evidence::atomic_numeric_interval_level(&records, &levels)
         {
@@ -4895,6 +5038,109 @@ mod tests {
             )
             .0 == CitationPolarity::Contextual
         );
+    }
+
+    #[test]
+    fn score_symbolic_measurement_resolves_only_proven_anchor() {
+        for (excerpt, expected) in [
+            ("A latência é 15 segundos.", Some(100.0)),
+            ("A latência é 14000 ms.", Some(10.0)),
+            ("A latência é ≤15 segundos.", None),
+            ("A latência é 15 segundos?", None),
+            ("A duração é 15 segundos.", None),
+        ] {
+            for profile in ["fast", "balanced", "deep_local"] {
+                let req: DecisionsRequest = serde_json::from_value(json!({
+                    "profile":profile, "reference_time":"2026-12-02T00:00:00Z",
+                    "evidence":[mk_ev("record",excerpt,TrustTier::VerifiedInternal)],
+                    "questions":{"q":{"type":"score","criteria":{"min":10,"max":100,"levels":["A latência é <15 segundos","A latência é ≥15 segundos"]}}}
+                })).unwrap();
+                let out = evaluate_decisions(&req, &DecisionsEvalContext::default()).unwrap();
+                let answer = &out.answers["q"];
+                assert_eq!(
+                    answer.answer.as_f64(),
+                    expected,
+                    "{profile}: {excerpt}: {answer:?}"
+                );
+                assert!(!answer.action_authorized && !out.action_authorized);
+                assert_eq!(answer.decision_strategy, "symbolic_measurement_score");
+                if expected.is_some() {
+                    assert!(answer
+                        .citations
+                        .iter()
+                        .any(|c| c.polarity == CitationPolarity::Supporting
+                            && c.matched_excerpt == excerpt));
+                } else {
+                    assert!(answer.probabilities.is_empty());
+                    assert!(answer
+                        .citations
+                        .iter()
+                        .all(|c| c.polarity == CitationPolarity::Contextual));
+                }
+            }
+        }
+        assert_eq!(
+            attribute_criterion_record("Latency is 15 seconds.", "Latency is <15 seconds"),
+            (CitationPolarity::Contradicting, 1.0)
+        );
+    }
+
+    #[test]
+    fn choice_symbolic_measurements_preserve_unique_proof_and_abstention() {
+        for (records, expected) in [
+            (vec!["Latency is 15 seconds."], Some("high")),
+            (vec!["Latency is 14 seconds."], Some("low")),
+            (vec!["Latency is 15000 ms."], Some("high")),
+            (vec!["Latency is <=15 seconds."], None),
+            (vec!["Latency is 15 seconds?"], None),
+            (
+                vec!["Latency is 14 seconds.", "Latency is 15 seconds."],
+                None,
+            ),
+            (
+                vec!["Latency is 15 seconds.", "Duration is 15 seconds."],
+                None,
+            ),
+            (
+                vec!["Latency is 15 seconds.", "Latency is 16 seconds."],
+                None,
+            ),
+            (
+                vec!["Latency is 15 seconds.", "Latency is 15000 ms."],
+                Some("high"),
+            ),
+        ] {
+            for profile in ["fast", "balanced", "deep_local"] {
+                let req: DecisionsRequest = serde_json::from_value(json!({
+                    "profile":profile,"reference_time":"2026-12-02T00:00:00Z",
+                    "evidence":records.iter().enumerate().map(|(i,s)| mk_ev(&format!("e{i}"),s,TrustTier::VerifiedInternal)).collect::<Vec<_>>(),
+                    "questions":{"q":{"type":"choice","criteria":{"low":"Latency is <15 seconds","high":"Latency is >=15 seconds"}}}
+                })).unwrap();
+                let out = evaluate_decisions(&req, &DecisionsEvalContext::default()).unwrap();
+                let answer = &out.answers["q"];
+                assert_eq!(
+                    answer.answer.as_str(),
+                    expected,
+                    "{profile}: {records:?}: {answer:?}"
+                );
+                assert!(!answer.action_authorized && !out.action_authorized);
+                assert_eq!(answer.decision_strategy, "symbolic_measurement_choice");
+                if let Some(label) = expected {
+                    assert_eq!(answer.probabilities[label], 1.0);
+                    assert!(answer
+                        .citations
+                        .iter()
+                        .any(|c| c.polarity == CitationPolarity::Supporting
+                            && records.contains(&c.matched_excerpt.as_str())));
+                } else {
+                    assert!(answer.probabilities.is_empty());
+                    assert!(answer
+                        .citations
+                        .iter()
+                        .all(|c| c.polarity == CitationPolarity::Contextual));
+                }
+            }
+        }
     }
 
     #[test]
