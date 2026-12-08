@@ -8319,6 +8319,112 @@ mod tests {
     }
 
     #[test]
+    fn numeric_interval_conversion_preserves_measurement_scope_and_exact_boundaries() {
+        use crate::noul_evidence::atomic_numeric_interval_level as prove;
+        let duration = [
+            "The response time is less than 1 minutes",
+            "The response time is at least 60 and less than 120 seconds",
+            "The response time is at least 2 minutes",
+        ];
+        assert_eq!(
+            prove(
+                &[
+                    "The response time is 60000 ms",
+                    "The response time is 1.00 minutes"
+                ],
+                &duration
+            ),
+            Some(1)
+        );
+        assert_eq!(
+            prove(&["The response time is 59999 ms"], &duration),
+            Some(0)
+        );
+        assert_eq!(
+            prove(&["The response time is 120000 ms"], &duration),
+            Some(2)
+        );
+        let mass = [
+            "A massa é menor que 1 kg",
+            "A massa é pelo menos 1000 e menor que 2000 gramas",
+            "A massa é pelo menos 2 quilogramas",
+        ];
+        assert_eq!(prove(&["A massa é 999,99 gramas"], &mass), Some(0));
+        assert_eq!(
+            prove(&["A massa é 1 kg", "A massa é 1000 gramas"], &mass),
+            Some(1)
+        );
+        assert_eq!(prove(&["A massa é 2000 gramas"], &mass), Some(2));
+        let distance = [
+            "The distance is less than 1 km",
+            "The distance is at least 1000 and less than 2000 meters",
+            "The distance is at least 2 kilometers",
+        ];
+        assert_eq!(prove(&["The distance is 1.99 km"], &distance), Some(1));
+        assert_eq!(prove(&["The distance is 2000 meters"], &distance), Some(2));
+        for text in [
+            "The response time is 60000 grams",
+            "The response time is 60000 meters",
+            "The response time is 60000",
+            "The response time is 60000 MS",
+            "The response time is 60.000 seconds",
+            "The other response time is 1 minutes",
+            "The response time was 1 minutes",
+            "The response time is 9999999999999999999999999999999999999 hours",
+        ] {
+            assert_eq!(prove(&[text], &duration), None, "{text}");
+        }
+        assert_eq!(
+            prove(
+                &[
+                    "The response time is 60000 ms",
+                    "The response time is 61 seconds"
+                ],
+                &duration
+            ),
+            None
+        );
+        for middle in [
+            "The response time is at least 59 and less than 120 seconds",
+            "The response time is at least 61 and less than 120 seconds",
+            "The response time is at least 60 and less than 120 kilograms",
+        ] {
+            assert_eq!(
+                prove(
+                    &["The response time is 60000 ms"],
+                    &[duration[0], middle, duration[2]]
+                ),
+                None
+            );
+        }
+    }
+
+    #[test]
+    fn score_numeric_intervals_convert_exact_units() {
+        let levels = [
+            "The response time is less than 10 seconds",
+            "The response time is at least 10000 and less than 20000 milliseconds",
+            "The response time is at least 20 seconds",
+        ];
+        for (text, expected) in [
+            ("The response time is 9999 ms", 0.0),
+            ("The response time is 10000 ms", 30.0),
+            ("The response time is 0.25 minutes", 30.0),
+            ("The response time is 20000 ms", 100.0),
+        ] {
+            let req: DecisionsRequest = serde_json::from_value(json!({"profile":"fast","reference_time":"2026-12-02T00:00:00Z","evidence":[mk_ev("e",text,TrustTier::VerifiedInternal)],"questions":{"s":{"type":"score","criteria":{"min":0,"max":100,"levels":[{"description":levels[0],"value":0},{"description":levels[1],"value":30},{"description":levels[2],"value":100}]}}}})).unwrap();
+            let answer = evaluate_decisions(&req, &DecisionsEvalContext::default())
+                .unwrap()
+                .answers
+                .remove("s")
+                .unwrap();
+            assert_eq!(answer.answer.as_f64(), Some(expected), "{text}: {answer:?}");
+            assert_eq!(answer.decision_strategy, "symbolic_numeric_interval_score");
+            assert!(!answer.action_authorized && answer.calibrated_probability.is_none());
+        }
+    }
+
+    #[test]
     fn numeric_interval_proof_rejects_ambiguous_partitions_and_observations() {
         use crate::noul_evidence::atomic_numeric_interval_level as prove;
         let levels = [
@@ -8350,7 +8456,7 @@ mod tests {
         for text in [
             "The other response time is 12 seconds",
             "The response time was 12 seconds",
-            "The response time is 12 minutes",
+            "The response time is 12 kilograms",
             "The response time is 12.000 seconds",
             "The response time is 12,000 seconds",
             "The response time is 12 seconds today",

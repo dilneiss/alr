@@ -2176,13 +2176,13 @@ pub(crate) fn atomic_binary_state_relation(left: &str, right: &str) -> Option<bo
 /// measurement. Intervals are lower-inclusive and upper-exclusive, with
 /// unbounded outer levels. Keep locale and unit handling deliberately narrow.
 pub(crate) fn atomic_numeric_interval_level(records: &[&str], levels: &[&str]) -> Option<usize> {
-    use crate::quantity::DecimalValue;
+    use crate::quantity::{parse_unit_id, DecimalValue, UnitFamily};
     use std::cmp::Ordering;
 
     type Bound = Option<DecimalValue>;
     struct Frame<'a> {
         scope: Vec<&'a str>,
-        unit: &'a str,
+        family: UnitFamily,
         lower: Bound,
         upper: Bound,
         observed: Bound,
@@ -2260,7 +2260,8 @@ pub(crate) fn atomic_numeric_interval_level(records: &[&str], levels: &[&str]) -
             return None;
         }
         let unit = *words.last()?;
-        // Literal unit agreement: no approximate conversion or dimensionless fallback.
+        // Only units with exact finite decimal conversion factors. The input
+        // precision bound (two decimal digits) prevents conversion rounding.
         if !matches!(
             unit,
             "seconds"
@@ -2285,18 +2286,27 @@ pub(crate) fn atomic_numeric_interval_level(records: &[&str], levels: &[&str]) -
         ) {
             return None;
         }
+        let unit = parse_unit_id(unit, None);
+        let family = unit.family();
+        if !matches!(
+            family,
+            UnitFamily::Duration | UnitFamily::Mass | UnitFamily::Distance
+        ) {
+            return None;
+        }
+        let convert = |value: &str| unit.to_base(number(value)?).ok();
         let suffix = words.get(i + 1..words.len().checked_sub(1)?)?;
         let (lower, upper, observed) = match (article, suffix) {
-            (_, [n]) => (None, None, Some(number(n)?)),
+            (_, [n]) => (None, None, Some(convert(n)?)),
             ("The", ["less", "than", n]) | ("O" | "A", ["menor", "que", n]) => {
-                (None, Some(number(n)?), None)
+                (None, Some(convert(n)?), None)
             }
             ("The", ["at", "least", n]) | ("O" | "A", ["pelo", "menos", n]) => {
-                (Some(number(n)?), None, None)
+                (Some(convert(n)?), None, None)
             }
             ("The", ["at", "least", lo, "and", "less", "than", hi])
             | ("O" | "A", ["pelo", "menos", lo, "e", "menor", "que", hi]) => {
-                (Some(number(lo)?), Some(number(hi)?), None)
+                (Some(convert(lo)?), Some(convert(hi)?), None)
             }
             _ => return None,
         };
@@ -2307,7 +2317,7 @@ pub(crate) fn atomic_numeric_interval_level(records: &[&str], levels: &[&str]) -
         }
         Some(Frame {
             scope: words[..=i].to_vec(),
-            unit,
+            family,
             lower,
             upper,
             observed,
@@ -2322,7 +2332,7 @@ pub(crate) fn atomic_numeric_interval_level(records: &[&str], levels: &[&str]) -
     for record in &records[1..] {
         let other = frame(record)?;
         if other.scope != first.scope
-            || other.unit != first.unit
+            || other.family != first.family
             || other.observed != Some(observed)
         {
             return None;
@@ -2334,7 +2344,7 @@ pub(crate) fn atomic_numeric_interval_level(records: &[&str], levels: &[&str]) -
         .collect::<Option<_>>()?;
     if bands
         .iter()
-        .any(|b| b.scope != first.scope || b.unit != first.unit || b.observed.is_some())
+        .any(|b| b.scope != first.scope || b.family != first.family || b.observed.is_some())
     {
         return None;
     }

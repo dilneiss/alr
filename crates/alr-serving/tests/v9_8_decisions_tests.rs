@@ -716,6 +716,26 @@ async fn exact_numeric_interval_score_preserves_boundaries_across_transports() {
             ],
             ["9,5", "10", "19,99", "20"],
         ),
+        (
+            "The response time is",
+            "ms",
+            [
+                "The response time is less than 10 seconds",
+                "The response time is at least 10000 and less than 20000 milliseconds",
+                "The response time is at least 20 seconds",
+            ],
+            ["9999", "10000", "19999", "20000"],
+        ),
+        (
+            "A massa é",
+            "gramas",
+            [
+                "A massa é menor que 1 kg",
+                "A massa é pelo menos 1000 e menor que 2000 gramas",
+                "A massa é pelo menos 2 quilogramas",
+            ],
+            ["999,99", "1000", "1999,99", "2000"],
+        ),
     ] {
         for (observation, level, expected) in observations
             .into_iter()
