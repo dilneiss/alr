@@ -12,6 +12,9 @@ from verify_binary_language import parse, verify_translation
 from verify_certificate_sources import load_json_bytes, load_source_request
 from verify_certificate_time import parse_instant, verify_temporal_scope
 from verify_certificate_history import verify_history
+from certificate_request_signature import DOMAIN, sign_request, verify_request_signature
+from cryptography.hazmat.primitives import serialization
+from cryptography.hazmat.primitives.asymmetric import ed25519, ec
 
 
 class PortableCertificateTests(unittest.TestCase):
@@ -367,6 +370,94 @@ class PortableCertificateTests(unittest.TestCase):
             self.assertEqual(verify_history(records, {"replacement_context": witnesses}, instant), set(retired))
         with self.assertRaisesRegex(ValueError, "witness mismatch"):
             verify_history(records, {"replacement_context": []}, "unix:41")
+
+    def test_detached_signature_exact_bytes_and_domain(self):
+        private = ed25519.Ed25519PrivateKey.generate()
+        private_pem = private.private_bytes(serialization.Encoding.PEM, serialization.PrivateFormat.PKCS8, serialization.NoEncryption())
+        public_pem = private.public_key().public_bytes(serialization.Encoding.PEM, serialization.PublicFormat.SubjectPublicKeyInfo)
+        fingerprint = hashlib.sha256(private.public_key().public_bytes_raw()).hexdigest()
+        raw = json.dumps(self.original_request(4), ensure_ascii=False).encode("utf-8")
+        signature = sign_request(raw, private_pem)
+        self.assertEqual(signature, private.sign(DOMAIN + raw))
+        self.assertEqual(verify_request_signature(raw, signature, public_pem), fingerprint)
+        encrypted = private.private_bytes(serialization.Encoding.PEM, serialization.PrivateFormat.PKCS8, serialization.BestAvailableEncryption(b"test-password"))
+        self.assertEqual(sign_request(raw, encrypted, b"test-password"), signature)
+        with self.assertRaises(ValueError):
+            sign_request(raw, encrypted, b"wrong-password")
+        other = ed25519.Ed25519PrivateKey.generate().public_key().public_bytes(serialization.Encoding.PEM, serialization.PublicFormat.SubjectPublicKeyInfo)
+        wrong_type = ec.generate_private_key(ec.SECP256R1()).public_key().public_bytes(serialization.Encoding.PEM, serialization.PublicFormat.SubjectPublicKeyInfo)
+        changed = self.original_request(4)
+        changed["evidence"][0]["excerpt"] = "O cartão 101 está ativo."
+        changed["evidence"][0]["sha256"] = hashlib.sha256(changed["evidence"][0]["excerpt"].encode()).hexdigest()
+        for request_bytes, sig, key in [
+            (raw + b" ", signature, public_pem),
+            (json.dumps(changed, ensure_ascii=False).encode(), signature, public_pem),
+            (raw, private.sign(raw), public_pem),
+            (raw, private.sign(b"ALR\x00other-protocol\x00" + raw), public_pem),
+            (raw, signature, other),
+            (raw, signature, wrong_type),
+            (raw, signature[:-1], public_pem),
+            (raw, signature + b"x", public_pem),
+            (raw, bytes([signature[0] ^ 1]) + signature[1:], public_pem),
+            (raw, signature, b"invalid key"),
+        ]:
+            with self.subTest(length=len(sig), key_length=len(key)), self.assertRaises(ValueError):
+                verify_request_signature(request_bytes, sig, key)
+
+    def test_signed_request_cli_end_to_end(self):
+        script = Path(__file__).with_name("verify_logical_certificate.py")
+        signer = Path(__file__).with_name("sign_certificate_request.py")
+        private = ed25519.Ed25519PrivateKey.generate()
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            secret, public = root / "secret.pem", root / "public.pem"
+            secret.write_bytes(private.private_bytes(serialization.Encoding.PEM, serialization.PrivateFormat.PKCS8, serialization.NoEncryption()))
+            public.write_bytes(private.public_key().public_bytes(serialization.Encoding.PEM, serialization.PublicFormat.SubjectPublicKeyInfo))
+            path, response, signature = root / "request.json", root / "response.json", root / "request.sig"
+            fixture = self.fixtures[0]
+            raw = json.dumps(self.original_request(0), ensure_ascii=False).encode("utf-8")
+            path.write_bytes(raw)
+            response.write_text(json.dumps({"answers": {"q": fixture["answer"]}}), encoding="utf-8")
+            sign_cmd = [sys.executable, str(signer), str(path), "--private-key", str(secret), "--signature-out", str(signature)]
+            subprocess.run(sign_cmd, capture_output=True, check=True)
+            initial = signature.read_bytes()
+            self.assertEqual(len(initial), 64)
+            self.assertEqual(subprocess.run(sign_cmd, capture_output=True).returncode, 1)
+            self.assertEqual(signature.read_bytes(), initial)
+            base = [sys.executable, str(script), str(response), "--question", "q", "--proposition", fixture["proposition"]]
+            source = ["--source-request", str(path)]
+            sig = ["--source-request-signature", str(signature)]
+            key = ["--trusted-public-key", str(public)]
+            for flags, expected in [(source, False), (source + sig + key, True), (source + sig + key + ["--source-request-sha256", hashlib.sha256(raw).hexdigest()], True)]:
+                out = subprocess.run(base + flags, capture_output=True, text=True, check=True)
+                report = json.loads(out.stdout)
+                self.assertIs(report["verified_request_signature"], expected)
+                self.assertEqual(report["signer_key_sha256"], hashlib.sha256(private.public_key().public_bytes_raw()).hexdigest() if expected else None)
+                self.assertTrue(report["verified_submitted_source_set"])
+            for flags in [sig + key, source + sig, source + key, source + sig + key + ["--source-request-sha256", "0" * 64]]:
+                out = subprocess.run(base + flags, capture_output=True, text=True)
+                self.assertEqual(out.returncode, 1)
+                self.assertEqual(out.stdout, "")
+            path.write_bytes(raw + b" ")
+            out = subprocess.run(base + source + sig + key, capture_output=True, text=True)
+            self.assertEqual(out.returncode, 1)
+            self.assertIn("signature verification failed", out.stderr)
+            # Even a valid signature does not bypass logical/source checks.
+            altered = self.original_request(0)
+            altered["evidence"][0]["excerpt"] = "The card 101 is inactive."
+            altered_bytes = json.dumps(altered).encode()
+            path.write_bytes(altered_bytes)
+            signature.write_bytes(private.sign(DOMAIN + altered_bytes))
+            out = subprocess.run(base + source + sig + key, capture_output=True, text=True)
+            self.assertEqual(out.returncode, 1)
+            self.assertIn("original source bytes mismatch", out.stderr)
+            # Signed malformed JSON cannot be treated as a successful check.
+            malformed = b'{"evidence":[],"evidence":[],"questions":{}}'
+            path.write_bytes(malformed)
+            signature.write_bytes(private.sign(DOMAIN + malformed))
+            out = subprocess.run(base + source + sig + key, capture_output=True, text=True)
+            self.assertEqual(out.returncode, 1)
+            self.assertIn("duplicate JSON key", out.stderr)
 
 
 if __name__ == "__main__":

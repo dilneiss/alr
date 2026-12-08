@@ -3,3 +3,4 @@
 pyyaml
 # Offline coefficient quantization unit tests; never a runtime dependency.
 numpy>=1.26.4,<3
+-r requirements-signatures.txt

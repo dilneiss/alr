@@ -1,0 +1,2 @@
+# Optional external signature verification and offline signing; not an ALR runtime dependency.
+cryptography==50.0.0

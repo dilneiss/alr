@@ -153,6 +153,30 @@ Source-request mode also independently reconstructs `temporal_scope` over the re
 
 Optionally pass `--source-request-sha256` with an independently obtained lowercase SHA-256 digest of the exact request file bytes. The verifier rejects a mismatch, even for a whitespace-only change. The JSON result distinguishes `verified_formal_consequence`, `verified_language_translation`, `verified_submitted_source_set`, `verified_declared_temporal_scope`, `verified_replacement_history`, and `verified_pinned_request_digest`; `source_request_sha256` is the actual file digest when supplied. The history flag indicates the check ran, including when no replacements were declared. The request digest is only an integrity anchor when obtained through a trusted independent channel. The checker verifies declared temporal scope, historical links and subject bindings, not the truth of timestamps, authorship, or authenticity of trust labels or identities, and does not authorize actions. Other filtered/deduplicated sets remain unsupported. An unsigned hash supplied together with an untrusted request is not a signature. `replacement-certificate-fixtures.json` contains two actual Rust exports with their original requests, checked by the Rust regression and Python verifier.
 
+### Authenticated original request
+
+To authenticate the exact retained request bytes against an independently trusted Ed25519 public key, install the optional dependency in the external verifier environment:
+
+```sh
+python -m pip install -r scripts/requirements-signatures.txt
+```
+
+The signer uses an existing Ed25519 PEM private key, kept separately from the request and never distributed to verifiers. The signing utility writes a new raw 64-byte detached signature, refuses to overwrite a file, and supports password-protected PEM keys via `--encrypted-key` (interactive password prompt).
+
+```sh
+python scripts/sign_certificate_request.py original-request.json --private-key private.pem --signature-out original-request.sig --encrypted-key
+```
+
+The verifier obtains the trusted public PEM key independently, not from the request, certificate, or signer-provided response:
+
+```sh
+python scripts/verify_logical_certificate.py response.json --question q --proposition "The card 101 is active" --source-request original-request.json --source-request-signature original-request.sig --trusted-public-key trusted-public.pem
+```
+
+The signed message is the ASCII domain prefix `ALR\x00decisions-source-request\x00v1\x00` (literal NUL bytes for `\x00`) concatenated with the exact original file bytes, without JSON canonicalization, re-encoding, or hashing before signing. The Ed25519 algorithm is fixed, and cryptographic operations use the pinned `cryptography` library, not a custom implementation. A signature from a different protocol or key, a modified request (including whitespace), an invalid signature length or incomplete signature arguments fails closed. Signature verification happens before decoding the original request. All independent source, language, history, temporal and mathematical checks must still pass. An optional independently pinned request SHA-256 can be required at the same time. Successful CLI results report `verified_request_signature: true` and `signer_key_sha256` (SHA-256 of the 32-byte raw Ed25519 public key); unsigned runs report false and null, respectively. Unsigned verification remains standard-library-only and unchanged in its requirements.
+
+This authenticates the request as signed by the holder of the supplied trusted key, not individual third-party authors or the truth of the submitted evidence. The caller is responsible for trusted key distribution, private-key protection, authority assignment, revocation and rotation. No automatic freshness or replay protection, per-source signatures, key registry, timestamp authority, or action authorization is implied. A previously valid signed request can intentionally be verified again for archival auditing. Never accept a key delivered alongside an untrusted response without independent authentication.
+
 ### Joint temporal scope
 
 Verified internal sources may declare an explicit `supersedes` predecessor ID. A fully valid linear chain is supported: every link requires identical nonempty source URI and subject binding, identical source type, one complete identified factual binary property, complete validity intervals and strictly later publication and validity start. Availability (the latest of validity start, publication and optional retrieval) must be nondecreasing along the chain. At the explicit `reference_time`, only links whose successors are effective and available are applied. The predecessor is marked stale with `superseded_by:<id>` in its audit flags, even if the successor subsequently expires. The complete submitted connected component is validated first, including future links: missing predecessors, forks, cycles or any ineligible link prevent all replacements in that component and add `replacement_component_rejected` audit flags. Other independent valid components can still apply. Newer publication alone does not replace an older record. Rejected components retain the ordinary evidence eligibility, deduplication and conflict paths. REST requires the existing admin trust permission for verified internal evidence; MCP downgrades caller-claimed trust and therefore cannot apply this replacement contract. REST disables the replacement graph if any participating excerpt is altered during sanitization.
