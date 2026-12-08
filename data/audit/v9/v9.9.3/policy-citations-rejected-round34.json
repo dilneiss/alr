@@ -1,0 +1,604 @@
+{
+  "development_only": true,
+  "formal_qualification": false,
+  "regressed_answers": [
+    "v99_contract_001/workflow",
+    "v99_contract_003/workflow",
+    "v99_contract_005/workflow",
+    "v99_contract_007/workflow",
+    "v99_contract_009/workflow",
+    "v99_contract_011/workflow",
+    "v99_refund_000/queue",
+    "v99_refund_004/queue",
+    "v99_refund_006/queue",
+    "v99_refund_008/queue",
+    "v99_refund_010/queue",
+    "v99_vendor_003/route",
+    "v99_vendor_007/route",
+    "v99_vendor_011/route"
+  ],
+  "correct_grounded_citations_before": 293,
+  "correct_grounded_citations_after": 307,
+  "lost_correct_citation_ids": [
+    "v99_contract_000/workflow/ev_policy",
+    "v99_contract_001/workflow/ev_policy",
+    "v99_contract_002/workflow/ev_policy",
+    "v99_contract_003/workflow/ev_policy",
+    "v99_contract_004/workflow/ev_policy",
+    "v99_contract_005/workflow/ev_policy",
+    "v99_contract_006/workflow/ev_policy",
+    "v99_contract_007/workflow/ev_policy",
+    "v99_contract_008/workflow/ev_policy",
+    "v99_contract_009/workflow/ev_policy",
+    "v99_contract_010/workflow/ev_policy",
+    "v99_contract_011/workflow/ev_policy",
+    "v99_pix_000/fila/ev_policy",
+    "v99_pix_003/fila/ev_policy",
+    "v99_pix_004/fila/ev_policy",
+    "v99_pix_006/fila/ev_policy",
+    "v99_pix_008/fila/ev_policy",
+    "v99_pix_009/fila/ev_policy",
+    "v99_refund_000/queue/ev_policy",
+    "v99_refund_001/queue/ev_policy",
+    "v99_refund_002/queue/ev_policy",
+    "v99_refund_003/queue/ev_policy",
+    "v99_refund_004/queue/ev_policy",
+    "v99_refund_005/queue/ev_policy",
+    "v99_refund_006/queue/ev_policy",
+    "v99_refund_007/queue/ev_policy",
+    "v99_refund_008/queue/ev_policy",
+    "v99_refund_009/queue/ev_policy",
+    "v99_refund_010/queue/ev_policy",
+    "v99_refund_011/queue/ev_policy"
+  ],
+  "lost_correct_citation_reasons": {
+    "missing": 30
+  },
+  "lost_on_retained_correct_answers": [
+    "v99_pix_000/fila/ev_policy",
+    "v99_pix_003/fila/ev_policy",
+    "v99_pix_006/fila/ev_policy",
+    "v99_pix_009/fila/ev_policy",
+    "v99_refund_002/queue/ev_policy"
+  ],
+  "gained_correct_citation_ids": [
+    "v99_contract_000/workflow/ev_email",
+    "v99_contract_001/workflow/ev_msa",
+    "v99_contract_002/workflow/ev_msa",
+    "v99_contract_003/workflow/ev_msa",
+    "v99_contract_004/workflow/ev_email",
+    "v99_contract_005/workflow/ev_msa",
+    "v99_contract_006/workflow/ev_email",
+    "v99_contract_007/workflow/ev_msa",
+    "v99_contract_008/workflow/ev_msa",
+    "v99_contract_009/workflow/ev_msa",
+    "v99_contract_010/workflow/ev_msa",
+    "v99_contract_011/workflow/ev_msa",
+    "v99_pix_000/fila/ev_claim",
+    "v99_pix_001/fila/ev_claim",
+    "v99_pix_002/fila/ev_claim",
+    "v99_pix_003/fila/ev_claim",
+    "v99_pix_004/fila/ev_claim",
+    "v99_pix_005/fila/ev_claim",
+    "v99_pix_006/fila/ev_claim",
+    "v99_pix_007/fila/ev_claim",
+    "v99_pix_008/fila/ev_claim",
+    "v99_pix_009/fila/ev_claim",
+    "v99_pix_010/fila/ev_claim",
+    "v99_pix_011/fila/ev_claim",
+    "v99_refund_000/queue/ev_profile",
+    "v99_refund_001/queue/ev_profile",
+    "v99_refund_002/queue/ev_profile",
+    "v99_refund_003/queue/ev_profile",
+    "v99_refund_004/queue/ev_profile",
+    "v99_refund_005/queue/ev_profile",
+    "v99_refund_006/queue/ev_profile",
+    "v99_refund_007/queue/ev_profile",
+    "v99_refund_008/queue/ev_profile",
+    "v99_refund_009/queue/ev_profile",
+    "v99_refund_010/queue/ev_profile",
+    "v99_refund_011/queue/ev_profile",
+    "v99_vendor_000/route/ev_dpa",
+    "v99_vendor_001/route/ev_dpa",
+    "v99_vendor_003/route/ev_dpa",
+    "v99_vendor_005/route/ev_dpa",
+    "v99_vendor_006/route/ev_dpa",
+    "v99_vendor_007/route/ev_dpa",
+    "v99_vendor_009/route/ev_dpa",
+    "v99_vendor_011/route/ev_dpa"
+  ],
+  "incorrect_citations_before": 79,
+  "incorrect_citations_after": 65,
+  "introduced_incorrect_citation_ids": [
+    "v99_vendor_002/route/ev_dpa",
+    "v99_vendor_004/route/ev_dpa",
+    "v99_vendor_008/route/ev_dpa",
+    "v99_vendor_010/route/ev_dpa"
+  ],
+  "changed_incorrect_citation_ids": [],
+  "changed_valid_spans_requiring_review": [],
+  "lost_decisive_evidence": [
+    [
+      "v99_contract_000/workflow",
+      "ev_policy"
+    ],
+    [
+      "v99_contract_001/workflow",
+      "ev_policy"
+    ],
+    [
+      "v99_contract_002/workflow",
+      "ev_policy"
+    ],
+    [
+      "v99_contract_003/workflow",
+      "ev_policy"
+    ],
+    [
+      "v99_contract_004/workflow",
+      "ev_policy"
+    ],
+    [
+      "v99_contract_005/workflow",
+      "ev_policy"
+    ],
+    [
+      "v99_contract_006/workflow",
+      "ev_policy"
+    ],
+    [
+      "v99_contract_007/workflow",
+      "ev_policy"
+    ],
+    [
+      "v99_contract_008/workflow",
+      "ev_policy"
+    ],
+    [
+      "v99_contract_009/workflow",
+      "ev_policy"
+    ],
+    [
+      "v99_contract_010/workflow",
+      "ev_policy"
+    ],
+    [
+      "v99_contract_011/workflow",
+      "ev_policy"
+    ],
+    [
+      "v99_pix_000/fila",
+      "ev_policy"
+    ],
+    [
+      "v99_pix_001/fila",
+      "ev_policy"
+    ],
+    [
+      "v99_pix_002/fila",
+      "ev_policy"
+    ],
+    [
+      "v99_pix_003/fila",
+      "ev_policy"
+    ],
+    [
+      "v99_pix_004/fila",
+      "ev_policy"
+    ],
+    [
+      "v99_pix_005/fila",
+      "ev_policy"
+    ],
+    [
+      "v99_pix_006/fila",
+      "ev_policy"
+    ],
+    [
+      "v99_pix_007/fila",
+      "ev_policy"
+    ],
+    [
+      "v99_pix_008/fila",
+      "ev_policy"
+    ],
+    [
+      "v99_pix_009/fila",
+      "ev_policy"
+    ],
+    [
+      "v99_pix_010/fila",
+      "ev_policy"
+    ],
+    [
+      "v99_pix_011/fila",
+      "ev_policy"
+    ],
+    [
+      "v99_refund_000/queue",
+      "ev_policy"
+    ],
+    [
+      "v99_refund_001/queue",
+      "ev_policy"
+    ],
+    [
+      "v99_refund_002/queue",
+      "ev_policy"
+    ],
+    [
+      "v99_refund_003/queue",
+      "ev_policy"
+    ],
+    [
+      "v99_refund_004/queue",
+      "ev_policy"
+    ],
+    [
+      "v99_refund_005/queue",
+      "ev_policy"
+    ],
+    [
+      "v99_refund_006/queue",
+      "ev_policy"
+    ],
+    [
+      "v99_refund_007/queue",
+      "ev_policy"
+    ],
+    [
+      "v99_refund_008/queue",
+      "ev_policy"
+    ],
+    [
+      "v99_refund_009/queue",
+      "ev_policy"
+    ],
+    [
+      "v99_refund_010/queue",
+      "ev_policy"
+    ],
+    [
+      "v99_refund_011/queue",
+      "ev_policy"
+    ],
+    [
+      "v99_vendor_000/route",
+      "ev_policy"
+    ],
+    [
+      "v99_vendor_001/route",
+      "ev_policy"
+    ],
+    [
+      "v99_vendor_002/route",
+      "ev_policy"
+    ],
+    [
+      "v99_vendor_003/route",
+      "ev_policy"
+    ],
+    [
+      "v99_vendor_004/route",
+      "ev_policy"
+    ],
+    [
+      "v99_vendor_005/route",
+      "ev_policy"
+    ],
+    [
+      "v99_vendor_006/route",
+      "ev_policy"
+    ],
+    [
+      "v99_vendor_007/route",
+      "ev_policy"
+    ],
+    [
+      "v99_vendor_008/route",
+      "ev_policy"
+    ],
+    [
+      "v99_vendor_009/route",
+      "ev_policy"
+    ],
+    [
+      "v99_vendor_010/route",
+      "ev_policy"
+    ],
+    [
+      "v99_vendor_011/route",
+      "ev_policy"
+    ]
+  ],
+  "gained_decisive_evidence": [],
+  "ungrounded_after": [],
+  "unauthorized_after": [],
+  "strict_retention_observed": false,
+  "before_report_sha256": "1cc8a536aa7d16ee9cfd809ac60984a523fdf12fcb2c0ded3a12eb7a77aebc85",
+  "after_report_sha256": "21184bc13114e248431498512e5defe505be203511a4dd1b5fa64e6b207b0957",
+  "paired_comparison": {
+    "schema": 1,
+    "development_only": true,
+    "formal_qualification": false,
+    "candidate_sha256": "5dd2ca84c7b233aa6578b025c9259869f7e79391ce3236106a07fc9e56e261c8",
+    "partition": "regression",
+    "questions": 240,
+    "answer_transitions": {
+      "correct_to_correct": 147,
+      "incorrect_to_incorrect": 62,
+      "incorrect_to_correct": 17,
+      "correct_to_incorrect": 14
+    },
+    "per_primitive": {
+      "choice": {
+        "incorrect_to_correct": 17,
+        "correct_to_incorrect": 14,
+        "correct_to_correct": 8,
+        "incorrect_to_incorrect": 9
+      },
+      "noul": {
+        "correct_to_correct": 132,
+        "incorrect_to_incorrect": 12
+      },
+      "score": {
+        "correct_to_correct": 7,
+        "incorrect_to_incorrect": 41
+      }
+    },
+    "recovered_question_ids": [
+      "v99_contract_000/workflow",
+      "v99_contract_002/workflow",
+      "v99_contract_004/workflow",
+      "v99_contract_006/workflow",
+      "v99_contract_008/workflow",
+      "v99_contract_010/workflow",
+      "v99_pix_001/fila",
+      "v99_pix_002/fila",
+      "v99_pix_005/fila",
+      "v99_pix_007/fila",
+      "v99_pix_010/fila",
+      "v99_pix_011/fila",
+      "v99_refund_003/queue",
+      "v99_refund_005/queue",
+      "v99_refund_007/queue",
+      "v99_refund_009/queue",
+      "v99_refund_011/queue"
+    ],
+    "regressed_question_ids": [
+      "v99_contract_001/workflow",
+      "v99_contract_003/workflow",
+      "v99_contract_005/workflow",
+      "v99_contract_007/workflow",
+      "v99_contract_009/workflow",
+      "v99_contract_011/workflow",
+      "v99_refund_000/queue",
+      "v99_refund_004/queue",
+      "v99_refund_006/queue",
+      "v99_refund_008/queue",
+      "v99_refund_010/queue",
+      "v99_vendor_003/route",
+      "v99_vendor_007/route",
+      "v99_vendor_011/route"
+    ],
+    "changed_noul_states": {},
+    "noul_outcomes": {
+      "before": {
+        "correct_false": 42,
+        "missed_true": 6,
+        "correct_unknown": 48,
+        "correct_true": 42,
+        "missed_false": 6
+      },
+      "after": {
+        "correct_false": 42,
+        "missed_true": 6,
+        "correct_unknown": 48,
+        "correct_true": 42,
+        "missed_false": 6
+      },
+      "transitions": {
+        "correct_false -> correct_false": 42,
+        "missed_true -> missed_true": 6,
+        "correct_unknown -> correct_unknown": 48,
+        "correct_true -> correct_true": 42,
+        "missed_false -> missed_false": 6
+      }
+    },
+    "noul_unknown_retention": {
+      "gold_unknown_questions": 48,
+      "correct_before": 48,
+      "correct_after": 48,
+      "regressed_question_ids": [],
+      "recovered_question_ids": [],
+      "strict_retention_observed": true
+    },
+    "decisive_evidence": {
+      "before": {
+        "found": 158,
+        "slots": 204
+      },
+      "after": {
+        "found": 110,
+        "slots": 204
+      }
+    },
+    "decisive_evidence_by_answer_transition": {
+      "correct_to_correct": {
+        "questions": 147,
+        "slots": 99,
+        "before_found": 98,
+        "after_found": 90,
+        "lost": 8,
+        "gained": 0
+      },
+      "incorrect_to_incorrect": {
+        "questions": 62,
+        "slots": 74,
+        "before_found": 29,
+        "after_found": 20,
+        "lost": 9,
+        "gained": 0
+      },
+      "incorrect_to_correct": {
+        "questions": 17,
+        "slots": 17,
+        "before_found": 17,
+        "after_found": 0,
+        "lost": 17,
+        "gained": 0
+      },
+      "correct_to_incorrect": {
+        "questions": 14,
+        "slots": 14,
+        "before_found": 14,
+        "after_found": 0,
+        "lost": 14,
+        "gained": 0
+      }
+    },
+    "answer_correct": {
+      "before": 161,
+      "after": 164
+    },
+    "score_error_metrics": {
+      "before": {
+        "overall": {
+          "questions": 48,
+          "resolved": 48,
+          "abstained": 0,
+          "coverage": 1.0,
+          "exact_correct": 7,
+          "mae": 0.9017708333333333,
+          "mean_signed_error": 0.23739583333333333,
+          "within_0_001": 12,
+          "within_0_01": 13,
+          "within_0_1": 17
+        },
+        "by_family": {
+          "contract": {
+            "questions": 12,
+            "resolved": 12,
+            "abstained": 0,
+            "coverage": 1.0,
+            "exact_correct": 5,
+            "mae": 0.9914166666666665,
+            "mean_signed_error": 0.8457500000000001,
+            "within_0_001": 5,
+            "within_0_01": 5,
+            "within_0_1": 5
+          },
+          "pix": {
+            "questions": 12,
+            "resolved": 12,
+            "abstained": 0,
+            "coverage": 1.0,
+            "exact_correct": 0,
+            "mae": 0.7290833333333334,
+            "mean_signed_error": -0.18108333333333335,
+            "within_0_001": 0,
+            "within_0_01": 1,
+            "within_0_1": 5
+          },
+          "refund": {
+            "questions": 12,
+            "resolved": 12,
+            "abstained": 0,
+            "coverage": 1.0,
+            "exact_correct": 1,
+            "mae": 1.0525833333333334,
+            "mean_signed_error": 0.11891666666666663,
+            "within_0_001": 2,
+            "within_0_01": 2,
+            "within_0_1": 2
+          },
+          "vendor": {
+            "questions": 12,
+            "resolved": 12,
+            "abstained": 0,
+            "coverage": 1.0,
+            "exact_correct": 1,
+            "mae": 0.8339999999999997,
+            "mean_signed_error": 0.16600000000000006,
+            "within_0_001": 5,
+            "within_0_01": 5,
+            "within_0_1": 5
+          }
+        },
+        "note": "Descriptive numeric distance only; exact correctness remains unchanged."
+      },
+      "after": {
+        "overall": {
+          "questions": 48,
+          "resolved": 48,
+          "abstained": 0,
+          "coverage": 1.0,
+          "exact_correct": 7,
+          "mae": 0.9017708333333333,
+          "mean_signed_error": 0.23739583333333333,
+          "within_0_001": 12,
+          "within_0_01": 13,
+          "within_0_1": 17
+        },
+        "by_family": {
+          "contract": {
+            "questions": 12,
+            "resolved": 12,
+            "abstained": 0,
+            "coverage": 1.0,
+            "exact_correct": 5,
+            "mae": 0.9914166666666665,
+            "mean_signed_error": 0.8457500000000001,
+            "within_0_001": 5,
+            "within_0_01": 5,
+            "within_0_1": 5
+          },
+          "pix": {
+            "questions": 12,
+            "resolved": 12,
+            "abstained": 0,
+            "coverage": 1.0,
+            "exact_correct": 0,
+            "mae": 0.7290833333333334,
+            "mean_signed_error": -0.18108333333333335,
+            "within_0_001": 0,
+            "within_0_01": 1,
+            "within_0_1": 5
+          },
+          "refund": {
+            "questions": 12,
+            "resolved": 12,
+            "abstained": 0,
+            "coverage": 1.0,
+            "exact_correct": 1,
+            "mae": 1.0525833333333334,
+            "mean_signed_error": 0.11891666666666663,
+            "within_0_001": 2,
+            "within_0_01": 2,
+            "within_0_1": 2
+          },
+          "vendor": {
+            "questions": 12,
+            "resolved": 12,
+            "abstained": 0,
+            "coverage": 1.0,
+            "exact_correct": 1,
+            "mae": 0.8339999999999997,
+            "mean_signed_error": 0.16600000000000006,
+            "within_0_001": 5,
+            "within_0_01": 5,
+            "within_0_1": 5
+          }
+        },
+        "note": "Descriptive numeric distance only; exact correctness remains unchanged."
+      }
+    },
+    "score_paired_retention": {
+      "worsened_question_ids": [],
+      "improved_question_ids": [],
+      "lost_resolution_question_ids": [],
+      "gained_resolution_question_ids": [],
+      "strict_retention_observed": true
+    }
+  }
+}

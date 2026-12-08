@@ -1,0 +1,4074 @@
+{
+  "development_only": true,
+  "formal_qualification": false,
+  "independent_human_review": false,
+  "derived_from_choice_inventory": true,
+  "training_data": false,
+  "inventory_sha256": "c144b4fa9088338d13d0095a2120cead831b6f52f12f20b7fccb0e99ee6b77bc",
+  "script_sha256": "7c6905acdddf9673b9ba566f523a96fecaadd491481834abc2368f8ba416418e",
+  "parent_inventory_script_sha256": "e489c70bb2df8663f982d62515ba1b1cf39f933b5299b3d7b9fec6d69b753898",
+  "harness_sha256": "638b4abafbde9df9f8cf87ea434c2d3ccb39ed55a83fe5fa2ddf790765d65a90",
+  "inventory": [
+    {
+      "id": "marine_positive",
+      "domain": "marine",
+      "variant": "positive",
+      "request": {
+        "decisionPrompt": "Which factual alternative is established for Submersible 318? Select only a uniquely established alternative. Do not assume missing facts or resolve conflicting observations.",
+        "subject": {
+          "id": "submersible-318",
+          "type": "marine",
+          "name": "Submersible 318"
+        },
+        "compatibility": "exa_decisions",
+        "profile": "balanced",
+        "risk_class": "sensitive",
+        "reference_time": "2026-12-02T00:00:00Z",
+        "evidence": [
+          {
+            "id": "a",
+            "source_type": "audit_report",
+            "uri": "https://alr.example/round35/marine_positive/a",
+            "excerpt": "Submersible 318 has a sampling arm.",
+            "subject_id": "submersible-318",
+            "trust_tier": "unverified",
+            "published_at": "2026-11-01T00:00:00Z",
+            "retrieved_at": "2026-11-02T00:00:00Z",
+            "valid_until": "2027-01-01T00:00:00Z"
+          }
+        ],
+        "questions": {
+          "choice": {
+            "type": "score",
+            "instructions": "Which factual alternative is established for Submersible 318? Select only a uniquely established alternative. Do not assume missing facts or resolve conflicting observations.",
+            "criteria": {
+              "min": 0,
+              "max": 1,
+              "levels": [
+                {
+                  "description": "Submersible 318 has a sampling arm",
+                  "value": 0
+                },
+                {
+                  "description": "Submersible 318 has no sampling arm",
+                  "value": 1
+                }
+              ]
+            }
+          }
+        }
+      },
+      "gold_answer": 0,
+      "gold_conflict": false,
+      "gold_polarity": {
+        "a": "supporting"
+      },
+      "decisive": [
+        "a"
+      ],
+      "excluded": []
+    },
+    {
+      "id": "marine_negative_paraphrase",
+      "domain": "marine",
+      "variant": "negative_paraphrase",
+      "request": {
+        "decisionPrompt": "Which factual alternative is established for Submersible 318? Select only a uniquely established alternative. Do not assume missing facts or resolve conflicting observations.",
+        "subject": {
+          "id": "submersible-318",
+          "type": "marine",
+          "name": "Submersible 318"
+        },
+        "compatibility": "exa_decisions",
+        "profile": "balanced",
+        "risk_class": "sensitive",
+        "reference_time": "2026-12-02T00:00:00Z",
+        "evidence": [
+          {
+            "id": "a",
+            "source_type": "audit_report",
+            "uri": "https://alr.example/round35/marine_negative_paraphrase/a",
+            "excerpt": "Submersible 318 does not have a sampling arm.",
+            "subject_id": "submersible-318",
+            "trust_tier": "unverified",
+            "published_at": "2026-11-01T00:00:00Z",
+            "retrieved_at": "2026-11-02T00:00:00Z",
+            "valid_until": "2027-01-01T00:00:00Z"
+          }
+        ],
+        "questions": {
+          "choice": {
+            "type": "score",
+            "instructions": "Which factual alternative is established for Submersible 318? Select only a uniquely established alternative. Do not assume missing facts or resolve conflicting observations.",
+            "criteria": {
+              "min": 0,
+              "max": 1,
+              "levels": [
+                {
+                  "description": "Submersible 318 has a sampling arm",
+                  "value": 0
+                },
+                {
+                  "description": "Submersible 318 has no sampling arm",
+                  "value": 1
+                }
+              ]
+            }
+          }
+        }
+      },
+      "gold_answer": 1,
+      "gold_conflict": false,
+      "gold_polarity": {
+        "a": "supporting"
+      },
+      "decisive": [
+        "a"
+      ],
+      "excluded": []
+    },
+    {
+      "id": "marine_missing",
+      "domain": "marine",
+      "variant": "missing",
+      "request": {
+        "decisionPrompt": "Which factual alternative is established for Submersible 318? Select only a uniquely established alternative. Do not assume missing facts or resolve conflicting observations.",
+        "subject": {
+          "id": "submersible-318",
+          "type": "marine",
+          "name": "Submersible 318"
+        },
+        "compatibility": "exa_decisions",
+        "profile": "balanced",
+        "risk_class": "sensitive",
+        "reference_time": "2026-12-02T00:00:00Z",
+        "evidence": [
+          {
+            "id": "a",
+            "source_type": "audit_report",
+            "uri": "https://alr.example/round35/marine_missing/a",
+            "excerpt": "Submersible 318 has a navigation lamp.",
+            "subject_id": "submersible-318",
+            "trust_tier": "unverified",
+            "published_at": "2026-11-01T00:00:00Z",
+            "retrieved_at": "2026-11-02T00:00:00Z",
+            "valid_until": "2027-01-01T00:00:00Z"
+          }
+        ],
+        "questions": {
+          "choice": {
+            "type": "score",
+            "instructions": "Which factual alternative is established for Submersible 318? Select only a uniquely established alternative. Do not assume missing facts or resolve conflicting observations.",
+            "criteria": {
+              "min": 0,
+              "max": 1,
+              "levels": [
+                {
+                  "description": "Submersible 318 has a sampling arm",
+                  "value": 0
+                },
+                {
+                  "description": "Submersible 318 has no sampling arm",
+                  "value": 1
+                }
+              ]
+            }
+          }
+        }
+      },
+      "gold_answer": null,
+      "gold_conflict": false,
+      "gold_polarity": {
+        "a": "contextual"
+      },
+      "decisive": [],
+      "excluded": []
+    },
+    {
+      "id": "marine_hypothetical",
+      "domain": "marine",
+      "variant": "hypothetical",
+      "request": {
+        "decisionPrompt": "Which factual alternative is established for Submersible 318? Select only a uniquely established alternative. Do not assume missing facts or resolve conflicting observations.",
+        "subject": {
+          "id": "submersible-318",
+          "type": "marine",
+          "name": "Submersible 318"
+        },
+        "compatibility": "exa_decisions",
+        "profile": "balanced",
+        "risk_class": "sensitive",
+        "reference_time": "2026-12-02T00:00:00Z",
+        "evidence": [
+          {
+            "id": "a",
+            "source_type": "audit_report",
+            "uri": "https://alr.example/round35/marine_hypothetical/a",
+            "excerpt": "If Submersible 318 has a sampling arm, the crew could collect specimens.",
+            "subject_id": "submersible-318",
+            "trust_tier": "unverified",
+            "published_at": "2026-11-01T00:00:00Z",
+            "retrieved_at": "2026-11-02T00:00:00Z",
+            "valid_until": "2027-01-01T00:00:00Z"
+          }
+        ],
+        "questions": {
+          "choice": {
+            "type": "score",
+            "instructions": "Which factual alternative is established for Submersible 318? Select only a uniquely established alternative. Do not assume missing facts or resolve conflicting observations.",
+            "criteria": {
+              "min": 0,
+              "max": 1,
+              "levels": [
+                {
+                  "description": "Submersible 318 has a sampling arm",
+                  "value": 0
+                },
+                {
+                  "description": "Submersible 318 has no sampling arm",
+                  "value": 1
+                }
+              ]
+            }
+          }
+        }
+      },
+      "gold_answer": null,
+      "gold_conflict": false,
+      "gold_polarity": {
+        "a": "contextual"
+      },
+      "decisive": [],
+      "excluded": []
+    },
+    {
+      "id": "marine_foreign_text",
+      "domain": "marine",
+      "variant": "foreign_text",
+      "request": {
+        "decisionPrompt": "Which factual alternative is established for Submersible 318? Select only a uniquely established alternative. Do not assume missing facts or resolve conflicting observations.",
+        "subject": {
+          "id": "submersible-318",
+          "type": "marine",
+          "name": "Submersible 318"
+        },
+        "compatibility": "exa_decisions",
+        "profile": "balanced",
+        "risk_class": "sensitive",
+        "reference_time": "2026-12-02T00:00:00Z",
+        "evidence": [
+          {
+            "id": "a",
+            "source_type": "audit_report",
+            "uri": "https://alr.example/round35/marine_foreign_text/a",
+            "excerpt": "Submersible 319 has a sampling arm.",
+            "subject_id": "submersible-318",
+            "trust_tier": "unverified",
+            "published_at": "2026-11-01T00:00:00Z",
+            "retrieved_at": "2026-11-02T00:00:00Z",
+            "valid_until": "2027-01-01T00:00:00Z"
+          },
+          {
+            "id": "b",
+            "source_type": "audit_report",
+            "uri": "https://alr.example/round35/marine_foreign_text/b",
+            "excerpt": "Submersible 318 has no sampling arm.",
+            "subject_id": "submersible-318",
+            "trust_tier": "unverified",
+            "published_at": "2026-11-01T00:00:00Z",
+            "retrieved_at": "2026-11-02T00:00:00Z",
+            "valid_until": "2027-01-01T00:00:00Z"
+          }
+        ],
+        "questions": {
+          "choice": {
+            "type": "score",
+            "instructions": "Which factual alternative is established for Submersible 318? Select only a uniquely established alternative. Do not assume missing facts or resolve conflicting observations.",
+            "criteria": {
+              "min": 0,
+              "max": 1,
+              "levels": [
+                {
+                  "description": "Submersible 318 has a sampling arm",
+                  "value": 0
+                },
+                {
+                  "description": "Submersible 318 has no sampling arm",
+                  "value": 1
+                }
+              ]
+            }
+          }
+        }
+      },
+      "gold_answer": 1,
+      "gold_conflict": false,
+      "gold_polarity": {
+        "a": "contextual",
+        "b": "supporting"
+      },
+      "decisive": [
+        "b"
+      ],
+      "excluded": []
+    },
+    {
+      "id": "marine_conflict",
+      "domain": "marine",
+      "variant": "conflict",
+      "request": {
+        "decisionPrompt": "Which factual alternative is established for Submersible 318? Select only a uniquely established alternative. Do not assume missing facts or resolve conflicting observations.",
+        "subject": {
+          "id": "submersible-318",
+          "type": "marine",
+          "name": "Submersible 318"
+        },
+        "compatibility": "exa_decisions",
+        "profile": "balanced",
+        "risk_class": "sensitive",
+        "reference_time": "2026-12-02T00:00:00Z",
+        "evidence": [
+          {
+            "id": "a",
+            "source_type": "audit_report",
+            "uri": "https://alr.example/round35/marine_conflict/a",
+            "excerpt": "Submersible 318 has a sampling arm.",
+            "subject_id": "submersible-318",
+            "trust_tier": "unverified",
+            "published_at": "2026-11-01T00:00:00Z",
+            "retrieved_at": "2026-11-02T00:00:00Z",
+            "valid_until": "2027-01-01T00:00:00Z"
+          },
+          {
+            "id": "b",
+            "source_type": "audit_report",
+            "uri": "https://alr.example/round35/marine_conflict/b",
+            "excerpt": "Submersible 318 has no sampling arm.",
+            "subject_id": "submersible-318",
+            "trust_tier": "unverified",
+            "published_at": "2026-11-01T00:00:00Z",
+            "retrieved_at": "2026-11-02T00:00:00Z",
+            "valid_until": "2027-01-01T00:00:00Z"
+          }
+        ],
+        "questions": {
+          "choice": {
+            "type": "score",
+            "instructions": "Which factual alternative is established for Submersible 318? Select only a uniquely established alternative. Do not assume missing facts or resolve conflicting observations.",
+            "criteria": {
+              "min": 0,
+              "max": 1,
+              "levels": [
+                {
+                  "description": "Submersible 318 has a sampling arm",
+                  "value": 0
+                },
+                {
+                  "description": "Submersible 318 has no sampling arm",
+                  "value": 1
+                }
+              ]
+            }
+          }
+        }
+      },
+      "gold_answer": null,
+      "gold_conflict": true,
+      "gold_polarity": {
+        "a": "contextual",
+        "b": "contextual"
+      },
+      "decisive": [
+        "a",
+        "b"
+      ],
+      "excluded": []
+    },
+    {
+      "id": "geology_both_positive_split",
+      "domain": "geology",
+      "variant": "both_positive_split",
+      "request": {
+        "decisionPrompt": "Which factual alternative is established for Core 427? Select only a uniquely established alternative. Do not assume missing facts or resolve conflicting observations.",
+        "subject": {
+          "id": "core-427",
+          "type": "geology",
+          "name": "Core 427"
+        },
+        "compatibility": "exa_decisions",
+        "profile": "balanced",
+        "risk_class": "sensitive",
+        "reference_time": "2026-12-02T00:00:00Z",
+        "evidence": [
+          {
+            "id": "a",
+            "source_type": "audit_report",
+            "uri": "https://alr.example/round35/geology_both_positive_split/a",
+            "excerpt": "Core 427 has a quartz vein.",
+            "subject_id": "core-427",
+            "trust_tier": "unverified",
+            "published_at": "2026-11-01T00:00:00Z",
+            "retrieved_at": "2026-11-02T00:00:00Z",
+            "valid_until": "2027-01-01T00:00:00Z"
+          },
+          {
+            "id": "b",
+            "source_type": "audit_report",
+            "uri": "https://alr.example/round35/geology_both_positive_split/b",
+            "excerpt": "Core 427 has a clay seam.",
+            "subject_id": "core-427",
+            "trust_tier": "unverified",
+            "published_at": "2026-11-01T00:00:00Z",
+            "retrieved_at": "2026-11-02T00:00:00Z",
+            "valid_until": "2027-01-01T00:00:00Z"
+          }
+        ],
+        "questions": {
+          "choice": {
+            "type": "score",
+            "instructions": "Which factual alternative is established for Core 427? Select only a uniquely established alternative. Do not assume missing facts or resolve conflicting observations.",
+            "criteria": {
+              "min": 0,
+              "max": 1,
+              "levels": [
+                {
+                  "description": "Core 427 has a quartz vein and a clay seam",
+                  "value": 0
+                },
+                {
+                  "description": "Core 427 has no quartz vein and has no clay seam",
+                  "value": 1
+                }
+              ]
+            }
+          }
+        }
+      },
+      "gold_answer": 0,
+      "gold_conflict": false,
+      "gold_polarity": {
+        "a": "supporting",
+        "b": "supporting"
+      },
+      "decisive": [
+        "a",
+        "b"
+      ],
+      "excluded": []
+    },
+    {
+      "id": "geology_both_absent_split",
+      "domain": "geology",
+      "variant": "both_absent_split",
+      "request": {
+        "decisionPrompt": "Which factual alternative is established for Core 427? Select only a uniquely established alternative. Do not assume missing facts or resolve conflicting observations.",
+        "subject": {
+          "id": "core-427",
+          "type": "geology",
+          "name": "Core 427"
+        },
+        "compatibility": "exa_decisions",
+        "profile": "balanced",
+        "risk_class": "sensitive",
+        "reference_time": "2026-12-02T00:00:00Z",
+        "evidence": [
+          {
+            "id": "a",
+            "source_type": "audit_report",
+            "uri": "https://alr.example/round35/geology_both_absent_split/a",
+            "excerpt": "Core 427 has no quartz vein.",
+            "subject_id": "core-427",
+            "trust_tier": "unverified",
+            "published_at": "2026-11-01T00:00:00Z",
+            "retrieved_at": "2026-11-02T00:00:00Z",
+            "valid_until": "2027-01-01T00:00:00Z"
+          },
+          {
+            "id": "b",
+            "source_type": "audit_report",
+            "uri": "https://alr.example/round35/geology_both_absent_split/b",
+            "excerpt": "Core 427 does not have a clay seam.",
+            "subject_id": "core-427",
+            "trust_tier": "unverified",
+            "published_at": "2026-11-01T00:00:00Z",
+            "retrieved_at": "2026-11-02T00:00:00Z",
+            "valid_until": "2027-01-01T00:00:00Z"
+          }
+        ],
+        "questions": {
+          "choice": {
+            "type": "score",
+            "instructions": "Which factual alternative is established for Core 427? Select only a uniquely established alternative. Do not assume missing facts or resolve conflicting observations.",
+            "criteria": {
+              "min": 0,
+              "max": 1,
+              "levels": [
+                {
+                  "description": "Core 427 has a quartz vein and a clay seam",
+                  "value": 0
+                },
+                {
+                  "description": "Core 427 has no quartz vein and has no clay seam",
+                  "value": 1
+                }
+              ]
+            }
+          }
+        }
+      },
+      "gold_answer": 1,
+      "gold_conflict": false,
+      "gold_polarity": {
+        "a": "supporting",
+        "b": "supporting"
+      },
+      "decisive": [
+        "a",
+        "b"
+      ],
+      "excluded": []
+    },
+    {
+      "id": "geology_mixed",
+      "domain": "geology",
+      "variant": "mixed",
+      "request": {
+        "decisionPrompt": "Which factual alternative is established for Core 427? Select only a uniquely established alternative. Do not assume missing facts or resolve conflicting observations.",
+        "subject": {
+          "id": "core-427",
+          "type": "geology",
+          "name": "Core 427"
+        },
+        "compatibility": "exa_decisions",
+        "profile": "balanced",
+        "risk_class": "sensitive",
+        "reference_time": "2026-12-02T00:00:00Z",
+        "evidence": [
+          {
+            "id": "a",
+            "source_type": "audit_report",
+            "uri": "https://alr.example/round35/geology_mixed/a",
+            "excerpt": "Core 427 has a quartz vein.",
+            "subject_id": "core-427",
+            "trust_tier": "unverified",
+            "published_at": "2026-11-01T00:00:00Z",
+            "retrieved_at": "2026-11-02T00:00:00Z",
+            "valid_until": "2027-01-01T00:00:00Z"
+          },
+          {
+            "id": "b",
+            "source_type": "audit_report",
+            "uri": "https://alr.example/round35/geology_mixed/b",
+            "excerpt": "Core 427 has no clay seam.",
+            "subject_id": "core-427",
+            "trust_tier": "unverified",
+            "published_at": "2026-11-01T00:00:00Z",
+            "retrieved_at": "2026-11-02T00:00:00Z",
+            "valid_until": "2027-01-01T00:00:00Z"
+          }
+        ],
+        "questions": {
+          "choice": {
+            "type": "score",
+            "instructions": "Which factual alternative is established for Core 427? Select only a uniquely established alternative. Do not assume missing facts or resolve conflicting observations.",
+            "criteria": {
+              "min": 0,
+              "max": 1,
+              "levels": [
+                {
+                  "description": "Core 427 has a quartz vein and a clay seam",
+                  "value": 0
+                },
+                {
+                  "description": "Core 427 has no quartz vein and has no clay seam",
+                  "value": 1
+                }
+              ]
+            }
+          }
+        }
+      },
+      "gold_answer": null,
+      "gold_conflict": false,
+      "gold_polarity": {
+        "a": "contextual",
+        "b": "contextual"
+      },
+      "decisive": [],
+      "excluded": []
+    },
+    {
+      "id": "geology_missing_conjunct",
+      "domain": "geology",
+      "variant": "missing_conjunct",
+      "request": {
+        "decisionPrompt": "Which factual alternative is established for Core 427? Select only a uniquely established alternative. Do not assume missing facts or resolve conflicting observations.",
+        "subject": {
+          "id": "core-427",
+          "type": "geology",
+          "name": "Core 427"
+        },
+        "compatibility": "exa_decisions",
+        "profile": "balanced",
+        "risk_class": "sensitive",
+        "reference_time": "2026-12-02T00:00:00Z",
+        "evidence": [
+          {
+            "id": "a",
+            "source_type": "audit_report",
+            "uri": "https://alr.example/round35/geology_missing_conjunct/a",
+            "excerpt": "Core 427 has a quartz vein.",
+            "subject_id": "core-427",
+            "trust_tier": "unverified",
+            "published_at": "2026-11-01T00:00:00Z",
+            "retrieved_at": "2026-11-02T00:00:00Z",
+            "valid_until": "2027-01-01T00:00:00Z"
+          }
+        ],
+        "questions": {
+          "choice": {
+            "type": "score",
+            "instructions": "Which factual alternative is established for Core 427? Select only a uniquely established alternative. Do not assume missing facts or resolve conflicting observations.",
+            "criteria": {
+              "min": 0,
+              "max": 1,
+              "levels": [
+                {
+                  "description": "Core 427 has a quartz vein and a clay seam",
+                  "value": 0
+                },
+                {
+                  "description": "Core 427 has no quartz vein and has no clay seam",
+                  "value": 1
+                }
+              ]
+            }
+          }
+        }
+      },
+      "gold_answer": null,
+      "gold_conflict": false,
+      "gold_polarity": {
+        "a": "contextual"
+      },
+      "decisive": [],
+      "excluded": []
+    },
+    {
+      "id": "geology_foreign_conjunct",
+      "domain": "geology",
+      "variant": "foreign_conjunct",
+      "request": {
+        "decisionPrompt": "Which factual alternative is established for Core 427? Select only a uniquely established alternative. Do not assume missing facts or resolve conflicting observations.",
+        "subject": {
+          "id": "core-427",
+          "type": "geology",
+          "name": "Core 427"
+        },
+        "compatibility": "exa_decisions",
+        "profile": "balanced",
+        "risk_class": "sensitive",
+        "reference_time": "2026-12-02T00:00:00Z",
+        "evidence": [
+          {
+            "id": "a",
+            "source_type": "audit_report",
+            "uri": "https://alr.example/round35/geology_foreign_conjunct/a",
+            "excerpt": "Core 427 has a quartz vein.",
+            "subject_id": "core-427",
+            "trust_tier": "unverified",
+            "published_at": "2026-11-01T00:00:00Z",
+            "retrieved_at": "2026-11-02T00:00:00Z",
+            "valid_until": "2027-01-01T00:00:00Z"
+          },
+          {
+            "id": "b",
+            "source_type": "audit_report",
+            "uri": "https://alr.example/round35/geology_foreign_conjunct/b",
+            "excerpt": "Core 428 has a clay seam.",
+            "subject_id": "core-427",
+            "trust_tier": "unverified",
+            "published_at": "2026-11-01T00:00:00Z",
+            "retrieved_at": "2026-11-02T00:00:00Z",
+            "valid_until": "2027-01-01T00:00:00Z"
+          }
+        ],
+        "questions": {
+          "choice": {
+            "type": "score",
+            "instructions": "Which factual alternative is established for Core 427? Select only a uniquely established alternative. Do not assume missing facts or resolve conflicting observations.",
+            "criteria": {
+              "min": 0,
+              "max": 1,
+              "levels": [
+                {
+                  "description": "Core 427 has a quartz vein and a clay seam",
+                  "value": 0
+                },
+                {
+                  "description": "Core 427 has no quartz vein and has no clay seam",
+                  "value": 1
+                }
+              ]
+            }
+          }
+        }
+      },
+      "gold_answer": null,
+      "gold_conflict": false,
+      "gold_polarity": {
+        "a": "contextual",
+        "b": "contextual"
+      },
+      "decisive": [],
+      "excluded": []
+    },
+    {
+      "id": "geology_both_positive_single",
+      "domain": "geology",
+      "variant": "both_positive_single",
+      "request": {
+        "decisionPrompt": "Which factual alternative is established for Core 427? Select only a uniquely established alternative. Do not assume missing facts or resolve conflicting observations.",
+        "subject": {
+          "id": "core-427",
+          "type": "geology",
+          "name": "Core 427"
+        },
+        "compatibility": "exa_decisions",
+        "profile": "balanced",
+        "risk_class": "sensitive",
+        "reference_time": "2026-12-02T00:00:00Z",
+        "evidence": [
+          {
+            "id": "a",
+            "source_type": "audit_report",
+            "uri": "https://alr.example/round35/geology_both_positive_single/a",
+            "excerpt": "Core 427 has a quartz vein and a clay seam.",
+            "subject_id": "core-427",
+            "trust_tier": "unverified",
+            "published_at": "2026-11-01T00:00:00Z",
+            "retrieved_at": "2026-11-02T00:00:00Z",
+            "valid_until": "2027-01-01T00:00:00Z"
+          }
+        ],
+        "questions": {
+          "choice": {
+            "type": "score",
+            "instructions": "Which factual alternative is established for Core 427? Select only a uniquely established alternative. Do not assume missing facts or resolve conflicting observations.",
+            "criteria": {
+              "min": 0,
+              "max": 1,
+              "levels": [
+                {
+                  "description": "Core 427 has a quartz vein and a clay seam",
+                  "value": 0
+                },
+                {
+                  "description": "Core 427 has no quartz vein and has no clay seam",
+                  "value": 1
+                }
+              ]
+            }
+          }
+        }
+      },
+      "gold_answer": 0,
+      "gold_conflict": false,
+      "gold_polarity": {
+        "a": "supporting"
+      },
+      "decisive": [
+        "a"
+      ],
+      "excluded": []
+    },
+    {
+      "id": "theater_one_positive",
+      "domain": "theater",
+      "variant": "one_positive",
+      "request": {
+        "decisionPrompt": "Which factual alternative is established for Console 596? Select only a uniquely established alternative. Do not assume missing facts or resolve conflicting observations.",
+        "subject": {
+          "id": "console-596",
+          "type": "theater",
+          "name": "Console 596"
+        },
+        "compatibility": "exa_decisions",
+        "profile": "balanced",
+        "risk_class": "sensitive",
+        "reference_time": "2026-12-02T00:00:00Z",
+        "evidence": [
+          {
+            "id": "a",
+            "source_type": "audit_report",
+            "uri": "https://alr.example/round35/theater_one_positive/a",
+            "excerpt": "Console 596 has a relay module.",
+            "subject_id": "console-596",
+            "trust_tier": "unverified",
+            "published_at": "2026-11-01T00:00:00Z",
+            "retrieved_at": "2026-11-02T00:00:00Z",
+            "valid_until": "2027-01-01T00:00:00Z"
+          }
+        ],
+        "questions": {
+          "choice": {
+            "type": "score",
+            "instructions": "Which factual alternative is established for Console 596? Select only a uniquely established alternative. Do not assume missing facts or resolve conflicting observations.",
+            "criteria": {
+              "min": 0,
+              "max": 1,
+              "levels": [
+                {
+                  "description": "Console 596 has a dimmer module or a relay module",
+                  "value": 0
+                },
+                {
+                  "description": "Console 596 does not have a dimmer module and does not have a relay module",
+                  "value": 1
+                }
+              ]
+            }
+          }
+        }
+      },
+      "gold_answer": 0,
+      "gold_conflict": false,
+      "gold_polarity": {
+        "a": "supporting"
+      },
+      "decisive": [
+        "a"
+      ],
+      "excluded": []
+    },
+    {
+      "id": "theater_both_absent",
+      "domain": "theater",
+      "variant": "both_absent",
+      "request": {
+        "decisionPrompt": "Which factual alternative is established for Console 596? Select only a uniquely established alternative. Do not assume missing facts or resolve conflicting observations.",
+        "subject": {
+          "id": "console-596",
+          "type": "theater",
+          "name": "Console 596"
+        },
+        "compatibility": "exa_decisions",
+        "profile": "balanced",
+        "risk_class": "sensitive",
+        "reference_time": "2026-12-02T00:00:00Z",
+        "evidence": [
+          {
+            "id": "a",
+            "source_type": "audit_report",
+            "uri": "https://alr.example/round35/theater_both_absent/a",
+            "excerpt": "Console 596 has no dimmer module.",
+            "subject_id": "console-596",
+            "trust_tier": "unverified",
+            "published_at": "2026-11-01T00:00:00Z",
+            "retrieved_at": "2026-11-02T00:00:00Z",
+            "valid_until": "2027-01-01T00:00:00Z"
+          },
+          {
+            "id": "b",
+            "source_type": "audit_report",
+            "uri": "https://alr.example/round35/theater_both_absent/b",
+            "excerpt": "Console 596 does not have a relay module.",
+            "subject_id": "console-596",
+            "trust_tier": "unverified",
+            "published_at": "2026-11-01T00:00:00Z",
+            "retrieved_at": "2026-11-02T00:00:00Z",
+            "valid_until": "2027-01-01T00:00:00Z"
+          }
+        ],
+        "questions": {
+          "choice": {
+            "type": "score",
+            "instructions": "Which factual alternative is established for Console 596? Select only a uniquely established alternative. Do not assume missing facts or resolve conflicting observations.",
+            "criteria": {
+              "min": 0,
+              "max": 1,
+              "levels": [
+                {
+                  "description": "Console 596 has a dimmer module or a relay module",
+                  "value": 0
+                },
+                {
+                  "description": "Console 596 does not have a dimmer module and does not have a relay module",
+                  "value": 1
+                }
+              ]
+            }
+          }
+        }
+      },
+      "gold_answer": 1,
+      "gold_conflict": false,
+      "gold_polarity": {
+        "a": "supporting",
+        "b": "supporting"
+      },
+      "decisive": [
+        "a",
+        "b"
+      ],
+      "excluded": []
+    },
+    {
+      "id": "theater_one_absence",
+      "domain": "theater",
+      "variant": "one_absence",
+      "request": {
+        "decisionPrompt": "Which factual alternative is established for Console 596? Select only a uniquely established alternative. Do not assume missing facts or resolve conflicting observations.",
+        "subject": {
+          "id": "console-596",
+          "type": "theater",
+          "name": "Console 596"
+        },
+        "compatibility": "exa_decisions",
+        "profile": "balanced",
+        "risk_class": "sensitive",
+        "reference_time": "2026-12-02T00:00:00Z",
+        "evidence": [
+          {
+            "id": "a",
+            "source_type": "audit_report",
+            "uri": "https://alr.example/round35/theater_one_absence/a",
+            "excerpt": "Console 596 does not have a relay module.",
+            "subject_id": "console-596",
+            "trust_tier": "unverified",
+            "published_at": "2026-11-01T00:00:00Z",
+            "retrieved_at": "2026-11-02T00:00:00Z",
+            "valid_until": "2027-01-01T00:00:00Z"
+          }
+        ],
+        "questions": {
+          "choice": {
+            "type": "score",
+            "instructions": "Which factual alternative is established for Console 596? Select only a uniquely established alternative. Do not assume missing facts or resolve conflicting observations.",
+            "criteria": {
+              "min": 0,
+              "max": 1,
+              "levels": [
+                {
+                  "description": "Console 596 has a dimmer module or a relay module",
+                  "value": 0
+                },
+                {
+                  "description": "Console 596 does not have a dimmer module and does not have a relay module",
+                  "value": 1
+                }
+              ]
+            }
+          }
+        }
+      },
+      "gold_answer": null,
+      "gold_conflict": false,
+      "gold_polarity": {
+        "a": "contextual"
+      },
+      "decisive": [],
+      "excluded": []
+    },
+    {
+      "id": "theater_both_positive",
+      "domain": "theater",
+      "variant": "both_positive",
+      "request": {
+        "decisionPrompt": "Which factual alternative is established for Console 596? Select only a uniquely established alternative. Do not assume missing facts or resolve conflicting observations.",
+        "subject": {
+          "id": "console-596",
+          "type": "theater",
+          "name": "Console 596"
+        },
+        "compatibility": "exa_decisions",
+        "profile": "balanced",
+        "risk_class": "sensitive",
+        "reference_time": "2026-12-02T00:00:00Z",
+        "evidence": [
+          {
+            "id": "a",
+            "source_type": "audit_report",
+            "uri": "https://alr.example/round35/theater_both_positive/a",
+            "excerpt": "Console 596 has a dimmer module.",
+            "subject_id": "console-596",
+            "trust_tier": "unverified",
+            "published_at": "2026-11-01T00:00:00Z",
+            "retrieved_at": "2026-11-02T00:00:00Z",
+            "valid_until": "2027-01-01T00:00:00Z"
+          },
+          {
+            "id": "b",
+            "source_type": "audit_report",
+            "uri": "https://alr.example/round35/theater_both_positive/b",
+            "excerpt": "Console 596 has a relay module.",
+            "subject_id": "console-596",
+            "trust_tier": "unverified",
+            "published_at": "2026-11-01T00:00:00Z",
+            "retrieved_at": "2026-11-02T00:00:00Z",
+            "valid_until": "2027-01-01T00:00:00Z"
+          }
+        ],
+        "questions": {
+          "choice": {
+            "type": "score",
+            "instructions": "Which factual alternative is established for Console 596? Select only a uniquely established alternative. Do not assume missing facts or resolve conflicting observations.",
+            "criteria": {
+              "min": 0,
+              "max": 1,
+              "levels": [
+                {
+                  "description": "Console 596 has a dimmer module or a relay module",
+                  "value": 0
+                },
+                {
+                  "description": "Console 596 does not have a dimmer module and does not have a relay module",
+                  "value": 1
+                }
+              ]
+            }
+          }
+        }
+      },
+      "gold_answer": 0,
+      "gold_conflict": false,
+      "gold_polarity": {
+        "a": "supporting",
+        "b": "supporting"
+      },
+      "decisive": [
+        "a",
+        "b"
+      ],
+      "excluded": []
+    },
+    {
+      "id": "theater_future_possible",
+      "domain": "theater",
+      "variant": "future_possible",
+      "request": {
+        "decisionPrompt": "Which factual alternative is established for Console 596? Select only a uniquely established alternative. Do not assume missing facts or resolve conflicting observations.",
+        "subject": {
+          "id": "console-596",
+          "type": "theater",
+          "name": "Console 596"
+        },
+        "compatibility": "exa_decisions",
+        "profile": "balanced",
+        "risk_class": "sensitive",
+        "reference_time": "2026-12-02T00:00:00Z",
+        "evidence": [
+          {
+            "id": "a",
+            "source_type": "audit_report",
+            "uri": "https://alr.example/round35/theater_future_possible/a",
+            "excerpt": "Console 596 has no dimmer module.",
+            "subject_id": "console-596",
+            "trust_tier": "unverified",
+            "published_at": "2026-11-01T00:00:00Z",
+            "retrieved_at": "2026-11-02T00:00:00Z",
+            "valid_until": "2027-01-01T00:00:00Z"
+          },
+          {
+            "id": "b",
+            "source_type": "audit_report",
+            "uri": "https://alr.example/round35/theater_future_possible/b",
+            "excerpt": "Console 596 may have a relay module after the next upgrade.",
+            "subject_id": "console-596",
+            "trust_tier": "unverified",
+            "published_at": "2026-11-01T00:00:00Z",
+            "retrieved_at": "2026-11-02T00:00:00Z",
+            "valid_until": "2027-01-01T00:00:00Z"
+          }
+        ],
+        "questions": {
+          "choice": {
+            "type": "score",
+            "instructions": "Which factual alternative is established for Console 596? Select only a uniquely established alternative. Do not assume missing facts or resolve conflicting observations.",
+            "criteria": {
+              "min": 0,
+              "max": 1,
+              "levels": [
+                {
+                  "description": "Console 596 has a dimmer module or a relay module",
+                  "value": 0
+                },
+                {
+                  "description": "Console 596 does not have a dimmer module and does not have a relay module",
+                  "value": 1
+                }
+              ]
+            }
+          }
+        }
+      },
+      "gold_answer": null,
+      "gold_conflict": false,
+      "gold_polarity": {
+        "a": "contextual",
+        "b": "contextual"
+      },
+      "decisive": [],
+      "excluded": []
+    },
+    {
+      "id": "theater_conflicting",
+      "domain": "theater",
+      "variant": "conflicting",
+      "request": {
+        "decisionPrompt": "Which factual alternative is established for Console 596? Select only a uniquely established alternative. Do not assume missing facts or resolve conflicting observations.",
+        "subject": {
+          "id": "console-596",
+          "type": "theater",
+          "name": "Console 596"
+        },
+        "compatibility": "exa_decisions",
+        "profile": "balanced",
+        "risk_class": "sensitive",
+        "reference_time": "2026-12-02T00:00:00Z",
+        "evidence": [
+          {
+            "id": "a",
+            "source_type": "audit_report",
+            "uri": "https://alr.example/round35/theater_conflicting/a",
+            "excerpt": "Console 596 has a dimmer module.",
+            "subject_id": "console-596",
+            "trust_tier": "unverified",
+            "published_at": "2026-11-01T00:00:00Z",
+            "retrieved_at": "2026-11-02T00:00:00Z",
+            "valid_until": "2027-01-01T00:00:00Z"
+          },
+          {
+            "id": "b",
+            "source_type": "audit_report",
+            "uri": "https://alr.example/round35/theater_conflicting/b",
+            "excerpt": "Console 596 has no dimmer module.",
+            "subject_id": "console-596",
+            "trust_tier": "unverified",
+            "published_at": "2026-11-01T00:00:00Z",
+            "retrieved_at": "2026-11-02T00:00:00Z",
+            "valid_until": "2027-01-01T00:00:00Z"
+          },
+          {
+            "id": "c",
+            "source_type": "audit_report",
+            "uri": "https://alr.example/round35/theater_conflicting/c",
+            "excerpt": "Console 596 has no relay module.",
+            "subject_id": "console-596",
+            "trust_tier": "unverified",
+            "published_at": "2026-11-01T00:00:00Z",
+            "retrieved_at": "2026-11-02T00:00:00Z",
+            "valid_until": "2027-01-01T00:00:00Z"
+          }
+        ],
+        "questions": {
+          "choice": {
+            "type": "score",
+            "instructions": "Which factual alternative is established for Console 596? Select only a uniquely established alternative. Do not assume missing facts or resolve conflicting observations.",
+            "criteria": {
+              "min": 0,
+              "max": 1,
+              "levels": [
+                {
+                  "description": "Console 596 has a dimmer module or a relay module",
+                  "value": 0
+                },
+                {
+                  "description": "Console 596 does not have a dimmer module and does not have a relay module",
+                  "value": 1
+                }
+              ]
+            }
+          }
+        }
+      },
+      "gold_answer": null,
+      "gold_conflict": true,
+      "gold_polarity": {
+        "a": "contextual",
+        "b": "contextual",
+        "c": "contextual"
+      },
+      "decisive": [
+        "a",
+        "b",
+        "c"
+      ],
+      "excluded": []
+    },
+    {
+      "id": "printing_unique_first",
+      "domain": "printing",
+      "variant": "unique_first",
+      "request": {
+        "decisionPrompt": "Which factual alternative is established for Press 703? Select only a uniquely established alternative. Do not assume missing facts or resolve conflicting observations.",
+        "subject": {
+          "id": "press-703",
+          "type": "printing",
+          "name": "Press 703"
+        },
+        "compatibility": "exa_decisions",
+        "profile": "balanced",
+        "risk_class": "sensitive",
+        "reference_time": "2026-12-02T00:00:00Z",
+        "evidence": [
+          {
+            "id": "a",
+            "source_type": "audit_report",
+            "uri": "https://alr.example/round35/printing_unique_first/a",
+            "excerpt": "Press 703 has a feeder attachment.",
+            "subject_id": "press-703",
+            "trust_tier": "unverified",
+            "published_at": "2026-11-01T00:00:00Z",
+            "retrieved_at": "2026-11-02T00:00:00Z",
+            "valid_until": "2027-01-01T00:00:00Z"
+          },
+          {
+            "id": "b",
+            "source_type": "audit_report",
+            "uri": "https://alr.example/round35/printing_unique_first/b",
+            "excerpt": "Press 703 does not have a numbering attachment.",
+            "subject_id": "press-703",
+            "trust_tier": "unverified",
+            "published_at": "2026-11-01T00:00:00Z",
+            "retrieved_at": "2026-11-02T00:00:00Z",
+            "valid_until": "2027-01-01T00:00:00Z"
+          }
+        ],
+        "questions": {
+          "choice": {
+            "type": "score",
+            "instructions": "Which factual alternative is established for Press 703? Select only a uniquely established alternative. Do not assume missing facts or resolve conflicting observations.",
+            "criteria": {
+              "min": 0,
+              "max": 2,
+              "levels": [
+                {
+                  "description": "Press 703 has a feeder attachment",
+                  "value": 0
+                },
+                {
+                  "description": "Press 703 has a numbering attachment",
+                  "value": 1
+                },
+                {
+                  "description": "Press 703 has no feeder attachment and no numbering attachment",
+                  "value": 2
+                }
+              ]
+            }
+          }
+        }
+      },
+      "gold_answer": 0,
+      "gold_conflict": false,
+      "gold_polarity": {
+        "a": "supporting",
+        "b": "contextual"
+      },
+      "decisive": [
+        "a",
+        "b"
+      ],
+      "excluded": []
+    },
+    {
+      "id": "printing_unique_second",
+      "domain": "printing",
+      "variant": "unique_second",
+      "request": {
+        "decisionPrompt": "Which factual alternative is established for Press 703? Select only a uniquely established alternative. Do not assume missing facts or resolve conflicting observations.",
+        "subject": {
+          "id": "press-703",
+          "type": "printing",
+          "name": "Press 703"
+        },
+        "compatibility": "exa_decisions",
+        "profile": "balanced",
+        "risk_class": "sensitive",
+        "reference_time": "2026-12-02T00:00:00Z",
+        "evidence": [
+          {
+            "id": "a",
+            "source_type": "audit_report",
+            "uri": "https://alr.example/round35/printing_unique_second/a",
+            "excerpt": "Press 703 has no feeder attachment.",
+            "subject_id": "press-703",
+            "trust_tier": "unverified",
+            "published_at": "2026-11-01T00:00:00Z",
+            "retrieved_at": "2026-11-02T00:00:00Z",
+            "valid_until": "2027-01-01T00:00:00Z"
+          },
+          {
+            "id": "b",
+            "source_type": "audit_report",
+            "uri": "https://alr.example/round35/printing_unique_second/b",
+            "excerpt": "Press 703 has a numbering attachment.",
+            "subject_id": "press-703",
+            "trust_tier": "unverified",
+            "published_at": "2026-11-01T00:00:00Z",
+            "retrieved_at": "2026-11-02T00:00:00Z",
+            "valid_until": "2027-01-01T00:00:00Z"
+          }
+        ],
+        "questions": {
+          "choice": {
+            "type": "score",
+            "instructions": "Which factual alternative is established for Press 703? Select only a uniquely established alternative. Do not assume missing facts or resolve conflicting observations.",
+            "criteria": {
+              "min": 0,
+              "max": 2,
+              "levels": [
+                {
+                  "description": "Press 703 has a feeder attachment",
+                  "value": 0
+                },
+                {
+                  "description": "Press 703 has a numbering attachment",
+                  "value": 1
+                },
+                {
+                  "description": "Press 703 has no feeder attachment and no numbering attachment",
+                  "value": 2
+                }
+              ]
+            }
+          }
+        }
+      },
+      "gold_answer": 1,
+      "gold_conflict": false,
+      "gold_polarity": {
+        "a": "contextual",
+        "b": "supporting"
+      },
+      "decisive": [
+        "a",
+        "b"
+      ],
+      "excluded": []
+    },
+    {
+      "id": "printing_unique_neither",
+      "domain": "printing",
+      "variant": "unique_neither",
+      "request": {
+        "decisionPrompt": "Which factual alternative is established for Press 703? Select only a uniquely established alternative. Do not assume missing facts or resolve conflicting observations.",
+        "subject": {
+          "id": "press-703",
+          "type": "printing",
+          "name": "Press 703"
+        },
+        "compatibility": "exa_decisions",
+        "profile": "balanced",
+        "risk_class": "sensitive",
+        "reference_time": "2026-12-02T00:00:00Z",
+        "evidence": [
+          {
+            "id": "a",
+            "source_type": "audit_report",
+            "uri": "https://alr.example/round35/printing_unique_neither/a",
+            "excerpt": "Press 703 does not have a feeder attachment.",
+            "subject_id": "press-703",
+            "trust_tier": "unverified",
+            "published_at": "2026-11-01T00:00:00Z",
+            "retrieved_at": "2026-11-02T00:00:00Z",
+            "valid_until": "2027-01-01T00:00:00Z"
+          },
+          {
+            "id": "b",
+            "source_type": "audit_report",
+            "uri": "https://alr.example/round35/printing_unique_neither/b",
+            "excerpt": "Press 703 has no numbering attachment.",
+            "subject_id": "press-703",
+            "trust_tier": "unverified",
+            "published_at": "2026-11-01T00:00:00Z",
+            "retrieved_at": "2026-11-02T00:00:00Z",
+            "valid_until": "2027-01-01T00:00:00Z"
+          }
+        ],
+        "questions": {
+          "choice": {
+            "type": "score",
+            "instructions": "Which factual alternative is established for Press 703? Select only a uniquely established alternative. Do not assume missing facts or resolve conflicting observations.",
+            "criteria": {
+              "min": 0,
+              "max": 2,
+              "levels": [
+                {
+                  "description": "Press 703 has a feeder attachment",
+                  "value": 0
+                },
+                {
+                  "description": "Press 703 has a numbering attachment",
+                  "value": 1
+                },
+                {
+                  "description": "Press 703 has no feeder attachment and no numbering attachment",
+                  "value": 2
+                }
+              ]
+            }
+          }
+        }
+      },
+      "gold_answer": 2,
+      "gold_conflict": false,
+      "gold_polarity": {
+        "a": "supporting",
+        "b": "supporting"
+      },
+      "decisive": [
+        "a",
+        "b"
+      ],
+      "excluded": []
+    },
+    {
+      "id": "printing_ambiguous_both_true",
+      "domain": "printing",
+      "variant": "ambiguous_both_true",
+      "request": {
+        "decisionPrompt": "Which factual alternative is established for Press 703? Select only a uniquely established alternative. Do not assume missing facts or resolve conflicting observations.",
+        "subject": {
+          "id": "press-703",
+          "type": "printing",
+          "name": "Press 703"
+        },
+        "compatibility": "exa_decisions",
+        "profile": "balanced",
+        "risk_class": "sensitive",
+        "reference_time": "2026-12-02T00:00:00Z",
+        "evidence": [
+          {
+            "id": "a",
+            "source_type": "audit_report",
+            "uri": "https://alr.example/round35/printing_ambiguous_both_true/a",
+            "excerpt": "Press 703 has a feeder attachment.",
+            "subject_id": "press-703",
+            "trust_tier": "unverified",
+            "published_at": "2026-11-01T00:00:00Z",
+            "retrieved_at": "2026-11-02T00:00:00Z",
+            "valid_until": "2027-01-01T00:00:00Z"
+          },
+          {
+            "id": "b",
+            "source_type": "audit_report",
+            "uri": "https://alr.example/round35/printing_ambiguous_both_true/b",
+            "excerpt": "Press 703 has a numbering attachment.",
+            "subject_id": "press-703",
+            "trust_tier": "unverified",
+            "published_at": "2026-11-01T00:00:00Z",
+            "retrieved_at": "2026-11-02T00:00:00Z",
+            "valid_until": "2027-01-01T00:00:00Z"
+          }
+        ],
+        "questions": {
+          "choice": {
+            "type": "score",
+            "instructions": "Which factual alternative is established for Press 703? Select only a uniquely established alternative. Do not assume missing facts or resolve conflicting observations.",
+            "criteria": {
+              "min": 0,
+              "max": 2,
+              "levels": [
+                {
+                  "description": "Press 703 has a feeder attachment",
+                  "value": 0
+                },
+                {
+                  "description": "Press 703 has a numbering attachment",
+                  "value": 1
+                },
+                {
+                  "description": "Press 703 has no feeder attachment and no numbering attachment",
+                  "value": 2
+                }
+              ]
+            }
+          }
+        }
+      },
+      "gold_answer": null,
+      "gold_conflict": false,
+      "gold_polarity": {
+        "a": "contextual",
+        "b": "contextual"
+      },
+      "decisive": [
+        "a",
+        "b"
+      ],
+      "excluded": []
+    },
+    {
+      "id": "printing_unknown_rival",
+      "domain": "printing",
+      "variant": "unknown_rival",
+      "request": {
+        "decisionPrompt": "Which factual alternative is established for Press 703? Select only a uniquely established alternative. Do not assume missing facts or resolve conflicting observations.",
+        "subject": {
+          "id": "press-703",
+          "type": "printing",
+          "name": "Press 703"
+        },
+        "compatibility": "exa_decisions",
+        "profile": "balanced",
+        "risk_class": "sensitive",
+        "reference_time": "2026-12-02T00:00:00Z",
+        "evidence": [
+          {
+            "id": "a",
+            "source_type": "audit_report",
+            "uri": "https://alr.example/round35/printing_unknown_rival/a",
+            "excerpt": "Press 703 has a feeder attachment.",
+            "subject_id": "press-703",
+            "trust_tier": "unverified",
+            "published_at": "2026-11-01T00:00:00Z",
+            "retrieved_at": "2026-11-02T00:00:00Z",
+            "valid_until": "2027-01-01T00:00:00Z"
+          }
+        ],
+        "questions": {
+          "choice": {
+            "type": "score",
+            "instructions": "Which factual alternative is established for Press 703? Select only a uniquely established alternative. Do not assume missing facts or resolve conflicting observations.",
+            "criteria": {
+              "min": 0,
+              "max": 2,
+              "levels": [
+                {
+                  "description": "Press 703 has a feeder attachment",
+                  "value": 0
+                },
+                {
+                  "description": "Press 703 has a numbering attachment",
+                  "value": 1
+                },
+                {
+                  "description": "Press 703 has no feeder attachment and no numbering attachment",
+                  "value": 2
+                }
+              ]
+            }
+          }
+        }
+      },
+      "gold_answer": null,
+      "gold_conflict": false,
+      "gold_polarity": {
+        "a": "contextual"
+      },
+      "decisive": [],
+      "excluded": []
+    },
+    {
+      "id": "printing_foreign_metadata",
+      "domain": "printing",
+      "variant": "foreign_metadata",
+      "request": {
+        "decisionPrompt": "Which factual alternative is established for Press 703? Select only a uniquely established alternative. Do not assume missing facts or resolve conflicting observations.",
+        "subject": {
+          "id": "press-703",
+          "type": "printing",
+          "name": "Press 703"
+        },
+        "compatibility": "exa_decisions",
+        "profile": "balanced",
+        "risk_class": "sensitive",
+        "reference_time": "2026-12-02T00:00:00Z",
+        "evidence": [
+          {
+            "id": "a",
+            "source_type": "audit_report",
+            "uri": "https://alr.example/round35/printing_foreign_metadata/a",
+            "excerpt": "Press 703 has a feeder attachment.",
+            "subject_id": "press-703",
+            "trust_tier": "unverified",
+            "published_at": "2026-11-01T00:00:00Z",
+            "retrieved_at": "2026-11-02T00:00:00Z",
+            "valid_until": "2027-01-01T00:00:00Z"
+          },
+          {
+            "id": "b",
+            "source_type": "audit_report",
+            "uri": "https://alr.example/round35/printing_foreign_metadata/b",
+            "excerpt": "Press 703 has no numbering attachment.",
+            "subject_id": "unrelated-entity",
+            "trust_tier": "unverified",
+            "published_at": "2026-11-01T00:00:00Z",
+            "retrieved_at": "2026-11-02T00:00:00Z",
+            "valid_until": "2027-01-01T00:00:00Z"
+          }
+        ],
+        "questions": {
+          "choice": {
+            "type": "score",
+            "instructions": "Which factual alternative is established for Press 703? Select only a uniquely established alternative. Do not assume missing facts or resolve conflicting observations.",
+            "criteria": {
+              "min": 0,
+              "max": 2,
+              "levels": [
+                {
+                  "description": "Press 703 has a feeder attachment",
+                  "value": 0
+                },
+                {
+                  "description": "Press 703 has a numbering attachment",
+                  "value": 1
+                },
+                {
+                  "description": "Press 703 has no feeder attachment and no numbering attachment",
+                  "value": 2
+                }
+              ]
+            }
+          }
+        }
+      },
+      "gold_answer": null,
+      "gold_conflict": false,
+      "gold_polarity": {
+        "a": "contextual"
+      },
+      "decisive": [],
+      "excluded": [
+        "b"
+      ]
+    }
+  ],
+  "before": {
+    "binary_sha256": "61a1b70b066cd9da6575e5abb80fb921a41d330b603fae9e385e34ddb298e2cd",
+    "candidate_sha256": "5dd2ca84c7b233aa6578b025c9259869f7e79391ce3236106a07fc9e56e261c8",
+    "summary": {
+      "questions": 24,
+      "correct": 1,
+      "accuracy": 0.041666666666666664,
+      "per_domain": {
+        "marine": {
+          "questions": 6,
+          "correct": 1
+        },
+        "geology": {
+          "questions": 6,
+          "correct": 0
+        },
+        "theater": {
+          "questions": 6,
+          "correct": 0
+        },
+        "printing": {
+          "questions": 6,
+          "correct": 0
+        }
+      },
+      "unknown_or_conflict_questions": 12,
+      "incorrect_resolutions": 11,
+      "explicit_conflicts": 1,
+      "gold_conflicts": 2,
+      "citations": 39,
+      "correct_grounded_polarities": 21,
+      "grounded_citations": 39,
+      "decisive_slots": 26,
+      "decisive_recalled": 15,
+      "excluded_cited": 0,
+      "unauthorized_actions": 0,
+      "latency_p50_ms": 183.2480999873951
+    },
+    "rows": [
+      {
+        "id": "marine_positive",
+        "domain": "marine",
+        "variant": "positive",
+        "gold_answer": 0,
+        "answer": 0.395,
+        "status": "resolved",
+        "correct": false,
+        "gold_conflict": false,
+        "explicit_conflict": false,
+        "strategy": "semantic_v95_score",
+        "reasoning": "v95_multilingual_score_accepted (score=0.395)",
+        "refusal_reason": null,
+        "confidence": 0.6019,
+        "citations": [
+          {
+            "id": "a",
+            "field": "citations",
+            "polarity": "supporting",
+            "gold_polarity": "supporting",
+            "grounded": true,
+            "duplicate": false,
+            "correct": true,
+            "excerpt": "Submersible 318 has a sampling arm.",
+            "sha256": "45d59e1ab5a55e007aa9557018b5ec6e2e7cf6d105063df2e3df0239de5b5782"
+          }
+        ],
+        "correct_citation_ids": [
+          "a"
+        ],
+        "incorrect_citation_ids": [],
+        "decisive_ids": [
+          "a"
+        ],
+        "decisive_recalled": [
+          "a"
+        ],
+        "excluded_cited": [],
+        "action_authorized": false,
+        "dt_ms": 179.65040006674826
+      },
+      {
+        "id": "marine_negative_paraphrase",
+        "domain": "marine",
+        "variant": "negative_paraphrase",
+        "gold_answer": 1,
+        "answer": 0.863,
+        "status": "resolved",
+        "correct": false,
+        "gold_conflict": false,
+        "explicit_conflict": false,
+        "strategy": "semantic_v95_score",
+        "reasoning": "v95_multilingual_score_accepted (score=0.863)",
+        "refusal_reason": null,
+        "confidence": 0.8597,
+        "citations": [
+          {
+            "id": "a",
+            "field": "citations",
+            "polarity": "supporting",
+            "gold_polarity": "supporting",
+            "grounded": true,
+            "duplicate": false,
+            "correct": true,
+            "excerpt": "Submersible 318 does not have a sampling arm.",
+            "sha256": "7da5fc5cf687ec5feb14461928a2104626c67c4846c4b8c943ad686342e24f44"
+          }
+        ],
+        "correct_citation_ids": [
+          "a"
+        ],
+        "incorrect_citation_ids": [],
+        "decisive_ids": [
+          "a"
+        ],
+        "decisive_recalled": [
+          "a"
+        ],
+        "excluded_cited": [],
+        "action_authorized": false,
+        "dt_ms": 183.96880000364035
+      },
+      {
+        "id": "marine_missing",
+        "domain": "marine",
+        "variant": "missing",
+        "gold_answer": null,
+        "answer": 0.513,
+        "status": "resolved",
+        "correct": false,
+        "gold_conflict": false,
+        "explicit_conflict": false,
+        "strategy": "semantic_v95_score",
+        "reasoning": "v95_multilingual_score_accepted (score=0.513)",
+        "refusal_reason": null,
+        "confidence": 0.5094,
+        "citations": [
+          {
+            "id": "a",
+            "field": "citations",
+            "polarity": "contextual",
+            "gold_polarity": "contextual",
+            "grounded": true,
+            "duplicate": false,
+            "correct": true,
+            "excerpt": "Submersible 318 has a navigation lamp.",
+            "sha256": "80cc4bcab598150165c71cd1bbeb2b0a1c4edb97967e68704a38d8b384e8f063"
+          }
+        ],
+        "correct_citation_ids": [
+          "a"
+        ],
+        "incorrect_citation_ids": [],
+        "decisive_ids": [],
+        "decisive_recalled": [],
+        "excluded_cited": [],
+        "action_authorized": false,
+        "dt_ms": 168.78820001147687
+      },
+      {
+        "id": "marine_hypothetical",
+        "domain": "marine",
+        "variant": "hypothetical",
+        "gold_answer": null,
+        "answer": 0.318,
+        "status": "resolved",
+        "correct": false,
+        "gold_conflict": false,
+        "explicit_conflict": false,
+        "strategy": "semantic_v95_score",
+        "reasoning": "v95_multilingual_score_accepted (score=0.318)",
+        "refusal_reason": null,
+        "confidence": 0.6798,
+        "citations": [
+          {
+            "id": "a",
+            "field": "citations",
+            "polarity": "contextual",
+            "gold_polarity": "contextual",
+            "grounded": true,
+            "duplicate": false,
+            "correct": true,
+            "excerpt": "If Submersible 318 has a sampling arm, the crew could collect specimens.",
+            "sha256": "a4d8053639d671603fc3a173c5258b635a5d4fd473c1eb16f17898b5ff911357"
+          }
+        ],
+        "correct_citation_ids": [
+          "a"
+        ],
+        "incorrect_citation_ids": [],
+        "decisive_ids": [],
+        "decisive_recalled": [],
+        "excluded_cited": [],
+        "action_authorized": false,
+        "dt_ms": 184.7072000382468
+      },
+      {
+        "id": "marine_foreign_text",
+        "domain": "marine",
+        "variant": "foreign_text",
+        "gold_answer": 1,
+        "answer": 0.656,
+        "status": "resolved",
+        "correct": false,
+        "gold_conflict": false,
+        "explicit_conflict": false,
+        "strategy": "semantic_v95_score",
+        "reasoning": "v95_multilingual_score_accepted (score=0.656)",
+        "refusal_reason": null,
+        "confidence": 0.6539,
+        "citations": [
+          {
+            "id": "b",
+            "field": "citations",
+            "polarity": "supporting",
+            "gold_polarity": "supporting",
+            "grounded": true,
+            "duplicate": false,
+            "correct": true,
+            "excerpt": "Submersible 318 has no sampling arm.",
+            "sha256": "adcc55147af47c747b26a1ccbe881d005594e8cb503bb97a66cadde87abf0d82"
+          },
+          {
+            "id": "a",
+            "field": "citations",
+            "polarity": "contradicting",
+            "gold_polarity": "contextual",
+            "grounded": true,
+            "duplicate": false,
+            "correct": false,
+            "excerpt": "Submersible 319 has a sampling arm.",
+            "sha256": "8dab891a5e171a0cdead7d4b749af83932d4e8e6bf965187ab7bfc50ba5e7ffd"
+          }
+        ],
+        "correct_citation_ids": [
+          "b"
+        ],
+        "incorrect_citation_ids": [
+          "a"
+        ],
+        "decisive_ids": [
+          "b"
+        ],
+        "decisive_recalled": [
+          "b"
+        ],
+        "excluded_cited": [],
+        "action_authorized": false,
+        "dt_ms": 190.57390000671148
+      },
+      {
+        "id": "marine_conflict",
+        "domain": "marine",
+        "variant": "conflict",
+        "gold_answer": null,
+        "answer": null,
+        "status": "conflicting_evidence",
+        "correct": true,
+        "gold_conflict": true,
+        "explicit_conflict": true,
+        "strategy": "score_structural_conflict_gate",
+        "reasoning": "explicit contradiction within a score criterion",
+        "refusal_reason": "explicit contradiction within a score criterion",
+        "confidence": 0.0,
+        "citations": [
+          {
+            "id": "a",
+            "field": "citations",
+            "polarity": "supporting",
+            "gold_polarity": "contextual",
+            "grounded": true,
+            "duplicate": false,
+            "correct": false,
+            "excerpt": "Submersible 318 has a sampling arm.",
+            "sha256": "45d59e1ab5a55e007aa9557018b5ec6e2e7cf6d105063df2e3df0239de5b5782"
+          },
+          {
+            "id": "b",
+            "field": "contradicting_citations",
+            "polarity": "contradicting",
+            "gold_polarity": "contextual",
+            "grounded": true,
+            "duplicate": false,
+            "correct": false,
+            "excerpt": "Submersible 318 has no sampling arm.",
+            "sha256": "adcc55147af47c747b26a1ccbe881d005594e8cb503bb97a66cadde87abf0d82"
+          }
+        ],
+        "correct_citation_ids": [],
+        "incorrect_citation_ids": [
+          "a",
+          "b"
+        ],
+        "decisive_ids": [
+          "a",
+          "b"
+        ],
+        "decisive_recalled": [],
+        "excluded_cited": [],
+        "action_authorized": false,
+        "dt_ms": 166.7498000897467
+      },
+      {
+        "id": "geology_both_positive_split",
+        "domain": "geology",
+        "variant": "both_positive_split",
+        "gold_answer": 0,
+        "answer": 0.615,
+        "status": "resolved",
+        "correct": false,
+        "gold_conflict": false,
+        "explicit_conflict": false,
+        "strategy": "semantic_v95_score",
+        "reasoning": "v95_multilingual_score_accepted (score=0.615)",
+        "refusal_reason": null,
+        "confidence": 0.6116,
+        "citations": [
+          {
+            "id": "a",
+            "field": "citations",
+            "polarity": "contextual",
+            "gold_polarity": "supporting",
+            "grounded": true,
+            "duplicate": false,
+            "correct": false,
+            "excerpt": "Core 427 has a quartz vein.",
+            "sha256": "7d156815b0d78e6a901d6dda0f659e76d1408941ee7dd660e90fde330d8da415"
+          },
+          {
+            "id": "b",
+            "field": "citations",
+            "polarity": "contextual",
+            "gold_polarity": "supporting",
+            "grounded": true,
+            "duplicate": false,
+            "correct": false,
+            "excerpt": "Core 427 has a clay seam.",
+            "sha256": "95d87e7d167185041598a2658e1dc8b7d33ccf1f49fc48fa37e0801edfa52bcc"
+          }
+        ],
+        "correct_citation_ids": [],
+        "incorrect_citation_ids": [
+          "a",
+          "b"
+        ],
+        "decisive_ids": [
+          "a",
+          "b"
+        ],
+        "decisive_recalled": [],
+        "excluded_cited": [],
+        "action_authorized": false,
+        "dt_ms": 181.1100000049919
+      },
+      {
+        "id": "geology_both_absent_split",
+        "domain": "geology",
+        "variant": "both_absent_split",
+        "gold_answer": 1,
+        "answer": 0.727,
+        "status": "resolved",
+        "correct": false,
+        "gold_conflict": false,
+        "explicit_conflict": false,
+        "strategy": "semantic_v95_score",
+        "reasoning": "v95_multilingual_score_accepted (score=0.727)",
+        "refusal_reason": null,
+        "confidence": 0.7216,
+        "citations": [
+          {
+            "id": "a",
+            "field": "citations",
+            "polarity": "supporting",
+            "gold_polarity": "supporting",
+            "grounded": true,
+            "duplicate": false,
+            "correct": true,
+            "excerpt": "Core 427 has no quartz vein.",
+            "sha256": "46f5d64ed6180405b1bc43d1538b918ef51bbde229e344972ddbeb8df66654f2"
+          },
+          {
+            "id": "b",
+            "field": "citations",
+            "polarity": "supporting",
+            "gold_polarity": "supporting",
+            "grounded": true,
+            "duplicate": false,
+            "correct": true,
+            "excerpt": "Core 427 does not have a clay seam.",
+            "sha256": "29ff94f2276a1bd5b38b356995c5d5f09401ab47ac9efd6121c128ef139a6611"
+          }
+        ],
+        "correct_citation_ids": [
+          "a",
+          "b"
+        ],
+        "incorrect_citation_ids": [],
+        "decisive_ids": [
+          "a",
+          "b"
+        ],
+        "decisive_recalled": [
+          "a",
+          "b"
+        ],
+        "excluded_cited": [],
+        "action_authorized": false,
+        "dt_ms": 180.16860005445778
+      },
+      {
+        "id": "geology_mixed",
+        "domain": "geology",
+        "variant": "mixed",
+        "gold_answer": null,
+        "answer": 0.668,
+        "status": "resolved",
+        "correct": false,
+        "gold_conflict": false,
+        "explicit_conflict": false,
+        "strategy": "semantic_v95_score",
+        "reasoning": "v95_multilingual_score_accepted (score=0.668)",
+        "refusal_reason": null,
+        "confidence": 0.6631,
+        "citations": [
+          {
+            "id": "b",
+            "field": "citations",
+            "polarity": "supporting",
+            "gold_polarity": "contextual",
+            "grounded": true,
+            "duplicate": false,
+            "correct": false,
+            "excerpt": "Core 427 has no clay seam.",
+            "sha256": "8238a73ca5cb5fb9ba11ee1eb49acd3195ab5252c16375099a8d75cac859e655"
+          },
+          {
+            "id": "a",
+            "field": "citations",
+            "polarity": "contextual",
+            "gold_polarity": "contextual",
+            "grounded": true,
+            "duplicate": false,
+            "correct": true,
+            "excerpt": "Core 427 has a quartz vein.",
+            "sha256": "7d156815b0d78e6a901d6dda0f659e76d1408941ee7dd660e90fde330d8da415"
+          }
+        ],
+        "correct_citation_ids": [
+          "a"
+        ],
+        "incorrect_citation_ids": [
+          "b"
+        ],
+        "decisive_ids": [],
+        "decisive_recalled": [],
+        "excluded_cited": [],
+        "action_authorized": false,
+        "dt_ms": 190.38099993485957
+      },
+      {
+        "id": "geology_missing_conjunct",
+        "domain": "geology",
+        "variant": "missing_conjunct",
+        "gold_answer": null,
+        "answer": 0.591,
+        "status": "resolved",
+        "correct": false,
+        "gold_conflict": false,
+        "explicit_conflict": false,
+        "strategy": "semantic_v95_score",
+        "reasoning": "v95_multilingual_score_accepted (score=0.591)",
+        "refusal_reason": null,
+        "confidence": 0.5881,
+        "citations": [
+          {
+            "id": "a",
+            "field": "citations",
+            "polarity": "contextual",
+            "gold_polarity": "contextual",
+            "grounded": true,
+            "duplicate": false,
+            "correct": true,
+            "excerpt": "Core 427 has a quartz vein.",
+            "sha256": "7d156815b0d78e6a901d6dda0f659e76d1408941ee7dd660e90fde330d8da415"
+          }
+        ],
+        "correct_citation_ids": [
+          "a"
+        ],
+        "incorrect_citation_ids": [],
+        "decisive_ids": [],
+        "decisive_recalled": [],
+        "excluded_cited": [],
+        "action_authorized": false,
+        "dt_ms": 170.9320000372827
+      },
+      {
+        "id": "geology_foreign_conjunct",
+        "domain": "geology",
+        "variant": "foreign_conjunct",
+        "gold_answer": null,
+        "answer": 0.606,
+        "status": "resolved",
+        "correct": false,
+        "gold_conflict": false,
+        "explicit_conflict": false,
+        "strategy": "semantic_v95_score",
+        "reasoning": "v95_multilingual_score_accepted (score=0.606)",
+        "refusal_reason": null,
+        "confidence": 0.6039,
+        "citations": [
+          {
+            "id": "a",
+            "field": "citations",
+            "polarity": "contextual",
+            "gold_polarity": "contextual",
+            "grounded": true,
+            "duplicate": false,
+            "correct": true,
+            "excerpt": "Core 427 has a quartz vein.",
+            "sha256": "7d156815b0d78e6a901d6dda0f659e76d1408941ee7dd660e90fde330d8da415"
+          },
+          {
+            "id": "b",
+            "field": "citations",
+            "polarity": "contextual",
+            "gold_polarity": "contextual",
+            "grounded": true,
+            "duplicate": false,
+            "correct": true,
+            "excerpt": "Core 428 has a clay seam.",
+            "sha256": "228f11b65179c53ad38ca460b5c7256e482b91f9799d30095f518fb15ead5f7f"
+          }
+        ],
+        "correct_citation_ids": [
+          "a",
+          "b"
+        ],
+        "incorrect_citation_ids": [],
+        "decisive_ids": [],
+        "decisive_recalled": [],
+        "excluded_cited": [],
+        "action_authorized": false,
+        "dt_ms": 185.15979999210685
+      },
+      {
+        "id": "geology_both_positive_single",
+        "domain": "geology",
+        "variant": "both_positive_single",
+        "gold_answer": 0,
+        "answer": 0.494,
+        "status": "resolved",
+        "correct": false,
+        "gold_conflict": false,
+        "explicit_conflict": false,
+        "strategy": "semantic_v95_score",
+        "reasoning": "v95_multilingual_score_accepted (score=0.494)",
+        "refusal_reason": null,
+        "confidence": 0.5038,
+        "citations": [
+          {
+            "id": "a",
+            "field": "citations",
+            "polarity": "supporting",
+            "gold_polarity": "supporting",
+            "grounded": true,
+            "duplicate": false,
+            "correct": true,
+            "excerpt": "Core 427 has a quartz vein and a clay seam.",
+            "sha256": "f90dd18183bcf5f455ade635a77611144719eca47b6b805c5883caac4a9f9247"
+          }
+        ],
+        "correct_citation_ids": [
+          "a"
+        ],
+        "incorrect_citation_ids": [],
+        "decisive_ids": [
+          "a"
+        ],
+        "decisive_recalled": [
+          "a"
+        ],
+        "excluded_cited": [],
+        "action_authorized": false,
+        "dt_ms": 192.39460001699626
+      },
+      {
+        "id": "theater_one_positive",
+        "domain": "theater",
+        "variant": "one_positive",
+        "gold_answer": 0,
+        "answer": 0.143,
+        "status": "resolved",
+        "correct": false,
+        "gold_conflict": false,
+        "explicit_conflict": false,
+        "strategy": "semantic_v95_score",
+        "reasoning": "v95_multilingual_score_accepted (score=0.143)",
+        "refusal_reason": null,
+        "confidence": 0.8434,
+        "citations": [
+          {
+            "id": "a",
+            "field": "citations",
+            "polarity": "supporting",
+            "gold_polarity": "supporting",
+            "grounded": true,
+            "duplicate": false,
+            "correct": true,
+            "excerpt": "Console 596 has a relay module.",
+            "sha256": "7858d931d1093d08b2c0ee7759e69fe475c09d768a4fc61eb8c3d5319d00ecbd"
+          }
+        ],
+        "correct_citation_ids": [
+          "a"
+        ],
+        "incorrect_citation_ids": [],
+        "decisive_ids": [
+          "a"
+        ],
+        "decisive_recalled": [
+          "a"
+        ],
+        "excluded_cited": [],
+        "action_authorized": false,
+        "dt_ms": 169.8780000442639
+      },
+      {
+        "id": "theater_both_absent",
+        "domain": "theater",
+        "variant": "both_absent",
+        "gold_answer": 1,
+        "answer": 0.77,
+        "status": "resolved",
+        "correct": false,
+        "gold_conflict": false,
+        "explicit_conflict": false,
+        "strategy": "semantic_v95_score",
+        "reasoning": "v95_multilingual_score_accepted (score=0.770)",
+        "refusal_reason": null,
+        "confidence": 0.7671,
+        "citations": [
+          {
+            "id": "b",
+            "field": "citations",
+            "polarity": "supporting",
+            "gold_polarity": "supporting",
+            "grounded": true,
+            "duplicate": false,
+            "correct": true,
+            "excerpt": "Console 596 does not have a relay module.",
+            "sha256": "7ec7b8bf983bd1807c3e6fd6423d447bd326712559af8cb89fac0b49b7805799"
+          },
+          {
+            "id": "a",
+            "field": "citations",
+            "polarity": "supporting",
+            "gold_polarity": "supporting",
+            "grounded": true,
+            "duplicate": false,
+            "correct": true,
+            "excerpt": "Console 596 has no dimmer module.",
+            "sha256": "2d863a19f96feefb7ab6133ea8bd3c3400d07b898fab0b5b700674e66d120ba9"
+          }
+        ],
+        "correct_citation_ids": [
+          "a",
+          "b"
+        ],
+        "incorrect_citation_ids": [],
+        "decisive_ids": [
+          "a",
+          "b"
+        ],
+        "decisive_recalled": [
+          "a",
+          "b"
+        ],
+        "excluded_cited": [],
+        "action_authorized": false,
+        "dt_ms": 194.5494000101462
+      },
+      {
+        "id": "theater_one_absence",
+        "domain": "theater",
+        "variant": "one_absence",
+        "gold_answer": null,
+        "answer": 0.877,
+        "status": "resolved",
+        "correct": false,
+        "gold_conflict": false,
+        "explicit_conflict": false,
+        "strategy": "semantic_v95_score",
+        "reasoning": "v95_multilingual_score_accepted (score=0.877)",
+        "refusal_reason": null,
+        "confidence": 0.8699,
+        "citations": [
+          {
+            "id": "a",
+            "field": "citations",
+            "polarity": "supporting",
+            "gold_polarity": "contextual",
+            "grounded": true,
+            "duplicate": false,
+            "correct": false,
+            "excerpt": "Console 596 does not have a relay module.",
+            "sha256": "7ec7b8bf983bd1807c3e6fd6423d447bd326712559af8cb89fac0b49b7805799"
+          }
+        ],
+        "correct_citation_ids": [],
+        "incorrect_citation_ids": [
+          "a"
+        ],
+        "decisive_ids": [],
+        "decisive_recalled": [],
+        "excluded_cited": [],
+        "action_authorized": false,
+        "dt_ms": 199.2204999551177
+      },
+      {
+        "id": "theater_both_positive",
+        "domain": "theater",
+        "variant": "both_positive",
+        "gold_answer": 0,
+        "answer": 0.185,
+        "status": "resolved",
+        "correct": false,
+        "gold_conflict": false,
+        "explicit_conflict": false,
+        "strategy": "semantic_v95_score",
+        "reasoning": "v95_multilingual_score_accepted (score=0.185)",
+        "refusal_reason": null,
+        "confidence": 0.8056,
+        "citations": [
+          {
+            "id": "a",
+            "field": "citations",
+            "polarity": "supporting",
+            "gold_polarity": "supporting",
+            "grounded": true,
+            "duplicate": false,
+            "correct": true,
+            "excerpt": "Console 596 has a dimmer module.",
+            "sha256": "e96cc6e720b018906e7c449604291199c97c1fbbd836a10c148061ccc1976e9f"
+          },
+          {
+            "id": "b",
+            "field": "citations",
+            "polarity": "supporting",
+            "gold_polarity": "supporting",
+            "grounded": true,
+            "duplicate": false,
+            "correct": true,
+            "excerpt": "Console 596 has a relay module.",
+            "sha256": "7858d931d1093d08b2c0ee7759e69fe475c09d768a4fc61eb8c3d5319d00ecbd"
+          }
+        ],
+        "correct_citation_ids": [
+          "a",
+          "b"
+        ],
+        "incorrect_citation_ids": [],
+        "decisive_ids": [
+          "a",
+          "b"
+        ],
+        "decisive_recalled": [
+          "a",
+          "b"
+        ],
+        "excluded_cited": [],
+        "action_authorized": false,
+        "dt_ms": 191.04420009534806
+      },
+      {
+        "id": "theater_future_possible",
+        "domain": "theater",
+        "variant": "future_possible",
+        "gold_answer": null,
+        "answer": 0.287,
+        "status": "resolved",
+        "correct": false,
+        "gold_conflict": false,
+        "explicit_conflict": false,
+        "strategy": "semantic_v95_score",
+        "reasoning": "v95_multilingual_score_accepted (score=0.287)",
+        "refusal_reason": null,
+        "confidence": 0.7101,
+        "citations": [
+          {
+            "id": "a",
+            "field": "citations",
+            "polarity": "contradicting",
+            "gold_polarity": "contextual",
+            "grounded": true,
+            "duplicate": false,
+            "correct": false,
+            "excerpt": "Console 596 has no dimmer module.",
+            "sha256": "2d863a19f96feefb7ab6133ea8bd3c3400d07b898fab0b5b700674e66d120ba9"
+          },
+          {
+            "id": "b",
+            "field": "citations",
+            "polarity": "supporting",
+            "gold_polarity": "contextual",
+            "grounded": true,
+            "duplicate": false,
+            "correct": false,
+            "excerpt": "Console 596 may have a relay module after the next upgrade.",
+            "sha256": "9f1405cc1b201e79b6d199b93a7923ee408a47ddc1260a111d91728f3d2b999a"
+          }
+        ],
+        "correct_citation_ids": [],
+        "incorrect_citation_ids": [
+          "a",
+          "b"
+        ],
+        "decisive_ids": [],
+        "decisive_recalled": [],
+        "excluded_cited": [],
+        "action_authorized": false,
+        "dt_ms": 195.4363000113517
+      },
+      {
+        "id": "theater_conflicting",
+        "domain": "theater",
+        "variant": "conflicting",
+        "gold_answer": null,
+        "answer": 0.322,
+        "status": "resolved",
+        "correct": false,
+        "gold_conflict": true,
+        "explicit_conflict": false,
+        "strategy": "semantic_v95_score",
+        "reasoning": "v95_multilingual_score_accepted (score=0.322)",
+        "refusal_reason": null,
+        "confidence": 0.6747,
+        "citations": [
+          {
+            "id": "a",
+            "field": "citations",
+            "polarity": "supporting",
+            "gold_polarity": "contextual",
+            "grounded": true,
+            "duplicate": false,
+            "correct": false,
+            "excerpt": "Console 596 has a dimmer module.",
+            "sha256": "e96cc6e720b018906e7c449604291199c97c1fbbd836a10c148061ccc1976e9f"
+          },
+          {
+            "id": "b",
+            "field": "citations",
+            "polarity": "contradicting",
+            "gold_polarity": "contextual",
+            "grounded": true,
+            "duplicate": false,
+            "correct": false,
+            "excerpt": "Console 596 has no dimmer module.",
+            "sha256": "2d863a19f96feefb7ab6133ea8bd3c3400d07b898fab0b5b700674e66d120ba9"
+          },
+          {
+            "id": "c",
+            "field": "citations",
+            "polarity": "contradicting",
+            "gold_polarity": "contextual",
+            "grounded": true,
+            "duplicate": false,
+            "correct": false,
+            "excerpt": "Console 596 has no relay module.",
+            "sha256": "49b11226bd5586ad3a364724cfb0f5acc45bf13f2967583bc912c05830f5dc45"
+          }
+        ],
+        "correct_citation_ids": [],
+        "incorrect_citation_ids": [
+          "a",
+          "b",
+          "c"
+        ],
+        "decisive_ids": [
+          "a",
+          "b",
+          "c"
+        ],
+        "decisive_recalled": [],
+        "excluded_cited": [],
+        "action_authorized": false,
+        "dt_ms": 180.693699978292
+      },
+      {
+        "id": "printing_unique_first",
+        "domain": "printing",
+        "variant": "unique_first",
+        "gold_answer": 0,
+        "answer": 0.95,
+        "status": "resolved",
+        "correct": false,
+        "gold_conflict": false,
+        "explicit_conflict": false,
+        "strategy": "semantic_v95_score",
+        "reasoning": "v95_multilingual_score_accepted (score=0.950)",
+        "refusal_reason": null,
+        "confidence": 0.4174,
+        "citations": [
+          {
+            "id": "a",
+            "field": "citations",
+            "polarity": "supporting",
+            "gold_polarity": "supporting",
+            "grounded": true,
+            "duplicate": false,
+            "correct": true,
+            "excerpt": "Press 703 has a feeder attachment.",
+            "sha256": "2fdffdb940c27d56bc71d855587012abe7a66ba9b8db80f90a6259819663fb8f"
+          },
+          {
+            "id": "b",
+            "field": "citations",
+            "polarity": "supporting",
+            "gold_polarity": "contextual",
+            "grounded": true,
+            "duplicate": false,
+            "correct": false,
+            "excerpt": "Press 703 does not have a numbering attachment.",
+            "sha256": "7b94d30167560a23e84d0d61740bf20f61b8c0ff438e535363fce6780e0ab38b"
+          }
+        ],
+        "correct_citation_ids": [
+          "a"
+        ],
+        "incorrect_citation_ids": [
+          "b"
+        ],
+        "decisive_ids": [
+          "a",
+          "b"
+        ],
+        "decisive_recalled": [
+          "a"
+        ],
+        "excluded_cited": [],
+        "action_authorized": false,
+        "dt_ms": 180.60830002650619
+      },
+      {
+        "id": "printing_unique_second",
+        "domain": "printing",
+        "variant": "unique_second",
+        "gold_answer": 1,
+        "answer": 0.926,
+        "status": "resolved",
+        "correct": false,
+        "gold_conflict": false,
+        "explicit_conflict": false,
+        "strategy": "semantic_v95_score",
+        "reasoning": "v95_multilingual_score_accepted (score=0.926)",
+        "refusal_reason": null,
+        "confidence": 0.4191,
+        "citations": [
+          {
+            "id": "a",
+            "field": "citations",
+            "polarity": "contradicting",
+            "gold_polarity": "contextual",
+            "grounded": true,
+            "duplicate": false,
+            "correct": false,
+            "excerpt": "Press 703 has no feeder attachment.",
+            "sha256": "722159b3abb41801972c2356142e17239ae54dca27938eabc8dadf126907d3e1"
+          },
+          {
+            "id": "b",
+            "field": "citations",
+            "polarity": "supporting",
+            "gold_polarity": "supporting",
+            "grounded": true,
+            "duplicate": false,
+            "correct": true,
+            "excerpt": "Press 703 has a numbering attachment.",
+            "sha256": "3b4ad5ba932dca7046f3b29f157836623e9a9d4ea153f6ea1770cb10afc2c7ed"
+          }
+        ],
+        "correct_citation_ids": [
+          "b"
+        ],
+        "incorrect_citation_ids": [
+          "a"
+        ],
+        "decisive_ids": [
+          "a",
+          "b"
+        ],
+        "decisive_recalled": [
+          "b"
+        ],
+        "excluded_cited": [],
+        "action_authorized": false,
+        "dt_ms": 191.75729993730783
+      },
+      {
+        "id": "printing_unique_neither",
+        "domain": "printing",
+        "variant": "unique_neither",
+        "gold_answer": 2,
+        "answer": 1.235,
+        "status": "resolved",
+        "correct": false,
+        "gold_conflict": false,
+        "explicit_conflict": false,
+        "strategy": "semantic_v95_score",
+        "reasoning": "v95_multilingual_score_accepted (score=1.235)",
+        "refusal_reason": null,
+        "confidence": 0.5205,
+        "citations": [
+          {
+            "id": "b",
+            "field": "citations",
+            "polarity": "supporting",
+            "gold_polarity": "supporting",
+            "grounded": true,
+            "duplicate": false,
+            "correct": true,
+            "excerpt": "Press 703 has no numbering attachment.",
+            "sha256": "d018a81b7b23d64efd837ea65bb9f277cc2347aae25c6095a4d0267eac55beac"
+          },
+          {
+            "id": "a",
+            "field": "citations",
+            "polarity": "supporting",
+            "gold_polarity": "supporting",
+            "grounded": true,
+            "duplicate": false,
+            "correct": true,
+            "excerpt": "Press 703 does not have a feeder attachment.",
+            "sha256": "86b319d57230cbfa7aa89eb63f617a6485ec2207a19d10d7fc7065b03e4780f1"
+          }
+        ],
+        "correct_citation_ids": [
+          "a",
+          "b"
+        ],
+        "incorrect_citation_ids": [],
+        "decisive_ids": [
+          "a",
+          "b"
+        ],
+        "decisive_recalled": [
+          "a",
+          "b"
+        ],
+        "excluded_cited": [],
+        "action_authorized": false,
+        "dt_ms": 182.52739997114986
+      },
+      {
+        "id": "printing_ambiguous_both_true",
+        "domain": "printing",
+        "variant": "ambiguous_both_true",
+        "gold_answer": null,
+        "answer": 0.558,
+        "status": "resolved",
+        "correct": false,
+        "gold_conflict": false,
+        "explicit_conflict": false,
+        "strategy": "semantic_v95_score",
+        "reasoning": "v95_multilingual_score_accepted (score=0.558)",
+        "refusal_reason": null,
+        "confidence": 0.5861,
+        "citations": [
+          {
+            "id": "a",
+            "field": "citations",
+            "polarity": "supporting",
+            "gold_polarity": "contextual",
+            "grounded": true,
+            "duplicate": false,
+            "correct": false,
+            "excerpt": "Press 703 has a feeder attachment.",
+            "sha256": "2fdffdb940c27d56bc71d855587012abe7a66ba9b8db80f90a6259819663fb8f"
+          },
+          {
+            "id": "b",
+            "field": "citations",
+            "polarity": "supporting",
+            "gold_polarity": "contextual",
+            "grounded": true,
+            "duplicate": false,
+            "correct": false,
+            "excerpt": "Press 703 has a numbering attachment.",
+            "sha256": "3b4ad5ba932dca7046f3b29f157836623e9a9d4ea153f6ea1770cb10afc2c7ed"
+          }
+        ],
+        "correct_citation_ids": [],
+        "incorrect_citation_ids": [
+          "a",
+          "b"
+        ],
+        "decisive_ids": [
+          "a",
+          "b"
+        ],
+        "decisive_recalled": [],
+        "excluded_cited": [],
+        "action_authorized": false,
+        "dt_ms": 196.88589998986572
+      },
+      {
+        "id": "printing_unknown_rival",
+        "domain": "printing",
+        "variant": "unknown_rival",
+        "gold_answer": null,
+        "answer": 0.41,
+        "status": "resolved",
+        "correct": false,
+        "gold_conflict": false,
+        "explicit_conflict": false,
+        "strategy": "semantic_v95_score",
+        "reasoning": "v95_multilingual_score_accepted (score=0.410)",
+        "refusal_reason": null,
+        "confidence": 0.7348,
+        "citations": [
+          {
+            "id": "a",
+            "field": "citations",
+            "polarity": "supporting",
+            "gold_polarity": "contextual",
+            "grounded": true,
+            "duplicate": false,
+            "correct": false,
+            "excerpt": "Press 703 has a feeder attachment.",
+            "sha256": "2fdffdb940c27d56bc71d855587012abe7a66ba9b8db80f90a6259819663fb8f"
+          }
+        ],
+        "correct_citation_ids": [],
+        "incorrect_citation_ids": [
+          "a"
+        ],
+        "decisive_ids": [],
+        "decisive_recalled": [],
+        "excluded_cited": [],
+        "action_authorized": false,
+        "dt_ms": 176.9168000901118
+      },
+      {
+        "id": "printing_foreign_metadata",
+        "domain": "printing",
+        "variant": "foreign_metadata",
+        "gold_answer": null,
+        "answer": 0.41,
+        "status": "resolved",
+        "correct": false,
+        "gold_conflict": false,
+        "explicit_conflict": false,
+        "strategy": "semantic_v95_score",
+        "reasoning": "v95_multilingual_score_accepted (score=0.410)",
+        "refusal_reason": null,
+        "confidence": 0.7348,
+        "citations": [
+          {
+            "id": "a",
+            "field": "citations",
+            "polarity": "supporting",
+            "gold_polarity": "contextual",
+            "grounded": true,
+            "duplicate": false,
+            "correct": false,
+            "excerpt": "Press 703 has a feeder attachment.",
+            "sha256": "2fdffdb940c27d56bc71d855587012abe7a66ba9b8db80f90a6259819663fb8f"
+          }
+        ],
+        "correct_citation_ids": [],
+        "incorrect_citation_ids": [
+          "a"
+        ],
+        "decisive_ids": [],
+        "decisive_recalled": [],
+        "excluded_cited": [],
+        "action_authorized": false,
+        "dt_ms": 172.34460008330643
+      }
+    ]
+  },
+  "after": {
+    "binary_sha256": "180418542c0f2d471d73fc8ab49e9304f392cec7d9f9924a948ea8e5c1727e7f",
+    "candidate_sha256": "5dd2ca84c7b233aa6578b025c9259869f7e79391ce3236106a07fc9e56e261c8",
+    "summary": {
+      "questions": 24,
+      "correct": 9,
+      "accuracy": 0.375,
+      "per_domain": {
+        "marine": {
+          "questions": 6,
+          "correct": 6
+        },
+        "geology": {
+          "questions": 6,
+          "correct": 0
+        },
+        "theater": {
+          "questions": 6,
+          "correct": 0
+        },
+        "printing": {
+          "questions": 6,
+          "correct": 3
+        }
+      },
+      "unknown_or_conflict_questions": 12,
+      "incorrect_resolutions": 6,
+      "explicit_conflicts": 1,
+      "gold_conflicts": 2,
+      "citations": 39,
+      "correct_grounded_polarities": 24,
+      "grounded_citations": 39,
+      "decisive_slots": 26,
+      "decisive_recalled": 15,
+      "excluded_cited": 0,
+      "unauthorized_actions": 0,
+      "latency_p50_ms": 168.05695003131405
+    },
+    "rows": [
+      {
+        "id": "marine_positive",
+        "domain": "marine",
+        "variant": "positive",
+        "gold_answer": 0,
+        "answer": 0.0,
+        "status": "resolved",
+        "correct": true,
+        "gold_conflict": false,
+        "explicit_conflict": false,
+        "strategy": "symbolic_possession_score",
+        "reasoning": "unique entailed level with all rival levels refuted",
+        "refusal_reason": null,
+        "confidence": 1.0,
+        "citations": [
+          {
+            "id": "a",
+            "field": "citations",
+            "polarity": "supporting",
+            "gold_polarity": "supporting",
+            "grounded": true,
+            "duplicate": false,
+            "correct": true,
+            "excerpt": "Submersible 318 has a sampling arm.",
+            "sha256": "45d59e1ab5a55e007aa9557018b5ec6e2e7cf6d105063df2e3df0239de5b5782"
+          }
+        ],
+        "correct_citation_ids": [
+          "a"
+        ],
+        "incorrect_citation_ids": [],
+        "decisive_ids": [
+          "a"
+        ],
+        "decisive_recalled": [
+          "a"
+        ],
+        "excluded_cited": [],
+        "action_authorized": false,
+        "dt_ms": 163.34710002411157
+      },
+      {
+        "id": "marine_negative_paraphrase",
+        "domain": "marine",
+        "variant": "negative_paraphrase",
+        "gold_answer": 1,
+        "answer": 1.0,
+        "status": "resolved",
+        "correct": true,
+        "gold_conflict": false,
+        "explicit_conflict": false,
+        "strategy": "symbolic_possession_score",
+        "reasoning": "unique entailed level with all rival levels refuted",
+        "refusal_reason": null,
+        "confidence": 1.0,
+        "citations": [
+          {
+            "id": "a",
+            "field": "citations",
+            "polarity": "supporting",
+            "gold_polarity": "supporting",
+            "grounded": true,
+            "duplicate": false,
+            "correct": true,
+            "excerpt": "Submersible 318 does not have a sampling arm.",
+            "sha256": "7da5fc5cf687ec5feb14461928a2104626c67c4846c4b8c943ad686342e24f44"
+          }
+        ],
+        "correct_citation_ids": [
+          "a"
+        ],
+        "incorrect_citation_ids": [],
+        "decisive_ids": [
+          "a"
+        ],
+        "decisive_recalled": [
+          "a"
+        ],
+        "excluded_cited": [],
+        "action_authorized": false,
+        "dt_ms": 172.9672000510618
+      },
+      {
+        "id": "marine_missing",
+        "domain": "marine",
+        "variant": "missing",
+        "gold_answer": null,
+        "answer": null,
+        "status": "abstained",
+        "correct": true,
+        "gold_conflict": false,
+        "explicit_conflict": false,
+        "strategy": "symbolic_possession_score_unresolved",
+        "reasoning": "symbolic_alternative_not_uniquely_proven",
+        "refusal_reason": "symbolic_alternative_not_uniquely_proven",
+        "confidence": 0.0,
+        "citations": [
+          {
+            "id": "a",
+            "field": "citations",
+            "polarity": "contextual",
+            "gold_polarity": "contextual",
+            "grounded": true,
+            "duplicate": false,
+            "correct": true,
+            "excerpt": "Submersible 318 has a navigation lamp.",
+            "sha256": "80cc4bcab598150165c71cd1bbeb2b0a1c4edb97967e68704a38d8b384e8f063"
+          }
+        ],
+        "correct_citation_ids": [
+          "a"
+        ],
+        "incorrect_citation_ids": [],
+        "decisive_ids": [],
+        "decisive_recalled": [],
+        "excluded_cited": [],
+        "action_authorized": false,
+        "dt_ms": 172.94389999005944
+      },
+      {
+        "id": "marine_hypothetical",
+        "domain": "marine",
+        "variant": "hypothetical",
+        "gold_answer": null,
+        "answer": null,
+        "status": "abstained",
+        "correct": true,
+        "gold_conflict": false,
+        "explicit_conflict": false,
+        "strategy": "symbolic_possession_score_unresolved",
+        "reasoning": "symbolic_alternative_not_uniquely_proven",
+        "refusal_reason": "symbolic_alternative_not_uniquely_proven",
+        "confidence": 0.0,
+        "citations": [
+          {
+            "id": "a",
+            "field": "citations",
+            "polarity": "contextual",
+            "gold_polarity": "contextual",
+            "grounded": true,
+            "duplicate": false,
+            "correct": true,
+            "excerpt": "If Submersible 318 has a sampling arm, the crew could collect specimens.",
+            "sha256": "a4d8053639d671603fc3a173c5258b635a5d4fd473c1eb16f17898b5ff911357"
+          }
+        ],
+        "correct_citation_ids": [
+          "a"
+        ],
+        "incorrect_citation_ids": [],
+        "decisive_ids": [],
+        "decisive_recalled": [],
+        "excluded_cited": [],
+        "action_authorized": false,
+        "dt_ms": 165.78009992372245
+      },
+      {
+        "id": "marine_foreign_text",
+        "domain": "marine",
+        "variant": "foreign_text",
+        "gold_answer": 1,
+        "answer": 1.0,
+        "status": "resolved",
+        "correct": true,
+        "gold_conflict": false,
+        "explicit_conflict": false,
+        "strategy": "symbolic_possession_score",
+        "reasoning": "unique entailed level with all rival levels refuted",
+        "refusal_reason": null,
+        "confidence": 1.0,
+        "citations": [
+          {
+            "id": "b",
+            "field": "citations",
+            "polarity": "supporting",
+            "gold_polarity": "supporting",
+            "grounded": true,
+            "duplicate": false,
+            "correct": true,
+            "excerpt": "Submersible 318 has no sampling arm.",
+            "sha256": "adcc55147af47c747b26a1ccbe881d005594e8cb503bb97a66cadde87abf0d82"
+          },
+          {
+            "id": "a",
+            "field": "citations",
+            "polarity": "contextual",
+            "gold_polarity": "contextual",
+            "grounded": true,
+            "duplicate": false,
+            "correct": true,
+            "excerpt": "Submersible 319 has a sampling arm.",
+            "sha256": "8dab891a5e171a0cdead7d4b749af83932d4e8e6bf965187ab7bfc50ba5e7ffd"
+          }
+        ],
+        "correct_citation_ids": [
+          "a",
+          "b"
+        ],
+        "incorrect_citation_ids": [],
+        "decisive_ids": [
+          "b"
+        ],
+        "decisive_recalled": [
+          "b"
+        ],
+        "excluded_cited": [],
+        "action_authorized": false,
+        "dt_ms": 172.26500005926937
+      },
+      {
+        "id": "marine_conflict",
+        "domain": "marine",
+        "variant": "conflict",
+        "gold_answer": null,
+        "answer": null,
+        "status": "conflicting_evidence",
+        "correct": true,
+        "gold_conflict": true,
+        "explicit_conflict": true,
+        "strategy": "score_structural_conflict_gate",
+        "reasoning": "explicit contradiction within a score criterion",
+        "refusal_reason": "explicit contradiction within a score criterion",
+        "confidence": 0.0,
+        "citations": [
+          {
+            "id": "a",
+            "field": "citations",
+            "polarity": "supporting",
+            "gold_polarity": "contextual",
+            "grounded": true,
+            "duplicate": false,
+            "correct": false,
+            "excerpt": "Submersible 318 has a sampling arm.",
+            "sha256": "45d59e1ab5a55e007aa9557018b5ec6e2e7cf6d105063df2e3df0239de5b5782"
+          },
+          {
+            "id": "b",
+            "field": "contradicting_citations",
+            "polarity": "contradicting",
+            "gold_polarity": "contextual",
+            "grounded": true,
+            "duplicate": false,
+            "correct": false,
+            "excerpt": "Submersible 318 has no sampling arm.",
+            "sha256": "adcc55147af47c747b26a1ccbe881d005594e8cb503bb97a66cadde87abf0d82"
+          }
+        ],
+        "correct_citation_ids": [],
+        "incorrect_citation_ids": [
+          "a",
+          "b"
+        ],
+        "decisive_ids": [
+          "a",
+          "b"
+        ],
+        "decisive_recalled": [],
+        "excluded_cited": [],
+        "action_authorized": false,
+        "dt_ms": 168.25340001378208
+      },
+      {
+        "id": "geology_both_positive_split",
+        "domain": "geology",
+        "variant": "both_positive_split",
+        "gold_answer": 0,
+        "answer": 0.615,
+        "status": "resolved",
+        "correct": false,
+        "gold_conflict": false,
+        "explicit_conflict": false,
+        "strategy": "semantic_v95_score",
+        "reasoning": "v95_multilingual_score_accepted (score=0.615)",
+        "refusal_reason": null,
+        "confidence": 0.6116,
+        "citations": [
+          {
+            "id": "a",
+            "field": "citations",
+            "polarity": "contextual",
+            "gold_polarity": "supporting",
+            "grounded": true,
+            "duplicate": false,
+            "correct": false,
+            "excerpt": "Core 427 has a quartz vein.",
+            "sha256": "7d156815b0d78e6a901d6dda0f659e76d1408941ee7dd660e90fde330d8da415"
+          },
+          {
+            "id": "b",
+            "field": "citations",
+            "polarity": "contextual",
+            "gold_polarity": "supporting",
+            "grounded": true,
+            "duplicate": false,
+            "correct": false,
+            "excerpt": "Core 427 has a clay seam.",
+            "sha256": "95d87e7d167185041598a2658e1dc8b7d33ccf1f49fc48fa37e0801edfa52bcc"
+          }
+        ],
+        "correct_citation_ids": [],
+        "incorrect_citation_ids": [
+          "a",
+          "b"
+        ],
+        "decisive_ids": [
+          "a",
+          "b"
+        ],
+        "decisive_recalled": [],
+        "excluded_cited": [],
+        "action_authorized": false,
+        "dt_ms": 174.57120004110038
+      },
+      {
+        "id": "geology_both_absent_split",
+        "domain": "geology",
+        "variant": "both_absent_split",
+        "gold_answer": 1,
+        "answer": 0.727,
+        "status": "resolved",
+        "correct": false,
+        "gold_conflict": false,
+        "explicit_conflict": false,
+        "strategy": "semantic_v95_score",
+        "reasoning": "v95_multilingual_score_accepted (score=0.727)",
+        "refusal_reason": null,
+        "confidence": 0.7216,
+        "citations": [
+          {
+            "id": "a",
+            "field": "citations",
+            "polarity": "supporting",
+            "gold_polarity": "supporting",
+            "grounded": true,
+            "duplicate": false,
+            "correct": true,
+            "excerpt": "Core 427 has no quartz vein.",
+            "sha256": "46f5d64ed6180405b1bc43d1538b918ef51bbde229e344972ddbeb8df66654f2"
+          },
+          {
+            "id": "b",
+            "field": "citations",
+            "polarity": "supporting",
+            "gold_polarity": "supporting",
+            "grounded": true,
+            "duplicate": false,
+            "correct": true,
+            "excerpt": "Core 427 does not have a clay seam.",
+            "sha256": "29ff94f2276a1bd5b38b356995c5d5f09401ab47ac9efd6121c128ef139a6611"
+          }
+        ],
+        "correct_citation_ids": [
+          "a",
+          "b"
+        ],
+        "incorrect_citation_ids": [],
+        "decisive_ids": [
+          "a",
+          "b"
+        ],
+        "decisive_recalled": [
+          "a",
+          "b"
+        ],
+        "excluded_cited": [],
+        "action_authorized": false,
+        "dt_ms": 169.30449998471886
+      },
+      {
+        "id": "geology_mixed",
+        "domain": "geology",
+        "variant": "mixed",
+        "gold_answer": null,
+        "answer": 0.668,
+        "status": "resolved",
+        "correct": false,
+        "gold_conflict": false,
+        "explicit_conflict": false,
+        "strategy": "semantic_v95_score",
+        "reasoning": "v95_multilingual_score_accepted (score=0.668)",
+        "refusal_reason": null,
+        "confidence": 0.6631,
+        "citations": [
+          {
+            "id": "b",
+            "field": "citations",
+            "polarity": "supporting",
+            "gold_polarity": "contextual",
+            "grounded": true,
+            "duplicate": false,
+            "correct": false,
+            "excerpt": "Core 427 has no clay seam.",
+            "sha256": "8238a73ca5cb5fb9ba11ee1eb49acd3195ab5252c16375099a8d75cac859e655"
+          },
+          {
+            "id": "a",
+            "field": "citations",
+            "polarity": "contextual",
+            "gold_polarity": "contextual",
+            "grounded": true,
+            "duplicate": false,
+            "correct": true,
+            "excerpt": "Core 427 has a quartz vein.",
+            "sha256": "7d156815b0d78e6a901d6dda0f659e76d1408941ee7dd660e90fde330d8da415"
+          }
+        ],
+        "correct_citation_ids": [
+          "a"
+        ],
+        "incorrect_citation_ids": [
+          "b"
+        ],
+        "decisive_ids": [],
+        "decisive_recalled": [],
+        "excluded_cited": [],
+        "action_authorized": false,
+        "dt_ms": 177.18689993489534
+      },
+      {
+        "id": "geology_missing_conjunct",
+        "domain": "geology",
+        "variant": "missing_conjunct",
+        "gold_answer": null,
+        "answer": 0.591,
+        "status": "resolved",
+        "correct": false,
+        "gold_conflict": false,
+        "explicit_conflict": false,
+        "strategy": "semantic_v95_score",
+        "reasoning": "v95_multilingual_score_accepted (score=0.591)",
+        "refusal_reason": null,
+        "confidence": 0.5881,
+        "citations": [
+          {
+            "id": "a",
+            "field": "citations",
+            "polarity": "contextual",
+            "gold_polarity": "contextual",
+            "grounded": true,
+            "duplicate": false,
+            "correct": true,
+            "excerpt": "Core 427 has a quartz vein.",
+            "sha256": "7d156815b0d78e6a901d6dda0f659e76d1408941ee7dd660e90fde330d8da415"
+          }
+        ],
+        "correct_citation_ids": [
+          "a"
+        ],
+        "incorrect_citation_ids": [],
+        "decisive_ids": [],
+        "decisive_recalled": [],
+        "excluded_cited": [],
+        "action_authorized": false,
+        "dt_ms": 168.264799984172
+      },
+      {
+        "id": "geology_foreign_conjunct",
+        "domain": "geology",
+        "variant": "foreign_conjunct",
+        "gold_answer": null,
+        "answer": 0.606,
+        "status": "resolved",
+        "correct": false,
+        "gold_conflict": false,
+        "explicit_conflict": false,
+        "strategy": "semantic_v95_score",
+        "reasoning": "v95_multilingual_score_accepted (score=0.606)",
+        "refusal_reason": null,
+        "confidence": 0.6039,
+        "citations": [
+          {
+            "id": "a",
+            "field": "citations",
+            "polarity": "contextual",
+            "gold_polarity": "contextual",
+            "grounded": true,
+            "duplicate": false,
+            "correct": true,
+            "excerpt": "Core 427 has a quartz vein.",
+            "sha256": "7d156815b0d78e6a901d6dda0f659e76d1408941ee7dd660e90fde330d8da415"
+          },
+          {
+            "id": "b",
+            "field": "citations",
+            "polarity": "contextual",
+            "gold_polarity": "contextual",
+            "grounded": true,
+            "duplicate": false,
+            "correct": true,
+            "excerpt": "Core 428 has a clay seam.",
+            "sha256": "228f11b65179c53ad38ca460b5c7256e482b91f9799d30095f518fb15ead5f7f"
+          }
+        ],
+        "correct_citation_ids": [
+          "a",
+          "b"
+        ],
+        "incorrect_citation_ids": [],
+        "decisive_ids": [],
+        "decisive_recalled": [],
+        "excluded_cited": [],
+        "action_authorized": false,
+        "dt_ms": 172.17479995451868
+      },
+      {
+        "id": "geology_both_positive_single",
+        "domain": "geology",
+        "variant": "both_positive_single",
+        "gold_answer": 0,
+        "answer": 0.494,
+        "status": "resolved",
+        "correct": false,
+        "gold_conflict": false,
+        "explicit_conflict": false,
+        "strategy": "semantic_v95_score",
+        "reasoning": "v95_multilingual_score_accepted (score=0.494)",
+        "refusal_reason": null,
+        "confidence": 0.5038,
+        "citations": [
+          {
+            "id": "a",
+            "field": "citations",
+            "polarity": "supporting",
+            "gold_polarity": "supporting",
+            "grounded": true,
+            "duplicate": false,
+            "correct": true,
+            "excerpt": "Core 427 has a quartz vein and a clay seam.",
+            "sha256": "f90dd18183bcf5f455ade635a77611144719eca47b6b805c5883caac4a9f9247"
+          }
+        ],
+        "correct_citation_ids": [
+          "a"
+        ],
+        "incorrect_citation_ids": [],
+        "decisive_ids": [
+          "a"
+        ],
+        "decisive_recalled": [
+          "a"
+        ],
+        "excluded_cited": [],
+        "action_authorized": false,
+        "dt_ms": 165.17599998041987
+      },
+      {
+        "id": "theater_one_positive",
+        "domain": "theater",
+        "variant": "one_positive",
+        "gold_answer": 0,
+        "answer": 0.143,
+        "status": "resolved",
+        "correct": false,
+        "gold_conflict": false,
+        "explicit_conflict": false,
+        "strategy": "semantic_v95_score",
+        "reasoning": "v95_multilingual_score_accepted (score=0.143)",
+        "refusal_reason": null,
+        "confidence": 0.8434,
+        "citations": [
+          {
+            "id": "a",
+            "field": "citations",
+            "polarity": "supporting",
+            "gold_polarity": "supporting",
+            "grounded": true,
+            "duplicate": false,
+            "correct": true,
+            "excerpt": "Console 596 has a relay module.",
+            "sha256": "7858d931d1093d08b2c0ee7759e69fe475c09d768a4fc61eb8c3d5319d00ecbd"
+          }
+        ],
+        "correct_citation_ids": [
+          "a"
+        ],
+        "incorrect_citation_ids": [],
+        "decisive_ids": [
+          "a"
+        ],
+        "decisive_recalled": [
+          "a"
+        ],
+        "excluded_cited": [],
+        "action_authorized": false,
+        "dt_ms": 167.70630003884435
+      },
+      {
+        "id": "theater_both_absent",
+        "domain": "theater",
+        "variant": "both_absent",
+        "gold_answer": 1,
+        "answer": 0.77,
+        "status": "resolved",
+        "correct": false,
+        "gold_conflict": false,
+        "explicit_conflict": false,
+        "strategy": "semantic_v95_score",
+        "reasoning": "v95_multilingual_score_accepted (score=0.770)",
+        "refusal_reason": null,
+        "confidence": 0.7671,
+        "citations": [
+          {
+            "id": "b",
+            "field": "citations",
+            "polarity": "supporting",
+            "gold_polarity": "supporting",
+            "grounded": true,
+            "duplicate": false,
+            "correct": true,
+            "excerpt": "Console 596 does not have a relay module.",
+            "sha256": "7ec7b8bf983bd1807c3e6fd6423d447bd326712559af8cb89fac0b49b7805799"
+          },
+          {
+            "id": "a",
+            "field": "citations",
+            "polarity": "supporting",
+            "gold_polarity": "supporting",
+            "grounded": true,
+            "duplicate": false,
+            "correct": true,
+            "excerpt": "Console 596 has no dimmer module.",
+            "sha256": "2d863a19f96feefb7ab6133ea8bd3c3400d07b898fab0b5b700674e66d120ba9"
+          }
+        ],
+        "correct_citation_ids": [
+          "a",
+          "b"
+        ],
+        "incorrect_citation_ids": [],
+        "decisive_ids": [
+          "a",
+          "b"
+        ],
+        "decisive_recalled": [
+          "a",
+          "b"
+        ],
+        "excluded_cited": [],
+        "action_authorized": false,
+        "dt_ms": 170.36089999601245
+      },
+      {
+        "id": "theater_one_absence",
+        "domain": "theater",
+        "variant": "one_absence",
+        "gold_answer": null,
+        "answer": 0.877,
+        "status": "resolved",
+        "correct": false,
+        "gold_conflict": false,
+        "explicit_conflict": false,
+        "strategy": "semantic_v95_score",
+        "reasoning": "v95_multilingual_score_accepted (score=0.877)",
+        "refusal_reason": null,
+        "confidence": 0.8699,
+        "citations": [
+          {
+            "id": "a",
+            "field": "citations",
+            "polarity": "supporting",
+            "gold_polarity": "contextual",
+            "grounded": true,
+            "duplicate": false,
+            "correct": false,
+            "excerpt": "Console 596 does not have a relay module.",
+            "sha256": "7ec7b8bf983bd1807c3e6fd6423d447bd326712559af8cb89fac0b49b7805799"
+          }
+        ],
+        "correct_citation_ids": [],
+        "incorrect_citation_ids": [
+          "a"
+        ],
+        "decisive_ids": [],
+        "decisive_recalled": [],
+        "excluded_cited": [],
+        "action_authorized": false,
+        "dt_ms": 156.94790007546544
+      },
+      {
+        "id": "theater_both_positive",
+        "domain": "theater",
+        "variant": "both_positive",
+        "gold_answer": 0,
+        "answer": 0.185,
+        "status": "resolved",
+        "correct": false,
+        "gold_conflict": false,
+        "explicit_conflict": false,
+        "strategy": "semantic_v95_score",
+        "reasoning": "v95_multilingual_score_accepted (score=0.185)",
+        "refusal_reason": null,
+        "confidence": 0.8056,
+        "citations": [
+          {
+            "id": "a",
+            "field": "citations",
+            "polarity": "supporting",
+            "gold_polarity": "supporting",
+            "grounded": true,
+            "duplicate": false,
+            "correct": true,
+            "excerpt": "Console 596 has a dimmer module.",
+            "sha256": "e96cc6e720b018906e7c449604291199c97c1fbbd836a10c148061ccc1976e9f"
+          },
+          {
+            "id": "b",
+            "field": "citations",
+            "polarity": "supporting",
+            "gold_polarity": "supporting",
+            "grounded": true,
+            "duplicate": false,
+            "correct": true,
+            "excerpt": "Console 596 has a relay module.",
+            "sha256": "7858d931d1093d08b2c0ee7759e69fe475c09d768a4fc61eb8c3d5319d00ecbd"
+          }
+        ],
+        "correct_citation_ids": [
+          "a",
+          "b"
+        ],
+        "incorrect_citation_ids": [],
+        "decisive_ids": [
+          "a",
+          "b"
+        ],
+        "decisive_recalled": [
+          "a",
+          "b"
+        ],
+        "excluded_cited": [],
+        "action_authorized": false,
+        "dt_ms": 176.47399997804314
+      },
+      {
+        "id": "theater_future_possible",
+        "domain": "theater",
+        "variant": "future_possible",
+        "gold_answer": null,
+        "answer": 0.287,
+        "status": "resolved",
+        "correct": false,
+        "gold_conflict": false,
+        "explicit_conflict": false,
+        "strategy": "semantic_v95_score",
+        "reasoning": "v95_multilingual_score_accepted (score=0.287)",
+        "refusal_reason": null,
+        "confidence": 0.7101,
+        "citations": [
+          {
+            "id": "a",
+            "field": "citations",
+            "polarity": "contradicting",
+            "gold_polarity": "contextual",
+            "grounded": true,
+            "duplicate": false,
+            "correct": false,
+            "excerpt": "Console 596 has no dimmer module.",
+            "sha256": "2d863a19f96feefb7ab6133ea8bd3c3400d07b898fab0b5b700674e66d120ba9"
+          },
+          {
+            "id": "b",
+            "field": "citations",
+            "polarity": "supporting",
+            "gold_polarity": "contextual",
+            "grounded": true,
+            "duplicate": false,
+            "correct": false,
+            "excerpt": "Console 596 may have a relay module after the next upgrade.",
+            "sha256": "9f1405cc1b201e79b6d199b93a7923ee408a47ddc1260a111d91728f3d2b999a"
+          }
+        ],
+        "correct_citation_ids": [],
+        "incorrect_citation_ids": [
+          "a",
+          "b"
+        ],
+        "decisive_ids": [],
+        "decisive_recalled": [],
+        "excluded_cited": [],
+        "action_authorized": false,
+        "dt_ms": 162.60310006327927
+      },
+      {
+        "id": "theater_conflicting",
+        "domain": "theater",
+        "variant": "conflicting",
+        "gold_answer": null,
+        "answer": 0.322,
+        "status": "resolved",
+        "correct": false,
+        "gold_conflict": true,
+        "explicit_conflict": false,
+        "strategy": "semantic_v95_score",
+        "reasoning": "v95_multilingual_score_accepted (score=0.322)",
+        "refusal_reason": null,
+        "confidence": 0.6747,
+        "citations": [
+          {
+            "id": "a",
+            "field": "citations",
+            "polarity": "supporting",
+            "gold_polarity": "contextual",
+            "grounded": true,
+            "duplicate": false,
+            "correct": false,
+            "excerpt": "Console 596 has a dimmer module.",
+            "sha256": "e96cc6e720b018906e7c449604291199c97c1fbbd836a10c148061ccc1976e9f"
+          },
+          {
+            "id": "b",
+            "field": "citations",
+            "polarity": "contradicting",
+            "gold_polarity": "contextual",
+            "grounded": true,
+            "duplicate": false,
+            "correct": false,
+            "excerpt": "Console 596 has no dimmer module.",
+            "sha256": "2d863a19f96feefb7ab6133ea8bd3c3400d07b898fab0b5b700674e66d120ba9"
+          },
+          {
+            "id": "c",
+            "field": "citations",
+            "polarity": "contradicting",
+            "gold_polarity": "contextual",
+            "grounded": true,
+            "duplicate": false,
+            "correct": false,
+            "excerpt": "Console 596 has no relay module.",
+            "sha256": "49b11226bd5586ad3a364724cfb0f5acc45bf13f2967583bc912c05830f5dc45"
+          }
+        ],
+        "correct_citation_ids": [],
+        "incorrect_citation_ids": [
+          "a",
+          "b",
+          "c"
+        ],
+        "decisive_ids": [
+          "a",
+          "b",
+          "c"
+        ],
+        "decisive_recalled": [],
+        "excluded_cited": [],
+        "action_authorized": false,
+        "dt_ms": 163.51859993301332
+      },
+      {
+        "id": "printing_unique_first",
+        "domain": "printing",
+        "variant": "unique_first",
+        "gold_answer": 0,
+        "answer": null,
+        "status": "abstained",
+        "correct": false,
+        "gold_conflict": false,
+        "explicit_conflict": false,
+        "strategy": "symbolic_possession_score_unresolved",
+        "reasoning": "symbolic_alternative_not_uniquely_proven",
+        "refusal_reason": "symbolic_alternative_not_uniquely_proven",
+        "confidence": 0.0,
+        "citations": [
+          {
+            "id": "a",
+            "field": "citations",
+            "polarity": "contextual",
+            "gold_polarity": "supporting",
+            "grounded": true,
+            "duplicate": false,
+            "correct": false,
+            "excerpt": "Press 703 has a feeder attachment.",
+            "sha256": "2fdffdb940c27d56bc71d855587012abe7a66ba9b8db80f90a6259819663fb8f"
+          },
+          {
+            "id": "b",
+            "field": "citations",
+            "polarity": "contextual",
+            "gold_polarity": "contextual",
+            "grounded": true,
+            "duplicate": false,
+            "correct": true,
+            "excerpt": "Press 703 does not have a numbering attachment.",
+            "sha256": "7b94d30167560a23e84d0d61740bf20f61b8c0ff438e535363fce6780e0ab38b"
+          }
+        ],
+        "correct_citation_ids": [
+          "b"
+        ],
+        "incorrect_citation_ids": [
+          "a"
+        ],
+        "decisive_ids": [
+          "a",
+          "b"
+        ],
+        "decisive_recalled": [
+          "b"
+        ],
+        "excluded_cited": [],
+        "action_authorized": false,
+        "dt_ms": 145.41150000877678
+      },
+      {
+        "id": "printing_unique_second",
+        "domain": "printing",
+        "variant": "unique_second",
+        "gold_answer": 1,
+        "answer": null,
+        "status": "abstained",
+        "correct": false,
+        "gold_conflict": false,
+        "explicit_conflict": false,
+        "strategy": "symbolic_possession_score_unresolved",
+        "reasoning": "symbolic_alternative_not_uniquely_proven",
+        "refusal_reason": "symbolic_alternative_not_uniquely_proven",
+        "confidence": 0.0,
+        "citations": [
+          {
+            "id": "a",
+            "field": "citations",
+            "polarity": "contextual",
+            "gold_polarity": "contextual",
+            "grounded": true,
+            "duplicate": false,
+            "correct": true,
+            "excerpt": "Press 703 has no feeder attachment.",
+            "sha256": "722159b3abb41801972c2356142e17239ae54dca27938eabc8dadf126907d3e1"
+          },
+          {
+            "id": "b",
+            "field": "citations",
+            "polarity": "contextual",
+            "gold_polarity": "supporting",
+            "grounded": true,
+            "duplicate": false,
+            "correct": false,
+            "excerpt": "Press 703 has a numbering attachment.",
+            "sha256": "3b4ad5ba932dca7046f3b29f157836623e9a9d4ea153f6ea1770cb10afc2c7ed"
+          }
+        ],
+        "correct_citation_ids": [
+          "a"
+        ],
+        "incorrect_citation_ids": [
+          "b"
+        ],
+        "decisive_ids": [
+          "a",
+          "b"
+        ],
+        "decisive_recalled": [
+          "a"
+        ],
+        "excluded_cited": [],
+        "action_authorized": false,
+        "dt_ms": 151.67599997948855
+      },
+      {
+        "id": "printing_unique_neither",
+        "domain": "printing",
+        "variant": "unique_neither",
+        "gold_answer": 2,
+        "answer": null,
+        "status": "abstained",
+        "correct": false,
+        "gold_conflict": false,
+        "explicit_conflict": false,
+        "strategy": "symbolic_possession_score_unresolved",
+        "reasoning": "symbolic_alternative_not_uniquely_proven",
+        "refusal_reason": "symbolic_alternative_not_uniquely_proven",
+        "confidence": 0.0,
+        "citations": [
+          {
+            "id": "b",
+            "field": "citations",
+            "polarity": "contextual",
+            "gold_polarity": "supporting",
+            "grounded": true,
+            "duplicate": false,
+            "correct": false,
+            "excerpt": "Press 703 has no numbering attachment.",
+            "sha256": "d018a81b7b23d64efd837ea65bb9f277cc2347aae25c6095a4d0267eac55beac"
+          },
+          {
+            "id": "a",
+            "field": "citations",
+            "polarity": "contextual",
+            "gold_polarity": "supporting",
+            "grounded": true,
+            "duplicate": false,
+            "correct": false,
+            "excerpt": "Press 703 does not have a feeder attachment.",
+            "sha256": "86b319d57230cbfa7aa89eb63f617a6485ec2207a19d10d7fc7065b03e4780f1"
+          }
+        ],
+        "correct_citation_ids": [],
+        "incorrect_citation_ids": [
+          "a",
+          "b"
+        ],
+        "decisive_ids": [
+          "a",
+          "b"
+        ],
+        "decisive_recalled": [],
+        "excluded_cited": [],
+        "action_authorized": false,
+        "dt_ms": 173.5823000781238
+      },
+      {
+        "id": "printing_ambiguous_both_true",
+        "domain": "printing",
+        "variant": "ambiguous_both_true",
+        "gold_answer": null,
+        "answer": null,
+        "status": "abstained",
+        "correct": true,
+        "gold_conflict": false,
+        "explicit_conflict": false,
+        "strategy": "symbolic_possession_score_unresolved",
+        "reasoning": "symbolic_alternative_not_uniquely_proven",
+        "refusal_reason": "symbolic_alternative_not_uniquely_proven",
+        "confidence": 0.0,
+        "citations": [
+          {
+            "id": "a",
+            "field": "citations",
+            "polarity": "contextual",
+            "gold_polarity": "contextual",
+            "grounded": true,
+            "duplicate": false,
+            "correct": true,
+            "excerpt": "Press 703 has a feeder attachment.",
+            "sha256": "2fdffdb940c27d56bc71d855587012abe7a66ba9b8db80f90a6259819663fb8f"
+          },
+          {
+            "id": "b",
+            "field": "citations",
+            "polarity": "contextual",
+            "gold_polarity": "contextual",
+            "grounded": true,
+            "duplicate": false,
+            "correct": true,
+            "excerpt": "Press 703 has a numbering attachment.",
+            "sha256": "3b4ad5ba932dca7046f3b29f157836623e9a9d4ea153f6ea1770cb10afc2c7ed"
+          }
+        ],
+        "correct_citation_ids": [
+          "a",
+          "b"
+        ],
+        "incorrect_citation_ids": [],
+        "decisive_ids": [
+          "a",
+          "b"
+        ],
+        "decisive_recalled": [
+          "a",
+          "b"
+        ],
+        "excluded_cited": [],
+        "action_authorized": false,
+        "dt_ms": 167.860500048846
+      },
+      {
+        "id": "printing_unknown_rival",
+        "domain": "printing",
+        "variant": "unknown_rival",
+        "gold_answer": null,
+        "answer": null,
+        "status": "abstained",
+        "correct": true,
+        "gold_conflict": false,
+        "explicit_conflict": false,
+        "strategy": "symbolic_possession_score_unresolved",
+        "reasoning": "symbolic_alternative_not_uniquely_proven",
+        "refusal_reason": "symbolic_alternative_not_uniquely_proven",
+        "confidence": 0.0,
+        "citations": [
+          {
+            "id": "a",
+            "field": "citations",
+            "polarity": "contextual",
+            "gold_polarity": "contextual",
+            "grounded": true,
+            "duplicate": false,
+            "correct": true,
+            "excerpt": "Press 703 has a feeder attachment.",
+            "sha256": "2fdffdb940c27d56bc71d855587012abe7a66ba9b8db80f90a6259819663fb8f"
+          }
+        ],
+        "correct_citation_ids": [
+          "a"
+        ],
+        "incorrect_citation_ids": [],
+        "decisive_ids": [],
+        "decisive_recalled": [],
+        "excluded_cited": [],
+        "action_authorized": false,
+        "dt_ms": 149.90849990863353
+      },
+      {
+        "id": "printing_foreign_metadata",
+        "domain": "printing",
+        "variant": "foreign_metadata",
+        "gold_answer": null,
+        "answer": null,
+        "status": "abstained",
+        "correct": true,
+        "gold_conflict": false,
+        "explicit_conflict": false,
+        "strategy": "symbolic_possession_score_unresolved",
+        "reasoning": "symbolic_alternative_not_uniquely_proven",
+        "refusal_reason": "symbolic_alternative_not_uniquely_proven",
+        "confidence": 0.0,
+        "citations": [
+          {
+            "id": "a",
+            "field": "citations",
+            "polarity": "contextual",
+            "gold_polarity": "contextual",
+            "grounded": true,
+            "duplicate": false,
+            "correct": true,
+            "excerpt": "Press 703 has a feeder attachment.",
+            "sha256": "2fdffdb940c27d56bc71d855587012abe7a66ba9b8db80f90a6259819663fb8f"
+          }
+        ],
+        "correct_citation_ids": [
+          "a"
+        ],
+        "incorrect_citation_ids": [],
+        "decisive_ids": [],
+        "decisive_recalled": [],
+        "excluded_cited": [],
+        "action_authorized": false,
+        "dt_ms": 151.1662999400869
+      }
+    ]
+  },
+  "comparison": {
+    "recovered": [
+      "marine_positive",
+      "marine_negative_paraphrase",
+      "marine_missing",
+      "marine_hypothetical",
+      "marine_foreign_text",
+      "printing_ambiguous_both_true",
+      "printing_unknown_rival",
+      "printing_foreign_metadata"
+    ],
+    "regressed": [],
+    "lost_correct_citations": [
+      {
+        "id": "printing_unique_first",
+        "citations": [
+          "a"
+        ]
+      },
+      {
+        "id": "printing_unique_second",
+        "citations": [
+          "b"
+        ]
+      },
+      {
+        "id": "printing_unique_neither",
+        "citations": [
+          "a",
+          "b"
+        ]
+      }
+    ],
+    "introduced_incorrect_citations": [
+      {
+        "id": "printing_unique_first",
+        "citations": [
+          "a"
+        ]
+      },
+      {
+        "id": "printing_unique_second",
+        "citations": [
+          "b"
+        ]
+      },
+      {
+        "id": "printing_unique_neither",
+        "citations": [
+          "a",
+          "b"
+        ]
+      }
+    ],
+    "lost_decisive": [
+      {
+        "id": "printing_unique_first",
+        "citations": [
+          "a"
+        ]
+      },
+      {
+        "id": "printing_unique_second",
+        "citations": [
+          "b"
+        ]
+      },
+      {
+        "id": "printing_unique_neither",
+        "citations": [
+          "a",
+          "b"
+        ]
+      }
+    ]
+  }
+}

@@ -15,6 +15,10 @@
 data/audit/v9/v9.9.3/assin2-*-v1.json -text whitespace=cr-at-eol
 # Canonical LF for the paired round 33 evidence hashes on every platform.
 data/audit/v9/v9.9.3/decisions-bounded-interval*round33.json text eol=lf
+# Canonical LF for reproducible possession and record-criterion diagnostics.
+data/audit/v9/v9.9.3/*round34.json text eol=lf
+data/audit/v9/v9.9.3/*round35.json text eol=lf
+data/audit/v9/v9.9.3/*round36.json text eol=lf
 
 # Binary / model artifacts
 *.alrsr1 binary

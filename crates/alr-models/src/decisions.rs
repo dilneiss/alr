@@ -3275,6 +3275,9 @@ fn empty_evidence_status(
 fn exact_option_proof(
     records: &[&str],
     descriptions: &[&str],
+    shared: &SharedBatchContext,
+    req: &DecisionsRequest,
+    qspec: &DecisionQuestionSpec,
 ) -> Option<(crate::quantity::SymbolicOptionProof, &'static str)> {
     use crate::quantity::SymbolicOptionProof::NotApplicable;
     let measurement = crate::quantity::symbolic_measurement_options(records, descriptions);
@@ -3301,6 +3304,49 @@ fn exact_option_proof(
     let settlement = crate::noul_evidence::atomic_settlement_options(records, descriptions);
     if settlement != NotApplicable {
         return Some((settlement, "symbolic_settlement_count"));
+    }
+    // Only complementary atomic options are enabled in the runtime. The
+    // general conjunctive inventory solver remains an engineering experiment
+    // until its independent retention and citation gates are satisfied.
+    let mut possession = if crate::noul_evidence::atomic_possession_inventory(descriptions) {
+        crate::noul_evidence::possession_options(records, descriptions)
+    } else {
+        NotApplicable
+    };
+    if possession != NotApplicable {
+        use crate::quantity::SymbolicOptionProof::{Unique, Unresolved};
+        let instruction = instruction_text(qspec).to_lowercase();
+        if [
+            "contradicted",
+            "which is false",
+            "false statement",
+            "least likely",
+            "not supported",
+            "incorrect statement",
+            "contradita",
+            "afirmação falsa",
+        ]
+        .iter()
+        .any(|phrase| instruction.contains(phrase))
+        {
+            possession = Unresolved;
+        }
+        if let Unique(index) = possession {
+            let items: Vec<_> = shared.active.iter().map(|record| &record.item).collect();
+            let single_witness = records.iter().any(|record| {
+                crate::noul_evidence::possession_options(&[*record], descriptions) == Unique(index)
+            });
+            if items.len() > 1
+                && (!items
+                    .iter()
+                    .all(|item| item.subject_id == items[0].subject_id)
+                    || (!single_witness
+                        && joint_temporal_scope(&items, req.reference_time.as_deref()).is_none()))
+            {
+                possession = Unresolved;
+            }
+        }
+        return Some((possession, "symbolic_possession"));
     }
     let action = crate::noul_evidence::atomic_action_options(records, descriptions);
     (action != NotApplicable).then_some((action, "symbolic_action_frame"))
@@ -3337,6 +3383,31 @@ fn scoped_option_proof_citations(
 
 type ScopedOptionRelation = fn(&str, &str) -> Option<bool>;
 
+/// The possession proof considers at most eight records. Preserve the complete
+/// evidence set, including contextual premises used to refute rival options.
+fn possession_proof_citations(
+    ranked: &[(&PreparedEvidence, f64)],
+    claim: &str,
+) -> Vec<EvidenceCitation> {
+    ranked
+        .iter()
+        .take(8)
+        .map(|(record, relevance)| {
+            let polarity =
+                if crate::noul_evidence::possession_option_relation(&record.clean_excerpt, claim)
+                    == Some(true)
+                {
+                    CitationPolarity::Supporting
+                } else {
+                    CitationPolarity::Contextual
+                };
+            let mut citation = make_citation(record, *relevance, polarity);
+            citation.matched_excerpt = record.clean_excerpt.clone();
+            citation
+        })
+        .collect()
+}
+
 fn scoped_option_relation(strategy: &str) -> Option<ScopedOptionRelation> {
     match strategy {
         "symbolic_device_origin" => Some(|record, claim| {
@@ -3358,6 +3429,7 @@ fn scoped_option_relation(strategy: &str) -> Option<ScopedOptionRelation> {
         "symbolic_settlement_count" => {
             Some(crate::noul_evidence::atomic_settlement_option_relation)
         }
+        "symbolic_possession" => Some(crate::noul_evidence::possession_option_relation),
         _ => None,
     }
 }
@@ -3445,7 +3517,9 @@ fn evaluate_choice_question(
             .iter()
             .map(|p| p.clean_excerpt.as_str())
             .collect();
-        if let Some((proof, strategy)) = exact_option_proof(&records, &descriptions) {
+        if let Some((proof, strategy)) =
+            exact_option_proof(&records, &descriptions, shared, req, qspec)
+        {
             let selected = match proof {
                 SymbolicOptionProof::Unique(index) => Some(raw_cands[index].label.as_str()),
                 _ => None,
@@ -3454,7 +3528,13 @@ fn evaluate_choice_question(
             let citations = if let (SymbolicOptionProof::Unique(index), Some(relation)) =
                 (proof, scoped_option_relation(strategy))
             {
-                scoped_option_proof_citations(&top_ev, descriptions[index], relation)
+                if strategy == "symbolic_possession" {
+                    let ranked =
+                        rank_evidence_for_question(qspec, req, &shared.active, shared.active.len());
+                    possession_proof_citations(&ranked, descriptions[index])
+                } else {
+                    scoped_option_proof_citations(&top_ev, descriptions[index], relation)
+                }
             } else {
                 top_ev
                     .iter()
@@ -3476,7 +3556,9 @@ fn evaluate_choice_question(
                     })
                     .collect()
             };
-            let reason = if resolved {
+            let reason = if resolved && strategy == "symbolic_possession" {
+                "unique alternative proven by the complete bounded evidence set; contextual premises may exclude rivals"
+            } else if resolved {
                 "unique entailed alternative with all rivals refuted"
             } else {
                 "symbolic_alternative_not_uniquely_proven"
@@ -4376,7 +4458,9 @@ fn exact_ordinal_score_answer(
     strategy: &str,
 ) -> DecisionAnswer {
     let score = rubric.level_scale_value(level);
-    let citations = if let Some(relation) = strategy
+    let citations = if strategy == "symbolic_possession_score" {
+        possession_proof_citations(ranked, &rubric.levels[level].description)
+    } else if let Some(relation) = strategy
         .strip_suffix("_score")
         .and_then(scoped_option_relation)
     {
@@ -4713,7 +4797,7 @@ fn evaluate_score_question(
         .iter()
         .map(|(record, _)| record.clean_excerpt.as_str())
         .collect();
-    if let Some((proof, strategy)) = exact_option_proof(&records, &levels) {
+    if let Some((proof, strategy)) = exact_option_proof(&records, &levels, shared, req, qspec) {
         use crate::quantity::SymbolicOptionProof;
         match proof {
             SymbolicOptionProof::Unique(level) => {

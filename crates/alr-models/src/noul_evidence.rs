@@ -34,6 +34,12 @@ use crate::intent_representation::fold_text;
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
 
+#[path = "noul_possession.rs"]
+mod possession;
+pub(crate) use possession::{
+    atomic_possession_inventory, possession_option_relation, possession_options,
+};
+
 /// Tokens that negate the predicate they scope.
 const NEGATIONS: &[&str] = &[
     "not", "no", "never", "none", "nothing", "neither", "nor", "without", "cannot", "cant", "dont",
