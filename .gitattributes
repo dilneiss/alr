@@ -13,6 +13,8 @@
 # SHA-256-linked ASSIN2 research reports are byte snapshots, not normalized text.
 # Preserve the writer's exact bytes on both Windows and Linux checkouts.
 data/audit/v9/v9.9.3/assin2-*-v1.json -text whitespace=cr-at-eol
+# Canonical LF for the paired round 33 evidence hashes on every platform.
+data/audit/v9/v9.9.3/decisions-bounded-interval*round33.json text eol=lf
 
 # Binary / model artifacts
 *.alrsr1 binary

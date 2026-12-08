@@ -2707,6 +2707,24 @@ pub(crate) fn atomic_numeric_interval_options(
         if !(1..=8).contains(&records.len()) {
             return None;
         }
+        // A single asserted interval can prove a level without revealing an
+        // exact measurement. Require entailment of the winner and disjointness
+        // from every rival; overlapping bands cannot justify a selection.
+        // Multiple observations retain the existing exact-agreement guard.
+        if let [record] = records {
+            let frame = numeric_interval_frame(record)?;
+            if frame.observed.is_none() {
+                let mut winner = None;
+                for (idx, level) in levels.iter().enumerate() {
+                    match atomic_numeric_interval_relation(record, level)? {
+                        QuantitativeVerdict::True if winner.is_none() => winner = Some(idx),
+                        QuantitativeVerdict::False => {}
+                        _ => return None,
+                    }
+                }
+                return winner;
+            }
+        }
         let observed = numeric_interval_frame(records[0])?.observed?;
         for record in records {
             let other = numeric_interval_frame(record)?;
@@ -3624,9 +3642,15 @@ pub(crate) fn atomic_duplicate_settlement_relation(
         // status and reference, rather than a substring or a policy antecedent.
         let words: Vec<_> = evidence.iter().map(String::as_str).collect();
         match words.as_slice() {
-            ["exactly", "one", "settled", "authorization", "appears", "under" | "for", "merchant", "reference", _] => (&evidence[8], 1),
-            ["two", "settled", "authorizations", "were", "recorded", "under" | "for", "merchant", "reference", _] => (&evidence[8], 2),
-            ["exactly", "two", "settled", "authorizations", "appear", "under" | "for", "merchant", "reference", _] => (&evidence[8], 2),
+            ["exactly", "one", "settled", "authorization", "appears", "under" | "for", "merchant", "reference", _] => {
+                (&evidence[8], 1)
+            }
+            ["two", "settled", "authorizations", "were", "recorded", "under" | "for", "merchant", "reference", _] => {
+                (&evidence[8], 2)
+            }
+            ["exactly", "two", "settled", "authorizations", "appear", "under" | "for", "merchant", "reference", _] => {
+                (&evidence[8], 2)
+            }
             _ => return None,
         }
     };
@@ -3638,16 +3662,25 @@ pub(crate) fn atomic_duplicate_settlement_relation(
 fn settlement_option_claim(text: &str) -> Option<(String, bool)> {
     let folded = fold_text(text.trim());
     let surface = folded.strip_suffix('.').unwrap_or(&folded);
-    let (positive, polarity) = if let Some(reference) = surface.strip_prefix("two settled authorizations appear for merchant reference ") {
+    let (positive, polarity) = if let Some(reference) =
+        surface.strip_prefix("two settled authorizations appear for merchant reference ")
+    {
         (reference, true)
     } else {
-        (surface.strip_prefix("two settled authorizations do not appear for merchant reference ")?, false)
+        (
+            surface
+                .strip_prefix("two settled authorizations do not appear for merchant reference ")?,
+            false,
+        )
     };
     let digits = positive.strip_prefix("m-")?;
     if digits.is_empty() || !digits.bytes().all(|byte| byte.is_ascii_digit()) {
         return None;
     }
-    Some((format!("two settled authorizations appear for merchant reference {positive}"), polarity))
+    Some((
+        format!("two settled authorizations appear for merchant reference {positive}"),
+        polarity,
+    ))
 }
 
 pub(crate) fn atomic_settlement_option_relation(record: &str, option: &str) -> Option<bool> {
@@ -3663,10 +3696,20 @@ pub(crate) fn atomic_settlement_option_relation(record: &str, option: &str) -> O
     Some(entails == polarity)
 }
 
-pub(crate) fn atomic_settlement_options(records: &[&str], options: &[&str]) -> crate::quantity::SymbolicOptionProof {
+pub(crate) fn atomic_settlement_options(
+    records: &[&str],
+    options: &[&str],
+) -> crate::quantity::SymbolicOptionProof {
     use crate::quantity::SymbolicOptionProof::*;
-    let [left, right] = options else { return NotApplicable; };
-    let (Some((left_claim, left_polarity)), Some((right_claim, right_polarity))) = (settlement_option_claim(left), settlement_option_claim(right)) else { return NotApplicable; };
+    let [left, right] = options else {
+        return NotApplicable;
+    };
+    let (Some((left_claim, left_polarity)), Some((right_claim, right_polarity))) = (
+        settlement_option_claim(left),
+        settlement_option_claim(right),
+    ) else {
+        return NotApplicable;
+    };
     if left_claim != right_claim || left_polarity == right_polarity {
         return NotApplicable;
     }
@@ -6826,15 +6869,40 @@ mod tests {
         assert_eq!(analyze(single, duplicate).outcome().0, "negative");
         assert_eq!(analyze(two, duplicate).outcome().0, "affirmative");
         for (record, expected) in [
-            ("Exactly one settled authorization appears under merchant reference M-1.", Some((false, true))),
-            ("Two settled authorizations were recorded under merchant reference M-1.", Some((true, false))),
-            ("Exactly two settled authorizations appear for merchant reference M-1.", Some((true, false))),
-            ("A single settled authorization appears under merchant reference M-1.", None),
-            ("Exactly one settled authorization appears under merchant reference M-2.", None),
-            ("Two pending authorizations were recorded under merchant reference M-1.", None),
-            ("Exactly one settled authorization appears under merchant reference M-1?", None),
+            (
+                "Exactly one settled authorization appears under merchant reference M-1.",
+                Some((false, true)),
+            ),
+            (
+                "Two settled authorizations were recorded under merchant reference M-1.",
+                Some((true, false)),
+            ),
+            (
+                "Exactly two settled authorizations appear for merchant reference M-1.",
+                Some((true, false)),
+            ),
+            (
+                "A single settled authorization appears under merchant reference M-1.",
+                None,
+            ),
+            (
+                "Exactly one settled authorization appears under merchant reference M-2.",
+                None,
+            ),
+            (
+                "Two pending authorizations were recorded under merchant reference M-1.",
+                None,
+            ),
+            (
+                "Exactly one settled authorization appears under merchant reference M-1?",
+                None,
+            ),
         ] {
-            assert_eq!(atomic_duplicate_settlement_relation(record, duplicate), expected, "{record}");
+            assert_eq!(
+                atomic_duplicate_settlement_relation(record, duplicate),
+                expected,
+                "{record}"
+            );
         }
         assert_eq!(
             atomic_duplicate_settlement_relation(

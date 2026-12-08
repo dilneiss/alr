@@ -3348,7 +3348,16 @@ fn scoped_option_relation(strategy: &str) -> Option<ScopedOptionRelation> {
                 .map(|(entails, _)| entails)
         }),
         "symbolic_binary_state" => Some(crate::noul_evidence::atomic_binary_record_relation),
-        "symbolic_settlement_count" => Some(crate::noul_evidence::atomic_settlement_option_relation),
+        "symbolic_numeric_interval" => Some(|record, claim| {
+            match crate::noul_evidence::atomic_numeric_interval_relation(record, claim)? {
+                crate::quantity::QuantitativeVerdict::True => Some(true),
+                crate::quantity::QuantitativeVerdict::False => Some(false),
+                _ => None,
+            }
+        }),
+        "symbolic_settlement_count" => {
+            Some(crate::noul_evidence::atomic_settlement_option_relation)
+        }
         _ => None,
     }
 }
@@ -9165,6 +9174,73 @@ mod tests {
             atomic_binary_state_relation("The terminal is not enabled", claim),
             Some(false)
         );
+    }
+
+    #[test]
+    fn bounded_observations_resolve_only_a_proven_choice_and_score_level() {
+        let levels = [
+            "The response time is less than 10 seconds",
+            "The response time is at least 10 and less than 20 seconds",
+            "The response time is at least 20 seconds",
+        ];
+        for (records, expected) in [
+            (vec!["The response time is less than 9000 ms."], Some(0)),
+            (
+                vec!["The response time is at least 12 and less than 18 seconds."],
+                Some(1),
+            ),
+            (vec!["The response time is at least 20000 ms."], Some(2)),
+            (vec!["The response time is at least 12 seconds."], None),
+            (
+                vec!["The response time is at least 9 and less than 18 seconds."],
+                None,
+            ),
+            (
+                vec!["The other response time is at least 20 seconds."],
+                None,
+            ),
+            (vec!["The response time is at least 20 seconds?"], None),
+            (
+                vec![
+                    "The response time is at least 20 seconds.",
+                    "The response time is less than 10 seconds.",
+                ],
+                None,
+            ),
+        ] {
+            for profile in ["fast", "balanced", "deep_local"] {
+                let req: DecisionsRequest = serde_json::from_value(json!({
+                    "profile":profile,"reference_time":"2026-12-02T00:00:00Z",
+                    "evidence":records.iter().enumerate().map(|(i,s)| mk_ev(&format!("e{i}"),s,TrustTier::VerifiedInternal)).collect::<Vec<_>>(),
+                    "questions":{"choice":{"type":"choice","criteria":{"a":levels[0],"b":levels[1],"c":levels[2]}},"score":{"type":"score","criteria":{"min":0,"max":2,"levels":levels}}}
+                })).unwrap();
+                let out = evaluate_decisions(&req, &DecisionsEvalContext::default()).unwrap();
+                let choice = &out.answers["choice"];
+                let score = &out.answers["score"];
+                assert_eq!(
+                    choice.answer.as_str(),
+                    expected.map(|i| ["a", "b", "c"][i]),
+                    "{records:?}"
+                );
+                assert_eq!(
+                    score.answer.as_f64(),
+                    expected.map(|i| i as f64),
+                    "{records:?}"
+                );
+                for answer in [choice, score] {
+                    assert!(!answer.action_authorized);
+                    if expected.is_some() {
+                        assert!(answer
+                            .citations
+                            .iter()
+                            .any(|c| c.polarity == CitationPolarity::Supporting
+                                && records.contains(&c.matched_excerpt.as_str())));
+                    } else {
+                        assert!(answer.probabilities.is_empty());
+                    }
+                }
+            }
+        }
     }
 
     #[test]
