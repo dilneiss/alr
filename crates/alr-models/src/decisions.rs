@@ -3277,12 +3277,6 @@ fn evaluate_choice_question(
     }
 
     let top_ev = rank_evidence_for_question(qspec, req, &shared.active, 8);
-    let combined_text = top_ev
-        .iter()
-        .map(|(p, _)| p.clean_excerpt.as_str())
-        .collect::<Vec<_>>()
-        .join(". ");
-
     // Identical raw descriptions cannot distinguish opaque labels, regardless
     // of the scorer or adapter used below. Keep punctuation-sensitive variants
     // distinct here: a numeric operator or logical grouping can change meaning.
@@ -3290,6 +3284,37 @@ fn evaluate_choice_question(
     let indistinguishable_candidates = raw_cands
         .iter()
         .any(|candidate| !exact_descriptions.insert(candidate.description.trim()));
+    if indistinguishable_candidates {
+        return Ok(DecisionAnswer {
+            question_id: qid.to_string(),
+            question_type: "choice".to_string(),
+            status: DecisionResolutionStatus::Abstained,
+            answer: Value::Null,
+            state: None,
+            probabilities: BTreeMap::new(),
+            confidence: 0.0,
+            calibrated_probability: None,
+            calibration_status: "uncalibrated".to_string(),
+            score_details: None,
+            citations: choice_citations(&top_ev, &raw_cands, None),
+            contradicting_citations: Vec::new(),
+            joint_proof: None,
+            joint_conflict: None,
+            reasoning:
+                "abstained via choice_candidate_identity_guard: identical_candidate_descriptions"
+                    .to_string(),
+            decision_strategy: "choice_candidate_identity_guard".to_string(),
+            refusal_reason: Some("abstained choice (identical_candidate_descriptions)".to_string()),
+            order_invariant: Some(true),
+            id_invariant: Some(true),
+            action_authorized: false,
+        });
+    }
+    let combined_text = top_ev
+        .iter()
+        .map(|(p, _)| p.clean_excerpt.as_str())
+        .collect::<Vec<_>>()
+        .join(". ");
 
     // Order-invariant and label-ID-invariant canonicalization:
     // Sort by (canonical_description_sha256, original_index) and evaluate under neutral
@@ -3388,13 +3413,6 @@ fn evaluate_choice_question(
         }
     }
 
-    if indistinguishable_candidates {
-        chosen_slot = None;
-        chosen_conf = 0.0;
-        abstained = true;
-        reason = "identical_candidate_descriptions".to_string();
-        strategy = "choice_candidate_identity_guard".to_string();
-    }
     let chosen_label = chosen_slot.and_then(|idx| canonical_slots.get(idx).map(|c| c.2.clone()));
     let probs = if abstained || chosen_label.is_none() {
         BTreeMap::new()
