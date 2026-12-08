@@ -2574,6 +2574,16 @@ pub fn score_rubric_quantitative_alignment(input_text: &str, level_desc: &str) -
     if raw_in.is_empty() || lvl_q.is_empty() {
         return (0.0, 0.0);
     }
+    // Use the same precise clause-level windows as quantitative Noul.
+    // TemporalScope alone conflates yesterday, last week and last month.
+    let periods = |text: &str| {
+        quantity_clauses(&fold_lower_ascii(text))
+            .iter()
+            .map(|clause| quantity_time_window(clause))
+            .collect::<Vec<_>>()
+    };
+    let input_periods = periods(input_text);
+    let level_periods = periods(level_desc);
     // When both observed measurements and SLA/policy limit bounds exist in the input text
     // (e.g. "resolved in 96 hours breaching 72 hour limit"), evaluate rubric thresholds strictly
     // against the observed performance values.
@@ -2597,6 +2607,15 @@ pub fn score_rubric_quantitative_alignment(input_text: &str, level_desc: &str) -
     let mut checked = 0usize;
     for lq in &lvl_q {
         for iq in &in_q {
+            let Some(period) = level_periods.get(lq.clause_index) else {
+                continue;
+            };
+            if *period == QuantityTimeWindow::Ambiguous
+                || input_periods.get(iq.clause_index) != Some(period)
+                || !same_quantity_scope(iq, lq)
+            {
+                continue;
+            }
             if !iq.unit_family.is_compatible(lq.unit_family) {
                 continue;
             }
@@ -2636,6 +2655,68 @@ pub fn score_rubric_quantitative_alignment(input_text: &str, level_desc: &str) -
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn score_quantitative_alignment_respects_explicit_identity_and_period() {
+        for (evidence, level, expected) in [
+            (
+                "Order 101 total is $180.",
+                "Order 102 total exceeds $150.",
+                (0.0, 0.0),
+            ),
+            (
+                "Order 101 total is $180.",
+                "Order 101 total exceeds $150.",
+                (1.0, 0.0),
+            ),
+            (
+                "Order 101 total is $120. Order 102 total is $180.",
+                "Order 101 total exceeds $150.",
+                (0.0, 1.0),
+            ),
+            (
+                "Order 101 total is $120. Order 102 total is $180.",
+                "Order 102 total exceeds $150.",
+                (1.0, 0.0),
+            ),
+            (
+                "Order total is $180.",
+                "Order 102 total exceeds $150.",
+                (0.0, 0.0),
+            ),
+            (
+                "Order 101 total was $180 yesterday.",
+                "Order 101 total currently exceeds $150.",
+                (0.0, 0.0),
+            ),
+            (
+                "Order 101 total was $180 last week.",
+                "Order 101 total exceeded $150 yesterday.",
+                (0.0, 0.0),
+            ),
+            (
+                "Order 101 total was $180 yesterday.",
+                "Order 101 total exceeded $150 yesterday.",
+                (1.0, 0.0),
+            ),
+            (
+                "Order 101 total was $180 yesterday and today.",
+                "Order 101 total exceeds $150.",
+                (0.0, 0.0),
+            ),
+            (
+                "O pedido 101 totaliza R$ 180.",
+                "O pedido 102 excede R$ 150.",
+                (0.0, 0.0),
+            ),
+        ] {
+            assert_eq!(
+                score_rubric_quantitative_alignment(evidence, level),
+                expected,
+                "{evidence} / {level}"
+            );
+        }
+    }
 
     #[test]
     fn exact_decimal_arithmetic_and_overflow_guards() {
