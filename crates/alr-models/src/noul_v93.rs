@@ -926,8 +926,8 @@ fn has_reporting_attribution_frame(folded: &str) -> bool {
 
 fn strip_reporting_prefix(text: &str) -> String {
     let trimmed = text.trim();
-    let folded = fold_ascii_lower(trimmed);
-    for cue in [
+    let (folded, source_offsets) = fold_with_offsets(trimmed);
+    let cues = [
         " says that ",
         " says ",
         " said that ",
@@ -950,16 +950,22 @@ fn strip_reporting_prefix(text: &str) -> String {
         " relatou que ",
         " alega que ",
         " alegou que ",
-    ] {
-        if let Some(pos) = folded.find(cue) {
-            let start = pos + cue.len();
-            if start < trimmed.len() && trimmed.is_char_boundary(start) {
-                let tail = trimmed[start..].trim().trim_matches('"').trim();
-                if tail.split_whitespace().count() >= 2 {
-                    return tail.to_string();
-                }
-            }
-        }
+    ];
+    // Select the outermost reporting cue, preferring the full complementizer
+    // form when two cues start at the same position. Do not skip an incomplete
+    // outer report to strip a later speaker. Map folded offsets back to UTF-8.
+    if let Some((pos, len)) = cues
+        .iter()
+        .filter_map(|cue| folded.find(cue).map(|pos| (pos, cue.len())))
+        .min_by_key(|&(pos, len)| (pos, std::cmp::Reverse(len)))
+    {
+        let start = source_offsets[pos + len];
+        let tail = trimmed[start..].trim().trim_matches('"').trim();
+        return if tail.split_whitespace().count() >= 2 {
+            tail.to_string()
+        } else {
+            trimmed.to_string()
+        };
     }
     if let Some((_, rhs)) = trimmed.split_once(':') {
         let tail = rhs.trim().trim_matches('"').trim();
@@ -3643,6 +3649,34 @@ mod tests {
                 assert_eq!(result.state, expected, "{order:?} | {claim}: {result:?}");
                 assert!(!result.action_authorized);
             }
+        }
+    }
+
+    #[test]
+    fn reporting_prefix_preserves_unicode_and_outer_report_scope() {
+        for (record, expected) in [
+            (
+                "O técnico afirma que a válvula está aberta.",
+                "a válvula está aberta.",
+            ),
+            (
+                "A comissão confirma que o relatório foi entregue.",
+                "o relatório foi entregue.",
+            ),
+            (
+                "The inspector reports that the technician says the unit is active.",
+                "the technician says the unit is active.",
+            ),
+            (
+                "The inspector says that the technician confirms the result.",
+                "the technician confirms the result.",
+            ),
+            (
+                "The inspector reports that the unit is active.",
+                "the unit is active.",
+            ),
+        ] {
+            assert_eq!(strip_reporting_prefix(record), expected, "{record}");
         }
     }
 
