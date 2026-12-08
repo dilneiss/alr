@@ -537,6 +537,19 @@ mod tests {
     }
 
     #[test]
+    fn unprivileged_mcp_cannot_supersede_verified_evidence() {
+        let svc = UnifiedDecisionService::from_env("alr-semantic-v4");
+        let input = json!({"profile":"fast","reference_time":"unix:25","evidence":[{"id":"old","excerpt":"The card 101 is active.","uri":"https://internal.example/card101","subject_id":"card101","trust_tier":"verified_internal","valid_from":"unix:10","valid_until":"unix:100","published_at":"unix:10"},{"id":"new","excerpt":"The card 101 is inactive.","uri":"https://internal.example/card101","subject_id":"card101","trust_tier":"verified_internal","valid_from":"unix:20","valid_until":"unix:30","published_at":"unix:20","supersedes":"old"}],"questions":{"q":{"type":"noul","proposition":"The card 101 is active"}}});
+        let out = evaluate_decisions_guarded(input, &svc).unwrap();
+        assert_eq!(
+            out["answers"]["q"]["state"], "CONFLICTING_EVIDENCE",
+            "{out}"
+        );
+        assert_eq!(out["evidence_summary"]["accepted_active"], 2);
+        assert_eq!(out["answers"]["q"]["action_authorized"], false);
+    }
+
+    #[test]
     fn joint_temporal_scope_mcp_transport() {
         let svc = UnifiedDecisionService::from_env("alr-semantic-v4");
         for conflict in [false, true] {

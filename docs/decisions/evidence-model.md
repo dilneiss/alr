@@ -12,6 +12,7 @@ ALR separates **data** (`evidence[]`, `state`, `subject`) from **control logic**
 - **`subject_id`** (`string?`): Entity identifier binding this excerpt to a specific `Subject`.
 - **`published_at` / `retrieved_at`** (`string?`): RFC3339 / ISO-8601 or `unix:<epoch>` timestamps.
 - **`valid_from` / `valid_until`** (`string?`): Explicit temporal validity window.
+- **`supersedes`** (`string?`): Explicit predecessor ID for a verified internal version pair; never inferred from publication order. Both records must describe the same identified atomic binary property, have matching nonempty subject bindings and source URIs, and declare complete intervals and strictly ordered publication/start times. An explicit reference time is required. Replacement persists after successor expiry; the predecessor remains auditable but is not revived. Forks, chains, unverified records and altered source material cannot acquire replacement authority.
 - **`trust_tier`** (`enum`):
   - `verified_internal` (`1.00`)
   - `trusted_external` (`0.90`)

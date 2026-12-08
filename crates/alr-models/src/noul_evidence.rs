@@ -1771,6 +1771,40 @@ pub(crate) fn binary_state_scope_matches(evidence: &str, claim: &str) -> Option<
     Some(evidence.subject == claim.subject && evidence.axis == claim.axis)
 }
 
+/// A replacement must describe one complete, identified, factual property,
+/// not merely share vocabulary or contain a matching fragment.
+pub(crate) fn verified_replacement_scope_matches(previous: &str, successor: &str) -> bool {
+    fn scope(text: &str) -> Option<(Vec<String>, usize)> {
+        let text = text.trim().trim_end_matches('.').trim();
+        if !text
+            .chars()
+            .all(|c| c.is_alphanumeric() || c.is_whitespace())
+        {
+            return None;
+        }
+        let facts = clause_facts(text);
+        if facts.modality != "asserted"
+            || facts.temporal != "unspecified"
+            || facts.source.is_some()
+            || facts.correction
+            || facts.has_anaphor
+        {
+            return None;
+        }
+        let frame = binary_clause(&facts.tokens)?;
+        if frame.subject.len() < 2
+            || !frame
+                .subject
+                .last()
+                .is_some_and(|id| !id.is_empty() && id.chars().all(|c| c.is_ascii_digit()))
+        {
+            return None;
+        }
+        Some((frame.subject.to_vec(), frame.axis))
+    }
+    scope(previous).is_some_and(|old| scope(successor) == Some(old))
+}
+
 fn binary_relation(
     claim: &BinaryClause<'_>,
     facts: &ClauseFacts,

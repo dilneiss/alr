@@ -50,7 +50,8 @@
             "default": "unverified"
           },
           "valid_from": { "type": "string" },
-          "valid_until": { "type": "string" }
+          "valid_until": { "type": "string" },
+          "supersedes": { "type": "string", "description": "Explicit predecessor evidence ID. Applied only to an isolated verified internal version pair for the same identified binary property, source URI, subject binding and explicit as-of instant." }
         }
       }
     },
