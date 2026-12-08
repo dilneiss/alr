@@ -2430,6 +2430,45 @@ pub(crate) fn atomic_denial_conflict<'a>(
     has_denial.then_some(evidence)
 }
 
+/// Prove a polarity conflict across independently scoped atomic records.
+/// Never concatenate records or remove contextual material to obtain a proof.
+/// The caller must already have established record eligibility and scope.
+pub(crate) fn atomic_denial_records_conflict<'a>(
+    records: &[&'a str],
+    claim: &str,
+) -> Option<Vec<(&'a str, bool)>> {
+    if !(2..=32).contains(&records.len())
+        || records.iter().map(|record| record.len()).sum::<usize>() > 8192
+    {
+        return None;
+    }
+    fn surface(text: &str) -> &str {
+        let text = text.trim();
+        text.strip_suffix('.').unwrap_or(text).trim_end()
+    }
+    let claim = surface(claim);
+    if !records.iter().any(|record| surface(record) == claim) {
+        return None;
+    }
+    let mut evidence = Vec::with_capacity(records.len());
+    let mut has_denial = false;
+    for record in records {
+        let sentence = surface(record);
+        let negated = if sentence == claim {
+            false
+        } else if atomic_irregular_past_denial(record, claim)
+            || atomic_quantified_object_denial(record, claim)
+        {
+            has_denial = true;
+            true
+        } else {
+            return None;
+        };
+        evidence.push((sentence, negated));
+    }
+    has_denial.then_some(evidence)
+}
+
 /// A replacement must describe one complete, identified, factual property,
 /// not merely share vocabulary or contain a matching fragment.
 pub(crate) fn verified_replacement_scope_matches(previous: &str, successor: &str) -> bool {
