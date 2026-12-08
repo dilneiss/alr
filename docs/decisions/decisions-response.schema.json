@@ -122,6 +122,16 @@
             "type": "array",
             "items": { "$ref": "#/$defs/evidence_citation" }
           },
+          "joint_proof": {
+            "type": "object",
+            "description": "A jointly sufficient set of complete premises. Individual premise polarity remains contextual; this is not a calibrated probability.",
+            "required": ["method", "conclusion", "premises"],
+            "properties": {
+              "method": { "const": "bounded_binary_sat_v1" },
+              "conclusion": { "type": "boolean" },
+              "premises": { "type": "array", "minItems": 2, "maxItems": 10, "items": { "$ref": "#/$defs/evidence_citation" } }
+            }
+          },
           "reasoning": { "type": "string" },
           "decision_strategy": { "type": "string" },
           "refusal_reason": { "type": ["string", "null"] },
