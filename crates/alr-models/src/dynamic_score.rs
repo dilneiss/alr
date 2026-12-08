@@ -901,10 +901,12 @@ pub fn parse_multi_criteria_rubric(spec: &Value) -> anyhow::Result<MultiCriteria
         if !total_weight.is_finite() {
             bail!("total criterion weight must be finite");
         }
-        let critical = cmap
-            .get("critical")
-            .and_then(|v| v.as_bool())
-            .unwrap_or(false);
+        // An invalid explicit flag must never silently disable a critical gate.
+        let critical = match cmap.get("critical") {
+            None => false,
+            Some(Value::Bool(value)) => *value,
+            Some(_) => bail!("criterion `{cid}` critical must be a boolean"),
+        };
         let sub_val = cmap.get("rubric").unwrap_or(item);
         let rubric = parse_rubric(sub_val)?;
         criteria.push(CriterionSpec {
@@ -1587,6 +1589,37 @@ mod tests {
         assert_eq!(tiny.level_scale_value(1), 5e-13);
         assert_eq!(tiny.level_scale_value(2), tiny.max);
         assert_eq!(tiny.from_scale(tiny.max), 1.0);
+    }
+
+    #[test]
+    fn critical_criterion_requires_an_explicit_boolean_when_present() {
+        for invalid in [
+            json!("true"),
+            json!("false"),
+            json!(1),
+            json!(0),
+            Value::Null,
+            json!([]),
+            json!({}),
+        ] {
+            let spec =
+                json!({"criteria":[{"id":"required","critical":invalid,"rubric":["low","high"]}]});
+            let err = parse_multi_criteria_rubric(&spec).unwrap_err();
+            assert!(err.to_string().contains("critical"), "{spec}: {err}");
+        }
+        for critical in [None, Some(false), Some(true)] {
+            let mut required = json!({"id":"required","weight":1,"rubric":["absent","present"]});
+            if let Some(value) = critical {
+                required["critical"] = json!(value);
+            }
+            let spec = parse_multi_criteria_rubric(&json!({"criteria":[
+                {"weight":3,"rubric":["low","high"]}, required
+            ]}))
+            .unwrap();
+            let out = score_multi_criteria("high", &spec, score);
+            assert_eq!(out.abstained, critical == Some(true), "{out:?}");
+            assert!(!out.action_authorized);
+        }
     }
 
     #[test]

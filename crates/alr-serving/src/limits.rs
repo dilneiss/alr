@@ -229,6 +229,25 @@ mod tests {
     }
 
     #[test]
+    fn rejects_malformed_critical_criterion_at_input_boundary() {
+        let limits = InputLimits::default();
+        for invalid in [json!("true"), json!(1), Value::Null] {
+            let spec =
+                json!({"criteria":[{"id":"required","critical":invalid,"rubric":["low","high"]}]});
+            assert!(limits
+                .check_rubric(&spec)
+                .unwrap_err()
+                .to_string()
+                .contains("critical"));
+        }
+        for valid in [json!(true), json!(false)] {
+            let spec =
+                json!({"criteria":[{"id":"required","critical":valid,"rubric":["low","high"]}]});
+            assert_eq!(limits.check_rubric(&spec).unwrap(), 2);
+        }
+    }
+
+    #[test]
     fn bounds_text_and_proposition() {
         let limits = InputLimits {
             max_text_bytes: 8,
