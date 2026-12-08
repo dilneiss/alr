@@ -183,6 +183,94 @@ async fn negated_binary_opposite_preserves_scope_and_conflicts_across_transports
 }
 
 #[tokio::test]
+async fn factual_scope_guards_preserve_unknown_and_exact_polarity_across_transports() {
+    let tmp = TempDir::new().unwrap();
+    let data = tmp.path().join("data");
+    let auth = tmp.path().join("auth");
+    std::fs::create_dir_all(&data).unwrap();
+    std::fs::create_dir_all(&auth).unwrap();
+    let state = Arc::new(AppState::new(test_config(&data, &auth)).unwrap());
+    state.warm_up().unwrap();
+    let cases = [
+        (
+            "The operator repaired the safety valve",
+            "The operator did not inspect the safety valve.",
+            "The operator repaired the safety valve.",
+            "The operator did not repair the safety valve.",
+        ),
+        (
+            "O operador substituiu a válvula principal",
+            "O operador não inspecionou a válvula principal.",
+            "O operador substituiu a válvula principal.",
+            "O operador não substituiu a válvula principal.",
+        ),
+        (
+            "The port was inspected",
+            "The portal was inspected.",
+            "The port was inspected.",
+            "The port was not inspected.",
+        ),
+        (
+            "O fiscal inspecionou a carta",
+            "O fiscal não inspecionou o cartaz.",
+            "O fiscal inspecionou a carta.",
+            "O fiscal não inspecionou a carta.",
+        ),
+    ];
+    for (claim, distractor, support, oppose) in cases {
+        for (records, expected) in [
+            (vec![distractor], "UNKNOWN"),
+            (vec![support, distractor], "TRUE"),
+            (vec![oppose, distractor], "FALSE"),
+            (vec![support, oppose, distractor], "CONFLICTING_EVIDENCE"),
+        ] {
+            for reverse in [false, true] {
+                let mut evidence: Vec<_> = records.iter().enumerate().map(|(i, excerpt)| json!({"id":format!("e{i}"),"excerpt":excerpt,"trust_tier":"verified_internal"})).collect();
+                if reverse {
+                    evidence.reverse();
+                }
+                let payload = json!({"profile":"fast","reference_time":"2026-12-02T00:00:00Z","evidence":evidence,"questions":{"q":{"type":"noul","proposition":claim}}});
+                let (status, rest) = call_rest(
+                    state.clone(),
+                    "POST",
+                    "/v1/decisions",
+                    Some(READER_KEY),
+                    Some(payload.clone()),
+                )
+                .await;
+                let (mcp_status, mcp) =
+                    call_mcp(state.clone(), READER_KEY, "alr.decisions.evaluate", payload).await;
+                assert_eq!(status, StatusCode::OK, "{rest}");
+                assert_eq!(mcp_status, StatusCode::OK, "{mcp}");
+                assert!(mcp["error"].is_null(), "{mcp}");
+                let answer = &rest["answers"]["q"];
+                assert_eq!(answer, &mcp["result"]["answers"]["q"]);
+                assert_eq!(answer["state"], expected, "{claim}: {answer}");
+                assert_eq!(answer["action_authorized"], false);
+                let distractor_id = format!("e{}", records.len() - 1);
+                assert!(answer["citations"]
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .chain(
+                        answer["contradicting_citations"]
+                            .as_array()
+                            .into_iter()
+                            .flatten()
+                    )
+                    .all(|c| c["evidence_id"] != distractor_id));
+                if matches!(expected, "TRUE" | "FALSE") {
+                    assert_eq!(answer["answer"], expected == "TRUE");
+                } else {
+                    assert!(answer["answer"].is_null());
+                    assert_eq!(answer["probabilities"], json!({}));
+                }
+            }
+        }
+    }
+}
+
+#[tokio::test]
 async fn c106_score_conflict_preserves_both_polarities_on_rest_and_mcp() {
     let tmp = TempDir::new().unwrap();
     let data = tmp.path().join("data");
