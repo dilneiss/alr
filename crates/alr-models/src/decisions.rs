@@ -2621,12 +2621,20 @@ fn score_citations(ranked: &[(&PreparedEvidence, f64)], claims: &[&str]) -> Vec<
             };
             (
                 polarity != CitationPolarity::Contextual,
-                score_relation_citation(p, *relevance, polarity, claims, false),
+                *p,
+                *relevance,
+                polarity,
             )
         })
         .collect();
-    attributed.sort_by_key(|(decisive, _)| !decisive);
-    attributed.into_iter().take(3).map(|(_, c)| c).collect()
+    attributed.sort_by_key(|(decisive, ..)| !decisive);
+    attributed
+        .into_iter()
+        .take(3)
+        .map(|(_, record, relevance, polarity)| {
+            score_relation_citation(record, relevance, polarity, claims, false)
+        })
+        .collect()
 }
 
 /// Explicit contradiction is a structural veto, not a learned score or a
@@ -2650,36 +2658,27 @@ fn score_conflict_answer(
                 continue;
             }
             match polarity {
-                CitationPolarity::Supporting => supporting.push(score_relation_citation(
-                    record,
-                    *relevance,
-                    polarity,
-                    &[&claim],
-                    true,
-                )),
-                CitationPolarity::Contradicting => opposing.push(score_relation_citation(
-                    record,
-                    *relevance,
-                    polarity,
-                    &[&claim],
-                    true,
-                )),
+                CitationPolarity::Supporting => supporting.push((*record, *relevance, polarity)),
+                CitationPolarity::Contradicting => opposing.push((*record, *relevance, polarity)),
                 CitationPolarity::Conflicting => {
                     internal_conflict = true;
-                    opposing.push(score_relation_citation(
-                        record,
-                        *relevance,
-                        polarity,
-                        &[&claim],
-                        true,
-                    ));
+                    opposing.push((*record, *relevance, polarity));
                 }
                 CitationPolarity::Contextual => {}
             }
         }
         if internal_conflict || (!supporting.is_empty() && !opposing.is_empty()) {
-            supporting.truncate(3);
-            opposing.truncate(3);
+            // Materialize only citations that will actually be returned. The
+            // complete ranked inventory still participates in conflict detection.
+            let materialize = |records: Vec<(&PreparedEvidence, f64, CitationPolarity)>| {
+                records
+                    .into_iter()
+                    .take(3)
+                    .map(|(record, relevance, polarity)| {
+                        score_relation_citation(record, relevance, polarity, &[&claim], true)
+                    })
+                    .collect()
+            };
             let reason = "explicit contradiction within a score criterion".to_string();
             return Some(DecisionAnswer {
                 question_id: qid.to_string(),
@@ -2692,8 +2691,8 @@ fn score_conflict_answer(
                 calibrated_probability: None,
                 calibration_status: "uncalibrated".to_string(),
                 score_details: None,
-                citations: supporting,
-                contradicting_citations: opposing,
+                citations: materialize(supporting),
+                contradicting_citations: materialize(opposing),
                 joint_proof: None,
                 joint_conflict: None,
                 reasoning: reason.clone(),
@@ -5463,6 +5462,72 @@ mod tests {
         assert!(abstained
             .iter()
             .all(|c| c.polarity == CitationPolarity::Contextual));
+    }
+
+    #[test]
+    fn score_conflict_scans_past_citation_limit_and_preserves_ranked_spans() {
+        let claim = "The pressure gauge is calibrated";
+        let opposite = "The pressure gauge is not calibrated";
+        let filler = "Administrative history and general notes. ".repeat(8);
+        let excerpts: Vec<_> = (0..8)
+            .map(|i| format!("{filler}{}.", if i < 7 { claim } else { opposite }))
+            .collect();
+        let prepared: Vec<_> = excerpts
+            .iter()
+            .enumerate()
+            .map(|(i, excerpt)| PreparedEvidence {
+                item: mk_ev(&format!("e{i}"), excerpt, TrustTier::VerifiedInternal),
+                sha256: String::new(),
+                clean_excerpt: excerpt.clone(),
+                token_set: tokenize_folded_words(excerpt).into_iter().collect(),
+                effective_weight: 1.0,
+                stale: false,
+                out_of_scope: false,
+                untrusted: false,
+                injection_detected: false,
+                duplicate_of: None,
+            })
+            .collect();
+        let ranked: Vec<_> = prepared
+            .iter()
+            .enumerate()
+            .map(|(i, p)| (p, 1.0 - i as f64 * 0.1))
+            .collect();
+        let claims = || [claim.to_string()];
+        assert!(score_conflict_answer("s", &ranked[..7], claims()).is_none());
+        let answer =
+            score_conflict_answer("s", &ranked, claims()).expect("late opposition must veto");
+        assert_eq!(answer.status, DecisionResolutionStatus::ConflictingEvidence);
+        assert!(answer.answer.is_null() && !answer.action_authorized);
+        assert_eq!(
+            answer
+                .citations
+                .iter()
+                .map(|c| c.evidence_id.as_str())
+                .collect::<Vec<_>>(),
+            vec!["e0", "e1", "e2"]
+        );
+        assert_eq!(answer.contradicting_citations.len(), 1);
+        assert_eq!(answer.contradicting_citations[0].evidence_id, "e7");
+        for citation in answer
+            .citations
+            .iter()
+            .chain(&answer.contradicting_citations)
+        {
+            assert_eq!(
+                attribute_record(&citation.matched_excerpt, claim).0,
+                citation.polarity
+            );
+            assert!(citation.matched_excerpt.chars().count() <= 240);
+        }
+        let citations = score_citations(&ranked, &[claim]);
+        assert_eq!(
+            citations
+                .iter()
+                .map(|c| c.evidence_id.as_str())
+                .collect::<Vec<_>>(),
+            vec!["e0", "e1", "e2"]
+        );
     }
 
     #[test]
