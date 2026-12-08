@@ -2385,36 +2385,49 @@ pub(crate) fn atomic_quantified_object_denial(evidence: &str, claim: &str) -> bo
     }
 }
 
-/// Two explicit sentences containing an exact affirmative restatement and a
-/// proven atomic denial form a polarity conflict. Do not strip contextual
-/// sentences, quotations, corrections or temporal qualifiers to obtain it.
-/// Return the original sentence slices in support/denial order.
+/// A bounded record made entirely of exact affirmative restatements and
+/// proven atomic denials forms a polarity conflict when both occur. Repeated
+/// assertions must not hide a conflict. Reject the entire shortcut if any
+/// sentence is outside this grammar; do not erase discourse qualifiers.
+/// Return the original sentence slices and their polarities in source order.
 pub(crate) fn atomic_denial_conflict<'a>(
     state: &'a str,
     claim: &str,
-) -> Option<(&'a str, &'a str)> {
+) -> Option<Vec<(&'a str, bool)>> {
     let state = state.trim();
     if state.len() > 8192 {
         return None;
     }
     let body = state.strip_suffix('.')?;
-    let (first, second) = body.split_once(". ")?;
-    let first = first.trim();
-    let second = second.trim();
-    if first.contains('.') || second.contains('.') {
+    if !body.contains(". ") {
         return None;
     }
     let claim = claim.trim();
     let claim = claim.strip_suffix('.').unwrap_or(claim).trim_end();
-    let (support, denial) = if first == claim {
-        (first, second)
-    } else if second == claim {
-        (second, first)
-    } else {
+    let sentences = body.split(". ").map(str::trim);
+    // Check for an exact positive before doing the more expensive proof.
+    if !sentences.clone().any(|sentence| sentence == claim) {
         return None;
-    };
-    (atomic_irregular_past_denial(denial, claim) || atomic_quantified_object_denial(denial, claim))
-        .then_some((support, denial))
+    }
+    let mut evidence = Vec::new();
+    let mut has_denial = false;
+    for sentence in sentences {
+        if evidence.len() == 32 || sentence.is_empty() || sentence.contains('.') {
+            return None;
+        }
+        let negated = if sentence == claim {
+            false
+        } else if atomic_irregular_past_denial(sentence, claim)
+            || atomic_quantified_object_denial(sentence, claim)
+        {
+            has_denial = true;
+            true
+        } else {
+            return None;
+        };
+        evidence.push((sentence, negated));
+    }
+    has_denial.then_some(evidence)
 }
 
 /// A replacement must describe one complete, identified, factual property,
@@ -3330,20 +3343,24 @@ pub(crate) fn analyze_criterion(state: &str, proposition: &str) -> NoulEvidence 
 
 fn analyze_for_purpose(state: &str, proposition: &str, criterion_context: bool) -> NoulEvidence {
     if !criterion_context {
-        if let Some((support, denial)) = atomic_denial_conflict(state, proposition) {
+        if let Some(evidence) = atomic_denial_conflict(state, proposition) {
             let tokens = proposition_tokens(proposition);
-            let mut positive = EvidenceItem::new(support, "supports");
-            positive.matched = tokens.clone();
-            positive.coverage = 1.0;
-            let mut negative = EvidenceItem::new(denial, "contradicts");
-            negative.matched = tokens.clone();
-            negative.coverage = 1.0;
-            negative.negations = 1;
+            let (contradicting, supporting) = evidence
+                .into_iter()
+                .map(|(text, negated)| {
+                    let mut item =
+                        EvidenceItem::new(text, if negated { "contradicts" } else { "supports" });
+                    item.matched = tokens.clone();
+                    item.coverage = 1.0;
+                    item.negations = usize::from(negated);
+                    item
+                })
+                .partition(|item| item.negations != 0);
             return NoulEvidence {
                 proposition: proposition.trim().to_string(),
                 proposition_tokens: tokens,
-                supporting: vec![positive],
-                contradicting: vec![negative],
+                supporting,
+                contradicting,
                 neutral: vec![],
                 coverage: 1.0,
                 sufficient: true,

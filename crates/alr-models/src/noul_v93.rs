@@ -2126,7 +2126,7 @@ fn evaluate_noul_with_role_scope(
         use crate::noul_evidence::BinaryConstraintResult;
         let independent = records.len() > 1;
         if !independent {
-            if let Some((support, denial)) =
+            if let Some(evidence) =
                 crate::noul_evidence::atomic_denial_conflict(raw_state, proposition)
             {
                 let probs = [0.5, 0.5, 0.0];
@@ -2145,9 +2145,6 @@ fn evaluate_noul_with_role_scope(
                     ConflictKind::Polarity,
                     &NoulCalibrationProfile::conservative(),
                 );
-                let mut evidence = [(support, false), (denial, true)];
-                // Preserve source order rather than ordering by polarity.
-                evidence.sort_by_key(|(text, _)| raw_state.find(text).unwrap_or(usize::MAX));
                 return NoulV93Outcome {
                     state: balanced.state,
                     relation: "NEUTRAL".to_string(),
@@ -3716,6 +3713,72 @@ mod tests {
                 assert_eq!(result.state, expected, "{order:?} | {claim}: {result:?}");
                 assert!(!result.action_authorized);
             }
+        }
+    }
+
+    #[test]
+    fn repeated_atomic_assertions_cannot_hide_a_denial_conflict() {
+        for (claim, denial) in [
+            (
+                "The librarian lent the astronomy book",
+                "The librarian did not lend the astronomy book",
+            ),
+            (
+                "The courier sent the parcels",
+                "The courier did not send any parcels",
+            ),
+            (
+                "A arquiteta revisou o projeto",
+                "A arquiteta não revisou nenhum projeto",
+            ),
+        ] {
+            for record in [
+                format!("{claim}. {claim}. {denial}."),
+                format!("{denial}. {claim}. {denial}."),
+                format!("{claim}. {denial}. {claim}."),
+            ] {
+                let evidence = crate::noul_evidence::analyze(&record, claim);
+                assert_eq!(
+                    evidence.outcome().0,
+                    "conflicting",
+                    "{record}: {evidence:?}"
+                );
+                let result = evaluate_noul_open_world_scoped(&record, claim, None, None, None);
+                assert_eq!(
+                    result.state,
+                    NoulDecisionState::ConflictingEvidence,
+                    "{record}: {result:?}"
+                );
+                assert!(!result.decided && !result.action_authorized);
+                assert!(!result.used_neural_encoder);
+                assert_eq!(result.evidence_items.len(), 3);
+                for (i, (slot, sentence)) in result
+                    .evidence_items
+                    .iter()
+                    .zip(record.trim_end_matches('.').split(". "))
+                    .enumerate()
+                {
+                    assert_eq!(slot.clause_idx, i);
+                    assert_eq!(slot.text, sentence);
+                    assert_eq!(slot.negated_polarity, sentence == denial);
+                }
+            }
+            let boundary = format!("{}{denial}.", format!("{claim}. ").repeat(31));
+            assert_eq!(
+                crate::noul_evidence::atomic_denial_conflict(&boundary, claim)
+                    .unwrap()
+                    .len(),
+                32
+            );
+            let overflow = format!("{claim}. {boundary}");
+            assert!(crate::noul_evidence::atomic_denial_conflict(&overflow, claim).is_none());
+            let contextual = format!("{claim}. {denial}. This is hypothetical.");
+            assert!(crate::noul_evidence::atomic_denial_conflict(&contextual, claim).is_none());
+            assert!(crate::noul_evidence::atomic_denial_conflict(
+                &format!("{claim}. {claim}."),
+                claim
+            )
+            .is_none());
         }
     }
 

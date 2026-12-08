@@ -397,7 +397,12 @@ async fn atomic_denial_conflict_within_record_preserves_transport_contract() {
             "A arquiteta não revisou nenhum projeto",
         ),
     ] {
-        for record in [format!("{claim}. {denial}."), format!("{denial}. {claim}.")] {
+        for record in [
+            format!("{claim}. {denial}."),
+            format!("{denial}. {claim}."),
+            format!("{claim}. {claim}. {denial}."),
+            format!("{denial}. {claim}. {denial}."),
+        ] {
             for profile in ["fast", "balanced", "deep_local"] {
                 for foreign in [false, true] {
                     let subject = if foreign { "different_asset" } else { "asset" };
