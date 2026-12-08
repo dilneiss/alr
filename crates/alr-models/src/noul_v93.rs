@@ -2165,6 +2165,11 @@ fn evaluate_noul_with_role_scope(
                     return Some(([0.0, 1.0, 0.0], false, "atomic_irregular_past_denial"));
                 }
                 if !independent
+                    && crate::noul_evidence::atomic_quantified_object_denial(raw_state, proposition)
+                {
+                    return Some(([0.0, 1.0, 0.0], false, "atomic_quantified_object_denial"));
+                }
+                if !independent
                     && crate::noul_evidence::atomic_binary_negated_opposite(raw_state, proposition)
                 {
                     return Some(([1.0, 0.0, 0.0], false, "atomic_binary_negated_opposite"));
@@ -2244,7 +2249,10 @@ fn evaluate_noul_with_role_scope(
                         } else {
                             EvidenceSourceTag::Authoritative
                         },
-                        negated_polarity: reason == "atomic_irregular_past_denial",
+                        negated_polarity: matches!(
+                            reason,
+                            "atomic_irregular_past_denial" | "atomic_quantified_object_denial"
+                        ),
                         superseded_by_correction: false,
                         // A premise is not independently an entailment of the
                         // joint query. Preserve record boundaries without votes.
@@ -3654,6 +3662,123 @@ mod tests {
                 assert_eq!(result.state, expected, "{order:?} | {claim}: {result:?}");
                 assert!(!result.action_authorized);
             }
+        }
+    }
+
+    #[test]
+    fn quantified_object_denial_preserves_class_and_action_scope() {
+        use crate::noul_evidence::{analyze, atomic_quantified_object_denial};
+        for (state, claim) in [
+            (
+                "The courier did not send any parcels.",
+                "The courier sent the parcels",
+            ),
+            (
+                "The librarian did not lend any book.",
+                "The librarian lent the book",
+            ),
+            (
+                "The technician did not inspect any valves.",
+                "The technician inspected the valves",
+            ),
+            (
+                "A arquiteta não revisou nenhum projeto.",
+                "A arquiteta revisou o projeto",
+            ),
+            (
+                "O técnico não reparou nenhuma válvula.",
+                "O técnico reparou a válvula",
+            ),
+        ] {
+            assert!(
+                atomic_quantified_object_denial(state, claim),
+                "{state} / {claim}"
+            );
+            let ev = analyze(state, claim);
+            assert_eq!(ev.outcome().0, "negative", "{state} / {claim}");
+            let result = evaluate_noul_open_world_scoped(state, claim, None, None, None);
+            assert_eq!(result.state, NoulDecisionState::False);
+            assert_eq!(result.reason, "atomic_quantified_object_denial");
+            assert!(!result.used_neural_encoder && !result.action_authorized);
+        }
+        for (state, claim) in [
+            (
+                "The courier did not send any parcels.",
+                "The merchant sent the parcels",
+            ),
+            (
+                "The courier did not send any parcels.",
+                "The courier bought the parcels",
+            ),
+            (
+                "The courier did not send any parcels.",
+                "The courier sent the letters",
+            ),
+            (
+                "The courier did not send any parcels.",
+                "The courier sent the parcel",
+            ),
+            (
+                "The courier did not send any parcels.",
+                "The courier sent the fake parcels",
+            ),
+            (
+                "The courier did not send any red parcels.",
+                "The courier sent the parcels",
+            ),
+            (
+                "The courier did not send all parcels.",
+                "The courier sent the parcels",
+            ),
+            (
+                "The courier did not send the parcels.",
+                "The courier sent the parcels",
+            ),
+            (
+                "The courier did not send any parcels yesterday.",
+                "The courier sent the parcels",
+            ),
+            (
+                "If the courier did not send any parcels.",
+                "The courier sent the parcels",
+            ),
+            (
+                "The courier did not send any parcels?",
+                "The courier sent the parcels",
+            ),
+            (
+                "The courier did not send any parcels. The courier sent the parcels.",
+                "The courier sent the parcels",
+            ),
+            (
+                "A arquiteta não revisou nenhum projeto.",
+                "A arquiteta revisou o projeto residencial",
+            ),
+            (
+                "A arquiteta não revisou nenhum projeto comercial.",
+                "A arquiteta revisou o projeto",
+            ),
+            (
+                "A arquiteta não revisou nenhum projeto.",
+                "A arquiteta assinou o projeto",
+            ),
+            (
+                "A arquiteta revisou algum projeto.",
+                "A arquiteta revisou o projeto",
+            ),
+            (
+                "O técnico não reparou nenhuma válvula.",
+                "O técnico reparou a bomba",
+            ),
+            (
+                "O técnico não reparou nenhuma válvula.",
+                "O técnico reparou a valvula",
+            ),
+        ] {
+            assert!(
+                !atomic_quantified_object_denial(state, claim),
+                "{state} / {claim}"
+            );
         }
     }
 

@@ -2160,6 +2160,23 @@ pub(crate) fn atomic_binary_negated_opposite(evidence: &str, claim: &str) -> boo
         && left.negated != right.negated
 }
 
+fn irregular_past_form(base: &str) -> Option<&'static str> {
+    Some(match base {
+        "lend" => "lent",
+        "send" => "sent",
+        "buy" => "bought",
+        "sell" => "sold",
+        "give" => "gave",
+        "take" => "took",
+        "find" => "found",
+        "bring" => "brought",
+        "catch" => "caught",
+        "build" => "built",
+        "choose" => "chose",
+        _ => return None,
+    })
+}
+
 /// Exact simple-past transitive frame with English do-support. Irregular
 /// forms are equivalent only in the predicate slot, never in entity names.
 /// Do not infer missing objects, quantifier subsumption or temporal scope.
@@ -2246,19 +2263,8 @@ pub(crate) fn atomic_irregular_past_denial(evidence: &str, claim: &str) -> bool 
     let Some(base) = left.get(i + 2) else {
         return false;
     };
-    let past = match *base {
-        "lend" => "lent",
-        "send" => "sent",
-        "buy" => "bought",
-        "sell" => "sold",
-        "give" => "gave",
-        "take" => "took",
-        "find" => "found",
-        "bring" => "brought",
-        "catch" => "caught",
-        "build" => "built",
-        "choose" => "chose",
-        _ => return false,
+    let Some(past) = irregular_past_form(base) else {
+        return false;
     };
     let actor = &left[..i];
     let object = &left[i + 3..];
@@ -2268,6 +2274,115 @@ pub(crate) fn atomic_irregular_past_denial(evidence: &str, claim: &str) -> bool 
         && right.starts_with(actor)
         && right[i] == past
         && right[i + 1..] == *object
+}
+
+/// A denial over every member of an explicitly named class refutes a
+/// positive assertion about a definite member of that *same* surface class.
+/// This deliberately does not assume that a compound noun, modified noun,
+/// synonym, singular/plural conversion or omitted referent denotes a subset.
+pub(crate) fn atomic_quantified_object_denial(evidence: &str, claim: &str) -> bool {
+    fn surface(text: &str) -> Option<Vec<&str>> {
+        let text = text.trim();
+        let text = text.strip_suffix('.').unwrap_or(text).trim_end();
+        if text.len() > 4096 || !text.chars().all(|c| c.is_alphabetic() || c == ' ') {
+            return None;
+        }
+        let facts = clause_facts(text);
+        if facts.modality != "asserted"
+            || facts.temporal != "unspecified"
+            || facts.source.is_some()
+            || facts.correction
+            || facts.has_anaphor
+        {
+            return None;
+        }
+        Some(text.split_whitespace().collect())
+    }
+    fn content(word: &str) -> bool {
+        let folded = canonical(word);
+        word.chars().count() >= 3
+            && word.chars().all(char::is_lowercase)
+            && !PROP_STOPWORDS.contains(&folded.as_str())
+            && !NEGATIONS.contains(&folded.as_str())
+            && !DETERMINERS.contains(&folded.as_str())
+            && !SCOPE_BOUNDARIES.contains(&folded.as_str())
+            && !matches!(
+                folded.as_str(),
+                "any"
+                    | "all"
+                    | "every"
+                    | "each"
+                    | "only"
+                    | "more"
+                    | "less"
+                    | "other"
+                    | "same"
+                    | "who"
+                    | "which"
+                    | "when"
+                    | "where"
+                    | "while"
+                    | "unless"
+                    | "before"
+                    | "after"
+                    | "anything"
+                    | "anyone"
+                    | "everyone"
+                    | "todos"
+                    | "todas"
+                    | "cada"
+                    | "qualquer"
+                    | "outro"
+                    | "outra"
+                    | "mais"
+                    | "menos"
+                    | "apenas"
+                    | "somente"
+                    | "antes"
+                    | "depois"
+                    | "quando"
+                    | "onde"
+            )
+    }
+    if !(evidence.contains(" did not ") && evidence.contains(" any ")
+        || evidence.contains(" não ")
+            && (evidence.contains(" nenhum ") || evidence.contains(" nenhuma ")))
+    {
+        return false;
+    }
+    let (Some(left), Some(right)) = (surface(evidence), surface(claim)) else {
+        return false;
+    };
+    match (left.as_slice(), right.as_slice()) {
+        (["The", actor, "did", "not", base, "any", class], ["The", other, past, "the", object]) => {
+            actor == other
+                && class == object
+                && content(actor)
+                && content(class)
+                && base.bytes().all(|b| b.is_ascii_lowercase())
+                && (irregular_past_form(base) == Some(*past)
+                    || (base.len() >= 4
+                        && past.strip_prefix(base).is_some_and(|suffix| {
+                            suffix == "ed" && !base.ends_with('e')
+                                || suffix == "d" && base.ends_with('e')
+                        })))
+        }
+        (
+            [article @ ("A" | "O"), actor, "não", verb, quantifier @ ("nenhum" | "nenhuma"), class],
+            [other_article, other, past, definite, object],
+        ) => {
+            article == other_article
+                && actor == other
+                && verb == past
+                && class == object
+                && content(actor)
+                && content(class)
+                && content(verb)
+                && (verb.ends_with("ou") || verb.ends_with("eu") || verb.ends_with("iu"))
+                && matches!((*quantifier, *definite), ("nenhum", "o") | ("nenhuma", "a"))
+        }
+        _ => false,
+    }
 }
 
 /// A replacement must describe one complete, identified, factual property,
@@ -3251,17 +3366,25 @@ fn analyze_for_purpose(state: &str, proposition: &str, criterion_context: bool) 
                 atomic_irregular_past_denial(state, proposition)
                     .then_some((false, "atomic_irregular_past_denial"))
             })
+            .or_else(|| {
+                atomic_quantified_object_denial(state, proposition)
+                    .then_some((false, "atomic_quantified_object_denial"))
+            })
         {
             let tokens = proposition_tokens(proposition);
             let mut item =
                 EvidenceItem::new(state, if entailed { "supports" } else { "contradicts" });
-            item.modality = if reason == "atomic_irregular_past_denial" {
+            let atomic_denial = matches!(
+                reason,
+                "atomic_irregular_past_denial" | "atomic_quantified_object_denial"
+            );
+            item.modality = if atomic_denial {
                 "asserted"
             } else {
                 "joint_inference"
             }
             .to_string();
-            if reason == "atomic_irregular_past_denial" {
+            if atomic_denial {
                 item.negations = 1;
             }
             item.matched = tokens.clone();

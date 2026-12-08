@@ -4027,7 +4027,9 @@ fn evaluate_noul_question(
         _ if used_structural_recovery
             || matches!(
                 reason_str.as_str(),
-                "exact_reporting_act_identity" | "atomic_irregular_past_denial"
+                "exact_reporting_act_identity"
+                    | "atomic_irregular_past_denial"
+                    | "atomic_quantified_object_denial"
             ) =>
         {
             (None, "uncalibrated".to_string())
@@ -4132,6 +4134,8 @@ fn evaluate_noul_question(
             "symbolic_reporting_act_identity".to_string()
         } else if reason_str == "atomic_irregular_past_denial" {
             "symbolic_irregular_past_denial".to_string()
+        } else if reason_str == "atomic_quantified_object_denial" {
+            "symbolic_quantified_object_denial".to_string()
         } else if used_structural_recovery {
             "conservative_structural_record_recovery".to_string()
         } else if model_opt.is_some() {
