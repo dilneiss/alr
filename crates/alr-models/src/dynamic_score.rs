@@ -432,36 +432,40 @@ struct PolarToken {
 
 fn extract_polar_tokens(text: &str) -> Vec<PolarToken> {
     let folded = fold_lower_ascii(text);
-    let words: Vec<String> = folded
-        .split(|c: char| !c.is_ascii_alphanumeric())
-        .filter(|w| !w.is_empty())
-        .map(str::to_string)
-        .collect();
-
     let mut seen = BTreeSet::new();
     let mut out = Vec::new();
-    let mut neg_window = 0usize;
-    for w in &words {
-        if NEG_PREFIX_WORDS.contains(&w.as_str()) {
-            neg_window = 2;
-            continue;
-        }
-        let is_neg = neg_window > 0;
-        neg_window = neg_window.saturating_sub(1);
-        if w.len() < 3
-            || LEVEL_STOPWORDS.contains(&w.as_str())
-            || w.chars().all(|c| c.is_ascii_digit())
-        {
-            continue;
-        }
-        let stem = stem_en_pt_v92(w);
-        if seen.insert((stem.clone(), is_neg)) {
-            out.push(PolarToken {
-                raw: w.clone(),
-                stem,
-                negated: is_neg,
-                is_concept: false,
-            });
+    // A bounded lexical cue must not spill into another sentence or record.
+    for clause in folded.split(['.', ';', '!', '?', '\n', '\r']) {
+        let words: Vec<String> = clause
+            .split(|c: char| !c.is_ascii_alphanumeric())
+            .filter(|w| !w.is_empty())
+            .map(str::to_string)
+            .collect();
+        let mut neg_window = 0usize;
+        for (index, w) in words.iter().enumerate() {
+            if NEG_PREFIX_WORDS.contains(&w.as_str()) {
+                if !crate::noul_evidence::is_additive_focus_cue(&words, index) {
+                    neg_window = 2;
+                }
+                continue;
+            }
+            let is_neg = neg_window > 0;
+            neg_window = neg_window.saturating_sub(1);
+            if w.len() < 3
+                || LEVEL_STOPWORDS.contains(&w.as_str())
+                || w.chars().all(|c| c.is_ascii_digit())
+            {
+                continue;
+            }
+            let stem = stem_en_pt_v92(w);
+            if seen.insert((stem.clone(), is_neg)) {
+                out.push(PolarToken {
+                    raw: w.clone(),
+                    stem,
+                    negated: is_neg,
+                    is_concept: false,
+                });
+            }
         }
     }
 
@@ -1245,6 +1249,47 @@ mod tests {
             zero.score < 1.0,
             "level 0 must NOT flatten to 2.0: {zero:?}"
         );
+    }
+
+    #[test]
+    fn lexical_negation_respects_clause_boundaries_and_additive_focus() {
+        for (query, predicate) in [
+            ("Not approved. Sealed.", "sealed"),
+            ("Not approved; sealed.", "sealed"),
+            ("Not approved\nSealed", "sealed"),
+            ("Não aprovado. Lacrado.", "lacrado"),
+            ("Not only sealed but also inspected.", "sealed"),
+            ("Não apenas lacrado, mas também inspecionado.", "lacrado"),
+            ("Não somente lacrado.", "lacrado"),
+        ] {
+            let tokens = extract_polar_tokens(query);
+            assert!(
+                tokens.iter().any(|t| t.raw == predicate && !t.negated),
+                "{query}"
+            );
+            assert!(
+                !tokens.iter().any(|t| t.raw == predicate && t.negated),
+                "{query}"
+            );
+            let rubric = parse_rubric(&json!([format!("not {predicate}"), predicate])).unwrap();
+            let result = score(query, &rubric);
+            assert!(
+                !result.abstained && result.level == 1,
+                "{query}: {result:?}"
+            );
+        }
+        for (query, predicate) in [
+            ("not sealed", "sealed"),
+            ("não lacrado", "lacrado"),
+            ("not only inspected but not sealed", "sealed"),
+        ] {
+            assert!(
+                extract_polar_tokens(query)
+                    .iter()
+                    .any(|t| t.raw == predicate && t.negated),
+                "{query}"
+            );
+        }
     }
 
     #[test]
