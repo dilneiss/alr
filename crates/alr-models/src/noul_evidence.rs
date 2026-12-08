@@ -2426,6 +2426,198 @@ fn irregular_past_form(base: &str) -> Option<&'static str> {
         .find_map(|&(b, past, _)| (b == base).then_some(past))
 }
 
+fn atomic_action_surface(text: &str) -> Option<Vec<&str>> {
+    let text = text.trim();
+    let text = text.strip_suffix('.').unwrap_or(text).trim_end();
+    if text.len() > 4096 || !text.bytes().all(|b| b.is_ascii_alphabetic() || b == b' ') {
+        return None;
+    }
+    let facts = clause_facts(text);
+    if facts.modality != "asserted"
+        || facts.temporal != "unspecified"
+        || facts.source.is_some()
+        || facts.correction
+        || facts.has_anaphor
+    {
+        return None;
+    }
+    Some(text.split_whitespace().collect())
+}
+fn definite_action_phrase(words: &[&str], subject: bool) -> bool {
+    (2..=3).contains(&words.len())
+        && words[0] == if subject { "The" } else { "the" }
+        && words[1..].iter().all(|word| {
+            word.bytes().all(|b| b.is_ascii_lowercase())
+                && !NEGATIONS.contains(word)
+                && !DETERMINERS.contains(word)
+                && !SCOPE_BOUNDARIES.contains(word)
+                && !matches!(
+                    *word,
+                    "any"
+                        | "all"
+                        | "every"
+                        | "some"
+                        | "only"
+                        | "also"
+                        | "who"
+                        | "whom"
+                        | "whose"
+                        | "which"
+                        | "that"
+                        | "if"
+                        | "unless"
+                        | "when"
+                        | "where"
+                        | "while"
+                        | "before"
+                        | "after"
+                        | "during"
+                        | "for"
+                        | "to"
+                        | "from"
+                        | "with"
+                        | "by"
+                        | "of"
+                        | "in"
+                        | "on"
+                        | "at"
+                        | "as"
+                        | "did"
+                        | "does"
+                        | "was"
+                        | "were"
+                        | "is"
+                        | "are"
+                        | "be"
+                        | "have"
+                        | "had"
+                        | "has"
+                )
+        })
+}
+
+fn action_participant_name(word: &str) -> bool {
+    let mut bytes = word.bytes();
+    word.len() >= 2
+        && bytes.next().is_some_and(|b| b.is_ascii_uppercase())
+        && bytes.all(|b| b.is_ascii_lowercase())
+}
+#[derive(PartialEq, Eq)]
+struct RecipientAction<'a> {
+    actor: &'a [&'a str],
+    object: &'a [&'a str],
+    recipient: &'a [&'a str],
+    predicate: &'static str,
+}
+fn recipient_action<'a>(words: &'a [&'a str], negated: bool) -> Option<RecipientAction<'a>> {
+    let to = words.iter().position(|w| *w == "to")?;
+    let participant = |phrase: &[&str], subject| {
+        definite_action_phrase(phrase, subject)
+            || matches!(phrase, [single] if action_participant_name(single))
+    };
+    fn identity<'a>(phrase: &'a [&'a str]) -> &'a [&'a str] {
+        if matches!(phrase.first(), Some(&"The" | &"the")) {
+            &phrase[1..]
+        } else {
+            phrase
+        }
+    }
+    if let Some(by) = words.iter().position(|w| *w == "by") {
+        if by <= to + 1 {
+            return None;
+        }
+        let i = words[..to]
+            .iter()
+            .position(|w| matches!(*w, "was" | "were"))?;
+        let object = &words[..i];
+        let recipient = &words[to + 1..by];
+        let actor = &words[by + 1..];
+        let part = match (&words[i..to], negated) {
+            (["was" | "were", "not", part], true) | (["was" | "were", part], false) => *part,
+            _ => return None,
+        };
+        let predicate = IRREGULAR_ACTION_FORMS
+            .iter()
+            .find_map(|&(base, _, participle)| {
+                (matches!(base, "send" | "give" | "lend" | "bring" | "sell") && participle == part)
+                    .then_some(base)
+            })?;
+        if !participant(object, true)
+            || !participant(recipient, false)
+            || !participant(actor, false)
+        {
+            return None;
+        }
+        return Some(RecipientAction {
+            actor: identity(actor),
+            object: identity(object),
+            recipient: identity(recipient),
+            predicate,
+        });
+    }
+    let recipient = &words[to + 1..];
+    if !participant(recipient, false) {
+        return None;
+    }
+    // Match the complete active frame. No inferred or omitted argument,
+    // additional qualifier, or arbitrary verb stemming is permitted.
+    for (base, past, _) in IRREGULAR_ACTION_FORMS.iter().copied() {
+        if !matches!(base, "send" | "give" | "lend" | "bring" | "sell") {
+            continue;
+        }
+        let Some(i) = words[..to]
+            .iter()
+            .position(|w| *w == if negated { base } else { past })
+        else {
+            continue;
+        };
+        let start = if negated {
+            let start = i.checked_sub(2)?;
+            if words[start..i] != ["did", "not"] {
+                continue;
+            }
+            start
+        } else {
+            i
+        };
+        let actor = &words[..start];
+        let object = &words[i + 1..to];
+        if participant(actor, true) && participant(object, false) {
+            return Some(RecipientAction {
+                actor: identity(actor),
+                object: identity(object),
+                recipient: identity(recipient),
+                predicate: base,
+            });
+        }
+    }
+    None
+}
+
+/// Use the same validated three-argument frames for inference and role-swap
+/// detection. This prevents the fallback from treating a passive permutation
+/// as decisive evidence merely because all surface tokens are present.
+pub(crate) fn exact_passive_recipient_role_swap(evidence: &str, claim: &str) -> Option<bool> {
+    if !evidence.contains(" to ")
+        || !claim.contains(" to ")
+        || !(evidence.contains(" by ") || claim.contains(" by "))
+    {
+        return None;
+    }
+    let left_words = atomic_action_surface(evidence)?;
+    let right_words = atomic_action_surface(claim)?;
+    let left = recipient_action(&left_words, evidence.contains(" not "))?;
+    let right = recipient_action(&right_words, claim.contains(" not "))?;
+    if left.predicate != right.predicate || left == right {
+        return Some(false);
+    }
+    let mut a = [left.actor, left.object, left.recipient];
+    let mut b = [right.actor, right.object, right.recipient];
+    a.sort_unstable();
+    b.sort_unstable();
+    Some(a == b)
+}
+
 /// Exact simple-past transitive relation in active or explicit-agent passive
 /// voice. Returns (entailment, evidence negation) for identical action frames.
 /// Do not infer missing objects, quantifier subsumption or temporal scope.
@@ -2433,177 +2625,11 @@ pub(crate) fn atomic_irregular_action_relation(
     evidence: &str,
     claim: &str,
 ) -> Option<(bool, bool)> {
-    fn surface(text: &str) -> Option<Vec<&str>> {
-        let text = text.trim();
-        let text = text.strip_suffix('.').unwrap_or(text).trim_end();
-        if text.len() > 4096 || !text.bytes().all(|b| b.is_ascii_alphabetic() || b == b' ') {
-            return None;
-        }
-        let facts = clause_facts(text);
-        if facts.modality != "asserted"
-            || facts.temporal != "unspecified"
-            || facts.source.is_some()
-            || facts.correction
-            || facts.has_anaphor
-        {
-            return None;
-        }
-        Some(text.split_whitespace().collect())
-    }
-    fn definite_phrase(words: &[&str], subject: bool) -> bool {
-        (2..=3).contains(&words.len())
-            && words[0] == if subject { "The" } else { "the" }
-            && words[1..].iter().all(|word| {
-                word.bytes().all(|b| b.is_ascii_lowercase())
-                    && !NEGATIONS.contains(word)
-                    && !DETERMINERS.contains(word)
-                    && !SCOPE_BOUNDARIES.contains(word)
-                    && !matches!(
-                        *word,
-                        "any"
-                            | "all"
-                            | "every"
-                            | "some"
-                            | "only"
-                            | "also"
-                            | "who"
-                            | "whom"
-                            | "whose"
-                            | "which"
-                            | "that"
-                            | "if"
-                            | "unless"
-                            | "when"
-                            | "where"
-                            | "while"
-                            | "before"
-                            | "after"
-                            | "during"
-                            | "for"
-                            | "to"
-                            | "from"
-                            | "with"
-                            | "by"
-                            | "of"
-                            | "in"
-                            | "on"
-                            | "at"
-                            | "as"
-                            | "did"
-                            | "does"
-                            | "was"
-                            | "were"
-                            | "is"
-                            | "are"
-                            | "be"
-                            | "have"
-                            | "had"
-                            | "has"
-                    )
-            })
-    }
     #[derive(PartialEq, Eq)]
     struct Action<'a> {
         actor: &'a [&'a str],
         object: &'a [&'a str],
         predicate: &'static str,
-    }
-    fn name(word: &str) -> bool {
-        let mut bytes = word.bytes();
-        word.len() >= 2
-            && bytes.next().is_some_and(|b| b.is_ascii_uppercase())
-            && bytes.all(|b| b.is_ascii_lowercase())
-    }
-    #[derive(PartialEq, Eq)]
-    struct RecipientAction<'a> {
-        actor: &'a [&'a str],
-        object: &'a [&'a str],
-        recipient: &'a [&'a str],
-        predicate: &'static str,
-    }
-    fn recipient_action<'a>(words: &'a [&'a str], negated: bool) -> Option<RecipientAction<'a>> {
-        let to = words.iter().position(|w| *w == "to")?;
-        let participant = |phrase: &[&str], subject| {
-            definite_phrase(phrase, subject) || matches!(phrase, [single] if name(single))
-        };
-        fn identity<'a>(phrase: &'a [&'a str]) -> &'a [&'a str] {
-            if matches!(phrase.first(), Some(&"The" | &"the")) {
-                &phrase[1..]
-            } else {
-                phrase
-            }
-        }
-        if let Some(by) = words.iter().position(|w| *w == "by") {
-            if by <= to + 1 {
-                return None;
-            }
-            let i = words[..to]
-                .iter()
-                .position(|w| matches!(*w, "was" | "were"))?;
-            let object = &words[..i];
-            let recipient = &words[to + 1..by];
-            let actor = &words[by + 1..];
-            let part = match (&words[i..to], negated) {
-                (["was" | "were", "not", part], true) | (["was" | "were", part], false) => *part,
-                _ => return None,
-            };
-            let predicate = IRREGULAR_ACTION_FORMS
-                .iter()
-                .find_map(|&(base, _, participle)| {
-                    (matches!(base, "send" | "give" | "lend" | "bring" | "sell")
-                        && participle == part)
-                        .then_some(base)
-                })?;
-            if !participant(object, true)
-                || !participant(recipient, false)
-                || !participant(actor, false)
-            {
-                return None;
-            }
-            return Some(RecipientAction {
-                actor: identity(actor),
-                object: identity(object),
-                recipient: identity(recipient),
-                predicate,
-            });
-        }
-        let recipient = &words[to + 1..];
-        if !participant(recipient, false) {
-            return None;
-        }
-        // Match the complete active frame. No inferred or omitted argument,
-        // additional qualifier, or arbitrary verb stemming is permitted.
-        for (base, past, _) in IRREGULAR_ACTION_FORMS.iter().copied() {
-            if !matches!(base, "send" | "give" | "lend" | "bring" | "sell") {
-                continue;
-            }
-            let Some(i) = words[..to]
-                .iter()
-                .position(|w| *w == if negated { base } else { past })
-            else {
-                continue;
-            };
-            let start = if negated {
-                let start = i.checked_sub(2)?;
-                if words[start..i] != ["did", "not"] {
-                    continue;
-                }
-                start
-            } else {
-                i
-            };
-            let actor = &words[..start];
-            let object = &words[i + 1..to];
-            if participant(actor, true) && participant(object, false) {
-                return Some(RecipientAction {
-                    actor: identity(actor),
-                    object: identity(object),
-                    recipient: identity(recipient),
-                    predicate: base,
-                });
-            }
-        }
-        None
     }
     fn action<'a>(words: &'a [&'a str], negated: bool) -> Option<Action<'a>> {
         if let Some(by) = words.iter().position(|w| *w == "by") {
@@ -2619,7 +2645,7 @@ pub(crate) fn atomic_irregular_action_relation(
             let predicate = IRREGULAR_ACTION_FORMS
                 .iter()
                 .find_map(|&(base, _, participle)| (participle == part).then_some(base))?;
-            if !definite_phrase(actor, false) || !definite_phrase(object, true) {
+            if !definite_action_phrase(actor, false) || !definite_action_phrase(object, true) {
                 return None;
             }
             return Some(Action {
@@ -2646,7 +2672,7 @@ pub(crate) fn atomic_irregular_action_relation(
                 .find_map(|&(base, past, _)| (past == words[start]).then_some(base))?;
             (&words[..start], predicate)
         };
-        if !definite_phrase(actor, true) || !definite_phrase(object, false) {
+        if !definite_action_phrase(actor, true) || !definite_action_phrase(object, false) {
             return None;
         }
         Some(Action {
@@ -2665,7 +2691,8 @@ pub(crate) fn atomic_irregular_action_relation(
             }
             _ => return None,
         };
-        (name(actor) && name(object) && actor != object).then_some((actor, object))
+        (action_participant_name(actor) && action_participant_name(object) && actor != object)
+            .then_some((actor, object))
     }
     // Fast reject before allocating or classifying unrelated records.
     let left_negated = evidence.contains(" not ");
@@ -2673,8 +2700,8 @@ pub(crate) fn atomic_irregular_action_relation(
     if !left_negated && !right_negated && (evidence.contains(" by ") == claim.contains(" by ")) {
         return None;
     }
-    let left = surface(evidence)?;
-    let right = surface(claim)?;
+    let left = atomic_action_surface(evidence)?;
+    let right = atomic_action_surface(claim)?;
     if let (Some(a), Some(b)) = (
         recipient_action(&left, left_negated),
         recipient_action(&right, right_negated),
@@ -4295,6 +4322,36 @@ mod tests {
                 );
             }
         }
+    }
+
+    #[test]
+    fn passive_recipient_permutations_are_contextual() {
+        let claim = "Clara sent Daniel to Maria";
+        for reversed in [
+            "Maria was sent to Daniel by Clara.",
+            "Daniel was sent to Clara by Maria.",
+            "Clara was sent to Maria by Daniel.",
+            "Maria was not sent to Daniel by Clara.",
+        ] {
+            let result = analyze(reversed, claim);
+            assert_eq!(result.outcome().0, "insufficient", "{reversed}: {result:?}");
+            assert!(result.supporting.is_empty() && result.contradicting.is_empty());
+            let mixed = analyze(&format!("{reversed} {claim}."), claim);
+            assert_eq!(mixed.outcome().0, "affirmative", "{mixed:?}");
+            assert_eq!(mixed.supporting.len(), 1);
+        }
+        assert_eq!(
+            analyze("Daniel was sent to Maria by Clara.", claim)
+                .outcome()
+                .0,
+            "affirmative"
+        );
+        assert_eq!(
+            analyze("Daniel was not sent to Maria by Clara.", claim)
+                .outcome()
+                .0,
+            "negative"
+        );
     }
 
     #[test]

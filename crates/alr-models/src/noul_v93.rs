@@ -1638,6 +1638,11 @@ fn same_simple_role_frame(left: &RoleTriple, right: &RoleTriple) -> bool {
 
 /// Detect reversed subject/object arguments across active, passive, or "from X to Y" frames.
 pub fn detect_role_swap(premise: &str, hypothesis: &str) -> bool {
+    if let Some(swapped) =
+        crate::noul_evidence::exact_passive_recipient_role_swap(premise, hypothesis)
+    {
+        return swapped;
+    }
     let Some(pt) = extract_directional_triple(premise) else {
         return false;
     };
