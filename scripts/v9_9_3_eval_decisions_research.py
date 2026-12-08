@@ -275,6 +275,11 @@ def score(inventory: list[dict], results: list[dict], candidate_sha: str) -> dic
     }
 
 
+def decisive_summary(part):
+    return (f"decisive_slots={part['decisive_evidence_slots_recalled']}/{part['decisive_evidence_slots']} "
+            f"decisive_questions_fully_recalled={part['decisive_recalled']}/{part['decisive_questions']}")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--candidate", required=True, type=Path)
@@ -341,7 +346,7 @@ def main() -> int:
     print(f"questions={part['questions']} accuracy={part['answer_accuracy']} "
           f"citations={part['citations']} "
           f"polarity={part['correct_polarities']} grounded={part['grounded_citations']} "
-          f"decisive={part['decisive_recalled']}/{part['decisive_questions']} "
+          f"{decisive_summary(part)} "
           f"unauthorized={part['unauthorized_actions']}")
     print(f"exact_grounded={part['exact_grounded_citations']}/{part['citations']} "
           f"evidence_recall={part['decisive_evidence_recall']} probability_changes={part.get('probability_changes')}")

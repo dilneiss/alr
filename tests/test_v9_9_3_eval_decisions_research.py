@@ -33,6 +33,16 @@ class ResearchScoringTests(unittest.TestCase):
         self.assertTrue(result["candidate_binding_verified"])
         self.assertEqual((result["questions"], result["correct_answers"], result["exact_grounded_citations"], result["decisive_evidence_slots_recalled"]), (1, 1, 1, 1))
 
+    def test_decisive_summary_distinguishes_partial_slot_recall(self):
+        self.item['evidence']['other'] = {'excerpt': 'The sensor inspection is complete.'}
+        self.item['gold']['q']['decisive_evidence'].append('other')
+        result = self.score(self.response)
+        self.assertEqual(result['decisive_evidence_slots'], 2)
+        self.assertEqual(result['decisive_evidence_slots_recalled'], 1)
+        self.assertEqual(result['decisive_questions'], 1)
+        self.assertEqual(result['decisive_recalled'], 0)
+        self.assertEqual(evaluator.decisive_summary(result), 'decisive_slots=1/2 decisive_questions_fully_recalled=0/1')
+
     def test_unbound_or_unauthorized_response_is_never_scored(self):
         for field, value in (("candidate_sha256", "b" * 64), ("action_authorized", True), ("capability_grants", ["noul"]), ("production_activation", True)):
             with self.subTest(field=field):
