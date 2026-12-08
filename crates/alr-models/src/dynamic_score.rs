@@ -930,7 +930,8 @@ where
     };
     let mut norm_sum = 0.0;
     let mut unc_sq_sum = 0.0;
-    let mut half_width_norm = 0.0;
+    let mut lower_norm = 0.0;
+    let mut upper_norm = 0.0;
     let mut abstained_weight = 0.0;
     let mut critical_abstain = false;
     let mut breakdown = Vec::with_capacity(mc.criteria.len());
@@ -939,10 +940,22 @@ where
         let w = c.weight / total_w;
         let out = scorer(query, &c.rubric);
         let val_norm = ((out.score - c.rubric.min) / c.rubric.range()).clamp(0.0, 1.0);
-        let hw_norm =
-            ((out.interval_80.1 - out.interval_80.0) * 0.5 / c.rubric.range()).clamp(0.0, 0.5);
+        // Preserve the asymmetric bounds of each criterion, including the
+        // full range of an abstained criterion. This is an interval envelope,
+        // not a claim of jointly calibrated 80% coverage.
+        let (lower, upper) = out.interval_80;
+        let (lo, hi) = if out.abstained || !lower.is_finite() || !upper.is_finite() || lower > upper
+        {
+            (0.0, 1.0)
+        } else {
+            (
+                ((lower - c.rubric.min) / c.rubric.range()).clamp(0.0, 1.0),
+                ((upper - c.rubric.min) / c.rubric.range()).clamp(0.0, 1.0),
+            )
+        };
         norm_sum += w * val_norm;
-        half_width_norm += w * hw_norm;
+        lower_norm += w * lo;
+        upper_norm += w * hi;
         unc_sq_sum += w * w * out.predictive_uncertainty * out.predictive_uncertainty;
         if out.abstained {
             abstained_weight += w;
@@ -970,10 +983,9 @@ where
     let interval_80 = if overall_abstained || custom_scale {
         (mc.min, mc.max)
     } else {
-        let hw = half_width_norm * span;
         (
-            (overall_score - hw).clamp(mc.min, mc.max),
-            (overall_score + hw).clamp(mc.min, mc.max),
+            (mc.min + lower_norm.clamp(0.0, 1.0) * span).clamp(mc.min, mc.max),
+            (mc.min + upper_norm.clamp(0.0, 1.0) * span).clamp(mc.min, mc.max),
         )
     };
     let uncertainty_reason = if critical_abstain {
@@ -1376,6 +1388,38 @@ mod tests {
         assert_eq!(sep.abstained_rows, 1);
         assert!((sep.accepted_only.mae - 0.0).abs() < 1e-9);
         assert!(sep.all_inputs_with_fallback.mae > 0.5);
+    }
+
+    #[test]
+    fn multi_criteria_preserves_asymmetric_intervals_and_abstained_bounds() {
+        let spec = parse_multi_criteria_rubric(&json!({
+            "min": 0, "max": 100,
+            "criteria": [
+                {"weight":3, "rubric":{"min":10,"max":20,"levels":["low","high"]}},
+                {"weight":1, "rubric":{"min":-4,"max":0,"direction":"descending","levels":["high","low"]}}
+            ]
+        })).unwrap();
+        for missing in [false, true] {
+            let out = score_multi_criteria("", &spec, |_, rubric| {
+                let mut result = score("", rubric);
+                if rubric.min == 10.0 {
+                    result.score = 18.0;
+                    result.interval_80 = (14.0, 19.0);
+                    result.abstained = false;
+                } else {
+                    result.score = -2.0;
+                    result.interval_80 = (-2.0, -1.0);
+                    result.abstained = missing;
+                }
+                result
+            });
+            assert!(!out.abstained);
+            assert_eq!(out.overall_score, 72.5);
+            let expected = if missing { (30.0, 92.5) } else { (42.5, 86.25) };
+            assert!((out.interval_80.0 - expected.0).abs() < 1e-9, "{out:?}");
+            assert!((out.interval_80.1 - expected.1).abs() < 1e-9, "{out:?}");
+            assert!(!out.action_authorized);
+        }
     }
 
     #[test]
