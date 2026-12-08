@@ -125,10 +125,11 @@
           "joint_proof": {
             "type": "object",
             "description": "A jointly sufficient set of complete premises. Individual premise polarity remains contextual; this is not a calibrated probability.",
-            "required": ["method", "conclusion", "premises"],
+            "required": ["method", "conclusion", "proposition", "premises"],
             "properties": {
               "method": { "const": "bounded_binary_sat_v1" },
               "conclusion": { "type": "boolean" },
+              "proposition": { "type": "string", "minLength": 1, "description": "Exact trimmed NOUL query bound to the verified conclusion." },
               "premises": { "type": "array", "minItems": 2, "maxItems": 10, "items": { "$ref": "#/$defs/evidence_citation" } },
               "consistency_context": { "type": "array", "maxItems": 8, "items": { "$ref": "#/$defs/evidence_citation" }, "description": "Records checked in the original consistent set but removed after proving the same conclusion without them. Together with premises, at most ten distinct records." }
             }

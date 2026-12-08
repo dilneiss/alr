@@ -1249,10 +1249,10 @@ fn identified_binary_formula(formula: &GroupedBinaryFormula) -> bool {
     }
 }
 
-pub(crate) fn compound_binary_records_result(
+fn parse_binary_records(
     records: &[&str],
     claim: &str,
-) -> Option<BinaryConstraintResult> {
+) -> Option<(GroupedBinaryFormula, Vec<GroupedBinaryFormula>)> {
     let independent = records.len() > 1;
     if !(1..=32).contains(&records.len())
         || records.iter().any(|state| {
@@ -1295,7 +1295,7 @@ pub(crate) fn compound_binary_records_result(
     if !(1..=32).contains(&parts.len()) {
         return None;
     }
-    let mut clauses = Vec::new();
+    let mut formulas = Vec::new();
     let mut has_compound = !matches!(query, GroupedBinaryFormula::Atom(_));
     for part in parts {
         let facts = clause_facts(part);
@@ -1318,18 +1318,30 @@ pub(crate) fn compound_binary_records_result(
         {
             return None;
         }
-        let Some(compiled) = grouped_binary_cnf(&formula, false) else {
+        formulas.push(formula);
+    }
+    // Preserve the existing direct-observation conflict path for atomic
+    // queries over only atomic premises.
+    if independent && !has_compound {
+        return None;
+    }
+    Some((query, formulas))
+}
+
+pub(crate) fn compound_binary_records_result(
+    records: &[&str],
+    claim: &str,
+) -> Option<BinaryConstraintResult> {
+    let (query, formulas) = parse_binary_records(records, claim)?;
+    let mut clauses = Vec::new();
+    for formula in &formulas {
+        let Some(compiled) = grouped_binary_cnf(formula, false) else {
             return Some(BinaryConstraintResult::Undetermined);
         };
         if clauses.len() + compiled.len() > 1024 {
             return Some(BinaryConstraintResult::Undetermined);
         }
         clauses.extend(compiled);
-    }
-    // Preserve the existing direct-observation conflict path for atomic
-    // queries over only atomic premises.
-    if independent && !has_compound {
-        return None;
     }
     let mut positive = clauses.clone();
     let (Some(yes_cnf), Some(no_cnf)) = (
@@ -1355,6 +1367,131 @@ pub(crate) fn compound_binary_records_result(
         }
         _ => BinaryConstraintResult::Undetermined,
     })
+}
+
+// Independent of CNF compilation, DPLL, unit propagation and the implication
+// graph: evaluate the original parsed formula trees under partial assignments.
+fn partial_binary_value(
+    formula: &GroupedBinaryFormula,
+    assignment: &BTreeMap<BinaryScope, bool>,
+) -> Option<bool> {
+    fn fold_values(and: bool, values: impl Iterator<Item = Option<bool>>) -> Option<bool> {
+        let mut unknown = false;
+        for value in values {
+            match value {
+                Some(v) if v != and => return Some(!and),
+                None => unknown = true,
+                _ => {}
+            }
+        }
+        if unknown {
+            None
+        } else {
+            Some(and)
+        }
+    }
+    let atom =
+        |literal: &BinaryLiteral| assignment.get(&literal.scope).map(|v| *v == literal.value);
+    match formula {
+        GroupedBinaryFormula::Atom(literal) => atom(literal),
+        GroupedBinaryFormula::Flat(and, literals) => fold_values(*and, literals.iter().map(atom)),
+        GroupedBinaryFormula::Group(and, children) => fold_values(
+            *and,
+            children
+                .iter()
+                .map(|child| partial_binary_value(child, assignment)),
+        ),
+        GroupedBinaryFormula::Not(inner) => partial_binary_value(inner, assignment).map(|v| !v),
+    }
+}
+
+fn collect_binary_scopes(formula: &GroupedBinaryFormula, scopes: &mut BTreeSet<BinaryScope>) {
+    match formula {
+        GroupedBinaryFormula::Atom(literal) => {
+            scopes.insert(literal.scope.clone());
+        }
+        GroupedBinaryFormula::Flat(_, literals) => {
+            scopes.extend(literals.iter().map(|literal| literal.scope.clone()))
+        }
+        GroupedBinaryFormula::Group(_, children) => {
+            for child in children {
+                collect_binary_scopes(child, scopes);
+            }
+        }
+        GroupedBinaryFormula::Not(inner) => collect_binary_scopes(inner, scopes),
+    }
+}
+
+/// Bit 0: a model refutes the query; bit 1: a model supports it. No model
+/// means inconsistency. An exhausted search never certifies a conclusion.
+fn enumerate_binary_models(
+    premises: &[GroupedBinaryFormula],
+    query: &GroupedBinaryFormula,
+    scopes: &[BinaryScope],
+    assignment: &mut BTreeMap<BinaryScope, bool>,
+    budget: &mut usize,
+) -> Option<u8> {
+    *budget = budget.checked_sub(1)?;
+    let mut unresolved = false;
+    for premise in premises {
+        match partial_binary_value(premise, assignment) {
+            Some(false) => return Some(0),
+            None => unresolved = true,
+            Some(true) => {}
+        }
+    }
+    if !unresolved {
+        if let Some(value) = partial_binary_value(query, assignment) {
+            return Some(if value { 2 } else { 1 });
+        }
+    }
+    let scope = scopes
+        .iter()
+        .find(|scope| !assignment.contains_key(*scope))?;
+    let mut models = 0;
+    for value in [false, true] {
+        assignment.insert(scope.clone(), value);
+        let branch = enumerate_binary_models(premises, query, scopes, assignment, budget);
+        assignment.remove(scope);
+        models |= branch?;
+        if models == 3 {
+            break;
+        }
+    }
+    Some(models)
+}
+
+/// A second bounded algorithm checks a proposed cross-record conclusion
+/// directly on the formula trees. Parsing/identity are intentionally shared;
+/// this checks logical semantics, not independent linguistic interpretation.
+pub(crate) fn independently_verify_binary_records(
+    records: &[&str],
+    claim: &str,
+    conclusion: bool,
+) -> bool {
+    if !(2..=10).contains(&records.len()) {
+        return false;
+    }
+    let Some((query, premises)) = parse_binary_records(records, claim) else {
+        return false;
+    };
+    let mut query_scopes = BTreeSet::new();
+    collect_binary_scopes(&query, &mut query_scopes);
+    let mut all = query_scopes.clone();
+    for premise in &premises {
+        collect_binary_scopes(premise, &mut all);
+    }
+    if all.len() > 256 {
+        return false;
+    }
+    let scopes: Vec<_> = query_scopes
+        .iter()
+        .cloned()
+        .chain(all.difference(&query_scopes).cloned())
+        .collect();
+    let models =
+        enumerate_binary_models(&premises, &query, &scopes, &mut BTreeMap::new(), &mut 32768);
+    models == Some(if conclusion { 2 } else { 1 })
 }
 
 /// A bounded single-record proof of an atomic binary claim. Unit propagation
@@ -3326,6 +3463,102 @@ mod tests {
             emphatic_negation_spans(&tokens_of("not at all active")),
             vec![0..3]
         );
+    }
+
+    #[test]
+    fn independent_formula_verifier_matches_exhaustive_models() {
+        let scopes: Vec<BinaryScope> = (0..3).map(|i| (vec![format!("v{i}")], 0)).collect();
+        for mask in 0..256usize {
+            let premises: Vec<_> = (0..8usize)
+                .filter(|i| mask & (1 << i) != 0)
+                .map(|signs| {
+                    GroupedBinaryFormula::Flat(
+                        false,
+                        scopes
+                            .iter()
+                            .enumerate()
+                            .map(|(i, scope)| BinaryLiteral {
+                                scope: scope.clone(),
+                                value: signs & (1 << i) != 0,
+                            })
+                            .collect(),
+                    )
+                })
+                .collect();
+            for (index, scope) in scopes.iter().enumerate() {
+                for value in [false, true] {
+                    let query = GroupedBinaryFormula::Atom(BinaryLiteral {
+                        scope: scope.clone(),
+                        value,
+                    });
+                    let mut expected = 0;
+                    for model in 0..8usize {
+                        if (0..8usize)
+                            .filter(|i| mask & (1 << i) != 0)
+                            .all(|i| model != (i ^ 7))
+                        {
+                            expected |= if (model & (1 << index) != 0) == value {
+                                2
+                            } else {
+                                1
+                            };
+                        }
+                    }
+                    assert_eq!(
+                        enumerate_binary_models(
+                            &premises,
+                            &query,
+                            &scopes,
+                            &mut BTreeMap::new(),
+                            &mut 32768
+                        ),
+                        Some(expected),
+                        "mask={mask}, index={index}, value={value}"
+                    );
+                }
+            }
+        }
+        let atom = GroupedBinaryFormula::Atom(BinaryLiteral {
+            scope: scopes[0].clone(),
+            value: true,
+        });
+        assert_eq!(
+            enumerate_binary_models(&[], &atom, &scopes, &mut BTreeMap::new(), &mut 0),
+            None
+        );
+        assert_eq!(
+            enumerate_binary_models(&[], &atom, &scopes, &mut BTreeMap::new(), &mut 1),
+            None
+        );
+        let grouped = [
+            "(The card 101 is active and valid) or (The terminal 202 is active).",
+            "The terminal 202 is inactive.",
+        ];
+        assert!(independently_verify_binary_records(
+            &grouped,
+            "The card 101 is active and valid",
+            true
+        ));
+        assert!(!independently_verify_binary_records(
+            &grouped,
+            "The card 101 is active and valid",
+            false
+        ));
+        assert!(independently_verify_binary_records(
+            &grouped,
+            "not (The card 101 is active and valid)",
+            false
+        ));
+        assert!(!independently_verify_binary_records(
+            &grouped,
+            "The card 101 is open",
+            true
+        ));
+        assert!(!independently_verify_binary_records(
+            &grouped,
+            "The card 101 is open",
+            false
+        ));
     }
 
     #[test]

@@ -1019,9 +1019,18 @@ pub fn postprocess_decisions_response(
         .untrusted_count
         .saturating_add(extra_untrusted);
 
+    let accepted_ids: BTreeSet<_> = resp
+        .evidence_summary
+        .items
+        .iter()
+        .filter(|item| item.accepted)
+        .map(|item| item.id.clone())
+        .collect();
     for (qid, ans) in &mut resp.answers {
         ans.action_authorized = false;
         ans.enforce_joint_proof_provenance(
+            req.questions.get(qid),
+            &accepted_ids,
             &prepared.original_sha256_by_id,
             &prepared.clean_excerpt_by_id,
         );

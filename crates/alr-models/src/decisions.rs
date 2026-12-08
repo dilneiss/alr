@@ -473,11 +473,51 @@ pub struct EvidenceCitation {
 pub struct JointEvidenceProof {
     pub method: String,
     pub conclusion: bool,
+    #[serde(default)]
+    pub proposition: String,
     pub premises: Vec<EvidenceCitation>,
     /// Records checked in the original consistent set but not needed by
     /// the reduced proof. Retain their provenance across transport guards.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub consistency_context: Vec<EvidenceCitation>,
+}
+
+impl JointEvidenceProof {
+    /// Re-evaluate the formula trees independently of the producing SAT
+    /// solver. The caller must separately validate source provenance.
+    pub fn verifies_conclusion(&self, expected_proposition: &str) -> bool {
+        if self.method != "bounded_binary_sat_v1"
+            || self.proposition != expected_proposition.trim()
+            || !(2..=10).contains(&self.premises.len())
+            || self.premises.len() + self.consistency_context.len() > 10
+        {
+            return false;
+        }
+        let reduced: Vec<_> = self
+            .premises
+            .iter()
+            .map(|p| p.matched_excerpt.as_str())
+            .collect();
+        let all: Vec<_> = reduced
+            .iter()
+            .copied()
+            .chain(
+                self.consistency_context
+                    .iter()
+                    .map(|p| p.matched_excerpt.as_str()),
+            )
+            .collect();
+        crate::noul_evidence::independently_verify_binary_records(
+            &reduced,
+            &self.proposition,
+            self.conclusion,
+        ) && (self.consistency_context.is_empty()
+            || crate::noul_evidence::independently_verify_binary_records(
+                &all,
+                &self.proposition,
+                self.conclusion,
+            ))
+    }
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -562,6 +602,8 @@ impl DecisionAnswer {
     /// Preserve complete premise excerpts instead of the usual preview span.
     pub fn enforce_joint_proof_provenance(
         &mut self,
+        question: Option<&DecisionQuestionSpec>,
+        accepted_ids: &BTreeSet<String>,
         original_digests: &HashMap<String, String>,
         clean_excerpts: &HashMap<String, String>,
     ) {
@@ -570,6 +612,11 @@ impl DecisionAnswer {
         };
         let mut ids = BTreeSet::new();
         let valid = self.status == DecisionResolutionStatus::Resolved
+            && !self.action_authorized
+            && self.probabilities.is_empty()
+            && self.calibrated_probability.is_none()
+            && self.citations.is_empty()
+            && self.contradicting_citations.is_empty()
             && self.answer == Value::Bool(proof.conclusion)
             && self.state.as_deref() == Some(if proof.conclusion { "TRUE" } else { "FALSE" })
             && proof.method == "bounded_binary_sat_v1"
@@ -586,7 +633,15 @@ impl DecisionAnswer {
                         && clean_excerpts
                             .get(&p.evidence_id)
                             .is_some_and(|text| text.trim() == p.matched_excerpt)
-                });
+                })
+            && ids
+                .iter()
+                .copied()
+                .eq(accepted_ids.iter().map(String::as_str))
+            && question
+                .filter(|q| q.question_type == DecisionQuestionType::Noul)
+                .and_then(|q| extract_proposition(&self.question_id, q).ok())
+                .is_some_and(|claim| proof.verifies_conclusion(&claim));
         if !valid {
             self.joint_proof = None;
             self.status = DecisionResolutionStatus::Abstained;
@@ -2867,17 +2922,26 @@ fn evaluate_noul_question(
             let conclusion = joint.state == NoulDecisionState::True;
             let (premises, consistency_context) =
                 reduce_joint_binary_premises(&top_ev, &prop, conclusion);
-            return Ok(DecisionAnswer {
+            let proof = JointEvidenceProof {
+                method: "bounded_binary_sat_v1".to_string(),
+                conclusion,
+                proposition: prop.clone(),
+                premises,
+                consistency_context,
+            };
+            if proof.verifies_conclusion(&prop) {
+                return Ok(DecisionAnswer {
                 question_id: qid.to_string(), question_type: "noul".to_string(),
                 status: DecisionResolutionStatus::Resolved, answer: Value::Bool(conclusion),
                 state: Some(noul_state_str(joint.state).to_string()), probabilities: BTreeMap::new(),
                 confidence: joint.confidence, calibrated_probability: None, calibration_status: "uncalibrated".to_string(),
                 score_details: None, citations: Vec::new(), contradicting_citations: Vec::new(),
-                joint_proof: Some(JointEvidenceProof { method: "bounded_binary_sat_v1".to_string(), conclusion, premises, consistency_context }),
+                joint_proof: Some(proof),
                 reasoning: "Conclusion follows jointly from the listed premises; no individual citation or calibrated probability is asserted".to_string(),
                 decision_strategy: "cross_record_binary_entailment".to_string(), refusal_reason: None,
                 order_invariant: None, id_invariant: None, action_authorized: false,
             });
+            }
         }
     }
 
@@ -4809,6 +4873,7 @@ mod tests {
             };
             assert_eq!(ids("premises"), BTreeSet::from(["a", "b"]));
             assert_eq!(ids("consistency_context"), BTreeSet::from(["c", "d"]));
+            assert_eq!(proof["proposition"], claim);
             let mut digests: HashMap<_, _> = records
                 .iter()
                 .map(|(id, source)| (id.to_string(), sha256_hex(source.as_bytes())))
@@ -4817,10 +4882,67 @@ mod tests {
                 .iter()
                 .map(|(id, source)| (id.to_string(), source.to_string()))
                 .collect();
-            answer.enforce_joint_proof_provenance(&digests, &excerpts);
+            let accepted_ids = digests.keys().cloned().collect();
+            answer.enforce_joint_proof_provenance(
+                req.questions.get("q"),
+                &accepted_ids,
+                &digests,
+                &excerpts,
+            );
             assert!(answer.joint_proof.is_some());
+            for variant in 0..7 {
+                let mut forged: DecisionAnswer =
+                    serde_json::from_value(serde_json::to_value(&answer).unwrap()).unwrap();
+                let proof = forged.joint_proof.as_mut().unwrap();
+                match variant {
+                    0 => {
+                        proof.conclusion = false;
+                        forged.answer = Value::Bool(false);
+                        forged.state = Some("FALSE".to_string());
+                    }
+                    1 => proof.proposition = "The card 101 is inactive".to_string(),
+                    2 => {
+                        proof.consistency_context.pop();
+                    }
+                    3 => {
+                        std::mem::swap(&mut proof.premises[0], &mut proof.consistency_context[0]);
+                    }
+                    4 => proof.consistency_context[0] = proof.premises[0].clone(),
+                    5 => proof.premises[0].matched_excerpt = "The card 101 is active.".to_string(),
+                    _ => {
+                        forged.calibrated_probability = Some(1.0);
+                    }
+                }
+                forged.enforce_joint_proof_provenance(
+                    req.questions.get("q"),
+                    &accepted_ids,
+                    &digests,
+                    &excerpts,
+                );
+                assert!(
+                    forged.joint_proof.is_none() && forged.answer.is_null(),
+                    "variant={variant}: {forged:?}"
+                );
+                assert_eq!(forged.state.as_deref(), Some("UNKNOWN"));
+                assert!(!forged.action_authorized);
+            }
+            let mut different_question = req.questions["q"].clone();
+            different_question.proposition = Some("The card 101 is inactive".to_string());
+            let mut forged = answer.clone();
+            forged.enforce_joint_proof_provenance(
+                Some(&different_question),
+                &accepted_ids,
+                &digests,
+                &excerpts,
+            );
+            assert!(forged.joint_proof.is_none() && forged.answer.is_null());
             digests.insert("c".to_string(), "0".repeat(64));
-            answer.enforce_joint_proof_provenance(&digests, &excerpts);
+            answer.enforce_joint_proof_provenance(
+                req.questions.get("q"),
+                &accepted_ids,
+                &digests,
+                &excerpts,
+            );
             assert!(answer.joint_proof.is_none() && answer.answer.is_null());
             let mut inconsistent = req.clone();
             inconsistent.evidence.push(mk_ev(

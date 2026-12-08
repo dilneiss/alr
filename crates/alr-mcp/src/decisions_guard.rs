@@ -386,9 +386,21 @@ pub fn evaluate_decisions_guarded(args: Value, svc: &UnifiedDecisionService) -> 
         }
     }
 
+    let accepted_ids: BTreeSet<_> = resp
+        .evidence_summary
+        .items
+        .iter()
+        .filter(|item| item.accepted)
+        .map(|item| item.id.clone())
+        .collect();
     for (qid, ans) in &mut resp.answers {
         ans.action_authorized = false;
-        ans.enforce_joint_proof_provenance(&orig_sha, &clean_excerpts);
+        ans.enforce_joint_proof_provenance(
+            dec_req.questions.get(qid),
+            &accepted_ids,
+            &orig_sha,
+            &clean_excerpts,
+        );
         let Some(qspec) = dec_req.questions.get(qid) else {
             continue;
         };
