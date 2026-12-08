@@ -418,4 +418,21 @@ mod tests {
         assert!(parse("Limit is consistent across the manual and the manual").is_none());
         assert!(parse("Limit is not consistent across the manual and the guide").is_none());
     }
+
+    #[test]
+    fn captured_contract_renewal_word_order_is_supported() {
+        let query = parse(
+            "Automatic twelve month renewal is consistent across the master agreement and the addendum",
+        )
+        .unwrap();
+        let msa = "The Master Services Agreement provides automatic renewal for twelve months with 30 days notice.";
+        let addendum = "The regional addendum confirms automatic renewal for twelve months with 30 days notice.";
+        assert_eq!(
+            prove(&query, &[doc(msa, "msa"), doc(addendum, "addendum")]),
+            Some([0, 1])
+        );
+        let conflicting =
+            "The regional addendum confirms automatic renewal for six months with 60 days notice.";
+        assert!(prove(&query, &[doc(msa, "msa"), doc(conflicting, "addendum")]).is_none());
+    }
 }

@@ -213,7 +213,7 @@ def score(inventory: list[dict], results: list[dict], candidate_sha: str) -> dic
                     and citation.get("sha256")
                     == hashlib.sha256(source["excerpt"].encode()).hexdigest())
                 exact_grounded = (source is not None and isinstance(excerpt, str)
-                                  and bool(excerpt) and excerpt in source["excerpt"]
+                                  and bool(excerpt.strip()) and excerpt in source["excerpt"]
                                   and citation.get("sha256") == hashlib.sha256(source["excerpt"].encode()).hexdigest())
                 grounding_rows.append({"id": f"{sid}/{qid}/{ev_id}",
                     "question_id": f"{sid}/{qid}", "evidence_id": ev_id,

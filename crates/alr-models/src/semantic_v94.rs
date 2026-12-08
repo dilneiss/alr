@@ -1612,19 +1612,37 @@ fn pick_lex_or_top1_label(
     dom: usize,
     an: &ChoiceCandidateAnalysis,
     r0_out: &crate::dynamic_choice::DynamicChoiceOutcome,
+    quantitative_override: bool,
 ) -> String {
-    if dom == 0
+    let lexical_override = dom == 0
         && !r0_out.abstained
         && !r0_out.ambiguous
         && an.feats[0] >= 0.22
         && r0_out.margin >= 0.10
-        && an.feats[3] < 0.04
-    {
-        an.r0_best_label
-            .clone()
-            .unwrap_or_else(|| an.top1_label.clone())
+        && an.feats[3] < 0.04;
+    choose_final_choice_label(
+        dom,
+        quantitative_override,
+        lexical_override,
+        &an.top1_label,
+        an.r0_best_label.as_deref(),
+    )
+}
+
+fn choose_final_choice_label(
+    dom: usize,
+    quantitative_override: bool,
+    lexical_override: bool,
+    semantic_top_label: &str,
+    r0_best_label: Option<&str>,
+) -> String {
+    // A hard quantitative entailment check is a safety decision, not a ranking hint.
+    // It must take precedence over the lexical fallback, whose result was computed
+    // independently and may still point at the rejected pre-override candidate.
+    if !quantitative_override && dom == 0 && lexical_override {
+        r0_best_label.unwrap_or(semantic_top_label).to_string()
     } else {
-        an.top1_label.clone()
+        semantic_top_label.to_string()
     }
 }
 
@@ -1638,6 +1656,7 @@ fn extract_decoupled_choice_rows<'a>(
     crate::dynamic_choice::DynamicChoiceOutcome,
     [f64; NUM_REGIME_ROUTER_FEATURES],
     ChoiceCandidateAnalysis,
+    bool,
 )> {
     let mut out = Vec::with_capacity(rows.len());
     for ex in rows {
@@ -1664,8 +1683,33 @@ fn extract_decoupled_choice_rows<'a>(
                 rerank_rel_weight,
             );
         }
+        // Keep fit/calibration candidate selection aligned with inference: the same
+        // hard quantitative override must be reflected in the labels used to train
+        // correctness heads and fit their acceptance thresholds.
+        let mut quantitative_override = false;
+        if ex.regime_hint != ChoiceTaskRegime::PropositionEntailment && ranked.len() >= 2 {
+            let d0 = ex
+                .candidates
+                .iter()
+                .find(|(label, _)| *label == ranked[0].label)
+                .map(|(_, description)| description.as_str())
+                .unwrap_or("");
+            let d1 = ex
+                .candidates
+                .iter()
+                .find(|(label, _)| *label == ranked[1].label)
+                .map(|(_, description)| description.as_str())
+                .unwrap_or("");
+            if evaluate_quantitative_entailment(&ex.query, d0).verdict == QuantitativeVerdict::False
+                && evaluate_quantitative_entailment(&ex.query, d1).verdict
+                    == QuantitativeVerdict::True
+            {
+                ranked.swap(0, 1);
+                quantitative_override = true;
+            }
+        }
         let an = analyze_choice_for_v93(model, &ex.query, &ex.candidates, &r0_out, &ranked);
-        out.push((ex, r0_out, rf, an));
+        out.push((ex, r0_out, rf, an, quantitative_override));
     }
     out
 }
@@ -1686,7 +1730,7 @@ pub fn fit_v94_decoupled_choice(
     let fit_ext = extract_decoupled_choice_rows(model, fit_rows, rerank_rel_weight, &opts);
     let mut rxs = Vec::with_capacity(fit_ext.len());
     let mut rys = Vec::with_capacity(fit_ext.len());
-    for (ex, _, rf, _) in &fit_ext {
+    for (ex, _, rf, _, _) in &fit_ext {
         rxs.push(rf.to_vec());
         rys.push(ex.regime_hint as usize);
     }
@@ -1696,9 +1740,9 @@ pub fn fit_v94_decoupled_choice(
     let mut reg_ys: [Vec<f64>; NUM_TASK_REGIMES] = [Vec::new(), Vec::new(), Vec::new()];
     let mut reg_ws: [Vec<f64>; NUM_TASK_REGIMES] = [Vec::new(), Vec::new(), Vec::new()];
 
-    for (ex, r0_out, _, an) in &fit_ext {
+    for (ex, r0_out, _, an, quantitative_override) in &fit_ext {
         let r = ex.regime_hint as usize;
-        let selected = pick_lex_or_top1_label(r, an, r0_out);
+        let selected = pick_lex_or_top1_label(r, an, r0_out, *quantitative_override);
         let is_correct = ex.gold_label.as_deref() == Some(selected.as_str());
         reg_xs[r].push(an.feats.to_vec());
         reg_ys[r].push(if is_correct { 1.0 } else { 0.0 });
@@ -1792,7 +1836,7 @@ pub fn fit_v94_decoupled_choice(
     }
     let cal_ext = extract_decoupled_choice_rows(model, cal_rows, policy.rerank_rel_weight, &opts);
     let mut cal_scores: [Vec<CalRow>; NUM_TASK_REGIMES] = [Vec::new(), Vec::new(), Vec::new()];
-    for (ex, r0_out, _rf, an) in &cal_ext {
+    for (ex, r0_out, _rf, an, quantitative_override) in &cal_ext {
         let dom = ex.regime_hint as usize;
         if dom != 0 {
             continue;
@@ -1802,7 +1846,7 @@ pub fn fit_v94_decoupled_choice(
         for (wi, xi) in rh.weights.iter().zip(an.feats.iter()) {
             z += (*wi as f64) * *xi;
         }
-        let selected = pick_lex_or_top1_label(dom, an, r0_out);
+        let selected = pick_lex_or_top1_label(dom, an, r0_out, *quantitative_override);
         let is_id = ex.gold_label.is_some();
         let is_correct = ex.gold_label.as_deref() == Some(selected.as_str());
         cal_scores[dom].push(CalRow {
@@ -1963,7 +2007,7 @@ pub fn decide_v94_choice(
         &pre_an.feats,
     );
 
-    let an = if dom == 2 {
+    let mut an = if dom == 2 {
         rerank_prop_candidates(
             model,
             query,
@@ -1977,6 +2021,7 @@ pub fn decide_v94_choice(
     };
 
     // Quantitative safety check between top-2 candidates when domain/lexical ambiguity exists.
+    let mut quantitative_override = false;
     if dom != 2 && ranked.len() >= 2 {
         let d0 = candidates
             .iter()
@@ -1992,10 +2037,27 @@ pub fn decide_v94_choice(
             && evaluate_quantitative_entailment(query, d1).verdict == QuantitativeVerdict::True
         {
             ranked.swap(0, 1);
+            quantitative_override = true;
+            // Keep every downstream decision signal aligned with the final ranking.
+            // The quantitative guard changes candidate order, so the semantic analysis
+            // (top label, features, margins and structural checks) must be refreshed too.
+            an = analyze_choice_for_v93(model, query, candidates, &r0_out, &ranked);
         }
     }
 
-    let chosen_label = pick_lex_or_top1_label(dom, &an, &r0_out);
+    let lexical_override = dom == 0
+        && !r0_out.abstained
+        && !r0_out.ambiguous
+        && an.feats[0] >= 0.22
+        && r0_out.margin >= 0.10
+        && an.feats[3] < 0.04;
+    let chosen_label = choose_final_choice_label(
+        dom,
+        quantitative_override,
+        lexical_override,
+        &an.top1_label,
+        an.r0_best_label.as_deref(),
+    );
     let rh = &policy.heads[dom];
     let mut z = rh.bias as f64;
     for (wi, xi) in rh.weights.iter().zip(an.feats.iter()) {
@@ -2038,8 +2100,8 @@ pub fn decide_v94_choice(
         selected_differs_from_raw_semantic: chosen_label != an.top1_label,
         structural_guard_rechecked_selected: true,
         structural_detail: Some(format!(
-            "dom={regime_tag} rp=[{:.2},{:.2},{:.2}] p={:.3} thr={:.3} conflict={} rel_diff={:.3}",
-            rp[0], rp[1], rp[2], prob, rh.accept_threshold, an.structural_conflict, rel_diff
+            "dom={regime_tag} rp=[{:.2},{:.2},{:.2}] p={:.3} thr={:.3} conflict={} rel_diff={:.3} quantitative_override={}",
+            rp[0], rp[1], rp[2], prob, rh.accept_threshold, an.structural_conflict, rel_diff, quantitative_override
         )),
         route_mode: Some(format!("v94_{regime_tag}")),
     };
@@ -2078,5 +2140,36 @@ pub fn decide_v94_choice(
             raw_ranking: base_row.outcome.raw_ranking,
             decision_evidence: Some(ev),
         }
+    }
+}
+
+#[cfg(test)]
+mod choice_guard_tests {
+    use super::choose_final_choice_label;
+
+    #[test]
+    fn quantitative_override_takes_precedence_over_lexical_fallback() {
+        let selected = choose_final_choice_label(
+            0,
+            true,
+            true,
+            "quantitatively_entailed",
+            Some("lexically_preferred_but_refuted"),
+        );
+        assert_eq!(selected, "quantitatively_entailed");
+    }
+
+    #[test]
+    fn lexical_fallback_remains_available_without_quantitative_override() {
+        let selected =
+            choose_final_choice_label(0, false, true, "semantic_top", Some("lexical_top"));
+        assert_eq!(selected, "lexical_top");
+    }
+
+    #[test]
+    fn non_lexical_regimes_keep_semantic_top_candidate() {
+        let selected =
+            choose_final_choice_label(1, false, true, "semantic_top", Some("lexical_top"));
+        assert_eq!(selected, "semantic_top");
     }
 }

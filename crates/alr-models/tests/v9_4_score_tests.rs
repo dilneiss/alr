@@ -28,8 +28,8 @@ use alr_models::semantic_v93::{
     train_semantic_v93_model, ChoiceTaskRegime, V93ChoiceExample, V93RelationPair, V93TrainConfig,
 };
 use alr_models::semantic_v94::{
-    calibrate_v94_score_model, evaluate_score_v94, fit_v94_decoupled_choice, train_v94_score_model,
-    ScoreCalExample, ScoreTrainConfig, ScoreTrainExample,
+    calibrate_v94_score_model, decide_v94_choice, evaluate_score_v94, fit_v94_decoupled_choice,
+    train_v94_score_model, ScoreCalExample, ScoreTrainConfig, ScoreTrainExample,
 };
 use serde_json::json;
 use std::collections::{BTreeMap, BTreeSet};
@@ -570,4 +570,35 @@ fn v94_artifact_capability_and_roundtrip_enforcement() {
         "unrelated cross-lingual query must abstain: {xling_gib:?}"
     );
     assert!(!xling_gib.action_authorized);
+}
+
+#[test]
+fn v94_choice_evidence_tracks_final_ranking_after_quantitative_guard() {
+    let model = build_tiny_v94_model();
+    let query = "Primary account balance is $500; secondary account balance is $150.";
+    let candidates = vec![
+        (
+            "primary_150".to_string(),
+            "Primary account balance is $150.".to_string(),
+        ),
+        (
+            "primary_500".to_string(),
+            "Primary account balance is $500.".to_string(),
+        ),
+    ];
+
+    let out = decide_v94_choice(&model, query, &candidates);
+    assert!(
+        out.ranking.len() >= 2,
+        "expected ranked candidates: {out:?}"
+    );
+    let evidence = out
+        .decision_evidence
+        .as_ref()
+        .expect("choice decision should expose evidence");
+    assert_eq!(
+        evidence.raw_semantic_top_label.as_deref(),
+        Some(out.ranking[0].label.as_str()),
+        "semantic evidence must describe the final post-guard ranking"
+    );
 }

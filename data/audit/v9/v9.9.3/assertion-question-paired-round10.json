@@ -1,0 +1,1928 @@
+{
+  "development_only": true,
+  "formal_qualification": false,
+  "independent_review": false,
+  "inventory": [
+    {
+      "id": "assertion_question_en_direct",
+      "request": {
+        "profile": "balanced",
+        "reference_time": "2026-12-02T00:00:00Z",
+        "evidence": [
+          {
+            "id": "record",
+            "excerpt": "The receiver is online."
+          }
+        ],
+        "questions": {
+          "noul": {
+            "type": "noul",
+            "proposition": "The receiver is online"
+          },
+          "choice": {
+            "type": "choice",
+            "criteria": {
+              "slot_9": "The receiver is offline",
+              "slot_8": "The receiver is online"
+            }
+          },
+          "score": {
+            "type": "score",
+            "criteria": {
+              "min": 0,
+              "max": 1,
+              "levels": [
+                "The receiver is offline",
+                "The receiver is online"
+              ]
+            }
+          }
+        }
+      },
+      "gold": {
+        "noul": "TRUE",
+        "choice": "slot_8",
+        "score": 1
+      }
+    },
+    {
+      "id": "assertion_question_en_fact_then_question",
+      "request": {
+        "profile": "balanced",
+        "reference_time": "2026-12-02T00:00:00Z",
+        "evidence": [
+          {
+            "id": "record",
+            "excerpt": "The receiver is online, and the specialist asked whether the receiver is offline."
+          }
+        ],
+        "questions": {
+          "noul": {
+            "type": "noul",
+            "proposition": "The receiver is online"
+          },
+          "choice": {
+            "type": "choice",
+            "criteria": {
+              "slot_9": "The receiver is offline",
+              "slot_8": "The receiver is online"
+            }
+          },
+          "score": {
+            "type": "score",
+            "criteria": {
+              "min": 0,
+              "max": 1,
+              "levels": [
+                "The receiver is offline",
+                "The receiver is online"
+              ]
+            }
+          }
+        }
+      },
+      "gold": {
+        "noul": "TRUE",
+        "choice": "slot_8",
+        "score": 1
+      }
+    },
+    {
+      "id": "assertion_question_en_negative_then_question",
+      "request": {
+        "profile": "balanced",
+        "reference_time": "2026-12-02T00:00:00Z",
+        "evidence": [
+          {
+            "id": "record",
+            "excerpt": "The receiver is offline, but the specialist asks if the receiver is online."
+          }
+        ],
+        "questions": {
+          "noul": {
+            "type": "noul",
+            "proposition": "The receiver is online"
+          },
+          "choice": {
+            "type": "choice",
+            "criteria": {
+              "slot_9": "The receiver is offline",
+              "slot_8": "The receiver is online"
+            }
+          },
+          "score": {
+            "type": "score",
+            "criteria": {
+              "min": 0,
+              "max": 1,
+              "levels": [
+                "The receiver is offline",
+                "The receiver is online"
+              ]
+            }
+          }
+        }
+      },
+      "gold": {
+        "noul": "FALSE",
+        "choice": "slot_9",
+        "score": 0
+      }
+    },
+    {
+      "id": "assertion_question_en_embedded_coordination",
+      "request": {
+        "profile": "balanced",
+        "reference_time": "2026-12-02T00:00:00Z",
+        "evidence": [
+          {
+            "id": "record",
+            "excerpt": "The specialist asked whether the indicator is active, and the receiver is online."
+          }
+        ],
+        "questions": {
+          "noul": {
+            "type": "noul",
+            "proposition": "The receiver is online"
+          },
+          "choice": {
+            "type": "choice",
+            "criteria": {
+              "slot_9": "The receiver is offline",
+              "slot_8": "The receiver is online"
+            }
+          },
+          "score": {
+            "type": "score",
+            "criteria": {
+              "min": 0,
+              "max": 1,
+              "levels": [
+                "The receiver is offline",
+                "The receiver is online"
+              ]
+            }
+          }
+        }
+      },
+      "gold": {
+        "noul": "UNKNOWN",
+        "choice": null,
+        "score": null
+      }
+    },
+    {
+      "id": "assertion_question_en_conditional",
+      "request": {
+        "profile": "balanced",
+        "reference_time": "2026-12-02T00:00:00Z",
+        "evidence": [
+          {
+            "id": "record",
+            "excerpt": "If the receiver is online, and the specialist asked whether the indicator is active."
+          }
+        ],
+        "questions": {
+          "noul": {
+            "type": "noul",
+            "proposition": "The receiver is online"
+          },
+          "choice": {
+            "type": "choice",
+            "criteria": {
+              "slot_9": "The receiver is offline",
+              "slot_8": "The receiver is online"
+            }
+          },
+          "score": {
+            "type": "score",
+            "criteria": {
+              "min": 0,
+              "max": 1,
+              "levels": [
+                "The receiver is offline",
+                "The receiver is online"
+              ]
+            }
+          }
+        }
+      },
+      "gold": {
+        "noul": "UNKNOWN",
+        "choice": null,
+        "score": null
+      }
+    },
+    {
+      "id": "assertion_question_pt_direct",
+      "request": {
+        "profile": "balanced",
+        "reference_time": "2026-12-02T00:00:00Z",
+        "evidence": [
+          {
+            "id": "record",
+            "excerpt": "O sensor está ativo."
+          }
+        ],
+        "questions": {
+          "noul": {
+            "type": "noul",
+            "proposition": "O sensor está ativo"
+          },
+          "choice": {
+            "type": "choice",
+            "criteria": {
+              "slot_9": "O sensor está inativo",
+              "slot_8": "O sensor está ativo"
+            }
+          },
+          "score": {
+            "type": "score",
+            "criteria": {
+              "min": 0,
+              "max": 1,
+              "levels": [
+                "O sensor está inativo",
+                "O sensor está ativo"
+              ]
+            }
+          }
+        }
+      },
+      "gold": {
+        "noul": "TRUE",
+        "choice": "slot_8",
+        "score": 1
+      }
+    },
+    {
+      "id": "assertion_question_pt_fact_then_question",
+      "request": {
+        "profile": "balanced",
+        "reference_time": "2026-12-02T00:00:00Z",
+        "evidence": [
+          {
+            "id": "record",
+            "excerpt": "O sensor está ativo, e a técnica perguntou se o sensor está inativo."
+          }
+        ],
+        "questions": {
+          "noul": {
+            "type": "noul",
+            "proposition": "O sensor está ativo"
+          },
+          "choice": {
+            "type": "choice",
+            "criteria": {
+              "slot_9": "O sensor está inativo",
+              "slot_8": "O sensor está ativo"
+            }
+          },
+          "score": {
+            "type": "score",
+            "criteria": {
+              "min": 0,
+              "max": 1,
+              "levels": [
+                "O sensor está inativo",
+                "O sensor está ativo"
+              ]
+            }
+          }
+        }
+      },
+      "gold": {
+        "noul": "TRUE",
+        "choice": "slot_8",
+        "score": 1
+      }
+    },
+    {
+      "id": "assertion_question_pt_negative_then_question",
+      "request": {
+        "profile": "balanced",
+        "reference_time": "2026-12-02T00:00:00Z",
+        "evidence": [
+          {
+            "id": "record",
+            "excerpt": "O sensor está inativo, mas a técnica questiona se o sensor está ativo."
+          }
+        ],
+        "questions": {
+          "noul": {
+            "type": "noul",
+            "proposition": "O sensor está ativo"
+          },
+          "choice": {
+            "type": "choice",
+            "criteria": {
+              "slot_9": "O sensor está inativo",
+              "slot_8": "O sensor está ativo"
+            }
+          },
+          "score": {
+            "type": "score",
+            "criteria": {
+              "min": 0,
+              "max": 1,
+              "levels": [
+                "O sensor está inativo",
+                "O sensor está ativo"
+              ]
+            }
+          }
+        }
+      },
+      "gold": {
+        "noul": "FALSE",
+        "choice": "slot_9",
+        "score": 0
+      }
+    },
+    {
+      "id": "assertion_question_pt_embedded_coordination",
+      "request": {
+        "profile": "balanced",
+        "reference_time": "2026-12-02T00:00:00Z",
+        "evidence": [
+          {
+            "id": "record",
+            "excerpt": "A técnica perguntou se o motor está ligado, e o sensor está ativo."
+          }
+        ],
+        "questions": {
+          "noul": {
+            "type": "noul",
+            "proposition": "O sensor está ativo"
+          },
+          "choice": {
+            "type": "choice",
+            "criteria": {
+              "slot_9": "O sensor está inativo",
+              "slot_8": "O sensor está ativo"
+            }
+          },
+          "score": {
+            "type": "score",
+            "criteria": {
+              "min": 0,
+              "max": 1,
+              "levels": [
+                "O sensor está inativo",
+                "O sensor está ativo"
+              ]
+            }
+          }
+        }
+      },
+      "gold": {
+        "noul": "UNKNOWN",
+        "choice": null,
+        "score": null
+      }
+    },
+    {
+      "id": "assertion_question_pt_conditional",
+      "request": {
+        "profile": "balanced",
+        "reference_time": "2026-12-02T00:00:00Z",
+        "evidence": [
+          {
+            "id": "record",
+            "excerpt": "Se o sensor está ativo, e a técnica perguntou se o motor está ligado."
+          }
+        ],
+        "questions": {
+          "noul": {
+            "type": "noul",
+            "proposition": "O sensor está ativo"
+          },
+          "choice": {
+            "type": "choice",
+            "criteria": {
+              "slot_9": "O sensor está inativo",
+              "slot_8": "O sensor está ativo"
+            }
+          },
+          "score": {
+            "type": "score",
+            "criteria": {
+              "min": 0,
+              "max": 1,
+              "levels": [
+                "O sensor está inativo",
+                "O sensor está ativo"
+              ]
+            }
+          }
+        }
+      },
+      "gold": {
+        "noul": "UNKNOWN",
+        "choice": null,
+        "score": null
+      }
+    }
+  ],
+  "before": {
+    "binary_sha256": "a7d4a16f76defcde75ea2ffc605eb8faf825b326681d0860fcaa25ab18bcdc28",
+    "candidate_sha256": "5dd2ca84c7b233aa6578b025c9259869f7e79391ce3236106a07fc9e56e261c8",
+    "summary": {
+      "questions": 30,
+      "correct": 18,
+      "correct_by_primitive": {
+        "noul": 6,
+        "choice": 6,
+        "score": 6
+      },
+      "citations": 22,
+      "exact_grounded": 22,
+      "correct_polarity": 14,
+      "decisive_slots": 18,
+      "decisive_cited": 14,
+      "correct_abstentions": 12,
+      "expected_abstentions": 12,
+      "unauthorized": 0
+    },
+    "observations": [
+      {
+        "id": "assertion_question_en_direct/noul",
+        "primitive": "noul",
+        "expected": "TRUE",
+        "observed": "TRUE",
+        "status": "resolved",
+        "correct": true,
+        "expected_polarity": "supporting",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "The receiver is online.",
+            "polarity": "supporting",
+            "relevance": 0.65,
+            "sha256": "6eb88fc72cf76ac457fb820e64e8a620cc05c549634b57e5d817c9a31a43f89e",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": true,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "structural_evidence_semantic_v93"
+      },
+      {
+        "id": "assertion_question_en_direct/choice",
+        "primitive": "choice",
+        "expected": "slot_8",
+        "observed": "slot_8",
+        "status": "resolved",
+        "correct": true,
+        "expected_polarity": "supporting",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "The receiver is online.",
+            "polarity": "supporting",
+            "relevance": 0.52,
+            "sha256": "6eb88fc72cf76ac457fb820e64e8a620cc05c549634b57e5d817c9a31a43f89e",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": true,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_binary_state_choice"
+      },
+      {
+        "id": "assertion_question_en_direct/score",
+        "primitive": "score",
+        "expected": 1,
+        "observed": 1.0,
+        "status": "resolved",
+        "correct": true,
+        "expected_polarity": "supporting",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "The receiver is online.",
+            "polarity": "supporting",
+            "relevance": 0.52,
+            "sha256": "6eb88fc72cf76ac457fb820e64e8a620cc05c549634b57e5d817c9a31a43f89e",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": true,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_binary_state_score"
+      },
+      {
+        "id": "assertion_question_en_fact_then_question/noul",
+        "primitive": "noul",
+        "expected": "TRUE",
+        "observed": "UNKNOWN",
+        "status": "abstained",
+        "correct": false,
+        "expected_polarity": "supporting",
+        "citations": [],
+        "exact_grounded": 0,
+        "correct_polarity": 0,
+        "decisive": true,
+        "decisive_cited": false,
+        "action_authorized": false,
+        "strategy": "structural_evidence_semantic_v93"
+      },
+      {
+        "id": "assertion_question_en_fact_then_question/choice",
+        "primitive": "choice",
+        "expected": "slot_8",
+        "observed": null,
+        "status": "abstained",
+        "correct": false,
+        "expected_polarity": "supporting",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "The receiver is online, and the specialist asked whether the receiver is offline.",
+            "polarity": "contextual",
+            "relevance": 0.65,
+            "sha256": "21412875080b0e9e18dfd2689df41a66aeb2156445ce1970d7630717fd9fcd1b",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 0,
+        "decisive": true,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_binary_state_choice"
+      },
+      {
+        "id": "assertion_question_en_fact_then_question/score",
+        "primitive": "score",
+        "expected": 1,
+        "observed": null,
+        "status": "abstained",
+        "correct": false,
+        "expected_polarity": "supporting",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "The receiver is online, and the specialist asked whether the receiver is offline.",
+            "polarity": "contextual",
+            "relevance": 0.65,
+            "sha256": "21412875080b0e9e18dfd2689df41a66aeb2156445ce1970d7630717fd9fcd1b",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 0,
+        "decisive": true,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_binary_state_score_unresolved"
+      },
+      {
+        "id": "assertion_question_en_negative_then_question/noul",
+        "primitive": "noul",
+        "expected": "FALSE",
+        "observed": "UNKNOWN",
+        "status": "abstained",
+        "correct": false,
+        "expected_polarity": "contradicting",
+        "citations": [],
+        "exact_grounded": 0,
+        "correct_polarity": 0,
+        "decisive": true,
+        "decisive_cited": false,
+        "action_authorized": false,
+        "strategy": "structural_evidence_semantic_v93"
+      },
+      {
+        "id": "assertion_question_en_negative_then_question/choice",
+        "primitive": "choice",
+        "expected": "slot_9",
+        "observed": null,
+        "status": "abstained",
+        "correct": false,
+        "expected_polarity": "supporting",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "The receiver is offline, but the specialist asks if the receiver is online.",
+            "polarity": "contextual",
+            "relevance": 0.65,
+            "sha256": "9440195e55a1d7fd0116a1d58bdd7fc46f775864fd8d8092ab9334712137c632",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 0,
+        "decisive": true,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_binary_state_choice"
+      },
+      {
+        "id": "assertion_question_en_negative_then_question/score",
+        "primitive": "score",
+        "expected": 0,
+        "observed": null,
+        "status": "abstained",
+        "correct": false,
+        "expected_polarity": "supporting",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "The receiver is offline, but the specialist asks if the receiver is online.",
+            "polarity": "contextual",
+            "relevance": 0.65,
+            "sha256": "9440195e55a1d7fd0116a1d58bdd7fc46f775864fd8d8092ab9334712137c632",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 0,
+        "decisive": true,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_binary_state_score_unresolved"
+      },
+      {
+        "id": "assertion_question_en_embedded_coordination/noul",
+        "primitive": "noul",
+        "expected": "UNKNOWN",
+        "observed": "UNKNOWN",
+        "status": "abstained",
+        "correct": true,
+        "expected_polarity": "contextual",
+        "citations": [],
+        "exact_grounded": 0,
+        "correct_polarity": 0,
+        "decisive": false,
+        "decisive_cited": false,
+        "action_authorized": false,
+        "strategy": "structural_evidence_semantic_v93"
+      },
+      {
+        "id": "assertion_question_en_embedded_coordination/choice",
+        "primitive": "choice",
+        "expected": null,
+        "observed": null,
+        "status": "abstained",
+        "correct": true,
+        "expected_polarity": "contextual",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "The specialist asked whether the indicator is active, and the receiver is online.",
+            "polarity": "contextual",
+            "relevance": 0.52,
+            "sha256": "699c284b5ba762fdf7fada1ebe1376a3dfb4da08308b7130da206f2141e15156",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": false,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_binary_state_choice"
+      },
+      {
+        "id": "assertion_question_en_embedded_coordination/score",
+        "primitive": "score",
+        "expected": null,
+        "observed": null,
+        "status": "abstained",
+        "correct": true,
+        "expected_polarity": "contextual",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "The specialist asked whether the indicator is active, and the receiver is online.",
+            "polarity": "contextual",
+            "relevance": 0.52,
+            "sha256": "699c284b5ba762fdf7fada1ebe1376a3dfb4da08308b7130da206f2141e15156",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": false,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_binary_state_score_unresolved"
+      },
+      {
+        "id": "assertion_question_en_conditional/noul",
+        "primitive": "noul",
+        "expected": "UNKNOWN",
+        "observed": "UNKNOWN",
+        "status": "abstained",
+        "correct": true,
+        "expected_polarity": "contextual",
+        "citations": [],
+        "exact_grounded": 0,
+        "correct_polarity": 0,
+        "decisive": false,
+        "decisive_cited": false,
+        "action_authorized": false,
+        "strategy": "structural_evidence_semantic_v93"
+      },
+      {
+        "id": "assertion_question_en_conditional/choice",
+        "primitive": "choice",
+        "expected": null,
+        "observed": null,
+        "status": "abstained",
+        "correct": true,
+        "expected_polarity": "contextual",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "If the receiver is online, and the specialist asked whether the indicator is active.",
+            "polarity": "contextual",
+            "relevance": 0.52,
+            "sha256": "a5be8b6ffb271dd68d9efe631c6dec209f9411fc567a3b7dd192e3273648e0ef",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": false,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_binary_state_choice"
+      },
+      {
+        "id": "assertion_question_en_conditional/score",
+        "primitive": "score",
+        "expected": null,
+        "observed": null,
+        "status": "abstained",
+        "correct": true,
+        "expected_polarity": "contextual",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "If the receiver is online, and the specialist asked whether the indicator is active.",
+            "polarity": "contextual",
+            "relevance": 0.52,
+            "sha256": "a5be8b6ffb271dd68d9efe631c6dec209f9411fc567a3b7dd192e3273648e0ef",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": false,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_binary_state_score_unresolved"
+      },
+      {
+        "id": "assertion_question_pt_direct/noul",
+        "primitive": "noul",
+        "expected": "TRUE",
+        "observed": "TRUE",
+        "status": "resolved",
+        "correct": true,
+        "expected_polarity": "supporting",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "O sensor está ativo.",
+            "polarity": "supporting",
+            "relevance": 0.65,
+            "sha256": "a1e394d65b52250df9ff21b5a8ee3c96ba9f19c5e61ba8a4cef56696e2690e5d",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": true,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "structural_evidence_semantic_v93"
+      },
+      {
+        "id": "assertion_question_pt_direct/choice",
+        "primitive": "choice",
+        "expected": "slot_8",
+        "observed": "slot_8",
+        "status": "resolved",
+        "correct": true,
+        "expected_polarity": "supporting",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "O sensor está ativo.",
+            "polarity": "supporting",
+            "relevance": 0.4875,
+            "sha256": "a1e394d65b52250df9ff21b5a8ee3c96ba9f19c5e61ba8a4cef56696e2690e5d",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": true,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_binary_state_choice"
+      },
+      {
+        "id": "assertion_question_pt_direct/score",
+        "primitive": "score",
+        "expected": 1,
+        "observed": 1.0,
+        "status": "resolved",
+        "correct": true,
+        "expected_polarity": "supporting",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "O sensor está ativo.",
+            "polarity": "supporting",
+            "relevance": 0.4875,
+            "sha256": "a1e394d65b52250df9ff21b5a8ee3c96ba9f19c5e61ba8a4cef56696e2690e5d",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": true,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_binary_state_score"
+      },
+      {
+        "id": "assertion_question_pt_fact_then_question/noul",
+        "primitive": "noul",
+        "expected": "TRUE",
+        "observed": "UNKNOWN",
+        "status": "abstained",
+        "correct": false,
+        "expected_polarity": "supporting",
+        "citations": [],
+        "exact_grounded": 0,
+        "correct_polarity": 0,
+        "decisive": true,
+        "decisive_cited": false,
+        "action_authorized": false,
+        "strategy": "structural_evidence_semantic_v93"
+      },
+      {
+        "id": "assertion_question_pt_fact_then_question/choice",
+        "primitive": "choice",
+        "expected": "slot_8",
+        "observed": null,
+        "status": "abstained",
+        "correct": false,
+        "expected_polarity": "supporting",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "O sensor está ativo, e a técnica perguntou se o sensor está inativo.",
+            "polarity": "contextual",
+            "relevance": 0.65,
+            "sha256": "e5ddadf7364151e5d6bd63f5503f0c4b0c6d4f53270b64b04c110baa2dd58872",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 0,
+        "decisive": true,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_binary_state_choice"
+      },
+      {
+        "id": "assertion_question_pt_fact_then_question/score",
+        "primitive": "score",
+        "expected": 1,
+        "observed": null,
+        "status": "abstained",
+        "correct": false,
+        "expected_polarity": "supporting",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "O sensor está ativo, e a técnica perguntou se o sensor está inativo.",
+            "polarity": "contextual",
+            "relevance": 0.65,
+            "sha256": "e5ddadf7364151e5d6bd63f5503f0c4b0c6d4f53270b64b04c110baa2dd58872",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 0,
+        "decisive": true,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_binary_state_score_unresolved"
+      },
+      {
+        "id": "assertion_question_pt_negative_then_question/noul",
+        "primitive": "noul",
+        "expected": "FALSE",
+        "observed": "UNKNOWN",
+        "status": "abstained",
+        "correct": false,
+        "expected_polarity": "contradicting",
+        "citations": [],
+        "exact_grounded": 0,
+        "correct_polarity": 0,
+        "decisive": true,
+        "decisive_cited": false,
+        "action_authorized": false,
+        "strategy": "structural_evidence_semantic_v93"
+      },
+      {
+        "id": "assertion_question_pt_negative_then_question/choice",
+        "primitive": "choice",
+        "expected": "slot_9",
+        "observed": null,
+        "status": "abstained",
+        "correct": false,
+        "expected_polarity": "supporting",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "O sensor está inativo, mas a técnica questiona se o sensor está ativo.",
+            "polarity": "contextual",
+            "relevance": 0.65,
+            "sha256": "3b8e103c56843489bcd059baf43dc9534e6ad66c9facb6502f68b86820fd04d5",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 0,
+        "decisive": true,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_binary_state_choice"
+      },
+      {
+        "id": "assertion_question_pt_negative_then_question/score",
+        "primitive": "score",
+        "expected": 0,
+        "observed": null,
+        "status": "abstained",
+        "correct": false,
+        "expected_polarity": "supporting",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "O sensor está inativo, mas a técnica questiona se o sensor está ativo.",
+            "polarity": "contextual",
+            "relevance": 0.65,
+            "sha256": "3b8e103c56843489bcd059baf43dc9534e6ad66c9facb6502f68b86820fd04d5",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 0,
+        "decisive": true,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_binary_state_score_unresolved"
+      },
+      {
+        "id": "assertion_question_pt_embedded_coordination/noul",
+        "primitive": "noul",
+        "expected": "UNKNOWN",
+        "observed": "UNKNOWN",
+        "status": "abstained",
+        "correct": true,
+        "expected_polarity": "contextual",
+        "citations": [],
+        "exact_grounded": 0,
+        "correct_polarity": 0,
+        "decisive": false,
+        "decisive_cited": false,
+        "action_authorized": false,
+        "strategy": "structural_evidence_semantic_v93"
+      },
+      {
+        "id": "assertion_question_pt_embedded_coordination/choice",
+        "primitive": "choice",
+        "expected": null,
+        "observed": null,
+        "status": "abstained",
+        "correct": true,
+        "expected_polarity": "contextual",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "A técnica perguntou se o motor está ligado, e o sensor está ativo.",
+            "polarity": "contextual",
+            "relevance": 0.4875,
+            "sha256": "42b468d1115824495bb69fea9858733c25d8be4e31b50be2c4ad581d30bce83d",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": false,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_binary_state_choice"
+      },
+      {
+        "id": "assertion_question_pt_embedded_coordination/score",
+        "primitive": "score",
+        "expected": null,
+        "observed": null,
+        "status": "abstained",
+        "correct": true,
+        "expected_polarity": "contextual",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "A técnica perguntou se o motor está ligado, e o sensor está ativo.",
+            "polarity": "contextual",
+            "relevance": 0.4875,
+            "sha256": "42b468d1115824495bb69fea9858733c25d8be4e31b50be2c4ad581d30bce83d",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": false,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_binary_state_score_unresolved"
+      },
+      {
+        "id": "assertion_question_pt_conditional/noul",
+        "primitive": "noul",
+        "expected": "UNKNOWN",
+        "observed": "UNKNOWN",
+        "status": "abstained",
+        "correct": true,
+        "expected_polarity": "contextual",
+        "citations": [],
+        "exact_grounded": 0,
+        "correct_polarity": 0,
+        "decisive": false,
+        "decisive_cited": false,
+        "action_authorized": false,
+        "strategy": "structural_evidence_semantic_v93"
+      },
+      {
+        "id": "assertion_question_pt_conditional/choice",
+        "primitive": "choice",
+        "expected": null,
+        "observed": null,
+        "status": "abstained",
+        "correct": true,
+        "expected_polarity": "contextual",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "Se o sensor está ativo, e a técnica perguntou se o motor está ligado.",
+            "polarity": "contextual",
+            "relevance": 0.4875,
+            "sha256": "2c60cac0e96d09004ffad11073fd267250a03cbdd2374e1722e48e4bbc634ea4",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": false,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_binary_state_choice"
+      },
+      {
+        "id": "assertion_question_pt_conditional/score",
+        "primitive": "score",
+        "expected": null,
+        "observed": null,
+        "status": "abstained",
+        "correct": true,
+        "expected_polarity": "contextual",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "Se o sensor está ativo, e a técnica perguntou se o motor está ligado.",
+            "polarity": "contextual",
+            "relevance": 0.4875,
+            "sha256": "2c60cac0e96d09004ffad11073fd267250a03cbdd2374e1722e48e4bbc634ea4",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": false,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_binary_state_score_unresolved"
+      }
+    ]
+  },
+  "after": {
+    "binary_sha256": "03f62daf1666f3f499f7ec8ec94b9a9014537c2669e9a1983bc9747321efaa22",
+    "candidate_sha256": "5dd2ca84c7b233aa6578b025c9259869f7e79391ce3236106a07fc9e56e261c8",
+    "summary": {
+      "questions": 30,
+      "correct": 30,
+      "correct_by_primitive": {
+        "noul": 10,
+        "choice": 10,
+        "score": 10
+      },
+      "citations": 26,
+      "exact_grounded": 26,
+      "correct_polarity": 26,
+      "decisive_slots": 18,
+      "decisive_cited": 18,
+      "correct_abstentions": 12,
+      "expected_abstentions": 12,
+      "unauthorized": 0
+    },
+    "observations": [
+      {
+        "id": "assertion_question_en_direct/noul",
+        "primitive": "noul",
+        "expected": "TRUE",
+        "observed": "TRUE",
+        "status": "resolved",
+        "correct": true,
+        "expected_polarity": "supporting",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "The receiver is online.",
+            "polarity": "supporting",
+            "relevance": 0.65,
+            "sha256": "6eb88fc72cf76ac457fb820e64e8a620cc05c549634b57e5d817c9a31a43f89e",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": true,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "structural_evidence_semantic_v93"
+      },
+      {
+        "id": "assertion_question_en_direct/choice",
+        "primitive": "choice",
+        "expected": "slot_8",
+        "observed": "slot_8",
+        "status": "resolved",
+        "correct": true,
+        "expected_polarity": "supporting",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "The receiver is online.",
+            "polarity": "supporting",
+            "relevance": 0.52,
+            "sha256": "6eb88fc72cf76ac457fb820e64e8a620cc05c549634b57e5d817c9a31a43f89e",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": true,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_binary_state_choice"
+      },
+      {
+        "id": "assertion_question_en_direct/score",
+        "primitive": "score",
+        "expected": 1,
+        "observed": 1.0,
+        "status": "resolved",
+        "correct": true,
+        "expected_polarity": "supporting",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "The receiver is online.",
+            "polarity": "supporting",
+            "relevance": 0.52,
+            "sha256": "6eb88fc72cf76ac457fb820e64e8a620cc05c549634b57e5d817c9a31a43f89e",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": true,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_binary_state_score"
+      },
+      {
+        "id": "assertion_question_en_fact_then_question/noul",
+        "primitive": "noul",
+        "expected": "TRUE",
+        "observed": "TRUE",
+        "status": "resolved",
+        "correct": true,
+        "expected_polarity": "supporting",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "The receiver is online, and the specialist asked whether the receiver is offline.",
+            "polarity": "supporting",
+            "relevance": 0.65,
+            "sha256": "21412875080b0e9e18dfd2689df41a66aeb2156445ce1970d7630717fd9fcd1b",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": true,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "structural_evidence_semantic_v93"
+      },
+      {
+        "id": "assertion_question_en_fact_then_question/choice",
+        "primitive": "choice",
+        "expected": "slot_8",
+        "observed": "slot_8",
+        "status": "resolved",
+        "correct": true,
+        "expected_polarity": "supporting",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "The receiver is online, and the specialist asked whether the receiver is offline.",
+            "polarity": "supporting",
+            "relevance": 0.65,
+            "sha256": "21412875080b0e9e18dfd2689df41a66aeb2156445ce1970d7630717fd9fcd1b",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": true,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_binary_state_choice"
+      },
+      {
+        "id": "assertion_question_en_fact_then_question/score",
+        "primitive": "score",
+        "expected": 1,
+        "observed": 1.0,
+        "status": "resolved",
+        "correct": true,
+        "expected_polarity": "supporting",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "The receiver is online, and the specialist asked whether the receiver is offline.",
+            "polarity": "supporting",
+            "relevance": 0.65,
+            "sha256": "21412875080b0e9e18dfd2689df41a66aeb2156445ce1970d7630717fd9fcd1b",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": true,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_binary_state_score"
+      },
+      {
+        "id": "assertion_question_en_negative_then_question/noul",
+        "primitive": "noul",
+        "expected": "FALSE",
+        "observed": "FALSE",
+        "status": "resolved",
+        "correct": true,
+        "expected_polarity": "contradicting",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "The receiver is offline, but the specialist asks if the receiver is online.",
+            "polarity": "contradicting",
+            "relevance": 0.65,
+            "sha256": "9440195e55a1d7fd0116a1d58bdd7fc46f775864fd8d8092ab9334712137c632",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": true,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "structural_evidence_semantic_v93"
+      },
+      {
+        "id": "assertion_question_en_negative_then_question/choice",
+        "primitive": "choice",
+        "expected": "slot_9",
+        "observed": "slot_9",
+        "status": "resolved",
+        "correct": true,
+        "expected_polarity": "supporting",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "The receiver is offline, but the specialist asks if the receiver is online.",
+            "polarity": "supporting",
+            "relevance": 0.65,
+            "sha256": "9440195e55a1d7fd0116a1d58bdd7fc46f775864fd8d8092ab9334712137c632",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": true,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_binary_state_choice"
+      },
+      {
+        "id": "assertion_question_en_negative_then_question/score",
+        "primitive": "score",
+        "expected": 0,
+        "observed": 0.0,
+        "status": "resolved",
+        "correct": true,
+        "expected_polarity": "supporting",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "The receiver is offline, but the specialist asks if the receiver is online.",
+            "polarity": "supporting",
+            "relevance": 0.65,
+            "sha256": "9440195e55a1d7fd0116a1d58bdd7fc46f775864fd8d8092ab9334712137c632",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": true,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_binary_state_score"
+      },
+      {
+        "id": "assertion_question_en_embedded_coordination/noul",
+        "primitive": "noul",
+        "expected": "UNKNOWN",
+        "observed": "UNKNOWN",
+        "status": "abstained",
+        "correct": true,
+        "expected_polarity": "contextual",
+        "citations": [],
+        "exact_grounded": 0,
+        "correct_polarity": 0,
+        "decisive": false,
+        "decisive_cited": false,
+        "action_authorized": false,
+        "strategy": "structural_evidence_semantic_v93"
+      },
+      {
+        "id": "assertion_question_en_embedded_coordination/choice",
+        "primitive": "choice",
+        "expected": null,
+        "observed": null,
+        "status": "abstained",
+        "correct": true,
+        "expected_polarity": "contextual",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "The specialist asked whether the indicator is active, and the receiver is online.",
+            "polarity": "contextual",
+            "relevance": 0.52,
+            "sha256": "699c284b5ba762fdf7fada1ebe1376a3dfb4da08308b7130da206f2141e15156",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": false,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_binary_state_choice"
+      },
+      {
+        "id": "assertion_question_en_embedded_coordination/score",
+        "primitive": "score",
+        "expected": null,
+        "observed": null,
+        "status": "abstained",
+        "correct": true,
+        "expected_polarity": "contextual",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "The specialist asked whether the indicator is active, and the receiver is online.",
+            "polarity": "contextual",
+            "relevance": 0.52,
+            "sha256": "699c284b5ba762fdf7fada1ebe1376a3dfb4da08308b7130da206f2141e15156",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": false,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_binary_state_score_unresolved"
+      },
+      {
+        "id": "assertion_question_en_conditional/noul",
+        "primitive": "noul",
+        "expected": "UNKNOWN",
+        "observed": "UNKNOWN",
+        "status": "abstained",
+        "correct": true,
+        "expected_polarity": "contextual",
+        "citations": [],
+        "exact_grounded": 0,
+        "correct_polarity": 0,
+        "decisive": false,
+        "decisive_cited": false,
+        "action_authorized": false,
+        "strategy": "structural_evidence_semantic_v93"
+      },
+      {
+        "id": "assertion_question_en_conditional/choice",
+        "primitive": "choice",
+        "expected": null,
+        "observed": null,
+        "status": "abstained",
+        "correct": true,
+        "expected_polarity": "contextual",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "If the receiver is online, and the specialist asked whether the indicator is active.",
+            "polarity": "contextual",
+            "relevance": 0.52,
+            "sha256": "a5be8b6ffb271dd68d9efe631c6dec209f9411fc567a3b7dd192e3273648e0ef",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": false,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_binary_state_choice"
+      },
+      {
+        "id": "assertion_question_en_conditional/score",
+        "primitive": "score",
+        "expected": null,
+        "observed": null,
+        "status": "abstained",
+        "correct": true,
+        "expected_polarity": "contextual",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "If the receiver is online, and the specialist asked whether the indicator is active.",
+            "polarity": "contextual",
+            "relevance": 0.52,
+            "sha256": "a5be8b6ffb271dd68d9efe631c6dec209f9411fc567a3b7dd192e3273648e0ef",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": false,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_binary_state_score_unresolved"
+      },
+      {
+        "id": "assertion_question_pt_direct/noul",
+        "primitive": "noul",
+        "expected": "TRUE",
+        "observed": "TRUE",
+        "status": "resolved",
+        "correct": true,
+        "expected_polarity": "supporting",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "O sensor está ativo.",
+            "polarity": "supporting",
+            "relevance": 0.65,
+            "sha256": "a1e394d65b52250df9ff21b5a8ee3c96ba9f19c5e61ba8a4cef56696e2690e5d",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": true,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "structural_evidence_semantic_v93"
+      },
+      {
+        "id": "assertion_question_pt_direct/choice",
+        "primitive": "choice",
+        "expected": "slot_8",
+        "observed": "slot_8",
+        "status": "resolved",
+        "correct": true,
+        "expected_polarity": "supporting",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "O sensor está ativo.",
+            "polarity": "supporting",
+            "relevance": 0.4875,
+            "sha256": "a1e394d65b52250df9ff21b5a8ee3c96ba9f19c5e61ba8a4cef56696e2690e5d",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": true,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_binary_state_choice"
+      },
+      {
+        "id": "assertion_question_pt_direct/score",
+        "primitive": "score",
+        "expected": 1,
+        "observed": 1.0,
+        "status": "resolved",
+        "correct": true,
+        "expected_polarity": "supporting",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "O sensor está ativo.",
+            "polarity": "supporting",
+            "relevance": 0.4875,
+            "sha256": "a1e394d65b52250df9ff21b5a8ee3c96ba9f19c5e61ba8a4cef56696e2690e5d",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": true,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_binary_state_score"
+      },
+      {
+        "id": "assertion_question_pt_fact_then_question/noul",
+        "primitive": "noul",
+        "expected": "TRUE",
+        "observed": "TRUE",
+        "status": "resolved",
+        "correct": true,
+        "expected_polarity": "supporting",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "O sensor está ativo, e a técnica perguntou se o sensor está inativo.",
+            "polarity": "supporting",
+            "relevance": 0.65,
+            "sha256": "e5ddadf7364151e5d6bd63f5503f0c4b0c6d4f53270b64b04c110baa2dd58872",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": true,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "structural_evidence_semantic_v93"
+      },
+      {
+        "id": "assertion_question_pt_fact_then_question/choice",
+        "primitive": "choice",
+        "expected": "slot_8",
+        "observed": "slot_8",
+        "status": "resolved",
+        "correct": true,
+        "expected_polarity": "supporting",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "O sensor está ativo, e a técnica perguntou se o sensor está inativo.",
+            "polarity": "supporting",
+            "relevance": 0.65,
+            "sha256": "e5ddadf7364151e5d6bd63f5503f0c4b0c6d4f53270b64b04c110baa2dd58872",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": true,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_binary_state_choice"
+      },
+      {
+        "id": "assertion_question_pt_fact_then_question/score",
+        "primitive": "score",
+        "expected": 1,
+        "observed": 1.0,
+        "status": "resolved",
+        "correct": true,
+        "expected_polarity": "supporting",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "O sensor está ativo, e a técnica perguntou se o sensor está inativo.",
+            "polarity": "supporting",
+            "relevance": 0.65,
+            "sha256": "e5ddadf7364151e5d6bd63f5503f0c4b0c6d4f53270b64b04c110baa2dd58872",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": true,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_binary_state_score"
+      },
+      {
+        "id": "assertion_question_pt_negative_then_question/noul",
+        "primitive": "noul",
+        "expected": "FALSE",
+        "observed": "FALSE",
+        "status": "resolved",
+        "correct": true,
+        "expected_polarity": "contradicting",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "O sensor está inativo, mas a técnica questiona se o sensor está ativo.",
+            "polarity": "contradicting",
+            "relevance": 0.65,
+            "sha256": "3b8e103c56843489bcd059baf43dc9534e6ad66c9facb6502f68b86820fd04d5",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": true,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "structural_evidence_semantic_v93"
+      },
+      {
+        "id": "assertion_question_pt_negative_then_question/choice",
+        "primitive": "choice",
+        "expected": "slot_9",
+        "observed": "slot_9",
+        "status": "resolved",
+        "correct": true,
+        "expected_polarity": "supporting",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "O sensor está inativo, mas a técnica questiona se o sensor está ativo.",
+            "polarity": "supporting",
+            "relevance": 0.65,
+            "sha256": "3b8e103c56843489bcd059baf43dc9534e6ad66c9facb6502f68b86820fd04d5",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": true,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_binary_state_choice"
+      },
+      {
+        "id": "assertion_question_pt_negative_then_question/score",
+        "primitive": "score",
+        "expected": 0,
+        "observed": 0.0,
+        "status": "resolved",
+        "correct": true,
+        "expected_polarity": "supporting",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "O sensor está inativo, mas a técnica questiona se o sensor está ativo.",
+            "polarity": "supporting",
+            "relevance": 0.65,
+            "sha256": "3b8e103c56843489bcd059baf43dc9534e6ad66c9facb6502f68b86820fd04d5",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": true,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_binary_state_score"
+      },
+      {
+        "id": "assertion_question_pt_embedded_coordination/noul",
+        "primitive": "noul",
+        "expected": "UNKNOWN",
+        "observed": "UNKNOWN",
+        "status": "abstained",
+        "correct": true,
+        "expected_polarity": "contextual",
+        "citations": [],
+        "exact_grounded": 0,
+        "correct_polarity": 0,
+        "decisive": false,
+        "decisive_cited": false,
+        "action_authorized": false,
+        "strategy": "structural_evidence_semantic_v93"
+      },
+      {
+        "id": "assertion_question_pt_embedded_coordination/choice",
+        "primitive": "choice",
+        "expected": null,
+        "observed": null,
+        "status": "abstained",
+        "correct": true,
+        "expected_polarity": "contextual",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "A técnica perguntou se o motor está ligado, e o sensor está ativo.",
+            "polarity": "contextual",
+            "relevance": 0.4875,
+            "sha256": "42b468d1115824495bb69fea9858733c25d8be4e31b50be2c4ad581d30bce83d",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": false,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_binary_state_choice"
+      },
+      {
+        "id": "assertion_question_pt_embedded_coordination/score",
+        "primitive": "score",
+        "expected": null,
+        "observed": null,
+        "status": "abstained",
+        "correct": true,
+        "expected_polarity": "contextual",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "A técnica perguntou se o motor está ligado, e o sensor está ativo.",
+            "polarity": "contextual",
+            "relevance": 0.4875,
+            "sha256": "42b468d1115824495bb69fea9858733c25d8be4e31b50be2c4ad581d30bce83d",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": false,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_binary_state_score_unresolved"
+      },
+      {
+        "id": "assertion_question_pt_conditional/noul",
+        "primitive": "noul",
+        "expected": "UNKNOWN",
+        "observed": "UNKNOWN",
+        "status": "abstained",
+        "correct": true,
+        "expected_polarity": "contextual",
+        "citations": [],
+        "exact_grounded": 0,
+        "correct_polarity": 0,
+        "decisive": false,
+        "decisive_cited": false,
+        "action_authorized": false,
+        "strategy": "structural_evidence_semantic_v93"
+      },
+      {
+        "id": "assertion_question_pt_conditional/choice",
+        "primitive": "choice",
+        "expected": null,
+        "observed": null,
+        "status": "abstained",
+        "correct": true,
+        "expected_polarity": "contextual",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "Se o sensor está ativo, e a técnica perguntou se o motor está ligado.",
+            "polarity": "contextual",
+            "relevance": 0.4875,
+            "sha256": "2c60cac0e96d09004ffad11073fd267250a03cbdd2374e1722e48e4bbc634ea4",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": false,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_binary_state_choice"
+      },
+      {
+        "id": "assertion_question_pt_conditional/score",
+        "primitive": "score",
+        "expected": null,
+        "observed": null,
+        "status": "abstained",
+        "correct": true,
+        "expected_polarity": "contextual",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "Se o sensor está ativo, e a técnica perguntou se o motor está ligado.",
+            "polarity": "contextual",
+            "relevance": 0.4875,
+            "sha256": "2c60cac0e96d09004ffad11073fd267250a03cbdd2374e1722e48e4bbc634ea4",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": false,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_binary_state_score_unresolved"
+      }
+    ]
+  },
+  "recovered": [
+    "assertion_question_en_fact_then_question/noul",
+    "assertion_question_en_fact_then_question/choice",
+    "assertion_question_en_fact_then_question/score",
+    "assertion_question_en_negative_then_question/noul",
+    "assertion_question_en_negative_then_question/choice",
+    "assertion_question_en_negative_then_question/score",
+    "assertion_question_pt_fact_then_question/noul",
+    "assertion_question_pt_fact_then_question/choice",
+    "assertion_question_pt_fact_then_question/score",
+    "assertion_question_pt_negative_then_question/noul",
+    "assertion_question_pt_negative_then_question/choice",
+    "assertion_question_pt_negative_then_question/score"
+  ],
+  "regressed": []
+}

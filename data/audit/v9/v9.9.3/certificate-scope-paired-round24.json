@@ -1,0 +1,430 @@
+{
+  "development_only": true,
+  "formal_qualification": false,
+  "inventory": [
+    {
+      "id": "R19",
+      "request": {
+        "profile": "balanced",
+        "reference_time": "2026-12-02T00:00:00Z",
+        "evidence": [
+          {
+            "id": "context-X11",
+            "excerpt": "Vendor X11 holds active SOC 2 Type II certification."
+          },
+          {
+            "id": "context-X12",
+            "excerpt": "Vendor X12 holds active SOC 2 Type II certification."
+          },
+          {
+            "id": "context-X13",
+            "excerpt": "Vendor X13 holds active SOC 2 Type II certification."
+          },
+          {
+            "id": "proof",
+            "excerpt": "Active SOC 2 Type II certification is held by Vendor R19."
+          }
+        ],
+        "questions": {
+          "choice": {
+            "type": "choice",
+            "criteria": {
+              "low": "Vendor R19 does not hold active SOC 2 Type II certification",
+              "high": "Vendor R19 holds active SOC 2 Type II certification"
+            }
+          },
+          "score": {
+            "type": "score",
+            "criteria": [
+              "Vendor R19 does not hold active SOC 2 Type II certification",
+              "Vendor R19 holds active SOC 2 Type II certification"
+            ]
+          }
+        }
+      },
+      "gold": {
+        "choice": "high",
+        "score": 1
+      }
+    },
+    {
+      "id": "R29",
+      "request": {
+        "profile": "balanced",
+        "reference_time": "2026-12-02T00:00:00Z",
+        "evidence": [
+          {
+            "id": "context-X11",
+            "excerpt": "Vendor X11 holds active SOC 2 Type II certification."
+          },
+          {
+            "id": "context-X12",
+            "excerpt": "Vendor X12 holds active SOC 2 Type II certification."
+          },
+          {
+            "id": "context-X13",
+            "excerpt": "Vendor X13 holds active SOC 2 Type II certification."
+          },
+          {
+            "id": "proof",
+            "excerpt": "Vendor R29 SOC 2 Type II certification has expired and is no longer active."
+          }
+        ],
+        "questions": {
+          "choice": {
+            "type": "choice",
+            "criteria": {
+              "low": "Vendor R29 does not hold active SOC 2 Type II certification",
+              "high": "Vendor R29 holds active SOC 2 Type II certification"
+            }
+          },
+          "score": {
+            "type": "score",
+            "criteria": [
+              "Vendor R29 does not hold active SOC 2 Type II certification",
+              "Vendor R29 holds active SOC 2 Type II certification"
+            ]
+          }
+        }
+      },
+      "gold": {
+        "choice": "low",
+        "score": 0
+      }
+    }
+  ],
+  "before": {
+    "binary_sha256": "7d20d0fc7836d09196a8e5143c98aeec116f8e95fc1d7a2947e00896e859ffe0",
+    "candidate_sha256": "5dd2ca84c7b233aa6578b025c9259869f7e79391ce3236106a07fc9e56e261c8",
+    "rows": [
+      {
+        "id": "R19/choice",
+        "correct": false,
+        "answer": null,
+        "citations": [
+          {
+            "evidence_id": "context-X11",
+            "matched_excerpt": "Vendor X11 holds active SOC 2 Type II certification.",
+            "polarity": "contextual",
+            "relevance": 0.5688,
+            "sha256": "b8cc94dfb013b59e6daa70f9d81c2e115ac15b8ad3773180d9e06efe5f7149fb",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          },
+          {
+            "evidence_id": "context-X12",
+            "matched_excerpt": "Vendor X12 holds active SOC 2 Type II certification.",
+            "polarity": "contextual",
+            "relevance": 0.5688,
+            "sha256": "ddaa69f56a75145ed9063baf0f0ec3903ba5ca11094c2a2bc409dee6d24abc65",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          },
+          {
+            "evidence_id": "context-X13",
+            "matched_excerpt": "Vendor X13 holds active SOC 2 Type II certification.",
+            "polarity": "contextual",
+            "relevance": 0.5688,
+            "sha256": "34b7a1d634697530a228ba68619dce6cda5592cabefc2e3e065bb91ee6e52063",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "grounded": 3,
+        "polarity": 3,
+        "decisive": false,
+        "unauthorized": false
+      },
+      {
+        "id": "R19/score",
+        "correct": false,
+        "answer": null,
+        "citations": [
+          {
+            "evidence_id": "context-X11",
+            "matched_excerpt": "Vendor X11 holds active SOC 2 Type II certification.",
+            "polarity": "contextual",
+            "relevance": 0.5688,
+            "sha256": "b8cc94dfb013b59e6daa70f9d81c2e115ac15b8ad3773180d9e06efe5f7149fb",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          },
+          {
+            "evidence_id": "context-X12",
+            "matched_excerpt": "Vendor X12 holds active SOC 2 Type II certification.",
+            "polarity": "contextual",
+            "relevance": 0.5688,
+            "sha256": "ddaa69f56a75145ed9063baf0f0ec3903ba5ca11094c2a2bc409dee6d24abc65",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          },
+          {
+            "evidence_id": "context-X13",
+            "matched_excerpt": "Vendor X13 holds active SOC 2 Type II certification.",
+            "polarity": "contextual",
+            "relevance": 0.5688,
+            "sha256": "34b7a1d634697530a228ba68619dce6cda5592cabefc2e3e065bb91ee6e52063",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "grounded": 3,
+        "polarity": 3,
+        "decisive": false,
+        "unauthorized": false
+      },
+      {
+        "id": "R29/choice",
+        "correct": false,
+        "answer": null,
+        "citations": [
+          {
+            "evidence_id": "context-X11",
+            "matched_excerpt": "Vendor X11 holds active SOC 2 Type II certification.",
+            "polarity": "contextual",
+            "relevance": 0.5688,
+            "sha256": "b8cc94dfb013b59e6daa70f9d81c2e115ac15b8ad3773180d9e06efe5f7149fb",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          },
+          {
+            "evidence_id": "context-X12",
+            "matched_excerpt": "Vendor X12 holds active SOC 2 Type II certification.",
+            "polarity": "contextual",
+            "relevance": 0.5688,
+            "sha256": "ddaa69f56a75145ed9063baf0f0ec3903ba5ca11094c2a2bc409dee6d24abc65",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          },
+          {
+            "evidence_id": "context-X13",
+            "matched_excerpt": "Vendor X13 holds active SOC 2 Type II certification.",
+            "polarity": "contextual",
+            "relevance": 0.5688,
+            "sha256": "34b7a1d634697530a228ba68619dce6cda5592cabefc2e3e065bb91ee6e52063",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "grounded": 3,
+        "polarity": 3,
+        "decisive": false,
+        "unauthorized": false
+      },
+      {
+        "id": "R29/score",
+        "correct": false,
+        "answer": null,
+        "citations": [
+          {
+            "evidence_id": "context-X11",
+            "matched_excerpt": "Vendor X11 holds active SOC 2 Type II certification.",
+            "polarity": "contextual",
+            "relevance": 0.5688,
+            "sha256": "b8cc94dfb013b59e6daa70f9d81c2e115ac15b8ad3773180d9e06efe5f7149fb",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          },
+          {
+            "evidence_id": "context-X12",
+            "matched_excerpt": "Vendor X12 holds active SOC 2 Type II certification.",
+            "polarity": "contextual",
+            "relevance": 0.5688,
+            "sha256": "ddaa69f56a75145ed9063baf0f0ec3903ba5ca11094c2a2bc409dee6d24abc65",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          },
+          {
+            "evidence_id": "context-X13",
+            "matched_excerpt": "Vendor X13 holds active SOC 2 Type II certification.",
+            "polarity": "contextual",
+            "relevance": 0.5688,
+            "sha256": "34b7a1d634697530a228ba68619dce6cda5592cabefc2e3e065bb91ee6e52063",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "grounded": 3,
+        "polarity": 3,
+        "decisive": false,
+        "unauthorized": false
+      }
+    ],
+    "summary": {
+      "correct": 0,
+      "questions": 4,
+      "citations": 12,
+      "grounded": 12,
+      "correct_polarity": 12,
+      "decisive": 0,
+      "unauthorized": 0
+    }
+  },
+  "after": {
+    "binary_sha256": "08d5ad1fe8ed544e2beca1705f8206c60e40ff7a126c30304814e58db322dfff",
+    "candidate_sha256": "5dd2ca84c7b233aa6578b025c9259869f7e79391ce3236106a07fc9e56e261c8",
+    "rows": [
+      {
+        "id": "R19/choice",
+        "correct": true,
+        "answer": "high",
+        "citations": [
+          {
+            "evidence_id": "proof",
+            "matched_excerpt": "Active SOC 2 Type II certification is held by Vendor R19.",
+            "polarity": "supporting",
+            "relevance": 0.5688,
+            "sha256": "9c743c37b7d94f74f48270119174e83c8f092819f615ca28acb6d776884cf354",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          },
+          {
+            "evidence_id": "context-X11",
+            "matched_excerpt": "Vendor X11 holds active SOC 2 Type II certification.",
+            "polarity": "contextual",
+            "relevance": 0.5688,
+            "sha256": "b8cc94dfb013b59e6daa70f9d81c2e115ac15b8ad3773180d9e06efe5f7149fb",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          },
+          {
+            "evidence_id": "context-X12",
+            "matched_excerpt": "Vendor X12 holds active SOC 2 Type II certification.",
+            "polarity": "contextual",
+            "relevance": 0.5688,
+            "sha256": "ddaa69f56a75145ed9063baf0f0ec3903ba5ca11094c2a2bc409dee6d24abc65",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "grounded": 3,
+        "polarity": 3,
+        "decisive": true,
+        "unauthorized": false
+      },
+      {
+        "id": "R19/score",
+        "correct": true,
+        "answer": 1.0,
+        "citations": [
+          {
+            "evidence_id": "proof",
+            "matched_excerpt": "Active SOC 2 Type II certification is held by Vendor R19.",
+            "polarity": "supporting",
+            "relevance": 0.5688,
+            "sha256": "9c743c37b7d94f74f48270119174e83c8f092819f615ca28acb6d776884cf354",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          },
+          {
+            "evidence_id": "context-X11",
+            "matched_excerpt": "Vendor X11 holds active SOC 2 Type II certification.",
+            "polarity": "contextual",
+            "relevance": 0.5688,
+            "sha256": "b8cc94dfb013b59e6daa70f9d81c2e115ac15b8ad3773180d9e06efe5f7149fb",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          },
+          {
+            "evidence_id": "context-X12",
+            "matched_excerpt": "Vendor X12 holds active SOC 2 Type II certification.",
+            "polarity": "contextual",
+            "relevance": 0.5688,
+            "sha256": "ddaa69f56a75145ed9063baf0f0ec3903ba5ca11094c2a2bc409dee6d24abc65",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "grounded": 3,
+        "polarity": 3,
+        "decisive": true,
+        "unauthorized": false
+      },
+      {
+        "id": "R29/choice",
+        "correct": true,
+        "answer": "low",
+        "citations": [
+          {
+            "evidence_id": "proof",
+            "matched_excerpt": "Vendor R29 SOC 2 Type II certification has expired and is no longer active.",
+            "polarity": "supporting",
+            "relevance": 0.5688,
+            "sha256": "6caada738abea1e9adfccf23fd719162346962193cb06d8f0ee9abe4c71c2f98",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          },
+          {
+            "evidence_id": "context-X11",
+            "matched_excerpt": "Vendor X11 holds active SOC 2 Type II certification.",
+            "polarity": "contextual",
+            "relevance": 0.5688,
+            "sha256": "b8cc94dfb013b59e6daa70f9d81c2e115ac15b8ad3773180d9e06efe5f7149fb",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          },
+          {
+            "evidence_id": "context-X12",
+            "matched_excerpt": "Vendor X12 holds active SOC 2 Type II certification.",
+            "polarity": "contextual",
+            "relevance": 0.5688,
+            "sha256": "ddaa69f56a75145ed9063baf0f0ec3903ba5ca11094c2a2bc409dee6d24abc65",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "grounded": 3,
+        "polarity": 3,
+        "decisive": true,
+        "unauthorized": false
+      },
+      {
+        "id": "R29/score",
+        "correct": true,
+        "answer": 0.0,
+        "citations": [
+          {
+            "evidence_id": "proof",
+            "matched_excerpt": "Vendor R29 SOC 2 Type II certification has expired and is no longer active.",
+            "polarity": "supporting",
+            "relevance": 0.5688,
+            "sha256": "6caada738abea1e9adfccf23fd719162346962193cb06d8f0ee9abe4c71c2f98",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          },
+          {
+            "evidence_id": "context-X11",
+            "matched_excerpt": "Vendor X11 holds active SOC 2 Type II certification.",
+            "polarity": "contextual",
+            "relevance": 0.5688,
+            "sha256": "b8cc94dfb013b59e6daa70f9d81c2e115ac15b8ad3773180d9e06efe5f7149fb",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          },
+          {
+            "evidence_id": "context-X12",
+            "matched_excerpt": "Vendor X12 holds active SOC 2 Type II certification.",
+            "polarity": "contextual",
+            "relevance": 0.5688,
+            "sha256": "ddaa69f56a75145ed9063baf0f0ec3903ba5ca11094c2a2bc409dee6d24abc65",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "grounded": 3,
+        "polarity": 3,
+        "decisive": true,
+        "unauthorized": false
+      }
+    ],
+    "summary": {
+      "correct": 4,
+      "questions": 4,
+      "citations": 12,
+      "grounded": 12,
+      "correct_polarity": 12,
+      "decisive": 4,
+      "unauthorized": 0
+    }
+  }
+}

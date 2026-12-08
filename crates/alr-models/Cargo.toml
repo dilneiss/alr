@@ -20,6 +20,10 @@ name = "score_document_windows"
 required-features = ["research-diagnostics"]
 
 [[example]]
+name = "score_decisions_corpus"
+required-features = ["research-diagnostics"]
+
+[[example]]
 name = "scoped_conditions"
 required-features = ["research-diagnostics"]
 

@@ -1,0 +1,4336 @@
+{
+  "development_only": true,
+  "formal_qualification": false,
+  "train": [
+    {
+      "text": "The object is on a shelf without any catalog entry.",
+      "levels": [
+        "object catalog entry has no identifier or description",
+        "identifier exists but descriptive record is missing",
+        "identifier and description exist but location is unrecorded",
+        "identifier description and storage location are recorded"
+      ],
+      "gold_level": 0,
+      "language": "en",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "museum_inventory",
+      "observation_id": "museum_inventory:0:0",
+      "presentation": "plain"
+    },
+    {
+      "text": "Current observation: The object is on a shelf without any catalog entry.",
+      "levels": [
+        "object catalog entry has no identifier or description",
+        "identifier exists but descriptive record is missing",
+        "identifier and description exist but location is unrecorded",
+        "identifier description and storage location are recorded"
+      ],
+      "gold_level": 0,
+      "language": "en",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "museum_inventory",
+      "observation_id": "museum_inventory:0:0",
+      "presentation": "record"
+    },
+    {
+      "text": "The inventory clerk cannot find a number or description for the object.",
+      "levels": [
+        "object catalog entry has no identifier or description",
+        "identifier exists but descriptive record is missing",
+        "identifier and description exist but location is unrecorded",
+        "identifier description and storage location are recorded"
+      ],
+      "gold_level": 0,
+      "language": "en",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "museum_inventory",
+      "observation_id": "museum_inventory:0:1",
+      "presentation": "plain"
+    },
+    {
+      "text": "Current observation: The inventory clerk cannot find a number or description for the object.",
+      "levels": [
+        "object catalog entry has no identifier or description",
+        "identifier exists but descriptive record is missing",
+        "identifier and description exist but location is unrecorded",
+        "identifier description and storage location are recorded"
+      ],
+      "gold_level": 0,
+      "language": "en",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "museum_inventory",
+      "observation_id": "museum_inventory:0:1",
+      "presentation": "record"
+    },
+    {
+      "text": "A numbered tag is attached; the description field is blank.",
+      "levels": [
+        "object catalog entry has no identifier or description",
+        "identifier exists but descriptive record is missing",
+        "identifier and description exist but location is unrecorded",
+        "identifier description and storage location are recorded"
+      ],
+      "gold_level": 1,
+      "language": "en",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "museum_inventory",
+      "observation_id": "museum_inventory:1:0",
+      "presentation": "plain"
+    },
+    {
+      "text": "Current observation: A numbered tag is attached; the description field is blank.",
+      "levels": [
+        "object catalog entry has no identifier or description",
+        "identifier exists but descriptive record is missing",
+        "identifier and description exist but location is unrecorded",
+        "identifier description and storage location are recorded"
+      ],
+      "gold_level": 1,
+      "language": "en",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "museum_inventory",
+      "observation_id": "museum_inventory:1:0",
+      "presentation": "record"
+    },
+    {
+      "text": "The catalog lists only accession code R17.",
+      "levels": [
+        "object catalog entry has no identifier or description",
+        "identifier exists but descriptive record is missing",
+        "identifier and description exist but location is unrecorded",
+        "identifier description and storage location are recorded"
+      ],
+      "gold_level": 1,
+      "language": "en",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "museum_inventory",
+      "observation_id": "museum_inventory:1:1",
+      "presentation": "plain"
+    },
+    {
+      "text": "Current observation: The catalog lists only accession code R17.",
+      "levels": [
+        "object catalog entry has no identifier or description",
+        "identifier exists but descriptive record is missing",
+        "identifier and description exist but location is unrecorded",
+        "identifier description and storage location are recorded"
+      ],
+      "gold_level": 1,
+      "language": "en",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "museum_inventory",
+      "observation_id": "museum_inventory:1:1",
+      "presentation": "record"
+    },
+    {
+      "text": "The entry describes the object and its code, but not its storage location.",
+      "levels": [
+        "object catalog entry has no identifier or description",
+        "identifier exists but descriptive record is missing",
+        "identifier and description exist but location is unrecorded",
+        "identifier description and storage location are recorded"
+      ],
+      "gold_level": 2,
+      "language": "en",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "museum_inventory",
+      "observation_id": "museum_inventory:2:0",
+      "presentation": "plain"
+    },
+    {
+      "text": "Current observation: The entry describes the object and its code, but not its storage location.",
+      "levels": [
+        "object catalog entry has no identifier or description",
+        "identifier exists but descriptive record is missing",
+        "identifier and description exist but location is unrecorded",
+        "identifier description and storage location are recorded"
+      ],
+      "gold_level": 2,
+      "language": "en",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "museum_inventory",
+      "observation_id": "museum_inventory:2:0",
+      "presentation": "record"
+    },
+    {
+      "text": "The accession details are complete except for the shelf reference.",
+      "levels": [
+        "object catalog entry has no identifier or description",
+        "identifier exists but descriptive record is missing",
+        "identifier and description exist but location is unrecorded",
+        "identifier description and storage location are recorded"
+      ],
+      "gold_level": 2,
+      "language": "en",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "museum_inventory",
+      "observation_id": "museum_inventory:2:1",
+      "presentation": "plain"
+    },
+    {
+      "text": "Current observation: The accession details are complete except for the shelf reference.",
+      "levels": [
+        "object catalog entry has no identifier or description",
+        "identifier exists but descriptive record is missing",
+        "identifier and description exist but location is unrecorded",
+        "identifier description and storage location are recorded"
+      ],
+      "gold_level": 2,
+      "language": "en",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "museum_inventory",
+      "observation_id": "museum_inventory:2:1",
+      "presentation": "record"
+    },
+    {
+      "text": "The catalog includes the code, a description and cabinet location.",
+      "levels": [
+        "object catalog entry has no identifier or description",
+        "identifier exists but descriptive record is missing",
+        "identifier and description exist but location is unrecorded",
+        "identifier description and storage location are recorded"
+      ],
+      "gold_level": 3,
+      "language": "en",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "museum_inventory",
+      "observation_id": "museum_inventory:3:0",
+      "presentation": "plain"
+    },
+    {
+      "text": "Current observation: The catalog includes the code, a description and cabinet location.",
+      "levels": [
+        "object catalog entry has no identifier or description",
+        "identifier exists but descriptive record is missing",
+        "identifier and description exist but location is unrecorded",
+        "identifier description and storage location are recorded"
+      ],
+      "gold_level": 3,
+      "language": "en",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "museum_inventory",
+      "observation_id": "museum_inventory:3:0",
+      "presentation": "record"
+    },
+    {
+      "text": "A clerk can identify and locate the object using its completed entry.",
+      "levels": [
+        "object catalog entry has no identifier or description",
+        "identifier exists but descriptive record is missing",
+        "identifier and description exist but location is unrecorded",
+        "identifier description and storage location are recorded"
+      ],
+      "gold_level": 3,
+      "language": "en",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "museum_inventory",
+      "observation_id": "museum_inventory:3:1",
+      "presentation": "plain"
+    },
+    {
+      "text": "Current observation: A clerk can identify and locate the object using its completed entry.",
+      "levels": [
+        "object catalog entry has no identifier or description",
+        "identifier exists but descriptive record is missing",
+        "identifier and description exist but location is unrecorded",
+        "identifier description and storage location are recorded"
+      ],
+      "gold_level": 3,
+      "language": "en",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "museum_inventory",
+      "observation_id": "museum_inventory:3:1",
+      "presentation": "record"
+    },
+    {
+      "text": "The dough remains at its original volume.",
+      "levels": [
+        "dough has not visibly expanded",
+        "dough has expanded but remains below its intended volume",
+        "dough has reached its intended volume and retains structure",
+        "dough has exceeded intended volume and begun collapsing"
+      ],
+      "gold_level": 0,
+      "language": "en",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "bread_proofing",
+      "observation_id": "bread_proofing:0:0",
+      "presentation": "plain"
+    },
+    {
+      "text": "Current observation: The dough remains at its original volume.",
+      "levels": [
+        "dough has not visibly expanded",
+        "dough has expanded but remains below its intended volume",
+        "dough has reached its intended volume and retains structure",
+        "dough has exceeded intended volume and begun collapsing"
+      ],
+      "gold_level": 0,
+      "language": "en",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "bread_proofing",
+      "observation_id": "bread_proofing:0:0",
+      "presentation": "record"
+    },
+    {
+      "text": "No rise is visible since mixing.",
+      "levels": [
+        "dough has not visibly expanded",
+        "dough has expanded but remains below its intended volume",
+        "dough has reached its intended volume and retains structure",
+        "dough has exceeded intended volume and begun collapsing"
+      ],
+      "gold_level": 0,
+      "language": "en",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "bread_proofing",
+      "observation_id": "bread_proofing:0:1",
+      "presentation": "plain"
+    },
+    {
+      "text": "Current observation: No rise is visible since mixing.",
+      "levels": [
+        "dough has not visibly expanded",
+        "dough has expanded but remains below its intended volume",
+        "dough has reached its intended volume and retains structure",
+        "dough has exceeded intended volume and begun collapsing"
+      ],
+      "gold_level": 0,
+      "language": "en",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "bread_proofing",
+      "observation_id": "bread_proofing:0:1",
+      "presentation": "record"
+    },
+    {
+      "text": "The loaf has risen slightly but still falls short of its target size.",
+      "levels": [
+        "dough has not visibly expanded",
+        "dough has expanded but remains below its intended volume",
+        "dough has reached its intended volume and retains structure",
+        "dough has exceeded intended volume and begun collapsing"
+      ],
+      "gold_level": 1,
+      "language": "en",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "bread_proofing",
+      "observation_id": "bread_proofing:1:0",
+      "presentation": "plain"
+    },
+    {
+      "text": "Current observation: The loaf has risen slightly but still falls short of its target size.",
+      "levels": [
+        "dough has not visibly expanded",
+        "dough has expanded but remains below its intended volume",
+        "dough has reached its intended volume and retains structure",
+        "dough has exceeded intended volume and begun collapsing"
+      ],
+      "gold_level": 1,
+      "language": "en",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "bread_proofing",
+      "observation_id": "bread_proofing:1:0",
+      "presentation": "record"
+    },
+    {
+      "text": "The baker observes some expansion, with more rising needed.",
+      "levels": [
+        "dough has not visibly expanded",
+        "dough has expanded but remains below its intended volume",
+        "dough has reached its intended volume and retains structure",
+        "dough has exceeded intended volume and begun collapsing"
+      ],
+      "gold_level": 1,
+      "language": "en",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "bread_proofing",
+      "observation_id": "bread_proofing:1:1",
+      "presentation": "plain"
+    },
+    {
+      "text": "Current observation: The baker observes some expansion, with more rising needed.",
+      "levels": [
+        "dough has not visibly expanded",
+        "dough has expanded but remains below its intended volume",
+        "dough has reached its intended volume and retains structure",
+        "dough has exceeded intended volume and begun collapsing"
+      ],
+      "gold_level": 1,
+      "language": "en",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "bread_proofing",
+      "observation_id": "bread_proofing:1:1",
+      "presentation": "record"
+    },
+    {
+      "text": "The loaf has reached its target size and holds its shape.",
+      "levels": [
+        "dough has not visibly expanded",
+        "dough has expanded but remains below its intended volume",
+        "dough has reached its intended volume and retains structure",
+        "dough has exceeded intended volume and begun collapsing"
+      ],
+      "gold_level": 2,
+      "language": "en",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "bread_proofing",
+      "observation_id": "bread_proofing:2:0",
+      "presentation": "plain"
+    },
+    {
+      "text": "Current observation: The loaf has reached its target size and holds its shape.",
+      "levels": [
+        "dough has not visibly expanded",
+        "dough has expanded but remains below its intended volume",
+        "dough has reached its intended volume and retains structure",
+        "dough has exceeded intended volume and begun collapsing"
+      ],
+      "gold_level": 2,
+      "language": "en",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "bread_proofing",
+      "observation_id": "bread_proofing:2:0",
+      "presentation": "record"
+    },
+    {
+      "text": "Proofing is complete and the dough is still stable.",
+      "levels": [
+        "dough has not visibly expanded",
+        "dough has expanded but remains below its intended volume",
+        "dough has reached its intended volume and retains structure",
+        "dough has exceeded intended volume and begun collapsing"
+      ],
+      "gold_level": 2,
+      "language": "en",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "bread_proofing",
+      "observation_id": "bread_proofing:2:1",
+      "presentation": "plain"
+    },
+    {
+      "text": "Current observation: Proofing is complete and the dough is still stable.",
+      "levels": [
+        "dough has not visibly expanded",
+        "dough has expanded but remains below its intended volume",
+        "dough has reached its intended volume and retains structure",
+        "dough has exceeded intended volume and begun collapsing"
+      ],
+      "gold_level": 2,
+      "language": "en",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "bread_proofing",
+      "observation_id": "bread_proofing:2:1",
+      "presentation": "record"
+    },
+    {
+      "text": "The loaf rose past its target and is now sinking.",
+      "levels": [
+        "dough has not visibly expanded",
+        "dough has expanded but remains below its intended volume",
+        "dough has reached its intended volume and retains structure",
+        "dough has exceeded intended volume and begun collapsing"
+      ],
+      "gold_level": 3,
+      "language": "en",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "bread_proofing",
+      "observation_id": "bread_proofing:3:0",
+      "presentation": "plain"
+    },
+    {
+      "text": "Current observation: The loaf rose past its target and is now sinking.",
+      "levels": [
+        "dough has not visibly expanded",
+        "dough has expanded but remains below its intended volume",
+        "dough has reached its intended volume and retains structure",
+        "dough has exceeded intended volume and begun collapsing"
+      ],
+      "gold_level": 3,
+      "language": "en",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "bread_proofing",
+      "observation_id": "bread_proofing:3:0",
+      "presentation": "record"
+    },
+    {
+      "text": "The overexpanded dough has started to lose its shape.",
+      "levels": [
+        "dough has not visibly expanded",
+        "dough has expanded but remains below its intended volume",
+        "dough has reached its intended volume and retains structure",
+        "dough has exceeded intended volume and begun collapsing"
+      ],
+      "gold_level": 3,
+      "language": "en",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "bread_proofing",
+      "observation_id": "bread_proofing:3:1",
+      "presentation": "plain"
+    },
+    {
+      "text": "Current observation: The overexpanded dough has started to lose its shape.",
+      "levels": [
+        "dough has not visibly expanded",
+        "dough has expanded but remains below its intended volume",
+        "dough has reached its intended volume and retains structure",
+        "dough has exceeded intended volume and begun collapsing"
+      ],
+      "gold_level": 3,
+      "language": "en",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "bread_proofing",
+      "observation_id": "bread_proofing:3:1",
+      "presentation": "record"
+    },
+    {
+      "text": "The fragile item is loose on the shipping tray.",
+      "levels": [
+        "contents are exposed with no protective packaging",
+        "contents enclosed but free to move inside the container",
+        "contents cushioned but outer closure is incomplete",
+        "contents immobilized with cushioning and outer closure intact"
+      ],
+      "gold_level": 0,
+      "language": "en",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "parcel_protection",
+      "observation_id": "parcel_protection:0:0",
+      "presentation": "plain"
+    },
+    {
+      "text": "Current observation: The fragile item is loose on the shipping tray.",
+      "levels": [
+        "contents are exposed with no protective packaging",
+        "contents enclosed but free to move inside the container",
+        "contents cushioned but outer closure is incomplete",
+        "contents immobilized with cushioning and outer closure intact"
+      ],
+      "gold_level": 0,
+      "language": "en",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "parcel_protection",
+      "observation_id": "parcel_protection:0:0",
+      "presentation": "record"
+    },
+    {
+      "text": "There is no carton or wrapping around the item.",
+      "levels": [
+        "contents are exposed with no protective packaging",
+        "contents enclosed but free to move inside the container",
+        "contents cushioned but outer closure is incomplete",
+        "contents immobilized with cushioning and outer closure intact"
+      ],
+      "gold_level": 0,
+      "language": "en",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "parcel_protection",
+      "observation_id": "parcel_protection:0:1",
+      "presentation": "plain"
+    },
+    {
+      "text": "Current observation: There is no carton or wrapping around the item.",
+      "levels": [
+        "contents are exposed with no protective packaging",
+        "contents enclosed but free to move inside the container",
+        "contents cushioned but outer closure is incomplete",
+        "contents immobilized with cushioning and outer closure intact"
+      ],
+      "gold_level": 0,
+      "language": "en",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "parcel_protection",
+      "observation_id": "parcel_protection:0:1",
+      "presentation": "record"
+    },
+    {
+      "text": "The item rattles inside the closed carton.",
+      "levels": [
+        "contents are exposed with no protective packaging",
+        "contents enclosed but free to move inside the container",
+        "contents cushioned but outer closure is incomplete",
+        "contents immobilized with cushioning and outer closure intact"
+      ],
+      "gold_level": 1,
+      "language": "en",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "parcel_protection",
+      "observation_id": "parcel_protection:1:0",
+      "presentation": "plain"
+    },
+    {
+      "text": "Current observation: The item rattles inside the closed carton.",
+      "levels": [
+        "contents are exposed with no protective packaging",
+        "contents enclosed but free to move inside the container",
+        "contents cushioned but outer closure is incomplete",
+        "contents immobilized with cushioning and outer closure intact"
+      ],
+      "gold_level": 1,
+      "language": "en",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "parcel_protection",
+      "observation_id": "parcel_protection:1:0",
+      "presentation": "record"
+    },
+    {
+      "text": "A box surrounds the item but there is no padding.",
+      "levels": [
+        "contents are exposed with no protective packaging",
+        "contents enclosed but free to move inside the container",
+        "contents cushioned but outer closure is incomplete",
+        "contents immobilized with cushioning and outer closure intact"
+      ],
+      "gold_level": 1,
+      "language": "en",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "parcel_protection",
+      "observation_id": "parcel_protection:1:1",
+      "presentation": "plain"
+    },
+    {
+      "text": "Current observation: A box surrounds the item but there is no padding.",
+      "levels": [
+        "contents are exposed with no protective packaging",
+        "contents enclosed but free to move inside the container",
+        "contents cushioned but outer closure is incomplete",
+        "contents immobilized with cushioning and outer closure intact"
+      ],
+      "gold_level": 1,
+      "language": "en",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "parcel_protection",
+      "observation_id": "parcel_protection:1:1",
+      "presentation": "record"
+    },
+    {
+      "text": "Padding holds the item in place; one flap remains open.",
+      "levels": [
+        "contents are exposed with no protective packaging",
+        "contents enclosed but free to move inside the container",
+        "contents cushioned but outer closure is incomplete",
+        "contents immobilized with cushioning and outer closure intact"
+      ],
+      "gold_level": 2,
+      "language": "en",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "parcel_protection",
+      "observation_id": "parcel_protection:2:0",
+      "presentation": "plain"
+    },
+    {
+      "text": "Current observation: Padding holds the item in place; one flap remains open.",
+      "levels": [
+        "contents are exposed with no protective packaging",
+        "contents enclosed but free to move inside the container",
+        "contents cushioned but outer closure is incomplete",
+        "contents immobilized with cushioning and outer closure intact"
+      ],
+      "gold_level": 2,
+      "language": "en",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "parcel_protection",
+      "observation_id": "parcel_protection:2:0",
+      "presentation": "record"
+    },
+    {
+      "text": "The wrapped object is secure inside an unsealed carton.",
+      "levels": [
+        "contents are exposed with no protective packaging",
+        "contents enclosed but free to move inside the container",
+        "contents cushioned but outer closure is incomplete",
+        "contents immobilized with cushioning and outer closure intact"
+      ],
+      "gold_level": 2,
+      "language": "en",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "parcel_protection",
+      "observation_id": "parcel_protection:2:1",
+      "presentation": "plain"
+    },
+    {
+      "text": "Current observation: The wrapped object is secure inside an unsealed carton.",
+      "levels": [
+        "contents are exposed with no protective packaging",
+        "contents enclosed but free to move inside the container",
+        "contents cushioned but outer closure is incomplete",
+        "contents immobilized with cushioning and outer closure intact"
+      ],
+      "gold_level": 2,
+      "language": "en",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "parcel_protection",
+      "observation_id": "parcel_protection:2:1",
+      "presentation": "record"
+    },
+    {
+      "text": "The item is padded and the carton is sealed on every side.",
+      "levels": [
+        "contents are exposed with no protective packaging",
+        "contents enclosed but free to move inside the container",
+        "contents cushioned but outer closure is incomplete",
+        "contents immobilized with cushioning and outer closure intact"
+      ],
+      "gold_level": 3,
+      "language": "en",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "parcel_protection",
+      "observation_id": "parcel_protection:3:0",
+      "presentation": "plain"
+    },
+    {
+      "text": "Current observation: The item is padded and the carton is sealed on every side.",
+      "levels": [
+        "contents are exposed with no protective packaging",
+        "contents enclosed but free to move inside the container",
+        "contents cushioned but outer closure is incomplete",
+        "contents immobilized with cushioning and outer closure intact"
+      ],
+      "gold_level": 3,
+      "language": "en",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "parcel_protection",
+      "observation_id": "parcel_protection:3:0",
+      "presentation": "record"
+    },
+    {
+      "text": "The packaged object cannot shift and all flaps are secured.",
+      "levels": [
+        "contents are exposed with no protective packaging",
+        "contents enclosed but free to move inside the container",
+        "contents cushioned but outer closure is incomplete",
+        "contents immobilized with cushioning and outer closure intact"
+      ],
+      "gold_level": 3,
+      "language": "en",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "parcel_protection",
+      "observation_id": "parcel_protection:3:1",
+      "presentation": "plain"
+    },
+    {
+      "text": "Current observation: The packaged object cannot shift and all flaps are secured.",
+      "levels": [
+        "contents are exposed with no protective packaging",
+        "contents enclosed but free to move inside the container",
+        "contents cushioned but outer closure is incomplete",
+        "contents immobilized with cushioning and outer closure intact"
+      ],
+      "gold_level": 3,
+      "language": "en",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "parcel_protection",
+      "observation_id": "parcel_protection:3:1",
+      "presentation": "record"
+    },
+    {
+      "text": "A probe finds dry soil around the entire root system.",
+      "levels": [
+        "soil dry throughout the root zone",
+        "soil moist near surface but dry at root depth",
+        "root zone moist without standing water",
+        "root zone saturated with standing water"
+      ],
+      "gold_level": 0,
+      "language": "en",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "garden_water",
+      "observation_id": "garden_water:0:0",
+      "presentation": "plain"
+    },
+    {
+      "text": "Current observation: A probe finds dry soil around the entire root system.",
+      "levels": [
+        "soil dry throughout the root zone",
+        "soil moist near surface but dry at root depth",
+        "root zone moist without standing water",
+        "root zone saturated with standing water"
+      ],
+      "gold_level": 0,
+      "language": "en",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "garden_water",
+      "observation_id": "garden_water:0:0",
+      "presentation": "record"
+    },
+    {
+      "text": "The roots have no moist soil around them.",
+      "levels": [
+        "soil dry throughout the root zone",
+        "soil moist near surface but dry at root depth",
+        "root zone moist without standing water",
+        "root zone saturated with standing water"
+      ],
+      "gold_level": 0,
+      "language": "en",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "garden_water",
+      "observation_id": "garden_water:0:1",
+      "presentation": "plain"
+    },
+    {
+      "text": "Current observation: The roots have no moist soil around them.",
+      "levels": [
+        "soil dry throughout the root zone",
+        "soil moist near surface but dry at root depth",
+        "root zone moist without standing water",
+        "root zone saturated with standing water"
+      ],
+      "gold_level": 0,
+      "language": "en",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "garden_water",
+      "observation_id": "garden_water:0:1",
+      "presentation": "record"
+    },
+    {
+      "text": "The top layer is damp, but the roots remain dry.",
+      "levels": [
+        "soil dry throughout the root zone",
+        "soil moist near surface but dry at root depth",
+        "root zone moist without standing water",
+        "root zone saturated with standing water"
+      ],
+      "gold_level": 1,
+      "language": "en",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "garden_water",
+      "observation_id": "garden_water:1:0",
+      "presentation": "plain"
+    },
+    {
+      "text": "Current observation: The top layer is damp, but the roots remain dry.",
+      "levels": [
+        "soil dry throughout the root zone",
+        "soil moist near surface but dry at root depth",
+        "root zone moist without standing water",
+        "root zone saturated with standing water"
+      ],
+      "gold_level": 1,
+      "language": "en",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "garden_water",
+      "observation_id": "garden_water:1:0",
+      "presentation": "record"
+    },
+    {
+      "text": "Recent sprinkling wet only the uppermost soil.",
+      "levels": [
+        "soil dry throughout the root zone",
+        "soil moist near surface but dry at root depth",
+        "root zone moist without standing water",
+        "root zone saturated with standing water"
+      ],
+      "gold_level": 1,
+      "language": "en",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "garden_water",
+      "observation_id": "garden_water:1:1",
+      "presentation": "plain"
+    },
+    {
+      "text": "Current observation: Recent sprinkling wet only the uppermost soil.",
+      "levels": [
+        "soil dry throughout the root zone",
+        "soil moist near surface but dry at root depth",
+        "root zone moist without standing water",
+        "root zone saturated with standing water"
+      ],
+      "gold_level": 1,
+      "language": "en",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "garden_water",
+      "observation_id": "garden_water:1:1",
+      "presentation": "record"
+    },
+    {
+      "text": "The soil around the roots is evenly damp and drains freely.",
+      "levels": [
+        "soil dry throughout the root zone",
+        "soil moist near surface but dry at root depth",
+        "root zone moist without standing water",
+        "root zone saturated with standing water"
+      ],
+      "gold_level": 2,
+      "language": "en",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "garden_water",
+      "observation_id": "garden_water:2:0",
+      "presentation": "plain"
+    },
+    {
+      "text": "Current observation: The soil around the roots is evenly damp and drains freely.",
+      "levels": [
+        "soil dry throughout the root zone",
+        "soil moist near surface but dry at root depth",
+        "root zone moist without standing water",
+        "root zone saturated with standing water"
+      ],
+      "gold_level": 2,
+      "language": "en",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "garden_water",
+      "observation_id": "garden_water:2:0",
+      "presentation": "record"
+    },
+    {
+      "text": "The plant bed has adequate moisture and no puddles.",
+      "levels": [
+        "soil dry throughout the root zone",
+        "soil moist near surface but dry at root depth",
+        "root zone moist without standing water",
+        "root zone saturated with standing water"
+      ],
+      "gold_level": 2,
+      "language": "en",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "garden_water",
+      "observation_id": "garden_water:2:1",
+      "presentation": "plain"
+    },
+    {
+      "text": "Current observation: The plant bed has adequate moisture and no puddles.",
+      "levels": [
+        "soil dry throughout the root zone",
+        "soil moist near surface but dry at root depth",
+        "root zone moist without standing water",
+        "root zone saturated with standing water"
+      ],
+      "gold_level": 2,
+      "language": "en",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "garden_water",
+      "observation_id": "garden_water:2:1",
+      "presentation": "record"
+    },
+    {
+      "text": "Water pools over the bed and the root soil is saturated.",
+      "levels": [
+        "soil dry throughout the root zone",
+        "soil moist near surface but dry at root depth",
+        "root zone moist without standing water",
+        "root zone saturated with standing water"
+      ],
+      "gold_level": 3,
+      "language": "en",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "garden_water",
+      "observation_id": "garden_water:3:0",
+      "presentation": "plain"
+    },
+    {
+      "text": "Current observation: Water pools over the bed and the root soil is saturated.",
+      "levels": [
+        "soil dry throughout the root zone",
+        "soil moist near surface but dry at root depth",
+        "root zone moist without standing water",
+        "root zone saturated with standing water"
+      ],
+      "gold_level": 3,
+      "language": "en",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "garden_water",
+      "observation_id": "garden_water:3:0",
+      "presentation": "record"
+    },
+    {
+      "text": "The roots sit in waterlogged ground.",
+      "levels": [
+        "soil dry throughout the root zone",
+        "soil moist near surface but dry at root depth",
+        "root zone moist without standing water",
+        "root zone saturated with standing water"
+      ],
+      "gold_level": 3,
+      "language": "en",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "garden_water",
+      "observation_id": "garden_water:3:1",
+      "presentation": "plain"
+    },
+    {
+      "text": "Current observation: The roots sit in waterlogged ground.",
+      "levels": [
+        "soil dry throughout the root zone",
+        "soil moist near surface but dry at root depth",
+        "root zone moist without standing water",
+        "root zone saturated with standing water"
+      ],
+      "gold_level": 3,
+      "language": "en",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "garden_water",
+      "observation_id": "garden_water:3:1",
+      "presentation": "record"
+    },
+    {
+      "text": "All pages are present and firmly attached.",
+      "levels": [
+        "book intact with all pages and secure binding",
+        "cover damaged but pages and binding intact",
+        "binding loosened but all pages present",
+        "one or more pages missing"
+      ],
+      "gold_level": 0,
+      "language": "en",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "library_binding",
+      "observation_id": "library_binding:0:0",
+      "presentation": "plain"
+    },
+    {
+      "text": "Current observation: All pages are present and firmly attached.",
+      "levels": [
+        "book intact with all pages and secure binding",
+        "cover damaged but pages and binding intact",
+        "binding loosened but all pages present",
+        "one or more pages missing"
+      ],
+      "gold_level": 0,
+      "language": "en",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "library_binding",
+      "observation_id": "library_binding:0:0",
+      "presentation": "record"
+    },
+    {
+      "text": "The returned volume has an undamaged spine.",
+      "levels": [
+        "book intact with all pages and secure binding",
+        "cover damaged but pages and binding intact",
+        "binding loosened but all pages present",
+        "one or more pages missing"
+      ],
+      "gold_level": 0,
+      "language": "en",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "library_binding",
+      "observation_id": "library_binding:0:1",
+      "presentation": "plain"
+    },
+    {
+      "text": "Current observation: The returned volume has an undamaged spine.",
+      "levels": [
+        "book intact with all pages and secure binding",
+        "cover damaged but pages and binding intact",
+        "binding loosened but all pages present",
+        "one or more pages missing"
+      ],
+      "gold_level": 0,
+      "language": "en",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "library_binding",
+      "observation_id": "library_binding:0:1",
+      "presentation": "record"
+    },
+    {
+      "text": "The cover is scuffed; every page remains firmly attached.",
+      "levels": [
+        "book intact with all pages and secure binding",
+        "cover damaged but pages and binding intact",
+        "binding loosened but all pages present",
+        "one or more pages missing"
+      ],
+      "gold_level": 1,
+      "language": "en",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "library_binding",
+      "observation_id": "library_binding:1:0",
+      "presentation": "plain"
+    },
+    {
+      "text": "Current observation: The cover is scuffed; every page remains firmly attached.",
+      "levels": [
+        "book intact with all pages and secure binding",
+        "cover damaged but pages and binding intact",
+        "binding loosened but all pages present",
+        "one or more pages missing"
+      ],
+      "gold_level": 1,
+      "language": "en",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "library_binding",
+      "observation_id": "library_binding:1:0",
+      "presentation": "record"
+    },
+    {
+      "text": "Only the outer jacket is torn.",
+      "levels": [
+        "book intact with all pages and secure binding",
+        "cover damaged but pages and binding intact",
+        "binding loosened but all pages present",
+        "one or more pages missing"
+      ],
+      "gold_level": 1,
+      "language": "en",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "library_binding",
+      "observation_id": "library_binding:1:1",
+      "presentation": "plain"
+    },
+    {
+      "text": "Current observation: Only the outer jacket is torn.",
+      "levels": [
+        "book intact with all pages and secure binding",
+        "cover damaged but pages and binding intact",
+        "binding loosened but all pages present",
+        "one or more pages missing"
+      ],
+      "gold_level": 1,
+      "language": "en",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "library_binding",
+      "observation_id": "library_binding:1:1",
+      "presentation": "record"
+    },
+    {
+      "text": "The spine is separating, although no pages are missing.",
+      "levels": [
+        "book intact with all pages and secure binding",
+        "cover damaged but pages and binding intact",
+        "binding loosened but all pages present",
+        "one or more pages missing"
+      ],
+      "gold_level": 2,
+      "language": "en",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "library_binding",
+      "observation_id": "library_binding:2:0",
+      "presentation": "plain"
+    },
+    {
+      "text": "Current observation: The spine is separating, although no pages are missing.",
+      "levels": [
+        "book intact with all pages and secure binding",
+        "cover damaged but pages and binding intact",
+        "binding loosened but all pages present",
+        "one or more pages missing"
+      ],
+      "gold_level": 2,
+      "language": "en",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "library_binding",
+      "observation_id": "library_binding:2:0",
+      "presentation": "record"
+    },
+    {
+      "text": "Several sheets are loose but the volume is complete.",
+      "levels": [
+        "book intact with all pages and secure binding",
+        "cover damaged but pages and binding intact",
+        "binding loosened but all pages present",
+        "one or more pages missing"
+      ],
+      "gold_level": 2,
+      "language": "en",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "library_binding",
+      "observation_id": "library_binding:2:1",
+      "presentation": "plain"
+    },
+    {
+      "text": "Current observation: Several sheets are loose but the volume is complete.",
+      "levels": [
+        "book intact with all pages and secure binding",
+        "cover damaged but pages and binding intact",
+        "binding loosened but all pages present",
+        "one or more pages missing"
+      ],
+      "gold_level": 2,
+      "language": "en",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "library_binding",
+      "observation_id": "library_binding:2:1",
+      "presentation": "record"
+    },
+    {
+      "text": "The volume lacks several numbered sheets.",
+      "levels": [
+        "book intact with all pages and secure binding",
+        "cover damaged but pages and binding intact",
+        "binding loosened but all pages present",
+        "one or more pages missing"
+      ],
+      "gold_level": 3,
+      "language": "en",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "library_binding",
+      "observation_id": "library_binding:3:0",
+      "presentation": "plain"
+    },
+    {
+      "text": "Current observation: The volume lacks several numbered sheets.",
+      "levels": [
+        "book intact with all pages and secure binding",
+        "cover damaged but pages and binding intact",
+        "binding loosened but all pages present",
+        "one or more pages missing"
+      ],
+      "gold_level": 3,
+      "language": "en",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "library_binding",
+      "observation_id": "library_binding:3:0",
+      "presentation": "record"
+    },
+    {
+      "text": "A page count confirms missing leaves.",
+      "levels": [
+        "book intact with all pages and secure binding",
+        "cover damaged but pages and binding intact",
+        "binding loosened but all pages present",
+        "one or more pages missing"
+      ],
+      "gold_level": 3,
+      "language": "en",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "library_binding",
+      "observation_id": "library_binding:3:1",
+      "presentation": "plain"
+    },
+    {
+      "text": "Current observation: A page count confirms missing leaves.",
+      "levels": [
+        "book intact with all pages and secure binding",
+        "cover damaged but pages and binding intact",
+        "binding loosened but all pages present",
+        "one or more pages missing"
+      ],
+      "gold_level": 3,
+      "language": "en",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "library_binding",
+      "observation_id": "library_binding:3:1",
+      "presentation": "record"
+    },
+    {
+      "text": "The clay surface has no glaze coating.",
+      "levels": [
+        "surface remains unglazed",
+        "glaze applied unevenly with exposed areas",
+        "glaze covers the surface but final firing is pending",
+        "glaze fully fired and surface intact"
+      ],
+      "gold_level": 0,
+      "language": "en",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "ceramic_finish",
+      "observation_id": "ceramic_finish:0:0",
+      "presentation": "plain"
+    },
+    {
+      "text": "Current observation: The clay surface has no glaze coating.",
+      "levels": [
+        "surface remains unglazed",
+        "glaze applied unevenly with exposed areas",
+        "glaze covers the surface but final firing is pending",
+        "glaze fully fired and surface intact"
+      ],
+      "gold_level": 0,
+      "language": "en",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "ceramic_finish",
+      "observation_id": "ceramic_finish:0:0",
+      "presentation": "record"
+    },
+    {
+      "text": "The piece is bare fired clay.",
+      "levels": [
+        "surface remains unglazed",
+        "glaze applied unevenly with exposed areas",
+        "glaze covers the surface but final firing is pending",
+        "glaze fully fired and surface intact"
+      ],
+      "gold_level": 0,
+      "language": "en",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "ceramic_finish",
+      "observation_id": "ceramic_finish:0:1",
+      "presentation": "plain"
+    },
+    {
+      "text": "Current observation: The piece is bare fired clay.",
+      "levels": [
+        "surface remains unglazed",
+        "glaze applied unevenly with exposed areas",
+        "glaze covers the surface but final firing is pending",
+        "glaze fully fired and surface intact"
+      ],
+      "gold_level": 0,
+      "language": "en",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "ceramic_finish",
+      "observation_id": "ceramic_finish:0:1",
+      "presentation": "record"
+    },
+    {
+      "text": "Glaze covers only portions of the surface.",
+      "levels": [
+        "surface remains unglazed",
+        "glaze applied unevenly with exposed areas",
+        "glaze covers the surface but final firing is pending",
+        "glaze fully fired and surface intact"
+      ],
+      "gold_level": 1,
+      "language": "en",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "ceramic_finish",
+      "observation_id": "ceramic_finish:1:0",
+      "presentation": "plain"
+    },
+    {
+      "text": "Current observation: Glaze covers only portions of the surface.",
+      "levels": [
+        "surface remains unglazed",
+        "glaze applied unevenly with exposed areas",
+        "glaze covers the surface but final firing is pending",
+        "glaze fully fired and surface intact"
+      ],
+      "gold_level": 1,
+      "language": "en",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "ceramic_finish",
+      "observation_id": "ceramic_finish:1:0",
+      "presentation": "record"
+    },
+    {
+      "text": "Bare patches remain between coated sections.",
+      "levels": [
+        "surface remains unglazed",
+        "glaze applied unevenly with exposed areas",
+        "glaze covers the surface but final firing is pending",
+        "glaze fully fired and surface intact"
+      ],
+      "gold_level": 1,
+      "language": "en",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "ceramic_finish",
+      "observation_id": "ceramic_finish:1:1",
+      "presentation": "plain"
+    },
+    {
+      "text": "Current observation: Bare patches remain between coated sections.",
+      "levels": [
+        "surface remains unglazed",
+        "glaze applied unevenly with exposed areas",
+        "glaze covers the surface but final firing is pending",
+        "glaze fully fired and surface intact"
+      ],
+      "gold_level": 1,
+      "language": "en",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "ceramic_finish",
+      "observation_id": "ceramic_finish:1:1",
+      "presentation": "record"
+    },
+    {
+      "text": "The coating is complete and the piece awaits the kiln.",
+      "levels": [
+        "surface remains unglazed",
+        "glaze applied unevenly with exposed areas",
+        "glaze covers the surface but final firing is pending",
+        "glaze fully fired and surface intact"
+      ],
+      "gold_level": 2,
+      "language": "en",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "ceramic_finish",
+      "observation_id": "ceramic_finish:2:0",
+      "presentation": "plain"
+    },
+    {
+      "text": "Current observation: The coating is complete and the piece awaits the kiln.",
+      "levels": [
+        "surface remains unglazed",
+        "glaze applied unevenly with exposed areas",
+        "glaze covers the surface but final firing is pending",
+        "glaze fully fired and surface intact"
+      ],
+      "gold_level": 2,
+      "language": "en",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "ceramic_finish",
+      "observation_id": "ceramic_finish:2:0",
+      "presentation": "record"
+    },
+    {
+      "text": "The glazed piece has not yet undergone its final firing.",
+      "levels": [
+        "surface remains unglazed",
+        "glaze applied unevenly with exposed areas",
+        "glaze covers the surface but final firing is pending",
+        "glaze fully fired and surface intact"
+      ],
+      "gold_level": 2,
+      "language": "en",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "ceramic_finish",
+      "observation_id": "ceramic_finish:2:1",
+      "presentation": "plain"
+    },
+    {
+      "text": "Current observation: The glazed piece has not yet undergone its final firing.",
+      "levels": [
+        "surface remains unglazed",
+        "glaze applied unevenly with exposed areas",
+        "glaze covers the surface but final firing is pending",
+        "glaze fully fired and surface intact"
+      ],
+      "gold_level": 2,
+      "language": "en",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "ceramic_finish",
+      "observation_id": "ceramic_finish:2:1",
+      "presentation": "record"
+    },
+    {
+      "text": "The final firing is finished and the coating is undamaged.",
+      "levels": [
+        "surface remains unglazed",
+        "glaze applied unevenly with exposed areas",
+        "glaze covers the surface but final firing is pending",
+        "glaze fully fired and surface intact"
+      ],
+      "gold_level": 3,
+      "language": "en",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "ceramic_finish",
+      "observation_id": "ceramic_finish:3:0",
+      "presentation": "plain"
+    },
+    {
+      "text": "Current observation: The final firing is finished and the coating is undamaged.",
+      "levels": [
+        "surface remains unglazed",
+        "glaze applied unevenly with exposed areas",
+        "glaze covers the surface but final firing is pending",
+        "glaze fully fired and surface intact"
+      ],
+      "gold_level": 3,
+      "language": "en",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "ceramic_finish",
+      "observation_id": "ceramic_finish:3:0",
+      "presentation": "record"
+    },
+    {
+      "text": "A finished ceramic piece has a continuous fired glaze.",
+      "levels": [
+        "surface remains unglazed",
+        "glaze applied unevenly with exposed areas",
+        "glaze covers the surface but final firing is pending",
+        "glaze fully fired and surface intact"
+      ],
+      "gold_level": 3,
+      "language": "en",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "ceramic_finish",
+      "observation_id": "ceramic_finish:3:1",
+      "presentation": "plain"
+    },
+    {
+      "text": "Current observation: A finished ceramic piece has a continuous fired glaze.",
+      "levels": [
+        "surface remains unglazed",
+        "glaze applied unevenly with exposed areas",
+        "glaze covers the surface but final firing is pending",
+        "glaze fully fired and surface intact"
+      ],
+      "gold_level": 3,
+      "language": "en",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "ceramic_finish",
+      "observation_id": "ceramic_finish:3:1",
+      "presentation": "record"
+    },
+    {
+      "text": "Os frutos estão verdes e não cederam ao toque.",
+      "levels": [
+        "frutos ainda verdes e firmes",
+        "frutos iniciaram mudança de cor sem maturação completa",
+        "frutos maduros e íntegros prontos para colheita",
+        "frutos passaram da maturação e apresentam deterioração"
+      ],
+      "gold_level": 0,
+      "language": "pt",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "horta_colheita",
+      "observation_id": "horta_colheita:0:0",
+      "presentation": "plain"
+    },
+    {
+      "text": "Observação atual: Os frutos estão verdes e não cederam ao toque.",
+      "levels": [
+        "frutos ainda verdes e firmes",
+        "frutos iniciaram mudança de cor sem maturação completa",
+        "frutos maduros e íntegros prontos para colheita",
+        "frutos passaram da maturação e apresentam deterioração"
+      ],
+      "gold_level": 0,
+      "language": "pt",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "horta_colheita",
+      "observation_id": "horta_colheita:0:0",
+      "presentation": "record"
+    },
+    {
+      "text": "A colheita ainda não atingiu a maturação inicial.",
+      "levels": [
+        "frutos ainda verdes e firmes",
+        "frutos iniciaram mudança de cor sem maturação completa",
+        "frutos maduros e íntegros prontos para colheita",
+        "frutos passaram da maturação e apresentam deterioração"
+      ],
+      "gold_level": 0,
+      "language": "pt",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "horta_colheita",
+      "observation_id": "horta_colheita:0:1",
+      "presentation": "plain"
+    },
+    {
+      "text": "Observação atual: A colheita ainda não atingiu a maturação inicial.",
+      "levels": [
+        "frutos ainda verdes e firmes",
+        "frutos iniciaram mudança de cor sem maturação completa",
+        "frutos maduros e íntegros prontos para colheita",
+        "frutos passaram da maturação e apresentam deterioração"
+      ],
+      "gold_level": 0,
+      "language": "pt",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "horta_colheita",
+      "observation_id": "horta_colheita:0:1",
+      "presentation": "record"
+    },
+    {
+      "text": "Parte da casca mudou de cor, mas os frutos ainda não amadureceram.",
+      "levels": [
+        "frutos ainda verdes e firmes",
+        "frutos iniciaram mudança de cor sem maturação completa",
+        "frutos maduros e íntegros prontos para colheita",
+        "frutos passaram da maturação e apresentam deterioração"
+      ],
+      "gold_level": 1,
+      "language": "pt",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "horta_colheita",
+      "observation_id": "horta_colheita:1:0",
+      "presentation": "plain"
+    },
+    {
+      "text": "Observação atual: Parte da casca mudou de cor, mas os frutos ainda não amadureceram.",
+      "levels": [
+        "frutos ainda verdes e firmes",
+        "frutos iniciaram mudança de cor sem maturação completa",
+        "frutos maduros e íntegros prontos para colheita",
+        "frutos passaram da maturação e apresentam deterioração"
+      ],
+      "gold_level": 1,
+      "language": "pt",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "horta_colheita",
+      "observation_id": "horta_colheita:1:0",
+      "presentation": "record"
+    },
+    {
+      "text": "Os frutos começaram a amadurecer e precisam permanecer na planta.",
+      "levels": [
+        "frutos ainda verdes e firmes",
+        "frutos iniciaram mudança de cor sem maturação completa",
+        "frutos maduros e íntegros prontos para colheita",
+        "frutos passaram da maturação e apresentam deterioração"
+      ],
+      "gold_level": 1,
+      "language": "pt",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "horta_colheita",
+      "observation_id": "horta_colheita:1:1",
+      "presentation": "plain"
+    },
+    {
+      "text": "Observação atual: Os frutos começaram a amadurecer e precisam permanecer na planta.",
+      "levels": [
+        "frutos ainda verdes e firmes",
+        "frutos iniciaram mudança de cor sem maturação completa",
+        "frutos maduros e íntegros prontos para colheita",
+        "frutos passaram da maturação e apresentam deterioração"
+      ],
+      "gold_level": 1,
+      "language": "pt",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "horta_colheita",
+      "observation_id": "horta_colheita:1:1",
+      "presentation": "record"
+    },
+    {
+      "text": "A cor de maturação está completa e os frutos não têm danos.",
+      "levels": [
+        "frutos ainda verdes e firmes",
+        "frutos iniciaram mudança de cor sem maturação completa",
+        "frutos maduros e íntegros prontos para colheita",
+        "frutos passaram da maturação e apresentam deterioração"
+      ],
+      "gold_level": 2,
+      "language": "pt",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "horta_colheita",
+      "observation_id": "horta_colheita:2:0",
+      "presentation": "plain"
+    },
+    {
+      "text": "Observação atual: A cor de maturação está completa e os frutos não têm danos.",
+      "levels": [
+        "frutos ainda verdes e firmes",
+        "frutos iniciaram mudança de cor sem maturação completa",
+        "frutos maduros e íntegros prontos para colheita",
+        "frutos passaram da maturação e apresentam deterioração"
+      ],
+      "gold_level": 2,
+      "language": "pt",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "horta_colheita",
+      "observation_id": "horta_colheita:2:0",
+      "presentation": "record"
+    },
+    {
+      "text": "Os frutos chegaram ao ponto de colher sem sinais de deterioração.",
+      "levels": [
+        "frutos ainda verdes e firmes",
+        "frutos iniciaram mudança de cor sem maturação completa",
+        "frutos maduros e íntegros prontos para colheita",
+        "frutos passaram da maturação e apresentam deterioração"
+      ],
+      "gold_level": 2,
+      "language": "pt",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "horta_colheita",
+      "observation_id": "horta_colheita:2:1",
+      "presentation": "plain"
+    },
+    {
+      "text": "Observação atual: Os frutos chegaram ao ponto de colher sem sinais de deterioração.",
+      "levels": [
+        "frutos ainda verdes e firmes",
+        "frutos iniciaram mudança de cor sem maturação completa",
+        "frutos maduros e íntegros prontos para colheita",
+        "frutos passaram da maturação e apresentam deterioração"
+      ],
+      "gold_level": 2,
+      "language": "pt",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "horta_colheita",
+      "observation_id": "horta_colheita:2:1",
+      "presentation": "record"
+    },
+    {
+      "text": "Os frutos estão além do ponto de colheita e começaram a apodrecer.",
+      "levels": [
+        "frutos ainda verdes e firmes",
+        "frutos iniciaram mudança de cor sem maturação completa",
+        "frutos maduros e íntegros prontos para colheita",
+        "frutos passaram da maturação e apresentam deterioração"
+      ],
+      "gold_level": 3,
+      "language": "pt",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "horta_colheita",
+      "observation_id": "horta_colheita:3:0",
+      "presentation": "plain"
+    },
+    {
+      "text": "Observação atual: Os frutos estão além do ponto de colheita e começaram a apodrecer.",
+      "levels": [
+        "frutos ainda verdes e firmes",
+        "frutos iniciaram mudança de cor sem maturação completa",
+        "frutos maduros e íntegros prontos para colheita",
+        "frutos passaram da maturação e apresentam deterioração"
+      ],
+      "gold_level": 3,
+      "language": "pt",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "horta_colheita",
+      "observation_id": "horta_colheita:3:0",
+      "presentation": "record"
+    },
+    {
+      "text": "Há frutos maduros demais com áreas de decomposição.",
+      "levels": [
+        "frutos ainda verdes e firmes",
+        "frutos iniciaram mudança de cor sem maturação completa",
+        "frutos maduros e íntegros prontos para colheita",
+        "frutos passaram da maturação e apresentam deterioração"
+      ],
+      "gold_level": 3,
+      "language": "pt",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "horta_colheita",
+      "observation_id": "horta_colheita:3:1",
+      "presentation": "plain"
+    },
+    {
+      "text": "Observação atual: Há frutos maduros demais com áreas de decomposição.",
+      "levels": [
+        "frutos ainda verdes e firmes",
+        "frutos iniciaram mudança de cor sem maturação completa",
+        "frutos maduros e íntegros prontos para colheita",
+        "frutos passaram da maturação e apresentam deterioração"
+      ],
+      "gold_level": 3,
+      "language": "pt",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "horta_colheita",
+      "observation_id": "horta_colheita:3:1",
+      "presentation": "record"
+    },
+    {
+      "text": "A superfície está áspera e ainda não foi lixada.",
+      "levels": [
+        "madeira bruta sem lixamento",
+        "madeira lixada sem revestimento",
+        "revestimento aplicado com secagem pendente",
+        "revestimento seco e superfície sem falhas"
+      ],
+      "gold_level": 0,
+      "language": "pt",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "marcenaria_acabamento",
+      "observation_id": "marcenaria_acabamento:0:0",
+      "presentation": "plain"
+    },
+    {
+      "text": "Observação atual: A superfície está áspera e ainda não foi lixada.",
+      "levels": [
+        "madeira bruta sem lixamento",
+        "madeira lixada sem revestimento",
+        "revestimento aplicado com secagem pendente",
+        "revestimento seco e superfície sem falhas"
+      ],
+      "gold_level": 0,
+      "language": "pt",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "marcenaria_acabamento",
+      "observation_id": "marcenaria_acabamento:0:0",
+      "presentation": "record"
+    },
+    {
+      "text": "A peça saiu do corte sem preparação superficial.",
+      "levels": [
+        "madeira bruta sem lixamento",
+        "madeira lixada sem revestimento",
+        "revestimento aplicado com secagem pendente",
+        "revestimento seco e superfície sem falhas"
+      ],
+      "gold_level": 0,
+      "language": "pt",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "marcenaria_acabamento",
+      "observation_id": "marcenaria_acabamento:0:1",
+      "presentation": "plain"
+    },
+    {
+      "text": "Observação atual: A peça saiu do corte sem preparação superficial.",
+      "levels": [
+        "madeira bruta sem lixamento",
+        "madeira lixada sem revestimento",
+        "revestimento aplicado com secagem pendente",
+        "revestimento seco e superfície sem falhas"
+      ],
+      "gold_level": 0,
+      "language": "pt",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "marcenaria_acabamento",
+      "observation_id": "marcenaria_acabamento:0:1",
+      "presentation": "record"
+    },
+    {
+      "text": "A superfície foi alisada, mas não recebeu acabamento.",
+      "levels": [
+        "madeira bruta sem lixamento",
+        "madeira lixada sem revestimento",
+        "revestimento aplicado com secagem pendente",
+        "revestimento seco e superfície sem falhas"
+      ],
+      "gold_level": 1,
+      "language": "pt",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "marcenaria_acabamento",
+      "observation_id": "marcenaria_acabamento:1:0",
+      "presentation": "plain"
+    },
+    {
+      "text": "Observação atual: A superfície foi alisada, mas não recebeu acabamento.",
+      "levels": [
+        "madeira bruta sem lixamento",
+        "madeira lixada sem revestimento",
+        "revestimento aplicado com secagem pendente",
+        "revestimento seco e superfície sem falhas"
+      ],
+      "gold_level": 1,
+      "language": "pt",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "marcenaria_acabamento",
+      "observation_id": "marcenaria_acabamento:1:0",
+      "presentation": "record"
+    },
+    {
+      "text": "A peça está pronta para receber a primeira demão.",
+      "levels": [
+        "madeira bruta sem lixamento",
+        "madeira lixada sem revestimento",
+        "revestimento aplicado com secagem pendente",
+        "revestimento seco e superfície sem falhas"
+      ],
+      "gold_level": 1,
+      "language": "pt",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "marcenaria_acabamento",
+      "observation_id": "marcenaria_acabamento:1:1",
+      "presentation": "plain"
+    },
+    {
+      "text": "Observação atual: A peça está pronta para receber a primeira demão.",
+      "levels": [
+        "madeira bruta sem lixamento",
+        "madeira lixada sem revestimento",
+        "revestimento aplicado com secagem pendente",
+        "revestimento seco e superfície sem falhas"
+      ],
+      "gold_level": 1,
+      "language": "pt",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "marcenaria_acabamento",
+      "observation_id": "marcenaria_acabamento:1:1",
+      "presentation": "record"
+    },
+    {
+      "text": "A tinta já cobre a peça e permanece úmida.",
+      "levels": [
+        "madeira bruta sem lixamento",
+        "madeira lixada sem revestimento",
+        "revestimento aplicado com secagem pendente",
+        "revestimento seco e superfície sem falhas"
+      ],
+      "gold_level": 2,
+      "language": "pt",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "marcenaria_acabamento",
+      "observation_id": "marcenaria_acabamento:2:0",
+      "presentation": "plain"
+    },
+    {
+      "text": "Observação atual: A tinta já cobre a peça e permanece úmida.",
+      "levels": [
+        "madeira bruta sem lixamento",
+        "madeira lixada sem revestimento",
+        "revestimento aplicado com secagem pendente",
+        "revestimento seco e superfície sem falhas"
+      ],
+      "gold_level": 2,
+      "language": "pt",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "marcenaria_acabamento",
+      "observation_id": "marcenaria_acabamento:2:0",
+      "presentation": "record"
+    },
+    {
+      "text": "O acabamento foi aplicado e precisa secar.",
+      "levels": [
+        "madeira bruta sem lixamento",
+        "madeira lixada sem revestimento",
+        "revestimento aplicado com secagem pendente",
+        "revestimento seco e superfície sem falhas"
+      ],
+      "gold_level": 2,
+      "language": "pt",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "marcenaria_acabamento",
+      "observation_id": "marcenaria_acabamento:2:1",
+      "presentation": "plain"
+    },
+    {
+      "text": "Observação atual: O acabamento foi aplicado e precisa secar.",
+      "levels": [
+        "madeira bruta sem lixamento",
+        "madeira lixada sem revestimento",
+        "revestimento aplicado com secagem pendente",
+        "revestimento seco e superfície sem falhas"
+      ],
+      "gold_level": 2,
+      "language": "pt",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "marcenaria_acabamento",
+      "observation_id": "marcenaria_acabamento:2:1",
+      "presentation": "record"
+    },
+    {
+      "text": "A peça está seca e o acabamento não apresenta defeitos.",
+      "levels": [
+        "madeira bruta sem lixamento",
+        "madeira lixada sem revestimento",
+        "revestimento aplicado com secagem pendente",
+        "revestimento seco e superfície sem falhas"
+      ],
+      "gold_level": 3,
+      "language": "pt",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "marcenaria_acabamento",
+      "observation_id": "marcenaria_acabamento:3:0",
+      "presentation": "plain"
+    },
+    {
+      "text": "Observação atual: A peça está seca e o acabamento não apresenta defeitos.",
+      "levels": [
+        "madeira bruta sem lixamento",
+        "madeira lixada sem revestimento",
+        "revestimento aplicado com secagem pendente",
+        "revestimento seco e superfície sem falhas"
+      ],
+      "gold_level": 3,
+      "language": "pt",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "marcenaria_acabamento",
+      "observation_id": "marcenaria_acabamento:3:0",
+      "presentation": "record"
+    },
+    {
+      "text": "A inspeção final confirmou uma cobertura uniforme e seca.",
+      "levels": [
+        "madeira bruta sem lixamento",
+        "madeira lixada sem revestimento",
+        "revestimento aplicado com secagem pendente",
+        "revestimento seco e superfície sem falhas"
+      ],
+      "gold_level": 3,
+      "language": "pt",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "marcenaria_acabamento",
+      "observation_id": "marcenaria_acabamento:3:1",
+      "presentation": "plain"
+    },
+    {
+      "text": "Observação atual: A inspeção final confirmou uma cobertura uniforme e seca.",
+      "levels": [
+        "madeira bruta sem lixamento",
+        "madeira lixada sem revestimento",
+        "revestimento aplicado com secagem pendente",
+        "revestimento seco e superfície sem falhas"
+      ],
+      "gold_level": 3,
+      "language": "pt",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "marcenaria_acabamento",
+      "observation_id": "marcenaria_acabamento:3:1",
+      "presentation": "record"
+    },
+    {
+      "text": "A imagem existe apenas no papel.",
+      "levels": [
+        "fotografia sem registro digital",
+        "imagem digitalizada sem identificação",
+        "imagem identificada sem cópia de segurança",
+        "imagem identificada com cópia de segurança verificada"
+      ],
+      "gold_level": 0,
+      "language": "pt",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "arquivo_fotografico",
+      "observation_id": "arquivo_fotografico:0:0",
+      "presentation": "plain"
+    },
+    {
+      "text": "Observação atual: A imagem existe apenas no papel.",
+      "levels": [
+        "fotografia sem registro digital",
+        "imagem digitalizada sem identificação",
+        "imagem identificada sem cópia de segurança",
+        "imagem identificada com cópia de segurança verificada"
+      ],
+      "gold_level": 0,
+      "language": "pt",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "arquivo_fotografico",
+      "observation_id": "arquivo_fotografico:0:0",
+      "presentation": "record"
+    },
+    {
+      "text": "Nenhuma cópia digital foi criada.",
+      "levels": [
+        "fotografia sem registro digital",
+        "imagem digitalizada sem identificação",
+        "imagem identificada sem cópia de segurança",
+        "imagem identificada com cópia de segurança verificada"
+      ],
+      "gold_level": 0,
+      "language": "pt",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "arquivo_fotografico",
+      "observation_id": "arquivo_fotografico:0:1",
+      "presentation": "plain"
+    },
+    {
+      "text": "Observação atual: Nenhuma cópia digital foi criada.",
+      "levels": [
+        "fotografia sem registro digital",
+        "imagem digitalizada sem identificação",
+        "imagem identificada sem cópia de segurança",
+        "imagem identificada com cópia de segurança verificada"
+      ],
+      "gold_level": 0,
+      "language": "pt",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "arquivo_fotografico",
+      "observation_id": "arquivo_fotografico:0:1",
+      "presentation": "record"
+    },
+    {
+      "text": "O arquivo foi criado, mas não possui identificação.",
+      "levels": [
+        "fotografia sem registro digital",
+        "imagem digitalizada sem identificação",
+        "imagem identificada sem cópia de segurança",
+        "imagem identificada com cópia de segurança verificada"
+      ],
+      "gold_level": 1,
+      "language": "pt",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "arquivo_fotografico",
+      "observation_id": "arquivo_fotografico:1:0",
+      "presentation": "plain"
+    },
+    {
+      "text": "Observação atual: O arquivo foi criado, mas não possui identificação.",
+      "levels": [
+        "fotografia sem registro digital",
+        "imagem digitalizada sem identificação",
+        "imagem identificada sem cópia de segurança",
+        "imagem identificada com cópia de segurança verificada"
+      ],
+      "gold_level": 1,
+      "language": "pt",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "arquivo_fotografico",
+      "observation_id": "arquivo_fotografico:1:0",
+      "presentation": "record"
+    },
+    {
+      "text": "A fotografia está no computador com os metadados vazios.",
+      "levels": [
+        "fotografia sem registro digital",
+        "imagem digitalizada sem identificação",
+        "imagem identificada sem cópia de segurança",
+        "imagem identificada com cópia de segurança verificada"
+      ],
+      "gold_level": 1,
+      "language": "pt",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "arquivo_fotografico",
+      "observation_id": "arquivo_fotografico:1:1",
+      "presentation": "plain"
+    },
+    {
+      "text": "Observação atual: A fotografia está no computador com os metadados vazios.",
+      "levels": [
+        "fotografia sem registro digital",
+        "imagem digitalizada sem identificação",
+        "imagem identificada sem cópia de segurança",
+        "imagem identificada com cópia de segurança verificada"
+      ],
+      "gold_level": 1,
+      "language": "pt",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "arquivo_fotografico",
+      "observation_id": "arquivo_fotografico:1:1",
+      "presentation": "record"
+    },
+    {
+      "text": "A imagem tem nome e descrição, mas existe em apenas um disco.",
+      "levels": [
+        "fotografia sem registro digital",
+        "imagem digitalizada sem identificação",
+        "imagem identificada sem cópia de segurança",
+        "imagem identificada com cópia de segurança verificada"
+      ],
+      "gold_level": 2,
+      "language": "pt",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "arquivo_fotografico",
+      "observation_id": "arquivo_fotografico:2:0",
+      "presentation": "plain"
+    },
+    {
+      "text": "Observação atual: A imagem tem nome e descrição, mas existe em apenas um disco.",
+      "levels": [
+        "fotografia sem registro digital",
+        "imagem digitalizada sem identificação",
+        "imagem identificada sem cópia de segurança",
+        "imagem identificada com cópia de segurança verificada"
+      ],
+      "gold_level": 2,
+      "language": "pt",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "arquivo_fotografico",
+      "observation_id": "arquivo_fotografico:2:0",
+      "presentation": "record"
+    },
+    {
+      "text": "O cadastro digital está completo e ainda falta o backup.",
+      "levels": [
+        "fotografia sem registro digital",
+        "imagem digitalizada sem identificação",
+        "imagem identificada sem cópia de segurança",
+        "imagem identificada com cópia de segurança verificada"
+      ],
+      "gold_level": 2,
+      "language": "pt",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "arquivo_fotografico",
+      "observation_id": "arquivo_fotografico:2:1",
+      "presentation": "plain"
+    },
+    {
+      "text": "Observação atual: O cadastro digital está completo e ainda falta o backup.",
+      "levels": [
+        "fotografia sem registro digital",
+        "imagem digitalizada sem identificação",
+        "imagem identificada sem cópia de segurança",
+        "imagem identificada com cópia de segurança verificada"
+      ],
+      "gold_level": 2,
+      "language": "pt",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "arquivo_fotografico",
+      "observation_id": "arquivo_fotografico:2:1",
+      "presentation": "record"
+    },
+    {
+      "text": "A imagem tem metadados e o backup foi restaurado em teste.",
+      "levels": [
+        "fotografia sem registro digital",
+        "imagem digitalizada sem identificação",
+        "imagem identificada sem cópia de segurança",
+        "imagem identificada com cópia de segurança verificada"
+      ],
+      "gold_level": 3,
+      "language": "pt",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "arquivo_fotografico",
+      "observation_id": "arquivo_fotografico:3:0",
+      "presentation": "plain"
+    },
+    {
+      "text": "Observação atual: A imagem tem metadados e o backup foi restaurado em teste.",
+      "levels": [
+        "fotografia sem registro digital",
+        "imagem digitalizada sem identificação",
+        "imagem identificada sem cópia de segurança",
+        "imagem identificada com cópia de segurança verificada"
+      ],
+      "gold_level": 3,
+      "language": "pt",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "arquivo_fotografico",
+      "observation_id": "arquivo_fotografico:3:0",
+      "presentation": "record"
+    },
+    {
+      "text": "A fotografia cadastrada possui uma segunda cópia cuja leitura foi confirmada.",
+      "levels": [
+        "fotografia sem registro digital",
+        "imagem digitalizada sem identificação",
+        "imagem identificada sem cópia de segurança",
+        "imagem identificada com cópia de segurança verificada"
+      ],
+      "gold_level": 3,
+      "language": "pt",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "arquivo_fotografico",
+      "observation_id": "arquivo_fotografico:3:1",
+      "presentation": "plain"
+    },
+    {
+      "text": "Observação atual: A fotografia cadastrada possui uma segunda cópia cuja leitura foi confirmada.",
+      "levels": [
+        "fotografia sem registro digital",
+        "imagem digitalizada sem identificação",
+        "imagem identificada sem cópia de segurança",
+        "imagem identificada com cópia de segurança verificada"
+      ],
+      "gold_level": 3,
+      "language": "pt",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "arquivo_fotografico",
+      "observation_id": "arquivo_fotografico:3:1",
+      "presentation": "record"
+    },
+    {
+      "text": "A roupa pinga água quando levantada.",
+      "levels": [
+        "tecido encharcado com água livre",
+        "tecido úmido sem água livre",
+        "tecido quase seco com pontos úmidos",
+        "tecido completamente seco"
+      ],
+      "gold_level": 0,
+      "language": "pt",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "lavanderia_secagem",
+      "observation_id": "lavanderia_secagem:0:0",
+      "presentation": "plain"
+    },
+    {
+      "text": "Observação atual: A roupa pinga água quando levantada.",
+      "levels": [
+        "tecido encharcado com água livre",
+        "tecido úmido sem água livre",
+        "tecido quase seco com pontos úmidos",
+        "tecido completamente seco"
+      ],
+      "gold_level": 0,
+      "language": "pt",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "lavanderia_secagem",
+      "observation_id": "lavanderia_secagem:0:0",
+      "presentation": "record"
+    },
+    {
+      "text": "O tecido saiu da lavagem saturado de água.",
+      "levels": [
+        "tecido encharcado com água livre",
+        "tecido úmido sem água livre",
+        "tecido quase seco com pontos úmidos",
+        "tecido completamente seco"
+      ],
+      "gold_level": 0,
+      "language": "pt",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "lavanderia_secagem",
+      "observation_id": "lavanderia_secagem:0:1",
+      "presentation": "plain"
+    },
+    {
+      "text": "Observação atual: O tecido saiu da lavagem saturado de água.",
+      "levels": [
+        "tecido encharcado com água livre",
+        "tecido úmido sem água livre",
+        "tecido quase seco com pontos úmidos",
+        "tecido completamente seco"
+      ],
+      "gold_level": 0,
+      "language": "pt",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "lavanderia_secagem",
+      "observation_id": "lavanderia_secagem:0:1",
+      "presentation": "record"
+    },
+    {
+      "text": "A roupa não pinga, mas ainda está bastante úmida.",
+      "levels": [
+        "tecido encharcado com água livre",
+        "tecido úmido sem água livre",
+        "tecido quase seco com pontos úmidos",
+        "tecido completamente seco"
+      ],
+      "gold_level": 1,
+      "language": "pt",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "lavanderia_secagem",
+      "observation_id": "lavanderia_secagem:1:0",
+      "presentation": "plain"
+    },
+    {
+      "text": "Observação atual: A roupa não pinga, mas ainda está bastante úmida.",
+      "levels": [
+        "tecido encharcado com água livre",
+        "tecido úmido sem água livre",
+        "tecido quase seco com pontos úmidos",
+        "tecido completamente seco"
+      ],
+      "gold_level": 1,
+      "language": "pt",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "lavanderia_secagem",
+      "observation_id": "lavanderia_secagem:1:0",
+      "presentation": "record"
+    },
+    {
+      "text": "A centrifugação removeu a água livre e restou umidade no tecido.",
+      "levels": [
+        "tecido encharcado com água livre",
+        "tecido úmido sem água livre",
+        "tecido quase seco com pontos úmidos",
+        "tecido completamente seco"
+      ],
+      "gold_level": 1,
+      "language": "pt",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "lavanderia_secagem",
+      "observation_id": "lavanderia_secagem:1:1",
+      "presentation": "plain"
+    },
+    {
+      "text": "Observação atual: A centrifugação removeu a água livre e restou umidade no tecido.",
+      "levels": [
+        "tecido encharcado com água livre",
+        "tecido úmido sem água livre",
+        "tecido quase seco com pontos úmidos",
+        "tecido completamente seco"
+      ],
+      "gold_level": 1,
+      "language": "pt",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "lavanderia_secagem",
+      "observation_id": "lavanderia_secagem:1:1",
+      "presentation": "record"
+    },
+    {
+      "text": "A maior parte da roupa está seca, exceto algumas áreas.",
+      "levels": [
+        "tecido encharcado com água livre",
+        "tecido úmido sem água livre",
+        "tecido quase seco com pontos úmidos",
+        "tecido completamente seco"
+      ],
+      "gold_level": 2,
+      "language": "pt",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "lavanderia_secagem",
+      "observation_id": "lavanderia_secagem:2:0",
+      "presentation": "plain"
+    },
+    {
+      "text": "Observação atual: A maior parte da roupa está seca, exceto algumas áreas.",
+      "levels": [
+        "tecido encharcado com água livre",
+        "tecido úmido sem água livre",
+        "tecido quase seco com pontos úmidos",
+        "tecido completamente seco"
+      ],
+      "gold_level": 2,
+      "language": "pt",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "lavanderia_secagem",
+      "observation_id": "lavanderia_secagem:2:0",
+      "presentation": "record"
+    },
+    {
+      "text": "As costuras continuam levemente úmidas.",
+      "levels": [
+        "tecido encharcado com água livre",
+        "tecido úmido sem água livre",
+        "tecido quase seco com pontos úmidos",
+        "tecido completamente seco"
+      ],
+      "gold_level": 2,
+      "language": "pt",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "lavanderia_secagem",
+      "observation_id": "lavanderia_secagem:2:1",
+      "presentation": "plain"
+    },
+    {
+      "text": "Observação atual: As costuras continuam levemente úmidas.",
+      "levels": [
+        "tecido encharcado com água livre",
+        "tecido úmido sem água livre",
+        "tecido quase seco com pontos úmidos",
+        "tecido completamente seco"
+      ],
+      "gold_level": 2,
+      "language": "pt",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "lavanderia_secagem",
+      "observation_id": "lavanderia_secagem:2:1",
+      "presentation": "record"
+    },
+    {
+      "text": "Não há umidade detectável na roupa.",
+      "levels": [
+        "tecido encharcado com água livre",
+        "tecido úmido sem água livre",
+        "tecido quase seco com pontos úmidos",
+        "tecido completamente seco"
+      ],
+      "gold_level": 3,
+      "language": "pt",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "lavanderia_secagem",
+      "observation_id": "lavanderia_secagem:3:0",
+      "presentation": "plain"
+    },
+    {
+      "text": "Observação atual: Não há umidade detectável na roupa.",
+      "levels": [
+        "tecido encharcado com água livre",
+        "tecido úmido sem água livre",
+        "tecido quase seco com pontos úmidos",
+        "tecido completamente seco"
+      ],
+      "gold_level": 3,
+      "language": "pt",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "lavanderia_secagem",
+      "observation_id": "lavanderia_secagem:3:0",
+      "presentation": "record"
+    },
+    {
+      "text": "Todas as partes do tecido estão secas.",
+      "levels": [
+        "tecido encharcado com água livre",
+        "tecido úmido sem água livre",
+        "tecido quase seco com pontos úmidos",
+        "tecido completamente seco"
+      ],
+      "gold_level": 3,
+      "language": "pt",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "lavanderia_secagem",
+      "observation_id": "lavanderia_secagem:3:1",
+      "presentation": "plain"
+    },
+    {
+      "text": "Observação atual: Todas as partes do tecido estão secas.",
+      "levels": [
+        "tecido encharcado com água livre",
+        "tecido úmido sem água livre",
+        "tecido quase seco com pontos úmidos",
+        "tecido completamente seco"
+      ],
+      "gold_level": 3,
+      "language": "pt",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "lavanderia_secagem",
+      "observation_id": "lavanderia_secagem:3:1",
+      "presentation": "record"
+    },
+    {
+      "text": "A semente permanece fechada e sem emissão de raiz.",
+      "levels": [
+        "semente ainda sem raiz visível",
+        "raiz primária recém-emergida",
+        "raízes laterais presentes sem preencher o recipiente",
+        "raízes ocupam o recipiente inteiro"
+      ],
+      "gold_level": 0,
+      "language": "pt",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "viveiro_raizes",
+      "observation_id": "viveiro_raizes:0:0",
+      "presentation": "plain"
+    },
+    {
+      "text": "Observação atual: A semente permanece fechada e sem emissão de raiz.",
+      "levels": [
+        "semente ainda sem raiz visível",
+        "raiz primária recém-emergida",
+        "raízes laterais presentes sem preencher o recipiente",
+        "raízes ocupam o recipiente inteiro"
+      ],
+      "gold_level": 0,
+      "language": "pt",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "viveiro_raizes",
+      "observation_id": "viveiro_raizes:0:0",
+      "presentation": "record"
+    },
+    {
+      "text": "Não há sinais de germinação no substrato.",
+      "levels": [
+        "semente ainda sem raiz visível",
+        "raiz primária recém-emergida",
+        "raízes laterais presentes sem preencher o recipiente",
+        "raízes ocupam o recipiente inteiro"
+      ],
+      "gold_level": 0,
+      "language": "pt",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "viveiro_raizes",
+      "observation_id": "viveiro_raizes:0:1",
+      "presentation": "plain"
+    },
+    {
+      "text": "Observação atual: Não há sinais de germinação no substrato.",
+      "levels": [
+        "semente ainda sem raiz visível",
+        "raiz primária recém-emergida",
+        "raízes laterais presentes sem preencher o recipiente",
+        "raízes ocupam o recipiente inteiro"
+      ],
+      "gold_level": 0,
+      "language": "pt",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "viveiro_raizes",
+      "observation_id": "viveiro_raizes:0:1",
+      "presentation": "record"
+    },
+    {
+      "text": "Uma pequena raiz saiu da semente.",
+      "levels": [
+        "semente ainda sem raiz visível",
+        "raiz primária recém-emergida",
+        "raízes laterais presentes sem preencher o recipiente",
+        "raízes ocupam o recipiente inteiro"
+      ],
+      "gold_level": 1,
+      "language": "pt",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "viveiro_raizes",
+      "observation_id": "viveiro_raizes:1:0",
+      "presentation": "plain"
+    },
+    {
+      "text": "Observação atual: Uma pequena raiz saiu da semente.",
+      "levels": [
+        "semente ainda sem raiz visível",
+        "raiz primária recém-emergida",
+        "raízes laterais presentes sem preencher o recipiente",
+        "raízes ocupam o recipiente inteiro"
+      ],
+      "gold_level": 1,
+      "language": "pt",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "viveiro_raizes",
+      "observation_id": "viveiro_raizes:1:0",
+      "presentation": "record"
+    },
+    {
+      "text": "A germinação começou com a emissão da primeira raiz.",
+      "levels": [
+        "semente ainda sem raiz visível",
+        "raiz primária recém-emergida",
+        "raízes laterais presentes sem preencher o recipiente",
+        "raízes ocupam o recipiente inteiro"
+      ],
+      "gold_level": 1,
+      "language": "pt",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "viveiro_raizes",
+      "observation_id": "viveiro_raizes:1:1",
+      "presentation": "plain"
+    },
+    {
+      "text": "Observação atual: A germinação começou com a emissão da primeira raiz.",
+      "levels": [
+        "semente ainda sem raiz visível",
+        "raiz primária recém-emergida",
+        "raízes laterais presentes sem preencher o recipiente",
+        "raízes ocupam o recipiente inteiro"
+      ],
+      "gold_level": 1,
+      "language": "pt",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "viveiro_raizes",
+      "observation_id": "viveiro_raizes:1:1",
+      "presentation": "record"
+    },
+    {
+      "text": "A muda possui ramificações radiculares, mas ainda sobra espaço.",
+      "levels": [
+        "semente ainda sem raiz visível",
+        "raiz primária recém-emergida",
+        "raízes laterais presentes sem preencher o recipiente",
+        "raízes ocupam o recipiente inteiro"
+      ],
+      "gold_level": 2,
+      "language": "pt",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "viveiro_raizes",
+      "observation_id": "viveiro_raizes:2:0",
+      "presentation": "plain"
+    },
+    {
+      "text": "Observação atual: A muda possui ramificações radiculares, mas ainda sobra espaço.",
+      "levels": [
+        "semente ainda sem raiz visível",
+        "raiz primária recém-emergida",
+        "raízes laterais presentes sem preencher o recipiente",
+        "raízes ocupam o recipiente inteiro"
+      ],
+      "gold_level": 2,
+      "language": "pt",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "viveiro_raizes",
+      "observation_id": "viveiro_raizes:2:0",
+      "presentation": "record"
+    },
+    {
+      "text": "As raízes cresceram e não ocupam todo o vaso.",
+      "levels": [
+        "semente ainda sem raiz visível",
+        "raiz primária recém-emergida",
+        "raízes laterais presentes sem preencher o recipiente",
+        "raízes ocupam o recipiente inteiro"
+      ],
+      "gold_level": 2,
+      "language": "pt",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "viveiro_raizes",
+      "observation_id": "viveiro_raizes:2:1",
+      "presentation": "plain"
+    },
+    {
+      "text": "Observação atual: As raízes cresceram e não ocupam todo o vaso.",
+      "levels": [
+        "semente ainda sem raiz visível",
+        "raiz primária recém-emergida",
+        "raízes laterais presentes sem preencher o recipiente",
+        "raízes ocupam o recipiente inteiro"
+      ],
+      "gold_level": 2,
+      "language": "pt",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "viveiro_raizes",
+      "observation_id": "viveiro_raizes:2:1",
+      "presentation": "record"
+    },
+    {
+      "text": "O torrão está tomado pelas raízes.",
+      "levels": [
+        "semente ainda sem raiz visível",
+        "raiz primária recém-emergida",
+        "raízes laterais presentes sem preencher o recipiente",
+        "raízes ocupam o recipiente inteiro"
+      ],
+      "gold_level": 3,
+      "language": "pt",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "viveiro_raizes",
+      "observation_id": "viveiro_raizes:3:0",
+      "presentation": "plain"
+    },
+    {
+      "text": "Observação atual: O torrão está tomado pelas raízes.",
+      "levels": [
+        "semente ainda sem raiz visível",
+        "raiz primária recém-emergida",
+        "raízes laterais presentes sem preencher o recipiente",
+        "raízes ocupam o recipiente inteiro"
+      ],
+      "gold_level": 3,
+      "language": "pt",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "viveiro_raizes",
+      "observation_id": "viveiro_raizes:3:0",
+      "presentation": "record"
+    },
+    {
+      "text": "A planta desenvolveu raízes por todo o volume do recipiente.",
+      "levels": [
+        "semente ainda sem raiz visível",
+        "raiz primária recém-emergida",
+        "raízes laterais presentes sem preencher o recipiente",
+        "raízes ocupam o recipiente inteiro"
+      ],
+      "gold_level": 3,
+      "language": "pt",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "viveiro_raizes",
+      "observation_id": "viveiro_raizes:3:1",
+      "presentation": "plain"
+    },
+    {
+      "text": "Observação atual: A planta desenvolveu raízes por todo o volume do recipiente.",
+      "levels": [
+        "semente ainda sem raiz visível",
+        "raiz primária recém-emergida",
+        "raízes laterais presentes sem preencher o recipiente",
+        "raízes ocupam o recipiente inteiro"
+      ],
+      "gold_level": 3,
+      "language": "pt",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "viveiro_raizes",
+      "observation_id": "viveiro_raizes:3:1",
+      "presentation": "record"
+    },
+    {
+      "text": "As estruturas permanecem desmontadas.",
+      "levels": [
+        "suportes da exposição ainda não montados",
+        "suportes montados sem objetos expostos",
+        "objetos instalados sem identificação para visitantes",
+        "objetos instalados e identificados para visitantes"
+      ],
+      "gold_level": 0,
+      "language": "pt",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "exposicao_montagem",
+      "observation_id": "exposicao_montagem:0:0",
+      "presentation": "plain"
+    },
+    {
+      "text": "Observação atual: As estruturas permanecem desmontadas.",
+      "levels": [
+        "suportes da exposição ainda não montados",
+        "suportes montados sem objetos expostos",
+        "objetos instalados sem identificação para visitantes",
+        "objetos instalados e identificados para visitantes"
+      ],
+      "gold_level": 0,
+      "language": "pt",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "exposicao_montagem",
+      "observation_id": "exposicao_montagem:0:0",
+      "presentation": "record"
+    },
+    {
+      "text": "Os suportes estão guardados em peças separadas.",
+      "levels": [
+        "suportes da exposição ainda não montados",
+        "suportes montados sem objetos expostos",
+        "objetos instalados sem identificação para visitantes",
+        "objetos instalados e identificados para visitantes"
+      ],
+      "gold_level": 0,
+      "language": "pt",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "exposicao_montagem",
+      "observation_id": "exposicao_montagem:0:1",
+      "presentation": "plain"
+    },
+    {
+      "text": "Observação atual: Os suportes estão guardados em peças separadas.",
+      "levels": [
+        "suportes da exposição ainda não montados",
+        "suportes montados sem objetos expostos",
+        "objetos instalados sem identificação para visitantes",
+        "objetos instalados e identificados para visitantes"
+      ],
+      "gold_level": 0,
+      "language": "pt",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "exposicao_montagem",
+      "observation_id": "exposicao_montagem:0:1",
+      "presentation": "record"
+    },
+    {
+      "text": "As bases estão montadas e ainda vazias.",
+      "levels": [
+        "suportes da exposição ainda não montados",
+        "suportes montados sem objetos expostos",
+        "objetos instalados sem identificação para visitantes",
+        "objetos instalados e identificados para visitantes"
+      ],
+      "gold_level": 1,
+      "language": "pt",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "exposicao_montagem",
+      "observation_id": "exposicao_montagem:1:0",
+      "presentation": "plain"
+    },
+    {
+      "text": "Observação atual: As bases estão montadas e ainda vazias.",
+      "levels": [
+        "suportes da exposição ainda não montados",
+        "suportes montados sem objetos expostos",
+        "objetos instalados sem identificação para visitantes",
+        "objetos instalados e identificados para visitantes"
+      ],
+      "gold_level": 1,
+      "language": "pt",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "exposicao_montagem",
+      "observation_id": "exposicao_montagem:1:0",
+      "presentation": "record"
+    },
+    {
+      "text": "A equipe instalou os suportes, mas não colocou as obras.",
+      "levels": [
+        "suportes da exposição ainda não montados",
+        "suportes montados sem objetos expostos",
+        "objetos instalados sem identificação para visitantes",
+        "objetos instalados e identificados para visitantes"
+      ],
+      "gold_level": 1,
+      "language": "pt",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "exposicao_montagem",
+      "observation_id": "exposicao_montagem:1:1",
+      "presentation": "plain"
+    },
+    {
+      "text": "Observação atual: A equipe instalou os suportes, mas não colocou as obras.",
+      "levels": [
+        "suportes da exposição ainda não montados",
+        "suportes montados sem objetos expostos",
+        "objetos instalados sem identificação para visitantes",
+        "objetos instalados e identificados para visitantes"
+      ],
+      "gold_level": 1,
+      "language": "pt",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "exposicao_montagem",
+      "observation_id": "exposicao_montagem:1:1",
+      "presentation": "record"
+    },
+    {
+      "text": "As obras estão nas bases, porém faltam as etiquetas.",
+      "levels": [
+        "suportes da exposição ainda não montados",
+        "suportes montados sem objetos expostos",
+        "objetos instalados sem identificação para visitantes",
+        "objetos instalados e identificados para visitantes"
+      ],
+      "gold_level": 2,
+      "language": "pt",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "exposicao_montagem",
+      "observation_id": "exposicao_montagem:2:0",
+      "presentation": "plain"
+    },
+    {
+      "text": "Observação atual: As obras estão nas bases, porém faltam as etiquetas.",
+      "levels": [
+        "suportes da exposição ainda não montados",
+        "suportes montados sem objetos expostos",
+        "objetos instalados sem identificação para visitantes",
+        "objetos instalados e identificados para visitantes"
+      ],
+      "gold_level": 2,
+      "language": "pt",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "exposicao_montagem",
+      "observation_id": "exposicao_montagem:2:0",
+      "presentation": "record"
+    },
+    {
+      "text": "A montagem física terminou e as legendas ainda não foram instaladas.",
+      "levels": [
+        "suportes da exposição ainda não montados",
+        "suportes montados sem objetos expostos",
+        "objetos instalados sem identificação para visitantes",
+        "objetos instalados e identificados para visitantes"
+      ],
+      "gold_level": 2,
+      "language": "pt",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "exposicao_montagem",
+      "observation_id": "exposicao_montagem:2:1",
+      "presentation": "plain"
+    },
+    {
+      "text": "Observação atual: A montagem física terminou e as legendas ainda não foram instaladas.",
+      "levels": [
+        "suportes da exposição ainda não montados",
+        "suportes montados sem objetos expostos",
+        "objetos instalados sem identificação para visitantes",
+        "objetos instalados e identificados para visitantes"
+      ],
+      "gold_level": 2,
+      "language": "pt",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "exposicao_montagem",
+      "observation_id": "exposicao_montagem:2:1",
+      "presentation": "record"
+    },
+    {
+      "text": "Cada obra está no suporte com sua legenda.",
+      "levels": [
+        "suportes da exposição ainda não montados",
+        "suportes montados sem objetos expostos",
+        "objetos instalados sem identificação para visitantes",
+        "objetos instalados e identificados para visitantes"
+      ],
+      "gold_level": 3,
+      "language": "pt",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "exposicao_montagem",
+      "observation_id": "exposicao_montagem:3:0",
+      "presentation": "plain"
+    },
+    {
+      "text": "Observação atual: Cada obra está no suporte com sua legenda.",
+      "levels": [
+        "suportes da exposição ainda não montados",
+        "suportes montados sem objetos expostos",
+        "objetos instalados sem identificação para visitantes",
+        "objetos instalados e identificados para visitantes"
+      ],
+      "gold_level": 3,
+      "language": "pt",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "exposicao_montagem",
+      "observation_id": "exposicao_montagem:3:0",
+      "presentation": "record"
+    },
+    {
+      "text": "A exposição possui todas as peças montadas e identificadas.",
+      "levels": [
+        "suportes da exposição ainda não montados",
+        "suportes montados sem objetos expostos",
+        "objetos instalados sem identificação para visitantes",
+        "objetos instalados e identificados para visitantes"
+      ],
+      "gold_level": 3,
+      "language": "pt",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "exposicao_montagem",
+      "observation_id": "exposicao_montagem:3:1",
+      "presentation": "plain"
+    },
+    {
+      "text": "Observação atual: A exposição possui todas as peças montadas e identificadas.",
+      "levels": [
+        "suportes da exposição ainda não montados",
+        "suportes montados sem objetos expostos",
+        "objetos instalados sem identificação para visitantes",
+        "objetos instalados e identificados para visitantes"
+      ],
+      "gold_level": 3,
+      "language": "pt",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "exposicao_montagem",
+      "observation_id": "exposicao_montagem:3:1",
+      "presentation": "record"
+    }
+  ],
+  "holdout": [
+    {
+      "text": "The cast has only practiced separately.",
+      "levels": [
+        "performers have not rehearsed together",
+        "cast rehearsed scenes separately without transitions",
+        "cast completed a continuous rehearsal without costumes",
+        "cast completed a continuous rehearsal with costumes"
+      ],
+      "gold_level": 0,
+      "language": "en",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "theater_rehearsal",
+      "observation_id": "theater_rehearsal:0:0",
+      "presentation": "plain"
+    },
+    {
+      "text": "Current observation: The cast has only practiced separately.",
+      "levels": [
+        "performers have not rehearsed together",
+        "cast rehearsed scenes separately without transitions",
+        "cast completed a continuous rehearsal without costumes",
+        "cast completed a continuous rehearsal with costumes"
+      ],
+      "gold_level": 0,
+      "language": "en",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "theater_rehearsal",
+      "observation_id": "theater_rehearsal:0:0",
+      "presentation": "record"
+    },
+    {
+      "text": "There has been no group rehearsal.",
+      "levels": [
+        "performers have not rehearsed together",
+        "cast rehearsed scenes separately without transitions",
+        "cast completed a continuous rehearsal without costumes",
+        "cast completed a continuous rehearsal with costumes"
+      ],
+      "gold_level": 0,
+      "language": "en",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "theater_rehearsal",
+      "observation_id": "theater_rehearsal:0:1",
+      "presentation": "plain"
+    },
+    {
+      "text": "Current observation: There has been no group rehearsal.",
+      "levels": [
+        "performers have not rehearsed together",
+        "cast rehearsed scenes separately without transitions",
+        "cast completed a continuous rehearsal without costumes",
+        "cast completed a continuous rehearsal with costumes"
+      ],
+      "gold_level": 0,
+      "language": "en",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "theater_rehearsal",
+      "observation_id": "theater_rehearsal:0:1",
+      "presentation": "record"
+    },
+    {
+      "text": "Individual scenes have been practiced but not linked.",
+      "levels": [
+        "performers have not rehearsed together",
+        "cast rehearsed scenes separately without transitions",
+        "cast completed a continuous rehearsal without costumes",
+        "cast completed a continuous rehearsal with costumes"
+      ],
+      "gold_level": 1,
+      "language": "en",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "theater_rehearsal",
+      "observation_id": "theater_rehearsal:1:0",
+      "presentation": "plain"
+    },
+    {
+      "text": "Current observation: Individual scenes have been practiced but not linked.",
+      "levels": [
+        "performers have not rehearsed together",
+        "cast rehearsed scenes separately without transitions",
+        "cast completed a continuous rehearsal without costumes",
+        "cast completed a continuous rehearsal with costumes"
+      ],
+      "gold_level": 1,
+      "language": "en",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "theater_rehearsal",
+      "observation_id": "theater_rehearsal:1:0",
+      "presentation": "record"
+    },
+    {
+      "text": "The performers rehearsed each scene in isolation.",
+      "levels": [
+        "performers have not rehearsed together",
+        "cast rehearsed scenes separately without transitions",
+        "cast completed a continuous rehearsal without costumes",
+        "cast completed a continuous rehearsal with costumes"
+      ],
+      "gold_level": 1,
+      "language": "en",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "theater_rehearsal",
+      "observation_id": "theater_rehearsal:1:1",
+      "presentation": "plain"
+    },
+    {
+      "text": "Current observation: The performers rehearsed each scene in isolation.",
+      "levels": [
+        "performers have not rehearsed together",
+        "cast rehearsed scenes separately without transitions",
+        "cast completed a continuous rehearsal without costumes",
+        "cast completed a continuous rehearsal with costumes"
+      ],
+      "gold_level": 1,
+      "language": "en",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "theater_rehearsal",
+      "observation_id": "theater_rehearsal:1:1",
+      "presentation": "record"
+    },
+    {
+      "text": "The actors ran the entire play in ordinary clothing.",
+      "levels": [
+        "performers have not rehearsed together",
+        "cast rehearsed scenes separately without transitions",
+        "cast completed a continuous rehearsal without costumes",
+        "cast completed a continuous rehearsal with costumes"
+      ],
+      "gold_level": 2,
+      "language": "en",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "theater_rehearsal",
+      "observation_id": "theater_rehearsal:2:0",
+      "presentation": "plain"
+    },
+    {
+      "text": "Current observation: The actors ran the entire play in ordinary clothing.",
+      "levels": [
+        "performers have not rehearsed together",
+        "cast rehearsed scenes separately without transitions",
+        "cast completed a continuous rehearsal without costumes",
+        "cast completed a continuous rehearsal with costumes"
+      ],
+      "gold_level": 2,
+      "language": "en",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "theater_rehearsal",
+      "observation_id": "theater_rehearsal:2:0",
+      "presentation": "record"
+    },
+    {
+      "text": "A full run-through took place before the costumes arrived.",
+      "levels": [
+        "performers have not rehearsed together",
+        "cast rehearsed scenes separately without transitions",
+        "cast completed a continuous rehearsal without costumes",
+        "cast completed a continuous rehearsal with costumes"
+      ],
+      "gold_level": 2,
+      "language": "en",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "theater_rehearsal",
+      "observation_id": "theater_rehearsal:2:1",
+      "presentation": "plain"
+    },
+    {
+      "text": "Current observation: A full run-through took place before the costumes arrived.",
+      "levels": [
+        "performers have not rehearsed together",
+        "cast rehearsed scenes separately without transitions",
+        "cast completed a continuous rehearsal without costumes",
+        "cast completed a continuous rehearsal with costumes"
+      ],
+      "gold_level": 2,
+      "language": "en",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "theater_rehearsal",
+      "observation_id": "theater_rehearsal:2:1",
+      "presentation": "record"
+    },
+    {
+      "text": "The company performed the whole play wearing its costumes.",
+      "levels": [
+        "performers have not rehearsed together",
+        "cast rehearsed scenes separately without transitions",
+        "cast completed a continuous rehearsal without costumes",
+        "cast completed a continuous rehearsal with costumes"
+      ],
+      "gold_level": 3,
+      "language": "en",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "theater_rehearsal",
+      "observation_id": "theater_rehearsal:3:0",
+      "presentation": "plain"
+    },
+    {
+      "text": "Current observation: The company performed the whole play wearing its costumes.",
+      "levels": [
+        "performers have not rehearsed together",
+        "cast rehearsed scenes separately without transitions",
+        "cast completed a continuous rehearsal without costumes",
+        "cast completed a continuous rehearsal with costumes"
+      ],
+      "gold_level": 3,
+      "language": "en",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "theater_rehearsal",
+      "observation_id": "theater_rehearsal:3:0",
+      "presentation": "record"
+    },
+    {
+      "text": "The dress rehearsal was completed from beginning to end.",
+      "levels": [
+        "performers have not rehearsed together",
+        "cast rehearsed scenes separately without transitions",
+        "cast completed a continuous rehearsal without costumes",
+        "cast completed a continuous rehearsal with costumes"
+      ],
+      "gold_level": 3,
+      "language": "en",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "theater_rehearsal",
+      "observation_id": "theater_rehearsal:3:1",
+      "presentation": "plain"
+    },
+    {
+      "text": "Current observation: The dress rehearsal was completed from beginning to end.",
+      "levels": [
+        "performers have not rehearsed together",
+        "cast rehearsed scenes separately without transitions",
+        "cast completed a continuous rehearsal without costumes",
+        "cast completed a continuous rehearsal with costumes"
+      ],
+      "gold_level": 3,
+      "language": "en",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "theater_rehearsal",
+      "observation_id": "theater_rehearsal:3:1",
+      "presentation": "record"
+    },
+    {
+      "text": "No measurements have been collected for the site.",
+      "levels": [
+        "area not surveyed",
+        "measurements collected but not plotted",
+        "measurements plotted but not checked",
+        "map plotted and checked against measurements"
+      ],
+      "gold_level": 0,
+      "language": "en",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "map_survey",
+      "observation_id": "map_survey:0:0",
+      "presentation": "plain"
+    },
+    {
+      "text": "Current observation: No measurements have been collected for the site.",
+      "levels": [
+        "area not surveyed",
+        "measurements collected but not plotted",
+        "measurements plotted but not checked",
+        "map plotted and checked against measurements"
+      ],
+      "gold_level": 0,
+      "language": "en",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "map_survey",
+      "observation_id": "map_survey:0:0",
+      "presentation": "record"
+    },
+    {
+      "text": "The survey team has not visited the area.",
+      "levels": [
+        "area not surveyed",
+        "measurements collected but not plotted",
+        "measurements plotted but not checked",
+        "map plotted and checked against measurements"
+      ],
+      "gold_level": 0,
+      "language": "en",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "map_survey",
+      "observation_id": "map_survey:0:1",
+      "presentation": "plain"
+    },
+    {
+      "text": "Current observation: The survey team has not visited the area.",
+      "levels": [
+        "area not surveyed",
+        "measurements collected but not plotted",
+        "measurements plotted but not checked",
+        "map plotted and checked against measurements"
+      ],
+      "gold_level": 0,
+      "language": "en",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "map_survey",
+      "observation_id": "map_survey:0:1",
+      "presentation": "record"
+    },
+    {
+      "text": "The field readings are available and the map is blank.",
+      "levels": [
+        "area not surveyed",
+        "measurements collected but not plotted",
+        "measurements plotted but not checked",
+        "map plotted and checked against measurements"
+      ],
+      "gold_level": 1,
+      "language": "en",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "map_survey",
+      "observation_id": "map_survey:1:0",
+      "presentation": "plain"
+    },
+    {
+      "text": "Current observation: The field readings are available and the map is blank.",
+      "levels": [
+        "area not surveyed",
+        "measurements collected but not plotted",
+        "measurements plotted but not checked",
+        "map plotted and checked against measurements"
+      ],
+      "gold_level": 1,
+      "language": "en",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "map_survey",
+      "observation_id": "map_survey:1:0",
+      "presentation": "record"
+    },
+    {
+      "text": "Survey measurements remain in the notebook.",
+      "levels": [
+        "area not surveyed",
+        "measurements collected but not plotted",
+        "measurements plotted but not checked",
+        "map plotted and checked against measurements"
+      ],
+      "gold_level": 1,
+      "language": "en",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "map_survey",
+      "observation_id": "map_survey:1:1",
+      "presentation": "plain"
+    },
+    {
+      "text": "Current observation: Survey measurements remain in the notebook.",
+      "levels": [
+        "area not surveyed",
+        "measurements collected but not plotted",
+        "measurements plotted but not checked",
+        "map plotted and checked against measurements"
+      ],
+      "gold_level": 1,
+      "language": "en",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "map_survey",
+      "observation_id": "map_survey:1:1",
+      "presentation": "record"
+    },
+    {
+      "text": "A draft map exists without a verification pass.",
+      "levels": [
+        "area not surveyed",
+        "measurements collected but not plotted",
+        "measurements plotted but not checked",
+        "map plotted and checked against measurements"
+      ],
+      "gold_level": 2,
+      "language": "en",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "map_survey",
+      "observation_id": "map_survey:2:0",
+      "presentation": "plain"
+    },
+    {
+      "text": "Current observation: A draft map exists without a verification pass.",
+      "levels": [
+        "area not surveyed",
+        "measurements collected but not plotted",
+        "measurements plotted but not checked",
+        "map plotted and checked against measurements"
+      ],
+      "gold_level": 2,
+      "language": "en",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "map_survey",
+      "observation_id": "map_survey:2:0",
+      "presentation": "record"
+    },
+    {
+      "text": "The survey has been drawn but not reviewed.",
+      "levels": [
+        "area not surveyed",
+        "measurements collected but not plotted",
+        "measurements plotted but not checked",
+        "map plotted and checked against measurements"
+      ],
+      "gold_level": 2,
+      "language": "en",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "map_survey",
+      "observation_id": "map_survey:2:1",
+      "presentation": "plain"
+    },
+    {
+      "text": "Current observation: The survey has been drawn but not reviewed.",
+      "levels": [
+        "area not surveyed",
+        "measurements collected but not plotted",
+        "measurements plotted but not checked",
+        "map plotted and checked against measurements"
+      ],
+      "gold_level": 2,
+      "language": "en",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "map_survey",
+      "observation_id": "map_survey:2:1",
+      "presentation": "record"
+    },
+    {
+      "text": "The completed drawing was verified against field readings.",
+      "levels": [
+        "area not surveyed",
+        "measurements collected but not plotted",
+        "measurements plotted but not checked",
+        "map plotted and checked against measurements"
+      ],
+      "gold_level": 3,
+      "language": "en",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "map_survey",
+      "observation_id": "map_survey:3:0",
+      "presentation": "plain"
+    },
+    {
+      "text": "Current observation: The completed drawing was verified against field readings.",
+      "levels": [
+        "area not surveyed",
+        "measurements collected but not plotted",
+        "measurements plotted but not checked",
+        "map plotted and checked against measurements"
+      ],
+      "gold_level": 3,
+      "language": "en",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "map_survey",
+      "observation_id": "map_survey:3:0",
+      "presentation": "record"
+    },
+    {
+      "text": "The final map matches the recorded survey.",
+      "levels": [
+        "area not surveyed",
+        "measurements collected but not plotted",
+        "measurements plotted but not checked",
+        "map plotted and checked against measurements"
+      ],
+      "gold_level": 3,
+      "language": "en",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "map_survey",
+      "observation_id": "map_survey:3:1",
+      "presentation": "plain"
+    },
+    {
+      "text": "Current observation: The final map matches the recorded survey.",
+      "levels": [
+        "area not surveyed",
+        "measurements collected but not plotted",
+        "measurements plotted but not checked",
+        "map plotted and checked against measurements"
+      ],
+      "gold_level": 3,
+      "language": "en",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "map_survey",
+      "observation_id": "map_survey:3:1",
+      "presentation": "record"
+    },
+    {
+      "text": "Several notes are far from their intended pitches.",
+      "levels": [
+        "instrument unadjusted and pitches substantially incorrect",
+        "instrument partly tuned with remaining incorrect notes",
+        "all notes adjusted but stability not checked",
+        "all notes adjusted and stable after rechecking"
+      ],
+      "gold_level": 0,
+      "language": "en",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "instrument_tuning",
+      "observation_id": "instrument_tuning:0:0",
+      "presentation": "plain"
+    },
+    {
+      "text": "Current observation: Several notes are far from their intended pitches.",
+      "levels": [
+        "instrument unadjusted and pitches substantially incorrect",
+        "instrument partly tuned with remaining incorrect notes",
+        "all notes adjusted but stability not checked",
+        "all notes adjusted and stable after rechecking"
+      ],
+      "gold_level": 0,
+      "language": "en",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "instrument_tuning",
+      "observation_id": "instrument_tuning:0:0",
+      "presentation": "record"
+    },
+    {
+      "text": "The instrument has not been tuned.",
+      "levels": [
+        "instrument unadjusted and pitches substantially incorrect",
+        "instrument partly tuned with remaining incorrect notes",
+        "all notes adjusted but stability not checked",
+        "all notes adjusted and stable after rechecking"
+      ],
+      "gold_level": 0,
+      "language": "en",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "instrument_tuning",
+      "observation_id": "instrument_tuning:0:1",
+      "presentation": "plain"
+    },
+    {
+      "text": "Current observation: The instrument has not been tuned.",
+      "levels": [
+        "instrument unadjusted and pitches substantially incorrect",
+        "instrument partly tuned with remaining incorrect notes",
+        "all notes adjusted but stability not checked",
+        "all notes adjusted and stable after rechecking"
+      ],
+      "gold_level": 0,
+      "language": "en",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "instrument_tuning",
+      "observation_id": "instrument_tuning:0:1",
+      "presentation": "record"
+    },
+    {
+      "text": "Some notes match their targets while others remain off pitch.",
+      "levels": [
+        "instrument unadjusted and pitches substantially incorrect",
+        "instrument partly tuned with remaining incorrect notes",
+        "all notes adjusted but stability not checked",
+        "all notes adjusted and stable after rechecking"
+      ],
+      "gold_level": 1,
+      "language": "en",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "instrument_tuning",
+      "observation_id": "instrument_tuning:1:0",
+      "presentation": "plain"
+    },
+    {
+      "text": "Current observation: Some notes match their targets while others remain off pitch.",
+      "levels": [
+        "instrument unadjusted and pitches substantially incorrect",
+        "instrument partly tuned with remaining incorrect notes",
+        "all notes adjusted but stability not checked",
+        "all notes adjusted and stable after rechecking"
+      ],
+      "gold_level": 1,
+      "language": "en",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "instrument_tuning",
+      "observation_id": "instrument_tuning:1:0",
+      "presentation": "record"
+    },
+    {
+      "text": "The tuning process is incomplete.",
+      "levels": [
+        "instrument unadjusted and pitches substantially incorrect",
+        "instrument partly tuned with remaining incorrect notes",
+        "all notes adjusted but stability not checked",
+        "all notes adjusted and stable after rechecking"
+      ],
+      "gold_level": 1,
+      "language": "en",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "instrument_tuning",
+      "observation_id": "instrument_tuning:1:1",
+      "presentation": "plain"
+    },
+    {
+      "text": "Current observation: The tuning process is incomplete.",
+      "levels": [
+        "instrument unadjusted and pitches substantially incorrect",
+        "instrument partly tuned with remaining incorrect notes",
+        "all notes adjusted but stability not checked",
+        "all notes adjusted and stable after rechecking"
+      ],
+      "gold_level": 1,
+      "language": "en",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "instrument_tuning",
+      "observation_id": "instrument_tuning:1:1",
+      "presentation": "record"
+    },
+    {
+      "text": "Every note now matches its target; a stability test remains.",
+      "levels": [
+        "instrument unadjusted and pitches substantially incorrect",
+        "instrument partly tuned with remaining incorrect notes",
+        "all notes adjusted but stability not checked",
+        "all notes adjusted and stable after rechecking"
+      ],
+      "gold_level": 2,
+      "language": "en",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "instrument_tuning",
+      "observation_id": "instrument_tuning:2:0",
+      "presentation": "plain"
+    },
+    {
+      "text": "Current observation: Every note now matches its target; a stability test remains.",
+      "levels": [
+        "instrument unadjusted and pitches substantially incorrect",
+        "instrument partly tuned with remaining incorrect notes",
+        "all notes adjusted but stability not checked",
+        "all notes adjusted and stable after rechecking"
+      ],
+      "gold_level": 2,
+      "language": "en",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "instrument_tuning",
+      "observation_id": "instrument_tuning:2:0",
+      "presentation": "record"
+    },
+    {
+      "text": "Initial tuning is complete without a follow-up measurement.",
+      "levels": [
+        "instrument unadjusted and pitches substantially incorrect",
+        "instrument partly tuned with remaining incorrect notes",
+        "all notes adjusted but stability not checked",
+        "all notes adjusted and stable after rechecking"
+      ],
+      "gold_level": 2,
+      "language": "en",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "instrument_tuning",
+      "observation_id": "instrument_tuning:2:1",
+      "presentation": "plain"
+    },
+    {
+      "text": "Current observation: Initial tuning is complete without a follow-up measurement.",
+      "levels": [
+        "instrument unadjusted and pitches substantially incorrect",
+        "instrument partly tuned with remaining incorrect notes",
+        "all notes adjusted but stability not checked",
+        "all notes adjusted and stable after rechecking"
+      ],
+      "gold_level": 2,
+      "language": "en",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "instrument_tuning",
+      "observation_id": "instrument_tuning:2:1",
+      "presentation": "record"
+    },
+    {
+      "text": "The second measurement confirms every note stayed in tune.",
+      "levels": [
+        "instrument unadjusted and pitches substantially incorrect",
+        "instrument partly tuned with remaining incorrect notes",
+        "all notes adjusted but stability not checked",
+        "all notes adjusted and stable after rechecking"
+      ],
+      "gold_level": 3,
+      "language": "en",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "instrument_tuning",
+      "observation_id": "instrument_tuning:3:0",
+      "presentation": "plain"
+    },
+    {
+      "text": "Current observation: The second measurement confirms every note stayed in tune.",
+      "levels": [
+        "instrument unadjusted and pitches substantially incorrect",
+        "instrument partly tuned with remaining incorrect notes",
+        "all notes adjusted but stability not checked",
+        "all notes adjusted and stable after rechecking"
+      ],
+      "gold_level": 3,
+      "language": "en",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "instrument_tuning",
+      "observation_id": "instrument_tuning:3:0",
+      "presentation": "record"
+    },
+    {
+      "text": "The instrument passed its post-tuning stability check.",
+      "levels": [
+        "instrument unadjusted and pitches substantially incorrect",
+        "instrument partly tuned with remaining incorrect notes",
+        "all notes adjusted but stability not checked",
+        "all notes adjusted and stable after rechecking"
+      ],
+      "gold_level": 3,
+      "language": "en",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "instrument_tuning",
+      "observation_id": "instrument_tuning:3:1",
+      "presentation": "plain"
+    },
+    {
+      "text": "Current observation: The instrument passed its post-tuning stability check.",
+      "levels": [
+        "instrument unadjusted and pitches substantially incorrect",
+        "instrument partly tuned with remaining incorrect notes",
+        "all notes adjusted but stability not checked",
+        "all notes adjusted and stable after rechecking"
+      ],
+      "gold_level": 3,
+      "language": "en",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "instrument_tuning",
+      "observation_id": "instrument_tuning:3:1",
+      "presentation": "record"
+    },
+    {
+      "text": "O tecido permanece inteiro antes do corte.",
+      "levels": [
+        "tecido ainda não cortado",
+        "tecido cortado sem costuras",
+        "peça costurada sem acabamento das bordas",
+        "peça costurada com acabamento completo"
+      ],
+      "gold_level": 0,
+      "language": "pt",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "costura_peca",
+      "observation_id": "costura_peca:0:0",
+      "presentation": "plain"
+    },
+    {
+      "text": "Observação atual: O tecido permanece inteiro antes do corte.",
+      "levels": [
+        "tecido ainda não cortado",
+        "tecido cortado sem costuras",
+        "peça costurada sem acabamento das bordas",
+        "peça costurada com acabamento completo"
+      ],
+      "gold_level": 0,
+      "language": "pt",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "costura_peca",
+      "observation_id": "costura_peca:0:0",
+      "presentation": "record"
+    },
+    {
+      "text": "As peças do molde ainda não foram recortadas.",
+      "levels": [
+        "tecido ainda não cortado",
+        "tecido cortado sem costuras",
+        "peça costurada sem acabamento das bordas",
+        "peça costurada com acabamento completo"
+      ],
+      "gold_level": 0,
+      "language": "pt",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "costura_peca",
+      "observation_id": "costura_peca:0:1",
+      "presentation": "plain"
+    },
+    {
+      "text": "Observação atual: As peças do molde ainda não foram recortadas.",
+      "levels": [
+        "tecido ainda não cortado",
+        "tecido cortado sem costuras",
+        "peça costurada sem acabamento das bordas",
+        "peça costurada com acabamento completo"
+      ],
+      "gold_level": 0,
+      "language": "pt",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "costura_peca",
+      "observation_id": "costura_peca:0:1",
+      "presentation": "record"
+    },
+    {
+      "text": "Os recortes estão prontos e separados.",
+      "levels": [
+        "tecido ainda não cortado",
+        "tecido cortado sem costuras",
+        "peça costurada sem acabamento das bordas",
+        "peça costurada com acabamento completo"
+      ],
+      "gold_level": 1,
+      "language": "pt",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "costura_peca",
+      "observation_id": "costura_peca:1:0",
+      "presentation": "plain"
+    },
+    {
+      "text": "Observação atual: Os recortes estão prontos e separados.",
+      "levels": [
+        "tecido ainda não cortado",
+        "tecido cortado sem costuras",
+        "peça costurada sem acabamento das bordas",
+        "peça costurada com acabamento completo"
+      ],
+      "gold_level": 1,
+      "language": "pt",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "costura_peca",
+      "observation_id": "costura_peca:1:0",
+      "presentation": "record"
+    },
+    {
+      "text": "Nenhuma parte da roupa foi unida.",
+      "levels": [
+        "tecido ainda não cortado",
+        "tecido cortado sem costuras",
+        "peça costurada sem acabamento das bordas",
+        "peça costurada com acabamento completo"
+      ],
+      "gold_level": 1,
+      "language": "pt",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "costura_peca",
+      "observation_id": "costura_peca:1:1",
+      "presentation": "plain"
+    },
+    {
+      "text": "Observação atual: Nenhuma parte da roupa foi unida.",
+      "levels": [
+        "tecido ainda não cortado",
+        "tecido cortado sem costuras",
+        "peça costurada sem acabamento das bordas",
+        "peça costurada com acabamento completo"
+      ],
+      "gold_level": 1,
+      "language": "pt",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "costura_peca",
+      "observation_id": "costura_peca:1:1",
+      "presentation": "record"
+    },
+    {
+      "text": "As partes estão unidas e as bordas permanecem sem acabamento.",
+      "levels": [
+        "tecido ainda não cortado",
+        "tecido cortado sem costuras",
+        "peça costurada sem acabamento das bordas",
+        "peça costurada com acabamento completo"
+      ],
+      "gold_level": 2,
+      "language": "pt",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "costura_peca",
+      "observation_id": "costura_peca:2:0",
+      "presentation": "plain"
+    },
+    {
+      "text": "Observação atual: As partes estão unidas e as bordas permanecem sem acabamento.",
+      "levels": [
+        "tecido ainda não cortado",
+        "tecido cortado sem costuras",
+        "peça costurada sem acabamento das bordas",
+        "peça costurada com acabamento completo"
+      ],
+      "gold_level": 2,
+      "language": "pt",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "costura_peca",
+      "observation_id": "costura_peca:2:0",
+      "presentation": "record"
+    },
+    {
+      "text": "A roupa está montada, mas faltam as bainhas.",
+      "levels": [
+        "tecido ainda não cortado",
+        "tecido cortado sem costuras",
+        "peça costurada sem acabamento das bordas",
+        "peça costurada com acabamento completo"
+      ],
+      "gold_level": 2,
+      "language": "pt",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "costura_peca",
+      "observation_id": "costura_peca:2:1",
+      "presentation": "plain"
+    },
+    {
+      "text": "Observação atual: A roupa está montada, mas faltam as bainhas.",
+      "levels": [
+        "tecido ainda não cortado",
+        "tecido cortado sem costuras",
+        "peça costurada sem acabamento das bordas",
+        "peça costurada com acabamento completo"
+      ],
+      "gold_level": 2,
+      "language": "pt",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "costura_peca",
+      "observation_id": "costura_peca:2:1",
+      "presentation": "record"
+    },
+    {
+      "text": "A roupa tem todas as costuras e bainhas concluídas.",
+      "levels": [
+        "tecido ainda não cortado",
+        "tecido cortado sem costuras",
+        "peça costurada sem acabamento das bordas",
+        "peça costurada com acabamento completo"
+      ],
+      "gold_level": 3,
+      "language": "pt",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "costura_peca",
+      "observation_id": "costura_peca:3:0",
+      "presentation": "plain"
+    },
+    {
+      "text": "Observação atual: A roupa tem todas as costuras e bainhas concluídas.",
+      "levels": [
+        "tecido ainda não cortado",
+        "tecido cortado sem costuras",
+        "peça costurada sem acabamento das bordas",
+        "peça costurada com acabamento completo"
+      ],
+      "gold_level": 3,
+      "language": "pt",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "costura_peca",
+      "observation_id": "costura_peca:3:0",
+      "presentation": "record"
+    },
+    {
+      "text": "A peça está pronta após a finalização das bordas.",
+      "levels": [
+        "tecido ainda não cortado",
+        "tecido cortado sem costuras",
+        "peça costurada sem acabamento das bordas",
+        "peça costurada com acabamento completo"
+      ],
+      "gold_level": 3,
+      "language": "pt",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "costura_peca",
+      "observation_id": "costura_peca:3:1",
+      "presentation": "plain"
+    },
+    {
+      "text": "Observação atual: A peça está pronta após a finalização das bordas.",
+      "levels": [
+        "tecido ainda não cortado",
+        "tecido cortado sem costuras",
+        "peça costurada sem acabamento das bordas",
+        "peça costurada com acabamento completo"
+      ],
+      "gold_level": 3,
+      "language": "pt",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "costura_peca",
+      "observation_id": "costura_peca:3:1",
+      "presentation": "record"
+    },
+    {
+      "text": "As pedras estão misturadas fora do painel.",
+      "levels": [
+        "fragmentos soltos sem organização",
+        "fragmentos organizados sem montagem",
+        "fragmentos montados sem fixação final",
+        "fragmentos montados e fixados"
+      ],
+      "gold_level": 0,
+      "language": "pt",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "mosaico_restauro",
+      "observation_id": "mosaico_restauro:0:0",
+      "presentation": "plain"
+    },
+    {
+      "text": "Observação atual: As pedras estão misturadas fora do painel.",
+      "levels": [
+        "fragmentos soltos sem organização",
+        "fragmentos organizados sem montagem",
+        "fragmentos montados sem fixação final",
+        "fragmentos montados e fixados"
+      ],
+      "gold_level": 0,
+      "language": "pt",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "mosaico_restauro",
+      "observation_id": "mosaico_restauro:0:0",
+      "presentation": "record"
+    },
+    {
+      "text": "Os fragmentos ainda não foram separados.",
+      "levels": [
+        "fragmentos soltos sem organização",
+        "fragmentos organizados sem montagem",
+        "fragmentos montados sem fixação final",
+        "fragmentos montados e fixados"
+      ],
+      "gold_level": 0,
+      "language": "pt",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "mosaico_restauro",
+      "observation_id": "mosaico_restauro:0:1",
+      "presentation": "plain"
+    },
+    {
+      "text": "Observação atual: Os fragmentos ainda não foram separados.",
+      "levels": [
+        "fragmentos soltos sem organização",
+        "fragmentos organizados sem montagem",
+        "fragmentos montados sem fixação final",
+        "fragmentos montados e fixados"
+      ],
+      "gold_level": 0,
+      "language": "pt",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "mosaico_restauro",
+      "observation_id": "mosaico_restauro:0:1",
+      "presentation": "record"
+    },
+    {
+      "text": "As peças foram separadas por posição e ainda estão fora do painel.",
+      "levels": [
+        "fragmentos soltos sem organização",
+        "fragmentos organizados sem montagem",
+        "fragmentos montados sem fixação final",
+        "fragmentos montados e fixados"
+      ],
+      "gold_level": 1,
+      "language": "pt",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "mosaico_restauro",
+      "observation_id": "mosaico_restauro:1:0",
+      "presentation": "plain"
+    },
+    {
+      "text": "Observação atual: As peças foram separadas por posição e ainda estão fora do painel.",
+      "levels": [
+        "fragmentos soltos sem organização",
+        "fragmentos organizados sem montagem",
+        "fragmentos montados sem fixação final",
+        "fragmentos montados e fixados"
+      ],
+      "gold_level": 1,
+      "language": "pt",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "mosaico_restauro",
+      "observation_id": "mosaico_restauro:1:0",
+      "presentation": "record"
+    },
+    {
+      "text": "O desenho está planejado, mas as pedras não foram colocadas.",
+      "levels": [
+        "fragmentos soltos sem organização",
+        "fragmentos organizados sem montagem",
+        "fragmentos montados sem fixação final",
+        "fragmentos montados e fixados"
+      ],
+      "gold_level": 1,
+      "language": "pt",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "mosaico_restauro",
+      "observation_id": "mosaico_restauro:1:1",
+      "presentation": "plain"
+    },
+    {
+      "text": "Observação atual: O desenho está planejado, mas as pedras não foram colocadas.",
+      "levels": [
+        "fragmentos soltos sem organização",
+        "fragmentos organizados sem montagem",
+        "fragmentos montados sem fixação final",
+        "fragmentos montados e fixados"
+      ],
+      "gold_level": 1,
+      "language": "pt",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "mosaico_restauro",
+      "observation_id": "mosaico_restauro:1:1",
+      "presentation": "record"
+    },
+    {
+      "text": "As pedras ocupam seus lugares, porém ainda estão soltas.",
+      "levels": [
+        "fragmentos soltos sem organização",
+        "fragmentos organizados sem montagem",
+        "fragmentos montados sem fixação final",
+        "fragmentos montados e fixados"
+      ],
+      "gold_level": 2,
+      "language": "pt",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "mosaico_restauro",
+      "observation_id": "mosaico_restauro:2:0",
+      "presentation": "plain"
+    },
+    {
+      "text": "Observação atual: As pedras ocupam seus lugares, porém ainda estão soltas.",
+      "levels": [
+        "fragmentos soltos sem organização",
+        "fragmentos organizados sem montagem",
+        "fragmentos montados sem fixação final",
+        "fragmentos montados e fixados"
+      ],
+      "gold_level": 2,
+      "language": "pt",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "mosaico_restauro",
+      "observation_id": "mosaico_restauro:2:0",
+      "presentation": "record"
+    },
+    {
+      "text": "O mosaico foi recomposto antes da aplicação da fixação.",
+      "levels": [
+        "fragmentos soltos sem organização",
+        "fragmentos organizados sem montagem",
+        "fragmentos montados sem fixação final",
+        "fragmentos montados e fixados"
+      ],
+      "gold_level": 2,
+      "language": "pt",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "mosaico_restauro",
+      "observation_id": "mosaico_restauro:2:1",
+      "presentation": "plain"
+    },
+    {
+      "text": "Observação atual: O mosaico foi recomposto antes da aplicação da fixação.",
+      "levels": [
+        "fragmentos soltos sem organização",
+        "fragmentos organizados sem montagem",
+        "fragmentos montados sem fixação final",
+        "fragmentos montados e fixados"
+      ],
+      "gold_level": 2,
+      "language": "pt",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "mosaico_restauro",
+      "observation_id": "mosaico_restauro:2:1",
+      "presentation": "record"
+    },
+    {
+      "text": "Todas as pedras estão na posição e presas ao suporte.",
+      "levels": [
+        "fragmentos soltos sem organização",
+        "fragmentos organizados sem montagem",
+        "fragmentos montados sem fixação final",
+        "fragmentos montados e fixados"
+      ],
+      "gold_level": 3,
+      "language": "pt",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "mosaico_restauro",
+      "observation_id": "mosaico_restauro:3:0",
+      "presentation": "plain"
+    },
+    {
+      "text": "Observação atual: Todas as pedras estão na posição e presas ao suporte.",
+      "levels": [
+        "fragmentos soltos sem organização",
+        "fragmentos organizados sem montagem",
+        "fragmentos montados sem fixação final",
+        "fragmentos montados e fixados"
+      ],
+      "gold_level": 3,
+      "language": "pt",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "mosaico_restauro",
+      "observation_id": "mosaico_restauro:3:0",
+      "presentation": "record"
+    },
+    {
+      "text": "A recomposição está completa com as peças firmemente fixadas.",
+      "levels": [
+        "fragmentos soltos sem organização",
+        "fragmentos organizados sem montagem",
+        "fragmentos montados sem fixação final",
+        "fragmentos montados e fixados"
+      ],
+      "gold_level": 3,
+      "language": "pt",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "mosaico_restauro",
+      "observation_id": "mosaico_restauro:3:1",
+      "presentation": "plain"
+    },
+    {
+      "text": "Observação atual: A recomposição está completa com as peças firmemente fixadas.",
+      "levels": [
+        "fragmentos soltos sem organização",
+        "fragmentos organizados sem montagem",
+        "fragmentos montados sem fixação final",
+        "fragmentos montados e fixados"
+      ],
+      "gold_level": 3,
+      "language": "pt",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "mosaico_restauro",
+      "observation_id": "mosaico_restauro:3:1",
+      "presentation": "record"
+    },
+    {
+      "text": "O telescópio permanece desmontado no depósito.",
+      "levels": [
+        "equipamento ainda guardado",
+        "equipamento montado sem alinhamento",
+        "equipamento alinhado sem teste de observação",
+        "equipamento alinhado e testado com imagem nítida"
+      ],
+      "gold_level": 0,
+      "language": "pt",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "observatorio_preparo",
+      "observation_id": "observatorio_preparo:0:0",
+      "presentation": "plain"
+    },
+    {
+      "text": "Observação atual: O telescópio permanece desmontado no depósito.",
+      "levels": [
+        "equipamento ainda guardado",
+        "equipamento montado sem alinhamento",
+        "equipamento alinhado sem teste de observação",
+        "equipamento alinhado e testado com imagem nítida"
+      ],
+      "gold_level": 0,
+      "language": "pt",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "observatorio_preparo",
+      "observation_id": "observatorio_preparo:0:0",
+      "presentation": "record"
+    },
+    {
+      "text": "O equipamento não foi preparado para uso.",
+      "levels": [
+        "equipamento ainda guardado",
+        "equipamento montado sem alinhamento",
+        "equipamento alinhado sem teste de observação",
+        "equipamento alinhado e testado com imagem nítida"
+      ],
+      "gold_level": 0,
+      "language": "pt",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "observatorio_preparo",
+      "observation_id": "observatorio_preparo:0:1",
+      "presentation": "plain"
+    },
+    {
+      "text": "Observação atual: O equipamento não foi preparado para uso.",
+      "levels": [
+        "equipamento ainda guardado",
+        "equipamento montado sem alinhamento",
+        "equipamento alinhado sem teste de observação",
+        "equipamento alinhado e testado com imagem nítida"
+      ],
+      "gold_level": 0,
+      "language": "pt",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "observatorio_preparo",
+      "observation_id": "observatorio_preparo:0:1",
+      "presentation": "record"
+    },
+    {
+      "text": "O telescópio está no suporte, mas ainda não foi alinhado.",
+      "levels": [
+        "equipamento ainda guardado",
+        "equipamento montado sem alinhamento",
+        "equipamento alinhado sem teste de observação",
+        "equipamento alinhado e testado com imagem nítida"
+      ],
+      "gold_level": 1,
+      "language": "pt",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "observatorio_preparo",
+      "observation_id": "observatorio_preparo:1:0",
+      "presentation": "plain"
+    },
+    {
+      "text": "Observação atual: O telescópio está no suporte, mas ainda não foi alinhado.",
+      "levels": [
+        "equipamento ainda guardado",
+        "equipamento montado sem alinhamento",
+        "equipamento alinhado sem teste de observação",
+        "equipamento alinhado e testado com imagem nítida"
+      ],
+      "gold_level": 1,
+      "language": "pt",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "observatorio_preparo",
+      "observation_id": "observatorio_preparo:1:0",
+      "presentation": "record"
+    },
+    {
+      "text": "A montagem terminou antes da regulagem óptica.",
+      "levels": [
+        "equipamento ainda guardado",
+        "equipamento montado sem alinhamento",
+        "equipamento alinhado sem teste de observação",
+        "equipamento alinhado e testado com imagem nítida"
+      ],
+      "gold_level": 1,
+      "language": "pt",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "observatorio_preparo",
+      "observation_id": "observatorio_preparo:1:1",
+      "presentation": "plain"
+    },
+    {
+      "text": "Observação atual: A montagem terminou antes da regulagem óptica.",
+      "levels": [
+        "equipamento ainda guardado",
+        "equipamento montado sem alinhamento",
+        "equipamento alinhado sem teste de observação",
+        "equipamento alinhado e testado com imagem nítida"
+      ],
+      "gold_level": 1,
+      "language": "pt",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "observatorio_preparo",
+      "observation_id": "observatorio_preparo:1:1",
+      "presentation": "record"
+    },
+    {
+      "text": "O alinhamento foi concluído e falta verificar a imagem.",
+      "levels": [
+        "equipamento ainda guardado",
+        "equipamento montado sem alinhamento",
+        "equipamento alinhado sem teste de observação",
+        "equipamento alinhado e testado com imagem nítida"
+      ],
+      "gold_level": 2,
+      "language": "pt",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "observatorio_preparo",
+      "observation_id": "observatorio_preparo:2:0",
+      "presentation": "plain"
+    },
+    {
+      "text": "Observação atual: O alinhamento foi concluído e falta verificar a imagem.",
+      "levels": [
+        "equipamento ainda guardado",
+        "equipamento montado sem alinhamento",
+        "equipamento alinhado sem teste de observação",
+        "equipamento alinhado e testado com imagem nítida"
+      ],
+      "gold_level": 2,
+      "language": "pt",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "observatorio_preparo",
+      "observation_id": "observatorio_preparo:2:0",
+      "presentation": "record"
+    },
+    {
+      "text": "O instrumento foi regulado, mas ainda não observou um alvo.",
+      "levels": [
+        "equipamento ainda guardado",
+        "equipamento montado sem alinhamento",
+        "equipamento alinhado sem teste de observação",
+        "equipamento alinhado e testado com imagem nítida"
+      ],
+      "gold_level": 2,
+      "language": "pt",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "observatorio_preparo",
+      "observation_id": "observatorio_preparo:2:1",
+      "presentation": "plain"
+    },
+    {
+      "text": "Observação atual: O instrumento foi regulado, mas ainda não observou um alvo.",
+      "levels": [
+        "equipamento ainda guardado",
+        "equipamento montado sem alinhamento",
+        "equipamento alinhado sem teste de observação",
+        "equipamento alinhado e testado com imagem nítida"
+      ],
+      "gold_level": 2,
+      "language": "pt",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "observatorio_preparo",
+      "observation_id": "observatorio_preparo:2:1",
+      "presentation": "record"
+    },
+    {
+      "text": "O teste confirmou uma imagem clara após o alinhamento.",
+      "levels": [
+        "equipamento ainda guardado",
+        "equipamento montado sem alinhamento",
+        "equipamento alinhado sem teste de observação",
+        "equipamento alinhado e testado com imagem nítida"
+      ],
+      "gold_level": 3,
+      "language": "pt",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "observatorio_preparo",
+      "observation_id": "observatorio_preparo:3:0",
+      "presentation": "plain"
+    },
+    {
+      "text": "Observação atual: O teste confirmou uma imagem clara após o alinhamento.",
+      "levels": [
+        "equipamento ainda guardado",
+        "equipamento montado sem alinhamento",
+        "equipamento alinhado sem teste de observação",
+        "equipamento alinhado e testado com imagem nítida"
+      ],
+      "gold_level": 3,
+      "language": "pt",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "observatorio_preparo",
+      "observation_id": "observatorio_preparo:3:0",
+      "presentation": "record"
+    },
+    {
+      "text": "A observação de verificação demonstrou foco adequado.",
+      "levels": [
+        "equipamento ainda guardado",
+        "equipamento montado sem alinhamento",
+        "equipamento alinhado sem teste de observação",
+        "equipamento alinhado e testado com imagem nítida"
+      ],
+      "gold_level": 3,
+      "language": "pt",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "observatorio_preparo",
+      "observation_id": "observatorio_preparo:3:1",
+      "presentation": "plain"
+    },
+    {
+      "text": "Observação atual: A observação de verificação demonstrou foco adequado.",
+      "levels": [
+        "equipamento ainda guardado",
+        "equipamento montado sem alinhamento",
+        "equipamento alinhado sem teste de observação",
+        "equipamento alinhado e testado com imagem nítida"
+      ],
+      "gold_level": 3,
+      "language": "pt",
+      "source": "c30_authored_synthetic_ordinal",
+      "family": "observatorio_preparo",
+      "observation_id": "observatorio_preparo:3:1",
+      "presentation": "record"
+    }
+  ],
+  "train_sha256": "880e5473c28d95403f90e0af0491422c9287030a32cfd88d46372c94697b4f95",
+  "holdout_sha256": "e7e4e900c4ea7773333aab30427968ffb4c6064aaf5c1b8198a247da5721ee2a",
+  "limitations": [
+    "Authored controlled synthetic ordinal supervision, not independent human review.",
+    "Two observations per level and two presentations; presentation variants are correlated.",
+    "All authored rubrics have four levels; natural ordinal transfer still requires varied rubric lengths and independent domains.",
+    "No registered Decisions cases or gold labels were used to create this curriculum."
+  ]
+}

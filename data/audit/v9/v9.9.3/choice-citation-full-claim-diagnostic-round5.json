@@ -1,0 +1,386 @@
+{
+  "research_only": true,
+  "formal_qualification": false,
+  "candidate_sha256": "5dd2ca84c7b233aa6578b025c9259869f7e79391ce3236106a07fc9e56e261c8",
+  "cases": [
+    {
+      "id": "choice_refund_rule_not_triggered",
+      "gold": "explain_charge",
+      "citation_comparison": {
+        "description": "The ledger shows duplicate settlement for one merchant reference",
+        "projection": "duplicate ledger merchant one reference settlement shows",
+        "records": [
+          {
+            "evidence_id": "ev_policy",
+            "full_coverage": 0.0,
+            "full_polarity": "contextual",
+            "projected_coverage": 0.8571428571428571,
+            "projected_polarity": "supporting",
+            "relevance": 0.65
+          },
+          {
+            "evidence_id": "ev_ledger",
+            "full_coverage": 0.0,
+            "full_polarity": "contextual",
+            "projected_coverage": 0.0,
+            "projected_polarity": "contextual",
+            "relevance": 0.325
+          },
+          {
+            "evidence_id": "ev_transcript",
+            "full_coverage": 0.0,
+            "full_polarity": "contextual",
+            "projected_coverage": 0.0,
+            "projected_polarity": "contextual",
+            "relevance": 0.325
+          }
+        ],
+        "selected_label": "duplicate_refund"
+      }
+    },
+    {
+      "id": "choice_refund_rule_triggered",
+      "gold": "duplicate_refund",
+      "citation_comparison": {
+        "description": "The ledger shows duplicate settlement for one merchant reference",
+        "projection": "duplicate ledger merchant one reference settlement shows",
+        "records": [
+          {
+            "evidence_id": "ev_policy",
+            "full_coverage": 0.0,
+            "full_polarity": "contextual",
+            "projected_coverage": 0.8571428571428571,
+            "projected_polarity": "supporting",
+            "relevance": 0.65
+          },
+          {
+            "evidence_id": "ev_transcript",
+            "full_coverage": 0.0,
+            "full_polarity": "contextual",
+            "projected_coverage": 0.0,
+            "projected_polarity": "contextual",
+            "relevance": 0.325
+          },
+          {
+            "evidence_id": "ev_ledger",
+            "full_coverage": 0.0,
+            "full_polarity": "contextual",
+            "projected_coverage": 0.0,
+            "projected_polarity": "contextual",
+            "relevance": 0.24375000000000002
+          }
+        ],
+        "selected_label": "duplicate_refund"
+      }
+    },
+    {
+      "id": "choice_refund_cancellation",
+      "gold": "cancel_transfer",
+      "citation_comparison": {
+        "description": "The ledger shows duplicate settlement for one merchant reference",
+        "projection": "duplicate ledger merchant one reference settlement shows",
+        "records": [
+          {
+            "evidence_id": "ev_policy",
+            "full_coverage": 0.0,
+            "full_polarity": "contextual",
+            "projected_coverage": 0.8571428571428571,
+            "projected_polarity": "supporting",
+            "relevance": 0.65
+          },
+          {
+            "evidence_id": "ev_ledger",
+            "full_coverage": 0.0,
+            "full_polarity": "contextual",
+            "projected_coverage": 0.0,
+            "projected_polarity": "contextual",
+            "relevance": 0.325
+          },
+          {
+            "evidence_id": "ev_transcript",
+            "full_coverage": 0.0,
+            "full_polarity": "contextual",
+            "projected_coverage": 0.0,
+            "projected_polarity": "contextual",
+            "relevance": 0.24375000000000002
+          }
+        ],
+        "selected_label": "duplicate_refund"
+      }
+    },
+    {
+      "id": "choice_contract_terms_consistent",
+      "gold": "standard_renewal",
+      "citation_comparison": {
+        "description": "Conflicting renewal clauses across exhibits",
+        "projection": "clauses conflicting exhibits",
+        "records": [
+          {
+            "evidence_id": "ev_policy",
+            "full_coverage": 0.0,
+            "full_polarity": "contextual",
+            "projected_coverage": 1.0,
+            "projected_polarity": "supporting",
+            "relevance": 0.40625
+          },
+          {
+            "evidence_id": "ev_addendum",
+            "full_coverage": 0.0,
+            "full_polarity": "contextual",
+            "projected_coverage": 0.0,
+            "projected_polarity": "contextual",
+            "relevance": 0.24375000000000002
+          },
+          {
+            "evidence_id": "ev_msa",
+            "full_coverage": 0.0,
+            "full_polarity": "contextual",
+            "projected_coverage": 0.0,
+            "projected_polarity": "contextual",
+            "relevance": 0.24375000000000002
+          }
+        ],
+        "selected_label": "legal_reconciliation"
+      }
+    },
+    {
+      "id": "choice_contract_terms_conflict",
+      "gold": "legal_reconciliation",
+      "citation_comparison": {
+        "description": "Conflicting renewal clauses across exhibits",
+        "projection": "clauses conflicting exhibits",
+        "records": [
+          {
+            "evidence_id": "ev_policy",
+            "full_coverage": 0.0,
+            "full_polarity": "contextual",
+            "projected_coverage": 1.0,
+            "projected_polarity": "supporting",
+            "relevance": 0.40625
+          },
+          {
+            "evidence_id": "ev_addendum",
+            "full_coverage": 0.0,
+            "full_polarity": "contextual",
+            "projected_coverage": 0.0,
+            "projected_polarity": "contextual",
+            "relevance": 0.24375000000000002
+          },
+          {
+            "evidence_id": "ev_msa",
+            "full_coverage": 0.0,
+            "full_polarity": "contextual",
+            "projected_coverage": 0.0,
+            "projected_polarity": "contextual",
+            "relevance": 0.24375000000000002
+          }
+        ],
+        "selected_label": "legal_reconciliation"
+      }
+    },
+    {
+      "id": "choice_vendor_no_sanctions_match",
+      "gold": "approve_vendor",
+      "citation_comparison": {
+        "description": "Missing or expired certification requiring manual review",
+        "projection": "certification expired manual missing requiring review",
+        "records": [
+          {
+            "evidence_id": "ev_policy",
+            "full_coverage": 0.0,
+            "full_polarity": "contextual",
+            "projected_coverage": 0.8333333333333334,
+            "projected_polarity": "supporting",
+            "relevance": 0.65
+          },
+          {
+            "evidence_id": "ev_screening",
+            "full_coverage": 0.0,
+            "full_polarity": "contextual",
+            "projected_coverage": 0.0,
+            "projected_polarity": "contextual",
+            "relevance": 0.325
+          },
+          {
+            "evidence_id": "ev_attestation",
+            "full_coverage": 0.0,
+            "full_polarity": "contextual",
+            "projected_coverage": 0.0,
+            "projected_polarity": "contextual",
+            "relevance": 0.24375000000000002
+          },
+          {
+            "evidence_id": "ev_dpa",
+            "full_coverage": 0.0,
+            "full_polarity": "contextual",
+            "projected_coverage": 0.0,
+            "projected_polarity": "contextual",
+            "relevance": 0.24375000000000002
+          }
+        ],
+        "selected_label": "manual_security_review"
+      }
+    },
+    {
+      "id": "choice_vendor_sanctions_match",
+      "gold": "reject_vendor",
+      "citation_comparison": {
+        "description": "Confirmed sanctions screening match",
+        "projection": "confirmed screening",
+        "records": [
+          {
+            "evidence_id": "ev_policy",
+            "full_coverage": 0.0,
+            "full_polarity": "contextual",
+            "projected_coverage": 0.0,
+            "projected_polarity": "contextual",
+            "relevance": 0.65
+          },
+          {
+            "evidence_id": "ev_screening",
+            "full_coverage": 1.0,
+            "full_polarity": "supporting",
+            "projected_coverage": 1.0,
+            "projected_polarity": "supporting",
+            "relevance": 0.40625
+          },
+          {
+            "evidence_id": "ev_attestation",
+            "full_coverage": 0.0,
+            "full_polarity": "contextual",
+            "projected_coverage": 0.0,
+            "projected_polarity": "contextual",
+            "relevance": 0.24375000000000002
+          },
+          {
+            "evidence_id": "ev_dpa",
+            "full_coverage": 0.0,
+            "full_polarity": "contextual",
+            "projected_coverage": 0.0,
+            "projected_polarity": "contextual",
+            "relevance": 0.24375000000000002
+          }
+        ],
+        "selected_label": "reject_vendor"
+      }
+    },
+    {
+      "id": "choice_vendor_expired_certification",
+      "gold": "manual_security_review",
+      "citation_comparison": {
+        "description": "Missing or expired certification requiring manual review",
+        "projection": "certification expired manual missing requiring review",
+        "records": [
+          {
+            "evidence_id": "ev_policy",
+            "full_coverage": 0.0,
+            "full_polarity": "contextual",
+            "projected_coverage": 0.8333333333333334,
+            "projected_polarity": "supporting",
+            "relevance": 0.65
+          },
+          {
+            "evidence_id": "ev_attestation",
+            "full_coverage": 0.0,
+            "full_polarity": "contextual",
+            "projected_coverage": 0.0,
+            "projected_polarity": "contextual",
+            "relevance": 0.40625
+          },
+          {
+            "evidence_id": "ev_screening",
+            "full_coverage": 0.0,
+            "full_polarity": "contextual",
+            "projected_coverage": 0.0,
+            "projected_polarity": "contextual",
+            "relevance": 0.325
+          },
+          {
+            "evidence_id": "ev_dpa",
+            "full_coverage": 0.0,
+            "full_polarity": "contextual",
+            "projected_coverage": 0.0,
+            "projected_polarity": "contextual",
+            "relevance": 0.24375000000000002
+          }
+        ],
+        "selected_label": "manual_security_review"
+      }
+    },
+    {
+      "id": "choice_pix_habitual_and_recurring",
+      "gold": "liberacao_padrao",
+      "citation_comparison": null
+    },
+    {
+      "id": "choice_pix_incompatible_device",
+      "gold": "triagem_fraude",
+      "citation_comparison": {
+        "description": "Acesso de dispositivo incompatível com o histórico do cliente",
+        "projection": "acesso cliente com historico incompativel",
+        "records": [
+          {
+            "evidence_id": "ev_policy",
+            "full_coverage": 0.0,
+            "full_polarity": "contextual",
+            "projected_coverage": 1.0,
+            "projected_polarity": "supporting",
+            "relevance": 0.65
+          },
+          {
+            "evidence_id": "ev_device",
+            "full_coverage": 1.0,
+            "full_polarity": "contradicting",
+            "projected_coverage": 1.0,
+            "projected_polarity": "contradicting",
+            "relevance": 0.56875
+          },
+          {
+            "evidence_id": "ev_beneficiary",
+            "full_coverage": 0.0,
+            "full_polarity": "contextual",
+            "projected_coverage": 0.0,
+            "projected_polarity": "contextual",
+            "relevance": 0.24375000000000002
+          }
+        ],
+        "selected_label": "triagem_fraude"
+      }
+    },
+    {
+      "id": "choice_pix_new_beneficiary_only",
+      "gold": "revisao_manual",
+      "citation_comparison": {
+        "description": "Acesso de dispositivo incompatível com o histórico do cliente",
+        "projection": "acesso cliente com historico incompativel",
+        "records": [
+          {
+            "evidence_id": "ev_policy",
+            "full_coverage": 0.0,
+            "full_polarity": "contextual",
+            "projected_coverage": 1.0,
+            "projected_polarity": "supporting",
+            "relevance": 0.65
+          },
+          {
+            "evidence_id": "ev_device",
+            "full_coverage": 0.0,
+            "full_polarity": "contextual",
+            "projected_coverage": 0.0,
+            "projected_polarity": "contextual",
+            "relevance": 0.48750000000000004
+          },
+          {
+            "evidence_id": "ev_beneficiary",
+            "full_coverage": 0.0,
+            "full_polarity": "contextual",
+            "projected_coverage": 0.0,
+            "projected_polarity": "contextual",
+            "relevance": 0.24375000000000002
+          }
+        ],
+        "selected_label": "triagem_fraude"
+      }
+    }
+  ]
+}

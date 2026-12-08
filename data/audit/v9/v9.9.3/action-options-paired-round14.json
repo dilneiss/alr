@@ -1,0 +1,1572 @@
+{
+  "development_only": true,
+  "formal_qualification": false,
+  "independent_review": false,
+  "inventory": [
+    {
+      "id": "action_frame_direct",
+      "request": {
+        "profile": "balanced",
+        "reference_time": "2026-12-02T00:00:00Z",
+        "evidence": [
+          {
+            "id": "record",
+            "excerpt": "The curator sent the painting to Nora."
+          }
+        ],
+        "questions": {
+          "noul": {
+            "type": "noul",
+            "proposition": "The curator sent the painting to Nora"
+          },
+          "choice": {
+            "type": "choice",
+            "criteria": {
+              "slot_9": "The curator did not send the painting to Nora",
+              "slot_8": "The curator sent the painting to Nora"
+            }
+          },
+          "score": {
+            "type": "score",
+            "criteria": {
+              "min": 0,
+              "max": 1,
+              "levels": [
+                "The curator did not send the painting to Nora",
+                "The curator sent the painting to Nora"
+              ]
+            }
+          }
+        }
+      },
+      "gold": {
+        "noul": "TRUE",
+        "choice": "slot_8",
+        "score": 1
+      }
+    },
+    {
+      "id": "action_frame_denial",
+      "request": {
+        "profile": "balanced",
+        "reference_time": "2026-12-02T00:00:00Z",
+        "evidence": [
+          {
+            "id": "record",
+            "excerpt": "The curator did not send the painting to Nora."
+          }
+        ],
+        "questions": {
+          "noul": {
+            "type": "noul",
+            "proposition": "The curator sent the painting to Nora"
+          },
+          "choice": {
+            "type": "choice",
+            "criteria": {
+              "slot_9": "The curator did not send the painting to Nora",
+              "slot_8": "The curator sent the painting to Nora"
+            }
+          },
+          "score": {
+            "type": "score",
+            "criteria": {
+              "min": 0,
+              "max": 1,
+              "levels": [
+                "The curator did not send the painting to Nora",
+                "The curator sent the painting to Nora"
+              ]
+            }
+          }
+        }
+      },
+      "gold": {
+        "noul": "FALSE",
+        "choice": "slot_9",
+        "score": 0
+      }
+    },
+    {
+      "id": "action_frame_passive",
+      "request": {
+        "profile": "balanced",
+        "reference_time": "2026-12-02T00:00:00Z",
+        "evidence": [
+          {
+            "id": "record",
+            "excerpt": "The painting was sent to Nora by the curator."
+          }
+        ],
+        "questions": {
+          "noul": {
+            "type": "noul",
+            "proposition": "The curator sent the painting to Nora"
+          },
+          "choice": {
+            "type": "choice",
+            "criteria": {
+              "slot_9": "The curator did not send the painting to Nora",
+              "slot_8": "The curator sent the painting to Nora"
+            }
+          },
+          "score": {
+            "type": "score",
+            "criteria": {
+              "min": 0,
+              "max": 1,
+              "levels": [
+                "The curator did not send the painting to Nora",
+                "The curator sent the painting to Nora"
+              ]
+            }
+          }
+        }
+      },
+      "gold": {
+        "noul": "TRUE",
+        "choice": "slot_8",
+        "score": 1
+      }
+    },
+    {
+      "id": "action_frame_passive_denial",
+      "request": {
+        "profile": "balanced",
+        "reference_time": "2026-12-02T00:00:00Z",
+        "evidence": [
+          {
+            "id": "record",
+            "excerpt": "The painting was not sent to Nora by the curator."
+          }
+        ],
+        "questions": {
+          "noul": {
+            "type": "noul",
+            "proposition": "The curator sent the painting to Nora"
+          },
+          "choice": {
+            "type": "choice",
+            "criteria": {
+              "slot_9": "The curator did not send the painting to Nora",
+              "slot_8": "The curator sent the painting to Nora"
+            }
+          },
+          "score": {
+            "type": "score",
+            "criteria": {
+              "min": 0,
+              "max": 1,
+              "levels": [
+                "The curator did not send the painting to Nora",
+                "The curator sent the painting to Nora"
+              ]
+            }
+          }
+        }
+      },
+      "gold": {
+        "noul": "FALSE",
+        "choice": "slot_9",
+        "score": 0
+      }
+    },
+    {
+      "id": "action_frame_foreign_actor",
+      "request": {
+        "profile": "balanced",
+        "reference_time": "2026-12-02T00:00:00Z",
+        "evidence": [
+          {
+            "id": "record",
+            "excerpt": "The painting was sent to Nora by the assistant."
+          }
+        ],
+        "questions": {
+          "noul": {
+            "type": "noul",
+            "proposition": "The curator sent the painting to Nora"
+          },
+          "choice": {
+            "type": "choice",
+            "criteria": {
+              "slot_9": "The curator did not send the painting to Nora",
+              "slot_8": "The curator sent the painting to Nora"
+            }
+          },
+          "score": {
+            "type": "score",
+            "criteria": {
+              "min": 0,
+              "max": 1,
+              "levels": [
+                "The curator did not send the painting to Nora",
+                "The curator sent the painting to Nora"
+              ]
+            }
+          }
+        }
+      },
+      "gold": {
+        "noul": "UNKNOWN",
+        "choice": null,
+        "score": null
+      }
+    },
+    {
+      "id": "action_frame_foreign_recipient",
+      "request": {
+        "profile": "balanced",
+        "reference_time": "2026-12-02T00:00:00Z",
+        "evidence": [
+          {
+            "id": "record",
+            "excerpt": "The painting was sent to Lisa by the curator."
+          }
+        ],
+        "questions": {
+          "noul": {
+            "type": "noul",
+            "proposition": "The curator sent the painting to Nora"
+          },
+          "choice": {
+            "type": "choice",
+            "criteria": {
+              "slot_9": "The curator did not send the painting to Nora",
+              "slot_8": "The curator sent the painting to Nora"
+            }
+          },
+          "score": {
+            "type": "score",
+            "criteria": {
+              "min": 0,
+              "max": 1,
+              "levels": [
+                "The curator did not send the painting to Nora",
+                "The curator sent the painting to Nora"
+              ]
+            }
+          }
+        }
+      },
+      "gold": {
+        "noul": "UNKNOWN",
+        "choice": null,
+        "score": null
+      }
+    },
+    {
+      "id": "action_frame_question",
+      "request": {
+        "profile": "balanced",
+        "reference_time": "2026-12-02T00:00:00Z",
+        "evidence": [
+          {
+            "id": "record",
+            "excerpt": "The assistant asked whether the curator sent the painting to Nora."
+          }
+        ],
+        "questions": {
+          "noul": {
+            "type": "noul",
+            "proposition": "The curator sent the painting to Nora"
+          },
+          "choice": {
+            "type": "choice",
+            "criteria": {
+              "slot_9": "The curator did not send the painting to Nora",
+              "slot_8": "The curator sent the painting to Nora"
+            }
+          },
+          "score": {
+            "type": "score",
+            "criteria": {
+              "min": 0,
+              "max": 1,
+              "levels": [
+                "The curator did not send the painting to Nora",
+                "The curator sent the painting to Nora"
+              ]
+            }
+          }
+        }
+      },
+      "gold": {
+        "noul": "UNKNOWN",
+        "choice": null,
+        "score": null
+      }
+    },
+    {
+      "id": "action_frame_conditional",
+      "request": {
+        "profile": "balanced",
+        "reference_time": "2026-12-02T00:00:00Z",
+        "evidence": [
+          {
+            "id": "record",
+            "excerpt": "If the curator sent the painting to Nora, an inventory update is required."
+          }
+        ],
+        "questions": {
+          "noul": {
+            "type": "noul",
+            "proposition": "The curator sent the painting to Nora"
+          },
+          "choice": {
+            "type": "choice",
+            "criteria": {
+              "slot_9": "The curator did not send the painting to Nora",
+              "slot_8": "The curator sent the painting to Nora"
+            }
+          },
+          "score": {
+            "type": "score",
+            "criteria": {
+              "min": 0,
+              "max": 1,
+              "levels": [
+                "The curator did not send the painting to Nora",
+                "The curator sent the painting to Nora"
+              ]
+            }
+          }
+        }
+      },
+      "gold": {
+        "noul": "UNKNOWN",
+        "choice": null,
+        "score": null
+      }
+    }
+  ],
+  "before": {
+    "binary_sha256": "c63df9b8ca2da6429cd847ab9163d6c469498d45f050f893748c2cfd30c37231",
+    "candidate_sha256": "5dd2ca84c7b233aa6578b025c9259869f7e79391ce3236106a07fc9e56e261c8",
+    "summary": {
+      "questions": 24,
+      "correct": 11,
+      "correct_by_primitive": {
+        "noul": 8,
+        "choice": 3
+      },
+      "citations": 20,
+      "exact_grounded": 20,
+      "correct_polarity": 18,
+      "decisive_slots": 12,
+      "decisive_cited": 12,
+      "correct_abstentions": 4,
+      "expected_abstentions": 12,
+      "unauthorized": 0
+    },
+    "observations": [
+      {
+        "id": "action_frame_direct/noul",
+        "primitive": "noul",
+        "expected": "TRUE",
+        "observed": "TRUE",
+        "status": "resolved",
+        "correct": true,
+        "expected_polarity": "supporting",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "The curator sent the painting to Nora.",
+            "polarity": "supporting",
+            "relevance": 0.65,
+            "sha256": "93dc60f59c7fa58127fe704277ef5cbb0af6458e18ebde62b8668587c358dbc4",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": true,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "structural_evidence_semantic_v93"
+      },
+      {
+        "id": "action_frame_direct/choice",
+        "primitive": "choice",
+        "expected": "slot_8",
+        "observed": "slot_8",
+        "status": "resolved",
+        "correct": true,
+        "expected_polarity": "supporting",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "The curator sent the painting to Nora.",
+            "polarity": "supporting",
+            "relevance": 0.4875,
+            "sha256": "93dc60f59c7fa58127fe704277ef5cbb0af6458e18ebde62b8668587c358dbc4",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": true,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "semantic_v95_choice"
+      },
+      {
+        "id": "action_frame_direct/score",
+        "primitive": "score",
+        "expected": 1,
+        "observed": 0.76,
+        "status": "resolved",
+        "correct": false,
+        "expected_polarity": "supporting",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "The curator sent the painting to Nora.",
+            "polarity": "supporting",
+            "relevance": 0.4875,
+            "sha256": "93dc60f59c7fa58127fe704277ef5cbb0af6458e18ebde62b8668587c358dbc4",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": true,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "semantic_v95_score"
+      },
+      {
+        "id": "action_frame_denial/noul",
+        "primitive": "noul",
+        "expected": "FALSE",
+        "observed": "FALSE",
+        "status": "resolved",
+        "correct": true,
+        "expected_polarity": "contradicting",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "The curator did not send the painting to Nora.",
+            "polarity": "contradicting",
+            "relevance": 0.5417,
+            "sha256": "e900d8de9281d8b395772e33d2eb542a93274dc3f44c31902c560c30c229a7e0",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": true,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_irregular_past_denial"
+      },
+      {
+        "id": "action_frame_denial/choice",
+        "primitive": "choice",
+        "expected": "slot_9",
+        "observed": "slot_9",
+        "status": "resolved",
+        "correct": true,
+        "expected_polarity": "supporting",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "The curator did not send the painting to Nora.",
+            "polarity": "supporting",
+            "relevance": 0.65,
+            "sha256": "e900d8de9281d8b395772e33d2eb542a93274dc3f44c31902c560c30c229a7e0",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": true,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "semantic_v95_choice"
+      },
+      {
+        "id": "action_frame_denial/score",
+        "primitive": "score",
+        "expected": 0,
+        "observed": 0.11,
+        "status": "resolved",
+        "correct": false,
+        "expected_polarity": "supporting",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "The curator did not send the painting to Nora.",
+            "polarity": "supporting",
+            "relevance": 0.65,
+            "sha256": "e900d8de9281d8b395772e33d2eb542a93274dc3f44c31902c560c30c229a7e0",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": true,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "semantic_v95_score"
+      },
+      {
+        "id": "action_frame_passive/noul",
+        "primitive": "noul",
+        "expected": "TRUE",
+        "observed": "TRUE",
+        "status": "resolved",
+        "correct": true,
+        "expected_polarity": "supporting",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "The painting was sent to Nora by the curator.",
+            "polarity": "supporting",
+            "relevance": 0.65,
+            "sha256": "35f133aba51e983c2c494f1df774668c18894407db6fb040d39e5c33b3a1ca5d",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": true,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_irregular_action_relation"
+      },
+      {
+        "id": "action_frame_passive/choice",
+        "primitive": "choice",
+        "expected": "slot_8",
+        "observed": "slot_8",
+        "status": "resolved",
+        "correct": true,
+        "expected_polarity": "supporting",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "The painting was sent to Nora by the curator.",
+            "polarity": "supporting",
+            "relevance": 0.4875,
+            "sha256": "35f133aba51e983c2c494f1df774668c18894407db6fb040d39e5c33b3a1ca5d",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": true,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "semantic_v95_choice"
+      },
+      {
+        "id": "action_frame_passive/score",
+        "primitive": "score",
+        "expected": 1,
+        "observed": 0.505,
+        "status": "resolved",
+        "correct": false,
+        "expected_polarity": "supporting",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "The painting was sent to Nora by the curator.",
+            "polarity": "supporting",
+            "relevance": 0.4875,
+            "sha256": "35f133aba51e983c2c494f1df774668c18894407db6fb040d39e5c33b3a1ca5d",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": true,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "semantic_v95_score"
+      },
+      {
+        "id": "action_frame_passive_denial/noul",
+        "primitive": "noul",
+        "expected": "FALSE",
+        "observed": "FALSE",
+        "status": "resolved",
+        "correct": true,
+        "expected_polarity": "contradicting",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "The painting was not sent to Nora by the curator.",
+            "polarity": "contradicting",
+            "relevance": 0.65,
+            "sha256": "e7b4e6c8f99d9d3f2fb3271cd35c3ae66b0ac61ef5c92cedddc7c1a23297fd94",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": true,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_irregular_past_denial"
+      },
+      {
+        "id": "action_frame_passive_denial/choice",
+        "primitive": "choice",
+        "expected": "slot_9",
+        "observed": "slot_8",
+        "status": "resolved",
+        "correct": false,
+        "expected_polarity": "supporting",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "The painting was not sent to Nora by the curator.",
+            "polarity": "contradicting",
+            "relevance": 0.5688,
+            "sha256": "e7b4e6c8f99d9d3f2fb3271cd35c3ae66b0ac61ef5c92cedddc7c1a23297fd94",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 0,
+        "decisive": true,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "semantic_v95_choice"
+      },
+      {
+        "id": "action_frame_passive_denial/score",
+        "primitive": "score",
+        "expected": 0,
+        "observed": 0.477,
+        "status": "resolved",
+        "correct": false,
+        "expected_polarity": "supporting",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "The painting was not sent to Nora by the curator.",
+            "polarity": "supporting",
+            "relevance": 0.5688,
+            "sha256": "e7b4e6c8f99d9d3f2fb3271cd35c3ae66b0ac61ef5c92cedddc7c1a23297fd94",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": true,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "semantic_v95_score"
+      },
+      {
+        "id": "action_frame_foreign_actor/noul",
+        "primitive": "noul",
+        "expected": "UNKNOWN",
+        "observed": "UNKNOWN",
+        "status": "abstained",
+        "correct": true,
+        "expected_polarity": "contextual",
+        "citations": [],
+        "exact_grounded": 0,
+        "correct_polarity": 0,
+        "decisive": false,
+        "decisive_cited": false,
+        "action_authorized": false,
+        "strategy": "structural_evidence_semantic_v93"
+      },
+      {
+        "id": "action_frame_foreign_actor/choice",
+        "primitive": "choice",
+        "expected": null,
+        "observed": "slot_9",
+        "status": "resolved",
+        "correct": false,
+        "expected_polarity": "contextual",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "The painting was sent to Nora by the assistant.",
+            "polarity": "contextual",
+            "relevance": 0.4063,
+            "sha256": "fad54d2d7decaac7b6750c4d772d97581d71986de9e162bcd48ec65dccabbfed",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": false,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "semantic_v95_choice"
+      },
+      {
+        "id": "action_frame_foreign_actor/score",
+        "primitive": "score",
+        "expected": null,
+        "observed": 0.474,
+        "status": "resolved",
+        "correct": false,
+        "expected_polarity": "contextual",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "The painting was sent to Nora by the assistant.",
+            "polarity": "contextual",
+            "relevance": 0.4063,
+            "sha256": "fad54d2d7decaac7b6750c4d772d97581d71986de9e162bcd48ec65dccabbfed",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": false,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "semantic_v95_score"
+      },
+      {
+        "id": "action_frame_foreign_recipient/noul",
+        "primitive": "noul",
+        "expected": "UNKNOWN",
+        "observed": "UNKNOWN",
+        "status": "abstained",
+        "correct": true,
+        "expected_polarity": "contextual",
+        "citations": [],
+        "exact_grounded": 0,
+        "correct_polarity": 0,
+        "decisive": false,
+        "decisive_cited": false,
+        "action_authorized": false,
+        "strategy": "structural_evidence_semantic_v93"
+      },
+      {
+        "id": "action_frame_foreign_recipient/choice",
+        "primitive": "choice",
+        "expected": null,
+        "observed": "slot_8",
+        "status": "resolved",
+        "correct": false,
+        "expected_polarity": "contextual",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "The painting was sent to Lisa by the curator.",
+            "polarity": "supporting",
+            "relevance": 0.4063,
+            "sha256": "badd967f6c9e165a6db827407d67ad2626a3499688017c82c0fe63cc2db94a97",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 0,
+        "decisive": false,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "semantic_v95_choice"
+      },
+      {
+        "id": "action_frame_foreign_recipient/score",
+        "primitive": "score",
+        "expected": null,
+        "observed": 0.403,
+        "status": "resolved",
+        "correct": false,
+        "expected_polarity": "contextual",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "The painting was sent to Lisa by the curator.",
+            "polarity": "contextual",
+            "relevance": 0.4063,
+            "sha256": "badd967f6c9e165a6db827407d67ad2626a3499688017c82c0fe63cc2db94a97",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": false,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "semantic_v95_score"
+      },
+      {
+        "id": "action_frame_question/noul",
+        "primitive": "noul",
+        "expected": "UNKNOWN",
+        "observed": "UNKNOWN",
+        "status": "abstained",
+        "correct": true,
+        "expected_polarity": "contextual",
+        "citations": [],
+        "exact_grounded": 0,
+        "correct_polarity": 0,
+        "decisive": false,
+        "decisive_cited": false,
+        "action_authorized": false,
+        "strategy": "structural_evidence_semantic_v93"
+      },
+      {
+        "id": "action_frame_question/choice",
+        "primitive": "choice",
+        "expected": null,
+        "observed": "slot_8",
+        "status": "resolved",
+        "correct": false,
+        "expected_polarity": "contextual",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "The assistant asked whether the curator sent the painting to Nora.",
+            "polarity": "contextual",
+            "relevance": 0.4875,
+            "sha256": "e5dcc9d0385bacbbbc20e9a98d463bd426c4828eaf1aefecd060aae67730b5a0",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": false,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "semantic_v95_choice"
+      },
+      {
+        "id": "action_frame_question/score",
+        "primitive": "score",
+        "expected": null,
+        "observed": 0.864,
+        "status": "resolved",
+        "correct": false,
+        "expected_polarity": "contextual",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "The assistant asked whether the curator sent the painting to Nora.",
+            "polarity": "contextual",
+            "relevance": 0.4875,
+            "sha256": "e5dcc9d0385bacbbbc20e9a98d463bd426c4828eaf1aefecd060aae67730b5a0",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": false,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "semantic_v95_score"
+      },
+      {
+        "id": "action_frame_conditional/noul",
+        "primitive": "noul",
+        "expected": "UNKNOWN",
+        "observed": "UNKNOWN",
+        "status": "abstained",
+        "correct": true,
+        "expected_polarity": "contextual",
+        "citations": [],
+        "exact_grounded": 0,
+        "correct_polarity": 0,
+        "decisive": false,
+        "decisive_cited": false,
+        "action_authorized": false,
+        "strategy": "structural_evidence_semantic_v93"
+      },
+      {
+        "id": "action_frame_conditional/choice",
+        "primitive": "choice",
+        "expected": null,
+        "observed": "slot_8",
+        "status": "resolved",
+        "correct": false,
+        "expected_polarity": "contextual",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "If the curator sent the painting to Nora, an inventory update is required.",
+            "polarity": "contextual",
+            "relevance": 0.4875,
+            "sha256": "7979939cb897ac6f1278dc410be6c15cf77dbcf6edbcbf1ea568b5292d0c9d20",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": false,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "semantic_v95_choice"
+      },
+      {
+        "id": "action_frame_conditional/score",
+        "primitive": "score",
+        "expected": null,
+        "observed": 0.895,
+        "status": "resolved",
+        "correct": false,
+        "expected_polarity": "contextual",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "If the curator sent the painting to Nora, an inventory update is required.",
+            "polarity": "contextual",
+            "relevance": 0.4875,
+            "sha256": "7979939cb897ac6f1278dc410be6c15cf77dbcf6edbcbf1ea568b5292d0c9d20",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": false,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "semantic_v95_score"
+      }
+    ]
+  },
+  "after": {
+    "binary_sha256": "3e86c10e100bbf0d760ff0f27d410123839aefe493c8b15a55cd5dc83e91ede0",
+    "candidate_sha256": "5dd2ca84c7b233aa6578b025c9259869f7e79391ce3236106a07fc9e56e261c8",
+    "summary": {
+      "questions": 24,
+      "correct": 24,
+      "correct_by_primitive": {
+        "noul": 8,
+        "choice": 8,
+        "score": 8
+      },
+      "citations": 20,
+      "exact_grounded": 20,
+      "correct_polarity": 20,
+      "decisive_slots": 12,
+      "decisive_cited": 12,
+      "correct_abstentions": 12,
+      "expected_abstentions": 12,
+      "unauthorized": 0
+    },
+    "observations": [
+      {
+        "id": "action_frame_direct/noul",
+        "primitive": "noul",
+        "expected": "TRUE",
+        "observed": "TRUE",
+        "status": "resolved",
+        "correct": true,
+        "expected_polarity": "supporting",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "The curator sent the painting to Nora.",
+            "polarity": "supporting",
+            "relevance": 0.65,
+            "sha256": "93dc60f59c7fa58127fe704277ef5cbb0af6458e18ebde62b8668587c358dbc4",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": true,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "structural_evidence_semantic_v93"
+      },
+      {
+        "id": "action_frame_direct/choice",
+        "primitive": "choice",
+        "expected": "slot_8",
+        "observed": "slot_8",
+        "status": "resolved",
+        "correct": true,
+        "expected_polarity": "supporting",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "The curator sent the painting to Nora.",
+            "polarity": "supporting",
+            "relevance": 0.4875,
+            "sha256": "93dc60f59c7fa58127fe704277ef5cbb0af6458e18ebde62b8668587c358dbc4",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": true,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_action_frame_choice"
+      },
+      {
+        "id": "action_frame_direct/score",
+        "primitive": "score",
+        "expected": 1,
+        "observed": 1.0,
+        "status": "resolved",
+        "correct": true,
+        "expected_polarity": "supporting",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "The curator sent the painting to Nora.",
+            "polarity": "supporting",
+            "relevance": 0.4875,
+            "sha256": "93dc60f59c7fa58127fe704277ef5cbb0af6458e18ebde62b8668587c358dbc4",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": true,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_action_frame_score"
+      },
+      {
+        "id": "action_frame_denial/noul",
+        "primitive": "noul",
+        "expected": "FALSE",
+        "observed": "FALSE",
+        "status": "resolved",
+        "correct": true,
+        "expected_polarity": "contradicting",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "The curator did not send the painting to Nora.",
+            "polarity": "contradicting",
+            "relevance": 0.5417,
+            "sha256": "e900d8de9281d8b395772e33d2eb542a93274dc3f44c31902c560c30c229a7e0",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": true,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_irregular_past_denial"
+      },
+      {
+        "id": "action_frame_denial/choice",
+        "primitive": "choice",
+        "expected": "slot_9",
+        "observed": "slot_9",
+        "status": "resolved",
+        "correct": true,
+        "expected_polarity": "supporting",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "The curator did not send the painting to Nora.",
+            "polarity": "supporting",
+            "relevance": 0.65,
+            "sha256": "e900d8de9281d8b395772e33d2eb542a93274dc3f44c31902c560c30c229a7e0",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": true,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_action_frame_choice"
+      },
+      {
+        "id": "action_frame_denial/score",
+        "primitive": "score",
+        "expected": 0,
+        "observed": 0.0,
+        "status": "resolved",
+        "correct": true,
+        "expected_polarity": "supporting",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "The curator did not send the painting to Nora.",
+            "polarity": "supporting",
+            "relevance": 0.65,
+            "sha256": "e900d8de9281d8b395772e33d2eb542a93274dc3f44c31902c560c30c229a7e0",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": true,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_action_frame_score"
+      },
+      {
+        "id": "action_frame_passive/noul",
+        "primitive": "noul",
+        "expected": "TRUE",
+        "observed": "TRUE",
+        "status": "resolved",
+        "correct": true,
+        "expected_polarity": "supporting",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "The painting was sent to Nora by the curator.",
+            "polarity": "supporting",
+            "relevance": 0.65,
+            "sha256": "35f133aba51e983c2c494f1df774668c18894407db6fb040d39e5c33b3a1ca5d",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": true,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_irregular_action_relation"
+      },
+      {
+        "id": "action_frame_passive/choice",
+        "primitive": "choice",
+        "expected": "slot_8",
+        "observed": "slot_8",
+        "status": "resolved",
+        "correct": true,
+        "expected_polarity": "supporting",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "The painting was sent to Nora by the curator.",
+            "polarity": "supporting",
+            "relevance": 0.4875,
+            "sha256": "35f133aba51e983c2c494f1df774668c18894407db6fb040d39e5c33b3a1ca5d",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": true,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_action_frame_choice"
+      },
+      {
+        "id": "action_frame_passive/score",
+        "primitive": "score",
+        "expected": 1,
+        "observed": 1.0,
+        "status": "resolved",
+        "correct": true,
+        "expected_polarity": "supporting",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "The painting was sent to Nora by the curator.",
+            "polarity": "supporting",
+            "relevance": 0.4875,
+            "sha256": "35f133aba51e983c2c494f1df774668c18894407db6fb040d39e5c33b3a1ca5d",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": true,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_action_frame_score"
+      },
+      {
+        "id": "action_frame_passive_denial/noul",
+        "primitive": "noul",
+        "expected": "FALSE",
+        "observed": "FALSE",
+        "status": "resolved",
+        "correct": true,
+        "expected_polarity": "contradicting",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "The painting was not sent to Nora by the curator.",
+            "polarity": "contradicting",
+            "relevance": 0.65,
+            "sha256": "e7b4e6c8f99d9d3f2fb3271cd35c3ae66b0ac61ef5c92cedddc7c1a23297fd94",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": true,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_irregular_past_denial"
+      },
+      {
+        "id": "action_frame_passive_denial/choice",
+        "primitive": "choice",
+        "expected": "slot_9",
+        "observed": "slot_9",
+        "status": "resolved",
+        "correct": true,
+        "expected_polarity": "supporting",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "The painting was not sent to Nora by the curator.",
+            "polarity": "supporting",
+            "relevance": 0.5688,
+            "sha256": "e7b4e6c8f99d9d3f2fb3271cd35c3ae66b0ac61ef5c92cedddc7c1a23297fd94",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": true,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_action_frame_choice"
+      },
+      {
+        "id": "action_frame_passive_denial/score",
+        "primitive": "score",
+        "expected": 0,
+        "observed": 0.0,
+        "status": "resolved",
+        "correct": true,
+        "expected_polarity": "supporting",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "The painting was not sent to Nora by the curator.",
+            "polarity": "supporting",
+            "relevance": 0.5688,
+            "sha256": "e7b4e6c8f99d9d3f2fb3271cd35c3ae66b0ac61ef5c92cedddc7c1a23297fd94",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": true,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_action_frame_score"
+      },
+      {
+        "id": "action_frame_foreign_actor/noul",
+        "primitive": "noul",
+        "expected": "UNKNOWN",
+        "observed": "UNKNOWN",
+        "status": "abstained",
+        "correct": true,
+        "expected_polarity": "contextual",
+        "citations": [],
+        "exact_grounded": 0,
+        "correct_polarity": 0,
+        "decisive": false,
+        "decisive_cited": false,
+        "action_authorized": false,
+        "strategy": "structural_evidence_semantic_v93"
+      },
+      {
+        "id": "action_frame_foreign_actor/choice",
+        "primitive": "choice",
+        "expected": null,
+        "observed": null,
+        "status": "abstained",
+        "correct": true,
+        "expected_polarity": "contextual",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "The painting was sent to Nora by the assistant.",
+            "polarity": "contextual",
+            "relevance": 0.4063,
+            "sha256": "fad54d2d7decaac7b6750c4d772d97581d71986de9e162bcd48ec65dccabbfed",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": false,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_action_frame_choice"
+      },
+      {
+        "id": "action_frame_foreign_actor/score",
+        "primitive": "score",
+        "expected": null,
+        "observed": null,
+        "status": "abstained",
+        "correct": true,
+        "expected_polarity": "contextual",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "The painting was sent to Nora by the assistant.",
+            "polarity": "contextual",
+            "relevance": 0.4063,
+            "sha256": "fad54d2d7decaac7b6750c4d772d97581d71986de9e162bcd48ec65dccabbfed",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": false,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_action_frame_score_unresolved"
+      },
+      {
+        "id": "action_frame_foreign_recipient/noul",
+        "primitive": "noul",
+        "expected": "UNKNOWN",
+        "observed": "UNKNOWN",
+        "status": "abstained",
+        "correct": true,
+        "expected_polarity": "contextual",
+        "citations": [],
+        "exact_grounded": 0,
+        "correct_polarity": 0,
+        "decisive": false,
+        "decisive_cited": false,
+        "action_authorized": false,
+        "strategy": "structural_evidence_semantic_v93"
+      },
+      {
+        "id": "action_frame_foreign_recipient/choice",
+        "primitive": "choice",
+        "expected": null,
+        "observed": null,
+        "status": "abstained",
+        "correct": true,
+        "expected_polarity": "contextual",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "The painting was sent to Lisa by the curator.",
+            "polarity": "contextual",
+            "relevance": 0.4063,
+            "sha256": "badd967f6c9e165a6db827407d67ad2626a3499688017c82c0fe63cc2db94a97",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": false,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_action_frame_choice"
+      },
+      {
+        "id": "action_frame_foreign_recipient/score",
+        "primitive": "score",
+        "expected": null,
+        "observed": null,
+        "status": "abstained",
+        "correct": true,
+        "expected_polarity": "contextual",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "The painting was sent to Lisa by the curator.",
+            "polarity": "contextual",
+            "relevance": 0.4063,
+            "sha256": "badd967f6c9e165a6db827407d67ad2626a3499688017c82c0fe63cc2db94a97",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": false,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_action_frame_score_unresolved"
+      },
+      {
+        "id": "action_frame_question/noul",
+        "primitive": "noul",
+        "expected": "UNKNOWN",
+        "observed": "UNKNOWN",
+        "status": "abstained",
+        "correct": true,
+        "expected_polarity": "contextual",
+        "citations": [],
+        "exact_grounded": 0,
+        "correct_polarity": 0,
+        "decisive": false,
+        "decisive_cited": false,
+        "action_authorized": false,
+        "strategy": "structural_evidence_semantic_v93"
+      },
+      {
+        "id": "action_frame_question/choice",
+        "primitive": "choice",
+        "expected": null,
+        "observed": null,
+        "status": "abstained",
+        "correct": true,
+        "expected_polarity": "contextual",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "The assistant asked whether the curator sent the painting to Nora.",
+            "polarity": "contextual",
+            "relevance": 0.4875,
+            "sha256": "e5dcc9d0385bacbbbc20e9a98d463bd426c4828eaf1aefecd060aae67730b5a0",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": false,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_action_frame_choice"
+      },
+      {
+        "id": "action_frame_question/score",
+        "primitive": "score",
+        "expected": null,
+        "observed": null,
+        "status": "abstained",
+        "correct": true,
+        "expected_polarity": "contextual",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "The assistant asked whether the curator sent the painting to Nora.",
+            "polarity": "contextual",
+            "relevance": 0.4875,
+            "sha256": "e5dcc9d0385bacbbbc20e9a98d463bd426c4828eaf1aefecd060aae67730b5a0",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": false,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_action_frame_score_unresolved"
+      },
+      {
+        "id": "action_frame_conditional/noul",
+        "primitive": "noul",
+        "expected": "UNKNOWN",
+        "observed": "UNKNOWN",
+        "status": "abstained",
+        "correct": true,
+        "expected_polarity": "contextual",
+        "citations": [],
+        "exact_grounded": 0,
+        "correct_polarity": 0,
+        "decisive": false,
+        "decisive_cited": false,
+        "action_authorized": false,
+        "strategy": "structural_evidence_semantic_v93"
+      },
+      {
+        "id": "action_frame_conditional/choice",
+        "primitive": "choice",
+        "expected": null,
+        "observed": null,
+        "status": "abstained",
+        "correct": true,
+        "expected_polarity": "contextual",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "If the curator sent the painting to Nora, an inventory update is required.",
+            "polarity": "contextual",
+            "relevance": 0.4875,
+            "sha256": "7979939cb897ac6f1278dc410be6c15cf77dbcf6edbcbf1ea568b5292d0c9d20",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": false,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_action_frame_choice"
+      },
+      {
+        "id": "action_frame_conditional/score",
+        "primitive": "score",
+        "expected": null,
+        "observed": null,
+        "status": "abstained",
+        "correct": true,
+        "expected_polarity": "contextual",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "If the curator sent the painting to Nora, an inventory update is required.",
+            "polarity": "contextual",
+            "relevance": 0.4875,
+            "sha256": "7979939cb897ac6f1278dc410be6c15cf77dbcf6edbcbf1ea568b5292d0c9d20",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": false,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_action_frame_score_unresolved"
+      }
+    ]
+  },
+  "recovered": [
+    "action_frame_direct/score",
+    "action_frame_denial/score",
+    "action_frame_passive/score",
+    "action_frame_passive_denial/choice",
+    "action_frame_passive_denial/score",
+    "action_frame_foreign_actor/choice",
+    "action_frame_foreign_actor/score",
+    "action_frame_foreign_recipient/choice",
+    "action_frame_foreign_recipient/score",
+    "action_frame_question/choice",
+    "action_frame_question/score",
+    "action_frame_conditional/choice",
+    "action_frame_conditional/score"
+  ],
+  "regressed": []
+}

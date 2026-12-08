@@ -1,0 +1,337 @@
+{
+  "development_only": true,
+  "formal_qualification": false,
+  "regressed_answers": [
+    "v99_contract_000/risk",
+    "v99_contract_005/risk",
+    "v99_contract_007/risk",
+    "v99_contract_009/risk",
+    "v99_contract_011/risk"
+  ],
+  "correct_grounded_citations_before": 293,
+  "correct_grounded_citations_after": 293,
+  "lost_correct_citation_ids": [
+    "v99_pix_008/risco/ev_policy"
+  ],
+  "lost_correct_citation_reasons": {
+    "wrong_polarity": 1
+  },
+  "lost_on_retained_correct_answers": [],
+  "gained_correct_citation_ids": [
+    "v99_refund_000/urgency/ev_transcript"
+  ],
+  "incorrect_citations_before": 79,
+  "incorrect_citations_after": 79,
+  "introduced_incorrect_citation_ids": [
+    "v99_pix_008/risco/ev_policy"
+  ],
+  "changed_incorrect_citation_ids": [],
+  "changed_valid_spans_requiring_review": [],
+  "lost_decisive_evidence": [],
+  "gained_decisive_evidence": [],
+  "ungrounded_after": [],
+  "unauthorized_after": [],
+  "strict_retention_observed": false,
+  "before_report_sha256": "87b452ef1d082a0369457dd5b4f5bb4adac7158a5eec791c2904d9b6cc49a51a",
+  "after_report_sha256": "db87e69485ea20d98026813c18b94b71033383d3aa345486f810b9545a3267de",
+  "paired_comparison": {
+    "schema": 1,
+    "development_only": true,
+    "formal_qualification": false,
+    "candidate_sha256": "5dd2ca84c7b233aa6578b025c9259869f7e79391ce3236106a07fc9e56e261c8",
+    "partition": "regression",
+    "questions": 240,
+    "answer_transitions": {
+      "correct_to_correct": 156,
+      "incorrect_to_incorrect": 77,
+      "correct_to_incorrect": 5,
+      "incorrect_to_correct": 2
+    },
+    "per_primitive": {
+      "choice": {
+        "incorrect_to_incorrect": 26,
+        "correct_to_correct": 22
+      },
+      "noul": {
+        "correct_to_correct": 132,
+        "incorrect_to_incorrect": 12
+      },
+      "score": {
+        "correct_to_incorrect": 5,
+        "incorrect_to_incorrect": 39,
+        "correct_to_correct": 2,
+        "incorrect_to_correct": 2
+      }
+    },
+    "recovered_question_ids": [
+      "v99_vendor_007/maturity",
+      "v99_vendor_011/maturity"
+    ],
+    "regressed_question_ids": [
+      "v99_contract_000/risk",
+      "v99_contract_005/risk",
+      "v99_contract_007/risk",
+      "v99_contract_009/risk",
+      "v99_contract_011/risk"
+    ],
+    "changed_noul_states": {},
+    "noul_outcomes": {
+      "before": {
+        "correct_false": 42,
+        "missed_true": 6,
+        "correct_unknown": 48,
+        "correct_true": 42,
+        "missed_false": 6
+      },
+      "after": {
+        "correct_false": 42,
+        "missed_true": 6,
+        "correct_unknown": 48,
+        "correct_true": 42,
+        "missed_false": 6
+      },
+      "transitions": {
+        "correct_false -> correct_false": 42,
+        "missed_true -> missed_true": 6,
+        "correct_unknown -> correct_unknown": 48,
+        "correct_true -> correct_true": 42,
+        "missed_false -> missed_false": 6
+      }
+    },
+    "noul_unknown_retention": {
+      "gold_unknown_questions": 48,
+      "correct_before": 48,
+      "correct_after": 48,
+      "regressed_question_ids": [],
+      "recovered_question_ids": [],
+      "strict_retention_observed": true
+    },
+    "decisive_evidence": {
+      "before": {
+        "found": 158,
+        "slots": 204
+      },
+      "after": {
+        "found": 158,
+        "slots": 204
+      }
+    },
+    "decisive_evidence_by_answer_transition": {
+      "correct_to_correct": {
+        "questions": 156,
+        "slots": 108,
+        "before_found": 107,
+        "after_found": 107,
+        "lost": 0,
+        "gained": 0
+      },
+      "incorrect_to_incorrect": {
+        "questions": 77,
+        "slots": 89,
+        "before_found": 46,
+        "after_found": 46,
+        "lost": 0,
+        "gained": 0
+      },
+      "correct_to_incorrect": {
+        "questions": 5,
+        "slots": 5,
+        "before_found": 5,
+        "after_found": 5,
+        "lost": 0,
+        "gained": 0
+      },
+      "incorrect_to_correct": {
+        "questions": 2,
+        "slots": 2,
+        "before_found": 0,
+        "after_found": 0,
+        "lost": 0,
+        "gained": 0
+      }
+    },
+    "answer_correct": {
+      "before": 161,
+      "after": 158
+    },
+    "score_error_metrics": {
+      "before": {
+        "overall": {
+          "questions": 48,
+          "resolved": 48,
+          "abstained": 0,
+          "coverage": 1.0,
+          "exact_correct": 7,
+          "mae": 0.9017708333333333,
+          "mean_signed_error": 0.23739583333333333,
+          "within_0_001": 12,
+          "within_0_01": 13,
+          "within_0_1": 17
+        },
+        "by_family": {
+          "contract": {
+            "questions": 12,
+            "resolved": 12,
+            "abstained": 0,
+            "coverage": 1.0,
+            "exact_correct": 5,
+            "mae": 0.9914166666666665,
+            "mean_signed_error": 0.8457500000000001,
+            "within_0_001": 5,
+            "within_0_01": 5,
+            "within_0_1": 5
+          },
+          "pix": {
+            "questions": 12,
+            "resolved": 12,
+            "abstained": 0,
+            "coverage": 1.0,
+            "exact_correct": 0,
+            "mae": 0.7290833333333334,
+            "mean_signed_error": -0.18108333333333335,
+            "within_0_001": 0,
+            "within_0_01": 1,
+            "within_0_1": 5
+          },
+          "refund": {
+            "questions": 12,
+            "resolved": 12,
+            "abstained": 0,
+            "coverage": 1.0,
+            "exact_correct": 1,
+            "mae": 1.0525833333333334,
+            "mean_signed_error": 0.11891666666666663,
+            "within_0_001": 2,
+            "within_0_01": 2,
+            "within_0_1": 2
+          },
+          "vendor": {
+            "questions": 12,
+            "resolved": 12,
+            "abstained": 0,
+            "coverage": 1.0,
+            "exact_correct": 1,
+            "mae": 0.8339999999999997,
+            "mean_signed_error": 0.16600000000000006,
+            "within_0_001": 5,
+            "within_0_01": 5,
+            "within_0_1": 5
+          }
+        },
+        "note": "Descriptive numeric distance only; exact correctness remains unchanged."
+      },
+      "after": {
+        "overall": {
+          "questions": 48,
+          "resolved": 48,
+          "abstained": 0,
+          "coverage": 1.0,
+          "exact_correct": 4,
+          "mae": 0.9135624999999998,
+          "mean_signed_error": 0.2861875,
+          "within_0_001": 8,
+          "within_0_01": 13,
+          "within_0_1": 13
+        },
+        "by_family": {
+          "contract": {
+            "questions": 12,
+            "resolved": 12,
+            "abstained": 0,
+            "coverage": 1.0,
+            "exact_correct": 0,
+            "mae": 0.9902499999999996,
+            "mean_signed_error": 0.848083333333333,
+            "within_0_001": 2,
+            "within_0_01": 5,
+            "within_0_1": 5
+          },
+          "pix": {
+            "questions": 12,
+            "resolved": 12,
+            "abstained": 0,
+            "coverage": 1.0,
+            "exact_correct": 0,
+            "mae": 0.8026666666666668,
+            "mean_signed_error": -0.017166666666666636,
+            "within_0_001": 0,
+            "within_0_01": 1,
+            "within_0_1": 1
+          },
+          "refund": {
+            "questions": 12,
+            "resolved": 12,
+            "abstained": 0,
+            "coverage": 1.0,
+            "exact_correct": 1,
+            "mae": 1.02775,
+            "mean_signed_error": 0.14741666666666667,
+            "within_0_001": 1,
+            "within_0_01": 2,
+            "within_0_1": 2
+          },
+          "vendor": {
+            "questions": 12,
+            "resolved": 12,
+            "abstained": 0,
+            "coverage": 1.0,
+            "exact_correct": 3,
+            "mae": 0.8335833333333333,
+            "mean_signed_error": 0.16641666666666668,
+            "within_0_001": 5,
+            "within_0_01": 5,
+            "within_0_1": 5
+          }
+        },
+        "note": "Descriptive numeric distance only; exact correctness remains unchanged."
+      }
+    },
+    "score_paired_retention": {
+      "worsened_question_ids": [
+        "v99_contract_000/risk",
+        "v99_contract_005/risk",
+        "v99_contract_007/risk",
+        "v99_contract_009/risk",
+        "v99_contract_011/risk",
+        "v99_pix_001/risco",
+        "v99_pix_002/risco",
+        "v99_pix_004/risco",
+        "v99_pix_005/risco",
+        "v99_pix_007/risco",
+        "v99_pix_008/risco",
+        "v99_pix_010/risco",
+        "v99_pix_011/risco",
+        "v99_refund_003/urgency",
+        "v99_refund_005/urgency",
+        "v99_refund_007/urgency",
+        "v99_refund_009/urgency",
+        "v99_refund_011/urgency"
+      ],
+      "improved_question_ids": [
+        "v99_contract_001/risk",
+        "v99_contract_004/risk",
+        "v99_pix_000/risco",
+        "v99_pix_003/risco",
+        "v99_pix_006/risco",
+        "v99_pix_009/risco",
+        "v99_refund_000/urgency",
+        "v99_refund_004/urgency",
+        "v99_refund_006/urgency",
+        "v99_refund_008/urgency",
+        "v99_vendor_002/maturity",
+        "v99_vendor_007/maturity",
+        "v99_vendor_008/maturity",
+        "v99_vendor_010/maturity",
+        "v99_vendor_011/maturity"
+      ],
+      "lost_resolution_question_ids": [],
+      "gained_resolution_question_ids": [],
+      "strict_retention_observed": false
+    },
+    "comparison_kind": "cross_candidate_same_runtime",
+    "before_candidate_sha256": "5dd2ca84c7b233aa6578b025c9259869f7e79391ce3236106a07fc9e56e261c8",
+    "after_candidate_sha256": "545e4d069227db87c531abf6cd3e91cc3a1af8ab448c1ca08cc0252f4f83ea62",
+    "executable_sha256": "74a07e1ed1f1291c3992728f0761e196e0c161f354e80946dd6b0a5294d10ce2",
+    "source_snapshot_sha256": "3ef95e704d25582dbcc862137e3b9f78153b6ebc99e5794b10602d8b5a2c8a56"
+  }
+}

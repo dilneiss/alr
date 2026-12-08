@@ -77,8 +77,14 @@ def evaluate(binary, candidate, cases):
                 citations = list(answer.get("citations") or []) + list(answer.get("contradicting_citations") or [])
                 source = req["evidence"][0]["excerpt"]
                 digest = hashlib.sha256(source.encode()).hexdigest()
-                grounded = [c["evidence_id"] == "record" and bool(c["matched_excerpt"])
-                            and c["matched_excerpt"] in source and c["sha256"] == digest for c in citations]
+                grounded = [
+                    c.get("evidence_id") == "record"
+                    and isinstance(c.get("matched_excerpt"), str)
+                    and bool(c["matched_excerpt"].strip())
+                    and c["matched_excerpt"] in source
+                    and c.get("sha256") == digest
+                    for c in citations
+                ]
                 rows.append(dict(id=f'{case["id"]}/{qid}', primitive=qid, expected=expected,
                                  observed=observed, status=answer["status"], correct=correct,
                                  expected_polarity=polarity, citations=citations,

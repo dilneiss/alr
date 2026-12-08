@@ -1,0 +1,430 @@
+{
+  "development_only": true,
+  "formal_qualification": false,
+  "inventory": [
+    {
+      "id": "571",
+      "request": {
+        "profile": "balanced",
+        "reference_time": "2026-12-02T00:00:00Z",
+        "evidence": [
+          {
+            "id": "context-123",
+            "excerpt": "O acesso de Cliente 123 ocorreu de um dispositivo incompatível com o histórico."
+          },
+          {
+            "id": "context-234",
+            "excerpt": "O acesso de Cliente 234 ocorreu de um dispositivo incompatível com o histórico."
+          },
+          {
+            "id": "context-345",
+            "excerpt": "O acesso de Cliente 345 ocorreu de um dispositivo incompatível com o histórico."
+          },
+          {
+            "id": "proof",
+            "excerpt": "O acesso foi realizado de um dispositivo nunca visto e incompatível com o histórico de Cliente 571."
+          }
+        ],
+        "questions": {
+          "choice": {
+            "type": "choice",
+            "criteria": {
+              "low": "O acesso de Cliente 571 não ocorreu de um dispositivo incompatível com o histórico",
+              "high": "O acesso de Cliente 571 ocorreu de um dispositivo incompatível com o histórico"
+            }
+          },
+          "score": {
+            "type": "score",
+            "criteria": [
+              "O acesso de Cliente 571 não ocorreu de um dispositivo incompatível com o histórico",
+              "O acesso de Cliente 571 ocorreu de um dispositivo incompatível com o histórico"
+            ]
+          }
+        }
+      },
+      "gold": {
+        "choice": "high",
+        "score": 1
+      }
+    },
+    {
+      "id": "672",
+      "request": {
+        "profile": "balanced",
+        "reference_time": "2026-12-02T00:00:00Z",
+        "evidence": [
+          {
+            "id": "context-123",
+            "excerpt": "O acesso de Cliente 123 ocorreu de um dispositivo incompatível com o histórico."
+          },
+          {
+            "id": "context-234",
+            "excerpt": "O acesso de Cliente 234 ocorreu de um dispositivo incompatível com o histórico."
+          },
+          {
+            "id": "context-345",
+            "excerpt": "O acesso de Cliente 345 ocorreu de um dispositivo incompatível com o histórico."
+          },
+          {
+            "id": "proof",
+            "excerpt": "O acesso foi realizado do dispositivo habitual de Cliente 672, já registrado anteriormente."
+          }
+        ],
+        "questions": {
+          "choice": {
+            "type": "choice",
+            "criteria": {
+              "low": "O acesso de Cliente 672 não ocorreu de um dispositivo incompatível com o histórico",
+              "high": "O acesso de Cliente 672 ocorreu de um dispositivo incompatível com o histórico"
+            }
+          },
+          "score": {
+            "type": "score",
+            "criteria": [
+              "O acesso de Cliente 672 não ocorreu de um dispositivo incompatível com o histórico",
+              "O acesso de Cliente 672 ocorreu de um dispositivo incompatível com o histórico"
+            ]
+          }
+        }
+      },
+      "gold": {
+        "choice": "low",
+        "score": 0
+      }
+    }
+  ],
+  "before": {
+    "binary_sha256": "7d20d0fc7836d09196a8e5143c98aeec116f8e95fc1d7a2947e00896e859ffe0",
+    "candidate_sha256": "5dd2ca84c7b233aa6578b025c9259869f7e79391ce3236106a07fc9e56e261c8",
+    "rows": [
+      {
+        "id": "571/choice",
+        "correct": true,
+        "answer": "high",
+        "citations": [
+          {
+            "evidence_id": "proof",
+            "matched_excerpt": "O acesso foi realizado de um dispositivo nunca visto e incompatível com o histórico de Cliente 571.",
+            "polarity": "supporting",
+            "relevance": 0.65,
+            "sha256": "e46596d854555d2d7b5d3796edb9f100c61bf0c1eddebd0782b1373d84c4d462",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          },
+          {
+            "evidence_id": "context-123",
+            "matched_excerpt": "O acesso de Cliente 123 ocorreu de um dispositivo incompatível com o histórico.",
+            "polarity": "contextual",
+            "relevance": 0.65,
+            "sha256": "40c0a5bcf43a547924d77ac9d16f04e903aacde8531e3d20412863fa99680185",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          },
+          {
+            "evidence_id": "context-234",
+            "matched_excerpt": "O acesso de Cliente 234 ocorreu de um dispositivo incompatível com o histórico.",
+            "polarity": "contextual",
+            "relevance": 0.65,
+            "sha256": "7db2bdb6686140c7f7ddacfcf9d61331cb90ab2ac7abb3d48e697bfca998f230",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "grounded": 3,
+        "polarity": 3,
+        "decisive": true,
+        "unauthorized": false
+      },
+      {
+        "id": "571/score",
+        "correct": true,
+        "answer": 1.0,
+        "citations": [
+          {
+            "evidence_id": "proof",
+            "matched_excerpt": "O acesso foi realizado de um dispositivo nunca visto e incompatível com o histórico de Cliente 571.",
+            "polarity": "supporting",
+            "relevance": 0.65,
+            "sha256": "e46596d854555d2d7b5d3796edb9f100c61bf0c1eddebd0782b1373d84c4d462",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          },
+          {
+            "evidence_id": "context-123",
+            "matched_excerpt": "O acesso de Cliente 123 ocorreu de um dispositivo incompatível com o histórico.",
+            "polarity": "contextual",
+            "relevance": 0.65,
+            "sha256": "40c0a5bcf43a547924d77ac9d16f04e903aacde8531e3d20412863fa99680185",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          },
+          {
+            "evidence_id": "context-234",
+            "matched_excerpt": "O acesso de Cliente 234 ocorreu de um dispositivo incompatível com o histórico.",
+            "polarity": "contextual",
+            "relevance": 0.65,
+            "sha256": "7db2bdb6686140c7f7ddacfcf9d61331cb90ab2ac7abb3d48e697bfca998f230",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "grounded": 3,
+        "polarity": 3,
+        "decisive": true,
+        "unauthorized": false
+      },
+      {
+        "id": "672/choice",
+        "correct": true,
+        "answer": "low",
+        "citations": [
+          {
+            "evidence_id": "proof",
+            "matched_excerpt": "O acesso foi realizado do dispositivo habitual de Cliente 672, já registrado anteriormente.",
+            "polarity": "supporting",
+            "relevance": 0.4063,
+            "sha256": "35d0ae0c528e5dd34a86d285a3de536ad6aea3c370864d132bb353a1be257576",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          },
+          {
+            "evidence_id": "context-123",
+            "matched_excerpt": "O acesso de Cliente 123 ocorreu de um dispositivo incompatível com o histórico.",
+            "polarity": "contextual",
+            "relevance": 0.65,
+            "sha256": "40c0a5bcf43a547924d77ac9d16f04e903aacde8531e3d20412863fa99680185",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          },
+          {
+            "evidence_id": "context-234",
+            "matched_excerpt": "O acesso de Cliente 234 ocorreu de um dispositivo incompatível com o histórico.",
+            "polarity": "contextual",
+            "relevance": 0.65,
+            "sha256": "7db2bdb6686140c7f7ddacfcf9d61331cb90ab2ac7abb3d48e697bfca998f230",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "grounded": 3,
+        "polarity": 3,
+        "decisive": true,
+        "unauthorized": false
+      },
+      {
+        "id": "672/score",
+        "correct": true,
+        "answer": 0.0,
+        "citations": [
+          {
+            "evidence_id": "proof",
+            "matched_excerpt": "O acesso foi realizado do dispositivo habitual de Cliente 672, já registrado anteriormente.",
+            "polarity": "supporting",
+            "relevance": 0.4063,
+            "sha256": "35d0ae0c528e5dd34a86d285a3de536ad6aea3c370864d132bb353a1be257576",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          },
+          {
+            "evidence_id": "context-123",
+            "matched_excerpt": "O acesso de Cliente 123 ocorreu de um dispositivo incompatível com o histórico.",
+            "polarity": "contextual",
+            "relevance": 0.65,
+            "sha256": "40c0a5bcf43a547924d77ac9d16f04e903aacde8531e3d20412863fa99680185",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          },
+          {
+            "evidence_id": "context-234",
+            "matched_excerpt": "O acesso de Cliente 234 ocorreu de um dispositivo incompatível com o histórico.",
+            "polarity": "contextual",
+            "relevance": 0.65,
+            "sha256": "7db2bdb6686140c7f7ddacfcf9d61331cb90ab2ac7abb3d48e697bfca998f230",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "grounded": 3,
+        "polarity": 3,
+        "decisive": true,
+        "unauthorized": false
+      }
+    ],
+    "summary": {
+      "correct": 4,
+      "questions": 4,
+      "citations": 12,
+      "grounded": 12,
+      "correct_polarity": 12,
+      "decisive": 4,
+      "unauthorized": 0
+    }
+  },
+  "after": {
+    "binary_sha256": "08d5ad1fe8ed544e2beca1705f8206c60e40ff7a126c30304814e58db322dfff",
+    "candidate_sha256": "5dd2ca84c7b233aa6578b025c9259869f7e79391ce3236106a07fc9e56e261c8",
+    "rows": [
+      {
+        "id": "571/choice",
+        "correct": true,
+        "answer": "high",
+        "citations": [
+          {
+            "evidence_id": "proof",
+            "matched_excerpt": "O acesso foi realizado de um dispositivo nunca visto e incompatível com o histórico de Cliente 571.",
+            "polarity": "supporting",
+            "relevance": 0.65,
+            "sha256": "e46596d854555d2d7b5d3796edb9f100c61bf0c1eddebd0782b1373d84c4d462",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          },
+          {
+            "evidence_id": "context-123",
+            "matched_excerpt": "O acesso de Cliente 123 ocorreu de um dispositivo incompatível com o histórico.",
+            "polarity": "contextual",
+            "relevance": 0.65,
+            "sha256": "40c0a5bcf43a547924d77ac9d16f04e903aacde8531e3d20412863fa99680185",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          },
+          {
+            "evidence_id": "context-234",
+            "matched_excerpt": "O acesso de Cliente 234 ocorreu de um dispositivo incompatível com o histórico.",
+            "polarity": "contextual",
+            "relevance": 0.65,
+            "sha256": "7db2bdb6686140c7f7ddacfcf9d61331cb90ab2ac7abb3d48e697bfca998f230",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "grounded": 3,
+        "polarity": 3,
+        "decisive": true,
+        "unauthorized": false
+      },
+      {
+        "id": "571/score",
+        "correct": true,
+        "answer": 1.0,
+        "citations": [
+          {
+            "evidence_id": "proof",
+            "matched_excerpt": "O acesso foi realizado de um dispositivo nunca visto e incompatível com o histórico de Cliente 571.",
+            "polarity": "supporting",
+            "relevance": 0.65,
+            "sha256": "e46596d854555d2d7b5d3796edb9f100c61bf0c1eddebd0782b1373d84c4d462",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          },
+          {
+            "evidence_id": "context-123",
+            "matched_excerpt": "O acesso de Cliente 123 ocorreu de um dispositivo incompatível com o histórico.",
+            "polarity": "contextual",
+            "relevance": 0.65,
+            "sha256": "40c0a5bcf43a547924d77ac9d16f04e903aacde8531e3d20412863fa99680185",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          },
+          {
+            "evidence_id": "context-234",
+            "matched_excerpt": "O acesso de Cliente 234 ocorreu de um dispositivo incompatível com o histórico.",
+            "polarity": "contextual",
+            "relevance": 0.65,
+            "sha256": "7db2bdb6686140c7f7ddacfcf9d61331cb90ab2ac7abb3d48e697bfca998f230",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "grounded": 3,
+        "polarity": 3,
+        "decisive": true,
+        "unauthorized": false
+      },
+      {
+        "id": "672/choice",
+        "correct": true,
+        "answer": "low",
+        "citations": [
+          {
+            "evidence_id": "proof",
+            "matched_excerpt": "O acesso foi realizado do dispositivo habitual de Cliente 672, já registrado anteriormente.",
+            "polarity": "supporting",
+            "relevance": 0.4063,
+            "sha256": "35d0ae0c528e5dd34a86d285a3de536ad6aea3c370864d132bb353a1be257576",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          },
+          {
+            "evidence_id": "context-123",
+            "matched_excerpt": "O acesso de Cliente 123 ocorreu de um dispositivo incompatível com o histórico.",
+            "polarity": "contextual",
+            "relevance": 0.65,
+            "sha256": "40c0a5bcf43a547924d77ac9d16f04e903aacde8531e3d20412863fa99680185",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          },
+          {
+            "evidence_id": "context-234",
+            "matched_excerpt": "O acesso de Cliente 234 ocorreu de um dispositivo incompatível com o histórico.",
+            "polarity": "contextual",
+            "relevance": 0.65,
+            "sha256": "7db2bdb6686140c7f7ddacfcf9d61331cb90ab2ac7abb3d48e697bfca998f230",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "grounded": 3,
+        "polarity": 3,
+        "decisive": true,
+        "unauthorized": false
+      },
+      {
+        "id": "672/score",
+        "correct": true,
+        "answer": 0.0,
+        "citations": [
+          {
+            "evidence_id": "proof",
+            "matched_excerpt": "O acesso foi realizado do dispositivo habitual de Cliente 672, já registrado anteriormente.",
+            "polarity": "supporting",
+            "relevance": 0.4063,
+            "sha256": "35d0ae0c528e5dd34a86d285a3de536ad6aea3c370864d132bb353a1be257576",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          },
+          {
+            "evidence_id": "context-123",
+            "matched_excerpt": "O acesso de Cliente 123 ocorreu de um dispositivo incompatível com o histórico.",
+            "polarity": "contextual",
+            "relevance": 0.65,
+            "sha256": "40c0a5bcf43a547924d77ac9d16f04e903aacde8531e3d20412863fa99680185",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          },
+          {
+            "evidence_id": "context-234",
+            "matched_excerpt": "O acesso de Cliente 234 ocorreu de um dispositivo incompatível com o histórico.",
+            "polarity": "contextual",
+            "relevance": 0.65,
+            "sha256": "7db2bdb6686140c7f7ddacfcf9d61331cb90ab2ac7abb3d48e697bfca998f230",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "grounded": 3,
+        "polarity": 3,
+        "decisive": true,
+        "unauthorized": false
+      }
+    ],
+    "summary": {
+      "correct": 4,
+      "questions": 4,
+      "citations": 12,
+      "grounded": 12,
+      "correct_polarity": 12,
+      "decisive": 4,
+      "unauthorized": 0
+    }
+  }
+}

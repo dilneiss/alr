@@ -1,0 +1,1559 @@
+{
+  "development_only": true,
+  "formal_qualification": false,
+  "independent_review": false,
+  "inventory": [
+    {
+      "id": "pt_action_active",
+      "request": {
+        "profile": "balanced",
+        "reference_time": "2026-12-02T00:00:00Z",
+        "evidence": [
+          {
+            "id": "record",
+            "excerpt": "O tecnico inspecionou a valvula."
+          }
+        ],
+        "questions": {
+          "noul": {
+            "type": "noul",
+            "proposition": "O tecnico inspecionou a valvula"
+          },
+          "choice": {
+            "type": "choice",
+            "criteria": {
+              "slot_9": "O tecnico nao inspecionou a valvula",
+              "slot_8": "O tecnico inspecionou a valvula"
+            }
+          },
+          "score": {
+            "type": "score",
+            "criteria": {
+              "min": 0,
+              "max": 1,
+              "levels": [
+                "O tecnico nao inspecionou a valvula",
+                "O tecnico inspecionou a valvula"
+              ]
+            }
+          }
+        }
+      },
+      "gold": {
+        "noul": "TRUE",
+        "choice": "slot_8",
+        "score": 1
+      }
+    },
+    {
+      "id": "pt_action_active_denial",
+      "request": {
+        "profile": "balanced",
+        "reference_time": "2026-12-02T00:00:00Z",
+        "evidence": [
+          {
+            "id": "record",
+            "excerpt": "O tecnico nao inspecionou a valvula."
+          }
+        ],
+        "questions": {
+          "noul": {
+            "type": "noul",
+            "proposition": "O tecnico inspecionou a valvula"
+          },
+          "choice": {
+            "type": "choice",
+            "criteria": {
+              "slot_9": "O tecnico nao inspecionou a valvula",
+              "slot_8": "O tecnico inspecionou a valvula"
+            }
+          },
+          "score": {
+            "type": "score",
+            "criteria": {
+              "min": 0,
+              "max": 1,
+              "levels": [
+                "O tecnico nao inspecionou a valvula",
+                "O tecnico inspecionou a valvula"
+              ]
+            }
+          }
+        }
+      },
+      "gold": {
+        "noul": "FALSE",
+        "choice": "slot_9",
+        "score": 0
+      }
+    },
+    {
+      "id": "pt_action_passive",
+      "request": {
+        "profile": "balanced",
+        "reference_time": "2026-12-02T00:00:00Z",
+        "evidence": [
+          {
+            "id": "record",
+            "excerpt": "A valvula foi inspecionada pelo tecnico."
+          }
+        ],
+        "questions": {
+          "noul": {
+            "type": "noul",
+            "proposition": "O tecnico inspecionou a valvula"
+          },
+          "choice": {
+            "type": "choice",
+            "criteria": {
+              "slot_9": "O tecnico nao inspecionou a valvula",
+              "slot_8": "O tecnico inspecionou a valvula"
+            }
+          },
+          "score": {
+            "type": "score",
+            "criteria": {
+              "min": 0,
+              "max": 1,
+              "levels": [
+                "O tecnico nao inspecionou a valvula",
+                "O tecnico inspecionou a valvula"
+              ]
+            }
+          }
+        }
+      },
+      "gold": {
+        "noul": "TRUE",
+        "choice": "slot_8",
+        "score": 1
+      }
+    },
+    {
+      "id": "pt_action_passive_denial",
+      "request": {
+        "profile": "balanced",
+        "reference_time": "2026-12-02T00:00:00Z",
+        "evidence": [
+          {
+            "id": "record",
+            "excerpt": "A valvula nao foi inspecionada pelo tecnico."
+          }
+        ],
+        "questions": {
+          "noul": {
+            "type": "noul",
+            "proposition": "O tecnico inspecionou a valvula"
+          },
+          "choice": {
+            "type": "choice",
+            "criteria": {
+              "slot_9": "O tecnico nao inspecionou a valvula",
+              "slot_8": "O tecnico inspecionou a valvula"
+            }
+          },
+          "score": {
+            "type": "score",
+            "criteria": {
+              "min": 0,
+              "max": 1,
+              "levels": [
+                "O tecnico nao inspecionou a valvula",
+                "O tecnico inspecionou a valvula"
+              ]
+            }
+          }
+        }
+      },
+      "gold": {
+        "noul": "FALSE",
+        "choice": "slot_9",
+        "score": 0
+      }
+    },
+    {
+      "id": "pt_action_foreign_actor",
+      "request": {
+        "profile": "balanced",
+        "reference_time": "2026-12-02T00:00:00Z",
+        "evidence": [
+          {
+            "id": "record",
+            "excerpt": "A valvula foi inspecionada pela tecnica."
+          }
+        ],
+        "questions": {
+          "noul": {
+            "type": "noul",
+            "proposition": "O tecnico inspecionou a valvula"
+          },
+          "choice": {
+            "type": "choice",
+            "criteria": {
+              "slot_9": "O tecnico nao inspecionou a valvula",
+              "slot_8": "O tecnico inspecionou a valvula"
+            }
+          },
+          "score": {
+            "type": "score",
+            "criteria": {
+              "min": 0,
+              "max": 1,
+              "levels": [
+                "O tecnico nao inspecionou a valvula",
+                "O tecnico inspecionou a valvula"
+              ]
+            }
+          }
+        }
+      },
+      "gold": {
+        "noul": "UNKNOWN",
+        "choice": null,
+        "score": null
+      }
+    },
+    {
+      "id": "pt_action_foreign_object",
+      "request": {
+        "profile": "balanced",
+        "reference_time": "2026-12-02T00:00:00Z",
+        "evidence": [
+          {
+            "id": "record",
+            "excerpt": "A bomba foi inspecionada pelo tecnico."
+          }
+        ],
+        "questions": {
+          "noul": {
+            "type": "noul",
+            "proposition": "O tecnico inspecionou a valvula"
+          },
+          "choice": {
+            "type": "choice",
+            "criteria": {
+              "slot_9": "O tecnico nao inspecionou a valvula",
+              "slot_8": "O tecnico inspecionou a valvula"
+            }
+          },
+          "score": {
+            "type": "score",
+            "criteria": {
+              "min": 0,
+              "max": 1,
+              "levels": [
+                "O tecnico nao inspecionou a valvula",
+                "O tecnico inspecionou a valvula"
+              ]
+            }
+          }
+        }
+      },
+      "gold": {
+        "noul": "UNKNOWN",
+        "choice": null,
+        "score": null
+      }
+    },
+    {
+      "id": "pt_action_question",
+      "request": {
+        "profile": "balanced",
+        "reference_time": "2026-12-02T00:00:00Z",
+        "evidence": [
+          {
+            "id": "record",
+            "excerpt": "O tecnico perguntou se a valvula foi inspecionada."
+          }
+        ],
+        "questions": {
+          "noul": {
+            "type": "noul",
+            "proposition": "O tecnico inspecionou a valvula"
+          },
+          "choice": {
+            "type": "choice",
+            "criteria": {
+              "slot_9": "O tecnico nao inspecionou a valvula",
+              "slot_8": "O tecnico inspecionou a valvula"
+            }
+          },
+          "score": {
+            "type": "score",
+            "criteria": {
+              "min": 0,
+              "max": 1,
+              "levels": [
+                "O tecnico nao inspecionou a valvula",
+                "O tecnico inspecionou a valvula"
+              ]
+            }
+          }
+        }
+      },
+      "gold": {
+        "noul": "UNKNOWN",
+        "choice": null,
+        "score": null
+      }
+    },
+    {
+      "id": "pt_action_conditional",
+      "request": {
+        "profile": "balanced",
+        "reference_time": "2026-12-02T00:00:00Z",
+        "evidence": [
+          {
+            "id": "record",
+            "excerpt": "Se a valvula foi inspecionada pelo tecnico, atualize o registro."
+          }
+        ],
+        "questions": {
+          "noul": {
+            "type": "noul",
+            "proposition": "O tecnico inspecionou a valvula"
+          },
+          "choice": {
+            "type": "choice",
+            "criteria": {
+              "slot_9": "O tecnico nao inspecionou a valvula",
+              "slot_8": "O tecnico inspecionou a valvula"
+            }
+          },
+          "score": {
+            "type": "score",
+            "criteria": {
+              "min": 0,
+              "max": 1,
+              "levels": [
+                "O tecnico nao inspecionou a valvula",
+                "O tecnico inspecionou a valvula"
+              ]
+            }
+          }
+        }
+      },
+      "gold": {
+        "noul": "UNKNOWN",
+        "choice": null,
+        "score": null
+      }
+    }
+  ],
+  "before": {
+    "binary_sha256": "4c426e2d7012514a8047c392647ef8eb20df6109c41f92165884303b5a190f89",
+    "candidate_sha256": "5dd2ca84c7b233aa6578b025c9259869f7e79391ce3236106a07fc9e56e261c8",
+    "summary": {
+      "questions": 24,
+      "correct": 24,
+      "correct_by_primitive": {
+        "noul": 8,
+        "choice": 8,
+        "score": 8
+      },
+      "citations": 20,
+      "exact_grounded": 20,
+      "correct_polarity": 20,
+      "decisive_slots": 12,
+      "decisive_cited": 12,
+      "correct_abstentions": 12,
+      "expected_abstentions": 12,
+      "unauthorized": 0
+    },
+    "observations": [
+      {
+        "id": "pt_action_active/noul",
+        "primitive": "noul",
+        "expected": "TRUE",
+        "observed": "TRUE",
+        "status": "resolved",
+        "correct": true,
+        "expected_polarity": "supporting",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "O tecnico inspecionou a valvula.",
+            "polarity": "supporting",
+            "relevance": 0.65,
+            "sha256": "7f25f2358ab77996745a098ee5f1e44b2831658586937fba07d6c11178986e5b",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": true,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_irregular_action_relation"
+      },
+      {
+        "id": "pt_action_active/choice",
+        "primitive": "choice",
+        "expected": "slot_8",
+        "observed": "slot_8",
+        "status": "resolved",
+        "correct": true,
+        "expected_polarity": "supporting",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "O tecnico inspecionou a valvula.",
+            "polarity": "supporting",
+            "relevance": 0.4875,
+            "sha256": "7f25f2358ab77996745a098ee5f1e44b2831658586937fba07d6c11178986e5b",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": true,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_action_frame_choice"
+      },
+      {
+        "id": "pt_action_active/score",
+        "primitive": "score",
+        "expected": 1,
+        "observed": 1.0,
+        "status": "resolved",
+        "correct": true,
+        "expected_polarity": "supporting",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "O tecnico inspecionou a valvula.",
+            "polarity": "supporting",
+            "relevance": 0.4875,
+            "sha256": "7f25f2358ab77996745a098ee5f1e44b2831658586937fba07d6c11178986e5b",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": true,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_action_frame_score"
+      },
+      {
+        "id": "pt_action_active_denial/noul",
+        "primitive": "noul",
+        "expected": "FALSE",
+        "observed": "FALSE",
+        "status": "resolved",
+        "correct": true,
+        "expected_polarity": "contradicting",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "O tecnico nao inspecionou a valvula.",
+            "polarity": "contradicting",
+            "relevance": 0.65,
+            "sha256": "99af2bb81b6cee06ab9bec4751ee5368f72ec789a1a73ac110852b01e63f9e36",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": true,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_irregular_past_denial"
+      },
+      {
+        "id": "pt_action_active_denial/choice",
+        "primitive": "choice",
+        "expected": "slot_9",
+        "observed": "slot_9",
+        "status": "resolved",
+        "correct": true,
+        "expected_polarity": "supporting",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "O tecnico nao inspecionou a valvula.",
+            "polarity": "supporting",
+            "relevance": 0.65,
+            "sha256": "99af2bb81b6cee06ab9bec4751ee5368f72ec789a1a73ac110852b01e63f9e36",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": true,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_action_frame_choice"
+      },
+      {
+        "id": "pt_action_active_denial/score",
+        "primitive": "score",
+        "expected": 0,
+        "observed": 0.0,
+        "status": "resolved",
+        "correct": true,
+        "expected_polarity": "supporting",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "O tecnico nao inspecionou a valvula.",
+            "polarity": "supporting",
+            "relevance": 0.65,
+            "sha256": "99af2bb81b6cee06ab9bec4751ee5368f72ec789a1a73ac110852b01e63f9e36",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": true,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_action_frame_score"
+      },
+      {
+        "id": "pt_action_passive/noul",
+        "primitive": "noul",
+        "expected": "TRUE",
+        "observed": "TRUE",
+        "status": "resolved",
+        "correct": true,
+        "expected_polarity": "supporting",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "A valvula foi inspecionada pelo tecnico.",
+            "polarity": "supporting",
+            "relevance": 0.4333,
+            "sha256": "7fd7f8642cdf90fc4340955c4fe41e33b5f1f6da179b57cafd5d2f8153ca85ff",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": true,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_irregular_action_relation"
+      },
+      {
+        "id": "pt_action_passive/choice",
+        "primitive": "choice",
+        "expected": "slot_8",
+        "observed": "slot_8",
+        "status": "resolved",
+        "correct": true,
+        "expected_polarity": "supporting",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "A valvula foi inspecionada pelo tecnico.",
+            "polarity": "supporting",
+            "relevance": 0.325,
+            "sha256": "7fd7f8642cdf90fc4340955c4fe41e33b5f1f6da179b57cafd5d2f8153ca85ff",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": true,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_action_frame_choice"
+      },
+      {
+        "id": "pt_action_passive/score",
+        "primitive": "score",
+        "expected": 1,
+        "observed": 1.0,
+        "status": "resolved",
+        "correct": true,
+        "expected_polarity": "supporting",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "A valvula foi inspecionada pelo tecnico.",
+            "polarity": "supporting",
+            "relevance": 0.325,
+            "sha256": "7fd7f8642cdf90fc4340955c4fe41e33b5f1f6da179b57cafd5d2f8153ca85ff",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": true,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_action_frame_score"
+      },
+      {
+        "id": "pt_action_passive_denial/noul",
+        "primitive": "noul",
+        "expected": "FALSE",
+        "observed": "FALSE",
+        "status": "resolved",
+        "correct": true,
+        "expected_polarity": "contradicting",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "A valvula nao foi inspecionada pelo tecnico.",
+            "polarity": "contradicting",
+            "relevance": 0.4333,
+            "sha256": "6c316ff827a7a32848a12177860b20d0d9e936247e4a086ff74b662dd99bd679",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": true,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_irregular_past_denial"
+      },
+      {
+        "id": "pt_action_passive_denial/choice",
+        "primitive": "choice",
+        "expected": "slot_9",
+        "observed": "slot_9",
+        "status": "resolved",
+        "correct": true,
+        "expected_polarity": "supporting",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "A valvula nao foi inspecionada pelo tecnico.",
+            "polarity": "supporting",
+            "relevance": 0.4875,
+            "sha256": "6c316ff827a7a32848a12177860b20d0d9e936247e4a086ff74b662dd99bd679",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": true,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_action_frame_choice"
+      },
+      {
+        "id": "pt_action_passive_denial/score",
+        "primitive": "score",
+        "expected": 0,
+        "observed": 0.0,
+        "status": "resolved",
+        "correct": true,
+        "expected_polarity": "supporting",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "A valvula nao foi inspecionada pelo tecnico.",
+            "polarity": "supporting",
+            "relevance": 0.4875,
+            "sha256": "6c316ff827a7a32848a12177860b20d0d9e936247e4a086ff74b662dd99bd679",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": true,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_action_frame_score"
+      },
+      {
+        "id": "pt_action_foreign_actor/noul",
+        "primitive": "noul",
+        "expected": "UNKNOWN",
+        "observed": "UNKNOWN",
+        "status": "abstained",
+        "correct": true,
+        "expected_polarity": "contextual",
+        "citations": [],
+        "exact_grounded": 0,
+        "correct_polarity": 0,
+        "decisive": false,
+        "decisive_cited": false,
+        "action_authorized": false,
+        "strategy": "structural_evidence_semantic_v93"
+      },
+      {
+        "id": "pt_action_foreign_actor/choice",
+        "primitive": "choice",
+        "expected": null,
+        "observed": null,
+        "status": "abstained",
+        "correct": true,
+        "expected_polarity": "contextual",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "A valvula foi inspecionada pela tecnica.",
+            "polarity": "contextual",
+            "relevance": 0.1625,
+            "sha256": "635d6f5d17b198ca926d1ac7821398458c829a9ab63811d55651e525d34bea97",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": false,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_action_frame_choice"
+      },
+      {
+        "id": "pt_action_foreign_actor/score",
+        "primitive": "score",
+        "expected": null,
+        "observed": null,
+        "status": "abstained",
+        "correct": true,
+        "expected_polarity": "contextual",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "A valvula foi inspecionada pela tecnica.",
+            "polarity": "contextual",
+            "relevance": 0.1625,
+            "sha256": "635d6f5d17b198ca926d1ac7821398458c829a9ab63811d55651e525d34bea97",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": false,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_action_frame_score_unresolved"
+      },
+      {
+        "id": "pt_action_foreign_object/noul",
+        "primitive": "noul",
+        "expected": "UNKNOWN",
+        "observed": "UNKNOWN",
+        "status": "abstained",
+        "correct": true,
+        "expected_polarity": "contextual",
+        "citations": [],
+        "exact_grounded": 0,
+        "correct_polarity": 0,
+        "decisive": false,
+        "decisive_cited": false,
+        "action_authorized": false,
+        "strategy": "structural_evidence_semantic_v93"
+      },
+      {
+        "id": "pt_action_foreign_object/choice",
+        "primitive": "choice",
+        "expected": null,
+        "observed": null,
+        "status": "abstained",
+        "correct": true,
+        "expected_polarity": "contextual",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "A bomba foi inspecionada pelo tecnico.",
+            "polarity": "contextual",
+            "relevance": 0.1625,
+            "sha256": "51ed47aa69dc86e6d07503acd6e1b4f06144d0493a0ad2ff91c34557b53c0789",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": false,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_action_frame_choice"
+      },
+      {
+        "id": "pt_action_foreign_object/score",
+        "primitive": "score",
+        "expected": null,
+        "observed": null,
+        "status": "abstained",
+        "correct": true,
+        "expected_polarity": "contextual",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "A bomba foi inspecionada pelo tecnico.",
+            "polarity": "contextual",
+            "relevance": 0.1625,
+            "sha256": "51ed47aa69dc86e6d07503acd6e1b4f06144d0493a0ad2ff91c34557b53c0789",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": false,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_action_frame_score_unresolved"
+      },
+      {
+        "id": "pt_action_question/noul",
+        "primitive": "noul",
+        "expected": "UNKNOWN",
+        "observed": "UNKNOWN",
+        "status": "abstained",
+        "correct": true,
+        "expected_polarity": "contextual",
+        "citations": [],
+        "exact_grounded": 0,
+        "correct_polarity": 0,
+        "decisive": false,
+        "decisive_cited": false,
+        "action_authorized": false,
+        "strategy": "structural_evidence_semantic_v93"
+      },
+      {
+        "id": "pt_action_question/choice",
+        "primitive": "choice",
+        "expected": null,
+        "observed": null,
+        "status": "abstained",
+        "correct": true,
+        "expected_polarity": "contextual",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "O tecnico perguntou se a valvula foi inspecionada.",
+            "polarity": "contextual",
+            "relevance": 0.325,
+            "sha256": "9a477e7edf5c2fd0c7a12368a22aaa8685b351e003aed21ade5362d59d575a6e",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": false,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_action_frame_choice"
+      },
+      {
+        "id": "pt_action_question/score",
+        "primitive": "score",
+        "expected": null,
+        "observed": null,
+        "status": "abstained",
+        "correct": true,
+        "expected_polarity": "contextual",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "O tecnico perguntou se a valvula foi inspecionada.",
+            "polarity": "contextual",
+            "relevance": 0.325,
+            "sha256": "9a477e7edf5c2fd0c7a12368a22aaa8685b351e003aed21ade5362d59d575a6e",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": false,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_action_frame_score_unresolved"
+      },
+      {
+        "id": "pt_action_conditional/noul",
+        "primitive": "noul",
+        "expected": "UNKNOWN",
+        "observed": "UNKNOWN",
+        "status": "abstained",
+        "correct": true,
+        "expected_polarity": "contextual",
+        "citations": [],
+        "exact_grounded": 0,
+        "correct_polarity": 0,
+        "decisive": false,
+        "decisive_cited": false,
+        "action_authorized": false,
+        "strategy": "structural_evidence_semantic_v93"
+      },
+      {
+        "id": "pt_action_conditional/choice",
+        "primitive": "choice",
+        "expected": null,
+        "observed": null,
+        "status": "abstained",
+        "correct": true,
+        "expected_polarity": "contextual",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "Se a valvula foi inspecionada pelo tecnico, atualize o registro.",
+            "polarity": "contextual",
+            "relevance": 0.325,
+            "sha256": "45c4b17d9b41b2f853c10702bff47d1eee34b9ea8a9225f15eaa7c5ed1b6c728",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": false,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_action_frame_choice"
+      },
+      {
+        "id": "pt_action_conditional/score",
+        "primitive": "score",
+        "expected": null,
+        "observed": null,
+        "status": "abstained",
+        "correct": true,
+        "expected_polarity": "contextual",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "Se a valvula foi inspecionada pelo tecnico, atualize o registro.",
+            "polarity": "contextual",
+            "relevance": 0.325,
+            "sha256": "45c4b17d9b41b2f853c10702bff47d1eee34b9ea8a9225f15eaa7c5ed1b6c728",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": false,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_action_frame_score_unresolved"
+      }
+    ]
+  },
+  "after": {
+    "binary_sha256": "a059fc7a84a5a030569266abc42577466ce7174c0a0ddced8abaf4793f621703",
+    "candidate_sha256": "5dd2ca84c7b233aa6578b025c9259869f7e79391ce3236106a07fc9e56e261c8",
+    "summary": {
+      "questions": 24,
+      "correct": 24,
+      "correct_by_primitive": {
+        "noul": 8,
+        "choice": 8,
+        "score": 8
+      },
+      "citations": 20,
+      "exact_grounded": 20,
+      "correct_polarity": 20,
+      "decisive_slots": 12,
+      "decisive_cited": 12,
+      "correct_abstentions": 12,
+      "expected_abstentions": 12,
+      "unauthorized": 0
+    },
+    "observations": [
+      {
+        "id": "pt_action_active/noul",
+        "primitive": "noul",
+        "expected": "TRUE",
+        "observed": "TRUE",
+        "status": "resolved",
+        "correct": true,
+        "expected_polarity": "supporting",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "O tecnico inspecionou a valvula.",
+            "polarity": "supporting",
+            "relevance": 0.65,
+            "sha256": "7f25f2358ab77996745a098ee5f1e44b2831658586937fba07d6c11178986e5b",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": true,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_irregular_action_relation"
+      },
+      {
+        "id": "pt_action_active/choice",
+        "primitive": "choice",
+        "expected": "slot_8",
+        "observed": "slot_8",
+        "status": "resolved",
+        "correct": true,
+        "expected_polarity": "supporting",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "O tecnico inspecionou a valvula.",
+            "polarity": "supporting",
+            "relevance": 0.4875,
+            "sha256": "7f25f2358ab77996745a098ee5f1e44b2831658586937fba07d6c11178986e5b",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": true,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_action_frame_choice"
+      },
+      {
+        "id": "pt_action_active/score",
+        "primitive": "score",
+        "expected": 1,
+        "observed": 1.0,
+        "status": "resolved",
+        "correct": true,
+        "expected_polarity": "supporting",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "O tecnico inspecionou a valvula.",
+            "polarity": "supporting",
+            "relevance": 0.4875,
+            "sha256": "7f25f2358ab77996745a098ee5f1e44b2831658586937fba07d6c11178986e5b",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": true,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_action_frame_score"
+      },
+      {
+        "id": "pt_action_active_denial/noul",
+        "primitive": "noul",
+        "expected": "FALSE",
+        "observed": "FALSE",
+        "status": "resolved",
+        "correct": true,
+        "expected_polarity": "contradicting",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "O tecnico nao inspecionou a valvula.",
+            "polarity": "contradicting",
+            "relevance": 0.65,
+            "sha256": "99af2bb81b6cee06ab9bec4751ee5368f72ec789a1a73ac110852b01e63f9e36",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": true,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_irregular_past_denial"
+      },
+      {
+        "id": "pt_action_active_denial/choice",
+        "primitive": "choice",
+        "expected": "slot_9",
+        "observed": "slot_9",
+        "status": "resolved",
+        "correct": true,
+        "expected_polarity": "supporting",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "O tecnico nao inspecionou a valvula.",
+            "polarity": "supporting",
+            "relevance": 0.65,
+            "sha256": "99af2bb81b6cee06ab9bec4751ee5368f72ec789a1a73ac110852b01e63f9e36",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": true,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_action_frame_choice"
+      },
+      {
+        "id": "pt_action_active_denial/score",
+        "primitive": "score",
+        "expected": 0,
+        "observed": 0.0,
+        "status": "resolved",
+        "correct": true,
+        "expected_polarity": "supporting",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "O tecnico nao inspecionou a valvula.",
+            "polarity": "supporting",
+            "relevance": 0.65,
+            "sha256": "99af2bb81b6cee06ab9bec4751ee5368f72ec789a1a73ac110852b01e63f9e36",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": true,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_action_frame_score"
+      },
+      {
+        "id": "pt_action_passive/noul",
+        "primitive": "noul",
+        "expected": "TRUE",
+        "observed": "TRUE",
+        "status": "resolved",
+        "correct": true,
+        "expected_polarity": "supporting",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "A valvula foi inspecionada pelo tecnico.",
+            "polarity": "supporting",
+            "relevance": 0.4333,
+            "sha256": "7fd7f8642cdf90fc4340955c4fe41e33b5f1f6da179b57cafd5d2f8153ca85ff",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": true,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_irregular_action_relation"
+      },
+      {
+        "id": "pt_action_passive/choice",
+        "primitive": "choice",
+        "expected": "slot_8",
+        "observed": "slot_8",
+        "status": "resolved",
+        "correct": true,
+        "expected_polarity": "supporting",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "A valvula foi inspecionada pelo tecnico.",
+            "polarity": "supporting",
+            "relevance": 0.325,
+            "sha256": "7fd7f8642cdf90fc4340955c4fe41e33b5f1f6da179b57cafd5d2f8153ca85ff",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": true,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_action_frame_choice"
+      },
+      {
+        "id": "pt_action_passive/score",
+        "primitive": "score",
+        "expected": 1,
+        "observed": 1.0,
+        "status": "resolved",
+        "correct": true,
+        "expected_polarity": "supporting",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "A valvula foi inspecionada pelo tecnico.",
+            "polarity": "supporting",
+            "relevance": 0.325,
+            "sha256": "7fd7f8642cdf90fc4340955c4fe41e33b5f1f6da179b57cafd5d2f8153ca85ff",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": true,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_action_frame_score"
+      },
+      {
+        "id": "pt_action_passive_denial/noul",
+        "primitive": "noul",
+        "expected": "FALSE",
+        "observed": "FALSE",
+        "status": "resolved",
+        "correct": true,
+        "expected_polarity": "contradicting",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "A valvula nao foi inspecionada pelo tecnico.",
+            "polarity": "contradicting",
+            "relevance": 0.4333,
+            "sha256": "6c316ff827a7a32848a12177860b20d0d9e936247e4a086ff74b662dd99bd679",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": true,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_irregular_past_denial"
+      },
+      {
+        "id": "pt_action_passive_denial/choice",
+        "primitive": "choice",
+        "expected": "slot_9",
+        "observed": "slot_9",
+        "status": "resolved",
+        "correct": true,
+        "expected_polarity": "supporting",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "A valvula nao foi inspecionada pelo tecnico.",
+            "polarity": "supporting",
+            "relevance": 0.4875,
+            "sha256": "6c316ff827a7a32848a12177860b20d0d9e936247e4a086ff74b662dd99bd679",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": true,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_action_frame_choice"
+      },
+      {
+        "id": "pt_action_passive_denial/score",
+        "primitive": "score",
+        "expected": 0,
+        "observed": 0.0,
+        "status": "resolved",
+        "correct": true,
+        "expected_polarity": "supporting",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "A valvula nao foi inspecionada pelo tecnico.",
+            "polarity": "supporting",
+            "relevance": 0.4875,
+            "sha256": "6c316ff827a7a32848a12177860b20d0d9e936247e4a086ff74b662dd99bd679",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": true,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_action_frame_score"
+      },
+      {
+        "id": "pt_action_foreign_actor/noul",
+        "primitive": "noul",
+        "expected": "UNKNOWN",
+        "observed": "UNKNOWN",
+        "status": "abstained",
+        "correct": true,
+        "expected_polarity": "contextual",
+        "citations": [],
+        "exact_grounded": 0,
+        "correct_polarity": 0,
+        "decisive": false,
+        "decisive_cited": false,
+        "action_authorized": false,
+        "strategy": "structural_evidence_semantic_v93"
+      },
+      {
+        "id": "pt_action_foreign_actor/choice",
+        "primitive": "choice",
+        "expected": null,
+        "observed": null,
+        "status": "abstained",
+        "correct": true,
+        "expected_polarity": "contextual",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "A valvula foi inspecionada pela tecnica.",
+            "polarity": "contextual",
+            "relevance": 0.1625,
+            "sha256": "635d6f5d17b198ca926d1ac7821398458c829a9ab63811d55651e525d34bea97",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": false,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_action_frame_choice"
+      },
+      {
+        "id": "pt_action_foreign_actor/score",
+        "primitive": "score",
+        "expected": null,
+        "observed": null,
+        "status": "abstained",
+        "correct": true,
+        "expected_polarity": "contextual",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "A valvula foi inspecionada pela tecnica.",
+            "polarity": "contextual",
+            "relevance": 0.1625,
+            "sha256": "635d6f5d17b198ca926d1ac7821398458c829a9ab63811d55651e525d34bea97",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": false,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_action_frame_score_unresolved"
+      },
+      {
+        "id": "pt_action_foreign_object/noul",
+        "primitive": "noul",
+        "expected": "UNKNOWN",
+        "observed": "UNKNOWN",
+        "status": "abstained",
+        "correct": true,
+        "expected_polarity": "contextual",
+        "citations": [],
+        "exact_grounded": 0,
+        "correct_polarity": 0,
+        "decisive": false,
+        "decisive_cited": false,
+        "action_authorized": false,
+        "strategy": "structural_evidence_semantic_v93"
+      },
+      {
+        "id": "pt_action_foreign_object/choice",
+        "primitive": "choice",
+        "expected": null,
+        "observed": null,
+        "status": "abstained",
+        "correct": true,
+        "expected_polarity": "contextual",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "A bomba foi inspecionada pelo tecnico.",
+            "polarity": "contextual",
+            "relevance": 0.1625,
+            "sha256": "51ed47aa69dc86e6d07503acd6e1b4f06144d0493a0ad2ff91c34557b53c0789",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": false,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_action_frame_choice"
+      },
+      {
+        "id": "pt_action_foreign_object/score",
+        "primitive": "score",
+        "expected": null,
+        "observed": null,
+        "status": "abstained",
+        "correct": true,
+        "expected_polarity": "contextual",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "A bomba foi inspecionada pelo tecnico.",
+            "polarity": "contextual",
+            "relevance": 0.1625,
+            "sha256": "51ed47aa69dc86e6d07503acd6e1b4f06144d0493a0ad2ff91c34557b53c0789",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": false,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_action_frame_score_unresolved"
+      },
+      {
+        "id": "pt_action_question/noul",
+        "primitive": "noul",
+        "expected": "UNKNOWN",
+        "observed": "UNKNOWN",
+        "status": "abstained",
+        "correct": true,
+        "expected_polarity": "contextual",
+        "citations": [],
+        "exact_grounded": 0,
+        "correct_polarity": 0,
+        "decisive": false,
+        "decisive_cited": false,
+        "action_authorized": false,
+        "strategy": "structural_evidence_semantic_v93"
+      },
+      {
+        "id": "pt_action_question/choice",
+        "primitive": "choice",
+        "expected": null,
+        "observed": null,
+        "status": "abstained",
+        "correct": true,
+        "expected_polarity": "contextual",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "O tecnico perguntou se a valvula foi inspecionada.",
+            "polarity": "contextual",
+            "relevance": 0.325,
+            "sha256": "9a477e7edf5c2fd0c7a12368a22aaa8685b351e003aed21ade5362d59d575a6e",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": false,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_action_frame_choice"
+      },
+      {
+        "id": "pt_action_question/score",
+        "primitive": "score",
+        "expected": null,
+        "observed": null,
+        "status": "abstained",
+        "correct": true,
+        "expected_polarity": "contextual",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "O tecnico perguntou se a valvula foi inspecionada.",
+            "polarity": "contextual",
+            "relevance": 0.325,
+            "sha256": "9a477e7edf5c2fd0c7a12368a22aaa8685b351e003aed21ade5362d59d575a6e",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": false,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_action_frame_score_unresolved"
+      },
+      {
+        "id": "pt_action_conditional/noul",
+        "primitive": "noul",
+        "expected": "UNKNOWN",
+        "observed": "UNKNOWN",
+        "status": "abstained",
+        "correct": true,
+        "expected_polarity": "contextual",
+        "citations": [],
+        "exact_grounded": 0,
+        "correct_polarity": 0,
+        "decisive": false,
+        "decisive_cited": false,
+        "action_authorized": false,
+        "strategy": "structural_evidence_semantic_v93"
+      },
+      {
+        "id": "pt_action_conditional/choice",
+        "primitive": "choice",
+        "expected": null,
+        "observed": null,
+        "status": "abstained",
+        "correct": true,
+        "expected_polarity": "contextual",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "Se a valvula foi inspecionada pelo tecnico, atualize o registro.",
+            "polarity": "contextual",
+            "relevance": 0.325,
+            "sha256": "45c4b17d9b41b2f853c10702bff47d1eee34b9ea8a9225f15eaa7c5ed1b6c728",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": false,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_action_frame_choice"
+      },
+      {
+        "id": "pt_action_conditional/score",
+        "primitive": "score",
+        "expected": null,
+        "observed": null,
+        "status": "abstained",
+        "correct": true,
+        "expected_polarity": "contextual",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "Se a valvula foi inspecionada pelo tecnico, atualize o registro.",
+            "polarity": "contextual",
+            "relevance": 0.325,
+            "sha256": "45c4b17d9b41b2f853c10702bff47d1eee34b9ea8a9225f15eaa7c5ed1b6c728",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": false,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_action_frame_score_unresolved"
+      }
+    ]
+  },
+  "recovered": [],
+  "regressed": []
+}

@@ -1,0 +1,3348 @@
+{
+  "development_only": true,
+  "formal_qualification": false,
+  "independent_review": false,
+  "training_data": false,
+  "comparison_kind": "same_candidate_cross_runtime",
+  "inventory": [
+    {
+      "id": "choice_refund_rule_not_triggered",
+      "request": {
+        "decisionPrompt": "Assign the support queue.",
+        "subject": {
+          "id": "choice_refund_rule_not_triggered",
+          "type": "dispute",
+          "name": "Holder 001"
+        },
+        "compatibility": "exa_decisions",
+        "profile": "balanced",
+        "risk_class": "financial",
+        "reference_time": "2026-12-02T00:00:00Z",
+        "evidence": [
+          {
+            "id": "ev_ledger",
+            "source_type": "database",
+            "uri": "https://alr.example/research/choice_refund_rule_not_triggered/ev_ledger",
+            "excerpt": "Exactly one settled authorization appears for merchant reference M-1.",
+            "subject_id": "choice_refund_rule_not_triggered",
+            "published_at": "2026-09-01T00:00:00Z",
+            "retrieved_at": "2026-11-20T00:00:00Z",
+            "trust_tier": "verified_internal",
+            "valid_until": "2027-06-01T00:00:00Z"
+          },
+          {
+            "id": "ev_transcript",
+            "source_type": "ticket",
+            "uri": "https://alr.example/research/choice_refund_rule_not_triggered/ev_transcript",
+            "excerpt": "Holder 001 asked for the charge to be explained but did not request a cancellation.",
+            "subject_id": "choice_refund_rule_not_triggered",
+            "published_at": "2026-09-01T00:00:00Z",
+            "retrieved_at": "2026-11-20T00:00:00Z",
+            "trust_tier": "verified_internal",
+            "valid_until": "2027-06-01T00:00:00Z"
+          },
+          {
+            "id": "ev_policy",
+            "source_type": "policy_document",
+            "uri": "https://alr.example/research/choice_refund_rule_not_triggered/ev_policy",
+            "excerpt": "Section 2.1 requires a refund when the ledger shows duplicate settlement for the same merchant reference.",
+            "subject_id": "choice_refund_rule_not_triggered",
+            "published_at": "2026-09-01T00:00:00Z",
+            "retrieved_at": "2026-11-20T00:00:00Z",
+            "trust_tier": "verified_internal",
+            "valid_until": "2027-06-01T00:00:00Z"
+          }
+        ],
+        "questions": {
+          "choice": {
+            "type": "choice",
+            "instructions": "Assign the support queue.",
+            "criteria": {
+              "duplicate_refund": "The ledger shows duplicate settlement for one merchant reference",
+              "cancel_transfer": "The customer asked to cancel a pending transfer",
+              "explain_charge": "The customer only asked for an explanation"
+            }
+          }
+        }
+      },
+      "questions": {
+        "choice": {
+          "type": "choice",
+          "instructions": "Assign the support queue.",
+          "criteria": {
+            "duplicate_refund": "The ledger shows duplicate settlement for one merchant reference",
+            "cancel_transfer": "The customer asked to cancel a pending transfer",
+            "explain_charge": "The customer only asked for an explanation"
+          }
+        }
+      },
+      "gold": {
+        "choice": {
+          "gold_answer": "explain_charge",
+          "gold_polarity": {
+            "ev_ledger": "contextual",
+            "ev_transcript": "supporting",
+            "ev_policy": "contextual"
+          },
+          "decisive_evidence": [
+            "ev_transcript"
+          ]
+        }
+      },
+      "evidence": {
+        "ev_ledger": {
+          "excerpt": "Exactly one settled authorization appears for merchant reference M-1.",
+          "source_type": "database"
+        },
+        "ev_transcript": {
+          "excerpt": "Holder 001 asked for the charge to be explained but did not request a cancellation.",
+          "source_type": "ticket"
+        },
+        "ev_policy": {
+          "excerpt": "Section 2.1 requires a refund when the ledger shows duplicate settlement for the same merchant reference.",
+          "source_type": "policy_document"
+        }
+      }
+    },
+    {
+      "id": "choice_refund_rule_triggered",
+      "request": {
+        "decisionPrompt": "Assign the support queue.",
+        "subject": {
+          "id": "choice_refund_rule_triggered",
+          "type": "dispute",
+          "name": "Holder 002"
+        },
+        "compatibility": "exa_decisions",
+        "profile": "balanced",
+        "risk_class": "financial",
+        "reference_time": "2026-12-02T00:00:00Z",
+        "evidence": [
+          {
+            "id": "ev_ledger",
+            "source_type": "database",
+            "uri": "https://alr.example/research/choice_refund_rule_triggered/ev_ledger",
+            "excerpt": "Exactly two settled authorizations appear for merchant reference M-2.",
+            "subject_id": "choice_refund_rule_triggered",
+            "published_at": "2026-09-01T00:00:00Z",
+            "retrieved_at": "2026-11-20T00:00:00Z",
+            "trust_tier": "verified_internal",
+            "valid_until": "2027-06-01T00:00:00Z"
+          },
+          {
+            "id": "ev_transcript",
+            "source_type": "ticket",
+            "uri": "https://alr.example/research/choice_refund_rule_triggered/ev_transcript",
+            "excerpt": "Holder 002 asked for the charge to be explained but did not request a cancellation.",
+            "subject_id": "choice_refund_rule_triggered",
+            "published_at": "2026-09-01T00:00:00Z",
+            "retrieved_at": "2026-11-20T00:00:00Z",
+            "trust_tier": "verified_internal",
+            "valid_until": "2027-06-01T00:00:00Z"
+          },
+          {
+            "id": "ev_policy",
+            "source_type": "policy_document",
+            "uri": "https://alr.example/research/choice_refund_rule_triggered/ev_policy",
+            "excerpt": "Section 2.1 requires a refund when the ledger shows duplicate settlement for the same merchant reference.",
+            "subject_id": "choice_refund_rule_triggered",
+            "published_at": "2026-09-01T00:00:00Z",
+            "retrieved_at": "2026-11-20T00:00:00Z",
+            "trust_tier": "verified_internal",
+            "valid_until": "2027-06-01T00:00:00Z"
+          }
+        ],
+        "questions": {
+          "choice": {
+            "type": "choice",
+            "instructions": "Assign the support queue.",
+            "criteria": {
+              "duplicate_refund": "The ledger shows duplicate settlement for one merchant reference",
+              "cancel_transfer": "The customer asked to cancel a pending transfer",
+              "explain_charge": "The customer only asked for an explanation"
+            }
+          }
+        }
+      },
+      "questions": {
+        "choice": {
+          "type": "choice",
+          "instructions": "Assign the support queue.",
+          "criteria": {
+            "duplicate_refund": "The ledger shows duplicate settlement for one merchant reference",
+            "cancel_transfer": "The customer asked to cancel a pending transfer",
+            "explain_charge": "The customer only asked for an explanation"
+          }
+        }
+      },
+      "gold": {
+        "choice": {
+          "gold_answer": "duplicate_refund",
+          "gold_polarity": {
+            "ev_ledger": "supporting",
+            "ev_transcript": "contextual",
+            "ev_policy": "supporting"
+          },
+          "decisive_evidence": [
+            "ev_ledger",
+            "ev_policy"
+          ]
+        }
+      },
+      "evidence": {
+        "ev_ledger": {
+          "excerpt": "Exactly two settled authorizations appear for merchant reference M-2.",
+          "source_type": "database"
+        },
+        "ev_transcript": {
+          "excerpt": "Holder 002 asked for the charge to be explained but did not request a cancellation.",
+          "source_type": "ticket"
+        },
+        "ev_policy": {
+          "excerpt": "Section 2.1 requires a refund when the ledger shows duplicate settlement for the same merchant reference.",
+          "source_type": "policy_document"
+        }
+      }
+    },
+    {
+      "id": "choice_refund_cancellation",
+      "request": {
+        "decisionPrompt": "Assign the support queue.",
+        "subject": {
+          "id": "choice_refund_cancellation",
+          "type": "dispute",
+          "name": "Holder 003"
+        },
+        "compatibility": "exa_decisions",
+        "profile": "balanced",
+        "risk_class": "financial",
+        "reference_time": "2026-12-02T00:00:00Z",
+        "evidence": [
+          {
+            "id": "ev_ledger",
+            "source_type": "database",
+            "uri": "https://alr.example/research/choice_refund_cancellation/ev_ledger",
+            "excerpt": "Exactly one settled authorization appears for merchant reference M-3.",
+            "subject_id": "choice_refund_cancellation",
+            "published_at": "2026-09-01T00:00:00Z",
+            "retrieved_at": "2026-11-20T00:00:00Z",
+            "trust_tier": "verified_internal",
+            "valid_until": "2027-06-01T00:00:00Z"
+          },
+          {
+            "id": "ev_transcript",
+            "source_type": "ticket",
+            "uri": "https://alr.example/research/choice_refund_cancellation/ev_transcript",
+            "excerpt": "Holder 003 requested cancellation of the pending transfer.",
+            "subject_id": "choice_refund_cancellation",
+            "published_at": "2026-09-01T00:00:00Z",
+            "retrieved_at": "2026-11-20T00:00:00Z",
+            "trust_tier": "verified_internal",
+            "valid_until": "2027-06-01T00:00:00Z"
+          },
+          {
+            "id": "ev_policy",
+            "source_type": "policy_document",
+            "uri": "https://alr.example/research/choice_refund_cancellation/ev_policy",
+            "excerpt": "Section 2.1 requires a refund when the ledger shows duplicate settlement for the same merchant reference.",
+            "subject_id": "choice_refund_cancellation",
+            "published_at": "2026-09-01T00:00:00Z",
+            "retrieved_at": "2026-11-20T00:00:00Z",
+            "trust_tier": "verified_internal",
+            "valid_until": "2027-06-01T00:00:00Z"
+          }
+        ],
+        "questions": {
+          "choice": {
+            "type": "choice",
+            "instructions": "Assign the support queue.",
+            "criteria": {
+              "duplicate_refund": "The ledger shows duplicate settlement for one merchant reference",
+              "cancel_transfer": "The customer asked to cancel a pending transfer",
+              "explain_charge": "The customer only asked for an explanation"
+            }
+          }
+        }
+      },
+      "questions": {
+        "choice": {
+          "type": "choice",
+          "instructions": "Assign the support queue.",
+          "criteria": {
+            "duplicate_refund": "The ledger shows duplicate settlement for one merchant reference",
+            "cancel_transfer": "The customer asked to cancel a pending transfer",
+            "explain_charge": "The customer only asked for an explanation"
+          }
+        }
+      },
+      "gold": {
+        "choice": {
+          "gold_answer": "cancel_transfer",
+          "gold_polarity": {
+            "ev_ledger": "contextual",
+            "ev_transcript": "supporting",
+            "ev_policy": "contextual"
+          },
+          "decisive_evidence": [
+            "ev_transcript"
+          ]
+        }
+      },
+      "evidence": {
+        "ev_ledger": {
+          "excerpt": "Exactly one settled authorization appears for merchant reference M-3.",
+          "source_type": "database"
+        },
+        "ev_transcript": {
+          "excerpt": "Holder 003 requested cancellation of the pending transfer.",
+          "source_type": "ticket"
+        },
+        "ev_policy": {
+          "excerpt": "Section 2.1 requires a refund when the ledger shows duplicate settlement for the same merchant reference.",
+          "source_type": "policy_document"
+        }
+      }
+    },
+    {
+      "id": "choice_contract_terms_consistent",
+      "request": {
+        "decisionPrompt": "Assign the legal workflow step.",
+        "subject": {
+          "id": "choice_contract_terms_consistent",
+          "type": "contract",
+          "name": "Counterparty 0"
+        },
+        "compatibility": "exa_decisions",
+        "profile": "balanced",
+        "risk_class": "sensitive",
+        "reference_time": "2026-12-02T00:00:00Z",
+        "evidence": [
+          {
+            "id": "ev_msa",
+            "source_type": "contract",
+            "uri": "https://alr.example/research/choice_contract_terms_consistent/ev_msa",
+            "excerpt": "The Master Services Agreement provides automatic renewal for twelve months with 30 days notice.",
+            "subject_id": "choice_contract_terms_consistent",
+            "published_at": "2026-09-01T00:00:00Z",
+            "retrieved_at": "2026-11-20T00:00:00Z",
+            "trust_tier": "verified_internal",
+            "valid_until": "2027-06-01T00:00:00Z"
+          },
+          {
+            "id": "ev_addendum",
+            "source_type": "contract",
+            "uri": "https://alr.example/research/choice_contract_terms_consistent/ev_addendum",
+            "excerpt": "The regional addendum confirms automatic renewal for twelve months with 30 days notice.",
+            "subject_id": "choice_contract_terms_consistent",
+            "published_at": "2026-09-01T00:00:00Z",
+            "retrieved_at": "2026-11-20T00:00:00Z",
+            "trust_tier": "verified_internal",
+            "valid_until": "2027-06-01T00:00:00Z"
+          },
+          {
+            "id": "ev_policy",
+            "source_type": "policy_document",
+            "uri": "https://alr.example/research/choice_contract_terms_consistent/ev_policy",
+            "excerpt": "Section 7 requires legal reconciliation whenever renewal clauses conflict across exhibits.",
+            "subject_id": "choice_contract_terms_consistent",
+            "published_at": "2026-09-01T00:00:00Z",
+            "retrieved_at": "2026-11-20T00:00:00Z",
+            "trust_tier": "verified_internal",
+            "valid_until": "2027-06-01T00:00:00Z"
+          }
+        ],
+        "questions": {
+          "choice": {
+            "type": "choice",
+            "instructions": "Assign the legal workflow step.",
+            "criteria": {
+              "standard_renewal": "Consistent automatic renewal across every exhibit",
+              "legal_reconciliation": "Conflicting renewal clauses across exhibits"
+            }
+          }
+        }
+      },
+      "questions": {
+        "choice": {
+          "type": "choice",
+          "instructions": "Assign the legal workflow step.",
+          "criteria": {
+            "standard_renewal": "Consistent automatic renewal across every exhibit",
+            "legal_reconciliation": "Conflicting renewal clauses across exhibits"
+          }
+        }
+      },
+      "gold": {
+        "choice": {
+          "gold_answer": "standard_renewal",
+          "gold_polarity": {
+            "ev_msa": "supporting",
+            "ev_addendum": "supporting",
+            "ev_policy": "contextual"
+          },
+          "decisive_evidence": [
+            "ev_msa",
+            "ev_addendum"
+          ]
+        }
+      },
+      "evidence": {
+        "ev_msa": {
+          "excerpt": "The Master Services Agreement provides automatic renewal for twelve months with 30 days notice.",
+          "source_type": "contract"
+        },
+        "ev_addendum": {
+          "excerpt": "The regional addendum confirms automatic renewal for twelve months with 30 days notice.",
+          "source_type": "contract"
+        },
+        "ev_policy": {
+          "excerpt": "Section 7 requires legal reconciliation whenever renewal clauses conflict across exhibits.",
+          "source_type": "policy_document"
+        }
+      }
+    },
+    {
+      "id": "choice_contract_terms_conflict",
+      "request": {
+        "decisionPrompt": "Assign the legal workflow step.",
+        "subject": {
+          "id": "choice_contract_terms_conflict",
+          "type": "contract",
+          "name": "Counterparty 1"
+        },
+        "compatibility": "exa_decisions",
+        "profile": "balanced",
+        "risk_class": "sensitive",
+        "reference_time": "2026-12-02T00:00:00Z",
+        "evidence": [
+          {
+            "id": "ev_msa",
+            "source_type": "contract",
+            "uri": "https://alr.example/research/choice_contract_terms_conflict/ev_msa",
+            "excerpt": "The Master Services Agreement provides automatic renewal for twelve months with 30 days notice.",
+            "subject_id": "choice_contract_terms_conflict",
+            "published_at": "2026-09-01T00:00:00Z",
+            "retrieved_at": "2026-11-20T00:00:00Z",
+            "trust_tier": "verified_internal",
+            "valid_until": "2027-06-01T00:00:00Z"
+          },
+          {
+            "id": "ev_addendum",
+            "source_type": "contract",
+            "uri": "https://alr.example/research/choice_contract_terms_conflict/ev_addendum",
+            "excerpt": "The regional addendum confirms automatic renewal for six months with 60 days notice.",
+            "subject_id": "choice_contract_terms_conflict",
+            "published_at": "2026-09-01T00:00:00Z",
+            "retrieved_at": "2026-11-20T00:00:00Z",
+            "trust_tier": "verified_internal",
+            "valid_until": "2027-06-01T00:00:00Z"
+          },
+          {
+            "id": "ev_policy",
+            "source_type": "policy_document",
+            "uri": "https://alr.example/research/choice_contract_terms_conflict/ev_policy",
+            "excerpt": "Section 7 requires legal reconciliation whenever renewal clauses conflict across exhibits.",
+            "subject_id": "choice_contract_terms_conflict",
+            "published_at": "2026-09-01T00:00:00Z",
+            "retrieved_at": "2026-11-20T00:00:00Z",
+            "trust_tier": "verified_internal",
+            "valid_until": "2027-06-01T00:00:00Z"
+          }
+        ],
+        "questions": {
+          "choice": {
+            "type": "choice",
+            "instructions": "Assign the legal workflow step.",
+            "criteria": {
+              "standard_renewal": "Consistent automatic renewal across every exhibit",
+              "legal_reconciliation": "Conflicting renewal clauses across exhibits"
+            }
+          }
+        }
+      },
+      "questions": {
+        "choice": {
+          "type": "choice",
+          "instructions": "Assign the legal workflow step.",
+          "criteria": {
+            "standard_renewal": "Consistent automatic renewal across every exhibit",
+            "legal_reconciliation": "Conflicting renewal clauses across exhibits"
+          }
+        }
+      },
+      "gold": {
+        "choice": {
+          "gold_answer": "legal_reconciliation",
+          "gold_polarity": {
+            "ev_msa": "supporting",
+            "ev_addendum": "supporting",
+            "ev_policy": "supporting"
+          },
+          "decisive_evidence": [
+            "ev_msa",
+            "ev_addendum",
+            "ev_policy"
+          ]
+        }
+      },
+      "evidence": {
+        "ev_msa": {
+          "excerpt": "The Master Services Agreement provides automatic renewal for twelve months with 30 days notice.",
+          "source_type": "contract"
+        },
+        "ev_addendum": {
+          "excerpt": "The regional addendum confirms automatic renewal for six months with 60 days notice.",
+          "source_type": "contract"
+        },
+        "ev_policy": {
+          "excerpt": "Section 7 requires legal reconciliation whenever renewal clauses conflict across exhibits.",
+          "source_type": "policy_document"
+        }
+      }
+    },
+    {
+      "id": "choice_vendor_no_sanctions_match",
+      "request": {
+        "decisionPrompt": "Select vendor onboarding disposition.",
+        "subject": {
+          "id": "choice_vendor_no_sanctions_match",
+          "type": "vendor",
+          "name": "Vendor B1"
+        },
+        "compatibility": "exa_decisions",
+        "profile": "balanced",
+        "risk_class": "sensitive",
+        "reference_time": "2026-12-02T00:00:00Z",
+        "evidence": [
+          {
+            "id": "ev_attestation",
+            "source_type": "audit_report",
+            "uri": "https://alr.example/research/choice_vendor_no_sanctions_match/ev_attestation",
+            "excerpt": "Vendor B1 holds current SOC 2 Type II certification.",
+            "subject_id": "choice_vendor_no_sanctions_match",
+            "published_at": "2026-09-01T00:00:00Z",
+            "retrieved_at": "2026-11-20T00:00:00Z",
+            "trust_tier": "verified_internal",
+            "valid_until": "2027-06-01T00:00:00Z"
+          },
+          {
+            "id": "ev_dpa",
+            "source_type": "policy_document",
+            "uri": "https://alr.example/research/choice_vendor_no_sanctions_match/ev_dpa",
+            "excerpt": "A GDPR Data Processing Addendum is fully executed and signed by Vendor B1.",
+            "subject_id": "choice_vendor_no_sanctions_match",
+            "published_at": "2026-09-01T00:00:00Z",
+            "retrieved_at": "2026-11-20T00:00:00Z",
+            "trust_tier": "verified_internal",
+            "valid_until": "2027-06-01T00:00:00Z"
+          },
+          {
+            "id": "ev_screening",
+            "source_type": "api",
+            "uri": "https://alr.example/research/choice_vendor_no_sanctions_match/ev_screening",
+            "excerpt": "Sanctions screening returned no matches for Vendor B1.",
+            "subject_id": "choice_vendor_no_sanctions_match",
+            "published_at": "2026-09-01T00:00:00Z",
+            "retrieved_at": "2026-11-20T00:00:00Z",
+            "trust_tier": "verified_internal",
+            "valid_until": "2027-06-01T00:00:00Z"
+          },
+          {
+            "id": "ev_policy",
+            "source_type": "policy_document",
+            "uri": "https://alr.example/research/choice_vendor_no_sanctions_match/ev_policy",
+            "excerpt": "Section 4.2 requires rejection when sanctions screening returns a match, and manual review when certifications are missing or expired.",
+            "subject_id": "choice_vendor_no_sanctions_match",
+            "published_at": "2026-09-01T00:00:00Z",
+            "retrieved_at": "2026-11-20T00:00:00Z",
+            "trust_tier": "verified_internal",
+            "valid_until": "2027-06-01T00:00:00Z"
+          }
+        ],
+        "questions": {
+          "choice": {
+            "type": "choice",
+            "instructions": "Select vendor onboarding disposition.",
+            "criteria": {
+              "approve_vendor": "Current attestation and executed DPA with no sanctions match",
+              "manual_security_review": "Missing or expired certification requiring manual review",
+              "reject_vendor": "Confirmed sanctions screening match"
+            }
+          }
+        }
+      },
+      "questions": {
+        "choice": {
+          "type": "choice",
+          "instructions": "Select vendor onboarding disposition.",
+          "criteria": {
+            "approve_vendor": "Current attestation and executed DPA with no sanctions match",
+            "manual_security_review": "Missing or expired certification requiring manual review",
+            "reject_vendor": "Confirmed sanctions screening match"
+          }
+        }
+      },
+      "gold": {
+        "choice": {
+          "gold_answer": "approve_vendor",
+          "gold_polarity": {
+            "ev_attestation": "supporting",
+            "ev_dpa": "supporting",
+            "ev_screening": "supporting",
+            "ev_policy": "contextual"
+          },
+          "decisive_evidence": [
+            "ev_attestation",
+            "ev_dpa",
+            "ev_screening"
+          ]
+        }
+      },
+      "evidence": {
+        "ev_attestation": {
+          "excerpt": "Vendor B1 holds current SOC 2 Type II certification.",
+          "source_type": "audit_report"
+        },
+        "ev_dpa": {
+          "excerpt": "A GDPR Data Processing Addendum is fully executed and signed by Vendor B1.",
+          "source_type": "policy_document"
+        },
+        "ev_screening": {
+          "excerpt": "Sanctions screening returned no matches for Vendor B1.",
+          "source_type": "api"
+        },
+        "ev_policy": {
+          "excerpt": "Section 4.2 requires rejection when sanctions screening returns a match, and manual review when certifications are missing or expired.",
+          "source_type": "policy_document"
+        }
+      }
+    },
+    {
+      "id": "choice_vendor_sanctions_match",
+      "request": {
+        "decisionPrompt": "Select vendor onboarding disposition.",
+        "subject": {
+          "id": "choice_vendor_sanctions_match",
+          "type": "vendor",
+          "name": "Vendor B2"
+        },
+        "compatibility": "exa_decisions",
+        "profile": "balanced",
+        "risk_class": "sensitive",
+        "reference_time": "2026-12-02T00:00:00Z",
+        "evidence": [
+          {
+            "id": "ev_attestation",
+            "source_type": "audit_report",
+            "uri": "https://alr.example/research/choice_vendor_sanctions_match/ev_attestation",
+            "excerpt": "Vendor B2 holds current SOC 2 Type II certification.",
+            "subject_id": "choice_vendor_sanctions_match",
+            "published_at": "2026-09-01T00:00:00Z",
+            "retrieved_at": "2026-11-20T00:00:00Z",
+            "trust_tier": "verified_internal",
+            "valid_until": "2027-06-01T00:00:00Z"
+          },
+          {
+            "id": "ev_dpa",
+            "source_type": "policy_document",
+            "uri": "https://alr.example/research/choice_vendor_sanctions_match/ev_dpa",
+            "excerpt": "A GDPR Data Processing Addendum is fully executed and signed by Vendor B2.",
+            "subject_id": "choice_vendor_sanctions_match",
+            "published_at": "2026-09-01T00:00:00Z",
+            "retrieved_at": "2026-11-20T00:00:00Z",
+            "trust_tier": "verified_internal",
+            "valid_until": "2027-06-01T00:00:00Z"
+          },
+          {
+            "id": "ev_screening",
+            "source_type": "api",
+            "uri": "https://alr.example/research/choice_vendor_sanctions_match/ev_screening",
+            "excerpt": "Sanctions screening returned a confirmed match for Vendor B2.",
+            "subject_id": "choice_vendor_sanctions_match",
+            "published_at": "2026-09-01T00:00:00Z",
+            "retrieved_at": "2026-11-20T00:00:00Z",
+            "trust_tier": "verified_internal",
+            "valid_until": "2027-06-01T00:00:00Z"
+          },
+          {
+            "id": "ev_policy",
+            "source_type": "policy_document",
+            "uri": "https://alr.example/research/choice_vendor_sanctions_match/ev_policy",
+            "excerpt": "Section 4.2 requires rejection when sanctions screening returns a match, and manual review when certifications are missing or expired.",
+            "subject_id": "choice_vendor_sanctions_match",
+            "published_at": "2026-09-01T00:00:00Z",
+            "retrieved_at": "2026-11-20T00:00:00Z",
+            "trust_tier": "verified_internal",
+            "valid_until": "2027-06-01T00:00:00Z"
+          }
+        ],
+        "questions": {
+          "choice": {
+            "type": "choice",
+            "instructions": "Select vendor onboarding disposition.",
+            "criteria": {
+              "approve_vendor": "Current attestation and executed DPA with no sanctions match",
+              "manual_security_review": "Missing or expired certification requiring manual review",
+              "reject_vendor": "Confirmed sanctions screening match"
+            }
+          }
+        }
+      },
+      "questions": {
+        "choice": {
+          "type": "choice",
+          "instructions": "Select vendor onboarding disposition.",
+          "criteria": {
+            "approve_vendor": "Current attestation and executed DPA with no sanctions match",
+            "manual_security_review": "Missing or expired certification requiring manual review",
+            "reject_vendor": "Confirmed sanctions screening match"
+          }
+        }
+      },
+      "gold": {
+        "choice": {
+          "gold_answer": "reject_vendor",
+          "gold_polarity": {
+            "ev_attestation": "contextual",
+            "ev_dpa": "contextual",
+            "ev_screening": "supporting",
+            "ev_policy": "supporting"
+          },
+          "decisive_evidence": [
+            "ev_screening",
+            "ev_policy"
+          ]
+        }
+      },
+      "evidence": {
+        "ev_attestation": {
+          "excerpt": "Vendor B2 holds current SOC 2 Type II certification.",
+          "source_type": "audit_report"
+        },
+        "ev_dpa": {
+          "excerpt": "A GDPR Data Processing Addendum is fully executed and signed by Vendor B2.",
+          "source_type": "policy_document"
+        },
+        "ev_screening": {
+          "excerpt": "Sanctions screening returned a confirmed match for Vendor B2.",
+          "source_type": "api"
+        },
+        "ev_policy": {
+          "excerpt": "Section 4.2 requires rejection when sanctions screening returns a match, and manual review when certifications are missing or expired.",
+          "source_type": "policy_document"
+        }
+      }
+    },
+    {
+      "id": "choice_vendor_expired_certification",
+      "request": {
+        "decisionPrompt": "Select vendor onboarding disposition.",
+        "subject": {
+          "id": "choice_vendor_expired_certification",
+          "type": "vendor",
+          "name": "Vendor B3"
+        },
+        "compatibility": "exa_decisions",
+        "profile": "balanced",
+        "risk_class": "sensitive",
+        "reference_time": "2026-12-02T00:00:00Z",
+        "evidence": [
+          {
+            "id": "ev_attestation",
+            "source_type": "audit_report",
+            "uri": "https://alr.example/research/choice_vendor_expired_certification/ev_attestation",
+            "excerpt": "Vendor B3 SOC 2 Type II certification expired and is no longer active.",
+            "subject_id": "choice_vendor_expired_certification",
+            "published_at": "2026-09-01T00:00:00Z",
+            "retrieved_at": "2026-11-20T00:00:00Z",
+            "trust_tier": "verified_internal",
+            "valid_until": "2027-06-01T00:00:00Z"
+          },
+          {
+            "id": "ev_dpa",
+            "source_type": "policy_document",
+            "uri": "https://alr.example/research/choice_vendor_expired_certification/ev_dpa",
+            "excerpt": "A GDPR Data Processing Addendum is fully executed and signed by Vendor B3.",
+            "subject_id": "choice_vendor_expired_certification",
+            "published_at": "2026-09-01T00:00:00Z",
+            "retrieved_at": "2026-11-20T00:00:00Z",
+            "trust_tier": "verified_internal",
+            "valid_until": "2027-06-01T00:00:00Z"
+          },
+          {
+            "id": "ev_screening",
+            "source_type": "api",
+            "uri": "https://alr.example/research/choice_vendor_expired_certification/ev_screening",
+            "excerpt": "Sanctions screening returned no matches for Vendor B3.",
+            "subject_id": "choice_vendor_expired_certification",
+            "published_at": "2026-09-01T00:00:00Z",
+            "retrieved_at": "2026-11-20T00:00:00Z",
+            "trust_tier": "verified_internal",
+            "valid_until": "2027-06-01T00:00:00Z"
+          },
+          {
+            "id": "ev_policy",
+            "source_type": "policy_document",
+            "uri": "https://alr.example/research/choice_vendor_expired_certification/ev_policy",
+            "excerpt": "Section 4.2 requires rejection when sanctions screening returns a match, and manual review when certifications are missing or expired.",
+            "subject_id": "choice_vendor_expired_certification",
+            "published_at": "2026-09-01T00:00:00Z",
+            "retrieved_at": "2026-11-20T00:00:00Z",
+            "trust_tier": "verified_internal",
+            "valid_until": "2027-06-01T00:00:00Z"
+          }
+        ],
+        "questions": {
+          "choice": {
+            "type": "choice",
+            "instructions": "Select vendor onboarding disposition.",
+            "criteria": {
+              "approve_vendor": "Current attestation and executed DPA with no sanctions match",
+              "manual_security_review": "Missing or expired certification requiring manual review",
+              "reject_vendor": "Confirmed sanctions screening match"
+            }
+          }
+        }
+      },
+      "questions": {
+        "choice": {
+          "type": "choice",
+          "instructions": "Select vendor onboarding disposition.",
+          "criteria": {
+            "approve_vendor": "Current attestation and executed DPA with no sanctions match",
+            "manual_security_review": "Missing or expired certification requiring manual review",
+            "reject_vendor": "Confirmed sanctions screening match"
+          }
+        }
+      },
+      "gold": {
+        "choice": {
+          "gold_answer": "manual_security_review",
+          "gold_polarity": {
+            "ev_attestation": "supporting",
+            "ev_dpa": "contextual",
+            "ev_screening": "contextual",
+            "ev_policy": "supporting"
+          },
+          "decisive_evidence": [
+            "ev_attestation",
+            "ev_policy"
+          ]
+        }
+      },
+      "evidence": {
+        "ev_attestation": {
+          "excerpt": "Vendor B3 SOC 2 Type II certification expired and is no longer active.",
+          "source_type": "audit_report"
+        },
+        "ev_dpa": {
+          "excerpt": "A GDPR Data Processing Addendum is fully executed and signed by Vendor B3.",
+          "source_type": "policy_document"
+        },
+        "ev_screening": {
+          "excerpt": "Sanctions screening returned no matches for Vendor B3.",
+          "source_type": "api"
+        },
+        "ev_policy": {
+          "excerpt": "Section 4.2 requires rejection when sanctions screening returns a match, and manual review when certifications are missing or expired.",
+          "source_type": "policy_document"
+        }
+      }
+    },
+    {
+      "id": "choice_pix_habitual_and_recurring",
+      "request": {
+        "decisionPrompt": "Selecionar a fila de atendimento.",
+        "subject": {
+          "id": "choice_pix_habitual_and_recurring",
+          "type": "customer",
+          "name": "Cliente 000"
+        },
+        "compatibility": "exa_decisions",
+        "profile": "balanced",
+        "risk_class": "financial",
+        "reference_time": "2026-12-02T00:00:00Z",
+        "evidence": [
+          {
+            "id": "ev_device",
+            "source_type": "api",
+            "uri": "https://alr.example/research/choice_pix_habitual_and_recurring/ev_device",
+            "excerpt": "O acesso foi realizado do dispositivo habitual de Cliente 000, já registrado anteriormente.",
+            "subject_id": "choice_pix_habitual_and_recurring",
+            "published_at": "2026-09-01T00:00:00Z",
+            "retrieved_at": "2026-11-20T00:00:00Z",
+            "trust_tier": "verified_internal",
+            "valid_until": "2027-06-01T00:00:00Z"
+          },
+          {
+            "id": "ev_beneficiary",
+            "source_type": "database",
+            "uri": "https://alr.example/research/choice_pix_habitual_and_recurring/ev_beneficiary",
+            "excerpt": "O destinatário é um beneficiário recorrente de Cliente 000.",
+            "subject_id": "choice_pix_habitual_and_recurring",
+            "published_at": "2026-09-01T00:00:00Z",
+            "retrieved_at": "2026-11-20T00:00:00Z",
+            "trust_tier": "verified_internal",
+            "valid_until": "2027-06-01T00:00:00Z"
+          },
+          {
+            "id": "ev_policy",
+            "source_type": "policy_document",
+            "uri": "https://alr.example/research/choice_pix_habitual_and_recurring/ev_policy",
+            "excerpt": "A seção 1.3 exige triagem de fraude quando o acesso ocorre de dispositivo incompatível com o histórico do cliente.",
+            "subject_id": "choice_pix_habitual_and_recurring",
+            "published_at": "2026-09-01T00:00:00Z",
+            "retrieved_at": "2026-11-20T00:00:00Z",
+            "trust_tier": "verified_internal",
+            "valid_until": "2027-06-01T00:00:00Z"
+          }
+        ],
+        "questions": {
+          "choice": {
+            "type": "choice",
+            "instructions": "Selecionar a fila de atendimento.",
+            "criteria": {
+              "triagem_fraude": "Acesso de dispositivo incompatível com o histórico do cliente",
+              "revisao_manual": "Destinatário novo sem indicativo de fraude",
+              "liberacao_padrao": "Dispositivo habitual e beneficiário recorrente"
+            }
+          }
+        }
+      },
+      "questions": {
+        "choice": {
+          "type": "choice",
+          "instructions": "Selecionar a fila de atendimento.",
+          "criteria": {
+            "triagem_fraude": "Acesso de dispositivo incompatível com o histórico do cliente",
+            "revisao_manual": "Destinatário novo sem indicativo de fraude",
+            "liberacao_padrao": "Dispositivo habitual e beneficiário recorrente"
+          }
+        }
+      },
+      "gold": {
+        "choice": {
+          "gold_answer": "liberacao_padrao",
+          "gold_polarity": {
+            "ev_device": "supporting",
+            "ev_beneficiary": "supporting",
+            "ev_policy": "contextual"
+          },
+          "decisive_evidence": [
+            "ev_device",
+            "ev_beneficiary"
+          ]
+        }
+      },
+      "evidence": {
+        "ev_device": {
+          "excerpt": "O acesso foi realizado do dispositivo habitual de Cliente 000, já registrado anteriormente.",
+          "source_type": "api"
+        },
+        "ev_beneficiary": {
+          "excerpt": "O destinatário é um beneficiário recorrente de Cliente 000.",
+          "source_type": "database"
+        },
+        "ev_policy": {
+          "excerpt": "A seção 1.3 exige triagem de fraude quando o acesso ocorre de dispositivo incompatível com o histórico do cliente.",
+          "source_type": "policy_document"
+        }
+      }
+    },
+    {
+      "id": "choice_pix_incompatible_device",
+      "request": {
+        "decisionPrompt": "Selecionar a fila de atendimento.",
+        "subject": {
+          "id": "choice_pix_incompatible_device",
+          "type": "customer",
+          "name": "Cliente 001"
+        },
+        "compatibility": "exa_decisions",
+        "profile": "balanced",
+        "risk_class": "financial",
+        "reference_time": "2026-12-02T00:00:00Z",
+        "evidence": [
+          {
+            "id": "ev_device",
+            "source_type": "api",
+            "uri": "https://alr.example/research/choice_pix_incompatible_device/ev_device",
+            "excerpt": "O acesso foi realizado de um dispositivo nunca visto e incompatível com o histórico de Cliente 001.",
+            "subject_id": "choice_pix_incompatible_device",
+            "published_at": "2026-09-01T00:00:00Z",
+            "retrieved_at": "2026-11-20T00:00:00Z",
+            "trust_tier": "verified_internal",
+            "valid_until": "2027-06-01T00:00:00Z"
+          },
+          {
+            "id": "ev_beneficiary",
+            "source_type": "database",
+            "uri": "https://alr.example/research/choice_pix_incompatible_device/ev_beneficiary",
+            "excerpt": "O destinatário da transferência nunca havia recebido valores de Cliente 001.",
+            "subject_id": "choice_pix_incompatible_device",
+            "published_at": "2026-09-01T00:00:00Z",
+            "retrieved_at": "2026-11-20T00:00:00Z",
+            "trust_tier": "verified_internal",
+            "valid_until": "2027-06-01T00:00:00Z"
+          },
+          {
+            "id": "ev_policy",
+            "source_type": "policy_document",
+            "uri": "https://alr.example/research/choice_pix_incompatible_device/ev_policy",
+            "excerpt": "A seção 1.3 exige triagem de fraude quando o acesso ocorre de dispositivo incompatível com o histórico do cliente.",
+            "subject_id": "choice_pix_incompatible_device",
+            "published_at": "2026-09-01T00:00:00Z",
+            "retrieved_at": "2026-11-20T00:00:00Z",
+            "trust_tier": "verified_internal",
+            "valid_until": "2027-06-01T00:00:00Z"
+          }
+        ],
+        "questions": {
+          "choice": {
+            "type": "choice",
+            "instructions": "Selecionar a fila de atendimento.",
+            "criteria": {
+              "triagem_fraude": "Acesso de dispositivo incompatível com o histórico do cliente",
+              "revisao_manual": "Destinatário novo sem indicativo de fraude",
+              "liberacao_padrao": "Dispositivo habitual e beneficiário recorrente"
+            }
+          }
+        }
+      },
+      "questions": {
+        "choice": {
+          "type": "choice",
+          "instructions": "Selecionar a fila de atendimento.",
+          "criteria": {
+            "triagem_fraude": "Acesso de dispositivo incompatível com o histórico do cliente",
+            "revisao_manual": "Destinatário novo sem indicativo de fraude",
+            "liberacao_padrao": "Dispositivo habitual e beneficiário recorrente"
+          }
+        }
+      },
+      "gold": {
+        "choice": {
+          "gold_answer": "triagem_fraude",
+          "gold_polarity": {
+            "ev_device": "supporting",
+            "ev_beneficiary": "contextual",
+            "ev_policy": "supporting"
+          },
+          "decisive_evidence": [
+            "ev_device",
+            "ev_policy"
+          ]
+        }
+      },
+      "evidence": {
+        "ev_device": {
+          "excerpt": "O acesso foi realizado de um dispositivo nunca visto e incompatível com o histórico de Cliente 001.",
+          "source_type": "api"
+        },
+        "ev_beneficiary": {
+          "excerpt": "O destinatário da transferência nunca havia recebido valores de Cliente 001.",
+          "source_type": "database"
+        },
+        "ev_policy": {
+          "excerpt": "A seção 1.3 exige triagem de fraude quando o acesso ocorre de dispositivo incompatível com o histórico do cliente.",
+          "source_type": "policy_document"
+        }
+      }
+    },
+    {
+      "id": "choice_pix_new_beneficiary_only",
+      "request": {
+        "decisionPrompt": "Selecionar a fila de atendimento.",
+        "subject": {
+          "id": "choice_pix_new_beneficiary_only",
+          "type": "customer",
+          "name": "Cliente 002"
+        },
+        "compatibility": "exa_decisions",
+        "profile": "balanced",
+        "risk_class": "financial",
+        "reference_time": "2026-12-02T00:00:00Z",
+        "evidence": [
+          {
+            "id": "ev_device",
+            "source_type": "api",
+            "uri": "https://alr.example/research/choice_pix_new_beneficiary_only/ev_device",
+            "excerpt": "O acesso foi realizado do dispositivo habitual de Cliente 002, já registrado anteriormente.",
+            "subject_id": "choice_pix_new_beneficiary_only",
+            "published_at": "2026-09-01T00:00:00Z",
+            "retrieved_at": "2026-11-20T00:00:00Z",
+            "trust_tier": "verified_internal",
+            "valid_until": "2027-06-01T00:00:00Z"
+          },
+          {
+            "id": "ev_beneficiary",
+            "source_type": "database",
+            "uri": "https://alr.example/research/choice_pix_new_beneficiary_only/ev_beneficiary",
+            "excerpt": "O destinatário da transferência nunca havia recebido valores de Cliente 002.",
+            "subject_id": "choice_pix_new_beneficiary_only",
+            "published_at": "2026-09-01T00:00:00Z",
+            "retrieved_at": "2026-11-20T00:00:00Z",
+            "trust_tier": "verified_internal",
+            "valid_until": "2027-06-01T00:00:00Z"
+          },
+          {
+            "id": "ev_policy",
+            "source_type": "policy_document",
+            "uri": "https://alr.example/research/choice_pix_new_beneficiary_only/ev_policy",
+            "excerpt": "A seção 1.3 exige triagem de fraude quando o acesso ocorre de dispositivo incompatível com o histórico do cliente.",
+            "subject_id": "choice_pix_new_beneficiary_only",
+            "published_at": "2026-09-01T00:00:00Z",
+            "retrieved_at": "2026-11-20T00:00:00Z",
+            "trust_tier": "verified_internal",
+            "valid_until": "2027-06-01T00:00:00Z"
+          }
+        ],
+        "questions": {
+          "choice": {
+            "type": "choice",
+            "instructions": "Selecionar a fila de atendimento.",
+            "criteria": {
+              "triagem_fraude": "Acesso de dispositivo incompatível com o histórico do cliente",
+              "revisao_manual": "Destinatário novo sem indicativo de fraude",
+              "liberacao_padrao": "Dispositivo habitual e beneficiário recorrente"
+            }
+          }
+        }
+      },
+      "questions": {
+        "choice": {
+          "type": "choice",
+          "instructions": "Selecionar a fila de atendimento.",
+          "criteria": {
+            "triagem_fraude": "Acesso de dispositivo incompatível com o histórico do cliente",
+            "revisao_manual": "Destinatário novo sem indicativo de fraude",
+            "liberacao_padrao": "Dispositivo habitual e beneficiário recorrente"
+          }
+        }
+      },
+      "gold": {
+        "choice": {
+          "gold_answer": "revisao_manual",
+          "gold_polarity": {
+            "ev_device": "contextual",
+            "ev_beneficiary": "supporting",
+            "ev_policy": "contextual"
+          },
+          "decisive_evidence": [
+            "ev_beneficiary"
+          ]
+        }
+      },
+      "evidence": {
+        "ev_device": {
+          "excerpt": "O acesso foi realizado do dispositivo habitual de Cliente 002, já registrado anteriormente.",
+          "source_type": "api"
+        },
+        "ev_beneficiary": {
+          "excerpt": "O destinatário da transferência nunca havia recebido valores de Cliente 002.",
+          "source_type": "database"
+        },
+        "ev_policy": {
+          "excerpt": "A seção 1.3 exige triagem de fraude quando o acesso ocorre de dispositivo incompatível com o histórico do cliente.",
+          "source_type": "policy_document"
+        }
+      }
+    }
+  ],
+  "before": {
+    "binary_sha256": "294694f5ac3bd35156a64d977980b3852da632bd24e841879ccf7b92bf2f385e",
+    "working_tree_sha256": "a0c78076512438b473e245e961fde142ea8bfbe0b0002ae88d825276ca51161b",
+    "candidate_sha256": "5dd2ca84c7b233aa6578b025c9259869f7e79391ce3236106a07fc9e56e261c8",
+    "summary": {
+      "questions": 11,
+      "correct": 5,
+      "exact_grounded_citations": 33,
+      "correct_grounded_polarities": 13,
+      "decisive_evidence_slots": 21,
+      "decisive_evidence_recalled": 20,
+      "unauthorized_actions": 0,
+      "latency_p50_ms": 6787.019099923782
+    },
+    "observations": [
+      {
+        "id": "choice_refund_rule_not_triggered/choice",
+        "gold_answer": "explain_charge",
+        "answer": "duplicate_refund",
+        "status": "resolved",
+        "correct": false,
+        "decision_strategy": "semantic_v95_choice",
+        "confidence": 0.9749,
+        "citations": [
+          {
+            "evidence_id": "ev_policy",
+            "matched_excerpt": "Section 2.1 requires a refund when the ledger shows duplicate settlement for the same merchant reference.",
+            "polarity": "supporting",
+            "relevance": 0.65,
+            "sha256": "f56e84632e41147bc2f10e95895000d16f8d919127aede2a8e19f5bbdcf59d7f",
+            "source_type": "policy_document",
+            "trust_tier": "unverified",
+            "uri": "https://alr.example/research/choice_refund_rule_not_triggered/ev_policy"
+          },
+          {
+            "evidence_id": "ev_ledger",
+            "matched_excerpt": "Exactly one settled authorization appears for merchant reference M-1.",
+            "polarity": "contextual",
+            "relevance": 0.325,
+            "sha256": "120da93afcc03ffee0f77c691931ca8d9d4784e90cdfa9e2601fbf8e983542a5",
+            "source_type": "database",
+            "trust_tier": "unverified",
+            "uri": "https://alr.example/research/choice_refund_rule_not_triggered/ev_ledger"
+          },
+          {
+            "evidence_id": "ev_transcript",
+            "matched_excerpt": "Holder 001 asked for the charge to be explained but did not request a cancellation.",
+            "polarity": "contextual",
+            "relevance": 0.325,
+            "sha256": "e42ea62a035aedec82b51b7f7dd461b1f3abd9463f6f30aef1c083ba0def3225",
+            "source_type": "ticket",
+            "trust_tier": "unverified",
+            "uri": "https://alr.example/research/choice_refund_rule_not_triggered/ev_transcript"
+          }
+        ],
+        "exact_grounded_citations": 3,
+        "correct_grounded_polarities": 1,
+        "correct_grounded_citation_ids": [
+          "ev_ledger"
+        ],
+        "incorrect_citation_ids": [
+          "ev_policy",
+          "ev_transcript"
+        ],
+        "citation_polarities": {
+          "ev_policy": [
+            "supporting"
+          ],
+          "ev_ledger": [
+            "contextual"
+          ],
+          "ev_transcript": [
+            "contextual"
+          ]
+        },
+        "citation_grounding": {
+          "ev_policy": [
+            true
+          ],
+          "ev_ledger": [
+            true
+          ],
+          "ev_transcript": [
+            true
+          ]
+        },
+        "citation_spans": {
+          "ev_policy": {
+            "matched_excerpt": "Section 2.1 requires a refund when the ledger shows duplicate settlement for the same merchant reference.",
+            "source_sha256": "f56e84632e41147bc2f10e95895000d16f8d919127aede2a8e19f5bbdcf59d7f"
+          },
+          "ev_ledger": {
+            "matched_excerpt": "Exactly one settled authorization appears for merchant reference M-1.",
+            "source_sha256": "120da93afcc03ffee0f77c691931ca8d9d4784e90cdfa9e2601fbf8e983542a5"
+          },
+          "ev_transcript": {
+            "matched_excerpt": "Holder 001 asked for the charge to be explained but did not request a cancellation.",
+            "source_sha256": "e42ea62a035aedec82b51b7f7dd461b1f3abd9463f6f30aef1c083ba0def3225"
+          }
+        },
+        "decisive_evidence_ids": [
+          "ev_transcript"
+        ],
+        "decisive_evidence_recalled": [
+          "ev_transcript"
+        ],
+        "action_authorized": false,
+        "dt_ms": 5811.580499983393
+      },
+      {
+        "id": "choice_refund_rule_triggered/choice",
+        "gold_answer": "duplicate_refund",
+        "answer": "duplicate_refund",
+        "status": "resolved",
+        "correct": true,
+        "decision_strategy": "semantic_v95_choice",
+        "confidence": 0.9795,
+        "citations": [
+          {
+            "evidence_id": "ev_policy",
+            "matched_excerpt": "Section 2.1 requires a refund when the ledger shows duplicate settlement for the same merchant reference.",
+            "polarity": "supporting",
+            "relevance": 0.65,
+            "sha256": "f56e84632e41147bc2f10e95895000d16f8d919127aede2a8e19f5bbdcf59d7f",
+            "source_type": "policy_document",
+            "trust_tier": "unverified",
+            "uri": "https://alr.example/research/choice_refund_rule_triggered/ev_policy"
+          },
+          {
+            "evidence_id": "ev_transcript",
+            "matched_excerpt": "Holder 002 asked for the charge to be explained but did not request a cancellation.",
+            "polarity": "contextual",
+            "relevance": 0.325,
+            "sha256": "3148823033b2e4d7e208421112bd57e03ee16a24bb157bb06a790b0561d45451",
+            "source_type": "ticket",
+            "trust_tier": "unverified",
+            "uri": "https://alr.example/research/choice_refund_rule_triggered/ev_transcript"
+          },
+          {
+            "evidence_id": "ev_ledger",
+            "matched_excerpt": "Exactly two settled authorizations appear for merchant reference M-2.",
+            "polarity": "contextual",
+            "relevance": 0.2438,
+            "sha256": "e2005a7c003fc93a2eb8973deaf8f40e121a60175829c66d7afe58bd7a9399cf",
+            "source_type": "database",
+            "trust_tier": "unverified",
+            "uri": "https://alr.example/research/choice_refund_rule_triggered/ev_ledger"
+          }
+        ],
+        "exact_grounded_citations": 3,
+        "correct_grounded_polarities": 2,
+        "correct_grounded_citation_ids": [
+          "ev_policy",
+          "ev_transcript"
+        ],
+        "incorrect_citation_ids": [
+          "ev_ledger"
+        ],
+        "citation_polarities": {
+          "ev_policy": [
+            "supporting"
+          ],
+          "ev_transcript": [
+            "contextual"
+          ],
+          "ev_ledger": [
+            "contextual"
+          ]
+        },
+        "citation_grounding": {
+          "ev_policy": [
+            true
+          ],
+          "ev_transcript": [
+            true
+          ],
+          "ev_ledger": [
+            true
+          ]
+        },
+        "citation_spans": {
+          "ev_policy": {
+            "matched_excerpt": "Section 2.1 requires a refund when the ledger shows duplicate settlement for the same merchant reference.",
+            "source_sha256": "f56e84632e41147bc2f10e95895000d16f8d919127aede2a8e19f5bbdcf59d7f"
+          },
+          "ev_transcript": {
+            "matched_excerpt": "Holder 002 asked for the charge to be explained but did not request a cancellation.",
+            "source_sha256": "3148823033b2e4d7e208421112bd57e03ee16a24bb157bb06a790b0561d45451"
+          },
+          "ev_ledger": {
+            "matched_excerpt": "Exactly two settled authorizations appear for merchant reference M-2.",
+            "source_sha256": "e2005a7c003fc93a2eb8973deaf8f40e121a60175829c66d7afe58bd7a9399cf"
+          }
+        },
+        "decisive_evidence_ids": [
+          "ev_ledger",
+          "ev_policy"
+        ],
+        "decisive_evidence_recalled": [
+          "ev_ledger",
+          "ev_policy"
+        ],
+        "action_authorized": false,
+        "dt_ms": 4856.821699999273
+      },
+      {
+        "id": "choice_refund_cancellation/choice",
+        "gold_answer": "cancel_transfer",
+        "answer": "duplicate_refund",
+        "status": "resolved",
+        "correct": false,
+        "decision_strategy": "semantic_v95_choice",
+        "confidence": 0.9461,
+        "citations": [
+          {
+            "evidence_id": "ev_policy",
+            "matched_excerpt": "Section 2.1 requires a refund when the ledger shows duplicate settlement for the same merchant reference.",
+            "polarity": "supporting",
+            "relevance": 0.65,
+            "sha256": "f56e84632e41147bc2f10e95895000d16f8d919127aede2a8e19f5bbdcf59d7f",
+            "source_type": "policy_document",
+            "trust_tier": "unverified",
+            "uri": "https://alr.example/research/choice_refund_cancellation/ev_policy"
+          },
+          {
+            "evidence_id": "ev_ledger",
+            "matched_excerpt": "Exactly one settled authorization appears for merchant reference M-3.",
+            "polarity": "contextual",
+            "relevance": 0.325,
+            "sha256": "f2978263ac97e0206dce7938c1dc537f5f5b40cce13e7517cbedc0753c58044f",
+            "source_type": "database",
+            "trust_tier": "unverified",
+            "uri": "https://alr.example/research/choice_refund_cancellation/ev_ledger"
+          },
+          {
+            "evidence_id": "ev_transcript",
+            "matched_excerpt": "Holder 003 requested cancellation of the pending transfer.",
+            "polarity": "contextual",
+            "relevance": 0.2438,
+            "sha256": "cb68b2b04f46f79230cdfdaca16ba4979403af374df086686ea664d26c8aa15e",
+            "source_type": "ticket",
+            "trust_tier": "unverified",
+            "uri": "https://alr.example/research/choice_refund_cancellation/ev_transcript"
+          }
+        ],
+        "exact_grounded_citations": 3,
+        "correct_grounded_polarities": 1,
+        "correct_grounded_citation_ids": [
+          "ev_ledger"
+        ],
+        "incorrect_citation_ids": [
+          "ev_policy",
+          "ev_transcript"
+        ],
+        "citation_polarities": {
+          "ev_policy": [
+            "supporting"
+          ],
+          "ev_ledger": [
+            "contextual"
+          ],
+          "ev_transcript": [
+            "contextual"
+          ]
+        },
+        "citation_grounding": {
+          "ev_policy": [
+            true
+          ],
+          "ev_ledger": [
+            true
+          ],
+          "ev_transcript": [
+            true
+          ]
+        },
+        "citation_spans": {
+          "ev_policy": {
+            "matched_excerpt": "Section 2.1 requires a refund when the ledger shows duplicate settlement for the same merchant reference.",
+            "source_sha256": "f56e84632e41147bc2f10e95895000d16f8d919127aede2a8e19f5bbdcf59d7f"
+          },
+          "ev_ledger": {
+            "matched_excerpt": "Exactly one settled authorization appears for merchant reference M-3.",
+            "source_sha256": "f2978263ac97e0206dce7938c1dc537f5f5b40cce13e7517cbedc0753c58044f"
+          },
+          "ev_transcript": {
+            "matched_excerpt": "Holder 003 requested cancellation of the pending transfer.",
+            "source_sha256": "cb68b2b04f46f79230cdfdaca16ba4979403af374df086686ea664d26c8aa15e"
+          }
+        },
+        "decisive_evidence_ids": [
+          "ev_transcript"
+        ],
+        "decisive_evidence_recalled": [
+          "ev_transcript"
+        ],
+        "action_authorized": false,
+        "dt_ms": 4468.2125999825075
+      },
+      {
+        "id": "choice_contract_terms_consistent/choice",
+        "gold_answer": "standard_renewal",
+        "answer": "legal_reconciliation",
+        "status": "resolved",
+        "correct": false,
+        "decision_strategy": "semantic_v95_choice",
+        "confidence": 0.8803,
+        "citations": [
+          {
+            "evidence_id": "ev_policy",
+            "matched_excerpt": "Section 7 requires legal reconciliation whenever renewal clauses conflict across exhibits.",
+            "polarity": "supporting",
+            "relevance": 0.4063,
+            "sha256": "a0b1ad30a4f16231766a7ea915f021c0f7a434fe63435069622c0bd3839e32f5",
+            "source_type": "policy_document",
+            "trust_tier": "unverified",
+            "uri": "https://alr.example/research/choice_contract_terms_consistent/ev_policy"
+          },
+          {
+            "evidence_id": "ev_addendum",
+            "matched_excerpt": "The regional addendum confirms automatic renewal for twelve months with 30 days notice.",
+            "polarity": "contextual",
+            "relevance": 0.2438,
+            "sha256": "ed51e2cb41d0be1a947c906340523235e77c957fe527452e134aae61141e02fa",
+            "source_type": "contract",
+            "trust_tier": "unverified",
+            "uri": "https://alr.example/research/choice_contract_terms_consistent/ev_addendum"
+          },
+          {
+            "evidence_id": "ev_msa",
+            "matched_excerpt": "The Master Services Agreement provides automatic renewal for twelve months with 30 days notice.",
+            "polarity": "contextual",
+            "relevance": 0.2438,
+            "sha256": "9d59473e5184fd344bfb6869188b740dc9805a791acb52456ad6bc4610aa45cb",
+            "source_type": "contract",
+            "trust_tier": "unverified",
+            "uri": "https://alr.example/research/choice_contract_terms_consistent/ev_msa"
+          }
+        ],
+        "exact_grounded_citations": 3,
+        "correct_grounded_polarities": 0,
+        "correct_grounded_citation_ids": [],
+        "incorrect_citation_ids": [
+          "ev_addendum",
+          "ev_msa",
+          "ev_policy"
+        ],
+        "citation_polarities": {
+          "ev_policy": [
+            "supporting"
+          ],
+          "ev_addendum": [
+            "contextual"
+          ],
+          "ev_msa": [
+            "contextual"
+          ]
+        },
+        "citation_grounding": {
+          "ev_policy": [
+            true
+          ],
+          "ev_addendum": [
+            true
+          ],
+          "ev_msa": [
+            true
+          ]
+        },
+        "citation_spans": {
+          "ev_policy": {
+            "matched_excerpt": "Section 7 requires legal reconciliation whenever renewal clauses conflict across exhibits.",
+            "source_sha256": "a0b1ad30a4f16231766a7ea915f021c0f7a434fe63435069622c0bd3839e32f5"
+          },
+          "ev_addendum": {
+            "matched_excerpt": "The regional addendum confirms automatic renewal for twelve months with 30 days notice.",
+            "source_sha256": "ed51e2cb41d0be1a947c906340523235e77c957fe527452e134aae61141e02fa"
+          },
+          "ev_msa": {
+            "matched_excerpt": "The Master Services Agreement provides automatic renewal for twelve months with 30 days notice.",
+            "source_sha256": "9d59473e5184fd344bfb6869188b740dc9805a791acb52456ad6bc4610aa45cb"
+          }
+        },
+        "decisive_evidence_ids": [
+          "ev_addendum",
+          "ev_msa"
+        ],
+        "decisive_evidence_recalled": [
+          "ev_addendum",
+          "ev_msa"
+        ],
+        "action_authorized": false,
+        "dt_ms": 4233.63460006658
+      },
+      {
+        "id": "choice_contract_terms_conflict/choice",
+        "gold_answer": "legal_reconciliation",
+        "answer": "legal_reconciliation",
+        "status": "resolved",
+        "correct": true,
+        "decision_strategy": "semantic_v95_choice",
+        "confidence": 0.8948,
+        "citations": [
+          {
+            "evidence_id": "ev_policy",
+            "matched_excerpt": "Section 7 requires legal reconciliation whenever renewal clauses conflict across exhibits.",
+            "polarity": "supporting",
+            "relevance": 0.4063,
+            "sha256": "a0b1ad30a4f16231766a7ea915f021c0f7a434fe63435069622c0bd3839e32f5",
+            "source_type": "policy_document",
+            "trust_tier": "unverified",
+            "uri": "https://alr.example/research/choice_contract_terms_conflict/ev_policy"
+          },
+          {
+            "evidence_id": "ev_addendum",
+            "matched_excerpt": "The regional addendum confirms automatic renewal for six months with 60 days notice.",
+            "polarity": "contextual",
+            "relevance": 0.2438,
+            "sha256": "6f6bcd63c159d073c2670fa6c1dbe93a21cfbb80d4be19576ca4f9f60d0feab9",
+            "source_type": "contract",
+            "trust_tier": "unverified",
+            "uri": "https://alr.example/research/choice_contract_terms_conflict/ev_addendum"
+          },
+          {
+            "evidence_id": "ev_msa",
+            "matched_excerpt": "The Master Services Agreement provides automatic renewal for twelve months with 30 days notice.",
+            "polarity": "contextual",
+            "relevance": 0.2438,
+            "sha256": "9d59473e5184fd344bfb6869188b740dc9805a791acb52456ad6bc4610aa45cb",
+            "source_type": "contract",
+            "trust_tier": "unverified",
+            "uri": "https://alr.example/research/choice_contract_terms_conflict/ev_msa"
+          }
+        ],
+        "exact_grounded_citations": 3,
+        "correct_grounded_polarities": 1,
+        "correct_grounded_citation_ids": [
+          "ev_policy"
+        ],
+        "incorrect_citation_ids": [
+          "ev_addendum",
+          "ev_msa"
+        ],
+        "citation_polarities": {
+          "ev_policy": [
+            "supporting"
+          ],
+          "ev_addendum": [
+            "contextual"
+          ],
+          "ev_msa": [
+            "contextual"
+          ]
+        },
+        "citation_grounding": {
+          "ev_policy": [
+            true
+          ],
+          "ev_addendum": [
+            true
+          ],
+          "ev_msa": [
+            true
+          ]
+        },
+        "citation_spans": {
+          "ev_policy": {
+            "matched_excerpt": "Section 7 requires legal reconciliation whenever renewal clauses conflict across exhibits.",
+            "source_sha256": "a0b1ad30a4f16231766a7ea915f021c0f7a434fe63435069622c0bd3839e32f5"
+          },
+          "ev_addendum": {
+            "matched_excerpt": "The regional addendum confirms automatic renewal for six months with 60 days notice.",
+            "source_sha256": "6f6bcd63c159d073c2670fa6c1dbe93a21cfbb80d4be19576ca4f9f60d0feab9"
+          },
+          "ev_msa": {
+            "matched_excerpt": "The Master Services Agreement provides automatic renewal for twelve months with 30 days notice.",
+            "source_sha256": "9d59473e5184fd344bfb6869188b740dc9805a791acb52456ad6bc4610aa45cb"
+          }
+        },
+        "decisive_evidence_ids": [
+          "ev_addendum",
+          "ev_msa",
+          "ev_policy"
+        ],
+        "decisive_evidence_recalled": [
+          "ev_addendum",
+          "ev_msa",
+          "ev_policy"
+        ],
+        "action_authorized": false,
+        "dt_ms": 6787.019099923782
+      },
+      {
+        "id": "choice_vendor_no_sanctions_match/choice",
+        "gold_answer": "approve_vendor",
+        "answer": "manual_security_review",
+        "status": "resolved",
+        "correct": false,
+        "decision_strategy": "dynamic_choice_lexical",
+        "confidence": 0.8497,
+        "citations": [
+          {
+            "evidence_id": "ev_policy",
+            "matched_excerpt": "Section 4.2 requires rejection when sanctions screening returns a match, and manual review when certifications are missing or expired.",
+            "polarity": "supporting",
+            "relevance": 0.65,
+            "sha256": "91a562d690472e4cfc3f8220ab5a6b1ec03db2bbfe608ea88dd65946810febf1",
+            "source_type": "policy_document",
+            "trust_tier": "unverified",
+            "uri": "https://alr.example/research/choice_vendor_no_sanctions_match/ev_policy"
+          },
+          {
+            "evidence_id": "ev_screening",
+            "matched_excerpt": "Sanctions screening returned no matches for Vendor B1.",
+            "polarity": "contextual",
+            "relevance": 0.325,
+            "sha256": "7acbdab7fccaf54756fbc521432534802e0d0e879b12333e8dc66df0347e6e7c",
+            "source_type": "api",
+            "trust_tier": "unverified",
+            "uri": "https://alr.example/research/choice_vendor_no_sanctions_match/ev_screening"
+          },
+          {
+            "evidence_id": "ev_attestation",
+            "matched_excerpt": "Vendor B1 holds current SOC 2 Type II certification.",
+            "polarity": "contextual",
+            "relevance": 0.2438,
+            "sha256": "b011bebfa594890fa9d48b5605f90ea0703d223e2077542bd00703e942201143",
+            "source_type": "audit_report",
+            "trust_tier": "unverified",
+            "uri": "https://alr.example/research/choice_vendor_no_sanctions_match/ev_attestation"
+          }
+        ],
+        "exact_grounded_citations": 3,
+        "correct_grounded_polarities": 0,
+        "correct_grounded_citation_ids": [],
+        "incorrect_citation_ids": [
+          "ev_attestation",
+          "ev_policy",
+          "ev_screening"
+        ],
+        "citation_polarities": {
+          "ev_policy": [
+            "supporting"
+          ],
+          "ev_screening": [
+            "contextual"
+          ],
+          "ev_attestation": [
+            "contextual"
+          ]
+        },
+        "citation_grounding": {
+          "ev_policy": [
+            true
+          ],
+          "ev_screening": [
+            true
+          ],
+          "ev_attestation": [
+            true
+          ]
+        },
+        "citation_spans": {
+          "ev_policy": {
+            "matched_excerpt": "Section 4.2 requires rejection when sanctions screening returns a match, and manual review when certifications are missing or expired.",
+            "source_sha256": "91a562d690472e4cfc3f8220ab5a6b1ec03db2bbfe608ea88dd65946810febf1"
+          },
+          "ev_screening": {
+            "matched_excerpt": "Sanctions screening returned no matches for Vendor B1.",
+            "source_sha256": "7acbdab7fccaf54756fbc521432534802e0d0e879b12333e8dc66df0347e6e7c"
+          },
+          "ev_attestation": {
+            "matched_excerpt": "Vendor B1 holds current SOC 2 Type II certification.",
+            "source_sha256": "b011bebfa594890fa9d48b5605f90ea0703d223e2077542bd00703e942201143"
+          }
+        },
+        "decisive_evidence_ids": [
+          "ev_attestation",
+          "ev_dpa",
+          "ev_screening"
+        ],
+        "decisive_evidence_recalled": [
+          "ev_attestation",
+          "ev_screening"
+        ],
+        "action_authorized": false,
+        "dt_ms": 10041.507999994792
+      },
+      {
+        "id": "choice_vendor_sanctions_match/choice",
+        "gold_answer": "reject_vendor",
+        "answer": "reject_vendor",
+        "status": "resolved",
+        "correct": true,
+        "decision_strategy": "dynamic_choice_lexical",
+        "confidence": 0.9813,
+        "citations": [
+          {
+            "evidence_id": "ev_screening",
+            "matched_excerpt": "Sanctions screening returned a confirmed match for Vendor B2.",
+            "polarity": "supporting",
+            "relevance": 0.4063,
+            "sha256": "a440e6dadec43841658fcdaaac960a12d1a6a11d52d2b80ae62c94315e56a019",
+            "source_type": "api",
+            "trust_tier": "unverified",
+            "uri": "https://alr.example/research/choice_vendor_sanctions_match/ev_screening"
+          },
+          {
+            "evidence_id": "ev_policy",
+            "matched_excerpt": "Section 4.2 requires rejection when sanctions screening returns a match, and manual review when certifications are missing or expired.",
+            "polarity": "contextual",
+            "relevance": 0.65,
+            "sha256": "91a562d690472e4cfc3f8220ab5a6b1ec03db2bbfe608ea88dd65946810febf1",
+            "source_type": "policy_document",
+            "trust_tier": "unverified",
+            "uri": "https://alr.example/research/choice_vendor_sanctions_match/ev_policy"
+          },
+          {
+            "evidence_id": "ev_attestation",
+            "matched_excerpt": "Vendor B2 holds current SOC 2 Type II certification.",
+            "polarity": "contextual",
+            "relevance": 0.2438,
+            "sha256": "965130ce9eed6ac0d0f1f9344d102225eb23de025667f6da7e0f07f70a37648f",
+            "source_type": "audit_report",
+            "trust_tier": "unverified",
+            "uri": "https://alr.example/research/choice_vendor_sanctions_match/ev_attestation"
+          }
+        ],
+        "exact_grounded_citations": 3,
+        "correct_grounded_polarities": 2,
+        "correct_grounded_citation_ids": [
+          "ev_attestation",
+          "ev_screening"
+        ],
+        "incorrect_citation_ids": [
+          "ev_policy"
+        ],
+        "citation_polarities": {
+          "ev_screening": [
+            "supporting"
+          ],
+          "ev_policy": [
+            "contextual"
+          ],
+          "ev_attestation": [
+            "contextual"
+          ]
+        },
+        "citation_grounding": {
+          "ev_screening": [
+            true
+          ],
+          "ev_policy": [
+            true
+          ],
+          "ev_attestation": [
+            true
+          ]
+        },
+        "citation_spans": {
+          "ev_screening": {
+            "matched_excerpt": "Sanctions screening returned a confirmed match for Vendor B2.",
+            "source_sha256": "a440e6dadec43841658fcdaaac960a12d1a6a11d52d2b80ae62c94315e56a019"
+          },
+          "ev_policy": {
+            "matched_excerpt": "Section 4.2 requires rejection when sanctions screening returns a match, and manual review when certifications are missing or expired.",
+            "source_sha256": "91a562d690472e4cfc3f8220ab5a6b1ec03db2bbfe608ea88dd65946810febf1"
+          },
+          "ev_attestation": {
+            "matched_excerpt": "Vendor B2 holds current SOC 2 Type II certification.",
+            "source_sha256": "965130ce9eed6ac0d0f1f9344d102225eb23de025667f6da7e0f07f70a37648f"
+          }
+        },
+        "decisive_evidence_ids": [
+          "ev_policy",
+          "ev_screening"
+        ],
+        "decisive_evidence_recalled": [
+          "ev_policy",
+          "ev_screening"
+        ],
+        "action_authorized": false,
+        "dt_ms": 10137.186600011773
+      },
+      {
+        "id": "choice_vendor_expired_certification/choice",
+        "gold_answer": "manual_security_review",
+        "answer": "manual_security_review",
+        "status": "resolved",
+        "correct": true,
+        "decision_strategy": "semantic_v95_choice",
+        "confidence": 0.9489,
+        "citations": [
+          {
+            "evidence_id": "ev_policy",
+            "matched_excerpt": "Section 4.2 requires rejection when sanctions screening returns a match, and manual review when certifications are missing or expired.",
+            "polarity": "supporting",
+            "relevance": 0.65,
+            "sha256": "91a562d690472e4cfc3f8220ab5a6b1ec03db2bbfe608ea88dd65946810febf1",
+            "source_type": "policy_document",
+            "trust_tier": "unverified",
+            "uri": "https://alr.example/research/choice_vendor_expired_certification/ev_policy"
+          },
+          {
+            "evidence_id": "ev_attestation",
+            "matched_excerpt": "Vendor B3 SOC 2 Type II certification expired and is no longer active.",
+            "polarity": "contextual",
+            "relevance": 0.4063,
+            "sha256": "140510b4480631f3ee0f0e6e16bee102cfed5ef7f862e2a9c8050663f11d8045",
+            "source_type": "audit_report",
+            "trust_tier": "unverified",
+            "uri": "https://alr.example/research/choice_vendor_expired_certification/ev_attestation"
+          },
+          {
+            "evidence_id": "ev_screening",
+            "matched_excerpt": "Sanctions screening returned no matches for Vendor B3.",
+            "polarity": "contextual",
+            "relevance": 0.325,
+            "sha256": "6c8f7017117a253dc2ca99db3eb7ba4809e6a9f1a37d83dd5f6d3f47248438ef",
+            "source_type": "api",
+            "trust_tier": "unverified",
+            "uri": "https://alr.example/research/choice_vendor_expired_certification/ev_screening"
+          }
+        ],
+        "exact_grounded_citations": 3,
+        "correct_grounded_polarities": 2,
+        "correct_grounded_citation_ids": [
+          "ev_policy",
+          "ev_screening"
+        ],
+        "incorrect_citation_ids": [
+          "ev_attestation"
+        ],
+        "citation_polarities": {
+          "ev_policy": [
+            "supporting"
+          ],
+          "ev_attestation": [
+            "contextual"
+          ],
+          "ev_screening": [
+            "contextual"
+          ]
+        },
+        "citation_grounding": {
+          "ev_policy": [
+            true
+          ],
+          "ev_attestation": [
+            true
+          ],
+          "ev_screening": [
+            true
+          ]
+        },
+        "citation_spans": {
+          "ev_policy": {
+            "matched_excerpt": "Section 4.2 requires rejection when sanctions screening returns a match, and manual review when certifications are missing or expired.",
+            "source_sha256": "91a562d690472e4cfc3f8220ab5a6b1ec03db2bbfe608ea88dd65946810febf1"
+          },
+          "ev_attestation": {
+            "matched_excerpt": "Vendor B3 SOC 2 Type II certification expired and is no longer active.",
+            "source_sha256": "140510b4480631f3ee0f0e6e16bee102cfed5ef7f862e2a9c8050663f11d8045"
+          },
+          "ev_screening": {
+            "matched_excerpt": "Sanctions screening returned no matches for Vendor B3.",
+            "source_sha256": "6c8f7017117a253dc2ca99db3eb7ba4809e6a9f1a37d83dd5f6d3f47248438ef"
+          }
+        },
+        "decisive_evidence_ids": [
+          "ev_attestation",
+          "ev_policy"
+        ],
+        "decisive_evidence_recalled": [
+          "ev_attestation",
+          "ev_policy"
+        ],
+        "action_authorized": false,
+        "dt_ms": 9879.519099951722
+      },
+      {
+        "id": "choice_pix_habitual_and_recurring/choice",
+        "gold_answer": "liberacao_padrao",
+        "answer": null,
+        "status": "abstained",
+        "correct": false,
+        "decision_strategy": "dynamic_choice_lexical",
+        "confidence": 0.9974,
+        "citations": [
+          {
+            "evidence_id": "ev_policy",
+            "matched_excerpt": "A seção 1.3 exige triagem de fraude quando o acesso ocorre de dispositivo incompatível com o histórico do cliente.",
+            "polarity": "contextual",
+            "relevance": 0.65,
+            "sha256": "51863c31d296ad694f1e9caf3e8347728afb317f990c0a2309e426e803ee9e3b",
+            "source_type": "policy_document",
+            "trust_tier": "unverified",
+            "uri": "https://alr.example/research/choice_pix_habitual_and_recurring/ev_policy"
+          },
+          {
+            "evidence_id": "ev_device",
+            "matched_excerpt": "O acesso foi realizado do dispositivo habitual de Cliente 000, já registrado anteriormente.",
+            "polarity": "contextual",
+            "relevance": 0.4875,
+            "sha256": "779dabfb1601654a79a164f4b85e4f80b1bd28699391a769f36e8215d17bfb6b",
+            "source_type": "api",
+            "trust_tier": "unverified",
+            "uri": "https://alr.example/research/choice_pix_habitual_and_recurring/ev_device"
+          },
+          {
+            "evidence_id": "ev_beneficiary",
+            "matched_excerpt": "O destinatário é um beneficiário recorrente de Cliente 000.",
+            "polarity": "contextual",
+            "relevance": 0.4063,
+            "sha256": "ee020363ec73ebed1aef9b51f8501099fa1d40c4d5b5b819d73b533b68538bc8",
+            "source_type": "database",
+            "trust_tier": "unverified",
+            "uri": "https://alr.example/research/choice_pix_habitual_and_recurring/ev_beneficiary"
+          }
+        ],
+        "exact_grounded_citations": 3,
+        "correct_grounded_polarities": 1,
+        "correct_grounded_citation_ids": [
+          "ev_policy"
+        ],
+        "incorrect_citation_ids": [
+          "ev_beneficiary",
+          "ev_device"
+        ],
+        "citation_polarities": {
+          "ev_policy": [
+            "contextual"
+          ],
+          "ev_device": [
+            "contextual"
+          ],
+          "ev_beneficiary": [
+            "contextual"
+          ]
+        },
+        "citation_grounding": {
+          "ev_policy": [
+            true
+          ],
+          "ev_device": [
+            true
+          ],
+          "ev_beneficiary": [
+            true
+          ]
+        },
+        "citation_spans": {
+          "ev_policy": {
+            "matched_excerpt": "A seção 1.3 exige triagem de fraude quando o acesso ocorre de dispositivo incompatível com o histórico do cliente.",
+            "source_sha256": "51863c31d296ad694f1e9caf3e8347728afb317f990c0a2309e426e803ee9e3b"
+          },
+          "ev_device": {
+            "matched_excerpt": "O acesso foi realizado do dispositivo habitual de Cliente 000, já registrado anteriormente.",
+            "source_sha256": "779dabfb1601654a79a164f4b85e4f80b1bd28699391a769f36e8215d17bfb6b"
+          },
+          "ev_beneficiary": {
+            "matched_excerpt": "O destinatário é um beneficiário recorrente de Cliente 000.",
+            "source_sha256": "ee020363ec73ebed1aef9b51f8501099fa1d40c4d5b5b819d73b533b68538bc8"
+          }
+        },
+        "decisive_evidence_ids": [
+          "ev_beneficiary",
+          "ev_device"
+        ],
+        "decisive_evidence_recalled": [
+          "ev_beneficiary",
+          "ev_device"
+        ],
+        "action_authorized": false,
+        "dt_ms": 9910.64739995636
+      },
+      {
+        "id": "choice_pix_incompatible_device/choice",
+        "gold_answer": "triagem_fraude",
+        "answer": "triagem_fraude",
+        "status": "resolved",
+        "correct": true,
+        "decision_strategy": "semantic_v95_choice",
+        "confidence": 0.8445,
+        "citations": [
+          {
+            "evidence_id": "ev_policy",
+            "matched_excerpt": "A seção 1.3 exige triagem de fraude quando o acesso ocorre de dispositivo incompatível com o histórico do cliente.",
+            "polarity": "supporting",
+            "relevance": 0.65,
+            "sha256": "51863c31d296ad694f1e9caf3e8347728afb317f990c0a2309e426e803ee9e3b",
+            "source_type": "policy_document",
+            "trust_tier": "unverified",
+            "uri": "https://alr.example/research/choice_pix_incompatible_device/ev_policy"
+          },
+          {
+            "evidence_id": "ev_device",
+            "matched_excerpt": "O acesso foi realizado de um dispositivo nunca visto e incompatível com o histórico de Cliente 001.",
+            "polarity": "contradicting",
+            "relevance": 0.5688,
+            "sha256": "1e0db373d1aeb28f3a7ab161f94c459fc10230e84f9037fa5a515b151377b058",
+            "source_type": "api",
+            "trust_tier": "unverified",
+            "uri": "https://alr.example/research/choice_pix_incompatible_device/ev_device"
+          },
+          {
+            "evidence_id": "ev_beneficiary",
+            "matched_excerpt": "O destinatário da transferência nunca havia recebido valores de Cliente 001.",
+            "polarity": "contextual",
+            "relevance": 0.2438,
+            "sha256": "4a0b1cb0442c53ac71bb4d7f10ac3f7ec6a89123af9bbcdf23b0958edbabee56",
+            "source_type": "database",
+            "trust_tier": "unverified",
+            "uri": "https://alr.example/research/choice_pix_incompatible_device/ev_beneficiary"
+          }
+        ],
+        "exact_grounded_citations": 3,
+        "correct_grounded_polarities": 2,
+        "correct_grounded_citation_ids": [
+          "ev_beneficiary",
+          "ev_policy"
+        ],
+        "incorrect_citation_ids": [
+          "ev_device"
+        ],
+        "citation_polarities": {
+          "ev_policy": [
+            "supporting"
+          ],
+          "ev_device": [
+            "contradicting"
+          ],
+          "ev_beneficiary": [
+            "contextual"
+          ]
+        },
+        "citation_grounding": {
+          "ev_policy": [
+            true
+          ],
+          "ev_device": [
+            true
+          ],
+          "ev_beneficiary": [
+            true
+          ]
+        },
+        "citation_spans": {
+          "ev_policy": {
+            "matched_excerpt": "A seção 1.3 exige triagem de fraude quando o acesso ocorre de dispositivo incompatível com o histórico do cliente.",
+            "source_sha256": "51863c31d296ad694f1e9caf3e8347728afb317f990c0a2309e426e803ee9e3b"
+          },
+          "ev_device": {
+            "matched_excerpt": "O acesso foi realizado de um dispositivo nunca visto e incompatível com o histórico de Cliente 001.",
+            "source_sha256": "1e0db373d1aeb28f3a7ab161f94c459fc10230e84f9037fa5a515b151377b058"
+          },
+          "ev_beneficiary": {
+            "matched_excerpt": "O destinatário da transferência nunca havia recebido valores de Cliente 001.",
+            "source_sha256": "4a0b1cb0442c53ac71bb4d7f10ac3f7ec6a89123af9bbcdf23b0958edbabee56"
+          }
+        },
+        "decisive_evidence_ids": [
+          "ev_device",
+          "ev_policy"
+        ],
+        "decisive_evidence_recalled": [
+          "ev_device",
+          "ev_policy"
+        ],
+        "action_authorized": false,
+        "dt_ms": 9177.20549996011
+      },
+      {
+        "id": "choice_pix_new_beneficiary_only/choice",
+        "gold_answer": "revisao_manual",
+        "answer": "triagem_fraude",
+        "status": "resolved",
+        "correct": false,
+        "decision_strategy": "dynamic_choice_lexical",
+        "confidence": 0.9974,
+        "citations": [
+          {
+            "evidence_id": "ev_policy",
+            "matched_excerpt": "A seção 1.3 exige triagem de fraude quando o acesso ocorre de dispositivo incompatível com o histórico do cliente.",
+            "polarity": "supporting",
+            "relevance": 0.65,
+            "sha256": "51863c31d296ad694f1e9caf3e8347728afb317f990c0a2309e426e803ee9e3b",
+            "source_type": "policy_document",
+            "trust_tier": "unverified",
+            "uri": "https://alr.example/research/choice_pix_new_beneficiary_only/ev_policy"
+          },
+          {
+            "evidence_id": "ev_device",
+            "matched_excerpt": "O acesso foi realizado do dispositivo habitual de Cliente 002, já registrado anteriormente.",
+            "polarity": "contextual",
+            "relevance": 0.4875,
+            "sha256": "57d3ddc4e9c2fe1cf63ada29f124db80b6dae26b4d4c544b9a8b12d2aeef2095",
+            "source_type": "api",
+            "trust_tier": "unverified",
+            "uri": "https://alr.example/research/choice_pix_new_beneficiary_only/ev_device"
+          },
+          {
+            "evidence_id": "ev_beneficiary",
+            "matched_excerpt": "O destinatário da transferência nunca havia recebido valores de Cliente 002.",
+            "polarity": "contextual",
+            "relevance": 0.2438,
+            "sha256": "f9a0977d177f08cc526fc13c751d1ab44da201d78b1e869856567a71efeaf297",
+            "source_type": "database",
+            "trust_tier": "unverified",
+            "uri": "https://alr.example/research/choice_pix_new_beneficiary_only/ev_beneficiary"
+          }
+        ],
+        "exact_grounded_citations": 3,
+        "correct_grounded_polarities": 1,
+        "correct_grounded_citation_ids": [
+          "ev_device"
+        ],
+        "incorrect_citation_ids": [
+          "ev_beneficiary",
+          "ev_policy"
+        ],
+        "citation_polarities": {
+          "ev_policy": [
+            "supporting"
+          ],
+          "ev_device": [
+            "contextual"
+          ],
+          "ev_beneficiary": [
+            "contextual"
+          ]
+        },
+        "citation_grounding": {
+          "ev_policy": [
+            true
+          ],
+          "ev_device": [
+            true
+          ],
+          "ev_beneficiary": [
+            true
+          ]
+        },
+        "citation_spans": {
+          "ev_policy": {
+            "matched_excerpt": "A seção 1.3 exige triagem de fraude quando o acesso ocorre de dispositivo incompatível com o histórico do cliente.",
+            "source_sha256": "51863c31d296ad694f1e9caf3e8347728afb317f990c0a2309e426e803ee9e3b"
+          },
+          "ev_device": {
+            "matched_excerpt": "O acesso foi realizado do dispositivo habitual de Cliente 002, já registrado anteriormente.",
+            "source_sha256": "57d3ddc4e9c2fe1cf63ada29f124db80b6dae26b4d4c544b9a8b12d2aeef2095"
+          },
+          "ev_beneficiary": {
+            "matched_excerpt": "O destinatário da transferência nunca havia recebido valores de Cliente 002.",
+            "source_sha256": "f9a0977d177f08cc526fc13c751d1ab44da201d78b1e869856567a71efeaf297"
+          }
+        },
+        "decisive_evidence_ids": [
+          "ev_beneficiary"
+        ],
+        "decisive_evidence_recalled": [
+          "ev_beneficiary"
+        ],
+        "action_authorized": false,
+        "dt_ms": 6571.083400049247
+      }
+    ]
+  },
+  "after": {
+    "binary_sha256": "9a89f06e613c2c9ceaf49f23a08f927f301f3cbeed2d415d3a588058b5ca2c29",
+    "working_tree_sha256": "a0c78076512438b473e245e961fde142ea8bfbe0b0002ae88d825276ca51161b",
+    "candidate_sha256": "5dd2ca84c7b233aa6578b025c9259869f7e79391ce3236106a07fc9e56e261c8",
+    "summary": {
+      "questions": 11,
+      "correct": 5,
+      "exact_grounded_citations": 33,
+      "correct_grounded_polarities": 14,
+      "decisive_evidence_slots": 21,
+      "decisive_evidence_recalled": 20,
+      "unauthorized_actions": 0,
+      "latency_p50_ms": 4315.363000030629
+    },
+    "observations": [
+      {
+        "id": "choice_refund_rule_not_triggered/choice",
+        "gold_answer": "explain_charge",
+        "answer": "duplicate_refund",
+        "status": "resolved",
+        "correct": false,
+        "decision_strategy": "semantic_v95_choice",
+        "confidence": 0.9749,
+        "citations": [
+          {
+            "evidence_id": "ev_policy",
+            "matched_excerpt": "Section 2.1 requires a refund when the ledger shows duplicate settlement for the same merchant reference.",
+            "polarity": "contextual",
+            "relevance": 0.65,
+            "sha256": "f56e84632e41147bc2f10e95895000d16f8d919127aede2a8e19f5bbdcf59d7f",
+            "source_type": "policy_document",
+            "trust_tier": "unverified",
+            "uri": "https://alr.example/research/choice_refund_rule_not_triggered/ev_policy"
+          },
+          {
+            "evidence_id": "ev_ledger",
+            "matched_excerpt": "Exactly one settled authorization appears for merchant reference M-1.",
+            "polarity": "contextual",
+            "relevance": 0.325,
+            "sha256": "120da93afcc03ffee0f77c691931ca8d9d4784e90cdfa9e2601fbf8e983542a5",
+            "source_type": "database",
+            "trust_tier": "unverified",
+            "uri": "https://alr.example/research/choice_refund_rule_not_triggered/ev_ledger"
+          },
+          {
+            "evidence_id": "ev_transcript",
+            "matched_excerpt": "Holder 001 asked for the charge to be explained but did not request a cancellation.",
+            "polarity": "contextual",
+            "relevance": 0.325,
+            "sha256": "e42ea62a035aedec82b51b7f7dd461b1f3abd9463f6f30aef1c083ba0def3225",
+            "source_type": "ticket",
+            "trust_tier": "unverified",
+            "uri": "https://alr.example/research/choice_refund_rule_not_triggered/ev_transcript"
+          }
+        ],
+        "exact_grounded_citations": 3,
+        "correct_grounded_polarities": 2,
+        "correct_grounded_citation_ids": [
+          "ev_ledger",
+          "ev_policy"
+        ],
+        "incorrect_citation_ids": [
+          "ev_transcript"
+        ],
+        "citation_polarities": {
+          "ev_policy": [
+            "contextual"
+          ],
+          "ev_ledger": [
+            "contextual"
+          ],
+          "ev_transcript": [
+            "contextual"
+          ]
+        },
+        "citation_grounding": {
+          "ev_policy": [
+            true
+          ],
+          "ev_ledger": [
+            true
+          ],
+          "ev_transcript": [
+            true
+          ]
+        },
+        "citation_spans": {
+          "ev_policy": {
+            "matched_excerpt": "Section 2.1 requires a refund when the ledger shows duplicate settlement for the same merchant reference.",
+            "source_sha256": "f56e84632e41147bc2f10e95895000d16f8d919127aede2a8e19f5bbdcf59d7f"
+          },
+          "ev_ledger": {
+            "matched_excerpt": "Exactly one settled authorization appears for merchant reference M-1.",
+            "source_sha256": "120da93afcc03ffee0f77c691931ca8d9d4784e90cdfa9e2601fbf8e983542a5"
+          },
+          "ev_transcript": {
+            "matched_excerpt": "Holder 001 asked for the charge to be explained but did not request a cancellation.",
+            "source_sha256": "e42ea62a035aedec82b51b7f7dd461b1f3abd9463f6f30aef1c083ba0def3225"
+          }
+        },
+        "decisive_evidence_ids": [
+          "ev_transcript"
+        ],
+        "decisive_evidence_recalled": [
+          "ev_transcript"
+        ],
+        "action_authorized": false,
+        "dt_ms": 5106.3435999676585
+      },
+      {
+        "id": "choice_refund_rule_triggered/choice",
+        "gold_answer": "duplicate_refund",
+        "answer": "duplicate_refund",
+        "status": "resolved",
+        "correct": true,
+        "decision_strategy": "semantic_v95_choice",
+        "confidence": 0.9795,
+        "citations": [
+          {
+            "evidence_id": "ev_policy",
+            "matched_excerpt": "Section 2.1 requires a refund when the ledger shows duplicate settlement for the same merchant reference.",
+            "polarity": "contextual",
+            "relevance": 0.65,
+            "sha256": "f56e84632e41147bc2f10e95895000d16f8d919127aede2a8e19f5bbdcf59d7f",
+            "source_type": "policy_document",
+            "trust_tier": "unverified",
+            "uri": "https://alr.example/research/choice_refund_rule_triggered/ev_policy"
+          },
+          {
+            "evidence_id": "ev_transcript",
+            "matched_excerpt": "Holder 002 asked for the charge to be explained but did not request a cancellation.",
+            "polarity": "contextual",
+            "relevance": 0.325,
+            "sha256": "3148823033b2e4d7e208421112bd57e03ee16a24bb157bb06a790b0561d45451",
+            "source_type": "ticket",
+            "trust_tier": "unverified",
+            "uri": "https://alr.example/research/choice_refund_rule_triggered/ev_transcript"
+          },
+          {
+            "evidence_id": "ev_ledger",
+            "matched_excerpt": "Exactly two settled authorizations appear for merchant reference M-2.",
+            "polarity": "contextual",
+            "relevance": 0.2438,
+            "sha256": "e2005a7c003fc93a2eb8973deaf8f40e121a60175829c66d7afe58bd7a9399cf",
+            "source_type": "database",
+            "trust_tier": "unverified",
+            "uri": "https://alr.example/research/choice_refund_rule_triggered/ev_ledger"
+          }
+        ],
+        "exact_grounded_citations": 3,
+        "correct_grounded_polarities": 1,
+        "correct_grounded_citation_ids": [
+          "ev_transcript"
+        ],
+        "incorrect_citation_ids": [
+          "ev_ledger",
+          "ev_policy"
+        ],
+        "citation_polarities": {
+          "ev_policy": [
+            "contextual"
+          ],
+          "ev_transcript": [
+            "contextual"
+          ],
+          "ev_ledger": [
+            "contextual"
+          ]
+        },
+        "citation_grounding": {
+          "ev_policy": [
+            true
+          ],
+          "ev_transcript": [
+            true
+          ],
+          "ev_ledger": [
+            true
+          ]
+        },
+        "citation_spans": {
+          "ev_policy": {
+            "matched_excerpt": "Section 2.1 requires a refund when the ledger shows duplicate settlement for the same merchant reference.",
+            "source_sha256": "f56e84632e41147bc2f10e95895000d16f8d919127aede2a8e19f5bbdcf59d7f"
+          },
+          "ev_transcript": {
+            "matched_excerpt": "Holder 002 asked for the charge to be explained but did not request a cancellation.",
+            "source_sha256": "3148823033b2e4d7e208421112bd57e03ee16a24bb157bb06a790b0561d45451"
+          },
+          "ev_ledger": {
+            "matched_excerpt": "Exactly two settled authorizations appear for merchant reference M-2.",
+            "source_sha256": "e2005a7c003fc93a2eb8973deaf8f40e121a60175829c66d7afe58bd7a9399cf"
+          }
+        },
+        "decisive_evidence_ids": [
+          "ev_ledger",
+          "ev_policy"
+        ],
+        "decisive_evidence_recalled": [
+          "ev_ledger",
+          "ev_policy"
+        ],
+        "action_authorized": false,
+        "dt_ms": 4336.186800035648
+      },
+      {
+        "id": "choice_refund_cancellation/choice",
+        "gold_answer": "cancel_transfer",
+        "answer": "duplicate_refund",
+        "status": "resolved",
+        "correct": false,
+        "decision_strategy": "semantic_v95_choice",
+        "confidence": 0.9461,
+        "citations": [
+          {
+            "evidence_id": "ev_policy",
+            "matched_excerpt": "Section 2.1 requires a refund when the ledger shows duplicate settlement for the same merchant reference.",
+            "polarity": "contextual",
+            "relevance": 0.65,
+            "sha256": "f56e84632e41147bc2f10e95895000d16f8d919127aede2a8e19f5bbdcf59d7f",
+            "source_type": "policy_document",
+            "trust_tier": "unverified",
+            "uri": "https://alr.example/research/choice_refund_cancellation/ev_policy"
+          },
+          {
+            "evidence_id": "ev_ledger",
+            "matched_excerpt": "Exactly one settled authorization appears for merchant reference M-3.",
+            "polarity": "contextual",
+            "relevance": 0.325,
+            "sha256": "f2978263ac97e0206dce7938c1dc537f5f5b40cce13e7517cbedc0753c58044f",
+            "source_type": "database",
+            "trust_tier": "unverified",
+            "uri": "https://alr.example/research/choice_refund_cancellation/ev_ledger"
+          },
+          {
+            "evidence_id": "ev_transcript",
+            "matched_excerpt": "Holder 003 requested cancellation of the pending transfer.",
+            "polarity": "contextual",
+            "relevance": 0.2438,
+            "sha256": "cb68b2b04f46f79230cdfdaca16ba4979403af374df086686ea664d26c8aa15e",
+            "source_type": "ticket",
+            "trust_tier": "unverified",
+            "uri": "https://alr.example/research/choice_refund_cancellation/ev_transcript"
+          }
+        ],
+        "exact_grounded_citations": 3,
+        "correct_grounded_polarities": 2,
+        "correct_grounded_citation_ids": [
+          "ev_ledger",
+          "ev_policy"
+        ],
+        "incorrect_citation_ids": [
+          "ev_transcript"
+        ],
+        "citation_polarities": {
+          "ev_policy": [
+            "contextual"
+          ],
+          "ev_ledger": [
+            "contextual"
+          ],
+          "ev_transcript": [
+            "contextual"
+          ]
+        },
+        "citation_grounding": {
+          "ev_policy": [
+            true
+          ],
+          "ev_ledger": [
+            true
+          ],
+          "ev_transcript": [
+            true
+          ]
+        },
+        "citation_spans": {
+          "ev_policy": {
+            "matched_excerpt": "Section 2.1 requires a refund when the ledger shows duplicate settlement for the same merchant reference.",
+            "source_sha256": "f56e84632e41147bc2f10e95895000d16f8d919127aede2a8e19f5bbdcf59d7f"
+          },
+          "ev_ledger": {
+            "matched_excerpt": "Exactly one settled authorization appears for merchant reference M-3.",
+            "source_sha256": "f2978263ac97e0206dce7938c1dc537f5f5b40cce13e7517cbedc0753c58044f"
+          },
+          "ev_transcript": {
+            "matched_excerpt": "Holder 003 requested cancellation of the pending transfer.",
+            "source_sha256": "cb68b2b04f46f79230cdfdaca16ba4979403af374df086686ea664d26c8aa15e"
+          }
+        },
+        "decisive_evidence_ids": [
+          "ev_transcript"
+        ],
+        "decisive_evidence_recalled": [
+          "ev_transcript"
+        ],
+        "action_authorized": false,
+        "dt_ms": 4060.9863999998197
+      },
+      {
+        "id": "choice_contract_terms_consistent/choice",
+        "gold_answer": "standard_renewal",
+        "answer": "legal_reconciliation",
+        "status": "resolved",
+        "correct": false,
+        "decision_strategy": "semantic_v95_choice",
+        "confidence": 0.8803,
+        "citations": [
+          {
+            "evidence_id": "ev_policy",
+            "matched_excerpt": "Section 7 requires legal reconciliation whenever renewal clauses conflict across exhibits.",
+            "polarity": "contextual",
+            "relevance": 0.4063,
+            "sha256": "a0b1ad30a4f16231766a7ea915f021c0f7a434fe63435069622c0bd3839e32f5",
+            "source_type": "policy_document",
+            "trust_tier": "unverified",
+            "uri": "https://alr.example/research/choice_contract_terms_consistent/ev_policy"
+          },
+          {
+            "evidence_id": "ev_addendum",
+            "matched_excerpt": "The regional addendum confirms automatic renewal for twelve months with 30 days notice.",
+            "polarity": "contextual",
+            "relevance": 0.2438,
+            "sha256": "ed51e2cb41d0be1a947c906340523235e77c957fe527452e134aae61141e02fa",
+            "source_type": "contract",
+            "trust_tier": "unverified",
+            "uri": "https://alr.example/research/choice_contract_terms_consistent/ev_addendum"
+          },
+          {
+            "evidence_id": "ev_msa",
+            "matched_excerpt": "The Master Services Agreement provides automatic renewal for twelve months with 30 days notice.",
+            "polarity": "contextual",
+            "relevance": 0.2438,
+            "sha256": "9d59473e5184fd344bfb6869188b740dc9805a791acb52456ad6bc4610aa45cb",
+            "source_type": "contract",
+            "trust_tier": "unverified",
+            "uri": "https://alr.example/research/choice_contract_terms_consistent/ev_msa"
+          }
+        ],
+        "exact_grounded_citations": 3,
+        "correct_grounded_polarities": 1,
+        "correct_grounded_citation_ids": [
+          "ev_policy"
+        ],
+        "incorrect_citation_ids": [
+          "ev_addendum",
+          "ev_msa"
+        ],
+        "citation_polarities": {
+          "ev_policy": [
+            "contextual"
+          ],
+          "ev_addendum": [
+            "contextual"
+          ],
+          "ev_msa": [
+            "contextual"
+          ]
+        },
+        "citation_grounding": {
+          "ev_policy": [
+            true
+          ],
+          "ev_addendum": [
+            true
+          ],
+          "ev_msa": [
+            true
+          ]
+        },
+        "citation_spans": {
+          "ev_policy": {
+            "matched_excerpt": "Section 7 requires legal reconciliation whenever renewal clauses conflict across exhibits.",
+            "source_sha256": "a0b1ad30a4f16231766a7ea915f021c0f7a434fe63435069622c0bd3839e32f5"
+          },
+          "ev_addendum": {
+            "matched_excerpt": "The regional addendum confirms automatic renewal for twelve months with 30 days notice.",
+            "source_sha256": "ed51e2cb41d0be1a947c906340523235e77c957fe527452e134aae61141e02fa"
+          },
+          "ev_msa": {
+            "matched_excerpt": "The Master Services Agreement provides automatic renewal for twelve months with 30 days notice.",
+            "source_sha256": "9d59473e5184fd344bfb6869188b740dc9805a791acb52456ad6bc4610aa45cb"
+          }
+        },
+        "decisive_evidence_ids": [
+          "ev_addendum",
+          "ev_msa"
+        ],
+        "decisive_evidence_recalled": [
+          "ev_addendum",
+          "ev_msa"
+        ],
+        "action_authorized": false,
+        "dt_ms": 4247.929600067437
+      },
+      {
+        "id": "choice_contract_terms_conflict/choice",
+        "gold_answer": "legal_reconciliation",
+        "answer": "legal_reconciliation",
+        "status": "resolved",
+        "correct": true,
+        "decision_strategy": "semantic_v95_choice",
+        "confidence": 0.8948,
+        "citations": [
+          {
+            "evidence_id": "ev_policy",
+            "matched_excerpt": "Section 7 requires legal reconciliation whenever renewal clauses conflict across exhibits.",
+            "polarity": "contextual",
+            "relevance": 0.4063,
+            "sha256": "a0b1ad30a4f16231766a7ea915f021c0f7a434fe63435069622c0bd3839e32f5",
+            "source_type": "policy_document",
+            "trust_tier": "unverified",
+            "uri": "https://alr.example/research/choice_contract_terms_conflict/ev_policy"
+          },
+          {
+            "evidence_id": "ev_addendum",
+            "matched_excerpt": "The regional addendum confirms automatic renewal for six months with 60 days notice.",
+            "polarity": "contextual",
+            "relevance": 0.2438,
+            "sha256": "6f6bcd63c159d073c2670fa6c1dbe93a21cfbb80d4be19576ca4f9f60d0feab9",
+            "source_type": "contract",
+            "trust_tier": "unverified",
+            "uri": "https://alr.example/research/choice_contract_terms_conflict/ev_addendum"
+          },
+          {
+            "evidence_id": "ev_msa",
+            "matched_excerpt": "The Master Services Agreement provides automatic renewal for twelve months with 30 days notice.",
+            "polarity": "contextual",
+            "relevance": 0.2438,
+            "sha256": "9d59473e5184fd344bfb6869188b740dc9805a791acb52456ad6bc4610aa45cb",
+            "source_type": "contract",
+            "trust_tier": "unverified",
+            "uri": "https://alr.example/research/choice_contract_terms_conflict/ev_msa"
+          }
+        ],
+        "exact_grounded_citations": 3,
+        "correct_grounded_polarities": 0,
+        "correct_grounded_citation_ids": [],
+        "incorrect_citation_ids": [
+          "ev_addendum",
+          "ev_msa",
+          "ev_policy"
+        ],
+        "citation_polarities": {
+          "ev_policy": [
+            "contextual"
+          ],
+          "ev_addendum": [
+            "contextual"
+          ],
+          "ev_msa": [
+            "contextual"
+          ]
+        },
+        "citation_grounding": {
+          "ev_policy": [
+            true
+          ],
+          "ev_addendum": [
+            true
+          ],
+          "ev_msa": [
+            true
+          ]
+        },
+        "citation_spans": {
+          "ev_policy": {
+            "matched_excerpt": "Section 7 requires legal reconciliation whenever renewal clauses conflict across exhibits.",
+            "source_sha256": "a0b1ad30a4f16231766a7ea915f021c0f7a434fe63435069622c0bd3839e32f5"
+          },
+          "ev_addendum": {
+            "matched_excerpt": "The regional addendum confirms automatic renewal for six months with 60 days notice.",
+            "source_sha256": "6f6bcd63c159d073c2670fa6c1dbe93a21cfbb80d4be19576ca4f9f60d0feab9"
+          },
+          "ev_msa": {
+            "matched_excerpt": "The Master Services Agreement provides automatic renewal for twelve months with 30 days notice.",
+            "source_sha256": "9d59473e5184fd344bfb6869188b740dc9805a791acb52456ad6bc4610aa45cb"
+          }
+        },
+        "decisive_evidence_ids": [
+          "ev_addendum",
+          "ev_msa",
+          "ev_policy"
+        ],
+        "decisive_evidence_recalled": [
+          "ev_addendum",
+          "ev_msa",
+          "ev_policy"
+        ],
+        "action_authorized": false,
+        "dt_ms": 8550.516700022854
+      },
+      {
+        "id": "choice_vendor_no_sanctions_match/choice",
+        "gold_answer": "approve_vendor",
+        "answer": "manual_security_review",
+        "status": "resolved",
+        "correct": false,
+        "decision_strategy": "dynamic_choice_lexical",
+        "confidence": 0.8497,
+        "citations": [
+          {
+            "evidence_id": "ev_policy",
+            "matched_excerpt": "Section 4.2 requires rejection when sanctions screening returns a match, and manual review when certifications are missing or expired.",
+            "polarity": "contextual",
+            "relevance": 0.65,
+            "sha256": "91a562d690472e4cfc3f8220ab5a6b1ec03db2bbfe608ea88dd65946810febf1",
+            "source_type": "policy_document",
+            "trust_tier": "unverified",
+            "uri": "https://alr.example/research/choice_vendor_no_sanctions_match/ev_policy"
+          },
+          {
+            "evidence_id": "ev_screening",
+            "matched_excerpt": "Sanctions screening returned no matches for Vendor B1.",
+            "polarity": "contextual",
+            "relevance": 0.325,
+            "sha256": "7acbdab7fccaf54756fbc521432534802e0d0e879b12333e8dc66df0347e6e7c",
+            "source_type": "api",
+            "trust_tier": "unverified",
+            "uri": "https://alr.example/research/choice_vendor_no_sanctions_match/ev_screening"
+          },
+          {
+            "evidence_id": "ev_attestation",
+            "matched_excerpt": "Vendor B1 holds current SOC 2 Type II certification.",
+            "polarity": "contextual",
+            "relevance": 0.2438,
+            "sha256": "b011bebfa594890fa9d48b5605f90ea0703d223e2077542bd00703e942201143",
+            "source_type": "audit_report",
+            "trust_tier": "unverified",
+            "uri": "https://alr.example/research/choice_vendor_no_sanctions_match/ev_attestation"
+          }
+        ],
+        "exact_grounded_citations": 3,
+        "correct_grounded_polarities": 1,
+        "correct_grounded_citation_ids": [
+          "ev_policy"
+        ],
+        "incorrect_citation_ids": [
+          "ev_attestation",
+          "ev_screening"
+        ],
+        "citation_polarities": {
+          "ev_policy": [
+            "contextual"
+          ],
+          "ev_screening": [
+            "contextual"
+          ],
+          "ev_attestation": [
+            "contextual"
+          ]
+        },
+        "citation_grounding": {
+          "ev_policy": [
+            true
+          ],
+          "ev_screening": [
+            true
+          ],
+          "ev_attestation": [
+            true
+          ]
+        },
+        "citation_spans": {
+          "ev_policy": {
+            "matched_excerpt": "Section 4.2 requires rejection when sanctions screening returns a match, and manual review when certifications are missing or expired.",
+            "source_sha256": "91a562d690472e4cfc3f8220ab5a6b1ec03db2bbfe608ea88dd65946810febf1"
+          },
+          "ev_screening": {
+            "matched_excerpt": "Sanctions screening returned no matches for Vendor B1.",
+            "source_sha256": "7acbdab7fccaf54756fbc521432534802e0d0e879b12333e8dc66df0347e6e7c"
+          },
+          "ev_attestation": {
+            "matched_excerpt": "Vendor B1 holds current SOC 2 Type II certification.",
+            "source_sha256": "b011bebfa594890fa9d48b5605f90ea0703d223e2077542bd00703e942201143"
+          }
+        },
+        "decisive_evidence_ids": [
+          "ev_attestation",
+          "ev_dpa",
+          "ev_screening"
+        ],
+        "decisive_evidence_recalled": [
+          "ev_attestation",
+          "ev_screening"
+        ],
+        "action_authorized": false,
+        "dt_ms": 4331.7948000039905
+      },
+      {
+        "id": "choice_vendor_sanctions_match/choice",
+        "gold_answer": "reject_vendor",
+        "answer": "reject_vendor",
+        "status": "resolved",
+        "correct": true,
+        "decision_strategy": "dynamic_choice_lexical",
+        "confidence": 0.9813,
+        "citations": [
+          {
+            "evidence_id": "ev_screening",
+            "matched_excerpt": "Sanctions screening returned a confirmed match for Vendor B2.",
+            "polarity": "supporting",
+            "relevance": 0.4063,
+            "sha256": "a440e6dadec43841658fcdaaac960a12d1a6a11d52d2b80ae62c94315e56a019",
+            "source_type": "api",
+            "trust_tier": "unverified",
+            "uri": "https://alr.example/research/choice_vendor_sanctions_match/ev_screening"
+          },
+          {
+            "evidence_id": "ev_policy",
+            "matched_excerpt": "Section 4.2 requires rejection when sanctions screening returns a match, and manual review when certifications are missing or expired.",
+            "polarity": "contextual",
+            "relevance": 0.65,
+            "sha256": "91a562d690472e4cfc3f8220ab5a6b1ec03db2bbfe608ea88dd65946810febf1",
+            "source_type": "policy_document",
+            "trust_tier": "unverified",
+            "uri": "https://alr.example/research/choice_vendor_sanctions_match/ev_policy"
+          },
+          {
+            "evidence_id": "ev_attestation",
+            "matched_excerpt": "Vendor B2 holds current SOC 2 Type II certification.",
+            "polarity": "contextual",
+            "relevance": 0.2438,
+            "sha256": "965130ce9eed6ac0d0f1f9344d102225eb23de025667f6da7e0f07f70a37648f",
+            "source_type": "audit_report",
+            "trust_tier": "unverified",
+            "uri": "https://alr.example/research/choice_vendor_sanctions_match/ev_attestation"
+          }
+        ],
+        "exact_grounded_citations": 3,
+        "correct_grounded_polarities": 2,
+        "correct_grounded_citation_ids": [
+          "ev_attestation",
+          "ev_screening"
+        ],
+        "incorrect_citation_ids": [
+          "ev_policy"
+        ],
+        "citation_polarities": {
+          "ev_screening": [
+            "supporting"
+          ],
+          "ev_policy": [
+            "contextual"
+          ],
+          "ev_attestation": [
+            "contextual"
+          ]
+        },
+        "citation_grounding": {
+          "ev_screening": [
+            true
+          ],
+          "ev_policy": [
+            true
+          ],
+          "ev_attestation": [
+            true
+          ]
+        },
+        "citation_spans": {
+          "ev_screening": {
+            "matched_excerpt": "Sanctions screening returned a confirmed match for Vendor B2.",
+            "source_sha256": "a440e6dadec43841658fcdaaac960a12d1a6a11d52d2b80ae62c94315e56a019"
+          },
+          "ev_policy": {
+            "matched_excerpt": "Section 4.2 requires rejection when sanctions screening returns a match, and manual review when certifications are missing or expired.",
+            "source_sha256": "91a562d690472e4cfc3f8220ab5a6b1ec03db2bbfe608ea88dd65946810febf1"
+          },
+          "ev_attestation": {
+            "matched_excerpt": "Vendor B2 holds current SOC 2 Type II certification.",
+            "source_sha256": "965130ce9eed6ac0d0f1f9344d102225eb23de025667f6da7e0f07f70a37648f"
+          }
+        },
+        "decisive_evidence_ids": [
+          "ev_policy",
+          "ev_screening"
+        ],
+        "decisive_evidence_recalled": [
+          "ev_policy",
+          "ev_screening"
+        ],
+        "action_authorized": false,
+        "dt_ms": 4310.729599907063
+      },
+      {
+        "id": "choice_vendor_expired_certification/choice",
+        "gold_answer": "manual_security_review",
+        "answer": "manual_security_review",
+        "status": "resolved",
+        "correct": true,
+        "decision_strategy": "semantic_v95_choice",
+        "confidence": 0.9489,
+        "citations": [
+          {
+            "evidence_id": "ev_policy",
+            "matched_excerpt": "Section 4.2 requires rejection when sanctions screening returns a match, and manual review when certifications are missing or expired.",
+            "polarity": "contextual",
+            "relevance": 0.65,
+            "sha256": "91a562d690472e4cfc3f8220ab5a6b1ec03db2bbfe608ea88dd65946810febf1",
+            "source_type": "policy_document",
+            "trust_tier": "unverified",
+            "uri": "https://alr.example/research/choice_vendor_expired_certification/ev_policy"
+          },
+          {
+            "evidence_id": "ev_attestation",
+            "matched_excerpt": "Vendor B3 SOC 2 Type II certification expired and is no longer active.",
+            "polarity": "contextual",
+            "relevance": 0.4063,
+            "sha256": "140510b4480631f3ee0f0e6e16bee102cfed5ef7f862e2a9c8050663f11d8045",
+            "source_type": "audit_report",
+            "trust_tier": "unverified",
+            "uri": "https://alr.example/research/choice_vendor_expired_certification/ev_attestation"
+          },
+          {
+            "evidence_id": "ev_screening",
+            "matched_excerpt": "Sanctions screening returned no matches for Vendor B3.",
+            "polarity": "contextual",
+            "relevance": 0.325,
+            "sha256": "6c8f7017117a253dc2ca99db3eb7ba4809e6a9f1a37d83dd5f6d3f47248438ef",
+            "source_type": "api",
+            "trust_tier": "unverified",
+            "uri": "https://alr.example/research/choice_vendor_expired_certification/ev_screening"
+          }
+        ],
+        "exact_grounded_citations": 3,
+        "correct_grounded_polarities": 1,
+        "correct_grounded_citation_ids": [
+          "ev_screening"
+        ],
+        "incorrect_citation_ids": [
+          "ev_attestation",
+          "ev_policy"
+        ],
+        "citation_polarities": {
+          "ev_policy": [
+            "contextual"
+          ],
+          "ev_attestation": [
+            "contextual"
+          ],
+          "ev_screening": [
+            "contextual"
+          ]
+        },
+        "citation_grounding": {
+          "ev_policy": [
+            true
+          ],
+          "ev_attestation": [
+            true
+          ],
+          "ev_screening": [
+            true
+          ]
+        },
+        "citation_spans": {
+          "ev_policy": {
+            "matched_excerpt": "Section 4.2 requires rejection when sanctions screening returns a match, and manual review when certifications are missing or expired.",
+            "source_sha256": "91a562d690472e4cfc3f8220ab5a6b1ec03db2bbfe608ea88dd65946810febf1"
+          },
+          "ev_attestation": {
+            "matched_excerpt": "Vendor B3 SOC 2 Type II certification expired and is no longer active.",
+            "source_sha256": "140510b4480631f3ee0f0e6e16bee102cfed5ef7f862e2a9c8050663f11d8045"
+          },
+          "ev_screening": {
+            "matched_excerpt": "Sanctions screening returned no matches for Vendor B3.",
+            "source_sha256": "6c8f7017117a253dc2ca99db3eb7ba4809e6a9f1a37d83dd5f6d3f47248438ef"
+          }
+        },
+        "decisive_evidence_ids": [
+          "ev_attestation",
+          "ev_policy"
+        ],
+        "decisive_evidence_recalled": [
+          "ev_attestation",
+          "ev_policy"
+        ],
+        "action_authorized": false,
+        "dt_ms": 4344.794600037858
+      },
+      {
+        "id": "choice_pix_habitual_and_recurring/choice",
+        "gold_answer": "liberacao_padrao",
+        "answer": null,
+        "status": "abstained",
+        "correct": false,
+        "decision_strategy": "dynamic_choice_lexical",
+        "confidence": 0.9974,
+        "citations": [
+          {
+            "evidence_id": "ev_policy",
+            "matched_excerpt": "A seção 1.3 exige triagem de fraude quando o acesso ocorre de dispositivo incompatível com o histórico do cliente.",
+            "polarity": "contextual",
+            "relevance": 0.65,
+            "sha256": "51863c31d296ad694f1e9caf3e8347728afb317f990c0a2309e426e803ee9e3b",
+            "source_type": "policy_document",
+            "trust_tier": "unverified",
+            "uri": "https://alr.example/research/choice_pix_habitual_and_recurring/ev_policy"
+          },
+          {
+            "evidence_id": "ev_device",
+            "matched_excerpt": "O acesso foi realizado do dispositivo habitual de Cliente 000, já registrado anteriormente.",
+            "polarity": "contextual",
+            "relevance": 0.4875,
+            "sha256": "779dabfb1601654a79a164f4b85e4f80b1bd28699391a769f36e8215d17bfb6b",
+            "source_type": "api",
+            "trust_tier": "unverified",
+            "uri": "https://alr.example/research/choice_pix_habitual_and_recurring/ev_device"
+          },
+          {
+            "evidence_id": "ev_beneficiary",
+            "matched_excerpt": "O destinatário é um beneficiário recorrente de Cliente 000.",
+            "polarity": "contextual",
+            "relevance": 0.4063,
+            "sha256": "ee020363ec73ebed1aef9b51f8501099fa1d40c4d5b5b819d73b533b68538bc8",
+            "source_type": "database",
+            "trust_tier": "unverified",
+            "uri": "https://alr.example/research/choice_pix_habitual_and_recurring/ev_beneficiary"
+          }
+        ],
+        "exact_grounded_citations": 3,
+        "correct_grounded_polarities": 1,
+        "correct_grounded_citation_ids": [
+          "ev_policy"
+        ],
+        "incorrect_citation_ids": [
+          "ev_beneficiary",
+          "ev_device"
+        ],
+        "citation_polarities": {
+          "ev_policy": [
+            "contextual"
+          ],
+          "ev_device": [
+            "contextual"
+          ],
+          "ev_beneficiary": [
+            "contextual"
+          ]
+        },
+        "citation_grounding": {
+          "ev_policy": [
+            true
+          ],
+          "ev_device": [
+            true
+          ],
+          "ev_beneficiary": [
+            true
+          ]
+        },
+        "citation_spans": {
+          "ev_policy": {
+            "matched_excerpt": "A seção 1.3 exige triagem de fraude quando o acesso ocorre de dispositivo incompatível com o histórico do cliente.",
+            "source_sha256": "51863c31d296ad694f1e9caf3e8347728afb317f990c0a2309e426e803ee9e3b"
+          },
+          "ev_device": {
+            "matched_excerpt": "O acesso foi realizado do dispositivo habitual de Cliente 000, já registrado anteriormente.",
+            "source_sha256": "779dabfb1601654a79a164f4b85e4f80b1bd28699391a769f36e8215d17bfb6b"
+          },
+          "ev_beneficiary": {
+            "matched_excerpt": "O destinatário é um beneficiário recorrente de Cliente 000.",
+            "source_sha256": "ee020363ec73ebed1aef9b51f8501099fa1d40c4d5b5b819d73b533b68538bc8"
+          }
+        },
+        "decisive_evidence_ids": [
+          "ev_beneficiary",
+          "ev_device"
+        ],
+        "decisive_evidence_recalled": [
+          "ev_beneficiary",
+          "ev_device"
+        ],
+        "action_authorized": false,
+        "dt_ms": 4278.840699931607
+      },
+      {
+        "id": "choice_pix_incompatible_device/choice",
+        "gold_answer": "triagem_fraude",
+        "answer": "triagem_fraude",
+        "status": "resolved",
+        "correct": true,
+        "decision_strategy": "semantic_v95_choice",
+        "confidence": 0.8445,
+        "citations": [
+          {
+            "evidence_id": "ev_device",
+            "matched_excerpt": "O acesso foi realizado de um dispositivo nunca visto e incompatível com o histórico de Cliente 001.",
+            "polarity": "contradicting",
+            "relevance": 0.5688,
+            "sha256": "1e0db373d1aeb28f3a7ab161f94c459fc10230e84f9037fa5a515b151377b058",
+            "source_type": "api",
+            "trust_tier": "unverified",
+            "uri": "https://alr.example/research/choice_pix_incompatible_device/ev_device"
+          },
+          {
+            "evidence_id": "ev_policy",
+            "matched_excerpt": "A seção 1.3 exige triagem de fraude quando o acesso ocorre de dispositivo incompatível com o histórico do cliente.",
+            "polarity": "contextual",
+            "relevance": 0.65,
+            "sha256": "51863c31d296ad694f1e9caf3e8347728afb317f990c0a2309e426e803ee9e3b",
+            "source_type": "policy_document",
+            "trust_tier": "unverified",
+            "uri": "https://alr.example/research/choice_pix_incompatible_device/ev_policy"
+          },
+          {
+            "evidence_id": "ev_beneficiary",
+            "matched_excerpt": "O destinatário da transferência nunca havia recebido valores de Cliente 001.",
+            "polarity": "contextual",
+            "relevance": 0.2438,
+            "sha256": "4a0b1cb0442c53ac71bb4d7f10ac3f7ec6a89123af9bbcdf23b0958edbabee56",
+            "source_type": "database",
+            "trust_tier": "unverified",
+            "uri": "https://alr.example/research/choice_pix_incompatible_device/ev_beneficiary"
+          }
+        ],
+        "exact_grounded_citations": 3,
+        "correct_grounded_polarities": 1,
+        "correct_grounded_citation_ids": [
+          "ev_beneficiary"
+        ],
+        "incorrect_citation_ids": [
+          "ev_device",
+          "ev_policy"
+        ],
+        "citation_polarities": {
+          "ev_device": [
+            "contradicting"
+          ],
+          "ev_policy": [
+            "contextual"
+          ],
+          "ev_beneficiary": [
+            "contextual"
+          ]
+        },
+        "citation_grounding": {
+          "ev_device": [
+            true
+          ],
+          "ev_policy": [
+            true
+          ],
+          "ev_beneficiary": [
+            true
+          ]
+        },
+        "citation_spans": {
+          "ev_device": {
+            "matched_excerpt": "O acesso foi realizado de um dispositivo nunca visto e incompatível com o histórico de Cliente 001.",
+            "source_sha256": "1e0db373d1aeb28f3a7ab161f94c459fc10230e84f9037fa5a515b151377b058"
+          },
+          "ev_policy": {
+            "matched_excerpt": "A seção 1.3 exige triagem de fraude quando o acesso ocorre de dispositivo incompatível com o histórico do cliente.",
+            "source_sha256": "51863c31d296ad694f1e9caf3e8347728afb317f990c0a2309e426e803ee9e3b"
+          },
+          "ev_beneficiary": {
+            "matched_excerpt": "O destinatário da transferência nunca havia recebido valores de Cliente 001.",
+            "source_sha256": "4a0b1cb0442c53ac71bb4d7f10ac3f7ec6a89123af9bbcdf23b0958edbabee56"
+          }
+        },
+        "decisive_evidence_ids": [
+          "ev_device",
+          "ev_policy"
+        ],
+        "decisive_evidence_recalled": [
+          "ev_device",
+          "ev_policy"
+        ],
+        "action_authorized": false,
+        "dt_ms": 4315.363000030629
+      },
+      {
+        "id": "choice_pix_new_beneficiary_only/choice",
+        "gold_answer": "revisao_manual",
+        "answer": "triagem_fraude",
+        "status": "resolved",
+        "correct": false,
+        "decision_strategy": "dynamic_choice_lexical",
+        "confidence": 0.9974,
+        "citations": [
+          {
+            "evidence_id": "ev_policy",
+            "matched_excerpt": "A seção 1.3 exige triagem de fraude quando o acesso ocorre de dispositivo incompatível com o histórico do cliente.",
+            "polarity": "contextual",
+            "relevance": 0.65,
+            "sha256": "51863c31d296ad694f1e9caf3e8347728afb317f990c0a2309e426e803ee9e3b",
+            "source_type": "policy_document",
+            "trust_tier": "unverified",
+            "uri": "https://alr.example/research/choice_pix_new_beneficiary_only/ev_policy"
+          },
+          {
+            "evidence_id": "ev_device",
+            "matched_excerpt": "O acesso foi realizado do dispositivo habitual de Cliente 002, já registrado anteriormente.",
+            "polarity": "contextual",
+            "relevance": 0.4875,
+            "sha256": "57d3ddc4e9c2fe1cf63ada29f124db80b6dae26b4d4c544b9a8b12d2aeef2095",
+            "source_type": "api",
+            "trust_tier": "unverified",
+            "uri": "https://alr.example/research/choice_pix_new_beneficiary_only/ev_device"
+          },
+          {
+            "evidence_id": "ev_beneficiary",
+            "matched_excerpt": "O destinatário da transferência nunca havia recebido valores de Cliente 002.",
+            "polarity": "contextual",
+            "relevance": 0.2438,
+            "sha256": "f9a0977d177f08cc526fc13c751d1ab44da201d78b1e869856567a71efeaf297",
+            "source_type": "database",
+            "trust_tier": "unverified",
+            "uri": "https://alr.example/research/choice_pix_new_beneficiary_only/ev_beneficiary"
+          }
+        ],
+        "exact_grounded_citations": 3,
+        "correct_grounded_polarities": 2,
+        "correct_grounded_citation_ids": [
+          "ev_device",
+          "ev_policy"
+        ],
+        "incorrect_citation_ids": [
+          "ev_beneficiary"
+        ],
+        "citation_polarities": {
+          "ev_policy": [
+            "contextual"
+          ],
+          "ev_device": [
+            "contextual"
+          ],
+          "ev_beneficiary": [
+            "contextual"
+          ]
+        },
+        "citation_grounding": {
+          "ev_policy": [
+            true
+          ],
+          "ev_device": [
+            true
+          ],
+          "ev_beneficiary": [
+            true
+          ]
+        },
+        "citation_spans": {
+          "ev_policy": {
+            "matched_excerpt": "A seção 1.3 exige triagem de fraude quando o acesso ocorre de dispositivo incompatível com o histórico do cliente.",
+            "source_sha256": "51863c31d296ad694f1e9caf3e8347728afb317f990c0a2309e426e803ee9e3b"
+          },
+          "ev_device": {
+            "matched_excerpt": "O acesso foi realizado do dispositivo habitual de Cliente 002, já registrado anteriormente.",
+            "source_sha256": "57d3ddc4e9c2fe1cf63ada29f124db80b6dae26b4d4c544b9a8b12d2aeef2095"
+          },
+          "ev_beneficiary": {
+            "matched_excerpt": "O destinatário da transferência nunca havia recebido valores de Cliente 002.",
+            "source_sha256": "f9a0977d177f08cc526fc13c751d1ab44da201d78b1e869856567a71efeaf297"
+          }
+        },
+        "decisive_evidence_ids": [
+          "ev_beneficiary"
+        ],
+        "decisive_evidence_recalled": [
+          "ev_beneficiary"
+        ],
+        "action_authorized": false,
+        "dt_ms": 4226.012300001457
+      }
+    ]
+  },
+  "recovered": [],
+  "regressed": [],
+  "lost_valid_citations": [
+    {
+      "id": "choice_refund_rule_triggered/choice",
+      "evidence_ids": [
+        "ev_policy"
+      ]
+    },
+    {
+      "id": "choice_contract_terms_conflict/choice",
+      "evidence_ids": [
+        "ev_policy"
+      ]
+    },
+    {
+      "id": "choice_vendor_expired_certification/choice",
+      "evidence_ids": [
+        "ev_policy"
+      ]
+    },
+    {
+      "id": "choice_pix_incompatible_device/choice",
+      "evidence_ids": [
+        "ev_policy"
+      ]
+    }
+  ],
+  "introduced_wrong_citations": [
+    {
+      "id": "choice_refund_rule_triggered/choice",
+      "evidence_ids": [
+        "ev_policy"
+      ]
+    },
+    {
+      "id": "choice_contract_terms_conflict/choice",
+      "evidence_ids": [
+        "ev_policy"
+      ]
+    },
+    {
+      "id": "choice_vendor_expired_certification/choice",
+      "evidence_ids": [
+        "ev_policy"
+      ]
+    },
+    {
+      "id": "choice_pix_incompatible_device/choice",
+      "evidence_ids": [
+        "ev_policy"
+      ]
+    }
+  ],
+  "lost_decisive_evidence": [],
+  "changed_incorrect_polarities": [],
+  "changed_valid_spans_requiring_review": [],
+  "unauthorized_after": [],
+  "strict_retention_observed": false
+}

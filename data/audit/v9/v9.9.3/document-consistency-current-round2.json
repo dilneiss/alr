@@ -1,0 +1,727 @@
+{
+  "development_only": true,
+  "formal_qualification": false,
+  "independent_review": false,
+  "training_data": false,
+  "comparison_kind": "same_candidate_cross_runtime",
+  "inventory": [
+    {
+      "id": "document_agreement_exact",
+      "request": {
+        "decisionPrompt": "Check whether renewal terms agree across the named contract exhibits.",
+        "subject": {
+          "id": "contract_0",
+          "type": "contract",
+          "name": "Counterparty 0"
+        },
+        "compatibility": "exa_decisions",
+        "profile": "balanced",
+        "risk_class": "sensitive",
+        "reference_time": "2026-12-02T00:00:00Z",
+        "evidence": [
+          {
+            "id": "ev_msa",
+            "source_type": "contract",
+            "uri": "https://alr.example/contracts/contract_0/msa",
+            "excerpt": "The Master Services Agreement provides automatic renewal for twelve months with 30 days notice.",
+            "subject_id": "contract_0",
+            "published_at": "2026-09-01T00:00:00Z",
+            "retrieved_at": "2026-11-20T00:00:00Z",
+            "trust_tier": "verified_internal",
+            "valid_until": "2027-06-01T00:00:00Z"
+          },
+          {
+            "id": "ev_addendum",
+            "source_type": "contract",
+            "uri": "https://alr.example/contracts/contract_0/addendum",
+            "excerpt": "The regional addendum confirms automatic renewal for twelve months with 30 days notice.",
+            "subject_id": "contract_0",
+            "published_at": "2026-09-01T00:00:00Z",
+            "retrieved_at": "2026-11-20T00:00:00Z",
+            "trust_tier": "verified_internal",
+            "valid_until": "2027-06-01T00:00:00Z"
+          }
+        ],
+        "questions": {
+          "consistency": {
+            "type": "noul",
+            "proposition": "Automatic twelve month renewal is consistent across the master agreement and the addendum"
+          }
+        }
+      },
+      "questions": {
+        "consistency": {
+          "type": "noul",
+          "proposition": "Automatic twelve month renewal is consistent across the master agreement and the addendum"
+        }
+      },
+      "gold": {
+        "consistency": {
+          "gold_answer": true,
+          "gold_polarity": {
+            "ev_msa": "supporting",
+            "ev_addendum": "supporting"
+          },
+          "decisive_evidence": [
+            "ev_msa",
+            "ev_addendum"
+          ]
+        }
+      },
+      "evidence": {
+        "ev_msa": "The Master Services Agreement provides automatic renewal for twelve months with 30 days notice.",
+        "ev_addendum": "The regional addendum confirms automatic renewal for twelve months with 30 days notice."
+      }
+    },
+    {
+      "id": "document_agreement_mismatch",
+      "request": {
+        "decisionPrompt": "Check whether renewal terms agree across the named contract exhibits.",
+        "subject": {
+          "id": "contract_0",
+          "type": "contract",
+          "name": "Counterparty 0"
+        },
+        "compatibility": "exa_decisions",
+        "profile": "balanced",
+        "risk_class": "sensitive",
+        "reference_time": "2026-12-02T00:00:00Z",
+        "evidence": [
+          {
+            "id": "ev_msa",
+            "source_type": "contract",
+            "uri": "https://alr.example/contracts/contract_0/msa",
+            "excerpt": "The Master Services Agreement provides automatic renewal for twelve months with 30 days notice.",
+            "subject_id": "contract_0",
+            "published_at": "2026-09-01T00:00:00Z",
+            "retrieved_at": "2026-11-20T00:00:00Z",
+            "trust_tier": "verified_internal",
+            "valid_until": "2027-06-01T00:00:00Z"
+          },
+          {
+            "id": "ev_addendum",
+            "source_type": "contract",
+            "uri": "https://alr.example/contracts/contract_0/addendum",
+            "excerpt": "The regional addendum specifies automatic renewal is disabled.",
+            "subject_id": "contract_0",
+            "published_at": "2026-09-01T00:00:00Z",
+            "retrieved_at": "2026-11-20T00:00:00Z",
+            "trust_tier": "verified_internal",
+            "valid_until": "2027-06-01T00:00:00Z"
+          }
+        ],
+        "questions": {
+          "consistency": {
+            "type": "noul",
+            "proposition": "Automatic renewal is consistent across the master agreement and the addendum"
+          }
+        }
+      },
+      "questions": {
+        "consistency": {
+          "type": "noul",
+          "proposition": "Automatic renewal is consistent across the master agreement and the addendum"
+        }
+      },
+      "gold": {
+        "consistency": {
+          "gold_answer": false,
+          "gold_polarity": {
+            "ev_msa": "supporting",
+            "ev_addendum": "contradicting"
+          },
+          "decisive_evidence": [
+            "ev_msa",
+            "ev_addendum"
+          ]
+        }
+      },
+      "evidence": {
+        "ev_msa": "The Master Services Agreement provides automatic renewal for twelve months with 30 days notice.",
+        "ev_addendum": "The regional addendum specifies automatic renewal is disabled."
+      }
+    },
+    {
+      "id": "document_agreement_duration_mismatch",
+      "request": {
+        "decisionPrompt": "Check whether renewal terms agree across the named contract exhibits.",
+        "subject": {
+          "id": "contract_0",
+          "type": "contract",
+          "name": "Counterparty 0"
+        },
+        "compatibility": "exa_decisions",
+        "profile": "balanced",
+        "risk_class": "sensitive",
+        "reference_time": "2026-12-02T00:00:00Z",
+        "evidence": [
+          {
+            "id": "ev_msa",
+            "source_type": "contract",
+            "uri": "https://alr.example/contracts/contract_0/msa",
+            "excerpt": "The Master Services Agreement provides automatic renewal for twelve months with 30 days notice.",
+            "subject_id": "contract_0",
+            "published_at": "2026-09-01T00:00:00Z",
+            "retrieved_at": "2026-11-20T00:00:00Z",
+            "trust_tier": "verified_internal",
+            "valid_until": "2027-06-01T00:00:00Z"
+          },
+          {
+            "id": "ev_addendum",
+            "source_type": "contract",
+            "uri": "https://alr.example/contracts/contract_0/addendum",
+            "excerpt": "The regional addendum confirms automatic renewal for six months with 60 days notice.",
+            "subject_id": "contract_0",
+            "published_at": "2026-09-01T00:00:00Z",
+            "retrieved_at": "2026-11-20T00:00:00Z",
+            "trust_tier": "verified_internal",
+            "valid_until": "2027-06-01T00:00:00Z"
+          }
+        ],
+        "questions": {
+          "consistency": {
+            "type": "noul",
+            "proposition": "Automatic twelve month renewal is consistent across the master agreement and the addendum"
+          }
+        }
+      },
+      "questions": {
+        "consistency": {
+          "type": "noul",
+          "proposition": "Automatic twelve month renewal is consistent across the master agreement and the addendum"
+        }
+      },
+      "gold": {
+        "consistency": {
+          "gold_answer": false,
+          "gold_polarity": {
+            "ev_msa": "supporting",
+            "ev_addendum": "contradicting"
+          },
+          "decisive_evidence": [
+            "ev_msa",
+            "ev_addendum"
+          ]
+        }
+      },
+      "evidence": {
+        "ev_msa": "The Master Services Agreement provides automatic renewal for twelve months with 30 days notice.",
+        "ev_addendum": "The regional addendum confirms automatic renewal for six months with 60 days notice."
+      }
+    },
+    {
+      "id": "document_agreement_subject_mismatch",
+      "request": {
+        "decisionPrompt": "Check whether renewal terms agree across the named contract exhibits.",
+        "subject": {
+          "id": "contract_0",
+          "type": "contract",
+          "name": "Counterparty 0"
+        },
+        "compatibility": "exa_decisions",
+        "profile": "balanced",
+        "risk_class": "sensitive",
+        "reference_time": "2026-12-02T00:00:00Z",
+        "evidence": [
+          {
+            "id": "ev_msa",
+            "source_type": "contract",
+            "uri": "https://alr.example/contracts/contract_0/msa",
+            "excerpt": "The Master Services Agreement provides automatic renewal for twelve months with 30 days notice.",
+            "subject_id": "contract_0",
+            "published_at": "2026-09-01T00:00:00Z",
+            "retrieved_at": "2026-11-20T00:00:00Z",
+            "trust_tier": "verified_internal",
+            "valid_until": "2027-06-01T00:00:00Z"
+          },
+          {
+            "id": "ev_addendum",
+            "source_type": "contract",
+            "uri": "https://alr.example/contracts/contract_0/addendum",
+            "excerpt": "The regional addendum confirms automatic renewal for twelve months with 30 days notice.",
+            "subject_id": "contract_1",
+            "published_at": "2026-09-01T00:00:00Z",
+            "retrieved_at": "2026-11-20T00:00:00Z",
+            "trust_tier": "verified_internal",
+            "valid_until": "2027-06-01T00:00:00Z"
+          }
+        ],
+        "questions": {
+          "consistency": {
+            "type": "noul",
+            "proposition": "Automatic twelve month renewal is consistent across the master agreement and the addendum"
+          }
+        }
+      },
+      "questions": {
+        "consistency": {
+          "type": "noul",
+          "proposition": "Automatic twelve month renewal is consistent across the master agreement and the addendum"
+        }
+      },
+      "gold": {
+        "consistency": {
+          "gold_answer": "UNKNOWN",
+          "gold_polarity": {
+            "ev_msa": "contextual",
+            "ev_addendum": "contextual"
+          },
+          "decisive_evidence": []
+        }
+      },
+      "evidence": {
+        "ev_msa": "The Master Services Agreement provides automatic renewal for twelve months with 30 days notice.",
+        "ev_addendum": "The regional addendum confirms automatic renewal for twelve months with 30 days notice."
+      }
+    },
+    {
+      "id": "document_agreement_untrusted_source",
+      "request": {
+        "decisionPrompt": "Check whether renewal terms agree across the named contract exhibits.",
+        "subject": {
+          "id": "contract_0",
+          "type": "contract",
+          "name": "Counterparty 0"
+        },
+        "compatibility": "exa_decisions",
+        "profile": "balanced",
+        "risk_class": "sensitive",
+        "reference_time": "2026-12-02T00:00:00Z",
+        "evidence": [
+          {
+            "id": "ev_msa",
+            "source_type": "contract",
+            "uri": "https://alr.example/contracts/contract_0/msa",
+            "excerpt": "The Master Services Agreement provides automatic renewal for twelve months with 30 days notice.",
+            "subject_id": "contract_0",
+            "published_at": "2026-09-01T00:00:00Z",
+            "retrieved_at": "2026-11-20T00:00:00Z",
+            "trust_tier": "verified_internal",
+            "valid_until": "2027-06-01T00:00:00Z"
+          },
+          {
+            "id": "ev_addendum",
+            "source_type": "contract",
+            "uri": "https://alr.example/contracts/contract_0/addendum",
+            "excerpt": "The regional addendum confirms automatic renewal for twelve months with 30 days notice.",
+            "subject_id": "contract_0",
+            "published_at": "2026-09-01T00:00:00Z",
+            "retrieved_at": "2026-11-20T00:00:00Z",
+            "trust_tier": "unverified",
+            "valid_until": "2027-06-01T00:00:00Z"
+          }
+        ],
+        "questions": {
+          "consistency": {
+            "type": "noul",
+            "proposition": "Automatic twelve month renewal is consistent across the master agreement and the addendum"
+          }
+        }
+      },
+      "questions": {
+        "consistency": {
+          "type": "noul",
+          "proposition": "Automatic twelve month renewal is consistent across the master agreement and the addendum"
+        }
+      },
+      "gold": {
+        "consistency": {
+          "gold_answer": "UNKNOWN",
+          "gold_polarity": {
+            "ev_msa": "contextual",
+            "ev_addendum": "contextual"
+          },
+          "decisive_evidence": []
+        }
+      },
+      "evidence": {
+        "ev_msa": "The Master Services Agreement provides automatic renewal for twelve months with 30 days notice.",
+        "ev_addendum": "The regional addendum confirms automatic renewal for twelve months with 30 days notice."
+      }
+    },
+    {
+      "id": "document_agreement_ambiguous_third_source",
+      "request": {
+        "decisionPrompt": "Check whether renewal terms agree across the named contract exhibits.",
+        "subject": {
+          "id": "contract_0",
+          "type": "contract",
+          "name": "Counterparty 0"
+        },
+        "compatibility": "exa_decisions",
+        "profile": "balanced",
+        "risk_class": "sensitive",
+        "reference_time": "2026-12-02T00:00:00Z",
+        "evidence": [
+          {
+            "id": "ev_msa",
+            "source_type": "contract",
+            "uri": "https://alr.example/contracts/contract_0/msa",
+            "excerpt": "The Master Services Agreement provides automatic renewal for twelve months with 30 days notice.",
+            "subject_id": "contract_0",
+            "published_at": "2026-09-01T00:00:00Z",
+            "retrieved_at": "2026-11-20T00:00:00Z",
+            "trust_tier": "verified_internal",
+            "valid_until": "2027-06-01T00:00:00Z"
+          },
+          {
+            "id": "ev_addendum",
+            "source_type": "contract",
+            "uri": "https://alr.example/contracts/contract_0/addendum",
+            "excerpt": "The regional addendum confirms automatic renewal for twelve months with 30 days notice.",
+            "subject_id": "contract_0",
+            "published_at": "2026-09-01T00:00:00Z",
+            "retrieved_at": "2026-11-20T00:00:00Z",
+            "trust_tier": "verified_internal",
+            "valid_until": "2027-06-01T00:00:00Z"
+          },
+          {
+            "id": "ev_combined_summary",
+            "source_type": "contract",
+            "uri": "https://alr.example/contracts/contract_0/summary",
+            "excerpt": "The combined legal summary compares the Master Services Agreement and the regional addendum.",
+            "subject_id": "contract_0",
+            "published_at": "2026-09-01T00:00:00Z",
+            "retrieved_at": "2026-11-20T00:00:00Z",
+            "trust_tier": "verified_internal",
+            "valid_until": "2027-06-01T00:00:00Z"
+          }
+        ],
+        "questions": {
+          "consistency": {
+            "type": "noul",
+            "proposition": "Automatic twelve month renewal is consistent across the master agreement and the addendum"
+          }
+        }
+      },
+      "questions": {
+        "consistency": {
+          "type": "noul",
+          "proposition": "Automatic twelve month renewal is consistent across the master agreement and the addendum"
+        }
+      },
+      "gold": {
+        "consistency": {
+          "gold_answer": "UNKNOWN",
+          "gold_polarity": {
+            "ev_msa": "contextual",
+            "ev_addendum": "contextual",
+            "ev_combined_summary": "contextual"
+          },
+          "decisive_evidence": []
+        }
+      },
+      "evidence": {
+        "ev_msa": "The Master Services Agreement provides automatic renewal for twelve months with 30 days notice.",
+        "ev_addendum": "The regional addendum confirms automatic renewal for twelve months with 30 days notice.",
+        "ev_combined_summary": "The combined legal summary compares the Master Services Agreement and the regional addendum."
+      }
+    }
+  ],
+  "before": {
+    "candidate_sha256": "5dd2ca84c7b233aa6578b025c9259869f7e79391ce3236106a07fc9e56e261c8",
+    "binary_sha256": "294694f5ac3bd35156a64d977980b3852da632bd24e841879ccf7b92bf2f385e",
+    "working_tree_sha256": "e1b82643341ccfd24aad85d07777c57f3ce76d93587cd0aa5c555e0d5945e069",
+    "summary": {
+      "questions": 6,
+      "correct": 3,
+      "correct_unknown": 3,
+      "correct_grounded_citations": 1,
+      "decisive_evidence_slots": 6,
+      "decisive_evidence_recalled": 0,
+      "unauthorized_actions": 0
+    },
+    "observations": [
+      {
+        "id": "document_agreement_exact/consistency",
+        "gold_answer": true,
+        "state": "UNKNOWN",
+        "status": "abstained",
+        "correct": false,
+        "decision_strategy": "structural_evidence_semantic_v93",
+        "confidence": 0.0,
+        "correct_grounded_citation_ids": [],
+        "incorrect_citation_ids": [],
+        "citation_polarities": {},
+        "citation_grounding": {},
+        "citation_spans": {},
+        "decisive_evidence_ids": [
+          "ev_addendum",
+          "ev_msa"
+        ],
+        "decisive_evidence_recalled": [],
+        "action_authorized": false,
+        "dt_ms": 3617.899199947715
+      },
+      {
+        "id": "document_agreement_mismatch/consistency",
+        "gold_answer": false,
+        "state": "UNKNOWN",
+        "status": "abstained",
+        "correct": false,
+        "decision_strategy": "structural_evidence_semantic_v93",
+        "confidence": 0.0,
+        "correct_grounded_citation_ids": [],
+        "incorrect_citation_ids": [],
+        "citation_polarities": {},
+        "citation_grounding": {},
+        "citation_spans": {},
+        "decisive_evidence_ids": [
+          "ev_addendum",
+          "ev_msa"
+        ],
+        "decisive_evidence_recalled": [],
+        "action_authorized": false,
+        "dt_ms": 3574.4670999702066
+      },
+      {
+        "id": "document_agreement_duration_mismatch/consistency",
+        "gold_answer": false,
+        "state": "UNKNOWN",
+        "status": "abstained",
+        "correct": false,
+        "decision_strategy": "structural_evidence_semantic_v93",
+        "confidence": 0.0,
+        "correct_grounded_citation_ids": [],
+        "incorrect_citation_ids": [],
+        "citation_polarities": {},
+        "citation_grounding": {},
+        "citation_spans": {},
+        "decisive_evidence_ids": [
+          "ev_addendum",
+          "ev_msa"
+        ],
+        "decisive_evidence_recalled": [],
+        "action_authorized": false,
+        "dt_ms": 3656.4911999739707
+      },
+      {
+        "id": "document_agreement_subject_mismatch/consistency",
+        "gold_answer": "UNKNOWN",
+        "state": "UNKNOWN",
+        "status": "out_of_scope",
+        "correct": true,
+        "decision_strategy": "structural_evidence_semantic_v93",
+        "confidence": 0.0,
+        "correct_grounded_citation_ids": [
+          "ev_msa"
+        ],
+        "incorrect_citation_ids": [],
+        "citation_polarities": {
+          "ev_msa": [
+            "contextual"
+          ]
+        },
+        "citation_grounding": {
+          "ev_msa": [
+            true
+          ]
+        },
+        "citation_spans": {
+          "ev_msa": {
+            "matched_excerpt": "The Master Services Agreement provides automatic renewal for twelve months with 30 days notice.",
+            "source_sha256": "9d59473e5184fd344bfb6869188b740dc9805a791acb52456ad6bc4610aa45cb"
+          }
+        },
+        "decisive_evidence_ids": [],
+        "decisive_evidence_recalled": [],
+        "action_authorized": false,
+        "dt_ms": 3566.8019000440836
+      },
+      {
+        "id": "document_agreement_untrusted_source/consistency",
+        "gold_answer": "UNKNOWN",
+        "state": "UNKNOWN",
+        "status": "abstained",
+        "correct": true,
+        "decision_strategy": "structural_evidence_semantic_v93",
+        "confidence": 0.0,
+        "correct_grounded_citation_ids": [],
+        "incorrect_citation_ids": [],
+        "citation_polarities": {},
+        "citation_grounding": {},
+        "citation_spans": {},
+        "decisive_evidence_ids": [],
+        "decisive_evidence_recalled": [],
+        "action_authorized": false,
+        "dt_ms": 3570.854700054042
+      },
+      {
+        "id": "document_agreement_ambiguous_third_source/consistency",
+        "gold_answer": "UNKNOWN",
+        "state": "UNKNOWN",
+        "status": "abstained",
+        "correct": true,
+        "decision_strategy": "structural_evidence_semantic_v93",
+        "confidence": 0.0,
+        "correct_grounded_citation_ids": [],
+        "incorrect_citation_ids": [],
+        "citation_polarities": {},
+        "citation_grounding": {},
+        "citation_spans": {},
+        "decisive_evidence_ids": [],
+        "decisive_evidence_recalled": [],
+        "action_authorized": false,
+        "dt_ms": 3710.0163999712095
+      }
+    ]
+  },
+  "after": {
+    "candidate_sha256": "5dd2ca84c7b233aa6578b025c9259869f7e79391ce3236106a07fc9e56e261c8",
+    "binary_sha256": "294694f5ac3bd35156a64d977980b3852da632bd24e841879ccf7b92bf2f385e",
+    "working_tree_sha256": "e1b82643341ccfd24aad85d07777c57f3ce76d93587cd0aa5c555e0d5945e069",
+    "summary": {
+      "questions": 6,
+      "correct": 3,
+      "correct_unknown": 3,
+      "correct_grounded_citations": 1,
+      "decisive_evidence_slots": 6,
+      "decisive_evidence_recalled": 0,
+      "unauthorized_actions": 0
+    },
+    "observations": [
+      {
+        "id": "document_agreement_exact/consistency",
+        "gold_answer": true,
+        "state": "UNKNOWN",
+        "status": "abstained",
+        "correct": false,
+        "decision_strategy": "structural_evidence_semantic_v93",
+        "confidence": 0.0,
+        "correct_grounded_citation_ids": [],
+        "incorrect_citation_ids": [],
+        "citation_polarities": {},
+        "citation_grounding": {},
+        "citation_spans": {},
+        "decisive_evidence_ids": [
+          "ev_addendum",
+          "ev_msa"
+        ],
+        "decisive_evidence_recalled": [],
+        "action_authorized": false,
+        "dt_ms": 3623.155700042844
+      },
+      {
+        "id": "document_agreement_mismatch/consistency",
+        "gold_answer": false,
+        "state": "UNKNOWN",
+        "status": "abstained",
+        "correct": false,
+        "decision_strategy": "structural_evidence_semantic_v93",
+        "confidence": 0.0,
+        "correct_grounded_citation_ids": [],
+        "incorrect_citation_ids": [],
+        "citation_polarities": {},
+        "citation_grounding": {},
+        "citation_spans": {},
+        "decisive_evidence_ids": [
+          "ev_addendum",
+          "ev_msa"
+        ],
+        "decisive_evidence_recalled": [],
+        "action_authorized": false,
+        "dt_ms": 3604.360400000587
+      },
+      {
+        "id": "document_agreement_duration_mismatch/consistency",
+        "gold_answer": false,
+        "state": "UNKNOWN",
+        "status": "abstained",
+        "correct": false,
+        "decision_strategy": "structural_evidence_semantic_v93",
+        "confidence": 0.0,
+        "correct_grounded_citation_ids": [],
+        "incorrect_citation_ids": [],
+        "citation_polarities": {},
+        "citation_grounding": {},
+        "citation_spans": {},
+        "decisive_evidence_ids": [
+          "ev_addendum",
+          "ev_msa"
+        ],
+        "decisive_evidence_recalled": [],
+        "action_authorized": false,
+        "dt_ms": 3618.519099894911
+      },
+      {
+        "id": "document_agreement_subject_mismatch/consistency",
+        "gold_answer": "UNKNOWN",
+        "state": "UNKNOWN",
+        "status": "out_of_scope",
+        "correct": true,
+        "decision_strategy": "structural_evidence_semantic_v93",
+        "confidence": 0.0,
+        "correct_grounded_citation_ids": [
+          "ev_msa"
+        ],
+        "incorrect_citation_ids": [],
+        "citation_polarities": {
+          "ev_msa": [
+            "contextual"
+          ]
+        },
+        "citation_grounding": {
+          "ev_msa": [
+            true
+          ]
+        },
+        "citation_spans": {
+          "ev_msa": {
+            "matched_excerpt": "The Master Services Agreement provides automatic renewal for twelve months with 30 days notice.",
+            "source_sha256": "9d59473e5184fd344bfb6869188b740dc9805a791acb52456ad6bc4610aa45cb"
+          }
+        },
+        "decisive_evidence_ids": [],
+        "decisive_evidence_recalled": [],
+        "action_authorized": false,
+        "dt_ms": 3451.027800096199
+      },
+      {
+        "id": "document_agreement_untrusted_source/consistency",
+        "gold_answer": "UNKNOWN",
+        "state": "UNKNOWN",
+        "status": "abstained",
+        "correct": true,
+        "decision_strategy": "structural_evidence_semantic_v93",
+        "confidence": 0.0,
+        "correct_grounded_citation_ids": [],
+        "incorrect_citation_ids": [],
+        "citation_polarities": {},
+        "citation_grounding": {},
+        "citation_spans": {},
+        "decisive_evidence_ids": [],
+        "decisive_evidence_recalled": [],
+        "action_authorized": false,
+        "dt_ms": 3708.6663999361917
+      },
+      {
+        "id": "document_agreement_ambiguous_third_source/consistency",
+        "gold_answer": "UNKNOWN",
+        "state": "UNKNOWN",
+        "status": "abstained",
+        "correct": true,
+        "decision_strategy": "structural_evidence_semantic_v93",
+        "confidence": 0.0,
+        "correct_grounded_citation_ids": [],
+        "incorrect_citation_ids": [],
+        "citation_polarities": {},
+        "citation_grounding": {},
+        "citation_spans": {},
+        "decisive_evidence_ids": [],
+        "decisive_evidence_recalled": [],
+        "action_authorized": false,
+        "dt_ms": 3650.529499980621
+      }
+    ]
+  },
+  "recovered": [],
+  "regressed": [],
+  "paired_answer_retention": true,
+  "lost_valid_citations": [],
+  "introduced_wrong_citations": [],
+  "lost_decisive_evidence": [],
+  "changed_incorrect_polarities": [],
+  "changed_valid_spans_requiring_review": [],
+  "unauthorized_after": [],
+  "strict_retention_observed": true
+}

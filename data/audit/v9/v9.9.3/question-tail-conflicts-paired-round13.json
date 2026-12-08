@@ -1,0 +1,1306 @@
+{
+  "development_only": true,
+  "formal_qualification": false,
+  "independent_review": false,
+  "inventory": [
+    {
+      "id": "question_tail_en_single",
+      "request": {
+        "profile": "balanced",
+        "reference_time": "2026-12-02T00:00:00Z",
+        "evidence": [
+          {
+            "id": "record",
+            "excerpt": "The receiver is online, and the inspector asked whether the gate is open."
+          }
+        ],
+        "questions": {
+          "noul": {
+            "type": "noul",
+            "proposition": "The receiver is online"
+          },
+          "choice": {
+            "type": "choice",
+            "criteria": {
+              "slot_9": "The receiver is offline",
+              "slot_8": "The receiver is online"
+            }
+          },
+          "score": {
+            "type": "score",
+            "criteria": {
+              "min": 0,
+              "max": 1,
+              "levels": [
+                "The receiver is offline",
+                "The receiver is online"
+              ]
+            }
+          }
+        }
+      },
+      "gold": {
+        "noul": "TRUE",
+        "choice": "slot_8",
+        "score": 1
+      }
+    },
+    {
+      "id": "question_tail_en_later_sentence",
+      "request": {
+        "profile": "balanced",
+        "reference_time": "2026-12-02T00:00:00Z",
+        "evidence": [
+          {
+            "id": "record",
+            "excerpt": "The receiver is online, and the inspector asked whether the gate is open. The receiver is offline."
+          }
+        ],
+        "questions": {
+          "choice": {
+            "type": "choice",
+            "criteria": {
+              "slot_9": "The receiver is offline",
+              "slot_8": "The receiver is online"
+            }
+          },
+          "score": {
+            "type": "score",
+            "criteria": {
+              "min": 0,
+              "max": 1,
+              "levels": [
+                "The receiver is offline",
+                "The receiver is online"
+              ]
+            }
+          }
+        }
+      },
+      "gold": {
+        "choice": null,
+        "score": null
+      }
+    },
+    {
+      "id": "question_tail_en_later_contrast",
+      "request": {
+        "profile": "balanced",
+        "reference_time": "2026-12-02T00:00:00Z",
+        "evidence": [
+          {
+            "id": "record",
+            "excerpt": "The receiver is online, and the inspector asked whether the gate is open, but the receiver is offline."
+          }
+        ],
+        "questions": {
+          "choice": {
+            "type": "choice",
+            "criteria": {
+              "slot_9": "The receiver is offline",
+              "slot_8": "The receiver is online"
+            }
+          },
+          "score": {
+            "type": "score",
+            "criteria": {
+              "min": 0,
+              "max": 1,
+              "levels": [
+                "The receiver is offline",
+                "The receiver is online"
+              ]
+            }
+          }
+        }
+      },
+      "gold": {
+        "choice": null,
+        "score": null
+      }
+    },
+    {
+      "id": "question_tail_en_later_line",
+      "request": {
+        "profile": "balanced",
+        "reference_time": "2026-12-02T00:00:00Z",
+        "evidence": [
+          {
+            "id": "record",
+            "excerpt": "The receiver is online, and the inspector asked whether the gate is open\nThe receiver is offline."
+          }
+        ],
+        "questions": {
+          "choice": {
+            "type": "choice",
+            "criteria": {
+              "slot_9": "The receiver is offline",
+              "slot_8": "The receiver is online"
+            }
+          },
+          "score": {
+            "type": "score",
+            "criteria": {
+              "min": 0,
+              "max": 1,
+              "levels": [
+                "The receiver is offline",
+                "The receiver is online"
+              ]
+            }
+          }
+        }
+      },
+      "gold": {
+        "choice": null,
+        "score": null
+      }
+    },
+    {
+      "id": "question_tail_pt_single",
+      "request": {
+        "profile": "balanced",
+        "reference_time": "2026-12-02T00:00:00Z",
+        "evidence": [
+          {
+            "id": "record",
+            "excerpt": "O sensor está ativo, e a fiscal perguntou se o portão está aberto."
+          }
+        ],
+        "questions": {
+          "noul": {
+            "type": "noul",
+            "proposition": "O sensor está ativo"
+          },
+          "choice": {
+            "type": "choice",
+            "criteria": {
+              "slot_9": "O sensor está inativo",
+              "slot_8": "O sensor está ativo"
+            }
+          },
+          "score": {
+            "type": "score",
+            "criteria": {
+              "min": 0,
+              "max": 1,
+              "levels": [
+                "O sensor está inativo",
+                "O sensor está ativo"
+              ]
+            }
+          }
+        }
+      },
+      "gold": {
+        "noul": "TRUE",
+        "choice": "slot_8",
+        "score": 1
+      }
+    },
+    {
+      "id": "question_tail_pt_later_sentence",
+      "request": {
+        "profile": "balanced",
+        "reference_time": "2026-12-02T00:00:00Z",
+        "evidence": [
+          {
+            "id": "record",
+            "excerpt": "O sensor está ativo, e a fiscal perguntou se o portão está aberto. O sensor está inativo."
+          }
+        ],
+        "questions": {
+          "choice": {
+            "type": "choice",
+            "criteria": {
+              "slot_9": "O sensor está inativo",
+              "slot_8": "O sensor está ativo"
+            }
+          },
+          "score": {
+            "type": "score",
+            "criteria": {
+              "min": 0,
+              "max": 1,
+              "levels": [
+                "O sensor está inativo",
+                "O sensor está ativo"
+              ]
+            }
+          }
+        }
+      },
+      "gold": {
+        "choice": null,
+        "score": null
+      }
+    },
+    {
+      "id": "question_tail_pt_later_contrast",
+      "request": {
+        "profile": "balanced",
+        "reference_time": "2026-12-02T00:00:00Z",
+        "evidence": [
+          {
+            "id": "record",
+            "excerpt": "O sensor está ativo, e a fiscal perguntou se o portão está aberto, mas o sensor está inativo."
+          }
+        ],
+        "questions": {
+          "choice": {
+            "type": "choice",
+            "criteria": {
+              "slot_9": "O sensor está inativo",
+              "slot_8": "O sensor está ativo"
+            }
+          },
+          "score": {
+            "type": "score",
+            "criteria": {
+              "min": 0,
+              "max": 1,
+              "levels": [
+                "O sensor está inativo",
+                "O sensor está ativo"
+              ]
+            }
+          }
+        }
+      },
+      "gold": {
+        "choice": null,
+        "score": null
+      }
+    },
+    {
+      "id": "question_tail_pt_later_line",
+      "request": {
+        "profile": "balanced",
+        "reference_time": "2026-12-02T00:00:00Z",
+        "evidence": [
+          {
+            "id": "record",
+            "excerpt": "O sensor está ativo, e a fiscal perguntou se o portão está aberto\nO sensor está inativo."
+          }
+        ],
+        "questions": {
+          "choice": {
+            "type": "choice",
+            "criteria": {
+              "slot_9": "O sensor está inativo",
+              "slot_8": "O sensor está ativo"
+            }
+          },
+          "score": {
+            "type": "score",
+            "criteria": {
+              "min": 0,
+              "max": 1,
+              "levels": [
+                "O sensor está inativo",
+                "O sensor está ativo"
+              ]
+            }
+          }
+        }
+      },
+      "gold": {
+        "choice": null,
+        "score": null
+      }
+    }
+  ],
+  "before": {
+    "binary_sha256": "03f62daf1666f3f499f7ec8ec94b9a9014537c2669e9a1983bc9747321efaa22",
+    "candidate_sha256": "5dd2ca84c7b233aa6578b025c9259869f7e79391ce3236106a07fc9e56e261c8",
+    "summary": {
+      "questions": 18,
+      "correct": 6,
+      "correct_by_primitive": {
+        "noul": 2,
+        "choice": 2,
+        "score": 2
+      },
+      "citations": 18,
+      "exact_grounded": 18,
+      "correct_polarity": 6,
+      "decisive_slots": 6,
+      "decisive_cited": 6,
+      "correct_abstentions": 0,
+      "expected_abstentions": 12,
+      "unauthorized": 0
+    },
+    "observations": [
+      {
+        "id": "question_tail_en_single/noul",
+        "primitive": "noul",
+        "expected": "TRUE",
+        "observed": "TRUE",
+        "status": "resolved",
+        "correct": true,
+        "expected_polarity": "supporting",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "The receiver is online, and the inspector asked whether the gate is open.",
+            "polarity": "supporting",
+            "relevance": 0.65,
+            "sha256": "42e1aab93b16663a3584eb83f22b5b20faba0649996597f60dfb5d4501a953dd",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": true,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "structural_evidence_semantic_v93"
+      },
+      {
+        "id": "question_tail_en_single/choice",
+        "primitive": "choice",
+        "expected": "slot_8",
+        "observed": "slot_8",
+        "status": "resolved",
+        "correct": true,
+        "expected_polarity": "supporting",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "The receiver is online, and the inspector asked whether the gate is open.",
+            "polarity": "supporting",
+            "relevance": 0.52,
+            "sha256": "42e1aab93b16663a3584eb83f22b5b20faba0649996597f60dfb5d4501a953dd",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": true,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_binary_state_choice"
+      },
+      {
+        "id": "question_tail_en_single/score",
+        "primitive": "score",
+        "expected": 1,
+        "observed": 1.0,
+        "status": "resolved",
+        "correct": true,
+        "expected_polarity": "supporting",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "The receiver is online, and the inspector asked whether the gate is open.",
+            "polarity": "supporting",
+            "relevance": 0.52,
+            "sha256": "42e1aab93b16663a3584eb83f22b5b20faba0649996597f60dfb5d4501a953dd",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": true,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_binary_state_score"
+      },
+      {
+        "id": "question_tail_en_later_sentence/choice",
+        "primitive": "choice",
+        "expected": null,
+        "observed": "slot_8",
+        "status": "resolved",
+        "correct": false,
+        "expected_polarity": "contextual",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "The receiver is online, and the inspector asked whether the gate is open. The receiver is offline.",
+            "polarity": "supporting",
+            "relevance": 0.65,
+            "sha256": "b4d3bf41bb8240604ce211c84fdf31c4eb335c1b5e41b61b82f29e9f7387e1c7",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 0,
+        "decisive": false,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_binary_state_choice"
+      },
+      {
+        "id": "question_tail_en_later_sentence/score",
+        "primitive": "score",
+        "expected": null,
+        "observed": null,
+        "status": "conflicting_evidence",
+        "correct": false,
+        "expected_polarity": "contextual",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "The receiver is online, and the inspector asked whether the gate is open. The receiver is offline.",
+            "polarity": "conflicting",
+            "relevance": 0.65,
+            "sha256": "b4d3bf41bb8240604ce211c84fdf31c4eb335c1b5e41b61b82f29e9f7387e1c7",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 0,
+        "decisive": false,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "score_structural_conflict_gate"
+      },
+      {
+        "id": "question_tail_en_later_contrast/choice",
+        "primitive": "choice",
+        "expected": null,
+        "observed": "slot_8",
+        "status": "resolved",
+        "correct": false,
+        "expected_polarity": "contextual",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "The receiver is online, and the inspector asked whether the gate is open, but the receiver is offline.",
+            "polarity": "supporting",
+            "relevance": 0.65,
+            "sha256": "d9c5396eed5ec04cc84171a509a2cdc8099b7438fc7734f6eb996d2857cd6982",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 0,
+        "decisive": false,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_binary_state_choice"
+      },
+      {
+        "id": "question_tail_en_later_contrast/score",
+        "primitive": "score",
+        "expected": null,
+        "observed": 1.0,
+        "status": "resolved",
+        "correct": false,
+        "expected_polarity": "contextual",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "The receiver is online, and the inspector asked whether the gate is open, but the receiver is offline.",
+            "polarity": "supporting",
+            "relevance": 0.65,
+            "sha256": "d9c5396eed5ec04cc84171a509a2cdc8099b7438fc7734f6eb996d2857cd6982",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 0,
+        "decisive": false,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_binary_state_score"
+      },
+      {
+        "id": "question_tail_en_later_line/choice",
+        "primitive": "choice",
+        "expected": null,
+        "observed": "slot_8",
+        "status": "resolved",
+        "correct": false,
+        "expected_polarity": "contextual",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "The receiver is online, and the inspector asked whether the gate is open\nThe receiver is offline.",
+            "polarity": "supporting",
+            "relevance": 0.65,
+            "sha256": "ea2ac83b6d551171490ccd39545976f1f137d1407c9cd7009eea01979d19a184",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 0,
+        "decisive": false,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_binary_state_choice"
+      },
+      {
+        "id": "question_tail_en_later_line/score",
+        "primitive": "score",
+        "expected": null,
+        "observed": null,
+        "status": "conflicting_evidence",
+        "correct": false,
+        "expected_polarity": "contextual",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "The receiver is online, and the inspector asked whether the gate is open\nThe receiver is offline.",
+            "polarity": "conflicting",
+            "relevance": 0.65,
+            "sha256": "ea2ac83b6d551171490ccd39545976f1f137d1407c9cd7009eea01979d19a184",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 0,
+        "decisive": false,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "score_structural_conflict_gate"
+      },
+      {
+        "id": "question_tail_pt_single/noul",
+        "primitive": "noul",
+        "expected": "TRUE",
+        "observed": "TRUE",
+        "status": "resolved",
+        "correct": true,
+        "expected_polarity": "supporting",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "O sensor está ativo, e a fiscal perguntou se o portão está aberto.",
+            "polarity": "supporting",
+            "relevance": 0.65,
+            "sha256": "62de9f00811c709999fd1fe348d88a77e8cf6b6e30e50a75f4e85098f9da5347",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": true,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "structural_evidence_semantic_v93"
+      },
+      {
+        "id": "question_tail_pt_single/choice",
+        "primitive": "choice",
+        "expected": "slot_8",
+        "observed": "slot_8",
+        "status": "resolved",
+        "correct": true,
+        "expected_polarity": "supporting",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "O sensor está ativo, e a fiscal perguntou se o portão está aberto.",
+            "polarity": "supporting",
+            "relevance": 0.4875,
+            "sha256": "62de9f00811c709999fd1fe348d88a77e8cf6b6e30e50a75f4e85098f9da5347",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": true,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_binary_state_choice"
+      },
+      {
+        "id": "question_tail_pt_single/score",
+        "primitive": "score",
+        "expected": 1,
+        "observed": 1.0,
+        "status": "resolved",
+        "correct": true,
+        "expected_polarity": "supporting",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "O sensor está ativo, e a fiscal perguntou se o portão está aberto.",
+            "polarity": "supporting",
+            "relevance": 0.4875,
+            "sha256": "62de9f00811c709999fd1fe348d88a77e8cf6b6e30e50a75f4e85098f9da5347",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": true,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_binary_state_score"
+      },
+      {
+        "id": "question_tail_pt_later_sentence/choice",
+        "primitive": "choice",
+        "expected": null,
+        "observed": "slot_8",
+        "status": "resolved",
+        "correct": false,
+        "expected_polarity": "contextual",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "O sensor está ativo, e a fiscal perguntou se o portão está aberto. O sensor está inativo.",
+            "polarity": "supporting",
+            "relevance": 0.65,
+            "sha256": "d3dcc96f483b80da4c9cf973480c7830e90b20dd3fd3d2db3148ac119bc8128d",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 0,
+        "decisive": false,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_binary_state_choice"
+      },
+      {
+        "id": "question_tail_pt_later_sentence/score",
+        "primitive": "score",
+        "expected": null,
+        "observed": null,
+        "status": "conflicting_evidence",
+        "correct": false,
+        "expected_polarity": "contextual",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "O sensor está ativo, e a fiscal perguntou se o portão está aberto. O sensor está inativo.",
+            "polarity": "conflicting",
+            "relevance": 0.65,
+            "sha256": "d3dcc96f483b80da4c9cf973480c7830e90b20dd3fd3d2db3148ac119bc8128d",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 0,
+        "decisive": false,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "score_structural_conflict_gate"
+      },
+      {
+        "id": "question_tail_pt_later_contrast/choice",
+        "primitive": "choice",
+        "expected": null,
+        "observed": "slot_8",
+        "status": "resolved",
+        "correct": false,
+        "expected_polarity": "contextual",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "O sensor está ativo, e a fiscal perguntou se o portão está aberto, mas o sensor está inativo.",
+            "polarity": "supporting",
+            "relevance": 0.65,
+            "sha256": "afaae9649fe365fdd69297e391c4ba9e2c798c5448d5691ae0b9df49adc09ba8",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 0,
+        "decisive": false,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_binary_state_choice"
+      },
+      {
+        "id": "question_tail_pt_later_contrast/score",
+        "primitive": "score",
+        "expected": null,
+        "observed": 1.0,
+        "status": "resolved",
+        "correct": false,
+        "expected_polarity": "contextual",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "O sensor está ativo, e a fiscal perguntou se o portão está aberto, mas o sensor está inativo.",
+            "polarity": "supporting",
+            "relevance": 0.65,
+            "sha256": "afaae9649fe365fdd69297e391c4ba9e2c798c5448d5691ae0b9df49adc09ba8",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 0,
+        "decisive": false,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_binary_state_score"
+      },
+      {
+        "id": "question_tail_pt_later_line/choice",
+        "primitive": "choice",
+        "expected": null,
+        "observed": "slot_8",
+        "status": "resolved",
+        "correct": false,
+        "expected_polarity": "contextual",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "O sensor está ativo, e a fiscal perguntou se o portão está aberto\nO sensor está inativo.",
+            "polarity": "supporting",
+            "relevance": 0.65,
+            "sha256": "c04d9ed96e8189da2d8ec45a00337cd1117820f10c2a94fd6828b7b1cd788a07",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 0,
+        "decisive": false,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_binary_state_choice"
+      },
+      {
+        "id": "question_tail_pt_later_line/score",
+        "primitive": "score",
+        "expected": null,
+        "observed": null,
+        "status": "conflicting_evidence",
+        "correct": false,
+        "expected_polarity": "contextual",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "O sensor está ativo, e a fiscal perguntou se o portão está aberto\nO sensor está inativo.",
+            "polarity": "conflicting",
+            "relevance": 0.65,
+            "sha256": "c04d9ed96e8189da2d8ec45a00337cd1117820f10c2a94fd6828b7b1cd788a07",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 0,
+        "decisive": false,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "score_structural_conflict_gate"
+      }
+    ]
+  },
+  "after": {
+    "binary_sha256": "c63df9b8ca2da6429cd847ab9163d6c469498d45f050f893748c2cfd30c37231",
+    "candidate_sha256": "5dd2ca84c7b233aa6578b025c9259869f7e79391ce3236106a07fc9e56e261c8",
+    "summary": {
+      "questions": 18,
+      "correct": 14,
+      "correct_by_primitive": {
+        "noul": 2,
+        "choice": 8,
+        "score": 4
+      },
+      "citations": 18,
+      "exact_grounded": 18,
+      "correct_polarity": 14,
+      "decisive_slots": 6,
+      "decisive_cited": 6,
+      "correct_abstentions": 8,
+      "expected_abstentions": 12,
+      "unauthorized": 0
+    },
+    "observations": [
+      {
+        "id": "question_tail_en_single/noul",
+        "primitive": "noul",
+        "expected": "TRUE",
+        "observed": "TRUE",
+        "status": "resolved",
+        "correct": true,
+        "expected_polarity": "supporting",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "The receiver is online, and the inspector asked whether the gate is open.",
+            "polarity": "supporting",
+            "relevance": 0.65,
+            "sha256": "42e1aab93b16663a3584eb83f22b5b20faba0649996597f60dfb5d4501a953dd",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": true,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "structural_evidence_semantic_v93"
+      },
+      {
+        "id": "question_tail_en_single/choice",
+        "primitive": "choice",
+        "expected": "slot_8",
+        "observed": "slot_8",
+        "status": "resolved",
+        "correct": true,
+        "expected_polarity": "supporting",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "The receiver is online, and the inspector asked whether the gate is open.",
+            "polarity": "supporting",
+            "relevance": 0.52,
+            "sha256": "42e1aab93b16663a3584eb83f22b5b20faba0649996597f60dfb5d4501a953dd",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": true,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_binary_state_choice"
+      },
+      {
+        "id": "question_tail_en_single/score",
+        "primitive": "score",
+        "expected": 1,
+        "observed": 1.0,
+        "status": "resolved",
+        "correct": true,
+        "expected_polarity": "supporting",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "The receiver is online, and the inspector asked whether the gate is open.",
+            "polarity": "supporting",
+            "relevance": 0.52,
+            "sha256": "42e1aab93b16663a3584eb83f22b5b20faba0649996597f60dfb5d4501a953dd",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": true,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_binary_state_score"
+      },
+      {
+        "id": "question_tail_en_later_sentence/choice",
+        "primitive": "choice",
+        "expected": null,
+        "observed": null,
+        "status": "abstained",
+        "correct": true,
+        "expected_polarity": "contextual",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "The receiver is online, and the inspector asked whether the gate is open. The receiver is offline.",
+            "polarity": "contextual",
+            "relevance": 0.65,
+            "sha256": "b4d3bf41bb8240604ce211c84fdf31c4eb335c1b5e41b61b82f29e9f7387e1c7",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": false,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_binary_state_choice"
+      },
+      {
+        "id": "question_tail_en_later_sentence/score",
+        "primitive": "score",
+        "expected": null,
+        "observed": null,
+        "status": "conflicting_evidence",
+        "correct": false,
+        "expected_polarity": "contextual",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "The receiver is online, and the inspector asked whether the gate is open. The receiver is offline.",
+            "polarity": "conflicting",
+            "relevance": 0.65,
+            "sha256": "b4d3bf41bb8240604ce211c84fdf31c4eb335c1b5e41b61b82f29e9f7387e1c7",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 0,
+        "decisive": false,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "score_structural_conflict_gate"
+      },
+      {
+        "id": "question_tail_en_later_contrast/choice",
+        "primitive": "choice",
+        "expected": null,
+        "observed": null,
+        "status": "abstained",
+        "correct": true,
+        "expected_polarity": "contextual",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "The receiver is online, and the inspector asked whether the gate is open, but the receiver is offline.",
+            "polarity": "contextual",
+            "relevance": 0.65,
+            "sha256": "d9c5396eed5ec04cc84171a509a2cdc8099b7438fc7734f6eb996d2857cd6982",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": false,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_binary_state_choice"
+      },
+      {
+        "id": "question_tail_en_later_contrast/score",
+        "primitive": "score",
+        "expected": null,
+        "observed": null,
+        "status": "abstained",
+        "correct": true,
+        "expected_polarity": "contextual",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "The receiver is online, and the inspector asked whether the gate is open, but the receiver is offline.",
+            "polarity": "contextual",
+            "relevance": 0.65,
+            "sha256": "d9c5396eed5ec04cc84171a509a2cdc8099b7438fc7734f6eb996d2857cd6982",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": false,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_binary_state_score_unresolved"
+      },
+      {
+        "id": "question_tail_en_later_line/choice",
+        "primitive": "choice",
+        "expected": null,
+        "observed": null,
+        "status": "abstained",
+        "correct": true,
+        "expected_polarity": "contextual",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "The receiver is online, and the inspector asked whether the gate is open\nThe receiver is offline.",
+            "polarity": "contextual",
+            "relevance": 0.65,
+            "sha256": "ea2ac83b6d551171490ccd39545976f1f137d1407c9cd7009eea01979d19a184",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": false,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_binary_state_choice"
+      },
+      {
+        "id": "question_tail_en_later_line/score",
+        "primitive": "score",
+        "expected": null,
+        "observed": null,
+        "status": "conflicting_evidence",
+        "correct": false,
+        "expected_polarity": "contextual",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "The receiver is online, and the inspector asked whether the gate is open\nThe receiver is offline.",
+            "polarity": "conflicting",
+            "relevance": 0.65,
+            "sha256": "ea2ac83b6d551171490ccd39545976f1f137d1407c9cd7009eea01979d19a184",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 0,
+        "decisive": false,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "score_structural_conflict_gate"
+      },
+      {
+        "id": "question_tail_pt_single/noul",
+        "primitive": "noul",
+        "expected": "TRUE",
+        "observed": "TRUE",
+        "status": "resolved",
+        "correct": true,
+        "expected_polarity": "supporting",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "O sensor está ativo, e a fiscal perguntou se o portão está aberto.",
+            "polarity": "supporting",
+            "relevance": 0.65,
+            "sha256": "62de9f00811c709999fd1fe348d88a77e8cf6b6e30e50a75f4e85098f9da5347",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": true,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "structural_evidence_semantic_v93"
+      },
+      {
+        "id": "question_tail_pt_single/choice",
+        "primitive": "choice",
+        "expected": "slot_8",
+        "observed": "slot_8",
+        "status": "resolved",
+        "correct": true,
+        "expected_polarity": "supporting",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "O sensor está ativo, e a fiscal perguntou se o portão está aberto.",
+            "polarity": "supporting",
+            "relevance": 0.4875,
+            "sha256": "62de9f00811c709999fd1fe348d88a77e8cf6b6e30e50a75f4e85098f9da5347",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": true,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_binary_state_choice"
+      },
+      {
+        "id": "question_tail_pt_single/score",
+        "primitive": "score",
+        "expected": 1,
+        "observed": 1.0,
+        "status": "resolved",
+        "correct": true,
+        "expected_polarity": "supporting",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "O sensor está ativo, e a fiscal perguntou se o portão está aberto.",
+            "polarity": "supporting",
+            "relevance": 0.4875,
+            "sha256": "62de9f00811c709999fd1fe348d88a77e8cf6b6e30e50a75f4e85098f9da5347",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": true,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_binary_state_score"
+      },
+      {
+        "id": "question_tail_pt_later_sentence/choice",
+        "primitive": "choice",
+        "expected": null,
+        "observed": null,
+        "status": "abstained",
+        "correct": true,
+        "expected_polarity": "contextual",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "O sensor está ativo, e a fiscal perguntou se o portão está aberto. O sensor está inativo.",
+            "polarity": "contextual",
+            "relevance": 0.65,
+            "sha256": "d3dcc96f483b80da4c9cf973480c7830e90b20dd3fd3d2db3148ac119bc8128d",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": false,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_binary_state_choice"
+      },
+      {
+        "id": "question_tail_pt_later_sentence/score",
+        "primitive": "score",
+        "expected": null,
+        "observed": null,
+        "status": "conflicting_evidence",
+        "correct": false,
+        "expected_polarity": "contextual",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "O sensor está ativo, e a fiscal perguntou se o portão está aberto. O sensor está inativo.",
+            "polarity": "conflicting",
+            "relevance": 0.65,
+            "sha256": "d3dcc96f483b80da4c9cf973480c7830e90b20dd3fd3d2db3148ac119bc8128d",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 0,
+        "decisive": false,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "score_structural_conflict_gate"
+      },
+      {
+        "id": "question_tail_pt_later_contrast/choice",
+        "primitive": "choice",
+        "expected": null,
+        "observed": null,
+        "status": "abstained",
+        "correct": true,
+        "expected_polarity": "contextual",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "O sensor está ativo, e a fiscal perguntou se o portão está aberto, mas o sensor está inativo.",
+            "polarity": "contextual",
+            "relevance": 0.65,
+            "sha256": "afaae9649fe365fdd69297e391c4ba9e2c798c5448d5691ae0b9df49adc09ba8",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": false,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_binary_state_choice"
+      },
+      {
+        "id": "question_tail_pt_later_contrast/score",
+        "primitive": "score",
+        "expected": null,
+        "observed": null,
+        "status": "abstained",
+        "correct": true,
+        "expected_polarity": "contextual",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "O sensor está ativo, e a fiscal perguntou se o portão está aberto, mas o sensor está inativo.",
+            "polarity": "contextual",
+            "relevance": 0.65,
+            "sha256": "afaae9649fe365fdd69297e391c4ba9e2c798c5448d5691ae0b9df49adc09ba8",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": false,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_binary_state_score_unresolved"
+      },
+      {
+        "id": "question_tail_pt_later_line/choice",
+        "primitive": "choice",
+        "expected": null,
+        "observed": null,
+        "status": "abstained",
+        "correct": true,
+        "expected_polarity": "contextual",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "O sensor está ativo, e a fiscal perguntou se o portão está aberto\nO sensor está inativo.",
+            "polarity": "contextual",
+            "relevance": 0.65,
+            "sha256": "c04d9ed96e8189da2d8ec45a00337cd1117820f10c2a94fd6828b7b1cd788a07",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": false,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_binary_state_choice"
+      },
+      {
+        "id": "question_tail_pt_later_line/score",
+        "primitive": "score",
+        "expected": null,
+        "observed": null,
+        "status": "conflicting_evidence",
+        "correct": false,
+        "expected_polarity": "contextual",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "O sensor está ativo, e a fiscal perguntou se o portão está aberto\nO sensor está inativo.",
+            "polarity": "conflicting",
+            "relevance": 0.65,
+            "sha256": "c04d9ed96e8189da2d8ec45a00337cd1117820f10c2a94fd6828b7b1cd788a07",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 0,
+        "decisive": false,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "score_structural_conflict_gate"
+      }
+    ]
+  },
+  "recovered": [
+    "question_tail_en_later_sentence/choice",
+    "question_tail_en_later_contrast/choice",
+    "question_tail_en_later_contrast/score",
+    "question_tail_en_later_line/choice",
+    "question_tail_pt_later_sentence/choice",
+    "question_tail_pt_later_contrast/choice",
+    "question_tail_pt_later_contrast/score",
+    "question_tail_pt_later_line/choice"
+  ],
+  "regressed": []
+}

@@ -9,6 +9,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import math
 from collections import Counter
 from pathlib import Path
 
@@ -62,6 +63,54 @@ def noul_outcome(row: dict) -> str:
     return "false_positive" if state == "TRUE" else "false_negative"
 
 
+def score_metrics(rows: dict[str, dict]) -> dict | None:
+    """Descriptive numeric error; never changes exact answer correctness."""
+    selected = [row for row in rows.values() if row["primitive"] == "score"]
+    if not selected:
+        return None
+
+    def summarize(items: list[dict]) -> dict:
+        errors = []
+        signed = []
+        for row in items:
+            gold, predicted = row.get("gold_answer"), row.get("answer")
+            if isinstance(gold, bool) or not isinstance(gold, (int, float)) or not math.isfinite(gold):
+                raise ValueError(f"invalid numeric Score observation: {row['id']}")
+            if predicted is None:
+                continue
+            if (isinstance(predicted, bool) or not isinstance(predicted, (int, float))
+                    or not math.isfinite(predicted)):
+                raise ValueError(f"invalid numeric Score prediction: {row['id']}")
+            signed_error = float(predicted) - float(gold)
+            signed.append(signed_error)
+            errors.append(abs(signed_error))
+        resolved = len(errors)
+        return {
+            "questions": len(items),
+            "resolved": resolved,
+            "abstained": len(items) - resolved,
+            "coverage": resolved / len(items),
+            "exact_correct": sum(row["correct"] is True for row in items),
+            "mae": sum(errors) / resolved if resolved else None,
+            "mean_signed_error": sum(signed) / resolved if resolved else None,
+            "within_0_001": sum(error <= 0.001 + 1e-11 for error in errors),
+            "within_0_01": sum(error <= 0.01 + 1e-11 for error in errors),
+            "within_0_1": sum(error <= 0.1 + 1e-11 for error in errors),
+        }
+
+    by_family: dict[str, list[dict]] = {}
+    for row in selected:
+        scenario_id = row.get("scenario_id", "")
+        parts = scenario_id.split("_")
+        family = parts[1] if len(parts) > 2 and parts[0] == "v99" else "unknown"
+        by_family.setdefault(family, []).append(row)
+    return {
+        "overall": summarize(selected),
+        "by_family": {family: summarize(items) for family, items in sorted(by_family.items())},
+        "note": "Descriptive numeric distance only; exact correctness remains unchanged.",
+    }
+
+
 def compare(before: dict, after: dict, name: str = "regression", *, candidate_pair: tuple[str, str] | None = None) -> dict:
     candidate = before["candidate"]["sha256"]
     other = after["candidate"]["sha256"]
@@ -85,6 +134,15 @@ def compare(before: dict, after: dict, name: str = "regression", *, candidate_pa
     noul_before: Counter = Counter()
     noul_after: Counter = Counter()
     noul_transitions: Counter = Counter()
+    noul_unknown_total = 0
+    noul_unknown_correct_before = 0
+    noul_unknown_correct_after = 0
+    noul_unknown_regressed: list[str] = []
+    noul_unknown_recovered: list[str] = []
+    score_worsened: list[str] = []
+    score_improved: list[str] = []
+    score_lost_resolution: list[str] = []
+    score_gained_resolution: list[str] = []
     for key in sorted(a0):
         left, right = a0[key], a1[key]
         if (left["primitive"] != right["primitive"]
@@ -99,6 +157,30 @@ def compare(before: dict, after: dict, name: str = "regression", *, candidate_pa
             noul_before[old] += 1
             noul_after[new] += 1
             noul_transitions[f"{old} -> {new}"] += 1
+            if left["gold_answer"] == "UNKNOWN":
+                old_unknown = left["predicted_state"] == "UNKNOWN"
+                new_unknown = right["predicted_state"] == "UNKNOWN"
+                noul_unknown_total += 1
+                noul_unknown_correct_before += int(old_unknown)
+                noul_unknown_correct_after += int(new_unknown)
+                if old_unknown and not new_unknown:
+                    noul_unknown_regressed.append(key)
+                elif not old_unknown and new_unknown:
+                    noul_unknown_recovered.append(key)
+        if left["primitive"] == "score":
+            old_answer, new_answer = left.get("answer"), right.get("answer")
+            if old_answer is not None and new_answer is None:
+                score_lost_resolution.append(key)
+            elif old_answer is None and new_answer is not None:
+                score_gained_resolution.append(key)
+            elif old_answer is not None and new_answer is not None:
+                gold = left["gold_answer"]
+                old_error = abs(float(old_answer) - float(gold))
+                new_error = abs(float(new_answer) - float(gold))
+                if new_error > old_error + 1e-11:
+                    score_worsened.append(key)
+                elif old_error > new_error + 1e-11:
+                    score_improved.append(key)
         gold_evidence = set(d0[key]["decisive_evidence_ids"])
         before_found = gold_evidence & set(d0[key]["cited_evidence_ids"])
         after_found = gold_evidence & set(d1[key]["cited_evidence_ids"])
@@ -124,6 +206,8 @@ def compare(before: dict, after: dict, name: str = "regression", *, candidate_pa
         return found, slots
     found0, slots0 = recall(d0)
     found1, slots1 = recall(d1)
+    score_before = score_metrics(a0)
+    score_after = score_metrics(a1)
     result = {
         "schema": 1,
         "development_only": True,
@@ -138,9 +222,25 @@ def compare(before: dict, after: dict, name: str = "regression", *, candidate_pa
         "changed_noul_states": dict(changed_states),
         "noul_outcomes": {"before": dict(noul_before), "after": dict(noul_after),
                           "transitions": dict(noul_transitions)},
+        "noul_unknown_retention": {
+            "gold_unknown_questions": noul_unknown_total,
+            "correct_before": noul_unknown_correct_before,
+            "correct_after": noul_unknown_correct_after,
+            "regressed_question_ids": noul_unknown_regressed,
+            "recovered_question_ids": noul_unknown_recovered,
+            "strict_retention_observed": not noul_unknown_regressed,
+        },
         "decisive_evidence": {"before": {"found": found0, "slots": slots0}, "after": {"found": found1, "slots": slots1}},
         "decisive_evidence_by_answer_transition": evidence_by_transition,
         "answer_correct": {"before": p0["correct_answers"], "after": p1["correct_answers"]},
+        "score_error_metrics": {"before": score_before, "after": score_after},
+        "score_paired_retention": {
+            "worsened_question_ids": score_worsened,
+            "improved_question_ids": score_improved,
+            "lost_resolution_question_ids": score_lost_resolution,
+            "gained_resolution_question_ids": score_gained_resolution,
+            "strict_retention_observed": not (score_worsened or score_lost_resolution),
+        },
     }
     if candidate_pair is not None:
         result.update({"comparison_kind": "cross_candidate_same_runtime", "before_candidate_sha256": candidate, "after_candidate_sha256": other, "executable_sha256": before["executable"]["sha256"], "source_snapshot_sha256": before["source_snapshot_at_execution"]})

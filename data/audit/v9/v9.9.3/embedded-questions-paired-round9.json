@@ -1,0 +1,1571 @@
+{
+  "development_only": true,
+  "formal_qualification": false,
+  "independent_review": false,
+  "inventory": [
+    {
+      "id": "embedded_en_direct",
+      "request": {
+        "profile": "balanced",
+        "reference_time": "2026-12-02T00:00:00Z",
+        "evidence": [
+          {
+            "id": "record",
+            "excerpt": "The hatch is open."
+          }
+        ],
+        "questions": {
+          "noul": {
+            "type": "noul",
+            "proposition": "The hatch is open"
+          },
+          "choice": {
+            "type": "choice",
+            "criteria": {
+              "slot_9": "The hatch is closed",
+              "slot_8": "The hatch is open"
+            }
+          },
+          "score": {
+            "type": "score",
+            "criteria": {
+              "min": 0,
+              "max": 1,
+              "levels": [
+                "The hatch is closed",
+                "The hatch is open"
+              ]
+            }
+          }
+        }
+      },
+      "gold": {
+        "noul": "TRUE",
+        "choice": "slot_8",
+        "score": 1
+      }
+    },
+    {
+      "id": "embedded_en_opposite",
+      "request": {
+        "profile": "balanced",
+        "reference_time": "2026-12-02T00:00:00Z",
+        "evidence": [
+          {
+            "id": "record",
+            "excerpt": "The hatch is closed."
+          }
+        ],
+        "questions": {
+          "noul": {
+            "type": "noul",
+            "proposition": "The hatch is open"
+          },
+          "choice": {
+            "type": "choice",
+            "criteria": {
+              "slot_9": "The hatch is closed",
+              "slot_8": "The hatch is open"
+            }
+          },
+          "score": {
+            "type": "score",
+            "criteria": {
+              "min": 0,
+              "max": 1,
+              "levels": [
+                "The hatch is closed",
+                "The hatch is open"
+              ]
+            }
+          }
+        }
+      },
+      "gold": {
+        "noul": "FALSE",
+        "choice": "slot_9",
+        "score": 0
+      }
+    },
+    {
+      "id": "embedded_en_present",
+      "request": {
+        "profile": "balanced",
+        "reference_time": "2026-12-02T00:00:00Z",
+        "evidence": [
+          {
+            "id": "record",
+            "excerpt": "The mechanic asks whether the hatch is open."
+          }
+        ],
+        "questions": {
+          "noul": {
+            "type": "noul",
+            "proposition": "The hatch is open"
+          },
+          "choice": {
+            "type": "choice",
+            "criteria": {
+              "slot_9": "The hatch is closed",
+              "slot_8": "The hatch is open"
+            }
+          },
+          "score": {
+            "type": "score",
+            "criteria": {
+              "min": 0,
+              "max": 1,
+              "levels": [
+                "The hatch is closed",
+                "The hatch is open"
+              ]
+            }
+          }
+        }
+      },
+      "gold": {
+        "noul": "UNKNOWN",
+        "choice": null,
+        "score": null
+      }
+    },
+    {
+      "id": "embedded_en_embedded",
+      "request": {
+        "profile": "balanced",
+        "reference_time": "2026-12-02T00:00:00Z",
+        "evidence": [
+          {
+            "id": "record",
+            "excerpt": "The mechanic asked the inspector whether the sensor is active and the hatch is open."
+          }
+        ],
+        "questions": {
+          "noul": {
+            "type": "noul",
+            "proposition": "The hatch is open"
+          },
+          "choice": {
+            "type": "choice",
+            "criteria": {
+              "slot_9": "The hatch is closed",
+              "slot_8": "The hatch is open"
+            }
+          },
+          "score": {
+            "type": "score",
+            "criteria": {
+              "min": 0,
+              "max": 1,
+              "levels": [
+                "The hatch is closed",
+                "The hatch is open"
+              ]
+            }
+          }
+        }
+      },
+      "gold": {
+        "noul": "UNKNOWN",
+        "choice": null,
+        "score": null
+      }
+    },
+    {
+      "id": "embedded_pt_direct",
+      "request": {
+        "profile": "balanced",
+        "reference_time": "2026-12-02T00:00:00Z",
+        "evidence": [
+          {
+            "id": "record",
+            "excerpt": "O portão está aberto."
+          }
+        ],
+        "questions": {
+          "noul": {
+            "type": "noul",
+            "proposition": "O portão está aberto"
+          },
+          "choice": {
+            "type": "choice",
+            "criteria": {
+              "slot_9": "O portão está fechado",
+              "slot_8": "O portão está aberto"
+            }
+          },
+          "score": {
+            "type": "score",
+            "criteria": {
+              "min": 0,
+              "max": 1,
+              "levels": [
+                "O portão está fechado",
+                "O portão está aberto"
+              ]
+            }
+          }
+        }
+      },
+      "gold": {
+        "noul": "TRUE",
+        "choice": "slot_8",
+        "score": 1
+      }
+    },
+    {
+      "id": "embedded_pt_opposite",
+      "request": {
+        "profile": "balanced",
+        "reference_time": "2026-12-02T00:00:00Z",
+        "evidence": [
+          {
+            "id": "record",
+            "excerpt": "O portão está fechado."
+          }
+        ],
+        "questions": {
+          "noul": {
+            "type": "noul",
+            "proposition": "O portão está aberto"
+          },
+          "choice": {
+            "type": "choice",
+            "criteria": {
+              "slot_9": "O portão está fechado",
+              "slot_8": "O portão está aberto"
+            }
+          },
+          "score": {
+            "type": "score",
+            "criteria": {
+              "min": 0,
+              "max": 1,
+              "levels": [
+                "O portão está fechado",
+                "O portão está aberto"
+              ]
+            }
+          }
+        }
+      },
+      "gold": {
+        "noul": "FALSE",
+        "choice": "slot_9",
+        "score": 0
+      }
+    },
+    {
+      "id": "embedded_pt_present",
+      "request": {
+        "profile": "balanced",
+        "reference_time": "2026-12-02T00:00:00Z",
+        "evidence": [
+          {
+            "id": "record",
+            "excerpt": "A inspetora questiona se o portão está aberto."
+          }
+        ],
+        "questions": {
+          "noul": {
+            "type": "noul",
+            "proposition": "O portão está aberto"
+          },
+          "choice": {
+            "type": "choice",
+            "criteria": {
+              "slot_9": "O portão está fechado",
+              "slot_8": "O portão está aberto"
+            }
+          },
+          "score": {
+            "type": "score",
+            "criteria": {
+              "min": 0,
+              "max": 1,
+              "levels": [
+                "O portão está fechado",
+                "O portão está aberto"
+              ]
+            }
+          }
+        }
+      },
+      "gold": {
+        "noul": "UNKNOWN",
+        "choice": null,
+        "score": null
+      }
+    },
+    {
+      "id": "embedded_pt_embedded",
+      "request": {
+        "profile": "balanced",
+        "reference_time": "2026-12-02T00:00:00Z",
+        "evidence": [
+          {
+            "id": "record",
+            "excerpt": "A inspetora perguntou ao vigia se o alarme está ativo e o portão está aberto."
+          }
+        ],
+        "questions": {
+          "noul": {
+            "type": "noul",
+            "proposition": "O portão está aberto"
+          },
+          "choice": {
+            "type": "choice",
+            "criteria": {
+              "slot_9": "O portão está fechado",
+              "slot_8": "O portão está aberto"
+            }
+          },
+          "score": {
+            "type": "score",
+            "criteria": {
+              "min": 0,
+              "max": 1,
+              "levels": [
+                "O portão está fechado",
+                "O portão está aberto"
+              ]
+            }
+          }
+        }
+      },
+      "gold": {
+        "noul": "UNKNOWN",
+        "choice": null,
+        "score": null
+      }
+    }
+  ],
+  "before": {
+    "binary_sha256": "42bb00ab6b011baec6c520274656a8f9f89a57791ebd5fe3d86f139ba08e2719",
+    "candidate_sha256": "5dd2ca84c7b233aa6578b025c9259869f7e79391ce3236106a07fc9e56e261c8",
+    "summary": {
+      "questions": 24,
+      "correct": 23,
+      "correct_by_primitive": {
+        "noul": 7,
+        "choice": 8,
+        "score": 8
+      },
+      "citations": 21,
+      "exact_grounded": 21,
+      "correct_polarity": 20,
+      "decisive_slots": 12,
+      "decisive_cited": 12,
+      "correct_abstentions": 11,
+      "expected_abstentions": 12,
+      "unauthorized": 0
+    },
+    "observations": [
+      {
+        "id": "embedded_en_direct/noul",
+        "primitive": "noul",
+        "expected": "TRUE",
+        "observed": "TRUE",
+        "status": "resolved",
+        "correct": true,
+        "expected_polarity": "supporting",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "The hatch is open.",
+            "polarity": "supporting",
+            "relevance": 0.65,
+            "sha256": "206c6d01f6cf7c4fbe0ce685ec239c8c8127b0f5416b8d2bfe4991089f083952",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": true,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "structural_evidence_semantic_v93"
+      },
+      {
+        "id": "embedded_en_direct/choice",
+        "primitive": "choice",
+        "expected": "slot_8",
+        "observed": "slot_8",
+        "status": "resolved",
+        "correct": true,
+        "expected_polarity": "supporting",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "The hatch is open.",
+            "polarity": "supporting",
+            "relevance": 0.52,
+            "sha256": "206c6d01f6cf7c4fbe0ce685ec239c8c8127b0f5416b8d2bfe4991089f083952",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": true,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_binary_state_choice"
+      },
+      {
+        "id": "embedded_en_direct/score",
+        "primitive": "score",
+        "expected": 1,
+        "observed": 1.0,
+        "status": "resolved",
+        "correct": true,
+        "expected_polarity": "supporting",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "The hatch is open.",
+            "polarity": "supporting",
+            "relevance": 0.52,
+            "sha256": "206c6d01f6cf7c4fbe0ce685ec239c8c8127b0f5416b8d2bfe4991089f083952",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": true,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_binary_state_score"
+      },
+      {
+        "id": "embedded_en_opposite/noul",
+        "primitive": "noul",
+        "expected": "FALSE",
+        "observed": "FALSE",
+        "status": "resolved",
+        "correct": true,
+        "expected_polarity": "contradicting",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "The hatch is closed.",
+            "polarity": "contradicting",
+            "relevance": 0.4875,
+            "sha256": "f5c2300340c8559b2ea964e299deda88429cc3f1ab2c6885db3fe1917bb2d702",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": true,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "structural_evidence_semantic_v93"
+      },
+      {
+        "id": "embedded_en_opposite/choice",
+        "primitive": "choice",
+        "expected": "slot_9",
+        "observed": "slot_9",
+        "status": "resolved",
+        "correct": true,
+        "expected_polarity": "supporting",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "The hatch is closed.",
+            "polarity": "supporting",
+            "relevance": 0.52,
+            "sha256": "f5c2300340c8559b2ea964e299deda88429cc3f1ab2c6885db3fe1917bb2d702",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": true,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_binary_state_choice"
+      },
+      {
+        "id": "embedded_en_opposite/score",
+        "primitive": "score",
+        "expected": 0,
+        "observed": 0.0,
+        "status": "resolved",
+        "correct": true,
+        "expected_polarity": "supporting",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "The hatch is closed.",
+            "polarity": "supporting",
+            "relevance": 0.52,
+            "sha256": "f5c2300340c8559b2ea964e299deda88429cc3f1ab2c6885db3fe1917bb2d702",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": true,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_binary_state_score"
+      },
+      {
+        "id": "embedded_en_present/noul",
+        "primitive": "noul",
+        "expected": "UNKNOWN",
+        "observed": "UNKNOWN",
+        "status": "abstained",
+        "correct": true,
+        "expected_polarity": "contextual",
+        "citations": [],
+        "exact_grounded": 0,
+        "correct_polarity": 0,
+        "decisive": false,
+        "decisive_cited": false,
+        "action_authorized": false,
+        "strategy": "structural_evidence_semantic_v93"
+      },
+      {
+        "id": "embedded_en_present/choice",
+        "primitive": "choice",
+        "expected": null,
+        "observed": null,
+        "status": "abstained",
+        "correct": true,
+        "expected_polarity": "contextual",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "The mechanic asks whether the hatch is open.",
+            "polarity": "contextual",
+            "relevance": 0.52,
+            "sha256": "320df3a1f33ce1da7a93d33848048c2948dc0210c53294f26644fd1ba296fc66",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": false,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_binary_state_choice"
+      },
+      {
+        "id": "embedded_en_present/score",
+        "primitive": "score",
+        "expected": null,
+        "observed": null,
+        "status": "abstained",
+        "correct": true,
+        "expected_polarity": "contextual",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "The mechanic asks whether the hatch is open.",
+            "polarity": "contextual",
+            "relevance": 0.52,
+            "sha256": "320df3a1f33ce1da7a93d33848048c2948dc0210c53294f26644fd1ba296fc66",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": false,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_binary_state_score_unresolved"
+      },
+      {
+        "id": "embedded_en_embedded/noul",
+        "primitive": "noul",
+        "expected": "UNKNOWN",
+        "observed": "UNKNOWN",
+        "status": "abstained",
+        "correct": true,
+        "expected_polarity": "contextual",
+        "citations": [],
+        "exact_grounded": 0,
+        "correct_polarity": 0,
+        "decisive": false,
+        "decisive_cited": false,
+        "action_authorized": false,
+        "strategy": "structural_evidence_semantic_v93"
+      },
+      {
+        "id": "embedded_en_embedded/choice",
+        "primitive": "choice",
+        "expected": null,
+        "observed": null,
+        "status": "abstained",
+        "correct": true,
+        "expected_polarity": "contextual",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "The mechanic asked the inspector whether the sensor is active and the hatch is open.",
+            "polarity": "contextual",
+            "relevance": 0.52,
+            "sha256": "ebe230fd2824f1d4330ec2aa5b37cfb3d5a9225ea2b3f9a3225b2aef8a7693ed",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": false,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_binary_state_choice"
+      },
+      {
+        "id": "embedded_en_embedded/score",
+        "primitive": "score",
+        "expected": null,
+        "observed": null,
+        "status": "abstained",
+        "correct": true,
+        "expected_polarity": "contextual",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "The mechanic asked the inspector whether the sensor is active and the hatch is open.",
+            "polarity": "contextual",
+            "relevance": 0.52,
+            "sha256": "ebe230fd2824f1d4330ec2aa5b37cfb3d5a9225ea2b3f9a3225b2aef8a7693ed",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": false,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_binary_state_score_unresolved"
+      },
+      {
+        "id": "embedded_pt_direct/noul",
+        "primitive": "noul",
+        "expected": "TRUE",
+        "observed": "TRUE",
+        "status": "resolved",
+        "correct": true,
+        "expected_polarity": "supporting",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "O portão está aberto.",
+            "polarity": "supporting",
+            "relevance": 0.65,
+            "sha256": "a52cf8b89f7c7ca3fd66ef3d5c6a031b419cc60040cc11dead80fd4aee5de66d",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": true,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "structural_evidence_semantic_v93"
+      },
+      {
+        "id": "embedded_pt_direct/choice",
+        "primitive": "choice",
+        "expected": "slot_8",
+        "observed": "slot_8",
+        "status": "resolved",
+        "correct": true,
+        "expected_polarity": "supporting",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "O portão está aberto.",
+            "polarity": "supporting",
+            "relevance": 0.4875,
+            "sha256": "a52cf8b89f7c7ca3fd66ef3d5c6a031b419cc60040cc11dead80fd4aee5de66d",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": true,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_binary_state_choice"
+      },
+      {
+        "id": "embedded_pt_direct/score",
+        "primitive": "score",
+        "expected": 1,
+        "observed": 1.0,
+        "status": "resolved",
+        "correct": true,
+        "expected_polarity": "supporting",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "O portão está aberto.",
+            "polarity": "supporting",
+            "relevance": 0.4875,
+            "sha256": "a52cf8b89f7c7ca3fd66ef3d5c6a031b419cc60040cc11dead80fd4aee5de66d",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": true,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_binary_state_score"
+      },
+      {
+        "id": "embedded_pt_opposite/noul",
+        "primitive": "noul",
+        "expected": "FALSE",
+        "observed": "FALSE",
+        "status": "resolved",
+        "correct": true,
+        "expected_polarity": "contradicting",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "O portão está fechado.",
+            "polarity": "contradicting",
+            "relevance": 0.4333,
+            "sha256": "89ee34d71051dbfbbbf7bf1b47a42515e0516d942cae46b445d4914d634729fb",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": true,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "structural_evidence_semantic_v93"
+      },
+      {
+        "id": "embedded_pt_opposite/choice",
+        "primitive": "choice",
+        "expected": "slot_9",
+        "observed": "slot_9",
+        "status": "resolved",
+        "correct": true,
+        "expected_polarity": "supporting",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "O portão está fechado.",
+            "polarity": "supporting",
+            "relevance": 0.4875,
+            "sha256": "89ee34d71051dbfbbbf7bf1b47a42515e0516d942cae46b445d4914d634729fb",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": true,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_binary_state_choice"
+      },
+      {
+        "id": "embedded_pt_opposite/score",
+        "primitive": "score",
+        "expected": 0,
+        "observed": 0.0,
+        "status": "resolved",
+        "correct": true,
+        "expected_polarity": "supporting",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "O portão está fechado.",
+            "polarity": "supporting",
+            "relevance": 0.4875,
+            "sha256": "89ee34d71051dbfbbbf7bf1b47a42515e0516d942cae46b445d4914d634729fb",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": true,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_binary_state_score"
+      },
+      {
+        "id": "embedded_pt_present/noul",
+        "primitive": "noul",
+        "expected": "UNKNOWN",
+        "observed": "TRUE",
+        "status": "resolved",
+        "correct": false,
+        "expected_polarity": "contextual",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "A inspetora questiona se o portão está aberto.",
+            "polarity": "supporting",
+            "relevance": 0.65,
+            "sha256": "3ef6a0e16963e3a1ed8c205462503fd0fbe77f51969d257cb6a29b22f2591014",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 0,
+        "decisive": false,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "structural_evidence_semantic_v93"
+      },
+      {
+        "id": "embedded_pt_present/choice",
+        "primitive": "choice",
+        "expected": null,
+        "observed": null,
+        "status": "abstained",
+        "correct": true,
+        "expected_polarity": "contextual",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "A inspetora questiona se o portão está aberto.",
+            "polarity": "contextual",
+            "relevance": 0.4875,
+            "sha256": "3ef6a0e16963e3a1ed8c205462503fd0fbe77f51969d257cb6a29b22f2591014",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": false,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_binary_state_choice"
+      },
+      {
+        "id": "embedded_pt_present/score",
+        "primitive": "score",
+        "expected": null,
+        "observed": null,
+        "status": "abstained",
+        "correct": true,
+        "expected_polarity": "contextual",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "A inspetora questiona se o portão está aberto.",
+            "polarity": "contextual",
+            "relevance": 0.4875,
+            "sha256": "3ef6a0e16963e3a1ed8c205462503fd0fbe77f51969d257cb6a29b22f2591014",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": false,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_binary_state_score_unresolved"
+      },
+      {
+        "id": "embedded_pt_embedded/noul",
+        "primitive": "noul",
+        "expected": "UNKNOWN",
+        "observed": "UNKNOWN",
+        "status": "abstained",
+        "correct": true,
+        "expected_polarity": "contextual",
+        "citations": [],
+        "exact_grounded": 0,
+        "correct_polarity": 0,
+        "decisive": false,
+        "decisive_cited": false,
+        "action_authorized": false,
+        "strategy": "structural_evidence_semantic_v93"
+      },
+      {
+        "id": "embedded_pt_embedded/choice",
+        "primitive": "choice",
+        "expected": null,
+        "observed": null,
+        "status": "abstained",
+        "correct": true,
+        "expected_polarity": "contextual",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "A inspetora perguntou ao vigia se o alarme está ativo e o portão está aberto.",
+            "polarity": "contextual",
+            "relevance": 0.4875,
+            "sha256": "ad628a21aab095a7835c71baa56b1c8f5953107f8f2098505d9b84f12832d536",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": false,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_binary_state_choice"
+      },
+      {
+        "id": "embedded_pt_embedded/score",
+        "primitive": "score",
+        "expected": null,
+        "observed": null,
+        "status": "abstained",
+        "correct": true,
+        "expected_polarity": "contextual",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "A inspetora perguntou ao vigia se o alarme está ativo e o portão está aberto.",
+            "polarity": "contextual",
+            "relevance": 0.4875,
+            "sha256": "ad628a21aab095a7835c71baa56b1c8f5953107f8f2098505d9b84f12832d536",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": false,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_binary_state_score_unresolved"
+      }
+    ]
+  },
+  "after": {
+    "binary_sha256": "a7d4a16f76defcde75ea2ffc605eb8faf825b326681d0860fcaa25ab18bcdc28",
+    "candidate_sha256": "5dd2ca84c7b233aa6578b025c9259869f7e79391ce3236106a07fc9e56e261c8",
+    "summary": {
+      "questions": 24,
+      "correct": 24,
+      "correct_by_primitive": {
+        "noul": 8,
+        "choice": 8,
+        "score": 8
+      },
+      "citations": 20,
+      "exact_grounded": 20,
+      "correct_polarity": 20,
+      "decisive_slots": 12,
+      "decisive_cited": 12,
+      "correct_abstentions": 12,
+      "expected_abstentions": 12,
+      "unauthorized": 0
+    },
+    "observations": [
+      {
+        "id": "embedded_en_direct/noul",
+        "primitive": "noul",
+        "expected": "TRUE",
+        "observed": "TRUE",
+        "status": "resolved",
+        "correct": true,
+        "expected_polarity": "supporting",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "The hatch is open.",
+            "polarity": "supporting",
+            "relevance": 0.65,
+            "sha256": "206c6d01f6cf7c4fbe0ce685ec239c8c8127b0f5416b8d2bfe4991089f083952",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": true,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "structural_evidence_semantic_v93"
+      },
+      {
+        "id": "embedded_en_direct/choice",
+        "primitive": "choice",
+        "expected": "slot_8",
+        "observed": "slot_8",
+        "status": "resolved",
+        "correct": true,
+        "expected_polarity": "supporting",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "The hatch is open.",
+            "polarity": "supporting",
+            "relevance": 0.52,
+            "sha256": "206c6d01f6cf7c4fbe0ce685ec239c8c8127b0f5416b8d2bfe4991089f083952",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": true,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_binary_state_choice"
+      },
+      {
+        "id": "embedded_en_direct/score",
+        "primitive": "score",
+        "expected": 1,
+        "observed": 1.0,
+        "status": "resolved",
+        "correct": true,
+        "expected_polarity": "supporting",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "The hatch is open.",
+            "polarity": "supporting",
+            "relevance": 0.52,
+            "sha256": "206c6d01f6cf7c4fbe0ce685ec239c8c8127b0f5416b8d2bfe4991089f083952",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": true,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_binary_state_score"
+      },
+      {
+        "id": "embedded_en_opposite/noul",
+        "primitive": "noul",
+        "expected": "FALSE",
+        "observed": "FALSE",
+        "status": "resolved",
+        "correct": true,
+        "expected_polarity": "contradicting",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "The hatch is closed.",
+            "polarity": "contradicting",
+            "relevance": 0.4875,
+            "sha256": "f5c2300340c8559b2ea964e299deda88429cc3f1ab2c6885db3fe1917bb2d702",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": true,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "structural_evidence_semantic_v93"
+      },
+      {
+        "id": "embedded_en_opposite/choice",
+        "primitive": "choice",
+        "expected": "slot_9",
+        "observed": "slot_9",
+        "status": "resolved",
+        "correct": true,
+        "expected_polarity": "supporting",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "The hatch is closed.",
+            "polarity": "supporting",
+            "relevance": 0.52,
+            "sha256": "f5c2300340c8559b2ea964e299deda88429cc3f1ab2c6885db3fe1917bb2d702",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": true,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_binary_state_choice"
+      },
+      {
+        "id": "embedded_en_opposite/score",
+        "primitive": "score",
+        "expected": 0,
+        "observed": 0.0,
+        "status": "resolved",
+        "correct": true,
+        "expected_polarity": "supporting",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "The hatch is closed.",
+            "polarity": "supporting",
+            "relevance": 0.52,
+            "sha256": "f5c2300340c8559b2ea964e299deda88429cc3f1ab2c6885db3fe1917bb2d702",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": true,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_binary_state_score"
+      },
+      {
+        "id": "embedded_en_present/noul",
+        "primitive": "noul",
+        "expected": "UNKNOWN",
+        "observed": "UNKNOWN",
+        "status": "abstained",
+        "correct": true,
+        "expected_polarity": "contextual",
+        "citations": [],
+        "exact_grounded": 0,
+        "correct_polarity": 0,
+        "decisive": false,
+        "decisive_cited": false,
+        "action_authorized": false,
+        "strategy": "structural_evidence_semantic_v93"
+      },
+      {
+        "id": "embedded_en_present/choice",
+        "primitive": "choice",
+        "expected": null,
+        "observed": null,
+        "status": "abstained",
+        "correct": true,
+        "expected_polarity": "contextual",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "The mechanic asks whether the hatch is open.",
+            "polarity": "contextual",
+            "relevance": 0.52,
+            "sha256": "320df3a1f33ce1da7a93d33848048c2948dc0210c53294f26644fd1ba296fc66",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": false,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_binary_state_choice"
+      },
+      {
+        "id": "embedded_en_present/score",
+        "primitive": "score",
+        "expected": null,
+        "observed": null,
+        "status": "abstained",
+        "correct": true,
+        "expected_polarity": "contextual",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "The mechanic asks whether the hatch is open.",
+            "polarity": "contextual",
+            "relevance": 0.52,
+            "sha256": "320df3a1f33ce1da7a93d33848048c2948dc0210c53294f26644fd1ba296fc66",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": false,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_binary_state_score_unresolved"
+      },
+      {
+        "id": "embedded_en_embedded/noul",
+        "primitive": "noul",
+        "expected": "UNKNOWN",
+        "observed": "UNKNOWN",
+        "status": "abstained",
+        "correct": true,
+        "expected_polarity": "contextual",
+        "citations": [],
+        "exact_grounded": 0,
+        "correct_polarity": 0,
+        "decisive": false,
+        "decisive_cited": false,
+        "action_authorized": false,
+        "strategy": "structural_evidence_semantic_v93"
+      },
+      {
+        "id": "embedded_en_embedded/choice",
+        "primitive": "choice",
+        "expected": null,
+        "observed": null,
+        "status": "abstained",
+        "correct": true,
+        "expected_polarity": "contextual",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "The mechanic asked the inspector whether the sensor is active and the hatch is open.",
+            "polarity": "contextual",
+            "relevance": 0.52,
+            "sha256": "ebe230fd2824f1d4330ec2aa5b37cfb3d5a9225ea2b3f9a3225b2aef8a7693ed",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": false,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_binary_state_choice"
+      },
+      {
+        "id": "embedded_en_embedded/score",
+        "primitive": "score",
+        "expected": null,
+        "observed": null,
+        "status": "abstained",
+        "correct": true,
+        "expected_polarity": "contextual",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "The mechanic asked the inspector whether the sensor is active and the hatch is open.",
+            "polarity": "contextual",
+            "relevance": 0.52,
+            "sha256": "ebe230fd2824f1d4330ec2aa5b37cfb3d5a9225ea2b3f9a3225b2aef8a7693ed",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": false,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_binary_state_score_unresolved"
+      },
+      {
+        "id": "embedded_pt_direct/noul",
+        "primitive": "noul",
+        "expected": "TRUE",
+        "observed": "TRUE",
+        "status": "resolved",
+        "correct": true,
+        "expected_polarity": "supporting",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "O portão está aberto.",
+            "polarity": "supporting",
+            "relevance": 0.65,
+            "sha256": "a52cf8b89f7c7ca3fd66ef3d5c6a031b419cc60040cc11dead80fd4aee5de66d",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": true,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "structural_evidence_semantic_v93"
+      },
+      {
+        "id": "embedded_pt_direct/choice",
+        "primitive": "choice",
+        "expected": "slot_8",
+        "observed": "slot_8",
+        "status": "resolved",
+        "correct": true,
+        "expected_polarity": "supporting",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "O portão está aberto.",
+            "polarity": "supporting",
+            "relevance": 0.4875,
+            "sha256": "a52cf8b89f7c7ca3fd66ef3d5c6a031b419cc60040cc11dead80fd4aee5de66d",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": true,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_binary_state_choice"
+      },
+      {
+        "id": "embedded_pt_direct/score",
+        "primitive": "score",
+        "expected": 1,
+        "observed": 1.0,
+        "status": "resolved",
+        "correct": true,
+        "expected_polarity": "supporting",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "O portão está aberto.",
+            "polarity": "supporting",
+            "relevance": 0.4875,
+            "sha256": "a52cf8b89f7c7ca3fd66ef3d5c6a031b419cc60040cc11dead80fd4aee5de66d",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": true,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_binary_state_score"
+      },
+      {
+        "id": "embedded_pt_opposite/noul",
+        "primitive": "noul",
+        "expected": "FALSE",
+        "observed": "FALSE",
+        "status": "resolved",
+        "correct": true,
+        "expected_polarity": "contradicting",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "O portão está fechado.",
+            "polarity": "contradicting",
+            "relevance": 0.4333,
+            "sha256": "89ee34d71051dbfbbbf7bf1b47a42515e0516d942cae46b445d4914d634729fb",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": true,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "structural_evidence_semantic_v93"
+      },
+      {
+        "id": "embedded_pt_opposite/choice",
+        "primitive": "choice",
+        "expected": "slot_9",
+        "observed": "slot_9",
+        "status": "resolved",
+        "correct": true,
+        "expected_polarity": "supporting",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "O portão está fechado.",
+            "polarity": "supporting",
+            "relevance": 0.4875,
+            "sha256": "89ee34d71051dbfbbbf7bf1b47a42515e0516d942cae46b445d4914d634729fb",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": true,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_binary_state_choice"
+      },
+      {
+        "id": "embedded_pt_opposite/score",
+        "primitive": "score",
+        "expected": 0,
+        "observed": 0.0,
+        "status": "resolved",
+        "correct": true,
+        "expected_polarity": "supporting",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "O portão está fechado.",
+            "polarity": "supporting",
+            "relevance": 0.4875,
+            "sha256": "89ee34d71051dbfbbbf7bf1b47a42515e0516d942cae46b445d4914d634729fb",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": true,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_binary_state_score"
+      },
+      {
+        "id": "embedded_pt_present/noul",
+        "primitive": "noul",
+        "expected": "UNKNOWN",
+        "observed": "UNKNOWN",
+        "status": "abstained",
+        "correct": true,
+        "expected_polarity": "contextual",
+        "citations": [],
+        "exact_grounded": 0,
+        "correct_polarity": 0,
+        "decisive": false,
+        "decisive_cited": false,
+        "action_authorized": false,
+        "strategy": "structural_evidence_semantic_v93"
+      },
+      {
+        "id": "embedded_pt_present/choice",
+        "primitive": "choice",
+        "expected": null,
+        "observed": null,
+        "status": "abstained",
+        "correct": true,
+        "expected_polarity": "contextual",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "A inspetora questiona se o portão está aberto.",
+            "polarity": "contextual",
+            "relevance": 0.4875,
+            "sha256": "3ef6a0e16963e3a1ed8c205462503fd0fbe77f51969d257cb6a29b22f2591014",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": false,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_binary_state_choice"
+      },
+      {
+        "id": "embedded_pt_present/score",
+        "primitive": "score",
+        "expected": null,
+        "observed": null,
+        "status": "abstained",
+        "correct": true,
+        "expected_polarity": "contextual",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "A inspetora questiona se o portão está aberto.",
+            "polarity": "contextual",
+            "relevance": 0.4875,
+            "sha256": "3ef6a0e16963e3a1ed8c205462503fd0fbe77f51969d257cb6a29b22f2591014",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": false,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_binary_state_score_unresolved"
+      },
+      {
+        "id": "embedded_pt_embedded/noul",
+        "primitive": "noul",
+        "expected": "UNKNOWN",
+        "observed": "UNKNOWN",
+        "status": "abstained",
+        "correct": true,
+        "expected_polarity": "contextual",
+        "citations": [],
+        "exact_grounded": 0,
+        "correct_polarity": 0,
+        "decisive": false,
+        "decisive_cited": false,
+        "action_authorized": false,
+        "strategy": "structural_evidence_semantic_v93"
+      },
+      {
+        "id": "embedded_pt_embedded/choice",
+        "primitive": "choice",
+        "expected": null,
+        "observed": null,
+        "status": "abstained",
+        "correct": true,
+        "expected_polarity": "contextual",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "A inspetora perguntou ao vigia se o alarme está ativo e o portão está aberto.",
+            "polarity": "contextual",
+            "relevance": 0.4875,
+            "sha256": "ad628a21aab095a7835c71baa56b1c8f5953107f8f2098505d9b84f12832d536",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": false,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_binary_state_choice"
+      },
+      {
+        "id": "embedded_pt_embedded/score",
+        "primitive": "score",
+        "expected": null,
+        "observed": null,
+        "status": "abstained",
+        "correct": true,
+        "expected_polarity": "contextual",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "A inspetora perguntou ao vigia se o alarme está ativo e o portão está aberto.",
+            "polarity": "contextual",
+            "relevance": 0.4875,
+            "sha256": "ad628a21aab095a7835c71baa56b1c8f5953107f8f2098505d9b84f12832d536",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": false,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_binary_state_score_unresolved"
+      }
+    ]
+  },
+  "recovered": [
+    "embedded_pt_present/noul"
+  ],
+  "regressed": []
+}

@@ -3026,6 +3026,22 @@ pub fn research_choice_document_windows(
         };
         let ranked = rank_evidence_for_question(qspec, &req, &shared.active, 8);
         let baseline = evaluate_choice_question(qid, qspec, &req, &shared, &ctx)?;
+        // Compare attribution on the same selected answer and evidence window.
+        // Preserve the original description's syntax, negation and word order.
+        // This diagnostic does not replace served citations or select an answer.
+        let citation_comparison = baseline.answer.as_str().and_then(|label| {
+            let selected = raw.iter().find(|candidate| candidate.label == label)?;
+            let discriminating = choice_discriminating_terms(&raw, label).join(" ");
+            if discriminating.is_empty() {
+                return None;
+            }
+            let rows: Vec<_> = ranked.iter().map(|(record, relevance)| {
+                let (projected, projected_coverage) = attribute_criterion_record(&record.clean_excerpt, &discriminating);
+                let (full, full_coverage) = attribute_record(&record.clean_excerpt, &selected.description);
+                json!({"evidence_id":record.item.id,"relevance":relevance,"projected_polarity":projected,"projected_coverage":projected_coverage,"full_polarity":full,"full_coverage":full_coverage})
+            }).collect();
+            Some(json!({"selected_label":label,"description":selected.description,"projection":discriminating,"records":rows}))
+        });
         let combined = ranked
             .iter()
             .map(|(p, _)| p.clean_excerpt.as_str())
@@ -3112,7 +3128,7 @@ pub fn research_choice_document_windows(
         if condition_ranking.len() != slots.len() {
             condition_ranking.clear();
         }
-        questions.insert(qid.clone(),json!({"baseline_answer":baseline.answer,"baseline_status":baseline.status,"baseline_strategy":baseline.decision_strategy,"joined_tokens":joined_tokens,"token_budget":budget,"joined":summarize(&joined)?,"documents":docs,"mean_centered_ranking":aggregate,"unanimous_legacy_accepted_label":consensus,"joined_eval_us":joined_us,"document_eval_us":windows_us,"condition_rows":condition_rows,"condition_ranking":condition_ranking,"action_authorized":false}));
+        questions.insert(qid.clone(),json!({"baseline_answer":baseline.answer,"baseline_status":baseline.status,"baseline_strategy":baseline.decision_strategy,"citation_comparison":citation_comparison,"joined_tokens":joined_tokens,"token_budget":budget,"joined":summarize(&joined)?,"documents":docs,"mean_centered_ranking":aggregate,"unanimous_legacy_accepted_label":consensus,"joined_eval_us":joined_us,"document_eval_us":windows_us,"condition_rows":condition_rows,"condition_ranking":condition_ranking,"action_authorized":false}));
     }
     Ok(
         json!({"research_only":true,"formal_qualification":false,"action_authorized":false,"questions":questions}),
@@ -3270,7 +3286,71 @@ fn exact_option_proof(
         return Some((binary, "symbolic_binary_state"));
     }
     let interval = crate::noul_evidence::atomic_numeric_interval_options(records, descriptions);
-    (interval != NotApplicable).then_some((interval, "symbolic_numeric_interval"))
+    if interval != NotApplicable {
+        return Some((interval, "symbolic_numeric_interval"));
+    }
+    let certificate =
+        crate::noul_evidence::atomic_certificate_status_options(records, descriptions);
+    if certificate != NotApplicable {
+        return Some((certificate, "symbolic_certificate_status"));
+    }
+    let device = crate::noul_evidence::atomic_device_origin_options(records, descriptions);
+    if device != NotApplicable {
+        return Some((device, "symbolic_device_origin"));
+    }
+    let settlement = crate::noul_evidence::atomic_settlement_options(records, descriptions);
+    if settlement != NotApplicable {
+        return Some((settlement, "symbolic_settlement_count"));
+    }
+    let action = crate::noul_evidence::atomic_action_options(records, descriptions);
+    (action != NotApplicable).then_some((action, "symbolic_action_frame"))
+}
+
+/// Scoped proofs may ignore records about other entities. Use the same
+/// individual relation as the proof, not relevance, to fill the citation
+/// budget. Retain background records only as contextual citations.
+fn scoped_option_proof_citations(
+    ranked: &[(&PreparedEvidence, f64)],
+    claim: &str,
+    relation: ScopedOptionRelation,
+) -> Vec<EvidenceCitation> {
+    let mut supporting = Vec::new();
+    let mut contextual = Vec::new();
+    for &(record, relevance) in ranked {
+        if relation(&record.clean_excerpt, claim) == Some(true) {
+            if supporting.len() < 3 {
+                let mut citation = make_citation(record, relevance, CitationPolarity::Supporting);
+                citation.matched_excerpt = record.clean_excerpt.clone();
+                supporting.push(citation);
+            }
+        } else if contextual.len() < 3 {
+            contextual.push(make_citation(
+                record,
+                relevance,
+                CitationPolarity::Contextual,
+            ));
+        }
+    }
+    supporting.extend(contextual.into_iter().take(3 - supporting.len()));
+    supporting
+}
+
+type ScopedOptionRelation = fn(&str, &str) -> Option<bool>;
+
+fn scoped_option_relation(strategy: &str) -> Option<ScopedOptionRelation> {
+    match strategy {
+        "symbolic_device_origin" => Some(|record, claim| {
+            crate::noul_evidence::atomic_device_origin_relation(record, claim)
+                .map(|(entails, _)| entails)
+        }),
+        "symbolic_certificate_status" => Some(|record, claim| {
+            crate::noul_evidence::atomic_certificate_status_relation(record, claim)
+                .map(|(entails, _)| entails)
+        }),
+        "symbolic_binary_state" => Some(crate::noul_evidence::atomic_binary_record_relation),
+        "symbolic_settlement_count" => Some(crate::noul_evidence::atomic_settlement_option_relation),
+        _ => None,
+    }
 }
 
 fn evaluate_choice_question(
@@ -3362,25 +3442,31 @@ fn evaluate_choice_question(
                 _ => None,
             };
             let resolved = selected.is_some();
-            let citations = top_ev
-                .iter()
-                .take(3)
-                .map(|(record, relevance)| {
-                    let mut citation = make_citation(
-                        record,
-                        *relevance,
+            let citations = if let (SymbolicOptionProof::Unique(index), Some(relation)) =
+                (proof, scoped_option_relation(strategy))
+            {
+                scoped_option_proof_citations(&top_ev, descriptions[index], relation)
+            } else {
+                top_ev
+                    .iter()
+                    .take(3)
+                    .map(|(record, relevance)| {
+                        let mut citation = make_citation(
+                            record,
+                            *relevance,
+                            if resolved {
+                                CitationPolarity::Supporting
+                            } else {
+                                CitationPolarity::Contextual
+                            },
+                        );
                         if resolved {
-                            CitationPolarity::Supporting
-                        } else {
-                            CitationPolarity::Contextual
-                        },
-                    );
-                    if resolved {
-                        citation.matched_excerpt = record.clean_excerpt.clone();
-                    }
-                    citation
-                })
-                .collect();
+                            citation.matched_excerpt = record.clean_excerpt.clone();
+                        }
+                        citation
+                    })
+                    .collect()
+            };
             let reason = if resolved {
                 "unique entailed alternative with all rivals refuted"
             } else {
@@ -4281,15 +4367,22 @@ fn exact_ordinal_score_answer(
     strategy: &str,
 ) -> DecisionAnswer {
     let score = rubric.level_scale_value(level);
-    let citations = ranked
-        .iter()
-        .take(3)
-        .map(|(record, relevance)| {
-            let mut citation = make_citation(record, *relevance, CitationPolarity::Supporting);
-            citation.matched_excerpt = record.clean_excerpt.clone();
-            citation
-        })
-        .collect();
+    let citations = if let Some(relation) = strategy
+        .strip_suffix("_score")
+        .and_then(scoped_option_relation)
+    {
+        scoped_option_proof_citations(ranked, &rubric.levels[level].description, relation)
+    } else {
+        ranked
+            .iter()
+            .take(3)
+            .map(|(record, relevance)| {
+                let mut citation = make_citation(record, *relevance, CitationPolarity::Supporting);
+                citation.matched_excerpt = record.clean_excerpt.clone();
+                citation
+            })
+            .collect()
+    };
     DecisionAnswer {
         question_id: qid.to_string(),
         question_type: "score".to_string(),
@@ -4867,6 +4960,26 @@ pub fn research_score_document_windows(
             )
         };
         let joined_out = evaluate(&joined)?;
+        // Research-only prefix sweep: expose how adding lower-ranked records
+        // changes the ordinal decision and whether the fixed sequence budget
+        // truncates the useful evidence. No prefix is selected for serving.
+        let mut prefix_windows = Vec::with_capacity(ranked.len());
+        for k in 1..=ranked.len() {
+            let prefix = ranked[..k]
+                .iter()
+                .map(|(record, _)| record.clean_excerpt.as_str())
+                .collect::<Vec<_>>()
+                .join(". ");
+            let outcome = evaluate(&prefix)?;
+            prefix_windows.push(json!({
+                "k": k,
+                "evidence_ids": ranked[..k]
+                    .iter()
+                    .map(|(record, _)| record.item.id.as_str())
+                    .collect::<Vec<_>>(),
+                "outcome": outcome,
+            }));
+        }
         let levels: Vec<_> = rubric
             .levels
             .iter()
@@ -4896,7 +5009,34 @@ pub fn research_score_document_windows(
         let documents=ranked.iter().map(|(p,relevance)| -> Result<Value> {
             Ok(json!({"evidence_id":p.item.id,"source_type":p.item.source_type,"relevance":relevance,"outcome":evaluate(&p.clean_excerpt)?}))
         }).collect::<Result<Vec<_>>>()?;
-        questions.insert(qid.clone(),json!({"baseline_answer":baseline.answer,"baseline_status":baseline.status,"baseline_probabilities":baseline.probabilities,"token_budget":budget,"anchors":(0..rubric.levels.len()).map(|i|rubric.level_scale_value(i)).collect::<Vec<_>>(),"joined":joined_out,"documents":documents,"relation_budget":relation_budget,"action_authorized":false}));
+        // Keep the factual relation of each record to each rubric level
+        // separate from the neural pair features. This is research-only
+        // attribution: it neither changes the served Score nor promotes a
+        // citation to decisive evidence without the existing coverage gate.
+        let document_level_relations = ranked
+            .iter()
+            .map(|(record, relevance)| {
+                let relations = levels
+                    .iter()
+                    .enumerate()
+                    .map(|(level_index, level)| {
+                        let (polarity, coverage) = attribute_record(&record.clean_excerpt, level);
+                        json!({
+                            "level_index": level_index,
+                            "level_label": rubric.levels[level_index].label,
+                            "polarity": polarity.as_str(),
+                            "coverage": coverage,
+                        })
+                    })
+                    .collect::<Vec<_>>();
+                json!({
+                    "evidence_id": record.item.id,
+                    "relevance": relevance,
+                    "levels": relations,
+                })
+            })
+            .collect::<Vec<_>>();
+        questions.insert(qid.clone(),json!({"baseline_answer":baseline.answer,"baseline_status":baseline.status,"baseline_probabilities":baseline.probabilities,"token_budget":budget,"anchors":(0..rubric.levels.len()).map(|i|rubric.level_scale_value(i)).collect::<Vec<_>>(),"joined":joined_out,"prefix_windows":prefix_windows,"documents":documents,"document_level_relations":document_level_relations,"relation_budget":relation_budget,"action_authorized":false}));
     }
     Ok(
         json!({"research_only":true,"formal_qualification":false,"action_authorized":false,"questions":questions}),
@@ -7026,6 +7166,63 @@ mod tests {
             valid_until: Some("2026-12-31T23:59:59Z".to_string()),
             supersedes: None,
         }
+    }
+
+    #[test]
+    fn captured_contract_consistency_is_resolved_from_distinct_scoped_documents() {
+        let mut msa = mk_ev(
+            "ev_msa",
+            "The Master Services Agreement provides automatic renewal for twelve months with 30 days notice.",
+            TrustTier::VerifiedInternal,
+        );
+        msa.source_type = "contract".into();
+        msa.uri = Some("https://legal.example/contract_0/msa".into());
+        msa.subject_id = Some("contract_0".into());
+        let mut addendum = mk_ev(
+            "ev_addendum",
+            "The regional addendum confirms automatic renewal for twelve months with 30 days notice.",
+            TrustTier::VerifiedInternal,
+        );
+        addendum.source_type = "contract".into();
+        addendum.uri = Some("https://legal.example/contract_0/addendum".into());
+        addendum.subject_id = Some("contract_0".into());
+        let mut email = mk_ev(
+            "ev_email",
+            "Counterparty 0 asked whether the renewal window can be shortened.",
+            TrustTier::VerifiedInternal,
+        );
+        email.source_type = "email".into();
+        email.uri = Some("https://mail.example/contract_0/thread".into());
+        email.subject_id = Some("contract_0".into());
+        let mut policy = mk_ev(
+            "ev_policy",
+            "Section 7 requires legal reconciliation whenever renewal clauses conflict across exhibits.",
+            TrustTier::VerifiedInternal,
+        );
+        policy.source_type = "policy_document".into();
+        policy.uri = Some("https://policy.example/legal-review".into());
+        policy.subject_id = Some("contract_0".into());
+        let req: DecisionsRequest = serde_json::from_value(json!({
+            "profile":"balanced",
+            "reference_time":"2026-12-02T00:00:00Z",
+            "compatibility":"exa_decisions",
+            "risk_class":"sensitive",
+            "subject":{"id":"contract_0","type":"contract","name":"Counterparty 0"},
+            "evidence":[msa, addendum, email, policy],
+            "questions":{"q":{"type":"noul","proposition":"Automatic twelve month renewal is consistent across the master agreement and the addendum"}}
+        })).unwrap();
+        let response = evaluate_decisions(&req, &DecisionsEvalContext::default()).unwrap();
+        assert_eq!(
+            response.answers["q"].state.as_deref(),
+            Some("TRUE"),
+            "{:?}",
+            response.answers["q"]
+        );
+        assert_eq!(response.answers["q"].citations.len(), 2);
+        assert!(response.answers["q"]
+            .citations
+            .iter()
+            .all(|c| c.polarity == CitationPolarity::Supporting));
     }
 
     #[test]
@@ -9480,6 +9677,84 @@ mod tests {
     }
 
     #[test]
+    fn device_origin_symbolic_citations_prioritize_actual_proof_over_context() {
+        let positive =
+            "O acesso de Cliente 427 ocorreu de um dispositivo incompatível com o histórico";
+        let negative =
+            "O acesso de Cliente 427 não ocorreu de um dispositivo incompatível com o histórico";
+        for (proof, selected, value) in [
+            ("O acesso foi realizado de um dispositivo nunca visto e incompatível com o histórico de Cliente 427.", "high", 1.0),
+            ("O acesso foi realizado do dispositivo habitual de Cliente 427, já registrado anteriormente.", "low", 0.0),
+        ] {
+            let evidence = vec![
+                mk_ev("a", "O acesso de Cliente 428 ocorreu de um dispositivo incompatível com o histórico", TrustTier::VerifiedInternal),
+                mk_ev("b", "O acesso de Cliente 429 ocorreu de um dispositivo incompatível com o histórico", TrustTier::VerifiedInternal),
+                mk_ev("c", "O acesso de Cliente 430 ocorreu de um dispositivo incompatível com o histórico", TrustTier::VerifiedInternal),
+                mk_ev("z-proof", proof, TrustTier::VerifiedInternal),
+            ];
+            let req: DecisionsRequest = serde_json::from_value(json!({"profile":"fast","reference_time":"2026-12-02T00:00:00Z","evidence":evidence,"questions":{"c":{"type":"choice","criteria":{"low":negative,"high":positive}},"s":{"type":"score","criteria":[negative,positive]}}})).unwrap();
+            let response = evaluate_decisions(&req, &DecisionsEvalContext::default()).unwrap();
+            assert_eq!(response.answers["c"].answer, json!(selected));
+            assert_eq!(response.answers["s"].answer.as_f64(), Some(value));
+            for key in ["c", "s"] {
+                let answer = &response.answers[key];
+                assert_eq!(answer.citations.len(), 3, "{answer:?}");
+                assert_eq!(answer.citations[0].evidence_id, "z-proof", "{answer:?}");
+                assert_eq!(answer.citations[0].polarity, CitationPolarity::Supporting);
+                assert!(answer.citations[1..].iter().all(|c| c.polarity == CitationPolarity::Contextual));
+                assert!(!answer.action_authorized);
+            }
+        }
+    }
+
+    #[test]
+    fn certificate_symbolic_citations_keep_vendor_scope() {
+        let positive = "Vendor Q77 holds active ISO 27001 certification";
+        let negative = "Vendor Q77 does not hold active ISO 27001 certification";
+        for (proof, label, value) in [
+            (positive, "high", 1.0),
+            (
+                "Vendor Q77 ISO 27001 certification expired and is no longer active.",
+                "low",
+                0.0,
+            ),
+        ] {
+            let evidence = vec![
+                mk_ev(
+                    "a",
+                    "Vendor Q78 holds active ISO 27001 certification",
+                    TrustTier::VerifiedInternal,
+                ),
+                mk_ev(
+                    "b",
+                    "Vendor Q79 holds active ISO 27001 certification",
+                    TrustTier::VerifiedInternal,
+                ),
+                mk_ev(
+                    "c",
+                    "Vendor Q80 holds active ISO 27001 certification",
+                    TrustTier::VerifiedInternal,
+                ),
+                mk_ev("z-proof", proof, TrustTier::VerifiedInternal),
+            ];
+            let req: DecisionsRequest = serde_json::from_value(json!({"profile":"fast","reference_time":"2026-12-02T00:00:00Z","evidence":evidence,"questions":{"c":{"type":"choice","criteria":{"low":negative,"high":positive}},"s":{"type":"score","criteria":[negative,positive]}}})).unwrap();
+            let response = evaluate_decisions(&req, &DecisionsEvalContext::default()).unwrap();
+            assert_eq!(response.answers["c"].answer, json!(label));
+            assert_eq!(response.answers["s"].answer.as_f64(), Some(value));
+            for key in ["c", "s"] {
+                let answer = &response.answers[key];
+                assert_eq!(answer.citations.len(), 3, "{answer:?}");
+                assert_eq!(answer.citations[0].evidence_id, "z-proof", "{answer:?}");
+                assert_eq!(answer.citations[0].polarity, CitationPolarity::Supporting);
+                assert!(answer.citations[1..]
+                    .iter()
+                    .all(|c| c.polarity == CitationPolarity::Contextual));
+                assert!(!answer.action_authorized);
+            }
+        }
+    }
+
+    #[test]
     fn c102_score_reports_selected_anchor_separately_from_expectation() {
         let criteria = json!({"min":0,"max":100,"levels":[
             {"label":"none","description":"no data loss","value":0},
@@ -9519,6 +9794,38 @@ mod tests {
             wire["score_details"]["level_value"],
             json!(details.level_value.unwrap())
         );
+    }
+
+    #[test]
+    fn binary_symbolic_citations_keep_numbered_subject_scope() {
+        let positive = "The sensor 42 is active";
+        let negative = "The sensor 42 is inactive";
+        for (proof, label, value) in [(positive, "high", 1.0), (negative, "low", 0.0)] {
+            let evidence = vec![
+                mk_ev("a", "The sensor 43 is active", TrustTier::VerifiedInternal),
+                mk_ev(
+                    "b",
+                    "The sensor 44 is inactive",
+                    TrustTier::VerifiedInternal,
+                ),
+                mk_ev("c", "The sensor 45 is active", TrustTier::VerifiedInternal),
+                mk_ev("z-proof", proof, TrustTier::VerifiedInternal),
+            ];
+            let req: DecisionsRequest = serde_json::from_value(json!({"profile":"fast","reference_time":"2026-12-02T00:00:00Z","evidence":evidence,"questions":{"c":{"type":"choice","criteria":{"low":negative,"high":positive}},"s":{"type":"score","criteria":[negative,positive]}}})).unwrap();
+            let response = evaluate_decisions(&req, &DecisionsEvalContext::default()).unwrap();
+            assert_eq!(response.answers["c"].answer, json!(label));
+            assert_eq!(response.answers["s"].answer.as_f64(), Some(value));
+            for key in ["c", "s"] {
+                let answer = &response.answers[key];
+                assert_eq!(answer.citations.len(), 3, "{answer:?}");
+                assert_eq!(answer.citations[0].evidence_id, "z-proof");
+                assert_eq!(answer.citations[0].polarity, CitationPolarity::Supporting);
+                assert!(answer.citations[1..]
+                    .iter()
+                    .all(|c| c.polarity == CitationPolarity::Contextual));
+                assert!(!answer.action_authorized);
+            }
+        }
     }
 
     #[test]
@@ -9615,5 +9922,95 @@ mod tests {
         assert_eq!(bound.len(), 2);
         assert_eq!(bound["freeze_card"], 0.876543);
         assert_eq!(bound["refund_fee"], 0.123457);
+    }
+}
+#[cfg(test)]
+mod conditional_choice_rule_probe_tests {
+    use crate::noul_v93::{evaluate_noul_open_world_records_scoped, NoulCalibrationProfile};
+
+    #[test]
+    fn inspect_conditional_policy_antecedents_without_policy_text() {
+        let cases: Vec<(&str, Vec<&str>, &str)> = vec![
+            (
+                "refund_not_triggered",
+                vec!["Exactly one settled authorization appears for merchant reference M-1."],
+                "The ledger shows duplicate settlement for the same merchant reference",
+            ),
+            (
+                "refund_triggered",
+                vec!["Exactly two settled authorizations appear for merchant reference M-2."],
+                "The ledger shows duplicate settlement for the same merchant reference",
+            ),
+            (
+                "sanctions_absent",
+                vec!["Sanctions screening returned no matches for Vendor B1."],
+                "Sanctions screening returns a match",
+            ),
+            (
+                "sanctions_present",
+                vec!["Sanctions screening returned a confirmed match for Vendor B2."],
+                "Sanctions screening returns a match",
+            ),
+            (
+                "certificate_current",
+                vec!["Vendor B1 holds current SOC 2 Type II certification."],
+                "Certifications are missing or expired",
+            ),
+            (
+                "certificate_expired",
+                vec!["Vendor B3 SOC 2 Type II certification expired and is no longer active."],
+                "Certifications are missing or expired",
+            ),
+            (
+                "device_habitual",
+                vec!["The access was performed from the customer's usual device, already registered."],
+                "Access occurs from a device incompatible with customer history",
+            ),
+            (
+                "device_incompatible",
+                vec!["The access was performed from a never-seen device incompatible with customer history."],
+                "Access occurs from a device incompatible with customer history",
+            ),
+            (
+                "renewal_consistent",
+                vec![
+                    "The Master Services Agreement provides automatic renewal for twelve months with 30 days notice.",
+                    "The regional addendum confirms automatic renewal for twelve months with 30 days notice.",
+                ],
+                "Renewal clauses conflict across exhibits",
+            ),
+            (
+                "renewal_conflict",
+                vec![
+                    "The Master Services Agreement provides automatic renewal for twelve months with 30 days notice.",
+                    "The regional addendum confirms automatic renewal for six months with 60 days notice.",
+                ],
+                "Renewal clauses conflict across exhibits",
+            ),
+        ];
+        for (name, records, proposition) in cases {
+            let out = evaluate_noul_open_world_records_scoped(
+                &records,
+                proposition,
+                None,
+                Some(&NoulCalibrationProfile::conservative()),
+                None,
+            );
+            println!(
+                "{name}: state={:?} decided={} confidence={:.3} reason={} direct={:?}",
+                out.state,
+                out.decided,
+                out.confidence,
+                out.reason,
+                records
+                    .iter()
+                    .map(
+                        |record| crate::noul_evidence::analyze_criterion(record, proposition)
+                            .outcome()
+                            .0
+                    )
+                    .collect::<Vec<_>>()
+            );
+        }
     }
 }

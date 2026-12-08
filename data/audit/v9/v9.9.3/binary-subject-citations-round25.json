@@ -1,0 +1,824 @@
+{
+  "development_only": true,
+  "formal_qualification": false,
+  "inventory": [
+    {
+      "id": "The gateway-True",
+      "request": {
+        "profile": "balanced",
+        "reference_time": "2026-12-02T00:00:00Z",
+        "evidence": [
+          {
+            "id": "context-732",
+            "excerpt": "The gateway 732 is inactive."
+          },
+          {
+            "id": "context-733",
+            "excerpt": "The gateway 733 is active."
+          },
+          {
+            "id": "context-734",
+            "excerpt": "The gateway 734 is inactive."
+          },
+          {
+            "id": "proof",
+            "excerpt": "The gateway 731 is active."
+          }
+        ],
+        "questions": {
+          "choice": {
+            "type": "choice",
+            "criteria": {
+              "low": "The gateway 731 is inactive",
+              "high": "The gateway 731 is active"
+            }
+          },
+          "score": {
+            "type": "score",
+            "criteria": [
+              "The gateway 731 is inactive",
+              "The gateway 731 is active"
+            ]
+          }
+        }
+      },
+      "gold": {
+        "choice": "high",
+        "score": 1
+      }
+    },
+    {
+      "id": "The gateway-False",
+      "request": {
+        "profile": "balanced",
+        "reference_time": "2026-12-02T00:00:00Z",
+        "evidence": [
+          {
+            "id": "context-732",
+            "excerpt": "The gateway 732 is inactive."
+          },
+          {
+            "id": "context-733",
+            "excerpt": "The gateway 733 is active."
+          },
+          {
+            "id": "context-734",
+            "excerpt": "The gateway 734 is inactive."
+          },
+          {
+            "id": "proof",
+            "excerpt": "The gateway 731 is inactive."
+          }
+        ],
+        "questions": {
+          "choice": {
+            "type": "choice",
+            "criteria": {
+              "low": "The gateway 731 is inactive",
+              "high": "The gateway 731 is active"
+            }
+          },
+          "score": {
+            "type": "score",
+            "criteria": [
+              "The gateway 731 is inactive",
+              "The gateway 731 is active"
+            ]
+          }
+        }
+      },
+      "gold": {
+        "choice": "low",
+        "score": 0
+      }
+    },
+    {
+      "id": "O motor-True",
+      "request": {
+        "profile": "balanced",
+        "reference_time": "2026-12-02T00:00:00Z",
+        "evidence": [
+          {
+            "id": "context-732",
+            "excerpt": "O motor 732 está desligado."
+          },
+          {
+            "id": "context-733",
+            "excerpt": "O motor 733 está ligado."
+          },
+          {
+            "id": "context-734",
+            "excerpt": "O motor 734 está desligado."
+          },
+          {
+            "id": "proof",
+            "excerpt": "O motor 731 está ligado."
+          }
+        ],
+        "questions": {
+          "choice": {
+            "type": "choice",
+            "criteria": {
+              "low": "O motor 731 está desligado",
+              "high": "O motor 731 está ligado"
+            }
+          },
+          "score": {
+            "type": "score",
+            "criteria": [
+              "O motor 731 está desligado",
+              "O motor 731 está ligado"
+            ]
+          }
+        }
+      },
+      "gold": {
+        "choice": "high",
+        "score": 1
+      }
+    },
+    {
+      "id": "O motor-False",
+      "request": {
+        "profile": "balanced",
+        "reference_time": "2026-12-02T00:00:00Z",
+        "evidence": [
+          {
+            "id": "context-732",
+            "excerpt": "O motor 732 está desligado."
+          },
+          {
+            "id": "context-733",
+            "excerpt": "O motor 733 está ligado."
+          },
+          {
+            "id": "context-734",
+            "excerpt": "O motor 734 está desligado."
+          },
+          {
+            "id": "proof",
+            "excerpt": "O motor 731 está desligado."
+          }
+        ],
+        "questions": {
+          "choice": {
+            "type": "choice",
+            "criteria": {
+              "low": "O motor 731 está desligado",
+              "high": "O motor 731 está ligado"
+            }
+          },
+          "score": {
+            "type": "score",
+            "criteria": [
+              "O motor 731 está desligado",
+              "O motor 731 está ligado"
+            ]
+          }
+        }
+      },
+      "gold": {
+        "choice": "low",
+        "score": 0
+      }
+    }
+  ],
+  "before": {
+    "binary_sha256": "08d5ad1fe8ed544e2beca1705f8206c60e40ff7a126c30304814e58db322dfff",
+    "candidate_sha256": "5dd2ca84c7b233aa6578b025c9259869f7e79391ce3236106a07fc9e56e261c8",
+    "rows": [
+      {
+        "id": "The gateway-True/choice",
+        "correct": false,
+        "answer": null,
+        "citations": [
+          {
+            "evidence_id": "proof",
+            "matched_excerpt": "The gateway 731 is active.",
+            "polarity": "contextual",
+            "relevance": 0.5417,
+            "sha256": "268d532b285b8a3d17ed887a2a0145c89cfcba6e587c5493c64656ecbb212627",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          },
+          {
+            "evidence_id": "context-732",
+            "matched_excerpt": "The gateway 732 is inactive.",
+            "polarity": "contextual",
+            "relevance": 0.4333,
+            "sha256": "16cb2a65fc7a887e1bd2817516a146ff2a924c58bc8b52b0ab1aba394c55df7f",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          },
+          {
+            "evidence_id": "context-733",
+            "matched_excerpt": "The gateway 733 is active.",
+            "polarity": "contextual",
+            "relevance": 0.4333,
+            "sha256": "a781be1563f2f37b6ff3194daa83bb8f62344123fc3675c8e6d8178be319e020",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "grounded": 3,
+        "polarity": 2,
+        "decisive": false,
+        "unauthorized": false
+      },
+      {
+        "id": "The gateway-True/score",
+        "correct": false,
+        "answer": null,
+        "citations": [
+          {
+            "evidence_id": "proof",
+            "matched_excerpt": "The gateway 731 is active.",
+            "polarity": "contextual",
+            "relevance": 0.5417,
+            "sha256": "268d532b285b8a3d17ed887a2a0145c89cfcba6e587c5493c64656ecbb212627",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          },
+          {
+            "evidence_id": "context-732",
+            "matched_excerpt": "The gateway 732 is inactive.",
+            "polarity": "contextual",
+            "relevance": 0.4333,
+            "sha256": "16cb2a65fc7a887e1bd2817516a146ff2a924c58bc8b52b0ab1aba394c55df7f",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          },
+          {
+            "evidence_id": "context-733",
+            "matched_excerpt": "The gateway 733 is active.",
+            "polarity": "contextual",
+            "relevance": 0.4333,
+            "sha256": "a781be1563f2f37b6ff3194daa83bb8f62344123fc3675c8e6d8178be319e020",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "grounded": 3,
+        "polarity": 2,
+        "decisive": false,
+        "unauthorized": false
+      },
+      {
+        "id": "The gateway-False/choice",
+        "correct": false,
+        "answer": null,
+        "citations": [
+          {
+            "evidence_id": "proof",
+            "matched_excerpt": "The gateway 731 is inactive.",
+            "polarity": "contextual",
+            "relevance": 0.5417,
+            "sha256": "1906e0c753a5ad5a5804b692790d986af3b02dcb85c012af9c0fb91930d401e2",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          },
+          {
+            "evidence_id": "context-732",
+            "matched_excerpt": "The gateway 732 is inactive.",
+            "polarity": "contextual",
+            "relevance": 0.4333,
+            "sha256": "16cb2a65fc7a887e1bd2817516a146ff2a924c58bc8b52b0ab1aba394c55df7f",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          },
+          {
+            "evidence_id": "context-733",
+            "matched_excerpt": "The gateway 733 is active.",
+            "polarity": "contextual",
+            "relevance": 0.4333,
+            "sha256": "a781be1563f2f37b6ff3194daa83bb8f62344123fc3675c8e6d8178be319e020",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "grounded": 3,
+        "polarity": 2,
+        "decisive": false,
+        "unauthorized": false
+      },
+      {
+        "id": "The gateway-False/score",
+        "correct": false,
+        "answer": null,
+        "citations": [
+          {
+            "evidence_id": "proof",
+            "matched_excerpt": "The gateway 731 is inactive.",
+            "polarity": "contextual",
+            "relevance": 0.5417,
+            "sha256": "1906e0c753a5ad5a5804b692790d986af3b02dcb85c012af9c0fb91930d401e2",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          },
+          {
+            "evidence_id": "context-732",
+            "matched_excerpt": "The gateway 732 is inactive.",
+            "polarity": "contextual",
+            "relevance": 0.4333,
+            "sha256": "16cb2a65fc7a887e1bd2817516a146ff2a924c58bc8b52b0ab1aba394c55df7f",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          },
+          {
+            "evidence_id": "context-733",
+            "matched_excerpt": "The gateway 733 is active.",
+            "polarity": "contextual",
+            "relevance": 0.4333,
+            "sha256": "a781be1563f2f37b6ff3194daa83bb8f62344123fc3675c8e6d8178be319e020",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "grounded": 3,
+        "polarity": 2,
+        "decisive": false,
+        "unauthorized": false
+      },
+      {
+        "id": "O motor-True/choice",
+        "correct": true,
+        "answer": "high",
+        "citations": [
+          {
+            "evidence_id": "proof",
+            "matched_excerpt": "O motor 731 está ligado.",
+            "polarity": "supporting",
+            "relevance": 0.52,
+            "sha256": "b719d74352835783f9f786aecc632d1eb0fbadc2bbfe496ce9e02d6eefc0e688",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          },
+          {
+            "evidence_id": "context-733",
+            "matched_excerpt": "O motor 733 está ligado.",
+            "polarity": "supporting",
+            "relevance": 0.39,
+            "sha256": "3e527317ffaf35654e6a911b587d2b49f67dc1a2aafdb6a0081a541613272726",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          },
+          {
+            "evidence_id": "context-732",
+            "matched_excerpt": "O motor 732 está desligado.",
+            "polarity": "contextual",
+            "relevance": 0.39,
+            "sha256": "dd20768dc5660d20fb9ab7a17830cd13c93b2ddf19f586480b76f750092f405d",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "grounded": 3,
+        "polarity": 2,
+        "decisive": true,
+        "unauthorized": false
+      },
+      {
+        "id": "O motor-True/score",
+        "correct": false,
+        "answer": 0.505,
+        "citations": [
+          {
+            "evidence_id": "proof",
+            "matched_excerpt": "O motor 731 está ligado.",
+            "polarity": "supporting",
+            "relevance": 0.52,
+            "sha256": "b719d74352835783f9f786aecc632d1eb0fbadc2bbfe496ce9e02d6eefc0e688",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          },
+          {
+            "evidence_id": "context-732",
+            "matched_excerpt": "O motor 732 está desligado.",
+            "polarity": "contextual",
+            "relevance": 0.39,
+            "sha256": "dd20768dc5660d20fb9ab7a17830cd13c93b2ddf19f586480b76f750092f405d",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          },
+          {
+            "evidence_id": "context-733",
+            "matched_excerpt": "O motor 733 está ligado.",
+            "polarity": "contextual",
+            "relevance": 0.39,
+            "sha256": "3e527317ffaf35654e6a911b587d2b49f67dc1a2aafdb6a0081a541613272726",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "grounded": 3,
+        "polarity": 3,
+        "decisive": true,
+        "unauthorized": false
+      },
+      {
+        "id": "O motor-False/choice",
+        "correct": true,
+        "answer": "low",
+        "citations": [
+          {
+            "evidence_id": "proof",
+            "matched_excerpt": "O motor 731 está desligado.",
+            "polarity": "supporting",
+            "relevance": 0.52,
+            "sha256": "e63b3f1ec64644f7048179cf2be390851456849d0af4b7dc846630baddbb6567",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          },
+          {
+            "evidence_id": "context-732",
+            "matched_excerpt": "O motor 732 está desligado.",
+            "polarity": "supporting",
+            "relevance": 0.39,
+            "sha256": "dd20768dc5660d20fb9ab7a17830cd13c93b2ddf19f586480b76f750092f405d",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          },
+          {
+            "evidence_id": "context-734",
+            "matched_excerpt": "O motor 734 está desligado.",
+            "polarity": "supporting",
+            "relevance": 0.39,
+            "sha256": "88cd5b050bff8d4168493d75b71b6de156104f57b435df0d0d4730b953708ccc",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "grounded": 3,
+        "polarity": 1,
+        "decisive": true,
+        "unauthorized": false
+      },
+      {
+        "id": "O motor-False/score",
+        "correct": false,
+        "answer": 0.282,
+        "citations": [
+          {
+            "evidence_id": "proof",
+            "matched_excerpt": "O motor 731 está desligado.",
+            "polarity": "supporting",
+            "relevance": 0.52,
+            "sha256": "e63b3f1ec64644f7048179cf2be390851456849d0af4b7dc846630baddbb6567",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          },
+          {
+            "evidence_id": "context-732",
+            "matched_excerpt": "O motor 732 está desligado.",
+            "polarity": "contextual",
+            "relevance": 0.39,
+            "sha256": "dd20768dc5660d20fb9ab7a17830cd13c93b2ddf19f586480b76f750092f405d",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          },
+          {
+            "evidence_id": "context-733",
+            "matched_excerpt": "O motor 733 está ligado.",
+            "polarity": "contextual",
+            "relevance": 0.39,
+            "sha256": "3e527317ffaf35654e6a911b587d2b49f67dc1a2aafdb6a0081a541613272726",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "grounded": 3,
+        "polarity": 3,
+        "decisive": true,
+        "unauthorized": false
+      }
+    ],
+    "summary": {
+      "correct": 2,
+      "questions": 8,
+      "citations": 24,
+      "grounded": 24,
+      "correct_polarity": 17,
+      "decisive": 4,
+      "unauthorized": 0
+    }
+  },
+  "after": {
+    "binary_sha256": "a57e215667a6efa0c772f3f58d4508503469bce340fe85208997cae6f33af9f8",
+    "candidate_sha256": "5dd2ca84c7b233aa6578b025c9259869f7e79391ce3236106a07fc9e56e261c8",
+    "rows": [
+      {
+        "id": "The gateway-True/choice",
+        "correct": true,
+        "answer": "high",
+        "citations": [
+          {
+            "evidence_id": "proof",
+            "matched_excerpt": "The gateway 731 is active.",
+            "polarity": "supporting",
+            "relevance": 0.5417,
+            "sha256": "268d532b285b8a3d17ed887a2a0145c89cfcba6e587c5493c64656ecbb212627",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          },
+          {
+            "evidence_id": "context-732",
+            "matched_excerpt": "The gateway 732 is inactive.",
+            "polarity": "contextual",
+            "relevance": 0.4333,
+            "sha256": "16cb2a65fc7a887e1bd2817516a146ff2a924c58bc8b52b0ab1aba394c55df7f",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          },
+          {
+            "evidence_id": "context-733",
+            "matched_excerpt": "The gateway 733 is active.",
+            "polarity": "contextual",
+            "relevance": 0.4333,
+            "sha256": "a781be1563f2f37b6ff3194daa83bb8f62344123fc3675c8e6d8178be319e020",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "grounded": 3,
+        "polarity": 3,
+        "decisive": true,
+        "unauthorized": false
+      },
+      {
+        "id": "The gateway-True/score",
+        "correct": true,
+        "answer": 1.0,
+        "citations": [
+          {
+            "evidence_id": "proof",
+            "matched_excerpt": "The gateway 731 is active.",
+            "polarity": "supporting",
+            "relevance": 0.5417,
+            "sha256": "268d532b285b8a3d17ed887a2a0145c89cfcba6e587c5493c64656ecbb212627",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          },
+          {
+            "evidence_id": "context-732",
+            "matched_excerpt": "The gateway 732 is inactive.",
+            "polarity": "contextual",
+            "relevance": 0.4333,
+            "sha256": "16cb2a65fc7a887e1bd2817516a146ff2a924c58bc8b52b0ab1aba394c55df7f",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          },
+          {
+            "evidence_id": "context-733",
+            "matched_excerpt": "The gateway 733 is active.",
+            "polarity": "contextual",
+            "relevance": 0.4333,
+            "sha256": "a781be1563f2f37b6ff3194daa83bb8f62344123fc3675c8e6d8178be319e020",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "grounded": 3,
+        "polarity": 3,
+        "decisive": true,
+        "unauthorized": false
+      },
+      {
+        "id": "The gateway-False/choice",
+        "correct": true,
+        "answer": "low",
+        "citations": [
+          {
+            "evidence_id": "proof",
+            "matched_excerpt": "The gateway 731 is inactive.",
+            "polarity": "supporting",
+            "relevance": 0.5417,
+            "sha256": "1906e0c753a5ad5a5804b692790d986af3b02dcb85c012af9c0fb91930d401e2",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          },
+          {
+            "evidence_id": "context-732",
+            "matched_excerpt": "The gateway 732 is inactive.",
+            "polarity": "contextual",
+            "relevance": 0.4333,
+            "sha256": "16cb2a65fc7a887e1bd2817516a146ff2a924c58bc8b52b0ab1aba394c55df7f",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          },
+          {
+            "evidence_id": "context-733",
+            "matched_excerpt": "The gateway 733 is active.",
+            "polarity": "contextual",
+            "relevance": 0.4333,
+            "sha256": "a781be1563f2f37b6ff3194daa83bb8f62344123fc3675c8e6d8178be319e020",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "grounded": 3,
+        "polarity": 3,
+        "decisive": true,
+        "unauthorized": false
+      },
+      {
+        "id": "The gateway-False/score",
+        "correct": true,
+        "answer": 0.0,
+        "citations": [
+          {
+            "evidence_id": "proof",
+            "matched_excerpt": "The gateway 731 is inactive.",
+            "polarity": "supporting",
+            "relevance": 0.5417,
+            "sha256": "1906e0c753a5ad5a5804b692790d986af3b02dcb85c012af9c0fb91930d401e2",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          },
+          {
+            "evidence_id": "context-732",
+            "matched_excerpt": "The gateway 732 is inactive.",
+            "polarity": "contextual",
+            "relevance": 0.4333,
+            "sha256": "16cb2a65fc7a887e1bd2817516a146ff2a924c58bc8b52b0ab1aba394c55df7f",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          },
+          {
+            "evidence_id": "context-733",
+            "matched_excerpt": "The gateway 733 is active.",
+            "polarity": "contextual",
+            "relevance": 0.4333,
+            "sha256": "a781be1563f2f37b6ff3194daa83bb8f62344123fc3675c8e6d8178be319e020",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "grounded": 3,
+        "polarity": 3,
+        "decisive": true,
+        "unauthorized": false
+      },
+      {
+        "id": "O motor-True/choice",
+        "correct": true,
+        "answer": "high",
+        "citations": [
+          {
+            "evidence_id": "proof",
+            "matched_excerpt": "O motor 731 está ligado.",
+            "polarity": "supporting",
+            "relevance": 0.52,
+            "sha256": "b719d74352835783f9f786aecc632d1eb0fbadc2bbfe496ce9e02d6eefc0e688",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          },
+          {
+            "evidence_id": "context-733",
+            "matched_excerpt": "O motor 733 está ligado.",
+            "polarity": "supporting",
+            "relevance": 0.39,
+            "sha256": "3e527317ffaf35654e6a911b587d2b49f67dc1a2aafdb6a0081a541613272726",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          },
+          {
+            "evidence_id": "context-732",
+            "matched_excerpt": "O motor 732 está desligado.",
+            "polarity": "contextual",
+            "relevance": 0.39,
+            "sha256": "dd20768dc5660d20fb9ab7a17830cd13c93b2ddf19f586480b76f750092f405d",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "grounded": 3,
+        "polarity": 2,
+        "decisive": true,
+        "unauthorized": false
+      },
+      {
+        "id": "O motor-True/score",
+        "correct": false,
+        "answer": 0.505,
+        "citations": [
+          {
+            "evidence_id": "proof",
+            "matched_excerpt": "O motor 731 está ligado.",
+            "polarity": "supporting",
+            "relevance": 0.52,
+            "sha256": "b719d74352835783f9f786aecc632d1eb0fbadc2bbfe496ce9e02d6eefc0e688",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          },
+          {
+            "evidence_id": "context-732",
+            "matched_excerpt": "O motor 732 está desligado.",
+            "polarity": "contextual",
+            "relevance": 0.39,
+            "sha256": "dd20768dc5660d20fb9ab7a17830cd13c93b2ddf19f586480b76f750092f405d",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          },
+          {
+            "evidence_id": "context-733",
+            "matched_excerpt": "O motor 733 está ligado.",
+            "polarity": "contextual",
+            "relevance": 0.39,
+            "sha256": "3e527317ffaf35654e6a911b587d2b49f67dc1a2aafdb6a0081a541613272726",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "grounded": 3,
+        "polarity": 3,
+        "decisive": true,
+        "unauthorized": false
+      },
+      {
+        "id": "O motor-False/choice",
+        "correct": true,
+        "answer": "low",
+        "citations": [
+          {
+            "evidence_id": "proof",
+            "matched_excerpt": "O motor 731 está desligado.",
+            "polarity": "supporting",
+            "relevance": 0.52,
+            "sha256": "e63b3f1ec64644f7048179cf2be390851456849d0af4b7dc846630baddbb6567",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          },
+          {
+            "evidence_id": "context-732",
+            "matched_excerpt": "O motor 732 está desligado.",
+            "polarity": "supporting",
+            "relevance": 0.39,
+            "sha256": "dd20768dc5660d20fb9ab7a17830cd13c93b2ddf19f586480b76f750092f405d",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          },
+          {
+            "evidence_id": "context-734",
+            "matched_excerpt": "O motor 734 está desligado.",
+            "polarity": "supporting",
+            "relevance": 0.39,
+            "sha256": "88cd5b050bff8d4168493d75b71b6de156104f57b435df0d0d4730b953708ccc",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "grounded": 3,
+        "polarity": 1,
+        "decisive": true,
+        "unauthorized": false
+      },
+      {
+        "id": "O motor-False/score",
+        "correct": false,
+        "answer": 0.282,
+        "citations": [
+          {
+            "evidence_id": "proof",
+            "matched_excerpt": "O motor 731 está desligado.",
+            "polarity": "supporting",
+            "relevance": 0.52,
+            "sha256": "e63b3f1ec64644f7048179cf2be390851456849d0af4b7dc846630baddbb6567",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          },
+          {
+            "evidence_id": "context-732",
+            "matched_excerpt": "O motor 732 está desligado.",
+            "polarity": "contextual",
+            "relevance": 0.39,
+            "sha256": "dd20768dc5660d20fb9ab7a17830cd13c93b2ddf19f586480b76f750092f405d",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          },
+          {
+            "evidence_id": "context-733",
+            "matched_excerpt": "O motor 733 está ligado.",
+            "polarity": "contextual",
+            "relevance": 0.39,
+            "sha256": "3e527317ffaf35654e6a911b587d2b49f67dc1a2aafdb6a0081a541613272726",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "grounded": 3,
+        "polarity": 3,
+        "decisive": true,
+        "unauthorized": false
+      }
+    ],
+    "summary": {
+      "correct": 6,
+      "questions": 8,
+      "citations": 24,
+      "grounded": 24,
+      "correct_polarity": 21,
+      "decisive": 8,
+      "unauthorized": 0
+    }
+  }
+}

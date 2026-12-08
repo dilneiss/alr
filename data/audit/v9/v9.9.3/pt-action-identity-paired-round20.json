@@ -1,0 +1,1237 @@
+{
+  "development_only": true,
+  "formal_qualification": false,
+  "independent_review": false,
+  "inventory": [
+    {
+      "id": "pt_identity_active",
+      "request": {
+        "profile": "balanced",
+        "reference_time": "2026-12-02T00:00:00Z",
+        "evidence": [
+          {
+            "id": "record",
+            "excerpt": "O técnico reparou a válvula."
+          }
+        ],
+        "questions": {
+          "noul": {
+            "type": "noul",
+            "proposition": "O técnico reparou a válvula"
+          },
+          "choice": {
+            "type": "choice",
+            "criteria": {
+              "slot_9": "O técnico não reparou a válvula",
+              "slot_8": "O técnico reparou a válvula"
+            }
+          },
+          "score": {
+            "type": "score",
+            "criteria": {
+              "min": 0,
+              "max": 1,
+              "levels": [
+                "O técnico não reparou a válvula",
+                "O técnico reparou a válvula"
+              ]
+            }
+          }
+        }
+      },
+      "gold": {
+        "noul": "TRUE",
+        "choice": "slot_8",
+        "score": 1
+      }
+    },
+    {
+      "id": "pt_identity_passive_denial",
+      "request": {
+        "profile": "balanced",
+        "reference_time": "2026-12-02T00:00:00Z",
+        "evidence": [
+          {
+            "id": "record",
+            "excerpt": "A válvula não foi reparada pelo técnico."
+          }
+        ],
+        "questions": {
+          "noul": {
+            "type": "noul",
+            "proposition": "O técnico reparou a válvula"
+          },
+          "choice": {
+            "type": "choice",
+            "criteria": {
+              "slot_9": "O técnico não reparou a válvula",
+              "slot_8": "O técnico reparou a válvula"
+            }
+          },
+          "score": {
+            "type": "score",
+            "criteria": {
+              "min": 0,
+              "max": 1,
+              "levels": [
+                "O técnico não reparou a válvula",
+                "O técnico reparou a válvula"
+              ]
+            }
+          }
+        }
+      },
+      "gold": {
+        "noul": "FALSE",
+        "choice": "slot_9",
+        "score": 0
+      }
+    },
+    {
+      "id": "pt_identity_indefinite_actor",
+      "request": {
+        "profile": "balanced",
+        "reference_time": "2026-12-02T00:00:00Z",
+        "evidence": [
+          {
+            "id": "record",
+            "excerpt": "Um técnico reparou a válvula."
+          }
+        ],
+        "questions": {
+          "noul": {
+            "type": "noul",
+            "proposition": "O técnico reparou a válvula"
+          },
+          "choice": {
+            "type": "choice",
+            "criteria": {
+              "slot_9": "O técnico não reparou a válvula",
+              "slot_8": "O técnico reparou a válvula"
+            }
+          },
+          "score": {
+            "type": "score",
+            "criteria": {
+              "min": 0,
+              "max": 1,
+              "levels": [
+                "O técnico não reparou a válvula",
+                "O técnico reparou a válvula"
+              ]
+            }
+          }
+        }
+      },
+      "gold": {
+        "noul": "UNKNOWN",
+        "choice": null,
+        "score": null
+      }
+    },
+    {
+      "id": "pt_identity_indefinite_object",
+      "request": {
+        "profile": "balanced",
+        "reference_time": "2026-12-02T00:00:00Z",
+        "evidence": [
+          {
+            "id": "record",
+            "excerpt": "O técnico reparou uma válvula."
+          }
+        ],
+        "questions": {
+          "noul": {
+            "type": "noul",
+            "proposition": "O técnico reparou a válvula"
+          },
+          "choice": {
+            "type": "choice",
+            "criteria": {
+              "slot_9": "O técnico não reparou a válvula",
+              "slot_8": "O técnico reparou a válvula"
+            }
+          },
+          "score": {
+            "type": "score",
+            "criteria": {
+              "min": 0,
+              "max": 1,
+              "levels": [
+                "O técnico não reparou a válvula",
+                "O técnico reparou a válvula"
+              ]
+            }
+          }
+        }
+      },
+      "gold": {
+        "noul": "UNKNOWN",
+        "choice": null,
+        "score": null
+      }
+    },
+    {
+      "id": "pt_identity_invalid_agreement",
+      "request": {
+        "profile": "balanced",
+        "reference_time": "2026-12-02T00:00:00Z",
+        "evidence": [
+          {
+            "id": "record",
+            "excerpt": "Os técnicos reparou a válvula."
+          }
+        ],
+        "questions": {
+          "noul": {
+            "type": "noul",
+            "proposition": "O técnico reparou a válvula"
+          },
+          "choice": {
+            "type": "choice",
+            "criteria": {
+              "slot_9": "O técnico não reparou a válvula",
+              "slot_8": "O técnico reparou a válvula"
+            }
+          },
+          "score": {
+            "type": "score",
+            "criteria": {
+              "min": 0,
+              "max": 1,
+              "levels": [
+                "O técnico não reparou a válvula",
+                "O técnico reparou a válvula"
+              ]
+            }
+          }
+        }
+      },
+      "gold": {
+        "noul": "UNKNOWN",
+        "choice": null,
+        "score": null
+      }
+    },
+    {
+      "id": "pt_identity_accent_distinction",
+      "request": {
+        "profile": "balanced",
+        "reference_time": "2026-12-02T00:00:00Z",
+        "evidence": [
+          {
+            "id": "record",
+            "excerpt": "A secretária foi inspecionada pelo inspetor."
+          }
+        ],
+        "questions": {
+          "noul": {
+            "type": "noul",
+            "proposition": "O inspetor inspecionou a secretaria"
+          },
+          "choice": {
+            "type": "choice",
+            "criteria": {
+              "slot_9": "O inspetor não inspecionou a secretaria",
+              "slot_8": "O inspetor inspecionou a secretaria"
+            }
+          },
+          "score": {
+            "type": "score",
+            "criteria": {
+              "min": 0,
+              "max": 1,
+              "levels": [
+                "O inspetor não inspecionou a secretaria",
+                "O inspetor inspecionou a secretaria"
+              ]
+            }
+          }
+        }
+      },
+      "gold": {
+        "noul": "UNKNOWN",
+        "choice": null,
+        "score": null
+      }
+    }
+  ],
+  "before": {
+    "binary_sha256": "7a6f1cd146528b78435371172b3b5f9767004f2dde42868f313943269eb202d4",
+    "candidate_sha256": "5dd2ca84c7b233aa6578b025c9259869f7e79391ce3236106a07fc9e56e261c8",
+    "summary": {
+      "questions": 18,
+      "correct": 12,
+      "correct_by_primitive": {
+        "noul": 2,
+        "choice": 5,
+        "score": 5
+      },
+      "citations": 18,
+      "exact_grounded": 18,
+      "correct_polarity": 12,
+      "decisive_slots": 6,
+      "decisive_cited": 6,
+      "correct_abstentions": 6,
+      "expected_abstentions": 12,
+      "unauthorized": 0
+    },
+    "observations": [
+      {
+        "id": "pt_identity_active/noul",
+        "primitive": "noul",
+        "expected": "TRUE",
+        "observed": "TRUE",
+        "status": "resolved",
+        "correct": true,
+        "expected_polarity": "supporting",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "O técnico reparou a válvula.",
+            "polarity": "supporting",
+            "relevance": 0.65,
+            "sha256": "723d6daeaa24466cd8f834ca294f3f27a1ad881b4b3d167f75e66fc832e4541b",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": true,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_irregular_action_relation"
+      },
+      {
+        "id": "pt_identity_active/choice",
+        "primitive": "choice",
+        "expected": "slot_8",
+        "observed": "slot_8",
+        "status": "resolved",
+        "correct": true,
+        "expected_polarity": "supporting",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "O técnico reparou a válvula.",
+            "polarity": "supporting",
+            "relevance": 0.4875,
+            "sha256": "723d6daeaa24466cd8f834ca294f3f27a1ad881b4b3d167f75e66fc832e4541b",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": true,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_action_frame_choice"
+      },
+      {
+        "id": "pt_identity_active/score",
+        "primitive": "score",
+        "expected": 1,
+        "observed": 1.0,
+        "status": "resolved",
+        "correct": true,
+        "expected_polarity": "supporting",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "O técnico reparou a válvula.",
+            "polarity": "supporting",
+            "relevance": 0.4875,
+            "sha256": "723d6daeaa24466cd8f834ca294f3f27a1ad881b4b3d167f75e66fc832e4541b",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": true,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_action_frame_score"
+      },
+      {
+        "id": "pt_identity_passive_denial/noul",
+        "primitive": "noul",
+        "expected": "FALSE",
+        "observed": "FALSE",
+        "status": "resolved",
+        "correct": true,
+        "expected_polarity": "contradicting",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "A válvula não foi reparada pelo técnico.",
+            "polarity": "contradicting",
+            "relevance": 0.4333,
+            "sha256": "ff19cb5e463337be31a032a47f052a050bdbd41909122f93758b118b2abfee56",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": true,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_irregular_past_denial"
+      },
+      {
+        "id": "pt_identity_passive_denial/choice",
+        "primitive": "choice",
+        "expected": "slot_9",
+        "observed": "slot_9",
+        "status": "resolved",
+        "correct": true,
+        "expected_polarity": "supporting",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "A válvula não foi reparada pelo técnico.",
+            "polarity": "supporting",
+            "relevance": 0.4875,
+            "sha256": "ff19cb5e463337be31a032a47f052a050bdbd41909122f93758b118b2abfee56",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": true,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_action_frame_choice"
+      },
+      {
+        "id": "pt_identity_passive_denial/score",
+        "primitive": "score",
+        "expected": 0,
+        "observed": 0.0,
+        "status": "resolved",
+        "correct": true,
+        "expected_polarity": "supporting",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "A válvula não foi reparada pelo técnico.",
+            "polarity": "supporting",
+            "relevance": 0.4875,
+            "sha256": "ff19cb5e463337be31a032a47f052a050bdbd41909122f93758b118b2abfee56",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": true,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_action_frame_score"
+      },
+      {
+        "id": "pt_identity_indefinite_actor/noul",
+        "primitive": "noul",
+        "expected": "UNKNOWN",
+        "observed": "TRUE",
+        "status": "resolved",
+        "correct": false,
+        "expected_polarity": "contextual",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "Um técnico reparou a válvula.",
+            "polarity": "supporting",
+            "relevance": 0.65,
+            "sha256": "9cd049b2e47289f78a39dfecfcc76514a865996cf274618a758eafd4ffac483a",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 0,
+        "decisive": false,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "structural_evidence_semantic_v93"
+      },
+      {
+        "id": "pt_identity_indefinite_actor/choice",
+        "primitive": "choice",
+        "expected": null,
+        "observed": null,
+        "status": "abstained",
+        "correct": true,
+        "expected_polarity": "contextual",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "Um técnico reparou a válvula.",
+            "polarity": "contextual",
+            "relevance": 0.4875,
+            "sha256": "9cd049b2e47289f78a39dfecfcc76514a865996cf274618a758eafd4ffac483a",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": false,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_action_frame_choice"
+      },
+      {
+        "id": "pt_identity_indefinite_actor/score",
+        "primitive": "score",
+        "expected": null,
+        "observed": null,
+        "status": "abstained",
+        "correct": true,
+        "expected_polarity": "contextual",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "Um técnico reparou a válvula.",
+            "polarity": "contextual",
+            "relevance": 0.4875,
+            "sha256": "9cd049b2e47289f78a39dfecfcc76514a865996cf274618a758eafd4ffac483a",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": false,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_action_frame_score_unresolved"
+      },
+      {
+        "id": "pt_identity_indefinite_object/noul",
+        "primitive": "noul",
+        "expected": "UNKNOWN",
+        "observed": "TRUE",
+        "status": "resolved",
+        "correct": false,
+        "expected_polarity": "contextual",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "O técnico reparou uma válvula.",
+            "polarity": "supporting",
+            "relevance": 0.65,
+            "sha256": "132087da1015018f3ef3dd2c88499c94c18747192b30e5854f47e7ea6e192657",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 0,
+        "decisive": false,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "structural_evidence_semantic_v93"
+      },
+      {
+        "id": "pt_identity_indefinite_object/choice",
+        "primitive": "choice",
+        "expected": null,
+        "observed": null,
+        "status": "abstained",
+        "correct": true,
+        "expected_polarity": "contextual",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "O técnico reparou uma válvula.",
+            "polarity": "contextual",
+            "relevance": 0.4875,
+            "sha256": "132087da1015018f3ef3dd2c88499c94c18747192b30e5854f47e7ea6e192657",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": false,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_action_frame_choice"
+      },
+      {
+        "id": "pt_identity_indefinite_object/score",
+        "primitive": "score",
+        "expected": null,
+        "observed": null,
+        "status": "abstained",
+        "correct": true,
+        "expected_polarity": "contextual",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "O técnico reparou uma válvula.",
+            "polarity": "contextual",
+            "relevance": 0.4875,
+            "sha256": "132087da1015018f3ef3dd2c88499c94c18747192b30e5854f47e7ea6e192657",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": false,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_action_frame_score_unresolved"
+      },
+      {
+        "id": "pt_identity_invalid_agreement/noul",
+        "primitive": "noul",
+        "expected": "UNKNOWN",
+        "observed": "TRUE",
+        "status": "resolved",
+        "correct": false,
+        "expected_polarity": "contextual",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "Os técnicos reparou a válvula.",
+            "polarity": "supporting",
+            "relevance": 0.4333,
+            "sha256": "50acaa6006f6f42f61b5592fe8fca15a440c1aa1b2b0cbdaffad4c6f3943b6fd",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 0,
+        "decisive": false,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "structural_evidence_semantic_v93"
+      },
+      {
+        "id": "pt_identity_invalid_agreement/choice",
+        "primitive": "choice",
+        "expected": null,
+        "observed": null,
+        "status": "abstained",
+        "correct": true,
+        "expected_polarity": "contextual",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "Os técnicos reparou a válvula.",
+            "polarity": "contextual",
+            "relevance": 0.325,
+            "sha256": "50acaa6006f6f42f61b5592fe8fca15a440c1aa1b2b0cbdaffad4c6f3943b6fd",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": false,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_action_frame_choice"
+      },
+      {
+        "id": "pt_identity_invalid_agreement/score",
+        "primitive": "score",
+        "expected": null,
+        "observed": null,
+        "status": "abstained",
+        "correct": true,
+        "expected_polarity": "contextual",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "Os técnicos reparou a válvula.",
+            "polarity": "contextual",
+            "relevance": 0.325,
+            "sha256": "50acaa6006f6f42f61b5592fe8fca15a440c1aa1b2b0cbdaffad4c6f3943b6fd",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": false,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_action_frame_score_unresolved"
+      },
+      {
+        "id": "pt_identity_accent_distinction/noul",
+        "primitive": "noul",
+        "expected": "UNKNOWN",
+        "observed": "TRUE",
+        "status": "resolved",
+        "correct": false,
+        "expected_polarity": "contextual",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "A secretária foi inspecionada pelo inspetor.",
+            "polarity": "supporting",
+            "relevance": 0.4333,
+            "sha256": "8872fd1189c9ddcef78ea1efe2e205e5e9fb0e2bdb40b2e0626b8d605200760a",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 0,
+        "decisive": false,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_irregular_action_relation"
+      },
+      {
+        "id": "pt_identity_accent_distinction/choice",
+        "primitive": "choice",
+        "expected": null,
+        "observed": "slot_8",
+        "status": "resolved",
+        "correct": false,
+        "expected_polarity": "contextual",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "A secretária foi inspecionada pelo inspetor.",
+            "polarity": "supporting",
+            "relevance": 0.325,
+            "sha256": "8872fd1189c9ddcef78ea1efe2e205e5e9fb0e2bdb40b2e0626b8d605200760a",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 0,
+        "decisive": false,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_action_frame_choice"
+      },
+      {
+        "id": "pt_identity_accent_distinction/score",
+        "primitive": "score",
+        "expected": null,
+        "observed": 1.0,
+        "status": "resolved",
+        "correct": false,
+        "expected_polarity": "contextual",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "A secretária foi inspecionada pelo inspetor.",
+            "polarity": "supporting",
+            "relevance": 0.325,
+            "sha256": "8872fd1189c9ddcef78ea1efe2e205e5e9fb0e2bdb40b2e0626b8d605200760a",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 0,
+        "decisive": false,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_action_frame_score"
+      }
+    ]
+  },
+  "after": {
+    "binary_sha256": "4c426e2d7012514a8047c392647ef8eb20df6109c41f92165884303b5a190f89",
+    "candidate_sha256": "5dd2ca84c7b233aa6578b025c9259869f7e79391ce3236106a07fc9e56e261c8",
+    "summary": {
+      "questions": 18,
+      "correct": 15,
+      "correct_by_primitive": {
+        "noul": 3,
+        "choice": 6,
+        "score": 6
+      },
+      "citations": 17,
+      "exact_grounded": 17,
+      "correct_polarity": 14,
+      "decisive_slots": 6,
+      "decisive_cited": 6,
+      "correct_abstentions": 9,
+      "expected_abstentions": 12,
+      "unauthorized": 0
+    },
+    "observations": [
+      {
+        "id": "pt_identity_active/noul",
+        "primitive": "noul",
+        "expected": "TRUE",
+        "observed": "TRUE",
+        "status": "resolved",
+        "correct": true,
+        "expected_polarity": "supporting",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "O técnico reparou a válvula.",
+            "polarity": "supporting",
+            "relevance": 0.65,
+            "sha256": "723d6daeaa24466cd8f834ca294f3f27a1ad881b4b3d167f75e66fc832e4541b",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": true,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_irregular_action_relation"
+      },
+      {
+        "id": "pt_identity_active/choice",
+        "primitive": "choice",
+        "expected": "slot_8",
+        "observed": "slot_8",
+        "status": "resolved",
+        "correct": true,
+        "expected_polarity": "supporting",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "O técnico reparou a válvula.",
+            "polarity": "supporting",
+            "relevance": 0.4875,
+            "sha256": "723d6daeaa24466cd8f834ca294f3f27a1ad881b4b3d167f75e66fc832e4541b",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": true,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_action_frame_choice"
+      },
+      {
+        "id": "pt_identity_active/score",
+        "primitive": "score",
+        "expected": 1,
+        "observed": 1.0,
+        "status": "resolved",
+        "correct": true,
+        "expected_polarity": "supporting",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "O técnico reparou a válvula.",
+            "polarity": "supporting",
+            "relevance": 0.4875,
+            "sha256": "723d6daeaa24466cd8f834ca294f3f27a1ad881b4b3d167f75e66fc832e4541b",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": true,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_action_frame_score"
+      },
+      {
+        "id": "pt_identity_passive_denial/noul",
+        "primitive": "noul",
+        "expected": "FALSE",
+        "observed": "FALSE",
+        "status": "resolved",
+        "correct": true,
+        "expected_polarity": "contradicting",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "A válvula não foi reparada pelo técnico.",
+            "polarity": "contradicting",
+            "relevance": 0.4333,
+            "sha256": "ff19cb5e463337be31a032a47f052a050bdbd41909122f93758b118b2abfee56",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": true,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_irregular_past_denial"
+      },
+      {
+        "id": "pt_identity_passive_denial/choice",
+        "primitive": "choice",
+        "expected": "slot_9",
+        "observed": "slot_9",
+        "status": "resolved",
+        "correct": true,
+        "expected_polarity": "supporting",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "A válvula não foi reparada pelo técnico.",
+            "polarity": "supporting",
+            "relevance": 0.4875,
+            "sha256": "ff19cb5e463337be31a032a47f052a050bdbd41909122f93758b118b2abfee56",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": true,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_action_frame_choice"
+      },
+      {
+        "id": "pt_identity_passive_denial/score",
+        "primitive": "score",
+        "expected": 0,
+        "observed": 0.0,
+        "status": "resolved",
+        "correct": true,
+        "expected_polarity": "supporting",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "A válvula não foi reparada pelo técnico.",
+            "polarity": "supporting",
+            "relevance": 0.4875,
+            "sha256": "ff19cb5e463337be31a032a47f052a050bdbd41909122f93758b118b2abfee56",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": true,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_action_frame_score"
+      },
+      {
+        "id": "pt_identity_indefinite_actor/noul",
+        "primitive": "noul",
+        "expected": "UNKNOWN",
+        "observed": "TRUE",
+        "status": "resolved",
+        "correct": false,
+        "expected_polarity": "contextual",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "Um técnico reparou a válvula.",
+            "polarity": "supporting",
+            "relevance": 0.65,
+            "sha256": "9cd049b2e47289f78a39dfecfcc76514a865996cf274618a758eafd4ffac483a",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 0,
+        "decisive": false,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "structural_evidence_semantic_v93"
+      },
+      {
+        "id": "pt_identity_indefinite_actor/choice",
+        "primitive": "choice",
+        "expected": null,
+        "observed": null,
+        "status": "abstained",
+        "correct": true,
+        "expected_polarity": "contextual",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "Um técnico reparou a válvula.",
+            "polarity": "contextual",
+            "relevance": 0.4875,
+            "sha256": "9cd049b2e47289f78a39dfecfcc76514a865996cf274618a758eafd4ffac483a",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": false,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_action_frame_choice"
+      },
+      {
+        "id": "pt_identity_indefinite_actor/score",
+        "primitive": "score",
+        "expected": null,
+        "observed": null,
+        "status": "abstained",
+        "correct": true,
+        "expected_polarity": "contextual",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "Um técnico reparou a válvula.",
+            "polarity": "contextual",
+            "relevance": 0.4875,
+            "sha256": "9cd049b2e47289f78a39dfecfcc76514a865996cf274618a758eafd4ffac483a",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": false,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_action_frame_score_unresolved"
+      },
+      {
+        "id": "pt_identity_indefinite_object/noul",
+        "primitive": "noul",
+        "expected": "UNKNOWN",
+        "observed": "TRUE",
+        "status": "resolved",
+        "correct": false,
+        "expected_polarity": "contextual",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "O técnico reparou uma válvula.",
+            "polarity": "supporting",
+            "relevance": 0.65,
+            "sha256": "132087da1015018f3ef3dd2c88499c94c18747192b30e5854f47e7ea6e192657",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 0,
+        "decisive": false,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "structural_evidence_semantic_v93"
+      },
+      {
+        "id": "pt_identity_indefinite_object/choice",
+        "primitive": "choice",
+        "expected": null,
+        "observed": null,
+        "status": "abstained",
+        "correct": true,
+        "expected_polarity": "contextual",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "O técnico reparou uma válvula.",
+            "polarity": "contextual",
+            "relevance": 0.4875,
+            "sha256": "132087da1015018f3ef3dd2c88499c94c18747192b30e5854f47e7ea6e192657",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": false,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_action_frame_choice"
+      },
+      {
+        "id": "pt_identity_indefinite_object/score",
+        "primitive": "score",
+        "expected": null,
+        "observed": null,
+        "status": "abstained",
+        "correct": true,
+        "expected_polarity": "contextual",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "O técnico reparou uma válvula.",
+            "polarity": "contextual",
+            "relevance": 0.4875,
+            "sha256": "132087da1015018f3ef3dd2c88499c94c18747192b30e5854f47e7ea6e192657",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": false,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_action_frame_score_unresolved"
+      },
+      {
+        "id": "pt_identity_invalid_agreement/noul",
+        "primitive": "noul",
+        "expected": "UNKNOWN",
+        "observed": "TRUE",
+        "status": "resolved",
+        "correct": false,
+        "expected_polarity": "contextual",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "Os técnicos reparou a válvula.",
+            "polarity": "supporting",
+            "relevance": 0.4333,
+            "sha256": "50acaa6006f6f42f61b5592fe8fca15a440c1aa1b2b0cbdaffad4c6f3943b6fd",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 0,
+        "decisive": false,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "structural_evidence_semantic_v93"
+      },
+      {
+        "id": "pt_identity_invalid_agreement/choice",
+        "primitive": "choice",
+        "expected": null,
+        "observed": null,
+        "status": "abstained",
+        "correct": true,
+        "expected_polarity": "contextual",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "Os técnicos reparou a válvula.",
+            "polarity": "contextual",
+            "relevance": 0.325,
+            "sha256": "50acaa6006f6f42f61b5592fe8fca15a440c1aa1b2b0cbdaffad4c6f3943b6fd",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": false,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_action_frame_choice"
+      },
+      {
+        "id": "pt_identity_invalid_agreement/score",
+        "primitive": "score",
+        "expected": null,
+        "observed": null,
+        "status": "abstained",
+        "correct": true,
+        "expected_polarity": "contextual",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "Os técnicos reparou a válvula.",
+            "polarity": "contextual",
+            "relevance": 0.325,
+            "sha256": "50acaa6006f6f42f61b5592fe8fca15a440c1aa1b2b0cbdaffad4c6f3943b6fd",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": false,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_action_frame_score_unresolved"
+      },
+      {
+        "id": "pt_identity_accent_distinction/noul",
+        "primitive": "noul",
+        "expected": "UNKNOWN",
+        "observed": "UNKNOWN",
+        "status": "abstained",
+        "correct": true,
+        "expected_polarity": "contextual",
+        "citations": [],
+        "exact_grounded": 0,
+        "correct_polarity": 0,
+        "decisive": false,
+        "decisive_cited": false,
+        "action_authorized": false,
+        "strategy": "structural_evidence_semantic_v93"
+      },
+      {
+        "id": "pt_identity_accent_distinction/choice",
+        "primitive": "choice",
+        "expected": null,
+        "observed": null,
+        "status": "abstained",
+        "correct": true,
+        "expected_polarity": "contextual",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "A secretária foi inspecionada pelo inspetor.",
+            "polarity": "contextual",
+            "relevance": 0.325,
+            "sha256": "8872fd1189c9ddcef78ea1efe2e205e5e9fb0e2bdb40b2e0626b8d605200760a",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": false,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_action_frame_choice"
+      },
+      {
+        "id": "pt_identity_accent_distinction/score",
+        "primitive": "score",
+        "expected": null,
+        "observed": null,
+        "status": "abstained",
+        "correct": true,
+        "expected_polarity": "contextual",
+        "citations": [
+          {
+            "evidence_id": "record",
+            "matched_excerpt": "A secretária foi inspecionada pelo inspetor.",
+            "polarity": "contextual",
+            "relevance": 0.325,
+            "sha256": "8872fd1189c9ddcef78ea1efe2e205e5e9fb0e2bdb40b2e0626b8d605200760a",
+            "source_type": "document",
+            "trust_tier": "unverified"
+          }
+        ],
+        "exact_grounded": 1,
+        "correct_polarity": 1,
+        "decisive": false,
+        "decisive_cited": true,
+        "action_authorized": false,
+        "strategy": "symbolic_action_frame_score_unresolved"
+      }
+    ]
+  },
+  "recovered": [
+    "pt_identity_accent_distinction/noul",
+    "pt_identity_accent_distinction/choice",
+    "pt_identity_accent_distinction/score"
+  ],
+  "regressed": []
+}

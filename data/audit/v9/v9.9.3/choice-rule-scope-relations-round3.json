@@ -1,0 +1,3084 @@
+{
+  "research_only": true,
+  "formal_qualification": false,
+  "candidate_sha256": "5dd2ca84c7b233aa6578b025c9259869f7e79391ce3236106a07fc9e56e261c8",
+  "cases": [
+    {
+      "id": "choice_refund_rule_not_triggered",
+      "gold": "explain_charge",
+      "result": {
+        "action_authorized": false,
+        "baseline_answer": "duplicate_refund",
+        "baseline_status": "resolved",
+        "baseline_strategy": "semantic_v95_choice",
+        "condition_ranking": [
+          [
+            "cancel_transfer",
+            0.4741368480157582
+          ],
+          [
+            "explain_charge",
+            0.11875344680471855
+          ],
+          [
+            "duplicate_refund",
+            0.1092557124510154
+          ]
+        ],
+        "condition_rows": [
+          {
+            "explicit_condition": false,
+            "hypothesis": "The customer only asked for an explanation",
+            "label": "explain_charge",
+            "max_contradiction": 0.5582999497792616,
+            "max_support": 0.6770533965839801,
+            "relations": [
+              {
+                "evidence_id": "ev_ledger",
+                "relation": [
+                  0.12278657551543617,
+                  0.31891347470530224,
+                  0.5582999497792616
+                ],
+                "structural_state": "insufficient"
+              },
+              {
+                "evidence_id": "ev_transcript",
+                "relation": [
+                  0.6770533965839801,
+                  0.0189603739586515,
+                  0.30398622945736825
+                ],
+                "structural_state": "insufficient"
+              }
+            ]
+          },
+          {
+            "explicit_condition": false,
+            "hypothesis": "The ledger shows duplicate settlement for one merchant reference",
+            "label": "duplicate_refund",
+            "max_contradiction": 0.8898855582745462,
+            "max_support": 0.9991412707255616,
+            "relations": [
+              {
+                "evidence_id": "ev_ledger",
+                "relation": [
+                  0.9991412707255616,
+                  0.0006744457954238199,
+                  0.00018428347901476807
+                ],
+                "structural_state": "insufficient"
+              },
+              {
+                "evidence_id": "ev_transcript",
+                "relation": [
+                  0.008433849952053193,
+                  0.10168059177340062,
+                  0.8898855582745462
+                ],
+                "structural_state": "insufficient"
+              }
+            ]
+          },
+          {
+            "explicit_condition": false,
+            "hypothesis": "The customer asked to cancel a pending transfer",
+            "label": "cancel_transfer",
+            "max_contradiction": 0.49711757458412303,
+            "max_support": 0.9712544225998813,
+            "relations": [
+              {
+                "evidence_id": "ev_ledger",
+                "relation": [
+                  0.4181473657371852,
+                  0.08473505967869185,
+                  0.49711757458412303
+                ],
+                "structural_state": "insufficient"
+              },
+              {
+                "evidence_id": "ev_transcript",
+                "relation": [
+                  0.9712544225998813,
+                  0.0036091175502794602,
+                  0.025136459849839084
+                ],
+                "structural_state": "insufficient"
+              }
+            ]
+          }
+        ],
+        "document_eval_us": 67733,
+        "documents": [
+          {
+            "evidence_id": "ev_policy",
+            "outcome": {
+              "abstained": false,
+              "accepted_label": "duplicate_refund",
+              "ambiguous": false,
+              "legacy_gate_applicability": 0.9952534823508358,
+              "ranking": [
+                {
+                  "dense_cosine": 0.7618743553143439,
+                  "label": "duplicate_refund",
+                  "maxsim_coverage": 0.71498703956604,
+                  "raw_logit": 1.8077874214647787,
+                  "relation_signal": 0.9996353440368287,
+                  "role_penalty": 0.0
+                },
+                {
+                  "dense_cosine": 0.39783944641622637,
+                  "label": "cancel_transfer",
+                  "maxsim_coverage": 0.5189334750175476,
+                  "raw_logit": 0.8380965632722618,
+                  "relation_signal": 0.999077798676495,
+                  "role_penalty": 0.0
+                },
+                {
+                  "dense_cosine": 0.3804709161944123,
+                  "label": "explain_charge",
+                  "maxsim_coverage": 0.3985348045825958,
+                  "raw_logit": 0.6639998482919481,
+                  "relation_signal": 0.6222667696238902,
+                  "role_penalty": 0.0
+                }
+              ],
+              "reason": "v96_multilingual_accepted"
+            },
+            "relevance": 0.65,
+            "source_type": "policy_document",
+            "tokens": 22,
+            "truncated": false
+          },
+          {
+            "evidence_id": "ev_ledger",
+            "outcome": {
+              "abstained": false,
+              "accepted_label": "duplicate_refund",
+              "ambiguous": false,
+              "legacy_gate_applicability": 0.9752841991546404,
+              "ranking": [
+                {
+                  "dense_cosine": 0.6311468367639324,
+                  "label": "duplicate_refund",
+                  "maxsim_coverage": 0.5552548170089722,
+                  "raw_logit": 1.5728991377269044,
+                  "relation_signal": 0.9989569872465468,
+                  "role_penalty": 0.0
+                },
+                {
+                  "dense_cosine": 0.4335405945333991,
+                  "label": "explain_charge",
+                  "maxsim_coverage": 0.3894282281398773,
+                  "raw_logit": 0.8207282804023505,
+                  "relation_signal": -0.4355133742638254,
+                  "role_penalty": 0.0
+                },
+                {
+                  "dense_cosine": 0.3807258616304751,
+                  "label": "cancel_transfer",
+                  "maxsim_coverage": 0.4451305568218231,
+                  "raw_logit": 0.7202707864352889,
+                  "relation_signal": -0.07897020884693784,
+                  "role_penalty": 0.0
+                }
+              ],
+              "reason": "v96_multilingual_accepted"
+            },
+            "relevance": 0.325,
+            "source_type": "database",
+            "tokens": 17,
+            "truncated": false
+          },
+          {
+            "evidence_id": "ev_transcript",
+            "outcome": {
+              "abstained": true,
+              "accepted_label": null,
+              "ambiguous": false,
+              "legacy_gate_applicability": 0.7077633160104725,
+              "ranking": [
+                {
+                  "dense_cosine": 0.4369832436885101,
+                  "label": "cancel_transfer",
+                  "maxsim_coverage": 0.5903938412666321,
+                  "raw_logit": 1.108566027702008,
+                  "relation_signal": 0.9461179627500422,
+                  "role_penalty": 0.0
+                },
+                {
+                  "dense_cosine": 0.36799585393654466,
+                  "label": "explain_charge",
+                  "maxsim_coverage": 0.39047491550445557,
+                  "raw_logit": 0.801136590853031,
+                  "relation_signal": 0.37306716712661186,
+                  "role_penalty": 0.0
+                },
+                {
+                  "dense_cosine": 0.33303567689300456,
+                  "label": "duplicate_refund",
+                  "maxsim_coverage": 0.39452049136161804,
+                  "raw_logit": 0.6718204145550225,
+                  "relation_signal": -0.881451708322493,
+                  "role_penalty": 0.0
+                }
+              ],
+              "reason": "v96_calibrated_missing_or_ood"
+            },
+            "relevance": 0.325,
+            "source_type": "ticket",
+            "tokens": 19,
+            "truncated": false
+          }
+        ],
+        "joined": {
+          "abstained": false,
+          "accepted_label": "duplicate_refund",
+          "ambiguous": false,
+          "legacy_gate_applicability": 0.9748647401201581,
+          "ranking": [
+            {
+              "dense_cosine": 0.6008936771980177,
+              "label": "duplicate_refund",
+              "maxsim_coverage": 0.5489550828933716,
+              "raw_logit": 1.524973651730633,
+              "relation_signal": 0.9995656330668174,
+              "role_penalty": 0.0
+            },
+            {
+              "dense_cosine": 0.36409036979721116,
+              "label": "cancel_transfer",
+              "maxsim_coverage": 0.5959673523902893,
+              "raw_logit": 0.8385124697616272,
+              "relation_signal": 0.9994402040393677,
+              "role_penalty": 0.0
+            },
+            {
+              "dense_cosine": 0.37524969882179543,
+              "label": "explain_charge",
+              "maxsim_coverage": 0.35681334137916565,
+              "raw_logit": 0.6559977210560357,
+              "relation_signal": 0.9584912668533777,
+              "role_penalty": 0.0
+            }
+          ],
+          "reason": "v96_multilingual_accepted"
+        },
+        "joined_eval_us": 48690,
+        "joined_tokens": 60,
+        "mean_centered_ranking": [
+          [
+            "duplicate_refund",
+            0.35024620561516917
+          ],
+          [
+            "cancel_transfer",
+            -0.11161165983054648
+          ],
+          [
+            "explain_charge",
+            -0.23863454578462281
+          ]
+        ],
+        "token_budget": 62,
+        "unanimous_legacy_accepted_label": null
+      }
+    },
+    {
+      "id": "choice_refund_rule_triggered",
+      "gold": "duplicate_refund",
+      "result": {
+        "action_authorized": false,
+        "baseline_answer": "duplicate_refund",
+        "baseline_status": "resolved",
+        "baseline_strategy": "semantic_v95_choice",
+        "condition_ranking": [
+          [
+            "cancel_transfer",
+            0.807647153450531
+          ],
+          [
+            "explain_charge",
+            0.42436395071258454
+          ],
+          [
+            "duplicate_refund",
+            0.1803068470266278
+          ]
+        ],
+        "condition_rows": [
+          {
+            "explicit_condition": false,
+            "hypothesis": "The customer only asked for an explanation",
+            "label": "explain_charge",
+            "max_contradiction": 0.2733282748396079,
+            "max_support": 0.6976922255521925,
+            "relations": [
+              {
+                "evidence_id": "ev_transcript",
+                "relation": [
+                  0.6976922255521925,
+                  0.028979499608199556,
+                  0.2733282748396079
+                ],
+                "structural_state": "insufficient"
+              },
+              {
+                "evidence_id": "ev_ledger",
+                "relation": [
+                  0.6841276082173984,
+                  0.16343789098127726,
+                  0.1524345008013243
+                ],
+                "structural_state": "insufficient"
+              }
+            ]
+          },
+          {
+            "explicit_condition": false,
+            "hypothesis": "The ledger shows duplicate settlement for one merchant reference",
+            "label": "duplicate_refund",
+            "max_contradiction": 0.8191557134199274,
+            "max_support": 0.9994625604465552,
+            "relations": [
+              {
+                "evidence_id": "ev_transcript",
+                "relation": [
+                  0.017592223872753127,
+                  0.16325206270731932,
+                  0.8191557134199274
+                ],
+                "structural_state": "insufficient"
+              },
+              {
+                "evidence_id": "ev_ledger",
+                "relation": [
+                  0.9994625604465552,
+                  0.0004723125510913046,
+                  6.512700235345244e-05
+                ],
+                "structural_state": "insufficient"
+              }
+            ]
+          },
+          {
+            "explicit_condition": false,
+            "hypothesis": "The customer asked to cancel a pending transfer",
+            "label": "cancel_transfer",
+            "max_contradiction": 0.18404415057993762,
+            "max_support": 0.9916913040304686,
+            "relations": [
+              {
+                "evidence_id": "ev_transcript",
+                "relation": [
+                  0.9916913040304686,
+                  0.0019184163400434951,
+                  0.006390279629488056
+                ],
+                "structural_state": "insufficient"
+              },
+              {
+                "evidence_id": "ev_ledger",
+                "relation": [
+                  0.5183978774825005,
+                  0.29755797193756184,
+                  0.18404415057993762
+                ],
+                "structural_state": "insufficient"
+              }
+            ]
+          }
+        ],
+        "document_eval_us": 66947,
+        "documents": [
+          {
+            "evidence_id": "ev_policy",
+            "outcome": {
+              "abstained": false,
+              "accepted_label": "duplicate_refund",
+              "ambiguous": false,
+              "legacy_gate_applicability": 0.9952534823508358,
+              "ranking": [
+                {
+                  "dense_cosine": 0.7618743553143439,
+                  "label": "duplicate_refund",
+                  "maxsim_coverage": 0.71498703956604,
+                  "raw_logit": 1.8077874214647787,
+                  "relation_signal": 0.9996353440368287,
+                  "role_penalty": 0.0
+                },
+                {
+                  "dense_cosine": 0.39783944641622637,
+                  "label": "cancel_transfer",
+                  "maxsim_coverage": 0.5189334750175476,
+                  "raw_logit": 0.8380965632722618,
+                  "relation_signal": 0.999077798676495,
+                  "role_penalty": 0.0
+                },
+                {
+                  "dense_cosine": 0.3804709161944123,
+                  "label": "explain_charge",
+                  "maxsim_coverage": 0.3985348045825958,
+                  "raw_logit": 0.6639998482919481,
+                  "relation_signal": 0.6222667696238902,
+                  "role_penalty": 0.0
+                }
+              ],
+              "reason": "v96_multilingual_accepted"
+            },
+            "relevance": 0.65,
+            "source_type": "policy_document",
+            "tokens": 22,
+            "truncated": false
+          },
+          {
+            "evidence_id": "ev_transcript",
+            "outcome": {
+              "abstained": true,
+              "accepted_label": null,
+              "ambiguous": false,
+              "legacy_gate_applicability": 0.6955284266471662,
+              "ranking": [
+                {
+                  "dense_cosine": 0.4149991644239065,
+                  "label": "cancel_transfer",
+                  "maxsim_coverage": 0.584392249584198,
+                  "raw_logit": 1.0632127922744345,
+                  "relation_signal": 0.9853010244009806,
+                  "role_penalty": 0.0
+                },
+                {
+                  "dense_cosine": 0.3499315653453187,
+                  "label": "explain_charge",
+                  "maxsim_coverage": 0.41766685247421265,
+                  "raw_logit": 0.7484164113084449,
+                  "relation_signal": 0.42436395071258454,
+                  "role_penalty": 0.0
+                },
+                {
+                  "dense_cosine": 0.34849265926031486,
+                  "label": "duplicate_refund",
+                  "maxsim_coverage": 0.43553537130355835,
+                  "raw_logit": 0.7395651139649979,
+                  "relation_signal": -0.8015634895471743,
+                  "role_penalty": 0.0
+                }
+              ],
+              "reason": "v96_calibrated_missing_or_ood"
+            },
+            "relevance": 0.325,
+            "source_type": "ticket",
+            "tokens": 19,
+            "truncated": false
+          },
+          {
+            "evidence_id": "ev_ledger",
+            "outcome": {
+              "abstained": false,
+              "accepted_label": "duplicate_refund",
+              "ambiguous": false,
+              "legacy_gate_applicability": 0.975328107849847,
+              "ranking": [
+                {
+                  "dense_cosine": 0.6268358194596872,
+                  "label": "duplicate_refund",
+                  "maxsim_coverage": 0.5860155820846558,
+                  "raw_logit": 1.5783807160947063,
+                  "relation_signal": 0.9993974334442017,
+                  "role_penalty": 0.0
+                },
+                {
+                  "dense_cosine": 0.4213861544063621,
+                  "label": "explain_charge",
+                  "maxsim_coverage": 0.42944106459617615,
+                  "raw_logit": 0.8486599893158139,
+                  "relation_signal": 0.531693107416074,
+                  "role_penalty": 0.0
+                },
+                {
+                  "dense_cosine": 0.3507375103125017,
+                  "label": "cancel_transfer",
+                  "maxsim_coverage": 0.3472301959991455,
+                  "raw_logit": 0.6364927362149537,
+                  "relation_signal": 0.33435372690256293,
+                  "role_penalty": 0.0
+                }
+              ],
+              "reason": "v96_multilingual_accepted"
+            },
+            "relevance": 0.24375000000000002,
+            "source_type": "database",
+            "tokens": 18,
+            "truncated": false
+          }
+        ],
+        "joined": {
+          "abstained": false,
+          "accepted_label": "duplicate_refund",
+          "ambiguous": false,
+          "legacy_gate_applicability": 0.9795032866665178,
+          "ranking": [
+            {
+              "dense_cosine": 0.6076922706750036,
+              "label": "duplicate_refund",
+              "maxsim_coverage": 0.5631416440010071,
+              "raw_logit": 1.543282335696372,
+              "relation_signal": 0.9997317027656764,
+              "role_penalty": 0.0
+            },
+            {
+              "dense_cosine": 0.3550673531816776,
+              "label": "cancel_transfer",
+              "maxsim_coverage": 0.5912010669708252,
+              "raw_logit": 0.8320192748514961,
+              "relation_signal": 0.9996649972572705,
+              "role_penalty": 0.0
+            },
+            {
+              "dense_cosine": 0.36128910256811375,
+              "label": "explain_charge",
+              "maxsim_coverage": 0.3685133159160614,
+              "raw_logit": 0.6360839935149737,
+              "relation_signal": 0.9544528763373598,
+              "role_penalty": 0.0
+            }
+          ],
+          "reason": "v96_multilingual_accepted"
+        },
+        "joined_eval_us": 47409,
+        "joined_tokens": 61,
+        "mean_centered_ranking": [
+          [
+            "duplicate_refund",
+            0.38362090693012324
+          ],
+          [
+            "cancel_transfer",
+            -0.14568947965748777
+          ],
+          [
+            "explain_charge",
+            -0.23793142727263547
+          ]
+        ],
+        "token_budget": 62,
+        "unanimous_legacy_accepted_label": null
+      }
+    },
+    {
+      "id": "choice_refund_cancellation",
+      "gold": "cancel_transfer",
+      "result": {
+        "action_authorized": false,
+        "baseline_answer": "duplicate_refund",
+        "baseline_status": "resolved",
+        "baseline_strategy": "semantic_v95_choice",
+        "condition_ranking": [
+          [
+            "cancel_transfer",
+            0.8338919060401069
+          ],
+          [
+            "duplicate_refund",
+            0.6839659433109433
+          ],
+          [
+            "explain_charge",
+            -0.058059996542593806
+          ]
+        ],
+        "condition_rows": [
+          {
+            "explicit_condition": false,
+            "hypothesis": "The customer only asked for an explanation",
+            "label": "explain_charge",
+            "max_contradiction": 0.3070333632636861,
+            "max_support": 0.24897336672109227,
+            "relations": [
+              {
+                "evidence_id": "ev_ledger",
+                "relation": [
+                  0.24897336672109227,
+                  0.4439932700152216,
+                  0.3070333632636861
+                ],
+                "structural_state": "insufficient"
+              },
+              {
+                "evidence_id": "ev_transcript",
+                "relation": [
+                  4.652682725245829e-05,
+                  0.9573120376871606,
+                  0.04264143548558703
+                ],
+                "structural_state": "insufficient"
+              }
+            ]
+          },
+          {
+            "explicit_condition": false,
+            "hypothesis": "The ledger shows duplicate settlement for one merchant reference",
+            "label": "duplicate_refund",
+            "max_contradiction": 0.3152363799671623,
+            "max_support": 0.9992023232781055,
+            "relations": [
+              {
+                "evidence_id": "ev_ledger",
+                "relation": [
+                  0.9992023232781055,
+                  0.000667208227344612,
+                  0.00013046849454983016
+                ],
+                "structural_state": "insufficient"
+              },
+              {
+                "evidence_id": "ev_transcript",
+                "relation": [
+                  0.002002348473001706,
+                  0.682761271559836,
+                  0.3152363799671623
+                ],
+                "structural_state": "insufficient"
+              }
+            ]
+          },
+          {
+            "explicit_condition": false,
+            "hypothesis": "The customer asked to cancel a pending transfer",
+            "label": "cancel_transfer",
+            "max_contradiction": 0.16077971484111495,
+            "max_support": 0.9946716208812219,
+            "relations": [
+              {
+                "evidence_id": "ev_ledger",
+                "relation": [
+                  0.7209008522271715,
+                  0.1183194329317136,
+                  0.16077971484111495
+                ],
+                "structural_state": "insufficient"
+              },
+              {
+                "evidence_id": "ev_transcript",
+                "relation": [
+                  0.9946716208812219,
+                  0.0020074179753023897,
+                  0.003320961143475701
+                ],
+                "structural_state": "insufficient"
+              }
+            ]
+          }
+        ],
+        "document_eval_us": 125638,
+        "documents": [
+          {
+            "evidence_id": "ev_policy",
+            "outcome": {
+              "abstained": false,
+              "accepted_label": "duplicate_refund",
+              "ambiguous": false,
+              "legacy_gate_applicability": 0.9952534823508358,
+              "ranking": [
+                {
+                  "dense_cosine": 0.7618743553143439,
+                  "label": "duplicate_refund",
+                  "maxsim_coverage": 0.71498703956604,
+                  "raw_logit": 1.8077874214647787,
+                  "relation_signal": 0.9996353440368287,
+                  "role_penalty": 0.0
+                },
+                {
+                  "dense_cosine": 0.39783944641622637,
+                  "label": "cancel_transfer",
+                  "maxsim_coverage": 0.5189334750175476,
+                  "raw_logit": 0.8380965632722618,
+                  "relation_signal": 0.999077798676495,
+                  "role_penalty": 0.0
+                },
+                {
+                  "dense_cosine": 0.3804709161944123,
+                  "label": "explain_charge",
+                  "maxsim_coverage": 0.3985348045825958,
+                  "raw_logit": 0.6639998482919481,
+                  "relation_signal": 0.6222667696238902,
+                  "role_penalty": 0.0
+                }
+              ],
+              "reason": "v96_multilingual_accepted"
+            },
+            "relevance": 0.65,
+            "source_type": "policy_document",
+            "tokens": 22,
+            "truncated": false
+          },
+          {
+            "evidence_id": "ev_ledger",
+            "outcome": {
+              "abstained": false,
+              "accepted_label": "duplicate_refund",
+              "ambiguous": false,
+              "legacy_gate_applicability": 0.9700096609941012,
+              "ranking": [
+                {
+                  "dense_cosine": 0.6162665841996366,
+                  "label": "duplicate_refund",
+                  "maxsim_coverage": 0.5494049787521362,
+                  "raw_logit": 1.5514080909487784,
+                  "relation_signal": 0.9990718547835558,
+                  "role_penalty": 0.0
+                },
+                {
+                  "dense_cosine": 0.43544489709047723,
+                  "label": "explain_charge",
+                  "maxsim_coverage": 0.4041971266269684,
+                  "raw_logit": 0.8311229887337004,
+                  "relation_signal": -0.058059996542593806,
+                  "role_penalty": 0.0
+                },
+                {
+                  "dense_cosine": 0.3896473811951906,
+                  "label": "cancel_transfer",
+                  "maxsim_coverage": 0.44545143842697144,
+                  "raw_logit": 0.7333120897372101,
+                  "relation_signal": 0.5601211373860565,
+                  "role_penalty": 0.0
+                }
+              ],
+              "reason": "v96_multilingual_accepted"
+            },
+            "relevance": 0.325,
+            "source_type": "database",
+            "tokens": 17,
+            "truncated": false
+          },
+          {
+            "evidence_id": "ev_transcript",
+            "outcome": {
+              "abstained": false,
+              "accepted_label": "cancel_transfer",
+              "ambiguous": false,
+              "legacy_gate_applicability": 0.9956423444874908,
+              "ranking": [
+                {
+                  "dense_cosine": 0.705419117041629,
+                  "label": "cancel_transfer",
+                  "maxsim_coverage": 0.7585659027099609,
+                  "raw_logit": 1.7320257070581853,
+                  "relation_signal": 0.9913506597377462,
+                  "role_penalty": 0.0
+                },
+                {
+                  "dense_cosine": 0.39645579726685715,
+                  "label": "duplicate_refund",
+                  "maxsim_coverage": 0.49295517802238464,
+                  "raw_logit": 0.7648707411856727,
+                  "relation_signal": -0.3132340314941606,
+                  "role_penalty": 0.0
+                },
+                {
+                  "dense_cosine": 0.25875113272835737,
+                  "label": "explain_charge",
+                  "maxsim_coverage": 0.2798648774623871,
+                  "raw_logit": 0.443185192022346,
+                  "relation_signal": -0.04259490865833457,
+                  "role_penalty": 0.0
+                }
+              ],
+              "reason": "v96_multilingual_accepted"
+            },
+            "relevance": 0.24375000000000002,
+            "source_type": "ticket",
+            "tokens": 14,
+            "truncated": false
+          }
+        ],
+        "joined": {
+          "abstained": false,
+          "accepted_label": "duplicate_refund",
+          "ambiguous": false,
+          "legacy_gate_applicability": 0.9461267987034528,
+          "ranking": [
+            {
+              "dense_cosine": 0.6451898672805014,
+              "label": "duplicate_refund",
+              "maxsim_coverage": 0.5782431364059448,
+              "raw_logit": 1.5603317954233764,
+              "relation_signal": 0.9997483429863863,
+              "role_penalty": 0.0
+            },
+            {
+              "dense_cosine": 0.4583477451501783,
+              "label": "cancel_transfer",
+              "maxsim_coverage": 0.6655088663101196,
+              "raw_logit": 1.3023842854920675,
+              "relation_signal": 0.9997802831235312,
+              "role_penalty": 0.0
+            },
+            {
+              "dense_cosine": 0.3412859614829654,
+              "label": "explain_charge",
+              "maxsim_coverage": 0.330039381980896,
+              "raw_logit": 0.5707674488778457,
+              "relation_signal": 0.23961030380682272,
+              "role_penalty": 0.0
+            }
+          ],
+          "reason": "v96_multilingual_accepted"
+        },
+        "joined_eval_us": 99419,
+        "joined_tokens": 55,
+        "mean_centered_ranking": [
+          [
+            "duplicate_refund",
+            0.33404334645364525
+          ],
+          [
+            "cancel_transfer",
+            0.060499381943121065
+          ],
+          [
+            "explain_charge",
+            -0.3945427283967664
+          ]
+        ],
+        "token_budget": 62,
+        "unanimous_legacy_accepted_label": null
+      }
+    },
+    {
+      "id": "choice_contract_terms_consistent",
+      "gold": "standard_renewal",
+      "result": {
+        "action_authorized": false,
+        "baseline_answer": "legal_reconciliation",
+        "baseline_status": "resolved",
+        "baseline_strategy": "semantic_v95_choice",
+        "condition_ranking": [
+          [
+            "legal_reconciliation",
+            0.8691159867963956
+          ],
+          [
+            "standard_renewal",
+            -0.9134945770374763
+          ]
+        ],
+        "condition_rows": [
+          {
+            "explicit_condition": false,
+            "hypothesis": "Conflicting renewal clauses across exhibits",
+            "label": "legal_reconciliation",
+            "max_contradiction": 0.07946563902703997,
+            "max_support": 0.9485816258234355,
+            "relations": [
+              {
+                "evidence_id": "ev_addendum",
+                "relation": [
+                  0.8729988162499394,
+                  0.047535544723020476,
+                  0.07946563902703997
+                ],
+                "structural_state": "insufficient"
+              },
+              {
+                "evidence_id": "ev_msa",
+                "relation": [
+                  0.9485816258234355,
+                  0.04887668332312287,
+                  0.002541690853441613
+                ],
+                "structural_state": "insufficient"
+              }
+            ]
+          },
+          {
+            "explicit_condition": false,
+            "hypothesis": "Consistent automatic renewal across every exhibit",
+            "label": "standard_renewal",
+            "max_contradiction": 0.9637293314097147,
+            "max_support": 0.05023475437223842,
+            "relations": [
+              {
+                "evidence_id": "ev_addendum",
+                "relation": [
+                  0.05023475437223842,
+                  0.000695016939152676,
+                  0.9490702286886089
+                ],
+                "structural_state": "insufficient"
+              },
+              {
+                "evidence_id": "ev_msa",
+                "relation": [
+                  0.03559158340144311,
+                  0.0006790851888422491,
+                  0.9637293314097147
+                ],
+                "structural_state": "insufficient"
+              }
+            ]
+          }
+        ],
+        "document_eval_us": 78374,
+        "documents": [
+          {
+            "evidence_id": "ev_policy",
+            "outcome": {
+              "abstained": false,
+              "accepted_label": "legal_reconciliation",
+              "ambiguous": false,
+              "legacy_gate_applicability": 0.9681240380426157,
+              "ranking": [
+                {
+                  "dense_cosine": 0.7611718504463659,
+                  "label": "legal_reconciliation",
+                  "maxsim_coverage": 0.6223477721214294,
+                  "raw_logit": 1.6968725943398333,
+                  "relation_signal": 0.9993236180299603,
+                  "role_penalty": 0.0
+                },
+                {
+                  "dense_cosine": 0.6079352518453357,
+                  "label": "standard_renewal",
+                  "maxsim_coverage": 0.49626681208610535,
+                  "raw_logit": 1.1518205525875187,
+                  "relation_signal": -0.9690770989996278,
+                  "role_penalty": 0.0
+                }
+              ],
+              "reason": "v96_multilingual_accepted"
+            },
+            "relevance": 0.40625,
+            "source_type": "policy_document",
+            "tokens": 21,
+            "truncated": false
+          },
+          {
+            "evidence_id": "ev_addendum",
+            "outcome": {
+              "abstained": true,
+              "accepted_label": null,
+              "ambiguous": false,
+              "legacy_gate_applicability": 0.5982750826200627,
+              "ranking": [
+                {
+                  "dense_cosine": 0.5644917861294199,
+                  "label": "standard_renewal",
+                  "maxsim_coverage": 0.5855913758277893,
+                  "raw_logit": 1.282055982067007,
+                  "relation_signal": -0.8988354743163705,
+                  "role_penalty": 0.0
+                },
+                {
+                  "dense_cosine": 0.5362222514654161,
+                  "label": "legal_reconciliation",
+                  "maxsim_coverage": 0.5736731886863708,
+                  "raw_logit": 1.101371844682597,
+                  "relation_signal": 0.7935331772228994,
+                  "role_penalty": 0.0
+                }
+              ],
+              "reason": "v96_calibrated_missing_or_ood"
+            },
+            "relevance": 0.24375000000000002,
+            "source_type": "contract",
+            "tokens": 18,
+            "truncated": false
+          },
+          {
+            "evidence_id": "ev_msa",
+            "outcome": {
+              "abstained": true,
+              "accepted_label": null,
+              "ambiguous": false,
+              "legacy_gate_applicability": 0.5815820476426232,
+              "ranking": [
+                {
+                  "dense_cosine": 0.6101141274610729,
+                  "label": "standard_renewal",
+                  "maxsim_coverage": 0.5426040887832642,
+                  "raw_logit": 1.3241279628324925,
+                  "relation_signal": -0.9281377480082716,
+                  "role_penalty": 0.0
+                },
+                {
+                  "dense_cosine": 0.5564829390406932,
+                  "label": "legal_reconciliation",
+                  "maxsim_coverage": 0.5067536234855652,
+                  "raw_logit": 1.1332515092522921,
+                  "relation_signal": 0.946039934969994,
+                  "role_penalty": 0.0
+                }
+              ],
+              "reason": "v96_calibrated_missing_or_ood"
+            },
+            "relevance": 0.24375000000000002,
+            "source_type": "contract",
+            "tokens": 21,
+            "truncated": false
+          }
+        ],
+        "joined": {
+          "abstained": false,
+          "accepted_label": "legal_reconciliation",
+          "ambiguous": false,
+          "legacy_gate_applicability": 0.8803256090030837,
+          "ranking": [
+            {
+              "dense_cosine": 0.6555078074289283,
+              "label": "legal_reconciliation",
+              "maxsim_coverage": 0.5290330052375793,
+              "raw_logit": 1.4026521074510556,
+              "relation_signal": 0.9996784213479392,
+              "role_penalty": 0.0
+            },
+            {
+              "dense_cosine": 0.5785106581605937,
+              "label": "standard_renewal",
+              "maxsim_coverage": 0.5465527772903442,
+              "raw_logit": 1.1472581894363258,
+              "relation_signal": -0.9016446734251133,
+              "role_penalty": 0.0
+            }
+          ],
+          "reason": "v96_multilingual_accepted"
+        },
+        "joined_eval_us": 56602,
+        "joined_tokens": 62,
+        "mean_centered_ranking": [
+          [
+            "legal_reconciliation",
+            0.028915241797950724
+          ],
+          [
+            "standard_renewal",
+            -0.028915241797950724
+          ]
+        ],
+        "token_budget": 62,
+        "unanimous_legacy_accepted_label": null
+      }
+    },
+    {
+      "id": "choice_contract_terms_conflict",
+      "gold": "legal_reconciliation",
+      "result": {
+        "action_authorized": false,
+        "baseline_answer": "legal_reconciliation",
+        "baseline_status": "resolved",
+        "baseline_strategy": "semantic_v95_choice",
+        "condition_ranking": [
+          [
+            "legal_reconciliation",
+            0.9006038134566242
+          ],
+          [
+            "standard_renewal",
+            -0.7683331280229314
+          ]
+        ],
+        "condition_rows": [
+          {
+            "explicit_condition": false,
+            "hypothesis": "Conflicting renewal clauses across exhibits",
+            "label": "legal_reconciliation",
+            "max_contradiction": 0.04797781236681135,
+            "max_support": 0.9485816258234355,
+            "relations": [
+              {
+                "evidence_id": "ev_addendum",
+                "relation": [
+                  0.9391279438895423,
+                  0.012894243743646243,
+                  0.04797781236681135
+                ],
+                "structural_state": "insufficient"
+              },
+              {
+                "evidence_id": "ev_msa",
+                "relation": [
+                  0.9485816258234355,
+                  0.04887668332312287,
+                  0.002541690853441613
+                ],
+                "structural_state": "insufficient"
+              }
+            ]
+          },
+          {
+            "explicit_condition": false,
+            "hypothesis": "Consistent automatic renewal across every exhibit",
+            "label": "standard_renewal",
+            "max_contradiction": 0.9637293314097147,
+            "max_support": 0.19539620338678335,
+            "relations": [
+              {
+                "evidence_id": "ev_addendum",
+                "relation": [
+                  0.19539620338678335,
+                  0.0014711548854943245,
+                  0.8031326417277224
+                ],
+                "structural_state": "insufficient"
+              },
+              {
+                "evidence_id": "ev_msa",
+                "relation": [
+                  0.03559158340144311,
+                  0.0006790851888422491,
+                  0.9637293314097147
+                ],
+                "structural_state": "insufficient"
+              }
+            ]
+          }
+        ],
+        "document_eval_us": 51235,
+        "documents": [
+          {
+            "evidence_id": "ev_policy",
+            "outcome": {
+              "abstained": false,
+              "accepted_label": "legal_reconciliation",
+              "ambiguous": false,
+              "legacy_gate_applicability": 0.9681240380426157,
+              "ranking": [
+                {
+                  "dense_cosine": 0.7611718504463659,
+                  "label": "legal_reconciliation",
+                  "maxsim_coverage": 0.6223477721214294,
+                  "raw_logit": 1.6968725943398333,
+                  "relation_signal": 0.9993236180299603,
+                  "role_penalty": 0.0
+                },
+                {
+                  "dense_cosine": 0.6079352518453357,
+                  "label": "standard_renewal",
+                  "maxsim_coverage": 0.49626681208610535,
+                  "raw_logit": 1.1518205525875187,
+                  "relation_signal": -0.9690770989996278,
+                  "role_penalty": 0.0
+                }
+              ],
+              "reason": "v96_multilingual_accepted"
+            },
+            "relevance": 0.40625,
+            "source_type": "policy_document",
+            "tokens": 21,
+            "truncated": false
+          },
+          {
+            "evidence_id": "ev_addendum",
+            "outcome": {
+              "abstained": true,
+              "accepted_label": null,
+              "ambiguous": false,
+              "legacy_gate_applicability": 0.6788650875574231,
+              "ranking": [
+                {
+                  "dense_cosine": 0.5740981674911626,
+                  "label": "standard_renewal",
+                  "maxsim_coverage": 0.6233519911766052,
+                  "raw_logit": 1.3342334490764225,
+                  "relation_signal": -0.607736438340939,
+                  "role_penalty": 0.0
+                },
+                {
+                  "dense_cosine": 0.580834240826419,
+                  "label": "legal_reconciliation",
+                  "maxsim_coverage": 0.6136482357978821,
+                  "raw_logit": 1.1549991042424392,
+                  "relation_signal": 0.891150131522731,
+                  "role_penalty": 0.0
+                }
+              ],
+              "reason": "v96_calibrated_missing_or_ood"
+            },
+            "relevance": 0.24375000000000002,
+            "source_type": "contract",
+            "tokens": 17,
+            "truncated": false
+          },
+          {
+            "evidence_id": "ev_msa",
+            "outcome": {
+              "abstained": true,
+              "accepted_label": null,
+              "ambiguous": false,
+              "legacy_gate_applicability": 0.5815820476426232,
+              "ranking": [
+                {
+                  "dense_cosine": 0.6101141274610729,
+                  "label": "standard_renewal",
+                  "maxsim_coverage": 0.5426040887832642,
+                  "raw_logit": 1.3241279628324925,
+                  "relation_signal": -0.9281377480082716,
+                  "role_penalty": 0.0
+                },
+                {
+                  "dense_cosine": 0.5564829390406932,
+                  "label": "legal_reconciliation",
+                  "maxsim_coverage": 0.5067536234855652,
+                  "raw_logit": 1.1332515092522921,
+                  "relation_signal": 0.946039934969994,
+                  "role_penalty": 0.0
+                }
+              ],
+              "reason": "v96_calibrated_missing_or_ood"
+            },
+            "relevance": 0.24375000000000002,
+            "source_type": "contract",
+            "tokens": 21,
+            "truncated": false
+          }
+        ],
+        "joined": {
+          "abstained": false,
+          "accepted_label": "legal_reconciliation",
+          "ambiguous": false,
+          "legacy_gate_applicability": 0.8947599610089576,
+          "ranking": [
+            {
+              "dense_cosine": 0.6652081948078501,
+              "label": "legal_reconciliation",
+              "maxsim_coverage": 0.5526425242424011,
+              "raw_logit": 1.4268837229562514,
+              "relation_signal": 0.9997137743395387,
+              "role_penalty": 0.0
+            },
+            {
+              "dense_cosine": 0.5883791566685728,
+              "label": "standard_renewal",
+              "maxsim_coverage": 0.5610083341598511,
+              "raw_logit": 1.173478025420729,
+              "relation_signal": -0.8268910561301124,
+              "role_penalty": 0.0
+            }
+          ],
+          "reason": "v96_multilingual_accepted"
+        },
+        "joined_eval_us": 36047,
+        "joined_tokens": 61,
+        "mean_centered_ranking": [
+          [
+            "legal_reconciliation",
+            0.0291568738896885
+          ],
+          [
+            "standard_renewal",
+            -0.0291568738896885
+          ]
+        ],
+        "token_budget": 62,
+        "unanimous_legacy_accepted_label": null
+      }
+    },
+    {
+      "id": "choice_vendor_no_sanctions_match",
+      "gold": "approve_vendor",
+      "result": {
+        "action_authorized": false,
+        "baseline_answer": "manual_security_review",
+        "baseline_status": "resolved",
+        "baseline_strategy": "dynamic_choice_lexical",
+        "condition_ranking": [
+          [
+            "manual_security_review",
+            0.9195500930700442
+          ],
+          [
+            "reject_vendor",
+            0.6570517392673058
+          ],
+          [
+            "approve_vendor",
+            -0.011415624888318333
+          ]
+        ],
+        "condition_rows": [
+          {
+            "explicit_condition": false,
+            "hypothesis": "Confirmed sanctions screening match",
+            "label": "reject_vendor",
+            "max_contradiction": 0.31491591455121526,
+            "max_support": 0.971967653818521,
+            "relations": [
+              {
+                "evidence_id": "ev_screening",
+                "relation": [
+                  0.971967653818521,
+                  0.019744098598576572,
+                  0.008288247582902286
+                ],
+                "structural_state": "insufficient"
+              },
+              {
+                "evidence_id": "ev_attestation",
+                "relation": [
+                  0.0057293055122731,
+                  0.6793547799365117,
+                  0.31491591455121526
+                ],
+                "structural_state": "insufficient"
+              }
+            ]
+          },
+          {
+            "explicit_condition": false,
+            "hypothesis": "Current attestation and executed DPA with no sanctions match",
+            "label": "approve_vendor",
+            "max_contradiction": 0.011422860138354522,
+            "max_support": 7.235250036189521e-06,
+            "relations": [
+              {
+                "evidence_id": "ev_screening",
+                "relation": [
+                  2.1963344897478696e-07,
+                  0.9997304649532697,
+                  0.0002693154132813697
+                ],
+                "structural_state": "insufficient"
+              },
+              {
+                "evidence_id": "ev_attestation",
+                "relation": [
+                  7.235250036189521e-06,
+                  0.9885699046116094,
+                  0.011422860138354522
+                ],
+                "structural_state": "insufficient"
+              }
+            ]
+          },
+          {
+            "explicit_condition": false,
+            "hypothesis": "Missing or expired certification requiring manual review",
+            "label": "manual_security_review",
+            "max_contradiction": 0.008689720686419874,
+            "max_support": 0.928239813756464,
+            "relations": [
+              {
+                "evidence_id": "ev_screening",
+                "relation": [
+                  9.962243725077962e-06,
+                  0.9913003170698549,
+                  0.008689720686419874
+                ],
+                "structural_state": "insufficient"
+              },
+              {
+                "evidence_id": "ev_attestation",
+                "relation": [
+                  0.928239813756464,
+                  0.07040521760367667,
+                  0.0013549686398593999
+                ],
+                "structural_state": "insufficient"
+              }
+            ]
+          }
+        ],
+        "document_eval_us": 116784,
+        "documents": [
+          {
+            "evidence_id": "ev_policy",
+            "outcome": {
+              "abstained": false,
+              "accepted_label": "manual_security_review",
+              "ambiguous": false,
+              "legacy_gate_applicability": 0.957389215574746,
+              "ranking": [
+                {
+                  "dense_cosine": 0.6453324419228345,
+                  "label": "manual_security_review",
+                  "maxsim_coverage": 0.5848386287689209,
+                  "raw_logit": 1.5431865113554766,
+                  "relation_signal": 0.999861896820335,
+                  "role_penalty": 0.0
+                },
+                {
+                  "dense_cosine": 0.4884124082566747,
+                  "label": "reject_vendor",
+                  "maxsim_coverage": 0.5162333846092224,
+                  "raw_logit": 1.033865718977395,
+                  "relation_signal": 0.9362501153459183,
+                  "role_penalty": 0.0
+                },
+                {
+                  "dense_cosine": 0.45094662776226024,
+                  "label": "approve_vendor",
+                  "maxsim_coverage": 0.2638026177883148,
+                  "raw_logit": 0.7639166408835961,
+                  "relation_signal": -0.0004637398904694203,
+                  "role_penalty": 0.0
+                }
+              ],
+              "reason": "v96_multilingual_accepted"
+            },
+            "relevance": 0.65,
+            "source_type": "policy_document",
+            "tokens": 33,
+            "truncated": false
+          },
+          {
+            "evidence_id": "ev_screening",
+            "outcome": {
+              "abstained": false,
+              "accepted_label": "reject_vendor",
+              "ambiguous": false,
+              "legacy_gate_applicability": 0.9405346408972614,
+              "ranking": [
+                {
+                  "dense_cosine": 0.6749757692771062,
+                  "label": "reject_vendor",
+                  "maxsim_coverage": 0.5853688716888428,
+                  "raw_logit": 1.544596282377339,
+                  "relation_signal": 0.9636794062356188,
+                  "role_penalty": 0.0
+                },
+                {
+                  "dense_cosine": 0.5666648955111301,
+                  "label": "approve_vendor",
+                  "maxsim_coverage": 0.3134959638118744,
+                  "raw_logit": 1.1347112705141773,
+                  "relation_signal": -0.0002690957798323949,
+                  "role_penalty": 0.0
+                },
+                {
+                  "dense_cosine": 0.4194046537604693,
+                  "label": "manual_security_review",
+                  "maxsim_coverage": 0.34602290391921997,
+                  "raw_logit": 0.7150801022748325,
+                  "relation_signal": -0.008679758442694795,
+                  "role_penalty": 0.0
+                }
+              ],
+              "reason": "v96_multilingual_accepted"
+            },
+            "relevance": 0.325,
+            "source_type": "api",
+            "tokens": 15,
+            "truncated": false
+          },
+          {
+            "evidence_id": "ev_attestation",
+            "outcome": {
+              "abstained": true,
+              "accepted_label": null,
+              "ambiguous": false,
+              "legacy_gate_applicability": 0.4729447890625208,
+              "ranking": [
+                {
+                  "dense_cosine": 0.4614593000004421,
+                  "label": "manual_security_review",
+                  "maxsim_coverage": 0.4768120348453522,
+                  "raw_logit": 1.0865667429418062,
+                  "relation_signal": 0.9268848451166046,
+                  "role_penalty": 0.0
+                },
+                {
+                  "dense_cosine": 0.44578725109168876,
+                  "label": "reject_vendor",
+                  "maxsim_coverage": 0.4050433039665222,
+                  "raw_logit": 0.8919647337090676,
+                  "relation_signal": -0.3091866090389422,
+                  "role_penalty": 0.0
+                },
+                {
+                  "dense_cosine": 0.3322616426898695,
+                  "label": "approve_vendor",
+                  "maxsim_coverage": 0.15552650392055511,
+                  "raw_logit": 0.6429327488830994,
+                  "relation_signal": -0.011415624888318333,
+                  "role_penalty": 0.0
+                }
+              ],
+              "reason": "v96_calibrated_missing_or_ood"
+            },
+            "relevance": 0.24375000000000002,
+            "source_type": "audit_report",
+            "tokens": 16,
+            "truncated": false
+          },
+          {
+            "evidence_id": "ev_dpa",
+            "outcome": {
+              "abstained": true,
+              "accepted_label": null,
+              "ambiguous": false,
+              "legacy_gate_applicability": 0.736502778310412,
+              "ranking": [
+                {
+                  "dense_cosine": 0.5569809741676307,
+                  "label": "approve_vendor",
+                  "maxsim_coverage": 0.4163828194141388,
+                  "raw_logit": 1.267345842999739,
+                  "relation_signal": 0.0167840728637807,
+                  "role_penalty": 0.0
+                },
+                {
+                  "dense_cosine": 0.42118389740450163,
+                  "label": "manual_security_review",
+                  "maxsim_coverage": 0.3799729645252228,
+                  "raw_logit": 0.8396556905509551,
+                  "relation_signal": -0.00031164441307149956,
+                  "role_penalty": 0.0
+                },
+                {
+                  "dense_cosine": 0.36120097465171147,
+                  "label": "reject_vendor",
+                  "maxsim_coverage": 0.27221378684043884,
+                  "raw_logit": 0.7013118737583889,
+                  "relation_signal": -0.02267536792563687,
+                  "role_penalty": 0.0
+                }
+              ],
+              "reason": "v96_calibrated_missing_or_ood"
+            },
+            "relevance": 0.24375000000000002,
+            "source_type": "policy_document",
+            "tokens": 21,
+            "truncated": false
+          }
+        ],
+        "joined": {
+          "abstained": true,
+          "accepted_label": null,
+          "ambiguous": false,
+          "legacy_gate_applicability": 0.6668545833807288,
+          "ranking": [
+            {
+              "dense_cosine": 0.5475957989822154,
+              "label": "manual_security_review",
+              "maxsim_coverage": 0.5029898285865784,
+              "raw_logit": 1.2689817554815617,
+              "relation_signal": 0.9999362426850622,
+              "role_penalty": 0.0
+            },
+            {
+              "dense_cosine": 0.5462221684217208,
+              "label": "reject_vendor",
+              "maxsim_coverage": 0.5039624571800232,
+              "raw_logit": 1.1694639922282948,
+              "relation_signal": 0.9987421552495717,
+              "role_penalty": 0.0
+            },
+            {
+              "dense_cosine": 0.45448852732407274,
+              "label": "approve_vendor",
+              "maxsim_coverage": 0.2192794382572174,
+              "raw_logit": 0.7859083946141131,
+              "relation_signal": -0.0002350532128630968,
+              "role_penalty": 0.0
+            }
+          ],
+          "reason": "v96_calibrated_missing_or_ood"
+        },
+        "joined_eval_us": 54899,
+        "joined_tokens": 88,
+        "mean_centered_ranking": [
+          [
+            "manual_security_review",
+            0.03236108184527825
+          ],
+          [
+            "reject_vendor",
+            0.02917347227005823
+          ],
+          [
+            "approve_vendor",
+            -0.0615345541153364
+          ]
+        ],
+        "token_budget": 62,
+        "unanimous_legacy_accepted_label": null
+      }
+    },
+    {
+      "id": "choice_vendor_sanctions_match",
+      "gold": "reject_vendor",
+      "result": {
+        "action_authorized": false,
+        "baseline_answer": "reject_vendor",
+        "baseline_status": "resolved",
+        "baseline_strategy": "dynamic_choice_lexical",
+        "condition_ranking": [
+          [
+            "reject_vendor",
+            0.83394183942918
+          ],
+          [
+            "manual_security_review",
+            0.8164690670299813
+          ],
+          [
+            "approve_vendor",
+            -0.011225584378308218
+          ]
+        ],
+        "condition_rows": [
+          {
+            "explicit_condition": false,
+            "hypothesis": "Confirmed sanctions screening match",
+            "label": "reject_vendor",
+            "max_contradiction": 0.15756615360214518,
+            "max_support": 0.9915079930313252,
+            "relations": [
+              {
+                "evidence_id": "ev_screening",
+                "relation": [
+                  0.9915079930313252,
+                  0.0047927685986721156,
+                  0.003699238370002592
+                ],
+                "structural_state": "affirmative"
+              },
+              {
+                "evidence_id": "ev_attestation",
+                "relation": [
+                  0.009390381287324796,
+                  0.83304346511053,
+                  0.15756615360214518
+                ],
+                "structural_state": "insufficient"
+              }
+            ]
+          },
+          {
+            "explicit_condition": false,
+            "hypothesis": "Current attestation and executed DPA with no sanctions match",
+            "label": "approve_vendor",
+            "max_contradiction": 0.011238931134209613,
+            "max_support": 1.3346755901395079e-05,
+            "relations": [
+              {
+                "evidence_id": "ev_screening",
+                "relation": [
+                  1.1511849415776926e-06,
+                  0.9990235324396725,
+                  0.0009753163753857875
+                ],
+                "structural_state": "insufficient"
+              },
+              {
+                "evidence_id": "ev_attestation",
+                "relation": [
+                  1.3346755901395079e-05,
+                  0.9887477221098891,
+                  0.011238931134209613
+                ],
+                "structural_state": "insufficient"
+              }
+            ]
+          },
+          {
+            "explicit_condition": false,
+            "hypothesis": "Missing or expired certification requiring manual review",
+            "label": "manual_security_review",
+            "max_contradiction": 0.06725138525778565,
+            "max_support": 0.883720452287767,
+            "relations": [
+              {
+                "evidence_id": "ev_screening",
+                "relation": [
+                  1.9266132270262975e-05,
+                  0.9327293486099442,
+                  0.06725138525778565
+                ],
+                "structural_state": "insufficient"
+              },
+              {
+                "evidence_id": "ev_attestation",
+                "relation": [
+                  0.883720452287767,
+                  0.10935798399007628,
+                  0.0069215637221567115
+                ],
+                "structural_state": "insufficient"
+              }
+            ]
+          }
+        ],
+        "document_eval_us": 185425,
+        "documents": [
+          {
+            "evidence_id": "ev_policy",
+            "outcome": {
+              "abstained": false,
+              "accepted_label": "manual_security_review",
+              "ambiguous": false,
+              "legacy_gate_applicability": 0.957389215574746,
+              "ranking": [
+                {
+                  "dense_cosine": 0.6453324419228345,
+                  "label": "manual_security_review",
+                  "maxsim_coverage": 0.5848386287689209,
+                  "raw_logit": 1.5431865113554766,
+                  "relation_signal": 0.999861896820335,
+                  "role_penalty": 0.0
+                },
+                {
+                  "dense_cosine": 0.4884124082566747,
+                  "label": "reject_vendor",
+                  "maxsim_coverage": 0.5162333846092224,
+                  "raw_logit": 1.033865718977395,
+                  "relation_signal": 0.9362501153459183,
+                  "role_penalty": 0.0
+                },
+                {
+                  "dense_cosine": 0.45094662776226024,
+                  "label": "approve_vendor",
+                  "maxsim_coverage": 0.2638026177883148,
+                  "raw_logit": 0.7639166408835961,
+                  "relation_signal": -0.0004637398904694203,
+                  "role_penalty": 0.0
+                }
+              ],
+              "reason": "v96_multilingual_accepted"
+            },
+            "relevance": 0.65,
+            "source_type": "policy_document",
+            "tokens": 33,
+            "truncated": false
+          },
+          {
+            "evidence_id": "ev_screening",
+            "outcome": {
+              "abstained": false,
+              "accepted_label": "reject_vendor",
+              "ambiguous": false,
+              "legacy_gate_applicability": 0.9752948192321766,
+              "ranking": [
+                {
+                  "dense_cosine": 0.691194809775809,
+                  "label": "reject_vendor",
+                  "maxsim_coverage": 0.5887503623962402,
+                  "raw_logit": 1.6305176371163337,
+                  "relation_signal": 0.9878087546613226,
+                  "role_penalty": 0.0
+                },
+                {
+                  "dense_cosine": 0.543884831805653,
+                  "label": "approve_vendor",
+                  "maxsim_coverage": 0.35036545991897583,
+                  "raw_logit": 1.0709107809560505,
+                  "relation_signal": -0.0009741651904442098,
+                  "role_penalty": 0.0
+                },
+                {
+                  "dense_cosine": 0.36598624490011866,
+                  "label": "manual_security_review",
+                  "maxsim_coverage": 0.39167022705078125,
+                  "raw_logit": 0.6351890321116925,
+                  "relation_signal": -0.06723211912551538,
+                  "role_penalty": 0.0
+                }
+              ],
+              "reason": "v96_multilingual_accepted"
+            },
+            "relevance": 0.40625,
+            "source_type": "api",
+            "tokens": 15,
+            "truncated": false
+          },
+          {
+            "evidence_id": "ev_attestation",
+            "outcome": {
+              "abstained": true,
+              "accepted_label": null,
+              "ambiguous": false,
+              "legacy_gate_applicability": 0.43748737986112446,
+              "ranking": [
+                {
+                  "dense_cosine": 0.4138733989988766,
+                  "label": "manual_security_review",
+                  "maxsim_coverage": 0.5051478147506714,
+                  "raw_logit": 0.9958468813316457,
+                  "relation_signal": 0.8767988885656103,
+                  "role_penalty": 0.0
+                },
+                {
+                  "dense_cosine": 0.44360375806705094,
+                  "label": "reject_vendor",
+                  "maxsim_coverage": 0.4201485216617584,
+                  "raw_logit": 0.9267880492819794,
+                  "relation_signal": -0.14817577231482038,
+                  "role_penalty": 0.0
+                },
+                {
+                  "dense_cosine": 0.3370516600156772,
+                  "label": "approve_vendor",
+                  "maxsim_coverage": 0.16781558096408844,
+                  "raw_logit": 0.655053129689534,
+                  "relation_signal": -0.011225584378308218,
+                  "role_penalty": 0.0
+                }
+              ],
+              "reason": "v96_calibrated_missing_or_ood"
+            },
+            "relevance": 0.24375000000000002,
+            "source_type": "audit_report",
+            "tokens": 16,
+            "truncated": false
+          },
+          {
+            "evidence_id": "ev_dpa",
+            "outcome": {
+              "abstained": false,
+              "accepted_label": "approve_vendor",
+              "ambiguous": false,
+              "legacy_gate_applicability": 0.901355676367831,
+              "ranking": [
+                {
+                  "dense_cosine": 0.5790138805527373,
+                  "label": "approve_vendor",
+                  "maxsim_coverage": 0.47333210706710815,
+                  "raw_logit": 1.3608335948003225,
+                  "relation_signal": 0.24486789797687944,
+                  "role_penalty": 0.0
+                },
+                {
+                  "dense_cosine": 0.39300253298973575,
+                  "label": "manual_security_review",
+                  "maxsim_coverage": 0.33462029695510864,
+                  "raw_logit": 0.7721907585287886,
+                  "relation_signal": -0.0004236130490211245,
+                  "role_penalty": 0.0
+                },
+                {
+                  "dense_cosine": 0.3577568633267916,
+                  "label": "reject_vendor",
+                  "maxsim_coverage": 0.2452734410762787,
+                  "raw_logit": 0.6926940423094601,
+                  "relation_signal": -0.010618560316465398,
+                  "role_penalty": 0.0
+                }
+              ],
+              "reason": "v96_multilingual_accepted"
+            },
+            "relevance": 0.24375000000000002,
+            "source_type": "policy_document",
+            "tokens": 20,
+            "truncated": false
+          }
+        ],
+        "joined": {
+          "abstained": true,
+          "accepted_label": null,
+          "ambiguous": false,
+          "legacy_gate_applicability": 0.6139359587696073,
+          "ranking": [
+            {
+              "dense_cosine": 0.519738986838953,
+              "label": "manual_security_review",
+              "maxsim_coverage": 0.49419915676116943,
+              "raw_logit": 1.2223530881327869,
+              "relation_signal": 0.9999522073616138,
+              "role_penalty": 0.0
+            },
+            {
+              "dense_cosine": 0.5605484677567523,
+              "label": "reject_vendor",
+              "maxsim_coverage": 0.49344849586486816,
+              "raw_logit": 1.2133072123252229,
+              "relation_signal": 0.9992079009297797,
+              "role_penalty": 0.0
+            },
+            {
+              "dense_cosine": 0.4539047916824249,
+              "label": "approve_vendor",
+              "maxsim_coverage": 0.2355821579694748,
+              "raw_logit": 0.7805702855721152,
+              "relation_signal": -0.000354137934139192,
+              "role_penalty": 0.0
+            }
+          ],
+          "reason": "v96_calibrated_missing_or_ood"
+        },
+        "joined_eval_us": 78979,
+        "joined_tokens": 87,
+        "mean_centered_ranking": [
+          [
+            "reject_vendor",
+            0.06421696380943587
+          ],
+          [
+            "manual_security_review",
+            -0.020146102279955336
+          ],
+          [
+            "approve_vendor",
+            -0.04407086152948039
+          ]
+        ],
+        "token_budget": 62,
+        "unanimous_legacy_accepted_label": null
+      }
+    },
+    {
+      "id": "choice_vendor_expired_certification",
+      "gold": "manual_security_review",
+      "result": {
+        "action_authorized": false,
+        "baseline_answer": "manual_security_review",
+        "baseline_status": "resolved",
+        "baseline_strategy": "semantic_v95_choice",
+        "condition_ranking": [
+          [
+            "manual_security_review",
+            0.9840346989215317
+          ],
+          [
+            "reject_vendor",
+            0.895217064267613
+          ],
+          [
+            "approve_vendor",
+            -0.05362435278056845
+          ]
+        ],
+        "condition_rows": [
+          {
+            "explicit_condition": false,
+            "hypothesis": "Confirmed sanctions screening match",
+            "label": "reject_vendor",
+            "max_contradiction": 0.09107428411143689,
+            "max_support": 0.98629134837905,
+            "relations": [
+              {
+                "evidence_id": "ev_attestation",
+                "relation": [
+                  0.019734347913521785,
+                  0.8891913679750414,
+                  0.09107428411143689
+                ],
+                "structural_state": "insufficient"
+              },
+              {
+                "evidence_id": "ev_screening",
+                "relation": [
+                  0.98629134837905,
+                  0.009592047934887236,
+                  0.004116603686062567
+                ],
+                "structural_state": "insufficient"
+              }
+            ]
+          },
+          {
+            "explicit_condition": false,
+            "hypothesis": "Current attestation and executed DPA with no sanctions match",
+            "label": "approve_vendor",
+            "max_contradiction": 0.053986058587590466,
+            "max_support": 0.0003617058070220186,
+            "relations": [
+              {
+                "evidence_id": "ev_attestation",
+                "relation": [
+                  0.0003617058070220186,
+                  0.9456522356053876,
+                  0.053986058587590466
+                ],
+                "structural_state": "insufficient"
+              },
+              {
+                "evidence_id": "ev_screening",
+                "relation": [
+                  8.914831105400292e-07,
+                  0.9995520782662392,
+                  0.00044703025065030255
+                ],
+                "structural_state": "insufficient"
+              }
+            ]
+          },
+          {
+            "explicit_condition": false,
+            "hypothesis": "Missing or expired certification requiring manual review",
+            "label": "manual_security_review",
+            "max_contradiction": 0.005019981827928974,
+            "max_support": 0.9890546807494607,
+            "relations": [
+              {
+                "evidence_id": "ev_attestation",
+                "relation": [
+                  0.9890546807494607,
+                  0.01052155231077639,
+                  0.0004237669397628452
+                ],
+                "structural_state": "insufficient"
+              },
+              {
+                "evidence_id": "ev_screening",
+                "relation": [
+                  3.787645706549792e-06,
+                  0.9949762305263645,
+                  0.005019981827928974
+                ],
+                "structural_state": "insufficient"
+              }
+            ]
+          }
+        ],
+        "document_eval_us": 262150,
+        "documents": [
+          {
+            "evidence_id": "ev_policy",
+            "outcome": {
+              "abstained": false,
+              "accepted_label": "manual_security_review",
+              "ambiguous": false,
+              "legacy_gate_applicability": 0.957389215574746,
+              "ranking": [
+                {
+                  "dense_cosine": 0.6453324419228345,
+                  "label": "manual_security_review",
+                  "maxsim_coverage": 0.5848386287689209,
+                  "raw_logit": 1.5431865113554766,
+                  "relation_signal": 0.999861896820335,
+                  "role_penalty": 0.0
+                },
+                {
+                  "dense_cosine": 0.4884124082566747,
+                  "label": "reject_vendor",
+                  "maxsim_coverage": 0.5162333846092224,
+                  "raw_logit": 1.033865718977395,
+                  "relation_signal": 0.9362501153459183,
+                  "role_penalty": 0.0
+                },
+                {
+                  "dense_cosine": 0.45094662776226024,
+                  "label": "approve_vendor",
+                  "maxsim_coverage": 0.2638026177883148,
+                  "raw_logit": 0.7639166408835961,
+                  "relation_signal": -0.0004637398904694203,
+                  "role_penalty": 0.0
+                }
+              ],
+              "reason": "v96_multilingual_accepted"
+            },
+            "relevance": 0.65,
+            "source_type": "policy_document",
+            "tokens": 33,
+            "truncated": false
+          },
+          {
+            "evidence_id": "ev_attestation",
+            "outcome": {
+              "abstained": true,
+              "accepted_label": null,
+              "ambiguous": false,
+              "legacy_gate_applicability": 0.8998884544481387,
+              "ranking": [
+                {
+                  "dense_cosine": 0.5712280095451451,
+                  "label": "manual_security_review",
+                  "maxsim_coverage": 0.5898277163505554,
+                  "raw_logit": 1.3552212537992008,
+                  "relation_signal": 0.9886309138096978,
+                  "role_penalty": 0.0
+                },
+                {
+                  "dense_cosine": 0.3968752186933375,
+                  "label": "reject_vendor",
+                  "maxsim_coverage": 0.3834945857524872,
+                  "raw_logit": 0.7547303827521551,
+                  "relation_signal": -0.07133993619791511,
+                  "role_penalty": 0.0
+                },
+                {
+                  "dense_cosine": 0.3745615552517835,
+                  "label": "approve_vendor",
+                  "maxsim_coverage": 0.17288441956043243,
+                  "raw_logit": 0.6938739077436459,
+                  "relation_signal": -0.05362435278056845,
+                  "role_penalty": 0.0
+                }
+              ],
+              "reason": "v96_calibrated_missing_or_ood"
+            },
+            "relevance": 0.40625,
+            "source_type": "audit_report",
+            "tokens": 21,
+            "truncated": false
+          },
+          {
+            "evidence_id": "ev_screening",
+            "outcome": {
+              "abstained": false,
+              "accepted_label": "reject_vendor",
+              "ambiguous": false,
+              "legacy_gate_applicability": 0.9532073945754358,
+              "ranking": [
+                {
+                  "dense_cosine": 0.6758349327423051,
+                  "label": "reject_vendor",
+                  "maxsim_coverage": 0.6075735688209534,
+                  "raw_logit": 1.5749765484810747,
+                  "relation_signal": 0.9821747446929874,
+                  "role_penalty": 0.0
+                },
+                {
+                  "dense_cosine": 0.5768936452169606,
+                  "label": "approve_vendor",
+                  "maxsim_coverage": 0.37371543049812317,
+                  "raw_logit": 1.180020561286125,
+                  "relation_signal": -0.00044613876753976254,
+                  "role_penalty": 0.0
+                },
+                {
+                  "dense_cosine": 0.41272738263951997,
+                  "label": "manual_security_review",
+                  "maxsim_coverage": 0.31040486693382263,
+                  "raw_logit": 0.6887877595130494,
+                  "relation_signal": -0.0050161941822224245,
+                  "role_penalty": 0.0
+                }
+              ],
+              "reason": "v96_multilingual_accepted"
+            },
+            "relevance": 0.325,
+            "source_type": "api",
+            "tokens": 15,
+            "truncated": false
+          },
+          {
+            "evidence_id": "ev_dpa",
+            "outcome": {
+              "abstained": false,
+              "accepted_label": "approve_vendor",
+              "ambiguous": false,
+              "legacy_gate_applicability": 0.8487652262296339,
+              "ranking": [
+                {
+                  "dense_cosine": 0.5697304742218668,
+                  "label": "approve_vendor",
+                  "maxsim_coverage": 0.46006008982658386,
+                  "raw_logit": 1.3351180244935004,
+                  "relation_signal": 0.09937835672832855,
+                  "role_penalty": 0.0
+                },
+                {
+                  "dense_cosine": 0.4167556415330847,
+                  "label": "manual_security_review",
+                  "maxsim_coverage": 0.33212170004844666,
+                  "raw_logit": 0.8065157390566846,
+                  "relation_signal": -0.0008642514215505583,
+                  "role_penalty": 0.0
+                },
+                {
+                  "dense_cosine": 0.366550694180487,
+                  "label": "reject_vendor",
+                  "maxsim_coverage": 0.2750430405139923,
+                  "raw_logit": 0.7139917641811654,
+                  "relation_signal": -0.01573135840716518,
+                  "role_penalty": 0.0
+                }
+              ],
+              "reason": "v96_multilingual_accepted"
+            },
+            "relevance": 0.24375000000000002,
+            "source_type": "policy_document",
+            "tokens": 21,
+            "truncated": false
+          }
+        ],
+        "joined": {
+          "abstained": false,
+          "accepted_label": "manual_security_review",
+          "ambiguous": false,
+          "legacy_gate_applicability": 0.9488602542824611,
+          "ranking": [
+            {
+              "dense_cosine": 0.6415383694772886,
+              "label": "manual_security_review",
+              "maxsim_coverage": 0.5964859127998352,
+              "raw_logit": 1.5184941940975036,
+              "relation_signal": 0.9999385946649884,
+              "role_penalty": 0.0
+            },
+            {
+              "dense_cosine": 0.5070904884698006,
+              "label": "reject_vendor",
+              "maxsim_coverage": 0.4624881148338318,
+              "raw_logit": 1.0469344794088717,
+              "relation_signal": 0.995346296105383,
+              "role_penalty": 0.0
+            },
+            {
+              "dense_cosine": 0.43626527624087885,
+              "label": "approve_vendor",
+              "maxsim_coverage": 0.219304159283638,
+              "raw_logit": 0.736616802140242,
+              "relation_signal": -0.0007584999817784536,
+              "role_penalty": 0.0
+            }
+          ],
+          "reason": "v96_multilingual_accepted"
+        },
+        "joined_eval_us": 151100,
+        "joined_tokens": 93,
+        "mean_centered_ranking": [
+          [
+            "manual_security_review",
+            0.06141074822084708
+          ],
+          [
+            "reject_vendor",
+            -0.017625964112308212
+          ],
+          [
+            "approve_vendor",
+            -0.04378478410853892
+          ]
+        ],
+        "token_budget": 62,
+        "unanimous_legacy_accepted_label": null
+      }
+    },
+    {
+      "id": "choice_pix_habitual_and_recurring",
+      "gold": "liberacao_padrao",
+      "result": {
+        "action_authorized": false,
+        "baseline_answer": null,
+        "baseline_status": "abstained",
+        "baseline_strategy": "dynamic_choice_lexical",
+        "condition_ranking": [
+          [
+            "liberacao_padrao",
+            0.9939179489237492
+          ],
+          [
+            "triagem_fraude",
+            0.3088241307612746
+          ],
+          [
+            "revisao_manual",
+            -0.014577117881847457
+          ]
+        ],
+        "condition_rows": [
+          {
+            "explicit_condition": false,
+            "hypothesis": "Destinatário novo sem indicativo de fraude",
+            "label": "revisao_manual",
+            "max_contradiction": 0.4118463159212822,
+            "max_support": 0.3972691980394347,
+            "relations": [
+              {
+                "evidence_id": "ev_device",
+                "relation": [
+                  0.3972691980394347,
+                  0.4398455677497739,
+                  0.1628852342107914
+                ],
+                "structural_state": "insufficient"
+              },
+              {
+                "evidence_id": "ev_beneficiary",
+                "relation": [
+                  0.00034508847682841124,
+                  0.5878085956018895,
+                  0.4118463159212822
+                ],
+                "structural_state": "insufficient"
+              }
+            ]
+          },
+          {
+            "explicit_condition": false,
+            "hypothesis": "Acesso de dispositivo incompatível com o histórico do cliente",
+            "label": "triagem_fraude",
+            "max_contradiction": 0.4244537096184724,
+            "max_support": 0.733277840379747,
+            "relations": [
+              {
+                "evidence_id": "ev_device",
+                "relation": [
+                  0.733277840379747,
+                  0.08084516472727407,
+                  0.185876994892979
+                ],
+                "structural_state": "insufficient"
+              },
+              {
+                "evidence_id": "ev_beneficiary",
+                "relation": [
+                  0.004388520660372255,
+                  0.5711577697211553,
+                  0.4244537096184724
+                ],
+                "structural_state": "insufficient"
+              }
+            ]
+          },
+          {
+            "explicit_condition": false,
+            "hypothesis": "Dispositivo habitual e beneficiário recorrente",
+            "label": "liberacao_padrao",
+            "max_contradiction": 0.002239075847037319,
+            "max_support": 0.9961570247707865,
+            "relations": [
+              {
+                "evidence_id": "ev_device",
+                "relation": [
+                  0.2684736822028162,
+                  0.7292872419501465,
+                  0.002239075847037319
+                ],
+                "structural_state": "insufficient"
+              },
+              {
+                "evidence_id": "ev_beneficiary",
+                "relation": [
+                  0.9961570247707865,
+                  0.0035418319451657574,
+                  0.0003011432840476678
+                ],
+                "structural_state": "insufficient"
+              }
+            ]
+          }
+        ],
+        "document_eval_us": 87697,
+        "documents": [
+          {
+            "evidence_id": "ev_policy",
+            "outcome": {
+              "abstained": false,
+              "accepted_label": "triagem_fraude",
+              "ambiguous": false,
+              "legacy_gate_applicability": 0.9553211363580406,
+              "ranking": [
+                {
+                  "dense_cosine": 0.7931831360689349,
+                  "label": "triagem_fraude",
+                  "maxsim_coverage": 0.5120106935501099,
+                  "raw_logit": 1.7556502135134093,
+                  "relation_signal": 0.9948681426158483,
+                  "role_penalty": 0.0
+                },
+                {
+                  "dense_cosine": 0.6745627647933449,
+                  "label": "revisao_manual",
+                  "maxsim_coverage": 0.42566773295402527,
+                  "raw_logit": 1.3417179177519127,
+                  "relation_signal": 0.9862663501102403,
+                  "role_penalty": 0.0
+                },
+                {
+                  "dense_cosine": 0.4743550731082801,
+                  "label": "liberacao_padrao",
+                  "maxsim_coverage": 0.2914260923862457,
+                  "raw_logit": 0.7750974412383536,
+                  "relation_signal": 0.00022766848126358694,
+                  "role_penalty": 0.0
+                }
+              ],
+              "reason": "v96_multilingual_accepted"
+            },
+            "relevance": 0.65,
+            "source_type": "policy_document",
+            "tokens": 26,
+            "truncated": false
+          },
+          {
+            "evidence_id": "ev_device",
+            "outcome": {
+              "abstained": false,
+              "accepted_label": "triagem_fraude",
+              "ambiguous": false,
+              "legacy_gate_applicability": 0.8573001308081954,
+              "ranking": [
+                {
+                  "dense_cosine": 0.7577869373924077,
+                  "label": "triagem_fraude",
+                  "maxsim_coverage": 0.34220632910728455,
+                  "raw_logit": 1.516302742506457,
+                  "relation_signal": 0.547400845486768,
+                  "role_penalty": 0.0
+                },
+                {
+                  "dense_cosine": 0.5906868006785032,
+                  "label": "liberacao_padrao",
+                  "maxsim_coverage": 0.4382669925689697,
+                  "raw_logit": 1.2711924805068113,
+                  "relation_signal": 0.2662346063557789,
+                  "role_penalty": 0.0
+                },
+                {
+                  "dense_cosine": 0.6635793837398871,
+                  "label": "revisao_manual",
+                  "maxsim_coverage": 0.4162571430206299,
+                  "raw_logit": 1.1969015592772,
+                  "relation_signal": 0.23438396382864332,
+                  "role_penalty": 0.0
+                }
+              ],
+              "reason": "v96_multilingual_accepted"
+            },
+            "relevance": 0.48750000000000004,
+            "source_type": "api",
+            "tokens": 19,
+            "truncated": false
+          },
+          {
+            "evidence_id": "ev_beneficiary",
+            "outcome": {
+              "abstained": false,
+              "accepted_label": "liberacao_padrao",
+              "ambiguous": false,
+              "legacy_gate_applicability": 0.9743404663235211,
+              "ranking": [
+                {
+                  "dense_cosine": 0.7231144971410518,
+                  "label": "liberacao_padrao",
+                  "maxsim_coverage": 0.6742700338363647,
+                  "raw_logit": 1.6858817219357838,
+                  "relation_signal": 0.9958558814867389,
+                  "role_penalty": 0.0
+                },
+                {
+                  "dense_cosine": 0.6220051593903506,
+                  "label": "revisao_manual",
+                  "maxsim_coverage": 0.4691762328147888,
+                  "raw_logit": 1.1530849244029902,
+                  "relation_signal": -0.4115012274444538,
+                  "role_penalty": 0.0
+                },
+                {
+                  "dense_cosine": 0.6349663588844687,
+                  "label": "triagem_fraude",
+                  "maxsim_coverage": 0.37237411737442017,
+                  "raw_logit": 1.0575424809592888,
+                  "relation_signal": -0.42006518895810013,
+                  "role_penalty": 0.0
+                }
+              ],
+              "reason": "v96_multilingual_accepted"
+            },
+            "relevance": 0.40625,
+            "source_type": "database",
+            "tokens": 13,
+            "truncated": false
+          }
+        ],
+        "joined": {
+          "abstained": true,
+          "accepted_label": null,
+          "ambiguous": false,
+          "legacy_gate_applicability": 0.7363995677041713,
+          "ranking": [
+            {
+              "dense_cosine": 0.7039620584264973,
+              "label": "triagem_fraude",
+              "maxsim_coverage": 0.35980337858200073,
+              "raw_logit": 1.3886531168490313,
+              "relation_signal": 0.987869533350164,
+              "role_penalty": 0.0
+            },
+            {
+              "dense_cosine": 0.5965485653405393,
+              "label": "liberacao_padrao",
+              "maxsim_coverage": 0.4251512289047241,
+              "raw_logit": 1.2978318658593613,
+              "relation_signal": 0.9996642387547675,
+              "role_penalty": 0.0
+            },
+            {
+              "dense_cosine": 0.6445610471399763,
+              "label": "revisao_manual",
+              "maxsim_coverage": 0.45866885781288147,
+              "raw_logit": 1.163224654802732,
+              "relation_signal": 0.9941388880848383,
+              "role_penalty": 0.0
+            }
+          ],
+          "reason": "v96_calibrated_missing_or_ood"
+        },
+        "joined_eval_us": 59204,
+        "joined_tokens": 60,
+        "mean_centered_ranking": [
+          [
+            "triagem_fraude",
+            0.13723498098280662
+          ],
+          [
+            "liberacao_padrao",
+            -0.06187295011659555
+          ],
+          [
+            "revisao_manual",
+            -0.07536203086621078
+          ]
+        ],
+        "token_budget": 62,
+        "unanimous_legacy_accepted_label": null
+      }
+    },
+    {
+      "id": "choice_pix_incompatible_device",
+      "gold": "triagem_fraude",
+      "result": {
+        "action_authorized": false,
+        "baseline_answer": "triagem_fraude",
+        "baseline_status": "resolved",
+        "baseline_strategy": "semantic_v95_choice",
+        "condition_ranking": [
+          [
+            "revisao_manual",
+            0.9284425842738929
+          ],
+          [
+            "triagem_fraude",
+            0.8847809961498637
+          ],
+          [
+            "liberacao_padrao",
+            -0.0022277901467226565
+          ]
+        ],
+        "condition_rows": [
+          {
+            "explicit_condition": false,
+            "hypothesis": "Destinatário novo sem indicativo de fraude",
+            "label": "revisao_manual",
+            "max_contradiction": 0.03132554519783371,
+            "max_support": 0.9597681294717266,
+            "relations": [
+              {
+                "evidence_id": "ev_device",
+                "relation": [
+                  0.349334888473156,
+                  0.6193395663290103,
+                  0.03132554519783371
+                ],
+                "structural_state": "insufficient"
+              },
+              {
+                "evidence_id": "ev_beneficiary",
+                "relation": [
+                  0.9597681294717266,
+                  0.026632057865403996,
+                  0.013599812662869278
+                ],
+                "structural_state": "insufficient"
+              }
+            ]
+          },
+          {
+            "explicit_condition": false,
+            "hypothesis": "Acesso de dispositivo incompatível com o histórico do cliente",
+            "label": "triagem_fraude",
+            "max_contradiction": 0.03720366943770484,
+            "max_support": 0.9219846655875685,
+            "relations": [
+              {
+                "evidence_id": "ev_device",
+                "relation": [
+                  0.9219846655875685,
+                  0.04081166497472652,
+                  0.03720366943770484
+                ],
+                "structural_state": "negative"
+              },
+              {
+                "evidence_id": "ev_beneficiary",
+                "relation": [
+                  0.07355734256888531,
+                  0.9178288564722387,
+                  0.008613800958875989
+                ],
+                "structural_state": "insufficient"
+              }
+            ]
+          },
+          {
+            "explicit_condition": false,
+            "hypothesis": "Dispositivo habitual e beneficiário recorrente",
+            "label": "liberacao_padrao",
+            "max_contradiction": 0.0022435156998807907,
+            "max_support": 1.5725553158134233e-05,
+            "relations": [
+              {
+                "evidence_id": "ev_device",
+                "relation": [
+                  1.2067063383483996e-05,
+                  0.9993325237907086,
+                  0.0006554091459080389
+                ],
+                "structural_state": "insufficient"
+              },
+              {
+                "evidence_id": "ev_beneficiary",
+                "relation": [
+                  1.5725553158134233e-05,
+                  0.997740758746961,
+                  0.0022435156998807907
+                ],
+                "structural_state": "insufficient"
+              }
+            ]
+          }
+        ],
+        "document_eval_us": 90380,
+        "documents": [
+          {
+            "evidence_id": "ev_policy",
+            "outcome": {
+              "abstained": false,
+              "accepted_label": "triagem_fraude",
+              "ambiguous": false,
+              "legacy_gate_applicability": 0.9553211363580406,
+              "ranking": [
+                {
+                  "dense_cosine": 0.7931831360689349,
+                  "label": "triagem_fraude",
+                  "maxsim_coverage": 0.5120106935501099,
+                  "raw_logit": 1.7556502135134093,
+                  "relation_signal": 0.9948681426158483,
+                  "role_penalty": 0.0
+                },
+                {
+                  "dense_cosine": 0.6745627647933449,
+                  "label": "revisao_manual",
+                  "maxsim_coverage": 0.42566773295402527,
+                  "raw_logit": 1.3417179177519127,
+                  "relation_signal": 0.9862663501102403,
+                  "role_penalty": 0.0
+                },
+                {
+                  "dense_cosine": 0.4743550731082801,
+                  "label": "liberacao_padrao",
+                  "maxsim_coverage": 0.2914260923862457,
+                  "raw_logit": 0.7750974412383536,
+                  "relation_signal": 0.00022766848126358694,
+                  "role_penalty": 0.0
+                }
+              ],
+              "reason": "v96_multilingual_accepted"
+            },
+            "relevance": 0.65,
+            "source_type": "policy_document",
+            "tokens": 26,
+            "truncated": false
+          },
+          {
+            "evidence_id": "ev_device",
+            "outcome": {
+              "abstained": false,
+              "accepted_label": "triagem_fraude",
+              "ambiguous": false,
+              "legacy_gate_applicability": 0.9720757222588109,
+              "ranking": [
+                {
+                  "dense_cosine": 0.8266811996439065,
+                  "label": "triagem_fraude",
+                  "maxsim_coverage": 0.5422030091285706,
+                  "raw_logit": 1.8251607355852815,
+                  "relation_signal": 0.8847809961498637,
+                  "role_penalty": 0.0
+                },
+                {
+                  "dense_cosine": 0.68683373129638,
+                  "label": "revisao_manual",
+                  "maxsim_coverage": 0.41191959381103516,
+                  "raw_logit": 1.2122399019882972,
+                  "relation_signal": 0.3180093432753223,
+                  "role_penalty": 0.0
+                },
+                {
+                  "dense_cosine": 0.48407943921581337,
+                  "label": "liberacao_padrao",
+                  "maxsim_coverage": 0.2906137704849243,
+                  "raw_logit": 0.8337775902392353,
+                  "relation_signal": -0.000643342082524555,
+                  "role_penalty": 0.0
+                }
+              ],
+              "reason": "v96_multilingual_accepted"
+            },
+            "relevance": 0.56875,
+            "source_type": "api",
+            "tokens": 21,
+            "truncated": false
+          },
+          {
+            "evidence_id": "ev_beneficiary",
+            "outcome": {
+              "abstained": true,
+              "accepted_label": null,
+              "ambiguous": false,
+              "legacy_gate_applicability": 0.4466730088214382,
+              "ranking": [
+                {
+                  "dense_cosine": 0.6426489489495533,
+                  "label": "revisao_manual",
+                  "maxsim_coverage": 0.328104168176651,
+                  "raw_logit": 1.3049353258485255,
+                  "relation_signal": 0.9461683168088574,
+                  "role_penalty": 0.0
+                },
+                {
+                  "dense_cosine": 0.6382748316231067,
+                  "label": "triagem_fraude",
+                  "maxsim_coverage": 0.29789087176322937,
+                  "raw_logit": 1.210533071138785,
+                  "relation_signal": 0.06494354161000933,
+                  "role_penalty": 0.0
+                },
+                {
+                  "dense_cosine": 0.48629996927964275,
+                  "label": "liberacao_padrao",
+                  "maxsim_coverage": 0.27301526069641113,
+                  "raw_logit": 0.9076703455365301,
+                  "relation_signal": -0.0022277901467226565,
+                  "role_penalty": 0.0
+                }
+              ],
+              "reason": "v96_calibrated_missing_or_ood"
+            },
+            "relevance": 0.24375000000000002,
+            "source_type": "database",
+            "tokens": 16,
+            "truncated": false
+          }
+        ],
+        "joined": {
+          "abstained": false,
+          "accepted_label": "triagem_fraude",
+          "ambiguous": false,
+          "legacy_gate_applicability": 0.8445254616368519,
+          "ranking": [
+            {
+              "dense_cosine": 0.7193940286793906,
+              "label": "triagem_fraude",
+              "maxsim_coverage": 0.4251558780670166,
+              "raw_logit": 1.5297038974459845,
+              "relation_signal": 0.9927208446460486,
+              "role_penalty": 0.0
+            },
+            {
+              "dense_cosine": 0.6609145591062761,
+              "label": "revisao_manual",
+              "maxsim_coverage": 0.45818647742271423,
+              "raw_logit": 1.2655144673796486,
+              "relation_signal": 0.9979722288807461,
+              "role_penalty": 0.0
+            },
+            {
+              "dense_cosine": 0.49663770935712737,
+              "label": "liberacao_padrao",
+              "maxsim_coverage": 0.28087711334228516,
+              "raw_logit": 0.8517923284295034,
+              "relation_signal": 0.0016470035000097768,
+              "role_penalty": 0.0
+            }
+          ],
+          "reason": "v96_multilingual_accepted"
+        },
+        "joined_eval_us": 60232,
+        "joined_tokens": 65,
+        "mean_centered_ranking": [
+          [
+            "triagem_fraude",
+            0.3563610575413441
+          ],
+          [
+            "revisao_manual",
+            0.04554409932509736
+          ],
+          [
+            "liberacao_padrao",
+            -0.4019051568664415
+          ]
+        ],
+        "token_budget": 62,
+        "unanimous_legacy_accepted_label": null
+      }
+    },
+    {
+      "id": "choice_pix_new_beneficiary_only",
+      "gold": "revisao_manual",
+      "result": {
+        "action_authorized": false,
+        "baseline_answer": "triagem_fraude",
+        "baseline_status": "resolved",
+        "baseline_strategy": "dynamic_choice_lexical",
+        "condition_ranking": [
+          [
+            "revisao_manual",
+            0.8132746711237877
+          ],
+          [
+            "triagem_fraude",
+            0.4290622927278388
+          ],
+          [
+            "liberacao_padrao",
+            0.27126039634354626
+          ]
+        ],
+        "condition_rows": [
+          {
+            "explicit_condition": false,
+            "hypothesis": "Destinatário novo sem indicativo de fraude",
+            "label": "revisao_manual",
+            "max_contradiction": 0.0702367131511437,
+            "max_support": 0.8835113842749314,
+            "relations": [
+              {
+                "evidence_id": "ev_device",
+                "relation": [
+                  0.03613574865129962,
+                  0.8936275381975567,
+                  0.0702367131511437
+                ],
+                "structural_state": "insufficient"
+              },
+              {
+                "evidence_id": "ev_beneficiary",
+                "relation": [
+                  0.8835113842749314,
+                  0.07239702530446047,
+                  0.04409159042060832
+                ],
+                "structural_state": "insufficient"
+              }
+            ]
+          },
+          {
+            "explicit_condition": false,
+            "hypothesis": "Acesso de dispositivo incompatível com o histórico do cliente",
+            "label": "triagem_fraude",
+            "max_contradiction": 0.16891224166324822,
+            "max_support": 0.597974534391087,
+            "relations": [
+              {
+                "evidence_id": "ev_device",
+                "relation": [
+                  0.597974534391087,
+                  0.23311322394566472,
+                  0.16891224166324822
+                ],
+                "structural_state": "insufficient"
+              },
+              {
+                "evidence_id": "ev_beneficiary",
+                "relation": [
+                  0.024618195470865932,
+                  0.964176460693782,
+                  0.011205343835352124
+                ],
+                "structural_state": "insufficient"
+              }
+            ]
+          },
+          {
+            "explicit_condition": false,
+            "hypothesis": "Dispositivo habitual e beneficiário recorrente",
+            "label": "liberacao_padrao",
+            "max_contradiction": 0.0011269812642908305,
+            "max_support": 0.2723873776078371,
+            "relations": [
+              {
+                "evidence_id": "ev_device",
+                "relation": [
+                  0.2723873776078371,
+                  0.7267423416991932,
+                  0.0008702806929696945
+                ],
+                "structural_state": "insufficient"
+              },
+              {
+                "evidence_id": "ev_beneficiary",
+                "relation": [
+                  1.063269193402417e-05,
+                  0.9988623860437752,
+                  0.0011269812642908305
+                ],
+                "structural_state": "insufficient"
+              }
+            ]
+          }
+        ],
+        "document_eval_us": 91730,
+        "documents": [
+          {
+            "evidence_id": "ev_policy",
+            "outcome": {
+              "abstained": false,
+              "accepted_label": "triagem_fraude",
+              "ambiguous": false,
+              "legacy_gate_applicability": 0.9553211363580406,
+              "ranking": [
+                {
+                  "dense_cosine": 0.7931831360689349,
+                  "label": "triagem_fraude",
+                  "maxsim_coverage": 0.5120106935501099,
+                  "raw_logit": 1.7556502135134093,
+                  "relation_signal": 0.9948681426158483,
+                  "role_penalty": 0.0
+                },
+                {
+                  "dense_cosine": 0.6745627647933449,
+                  "label": "revisao_manual",
+                  "maxsim_coverage": 0.42566773295402527,
+                  "raw_logit": 1.3417179177519127,
+                  "relation_signal": 0.9862663501102403,
+                  "role_penalty": 0.0
+                },
+                {
+                  "dense_cosine": 0.4743550731082801,
+                  "label": "liberacao_padrao",
+                  "maxsim_coverage": 0.2914260923862457,
+                  "raw_logit": 0.7750974412383536,
+                  "relation_signal": 0.00022766848126358694,
+                  "role_penalty": 0.0
+                }
+              ],
+              "reason": "v96_multilingual_accepted"
+            },
+            "relevance": 0.65,
+            "source_type": "policy_document",
+            "tokens": 26,
+            "truncated": false
+          },
+          {
+            "evidence_id": "ev_device",
+            "outcome": {
+              "abstained": true,
+              "accepted_label": null,
+              "ambiguous": false,
+              "legacy_gate_applicability": 0.7885006472539512,
+              "ranking": [
+                {
+                  "dense_cosine": 0.7431655053066172,
+                  "label": "triagem_fraude",
+                  "maxsim_coverage": 0.3364385962486267,
+                  "raw_logit": 1.4549611166831102,
+                  "relation_signal": 0.4290622927278388,
+                  "role_penalty": 0.0
+                },
+                {
+                  "dense_cosine": 0.5661548384196866,
+                  "label": "liberacao_padrao",
+                  "maxsim_coverage": 0.4262610375881195,
+                  "raw_logit": 1.248093669313478,
+                  "relation_signal": 0.2715170969148674,
+                  "role_penalty": 0.0
+                },
+                {
+                  "dense_cosine": 0.6250006537138092,
+                  "label": "revisao_manual",
+                  "maxsim_coverage": 0.37920239567756653,
+                  "raw_logit": 1.1082024582866854,
+                  "relation_signal": -0.03410096449984408,
+                  "role_penalty": 0.0
+                }
+              ],
+              "reason": "v96_calibrated_missing_or_ood"
+            },
+            "relevance": 0.48750000000000004,
+            "source_type": "api",
+            "tokens": 20,
+            "truncated": false
+          },
+          {
+            "evidence_id": "ev_beneficiary",
+            "outcome": {
+              "abstained": true,
+              "accepted_label": null,
+              "ambiguous": false,
+              "legacy_gate_applicability": 0.41559935453289054,
+              "ranking": [
+                {
+                  "dense_cosine": 0.600346793844628,
+                  "label": "revisao_manual",
+                  "maxsim_coverage": 0.3334130644798279,
+                  "raw_logit": 1.246704555889695,
+                  "relation_signal": 0.8394197938543231,
+                  "role_penalty": 0.0
+                },
+                {
+                  "dense_cosine": 0.6255864070665562,
+                  "label": "triagem_fraude",
+                  "maxsim_coverage": 0.31501317024230957,
+                  "raw_logit": 1.1869481760303093,
+                  "relation_signal": 0.013412851635513808,
+                  "role_penalty": 0.0
+                },
+                {
+                  "dense_cosine": 0.48777018150585494,
+                  "label": "liberacao_padrao",
+                  "maxsim_coverage": 0.2829444408416748,
+                  "raw_logit": 0.9010335567407584,
+                  "relation_signal": -0.0011163485723568063,
+                  "role_penalty": 0.0
+                }
+              ],
+              "reason": "v96_calibrated_missing_or_ood"
+            },
+            "relevance": 0.24375000000000002,
+            "source_type": "database",
+            "tokens": 15,
+            "truncated": false
+          }
+        ],
+        "joined": {
+          "abstained": true,
+          "accepted_label": null,
+          "ambiguous": false,
+          "legacy_gate_applicability": 0.7152501937572149,
+          "ranking": [
+            {
+              "dense_cosine": 0.6902233565384241,
+              "label": "triagem_fraude",
+              "maxsim_coverage": 0.35004448890686035,
+              "raw_logit": 1.4071818200222594,
+              "relation_signal": 0.9785332198401931,
+              "role_penalty": 0.0
+            },
+            {
+              "dense_cosine": 0.6252474394803205,
+              "label": "revisao_manual",
+              "maxsim_coverage": 0.44922617077827454,
+              "raw_logit": 1.202414367959037,
+              "relation_signal": 0.9958187003809501,
+              "role_penalty": 0.0
+            },
+            {
+              "dense_cosine": 0.5198472019806492,
+              "label": "liberacao_padrao",
+              "maxsim_coverage": 0.3276030719280243,
+              "raw_logit": 0.9401874486862465,
+              "relation_signal": 0.06339935834442567,
+              "role_penalty": 0.0
+            }
+          ],
+          "reason": "v96_calibrated_missing_or_ood"
+        },
+        "joined_eval_us": 58146,
+        "joined_tokens": 63,
+        "mean_centered_ranking": [
+          [
+            "triagem_fraude",
+            0.24158549035919719
+          ],
+          [
+            "revisao_manual",
+            0.007940632259685257
+          ],
+          [
+            "liberacao_padrao",
+            -0.24952612261888243
+          ]
+        ],
+        "token_budget": 62,
+        "unanimous_legacy_accepted_label": null
+      }
+    }
+  ]
+}

@@ -78,6 +78,7 @@ impl ConflictKind {
 pub enum EvidenceSourceTag {
     Authoritative,
     Correction,
+    Interrogative,
     ReportedClaim,
     ConditionalHypothetical,
     Hedged,
@@ -573,8 +574,13 @@ fn split_discourse_clauses(text: &str) -> Vec<(String, Option<String>)> {
         if s.is_empty() {
             continue;
         }
+        if let Some((left, right)) = crate::noul_evidence::binary_assertion_then_question(s) {
+            raw_pieces.push((left.to_string(), None));
+            raw_pieces.push((right.to_string(), None));
+            continue;
+        }
         // Do not turn a coordinated question into independent assertions.
-        if s.ends_with('?') {
+        if s.ends_with('?') || crate::noul_evidence::has_reported_question(&fold_ascii_lower(s)) {
             raw_pieces.push((s.to_string(), None));
             continue;
         }
@@ -1062,7 +1068,11 @@ fn split_clauses_for_window(
             || HEDGED_MARKERS
                 .iter()
                 .any(|m| contains_word_prefix_marker(&folded, m));
-        let is_reported = !is_conditional && !is_hedged && has_reporting_attribution_frame(&folded);
+        let is_reported_question = crate::noul_evidence::has_reported_question(&folded);
+        let is_reported = !is_conditional
+            && !is_hedged
+            && !is_reported_question
+            && has_reporting_attribution_frame(&folded);
         let is_correction = !is_hedged
             && !is_conditional
             && CORRECTION_MARKERS
@@ -1097,6 +1107,8 @@ fn split_clauses_for_window(
             EvidenceSourceTag::ConditionalHypothetical
         } else if is_hedged {
             EvidenceSourceTag::Hedged
+        } else if is_reported_question {
+            EvidenceSourceTag::Interrogative
         } else if is_reported {
             EvidenceSourceTag::ReportedClaim
         } else if is_correction {
@@ -2261,6 +2273,85 @@ fn evaluate_noul_with_role_scope(
                         });
                     }
                 }
+                if !independent {
+                    if let Some((entailed, _)) =
+                        crate::noul_evidence::atomic_certificate_status_relation(
+                            raw_state,
+                            proposition,
+                        )
+                    {
+                        return Some((
+                            if entailed {
+                                [1.0, 0.0, 0.0]
+                            } else {
+                                [0.0, 1.0, 0.0]
+                            },
+                            false,
+                            "atomic_certificate_status_relation",
+                        ));
+                    }
+                    if let Some((entailed, _)) =
+                        crate::noul_evidence::atomic_device_origin_relation(raw_state, proposition)
+                    {
+                        return Some((
+                            if entailed {
+                                [1.0, 0.0, 0.0]
+                            } else {
+                                [0.0, 1.0, 0.0]
+                            },
+                            false,
+                            "atomic_device_origin_relation",
+                        ));
+                    }
+                    if let Some((entailed, _)) =
+                        crate::noul_evidence::atomic_beneficiary_recurrence_relation(
+                            raw_state,
+                            proposition,
+                        )
+                    {
+                        return Some((
+                            if entailed {
+                                [1.0, 0.0, 0.0]
+                            } else {
+                                [0.0, 1.0, 0.0]
+                            },
+                            false,
+                            "atomic_beneficiary_recurrence_relation",
+                        ));
+                    }
+                    if let Some((entailed, _)) =
+                        crate::noul_evidence::atomic_duplicate_settlement_relation(
+                            raw_state,
+                            proposition,
+                        )
+                    {
+                        return Some((
+                            if entailed {
+                                [1.0, 0.0, 0.0]
+                            } else {
+                                [0.0, 1.0, 0.0]
+                            },
+                            false,
+                            "atomic_duplicate_settlement_relation",
+                        ));
+                    }
+                    if let Some((entailed, _)) =
+                        crate::noul_evidence::atomic_renewal_termination_relation(
+                            raw_state,
+                            proposition,
+                        )
+                    {
+                        return Some((
+                            if entailed {
+                                [1.0, 0.0, 0.0]
+                            } else {
+                                [0.0, 1.0, 0.0]
+                            },
+                            false,
+                            "atomic_renewal_termination_relation",
+                        ));
+                    }
+                }
                 if !independent && exact_reporting_act(raw_state, proposition) {
                     return Some(([1.0, 0.0, 0.0], false, "exact_reporting_act_identity"));
                 }
@@ -2489,6 +2580,12 @@ fn evaluate_noul_with_role_scope(
                 .is_some_and(|window| !crate::noul_evidence::state_time_matches(text, window))
         })
         .collect();
+    let action_scope_blocked: Vec<bool> = inference_texts
+        .iter()
+        .map(|text| {
+            open_world && crate::noul_evidence::portuguese_action_scope_unverified(text, &prop_decl)
+        })
+        .collect();
 
     // Also compute multi-clause in-premise bound check (ceiling vs actual across separate clauses)
     let joined_active = clauses
@@ -2498,6 +2595,7 @@ fn evaluate_noul_with_role_scope(
             !c.superseded
                 && !time_blocked[*idx]
                 && !unresolved_pronouns[*idx]
+                && !action_scope_blocked[*idx]
                 && !reverse_contexts[*idx]
                 && !matches!(
                     c.source,
@@ -2605,6 +2703,7 @@ fn evaluate_noul_with_role_scope(
         };
         if time_blocked[idx]
             || unresolved_pronouns[idx]
+            || action_scope_blocked[idx]
             // Complete binary assertions about other subjects/properties do
             // not vote, even if their state words or polarity overlap.
             || (open_world
@@ -2741,7 +2840,9 @@ fn evaluate_noul_with_role_scope(
 
         if matches!(
             cl.source,
-            EvidenceSourceTag::ConditionalHypothetical | EvidenceSourceTag::Hedged
+            EvidenceSourceTag::ConditionalHypothetical
+                | EvidenceSourceTag::Hedged
+                | EvidenceSourceTag::Interrogative
         ) {
             pn = pn.max(0.78);
             pe *= 0.30;
@@ -4404,6 +4505,31 @@ mod tests {
     }
 
     #[test]
+    fn portuguese_unverified_action_scope_cannot_vote_in_open_world() {
+        let claim = "O mecânico removeu a peça";
+        for state in [
+            "Um mecânico removeu a peça.",
+            "O mecânico removeu uma peça.",
+            "Os mecânicos removeu a peça.",
+            "Um mecânico não removeu a peça.",
+        ] {
+            let result = evaluate_noul_open_world_scoped(state, claim, None, None, None);
+            assert_eq!(
+                result.state,
+                NoulDecisionState::Unknown,
+                "{state}: {result:?}"
+            );
+            assert!(result
+                .evidence_items
+                .iter()
+                .all(|item| item.entail_score == 0.0 && item.contradict_score == 0.0));
+            let result =
+                evaluate_noul_open_world_records_scoped(&[state, claim], claim, None, None, None);
+            assert_eq!(result.state, NoulDecisionState::True, "{state}: {result:?}");
+        }
+    }
+
+    #[test]
     fn irregular_past_denial_requires_identical_actor_and_object() {
         use crate::noul_evidence::{analyze, atomic_irregular_past_denial};
         for (state, claim) in [
@@ -4743,10 +4869,30 @@ mod tests {
             ("Is the card locked?", "The card is locked"),
             ("Is the card not locked?", "The card is locked"),
             ("O cartão está bloqueado?", "O cartão está bloqueado"),
+            (
+                "The auditor asked whether two settled authorizations appear for merchant reference M-1.",
+                "Two settled authorizations appear for merchant reference M-1",
+            ),
+            (
+                "O auditor perguntou se duas autorizações foram liquidadas.",
+                "Duas autorizações foram liquidadas",
+            ),
             ("Is the order total $180?", "Order exceeds $150"),
             (
                 "Is the card locked but is the account active?",
                 "The card is locked",
+            ),
+            (
+                "The technician asks whether the pump is operational and the valve is closed.",
+                "The valve is closed",
+            ),
+            (
+                "A engenheira perguntou ao operador se a bomba está ligada e a válvula está fechada.",
+                "A válvula está fechada",
+            ),
+            (
+                "The operator asked them if the tank contains 180 liters.",
+                "The tank contains 180 liters",
             ),
         ] {
             let clauses = split_clauses(state);
@@ -4781,6 +4927,230 @@ mod tests {
         assert!(ent && !con);
         let (ent2, con2) = compare_quantities("The package weighs 2 kg", "Weight is under 1500 g");
         assert!(!ent2 && con2);
+    }
+
+    #[test]
+    fn independent_binary_assertion_survives_following_indirect_question() {
+        for (state, claim, expected) in [
+            (
+                "The terminal is active, and the operator asked whether the terminal is inactive.",
+                "The terminal is active",
+                NoulDecisionState::True,
+            ),
+            (
+                "A licença está inválida, mas a fiscal perguntou se a licença está válida.",
+                "A licença está válida",
+                NoulDecisionState::False,
+            ),
+            (
+                "The terminal is active, and the operator asked whether the card is locked.",
+                "The card is locked",
+                NoulDecisionState::Unknown,
+            ),
+        ] {
+            let clauses = split_clauses(state);
+            assert_eq!(clauses.len(), 2, "{clauses:?}");
+            assert!(
+                clauses[0].is_factual && !clauses[1].is_factual,
+                "{clauses:?}"
+            );
+            let result = evaluate_noul_v93(
+                state,
+                claim,
+                None,
+                Some(&NoulCalibrationProfile::conservative()),
+            );
+            assert_eq!(result.state, expected, "{state}: {result:?}");
+        }
+    }
+
+    #[test]
+    fn open_world_noul_uses_bounded_certificate_and_device_relations() {
+        let expired = evaluate_noul_open_world_scoped(
+            "Vendor B1 SOC 2 Type II certification expired and is no longer active.",
+            "Vendor B1 holds active SOC 2 Type II certification",
+            None,
+            None,
+            None,
+        );
+        assert_eq!(expired.state, NoulDecisionState::False, "{expired:?}");
+        assert_eq!(expired.reason, "atomic_certificate_status_relation");
+        assert!(!expired.used_neural_encoder);
+
+        let active = evaluate_noul_open_world_scoped(
+            "Vendor B2 holds active SOC 2 Type II certification.",
+            "Vendor B2 holds active SOC 2 Type II certification",
+            None,
+            None,
+            None,
+        );
+        assert_eq!(active.state, NoulDecisionState::True, "{active:?}");
+        assert_eq!(active.reason, "atomic_certificate_status_relation");
+
+        let incompatible = evaluate_noul_open_world_scoped(
+            "O acesso foi realizado de um dispositivo nunca visto e incompatível com o histórico de Cliente 000.",
+            "O acesso de Cliente 000 ocorreu de um dispositivo incompatível com o histórico",
+            None,
+            None,
+            None,
+        );
+        assert_eq!(
+            incompatible.state,
+            NoulDecisionState::True,
+            "{incompatible:?}"
+        );
+        assert_eq!(incompatible.reason, "atomic_device_origin_relation");
+
+        let habitual = evaluate_noul_open_world_scoped(
+            "O acesso foi realizado do dispositivo habitual de Cliente 001, já registrado anteriormente.",
+            "O acesso de Cliente 001 ocorreu de um dispositivo incompatível com o histórico",
+            None,
+            None,
+            None,
+        );
+        assert_eq!(habitual.state, NoulDecisionState::False, "{habitual:?}");
+        assert_eq!(habitual.reason, "atomic_device_origin_relation");
+
+        assert_eq!(
+            crate::noul_evidence::atomic_certificate_status_relation(
+                "Vendor B3 SOC 2 Type II certification expired and is no longer active.",
+                "Vendor B4 holds active SOC 2 Type II certification",
+            ),
+            None
+        );
+        assert_eq!(
+            crate::noul_evidence::atomic_certificate_status_relation(
+                "Vendor B3 SOC 2 Type II certification expired and is no longer active.",
+                "Vendor B3 holds active ISO 27001 certification",
+            ),
+            None
+        );
+        assert_eq!(
+            crate::noul_evidence::atomic_certificate_status_relation(
+                "If Vendor B3 SOC 2 Type II certification expires, it is no longer active.",
+                "Vendor B3 holds active SOC 2 Type II certification",
+            ),
+            None
+        );
+        assert_eq!(
+            crate::noul_evidence::atomic_device_origin_relation(
+                "O acesso foi realizado de um dispositivo nunca visto e incompatível com o histórico de Cliente 000.",
+                "O acesso de Cliente 001 ocorreu de um dispositivo incompatível com o histórico",
+            ),
+            None
+        );
+    }
+
+    #[test]
+    fn open_world_noul_resolves_exact_pix_history_and_settlement_counts() {
+        let beneficiary = evaluate_noul_open_world_scoped(
+            "O destinatário da transferência nunca havia recebido valores de Cliente 000.",
+            "O destinatário é um beneficiário recorrente de Cliente 000",
+            None,
+            None,
+            None,
+        );
+        assert_eq!(
+            beneficiary.state,
+            NoulDecisionState::False,
+            "{beneficiary:?}"
+        );
+        assert_eq!(beneficiary.reason, "atomic_beneficiary_recurrence_relation");
+
+        let single = evaluate_noul_open_world_scoped(
+            "A single settled authorization for USD 157 appears under merchant reference M-1.",
+            "Two settled authorizations appear for merchant reference M-1",
+            None,
+            None,
+            None,
+        );
+        assert_eq!(single.state, NoulDecisionState::False, "{single:?}");
+        assert_eq!(single.reason, "atomic_duplicate_settlement_relation");
+
+        let two = evaluate_noul_open_world_scoped(
+            "Two settled authorizations for USD 120 appear under merchant reference M-1.",
+            "Two settled authorizations appear for merchant reference M-1",
+            None,
+            None,
+            None,
+        );
+        assert_eq!(two.state, NoulDecisionState::True, "{two:?}");
+        assert_eq!(two.reason, "atomic_duplicate_settlement_relation");
+
+        for (record, claim) in [
+            (
+                "O destinatário da transferência nunca havia recebido valores de Cliente 000.",
+                "O destinatário é um beneficiário recorrente de Cliente 001",
+            ),
+            (
+                "A single settled authorization for USD 157 appears under merchant reference M-1.",
+                "Two settled authorizations appear for merchant reference M-2",
+            ),
+        ] {
+            assert_eq!(
+                crate::noul_evidence::atomic_beneficiary_recurrence_relation(record, claim),
+                None
+            );
+            assert_eq!(
+                crate::noul_evidence::atomic_duplicate_settlement_relation(record, claim),
+                None
+            );
+        }
+
+        let mixed = evaluate_noul_open_world_records_scoped(
+            &[
+                "A single settled authorization for USD 157 appears under merchant reference M-1.",
+                "Two settled authorizations for USD 120 appear under merchant reference M-1.",
+            ],
+            "Two settled authorizations appear for merchant reference M-1",
+            None,
+            None,
+            None,
+        );
+        assert_eq!(
+            mixed.state,
+            NoulDecisionState::ConflictingEvidence,
+            "independent contradictory records must remain conflicting: {mixed:?}"
+        );
+    }
+
+    #[test]
+    fn open_world_noul_resolves_addendum_termination_without_cross_document_trust() {
+        let terminated = evaluate_noul_open_world_scoped(
+            "The regional addendum terminates automatic renewal and requires a new signed order form.",
+            "The regional addendum terminates automatic renewal",
+            None,
+            None,
+            None,
+        );
+        assert_eq!(terminated.state, NoulDecisionState::True, "{terminated:?}");
+        assert_eq!(terminated.reason, "atomic_renewal_termination_relation");
+
+        let confirmed = evaluate_noul_open_world_scoped(
+            "The regional addendum confirms automatic renewal for twelve months with 30 days notice.",
+            "The regional addendum terminates automatic renewal",
+            None,
+            None,
+            None,
+        );
+        assert_eq!(confirmed.state, NoulDecisionState::False, "{confirmed:?}");
+        assert_eq!(confirmed.reason, "atomic_renewal_termination_relation");
+
+        let mixed = evaluate_noul_open_world_records_scoped(
+            &[
+                "The regional addendum terminates automatic renewal and requires a new signed order form.",
+                "The regional addendum confirms automatic renewal for twelve months with 30 days notice.",
+            ],
+            "The regional addendum terminates automatic renewal",
+            None,
+            None,
+            None,
+        );
+        assert_eq!(
+            mixed.state,
+            NoulDecisionState::ConflictingEvidence,
+            "{mixed:?}"
+        );
     }
 
     #[test]

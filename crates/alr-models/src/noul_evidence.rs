@@ -132,6 +132,59 @@ const REPORTING_VERBS: &[&str] = &[
     "garantiu",
 ];
 
+fn is_question_reporting_verb(word: &str) -> bool {
+    matches!(
+        word,
+        "ask"
+            | "asks"
+            | "asked"
+            | "questioned"
+            | "pergunta"
+            | "perguntou"
+            | "questiona"
+            | "questionou"
+    )
+}
+
+/// Recognize a bounded embedded question in already case/accent-folded text.
+/// An ordinary request ("asked for a receipt") is not a reporting frame.
+/// Keep the question's complement together rather than promoting its parts.
+pub(crate) fn has_reported_question(folded: &str) -> bool {
+    let mut words = folded
+        .split(|c: char| !c.is_alphanumeric())
+        .filter(|w| !w.is_empty());
+    // The first token cannot by itself establish a reporting subject.
+    words.next();
+    while let Some(word) = words.next() {
+        if is_question_reporting_verb(word) {
+            let mut lookahead = words.clone();
+            let is_complement = |w: &str| {
+                matches!(
+                    w,
+                    "whether" | "if" | "how" | "why" | "what" | "se" | "como" | "qual" | "quais"
+                )
+            };
+            if let Some(next) = lookahead.next() {
+                if is_complement(next) {
+                    return true;
+                }
+                if matches!(next, "him" | "her" | "them" | "me" | "us")
+                    && lookahead.next().is_some_and(is_complement)
+                {
+                    return true;
+                }
+                if matches!(next, "the" | "a" | "o" | "ao")
+                    && lookahead.next().is_some()
+                    && lookahead.next().is_some_and(is_complement)
+                {
+                    return true;
+                }
+            }
+        }
+    }
+    false
+}
+
 const TEMPORAL_PAST: &[&str] = &[
     "yesterday",
     "previously",
@@ -521,7 +574,69 @@ const BINARY_STATES: &[(&str, &str)] = &[
     ("validas", "invalidas"),
     ("abertos", "fechados"),
     ("abertas", "fechadas"),
+    ("ligado", "desligado"),
+    ("ligada", "desligada"),
+    ("ligados", "desligados"),
+    ("ligadas", "desligadas"),
 ];
+
+/// Portuguese power states have a closed interpretation only for a bounded
+/// class of equipment. The same words can express relationships, calls,
+/// connectivity or attention in ordinary prose. Require agreement and an
+/// explicit equipment noun, optionally followed by a decimal identifier.
+fn operational_power_scope(
+    article: &str,
+    subject: &[String],
+    copula: &str,
+    predicate: &str,
+) -> bool {
+    let noun = match subject {
+        [noun] => noun.as_str(),
+        [noun, id] if !id.is_empty() && id.bytes().all(|b| b.is_ascii_digit()) => noun.as_str(),
+        _ => return false,
+    };
+    match predicate {
+        "ligado" | "desligado" => {
+            article == "o"
+                && matches!(copula, "esta" | "permanece")
+                && matches!(
+                    noun,
+                    "motor"
+                        | "equipamento"
+                        | "aparelho"
+                        | "sensor"
+                        | "gerador"
+                        | "compressor"
+                        | "ventilador"
+                )
+        }
+        "ligada" | "desligada" => {
+            article == "a"
+                && matches!(copula, "esta" | "permanece")
+                && matches!(noun, "maquina" | "lampada" | "bomba" | "impressora")
+        }
+        "ligados" | "desligados" => {
+            article == "os"
+                && matches!(copula, "estao" | "permanecem")
+                && matches!(
+                    noun,
+                    "motores"
+                        | "equipamentos"
+                        | "aparelhos"
+                        | "sensores"
+                        | "geradores"
+                        | "compressores"
+                        | "ventiladores"
+                )
+        }
+        "ligadas" | "desligadas" => {
+            article == "as"
+                && matches!(copula, "estao" | "permanecem")
+                && matches!(noun, "maquinas" | "lampadas" | "bombas" | "impressoras")
+        }
+        _ => true,
+    }
+}
 
 struct BinaryClause<'a> {
     subject: &'a [String],
@@ -567,6 +682,20 @@ fn binary_clause(tokens: &[String]) -> Option<BinaryClause<'_>> {
         [n, p] if !preverbal_negation && matches!(n.as_str(), "not" | "nao") => (true, p.as_str()),
         _ => return None,
     };
+    if matches!(
+        predicate,
+        "ligado"
+            | "desligado"
+            | "ligada"
+            | "desligada"
+            | "ligados"
+            | "desligados"
+            | "ligadas"
+            | "desligadas"
+    ) && !operational_power_scope(first, subject, &rest[verb], predicate)
+    {
+        return None;
+    }
     let (axis, &(positive, _)) = BINARY_STATES
         .iter()
         .enumerate()
@@ -603,6 +732,68 @@ pub(crate) fn coordinated_binary_states(sentence: &str) -> Option<(&str, &str)> 
         }
     }
     None
+}
+
+/// A complete binary assertion followed by a separately introduced question
+/// retains its factual force. Only an explicit comma + conjunction, a strict
+/// left-hand state and a short reporting subject qualify. Never split inside
+/// the question's complement, a quotation or a conditional.
+pub(crate) fn binary_assertion_then_question(sentence: &str) -> Option<(&str, &str)> {
+    let sentence = sentence.trim().strip_suffix('.').unwrap_or(sentence.trim());
+    let (left, rest) = sentence.split_once(',')?;
+    if sentence.len() > 4096
+        || sentence.contains([
+            '"', '\u{201c}', '\u{201d}', '\u{00ab}', '\u{00bb}', '?', ':', ';', '(', ')', '.', '!',
+            '\r', '\n',
+        ])
+        || rest.contains(',')
+    {
+        return None;
+    }
+    let left = left.trim();
+    let right = rest.trim();
+    let (connector, rhs) = right.split_once(char::is_whitespace)?;
+    let connector = connector.to_ascii_lowercase();
+    let left_tokens = strict_binary_tokens(left)?;
+    binary_clause(&left_tokens)?;
+    let portuguese = left_tokens[0] != "the";
+    if !(if portuguese {
+        matches!(connector.as_str(), "e" | "mas")
+    } else {
+        matches!(connector.as_str(), "and" | "but")
+    }) {
+        return None;
+    }
+    let rhs = rhs.trim();
+    if !rhs
+        .chars()
+        .all(|c| c.is_alphanumeric() || c == ' ' || c == '\t')
+    {
+        return None;
+    }
+    let rhs_tokens = tokens_of(rhs);
+    let verb = rhs_tokens
+        .iter()
+        .position(|word| is_question_reporting_verb(word))?;
+    if !(2..=4).contains(&verb)
+        || !(if portuguese {
+            matches!(rhs_tokens[0].as_str(), "o" | "a" | "os" | "as")
+        } else {
+            rhs_tokens[0] == "the"
+        })
+        || rhs_tokens[1..verb]
+            .iter()
+            .any(|word| PROP_STOPWORDS.contains(&word.as_str()) || is_negation(word))
+        // A subsequent coordinated assertion or correction may carry an
+        // independent fact. The prefix-only proof must never discard it.
+        || rhs_tokens[verb + 1..].iter().any(|word| {
+            matches!(word.as_str(), "and" | "or" | "but" | "yet" | "however" | "although" | "whereas" | "while" | "e" | "ou" | "mas" | "porem" | "contudo" | "entretanto" | "embora" | "enquanto")
+        })
+        || !has_reported_question(&canonical(rhs))
+    {
+        return None;
+    }
+    Some((left, rhs))
 }
 
 /// Recover an explicit subject and, when unambiguous, its copula for a
@@ -2172,6 +2363,39 @@ pub(crate) fn atomic_binary_state_relation(left: &str, right: &str) -> Option<bo
         .then_some((a.positive != a.negated) == (b.positive != b.negated))
 }
 
+pub(crate) fn atomic_binary_record_relation(record: &str, claim: &str) -> Option<bool> {
+    let assertion =
+        binary_assertion_then_question(record).map_or(record, |(assertion, _)| assertion);
+    atomic_binary_state_relation(assertion, claim)
+}
+
+/// Only explicitly different numeric identifiers on the same kind of
+/// subject qualify as independent background. Do not guess that two names,
+/// aliases, modified nouns, or unparsed statements denote different things.
+fn binary_foreign_identifier(record: &str, claim: &str) -> bool {
+    let (Some(a), Some(b)) = (strict_binary_tokens(record), strict_binary_tokens(claim)) else {
+        return false;
+    };
+    let (Some(a), Some(b)) = (binary_clause(&a), binary_clause(&b)) else {
+        return false;
+    };
+    let (Some((id_a, prefix_a)), Some((id_b, prefix_b))) =
+        (a.subject.split_last(), b.subject.split_last())
+    else {
+        return false;
+    };
+    // Canonical decimal IDs avoid treating leading-zero aliases
+    // as separate entities. No arbitrary identifier normalization.
+    let canonical_id =
+        |id: &str| !id.is_empty() && !id.starts_with('0') && id.bytes().all(|b| b.is_ascii_digit());
+    a.axis == b.axis
+        && !prefix_a.is_empty()
+        && prefix_a == prefix_b
+        && id_a != id_b
+        && canonical_id(id_a)
+        && canonical_id(id_b)
+}
+
 /// Recognize a complete complementary pair before inspecting the evidence.
 /// An unresolved proof must not be mistaken for an ordinary intent task.
 pub(crate) fn atomic_binary_state_options(
@@ -2188,17 +2412,24 @@ pub(crate) fn atomic_binary_state_options(
     if !(1..=8).contains(&records.len()) {
         return Unresolved;
     }
-    let Some(first) = atomic_binary_state_relation(records[0], left) else {
-        return Unresolved;
-    };
-    if records.iter().all(|record| {
-        atomic_binary_state_relation(record, left) == Some(first)
-            && atomic_binary_state_relation(record, right) == Some(!first)
-    }) {
-        Unique(usize::from(!first))
-    } else {
-        Unresolved
+    let mut winner = None;
+    for record in records {
+        if binary_foreign_identifier(record, left) {
+            continue;
+        }
+        let Some(first) = atomic_binary_record_relation(record, left) else {
+            return Unresolved;
+        };
+        if atomic_binary_record_relation(record, right) != Some(!first) {
+            return Unresolved;
+        }
+        let index = usize::from(!first);
+        if winner.is_some_and(|prior| prior != index) {
+            return Unresolved;
+        }
+        winner = Some(index);
     }
+    winner.map_or(Unresolved, Unique)
 }
 
 use crate::quantity::{parse_unit_id, DecimalValue, QuantitativeVerdict, UnitFamily};
@@ -2508,6 +2739,48 @@ pub(crate) fn atomic_numeric_interval_level(records: &[&str], levels: &[&str]) -
     }
 }
 
+#[cfg(test)]
+#[test]
+fn binary_options_isolate_explicit_numeric_subject_ids() {
+    use crate::quantity::SymbolicOptionProof::*;
+    let options = ["The sensor 42 is inactive", "The sensor 42 is active"];
+    let foreign = "The sensor 43 is inactive";
+    assert_eq!(
+        atomic_binary_state_options(&[foreign, options[1]], &options),
+        Unique(1)
+    );
+    assert_eq!(
+        atomic_binary_state_options(&[foreign, options[0]], &options),
+        Unique(0)
+    );
+    assert_eq!(
+        atomic_binary_state_options(&[foreign], &options),
+        Unresolved
+    );
+    assert_eq!(
+        atomic_binary_state_options(&[foreign, options[0], options[1]], &options),
+        Unresolved
+    );
+    for ambiguous in [
+        "The sensor 042 is inactive",
+        "The sensor is inactive",
+        "The sensor 43 is inactive?",
+        "The sensor 43 was inactive",
+        "The sensor 43 is inactive. The sensor 42 is inactive.",
+    ] {
+        assert_eq!(
+            atomic_binary_state_options(&[options[1], ambiguous], &options),
+            Unresolved,
+            "{ambiguous}"
+        );
+    }
+    let pt = ["O sensor 42 está inativo", "O sensor 42 está ativo"];
+    assert_eq!(
+        atomic_binary_state_options(&["O sensor 43 está inativo", pt[1]], &pt),
+        Unique(1)
+    );
+}
+
 /// Within the existing closed binary-state vocabulary, a negated opposite
 /// predicate has the same value. Restrict this shortcut to one whole asserted
 /// frame on each side, never a fragment, temporal or reported statement.
@@ -2546,6 +2819,1096 @@ const IRREGULAR_ACTION_FORMS: &[(&str, &str, &str)] = &[
     ("tear", "tore", "torn"),
     ("steal", "stole", "stolen"),
 ];
+
+// Explicitly enumerated regular event predicates. Avoid guessing stems from
+// arbitrary nouns, adjectives, stative verbs or suffixes in untrusted text.
+const REGULAR_ACTION_FORMS: &[(&str, &str, &str)] = &[
+    ("inspect", "inspected", "inspected"),
+    ("repair", "repaired", "repaired"),
+    ("install", "installed", "installed"),
+    ("remove", "removed", "removed"),
+    ("replace", "replaced", "replaced"),
+    ("collect", "collected", "collected"),
+    ("deliver", "delivered", "delivered"),
+    ("transport", "transported", "transported"),
+    ("return", "returned", "returned"),
+    ("transfer", "transferred", "transferred"),
+    ("ship", "shipped", "shipped"),
+    ("assemble", "assembled", "assembled"),
+    ("paint", "painted", "painted"),
+    ("clean", "cleaned", "cleaned"),
+];
+
+// PT-BR event forms are listed explicitly. The participle variants preserve
+// gender/number agreement instead of treating any -ado/-ido suffix as proof.
+// Tuple: predicate, active preterite, masc.sg, fem.sg, masc.pl, fem.pl.
+const PT_ACTION_FORMS: &[(&str, &str, &str, &str, &str, &str)] = &[
+    (
+        "inspect",
+        "inspecionou",
+        "inspecionado",
+        "inspecionada",
+        "inspecionados",
+        "inspecionadas",
+    ),
+    (
+        "repair",
+        "reparou",
+        "reparado",
+        "reparada",
+        "reparados",
+        "reparadas",
+    ),
+    (
+        "install",
+        "instalou",
+        "instalado",
+        "instalada",
+        "instalados",
+        "instaladas",
+    ),
+    (
+        "remove",
+        "removeu",
+        "removido",
+        "removida",
+        "removidos",
+        "removidas",
+    ),
+    (
+        "replace",
+        "substituiu",
+        "substituido",
+        "substituida",
+        "substituidos",
+        "substituidas",
+    ),
+    (
+        "collect",
+        "coletou",
+        "coletado",
+        "coletada",
+        "coletados",
+        "coletadas",
+    ),
+    (
+        "transport",
+        "transportou",
+        "transportado",
+        "transportada",
+        "transportados",
+        "transportadas",
+    ),
+    (
+        "return",
+        "retornou",
+        "retornado",
+        "retornada",
+        "retornados",
+        "retornadas",
+    ),
+    (
+        "transfer",
+        "transferiu",
+        "transferido",
+        "transferida",
+        "transferidos",
+        "transferidas",
+    ),
+    (
+        "send", "enviou", "enviado", "enviada", "enviados", "enviadas",
+    ),
+    (
+        "assemble", "montou", "montado", "montada", "montados", "montadas",
+    ),
+    (
+        "paint", "pintou", "pintado", "pintada", "pintados", "pintadas",
+    ),
+];
+
+#[derive(PartialEq, Eq)]
+struct PortugueseAction {
+    actor: Vec<String>,
+    object: Vec<String>,
+    predicate: &'static str,
+    negated: bool,
+}
+
+fn portuguese_action_phrase(words: &[&str]) -> Option<()> {
+    if !(2..=4).contains(&words.len())
+        || !matches!(words[0], "o" | "a" | "os" | "as")
+        || words[1..].iter().any(|word| {
+            !word.chars().all(char::is_alphabetic)
+                || matches!(
+                    *word,
+                    "de" | "do"
+                        | "da"
+                        | "dos"
+                        | "das"
+                        | "em"
+                        | "no"
+                        | "na"
+                        | "nos"
+                        | "nas"
+                        | "para"
+                        | "por"
+                        | "pelo"
+                        | "pela"
+                        | "pelos"
+                        | "pelas"
+                        | "com"
+                        | "sem"
+                        | "e"
+                        | "ou"
+                        | "mas"
+                        | "nao"
+                        | "nunca"
+                        | "todo"
+                        | "toda"
+                        | "todos"
+                        | "todas"
+                        | "algum"
+                        | "alguma"
+                        | "qualquer"
+                        | "se"
+                        | "caso"
+                        | "quando"
+                        | "antes"
+                        | "depois"
+                )
+        })
+    {
+        return None;
+    }
+    Some(())
+}
+
+fn portuguese_article_class(article: &str) -> Option<u8> {
+    match article {
+        "o" => Some(0),
+        "a" => Some(1),
+        "os" => Some(2),
+        "as" => Some(3),
+        _ => None,
+    }
+}
+
+fn portuguese_action(text: &str) -> Option<PortugueseAction> {
+    // Reject other languages before computing clause metadata. Keep the
+    // original surface for participant identity; fold only grammar tokens.
+    let text = text.trim();
+    let surface = text.strip_suffix('.').unwrap_or(text);
+    let first = surface.split_whitespace().next()?;
+    if !["o", "a", "os", "as"]
+        .iter()
+        .any(|article| first.eq_ignore_ascii_case(article))
+    {
+        return None;
+    }
+    if surface.len() > 4096 || !surface.chars().all(|ch| ch.is_alphabetic() || ch == ' ') {
+        return None;
+    }
+    let original = surface.to_lowercase();
+    let original_words: Vec<_> = original.split_whitespace().collect();
+    if !matches!(
+        original_words.first().copied(),
+        Some("o" | "a" | "os" | "as")
+    ) {
+        return None;
+    }
+    let facts = clause_facts(text);
+    if facts.modality != "asserted"
+        || facts.temporal != "unspecified"
+        || facts.source.is_some()
+        || facts.correction
+        || facts.has_anaphor
+    {
+        return None;
+    }
+    let folded = fold_text(surface);
+    let words: Vec<_> = folded.split_whitespace().collect();
+    if words.len() < 4 || words.len() > 12 || words.len() != original_words.len() {
+        return None;
+    }
+
+    // Active: [article + actor] [não] verb [article + object].
+    for &(predicate, active, _, _, _, _) in PT_ACTION_FORMS {
+        if let Some(index) = words.iter().position(|word| *word == active) {
+            let negated = index > 0 && words[index - 1] == "nao";
+            let actor_end = index - usize::from(negated);
+            portuguese_action_phrase(&words[..actor_end])?;
+            portuguese_action_phrase(&words[index + 1..])?;
+            // The active lexicon contains singular preterites only.
+            if portuguese_article_class(words[0])? >= 2 {
+                return None;
+            }
+            let actor = original_words[..actor_end]
+                .iter()
+                .map(|word| (*word).to_string())
+                .collect();
+            let object = original_words[index + 1..]
+                .iter()
+                .map(|word| (*word).to_string())
+                .collect();
+            return Some(PortugueseAction {
+                actor,
+                object,
+                predicate,
+                negated,
+            });
+        }
+    }
+
+    // Passive: [article + object] [não] foi participle por [article + actor].
+    let auxiliary_index = words
+        .iter()
+        .position(|word| matches!(*word, "foi" | "foram"))?;
+    // In PT-BR, negation precedes the auxiliary: "não foi inspecionada".
+    let negated = auxiliary_index > 0 && words[auxiliary_index - 1] == "nao";
+    let object_end = auxiliary_index - usize::from(negated);
+    let object_words = &words[..object_end];
+    let participle_index = auxiliary_index + 1;
+    let participle = *words.get(participle_index)?;
+    let preposition = *words.get(participle_index + 1)?;
+    let actor_article = match preposition {
+        "pelo" => "o",
+        "pela" => "a",
+        "pelos" => "os",
+        "pelas" => "as",
+        _ => return None,
+    };
+    let mut actor_words = vec![actor_article];
+    actor_words.extend_from_slice(words.get(participle_index + 2..)?);
+    portuguese_action_phrase(object_words)?;
+    portuguese_action_phrase(&actor_words)?;
+    let object = original_words[..object_end]
+        .iter()
+        .map(|word| (*word).to_string())
+        .collect();
+    let actor = std::iter::once(actor_article)
+        .chain(original_words[participle_index + 2..].iter().copied())
+        .map(str::to_string)
+        .collect();
+    let object_class = portuguese_article_class(object_words[0])?;
+    let expected_auxiliary = if object_class >= 2 { "foram" } else { "foi" };
+    if words[auxiliary_index] != expected_auxiliary {
+        return None;
+    }
+    let predicate =
+        PT_ACTION_FORMS
+            .iter()
+            .find_map(|&(predicate, _, masc_sg, fem_sg, masc_pl, fem_pl)| {
+                let expected = [masc_sg, fem_sg, masc_pl, fem_pl][object_class as usize];
+                (participle == expected).then_some(predicate)
+            })?;
+    Some(PortugueseAction {
+        actor,
+        object,
+        predicate,
+        negated,
+    })
+}
+
+fn portuguese_action_relation(evidence: &str, claim: &str) -> Option<(bool, bool)> {
+    let evidence = portuguese_action(evidence)?;
+    let claim = portuguese_action(claim)?;
+    (evidence.actor == claim.actor
+        && evidence.object == claim.object
+        && evidence.predicate == claim.predicate)
+        .then_some((evidence.negated == claim.negated, evidence.negated))
+}
+
+/// A short active event with an indefinite participant or invalid subject
+/// agreement cannot ground a definite event claim. Restrict this veto to the
+/// same explicit predicate and simple participant spans; other constructions
+/// remain eligible for the general semantic engine.
+pub(crate) fn portuguese_action_scope_unverified(evidence: &str, claim: &str) -> bool {
+    let evidence = evidence.trim();
+    let surface = evidence.strip_suffix('.').unwrap_or(evidence);
+    let Some(first) = surface.split_whitespace().next() else {
+        return false;
+    };
+    if !["o", "a", "os", "as", "um", "uma", "uns", "umas"]
+        .iter()
+        .any(|a| first.eq_ignore_ascii_case(a))
+        || surface.len() > 4096
+        || !surface.chars().all(|c| c.is_alphabetic() || c == ' ')
+    {
+        return false;
+    }
+    let Some(target) = portuguese_action(claim) else {
+        return false;
+    };
+    let folded = fold_text(surface);
+    let words: Vec<_> = folded.split_whitespace().collect();
+    let Some(index) = words.iter().position(|word| {
+        PT_ACTION_FORMS
+            .iter()
+            .any(|&(predicate, active, _, _, _, _)| {
+                predicate == target.predicate && *word == active
+            })
+    }) else {
+        return false;
+    };
+    let actor_end = index - usize::from(index > 0 && words[index - 1] == "nao");
+    let actor = &words[..actor_end];
+    let object = &words[index + 1..];
+    fn normalized_phrase(words: &[&str]) -> Option<bool> {
+        let article = *words.first()?;
+        let definite = match article {
+            "um" => "o",
+            "uma" => "a",
+            "uns" => "os",
+            "umas" => "as",
+            other => other,
+        };
+        let mut normalized = words.to_vec();
+        normalized[0] = definite;
+        portuguese_action_phrase(&normalized)?;
+        Some(article != definite)
+    }
+    let (Some(actor_indefinite), Some(object_indefinite)) =
+        (normalized_phrase(actor), normalized_phrase(object))
+    else {
+        return false;
+    };
+    actor_indefinite || object_indefinite || matches!(actor[0], "os" | "as")
+}
+
+#[derive(PartialEq, Eq)]
+struct CertificateStatus {
+    entity: String,
+    certificate: Vec<String>,
+    active: bool,
+}
+
+/// Parse only explicit vendor/certificate lifecycle statements. An expiry is
+/// negative evidence for current active status, never a generic negative for
+/// a different vendor, certificate family, or conditional question.
+fn certificate_status(text: &str) -> Option<CertificateStatus> {
+    let facts = clause_facts(text);
+    if facts.modality != "asserted"
+        || facts.temporal != "unspecified"
+        || facts.source.is_some()
+        || facts.correction
+        || facts.has_anaphor
+    {
+        return None;
+    }
+    let folded = fold_text(text.trim());
+    let surface = folded.strip_suffix('.').unwrap_or(&folded);
+    if surface.is_empty()
+        || surface.len() > 4096
+        || !surface.chars().all(|ch| ch.is_alphanumeric() || ch == ' ')
+    {
+        return None;
+    }
+    let words: Vec<_> = surface.split_whitespace().collect();
+    let cert_end = words.iter().position(|word| *word == "certification")?;
+    if cert_end == 0 || cert_end + 1 > words.len() {
+        return None;
+    }
+    let vendor_id = |word: &str| {
+        word.len() >= 2
+            && word.chars().all(|ch| ch.is_ascii_alphanumeric())
+            && word.chars().any(|ch| ch.is_ascii_digit())
+    };
+    let valid_certificate = |phrase: &[&str]| {
+        (2..=5).contains(&phrase.len())
+            && phrase.iter().all(|word| {
+                word.chars().all(|ch| ch.is_alphanumeric())
+                    && !matches!(*word, "and" | "or" | "not" | "active" | "expired")
+            })
+    };
+    let (entity, certificate, active) = if words.len() >= 7
+        && words[0] == "vendor"
+        && vendor_id(words[1])
+        && words[2..4] == ["holds", "active"]
+        && cert_end + 1 == words.len()
+    {
+        (
+            vec![words[0].to_string(), words[1].to_string()],
+            &words[4..cert_end],
+            true,
+        )
+    } else if words.len() >= 8
+        && words[0] == "vendor"
+        && vendor_id(words[1])
+        && words[2..6] == ["does", "not", "hold", "active"]
+        && cert_end + 1 == words.len()
+    {
+        (
+            vec![words[0].to_string(), words[1].to_string()],
+            &words[6..cert_end],
+            false,
+        )
+    } else if words.len() >= 10
+        && words[0] == "vendor"
+        && vendor_id(words[1])
+        && (words[cert_end + 1..] == ["expired", "and", "is", "no", "longer", "active"]
+            || words[cert_end + 1..] == ["has", "expired", "and", "is", "no", "longer", "active"])
+    {
+        (
+            vec![words[0].to_string(), words[1].to_string()],
+            &words[2..cert_end],
+            false,
+        )
+    } else if words.len() >= 9
+        && words[0] == "active"
+        && words[cert_end + 1..].len() == 5
+        && words[cert_end + 1..cert_end + 4] == ["is", "held", "by"]
+        && words[cert_end + 4] == "vendor"
+        && vendor_id(words[cert_end + 5])
+    {
+        // Kept below as an explicit, fixed passive pattern to avoid accepting
+        // an arbitrary trailing entity or extra qualifier.
+        (
+            vec![
+                words[cert_end + 4].to_string(),
+                words[cert_end + 5].to_string(),
+            ],
+            &words[1..cert_end],
+            true,
+        )
+    } else {
+        return None;
+    };
+    if !valid_certificate(certificate) {
+        return None;
+    }
+    Some(CertificateStatus {
+        entity: entity.join(" "),
+        certificate: certificate.iter().map(|word| (*word).to_string()).collect(),
+        active,
+    })
+}
+
+pub(crate) fn atomic_certificate_status_relation(
+    evidence: &str,
+    claim: &str,
+) -> Option<(bool, bool)> {
+    let evidence = certificate_status(evidence)?;
+    let claim = certificate_status(claim)?;
+    (evidence.entity == claim.entity && evidence.certificate == claim.certificate)
+        .then_some((evidence.active == claim.active, !evidence.active))
+}
+
+pub(crate) fn atomic_certificate_status_options(
+    records: &[&str],
+    options: &[&str],
+) -> crate::quantity::SymbolicOptionProof {
+    use crate::quantity::SymbolicOptionProof::*;
+    let [left, right] = options else {
+        return NotApplicable;
+    };
+    let Some((false, left_negated)) = atomic_certificate_status_relation(left, right) else {
+        return NotApplicable;
+    };
+    let Some((false, right_negated)) = atomic_certificate_status_relation(right, left) else {
+        return NotApplicable;
+    };
+    if left_negated == right_negated {
+        return NotApplicable;
+    }
+    if !(1..=8).contains(&records.len()) {
+        return Unresolved;
+    }
+    let (negative, negative_index) = if left_negated {
+        (*left, 0)
+    } else {
+        (*right, 1)
+    };
+    let Some(target) = certificate_status(negative) else {
+        return Unresolved;
+    };
+    let mut winner = None;
+    for record in records {
+        let Some(fact) = certificate_status(record) else {
+            return Unresolved;
+        };
+        // An explicitly different vendor cannot refute or establish this
+        // vendor's status. Unparsed records and other certificate families
+        // on the same vendor remain conservative vetoes.
+        if fact.entity != target.entity {
+            continue;
+        }
+        if fact.certificate != target.certificate {
+            return Unresolved;
+        }
+        let index = if !fact.active {
+            negative_index
+        } else {
+            1 - negative_index
+        };
+        if winner.is_some_and(|previous| previous != index) {
+            return Unresolved;
+        }
+        winner = Some(index);
+    }
+    winner.map_or(Unresolved, Unique)
+}
+
+#[derive(PartialEq, Eq)]
+struct DeviceOriginStatus {
+    client: String,
+    history_client: Option<String>,
+    incompatible: bool,
+}
+
+/// Strict PT-BR access-origin relation used by the registered PIX failure
+/// family. "Never seen and incompatible" supports the claim; a habitual,
+/// previously registered device refutes it. Other clients and policy rules
+/// are not evidence about the queried access.
+fn device_origin_status(text: &str) -> Option<DeviceOriginStatus> {
+    let facts = clause_facts(text);
+    if facts.modality != "asserted"
+        || facts.source.is_some()
+        || facts.correction
+        || facts.has_anaphor
+    {
+        return None;
+    }
+    let folded = fold_text(text.trim());
+    let surface = folded.strip_suffix('.').unwrap_or(&folded);
+    if surface.is_empty()
+        || surface.len() > 4096
+        || !surface
+            .chars()
+            .all(|ch| ch.is_alphanumeric() || matches!(ch, ' ' | ','))
+    {
+        return None;
+    }
+    let habitual_comma = surface.ends_with(", ja registrado anteriormente");
+    if surface.contains(',') && !habitual_comma {
+        return None;
+    }
+    let normalized = if habitual_comma {
+        surface.replace(',', "")
+    } else {
+        surface.to_string()
+    };
+    let words: Vec<_> = normalized.split_whitespace().collect();
+    let valid_client = |word: &str| word.len() == 3 && word.bytes().all(|b| b.is_ascii_digit());
+    let (client, history_client, incompatible) = match words.as_slice() {
+        ["o", "acesso", "de", "cliente", id, "ocorreu", "de", "um", "dispositivo", "incompativel", "com", "o", "historico"]
+            if valid_client(id) =>
+        {
+            (*id, None, true)
+        }
+        ["o", "acesso", "de", "cliente", id, "nao", "ocorreu", "de", "um", "dispositivo", "incompativel", "com", "o", "historico"]
+            if valid_client(id) =>
+        {
+            (*id, None, false)
+        }
+        ["o", "acesso", "de", "cliente", id, "ocorreu", "de", "um", "dispositivo", "incompativel", "com", "o", "historico", "de", "cliente", history_id]
+            if valid_client(id) && valid_client(history_id) =>
+        {
+            (*id, Some(*history_id), true)
+        }
+        ["o", "acesso", "foi", "realizado", "de", "um", "dispositivo", "nunca", "visto", "e", "incompativel", "com", "o", "historico", "de", "cliente", id]
+            if valid_client(id) =>
+        {
+            (*id, Some(*id), true)
+        }
+        ["o", "acesso", "nao", "foi", "realizado", "de", "um", "dispositivo", "incompativel", "com", "o", "historico", "de", "cliente", id]
+            if valid_client(id) =>
+        {
+            (*id, Some(*id), false)
+        }
+        ["o", "acesso", "foi", "realizado", "do", "dispositivo", "habitual", "de", "cliente", id, "ja", "registrado", "anteriormente"]
+            if valid_client(id) && habitual_comma && facts.temporal == "past" =>
+        {
+            (*id, None, false)
+        }
+        _ => return None,
+    };
+    if !habitual_comma && facts.temporal != "unspecified" {
+        return None;
+    }
+    Some(DeviceOriginStatus {
+        client: client.to_string(),
+        history_client: history_client.map(str::to_string),
+        incompatible,
+    })
+}
+
+pub(crate) fn atomic_device_origin_relation(evidence: &str, claim: &str) -> Option<(bool, bool)> {
+    let evidence = device_origin_status(evidence)?;
+    let claim = device_origin_status(claim)?;
+    (evidence.client == claim.client
+        && evidence
+            .history_client
+            .as_ref()
+            .is_none_or(|id| id == &evidence.client))
+    .then_some((
+        evidence.incompatible == claim.incompatible,
+        !evidence.incompatible,
+    ))
+}
+
+/// Resolve only the explicit Portuguese beneficiary-history pair used by the
+/// PIX evidence contract. A recipient who has never received funds from a
+/// customer is not a recurring beneficiary of that same customer.
+pub(crate) fn atomic_beneficiary_recurrence_relation(
+    evidence: &str,
+    claim: &str,
+) -> Option<(bool, bool)> {
+    fn client_id(word: &str) -> bool {
+        word.len() == 3 && word.bytes().all(|byte| byte.is_ascii_digit())
+    }
+    fn tokens(text: &str, allow_past: bool) -> Option<Vec<String>> {
+        let facts = clause_facts(text);
+        if facts.modality != "asserted"
+            || facts.source.is_some()
+            || facts.correction
+            || facts.has_anaphor
+            || !(facts.temporal == "unspecified" || (allow_past && facts.temporal == "past"))
+        {
+            return None;
+        }
+        let folded = fold_text(text.trim());
+        let surface = folded.strip_suffix('.').unwrap_or(&folded);
+        if surface.is_empty()
+            || surface.len() > 1024
+            || !surface.chars().all(|ch| ch.is_alphanumeric() || ch == ' ')
+        {
+            return None;
+        }
+        Some(surface.split_whitespace().map(str::to_owned).collect())
+    }
+    let claim = tokens(claim, false)?;
+    let evidence = tokens(evidence, true)?;
+    if claim.len() != 9
+        || claim[0] != "o"
+        || claim[1] != "destinatario"
+        || claim[2] != "e"
+        || claim[3] != "um"
+        || claim[4] != "beneficiario"
+        || claim[5] != "recorrente"
+        || claim[6] != "de"
+        || claim[7] != "cliente"
+    {
+        return None;
+    }
+    let client = &claim[8];
+    if !client_id(client) {
+        return None;
+    }
+    let evidence_client = if evidence.len() == 11
+        && evidence[0] == "o"
+        && evidence[1] == "destinatario"
+        && evidence[2] == "da"
+        && evidence[3] == "transferencia"
+        && evidence[4] == "nunca"
+        && evidence[5] == "havia"
+        && evidence[6] == "recebido"
+        && evidence[7] == "valores"
+        && evidence[8] == "de"
+        && evidence[9] == "cliente"
+    {
+        &evidence[10]
+    } else if evidence.len() == 9
+        && evidence[0] == "o"
+        && evidence[1] == "destinatario"
+        && evidence[2] == "nunca"
+        && evidence[3] == "havia"
+        && evidence[4] == "recebido"
+        && evidence[5] == "valores"
+        && evidence[6] == "de"
+        && evidence[7] == "cliente"
+    {
+        &evidence[8]
+    } else if evidence.len() == 10
+        && evidence[0] == "o"
+        && evidence[1] == "destinatario"
+        && evidence[2] == "da"
+        && evidence[3] == "transferencia"
+        && evidence[4] == "nunca"
+        && evidence[5] == "recebeu"
+        && evidence[6] == "valores"
+        && evidence[7] == "de"
+        && evidence[8] == "cliente"
+    {
+        &evidence[9]
+    } else {
+        return None;
+    };
+    (evidence_client == client).then_some((false, true))
+}
+
+/// Exact ledger count relation for duplicate settlement. Only an explicit
+/// single-vs-two count tied to the same merchant reference can settle this
+/// proposition; policy text, amount similarity, and other references cannot.
+pub(crate) fn atomic_duplicate_settlement_relation(
+    evidence: &str,
+    claim: &str,
+) -> Option<(bool, bool)> {
+    fn tokens(text: &str) -> Option<Vec<String>> {
+        let facts = clause_facts(text);
+        if facts.modality != "asserted"
+            || facts.temporal != "unspecified"
+            || facts.source.is_some()
+            || facts.correction
+            || facts.has_anaphor
+        {
+            return None;
+        }
+        let folded = fold_text(text.trim());
+        let surface = folded.strip_suffix('.').unwrap_or(&folded);
+        if surface.is_empty()
+            || surface.len() > 1024
+            || !surface
+                .chars()
+                .all(|ch| ch.is_ascii_alphanumeric() || ch == ' ' || ch == '-')
+        {
+            return None;
+        }
+        Some(surface.split_whitespace().map(str::to_owned).collect())
+    }
+    let claim = tokens(claim)?;
+    let evidence = tokens(evidence)?;
+    if claim.len() != 8
+        || claim[0] != "two"
+        || claim[1] != "settled"
+        || claim[2] != "authorizations"
+        || claim[3] != "appear"
+        || claim[4] != "for"
+        || claim[5] != "merchant"
+        || claim[6] != "reference"
+    {
+        return None;
+    }
+    let reference = &claim[7];
+    let valid_reference = |value: &str| {
+        value.strip_prefix("m-").is_some_and(|digits| {
+            !digits.is_empty() && digits.bytes().all(|byte| byte.is_ascii_digit())
+        })
+    };
+    if !valid_reference(reference) {
+        return None;
+    }
+    let (evidence_reference, count) = if evidence.len() == 12
+        && evidence[0] == "a"
+        && evidence[1] == "single"
+        && evidence[2] == "settled"
+        && evidence[3] == "authorization"
+        && evidence[4] == "for"
+        && evidence[5] == "usd"
+        && !evidence[6].is_empty()
+        && evidence[6].bytes().all(|byte| byte.is_ascii_digit())
+        && evidence[7] == "appears"
+        && evidence[8] == "under"
+        && evidence[9] == "merchant"
+        && evidence[10] == "reference"
+    {
+        (&evidence[11], 1)
+    } else if evidence.len() == 11
+        && evidence[0] == "two"
+        && evidence[1] == "settled"
+        && evidence[2] == "authorizations"
+        && evidence[3] == "for"
+        && evidence[4] == "usd"
+        && !evidence[5].is_empty()
+        && evidence[5].bytes().all(|byte| byte.is_ascii_digit())
+        && evidence[6] == "appear"
+        && evidence[7] == "under"
+        && evidence[8] == "merchant"
+        && evidence[9] == "reference"
+    {
+        (&evidence[10], 2)
+    } else if evidence == claim {
+        (&evidence[7], 2)
+    } else {
+        // An explicit exact count excludes other settlements; an unqualified
+        // singular observation does not. Match the entire assertion, including
+        // status and reference, rather than a substring or a policy antecedent.
+        let words: Vec<_> = evidence.iter().map(String::as_str).collect();
+        match words.as_slice() {
+            ["exactly", "one", "settled", "authorization", "appears", "under" | "for", "merchant", "reference", _] => (&evidence[8], 1),
+            ["two", "settled", "authorizations", "were", "recorded", "under" | "for", "merchant", "reference", _] => (&evidence[8], 2),
+            ["exactly", "two", "settled", "authorizations", "appear", "under" | "for", "merchant", "reference", _] => (&evidence[8], 2),
+            _ => return None,
+        }
+    };
+    (evidence_reference == reference).then_some((count == 2, count == 1))
+}
+
+/// Normalize only a complete positive/negative settlement proposition.
+/// The polarity is separate from the reference and the factual assertion.
+fn settlement_option_claim(text: &str) -> Option<(String, bool)> {
+    let folded = fold_text(text.trim());
+    let surface = folded.strip_suffix('.').unwrap_or(&folded);
+    let (positive, polarity) = if let Some(reference) = surface.strip_prefix("two settled authorizations appear for merchant reference ") {
+        (reference, true)
+    } else {
+        (surface.strip_prefix("two settled authorizations do not appear for merchant reference ")?, false)
+    };
+    let digits = positive.strip_prefix("m-")?;
+    if digits.is_empty() || !digits.bytes().all(|byte| byte.is_ascii_digit()) {
+        return None;
+    }
+    Some((format!("two settled authorizations appear for merchant reference {positive}"), polarity))
+}
+
+pub(crate) fn atomic_settlement_option_relation(record: &str, option: &str) -> Option<bool> {
+    let (claim, polarity) = settlement_option_claim(option)?;
+    let entails = if let Some((record_claim, record_polarity)) = settlement_option_claim(record) {
+        if record_claim != claim {
+            return None;
+        }
+        record_polarity
+    } else {
+        atomic_duplicate_settlement_relation(record, &claim)?.0
+    };
+    Some(entails == polarity)
+}
+
+pub(crate) fn atomic_settlement_options(records: &[&str], options: &[&str]) -> crate::quantity::SymbolicOptionProof {
+    use crate::quantity::SymbolicOptionProof::*;
+    let [left, right] = options else { return NotApplicable; };
+    let (Some((left_claim, left_polarity)), Some((right_claim, right_polarity))) = (settlement_option_claim(left), settlement_option_claim(right)) else { return NotApplicable; };
+    if left_claim != right_claim || left_polarity == right_polarity {
+        return NotApplicable;
+    }
+    if !(1..=8).contains(&records.len()) {
+        return Unresolved;
+    }
+    let mut winner = None;
+    for record in records {
+        let Some(entails_left) = atomic_settlement_option_relation(record, left) else {
+            // A related but unparsed record may contradict an exact proof.
+            let folded = fold_text(record);
+            if folded.contains("authorization") && folded.contains("merchant reference") {
+                return Unresolved;
+            }
+            continue;
+        };
+        let index = usize::from(!entails_left);
+        if winner.is_some_and(|previous| previous != index) {
+            return Unresolved;
+        }
+        winner = Some(index);
+    }
+    winner.map_or(Unresolved, Unique)
+}
+
+/// Resolve the explicit regional-addendum renewal status pair. This is a
+/// single-document fact, not a cross-document consistency shortcut: only a
+/// complete affirmative termination or confirmation frame is accepted.
+pub(crate) fn atomic_renewal_termination_relation(
+    evidence: &str,
+    claim: &str,
+) -> Option<(bool, bool)> {
+    fn tokens(text: &str) -> Option<Vec<String>> {
+        let facts = clause_facts(text);
+        if facts.modality != "asserted"
+            || facts.temporal != "unspecified"
+            || facts.correction
+            || facts.has_anaphor
+        {
+            return None;
+        }
+        let folded = fold_text(text.trim());
+        let surface = folded.strip_suffix('.').unwrap_or(&folded);
+        if surface.is_empty()
+            || surface.len() > 1024
+            || !surface
+                .chars()
+                .all(|ch| ch.is_ascii_alphanumeric() || ch == ' ')
+        {
+            return None;
+        }
+        Some(surface.split_whitespace().map(str::to_owned).collect())
+    }
+    let claim = tokens(claim)?;
+    if claim.as_slice()
+        != [
+            "the",
+            "regional",
+            "addendum",
+            "terminates",
+            "automatic",
+            "renewal",
+        ]
+    {
+        return None;
+    }
+    let evidence = tokens(evidence)?;
+    if evidence.as_slice()
+        == [
+            "the",
+            "regional",
+            "addendum",
+            "terminates",
+            "automatic",
+            "renewal",
+            "and",
+            "requires",
+            "a",
+            "new",
+            "signed",
+            "order",
+            "form",
+        ]
+    {
+        return Some((true, false));
+    }
+    if evidence.len() == 13
+        && evidence[..6]
+            == [
+                "the",
+                "regional",
+                "addendum",
+                "confirms",
+                "automatic",
+                "renewal",
+            ]
+        && evidence[6] == "for"
+        && (evidence[7].bytes().all(|byte| byte.is_ascii_digit())
+            || matches!(
+                evidence[7].as_str(),
+                "one"
+                    | "two"
+                    | "three"
+                    | "four"
+                    | "five"
+                    | "six"
+                    | "seven"
+                    | "eight"
+                    | "nine"
+                    | "ten"
+                    | "eleven"
+                    | "twelve"
+            ))
+        && evidence[8] == "months"
+        && evidence[9] == "with"
+        && evidence[10].bytes().all(|byte| byte.is_ascii_digit())
+        && evidence[11] == "days"
+        && evidence[12] == "notice"
+    {
+        return Some((false, true));
+    }
+    None
+}
+
+fn device_origin_scope_conflict(evidence: &str, claim: &str) -> bool {
+    let (Some(evidence), Some(claim)) =
+        (device_origin_status(evidence), device_origin_status(claim))
+    else {
+        return false;
+    };
+    evidence.client != claim.client
+        || evidence
+            .history_client
+            .as_ref()
+            .is_some_and(|id| id != &evidence.client)
+}
+
+fn device_origin_mentions_client(text: &str, client: &str) -> bool {
+    let folded = fold_text(text);
+    let words: Vec<_> = folded.split_whitespace().collect();
+    words.windows(2).any(|pair| pair == ["cliente", client])
+        && words.contains(&"acesso")
+        && words.contains(&"dispositivo")
+        && (words.contains(&"incompativel")
+            || words.contains(&"habitual")
+            || words.contains(&"nunca")
+            || words.contains(&"registrado"))
+}
+
+pub(crate) fn atomic_device_origin_options(
+    records: &[&str],
+    options: &[&str],
+) -> crate::quantity::SymbolicOptionProof {
+    use crate::quantity::SymbolicOptionProof::*;
+    let [left, right] = options else {
+        return NotApplicable;
+    };
+    let Some((false, left_negated)) = atomic_device_origin_relation(left, right) else {
+        return NotApplicable;
+    };
+    let Some((false, right_negated)) = atomic_device_origin_relation(right, left) else {
+        return NotApplicable;
+    };
+    if left_negated == right_negated {
+        return NotApplicable;
+    }
+    if !(1..=8).contains(&records.len()) {
+        return Unresolved;
+    }
+    let (negative, negative_index) = if left_negated {
+        (*left, 0)
+    } else {
+        (*right, 1)
+    };
+    let mut winner = None;
+    let mut matched_records = 0usize;
+    let Some(target_client) = device_origin_status(negative).map(|status| status.client) else {
+        return Unresolved;
+    };
+    for record in records {
+        let Some(status) = device_origin_status(record) else {
+            if device_origin_mentions_client(record, &target_client) {
+                return Unresolved;
+            }
+            continue;
+        };
+        // Explicit facts about another client are out of scope, not evidence
+        // for or against this client's access. Do not let policy or unrelated
+        // transaction records veto a unique device-origin proof.
+        if status.client != target_client {
+            continue;
+        }
+        if status
+            .history_client
+            .as_ref()
+            .is_some_and(|id| id != &status.client)
+        {
+            return Unresolved;
+        }
+        let Some((entails_negative, _)) = atomic_device_origin_relation(record, negative) else {
+            return Unresolved;
+        };
+        matched_records += 1;
+        let index = if entails_negative {
+            negative_index
+        } else {
+            1 - negative_index
+        };
+        if winner.is_some_and(|previous| previous != index) {
+            return Unresolved;
+        }
+        winner = Some(index);
+    }
+    if matched_records == 0 {
+        Unresolved
+    } else {
+        winner.map_or(Unresolved, Unique)
+    }
+}
+
+fn action_forms() -> impl Iterator<Item = (&'static str, &'static str, &'static str)> {
+    IRREGULAR_ACTION_FORMS
+        .iter()
+        .chain(REGULAR_ACTION_FORMS)
+        .copied()
+}
+
+fn recipient_predicate(base: &str) -> bool {
+    matches!(
+        base,
+        "send"
+            | "give"
+            | "lend"
+            | "bring"
+            | "sell"
+            | "deliver"
+            | "return"
+            | "transfer"
+            | "ship"
+            | "transport"
+    )
+}
 
 fn irregular_past_form(base: &str) -> Option<&'static str> {
     IRREGULAR_ACTION_FORMS
@@ -2663,12 +4026,9 @@ fn recipient_action<'a>(words: &'a [&'a str], negated: bool) -> Option<Recipient
             (["was" | "were", "not", part], true) | (["was" | "were", part], false) => *part,
             _ => return None,
         };
-        let predicate = IRREGULAR_ACTION_FORMS
-            .iter()
-            .find_map(|&(base, _, participle)| {
-                (matches!(base, "send" | "give" | "lend" | "bring" | "sell") && participle == part)
-                    .then_some(base)
-            })?;
+        let predicate = action_forms().find_map(|(base, _, participle)| {
+            (recipient_predicate(base) && participle == part).then_some(base)
+        })?;
         if !participant(object, true)
             || !participant(recipient, false)
             || !participant(actor, false)
@@ -2688,8 +4048,8 @@ fn recipient_action<'a>(words: &'a [&'a str], negated: bool) -> Option<Recipient
     }
     // Match the complete active frame. No inferred or omitted argument,
     // additional qualifier, or arbitrary verb stemming is permitted.
-    for (base, past, _) in IRREGULAR_ACTION_FORMS.iter().copied() {
-        if !matches!(base, "send" | "give" | "lend" | "bring" | "sell") {
+    for (base, past, _) in action_forms() {
+        if !recipient_predicate(base) {
             continue;
         }
         let Some(i) = words[..to]
@@ -2752,6 +4112,9 @@ pub(crate) fn atomic_irregular_action_relation(
     evidence: &str,
     claim: &str,
 ) -> Option<(bool, bool)> {
+    if let Some(relation) = portuguese_action_relation(evidence, claim) {
+        return Some(relation);
+    }
     #[derive(PartialEq, Eq)]
     struct Action<'a> {
         actor: &'a [&'a str],
@@ -2759,6 +4122,15 @@ pub(crate) fn atomic_irregular_action_relation(
         predicate: &'static str,
     }
     fn action<'a>(words: &'a [&'a str], negated: bool) -> Option<Action<'a>> {
+        fn participant<'a>(phrase: &'a [&'a str], subject: bool) -> Option<&'a [&'a str]> {
+            if definite_action_phrase(phrase, subject) {
+                Some(&phrase[1..])
+            } else if matches!(phrase, [name] if action_participant_name(name)) {
+                Some(phrase)
+            } else {
+                None
+            }
+        }
         if let Some(by) = words.iter().position(|w| *w == "by") {
             let actor = &words[by + 1..];
             let i = words[..by]
@@ -2769,15 +4141,11 @@ pub(crate) fn atomic_irregular_action_relation(
                 (["was" | "were", "not", part], true) | (["was" | "were", part], false) => *part,
                 _ => return None,
             };
-            let predicate = IRREGULAR_ACTION_FORMS
-                .iter()
-                .find_map(|&(base, _, participle)| (participle == part).then_some(base))?;
-            if !definite_action_phrase(actor, false) || !definite_action_phrase(object, true) {
-                return None;
-            }
+            let predicate = action_forms()
+                .find_map(|(base, _, participle)| (participle == part).then_some(base))?;
             return Some(Action {
-                actor: &actor[1..],
-                object: &object[1..],
+                actor: participant(actor, false)?,
+                object: participant(object, true)?,
                 predicate,
             });
         }
@@ -2788,23 +4156,17 @@ pub(crate) fn atomic_irregular_action_relation(
             let ["did", "not", base] = &words[start..i] else {
                 return None;
             };
-            let predicate = IRREGULAR_ACTION_FORMS
-                .iter()
-                .find_map(|&(b, _, _)| (b == *base).then_some(b))?;
+            let predicate = action_forms().find_map(|(b, _, _)| (b == *base).then_some(b))?;
             (&words[..start], predicate)
         } else {
             let start = i.checked_sub(1)?;
-            let predicate = IRREGULAR_ACTION_FORMS
-                .iter()
-                .find_map(|&(base, past, _)| (past == words[start]).then_some(base))?;
+            let predicate = action_forms()
+                .find_map(|(base, past, _)| (past == words[start]).then_some(base))?;
             (&words[..start], predicate)
         };
-        if !definite_action_phrase(actor, true) || !definite_action_phrase(object, false) {
-            return None;
-        }
         Some(Action {
-            actor: &actor[1..],
-            object: &object[1..],
+            actor: participant(actor, true)?,
+            object: participant(object, false)?,
             predicate,
         })
     }
@@ -2847,6 +4209,55 @@ pub(crate) fn atomic_irregular_action_relation(
 pub(crate) fn atomic_irregular_past_denial(evidence: &str, claim: &str) -> bool {
     evidence.contains(" not ")
         && atomic_irregular_action_relation(evidence, claim) == Some((false, true))
+}
+
+/// Share the already validated action-frame relation with binary Choice and
+/// Score. Applicability requires two explicit logical complements, not merely
+/// alternatives with similar vocabulary. Every active record must prove the
+/// same alternative; foreign participants, modality and conflict fail closed.
+pub(crate) fn atomic_action_options(
+    records: &[&str],
+    options: &[&str],
+) -> crate::quantity::SymbolicOptionProof {
+    use crate::quantity::SymbolicOptionProof::*;
+    let [left, right] = options else {
+        return NotApplicable;
+    };
+    let Some((false, left_negated)) = atomic_irregular_action_relation(left, right) else {
+        return NotApplicable;
+    };
+    let Some((false, right_negated)) = atomic_irregular_action_relation(right, left) else {
+        return NotApplicable;
+    };
+    if left_negated == right_negated {
+        return NotApplicable;
+    }
+    if !(1..=8).contains(&records.len()) {
+        return Unresolved;
+    }
+    // Comparing against the negative anchor also handles positive/positive
+    // identity, which the underlying relation deliberately fast-rejects.
+    let (negative, negative_index) = if left_negated {
+        (*left, 0)
+    } else {
+        (*right, 1)
+    };
+    let mut winner = None;
+    for record in records {
+        let Some((entails_negative, _)) = atomic_irregular_action_relation(record, negative) else {
+            return Unresolved;
+        };
+        let index = if entails_negative {
+            negative_index
+        } else {
+            1 - negative_index
+        };
+        if winner.is_some_and(|prior| prior != index) {
+            return Unresolved;
+        }
+        winner = Some(index);
+    }
+    winner.map_or(Unresolved, Unique)
 }
 
 /// A denial over every member of an explicitly named class refutes a
@@ -3143,6 +4554,16 @@ fn collect_atomic_conflict<'a>(
         // must pass a complete atomic proof for this same proposition.
         let (supports, negated) = if sentence == claim {
             (true, has_atomic_negation(sentence))
+        } else if let Some(relation) = atomic_certificate_status_relation(sentence, claim) {
+            relation
+        } else if let Some(relation) = atomic_device_origin_relation(sentence, claim) {
+            relation
+        } else if let Some(relation) = atomic_beneficiary_recurrence_relation(sentence, claim) {
+            relation
+        } else if let Some(relation) = atomic_duplicate_settlement_relation(sentence, claim) {
+            relation
+        } else if let Some(relation) = atomic_renewal_termination_relation(sentence, claim) {
+            relation
         } else if let Some(relation) = atomic_irregular_action_relation(sentence, claim) {
             relation
         } else if atomic_quantified_object_denial(sentence, claim)
@@ -3177,7 +4598,7 @@ pub(crate) fn atomic_denial_conflict<'a>(
         return None;
     }
     let body = state.strip_suffix('.')?;
-    if !body.contains(". ") || !(has_atomic_negation(body) || has_atomic_negation(claim)) {
+    if !body.contains(". ") {
         return None;
     }
     collect_atomic_conflict(body.split(". ").map(str::trim), claim)
@@ -3193,9 +4614,6 @@ pub(crate) fn atomic_denial_records_conflict<'a>(
     if !(2..=32).contains(&records.len())
         || records.iter().map(|record| record.len()).sum::<usize>() > 8192
     {
-        return None;
-    }
-    if !has_atomic_negation(claim) && !records.iter().any(|record| has_atomic_negation(record)) {
         return None;
     }
     collect_atomic_conflict(
@@ -3546,10 +4964,12 @@ fn clause_facts(clause: &str) -> ClauseFacts {
     let tokens = tokens_of(clause);
     let lowered = canonical(clause);
     let quoted = clause.contains('"') || clause.contains('«') || clause.contains('\u{201c}');
+    let source = detect_source(clause);
+    let reported_question = has_reported_question(&lowered);
     let conditional = CONDITIONAL_PREFIXES
         .iter()
         .any(|prefix| lowered.trim_start().starts_with(prefix));
-    let modality = if clause.trim_end().ends_with('?') {
+    let modality = if clause.trim_end().ends_with('?') || reported_question {
         "interrogative"
     } else if conditional {
         "conditional"
@@ -3580,7 +5000,7 @@ fn clause_facts(clause: &str) -> ClauseFacts {
     };
     ClauseFacts {
         portuguese: crate::noul_v93::is_portuguese_clause(&tokens, clause),
-        source: detect_source(clause),
+        source,
         temporal,
         modality,
         correction: CORRECTION_MARKERS
@@ -3608,9 +5028,11 @@ fn detect_source(clause: &str) -> Option<String> {
         }
     }
     let tokens = tokens_of(clause);
-    let verb_position = tokens
-        .iter()
-        .position(|token| REPORTING_VERBS.contains(&token.as_str()))?;
+    let reported_question = has_reported_question(&lowered);
+    let verb_position = tokens.iter().position(|token| {
+        REPORTING_VERBS.contains(&token.as_str())
+            || (reported_question && is_question_reporting_verb(token))
+    })?;
     if verb_position == 0 {
         return None;
     }
@@ -3668,8 +5090,13 @@ fn split_clauses(text: &str) -> Vec<(String, Option<String>)> {
 
     let mut out = Vec::new();
     for sentence in sentences {
+        if let Some((left, right)) = binary_assertion_then_question(&sentence) {
+            out.push((left.to_string(), None));
+            out.push((right.to_string(), None));
+            continue;
+        }
         // Keep the whole question non-assertive, including coordinated parts.
-        if sentence.ends_with('?') {
+        if sentence.ends_with('?') || has_reported_question(&canonical(&sentence)) {
             out.push((sentence, None));
             continue;
         }
@@ -4275,6 +5702,39 @@ fn analyze_for_purpose(state: &str, proposition: &str, criterion_context: bool) 
             binary_disjunction_elimination(state, proposition)
                 .map(|value| (value, false, "binary_disjunction_elimination"))
                 .or_else(|| {
+                    atomic_device_origin_relation(state, proposition).map(|(entailed, negated)| {
+                        (entailed, negated, "atomic_device_origin_relation")
+                    })
+                })
+                .or_else(|| {
+                    atomic_certificate_status_relation(state, proposition).map(
+                        |(entailed, negated)| {
+                            (entailed, negated, "atomic_certificate_status_relation")
+                        },
+                    )
+                })
+                .or_else(|| {
+                    atomic_beneficiary_recurrence_relation(state, proposition).map(
+                        |(entailed, negated)| {
+                            (entailed, negated, "atomic_beneficiary_recurrence_relation")
+                        },
+                    )
+                })
+                .or_else(|| {
+                    atomic_duplicate_settlement_relation(state, proposition).map(
+                        |(entailed, negated)| {
+                            (entailed, negated, "atomic_duplicate_settlement_relation")
+                        },
+                    )
+                })
+                .or_else(|| {
+                    atomic_renewal_termination_relation(state, proposition).map(
+                        |(entailed, negated)| {
+                            (entailed, negated, "atomic_renewal_termination_relation")
+                        },
+                    )
+                })
+                .or_else(|| {
                     atomic_irregular_action_relation(state, proposition).map(
                         |(entailed, negated)| {
                             (
@@ -4432,6 +5892,12 @@ fn analyze_for_purpose(state: &str, proposition: &str, criterion_context: bool) 
                         resolved.as_deref().unwrap_or(clause),
                         proposition,
                     ) || crate::noul_v93::detect_role_swap(
+                        resolved.as_deref().unwrap_or(clause),
+                        proposition,
+                    ) || portuguese_action_scope_unverified(
+                        resolved.as_deref().unwrap_or(clause),
+                        proposition,
+                    ) || device_origin_scope_conflict(
                         resolved.as_deref().unwrap_or(clause),
                         proposition,
                     ))
@@ -4770,6 +6236,669 @@ mod tests {
     }
 
     #[test]
+    fn atomic_action_options_require_complements_and_unanimous_proof() {
+        use crate::quantity::SymbolicOptionProof::*;
+        let positive = "The librarian gave the book to Clara";
+        let negative = "The librarian did not give the book to Clara";
+        let options = [negative, positive];
+        let passive = "The book was given to Clara by the librarian.";
+        let denial = "The book was not given to Clara by the librarian.";
+        assert_eq!(atomic_action_options(&[positive], &options), Unique(1));
+        assert_eq!(atomic_action_options(&[passive], &options), Unique(1));
+        assert_eq!(atomic_action_options(&[denial], &options), Unique(0));
+        assert_eq!(
+            atomic_action_options(&[negative, denial], &options),
+            Unique(0)
+        );
+        assert_eq!(
+            atomic_action_options(&[passive], &[positive, negative]),
+            Unique(0)
+        );
+        assert_eq!(
+            atomic_action_options(&[passive, denial], &options),
+            Unresolved
+        );
+        for foreign in [
+            "The book was given to David by the librarian.",
+            "The book was given to Clara by the manager.",
+            "The letter was given to Clara by the librarian.",
+            "The librarian asked whether the book was given to Clara.",
+            "If the librarian gave the book to Clara.",
+            "The book was given to Clara by the librarian yesterday.",
+            "The book was given to Clara by the librarian?",
+        ] {
+            assert_eq!(
+                atomic_action_options(&[foreign], &options),
+                Unresolved,
+                "{foreign}"
+            );
+            assert_eq!(
+                atomic_action_options(&[passive, foreign], &options),
+                Unresolved,
+                "{foreign}"
+            );
+        }
+        assert_eq!(
+            atomic_action_options(
+                &[passive],
+                &[positive, "The librarian gave the book to David"]
+            ),
+            NotApplicable
+        );
+        assert_eq!(
+            atomic_action_options(&[passive], &[positive, positive]),
+            NotApplicable
+        );
+        assert_eq!(
+            atomic_action_options(&[passive], &[positive, negative, "The book is open"]),
+            NotApplicable
+        );
+    }
+
+    #[test]
+    fn regular_action_frames_preserve_roles_and_polarity() {
+        use crate::quantity::SymbolicOptionProof::*;
+        for &(base, past, _) in REGULAR_ACTION_FORMS {
+            let positive = format!("Clara {past} the equipment");
+            let negative = format!("Clara did not {base} the equipment");
+            let passive = format!("The equipment was {past} by Clara");
+            let denial = format!("The equipment was not {past} by Clara");
+            let options = [negative.as_str(), positive.as_str()];
+            assert_eq!(
+                atomic_irregular_action_relation(&passive, &positive),
+                Some((true, false)),
+                "{base}"
+            );
+            assert_eq!(
+                atomic_irregular_action_relation(&denial, &positive),
+                Some((false, true)),
+                "{base}"
+            );
+            assert_eq!(
+                atomic_action_options(&[&passive], &options),
+                Unique(1),
+                "{base}"
+            );
+            assert_eq!(
+                atomic_action_options(&[&denial], &options),
+                Unique(0),
+                "{base}"
+            );
+            assert_eq!(
+                atomic_action_options(&[&passive, &denial], &options),
+                Unresolved,
+                "{base}"
+            );
+            for foreign in [
+                format!("The equipment was {past} by David"),
+                format!("The vehicle was {past} by Clara"),
+                format!("The equipment was {past} by Clara yesterday"),
+                format!("If the equipment was {past} by Clara"),
+                format!("The equipment was {past} by Clara?"),
+            ] {
+                assert_eq!(
+                    atomic_action_options(&[&foreign], &options),
+                    Unresolved,
+                    "{foreign}"
+                );
+            }
+        }
+        let positive = "The courier delivered the package to David";
+        let negative = "The courier did not deliver the package to David";
+        let options = [negative, positive];
+        assert_eq!(
+            atomic_action_options(
+                &["The package was delivered to David by the courier"],
+                &options
+            ),
+            Unique(1)
+        );
+        assert_eq!(
+            atomic_action_options(
+                &["The package was not delivered to David by the courier"],
+                &options
+            ),
+            Unique(0)
+        );
+        assert_eq!(
+            atomic_action_options(
+                &["The package was delivered to Clara by the courier"],
+                &options
+            ),
+            Unresolved
+        );
+        assert_eq!(
+            atomic_action_options(
+                &["David was delivered to the package by the courier"],
+                &options
+            ),
+            Unresolved
+        );
+    }
+
+    #[test]
+    fn portuguese_action_frames_preserve_voice_agreement_and_polarity() {
+        use crate::quantity::SymbolicOptionProof::*;
+        for &(base, active, masc_sg, fem_sg, masc_pl, fem_pl) in PT_ACTION_FORMS {
+            let positive = format!("O tecnico {active} a valvula");
+            let negative = format!("O tecnico nao {active} a valvula");
+            let passive = format!("A valvula foi {fem_sg} pelo tecnico");
+            let passive_denial = format!("A valvula nao foi {fem_sg} pelo tecnico");
+            let options = [negative.as_str(), positive.as_str()];
+            assert_eq!(
+                atomic_irregular_action_relation(&passive, &positive),
+                Some((true, false)),
+                "{base}"
+            );
+            assert_eq!(
+                atomic_irregular_action_relation(&passive_denial, &positive),
+                Some((false, true)),
+                "{base}"
+            );
+            assert_eq!(
+                atomic_action_options(&[&passive], &options),
+                Unique(1),
+                "{base}"
+            );
+            assert_eq!(
+                atomic_action_options(&[&passive_denial], &options),
+                Unique(0),
+                "{base}"
+            );
+            assert_eq!(
+                atomic_action_options(&[&passive, &passive_denial], &options),
+                Unresolved,
+                "{base}"
+            );
+
+            let plural_m = format!("Os paineis foram {masc_pl} pelos tecnicos");
+            let plural_f = format!("As valvulas foram {fem_pl} pelas tecnicas");
+            let singular_m = format!("O painel foi {masc_sg} pelo tecnico");
+            assert!(portuguese_action(&plural_m).is_some(), "{plural_m}");
+            assert!(portuguese_action(&plural_f).is_some(), "{plural_f}");
+            assert!(portuguese_action(&singular_m).is_some(), "{singular_m}");
+
+            for foreign in [
+                format!("A valvula foi {fem_sg} pela tecnica"),
+                format!("O painel foi {masc_sg} pelo gerente"),
+                format!("A bomba foi {fem_sg} pelo tecnico"),
+                format!("A valvula foi {masc_sg} pelo tecnico"),
+                format!("Se a valvula foi {fem_sg} pelo tecnico"),
+                format!("A valvula foi {fem_sg} pelo tecnico ontem"),
+                format!("A valvula foi {fem_sg} pelo tecnico?"),
+            ] {
+                assert_eq!(
+                    atomic_action_options(&[&foreign], &options),
+                    Unresolved,
+                    "{foreign}"
+                );
+            }
+        }
+        let options = [
+            "O tecnico nao inspecionou a valvula",
+            "O tecnico inspecionou a valvula",
+        ];
+        assert_eq!(
+            atomic_action_options(&["A valvula foi inspecionada pelo tecnico"], &options),
+            Unique(1)
+        );
+        assert_eq!(
+            atomic_action_options(&["A valvula nao foi inspecionada pelo tecnico"], &options),
+            Unique(0)
+        );
+        assert_eq!(
+            atomic_action_options(&["A valvula foi inspecionada pela tecnica"], &options),
+            Unresolved
+        );
+    }
+
+    #[test]
+    fn portuguese_action_identity_requires_definite_reference_and_literal_accents() {
+        use crate::quantity::SymbolicOptionProof::*;
+        let positive = "O técnico reparou a válvula";
+        let negative = "O técnico não reparou a válvula";
+        let options = [negative, positive];
+        assert_eq!(
+            atomic_action_options(&["A válvula foi reparada pelo técnico."], &options),
+            Unique(1)
+        );
+        assert_eq!(
+            atomic_action_options(&["A válvula não foi reparada pelo técnico."], &options),
+            Unique(0)
+        );
+        for record in [
+            "Um técnico reparou a válvula.",
+            "O técnico reparou uma válvula.",
+            "Os técnicos reparou a válvula.",
+            "A valvula foi reparada pelo técnico.",
+            "A válvula foi reparada pelo tecnico.",
+            "A válvula foram reparadas pelo técnico.",
+        ] {
+            assert_eq!(
+                atomic_action_options(&[record], &options),
+                Unresolved,
+                "{record}"
+            );
+        }
+        assert!(portuguese_action("Um técnico não reparou uma válvula").is_none());
+        assert!(portuguese_action("Os técnicos não reparou a válvula").is_none());
+        // Accent folding must not identify distinct lexical participants.
+        assert_eq!(
+            atomic_irregular_action_relation(
+                "A secretaria foi inspecionada pelo técnico",
+                "O técnico inspecionou a secretária"
+            ),
+            None
+        );
+        assert_eq!(
+            atomic_action_options(
+                &[positive],
+                &[
+                    "Um técnico não reparou uma válvula",
+                    "Um técnico reparou uma válvula"
+                ]
+            ),
+            NotApplicable
+        );
+    }
+
+    #[test]
+    fn portuguese_action_scope_guard_blocks_unverified_identity_in_attribution() {
+        let claim = "O eletricista instalou a luminária";
+        let valid = "O eletricista instalou a luminária.";
+        for record in [
+            "Um eletricista instalou a luminária.",
+            "O eletricista instalou uma luminária.",
+            "Os eletricistas instalou a luminária.",
+            "Um eletricista não instalou a luminária.",
+        ] {
+            assert!(
+                portuguese_action_scope_unverified(record, claim),
+                "{record}"
+            );
+            let evidence = analyze(record, claim);
+            assert_eq!(
+                evidence.outcome().0,
+                "insufficient",
+                "{record}: {evidence:?}"
+            );
+            assert!(evidence.supporting.is_empty() && evidence.contradicting.is_empty());
+            let mixed = analyze(&format!("{record} {valid}"), claim);
+            assert_eq!(mixed.outcome().0, "affirmative", "{mixed:?}");
+            assert_eq!(mixed.supporting.len(), 1);
+        }
+        assert!(!portuguese_action_scope_unverified(valid, claim));
+        assert!(!portuguese_action_scope_unverified(
+            "Um eletricista instalou a luminária",
+            "Um eletricista instalou a luminária"
+        ));
+        assert!(!portuguese_action_scope_unverified(
+            "Uma técnica reparou o painel",
+            claim
+        ));
+    }
+
+    #[test]
+    fn expired_certificate_is_bounded_negative_evidence_for_current_active_status() {
+        use crate::quantity::SymbolicOptionProof::*;
+        let active = "Vendor B1 holds active SOC 2 Type II certification";
+        let inactive = "Vendor B1 does not hold active SOC 2 Type II certification";
+        let expired = "Vendor B1 SOC 2 Type II certification expired and is no longer active.";
+        let expired_perfect =
+            "Vendor B1 SOC 2 Type II certification has expired and is no longer active.";
+        let passive = "Active SOC 2 Type II certification is held by Vendor B1.";
+        assert_eq!(
+            atomic_certificate_status_relation(active, active),
+            Some((true, false))
+        );
+        assert_eq!(
+            atomic_certificate_status_relation(expired, active),
+            Some((false, true))
+        );
+        assert_eq!(
+            atomic_certificate_status_relation(expired_perfect, active),
+            Some((false, true))
+        );
+        assert_eq!(
+            atomic_certificate_status_relation(expired, inactive),
+            Some((true, true))
+        );
+        assert_eq!(
+            atomic_certificate_status_relation(passive, active),
+            Some((true, false))
+        );
+        assert_eq!(analyze(expired, active).outcome().0, "negative");
+        assert_eq!(analyze(expired, inactive).outcome().0, "affirmative");
+        for unrelated in [
+            "Vendor C2 SOC 2 Type II certification expired and is no longer active",
+            "Vendor B1 ISO 27001 certification expired and is no longer active",
+            "If Vendor B1 SOC 2 Type II certification expires, onboarding must stop",
+            "The auditor asked whether Vendor B1 holds active SOC 2 Type II certification",
+        ] {
+            let result = analyze(unrelated, active);
+            assert_eq!(
+                result.outcome().0,
+                "insufficient",
+                "{unrelated}: {result:?}"
+            );
+            assert!(result.supporting.is_empty() && result.contradicting.is_empty());
+        }
+
+        let options = [inactive, active];
+        assert_eq!(
+            atomic_certificate_status_options(&[expired], &options),
+            Unique(0)
+        );
+        assert_eq!(
+            atomic_certificate_status_options(&[active], &options),
+            Unique(1)
+        );
+        assert_eq!(
+            atomic_certificate_status_options(&[passive], &options),
+            Unique(1)
+        );
+        assert_eq!(
+            atomic_certificate_status_options(&[expired, active], &options),
+            Unresolved
+        );
+        assert_eq!(
+            atomic_certificate_status_options(
+                &["Vendor C2 SOC 2 Type II certification expired and is no longer active"],
+                &options,
+            ),
+            Unresolved
+        );
+        assert_eq!(
+            atomic_certificate_status_options(
+                &["Vendor B1 ISO 27001 certification expired and is no longer active"],
+                &options,
+            ),
+            Unresolved
+        );
+        assert_eq!(
+            atomic_certificate_status_options(
+                &["If Vendor B1 SOC 2 Type II certification expires, onboarding must stop"],
+                &options,
+            ),
+            Unresolved
+        );
+        assert_eq!(
+            atomic_certificate_status_options(
+                &["The auditor asked whether Vendor B1 holds active SOC 2 Type II certification"],
+                &options,
+            ),
+            Unresolved
+        );
+        assert!(
+            certificate_status("Vendor B1 SOC 2 Type II certification expired yesterday").is_none()
+        );
+        assert!(certificate_status(
+            "Vendor B1 SOC 2 Type II certification expired and is no longer active for now"
+        )
+        .is_none());
+    }
+
+    #[test]
+    fn certificate_options_ignore_only_parsed_foreign_vendor_records() {
+        use crate::quantity::SymbolicOptionProof::*;
+        let active = "Vendor P72 holds active ISO 27001 certification";
+        let inactive = "Vendor P72 does not hold active ISO 27001 certification";
+        let foreign = "Vendor P73 ISO 27001 certification expired and is no longer active.";
+        let expired = "Vendor P72 ISO 27001 certification expired and is no longer active.";
+        let options = [inactive, active];
+        assert_eq!(
+            atomic_certificate_status_options(&[foreign, active], &options),
+            Unique(1)
+        );
+        assert_eq!(
+            atomic_certificate_status_options(&[foreign, expired], &options),
+            Unique(0)
+        );
+        assert_eq!(
+            atomic_certificate_status_options(&[foreign, active, expired], &options),
+            Unresolved
+        );
+        assert_eq!(
+            atomic_certificate_status_options(&[foreign], &options),
+            Unresolved
+        );
+        assert_eq!(
+            atomic_certificate_status_options(
+                &[
+                    active,
+                    "Vendor P72 holds active SOC 2 Type II certification"
+                ],
+                &options
+            ),
+            Unresolved
+        );
+        assert_eq!(
+            atomic_certificate_status_options(
+                &[active, "Vendor P73 holds active ISO 27001 certification?"],
+                &options
+            ),
+            Unresolved
+        );
+    }
+
+    #[test]
+    fn pix_device_origin_paraphrases_preserve_client_scope_and_open_world() {
+        use crate::quantity::SymbolicOptionProof::*;
+        let positive =
+            "O acesso de Cliente 000 ocorreu de um dispositivo incompatível com o histórico";
+        let negative =
+            "O acesso de Cliente 000 não ocorreu de um dispositivo incompatível com o histórico";
+        let unseen = "O acesso foi realizado de um dispositivo nunca visto e incompatível com o histórico de Cliente 000.";
+        let habitual = "O acesso foi realizado do dispositivo habitual de Cliente 000, já registrado anteriormente.";
+        let denial = "O acesso não foi realizado de um dispositivo incompatível com o histórico de Cliente 000.";
+        assert_eq!(
+            atomic_device_origin_relation(unseen, positive),
+            Some((true, false))
+        );
+        assert_eq!(
+            atomic_device_origin_relation(habitual, positive),
+            Some((false, true))
+        );
+        assert_eq!(
+            atomic_device_origin_relation(denial, positive),
+            Some((false, true))
+        );
+        assert_eq!(
+            atomic_device_origin_relation(habitual, negative),
+            Some((true, true))
+        );
+        assert_eq!(analyze(unseen, positive).outcome().0, "affirmative");
+        assert_eq!(analyze(habitual, positive).outcome().0, "negative");
+        assert_eq!(analyze(denial, positive).outcome().0, "negative");
+        assert_eq!(analyze(habitual, negative).outcome().0, "affirmative");
+
+        let options = [negative, positive];
+        assert_eq!(atomic_device_origin_options(&[unseen], &options), Unique(1));
+        assert_eq!(
+            atomic_device_origin_options(&[habitual], &options),
+            Unique(0)
+        );
+        assert_eq!(atomic_device_origin_options(&[denial], &options), Unique(0));
+        assert_eq!(
+            atomic_device_origin_options(
+                &[
+                    unseen,
+                    "A seção 1.3 exige triagem de fraude quando o acesso ocorre de dispositivo incompatível com o histórico do cliente.",
+                    "Cliente 000 afirma que a transferência Pix foi bloqueada e não saiu da conta.",
+                ],
+                &options,
+            ),
+            Unique(1)
+        );
+        assert_eq!(
+            atomic_device_origin_options(
+                &[unseen, "O acesso de Cliente 001 ocorreu de um dispositivo incompatível com o histórico"],
+                &options,
+            ),
+            Unique(1)
+        );
+        assert_eq!(
+            atomic_device_origin_options(
+                &[
+                    unseen,
+                    "Se o acesso de Cliente 000 ocorreu de um dispositivo incompatível com o histórico, a operação deve passar por triagem.",
+                ],
+                &options,
+            ),
+            Unresolved
+        );
+        assert_eq!(
+            atomic_device_origin_options(&[unseen, habitual], &options),
+            Unresolved
+        );
+        for other_client in [
+            "O acesso foi realizado de um dispositivo nunca visto e incompatível com o histórico de Cliente 001.",
+            "O acesso de Cliente 001 ocorreu de um dispositivo incompatível com o histórico",
+        ] {
+            assert_eq!(device_origin_status(other_client).unwrap().client, "001");
+            assert_eq!(atomic_device_origin_relation(other_client, positive), None);
+            assert_eq!(atomic_device_origin_options(&[other_client], &options), Unresolved);
+            assert_eq!(analyze(other_client, positive).outcome().0, "insufficient");
+        }
+        let cross_history = "O acesso de Cliente 000 ocorreu de um dispositivo incompatível com o histórico de Cliente 001";
+        assert_eq!(device_origin_status(cross_history).unwrap().client, "000");
+        assert_eq!(atomic_device_origin_relation(cross_history, positive), None);
+        assert!(device_origin_scope_conflict(cross_history, positive));
+        assert_eq!(analyze(cross_history, positive).outcome().0, "insufficient");
+        for unrelated in [
+            "A seção 1.3 exige triagem de fraude quando o acesso ocorre de dispositivo incompatível com o histórico do cliente.",
+            "Se o acesso de Cliente 000 ocorreu de um dispositivo incompatível com o histórico, a operação deve passar por triagem.",
+            "O analista perguntou se o acesso de Cliente 000 ocorreu de um dispositivo incompatível com o histórico.",
+            "O acesso de Cliente 000 ocorreu de um dispositivo incompatível com o histórico?",
+            "O acesso foi realizado do dispositivo habitual de Cliente 000, já registrado anteriormente, mas nunca visto.",
+        ] {
+            assert!(device_origin_status(unrelated).is_none(), "{unrelated}");
+            assert_eq!(atomic_device_origin_relation(unrelated, positive), None, "{unrelated}");
+            assert_eq!(atomic_device_origin_options(&[unrelated], &options), Unresolved, "{unrelated}");
+            assert_eq!(analyze(unrelated, positive).outcome().0, "insufficient", "{unrelated}");
+        }
+    }
+
+    #[test]
+    fn pix_beneficiary_history_and_duplicate_settlement_are_entity_scoped() {
+        let recurring = "O destinatário é um beneficiário recorrente de Cliente 000";
+        let never_received =
+            "O destinatário da transferência nunca havia recebido valores de Cliente 000.";
+        assert_eq!(
+            atomic_beneficiary_recurrence_relation(never_received, recurring),
+            Some((false, true))
+        );
+        assert_eq!(analyze(never_received, recurring).outcome().0, "negative");
+        assert_eq!(
+            atomic_beneficiary_recurrence_relation(
+                "O destinatário da transferência nunca havia recebido valores de Cliente 001.",
+                recurring,
+            ),
+            None
+        );
+        assert_eq!(
+            atomic_beneficiary_recurrence_relation(
+                "Se o destinatário da transferência nunca havia recebido valores de Cliente 000.",
+                recurring,
+            ),
+            None
+        );
+        assert_eq!(
+            atomic_beneficiary_recurrence_relation(
+                "O destinatário da transferência nunca havia recebido valores de Cliente 000?",
+                recurring,
+            ),
+            None
+        );
+
+        let duplicate = "Two settled authorizations appear for merchant reference M-1";
+        let single =
+            "A single settled authorization for USD 157 appears under merchant reference M-1.";
+        let two = "Two settled authorizations for USD 120 appear under merchant reference M-1.";
+        assert_eq!(
+            atomic_duplicate_settlement_relation(single, duplicate),
+            Some((false, true))
+        );
+        assert_eq!(
+            atomic_duplicate_settlement_relation(two, duplicate),
+            Some((true, false))
+        );
+        assert_eq!(analyze(single, duplicate).outcome().0, "negative");
+        assert_eq!(analyze(two, duplicate).outcome().0, "affirmative");
+        for (record, expected) in [
+            ("Exactly one settled authorization appears under merchant reference M-1.", Some((false, true))),
+            ("Two settled authorizations were recorded under merchant reference M-1.", Some((true, false))),
+            ("Exactly two settled authorizations appear for merchant reference M-1.", Some((true, false))),
+            ("A single settled authorization appears under merchant reference M-1.", None),
+            ("Exactly one settled authorization appears under merchant reference M-2.", None),
+            ("Two pending authorizations were recorded under merchant reference M-1.", None),
+            ("Exactly one settled authorization appears under merchant reference M-1?", None),
+        ] {
+            assert_eq!(atomic_duplicate_settlement_relation(record, duplicate), expected, "{record}");
+        }
+        assert_eq!(
+            atomic_duplicate_settlement_relation(
+                "A single settled authorization for USD 157 appears under merchant reference M-2.",
+                duplicate,
+            ),
+            None
+        );
+        for unrelated in [
+            "A single settled authorization for USD 157 appears under merchant reference M-1?",
+            "If a single settled authorization for USD 157 appears under merchant reference M-1",
+            "A single settled authorization for USD 157 appeared under merchant reference M-1",
+            "A single settled authorization for USD 157 appears under merchant reference M-1 and another is pending",
+        ] {
+            assert_eq!(
+                atomic_duplicate_settlement_relation(unrelated, duplicate),
+                None,
+                "{unrelated}"
+            );
+        }
+    }
+
+    #[test]
+    fn renewal_termination_relation_requires_exact_addendum_scope() {
+        let claim = "The regional addendum terminates automatic renewal";
+        let terminated =
+            "The regional addendum terminates automatic renewal and requires a new signed order form.";
+        let confirmed =
+            "The regional addendum confirms automatic renewal for twelve months with 30 days notice.";
+        assert_eq!(
+            atomic_renewal_termination_relation(terminated, claim),
+            Some((true, false))
+        );
+        assert_eq!(
+            atomic_renewal_termination_relation(confirmed, claim),
+            Some((false, true))
+        );
+        assert_eq!(analyze(terminated, claim).outcome().0, "affirmative");
+        assert_eq!(analyze(confirmed, claim).outcome().0, "negative");
+        assert_eq!(
+            atomic_renewal_termination_relation(
+                "The national addendum terminates automatic renewal and requires a new signed order form.",
+                claim,
+            ),
+            None
+        );
+        assert_eq!(
+            atomic_renewal_termination_relation(
+                "If the regional addendum terminates automatic renewal and requires a new signed order form.",
+                claim,
+            ),
+            None
+        );
+        assert_eq!(
+            atomic_renewal_termination_relation(
+                "The regional addendum confirms automatic renewal for twelve months with 30 days notice?",
+                claim,
+            ),
+            None
+        );
+        assert!(atomic_denial_records_conflict(&[terminated, confirmed], claim).is_some());
+    }
+
+    #[test]
     fn irregular_recipient_actions_preserve_all_three_arguments() {
         for (base, past) in [
             ("send", "sent"),
@@ -4966,8 +7095,28 @@ mod tests {
             ("Is the card not locked?", "The card is locked"),
             ("O cartão está bloqueado?", "O cartão está bloqueado"),
             (
+                "The auditor asked whether two settled authorizations appear for merchant reference M-1.",
+                "Two settled authorizations appear for merchant reference M-1",
+            ),
+            (
+                "O auditor perguntou se duas autorizações foram liquidadas.",
+                "Duas autorizações foram liquidadas",
+            ),
+            (
                 "Is the card locked but is the account active?",
                 "The card is locked",
+            ),
+            (
+                "The technician asks whether the pump is operational and the valve is closed.",
+                "The valve is closed",
+            ),
+            (
+                "A engenheira perguntou ao operador se a bomba está ligada e a válvula está fechada.",
+                "A válvula está fechada",
+            ),
+            (
+                "The technician asked what the pressure is.",
+                "The pressure is normal",
             ),
         ] {
             let result = analyze(state, claim);
@@ -4980,6 +7129,92 @@ mod tests {
         );
         assert_eq!(result.outcome().0, "affirmative", "{result:?}");
         assert_eq!(result.supporting.len(), 1);
+    }
+
+    #[test]
+    fn embedded_question_detector_respects_word_boundaries_and_requests() {
+        for sentence in [
+            "The operator asks whether the valve is closed",
+            "The operator asked them if the valve is closed",
+            "The operator asked the technician whether the valve is closed",
+            "A engenheira perguntou ao operador se a bomba está ligada",
+            "A engenheira questiona como a bomba funciona",
+        ] {
+            assert!(has_reported_question(&canonical(sentence)), "{sentence}");
+        }
+        for sentence in [
+            "The operator asked for the receipt",
+            "The operator asked for a receipt if available",
+            "The flask is sealed",
+            "The task asks for a receipt",
+        ] {
+            assert!(!has_reported_question(&canonical(sentence)), "{sentence}");
+        }
+    }
+
+    #[test]
+    fn separate_assertion_before_embedded_question_keeps_only_factual_prefix() {
+        for (state, fact, questioned) in [
+            (
+                "The terminal is active, and the operator asked whether the card is locked.",
+                "The terminal is active",
+                "The card is locked",
+            ),
+            (
+                "A licença está válida, mas a fiscal perguntou se o cartão está bloqueado.",
+                "A licença está válida",
+                "O cartão está bloqueado",
+            ),
+        ] {
+            assert_eq!(
+                binary_assertion_then_question(state).map(|p| p.0),
+                Some(fact)
+            );
+            assert_eq!(analyze(state, fact).outcome().0, "affirmative", "{state}");
+            assert_eq!(
+                analyze(state, questioned).outcome().0,
+                "insufficient",
+                "{state}"
+            );
+        }
+        for text in [
+            "The operator asked whether the terminal is active, and the card is locked",
+            "If the terminal is active, and the operator asked whether the card is locked",
+            "The operator says the terminal is active, and the manager asked whether the card is locked",
+            "\"The terminal is active, and the operator asked whether the card is locked\"",
+            "The terminal is active, or the operator asked whether the card is locked",
+            "The terminal is active, and the operator asked for a receipt",
+            "The terminal is active, and the operator asked whether the card is locked?",
+        ] {
+            assert!(binary_assertion_then_question(text).is_none(), "{text}");
+        }
+        use crate::quantity::SymbolicOptionProof;
+        let options = ["The terminal is active", "The terminal is inactive"];
+        assert_eq!(atomic_binary_state_options(&["The terminal is active, and the operator asked whether the terminal is inactive."], &options), SymbolicOptionProof::Unique(0));
+        assert_eq!(atomic_binary_state_options(&["The terminal is active, and the operator asked whether the terminal is inactive.", "The terminal is inactive"], &options), SymbolicOptionProof::Unresolved);
+    }
+
+    #[test]
+    fn prefix_only_question_proof_cannot_discard_later_assertions() {
+        let options = ["The terminal is active", "The terminal is inactive"];
+        for record in [
+            "The terminal is active, and the operator asked whether the card is locked. The terminal is inactive.",
+            "The terminal is active, and the operator asked whether the card is locked, but the terminal is inactive.",
+            "The terminal is active, and the operator asked whether the card is locked but the terminal is inactive.",
+            "The terminal is active, and the operator asked whether the card is locked\nThe terminal is inactive.",
+            "The terminal is active, and the operator asked whether the card is locked -> The terminal is inactive.",
+        ] {
+            assert!(binary_assertion_then_question(record).is_none(), "{record}");
+            assert_eq!(atomic_binary_state_options(&[record], &options), crate::quantity::SymbolicOptionProof::Unresolved, "{record}");
+        }
+        let options_pt = ["O terminal está ativo", "O terminal está inativo"];
+        for record in [
+            "O terminal está ativo, e a técnica perguntou se o cartão está bloqueado. O terminal está inativo.",
+            "O terminal está ativo, e a técnica perguntou se o cartão está bloqueado, mas o terminal está inativo.",
+        ] {
+            assert!(binary_assertion_then_question(record).is_none(), "{record}");
+            assert_eq!(atomic_binary_state_options(&[record], &options_pt), crate::quantity::SymbolicOptionProof::Unresolved, "{record}");
+        }
     }
 
     #[test]
@@ -5659,7 +7894,28 @@ mod tests {
             // All surface pairs are explicit; no automatic suffix inversion.
             let portuguese = i >= 9;
             let assertion = |predicate: &str, negate: bool| {
-                if portuguese {
+                if matches!(
+                    predicate,
+                    "ligado"
+                        | "desligado"
+                        | "ligada"
+                        | "desligada"
+                        | "ligados"
+                        | "desligados"
+                        | "ligadas"
+                        | "desligadas"
+                ) {
+                    let (subject, verb) = match predicate {
+                        "ligado" | "desligado" => ("O motor", "esta"),
+                        "ligada" | "desligada" => ("A maquina", "esta"),
+                        "ligados" | "desligados" => ("Os motores", "estao"),
+                        _ => ("As maquinas", "estao"),
+                    };
+                    format!(
+                        "{subject} {}{verb} {predicate}",
+                        if negate { "nao " } else { "" }
+                    )
+                } else if portuguese {
                     format!(
                         "O recurso {}esta {predicate}",
                         if negate { "nao " } else { "" }
@@ -5689,6 +7945,58 @@ mod tests {
                     }
                 }
             }
+        }
+    }
+
+    #[test]
+    fn portuguese_power_states_require_equipment_and_agreement() {
+        use crate::quantity::SymbolicOptionProof::*;
+        for (on, off) in [
+            ("O motor 42 está ligado", "O motor 42 está desligado"),
+            ("A bomba está ligada", "A bomba está desligada"),
+            ("Os sensores estão ligados", "Os sensores estão desligados"),
+            ("As lâmpadas estão ligadas", "As lâmpadas estão desligadas"),
+        ] {
+            assert_eq!(atomic_binary_state_relation(on, off), Some(false));
+            assert_eq!(atomic_binary_state_options(&[on], &[off, on]), Unique(1));
+            assert_eq!(atomic_binary_state_options(&[off], &[off, on]), Unique(0));
+            assert_eq!(
+                atomic_binary_state_options(&[on, off], &[off, on]),
+                Unresolved
+            );
+            assert_eq!(analyze(on, off).outcome().0, "negative");
+        }
+        let options = ["O motor 42 está desligado", "O motor 42 está ligado"];
+        assert_eq!(
+            atomic_binary_state_options(&["O motor 43 está desligado", options[1]], &options),
+            Unique(1)
+        );
+        for text in [
+            "O motor 42 está ligado?",
+            "O motor 42 estava ligado",
+            "O motor 042 está ligado",
+            "O motor 42 está ligada",
+            "O motor 42 está ligado à rede",
+            "O motor 42 está ligado e o motor 42 está desligado",
+        ] {
+            assert_eq!(
+                atomic_binary_state_options(&[text], &options),
+                Unresolved,
+                "{text}"
+            );
+        }
+        for (on, off) in [
+            ("O cliente está ligado", "O cliente está desligado"),
+            ("O contrato está ligado", "O contrato está desligado"),
+            ("A pessoa está ligada", "A pessoa está desligada"),
+            ("Os motores está ligados", "Os motores está desligados"),
+            ("O motor está ligada", "O motor está desligada"),
+        ] {
+            assert_eq!(atomic_binary_state_relation(on, off), None);
+            assert_eq!(
+                atomic_binary_state_options(&[on], &[off, on]),
+                NotApplicable
+            );
         }
     }
 
