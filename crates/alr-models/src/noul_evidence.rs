@@ -1035,6 +1035,7 @@ fn append_binary_formula(
     }
 }
 
+#[derive(Clone)]
 enum GroupedBinaryFormula {
     Atom(BinaryLiteral),
     Flat(bool, Vec<BinaryLiteral>),
@@ -1492,6 +1493,92 @@ pub(crate) fn independently_verify_binary_records(
     let models =
         enumerate_binary_models(&premises, &query, &scopes, &mut BTreeMap::new(), &mut 32768);
     models == Some(if conclusion { 2 } else { 1 })
+}
+
+/// Identify a sufficient inconsistent subset of original record indices.
+/// This diagnostic is called only after the primary solver reports a conflict.
+/// The independent enumerator must establish that no assignment satisfies
+/// the complete set before any record can be removed. Exhaustion retains
+/// records rather than falsely asserting a smaller conflict.
+pub(crate) fn binary_conflict_record_indices(records: &[&str], claim: &str) -> Vec<usize> {
+    if !(2..=10).contains(&records.len()) {
+        return Vec::new();
+    }
+    let Some((query, formulas)) = parse_binary_records(records, claim) else {
+        return Vec::new();
+    };
+    let mut scopes = BTreeSet::new();
+    collect_binary_scopes(&query, &mut scopes);
+    for formula in &formulas {
+        collect_binary_scopes(formula, &mut scopes);
+    }
+    if scopes.len() > 256 {
+        return Vec::new();
+    }
+    // Preserve the exact record boundaries of the parser. Each record can
+    // contain multiple complete premises; removal always operates on the
+    // whole record, never on a manufactured substring.
+    let mut start = 0;
+    let mut ranges = Vec::with_capacity(records.len());
+    for record in records {
+        let count = record
+            .trim()
+            .trim_end_matches('.')
+            .split(['.', ';'])
+            .count();
+        ranges.push(start..start + count);
+        start += count;
+    }
+    if start != formulas.len() {
+        return Vec::new();
+    }
+    let scopes: Vec<_> = scopes.into_iter().collect();
+    let mut budget = 32768;
+    if enumerate_binary_models(
+        &formulas,
+        &query,
+        &scopes,
+        &mut BTreeMap::new(),
+        &mut budget,
+    ) != Some(0)
+    {
+        return Vec::new();
+    }
+    let mut retained: Vec<_> = (0..records.len()).collect();
+    let mut order = retained.clone();
+    order.sort_by(|&a, &b| records[a].cmp(records[b]));
+    for candidate in order {
+        if retained.len() <= 1 || budget == 0 {
+            break;
+        }
+        let trial: Vec<_> = retained
+            .iter()
+            .copied()
+            .filter(|&i| i != candidate)
+            .collect();
+        let subset: Vec<_> = trial
+            .iter()
+            .flat_map(|&i| formulas[ranges[i].clone()].iter().cloned())
+            .collect();
+        // Do not enumerate variables that no longer occur in this subset.
+        let mut trial_scopes = BTreeSet::new();
+        collect_binary_scopes(&query, &mut trial_scopes);
+        for formula in &subset {
+            collect_binary_scopes(formula, &mut trial_scopes);
+        }
+        let trial_scopes: Vec<_> = trial_scopes.into_iter().collect();
+        if enumerate_binary_models(
+            &subset,
+            &query,
+            &trial_scopes,
+            &mut BTreeMap::new(),
+            &mut budget,
+        ) == Some(0)
+        {
+            retained = trial;
+        }
+    }
+    retained
 }
 
 /// A bounded single-record proof of an atomic binary claim. Unit propagation

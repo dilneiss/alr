@@ -172,6 +172,10 @@ pub struct NoulV93Outcome {
     pub balanced: NoulOperatingDecision,
     pub conservative: NoulOperatingDecision,
     pub evidence_items: Vec<NoulEvidenceSlot>,
+    /// Original zero-based record indices forming a verified inconsistent
+    /// subset. This is a diagnostic, not a vote against the proposition.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub joint_conflict_records: Vec<usize>,
     pub reason: String,
     pub used_neural_encoder: bool,
     pub action_authorized: bool,
@@ -2183,6 +2187,11 @@ fn evaluate_noul_with_role_scope(
                         conflict_kind: ConflictKind::None,
                     })
                     .collect(),
+                joint_conflict_records: if independent && reason == "compound_binary_inconsistent" {
+                    crate::noul_evidence::binary_conflict_record_indices(records, proposition)
+                } else {
+                    Vec::new()
+                },
                 used_neural_encoder: false,
                 action_authorized: false,
             };
@@ -2841,6 +2850,7 @@ fn evaluate_noul_with_role_scope(
         balanced,
         conservative,
         evidence_items: slots,
+        joint_conflict_records: Vec::new(),
         used_neural_encoder: used_neural,
         action_authorized: false,
     }
@@ -2862,6 +2872,89 @@ mod tests {
         assert!(!analyze_clause_negation(
             "Nao e impossivel aprovar o reembolso"
         ));
+    }
+
+    #[test]
+    fn independent_conflict_diagnostics_preserve_record_boundaries() {
+        for (records, claim, expected) in [
+            (
+                vec![
+                    "The card 101 is active or valid.",
+                    "The card 101 is inactive.",
+                    "The card 101 is invalid.",
+                    "The terminal 202 is active.",
+                ],
+                "The card 101 is open",
+                vec![0, 1, 2],
+            ),
+            (
+                vec![
+                    "The card 101 is active or valid.",
+                    "The terminal 202 is active.",
+                    "The terminal 202 is inactive.",
+                ],
+                "The card 101 is active",
+                vec![1, 2],
+            ),
+            (
+                vec![
+                    "The card 101 is active or valid.",
+                    "The terminal 202 is active. The terminal 202 is inactive.",
+                ],
+                "The card 101 is active",
+                vec![1],
+            ),
+            (
+                vec![
+                    "O cartão 101 está ativo ou válido.",
+                    "O cartão 101 está inativo.",
+                    "O cartão 101 está inválido.",
+                    "O terminal 202 está aberto.",
+                ],
+                "O cartão 101 está aberto",
+                vec![0, 1, 2],
+            ),
+            (
+                vec![
+                    "The card 101 is active or valid.",
+                    "The card 101 is inactive.",
+                    "The card 102 is invalid.",
+                ],
+                "The card 101 is open",
+                vec![],
+            ),
+            (
+                vec![
+                    "The card 101 is active or valid.",
+                    "The card 101 is inactive.",
+                    "The card 101 might be invalid.",
+                ],
+                "The card 101 is open",
+                vec![],
+            ),
+        ] {
+            let expected_text: std::collections::BTreeSet<_> =
+                expected.iter().map(|&i| records[i]).collect();
+            for order in [records.clone(), records.into_iter().rev().collect()] {
+                let result =
+                    evaluate_noul_open_world_records_scoped(&order, claim, None, None, None);
+                let actual: std::collections::BTreeSet<_> = result
+                    .joint_conflict_records
+                    .iter()
+                    .map(|&i| order[i])
+                    .collect();
+                assert_eq!(actual, expected_text, "{order:?}: {result:?}");
+                if !expected.is_empty() {
+                    assert_eq!(result.state, NoulDecisionState::Unknown);
+                    assert_eq!(result.reason, "compound_binary_inconsistent");
+                    assert!(result
+                        .evidence_items
+                        .iter()
+                        .all(|item| item.entail_score == 0.0 && item.contradict_score == 0.0));
+                }
+                assert!(!result.action_authorized);
+            }
+        }
     }
 
     #[test]
