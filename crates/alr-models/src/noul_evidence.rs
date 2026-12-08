@@ -2181,10 +2181,13 @@ fn irregular_past_form(base: &str) -> Option<&'static str> {
         .find_map(|&(b, past, _)| (b == base).then_some(past))
 }
 
-/// Exact simple-past transitive denial in active or explicit-agent passive
-/// voice. Irregular forms are equivalent only in the predicate slot.
+/// Exact simple-past transitive relation in active or explicit-agent passive
+/// voice. Returns (entailment, evidence negation) for identical action frames.
 /// Do not infer missing objects, quantifier subsumption or temporal scope.
-pub(crate) fn atomic_irregular_past_denial(evidence: &str, claim: &str) -> bool {
+pub(crate) fn atomic_irregular_action_relation(
+    evidence: &str,
+    claim: &str,
+) -> Option<(bool, bool)> {
     fn surface(text: &str) -> Option<Vec<&str>> {
         let text = text.trim();
         let text = text.strip_suffix('.').unwrap_or(text).trim_end();
@@ -2311,16 +2314,21 @@ pub(crate) fn atomic_irregular_past_denial(evidence: &str, claim: &str) -> bool 
         })
     }
     // Fast reject before allocating or classifying unrelated records.
-    if !evidence.contains(" did not ")
-        && !evidence.contains(" was not ")
-        && !evidence.contains(" were not ")
-    {
-        return false;
+    let left_negated = evidence.contains(" not ");
+    let right_negated = claim.contains(" not ");
+    if !left_negated && !right_negated && (evidence.contains(" by ") == claim.contains(" by ")) {
+        return None;
     }
-    let (Some(left), Some(right)) = (surface(evidence), surface(claim)) else {
-        return false;
-    };
-    matches!((action(&left, true), action(&right, false)), (Some(a), Some(b)) if a == b)
+    let left = surface(evidence)?;
+    let right = surface(claim)?;
+    let a = action(&left, left_negated)?;
+    let b = action(&right, right_negated)?;
+    (a == b).then_some((left_negated == right_negated, left_negated))
+}
+
+pub(crate) fn atomic_irregular_past_denial(evidence: &str, claim: &str) -> bool {
+    evidence.contains(" not ")
+        && atomic_irregular_action_relation(evidence, claim) == Some((false, true))
 }
 
 /// A denial over every member of an explicitly named class refutes a
@@ -3517,31 +3525,42 @@ fn analyze_for_purpose(state: &str, proposition: &str, criterion_context: bool) 
                 reason: "grouped_binary_scope_unverified".to_string(),
             };
         }
-        if let Some((entailed, reason)) = binary_disjunction_elimination(state, proposition)
-            .map(|value| (value, "binary_disjunction_elimination"))
-            .or_else(|| {
-                atomic_irregular_past_denial(state, proposition)
-                    .then_some((false, "atomic_irregular_past_denial"))
-            })
-            .or_else(|| {
-                atomic_quantified_object_denial(state, proposition)
-                    .then_some((false, "atomic_quantified_object_denial"))
-            })
+        if let Some((entailed, negated, reason)) =
+            binary_disjunction_elimination(state, proposition)
+                .map(|value| (value, false, "binary_disjunction_elimination"))
+                .or_else(|| {
+                    atomic_irregular_action_relation(state, proposition).map(
+                        |(entailed, negated)| {
+                            (
+                                entailed,
+                                negated,
+                                if !entailed && negated {
+                                    "atomic_irregular_past_denial"
+                                } else {
+                                    "atomic_irregular_action_relation"
+                                },
+                            )
+                        },
+                    )
+                })
+                .or_else(|| {
+                    atomic_quantified_object_denial(state, proposition).then_some((
+                        false,
+                        true,
+                        "atomic_quantified_object_denial",
+                    ))
+                })
         {
             let tokens = proposition_tokens(proposition);
             let mut item =
                 EvidenceItem::new(state, if entailed { "supports" } else { "contradicts" });
-            let atomic_denial = matches!(
-                reason,
-                "atomic_irregular_past_denial" | "atomic_quantified_object_denial"
-            );
-            item.modality = if atomic_denial {
+            item.modality = if reason != "binary_disjunction_elimination" {
                 "asserted"
             } else {
                 "joint_inference"
             }
             .to_string();
-            if atomic_denial {
+            if negated {
                 item.negations = 1;
             }
             item.matched = tokens.clone();

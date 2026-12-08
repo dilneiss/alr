@@ -4036,6 +4036,7 @@ fn evaluate_noul_question(
                 reason_str.as_str(),
                 "exact_reporting_act_identity"
                     | "atomic_irregular_past_denial"
+                    | "atomic_irregular_action_relation"
                     | "atomic_quantified_object_denial"
             ) =>
         {
@@ -4141,6 +4142,8 @@ fn evaluate_noul_question(
             "symbolic_reporting_act_identity".to_string()
         } else if reason_str == "atomic_irregular_past_denial" {
             "symbolic_irregular_past_denial".to_string()
+        } else if reason_str == "atomic_irregular_action_relation" {
+            "symbolic_irregular_action_relation".to_string()
         } else if reason_str == "atomic_quantified_object_denial" {
             "symbolic_quantified_object_denial".to_string()
         } else if used_structural_recovery {

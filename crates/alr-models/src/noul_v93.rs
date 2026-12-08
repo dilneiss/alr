@@ -2216,10 +2216,27 @@ fn evaluate_noul_with_role_scope(
                 if !independent && exact_reporting_act(raw_state, proposition) {
                     return Some(([1.0, 0.0, 0.0], false, "exact_reporting_act_identity"));
                 }
-                if !independent
-                    && crate::noul_evidence::atomic_irregular_past_denial(raw_state, proposition)
-                {
-                    return Some(([0.0, 1.0, 0.0], false, "atomic_irregular_past_denial"));
+                if !independent {
+                    if let Some((entailed, negated)) =
+                        crate::noul_evidence::atomic_irregular_action_relation(
+                            raw_state,
+                            proposition,
+                        )
+                    {
+                        return Some((
+                            if entailed {
+                                [1.0, 0.0, 0.0]
+                            } else {
+                                [0.0, 1.0, 0.0]
+                            },
+                            false,
+                            if !entailed && negated {
+                                "atomic_irregular_past_denial"
+                            } else {
+                                "atomic_irregular_action_relation"
+                            },
+                        ));
+                    }
                 }
                 if !independent
                     && crate::noul_evidence::atomic_quantified_object_denial(raw_state, proposition)
@@ -2309,7 +2326,8 @@ fn evaluate_noul_with_role_scope(
                         negated_polarity: matches!(
                             reason,
                             "atomic_irregular_past_denial" | "atomic_quantified_object_denial"
-                        ),
+                        ) || (reason == "atomic_irregular_action_relation"
+                            && record.contains(" not ")),
                         superseded_by_correction: false,
                         // A premise is not independently an entailment of the
                         // joint query. Preserve record boundaries without votes.
@@ -4001,6 +4019,60 @@ mod tests {
                 !atomic_quantified_object_denial(state, claim),
                 "{state} / {claim}"
             );
+        }
+    }
+
+    #[test]
+    fn explicit_action_voice_relation_respects_both_polarities() {
+        for (state, claim, expected) in [
+            (
+                "The buyer chose the chair.",
+                "The chair was chosen by the buyer",
+                true,
+            ),
+            (
+                "The chair was chosen by the buyer.",
+                "The buyer chose the chair",
+                true,
+            ),
+            (
+                "The buyer chose the chair.",
+                "The chair was not chosen by the buyer",
+                false,
+            ),
+            (
+                "The chair was chosen by the buyer.",
+                "The buyer did not choose the chair",
+                false,
+            ),
+            (
+                "The buyer did not choose the chair.",
+                "The chair was not chosen by the buyer",
+                true,
+            ),
+            (
+                "The chair was not chosen by the buyer.",
+                "The buyer did not choose the chair",
+                true,
+            ),
+        ] {
+            let evidence = crate::noul_evidence::analyze(state, claim);
+            assert_eq!(
+                evidence.outcome().0,
+                if expected { "affirmative" } else { "negative" },
+                "{state} / {claim}: {evidence:?}"
+            );
+            let result = evaluate_noul_open_world_scoped(state, claim, None, None, None);
+            assert_eq!(
+                result.state,
+                if expected {
+                    NoulDecisionState::True
+                } else {
+                    NoulDecisionState::False
+                },
+                "{state} / {claim}: {result:?}"
+            );
+            assert!(!result.action_authorized);
         }
     }
 
