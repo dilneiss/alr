@@ -2238,6 +2238,33 @@ fn token_matches(left: &str, right: &str) -> bool {
     short.len() >= 4 && long.starts_with(short) && long.len() - short.len() <= 3
 }
 
+/// Factual attribution must not equate arbitrary prefix extensions such as
+/// port/portal or carta/cartaz. Keep only bounded common inflection endings.
+/// This is not a complete morphological or entity-identity analysis.
+fn factual_token_matches(left: &str, right: &str) -> bool {
+    if left == right {
+        return true;
+    }
+    // Preserve the existing Portuguese copula equivalence for unmarked
+    // temporal questions. Explicit temporal windows are checked separately.
+    if matches!((left, right), ("esta", "estava") | ("estava", "esta")) {
+        return true;
+    }
+    let (short, long) = if left.len() <= right.len() {
+        (left, right)
+    } else {
+        (right, left)
+    };
+    if short.len() < 4 || !short.chars().all(char::is_alphabetic) {
+        return false;
+    }
+    match long.strip_prefix(short) {
+        Some("s" | "es" | "ed" | "ing") => true,
+        Some("d") => short.ends_with('e'),
+        _ => false,
+    }
+}
+
 /// Position of the negation cue that scopes the token at `position`, if any.
 /// The cue is returned, not a boolean, so the same cue scoping several
 /// proposition tokens is still one negation ("no duplicate charge").
@@ -2939,11 +2966,16 @@ fn match_clause(
     let mut cues: BTreeSet<usize> = BTreeSet::new();
     let mut antonym: Option<String> = None;
     let emphatic = emphatic_negation_spans(&facts.tokens);
+    let matches = if criterion_context {
+        token_matches
+    } else {
+        factual_token_matches
+    };
     for (index, token) in proposition.iter().enumerate() {
         if let Some(position) = facts
             .tokens
             .iter()
-            .position(|candidate| token_matches(candidate, token))
+            .position(|candidate| matches(candidate, token))
         {
             hit.insert(index);
             matched.push(token.clone());
@@ -2958,7 +2990,7 @@ fn match_clause(
             if let Some(position) = facts
                 .tokens
                 .iter()
-                .position(|candidate| token_matches(candidate, opposite))
+                .position(|candidate| matches(candidate, opposite))
             {
                 hit.insert(index);
                 matched.push(token.clone());
@@ -3768,6 +3800,45 @@ mod tests {
             assert_eq!(
                 evidence.outcome().0,
                 "insufficient",
+                "{state} / {claim}: {evidence:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn lexical_prefix_is_not_evidence_of_a_different_entity() {
+        for (state, claim) in [
+            ("The portal was inspected.", "The port was inspected"),
+            ("The cabinet was repaired.", "The cabin was repaired"),
+            ("O técnico removeu o cartaz.", "O técnico removeu a carta"),
+            (
+                "O fiscal não inspecionou o cartaz.",
+                "O fiscal inspecionou a carta",
+            ),
+        ] {
+            let evidence = analyze(state, claim);
+            assert_eq!(
+                evidence.outcome().0,
+                "insufficient",
+                "{state} / {claim}: {evidence:?}"
+            );
+        }
+        for (state, claim, expected) in [
+            (
+                "The operator inspected the valve.",
+                "Did the operator inspect the valve?",
+                "affirmative",
+            ),
+            (
+                "The technician did not inspect the valve.",
+                "The technician inspected the valve",
+                "negative",
+            ),
+        ] {
+            let evidence = analyze(state, claim);
+            assert_eq!(
+                evidence.outcome().0,
+                expected,
                 "{state} / {claim}: {evidence:?}"
             );
         }
