@@ -269,8 +269,28 @@ impl NativeNumericTemplate {
         let mut mentions = Vec::new();
         for (m, n) in ms.iter().zip(&f.n) {
             let text = &records[m.record].text;
-            let a = lexical(&text[..m.start], 24, true);
-            let b = lexical(&text[m.end..], 24, false);
+            let (a, b) = if let Some(table) = &m.table {
+                let mut before = vec![0.; LEX];
+                for axis in [
+                    lexical(&table.row_label, 8, false),
+                    lexical(&table.column_label, 8, false),
+                    lexical(&table.cell_prefix, 8, true),
+                ] {
+                    for (a, b) in before.iter_mut().zip(axis) {
+                        *a += b;
+                    }
+                }
+                let norm = dot(&before, &before).sqrt().max(1.);
+                for x in &mut before {
+                    *x /= norm;
+                }
+                (before, lexical(&table.cell_suffix, 24, false))
+            } else {
+                (
+                    lexical(&text[..m.start], 24, true),
+                    lexical(&text[m.end..], 24, false),
+                )
+            };
             mentions.push(self.layer("mention", &cat(&[n, &a, &b, &q])));
         }
         let weights = normalized(mentions.iter().map(|h| self.linear("att", h)[0]).collect());
@@ -592,7 +612,7 @@ impl NativeNumericTemplate {
                     let arg = match a {
                         Operand::Source { record, start, end } => ms
                             .iter()
-                            .position(|m| m.record == *record && m.start == *start && m.end == *end)
+                            .position(|m| m.matches_source(*record, *start, *end))
                             .map(|v| {
                                 let j =
                                     assignment.iter().position(|x| *x == v).unwrap_or_else(|| {

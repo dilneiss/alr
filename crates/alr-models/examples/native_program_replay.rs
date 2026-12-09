@@ -2,8 +2,9 @@
 use alr_models::decisions::{compile_native_compositional_question, DecisionsRequest};
 use alr_models::research_native_graph::NativeGraph;
 use alr_models::research_native_numeric_template::NativeNumericTemplate;
-use alr_models::research_native_program::NativeProgramModel;
+use alr_models::research_native_program::{table_inventory, NativeProgramModel, TableFeatureMode};
 use alr_models::research_numeric_program::{Instruction, NumericRecord};
+use alr_models::research_table_cells::TableRecordLayout;
 use anyhow::Result;
 use serde::Deserialize;
 use serde_json::json;
@@ -19,6 +20,26 @@ enum Input {
     Raw {
         records: Vec<NumericRecord>,
         question: String,
+        #[serde(default)]
+        programs: Vec<Vec<Instruction>>,
+    },
+    TableInventory {
+        records: Vec<NumericRecord>,
+        tables: Vec<TableRecordLayout>,
+        #[serde(default)]
+        question: Option<String>,
+    },
+    TableFeatures {
+        records: Vec<NumericRecord>,
+        tables: Vec<TableRecordLayout>,
+        question: String,
+        mode: TableFeatureMode,
+    },
+    RawTable {
+        records: Vec<NumericRecord>,
+        tables: Vec<TableRecordLayout>,
+        question: String,
+        mode: TableFeatureMode,
         #[serde(default)]
         programs: Vec<Vec<Instruction>>,
     },
@@ -69,6 +90,42 @@ fn main() -> Result<()> {
                         model.rank_programs(&graph, &records, &question, &programs)?
                     };
                     json!({"status":"conditional_programs","candidates":model.execute_candidates(&records,proposals),"semantic_verified":false,"action_authorized":false})
+                }
+                Input::TableInventory {
+                    records,
+                    tables,
+                    question,
+                } => {
+                    let _ = question;
+                    json!({"status":"table_inventory","inventory":table_inventory(&records,&tables)?,"semantic_verified":false,"action_authorized":false})
+                }
+                Input::TableFeatures {
+                    records,
+                    tables,
+                    question,
+                    mode,
+                } => {
+                    json!({"features":model.table_features(&graph,&records,&question,&tables,mode)?,"representation_schema":"ALR-NUMERIC-TABLE-REPRESENTATION-1","mode":mode,"semantic_verified":false,"action_authorized":false})
+                }
+                Input::RawTable {
+                    records,
+                    tables,
+                    question,
+                    mode,
+                    programs,
+                } => {
+                    let proposals = if programs.is_empty() {
+                        model.propose_table(&graph, &records, &question, &tables, mode)?
+                    } else {
+                        model.rank_table_programs(
+                            &graph,
+                            &records,
+                            &question,
+                            (&tables, mode),
+                            &programs,
+                        )?
+                    };
+                    json!({"status":"conditional_programs","representation_schema":"ALR-NUMERIC-TABLE-REPRESENTATION-1","mode":mode,"candidates":model.execute_candidates(&records,proposals),"semantic_verified":false,"action_authorized":false})
                 }
                 Input::Decisions {
                     request,

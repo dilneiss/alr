@@ -3,9 +3,10 @@
 use crate::research_native_graph::{dot, softmax, NativeGraph, Tensor};
 use crate::research_numeric_program::{
     execute_numeric, source_numeric_feature, Instruction, NumericProgram, NumericRecord,
-    NumericReplay, Operand, Operation,
+    NumericReplay, Operand, Operation, SourceOperandTrace,
 };
 use crate::research_proposition_program::source_token_ranges;
+use crate::research_table_cells::{TableBinding, TableRecordLayout, ValidatedTables};
 use anyhow::{ensure, Context, Result};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
@@ -52,6 +53,26 @@ pub(crate) struct Mention {
     pub(crate) start: usize,
     pub(crate) end: usize,
     value: f64,
+    aliases: Vec<SourceOperandTrace>,
+    pub(crate) table: Option<TableBinding>,
+}
+impl Mention {
+    pub(crate) fn matches_source(&self, record: usize, start: usize, end: usize) -> bool {
+        self.record == record && self.start == start && self.end == end
+            || self
+                .aliases
+                .iter()
+                .any(|a| a.record == record && a.start == start && a.end == end)
+    }
+}
+
+/// Explicit research ablations. Frozen weights do not become qualified for
+/// a different representation merely because the feature dimensions match.
+#[derive(Debug, Clone, Copy, Deserialize, Serialize, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum TableFeatureMode {
+    Aliases,
+    Axes,
 }
 #[derive(Clone)]
 struct Beam {
@@ -112,8 +133,10 @@ fn tokens(s: &str) -> Vec<String> {
         .map(|r| s[r[0]..r[1]].to_owned())
         .collect()
 }
-fn mentions(records: &[NumericRecord]) -> Result<Vec<Mention>> {
-    let mut out = Vec::new();
+fn scan_mentions(
+    records: &[NumericRecord],
+    mut visit: impl FnMut(Mention) -> Result<()>,
+) -> Result<()> {
     for (record, r) in records.iter().enumerate() {
         let b = r.text.as_bytes();
         let mut i = 0;
@@ -145,18 +168,113 @@ fn mentions(records: &[NumericRecord]) -> Result<Vec<Mention>> {
                 i += 1;
             }
             if let Ok(value) = source_numeric_feature(r, start, i) {
-                out.push(Mention {
+                visit(Mention {
                     record,
                     start,
                     end: i,
                     value,
-                });
+                    aliases: Vec::new(),
+                    table: None,
+                })?;
             }
-            ensure!(out.len() <= MAX_NUMBERS, "numeric mention budget");
         }
     }
+    Ok(())
+}
+fn mentions(records: &[NumericRecord]) -> Result<Vec<Mention>> {
+    let mut out = Vec::new();
+    scan_mentions(records, |m| {
+        out.push(m);
+        ensure!(out.len() <= MAX_NUMBERS, "numeric mention budget");
+        Ok(())
+    })?;
     ensure!(!out.is_empty(), "no numeric evidence");
     Ok(out)
+}
+
+fn table_mentions(
+    records: &[NumericRecord],
+    tables: &ValidatedTables,
+    mode: TableFeatureMode,
+    enforce_budget: bool,
+) -> Result<(Vec<Mention>, usize)> {
+    let mut canonical = BTreeMap::<SourceOperandTrace, Mention>::new();
+    let mut raw = 0;
+    scan_mentions(records, |m| {
+        raw += 1;
+        let source = SourceOperandTrace {
+            record: m.record,
+            start: m.start,
+            end: m.end,
+        };
+        let binding = tables.bind(m.record, m.start, m.end)?;
+        let key = binding.as_ref().map_or_else(
+            || source.clone(),
+            |b| SourceOperandTrace {
+                record: b.canonical_record,
+                start: b.canonical_start,
+                end: b.canonical_end,
+            },
+        );
+        if let Some(existing) = canonical.get_mut(&key) {
+            existing.aliases.push(source);
+        } else {
+            let table = if mode == TableFeatureMode::Axes {
+                tables.bind(key.record, key.start, key.end)?
+            } else {
+                None
+            };
+            let value = source_numeric_feature(&records[key.record], key.start, key.end)?;
+            canonical.insert(
+                key.clone(),
+                Mention {
+                    record: key.record,
+                    start: key.start,
+                    end: key.end,
+                    value,
+                    aliases: vec![source],
+                    table,
+                },
+            );
+            // Diagnostic inventories may exceed the inference limit, but are
+            // still bounded independently of any model or caller setting.
+            ensure!(canonical.len() <= 8192, "diagnostic mention budget");
+            if enforce_budget {
+                ensure!(canonical.len() <= MAX_NUMBERS, "numeric mention budget");
+            }
+        }
+        Ok(())
+    })?;
+    ensure!(!canonical.is_empty(), "no numeric evidence");
+    let mut mentions: Vec<_> = canonical.into_values().collect();
+    for m in &mut mentions {
+        m.aliases.sort();
+        m.aliases.dedup();
+    }
+    Ok((mentions, raw))
+}
+
+/// Inspect source identity and representation coverage without running a
+/// learned model. A structurally valid caller layout is not a semantic proof.
+pub fn table_inventory(
+    records: &[NumericRecord],
+    layouts: &[TableRecordLayout],
+) -> Result<serde_json::Value> {
+    let tables = ValidatedTables::new(records, layouts)?;
+    let (mentions, raw) = table_mentions(records, &tables, TableFeatureMode::Axes, false)?;
+    let rows: Vec<_> = mentions.iter().map(|m| {
+        let table = m.table.as_ref().map(|b| serde_json::json!({
+            "table_id":b.table_id,"row":b.row,"column":b.column,
+            "row_label":b.row_label,"column_label":b.column_label,
+            "cell_prefix":b.cell_prefix,"cell_suffix":b.cell_suffix,
+        }));
+        serde_json::json!({"record":m.record,"start":m.start,"end":m.end,"aliases":m.aliases,"table":table})
+    }).collect();
+    Ok(
+        serde_json::json!({"schema":"ALR-NUMERIC-TABLE-REPRESENTATION-1",
+        "raw_mentions":raw,"canonical_mentions":mentions.len(),"numeric_budget":MAX_NUMBERS,
+        "within_budget":mentions.len()<=MAX_NUMBERS,"mentions":rows}),
+    )
 }
 fn feature_row(
     q: &[Vec<f32>],
@@ -716,11 +834,32 @@ impl NativeProgramModel {
     ) -> Result<ProgramFeatures> {
         Ok(self.extract(graph, records, question)?.0)
     }
+    pub fn table_features(
+        &self,
+        graph: &NativeGraph,
+        records: &[NumericRecord],
+        question: &str,
+        layouts: &[TableRecordLayout],
+        mode: TableFeatureMode,
+    ) -> Result<ProgramFeatures> {
+        Ok(self
+            .extract_with_tables(graph, records, question, Some((layouts, mode)))?
+            .0)
+    }
     fn extract(
         &self,
         graph: &NativeGraph,
         records: &[NumericRecord],
         question: &str,
+    ) -> Result<(ProgramFeatures, Vec<Mention>)> {
+        self.extract_with_tables(graph, records, question, None)
+    }
+    fn extract_with_tables(
+        &self,
+        graph: &NativeGraph,
+        records: &[NumericRecord],
+        question: &str,
+        tables: Option<(&[TableRecordLayout], TableFeatureMode)>,
     ) -> Result<(ProgramFeatures, Vec<Mention>)> {
         ensure!(
             graph.artifact_sha256 == self.graph_sha256,
@@ -738,16 +877,34 @@ impl NativeProgramModel {
         ensure!((1..=64).contains(&qs.len()), "question token budget");
         // Training of the QA-SRL graph was English. Do not claim PT parity.
         let q = graph.encode_tokens(&qs, 0)?;
-        let ms = mentions(records)?;
+        let ms = if let Some((layouts, mode)) = tables {
+            let tables = ValidatedTables::new(records, layouts)?;
+            table_mentions(records, &tables, mode, true)?.0
+        } else {
+            mentions(records)?
+        };
         let mut n = Vec::new();
         let mut cache = BTreeMap::new();
         for m in &ms {
             let r = &records[m.record];
-            let mut ts = tokens(&r.text[..m.start]);
-            ts = ts[ts.len().saturating_sub(10)..].to_vec();
+            let (mut ts, suffix) = if let Some(table) = &m.table {
+                // Each axis has its own bounded token allowance. Late columns
+                // cannot push the row label out of the numeric context.
+                let mut before: Vec<_> = tokens(&table.row_label).into_iter().take(10).collect();
+                before.extend(tokens(&table.column_label).into_iter().take(10));
+                let prefix = tokens(&table.cell_prefix);
+                before.extend_from_slice(&prefix[prefix.len().saturating_sub(10)..]);
+                (before, tokens(&table.cell_suffix))
+            } else {
+                let prefix = tokens(&r.text[..m.start]);
+                (
+                    prefix[prefix.len().saturating_sub(10)..].to_vec(),
+                    tokens(&r.text[m.end..]),
+                )
+            };
             let center = ts.len();
             ts.push(r.text[m.start..m.end].into());
-            ts.extend(tokens(&r.text[m.end..]).into_iter().take(10));
+            ts.extend(suffix.into_iter().take(10));
             let ctx = if let Some(v) = cache.get(&ts) {
                 v
             } else {
@@ -779,8 +936,28 @@ impl NativeProgramModel {
         question: &str,
     ) -> Result<Vec<ProgramCandidate>> {
         let (f, ms) = self.extract(graph, records, question)?;
+        self.propose_extracted(&f, &ms, records, question)
+    }
+    pub fn propose_table(
+        &self,
+        graph: &NativeGraph,
+        records: &[NumericRecord],
+        question: &str,
+        layouts: &[TableRecordLayout],
+        mode: TableFeatureMode,
+    ) -> Result<Vec<ProgramCandidate>> {
+        let (f, ms) = self.extract_with_tables(graph, records, question, Some((layouts, mode)))?;
+        self.propose_extracted(&f, &ms, records, question)
+    }
+    fn propose_extracted(
+        &self,
+        f: &ProgramFeatures,
+        ms: &[Mention],
+        records: &[NumericRecord],
+        question: &str,
+    ) -> Result<Vec<ProgramCandidate>> {
         if let Some(planner) = &self.template_planner {
-            return planner.propose(&f, &ms, records, question);
+            return planner.propose(f, ms, records, question);
         }
         let n = ms.len();
         let base = n + CONSTANTS.len();
@@ -801,7 +978,7 @@ impl NativeProgramModel {
             }
         };
         let mut proposals = self
-            .search(&f)?
+            .search(f)?
             .into_iter()
             .map(|p| {
                 let program = p
@@ -848,10 +1025,32 @@ impl NativeProgramModel {
     ) -> Result<Vec<ProgramCandidate>> {
         ensure!(programs.len() <= 128, "candidate budget");
         let (f, ms) = self.extract(graph, records, question)?;
+        self.rank_extracted(&f, &ms, records, question, programs)
+    }
+    pub fn rank_table_programs(
+        &self,
+        graph: &NativeGraph,
+        records: &[NumericRecord],
+        question: &str,
+        tables: (&[TableRecordLayout], TableFeatureMode),
+        programs: &[Vec<Instruction>],
+    ) -> Result<Vec<ProgramCandidate>> {
+        ensure!(programs.len() <= 128, "candidate budget");
+        let (f, ms) = self.extract_with_tables(graph, records, question, Some(tables))?;
+        self.rank_extracted(&f, &ms, records, question, programs)
+    }
+    fn rank_extracted(
+        &self,
+        f: &ProgramFeatures,
+        ms: &[Mention],
+        records: &[NumericRecord],
+        question: &str,
+        programs: &[Vec<Instruction>],
+    ) -> Result<Vec<ProgramCandidate>> {
         if let Some(planner) = &self.template_planner {
-            return planner.rank(&f, &ms, records, question, programs);
+            return planner.rank(f, ms, records, question, programs);
         }
-        let (q, initial, base) = self.begin(&f)?;
+        let (q, initial, base) = self.begin(f)?;
         let mut result = Vec::new();
         for program in programs {
             if !(1..=6).contains(&program.len()) {
@@ -891,7 +1090,7 @@ impl NativeProgramModel {
                 let resolve = |a: &Operand| match a {
                     Operand::Source { record, start, end } => ms
                         .iter()
-                        .position(|m| m.record == *record && m.start == *start && m.end == *end),
+                        .position(|m| m.matches_source(*record, *start, *end)),
                     Operand::Constant { value } => CONSTANTS
                         .iter()
                         .position(|v| v == value)
@@ -968,6 +1167,93 @@ impl NativeProgramModel {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn table_inference_keeps_the_exact_canonical_mention_budget() {
+        for count in [MAX_NUMBERS, MAX_NUMBERS + 1] {
+            let text = vec!["10"; count].join(" ; ");
+            let records: Vec<NumericRecord> = vec![serde_json::from_value(serde_json::json!({
+                "id":"values","text":text,"sha256":digest(&text)
+            }))
+            .unwrap()];
+            let tables = ValidatedTables::new(&records, &[]).unwrap();
+            let accepted = table_mentions(&records, &tables, TableFeatureMode::Axes, true);
+            assert_eq!(accepted.is_ok(), count <= MAX_NUMBERS);
+            let inventory = table_inventory(&records, &[]).unwrap();
+            assert_eq!(inventory["canonical_mentions"], count);
+            assert_eq!(inventory["within_budget"], count <= MAX_NUMBERS);
+        }
+    }
+    #[test]
+    fn table_alias_inventory_retains_old_program_spans_without_merging_values() {
+        let header = "header: Metric ; header: 2025";
+        let data = "row: Revenue ; 2025: 10 ; 2025: 10";
+        let records: Vec<NumericRecord> = [("header", header), ("data", data)]
+            .into_iter()
+            .map(|(id, text)| {
+                serde_json::from_value(serde_json::json!({
+                    "id":id,"text":text,"sha256":digest(text)
+                }))
+                .unwrap()
+            })
+            .collect();
+        let cell = |row, column, text: &str, source: &str, offset| {
+            let start = offset + source[offset..].find(text).unwrap();
+            crate::research_table_cells::TableCell {
+                row,
+                column,
+                utf8_range: [start, start + text.len()],
+                cell: text.into(),
+            }
+        };
+        let layouts = vec![
+            TableRecordLayout {
+                record: 0,
+                table_id: "t".into(),
+                cells: vec![
+                    cell(0, 0, "Metric", header, 0),
+                    cell(0, 1, "2025", header, 0),
+                ],
+            },
+            TableRecordLayout {
+                record: 1,
+                table_id: "t".into(),
+                cells: vec![
+                    cell(1, 0, "Revenue", data, 0),
+                    cell(0, 1, "2025", data, 0),
+                    cell(1, 1, "10", data, 0),
+                    // A repeated header within this source aliases the same
+                    // original cell; the following unmapped number stays raw.
+                    cell(0, 1, "2025", data, 20),
+                ],
+            },
+        ];
+        let tables = ValidatedTables::new(&records, &layouts).unwrap();
+        let original = mentions(&records).unwrap();
+        let (canonical, raw) =
+            table_mentions(&records, &tables, TableFeatureMode::Axes, true).unwrap();
+        assert_eq!(original.len(), 5);
+        assert_eq!((raw, canonical.len()), (5, 3));
+        assert_eq!(canonical[0].aliases.len(), 3);
+        for source in &original {
+            assert_eq!(
+                canonical
+                    .iter()
+                    .filter(|m| m.matches_source(source.record, source.start, source.end))
+                    .count(),
+                1
+            );
+        }
+        assert!(canonical[1].table.is_some());
+        assert!(canonical[2].table.is_none());
+        assert_ne!(canonical[1].start, canonical[2].start);
+        let (aliases, _) =
+            table_mentions(&records, &tables, TableFeatureMode::Aliases, true).unwrap();
+        assert!(aliases.iter().all(|m| m.table.is_none()));
+        assert_eq!(aliases.len(), canonical.len());
+        let inventory = table_inventory(&records, &layouts).unwrap();
+        assert_eq!(inventory["within_budget"], true);
+        assert_eq!(inventory["mentions"][1]["table"]["row_label"], "Revenue");
+    }
     #[test]
     fn joint_pair_indices_only_canonicalize_commutative_operations() {
         for op in 0..OPS.len() {

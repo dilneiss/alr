@@ -89,6 +89,8 @@ mod research_replay_store;
 #[cfg(feature = "research-diagnostics")]
 pub mod research_schema_adapter;
 #[cfg(feature = "research-diagnostics")]
+pub mod research_table_cells;
+#[cfg(feature = "research-diagnostics")]
 pub mod research_text_facts;
 #[cfg(feature = "research-diagnostics")]
 pub mod research_typed_facts;
