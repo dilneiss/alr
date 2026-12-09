@@ -1287,6 +1287,204 @@ async fn exact_multi_binary_score_preserves_dimensions_across_transports() {
 }
 
 #[tokio::test]
+async fn document_properties_preserve_weighted_score_and_volume_across_transports() {
+    let tmp = TempDir::new().unwrap();
+    let data = tmp.path().join("data");
+    let auth = tmp.path().join("auth");
+    std::fs::create_dir_all(&data).unwrap();
+    std::fs::create_dir_all(&auth).unwrap();
+    let state = Arc::new(AppState::new(test_config(&data, &auth)).unwrap());
+    state.warm_up().unwrap();
+    let source = "The volume of Reservoir 819 is 12 liters. The volume of Reservoir 818 is 3000 mL. The cover of Reservoir 818 is closed.";
+    for (excerpt, expected) in [(source, Some(100.0)), ("The volume of Reservoir 818 is 3000 mL. The cover of Reservoir 818 is closed. The cover of Reservoir 818 is open.", None), ("The volume of Reservoir 819 is 3 liters. The cover of Reservoir 818 is closed.", None)] {
+        let payload = json!({"profile":"balanced","reference_time":"2026-12-02T00:00:00Z","subject":{"id":"asset","name":"Reservoir 818"},"evidence":[{"id":"document","subject_id":"asset","excerpt":excerpt,"valid_from":"2026-11-01T00:00:00Z","valid_until":"2027-01-01T00:00:00Z"}],"questions":{"s":{"type":"score","criteria":{"min":0,"max":100,"criteria":[{"id":"volume","critical":true,"weight":2,"rubric":["The volume of Reservoir 818 is below 2 liters","The volume of Reservoir 818 is at least 2 liters"]},{"id":"cover","critical":true,"weight":1,"rubric":["The cover of Reservoir 818 is open","The cover of Reservoir 818 is closed"]}]}}}});
+        let (status, rest) = call_rest(state.clone(), "POST", "/v1/decisions", Some(READER_KEY), Some(payload.clone())).await;
+        let (mcp_status, mcp) = call_mcp(state.clone(), READER_KEY, "alr.decisions.evaluate", payload).await;
+        assert_eq!(status, StatusCode::OK, "{rest}");
+        assert_eq!(mcp_status, StatusCode::OK, "{mcp}");
+        let answer = &rest["answers"]["s"];
+        assert_eq!(answer, &mcp["result"]["answers"]["s"]);
+        assert_eq!(answer["answer"].as_f64(), expected, "{answer}");
+        assert_eq!(answer["action_authorized"], false);
+        if expected.is_some() {
+            assert_eq!(answer["citations"].as_array().unwrap().len(), 1);
+            assert_eq!(answer["citations"][0]["matched_excerpt"], excerpt);
+            assert_eq!(answer["citations"][0]["polarity"], "supporting");
+        }
+    }
+}
+
+#[tokio::test]
+async fn compound_alternative_proofs_preserve_partial_premises_across_transports() {
+    let tmp = TempDir::new().unwrap();
+    let data = tmp.path().join("data");
+    let auth = tmp.path().join("auth");
+    std::fs::create_dir_all(&data).unwrap();
+    std::fs::create_dir_all(&auth).unwrap();
+    let state = Arc::new(AppState::new(test_config(&data, &auth)).unwrap());
+    state.warm_up().unwrap();
+    let options = [
+        "Crate 7381 has a latch and a label",
+        "Crate 7381 has a latch and no label",
+        "Crate 7381 has no latch",
+    ];
+    let mut evidence = vec![
+        json!({"id":"a","excerpt":"Crate 7381 has a latch","subject_id":"crate_7381","valid_from":"2026-01-01T00:00:00Z","valid_until":"2026-12-31T00:00:00Z"}),
+        json!({"id":"b","excerpt":"Crate 7381 has no label","subject_id":"crate_7381","valid_from":"2026-01-01T00:00:00Z","valid_until":"2026-12-31T00:00:00Z"}),
+    ];
+    for reverse in [false, true] {
+        if reverse {
+            evidence.reverse();
+        }
+        let payload = json!({"profile":"balanced","reference_time":"2026-12-02T00:00:00Z","subject":{"id":"crate_7381","name":"Crate 7381"},"evidence":evidence,"questions":{"c":{"type":"choice","criteria":{"a":options[0],"b":options[1],"c":options[2]}},"s":{"type":"score","criteria":{"min":0,"max":10,"levels":[{"description":options[0],"value":0},{"description":options[1],"value":4},{"description":options[2],"value":10}]}}}});
+        let (status, rest) = call_rest(
+            state.clone(),
+            "POST",
+            "/v1/decisions",
+            Some(READER_KEY),
+            Some(payload.clone()),
+        )
+        .await;
+        let (mcp_status, mcp) =
+            call_mcp(state.clone(), READER_KEY, "alr.decisions.evaluate", payload).await;
+        assert_eq!(status, StatusCode::OK, "{rest}");
+        assert_eq!(mcp_status, StatusCode::OK, "{mcp}");
+        for (id, expected) in [("c", json!("b")), ("s", json!(4.0))] {
+            let a = &rest["answers"][id];
+            let b = &mcp["result"]["answers"][id];
+            assert_eq!(a["answer"], expected, "{a}");
+            assert_eq!(b["answer"], expected, "{b}");
+            assert_eq!(a["option_proof"], b["option_proof"]);
+            assert_eq!(a["option_proof"]["selected_description"], options[1]);
+            let premises = a["option_proof"]["premises"].as_array().unwrap();
+            assert_eq!(premises.len(), 2);
+            assert!(premises.iter().all(|p| p["polarity"] == "contextual"));
+            assert_eq!(a["action_authorized"], false);
+            assert_eq!(b["action_authorized"], false);
+        }
+    }
+}
+
+#[tokio::test]
+async fn event_graph_noul_proof_survives_rest_and_mcp() {
+    let tmp = TempDir::new().unwrap();
+    let data = tmp.path().join("data");
+    let auth = tmp.path().join("auth");
+    std::fs::create_dir_all(&data).unwrap();
+    std::fs::create_dir_all(&auth).unwrap();
+    let state = Arc::new(AppState::new(test_config(&data, &auth)).unwrap());
+    state.warm_up().unwrap();
+    let prop =
+        "The dispatcher sent the ledger 924 to Mira and The archivist inspected the ledger 924";
+    let mut evidence = vec![
+        json!({"id":"a","excerpt":"The ledger 924 was sent to Mira by the dispatcher.","subject_id":"ledger_924","valid_from":"2026-01-01T00:00:00Z","valid_until":"2026-12-31T00:00:00Z"}),
+        json!({"id":"b","excerpt":"The ledger 924 was inspected by the archivist.","subject_id":"ledger_924","valid_from":"2026-01-01T00:00:00Z","valid_until":"2026-12-31T00:00:00Z"}),
+    ];
+    for reverse in [false, true] {
+        if reverse {
+            evidence.reverse();
+        }
+        let payload = json!({"profile":"balanced","reference_time":"2026-12-02T00:00:00Z","subject":{"id":"ledger_924","name":"Ledger 924"},"evidence":evidence,"questions":{"q":{"type":"noul","proposition":prop}}});
+        let (status, rest) = call_rest(
+            state.clone(),
+            "POST",
+            "/v1/decisions",
+            Some(READER_KEY),
+            Some(payload.clone()),
+        )
+        .await;
+        let (mcp_status, mcp) =
+            call_mcp(state.clone(), READER_KEY, "alr.decisions.evaluate", payload).await;
+        assert_eq!(status, StatusCode::OK, "{rest}");
+        assert_eq!(mcp_status, StatusCode::OK, "{mcp}");
+        let a = &rest["answers"]["q"];
+        let b = &mcp["result"]["answers"]["q"];
+        assert_eq!(a["answer"], true, "{a}");
+        assert_eq!(b["answer"], true, "{b}");
+        assert_eq!(a["option_proof"], b["option_proof"]);
+        let premises = a["option_proof"]["premises"].as_array().unwrap();
+        assert_eq!(premises.len(), 2);
+        assert!(premises.iter().all(|p| p["polarity"] == "contextual"));
+        assert_eq!(a["action_authorized"], false);
+        assert_eq!(b["action_authorized"], false);
+    }
+}
+
+#[tokio::test]
+async fn comparison_interval_proof_is_transport_invariant() {
+    let tmp = TempDir::new().unwrap();
+    let data = tmp.path().join("data");
+    let auth = tmp.path().join("auth");
+    std::fs::create_dir_all(&data).unwrap();
+    std::fs::create_dir_all(&auth).unwrap();
+    let state = Arc::new(AppState::new(test_config(&data, &auth)).unwrap());
+    state.warm_up().unwrap();
+    let subject = "Chamber 412";
+    let prop = "The input mass of Chamber 412 is greater than the output mass of Chamber 412";
+    let mut evidence = vec![
+        json!({"id":"a","excerpt":"The input mass of Chamber 412 is at least 2 kg.","subject_id":"chamber","valid_from":"2026-01-01T00:00:00Z","valid_until":"2026-12-31T00:00:00Z"}),
+        json!({"id":"b","excerpt":"The output mass of Chamber 412 is below 2000 grams.","subject_id":"chamber","valid_from":"2026-01-01T00:00:00Z","valid_until":"2026-12-31T00:00:00Z"}),
+    ];
+    for conflict in [false, true] {
+        if conflict {
+            evidence.push(json!({"id":"c","excerpt":"The input mass of Chamber 412 is below 2 kg.","subject_id":"chamber","valid_from":"2026-01-01T00:00:00Z","valid_until":"2026-12-31T00:00:00Z"}));
+        }
+        let mut previous = None;
+        for _ in 0..2 {
+            let payload = json!({"profile":"balanced","reference_time":"2026-12-02T00:00:00Z","subject":{"id":"chamber","name":subject},"evidence":evidence,"questions":{"q":{"type":"noul","proposition":prop}}});
+            let (status, rest) = call_rest(
+                state.clone(),
+                "POST",
+                "/v1/decisions",
+                Some(READER_KEY),
+                Some(payload.clone()),
+            )
+            .await;
+            let (mcp_status, mcp) =
+                call_mcp(state.clone(), READER_KEY, "alr.decisions.evaluate", payload).await;
+            assert_eq!(status, StatusCode::OK, "{rest}");
+            assert_eq!(mcp_status, StatusCode::OK, "{mcp}");
+            let a = &rest["answers"]["q"];
+            let b = &mcp["result"]["answers"]["q"];
+            assert_eq!(a["answer"], b["answer"]);
+            assert_eq!(a["state"], b["state"]);
+            assert_eq!(a["action_authorized"], false);
+            assert_eq!(b["action_authorized"], false);
+            let proof = if conflict {
+                assert_eq!(a["status"], "conflicting_evidence", "{a}");
+                assert!(a["answer"].is_null());
+                let ids = |v: &Value| {
+                    let mut result: Vec<_> = v["citations"]
+                        .as_array()
+                        .unwrap()
+                        .iter()
+                        .filter(|c| c["proof_role"] == "conflict_premise")
+                        .map(|c| c["evidence_id"].as_str().unwrap().to_owned())
+                        .collect();
+                    result.sort();
+                    result
+                };
+                assert_eq!(ids(a), vec!["a", "c"]);
+                assert_eq!(ids(a), ids(b));
+                json!(ids(a))
+            } else {
+                assert_eq!(a["answer"], true, "{a}");
+                assert_eq!(a["option_proof"], b["option_proof"]);
+                let cert = &a["option_proof"]["comparison_certificate"];
+                assert_eq!(cert["possible_orders"], json!(["greater"]));
+                assert_eq!(cert["bindings"].as_array().unwrap().len(), 2);
+                cert.clone()
+            };
+            if let Some(expected) = previous {
+                assert_eq!(proof, expected);
+            }
+            previous = Some(proof);
+            evidence.reverse();
+        }
+    }
+}
+
+#[tokio::test]
 async fn exact_numeric_interval_score_preserves_boundaries_across_transports() {
     let tmp = TempDir::new().unwrap();
     let data = tmp.path().join("data");

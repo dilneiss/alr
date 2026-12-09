@@ -79,7 +79,8 @@
           "enum": ["supporting", "contradicting", "conflicting", "contextual"],
           "description": "Canonical citation polarity. Exactly one spelling per value; the legacy spellings `supports`, `contradicts` and `context` from V9.8-and-earlier artifacts are accepted on input only and never emitted."
         },
-        "matched_excerpt": { "type": "string", "minLength": 1 }
+        "matched_excerpt": { "type": "string", "minLength": 1 },
+        "proof_role": { "type": "string", "enum": ["conflict_premise", "checked_context"], "description": "For replayed mixed-formula conflicts, identifies a necessary conflicting premise or additional checked context without asserting a selected alternative." }
       }
     }
   },
@@ -198,6 +199,19 @@
               "checked_context": { "type": "array", "maxItems": 9, "items": { "$ref": "#/$defs/evidence_citation" } },
               "replacement_context": { "type": "array", "items": { "$ref": "#/$defs/replacement_witness" } },
               "logical_certificate": { "$ref": "#/$defs/logical_certificate" }
+            }
+          },
+          "option_proof": {
+            "type": "object",
+            "description": "Jointly sufficient evidence for a unique factual alternative, exact ordinal level, or one of the two Boolean event-proposition alternatives. Premises are not individually decisive assertions. The complete accepted inventory is retained across premises and consistency_context.",
+            "required": ["method", "selected_description", "temporal_scope", "premises"],
+            "properties": {
+              "method": { "enum": ["symbolic_possession", "symbolic_compound_binary", "symbolic_conditional_policy", "symbolic_mixed_formula", "symbolic_property_comparison"] },
+              "selected_description": { "type": "string", "minLength": 1 },
+              "temporal_scope": { "$ref": "#/$defs/joint_temporal_scope" },
+              "premises": { "type": "array", "minItems": 2, "maxItems": 8, "items": { "$ref": "#/$defs/evidence_citation" } },
+              "consistency_context": { "type": "array", "maxItems": 6, "items": { "$ref": "#/$defs/evidence_citation" } },
+              "comparison_certificate": { "type": "object", "description": "Exact interval constraints and operand bindings into the original UTF-8 evidence." }
             }
           },
           "reasoning": { "type": "string" },

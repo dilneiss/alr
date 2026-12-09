@@ -998,7 +998,9 @@ fn finalize_citation_list(citations: &mut [EvidenceCitation], fix_ctx: &Citation
         if let Some(orig_sha) = fix_ctx.original_sha256_by_id.get(&cit.evidence_id) {
             cit.sha256 = orig_sha.clone();
         }
-        if fix_ctx.preserve_score_relation && cit.polarity != CitationPolarity::Contextual {
+        if cit.proof_role.is_some()
+            || (fix_ctx.preserve_score_relation && cit.polarity != CitationPolarity::Contextual)
+        {
             continue;
         }
         let full_excerpt = fix_ctx
@@ -1085,6 +1087,12 @@ pub fn postprocess_decisions_response(
             &prepared.original_sha256_by_id,
             &prepared.clean_excerpt_by_id,
         );
+        ans.enforce_option_proof_provenance(
+            &prepared.sanitized_request,
+            &accepted_ids,
+            &prepared.original_sha256_by_id,
+            &prepared.clean_excerpt_by_id,
+        );
         let Some(qspec) = req.questions.get(qid) else {
             continue;
         };
@@ -1124,6 +1132,7 @@ pub fn postprocess_decisions_response(
             ans.calibration_status = "uncalibrated".to_string();
             ans.citations.clear();
             ans.contradicting_citations.clear();
+            ans.option_proof = None;
             ans.reasoning =
                 "abstained due to ambiguous duplicate candidate descriptions".to_string();
             ans.refusal_reason = Some("ambiguous_duplicate_candidate_descriptions".to_string());
@@ -1173,6 +1182,7 @@ fn unauthorized_abstain_answer(
         contradicting_citations: Vec::new(),
         joint_proof: None,
         joint_conflict: None,
+        option_proof: None,
         reasoning: format!("capability_unauthorized:{reason}"),
         decision_strategy: "capability_gate".to_string(),
         refusal_reason: Some(format!("capability_unauthorized:{reason}")),

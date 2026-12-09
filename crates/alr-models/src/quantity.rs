@@ -265,6 +265,7 @@ pub enum UnitFamily {
     Rate,
     Count,
     Dimensionless,
+    Volume,
 }
 
 impl UnitFamily {
@@ -272,6 +273,7 @@ impl UnitFamily {
         match self {
             Self::Mass => "grams".to_string(),
             Self::Distance => "meters".to_string(),
+            Self::Volume => "liters".to_string(),
             Self::Duration => "seconds".to_string(),
             Self::DataSize => "megabytes".to_string(),
             Self::Money(c) => c.as_str().to_string(),
@@ -347,6 +349,9 @@ pub enum UnitId {
     PerHour,
     CountUnit,
     Dimensionless,
+    Milliliter,
+    Liter,
+    CubicMeter,
 }
 
 impl UnitId {
@@ -365,6 +370,7 @@ impl UnitId {
             | Self::Mile
             | Self::Foot
             | Self::Inch => UnitFamily::Distance,
+            Self::Milliliter | Self::Liter | Self::CubicMeter => UnitFamily::Volume,
             Self::Millisecond
             | Self::Second
             | Self::Minute
@@ -393,6 +399,7 @@ impl UnitId {
     /// Affine conversion to canonical family base:
     /// - Mass -> grams
     /// - Distance -> meters
+    /// - Volume -> liters
     /// - Duration -> seconds
     /// - DataSize -> megabytes (SI 10^6 bytes)
     /// - Money -> major units
@@ -416,6 +423,9 @@ impl UnitId {
             Self::Mile => mul_num(1_609_344, 3),
             Self::Foot => mul_num(3048, 4),
             Self::Inch => mul_num(254, 4),
+            Self::Milliliter => mul_num(1, 3),
+            Self::Liter => Ok(val),
+            Self::CubicMeter => mul_num(1000, 0),
             Self::Millisecond => mul_num(1, 3),
             Self::Second => Ok(val),
             Self::Minute => mul_num(60, 0),
@@ -468,6 +478,9 @@ impl UnitId {
             Self::Mile => div_num(1_609_344, 3),
             Self::Foot => div_num(3048, 4),
             Self::Inch => div_num(254, 4),
+            Self::Milliliter => div_num(1, 3),
+            Self::Liter => Ok(base),
+            Self::CubicMeter => div_num(1000, 0),
             Self::Millisecond => div_num(1, 3),
             Self::Second => Ok(base),
             Self::Minute => div_num(60, 0),
@@ -859,6 +872,12 @@ pub fn parse_unit_id(unit_raw: &str, currency_hint: Option<CurrencyCode>) -> Uni
         "mi" | "mile" | "miles" | "milha" | "milhas" => UnitId::Mile,
         "ft" | "foot" | "feet" | "pe" | "pes" => UnitId::Foot,
         "in" | "inch" | "inches" | "polegada" | "polegadas" => UnitId::Inch,
+        "ml" | "milliliter" | "milliliters" | "millilitre" | "millilitres" | "mililitro"
+        | "mililitros" => UnitId::Milliliter,
+        "l" | "liter" | "liters" | "litre" | "litres" | "litro" | "litros" => UnitId::Liter,
+        "m³" | "m3" | "cubic meter" | "cubic meters" | "metro cubico" | "metros cubicos" => {
+            UnitId::CubicMeter
+        }
 
         "ms" | "millisec" | "millisecond" | "milliseconds" | "milissegundo" | "milissegundos" => {
             UnitId::Millisecond

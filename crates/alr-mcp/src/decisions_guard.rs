@@ -409,6 +409,7 @@ pub fn evaluate_decisions_guarded(args: Value, svc: &UnifiedDecisionService) -> 
             &orig_sha,
             &clean_excerpts,
         );
+        ans.enforce_option_proof_provenance(&sanitized, &accepted_ids, &orig_sha, &clean_excerpts);
         let Some(qspec) = dec_req.questions.get(qid) else {
             continue;
         };
@@ -426,6 +427,7 @@ pub fn evaluate_decisions_guarded(args: Value, svc: &UnifiedDecisionService) -> 
             ans.probabilities.clear();
             ans.confidence = 0.0;
             ans.citations.clear();
+            ans.option_proof = None;
             ans.refusal_reason = Some("ambiguous_duplicate_candidate_descriptions".to_string());
             ans.order_invariant = Some(false);
             ans.id_invariant = Some(false);
@@ -444,6 +446,13 @@ pub fn evaluate_decisions_guarded(args: Value, svc: &UnifiedDecisionService) -> 
             for mut c in cits.drain(..) {
                 if let Some(sha) = orig_sha.get(&c.evidence_id) {
                     c.sha256 = sha.clone();
+                }
+                // The core has already replayed every role-bearing citation
+                // against the complete sanitized inventory. Do not shorten
+                // a full proof source or discard Choice conflict context.
+                if c.proof_role.is_some() {
+                    out.push(c);
+                    continue;
                 }
                 let full = clean_excerpts
                     .get(&c.evidence_id)

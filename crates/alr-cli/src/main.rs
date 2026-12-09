@@ -69,6 +69,9 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
 use tokio::sync::Mutex;
 
+#[cfg(feature = "native-composition-research")]
+mod native_research;
+
 #[derive(Parser)]
 #[command(name = "alr")]
 #[command(about = "Autonomous Learning Runtime (ALR) - Universal Capability Transfer & Embodied Agent", long_about = None)]
@@ -248,6 +251,13 @@ enum Commands {
         /// production governance, without weakening production authorization.
         #[arg(long, conflicts_with_all = ["governed_data_dir", "expected_semantic_sha256"])]
         research_artifact: Option<std::path::PathBuf>,
+        /// Local experimental composition bundle. Never changes canonical answers.
+        #[cfg(feature = "native-composition-research")]
+        #[arg(long, requires_all = ["research_artifact", "expected_native_bundle_sha256"])]
+        native_research_bundle: Option<std::path::PathBuf>,
+        #[cfg(feature = "native-composition-research")]
+        #[arg(long, requires = "native_research_bundle")]
+        expected_native_bundle_sha256: Option<String>,
     },
     /// Execute read-only single-shot final evaluation against a maintainer-controlled submission manifest.
     #[command(name = "final-eval")]
@@ -1694,6 +1704,10 @@ async fn main() -> Result<()> {
             governed_data_dir,
             expected_semantic_sha256,
             research_artifact,
+            #[cfg(feature = "native-composition-research")]
+            native_research_bundle,
+            #[cfg(feature = "native-composition-research")]
+            expected_native_bundle_sha256,
         } => {
             let raw = if std::path::Path::new(&input).is_file() {
                 std::fs::read_to_string(&input)?
@@ -1957,6 +1971,17 @@ async fn main() -> Result<()> {
                     );
                 }
                 let mut output = serde_json::to_value(&resp)?;
+                #[cfg(feature = "native-composition-research")]
+                if let (Some(path), Some(expected)) =
+                    (native_research_bundle, expected_native_bundle_sha256)
+                {
+                    output["native_composition"] = native_research::evaluate(
+                        &path,
+                        &expected,
+                        &research_sha,
+                        &prepared.sanitized_request,
+                    )?;
+                }
                 output["candidate_sha256"] = serde_json::Value::String(research_sha);
                 output["decoded_semantic_sha256"] = serde_json::Value::String(decoded_sha);
                 output["compiled_source_snapshot"] =

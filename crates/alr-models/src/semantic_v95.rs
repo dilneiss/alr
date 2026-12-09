@@ -1938,6 +1938,8 @@ impl SemanticV95Spec {
         epoch: Option<&DecisionCacheEpoch>,
         text: &str,
     ) -> Arc<EncodedTextV95> {
+        #[cfg(feature = "research-decision-stage-profile")]
+        let _stage = crate::decision_stage_profile::span("semantic_encoding");
         let rt = self.runtime();
         let scope_digest = rt.compute_scope_digest(model, epoch);
         let key = text_cache_key(&scope_digest, text);
@@ -2477,6 +2479,8 @@ impl SemanticV95Spec {
     /// Factual inference only. Legacy artifacts use the original path; an
     /// installed specialist cannot silently fall back on malformed encodings.
     pub fn factual_relation_probs(&self, a: &EncodedTextV95, b: &EncodedTextV95) -> [f64; 3] {
+        #[cfg(feature = "research-decision-stage-profile")]
+        let _stage = crate::decision_stage_profile::span("semantic_relation");
         let Some(factual) = self.v96.as_ref().and_then(|v| v.factual_relation.as_ref()) else {
             return self.cross_attend_pair_noul_only(a, b).0;
         };
@@ -2942,6 +2946,8 @@ pub fn decide_v95_choice_scoped(
     query: &str,
     candidates: &[(String, String)],
 ) -> SemanticChoiceOutcome {
+    #[cfg(feature = "research-decision-stage-profile")]
+    let _stage = crate::decision_stage_profile::span("semantic_choice");
     let Some(v95) = &model.spec.v95 else {
         return SemanticChoiceOutcome {
             choice: None,
@@ -3512,6 +3518,8 @@ fn evaluate_score_v95_internal(
     rubric: &Rubric,
     explicit_sts_pair: Option<(&str, &str)>,
 ) -> RubricScoreOutcome {
+    #[cfg(feature = "research-decision-stage-profile")]
+    let _stage = crate::decision_stage_profile::span("semantic_score");
     let Some(v95) = &model.spec.v95 else {
         return crate::dynamic_score::score(query, rubric);
     };

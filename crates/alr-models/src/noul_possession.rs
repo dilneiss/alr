@@ -336,11 +336,171 @@ pub(crate) fn atomic_possession_inventory(options: &[&str]) -> bool {
         && a.literals[0].positive != b.literals[0].positive
 }
 
+/// A single possession dimension has an explicit entity and opaque nominal
+/// property. Expose its identity without making any observation about truth.
+pub(crate) fn atomic_possession_identity(options: &[&str]) -> Option<(String, String)> {
+    if !atomic_possession_inventory(options) {
+        return None;
+    }
+    let words = surface(options[0])?;
+    let proposition = parse(&words)?;
+    Some((
+        proposition.subject.join(" ").to_lowercase(),
+        proposition.literals.first()?.atom.clone(),
+    ))
+}
+
+fn canonical_numeric_subject<'a>(subject: &'a [&'a str]) -> Option<(&'a [&'a str], &'a str)> {
+    let (id, prefix) = subject.split_last()?;
+    (!prefix.is_empty()
+        && !id.is_empty()
+        && !id.starts_with('0')
+        && id.bytes().all(|b| b.is_ascii_digit()))
+    .then_some((prefix, *id))
+}
+
+/// Return only records that explicitly assert opposite values for the same
+/// property of the same canonical entity. This classifies a conflict; it does
+/// not decide which assertion is true. Temporal overlap and trust eligibility
+/// remain the caller's responsibility.
+pub(crate) fn possession_conflict_indices(
+    records: &[&str],
+    options: &[&str],
+) -> Option<Vec<usize>> {
+    if !(2..=32).contains(&records.len()) || !(2..=8).contains(&options.len()) {
+        return None;
+    }
+    let option_words: Vec<_> = options
+        .iter()
+        .map(|text| surface(text))
+        .collect::<Option<_>>()?;
+    let parsed_options: Vec<_> = option_words
+        .iter()
+        .map(|words| parse(words))
+        .collect::<Option<_>>()?;
+    let subject = parsed_options.first()?.subject;
+    if parsed_options.iter().any(|p| p.subject != subject) {
+        return None;
+    }
+    if !atomic_possession_inventory(options)
+        && !compound_possession_inventory(options, &subject.join(" "))
+    {
+        return None;
+    }
+    let record_words: Vec<_> = records.iter().map(|record| surface(record)).collect();
+    let mut observed = Vec::new();
+    for (index, (record, words)) in records.iter().zip(&record_words).enumerate() {
+        if known_non_observation(record) {
+            continue;
+        }
+        let proposition = parse(words.as_ref()?)?;
+        if proposition.subject != subject {
+            let (Some((expected_kind, expected_id)), Some((actual_kind, actual_id))) = (
+                canonical_numeric_subject(subject),
+                canonical_numeric_subject(proposition.subject),
+            ) else {
+                return None;
+            };
+            if expected_kind == actual_kind && expected_id != actual_id {
+                continue;
+            }
+            return None;
+        }
+        observed.push((index, proposition));
+    }
+    if observed.len() < 2
+        || atom_inventory(parsed_options.iter().chain(observed.iter().map(|(_, p)| p))).is_none()
+    {
+        return None;
+    }
+    let mut conflict = BTreeSet::new();
+    for i in 0..observed.len() {
+        for j in i + 1..observed.len() {
+            let a = &observed[i].1;
+            let b = &observed[j].1;
+            if a.literals.len() == 1
+                && b.literals.len() == 1
+                && a.literals[0].atom == b.literals[0].atom
+                && a.literals[0].positive != b.literals[0].positive
+            {
+                conflict.insert(observed[i].0);
+                conflict.insert(observed[j].0);
+            }
+        }
+    }
+    (conflict.len() >= 2).then(|| conflict.into_iter().collect())
+}
+
+/// Admit only non-overlapping, exhaustive compound inventories. This checks
+/// the option semantics independently of observations and their labels.
+pub(crate) fn compound_possession_inventory(options: &[&str], subject: &str) -> bool {
+    if !(2..=8).contains(&options.len()) || subject.len() > 128 {
+        return false;
+    }
+    let Some(words) = options
+        .iter()
+        .map(|s| surface(s))
+        .collect::<Option<Vec<_>>>()
+    else {
+        return false;
+    };
+    let Some(parsed) = words.iter().map(|w| parse(w)).collect::<Option<Vec<_>>>() else {
+        return false;
+    };
+    let subject = subject
+        .trim()
+        .strip_prefix("The ")
+        .unwrap_or(subject.trim());
+    if parsed
+        .iter()
+        .any(|p| !p.subject.join(" ").eq_ignore_ascii_case(subject))
+    {
+        return false;
+    }
+    let Some(atoms) = atom_inventory(parsed.iter()) else {
+        return false;
+    };
+    if atoms.len() < 2 {
+        return false;
+    }
+    let mut reached = BTreeSet::new();
+    for world in 0..(1 << atoms.len()) {
+        let mut matched = parsed
+            .iter()
+            .enumerate()
+            .filter(|(_, p)| evaluates(p, &atoms, world));
+        let Some((index, _)) = matched.next() else {
+            return false;
+        };
+        if matched.next().is_some() {
+            return false;
+        }
+        reached.insert(index);
+    }
+    reached.len() == options.len()
+}
+
+#[cfg(test)]
+#[test]
+fn compound_inventory_requires_exhaustiveness_and_subject_binding() {
+    let partition = [
+        "Crate 91 has a seal and a label",
+        "Crate 91 has a seal and no label",
+        "Crate 91 has no seal",
+    ];
+    assert!(compound_possession_inventory(&partition, "Crate 91"));
+    assert!(!compound_possession_inventory(&partition, "Crate 92"));
+    assert!(!compound_possession_inventory(&partition[..2], "Crate 91"));
+    let overlapping = ["Crate 91 has a seal or a label", "Crate 91 has a seal"];
+    assert!(!compound_possession_inventory(&overlapping, "Crate 91"));
+}
+
 pub(crate) fn possession_options(records: &[&str], options: &[&str]) -> SymbolicOptionProof {
     use SymbolicOptionProof::*;
     if !(2..=10).contains(&options.len()) {
         return NotApplicable;
     }
+
     let Some(option_words) = options
         .iter()
         .map(|s| surface(s))
@@ -407,9 +567,9 @@ pub(crate) fn possession_options(records: &[&str], options: &[&str]) -> Symbolic
     winner.map_or(Unresolved, Unique)
 }
 
-/// Record-level attribution uses the same truth conditions. A record that
-/// proves a necessary conjunct contributes direct partial support to a joint
-/// proof; unrelated or merely compatible records remain contextual.
+/// Record-level attribution uses the same truth conditions as the full claim.
+/// A necessary conjunct is a contextual premise unless the record alone
+/// entails the claim. Do not turn partial support into a full citation proof.
 pub(crate) fn possession_option_relation(record: &str, claim: &str) -> Option<bool> {
     if known_non_observation(record) {
         return None;
@@ -434,18 +594,6 @@ pub(crate) fn possession_option_relation(record: &str, claim: &str) -> Option<bo
     if worlds.iter().all(|&w| !evaluates(&b, &atoms, w)) {
         return Some(false);
     }
-    if b.connective == Connective::All
-        && b.literals.iter().any(|literal| {
-            let i = atoms
-                .binary_search(&literal.atom)
-                .expect("complete atom inventory");
-            worlds
-                .iter()
-                .all(|&w| (((w >> i) & 1) != 0) == literal.positive)
-        })
-    {
-        return Some(true);
-    }
     None
 }
 
@@ -453,6 +601,67 @@ pub(crate) fn possession_option_relation(record: &str, claim: &str) -> Option<bo
 mod tests {
     use super::*;
     use SymbolicOptionProof::*;
+
+    #[test]
+    fn compound_citation_requires_whole_claim_entailment() {
+        let claim = "Cabinet 31 has a latch and no seal";
+        assert_eq!(
+            possession_option_relation("Cabinet 31 has a latch", claim),
+            None
+        );
+        assert_eq!(
+            possession_option_relation("Cabinet 31 has no seal", claim),
+            None
+        );
+        assert_eq!(
+            possession_option_relation("Cabinet 31 has a latch and no seal", claim),
+            Some(true)
+        );
+        assert_eq!(
+            possession_option_relation("Cabinet 31 has a seal", claim),
+            Some(false)
+        );
+        assert_eq!(
+            possession_option_relation("Cabinet 31 has a latch or a seal", claim),
+            None
+        );
+    }
+
+    #[test]
+    fn cross_record_conflicts_require_same_property_and_canonical_entity() {
+        let options = [
+            "Sled 391 has a runner and a strap",
+            "Sled 391 has a runner and no strap",
+            "Sled 391 has no runner",
+        ];
+        assert_eq!(
+            possession_conflict_indices(
+                &["Sled 391 has a runner", "Sled 391 has no runner"],
+                &options,
+            ),
+            Some(vec![0, 1])
+        );
+        assert!(possession_conflict_indices(
+            &["Sled 391 has a runner", "Sled 392 has no runner"],
+            &options,
+        )
+        .is_none());
+        assert!(possession_conflict_indices(
+            &["Sled 391 has a runner", "Sled 0391 has no runner"],
+            &options,
+        )
+        .is_none());
+        assert!(possession_conflict_indices(
+            &["Sled 391 has a runner", "Sled 391 may have no runner"],
+            &options,
+        )
+        .is_none());
+        assert!(possession_conflict_indices(
+            &["Sled 391 has a runner", "Sled 391 has a strap"],
+            &options,
+        )
+        .is_none());
+    }
 
     #[test]
     fn atomic_inventory_and_alias_guards() {

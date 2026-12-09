@@ -933,6 +933,23 @@ pub fn score_multi_criteria<F>(
 where
     F: FnMut(&str, &Rubric) -> RubricScoreOutcome,
 {
+    score_multi_criteria_by_criterion(mc, |criterion| scorer(query, &criterion.rubric))
+}
+
+/// Score each dimension from its own evidence window. The scorer receives the
+/// complete criterion (identity, weight, criticality and rubric), allowing the
+/// caller to retrieve and evaluate evidence independently per dimension.
+///
+/// This is the preferred path for multi-criteria decisions. The legacy
+/// [`score_multi_criteria`] wrapper remains for callers that intentionally
+/// supply one shared query to every criterion.
+pub fn score_multi_criteria_by_criterion<F>(
+    mc: &MultiCriteriaRubric,
+    mut scorer: F,
+) -> MultiCriteriaScoreOutcome
+where
+    F: FnMut(&CriterionSpec) -> RubricScoreOutcome,
+{
     let total_w = mc.criteria.iter().map(|c| c.weight).sum::<f64>();
     let total_w = if total_w.is_finite() && total_w > 0.0 {
         total_w
@@ -949,7 +966,7 @@ where
 
     for c in &mc.criteria {
         let w = c.weight / total_w;
-        let out = scorer(query, &c.rubric);
+        let out = scorer(c);
         let val_norm = ((out.score - c.rubric.min) / c.rubric.range()).clamp(0.0, 1.0);
         // Preserve the asymmetric bounds of each criterion, including the
         // full range of an abstained criterion. This is an interval envelope,
@@ -967,9 +984,10 @@ where
         norm_sum += w * val_norm;
         lower_norm += w * lo;
         upper_norm += w * hi;
-        // All criteria receive the same evidence. Independence is not established,
-        // and this heuristic is not a variance estimate. A weighted mean retains
-        // uncertainty when evidence is repeated instead of rewarding duplication.
+        // Criterion-specific retrieval may still select a record for more than
+        // one dimension. Independence is not established, and this heuristic is
+        // not a variance estimate. A weighted mean retains uncertainty when
+        // evidence is repeated instead of rewarding duplication.
         let uncertainty = if out.abstained || !(0.0..=1.0).contains(&out.predictive_uncertainty) {
             1.0
         } else {

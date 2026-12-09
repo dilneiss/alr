@@ -2152,6 +2152,8 @@ pub fn evaluate_noul_open_world_records_scoped(
     profile: Option<&NoulCalibrationProfile>,
     epoch: Option<&DecisionCacheEpoch>,
 ) -> NoulV93Outcome {
+    #[cfg(feature = "research-decision-stage-profile")]
+    let _stage = crate::decision_stage_profile::span("noul_inference");
     evaluate_noul_with_role_scope(records, proposition, repr, profile, epoch, true)
 }
 
@@ -2169,6 +2171,42 @@ fn evaluate_noul_with_role_scope(
     if open_world && !records.is_empty() {
         use crate::noul_evidence::BinaryConstraintResult;
         let independent = records.len() > 1;
+        if records
+            .iter()
+            .any(|r| crate::noul_evidence::document_property_conflict(r, proposition))
+        {
+            let probs = [0.5, 0.5, 0.0];
+            let default = NoulCalibrationProfile::default();
+            let balanced = decide_profile(
+                probs,
+                true,
+                false,
+                ConflictKind::Polarity,
+                profile.unwrap_or(&default),
+            );
+            let conservative = decide_profile(
+                probs,
+                true,
+                false,
+                ConflictKind::Polarity,
+                &NoulCalibrationProfile::conservative(),
+            );
+            return NoulV93Outcome {
+                state: balanced.state,
+                relation: "NEUTRAL".into(),
+                relation_probs: probs,
+                confidence: balanced.confidence,
+                decided: false,
+                conflict_kind: ConflictKind::Polarity,
+                reason: "typed_document_property_conflict".into(),
+                balanced,
+                conservative,
+                evidence_items: Vec::new(),
+                joint_conflict_records: Vec::new(),
+                used_neural_encoder: false,
+                action_authorized: false,
+            };
+        }
         let atomic_conflict = if independent {
             crate::noul_evidence::atomic_denial_records_conflict(records, proposition)
         } else {

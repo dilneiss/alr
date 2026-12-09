@@ -24,6 +24,9 @@ from v9_9_3_reconstruct_kit_choice import fingerprint
 from v9_9_3_score_training_data import clean_score_rows, normalized_text, rubric_partition_key, split_score_groups
 from v9_9_3_build_ordinal_curriculum import validate
 
+DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+FEATURE_DIM = 45
+
 
 def sha(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
@@ -108,32 +111,49 @@ def capture(groups, base, extractor):
     for g in groups:
         record_ids.append([add(r, g["levels"]) for r in g["records"]])
         joined_ids.append(add("\n\n".join(g["records"]), g["levels"]))
+    candidate_sha256 = sha(base)
     with tempfile.TemporaryDirectory(prefix="alr-record-criterion-") as temp:
         path = Path(temp) / "groups.json"
         path.write_text(json.dumps(requests, ensure_ascii=False), encoding="utf8")
+        request_sha256 = sha(path)
         result = subprocess.check_output([str(extractor.resolve()), str(base.resolve()), str(path)], timeout=180)
     raw = json.loads(result)
-    if len(raw) != len(requests):
+    if not isinstance(raw, dict) or set(("candidate_sha256", "request_sha256", "features")) - set(raw):
+        raise ValueError("Feature extractor returned an unbound response envelope")
+    if raw["candidate_sha256"] != candidate_sha256:
+        raise ValueError("Feature response belongs to a different model artifact")
+    if raw["request_sha256"] != request_sha256:
+        raise ValueError("Feature response belongs to a different request inventory")
+    rows_by_request = raw["features"]
+    if not isinstance(rows_by_request, list) or len(rows_by_request) != len(requests):
         raise ValueError("Feature count mismatch")
     tensors = []
-    for rows, req in zip(raw, requests):
+    for rows, req in zip(rows_by_request, requests):
         x = torch.tensor(rows, dtype=torch.float32)
-        if x.shape != (len(req["levels"]), 7) or not x.isfinite().all():
+        if x.shape != (len(req["levels"]), FEATURE_DIM) or not x.isfinite().all():
             raise ValueError("Invalid feature shape or value")
         tensors.append(x)
-    return [[tensors[j] for j in ids] for ids in record_ids], [tensors[i] for i in joined_ids], fingerprint(requests)
+    return ([[tensors[j] for j in ids] for ids in record_ids],
+            [tensors[i] for i in joined_ids],
+            fingerprint(requests), candidate_sha256, request_sha256)
 
 
 def legacy(x, weights, temp):
-    z = (x @ weights) / temp
-    if ((x[:, 5] >= .99) & (x[:, 6] == 0)).any() and (x[:, 6] > 0).any():
-        z = z + 2.2 * x[:, 5] - 2.8 * x[:, 6]
+    base = x[..., :7]
+    z = (base @ weights) / temp
+    if ((base[..., 5] >= .99) & (base[..., 6] == 0)).any() and (base[..., 6] > 0).any():
+        z = z + 2.2 * base[..., 5] - 2.8 * base[..., 6]
     return z
 
 
 def prepare(features, groups, weights, temp, train):
-    count, nr, nc = len(groups), 3, max(len(g["levels"]) for g in groups)
-    x = torch.zeros(count, nr, nc, 7)
+    count = len(groups)
+    nr = max(len(g["records"]) for g in groups)
+    nc = max(len(g["levels"]) for g in groups)
+    feature_dim = features[0][0].shape[-1]
+    if feature_dim != FEATURE_DIM:
+        raise ValueError(f"expected {FEATURE_DIM} pair features, got {feature_dim}")
+    x = torch.zeros(count, nr, nc, feature_dim)
     z = torch.zeros(count, nr, nc)
     rm = torch.zeros(count, nr, dtype=torch.bool)
     cm = torch.zeros(count, nc, dtype=torch.bool)
@@ -159,10 +179,10 @@ def prepare(features, groups, weights, temp, train):
 
 
 class JointHead(nn.Module):
-    def __init__(self):
+    def __init__(self, feature_dim: int):
         super().__init__()
-        self.criterion = nn.Sequential(nn.Linear(21, 24), nn.Tanh(), nn.Linear(24, 1))
-        self.record = nn.Sequential(nn.Linear(42, 16), nn.Tanh(), nn.Linear(16, 1))
+        self.criterion = nn.Sequential(nn.Linear(3 * feature_dim, 24), nn.Tanh(), nn.Linear(24, 1))
+        self.record = nn.Sequential(nn.Linear(6 * feature_dim, 16), nn.Tanh(), nn.Linear(16, 1))
         for layer in (self.criterion[-1], self.record[-1]):
             nn.init.zeros_(layer.weight)
             nn.init.zeros_(layer.bias)
@@ -231,32 +251,37 @@ def main():
               for part in parts for mode in ("single", "multi")}
     splits = {k:v for k,v in splits.items() if v}
     print("groups", {k:len(v) for k,v in splits.items()}, flush=True)
-    captured, joined, request_sha = capture(groups, a.base, a.extractor)
+    captured, joined, request_sha, feature_model_sha, feature_request_sha = capture(groups, a.base, a.extractor)
     x,z,rm,cm,mean,scale = prepare(captured,groups,weights,temp,train)
-    y = torch.tensor([g["gold"] for g in groups])
-    target = torch.tensor([g["target"] for g in groups])
+    x,z,rm,cm = (value.to(DEVICE) for value in (x,z,rm,cm))
+    y = torch.tensor([g["gold"] for g in groups], device=DEVICE)
+    target = torch.tensor([g["target"] for g in groups], device=DEVICE)
     jp = torch.full((len(groups),cm.shape[-1]), -1e9)
     for i,f in enumerate(joined):
         jp[i,:len(f)] = legacy(f,weights,temp).log_softmax(0)
     def report(logp,rec):
-        return {s:measure(logp,rec,groups,ids) for s,ids in splits.items()}
+        return {s:measure(logp.detach().cpu(),None if rec is None else rec.detach().cpu(),groups,ids)
+                for s,ids in splits.items()}
     baseline_joined = report(jp,None)
     results = {}
     for seed in (101, 104, 107):
         torch.manual_seed(seed)
+        if torch.cuda.is_available():
+            torch.cuda.manual_seed_all(seed)
         rng = np.random.default_rng(seed)
-        net = JointHead()
+        net = JointHead(x.shape[-1] // 3).to(DEVICE)
         with torch.no_grad():
             lp,r,*_ = net(x,z,rm,cm)
             baseline_record = report(lp,r)
         opt = torch.optim.AdamW(net.parameters(),lr=.002,weight_decay=.02)
         for _ in range(a.steps):
-            ix = torch.tensor(rng.choice(train,min(32,len(train)),replace=False))
+            ix = torch.tensor(rng.choice(train,min(32,len(train)),replace=False),device=DEVICE)
             lp,r,c,cd,rd = net(x[ix],z[ix],rm[ix],cm[ix])
-            row = torch.arange(len(ix))
+            row = torch.arange(len(ix),device=DEVICE)
             gold, rec_gold = y[ix], target[ix]
-            valid = cm[ix] & (torch.arange(cm.shape[1])[None,:] < cm[ix].sum(1)[:,None]-1)
-            rps = (((lp.exp().cumsum(1) - (torch.arange(cm.shape[1])[None,:] >= gold[:,None]).float()).square()*valid).sum(1)/valid.sum(1)).mean()
+            criterion_index = torch.arange(cm.shape[1],device=DEVICE)
+            valid = cm[ix] & (criterion_index[None,:] < cm[ix].sum(1)[:,None]-1)
+            rps = (((lp.exp().cumsum(1) - (criterion_index[None,:] >= gold[:,None]).float()).square()*valid).sum(1)/valid.sum(1)).mean()
             loss = F.nll_loss(lp,gold) + F.cross_entropy(r,rec_gold) + F.cross_entropy(c[row,rec_gold],gold) + rps
             mask = rm[ix][...,None] & cm[ix][:,None,:]
             loss = loss + .05*((cd.square()*mask).sum()/mask.sum() + (rd.square()*rm[ix]).sum()/rm[ix].sum())
@@ -272,8 +297,10 @@ def main():
         raise ValueError("Inputs changed during experiment")
     report_data = dict(development_only=True,formal_qualification=False,promotion_eligible=False,
         input_sha256=hashes,trainer_sha256=sha(Path(__file__)),request_inventory_sha256=request_sha,
+        feature_model_sha256=feature_model_sha,feature_request_sha256=feature_request_sha,
         group_inventory_sha256=fingerprint(groups),c22_held_rubric_sha256=held_keys,
-        optimizer_seeds=[101,104,107],steps=a.steps,feature_normalization=dict(mean=mean.tolist(),scale=scale.tolist(),fit_split="train"),
+        optimizer_seeds=[101,104,107],steps=a.steps,device=str(DEVICE),cuda_available=torch.cuda.is_available(),
+        feature_dim=FEATURE_DIM,feature_normalization=dict(mean=mean.tolist(),scale=scale.tolist(),fit_split="train"),
         baseline_joined=baseline_joined,baseline_record=baseline_record,results=results,
         limitations=["C22 holdout is disjoint for this refinement, not necessarily the frozen backbone; C30 is authored synthetic and not independent human review.",
         "Synthetic distractors are drawn from different rubrics within the same split and language, so scope labels are only controlled proxies; same-domain competing records are not covered.",

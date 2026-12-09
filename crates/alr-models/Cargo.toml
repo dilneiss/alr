@@ -10,6 +10,11 @@ publish = false
 research-diagnostics = ["dep:hmac"]
 research-cache-singleflight = ["research-diagnostics"]
 research-durable-replay = ["research-diagnostics", "dep:rusqlite"]
+research-decision-stage-profile = []
+
+[[example]]
+name = "decision_stage_profile"
+required-features = ["research-decision-stage-profile"]
 
 [[example]]
 name = "choice_document_windows"
@@ -101,6 +106,38 @@ required-features = ["research-diagnostics"]
 
 [[example]]
 name = "relation_bundle_replay"
+required-features = ["research-diagnostics"]
+
+[[example]]
+name = "relational_proposal_replay"
+required-features = ["research-diagnostics"]
+
+[[example]]
+name = "proposition_program_replay"
+required-features = ["research-diagnostics"]
+
+[[example]]
+name = "numeric_program_replay"
+required-features = ["research-diagnostics"]
+
+[[example]]
+name = "numeric_question_replay"
+required-features = ["research-diagnostics"]
+
+[[example]]
+name = "compositional_question_replay"
+required-features = ["research-diagnostics"]
+
+[[example]]
+name = "native_graph_replay"
+required-features = ["research-diagnostics"]
+
+[[example]]
+name = "native_program_replay"
+required-features = ["research-diagnostics"]
+
+[[example]]
+name = "native_logic_replay"
 required-features = ["research-diagnostics"]
 
 [dependencies]

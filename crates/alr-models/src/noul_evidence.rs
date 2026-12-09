@@ -33,11 +33,27 @@
 use crate::intent_representation::fold_text;
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
+use std::{cell::RefCell, collections::HashMap, ops::Range, sync::Arc};
 
+#[path = "noul_comparison.rs"]
+mod comparison;
+#[path = "noul_event_frames.rs"]
+mod event_frames;
+pub(crate) use comparison::{
+    comparison_certificate, comparison_claim, comparison_conflict, comparison_options,
+    comparison_relation,
+};
+#[path = "noul_mixed_formula.rs"]
+mod mixed_formula;
 #[path = "noul_possession.rs"]
 mod possession;
+pub(crate) use mixed_formula::{
+    event_formula_claim, mixed_formula_checked_inventory, mixed_formula_conflict,
+    mixed_formula_options, mixed_formula_relation, mixed_formula_temporal_scope,
+};
 pub(crate) use possession::{
-    atomic_possession_inventory, possession_option_relation, possession_options,
+    atomic_possession_identity, atomic_possession_inventory, compound_possession_inventory,
+    possession_conflict_indices, possession_option_relation, possession_options,
 };
 
 /// Tokens that negate the predicate they scope.
@@ -398,6 +414,9 @@ impl NoulEvidence {
                 ("negative", 0.10, "noul_evidence_resolved")
             };
         }
+        if self.sufficient && self.conflict == ConflictKind::SelfContradiction {
+            return ("conflicting", 0.50, "noul_evidence_conflict");
+        }
         match (self.supporting.is_empty(), self.contradicting.is_empty()) {
             (false, true) if self.sufficient => ("affirmative", 0.90, "noul_typed_evidence"),
             (true, false) if self.sufficient => ("negative", 0.10, "noul_typed_evidence"),
@@ -652,6 +671,86 @@ struct BinaryClause<'a> {
     negated: bool,
 }
 
+/// A bounded relational property path, not a bag of interchangeable tokens.
+/// Preserve the property, relation, entity kind and canonical decimal ID in
+/// their original order. Never infer aliases or strip a scope qualifier.
+fn numbered_property_relation(words: &[&str]) -> Option<usize> {
+    let (id, prefix) = words.split_last()?;
+    if id.starts_with('0') || !id.bytes().all(|b| b.is_ascii_digit()) || id.is_empty() {
+        return None;
+    }
+    let mut relations = prefix
+        .iter()
+        .enumerate()
+        .filter(|(_, word)| matches!(canonical(word).as_str(), "of" | "de" | "do" | "da"));
+    let (relation, _) = relations.next()?;
+    if relations.next().is_some() || !(1..=2).contains(&relation) {
+        return None;
+    }
+    let mut entity = &prefix[relation + 1..];
+    if entity.first().is_some_and(|word| canonical(word) == "the") {
+        entity = &entity[1..];
+    }
+    let nominal = |word: &&str| {
+        let folded = canonical(word);
+        word.chars().all(char::is_alphabetic)
+            && !PROP_STOPWORDS.contains(&folded.as_str())
+            && !is_negation(&folded)
+            && !matches!(
+                folded.as_str(),
+                "all"
+                    | "each"
+                    | "every"
+                    | "no"
+                    | "only"
+                    | "other"
+                    | "either"
+                    | "neither"
+                    | "todos"
+                    | "cada"
+                    | "nenhum"
+                    | "outro"
+                    | "if"
+                    | "se"
+            )
+    };
+    ((1..=2).contains(&entity.len())
+        && prefix[..relation].iter().all(nominal)
+        && entity.iter().all(nominal))
+    .then_some(relation)
+}
+
+fn numbered_property_scope(words: &[&str]) -> bool {
+    numbered_property_relation(words).is_some()
+}
+
+/// Identity for a strictly admitted relational criterion, independent of its
+/// polarity, numeric value, or ordinal anchor. No synonym or alias merging.
+pub(crate) fn numbered_property_identity(text: &str) -> Option<(String, String)> {
+    let words: Vec<_> = text.split_whitespace().collect();
+    if !matches!(words.first().copied()?, "The" | "O" | "A") {
+        return None;
+    }
+    let end = words
+        .iter()
+        .position(|word| matches!(*word, "is" | "are" | "é" | "está" | "estão"))?;
+    let scope = words.get(1..end)?;
+    let relation = numbered_property_relation(scope)?;
+    let entity = &scope[relation + 1..];
+    let entity = if entity
+        .first()
+        .is_some_and(|word| word.eq_ignore_ascii_case("the"))
+    {
+        &entity[1..]
+    } else {
+        entity
+    };
+    Some((
+        entity.join(" ").to_lowercase(),
+        scope[..relation].join(" ").to_lowercase(),
+    ))
+}
+
 /// Recognize only a complete, short copular state assertion. No noun-to-verb
 /// inference, affix heuristics, embedded conditions or cross-entity matching.
 fn binary_clause(tokens: &[String]) -> Option<BinaryClause<'_>> {
@@ -675,11 +774,12 @@ fn binary_clause(tokens: &[String]) -> Option<BinaryClause<'_>> {
         );
     let subject_end = verb - usize::from(preverbal_negation);
     let subject = &rest[..subject_end];
-    if subject.is_empty()
+    if (subject.is_empty()
         || subject.len() > 5
         || subject
             .iter()
-            .any(|t| PROP_STOPWORDS.contains(&t.as_str()) || is_negation(t))
+            .any(|t| PROP_STOPWORDS.contains(&t.as_str()) || is_negation(t)))
+        && !numbered_property_scope(&subject.iter().map(String::as_str).collect::<Vec<_>>())
     {
         return None;
     }
@@ -1871,6 +1971,148 @@ fn collect_binary_scopes(formula: &GroupedBinaryFormula, scopes: &mut BTreeSet<B
     }
 }
 
+/// Complete Boolean alternative inventory for Choice and ordinal Score.
+/// An exact partition is checked independently of the observations, so a
+/// partially overlapping set of descriptions cannot acquire a unique winner
+/// merely because a particular observation happens to satisfy one of them.
+pub(crate) fn compound_binary_options(
+    records: &[&str],
+    options: &[&str],
+    expected_subject: Option<&str>,
+) -> crate::quantity::SymbolicOptionProof {
+    use crate::quantity::SymbolicOptionProof::*;
+    if !(2..=8).contains(&options.len())
+        || !options.iter().any(|option| option.contains(['(', ')']))
+    {
+        return NotApplicable;
+    }
+    let parse = |text: &str| {
+        if text.len() > 1024
+            || !text
+                .trim()
+                .trim_end_matches('.')
+                .chars()
+                .all(|c| c.is_alphanumeric() || c.is_whitespace() || matches!(c, '(' | ')'))
+        {
+            return None;
+        }
+        parse_binary_record_part(text.trim().trim_end_matches('.'), true)
+    };
+    let Some(queries) = options
+        .iter()
+        .map(|text| parse(text))
+        .collect::<Option<Vec<_>>>()
+    else {
+        return NotApplicable;
+    };
+    if queries
+        .iter()
+        .all(|q| matches!(q, GroupedBinaryFormula::Atom(_)))
+    {
+        return NotApplicable;
+    }
+    let mut scopes = BTreeSet::new();
+    for query in &queries {
+        collect_binary_scopes(query, &mut scopes);
+    }
+    if !(2..=8).contains(&scopes.len()) {
+        return NotApplicable;
+    }
+    // One explicit canonical identity per inventory. Do not interpret leading
+    // zero aliases or different subject names as independent Boolean atoms.
+    let subject = &scopes.first().expect("nonempty scopes").0;
+    if !subject.last().is_some_and(|id| {
+        id.bytes().all(|b| b.is_ascii_digit()) && (id.len() == 1 || !id.starts_with('0'))
+    }) || scopes.iter().any(|scope| &scope.0 != subject)
+    {
+        return Unresolved;
+    }
+    if let Some(expected) = expected_subject {
+        let tokens = tokens_of(expected);
+        let tokens = if tokens
+            .first()
+            .is_some_and(|t| matches!(t.as_str(), "the" | "o" | "a" | "os" | "as"))
+        {
+            &tokens[1..]
+        } else {
+            &tokens[..]
+        };
+        if tokens != subject.as_slice() {
+            return Unresolved;
+        }
+    }
+    let scopes: Vec<_> = scopes.into_iter().collect();
+    let mut worlds = Vec::new();
+    for bits in 0..(1usize << scopes.len()) {
+        let assignment: BTreeMap<_, _> = scopes
+            .iter()
+            .cloned()
+            .enumerate()
+            .map(|(i, scope)| (scope, bits & (1 << i) != 0))
+            .collect();
+        let mut matches = queries
+            .iter()
+            .enumerate()
+            .filter(|(_, q)| partial_binary_value(q, &assignment) == Some(true));
+        let Some((winner, _)) = matches.next() else {
+            return NotApplicable;
+        };
+        if matches.next().is_some() {
+            return NotApplicable;
+        }
+        worlds.push((assignment, winner));
+    }
+    if (0..queries.len()).any(|i| !worlds.iter().any(|(_, winner)| *winner == i)) {
+        return NotApplicable;
+    }
+    if !(1..=8).contains(&records.len()) {
+        return Unresolved;
+    }
+    let Some(premises) = records
+        .iter()
+        .map(|text| parse(text))
+        .collect::<Option<Vec<_>>>()
+    else {
+        return Unresolved;
+    };
+    // All premises must be about atoms already declared by the inventory.
+    // Do not silently discard an unparsed clause or an unidentified entity.
+    let mut observed = BTreeSet::new();
+    for premise in &premises {
+        collect_binary_scopes(premise, &mut observed);
+    }
+    if observed
+        .iter()
+        .any(|scope| scopes.binary_search(scope).is_err())
+    {
+        return Unresolved;
+    }
+    let mut winner = None;
+    for (assignment, index) in worlds {
+        if !premises
+            .iter()
+            .all(|p| partial_binary_value(p, &assignment) == Some(true))
+        {
+            continue;
+        }
+        if winner.is_some_and(|prior| prior != index) {
+            return Unresolved;
+        }
+        winner = Some(index);
+    }
+    winner.map_or(Unresolved, Unique)
+}
+
+pub(crate) fn compound_binary_option_relation(record: &str, claim: &str) -> Option<bool> {
+    if record.len() > 1024 || claim.len() > 1024 {
+        return None;
+    }
+    match compound_binary_claim_result(record, claim)? {
+        BinaryConstraintResult::Entailed(value) => Some(value),
+        _ => None,
+    }
+}
+
 /// Portable, bounded formalization. The verifier needs no ALR parser or
 /// solver. Signed atom indices are one-based; operators are postfix.
 pub(crate) fn portable_binary_formulas(records: &[&str], claim: &str) -> Option<serde_json::Value> {
@@ -2372,7 +2614,14 @@ pub(crate) fn atomic_binary_state_relation(left: &str, right: &str) -> Option<bo
 pub(crate) fn atomic_binary_record_relation(record: &str, claim: &str) -> Option<bool> {
     let assertion =
         binary_assertion_then_question(record).map_or(record, |(assertion, _)| assertion);
-    atomic_binary_state_relation(assertion, claim)
+    atomic_binary_state_relation(assertion, claim).or_else(|| {
+        let statements = document_property_statements(record, claim)?;
+        let mut values = statements
+            .into_iter()
+            .map(|s| atomic_binary_state_relation(s, claim));
+        let first = values.next()??;
+        values.all(|v| v == Some(first)).then_some(first)
+    })
 }
 
 /// Only explicitly different numeric identifiers on the same kind of
@@ -2438,7 +2687,42 @@ pub(crate) fn atomic_binary_state_options(
     winner.map_or(Unresolved, Unique)
 }
 
-use crate::quantity::{parse_unit_id, DecimalValue, QuantitativeVerdict, UnitFamily};
+/// Find an explicit pair of simultaneously asserted complementary states.
+/// The result is only a conflict classification; the caller must validate
+/// subject identity, evidence trust and overlapping temporal validity.
+pub(crate) fn atomic_binary_conflict_indices(
+    records: &[&str],
+    options: &[&str],
+) -> Option<Vec<usize>> {
+    let [left, right] = options else {
+        return None;
+    };
+    if atomic_binary_state_relation(left, right) != Some(false) || records.len() > 256 {
+        return None;
+    }
+    let mut left_records = Vec::new();
+    let mut right_records = Vec::new();
+    for (index, record) in records.iter().enumerate() {
+        if binary_foreign_identifier(record, left) {
+            continue;
+        }
+        match atomic_binary_record_relation(record, left) {
+            Some(true) => left_records.push(index),
+            Some(false) => right_records.push(index),
+            None => {}
+        }
+    }
+    if left_records.is_empty() || right_records.is_empty() {
+        return None;
+    }
+    let mut indices = left_records;
+    indices.extend(right_records);
+    indices.sort_unstable();
+    indices.dedup();
+    Some(indices)
+}
+
+use crate::quantity::{parse_unit_id, DecimalValue, QuantitativeVerdict, UnitFamily, UnitId};
 
 type NumericBound = Option<DecimalValue>;
 struct NumericIntervalFrame<'a> {
@@ -2447,6 +2731,188 @@ struct NumericIntervalFrame<'a> {
     lower: NumericBound,
     upper: NumericBound,
     observed: NumericBound,
+}
+
+#[derive(Debug)]
+struct PropertyStatement {
+    range: Range<usize>,
+    identity: (String, String),
+}
+
+type ParsedPropertyDocument = Arc<Vec<PropertyStatement>>;
+
+#[derive(Default)]
+struct PropertyDocumentCache {
+    bytes: usize,
+    documents: HashMap<String, Option<ParsedPropertyDocument>>,
+}
+
+thread_local! {
+    static PROPERTY_DOCUMENT_CACHE: RefCell<Option<PropertyDocumentCache>> = const { RefCell::new(None) };
+}
+
+/// Parsed source text is shared only during one synchronous Decisions request.
+/// Nested evaluations get separate caches; no document survives scope exit.
+pub(crate) struct PropertyDocumentScope(
+    Option<PropertyDocumentCache>,
+    std::marker::PhantomData<std::rc::Rc<()>>,
+);
+
+impl PropertyDocumentScope {
+    pub(crate) fn enter() -> Self {
+        Self(
+            PROPERTY_DOCUMENT_CACHE
+                .with(|cache| cache.replace(Some(PropertyDocumentCache::default()))),
+            std::marker::PhantomData,
+        )
+    }
+}
+
+impl Drop for PropertyDocumentScope {
+    fn drop(&mut self) {
+        PROPERTY_DOCUMENT_CACHE.with(|cache| {
+            cache.replace(self.0.take());
+        });
+    }
+}
+
+fn parse_property_document(record: &str) -> Option<ParsedPropertyDocument> {
+    let mut statements = Vec::new();
+    let mut start = 0;
+    let boundaries = record
+        .char_indices()
+        .filter_map(|(i, c)| {
+            (c == '.'
+                && record[i + 1..]
+                    .chars()
+                    .next()
+                    .is_some_and(char::is_whitespace))
+            .then_some(i + 1)
+        })
+        .chain(std::iter::once(record.len()));
+    for end in boundaries {
+        let part = &record[start..end];
+        let text = part.trim();
+        let offset = start + (part.len() - part.trim_start().len());
+        start = end;
+        if text.is_empty() {
+            continue;
+        }
+        if statements.len() == 64 {
+            return None;
+        }
+        let identity = numbered_property_identity(text)?;
+        if numeric_interval_frame(text).is_none()
+            && atomic_binary_state_relation(text, text) != Some(true)
+        {
+            return None;
+        }
+        statements.push(PropertyStatement {
+            range: offset..offset + text.len(),
+            identity,
+        });
+    }
+    (statements.len() > 1).then(|| Arc::new(statements))
+}
+
+fn parsed_property_document(record: &str) -> Option<ParsedPropertyDocument> {
+    if let Some(hit) = PROPERTY_DOCUMENT_CACHE.with(|cache| {
+        cache
+            .borrow()
+            .as_ref()
+            .and_then(|cache| cache.documents.get(record).cloned())
+    }) {
+        return hit;
+    }
+    let parsed = parse_property_document(record);
+    PROPERTY_DOCUMENT_CACHE.with(|cache| {
+        if let Some(cache) = cache.borrow_mut().as_mut() {
+            if cache.documents.len() < 32 && cache.bytes.saturating_add(record.len()) <= 256 * 1024
+            {
+                cache.bytes += record.len();
+                cache.documents.insert(record.to_owned(), parsed.clone());
+            }
+        }
+    });
+    parsed
+}
+
+/// A lossless typed view of an explicitly structured document. Every sentence
+/// must be a complete independently identified factual assertion. We never
+/// promote a retrieval fragment, or silently discard an unparsed qualifier,
+/// correction, alias, conditional or report. Decimal points are not separators.
+pub(crate) fn document_property_statements<'a>(
+    record: &'a str,
+    claim: &str,
+) -> Option<Vec<&'a str>> {
+    #[cfg(feature = "research-decision-stage-profile")]
+    let _stage = crate::decision_stage_profile::span("document_projection");
+    if record.len() > 16 * 1024
+        || !record.contains(". ")
+        || record.contains(['"', '“', '”', '«', '»', '?', '!', ';', ':'])
+    {
+        return None;
+    }
+    let target = numbered_property_identity(claim)?;
+    let canonical_kind = |name: &str| -> Option<String> {
+        let (kind, id) = name.rsplit_once(' ')?;
+        (!kind.is_empty()
+            && !id.is_empty()
+            && !id.starts_with('0')
+            && id.bytes().all(|b| b.is_ascii_digit()))
+        .then(|| kind.to_owned())
+    };
+    let target_kind = canonical_kind(&target.0)?;
+    let mut selected = Vec::new();
+    let parsed = parsed_property_document(record)?;
+    for statement in parsed.iter() {
+        let identity = &statement.identity;
+        if identity == &target {
+            selected.push(&record[statement.range.clone()]);
+        } else if identity.0 == target.0 {
+            // Distinct explicit property paths are separate axes, not
+            // interchangeable words. Reject shared-head alias variants.
+            let head = |s: &str| {
+                s.split_whitespace()
+                    .last()
+                    .unwrap_or("")
+                    .trim_end_matches('s')
+                    .to_owned()
+            };
+            if head(&identity.1) == head(&target.1) {
+                return None;
+            }
+        } else if canonical_kind(&identity.0).as_deref() != Some(target_kind.as_str()) {
+            return None;
+        }
+    }
+    Some(selected)
+}
+
+/// Conflict within a fully parsed document (not a contradiction guessed from
+/// separate token windows). All observed statements retain the record scope.
+pub(crate) fn document_property_conflict(record: &str, claim: &str) -> bool {
+    let Some(statements) = document_property_statements(record, claim) else {
+        return false;
+    };
+    if statements.len() < 2 {
+        return false;
+    }
+    if let Some(target) = numeric_interval_frame(claim) {
+        let values: Option<Vec<_>> = statements
+            .iter()
+            .map(|s| {
+                let f = numeric_interval_frame(s)?;
+                (f.scope == target.scope && f.family == target.family).then_some(f.observed?)
+            })
+            .collect();
+        return values.is_some_and(|v| v.iter().any(|x| *x != v[0]));
+    }
+    let values: Vec<_> = statements
+        .iter()
+        .filter_map(|s| atomic_binary_state_relation(s, claim))
+        .collect();
+    values.len() == statements.len() && values.contains(&true) && values.contains(&false)
 }
 
 impl NumericIntervalFrame<'_> {
@@ -2464,7 +2930,8 @@ impl NumericIntervalFrame<'_> {
     }
 }
 fn numeric_interval_number(raw: &str) -> Option<DecimalValue> {
-    let mut parts = raw.split(['.', ',']);
+    let unsigned = raw.strip_prefix('-').unwrap_or(raw);
+    let mut parts = unsigned.split(['.', ',']);
     let whole = parts.next()?;
     if whole.is_empty() || !whole.bytes().all(|c| c.is_ascii_digit()) {
         return None;
@@ -2479,6 +2946,81 @@ fn numeric_interval_number(raw: &str) -> Option<DecimalValue> {
         }
     }
     DecimalValue::from_str_exact(&raw.replace(',', ".")).ok()
+}
+
+/// Restrict interval arithmetic to exact finite unit conversions. The unit
+/// token is explicit; unknown or ambiguous units must not become dimensionless.
+fn numeric_interval_unit(raw: &str, absolute_temperature: bool) -> Option<UnitId> {
+    if !matches!(
+        raw,
+        "seconds"
+            | "minutes"
+            | "hours"
+            | "milliseconds"
+            | "meters"
+            | "kilometers"
+            | "millimeters"
+            | "centimeters"
+            | "milímetros"
+            | "centímetros"
+            | "mm"
+            | "cm"
+            | "grams"
+            | "kilograms"
+            | "segundos"
+            | "minutos"
+            | "horas"
+            | "milissegundos"
+            | "metros"
+            | "quilômetros"
+            | "gramas"
+            | "quilogramas"
+            | "ms"
+            | "kg"
+            | "km"
+            | "liters"
+            | "liter"
+            | "litres"
+            | "litre"
+            | "litros"
+            | "litro"
+            | "milliliters"
+            | "milliliter"
+            | "millilitres"
+            | "millilitre"
+            | "mililitros"
+            | "mililitro"
+            | "mL"
+            | "ml"
+            | "L"
+            | "l"
+            | "m³"
+    ) && !(absolute_temperature
+        && matches!(
+            raw,
+            "C" | "K" | "°C" | "°c" | "Celsius" | "celsius" | "Kelvin" | "kelvin"
+        ))
+    {
+        return None;
+    }
+    let unit = parse_unit_id(raw, None);
+    matches!(
+        unit.family(),
+        UnitFamily::Duration
+            | UnitFamily::Mass
+            | UnitFamily::Distance
+            | UnitFamily::Temperature
+            | UnitFamily::Volume
+    )
+    .then_some(unit)
+}
+
+fn numeric_interval_base(raw: &str, unit: UnitId) -> Option<DecimalValue> {
+    let number = numeric_interval_number(raw)?;
+    if number.mantissa < 0 && unit != UnitId::Celsius {
+        return None;
+    }
+    unit.to_base(number).ok()
 }
 fn numeric_interval_frame(text: &str) -> Option<NumericIntervalFrame<'_>> {
     use std::cmp::Ordering;
@@ -2495,11 +3037,13 @@ fn numeric_interval_frame(text: &str) -> Option<NumericIntervalFrame<'_>> {
         _ => return None,
     };
     let i = words.iter().position(|w| *w == copula)?;
-    if !(2..=6).contains(&i)
+    if !(2..=8).contains(&i)
         || words[0] != article
-        || !words[1..i]
-            .iter()
-            .all(|w| w.chars().all(char::is_alphabetic))
+        || !(i <= 6
+            && words[1..i]
+                .iter()
+                .all(|w| w.chars().all(char::is_alphabetic))
+            || numbered_property_scope(&words[1..i]))
     {
         return None;
     }
@@ -2537,53 +3081,47 @@ fn numeric_interval_frame(text: &str) -> Option<NumericIntervalFrame<'_>> {
         return None;
     }
     let unit = *words.last()?;
-    // Only units with exact finite decimal conversion factors. The input
-    // precision bound (two decimal digits) prevents conversion rounding.
-    if !matches!(
-        unit,
-        "seconds"
-            | "minutes"
-            | "hours"
-            | "milliseconds"
-            | "meters"
-            | "kilometers"
-            | "grams"
-            | "kilograms"
-            | "segundos"
-            | "minutos"
-            | "horas"
-            | "milissegundos"
-            | "metros"
-            | "quilômetros"
-            | "gramas"
-            | "quilogramas"
-            | "ms"
-            | "kg"
-            | "km"
-    ) {
-        return None;
-    }
-    let unit = parse_unit_id(unit, None);
+    // An affine temperature conversion is valid for an absolute temperature,
+    // not a temperature difference, increase, or an unrelated quantity in C/K.
+    let absolute_temperature =
+        matches!(canonical(words[1]).as_str(), "temperature" | "temperatura")
+            && (i == 2
+                || (numbered_property_scope(&words[1..i])
+                    && matches!(canonical(words[2]).as_str(), "of" | "de" | "do" | "da")));
+    let unit = numeric_interval_unit(unit, absolute_temperature)?;
     let family = unit.family();
-    if !matches!(
-        family,
-        UnitFamily::Duration | UnitFamily::Mass | UnitFamily::Distance
-    ) {
-        return None;
-    }
-    let convert = |value: &str| unit.to_base(numeric_interval_number(value)?).ok();
+    let convert = |value: &str| numeric_interval_base(value, unit);
     let suffix = words.get(i + 1..words.len().checked_sub(1)?)?;
     let (lower, upper, observed) = match (article, suffix) {
         (_, [n]) => (None, None, Some(convert(n)?)),
-        ("The", ["less", "than", n]) | ("O" | "A", ["menor", "que", n]) => {
-            (None, Some(convert(n)?), None)
-        }
+        ("The", ["less", "than", n] | ["below", n])
+        | ("O" | "A", ["menor", "que", n] | ["abaixo", "de", n]) => (None, Some(convert(n)?), None),
         ("The", ["at", "least", n]) | ("O" | "A", ["pelo", "menos", n]) => {
             (Some(convert(n)?), None, None)
         }
-        ("The", ["at", "least", lo, "and", "less", "than", hi])
+        (
+            "The",
+            ["at", "least", lo, "and", "less", "than", hi]
+            | ["at", "least", lo, "and", "below", hi],
+        )
         | ("O" | "A", ["pelo", "menos", lo, "e", "menor", "que", hi]) => {
             (Some(convert(lo)?), Some(convert(hi)?), None)
+        }
+        (
+            "The",
+            ["at", "least", lo, lo_unit, "and", "less", "than", hi]
+            | ["at", "least", lo, lo_unit, "and", "below", hi],
+        )
+        | ("O" | "A", ["pelo", "menos", lo, lo_unit, "e", "menor", "que", hi]) => {
+            let lower_unit = numeric_interval_unit(lo_unit, absolute_temperature)?;
+            if lower_unit.family() != family {
+                return None;
+            }
+            (
+                Some(numeric_interval_base(lo, lower_unit)?),
+                Some(convert(hi)?),
+                None,
+            )
         }
         _ => return None,
     };
@@ -2614,8 +3152,10 @@ pub(crate) fn atomic_numeric_interval_relation(
     // Fast rejection for the overwhelmingly common non-bound claims.
     if ![
         " is less than ",
+        " is below ",
         " is at least ",
         " é menor que ",
+        " é abaixo de ",
         " é pelo menos ",
     ]
     .iter()
@@ -2623,11 +3163,12 @@ pub(crate) fn atomic_numeric_interval_relation(
     {
         return None;
     }
+    let claim_text = claim;
     let claim = numeric_interval_frame(claim)?;
     if claim.observed.is_some() {
         return None;
     }
-    let compare = || -> Option<QuantitativeVerdict> {
+    let compare = |evidence: &str| -> Option<QuantitativeVerdict> {
         let evidence = numeric_interval_frame(evidence)?;
         if evidence.scope != claim.scope || evidence.family != claim.family {
             return None;
@@ -2663,7 +3204,22 @@ pub(crate) fn atomic_numeric_interval_relation(
         }
         Some(Unknown)
     };
-    Some(compare().unwrap_or(Unknown))
+    if let Some(value) = compare(evidence) {
+        return Some(value);
+    }
+    let Some(statements) = document_property_statements(evidence, claim_text) else {
+        return Some(Unknown);
+    };
+    if document_property_conflict(evidence, claim_text) {
+        return Some(ConflictingEvidence);
+    }
+    let mut relations = statements.into_iter().map(compare);
+    let first = relations.next().flatten().unwrap_or(Unknown);
+    Some(if relations.all(|v| v == Some(first)) {
+        first
+    } else {
+        Unknown
+    })
 }
 
 /// Prove a unique level in a complete partition of one explicitly named
@@ -2717,6 +3273,19 @@ pub(crate) fn atomic_numeric_interval_options(
         // exact measurement. Require entailment of the winner and disjointness
         // from every rival; overlapping bands cannot justify a selection.
         // Multiple observations retain the existing exact-agreement guard.
+        let mut projected = Vec::new();
+        for record in records {
+            if numeric_interval_frame(record).is_some() {
+                projected.push(*record);
+            } else {
+                let statements = document_property_statements(record, levels[0])?;
+                if statements.is_empty() {
+                    return None;
+                }
+                projected.extend(statements);
+            }
+        }
+        let records = projected.as_slice();
         if let [record] = records {
             let frame = numeric_interval_frame(record)?;
             if frame.observed.is_none() {
@@ -2761,6 +3330,202 @@ pub(crate) fn atomic_numeric_interval_level(records: &[&str], levels: &[&str]) -
         crate::quantity::SymbolicOptionProof::Unique(index) => Some(index),
         _ => None,
     }
+}
+
+#[cfg(test)]
+#[test]
+fn property_document_cache_preserves_source_offsets_and_request_isolation() {
+    let text = "  O volume do Frasco 882 é 2 litros.   O volume do Frasco 881 é 3 litros. ";
+    let claim = "O volume do Frasco 881 é pelo menos 2 litros";
+    let uncached = document_property_statements(text, claim).unwrap();
+    assert_eq!(uncached, vec!["O volume do Frasco 881 é 3 litros."]);
+    {
+        let _scope = PropertyDocumentScope::enter();
+        assert_eq!(
+            document_property_statements(text, claim),
+            Some(uncached.clone())
+        );
+        assert_eq!(
+            document_property_statements(text, claim),
+            Some(uncached.clone())
+        );
+        PROPERTY_DOCUMENT_CACHE
+            .with(|cache| assert_eq!(cache.borrow().as_ref().unwrap().documents.len(), 1));
+        {
+            let _inner = PropertyDocumentScope::enter();
+            PROPERTY_DOCUMENT_CACHE
+                .with(|cache| assert!(cache.borrow().as_ref().unwrap().documents.is_empty()));
+            assert_eq!(
+                document_property_statements(text, claim),
+                Some(uncached.clone())
+            );
+        }
+        PROPERTY_DOCUMENT_CACHE
+            .with(|cache| assert_eq!(cache.borrow().as_ref().unwrap().documents.len(), 1));
+    }
+    PROPERTY_DOCUMENT_CACHE.with(|cache| assert!(cache.borrow().is_none()));
+    assert_eq!(document_property_statements(text, claim), Some(uncached));
+}
+
+#[cfg(test)]
+#[test]
+fn volume_document_relations_preserve_units_scope_and_conflicts() {
+    use crate::quantity::SymbolicOptionProof::*;
+    let claims = [
+        "The volume of Flask 712 is below 2 liters",
+        "The volume of Flask 712 is at least 2 liters",
+    ];
+    let doc="The volume of Flask 713 is 5 liters. The volume of Flask 712 is 2500 mL. The valve of Flask 712 is open.";
+    assert_eq!(atomic_numeric_interval_options(&[doc], &claims), Unique(1));
+    assert_eq!(
+        atomic_numeric_interval_relation(doc, claims[1]),
+        Some(QuantitativeVerdict::True)
+    );
+    assert_eq!(
+        atomic_numeric_interval_relation(doc, claims[0]),
+        Some(QuantitativeVerdict::False)
+    );
+    assert_eq!(
+        atomic_binary_record_relation(doc, "The valve of Flask 712 is open"),
+        Some(true)
+    );
+    for text in [
+        "The volume of Flask 713 is 5 liters. Possibly the volume of Flask 712 is 2500 mL.",
+        "The volume of Flask 0712 is 2 liters. The volume of Flask 712 is 2500 mL.",
+        "The volume of Flask 712 is 2500 kg. The volume of Flask 713 is 5 liters.",
+        "The volume of Flask 712 is 2500 mL. This reading was later corrected.",
+    ] {
+        assert_eq!(
+            atomic_numeric_interval_options(&[text], &claims),
+            Unresolved,
+            "{text}"
+        );
+    }
+    let conflict = "The volume of Flask 712 is 2.5 liters. The volume of Flask 712 is 1500 mL.";
+    assert!(document_property_conflict(conflict, claims[1]));
+    assert_eq!(
+        atomic_numeric_interval_relation(conflict, claims[1]),
+        Some(QuantitativeVerdict::ConflictingEvidence)
+    );
+    assert_eq!(analyze(conflict, claims[1]).outcome().0, "conflicting");
+    let pt = [
+        "O volume do Frasco 712 é menor que 2 litros",
+        "O volume do Frasco 712 é pelo menos 2 litros",
+    ];
+    assert_eq!(
+        atomic_numeric_interval_options(
+            &["O volume do Frasco 713 é 1 litro. O volume do Frasco 712 é 2500 ml."],
+            &pt
+        ),
+        Unique(1)
+    );
+}
+
+#[cfg(test)]
+#[test]
+fn interval_endpoints_keep_independent_exact_units() {
+    use crate::quantity::SymbolicOptionProof::*;
+    let bounds = [
+        "The length of Cable 682 is below 1000 meters",
+        "The length of Cable 682 is at least 1000 meters and below 2 km",
+        "The length of Cable 682 is at least 2 km",
+    ];
+    assert_eq!(
+        atomic_numeric_interval_options(&["The length of Cable 682 is 1.5 km"], &bounds),
+        Unique(1)
+    );
+    assert_eq!(
+        atomic_numeric_interval_options(&["The length of Cable 682 is 2000 meters"], &bounds),
+        Unique(2)
+    );
+    assert!(
+        numeric_interval_frame("The length of Cable 682 is at least 1000 kg and below 2 km")
+            .is_none()
+    );
+    assert!(numeric_interval_frame(
+        "The length of Cable 682 is at least 3 km and below 2000 meters"
+    )
+    .is_none());
+    let pt = [
+        "O tempo da Prensa 682 é menor que 2 segundos",
+        "O tempo da Prensa 682 é pelo menos 2000 ms e menor que 3 segundos",
+        "O tempo da Prensa 682 é pelo menos 3 segundos",
+    ];
+    assert_eq!(
+        atomic_numeric_interval_options(&["O tempo da Prensa 682 é 2500 ms"], &pt),
+        Unique(1)
+    );
+}
+
+#[cfg(test)]
+#[test]
+fn numbered_relational_properties_preserve_roles_and_exact_units() {
+    use crate::quantity::SymbolicOptionProof::*;
+    let en = [
+        "The cover of Kiln 712 is closed",
+        "The cover of Kiln 712 is open",
+    ];
+    assert_eq!(atomic_binary_state_options(&[en[1]], &en), Unique(1));
+    assert_eq!(
+        atomic_binary_state_options(&["The cover of Kiln 713 is open"], &en),
+        Unresolved
+    );
+    assert_eq!(
+        atomic_binary_state_options(&["The cover of Kiln 0712 is open"], &en),
+        Unresolved
+    );
+    assert_eq!(
+        atomic_binary_state_options(&["The inlet of Kiln 712 is open"], &en),
+        Unresolved
+    );
+    assert_eq!(
+        atomic_binary_state_options(&["The cover of Kiln 712 may be open"], &en),
+        Unresolved
+    );
+    let pt = [
+        "A tampa do forno 712 está fechada",
+        "A tampa do forno 712 está aberta",
+    ];
+    assert_eq!(atomic_binary_state_options(&[pt[1]], &pt), Unique(1));
+    assert_eq!(
+        atomic_binary_state_options(&["A tampa do forno 713 está aberta"], &pt),
+        Unresolved
+    );
+
+    let temp = [
+        "The temperature of Freezer 712 is below -5 C",
+        "The temperature of Freezer 712 is at least -5 Celsius",
+    ];
+    assert_eq!(
+        atomic_numeric_interval_options(
+            &["The temperature of Freezer 712 is 268.15 kelvin"],
+            &temp
+        ),
+        Unique(1)
+    );
+    assert_eq!(
+        atomic_numeric_interval_options(&["The temperature of Freezer 712 is -5.01 °C"], &temp),
+        Unique(0)
+    );
+    assert_eq!(
+        atomic_numeric_interval_options(&["The temperature of Freezer 713 is -6 C"], &temp),
+        Unresolved
+    );
+    assert_eq!(
+        atomic_numeric_interval_options(
+            &[
+                "The temperature of Freezer 712 is -5 Celsius",
+                "The temperature of Freezer 712 is -6 Celsius"
+            ],
+            &temp
+        ),
+        Unresolved
+    );
+    assert!(
+        numeric_interval_frame("The temperature difference of Freezer 712 is 10 kelvin").is_none()
+    );
+    assert!(numeric_interval_frame("The charge of Battery 712 is 10 C").is_none());
+    assert!(numeric_interval_frame("The temperature of Freezer 0712 is -5 C").is_none());
 }
 
 #[cfg(test)]
@@ -5593,6 +6358,48 @@ pub(crate) fn analyze_criterion(state: &str, proposition: &str) -> NoulEvidence 
 
 fn analyze_for_purpose(state: &str, proposition: &str, criterion_context: bool) -> NoulEvidence {
     if !criterion_context {
+        if document_property_conflict(state, proposition) {
+            let tokens = proposition_tokens(proposition);
+            let mut supporting = Vec::new();
+            let mut contradicting = Vec::new();
+            let mut neutral = Vec::new();
+            for statement in document_property_statements(state, proposition).unwrap_or_default() {
+                let relation = atomic_numeric_interval_relation(statement, proposition)
+                    .and_then(|v| match v {
+                        QuantitativeVerdict::True => Some(true),
+                        QuantitativeVerdict::False => Some(false),
+                        _ => None,
+                    })
+                    .or_else(|| atomic_binary_state_relation(statement, proposition));
+                let mut item = EvidenceItem::new(
+                    statement,
+                    match relation {
+                        Some(true) => "supports",
+                        Some(false) => "contradicts",
+                        None => "neutral",
+                    },
+                );
+                item.matched = tokens.clone();
+                item.coverage = 1.0;
+                match relation {
+                    Some(true) => supporting.push(item),
+                    Some(false) => contradicting.push(item),
+                    None => neutral.push(item),
+                };
+            }
+            return NoulEvidence {
+                proposition: proposition.trim().to_string(),
+                proposition_tokens: tokens,
+                supporting,
+                contradicting,
+                neutral,
+                coverage: 1.0,
+                sufficient: true,
+                conflict: ConflictKind::SelfContradiction,
+                resolved: None,
+                reason: "typed_document_property_conflict".into(),
+            };
+        }
         // Symbolic operators are semantic content, not lexical punctuation.
         // Use the same bounded proof as the quantitative engine, including
         // its abstention on unsupported scope or incomplete measurements.
@@ -9086,6 +9893,48 @@ mod tests {
         ] {
             assert!(coordinated_shared_binary_states(text).is_none(), "{text}");
         }
+    }
+
+    #[test]
+    fn explicit_binary_conflict_indices_require_opposite_same_entity_observations() {
+        let options = [
+            "The disconnect of Switchboard 814 is open",
+            "The disconnect of Switchboard 814 is closed",
+        ];
+        assert_eq!(
+            atomic_binary_conflict_indices(
+                &[
+                    "The disconnect of Switchboard 814 is open",
+                    "The disconnect of Switchboard 814 is closed",
+                ],
+                &options,
+            ),
+            Some(vec![0, 1])
+        );
+        assert!(atomic_binary_conflict_indices(
+            &[
+                "The disconnect of Switchboard 814 is open",
+                "The disconnect of Switchboard 815 is closed",
+            ],
+            &options,
+        )
+        .is_none());
+        assert!(atomic_binary_conflict_indices(
+            &[
+                "The disconnect of Switchboard 814 is open",
+                "The disconnect of Switchboard 0814 is closed",
+            ],
+            &options,
+        )
+        .is_none());
+        assert!(atomic_binary_conflict_indices(
+            &[
+                "The disconnect of Switchboard 814 is open",
+                "The disconnect of Switchboard 814 may be closed",
+            ],
+            &options,
+        )
+        .is_none());
     }
 
     #[test]

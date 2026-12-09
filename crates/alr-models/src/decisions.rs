@@ -21,7 +21,8 @@ use crate::dynamic_choice::{
 };
 use crate::dynamic_score::{
     parse_multi_criteria_rubric, parse_rubric, rounded_scale_score, score as score_lexical_rubric,
-    score_multi_criteria, MultiCriteriaRubric, Rubric, RubricScoreOutcome,
+    score_multi_criteria_by_criterion, CriterionSpec, MultiCriteriaRubric, Rubric,
+    RubricScoreOutcome,
 };
 use crate::intent_representation::fold_text;
 use crate::jev_playground::NoulDecisionState;
@@ -34,13 +35,43 @@ use crate::semantic_compiler::{SemanticCompilerModel, SemanticScoredCandidate};
 use crate::semantic_v95::{
     decide_v95_choice_scoped, evaluate_score_v95_scoped, EncodedTextV95, SemanticRuntimeMemoryMode,
 };
-use anyhow::{anyhow, bail, Result};
+use anyhow::{anyhow, bail, Context, Result};
 use serde::{Deserialize, Deserializer, Serialize};
 use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::sync::Arc;
 use std::time::{Instant, SystemTime, UNIX_EPOCH};
+
+#[cfg(feature = "research-diagnostics")]
+#[path = "relation_proposal_replay.rs"]
+mod relation_proposal_replay;
+#[cfg(feature = "research-diagnostics")]
+pub use relation_proposal_replay::{replay_relation_proposal, RelationProposal, RelationReplay};
+#[cfg(feature = "research-diagnostics")]
+#[path = "proposition_program_bridge.rs"]
+mod proposition_program_bridge;
+#[cfg(feature = "research-diagnostics")]
+pub use proposition_program_bridge::{
+    replay_compiled_question, CompiledQuestion, CompiledQuestionReplay,
+};
+#[cfg(feature = "research-diagnostics")]
+#[path = "numeric_program_bridge.rs"]
+mod numeric_program_bridge;
+#[cfg(feature = "research-diagnostics")]
+pub use numeric_program_bridge::{
+    replay_numeric_question, CompiledNumericQuestion, NumericQuestionReplay,
+};
+#[cfg(feature = "research-diagnostics")]
+#[path = "compositional_question_bridge.rs"]
+mod compositional_question_bridge;
+#[cfg(feature = "research-diagnostics")]
+pub use compositional_question_bridge::{
+    compile_native_compositional_question, compile_native_linked_logic_question,
+    compile_native_logic_question, compile_native_verified_logic_question,
+    prepare_compositional_inventory, replay_compositional_question, CompilationInventory,
+    CompositionalQuestion, CompositionalReplay, NativeCompositionReport, NativeLogicReport,
+};
 
 pub const DECISIONS_SCHEMA_VERSION: u32 = 1;
 pub const DECISIONS_MIN_QUESTIONS: usize = 1;
@@ -467,6 +498,17 @@ pub struct EvidenceCitation {
     pub relevance: f64,
     pub polarity: CitationPolarity,
     pub matched_excerpt: String,
+    /// Distinguish a replayed inconsistent subset from the rest of the
+    /// checked inventory. Neither role asserts a selected alternative.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub proof_role: Option<CitationProofRole>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum CitationProofRole {
+    ConflictPremise,
+    CheckedContext,
 }
 
 /// Temporal assumptions of a cross-record proof or conflict diagnostic.
@@ -505,6 +547,19 @@ fn joint_temporal_scope(
     reference_time: Option<&str>,
 ) -> Option<JointTemporalScope> {
     if !(2..=10).contains(&records.len()) {
+        return None;
+    }
+    common_temporal_scope(records, reference_time)
+}
+
+/// Validate a common instant, including when several independent properties
+/// are asserted by a single eligible source. The public joint-premise proof
+/// keeps its original two-distinct-record minimum.
+fn common_temporal_scope(
+    records: &[&DecisionEvidenceItem],
+    reference_time: Option<&str>,
+) -> Option<JointTemporalScope> {
+    if !(1..=10).contains(&records.len()) {
         return None;
     }
     if records.iter().all(|record| {
@@ -736,6 +791,22 @@ pub struct ScoreDetails {
     pub monotone_violations: usize,
 }
 
+/// A jointly sufficient proof of a selected factual alternative or ordinal
+/// level. Premises are not individual assertions of the whole conclusion.
+/// The complete checked set remains bound to original evidence identities.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct OptionEvidenceProof {
+    pub method: String,
+    pub selected_description: String,
+    pub temporal_scope: JointTemporalScope,
+    pub premises: Vec<EvidenceCitation>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub consistency_context: Vec<EvidenceCitation>,
+    /// Exact comparison certificate with byte ranges in the original records.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub comparison_certificate: Option<Value>,
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct DecisionAnswer {
     pub question_id: String,
@@ -758,6 +829,8 @@ pub struct DecisionAnswer {
     pub joint_proof: Option<JointEvidenceProof>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub joint_conflict: Option<JointConflictDiagnostic>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub option_proof: Option<OptionEvidenceProof>,
     pub reasoning: String,
     /// Specialist that produced this decision, not merely a loaded model.
     #[serde(default, skip_serializing_if = "String::is_empty")]
@@ -772,6 +845,203 @@ pub struct DecisionAnswer {
 }
 
 impl DecisionAnswer {
+    fn reject_option_proof(&mut self) {
+        self.option_proof = None;
+        self.status = DecisionResolutionStatus::Abstained;
+        self.answer = Value::Null;
+        if self.question_type == "noul" {
+            self.state = Some("UNKNOWN".into());
+        }
+        self.probabilities.clear();
+        self.confidence = 0.0;
+        self.calibrated_probability = None;
+        self.calibration_status = "uncalibrated".into();
+        self.score_details = None;
+        self.citations.clear();
+        self.contradicting_citations.clear();
+        self.reasoning =
+            "Joint alternative proof could not be verified; uncertainty preserved".into();
+        self.refusal_reason = Some("option_proof_verification_failed".into());
+        self.action_authorized = false;
+    }
+
+    /// Replay the proof with transport-effective evidence, not with the
+    /// caller's declared trust tier. A modified source, missing premise,
+    /// mismatched conclusion, or different validity interval fails closed.
+    pub fn enforce_option_proof_provenance(
+        &mut self,
+        req: &DecisionsRequest,
+        accepted_ids: &BTreeSet<String>,
+        original_digests: &HashMap<String, String>,
+        clean_excerpts: &HashMap<String, String>,
+    ) {
+        if matches!(
+            self.decision_strategy.as_str(),
+            "symbolic_mixed_formula_conflict" | "symbolic_property_comparison_conflict"
+        ) || self
+            .citations
+            .iter()
+            .chain(&self.contradicting_citations)
+            .any(|c| c.proof_role.is_some())
+        {
+            let valid = self.verify_mixed_conflict_citations(
+                req,
+                accepted_ids,
+                original_digests,
+                clean_excerpts,
+            );
+            if !valid {
+                self.reject_option_proof();
+            }
+            return;
+        }
+        let Some(proof) = &self.option_proof else {
+            if self.status == DecisionResolutionStatus::Resolved
+                && self
+                    .decision_strategy
+                    .starts_with("symbolic_property_comparison_")
+            {
+                let valid = req.questions.get(&self.question_id).is_some_and(|q| {
+                    let shared = prepare_shared_context(
+                        req,
+                        DecisionExecutionProfile::Fast,
+                        &DecisionsEvalContext::default(),
+                    );
+                    matches!(build_option_evidence_proof(self, q, req, &shared), Ok(None))
+                });
+                if !valid {
+                    self.reject_option_proof();
+                }
+            }
+            return;
+        };
+        let mut seen = BTreeSet::new();
+        let valid_sources = proof
+            .premises
+            .iter()
+            .chain(&proof.consistency_context)
+            .all(|p| {
+                seen.insert(p.evidence_id.clone())
+                    && p.polarity == CitationPolarity::Contextual
+                    && original_digests.get(&p.evidence_id) == Some(&p.sha256)
+                    && clean_excerpts
+                        .get(&p.evidence_id)
+                        .is_some_and(|text| text.trim() == p.matched_excerpt)
+            })
+            && &seen == accepted_ids;
+        let valid = valid_sources
+            && req.questions.get(&self.question_id).is_some_and(|q| {
+                let shared = prepare_shared_context(
+                    req,
+                    DecisionExecutionProfile::Fast,
+                    &DecisionsEvalContext::default(),
+                );
+                build_option_evidence_proof(self, q, req, &shared)
+                    .ok()
+                    .flatten()
+                    .is_some_and(|expected| {
+                        serde_json::to_value(expected).ok() == serde_json::to_value(proof).ok()
+                    })
+            });
+        if !valid {
+            self.reject_option_proof();
+        }
+    }
+
+    /// Replay the complete checked inventory and its inconsistent subset.
+    /// A contextual citation is not sufficient proof merely because it
+    /// carries a conflict-role label; every role must match fresh solving.
+    fn verify_mixed_conflict_citations(
+        &self,
+        req: &DecisionsRequest,
+        accepted_ids: &BTreeSet<String>,
+        original_digests: &HashMap<String, String>,
+        clean_excerpts: &HashMap<String, String>,
+    ) -> bool {
+        if !matches!(
+            self.decision_strategy.as_str(),
+            "symbolic_mixed_formula_conflict" | "symbolic_property_comparison_conflict"
+        ) || self.status != DecisionResolutionStatus::ConflictingEvidence
+            || !self.answer.is_null()
+            || self.action_authorized
+            || self.option_proof.is_some()
+            || self.joint_proof.is_some()
+            || self.joint_conflict.is_some()
+            || !self.probabilities.is_empty()
+            || self.score_details.is_some()
+            || self.calibrated_probability.is_some()
+            || !self.contradicting_citations.is_empty()
+        {
+            return false;
+        }
+        let Some(qspec) = req.questions.get(&self.question_id) else {
+            return false;
+        };
+        if self.question_type != qspec.question_type.as_str() {
+            return false;
+        }
+        let descriptions: Vec<String> = match qspec.question_type {
+            DecisionQuestionType::Choice => {
+                match qspec.criteria.as_ref().map(parse_choice_candidates) {
+                    Some(Ok(candidates)) => candidates.into_iter().map(|c| c.description).collect(),
+                    _ => return false,
+                }
+            }
+            DecisionQuestionType::Score => match qspec.criteria.as_ref().map(parse_rubric) {
+                Some(Ok(rubric)) => rubric.levels.into_iter().map(|lv| lv.description).collect(),
+                _ => return false,
+            },
+            DecisionQuestionType::Noul
+                if self.decision_strategy == "symbolic_property_comparison_conflict"
+                    && self.state.as_deref() == Some("CONFLICTING_EVIDENCE") =>
+            {
+                let Ok(p) = extract_proposition(&self.question_id, qspec) else {
+                    return false;
+                };
+                event_noul_alternatives(&p).to_vec()
+            }
+            DecisionQuestionType::Noul => return false,
+        };
+        let descriptions: Vec<_> = descriptions.iter().map(String::as_str).collect();
+        let shared = prepare_shared_context(
+            req,
+            DecisionExecutionProfile::Fast,
+            &DecisionsEvalContext::default(),
+        );
+        if shared.active.len() != accepted_ids.len()
+            || shared
+                .active
+                .iter()
+                .any(|p| p.injection_detected || !accepted_ids.contains(&p.item.id))
+        {
+            return false;
+        }
+        let Some((indices, _)) =
+            explicit_option_conflict_indices(&descriptions, &shared, req, qspec)
+                .filter(|(_, strategy)| *strategy == self.decision_strategy)
+        else {
+            return false;
+        };
+        let basis: BTreeSet<_> = indices
+            .iter()
+            .map(|&i| shared.active[i].item.id.as_str())
+            .collect();
+        let mut seen = BTreeSet::new();
+        self.citations.iter().all(|c| {
+            let role = if basis.contains(c.evidence_id.as_str()) {
+                CitationProofRole::ConflictPremise
+            } else {
+                CitationProofRole::CheckedContext
+            };
+            seen.insert(c.evidence_id.clone())
+                && c.proof_role == Some(role)
+                && c.polarity == CitationPolarity::Contextual
+                && original_digests.get(&c.evidence_id) == Some(&c.sha256)
+                && clean_excerpts
+                    .get(&c.evidence_id)
+                    .is_some_and(|text| text == &c.matched_excerpt)
+        }) && &seen == accepted_ids
+    }
     /// Replay evidence selection with the transport's effective trust policy.
     /// Bind every replacement participant, including excluded historical
     /// records, and do not accept caller-supplied audit flags as authority.
@@ -2029,6 +2299,8 @@ fn prepare_shared_context(
     profile: DecisionExecutionProfile,
     ctx: &DecisionsEvalContext<'_>,
 ) -> SharedBatchContext {
+    #[cfg(feature = "research-decision-stage-profile")]
+    let _stage = crate::decision_stage_profile::span("prepare_context");
     let t0 = Instant::now();
     let ref_epoch = req
         .reference_time
@@ -2367,6 +2639,8 @@ fn make_citation(
     relevance: f64,
     polarity: CitationPolarity,
 ) -> EvidenceCitation {
+    #[cfg(feature = "research-decision-stage-profile")]
+    let _stage = crate::decision_stage_profile::span("citation_materialization");
     let excerpt_preview = if prep.clean_excerpt.chars().count() > 240 {
         prep.clean_excerpt.chars().take(240).collect()
     } else {
@@ -2381,6 +2655,7 @@ fn make_citation(
         relevance: (relevance * 10_000.0).round() / 10_000.0,
         polarity,
         matched_excerpt: excerpt_preview,
+        proof_role: None,
     }
 }
 
@@ -2456,10 +2731,14 @@ pub const MIN_DECISIVE_COVERAGE: f64 = 0.5;
 ///
 /// Returns the polarity and the record's coverage of the claim's content tokens.
 pub fn attribute_record(state: &str, claim: &str) -> (CitationPolarity, f64) {
+    #[cfg(feature = "research-decision-stage-profile")]
+    let _stage = crate::decision_stage_profile::span("attribution");
     map_evidence_polarity(crate::noul_evidence::analyze(state, claim))
 }
 
 fn attribute_criterion_record(state: &str, claim: &str) -> (CitationPolarity, f64) {
+    #[cfg(feature = "research-decision-stage-profile")]
+    let _stage = crate::decision_stage_profile::span("attribution");
     if crate::quantity::has_symbolic_numeric_comparison(claim)
         || crate::quantity::has_symbolic_numeric_comparison(state)
     {
@@ -2630,9 +2909,19 @@ fn score_relation_citation(
 /// score. A committed relation takes precedence over lexical relevance, while
 /// the original relevance order breaks ties. Contradictions are not discarded.
 fn score_citations(ranked: &[(&PreparedEvidence, f64)], claims: &[&str]) -> Vec<EvidenceCitation> {
+    score_citations_scoped(ranked, |_| claims)
+}
+
+fn score_citations_scoped<'a>(
+    ranked: &[(&PreparedEvidence, f64)],
+    claims_for: impl Fn(&PreparedEvidence) -> &'a [&'a str],
+) -> Vec<EvidenceCitation> {
+    #[cfg(feature = "research-decision-stage-profile")]
+    let _stage = crate::decision_stage_profile::span("citation_selection");
     let mut attributed: Vec<_> = ranked
         .iter()
         .map(|(p, relevance)| {
+            let claims = claims_for(p);
             let mut supports = false;
             let mut contradicts = false;
             let mut conflicting = false;
@@ -2666,7 +2955,7 @@ fn score_citations(ranked: &[(&PreparedEvidence, f64)], claims: &[&str]) -> Vec<
         .into_iter()
         .take(3)
         .map(|(_, record, relevance, polarity)| {
-            score_relation_citation(record, relevance, polarity, claims, false)
+            score_relation_citation(record, relevance, polarity, claims_for(record), false)
         })
         .collect()
 }
@@ -2742,6 +3031,7 @@ fn score_conflict_answer(
                 contradicting_citations: materialize(opposing),
                 joint_proof: None,
                 joint_conflict: None,
+                option_proof: None,
                 reasoning: reason.clone(),
                 decision_strategy: "score_structural_conflict_gate".to_string(),
                 refusal_reason: Some(reason),
@@ -2762,6 +3052,8 @@ fn score_conflict_scope_answer(
     ranked: &[(&PreparedEvidence, f64)],
     claims: Vec<String>,
 ) -> Option<DecisionAnswer> {
+    #[cfg(feature = "research-decision-stage-profile")]
+    let _stage = crate::decision_stage_profile::span("conflict_scan");
     const INFERENCE_WINDOW: usize = 8;
     const MAX_RELATION_PAIRS: usize = 256;
     const MAX_RELATION_INPUT_BYTES: usize = 1024 * 1024;
@@ -2804,6 +3096,7 @@ fn score_conflict_scope_answer(
         contradicting_citations: Vec::new(),
         joint_proof: None,
         joint_conflict: None,
+        option_proof: None,
         reasoning: reason.clone(),
         decision_strategy: "score_conflict_scope_guard".to_string(),
         refusal_reason: Some(reason),
@@ -2841,8 +3134,11 @@ pub fn evaluate_decisions(
     req: &DecisionsRequest,
     ctx: &DecisionsEvalContext<'_>,
 ) -> Result<DecisionsResponse> {
+    #[cfg(feature = "research-decision-stage-profile")]
+    let _stage = crate::decision_stage_profile::span("request");
     let total_t0 = Instant::now();
     validate_decisions_request(req)?;
+    let _document_scope = crate::noul_evidence::PropertyDocumentScope::enter();
 
     let compat = req.compatibility.unwrap_or_default();
     let profile = req.profile.unwrap_or_default();
@@ -2857,13 +3153,17 @@ pub fn evaluate_decisions(
 
     let mut answers = BTreeMap::new();
     for (qid, qspec) in &req.questions {
-        let ans = match qspec.question_type {
+        let mut ans = match qspec.question_type {
             DecisionQuestionType::Choice => evaluate_choice_question(qid, qspec, req, &shared, ctx),
             DecisionQuestionType::Noul => {
                 evaluate_noul_question(qid, qspec, req, compat, profile, &shared, ctx)
             }
             DecisionQuestionType::Score => evaluate_score_question(qid, qspec, req, &shared, ctx),
         }?;
+        match build_option_evidence_proof(&ans, qspec, req, &shared) {
+            Ok(proof) => ans.option_proof = proof,
+            Err(_) => ans.reject_option_proof(),
+        }
         answers.insert(qid.clone(), ans);
     }
 
@@ -2933,6 +3233,8 @@ fn rank_evidence_for_question<'a>(
     pool: &'a [PreparedEvidence],
     limit: usize,
 ) -> Vec<(&'a PreparedEvidence, f64)> {
+    #[cfg(feature = "research-decision-stage-profile")]
+    let _stage = crate::decision_stage_profile::span("record_retrieval");
     let q_tokens = collect_question_tokens(qspec, req.decision_prompt.as_deref());
     // The legacy relevance saturates at eight shared words. For Score, a
     // broad batch prompt can therefore tie a rubric-bearing record with
@@ -3279,18 +3581,77 @@ fn exact_option_proof(
     req: &DecisionsRequest,
     qspec: &DecisionQuestionSpec,
 ) -> Option<(crate::quantity::SymbolicOptionProof, &'static str)> {
+    #[cfg(feature = "research-decision-stage-profile")]
+    let _stage = crate::decision_stage_profile::span("symbolic_solver");
     use crate::quantity::SymbolicOptionProof::NotApplicable;
+    let comparison = crate::noul_evidence::comparison_options(
+        records,
+        descriptions,
+        req.subject.as_ref().and_then(|s| s.name.as_deref()),
+    );
+    if comparison != NotApplicable {
+        let items: Vec<_> = shared.active.iter().map(|r| &r.item).collect();
+        let scoped = records.len() == items.len()
+            && !inverse_option_intent(qspec, req)
+            && (items.len() == 1
+                || strict_option_joint_scope(&items, req.reference_time.as_deref()));
+        return Some((
+            if scoped {
+                comparison
+            } else {
+                crate::quantity::SymbolicOptionProof::Unresolved
+            },
+            "symbolic_property_comparison",
+        ));
+    }
     let measurement = crate::quantity::symbolic_measurement_options(records, descriptions);
     if measurement != NotApplicable {
         return Some((measurement, "symbolic_measurement"));
     }
+    let relational_scope = descriptions
+        .first()
+        .and_then(|claim| crate::noul_evidence::numbered_property_identity(claim));
+    let relational_scope_valid = || {
+        relational_scope.as_ref().is_none_or(|(name, _)| {
+            let subject_matches = req
+                .subject
+                .as_ref()
+                .and_then(|subject| subject.name.as_deref())
+                .is_none_or(|expected| {
+                    let expected = expected.trim();
+                    name == &expected
+                        .strip_prefix("The ")
+                        .unwrap_or(expected)
+                        .to_lowercase()
+                });
+            let items: Vec<_> = shared.active.iter().map(|record| &record.item).collect();
+            subject_matches
+                && !inverse_option_intent(qspec, req)
+                && (items.len() <= 1
+                    || strict_option_joint_scope(&items, req.reference_time.as_deref()))
+        })
+    };
     let binary = crate::noul_evidence::atomic_binary_state_options(records, descriptions);
     if binary != NotApplicable {
-        return Some((binary, "symbolic_binary_state"));
+        return Some((
+            if relational_scope_valid() {
+                binary
+            } else {
+                crate::quantity::SymbolicOptionProof::Unresolved
+            },
+            "symbolic_binary_state",
+        ));
     }
     let interval = crate::noul_evidence::atomic_numeric_interval_options(records, descriptions);
     if interval != NotApplicable {
-        return Some((interval, "symbolic_numeric_interval"));
+        return Some((
+            if relational_scope_valid() {
+                interval
+            } else {
+                crate::quantity::SymbolicOptionProof::Unresolved
+            },
+            "symbolic_numeric_interval",
+        ));
     }
     let certificate =
         crate::noul_evidence::atomic_certificate_status_options(records, descriptions);
@@ -3305,14 +3666,21 @@ fn exact_option_proof(
     if settlement != NotApplicable {
         return Some((settlement, "symbolic_settlement_count"));
     }
-    // Only complementary atomic options are enabled in the runtime. The
-    // general conjunctive inventory solver remains an engineering experiment
-    // until its independent retention and citation gates are satisfied.
-    let mut possession = if crate::noul_evidence::atomic_possession_inventory(descriptions) {
-        crate::noul_evidence::possession_options(records, descriptions)
-    } else {
-        NotApplicable
-    };
+    // Compound options must independently partition every possible world and
+    // bind to the declared subject. Joint records require explicit validity.
+    let compound_possession = req
+        .subject
+        .as_ref()
+        .and_then(|s| s.name.as_deref())
+        .is_some_and(|name| {
+            crate::noul_evidence::compound_possession_inventory(descriptions, name)
+        });
+    let mut possession =
+        if crate::noul_evidence::atomic_possession_inventory(descriptions) || compound_possession {
+            crate::noul_evidence::possession_options(records, descriptions)
+        } else {
+            NotApplicable
+        };
     if possession != NotApplicable {
         use crate::quantity::SymbolicOptionProof::{Unique, Unresolved};
         let instruction = instruction_text(qspec).to_lowercase();
@@ -3337,9 +3705,11 @@ fn exact_option_proof(
                 crate::noul_evidence::possession_options(&[*record], descriptions) == Unique(index)
             });
             if items.len() > 1
-                && (!items
-                    .iter()
-                    .all(|item| item.subject_id == items[0].subject_id)
+                && ((compound_possession
+                    && !strict_option_joint_scope(&items, req.reference_time.as_deref()))
+                    || !items
+                        .iter()
+                        .all(|item| item.subject_id == items[0].subject_id)
                     || (!single_witness
                         && joint_temporal_scope(&items, req.reference_time.as_deref()).is_none()))
             {
@@ -3348,8 +3718,749 @@ fn exact_option_proof(
         }
         return Some((possession, "symbolic_possession"));
     }
+    let subject_name = req
+        .subject
+        .as_ref()
+        .and_then(|subject| subject.name.as_deref());
+    let mixed = crate::noul_evidence::mixed_formula_options(records, descriptions, subject_name);
+    if mixed != NotApplicable {
+        use crate::quantity::SymbolicOptionProof::{Unique, Unresolved};
+        let items: Vec<_> = shared.active.iter().map(|record| &record.item).collect();
+        let proof = if inverse_option_intent(qspec, req)
+            || records.len() != items.len()
+            || !crate::noul_evidence::mixed_formula_temporal_scope(
+                records,
+                descriptions,
+                req.reference_time.as_deref(),
+            )
+            || (matches!(mixed, Unique(_))
+                && items.len() > 1
+                && !strict_option_joint_scope(&items, req.reference_time.as_deref()))
+        {
+            Unresolved
+        } else {
+            mixed
+        };
+        return Some((proof, "symbolic_mixed_formula"));
+    }
+    let mut compound =
+        crate::noul_evidence::compound_binary_options(records, descriptions, subject_name);
+    if compound != NotApplicable {
+        use crate::quantity::SymbolicOptionProof::{Unique, Unresolved};
+        if inverse_option_intent(qspec, req) {
+            compound = Unresolved;
+        }
+        if let Unique(_) = compound {
+            let items: Vec<_> = shared.active.iter().map(|record| &record.item).collect();
+            if items.len() > 1 && !strict_option_joint_scope(&items, req.reference_time.as_deref())
+            {
+                compound = Unresolved;
+            }
+        }
+        return Some((compound, "symbolic_compound_binary"));
+    }
+    if let Some(conditions) = conditional_option_conditions(descriptions) {
+        use crate::quantity::SymbolicOptionProof::{Unique, Unresolved};
+        let mut policy = solve_condition_inventory(records, &conditions, subject_name);
+        if policy != NotApplicable {
+            let items: Vec<_> = shared.active.iter().map(|record| &record.item).collect();
+            if inverse_option_intent(qspec, req)
+                || !crate::noul_evidence::mixed_formula_temporal_scope(
+                    records,
+                    &conditions,
+                    req.reference_time.as_deref(),
+                )
+                || (matches!(policy, Unique(_))
+                    && items.len() > 1
+                    && !strict_option_joint_scope(&items, req.reference_time.as_deref()))
+            {
+                policy = Unresolved;
+            }
+            return Some((policy, "symbolic_conditional_policy"));
+        }
+    }
     let action = crate::noul_evidence::atomic_action_options(records, descriptions);
     (action != NotApplicable).then_some((action, "symbolic_action_frame"))
+}
+
+fn strict_option_joint_scope(
+    items: &[&DecisionEvidenceItem],
+    reference_time: Option<&str>,
+) -> bool {
+    items.first().is_some_and(|first| {
+        first
+            .subject_id
+            .as_ref()
+            .is_some_and(|id| !id.trim().is_empty())
+            && items.iter().all(|item| item.subject_id == first.subject_id)
+    }) && matches!(
+        joint_temporal_scope(items, reference_time),
+        Some(JointTemporalScope::ExplicitValidity { .. })
+    )
+}
+
+/// Build a small, replayable proof only when no individual record suffices
+/// to select the alternative. Retain the complete checked set; an omitted
+/// counterexample must never turn inconsistent premises into a proof.
+fn build_option_evidence_proof(
+    answer: &DecisionAnswer,
+    qspec: &DecisionQuestionSpec,
+    req: &DecisionsRequest,
+    shared: &SharedBatchContext,
+) -> Result<Option<OptionEvidenceProof>> {
+    #[cfg(feature = "research-decision-stage-profile")]
+    let _stage = crate::decision_stage_profile::span("proof_replay");
+    use crate::quantity::SymbolicOptionProof::{NotApplicable, Unique};
+    if answer.status != DecisionResolutionStatus::Resolved {
+        return Ok(None);
+    }
+    let Some(strategy) = answer
+        .decision_strategy
+        .strip_suffix("_choice")
+        .or_else(|| answer.decision_strategy.strip_suffix("_score"))
+        .or_else(|| answer.decision_strategy.strip_suffix("_noul"))
+    else {
+        return Ok(None);
+    };
+    if !matches!(
+        strategy,
+        "symbolic_possession"
+            | "symbolic_compound_binary"
+            | "symbolic_conditional_policy"
+            | "symbolic_mixed_formula"
+            | "symbolic_property_comparison"
+    ) {
+        return Ok(None);
+    }
+    if shared.active.len() < 2 && strategy != "symbolic_property_comparison" {
+        return Ok(None);
+    }
+    let (options, selected) = match qspec.question_type {
+        DecisionQuestionType::Choice => {
+            let criteria = qspec
+                .criteria
+                .as_ref()
+                .context("missing alternative criteria")?;
+            let candidates = parse_choice_candidates(criteria)?;
+            let selected = candidates
+                .iter()
+                .position(|c| answer.answer.as_str() == Some(&c.label))
+                .context("choice label mismatch")?;
+            (
+                candidates
+                    .into_iter()
+                    .map(|c| c.description)
+                    .collect::<Vec<_>>(),
+                selected,
+            )
+        }
+        DecisionQuestionType::Score => {
+            let criteria = qspec
+                .criteria
+                .as_ref()
+                .context("missing alternative criteria")?;
+            let rubric = parse_rubric(criteria)?;
+            let level = answer
+                .score_details
+                .as_ref()
+                .context("missing score details")?
+                .level;
+            anyhow::ensure!(
+                level < rubric.levels.len()
+                    && answer.answer.as_f64() == Some(rubric.level_scale_value(level)),
+                "ordinal anchor mismatch"
+            );
+            (
+                rubric.levels.into_iter().map(|l| l.description).collect(),
+                level,
+            )
+        }
+        DecisionQuestionType::Noul => {
+            anyhow::ensure!(
+                matches!(
+                    strategy,
+                    "symbolic_mixed_formula" | "symbolic_property_comparison"
+                ),
+                "unsupported Noul alternative proof"
+            );
+            let prop = extract_proposition(&answer.question_id, qspec)?;
+            anyhow::ensure!(
+                if strategy == "symbolic_property_comparison" {
+                    crate::noul_evidence::comparison_claim(&prop)
+                } else {
+                    crate::noul_evidence::event_formula_claim(&prop)
+                },
+                "unsupported event proposition"
+            );
+            let truth = answer
+                .answer
+                .as_bool()
+                .context("missing Boolean conclusion")?;
+            anyhow::ensure!(
+                answer.question_type == "noul"
+                    && answer.state.as_deref() == Some(if truth { "TRUE" } else { "FALSE" }),
+                "Boolean conclusion mismatch"
+            );
+            (
+                event_noul_alternatives(&prop).into_iter().collect(),
+                usize::from(!truth),
+            )
+        }
+    };
+    let descriptions: Vec<_> = options.iter().map(String::as_str).collect();
+    let subject = req.subject.as_ref().and_then(|s| s.name.as_deref());
+    if strategy == "symbolic_possession"
+        && !subject.is_some_and(|name| {
+            crate::noul_evidence::compound_possession_inventory(&descriptions, name)
+        })
+    {
+        return Ok(None);
+    }
+    let solve = |records: &[&str]| match strategy {
+        "symbolic_possession" => crate::noul_evidence::possession_options(records, &descriptions),
+        "symbolic_compound_binary" => {
+            crate::noul_evidence::compound_binary_options(records, &descriptions, subject)
+        }
+        "symbolic_mixed_formula" => {
+            crate::noul_evidence::mixed_formula_options(records, &descriptions, subject)
+        }
+        "symbolic_property_comparison" => {
+            crate::noul_evidence::comparison_options(records, &descriptions, subject)
+        }
+        "symbolic_conditional_policy" => {
+            let Some(conditions) = conditional_option_conditions(&descriptions) else {
+                return NotApplicable;
+            };
+            solve_condition_inventory(records, &conditions, subject)
+        }
+        _ => NotApplicable,
+    };
+    let mut records: Vec<_> = shared.active.iter().collect();
+    records.sort_by(|a, b| a.item.id.cmp(&b.item.id));
+    if strategy == "symbolic_property_comparison" {
+        let full: Vec<_> = records.iter().map(|p| p.clean_excerpt.as_str()).collect();
+        anyhow::ensure!(
+            records.iter().all(|p| !p.injection_detected)
+                && exact_option_proof(&full, &descriptions, shared, req, qspec)
+                    == Some((Unique(selected), strategy)),
+            "comparison inventory proof mismatch"
+        );
+    }
+    // If a single record independently selects the alternative, ordinary
+    // record-level attribution already represents the sufficient evidence.
+    if records
+        .iter()
+        .any(|p| solve(&[p.clean_excerpt.as_str()]) == Unique(selected))
+    {
+        return Ok(None);
+    }
+    anyhow::ensure!(
+        (2..=8).contains(&records.len())
+            && !answer.action_authorized
+            && answer.calibrated_probability.is_none(),
+        "invalid joint alternative proof bounds"
+    );
+    let items: Vec<_> = records.iter().map(|p| &p.item).collect();
+    anyhow::ensure!(
+        strict_option_joint_scope(&items, req.reference_time.as_deref())
+            && records.iter().all(|p| !p.injection_detected),
+        "joint scope not proven"
+    );
+    // Replacement-graph certificates for option proofs are not implemented.
+    // Do not silently admit a proof that cannot be replayed across transports.
+    anyhow::ensure!(
+        !req.evidence.iter().any(|p| p.supersedes.is_some()),
+        "unsupported replacement proof"
+    );
+    let temporal_scope = joint_temporal_scope(&items, req.reference_time.as_deref())
+        .context("missing temporal scope")?;
+    let full: Vec<_> = records.iter().map(|p| p.clean_excerpt.as_str()).collect();
+    anyhow::ensure!(
+        exact_option_proof(&full, &descriptions, shared, req, qspec)
+            == Some((Unique(selected), strategy)),
+        "full inventory proof mismatch"
+    );
+    let mut needed: Vec<usize> = (0..records.len()).collect();
+    let mut i = 0;
+    while i < needed.len() && needed.len() > 2 {
+        let trial: Vec<_> = needed
+            .iter()
+            .enumerate()
+            .filter(|(j, _)| *j != i)
+            .map(|(_, idx)| records[*idx].clean_excerpt.as_str())
+            .collect();
+        if solve(&trial) == Unique(selected) {
+            needed.remove(i);
+        } else {
+            i += 1;
+        }
+    }
+    let mut premises = Vec::new();
+    let mut consistency_context = Vec::new();
+    let comparison_certificate = if strategy == "symbolic_property_comparison" {
+        anyhow::ensure!(
+            records
+                .iter()
+                .all(|r| r.item.excerpt.trim() == r.clean_excerpt),
+            "comparison source changed"
+        );
+        let originals: Vec<_> = records
+            .iter()
+            .map(|r| (r.item.id.as_str(), r.item.excerpt.as_str()))
+            .collect();
+        Some(
+            crate::noul_evidence::comparison_certificate(&originals, &options[selected])
+                .context("missing comparison certificate")?,
+        )
+    } else {
+        None
+    };
+    for (i, record) in records.into_iter().enumerate() {
+        let mut citation = make_citation(record, 0.0, CitationPolarity::Contextual);
+        citation.matched_excerpt = record.clean_excerpt.clone();
+        if needed.contains(&i) {
+            premises.push(citation);
+        } else {
+            consistency_context.push(citation);
+        }
+    }
+    Ok(Some(OptionEvidenceProof {
+        method: strategy.to_string(),
+        selected_description: options[selected].clone(),
+        temporal_scope,
+        premises,
+        consistency_context,
+        comparison_certificate,
+    }))
+}
+
+/// Detect a direct cross-record conflict before a choice solver can collapse it
+/// into an ordinary unresolved result. Only explicit opposite observations of
+/// the same property/entity qualify, and the conflicting records must overlap
+/// in one explicit validity interval under the same subject ID.
+fn explicit_option_conflict_indices(
+    descriptions: &[&str],
+    shared: &SharedBatchContext,
+    req: &DecisionsRequest,
+    qspec: &DecisionQuestionSpec,
+) -> Option<(Vec<usize>, &'static str)> {
+    #[cfg(feature = "research-decision-stage-profile")]
+    let _stage = crate::decision_stage_profile::span("conflict_scan");
+    let records: Vec<_> = shared
+        .active
+        .iter()
+        .map(|record| record.clean_excerpt.as_str())
+        .collect();
+    let scoped = |indices: Vec<usize>| {
+        let items: Vec<_> = indices
+            .iter()
+            .map(|&index| &shared.active[index].item)
+            .collect();
+        (indices.len() >= 2
+            && indices.len() <= 8
+            && strict_option_joint_scope(&items, req.reference_time.as_deref()))
+        .then_some(indices)
+    };
+
+    // A completely parsed record may contain two incompatible measurements
+    // or states. A conditional criterion is evaluated against its antecedent.
+    if !inverse_option_intent(qspec, req) {
+        let subject = req.subject.as_ref().and_then(|s| s.name.as_deref());
+        let mut order: Vec<_> = (0..records.len()).collect();
+        order.sort_by(|&a, &b| shared.active[a].item.id.cmp(&shared.active[b].item.id));
+        let ordered: Vec<_> = order.iter().map(|&i| records[i]).collect();
+        if let Some(indices) =
+            crate::noul_evidence::comparison_conflict(&ordered, descriptions, subject)
+        {
+            // Bind the complete active inventory, not merely the inconsistent
+            // pair, so no omitted record can change the semantic scope.
+            let all: Vec<_> = shared.active.iter().map(|r| &r.item).collect();
+            if all.len() == 1 || strict_option_joint_scope(&all, req.reference_time.as_deref()) {
+                return Some((
+                    indices.into_iter().map(|i| order[i]).collect(),
+                    "symbolic_property_comparison_conflict",
+                ));
+            }
+        }
+        let conditions = conditional_option_conditions(descriptions);
+        let claims = conditions.as_deref().unwrap_or(descriptions);
+        let subject = req.subject.as_ref().and_then(|s| s.name.as_deref());
+        if let Some(indices) =
+            crate::noul_evidence::mixed_formula_conflict(&records, claims, subject).filter(|_| {
+                crate::noul_evidence::mixed_formula_temporal_scope(
+                    &records,
+                    claims,
+                    req.reference_time.as_deref(),
+                )
+            })
+        {
+            if indices.len() == 1 {
+                return Some((indices, "symbolic_mixed_formula_conflict"));
+            }
+            if let Some(indices) = scoped(indices) {
+                return Some((indices, "symbolic_mixed_formula_conflict"));
+            }
+        }
+        for (index, record) in records.iter().enumerate() {
+            if claims
+                .iter()
+                .any(|claim| crate::noul_evidence::document_property_conflict(record, claim))
+            {
+                return Some((vec![index], "symbolic_document_property_conflict"));
+            }
+        }
+        if records.len() <= 8
+            && crate::noul_evidence::atomic_numeric_interval_options(&[], claims)
+                != crate::quantity::SymbolicOptionProof::NotApplicable
+        {
+            let observations: Vec<_> = records
+                .iter()
+                .enumerate()
+                .filter_map(|(i, r)| {
+                    match crate::noul_evidence::atomic_numeric_interval_options(&[*r], claims) {
+                        crate::quantity::SymbolicOptionProof::Unique(level) => Some((i, level)),
+                        _ => None,
+                    }
+                })
+                .collect();
+            for (position, &(i, level)) in observations.iter().enumerate() {
+                for &(j, other) in &observations[position + 1..] {
+                    if level != other {
+                        if let Some(indices) = scoped(vec![i, j]) {
+                            return Some((indices, "symbolic_numeric_cross_record_conflict"));
+                        }
+                    }
+                }
+            }
+        }
+    }
+    if let Some(indices) = crate::noul_evidence::possession_conflict_indices(&records, descriptions)
+    {
+        if let Some(indices) = scoped(indices) {
+            return Some((indices, "symbolic_possession_cross_record_conflict"));
+        }
+    }
+
+    // A pair of mutually exclusive conditions may each have an explicit
+    // observation. Treat both as conflict, not as an arbitrary winning policy.
+    if let Some(conditions) = conditional_option_conditions(descriptions) {
+        use crate::quantity::SymbolicOptionProof::Unique;
+        let subject = req.subject.as_ref().and_then(|s| s.name.as_deref());
+        if !inverse_option_intent(qspec, req) && records.len() <= 8 {
+            let witnesses: Vec<_> = records
+                .iter()
+                .enumerate()
+                .filter_map(
+                    |(i, r)| match solve_condition_inventory(&[*r], &conditions, subject) {
+                        Unique(option) => Some((i, option)),
+                        _ => None,
+                    },
+                )
+                .collect();
+            for (position, &(i, option)) in witnesses.iter().enumerate() {
+                for &(j, other) in &witnesses[position + 1..] {
+                    if option != other {
+                        if let Some(indices) = scoped(vec![i, j]) {
+                            return Some((indices, "symbolic_conditional_cross_record_conflict"));
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    if !inverse_option_intent(qspec, req) {
+        if let Some(indices) =
+            crate::noul_evidence::atomic_binary_conflict_indices(&records, descriptions)
+        {
+            if let Some(indices) = scoped(indices) {
+                return Some((indices, "symbolic_binary_cross_record_conflict"));
+            }
+        }
+    }
+    None
+}
+
+fn explicit_option_conflict_answer(
+    qid: &str,
+    ranked: &[(&PreparedEvidence, f64)],
+    shared: &SharedBatchContext,
+    indices: &[usize],
+    strategy: &str,
+) -> DecisionAnswer {
+    let ids: BTreeSet<_> = indices
+        .iter()
+        .map(|&index| shared.active[index].item.id.as_str())
+        .collect();
+    let mixed = matches!(
+        strategy,
+        "symbolic_mixed_formula_conflict" | "symbolic_property_comparison_conflict"
+    );
+    let citations = ranked
+        .iter()
+        .filter(|(record, _)| mixed || ids.contains(record.item.id.as_str()))
+        .map(|(record, relevance)| {
+            let mut citation = make_citation(record, *relevance, CitationPolarity::Contextual);
+            citation.matched_excerpt = record.clean_excerpt.clone();
+            if mixed {
+                citation.proof_role = Some(if ids.contains(record.item.id.as_str()) {
+                    CitationProofRole::ConflictPremise
+                } else {
+                    CitationProofRole::CheckedContext
+                });
+            }
+            citation
+        })
+        .collect();
+    let reason = "explicit simultaneous observations assert mutually exclusive values for the same entity and property".to_string();
+    DecisionAnswer {
+        question_id: qid.to_string(),
+        question_type: "choice".to_string(),
+        status: DecisionResolutionStatus::ConflictingEvidence,
+        answer: Value::Null,
+        state: None,
+        probabilities: BTreeMap::new(),
+        confidence: 0.0,
+        calibrated_probability: None,
+        calibration_status: "uncalibrated".to_string(),
+        score_details: None,
+        citations,
+        contradicting_citations: Vec::new(),
+        joint_proof: None,
+        joint_conflict: None,
+        option_proof: None,
+        reasoning: reason.clone(),
+        decision_strategy: strategy.to_string(),
+        refusal_reason: Some(reason),
+        order_invariant: Some(true),
+        id_invariant: Some(true),
+        action_authorized: false,
+    }
+}
+
+/// A caller-supplied rule is a criterion, never an observation. Parse only
+/// explicit single antecedents and require a complete mutually exclusive
+/// inventory before evaluating the independently observed factual condition.
+fn conditional_option_parts(text: &str) -> Option<(&str, &str)> {
+    let text = text.trim().trim_end_matches('.');
+    if text.len() > 1024 || text.contains(['\n', ';', '!', '?', '"']) {
+        return None;
+    }
+    let folded = text.to_ascii_lowercase();
+    let (condition, action) = if folded.starts_with("if ") || folded.starts_with("se ") {
+        let separators: &[&str] = if folded.starts_with("if ") {
+            &[", then "]
+        } else {
+            &[", então ", ", entao "]
+        };
+        let (boundary, separator) = separators
+            .iter()
+            .find_map(|s| folded.find(s).map(|i| (i, *s)))?;
+        (&text[3..boundary], &text[boundary + separator.len()..])
+    } else {
+        let (boundary, separator) = [" when ", " quando "]
+            .iter()
+            .find_map(|s| folded.find(s).map(|i| (i, *s)))?;
+        (&text[boundary + separator.len()..], &text[..boundary])
+    };
+    let (condition, action) = (condition.trim(), action.trim());
+    if condition.is_empty()
+        || action.is_empty()
+        || condition.contains([',', '.'])
+        || action.contains([',', '.'])
+        || action.split_whitespace().any(|word| {
+            matches!(
+                word.to_ascii_lowercase().as_str(),
+                "if" | "when"
+                    | "unless"
+                    | "otherwise"
+                    | "then"
+                    | "se"
+                    | "quando"
+                    | "então"
+                    | "entao"
+                    | "exceto"
+                    | "salvo"
+            )
+        })
+    {
+        return None;
+    }
+    Some((condition, action))
+}
+
+fn conditional_option_conditions<'a>(descriptions: &[&'a str]) -> Option<Vec<&'a str>> {
+    if !(2..=8).contains(&descriptions.len()) {
+        return None;
+    }
+    let parts: Vec<_> = descriptions
+        .iter()
+        .map(|text| conditional_option_parts(text))
+        .collect::<Option<_>>()?;
+    let actions: BTreeSet<_> = parts.iter().map(|(_, action)| fold_text(action)).collect();
+    if actions.len() != parts.len() {
+        return None;
+    }
+    Some(parts.into_iter().map(|(condition, _)| condition).collect())
+}
+
+fn conditional_option_relation(record: &str, claim: &str) -> Option<bool> {
+    let (condition, _) = conditional_option_parts(claim)?;
+    let observation = normalize_condition_article(record);
+    let antecedent = normalize_condition_article(condition);
+    crate::noul_evidence::atomic_binary_record_relation(&observation, &antecedent)
+        .or_else(|| crate::noul_evidence::mixed_formula_relation(record, condition))
+        .or_else(|| crate::noul_evidence::compound_binary_option_relation(record, condition))
+        .or_else(|| crate::noul_evidence::possession_option_relation(record, condition))
+        .or_else(|| {
+            match crate::noul_evidence::atomic_numeric_interval_relation(&observation, &antecedent)?
+            {
+                crate::quantity::QuantitativeVerdict::True => Some(true),
+                crate::quantity::QuantitativeVerdict::False => Some(false),
+                _ => None,
+            }
+        })
+}
+
+/// Shared condition representation for Choice, Score, and proof replay. A
+/// caller-supplied imperative never becomes an observation. Choose only a
+/// complete complementary inventory of factual antecedents.
+fn solve_condition_inventory(
+    records: &[&str],
+    conditions: &[&str],
+    expected_subject: Option<&str>,
+) -> crate::quantity::SymbolicOptionProof {
+    #[cfg(feature = "research-decision-stage-profile")]
+    let _stage = crate::decision_stage_profile::span("conditional_solver");
+    use crate::noul_evidence::{
+        atomic_binary_state_options, atomic_numeric_interval_options, atomic_possession_identity,
+        compound_binary_options, compound_possession_inventory, numbered_property_identity,
+        possession_options,
+    };
+    use crate::quantity::SymbolicOptionProof::{NotApplicable, Unresolved};
+    let normalized: Vec<_> = conditions
+        .iter()
+        .map(|s| normalize_condition_article(s))
+        .collect();
+    let normalized_records: Vec<_> = records
+        .iter()
+        .map(|s| normalize_condition_article(s))
+        .collect();
+    let cs: Vec<_> = normalized.iter().map(|s| s.as_ref()).collect();
+    let rs: Vec<_> = normalized_records.iter().map(|s| s.as_ref()).collect();
+    let subject_key = |name: &str| {
+        let lower = name.trim().to_lowercase();
+        ["the ", "o ", "a "]
+            .iter()
+            .find_map(|article| lower.strip_prefix(article))
+            .unwrap_or(&lower)
+            .to_string()
+    };
+    let scope_matches =
+        |identity: &str| expected_subject.is_none_or(|s| subject_key(s) == subject_key(identity));
+    let identity = cs.first().and_then(|s| numbered_property_identity(s));
+    let binary = atomic_binary_state_options(&rs, &cs);
+    if binary != NotApplicable {
+        if identity
+            .as_ref()
+            .is_some_and(|(name, _)| !scope_matches(name))
+        {
+            return Unresolved;
+        }
+        return binary;
+    }
+    let numeric = atomic_numeric_interval_options(&rs, &cs);
+    if numeric != NotApplicable {
+        return if identity
+            .as_ref()
+            .is_some_and(|(name, _)| scope_matches(name))
+        {
+            numeric
+        } else {
+            Unresolved
+        };
+    }
+    if let Some((name, _)) = atomic_possession_identity(conditions) {
+        return if scope_matches(&name) {
+            possession_options(records, conditions)
+        } else {
+            Unresolved
+        };
+    }
+    if expected_subject.is_some_and(|s| compound_possession_inventory(conditions, s)) {
+        return possession_options(records, conditions);
+    }
+    let mixed = crate::noul_evidence::mixed_formula_options(records, conditions, expected_subject);
+    if mixed != NotApplicable {
+        return mixed;
+    }
+    compound_binary_options(records, conditions, expected_subject)
+}
+
+fn normalize_condition_article(text: &str) -> std::borrow::Cow<'_, str> {
+    match text.strip_prefix("the ") {
+        Some(rest) => std::borrow::Cow::Owned(format!("The {rest}")),
+        None => {
+            // An explicit numbered nominal subject does not need a determiner.
+            // Only insert one for the bounded copular form; never normalize
+            // a hypothetical, quantifier, pronoun or arbitrary clause.
+            let words: Vec<_> = text.split_whitespace().collect();
+            let is = words.iter().position(|w| *w == "is");
+            if let Some(i) = is.filter(|i| (2..=5).contains(i)) {
+                let id = words[i - 1];
+                if id.bytes().all(|b| b.is_ascii_digit())
+                    && (id.len() == 1 || !id.starts_with('0'))
+                    && words[..i - 1].iter().all(|w| {
+                        w.chars().all(char::is_alphabetic)
+                            && !matches!(
+                                w.to_ascii_lowercase().as_str(),
+                                "the"
+                                    | "a"
+                                    | "an"
+                                    | "if"
+                                    | "when"
+                                    | "unless"
+                                    | "every"
+                                    | "all"
+                                    | "some"
+                                    | "any"
+                                    | "no"
+                                    | "not"
+                                    | "and"
+                                    | "or"
+                                    | "of"
+                                    | "suppose"
+                                    | "assuming"
+                            )
+                    })
+                {
+                    return std::borrow::Cow::Owned(format!("The {text}"));
+                }
+            }
+            std::borrow::Cow::Borrowed(text)
+        }
+    }
+}
+
+fn inverse_option_intent(qspec: &DecisionQuestionSpec, req: &DecisionsRequest) -> bool {
+    let instruction = format!(
+        "{} {}",
+        instruction_text(qspec),
+        req.decision_prompt.as_deref().unwrap_or_default()
+    )
+    .to_lowercase();
+    [
+        "contradicted",
+        "which is false",
+        "false statement",
+        "least likely",
+        "not supported",
+        "incorrect statement",
+        "contradita",
+        "afirmação falsa",
+    ]
+    .iter()
+    .any(|phrase| instruction.contains(phrase))
 }
 
 /// Scoped proofs may ignore records about other entities. Use the same
@@ -3389,18 +4500,27 @@ fn possession_proof_citations(
     ranked: &[(&PreparedEvidence, f64)],
     claim: &str,
 ) -> Vec<EvidenceCitation> {
+    complete_option_proof_citations(
+        ranked,
+        claim,
+        crate::noul_evidence::possession_option_relation,
+    )
+}
+
+fn complete_option_proof_citations(
+    ranked: &[(&PreparedEvidence, f64)],
+    claim: &str,
+    relation: ScopedOptionRelation,
+) -> Vec<EvidenceCitation> {
     ranked
         .iter()
         .take(8)
         .map(|(record, relevance)| {
-            let polarity =
-                if crate::noul_evidence::possession_option_relation(&record.clean_excerpt, claim)
-                    == Some(true)
-                {
-                    CitationPolarity::Supporting
-                } else {
-                    CitationPolarity::Contextual
-                };
+            let polarity = if relation(&record.clean_excerpt, claim) == Some(true) {
+                CitationPolarity::Supporting
+            } else {
+                CitationPolarity::Contextual
+            };
             let mut citation = make_citation(record, *relevance, polarity);
             citation.matched_excerpt = record.clean_excerpt.clone();
             citation
@@ -3430,6 +4550,10 @@ fn scoped_option_relation(strategy: &str) -> Option<ScopedOptionRelation> {
             Some(crate::noul_evidence::atomic_settlement_option_relation)
         }
         "symbolic_possession" => Some(crate::noul_evidence::possession_option_relation),
+        "symbolic_compound_binary" => Some(crate::noul_evidence::compound_binary_option_relation),
+        "symbolic_mixed_formula" => Some(crate::noul_evidence::mixed_formula_relation),
+        "symbolic_property_comparison" => Some(crate::noul_evidence::comparison_relation),
+        "symbolic_conditional_policy" => Some(conditional_option_relation),
         _ => None,
     }
 }
@@ -3464,6 +4588,7 @@ fn evaluate_choice_question(
             contradicting_citations: Vec::new(),
             joint_proof: None,
             joint_conflict: None,
+            option_proof: None,
             reasoning: reason.clone(),
             decision_strategy: "evidence_gate".to_string(),
             refusal_reason: Some(reason),
@@ -3473,7 +4598,8 @@ fn evaluate_choice_question(
         });
     }
 
-    let top_ev = rank_evidence_for_question(qspec, req, &shared.active, 8);
+    let ranked_all = rank_evidence_for_question(qspec, req, &shared.active, shared.active.len());
+    let top_ev = ranked_all.iter().take(8).copied().collect::<Vec<_>>();
     // Identical raw descriptions cannot distinguish opaque labels, regardless
     // of the scorer or adapter used below. Keep punctuation-sensitive variants
     // distinct here: a numeric operator or logical grouping can change meaning.
@@ -3497,6 +4623,7 @@ fn evaluate_choice_question(
             contradicting_citations: Vec::new(),
             joint_proof: None,
             joint_conflict: None,
+            option_proof: None,
             reasoning:
                 "abstained via choice_candidate_identity_guard: identical_candidate_descriptions"
                     .to_string(),
@@ -3506,6 +4633,22 @@ fn evaluate_choice_question(
             id_invariant: Some(true),
             action_authorized: false,
         });
+    }
+
+    let descriptions: Vec<_> = raw_cands
+        .iter()
+        .map(|candidate| candidate.description.as_str())
+        .collect();
+    if let Some((indices, strategy)) =
+        explicit_option_conflict_indices(&descriptions, shared, req, qspec)
+    {
+        return Ok(explicit_option_conflict_answer(
+            qid,
+            &ranked_all,
+            shared,
+            &indices,
+            strategy,
+        ));
     }
     // Governed adapters retain authority over their own decisions. The exact
     // symbolic path is limited to a complete, same-measurement inventory.
@@ -3532,6 +4675,14 @@ fn evaluate_choice_question(
                     let ranked =
                         rank_evidence_for_question(qspec, req, &shared.active, shared.active.len());
                     possession_proof_citations(&ranked, descriptions[index])
+                } else if matches!(
+                    strategy,
+                    "symbolic_compound_binary"
+                        | "symbolic_conditional_policy"
+                        | "symbolic_mixed_formula"
+                        | "symbolic_property_comparison"
+                ) {
+                    complete_option_proof_citations(&top_ev, descriptions[index], relation)
                 } else {
                     scoped_option_proof_citations(&top_ev, descriptions[index], relation)
                 }
@@ -3556,7 +4707,14 @@ fn evaluate_choice_question(
                     })
                     .collect()
             };
-            let reason = if resolved && strategy == "symbolic_possession" {
+            let reason = if resolved && strategy == "symbolic_conditional_policy" {
+                "independently observed antecedent selects a unique caller-supplied rule; no action is authorized"
+            } else if resolved
+                && matches!(
+                    strategy,
+                    "symbolic_possession" | "symbolic_compound_binary" | "symbolic_mixed_formula"
+                )
+            {
                 "unique alternative proven by the complete bounded evidence set; contextual premises may exclude rivals"
             } else if resolved {
                 "unique entailed alternative with all rivals refuted"
@@ -3598,6 +4756,7 @@ fn evaluate_choice_question(
                 contradicting_citations: Vec::new(),
                 joint_proof: None,
                 joint_conflict: None,
+                option_proof: None,
                 reasoning: reason.to_string(),
                 decision_strategy: format!("{strategy}_choice"),
                 refusal_reason: (!resolved).then(|| reason.to_string()),
@@ -3764,6 +4923,7 @@ fn evaluate_choice_question(
         contradicting_citations: Vec::new(),
         joint_proof: None,
         joint_conflict: None,
+        option_proof: None,
         reasoning: match &chosen_label {
             Some(lbl) if !abstained => {
                 format!("selected `{lbl}` via {strategy} grounded in active evidence")
@@ -3774,6 +4934,185 @@ fn evaluate_choice_question(
         refusal_reason,
         order_invariant: Some(lex_out.order_invariant),
         id_invariant: Some(lex_out.identifier_invariant),
+        action_authorized: false,
+    })
+}
+
+fn event_noul_alternatives(proposition: &str) -> [String; 2] {
+    let text = proposition.trim().trim_end_matches('.').trim();
+    [format!("({text})"), format!("not ({text})")]
+}
+
+/// Replayable proof of a fully parsed, explicitly anchored natural event
+/// proposition. A missing predicate never becomes a negative observation.
+fn evaluate_event_noul(
+    qid: &str,
+    qspec: &DecisionQuestionSpec,
+    req: &DecisionsRequest,
+    shared: &SharedBatchContext,
+    proposition: &str,
+) -> Option<DecisionAnswer> {
+    use crate::quantity::SymbolicOptionProof;
+    let comparative = crate::noul_evidence::comparison_claim(proposition);
+    if !comparative && !crate::noul_evidence::event_formula_claim(proposition) {
+        return None;
+    }
+    let strategy = if comparative {
+        "symbolic_property_comparison"
+    } else {
+        "symbolic_mixed_formula"
+    };
+    let options = event_noul_alternatives(proposition);
+    let descriptions = options.each_ref().map(String::as_str);
+    let records: Vec<_> = shared
+        .active
+        .iter()
+        .map(|r| r.clean_excerpt.as_str())
+        .collect();
+    let items: Vec<_> = shared.active.iter().map(|r| &r.item).collect();
+    let scoped = (items.len() <= 1
+        || strict_option_joint_scope(&items, req.reference_time.as_deref()))
+        && (comparative
+            || crate::noul_evidence::mixed_formula_temporal_scope(
+                &records,
+                &descriptions,
+                req.reference_time.as_deref(),
+            ));
+    let subject = req.subject.as_ref().and_then(|s| s.name.as_deref());
+    let proof = if scoped {
+        exact_option_proof(&records, &descriptions, shared, req, qspec)
+            .filter(|(_, s)| *s == strategy)
+            .map_or(SymbolicOptionProof::Unresolved, |(p, _)| p)
+    } else {
+        SymbolicOptionProof::Unresolved
+    };
+    let conflict = if scoped && comparative {
+        explicit_option_conflict_indices(&descriptions, shared, req, qspec)
+            .filter(|(_, s)| *s == "symbolic_property_comparison_conflict")
+            .map(|(indices, _)| indices)
+    } else if scoped {
+        crate::noul_evidence::mixed_formula_conflict(&records, &descriptions, subject)
+    } else {
+        None
+    };
+    let truth = match proof {
+        SymbolicOptionProof::Unique(i) if conflict.is_none() => Some(i == 0),
+        _ => None,
+    };
+    let state = match (truth, conflict.is_some()) {
+        (Some(true), _) => NoulDecisionState::True,
+        (Some(false), _) => NoulDecisionState::False,
+        (_, true) => NoulDecisionState::ConflictingEvidence,
+        _ => NoulDecisionState::Unknown,
+    };
+    let (status, reason) = match state {
+        NoulDecisionState::True | NoulDecisionState::False => (
+            DecisionResolutionStatus::Resolved,
+            if comparative {
+                "exact comparison establishes one truth value"
+            } else {
+                "event proposition has one truth value in every compatible world"
+            }
+            .to_string(),
+        ),
+        NoulDecisionState::ConflictingEvidence => (
+            DecisionResolutionStatus::ConflictingEvidence,
+            "explicit incompatible event observations in a shared scope".to_string(),
+        ),
+        NoulDecisionState::Unknown => {
+            let (status, reason) = empty_evidence_status(qspec, req, shared);
+            match status {
+                DecisionResolutionStatus::StaleEvidence
+                | DecisionResolutionStatus::OutOfScope
+                | DecisionResolutionStatus::Refused => (status, reason),
+                _ => (
+                    DecisionResolutionStatus::Abstained,
+                    "event proposition has no unique proof".into(),
+                ),
+            }
+        }
+    };
+    let ranked = rank_evidence_for_question(qspec, req, &shared.active, shared.active.len());
+    let conflict_ids: BTreeSet<_> = conflict
+        .unwrap_or_default()
+        .iter()
+        .map(|&i| shared.active[i].item.id.as_str())
+        .collect();
+    let mut citations = Vec::new();
+    if state != NoulDecisionState::Unknown {
+        for (record, relevance) in ranked.iter().take(8) {
+            if state == NoulDecisionState::ConflictingEvidence
+                && !comparative
+                && !conflict_ids.contains(record.item.id.as_str())
+            {
+                continue;
+            }
+            let polarity = match (
+                truth,
+                if comparative {
+                    crate::noul_evidence::comparison_relation(&record.clean_excerpt, proposition)
+                } else {
+                    crate::noul_evidence::mixed_formula_relation(&record.clean_excerpt, proposition)
+                },
+            ) {
+                (Some(true), Some(true)) => CitationPolarity::Supporting,
+                (Some(false), Some(false)) => CitationPolarity::Contradicting,
+                _ => CitationPolarity::Contextual,
+            };
+            let mut citation = make_citation(record, *relevance, polarity);
+            citation.matched_excerpt = record.clean_excerpt.clone();
+            if comparative && state == NoulDecisionState::ConflictingEvidence {
+                citation.proof_role = Some(if conflict_ids.contains(record.item.id.as_str()) {
+                    CitationProofRole::ConflictPremise
+                } else {
+                    CitationProofRole::CheckedContext
+                });
+            }
+            citations.push(citation);
+        }
+    }
+    // A scope failure excludes the matching stale/foreign evidence, not
+    // an otherwise valid active record about the same entity. Retain the
+    // checked context without claiming it addresses the proposition.
+    if state == NoulDecisionState::Unknown
+        && scoped
+        && matches!(
+            status,
+            DecisionResolutionStatus::StaleEvidence | DecisionResolutionStatus::OutOfScope
+        )
+        && crate::noul_evidence::mixed_formula_checked_inventory(&records, &descriptions, subject)
+    {
+        for (record, relevance) in ranked.iter().take(8) {
+            let mut citation = make_citation(record, *relevance, CitationPolarity::Contextual);
+            citation.matched_excerpt = record.clean_excerpt.clone();
+            citations.push(citation);
+        }
+    }
+    Some(DecisionAnswer {
+        question_id: qid.to_string(),
+        question_type: "noul".into(),
+        status,
+        answer: truth.map_or(Value::Null, Value::Bool),
+        state: Some(noul_state_str(state).into()),
+        probabilities: BTreeMap::new(),
+        confidence: if truth.is_some() { 1.0 } else { 0.0 },
+        calibrated_probability: None,
+        calibration_status: "uncalibrated".into(),
+        score_details: None,
+        citations,
+        contradicting_citations: Vec::new(),
+        joint_proof: None,
+        joint_conflict: None,
+        option_proof: None,
+        reasoning: reason.clone(),
+        decision_strategy: if comparative && state == NoulDecisionState::ConflictingEvidence {
+            "symbolic_property_comparison_conflict".into()
+        } else {
+            format!("{strategy}_noul")
+        },
+        refusal_reason: truth.is_none().then_some(reason),
+        order_invariant: None,
+        id_invariant: None,
         action_authorized: false,
     })
 }
@@ -3805,6 +5144,7 @@ fn evaluate_noul_question(
             contradicting_citations: Vec::new(),
             joint_proof: None,
             joint_conflict: None,
+            option_proof: None,
             reasoning: reason.clone(),
             decision_strategy: "evidence_gate".to_string(),
             refusal_reason: Some(reason),
@@ -3812,6 +5152,10 @@ fn evaluate_noul_question(
             id_invariant: None,
             action_authorized: false,
         });
+    }
+
+    if let Some(answer) = evaluate_event_noul(qid, qspec, req, shared, &prop) {
+        return Ok(answer);
     }
 
     // Agreement is a relation between documents, not an assertion that either
@@ -3860,6 +5204,7 @@ fn evaluate_noul_question(
                 contradicting_citations: Vec::new(),
                 joint_proof: None,
                 joint_conflict: None,
+                option_proof: None,
                 reasoning: "Two distinct trusted documents for the same subject record identical scoped terms; no probability inferred".to_string(),
                 decision_strategy: "deterministic_document_agreement".to_string(),
                 refusal_reason: None,
@@ -3888,7 +5233,56 @@ fn evaluate_noul_question(
     const MAX_EXTRA_RELATIONS: usize = 128;
     const MAX_EXTRA_RELATION_BYTES: usize = 1024 * 1024;
     let mut top_ev = rank_evidence_for_question(qspec, req, &shared.active, shared.active.len());
-    let outside_window = top_ev.split_off(top_ev.len().min(INFERENCE_WINDOW));
+    let mut outside_window = top_ev.split_off(top_ev.len().min(INFERENCE_WINDOW));
+    // Lexical relevance is a retrieval heuristic, not a proof boundary. If
+    // every initially retrieved record is contextual, search the remaining
+    // eligible records for independently verified full factual relations.
+    // Keep the neural inference budget fixed and retain every displaced
+    // record for the ordinary contradiction veto below.
+    if !outside_window.is_empty()
+        && outside_window.len() <= MAX_EXTRA_RELATIONS
+        && outside_window.iter().fold(0usize, |bytes, (record, _)| {
+            bytes
+                .saturating_add(record.clean_excerpt.len())
+                .saturating_add(prop.len())
+        }) <= MAX_EXTRA_RELATION_BYTES
+        && top_ev
+            .iter()
+            .all(|(record, _)| !record_is_decisive(&record.clean_excerpt, &prop))
+    {
+        let selected: BTreeSet<_> = outside_window
+            .iter()
+            .enumerate()
+            .filter_map(|(index, (record, _))| {
+                let (polarity, coverage) = attribute_record(&record.clean_excerpt, &prop);
+                recover_structural_record(
+                    &record.clean_excerpt,
+                    &prop,
+                    polarity,
+                    coverage,
+                    NoulDecisionState::Unknown,
+                )
+                .map(|_| index)
+            })
+            .take(INFERENCE_WINDOW)
+            .collect();
+        if !selected.is_empty() {
+            let mut recovered = Vec::with_capacity(INFERENCE_WINDOW);
+            let mut remaining = Vec::with_capacity(outside_window.len());
+            for (index, pair) in outside_window.into_iter().enumerate() {
+                if selected.contains(&index) {
+                    recovered.push(pair);
+                } else {
+                    remaining.push(pair);
+                }
+            }
+            let keep = INFERENCE_WINDOW.saturating_sub(recovered.len());
+            remaining.extend(top_ev.split_off(keep.min(top_ev.len())));
+            recovered.append(&mut top_ev);
+            top_ev = recovered;
+            outside_window = remaining;
+        }
+    }
     let mut support_cits = Vec::new();
     let mut contra_cits = Vec::new();
     let mut best_true_conf = 0.0f64;
@@ -4028,6 +5422,7 @@ fn evaluate_noul_question(
                     contradicting_citations: Vec::new(),
                     joint_proof: None,
                     joint_conflict: None,
+                    option_proof: None,
                     reasoning:
                         "Direct contradiction scope exceeds the bounded check; UNKNOWN preserved"
                             .to_string(),
@@ -4131,6 +5526,7 @@ fn evaluate_noul_question(
                     contradicting_citations: Vec::new(),
                     joint_proof: None,
                     joint_conflict: Some(diagnostic),
+                    option_proof: None,
                     reasoning: "Verified inconsistent subset; no Boolean conclusion inferred"
                         .to_string(),
                     decision_strategy: "cross_record_binary_conflict".to_string(),
@@ -4168,6 +5564,7 @@ fn evaluate_noul_question(
                 contradicting_citations: Vec::new(),
                 joint_proof: None,
                 joint_conflict: None,
+                option_proof: None,
                 reasoning: if exhausted { "Symbolic solver capacity exhausted; consistency not verified; UNKNOWN preserved" } else if grouped { "Grouped Boolean scope could not be verified; UNKNOWN preserved" } else if partial { "A parsed subset is inconsistent; remaining records are unverified; UNKNOWN preserved" } else { "Potential joint inconsistency could not be independently certified; UNKNOWN preserved" }.to_string(),
                 decision_strategy: if exhausted { "compound_binary_budget_guard" } else if grouped { "grouped_binary_scope_guard" } else if partial { "partial_binary_inconsistency_guard" } else { "cross_record_binary_conflict" }.to_string(),
                 refusal_reason: Some(if exhausted { "compound_binary_budget_exhausted" } else if grouped { "grouped_binary_scope_unverified" } else if partial { "partial_binary_inconsistency" } else { "joint_conflict_verification_failed" }.to_string()),
@@ -4212,6 +5609,7 @@ fn evaluate_noul_question(
                 score_details: None, citations: Vec::new(), contradicting_citations: Vec::new(),
                 joint_proof: Some(proof),
                 joint_conflict: None,
+                option_proof: None,
                 reasoning: "Conclusion follows jointly from the listed premises; no individual citation or calibrated probability is asserted".to_string(),
                 decision_strategy: "cross_record_binary_entailment".to_string(), refusal_reason: None,
                 order_invariant: None, id_invariant: None, action_authorized: false,
@@ -4422,6 +5820,7 @@ fn evaluate_noul_question(
         contradicting_citations: contradicting,
         joint_proof: None,
         joint_conflict: None,
+        option_proof: None,
         reasoning: format!(
             "noul state={} ({})",
             noul_state_str(final_state),
@@ -4460,6 +5859,26 @@ fn exact_ordinal_score_answer(
     let score = rubric.level_scale_value(level);
     let citations = if strategy == "symbolic_possession_score" {
         possession_proof_citations(ranked, &rubric.levels[level].description)
+    } else if matches!(
+        strategy,
+        "symbolic_compound_binary_score"
+            | "symbolic_conditional_policy_score"
+            | "symbolic_mixed_formula_score"
+            | "symbolic_property_comparison_score"
+    ) {
+        complete_option_proof_citations(
+            ranked,
+            &rubric.levels[level].description,
+            if strategy == "symbolic_conditional_policy_score" {
+                conditional_option_relation
+            } else if strategy == "symbolic_mixed_formula_score" {
+                crate::noul_evidence::mixed_formula_relation
+            } else if strategy == "symbolic_property_comparison_score" {
+                crate::noul_evidence::comparison_relation
+            } else {
+                crate::noul_evidence::compound_binary_option_relation
+            },
+        )
     } else if let Some(relation) = strategy
         .strip_suffix("_score")
         .and_then(scoped_option_relation)
@@ -4507,6 +5926,7 @@ fn exact_ordinal_score_answer(
         contradicting_citations: Vec::new(),
         joint_proof: None,
         joint_conflict: None,
+        option_proof: None,
         reasoning: reason.to_string(),
         decision_strategy: strategy.to_string(),
         refusal_reason: None,
@@ -4524,6 +5944,7 @@ fn exact_binary_multi_criteria_score(
     qid: &str,
     ranked: &[(&PreparedEvidence, f64)],
     mc: &MultiCriteriaRubric,
+    reference_time: Option<&str>,
 ) -> Option<DecisionAnswer> {
     use crate::noul_evidence::atomic_binary_state_relation;
     if !(2..=3).contains(&mc.criteria.len()) || !(1..=8).contains(&ranked.len()) {
@@ -4535,6 +5956,13 @@ fn exact_binary_multi_criteria_score(
                 &c.rubric.levels[0].description,
                 &c.rubric.levels[1].description,
             ) != Some(false)
+    }) {
+        return None;
+    }
+    // Relational properties require the shared entity/property identity check
+    // in the typed route, even when every dimension is binary.
+    if mc.criteria.iter().any(|c| {
+        crate::noul_evidence::numbered_property_identity(&c.rubric.levels[0].description).is_some()
     }) {
         return None;
     }
@@ -4554,6 +5982,337 @@ fn exact_binary_multi_criteria_score(
             None => proven[dimension] = Some((level, *record, *relevance)),
         }
     }
+    // Independent binary dimensions may form an entirely untimed inventory
+    // (the original transport contract), but a mixture of dated and undated
+    // records must never imply a shared validity interval. Compound proofs
+    // and numbered relational properties retain strict explicit validity.
+    if proven.iter().all(Option::is_some) {
+        let items: Vec<_> = ranked.iter().map(|(record, _)| &record.item).collect();
+        let same_subject = items.first().is_some_and(|first| {
+            first
+                .subject_id
+                .as_ref()
+                .is_some_and(|id| !id.trim().is_empty())
+                && items.iter().all(|item| item.subject_id == first.subject_id)
+        });
+        if !same_subject || joint_temporal_scope(&items, reference_time).is_none() {
+            return Some(typed_multi_criteria_unresolved(qid, ranked));
+        }
+    }
+    exact_multi_criteria_answer(qid, mc, proven, "symbolic_binary_multi_criteria_score")
+}
+
+/// Reuse the same strict typed proofs as single-criterion decisions. No
+/// observation is silently discarded or assigned by lexical relevance. Each
+/// dimension must have a unique, independently grounded proof, and every
+/// eligible observation must belong to precisely one dimension.
+fn exact_typed_multi_criteria_score(
+    qid: &str,
+    ranked: &[(&PreparedEvidence, f64)],
+    mc: &MultiCriteriaRubric,
+    reference_time: Option<&str>,
+    expected_subject: Option<&str>,
+    inverse_intent: bool,
+) -> Option<DecisionAnswer> {
+    #[cfg(feature = "research-decision-stage-profile")]
+    let _stage = crate::decision_stage_profile::span("typed_dimensions");
+    use crate::noul_evidence::{
+        atomic_binary_state_options, atomic_numeric_interval_options, atomic_possession_identity,
+        numbered_property_identity, possession_options,
+    };
+    use crate::quantity::SymbolicOptionProof;
+    if !(2..=3).contains(&mc.criteria.len()) {
+        return None;
+    }
+    let levels: Vec<Vec<&str>> = mc
+        .criteria
+        .iter()
+        .map(|criterion| {
+            criterion
+                .rubric
+                .levels
+                .iter()
+                .map(|level| level.description.as_str())
+                .collect()
+        })
+        .collect();
+    if levels.iter().any(|level| !(2..=10).contains(&level.len())) {
+        return None;
+    }
+    type Proof = fn(&[&str], &[&str]) -> SymbolicOptionProof;
+    struct Dimension {
+        family: u8,
+        solve: Proof,
+        identity: Option<(String, String)>,
+    }
+    let dimensions: Vec<Dimension> = levels
+        .iter()
+        .map(|level| {
+            let (family, solve, identity) = if let Some(identity) =
+                atomic_possession_identity(level)
+            {
+                (0, possession_options as Proof, Some(identity))
+            } else if atomic_binary_state_options(&[], level) != SymbolicOptionProof::NotApplicable
+            {
+                (
+                    1,
+                    atomic_binary_state_options as Proof,
+                    numbered_property_identity(level[0]),
+                )
+            } else if atomic_numeric_interval_options(&[], level)
+                != SymbolicOptionProof::NotApplicable
+            {
+                (
+                    2,
+                    atomic_numeric_interval_options as Proof,
+                    numbered_property_identity(level[0]),
+                )
+            } else {
+                return None;
+            };
+            Some(Dimension {
+                family,
+                solve,
+                identity,
+            })
+        })
+        .collect::<Option<Vec<_>>>()?;
+    let mut families = BTreeSet::new();
+    let distinct_families = dimensions
+        .iter()
+        .all(|dimension| families.insert(dimension.family));
+    let relational = dimensions
+        .iter()
+        .any(|dimension| dimension.family != 0 && dimension.identity.is_some());
+    let fully_identified = dimensions
+        .iter()
+        .all(|dimension| dimension.identity.is_some());
+    // Repeated grammar families are safe only when each dimension has a
+    // distinct explicit property of the same numbered entity. Reject possible
+    // variants sharing a head noun rather than treating them as independent.
+    let scope_valid = if relational || (!distinct_families && fully_identified) {
+        let mut entity = None;
+        let mut heads: Vec<&str> = Vec::new();
+        fully_identified
+            && dimensions.iter().all(|dimension| {
+                let (name, property) = dimension.identity.as_ref().expect("identified dimension");
+                let head = property.split_whitespace().last().unwrap_or("");
+                if head.is_empty()
+                    || entity.is_some_and(|prior: &str| prior != name)
+                    || heads.iter().any(|prior| {
+                        prior.trim_end_matches('s') == head.trim_end_matches('s')
+                            || prior.strip_suffix("es") == Some(head)
+                            || head.strip_suffix("es") == Some(*prior)
+                    })
+                {
+                    return false;
+                }
+                entity = Some(name.as_str());
+                heads.push(head);
+                true
+            })
+            && expected_subject.is_none_or(|expected| {
+                let expected = expected.trim();
+                let expected = expected.strip_prefix("The ").unwrap_or(expected);
+                entity.is_some_and(|name| name == expected.to_lowercase())
+            })
+    } else {
+        distinct_families
+    };
+    if inverse_intent || ((relational || fully_identified) && !scope_valid) {
+        return Some(typed_multi_criteria_unresolved(qid, ranked));
+    }
+    // A structured document may independently establish several dimensions.
+    // Bind each dimension to its own exact property statements rather than
+    // forcing an entire source record into exactly one rubric bucket.
+    if fully_identified
+        && scope_valid
+        && (1..=8).contains(&ranked.len())
+        && ranked.iter().any(|(record, _)| {
+            levels.iter().any(|lv| {
+                crate::noul_evidence::document_property_statements(&record.clean_excerpt, lv[0])
+                    .is_some()
+            })
+        })
+    {
+        let items: Vec<_> = ranked.iter().map(|(r, _)| &r.item).collect();
+        let valid_scope = if let [record] = items.as_slice() {
+            record
+                .subject_id
+                .as_ref()
+                .is_some_and(|id| !id.trim().is_empty())
+                && matches!(
+                    common_temporal_scope(&items, reference_time),
+                    Some(JointTemporalScope::ExplicitValidity { .. })
+                )
+        } else {
+            strict_option_joint_scope(&items, reference_time)
+        };
+        if !valid_scope {
+            return Some(typed_multi_criteria_unresolved(qid, ranked));
+        }
+        for level in &levels {
+            if let Some((record, relevance)) = ranked.iter().find(|(r, _)| {
+                crate::noul_evidence::document_property_conflict(&r.clean_excerpt, level[0])
+            }) {
+                let mut out = typed_multi_criteria_unresolved(qid, ranked);
+                out.status = DecisionResolutionStatus::ConflictingEvidence;
+                let mut citation = make_citation(record, *relevance, CitationPolarity::Contextual);
+                citation.matched_excerpt = record.clean_excerpt.clone();
+                out.citations = vec![citation];
+                out.reasoning =
+                    "Incompatible observations of the same rubric property in a complete document"
+                        .into();
+                out.decision_strategy = "symbolic_document_dimension_conflict".into();
+                return Some(out);
+            }
+        }
+        let resolve = || -> Option<DecisionAnswer> {
+            let mut assigned = vec![Vec::new(); levels.len()];
+            for &(record, relevance) in ranked {
+                let mut matched = 0;
+                let mut document = false;
+                for (i, (dimension, level)) in dimensions.iter().zip(&levels).enumerate() {
+                    let projected = crate::noul_evidence::document_property_statements(
+                        &record.clean_excerpt,
+                        level[0],
+                    );
+                    document |= projected.is_some();
+                    let texts = projected.unwrap_or_else(|| vec![record.clean_excerpt.as_str()]);
+                    if texts.is_empty() {
+                        continue;
+                    }
+                    match (dimension.solve)(&texts, level) {
+                        SymbolicOptionProof::Unique(index) => {
+                            assigned[i].push((index, record, relevance, texts));
+                            matched += 1;
+                        }
+                        _ if document
+                            && crate::noul_evidence::document_property_statements(
+                                &record.clean_excerpt,
+                                level[0],
+                            )
+                            .is_some() =>
+                        {
+                            return None
+                        }
+                        _ => {}
+                    }
+                }
+                if matched == 0 || (matched > 1 && !document) {
+                    return None;
+                }
+            }
+            let mut proven = Vec::new();
+            for ((records, dimension), level) in assigned.iter().zip(&dimensions).zip(&levels) {
+                let &(index, record, relevance, _) = records.first()?;
+                let statements: Vec<_> = records
+                    .iter()
+                    .flat_map(|(_, _, _, texts)| texts.iter().copied())
+                    .collect();
+                if records.iter().any(|(other, _, _, _)| *other != index)
+                    || (dimension.solve)(&statements, level) != SymbolicOptionProof::Unique(index)
+                {
+                    return None;
+                }
+                proven.push(Some((index, record, relevance)));
+            }
+            exact_multi_criteria_answer(qid, mc, proven, "symbolic_document_multi_criteria_score")
+        };
+        return resolve().or_else(|| Some(typed_multi_criteria_unresolved(qid, ranked)));
+    }
+    let resolve =
+        || {
+            if !scope_valid || !(2..=8).contains(&ranked.len()) {
+                return None;
+            }
+            let items: Vec<_> = ranked.iter().map(|(record, _)| &record.item).collect();
+            if !strict_option_joint_scope(&items, reference_time) {
+                return None;
+            }
+            let mut assigned = vec![Vec::new(); levels.len()];
+            for &(record, relevance) in ranked {
+                let mut matches = dimensions.iter().zip(&levels).enumerate().filter_map(
+                    |(i, (dimension, level))| match (dimension.solve)(
+                        &[record.clean_excerpt.as_str()],
+                        level,
+                    ) {
+                        SymbolicOptionProof::Unique(index) => Some((i, index)),
+                        _ => None,
+                    },
+                );
+                let (dimension, index) = matches.next()?;
+                if matches.next().is_some() {
+                    return None;
+                }
+                assigned[dimension].push((index, record, relevance));
+            }
+            let mut proven = Vec::with_capacity(levels.len());
+            for ((records, dimension), level) in assigned.iter().zip(&dimensions).zip(&levels) {
+                let &(index, record, relevance) = records.first()?;
+                let texts: Vec<_> = records
+                    .iter()
+                    .map(|(_, record, _)| record.clean_excerpt.as_str())
+                    .collect();
+                if records.iter().any(|(other, _, _)| *other != index)
+                    || (dimension.solve)(&texts, level) != SymbolicOptionProof::Unique(index)
+                {
+                    return None;
+                }
+                proven.push(Some((index, record, relevance)));
+            }
+            exact_multi_criteria_answer(qid, mc, proven, "symbolic_typed_multi_criteria_score")
+        };
+    resolve().or_else(|| {
+        // The exact route is appropriate for a complete critical inventory;
+        // do not fill an unproved dimension with an arbitrary numeric prior.
+        if !(mc.criteria.iter().all(|c| c.critical)
+            || ((relational || fully_identified) && mc.criteria.iter().any(|c| c.critical)))
+        {
+            return None;
+        }
+        Some(typed_multi_criteria_unresolved(qid, ranked))
+    })
+}
+
+fn typed_multi_criteria_unresolved(
+    qid: &str,
+    ranked: &[(&PreparedEvidence, f64)],
+) -> DecisionAnswer {
+    let reason = "typed dimensions lack a unique scoped proof".to_string();
+    DecisionAnswer {
+        question_id: qid.to_string(),
+        question_type: "score".to_string(),
+        status: DecisionResolutionStatus::Abstained,
+        answer: Value::Null,
+        state: None,
+        probabilities: BTreeMap::new(),
+        confidence: 0.0,
+        calibrated_probability: None,
+        calibration_status: "uncalibrated".to_string(),
+        score_details: None,
+        citations: score_citations(&ranked[..ranked.len().min(8)], &[]),
+        contradicting_citations: Vec::new(),
+        joint_proof: None,
+        joint_conflict: None,
+        option_proof: None,
+        reasoning: reason.clone(),
+        decision_strategy: "symbolic_typed_multi_criteria_unresolved".to_string(),
+        refusal_reason: Some(reason),
+        order_invariant: None,
+        id_invariant: None,
+        action_authorized: false,
+    }
+}
+
+fn exact_multi_criteria_answer(
+    qid: &str,
+    mc: &MultiCriteriaRubric,
+    proven: Vec<Option<(usize, &PreparedEvidence, f64)>>,
+    strategy: &str,
+) -> Option<DecisionAnswer> {
+    #[cfg(feature = "research-decision-stage-profile")]
+    let _stage = crate::decision_stage_profile::span("aggregation");
     let total_weight: f64 = mc.criteria.iter().map(|c| c.weight).sum();
     let mut normalized = 0.0;
     let mut citations = Vec::with_capacity(mc.criteria.len());
@@ -4568,6 +6327,7 @@ fn exact_binary_multi_criteria_score(
     }
     // Keep citation order independent of criterion presentation order.
     citations.sort_by(|a, b| a.evidence_id.cmp(&b.evidence_id));
+    citations.dedup_by(|a, b| a.evidence_id == b.evidence_id);
     let score = rounded_scale_score(
         (mc.min + normalized.clamp(0.0, 1.0) * (mc.max - mc.min)).clamp(mc.min, mc.max),
         mc.min,
@@ -4598,13 +6358,164 @@ fn exact_binary_multi_criteria_score(
         contradicting_citations: Vec::new(),
         joint_proof: None,
         joint_conflict: None,
-        reasoning: "exact disjoint binary rubric dimensions".to_string(),
-        decision_strategy: "symbolic_binary_multi_criteria_score".to_string(),
+        option_proof: None,
+        reasoning: if strategy == "symbolic_binary_multi_criteria_score" {
+            "exact disjoint binary rubric dimensions"
+        } else {
+            "exact disjoint typed rubric dimensions"
+        }
+        .to_string(),
+        decision_strategy: strategy.to_string(),
         refusal_reason: None,
         order_invariant: None,
         id_invariant: None,
         action_authorized: false,
     })
+}
+
+struct CriterionEvidenceSelection<'a> {
+    records: Vec<(&'a PreparedEvidence, f64)>,
+    query: String,
+    budget_exhausted: bool,
+}
+
+struct CriterionEvidenceContext<'a> {
+    qspec: &'a DecisionQuestionSpec,
+    req: &'a DecisionsRequest,
+    shared: &'a SharedBatchContext,
+    global_ranked: &'a [(&'a PreparedEvidence, f64)],
+    model: Option<&'a SemanticCompilerModel>,
+    epoch: &'a crate::cache_policy::DecisionCacheEpoch,
+    profile: DecisionExecutionProfile,
+}
+
+/// Retrieve evidence independently for one rubric dimension. The criterion's
+/// own level descriptions drive lexical retrieval and the semantic Score head;
+/// a record selected for a different dimension is not automatically reused.
+fn select_criterion_evidence<'a>(
+    criterion: &CriterionSpec,
+    context: &CriterionEvidenceContext<'a>,
+) -> CriterionEvidenceSelection<'a> {
+    #[cfg(feature = "research-decision-stage-profile")]
+    let _stage = crate::decision_stage_profile::span("criterion_retrieval");
+    const MAX_GLOBAL_CANDIDATES: usize = 12;
+    const MAX_CRITERION_CANDIDATES: usize = 12;
+    const MAX_SELECTED_RECORDS: usize = 8;
+
+    let mut scoped_question = context.qspec.clone();
+    scoped_question.criteria = serde_json::to_value(&criterion.rubric).ok();
+    let criterion_ranked = rank_evidence_for_question(
+        &scoped_question,
+        context.req,
+        &context.shared.active,
+        context.shared.active.len(),
+    );
+    let mut candidates: BTreeMap<String, (&PreparedEvidence, f64, f64)> = BTreeMap::new();
+    for (record, relevance) in context.global_ranked.iter().take(MAX_GLOBAL_CANDIDATES) {
+        candidates.insert(record.item.id.clone(), (*record, *relevance, 0.0));
+    }
+    for (record, relevance) in criterion_ranked.iter().take(MAX_CRITERION_CANDIDATES) {
+        candidates
+            .entry(record.item.id.clone())
+            .and_modify(|entry| entry.2 = entry.2.max(*relevance))
+            .or_insert((*record, 0.0, *relevance));
+    }
+
+    let semantic_spec = context.model.and_then(|m| m.spec.v95.as_ref());
+    let mut scored = Vec::with_capacity(candidates.len());
+    for (_, (record, global_relevance, criterion_relevance)) in candidates {
+        let structural_strength = criterion
+            .rubric
+            .levels
+            .iter()
+            .map(|level| {
+                let (polarity, coverage) =
+                    attribute_criterion_record(&record.clean_excerpt, &level.description);
+                if polarity == CitationPolarity::Contextual {
+                    0.0
+                } else {
+                    coverage
+                }
+            })
+            .fold(0.0_f64, f64::max);
+        let semantic_strength = if context.profile != DecisionExecutionProfile::Fast {
+            context
+                .model
+                .filter(|m| m.spec.v95.is_some())
+                .map(|m| {
+                    evaluate_score_v95_scoped(
+                        m,
+                        Some(context.epoch),
+                        &record.clean_excerpt,
+                        &criterion.rubric,
+                    )
+                    .evidence_strength
+                })
+                .unwrap_or(0.0)
+        } else {
+            0.0
+        };
+        let relevance = if context.profile == DecisionExecutionProfile::Fast {
+            structural_strength * 0.6 + criterion_relevance * 0.3 + global_relevance * 0.1
+        } else {
+            semantic_strength
+                + structural_strength * 0.5
+                + criterion_relevance * 0.08
+                + global_relevance * 0.04
+        };
+        if relevance > 0.0 {
+            scored.push((record, relevance, structural_strength));
+        }
+    }
+    scored.sort_by(|a, b| {
+        b.1.total_cmp(&a.1)
+            .then_with(|| a.0.item.id.cmp(&b.0.item.id))
+    });
+
+    let token_budget = semantic_spec
+        .map(|spec| spec.max_seq_len.saturating_sub(2))
+        .unwrap_or(usize::MAX);
+    let mut remaining = token_budget;
+    let mut selected = Vec::with_capacity(MAX_SELECTED_RECORDS);
+    let mut budget_exhausted = false;
+    for (record, relevance, structural_strength) in
+        scored.into_iter().take(MAX_SELECTED_RECORDS * 3)
+    {
+        if selected.len() == MAX_SELECTED_RECORDS {
+            if structural_strength >= 1.0 {
+                budget_exhausted = true;
+            }
+            continue;
+        }
+        let tokens = semantic_spec
+            .map(|spec| spec.tokenize_raw_pieces(&record.clean_excerpt).len())
+            .unwrap_or_else(|| record.clean_excerpt.split_whitespace().count());
+        if tokens > remaining {
+            if structural_strength >= 1.0 {
+                budget_exhausted = true;
+            }
+            continue;
+        }
+        remaining = remaining.saturating_sub(tokens);
+        selected.push((record, relevance));
+    }
+    if budget_exhausted {
+        return CriterionEvidenceSelection {
+            records: selected,
+            query: String::new(),
+            budget_exhausted: true,
+        };
+    }
+    let query = selected
+        .iter()
+        .map(|(record, _)| record.clean_excerpt.as_str())
+        .collect::<Vec<_>>()
+        .join("\n\n");
+    CriterionEvidenceSelection {
+        records: selected,
+        query,
+        budget_exhausted: false,
+    }
 }
 
 fn evaluate_score_question(
@@ -4636,6 +6547,7 @@ fn evaluate_score_question(
             contradicting_citations: Vec::new(),
             joint_proof: None,
             joint_conflict: None,
+            option_proof: None,
             reasoning: reason.clone(),
             decision_strategy: "evidence_gate".to_string(),
             refusal_reason: Some(reason),
@@ -4668,18 +6580,85 @@ fn evaluate_score_question(
         ) {
             return Ok(conflict);
         }
-        if let Some(proof) = exact_binary_multi_criteria_score(qid, &ranked, &mc) {
+        if let Some(proof) =
+            exact_binary_multi_criteria_score(qid, &ranked, &mc, req.reference_time.as_deref())
+        {
             return Ok(proof);
         }
-        let out = score_multi_criteria(&combined_text, &mc, |q_txt, rub| {
-            if profile != DecisionExecutionProfile::Fast {
-                if let Some(m) = ctx.semantic_model {
-                    if m.spec.v95.is_some() {
-                        return evaluate_score_v95_scoped(m, Some(&eval_epoch), q_txt, rub);
-                    }
+        if let Some(proof) = exact_typed_multi_criteria_score(
+            qid,
+            &ranked,
+            &mc,
+            req.reference_time.as_deref(),
+            req.subject.as_ref().and_then(|s| s.name.as_deref()),
+            inverse_option_intent(qspec, req),
+        ) {
+            return Ok(proof);
+        }
+        let selection_context = CriterionEvidenceContext {
+            qspec,
+            req,
+            shared,
+            global_ranked: &ranked,
+            model: ctx.semantic_model,
+            epoch: &eval_epoch,
+            profile,
+        };
+        let selections: BTreeMap<_, _> = mc
+            .criteria
+            .iter()
+            .map(|criterion| {
+                (
+                    criterion.criterion_id.clone(),
+                    select_criterion_evidence(criterion, &selection_context),
+                )
+            })
+            .collect();
+        let selected_ids: BTreeSet<_> = selections
+            .values()
+            .flat_map(|selection| {
+                selection
+                    .records
+                    .iter()
+                    .map(|(record, _)| record.item.id.as_str())
+            })
+            .collect();
+        let selected_ranked: Vec<_> = ranked
+            .iter()
+            .filter(|(record, _)| selected_ids.contains(record.item.id.as_str()))
+            .copied()
+            .collect();
+        let out = score_multi_criteria_by_criterion(&mc, |criterion| {
+            let selection = selections.get(&criterion.criterion_id);
+            let query = selection
+                .filter(|selection| !selection.budget_exhausted)
+                .map(|selection| selection.query.as_str())
+                .unwrap_or_default();
+            let mut outcome = if profile != DecisionExecutionProfile::Fast {
+                if let Some(model) = ctx.semantic_model.filter(|m| m.spec.v95.is_some()) {
+                    evaluate_score_v95_scoped(model, Some(&eval_epoch), query, &criterion.rubric)
+                } else {
+                    score_lexical_rubric(query, &criterion.rubric)
                 }
+            } else {
+                score_lexical_rubric(query, &criterion.rubric)
+            };
+            if selection.is_some_and(|selection| selection.budget_exhausted) {
+                outcome.abstained = true;
+                outcome.confidence = 0.0;
+                outcome.evidence_strength = 0.0;
+                outcome.predictive_uncertainty = 1.0;
+                outcome.interval_80 = (criterion.rubric.min, criterion.rubric.max);
+                outcome.probabilities.clear();
+                outcome.score_distribution.clear();
+                outcome.supporting_evidence.clear();
+                outcome.contradicting_evidence.clear();
+                outcome.applicable_rubric_id = None;
+                outcome.uncertainty_reason = Some("criterion_evidence_budget_exhausted".into());
+                outcome.reason =
+                    "criterion-specific evidence exceeded the bounded token budget".into();
             }
-            score_lexical_rubric(q_txt, rub)
+            outcome
         });
         let mc_probs = BTreeMap::new();
         let (cal_prob, cal_status) = if mc.criteria.iter().any(|c| c.rubric.has_custom_anchors()) {
@@ -4696,7 +6675,7 @@ fn evaluate_score_question(
                 "multi_criteria_score",
             )
         };
-        let dimensions: Vec<&str> = out
+        let dimensions: Vec<(&str, &str)> = out
             .criteria_breakdown
             .iter()
             .filter_map(|result| {
@@ -4711,10 +6690,31 @@ fn evaluate_score_question(
                     .rubric
                     .levels
                     .get(result.outcome.level)
-                    .map(|lv| lv.description.as_str())
+                    .map(|lv| (result.criterion_id.as_str(), lv.description.as_str()))
             })
             .collect();
-        let citations = score_citations(&top_ev, if out.abstained { &[] } else { &dimensions });
+        // A record may justify only the dimensions that actually consumed it.
+        // Do not manufacture attribution by comparing the union of retrieved
+        // records to a claim belonging to a different criterion.
+        let mut claims_by_record: BTreeMap<&str, Vec<&str>> = BTreeMap::new();
+        if !out.abstained {
+            for (criterion_id, claim) in dimensions {
+                if let Some(selection) = selections.get(criterion_id) {
+                    for (record, _) in &selection.records {
+                        claims_by_record
+                            .entry(record.item.id.as_str())
+                            .or_default()
+                            .push(claim);
+                    }
+                }
+            }
+        }
+        let citations = score_citations_scoped(&selected_ranked, |record| {
+            claims_by_record
+                .get(record.item.id.as_str())
+                .map(Vec::as_slice)
+                .unwrap_or(&[])
+        });
         let status = if out.abstained {
             DecisionResolutionStatus::Abstained
         } else {
@@ -4751,6 +6751,7 @@ fn evaluate_score_question(
             contradicting_citations: Vec::new(),
             joint_proof: None,
             joint_conflict: None,
+            option_proof: None,
             reasoning: out
                 .uncertainty_reason
                 .clone()
@@ -4758,9 +6759,9 @@ fn evaluate_score_question(
             decision_strategy: if profile != DecisionExecutionProfile::Fast
                 && ctx.semantic_model.is_some_and(|m| m.spec.v95.is_some())
             {
-                "semantic_v95_multi_criteria".to_string()
+                "semantic_v95_multi_criteria_per_criterion".to_string()
             } else {
-                "lexical_multi_criteria".to_string()
+                "lexical_multi_criteria_per_criterion".to_string()
             },
             refusal_reason: out.uncertainty_reason,
             order_invariant: None,
@@ -4777,6 +6778,30 @@ fn evaluate_score_question(
         "lexical_score"
     };
     let rubric: Rubric = parse_rubric(crit)?;
+    let levels: Vec<_> = rubric
+        .levels
+        .iter()
+        .map(|lv| lv.description.as_str())
+        .collect();
+    // A verified mixed-world conflict belongs to the option inventory,
+    // not to whichever ordinal anchor happens to be visited first. Keep
+    // legacy criterion-relative conflict semantics for other families.
+    if levels
+        .iter()
+        .any(|level| crate::noul_evidence::event_formula_claim(level))
+    {
+        if let Some((indices, strategy)) =
+            explicit_option_conflict_indices(&levels, shared, req, qspec)
+                .filter(|(_, strategy)| *strategy == "symbolic_mixed_formula_conflict")
+        {
+            let mut conflict =
+                explicit_option_conflict_answer(qid, &ranked, shared, &indices, strategy);
+            conflict.question_type = "score".into();
+            conflict.order_invariant = None;
+            conflict.id_invariant = None;
+            return Ok(conflict);
+        }
+    }
     if let Some(conflict) = score_conflict_scope_answer(
         qid,
         &ranked,
@@ -4788,11 +6813,15 @@ fn evaluate_score_question(
     ) {
         return Ok(conflict);
     }
-    let levels: Vec<_> = rubric
-        .levels
-        .iter()
-        .map(|lv| lv.description.as_str())
-        .collect();
+    if let Some((indices, strategy)) = explicit_option_conflict_indices(&levels, shared, req, qspec)
+    {
+        let mut conflict =
+            explicit_option_conflict_answer(qid, &ranked, shared, &indices, strategy);
+        conflict.question_type = "score".into();
+        conflict.order_invariant = None;
+        conflict.id_invariant = None;
+        return Ok(conflict);
+    }
     let records: Vec<_> = ranked
         .iter()
         .map(|(record, _)| record.clean_excerpt.as_str())
@@ -4827,6 +6856,7 @@ fn evaluate_score_question(
                     contradicting_citations: Vec::new(),
                     joint_proof: None,
                     joint_conflict: None,
+                    option_proof: None,
                     reasoning: reason.to_string(),
                     decision_strategy: if strategy == "symbolic_measurement" {
                         format!("{strategy}_score")
@@ -4926,6 +6956,7 @@ fn evaluate_score_question(
         contradicting_citations: Vec::new(),
         joint_proof: None,
         joint_conflict: None,
+        option_proof: None,
         reasoning: format!("{} (score={:.3})", out.reason, out.score),
         decision_strategy: score_strategy.to_string(),
         refusal_reason: out.uncertainty_reason,
@@ -6871,6 +8902,55 @@ mod tests {
     }
 
     #[test]
+    fn noul_recovers_verified_relation_beyond_contextual_window() {
+        let claim = "The pressure gauge is calibrated";
+        let ctx = DecisionsEvalContext::default();
+        for (observation, expected) in [
+            (claim, true),
+            ("The pressure gauge is not calibrated", false),
+        ] {
+            let mut evidence: Vec<_> = (0..10)
+                .map(|i| {
+                    mk_ev(
+                        &format!("a{i}"),
+                        &format!(
+                            "The pressure gauge might be calibrated. Administrative note {i}."
+                        ),
+                        TrustTier::VerifiedInternal,
+                    )
+                })
+                .collect();
+            evidence.push(mk_ev("z", observation, TrustTier::Unverified));
+            let mut req: DecisionsRequest = serde_json::from_value(json!({
+                "profile":"fast", "reference_time":"2026-12-02T00:00:00Z", "subject":{"id":"acct_42"},
+                "evidence":evidence, "questions":{"q":{"type":"noul","proposition":claim}}
+            })).unwrap();
+            let shared = prepare_shared_context(&req, DecisionExecutionProfile::Fast, &ctx);
+            let ranked = rank_evidence_for_question(&req.questions["q"], &req, &shared.active, 10);
+            assert_eq!(ranked.len(), 10);
+            assert!(ranked
+                .iter()
+                .all(|(p, _)| p.item.id != "z" && !record_is_decisive(&p.clean_excerpt, claim)));
+            for _ in 0..2 {
+                let answer = &evaluate_decisions(&req, &ctx).unwrap().answers["q"];
+                assert_eq!(answer.answer, Value::Bool(expected), "{answer:?}");
+                assert!(!answer.action_authorized);
+                assert!(answer
+                    .citations
+                    .iter()
+                    .chain(&answer.contradicting_citations)
+                    .any(|c| c.evidence_id == "z"));
+                req.evidence.reverse();
+            }
+            let record = req.evidence.iter_mut().find(|e| e.id == "z").unwrap();
+            record.subject_id = Some("foreign".into());
+            let answer = &evaluate_decisions(&req, &ctx).unwrap().answers["q"];
+            assert!(answer.answer.is_null());
+            assert!(!answer.action_authorized);
+        }
+    }
+
+    #[test]
     fn noul_conflict_scope_exhaustion_preserves_unknown() {
         let claim = "The pressure gauge is calibrated";
         let evidence: Vec<_> = (0..139)
@@ -7258,6 +9338,339 @@ mod tests {
             valid_from: Some("2026-01-01T00:00:00Z".to_string()),
             valid_until: Some("2026-12-31T23:59:59Z".to_string()),
             supersedes: None,
+        }
+    }
+
+    #[test]
+    fn joint_alternative_proof_binds_partial_premises_to_selected_anchor() {
+        let subject = "Crate 7381";
+        let options = [
+            "Crate 7381 has a latch and a label",
+            "Crate 7381 has a latch and no label",
+            "Crate 7381 has no latch",
+        ];
+        let records = vec![
+            mk_ev("a", "Crate 7381 has a latch", TrustTier::VerifiedInternal),
+            mk_ev("b", "Crate 7381 has no label", TrustTier::VerifiedInternal),
+        ];
+        let req: DecisionsRequest = serde_json::from_value(json!({
+            "profile":"fast","reference_time":"2026-12-02T00:00:00Z", "subject":{"id":"acct_42","name":subject}, "evidence":records,
+            "questions":{"c":{"type":"choice","criteria":{"a":options[0],"b":options[1],"c":options[2]}},"s":{"type":"score","criteria":{"min":0,"max":10,"levels":[{"description":options[0],"value":0},{"description":options[1],"value":4},{"description":options[2],"value":10}]}}}
+        })).unwrap();
+        let response = evaluate_decisions(&req, &DecisionsEvalContext::default()).unwrap();
+        let ids: BTreeSet<_> = req.evidence.iter().map(|e| e.id.clone()).collect();
+        let digests: HashMap<_, _> = req
+            .evidence
+            .iter()
+            .map(|e| (e.id.clone(), sha256_hex(e.excerpt.as_bytes())))
+            .collect();
+        let excerpts: HashMap<_, _> = req
+            .evidence
+            .iter()
+            .map(|e| (e.id.clone(), e.excerpt.clone()))
+            .collect();
+        for (id, expected) in [("c", json!("b")), ("s", json!(4.0))] {
+            let mut answer = response.answers[id].clone();
+            assert_eq!(answer.answer, expected, "{answer:?}");
+            let proof = answer.option_proof.as_ref().expect("required joint proof");
+            assert_eq!(proof.selected_description, options[1]);
+            assert_eq!(proof.premises.len(), 2);
+            assert!(proof.consistency_context.is_empty());
+            assert!(proof
+                .premises
+                .iter()
+                .all(|c| c.polarity == CitationPolarity::Contextual));
+            answer.enforce_option_proof_provenance(&req, &ids, &digests, &excerpts);
+            assert_eq!(answer.answer, expected);
+            for mutation in 0..3 {
+                let mut forged = answer.clone();
+                let p = forged.option_proof.as_mut().unwrap();
+                match mutation {
+                    0 => {
+                        p.premises.pop();
+                    }
+                    1 => p.selected_description = options[0].into(),
+                    _ => p.premises[0].matched_excerpt = "forged".into(),
+                };
+                forged.enforce_option_proof_provenance(&req, &ids, &digests, &excerpts);
+                assert!(
+                    forged.answer.is_null()
+                        && forged.option_proof.is_none()
+                        && !forged.action_authorized
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn joint_event_noul_replays_conclusion_and_sources() {
+        let prop =
+            "The caretaker cleaned the cabinet 783 and The installer installed the cabinet 783";
+        let records = vec![
+            mk_ev(
+                "a",
+                "The cabinet 783 was cleaned by the caretaker.",
+                TrustTier::VerifiedInternal,
+            ),
+            mk_ev(
+                "b",
+                "The cabinet 783 was installed by the installer.",
+                TrustTier::VerifiedInternal,
+            ),
+        ];
+        let req: DecisionsRequest = serde_json::from_value(json!({
+            "profile":"fast","reference_time":"2026-12-02T00:00:00Z",
+            "subject":{"id":"acct_42","name":"Cabinet 783"},"evidence":records,
+            "questions":{"q":{"type":"noul","proposition":prop}}
+        }))
+        .unwrap();
+        let response = evaluate_decisions(&req, &DecisionsEvalContext::default()).unwrap();
+        let mut answer = response.answers["q"].clone();
+        assert_eq!(answer.answer, json!(true), "{answer:?}");
+        let proof = answer.option_proof.as_ref().expect("joint event proof");
+        assert_eq!(proof.premises.len(), 2);
+        assert!(proof
+            .premises
+            .iter()
+            .all(|c| c.polarity == CitationPolarity::Contextual));
+        let ids = req.evidence.iter().map(|e| e.id.clone()).collect();
+        let digests = req
+            .evidence
+            .iter()
+            .map(|e| (e.id.clone(), sha256_hex(e.excerpt.as_bytes())))
+            .collect();
+        let excerpts = req
+            .evidence
+            .iter()
+            .map(|e| (e.id.clone(), e.excerpt.clone()))
+            .collect();
+        answer.enforce_option_proof_provenance(&req, &ids, &digests, &excerpts);
+        assert_eq!(answer.answer, json!(true));
+        for mutation in 0..3 {
+            let mut forged = answer.clone();
+            match mutation {
+                0 => forged.answer = json!(false),
+                1 => {
+                    forged.option_proof.as_mut().unwrap().premises[0].matched_excerpt =
+                        "forged".into()
+                }
+                _ => forged.state = Some("FALSE".into()),
+            }
+            forged.enforce_option_proof_provenance(&req, &ids, &digests, &excerpts);
+            assert!(forged.answer.is_null());
+            assert_eq!(forged.state.as_deref(), Some("UNKNOWN"));
+            assert!(forged.option_proof.is_none() && !forged.action_authorized);
+        }
+    }
+
+    #[test]
+    fn comparison_certificate_rejects_missing_or_changed_operands() {
+        let prop = "The input mass of Câmara 412 is greater than the output mass of Câmara 412";
+        let records = vec![
+            mk_ev(
+                "a",
+                "The input mass of Câmara 412 is at least 2 kg.",
+                TrustTier::VerifiedInternal,
+            ),
+            mk_ev(
+                "b",
+                "The output mass of Câmara 412 is below 2000 grams.",
+                TrustTier::VerifiedInternal,
+            ),
+        ];
+        let req: DecisionsRequest = serde_json::from_value(json!({"profile":"fast","reference_time":"2026-12-02T00:00:00Z","subject":{"id":"acct_42","name":"Câmara 412"},"evidence":records,"questions":{"q":{"type":"noul","proposition":prop}}})).unwrap();
+        let mut answer = evaluate_decisions(&req, &DecisionsEvalContext::default())
+            .unwrap()
+            .answers["q"]
+            .clone();
+        assert_eq!(answer.answer, json!(true), "{answer:?}");
+        let cert = answer
+            .option_proof
+            .as_ref()
+            .unwrap()
+            .comparison_certificate
+            .as_ref()
+            .unwrap();
+        assert_eq!(cert["possible_orders"], json!(["greater"]));
+        for b in cert["bindings"].as_array().unwrap() {
+            let e = req
+                .evidence
+                .iter()
+                .find(|e| b["evidence_id"] == e.id)
+                .unwrap();
+            let lo = b["utf8_range"][0].as_u64().unwrap() as usize;
+            let hi = b["utf8_range"][1].as_u64().unwrap() as usize;
+            assert_eq!(e.excerpt.get(lo..hi).unwrap(), e.excerpt.trim());
+            assert_eq!(b["sha256"], sha256_hex(e.excerpt.as_bytes()));
+        }
+        let ids = req.evidence.iter().map(|e| e.id.clone()).collect();
+        let digests = req
+            .evidence
+            .iter()
+            .map(|e| (e.id.clone(), sha256_hex(e.excerpt.as_bytes())))
+            .collect();
+        let excerpts = req
+            .evidence
+            .iter()
+            .map(|e| (e.id.clone(), e.excerpt.clone()))
+            .collect();
+        answer.enforce_option_proof_provenance(&req, &ids, &digests, &excerpts);
+        assert_eq!(answer.answer, json!(true));
+        for mutation in 0..4 {
+            let mut forged = answer.clone();
+            match mutation {
+                0 => forged.option_proof = None,
+                1 => forged.option_proof.as_mut().unwrap().comparison_certificate = None,
+                2 => {
+                    forged
+                        .option_proof
+                        .as_mut()
+                        .unwrap()
+                        .comparison_certificate
+                        .as_mut()
+                        .unwrap()["bindings"][0]["utf8_range"] = json!([1, 2])
+                }
+                _ => {
+                    forged
+                        .option_proof
+                        .as_mut()
+                        .unwrap()
+                        .comparison_certificate
+                        .as_mut()
+                        .unwrap()["bindings"][0]["operand"] = json!("right")
+                }
+            }
+            forged.enforce_option_proof_provenance(&req, &ids, &digests, &excerpts);
+            assert!(
+                forged.answer.is_null() && !forged.action_authorized,
+                "{forged:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn compound_possession_conflict_is_explicit_and_requires_same_time_scope() {
+        let mut runner = mk_ev(
+            "runner",
+            "Sled 391 has a runner",
+            TrustTier::VerifiedInternal,
+        );
+        runner.subject_id = Some("sled_391".into());
+        let mut no_runner = mk_ev(
+            "no_runner",
+            "Sled 391 has no runner",
+            TrustTier::VerifiedInternal,
+        );
+        no_runner.subject_id = Some("sled_391".into());
+        let request = |evidence| {
+            serde_json::from_value::<DecisionsRequest>(json!({
+                "profile":"balanced",
+                "reference_time":"2026-12-02T00:00:00Z",
+                "subject":{"id":"sled_391","type":"sled","name":"Sled 391"},
+                "evidence":evidence,
+                "questions":{"q":{"type":"choice","criteria":[
+                    {"id":"a","description":"Sled 391 has a runner and a strap"},
+                    {"id":"b","description":"Sled 391 has a runner and no strap"},
+                    {"id":"c","description":"Sled 391 has no runner"}
+                ]}}
+            }))
+            .unwrap()
+        };
+        let req = request(vec![runner.clone(), no_runner.clone()]);
+        let answer = evaluate_decisions(&req, &DecisionsEvalContext::default())
+            .unwrap()
+            .answers["q"]
+            .clone();
+        assert_eq!(
+            answer.status,
+            DecisionResolutionStatus::ConflictingEvidence,
+            "{answer:?}"
+        );
+        assert_eq!(
+            answer.decision_strategy,
+            "symbolic_possession_cross_record_conflict"
+        );
+        assert!(answer.answer.is_null() && !answer.action_authorized);
+        assert_eq!(answer.citations.len(), 2);
+        assert!(answer
+            .citations
+            .iter()
+            .all(|c| c.polarity == CitationPolarity::Contextual));
+
+        no_runner.valid_from = Some("2026-12-03T00:00:00Z".into());
+        let non_overlapping = request(vec![runner.clone(), no_runner]);
+        let answer = evaluate_decisions(&non_overlapping, &DecisionsEvalContext::default())
+            .unwrap()
+            .answers["q"]
+            .clone();
+        assert_ne!(
+            answer.status,
+            DecisionResolutionStatus::ConflictingEvidence,
+            "{answer:?}"
+        );
+
+        let mut foreign = mk_ev(
+            "foreign",
+            "Sled 392 has no runner",
+            TrustTier::VerifiedInternal,
+        );
+        foreign.subject_id = Some("sled_392".into());
+        let unrelated = request(vec![runner, foreign]);
+        let answer = evaluate_decisions(&unrelated, &DecisionsEvalContext::default())
+            .unwrap()
+            .answers["q"]
+            .clone();
+        assert_ne!(
+            answer.status,
+            DecisionResolutionStatus::ConflictingEvidence,
+            "{answer:?}"
+        );
+    }
+
+    #[test]
+    fn conditional_policy_conflict_is_explicit_and_order_invariant() {
+        for reverse in [false, true] {
+            let mut open = mk_ev(
+                "open",
+                "The disconnect of Switchboard 814 is open",
+                TrustTier::VerifiedInternal,
+            );
+            open.subject_id = Some("switchboard_814".into());
+            let mut closed = mk_ev(
+                "closed",
+                "The disconnect of Switchboard 814 is closed",
+                TrustTier::VerifiedInternal,
+            );
+            closed.subject_id = Some("switchboard_814".into());
+            let mut evidence = vec![open, closed];
+            if reverse {
+                evidence.reverse();
+            }
+            let req: DecisionsRequest = serde_json::from_value(json!({
+                "profile":"balanced",
+                "reference_time":"2026-12-02T00:00:00Z",
+                "subject":{"id":"switchboard_814","type":"switchboard","name":"Switchboard 814"},
+                "evidence":evidence,
+                "questions":{"q":{"type":"choice","criteria":[
+                    {"id":"inspect","description":"If the disconnect of Switchboard 814 is open, then inspect the assembly"},
+                    {"id":"defer","description":"If the disconnect of Switchboard 814 is closed, then defer the inspection"}
+                ]}}
+            })).unwrap();
+            let answer = evaluate_decisions(&req, &DecisionsEvalContext::default())
+                .unwrap()
+                .answers["q"]
+                .clone();
+            assert_eq!(
+                answer.status,
+                DecisionResolutionStatus::ConflictingEvidence,
+                "{answer:?}"
+            );
+            assert_eq!(
+                answer.decision_strategy,
+                "symbolic_conditional_cross_record_conflict"
+            );
+            assert!(answer.answer.is_null() && !answer.action_authorized);
+            assert_eq!(answer.citations.len(), 2);
         }
     }
 
@@ -9652,6 +12065,267 @@ mod tests {
             DecisionResolutionStatus::ConflictingEvidence
         );
         assert!(conflict.answer.is_null());
+    }
+
+    #[test]
+    fn conditional_policy_uses_independent_antecedents_not_rule_text() {
+        let options = [
+            "If the hatch 61 is open, then isolate the enclosure",
+            "Resume service when the hatch 61 is closed",
+        ];
+        let run = |records: &[&str]| {
+            let evidence: Vec<_> = records
+                .iter()
+                .enumerate()
+                .map(|(i, text)| mk_ev(&format!("p{i}"), text, TrustTier::VerifiedInternal))
+                .collect();
+            let req: DecisionsRequest = serde_json::from_value(json!({"profile":"fast","reference_time":"2026-12-02T00:00:00Z","evidence":evidence,"questions":{"choice":{"type":"choice","criteria":{"isolate":options[0],"resume":options[1]}},"score":{"type":"score","criteria":{"min":0,"max":10,"levels":[{"description":options[0],"value":0},{"description":options[1],"value":10}]}}}})).unwrap();
+            evaluate_decisions(&req, &DecisionsEvalContext::default()).unwrap()
+        };
+        for (text, expected, score) in [
+            ("The hatch 61 is open.", "isolate", 0.0),
+            ("The hatch 61 is closed.", "resume", 10.0),
+        ] {
+            let response = run(&[text]);
+            assert_eq!(
+                response.answers["choice"].answer,
+                json!(expected),
+                "{response:?}"
+            );
+            assert_eq!(response.answers["score"].answer.as_f64(), Some(score));
+            assert!(response.answers.values().all(|a| a
+                .decision_strategy
+                .starts_with("symbolic_conditional_policy")
+                && !a.action_authorized
+                && a.citations[0].polarity == CitationPolarity::Supporting));
+        }
+        for records in [
+            vec![options[0]],
+            vec!["The hatch 61 may be open."],
+            vec!["The hatch 62 is open."],
+            vec!["The hatch 61 is open.", "The hatch 61 is closed."],
+        ] {
+            let response = run(&records);
+            assert!(
+                response
+                    .answers
+                    .values()
+                    .all(|a| a.answer.is_null() && !a.action_authorized),
+                "{response:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn grouped_binary_inventory_combines_independent_facts_without_fabricated_support() {
+        let levels = [
+            "(The module 83 is active and The module 83 is valid)",
+            "not (The module 83 is active and The module 83 is valid)",
+        ];
+        let run = |excerpts: &[&str], missing_time: bool| {
+            let mut evidence: Vec<_> = excerpts
+                .iter()
+                .enumerate()
+                .map(|(i, text)| mk_ev(&format!("g{i}"), text, TrustTier::VerifiedInternal))
+                .collect();
+            if missing_time {
+                evidence[0].valid_from = None;
+            }
+            let req: DecisionsRequest = serde_json::from_value(json!({"profile":"fast","reference_time":"2026-12-02T00:00:00Z","evidence":evidence,"questions":{"choice":{"type":"choice","criteria":{"yes":levels[0],"no":levels[1]}},"score":{"type":"score","criteria":{"min":0,"max":10,"levels":[{"description":levels[1],"value":0},{"description":levels[0],"value":10}]}}}})).unwrap();
+            evaluate_decisions(&req, &DecisionsEvalContext::default()).unwrap()
+        };
+        for reverse in [false, true] {
+            let mut records = ["The module 83 is active.", "The module 83 is valid."];
+            if reverse {
+                records.reverse();
+            }
+            let answer = run(&records, false);
+            assert_eq!(answer.answers["choice"].answer, json!("yes"), "{answer:?}");
+            assert_eq!(answer.answers["score"].answer.as_f64(), Some(10.0));
+            for item in answer.answers.values() {
+                assert!(item
+                    .decision_strategy
+                    .starts_with("symbolic_compound_binary"));
+                assert_eq!(item.citations.len(), 2);
+                assert!(item
+                    .citations
+                    .iter()
+                    .all(|c| c.polarity == CitationPolarity::Contextual));
+                assert!(!item.action_authorized);
+            }
+        }
+        let negative = run(&["The module 83 is inactive."], false);
+        assert_eq!(negative.answers["choice"].answer, json!("no"));
+        assert_eq!(negative.answers["score"].answer.as_f64(), Some(0.0));
+        for (records, missing_time) in [
+            (vec!["The module 83 is active."], false),
+            (
+                vec!["The module 83 is active.", "The module 84 is valid."],
+                false,
+            ),
+            (
+                vec!["The module 83 is active.", "The module 83 is inactive."],
+                false,
+            ),
+            (
+                vec!["The module 83 is active.", "The module 83 is valid."],
+                true,
+            ),
+        ] {
+            let answer = run(&records, missing_time);
+            assert!(
+                answer.answers.values().all(|a| a.answer.is_null()),
+                "{answer:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn score_mixed_typed_dimensions_require_complete_scoped_evidence() {
+        let criteria = json!([
+            {"id":"accessory","weight":2,"rubric":{"min":0,"max":10,"levels":[{"description":"Cabinet 73 has no safety latch","value":0},{"description":"Cabinet 73 has a safety latch","value":10}]}},
+            {"id":"duration","weight":1,"rubric":{"min":0,"max":100,"levels":[{"description":"The inspection time is less than 10 seconds","value":0},{"description":"The inspection time is at least 10 and less than 20 seconds","value":30},{"description":"The inspection time is at least 20 seconds","value":100}]}},
+            {"id":"state","weight":1,"rubric":["The door is open","The door is closed"]}
+        ]);
+        let texts = [
+            "Cabinet 73 has a safety latch.",
+            "The inspection time is 14 seconds.",
+            "The door is closed.",
+        ];
+        let evaluate = |excerpts: &[&str], reverse: bool, incomplete_time: bool| {
+            let mut evidence: Vec<_> = excerpts
+                .iter()
+                .enumerate()
+                .map(|(i, text)| mk_ev(&format!("m{i}"), text, TrustTier::VerifiedInternal))
+                .collect();
+            let mut criteria = criteria.as_array().unwrap().clone();
+            if reverse {
+                evidence.reverse();
+                criteria.reverse();
+            }
+            if incomplete_time {
+                evidence[0].valid_from = None;
+            }
+            let request: DecisionsRequest = serde_json::from_value(json!({"profile":"fast","reference_time":"2026-12-02T00:00:00Z","evidence":evidence,"questions":{"s":{"type":"score","criteria":{"min":0,"max":100,"criteria":criteria}}}})).unwrap();
+            evaluate_decisions(&request, &DecisionsEvalContext::default())
+                .unwrap()
+                .answers
+                .remove("s")
+                .unwrap()
+        };
+        for reverse in [false, true] {
+            let answer = evaluate(&texts, reverse, false);
+            assert_eq!(
+                answer.decision_strategy, "symbolic_typed_multi_criteria_score",
+                "{answer:?}"
+            );
+            assert_eq!(answer.answer.as_f64(), Some(82.5));
+            assert_eq!(answer.citations.len(), 3);
+            assert!(answer
+                .citations
+                .iter()
+                .all(|c| c.polarity == CitationPolarity::Supporting));
+            assert!(!answer.action_authorized && answer.calibrated_probability.is_none());
+        }
+        for (records, incomplete_time) in [
+            (texts[..2].to_vec(), false),
+            (
+                vec![
+                    texts[0],
+                    texts[1],
+                    texts[2],
+                    "Cabinet 73 has no safety latch.",
+                ],
+                false,
+            ),
+            (
+                vec![
+                    texts[0],
+                    texts[1],
+                    texts[2],
+                    "The inspection time is 19 seconds.",
+                ],
+                false,
+            ),
+            (
+                vec![
+                    texts[0],
+                    texts[1],
+                    texts[2],
+                    "Cabinet 74 has a safety latch.",
+                ],
+                false,
+            ),
+            (texts.to_vec(), true),
+        ] {
+            let answer = evaluate(&records, false, incomplete_time);
+            assert_ne!(
+                answer.decision_strategy, "symbolic_typed_multi_criteria_score",
+                "{records:?}"
+            );
+            assert!(!answer.action_authorized);
+        }
+    }
+
+    #[test]
+    fn score_relational_dimensions_bind_one_entity_and_preserve_distinct_properties() {
+        let criteria = vec![
+            json!({"id":"fixture","critical":true,"weight":2,"rubric":["Kiln 712 has no retaining clip","Kiln 712 has a retaining clip"]}),
+            json!({"id":"cover","critical":true,"weight":1,"rubric":["The cover of Kiln 712 is open","The cover of Kiln 712 is closed"]}),
+            json!({"id":"temperature","critical":true,"weight":1,"rubric":["The temperature of Kiln 712 is below 100 C","The temperature of Kiln 712 is at least 100 C"]}),
+        ];
+        let evaluate = |criteria: Vec<Value>, excerpts: &[&str], subject: &str, timed: bool| {
+            let mut evidence: Vec<_> = excerpts
+                .iter()
+                .enumerate()
+                .map(|(i, text)| mk_ev(&format!("rel{i}"), text, TrustTier::VerifiedInternal))
+                .collect();
+            if !timed {
+                evidence[0].valid_until = None;
+            }
+            let req: DecisionsRequest = serde_json::from_value(json!({"profile":"fast","subject":{"id":"acct_42","name":subject},"reference_time":"2026-12-02T00:00:00Z","evidence":evidence,"questions":{"s":{"type":"score","criteria":{"min":0,"max":100,"criteria":criteria}}}})).unwrap();
+            evaluate_decisions(&req, &DecisionsEvalContext::default())
+                .unwrap()
+                .answers
+                .remove("s")
+                .unwrap()
+        };
+        let texts = [
+            "Kiln 712 has a retaining clip",
+            "The cover of Kiln 712 is closed",
+            "The temperature of Kiln 712 is 90 C",
+        ];
+        let answer = evaluate(criteria.clone(), &texts, "Kiln 712", true);
+        assert_eq!(answer.answer.as_f64(), Some(75.0), "{answer:?}");
+        assert_eq!(
+            answer.decision_strategy,
+            "symbolic_typed_multi_criteria_score"
+        );
+        assert_eq!(answer.citations.len(), 3);
+        assert!(answer
+            .citations
+            .iter()
+            .all(|c| c.polarity == CitationPolarity::Supporting));
+        for (subject, timed) in [("Kiln 713", true), ("Kiln 712", false)] {
+            let rejected = evaluate(criteria.clone(), &texts, subject, timed);
+            assert!(rejected.answer.is_null(), "{rejected:?}");
+            assert!(!rejected.action_authorized);
+        }
+        let missing = evaluate(criteria.clone(), &texts[..2], "Kiln 712", true);
+        assert!(missing.answer.is_null(), "{missing:?}");
+        let mut same_family = criteria.clone();
+        same_family[2] = json!({"id":"inlet","critical":true,"weight":1,"rubric":["The inlet of Kiln 712 is open","The inlet of Kiln 712 is closed"]});
+        let second = evaluate(
+            same_family,
+            &[texts[0], texts[1], "The inlet of Kiln 712 is open"],
+            "Kiln 712",
+            true,
+        );
+        assert_eq!(second.answer.as_f64(), Some(75.0), "{second:?}");
+        let mut duplicate = criteria;
+        duplicate[2] = json!({"id":"duplicate","critical":true,"rubric":["The cover of Kiln 712 is open","The cover of Kiln 712 is closed"]});
+        let rejected = evaluate(duplicate, &texts[..2], "Kiln 712", true);
+        assert!(rejected.answer.is_null(), "{rejected:?}");
     }
 
     #[test]
