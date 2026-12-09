@@ -1485,6 +1485,99 @@ async fn comparison_interval_proof_is_transport_invariant() {
 }
 
 #[tokio::test]
+async fn ordered_graph_proof_and_cycle_are_transport_invariant() {
+    let tmp = TempDir::new().unwrap();
+    let data = tmp.path().join("data");
+    let auth = tmp.path().join("auth");
+    std::fs::create_dir_all(&data).unwrap();
+    std::fs::create_dir_all(&auth).unwrap();
+    let state = Arc::new(AppState::new(test_config(&data, &auth)).unwrap());
+    state.warm_up().unwrap();
+    let greater = "The input mass of Chamber 412 is greater than the output mass of Chamber 412";
+    let less = "The input mass of Chamber 412 is less than the output mass of Chamber 412";
+    let equal = "The input mass of Chamber 412 is equal to the output mass of Chamber 412";
+    let observation = |id: &str, text: &str| json!({"id":id,"excerpt":text,"subject_id":"chamber","valid_from":"2026-01-01T00:00:00Z","valid_until":"2026-12-31T00:00:00Z"});
+    let mut evidence = vec![
+        observation(
+            "a",
+            "The input mass of Chamber 412 is greater than the reference mass of Chamber 412.",
+        ),
+        observation(
+            "b",
+            "The reference mass of Chamber 412 is greater than the output mass of Chamber 412.",
+        ),
+    ];
+    for conflict in [false, true] {
+        if conflict {
+            evidence.push(observation(
+                "c",
+                "The output mass of Chamber 412 is greater than the input mass of Chamber 412.",
+            ));
+        }
+        let mut previous = None;
+        for _ in 0..2 {
+            let payload = json!({"profile":"balanced","reference_time":"2026-12-02T00:00:00Z","subject":{"id":"chamber","name":"Chamber 412"},"evidence":evidence,
+                "questions":{"n":{"type":"noul","proposition":greater},"c":{"type":"choice","criteria":{"less":less,"equal":equal,"greater":greater}},"s":{"type":"score","criteria":{"min":0,"max":10,"levels":[{"description":less,"value":0},{"description":equal,"value":4},{"description":greater,"value":10}]}}}});
+            let (status, rest) = call_rest(
+                state.clone(),
+                "POST",
+                "/v1/decisions",
+                Some(READER_KEY),
+                Some(payload.clone()),
+            )
+            .await;
+            let (mcp_status, mcp) =
+                call_mcp(state.clone(), READER_KEY, "alr.decisions.evaluate", payload).await;
+            assert_eq!(status, StatusCode::OK, "{rest}");
+            assert_eq!(mcp_status, StatusCode::OK, "{mcp}");
+            let mut proof_inventory = BTreeMap::new();
+            for (id, expected) in [
+                ("n", json!(true)),
+                ("c", json!("greater")),
+                ("s", json!(10.0)),
+            ] {
+                let a = &rest["answers"][id];
+                let b = &mcp["result"]["answers"][id];
+                assert_eq!(a["answer"], b["answer"]);
+                assert_eq!(a["status"], b["status"]);
+                assert_eq!(a["action_authorized"], false);
+                assert_eq!(b["action_authorized"], false);
+                if conflict {
+                    assert!(a["answer"].is_null(), "{a}");
+                    assert_eq!(a["status"], "conflicting_evidence", "{a}");
+                    let ids = |v: &Value| {
+                        let mut ids: Vec<_> = v["citations"]
+                            .as_array()
+                            .unwrap()
+                            .iter()
+                            .filter(|c| c["proof_role"] == "conflict_premise")
+                            .map(|c| c["evidence_id"].as_str().unwrap().to_owned())
+                            .collect();
+                        ids.sort();
+                        ids
+                    };
+                    assert_eq!(ids(a), vec!["a", "b", "c"]);
+                    assert_eq!(ids(a), ids(b));
+                    proof_inventory.insert(id, json!(ids(a)));
+                } else {
+                    assert_eq!(a["answer"], expected, "{a}");
+                    assert_eq!(a["option_proof"], b["option_proof"]);
+                    let cert = &a["option_proof"]["comparison_certificate"];
+                    assert_eq!(cert["schema"], "ALR-EXACT-ORDER-GRAPH-1");
+                    assert_eq!(cert["possible_orders"], json!(["greater"]));
+                    proof_inventory.insert(id, cert.clone());
+                }
+            }
+            if let Some(expected) = previous {
+                assert_eq!(proof_inventory, expected);
+            }
+            previous = Some(proof_inventory);
+            evidence.reverse();
+        }
+    }
+}
+
+#[tokio::test]
 async fn exact_numeric_interval_score_preserves_boundaries_across_transports() {
     let tmp = TempDir::new().unwrap();
     let data = tmp.path().join("data");

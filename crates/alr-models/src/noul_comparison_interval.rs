@@ -10,6 +10,9 @@ use sha2::{Digest, Sha256};
 use std::cmp::Ordering;
 use std::collections::BTreeMap;
 
+#[path = "noul_comparison_graph.rs"]
+mod graph;
+
 #[derive(Clone, Copy, Debug)]
 struct Bound {
     value: DecimalValue,
@@ -223,10 +226,16 @@ fn inventory(records: &[&str], claim: &Comparison) -> Option<Inventory> {
     })
 }
 pub(super) fn observe(records: &[&str], claim: &Comparison) -> Checked {
+    if let Some(inventory) = graph::inventory(records, claim) {
+        return inventory.state;
+    }
     inventory(records, claim).map_or(Checked::Unknown, |i| i.state)
 }
 pub(super) fn certificate(records: &[(&str, &str)], claim: &Comparison) -> Option<Value> {
     let texts: Vec<_> = records.iter().map(|(_, t)| *t).collect();
+    if let Some(inventory) = graph::inventory(&texts, claim) {
+        return inventory.certificate(records, claim);
+    }
     let checked = inventory(&texts, claim)?;
     let Checked::Orders(orders) = checked.state else {
         return None;

@@ -211,7 +211,7 @@
               "temporal_scope": { "$ref": "#/$defs/joint_temporal_scope" },
               "premises": { "type": "array", "minItems": 2, "maxItems": 8, "items": { "$ref": "#/$defs/evidence_citation" } },
               "consistency_context": { "type": "array", "maxItems": 6, "items": { "$ref": "#/$defs/evidence_citation" } },
-              "comparison_certificate": { "type": "object", "description": "Exact interval constraints and operand bindings into the original UTF-8 evidence." }
+              "comparison_certificate": { "type": "object", "description": "Exact interval or compositional order-graph constraints and operand bindings into the original UTF-8 evidence." }
             }
           },
           "reasoning": { "type": "string" },

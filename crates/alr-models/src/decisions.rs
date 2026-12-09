@@ -9549,6 +9549,125 @@ mod tests {
     }
 
     #[test]
+    fn ordered_graph_replays_three_premises_for_noul_choice_and_score() {
+        let greater = "The input mass of Câmara 412 is greater than the output mass of Câmara 412";
+        let equal = "The input mass of Câmara 412 is equal to the output mass of Câmara 412";
+        let less = "The input mass of Câmara 412 is less than the output mass of Câmara 412";
+        let evidence = vec![
+            mk_ev(
+                "a",
+                "The input mass of Câmara 412 is greater than the reference mass of Câmara 412.",
+                TrustTier::VerifiedInternal,
+            ),
+            mk_ev(
+                "b",
+                "The reference mass of Câmara 412 is at least 2 kg.",
+                TrustTier::VerifiedInternal,
+            ),
+            mk_ev(
+                "c",
+                "The output mass of Câmara 412 is below 2000 grams.",
+                TrustTier::VerifiedInternal,
+            ),
+        ];
+        let req: DecisionsRequest = serde_json::from_value(json!({
+            "profile":"fast", "reference_time":"2026-12-02T00:00:00Z", "subject":{"id":"acct_42","name":"Câmara 412"}, "evidence":evidence,
+            "questions":{
+                "n":{"type":"noul","proposition":greater},
+                "c":{"type":"choice","criteria":{"less":less,"equal":equal,"greater":greater}},
+                "s":{"type":"score","criteria":{"min":0,"max":10,"levels":[{"description":less,"value":0},{"description":equal,"value":5},{"description":greater,"value":10}]}}
+            }
+        })).unwrap();
+        let result = evaluate_decisions(&req, &DecisionsEvalContext::default()).unwrap();
+        let ids = req.evidence.iter().map(|e| e.id.clone()).collect();
+        let digests = req
+            .evidence
+            .iter()
+            .map(|e| (e.id.clone(), sha256_hex(e.excerpt.as_bytes())))
+            .collect();
+        let excerpts = req
+            .evidence
+            .iter()
+            .map(|e| (e.id.clone(), e.excerpt.clone()))
+            .collect();
+        let mut reversed = req.clone();
+        reversed.evidence.reverse();
+        let reordered = evaluate_decisions(&reversed, &DecisionsEvalContext::default()).unwrap();
+        for (id, expected) in [
+            ("n", json!(true)),
+            ("c", json!("greater")),
+            ("s", json!(10.0)),
+        ] {
+            let mut answer = result.answers[id].clone();
+            assert_eq!(answer.answer, expected, "{answer:?}");
+            let proof = answer.option_proof.as_ref().unwrap();
+            assert_eq!(proof.premises.len(), 3);
+            let certificate = proof.comparison_certificate.as_ref().unwrap();
+            assert_eq!(certificate["schema"], "ALR-EXACT-ORDER-GRAPH-1");
+            assert_eq!(certificate["possible_orders"], json!(["greater"]));
+            assert_eq!(
+                certificate,
+                reordered.answers[id]
+                    .option_proof
+                    .as_ref()
+                    .unwrap()
+                    .comparison_certificate
+                    .as_ref()
+                    .unwrap()
+            );
+            for binding in certificate["bindings"].as_array().unwrap() {
+                let e = req
+                    .evidence
+                    .iter()
+                    .find(|e| binding["evidence_id"] == e.id)
+                    .unwrap();
+                let start = binding["utf8_range"][0].as_u64().unwrap() as usize;
+                let end = binding["utf8_range"][1].as_u64().unwrap() as usize;
+                assert_eq!(e.excerpt.get(start..end), Some(e.excerpt.as_str()));
+                assert_eq!(binding["sha256"], sha256_hex(e.excerpt.as_bytes()));
+            }
+            answer.enforce_option_proof_provenance(&req, &ids, &digests, &excerpts);
+            assert_eq!(answer.answer, expected);
+            let mut forged = answer.clone();
+            forged
+                .option_proof
+                .as_mut()
+                .unwrap()
+                .comparison_certificate
+                .as_mut()
+                .unwrap()["bindings"][0]["fact"]["right_property"] = json!("output mass");
+            forged.enforce_option_proof_provenance(&req, &ids, &digests, &excerpts);
+            assert!(forged.answer.is_null() && !forged.action_authorized);
+        }
+        let mut conflict = req.clone();
+        conflict.evidence.push(mk_ev(
+            "d",
+            "The output mass of Câmara 412 is greater than the input mass of Câmara 412.",
+            TrustTier::VerifiedInternal,
+        ));
+        let result = evaluate_decisions(&conflict, &DecisionsEvalContext::default()).unwrap();
+        assert_eq!(
+            result.answers["n"].state.as_deref(),
+            Some("CONFLICTING_EVIDENCE")
+        );
+        for answer in result.answers.values() {
+            assert!(
+                answer.answer.is_null() && !answer.action_authorized,
+                "{answer:?}"
+            );
+        }
+        let mut wrong_scope = req.clone();
+        wrong_scope.evidence[1].subject_id = Some("different_entity".into());
+        let result = evaluate_decisions(&wrong_scope, &DecisionsEvalContext::default()).unwrap();
+        for answer in result.answers.values() {
+            assert!(
+                answer.answer.is_null() && !answer.action_authorized,
+                "{answer:?}"
+            );
+        }
+    }
+
+    #[test]
     fn compound_possession_conflict_is_explicit_and_requires_same_time_scope() {
         let mut runner = mk_ev(
             "runner",

@@ -16,6 +16,7 @@ struct Comparison {
     right: String,
     order: Ordering,
     negated: bool,
+    portuguese: bool,
 }
 fn parse(text: &str) -> Option<Comparison> {
     if text.len() > 1024 {
@@ -46,18 +47,25 @@ fn parse(text: &str) -> Option<Comparison> {
         (" é maior que ", Ordering::Greater, "é", ""),
         (" é menor que ", Ordering::Less, "é", ""),
         (" é igual a ", Ordering::Equal, "é", ""),
+        (" é igual ao ", Ordering::Equal, "é", "ao"),
+        (" é igual à ", Ordering::Equal, "é", "à"),
     ]
     .into_iter()
     .find_map(|(marker, order, copula, article)| {
         text.split_once(marker)
             .map(|(l, r)| (l, r, order, copula, article))
     })?;
-    let rhs = if article == "the " {
-        format!("The {}", right.strip_prefix("the ")?)
-    } else if let Some(r) = right.strip_prefix("o ") {
-        format!("O {r}")
-    } else {
-        format!("A {}", right.strip_prefix("a ")?)
+    let rhs = match article {
+        "the " => format!("The {}", right.strip_prefix("the ")?),
+        "ao" => format!("O {right}"),
+        "à" => format!("A {right}"),
+        _ => {
+            if let Some(r) = right.strip_prefix("o ") {
+                format!("O {r}")
+            } else {
+                format!("A {}", right.strip_prefix("a ")?)
+            }
+        }
     };
     // Check both property paths with the same identity grammar, preserving
     // the original property order. A comparison cannot bridge entity IDs.
@@ -88,6 +96,7 @@ fn parse(text: &str) -> Option<Comparison> {
         right: b.1,
         order,
         negated,
+        portuguese: copula == "é",
     })
 }
 pub(crate) fn comparison_claim(text: &str) -> bool {
@@ -129,9 +138,12 @@ fn partition(
             .to_owned()
     };
     if subject.is_some_and(|s| normalize(s) != first.entity)
-        || claims
-            .iter()
-            .any(|c| c.entity != first.entity || c.left != first.left || c.right != first.right)
+        || claims.iter().any(|c| {
+            c.entity != first.entity
+                || c.left != first.left
+                || c.right != first.right
+                || c.portuguese != first.portuguese
+        })
     {
         return Err(Unresolved);
     }
@@ -228,5 +240,139 @@ mod tests {
         assert!(!comparison_claim(
             "The input mass of Batch 8316 is greater than the output mass of Batch 8317"
         ));
+    }
+
+    #[test]
+    fn compositional_comparisons_use_all_relations_and_measurements() {
+        let q = "The input mass of Batch 8316 is greater than the output mass of Batch 8316";
+        let neg = format!("not ({q})");
+        let edge = "The input mass of Batch 8316 is greater than the reference mass of Batch 8316.";
+        let equal = "The reference mass of Batch 8316 is equal to the output mass of Batch 8316.";
+        let lower = "The reference mass of Batch 8316 is at least 2 kg.";
+        let upper = "The output mass of Batch 8316 is below 2000 grams.";
+        let contradiction =
+            "The output mass of Batch 8316 is greater than the input mass of Batch 8316.";
+        let opts = [q, neg.as_str()];
+        let result = |records: &[&str]| comparison_options(records, &opts, Some("Batch 8316"));
+        assert_eq!(result(&[edge, equal]), SymbolicOptionProof::Unique(0));
+        assert_eq!(
+            result(&[upper, edge, lower]),
+            SymbolicOptionProof::Unique(0)
+        );
+        assert_eq!(result(&[edge, upper]), SymbolicOptionProof::Unresolved);
+        assert_eq!(
+            result(&[edge, lower, upper, contradiction]),
+            SymbolicOptionProof::Unresolved
+        );
+        assert!(comparison_conflict(&[edge, lower, upper, contradiction], &opts, None).is_some());
+        assert_eq!(
+            result(&[edge, equal, contradiction]),
+            SymbolicOptionProof::Unresolved
+        );
+        assert_eq!(
+            comparison_conflict(&[edge, equal, contradiction], &opts, None),
+            Some(vec![0, 1, 2])
+        );
+        assert_eq!(
+            result(&[
+                edge,
+                "The output mass of Batch 8316 is greater than the reference mass of Batch 8316."
+            ]),
+            SymbolicOptionProof::Unresolved
+        );
+        assert_eq!(
+            result(&[
+                edge,
+                "The reference mass of Batch 8316 is at least 2 seconds.",
+                upper
+            ]),
+            SymbolicOptionProof::Unresolved
+        );
+        assert_eq!(
+            result(&[
+                edge,
+                "The reference mass of Batch 8317 is at least 2 kg.",
+                upper
+            ]),
+            SymbolicOptionProof::Unresolved
+        );
+        assert_eq!(
+            result(&[
+                edge,
+                equal,
+                "The input temperature of Batch 8316 is equal to the input mass of Batch 8316."
+            ]),
+            SymbolicOptionProof::Unresolved
+        );
+        assert_eq!(
+            result(&[
+                edge,
+                equal,
+                "The input temperature of Batch 8316 is equal to the input mass of Batch 8316.",
+                lower
+            ]),
+            SymbolicOptionProof::Unresolved
+        );
+        assert_eq!(result(&[edge, equal, ""]), SymbolicOptionProof::Unresolved);
+        assert_eq!(
+            result(&[
+                edge,
+                "The reference mass of Batch 8316 may be equal to the output mass of Batch 8316."
+            ]),
+            SymbolicOptionProof::Unresolved
+        );
+        assert_eq!(
+            comparison_relation(&format!("{edge} {equal}"), q),
+            Some(true)
+        );
+        let cert = comparison_certificate(&[("edge", edge), ("lower", lower), ("upper", upper)], q)
+            .unwrap();
+        assert_eq!(cert["schema"], "ALR-EXACT-ORDER-GRAPH-1");
+        assert_eq!(cert["possible_orders"], serde_json::json!(["greater"]));
+    }
+
+    #[test]
+    fn compositional_comparisons_preserve_negation_and_unknown() {
+        let q = "The input mass of Batch 8316 is greater than the output mass of Batch 8316";
+        let neg = format!("not ({q})");
+        let non_strict =
+            "not (The input mass of Batch 8316 is less than the reference mass of Batch 8316).";
+        let strict =
+            "The reference mass of Batch 8316 is greater than the output mass of Batch 8316.";
+        let equal = "The reference mass of Batch 8316 is equal to the output mass of Batch 8316.";
+        assert_eq!(
+            comparison_options(&[non_strict, strict], &[q, &neg], None),
+            SymbolicOptionProof::Unique(0)
+        );
+        assert_eq!(
+            comparison_options(&[non_strict, equal], &[q, &neg], None),
+            SymbolicOptionProof::Unresolved
+        );
+        let unequal =
+            "not (The input mass of Batch 8316 is equal to the output mass of Batch 8316).";
+        assert_eq!(
+            comparison_options(&[non_strict, equal, unequal], &[q, &neg], None),
+            SymbolicOptionProof::Unique(0)
+        );
+    }
+
+    #[test]
+    fn compositional_comparisons_admit_portuguese_nominal_heads_and_equality() {
+        let q = "A massa inicial do Lote 8316 é maior que a massa final do Lote 8316";
+        let neg = format!("not ({q})");
+        let edge = "A massa inicial do Lote 8316 é maior que a massa intermediária do Lote 8316.";
+        let equal = "A massa intermediária do Lote 8316 é igual à massa final do Lote 8316.";
+        assert_eq!(
+            comparison_options(&[edge, equal], &[q, &neg], Some("Lote 8316")),
+            SymbolicOptionProof::Unique(0)
+        );
+        let q = "O peso inicial do Lote 8316 é maior que o peso final do Lote 8316";
+        let neg = format!("not ({q})");
+        let edge = "O peso inicial do Lote 8316 é maior que o peso intermediário do Lote 8316.";
+        let equal = "O peso intermediário do Lote 8316 é igual ao peso final do Lote 8316.";
+        assert_eq!(
+            comparison_options(&[edge, equal], &[q, &neg], Some("Lote 8316")),
+            SymbolicOptionProof::Unique(0)
+        );
     }
 }
