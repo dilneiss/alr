@@ -58,14 +58,23 @@ pub struct IntentRepresentation {
     pub confidence_dampener: f64,
 }
 
-/// Normalize accents, punctuation spacing, and case cleanly for EN + PT-BR analysis.
+/// Fold case and common Latin accents for EN + PT-BR intent analysis.
 pub fn fold_text(input: &str) -> String {
     if input.is_ascii() {
         return input.to_ascii_lowercase();
     }
     let mut out = String::with_capacity(input.len());
-    for ch in input.chars() {
-        let low = ch.to_ascii_lowercase();
+    // ASCII-only lowercasing leaves uppercase accented letters untouched:
+    // "NÃO CANCELE" used to become "NÃo cancele", hiding the negator.
+    // Unicode lowercasing also handles mixed-case text and uppercase accents.
+    let mut after_latin_letter = false;
+    for low in input.chars().flat_map(char::to_lowercase) {
+        // Copy/paste and OCR can produce canonically decomposed Latin accents.
+        // Ignore combining accents only after Latin letters; leave marks in
+        // other scripts untouched rather than altering their semantics.
+        if ('\u{0300}'..='\u{036f}').contains(&low) && after_latin_letter {
+            continue;
+        }
         let mapped = match low {
             'á' | 'à' | 'â' | 'ã' | 'ä' => 'a',
             'é' | 'è' | 'ê' | 'ë' => 'e',
@@ -77,6 +86,7 @@ pub fn fold_text(input: &str) -> String {
             _ => low,
         };
         out.push(mapped);
+        after_latin_letter = mapped.is_ascii_alphabetic();
     }
     out
 }
@@ -845,6 +855,49 @@ mod tests {
 
         let double_neg = extract_intent_representation("I cannot not cancel this duplicate card");
         assert_ne!(double_neg.polarity, IntentPolarity::ActionNegated);
+    }
+
+    #[test]
+    fn uppercase_accented_portuguese_preserves_negation_and_action() {
+        let lower = extract_intent_representation("Não cancele meu cartão agora");
+        let upper = extract_intent_representation("NÃO CANCELE MEU CARTÃO AGORA");
+        let mixed = extract_intent_representation("NãO CaNcElE meu CaRtÃo agora");
+
+        for actual in [&upper, &mixed] {
+            assert_eq!(actual.normalized_text, lower.normalized_text);
+            assert_eq!(actual.polarity, IntentPolarity::ActionNegated);
+            assert_eq!(actual.polarity, lower.polarity);
+            assert_eq!(actual.negated_actions, lower.negated_actions);
+            assert_eq!(actual.target, lower.target);
+            assert_eq!(actual.confidence_dampener, lower.confidence_dampener);
+        }
+        assert!(upper.negated_actions.contains(&"cancel".to_string()));
+    }
+
+    #[test]
+    fn upper_and_mixed_case_accented_tokens_are_folded_consistently() {
+        assert_eq!(
+            fold_text("NÃO AUTORIZE A TRANSFERÊNCIA"),
+            "nao autorize a transferencia"
+        );
+        assert_eq!(
+            fold_text("AÇÃO, INFORMAÇÕES, ÚLTIMO, ÊXITO"),
+            "acao, informacoes, ultimo, exito"
+        );
+        assert_eq!(
+            fold_text("DON'T CANCEL MY CARTÃO"),
+            "don't cancel my cartao"
+        );
+        assert_eq!(fold_text("áàâãä ÁÀÂÃÄ çÇ ñÑ"), "aaaaa aaaaa cc nn");
+        assert_eq!(
+            fold_text("NA\u{0303}O CANCELE MEU CARTA\u{0303}O"),
+            "nao cancele meu cartao"
+        );
+        assert_eq!(fold_text("I\u{0307}STANBUL"), "istanbul");
+        assert_eq!(
+            extract_intent_representation("NA\u{0303}O CANCELE MEU CARTA\u{0303}O").polarity,
+            IntentPolarity::ActionNegated
+        );
     }
 
     #[test]

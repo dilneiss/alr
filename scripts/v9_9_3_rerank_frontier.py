@@ -64,11 +64,14 @@ def prep(rows: list[dict]) -> dict | None:
     present = [r for r in rows if r["group"] == "present" and r.get("gold")]
     if not present:
         return None
+    if any(not r["candidates"] for r in present):
+        raise ValueError("present split contains a record without any candidates")
     k = max(len(r["candidates"]) for r in present)
     n = len(present)
     keys = ("cc", "cos384", "mq", "mc", "cross", "pair", "ent", "con", "cmdneg")
     arr = {key: np.zeros((n, k), dtype=np.float64) for key in keys}
     gold_idx = np.full(n, -1, dtype=np.int64)
+    gold_mask = np.zeros((n, k), dtype=bool)
     labels = [[""] * k for _ in range(n)]
     valid = np.zeros((n, k), dtype=bool)
     for i, r in enumerate(present):
@@ -80,10 +83,12 @@ def prep(rows: list[dict]) -> dict | None:
             valid[i, j] = True
             if c["label"] == r["gold"]:
                 gold_idx[i] = j
+                gold_mask[i, j] = True
     for key in ("cmdneg",):
         arr[key][~valid] = 1.0
     arr["valid"] = valid
     arr["gold_idx"] = gold_idx
+    arr["gold_mask"] = gold_mask
     arr["labels"] = labels
     arr["n_present"] = n
     return arr
@@ -99,7 +104,12 @@ def evaluate(d: dict, weights: tuple[float, float, float, float], top_k: int) ->
     short = order[:, :kk]
     rows = np.arange(n)[:, None]
     cross_s = d["cross"][rows, short]
-    mean_cross = cross_s.mean(axis=1, keepdims=True)
+    # Split pools can have different candidate counts. Padded columns are
+    # never real candidates and must not alter the cross-logit centering.
+    valid_s = d["valid"][rows, short]
+    mean_cross = (cross_s * valid_s).sum(axis=1, keepdims=True) / valid_s.sum(
+        axis=1, keepdims=True
+    )
     final = fast.copy()
     final[rows, short] = (
         fast[rows, short]
@@ -109,13 +119,18 @@ def evaluate(d: dict, weights: tuple[float, float, float, float], top_k: int) ->
     )
     # The runtime keeps every shortlisted candidate above the non-shortlisted ones, so
     # top-1 is the argmax of the reranked shortlist.
-    best = short[np.arange(n), np.argmax(final[rows, short], axis=1)]
-    hits = np.array([d["labels"][i][best[i]] == d["labels"][i][d["gold_idx"][i]] for i in range(n)])
-    in_short = np.array([d["gold_idx"][i] in set(short[i].tolist()) for i in range(n)])
+    # Never let a padding column win, even when all real logits are negative.
+    shortlisted_scores = np.where(valid_s, final[rows, short], -np.inf)
+    best = short[np.arange(n), np.argmax(shortlisted_scores, axis=1)]
+    hits = d["gold_mask"][np.arange(n), best]
+    in_short = (d["gold_mask"][rows, short] & valid_s).any(axis=1)
+    gold_in_pool = d["gold_mask"].any(axis=1)
     return {
         "n_present": int(n),
         "top1": round(float(hits.mean()), 6),
         "gold_in_shortlist": round(float(in_short.mean()), 6),
+        "gold_in_pool": round(float(gold_in_pool.mean()), 6),
+        "missing_gold_count": int((~gold_in_pool).sum()),
     }
 
 
@@ -126,6 +141,14 @@ def kk_for(d: dict, name: str) -> int:
     if name == "full_pool":
         return 0
     return int(name.split("_")[1])
+
+
+def evaluate_cross_only(d: dict) -> dict:
+    # Missing candidates have zero-filled logits in the source dump, which
+    # cannot be compared to real negative scores without a validity mask.
+    best = np.argmax(np.where(d["valid"], d["cross"], -np.inf), axis=1)
+    hits = d["gold_mask"][np.arange(d["n_present"]), best]
+    return {"n_present": d["n_present"], "top1": round(float(hits.mean()), 6)}
 
 
 def main() -> int:
@@ -202,10 +225,7 @@ def main() -> int:
     # The reranker alone: rank the whole pool by the Cross-Attention logit.
     cross_only = {}
     for s, d in prepped.items():
-        order = np.argsort(-d["cross"], axis=1, kind="stable")
-        best_i = order[:, 0]
-        hits = np.mean([d["labels"][i][best_i[i]] == d["labels"][i][d["gold_idx"][i]] for i in range(d["n_present"])])
-        cross_only[s] = {"n_present": d["n_present"], "top1": round(float(hits), 6)}
+        cross_only[s] = evaluate_cross_only(d)
 
     curve = {
         s: {name: evaluate(prepped[s], sel, kk_for(prepped[s], name))["top1"] for name in shortlists}

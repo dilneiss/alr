@@ -7,72 +7,11 @@
 //! but emits per-question mismatches so accuracy work can be prioritized
 //! without changing the answer key.
 
+use alr_cli::kit_eval::{compare, Outcome};
 use alr_cli::kit_jev::load_catalog;
 use alr_models::jev_playground::{JevAnswerOutput, JevTypedJudgeEngine};
 use serde_json::{json, Value};
 use std::collections::BTreeMap;
-
-#[derive(PartialEq, Eq)]
-enum Outcome {
-    Correct,
-    Incorrect,
-    Abstain,
-}
-
-fn matches(answer: &JevAnswerOutput, expected: &Value, kind: &str) -> Outcome {
-    if let Value::Array(options) = expected {
-        let outcomes: Vec<_> = options
-            .iter()
-            .map(|option| matches(answer, option, kind))
-            .collect();
-        if outcomes.contains(&Outcome::Correct) {
-            return Outcome::Correct;
-        }
-        if outcomes.contains(&Outcome::Abstain) {
-            return Outcome::Abstain;
-        }
-        return Outcome::Incorrect;
-    }
-    match kind {
-        "choice" => {
-            let want = expected.as_str().unwrap_or_default();
-            if matches!(answer, JevAnswerOutput::Choice { choice, .. } if choice == want) {
-                Outcome::Correct
-            } else {
-                Outcome::Incorrect
-            }
-        }
-        "noul" => {
-            let JevAnswerOutput::Noul { noul } = answer else {
-                return Outcome::Incorrect;
-            };
-            if (*noul - 0.5).abs() < 1e-6 {
-                return Outcome::Abstain;
-            }
-            let want = expected
-                .as_bool()
-                .or_else(|| expected.as_i64().map(|n| n != 0))
-                .unwrap_or(false);
-            if (*noul >= 0.5) == want {
-                Outcome::Correct
-            } else {
-                Outcome::Incorrect
-            }
-        }
-        "score" => {
-            let Some(want) = expected.as_f64() else {
-                return Outcome::Incorrect;
-            };
-            if matches!(answer, JevAnswerOutput::Score { score, .. } if ((*score as f64).round() - want).abs() <= 1.0)
-            {
-                Outcome::Correct
-            } else {
-                Outcome::Incorrect
-            }
-        }
-        _ => Outcome::Incorrect,
-    }
-}
 
 fn actual(answer: &JevAnswerOutput) -> Value {
     match answer {
@@ -135,18 +74,19 @@ fn main() {
 
     for app in catalog.apps.iter().filter(|app| app.modelo) {
         for case in &app.casos {
-            let Ok(response) = engine.evaluate(&case.request) else {
-                continue;
-            };
+            let response = engine.evaluate(&case.request);
             for (question_id, expected) in &case.esperado {
-                let Some(question) = case.request.questions.get(question_id) else {
-                    continue;
-                };
-                let Some(answer) = response.answers.get(question_id) else {
-                    continue;
-                };
                 total += 1;
-                let outcome = matches(answer, expected, &question.r#type);
+                let question = case.request.questions.get(question_id);
+                let answer = response
+                    .as_ref()
+                    .ok()
+                    .and_then(|value| value.answers.get(question_id));
+                let primitive = question.map_or("missing_question", |value| value.r#type.as_str());
+                let outcome = match (question, answer) {
+                    (Some(question), Some(answer)) => compare(answer, expected, &question.r#type),
+                    _ => Outcome::Incorrect,
+                };
                 let ok = outcome == Outcome::Correct;
                 if ok {
                     correct += 1;
@@ -154,7 +94,7 @@ fn main() {
                 if outcome == Outcome::Abstain {
                     abstentions += 1;
                 }
-                let type_entry = by_type.entry(question.r#type.clone()).or_default();
+                let type_entry = by_type.entry(primitive.to_string()).or_default();
                 type_entry.0 += 1;
                 if ok {
                     type_entry.1 += 1;
@@ -168,18 +108,23 @@ fn main() {
                     category_entry.1 += 1;
                 }
                 if outcome == Outcome::Incorrect {
-                    let kind = error_kind(answer, expected, &question.r#type);
+                    let kind = match (question, answer) {
+                        (None, _) => "missing_question",
+                        (Some(_), None) if response.is_err() => "evaluation_error",
+                        (Some(_), None) => "missing_answer",
+                        (Some(_), Some(answer)) => error_kind(answer, expected, primitive),
+                    };
                     *by_error.entry(kind.to_string()).or_default() += 1;
                     mismatches.push(json!({
                         "app": app.id,
                         "title": app.titulo,
                         "category": app.categoria,
                         "question": question_id,
-                        "type": question.r#type,
+                        "type": primitive,
                         "error_kind": kind,
                         "expected": expected,
-                        "actual": actual(answer),
-                        "instructions": question.instructions,
+                        "actual": answer.map_or(Value::Null, actual),
+                        "instructions": question.and_then(|value| value.instructions.as_deref()),
                         "state": case.request.state.as_text(),
                     }));
                 }
@@ -221,6 +166,15 @@ fn main() {
         .collect();
 
     let official = alr_cli::kit_jev::run_all(&catalog, &engine);
+    assert_eq!(
+        (total, correct, abstentions),
+        (
+            official.gabarito_total,
+            official.gabarito_acertos,
+            official.gabarito_abstencoes
+        ),
+        "diagnostic counts must match the primary Kit-JEV evaluator"
+    );
     println!(
         "{}",
         serde_json::to_string_pretty(&json!({

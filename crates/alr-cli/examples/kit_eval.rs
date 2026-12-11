@@ -96,6 +96,9 @@ fn main() {
                 .expect("frozen split must verify before any measurement");
             let engine = JevTypedJudgeEngine::new();
             let (report, records) = evaluate_split(&catalog, &engine, split);
+            report
+                .check_invariants()
+                .expect("every labeled decision must reconcile with the reported totals");
             let payload = if compact {
                 json!({
                     "split": report.split,

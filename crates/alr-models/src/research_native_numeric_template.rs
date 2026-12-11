@@ -1,7 +1,9 @@
 //! Induced complete numeric program structures with joint source binding.
 //! A learned score is never an entailment certificate. Original source
 //! pointers and exact arithmetic remain mandatory for every proposal.
-use super::research_native_program::{Mention, ProgramCandidate, ProgramFeatures, CONSTANTS, OPS};
+use super::research_native_program::{
+    Mention, ProgramCandidate, ProgramFeatures, TableFeatureMode, CONSTANTS, OPS,
+};
 use crate::research_native_graph::{dot, softmax, Tensor};
 use crate::research_numeric_program::{
     execute_numeric, Instruction, NumericProgram, NumericRecord, Operand, Operation,
@@ -20,9 +22,38 @@ type Shape = Vec<(usize, (usize, usize), (usize, usize))>;
 
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
+struct PlannerRepresentation {
+    schema: String,
+    mode: TableFeatureMode,
+}
+impl PlannerRepresentation {
+    fn validate(&self) -> Result<()> {
+        ensure!(
+            self.schema == "ALR-NUMERIC-TABLE-REPRESENTATION-1",
+            "numeric template representation schema mismatch"
+        );
+        Ok(())
+    }
+}
+
+fn deserialize_representation<'de, D>(
+    deserializer: D,
+) -> std::result::Result<Option<PlannerRepresentation>, D::Error>
+where
+    D: serde::Deserializer<'de>,
+{
+    // Only absence denotes a legacy artifact. Explicit null or malformed
+    // metadata must not silently erase a declared representation contract.
+    PlannerRepresentation::deserialize(deserializer).map(Some)
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
 pub struct NativeNumericTemplate {
     schema: String,
     graph_sha256: String,
+    #[serde(default, deserialize_with = "deserialize_representation")]
+    representation: Option<PlannerRepresentation>,
     templates: Vec<Shape>,
     tensors: BTreeMap<String, Tensor>,
 }
@@ -186,6 +217,9 @@ impl NativeNumericTemplate {
             m.schema == "ALR-NATIVE-NUMERIC-TEMPLATE-1" && m.graph_sha256 == graph_sha,
             "numeric template encoder mismatch"
         );
+        if let Some(representation) = &m.representation {
+            representation.validate()?;
+        }
         let n = m.templates.len();
         ensure!((1..=1024).contains(&n), "template inventory budget");
         let mut seen = BTreeSet::new();
@@ -235,6 +269,16 @@ impl NativeNumericTemplate {
     }
     pub(crate) fn matches(&self, graph: &str) -> bool {
         self.graph_sha256 == graph
+    }
+    pub(crate) fn require_representation(&self, requested: Option<TableFeatureMode>) -> Result<()> {
+        if let Some(representation) = &self.representation {
+            representation.validate()?;
+            ensure!(
+                requested == Some(representation.mode),
+                "numeric template representation mode mismatch"
+            );
+        }
+        Ok(())
     }
     fn t(&self, n: &str) -> &Tensor {
         &self.tensors[n]
@@ -657,8 +701,91 @@ impl NativeNumericTemplate {
 }
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     use super::*;
+
+    pub(crate) fn load_fixture(
+        graph_sha: &str,
+        representation: Option<serde_json::Value>,
+    ) -> Result<NativeNumericTemplate> {
+        let mut tensors = serde_json::Map::new();
+        let mut tensor = |name: String, shape: &[usize]| {
+            tensors.insert(
+                name,
+                serde_json::json!({
+                    "shape":shape,"values":vec![0_f32;shape.iter().product::<usize>()]
+                }),
+            );
+        };
+        for (name, output, input) in [
+            ("query", 64, 384),
+            ("mention", 64, 1094),
+            ("att", 1, 64),
+            ("context", 64, 128),
+            ("template_rank", 1, 64),
+            ("slot_query", 64, 144),
+            ("left", 16, 64),
+            ("right", 16, 64),
+            ("gate", 16, 128),
+            ("compose", 64, 272),
+            ("final", 1, 192),
+        ] {
+            tensor(format!("{name}.weight"), &[output, input]);
+            tensor(format!("{name}.bias"), &[output]);
+        }
+        for (name, shape) in [
+            ("templates.weight", [1, 64]),
+            ("slots.weight", [12, 16]),
+            ("ops.weight", [5, 16]),
+            ("constants.weight", [16, 64]),
+        ] {
+            tensor(name.into(), &shape);
+        }
+        let mut artifact = serde_json::json!({
+            "schema":"ALR-NATIVE-NUMERIC-TEMPLATE-1",
+            "graph_sha256":graph_sha,
+            "templates":[[[0,[0,0],[0,1]]]],
+            "tensors":tensors
+        });
+        if let Some(representation) = representation {
+            artifact["representation"] = representation;
+        }
+        let bytes = serde_json::to_vec(&artifact)?;
+        NativeNumericTemplate::load(&bytes, &hex::encode(Sha256::digest(&bytes)), graph_sha)
+    }
+
+    #[test]
+    fn representation_metadata_is_validated_when_the_artifact_loads() {
+        for invalid in [
+            serde_json::json!({"schema":"unknown","mode":"axes"}),
+            serde_json::json!({"schema":"ALR-NUMERIC-TABLE-REPRESENTATION-1","mode":"raw"}),
+            serde_json::json!({"schema":"ALR-NUMERIC-TABLE-REPRESENTATION-1"}),
+            serde_json::json!({"schema":"ALR-NUMERIC-TABLE-REPRESENTATION-1","mode":"axes","trusted":true}),
+            serde_json::Value::Null,
+        ] {
+            assert!(load_fixture("graph", Some(invalid)).is_err());
+        }
+        let legacy = load_fixture("graph", None).unwrap();
+        for mode in [
+            None,
+            Some(TableFeatureMode::Aliases),
+            Some(TableFeatureMode::Axes),
+        ] {
+            assert!(legacy.require_representation(mode).is_ok());
+        }
+        for mode in [TableFeatureMode::Aliases, TableFeatureMode::Axes] {
+            let bound = load_fixture(
+                "graph",
+                Some(serde_json::json!({
+                    "schema":"ALR-NUMERIC-TABLE-REPRESENTATION-1","mode":mode
+                })),
+            )
+            .unwrap();
+            assert!(bound.require_representation(Some(mode)).is_ok());
+            assert!(bound.require_representation(None).is_err());
+        }
+    }
+
     #[test]
     fn templates_reject_dead_and_forward_dependencies() {
         assert!(shape_slots(&vec![(0, (0, 0), (0, 1)), (3, (2, 0), (0, 2))]).is_ok());

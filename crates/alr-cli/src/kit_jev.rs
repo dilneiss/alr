@@ -7,7 +7,7 @@
 
 use alr_models::jev_playground::{JevAnswerOutput, JevDecisionRequest, JevTypedJudgeEngine};
 use serde::{Deserialize, Serialize};
-use std::collections::HashMap;
+use std::collections::{BTreeMap, HashMap};
 use std::time::Instant;
 
 /// Full catalog (100 apps) with each model's requests and answer keys.
@@ -157,8 +157,92 @@ pub struct KitTestReport {
     pub gabarito_abstencoes: usize,
     pub gabarito_cobertura: f64,
     pub gabarito_pct: f64,
+    /// Separate, transparent answer-key metrics for Choice, Noul and Score.
+    /// Not a hosted JEV comparison or production qualification.
+    pub by_primitive: BTreeMap<String, KitPrimitiveMetrics>,
     pub latencia_total_ms: u64,
     pub apps: Vec<KitAppResult>,
+}
+
+/// Answer-key agreement. The historical Score metric allows a one-level error;
+/// strict matches use the actual numeric answer with no rounding to a level.
+#[derive(Debug, Clone, Default, Serialize)]
+pub struct KitPrimitiveMetrics {
+    pub total: usize,
+    pub correct_legacy: usize,
+    pub correct_strict: usize,
+    pub abstained: usize,
+    pub incorrect: usize,
+    pub coverage_pct: Option<f64>,
+    pub selective_accuracy_legacy_pct: Option<f64>,
+    pub raw_accuracy_legacy_pct: Option<f64>,
+    pub raw_accuracy_strict_pct: Option<f64>,
+    /// Only single, numeric Score labels contribute to continuous error.
+    pub score_numeric_targets: usize,
+    pub score_valid_predictions: usize,
+    pub score_mae_on_valid_predictions: Option<f64>,
+    pub score_within_0_1_pct: Option<f64>,
+    pub score_within_0_5_pct: Option<f64>,
+    #[serde(skip)]
+    score_absolute_error_sum: f64,
+    #[serde(skip)]
+    score_within_0_1_count: usize,
+    #[serde(skip)]
+    score_within_0_5_count: usize,
+}
+
+impl KitPrimitiveMetrics {
+    fn record(&mut self, result: KitMatch, strict_match: bool) {
+        self.total += 1;
+        match result {
+            KitMatch::Correct => self.correct_legacy += 1,
+            KitMatch::Incorrect => self.incorrect += 1,
+            KitMatch::Abstain => self.abstained += 1,
+        }
+        if strict_match && result == KitMatch::Correct {
+            self.correct_strict += 1;
+        }
+    }
+
+    fn record_numeric_score(
+        &mut self,
+        answer: Option<&JevAnswerOutput>,
+        expected: &serde_json::Value,
+    ) {
+        // Multiple acceptable gold values do not define one numerical error.
+        let Some(target) = expected.as_f64().filter(|x| x.is_finite()) else {
+            return;
+        };
+        self.score_numeric_targets += 1;
+        let Some(JevAnswerOutput::Score { score, .. }) = answer else {
+            return;
+        };
+        if !score.is_finite() {
+            return;
+        }
+        self.score_valid_predictions += 1;
+        let error = (f64::from(*score) - target).abs();
+        self.score_absolute_error_sum += error;
+        self.score_within_0_1_count += usize::from(error <= 0.1 + 1e-9);
+        self.score_within_0_5_count += usize::from(error <= 0.5 + 1e-9);
+    }
+
+    fn finalize(&mut self) {
+        let percent = |numerator: usize, denominator: usize| {
+            (denominator > 0).then(|| 100.0 * numerator as f64 / denominator as f64)
+        };
+        let decided = self.total - self.abstained;
+        self.coverage_pct = percent(decided, self.total);
+        self.selective_accuracy_legacy_pct = percent(self.correct_legacy, decided);
+        self.raw_accuracy_legacy_pct = percent(self.correct_legacy, self.total);
+        self.raw_accuracy_strict_pct = percent(self.correct_strict, self.total);
+        self.score_mae_on_valid_predictions = (self.score_valid_predictions > 0)
+            .then(|| self.score_absolute_error_sum / self.score_valid_predictions as f64);
+        self.score_within_0_1_pct =
+            percent(self.score_within_0_1_count, self.score_numeric_targets);
+        self.score_within_0_5_pct =
+            percent(self.score_within_0_5_count, self.score_numeric_targets);
+    }
 }
 
 #[derive(Debug, Serialize)]
@@ -199,6 +283,7 @@ pub fn run_all(catalog: &KitCatalog, engine: &JevTypedJudgeEngine) -> KitTestRep
     let mut executados = 0usize;
     let mut falhas = 0usize;
     let mut sem_exemplo = 0usize;
+    let mut by_primitive = BTreeMap::<String, KitPrimitiveMetrics>::new();
 
     for app in catalog.apps.iter().filter(|app| app.modelo) {
         let mut res = KitAppResult {
@@ -253,13 +338,31 @@ pub fn run_all(catalog: &KitCatalog, engine: &JevTypedJudgeEngine) -> KitTestRep
                         for (chave, esperado) in &caso.esperado {
                             res.gabarito_total += 1;
                             gabarito_total += 1;
-                            let Some(pergunta) = pedido.questions.get(chave) else {
-                                continue;
-                            };
-                            let Some(ans) = resposta.answers.get(chave) else {
-                                continue;
-                            };
-                            match confere(ans, esperado, &pergunta.r#type) {
+                            let primitive = pedido
+                                .questions
+                                .get(chave)
+                                .map(|q| q.r#type.as_str())
+                                .unwrap_or("missing_question");
+                            let result =
+                                match (pedido.questions.get(chave), resposta.answers.get(chave)) {
+                                    (Some(question), Some(answer)) => {
+                                        confere(answer, esperado, &question.r#type)
+                                    }
+                                    _ => KitMatch::Incorrect,
+                                };
+                            let strict_match =
+                                match (pedido.questions.get(chave), resposta.answers.get(chave)) {
+                                    (Some(question), Some(answer)) => {
+                                        confere_strict(answer, esperado, &question.r#type)
+                                    }
+                                    _ => false,
+                                };
+                            let metric = by_primitive.entry(primitive.to_string()).or_default();
+                            metric.record(result, strict_match);
+                            if primitive == "score" {
+                                metric.record_numeric_score(resposta.answers.get(chave), esperado);
+                            }
+                            match result {
                                 KitMatch::Correct => {
                                     res.gabarito_acertos += 1;
                                     gabarito_acertos += 1;
@@ -274,6 +377,26 @@ pub fn run_all(catalog: &KitCatalog, engine: &JevTypedJudgeEngine) -> KitTestRep
                     }
                 }
                 Err(erro) => {
+                    // A failed batch is not an opportunity to shrink the
+                    // answer-key denominator. Every labeled question in the
+                    // batch remains an incorrect result, including any key
+                    // whose question was missing from the request.
+                    if let Some(caso) = app.casos.get(indice) {
+                        for (key, expected) in &caso.esperado {
+                            res.gabarito_total += 1;
+                            gabarito_total += 1;
+                            let primitive = pedido
+                                .questions
+                                .get(key)
+                                .map(|q| q.r#type.as_str())
+                                .unwrap_or("missing_question");
+                            let metric = by_primitive.entry(primitive.to_string()).or_default();
+                            metric.record(KitMatch::Incorrect, false);
+                            if primitive == "score" {
+                                metric.record_numeric_score(None, expected);
+                            }
+                        }
+                    }
                     if res.erro.is_none() {
                         res.status = "erro".to_string();
                         res.erro = Some(erro.to_string());
@@ -300,6 +423,9 @@ pub fn run_all(catalog: &KitCatalog, engine: &JevTypedJudgeEngine) -> KitTestRep
         resultados.push(res);
     }
 
+    for metrics in by_primitive.values_mut() {
+        metrics.finalize();
+    }
     KitTestReport {
         total_apps: catalog.total,
         modelos: catalog.modelos,
@@ -322,6 +448,7 @@ pub fn run_all(catalog: &KitCatalog, engine: &JevTypedJudgeEngine) -> KitTestRep
         } else {
             0.0
         },
+        by_primitive,
         latencia_total_ms: inicio.elapsed().as_millis() as u64,
         apps: resultados,
     }
@@ -365,13 +492,18 @@ fn confere(answer: &JevAnswerOutput, esperado: &serde_json::Value, tipo: &str) -
             let JevAnswerOutput::Noul { noul } = answer else {
                 return KitMatch::Incorrect;
             };
+            if !noul.is_finite() || !(0.0..=1.0).contains(noul) {
+                return KitMatch::Incorrect;
+            }
+            let want = match esperado {
+                serde_json::Value::Bool(value) => *value,
+                serde_json::Value::Number(value) if value.as_i64() == Some(0) => false,
+                serde_json::Value::Number(value) if value.as_i64() == Some(1) => true,
+                _ => return KitMatch::Incorrect,
+            };
             if (*noul - 0.5).abs() < 1e-6 {
                 return KitMatch::Abstain;
             }
-            let want = esperado
-                .as_bool()
-                .or_else(|| esperado.as_i64().map(|n| n != 0))
-                .unwrap_or(false);
             if (*noul >= 0.5) == want {
                 KitMatch::Correct
             } else {
@@ -382,7 +514,7 @@ fn confere(answer: &JevAnswerOutput, esperado: &serde_json::Value, tipo: &str) -
             let Some(want) = esperado.as_f64() else {
                 return KitMatch::Incorrect;
             };
-            if matches!(answer, JevAnswerOutput::Score { score, .. } if ((*score as f64).round() - want).abs() <= 1.0)
+            if matches!(answer, JevAnswerOutput::Score { score, .. } if score.is_finite() && want.is_finite() && ((*score as f64).round() - want).abs() <= 1.0)
             {
                 KitMatch::Correct
             } else {
@@ -390,6 +522,25 @@ fn confere(answer: &JevAnswerOutput, esperado: &serde_json::Value, tipo: &str) -
             }
         }
         _ => KitMatch::Incorrect,
+    }
+}
+
+/// Strict answer-key match, independent of the legacy one-level Score tolerance.
+/// A numeric Score must match the declared value, not its nearest neighbor.
+fn confere_strict(answer: &JevAnswerOutput, expected: &serde_json::Value, kind: &str) -> bool {
+    if let serde_json::Value::Array(alternatives) = expected {
+        return alternatives
+            .iter()
+            .any(|item| confere_strict(answer, item, kind));
+    }
+    match kind {
+        "score" => matches!(
+            (answer, expected.as_f64()),
+            (JevAnswerOutput::Score { score, .. }, Some(target))
+                if score.is_finite() && target.is_finite()
+                    && (f64::from(*score) - target).abs() <= 1e-6
+        ),
+        _ => confere(answer, expected, kind) == KitMatch::Correct,
     }
 }
 
@@ -495,6 +646,7 @@ const KIT_PAGE: &str = r#####"<!DOCTYPE html>
         <div class="kpi"><div class="rotulo">Run on ALR</div><div class="valor" id="kpi-exec">—</div></div>
     </div>
     <p class="status-linha" id="status">Loading the kit catalog…</p>
+    <p class="status-linha" id="primitive-metrics"></p>
     <div id="secoes"></div>
     <p class="rodape">
         Source: <code>examples/kit-jev</code>, the same 100-app kit. Each model is assembled by the
@@ -644,6 +796,18 @@ async function testarTodos() {
             `(${dados.gabarito_pct.toFixed(1)}%) · coverage ${dados.gabarito_cobertura.toFixed(1)}% · ` +
             `${dados.gabarito_abstencoes} abstentions · ${dados.latencia_total_ms} ms total` +
             (dados.falhas ? ` · ${dados.falhas} failures` : '');
+        const byPrimitive = dados.by_primitive || {};
+        document.getElementById('primitive-metrics').textContent =
+            ['choice', 'noul', 'score'].map(kind => {
+                const m = byPrimitive[kind];
+                if (!m || !m.total) return `${kind.toUpperCase()}: no labeled cases`;
+                const strict = m.raw_accuracy_strict_pct?.toFixed(1) ?? 'n/a';
+                const covered = m.coverage_pct?.toFixed(1) ?? 'n/a';
+                const mae = kind === 'score' && m.score_mae_on_valid_predictions != null
+                    ? `, MAE ${m.score_mae_on_valid_predictions.toFixed(3)}, within ±0.1 ${m.score_within_0_1_pct?.toFixed(1) ?? 'n/a'}%`
+                    : '';
+                return `${kind.toUpperCase()}: strict ${m.correct_strict}/${m.total} (${strict}%), coverage ${covered}%${mae}`;
+            }).join(' · ');
         if (dados.falhas) status.className = 'status-linha erro';
         render();
     } catch (err) {
@@ -660,3 +824,126 @@ carregar();
 </body>
 </html>
 "#####;
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::json;
+
+    fn score(value: f32) -> JevAnswerOutput {
+        JevAnswerOutput::Score {
+            score: value,
+            legend: HashMap::new(),
+            probabilities: HashMap::new(),
+            confidence: 0.0,
+        }
+    }
+
+    #[test]
+    fn strict_score_does_not_count_a_neighboring_level_as_correct() {
+        let answer = score(2.0);
+        assert_eq!(confere(&answer, &json!(1), "score"), KitMatch::Correct);
+        assert!(!confere_strict(&answer, &json!(1), "score"));
+        assert!(confere_strict(&answer, &json!(2), "score"));
+        assert!(!confere_strict(&score(2.2), &json!(2), "score"));
+        assert!(!confere_strict(&score(f32::NAN), &json!(2), "score"));
+        assert_eq!(
+            confere(&score(f32::NAN), &json!(2), "score"),
+            KitMatch::Incorrect
+        );
+    }
+
+    #[test]
+    fn noul_invalid_values_and_invalid_gold_never_earn_credit() {
+        let answer = JevAnswerOutput::Noul { noul: f32::NAN };
+        assert_eq!(confere(&answer, &json!(false), "noul"), KitMatch::Incorrect);
+        let answer = JevAnswerOutput::Noul {
+            noul: f32::INFINITY,
+        };
+        assert_eq!(confere(&answer, &json!(false), "noul"), KitMatch::Incorrect);
+        let answer = JevAnswerOutput::Noul { noul: 0.1 };
+        for invalid_gold in [json!(null), json!(2), json!(-1), json!("false")] {
+            assert_eq!(confere(&answer, &invalid_gold, "noul"), KitMatch::Incorrect);
+        }
+        let undecided = JevAnswerOutput::Noul { noul: 0.5 };
+        assert_eq!(
+            confere(&undecided, &json!(false), "noul"),
+            KitMatch::Abstain
+        );
+        assert!(!confere_strict(&undecided, &json!(false), "noul"));
+    }
+
+    #[test]
+    fn primitive_summary_never_turns_abstentions_into_accuracy() {
+        let mut metrics = KitPrimitiveMetrics::default();
+        metrics.record(KitMatch::Correct, true);
+        metrics.record(KitMatch::Correct, false);
+        metrics.record(KitMatch::Abstain, false);
+        metrics.record(KitMatch::Incorrect, false);
+        metrics.finalize();
+        assert_eq!(metrics.total, 4);
+        assert_eq!(metrics.correct_legacy, 2);
+        assert_eq!(metrics.correct_strict, 1);
+        assert_eq!(metrics.abstained, 1);
+        assert_eq!(metrics.incorrect, 1);
+        assert_eq!(metrics.coverage_pct, Some(75.0));
+        assert_eq!(metrics.selective_accuracy_legacy_pct, Some(200.0 / 3.0));
+        assert_eq!(metrics.raw_accuracy_legacy_pct, Some(50.0));
+        assert_eq!(metrics.raw_accuracy_strict_pct, Some(25.0));
+    }
+
+    #[test]
+    fn numeric_score_mae_excludes_ambiguous_gold_and_counts_missing_predictions() {
+        let mut metrics = KitPrimitiveMetrics::default();
+        metrics.record(KitMatch::Correct, false);
+        metrics.record_numeric_score(Some(&score(2.0)), &json!(2));
+        metrics.record(KitMatch::Incorrect, false);
+        metrics.record_numeric_score(Some(&score(2.4)), &json!(2));
+        metrics.record(KitMatch::Incorrect, false);
+        metrics.record_numeric_score(None, &json!(2));
+        metrics.record(KitMatch::Incorrect, false);
+        metrics.record_numeric_score(Some(&score(1.0)), &json!([1, 2]));
+        metrics.finalize();
+        assert_eq!(metrics.score_numeric_targets, 3);
+        assert_eq!(metrics.score_valid_predictions, 2);
+        assert!((metrics.score_mae_on_valid_predictions.unwrap() - 0.2).abs() < 1e-6);
+        assert_eq!(metrics.score_within_0_1_pct, Some(100.0 / 3.0));
+        assert_eq!(metrics.score_within_0_5_pct, Some(200.0 / 3.0));
+        assert_eq!(metrics.total, 4);
+    }
+
+    #[test]
+    fn real_kit_reports_complete_per_primitive_accounting() {
+        let catalog = load_catalog().expect("committed Kit-JEV catalog");
+        let report = run_all(&catalog, &JevTypedJudgeEngine::new());
+        assert_eq!(report.total_apps, 100);
+        assert_eq!(report.executados, report.modelos);
+        let totals = report.by_primitive.values().fold(
+            (0usize, 0usize, 0usize),
+            |(all, correct, abstained), m| {
+                assert_eq!(m.total, m.correct_legacy + m.abstained + m.incorrect);
+                assert!(m.correct_strict <= m.correct_legacy);
+                (
+                    all + m.total,
+                    correct + m.correct_legacy,
+                    abstained + m.abstained,
+                )
+            },
+        );
+        assert_eq!(
+            totals,
+            (
+                report.gabarito_total,
+                report.gabarito_acertos,
+                report.gabarito_abstencoes
+            )
+        );
+        for kind in ["choice", "noul", "score"] {
+            assert!(report.by_primitive.get(kind).is_some_and(|m| m.total > 0));
+        }
+        println!(
+            "Kit-JEV local answer-key breakdown: {}",
+            serde_json::to_string(&report.by_primitive).unwrap()
+        );
+    }
+}

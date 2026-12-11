@@ -78,8 +78,9 @@ struct Table {
     data: BTreeMap<(usize, usize), Location>,
 }
 
-/// Immutable validated layouts. A private source copy prevents later mutation
-/// from detaching labels or offsets from the text whose digest was checked.
+/// Immutable, internally consistent layouts. A private source copy prevents
+/// later mutation from detaching labels or offsets from digest-checked text.
+/// The digest comes from the caller and does not authenticate source authorship.
 #[derive(Debug)]
 pub(crate) struct ValidatedTables {
     texts: Vec<String>,
@@ -95,7 +96,8 @@ impl ValidatedTables {
         );
         let mut ids = BTreeSet::new();
         ensure!(
-            records.iter().all(|r| !r.id.is_empty()
+            records.iter().all(|r| !r.id.trim().is_empty()
+                && !r.id.chars().any(char::is_control)
                 && r.id.len() <= 128
                 && ids.insert(&r.id)
                 && r.text.len() <= MAX_RECORD_BYTES
@@ -117,7 +119,9 @@ impl ValidatedTables {
             let record = records.get(layout.record).context("unknown table record")?;
             ensure!(mapped[layout.record].is_none(), "duplicate record layout");
             ensure!(
-                !layout.table_id.is_empty() && layout.table_id.len() <= 128,
+                !layout.table_id.trim().is_empty()
+                    && !layout.table_id.chars().any(char::is_control)
+                    && layout.table_id.len() <= 128,
                 "invalid table identity"
             );
             ensure!(!layout.cells.is_empty(), "empty table layout");
@@ -127,8 +131,12 @@ impl ValidatedTables {
                     cell.row <= MAX_COORDINATE && cell.column <= MAX_COORDINATE,
                     "table coordinate budget"
                 );
+                // Only the top-left corner may be structurally blank. Other
+                // cells must bind substantive text, not an empty or
+                // whitespace-only source span.
                 ensure!(
-                    start <= end && record.text.get(start..end) == Some(cell.cell.as_str()),
+                    ((cell.row == 0 && cell.column == 0) || !cell.cell.trim().is_empty())
+                        && record.text.get(start..end) == Some(cell.cell.as_str()),
                     "table cell surface or UTF-8 range mismatch"
                 );
             }
@@ -149,6 +157,30 @@ impl ValidatedTables {
                 .collect();
             ensure!(data_rows.len() <= 1, "multiple data rows in one record");
             let data_row = data_rows.first().copied();
+            // A data record may repeat an identical header label at distinct
+            // byte offsets (for example, "2025: 10 ; 2025: 10"). Both refer
+            // to the canonical header cell, not distinct table values.
+            // Never allow duplicate data coordinates, canonical headers,
+            // top-left corners, or header aliases with different surfaces.
+            let mut coordinates = BTreeMap::<(usize, usize), &str>::new();
+            ensure!(
+                ordered.iter().all(|cell| {
+                    let coordinate = (cell.row, cell.column);
+                    match coordinates.get(&coordinate) {
+                        Some(previous_surface) => {
+                            data_row.is_some()
+                                && cell.row == 0
+                                && cell.column != 0
+                                && *previous_surface == cell.cell.as_str()
+                        }
+                        None => {
+                            coordinates.insert(coordinate, cell.cell.as_str());
+                            true
+                        }
+                    }
+                }),
+                "duplicate table cell coordinate within record"
+            );
             let table = tables.entry(layout.table_id.clone()).or_default();
             if data_row.is_none() {
                 ensure!(
@@ -181,12 +213,16 @@ impl ValidatedTables {
                         "duplicate data coordinate"
                     );
                 }
-                cells.push(MappedCell {
-                    row: cell.row,
-                    column: cell.column,
-                    source,
-                    canonical: source,
-                });
+                // Preserve an empty corner in the structural header map, but
+                // never index a zero-length span as a bindable source cell.
+                if source.start < source.end {
+                    cells.push(MappedCell {
+                        row: cell.row,
+                        column: cell.column,
+                        source,
+                        canonical: source,
+                    });
+                }
             }
             mapped[layout.record] = Some(MappedRecord {
                 table_id: layout.table_id.clone(),
@@ -246,53 +282,59 @@ impl ValidatedTables {
         let Some(mapped) = &self.mapped[record] else {
             return Ok(None);
         };
-        for cell in &mapped.cells {
-            let source = cell.source;
-            if source.start == source.end || end <= source.start || source.end <= start {
-                continue;
-            }
-            ensure!(
-                source.start <= start && end <= source.end,
-                "span partially overlaps a table cell"
-            );
-            let canonical_start = cell
-                .canonical
-                .start
-                .checked_add(start - source.start)
-                .context("canonical table offset overflow")?;
-            let canonical_end = cell
-                .canonical
-                .start
-                .checked_add(end - source.start)
-                .context("canonical table offset overflow")?;
-            ensure!(
-                self.texts[cell.canonical.record].get(canonical_start..canonical_end) == Some(span),
-                "canonical table span mismatch"
-            );
-            let table = &self.tables[&mapped.table_id];
-            let literal = |location: Location| {
-                self.texts[location.record][location.start..location.end].to_owned()
-            };
-            let row_label = if cell.row == 0 {
-                String::new()
-            } else {
-                literal(table.data[&(cell.row, 0)])
-            };
-            return Ok(Some(TableBinding {
-                canonical_record: cell.canonical.record,
-                canonical_start,
-                canonical_end,
-                row_label,
-                column_label: literal(table.headers[&cell.column]),
-                cell_prefix: text[source.start..start].to_owned(),
-                cell_suffix: text[end..source.end].to_owned(),
-                table_id: mapped.table_id.clone(),
-                row: cell.row,
-                column: cell.column,
-                alias: source != cell.canonical,
-            }));
+        // Cells are ordered by non-overlapping source ranges at construction.
+        // Only nonempty source cells are indexed, in non-overlapping order.
+        // Binary search locates the sole candidate without a secondary scan.
+        let first_overlap = mapped
+            .cells
+            .partition_point(|cell| cell.source.end <= start);
+        let Some(cell) = mapped.cells.get(first_overlap) else {
+            return Ok(None);
+        };
+        let source = cell.source;
+        if end <= source.start {
+            return Ok(None);
         }
-        Ok(None)
+        ensure!(
+            source.start <= start && end <= source.end,
+            "span partially overlaps a table cell"
+        );
+        let canonical_start = cell
+            .canonical
+            .start
+            .checked_add(start - source.start)
+            .context("canonical table offset overflow")?;
+        let canonical_end = cell
+            .canonical
+            .start
+            .checked_add(end - source.start)
+            .context("canonical table offset overflow")?;
+        ensure!(
+            self.texts[cell.canonical.record].get(canonical_start..canonical_end) == Some(span),
+            "canonical table span mismatch"
+        );
+        let table = &self.tables[&mapped.table_id];
+        let literal = |location: Location| {
+            self.texts[location.record][location.start..location.end].to_owned()
+        };
+        let row_label = if cell.row == 0 {
+            String::new()
+        } else {
+            literal(table.data[&(cell.row, 0)])
+        };
+        Ok(Some(TableBinding {
+            canonical_record: cell.canonical.record,
+            canonical_start,
+            canonical_end,
+            row_label,
+            column_label: literal(table.headers[&cell.column]),
+            cell_prefix: text[source.start..start].to_owned(),
+            cell_suffix: text[end..source.end].to_owned(),
+            table_id: mapped.table_id.clone(),
+            row: cell.row,
+            column: cell.column,
+            alias: source != cell.canonical,
+        }))
     }
 }
 
@@ -417,6 +459,54 @@ mod tests {
     }
 
     #[test]
+    fn identical_headers_in_distinct_tables_keep_independent_sources() {
+        let (mut records, mut layouts) = fixture(&[0, 1, 2]);
+        let (other_records, other_layouts) = fixture(&[0, 1, 2]);
+        let offset = records.len();
+        for mut record in other_records {
+            record.id = format!("independent_{}", record.id);
+            records.push(record);
+        }
+        for mut layout in other_layouts {
+            layout.record += offset;
+            layout.table_id = "independent_financials".into();
+            layouts.push(layout);
+        }
+
+        let tables = ValidatedTables::new(&records, &layouts).unwrap();
+        let range = cell(&layouts[1], 0, 1).utf8_range;
+        let first = tables.bind(1, range[0], range[1]).unwrap().unwrap();
+        let second = tables
+            .bind(1 + offset, range[0], range[1])
+            .unwrap()
+            .unwrap();
+        assert_eq!(first.column_label, second.column_label);
+        assert_eq!(first.column_label, "2024");
+        assert_eq!(first.canonical_record, 0);
+        assert_eq!(second.canonical_record, offset);
+        assert_ne!(first.table_id, second.table_id);
+        assert!(first.alias && second.alias);
+
+        // Matching numeric text in separate tables must also retain its own
+        // data-record provenance instead of collapsing into a shared source.
+        let value_range = cell(&layouts[1], 1, 1).utf8_range;
+        let first_value = tables
+            .bind(1, value_range[0] + 1, value_range[1])
+            .unwrap()
+            .unwrap();
+        let second_value = tables
+            .bind(1 + offset, value_range[0] + 1, value_range[1])
+            .unwrap()
+            .unwrap();
+        assert_eq!(first_value.row_label, second_value.row_label);
+        assert_eq!(first_value.column_label, second_value.column_label);
+        assert_eq!(first_value.canonical_record, 1);
+        assert_eq!(second_value.canonical_record, 1 + offset);
+        assert_ne!(first_value.table_id, second_value.table_id);
+        assert!(!first_value.alias && !second_value.alias);
+    }
+
+    #[test]
     fn equal_values_at_distinct_coordinates_are_never_aliases() {
         let (records, layouts) = fixture(&[0, 1, 2]);
         let tables = ValidatedTables::new(&records, &layouts).unwrap();
@@ -443,6 +533,42 @@ mod tests {
     }
 
     #[test]
+    fn validated_bindings_remain_bound_to_original_source_snapshot() {
+        let (mut records, mut layouts) = fixture(&[0, 1, 2]);
+        let source = cell(&layouts[1], 1, 1).utf8_range;
+        let alias = cell(&layouts[1], 0, 1).utf8_range;
+        let validated = ValidatedTables::new(&records, &layouts).unwrap();
+        let baseline = validated
+            .bind(1, source[0] + 1, source[1])
+            .unwrap()
+            .unwrap();
+        let canonical_alias = validated.bind(1, alias[0], alias[1]).unwrap().unwrap();
+
+        // Caller-owned inputs may be reused after construction. They must
+        // never replace the digest-checked bytes or canonical coordinates.
+        records[0].text = "forged header".into();
+        records[1].text = "forged revenue".into();
+        layouts[0].cells.clear();
+        layouts[1].cells.clear();
+
+        assert_eq!(
+            validated
+                .bind(1, source[0] + 1, source[1])
+                .unwrap()
+                .unwrap(),
+            baseline
+        );
+        assert_eq!(
+            validated.bind(1, alias[0], alias[1]).unwrap().unwrap(),
+            canonical_alias
+        );
+        assert_eq!(baseline.row_label, "Revenue");
+        assert_eq!(baseline.column_label, "2024");
+        assert_eq!(canonical_alias.canonical_record, 0);
+        assert!(canonical_alias.alias);
+    }
+
+    #[test]
     fn physical_columns_and_metadata_order_do_not_define_coordinates() {
         let (records, mut layouts) = fixture(&[2, 0, 1]);
         let source = cell(&layouts[1], 1, 2).clone();
@@ -458,6 +584,172 @@ mod tests {
         assert_eq!((binding.row, binding.column), (1, 2));
         assert_eq!(binding.column_label, "2025");
         assert_eq!(binding.row_label, "Revenue");
+    }
+
+    #[test]
+    fn binary_cell_lookup_preserves_gap_and_boundary_semantics() {
+        let (records, mut layouts) = fixture(&[2, 0, 1]);
+        for layout in &mut layouts {
+            layout.cells.reverse();
+        }
+        let tables = ValidatedTables::new(&records, &layouts).unwrap();
+        for layout in &layouts {
+            let mut cells: Vec<_> = layout.cells.iter().collect();
+            cells.sort_by_key(|cell| cell.utf8_range);
+            for cell in &cells {
+                let [start, end] = cell.utf8_range;
+                if start < end {
+                    assert!(tables.bind(layout.record, start, end).unwrap().is_some());
+                }
+            }
+            for pair in cells.windows(2) {
+                let [left_start, left_end] = pair[0].utf8_range;
+                let [right_start, right_end] = pair[1].utf8_range;
+                if left_end < right_start {
+                    assert!(tables
+                        .bind(layout.record, left_end, right_start)
+                        .unwrap()
+                        .is_none());
+                }
+                if left_start < left_end && right_start < right_end {
+                    assert!(tables
+                        .bind(layout.record, left_end - 1, right_start + 1)
+                        .is_err());
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn binary_lookup_matches_exhaustive_linear_overlap_reference() {
+        // Compare every nonempty ASCII span, including spans wholly in gaps,
+        // fully inside cells, and crossing one or multiple cell boundaries.
+        // The oracle deliberately uses the caller's unsorted cell metadata.
+        for order in [&[0, 1, 2][..], &[2, 0, 1][..], &[1, 2, 0][..]] {
+            let (records, mut layouts) = fixture(order);
+            for layout in &mut layouts {
+                layout.cells.reverse();
+            }
+            let validated = ValidatedTables::new(&records, &layouts).unwrap();
+            for layout in &layouts {
+                let text = &records[layout.record].text;
+                assert!(text.is_ascii());
+                for start in 0..text.len() {
+                    for end in start + 1..=text.len() {
+                        let overlaps: Vec<_> = layout
+                            .cells
+                            .iter()
+                            .filter(|cell| {
+                                let [cell_start, cell_end] = cell.utf8_range;
+                                cell_start < cell_end && start < cell_end && cell_start < end
+                            })
+                            .collect();
+                        let result = validated.bind(layout.record, start, end);
+                        match overlaps.as_slice() {
+                            [] => assert!(
+                                matches!(&result, Ok(None)),
+                                "expected gap for record {}, span {start}..{end}: {result:?}",
+                                layout.record
+                            ),
+                            [cell]
+                                if cell.utf8_range[0] <= start
+                                    && end <= cell.utf8_range[1] =>
+                            {
+                                let bound = result
+                                    .unwrap_or_else(|error| {
+                                        panic!(
+                                            "unexpected binding error at {start}..{end}: {error}"
+                                        )
+                                    })
+                                    .expect("contained cell span must bind");
+                                assert_eq!((bound.row, bound.column), (cell.row, cell.column));
+                            }
+                            _ => assert!(
+                                result.is_err(),
+                                "expected partial-overlap error for record {}, span {start}..{end}: {result:?}",
+                                layout.record
+                            ),
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn empty_corner_does_not_hide_overlap_with_next_cell() {
+        let records = [record("header", "a 2024"), record("data", "Revenue 10")];
+        let layouts = [
+            TableRecordLayout {
+                record: 0,
+                table_id: "edge".into(),
+                cells: vec![
+                    TableCell {
+                        row: 0,
+                        column: 0,
+                        utf8_range: [2, 2],
+                        cell: String::new(),
+                    },
+                    TableCell {
+                        row: 0,
+                        column: 1,
+                        utf8_range: [2, 6],
+                        cell: "2024".into(),
+                    },
+                ],
+            },
+            TableRecordLayout {
+                record: 1,
+                table_id: "edge".into(),
+                cells: vec![
+                    TableCell {
+                        row: 1,
+                        column: 0,
+                        utf8_range: [0, 7],
+                        cell: "Revenue".into(),
+                    },
+                    TableCell {
+                        row: 1,
+                        column: 1,
+                        utf8_range: [8, 10],
+                        cell: "10".into(),
+                    },
+                ],
+            },
+        ];
+        let tables = ValidatedTables::new(&records, &layouts).unwrap();
+        assert!(tables.bind(0, 0, 1).unwrap().is_none());
+        assert_eq!(tables.bind(0, 2, 4).unwrap().unwrap().column_label, "2024");
+        let error = tables.bind(0, 1, 3).unwrap_err();
+        assert!(
+            error
+                .to_string()
+                .contains("span partially overlaps a table cell"),
+            "unexpected boundary rejection: {error}"
+        );
+        // Exhaust every possible nonempty span in the header containing an
+        // empty corner. The empty declaration must never mask a real cell.
+        for start in 0..records[0].text.len() {
+            for end in start + 1..=records[0].text.len() {
+                let overlaps_header = start < 6 && end > 2;
+                let result = tables.bind(0, start, end);
+                if !overlaps_header {
+                    assert!(
+                        matches!(&result, Ok(None)),
+                        "unexpected mapping for corner span {start}..{end}: {result:?}"
+                    );
+                } else if 2 <= start && end <= 6 {
+                    let bound = result.unwrap().expect("header cell should bind");
+                    assert_eq!((bound.row, bound.column), (0, 1));
+                    assert_eq!(bound.column_label, "2024");
+                } else {
+                    assert!(
+                        result.is_err(),
+                        "partial overlap must fail for corner span {start}..{end}: {result:?}"
+                    );
+                }
+            }
+        }
     }
 
     #[test]
@@ -539,6 +831,85 @@ mod tests {
     }
 
     #[test]
+    fn empty_cells_cannot_forge_table_axes_or_values() {
+        let (records, layouts) = fixture(&[0, 1, 2]);
+        for (record_index, row, column) in [(0, 0, 1), (1, 1, 0), (1, 1, 1)] {
+            let mut forged = layouts.clone();
+            let target = forged[record_index]
+                .cells
+                .iter_mut()
+                .find(|cell| cell.row == row && cell.column == column)
+                .unwrap();
+            target.utf8_range[1] = target.utf8_range[0];
+            target.cell.clear();
+            let error = ValidatedTables::new(&records, &forged).unwrap_err();
+            assert!(
+                error
+                    .to_string()
+                    .contains("table cell surface or UTF-8 range mismatch"),
+                "unexpected empty-cell rejection: {error}"
+            );
+        }
+        // The intentionally blank upper-left header corner remains valid.
+        assert!(ValidatedTables::new(&records, &layouts).is_ok());
+    }
+
+    #[test]
+    fn whitespace_only_cells_cannot_replace_labels_or_values() {
+        let (records, layouts) = fixture(&[0, 1, 2]);
+        for (record_index, row, column) in [(0, 0, 1), (1, 0, 1), (1, 1, 0), (1, 1, 1)] {
+            let mut forged = layouts.clone();
+            let target = forged[record_index]
+                .cells
+                .iter_mut()
+                .find(|cell| cell.row == row && cell.column == column)
+                .unwrap();
+            let start = target.utf8_range[0];
+            assert_eq!(&records[record_index].text[start - 1..start], " ");
+            target.utf8_range = [start - 1, start];
+            target.cell = " ".into();
+            let error = ValidatedTables::new(&records, &forged).unwrap_err();
+            assert!(
+                error
+                    .to_string()
+                    .contains("table cell surface or UTF-8 range mismatch"),
+                "unexpected whitespace-cell rejection: {error}"
+            );
+        }
+        assert!(ValidatedTables::new(&records, &layouts).is_ok());
+    }
+
+    #[test]
+    fn distinct_spans_cannot_claim_duplicate_logical_coordinates() {
+        let (records, layouts) = fixture(&[0, 1, 2]);
+        for index in [0, 1] {
+            let mut forged = layouts.clone();
+            let duplicate = forged[index]
+                .cells
+                .iter()
+                .find(|cell| cell.column == 1 && cell.row == 0)
+                .unwrap()
+                .clone();
+            let target = forged[index]
+                .cells
+                .iter_mut()
+                .find(|cell| cell.column == 2 && cell.row == 0)
+                .unwrap();
+            target.column = duplicate.column;
+            assert_ne!(target.utf8_range, duplicate.utf8_range);
+            let error = ValidatedTables::new(&records, &forged).unwrap_err();
+            assert!(
+                error
+                    .to_string()
+                    .contains("duplicate table cell coordinate within record"),
+                "unexpected coordinate rejection: {error}"
+            );
+        }
+        // Identical textual values in different columns remain independent.
+        assert!(ValidatedTables::new(&records, &layouts).is_ok());
+    }
+
+    #[test]
     fn identical_headers_keep_distinct_column_identity() {
         let headers = ["", "2025", "2025"];
         let (h, hl) = serialize_row(0, 0, &headers, &headers, &[0, 1, 2]);
@@ -568,6 +939,10 @@ mod tests {
         assert!(ValidatedTables::new(&[], &[]).is_err());
         assert!(ValidatedTables::new(&[record("same", "1"), record("same", "2")], &[]).is_err());
         assert!(ValidatedTables::new(&[record("", "1")], &[]).is_err());
+        assert!(ValidatedTables::new(&[record("  ", "1")], &[]).is_err());
+        assert!(ValidatedTables::new(&[record("\t", "1")], &[]).is_err());
+        assert!(ValidatedTables::new(&[record("source\nforged", "1")], &[]).is_err());
+        assert!(ValidatedTables::new(&[record("source\0forged", "1")], &[]).is_err());
         assert!(ValidatedTables::new(&[record(&"i".repeat(129), "1")], &[]).is_err());
         assert!(
             ValidatedTables::new(&[record("large", &"x".repeat(MAX_RECORD_BYTES))], &[]).is_ok()
@@ -576,6 +951,21 @@ mod tests {
             ValidatedTables::new(&[record("large", &"x".repeat(MAX_RECORD_BYTES + 1))], &[])
                 .is_err()
         );
+    }
+
+    #[test]
+    fn table_identity_requires_non_whitespace_content() {
+        let (records, layouts) = fixture(&[0, 1, 2]);
+        for invalid in ["", "  ", "\t", "\n", "table\nforged", "table\0forged"] {
+            let mut forged = layouts.clone();
+            forged[0].table_id = invalid.into();
+            let error = ValidatedTables::new(&records, &forged).unwrap_err();
+            assert!(
+                error.to_string().contains("invalid table identity"),
+                "unexpected table identity rejection: {error}"
+            );
+        }
+        assert!(ValidatedTables::new(&records, &layouts).is_ok());
     }
 
     #[test]

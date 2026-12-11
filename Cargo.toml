@@ -77,6 +77,15 @@ clap = { version = "4.5", features = ["derive"] }
 colored = "2.1"
 axum = { version = "0.7", features = ["json"] }
 
+# Incremental compilation previously accumulated >120 GB of disposable
+# artifacts across debug/research profiles. Keep normal build outputs and
+# debuginfo, but avoid persistent per-edit incremental object caches.
+[profile.dev]
+incremental = false
+
+[profile.test]
+incremental = false
+
 [profile.release]
 opt-level = 3
 lto = true
@@ -91,6 +100,6 @@ inherits = "release"
 opt-level = 3
 lto = false
 codegen-units = 16
-incremental = true
+incremental = false
 strip = "none"
 

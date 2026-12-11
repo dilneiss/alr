@@ -85,6 +85,9 @@ jobs:
           python3 scripts/prepare_release_metadata.py --sha "${{ github.sha }}" --run-number "${{ github.run_number }}" --notes-out /tmp/ci-release-notes.md
           python3 -m unittest discover -s scripts -p test_ensure_release_tag.py -v
           python3 -m unittest discover -s scripts -p test_verify_logical_certificate.py -v
+          # Synthetic candidate-ranking regressions: no sealed evaluation data.
+          python3 -m unittest discover -s scripts -p test_v9_9_3_rerank_frontier.py -v
+          python3 -m unittest discover -s scripts -p test_v9_9_3_ranking_failure_slices.py -v
 
       - name: Verify Documentation Links
         run: python3 scripts/check_doc_links.py
@@ -161,6 +164,11 @@ jobs:
 
       - name: Run Workspace Tests
         run: cargo test --workspace --locked --no-fail-fast
+
+      # Research-only modules are not exercised by default-feature workspace tests.
+      # A failure here blocks all downstream release jobs.
+      - name: Research Table Evidence Regression Gate
+        run: cargo test -p alr-models --features research-diagnostics --lib research_table_cells --locked
 
       - name: Run Research Relation Tests and Synthetic Batch CLI Checks
         run: |

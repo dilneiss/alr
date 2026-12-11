@@ -861,6 +861,9 @@ impl NativeProgramModel {
         question: &str,
         tables: Option<(&[TableRecordLayout], TableFeatureMode)>,
     ) -> Result<(ProgramFeatures, Vec<Mention>)> {
+        if let Some(planner) = &self.template_planner {
+            planner.require_representation(tables.map(|(_, mode)| mode))?;
+        }
         ensure!(
             graph.artifact_sha256 == self.graph_sha256,
             "wrong graph artifact"
@@ -1167,6 +1170,162 @@ impl NativeProgramModel {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn representation_graph() -> NativeGraph {
+        let mut tensors = serde_json::Map::new();
+        let mut tensor = |name: String, shape: &[usize]| {
+            tensors.insert(
+                name,
+                serde_json::json!({
+                    "shape":shape,"values":vec![0_f32;shape.iter().product::<usize>()]
+                }),
+            );
+        };
+        for (name, shape) in [
+            ("parser.word.weight", vec![3, 48]),
+            ("parser.char.weight", vec![4096, 32]),
+            ("parser.language.weight", vec![2, 8]),
+            ("parser.arc", vec![64, 64]),
+            ("length.weight", vec![25, 8]),
+            ("role", vec![7, 64]),
+        ] {
+            tensor(name.into(), &shape);
+        }
+        for (name, output, input) in [
+            ("parser.dep.0", 64, 128),
+            ("parser.gov.0", 64, 128),
+            ("parser.root_bias", 1, 64),
+            ("pred", 1, 128),
+            ("p", 64, 128),
+            ("span.0", 96, 392),
+            ("span.2", 64, 96),
+            ("rolebias", 7, 128),
+            ("count", 17, 128),
+        ] {
+            tensor(format!("{name}.weight"), &[output, input]);
+            tensor(format!("{name}.bias"), &[output]);
+        }
+        for layer in 0..2 {
+            for reverse in ["", "_reverse"] {
+                for (name, shape) in [
+                    ("weight_ih", vec![192, if layer == 0 { 88 } else { 128 }]),
+                    ("weight_hh", vec![192, 64]),
+                    ("bias_ih", vec![192]),
+                    ("bias_hh", vec![192]),
+                ] {
+                    tensor(format!("parser.context.{name}_l{layer}{reverse}"), &shape);
+                }
+            }
+        }
+        let bytes = serde_json::to_vec(&serde_json::json!({
+            "schema":"ALR-NATIVE-GRAPH-1","vocabulary":{},"tensors":tensors
+        }))
+        .unwrap();
+        NativeGraph::load(&bytes, &hex::encode(Sha256::digest(&bytes))).unwrap()
+    }
+
+    fn representation_model(
+        graph: &NativeGraph,
+        mode: Option<TableFeatureMode>,
+    ) -> NativeProgramModel {
+        let representation = mode.map(|mode| {
+            serde_json::json!({
+                "schema":"ALR-NUMERIC-TABLE-REPRESENTATION-1","mode":mode
+            })
+        });
+        let planner = crate::research_native_numeric_template::tests::load_fixture(
+            &graph.artifact_sha256,
+            representation,
+        )
+        .unwrap();
+        NativeProgramModel {
+            schema: "ALR-NATIVE-PROGRAM-1".into(),
+            graph_sha256: graph.artifact_sha256.clone(),
+            tensors: BTreeMap::new(),
+            template_planner: None,
+        }
+        .with_template_planner(planner)
+        .unwrap()
+    }
+
+    #[test]
+    fn bound_templates_reject_raw_and_mismatched_entry_points_before_encoding() {
+        let graph = representation_graph();
+        for mode in [TableFeatureMode::Aliases, TableFeatureMode::Axes] {
+            let model = representation_model(&graph, Some(mode));
+            let wrong = if mode == TableFeatureMode::Axes {
+                TableFeatureMode::Aliases
+            } else {
+                TableFeatureMode::Axes
+            };
+            // Invalid records and an empty question also prove the representation
+            // guard runs before source parsing or encoder computation.
+            let errors = [
+                model.features(&graph, &[], "").unwrap_err(),
+                model.propose(&graph, &[], "").unwrap_err(),
+                model.rank_programs(&graph, &[], "", &[]).unwrap_err(),
+                model
+                    .table_features(&graph, &[], "", &[], wrong)
+                    .unwrap_err(),
+                model
+                    .propose_table(&graph, &[], "", &[], wrong)
+                    .unwrap_err(),
+                model
+                    .rank_table_programs(&graph, &[], "", (&[], wrong), &[])
+                    .unwrap_err(),
+            ];
+            for error in errors {
+                assert_eq!(
+                    error.to_string(),
+                    "numeric template representation mode mismatch"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn matching_representation_preserves_text_transfer_and_legacy_feature_math() {
+        let graph = representation_graph();
+        let records: Vec<NumericRecord> = vec![serde_json::from_value(serde_json::json!({
+            "id":"source","text":"2 3","sha256":digest("2 3")
+        }))
+        .unwrap()];
+        let legacy = representation_model(&graph, None);
+        let expected = legacy.features(&graph, &records, "total").unwrap();
+        let original = legacy.propose(&graph, &records, "total").unwrap();
+        assert!(!original.is_empty());
+        let programs: Vec<_> = original.iter().map(|p| p.program.clone()).collect();
+        let original_rank = legacy
+            .rank_programs(&graph, &records, "total", &programs)
+            .unwrap();
+        for mode in [TableFeatureMode::Aliases, TableFeatureMode::Axes] {
+            let bound = representation_model(&graph, Some(mode));
+            // Empty layouts are legitimate explicit table-mode text transfer;
+            // the declared mode cannot be inferred from the presence of cells.
+            for model in [&legacy, &bound] {
+                let actual = model
+                    .table_features(&graph, &records, "total", &[], mode)
+                    .unwrap();
+                assert_eq!(actual.q, expected.q);
+                assert_eq!(actual.n, expected.n);
+                let proposed = model
+                    .propose_table(&graph, &records, "total", &[], mode)
+                    .unwrap();
+                assert_eq!(
+                    serde_json::to_value(&proposed).unwrap(),
+                    serde_json::to_value(&original).unwrap()
+                );
+                let ranked = model
+                    .rank_table_programs(&graph, &records, "total", (&[], mode), &programs)
+                    .unwrap();
+                assert_eq!(
+                    serde_json::to_value(&ranked).unwrap(),
+                    serde_json::to_value(&original_rank).unwrap()
+                );
+            }
+        }
+    }
+
     #[test]
     fn table_inference_keeps_the_exact_canonical_mention_budget() {
         for count in [MAX_NUMBERS, MAX_NUMBERS + 1] {

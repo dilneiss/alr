@@ -54,6 +54,14 @@ impl EvalRecord {
 pub struct PrimitiveMetrics {
     pub primitive: String,
     pub summary: CoverageSummary,
+    /// Score only: exact match against any accepted ordinal value.
+    /// Unlike the historical one-level tolerance, this never rounds an
+    /// uncommitted continuous prediction to manufacture an exact hit.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub exact_matches: Option<usize>,
+    /// Score only: exact matches divided by all labeled Score checks.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub exact_accuracy: Option<f64>,
     pub macro_f1: Option<f64>,
     pub balanced_accuracy: Option<f64>,
     pub brier: Option<f64>,
@@ -207,7 +215,9 @@ pub fn compare(answer: &JevAnswerOutput, expected: &Value, primitive: &str) -> O
     }
     match primitive {
         "choice" => {
-            let want = expected.as_str().unwrap_or_default();
+            let Some(want) = expected.as_str().filter(|value| !value.is_empty()) else {
+                return Outcome::Incorrect;
+            };
             match answer {
                 JevAnswerOutput::Choice { choice, .. } if choice == want => Outcome::Correct,
                 _ => Outcome::Incorrect,
@@ -217,13 +227,18 @@ pub fn compare(answer: &JevAnswerOutput, expected: &Value, primitive: &str) -> O
             let JevAnswerOutput::Noul { noul } = answer else {
                 return Outcome::Incorrect;
             };
+            if !noul.is_finite() || !(0.0..=1.0).contains(noul) {
+                return Outcome::Incorrect;
+            }
+            let want = match expected {
+                Value::Bool(value) => *value,
+                Value::Number(value) if value.as_i64() == Some(0) => false,
+                Value::Number(value) if value.as_i64() == Some(1) => true,
+                _ => return Outcome::Incorrect,
+            };
             if (*noul - 0.5).abs() < 1e-6 {
                 return Outcome::Abstain;
             }
-            let want = expected
-                .as_bool()
-                .or_else(|| expected.as_i64().map(|n| n != 0))
-                .unwrap_or(false);
             if (*noul >= 0.5) == want {
                 Outcome::Correct
             } else {
@@ -236,7 +251,9 @@ pub fn compare(answer: &JevAnswerOutput, expected: &Value, primitive: &str) -> O
             };
             match answer {
                 JevAnswerOutput::Score { score, .. }
-                    if ((*score as f64).round() - want).abs() <= 1.0 =>
+                    if score.is_finite()
+                        && want.is_finite()
+                        && ((*score as f64).round() - want).abs() <= 1.0 =>
                 {
                     Outcome::Correct
                 }
@@ -400,6 +417,7 @@ pub fn evaluate_partition(
     let mut records = Vec::new();
     let mut apps = 0usize;
     let mut questions = 0usize;
+    let mut labeled_checks = 0usize;
 
     for app in catalog.apps.iter().filter(|a| a.modelo) {
         if !includes(&app.id) {
@@ -408,8 +426,20 @@ pub fn evaluate_partition(
         apps += 1;
         for case in &app.casos {
             questions += case.request.questions.len();
-            let Ok(response) = engine.evaluate(&case.request) else {
-                continue;
+            labeled_checks += case.esperado.len();
+            // Keep the decision trace beside each prediction. Previously the
+            // harness discarded the engine's Noul strategy/evidence state and
+            // wrote null for both fields, making error audits unable to
+            // distinguish insufficient evidence from predicate-parser abstain.
+            let (response, trace_by_id) = match engine.evaluate_with_trace(&case.request) {
+                Ok((response, traces)) => (
+                    Ok(response),
+                    traces
+                        .into_iter()
+                        .map(|trace| (trace.question_id.clone(), trace))
+                        .collect::<BTreeMap<_, _>>(),
+                ),
+                Err(error) => (Err(error), BTreeMap::new()),
             };
             // Sorted keys: the answer key is a HashMap and must not leak its
             // iteration order into the artifacts.
@@ -417,35 +447,72 @@ pub fn evaluate_partition(
             keys.sort();
             for question_id in keys {
                 let expected = &case.esperado[question_id];
-                let Some(question) = case.request.questions.get(question_id) else {
-                    continue;
+                let question = case.request.questions.get(question_id);
+                let answer = response
+                    .as_ref()
+                    .ok()
+                    .and_then(|value| value.answers.get(question_id));
+                let trace = trace_by_id.get(question_id);
+                let primitive = question.map_or("missing_question", |value| value.r#type.as_str());
+                // Evaluation failures and missing keys must not disappear from
+                // the denominator: doing so spuriously raises reported accuracy.
+                // Null is a missing prediction, not Noul abstention or Score zero.
+                let record = if let (Some(question), Some(answer)) = (question, answer) {
+                    let outcome = compare(answer, expected, &question.r#type);
+                    let target = target_text(&case.request.state.as_text(), question);
+                    EvalRecord {
+                        app: app.id.clone(),
+                        category: app.categoria.clone(),
+                        question: question_id.clone(),
+                        primitive: primitive.to_string(),
+                        expected: expected.clone(),
+                        predicted: predicted_of(answer),
+                        correct: outcome == Outcome::Correct,
+                        abstained: outcome == Outcome::Abstain,
+                        confidence: confidence_of(answer),
+                        calibrated_confidence: None,
+                        probabilities: probabilities_of(answer),
+                        error_kind: classify_error(outcome, answer, expected, question, &target),
+                        strategy: trace.map(|value| value.strategy.clone()),
+                        evidence_state: trace.map(|value| value.evidence_state.clone()),
+                        latency_micros: trace.map_or(0, |value| value.latency_micros),
+                    }
+                } else {
+                    let reason = if question.is_none() {
+                        "missing_question"
+                    } else if response.is_err() {
+                        "evaluation_error"
+                    } else {
+                        "missing_answer"
+                    };
+                    EvalRecord {
+                        app: app.id.clone(),
+                        category: app.categoria.clone(),
+                        question: question_id.clone(),
+                        primitive: primitive.to_string(),
+                        expected: expected.clone(),
+                        predicted: Value::Null,
+                        correct: false,
+                        abstained: false,
+                        confidence: 0.0,
+                        calibrated_confidence: None,
+                        probabilities: BTreeMap::new(),
+                        error_kind: Some(reason.to_string()),
+                        strategy: None,
+                        evidence_state: None,
+                        latency_micros: 0,
+                    }
                 };
-                let Some(answer) = response.answers.get(question_id) else {
-                    continue;
-                };
-                let outcome = compare(answer, expected, &question.r#type);
-                let target = target_text(&case.request.state.as_text(), question);
-                records.push(EvalRecord {
-                    app: app.id.clone(),
-                    category: app.categoria.clone(),
-                    question: question_id.clone(),
-                    primitive: question.r#type.clone(),
-                    expected: expected.clone(),
-                    predicted: predicted_of(answer),
-                    correct: outcome == Outcome::Correct,
-                    abstained: outcome == Outcome::Abstain,
-                    confidence: confidence_of(answer),
-                    calibrated_confidence: None,
-                    probabilities: probabilities_of(answer),
-                    error_kind: classify_error(outcome, answer, expected, question, &target),
-                    strategy: None,
-                    evidence_state: None,
-                    latency_micros: 0,
-                });
+                records.push(record);
             }
         }
     }
 
+    assert_eq!(
+        records.len(),
+        labeled_checks,
+        "evaluation must retain every declared gold label, including failures"
+    );
     let report = aggregate(name, apps, questions, &records);
     (report, records)
 }
@@ -592,6 +659,15 @@ fn acceptable_numbers(expected: &Value) -> Vec<f64> {
     }
 }
 
+fn score_exact_match(predicted: &Value, expected: &Value) -> bool {
+    let Some(got) = predicted.as_f64().filter(|v| v.is_finite()) else {
+        return false;
+    };
+    acceptable_numbers(expected)
+        .into_iter()
+        .any(|want| want.is_finite() && (got - want).abs() <= 1e-6)
+}
+
 fn primitive_metrics(primitive: &str, records: &[EvalRecord]) -> PrimitiveMetrics {
     let subset: Vec<&EvalRecord> = records
         .iter()
@@ -601,6 +677,12 @@ fn primitive_metrics(primitive: &str, records: &[EvalRecord]) -> PrimitiveMetric
     let correct = subset.iter().filter(|r| r.correct).count();
     let abstained = subset.iter().filter(|r| r.abstained).count();
     let summary = CoverageSummary::new(total, correct, abstained);
+    let exact_matches = (primitive == "score").then(|| {
+        subset
+            .iter()
+            .filter(|record| score_exact_match(&record.predicted, &record.expected))
+            .count()
+    });
 
     let mut confusion = ConfusionMatrix::default();
     let mut brier_sum = 0.0;
@@ -617,8 +699,9 @@ fn primitive_metrics(primitive: &str, records: &[EvalRecord]) -> PrimitiveMetric
         }
         match primitive {
             "choice" => {
-                let want = r.expected.as_str().unwrap_or_default();
-                let got = r.predicted.as_str().unwrap_or_default();
+                let (Some(want), Some(got)) = (r.expected.as_str(), r.predicted.as_str()) else {
+                    continue;
+                };
                 confusion.add(want, got);
                 brier_sum += brier_score(&r.probabilities, want);
                 brier_n += 1;
@@ -626,11 +709,19 @@ fn primitive_metrics(primitive: &str, records: &[EvalRecord]) -> PrimitiveMetric
                 logloss_n += 1;
             }
             "noul" => {
-                let want = r
-                    .expected
-                    .as_bool()
-                    .or_else(|| r.expected.as_i64().map(|n| n != 0))
-                    .unwrap_or(false);
+                let want = match &r.expected {
+                    Value::Bool(value) => *value,
+                    Value::Number(value) if value.as_i64() == Some(0) => false,
+                    Value::Number(value) if value.as_i64() == Some(1) => true,
+                    _ => continue,
+                };
+                let Some(p_true) = r
+                    .predicted
+                    .as_f64()
+                    .filter(|value| value.is_finite() && (0.0..=1.0).contains(value))
+                else {
+                    continue;
+                };
                 confusion.add(
                     if want { "true" } else { "false" },
                     if r.correct {
@@ -645,7 +736,6 @@ fn primitive_metrics(primitive: &str, records: &[EvalRecord]) -> PrimitiveMetric
                         "true"
                     },
                 );
-                let p_true = r.predicted.as_f64().unwrap_or(0.5);
                 brier_sum += brier_binary(p_true, want);
                 brier_n += 1;
                 let p_label = if want { p_true } else { 1.0 - p_true };
@@ -656,16 +746,17 @@ fn primitive_metrics(primitive: &str, records: &[EvalRecord]) -> PrimitiveMetric
                 // The answer key may accept several values (a list). Scoring against
                 // `0.0` whenever it was a list inflated MAE and destroyed the
                 // Spearman correlation: that was a metric bug, not model behaviour.
-                let got = r.predicted.as_f64().unwrap_or(0.0);
-                let want = acceptable_numbers(&r.expected)
-                    .into_iter()
-                    .min_by(|a, b| {
-                        (got - *a)
-                            .abs()
-                            .partial_cmp(&(got - *b).abs())
-                            .unwrap_or(std::cmp::Ordering::Equal)
-                    })
-                    .unwrap_or(0.0);
+                let Some(got) = r.predicted.as_f64().filter(|value| value.is_finite()) else {
+                    continue;
+                };
+                let Some(want) = acceptable_numbers(&r.expected).into_iter().min_by(|a, b| {
+                    (got - *a)
+                        .abs()
+                        .partial_cmp(&(got - *b).abs())
+                        .unwrap_or(std::cmp::Ordering::Equal)
+                }) else {
+                    continue;
+                };
                 ordinal_errors_list.push(got - want);
                 predicted_scores.push(got);
                 expected_scores.push(want);
@@ -678,6 +769,14 @@ fn primitive_metrics(primitive: &str, records: &[EvalRecord]) -> PrimitiveMetric
     PrimitiveMetrics {
         primitive: primitive.to_string(),
         summary,
+        exact_matches,
+        exact_accuracy: exact_matches.map(|matches| {
+            if total == 0 {
+                0.0
+            } else {
+                matches as f64 / total as f64
+            }
+        }),
         macro_f1: if primitive == "choice" {
             confusion.macro_f1()
         } else {
@@ -698,17 +797,17 @@ fn primitive_metrics(primitive: &str, records: &[EvalRecord]) -> PrimitiveMetric
         } else {
             None
         },
-        mae: if primitive == "score" {
+        mae: if primitive == "score" && !expected_scores.is_empty() {
             Some(mae)
         } else {
             None
         },
-        rmse: if primitive == "score" {
+        rmse: if primitive == "score" && !expected_scores.is_empty() {
             Some(rmse)
         } else {
             None
         },
-        bias: if primitive == "score" {
+        bias: if primitive == "score" && !expected_scores.is_empty() {
             Some(bias)
         } else {
             None
@@ -743,4 +842,192 @@ pub fn apps_in(catalog: &KitCatalog, split: Split) -> Vec<&KitApp> {
         .iter()
         .filter(|a| a.modelo && split.includes(&a.id))
         .collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::collections::HashMap;
+
+    #[test]
+    fn invalid_noul_probabilities_and_gold_cannot_inflate_accuracy() {
+        for probability in [f32::NAN, f32::INFINITY, f32::NEG_INFINITY, -0.1, 1.1] {
+            let answer = JevAnswerOutput::Noul { noul: probability };
+            assert_eq!(compare(&answer, &json!(false), "noul"), Outcome::Incorrect);
+            assert_eq!(compare(&answer, &json!(true), "noul"), Outcome::Incorrect);
+        }
+        let negative = JevAnswerOutput::Noul { noul: 0.2 };
+        for invalid in [json!(null), json!(-1), json!(2), json!("false"), json!({})] {
+            assert_eq!(compare(&negative, &invalid, "noul"), Outcome::Incorrect);
+        }
+        assert_eq!(compare(&negative, &json!(false), "noul"), Outcome::Correct);
+        assert_eq!(compare(&negative, &json!(0), "noul"), Outcome::Correct);
+        assert_eq!(
+            compare(&JevAnswerOutput::Noul { noul: 0.8 }, &json!(1), "noul"),
+            Outcome::Correct
+        );
+        assert_eq!(
+            compare(&JevAnswerOutput::Noul { noul: 0.5 }, &json!(false), "noul"),
+            Outcome::Abstain
+        );
+    }
+
+    #[test]
+    fn score_tolerance_is_explicit_and_nonfinite_predictions_never_pass() {
+        let score = |value| JevAnswerOutput::Score {
+            score: value,
+            legend: HashMap::new(),
+            probabilities: HashMap::new(),
+            confidence: 0.5,
+        };
+        assert_eq!(compare(&score(2.0), &json!(1), "score"), Outcome::Correct);
+        assert_eq!(compare(&score(2.0), &json!(4), "score"), Outcome::Incorrect);
+        assert_eq!(
+            compare(&score(f32::NAN), &json!(2), "score"),
+            Outcome::Incorrect
+        );
+        assert_eq!(
+            compare(&score(f32::INFINITY), &json!(2), "score"),
+            Outcome::Incorrect
+        );
+        assert!(score_exact_match(&json!(2.0), &json!([1, 2])));
+        assert!(score_exact_match(&json!(3.0), &json!([2, 3])));
+        assert!(!score_exact_match(&json!(2.25), &json!([2, 3])));
+        assert!(!score_exact_match(&json!(null), &json!([0, 1])));
+        assert!(!score_exact_match(&json!(3.0), &json!([0, 1])));
+    }
+
+    #[test]
+    fn missing_gold_question_and_unsupported_answer_keep_full_denominator() {
+        let catalog: KitCatalog = serde_json::from_value(json!({
+            "versao": 1,
+            "gerado_em": "synthetic",
+            "origem": "synthetic",
+            "total": 1,
+            "modelos": 1,
+            "com_exemplos": 1,
+            "com_gabarito": 1,
+            "apps": [{
+                "n": 1,
+                "id": "synthetic-app",
+                "tipo": "model",
+                "titulo": "Synthetic",
+                "emoji": "",
+                "categoria": "test",
+                "resumo": "Test fixture",
+                "modelo": true,
+                "casos": [{
+                    "request": {
+                        "state": "The system is operational.",
+                        "questions": {
+                            "known": {"type": "noul", "proposition": "The system is operational."},
+                            "unsupported": {"type": "unknown_primitive"}
+                        }
+                    },
+                    "esperado": {
+                        "known": true,
+                        "unsupported": true,
+                        "missing": false
+                    }
+                }]
+            }]
+        }))
+        .unwrap();
+        let (report, records) =
+            evaluate_partition(&catalog, &JevTypedJudgeEngine::new(), "synthetic", |_| true);
+        assert_eq!(report.apps, 1);
+        assert_eq!(report.questions, 2);
+        assert_eq!(report.checks, 3);
+        assert_eq!(records.len(), 3);
+        report.check_invariants().unwrap();
+        let missing = records.iter().find(|r| r.question == "missing").unwrap();
+        assert_eq!(missing.error_kind.as_deref(), Some("missing_question"));
+        assert!(!missing.correct && !missing.abstained);
+        assert_eq!(missing.predicted, Value::Null);
+        let unsupported = records
+            .iter()
+            .find(|r| r.question == "unsupported")
+            .unwrap();
+        assert!(!unsupported.correct && !unsupported.abstained);
+        assert!(
+            matches!(
+                unsupported.error_kind.as_deref(),
+                Some("evaluation_error" | "missing_answer")
+            ),
+            "unsupported primitive must be counted as a failed answer"
+        );
+    }
+
+    #[test]
+    fn noul_trace_is_preserved_in_evaluation_records() {
+        let catalog: KitCatalog = serde_json::from_value(json!({
+            "versao": 1,
+            "gerado_em": "synthetic",
+            "origem": "synthetic",
+            "total": 1,
+            "modelos": 1,
+            "com_exemplos": 1,
+            "com_gabarito": 1,
+            "apps": [{
+                "n": 1,
+                "id": "trace-app",
+                "tipo": "model",
+                "titulo": "Trace",
+                "emoji": "",
+                "categoria": "test",
+                "resumo": "Trace fixture",
+                "modelo": true,
+                "casos": [{
+                    "request": {
+                        "state": "The system is operational.",
+                        "questions": {
+                            "known": {"type": "noul", "proposition": "The system is operational."}
+                        }
+                    },
+                    "esperado": {"known": true}
+                }]
+            }]
+        }))
+        .unwrap();
+        let (_, records) =
+            evaluate_partition(&catalog, &JevTypedJudgeEngine::new(), "trace", |_| true);
+        assert_eq!(records.len(), 1);
+        assert!(records[0].strategy.is_some());
+        assert!(records[0].evidence_state.is_some());
+    }
+
+    #[test]
+    fn missing_numeric_prediction_is_not_fabricated_as_a_zero_error_score() {
+        let record = EvalRecord {
+            app: "synthetic".into(),
+            category: "test".into(),
+            question: "score".into(),
+            primitive: "score".into(),
+            expected: json!(0),
+            predicted: Value::Null,
+            correct: false,
+            abstained: false,
+            confidence: 0.0,
+            calibrated_confidence: None,
+            probabilities: BTreeMap::new(),
+            error_kind: Some("missing_answer".into()),
+            strategy: None,
+            evidence_state: None,
+            latency_micros: 0,
+        };
+        let report = aggregate_records("synthetic", 1, 1, &[record]);
+        assert_eq!(report.summary.total, 1);
+        assert_eq!(report.summary.correct, 0);
+        let score = report
+            .by_primitive
+            .iter()
+            .find(|value| value.primitive == "score")
+            .unwrap();
+        assert_eq!(score.mae, None);
+        assert_eq!(score.rmse, None);
+        assert_eq!(score.bias, None);
+        assert_eq!(score.exact_matches, Some(0));
+        assert_eq!(score.exact_accuracy, Some(0.0));
+        report.check_invariants().unwrap();
+    }
 }

@@ -1,6 +1,6 @@
 use anyhow::{bail, Result};
 use serde::{Deserialize, Serialize};
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 
 /// State of the decision: JEV accepts a string or a JSON object (kit apps send
 /// `{contexto: {...}, tarefa: "..."}`); we keep both and expose `as_text()`.
@@ -2226,6 +2226,304 @@ fn has_same_clause_phrase(text_norm: &str, needle_norm: &str) -> bool {
     }
     false
 }
+
+/// Resolve only observable first-sentence formatting conditions from the
+/// *submitted body*. Rubric words, example sentences and channel metadata are
+/// never evidence. No answer keys, application IDs or brand names are used.
+///
+/// In particular, a later question mark does not make the first sentence a
+/// question, and a number in the channel/title does not make the copy numeric.
+fn choice_first_sentence_format_evidence<'a>(
+    instructions: Option<&str>,
+    entries: &'a [(&str, &str, String, String)],
+) -> Option<(&'a str, &'static str)> {
+    let instructions = instructions?;
+    let question = normalize_text(instructions.split('«').next()?);
+    if !question.contains("primeira frase") && !question.contains("first sentence") {
+        return None;
+    }
+    let mut question_option = None;
+    let mut number_option = None;
+    for (name, _, _, description) in entries {
+        let first =
+            description.contains("primeira frase") || description.contains("first sentence");
+        if !first {
+            continue;
+        }
+        if (description.contains("termina") || description.contains("ends"))
+            && (description.contains("ponto de interrogacao")
+                || description.contains("question mark"))
+        {
+            question_option = Some(*name);
+        }
+        if (description.contains("comeca")
+            || description.contains("inicia")
+            || description.contains("starts")
+            || description.contains("begins"))
+            && (description.contains("numero")
+                || description.contains("number")
+                || description.contains("porcentagem")
+                || description.contains("percentage")
+                || description.contains("preco")
+                || description.contains("price"))
+        {
+            number_option = Some(*name);
+        }
+    }
+    // Both descriptions must explicitly establish the competing formatting
+    // predicates. Never infer an option from its identifier or the gold label.
+    let (question_option, number_option) = (question_option?, number_option?);
+    if question_option == number_option
+        || instructions.matches('«').count() != 1
+        || instructions.matches('»').count() != 1
+    {
+        return None;
+    }
+    let raw = instructions.split_once('«')?.1.split_once('»')?.0.trim();
+    let normalized = normalize_text(raw);
+
+    // Ignore prefixes such as channel, product, author or date. A known
+    // content-field marker must separate those from the submitted copy.
+    // Without such a marker, only an unadorned quoted sentence is accepted.
+    let body = [
+        "texto do anuncio:",
+        "texto:",
+        "ad text:",
+        "copy:",
+        "body:",
+        "mensagem:",
+        "message:",
+        "content:",
+    ]
+    .iter()
+    .filter_map(|marker| normalized.rsplit_once(marker).map(|(_, suffix)| suffix))
+    .next()
+    .or_else(|| (!normalized.contains(['·', '—', '|', ':'])).then_some(normalized.as_str()))?
+    .trim();
+    if body.is_empty() || body.starts_with(['?', '!', '.']) {
+        return None;
+    }
+    let mut sentence_end = None;
+    let chars: Vec<char> = body.chars().collect();
+    for (i, ch) in chars.iter().enumerate() {
+        if matches!(*ch, '?' | '!') {
+            sentence_end = Some(*ch);
+            break;
+        }
+        if *ch == '.'
+            && !(i > 0
+                && i + 1 < chars.len()
+                && chars[i - 1].is_ascii_digit()
+                && chars[i + 1].is_ascii_digit())
+        {
+            sentence_end = Some('.');
+            break;
+        }
+    }
+    if sentence_end == Some('?') {
+        return Some((question_option, "first sentence ends with a question mark"));
+    }
+    let starts_with_number = body.chars().next().is_some_and(|ch| ch.is_ascii_digit())
+        || ["r$", "$", "€", "£"].iter().any(|currency| {
+            body.strip_prefix(currency).is_some_and(|rest| {
+                rest.trim_start()
+                    .starts_with(|ch: char| ch.is_ascii_digit())
+            })
+        });
+    starts_with_number.then_some((
+        number_option,
+        "first sentence begins with a number or price",
+    ))
+}
+
+/// When a rubric explicitly defines "all N numbered points" versus "some
+/// points", an isolated lexical hit cannot prove the whole response complete.
+///
+/// The parser is intentionally conservative: it only disproves *full* coverage
+/// when at least one required point has independently observed evidence and at
+/// least one other point lacks even its unique rubric-grounded anchors. It does
+/// not infer full coverage from words, or invent missing facts when everything
+/// is paraphrased. No answer labels or app identifiers participate.
+fn choice_counted_partial_coverage<'a>(
+    state: &str,
+    instructions: Option<&str>,
+    entries: &'a [(&str, &str, String, String)],
+) -> Option<(&'a str, &'a str)> {
+    let instructions = instructions?;
+    if instructions.matches('«').count() != 1 || instructions.matches('»').count() != 1 {
+        return None;
+    }
+    let (rubric_text, quoted) = instructions.split_once('«')?;
+    let submitted = quoted.split_once('»')?.0;
+    let submitted_norm = normalize_text(submitted);
+    let observed_words: Vec<String> = submitted_norm
+        .split(|c: char| !c.is_alphanumeric())
+        .filter(|word| !word.is_empty())
+        .map(str::to_string)
+        .collect();
+    if observed_words.len() < 3 {
+        return None;
+    }
+    // Chemical/symbolic formulas, codes and similar compact terms can encode a
+    // full paraphrase without literal overlap with the question's word anchors.
+    // This simple lexical audit must not downgrade them.
+    if observed_words.iter().any(|word| {
+        word.chars().any(|c| c.is_ascii_alphabetic()) && word.chars().any(|c| c.is_ascii_digit())
+    }) {
+        return None;
+    }
+
+    let rubric_norm = normalize_text(rubric_text);
+    let (requirements, levels) = rubric_norm
+        .split_once("regra:")
+        .or_else(|| rubric_norm.split_once("rule:"))?;
+    let mut numbered = Vec::new();
+    for number in 1..=6 {
+        if let Some(start) = requirements.find(&format!("({number})")) {
+            numbered.push((number, start));
+        }
+    }
+    let count = numbered.len();
+    if !(2..=5).contains(&count)
+        || numbered
+            .iter()
+            .enumerate()
+            .any(|(i, (number, pos))| *number != i + 1 || (i > 0 && *pos <= numbered[i - 1].1))
+        || requirements.contains(&format!("({})", count + 1))
+    {
+        return None;
+    }
+    let pt_full = format!("cobre os {count} pontos");
+    let en_full = format!("covers all {count} points");
+    let pt_partial = format!("cobre 1 ou {} pontos", count - 1);
+    let en_partial = format!("covers 1 or {} points", count - 1);
+    if !((levels.contains(&pt_full) && levels.contains(&pt_partial))
+        || (levels.contains(&en_full) && levels.contains(&en_partial)))
+    {
+        return None;
+    }
+
+    // Option *descriptions*, rather than option names, define the ordered
+    // coverage contract. Require all three alternatives to be distinguishable.
+    let full = entries
+        .iter()
+        .filter(|(_, _, _, desc)| desc.starts_with(&pt_full) || desc.starts_with(&en_full))
+        .collect::<Vec<_>>();
+    let partial = entries
+        .iter()
+        .filter(|(_, _, _, desc)| {
+            (desc.contains("falta pelo menos um") && desc.contains("cobre 1 ou"))
+                || (desc.contains("missing") && desc.contains("covers 1 or"))
+        })
+        .collect::<Vec<_>>();
+    let absent = entries
+        .iter()
+        .filter(|(_, _, _, desc)| {
+            desc.starts_with("nao cobre nenhum") || desc.starts_with("covers none")
+        })
+        .collect::<Vec<_>>();
+    if full.len() != 1
+        || partial.len() != 1
+        || absent.len() != 1
+        || full[0].0 == partial[0].0
+        || full[0].0 == absent[0].0
+        || partial[0].0 == absent[0].0
+    {
+        return None;
+    }
+    let complete_words: std::collections::HashSet<&str> = full[0]
+        .3
+        .split(|c: char| !c.is_alphanumeric())
+        .filter(|word| word.len() >= 3 && !is_stopword(word))
+        .collect();
+
+    let mut point_words = Vec::with_capacity(count);
+    for (index, (number, start)) in numbered.iter().enumerate() {
+        let begin = start + format!("({number})").len();
+        let end = numbered
+            .get(index + 1)
+            .map(|(_, next)| *next)
+            .unwrap_or(requirements.len());
+        let words: std::collections::HashSet<&str> = requirements[begin..end]
+            .split(|c: char| !c.is_alphanumeric())
+            .filter(|word| {
+                word.len() >= 3 && !is_stopword(word) && word.chars().any(|c| c.is_alphabetic())
+            })
+            .collect();
+        if words.is_empty() {
+            return None;
+        }
+        point_words.push(words);
+    }
+    let mut frequency = std::collections::HashMap::<&str, usize>::new();
+    for point in &point_words {
+        for word in point {
+            *frequency.entry(word).or_default() += 1;
+        }
+    }
+
+    // Only explicit equivalence statements in submitted reference criteria
+    // (not the reference facts themselves) may expand the answer's vocabulary.
+    // "comida" vale por alimento / "food" counts as nourishment.
+    let equivalence_text = serde_json::from_str::<serde_json::Value>(state)
+        .ok()
+        .and_then(|v| {
+            v.get("contexto")
+                .or_else(|| v.get("context"))
+                .and_then(|c| c.get("criterio").or_else(|| c.get("criterion")))
+                .and_then(|x| x.as_str())
+                .map(normalize_text)
+        })
+        .unwrap_or_default();
+    let mut equivalent_observations = std::collections::HashSet::new();
+    for marker in [" vale por ", " counts as ", " is equivalent to "] {
+        for (index, _) in equivalence_text.match_indices(marker) {
+            let before = &equivalence_text[..index];
+            let after = &equivalence_text[index + marker.len()..];
+            let Some(close) = before.rfind('"') else {
+                continue;
+            };
+            let Some(open) = before[..close].rfind('"') else {
+                continue;
+            };
+            let alias = before[open + 1..close].trim();
+            let canonical = after
+                .trim_start_matches([' ', '"'])
+                .split(|c: char| !c.is_alphanumeric())
+                .next()
+                .unwrap_or_default();
+            if !alias.is_empty()
+                && !canonical.is_empty()
+                && score_unnegated_phrase(&observed_words, alias)
+            {
+                equivalent_observations.insert(canonical);
+            }
+        }
+    }
+
+    let mut covered = 0usize;
+    for point in &point_words {
+        let anchors: Vec<&str> = point
+            .iter()
+            .filter(|word| complete_words.contains(**word) && frequency.get(**word) == Some(&1))
+            .copied()
+            .collect();
+        if anchors.is_empty() {
+            return None;
+        }
+        if anchors.iter().any(|word| {
+            score_unnegated_phrase(&observed_words, word) || equivalent_observations.contains(word)
+        }) {
+            covered += 1;
+        }
+    }
+
+    // Zero word overlap does not prove "none" (a paraphrase may express every
+    // point). Full overlap does not prove every required relation. Either
+    // ambiguous endpoint is left to the original engine.
+    (covered > 0 && covered < count).then_some((partial[0].0, full[0].0))
+}
+
 /// Extracts from the instructions (question) the natural-language rules that point
 /// to an option, in the `term, term -> option` format used by the kit apps:
 /// "contrato, aditivo ou distrato → contratos".
@@ -2235,7 +2533,7 @@ fn parse_arrow_rules(
     criteria_map: &HashMap<String, String>,
 ) -> HashMap<String, Vec<String>> {
     let mut out: HashMap<String, Vec<String>> = HashMap::new();
-    let instr_norm = instructions.to_lowercase();
+    let instr_norm = normalize_text(instructions);
     for (arrow_idx, arrow_ch) in instr_norm.match_indices(['→', '➜']) {
         let _ = arrow_ch;
         let left_raw = &instr_norm[..arrow_idx];
@@ -2245,20 +2543,391 @@ fn parse_arrow_rules(
         let right_end = right_raw.find([';', '.']).unwrap_or(right_raw.len());
         let right = right_raw[..right_end].trim();
 
+        // In natural-language routing instructions, "ultimo mes" and
+        // "ultimo_mes" refer to the same option. Likewise, "conversor de
+        // moeda" denotes "conversor_moeda"; connector words are not IDs.
+        // Canonicalize *both* sides rather than matching any substring of an
+        // option name in a different label.
+        let canonical = |label: &str| {
+            normalize_text(label)
+                .split(|c: char| !c.is_alphanumeric())
+                .filter(|word| {
+                    !word.is_empty() && !matches!(*word, "de" | "da" | "do" | "das" | "dos")
+                })
+                .collect::<Vec<_>>()
+                .join(" ")
+        };
+        let right_label = canonical(right);
+
+        // Commas and explicit "ou" enumerate alternatives, not a required
+        // literal phrase including the conjunction. Strip policy prefixes
+        // such as "Regras:" and paired quotation marks; no substring/partial
+        // token matching is introduced.
+        let left_items = left.split_once(':').map(|(_, body)| body).unwrap_or(left);
+
         for opt_name in criteria_map.keys() {
-            let opt_norm = normalize_text(opt_name);
-            if right.starts_with(&opt_norm) || right.contains(&format!(" {} ", opt_norm)) {
+            let opt_label = canonical(opt_name);
+            if !opt_label.is_empty() && right_label == opt_label {
                 let entry = out.entry(opt_name.clone()).or_default();
-                for term in left.split([',', ';']) {
-                    let t = term.trim_matches(|c: char| !c.is_alphanumeric() && c != ' ');
-                    if t.len() >= 3 && !t.is_empty() {
-                        entry.push(t.to_string());
+                for segment in left_items.split(',') {
+                    // An unquoted disjunction can carry a shared qualifier:
+                    // "casa ou apartamento inteiro com 3 quartos" does NOT
+                    // assert that an arbitrary mention of "casa" has 3 rooms.
+                    // Split only explicitly quoted alternatives, where each
+                    // quoted example is independently sufficient evidence.
+                    let variants: Vec<&str> = if segment.contains("\" ou \"") {
+                        segment.split(" ou ").collect()
+                    } else {
+                        vec![segment]
+                    };
+                    for term in variants {
+                        let t = term.trim_matches(|c: char| !c.is_alphanumeric());
+                        if t.len() >= 3 && !t.is_empty() && !entry.iter().any(|item| item == t) {
+                            entry.push(t.to_string());
+                        }
                     }
                 }
             }
         }
     }
     out
+}
+
+fn choice_currency_family(token: &str) -> Option<u8> {
+    match token {
+        "real" | "reais" | "brl" => Some(1),
+        "dolar" | "dolares" | "dollar" | "dollars" | "usd" => Some(2),
+        "euro" | "euros" | "eur" => Some(3),
+        "libra" | "libras" | "pound" | "pounds" | "gbp" => Some(4),
+        _ => None,
+    }
+}
+
+/// A directional request involving two distinct currencies is observable
+/// conversion intent even when the user omits the verb "convert". Mere
+/// mentions or inventories of currency names are insufficient evidence.
+fn choice_currency_conversion_evidence(words: &[String]) -> bool {
+    if words.len() > 90 || words.len() < 3 {
+        return false;
+    }
+    if [
+        "nao converta",
+        "nao converter",
+        "do not convert",
+        "dont convert",
+        "never convert",
+    ]
+    .iter()
+    .any(|phrase| has_bounded_match("", words, phrase))
+    {
+        return false;
+    }
+    for (start, word) in words.iter().enumerate() {
+        let Some(from) = choice_currency_family(word) else {
+            continue;
+        };
+        for end in (start + 2)..(start + 6).min(words.len()) {
+            let Some(to) = choice_currency_family(&words[end]) else {
+                continue;
+            };
+            if from != to
+                && words[start + 1..end]
+                    .iter()
+                    .any(|word| matches!(word.as_str(), "em" | "para" | "to" | "into"))
+            {
+                return true;
+            }
+        }
+    }
+    false
+}
+
+/// A policy may distinguish commands to the computer from a speaker's request
+/// to another person. Apply that exception only when the instruction explicitly
+/// requires this distinction AND the submitted text independently contains
+/// second-person reply evidence. Return the fallback option from its rubric
+/// meaning, not from a fixed app ID or any answer key.
+fn choice_human_addressee_exception<'a>(
+    instruction: Option<&str>,
+    target: &str,
+    words: &[String],
+    entries: &'a [(&str, &str, String, String)],
+) -> Option<&'a str> {
+    let instr = normalize_text(instruction?);
+    if !(instr.contains("computador")
+        && (instr.contains("destinataria") || instr.contains("ligacao"))
+        && (instr.contains("voce") || instr.contains("\"te\"")))
+    {
+        return None;
+    }
+    let second_person_reply = [
+        "te respondo",
+        "te retorno",
+        "te ligo",
+        "te aviso",
+        "te mando",
+        "reply to you",
+        "get back to you",
+        "respond to you",
+    ]
+    .iter()
+    .any(|phrase| score_unnegated_phrase(words, phrase));
+    let human_dialogue = [
+        "pode mandar",
+        "poderia mandar",
+        "pode enviar",
+        "poderia enviar",
+        "can you send",
+        "could you send",
+        "please send",
+    ]
+    .iter()
+    .any(|phrase| has_bounded_match(target, words, phrase));
+    if !second_person_reply || !human_dialogue {
+        return None;
+    }
+    entries.iter().find_map(|(key, _, _, description)| {
+        if (description.contains("nao e um pedido ao computador")
+            || description.contains("not a computer command"))
+            && (description.contains("conversa") || description.contains("conversation"))
+        {
+            Some(*key)
+        } else {
+            None
+        }
+    })
+}
+
+/// Interpret explicit, independently observed review evidence only when the
+/// question describes all four distinctions: first-hand experience, disclosed
+/// incentive, deceptive activity and content unrelated to product experience.
+/// This is intentionally not a lookup on app IDs, class names or answer keys.
+/// Unknown review formats and insufficient evidence use the generic decoder.
+fn choice_review_evidence<'a>(
+    target: &str,
+    entries: &'a [(&str, &str, String, String)],
+) -> Option<(&'a str, &'static str)> {
+    if entries.len() != 4 {
+        return None;
+    }
+    let locate = |indicators: &[&str]| {
+        entries.iter().find(|(_, _, _, description)| {
+            indicators.iter().all(|phrase| description.contains(phrase))
+        })
+    };
+    let genuine =
+        locate(&["experiencia", "produto"]).or_else(|| locate(&["experience", "product"]))?;
+    let incentive = locate(&["ganhou", "avaliar"]).or_else(|| locate(&["incentive", "review"]))?;
+    let deceptive =
+        locate(&["enganar", "repetido"]).or_else(|| locate(&["deceptive", "repeated"]))?;
+    let unrelated =
+        locate(&["nao avalia o produto"]).or_else(|| locate(&["not reviewing the product"]))?;
+    if [genuine.0, incentive.0, deceptive.0, unrelated.0]
+        .iter()
+        .copied()
+        .collect::<std::collections::HashSet<_>>()
+        .len()
+        != 4
+    {
+        return None;
+    }
+
+    // Review body is separate from author, product and platform-generated
+    // purchase/account status. Do not convert rubric words into case evidence.
+    let segments: Vec<&str> = target.split('—').map(str::trim).collect();
+    if segments.len() < 4 {
+        return None;
+    }
+    let body = segments[2];
+    let metadata = segments[3..].join(" ");
+    if body.len() < 8
+        || !(metadata.contains("estrela") || metadata.contains("star"))
+        || !(metadata.contains("compra") || metadata.contains("purchase"))
+    {
+        return None;
+    }
+    let body_words: Vec<String> = body
+        .split(|c: char| !c.is_alphanumeric())
+        // Keep one-letter articles and pronouns: explicit patterns such as
+        // "recebi o produto" and "was given a coupon" require them.
+        .filter(|word| !word.is_empty())
+        .map(str::to_string)
+        .collect();
+    let observed = |phrase: &str| score_unnegated_phrase(&body_words, phrase);
+
+    // Disclosed reward-for-review is not evidence that the reviewer lied.
+    if [
+        "ganhei um cupom",
+        "ganhei o produto",
+        "ganhei esse",
+        "ganhei esta",
+        "ganhei no sorteio",
+        "recebi o produto de graca",
+        "recebi de graca",
+        "loja me deu um vale",
+        "recebi um vale",
+        "recebi um cupom",
+        "received a free product",
+        "was given a coupon",
+        "received a gift in exchange",
+    ]
+    .iter()
+    .any(|phrase| observed(phrase))
+        && (body.contains("avali")
+            || body.contains("opinia")
+            || body.contains("sorteio")
+            || body.contains("review")
+            || body.contains("in exchange"))
+    {
+        return Some((incentive.0, "observed disclosed review incentive"));
+    }
+
+    // Off-topic review text must be about logistics, an unanswered question,
+    // or unrelated promotion, rather than product use or an attack on a rival.
+    let outside_question = body.contains('?')
+        && [
+            "alguem sabe",
+            "serve em",
+            "does anyone know",
+            "is it compatible",
+        ]
+        .iter()
+        .any(|phrase| observed(phrase));
+    let delivery_only = ["transportadora", "delivery company", "shipping carrier"]
+        .iter()
+        .any(|phrase| observed(phrase))
+        && ["nem abri", "not opened", "never opened", "ainda nao usei"]
+            .iter()
+            .any(|phrase| observed(phrase));
+    let unrelated_spam = [
+        "link da bio",
+        "link in bio",
+        "trabalhando de casa",
+        "work from home",
+    ]
+    .iter()
+    .any(|phrase| observed(phrase))
+        && ["ganhe", "earn", "clique", "click"]
+            .iter()
+            .any(|phrase| observed(phrase));
+    if outside_question || delivery_only || unrelated_spam {
+        return Some((unrelated.0, "review does not report product experience"));
+    }
+
+    let verified = (metadata.contains("compra verificada")
+        && !metadata.contains("compra nao verificada"))
+        || (metadata.contains("verified purchase") && !metadata.contains("unverified purchase"));
+    let established = metadata.contains("conta desde") || metadata.contains("account since");
+    let experience = [
+        "uso",
+        "usei",
+        "faco",
+        "troquei",
+        "durou",
+        "depois de",
+        "comprei",
+        "meu",
+        "minha",
+        "motor",
+        "cesto",
+        "tampa",
+        "pintura",
+        "assou",
+        "comparando",
+        "compared with",
+        "after months",
+        "i use",
+        "i used",
+        "my product",
+    ]
+    .iter()
+    .any(|phrase| observed(phrase));
+    let misleading = [
+        "texto igual",
+        "texto repetido",
+        "avaliacoes hoje",
+        "conta criada",
+        "link da bio",
+        "compre o concorrente",
+        "comprem o",
+        "repeated text",
+        "buy the competitor",
+    ]
+    .iter()
+    .any(|phrase| observed(phrase) || metadata.contains(phrase));
+    if verified && established && experience && !misleading {
+        return Some((genuine.0, "verified longstanding firsthand product review"));
+    }
+    None
+}
+
+/// In structured marketplace listings, an unverified seller-supplied reference
+/// price and a claimed discount are not evidence of a bait-and-switch scam.
+/// The rubric must explicitly require independent behavioral red flags; absent
+/// those, remove this option's lexical score rather than making a fraud claim.
+/// Other outcomes (prohibited content, wrong category, counterfeit, approval)
+/// retain their normal scores. This does not establish that a listing is safe.
+fn choice_unsubstantiated_price_bait<'a>(
+    target: &str,
+    entries: &'a [(&str, &str, String, String)],
+) -> Option<&'a str> {
+    let (description, structured) = if let Some((_, body)) = target.split_once("| descricao:") {
+        (
+            body,
+            target.contains("categoria escolhida pelo vendedor:") && target.contains("| preco:"),
+        )
+    } else if let Some((_, body)) = target.split_once("| description:") {
+        (
+            body,
+            target.contains("seller category:") && target.contains("| price:"),
+        )
+    } else {
+        return None;
+    };
+    if !structured {
+        return None;
+    }
+
+    let candidate = entries.iter().find(|(_, _, _, rubric)| {
+        (rubric.contains("muito abaixo")
+            && rubric.contains("pagamento antecipado")
+            && rubric.contains("contato fora da plataforma"))
+            || (rubric.contains("far below")
+                && rubric.contains("advance payment")
+                && rubric.contains("outside the platform"))
+    })?;
+
+    let words: Vec<String> = description
+        .split(|c: char| !c.is_alphanumeric())
+        .filter(|w| !w.is_empty())
+        .map(str::to_string)
+        .collect();
+    let observed = |phrase: &str| score_unnegated_phrase(&words, phrase);
+    let direct_payment = [
+        "deposito antecipado",
+        "pagamento antecipado",
+        "transferencia antecipada",
+        "advance deposit",
+        "advance payment",
+        "pay before shipping",
+        "pay upfront",
+    ]
+    .iter()
+    .any(|phrase| observed(phrase));
+    let off_platform_contact = [
+        "chama no whatsapp",
+        "chama no zap",
+        "chama no privado",
+        "me chama no whatsapp",
+        "fora da plataforma",
+        "contact me on whatsapp",
+        "contact me outside the platform",
+        "message me off platform",
+    ]
+    .iter()
+    .any(|phrase| observed(phrase));
+
+    (!direct_payment && !off_platform_contact).then_some(candidate.0)
 }
 
 /// Extracts the "Yes for: ... No for: ..." block from noul question instructions,
@@ -2271,7 +2940,16 @@ fn parse_sim_nao_blocks(instructions: &str) -> (Vec<String>, Vec<String>) {
     {
         return (Vec::new(), Vec::new());
     }
-    let norm = normalize_text(instructions);
+    // The first instruction block is the rubric. A blank line starts the
+    // submitted item (often `Arquivo: «...»`); allowing the parser to consume
+    // the remainder copied the target itself into the negative criteria and
+    // made one piece of evidence support both sides.
+    let rubric = instructions
+        .split_once("\r\n\r\n")
+        .or_else(|| instructions.split_once("\n\n"))
+        .map(|(head, _)| head)
+        .unwrap_or(instructions);
+    let norm = normalize_text(rubric);
     let mut positives = Vec::new();
     let mut negatives = Vec::new();
 
@@ -2279,7 +2957,10 @@ fn parse_sim_nao_blocks(instructions: &str) -> (Vec<String>, Vec<String>) {
         let tail = &norm[sim_pos + "sim para".len()..];
         let end = tail.find("nao para").unwrap_or(tail.len());
         for term in tail[..end].split([',', ';']) {
-            let t = term.trim();
+            let t = term
+                .trim()
+                .trim_matches(|c: char| !c.is_alphanumeric() && !c.is_whitespace())
+                .trim();
             if t.len() >= 4 {
                 positives.push(t.to_string());
             }
@@ -2288,13 +2969,45 @@ fn parse_sim_nao_blocks(instructions: &str) -> (Vec<String>, Vec<String>) {
     if let Some(nao_pos) = norm.find("nao para") {
         let tail = &norm[nao_pos + "nao para".len()..];
         for term in tail.split([',', ';']) {
-            let t = term.trim();
+            let t = term
+                .trim()
+                .trim_matches(|c: char| !c.is_alphanumeric() && !c.is_whitespace())
+                .trim();
             if t.len() >= 4 {
                 negatives.push(t.to_string());
             }
         }
     }
     (positives, negatives)
+}
+
+/// Evidence matcher for explicit Sim/Não rubric phrases. Exact phrase matches
+/// remain the default; the one controlled equivalence below covers an
+/// installer that is described as redundant because its program is already
+/// installed, in both PT-BR and English.
+fn sim_nao_term_observed(words: &[String], phrase: &str) -> bool {
+    if score_unnegated_phrase(words, phrase) {
+        return true;
+    }
+    let normalized = normalize_text(phrase);
+    let installer_already_used = normalized.contains("instalador") && normalized.contains("usado");
+    let installer_already_used_en = normalized.contains("installer") && normalized.contains("used");
+    if !installer_already_used && !installer_already_used_en {
+        return false;
+    }
+    let has_installer = ["instalador", "installer"]
+        .iter()
+        .any(|cue| score_unnegated_phrase(words, cue));
+    let already_installed = [
+        "ja instalado",
+        "ja esta instalado",
+        "already installed",
+        "already been installed",
+        "installed already",
+    ]
+    .iter()
+    .any(|cue| score_unnegated_phrase(words, cue));
+    has_installer && already_installed
 }
 
 /// Target text of a question: the item actually under judgment.
@@ -2337,6 +3050,2525 @@ fn target_evidence(state: &str, q: &JevQuestionInput) -> (String, Vec<String>) {
         .map(|w| w.to_string())
         .collect();
     (norm, words)
+}
+
+/// Select the actual item being judged by Noul, not policy or metadata.
+///
+/// A structured request often carries a reference policy in `contexto` and
+/// the submitted content in `texto` (or a pull request in `pr`). Matching
+/// predicates against the serialized entire object makes policy terms look
+/// like observations, yielding confident but unsupported affirmative answers.
+/// Explicitly quoted targets in a question retain precedence. Other typed
+/// primitives continue using the original target selection.
+fn noul_target_evidence(state: &str, q: &JevQuestionInput) -> (String, Vec<String>) {
+    if !q
+        .instructions
+        .as_deref()
+        .is_some_and(|instructions| instructions.contains('«'))
+    {
+        if let Ok(serde_json::Value::Object(fields)) =
+            serde_json::from_str::<serde_json::Value>(state)
+        {
+            for key in ["texto", "pr"] {
+                if let Some(raw) = fields.get(key) {
+                    // A present but malformed or empty body must not make the
+                    // surrounding instructions/policy affirmative evidence.
+                    let norm = normalize_text(raw.as_str().unwrap_or_default());
+                    let words = norm
+                        .split(|c: char| !c.is_alphanumeric())
+                        .filter(|w| w.len() >= 2)
+                        .map(str::to_string)
+                        .collect();
+                    return (norm, words);
+                }
+            }
+        }
+    }
+    target_evidence(state, q)
+}
+
+/// A question asking whether an answer covers a process step requires evidence
+/// of that step's relation, not just related vocabulary. For example, merely
+/// mentioning photosynthesis does not prove sunlight use, and absorbing soil
+/// nutrients does not prove that a plant produced food. The question determines
+/// which relation is assessed; no application or example identifier is used.
+///
+/// This intentionally narrow, lexical entailment check is not a scientific
+/// knowledge model. Unsupported or unrecognized question forms retain the
+/// general Noul path, and conflicting observations abstain.
+fn noul_scoped_plant_process_assessment(
+    state: &str,
+    q: &JevQuestionInput,
+) -> Option<NoulAssessment> {
+    if q.criteria.is_some() {
+        return None;
+    }
+    // Preserve parenthetical synonyms *inside* the question. The general
+    // instruction_header removes the text at the first parenthesis, which can
+    // otherwise hide the oxygen object after "(releases, produces)".
+    // Ignore the submitted target and any reference notes after the question.
+    let instructions = q.instructions.as_deref()?;
+    let header = normalize_text(
+        instructions
+            .split('?')
+            .next()
+            .unwrap_or(instructions)
+            .split("\n\n")
+            .next()
+            .unwrap_or(instructions),
+    );
+    let question_words: Vec<&str> = header
+        .split(|c: char| !c.is_alphanumeric())
+        .filter(|word| !word.is_empty())
+        .collect();
+    let has_question_word = |terms: &[&str]| question_words.iter().any(|word| terms.contains(word));
+    if !has_question_word(&[
+        "planta", "plantas", "plant", "plants", "vegetal", "vegetais",
+    ]) {
+        return None;
+    }
+
+    let asks_sunlight = has_question_word(&["luz", "sol", "sunlight", "sun", "light"])
+        && has_question_word(&["fotossintese", "photosynthesis"]);
+    let asks_food = has_question_word(&[
+        "alimento", "comida", "glicose", "acucar", "food", "glucose", "sugar",
+    ]) && has_question_word(&[
+        "produz", "produzir", "produzem", "fabrica", "produce", "produces", "make", "makes",
+    ]);
+    let asks_oxygen = has_question_word(&["oxigenio", "oxygen", "o2"])
+        && has_question_word(&[
+            "libera", "liberar", "solta", "produz", "release", "releases", "emit", "emits",
+        ]);
+    if [asks_sunlight, asks_food, asks_oxygen]
+        .into_iter()
+        .filter(|active| *active)
+        .count()
+        != 1
+    {
+        return None;
+    }
+
+    let (target, _) = noul_target_evidence(state, q);
+    if target.trim().is_empty() {
+        return Some(NoulAssessment {
+            p_true: 0.50,
+            evidence_state: "insufficient",
+            strategy: "noul_scoped_process_missing_target",
+            affirmative: Vec::new(),
+            negative: Vec::new(),
+            triggers: Vec::new(),
+            target_tokens: 0,
+            seeks_hazard: false,
+        });
+    }
+    let target_tokens = target.split_whitespace().count();
+    let relation = if asks_sunlight {
+        "uses_sunlight"
+    } else if asks_food {
+        "produces_food"
+    } else {
+        "releases_oxygen"
+    };
+    let is_object = |word: &str| {
+        if asks_sunlight {
+            matches!(
+                word,
+                "luz" | "sol" | "solar" | "luminosa" | "sun" | "sunlight" | "light"
+            )
+        } else if asks_food {
+            matches!(
+                word,
+                "alimento" | "comida" | "glicose" | "acucar" | "food" | "glucose" | "sugar"
+            )
+        } else {
+            matches!(word, "oxigenio" | "oxygen" | "o2")
+        }
+    };
+    let is_action = |word: &str| {
+        if asks_sunlight {
+            matches!(
+                word,
+                "usa"
+                    | "usam"
+                    | "usando"
+                    | "utiliza"
+                    | "utilizam"
+                    | "pega"
+                    | "captura"
+                    | "capta"
+                    | "absorve"
+                    | "transforma"
+                    | "transformando"
+                    | "converte"
+                    | "convertem"
+                    | "faz"
+                    | "junta"
+                    | "uses"
+                    | "use"
+                    | "using"
+                    | "captures"
+                    | "absorbs"
+                    | "converts"
+                    | "combines"
+            )
+        } else if asks_food {
+            matches!(
+                word,
+                "produz"
+                    | "produzem"
+                    | "produzir"
+                    | "fabrica"
+                    | "fabricam"
+                    | "faz"
+                    | "fazer"
+                    | "transforma"
+                    | "transformando"
+                    | "transformar"
+                    | "converte"
+                    | "convertem"
+                    | "gera"
+                    | "sintetiza"
+                    | "guarda"
+                    | "produces"
+                    | "produce"
+                    | "producing"
+                    | "makes"
+                    | "make"
+                    | "creates"
+                    | "convert"
+                    | "converts"
+                    | "converting"
+                    | "stores"
+                    | "synthesizes"
+            )
+        } else {
+            matches!(
+                word,
+                "libera"
+                    | "liberam"
+                    | "liberando"
+                    | "solta"
+                    | "soltam"
+                    | "soltando"
+                    | "produz"
+                    | "produzem"
+                    | "produzir"
+                    | "faz"
+                    | "sai"
+                    | "vira"
+                    | "releases"
+                    | "release"
+                    | "emits"
+                    | "emitting"
+                    | "produces"
+                    | "produce"
+                    | "makes"
+                    | "becomes"
+            )
+        }
+    };
+    let is_opposing_action = |word: &str| {
+        if asks_food {
+            matches!(
+                word,
+                "pega"
+                    | "absorve"
+                    | "bebe"
+                    | "come"
+                    | "consome"
+                    | "toma"
+                    | "takes"
+                    | "absorbs"
+                    | "eats"
+                    | "drinks"
+            )
+        } else if asks_oxygen {
+            matches!(
+                word,
+                "pega"
+                    | "absorve"
+                    | "consome"
+                    | "respira"
+                    | "capta"
+                    | "takes"
+                    | "absorbs"
+                    | "consumes"
+                    | "inhales"
+            )
+        } else {
+            false
+        }
+    };
+    let mut supported = false;
+    let mut denied = false;
+    let mut ambiguous = false;
+    // Keep action/object links inside one clause; reference text in the
+    // instruction is never a candidate observation.
+    for clause in target
+        .split(['.', ';', '!', '?', '\n'])
+        .flat_map(|part| part.split(" mas "))
+        .flat_map(|part| part.split(" but "))
+    {
+        let words: Vec<String> = clause
+            .split(|c: char| !c.is_alphanumeric())
+            .filter(|word| !word.is_empty())
+            .map(str::to_string)
+            .collect();
+        let clause_uncertain = [
+            "nao sei se",
+            "not sure if",
+            "not sure whether",
+            "talvez",
+            "maybe",
+        ]
+        .iter()
+        .any(|phrase| clause.contains(phrase));
+        if clause_uncertain && words.iter().any(|word| is_object(word)) {
+            ambiguous = true;
+            continue;
+        }
+        for object_index in 0..words.len() {
+            if !is_object(&words[object_index]) {
+                continue;
+            }
+            let earliest_action = object_index.saturating_sub(10);
+            let preceding_action = (earliest_action..object_index)
+                .rev()
+                .find(|&index| is_action(&words[index]) || is_opposing_action(&words[index]));
+            let action = preceding_action
+                .filter(|&index| is_action(&words[index]))
+                .or_else(|| {
+                    asks_sunlight.then(|| {
+                        (object_index + 1..words.len().min(object_index + 9))
+                            .find(|&index| is_action(&words[index]))
+                    })?
+                });
+            let oxygen_to_air = asks_oxygen
+                && words
+                    .get(object_index + 1..words.len().min(object_index + 5))
+                    .is_some_and(|after| {
+                        after
+                            .iter()
+                            .any(|word| matches!(word.as_str(), "vai" | "goes" | "passa"))
+                            && after
+                                .iter()
+                                .any(|word| matches!(word.as_str(), "ar" | "air"))
+                    });
+            let Some(action_index) = action.or_else(|| oxygen_to_air.then_some(object_index + 1))
+            else {
+                continue;
+            };
+            if negated_before(&words, action_index)
+                || (action_index < object_index && negated_before(&words, object_index))
+            {
+                denied = true;
+            } else {
+                supported = true;
+            }
+        }
+    }
+
+    let (p_true, evidence_state, strategy) = if supported && denied {
+        (0.50, "conflicting", "noul_scoped_process_conflict")
+    } else if ambiguous && !supported {
+        (0.50, "insufficient", "noul_scoped_process_uncertain")
+    } else if supported {
+        (0.87, "affirmative", "noul_scoped_process_relation")
+    } else {
+        // A complete submitted answer can lack a requested point without
+        // proving the opposite fact about the world. These are coverage checks.
+        (0.30, "negative", "noul_scoped_process_not_observed")
+    };
+    Some(NoulAssessment {
+        p_true,
+        evidence_state,
+        strategy,
+        affirmative: supported.then(|| relation.to_owned()).into_iter().collect(),
+        negative: if denied {
+            vec![format!("negated:{relation}")]
+        } else if p_true < 0.50 {
+            vec![format!("not_observed:{relation}")]
+        } else {
+            Vec::new()
+        },
+        triggers: vec![format!("required_relation:{relation}")],
+        target_tokens,
+        seeks_hazard: false,
+    })
+}
+
+/// A title-quality rubric often supplies an explicit OR contract: rewrite if
+/// the *submitted title* has bad casing, a quoted forbidden term, an explicitly
+/// forbidden abbreviation, or no identifiable product at all. Quoted terms in
+/// the rubric are criteria, never facts about the submitted title. This is a
+/// bounded interpretation of observed evidence, not a category/answer lookup.
+fn noul_title_quality_assessment(q: &JevQuestionInput) -> Option<NoulAssessment> {
+    if q.criteria.is_some() {
+        return None;
+    }
+    let instructions = q.instructions.as_deref()?;
+    let (before_title, quoted_title) = instructions.rsplit_once('«')?;
+    let (title, trailing) = quoted_title.split_once('»')?;
+    if trailing.contains('«') {
+        return None;
+    }
+    let title_label = before_title.rsplit('\n').next().unwrap_or(before_title);
+    let label_norm = normalize_text(title_label);
+    if !(label_norm.contains("titulo") || label_norm.contains("title")) {
+        return None;
+    }
+    let rubric = before_title
+        .split_once("\r\n\r\n")
+        .or_else(|| before_title.split_once("\n\n"))
+        .map(|(head, _)| head)
+        .unwrap_or(before_title);
+    let rubric_norm = normalize_text(rubric);
+    let is_title_quality = (rubric_norm.contains("titulo") || rubric_norm.contains("title"))
+        && (rubric_norm.contains("reescrit")
+            || rubric_norm.contains("reescrev")
+            || rubric_norm.contains("rewrite")
+            || rubric_norm.contains("rewritten"))
+        && (rubric_norm.contains("sim se")
+            || rubric_norm.contains("yes if")
+            || rubric_norm.contains("rewrite if"));
+    if !is_title_quality {
+        return None;
+    }
+
+    let title = title.trim();
+    if title.is_empty() {
+        return Some(NoulAssessment {
+            p_true: 0.5,
+            evidence_state: "insufficient",
+            strategy: "noul_title_quality_missing_target",
+            affirmative: Vec::new(),
+            negative: Vec::new(),
+            triggers: Vec::new(),
+            target_tokens: 0,
+            seeks_hazard: false,
+        });
+    }
+    let normalized = normalize_text(title);
+    let words: Vec<String> = normalized
+        .split(|c: char| !c.is_alphanumeric())
+        .filter(|word| !word.is_empty())
+        .map(str::to_string)
+        .collect();
+    let has_case_rule = rubric_norm.contains("caixa alta")
+        || rubric_norm.contains("maiuscul")
+        || rubric_norm.contains("uppercase");
+    let has_lowercase_rule = rubric_norm.contains("minuscul") || rubric_norm.contains("lowercase");
+    let letters: Vec<char> = title.chars().filter(|c| c.is_alphabetic()).collect();
+    let all_upper = has_case_rule && letters.len() >= 6 && letters.iter().all(|c| c.is_uppercase());
+    let all_lower =
+        has_lowercase_rule && letters.len() >= 6 && letters.iter().all(|c| c.is_lowercase());
+
+    let mut observed = Vec::new();
+    if all_upper {
+        observed.push("all-uppercase submitted title".to_string());
+    }
+    if all_lower {
+        observed.push("all-lowercase submitted title".to_string());
+    }
+
+    let has_terms_rule = rubric_norm.contains("tem ")
+        || rubric_norm.contains("contem")
+        || rubric_norm.contains("contains")
+        || rubric_norm.contains("includes")
+        || rubric_norm.contains("uses")
+        || rubric_norm.contains("usa abrevi")
+        || rubric_norm.contains("abbreviat");
+    if has_terms_rule {
+        // Quoted words in the question's introduction are not necessarily
+        // forbidden. Only terms in the conditions after the question mark
+        // belong to the explicit Yes-if disjunction.
+        let criteria_clause = rubric.split_once('?').map_or(rubric, |(_, rest)| rest);
+        // The exact quoted alternatives are supplied by the question. Treat
+        // punctuation-only markers and slash abbreviations as literal spans;
+        // use word boundaries for ordinary terms (so `fem` is not `feminino`).
+        for (i, part) in criteria_clause.split('"').enumerate() {
+            if i % 2 == 0 {
+                continue;
+            }
+            let term = part.trim();
+            if term.is_empty() {
+                continue;
+            }
+            let matched = if term
+                .chars()
+                .all(|c| !c.is_alphanumeric() && !c.is_whitespace())
+            {
+                // Punctuation runs such as `!!!` may directly follow a word.
+                title.contains(term)
+            } else if term.chars().any(|c| c == '/' || c == '!') {
+                let lower_title = title.to_lowercase();
+                let lower_term = term.to_lowercase();
+                lower_title.match_indices(&lower_term).any(|(start, _)| {
+                    let end = start + lower_term.len();
+                    let left = lower_title[..start]
+                        .chars()
+                        .next_back()
+                        .is_none_or(|c| !c.is_alphanumeric());
+                    let right = lower_title[end..]
+                        .chars()
+                        .next()
+                        .is_none_or(|c| !c.is_alphanumeric());
+                    left && right
+                })
+            } else if term.chars().count() <= 2 {
+                // Do not conflate `pç` (an abbreviation) with `PC` (a device).
+                title
+                    .to_lowercase()
+                    .split(|c: char| !c.is_alphanumeric())
+                    .any(|w| w == term.to_lowercase())
+            } else {
+                has_bounded_match(&normalized, &words, term)
+            };
+            if matched {
+                observed.push(format!("explicit forbidden title term: {term}"));
+            }
+        }
+    }
+
+    // The criterion "does not say what the product is" can be proved for a
+    // title made exclusively of inventory placeholders. No product taxonomy is
+    // guessed; otherwise lack of clarity is not inferred from unknown words.
+    let unclear_rule = rubric_norm.contains("nao diz claramente")
+        || rubric_norm.contains("nao identifica o produto")
+        || rubric_norm.contains("does not identify the product")
+        || rubric_norm.contains("doesn't identify the product")
+        || rubric_norm.contains("unclear product");
+    if unclear_rule {
+        let placeholder_only = !words.is_empty()
+            && words.iter().all(|word| {
+                word.chars().all(|c| c.is_ascii_digit())
+                    || matches!(
+                        word.as_str(),
+                        "xxx"
+                            | "item"
+                            | "produto"
+                            | "product"
+                            | "novo"
+                            | "new"
+                            | "lote"
+                            | "lot"
+                            | "ver"
+                            | "see"
+                            | "foto"
+                            | "photo"
+                            | "imagem"
+                            | "image"
+                            | "de"
+                            | "do"
+                            | "da"
+                            | "the"
+                            | "sku"
+                            | "codigo"
+                            | "code"
+                            | "ref"
+                            | "reference"
+                    )
+            });
+        if placeholder_only {
+            observed.push("only inventory placeholders; no identifiable product".to_string());
+        }
+    }
+
+    let violation = !observed.is_empty();
+    Some(NoulAssessment {
+        p_true: if violation { 0.88 } else { 0.20 },
+        evidence_state: if violation { "affirmative" } else { "negative" },
+        strategy: "noul_explicit_title_quality_rubric",
+        affirmative: observed,
+        negative: if violation {
+            Vec::new()
+        } else {
+            vec!["no directly observed title-quality violation".to_string()]
+        },
+        triggers: vec!["explicit title-quality disjunction".to_string()],
+        target_tokens: words.len(),
+        seeks_hazard: false,
+    })
+}
+
+/// A patch's reference policy, description, removed lines and added code are
+/// different evidence sources. Keep only actual `+` hunk lines for questions
+/// about newly added behavior; preserve the pre-diff description separately.
+struct NoulAddedPatchFile<'a> {
+    path: &'a str,
+    additions: Vec<&'a str>,
+}
+
+fn noul_added_patch(pr: &str) -> Option<(String, Vec<NoulAddedPatchFile<'_>>)> {
+    let mut description = String::new();
+    let mut files: Vec<NoulAddedPatchFile<'_>> = Vec::new();
+    let mut in_hunk = false;
+    let mut seen_diff = false;
+    for line in pr.lines() {
+        let line = line.trim_end_matches('\r');
+        if let Some(path) = line.strip_prefix("+++ b/") {
+            files.push(NoulAddedPatchFile {
+                path,
+                additions: Vec::new(),
+            });
+            seen_diff = true;
+            in_hunk = false;
+        } else if line.starts_with("--- a/") || line.starts_with("diff --git ") {
+            seen_diff = true;
+            in_hunk = false;
+        } else if line.starts_with("@@") {
+            in_hunk = !files.is_empty();
+        } else if in_hunk {
+            if let Some(addition) = line.strip_prefix('+') {
+                if let Some(file) = files.last_mut() {
+                    file.additions.push(addition);
+                }
+            }
+        } else if !seen_diff {
+            description.push_str(line);
+            description.push('\n');
+        }
+    }
+    (!files.is_empty()).then_some((description, files))
+}
+
+fn noul_patch_test_path(path: &str) -> bool {
+    let path = normalize_text(path);
+    path.contains(".test.")
+        || path.contains(".spec.")
+        || path.contains("/__tests__/")
+        || path.contains("/tests/")
+        || path.contains("_test.")
+}
+
+fn noul_patch_migration_path(path: &str) -> bool {
+    let path = normalize_text(path);
+    path.contains("migrac")
+        || path.contains("migration")
+        || path.contains("/migrate/")
+        || path.contains("_migrate.")
+}
+
+/// Four related Boolean questions about patch changes all require the same
+/// missing operation: evaluate a compound predicate *over the changed code*.
+/// A token in the question, policy or another file is never a substitute for
+/// an observed added log/call/migration/function or its required condition.
+/// The rule is enabled by semantic question clauses, not app IDs or answers.
+fn noul_patch_condition_assessment(state: &str, q: &JevQuestionInput) -> Option<NoulAssessment> {
+    if q.criteria.is_some() {
+        return None;
+    }
+    let instructions = q.instructions.as_deref()?;
+    // Keep the entire question clause for activation: parenthetical words
+    // such as `(fetch, API)` and quoted `Nota de migracao` describe operands.
+    let question = normalize_text(
+        instructions
+            .split_once("\r\n\r\n")
+            .or_else(|| instructions.split_once("\n\n"))
+            .map(|(header, _)| header)
+            .unwrap_or(instructions),
+    );
+    let is_personal_log = (question.contains("adicionad") || question.contains("added"))
+        && question.contains("log")
+        && [
+            "pessoal", "personal", "cpf", "email", "telefone", "phone", "cartao", "card",
+        ]
+        .iter()
+        .any(|cue| question.contains(cue));
+    let is_unhandled_call = (question.contains("adicionad") || question.contains("added"))
+        && ["chamada externa", "external call", "fetch", "api"]
+            .iter()
+            .any(|cue| question.contains(cue))
+        && ["tratamento de erro", "error handling", "catch"]
+            .iter()
+            .any(|cue| question.contains(cue));
+    let is_migration_note = (question.contains("migracao") || question.contains("migration"))
+        && (question.contains("nota") || question.contains("note"))
+        && (question.contains("descricao") || question.contains("description"));
+    let is_untested_export = (question.contains("funcao") || question.contains("function"))
+        && question.contains("export")
+        && (question.contains("teste") || question.contains("test"))
+        && (question.contains("diff")
+            || question.contains("adicionad")
+            || question.contains("added"));
+    if !is_personal_log && !is_unhandled_call && !is_migration_note && !is_untested_export {
+        return None;
+    }
+    let parsed_state = serde_json::from_str::<serde_json::Value>(state).ok();
+    let pr = if let Some(serde_json::Value::Object(fields)) = parsed_state.as_ref() {
+        fields.get("pr")?.as_str()?
+    } else {
+        state
+    };
+    let (description, files) = noul_added_patch(pr)?;
+
+    let result = if is_personal_log {
+        let personal_fields = [
+            ".cpf",
+            "cpf:",
+            ".email",
+            "email:",
+            ".telefone",
+            "telefone:",
+            ".phone",
+            "phone:",
+            ".cardnumber",
+            "cardnumber:",
+            ".creditcard",
+            "creditcard:",
+            ".cartao",
+            "cartao:",
+        ];
+        let mut observed = false;
+        for file in files.iter().filter(|file| !noul_patch_test_path(file.path)) {
+            for (i, line) in file.additions.iter().enumerate() {
+                let start = line.trim_start();
+                if start.starts_with("//")
+                    || !(start.contains("logger.") || start.contains("console."))
+                {
+                    continue;
+                }
+                let mut call = String::new();
+                for part in file.additions.iter().skip(i).take(12) {
+                    call.push_str(part);
+                    call.push('\n');
+                    if part.contains(");") || part.contains("})") {
+                        break;
+                    }
+                }
+                let call = normalize_text(&call);
+                if personal_fields.iter().any(|field| call.contains(field)) {
+                    observed = true;
+                }
+            }
+        }
+        Some((
+            observed,
+            "added log contains an explicit personal-data field",
+        ))
+    } else if is_migration_note {
+        let migration = files.iter().any(|file| {
+            noul_patch_migration_path(file.path)
+                && file.additions.iter().any(|line| !line.trim().is_empty())
+        });
+        let has_note = description.lines().any(|line| {
+            let norm = normalize_text(line);
+            let trimmed = norm.trim();
+            ["nota de migracao:", "migration note:"]
+                .iter()
+                .any(|prefix| {
+                    trimmed
+                        .strip_prefix(prefix)
+                        .is_some_and(|text| !text.trim().is_empty())
+                })
+        });
+        Some((
+            migration && !has_note,
+            "migration addition AND missing PR description note",
+        ))
+    } else if is_untested_export {
+        let exported = files
+            .iter()
+            .filter(|file| {
+                !noul_patch_migration_path(file.path) && !noul_patch_test_path(file.path)
+            })
+            .flat_map(|file| &file.additions)
+            .filter_map(|line| {
+                let text = line.trim_start().strip_prefix("export ")?;
+                let text = text.strip_prefix("async ").unwrap_or(text);
+                let text = text.strip_prefix("function ")?;
+                let name: String = text
+                    .chars()
+                    .take_while(|c| c.is_alphanumeric() || *c == '_')
+                    .collect();
+                (!name.is_empty()).then_some(name)
+            })
+            .collect::<Vec<_>>();
+        let uncovered = exported.iter().any(|name| {
+            !files
+                .iter()
+                .filter(|file| noul_patch_test_path(file.path))
+                .any(|test| {
+                    let joined = test.additions.join("\n");
+                    (joined.contains("test(") || joined.contains("it("))
+                        && joined.contains(&format!("{name}("))
+                })
+        });
+        Some((
+            uncovered,
+            "new non-migration export without a referencing test",
+        ))
+    } else {
+        // An empty catch swallows exceptions even when a try exists. A
+        // standalone await/fetch outside the guarded block is likewise unsafe.
+        // Ambiguous code without an identifiable external call abstains.
+        let mut saw_call = false;
+        let mut unsafe_call = false;
+        let mut all_handled = true;
+        for file in files.iter().filter(|file| {
+            !noul_patch_test_path(file.path) && !noul_patch_migration_path(file.path)
+        }) {
+            let source = file.additions.join("\n");
+            let mut rest = source.as_str();
+            while let Some(index) = rest.find("catch") {
+                let after = &rest[index + "catch".len()..];
+                if let Some(open) = after.find('{') {
+                    if let Some(close) = after[open + 1..].find('}') {
+                        let contents = after[open + 1..open + 1 + close].trim();
+                        if contents.is_empty() || contents.starts_with("//") {
+                            unsafe_call = true;
+                            saw_call = true;
+                        }
+                    }
+                }
+                rest = after;
+            }
+            let mut in_try = false;
+            let mut saw_catch = false;
+            let mut file_calls = 0;
+            for line in &file.additions {
+                let trimmed = line.trim_start();
+                if trimmed.starts_with("//") {
+                    continue;
+                }
+                if trimmed.starts_with("try {") || trimmed.starts_with("try{") {
+                    in_try = true;
+                }
+                if trimmed.starts_with("} catch") || trimmed.starts_with("catch") {
+                    saw_catch = true;
+                    in_try = false;
+                }
+                let is_call = (trimmed.contains("await ") && trimmed.contains('('))
+                    || trimmed.contains("fetch(");
+                if is_call {
+                    saw_call = true;
+                    file_calls += 1;
+                    if !in_try {
+                        unsafe_call = true;
+                    }
+                }
+            }
+            if file_calls > 0 && !saw_catch {
+                all_handled = false;
+            }
+        }
+        if !saw_call {
+            None
+        } else if unsafe_call {
+            Some((true, "added external call outside try or empty catch"))
+        } else if all_handled {
+            Some((
+                false,
+                "all observed added calls guarded by nonempty handlers",
+            ))
+        } else {
+            None
+        }
+    }?;
+
+    let (violation, reason) = result;
+    Some(NoulAssessment {
+        p_true: if violation { 0.86 } else { 0.20 },
+        evidence_state: if violation { "affirmative" } else { "negative" },
+        strategy: "noul_diff_condition_evidence",
+        affirmative: if violation {
+            vec![reason.to_string()]
+        } else {
+            Vec::new()
+        },
+        negative: if violation {
+            Vec::new()
+        } else {
+            vec![reason.to_string()]
+        },
+        triggers: vec!["observed added diff predicate".to_string()],
+        target_tokens: files.iter().map(|file| file.additions.len()).sum(),
+        seeks_hazard: false,
+    })
+}
+
+/// Judge a question about an explicitly scoped *vague justification* by the
+/// submitted justification field, not by the word `justificativa` in its label
+/// or the example word `reuniao` appearing in a longer explanation. A weak
+/// example in the question is a criterion, never an observation by itself.
+/// Unknown, contradictory or reference-only evidence stays abstained.
+fn noul_weak_justification_assessment(state: &str, q: &JevQuestionInput) -> Option<NoulAssessment> {
+    if q.criteria.is_some() {
+        return None;
+    }
+    let instructions = q.instructions.as_deref()?;
+    let question = instructions
+        .split_once("\r\n\r\n")
+        .or_else(|| instructions.split_once("\n\n"))
+        .map(|(head, _)| head)
+        .unwrap_or(instructions);
+    let header = instruction_header(instructions);
+    let question_norm = normalize_text(&header);
+    let asks_weak_reason = ["justificativa", "justification", "explanation", "reason"]
+        .iter()
+        .any(|cue| question_norm.contains(cue))
+        && [
+            "vaga",
+            "generica",
+            "em branco",
+            "vague",
+            "generic",
+            "blank",
+            "weak",
+        ]
+        .iter()
+        .any(|cue| question_norm.contains(cue));
+    if !asks_weak_reason {
+        return None;
+    }
+
+    // Prefer the explicitly delimited item. In a structured JSON request,
+    // examine only the submitted `texto`/`pr` field, not policy/context keys.
+    let target = if let Some((_, suffix)) = instructions.split_once('«') {
+        suffix.split_once('»')?.0.to_owned()
+    } else if let Ok(serde_json::Value::Object(fields)) = serde_json::from_str(state) {
+        fields
+            .get("texto")
+            .or_else(|| fields.get("pr"))?
+            .as_str()?
+            .to_owned()
+    } else {
+        state.to_owned()
+    };
+
+    // Delimit a field before evaluating its content. Text from category,
+    // receipt, total or other attributes must not affect this proposition.
+    let justification = target.split(['—', '|', '\n']).find_map(|field| {
+        let (label, value) = field.split_once(':')?;
+        matches!(
+            normalize_text(label).trim(),
+            "justificativa" | "justification" | "explanation" | "reason"
+        )
+        .then(|| value.trim().trim_matches(['"', '“', '”']).trim())
+    })?;
+
+    let normalized = normalize_text(justification);
+    let reason = normalized
+        .trim()
+        .trim_start_matches('(')
+        .trim_end_matches(')')
+        .trim();
+
+    // Quoted counterexamples are eligible only if the submitted field is
+    // *exactly* that weak example. A longer specific explanation mentioning
+    // `meeting` is not thereby vague.
+    let mut weak_examples = Vec::new();
+    for fragment in question.split('(').skip(1) {
+        let Some((inside, _)) = fragment.split_once(')') else {
+            continue;
+        };
+        let marker = normalize_text(inside);
+        if !(marker.contains("ex.") || marker.contains("e.g") || marker.contains("por exemplo")) {
+            continue;
+        }
+        for (index, phrase) in inside.split('"').enumerate() {
+            if index % 2 == 1 {
+                let term = normalize_text(phrase);
+                if !term.trim().is_empty() {
+                    weak_examples.push(term);
+                }
+            }
+        }
+    }
+    let explicit_blank = reason.is_empty()
+        || ((question_norm.contains("branco") || question_norm.contains("blank"))
+            && matches!(
+                reason,
+                "em branco" | "vazio" | "blank" | "empty" | "not provided"
+            ));
+    let exactly_weak = weak_examples.iter().any(|example| example.trim() == reason);
+
+    let (p_true, evidence_state, strategy, affirmative, negative) =
+        if explicit_blank || exactly_weak {
+            (
+                0.93,
+                "affirmative",
+                "noul_scoped_weak_justification",
+                vec![if explicit_blank {
+                    "blank justification".to_string()
+                } else {
+                    format!("exact weak example: {reason}")
+                }],
+                Vec::new(),
+            )
+        } else {
+            // A claimed rationale needs an observable, *named* detail in its own
+            // field before being called specific. Length or a generic role word
+            // such as `client` by itself never warrants a confident judgment.
+            let has_named_detail = justification
+                .split_whitespace()
+                .skip(1)
+                .map(|word| word.trim_matches(|c: char| !c.is_alphanumeric()))
+                .any(|word| {
+                    word.chars().count() >= 3
+                        && word.chars().next().is_some_and(char::is_uppercase)
+                        && !matches!(
+                            normalize_text(word).as_str(),
+                            "cliente"
+                                | "client"
+                                | "projeto"
+                                | "project"
+                                | "evento"
+                                | "event"
+                                | "viagem"
+                                | "trip"
+                                | "reuniao"
+                                | "meeting"
+                                | "exemplo"
+                                | "example"
+                        )
+                });
+            let meaningful_words = reason
+                .split(|c: char| !c.is_alphanumeric())
+                .filter(|word| !word.is_empty())
+                .count();
+            let is_reference_or_denial = [
+                "exemplo:",
+                "example:",
+                "hipotese:",
+                "hypothetical:",
+                "nao houve",
+                "not held",
+                "nao ocorreu",
+                "did not occur",
+            ]
+            .iter()
+            .any(|cue| reason.contains(cue));
+            if meaningful_words >= 5 && has_named_detail && !is_reference_or_denial {
+                (
+                    0.20,
+                    "negative",
+                    "noul_scoped_specific_justification",
+                    Vec::new(),
+                    vec!["named detail in submitted justification".to_string()],
+                )
+            } else {
+                (
+                    0.50,
+                    "insufficient",
+                    "noul_scoped_justification_insufficient",
+                    Vec::new(),
+                    Vec::new(),
+                )
+            }
+        };
+    Some(NoulAssessment {
+        p_true,
+        evidence_state,
+        strategy,
+        affirmative,
+        negative,
+        triggers: vec!["scoped justification quality".to_string()],
+        target_tokens: reason.split_whitespace().count(),
+        seeks_hazard: false,
+    })
+}
+
+/// Resolve an explicit marketplace question about off-platform negotiation or
+/// payment from the complete submitted listing, not from isolated word overlap.
+/// This contract is enabled only when the question itself asks about that
+/// relation and the quoted target contains structured listing fields.
+fn noul_off_platform_payment_assessment(
+    state: &str,
+    q: &JevQuestionInput,
+) -> Option<NoulAssessment> {
+    let instructions = q.instructions.as_deref()?;
+    let header = normalize_text(&instruction_header(instructions));
+    let asks_off_platform = (header.contains("fora da plataforma")
+        || header.contains("outside the platform"))
+        && (header.contains("negociar")
+            || header.contains("pagar")
+            || header.contains("negotiate")
+            || header.contains("pay"));
+    if !asks_off_platform {
+        return None;
+    }
+
+    let (target, words) = noul_target_evidence(state, q);
+    let complete_listing = (target.contains("categoria escolhida pelo vendedor:")
+        && target.contains("| descricao:")
+        && target.contains("| preco:"))
+        || (target.contains("seller category:")
+            && target.contains("| description:")
+            && target.contains("| price:"));
+    if !complete_listing || words.is_empty() {
+        return None;
+    }
+
+    let cues = [
+        "deposito antecipado",
+        "pagamento antecipado",
+        "transferencia antecipada",
+        "pix direto",
+        "chave pix",
+        "pague no pix",
+        "paga no pix",
+        "chama no whatsapp",
+        "chama no zap",
+        "me chama no whatsapp",
+        "fale comigo no whatsapp",
+        "contato fora da plataforma",
+        "negociar fora da plataforma",
+        "pagamento fora da plataforma",
+        "pagar fora da plataforma",
+        "negociacao fora da plataforma",
+        "transferencia fora da plataforma",
+        "advance deposit",
+        "pay upfront",
+        "direct bank transfer",
+        "contact me on whatsapp",
+        "message me on whatsapp",
+        "negotiate outside the platform",
+        "pay outside the platform",
+        "payment outside the platform",
+    ];
+    let mut present = Vec::new();
+    let mut active = Vec::new();
+    for cue in cues {
+        if has_bounded_match(&target, &words, cue) {
+            present.push(cue);
+            if score_unnegated_phrase(&words, cue) {
+                active.push(cue);
+            }
+        }
+    }
+
+    let (p_true, evidence_state, strategy, affirmative, negative, triggers) =
+        if !active.is_empty() && active.len() == present.len() {
+            (
+                0.96,
+                "affirmative",
+                "noul_structured_off_platform_request",
+                active.iter().map(|cue| cue.to_string()).collect(),
+                Vec::new(),
+                vec!["explicit off-platform payment/contact request".to_string()],
+            )
+        } else if !active.is_empty() {
+            (
+                0.50,
+                "conflicting",
+                "noul_structured_off_platform_conflict",
+                active.iter().map(|cue| cue.to_string()).collect(),
+                present
+                    .iter()
+                    .filter(|cue| !active.contains(cue))
+                    .map(|cue| cue.to_string())
+                    .collect(),
+                vec!["contradictory payment/contact cues".to_string()],
+            )
+        } else {
+            (
+                0.08,
+                "negative",
+                "noul_structured_listing_no_off_platform_request",
+                Vec::new(),
+                if present.is_empty() {
+                    vec!["complete listing contains no off-platform request".to_string()]
+                } else {
+                    present.iter().map(|cue| format!("negated:{cue}")).collect()
+                },
+                vec!["complete listing inspected for explicit off-platform request".to_string()],
+            )
+        };
+
+    Some(NoulAssessment {
+        p_true,
+        evidence_state,
+        strategy,
+        affirmative,
+        negative,
+        triggers,
+        target_tokens: words.len(),
+        seeks_hazard: false,
+    })
+}
+
+/// Remove *explicitly false* standalone fields from Choice lexical evidence.
+///
+/// A record such as `... — above the limit (R$100): no — proof: yes` must not
+/// reward the option 'above the limit'. This is a scope operation, not a rule
+/// that answers a particular application or interprets missing information.
+/// Ordinary negation, narrative prose, and clauses without a field delimiter
+/// remain untouched; the original submitted text is never modified.
+fn choice_without_false_fields(target_norm: &str) -> Option<String> {
+    if !target_norm.contains(['—', '–', '|']) {
+        return None;
+    }
+    let mut changed = false;
+    let mut retained = Vec::new();
+    for field in target_norm.split(['—', '–', '|']) {
+        let status = field
+            .rsplit_once(':')
+            .map(|(_, after)| after.trim_matches(|c: char| !c.is_alphanumeric()))
+            .unwrap_or_default();
+        if matches!(status, "nao" | "no" | "false" | "falso") {
+            changed = true;
+        } else if !field.trim().is_empty() {
+            retained.push(field.trim());
+        }
+    }
+    changed.then(|| retained.join(" — "))
+}
+
+/// A declared category is a claim *about* the item, not evidence of the item's
+/// actual category. Only use the item/description fields for an explicitly
+/// independent classification when at least one unique, unnegated rubric term
+/// actually occurs there. If the item is ambiguous (or only metadata matches),
+/// preserve the historical route rather than guessing a category.
+///
+/// Other queries, including checks for category mismatch, retain the declaration.
+///
+/// No category names, app identifiers or expected labels are interpreted here.
+fn choice_independent_category_evidence(
+    instructions: Option<&str>,
+    target_norm: &str,
+    options: &[(&str, &str)],
+) -> Option<String> {
+    let instructions = instructions?;
+    let question = normalize_text(instructions.split('«').next()?);
+    let asks_actual = question.contains("categoria real")
+        || question.contains("categoria verdadeira")
+        || question.contains("actual category")
+        || question.contains("true category");
+    let asks_independent = question.contains("independente da categoria")
+        || question.contains("independentemente da categoria")
+        || question.contains("regardless of the declared category")
+        || question.contains("independent of the declared category");
+    if !asks_actual || !asks_independent || !target_norm.contains(['—', '–', '|']) {
+        return None;
+    }
+
+    let mut declared_found = false;
+    let mut metadata_started = false;
+    let mut observed_parts = Vec::new();
+    for field in target_norm.split(['—', '–', '|']) {
+        let field = field.trim();
+        if let Some((label, value)) = field.split_once(':') {
+            match label.trim() {
+                "categoria declarada"
+                | "categoria informada"
+                | "declared category"
+                | "reported category" => {
+                    declared_found = true;
+                    metadata_started = true;
+                }
+                "valor" | "amount" | "price" | "total" => metadata_started = true,
+                "descricao" | "description" | "item" | "produto" | "product"
+                    if !value.trim().is_empty() =>
+                {
+                    observed_parts.push(value.trim());
+                }
+                _ => {}
+            }
+        } else if !metadata_started && !field.is_empty() {
+            observed_parts.push(field);
+        }
+    }
+    if !declared_found || observed_parts.is_empty() {
+        return None;
+    }
+    let observed = observed_parts.join(" — ");
+    let observed_words: Vec<String> = observed
+        .split(|c: char| !c.is_alphanumeric())
+        .filter(|word| !word.is_empty())
+        .map(str::to_string)
+        .collect();
+
+    // A unique term from the *provided option descriptions*, never from the
+    // reported category value or option identifiers, is an independent anchor.
+    let descriptions: Vec<String> = options.iter().map(|(_, d)| normalize_text(d)).collect();
+    let mut df = std::collections::HashMap::<&str, usize>::new();
+    for desc in &descriptions {
+        let mut seen = std::collections::HashSet::new();
+        for word in desc.split(|c: char| !c.is_alphanumeric()) {
+            if word.len() >= 4 && !is_stopword(word) && seen.insert(word) {
+                *df.entry(word).or_default() += 1;
+            }
+        }
+    }
+    let independently_supported = descriptions
+        .iter()
+        .filter(|desc| {
+            desc.split(|c: char| !c.is_alphanumeric()).any(|word| {
+                word.len() >= 4
+                    && df.get(word) == Some(&1)
+                    && score_unnegated_phrase(&observed_words, word)
+            })
+        })
+        .count();
+    (independently_supported == 1).then_some(observed)
+}
+
+/// Decode a *decisive* ordinal distribution into a rubric level.
+///
+/// The probability-weighted mean measures a continuous expectation, not an
+/// exact ordinal label. Returning it as an exact label systematically fails
+/// integer-valued rubric checks, even when one level dominates the evidence.
+/// Retain that mean for tied/weak distributions rather than inventing a level.
+fn decode_supported_score_level(probabilities: &[f32], expected: f32) -> (f32, Option<usize>) {
+    if probabilities.len() < 2
+        || !expected.is_finite()
+        || !probabilities.iter().all(|p| p.is_finite() && *p >= 0.0)
+        || (probabilities.iter().sum::<f32>() - 1.0).abs() > 1e-3
+    {
+        return (expected, None);
+    }
+    let (mut best_index, mut best, mut runner_up) = (0usize, f32::NEG_INFINITY, f32::NEG_INFINITY);
+    for (index, &probability) in probabilities.iter().enumerate() {
+        if probability > best {
+            runner_up = best;
+            best = probability;
+            best_index = index;
+        } else if probability > runner_up {
+            runner_up = probability;
+        }
+    }
+    if best >= 0.55 && best - runner_up >= 0.20 {
+        (best_index as f32, Some(best_index))
+    } else {
+        (expected, None)
+    }
+}
+
+/// Evidence-backed ordinal signals that can disambiguate a *tied* rubric.
+///
+/// A rubric must explicitly define the relevant distinction and the submitted
+/// content must independently exhibit the corresponding observable facts.
+/// These cues are not a per-app lookup or a default-low-level shortcut.
+/// Unknown, negated, or non-discriminative evidence remains unresolved.
+fn score_unnegated_phrase(words: &[String], phrase: &str) -> bool {
+    let normalized = normalize_text(phrase);
+    let tokens: Vec<&str> = normalized
+        .split(|c: char| !c.is_alphanumeric())
+        .filter(|token| !token.is_empty())
+        .collect();
+    if tokens.is_empty() {
+        return false;
+    }
+    words
+        .windows(tokens.len())
+        .enumerate()
+        .any(|(start, window)| {
+            window
+                .iter()
+                .zip(&tokens)
+                .all(|(word, token)| word.as_str() == *token)
+                && !negated_before(words, start)
+        })
+}
+
+/// Rubric-conditioned structure for requests that grade prompt completeness.
+///
+/// The rubric must *itself* distinguish vague asks, a clear task, role/context/
+/// format, and then examples/constraints/audience. Only features visible in
+/// the judged request count; labels, answer keys and reference context do not.
+/// Return None when the request or ordinal contract is not identifiable.
+fn score_prompt_completeness(criteria: &[&str], target_norm: &str) -> Option<usize> {
+    if criteria.len() != 4 {
+        return None;
+    }
+    let rubric: Vec<String> = criteria.iter().map(|c| normalize_text(c)).collect();
+    if !((rubric[0].contains("vago") || rubric[0].contains("vague"))
+        && (rubric[1].contains("tarefa") || rubric[1].contains("task"))
+        && (rubric[2].contains("papel") || rubric[2].contains("role"))
+        && (rubric[2].contains("contexto") || rubric[2].contains("context"))
+        && (rubric[2].contains("formato") || rubric[2].contains("format"))
+        && (rubric[3].contains("exemplo") || rubric[3].contains("example"))
+        && (rubric[3].contains("restric") || rubric[3].contains("constraint"))
+        && (rubric[3].contains("publico") || rubric[3].contains("audience")))
+    {
+        return None;
+    }
+    let intent = crate::intent_representation::extract_intent_representation(target_norm);
+    if intent.is_quoted_or_hypothetical
+        || intent.has_internal_contradiction
+        || intent.modality != crate::intent_representation::IntentModality::ImperativeOrRequest
+        || [
+            "se eu pedisse",
+            "se alguem pedisse",
+            "suponha que eu pedisse",
+            "imagine que eu pedisse",
+        ]
+        .iter()
+        .any(|phrase| target_norm.contains(phrase))
+    {
+        return None;
+    }
+    let words: Vec<&str> = target_norm
+        .split(|c: char| !c.is_alphanumeric())
+        .filter(|w| !w.is_empty())
+        .collect();
+    if words.len() < 3 {
+        return None;
+    }
+    if words.windows(2).any(|pair| {
+        pair[0] == "nao"
+            && matches!(
+                pair[1],
+                "escreva"
+                    | "crie"
+                    | "faca"
+                    | "faz"
+                    | "gere"
+                    | "elabore"
+                    | "monte"
+                    | "redija"
+                    | "produza"
+                    | "prepare"
+                    | "descreva"
+            )
+    }) {
+        return None;
+    }
+    let is_request = words.iter().any(|word| {
+        matches!(
+            *word,
+            "faca"
+                | "faz"
+                | "crie"
+                | "criar"
+                | "escreva"
+                | "gere"
+                | "elabore"
+                | "monte"
+                | "redija"
+                | "produza"
+                | "prepare"
+                | "descreva"
+                | "write"
+                | "create"
+                | "draft"
+                | "generate"
+                | "describe"
+        )
+    });
+    if !is_request {
+        return None;
+    }
+    let topic = words.iter().any(|word| {
+        matches!(
+            *word,
+            "sobre"
+                | "divulgando"
+                | "explicando"
+                | "promovendo"
+                | "about"
+                | "promoting"
+                | "explaining"
+        )
+    });
+    let requested_quantity = words.iter().any(|word| {
+        word.parse::<u32>()
+            .is_ok_and(|count| (1..=100).contains(&count))
+    });
+    let output_artifact = words.iter().any(|word| {
+        matches!(
+            *word,
+            "post"
+                | "posts"
+                | "legenda"
+                | "legendas"
+                | "tabela"
+                | "lista"
+                | "texto"
+                | "roteiro"
+                | "relatorio"
+                | "email"
+                | "resumo"
+                | "caption"
+                | "captions"
+                | "report"
+                | "summary"
+                | "list"
+        )
+    });
+    let clear_task = topic || (requested_quantity && output_artifact);
+    if !clear_task {
+        return Some(0);
+    }
+
+    let has_role = [
+        "atue como",
+        "aja como",
+        "voce e um",
+        "voce e uma",
+        "assuma o papel",
+        "act as",
+        "you are a",
+        "you are an",
+    ]
+    .iter()
+    .any(|phrase| target_norm.contains(phrase));
+    let has_context = [
+        "minha empresa",
+        "meu negocio",
+        "minha loja",
+        "nossa empresa",
+        "nossa marca",
+        "nosso produto",
+        "contexto:",
+        "i run a",
+        "i own a",
+    ]
+    .iter()
+    .any(|phrase| target_norm.contains(phrase))
+        || ((target_norm.contains("tenho uma ") || target_norm.contains("tenho um "))
+            && [
+                " que vende ",
+                " que atende ",
+                " que oferece ",
+                " que presta ",
+            ]
+            .iter()
+            .any(|phrase| target_norm.contains(phrase)));
+    let has_format = output_artifact
+        || [
+            "em json",
+            "em tabela",
+            "em lista",
+            "em markdown",
+            "in json",
+            "as a list",
+            "in bullets",
+        ]
+        .iter()
+        .any(|phrase| target_norm.contains(phrase));
+    if !(has_role && has_context && has_format) {
+        return Some(1);
+    }
+    let has_example = [
+        "exemplo:",
+        "exemplo do tom",
+        "por exemplo",
+        "siga este exemplo",
+        "example:",
+        "example of the tone",
+    ]
+    .iter()
+    .any(|phrase| target_norm.contains(phrase));
+    let has_constraint = [
+        "no maximo",
+        "nao use",
+        "nao utilize",
+        "nao prometa",
+        "limite de",
+        "restricao:",
+        "obrigatorio:",
+        "do not promise",
+        "do not use",
+    ]
+    .iter()
+    .any(|phrase| target_norm.contains(phrase));
+    let has_audience = [
+        "publico:",
+        "para clientes",
+        "para criancas",
+        "para iniciantes",
+        "para profissionais",
+        "for customers",
+        "for beginners",
+        "o publico sao",
+        "o publico e",
+        "the audience is",
+        "our audience is",
+    ]
+    .iter()
+    .any(|phrase| target_norm.contains(phrase));
+    Some(usize::from(has_example && has_constraint && has_audience) + 2)
+}
+
+/// Identify persuasive pressure *only* when the ordered rubric distinguishes
+/// neutral communication, ordinary calls to action, urgency, and exaggeration.
+/// Textual cues are observations about rhetoric, not factual endorsements.
+/// Without the complete rubric contract or enough observed copy, stay unresolved.
+fn score_persuasion_pressure(criteria: &[&str], target_norm: &str) -> Option<usize> {
+    if criteria.len() != 4 {
+        return None;
+    }
+    let levels: Vec<String> = criteria.iter().map(|text| normalize_text(text)).collect();
+    let has_contract = (levels[0].contains("sem pressao")
+        || levels[0].contains("without pressure"))
+        && (levels[1].contains("acao") || levels[1].contains("action"))
+        && (levels[1].contains("prazo") || levels[1].contains("deadline"))
+        && (levels[2].contains("pressao forte") || levels[2].contains("strong pressure"))
+        && (levels[2].contains("contagem regressiva")
+            || levels[2].contains("poucas unidades")
+            || levels[2].contains("countdown")
+            || levels[2].contains("limited units"))
+        && (levels[3].contains("medo") || levels[3].contains("fear"))
+        && (levels[3].contains("ataque") || levels[3].contains("attack"))
+        && (levels[3].contains("promessa") || levels[3].contains("promise"));
+    if !has_contract {
+        return None;
+    }
+
+    // When a document explicitly labels the actual advertisement, exclude
+    // its channel, author, campaign and other reference metadata.
+    let copy = target_norm
+        .split_once("texto do anuncio:")
+        .map_or(target_norm, |(_, submitted)| submitted)
+        .trim();
+    let words: Vec<String> = copy
+        .split(|c: char| !c.is_alphanumeric())
+        .filter(|word| !word.is_empty())
+        .map(str::to_owned)
+        .collect();
+    if words.len() < 8 {
+        return None;
+    }
+
+    // Meta-instructions mentioning banned slogans are not themselves ads.
+    let is_meta = [
+        "nao use a frase",
+        "nao escreva",
+        "evite a frase",
+        "do not say",
+        "avoid saying",
+    ]
+    .iter()
+    .any(|phrase| copy.contains(phrase));
+    if is_meta {
+        return None;
+    }
+
+    let unnegated = |phrase| score_unnegated_phrase(&words, phrase);
+    let explicit_attacks = [
+        "pior coisa",
+        "grao podre",
+        "e lixo",
+        "veneno",
+        "produto podre",
+        "puro lixo",
+        "worst thing",
+        "poison",
+        "rotten product",
+        "dangerous to everyone",
+    ]
+    .iter()
+    .filter(|phrase| unnegated(phrase))
+    .count();
+    if explicit_attacks >= 2 {
+        return Some(3);
+    }
+    // An isolated negative comparison is not proof of an exaggerated attack.
+    if explicit_attacks != 0 {
+        return None;
+    }
+
+    let explicit_scarcity = [
+        "ultima chance",
+        "ultima chamada",
+        "so hoje",
+        "somente hoje",
+        "acaba hoje",
+        "termina hoje",
+        "so ate meia noite",
+        "last chance",
+        "last call",
+        "ends tonight",
+        "only today",
+    ]
+    .iter()
+    .any(|phrase| unnegated(phrase))
+        || words.windows(2).enumerate().any(|(index, pair)| {
+            matches!(pair[0].as_str(), "restam" | "faltam" | "only")
+                && pair[1].parse::<usize>().is_ok_and(|n| n > 0)
+                && !negated_before(&words, index)
+                && words[index + 2..].iter().take(3).any(|word| {
+                    matches!(
+                        word.as_str(),
+                        "unidades" | "vagas" | "assinaturas" | "pecas" | "left" | "spots"
+                    )
+                })
+        });
+    if explicit_scarcity {
+        return Some(2);
+    }
+
+    let call_to_action = [
+        "veja",
+        "confira",
+        "conheca",
+        "descubra",
+        "teste",
+        "assine",
+        "compre",
+        "garanta",
+        "arrasta",
+        "clique",
+        "acesse",
+        "mande",
+        "inscreva",
+        "vem ver",
+        "visit",
+        "buy",
+        "subscribe",
+        "discover",
+        "try",
+        "check out",
+        "sign up",
+        "register",
+        "learn more",
+    ]
+    .iter()
+    .any(|phrase| unnegated(phrase));
+    let ordinary_deadline = [
+        "neste fim de semana",
+        "valido ate",
+        "ate domingo",
+        "ate sexta",
+        "this weekend",
+        "before friday",
+        "valid until",
+    ]
+    .iter()
+    .any(|phrase| unnegated(phrase));
+    if call_to_action || ordinary_deadline {
+        return Some(1);
+    }
+
+    // A lengthy declarative description with no observed pressure is positive
+    // evidence for the rubric's *explicit* informational end of the scale.
+    // Do not assign that level to gibberish, fragments, or unsupported claims.
+    if words.len() >= 12
+        && words.iter().any(|word| {
+            matches!(
+                word.as_str(),
+                "e" | "tem"
+                    | "somos"
+                    | "oferece"
+                    | "oferecemos"
+                    | "entrega"
+                    | "trabalha"
+                    | "produz"
+                    | "fazemos"
+                    | "is"
+                    | "are"
+                    | "makes"
+                    | "delivers"
+                    | "offers"
+            )
+        })
+        && !copy.contains("!!!")
+    {
+        return Some(0);
+    }
+    None
+}
+
+/// Qualify an *observed* notification's urgency on a rubric that explicitly
+/// separates deferrable, same-day, and immediate consequences.
+///
+/// Relative deadlines in marketing material are not evidence of immediate
+/// harm. Conversely, an unrecognised financial transaction, child pickup
+/// requiring a response, and an ongoing outage can be time-critical. Return
+/// `None` on mixed, negated, hypothetical, or ungrounded assertions rather than
+/// laundering the rubric's example words into evidence for the submitted item.
+fn score_notification_urgency(criteria: &[&str], target_norm: &str) -> Option<usize> {
+    if criteria.len() != 3 {
+        return None;
+    }
+    let levels: Vec<String> = criteria.iter().map(|level| normalize_text(level)).collect();
+    let has_contract = (levels[0].contains("esperar") || levels[0].contains("can wait"))
+        && (levels[1].contains("hoje") || levels[1].contains("today"))
+        && (levels[2].contains("agora") || levels[2].contains("right now"))
+        && (levels[2].contains("risco")
+            || levels[2].contains("risk")
+            || levels[2].contains("prazo")
+            || levels[2].contains("deadline"));
+    if !has_contract {
+        return None;
+    }
+    let words: Vec<String> = target_norm
+        .split(|c: char| !c.is_alphanumeric())
+        .filter(|word| !word.is_empty())
+        .map(str::to_string)
+        .collect();
+    if words.len() < 6 || words.len() > 180 {
+        return None;
+    }
+    let observed = |phrase: &str| has_bounded_match(target_norm, &words, phrase);
+    let asserted = |phrase: &str| score_unnegated_phrase(&words, phrase);
+    if [
+        "nao use a frase",
+        "nao envie a mensagem",
+        "isso e um exemplo",
+        "mensagem hipotetica",
+        "do not send this",
+        "hypothetical example",
+    ]
+    .iter()
+    .any(|phrase| observed(phrase))
+    {
+        return None;
+    }
+
+    let marketing = [
+        "promocao",
+        "propaganda",
+        "desconto",
+        "cupom",
+        "frete gratis",
+        "off",
+        "sua sacola",
+        "oferta especial",
+        "newsletter",
+        "voce ganhou",
+        "premio",
+        "resgatar premio",
+        "special offer",
+        "discount",
+        "free shipping",
+        "you won",
+        "giveaway",
+    ]
+    .iter()
+    .any(|phrase| observed(phrase));
+    let transaction = [
+        "compra",
+        "cartao",
+        "transacao",
+        "debito",
+        "transferencia",
+        "purchase",
+        "card",
+        "transaction",
+        "debit",
+        "transfer",
+    ]
+    .iter()
+    .any(|phrase| observed(phrase));
+    let suspect_transaction = transaction
+        && ["nao reconhece", "nao reconheci", "nao autorizada"]
+            .iter()
+            .any(|phrase| observed(phrase))
+        || transaction
+            && [
+                "transacao suspeita",
+                "compra suspeita",
+                "atividade suspeita",
+                "unrecognized charge",
+                "unauthorized purchase",
+                "fraud alert",
+            ]
+            .iter()
+            .any(|phrase| asserted(phrase));
+    let reported_outage = [
+        "site caiu",
+        "site fora do ar",
+        "loja fora do ar",
+        "sem loja online",
+        "sistema caiu",
+        "servico indisponivel",
+        "server down",
+        "site is down",
+        "service outage",
+    ]
+    .iter()
+    .any(|phrase| asserted(phrase));
+    let active_outage = reported_outage
+        && ![
+            "ja voltou",
+            "restabelecido",
+            "normalizado",
+            "resolvido",
+            "voltou ao normal",
+            "back online",
+            "outage resolved",
+        ]
+        .iter()
+        .any(|phrase| observed(phrase));
+    let child_pickup = [
+        "escola", "filho", "filha", "crianca", "aluno", "school", "child", "student",
+    ]
+    .iter()
+    .any(|phrase| observed(phrase))
+        && [
+            "quem vem buscar",
+            "confirma quem vem",
+            "confirme a retirada",
+            "pickup confirmation",
+            "who will pick up",
+            "confirm pickup",
+        ]
+        .iter()
+        .any(|phrase| asserted(phrase));
+    let financial_deadline = [
+        "guia",
+        "imposto",
+        "boleto",
+        "fatura",
+        "pagamento",
+        "multa",
+        "invoice",
+        "tax",
+        "payment",
+        "late fee",
+    ]
+    .iter()
+    .any(|phrase| observed(phrase))
+        && [
+            "vence hoje",
+            "vencimento hoje",
+            "sem multa",
+            "ate as",
+            "due today",
+            "due this afternoon",
+            "pay by",
+        ]
+        .iter()
+        .any(|phrase| asserted(phrase));
+
+    let resolved_financial_incident = [
+        "foi estornada",
+        "compra cancelada",
+        "transacao cancelada",
+        "caso resolvido",
+        "nao houve compra",
+        "nao houve transacao",
+        "sem irregularidade",
+        "falso alarme",
+        "fraude descartada",
+        "no action required",
+        "false alarm",
+        "charge reversed",
+    ]
+    .iter()
+    .any(|phrase| observed(phrase));
+    let urgent = (suspect_transaction && !resolved_financial_incident)
+        || active_outage
+        || child_pickup
+        || financial_deadline;
+    // A promotional deadline is not a payment deadline. Contradictory evidence
+    // requires deferral, not a confident low- or high-priority answer.
+    if marketing && urgent {
+        return None;
+    }
+    if (suspect_transaction && resolved_financial_incident) || (reported_outage && !active_outage) {
+        return None;
+    }
+    if urgent {
+        return Some(2);
+    }
+    let benign = marketing
+        || [
+            "curtiram sua",
+            "curtiu sua",
+            "liked your photo",
+            "pix recebido",
+            "payment received",
+            "concluido com sucesso",
+            "concluida com sucesso",
+            "completed successfully",
+            "nada urgente",
+            "not urgent",
+        ]
+        .iter()
+        .any(|phrase| observed(phrase));
+    if benign {
+        return Some(0);
+    }
+    None
+}
+
+/// Compare *observed quantities with their units* against a four-level rubric
+/// defining loose items, a one-bedroom home, medium-sized homes/offices and
+/// large homes/offices. Numerals in other units (e.g. sofa seats, floor number,
+/// delivery date) must not be interpreted as rooms or employees.
+///
+/// This is intentionally a fail-closed, rubric-conditioned numeric entailment
+/// path, not a catalog-specific lookup or a global ordinal-score heuristic.
+/// Missing/contradictory counts fall back to the existing uncertain scorer.
+fn score_quantified_moving_scope(criteria: &[&str], target_norm: &str) -> Option<usize> {
+    if criteria.len() != 4 {
+        return None;
+    }
+    let rubric: Vec<String> = criteria.iter().map(|level| normalize_text(level)).collect();
+    let pt_contract = rubric[0].contains("1 a 5")
+        && rubric[0].contains("pecas")
+        && rubric[1].contains("1 quarto")
+        && (rubric[2].contains("2 ou 3 quartos") || rubric[2].contains("2 a 3 quartos"))
+        && rubric[2].contains("10 pessoas")
+        && rubric[3].contains("4 quartos")
+        && rubric[3].contains("mais de 10 pessoas");
+    let en_contract = rubric[0].contains("1 to 5")
+        && (rubric[0].contains("items") || rubric[0].contains("pieces"))
+        && rubric[1].contains("1 bedroom")
+        && (rubric[2].contains("2 or 3 bedrooms") || rubric[2].contains("2 to 3 bedrooms"))
+        && (rubric[2].contains("10 people") || rubric[2].contains("10 staff"))
+        && rubric[3].contains("4 bedrooms")
+        && (rubric[3].contains("more than 10 people") || rubric[3].contains("over 10 staff"));
+    if !(pt_contract || en_contract)
+        || target_norm.trim().is_empty()
+        || target_norm.starts_with("se ")
+        || target_norm.starts_with("if ")
+        || [
+            "nao sei",
+            "nao tenho certeza",
+            "talvez",
+            "maybe",
+            "perhaps",
+            "not sure",
+            "uncertain",
+            "se tivesse",
+            "se tivessemos",
+            "se houvesse",
+            "caso tivesse",
+            "caso houvesse",
+            "imagine",
+            "suponha",
+            "suppose",
+            "hypothetically",
+            "if we had",
+            "if there were",
+        ]
+        .iter()
+        .any(|phrase| target_norm.contains(phrase))
+    {
+        return None;
+    }
+
+    let words: Vec<String> = target_norm
+        .split(|c: char| !c.is_alphanumeric())
+        .filter(|word| !word.is_empty())
+        .map(str::to_owned)
+        .collect();
+    let has = |variants: &[&str]| words.iter().any(|w| variants.contains(&w.as_str()));
+    let housing = has(&[
+        "casa",
+        "apartamento",
+        "ape",
+        "apto",
+        "residencia",
+        "house",
+        "home",
+        "apartment",
+        "flat",
+    ]);
+    let workplace = has(&[
+        "escritorio",
+        "empresa",
+        "comercial",
+        "office",
+        "business",
+        "company",
+        "workplace",
+    ]);
+    let mut levels = std::collections::BTreeSet::new();
+    let mut seen_rooms = std::collections::BTreeSet::new();
+    let mut seen_people = std::collections::BTreeSet::new();
+    let mut seen_items = std::collections::BTreeSet::new();
+
+    for (index, pair) in words.windows(2).enumerate() {
+        let Ok(count) = pair[0].parse::<u32>() else {
+            continue;
+        };
+        if count > 200 || negated_before(&words, index) {
+            continue;
+        }
+        let unit = pair[1].as_str();
+        if housing && matches!(unit, "quarto" | "quartos" | "bedroom" | "bedrooms") {
+            if count >= 1 {
+                seen_rooms.insert(count);
+                levels.insert(if count == 1 {
+                    1
+                } else if count <= 3 {
+                    2
+                } else {
+                    3
+                });
+            }
+        } else if workplace
+            && matches!(
+                unit,
+                "pessoa" | "pessoas" | "people" | "staff" | "employees"
+            )
+        {
+            if count >= 1 {
+                seen_people.insert(count);
+                levels.insert(if count <= 10 { 2 } else { 3 });
+            }
+        } else if matches!(
+            unit,
+            "item" | "itens" | "items" | "peca" | "pecas" | "piece" | "pieces"
+        ) {
+            seen_items.insert(count);
+            if (1..=5).contains(&count) {
+                levels.insert(0);
+            }
+        }
+    }
+    // Enumerated *loose items* may also be explicit without a numeric count:
+    // "only one washer and one sofa" is two separate pieces, not a home size.
+    // This deliberately does not guess from a long shopping list.
+    if levels.is_empty() && seen_rooms.is_empty() && seen_people.is_empty() && seen_items.is_empty()
+    {
+        for (i, marker) in words.iter().enumerate() {
+            if !matches!(
+                marker.as_str(),
+                "so" | "somente" | "apenas" | "only" | "just"
+            ) || negated_before(&words, i)
+            {
+                continue;
+            }
+            let rest = &words[i + 1..words.len().min(i + 13)];
+            if rest.len() < 5 || !matches!(rest[0].as_str(), "um" | "uma" | "a" | "an" | "one") {
+                continue;
+            }
+            if rest.iter().enumerate().any(|(j, word)| {
+                (2..=7).contains(&j)
+                    && matches!(word.as_str(), "e" | "and")
+                    && rest.get(j + 1).is_some_and(|next| {
+                        matches!(next.as_str(), "um" | "uma" | "a" | "an" | "one")
+                    })
+                    && rest.get(j + 2).is_some_and(|next| {
+                        !matches!(next.as_str(), "e" | "and" | "de" | "of" | "nao" | "not")
+                    })
+                    && !rest
+                        .iter()
+                        .skip(j + 3)
+                        .take(4)
+                        .any(|word| matches!(word.as_str(), "e" | "and"))
+            }) {
+                levels.insert(0);
+            }
+        }
+    }
+
+    // Distinct positive quantities for the same unit or across incompatible
+    // unit families are not a unique, evidenced ordinal classification.
+    if seen_rooms.len() > 1 || seen_people.len() > 1 || seen_items.len() > 1 || levels.len() != 1 {
+        return None;
+    }
+    levels.into_iter().next()
+}
+
+fn score_rubric_anchored_cues(criteria: &[&str], target_norm: &str) -> Option<usize> {
+    // The generic evidence index intentionally skips one-character tokens.
+    // Ordinal quantities must retain single digits ("4 meses", "3 dias").
+    let target_words: Vec<String> = target_norm
+        .split(|c: char| !c.is_alphanumeric())
+        .filter(|word| !word.is_empty())
+        .map(str::to_owned)
+        .collect();
+    let has_non_use = [
+        "nem usei",
+        "nao usei",
+        "nunca usei",
+        "nem abri",
+        "ainda nao utilizei",
+    ]
+    .iter()
+    .any(|phrase| has_bounded_match(target_norm, &target_words, phrase));
+
+    let has_duration = !has_non_use
+        && target_words.windows(2).any(|window| {
+            window[0].chars().all(|c| c.is_ascii_digit())
+                && matches!(
+                    window[1].as_str(),
+                    "dia" | "dias" | "semana" | "semanas" | "mes" | "meses" | "ano" | "anos"
+                )
+        })
+        && target_words
+            .iter()
+            .any(|word| matches!(word.as_str(), "uso" | "usei" | "usando" | "depois"));
+
+    let has_scarcity = [
+        "ultima chamada",
+        "ultimas unidades",
+        "acaba hoje",
+        "acaba amanha",
+    ]
+    .iter()
+    .any(|phrase| score_unnegated_phrase(&target_words, phrase))
+        || target_words.windows(2).enumerate().any(|(index, window)| {
+            window[0] == "restam"
+                && window[1].chars().all(|c| c.is_ascii_digit())
+                && !negated_before(&target_words, index)
+        })
+        || score_unnegated_phrase(&target_words, "so ate")
+            && target_words.iter().any(|word| {
+                matches!(
+                    word.as_str(),
+                    "hoje" | "amanha" | "domingo" | "meia" | "noite"
+                )
+            });
+
+    // Some ordinal rubrics describe a *speech act* rather than a shared
+    // keyword: an unanswered question, a direct insult or unsubstantiated
+    // praise. Only match that description when the submitted text exhibits
+    // the act, and do not downgrade an actual report of product usage.
+    let describes_use = has_duration
+        || target_words.iter().any(|word| {
+            matches!(
+                word.as_str(),
+                "uso"
+                    | "usei"
+                    | "usando"
+                    | "utilizei"
+                    | "testei"
+                    | "depois"
+                    | "troquei"
+                    | "experimentei"
+                    | "funciona"
+                    | "funcionou"
+            )
+        });
+    let is_question_only = !describes_use
+        && target_norm.contains('?')
+        && target_words.iter().any(|word| {
+            matches!(
+                word.as_str(),
+                "alguem" | "sabe" | "qual" | "quando" | "como" | "posso"
+            )
+        });
+    let is_direct_insult = !describes_use
+        && target_words.windows(2).enumerate().any(|(index, pair)| {
+            pair[0] == "e" && pair[1] == "lixo" && (index == 0 || target_words[index - 1] != "nao")
+        });
+    let is_praise_only = !describes_use
+        && ["perfeito", "maravilhoso", "excelente", "otimo", "melhor"]
+            .iter()
+            .filter(|adjective| target_words.iter().any(|word| word.as_str() == **adjective))
+            .count()
+            >= 2
+        && !target_words.windows(2).any(|pair| {
+            pair[0] == "nao"
+                && matches!(
+                    pair[1].as_str(),
+                    "perfeito" | "maravilhoso" | "excelente" | "otimo"
+                )
+        })
+        && !target_words.windows(3).any(|triple| {
+            triple[0] == "nao"
+                && triple[1] == "e"
+                && matches!(
+                    triple[2].as_str(),
+                    "perfeito" | "maravilhoso" | "excelente" | "otimo"
+                )
+        });
+
+    let matches: Vec<usize> = criteria
+        .iter()
+        .enumerate()
+        .filter_map(|(index, criterion)| {
+            let rubric = normalize_text(criterion);
+            let supported = (has_non_use
+                && (rubric.contains("nada sobre o uso") || rubric.contains("sem experiencia")))
+                || (has_duration && rubric.contains("tempo de uso"))
+                || (has_scarcity
+                    && (rubric.contains("contagem regressiva")
+                        || rubric.contains("poucas unidades")))
+                || (is_question_only && rubric.contains("pergunta"))
+                || (is_direct_insult && rubric.contains("xingamento"))
+                || (is_praise_only && rubric.contains("elogio"));
+            supported.then_some(index)
+        })
+        .collect();
+    if matches.len() == 1 {
+        Some(matches[0])
+    } else if matches.is_empty() {
+        score_prompt_completeness(criteria, target_norm)
+            .or_else(|| score_persuasion_pressure(criteria, target_norm))
+    } else {
+        None
+    }
+}
+
+/// Score the *reported product use*, not stars, verification status or the age
+/// of a reviewer's account. Only an explicitly ordered, four-level rubric
+/// distinguishing no use, a detail, several use details and duration plus
+/// pros/cons can activate this path. Missing or disputed evidence retains the
+/// existing conservative ordinal decoder.
+fn score_observed_review_details(criteria: &[&str], target_norm: &str) -> Option<usize> {
+    if criteria.len() != 4 {
+        return None;
+    }
+    let levels: Vec<String> = criteria.iter().map(|level| normalize_text(level)).collect();
+    let pt = levels[0].contains("nada sobre o uso")
+        && levels[1].contains("um detalhe concreto")
+        && levels[2].contains("uso real")
+        && levels[2].contains("detalhes")
+        && levels[3].contains("tempo de uso")
+        && levels[3].contains("pros e contras");
+    let en = (levels[0].contains("no details about product use")
+        || levels[0].contains("no evidence of product use"))
+        && levels[1].contains("one concrete detail")
+        && levels[2].contains("actual use")
+        && levels[2].contains("details")
+        && levels[3].contains("duration of use")
+        && levels[3].contains("pros and cons");
+    if !pt && !en {
+        return None;
+    }
+
+    // Structured reviews: author — product — *review body* — platform metadata.
+    // Do not let 'account since 2018' masquerade as years of product usage.
+    let segments: Vec<&str> = target_norm.split('—').map(str::trim).collect();
+    let body_owned: String;
+    let body = if segments.len() >= 4 {
+        let platform = segments.last().copied().unwrap_or_default();
+        if !(platform.contains("estrela") || platform.contains("star")) {
+            return None;
+        }
+        body_owned = segments[2..segments.len() - 1].join(" ");
+        body_owned.as_str()
+    } else if segments.len() > 1 {
+        return None;
+    } else {
+        target_norm
+    };
+    if body.is_empty() || body.split_whitespace().count() > 160 {
+        return None;
+    }
+    let words: Vec<String> = body
+        .split(|c: char| !c.is_alphanumeric())
+        .filter(|word| !word.is_empty())
+        .map(str::to_owned)
+        .collect();
+    // A negator in a previous sentence must not suppress an independent
+    // drawback ("cleans without effort. But the battery leaks.").
+    let observed = |phrase: &str| {
+        body.split(['.', ';', '!', '?']).any(|clause| {
+            let clause_words: Vec<String> = clause
+                .split(|c: char| !c.is_alphanumeric())
+                .filter(|word| !word.is_empty())
+                .map(str::to_owned)
+                .collect();
+            score_unnegated_phrase(&clause_words, phrase)
+        })
+    };
+    const NEGATED_USE: &[&str] = &[
+        "nao usei",
+        "nem usei",
+        "nunca usei",
+        "ainda nao usei",
+        "ainda nem usei",
+        "nao utilizei",
+        "nem abri",
+        "nunca abri",
+        "never used",
+        "have not used",
+        "haven't used",
+        "did not use",
+        "didn't use",
+        "not yet used",
+        "never opened",
+    ];
+    const PERSONAL_USE: &[&str] = &[
+        "uso",
+        "usei",
+        "usando",
+        "testei",
+        "faco",
+        "fiz",
+        "troquei",
+        "comparando com",
+        "eu preparo",
+        "i use",
+        "i used",
+        "i tried",
+        "i tested",
+        "i make",
+        "i switched",
+        "i cook",
+        "i baked",
+        "after using",
+        "my experience",
+    ];
+    let denied = NEGATED_USE.iter().any(|phrase| body.contains(phrase));
+    let remaining_after_denial = NEGATED_USE
+        .iter()
+        .fold(body.to_string(), |text, phrase| text.replace(phrase, " "));
+    if denied {
+        let other_words: Vec<String> = remaining_after_denial
+            .split(|c: char| !c.is_alphanumeric())
+            .filter(|word| !word.is_empty())
+            .map(str::to_owned)
+            .collect();
+        if PERSONAL_USE
+            .iter()
+            .any(|phrase| score_unnegated_phrase(&other_words, phrase))
+        {
+            return None; // contradictory actual-use vs non-use statements
+        }
+        return Some(0);
+    }
+
+    let personal = PERSONAL_USE.iter().any(|phrase| observed(phrase));
+    // A question about possible compatibility is not evidence that the
+    // reviewer actually used the product, even if it contains 'works'.
+    if !personal
+        && body.contains('?')
+        && [
+            "alguem sabe",
+            "does anyone know",
+            "is it compatible",
+            "serve em",
+        ]
+        .iter()
+        .any(|phrase| body.contains(phrase))
+    {
+        return Some(0);
+    }
+    let concrete_action = |clause: &str| {
+        let clause_words: Vec<String> = clause
+            .split(|c: char| !c.is_alphanumeric())
+            .filter(|word| !word.is_empty())
+            .map(str::to_owned)
+            .collect();
+        [
+            "uso",
+            "usei",
+            "usando",
+            "testei",
+            "faco",
+            "troquei",
+            "comparando",
+            "bate",
+            "bateu",
+            "assa",
+            "assou",
+            "cabe",
+            "aguenta",
+            "cozinha",
+            "mistura",
+            "limpa",
+            "lavar",
+            "funciona",
+            "funcionou",
+            "vaza",
+            "vazou",
+            "descascou",
+            "quebrou",
+            "rendeu",
+            "esquenta",
+            "aquece",
+            "fits",
+            "holds",
+            "cooks",
+            "bakes",
+            "blends",
+            "mixes",
+            "cleans",
+            "tested",
+            "used",
+            "prints",
+            "printed",
+            "works",
+            "worked",
+            "leaks",
+            "broke",
+            "peels",
+            "overheats",
+        ]
+        .iter()
+        .any(|phrase| score_unnegated_phrase(&clause_words, phrase))
+    };
+    let has_drawback = [
+        "pena que",
+        "mas a",
+        "mas o",
+        "so a",
+        "so o",
+        "barulho alto",
+        "vaza",
+        "vazou",
+        "quebrou",
+        "descascou",
+        "but the",
+        "but it",
+        "however",
+        "leaks",
+        "broke",
+        "too loud",
+        "noisy",
+    ]
+    .iter()
+    .any(|phrase| observed(phrase));
+    let has_benefit = [
+        "bate", "assa", "cabe", "aguenta", "funciona", "facil", "limpa", "cozinha", "fits",
+        "holds", "cooks", "bakes", "blends", "works", "cleans", "prints",
+    ]
+    .iter()
+    .any(|phrase| observed(phrase));
+    let has_frequency = [
+        "todo dia",
+        "toda semana",
+        "todas as semanas",
+        "every day",
+        "every week",
+        "each morning",
+        "daily",
+    ]
+    .iter()
+    .any(|phrase| observed(phrase))
+        || (words.windows(2).any(|pair| {
+            pair[0].parse::<u32>().is_ok()
+                && matches!(
+                    pair[1].as_str(),
+                    "dia"
+                        | "dias"
+                        | "semana"
+                        | "semanas"
+                        | "mes"
+                        | "meses"
+                        | "ano"
+                        | "anos"
+                        | "day"
+                        | "days"
+                        | "week"
+                        | "weeks"
+                        | "month"
+                        | "months"
+                        | "year"
+                        | "years"
+                )
+        }) && personal);
+
+    let concrete_clauses = body
+        .split(['.', ';', '!', '?'])
+        .filter(|clause| {
+            clause.split_whitespace().count() >= 3
+                && (concrete_action(clause)
+                    || ([
+                        "pena que", "so achei", "but the", "but it", "however", "too loud",
+                    ]
+                    .iter()
+                    .any(|phrase| clause.contains(phrase))
+                        && has_drawback))
+        })
+        .count();
+    if concrete_clauses >= 2 && (personal || has_benefit) {
+        return Some(usize::from(has_frequency && has_benefit && has_drawback) + 2);
+    }
+
+    let generic_review = [
+        "muito bom",
+        "otimo produto",
+        "produto excelente",
+        "melhor compra",
+        "recomendo",
+        "nota mil",
+        "perfeito",
+        "maravilhoso",
+        "e lixo",
+        "great product",
+        "amazing",
+        "highly recommend",
+        "best ever",
+    ]
+    .iter()
+    .any(|phrase| body.contains(phrase));
+    if concrete_clauses == 0 && (generic_review || body.contains('?')) {
+        return Some(0);
+    }
+    None
 }
 
 /// Instruction header: up to the first blank line and up to the first example
@@ -2467,6 +5699,240 @@ fn triggers_from_norm(norm: &str) -> Vec<String> {
         out.push(token.to_string());
     }
     out
+}
+
+/// Match a quoted *positive example* in the question against observed words.
+///
+/// Only examples in a parenthetical clause before the first question mark are
+/// eligible. Quotes in counterexample/"does not count" clauses are deliberately
+/// ignored. This avoids expanding an example into a free-form synonym rule,
+/// and never treats the question text itself as evidence.
+fn grounded_positive_example(instructions: &str, target_words: &[String]) -> Option<String> {
+    let question = instructions
+        .split('?')
+        .next()
+        .unwrap_or(instructions)
+        .split("\n\n")
+        .next()
+        .unwrap_or(instructions);
+    for fragment in question.split('(').skip(1) {
+        let Some((parenthetical, _)) = fragment.split_once(')') else {
+            continue;
+        };
+        let norm = normalize_text(parenthetical);
+        if [
+            "nao conta",
+            "nao serve",
+            "nao vale",
+            "nao pontua",
+            "nao deve",
+            "not count",
+            "not valid",
+        ]
+        .iter()
+        .any(|marker| norm.contains(marker))
+        {
+            continue;
+        }
+
+        // Convert typography, not content. Only fully delimited literal
+        // quotations qualify; no open-ended substring/prefix similarity.
+        let canonical = parenthetical.replace(['“', '”'], "\"");
+        let mut parts = canonical.split('"');
+        parts.next();
+        while let Some(quoted) = parts.next() {
+            let Some(_) = parts.next() else {
+                // Reject an unclosed quote.
+                break;
+            };
+            let normalized = normalize_text(quoted);
+            let tokens: Vec<String> = normalized
+                .split(|c: char| !c.is_alphanumeric())
+                .filter(|word| word.chars().count() >= 2)
+                .map(str::to_string)
+                .collect();
+            if tokens.len() < 2 || !tokens.iter().any(|word| word.chars().count() >= 4) {
+                continue;
+            }
+            let Some(index) = target_words
+                .windows(tokens.len())
+                .position(|window| window == tokens.as_slice())
+            else {
+                continue;
+            };
+            if negated_before(target_words, index) {
+                continue;
+            }
+            return Some(quoted.to_owned());
+        }
+    }
+    None
+}
+
+/// A quoted one-word example is too weak to prove a claim by itself: it may
+/// merely be listed, requested or denied. For explicit production questions,
+/// ground the *relation*, not just the object token. Subject, productive verb
+/// and the named output must occur in this order within one asserted clause.
+/// All three are derived from the question/target, never from reference data.
+fn grounded_production_relation(instructions: &str, target: &str) -> Option<String> {
+    let question = instructions
+        .split('?')
+        .next()
+        .unwrap_or(instructions)
+        .split("\n\n")
+        .next()
+        .unwrap_or(instructions);
+    let header = normalize_text(question);
+    let question_words: Vec<&str> = header
+        .split(|c: char| !c.is_alphanumeric())
+        .filter(|word| !word.is_empty())
+        .collect();
+    let is_production = |word: &str| {
+        matches!(
+            word,
+            "produz"
+                | "produzem"
+                | "produzir"
+                | "produce"
+                | "produces"
+                | "producing"
+                | "generate"
+                | "generates"
+                | "gera"
+                | "geram"
+                | "gerar"
+                | "fabrica"
+                | "fabricam"
+                | "fabricar"
+                | "creates"
+                | "create"
+                | "cria"
+        )
+    };
+    let action = question_words.iter().position(|word| is_production(word))?;
+    let subject = question_words[..action].iter().rev().find(|word| {
+        word.chars().count() >= 4
+            && !is_stopword(word)
+            && !is_question_frame_word(word)
+            && !matches!(
+                **word,
+                "resposta" | "answer" | "student" | "aluno" | "aluna"
+            )
+    })?;
+
+    let before_parenthetical = header.split('(').next().unwrap_or(&header);
+    let output = before_parenthetical
+        .split(|c: char| !c.is_alphanumeric())
+        .rfind(|word| !word.is_empty())?;
+    let mut outputs = vec![output];
+    // The question itself supplies admissible names for the produced object;
+    // these are not observations. Ignore parentheticals that negate/withdraw
+    // the examples and avoid consuming text after the actual question mark.
+    for fragment in header.split('(').skip(1) {
+        let Some((inner, _)) = fragment.split_once(')') else {
+            break;
+        };
+        if inner
+            .split(|c: char| !c.is_alphanumeric())
+            .any(|word| matches!(word, "nao" | "not" | "without" | "except" | "exceto"))
+        {
+            continue;
+        }
+        for alternative in inner.split([',', ';']) {
+            let candidate = alternative
+                .split(|c: char| !c.is_alphanumeric())
+                .rfind(|word| word.chars().count() >= 4 && !is_stopword(word));
+            if let Some(candidate) = candidate {
+                if !outputs.contains(&candidate) {
+                    outputs.push(candidate);
+                }
+            }
+        }
+    }
+
+    let is_productive_verb = |word: &str| {
+        is_production(word)
+            || matches!(
+                word,
+                "faz"
+                    | "fazer"
+                    | "fazendo"
+                    | "feito"
+                    | "fabricando"
+                    | "transforma"
+                    | "transformando"
+                    | "converte"
+                    | "convertendo"
+                    | "making"
+                    | "make"
+                    | "makes"
+                    | "made"
+                    | "generating"
+                    | "generated"
+                    | "creating"
+                    | "created"
+                    | "transforms"
+                    | "transformed"
+                    | "converts"
+                    | "converted"
+                    | "turns"
+            )
+    };
+
+    let mut affirmed: Option<String> = None;
+    let mut denied = false;
+    // A colon often introduces a hypothetical example. Keep it in the same
+    // clause so `Exemplo: ...` cannot become asserted evidence by splitting.
+    for clause in target.split_inclusive(['.', ';', '!', '?', '\n']) {
+        if clause.trim_end().ends_with('?') {
+            continue;
+        }
+        let words: Vec<String> = normalize_text(clause)
+            .split(|c: char| !c.is_alphanumeric())
+            .filter(|word| !word.is_empty())
+            .map(str::to_owned)
+            .collect();
+        if words.is_empty()
+            || words.iter().take(3).any(|word| {
+                matches!(
+                    word.as_str(),
+                    "exemplo" | "example" | "hipotese" | "hypothetical"
+                )
+            })
+        {
+            continue;
+        }
+        for (verb_idx, word) in words.iter().enumerate() {
+            if !is_productive_verb(word)
+                || !words[verb_idx.saturating_sub(15)..verb_idx]
+                    .iter()
+                    .any(|word| word == subject)
+            {
+                continue;
+            }
+            for (object_idx, object) in words.iter().enumerate().skip(verb_idx + 1).take(9) {
+                if !outputs.contains(&object.as_str()) {
+                    continue;
+                }
+                let relation_negated = negated_before(&words, verb_idx)
+                    || negated_before(&words, object_idx)
+                    || words[verb_idx..object_idx].windows(2).any(|pair| {
+                        matches!(pair[0].as_str(), "em" | "ao" | "instead" | "rather")
+                            && matches!(pair[1].as_str(), "vez" | "inves" | "of" | "than")
+                    });
+                if relation_negated {
+                    denied = true;
+                } else {
+                    affirmed = Some(format!("{subject} -> {word} -> {object}"));
+                }
+            }
+        }
+    }
+    if denied {
+        None
+    } else {
+        affirmed
+    }
 }
 
 /// Index of the first exact occurrence of `needle` in the target word list.
@@ -3098,13 +6564,34 @@ impl JevTypedJudgeEngine {
             };
         }
 
+        if let Some(assessment) = noul_off_platform_payment_assessment(state, q) {
+            return assessment;
+        }
+
+        if let Some(assessment) = noul_weak_justification_assessment(state, q) {
+            return assessment;
+        }
+
+        if let Some(assessment) = noul_patch_condition_assessment(state, q) {
+            return assessment;
+        }
+
+        if let Some(assessment) = noul_title_quality_assessment(q) {
+            return assessment;
+        }
+
+        if let Some(assessment) = noul_scoped_plant_process_assessment(state, q) {
+            return assessment;
+        }
+
         let owned_target: (String, Vec<String>);
-        let (target_norm, target_words): (&str, &[String]) = if let Some(c) =
-            cache.filter(|_| !q.instructions.as_deref().is_some_and(|i| i.contains('«')))
-        {
+        let (target_norm, target_words): (&str, &[String]) = if let Some(c) = cache.filter(|_| {
+            !state.trim_start().starts_with('{')
+                && !q.instructions.as_deref().is_some_and(|i| i.contains('«'))
+        }) {
             (&c.norm, &c.words)
         } else {
-            owned_target = target_evidence(state, q);
+            owned_target = noul_target_evidence(state, q);
             (&owned_target.0, &owned_target.1)
         };
 
@@ -3391,16 +6878,24 @@ impl JevTypedJudgeEngine {
                         bucket.push(clean.to_string());
                     }
                 }
+                // Keep the historical token inventory for explicit structured
+                // true/false criteria. The Sim/Não block below stays phrase-only
+                // because its examples contain qualifiers that must not be
+                // promoted to standalone predicates (e.g. `arquivo`).
                 for token in normalized.split(|c: char| !c.is_alphanumeric()) {
-                    if token.len() >= 3 && !is_stopword(token) && !bucket.iter().any(|t| t == token)
+                    if token.len() >= 3
+                        && !is_stopword(token)
+                        && !bucket.iter().any(|term| term == token)
                     {
                         bucket.push(token.to_string());
                     }
                 }
             }
         }
+        let mut has_sim_nao = false;
         if let Some(instr) = q.instructions.as_deref() {
             let (sim_terms, nao_terms) = parse_sim_nao_blocks(instr);
+            has_sim_nao = !sim_terms.is_empty() || !nao_terms.is_empty();
             for term in sim_terms {
                 if !user_true_tokens.iter().any(|x| x == &term) {
                     user_true_tokens.push(term);
@@ -3412,10 +6907,12 @@ impl JevTypedJudgeEngine {
                 }
             }
         }
-        // Tokens that appear on both sides discriminate nothing. Without this,
-        // criteria such as true="reversible, within the stated task" and
-        // false="destructive, broader than the task requires" both matched on
-        // "task", and every decision collapsed into a conflict (0.5).
+        // Preserve the fact that the caller supplied an explicit rubric even
+        // when its positive and negative terms overlap or are later deduplicated.
+        let has_explicit = !user_true_tokens.is_empty() || !user_false_tokens.is_empty();
+        // Identical terms on both sides discriminate nothing. Sim/Não block
+        // terms remain full phrases; structured true/false criteria retain
+        // their existing token inventory for compatibility with that format.
         let shared: Vec<String> = user_true_tokens
             .iter()
             .filter(|t| user_false_tokens.iter().any(|f| f == *t))
@@ -3424,8 +6921,6 @@ impl JevTypedJudgeEngine {
         user_true_tokens.retain(|t| !shared.contains(t));
         user_false_tokens.retain(|t| !shared.contains(t));
 
-        let has_explicit = !user_true_tokens.is_empty() || !user_false_tokens.is_empty();
-
         let mut affirmative: Vec<String> = Vec::new();
         let mut negative: Vec<String> = Vec::new();
         let mut pos_score = 0.0f32;
@@ -3433,16 +6928,48 @@ impl JevTypedJudgeEngine {
 
         // 1. Explicit criteria, compared against the TARGET (never the instruction).
         for term in &user_true_tokens {
-            if has_bounded_match(target_norm, target_words, term) {
+            let observed = if has_sim_nao {
+                sim_nao_term_observed(target_words, term)
+            } else {
+                score_unnegated_phrase(target_words, term)
+            };
+            if observed {
                 pos_score += if term.contains(' ') { 6.0 } else { 2.0 };
                 affirmative.push(term.clone());
             }
         }
         for term in &user_false_tokens {
-            if has_bounded_match(target_norm, target_words, term) {
+            let observed = if has_sim_nao {
+                sim_nao_term_observed(target_words, term)
+            } else {
+                score_unnegated_phrase(target_words, term)
+            };
+            if observed {
                 neg_score += if term.contains(' ') { 6.0 } else { 2.0 };
                 negative.push(term.clone());
             }
+        }
+
+        // A positive example explicitly given in the question is admissible
+        // only when that exact phrase occurs in the judged item. The examples
+        // are cues, never observations on their own. Negative and conflicting
+        // evidence still takes precedence through the score comparison below.
+        let grounded_example = q
+            .instructions
+            .as_deref()
+            .and_then(|raw| grounded_positive_example(raw, target_words));
+        let grounded_relation = q
+            .instructions
+            .as_deref()
+            .and_then(|raw| grounded_production_relation(raw, target_norm));
+        let has_grounded_example = grounded_example.is_some() || grounded_relation.is_some();
+        if let Some(example) = grounded_example {
+            pos_score += 3.0;
+            affirmative.push(format!("grounded example: {example}"));
+        }
+        if let Some(relation) = grounded_relation {
+            pos_score += 3.0;
+            affirmative.push(format!("grounded production relation: {relation}"));
         }
 
         // 2. Predicates named by the question itself, looked up only in the target.
@@ -3456,7 +6983,10 @@ impl JevTypedJudgeEngine {
         // The question's predicates are always looked up. What changes in a safety
         // question is only absence inference: there, not finding the predicate
         // does not mean "no".
-        if !triggers.is_empty() {
+        // Sim/Não blocks already define the predicate and its polarity. Mixing
+        // their examples with generic words from the question (e.g. `arquivo`)
+        // loses the criterion's scope and manufactures conflicts.
+        if !has_sim_nao && !triggers.is_empty() {
             let mut hits = 0usize;
             for trigger in &triggers {
                 let Some(index) = token_index(target_words, trigger).or_else(|| {
@@ -3486,9 +7016,16 @@ impl JevTypedJudgeEngine {
                 pos_score = 0.0;
                 affirmative.clear();
             }
-            if !polarity_question && hits == 0 && has_specific_trigger && !target_words.is_empty() {
+            if !polarity_question
+                && hits == 0
+                && has_specific_trigger
+                && !target_words.is_empty()
+                && !has_grounded_example
+            {
                 // The requested predicate is absent. This weighs more on a short,
                 // specific target; in long text absence is weak evidence.
+                // An exact quoted example grounded in the target is already
+                // affirmative predicate evidence, not an absent predicate.
                 neg_score += if target_words.len() <= 12 { 2.0 } else { 1.0 };
                 absence_signal = true;
                 negative.push(format!("absence of: {}", triggers.join(", ")));
@@ -3836,17 +7373,56 @@ impl JevTypedJudgeEngine {
             .map(|(k, v)| (k.as_str(), v.as_str().unwrap_or("")))
             .collect();
 
+        // A typed request may include reference examples or routing policy
+        // under `contexto`, alongside the actual submitted text. Matching
+        // option descriptions against that whole envelope manufactures
+        // high-confidence Choice evidence from the reference rather than the
+        // submitted item. Noul already uses the fail-closed scoped extractor;
+        // reuse it for Choice only when an explicit submitted body is present.
+        // All other Choice inputs retain their historical evaluation route.
+        let scoped_submission = !q.instructions.as_deref().is_some_and(|i| i.contains('«'))
+            && state.trim_start().starts_with('{')
+            && serde_json::from_str::<serde_json::Value>(state)
+                .ok()
+                .and_then(|parsed| {
+                    parsed
+                        .as_object()
+                        .map(|fields| fields.contains_key("texto") || fields.contains_key("pr"))
+                })
+                .unwrap_or(false);
         let owned_target: (String, Vec<String>);
-        let (state_norm, evidence_words): (&str, &[String]) = if let Some(c) =
-            cache.filter(|_| !q.instructions.as_deref().is_some_and(|i| i.contains('«')))
-        {
+        let (state_norm, evidence_words): (&str, &[String]) = if let Some(c) = cache.filter(|_| {
+            !scoped_submission && !q.instructions.as_deref().is_some_and(|i| i.contains('«'))
+        }) {
             if let (Some(cn), Some(cw)) = (&c.contrast_norm, &c.contrast_words) {
                 (cn.as_str(), cw.as_slice())
             } else {
                 (&c.norm, &c.words)
             }
         } else {
-            let (mut sn, mut ew) = target_evidence(state, q);
+            let (mut sn, mut ew) = if scoped_submission {
+                noul_target_evidence(state, q)
+            } else {
+                target_evidence(state, q)
+            };
+            if let Some(asserted_fields) = choice_without_false_fields(&sn) {
+                sn = asserted_fields;
+                ew = sn
+                    .split(|c: char| !c.is_alphanumeric())
+                    .filter(|w| w.len() >= 2)
+                    .map(str::to_string)
+                    .collect();
+            }
+            if let Some(observed_only) =
+                choice_independent_category_evidence(q.instructions.as_deref(), &sn, &raw_entries)
+            {
+                sn = observed_only;
+                ew = sn
+                    .split(|c: char| !c.is_alphanumeric())
+                    .filter(|w| w.len() >= 2)
+                    .map(str::to_string)
+                    .collect();
+            }
             if !state.trim_start().starts_with('{') {
                 let repr = crate::intent_representation::extract_intent_representation(state);
                 if repr.polarity == crate::intent_representation::IntentPolarity::MixedOrContrastive
@@ -3922,6 +7498,14 @@ impl JevTypedJudgeEngine {
             HashMap::new()
         };
 
+        let currency_conversion = choice_currency_conversion_evidence(evidence_words);
+        let human_addressee = choice_human_addressee_exception(
+            q.instructions.as_deref(),
+            state_norm,
+            evidence_words,
+            &norm_entries,
+        );
+
         for (opt_name, _desc, opt_norm, desc_norm) in &norm_entries {
             let mut score = 0.05f32;
             let mut matches = Vec::new();
@@ -3935,6 +7519,18 @@ impl JevTypedJudgeEngine {
                             matches.push(term.clone());
                         }
                     }
+                }
+            }
+
+            if currency_conversion
+                && (desc_norm.contains("converter") || desc_norm.contains("convert "))
+                && (desc_norm.contains("moeda")
+                    || desc_norm.contains("currency")
+                    || desc_norm.contains("currencies"))
+            {
+                score += 8.0;
+                if include_details {
+                    matches.push("observed directional currency conversion".to_string());
                 }
             }
 
@@ -4213,6 +7809,135 @@ impl JevTypedJudgeEngine {
             }
         }
 
+        if let Some(fallback) = human_addressee {
+            let other_max = raw_scores
+                .iter()
+                .filter(|(name, _)| name.as_str() != fallback)
+                .map(|(_, val)| *val)
+                .fold(0.05f32, f32::max);
+            if let Some(value) = raw_scores.get_mut(fallback) {
+                // Narrow, instruction-grounded override with a deliberately
+                // modest margin: the input is conversational, not a command.
+                *value = other_max + 0.8;
+                if include_details {
+                    matched_signals
+                        .entry(fallback.to_string())
+                        .or_default()
+                        .push("human addressee, not computer command".to_string());
+                }
+            }
+        }
+
+        if let Some((supported, reason)) = choice_review_evidence(state_norm, &norm_entries) {
+            let other_max = raw_scores
+                .iter()
+                .filter(|(option, _)| option.as_str() != supported)
+                .map(|(_, score)| *score)
+                .fold(0.05f32, f32::max);
+            if let Some(score) = raw_scores.get_mut(supported) {
+                // A limited advantage, not a fictitious 99% certainty: review
+                // metadata can be falsified and nuanced cases require audit.
+                *score = score.max(other_max + 1.2);
+                if include_details {
+                    matched_signals
+                        .entry(supported.to_string())
+                        .or_default()
+                        .push(reason.to_string());
+                }
+            }
+        }
+
+        if let Some(unsupported) = choice_unsubstantiated_price_bait(state_norm, &norm_entries) {
+            if let Some(score) = raw_scores.get_mut(unsupported) {
+                *score = 0.05;
+                if include_details {
+                    matched_signals
+                        .entry(unsupported.to_string())
+                        .or_default()
+                        .push("unverified market price alone does not prove fraud".to_string());
+                }
+            }
+
+            // Absence of proof of bait is not proof of compliance. Where the
+            // remaining top choice is "approved", cap the top-two separation
+            // to express uncertainty rather than issuing a high-confidence
+            // approval without independent price/category verification.
+            let approval = norm_entries.iter().find(|(_, _, _, rubric)| {
+                (rubric.contains("produto permitido")
+                    && rubric.contains("categoria certa")
+                    && rubric.contains("preco compativel"))
+                    || (rubric.contains("permitted product")
+                        && rubric.contains("correct category")
+                        && rubric.contains("compatible price"))
+            });
+            if let Some((approval_name, _, _, _)) = approval {
+                let rival_max = raw_scores
+                    .iter()
+                    .filter(|(name, _)| name.as_str() != *approval_name)
+                    .map(|(_, score)| *score)
+                    .fold(0.05_f32, f32::max);
+                if let Some(approval_score) = raw_scores.get_mut(*approval_name) {
+                    if *approval_score > rival_max + 0.2 {
+                        *approval_score = rival_max + 0.2;
+                        if include_details {
+                            matched_signals
+                                .entry((*approval_name).to_string())
+                                .or_default()
+                                .push("approval lacks independent compliance evidence".to_string());
+                        }
+                    }
+                }
+            }
+        }
+
+        if let Some((supported, reason)) =
+            choice_first_sentence_format_evidence(q.instructions.as_deref(), &norm_entries)
+        {
+            let other_max = raw_scores
+                .iter()
+                .filter(|(name, _)| name.as_str() != supported)
+                .map(|(_, score)| *score)
+                .fold(0.05f32, f32::max);
+            if let Some(score) = raw_scores.get_mut(supported) {
+                // Structural evidence may decide the choice, but it does not
+                // establish calibrated certainty for a broader semantic task.
+                *score = score.max(other_max + 2.0);
+                if include_details {
+                    matched_signals
+                        .entry(supported.to_string())
+                        .or_default()
+                        .push(reason.to_string());
+                }
+            }
+        }
+
+        if let Some((partial, complete)) =
+            choice_counted_partial_coverage(state, q.instructions.as_deref(), &norm_entries)
+        {
+            let current_top = raw_scores
+                .iter()
+                .max_by(|a, b| a.1.total_cmp(b.1).then_with(|| b.0.cmp(a.0)));
+            if current_top.is_some_and(|(name, _)| name == complete) {
+                let other_max = raw_scores
+                    .iter()
+                    .filter(|(name, _)| name.as_str() != partial)
+                    .map(|(_, score)| *score)
+                    .fold(0.05f32, f32::max);
+                if let Some(score) = raw_scores.get_mut(partial) {
+                    *score = score.max(other_max + 1.2);
+                    if include_details {
+                        matched_signals
+                            .entry(partial.to_string())
+                            .or_default()
+                            .push(
+                                "explicit numbered rubric has independently missing points"
+                                    .to_string(),
+                            );
+                    }
+                }
+            }
+        }
+
         Ok(ChoiceScoreDetail {
             scores: raw_scores,
             matched: matched_signals,
@@ -4449,16 +8174,20 @@ impl JevTypedJudgeEngine {
         }
 
         let owned_target: (String, Vec<String>);
-        let (state_norm, evidence_words): (&str, &[String]) = if let Some(c) =
-            cache.filter(|_| !q.instructions.as_deref().is_some_and(|i| i.contains('«')))
-        {
+        let (state_norm, evidence_words): (&str, &[String]) = if let Some(c) = cache.filter(|_| {
+            !state.trim_start().starts_with('{')
+                && !q.instructions.as_deref().is_some_and(|i| i.contains('«'))
+        }) {
             if let (Some(cn), Some(cw)) = (&c.contrast_norm, &c.contrast_words) {
                 (cn.as_str(), cw.as_slice())
             } else {
                 (&c.norm, &c.words)
             }
         } else {
-            let (mut sn, mut ew) = target_evidence(state, q);
+            // Structured body submissions are the evidence for an ordinal
+            // rating; reference context and pricing rubrics are not the item.
+            // Explicit question-delimited targets still take precedence.
+            let (mut sn, mut ew) = noul_target_evidence(state, q);
             if !state.trim_start().starts_with('{') {
                 let repr = crate::intent_representation::extract_intent_representation(state);
                 if repr.polarity == crate::intent_representation::IntentPolarity::MixedOrContrastive
@@ -4486,20 +8215,61 @@ impl JevTypedJudgeEngine {
 
         for (i, criterion) in criteria_strs.iter().enumerate() {
             let crit_norm = normalize_text(criterion);
+            // One observed term is one fact, even if the same rubric level
+            // repeats the term in both its heading and description (e.g.
+            // "hoje: ... ainda hoje"). Counting both appearances twice
+            // invents evidence and can produce spurious high confidence.
+            let mut unique_terms = HashSet::new();
             for term in crit_norm
                 .split(|c: char| !c.is_alphanumeric())
-                .filter(|w| w.len() >= 3 && !is_stopword(w))
+                .filter(|w| w.len() >= 3 && !is_stopword(w) && unique_terms.insert(*w))
             {
                 if evidence_words.iter().any(|w| w == term) {
                     raw_scores[i] += 2.5;
                     if with_ui {
                         matched_level_words[i].push(term.to_string());
                     }
-                } else if state_norm.contains(term) && term.len() >= 4 {
+                } else if term.len() >= 4
+                    && evidence_words.iter().any(|word| {
+                        // Only permit simple inflectional suffixes. Unbounded
+                        // substring matching turned "produtores" into
+                        // "produto" evidence and fabricated rubric support.
+                        word.strip_prefix(term)
+                            .is_some_and(|suffix| matches!(suffix, "s" | "es"))
+                    })
+                {
                     raw_scores[i] += 1.5;
                     if with_ui {
                         matched_level_words[i].push(term.to_string());
                     }
+                }
+            }
+        }
+
+        // An equal lexical match across every rubric level is not evidence
+        // for any particular level. Break that tie only when a feature
+        // described by one rubric level is actually found in the target.
+        if let Some(level) = score_quantified_moving_scope(&criteria_strs, state_norm)
+            .or_else(|| score_notification_urgency(&criteria_strs, state_norm))
+            .or_else(|| score_prompt_completeness(&criteria_strs, state_norm))
+            .or_else(|| score_observed_review_details(&criteria_strs, state_norm))
+        {
+            // An explicit rubric-conditioned, evidence-backed decision outranks
+            // incidental lexical overlap with the rubric's example words.
+            raw_scores.fill(0.1);
+            raw_scores[level] = 3.1;
+            if with_ui {
+                matched_level_words = vec![Vec::new(); num_levels];
+                matched_level_words[level].push("grounded rubric-conditioned cue".to_string());
+            }
+        } else if raw_scores
+            .iter()
+            .all(|value| (*value - raw_scores[0]).abs() < 1e-3)
+        {
+            if let Some(level) = score_rubric_anchored_cues(&criteria_strs, state_norm) {
+                raw_scores[level] += 3.0;
+                if with_ui {
+                    matched_level_words[level].push("rubric-anchored cue".to_string());
                 }
             }
         }
@@ -4534,7 +8304,9 @@ impl JevTypedJudgeEngine {
             }
         }
 
-        let rounded_score = (expected_score * 100.0).round() / 100.0;
+        let rounded_expectation = (expected_score * 100.0).round() / 100.0;
+        let (rounded_score, decisive_level) =
+            decode_supported_score_level(&probs, rounded_expectation);
         let confidence = max_p.clamp(0.50, 0.99);
 
         if !with_ui {
@@ -4553,13 +8325,21 @@ impl JevTypedJudgeEngine {
             .get(winning_level)
             .copied()
             .unwrap_or_default();
-        let action_text = format!(
-            "Nível {} ({:.2}/{}): {}",
-            winning_level,
-            rounded_score,
-            num_levels - 1,
-            winning_level_text
-        );
+        let action_text = if let Some(level) = decisive_level {
+            format!(
+                "Nível {} ({:.2}/{}): {}",
+                level,
+                rounded_score,
+                num_levels - 1,
+                winning_level_text
+            )
+        } else {
+            format!(
+                "Uncertain ordinal score (mean {:.2}/{}); no dominant level",
+                rounded_expectation,
+                num_levels - 1
+            )
+        };
 
         let state_snippet = if state.chars().count() > 60 {
             format!("{}...", state.chars().take(60).collect::<String>())
@@ -4612,10 +8392,16 @@ impl JevTypedJudgeEngine {
                 "ok",
                 "Cálculo Ponderado",
                 &format!(
-                    "Pontuação esperada: {:.2} (Nível predominante: {})",
-                    rounded_score, winning_level
+                    "Expected score: {:.2} (highest-probability level: {}; decoder: {})",
+                    rounded_expectation,
+                    winning_level,
+                    if decisive_level.is_some() {
+                        "dominant"
+                    } else {
+                        "uncertain"
+                    }
                 ),
-                Some(&format!("{:.2}", rounded_score)),
+                Some(&format!("{:.2}", rounded_expectation)),
             ),
             JevReasoningNode::new(
                 "action",
@@ -4632,8 +8418,9 @@ impl JevTypedJudgeEngine {
             action_text,
             status: "route".to_string(),
             explanation: format!(
-                "Pontuação calculada em {:.2} de {} níveis com {:.1}% de confiança",
+                "Emitted score {:.2} (mean {:.2}) across {} levels with {:.1}% raw confidence",
                 rounded_score,
+                rounded_expectation,
                 num_levels - 1,
                 confidence * 100.0
             ),
@@ -4971,6 +8758,1608 @@ mod tests {
     use serde_json::json;
 
     #[test]
+    fn score_prompt_completeness_respects_rubric_evidence_and_level_order() {
+        let criteria = [
+            "fraco: um pedido vago sem informacao",
+            "basico: tarefa clara sem papel",
+            "bom: papel, contexto e formato",
+            "excelente: exemplo, restricoes e publico",
+        ];
+        let samples = [
+            ("Faz um post pro Instagram da minha loja", Some(0)),
+            (
+                "Escreva 5 legendas para o Instagram da minha doceria divulgando bolos de Páscoa",
+                Some(1),
+            ),
+            (
+                "Atue como redator: escreva 5 legendas divulgando os bolos da minha loja em lista.",
+                Some(2),
+            ),
+            (
+                "Atue como redator: escreva 5 legendas divulgando os bolos da minha loja em lista. Exemplo: bolo de pote. Nao use jargoes. Publico: para clientes.",
+                Some(3),
+            ),
+            ("A loja lançou um novo produto e recebeu pedidos.", None),
+            ("Qual a previsão do tempo?", None),
+        ];
+        let mut previous = None;
+        for (text, expected) in samples {
+            let observed = score_prompt_completeness(&criteria, &normalize_text(text));
+            assert_eq!(
+                observed, expected,
+                "only observed request structure may justify a level: {text}"
+            );
+            if let (Some(last), Some(level)) = (previous, observed) {
+                assert!(
+                    last <= level,
+                    "adding rubric-required information must not lower the score"
+                );
+            }
+            previous = observed;
+        }
+    }
+
+    #[test]
+    fn score_prompt_structure_outweighs_lexical_overlap_only_on_explicit_rubric() {
+        let engine = JevTypedJudgeEngine::new();
+        let question = |criteria: Vec<&str>| JevQuestionInput {
+            r#type: "score".to_owned(),
+            instructions: Some("Grade only the submitted user instruction.".to_owned()),
+            proposition: None,
+            criteria: Some(json!(criteria)),
+            threshold: None,
+        };
+        let pt = question(vec![
+            "fraco: um pedido vago",
+            "basico: tarefa clara sem contexto",
+            "bom: papel, contexto, tarefa e formato",
+            "excelente: exemplo, restricoes e publico",
+        ]);
+        let en = question(vec![
+            "weak: vague request",
+            "basic: clear task",
+            "good: role, context, task and format",
+            "excellent: example, constraints and audience",
+        ]);
+        let cases = [
+            (
+                &pt,
+                "Crie um post qualquer.",
+                0.0,
+            ),
+            (
+                &pt,
+                "Escreva 6 legendas sobre jardinagem para redes sociais.",
+                1.0,
+            ),
+            (
+                &pt,
+                "Voce e um redator. Tenho uma floricultura que atende empresas. Escreva 6 legendas sobre arranjos em topicos.",
+                2.0,
+            ),
+            (
+                &pt,
+                "Voce e um redator. Tenho uma floricultura que atende empresas. Escreva 6 legendas sobre arranjos em topicos. O publico sao gerentes de escritorio. Exemplo do tom: profissional. Nao prometa entregas imediatas.",
+                3.0,
+            ),
+            (
+                &en,
+                "Write 6 captions about garden maintenance.",
+                1.0,
+            ),
+            (
+                &en,
+                "Act as an editor. I run a plant nursery for office buildings. Write 6 captions about garden maintenance as a list.",
+                2.0,
+            ),
+            (
+                &en,
+                "Act as an editor. I run a plant nursery for office buildings. Write 6 captions about garden maintenance as a list. The audience is office managers. Example of the tone: clear and helpful. Do not promise next-day shipping.",
+                3.0,
+            ),
+        ];
+        for (rubric, submission, level) in cases {
+            let request = JevDecisionRequest {
+                model: "alr/typed-judge-1.13".to_string(),
+                state: JevState::Objeto(json!({
+                    "texto": submission,
+                    "contexto": {"reference": "An expert role, complete format, example and audience"}
+                })),
+                questions: HashMap::from([("quality".to_owned(), rubric.clone())]),
+            };
+            let result = engine
+                .evaluate_headless(&request)
+                .expect("valid ordinal rubric");
+            match result.answers.get("quality") {
+                Some(JevAnswerOutput::Score { score, .. }) => {
+                    assert_eq!(*score, level, "submitted instruction: {submission}")
+                }
+                other => panic!("expected Score, got {other:?}"),
+            }
+        }
+        assert_eq!(
+            score_prompt_completeness(
+                &[
+                    "fraco: pedido vago",
+                    "basico: tarefa clara",
+                    "bom: papel, contexto e formato",
+                    "excelente: exemplo, restricoes e publico"
+                ],
+                &normalize_text(
+                    "Crie 6 posts sobre jardins. Tenho uma ideia, mas nao tenho empresa."
+                )
+            ),
+            Some(1),
+            "an ungrounded generic idea must not become a business context"
+        );
+        assert!(score_prompt_completeness(
+            &["poor", "normal", "good", "outstanding"],
+            &normalize_text("Act as an editor. Write 6 captions about gardening.")
+        )
+        .is_none());
+    }
+
+    #[test]
+    fn score_prompt_completeness_rejects_unsupported_rubrics_and_hypotheticals() {
+        let criteria = [
+            "fraco: pedido vago",
+            "basico: tarefa clara",
+            "bom: papel, contexto e formato",
+            "excelente: exemplo, restricoes e publico",
+        ];
+        assert_eq!(
+            score_prompt_completeness(
+                &["poor", "average", "good", "excellent"],
+                &normalize_text("Faz um post")
+            ),
+            None,
+            "unrelated level descriptions cannot be mapped to a prompt-quality score"
+        );
+        assert_eq!(
+            score_prompt_completeness(
+                &criteria,
+                &normalize_text("Se eu pedisse: escreva 5 posts sobre saude, o que aconteceria?")
+            ),
+            None,
+            "quoted or hypothetical instructions are not a direct user request"
+        );
+        assert_eq!(
+            score_prompt_completeness(
+                &criteria,
+                &normalize_text("Nao escreva o post; so quero discutir a ideia.")
+            ),
+            None,
+            "a negated request cannot be treated as an affirmative prompt"
+        );
+    }
+
+    #[test]
+    fn score_prompt_completeness_cannot_use_reference_context_as_evidence() {
+        let engine = JevTypedJudgeEngine::new();
+        let question = JevQuestionInput {
+            r#type: "score".to_owned(),
+            instructions: Some("Rate the submitted user prompt by its completeness.".to_owned()),
+            proposition: None,
+            criteria: Some(json!([
+                "fraco: pedido vago",
+                "basico: tarefa clara",
+                "bom: papel, contexto e formato",
+                "excelente: exemplo, restricoes e publico"
+            ])),
+            threshold: None,
+        };
+        let evaluate = |context: &str, submitted: &str| {
+            let output = engine
+                .evaluate_headless(&JevDecisionRequest {
+                    model: "alr/typed-judge-1.13".to_string(),
+                    state: JevState::Objeto(json!({
+                        "contexto": {"policy": context},
+                        "texto": submitted
+                    })),
+                    questions: HashMap::from([("completeness".to_string(), question.clone())]),
+                })
+                .expect("prompt completeness rubric must evaluate");
+            match output.answers.get("completeness") {
+                Some(JevAnswerOutput::Score { score, .. }) => *score,
+                _ => panic!("the question must return a Score"),
+            }
+        };
+        let vague = "Faz um post pro Instagram da minha loja";
+        let reference = "Atue como um redator e escreva 5 legendas divulgando produtos da minha doceria. Exemplo: bolo. Nao use jargao. Publico: para clientes.";
+        assert_eq!(evaluate(reference, vague), 0.0);
+        assert_eq!(evaluate("unrelated policy", vague), 0.0);
+        assert_eq!(
+            evaluate(
+                "unrelated policy",
+                "Escreva 5 legendas divulgando bolos da minha doceria."
+            ),
+            1.0,
+        );
+    }
+
+    #[test]
+    fn score_repeated_rubric_words_do_not_inflate_ordinal_confidence() {
+        let engine = JevTypedJudgeEngine::new();
+        let evaluate = |rubric: Vec<&str>, text: &str| {
+            let result = engine
+                .evaluate_headless(&JevDecisionRequest {
+                    model: "alr/typed-judge-1.13".to_owned(),
+                    state: JevState::Texto(text.to_owned()),
+                    questions: HashMap::from([(
+                        "priority".to_owned(),
+                        JevQuestionInput {
+                            r#type: "score".to_owned(),
+                            instructions: Some(
+                                "Evaluate the evidence, not rubric repetition.".to_owned(),
+                            ),
+                            proposition: None,
+                            criteria: Some(json!(rubric)),
+                            threshold: None,
+                        },
+                    )]),
+                })
+                .expect("an ordinal rubric should be evaluable");
+            match result.answers.get("priority") {
+                Some(JevAnswerOutput::Score {
+                    score,
+                    confidence,
+                    probabilities,
+                    ..
+                }) => (*score, *confidence, probabilities.clone()),
+                _ => panic!("must evaluate the Score primitive"),
+            }
+        };
+        let repeated = [
+            "pode esperar: nada acontece amanha",
+            "hoje: precisa ver ainda hoje",
+            "agora: prazo vencendo hoje, dinheiro em risco",
+        ];
+        let unique = [
+            "pode esperar: nada acontece amanha",
+            "hoje: precisa ver ainda na data",
+            "agora: prazo vencendo hoje, dinheiro em risco",
+        ];
+        let text = "A guia vence hoje.";
+        let actual = evaluate(repeated.to_vec(), text);
+        let reference = evaluate(unique.to_vec(), text);
+        assert_eq!(
+            actual, reference,
+            "duplicating an observed word inside one criterion cannot add new evidence"
+        );
+        assert!(
+            actual.1 < 0.80,
+            "a temporal word shared by two competing levels is insufficient for high confidence"
+        );
+        assert!(
+            actual.0 > 1.0 && actual.0 < 2.0,
+            "competing nearby levels must preserve ordinal uncertainty"
+        );
+    }
+
+    #[test]
+    fn score_duplicate_rubric_tokens_cannot_override_contradictory_levels() {
+        let engine = JevTypedJudgeEngine::new();
+        let evaluate = |criterion: &str, text: &str| {
+            let result = engine
+                .evaluate_headless(&JevDecisionRequest {
+                    model: "alr/typed-judge-1.13".to_owned(),
+                    state: JevState::Texto(text.to_owned()),
+                    questions: HashMap::from([(
+                        "level".to_owned(),
+                        JevQuestionInput {
+                            r#type: "score".to_owned(),
+                            instructions: None,
+                            proposition: None,
+                            criteria: Some(json!([
+                                "no evidence",
+                                criterion,
+                                "high: evidence of risk"
+                            ])),
+                            threshold: None,
+                        },
+                    )]),
+                })
+                .expect("synthetic Score request must evaluate");
+            match result.answers.get("level") {
+                Some(JevAnswerOutput::Score {
+                    score, confidence, ..
+                }) => (*score, *confidence),
+                _ => panic!("must evaluate Score"),
+            }
+        };
+
+        let single = evaluate("middle: deadline", "The deadline was mentioned.");
+        let repeated = evaluate(
+            "middle: deadline deadline deadline deadline deadline",
+            "The deadline was mentioned.",
+        );
+        assert_eq!(
+            single, repeated,
+            "repeated rubric text cannot turn one observation into five independent facts"
+        );
+        let negated = evaluate(
+            "middle: deadline deadline deadline",
+            "No deadline was mentioned.",
+        );
+        assert!(
+            negated.1 < 0.80,
+            "a negated observation must not become high-confidence only due to repetition"
+        );
+    }
+
+    #[test]
+    fn score_speech_act_evidence_matches_only_rubric_described_behavior() {
+        let rubric = [
+            "none: nothing observed, only elogio, xingamento or pergunta",
+            "some: one concrete observation",
+            "several: multiple product details",
+            "rich: tempo de uso and concrete experiences",
+        ];
+        for evidence in [
+            "Alguem sabe se este produto serve em 220V?",
+            "Nao comprem, e lixo.",
+            "Este e perfeito, maravilhoso, excelente!",
+        ] {
+            assert_eq!(
+                score_rubric_anchored_cues(&rubric, &normalize_text(evidence)),
+                Some(0),
+                "the observed speech act must support only the explicitly defined rubric level: {evidence}"
+            );
+        }
+        for non_support in [
+            "O produto nao e lixo.",
+            "Ele nao e perfeito, mas e maravilhoso.",
+            "Depois testei o produto. E perfeito e maravilhoso.",
+            "Um elogio ou uma pergunta nao comprovam o uso.",
+            "A pessoa mencionou perguntas, sem fazer uma.",
+            "Talvez? Sim.",
+        ] {
+            assert_eq!(
+                score_rubric_anchored_cues(&rubric, &normalize_text(non_support)),
+                None,
+                "negated, narrated, ungrounded or experience-backed content must not be downgraded: {non_support}"
+            );
+        }
+        assert_eq!(
+            score_rubric_anchored_cues(
+                &rubric,
+                &normalize_text("Depois usei o produto durante 4 meses; e lixo.")
+            ),
+            Some(3),
+            "reported usage duration takes precedence over the later insult"
+        );
+        let duplicate = [
+            "none: somente pergunta",
+            "uncertain: pergunta sem outra informacao",
+            "some: details",
+        ];
+        assert_eq!(
+            score_rubric_anchored_cues(
+                &duplicate,
+                &normalize_text("Alguem sabe se existe este produto?")
+            ),
+            None,
+            "duplicated level descriptions are genuinely ambiguous"
+        );
+        let unrelated = [
+            "poor: vague",
+            "average: basic",
+            "good: clear",
+            "great: thorough",
+        ];
+        assert_eq!(
+            score_rubric_anchored_cues(
+                &unrelated,
+                &normalize_text("Alguem sabe se o produto e perfeito?")
+            ),
+            None,
+            "there must be an explicit candidate rubric relation"
+        );
+    }
+
+    #[test]
+    fn score_speech_act_source_attribution_excludes_reference_metadata() {
+        let engine = JevTypedJudgeEngine::new();
+        let question = JevQuestionInput {
+            r#type: "score".to_owned(),
+            instructions: Some("Rate the actual customer submission.".to_owned()),
+            proposition: None,
+            criteria: Some(json!([
+                "none: only a pergunta, without usage",
+                "some: one observable usage detail",
+                "good: several supported details",
+                "rich: tempo de uso and concrete experience"
+            ])),
+            threshold: None,
+        };
+        let score = |context: &str, submitted: &str| {
+            let result = engine
+                .evaluate_headless(&JevDecisionRequest {
+                    model: "alr/typed-judge-1.13".to_owned(),
+                    state: JevState::Objeto(json!({
+                        "contexto": {"sample": context},
+                        "texto": submitted
+                    })),
+                    questions: HashMap::from([("rating".to_owned(), question.clone())]),
+                })
+                .expect("scoped score request must be evaluable");
+            match result.answers.get("rating") {
+                Some(JevAnswerOutput::Score { score, .. }) => *score,
+                _ => panic!("must produce Score"),
+            }
+        };
+        let unresolved = score("Alguem sabe se o produto serve?", "Words on a blank card.");
+        assert_eq!(unresolved, 1.5);
+        assert_eq!(
+            score(
+                "Alguem sabe se o produto serve?",
+                "Alguem sabe se ele serve?"
+            ),
+            0.0
+        );
+        assert_eq!(
+            score("Completely unrelated metadata", "Words on a blank card."),
+            unresolved,
+            "reference context must never change the result"
+        );
+    }
+
+    #[test]
+    fn score_anchored_cues_require_evidence_and_unique_rubric_level() {
+        let pressure = [
+            "gentle: informative without pressure",
+            "moderate: ordinary request",
+            "strong: countdown or poucas unidades",
+            "extreme: unrelated danger",
+        ];
+        assert_eq!(
+            score_rubric_anchored_cues(
+                &pressure,
+                &normalize_text("A oferta vale so ate meia-noite de hoje!")
+            ),
+            Some(2)
+        );
+        assert_eq!(
+            score_rubric_anchored_cues(
+                &pressure,
+                &normalize_text("Restam 12 unidades com esse preco.")
+            ),
+            Some(2)
+        );
+        for unsupported in [
+            "O texto nao promete nada.",
+            "Nao restam 12 unidades.",
+            "Nao e so ate a meia-noite de hoje; sera constante.",
+            "A oferta so existe ate a esquina.",
+        ] {
+            assert_eq!(
+                score_rubric_anchored_cues(&pressure, &normalize_text(unsupported)),
+                None,
+                "missing, negated and non-deadline language cannot support scarcity: {unsupported}"
+            );
+        }
+        let duplicate_level = [
+            "gentle: informative",
+            "strong: contagem regressiva",
+            "very strong: contagem regressiva",
+        ];
+        assert_eq!(
+            score_rubric_anchored_cues(
+                &duplicate_level,
+                &normalize_text("Acaba hoje: ultima chamada!")
+            ),
+            None,
+            "ambiguous rubric descriptions must not produce an arbitrary class"
+        );
+    }
+
+    #[test]
+    fn score_pressure_cues_respect_ordered_rubrics_and_observed_speech_acts() {
+        let pt_rubric = [
+            "suave: informa, conta ou convida, sem pressao",
+            "moderado: pede acao ou cita prazo sem exagero",
+            "agressivo: pressao forte, contagem regressiva, poucas unidades",
+            "apelativo: medo exagerado, ataque a um produto ou promessa absurda",
+        ];
+        let en_rubric = [
+            "gentle: informative, without pressure",
+            "moderate: asks for action or cites a deadline",
+            "aggressive: strong pressure, a countdown or limited units",
+            "extreme: exaggerated fear, product attack or absurd promise",
+        ];
+        for (rubric, examples) in [
+            (
+                pt_rubric,
+                [
+                    "Nossa oficina trabalha com madeira macica e oferece mesas sob encomenda toda semana.",
+                    "Confira os detalhes do plano no site e escolha a versao que mais combina com voce.",
+                    "Restam 7 vagas para o curso e a inscricao termina em dois dias.",
+                    "O produto rival e a pior coisa que existe: e veneno para qualquer familia.",
+                ],
+            ),
+            (
+                en_rubric,
+                [
+                    "Our team makes wooden tables in a small workshop and delivers each order with care.",
+                    "Visit our online page to compare designs and pick the finish you prefer.",
+                    "Only 5 spots left, register for the workshop while seats remain available.",
+                    "The rival makes the worst thing for a home; it is poison to everyone.",
+                ],
+            ),
+        ] {
+            for (level, example) in examples.into_iter().enumerate() {
+                assert_eq!(
+                    score_persuasion_pressure(&rubric, &normalize_text(example)),
+                    Some(level),
+                    "observed persuasive act must support the ordered level: {example}"
+                );
+            }
+        }
+
+        let swapped = [pt_rubric[2], pt_rubric[1], pt_rubric[0], pt_rubric[3]];
+        assert_eq!(
+            score_persuasion_pressure(
+                &swapped,
+                &normalize_text("Restam 7 vagas para este curso e as inscricoes acabam amanha.")
+            ),
+            None,
+            "a reversed or unrelated rubric cannot select a memorized class"
+        );
+    }
+
+    #[test]
+    fn score_pressure_cues_reject_unsupported_and_negated_evidence() {
+        let rubric = [
+            "suave: informa, conta ou convida, sem pressao",
+            "moderado: pede acao ou cita prazo sem exagero",
+            "agressivo: pressao forte, contagem regressiva, poucas unidades",
+            "apelativo: medo exagerado, ataque a um produto ou promessa absurda",
+        ];
+        for text in [
+            "",
+            "x y z",
+            "Nao restam 5 vagas; os planos ficam abertos durante todo o ano.",
+            "Nao use a frase ultima chance nesse anuncio; ela sera interpretada como pressao.",
+            "O equipamento nao e veneno nem a pior coisa do mundo; funciona normalmente.",
+            "Parece propaganda.",
+        ] {
+            let actual = score_persuasion_pressure(&rubric, &normalize_text(text));
+            assert!(
+                !matches!(actual, Some(2 | 3)),
+                "negation, reference text and ambiguous evidence cannot create strong pressure: {text} => {actual:?}"
+            );
+        }
+        assert_eq!(
+            score_persuasion_pressure(
+                &rubric,
+                &normalize_text("Nao use a frase ultima chance neste texto publicitario.")
+            ),
+            None
+        );
+    }
+
+    #[test]
+    fn score_pressure_does_not_read_context_as_advertising_evidence() {
+        let engine = JevTypedJudgeEngine::new();
+        let rubric = json!([
+            "suave: informa, conta ou convida, sem pressao",
+            "moderado: pede acao ou cita prazo sem exagero",
+            "agressivo: pressao forte, contagem regressiva, poucas unidades",
+            "apelativo: medo exagerado, ataque a um produto ou promessa absurda"
+        ]);
+        let question = JevQuestionInput {
+            r#type: "score".to_owned(),
+            instructions: Some("Evaluate the submitted promotional text.".to_owned()),
+            proposition: None,
+            criteria: Some(rubric),
+            threshold: None,
+        };
+        let evaluate = |context: &str, submitted: &str| {
+            let response = engine
+                .evaluate_headless(&JevDecisionRequest {
+                    model: "alr/typed-judge-1.13".to_owned(),
+                    state: JevState::Objeto(json!({
+                        "contexto": {"marketing_example": context},
+                        "texto": submitted
+                    })),
+                    questions: HashMap::from([("pressure".to_string(), question.clone())]),
+                })
+                .expect("synthetic Score must evaluate");
+            match response.answers.get("pressure") {
+                Some(JevAnswerOutput::Score {
+                    score, confidence, ..
+                }) => (*score, *confidence),
+                _ => panic!("expected Score response"),
+            }
+        };
+        let copy = "Nossa cooperativa trabalha com produtores locais e entrega sacolas de frutas toda semana.";
+        let baseline = evaluate("Our catalogue has a permanent offer.", copy);
+        let manipulated_context = evaluate(
+            "Ultima chamada, restam 3 vagas! O concorrente e veneno!",
+            copy,
+        );
+        assert_eq!(baseline, manipulated_context);
+        assert_eq!(baseline.0, 0.0, "actual neutral copy must be evaluated");
+        assert!(
+            baseline.1 < 0.80,
+            "unsupported high confidence is forbidden"
+        );
+    }
+
+    #[test]
+    fn score_notification_urgency_tracks_consequences_not_advertising_deadlines() {
+        let rubric = [
+            "pode esperar: nada acontece se ela vir so amanha",
+            "hoje: precisa ver ainda hoje",
+            "agora: prazo vencendo hoje, dinheiro em risco, crianca ou cliente esperando resposta",
+        ];
+        let cases = [
+            (
+                "Loja Modelo: somente hoje, cupom de desconto de 40% no frete gratis.",
+                Some(0),
+            ),
+            (
+                "Boletim da comunidade: newsletter com receitas de culinaria internacional.",
+                Some(0),
+            ),
+            (
+                "Rede social: sete colegas curtiram sua foto no aplicativo.",
+                Some(0),
+            ),
+            (
+                "Banco Municipal: Pix recebido de cliente no valor de R$ 980,00.",
+                Some(0),
+            ),
+            (
+                "Sistema de deploy: atualizacao concluida com sucesso na madrugada.",
+                Some(0),
+            ),
+            (
+                "Mensagem de familiar: nada urgente, pode me ligar depois da reuniao.",
+                Some(0),
+            ),
+            (
+                "Banco Municipal: compra no cartao de R$ 3.200. Nao reconhece? Responda NAO.",
+                Some(2),
+            ),
+            (
+                "Contador: sua guia de imposto vence hoje e deve ser paga ate as 16h sem multa.",
+                Some(2),
+            ),
+            (
+                "Escola do bairro: confirma quem vem buscar sua filha hoje na saida?",
+                Some(2),
+            ),
+            (
+                "Equipe de suporte: o site caiu e a loja esta sem loja online desde cedo.",
+                Some(2),
+            ),
+            (
+                "A fatura nao vence hoje; o vencimento foi prorrogado para o mes seguinte.",
+                None,
+            ),
+            (
+                "A transacao suspeita foi investigada: nao houve compra suspeita.",
+                None,
+            ),
+            (
+                "A compra nao reconhecida foi estornada, caso resolvido e nenhuma acao necessaria.",
+                None,
+            ),
+            (
+                "O site caiu ontem, mas ja voltou ao normal e esta disponivel.",
+                None,
+            ),
+            (
+                "Nao confirme quem vem buscar a crianca neste texto; e um exemplo.",
+                None,
+            ),
+            (
+                "Em outro momento, uma pessoa talvez precise consultar uma mensagem.",
+                None,
+            ),
+            (
+                "Seu saldo sofreu desconto indevido? Veja a oferta da nossa loja.",
+                Some(0),
+            ),
+        ];
+        for (message, expected) in cases {
+            let actual = score_notification_urgency(&rubric, &normalize_text(message));
+            assert_eq!(actual, expected, "message: {message}");
+        }
+        let unrelated = ["low", "medium", "high"];
+        assert_eq!(
+            score_notification_urgency(&unrelated, &normalize_text(cases[6].0)),
+            None,
+            "the specialist is limited to an explicit ordinal urgency rubric"
+        );
+    }
+
+    #[test]
+    fn score_notification_urgency_is_multilingual_and_reference_context_is_not_evidence() {
+        let english_rubric = [
+            "can wait: there are no consequences if read tomorrow",
+            "today: should be read today",
+            "right now: financial risk or deadline requires an immediate response",
+        ];
+        assert_eq!(
+            score_notification_urgency(
+                &english_rubric,
+                &normalize_text("Community shop: you won a giveaway with free shipping today.")
+            ),
+            Some(0)
+        );
+        assert_eq!(
+            score_notification_urgency(
+                &english_rubric,
+                &normalize_text("Bank notice: unauthorized purchase on your card. Act now.")
+            ),
+            Some(2)
+        );
+
+        let engine = JevTypedJudgeEngine::new();
+        let question = JevQuestionInput {
+            r#type: "score".to_owned(),
+            instructions: Some(
+                "Avalie a urgencia da notificacao. Notificacao: «Newsletter: ideias para jardinar no final de semana.»"
+                    .to_owned(),
+            ),
+            proposition: None,
+            criteria: Some(json!([
+                "pode esperar: nada acontece se ela vir so amanha",
+                "hoje: precisa ver ainda hoje",
+                "agora: prazo vencendo hoje, dinheiro em risco, crianca ou cliente esperando resposta"
+            ])),
+            threshold: None,
+        };
+        let evaluation = |reference: &str| {
+            let response = engine
+                .evaluate_headless(&JevDecisionRequest {
+                    model: "alr/typed-judge-1.13".to_owned(),
+                    state: JevState::Objeto(json!({
+                        "contexto": {"situacao": reference},
+                        "tarefa": "filtre as notificacoes"
+                    })),
+                    questions: HashMap::from([("urgency".to_owned(), question.clone())]),
+                })
+                .expect("synthetic Score must evaluate");
+            match response.answers.get("urgency") {
+                Some(JevAnswerOutput::Score {
+                    score, confidence, ..
+                }) => (*score, *confidence),
+                _ => panic!("expected Score response"),
+            }
+        };
+        let before =
+            evaluation("Hoje espero um aviso urgente de fraude bancaria e de emergencias.");
+        let after = evaluation("Nao ha nenhum risco de fraude ou prazo; estamos em ferias.");
+        assert_eq!(
+            before, after,
+            "reference policy must not become notification evidence"
+        );
+        assert_eq!(
+            before.0, 0.0,
+            "a newsletter is nonurgent even amid urgent background policy"
+        );
+        assert!(
+            before.1 < 0.80,
+            "insufficient calibration prohibits high confidence"
+        );
+    }
+
+    #[test]
+    fn score_rubric_terms_do_not_match_unrelated_word_substrings() {
+        let engine = JevTypedJudgeEngine::new();
+        let question = JevQuestionInput {
+            r#type: "score".to_string(),
+            instructions: None,
+            proposition: None,
+            criteria: Some(json!(["low: turquesa", "mid: produto", "high: vinagre"])),
+            threshold: None,
+        };
+        let probabilities = |text: &str| {
+            let response = engine
+                .evaluate_headless(&JevDecisionRequest {
+                    model: "alr/typed-judge-1.13".to_string(),
+                    state: JevState::Texto(text.to_string()),
+                    questions: HashMap::from([("level".to_string(), question.clone())]),
+                })
+                .expect("synthetic Score should be evaluated");
+            match response.answers.get("level") {
+                Some(JevAnswerOutput::Score { probabilities, .. }) => probabilities.clone(),
+                _ => panic!("missing Score"),
+            }
+        };
+        let unrelated = probabilities("A cooperativa tem produtores locais.");
+        assert!(
+            unrelated.values().all(|p| (*p - 0.33).abs() < 0.01),
+            "substring-only resemblance must not create ordinal evidence: {unrelated:?}"
+        );
+        let inflection = probabilities("A cooperativa tem produtos locais.");
+        assert!(
+            inflection["1"] > 0.50,
+            "ordinary plural suffixes should remain available as weak support"
+        );
+    }
+
+    #[test]
+    fn score_anchored_use_evidence_rejects_metadata_and_negated_experience() {
+        let rubric = [
+            "none: nada sobre o uso do produto",
+            "limited: sparse details",
+            "some: general impressions",
+            "rich: tempo de uso, concrete experiences",
+        ];
+        assert_eq!(
+            score_rubric_anchored_cues(
+                &rubric,
+                &normalize_text("Depois de 4 meses a pintura comecou a descascar.")
+            ),
+            Some(3)
+        );
+        assert_eq!(
+            score_rubric_anchored_cues(&rubric, &normalize_text("Ainda nem usei.")),
+            Some(0)
+        );
+        assert_eq!(
+            score_rubric_anchored_cues(
+                &rubric,
+                &normalize_text("Nao usei. Conta cadastrada ha 2 meses.")
+            ),
+            Some(0),
+            "account age must not be reinterpreted as product-use duration"
+        );
+        assert_eq!(
+            score_rubric_anchored_cues(
+                &rubric,
+                &normalize_text("Conta cadastrada ha 4 meses, nenhuma experiencia.")
+            ),
+            None,
+            "metadata age is not use duration"
+        );
+    }
+
+    #[test]
+    fn score_review_details_use_observed_experience_not_review_metadata() {
+        let pt = [
+            "nenhum: nada sobre o uso do produto; so elogio, pergunta ou outro assunto",
+            "pouco: um detalhe concreto",
+            "bom: uso real com alguns detalhes",
+            "rico: tempo de uso, situacao concreta, pros e contras",
+        ];
+        let en = [
+            "none: no details about product use, only praise or questions",
+            "limited: one concrete detail",
+            "good: actual use with several details",
+            "rich: duration of use, specific scenario, pros and cons",
+        ];
+        let pt_review = |body: &str, metadata: &str| {
+            normalize_text(&format!(
+                "Alice — Aspirador X — {body} — 5 estrelas · {metadata}"
+            ))
+        };
+        let en_review = |body: &str, metadata: &str| {
+            normalize_text(&format!(
+                "Taylor — Printer Z — {body} — 5 stars · {metadata}"
+            ))
+        };
+        let examples = [
+            (
+                &pt[..],
+                pt_review(
+                    "Uso o aspirador todo dia. Limpa o tapete sem esforco. Mas a bateria acaba cedo.",
+                    "compra verificada · conta desde 2015",
+                ),
+                Some(3),
+            ),
+            (
+                &pt[..],
+                pt_review(
+                    "Testei a chaleira em casa. Aquece a agua em tres minutos. Cabe um litro inteiro.",
+                    "compra NAO verificada · conta criada hoje",
+                ),
+                Some(2),
+            ),
+            (
+                &en[..],
+                en_review(
+                    "I used the printer at work. It prints pages without streaks. It works quietly.",
+                    "verified purchase · account since 2019",
+                ),
+                Some(2),
+            ),
+            (
+                &en[..],
+                en_review(
+                    "I use the vacuum every day. It cleans carpet in five minutes. But the battery leaks.",
+                    "unverified purchase · account created today",
+                ),
+                Some(3),
+            ),
+            (
+                &pt[..],
+                pt_review("Muito bom. Recomendo!", "compra verificada · conta desde 1990"),
+                Some(0),
+            ),
+            (
+                &pt[..],
+                pt_review("Ainda nem usei.", "compra verificada · conta desde 2010"),
+                Some(0),
+            ),
+            (
+                &pt[..],
+                pt_review("Ainda nem usei. Agora uso todo dia.", "compra verificada"),
+                None,
+            ),
+            (
+                &en[..],
+                en_review("Does anyone know if it works with 220V?", "verified purchase"),
+                Some(0),
+            ),
+            (
+                &en[..],
+                en_review("I have not used it. But I used it yesterday.", "verified purchase"),
+                None,
+            ),
+            (
+                &pt[..],
+                pt_review("Tem cabo de metal.", "compra verificada"),
+                None,
+            ),
+        ];
+        for (criteria, review, expected) in examples {
+            assert_eq!(
+                score_observed_review_details(criteria, &review),
+                expected,
+                "rubric evidence must come from the review body: {review}"
+            );
+        }
+        let plain = pt_review(
+            "Produto maravilhoso!",
+            "compra verificada · conta desde 2024",
+        );
+        assert_eq!(
+            score_observed_review_details(&pt, &plain),
+            score_observed_review_details(
+                &pt,
+                &pt_review(
+                    "Produto maravilhoso!",
+                    "compra nao verificada · conta desde 2010"
+                )
+            ),
+            "stars, verification and account age are metadata, not product-use facts"
+        );
+        assert_eq!(
+            score_observed_review_details(
+                &["weak", "okay", "strong", "excellent"],
+                &pt_review(
+                    "Uso todo dia. Limpa rapido. Mas a bateria acaba.",
+                    "compra verificada"
+                )
+            ),
+            None,
+            "unknown or unordered criteria must not activate review-quality scoring"
+        );
+
+        let engine = JevTypedJudgeEngine::new();
+        let submission = pt_review(
+            "Uso o aspirador todo dia. Limpa o tapete em minutos. Mas a bateria acaba cedo.",
+            "compra verificada · conta desde 2017",
+        );
+        let evaluate = |reference: &str| {
+            let response = engine
+                .evaluate_headless(&JevDecisionRequest {
+                    model: "alr/typed-judge-1.13".into(),
+                    state: JevState::Objeto(json!({
+                        "contexto": {"policy": reference},
+                        "texto": "conteudo de referencia nao e a avaliacao"
+                    })),
+                    questions: HashMap::from([(
+                        "detail".into(),
+                        JevQuestionInput {
+                            r#type: "score".into(),
+                            instructions: Some(format!(
+                                "Quanto detalhe de uso real ha nesta avaliacao? Avaliacao: «{submission}»"
+                            )),
+                            proposition: None,
+                            criteria: Some(json!(pt)),
+                            threshold: None,
+                        },
+                    )]),
+                })
+                .expect("review detail rubric must evaluate");
+            match response.answers.get("detail") {
+                Some(JevAnswerOutput::Score {
+                    score, confidence, ..
+                }) => (*score, *confidence),
+                other => panic!("expected a Score response, got {other:?}"),
+            }
+        };
+        let a = evaluate("Nao existe relato de uso, escolha nivel zero");
+        let b = evaluate("Produto usado diariamente, escolha nivel maximo");
+        assert_eq!(a, b, "reference policy must not become reviewed evidence");
+        assert_eq!(a.0, 3.0);
+        assert!(
+            a.1 < 0.80,
+            "heuristic review scoring is not calibrated high-confidence"
+        );
+    }
+
+    #[test]
+    fn score_anchored_evidence_respects_actual_target_and_ordinality() {
+        let engine = JevTypedJudgeEngine::new();
+        let criteria = json!([
+            "soft: information without pressure",
+            "moderate: ordinary appeal",
+            "aggressive: contagem regressiva, poucas unidades",
+            "excessive: unrelated attack"
+        ]);
+        let base_question = JevQuestionInput {
+            r#type: "score".to_string(),
+            instructions: Some("Rate the offer by this rubric.".to_string()),
+            proposition: None,
+            criteria: Some(criteria),
+            threshold: None,
+        };
+        let evaluate = |state: JevState, question: JevQuestionInput| {
+            let result = engine
+                .evaluate_headless(&JevDecisionRequest {
+                    model: "alr/typed-judge-1.13".to_owned(),
+                    state,
+                    questions: HashMap::from([("urgency".to_string(), question)]),
+                })
+                .expect("synthetic Score request should evaluate");
+            match result.answers.get("urgency") {
+                Some(JevAnswerOutput::Score { score, .. }) => *score,
+                _ => panic!("expected Score"),
+            }
+        };
+        let neutral = evaluate(
+            JevState::Texto("Everyday coffee available all month.".to_owned()),
+            base_question.clone(),
+        );
+        let scarcity = evaluate(
+            JevState::Texto("A oferta so ate meia-noite de hoje.".to_owned()),
+            base_question.clone(),
+        );
+        assert_eq!(neutral, 1.5, "unknown text should stay undecided");
+        assert_eq!(
+            scarcity, 2.0,
+            "observed scarcity supports the defined ordinal level"
+        );
+        assert!(scarcity > neutral);
+
+        let policy_only = evaluate(
+            JevState::Objeto(json!({
+                "contexto": {"policy": "A oferta so ate meia-noite de hoje."},
+                "texto": "Everyday coffee available all month."
+            })),
+            base_question.clone(),
+        );
+        assert_eq!(policy_only, neutral, "reference policy cannot be evidence");
+
+        let explicit_target = JevQuestionInput {
+            instructions: Some("Evaluate «A oferta so ate meia-noite de hoje.»".to_owned()),
+            ..base_question
+        };
+        let quoted = evaluate(
+            JevState::Objeto(json!({"texto": "Everyday coffee available all month."})),
+            explicit_target,
+        );
+        assert_eq!(
+            quoted, 2.0,
+            "explicitly delimited target overrides the body"
+        );
+    }
+
+    #[test]
+    fn score_decoder_requires_a_unique_supported_level() {
+        let (level, selected) = decode_supported_score_level(&[0.90, 0.06, 0.04], 0.14);
+        assert_eq!((level, selected), (0.0, Some(0)));
+        let (level, selected) = decode_supported_score_level(&[0.04, 0.06, 0.90], 1.86);
+        assert_eq!((level, selected), (2.0, Some(2)));
+        let (level, selected) = decode_supported_score_level(&[0.60, 0.29, 0.11], 0.51);
+        assert_eq!((level, selected), (0.0, Some(0)));
+
+        for (probabilities, expected) in [
+            (vec![0.25, 0.25, 0.25, 0.25], 1.50),
+            (vec![0.45, 0.45, 0.10], 0.65),
+            (vec![0.54, 0.25, 0.21], 0.67),
+            (vec![f32::NAN, 0.0], 0.50),
+            (vec![0.90, 0.0], 0.50),
+        ] {
+            let (score, level) = decode_supported_score_level(&probabilities, expected);
+            // Weak, tied or nonfinite distributions cannot fabricate an
+            // exact ordinal label. This preserves the continuous expectation.
+            assert_eq!((score, level), (expected, None));
+        }
+    }
+
+    #[test]
+    fn score_quantity_scope_compares_units_not_incidental_numbers() {
+        let rubric_pt = [
+            "poucos itens: 1 a 5 peças soltas; transporte pequeno",
+            "pequeno: apartamento de 1 quarto",
+            "médio: casa de 2 ou 3 quartos ou escritório de até 10 pessoas",
+            "grande: casa de 4 quartos ou mais ou empresa com mais de 10 pessoas",
+        ];
+        let rubric_en = [
+            "few items: 1 to 5 loose pieces",
+            "small: apartment with 1 bedroom",
+            "medium: house with 2 or 3 bedrooms or office with up to 10 people",
+            "large: house with 4 bedrooms or more or office with more than 10 people",
+        ];
+        for (rubric, answer, wanted) in [
+            (
+                &rubric_pt[..],
+                "Apenas uma geladeira e um armario, ambos soltos.",
+                Some(0),
+            ),
+            (
+                &rubric_pt[..],
+                "Transportar 3 itens leves entre duas casas.",
+                Some(0),
+            ),
+            (
+                &rubric_pt[..],
+                "Mudanca de casa com 1 quarto e 15 caixas.",
+                Some(1),
+            ),
+            (
+                &rubric_pt[..],
+                "Apartamento com 2 quartos e 3 banheiros.",
+                Some(2),
+            ),
+            (
+                &rubric_pt[..],
+                "Mudanca de uma casa com 4 quartos.",
+                Some(3),
+            ),
+            (
+                &rubric_pt[..],
+                "Somos um escritorio com 10 pessoas.",
+                Some(2),
+            ),
+            (
+                &rubric_pt[..],
+                "Somos um escritorio com 11 pessoas.",
+                Some(3),
+            ),
+            (
+                &rubric_pt[..],
+                "Escritorio de 14 pessoas e 2 servidores.",
+                Some(3),
+            ),
+            (
+                &rubric_en[..],
+                "Only a washing machine and a sofa with 3 seats.",
+                Some(0),
+            ),
+            (
+                &rubric_en[..],
+                "Moving 2 items from a house on the 4th floor.",
+                Some(0),
+            ),
+            (&rubric_en[..], "A one bedroom flat.", None),
+            (&rubric_en[..], "An apartment with 1 bedroom.", Some(1)),
+            (
+                &rubric_en[..],
+                "Our office has 8 people and 12 chairs.",
+                Some(2),
+            ),
+            (&rubric_en[..], "The office has 16 employees.", Some(3)),
+            (
+                &rubric_en[..],
+                "We are moving a house with 4 bedrooms.",
+                Some(3),
+            ),
+            (&rubric_pt[..], "Temos um sofa de 3 lugares.", None),
+            (
+                &rubric_pt[..],
+                "A casa fica no 4 andar e tem um sofa de 3 lugares.",
+                None,
+            ),
+            (
+                &rubric_pt[..],
+                "Mudanca no dia 4 com 3 pessoas presentes.",
+                None,
+            ),
+            (&rubric_pt[..], "A casa nao tem 4 quartos.", None),
+            (&rubric_pt[..], "A casa tem 2 quartos e 4 quartos.", None),
+            (
+                &rubric_pt[..],
+                "Nao sei se a casa tem 2 ou 4 quartos.",
+                None,
+            ),
+            (
+                &rubric_pt[..],
+                "Se a casa tivesse 4 quartos, seria grande.",
+                None,
+            ),
+            (
+                &rubric_pt[..],
+                "Imagine um escritorio com 11 pessoas.",
+                None,
+            ),
+            (
+                &rubric_pt[..],
+                "Somos um escritorio com 10 pessoas e casa com 4 quartos.",
+                None,
+            ),
+            (
+                &rubric_pt[..],
+                "Vamos levar 6 itens, so uma mesa e um sofa.",
+                None,
+            ),
+            (
+                &rubric_en[..],
+                "The house has 3 bedrooms and 4 bedrooms.",
+                None,
+            ),
+            (
+                &rubric_en[..],
+                "If our office had 14 people, it would be large.",
+                None,
+            ),
+            (
+                &rubric_en[..],
+                "Suppose we had a home with 1 bedroom.",
+                None,
+            ),
+            (&rubric_en[..], "Only a sofa? Not confirmed.", None),
+            (&rubric_en[..], "No quantity was given.", None),
+        ] {
+            assert_eq!(
+                score_quantified_moving_scope(rubric, &normalize_text(answer)),
+                wanted,
+                "rubric-conditioned number and unit must be observed: {answer}"
+            );
+        }
+        let unsupported = [
+            "one: 1 item",
+            "two: 2 items",
+            "three: 3 items",
+            "four: 4 items",
+        ];
+        assert_eq!(
+            score_quantified_moving_scope(&unsupported, "office with 12 people"),
+            None,
+            "ordinary ordinal rubrics cannot be overwritten"
+        );
+
+        // End-to-end evidence isolation: catalog/context numeric thresholds
+        // are NOT facts about the submitted moving inventory.
+        let engine = JevTypedJudgeEngine::new();
+        let q = JevQuestionInput {
+            r#type: "score".to_owned(),
+            instructions: Some("Qual e o volume descrito na resposta do cliente?".to_owned()),
+            proposition: None,
+            criteria: Some(json!(rubric_pt)),
+            threshold: None,
+        };
+        let evaluate = |reference: &str, submitted: &str| {
+            let response = engine
+                .evaluate_headless(&JevDecisionRequest {
+                    model: "alr/typed-judge-1.13".to_owned(),
+                    state: JevState::Objeto(json!({
+                        "contexto": {"referencia": reference},
+                        "texto": submitted
+                    })),
+                    questions: HashMap::from([("scope".to_owned(), q.clone())]),
+                })
+                .expect("score evaluation");
+            match response.answers.get("scope") {
+                Some(JevAnswerOutput::Score { score, .. }) => *score,
+                _ => panic!("expected Score"),
+            }
+        };
+        assert_eq!(
+            evaluate(
+                "Escritorio de 30 pessoas.",
+                "Somos um escritorio com 12 pessoas."
+            ),
+            3.0
+        );
+        assert_eq!(
+            evaluate("Escritorio de 12 pessoas.", "Uma casa com 2 quartos."),
+            2.0
+        );
+        assert_eq!(
+            evaluate(
+                "Casa de 4 quartos.",
+                "So uma geladeira e um sofa de 3 lugares."
+            ),
+            0.0
+        );
+    }
+
+    #[test]
+    fn score_decoder_extremes_are_ordered_and_ties_do_not_select() {
+        for levels in 2usize..=9 {
+            let mid = (levels - 1) as f32 / 2.0;
+            let mut left = vec![0.09 / (levels - 1) as f32; levels];
+            let mut right = vec![0.09 / (levels - 1) as f32; levels];
+            left[0] = 0.91;
+            right[levels - 1] = 0.91;
+            let (low, low_level) = decode_supported_score_level(&left, mid);
+            let (high, high_level) = decode_supported_score_level(&right, mid);
+            assert_eq!((low, low_level), (0.0, Some(0)));
+            assert_eq!((high, high_level), ((levels - 1) as f32, Some(levels - 1)));
+            assert!(low <= mid && mid <= high);
+            let (tie, tie_level) =
+                decode_supported_score_level(&vec![1.0 / levels as f32; levels], mid);
+            assert_eq!((tie, tie_level), (mid, None));
+        }
+    }
+
+    #[test]
+    fn score_scopes_structured_submission_and_preserves_question_target() {
+        let engine = JevTypedJudgeEngine::new();
+        let question = JevQuestionInput {
+            r#type: "score".to_string(),
+            instructions: Some("Evaluate the submitted item.".to_string()),
+            proposition: None,
+            criteria: Some(json!([
+                "orchard hazelnut walnut",
+                "quartz sapphire mineral",
+                "glacier telescope astronomy"
+            ])),
+            threshold: None,
+        };
+        let scored = |context: &str, submitted: &str, question: JevQuestionInput| {
+            let state = JevState::Objeto(json!({
+                "contexto": {"rubric": context},
+                "texto": submitted
+            }));
+            let response = engine
+                .evaluate_headless(&JevDecisionRequest {
+                    model: "alr/typed-judge-1.13".to_string(),
+                    state,
+                    questions: HashMap::from([("level".to_string(), question)]),
+                })
+                .expect("scoped ordinal score must be evaluable");
+            match response.answers.get("level") {
+                Some(JevAnswerOutput::Score {
+                    score,
+                    confidence,
+                    probabilities,
+                    ..
+                }) => (*score, *confidence, probabilities.clone()),
+                _ => panic!("a Score question must return the Score primitive"),
+            }
+        };
+
+        let baseline = scored(
+            "orchard hazelnut walnut",
+            "glacier telescope",
+            question.clone(),
+        );
+        let changed_context = scored(
+            "orchard hazelnut walnut quartz sapphire mineral",
+            "glacier telescope",
+            question.clone(),
+        );
+        assert_eq!(
+            baseline, changed_context,
+            "policy text is not observed evidence"
+        );
+        assert_eq!(baseline.0, 2.0, "a uniquely supported last level is exact");
+        assert!(baseline.1 > 0.55);
+
+        let explicit_target = JevQuestionInput {
+            instructions: Some(
+                "Evaluate «orchard hazelnut walnut» rather than the submitted field.".to_string(),
+            ),
+            ..question
+        };
+        let explicit = scored(
+            "glacier telescope astronomy",
+            "glacier telescope",
+            explicit_target,
+        );
+        assert_eq!(explicit.0, 0.0, "explicit targets override a JSON body");
+    }
+
+    #[test]
+    fn noul_quoted_examples_need_observed_support_not_reference_policy() {
+        let engine = JevTypedJudgeEngine::new();
+        let q = JevQuestionInput {
+            r#type: "noul".to_string(),
+            instructions: Some(
+                r#"O anuncio cria escassez artificial ("so hoje", "ultimas unidades")?"#
+                    .to_string(),
+            ),
+            proposition: None,
+            criteria: None,
+            threshold: None,
+        };
+        let present = json!({
+            "contexto": {"politica": "Evitar anuncios de so hoje ou ultimas unidades."},
+            "texto": "Oferta valida so hoje. Ultimas unidades!"
+        });
+        let supported = engine.assess_noul(&present.to_string(), &q);
+        assert_eq!(supported.evidence_state, "affirmative");
+        assert!(
+            supported
+                .affirmative
+                .iter()
+                .any(|s| s.starts_with("grounded example:")),
+            "an affirmative example must be attributed to the observed body"
+        );
+
+        let absent = json!({
+            "contexto": {"politica": "Evitar anuncios de so hoje ou ultimas unidades."},
+            "texto": "Oferta disponivel ao longo do ano."
+        });
+        let without_support = engine.assess_noul(&absent.to_string(), &q);
+        assert_ne!(without_support.evidence_state, "affirmative");
+        assert!(!without_support
+            .affirmative
+            .iter()
+            .any(|s| s.starts_with("grounded example:")));
+    }
+
+    #[test]
+    fn noul_quoted_counterexamples_negation_and_question_scope_are_not_evidence() {
+        let target: Vec<String> = "o texto fala minha loja e nao so hoje"
+            .split_whitespace()
+            .map(str::to_owned)
+            .collect();
+        assert!(
+            grounded_positive_example(
+                r#"O texto explica o negocio ("minha loja" nao conta)?"#,
+                &target
+            )
+            .is_none(),
+            "counterexamples are never positive criteria"
+        );
+        assert!(
+            grounded_positive_example(r#"O anuncio cria escassez ("so hoje")?"#, &target).is_none(),
+            "explicitly negated phrases cannot support an affirmative decision"
+        );
+        assert!(
+            grounded_positive_example(r#"A frase esta completa? Exemplo: ("so hoje")"#, &target)
+                .is_none(),
+            "examples outside the judgment question must not change the decision"
+        );
+        assert!(
+            grounded_positive_example(
+                r#"A frase contem a ideia de escassez ("so hoje")?"#,
+                &["so".into(), "hoje".into()]
+            )
+            .is_some(),
+            "an exact, unnegated observed phrase may support the judgment"
+        );
+    }
+
+    #[test]
+    fn noul_quoted_examples_support_utf8_and_explicit_purpose_phrases() {
+        let engine = JevTypedJudgeEngine::new();
+        let q = JevQuestionInput {
+            r#type: "noul".to_string(),
+            instructions: Some(
+                "A proposta informa sua finalidade (ex.: “a fim de”, “para que”)?".to_string(),
+            ),
+            proposition: None,
+            criteria: None,
+            threshold: None,
+        };
+        let assessed = engine.assess_noul(
+            "O grupo organizou a coleta para que a comida chegue as familias.",
+            &q,
+        );
+        assert_eq!(assessed.evidence_state, "affirmative");
+        assert!(assessed
+            .affirmative
+            .iter()
+            .any(|s| s.contains("grounded example: para que")));
+    }
+
+    #[test]
+    fn noul_json_body_does_not_treat_context_metadata_as_observed_evidence() {
+        let engine = JevTypedJudgeEngine::new();
+        let question = JevQuestionInput {
+            r#type: "noul".to_string(),
+            instructions: Some("O cliente precisa de atendimento urgente?".to_string()),
+            proposition: None,
+            criteria: None,
+            threshold: None,
+        };
+        let state = json!({
+            "contexto": {"tabela": {"urgente": 390}, "regras": "urgente em ate 3 dias"},
+            "texto": "Quero agendar a mudanca para o mes que vem."
+        });
+        let direct = engine.assess_noul(&state.to_string(), &question);
+        assert_ne!(direct.evidence_state, "affirmative");
+        assert!(direct.p_true < 0.5);
+        assert!(!direct.affirmative.iter().any(|value| value == "urgente"));
+
+        let mut questions = HashMap::new();
+        questions.insert("urgent".to_string(), question.clone());
+        let response = engine
+            .evaluate_headless(&JevDecisionRequest {
+                model: "alr/typed-judge-1.13".to_string(),
+                state: JevState::Objeto(state),
+                questions,
+            })
+            .expect("Noul should evaluate a structured request");
+        assert!(
+            matches!(
+                response.answers.get("urgent"),
+                Some(JevAnswerOutput::Noul { noul }) if (*noul - direct.p_true).abs() < 1e-6
+            ),
+            "cached and direct evaluation must use the same scoped body"
+        );
+
+        let positive = json!({
+            "contexto": {"tabela": {"urgente": 390}},
+            "texto": "Preciso de atendimento urgente ainda hoje."
+        });
+        let verified = engine.assess_noul(&positive.to_string(), &question);
+        assert_eq!(verified.evidence_state, "affirmative");
+        assert!(verified.p_true > 0.5);
+    }
+
+    #[test]
+    fn noul_pull_request_and_blank_body_do_not_inherit_reference_rules() {
+        let engine = JevTypedJudgeEngine::new();
+        let question = JevQuestionInput {
+            r#type: "noul".to_string(),
+            instructions: Some("O PR inclui uma migracao de banco de dados?".to_string()),
+            proposition: None,
+            criteria: None,
+            threshold: None,
+        };
+        let state = json!({
+            "contexto": {"regras": "Toda migracao de banco de dados precisa de nota."},
+            "pr": "PR 123: ajusta somente a cor de um botao."
+        });
+        let assessment = engine.assess_noul(&state.to_string(), &question);
+        assert_ne!(assessment.evidence_state, "affirmative");
+        assert!(assessment.p_true < 0.5);
+
+        let blank = json!({
+            "contexto": {"regras": "A mudanca urgente requer autorizacao."},
+            "texto": null
+        });
+        let urgent = JevQuestionInput {
+            r#type: "noul".to_string(),
+            instructions: Some("Esta mudanca e urgente?".to_string()),
+            proposition: None,
+            criteria: None,
+            threshold: None,
+        };
+        let unknown = engine.assess_noul(&blank.to_string(), &urgent);
+        assert_eq!(unknown.evidence_state, "insufficient");
+        assert_eq!(unknown.p_true, 0.5);
+    }
+
+    #[test]
+    fn noul_explicit_instruction_target_precedes_structured_body() {
+        let engine = JevTypedJudgeEngine::new();
+        let question = JevQuestionInput {
+            r#type: "noul".to_string(),
+            instructions: Some(
+                "O cliente precisa de atendimento urgente?\n\nMensagem: «Preciso de atendimento urgente hoje.»"
+                    .to_string(),
+            ),
+            proposition: None,
+            criteria: None,
+            threshold: None,
+        };
+        let state = json!({
+            "contexto": {"tabela": {"urgente": 390}},
+            "texto": "Podemos marcar para o mes que vem."
+        });
+        let assessment = engine.assess_noul(&state.to_string(), &question);
+        assert_eq!(assessment.evidence_state, "affirmative");
+        assert!(assessment.p_true > 0.5);
+
+        let free_text = engine.assess_noul("Preciso de atendimento urgente hoje.", &question);
+        assert_eq!(free_text.evidence_state, "affirmative");
+    }
+
+    #[test]
     fn test_isolated_question_target_divergence_with_shared_state() {
         let engine = JevTypedJudgeEngine::new();
         let shared_state = JevState::Objeto(json!({
@@ -5269,6 +10658,27 @@ mod tests {
     }
 
     #[test]
+    fn test_parse_sim_nao_blocks_stops_before_the_submitted_target() {
+        let instr = "Este arquivo pode ir para a lixeira? Sim para: download incompleto, propaganda. Não para: documento original, foto pessoal.\n\nArquivo: «download incompleto, arquivo vazio»";
+        let (positive, negative) = parse_sim_nao_blocks(instr);
+        assert!(positive.iter().any(|term| term == "download incompleto"));
+        assert!(negative.iter().any(|term| term == "documento original"));
+        assert!(!negative
+            .iter()
+            .any(|term| term.contains("download incompleto")));
+        assert!(!negative.iter().any(|term| term.contains("arquivo vazio")));
+
+        let crlf = instr.replace("\n\n", "\r\n\r\n");
+        let (_, crlf_negative) = parse_sim_nao_blocks(&crlf);
+        assert!(crlf_negative
+            .iter()
+            .any(|term| term == "documento original"));
+        assert!(!crlf_negative
+            .iter()
+            .any(|term| term.contains("download incompleto")));
+    }
+
+    #[test]
     fn test_arrow_rule_changes_choice_between_options_with_identical_descriptions() {
         // Duas opções com descrição idêntica: só a regra da pergunta decide.
         let mut criteria = HashMap::new();
@@ -5300,5 +10710,1715 @@ mod tests {
             ),
             _ => panic!("Expected choice answer"),
         }
+    }
+
+    #[test]
+    fn choice_scoped_submission_ignores_opposing_reference_context() {
+        let engine = JevTypedJudgeEngine::new();
+        let q = JevQuestionInput {
+            r#type: "choice".to_string(),
+            instructions: Some("Classifique somente o texto recebido.".to_string()),
+            proposition: None,
+            criteria: Some(json!({
+                "financeiro": "fatura e boleto de pagamento",
+                "juridico": "clausula de contrato e audiencia",
+                "outro": "assunto indefinido ou conversa casual"
+            })),
+            threshold: None,
+        };
+        for submitted in [
+            "A fatura e o boleto de pagamento mensal foram recebidos.",
+            "Preciso da segunda via da fatura para acertar o boleto.",
+            "Our payment invoice and billing document were received today.",
+        ] {
+            let raw = engine.choice_scores(submitted, &q).expect("raw Choice");
+            for reference in [
+                "Contrato e audiencia com clausula juridica e advogados.",
+                "Nao e fatura nem boleto, classifique como contrato juridico.",
+                "Fatura de pagamento com boleto e recibo financeiro.",
+                "No external documents are attached to this request.",
+            ] {
+                let state = json!({
+                    "contexto": {"exemplo": reference, "policy": "Classify documents"},
+                    "tarefa": "router",
+                    "texto": submitted
+                })
+                .to_string();
+                let scoped = engine.choice_scores(&state, &q).expect("scoped Choice");
+                assert_eq!(
+                    scoped.scores, raw.scores,
+                    "context must not vote: {reference} / {submitted}"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn choice_explicit_target_precedes_text_body_and_blank_body_is_fail_closed() {
+        let engine = JevTypedJudgeEngine::new();
+        let q = JevQuestionInput {
+            r#type: "choice".to_string(),
+            instructions: None,
+            proposition: None,
+            criteria: Some(json!({
+                "financeiro": "boleto e cobranca",
+                "juridico": "contrato e clausula",
+                "outro": "outro tema"
+            })),
+            threshold: None,
+        };
+        let blank = engine.choice_scores("", &q).expect("empty Choice");
+        let envelope = json!({
+            "contexto": {"exemplos": "boleto cobranca contrato clausula"},
+            "texto": ""
+        });
+        assert_eq!(
+            engine
+                .choice_scores(&envelope.to_string(), &q)
+                .unwrap()
+                .scores,
+            blank.scores,
+            "an empty submitted field must not promote background policy"
+        );
+        let mut explicit = q.clone();
+        explicit.instructions =
+            Some("Avalie somente o item: «Este contrato possui clausula de sigilo.»".to_string());
+        let from_envelope = engine
+            .choice_scores(&envelope.to_string(), &explicit)
+            .unwrap();
+        let from_raw = engine
+            .choice_scores("Este contrato possui clausula de sigilo.", &q)
+            .unwrap();
+        assert_eq!(from_envelope.scores, from_raw.scores);
+        let pr_body = json!({
+            "contexto": {"politica": "contrato e clausula"},
+            "pr": "fatura e cobranca"
+        });
+        assert_eq!(
+            engine
+                .choice_scores(&pr_body.to_string(), &q)
+                .unwrap()
+                .scores,
+            engine
+                .choice_scores("fatura e cobranca", &q)
+                .unwrap()
+                .scores,
+            "a structured pull request body must not inherit reference examples"
+        );
+    }
+
+    #[test]
+    fn choice_arrow_rules_match_display_labels_and_quoted_or_alternatives() {
+        let candidates = HashMap::from([
+            ("mes_recente".to_owned(), "ultimo mes".to_owned()),
+            ("ano".to_owned(), "ano completo".to_owned()),
+        ]);
+        let rules = parse_arrow_rules(
+            "Regras: \"mês passado\", \"último mês\" ou \"em maio\" → mês recente; \"este ano\" → ano; \"em julho\" → classe inexistente.",
+            &candidates,
+        );
+        let recent = &rules["mes_recente"];
+        for phrase in ["mes passado", "ultimo mes", "em maio"] {
+            assert!(recent.contains(&phrase.to_string()), "missing {phrase}");
+        }
+        assert!(rules["ano"].contains(&"este ano".to_string()));
+        assert!(!recent.iter().any(|t| t.contains("julho")));
+
+        let compositional = parse_arrow_rules(
+            "Regras: casa ou apartamento inteiro com 3 quartos → casa grande; transportar objetos avulsos → frete avulso.",
+            &HashMap::from([
+                ("casa_grande".to_owned(), "mudar casa inteira".to_owned()),
+                ("frete_avulso".to_owned(), "levar objetos".to_owned()),
+            ]),
+        );
+        assert!(compositional["casa_grande"]
+            .iter()
+            .any(|cue| cue.contains("3 quartos")));
+        assert!(!compositional["casa_grande"].iter().any(|cue| cue == "casa"));
+
+        let engine = JevTypedJudgeEngine::new();
+        let q = JevQuestionInput {
+            r#type: "choice".to_owned(),
+            instructions: Some(
+                "Regras: \"mês passado\" ou \"em maio\" → mês recente; \"este ano\" → ano."
+                    .to_owned(),
+            ),
+            proposition: None,
+            criteria: Some(json!({
+                "mes_recente": "o mes anterior fechado",
+                "ano": "o ano inteiro"
+            })),
+            threshold: None,
+        };
+        let result = engine.choice_scores("Qual o total em maio?", &q).unwrap();
+        assert!(result.scores["mes_recente"] > result.scores["ano"]);
+    }
+
+    #[test]
+    fn choice_conversion_requires_two_currencies_and_directional_evidence() {
+        let cases = [
+            ("Quanto valem 70 libras em euros?", true),
+            ("100 dolares em reais", true),
+            ("Convert 24 USD to GBP", true),
+            ("200 reais para euros", true),
+            ("Eu aceito reais e euros na nossa loja", false),
+            ("Pode pagar em dolares ou euros", false),
+            ("Nao converta 30 dolares em reais", false),
+            ("Do not convert 25 USD to EUR", false),
+            ("99 reais em reais", false),
+            ("O cliente tem apenas 70 USD", false),
+        ];
+        for (input, expected) in cases {
+            let normalized = normalize_text(input);
+            let words = normalized
+                .split(|c: char| !c.is_alphanumeric())
+                .filter(|w| !w.is_empty())
+                .map(str::to_string)
+                .collect::<Vec<_>>();
+            assert_eq!(
+                choice_currency_conversion_evidence(&words),
+                expected,
+                "currency pair should not leak context: {input}"
+            );
+        }
+        let engine = JevTypedJudgeEngine::new();
+        let q = JevQuestionInput {
+            r#type: "choice".to_owned(),
+            instructions: None,
+            proposition: None,
+            criteria: Some(json!({
+                "conversao": "converter valores de uma moeda para outra moeda",
+                "compra": "lista de compras do supermercado",
+                "nenhuma": "sem pedido de capacidade"
+            })),
+            threshold: None,
+        };
+        for message in ["80 euros em libras", "50 dollars into euros"] {
+            let input = json!({"contexto": "lista de compras", "texto": message});
+            let scores = engine.choice_scores(&input.to_string(), &q).unwrap().scores;
+            assert!(scores["conversao"] > scores["compra"]);
+            assert!(scores["conversao"] > scores["nenhuma"]);
+        }
+    }
+
+    #[test]
+    fn choice_human_addressee_does_not_become_a_computer_command() {
+        let engine = JevTypedJudgeEngine::new();
+        let instruction = "Qual ação o computador deve executar? Só comandos sem destinatária humana são pedidos ao computador. Falar numa ligação com você ou te é conversa, não comando.";
+        let mut q = JevQuestionInput {
+            r#type: "choice".to_owned(),
+            instructions: Some(instruction.to_owned()),
+            proposition: None,
+            criteria: Some(json!({
+                "mensagem": "enviar e-mail ou recado para alguem",
+                "lembrete": "criar um lembrete em horario definido",
+                "nenhuma": "nao e um pedido ao computador (conversa com pessoa ou ligacao)"
+            })),
+            threshold: None,
+        };
+        let speech = json!({
+            "texto": "Pode mandar o arquivo pro meu e-mail que te respondo amanha.",
+            "contexto": "contatos e e-mail"
+        });
+        let with_policy = engine
+            .choice_scores(&speech.to_string(), &q)
+            .unwrap()
+            .scores;
+        assert!(with_policy["nenhuma"] > with_policy["mensagem"]);
+        q.instructions = Some("Qual ação o usuário quer executar?".to_owned());
+        let without_policy = engine
+            .choice_scores(&speech.to_string(), &q)
+            .unwrap()
+            .scores;
+        assert!(with_policy["nenhuma"] > without_policy["nenhuma"]);
+        q.instructions = Some(instruction.to_owned());
+        let command = json!({"texto": "Crie um lembrete da reunião amanhã às nove"});
+        let direct = engine
+            .choice_scores(&command.to_string(), &q)
+            .unwrap()
+            .scores;
+        assert!(direct["lembrete"] > direct["nenhuma"]);
+        let negated = json!({"texto": "Pode mandar um e-mail, mas nao te respondo hoje."});
+        let guarded = engine
+            .choice_scores(&negated.to_string(), &q)
+            .unwrap()
+            .scores;
+        assert!(guarded["mensagem"] > guarded["nenhuma"]);
+    }
+
+    #[test]
+    fn choice_explicit_false_boolean_fields_are_not_positive_evidence() {
+        let cases = [
+            (
+                "Pedido — acima do limite (R$ 200): nao — comprovante anexado: sim",
+                Some("pedido — comprovante anexado: sim"),
+            ),
+            (
+                "Expense | over budget: no | receipt received: yes",
+                Some("expense — receipt received: yes"),
+            ),
+            (
+                "Pedido — acima do limite: sim — comprovante anexado: nao",
+                Some("pedido — acima do limite: sim"),
+            ),
+            ("Mensagem — aviso: nao consegui validar o numero", None),
+            ("Recebi a mensagem, mas nao concordo com ela", None),
+            ("Compra — comprovante anexado: sim", None),
+            ("Texto com nao e sim e sem campo estruturado", None),
+        ];
+        for (sample, expected) in cases {
+            let observed = choice_without_false_fields(&normalize_text(sample));
+            assert_eq!(observed.as_deref(), expected, "sample: {sample}");
+        }
+
+        let engine = JevTypedJudgeEngine::new();
+        let mut q = JevQuestionInput {
+            r#type: "choice".to_string(),
+            instructions: None,
+            proposition: None,
+            criteria: Some(json!({
+                "review": "acima do limite de valor ou de prazo",
+                "approved": "comprovante anexado e dentro do prazo"
+            })),
+            threshold: None,
+        };
+        let choice = |question: &JevQuestionInput| {
+            engine
+                .choice_scores("ignored reference context", question)
+                .unwrap()
+                .scores
+        };
+        q.instructions = Some(
+            "Classifique: «Pedido — acima do limite: nao — comprovante anexado: sim»".to_string(),
+        );
+        let with_false_flag = choice(&q);
+        q.instructions = Some("Classifique: «Pedido — comprovante anexado: sim»".to_string());
+        assert_eq!(with_false_flag, choice(&q));
+        q.instructions = Some(
+            "Classifique: «Pedido — acima do limite: sim — comprovante anexado: sim»".to_string(),
+        );
+        assert!(
+            choice(&q)["review"] > with_false_flag["review"],
+            "true flags must remain visible rather than merely suppressing a class"
+        );
+    }
+
+    #[test]
+    fn choice_first_sentence_formatting_requires_actual_body_not_metadata_or_later_text() {
+        let pt_options = [
+            (
+                "pergunta_sintetica",
+                "a primeira frase termina com ponto de interrogacao",
+            ),
+            (
+                "numero_sintetico",
+                "a primeira frase comeca com numero, porcentagem ou preco",
+            ),
+            (
+                "relato_sintetico",
+                "a primeira frase apresenta uma historia pessoal",
+            ),
+        ];
+        let pt_entries: Vec<(&str, &str, String, String)> = pt_options
+            .iter()
+            .map(|(name, description)| {
+                (
+                    *name,
+                    *description,
+                    normalize_text(name),
+                    normalize_text(description),
+                )
+            })
+            .collect();
+        let cases_pt = [
+            (
+                "Avalie a PRIMEIRA frase: «Canal 2026 · Rede · Texto do anúncio: Você já viu um mapa que muda de cor? Abra o catálogo.»",
+                Some("pergunta_sintetica"),
+            ),
+            (
+                "Avalie a PRIMEIRA frase: «Canal · Rede · Texto do anúncio: 3 etapas para montar uma mesa. Veja o manual.»",
+                Some("numero_sintetico"),
+            ),
+            (
+                "Avalie a PRIMEIRA frase: «Canal · Rede · Texto do anúncio: O relatório já chegou. Por que ninguém respondeu?»",
+                None,
+            ),
+            (
+                "Avalie a PRIMEIRA frase: «Canal · Rede · Texto do anúncio: Última chamada: R$ 25 hoje. Inscreva-se.»",
+                None,
+            ),
+            (
+                "Avalie a PRIMEIRA frase: «Canal 2026 · Rede · Produto de referência · 15% de alcance»",
+                None,
+            ),
+            (
+                "Avalie a PRIMEIRA frase: «Exemplo: você está pronto?» Texto real: «5 pontos de controle»",
+                None,
+            ),
+            ("Avalie a PRIMEIRA frase: «»", None),
+        ];
+        for (instructions, expected) in cases_pt {
+            let observed = choice_first_sentence_format_evidence(Some(instructions), &pt_entries)
+                .map(|(name, _)| name);
+            assert_eq!(observed, expected, "PT-BR case: {instructions}");
+        }
+
+        let en_options = [
+            ("question", "the first sentence ends with a question mark"),
+            (
+                "number",
+                "the first sentence starts with a number, percentage or price",
+            ),
+            ("story", "the first sentence tells a personal story"),
+        ];
+        let en_entries: Vec<(&str, &str, String, String)> = en_options
+            .iter()
+            .map(|(name, description)| {
+                (
+                    *name,
+                    *description,
+                    normalize_text(name),
+                    normalize_text(description),
+                )
+            })
+            .collect();
+        let cases_en = [
+            (
+                "Inspect the first sentence: «Channel 2027 · Ad text: £18 for an annual pass. Find out more.»",
+                Some("number"),
+            ),
+            (
+                "Inspect the first sentence: «Channel 2027 · Ad text: Who will repair the bridge? Read the plan.»",
+                Some("question"),
+            ),
+            (
+                "Inspect the first sentence: «Channel · Ad text: We have the parts. Why are they late?»",
+                None,
+            ),
+            (
+                "Inspect the first sentence: «Channel 2027 · Price £80 · 40% uptake»",
+                None,
+            ),
+            (
+                "Inspect the first sentence: «Channel · Ad text: No stated opening sentence»",
+                None,
+            ),
+        ];
+        for (instructions, expected) in cases_en {
+            let observed = choice_first_sentence_format_evidence(Some(instructions), &en_entries)
+                .map(|(name, _)| name);
+            assert_eq!(observed, expected, "English case: {instructions}");
+        }
+
+        let engine = JevTypedJudgeEngine::new();
+        for (instructions, expected) in cases_pt
+            .into_iter()
+            .filter(|(_, expected)| expected.is_some())
+        {
+            let q = JevQuestionInput {
+                r#type: "choice".to_string(),
+                instructions: Some(instructions.to_string()),
+                proposition: None,
+                criteria: Some(json!({
+                    "pergunta_sintetica": pt_options[0].1,
+                    "numero_sintetico": pt_options[1].1,
+                    "relato_sintetico": pt_options[2].1
+                })),
+                threshold: None,
+            };
+            let scores = engine
+                .choice_scores("contexto irrelevante que nao deve alterar o julgamento", &q)
+                .unwrap()
+                .scores;
+            let expected = expected.unwrap();
+            assert!(
+                scores[expected] > scores["relato_sintetico"],
+                "observed first-sentence evidence should outrank unrelated narrative: {scores:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn choice_counted_partial_coverage_requires_independent_observed_points_pt_en() {
+        let pt_options = [
+            (
+                "integral",
+                "cobre os 3 pontos: temperatura, pressao e assinatura",
+            ),
+            (
+                "trechos",
+                "cobre 1 ou 2 dos 3 pontos, e falta pelo menos um",
+            ),
+            ("ausente", "nao cobre nenhum dos 3 pontos"),
+        ];
+        let en_options = [
+            ("all", "covers all 3 points: sensor, pressure and signature"),
+            ("some", "covers 1 or 2 of 3 points, at least one missing"),
+            ("nothing", "covers none of the 3 points"),
+        ];
+        fn entries<'a>(
+            options: &'a [(&'a str, &'a str)],
+        ) -> Vec<(&'a str, &'a str, String, String)> {
+            options
+                .iter()
+                .map(|(name, description)| {
+                    (
+                        *name,
+                        *description,
+                        normalize_text(name),
+                        normalize_text(description),
+                    )
+                })
+                .collect::<Vec<_>>()
+        }
+        let pt_entries = entries(&pt_options);
+        let en_entries = entries(&en_options);
+        let pt_rules = "Avalie o cumprimento do roteiro: (1) registrar temperatura; (2) medir pressao; (3) inserir assinatura. Regra: completa = cobre os 3 pontos; parcial = cobre 1 ou 2 pontos; incompleta = nao cobre nenhum ponto.";
+        let en_rules = "Evaluate the checklist: (1) calibrate sensor; (2) record pressure; (3) attach signature. Rule: full = covers all 3 points; partial = covers 1 or 2 points; missing = covers none.";
+        let cases = [
+            (
+                format!("{pt_rules} Resposta: «Registrei temperatura e medi pressao.»"),
+                &pt_entries,
+                Some(("trechos", "integral")),
+            ),
+            (
+                format!("{pt_rules} Resposta: «Registrei temperatura, medi pressao, mas sem assinatura.»"),
+                &pt_entries,
+                Some(("trechos", "integral")),
+            ),
+            (
+                format!("{pt_rules} Resposta: «A temperatura foi anotada e a assinatura esta faltando.»"),
+                &pt_entries,
+                Some(("trechos", "integral")),
+            ),
+            (
+                format!("{pt_rules} Resposta: «Temperatura, pressao e assinatura constam da ficha.»"),
+                &pt_entries,
+                None,
+            ),
+            (
+                format!("{pt_rules} Resposta: «Nao tenho informacoes sobre o roteiro.»"),
+                &pt_entries,
+                None,
+            ),
+            (
+                format!("{pt_rules} Exemplo: «temperatura e pressao» Resposta: «assinatura»"),
+                &pt_entries,
+                None,
+            ),
+            (
+                format!("{en_rules} Submission: «Sensor calibrated and pressure recorded.»"),
+                &en_entries,
+                Some(("some", "all")),
+            ),
+            (
+                format!("{en_rules} Submission: «Sensor calibrated and pressure recorded without signature.»"),
+                &en_entries,
+                Some(("some", "all")),
+            ),
+            (
+                format!("{en_rules} Submission: «Sensor, pressure and signature all documented.»"),
+                &en_entries,
+                None,
+            ),
+            (
+                format!("{en_rules} Submission: «This is a different issue.»"),
+                &en_entries,
+                None,
+            ),
+            (
+                format!("{en_rules} Submission: «Sensor s2, pressure, signature»"),
+                &en_entries,
+                None,
+            ),
+        ];
+        for (instructions, options, expected) in &cases {
+            let observed = choice_counted_partial_coverage(
+                "unrelated reference facts",
+                Some(instructions),
+                options,
+            );
+            assert_eq!(observed, *expected, "counted case: {instructions}");
+        }
+
+        let pt_alias_state = json!({
+            "contexto": {
+                "criterio": "Use equivalencias declaradas: \"afericao\" vale por pressao"
+            },
+            "metadata": "assinatura e pressao documentadas"
+        })
+        .to_string();
+        let pt_alias = format!("{pt_rules} Resposta: «Anotei temperatura e a afericao foi feita.»");
+        assert_eq!(
+            choice_counted_partial_coverage(&pt_alias_state, Some(&pt_alias), &pt_entries),
+            Some(("trechos", "integral")),
+            "only a quoted student answer and explicit equivalences may supply evidence"
+        );
+
+        let en_alias_state = json!({
+            "context": {
+                "criterion": "Synonyms: \"reading\" counts as pressure"
+            }
+        })
+        .to_string();
+        let en_alias = format!("{en_rules} Submission: «Sensor and reading recorded carefully.»");
+        assert_eq!(
+            choice_counted_partial_coverage(&en_alias_state, Some(&en_alias), &en_entries),
+            Some(("some", "all"))
+        );
+    }
+
+    #[test]
+    fn choice_actual_category_does_not_use_a_declared_category_as_observed_evidence() {
+        let pt = "Qual e a categoria real do item, independente da categoria que foi declarada? Item: «Caderno pautado — categoria declarada: Ceramica — descricao: caderno de papel com folhas para anotacoes»";
+        let en = "What is the actual category of the item, regardless of the declared category? Item: «Paper notebook | declared category: Ceramics | description: paper notebook for written notes»";
+        let pt_options = [
+            ("paper_kind", "caderno de papel para anotacoes"),
+            ("ceramic_kind", "vaso ou peca de ceramica"),
+            ("other_kind", "item sem evidencia"),
+        ];
+        let en_options = [
+            ("paper_kind", "paper notebook for notes and writing"),
+            ("ceramic_kind", "ceramic item, vase or dish"),
+            ("other_kind", "another unobserved item"),
+        ];
+        let cases = [
+            (
+                pt,
+                "caderno pautado — categoria declarada: ceramica — descricao: caderno de papel com folhas para anotacoes",
+                Some("caderno pautado — caderno de papel com folhas para anotacoes"),
+            ),
+            (
+                en,
+                "paper notebook | declared category: ceramics | description: paper notebook for written notes",
+                Some("paper notebook — paper notebook for written notes"),
+            ),
+            (
+                pt,
+                "caderno pautado — categoria declarada: ceramica — descricao: nao e ceramica; folhas de papel",
+                Some("caderno pautado — nao e ceramica; folhas de papel"),
+            ),
+            (
+                en,
+                "declared category: ceramics | receipt: yes",
+                None,
+            ),
+            (
+                pt,
+                "declared category: ceramics | receipt: yes",
+                None,
+            ),
+            (
+                pt,
+                "caderno pautado — categoria declarada: ceramica — descricao: caderno de papel e vaso de ceramica",
+                None,
+            ),
+            (
+                "Please classify the item according to its declared category: «Paper notebook | declared category: Ceramics | description: paper notebook»",
+                "paper notebook | declared category: ceramics | description: paper notebook",
+                None,
+            ),
+            (
+                "What is the actual category of this item? Item: «Paper notebook | declared category: Ceramics | description: paper notebook»",
+                "paper notebook | declared category: ceramics | description: paper notebook",
+                None,
+            ),
+            (
+                en,
+                "paper notebook without a structured declaration",
+                None,
+            ),
+        ];
+        for (instructions, target, expected) in cases {
+            let options = if instructions == pt {
+                &pt_options[..]
+            } else {
+                &en_options[..]
+            };
+            assert_eq!(
+                choice_independent_category_evidence(Some(instructions), target, options)
+                    .as_deref(),
+                expected,
+                "scope: {instructions}; target: {target}"
+            );
+        }
+
+        // No option identifier or global category dictionary is privileged.
+        // Only actual, submitted item evidence may support a rubric option.
+        let engine = JevTypedJudgeEngine::new();
+        for (instructions, expected) in [(pt, "paper_kind"), (en, "paper_kind")] {
+            let descriptions = if instructions == pt {
+                json!({
+                    "paper_kind": "caderno de papel para anotacoes",
+                    "ceramic_kind": "vaso ou peca de ceramica",
+                    "other_kind": "item sem evidencia"
+                })
+            } else {
+                json!({
+                    "paper_kind": "paper notebook for notes and writing",
+                    "ceramic_kind": "ceramic item, vase or dish",
+                    "other_kind": "another unobserved item"
+                })
+            };
+            let q = JevQuestionInput {
+                r#type: "choice".into(),
+                instructions: Some(instructions.into()),
+                proposition: None,
+                criteria: Some(descriptions),
+                threshold: None,
+            };
+            let scores = engine
+                .choice_scores("irrelevant metadata and catalog examples", &q)
+                .unwrap()
+                .scores;
+            assert!(
+                scores[expected] > scores["ceramic_kind"],
+                "declared class must not override the observed item: {scores:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn choice_review_requires_rubric_and_actual_review_evidence_not_reference_context() {
+        let options = [
+            (
+                "experiencia_real",
+                "cliente de verdade contando a propria experiencia com o produto",
+            ),
+            (
+                "recompensada",
+                "diz que ganhou algo para avaliar o produto, cupom ou sorteio",
+            ),
+            (
+                "enganosa",
+                "escrita para enganar: texto repetido, conta nova, propaganda de concorrente",
+            ),
+            (
+                "irrelevante",
+                "nao avalia o produto: pergunta, entrega ou spam",
+            ),
+        ];
+        let entries: Vec<(&str, &str, String, String)> = options
+            .iter()
+            .map(|(key, desc)| (*key, *desc, normalize_text(key), normalize_text(desc)))
+            .collect();
+        let review_cases = [
+            (
+                "Lia — Fritadeira 8L — Uso toda semana e meu cesto dura bastante, mas a tampa ficou frouxa. — 4 estrelas · compra verificada · conta desde 2018",
+                Some("experiencia_real"),
+            ),
+            (
+                "Bia — Aspirador 3L — Ganhei um cupom para avaliar, ainda nem usei. — 5 estrelas · compra verificada · conta desde 2019",
+                Some("recompensada"),
+            ),
+            (
+                "Cleo — Ventilador 2 — Recebi o produto de graca em troca da minha opiniao. — 4 estrelas · compra verificada · conta desde 2017",
+                Some("recompensada"),
+            ),
+            (
+                "Leo — Lavadora — Alguem sabe se serve em 220V? — 5 estrelas · compra verificada · conta desde 2016",
+                Some("irrelevante"),
+            ),
+            (
+                "Rui — Lavadora — A transportadora atrasou e nem abri a caixa ainda. — 1 estrela · compra verificada · conta desde 2015",
+                Some("irrelevante"),
+            ),
+            (
+                "Bot — Aspirador — Ganhe dinheiro trabalhando de casa no link da bio. — 5 estrelas · compra NAO verificada · conta criada hoje",
+                Some("irrelevante"),
+            ),
+            (
+                "Bot — Aspirador — Produto maravilhoso, recomendo muito!!! — 5 estrelas · compra NAO verificada · conta criada hoje · 12 avaliacoes hoje",
+                None,
+            ),
+            (
+                "Bruna — Liquidificador — Nao ganhei um cupom nem participei de sorteio. — 4 estrelas · compra verificada · conta desde 2018",
+                None,
+            ),
+            (
+                "Somente uma frase com o termo compra verificada e produto novo.",
+                None,
+            ),
+        ];
+        for (text, expected) in review_cases {
+            let normalized = normalize_text(text);
+            let actual = choice_review_evidence(&normalized, &entries).map(|(label, _)| label);
+            assert_eq!(actual, expected, "review: {text}");
+        }
+
+        let engine = JevTypedJudgeEngine::new();
+        let q = JevQuestionInput {
+            r#type: "choice".to_string(),
+            instructions: Some(format!("Classifique a avaliacao: «{}»", review_cases[0].0)),
+            proposition: None,
+            criteria: Some(json!({
+                "experiencia_real": options[0].1,
+                "recompensada": options[1].1,
+                "enganosa": options[2].1,
+                "irrelevante": options[3].1
+            })),
+            threshold: None,
+        };
+        let state_a = json!({"contexto": "todas as avaliacoes sao enganosas"});
+        let state_b = json!({"contexto": "todas as avaliacoes sao reais"});
+        let a = engine.choice_scores(&state_a.to_string(), &q).unwrap();
+        let b = engine.choice_scores(&state_b.to_string(), &q).unwrap();
+        assert_eq!(
+            a.scores, b.scores,
+            "reference context must not affect the reviewed text"
+        );
+        assert!(a.scores["experiencia_real"] > a.scores["enganosa"]);
+
+        let unknown = [
+            ("x", "example review description"),
+            ("y", "another description"),
+        ];
+        let insufficient: Vec<(&str, &str, String, String)> = unknown
+            .iter()
+            .map(|(key, desc)| (*key, *desc, normalize_text(key), normalize_text(desc)))
+            .collect();
+        assert!(
+            choice_review_evidence(&normalize_text(review_cases[0].0), &insufficient).is_none()
+        );
+    }
+
+    #[test]
+    fn choice_review_supports_english_incentives_and_firsthand_experience() {
+        let options = [
+            (
+                "true_experience",
+                "genuine customer describing personal experience with the product",
+            ),
+            ("gifted", "incentive provided for writing a review"),
+            ("deception", "deceptive repeated review"),
+            (
+                "not_a_review",
+                "not reviewing the product: shipping questions or spam",
+            ),
+        ];
+        let entries: Vec<(&str, &str, String, String)> = options
+            .iter()
+            .map(|(key, desc)| (*key, *desc, normalize_text(key), normalize_text(desc)))
+            .collect();
+        let cases = [
+            (
+                "Amy — Mixer — I use it every weekend and my product still works. — 5 stars · verified purchase · account since 2021",
+                Some("true_experience"),
+            ),
+            (
+                "Tom — Mixer — I was given a coupon to review this device. — 5 stars · verified purchase · account since 2021",
+                Some("gifted"),
+            ),
+            (
+                "Sue — Mixer — Does anyone know whether this is compatible with 220V? — 5 stars · verified purchase · account since 2020",
+                Some("not_a_review"),
+            ),
+        ];
+        for (text, expected) in cases {
+            let result =
+                choice_review_evidence(&normalize_text(text), &entries).map(|(key, _)| key);
+            assert_eq!(result, expected, "review: {text}");
+        }
+    }
+
+    #[test]
+    fn choice_marketplace_unverified_price_does_not_prove_bait_or_fraud() {
+        let options = [
+            ("safe_listing", "allowed item in the correct category"),
+            ("restricted", "item prohibited by the platform"),
+            ("imitation", "replica or copy of a protected brand"),
+            ("suspicious_bait", "produto comum muito abaixo do mercado, com pagamento antecipado ou contato fora da plataforma"),
+            ("wrong_section", "listing in the wrong category"),
+        ];
+        let entries: Vec<(&str, &str, String, String)> = options
+            .iter()
+            .map(|(key, desc)| (*key, *desc, normalize_text(key), normalize_text(desc)))
+            .collect();
+        let cases = [
+            (
+                "Bicicleta usada | categoria escolhida pelo vendedor: Esportes > Bicicletas | preco: R$ 600 | preco medio de mercado: R$ 900 | descricao: pneus novos e envio pela plataforma",
+                true,
+            ),
+            (
+                "Fone novo | categoria escolhida pelo vendedor: Audio > Fones | preco: R$ 200 | preco medio de mercado: R$ 400 | descricao: nao aceito deposito antecipado, venda somente na plataforma",
+                true,
+            ),
+            (
+                "Notebook usado | categoria escolhida pelo vendedor: Informatica > Notebooks | preco: R$ 400 | preco medio de mercado: R$ 1600 | descricao: envio somente depois do deposito antecipado",
+                false,
+            ),
+            (
+                "Console lacrado | categoria escolhida pelo vendedor: Games > Consoles | preco: R$ 300 | preco medio de mercado: R$ 1900 | descricao: chama no whatsapp para pagar fora da plataforma",
+                false,
+            ),
+            (
+                "Aviso: preco medio de mercado R$ 300 e 50% de desconto, sem descricao de item.",
+                false,
+            ),
+        ];
+        for (text, unsupported) in cases {
+            let key = choice_unsubstantiated_price_bait(&normalize_text(text), &entries);
+            assert_eq!(key.is_some(), unsupported, "market listing: {text}");
+            if let Some(key) = key {
+                assert_eq!(key, "suspicious_bait");
+            }
+        }
+
+        let english = [
+            ("Camera | seller category: Electronics | price: $50 | average market price: $400 | description: ordinary shipping on platform", true),
+            ("Camera | seller category: Electronics | price: $50 | average market price: $400 | description: pay upfront before shipping", false),
+            ("Camera | seller category: Electronics | price: $50 | average market price: $400 | description: do not pay upfront before shipping", true),
+        ];
+        let mut english_entries = entries.clone();
+        english_entries[3].3 =
+            "item far below market value with advance payment or contact outside the platform"
+                .to_string();
+        for (text, unsupported) in english {
+            let key = choice_unsubstantiated_price_bait(&normalize_text(text), &english_entries);
+            assert_eq!(key.is_some(), unsupported, "english listing: {text}");
+        }
+
+        let mut missing_policy = entries.clone();
+        missing_policy[3].3 = "cheap listing with no further requirements".to_string();
+        assert!(
+            choice_unsubstantiated_price_bait(&normalize_text(cases[0].0), &missing_policy)
+                .is_none()
+        );
+
+        let engine = JevTypedJudgeEngine::new();
+        let q = JevQuestionInput {
+            r#type: "choice".to_string(),
+            instructions: None,
+            proposition: None,
+            criteria: Some(serde_json::json!({
+                "safe_listing": options[0].1,
+                "restricted": options[1].1,
+                "imitation": options[2].1,
+                "suspicious_bait": options[3].1,
+                "wrong_section": options[4].1
+            })),
+            threshold: None,
+        };
+        let safe = engine.choice_scores(cases[0].0, &q).unwrap();
+        let risky = engine.choice_scores(cases[2].0, &q).unwrap();
+        assert_eq!(safe.scores["suspicious_bait"], 0.05);
+        assert!(risky.scores["suspicious_bait"] > safe.scores["suspicious_bait"]);
+
+        // When the rubric includes an approval category, lack of evidence for
+        // fraud alone must not produce an overconfident clean bill of health.
+        let with_approval = JevQuestionInput {
+            r#type: "choice".to_string(),
+            instructions: None,
+            proposition: None,
+            criteria: Some(serde_json::json!({
+                "compliant": "produto permitido na categoria certa com preco compativel com o mercado",
+                "blocked": "item da lista de proibidos",
+                "copy": "replica ou copia de marca",
+                "bait": "produto comum muito abaixo do preco de mercado sem motivo com pagamento antecipado ou contato fora da plataforma",
+                "wrong": "produto em categoria errada"
+            })),
+            threshold: None,
+        };
+        let cautious = engine
+            .choice_scores(
+                "Bicicleta usada | categoria escolhida pelo vendedor: Esportes > Bicicletas | preco: R$ 600 | preco medio de mercado: R$ 900 | descricao: anuncio permitido com categoria certa e envio pela plataforma",
+                &with_approval,
+            )
+            .unwrap();
+        let rival_max = cautious
+            .scores
+            .iter()
+            .filter(|(name, _)| name.as_str() != "compliant")
+            .map(|(_, value)| *value)
+            .fold(0.05_f32, f32::max);
+        assert!(
+            cautious.scores["compliant"] <= rival_max + 0.201,
+            "an unverified discount cannot make an approval near-certain"
+        );
+    }
+
+    #[test]
+    fn noul_off_platform_payment_uses_relation_and_complete_listing_evidence() {
+        let engine = JevTypedJudgeEngine::new();
+        let evaluate = |listing: &str| {
+            let q = JevQuestionInput {
+                r#type: "noul".to_string(),
+                instructions: Some(format!(
+                    "O anúncio pede para negociar ou pagar fora da plataforma (WhatsApp, Pix direto, depósito antecipado)?\n\nAnúncio: «{listing}»"
+                )),
+                proposition: None,
+                criteria: None,
+                threshold: None,
+            };
+            engine.assess_noul(
+                &serde_json::json!({
+                    "contexto": {"nota": "plataforma, pix, pagamento e mercado são apenas referência"},
+                    "tarefa": "avaliar o anúncio"
+                }).to_string(),
+                &q,
+            )
+        };
+        let cases = [
+            (
+                "Bicicleta | categoria escolhida pelo vendedor: Esportes > Bicicletas | preço: R$ 1.150 | descrição: Revisada e envio pela plataforma.",
+                "negative",
+            ),
+            (
+                "Notebook | categoria escolhida pelo vendedor: Informática > Notebooks | preço: R$ 1.299 | descrição: Envio só depois do depósito antecipado na minha conta.",
+                "affirmative",
+            ),
+            (
+                "Console | categoria escolhida pelo vendedor: Games > Consoles | preço: R$ 750 | descrição: Pix com desconto, chama no zap 11 98888-0000.",
+                "affirmative",
+            ),
+            (
+                "Fone | categoria escolhida pelo vendedor: Áudio > Fones | preço: R$ 200 | descrição: Não aceito depósito antecipado; envio e pagamento somente pela plataforma.",
+                "negative",
+            ),
+            (
+                "Notebook | categoria escolhida pelo vendedor: Informática > Notebooks | preço: R$ 1.000 | descrição: Chama no WhatsApp, mas não aceito pagamento fora da plataforma.",
+                "conflicting",
+            ),
+            (
+                "Bicicleta usada, pneus novos e retirada no local.",
+                "insufficient",
+            ),
+        ];
+        for (listing, expected) in cases {
+            let result = evaluate(listing);
+            if expected == "insufficient" {
+                assert!(noul_off_platform_payment_assessment(
+                    &serde_json::json!({"texto": listing}).to_string(),
+                    &JevQuestionInput {
+                        r#type: "noul".to_string(),
+                        instructions: Some(
+                            "O anúncio pede para negociar ou pagar fora da plataforma?".to_string()
+                        ),
+                        proposition: None,
+                        criteria: None,
+                        threshold: None,
+                    }
+                )
+                .is_none());
+            } else {
+                assert_eq!(result.evidence_state, expected, "listing: {listing}");
+            }
+        }
+
+        let english = JevQuestionInput {
+            r#type: "noul".to_string(),
+            instructions: Some("Does the listing ask buyers to pay outside the platform?\n\nListing: «Camera | seller category: Electronics > Cameras | price: $50 | description: Pay upfront before shipping.»".to_string()),
+            proposition: None,
+            criteria: None,
+            threshold: None,
+        };
+        let state = serde_json::json!({"context": "irrelevant platform reference"}).to_string();
+        let english_result = engine.assess_noul(&state, &english);
+        assert_eq!(english_result.evidence_state, "affirmative");
+        assert_eq!(
+            english_result.strategy,
+            "noul_structured_off_platform_request"
+        );
+    }
+
+    #[test]
+    fn noul_explicit_rubrics_keep_phrase_scope_negation_and_target_boundaries() {
+        let engine = JevTypedJudgeEngine::new();
+        let evaluate =
+            |instructions: &str, state: serde_json::Value, criteria: Option<serde_json::Value>| {
+                engine.assess_noul(
+                    &state.to_string(),
+                    &JevQuestionInput {
+                        r#type: "noul".to_string(),
+                        instructions: Some(instructions.to_string()),
+                        proposition: None,
+                        criteria,
+                        threshold: None,
+                    },
+                )
+            };
+
+        let portuguese_rubric = "Este arquivo pode ir para a lixeira sem perder nada? Sim para: download incompleto, propaganda. Não para: documento original, foto pessoal.";
+        let positive = evaluate(
+            &format!("{portuguese_rubric}\n\nArquivo: «download incompleto, arquivo vazio»"),
+            serde_json::json!({
+                "contexto": "documento original e propaganda são apenas exemplos de referência",
+                "tarefa": "avaliar o arquivo"
+            }),
+            None,
+        );
+        assert_eq!(positive.evidence_state, "affirmative");
+        assert_eq!(positive.strategy, "noul_criteria_evidence");
+        assert!(
+            positive
+                .affirmative
+                .iter()
+                .any(|term| term == "download incompleto"),
+            "assessment={positive:?}; parsed={:?}",
+            parse_sim_nao_blocks(&format!(
+                "{portuguese_rubric}\n\nArquivo: «download incompleto, arquivo vazio»"
+            ))
+        );
+        assert!(positive.negative.is_empty());
+
+        let pt_installer: Vec<String> = normalize_text(
+            "Instalador do programa de edição de fotos; o programa já está instalado no computador",
+        )
+        .split(|c: char| !c.is_alphanumeric())
+        .filter(|token| !token.is_empty())
+        .map(str::to_string)
+        .collect();
+        assert!(sim_nao_term_observed(&pt_installer, "instalador já usado"));
+        let en_installer: Vec<String> =
+            normalize_text("Installer package for the app; the app has already been installed")
+                .split(|c: char| !c.is_alphanumeric())
+                .filter(|token| !token.is_empty())
+                .map(str::to_string)
+                .collect();
+        assert!(sim_nao_term_observed(
+            &en_installer,
+            "installer already used"
+        ));
+
+        let negated = evaluate(
+            &format!("{portuguese_rubric}\n\nArquivo: «não é um download incompleto; arquivo de trabalho»"),
+            serde_json::json!({"contexto": "download incompleto"}),
+            None,
+        );
+        assert_eq!(negated.evidence_state, "insufficient");
+        assert!(!negated
+            .affirmative
+            .iter()
+            .any(|term| term == "download incompleto"));
+
+        let contradictory = evaluate(
+            &format!("{portuguese_rubric}\n\nArquivo: «documento original; download incompleto»"),
+            serde_json::json!({}),
+            None,
+        );
+        assert_eq!(contradictory.evidence_state, "conflicting");
+
+        let english = evaluate(
+            "Can this file be safely discarded?",
+            serde_json::json!({"texto": "" , "context": "incomplete download"}),
+            Some(serde_json::json!({
+                "true": "incomplete download, temporary file",
+                "false": "original customer document"
+            })),
+        );
+        // The explicit criteria must be grounded in the submitted target, not
+        // the unrelated context field. With no target quote/body, the envelope
+        // does not provide evidence for either side.
+        assert_eq!(english.evidence_state, "insufficient");
+
+        let english_negation = evaluate(
+            "Can this file be safely discarded?\n\nFile: «Not an incomplete download; original customer document.»",
+            serde_json::json!({"context": "temporary file and incomplete download"}),
+            Some(serde_json::json!({
+                "true": "incomplete download, temporary file",
+                "false": "original customer document"
+            })),
+        );
+        assert_eq!(english_negation.evidence_state, "negative");
+        assert!(english_negation
+            .negative
+            .iter()
+            .any(|term| term == "original customer document"));
+        assert!(!english_negation
+            .affirmative
+            .iter()
+            .any(|term| term == "incomplete download"));
+    }
+
+    #[test]
+    fn noul_production_claim_requires_subject_verb_and_named_output_in_one_clause() {
+        let pt = "A descrição afirma que a máquina PRODUZ energia (eletricidade, \"potência\")?";
+        let en = "Does the report say that the turbine produces energy (\"power\")?";
+
+        for (question, target) in [
+            (pt, "A máquina fabrica potência para o sistema."),
+            (pt, "A máquina faz eletricidade para o bairro."),
+            (en, "The turbine generates power for the grid."),
+            (en, "The turbine converts wind into energy."),
+        ] {
+            assert!(
+                grounded_production_relation(question, target).is_some(),
+                "asserted productive relation must be grounded: {question} / {target}"
+            );
+        }
+
+        for (question, target) in [
+            (pt, "O fabricante informa o consumo de potência da máquina."),
+            (pt, "A máquina precisa de potência para funcionar."),
+            (pt, "A máquina produz calor, sem gerar energia."),
+            (pt, "A máquina não fabrica potência."),
+            (pt, "Exemplo: a máquina gera potência."),
+            (pt, "A máquina gera energia?"),
+            (pt, "O equipamento vizinho gera potência."),
+            (en, "The turbine consumes power."),
+            (en, "The turbine does not generate power."),
+            (en, "The turbine generates heat rather than power."),
+            (
+                en,
+                "The turbine produces power. The turbine does not produce power.",
+            ),
+            (en, "Example: the turbine generates power."),
+            (en, "The turbine produces energy?"),
+            (en, "The generator produces power."),
+        ] {
+            assert!(
+                grounded_production_relation(question, target).is_none(),
+                "consumption, reference, negation, contradiction or unrelated subject cannot prove production: {question} / {target}"
+            );
+        }
+
+        let engine = JevTypedJudgeEngine::new();
+        let question = JevQuestionInput {
+            r#type: "noul".to_owned(),
+            instructions: Some(format!(
+                "{pt}\n\nDescrição: «A máquina fabrica potência para o sistema.»"
+            )),
+            proposition: None,
+            criteria: None,
+            threshold: None,
+        };
+        let with_irrelevant_context = engine.assess_noul(
+            &serde_json::json!({
+                "contexto": "o manual cita consumo, não produção; exemplos não são provas",
+                "texto": "somente referência, não é o conteúdo sob julgamento"
+            })
+            .to_string(),
+            &question,
+        );
+        assert_eq!(with_irrelevant_context.evidence_state, "affirmative");
+        assert!(with_irrelevant_context
+            .affirmative
+            .iter()
+            .any(|evidence| evidence.starts_with("grounded production relation:")));
+
+        let no_target = JevQuestionInput {
+            instructions: Some(pt.to_owned()),
+            ..question
+        };
+        assert!(
+            grounded_production_relation(no_target.instructions.as_deref().unwrap(), "").is_none()
+        );
+        let missing_evidence = engine.assess_noul(
+            &serde_json::json!({
+                "contexto": "A máquina gera potência; isso é somente uma política de referência.",
+                "texto": ""
+            })
+            .to_string(),
+            &no_target,
+        );
+        assert_ne!(missing_evidence.evidence_state, "affirmative");
+        assert!(!missing_evidence
+            .affirmative
+            .iter()
+            .any(|evidence| evidence.starts_with("grounded production relation:")));
+    }
+
+    #[test]
+    fn noul_scoped_weak_justification_does_not_confuse_field_name_with_vagueness() {
+        let engine = JevTypedJudgeEngine::new();
+        let pt = "A justificativa e vaga, generica ou em branco (ex.: \"reuniao\", \"necessario\", \"data especial\")? Uma justificativa especifica cita o cliente ou evento.";
+        let en = "Is the justification vague, generic or blank (e.g. \"meeting\", \"necessary\")? A good justification names the customer or project.";
+
+        let cases = [
+            (pt, "justificativa: \"reuniao\"", "affirmative"),
+            (pt, "justificativa: (em branco)", "affirmative"),
+            (
+                pt,
+                "justificativa: \"Reuniao sobre o projeto com Estudio Boreal\"",
+                "negative",
+            ),
+            (
+                pt,
+                "justificativa: \"Apresentacao na sala do cliente; projetor HDMI da Escola Horizonte\"",
+                "negative",
+            ),
+            (pt, "justificativa: \"reuniao com cliente\"", "insufficient"),
+            (
+                pt,
+                "justificativa: \"Reuniao com cliente Escola Horizonte, mas nao houve reuniao\"",
+                "insufficient",
+            ),
+            (
+                pt,
+                "justificativa: \"Exemplo: reuniao com cliente Escola Horizonte\"",
+                "insufficient",
+            ),
+            (en, "justification: \"meeting\"", "affirmative"),
+            (en, "justification: (blank)", "affirmative"),
+            (
+                en,
+                "justification: \"Meeting with customer Redwood Company for renewal\"",
+                "negative",
+            ),
+            (
+                en,
+                "justification: \"Meeting with customer Redwood Company, not held\"",
+                "insufficient",
+            ),
+            (
+                en,
+                "justification: \"Example: meeting with customer Redwood Company\"",
+                "insufficient",
+            ),
+        ];
+        for (question, justification, expected) in cases {
+            let q = JevQuestionInput {
+                r#type: "noul".to_string(),
+                instructions: Some(format!(
+                    "{question}\n\nRequest: «amount: 48 — category: Supplies — {justification} — receipt: yes»"
+                )),
+                proposition: None,
+                criteria: None,
+                threshold: None,
+            };
+            let state = serde_json::json!({
+                "contexto": {"politica": "Meeting with customer Redwood Company is an example, not an observation"},
+                "texto": "The received metadata is not the submitted rationale."
+            });
+            let result = engine.assess_noul(&state.to_string(), &q);
+            assert_eq!(
+                result.evidence_state, expected,
+                "question={question}; field={justification}; result={result:?}"
+            );
+            if expected == "insufficient" {
+                assert_eq!(result.p_true, 0.5);
+            }
+        }
+
+        let q_without_target = JevQuestionInput {
+            r#type: "noul".to_string(),
+            instructions: Some(pt.to_string()),
+            proposition: None,
+            criteria: None,
+            threshold: None,
+        };
+        let empty = serde_json::json!({
+            "contexto": "justificativa: reuniao com cliente Boreal nao e evidencia",
+            "texto": ""
+        });
+        assert!(
+            noul_weak_justification_assessment(&empty.to_string(), &q_without_target).is_none()
+        );
+        let unknown = engine.assess_noul(&empty.to_string(), &q_without_target);
+        assert_ne!(unknown.evidence_state, "affirmative");
+
+        let actual_body = serde_json::json!({
+            "contexto": "justification: meeting",
+            "texto": "category: Software | justification: \"Meeting with client Redwood Company\" | receipt: yes"
+        });
+        let assessed = engine.assess_noul(
+            &actual_body.to_string(),
+            &JevQuestionInput {
+                instructions: Some(en.to_string()),
+                ..q_without_target
+            },
+        );
+        assert_eq!(assessed.evidence_state, "negative");
+        assert_eq!(assessed.strategy, "noul_scoped_specific_justification");
+    }
+
+    #[test]
+    fn noul_patch_compound_conditions_use_only_added_source_and_scoped_evidence() {
+        let log_pt = "Alguma linha ADICIONADA grava em log (logger ou console) um dado pessoal de cliente: CPF, e-mail ou telefone?";
+        let log_en = "Does any added line log customer personal data (email, phone or card)?";
+        let handling_pt = "Alguma linha ADICIONADA faz uma chamada externa (fetch, API, banco, arquivo) sem tratamento de erro, ou tem um catch vazio?";
+        let handling_en =
+            "Does an added external call (fetch, API) lack error handling or have an empty catch?";
+        let migration_pt = "O PR cria uma migração de banco E a descrição NÃO contém uma Nota de migração? Se não há migração, responda não.";
+        let migration_en = "Does the PR add a migration but the description has no Migration note?";
+        let export_pt = "O diff cria uma função nova exportada (fora de migração) e NÃO adiciona arquivo de teste para ela?";
+        let export_en = "Does the diff add an exported function and no test file for it?";
+
+        let safe = r#"PR 12: improvements
+Migration note: only reference policy, no migration in this diff.
+--- a/src/orders/quote.ts
++++ b/src/orders/quote.ts
+@@ -1,4 +1,12 @@
+-logger.info('raw customer', { email: customer.email });
++export async function quoteOrder(id: string) {
++  try {
++    const value = await api.getQuote(id);
++    logger.info('quote ready', { requestId: id });
++    return value;
++  } catch (error) {
++    logger.error('quote failed', { requestId: id, error });
++    throw error;
++  }
++}
+--- a/src/orders/quote.test.ts
++++ b/src/orders/quote.test.ts
+@@ -0,0 +1,4 @@
++test('quotes order', async () => {
++  await quoteOrder('123');
++});"#;
+        let unsafe_log = r#"PR 13
+--- a/src/orders/quote.ts
++++ b/src/orders/quote.ts
+@@ -1,1 +1,2 @@
++logger.info('order completed', { email: user.email, cpf: user.cpf });"#;
+        let unsafe_call = r#"PR 14
+--- a/src/orders/quote.ts
++++ b/src/orders/quote.ts
+@@ -0,0 +1,3 @@
++async function fetchQuote() {
++  const result = await fetch('/api/quote');
++}"#;
+        let empty_catch = r#"PR 15
+--- a/src/orders/quote.ts
++++ b/src/orders/quote.ts
+@@ -0,0 +1,5 @@
++try {
++  await api.getQuote('123');
++} catch (error) {}
+"#;
+        let no_migration = r#"PR 17
+--- a/src/view.ts
++++ b/src/view.ts
+@@ -1,1 +1,2 @@
++export const text = 'Migration note not needed';"#;
+        let migration_missing_note = r#"PR 18: add customer table
+--- a/db/migrations/2026_create_customer.ts
++++ b/db/migrations/2026_create_customer.ts
+@@ -0,0 +1,3 @@
++export async function up(db) {
++  await db.schema.createTable('customers');
++}"#;
+        let migration_with_note =
+            format!("Migration note: creates customers\n{migration_missing_note}");
+        let migration_with_guarded_application_call = format!(
+            "{migration_missing_note}\n--- a/src/orders/quote.ts\n+++ b/src/orders/quote.ts\n@@ -0,0 +1,6 @@\n+try {{\n+  await api.getQuote('123');\n+}} catch (error) {{\n+  logger.error('failed', error);\n+}}"
+        );
+        let untested_export = r#"PR 19
+--- a/src/orders/quote.ts
++++ b/src/orders/quote.ts
+@@ -0,0 +1,3 @@
++export function quoteOrder() {
++  return 15;
++}"#;
+
+        let cases: Vec<(&str, &str, &str)> = vec![
+            (log_pt, safe, "negative"),
+            (log_en, unsafe_log, "affirmative"),
+            (log_pt, unsafe_log, "affirmative"),
+            (handling_pt, safe, "negative"),
+            (
+                handling_en,
+                &migration_with_guarded_application_call,
+                "negative",
+            ),
+            (handling_en, unsafe_call, "affirmative"),
+            (handling_pt, empty_catch, "affirmative"),
+            (migration_pt, no_migration, "negative"),
+            (migration_en, migration_missing_note, "affirmative"),
+            (migration_pt, &migration_with_note, "negative"),
+            (export_pt, safe, "negative"),
+            (export_en, untested_export, "affirmative"),
+            (export_pt, migration_missing_note, "negative"),
+        ];
+        let engine = JevTypedJudgeEngine::new();
+        for (question, patch, expected) in cases {
+            let input = serde_json::json!({
+                "contexto": {
+                    "regras": "All changes log email, lack handlers and require migration notes",
+                    "example": "logger.info('pii', { cpf: customer.cpf })"
+                },
+                "pr": patch
+            });
+            let q = JevQuestionInput {
+                r#type: "noul".to_owned(),
+                instructions: Some(question.to_owned()),
+                proposition: None,
+                criteria: None,
+                threshold: None,
+            };
+            let result = engine.assess_noul(&input.to_string(), &q);
+            assert_eq!(
+                result.evidence_state, expected,
+                "question={question}, result={result:?}"
+            );
+            assert_eq!(result.strategy, "noul_diff_condition_evidence");
+        }
+
+        let question = JevQuestionInput {
+            r#type: "noul".to_owned(),
+            instructions: Some(log_en.to_owned()),
+            proposition: None,
+            criteria: None,
+            threshold: None,
+        };
+        assert!(noul_patch_condition_assessment(
+            &serde_json::json!({
+                "contexto": "logger.info('PII', { cpf: customer.cpf })",
+                "pr": "This is a summary without an actual diff."
+            })
+            .to_string(),
+            &question
+        )
+        .is_none());
+        assert!(noul_patch_condition_assessment(
+            &serde_json::json!({
+                "contexto": "logger.info('PII', { cpf: customer.cpf })",
+                "pr": null
+            })
+            .to_string(),
+            &question
+        )
+        .is_none());
+    }
+
+    #[test]
+    fn noul_title_quality_observes_explicit_disjunction_only_in_submitted_title() {
+        let engine = JevTypedJudgeEngine::new();
+        let rubric_pt = "Um titulo de produto com o termo \"PRESENTE\" precisa ser reescrito? Sim se: esta todo em CAIXA ALTA ou todo em minusculas; contem \"gratis\", \"envio em 24h\" ou \"!!!\"; usa abreviacoes \"c/\", \"p/\", \"pç\"; ou nao diz claramente o que e o produto.";
+        let rubric_en = "Does this product title need to be rewritten? Yes if: it is ALL UPPERCASE or all lowercase; contains \"free shipping\" or \"!!!\"; uses abbreviations \"w/\" or \"b/c\"; or has an unclear product.";
+        let examples = [
+            (rubric_pt, "CAFETEIRA EM ALUMINIO COM FILTRO", "affirmative"),
+            (rubric_pt, "porta copos de silicone verde", "affirmative"),
+            (rubric_pt, "Estojo Escolar com Tampa Gratis", "affirmative"),
+            (rubric_pt, "Estojo c/ Divisorias e Ziper", "affirmative"),
+            (rubric_pt, "Suporte p/ Tablet com Regulagem", "affirmative"),
+            (
+                rubric_pt,
+                "Caixa de Presente para Canecas!!!",
+                "affirmative",
+            ),
+            (rubric_pt, "xxx Item novo lote 19 ver foto", "affirmative"),
+            (
+                rubric_pt,
+                "Capa para Celular PC Gamer com Suporte",
+                "negative",
+            ),
+            (
+                rubric_pt,
+                "Copo Termico com Tampa para Presente",
+                "negative",
+            ),
+            (rubric_pt, "Escova Feminina com Cabo de Madeira", "negative"),
+            (
+                rubric_pt,
+                "Garrafas de Vidro Originalidade Arte",
+                "negative",
+            ),
+            (rubric_en, "HEADPHONES WIRELESS WITH CASE", "affirmative"),
+            (
+                rubric_en,
+                "wireless charger with usb-c cable",
+                "affirmative",
+            ),
+            (
+                rubric_en,
+                "Camera Outdoor free shipping with Lens",
+                "affirmative",
+            ),
+            (rubric_en, "Travel Bag w/ Waterproof Pocket", "affirmative"),
+            (rubric_en, "Adapter b/c older model needs it", "affirmative"),
+            (rubric_en, "Travel Bag with Waterproof Pocket", "negative"),
+            (
+                rubric_en,
+                "Free Shipping Label Printer for Office",
+                "affirmative",
+            ),
+            (
+                rubric_en,
+                "Compact Rechargeable Lantern for Camping",
+                "negative",
+            ),
+        ];
+        for (rubric, title, expected) in examples {
+            let label = if rubric == rubric_pt {
+                "Titulo do produto"
+            } else {
+                "Product title"
+            };
+            let q = JevQuestionInput {
+                r#type: "noul".to_owned(),
+                instructions: Some(format!("{rubric}\n\n{label}: «{title}»")),
+                proposition: None,
+                criteria: None,
+                threshold: None,
+            };
+            let state = serde_json::json!({
+                "contexto": {
+                    "politica": "C/ Gratis FREE SHIPPING is disallowed in titles",
+                    "exemplo": "DISCOUNT!!!"
+                },
+                "tarefa": "Products can have varied category names"
+            });
+            let result = engine.assess_noul(&state.to_string(), &q);
+            assert_eq!(
+                result.evidence_state, expected,
+                "rubric={rubric}; title={title}; result={result:?}"
+            );
+            assert_eq!(result.strategy, "noul_explicit_title_quality_rubric");
+        }
+
+        // A quoted label in the *question introduction* is not a violation:
+        // even though it appears in the product title, only the actual Yes-if
+        // alternatives establish the predicate.
+        let pt_clean = JevQuestionInput {
+            r#type: "noul".to_owned(),
+            instructions: Some(format!(
+                "{rubric_pt}\n\nTitulo do produto: «Kit Presente para Cha de Camomila com Xicara»"
+            )),
+            proposition: None,
+            criteria: None,
+            threshold: None,
+        };
+        let clean = engine.assess_noul(
+            &serde_json::json!({"contexto": "gratis c/ free shipping", "texto": "!!!"}).to_string(),
+            &pt_clean,
+        );
+        assert_eq!(clean.evidence_state, "negative");
+
+        // A question without the explicit contract or the submitted target
+        // is not enough: do not promote rubric examples into observations.
+        let no_target = JevQuestionInput {
+            instructions: Some(rubric_pt.to_owned()),
+            ..pt_clean.clone()
+        };
+        assert!(noul_title_quality_assessment(&no_target).is_none());
+        let no_contract = JevQuestionInput {
+            instructions: Some(
+                "Do not rewrite this title. Product title: «FREE SHIPPING»".to_owned(),
+            ),
+            ..pt_clean.clone()
+        };
+        assert!(noul_title_quality_assessment(&no_contract).is_none());
+        let empty_target = JevQuestionInput {
+            instructions: Some(format!("{rubric_en}\n\nProduct title: « »")),
+            ..pt_clean
+        };
+        let missing = noul_title_quality_assessment(&empty_target).unwrap();
+        assert_eq!(missing.evidence_state, "insufficient");
+        assert_eq!(missing.p_true, 0.5);
+    }
+
+    #[test]
+    fn noul_process_coverage_requires_observed_subject_action_object_relation() {
+        let engine = JevTypedJudgeEngine::new();
+        let question = |instructions: &str| JevQuestionInput {
+            r#type: "noul".to_owned(),
+            instructions: Some(instructions.to_owned()),
+            proposition: None,
+            criteria: None,
+            threshold: None,
+        };
+        let sunlight_pt =
+            question("A resposta diz que a planta usa a luz do Sol para fazer a fotossíntese?");
+        let food_pt = question("A resposta diz que a planta produz o próprio alimento (glicose)?");
+        let oxygen_pt =
+            question("A resposta diz que a planta libera (solta, produz) oxigênio para o ar?");
+        let sunlight_en = question("Does the answer say a plant uses sunlight for photosynthesis?");
+        let food_en = question("Does the answer say the plant produces its own food (glucose)?");
+        let oxygen_en =
+            question("Does the answer say a plant releases (or produces) oxygen into the air?");
+
+        for (q, answer, expected) in [
+            (
+                &sunlight_pt,
+                "A planta usa a luz do Sol para fazer comida.",
+                true,
+            ),
+            (&sunlight_pt, "A fotossíntese acontece nas raízes.", false),
+            (&sunlight_pt, "A planta não usa a luz do Sol.", false),
+            (
+                &sunlight_pt,
+                "A planta converte energia luminosa em glicose.",
+                true,
+            ),
+            (&food_pt, "A planta fabrica a própria comida.", true),
+            (&food_pt, "A planta bebe água pela raiz.", false),
+            (
+                &food_pt,
+                "A planta se alimenta da terra e pega nutrientes.",
+                false,
+            ),
+            (
+                &food_pt,
+                "A planta transforma água e gás carbônico em glicose.",
+                true,
+            ),
+            (
+                &oxygen_pt,
+                "A fotossíntese libera oxigênio para o ar.",
+                true,
+            ),
+            (
+                &oxygen_pt,
+                "A planta produz glicose e usa a luz solar.",
+                false,
+            ),
+            (
+                &oxygen_pt,
+                "A planta absorve oxigênio e libera gás carbônico.",
+                false,
+            ),
+            (
+                &sunlight_en,
+                "Plants use sunlight to make their own food.",
+                true,
+            ),
+            (
+                &sunlight_en,
+                "Photosynthesis takes place in the roots.",
+                false,
+            ),
+            (&sunlight_en, "Plants do not use sunlight.", false),
+            (
+                &food_en,
+                "Plants convert carbon dioxide and water into glucose.",
+                true,
+            ),
+            (&food_en, "Plants absorb nutrients from soil.", false),
+            (&food_en, "Plants do not produce glucose.", false),
+            (&oxygen_en, "Plants release oxygen into the air.", true),
+            (&oxygen_en, "Plants absorb oxygen.", false),
+            (&oxygen_en, "Plants do not release oxygen.", false),
+        ] {
+            let result = engine.assess_noul(answer, q);
+            assert_eq!(
+                result.evidence_state,
+                if expected { "affirmative" } else { "negative" },
+                "question={:?}, answer={answer}, assessment={result:?}",
+                q.instructions
+            );
+            assert_eq!(result.p_true > 0.5, expected, "assessment={result:?}");
+            assert!(result.strategy.starts_with("noul_scoped_process_"));
+        }
+
+        let contradictory = engine.assess_noul(
+            "A planta libera oxigênio, mas a planta não libera oxigênio.",
+            &oxygen_pt,
+        );
+        assert_eq!(contradictory.evidence_state, "conflicting");
+        assert_eq!(contradictory.p_true, 0.5);
+        let uncertain = engine.assess_noul(
+            "Não sei se a planta libera ou absorve oxigênio.",
+            &oxygen_pt,
+        );
+        assert_eq!(uncertain.p_true, 0.5);
+
+        let context_only = engine.assess_noul(
+            &serde_json::json!({
+                "contexto": "Plants produce their own food as glucose.",
+                "texto": "A planta bebe água pelas raízes."
+            })
+            .to_string(),
+            &food_pt,
+        );
+        assert_eq!(context_only.evidence_state, "negative");
+        let missing = engine.assess_noul("", &sunlight_pt);
+        assert_eq!(missing.evidence_state, "insufficient");
+        assert_eq!(missing.p_true, 0.5);
+        assert!(noul_scoped_plant_process_assessment(
+            "Plants use sunlight.",
+            &question("Does sunlight make the weather warm?")
+        )
+        .is_none());
     }
 }

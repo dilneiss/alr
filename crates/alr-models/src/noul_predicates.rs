@@ -589,9 +589,43 @@ pub fn try_extract_predicate(
     if combined.is_empty() {
         return None;
     }
+    // A taxonomy breadcrumb (`Casa > Quarto`) or a quoted comparison in prose
+    // is not a numeric predicate. The old parser passed the entire right-hand
+    // tail to `parse_numeric_str`, which could find a later price in an ad and
+    // turn `Esportes > Bicicletas | preco: R$ 1.150` into a predicate on the
+    // nonexistent field `esportes`. Require the operand to start with a number
+    // (optionally preceded by a currency symbol), then parse only its local
+    // expression before the next structured-field delimiter.
+    let numeric_operand = |raw: &str| -> Option<(f64, Option<String>)> {
+        let rhs = raw.trim_start();
+        let mut parts = rhs.split_whitespace();
+        let first = parts.next()?;
+        let starts_number = |value: &str| {
+            value
+                .chars()
+                .next()
+                .is_some_and(|c| c.is_ascii_digit() || matches!(c, '+' | '-'))
+        };
+        let currency_prefix = matches!(first, "r$" | "$" | "£" | "€")
+            && parts.clone().next().is_some_and(starts_number);
+        if !starts_number(first) && !currency_prefix {
+            return None;
+        }
+        let local = rhs
+            .split(['|', '\n', ';'])
+            .next()?
+            .trim()
+            .trim_end_matches([')', ']', ',', ';']);
+        parse_numeric_str(local)
+    };
+
     // Check explicit bracketed or operator notation `[field > val]` or `field > value` when state uses structured fields.
+    // Search each occurrence: an earlier taxonomy arrow must not hide a later
+    // real numeric expression, but must never become one itself.
     for op in [">", "<", "==", "between"] {
-        if let Some((lhs_raw, rhs_raw)) = combined.split_once(op) {
+        for (position, _) in combined.match_indices(op) {
+            let lhs_raw = &combined[..position];
+            let rhs_raw = &combined[position + op.len()..];
             let field_tok = lhs_raw
                 .split_whitespace()
                 .last()
@@ -606,7 +640,7 @@ pub fn try_extract_predicate(
                 continue;
             }
             if op == ">" {
-                if let Some((num, unit)) = parse_numeric_str(rhs_raw) {
+                if let Some((num, unit)) = numeric_operand(rhs_raw) {
                     return Some(PredicateExpr::GreaterThan {
                         field: field_tok.to_string(),
                         value: num,
@@ -614,7 +648,7 @@ pub fn try_extract_predicate(
                     });
                 }
             } else if op == "<" {
-                if let Some((num, unit)) = parse_numeric_str(rhs_raw) {
+                if let Some((num, unit)) = numeric_operand(rhs_raw) {
                     return Some(PredicateExpr::LessThan {
                         field: field_tok.to_string(),
                         value: num,
@@ -1037,5 +1071,41 @@ mod tests {
             high.expected_score,
             low.expected_score
         );
+    }
+
+    #[test]
+    fn natural_predicate_extractor_ignores_taxonomy_arrows_and_later_prices() {
+        for instructions in [
+            "Anúncio: «Bicicleta | categoria: Esportes > Bicicletas | preço: R$ 1.150,00»",
+            "Anúncio: «Sofá | categoria: Casa > Sofás | preço: R$ 1.400,00»",
+            "Listing: «Headphones | category: Audio > Headphones | price: $199»",
+        ] {
+            assert!(
+                try_extract_predicate(None, Some(instructions), None).is_none(),
+                "taxonomy is not a numeric comparison: {instructions}"
+            );
+        }
+
+        let explicit = try_extract_predicate(None, Some("amount > 500"), None);
+        assert!(matches!(
+            explicit,
+            Some(PredicateExpr::GreaterThan { ref field, value, .. })
+                if field == "amount" && (value - 500.0).abs() < 1e-9
+        ));
+
+        let currency = try_extract_predicate(None, Some("total > R$ 1.250,50"), None);
+        assert!(matches!(
+            currency,
+            Some(PredicateExpr::GreaterThan { ref field, value, .. })
+                if field == "total" && (value - 1250.5).abs() < 1e-6
+        ));
+
+        let category_then_number =
+            try_extract_predicate(None, Some("Categoria: Casa > Quarto; amount > 500"), None);
+        assert!(matches!(
+            category_then_number,
+            Some(PredicateExpr::GreaterThan { ref field, value, .. })
+                if field == "amount" && (value - 500.0).abs() < 1e-9
+        ));
     }
 }
