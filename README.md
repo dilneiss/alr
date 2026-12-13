@@ -12,6 +12,12 @@
   <p><a href="#quick-start"><strong>Try it locally</strong></a> · <a href="#how-it-works">How it works</a> · <a href="#learning-lab">Learning Lab</a> · <a href="#integrations">Integrations</a> · <a href="docs/decisions/api-reference.md">API reference</a></p>
 </div>
 
+<p align="center">
+  <a href="docs/playground.md"><img src="static/alr-playground-tour.gif" width="100%" alt="ALR Playground tour showing support routing, lead scoring, decisions with citations and local training in Learning Lab" /></a>
+  <br />
+  <strong>24 seconds in the Playground</strong> · <a href="docs/playground.md">Run it locally</a> · <a href="static/alr-playground-tour.gif">View full size</a>
+</p>
+
 ## Quick start
 
 **“I was charged twice.”** Which team should handle the ticket? Did both charges settle? How urgent is it?
@@ -83,8 +89,6 @@ Explore [Pix fraud triage in Portuguese](examples/decisions/pt_br_pix_fraud_tria
 ## Learning Lab
 
 The CLI example evaluates one request. To teach ALR a recurring task, open the [Playground](docs/playground.md) and select **Learning Lab**.
-
-[![Learning Lab showing training examples, model compression and the knowledge inspector](static/learning-lab-v2.png)](docs/playground.md)
 
 Start with a baseline, add a reviewed example and train a candidate locally. Test it on cases it hasn’t seen, including inputs outside its training categories. Compare the results before promoting it for use by your application.
 

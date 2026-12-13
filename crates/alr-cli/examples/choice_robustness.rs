@@ -240,7 +240,9 @@ fn probes(engine: &JevTypedJudgeEngine) {
                 .count();
             label_changes += usize::from(
                 outputs
-                    .chunks_exact(3)
+                    .as_chunks::<3>()
+                    .0
+                    .iter()
                     .any(|row| row.iter().any(|x| *x != row[0])),
             );
             stable += usize::from(outputs.iter().all(|&a| a == outputs[0]));

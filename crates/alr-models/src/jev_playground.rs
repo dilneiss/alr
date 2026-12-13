@@ -2697,7 +2697,7 @@ fn parse_arrow_rules(
                         && instr_norm.contains("regiao")
                         && segment
                             .split(" ou ")
-                            .all(|city| city.trim().split_whitespace().count() <= 4);
+                            .all(|city| city.split_whitespace().count() <= 4);
                     let variants: Vec<&str> = if segment.contains("\" ou \"") || city_list {
                         segment.split(" ou ").collect()
                     } else {
@@ -6232,8 +6232,8 @@ fn choice_missing_concepts<'a>(
         words.as_slice(),
         ["nao", "sei"] | ["nao", "lembro"] | ["sem", "resposta"]
     );
-    if !declined {
-        if !["fotossintese", "luz", "glicose", "oxigenio"]
+    if !declined
+        && (!["fotossintese", "luz", "glicose", "oxigenio"]
             .iter()
             .all(|t| header.contains(t))
             || has(&[
@@ -6252,10 +6252,9 @@ fn choice_missing_concepts<'a>(
                 "carboidrato",
                 "amido",
             ])
-            || !has(&["raiz", "raizes", "solo", "terra", "morrem"])
-        {
-            return None;
-        }
+            || !has(&["raiz", "raizes", "solo", "terra", "morrem"]))
+    {
+        return None;
     }
     let mut zero = options
         .iter()
@@ -10348,7 +10347,7 @@ fn choice_context_invitation_policy<'a>(
         }
     }
 
-    candidates.sort_by(|a, b| b.0.cmp(&a.0));
+    candidates.sort_by_key(|candidate| std::cmp::Reverse(candidate.0));
     let best = candidates.first()?;
     if candidates.get(1).is_some_and(|next| next.0 == best.0) {
         return None;
