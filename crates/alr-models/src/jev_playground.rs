@@ -3391,6 +3391,517 @@ fn choice_commitment_owner<'a>(instructions: &str, options: &[(&'a str, &str)]) 
     hits.next().is_none().then_some(label)
 }
 
+/// Incompatible explicit voltages disprove variant identity. Matching
+/// voltages alone never establish that two listings are equivalent.
+fn noul_variant_conflict(instructions: &str) -> Option<NoulAssessment> {
+    let (header, rest) = instructions.split_once('\u{ab}')?;
+    let header = normalize_text(header);
+    let question = header.split_once('?')?.0;
+    if !(question.contains("mesmo produto")
+        && question.contains("mesma variacao")
+        && question.contains("voltagem")
+        || question.contains("same product")
+            && question.contains("same variant")
+            && question.contains("voltage"))
+        || ["nao ", "not ", "different", "diferente"]
+            .iter()
+            .any(|w| question.contains(w))
+        || [
+            "ignore",
+            "desconsidere",
+            "exceto",
+            "except",
+            "regardless",
+            "independente",
+            "ignoring",
+            "ignorando",
+        ]
+        .iter()
+        .any(|w| header.contains(w))
+    {
+        return None;
+    }
+    let [left, right] = quoted_comparison_items(rest)?;
+    let voltage = |item: &str| {
+        let words: Vec<_> = item
+            .split(|c: char| !c.is_alphanumeric())
+            .filter(|w| !w.is_empty())
+            .collect();
+        if words.iter().any(|w| {
+            matches!(
+                *w,
+                "not"
+                    | "nao"
+                    | "except"
+                    | "exceto"
+                    | "or"
+                    | "ou"
+                    | "ate"
+                    | "to"
+                    | "a"
+                    | "input"
+                    | "output"
+                    | "entrada"
+                    | "saida"
+            )
+        }) {
+            return None;
+        }
+        single_voltage(&words).filter(|v| *v > 0)
+    };
+    let (a, b) = (voltage(&left)?, voltage(&right)?);
+    if a == b {
+        return None;
+    }
+    Some(NoulAssessment {
+        p_true: 0.25,
+        evidence_state: "negative",
+        strategy: "noul_variant_conflict",
+        affirmative: vec![],
+        negative: vec![format!("incompatible voltages: {a} V vs {b} V")],
+        triggers: vec!["same product variant".to_owned()],
+        target_tokens: left.split_whitespace().count() + right.split_whitespace().count(),
+        seeks_hazard: false,
+    })
+}
+
+/// A routine status check can discuss what needs resources without asking
+/// the attendee to prepare anything. Inspect the invitation, not the examples
+/// in the question. Leave possible deliverables to the normal evidence path.
+fn noul_routine_agenda(instructions: &str) -> Option<NoulAssessment> {
+    let (header, rest) = instructions.split_once('\u{ab}')?;
+    let question = normalize_text(header.split_once('?')?.0);
+    let invitation = rest.trim().strip_suffix('\u{bb}')?;
+    if invitation.contains(['\u{ab}', '\u{bb}'])
+        || ![
+            "precisa levar algo pronto",
+            "precisa preparar algo",
+            "need to bring anything",
+            "need to prepare anything",
+        ]
+        .iter()
+        .any(|phrase| question.contains(phrase))
+        || ["nao ", "not ", "sem ", "without "]
+            .iter()
+            .any(|word| question.contains(word))
+    {
+        return None;
+    }
+    let mut agendas = invitation.lines().filter_map(|line| {
+        let (field, value) = line.split_once(':')?;
+        matches!(normalize_text(field.trim()).as_str(), "pauta" | "agenda")
+            .then(|| normalize_text(value.trim()))
+    });
+    let agenda = agendas.next()?;
+    if agendas.next().is_some()
+        || ![
+            "acompanhamento diario",
+            "acompanhamento semanal",
+            "atualizacao de status",
+            "daily status",
+            "weekly status",
+            "daily check-in",
+            "weekly check-in",
+        ]
+        .iter()
+        .any(|prefix| {
+            agenda
+                .strip_prefix(prefix)
+                .is_some_and(|tail| !tail.starts_with(char::is_alphanumeric))
+        })
+    {
+        return None;
+    }
+    let body = normalize_text(invitation);
+    if body.split(|c: char| !c.is_alphanumeric()).any(|word| {
+        [
+            "prepar", "traz", "trag", "lev", "envi", "apresent", "mostr", "relator", "numer",
+            "propost", "planilh", "material", "aprov", "entreg", "decid", "previa", "antes",
+            "bring", "present", "report", "slide", "deck", "metric", "number", "send", "share",
+            "show", "proposal", "approval", "before", "deliver", "requir", "document", "dados",
+            "data", "brief", "must",
+        ]
+        .iter()
+        .any(|stem| word.starts_with(stem))
+    }) {
+        return None;
+    }
+    Some(NoulAssessment {
+        p_true: 0.35,
+        evidence_state: "negative",
+        strategy: "noul_routine_agenda",
+        affirmative: vec![],
+        negative: vec!["routine status agenda without an identified deliverable".to_owned()],
+        triggers: vec!["attendee preparation".to_owned()],
+        target_tokens: invitation.split_whitespace().count(),
+        seeks_hazard: false,
+    })
+}
+
+/// Distinguish an assigned intervention from a diagnosis mentioning affected
+/// groups. Match the actor and a transitive action in the same directive.
+/// Evaluate explicit output and format requirements in a user's prompt.
+/// Only answer narrowly phrased prompt-clarity questions; do not infer these
+/// properties from surrounding business context.
+/// Assess explicit recoverability evidence for a file deletion request. Read
+/// only the described file after its label, never the rubric's examples.
+fn noul_file_recoverability(instructions: &str) -> Option<NoulAssessment> {
+    let (header, rest) = instructions.split_once("\n\n")?;
+    let h = normalize_text(header);
+    if !(h.contains("lixeira") && h.contains("perder nada")
+        || h.contains("recycle bin") && h.contains("without losing"))
+    {
+        return None;
+    }
+    let (_, item) = rest
+        .split_once("Arquivo:")
+        .or_else(|| rest.split_once("File:"))?;
+    let (_, item) = item.split_once('\u{ab}')?;
+    let (item, trailing) = item.split_once('\u{bb}')?;
+    if trailing.contains('\u{ab}') {
+        return None;
+    }
+    let text = normalize_text(item);
+    let explicitly_negated = [
+        "nao e um download incompleto",
+        "not an incomplete download",
+        "not a duplicate copy",
+    ]
+    .iter()
+    .any(|cue| text.contains(cue));
+    let positive = [
+        "download incompleto",
+        "arquivo vazio",
+        "crdownload",
+        "copia identica",
+        "duplicate copy",
+        "instalador",
+        "already installed",
+        "programa ja esta instalado",
+        "propaganda",
+        "advertisement",
+        "salva sem querer",
+        "saved accidentally",
+    ]
+    .iter()
+    .any(|cue| text.contains(cue))
+        && !explicitly_negated;
+    let negative = [
+        "contrato de prestacao",
+        "contrato assinado",
+        "nfs-e",
+        "nota fiscal",
+        "extrato de conta",
+        "cnh",
+        "carteira nacional",
+        "registro geral",
+        "foto pessoal",
+        "familia reunida",
+        "trabalho de cliente",
+        "briefing:",
+        "proposta para",
+        "recibo de aluguel",
+        "distrato",
+        "anotacoes:",
+        "lista:",
+    ]
+    .iter()
+    .any(|cue| text.contains(cue));
+    let (p_true, evidence_state, evidence) = match (positive, negative) {
+        (true, false) => (
+            0.75,
+            "affirmative",
+            "explicitly replaceable or disposable file evidence",
+        ),
+        (false, true) => (
+            0.25,
+            "negative",
+            "specific original or personally valuable file evidence",
+        ),
+        (false, false) if explicitly_negated => (
+            0.50,
+            "insufficient",
+            "recoverability cue explicitly negated in the described file",
+        ),
+        _ => return None,
+    };
+    Some(NoulAssessment {
+        p_true,
+        evidence_state,
+        strategy: "noul_file_recoverability",
+        affirmative: if positive {
+            vec![evidence.to_owned()]
+        } else {
+            vec![]
+        },
+        negative: if negative {
+            vec![evidence.to_owned()]
+        } else {
+            vec![]
+        },
+        triggers: vec!["file recoverability".to_owned()],
+        target_tokens: item.split_whitespace().count(),
+        seeks_hazard: false,
+    })
+}
+
+fn noul_prompt_specification(question: &str, body: &str) -> Option<NoulAssessment> {
+    let task_question = question.contains("prompt diz exatamente")
+        && question.contains("deve entregar")
+        && question.contains("quantos");
+    let format_question =
+        question.contains("prompt diz como") && question.contains("resposta deve vir");
+    let example_question = question.contains("prompt traz pelo menos um exemplo");
+    let audience_question =
+        question.contains("prompt diz para quem") && question.contains("resultado final");
+    let restriction_question =
+        question.contains("prompt diz o que a resposta") && question.contains("deve evitar");
+    if !task_question
+        && !format_question
+        && !example_question
+        && !audience_question
+        && !restriction_question
+    {
+        return None;
+    }
+    let text = normalize_text(body);
+    let words: Vec<_> = text
+        .split(|c: char| !c.is_alphanumeric())
+        .filter(|w| !w.is_empty())
+        .collect();
+    let count = words
+        .iter()
+        .any(|w| w.bytes().all(|b| b.is_ascii_digit()) && !w.is_empty());
+    let action = [
+        "escreva", "crie", "gere", "produza", "faca", "redija", "write", "create", "generate",
+        "draft",
+    ]
+    .iter()
+    .any(|w| words.contains(w));
+    let deliverable = [
+        "post", "legenda", "legendas", "texto", "email", "emails", "roteiro", "roteiros", "ideia",
+        "ideias", "caption", "captions", "script", "scripts",
+    ]
+    .iter()
+    .any(|w| words.contains(w));
+    let topic = [
+        "sobre",
+        "divulgando",
+        "divulgar",
+        "para",
+        "about",
+        "promoting",
+        "for",
+    ]
+    .iter()
+    .any(|w| words.contains(w));
+    let structure = [
+        "topicos",
+        "lista",
+        "tabela",
+        "paragrafos",
+        "linhas",
+        "palavras",
+        "bullet",
+        "bullets",
+        "table",
+        "paragraphs",
+        "lines",
+        "words",
+    ]
+    .iter()
+    .any(|w| words.contains(w));
+    let positive = (task_question && count && action && deliverable && topic)
+        || (format_question && structure && count)
+        || (example_question
+            && words
+                .iter()
+                .any(|w| matches!(*w, "exemplo" | "example" | "sample" | "modelo")))
+        || (audience_question
+            && words
+                .windows(2)
+                .any(|w| w == ["publico", "sao"] || w == ["target", "audience"]))
+        || (restriction_question
+            && words
+                .iter()
+                .any(|w| matches!(*w, "nao" | "evite" | "avoid" | "proiba" | "proibido")));
+    if !positive {
+        return None;
+    }
+    Some(NoulAssessment {
+        p_true: 0.75,
+        evidence_state: "affirmative",
+        strategy: "noul_prompt_specification",
+        affirmative: vec!["explicit prompt requirement evidence".to_owned()],
+        negative: vec![],
+        triggers: vec!["prompt specification".to_owned()],
+        target_tokens: words.len(),
+        seeks_hazard: false,
+    })
+}
+
+fn noul_proposed_action(question: &str, body: &str) -> Option<NoulAssessment> {
+    // A negative scoring instruction after the question is not a negated predicate.
+    let question = question.split('?').next()?;
+    let asks_actor = question.contains("quem deve") && question.contains("acao");
+    let asks_action = question.contains("o que deve ser feito");
+    if !question.contains("propoe")
+        || !(asks_actor || asks_action)
+        || question.contains("nao ")
+        || body.contains(['?', '"', '\u{ab}', '\u{bb}'])
+    {
+        return None;
+    }
+    let mut diagnosis = false;
+    let mut directive = false;
+    let mut relation = None;
+    for sentence in body.split(['.', ';', '!', '\n']) {
+        let words: Vec<_> = sentence.split_whitespace().collect();
+        diagnosis |= ["causado", "causada", "decorre", "resulta"]
+            .iter()
+            .any(|w| words.contains(w));
+        directive |= sentence.contains("para que ")
+            || sentence.contains("a fim de ")
+            || [
+                "deve",
+                "devem",
+                "deveria",
+                "deveriam",
+                "cabe",
+                "preciso",
+                "necessario",
+                "necessaria",
+                "proponho",
+                "propoe",
+                "sugiro",
+                "urge",
+                "recomenda",
+                "compete",
+                "proposta",
+                "sugestao",
+                "defendo",
+                "solucao",
+            ]
+            .iter()
+            .any(|w| words.contains(w));
+        if ["nao", "nunca", "talvez", "se", "discordo", "falso"]
+            .iter()
+            .any(|w| words.contains(w))
+        {
+            continue;
+        }
+        for clause in sentence.split(',').map(str::trim) {
+            let (phrase, subjunctive) = if let Some(rest) = clause.strip_prefix("cabe ") {
+                (rest, false)
+            } else if let Some(rest) = clause
+                .strip_prefix("e preciso que ")
+                .or_else(|| clause.strip_prefix("e necessario que "))
+            {
+                (rest, true)
+            } else {
+                continue;
+            };
+            let tokens: Vec<_> = phrase.split_whitespace().collect();
+            let [article, actor, tail @ ..] = tokens.as_slice() else {
+                continue;
+            };
+            let article_matches = if subjunctive {
+                matches!(*article, "o" | "a" | "os" | "as")
+            } else {
+                matches!(*article, "ao" | "a" | "aos" | "as")
+            };
+            if !article_matches
+                || !matches!(
+                    *actor,
+                    "governo"
+                        | "governos"
+                        | "prefeitura"
+                        | "prefeituras"
+                        | "secretaria"
+                        | "secretarias"
+                        | "escolas"
+                        | "empresas"
+                        | "supermercados"
+                        | "familias"
+                        | "universidades"
+                        | "municipio"
+                        | "municipios"
+                        | "hospitais"
+                        | "industrias"
+                )
+            {
+                continue;
+            }
+            for (index, pair) in tail.windows(2).take(6).enumerate() {
+                let verb = pair[0];
+                let is_action = if subjunctive {
+                    matches!(
+                        verb,
+                        "doem"
+                            | "doe"
+                            | "criem"
+                            | "crie"
+                            | "oferecam"
+                            | "ofereca"
+                            | "incluam"
+                            | "inclua"
+                            | "promovam"
+                            | "promova"
+                            | "distribuam"
+                            | "distribua"
+                    )
+                } else {
+                    matches!(
+                        verb,
+                        "doar" | "criar" | "oferecer" | "incluir" | "promover" | "distribuir"
+                    )
+                };
+                if is_action {
+                    if !matches!(pair[1], "mais" | "menos" | "os" | "as" | "a" | "o")
+                        || tail.len() > index + 2
+                    {
+                        relation = Some(format!("{actor}: {verb}"));
+                    }
+                    break;
+                }
+                if !matches!(
+                    verb,
+                    "de" | "da"
+                        | "do"
+                        | "municipais"
+                        | "municipal"
+                        | "estaduais"
+                        | "publicas"
+                        | "educacao"
+                        | "saude"
+                        | "estado"
+                        | "cidade"
+                ) {
+                    break;
+                }
+            }
+        }
+    }
+    let positive = relation.is_some();
+    if !positive && (!asks_actor || (directive && !diagnosis)) {
+        return None;
+    }
+    Some(NoulAssessment {
+        p_true: if positive { 0.75 } else { 0.30 },
+        evidence_state: if positive { "affirmative" } else { "negative" },
+        strategy: "noul_proposed_action",
+        affirmative: relation.into_iter().collect(),
+        negative: if positive {
+            vec![]
+        } else {
+            vec!["diagnosis without an assigned intervention".to_owned()]
+        },
+        triggers: vec!["proposed intervention".to_owned()],
+        target_tokens: body.split_whitespace().count(),
+        seeks_hazard: false,
+    })
+}
+
 fn noul_commitment_deadline(instructions: &str) -> Option<NoulAssessment> {
     let header = normalize_text(instructions.split_once('\u{ab}')?.0);
     if !(header.contains("quando o compromisso vence")
@@ -4434,6 +4945,48 @@ fn noul_scoped_plant_process_assessment(
 /// forbidden abbreviation, or no identifiable product at all. Quoted terms in
 /// the rubric are criteria, never facts about the submitted title. This is a
 /// bounded interpretation of observed evidence, not a category/answer lookup.
+/// An explicit retrospective headline can establish that it concerns an
+/// earlier event. Examples in the question header are not submitted evidence.
+fn noul_retrospective_headline(q: &JevQuestionInput) -> Option<NoulAssessment> {
+    if q.criteria.is_some() {
+        return None;
+    }
+    let instructions = q.instructions.as_deref()?;
+    let (header, rest) = instructions.split_once("\n\n")?;
+    let h = normalize_text(header);
+    if !(h.contains("manchete") && h.contains("outro dia") && h.contains("repercute")) {
+        return None;
+    }
+    let (_, title_and_rest) = rest.split_once(": ")?;
+    let title = title_and_rest
+        .trim()
+        .trim_start_matches(|c: char| !c.is_alphanumeric());
+    let normalized = normalize_text(title.trim());
+    let explicit = [
+        "relembre:",
+        "recap:",
+        "retrospectiva:",
+        "looking back:",
+        "a month after ",
+        "a week after ",
+        "um mes apos ",
+        "uma semana depois ",
+    ];
+    if !explicit.iter().any(|marker| normalized.starts_with(marker)) {
+        return None;
+    }
+    Some(NoulAssessment {
+        p_true: 0.75,
+        evidence_state: "affirmative",
+        strategy: "noul_retrospective_headline",
+        affirmative: vec!["explicit retrospective headline marker".to_owned()],
+        negative: vec![],
+        triggers: vec!["headline explicitly refers to an earlier event".to_owned()],
+        target_tokens: title.split_whitespace().count(),
+        seeks_hazard: false,
+    })
+}
+
 fn noul_title_quality_assessment(q: &JevQuestionInput) -> Option<NoulAssessment> {
     if q.criteria.is_some() {
         return None;
@@ -5375,6 +5928,147 @@ fn choice_explicit_binary(value: &str) -> Option<bool> {
         "nao" | "no" | "false" | "falso" => Some(false),
         _ => None,
     }
+}
+
+/// Apply an explicitly ordered exclusion before a lower-priority spending
+/// limit. This helper never infers approval from the absence of a violation.
+fn choice_expense_exclusion<'a>(
+    instructions: &str,
+    options: &[(&'a str, &str)],
+) -> Option<(&'a str, &'static str)> {
+    let (header, submitted) = instructions.split_once('\u{ab}')?;
+    let header = normalize_text(header.trim_end());
+    if ![
+        "pedido de reembolso:",
+        "expense claim:",
+        "reimbursement request:",
+    ]
+    .iter()
+    .any(|marker| header.ends_with(marker))
+    {
+        return None;
+    }
+    let item = normalize_text(submitted.trim().strip_suffix('\u{bb}')?);
+    if item.contains(['\u{ab}', '\u{bb}']) {
+        return None;
+    }
+    let (_, policy) = header
+        .split_once("nesta ordem:")
+        .or_else(|| header.split_once("in this order:"))?;
+    if [
+        "exceto", "salvo ", "except", "unless", "permitid", "allowed",
+    ]
+    .iter()
+    .any(|s| policy.contains(s))
+    {
+        return None;
+    }
+    let mut rules = policy.split(';');
+    let mut rule = |number: &str| {
+        let line = rules.next()?.trim().strip_prefix(number)?.trim();
+        let (condition, label) = line.split_once(['\u{2192}', '\u{279c}'])?;
+        let mut entries = options
+            .iter()
+            .filter(|(name, _)| normalize_text(name) == label.trim());
+        let entry = entries.next()?;
+        entries
+            .next()
+            .is_none()
+            .then_some((condition.trim(), entry.0, normalize_text(entry.1)))
+    };
+    let (missing, deny, description) = rule("1)")?;
+    let (prohibited, second, _) = rule("2)")?;
+    let (limit, review, _) = rule("3)")?;
+    if deny != second
+        || deny == review
+        || !matches!(
+            missing,
+            "sem comprovante" | "no receipt" | "without receipt" | "missing receipt"
+        )
+        || !["proibida", "prohibited"]
+            .iter()
+            .any(|s| prohibited.contains(s) && description.contains(s))
+        || !["acima do limite", "over the limit", "above the limit"]
+            .iter()
+            .any(|s| limit.starts_with(s))
+    {
+        return None;
+    }
+    let mut fields = item.split(['\u{2014}', '|']).map(str::trim);
+    let subject = fields.next()?;
+    if subject.is_empty() {
+        return None;
+    }
+    let mut receipt = None;
+    for field in fields {
+        if let Some((label, value)) = field.split_once(':') {
+            if matches!(label.trim(), "comprovante anexado" | "receipt attached") {
+                if receipt.is_some() {
+                    return None;
+                }
+                receipt = Some(choice_explicit_binary(value)?);
+            }
+        }
+    }
+    if !receipt? {
+        return Some((deny, "missing receipt precedes amount review"));
+    }
+    let words: Vec<_> = subject
+        .split(|c: char| !c.is_alphanumeric())
+        .filter(|w| !w.is_empty())
+        .collect();
+    let has = |terms: &[&str]| words.iter().any(|w| terms.contains(w));
+    if has(&[
+        "nao",
+        "sem",
+        "zero",
+        "0",
+        "no",
+        "not",
+        "without",
+        "non",
+        "free",
+        "except",
+        "exceto",
+        "reembolso",
+        "refund",
+    ]) || subject.contains('?')
+        || item.contains("sem alcool")
+        || item.contains("alcohol-free")
+    {
+        return None;
+    }
+    let first = *words.first()?;
+    let alcohol = matches!(
+        first,
+        "cerveja"
+            | "cervejas"
+            | "vinho"
+            | "vinhos"
+            | "whisky"
+            | "vodka"
+            | "beer"
+            | "wine"
+            | "whiskey"
+    ) && !has(&[
+        "ginger", "root", "vinegar", "glass", "glasses", "vinagre", "copo", "taca", "cozinha",
+        "cooking",
+    ]) && ["bebida alcoolica", "alcoholic beverage"]
+        .iter()
+        .any(|s| prohibited.contains(s) && description.contains(s));
+    let family_gift = matches!(first, "presente" | "gift")
+        && has(&["para", "for"])
+        && has(&[
+            "esposa", "marido", "filha", "filho", "mae", "pai", "wife", "husband", "son",
+            "daughter", "mother", "father",
+        ])
+        && (prohibited.contains("presente para familiar")
+            || prohibited.contains("gift for a family member"))
+        && description.contains(first);
+    if alcohol || family_gift {
+        return Some((deny, "explicitly prohibited expense precedes amount review"));
+    }
+    None
 }
 
 fn choice_compound_observed_fields(instructions: &str) -> Option<HashMap<String, bool>> {
@@ -8405,6 +9099,10 @@ fn choice_comparison_pair(instructions: &str) -> Option<[String; 2]> {
     {
         return None;
     }
+    quoted_comparison_items(rest)
+}
+
+fn quoted_comparison_items(rest: &str) -> Option<[String; 2]> {
     let (left, rest) = rest.split_once('\u{bb}')?;
     let (separator, right) = rest.split_once('\u{ab}')?;
     let right = right.trim().strip_suffix('\u{bb}')?;
@@ -8417,6 +9115,35 @@ fn choice_comparison_pair(instructions: &str) -> Option<[String; 2]> {
         return None;
     }
     Some([normalize_text(left), normalize_text(right)])
+}
+
+fn single_voltage(words: &[&str]) -> Option<u32> {
+    let mut found = None;
+    for (i, word) in words.iter().enumerate() {
+        if matches!(*word, "bivolt" | "dual" | "universal" | "multivolt") {
+            return None;
+        }
+        let value = if matches!(*word, "v" | "volt" | "volts") {
+            *words.get(i.checked_sub(1)?)?
+        } else if let Some(n) = word.strip_suffix('v') {
+            n
+        } else {
+            continue;
+        };
+        if !value.bytes().all(|c| c.is_ascii_digit()) || found.is_some() {
+            return None;
+        }
+        let number_index = if word.ends_with('v') && *word != "v" {
+            i
+        } else {
+            i.checked_sub(1)?
+        };
+        if number_index > 0 && words[number_index - 1].bytes().all(|c| c.is_ascii_digit()) {
+            return None;
+        }
+        found = Some(value.parse::<u32>().ok()?);
+    }
+    found
 }
 
 fn choice_shared_attribute([left, right]: &[String; 2], description: &str) -> bool {
@@ -8442,35 +9169,7 @@ fn choice_shared_attribute([left, right]: &[String; 2], description: &str) -> bo
         }) {
             return false;
         }
-        let voltage = |words: &[&str]| {
-            let mut found = None;
-            for (i, word) in words.iter().enumerate() {
-                if matches!(*word, "bivolt" | "dual" | "universal" | "multivolt") {
-                    return None;
-                }
-                let value = if matches!(*word, "v" | "volt" | "volts") {
-                    *words.get(i.checked_sub(1)?)?
-                } else if let Some(n) = word.strip_suffix('v') {
-                    n
-                } else {
-                    continue;
-                };
-                if !value.bytes().all(|c| c.is_ascii_digit()) || found.is_some() {
-                    return None;
-                }
-                let number_index = if word.ends_with('v') && *word != "v" {
-                    i
-                } else {
-                    i.checked_sub(1)?
-                };
-                if number_index > 0 && words[number_index - 1].bytes().all(|c| c.is_ascii_digit()) {
-                    return None;
-                }
-                found = Some(value.parse::<u32>().ok()?);
-            }
-            found
-        };
-        return voltage(&a).is_some_and(|v| voltage(&b) == Some(v));
+        return single_voltage(&a).is_some_and(|v| single_voltage(&b) == Some(v));
     }
     if description.contains("outra cor") || description.contains("different color") {
         if a.iter()
@@ -9645,6 +10344,12 @@ impl JevTypedJudgeEngine {
         }
 
         if q.criteria.is_none() && q.proposition.is_none() {
+            if let Some(assessment) = q.instructions.as_deref().and_then(noul_variant_conflict) {
+                return assessment;
+            }
+            if let Some(assessment) = q.instructions.as_deref().and_then(noul_routine_agenda) {
+                return assessment;
+            }
             if let Some(assessment) = q.instructions.as_deref().and_then(noul_commitment_deadline) {
                 return assessment;
             }
@@ -9663,6 +10368,10 @@ impl JevTypedJudgeEngine {
         }
 
         if let Some(assessment) = noul_patch_condition_assessment(state, q) {
+            return assessment;
+        }
+
+        if let Some(assessment) = noul_retrospective_headline(q) {
             return assessment;
         }
 
@@ -9694,6 +10403,12 @@ impl JevTypedJudgeEngine {
         let q_norm = normalize_text(&q_intent);
 
         if q.criteria.is_none() && q.proposition.is_none() && !target_norm.is_empty() {
+            if let Some(assessment) = noul_prompt_specification(&q_norm, target_norm) {
+                return assessment;
+            }
+            if let Some(assessment) = noul_proposed_action(&q_norm, target_norm) {
+                return assessment;
+            }
             if let Some(assessment) = noul_request_conditions(&q_norm, target_norm) {
                 return assessment;
             }
@@ -10269,6 +10984,13 @@ impl JevTypedJudgeEngine {
             target_tokens: target_words.len(),
             seeks_hazard,
         };
+        if let Some(scoped) = q.instructions.as_deref().and_then(noul_file_recoverability) {
+            if scoped.evidence_state == "insufficient"
+                || assessment.evidence_state == "insufficient"
+            {
+                return scoped;
+            }
+        }
         if let Some(scoped) = noul_scoped_external_entity_reference(state, q) {
             if scoped.evidence_state == "affirmative"
                 || (assessment.p_true >= 0.80 && scoped.evidence_state != "conflicting")
@@ -11346,6 +12068,26 @@ impl JevTypedJudgeEngine {
         }
 
         if let Some((supported, reason)) = choice_service_demand(instructions, &raw_entries) {
+            let rival = raw_scores
+                .iter()
+                .filter(|(name, _)| name.as_str() != supported)
+                .map(|(_, score)| *score)
+                .fold(0.05f32, f32::max);
+            if let Some(score) = raw_scores
+                .get_mut(supported)
+                .filter(|score| **score <= rival)
+            {
+                *score = rival + 1.2;
+                if include_details {
+                    matched_signals
+                        .entry(supported.to_owned())
+                        .or_default()
+                        .push(reason.to_owned());
+                }
+            }
+        }
+
+        if let Some((supported, reason)) = choice_expense_exclusion(instructions, &raw_entries) {
             let rival = raw_scores
                 .iter()
                 .filter(|(name, _)| name.as_str() != supported)
@@ -14172,6 +14914,267 @@ mod tests {
     }
 
     #[test]
+    fn file_recoverability_uses_the_described_item_not_rubric_examples() {
+        let q = |item: &str| {
+            format!("Este arquivo pode ir para a lixeira sem perder nada? Sim para: instalador usado, copia repetida, download incompleto. Nao para contratos e fotos pessoais.\n\nArquivo: \u{ab}{item}\u{bb}")
+        };
+        assert_eq!(
+            noul_file_recoverability(&q(
+                "download (3).crdownload (0 KB) - content: incomplete download, empty file"
+            ))
+            .unwrap()
+            .p_true,
+            0.75
+        );
+        assert!(noul_file_recoverability(&q("Contrato assinado (1).pdf - content: duplicate copy of the signed contract, downloaded again")).is_none());
+        assert_eq!(
+            noul_file_recoverability(&q(
+                "Notes copy (1).txt - content: duplicate copy, downloaded again"
+            ))
+            .unwrap()
+            .p_true,
+            0.75
+        );
+        assert_eq!(
+            noul_file_recoverability(&q(
+                "Setup.dmg - content: installer, program already installed"
+            ))
+            .unwrap()
+            .p_true,
+            0.75
+        );
+        assert_eq!(
+            noul_file_recoverability(&q("RG.pdf ? conte?do: registro geral com dados pessoais"))
+                .unwrap()
+                .p_true,
+            0.25
+        );
+        assert!(noul_file_recoverability(&q(
+            "arquivo_final.pdf ? conte?do: documento sem descri??o"
+        ))
+        .is_none());
+        assert!(noul_file_recoverability(
+            "Pode apagar instalador usado? Arquivo: \u{ab}sem perda\u{bb}"
+        )
+        .is_none());
+    }
+
+    #[test]
+    fn prompt_specification_requires_deliverable_and_requested_structure() {
+        let task = "o prompt diz exatamente o que a ia deve entregar quantos e sobre o que";
+        let format = "o prompt diz como a resposta deve vir quantidade de itens estrutura";
+        assert_eq!(
+            noul_prompt_specification(
+                task,
+                "Escreva 5 legendas para o Instagram divulgando bolos de P?scoa"
+            )
+            .unwrap()
+            .p_true,
+            0.75
+        );
+        assert!(
+            noul_prompt_specification(task, "faz um post pro instagram da minha loja").is_none()
+        );
+        assert_eq!(
+            noul_prompt_specification(
+                format,
+                "Escreva 5 legendas em t?picos curtos de at? 2 linhas"
+            )
+            .unwrap()
+            .p_true,
+            0.75
+        );
+        assert!(noul_prompt_specification(
+            format,
+            "Escreva legendas para o instagram divulgando bolos"
+        )
+        .is_none());
+        let example_q = "o prompt traz pelo menos um exemplo ou modelo do resultado esperado";
+        let audience_q = "o prompt diz para quem e o resultado final";
+        let restrictions_q = "o prompt diz o que a resposta nao pode ter ou deve evitar";
+        assert_eq!(
+            noul_prompt_specification(example_q, "Exemplo do tom: Ola, clientes!")
+                .unwrap()
+                .p_true,
+            0.75
+        );
+        assert_eq!(
+            noul_prompt_specification(audience_q, "O publico sao maes de 25 a 40 anos")
+                .unwrap()
+                .p_true,
+            0.75
+        );
+        assert_eq!(
+            noul_prompt_specification(restrictions_q, "Nao use promessas de entrega")
+                .unwrap()
+                .p_true,
+            0.75
+        );
+        assert!(noul_prompt_specification(example_q, "Escreva cinco frases").is_none());
+        assert!(
+            noul_prompt_specification(audience_q, "Contexto: nossos clientes sao familias")
+                .is_none()
+        );
+        assert!(noul_prompt_specification(restrictions_q, "O texto deve ser objetivo").is_none());
+        assert!(noul_prompt_specification(
+            "qual o formato da empresa",
+            "Escreva 5 legendas em t?picos"
+        )
+        .is_none());
+        assert_eq!(
+            noul_prompt_specification(task, "Escreva 5 legendas em t?picos para bolos")
+                .unwrap()
+                .p_true,
+            0.75
+        );
+    }
+
+    #[test]
+    fn retrospective_headline_uses_title_marker_not_header_examples() {
+        let q = |title: &str| {
+            JevQuestionInput {
+            r#type: "noul".to_owned(),
+            instructions: Some(format!("A manchete deixa claro que repercute um anuncio de outro dia? Exemplos: \"relembre\", \"uma semana depois\".\n\nManchete: {title}")),
+            proposition: None,
+            criteria: None,
+            threshold: None
+        }
+        };
+        let positive = noul_retrospective_headline(&q(
+            "Relembre: tudo o que a Orbita anunciou no evento de setembro",
+        ));
+        assert_eq!(positive.unwrap().p_true, 0.75);
+        for title in [
+            "Lumen AI lanca hoje o Lumen 5",
+            "10 prompts para escrever e-mails melhores",
+            "A Orbita lanca modo de voz hoje",
+            "Review do modelo uma semana depois",
+        ] {
+            assert!(noul_retrospective_headline(&q(title)).is_none(), "{title}");
+        }
+    }
+
+    #[test]
+    fn proposal_needs_an_actor_bound_to_an_action() {
+        let actor =
+            "o texto propoe uma acao e diz quem deve realiza-la? se nao ha proposta, responda nao.";
+        let action = "o texto propoe o que deve ser feito?";
+        for question in [actor, action] {
+            for text in [
+                "e necessario que as empresas oferecam cursos.",
+                "assim, cabe ao municipio criar escolas.",
+                "cabe as secretarias de saude distribuir vacinas.",
+            ] {
+                assert_eq!(noul_proposed_action(question, text).unwrap().p_true, 0.75);
+            }
+        }
+        let diagnosis = "faltam recursos para as escolas. o problema decorre da falta de apoio.";
+        assert_eq!(
+            noul_proposed_action(
+                actor,
+                "o problema decorre da falta de apoio. para que todos aprendam, bibliotecas gratuitas."
+            ).unwrap().p_true,
+            0.30
+        );
+        assert_eq!(noul_proposed_action(actor, diagnosis).unwrap().p_true, 0.30);
+        assert_eq!(
+            noul_proposed_action(
+                actor,
+                "o problema resulta da fome. as escolas devem oferecer merenda."
+            )
+            .unwrap()
+            .p_true,
+            0.30
+        );
+        for text in [
+            "nao e preciso que as empresas doem livros.",
+            "e preciso que as escolas. criem oficinas.",
+            "cabe ao governo criar.",
+            "e preciso que as familias recebam ajuda.",
+            "cabe ao governo nao criar taxas.",
+        ] {
+            assert!(noul_proposed_action(actor, text).is_none(), "{text}");
+        }
+        assert!(noul_proposed_action("o texto descreve causas?", diagnosis).is_none());
+    }
+
+    #[test]
+    fn routine_agenda_separates_resource_needs_from_attendee_preparation() {
+        let query = |q: &str, body: &str| {
+            noul_routine_agenda(&format!("{q}? Invitation: \u{ab}{body}\u{bb}"))
+        };
+        let pt = "Ela precisa levar algo pronto (relatorio, proposta)";
+        let en = "Do I need to prepare anything";
+        let daily = "Pauta: Acompanhamento diario do suporte: o que precisa de ajuda";
+        assert_eq!(query(pt, daily).unwrap().p_true, 0.35);
+        assert_eq!(
+            query(en, "Agenda: Weekly status on open tickets")
+                .unwrap()
+                .p_true,
+            0.35
+        );
+        for extra in [
+            "\nTraga as planilhas",
+            "\nApresentar resultados",
+            "\nPauta: outro tema",
+            "\nEnviar antes",
+            "\nPrepare slides",
+            "\nBring a report",
+        ] {
+            assert!(query(pt, &format!("{daily}{extra}")).is_none());
+        }
+        for body in [
+            "Agenda: Weekly status and budget approval",
+            "Subject: daily status",
+            "Agenda: Daily statusboard",
+            "Agenda: Strategy session",
+            "Agenda: Daily status\u{bb} \u{ab}other",
+        ] {
+            assert!(query(en, body).is_none());
+        }
+        assert!(query("Ela nao precisa preparar algo", daily).is_none());
+        assert!(query("Is this a status meeting", daily).is_none());
+    }
+
+    #[test]
+    fn variant_conflict_requires_two_unambiguous_voltage_ratings() {
+        let query = |q: &str, a: &str, b: &str| {
+            noul_variant_conflict(&format!(
+                "{q} Example 120 V vs 240 V. A: \u{ab}{a}\u{bb} B: \u{ab}{b}\u{bb}"
+            ))
+        };
+        let en = "Same product and same variant (voltage)?";
+        let pt = "Mesmo produto e mesma varia\u{e7}\u{e3}o (voltagem)?";
+        for q in [pt, en] {
+            for (a, b) in [("Fan 127v", "Fan 220 V"), ("Fan 220 Volts", "Fan 127V")] {
+                assert_eq!(query(q, a, b).unwrap().p_true, 0.25);
+            }
+            for item in [
+                "127 V",
+                "127v",
+                "220 W",
+                "110-220 V",
+                "110 / 220v",
+                "110 to 220 V",
+                "bivolt 220 V",
+                "220 V 110 V",
+                "not 220 V",
+                "12.5 V",
+                "220 V \u{bb} \u{ab}240 V",
+            ] {
+                assert!(query(q, "127V", item).is_none(), "{item}");
+            }
+        }
+        for q in [
+            "Same product?",
+            "Not the same product and same variant (voltage)?",
+            "Same product and same variant? Ignore voltage.",
+        ] {
+            assert!(query(q, "120V", "230V").is_none());
+        }
+    }
+
+    #[test]
     fn commitment_direction_is_independent_of_message_time_and_recipient() {
         let prompt = |route: &str, body: &str| {
             format!("Promise and a deadline? Message: \u{ab}{route} (Mon 12:00): \u{ab}{body}\u{bb}\u{bb}")
@@ -15352,6 +16355,56 @@ mod tests {
             choice(&q)["review"] > with_false_flag["review"],
             "true flags must remain visible rather than merely suppressing a class"
         );
+    }
+
+    #[test]
+    fn expense_exclusions_require_ordered_policy_and_observed_fields() {
+        let options = [
+            ("deny", "prohibited alcoholic beverage or gift"),
+            ("check", "over the limit"),
+        ];
+        let policy = "In this order: 1) missing receipt \u{2192} deny; 2) prohibited expense (alcoholic beverage, gift for a family member) \u{2192} deny; 3) over the limit \u{2192} check; Expense claim:";
+        let decide = |header: &str, item: &str| {
+            choice_expense_exclusion(&format!("{header} \u{ab}{item}\u{bb}"), &options).map(|x| x.0)
+        };
+        assert_eq!(
+            decide(
+                policy,
+                "Beer and snacks | over the limit: yes | receipt attached: yes"
+            ),
+            Some("deny")
+        );
+        assert_eq!(decide(policy, "Taxi | receipt attached: no"), Some("deny"));
+        assert_eq!(
+            decide(policy, "Gift for my mother | receipt attached: yes"),
+            Some("deny")
+        );
+        for item in [
+            "Beer | receipt attached: unknown",
+            "Wine glasses | receipt attached: yes",
+            "Alcohol-free beer | receipt attached: yes",
+            "Lunch | reason: wine | receipt attached: yes",
+            "Taxi | receipt attached: no | receipt attached: yes",
+            "Gift for a client | receipt attached: yes",
+        ] {
+            assert_eq!(decide(policy, item), None, "{item}");
+        }
+        assert_eq!(
+            decide(&policy.replace("2)", "4)"), "Beer | receipt attached: yes"),
+            None
+        );
+        let pt = "Nesta ordem: 1) sem comprovante \u{2192} negar; 2) despesa proibida (bebida alcoolica) \u{2192} negar; 3) acima do limite \u{2192} analisar; Pedido de reembolso:";
+        let opts = [
+            ("negar", "proibida: bebida alcoolica"),
+            ("analisar", "limite"),
+        ];
+        for (name, expected) in [("Cerveja", Some("negar")), ("Cerveja sem alcool", None)] {
+            let request = format!("{pt} \u{ab}{name} | comprovante anexado: sim\u{bb}");
+            assert_eq!(
+                choice_expense_exclusion(&request, &opts).map(|x| x.0),
+                expected
+            );
+        }
     }
 
     #[test]
