@@ -533,10 +533,12 @@ pub fn apply_calibration(
         let Some(calibrator) = calibrators.get(&record.primitive) else {
             continue;
         };
-        let calibrated = match record.primitive.as_str() {
-            // A distribution must stay a distribution: renormalize the whole
-            // vector and read the probability of the label actually chosen.
-            "choice" => {
+        // Binary calibrators are fitted on (confidence, correct), even for
+        // choice. Only multiclass temperature needs all class probabilities.
+        let calibrated = match calibrator {
+            alr_models::calibration::Calibrator::MulticlassTemperature { .. }
+                if record.primitive == "choice" =>
+            {
                 let label = record.predicted.as_str().unwrap_or_default();
                 calibrator
                     .apply_distribution(&record.probabilities)
@@ -994,6 +996,41 @@ mod tests {
         assert_eq!(records.len(), 1);
         assert!(records[0].strategy.is_some());
         assert!(records[0].evidence_state.is_some());
+    }
+
+    #[test]
+    fn choice_calibration_respects_the_fitted_target() {
+        use alr_models::calibration::Calibrator;
+        let mut record = EvalRecord {
+            app: "synthetic".into(),
+            category: "test".into(),
+            question: "choice".into(),
+            primitive: "choice".into(),
+            expected: json!("a"),
+            predicted: json!("a"),
+            correct: true,
+            abstained: false,
+            confidence: 0.8,
+            calibrated_confidence: None,
+            probabilities: BTreeMap::from([("a".into(), 0.64), ("b".into(), 0.36)]),
+            error_kind: None,
+            strategy: None,
+            evidence_state: None,
+            latency_micros: 0,
+        };
+        for (method, expected) in [
+            (Calibrator::Identity, 0.8),
+            (Calibrator::Temperature { t: 2.0 }, 2.0 / 3.0),
+            (Calibrator::MulticlassTemperature { t: 2.0 }, 4.0 / 7.0),
+        ] {
+            apply_calibration(
+                std::slice::from_mut(&mut record),
+                &BTreeMap::from([("choice".into(), method)]),
+            );
+            assert!((record.calibrated_confidence.unwrap() - expected).abs() < 1e-10);
+            assert_eq!(record.confidence, 0.8);
+            assert_eq!(record.predicted, json!("a"));
+        }
     }
 
     #[test]
