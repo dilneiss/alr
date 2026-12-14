@@ -11,10 +11,9 @@ called when:
 - the local engine fails;
 - the local answer is not usable.
 
-The canonical `/v1/systemone` endpoint **was not changed** and remains 100%
-local. The adapter is used by the existing ALR teacher path
-(`ALR_TEACHER_URL` → `/api/v1/decisions`, `/api/decision` and
-`/v1/chat/completions`).
+The Playground uses the local ALR engine on `/v1/systemone`, `/api/v1/decisions`,
+`/api/decision` and `/v1/chat/completions`. It does not forward requests to this adapter.
+Only start the adapter for clients that explicitly call its separate endpoint.
 
 ## Files and variables
 
@@ -26,7 +25,6 @@ local. The adapter is used by the existing ALR teacher path
   - `ALR_TEACHER_ADAPTER_TOKEN` — inline token (takes precedence).
   - `ALR_TEACHER_THRESHOLD` — local threshold (default `0.70`).
   - `LLM_BASE_URL`, `LLM_API_KEY`, `LLM_MODEL` — fallback teacher.
-  - `ALR_TEACHER_URL`, `ALR_TEACHER_KEY` — how ALR finds the adapter.
 
 Never commit `.env` or the token. Both are already outside Git (`.env` and `data/`
 are ignored, except the Kit catalog).

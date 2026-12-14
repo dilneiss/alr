@@ -186,7 +186,9 @@ impl PlaygroundRealEngines {
             tool_offloader: Arc::new(ToolResultOffloader::default()),
             context_compactor: Arc::new(ContextCompactor::default()),
             background_task_manager: Arc::new(BackgroundTaskManager::default()),
-            lead_engine: Arc::new(tokio::sync::RwLock::new(LeadIntakeEngine::new("5511999998888"))),
+            lead_engine: Arc::new(tokio::sync::RwLock::new(LeadIntakeEngine::new(
+                "5511999998888",
+            ))),
             current_lead: Arc::new(tokio::sync::RwLock::new(LeadProfile::new(
                 "lead_prev_01".to_string(),
                 "Maria Aparecida (Lead Previdenciário)",
@@ -757,15 +759,16 @@ impl PlaygroundRealEngines {
         let t0 = Instant::now();
         let coords = MouseCoordinates { x, y };
 
-        if live {
-            match action {
-                "move" => self.mouse_controller.move_to(coords)?,
-                "click" => self.mouse_controller.click(coords)?,
-                "right_click" => self.mouse_controller.right_click(coords)?,
-                "double_click" => self.mouse_controller.double_click(coords)?,
-                "scroll" => self.mouse_controller.scroll(-120)?,
-                _ => bail!("Ação de mouse desconhecida: {}", action),
-            }
+        if live || GlobalEmergencyStop::is_active() {
+            bail!("Playground mouse requires dry-run and an inactive emergency stop");
+        }
+        match action {
+            "move" => self.mouse_controller.move_to(coords)?,
+            "click" => self.mouse_controller.click(coords)?,
+            "right_click" => self.mouse_controller.right_click(coords)?,
+            "double_click" => self.mouse_controller.double_click(coords)?,
+            "scroll" => self.mouse_controller.scroll(-120)?,
+            _ => bail!("Ação de mouse desconhecida: {}", action),
         }
 
         let latency_us = t0.elapsed().as_micros();
@@ -775,7 +778,7 @@ impl PlaygroundRealEngines {
             "action": action,
             "coordinates": { "x": x, "y": y },
             "live_execution": live,
-            "safe_input_shield": "SafeInputController Ativo • 20 Hz Rate Limit",
+            "safe_input_shield": "ALR dry-run",
             "latency_micros": latency_us
         }))
     }

@@ -10,9 +10,8 @@ export const KIT_DIR = path.join(RAIZ, '.kit');
 export const SEGREDOS = path.join(RAIZ, 'segredos');
 export const VERSAO = JSON.parse(fs.readFileSync(path.join(RAIZ, 'kit', 'versao.json'), 'utf8')).versao;
 
-// Quem não tem VPS da Hostinger compra por aqui (link de parceiro) e usa o cupom
-export const LINK_VPS = 'https://www.hostg.xyz/SHK4Y';
-export const CUPOM = 'MAESTROS10';
+// Quem não tem VPS da Hostinger compra por aqui
+export const LINK_VPS = 'https://www.hostinger.com/vps-hosting';
 
 export class ErroKit extends Error {
   constructor(codigo, mensagem, saida = 1) { super(mensagem); this.codigo = codigo; this.saida = saida; }

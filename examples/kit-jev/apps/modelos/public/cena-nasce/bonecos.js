@@ -1,5 +1,5 @@
 // Como cada personagem e objeto do catálogo aparece em cena. As imagens são os emoji 3D da Microsoft (Fluent Emoji,
-// licença MIT, em assets/); quem no emoji é só cabeça ou busto ganha aqui um corpo desenhado em SVG, no mesmo estilo,
+// em assets/); quem no emoji é só cabeça ou busto ganha aqui um corpo desenhado em SVG, no mesmo estilo,
 // com braços e pernas separados (classes braco-e/braco-d/perna-e/perna-d) para o CSS mexer conforme a ação.
 // Para adaptar: um personagem novo precisa só de uma linha em CAIXA (a parte desenhada do PNG de 256 px).
 // Os personagens das 100 histórias entram por CORPO_POR_ID (historias-catalogo.mjs): arquétipo → corpo.

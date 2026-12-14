@@ -300,7 +300,7 @@ enum Commands {
         #[arg(long, default_value_t = 3700)]
         port: u16,
     },
-    /// Interactive TypeSafe JEV-1.13 Playground web server, identical to OpenRouter
+    /// Local ALR Playground with typed decisions and interactive demos
     #[command(name = "playground")]
     Playground {
         #[arg(long, default_value_t = 3000)]
@@ -5007,15 +5007,6 @@ async fn run_doctor() -> Result<()> {
         } else {
             "offline; o modo minimal continua funcionando"
         }
-    );
-
-    let teacher = std::env::var("ALR_TEACHER_URL").ok();
-    println!(
-        "  [{}] Professor remoto: {}",
-        if teacher.is_some() { "ok" } else { "opcional" },
-        teacher
-            .as_deref()
-            .unwrap_or("não configurado (LLM não é obrigatória)")
     );
 
     let catalogo = std::path::Path::new("data/kit_jev_100.json").exists()

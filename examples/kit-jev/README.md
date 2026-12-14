@@ -6,7 +6,7 @@ Your **AI agent** (Claude Code, Codex or Gemini CLI) is the one who installs it.
 
 ## What you need
 1. **A Hostinger VPS.** It is mandatory: the kit checks the Hostinger API and does not work without it.
-   Don't have one? Get it here: **https://www.hostg.xyz/SHK4Y** with the coupon **MAESTROS10**. The **KVM 2** (8 GB) runs the light apps comfortably. Choose **Ubuntu 24.04**.
+   Don't have one? Get it here: **https://www.hostinger.com/vps-hosting**. The **KVM 2** (8 GB) runs the light apps comfortably. Choose **Ubuntu 24.04**.
 2. **An OpenRouter account** with a few dollars of credit (https://openrouter.ai). US$5 buys tens of thousands of decisions.
 3. **Node.js 22** (https://nodejs.org) and an agent: **Claude Code** (https://claude.com/claude-code) is the recommended one.
 4. **Optional:** your own domain. Without it, the apps stay on the VPS free address, with HTTPS.
@@ -51,4 +51,4 @@ It takes 15 to 30 minutes, almost all of it waiting for the VPS. You can stop an
   when you are done.
 - Every app sits behind your login, and Jev spending has a daily cap.
 
-Kit made by **Maestros da IA**. Use and terms: `LICENCA.md`.
+Kit JEV is available under the [MIT License](../../LICENSE). Third-party assets and services retain their own terms.

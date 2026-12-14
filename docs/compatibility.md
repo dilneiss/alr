@@ -262,11 +262,9 @@ with JEV HTTP end-to-end, or ALR engine time with remote inference time. The mea
 and commands are in [reproducible benchmarks](benchmarks.md).
 
 ### 5. What happens if I need to calibrate or teach ALR in a new domain?
-ALR has native support for the **Teacher Oracle Bridge**. You can point `ALR_TEACHER_URL` to a
-larger LLM. When an unseen question or one below the confidence threshold is received, the teacher
-answers once; ALR validates the answer and can crystallize the result into local memory. **Repeated
-validated cases can then run locally; novel or low-confidence cases still escalate.** There is no
-guarantee that every future execution avoids the teacher.
+Use the Playground learning ledger to supply reviewed answers. The Playground runs decisions
+locally even when `ALR_TEACHER_URL` is set. The standalone teacher adapter is an independent
+service for explicit integrations. See [deployment](../deploy/README.md).
 
 ### 6. How does ALR compare with Kit-JEV and Laya?
 * **Kit-JEV**: ALR executes all 83 Kit-JEV decision models in the local catalog. The bundled test

@@ -108,5 +108,5 @@ Insert right after line 20 (after the introductory quote block and before `<div 
 ### Verification Steps
 1. Review markdown rendering and links.
 2. Confirm no disruption to existing quickstart sections.
-3. Validate that `scripts/check-sync.mjs` in maestros correctly checks sync between ALR and maestros mirrors if relevant.
+3. Check synchronization with external mirrors if applicable.
 4. Commit the change with clear commit message `docs(readme): add copy-paste agent prompts for install, autostart, and updates`.

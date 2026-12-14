@@ -62,7 +62,7 @@ ignored.
 | action | calls | decisions | cost | time |
 |---|---|---|---|---|
 | analyze f6We53TnkbU (155 comments) | 8 (6 in parallel) | 620 | **US$ 0.0028** | Jev **0.85–1.9 s** (typically ~0.9 s); click → end 1.7–3.0 s (includes ~0.8 s of YouTube the first time) |
-| analyze lhaPanvj2Vg — Maestros (144) | 8 | 576 | **US$ 0.0027** | Jev 0.83–1.3 s; click → end 1.6–2.4 s |
+| analyze lhaPanvj2Vg (144) | 8 | 576 | **US$ 0.0027** | Jev 0.83–1.3 s; click → end 1.6–2.4 s |
 | repeat a video within the hour (cache) | 0 | — | US$ 0 | instant (the screen shows the original measurement) |
 
 Per call: p50 490 ms, p90 753 ms (186 calls, 0 errors; latency varies with gateway load, which is
@@ -89,7 +89,7 @@ example list spends ~13 units every 12 h.
 3. **20–35 s** — Read the headline ("~20 questions awaiting a channel reply", with the number circled in pencil) and "In
    numbers". Scroll to the columns: "Unanswered questions" (each with the circled % of "deserves a reply") and "Spam to
    remove" (the book bots "The Erased Book of Wealth", struck through in pencil). Click "open on YouTube ↗" on one of them.
-4. **35–50 s** — Scroll up and click the assignment **"Por que estão abandonando o Claude?"** (or paste a link from a Maestros
+4. **35–50 s** — Scroll up and click the assignment **"Por que estão abandonando o Claude?"** (or paste a link from a sample
    da IA video): 144 comments in Portuguese, the headline becomes "1 hot lead" ("espero em breve ter condições de consumir os
    seus produtos", ~60%) and the "Unanswered questions" column stays as reserved space — the channel answers everything.
 5. **50–60 s** — Click **"Export CSV"** (in the Classifieds strip) and the magnifier **"See what Jev sees"** (the 8
@@ -118,5 +118,5 @@ buffer or compress that route (the app already sends `X-Accel-Buffering: no`; in
 must forward `X-Forwarded-For` (per-IP limit).
 Files: `server.mjs` (routes, questions, NDJSON streaming, queue, cache), `youtube.mjs` (API and link ID
 extraction), `public/app.js` (interface), `public/jornal.css` (the newspaper identity: paper, ink and the blue pencil),
-`public/fonts/` (Newsreader and Libre Franklin in `.woff2`, served by the app itself; OFL license in `OFL.txt`),
+`public/fonts/` (Newsreader and Libre Franklin in `.woff2`, served by the app itself),
 `data/exemplos.json` (seed list used if the API fails while building the examples).

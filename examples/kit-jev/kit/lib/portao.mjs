@@ -3,7 +3,7 @@
 // O resultado (sem o token) fica em .kit/portao.json, vale 7 dias e é refeito sozinho quando vence.
 // Na VPS, o publicar grava o carimbo em /etc/jev-kit/portao.json, e o gateway dos apps só decide com ele.
 import path from 'node:path';
-import { KIT_DIR, lerJson, gravarJson, lerSegredo, agora, VERSAO, LINK_VPS, CUPOM, ErroKit, saida } from './util.mjs';
+import { KIT_DIR, lerJson, gravarJson, lerSegredo, agora, VERSAO, LINK_VPS, ErroKit, saida } from './util.mjs';
 import { listarVps } from './hostinger.mjs';
 
 export const ARQ_PORTAO = path.join(KIT_DIR, 'portao.json');
@@ -15,7 +15,6 @@ export function mensagemSemVps() {
     'Este kit só funciona com uma VPS da Hostinger, e a sua conta não tem nenhuma VPS ativa.',
     '',
     `  1. Contrate uma VPS aqui: ${LINK_VPS}`,
-    `     Cupom de desconto: ${CUPOM}`,
     '     Para começar, a KVM 2 (2 vCPU, 8 GB) roda todos os apps leves com folga. Escolha o sistema "Ubuntu 24.04".',
     '  2. Espere a VPS ficar "Em atividade" no hPanel (uns 5 minutos).',
     '  3. Volte aqui e peça para continuar o setup: o portão confere de novo.',

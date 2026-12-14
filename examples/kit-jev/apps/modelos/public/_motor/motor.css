@@ -1,6 +1,6 @@
 /* Modelos do Jev — visual comum a todos os apps-modelo.
    Dark studio theme with each app's accent (tema.acento in app.config.mjs); optional light mode (tema.modo).
-   Fonts served by the app itself (OFL license): Onest (text), JetBrains Mono (numbers), Instrument Serif (titles). */
+   Fonts served by the app itself: Onest (text), JetBrains Mono (numbers), Instrument Serif (titles). */
 @font-face { font-family: "Onest"; src: url("fontes/onest-wght.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
 @font-face { font-family: "JetBrains Mono"; src: url("fontes/jetbrains-mono-latin-wght-normal.woff2") format("woff2"); font-weight: 100 800; font-display: swap; }
 @font-face { font-family: "Instrument Serif"; src: url("fontes/instrument-serif.woff2") format("woff2"); font-weight: 400; font-display: swap; }

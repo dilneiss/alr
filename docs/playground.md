@@ -46,7 +46,28 @@ cargo run -p alr-cli -- playground --port 3000
 # Validate the automated Playground tests in the terminal
 cargo run -p alr-cli -- playground-test
 
-# Test the 83 JEV Kit 100 models on the ALR engine (2 dedicated tests)
+# Test the 83 JEV Kit 100 models on the ALR engine (3 dedicated tests)
 cargo test -p alr-cli --test kit_jev_100_tests
 ```
 ---
+
+## Verify local execution
+
+The Playground sends typed decisions to the ALR Rust runtime. The optional standalone
+teacher adapter is separate. Setting `ALR_TEACHER_URL` does not redirect Playground decisions.
+The web QA examples use a simulated DOM. Keyboard and mouse demos use dry-run mode.
+Geocoding, microphone access and deployment of standalone apps have separate requirements.
+
+From the repository root, run the checks below with Python 3.10+, Node.js 24 and Chromium.
+On Windows, append `.exe` to the executable path. Set `CHROME_PATH` if needed.
+
+```sh
+cargo build --locked -p alr-cli --no-default-features --bin alr
+python scripts/check_playground_local.py target/debug/alr
+python scripts/check_playground_local.py target/debug/alr --browser
+```
+
+The checks use a temporary data directory, a loopback-only server and synthetic credentials.
+The HTTP check submits the presets, catalog, SystemOne examples and module requests.
+It fails if a decision reaches the test teacher endpoint. The browser check signs in,
+opens each view and exercises the game renderer. These are execution checks, not accuracy benchmarks.

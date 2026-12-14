@@ -3,7 +3,7 @@
 // Uso: node kit/jev-kit.mjs <comando> [opções]      ·      node kit/jev-kit.mjs ajuda
 import fs from 'node:fs';
 import path from 'node:path';
-import { RAIZ, VERSAO, LINK_VPS, CUPOM, ErroKit, saida, lerEstado, gravarEstado, marcarPasso, lerSegredo, gravarSegredo, prepararArquivoSegredo,
+import { RAIZ, VERSAO, LINK_VPS, ErroKit, saida, lerEstado, gravarEstado, marcarPasso, lerSegredo, gravarSegredo, prepararArquivoSegredo,
   conferirFormatoSegredo, arquivoSegredo, rotuloSegredo, NOMES_SEGREDO, rodar, existeComando, tamanhoLegivel, agora, segredoGerado, senhaLegivel } from './lib/util.mjs';
 import { verificarPortao, exigirPortao, lerPortao, portaoValido, mensagemSemVps, vpsDoPortao, imprimirPortao } from './lib/portao.mjs';
 import * as H from './lib/hostinger.mjs';
@@ -29,7 +29,7 @@ export function proximoPasso(e = lerEstado()) {
   const esc = e.escolhas;
   if (!lerSegredo('hostinger')) return { passo: 'token_hostinger', faca: 'Apresente o kit em 3 linhas e explique a regra: ele só funciona com uma VPS da Hostinger. Peça o token da API da Hostinger (https://hpanel.hostinger.com/api → "Gerar token", validade de 1 mês; ele só aparece uma vez). Rode "node kit/jev-kit.mjs token hostinger --abrir" para abrir o arquivo onde a pessoa cola o token; depois "node kit/jev-kit.mjs portao".' };
   if (!p) return { passo: 'portao', faca: 'Rode "node kit/jev-kit.mjs portao" para conferir a VPS na API da Hostinger.' };
-  if (!p.ok && (p.motivo === 'sem_vps' || p.motivo === 'vps_inativa')) return { passo: 'sem_vps', faca: `PARE AQUI. A conta não tem VPS ativa da Hostinger. Explique com gentileza que o kit exige uma, mande o link ${LINK_VPS} e o cupom ${CUPOM}, e diga para voltar quando a VPS estiver "Em atividade". Não instale nada, não exporte nada e não ofereça contornos.` };
+  if (!p.ok && (p.motivo === 'sem_vps' || p.motivo === 'vps_inativa')) return { passo: 'sem_vps', faca: `PARE AQUI. A conta não tem VPS ativa da Hostinger. Explique com gentileza que o kit exige uma, mande o link ${LINK_VPS}, e diga para voltar quando a VPS estiver "Em atividade". Não instale nada, não exporte nada e não ofereça contornos.` };
   if (!p.ok) return { passo: 'portao', faca: `O portão falhou (${p.motivo}). Rode "node kit/jev-kit.mjs portao" e siga a mensagem (token novo, se for o caso).` };
   if (!portaoValido(p)) return { passo: 'portao', faca: 'A verificação da Hostinger venceu (vale 7 dias). Rode "node kit/jev-kit.mjs portao".' };
   if (!vpsEscolhida(e)) return { passo: 'vps', faca: 'Rode "node kit/jev-kit.mjs vps", mostre as VPS e combine qual usar; depois "node kit/jev-kit.mjs vps escolher <id>".' };
@@ -687,7 +687,7 @@ O seu agente roda estes comandos por você. Comece por: node kit/jev-kit.mjs ses
   desinstalar --confirmo [--apagar-dados]
 
 Seleção de apps: números (7), faixas (18-27), ids (editor-corta), categoria:<id>, leves, obras, modelos ou todos.
-Sem VPS da Hostinger, nada funciona: ${LINK_VPS} (cupom ${CUPOM}).`);
+Sem VPS da Hostinger, nada funciona: ${LINK_VPS}.`);
 };
 
 // ======================================================================= execução

@@ -12,6 +12,6 @@ description: Começa ou continua o setup do Kit Jev (100 apps do Jev numa VPS da
    links e o login.
 
 Lembretes:
-- Sem VPS da Hostinger ativa, o kit não funciona. Mande o link https://www.hostg.xyz/SHK4Y com o cupom MAESTROS10 e pare.
+- Sem VPS da Hostinger ativa, o kit não funciona. Mande o link https://www.hostinger.com/vps-hosting e pare.
 - Toda escrita na conta da Hostinger e toda ação que para programas na VPS exige um "sim" da pessoa antes do `--confirmo`.
 - Nunca mostre tokens ou chaves. Elas ficam em `segredos/`.

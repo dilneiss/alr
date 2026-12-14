@@ -4,7 +4,7 @@
 |---|---|---|
 | "Portão fechado: falta o token" | o arquivo `segredos/hostinger-token.txt` está vazio | `node kit/jev-kit.mjs token hostinger --abrir`, colar, salvar |
 | "A Hostinger recusou o token (401)" | token vencido, apagado ou copiado pela metade | gerar outro no hPanel (https://hpanel.hostinger.com/api) |
-| "a sua conta não tem nenhuma VPS ativa" | conta sem VPS, ou a VPS é de outra conta | contratar em https://www.hostg.xyz/SHK4Y (cupom MAESTROS10), ou usar o token da conta dona |
+| "a sua conta não tem nenhuma VPS ativa" | conta sem VPS, ou a VPS é de outra conta | contratar em https://www.hostinger.com/vps-hosting, ou usar o token da conta dona |
 | `ssh testar`: "a VPS recusou a chave" | a chave do kit não está na VPS | `ssh cadastrar --confirmo`, ou cadastrar à mão no hPanel |
 | `ssh testar`: "sem conexão" | VPS desligada, IP errado ou firewall fechando a porta 22 | ligar a VPS no hPanel; conferir o firewall da Hostinger |
 | `preparar`: "portas 80/443 ocupadas" | outro site ou proxy na VPS | `vps diagnostico` mostra quem é; decidir com a pessoa |

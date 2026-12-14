@@ -105,12 +105,43 @@ try {
     }
     await cdp('Runtime.enable');
     await cdp('Page.enable');
-    await cdp('Page.navigate', {url:address + '/?lang=pt'});
+    const live = process.env.ALR_TEST_PLAYGROUND;
+    if (live) {
+        assert.match(live, /^http:\/\/127\.0\.0\.1:\d+$/);
+        await cdp('Page.navigate', {url: live + '/login'});
+        for (let i = 0; i < 100; i++) {
+            if (await evaluate('location.pathname === "/login" && document.readyState === "complete"')) break;
+            await delay(100);
+        }
+        const password = process.env.ALR_TEST_PASSWORD;
+        assert.ok(password);
+        assert.equal(await evaluate(`fetch('/api/auth/login', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:${JSON.stringify(password)}})}).then(r=>r.status)`), 200);
+    }
+    await cdp('Page.navigate', {url:(live || address) + '/?lang=pt'});
     for (let i = 0; i < 100; i++) {
         if (await evaluate('Boolean(window.AlrI18n?.isReady() && window.switchGame)')) break;
         await delay(100);
     }
     assert.equal(await evaluate('window.AlrI18n.getLanguage()'), 'en');
+    if (live) {
+        const views = await evaluate(`Array.from(document.querySelectorAll('.view-section[id^="view-"]'), el => el.id.slice(5))`);
+        assert.ok(views.length >= 25);
+        for (const view of views) {
+            const visible = await evaluate(`(async () => {
+                const view = ${JSON.stringify(view)};
+                const item = Object.values(MENU_CATEGORIES).flatMap(c => c.items).find(it => it.view === view);
+                activateSubmenuItem(item || {view});
+                await new Promise(resolve => setTimeout(resolve, 180));
+                const el = document.getElementById('view-' + view);
+                return el.classList.contains('active') && el.getBoundingClientRect().width > 0 &&
+                    el.innerText.trim().length > 0;
+            })()`);
+            assert.ok(visible, 'Hidden or blank view: ' + view);
+        }
+        console.log('Live authenticated views:', views.length, views.join(', '));
+        assert.deepEqual(errors, [], 'Browser exceptions during navigation');
+        await evaluate("activateSubmenuItem({view:'games'})");
+    }
     assert.equal(await evaluate('document.documentElement.lang'), 'en');
     assert.equal(await evaluate('document.querySelectorAll("#alr-lang-switch,.btn-speed-pill,.speed-control-group").length'), 0);
     assert.equal(await evaluate('localStorage.setItem("alr_lang", "pt"); AlrI18n.setLanguage("pt"); AlrI18n.getLanguage()'), 'en');

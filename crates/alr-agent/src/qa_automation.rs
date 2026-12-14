@@ -203,6 +203,20 @@ impl QaAutomationEngine {
             "active".to_string(),
         );
 
+        // Isolated fixtures for Playground tasks. Each button reveals only its own result.
+        let fixture = match spec.target_path.as_str() {
+            "https://portal.alr.local/login" => Some(("#login", "#dashboard-header")),
+            "https://support.alr.local/tickets/482" => Some(("#resolve", "#ticket-resolved-badge")),
+            "https://competitors.alr.local/pricing" => {
+                Some(("#compare", "#competitor-price-matrix"))
+            }
+            _ => None,
+        };
+        if let Some((button, _)) = fixture {
+            dom_elements.clear();
+            dom_elements.insert(button.into(), "active".into());
+        }
+
         for step in &spec.web_steps {
             let step_start = Instant::now();
             match step {
@@ -253,7 +267,11 @@ impl QaAutomationEngine {
                         false
                     };
 
-                    if success {
+                    if let Some((button, result)) = fixture {
+                        if success && selector == button {
+                            dom_elements.insert(result.into(), "visible".into());
+                        }
+                    } else if success {
                         // Mutação no DOM após clique de submissão
                         dom_elements.insert(
                             "#order-confirmation-modal".to_string(),

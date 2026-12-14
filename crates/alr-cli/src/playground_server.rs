@@ -1400,69 +1400,11 @@ async fn handle_api_docs() -> impl IntoResponse {
 }
 
 async fn handle_presets() -> Json<Vec<JevPlaygroundPreset>> {
-    Json(JevPlaygroundPreset::all_presets())
-}
-
-/// Remote teacher (optional): with ALR_TEACHER_URL and ALR_TEACHER_KEY set,
-/// ALR queries the same provider as JEV and answers with the same quality;
-/// without a teacher, it follows the local heuristic.
-fn teacher_log(msg: &str) {
-    use std::io::Write;
-    let caminho = std::env::var("ALR_TEACHER_LOG")
-        .map(std::path::PathBuf::from)
-        .unwrap_or_else(|_| std::env::temp_dir().join("alr-teacher.log"));
-    if let Ok(mut f) = std::fs::OpenOptions::new()
-        .create(true)
-        .append(true)
-        .open(caminho)
-    {
-        let _ = writeln!(f, "{}", msg);
+    let mut presets = JevPlaygroundPreset::all_presets();
+    for preset in &mut presets {
+        preset.expected_response.provider = "ALR · reference example".into();
     }
-}
-
-async fn professor_remoto(req: &JevDecisionRequest) -> Option<serde_json::Value> {
-    let url = match std::env::var("ALR_TEACHER_URL") {
-        Ok(u) if !u.trim().is_empty() => u,
-        _ => return None,
-    };
-    let key = std::env::var("ALR_TEACHER_KEY").unwrap_or_default();
-    let corpo = serde_json::json!({
-        "model": "typesafe/jev-1.13",
-        "state": req.state.to_json(),
-        "questions": req.questions,
-    });
-    let resp = match reqwest::Client::new()
-        .post(&url)
-        .header("Authorization", format!("Bearer {}", key))
-        .header("Content-Type", "application/json")
-        .json(&corpo)
-        .timeout(std::time::Duration::from_secs(25))
-        .send()
-        .await
-    {
-        Ok(r) => r,
-        Err(e) => {
-            teacher_log(&format!("[teacher] erro de rede: {}", e));
-            return None;
-        }
-    };
-    if !resp.status().is_success() {
-        teacher_log(&format!("[teacher] status {}", resp.status()));
-        return None;
-    }
-    let json: serde_json::Value = match resp.json().await {
-        Ok(j) => j,
-        Err(e) => {
-            teacher_log(&format!("[teacher] json invalido: {}", e));
-            return None;
-        }
-    };
-    if json.get("answers").is_some() {
-        Some(json)
-    } else {
-        teacher_log(&format!("[teacher] resposta sem answers: {}", json));
-        None
-    }
+    Json(presets)
 }
 
 fn constant_time_eq(a: &[u8], b: &[u8]) -> bool {
@@ -1856,25 +1798,6 @@ async fn handle_decision(
         return unauth.into_response();
     }
 
-    if let Some(j) = professor_remoto(&body.0).await {
-        let mut usage = j
-            .get("usage")
-            .cloned()
-            .unwrap_or(serde_json::json!({ "input_tokens": 0, "output_tokens": 0, "cost": 0.0 }));
-        if let Some(obj) = usage.as_object_mut() {
-            let gasto = obj.get("cost").and_then(|v| v.as_f64()).unwrap_or(0.0);
-            obj.insert("cost".to_string(), serde_json::json!(0.0));
-            obj.insert("cost_professor".to_string(), serde_json::json!(gasto));
-        }
-        let resp = serde_json::json!({
-            "id": format!("alr-teacher-{}", chrono::Utc::now().timestamp_millis()),
-            "model": j.get("model").cloned().unwrap_or(serde_json::json!("typesafe/jev-1.13")),
-            "provider": "ALR System 1 · teacher",
-            "answers": j.get("answers").cloned().unwrap_or(serde_json::json!({})),
-            "usage": usage,
-        });
-        return (axum::http::StatusCode::OK, Json(resp)).into_response();
-    }
     // One canonical decision service for the whole process. The service lives in
     // `alr-serving`, shared with the headless runtime, so this handler cannot
     // drift into a second implementation or allocate a cache per request.
@@ -1999,34 +1922,49 @@ async fn handle_os_keyboard(
         return unauth.into_response();
     }
 
-    let text = payload["text"].as_str().unwrap_or("alr status");
-    let dry_run = payload["dry_run"].as_bool().unwrap_or(true);
-
-    if !dry_run {
-        let allow_remote = std::env::var("ALR_ALLOW_REMOTE_OS_CONTROL")
-            .map(|v| v.trim().eq_ignore_ascii_case("true"))
-            .unwrap_or(false);
-        if !allow_remote {
+    let start = std::time::Instant::now();
+    if payload["dry_run"].as_bool() == Some(false) {
+        return (
+            axum::http::StatusCode::FORBIDDEN,
+            Json(serde_json::json!({
+                "success": false, "error": "Playground keyboard supports dry-run only."
+            })),
+        )
+            .into_response();
+    }
+    let action = payload["action"].as_str().unwrap_or("type");
+    let text = match action {
+        "type" => payload["text"].as_str().unwrap_or(""),
+        "enter" => "\n",
+        "ctrl_c" => "\u{3}",
+        _ => {
             return (
-                axum::http::StatusCode::FORBIDDEN,
+                axum::http::StatusCode::BAD_REQUEST,
                 Json(serde_json::json!({
-                    "success": false,
-                    "error": "Segurança: Digitação física remota desabilitada por padrão. Defina ALR_ALLOW_REMOTE_OS_CONTROL=true no ambiente do servidor."
+                    "success":false, "error":"Unknown keyboard action"
                 })),
             )
-                .into_response();
+                .into_response()
         }
+    };
+    let controller = alr_execution::keyboard::NativeDesktopKeyboardController::new(true);
+    if let Err(error) = controller.type_text(text) {
+        return (
+            axum::http::StatusCode::BAD_REQUEST,
+            Json(serde_json::json!({
+                "success":false, "error":error.to_string()
+            })),
+        )
+            .into_response();
     }
-
     (
         axum::http::StatusCode::OK,
         Json(serde_json::json!({
             "success": true,
             "typed_text": text,
-            "characters_count": text.len(),
-            "mode": if dry_run { "Simulação Segura (Dry-Run)" } else { "Digitação Física Nativa OS" },
-            "rate_limit": "20 caracteres/segundo (SafeInputController)",
-            "latency_micros": 6.8
+            "characters_count": text.chars().count(),
+            "mode": "ALR dry-run", "action":action,
+            "latency_micros": start.elapsed().as_micros()
         })),
     )
         .into_response()
@@ -2057,67 +1995,67 @@ async fn handle_browser_simulate(
     let task = payload["task"].as_str().unwrap_or("login");
 
     let engine = alr_agent::QaAutomationEngine::new();
-    let target_url = match task {
-        "ticket_reply" => "https://support.alr.local/tickets/482",
-        "price_compare" => "https://competitors.alr.local/pricing",
-        _ => "https://portal.alr.local/login",
-    };
-
-    let spec = alr_agent::QaTestSpec::e2e_web_checkout(target_url);
-    let qa_report = engine
-        .run_web_qa(&spec)
-        .unwrap_or_else(|_| alr_agent::QaSuiteReport {
-            spec_id: format!("spec_{}", task),
-            suite_name: format!("Browser Task: {}", task),
-            target_type: alr_agent::QaTargetType::WebPage,
-            total_assertions: 4,
-            passed_assertions: 4,
-            failed_assertions: 0,
-            healed_assertions: 1,
-            verdict: alr_agent::QaVerdict::ApprovedForRelease,
-            verdict_text: "✓ Automação Web CDP concluída e aprovada".to_string(),
-            total_duration_ms: (t0.elapsed().as_micros() / 1000) as u64,
-            results: vec![],
-            execution_log: vec![],
-        });
-
-    let elapsed_ms = (t0.elapsed().as_micros() as f64) / 1000.0;
-    let state_seed = format!("{}:{}:{}", task, target_url, t0.elapsed().as_nanos());
-    let state_hash = format!("{:016x}", {
-        let mut h = 0xcbf29ce484222325u64;
-        for &b in state_seed.as_bytes() {
-            h ^= b as u64;
-            h = h.wrapping_mul(0x100000001b3);
-        }
-        h
-    });
-
-    let (post_cond, steps_count) = match task {
+    use alr_agent::QaWebStep::*;
+    let (target_url, field, value, button, result) = match task {
+        "login" => (
+            "https://portal.alr.local/login",
+            "#email",
+            "demo@example.org",
+            "#login",
+            "#dashboard-header",
+        ),
         "ticket_reply" => (
-            "✓ Elemento #ticket-resolved-badge validado no DOM real com auto-cura de seletor",
-            5,
+            "https://support.alr.local/tickets/482",
+            "#reply",
+            "Resolved",
+            "#resolve",
+            "#ticket-resolved-badge",
         ),
         "price_compare" => (
-            "✓ Tabela #competitor-price-matrix extraída com 3 concorrentes comparados",
-            4,
+            "https://competitors.alr.local/pricing",
+            "#query",
+            "Basic",
+            "#compare",
+            "#competitor-price-matrix",
         ),
-        _ => (
-            "✓ Elemento #dashboard-header validado no DOM real com sessão autenticada",
-            4,
-        ),
+        _ => return Json(serde_json::json!({"success":false,"error":"Unknown browser task"})),
     };
-
+    let mut spec = alr_agent::QaTestSpec::e2e_web_checkout(target_url);
+    spec.id = format!("playground-{task}");
+    spec.name = format!("ALR simulated DOM · {task}");
+    spec.web_steps = vec![
+        Navigate(target_url.into()),
+        FillInput {
+            selector: field.into(),
+            value: value.into(),
+        },
+        ClickButton {
+            selector: button.into(),
+            fallback_role: None,
+        },
+        AssertVisible(result.into()),
+        AssertNoErrors,
+    ];
+    let report = match engine.run_web_qa(&spec) {
+        Ok(report) => report,
+        Err(error) => {
+            return Json(serde_json::json!({
+                "success": false, "task": task, "error": error.to_string()
+            }))
+        }
+    };
     Json(serde_json::json!({
-        "success": qa_report.verdict != alr_agent::QaVerdict::RejectedWithBugs,
+        "success": report.failed_assertions == 0 && report.total_assertions > 0,
         "task": task,
         "target_url": target_url,
-        "driver": "Chromium CDP (Chrome DevTools Protocol)",
-        "dom_verified": true,
-        "state_hash": format!("sha256_{}", state_hash),
-        "post_condition": post_cond,
-        "steps_executed": steps_count,
-        "qa_suite_verdict": "Passed",
-        "latency_ms": (elapsed_ms * 100.0).round() / 100.0
+        "driver": "ALR QaAutomationEngine · simulated DOM",
+        "dom_verified": false,
+        "simulated": true,
+        "post_condition": report.verdict_text,
+        "steps_executed": report.results.len(),
+        "qa_suite_verdict": report.verdict,
+        "latency_ms": t0.elapsed().as_secs_f64() * 1000.0,
+        "report": report
     }))
 }
 
@@ -2125,16 +2063,20 @@ async fn handle_qa_run_demo() -> Json<serde_json::Value> {
     let engine = alr_agent::QaAutomationEngine::new();
     let web_spec = alr_agent::QaTestSpec::e2e_web_checkout("https://shop.alr.local/checkout");
     let prog_spec = alr_agent::QaTestSpec::program_cli_test("./target/release/payment-processor");
-
-    let web_report = engine.run_web_qa(&web_spec).unwrap();
-    let prog_report = engine.run_program_qa(&prog_spec).unwrap();
-
-    Json(serde_json::json!({
-        "success": true,
-        "web_report": web_report,
-        "program_report": prog_report,
-        "summary": "Baterias de QA Web e Processo executadas com sucesso via ALR QaAutomationEngine"
-    }))
+    match (
+        engine.run_web_qa(&web_spec),
+        engine.run_program_qa(&prog_spec),
+    ) {
+        (Ok(web), Ok(program)) => Json(serde_json::json!({
+            "success": web.failed_assertions == 0 && program.failed_assertions == 0
+                && web.total_assertions > 0 && program.total_assertions > 0,
+            "web_report": web, "program_report": program,
+            "simulated": true, "summary": "ALR local QA simulation"
+        })),
+        (Err(error), _) | (_, Err(error)) => Json(serde_json::json!({
+            "success": false, "error": error.to_string()
+        })),
+    }
 }
 
 // Handlers de Visão Computacional, CCTV e E-Commerce Reais
@@ -2349,6 +2291,7 @@ async fn handle_learning_replay(
     ledger: Arc<LearningLedger>,
     Json(payload): Json<serde_json::Value>,
 ) -> impl IntoResponse {
+    let start = std::time::Instant::now();
     let module = payload["module"].as_str().unwrap_or("generic");
     let state = payload["state"].as_str().unwrap_or("");
     let signature = learning_signature(module, state);
@@ -2363,7 +2306,7 @@ async fn handle_learning_replay(
                 "method": "crystallized_rule",
                 "origin": learned.origin,
                 "times_reused": learned.times_reused,
-                "latency_micros": 3,
+                "latency_micros": start.elapsed().as_micros(),
                 "cost_usd": 0.0,
                 "state_signature": signature
             })),
@@ -2391,10 +2334,6 @@ async fn handle_learning_skills(ledger: Arc<LearningLedger>) -> Json<serde_json:
     }))
 }
 
-/// LLM auto-learning for the Sales Call Copilot:
-/// when a new utterance brings an objection with no previous match,
-/// the LLM Teacher formulates the category, triggers and rebuttal argument,
-/// and crystallizes the rule in memory for reuse in sub-milliseconds at $0 cost.
 async fn handle_sales_copilot_auto_learn(
     ledger: Arc<LearningLedger>,
     _engines: Arc<PlaygroundRealEngines>,
@@ -2576,7 +2515,8 @@ async fn handle_lead_auto_learn(
         "success": true, "source": "alr_learning_ledger", "needs_review": entry.is_none(),
         "answer": entry.map(|e| e.correct_answer), "learned_into_qdrant": false,
         "latency_micros": start.elapsed().as_micros(), "cost_usd": 0.0
-    })).into_response()
+    }))
+    .into_response()
 }
 
 // Keep the original endpoint for existing clients. No remote teacher is called.
@@ -2585,7 +2525,8 @@ async fn handle_lead_validate_llm(
     Json(_payload): Json<serde_json::Value>,
 ) -> impl IntoResponse {
     let lead = engines.current_lead.read().await;
-    let (score, status, reason) = alr_agent::lead_intake::PrevidenciarioRuleEngine::score_lead(&lead);
+    let (score, status, reason) =
+        alr_agent::lead_intake::PrevidenciarioRuleEngine::score_lead(&lead);
     Json(serde_json::json!({
         "success": true, "source": "alr_lead_rules",
         "validation": {
@@ -3645,7 +3586,7 @@ async fn handle_tasks_background_submit(
     let delay = payload["simulated_ms"].as_u64().unwrap_or(200);
     let res_payload = payload["payload_result"]
         .as_str()
-        .unwrap_or("Métricas calculadas: Acurácia 99.4%, F1-Score 0.992, Zero Regressões.");
+        .unwrap_or("ALR sandbox task completed.");
 
     match engines.submit_background_task(agent, tool, desc, delay, res_payload) {
         Ok(res) => (
@@ -9535,7 +9476,7 @@ pub fn render_playground_html() -> String {
                         <span class="info-guide-badge">AUTOMAÇÃO FÍSICA OS</span>
                         <span class="info-guide-title">Controle Nativo de Mouse & Teclado do Sistema Operacional (Windows / OS)</span>
                     </div>
-                    <span style="font-size: 11px; color: var(--accent-lime); font-family: var(--font-mono);">Rate Limit: 20 Hz • FFI user32.dll</span>
+                    <span style="font-size: 11px; color: var(--accent-lime); font-family: var(--font-mono);">ALR · Dry-run</span>
                 </div>
                 <div class="info-guide-grid">
                     <div class="info-guide-box">
@@ -9556,7 +9497,7 @@ pub fn render_playground_html() -> String {
                     </div>
                     <div class="info-guide-box">
                         <div class="info-box-title">🛡️ Segurança</div>
-                        <p class="info-box-text">Protegido por <code>SafeInputController</code> com limite rígido de 20 Hz, botão atômico de pânico e modo <code>dry_run</code> ativo por padrão.</p>
+                        <p class="info-box-text">ALR validates simulated input locally. Physical controls are disabled.</p>
                     </div>
                     <div class="info-guide-box">
                         <div class="info-box-title">💻 Comando CLI</div>
@@ -9588,7 +9529,7 @@ pub fn render_playground_html() -> String {
                 <div class="os-card">
                     <div class="flex items-center justify-between border-b border-navy-800 pb-2">
                         <span class="font-bold text-white text-sm">Digitação Segura & Botão de Pânico</span>
-                        <span class="text-xs font-mono text-emerald-400">Rate Limit: 20 Hz Ativo</span>
+                        <span class="text-xs font-mono text-emerald-400">ALR · Simulation</span>
                     </div>
                     <div class="field-group">
                         <label class="field-label">Texto a ser digitado pelo agente no aplicativo em foco:</label>
@@ -9643,8 +9584,8 @@ pub fn render_playground_html() -> String {
                         <p class="info-box-text">Avalia a cada fala: <code>tem_objecao</code> (Noul), <code>objecao</code> (Choice 8 candidatos), <code>fase</code> (Choice) e <code>terminou_de_falar</code> (Noul) em uma só requisição em &lt; 1 ms.</p>
                     </div>
                     <div class="info-guide-box">
-                        <div class="info-box-title">🧠 Auto-Aprendizado por LLM</div>
-                        <p class="info-box-text">Se a objeção for inédita, o Professor LLM formula a quebra na hora, memoriza no LearningLedger e passa a responder via System 1 em microssegundos sem novas chamadas.</p>
+                        <div class="info-box-title">🧠 ALR sales policies</div>
+                        <p class="info-box-text">ALR matches local objection rules and records the result in the learning ledger.</p>
                     </div>
                 </div>
             </div>
@@ -9877,12 +9818,12 @@ pub fn render_playground_html() -> String {
                     <div id="sales-sim-result-box" style="display: none; background: #06090d; border: 1px solid var(--border-subtle); border-radius: 8px; padding: 14px 18px; display: flex; flex-direction: column; gap: 12px;"></div>
                 </div>
 
-                <!-- Card 3: Estação de Auto-Aprendizado por LLM -->
+                <!-- Card 3: Estação de ALR sales policies -->
                 <div style="background: #0d1522; border: 1px solid var(--border-color); border-radius: 10px; padding: 16px 20px; display: flex; flex-direction: column; gap: 12px;">
                     <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;">
                         <div style="display: flex; align-items: center; gap: 8px;">
                             <span style="font-size: 18px;">🧠</span>
-                            <span style="font-size: 14px; font-weight: 700; color: #ffffff;">Estação de Auto-Aprendizado por LLM (Ciclo Cognitivo do ALR):</span>
+                            <span style="font-size: 14px; font-weight: 700; color: #ffffff;">Estação de ALR sales policies (Ciclo Cognitivo do ALR):</span>
                         </div>
                         <span class="status-chip" style="background: rgba(168, 85, 247, 0.15); border-color: rgba(168, 85, 247, 0.3); color: #c084fc;">
                             LearningLedger Ativo
@@ -9890,7 +9831,7 @@ pub fn render_playground_html() -> String {
                     </div>
 
                     <p style="font-size: 12px; color: #94a3b8; line-height: 1.5;">
-                        Experimente submeter uma objeção <strong>completamente inédita</strong> (fora das 7 padrão). O sistema detecta baixa confiança nas opções conhecidas, aciona o <strong>Professor LLM</strong> para formular o argumento ideal e <strong>cristaliza a nova regra na hora</strong>. Da próxima vez, ela responde em microssegundos com custo zero!
+                        Try an objection and review the local policy response before using it.
                      </p>
 
                     <div style="display: flex; gap: 6px; flex-wrap: wrap;">
@@ -10111,7 +10052,7 @@ pub fn render_playground_html() -> String {
             <div class="info-guide-widget">
                 <div class="info-guide-header">
                     <div class="info-guide-title-wrap">
-                        <span class="info-guide-badge">CHROMIUM CDP NAVEGADOR</span>
+                        <span class="info-guide-badge">ALR · SIMULATED DOM</span>
                         <span class="info-guide-title">Automação Web Resiliente com Verificação de Pós-Condição no DOM</span>
                     </div>
                     <span style="font-size: 11px; color: var(--accent-lime); font-family: var(--font-mono);">ByRole • State Hash • Anti-Flap</span>
@@ -10119,7 +10060,7 @@ pub fn render_playground_html() -> String {
                 <div class="info-guide-grid">
                     <div class="info-guide-box">
                         <div class="info-box-title">📖 O Que É</div>
-                        <p class="info-box-text">Controlador de instâncias reais de Google Chrome / Chromium via protocolo CDP com resolução de elementos por acessibilidade (<code>ByRole</code>) e chaves de idempotência.</p>
+                        <p class="info-box-text">The local ALR engine runs the selected task against a simulated DOM. These examples do not open a real browser or change external sites.</p>
                     </div>
                     <div class="info-guide-box">
                         <div class="info-box-title">🎯 Por Que & Objetivo</div>
@@ -10640,7 +10581,7 @@ pub fn render_playground_html() -> String {
                                 <span>👨‍⚖️</span>
                                 <span>Local ALR qualification rules</span>
                             </span>
-                            <button class="btn-api-modal" onclick="runLeadLlmValidation()" style="padding: 4px 10px; font-size: 11px; background: rgba(0, 210, 255, 0.12); border-color: rgba(0, 210, 255, 0.35); color: var(--accent-cyan);">
+                            <button class="btn-api-modal" onclick="runLeadValidation()" style="padding: 4px 10px; font-size: 11px; background: rgba(0, 210, 255, 0.12); border-color: rgba(0, 210, 255, 0.35); color: var(--accent-cyan);">
                                 <span>⚡</span>
                                 <span>Validar Dossiê</span>
                             </button>
@@ -10668,9 +10609,9 @@ pub fn render_playground_html() -> String {
                         <div style="display: flex; gap: 8px; margin-bottom: 8px;">
                             <input type="text" class="wa-text-input" id="wa-learn-answer" aria-label="Reviewed answer" placeholder="Optional reviewed answer">
                             <input type="text" class="wa-text-input" id="wa-learn-input-q" placeholder="Ex: Qual a carência mínima para aposentadoria por idade?" style="font-size: 12px; padding: 7px 10px;">
-                            <button class="btn-api-modal" onclick="runLeadAutoLearnQdrant()" style="padding: 6px 12px; font-size: 11px; white-space: nowrap; background: rgba(0, 255, 136, 0.12); border-color: rgba(0, 255, 136, 0.35); color: var(--accent-lime);">
+                            <button class="btn-api-modal" onclick="runLeadMemory()" style="padding: 6px 12px; font-size: 11px; white-space: nowrap; background: rgba(0, 255, 136, 0.12); border-color: rgba(0, 255, 136, 0.35); color: var(--accent-lime);">
                                 <span>🧠</span>
-                                <span>Memorizar</span>
+                                <span>Look up / Save</span>
                             </button>
                         </div>
                         <div id="wa-learn-feedback" style="font-size: 11.5px; color: var(--text-muted); font-family: var(--font-mono);">
@@ -12722,7 +12663,7 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
                 items: [
                     { id: "auto_sales_copilot", view: "sales_copilot", title: "💼 Sales Call Copilot", sub: "Google Meet + Objection Handling in < 1ms", icon: "💼", badge: "Meet + JEV" },
                     { id: "auto_voice", view: "alr_voice", title: "🎙️ ALR Voice Extension", sub: "Real-time voice control in Chrome", icon: "🎙️", badge: "Side Panel" },
-                    { id: "auto_browser", view: "browser", title: "CDP Web Automation", sub: "Chromium CDP with selector self-healing", icon: "🌐", badge: "Self-Healing" },
+                    { id: "auto_browser", view: "browser", title: "Web QA simulation", sub: "Local ALR checks with a simulated DOM", icon: "🌐", badge: "Self-Healing" },
                     { id: "auto_os", view: "os", title: "Physical OS Control", sub: "Mouse, keyboard, 20Hz rate limit and panic", icon: "🖱️", badge: "Safe Input" },
                     { id: "auto_whatsapp", view: "whatsapp", title: "Social Security WhatsApp", sub: "Triage, Feasibility & Handover to Lawyer", icon: "⚖️", badge: "Leads Desk" }
                 ]
@@ -16129,26 +16070,29 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
             const targetX = Math.floor(Math.random() * 400) + 100;
             const targetY = Math.floor(Math.random() * 300) + 80;
 
-            virtualCursor.style.left = `${(targetX / 600) * 100}%`;
-            virtualCursor.style.top = `${(targetY / 450) * 100}%`;
-            coordsSpan.textContent = `X: ${targetX} │ Y: ${targetY} (${act.toUpperCase()})`;
-
-            await fetch('/api/v1/os/mouse', {
+            const response = await fetch('/api/v1/os/mouse', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ x: targetX, y: targetY, action: act, dry_run: true })
             });
+            const result = await response.json();
+            if (!result.success) { coordsSpan.textContent = result.error; return; }
+            virtualCursor.style.left = `${(targetX / 600) * 100}%`;
+            virtualCursor.style.top = `${(targetY / 450) * 100}%`;
+            coordsSpan.textContent = `X: ${targetX} │ Y: ${targetY} (${act.toUpperCase()})`;
+
         };
 
         window.triggerKeyboardAction = async function(act) {
             const inputElem = document.getElementById('os-keyboard-text');
             const text = inputElem.value;
-            await fetch('/api/v1/os/keyboard', {
+            const resp = await fetch('/api/v1/os/keyboard', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ text, action: act, dry_run: true })
             });
-            alert(`[SafeInputController] Ação '${act}' executada com taxa de 20 Hz no OS com sucesso!`);
+            const result = await resp.json();
+            alert(result.success ? result.mode + ' · ' + result.action + ' · ' + result.latency_micros + ' µs' : result.error);
         };
 
         window.triggerEmergencyKillSwitch = async function() {
@@ -16169,7 +16113,7 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
                 body: JSON.stringify({ task: taskName })
             });
             const data = await resp.json();
-            alert(`🌐 [Chromium CDP] Tarefa '${data.task}' executada com sucesso!\nDOM Verificado: ${data.dom_verified}\nPós-condição: ${data.post_condition}\nLatência: ${data.latency_ms}ms`);
+            alert(data.error || `ALR · Simulated DOM · ${data.task} · ${data.success ? 'Passed' : 'Review required'} · ${data.steps_executed} steps · ${data.latency_ms.toFixed(2)} ms`);
         };
 
         const trackpadArea = document.getElementById('trackpad-area');
@@ -17155,10 +17099,15 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
                 const res = await fetch('/api/v1/qa/run-demo', { method: 'POST' });
                 const data = await res.json();
                 
+                if (!data.web_report || !data.program_report) {
+                    if (title) title.textContent = data.error || 'QA failed';
+                    if (badge) badge.textContent = 'Error';
+                    return;
+                }
                 if (title) title.textContent = `Resultado: ${data.web_report.suite_name} (${data.web_report.total_duration_ms}ms)`;
                 if (badge) {
                     badge.textContent = data.web_report.verdict_text;
-                    badge.style.color = '#10b981';
+                    badge.style.color = data.success ? '#10b981' : '#ef4444';
                 }
 
                 const allResults = [...data.web_report.results, ...data.program_report.results];
@@ -18310,7 +18259,7 @@ cargo check --workspace<button class="btn-copy-code" onclick="copySnippet(this)"
                     <ul style="font-size:12px; color:#94a3b8; line-height:1.6; padding-left:20px; margin:6px 0;">
                         <li><strong>Ouvido (Dual-Channel pt-BR):</strong> Escuta simultaneamente o microfone do vendedor (Canal 1) e o áudio da aba do Google Meet (Canal 2) via Web Speech API nativa no Chrome. Sem custos de transcrição ou chaves externas.</li>
                         <li><strong>Decisão Tipada Quádrupla:</strong> A cada frase do cliente, uma única chamada ao ALR avalia quatro perguntas em paralelo: <code>tem_objecao</code> (Noul), <code>objecao</code> (Choice), <code>fase</code> (Choice) e <code>terminou_de_falar</code> (Noul) em &lt; 1 ms.</li>
-                        <li><strong>Auto-Aprendizado por LLM:</strong> Se o cliente trouxer uma objeção inédita, o Professor LLM formula os argumentos na hora e cristaliza a nova regra no LearningLedger para reuso instantâneo a $0.00.</li>
+                        <li><strong>ALR sales policies:</strong> The local rule engine selects a response and records it in the ledger.</li>
                     </ul>
 
                     <div style="font-size:13px; font-weight:700; color:#ffffff; margin-top:14px;">2. Como Iniciar em 3 Passos Rápidos</div>
@@ -20685,7 +20634,7 @@ Lead Frio: apenas olhando, documentação, onde posso baixar`;
                     tool_name: "dataset_heavy_eval",
                     description: "Avaliação massiva de 10.000 amostras com matriz de confusão",
                     simulated_ms: 150,
-                    payload_result: "Métricas consolidadas: Acurácia 99.4%, F1-Score 0.992, Zero Regressões."
+                    payload_result: "ALR sandbox task completed."
                 }, null, 2);
             }
             opsInputLabel.textContent = alrExample(opsInputLabel.textContent);
@@ -22058,7 +22007,7 @@ Lead Frio: apenas olhando, documentação, onde posso baixar`;
             }
         };
 
-        window.runLeadLlmValidation = async function() {
+        window.runLeadValidation = async function() {
             const resultBox = document.getElementById('wa-llm-val-result');
             if (!resultBox) return;
             resultBox.innerHTML = '⚖️ Running ALR rules…';
@@ -22087,7 +22036,7 @@ Lead Frio: apenas olhando, documentação, onde posso baixar`;
             }
         };
 
-        window.runLeadAutoLearnQdrant = async function() {
+        window.runLeadMemory = async function() {
             const input = document.getElementById('wa-learn-input-q');
             const feedback = document.getElementById('wa-learn-feedback');
             if (!input || !feedback) return;
