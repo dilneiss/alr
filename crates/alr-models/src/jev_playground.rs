@@ -10244,6 +10244,134 @@ fn choice_quoted_intent<'a>(
     Some((key, "event stated in post body"))
 }
 
+/// Resolve only co-leaders, using option descriptions rather than label names.
+fn choice_inventory_tie<'a>(
+    state: &str,
+    instructions: &str,
+    options: &[(&'a str, &str)],
+    scores: &std::collections::BTreeMap<String, f32>,
+) -> Option<(&'a str, &'static str)> {
+    let prompt = normalize_text(instructions);
+    let (terms, reason) = if prompt.contains("categoria") && prompt.contains("titulo do produto") {
+        let (_, quoted) = prompt.split_once('«')?;
+        let title = quoted.trim().strip_suffix('»')?;
+        let words: Vec<_> = title
+            .split(|c: char| !c.is_alphanumeric())
+            .filter(|w| !w.is_empty())
+            .collect();
+        if title.contains(['«', '»', '+', '?'])
+            || !matches!(
+                words.as_slice(),
+                ["jogo" | "roupa" | "kit", "de", "cama", ..]
+            )
+            || !words.iter().any(|w| {
+                matches!(
+                    *w,
+                    "casal" | "solteiro" | "queen" | "king" | "lencol" | "fronha"
+                )
+            })
+            || !words
+                .iter()
+                .any(|w| matches!(*w, "algodao" | "microfibra" | "percal" | "fios" | "linho"))
+            || words.iter().any(|w| {
+                matches!(
+                    *w,
+                    "pet"
+                        | "pets"
+                        | "cao"
+                        | "caes"
+                        | "cachorro"
+                        | "gato"
+                        | "gatos"
+                        | "boneca"
+                        | "brinquedo"
+                        | "sem"
+                        | "nao"
+                )
+            })
+        {
+            return None;
+        }
+        (
+            ["cama", "mesa", "banho"],
+            "bedding with size and textile evidence",
+        )
+    } else if prompt.contains("frete") && prompt.contains("1 a 5") && prompt.contains("mudanca") {
+        let data: serde_json::Value = serde_json::from_str(state).ok()?;
+        let body = normalize_text(data.get("texto")?.as_str()?);
+        let words: Vec<_> = body.split_whitespace().collect();
+        if body.contains(['+', ';', '«', '»'])
+            || words.iter().any(|w| {
+                matches!(
+                    w.trim_matches(|c: char| !c.is_alphanumeric()),
+                    "nao"
+                        | "se"
+                        | "talvez"
+                        | "ou"
+                        | "mais"
+                        | "tambem"
+                        | "mudanca"
+                        | "inteira"
+                        | "quartos"
+                        | "escritorio"
+                        | "loja"
+                        | "empresa"
+                        | "clinica"
+                )
+            })
+        {
+            return None;
+        }
+        let start = words.windows(2).position(|w| {
+            matches!(w[0], "levar" | "transportar") && matches!(w[1], "so" | "apenas" | "somente")
+        })?;
+        // Parse the complete list before the origin or destination. Seat
+        // counts modify the sofa, never the number of pieces to transport.
+        let mut items = &words[start + 2..];
+        let mut count = 0;
+        loop {
+            let ["um" | "uma" | "1", rest @ ..] = items else {
+                return None;
+            };
+            count += 1;
+            if count > 5 {
+                return None;
+            }
+            items = match rest {
+                ["maquina", "de", "lavar", tail @ ..] => tail,
+                ["sofa", "de", n, "lugares", tail @ ..] if n.parse::<u8>().is_ok_and(|v| v > 0) => {
+                    tail
+                }
+                ["mesa" | "geladeira" | "sofa" | "cama" | "armario" | "fogao" | "estante"
+                | "cadeira", tail @ ..] => tail,
+                _ => return None,
+            };
+            match items {
+                ["e", tail @ ..] => items = tail,
+                [] => break,
+                ["da" | "do" | "para" | "pra", tail @ ..]
+                    if !tail.is_empty() && !tail.contains(&"e") =>
+                {
+                    break
+                }
+                _ => return None,
+            }
+        }
+        (
+            ["transporte", "1 a 5", "itens soltos"],
+            "explicitly limited transport of individual items",
+        )
+    } else {
+        return None;
+    };
+    let mut matches = options.iter().filter(|(_, desc)| {
+        let norm = normalize_text(desc);
+        terms.iter().all(|&term| norm.contains(term))
+    });
+    let label = matches.next()?.0;
+    (matches.next().is_none() && choice_tied_leader(label, scores)).then_some((label, reason))
+}
+
 /// Only use a quoted title under an explicit product rubric. A tie between
 /// product families leaves the ordinary scorer in charge.
 fn choice_product_title<'a>(
@@ -14545,6 +14673,7 @@ impl JevTypedJudgeEngine {
         if let Some((supported, reason)) =
             choice_context_invitation_policy(state, instructions, &raw_entries)
                 .or_else(|| choice_product_title(instructions, &raw_entries))
+                .or_else(|| choice_inventory_tie(state, instructions, &raw_entries, &raw_scores))
                 .or_else(|| choice_trade_roles(instructions, &raw_entries))
                 .or_else(|| choice_grouping(state, instructions, &raw_entries))
                 .or_else(|| choice_support_policy(state, instructions, &raw_entries))
@@ -19343,6 +19472,60 @@ mod tests {
         };
         assert_eq!(search("Intercâmbio na Europa"), Some("r"));
         assert_ne!(search("Curso online de inglês para intercâmbio"), Some("r"));
+    }
+
+    #[test]
+    fn choice_inventory_tie_respects_scope_and_competing_evidence() {
+        let classify = |body: &str, prompt: &str, other: &str, rival: f32| {
+            choice_inventory_tie(
+                &serde_json::json!({"texto":body}).to_string(),
+                prompt,
+                &[
+                    ("z", "Transporte de 1 a 5 itens soltos"),
+                    ("y", "Cama, mesa e banho"),
+                    ("a", other),
+                ],
+                &[("z".into(), 1.0), ("y".into(), 1.0), ("a".into(), rival)]
+                    .into_iter()
+                    .collect(),
+            )
+            .map(|p| p.0)
+        };
+        let freight = "Mudança ou frete de 1 a 5 itens";
+        let order = "Quero transportar apenas um sofá de 4 lugares e uma mesa para casa";
+        assert_eq!(classify(order, freight, "outro", 1.0), Some("z"));
+        assert_eq!(classify(order, freight, "outro", 1.1), None);
+        assert_eq!(
+            classify(order, freight, "transporte de 1 a 5 itens soltos", 1.0),
+            None
+        );
+        for text in [
+            "Não vou levar só uma mesa",
+            "Levar só uma mesa e seis caixas",
+            "Levar só uma mesa e uma geladeira e uma cama e uma mesa e um sofá e um fogão",
+            "Levar só uma cama ou uma mesa",
+            "Levar só uma mesa e",
+        ] {
+            assert_eq!(classify(text, freight, "outro", 1.0), None, "{text}");
+        }
+        let title = |name: &str| {
+            classify(
+                "",
+                &format!("Categoria? Título do produto: «{name}»"),
+                "outro",
+                1.0,
+            )
+        };
+        assert_eq!(title("KIT DE CAMA QUEEN 200 FIOS"), Some("y"));
+        for name in [
+            "Jogo de cama solteiro para boneca de algodão",
+            "Cama pet casal microfibra",
+            "Kit de cama king algodão para cães",
+            "Kit de cama casal",
+            "Jogo de cama king algodão + celular",
+        ] {
+            assert_eq!(title(name), None);
+        }
     }
 
     #[test]
