@@ -9,7 +9,7 @@
     <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-22863a" /></a>
     <a href="https://github.com/dilneiss/alr"><img alt="GitHub stars" src="https://img.shields.io/github/stars/dilneiss/alr?style=social" /></a>
   </p>
-  <p><a href="#quick-start"><strong>Try it locally</strong></a> · <a href="#how-it-works">How it works</a> · <a href="#learning-lab">Learning Lab</a> · <a href="#integrations">Integrations</a> · <a href="docs/decisions/api-reference.md">API reference</a></p>
+  <p><a href="#quick-start"><strong>Try it locally</strong></a> · <a href="#how-it-works">How it works</a> · <a href="#learning-lab">Learning Lab</a> · <a href="#integrations">Integrations</a> · <a href="docs/decisions/api-reference.md">API reference</a> · <a href="docs/wiki/README.md">Project wiki</a></p>
 </div>
 
 <p align="center">

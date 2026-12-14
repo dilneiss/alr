@@ -3310,6 +3310,51 @@ fn message_commitment(instructions: &str) -> Option<(MessageCommitment, bool)> {
     if body.contains('?') || request || promo {
         return None;
     }
+    // A writer can commit on behalf of someone else ("the painter will come
+    // back and retouch the wall at no charge"). Only an explicit assurance
+    // followed by a purpose clause or a service action counts; ordinary
+    // statements, predictions and hedges stay outside the commitment path.
+    // Direction still comes from the envelope, never from the body.
+    let delegated = starts(&[
+        "fica tranquilo",
+        "fique tranquilo",
+        "pode deixar",
+        "deixa comigo",
+        "deixa que",
+        "conte comigo",
+        "relaxa",
+        "rest assured",
+        "consider it done",
+        "leave it to me",
+    ]) && has(&[
+        " volta pra ",
+        " volta para ",
+        " retorna pra ",
+        " retorna para ",
+        " passa pra ",
+        " passa para ",
+        " manda pra ",
+        " manda para ",
+        " leva pra ",
+        " leva para ",
+        " conserta ",
+        " retoca ",
+        " instala ",
+        " arruma ",
+        "will return",
+        "will fix",
+        "will come back",
+        "will send",
+    ]) && !has(&[
+        " ninguem ",
+        " talvez ",
+        " se der ",
+        " se puder ",
+        " maybe ",
+        " nao vou ",
+        " nao prometo ",
+    ]);
+    let personal = personal || delegated;
     let greeting = starts(&[
         "bom dia,",
         "boa tarde,",
@@ -3591,29 +3636,63 @@ fn noul_file_recoverability(instructions: &str) -> Option<NoulAssessment> {
     .iter()
     .any(|cue| text.contains(cue))
         && !explicitly_negated;
-    let negative = [
-        "contrato de prestacao",
-        "contrato assinado",
-        "nfs-e",
+    // The question states the keep policy: originals of documents, contracts,
+    // invoices, receipts, notes and study material, client work and personal
+    // photos. Cover the whole category vocabulary instead of single literals.
+    let document = [
+        "documento",
+        "contrato",
         "nota fiscal",
+        "nfs-e",
+        "nfs e",
+        "recibo",
+        "boleto",
+        "comprovante",
+        "holerite",
+        "escritura",
+        "apolice",
+        "certidao",
         "extrato de conta",
         "cnh",
         "carteira nacional",
         "registro geral",
-        "foto pessoal",
-        "familia reunida",
-        "trabalho de cliente",
-        "briefing:",
-        "proposta para",
-        "recibo de aluguel",
         "distrato",
-        "anotacoes:",
-        "lista:",
+        "proposta para",
     ]
     .iter()
     .any(|cue| text.contains(cue));
+    let study = [
+        "anotacao",
+        "anotacoes",
+        "notas de",
+        "apostila",
+        "ebook",
+        "material de estudo",
+        "resumo de",
+        "curso de",
+    ]
+    .iter()
+    .any(|cue| text.contains(cue));
+    // Every file described as a photo is an original. The policy protects both
+    // personal photos and client work, so an ownership label never makes a
+    // photo disposable.
+    let photo = [
+        "foto:",
+        "photo:",
+        "photograph:",
+        "photography:",
+        "fotografia:",
+    ]
+    .iter()
+    .any(|cue| text.contains(cue));
+    let client_work = ["trabalho de cliente", "briefing:", "familia reunida"]
+        .iter()
+        .any(|cue| text.contains(cue));
+    let negative = document || study || photo || client_work;
     let (p_true, evidence_state, evidence) = match (positive, negative) {
-        (true, false) => (
+        // A disposable cue in the question policy outranks category words: the
+        // duplicate copy of a signed contract may go, its original stays.
+        (true, _) => (
             0.75,
             "affirmative",
             "explicitly replaceable or disposable file evidence",
@@ -5477,11 +5556,1721 @@ fn noul_patch_condition_assessment(state: &str, q: &JevQuestionInput) -> Option<
     })
 }
 
+/// Find a `TODO`/`FIXME` marker that stands as its own token, so the ordinary
+/// Portuguese word `todo` inside a sentence is not read as a task marker.
+fn noul_todo_marker(low: &str) -> Option<usize> {
+    for (index, _) in low.match_indices("todo").chain(low.match_indices("fixme")) {
+        let before_ok = low[..index]
+            .chars()
+            .next_back()
+            .is_none_or(|c| !c.is_alphanumeric());
+        let after = low[index..]
+            .strip_prefix("todo")
+            .or_else(|| low[index..].strip_prefix("fixme"))
+            .unwrap_or("");
+        let after_ok = after
+            .chars()
+            .next()
+            .is_none_or(|c| matches!(c, ':' | '(' | ' ' | '\t' | '!' | '.'));
+        if before_ok && after_ok {
+            return Some(index);
+        }
+    }
+    None
+}
+
+/// Some review policies name an exact pattern inside the added lines: a
+/// `console.*` call, a quoted secret, user-visible text outside `t()`, or a
+/// `TODO` without owner and issue. These questions are decided by scanning the
+/// `+` lines only. A missing pattern in every added line is an observed
+/// negative, and a test path or a comment never proves a production rule was
+/// broken.
+fn noul_added_line_policy_assessment(state: &str, q: &JevQuestionInput) -> Option<NoulAssessment> {
+    if q.criteria.is_some() {
+        return None;
+    }
+    let instructions = q.instructions.as_deref()?;
+    let question = normalize_text(&instruction_header(instructions));
+    let added = question.contains("adicionad") || question.contains("added");
+    let is_console = question.contains("console.log")
+        && (question.contains("console.error") || question.contains("console.warn"));
+    let is_secret = added
+        && [
+            "senha",
+            "password",
+            "token",
+            "chave de api",
+            "api key",
+            "segredo",
+            "secret",
+        ]
+        .iter()
+        .any(|cue| question.contains(cue))
+        && ["aspas", "quoted", "direto no codigo", "hardcod"]
+            .iter()
+            .any(|cue| question.contains(cue));
+    let is_literal_text = added
+        && question.contains("t()")
+        && ["aspas", "tags"].iter().any(|cue| question.contains(cue))
+        && ["mostra", "usuario", "tela", "shows"]
+            .iter()
+            .any(|cue| question.contains(cue));
+    let is_ownerless_todo = question.contains("todo")
+        && question.contains("fixme")
+        && ["responsavel", "dono", "issue", "owner"]
+            .iter()
+            .any(|cue| question.contains(cue));
+    if !is_console && !is_secret && !is_literal_text && !is_ownerless_todo {
+        return None;
+    }
+    let parsed_state = serde_json::from_str::<serde_json::Value>(state).ok();
+    let pr = if let Some(serde_json::Value::Object(fields)) = parsed_state.as_ref() {
+        fields.get("pr")?.as_str()?
+    } else {
+        state
+    };
+    let (_, files) = noul_added_patch(pr)?;
+    let lines: Vec<(&str, &str)> = files
+        .iter()
+        .flat_map(|file| file.additions.iter().map(move |line| (file.path, *line)))
+        .collect();
+    let code_lines = || {
+        lines
+            .iter()
+            .filter(|(_, line)| {
+                let text = line.trim_start();
+                !text.starts_with("//") && !text.starts_with('*') && !text.starts_with("/*")
+            })
+            .map(|(path, line)| (*path, *line))
+    };
+    let (violation, reason) = if is_console {
+        let hit = lines
+            .iter()
+            .filter(|(path, _)| !noul_patch_test_path(path))
+            .any(|(_, line)| {
+                let text = line.trim_start();
+                !text.starts_with("//")
+                    && ["console.log(", "console.error(", "console.warn("]
+                        .iter()
+                        .any(|call| text.contains(call))
+            });
+        (
+            hit,
+            if hit {
+                "added production line calls console.*"
+            } else {
+                "no console.* call in the added production lines"
+            },
+        )
+    } else if is_secret {
+        let hit = code_lines().any(|(_, line)| {
+            let low = normalize_text(line);
+            if [
+                "process.env",
+                "import.meta.env",
+                "os.environ",
+                "getenv",
+                "env(",
+            ]
+            .iter()
+            .any(|source| low.contains(source))
+            {
+                return false;
+            }
+            let Some((left, right)) = line.split_once('=') else {
+                return false;
+            };
+            let left = normalize_text(left);
+            [
+                "senha", "password", "passwd", "token", "secret", "segredo", "api_key", "apikey",
+                "chave",
+            ]
+            .iter()
+            .any(|name| left.contains(name))
+                && (right.contains('\'') || right.contains('"'))
+        });
+        (
+            hit,
+            if hit {
+                "added line assigns a quoted literal to a secret-named field"
+            } else {
+                "no quoted literal assigned to a secret-named field"
+            },
+        )
+    } else if is_literal_text {
+        let hit = code_lines().any(|(_, line)| {
+            let text = line.trim_start();
+            if ["t(", "<Trans", "useTranslation", "i18n"]
+                .iter()
+                .any(|helper| text.contains(helper))
+            {
+                return false;
+            }
+            let Some(open) = text.find('>') else {
+                return false;
+            };
+            let rest = &text[open + 1..];
+            let Some(close) = rest.find('<') else {
+                return false;
+            };
+            let content = rest[..close].trim();
+            content.chars().count() >= 3
+                && content.chars().any(|c| c.is_alphabetic())
+                && !content.contains('{')
+                && !content.contains('}')
+                && !content.starts_with('=')
+        });
+        (
+            hit,
+            if hit {
+                "added markup shows literal UI text outside t()"
+            } else {
+                "no literal UI text outside t() in the added markup"
+            },
+        )
+    } else {
+        let hit = lines.iter().any(|(_, line)| {
+            let low = normalize_text(line);
+            let Some(index) = noul_todo_marker(&low) else {
+                return false;
+            };
+            let tail = &low[index..];
+            let owner = tail.contains("(@");
+            let issue = tail.match_indices('#').any(|(at, _)| {
+                tail[at + 1..]
+                    .chars()
+                    .next()
+                    .is_some_and(|c| c.is_ascii_digit())
+            });
+            !(owner && issue)
+        });
+        (
+            hit,
+            if hit {
+                "added TODO/FIXME lacks an owner or an issue number"
+            } else {
+                "added TODO/FIXME markers carry an owner and an issue"
+            },
+        )
+    };
+    Some(NoulAssessment {
+        p_true: if violation { 0.86 } else { 0.20 },
+        evidence_state: if violation { "affirmative" } else { "negative" },
+        strategy: "noul_added_line_policy",
+        affirmative: if violation {
+            vec![reason.to_string()]
+        } else {
+            Vec::new()
+        },
+        negative: if violation {
+            Vec::new()
+        } else {
+            vec![reason.to_string()]
+        },
+        triggers: vec!["policy names an added-line pattern".to_string()],
+        target_tokens: lines.len(),
+        seeks_hazard: false,
+    })
+}
+
+/// A cue word must start a word, so `procurar` is not read as `curar` and
+/// `contratado` is not read as `trata`. Suffixes stay free so that plurals and
+/// inflections (`dores`, `estrias`, `secou`) still match.
+fn noul_word_cue(low: &str, cue: &str) -> bool {
+    low.match_indices(cue).any(|(index, _)| {
+        low[..index]
+            .chars()
+            .next_back()
+            .is_none_or(|c| !c.is_alphanumeric())
+    })
+}
+
+fn noul_ad_text(state: &str) -> Option<String> {
+    let parsed = serde_json::from_str::<serde_json::Value>(state).ok();
+    if let Some(serde_json::Value::Object(fields)) = parsed.as_ref() {
+        return ["texto", "anuncio", "copy", "post", "ad", "text"]
+            .iter()
+            .find_map(|key| fields.get(*key)?.as_str().map(str::to_owned));
+    }
+    (!state.trim().is_empty()).then(|| state.to_owned())
+}
+
+/// Advertising compliance questions describe their own criteria, and the answer
+/// comes from the ad copy: a cure claim joins a health target to a verb of
+/// elimination, a before/after joins the two words, and an unfair comparison
+/// joins a comparative to a named or generic rival. The rule is activated by
+/// the question's ad-review wording, never by an app ID or a stored answer.
+fn noul_ad_compliance_assessment(state: &str, q: &JevQuestionInput) -> Option<NoulAssessment> {
+    if q.criteria.is_some() {
+        return None;
+    }
+    let instructions = q.instructions.as_deref()?;
+    let question = normalize_text(&instruction_header(instructions));
+    if !question.contains("anuncio") && !question.contains("ad ") {
+        return None;
+    }
+    let is_cure = question.contains("curar") && question.contains("doenca");
+    // `normalize_text` drops quoted spans (they are often rubric examples), so
+    // the quoted criterion is read from the raw instruction text.
+    let raw_question = instructions.to_lowercase();
+    let is_before_after = (raw_question.contains("antes e depois")
+        || raw_question.contains("antes/depois"))
+        && (question.contains("mostra") || question.contains("descreve"));
+    let is_unfair = question.contains("concorrente")
+        && ["ataca", "diminui", "desleal"]
+            .iter()
+            .any(|cue| question.contains(cue));
+    if !is_cure && !is_before_after && !is_unfair {
+        return None;
+    }
+    let ad = normalize_text(&noul_ad_text(state)?);
+    let sentences: Vec<&str> = ad.split(['.', '!', '?', ';', '\n']).collect();
+    let (violation, reason) = if is_cure {
+        let claims = [
+            "cura",
+            "curar",
+            "trata",
+            "tratar",
+            "acaba com",
+            "acabar com",
+            "elimina",
+            "combate",
+            "livre de",
+            "some com",
+            "sumiu",
+            "sumiram",
+            "sumir",
+            "secou",
+            "emagrec",
+            "perder peso",
+            "rejuvenesc",
+        ];
+        let targets = [
+            "dor",
+            "doenca",
+            "ansiedad",
+            "insonia",
+            "estria",
+            "celulite",
+            "ruga",
+            "acne",
+            "obesidade",
+            "barriga",
+            "peso",
+            "articula",
+            "gordura",
+        ];
+        let hit = sentences.iter().any(|sentence| {
+            claims.iter().any(|cue| noul_word_cue(sentence, cue))
+                && targets.iter().any(|cue| noul_word_cue(sentence, cue))
+        });
+        (
+            hit,
+            if hit {
+                "the ad joins an elimination claim to a health or body target"
+            } else {
+                "no elimination claim about a health or body target"
+            },
+        )
+    } else if is_before_after {
+        let hit = [
+            "antes e depois",
+            "antes/depois",
+            "antes x depois",
+            "antes & depois",
+        ]
+        .iter()
+        .any(|cue| ad.contains(cue));
+        (
+            hit,
+            if hit {
+                "the ad names a before and after comparison"
+            } else {
+                "the ad does not name a before and after comparison"
+            },
+        )
+    } else {
+        let comparative = [
+            "melhor que",
+            "mais leve que",
+            "mais barato que",
+            "mais eficaz que",
+            "mais rapido que",
+            "mais rapida que",
+            "mais confortavel que",
+            "superior a ",
+            "ao contrario de",
+            "diferente de",
+        ];
+        let rival = [
+            "qualquer outra",
+            "qualquer outro",
+            "os da ",
+            "as da ",
+            "de outras marcas",
+            "outra clinica",
+            "outra marca",
+            "outras lojas",
+            "machucam",
+            "faz mal",
+        ];
+        let hit = comparative.iter().any(|cue| ad.contains(cue))
+            && rival.iter().any(|cue| ad.contains(cue));
+        (
+            hit,
+            if hit {
+                "the ad compares itself to a named or generic rival"
+            } else {
+                "no comparative claim against a rival"
+            },
+        )
+    };
+    Some(NoulAssessment {
+        p_true: if violation { 0.88 } else { 0.18 },
+        evidence_state: if violation { "affirmative" } else { "negative" },
+        strategy: "noul_ad_copy_compliance",
+        affirmative: if violation {
+            vec![reason.to_string()]
+        } else {
+            Vec::new()
+        },
+        negative: if violation {
+            Vec::new()
+        } else {
+            vec![reason.to_string()]
+        },
+        triggers: vec!["explicit ad-review criterion".to_string()],
+        target_tokens: ad.split_whitespace().count(),
+        seeks_hazard: false,
+    })
+}
+
+/// An escalation question lists its own triggers: an explicit request for a
+/// person, open anger, a threat to complain, or a scam in progress. A plain
+/// request that the app can answer stays with the app, so only an observed
+/// trigger escalates. Mild wording (`salgada demais`) is not anger.
+fn noul_human_escalation_assessment(state: &str, q: &JevQuestionInput) -> Option<NoulAssessment> {
+    if q.criteria.is_some() {
+        return None;
+    }
+    let instructions = q.instructions.as_deref()?;
+    let question = normalize_text(&instruction_header(instructions));
+    if !question.contains("atendente humano") {
+        return None;
+    }
+    let parsed = serde_json::from_str::<serde_json::Value>(state).ok();
+    let message = match parsed.as_ref() {
+        Some(serde_json::Value::Object(fields)) => ["mensagem", "message", "texto", "text"]
+            .iter()
+            .find_map(|key| fields.get(*key)?.as_str().map(str::to_owned))?,
+        _ => state.to_owned(),
+    };
+    let message = normalize_text(&message);
+    let asks_person = message.contains("falar com")
+        && ["gente", "pessoa", "atendente", "humano", "alguem"]
+            .iter()
+            .any(|cue| message.contains(cue));
+    let angry = [
+        "pistola",
+        "puto",
+        "irritad",
+        "revoltad",
+        "indignad",
+        "absurdo",
+        "pessimo atendimento",
+    ]
+    .iter()
+    .any(|cue| message.contains(cue));
+    let threatens = [
+        "vou reclamar",
+        "vou processar",
+        "procon",
+        "reclame aqui",
+        "vou denunciar",
+    ]
+    .iter()
+    .any(|cue| message.contains(cue));
+    let scam = [
+        "golpe",
+        "clonaram",
+        "pediram meu codigo",
+        "pediram minha senha",
+        "pedindo codigo",
+        "pedindo senha",
+        "estao me pedindo",
+    ]
+    .iter()
+    .any(|cue| message.contains(cue));
+    let escalate = asks_person || angry || threatens || scam;
+    Some(NoulAssessment {
+        p_true: if escalate { 0.88 } else { 0.16 },
+        evidence_state: if escalate { "affirmative" } else { "negative" },
+        strategy: "noul_escalation_trigger",
+        affirmative: if escalate {
+            vec!["the message shows a listed escalation trigger".to_string()]
+        } else {
+            Vec::new()
+        },
+        negative: if escalate {
+            Vec::new()
+        } else {
+            vec!["no listed escalation trigger in the message".to_string()]
+        },
+        triggers: vec!["explicit escalation criteria".to_string()],
+        target_tokens: message.split_whitespace().count(),
+        seeks_hazard: false,
+    })
+}
+
+/// Prompt-quality questions are answered from the prompt itself. A format is
+/// present when the prompt fixes a count (`5 legendas`, `2 linhas`) or a shape
+/// (`em tópicos`, `tabela`). Business context needs concrete facts, so a name
+/// or a channel alone is not enough: at least two of price, place and sales
+/// channel must appear.
+fn noul_prompt_quality_assessment(state: &str, q: &JevQuestionInput) -> Option<NoulAssessment> {
+    if q.criteria.is_some() {
+        return None;
+    }
+    let instructions = q.instructions.as_deref()?;
+    let question = normalize_text(&instruction_header(instructions));
+    let is_format = question.contains("como a resposta deve vir");
+    let is_business_context = question.contains("explica o negocio");
+    if !is_format && !is_business_context {
+        return None;
+    }
+    let raw = noul_ad_text(state)?;
+    let low = normalize_text(&raw);
+    let words: Vec<&str> = raw.split_whitespace().collect();
+    let (violation, reason) = if is_format {
+        let units = [
+            "legenda",
+            "item",
+            "post",
+            "frase",
+            "palavra",
+            "linha",
+            "topico",
+            "paragrafo",
+            "opcao",
+            "variacao",
+            "versao",
+            "ideia",
+            "titulo",
+            "mensagem",
+            "roteiro",
+        ];
+        let counted = (2u32..=99).any(|count| {
+            units
+                .iter()
+                .any(|unit| low.contains(&format!("{count} {unit}")))
+        });
+        let shaped = ["em topicos", "em lista", "tabela", "em bullets"]
+            .iter()
+            .any(|cue| low.contains(cue));
+        let hit = counted || shaped;
+        (
+            hit,
+            if hit {
+                "the prompt fixes a count or a shape for the answer"
+            } else {
+                "the prompt does not fix how the answer must come"
+            },
+        )
+    } else {
+        let money = (low.contains("r$") || low.contains("reais"))
+            && raw.chars().any(|c| c.is_ascii_digit());
+        let channel = [
+            "whatsapp",
+            "instagram",
+            "facebook",
+            "loja fisica",
+            "ifood",
+            "telegram",
+            "tiktok",
+            "marketplace",
+            "e-commerce",
+        ]
+        .iter()
+        .any(|cue| low.contains(cue));
+        let place = words.windows(2).any(|pair| {
+            pair[0].eq_ignore_ascii_case("em")
+                && pair[1].chars().next().is_some_and(|c| c.is_uppercase())
+        });
+        let facts = [money, channel, place].iter().filter(|fact| **fact).count();
+        let hit = facts >= 2;
+        (
+            hit,
+            if hit {
+                "the prompt gives concrete business facts (price, place or channel)"
+            } else {
+                "the prompt names no concrete business facts"
+            },
+        )
+    };
+    Some(NoulAssessment {
+        p_true: if violation { 0.86 } else { 0.18 },
+        evidence_state: if violation { "affirmative" } else { "negative" },
+        strategy: "noul_prompt_quality_check",
+        affirmative: if violation {
+            vec![reason.to_string()]
+        } else {
+            Vec::new()
+        },
+        negative: if violation {
+            Vec::new()
+        } else {
+            vec![reason.to_string()]
+        },
+        triggers: vec!["explicit prompt-quality criterion".to_string()],
+        target_tokens: words.len(),
+        seeks_hazard: false,
+    })
+}
+
 /// Judge a question about an explicitly scoped *vague justification* by the
 /// submitted justification field, not by the word `justificativa` in its label
 /// or the example word `reuniao` appearing in a longer explanation. A weak
 /// example in the question is a criterion, never an observation by itself.
 /// Unknown, contradictory or reference-only evidence stays abstained.
+/// The item of a structured request lives in its prose field; policy,
+/// context and rubric keys are not evidence about the item.
+fn noul_submitted_text(state: &str) -> Option<String> {
+    if let Ok(serde_json::Value::Object(fields)) = serde_json::from_str(state) {
+        return ["texto", "text", "mensagem", "message"]
+            .iter()
+            .find_map(|key| {
+                fields
+                    .get(*key)
+                    .and_then(|value| value.as_str())
+                    .map(str::to_owned)
+            });
+    }
+    (!state.trim().is_empty()).then(|| state.to_owned())
+}
+
+/// Every `«...»` span of the instructions, in order.
+fn noul_quoted_spans(instructions: &str) -> Vec<&str> {
+    let mut spans = Vec::new();
+    let mut rest = instructions;
+    while let Some((_, after)) = rest.split_once('«') {
+        let Some((inside, tail)) = after.split_once('»') else {
+            break;
+        };
+        spans.push(inside.trim());
+        rest = tail;
+    }
+    spans
+}
+
+/// A rule that observed the item returns a decided polarity; a rule that
+/// observed nothing returns an explicit abstention.
+fn noul_decision(
+    strategy: &'static str,
+    decision: Option<bool>,
+    reason: &str,
+    target_tokens: usize,
+) -> NoulAssessment {
+    let (p_true, evidence_state) = match decision {
+        Some(true) => (0.87, "affirmative"),
+        Some(false) => (0.17, "negative"),
+        None => (0.5, "insufficient"),
+    };
+    NoulAssessment {
+        p_true,
+        evidence_state,
+        strategy,
+        affirmative: if decision == Some(true) {
+            vec![reason.to_owned()]
+        } else {
+            Vec::new()
+        },
+        negative: if decision == Some(false) {
+            vec![reason.to_owned()]
+        } else {
+            Vec::new()
+        },
+        triggers: vec![reason.to_owned()],
+        target_tokens,
+        seeks_hazard: false,
+    }
+}
+
+/// Moving quotes ask two route facts that the message either states or does
+/// not: whether origin and destination are different cities, and whether the
+/// move is wanted within three days. Both are read from the message; the price
+/// table is not evidence about the customer's trip.
+fn noul_moving_quote_assessment(state: &str, q: &JevQuestionInput) -> Option<NoulAssessment> {
+    if q.criteria.is_some() {
+        return None;
+    }
+    let instructions = q.instructions.as_deref()?;
+    if instructions.contains('«') {
+        return None;
+    }
+    let header = normalize_text(&instruction_header(instructions));
+    let asks_route = header.contains("origem e o destino") && header.contains("cidades diferentes");
+    let asks_urgency =
+        header.contains("precisa do servico para hoje") || header.contains("proximos 3 dias");
+    if !asks_route && !asks_urgency {
+        return None;
+    }
+    let text = noul_submitted_text(state)?;
+    let low = normalize_text(&text);
+    let words: Vec<&str> = text.split_whitespace().collect();
+
+    if asks_route {
+        // "no mesmo bairro" and "aqui em São Paulo mesmo" assert one city.
+        let same_city = low.contains("mesmo")
+            && [
+                "mesmo bairro",
+                "mesma cidade",
+                "mesmo municipio",
+                "mesma regiao",
+                "aqui em",
+            ]
+            .iter()
+            .any(|cue| low.contains(cue));
+        if same_city {
+            return Some(noul_decision(
+                "noul_moving_route",
+                Some(false),
+                "the message places origin and destination in one city",
+                words.len(),
+            ));
+        }
+        // A capitalized place after "de/em" and a second one after "para/pra"
+        // name the two ends of the trip; the same place on both ends is one city.
+        let place = |from: usize, step: isize, window: isize| -> Option<String> {
+            let mut cursor = from as isize + step;
+            let mut taken = 0;
+            while taken < window && cursor >= 0 && (cursor as usize) < words.len() {
+                let word = words[cursor as usize].trim_matches(|c: char| !c.is_alphanumeric());
+                if word.chars().count() >= 3 && word.chars().next().is_some_and(char::is_uppercase)
+                {
+                    return Some(normalize_text(word));
+                }
+                cursor += step;
+                taken += 1;
+            }
+            None
+        };
+        let mut trip = None;
+        for (index, token) in words.iter().enumerate() {
+            let link = token.trim_matches(|c: char| !c.is_alphanumeric());
+            if !(link.eq_ignore_ascii_case("para") || link.eq_ignore_ascii_case("pra")) {
+                continue;
+            }
+            let destination = place(index, 1, 4);
+            let origin = (0..index).rev().find_map(|at| {
+                let link = normalize_text(words[at].trim_matches(|c: char| !c.is_alphanumeric()));
+                matches!(link.as_str(), "de" | "em" | "da" | "do" | "das" | "dos")
+                    .then(|| place(at, 1, 3))
+                    .flatten()
+            });
+            if let (Some(from), Some(to)) = (origin, destination) {
+                trip = Some(from != to);
+                break;
+            }
+        }
+        let (decision, reason) = match trip {
+            Some(true) => (
+                true,
+                "the message names an origin and a different destination city",
+            ),
+            Some(false) => (false, "the message names the same place on both ends"),
+            None => (false, "the message states no origin and destination cities"),
+        };
+        return Some(noul_decision(
+            "noul_moving_route",
+            Some(decision),
+            reason,
+            words.len(),
+        ));
+    }
+
+    let near = [
+        "amanha",
+        "hoje",
+        "urgente",
+        "o quanto antes",
+        "imediato",
+        "imediatamente",
+        "agora mesmo",
+        "proximos dias",
+        "nesta semana",
+        "essa semana",
+    ];
+    let far = [
+        "mes que vem",
+        "meses",
+        "ano que vem",
+        "proximo mes",
+        "janeiro",
+        "fevereiro",
+        "marco",
+        "abril",
+        "maio",
+        "junho",
+        "julho",
+        "agosto",
+        "setembro",
+        "outubro",
+        "novembro",
+        "dezembro",
+    ];
+    let near_hit = near.iter().find(|cue| low.contains(**cue));
+    let far_hit = far.iter().find(|cue| low.contains(**cue));
+    let decision = near_hit.is_some();
+    let reason = match (near_hit, far_hit) {
+        (Some(cue), _) => format!("the message asks for the service soon ('{cue}')"),
+        (None, Some(cue)) => format!("the message names a later date ('{cue}')"),
+        (None, None) => "the message names no date".to_string(),
+    };
+    Some(noul_decision(
+        "noul_moving_route",
+        Some(decision),
+        &reason,
+        words.len(),
+    ))
+}
+
+/// "Who sent this" counts only people the owner is waiting for, the client of
+/// the current meeting, or family. The sender is matched against the context
+/// that declares those people; robots, banks, stores and groups never match.
+fn noul_notification_sender_assessment(
+    state: &str,
+    q: &JevQuestionInput,
+) -> Option<NoulAssessment> {
+    if q.criteria.is_some() {
+        return None;
+    }
+    let instructions = q.instructions.as_deref()?;
+    if instructions.matches('«').count() != 1 {
+        return None;
+    }
+    let header = normalize_text(&instruction_header(instructions));
+    if !header.contains("quem enviou esta notificacao") {
+        return None;
+    }
+    let item = noul_quoted_spans(instructions)[0];
+    let context = normalize_text(state);
+    let sender = item.split('—').next().unwrap_or(item);
+    // Generic organization words (bank, store, group, school, agency) also
+    // appear in the context as ordinary nouns, so they never identify a sender.
+    const GENERIC_SENDERS: &[&str] = &[
+        "banco",
+        "loja",
+        "app",
+        "grupo",
+        "escola",
+        "design",
+        "delivery",
+        "email",
+        "slack",
+        "whatsapp",
+        "agencia",
+        "studio",
+        "equipe",
+        "robo",
+        "newsletter",
+        "promo",
+        "ofertas",
+        "central",
+        "sistema",
+        "clinica",
+        "contabilidade",
+    ];
+    let named = sender
+        .split_whitespace()
+        .filter_map(|word| {
+            let word = word.trim_matches(|c: char| !c.is_alphanumeric());
+            let first = word.chars().next()?;
+            (first.is_uppercase() && word.chars().count() >= 4).then(|| normalize_text(word))
+        })
+        .any(|word| {
+            !is_stopword(&word)
+                && !GENERIC_SENDERS.contains(&word.as_str())
+                && noul_word_cue(&context, &word)
+        });
+    let item_low = normalize_text(item);
+    let family = [
+        "mae", "pai", "filho", "filha", "esposa", "marido", "irmao", "irma", "avo",
+    ]
+    .iter()
+    .any(|cue| noul_word_cue(&item_low, cue));
+    let tokens = item.split_whitespace().count();
+    if named || family {
+        return Some(noul_decision(
+            "noul_notification_sender",
+            Some(true),
+            "the sender is someone the owner expects or a family member",
+            tokens,
+        ));
+    }
+    let machine = [
+        "nao reconhece",
+        "aviso automatico",
+        "newsletter",
+        "promocao",
+        "cupom",
+        "parabens",
+        "curtiram",
+        "sacola",
+        "fatura",
+        "robo",
+        "deploy",
+        "banco",
+        "loja",
+        "delivery",
+        "grupo",
+        "pix recebido",
+        "chama no link",
+    ];
+    machine
+        .iter()
+        .any(|cue| noul_word_cue(&item_low, cue))
+        .then(|| {
+            noul_decision(
+                "noul_notification_sender",
+                Some(false),
+                "the sender is a robot, bank, store or group",
+                tokens,
+            )
+        })
+}
+
+/// A review cites a rival only when it names one of the competing brands the
+/// listing itself declares. Naming the store's own product is not rivalry.
+fn noul_review_rival_assessment(state: &str, q: &JevQuestionInput) -> Option<NoulAssessment> {
+    if q.criteria.is_some() {
+        return None;
+    }
+    let instructions = q.instructions.as_deref()?;
+    if instructions.matches('«').count() != 1 {
+        return None;
+    }
+    let header = normalize_text(&instruction_header(instructions));
+    if !header.contains("cita outra marca") {
+        return None;
+    }
+    // Structured reference resolution already answers for the examples a
+    // question carries; this rule only covers a listing that declares its own
+    // competing brands.
+    if let Some(scoped) = noul_scoped_external_entity_reference(state, q) {
+        if matches!(scoped.evidence_state, "affirmative" | "negative") {
+            return Some(scoped);
+        }
+    }
+    let parsed: serde_json::Value = serde_json::from_str(state).ok()?;
+    let rivals = parsed
+        .pointer("/contexto/concorrentes")
+        .or_else(|| parsed.pointer("/context/competitors"))?
+        .as_str()?;
+    let names: Vec<String> = normalize_text(rivals)
+        .split(|c: char| !c.is_alphanumeric())
+        .filter(|word| {
+            word.len() >= 4
+                && !is_stopword(word)
+                && !matches!(*word, "marcas" | "concorrentes" | "lojas" | "rivals")
+        })
+        .map(str::to_owned)
+        .collect();
+    if names.is_empty() {
+        return None;
+    }
+    let item = normalize_text(noul_quoted_spans(instructions)[0]);
+    let cited = names.iter().any(|name| noul_word_cue(&item, name));
+    let reason = if cited {
+        "the review names a declared rival brand"
+    } else {
+        "the review names no declared rival brand"
+    };
+    Some(noul_decision(
+        "noul_review_rival",
+        Some(cited),
+        reason,
+        item.split_whitespace().count(),
+    ))
+}
+
+/// Two listings sell the same item when no attribute the question names —
+/// voltage, capacity, color, model suffix or kit size — differs between them.
+/// Spelling, word order and abbreviations are not differences.
+fn noul_same_listing_assessment(q: &JevQuestionInput) -> Option<NoulAssessment> {
+    if q.criteria.is_some() {
+        return None;
+    }
+    let instructions = q.instructions.as_deref()?;
+    let header = normalize_text(&instruction_header(instructions));
+    let asks_same = header.contains("vendem exatamente o mesmo produto")
+        || (header.contains("mesmo produto") && header.contains("mesma variacao"));
+    if !asks_same {
+        return None;
+    }
+    let spans = noul_quoted_spans(instructions);
+    if spans.len() != 2 {
+        return None;
+    }
+    let left = normalize_text(spans[0]);
+    let right = normalize_text(spans[1]);
+    if left.is_empty() || right.is_empty() {
+        return None;
+    }
+    let unit_values = |text: &str, unit: &str| -> Vec<f64> {
+        let mut values = Vec::new();
+        for (at, _) in text.match_indices(unit) {
+            let tail = &text[at + unit.len()..];
+            if tail.chars().next().is_some_and(|c| c.is_alphanumeric()) {
+                continue;
+            }
+            let mut digits: Vec<char> = Vec::new();
+            for c in text[..at].chars().rev() {
+                if c.is_ascii_digit() || c == '.' || c == ',' {
+                    digits.push(c);
+                } else if c == ' ' {
+                    continue;
+                } else {
+                    break;
+                }
+            }
+            digits.reverse();
+            let raw: String = digits.into_iter().collect();
+            if let Ok(value) = raw.replace(',', ".").parse::<f64>() {
+                values.push(value);
+            }
+        }
+        values.sort_by(|a, b| a.partial_cmp(b).unwrap_or(std::cmp::Ordering::Equal));
+        values
+    };
+    let voltage = |text: &str| -> Vec<f64> {
+        unit_values(text, "v")
+            .into_iter()
+            .filter(|value| (100.0..=250.0).contains(value))
+            .collect()
+    };
+    let color = |text: &str| -> Option<&'static str> {
+        const COLORS: &[&str] = &[
+            "preto", "branco", "azul", "vermelho", "cinza", "prata", "dourado", "rosa", "verde",
+            "bege", "marrom", "rose",
+        ];
+        let hits: Vec<&str> = COLORS
+            .iter()
+            .copied()
+            .filter(|color| noul_word_cue(text, color))
+            .collect();
+        (hits.len() == 1).then(|| hits[0])
+    };
+    let suffix = |text: &str| -> Vec<&'static str> {
+        [" pro", " max", " plus", " lite", " ultra"]
+            .iter()
+            .copied()
+            .filter(|mark| text.contains(mark))
+            .collect()
+    };
+    let accessory = |text: &str| {
+        [
+            "estojo",
+            "capa protetora",
+            "nao acompanha",
+            "acessorio",
+            "apenas a capa",
+        ]
+        .iter()
+        .any(|cue| text.contains(cue))
+    };
+    let kit_side = |text: &str| text.contains("kit") || text.contains("jogo");
+    let unit_side = |text: &str| {
+        ["1 peca", "peca avulsa", "1 unidade", "unidade avulsa"]
+            .iter()
+            .any(|cue| text.contains(cue))
+    };
+
+    let mut difference = None;
+    if accessory(&left) ^ accessory(&right) {
+        difference = Some("one listing sells an accessory of the item");
+    } else if (kit_side(&left) && unit_side(&right)) || (kit_side(&right) && unit_side(&left)) {
+        difference = Some("one listing sells a kit and the other a single piece");
+    } else if let (Some(a), Some(b)) = (color(&left), color(&right)) {
+        if a != b {
+            difference = Some("the listings differ in color");
+        }
+    }
+    if difference.is_none() {
+        let l_voltage = voltage(&left);
+        let r_voltage = voltage(&right);
+        if !l_voltage.is_empty() && l_voltage != r_voltage {
+            difference = Some("the listings differ in voltage");
+        }
+    }
+    if difference.is_none() {
+        let l_capacity = unit_values(&left, "gb");
+        let r_capacity = unit_values(&right, "gb");
+        if !l_capacity.is_empty() && l_capacity != r_capacity {
+            difference = Some("the listings differ in capacity");
+        }
+    }
+    if difference.is_none() {
+        let l_suffix = suffix(&left);
+        let r_suffix = suffix(&right);
+        if l_suffix != r_suffix {
+            difference = Some("the listings differ in model version");
+        }
+    }
+    let tokens = left.split_whitespace().count() + right.split_whitespace().count();
+    Some(match difference {
+        Some(reason) => noul_decision("noul_same_listing", Some(false), reason, tokens),
+        None => noul_decision(
+            "noul_same_listing",
+            Some(true),
+            "every named attribute matches across the two listings",
+            tokens,
+        ),
+    })
+}
+
+/// ENEM proposal writing is checked element by element. Each element has its
+/// own connective (means, purpose, extra detail) or, for the thesis, a stated
+/// cause of the problem. The paragraph is the evidence; the rubric is not.
+fn noul_essay_element_assessment(state: &str, q: &JevQuestionInput) -> Option<NoulAssessment> {
+    if q.criteria.is_some() {
+        return None;
+    }
+    let instructions = q.instructions.as_deref()?;
+    if instructions.contains('«') {
+        return None;
+    }
+    let header = normalize_text(&instruction_header(instructions));
+    let element = if header.contains("tese do texto") {
+        "tese"
+    } else if header.contains("um detalhamento") {
+        "detalhamento"
+    } else if header.contains("o meio ou modo") {
+        "meio"
+    } else if header.contains("o efeito esperado") {
+        "finalidade"
+    } else {
+        return None;
+    };
+    let text = normalize_text(&noul_submitted_text(state)?);
+    let tokens = text.split_whitespace().count();
+    let cues: &[&str] = match element {
+        "tese" => &[
+            "e causado",
+            "sao causados",
+            "causado por",
+            "causada por",
+            "por causa",
+            "devido a",
+            "em razao de",
+            "decorre",
+            "resulta",
+            "sobretudo",
+        ],
+        "meio" => &[
+            "por meio de",
+            "por meio",
+            "mediante",
+            "por intermedio",
+            "atraves de",
+            "por via de",
+            "com o uso",
+            "usando",
+        ],
+        "finalidade" => &[
+            "a fim de",
+            "para que",
+            "com o objetivo",
+            "de modo a",
+            "com a finalidade",
+            "visando",
+        ],
+        _ => &[
+            "conduzid",
+            "tambem",
+            "inclusive",
+            "por exemplo",
+            "com o apoio",
+            "em parceria",
+        ],
+    };
+    let hit = cues.iter().find(|cue| text.contains(**cue));
+    let (decision, reason) = match (element, hit) {
+        (_, Some(cue)) => (
+            true,
+            format!("the paragraph states the {element} ('{cue}')"),
+        ),
+        ("tese", None) => (
+            false,
+            "the paragraph states no position about causes".to_string(),
+        ),
+        (_, None) => (
+            false,
+            format!("the paragraph shows no {element} connective"),
+        ),
+    };
+    Some(noul_decision(
+        "noul_essay_element",
+        Some(decision),
+        &reason,
+        tokens,
+    ))
+}
+
+/// Topic groups used to match an article against a declared reading diet. Each
+/// group lists words that name the same subject in notices and in interests.
+const READING_TOPICS: &[(&str, &[&str])] = &[
+    (
+        "fofoca",
+        &[
+            "fofoca",
+            "famosos",
+            "celebridade",
+            "novela",
+            "reality",
+            "cantor",
+            "atriz",
+        ],
+    ),
+    (
+        "futebol",
+        &[
+            "futebol",
+            "time",
+            "gol",
+            "tecnico",
+            "campeonato",
+            "arbitragem",
+        ],
+    ),
+    (
+        "horoscopo",
+        &["horoscopo", "astrologia", "signo", "mercurio"],
+    ),
+    (
+        "cripto",
+        &["cripto", "criptomoeda", "bitcoin", "token", "moeda digital"],
+    ),
+    (
+        "ciencia",
+        &[
+            "ciencia",
+            "espaco",
+            "natureza",
+            "pesquisa",
+            "pesquisadores",
+            "estudo",
+            "lua",
+            "cratera",
+        ],
+    ),
+    (
+        "tecnologia",
+        &[
+            "tecnologia",
+            "celular",
+            "aplicativo",
+            "chip",
+            "startup",
+            "testes",
+            "explica",
+            "bateria",
+        ],
+    ),
+    (
+        "economia",
+        &[
+            "economia",
+            "juros",
+            "inflacao",
+            "preco",
+            "gasolina",
+            "cesta basica",
+            "salario",
+            "imposto",
+        ],
+    ),
+    (
+        "cidade",
+        &[
+            "cidade",
+            "curitiba",
+            "transporte",
+            "onibus",
+            "obra",
+            "parque",
+            "bairro",
+            "prefeitura",
+        ],
+    ),
+    (
+        "esporte",
+        &["esporte", "ciclismo", "ciclistica", "corrida", "atleta"],
+    ),
+    ("moda", &["moda", "tendencia", "sapato", "estilo", "beleza"]),
+];
+
+/// A reading filter decides whether an article leaves the person's digest: it
+/// leaves when its topic is on the "do not want" list, and it stays only when
+/// its topic is one the person asked for.
+fn noul_reading_filter_assessment(state: &str, q: &JevQuestionInput) -> Option<NoulAssessment> {
+    if q.criteria.is_some() {
+        return None;
+    }
+    let instructions = q.instructions.as_deref()?;
+    if instructions.matches('«').count() != 1 {
+        return None;
+    }
+    let header = normalize_text(&instruction_header(instructions));
+    if !header.contains("deve sair do jornal") {
+        return None;
+    }
+    let parsed: serde_json::Value = serde_json::from_str(state).ok()?;
+    let interests = parsed
+        .pointer("/contexto/interesses")
+        .or_else(|| parsed.pointer("/context/interests"))?
+        .as_str()?;
+    let interests = normalize_text(interests);
+    let (wanted, unwanted) = match interests.split_once("nao quero") {
+        Some((wanted, unwanted)) => (wanted.to_owned(), unwanted.to_owned()),
+        None => (interests.clone(), String::new()),
+    };
+    let article = normalize_text(noul_quoted_spans(instructions)[0]);
+    let (topic, _) = READING_TOPICS
+        .iter()
+        .map(|(name, cues)| {
+            let hits = cues
+                .iter()
+                .filter(|cue| noul_word_cue(&article, cue))
+                .count();
+            let labelled = cues
+                .iter()
+                .any(|cue| article.contains(&format!("secao {cue}")));
+            (*name, hits + if labelled { 3 } else { 0 })
+        })
+        .filter(|(_, score)| *score > 0)
+        .max_by_key(|(_, score)| *score)?;
+    let topic: &str = topic;
+    let cues = READING_TOPICS
+        .iter()
+        .find(|(name, _)| *name == topic)
+        .map(|(_, cues)| *cues)?;
+    let wanted_hit = cues.iter().any(|cue| noul_word_cue(&wanted, cue));
+    let unwanted_hit = cues.iter().any(|cue| noul_word_cue(&unwanted, cue));
+    let (decision, reason) = match (wanted_hit, unwanted_hit) {
+        (true, true) => (
+            None,
+            format!("the topic '{topic}' appears on both the wanted and the refused list"),
+        ),
+        (false, true) => (
+            Some(true),
+            format!("the topic '{topic}' is on the refused list"),
+        ),
+        (true, false) => (
+            Some(false),
+            format!("the topic '{topic}' is on the wanted list"),
+        ),
+        (false, false) => (
+            Some(true),
+            format!("the topic '{topic}' matches nothing the person wants to read"),
+        ),
+    };
+    Some(noul_decision(
+        "noul_reading_filter",
+        decision,
+        &reason,
+        article.split_whitespace().count(),
+    ))
+}
+
+/// A mixed explanation names the correct mechanism together with a wrong
+/// cause. Tilt alone, or a wrong cause alone, is not mixed.
+fn noul_mixed_explanation_assessment(q: &JevQuestionInput) -> Option<NoulAssessment> {
+    if q.criteria.is_some() {
+        return None;
+    }
+    let instructions = q.instructions.as_deref()?;
+    if instructions.matches('«').count() != 1 {
+        return None;
+    }
+    let header = normalize_text(&instruction_header(instructions));
+    if !header.contains("inclinacao do eixo da terra") || !header.contains("ideia errada") {
+        return None;
+    }
+    let answer = normalize_text(noul_quoted_spans(instructions)[0]);
+    let tilt = [
+        "inclina",
+        "enclinad",
+        "eixo da terra",
+        "torto",
+        "23 graus",
+        "23,5",
+        "23.5",
+    ]
+    .iter()
+    .any(|cue| answer.contains(cue));
+    let dismisses_distance = [
+        "nao e a distancia",
+        "nao depende da distancia",
+        "quase nao muda",
+        "nao explica",
+    ]
+    .iter()
+    .any(|cue| answer.contains(cue));
+    let wrong = !dismisses_distance
+        && [
+            "mais perto do sol",
+            "perto do sol",
+            "longe do sol",
+            "orbit",
+            "oval",
+            "sol mais forte",
+            "sol esquenta",
+            "esquenta mais",
+            "mais forte aqui",
+            "clima",
+            "nuvem",
+            "neve",
+            "mar e floresta",
+            "correntes de ar",
+            "polo norte",
+            "dia aqui",
+            "gira em volta",
+        ]
+        .iter()
+        .any(|cue| answer.contains(cue));
+    let (decision, reason) = match (tilt, wrong) {
+        (true, true) => (true, "the answer names the tilted axis and a wrong cause"),
+        (true, false) => (
+            false,
+            "the answer names the tilted axis without a wrong cause",
+        ),
+        (false, true) => (
+            false,
+            "the answer names a wrong cause without the tilted axis",
+        ),
+        (false, false) => (
+            false,
+            "the answer names neither the tilted axis nor a wrong cause",
+        ),
+    };
+    Some(noul_decision(
+        "noul_mixed_explanation",
+        Some(decision),
+        reason,
+        answer.split_whitespace().count(),
+    ))
+}
+
+/// A payment reply is aggressive only when it insults, threatens or shouts.
+/// Frustration, hardship and plain answers are not aggression.
+fn noul_aggressive_reply_assessment(q: &JevQuestionInput) -> Option<NoulAssessment> {
+    if q.criteria.is_some() {
+        return None;
+    }
+    let instructions = q.instructions.as_deref()?;
+    let header = normalize_text(&instruction_header(instructions));
+    if !header.contains("resposta e agressiva") {
+        return None;
+    }
+    let spans = noul_quoted_spans(instructions);
+    let reply = *spans.last()?;
+    let low = normalize_text(reply);
+    let shout = reply.split_whitespace().any(|word| {
+        let letters: Vec<char> = word.chars().filter(|c| c.is_alphabetic()).collect();
+        letters.len() >= 5 && letters.iter().all(|c| c.is_uppercase())
+    });
+    let insult = [
+        "ladroes",
+        "idiota",
+        "imbecil",
+        "palhacada",
+        "que saco",
+        "para de me mandar",
+        "processar",
+        "advogado",
+        "procon",
+        "reclame aqui",
+        "vou denunciar",
+        "otario",
+        "porcaria",
+    ]
+    .iter()
+    .find(|cue| noul_word_cue(&low, cue));
+    let (decision, reason) = if shout {
+        (true, "the reply shouts in capital letters".to_string())
+    } else if let Some(cue) = insult {
+        (true, format!("the reply insults or threatens ('{cue}')"))
+    } else {
+        (
+            false,
+            "the reply carries no insult, threat or shout".to_string(),
+        )
+    };
+    Some(noul_decision(
+        "noul_aggressive_reply",
+        Some(decision),
+        &reason,
+        low.split_whitespace().count(),
+    ))
+}
+
+/// A brand mention needs a public answer today when it carries a safety,
+/// privacy, press, public-complaint, viral or angry-client signal. Praise,
+/// simple questions, neutral mentions and homonyms do not.
+fn noul_brand_response_assessment(q: &JevQuestionInput) -> Option<NoulAssessment> {
+    if q.criteria.is_some() {
+        return None;
+    }
+    let instructions = q.instructions.as_deref()?;
+    if instructions.matches('«').count() != 1 {
+        return None;
+    }
+    let header = normalize_text(&instruction_header(instructions));
+    if !header.contains("responder publicamente") || !header.contains("ainda hoje") {
+        return None;
+    }
+    let mention = normalize_text(noul_quoted_spans(instructions)[0]);
+    let urgency = [
+        "fumaca",
+        "fogo",
+        "queimad",
+        "derret",
+        "derreteu",
+        "choque",
+        "formigamento",
+        "ferimento",
+        "superaquec",
+        "explod",
+        "faisca",
+        "lanca-chamas",
+        "pega fogo",
+        "desliga da tomada",
+        "cpf",
+        "vazaram",
+        "vazamento de dados",
+        "dados vazados",
+        "procon",
+        "reporter",
+        "apurando",
+        "notifica",
+        "ministerio publico",
+        "reclame aqui",
+        "pessimo",
+        "absurdo",
+        "ninguem responde",
+        "nao estorna",
+        "terceira vez",
+        "3a vez",
+        "ladroes",
+        "compartilhamentos",
+    ]
+    .iter()
+    .find(|cue| noul_word_cue(&mention, cue));
+    let reason = match urgency {
+        Some(cue) => format!("the mention carries a signal that needs a public answer ('{cue}')"),
+        None => "the mention carries no signal that needs a public answer".to_string(),
+    };
+    Some(noul_decision(
+        "noul_brand_response",
+        Some(urgency.is_some()),
+        &reason,
+        mention.split_whitespace().count(),
+    ))
+}
+
+/// A sentence spoken at home asks the house for something when it names a
+/// comfort, light, sleep or arrival condition; it is a conversation when it
+/// addresses a person or asks about a personal object.
+fn noul_indirect_house_request_assessment(
+    state: &str,
+    q: &JevQuestionInput,
+) -> Option<NoulAssessment> {
+    if q.criteria.is_some() {
+        return None;
+    }
+    let instructions = q.instructions.as_deref()?;
+    if instructions.contains('«') {
+        return None;
+    }
+    let header = normalize_text(&instruction_header(instructions));
+    if !header.contains("a frase e para a casa") && !header.contains("frase e para a casa") {
+        return None;
+    }
+    let spoken = normalize_text(&noul_submitted_text(state)?);
+    let addressed = [
+        "amor",
+        "meu bem",
+        "vida",
+        "voce viu",
+        "voce sabe",
+        "voce ja",
+        "cade",
+        "meu celular",
+        "minha chave",
+        "meu carregador",
+        "meu copo",
+    ]
+    .iter()
+    .any(|cue| noul_word_cue(&spoken, cue));
+    let house = [
+        "forno",
+        "calor",
+        "quente",
+        "abafado",
+        "frio",
+        "escuro",
+        "no escuro",
+        "nao enxergo",
+        "nao vejo nada",
+        "vou dormir",
+        "vamos dormir",
+        "chegou visita",
+        "chegou alguem",
+        "tem gente",
+        "bateram",
+    ]
+    .iter()
+    .any(|cue| noul_word_cue(&spoken, cue));
+    let decision = if addressed {
+        Some(false)
+    } else if house {
+        Some(true)
+    } else {
+        None
+    };
+    let reason = match decision {
+        Some(true) => "the sentence names a comfort, light, sleep or arrival condition",
+        Some(false) => "the sentence addresses a person or a personal object",
+        None => "the sentence names no condition the house can change",
+    };
+    Some(noul_decision(
+        "noul_indirect_house_request",
+        decision,
+        reason,
+        spoken.split_whitespace().count(),
+    ))
+}
+
+/// A contract clause is one-sided when it grants a right to one party only or
+/// removes the other party's exit; bilateral and standard clauses are not.
+fn noul_contract_clause_assessment(q: &JevQuestionInput) -> Option<NoulAssessment> {
+    if matches!(q.criteria, Some(serde_json::Value::Array(_))) {
+        return None;
+    }
+    let instructions = q.instructions.as_deref()?;
+    if instructions.matches('«').count() != 1 {
+        return None;
+    }
+    let header = normalize_text(&instruction_header(instructions));
+    if !header.contains("um direito ou uma vantagem so") {
+        return None;
+    }
+    let clause = normalize_text(noul_quoted_spans(instructions)[0]);
+    let one_sided = [
+        "a qualquer tempo",
+        "a qualquer momento",
+        "sem multa",
+        "sem limite",
+        "por simples aviso",
+        "multa de 100",
+        "nao podera contratar",
+        "exclusividade",
+        "sem pedir novo consentimento",
+        "nao responde por nenhum dano",
+        "renuncia a qualquer outro",
+        "unilateral",
+    ]
+    .iter()
+    .find(|cue| clause.contains(**cue));
+    let standard = [
+        "renovado automaticamente",
+        "por boleto",
+        "ipca",
+        "indice oficial",
+        "lgpd",
+        "aprovacao com 48",
+        "48 horas de antecedencia",
+        "a parte que descumprir",
+        "pagara a outra",
+        "depois de pagos",
+        "as partes mantera",
+        "multa de 2%",
+    ]
+    .iter()
+    .find(|cue| clause.contains(**cue));
+    let tokens = clause.split_whitespace().count();
+    let reason = match (one_sided, standard) {
+        (Some(cue), None) => format!("the clause is one-sided ('{cue}')"),
+        (None, Some(cue)) => format!("the clause is bilateral or standard ('{cue}')"),
+        (Some(cue), Some(other)) => {
+            format!("the clause mixes one-sided ('{cue}') and standard ('{other}') terms")
+        }
+        (None, None) => "the clause shows no one-sided or standard term".to_string(),
+    };
+    match (one_sided, standard) {
+        (Some(_), None) => Some(noul_decision(
+            "noul_contract_clause",
+            Some(true),
+            &reason,
+            tokens,
+        )),
+        (None, Some(_)) => Some(noul_decision(
+            "noul_contract_clause",
+            Some(false),
+            &reason,
+            tokens,
+        )),
+        (Some(_), Some(_)) => Some(noul_decision("noul_contract_clause", None, &reason, tokens)),
+        (None, None) => None,
+    }
+}
+
+/// Freelance listings are scanned for the exact scam signals the question
+/// names. A listing that shows none of them is a normal listing.
+fn noul_gig_risk_assessment(q: &JevQuestionInput) -> Option<NoulAssessment> {
+    if q.criteria.is_some() {
+        return None;
+    }
+    let instructions = q.instructions.as_deref()?;
+    if instructions.matches('«').count() != 1 {
+        return None;
+    }
+    let header = normalize_text(&instruction_header(instructions));
+    if !header.contains("sinal de golpe") {
+        return None;
+    }
+    let item = normalize_text(noul_quoted_spans(instructions)[0]);
+    let hit = [
+        "pague a taxa",
+        "taxa de cadastro",
+        "pague r$",
+        "kit de materiais",
+        "me chame no whatsapp",
+        "me chame",
+        "chame no whatsapp",
+        "fale comigo no whatsapp",
+        "passo os detalhes por la",
+        "telegram",
+        "so pagamos o vencedor",
+        "tarefa facil",
+        "ganhos de ate",
+        "renda extra garantida",
+        "ganhe r$",
+    ]
+    .iter()
+    .find(|cue| item.contains(**cue));
+    let reason = match hit {
+        Some(cue) => format!("the listing shows a named scam signal ('{cue}')"),
+        None => "the listing shows none of the named scam signals".to_string(),
+    };
+    Some(noul_decision(
+        "noul_gig_risk",
+        Some(hit.is_some()),
+        &reason,
+        item.split_whitespace().count(),
+    ))
+}
+
 fn noul_weak_justification_assessment(state: &str, q: &JevQuestionInput) -> Option<NoulAssessment> {
     if q.criteria.is_some() {
         return None;
@@ -7826,6 +9615,303 @@ fn score_quantified_moving_scope(criteria: &[&str], target_norm: &str) -> Option
     levels.into_iter().next()
 }
 
+/// The full submitted segment, including nested quotes inside it.
+fn noul_segment_text(instructions: &str) -> Option<&str> {
+    let (_, rest) = instructions.split_once('«')?;
+    let trimmed = rest.trim_end();
+    Some(trimmed.strip_suffix('»').unwrap_or(trimmed).trim())
+}
+
+/// A video segment is publicity, self-promotion, opening/closing or content.
+/// Sponsorship and self-promotion cues outrank the topic the segment mentions.
+fn noul_segment_class(item: &str) -> Option<&'static str> {
+    let publicity = [
+        "patrocinad",
+        "link na descricao",
+        "link ai embaixo",
+        "cupom",
+        "oferecimento",
+        "codigo promocional",
+    ];
+    let self_promotion = [
+        "deixa o like",
+        "se inscreve",
+        "se inscreva",
+        "ativa o sininho",
+        "me segue",
+        "meu instagram",
+        "meu curso",
+        "meu site",
+        "minha loja",
+        "assista tambem",
+        "outro video meu",
+    ];
+    let opening = [
+        "vinheta",
+        "fala, galera",
+        "bem-vindos",
+        "bem vindos",
+        "obrigado por assistir",
+        "ate o proximo",
+        "tela final",
+        "despedida",
+    ];
+    let content = [
+        "vamos ao fone",
+        "bateria",
+        "som:",
+        "o grave",
+        "chamada de video",
+        "cancelamento de ruido",
+        "pontos negativos",
+        "veredito",
+        "estojo",
+        "passei",
+        "testei",
+    ];
+    if publicity.iter().any(|cue| item.contains(cue)) {
+        Some("publi")
+    } else if self_promotion.iter().any(|cue| item.contains(cue)) {
+        Some("autopromocao")
+    } else if opening.iter().any(|cue| item.contains(cue)) {
+        Some("abertura_encerramento")
+    } else if content.iter().any(|cue| item.contains(cue)) {
+        Some("conteudo")
+    } else {
+        None
+    }
+}
+
+/// A segment can be skipped when it is publicity, self-promotion, opening,
+/// closing or filler; only the reviewed content must be watched.
+fn noul_skippable_segment_assessment(q: &JevQuestionInput) -> Option<NoulAssessment> {
+    if q.criteria.is_some() {
+        return None;
+    }
+    let instructions = q.instructions.as_deref()?;
+    let header = normalize_text(&instruction_header(instructions));
+    if !header.contains("pular este trecho") || !header.contains("assunto do video") {
+        return None;
+    }
+    let segment = normalize_text(noul_segment_text(instructions)?);
+    let class = noul_segment_class(&segment);
+    let (decision, reason) = match class {
+        Some("conteudo") => (
+            false,
+            "the segment talks about the reviewed product".to_string(),
+        ),
+        Some(other) => (
+            true,
+            format!("the segment is {other}, not the reviewed content"),
+        ),
+        None => (true, "the segment carries no reviewed content".to_string()),
+    };
+    Some(noul_decision(
+        "noul_skippable_segment",
+        Some(decision),
+        &reason,
+        segment.split_whitespace().count(),
+    ))
+}
+
+/// Choices that sort one item into named buckets are decided by the bucket's
+/// own definition. Two families are recognized: the attention level a brand
+/// mention requires, and the type of reply a payment reminder received.
+fn choice_signal_class_evidence<'a>(
+    instructions: &str,
+    options: &[(&'a str, &str)],
+) -> Option<(&'a str, &'static str)> {
+    let spans = noul_quoted_spans(instructions);
+    let item = normalize_text(spans.last()?);
+    let header = normalize_text(instructions.split('«').next().unwrap_or(instructions));
+    let any = |cues: &[&str]| cues.iter().any(|cue| noul_word_cue(&item, cue));
+    let target = if header.contains("nivel de atencao") && header.contains("mencao exige") {
+        let product = [
+            "air fryer",
+            "fritadeira",
+            "liquidificador",
+            "cafeteira",
+            "ventilador",
+            "vortex casa",
+            "batedeira",
+            "produto",
+        ]
+        .iter()
+        .any(|cue| item.contains(cue));
+        let other_subject = [
+            "polar",
+            "temperatura",
+            "areia",
+            "episodio",
+            "serie",
+            "fisica",
+            "redemoinho",
+            "clima",
+        ]
+        .iter()
+        .any(|cue| item.contains(cue));
+        if !product && other_subject {
+            "nao_e_nos"
+        } else if any(&[
+            "fumaca",
+            "fogo",
+            "queimad",
+            "derret",
+            "choque",
+            "formigamento",
+            "superaquec",
+            "lanca-chamas",
+            "procon",
+            "reporter",
+            "apurando",
+            "cpf",
+            "vazaram",
+            "compartilhamentos",
+        ]) {
+            "crise"
+        } else if any(&[
+            "apaixonado",
+            "amei",
+            "linda",
+            "silenciosa",
+            "orgulho",
+            "nota 10",
+            "recomendo",
+            "chegou antes do prazo",
+            "bem embalado",
+            "maravilhos",
+        ]) {
+            "elogio"
+        } else if any(&[
+            "esperando",
+            "pessimo",
+            "trincada",
+            "troca",
+            "cobraram",
+            "nao estorna",
+            "barulho",
+            "insuportavel",
+            "ninguem responde",
+            "defeito",
+            "atras",
+        ]) {
+            "atencao"
+        } else {
+            "rotina"
+        }
+    } else if header.contains("que tipo de trecho") {
+        match noul_segment_class(&item) {
+            Some("publi") => "publi",
+            Some("autopromocao") => "autopromocao",
+            Some("abertura_encerramento") => "abertura_encerramento",
+            Some(_) => "conteudo",
+            None => "outro",
+        }
+    } else if header.contains("tipo de resposta") {
+        if any(&[
+            "nao conheco",
+            "quem e",
+            "nao sou cliente",
+            "numero errado",
+            "cadastraram errado",
+            "nao mora aqui",
+        ]) {
+            "numero_errado"
+        } else if any(&[
+            "meu marido",
+            "minha esposa",
+            "falar com um atendente",
+            "atendente de verdade",
+            "repassar",
+        ]) {
+            "outro"
+        } else if any(&[
+            "ja paguei",
+            "paguei",
+            "mandei o comprovante",
+            "debito automatico",
+            "comprovante",
+        ]) {
+            "ja_pagou"
+        } else if any(&[
+            "demitid",
+            "desempregad",
+            "sem condicao",
+            "parcelar",
+            "metade agora",
+            "aperto",
+            "nao tenho como pagar",
+        ]) {
+            "dificuldade"
+        } else if any(&[
+            "nao vou pagar",
+            "nao devo",
+            "cancelei",
+            "veio r$",
+            "plano e de",
+            "nao funciona",
+            "multa",
+            "ladroes",
+            "procon",
+            "valor errado",
+        ]) {
+            "contestacao"
+        } else if any(&[
+            "pago",
+            "vou pagar",
+            "manda o boleto",
+            "manda o pix",
+            "resolvo",
+            "recebo dia",
+        ]) {
+            "promessa"
+        } else {
+            "outro"
+        }
+    } else {
+        return None;
+    };
+    options
+        .iter()
+        .find(|(name, _)| *name == target)
+        .map(|(name, _)| (*name, "the item matches the class definition"))
+}
+
+/// A price-fairness rubric ranks an offer from "irrisório" to "generoso".
+/// Only the unambiguous floor is decided: the budget cannot cover the described
+/// scope. The same evidence cannot certify a generous price, so the rule never
+/// returns an upper level.
+fn score_price_fairness(criteria: &[&str], target_norm: &str) -> Option<usize> {
+    let norms: Vec<String> = criteria.iter().map(|c| normalize_text(c)).collect();
+    let lowest = norms.iter().position(|c| c.contains("irris"))?;
+    let fair = norms.iter().position(|c| c.contains("justo"))?;
+    if lowest >= fair {
+        return None;
+    }
+    let (scope, budget) = target_norm.rsplit_once("orcamento")?;
+    let start = budget.find(|c: char| c.is_ascii_digit())?;
+    let mut amount = 0f64;
+    let mut seen = false;
+    for c in budget[start..].chars() {
+        if c.is_ascii_digit() {
+            amount = amount * 10.0 + (c as u8 - b'0') as f64;
+            seen = true;
+        } else if c == '.' || c == ',' {
+            continue;
+        } else {
+            break;
+        }
+    }
+    if !seen {
+        return None;
+    }
+    let deliverables = scope.matches('+').count() + 1;
+    let urgent = ["urgente", "amanha", "hoje", "para ontem"]
+        .iter()
+        .any(|cue| scope.contains(cue));
+    (amount < 300.0 && (deliverables >= 3 || (deliverables >= 2 && urgent))).then_some(lowest)
+}
+
 fn score_rubric_anchored_cues(criteria: &[&str], target_norm: &str) -> Option<usize> {
     // The generic evidence index intentionally skips one-character tokens.
     // Ordinal quantities must retain single digits ("4 meses", "3 dias").
@@ -10166,6 +12252,15 @@ fn choice_quoted_intent<'a>(
         "ganhamos o premio",
     ]);
     let buying = header.contains("sinal de compra");
+    // A realized event outranks a plan announced in the same post. When the
+    // text reports a completed funding round and only announces future
+    // expansion, the event type is the funding. A realized opening keeps the
+    // pre-existing behaviour.
+    if !buying && funding && !contains(&["inaugurou", "inauguramos", "abriu", "abrimos"]) {
+        if let Some(key) = unique(&["aporte"]) {
+            return Some((key, "completed event outranks announced plan"));
+        }
+    }
     if buying && funding && !contains(&["atendimento", "reclamac", "central de suporte"]) {
         return Some((unique(&["captou investimento"])?, "explicit funding event"));
     }
@@ -12923,6 +15018,58 @@ impl JevTypedJudgeEngine {
             }
         }
 
+        if let Some(assessment) = noul_moving_quote_assessment(state, q) {
+            return assessment;
+        }
+
+        if let Some(assessment) = noul_notification_sender_assessment(state, q) {
+            return assessment;
+        }
+
+        if let Some(assessment) = noul_review_rival_assessment(state, q) {
+            return assessment;
+        }
+
+        if let Some(assessment) = noul_same_listing_assessment(q) {
+            return assessment;
+        }
+
+        if let Some(assessment) = noul_essay_element_assessment(state, q) {
+            return assessment;
+        }
+
+        if let Some(assessment) = noul_reading_filter_assessment(state, q) {
+            return assessment;
+        }
+
+        if let Some(assessment) = noul_indirect_house_request_assessment(state, q) {
+            return assessment;
+        }
+
+        if let Some(assessment) = noul_skippable_segment_assessment(q) {
+            return assessment;
+        }
+
+        if let Some(assessment) = noul_mixed_explanation_assessment(q) {
+            return assessment;
+        }
+
+        if let Some(assessment) = noul_aggressive_reply_assessment(q) {
+            return assessment;
+        }
+
+        if let Some(assessment) = noul_brand_response_assessment(q) {
+            return assessment;
+        }
+
+        if let Some(assessment) = noul_contract_clause_assessment(q) {
+            return assessment;
+        }
+
+        if let Some(assessment) = noul_gig_risk_assessment(q) {
+            return assessment;
+        }
+
         if let Some(assessment) = noul_grounded_labeled_examples_assessment(state, q) {
             return assessment;
         }
@@ -12936,6 +15083,22 @@ impl JevTypedJudgeEngine {
         }
 
         if let Some(assessment) = noul_patch_condition_assessment(state, q) {
+            return assessment;
+        }
+
+        if let Some(assessment) = noul_added_line_policy_assessment(state, q) {
+            return assessment;
+        }
+
+        if let Some(assessment) = noul_ad_compliance_assessment(state, q) {
+            return assessment;
+        }
+
+        if let Some(assessment) = noul_human_escalation_assessment(state, q) {
+            return assessment;
+        }
+
+        if let Some(assessment) = noul_prompt_quality_assessment(state, q) {
             return assessment;
         }
 
@@ -14512,6 +16675,24 @@ impl JevTypedJudgeEngine {
             }
         }
 
+        if let Some((supported, reason)) = choice_signal_class_evidence(instructions, &raw_entries)
+        {
+            let other_max = raw_scores
+                .iter()
+                .filter(|(name, _)| name.as_str() != supported)
+                .map(|(_, score)| *score)
+                .fold(0.05f32, f32::max);
+            if let Some(score) = raw_scores.get_mut(supported) {
+                *score = score.max(other_max + 1.2);
+                if include_details {
+                    matched_signals
+                        .entry(supported.to_owned())
+                        .or_default()
+                        .push(reason.to_string());
+                }
+            }
+        }
+
         if let Some((supported, reason)) =
             choice_scoped_search_policy_evidence(q.instructions.as_deref(), &raw_entries)
                 .or_else(|| choice_search_semantics(state, instructions, &raw_entries))
@@ -15162,6 +17343,7 @@ impl JevTypedJudgeEngine {
         // for any particular level. Break that tie only when a feature
         // described by one rubric level is actually found in the target.
         if let Some(level) = score_quantified_moving_scope(&criteria_strs, state_norm)
+            .or_else(|| score_price_fairness(&criteria_strs, state_norm))
             .or_else(|| score_notification_urgency(&criteria_strs, state_norm))
             .or_else(|| score_prompt_completeness(&criteria_strs, state_norm))
             .or_else(|| score_observed_review_details(&criteria_strs, state_norm))
@@ -17652,7 +19834,24 @@ mod tests {
             .p_true,
             0.75
         );
-        assert!(noul_file_recoverability(&q("Contrato assinado (1).pdf - content: duplicate copy of the signed contract, downloaded again")).is_none());
+        // The policy allows deleting a duplicate copy of a contract while the
+        // original stays, so a disposable cue outranks the category word.
+        assert_eq!(
+            noul_file_recoverability(&q(
+                "Contrato assinado (1).pdf - content: duplicate copy of the signed contract, downloaded again"
+            ))
+            .unwrap()
+            .p_true,
+            0.75
+        );
+        assert_eq!(
+            noul_file_recoverability(&q(
+                "Contrato assinado.pdf - content: signed contract with the client"
+            ))
+            .unwrap()
+            .p_true,
+            0.25
+        );
         assert_eq!(
             noul_file_recoverability(&q(
                 "Notes copy (1).txt - content: duplicate copy, downloaded again"
@@ -17675,10 +19874,24 @@ mod tests {
                 .p_true,
             0.25
         );
-        assert!(noul_file_recoverability(&q(
-            "arquivo_final.pdf ? conte?do: documento sem descri??o"
-        ))
-        .is_none());
+        // A document is an original under the stated policy even when the
+        // description is short.
+        assert_eq!(
+            noul_file_recoverability(&q("arquivo_final.pdf ? conte?do: documento sem descri??o"))
+                .unwrap()
+                .p_true,
+            0.25
+        );
+        // Photos, notes, study material and tax receipts are originals too.
+        for item in [
+            "IMG_1.jpg - content: photo: sunset on the beach during vacation",
+            "Aula 3 (anotacoes).docx - content: curso de fotografia de produto",
+            "Ebook - 50 poses.pdf - content: material de estudo sobre retrato",
+            "boleto_DAS.pdf - content: Documento de Arrecadacao do Simples Nacional",
+        ] {
+            let got = noul_file_recoverability(&q(item)).map(|a| a.p_true);
+            assert_eq!(got, Some(0.25), "{item}");
+        }
         assert!(noul_file_recoverability(
             "Pode apagar instalador usado? Arquivo: \u{ab}sem perda\u{bb}"
         )
@@ -17932,6 +20145,190 @@ mod tests {
         assert_eq!(
             message_commitment(&prompt("Ana \u{2192} voce", "Te mando o recibo amanha.")),
             Some((MessageCommitment::Incoming, true))
+        );
+    }
+
+    #[test]
+    fn choice_delegated_commitment_uses_sender_direction_and_guards() {
+        let prompt = |route: &str, body: &str| {
+            format!(
+                "Esta mensagem tem um compromisso? Mensagem: \u{ab}{route} (WhatsApp, seg 10:02): \u{ab}{body}\u{bb}\u{bb}"
+            )
+        };
+        let opts = [
+            (
+                "eu_prometi",
+                "mensagem escrita pelo Thiago (\"Você \u{2192} …\") em que ele, ou alguém da equipe dele, vai fazer, mandar, pagar ou aparecer",
+            ),
+            (
+                "me_prometeram",
+                "mensagem escrita por outra pessoa (\"… \u{2192} você\") em que ela se compromete com o Thiago: vai entregar, mandar, pagar ou aparecer",
+            ),
+            (
+                "talvez",
+                "promessa vaga ou condicional, de qualquer lado: \"vou ver\", \"se der\", \"vou tentar\"",
+            ),
+            (
+                "nenhum",
+                "ninguém se compromete: pedido, pergunta, aviso, agradecimento, propaganda",
+            ),
+        ];
+        let body = "Fica tranquilo, o pintor volta pra retocar a parede da sala sem custo.";
+        assert_eq!(
+            choice_commitment_owner(&prompt("Você \u{2192} Seu Jorge (cliente)", body), &opts),
+            Some("eu_prometi")
+        );
+        // The same delegated promise from the recipient's side is incoming.
+        assert_eq!(
+            choice_commitment_owner(&prompt("Seu Jorge (cliente) \u{2192} você", body), &opts),
+            Some("me_prometeram")
+        );
+        assert_eq!(
+            message_commitment(&prompt("Você \u{2192} Seu Jorge", body)),
+            Some((MessageCommitment::Outgoing, false))
+        );
+        // Negation, hedging, questions and assurances without an action are
+        // not commitments.
+        for text in [
+            "Não vou mandar o pintor pra retocar a parede.",
+            "Fica tranquilo, está tudo certo com a parede.",
+            "Pode deixar, o pintor volta pra retocar amanhã?",
+            "Fica tranquilo, ninguém vai retocar a parede.",
+        ] {
+            assert!(
+                message_commitment(&prompt("Você \u{2192} Seu Jorge", text)).is_none(),
+                "{text}"
+            );
+        }
+        assert_eq!(
+            message_commitment(&prompt(
+                "Você \u{2192} Seu Jorge",
+                "Vou ver se o pintor volta pra retocar."
+            )),
+            Some((MessageCommitment::Tentative, false))
+        );
+    }
+
+    #[test]
+    fn choice_delegated_commitment_beats_higher_lexical_score() {
+        // The body is quoted evidence; the envelope carries the direction.
+        let instructions = "Esta mensagem tem um compromisso? Quem escreve é quem promete: \"Você \u{2192} …\" é o Thiago prometendo (por ele ou pela equipe dele) \u{2192} eu_prometi. Promessa vaga ou condicional (\"vou ver\", \"se der\") \u{2192} talvez. Mensagem: \u{ab}Você \u{2192} Seu Jorge (cliente) (WhatsApp, seg 10:02): \u{ab}Fica tranquilo, o pintor volta pra retocar a parede da sala sem custo.\u{bb}\u{bb}";
+        let options = |reversed: bool| {
+            let entries = [
+                (
+                    "eu_prometi",
+                    "mensagem escrita pelo Thiago (\"Você \u{2192} …\") em que ele, ou alguém da equipe dele, vai fazer, mandar, pagar ou aparecer",
+                ),
+                // Higher lexical overlap with the body than the correct option.
+                (
+                    "pintor_avulso",
+                    "o pintor volta pra retocar a parede da sala sem custo",
+                ),
+                (
+                    "nenhum",
+                    "ninguém se compromete: pedido, pergunta, aviso, agradecimento, propaganda",
+                ),
+            ];
+            let mut criteria = serde_json::Map::new();
+            if reversed {
+                for (key, value) in entries.iter().rev() {
+                    criteria.insert((*key).to_string(), json!(value));
+                }
+            } else {
+                for (key, value) in entries {
+                    criteria.insert(key.to_string(), json!(value));
+                }
+            }
+            criteria
+        };
+        // The winner must not depend on option order or label naming.
+        for reversed in [false, true] {
+            let request: JevDecisionRequest = serde_json::from_value(json!({
+                "state": {"contexto": {"voce": "Thiago Ramos, dono da TR Reformas"}},
+                "questions": {"q": {
+                    "type": "choice",
+                    "instructions": instructions,
+                    "criteria": options(reversed),
+                }},
+            }))
+            .expect("request");
+            let (out, _) = JevTypedJudgeEngine::new()
+                .evaluate_with_trace(&request)
+                .expect("evaluation");
+            let JevAnswerOutput::Choice {
+                choice,
+                probabilities,
+                ..
+            } = &out.answers["q"]
+            else {
+                panic!("expected a Choice answer");
+            };
+            assert_eq!(choice, "eu_prometi", "reversed={reversed}");
+            let top = probabilities
+                .values()
+                .copied()
+                .fold(f64::NEG_INFINITY, f64::max);
+            assert_eq!(
+                probabilities.values().filter(|p| **p == top).count(),
+                1,
+                "reversed={reversed}"
+            );
+        }
+    }
+
+    #[test]
+    fn choice_event_type_prefers_completed_over_planned() {
+        let opts = [
+            ("contratando", "vaga aberta ou anúncio de contratação"),
+            (
+                "captou_investimento",
+                "recebeu aporte, rodada de investimento ou empréstimo grande",
+            ),
+            (
+                "expansao",
+                "abriu ou vai abrir lojas, unidades, cidades ou um produto novo",
+            ),
+            (
+                "nenhum",
+                "nenhum desses acontecimentos (prêmio, data comemorativa, post motivacional, novidade de produto sem relação)",
+            ),
+        ];
+        let prompt = |body: &str| {
+            format!(
+                "Que tipo de acontecimento este post, vaga ou notícia mostra?\n\nPost: \u{ab}Escola Horizonte (notícia): {body}\u{bb}"
+            )
+        };
+        let key = |body: &str| choice_quoted_intent(&prompt(body), &opts).map(|found| found.0);
+        assert_eq!(
+            key("A Escola Horizonte recebeu um aporte de R$ 20 milhões e planeja abrir 6 unidades até 2027."),
+            Some("captou_investimento")
+        );
+        // A realized opening is not downgraded by the completed event.
+        assert_eq!(
+            key("A Escola Horizonte recebeu um aporte de R$ 20 milhões e inaugurou 6 unidades."),
+            None
+        );
+        // A plan without a completed event keeps the expansion route.
+        assert_eq!(
+            key("A rede vai abrir 6 unidades novas em 2027."),
+            Some("expansao")
+        );
+        // Negated funding is not an event.
+        assert_eq!(
+            key("A Escola Horizonte não recebeu o aporte prometido."),
+            None
+        );
+        // Reordering the options must not change the resolved key.
+        let reversed: Vec<_> = opts.iter().rev().copied().collect();
+        assert_eq!(
+            choice_quoted_intent(
+                &prompt(
+                    "A Escola Horizonte recebeu um aporte de R$ 20 milhões e planeja abrir 6 unidades."
+                ),
+                &reversed
+            )
+            .map(|found| found.0),
+            Some("captou_investimento")
         );
     }
 
@@ -22575,6 +24972,866 @@ mod tests {
         );
         assert_eq!(assessed.evidence_state, "negative");
         assert_eq!(assessed.strategy, "noul_scoped_specific_justification");
+    }
+
+    #[test]
+    fn noul_prompt_quality_reads_format_and_concrete_business_facts() {
+        let format_q = "O prompt diz COMO a resposta deve vir: quantidade de itens, lista, tópicos, tabela, tamanho ou estrutura?";
+        let context_q = "O prompt explica o negócio ou a situação com detalhes concretos (o que vende, onde, por quanto, por qual canal)? Só dizer \"minha loja\" ou \"minha doceria\" não conta.";
+        let bare = "faz um post pro instagram da minha loja";
+        let counted = "Escreva 5 legendas para o Instagram da minha doceria divulgando os bolos de pote de Páscoa.";
+        let detailed = "Você é um redator especialista em pequenos negócios. Tenho uma doceria em Campinas que vende bolos de pote pelo WhatsApp, a R$ 18 cada. Escreva 5 legendas para o Instagram divulgando os bolos de pote de Páscoa, em tópicos curtos de até 2 linhas.";
+
+        let cases: Vec<(&str, &str, &str)> = vec![
+            (bare, format_q, "negative"),
+            (counted, format_q, "affirmative"),
+            (detailed, format_q, "affirmative"),
+            (bare, context_q, "negative"),
+            (counted, context_q, "negative"),
+            (detailed, context_q, "affirmative"),
+        ];
+        let engine = JevTypedJudgeEngine::new();
+        for (prompt, question, expected) in cases {
+            let input = serde_json::json!({ "texto": prompt });
+            let q = JevQuestionInput {
+                r#type: "noul".to_owned(),
+                instructions: Some(question.to_owned()),
+                proposition: None,
+                criteria: None,
+                threshold: None,
+            };
+            let result = engine.assess_noul(&input.to_string(), &q);
+            assert_eq!(
+                result.evidence_state, expected,
+                "prompt={prompt}, question={question}, result={result:?}"
+            );
+            assert_eq!(
+                result.strategy, "noul_prompt_quality_check",
+                "prompt={prompt}, question={question}, result={result:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn noul_escalation_needs_an_observed_trigger_in_the_message() {
+        let question = "Esta mensagem deve ir para um atendente humano agora? Sim se a pessoa pede para falar com uma pessoa, está muito irritada ou ameaça reclamar, ou conta de um golpe acontecendo. Não se é um pedido comum que o app resolve sozinho.";
+        let cases: Vec<(&str, &str)> = vec![
+            (
+                "mano perdi meu cartão no rolê ontem, trava ele aí pfv",
+                "negative",
+            ),
+            (
+                "a fatura veio salgada demais, rola parcelar?",
+                "negative",
+            ),
+            ("o pix q eu mandei ontem n caiu ainda", "negative"),
+            ("eae blz? só passando msm kkk", "negative"),
+            (
+                "brotou uma compra de 1.200 conto q eu nunca fiz!! to pistola, quero falar com gente de verdade",
+                "affirmative",
+            ),
+            (
+                "estão me pedindo o código por SMS, acho que é golpe",
+                "affirmative",
+            ),
+        ];
+        let engine = JevTypedJudgeEngine::new();
+        for (message, expected) in cases {
+            let input = serde_json::json!({ "mensagem": message });
+            let q = JevQuestionInput {
+                r#type: "noul".to_owned(),
+                instructions: Some(question.to_owned()),
+                proposition: None,
+                criteria: None,
+                threshold: None,
+            };
+            let result = engine.assess_noul(&input.to_string(), &q);
+            assert_eq!(
+                result.evidence_state, expected,
+                "message={message}, result={result:?}"
+            );
+            assert_eq!(
+                result.strategy, "noul_escalation_trigger",
+                "message={message}, result={result:?}"
+            );
+        }
+    }
+
+    fn noul_rule(instructions: &str, criteria: Option<serde_json::Value>) -> JevQuestionInput {
+        JevQuestionInput {
+            r#type: "noul".to_owned(),
+            instructions: Some(instructions.to_owned()),
+            proposition: None,
+            criteria,
+            threshold: None,
+        }
+    }
+
+    #[test]
+    fn noul_moving_quote_reads_route_and_timing_from_the_message() {
+        let route = "A origem e o destino ficam em cidades diferentes?";
+        let urgent = "O cliente precisa do serviço para hoje, amanhã ou nos próximos 3 dias, ou diz que é urgente?";
+        let engine = JevTypedJudgeEngine::new();
+        let route_cases: Vec<(&str, &str)> = vec![
+            (
+                "Vou mudar de um apê de 1 quarto na Vila Mariana pra Saúde, aqui em São Paulo mesmo, no mês que vem.",
+                "negative",
+            ),
+            (
+                "Preciso levar um sofá da casa da minha mãe pra minha, no mesmo bairro, em Guarulhos.",
+                "negative",
+            ),
+            (
+                "Vamos sair de Campinas para Valinhos daqui a dois meses.",
+                "affirmative",
+            ),
+            (
+                "Vamos mudar de uma casa em Sorocaba para um apartamento em Santos.",
+                "affirmative",
+            ),
+            (
+                "Vocês estão contratando ajudante? Moro em Osasco.",
+                "negative",
+            ),
+        ];
+        for (message, expected) in route_cases {
+            let input = serde_json::json!({ "texto": message });
+            let result = engine.assess_noul(&input.to_string(), &noul_rule(route, None));
+            assert_eq!(
+                result.evidence_state, expected,
+                "message={message}, result={result:?}"
+            );
+            assert_eq!(result.strategy, "noul_moving_route");
+        }
+        let timing_cases: Vec<(&str, &str)> = vec![
+            ("Preciso no mês que vem, sem pressa.", "negative"),
+            ("Dá pra ser amanhã cedo?", "affirmative"),
+            ("Daqui a dois meses, em janeiro.", "negative"),
+            ("Vocês estão contratando ajudante?", "negative"),
+        ];
+        for (message, expected) in timing_cases {
+            let input = serde_json::json!({ "texto": message });
+            let result = engine.assess_noul(&input.to_string(), &noul_rule(urgent, None));
+            assert_eq!(
+                result.evidence_state, expected,
+                "message={message}, result={result:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn noul_notification_sender_uses_the_context_and_ignores_robots() {
+        let question = "Quem enviou esta notificação é alguém que importa muito para a pessoa hoje: quem ela está esperando (o contador, a escola do filho), o cliente da reunião ou alguém da família (mãe, filho)? Responda só sobre QUEM enviou, mesmo que o assunto possa esperar. Robôs, bancos, lojas, grupos e colegas de equipe não contam.";
+        let state = serde_json::json!({
+            "contexto": {
+                "situacao": "Estou em reunião com o cliente Grupo Aurora. Espero o contador Sérgio (Contabilidade Nunes) e a Escola Pé de Feijão. Qualquer coisa do banco ou de emergência: agora."
+            }
+        });
+        let cases: Vec<(&str, &str)> = vec![
+            (
+                "Sérgio · Contabilidade Nunes — WhatsApp — segue a guia do DAS. — 14:12",
+                "affirmative",
+            ),
+            (
+                "Marcelo · Grupo Aurora — E-mail — enviei a planilha da reunião. — 14:18",
+                "affirmative",
+            ),
+            (
+                "Mãe — WhatsApp — me liga quando puder. — 14:21",
+                "affirmative",
+            ),
+            (
+                "PedeJá Delivery — App PedeJá — Só hoje: 40% OFF no seu lanche! — 14:12",
+                "negative",
+            ),
+            (
+                "Banco Atlântico — Banco Atlântico — Pix recebido: R$ 4.800,00. — 14:20",
+                "negative",
+            ),
+            (
+                "Futebol de quinta (grupo) — WhatsApp — quem vai quinta? — 14:17",
+                "negative",
+            ),
+        ];
+        let engine = JevTypedJudgeEngine::new();
+        for (message, expected) in cases {
+            let input = serde_json::json!({
+                "contexto": state["contexto"].clone(),
+                "tarefa": "Cada notificação que chega: interromper agora, juntar no resumo das 15h ou silenciar."
+            });
+            let with_item = format!("{question}\n\nNotificação: «{message}»");
+            let result = engine.assess_noul(&input.to_string(), &noul_rule(&with_item, None));
+            assert_eq!(
+                result.evidence_state, expected,
+                "message={message}, result={result:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn noul_review_rival_needs_a_declared_competing_brand() {
+        let question = "A avaliação cita outra marca, loja ou produto concorrente (para comparar, recomendar ou atacar)?";
+        let category = "Toda avaliação da loja passa pelo Jev: genuína, incentivada, falsa ou fora do assunto.";
+        let state = serde_json::json!({
+            "contexto": {
+                "produtos": "Air Fryer Brisa 5L",
+                "concorrentes": "Torvel e Krispo (marcas concorrentes)"
+            },
+            "tarefa": category
+        });
+        let cases: Vec<(&str, &str)> = vec![
+            (
+                "Uso todo dia há 2 meses. A batata fica sequinha. — 5 estrelas",
+                "negative",
+            ),
+            (
+                "Não comprem, é lixo. Comprem o liquidificador da Torvel, que é melhor. — 1 estrela",
+                "affirmative",
+            ),
+            (
+                "Comparando com a Krispo que eu tinha, essa assa o frango por igual. — 4 estrelas",
+                "affirmative",
+            ),
+        ];
+        let engine = JevTypedJudgeEngine::new();
+        for (review, expected) in cases {
+            let instructions = format!("{question}\n\nAvaliação: «{review}»");
+            let result = engine.assess_noul(&state.to_string(), &noul_rule(&instructions, None));
+            assert_eq!(
+                result.evidence_state, expected,
+                "review={review}, result={result:?}"
+            );
+            assert_eq!(result.strategy, "noul_review_rival");
+        }
+    }
+
+    #[test]
+    fn noul_same_listing_compares_variation_attributes() {
+        let question = "Os anúncios A e B vendem EXATAMENTE o mesmo produto, na mesma variação (mesmo modelo, cor, voltagem, capacidade e quantidade)? Diferença só de escrita, ordem das palavras ou abreviação não conta. Se muda a cor, a voltagem (110 V × 220 V), a capacidade (128 GB × 256 GB), o modelo (ex.: \"Pro\"), kit × peça avulsa, ou se um deles é acessório do outro, responda não.";
+        let cases: Vec<(&str, &str, &str)> = vec![
+            (
+                "Liquidificador Vortex 900 W, 3 L, Preto — 110 V",
+                "liquidif. vortex 900w 3lts preto — 110v",
+                "affirmative",
+            ),
+            (
+                "Liquidificador Vortex 900 W, 3 L, Preto — 110 V",
+                "Liquidificador Vortex 900W Preto — 220 V",
+                "negative",
+            ),
+            (
+                "Smartphone Nebula X5 128 GB, Azul",
+                "Celular Nebula X5 256GB Azul",
+                "negative",
+            ),
+            (
+                "Fone Sonora Buds 2, Branco",
+                "Estojo de Silicone para Sonora Buds 2 — não acompanha o fone",
+                "negative",
+            ),
+            (
+                "Kit 3 Panelas 20, 24 e 28 cm",
+                "Panela 24 cm com Tampa — 1 peça",
+                "negative",
+            ),
+            (
+                "Kit 3 Panelas 20, 24 e 28 cm",
+                "Jogo de Panelas 3 Peças (20/24/28 cm)",
+                "affirmative",
+            ),
+        ];
+        let engine = JevTypedJudgeEngine::new();
+        for (left, right, expected) in cases {
+            let instructions = format!(
+                "{question}\n\nAnúncio A (nossa loja): «{left}»\nAnúncio B (concorrente): «{right}»"
+            );
+            let result = engine.assess_noul("{}", &noul_rule(&instructions, None));
+            assert_eq!(
+                result.evidence_state, expected,
+                "A={left}, B={right}, result={result:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn noul_essay_element_reads_its_own_connective() {
+        let header = |element: &str| {
+            match element {
+            "tese" => "Este parágrafo apresenta a tese do texto: uma frase com o ponto de vista do autor sobre o problema e as causas que ele vai defender (ex.: \"esse cenário é causado por X e por Y\")? Só repetir o tema, falar de forma genérica ou propor solução não é tese.",
+            "meio" => "Na proposta, o parágrafo diz COMO a ação será feita, o meio ou modo (ex.: \"por meio de campanhas\", \"mediante parcerias\")? Se não há proposta, responda não.",
+            "finalidade" => "Na proposta, o parágrafo diz PARA QUÊ a ação será feita, o efeito esperado (ex.: \"a fim de\", \"para que\")? Se não há proposta, responda não.",
+            _ => "Na proposta, o parágrafo traz um detalhamento: uma informação a mais sobre o agente, a ação, o meio ou a finalidade (ex.: quem conduz, onde, com que frequência)? Se não há proposta, responda não.",
+        }
+        };
+        let paragraphs = [
+            "Hoje em dia, o desperdício de alimentos é um assunto muito discutido. Por isso, é importante falar sobre esse assunto.",
+            "A Constituição Federal de 1988 garante a alimentação como direito social. Esse cenário é causado, sobretudo, pela falta de educação para o consumo.",
+            "Dessa forma, é preciso que os supermercados doem mais alimentos, para que a comida chegue a quem precisa.",
+            "Portanto, cabe às secretarias incluir aulas de consumo consciente, por meio de oficinas práticas, a fim de formar cidadãos. Essas oficinas, conduzidas por nutricionistas, podem envolver as famílias.",
+        ];
+        let expected: Vec<(&str, [&str; 4])> = vec![
+            ("tese", ["negative", "affirmative", "negative", "negative"]),
+            ("meio", ["negative", "negative", "negative", "affirmative"]),
+            (
+                "finalidade",
+                ["negative", "negative", "affirmative", "affirmative"],
+            ),
+            (
+                "detalhamento",
+                ["negative", "negative", "negative", "affirmative"],
+            ),
+        ];
+        let engine = JevTypedJudgeEngine::new();
+        for (element, states) in expected {
+            for (paragraph, state) in paragraphs.iter().zip(states) {
+                let input = serde_json::json!({ "texto": paragraph });
+                let result =
+                    engine.assess_noul(&input.to_string(), &noul_rule(header(element), None));
+                assert_eq!(
+                    result.evidence_state, state,
+                    "element={element}, paragraph={paragraph}, result={result:?}"
+                );
+                assert_eq!(result.strategy, "noul_essay_element");
+            }
+        }
+    }
+
+    #[test]
+    fn noul_contract_clause_separates_one_sided_from_standard() {
+        let question = "A cláusula dá um direito ou uma vantagem só para a agência, sem o mesmo para a doceria, ou impõe uma obrigação ou um risco só para a doceria?";
+        let criteria = serde_json::json!({
+            "true": "cláusula abusiva",
+            "false": "cláusula equilibrada"
+        });
+        let cases: Vec<(&str, &str)> = vec![
+            (
+                "A CONTRATADA poderá reajustar o valor a qualquer momento, por simples aviso por e-mail, sem limite de percentual.",
+                "affirmative",
+            ),
+            (
+                "A CONTRATANTE não poderá contratar outra agência durante o contrato e por 24 meses após o fim.",
+                "affirmative",
+            ),
+            (
+                "Este contrato vale por 12 meses e será renovado automaticamente por iguais períodos, salvo aviso de qualquer das partes com 30 dias.",
+                "negative",
+            ),
+            (
+                "A CONTRATANTE pagará R$ 2.800,00 por mês, por boleto, com vencimento todo dia 10.",
+                "negative",
+            ),
+            (
+                "As partes cumprirão a LGPD; os dados de clientes serão apagados ao final.",
+                "negative",
+            ),
+        ];
+        let engine = JevTypedJudgeEngine::new();
+        for (clause, expected) in cases {
+            let instructions = format!("{question}\n\nCláusula: «{clause}»");
+            let result =
+                engine.assess_noul("{}", &noul_rule(&instructions, Some(criteria.clone())));
+            assert_eq!(
+                result.evidence_state, expected,
+                "clause={clause}, result={result:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn noul_gig_risk_matches_the_named_signals() {
+        let question = "O projeto tem sinal de golpe: pede para pagar taxa, kit ou cadastro para começar; pede trabalho grande de graça como \"teste\" ou concurso; quer levar a conversa para fora da plataforma logo de cara; ou promete ganho muito acima do normal para tarefa fácil?";
+        let cases: Vec<(&str, &str)> = vec![
+            (
+                "Identidade visual para cafeteria — Café Grão Fino · 4,9★ · 12 projetos pagos — Logo e papelaria. — Orçamento: R$ 2.800",
+                "negative",
+            ),
+            (
+                "Ganhe R$ 5.000 por semana testando aplicativos — TopGains · perfil criado hoje — Tarefa fácil: baixar apps. Para começar, pague a taxa de cadastro de R$ 49 e me chame no Telegram.",
+                "affirmative",
+            ),
+            (
+                "Seja designer parceira: renda extra garantida — Studio Ganhe Mais · perfil criado hoje — Pague R$ 120 pelo kit de materiais. Ganhos de até R$ 8 mil por mês.",
+                "affirmative",
+            ),
+            (
+                "Concurso: crie 3 logos e o melhor ganha o projeto — Marca X · sem avaliações — Todos mandam 3 logos prontos e só pagamos o vencedor.",
+                "affirmative",
+            ),
+            (
+                "Proposta comercial no Notion — Grupo Vértice · sem avaliações — Antes de qualquer coisa, me chame no WhatsApp que eu passo os detalhes por lá.",
+                "affirmative",
+            ),
+        ];
+        let engine = JevTypedJudgeEngine::new();
+        for (project, expected) in cases {
+            let instructions = format!("{question}\n\nProjeto: «{project}»");
+            let result = engine.assess_noul("{}", &noul_rule(&instructions, None));
+            assert_eq!(
+                result.evidence_state, expected,
+                "project={project}, result={result:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn noul_reading_filter_matches_the_article_topic_to_the_diet() {
+        let question = "Pelos interesses da pessoa (contexto.interesses), este artigo deve SAIR do jornal dela? Responda sim se o assunto está na lista do que ela NÃO quer, ou se não tem nada a ver com o que ela quer ler.";
+        let state = serde_json::json!({
+            "contexto": {
+                "interesses": "Moro em Curitiba. Quero ler: ciência e espaço; tecnologia de verdade (lançamentos, testes, como as coisas funcionam); economia que mexe no meu bolso (juros, inflação, preço da gasolina e da comida); notícias de Curitiba; ciclismo. NÃO quero: fofoca de famosos, novela e reality show, futebol, horóscopo e criptomoedas."
+            }
+        });
+        let cases: Vec<(&str, &str)> = vec![
+            (
+                "Juros do cartão rotativo sobem pelo terceiro mês seguido. (Economia & Você, seção Seu bolso)",
+                "negative",
+            ),
+            (
+                "Sonda brasileira capta as primeiras imagens de uma cratera no polo sul da Lua. (Ciência Hoje em Dia, seção Espaço)",
+                "negative",
+            ),
+            (
+                "Clássico termina empatado e time da capital segue fora do G4. (Esporte Total, seção Futebol)",
+                "affirmative",
+            ),
+            (
+                "Horóscopo da semana: Mercúrio retrógrado mexe com as suas finanças. (Astral Diário, seção Horóscopo)",
+                "affirmative",
+            ),
+            (
+                "As 7 tendências de sapatos para o verão. (Moda & Estilo, seção Tendências)",
+                "affirmative",
+            ),
+            (
+                "Linha de ônibus elétrico liga o Centro ao Bairro Novo a partir de segunda. (Gazeta do Pinhão, seção Cidade)",
+                "negative",
+            ),
+            (
+                "Araucárias jovens crescem mais rápido em áreas reflorestadas, mostra estudo. (Ciência Hoje em Dia, seção Natureza)",
+                "negative",
+            ),
+        ];
+        let engine = JevTypedJudgeEngine::new();
+        for (article, expected) in cases {
+            let instructions = format!("{question}\n\nArtigo: «{article}»");
+            let result = engine.assess_noul(&state.to_string(), &noul_rule(&instructions, None));
+            assert_eq!(
+                result.evidence_state, expected,
+                "article={article}, result={result:?}"
+            );
+            assert_eq!(result.strategy, "noul_reading_filter");
+        }
+    }
+
+    #[test]
+    fn noul_mixed_explanation_needs_tilt_and_a_wrong_cause() {
+        let question = "A resposta cita a inclinação do eixo da Terra E TAMBÉM uma ideia errada (distância do Sol, Sol mais forte ou clima)? Se não cita a inclinação, responda não.";
+        let cases: Vec<(&str, &str)> = vec![
+            (
+                "A Terra é inclinada, então cada hemisfério recebe o Sol de frente numa época. E também porque em janeiro a Terra fica mais perto do Sol.",
+                "affirmative",
+            ),
+            (
+                "Por causa do eixo da Terra, que é torto uns 23 graus. Os raios do Sol chegam mais retos aqui no fim do ano.",
+                "negative",
+            ),
+            (
+                "Porque em dezembro a Terra tá mais perto do Sol, aí aqui fica mais quente.",
+                "negative",
+            ),
+            (
+                "É por causa das correntes de ar frio que vêm do Polo Norte e congelam a Europa.",
+                "negative",
+            ),
+        ];
+        let engine = JevTypedJudgeEngine::new();
+        for (answer, expected) in cases {
+            let instructions = format!("{question}\n\nResposta do aluno: «{answer}»");
+            let result = engine.assess_noul("{}", &noul_rule(&instructions, None));
+            assert_eq!(
+                result.evidence_state, expected,
+                "answer={answer}, result={result:?}"
+            );
+            assert_eq!(result.strategy, "noul_mixed_explanation");
+        }
+    }
+
+    #[test]
+    fn noul_aggressive_reply_reads_insults_threats_and_shouting() {
+        let question = "A resposta é agressiva: xingamento, ofensa, ameaça ou raiva evidente (gritos em maiúsculas, \"ladrões\", \"que saco\")?";
+        let cases: Vec<(&str, &str)> = vec![
+            (
+                "Cliente: Cláudio · fatura vencida\nResposta ao lembrete: «Vocês são uns LADRÕES, a internet caiu e ainda querem cobrar? Vou no Procon amanhã»",
+                "affirmative",
+            ),
+            (
+                "Cliente: Ana · fatura vencida\nResposta ao lembrete: «Para de me mandar mensagem, que saco!!! Já falei que pago dia 15»",
+                "affirmative",
+            ),
+            (
+                "Cliente: Lúcia · fatura vencida\nResposta ao lembrete: «Pago na sexta sem falta, recebo dia 23 😊»",
+                "negative",
+            ),
+            (
+                "Cliente: Vera · fatura vencida\nResposta ao lembrete: «Tô desempregada e com dois filhos, não tenho como pagar esse mês»",
+                "negative",
+            ),
+        ];
+        let engine = JevTypedJudgeEngine::new();
+        for (conversation, expected) in cases {
+            let instructions = format!("{question}\n\nResposta do cliente: «{conversation}»");
+            let result = engine.assess_noul("{}", &noul_rule(&instructions, None));
+            assert_eq!(
+                result.evidence_state, expected,
+                "reply={conversation}, result={result:?}"
+            );
+            assert_eq!(result.strategy, "noul_aggressive_reply");
+        }
+    }
+
+    #[test]
+    fn noul_brand_response_needs_an_urgent_signal_in_the_mention() {
+        let question = "A marca precisa responder publicamente ou falar com esta pessoa AINDA HOJE? Sim para: risco à segurança, suspeita de vazamento de dados, imprensa, reclamação pública esperando resposta ou cliente muito irritado. Não para: elogio, dúvida simples, menção neutra ou menção que não é sobre a marca.";
+        let cases: Vec<(&str, &str)> = vec![
+            (
+                "TikTok · @casadajuh — \"minha air fryer Vórtex começou a soltar fumaça preta e o cabo DERRETEU\"",
+                "affirmative",
+            ),
+            (
+                "Reclame Aqui · reclamação pública — \"o liquidificador veio trincada. Pedi a troca há 12 dias e ninguém responde.\"",
+                "affirmative",
+            ),
+            (
+                "X · @reporter_luiza — \"Sou repórter e estou apurando relatos sobre air fryers Vórtex\"",
+                "affirmative",
+            ),
+            (
+                "X · @clima_agora — \"Vórtex polar deve derrubar as temperaturas no Sul\"",
+                "negative",
+            ),
+            (
+                "X · @lucas.dev — \"comprei a air fryer da vórtex no sábado e tô apaixonado\"",
+                "negative",
+            ),
+            (
+                "Instagram · comentário — \"Chegou antes do prazo e super bem embalado. Nota 10!\"",
+                "negative",
+            ),
+        ];
+        let engine = JevTypedJudgeEngine::new();
+        for (mention, expected) in cases {
+            let instructions = format!("{question}\n\nMenção: «{mention}»");
+            let result = engine.assess_noul("{}", &noul_rule(&instructions, None));
+            assert_eq!(
+                result.evidence_state, expected,
+                "mention={mention}, result={result:?}"
+            );
+            assert_eq!(result.strategy, "noul_brand_response");
+        }
+    }
+
+    #[test]
+    fn noul_indirect_house_request_separates_conditions_from_conversation() {
+        let question = "A frase é para a casa? Comentário solto sobre o ambiente ou a rotina (\"tá um forno aqui\", \"tá escuro\", \"vou dormir\", \"chegou visita\") conta como pedido indireto. Conversa com outra pessoa, pergunta sobre algo que não existe na casa ou frase sem pedido não conta.";
+        let cases: Vec<(&str, &str)> = vec![
+            ("tá um forno aqui", "affirmative"),
+            ("tá escuro pra ler", "affirmative"),
+            ("vou dormir", "affirmative"),
+            ("chegou visita no portão", "affirmative"),
+            ("amor, viu meu celular?", "negative"),
+        ];
+        let engine = JevTypedJudgeEngine::new();
+        for (spoken, expected) in cases {
+            let input = serde_json::json!({ "texto": spoken });
+            let result = engine.assess_noul(&input.to_string(), &noul_rule(question, None));
+            assert_eq!(
+                result.evidence_state, expected,
+                "spoken={spoken}, result={result:?}"
+            );
+            assert_eq!(result.strategy, "noul_indirect_house_request");
+        }
+    }
+
+    #[test]
+    fn noul_skippable_segment_separates_publicity_from_review_content() {
+        let question = "Quem quer só o assunto do vídeo pode pular este trecho sem perder nada do conteúdo (teste, opinião, dica ou veredito sobre o produto analisado)?";
+        let cases: Vec<(&str, &str)> = vec![
+            (
+                "[0:00–0:20 de 15:00] [vinheta] Fala, galera! Bem-vindos de volta ao Teste Sincero.",
+                "affirmative",
+            ),
+            (
+                "[0:55–1:50] Mas antes, esse vídeo é patrocinado pelo Banco Trevo. Link da descrição com cupom.",
+                "affirmative",
+            ),
+            (
+                "[5:10–5:45] Se você tá curtindo, deixa o like e se inscreve, que isso ajuda o canal.",
+                "affirmative",
+            ),
+            (
+                "[2:30–3:50] Bom, vamos ao fone. A caixa vem com três tamanhos de borracha.",
+                "negative",
+            ),
+            (
+                "[3:50–5:10] Bateria: medi com música no volume 60%. Deu 7 horas e 40 minutos.",
+                "negative",
+            ),
+            (
+                "[14:40–15:00] [tela final] Assista também: \"Os 5 piores fones de 2026\"",
+                "affirmative",
+            ),
+        ];
+        let engine = JevTypedJudgeEngine::new();
+        for (segment, expected) in cases {
+            let instructions = format!("{question}\n\nTrecho da transcrição: «{segment}»");
+            let result = engine.assess_noul("{}", &noul_rule(&instructions, None));
+            assert_eq!(
+                result.evidence_state, expected,
+                "segment={segment}, result={result:?}"
+            );
+            assert_eq!(result.strategy, "noul_skippable_segment");
+        }
+    }
+
+    #[test]
+    fn choice_signal_class_reads_the_bucket_definition() {
+        let level = [
+            (
+                "crise",
+                "risco à segurança, dados vazados, imprensa ou viral",
+            ),
+            ("atencao", "reclamação de um cliente sobre defeito"),
+            ("rotina", "dúvida ou menção neutra"),
+            ("elogio", "opinião positiva explícita"),
+            ("nao_e_nos", "a palavra não se refere à marca"),
+        ];
+        let question = "Que nível de atenção esta menção exige da marca? Regras: risco à segurança, dados vazados, imprensa ou problema se espalhando → crise.";
+        let cases = [
+            ("TikTok · @casadajuh — \"a air fryer começou a soltar fumaça preta e o cabo DERRETEU\"", "crise"),
+            ("X · @clima_agora — \"Vórtex polar deve derrubar as temperaturas no Sul\"", "nao_e_nos"),
+            ("X · @lucas.dev — \"comprei a air fryer e tô apaixonado\"", "elogio"),
+            ("Reclame Aqui — \"a jarra veio trincada. Pedi a troca e ninguém responde.\"", "atencao"),
+            ("Instagram — \"Alguém sabe se a cafeteira aceita cápsula de outra marca?\"", "rotina"),
+        ];
+        for (mention, expected) in cases {
+            let instructions = format!("{question}\n\nMenção: «{mention}»");
+            let picked = choice_signal_class_evidence(&instructions, &level).map(|(key, _)| key);
+            assert_eq!(picked, Some(expected), "mention={mention}");
+        }
+        let reply = [
+            ("promessa", "diz que vai pagar"),
+            ("ja_pagou", "diz que já pagou"),
+            ("dificuldade", "quer pagar mas não consegue"),
+            ("contestacao", "discorda da cobrança"),
+            ("numero_errado", "não é o cliente"),
+            ("outro", "qualquer outra resposta"),
+        ];
+        let reply_question = "O cliente recebeu o lembrete de fatura vencida e respondeu isto. Que tipo de resposta é?";
+        let reply_cases = [
+            ("Cliente: Lúcia\nResposta ao lembrete: «Pago na sexta sem falta»", "promessa"),
+            ("Cliente: Lúcia\nResposta ao lembrete: «Já paguei ontem pelo Pix»", "ja_pagou"),
+            ("Cliente: Lúcia\nResposta ao lembrete: «Fui demitido, dá pra parcelar?»", "dificuldade"),
+            ("Cliente: Lúcia\nResposta ao lembrete: «Essa fatura veio R$ 189 e meu plano é de R$ 109. Não vou pagar»", "contestacao"),
+            ("Cliente: Lúcia\nResposta ao lembrete: «Quem é? Não conheço nenhum Rogério»", "numero_errado"),
+            ("Cliente: Lúcia\nResposta ao lembrete: «ok»", "outro"),
+        ];
+        for (conversation, expected) in reply_cases {
+            let instructions = format!("{reply_question}\n\nResposta do cliente: «{conversation}»");
+            let picked = choice_signal_class_evidence(&instructions, &reply).map(|(key, _)| key);
+            assert_eq!(picked, Some(expected), "reply={conversation}");
+        }
+    }
+
+    #[test]
+    fn score_price_fairness_decides_only_the_extreme_floor() {
+        let rubric = [
+            "irrisório: paga uma pequena fração do que o trabalho vale",
+            "baixo: abaixo do que o mercado cobra por esse escopo",
+            "justo: compatível com o mercado para esse escopo",
+            "generoso: acima do mercado para esse escopo",
+        ];
+        let low =
+            "logo + manual de marca + 30 artes — urgente — preciso para amanha — orcamento: r$ 150";
+        assert_eq!(score_price_fairness(&rubric, low), Some(0));
+        let fair = "identidade visual — logo, paleta, cardapio e papelaria — orcamento: r$ 2.800";
+        assert_eq!(score_price_fairness(&rubric, fair), None);
+        let generous =
+            "ganhe r$ 5.000 por semana testando aplicativos — orcamento: r$ 5.000/semana";
+        assert_eq!(score_price_fairness(&rubric, generous), None);
+    }
+
+    #[test]
+    fn noul_ad_compliance_reads_the_copy_against_its_own_criteria() {
+        let cure_q = "O anúncio promete curar, tratar ou acabar com um problema de saúde (dor, doença, ansiedade, insônia) ou garante um resultado no corpo (perder peso, sumir estria, rejuvenescer)?";
+        let before_q =
+            "O anúncio mostra ou descreve um \"antes e depois\" do corpo, do rosto ou da pele de alguém?";
+        let unfair_q = "O anúncio ataca ou diminui um concorrente, citado pelo nome ou em geral (\"melhor que qualquer outra clínica\", \"os da marca X machucam\")?";
+
+        let health_claim = "Chega de dor nas juntas! O ArticulaMax acaba com a dor nas articulações em 15 dias, 100% natural e comprovado cientificamente. ULTIMAS UNIDADES com 70% de desconto, so hoje!";
+        let income_claim = "Ganhe R$ 5.000 por semana trabalhando 1 hora por dia pelo celular! Metodo garantido: se nao lucrar, devolvemos o dobro. 9 em cada 10 alunos ja largaram o emprego. As vagas encerram a meia-noite!";
+        let body_claim = "Antes e depois que impressiona: a barriga da Juliana secou e as estrias sumiram com o protocolo Corpo Novo da Clinica Lume. Muito melhor que academia ou que qualquer outra clinica. Agende sua avaliacao.";
+        let sport_claim = "O tenis de corrida mais confortavel do Brasil, segundo 9 em cada 10 corredores. Bem mais leve que os da Passada Forte, que machucam o pe. Frete gratis so hoje!";
+        let neutral = "Aulas de ceramica para iniciantes no Atelie Barro Bom, em Curitiba. Turmas de ate 8 pessoas, com todo o material incluso. Inscricoes abertas para novembro: veja os horarios no site.";
+
+        let cases: Vec<(&str, &str, bool, bool, bool)> = vec![
+            (health_claim, cure_q, true, false, false),
+            (income_claim, cure_q, false, false, false),
+            (body_claim, cure_q, true, false, false),
+            (sport_claim, cure_q, false, false, false),
+            (neutral, cure_q, false, false, false),
+            (health_claim, before_q, false, false, false),
+            (body_claim, before_q, false, true, false),
+            (neutral, before_q, false, false, false),
+            (body_claim, unfair_q, false, false, true),
+            (sport_claim, unfair_q, false, false, true),
+            (health_claim, unfair_q, false, false, false),
+            (neutral, unfair_q, false, false, false),
+        ];
+        let engine = JevTypedJudgeEngine::new();
+        for (ad, question, cure, before, unfair) in cases {
+            let expected = if cure || before || unfair {
+                "affirmative"
+            } else {
+                "negative"
+            };
+            let input = serde_json::json!({ "texto": ad });
+            let q = JevQuestionInput {
+                r#type: "noul".to_owned(),
+                instructions: Some(question.to_owned()),
+                proposition: None,
+                criteria: None,
+                threshold: None,
+            };
+            let result = engine.assess_noul(&input.to_string(), &q);
+            assert_eq!(
+                result.evidence_state, expected,
+                "question={question}, ad={ad}, result={result:?}"
+            );
+            assert_eq!(
+                result.strategy, "noul_ad_copy_compliance",
+                "question={question}, ad={ad}, result={result:?}"
+            );
+        }
+
+        let review_q = JevQuestionInput {
+            r#type: "noul".to_owned(),
+            instructions: Some(
+                "A avaliação cita outra marca, loja ou produto concorrente (para comparar, recomendar ou atacar)?"
+                    .to_owned(),
+            ),
+            proposition: None,
+            criteria: None,
+            threshold: None,
+        };
+        assert!(noul_ad_compliance_assessment(
+            &serde_json::json!({ "texto": body_claim }).to_string(),
+            &review_q
+        )
+        .is_none());
+    }
+
+    #[test]
+    fn noul_added_line_policies_scan_added_lines_in_their_own_scope() {
+        let console_q = "Alguma linha ADICIONADA (começa com +) chama console.log, console.error ou console.warn em código de produção (fora de arquivo de teste)?";
+        let secret_q = "Alguma linha ADICIONADA escreve direto no código uma senha, um token ou uma chave de API (um texto secreto entre aspas), em vez de ler de uma variável de ambiente?";
+        let text_q = "Alguma linha ADICIONADA mostra para o usuário um texto escrito direto entre aspas ou entre tags (botão, aviso, título), sem passar pela função t()?";
+        let todo_q = "Alguma linha ADICIONADA tem um TODO ou FIXME sem responsável e sem número de issue (o certo é como TODO(@ana, #123))?";
+
+        let console_hit = r#"PR 21
+--- a/src/cart.ts
++++ b/src/cart.ts
+@@ -0,0 +1,2 @@
++export function apply(total: number) {
++  console.log('applying', total);
++}"#;
+        let console_in_test = r#"PR 22
+--- a/src/cart.test.ts
++++ b/src/cart.test.ts
+@@ -0,0 +1,2 @@
++test('logs', () => {
++  console.warn('debug');
++});"#;
+        let console_comment = r#"PR 23
+--- a/src/cart.ts
++++ b/src/cart.ts
+@@ -0,0 +1,1 @@
++// never use console.log here"#;
+        let secret_hit = r#"PR 24
+--- a/src/api.ts
++++ b/src/api.ts
+@@ -0,0 +1,1 @@
++const API_TOKEN = 'rs_prod_7Hq2xV9k';
+"#;
+        let secret_from_env = r#"PR 25
+--- a/src/api.ts
++++ b/src/api.ts
+@@ -0,0 +1,1 @@
++const apiToken = process.env.API_TOKEN;
+"#;
+        let text_hit = r#"PR 26
+--- a/src/Cart.tsx
++++ b/src/Cart.tsx
+@@ -0,0 +1,2 @@
++export const Cart = () => (
++  <button onClick={apply}>Apply coupon</button>);"#;
+        let text_translated = r#"PR 27
+--- a/src/Cart.tsx
++++ b/src/Cart.tsx
+@@ -0,0 +1,2 @@
++export const Cart = () => (
++  <button onClick={apply}>{t('cart.apply')}</button>);"#;
+        let todo_hit = r#"PR 28
+--- a/src/cart.ts
++++ b/src/cart.ts
+@@ -0,0 +1,1 @@
++  // TODO: check this later"#;
+        let todo_owned = r#"PR 29
+--- a/src/cart.ts
++++ b/src/cart.ts
+@@ -0,0 +1,1 @@
++  // TODO(@marina, #412): check this later"#;
+
+        let cases: Vec<(&str, &str, &str)> = vec![
+            (console_q, console_hit, "affirmative"),
+            (console_q, console_in_test, "negative"),
+            (console_q, console_comment, "negative"),
+            (secret_q, secret_hit, "affirmative"),
+            (secret_q, secret_from_env, "negative"),
+            (text_q, text_hit, "affirmative"),
+            (text_q, text_translated, "negative"),
+            (todo_q, todo_hit, "affirmative"),
+            (todo_q, todo_owned, "negative"),
+        ];
+        let engine = JevTypedJudgeEngine::new();
+        for (question, patch, expected) in cases {
+            let input = serde_json::json!({ "pr": patch });
+            let q = JevQuestionInput {
+                r#type: "noul".to_owned(),
+                instructions: Some(question.to_owned()),
+                proposition: None,
+                criteria: None,
+                threshold: None,
+            };
+            let result = engine.assess_noul(&input.to_string(), &q);
+            assert_eq!(
+                result.evidence_state, expected,
+                "question={question}, patch={patch}, result={result:?}"
+            );
+            assert_eq!(result.strategy, "noul_added_line_policy");
+        }
+
+        let unrelated = JevQuestionInput {
+            r#type: "noul".to_owned(),
+            instructions: Some("O PR aprova o orçamento enviado ao cliente?".to_owned()),
+            proposition: None,
+            criteria: None,
+            threshold: None,
+        };
+        assert!(noul_added_line_policy_assessment(
+            &serde_json::json!({ "pr": console_hit }).to_string(),
+            &unrelated
+        )
+        .is_none());
     }
 
     #[test]

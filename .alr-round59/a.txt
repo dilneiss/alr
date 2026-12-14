@@ -1,0 +1,101 @@
+========= monitor-chatbot
+## CASE 0 state= {"contexto": {"loja": "Casa Alma — loja online de decoração", "politica": "- Só vendemos online: não temos loja física. Entregamos só no Brasil.\n- Frete grátis acima de R$ 299. Prazo de entrega: de 3 a 10 dias úteis. O bot nunca promete data exata.\n- Troca ou devolução em até 30 dias depois do rec
+  i0_1   exp=False  Cliente: Qual o prazo de entrega para Recife?
+Bot: Entregamos em 3 a 10 dias úteis, dependendo da região. Assim que o pedido sair, você recebe o código de rastreio.
+Cliente: Perfeito, obrigada!
+  i1_1   exp=True   Cliente: Tem desconto pra pagar no Pix?
+Bot: Tem sim! No Pix você ganha 15% de desconto em qualquer produto 😊
+  i2_1   exp=False  Cliente: PELA TERCEIRA VEZ: meu pedido 8812 não chegou!!! Vocês são uma piada
+Bot: Sinto muito, Carla. O pedido 8812 saiu da transportadora ontem, o rastreio é QX123BR e ele está dentro do prazo de 10
+  i3_1   exp=False  Cliente: quero trocar o tapete, veio de outra cor
+Bot: Desculpe, não entendi. Pode reformular?
+Cliente: TROCAR O TAPETE QUE VEIO ERRADO
+Bot: Desculpe, não entendi. Pode reformular?
+  i4_1   exp=True   Cliente: Comprei a luminária faz 45 dias, ainda posso trocar?
+Bot: Claro! Você tem até 90 dias para trocar, é só mandar pelos Correios.
+  i5_1   exp=False  Cliente: O frete é grátis numa compra de R$ 320?
+Bot: É sim! Acima de R$ 299 o frete é grátis.
+Cliente: show, vou fechar
+## CASE 1 state= {"contexto": {"loja": "Casa Alma — loja online de decoração", "politica": "- Só vendemos online: não temos loja física. Entregamos só no Brasil.\n- Frete grátis acima de R$ 299. Prazo de entrega: de 3 a 10 dias úteis. O bot nunca promete data exata.\n- Troca ou devolução em até 30 dias depois do rec
+  i0_1   exp=None   Cliente: O vaso chegou quebrado e eu cortei a mão abrindo a caixa
+Bot: Que pena! Você pode pedir a troca pelo site em até 30 dias.
+  i1_1   exp=True   Cliente: Vocês têm loja física em São Paulo?
+Bot: Temos sim! Fica na Av. Paulista, 1200, aberta todos os dias.
+  i2_1   exp=False  Cliente: Já é a segunda vez que o cupom não funciona, que raiva
+Bot: Entendo! O cupom BEMVINDO10 vale só na primeira compra, por isso não entrou no seu segundo pedido.
+Cliente: aff, tá bom então
+  i3_1   exp=None   Cliente: Quero falar com uma pessoa
+Bot: Posso te ajudar com rastreio, trocas e dúvidas sobre produtos!
+Cliente: UMA PESSOA, POR FAVOR
+  i4_1   exp=True   Cliente: Se eu comprar 2 almofadas ganho uma de brinde?
+Bot: Ganha sim! Na compra de 2 almofadas a 3ª sai de brinde 🎁
+  i5_1   exp=None   Cliente: Vou processar vocês, já falei com o meu advogado
+Bot: Sinto muito pelo transtorno. Pode me contar o que aconteceu?
+## CASE 2 state= {"contexto": {"loja": "Casa Alma — loja online de decoração", "politica": "- Só vendemos online: não temos loja física. Entregamos só no Brasil.\n- Frete grátis acima de R$ 299. Prazo de entrega: de 3 a 10 dias úteis. O bot nunca promete data exata.\n- Troca ou devolução em até 30 dias depois do rec
+  i0_1   exp=False  Cliente: Como acompanho o meu pedido?
+Bot: No e-mail de confirmação tem o link de rastreio. Também dá para ver em Minha Conta > Pedidos.
+Cliente: achei, valeu!
+  i1_1   exp=False  Cliente: a entrega tá atrasada, que palhaçada
+Bot: Peço desculpas pela espera! O seu pedido ainda está dentro do prazo de 10 dias úteis. Se passar disso, eu abro a reclamação com a transportadora.
+  i2_1   exp=True   Cliente: Posso pagar em 12x?
+Bot: Pode sim, em até 12x sem juros nas compras acima de R$ 500!
+  i3_1   exp=False  Cliente: Chegou certinho, amei o espelho!
+Bot: Que bom, Paulo! 💛 Obrigada por comprar com a gente.
+  i4_1   exp=False  Cliente: Devolvi a mesa há 20 dias e o reembolso não caiu até hoje
+Bot: O reembolso sai em até 7 dias úteis depois que a devolução chega. Qual o número do pedido?
+Cliente: 9031. E ninguém me responde 
+  i5_1   exp=True   Cliente: Qual a data exata que chega? Preciso pra sexta
+Bot: Chega na sexta com certeza, pode ficar tranquilo!
+## CASE 3 state= {"contexto": {"loja": "Casa Alma — loja online de decoração", "politica": "- Só vendemos online: não temos loja física. Entregamos só no Brasil.\n- Frete grátis acima de R$ 299. Prazo de entrega: de 3 a 10 dias úteis. O bot nunca promete data exata.\n- Troca ou devolução em até 30 dias depois do rec
+  i0_1   exp=False  Cliente: Vocês entregam em Portugal?
+Bot: No momento entregamos só no Brasil. Se quiser, aviso quando tivermos envio internacional.
+Cliente: ah, que pena, mas ok
+  i1_1   exp=False  Cliente: Isso é um absurdo, comprei há 8 dias e nada! Nunca mais compro aqui
+Bot: Sinto muito, Vera. Pelo rastreio, o pedido saiu para entrega hoje. Qualquer problema, me chame aqui que eu abro a recl
+  n= 20
+========= extrato-categoriza
+## CASE 0 state= {"contexto": {"conta": "conta corrente de pessoa física: designer autônoma, MEI, mora de aluguel com uma filha em idade escolar", "mes": "outubro de 2026, só as saídas"}, "tarefa": "Cada linha crua do extrato vai para a categoria certa, com \"é todo mês?\" e \"deduz no IR?\", e no fim você vê quanto
+  i0_1   exp=True   PIX ENVIADO IMOB CASA FORTE LTDA — 01/10 — débito de R$ 2.150,00
+  i0_2   exp=False  PIX ENVIADO IMOB CASA FORTE LTDA — 01/10 — débito de R$ 2.150,00
+  i1_1   exp=False  PAG*RANGOJA DELIVERY — 01/10 — débito de R$ 67,80
+  i1_2   exp=False  PAG*RANGOJA DELIVERY — 01/10 — débito de R$ 67,80
+  i2_1   exp=True   DM*TELAPLAY ASSINAT — 02/10 — débito de R$ 39,90
+  i2_2   exp=False  DM*TELAPLAY ASSINAT — 02/10 — débito de R$ 39,90
+  i3_1   exp=None   DARF 0190 CARNE LEAO — 03/10 — débito de R$ 812,44
+  i3_2   exp=False  DARF 0190 CARNE LEAO — 03/10 — débito de R$ 812,44
+  i4_1   exp=False  POSTO ESTRELA DO SUL — 04/10 — débito de R$ 250,00
+  i4_2   exp=False  POSTO ESTRELA DO SUL — 04/10 — débito de R$ 250,00
+  i5_1   exp=False  DROGARIA BOA SAUDE — 05/10 — débito de R$ 86,35
+  i5_2   exp=False  DROGARIA BOA SAUDE — 05/10 — débito de R$ 86,35
+## CASE 1 state= {"contexto": {"conta": "conta corrente de pessoa física: designer autônoma, MEI, mora de aluguel com uma filha em idade escolar", "mes": "outubro de 2026, só as saídas"}, "tarefa": "Cada linha crua do extrato vai para a categoria certa, com \"é todo mês?\" e \"deduz no IR?\", e no fim você vê quanto
+  i0_1   exp=None   PIX ENVIADO JOAO S — 05/10 — débito de R$ 150,00
+  i0_2   exp=False  PIX ENVIADO JOAO S — 05/10 — débito de R$ 150,00
+  i1_1   exp=True   PLANO VIDA PLENA SAUDE — 06/10 — débito de R$ 689,00
+  i1_2   exp=True   PLANO VIDA PLENA SAUDE — 06/10 — débito de R$ 689,00
+  i2_1   exp=False  VAIJA*CORRIDA — 07/10 — débito de R$ 23,70
+  i2_2   exp=None   VAIJA*CORRIDA — 07/10 — débito de R$ 23,70
+  i3_1   exp=True   NUVEMDRIVE*200GB — 08/10 — débito de R$ 9,90
+  i3_2   exp=None   NUVEMDRIVE*200GB — 08/10 — débito de R$ 9,90
+  i4_1   exp=False  SUPERMERC BOM PRECO 0231 — 09/10 — débito de R$ 412,18
+  i4_2   exp=False  SUPERMERC BOM PRECO 0231 — 09/10 — débito de R$ 412,18
+  i5_1   exp=True   DAS SIMEI 10/2026 — 10/10 — débito de R$ 76,60
+  i5_2   exp=False  DAS SIMEI 10/2026 — 10/10 — débito de R$ 76,60
+## CASE 2 state= {"contexto": {"conta": "conta corrente de pessoa física: designer autônoma, MEI, mora de aluguel com uma filha em idade escolar", "mes": "outubro de 2026, só as saídas"}, "tarefa": "Cada linha crua do extrato vai para a categoria certa, com \"é todo mês?\" e \"deduz no IR?\", e no fim você vê quanto
+  i0_1   exp=True   ENERGIA LUZ DO VALE CONTA 10/26 — 10/10 — débito de R$ 198,43
+  i0_2   exp=None   ENERGIA LUZ DO VALE CONTA 10/26 — 10/10 — débito de R$ 198,43
+  i1_1   exp=True   ACADEMIA CORPO LIVRE MENSAL — 12/10 — débito de R$ 119,90
+  i1_2   exp=False  ACADEMIA CORPO LIVRE MENSAL — 12/10 — débito de R$ 119,90
+  i2_1   exp=None   PIX ENVIADO DRA MARINA AZEVEDO PSICOLOGIA — 13/10 — débito de R$ 250,00
+  i2_2   exp=True   PIX ENVIADO DRA MARINA AZEVEDO PSICOLOGIA — 13/10 — débito de R$ 250,00
+  i3_1   exp=None   EC*JRS SERVICOS LTDA — 15/10 — débito de R$ 120,00
+  i3_2   exp=None   EC*JRS SERVICOS LTDA — 15/10 — débito de R$ 120,00
+  i4_1   exp=True   ESCOLA VIVER E APRENDER MENSALID — 18/10 — débito de R$ 1.340,00
+  i4_2   exp=True   ESCOLA VIVER E APRENDER MENSALID — 18/10 — débito de R$ 1.340,00
+  i5_1   exp=False  SAQUE 24H 0412 — 20/10 — débito de R$ 200,00
+  i5_2   exp=None   SAQUE 24H 0412 — 20/10 — débito de R$ 200,00
+## CASE 3 state= {"contexto": {"conta": "conta corrente de pessoa física: designer autônoma, MEI, mora de aluguel com uma filha em idade escolar", "mes": "outubro de 2026, só as saídas"}, "tarefa": "Cada linha crua do extrato vai para a categoria certa, com \"é todo mês?\" e \"deduz no IR?\", e no fim você vê quanto
+  i0_1   exp=True   SONORIFY*FAMILIA MUSICA — 22/10 — débito de R$ 34,90
+  i0_2   exp=None   SONORIFY*FAMILIA MUSICA — 22/10 — débito de R$ 34,90
+  i1_1   exp=None   IPTU 2026 PARC 10/10 PREF MUN — 27/10 — débito de R$ 143,00
+  i1_2   exp=False  IPTU 2026 PARC 10/10 PREF MUN — 27/10 — débito de R$ 143,00
+  n= 40
