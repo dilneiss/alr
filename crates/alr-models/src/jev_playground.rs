@@ -9406,10 +9406,24 @@ fn choice_support_policy<'a>(
                 .iter()
                 .any(|w| desc.contains(w));
         }
-        desc.contains("politica")
-            && ["nao permite", "contradiz", "viola", "fora da politica"]
-                .iter()
-                .any(|s| desc.contains(s))
+        if !desc.contains("politica") {
+            return false;
+        }
+        // A prohibition negates permission, not the violation itself.
+        let mut words = desc
+            .split(|c: char| !c.is_alphanumeric())
+            .filter(|w| !w.is_empty())
+            .peekable();
+        let mut violation = desc.contains("fora da politica");
+        while let Some(word) = words.next() {
+            match word {
+                "nao" if words.peek() == Some(&"permite") => violation = true,
+                "nao" | "nunca" | "jamais" | "nem" => return false,
+                "contradiz" | "viola" => violation = true,
+                _ => {}
+            }
+        }
+        violation
     });
     let label = matches.next()?.0;
     matches.next().is_none().then_some((
@@ -19060,6 +19074,35 @@ mod tests {
             &[("a", "cliente potencial"), ("b", "potencial comprador")]
         )
         .is_none());
+    }
+
+    #[test]
+    fn support_policy_distinguishes_negated_options_from_violations() {
+        let state = r#"{"contexto":{"politica":"Entrega em até 6 dias."}}"#;
+        let prompt = "Conversa: «Cliente: Qual o prazo?\nAtendente: Entrega em até 12 dias.»";
+        let positive = ("a", "Contradiz a política de entrega");
+        for negative in [
+            ("b", "Não viola a política"),
+            ("b", "NÃO contradiz a política"),
+            ("b", "Nunca viola a política"),
+            ("b", "Não está fora da política"),
+        ] {
+            assert!(choice_support_policy(state, prompt, &[negative, ("c", "Outros")]).is_none());
+            for options in [[negative, positive], [positive, negative]] {
+                assert_eq!(
+                    choice_support_policy(state, prompt, &options).map(|p| p.0),
+                    Some("a")
+                );
+            }
+        }
+        let options = [
+            ("d", "Promete algo que a política não permite"),
+            ("e", "Outros"),
+        ];
+        assert_eq!(
+            choice_support_policy(state, prompt, &options).map(|p| p.0),
+            Some("d")
+        );
     }
 
     #[test]

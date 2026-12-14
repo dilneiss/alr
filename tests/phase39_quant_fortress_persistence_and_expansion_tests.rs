@@ -19,7 +19,8 @@ use std::sync::Arc;
 /// 1. Post-Restart SQLite Persistence Validation (Learned Weights, Arena and Promotions)
 #[test]
 fn test_sqlite_persistence_roundtrip_after_restart() {
-    let db_path = format!("test_state_phase39_{}.db", uuid::Uuid::new_v4());
+    let dir = tempfile::tempdir().expect("Create isolated trading test directory");
+    let db_path = dir.path().join("trading.db");
     let store = SqliteTradingStore::open(&db_path).expect("Must open a temporary SQLite store");
     store.run_migrations().expect("Must run SQLite migrations");
 
@@ -119,9 +120,6 @@ fn test_sqlite_persistence_roundtrip_after_restart() {
         new_engine.strategy_arena.promotion_history[0].new_champion_id,
         "volatility_squeeze_scalper"
     );
-
-    // Cleanup
-    let _ = std::fs::remove_file(db_path);
 }
 
 /// 2. Validation of the 18-Strategy Arena (12 Specialized + 6 Mutant Genetic) and Agile Auto-Promotion
@@ -305,9 +303,7 @@ fn test_online_logistic_sgd_weight_adaptation() {
 /// 6. Validation of the Trading Desk REST Endpoints (Promotion History and 18 Strategies)
 #[tokio::test]
 async fn test_trading_desk_api_endpoints_promotions_and_18_strategies() {
-    let db_path = format!("test_desk_endpoints_{}.db", uuid::Uuid::new_v4());
-    let store = SqliteTradingStore::open(&db_path).expect("Store SQLite");
-    store.run_migrations().expect("Migrations");
+    let store = SqliteTradingStore::open_in_memory().expect("Create isolated API store");
 
     let event = PromotionEvent {
         timestamp: 1790100000,
@@ -369,7 +365,4 @@ async fn test_trading_desk_api_endpoints_promotions_and_18_strategies() {
         competitors.len() >= 100,
         "The API must return the competing strategies"
     );
-
-    // Cleanup
-    let _ = std::fs::remove_file(db_path);
 }

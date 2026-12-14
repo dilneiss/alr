@@ -1,4 +1,5 @@
 //! Read-only Choice stress test. Run with cargo run -p alr-cli --no-default-features --example choice_robustness
+//! Dev by default. Pass --include-validation explicitly for a secondary evaluation.
 use alr_cli::kit_split::load_catalog_bytes;
 use alr_cli::kit_split_v2::Partition;
 use alr_models::jev_playground::{JevAnswerOutput, JevDecisionRequest, JevTypedJudgeEngine};
@@ -34,9 +35,16 @@ fn predict(
 // Skip questions with explicit label references to avoid changing their meaning.
 fn audit(engine: &JevTypedJudgeEngine) {
     let (_, catalog) = load_catalog_bytes().unwrap();
-    for partition in [Partition::Dev, Partition::Validation] {
+    let mut partitions = vec![Partition::Dev];
+    if std::env::var_os("ALR_CHOICE_DEV_ONLY").is_none()
+        && std::env::args().any(|arg| arg == "--include-validation")
+    {
+        partitions.push(Partition::Validation);
+    }
+    for partition in partitions {
         let mut counts = BTreeMap::new();
         let mut tied_apps = BTreeMap::new();
+        let mut app_accuracy: BTreeMap<String, (usize, usize, usize)> = BTreeMap::new();
         for app in catalog
             .apps
             .iter()
@@ -48,20 +56,78 @@ fn audit(engine: &JevTypedJudgeEngine) {
                     if q.r#type != "choice" || !case.esperado.contains_key(id) {
                         continue;
                     }
-                    let (winner, _, rounded) = predict(engine, req, id);
+                    let (winner, confidence, rounded) = predict(engine, req, id);
                     let state = req.state.as_text();
-                    let scores = engine.choice_scores(&state, q).unwrap().scores;
+                    let detail = engine.choice_scores(&state, q).unwrap();
+                    let scores = detail.scores;
                     let max = scores.values().copied().fold(f32::NEG_INFINITY, f32::max);
                     assert_eq!(scores[&winner], max, "score/decision mismatch {}", app.id);
                     let exact = scores.values().filter(|&&s| s == max).count() > 1;
                     let mut count = |name| *counts.entry(name).or_insert(0usize) += 1;
                     count("total");
+                    let expected = case.esperado.get(id);
+                    let strict_correct = expected.and_then(Value::as_str) == Some(winner.as_str());
+                    count(if strict_correct {
+                        "strict_correct"
+                    } else {
+                        "strict_incorrect"
+                    });
+                    if matches!(expected, Some(Value::String(_))) && !strict_correct {
+                        count("single_label_incorrect");
+                    }
+                    let accepts = |candidate: &str| match expected {
+                        Some(Value::String(label)) => label == candidate,
+                        Some(Value::Array(labels)) => {
+                            labels.iter().any(|label| label.as_str() == Some(candidate))
+                        }
+                        _ => false,
+                    };
+                    let acceptable = accepts(&winner);
+                    // A hit survives arbitrary tie-breaking only if every leader is valid.
+                    let robust = acceptable
+                        && (!exact
+                            || scores
+                                .iter()
+                                .all(|(label, &score)| score != max || accepts(label)));
+                    if robust {
+                        count("all_leaders_acceptable");
+                    }
+                    if confidence >= 0.8 {
+                        count("high_confidence");
+                        if !robust {
+                            count("high_confidence_at_risk");
+                        }
+                    }
+                    let item = app_accuracy.entry(app.id.clone()).or_default();
+                    item.0 += 1;
+                    item.1 += usize::from(acceptable);
+                    item.2 += usize::from(strict_correct);
+                    count(if acceptable {
+                        "acceptable_set_correct"
+                    } else {
+                        "outside_acceptable_set"
+                    });
+                    if !acceptable {
+                        println!(
+                            "incorrect split={} app={} case={case_index} question={id} confidence={confidence:.4}",
+                            partition.as_str(),
+                            app.id
+                        );
+                    }
                     if rounded {
                         count("published_tie");
                     }
                     if exact {
                         count("exact_tie");
                         *tied_apps.entry(&app.id).or_insert(0usize) += 1;
+                        if !robust {
+                            count("tie_with_invalid_leader");
+                        }
+                        println!(
+                            "tie split={} app={} case={case_index} question={id} confidence={confidence:.4} robust={robust}",
+                            partition.as_str(),
+                            app.id
+                        );
                     }
                     let options = q.criteria.as_ref().unwrap().as_object().unwrap();
                     let mut reversed = req.clone();
@@ -119,7 +185,23 @@ fn audit(engine: &JevTypedJudgeEngine) {
                 }
             }
         }
-        println!("{} {counts:?} {tied_apps:?}", partition.as_str());
+        let item_accuracy: BTreeMap<_, _> = app_accuracy
+            .into_iter()
+            .map(|(app, (total, acceptable, strict))| {
+                (
+                    app,
+                    format!(
+                        "acceptable={acceptable}/{total} ({:.1}%), strict={strict}/{total} ({:.1}%)",
+                        acceptable as f64 * 100.0 / total as f64,
+                        strict as f64 * 100.0 / total as f64
+                    ),
+                )
+            })
+            .collect();
+        println!(
+            "{} counts={counts:?} per_app={item_accuracy:?} ties={tied_apps:?}",
+            partition.as_str()
+        );
     }
 }
 

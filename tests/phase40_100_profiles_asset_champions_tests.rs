@@ -209,7 +209,8 @@ fn test_per_asset_champion_tracking_and_specialization() {
 /// 4. Validation of Per-Asset Champion Persistence in SQLite (`trading_asset_champions`)
 #[test]
 fn test_per_asset_promotion_persistence_in_sqlite() {
-    let db_path = format!("test_asset_champs_{}.db", uuid::Uuid::new_v4());
+    let dir = tempfile::tempdir().expect("Create isolated trading test directory");
+    let db_path = dir.path().join("trading.db");
     let store = SqliteTradingStore::open(&db_path).expect("Store SQLite");
     store.run_migrations().expect("Migrações");
 
@@ -280,16 +281,12 @@ fn test_per_asset_promotion_persistence_in_sqlite() {
         3.0,
         "The DOGE engine must use its champion's weight (Squeeze 3.0x)"
     );
-
-    let _ = std::fs::remove_file(db_path);
 }
 
 /// 5. Validation of the REST API Endpoints for Asset-Specific Promotion
 #[tokio::test]
 async fn test_api_endpoints_per_asset_arena_and_asset_promotion() {
-    let db_path = format!("test_api_asset_promo_{}.db", uuid::Uuid::new_v4());
-    let store = SqliteTradingStore::open(&db_path).expect("Store SQLite");
-    store.run_migrations().expect("Migrações");
+    let store = SqliteTradingStore::open_in_memory().expect("Create isolated API store");
 
     let config = MultiAssetConfig::default();
     let engine = Arc::new(parking_lot::RwLock::new(
@@ -350,6 +347,4 @@ async fn test_api_endpoints_per_asset_arena_and_asset_promotion() {
         "trend_breakout_accelerator",
         "The SOL-USDT asset must report its exclusive champion via the API"
     );
-
-    let _ = std::fs::remove_file(db_path);
 }
