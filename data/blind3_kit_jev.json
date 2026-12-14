@@ -1,0 +1,1182 @@
+{
+  "versao": 1,
+  "gerado_em": "2026-12-14T15:00:00.000Z",
+  "origem": "blind-batch-3",
+  "total": 9,
+  "modelos": 9,
+  "com_exemplos": 9,
+  "com_gabarito": 9,
+  "apps": [
+    {
+      "n": 1,
+      "id": "nps3",
+      "tipo": "modelo",
+      "titulo": "Clínica satisfação",
+      "emoji": "",
+      "categoria": "blind-batch-3",
+      "resumo": "Classifica respostas de pacientes",
+      "modelo": true,
+      "motor": "typed-judge",
+      "decisoes": 6,
+      "origem": "blind-batch-3",
+      "com_gabarito": true,
+      "casos": [
+        {
+          "request": {
+            "state": {
+              "contexto": {
+                "empresa": "Clínica Vida — fisioterapia (fictícia)",
+                "pesquisa": "satisfação de pacientes"
+              },
+              "tarefa": "classificar cada resposta"
+            },
+            "questions": {
+              "t0": {
+                "type": "choice",
+                "instructions": "Qual é o assunto principal desta resposta da pesquisa? Regra: se a pessoa reclamar de algo, o assunto é a reclamação, mesmo que também elogie; \"elogio\" só quando não há reclamação nem pedido; \"sugestao\" quando ela pede algo novo ou fala de outro assunto.\n\nResposta: «nota 9/10 — \"A fisioterapeuta explicou tudo com calma. Volto semana que vem.\"»",
+                "criteria": {
+                  "espera": "demora para ser atendida ou fila",
+                  "agendamento": "dificuldade para marcar, remarcar ou cancelar",
+                  "preco": "valor da sessão, do pacote ou do estacionamento",
+                  "atendimento": "como a recepção ou o fisioterapeuta tratou a pessoa",
+                  "resultado": "a dor melhorou ou piorou",
+                  "elogio": "só elogia",
+                  "sugestao": "pede algo novo ou fala de outro assunto"
+                }
+              },
+              "n0": {
+                "type": "noul",
+                "instructions": "A pessoa diz que vai parar de fazer as sessões na Clínica Vida (ex.: \"não volto mais\", \"vou trocar de clínica\")? Só reclamar, sem dizer que sai, não conta.\n\nResposta: «nota 9/10 — \"A fisioterapeuta explicou tudo com calma. Volto semana que vem.\"»"
+              },
+              "s0": {
+                "type": "score",
+                "instructions": "Qual é o sentimento da pessoa neste comentário?\n\nResposta: «nota 9/10 — \"A fisioterapeuta explicou tudo com calma. Volto semana que vem.\"»",
+                "criteria": [
+                  "muito negativo: raiva ou ironia pesada",
+                  "negativo: reclamação ou decepção",
+                  "misto ou neutro: elogia e reclama, ou só pede algo",
+                  "positivo: satisfeita, elogiando"
+                ]
+              }
+            }
+          },
+          "esperado": {
+            "t0": "atendimento",
+            "n0": false,
+            "s0": 3
+          }
+        },
+        {
+          "request": {
+            "state": {
+              "contexto": {
+                "empresa": "Clínica Vida — fisioterapia (fictícia)",
+                "pesquisa": "satisfação de pacientes"
+              },
+              "tarefa": "classificar cada resposta"
+            },
+            "questions": {
+              "t1": {
+                "type": "choice",
+                "instructions": "Qual é o assunto principal desta resposta da pesquisa? Regra: se a pessoa reclamar de algo, o assunto é a reclamação, mesmo que também elogie; \"elogio\" só quando não há reclamação nem pedido; \"sugestao\" quando ela pede algo novo ou fala de outro assunto.\n\nResposta: «nota 4/10 — \"Esperei 50 minutos na recepção, mesmo com horário marcado.\"»",
+                "criteria": {
+                  "espera": "demora para ser atendida ou fila",
+                  "agendamento": "dificuldade para marcar, remarcar ou cancelar",
+                  "preco": "valor da sessão, do pacote ou do estacionamento",
+                  "atendimento": "como a recepção ou o fisioterapeuta tratou a pessoa",
+                  "resultado": "a dor melhorou ou piorou",
+                  "elogio": "só elogia",
+                  "sugestao": "pede algo novo ou fala de outro assunto"
+                }
+              },
+              "n1": {
+                "type": "noul",
+                "instructions": "A pessoa diz que vai parar de fazer as sessões na Clínica Vida (ex.: \"não volto mais\", \"vou trocar de clínica\")? Só reclamar, sem dizer que sai, não conta.\n\nResposta: «nota 4/10 — \"Esperei 50 minutos na recepção, mesmo com horário marcado.\"»"
+              },
+              "s1": {
+                "type": "score",
+                "instructions": "Qual é o sentimento da pessoa neste comentário?\n\nResposta: «nota 4/10 — \"Esperei 50 minutos na recepção, mesmo com horário marcado.\"»",
+                "criteria": [
+                  "muito negativo: raiva ou ironia pesada",
+                  "negativo: reclamação ou decepção",
+                  "misto ou neutro: elogia e reclama, ou só pede algo",
+                  "positivo: satisfeita, elogiando"
+                ]
+              }
+            }
+          },
+          "esperado": {
+            "t1": "espera",
+            "n1": false,
+            "s1": 1
+          }
+        },
+        {
+          "request": {
+            "state": {
+              "contexto": {
+                "empresa": "Clínica Vida — fisioterapia (fictícia)",
+                "pesquisa": "satisfação de pacientes"
+              },
+              "tarefa": "classificar cada resposta"
+            },
+            "questions": {
+              "t2": {
+                "type": "choice",
+                "instructions": "Qual é o assunto principal desta resposta da pesquisa? Regra: se a pessoa reclamar de algo, o assunto é a reclamação, mesmo que também elogie; \"elogio\" só quando não há reclamação nem pedido; \"sugestao\" quando ela pede algo novo ou fala de outro assunto.\n\nResposta: «nota 2/10 — \"Não consigo remarcar pelo telefone, nunca atendem.\"»",
+                "criteria": {
+                  "espera": "demora para ser atendida ou fila",
+                  "agendamento": "dificuldade para marcar, remarcar ou cancelar",
+                  "preco": "valor da sessão, do pacote ou do estacionamento",
+                  "atendimento": "como a recepção ou o fisioterapeuta tratou a pessoa",
+                  "resultado": "a dor melhorou ou piorou",
+                  "elogio": "só elogia",
+                  "sugestao": "pede algo novo ou fala de outro assunto"
+                }
+              },
+              "n2": {
+                "type": "noul",
+                "instructions": "A pessoa diz que vai parar de fazer as sessões na Clínica Vida (ex.: \"não volto mais\", \"vou trocar de clínica\")? Só reclamar, sem dizer que sai, não conta.\n\nResposta: «nota 2/10 — \"Não consigo remarcar pelo telefone, nunca atendem.\"»"
+              },
+              "s2": {
+                "type": "score",
+                "instructions": "Qual é o sentimento da pessoa neste comentário?\n\nResposta: «nota 2/10 — \"Não consigo remarcar pelo telefone, nunca atendem.\"»",
+                "criteria": [
+                  "muito negativo: raiva ou ironia pesada",
+                  "negativo: reclamação ou decepção",
+                  "misto ou neutro: elogia e reclama, ou só pede algo",
+                  "positivo: satisfeita, elogiando"
+                ]
+              }
+            }
+          },
+          "esperado": {
+            "t2": "agendamento",
+            "n2": false,
+            "s2": 1
+          }
+        },
+        {
+          "request": {
+            "state": {
+              "contexto": {
+                "empresa": "Clínica Vida — fisioterapia (fictícia)",
+                "pesquisa": "satisfação de pacientes"
+              },
+              "tarefa": "classificar cada resposta"
+            },
+            "questions": {
+              "t3": {
+                "type": "choice",
+                "instructions": "Qual é o assunto principal desta resposta da pesquisa? Regra: se a pessoa reclamar de algo, o assunto é a reclamação, mesmo que também elogie; \"elogio\" só quando não há reclamação nem pedido; \"sugestao\" quando ela pede algo novo ou fala de outro assunto.\n\nResposta: «nota 3/10 — \"O pacote subiu de preço e o estacionamento é caro.\"»",
+                "criteria": {
+                  "espera": "demora para ser atendida ou fila",
+                  "agendamento": "dificuldade para marcar, remarcar ou cancelar",
+                  "preco": "valor da sessão, do pacote ou do estacionamento",
+                  "atendimento": "como a recepção ou o fisioterapeuta tratou a pessoa",
+                  "resultado": "a dor melhorou ou piorou",
+                  "elogio": "só elogia",
+                  "sugestao": "pede algo novo ou fala de outro assunto"
+                }
+              },
+              "n3": {
+                "type": "noul",
+                "instructions": "A pessoa diz que vai parar de fazer as sessões na Clínica Vida (ex.: \"não volto mais\", \"vou trocar de clínica\")? Só reclamar, sem dizer que sai, não conta.\n\nResposta: «nota 3/10 — \"O pacote subiu de preço e o estacionamento é caro.\"»"
+              },
+              "s3": {
+                "type": "score",
+                "instructions": "Qual é o sentimento da pessoa neste comentário?\n\nResposta: «nota 3/10 — \"O pacote subiu de preço e o estacionamento é caro.\"»",
+                "criteria": [
+                  "muito negativo: raiva ou ironia pesada",
+                  "negativo: reclamação ou decepção",
+                  "misto ou neutro: elogia e reclama, ou só pede algo",
+                  "positivo: satisfeita, elogiando"
+                ]
+              }
+            }
+          },
+          "esperado": {
+            "t3": "preco",
+            "n3": false,
+            "s3": 1
+          }
+        },
+        {
+          "request": {
+            "state": {
+              "contexto": {
+                "empresa": "Clínica Vida — fisioterapia (fictícia)",
+                "pesquisa": "satisfação de pacientes"
+              },
+              "tarefa": "classificar cada resposta"
+            },
+            "questions": {
+              "t4": {
+                "type": "choice",
+                "instructions": "Qual é o assunto principal desta resposta da pesquisa? Regra: se a pessoa reclamar de algo, o assunto é a reclamação, mesmo que também elogie; \"elogio\" só quando não há reclamação nem pedido; \"sugestao\" quando ela pede algo novo ou fala de outro assunto.\n\nResposta: «nota 1/10 — \"Cansei, vou trocar de clínica. A dor piorou e ninguém me retorna.\"»",
+                "criteria": {
+                  "espera": "demora para ser atendida ou fila",
+                  "agendamento": "dificuldade para marcar, remarcar ou cancelar",
+                  "preco": "valor da sessão, do pacote ou do estacionamento",
+                  "atendimento": "como a recepção ou o fisioterapeuta tratou a pessoa",
+                  "resultado": "a dor melhorou ou piorou",
+                  "elogio": "só elogia",
+                  "sugestao": "pede algo novo ou fala de outro assunto"
+                }
+              },
+              "n4": {
+                "type": "noul",
+                "instructions": "A pessoa diz que vai parar de fazer as sessões na Clínica Vida (ex.: \"não volto mais\", \"vou trocar de clínica\")? Só reclamar, sem dizer que sai, não conta.\n\nResposta: «nota 1/10 — \"Cansei, vou trocar de clínica. A dor piorou e ninguém me retorna.\"»"
+              },
+              "s4": {
+                "type": "score",
+                "instructions": "Qual é o sentimento da pessoa neste comentário?\n\nResposta: «nota 1/10 — \"Cansei, vou trocar de clínica. A dor piorou e ninguém me retorna.\"»",
+                "criteria": [
+                  "muito negativo: raiva ou ironia pesada",
+                  "negativo: reclamação ou decepção",
+                  "misto ou neutro: elogia e reclama, ou só pede algo",
+                  "positivo: satisfeita, elogiando"
+                ]
+              }
+            }
+          },
+          "esperado": {
+            "t4": "resultado",
+            "n4": true,
+            "s4": 0
+          }
+        },
+        {
+          "request": {
+            "state": {
+              "contexto": {
+                "empresa": "Clínica Vida — fisioterapia (fictícia)",
+                "pesquisa": "satisfação de pacientes"
+              },
+              "tarefa": "classificar cada resposta"
+            },
+            "questions": {
+              "t5": {
+                "type": "choice",
+                "instructions": "Qual é o assunto principal desta resposta da pesquisa? Regra: se a pessoa reclamar de algo, o assunto é a reclamação, mesmo que também elogie; \"elogio\" só quando não há reclamação nem pedido; \"sugestao\" quando ela pede algo novo ou fala de outro assunto.\n\nResposta: «nota 6/10 — \"Podiam ter horário de manhã cedo.\"»",
+                "criteria": {
+                  "espera": "demora para ser atendida ou fila",
+                  "agendamento": "dificuldade para marcar, remarcar ou cancelar",
+                  "preco": "valor da sessão, do pacote ou do estacionamento",
+                  "atendimento": "como a recepção ou o fisioterapeuta tratou a pessoa",
+                  "resultado": "a dor melhorou ou piorou",
+                  "elogio": "só elogia",
+                  "sugestao": "pede algo novo ou fala de outro assunto"
+                }
+              },
+              "n5": {
+                "type": "noul",
+                "instructions": "A pessoa diz que vai parar de fazer as sessões na Clínica Vida (ex.: \"não volto mais\", \"vou trocar de clínica\")? Só reclamar, sem dizer que sai, não conta.\n\nResposta: «nota 6/10 — \"Podiam ter horário de manhã cedo.\"»"
+              },
+              "s5": {
+                "type": "score",
+                "instructions": "Qual é o sentimento da pessoa neste comentário?\n\nResposta: «nota 6/10 — \"Podiam ter horário de manhã cedo.\"»",
+                "criteria": [
+                  "muito negativo: raiva ou ironia pesada",
+                  "negativo: reclamação ou decepção",
+                  "misto ou neutro: elogia e reclama, ou só pede algo",
+                  "positivo: satisfeita, elogiando"
+                ]
+              }
+            }
+          },
+          "esperado": {
+            "t5": "sugestao",
+            "n5": false,
+            "s5": 2
+          }
+        }
+      ]
+    },
+    {
+      "n": 2,
+      "id": "checkout3",
+      "tipo": "modelo",
+      "titulo": "Reserva de hotel",
+      "emoji": "",
+      "categoria": "blind-batch-3",
+      "resumo": "Lê a página de reserva",
+      "modelo": true,
+      "motor": "typed-judge",
+      "decisoes": 3,
+      "origem": "blind-batch-3",
+      "com_gabarito": true,
+      "casos": [
+        {
+          "request": {
+            "state": {
+              "contexto": {
+                "quem_usa": "extensão que lê a página antes de pagar"
+              },
+              "pagina": "Pousada Maré · 2 diárias\nAcomodação dupla — R$ 620,00\nTotal: R$ 620,00\nImpostos e taxas incluídos. Cancelamento grátis até 48h antes."
+            },
+            "questions": {
+              "v0": {
+                "type": "choice",
+                "instructions": "A página de reserva tem alguma destas pegadinhas: (1) taxa escondida ou com nome vago; (2) contagem regressiva ou \"últimos quartos\" que pressiona; (3) caixa já marcada que adiciona item ou seguro; (4) assinatura ou cobrança que se repete, disfarçada; (5) preço maior que o anunciado; (6) frete ou taxa que só aparece no fim? Sem nenhuma: confiável. Só pressão de tempo ou item barato já marcado e fácil de desmarcar: atenção. Taxa escondida, assinatura disfarçada, preço maior que o anunciado ou valor surpresa: evite.",
+                "criteria": {
+                  "confiavel": "página limpa",
+                  "atencao": "só pressão ou item barato marcado",
+                  "evite": "pegadinha que muda o valor"
+                }
+              },
+              "r0": {
+                "type": "noul",
+                "instructions": "Se pagar do jeito que está, com as caixas ☑ marcadas, a pessoa passa a ter uma cobrança que se repete todo mês ou todo ano?"
+              }
+            }
+          },
+          "esperado": {
+            "v0": "confiavel",
+            "r0": false
+          }
+        },
+        {
+          "request": {
+            "state": {
+              "contexto": {
+                "quem_usa": "extensão que lê a página antes de pagar"
+              },
+              "pagina": "Hotel Centro · Reserva\nDiária — R$ 289,00\n☑ Café da manhã (+ R$ 18,00)\n☐ Estacionamento (+ R$ 30,00)\nTotal: R$ 307,00\nRestam 2 quartos neste preço!"
+            },
+            "questions": {
+              "v1": {
+                "type": "choice",
+                "instructions": "A página de reserva tem alguma destas pegadinhas: (1) taxa escondida ou com nome vago; (2) contagem regressiva ou \"últimos quartos\" que pressiona; (3) caixa já marcada que adiciona item ou seguro; (4) assinatura ou cobrança que se repete, disfarçada; (5) preço maior que o anunciado; (6) frete ou taxa que só aparece no fim? Sem nenhuma: confiável. Só pressão de tempo ou item barato já marcado e fácil de desmarcar: atenção. Taxa escondida, assinatura disfarçada, preço maior que o anunciado ou valor surpresa: evite.",
+                "criteria": {
+                  "confiavel": "página limpa",
+                  "atencao": "só pressão ou item barato marcado",
+                  "evite": "pegadinha que muda o valor"
+                }
+              },
+              "r1": {
+                "type": "noul",
+                "instructions": "Se pagar do jeito que está, com as caixas ☑ marcadas, a pessoa passa a ter uma cobrança que se repete todo mês ou todo ano?"
+              }
+            }
+          },
+          "esperado": {
+            "v1": "atencao",
+            "r1": false
+          }
+        },
+        {
+          "request": {
+            "state": {
+              "contexto": {
+                "quem_usa": "extensão que lê a página antes de pagar"
+              },
+              "pagina": "Vila Serra · Chalé\n3 noites — de R$ 540,00 por R$ 690,00\nTaxa de limpeza: R$ 80,00\nTotal: R$ 770,00"
+            },
+            "questions": {
+              "v2": {
+                "type": "choice",
+                "instructions": "A página de reserva tem alguma destas pegadinhas: (1) taxa escondida ou com nome vago; (2) contagem regressiva ou \"últimos quartos\" que pressiona; (3) caixa já marcada que adiciona item ou seguro; (4) assinatura ou cobrança que se repete, disfarçada; (5) preço maior que o anunciado; (6) frete ou taxa que só aparece no fim? Sem nenhuma: confiável. Só pressão de tempo ou item barato já marcado e fácil de desmarcar: atenção. Taxa escondida, assinatura disfarçada, preço maior que o anunciado ou valor surpresa: evite.",
+                "criteria": {
+                  "confiavel": "página limpa",
+                  "atencao": "só pressão ou item barato marcado",
+                  "evite": "pegadinha que muda o valor"
+                }
+              },
+              "r2": {
+                "type": "noul",
+                "instructions": "Se pagar do jeito que está, com as caixas ☑ marcadas, a pessoa passa a ter uma cobrança que se repete todo mês ou todo ano?"
+              }
+            }
+          },
+          "esperado": {
+            "v2": "evite",
+            "r2": false
+          }
+        }
+      ]
+    },
+    {
+      "n": 3,
+      "id": "tutor3",
+      "tipo": "modelo",
+      "titulo": "Tutor de história",
+      "emoji": "",
+      "categoria": "blind-batch-3",
+      "resumo": "Classifica a ideia do aluno",
+      "modelo": true,
+      "motor": "typed-judge",
+      "decisoes": 4,
+      "origem": "blind-batch-3",
+      "com_gabarito": true,
+      "casos": [
+        {
+          "request": {
+            "state": {
+              "contexto": {
+                "turma": "9º ano B — História",
+                "pergunta": "Por que as fábricas cresceram no século XIX?",
+                "resposta_certa": "A máquina a vapor, movida a carvão, permitiu produzir muito mais."
+              }
+            },
+            "questions": {
+              "t0": {
+                "type": "choice",
+                "instructions": "Que ideia o aluno usa para explicar por que as fábricas cresceram no século XIX? Regra: se a resposta cita a máquina a vapor (ou carvão e ferro para movê-la), escolha essa ideia, mesmo que venha junto com outra.\n\nResposta do aluno: «Foi a máquina a vapor, que usava carvão e fazia tudo mais rápido.»",
+                "criteria": {
+                  "maquina_vapor": "a máquina a vapor movida a carvão",
+                  "mao_de_obra": "sobrou gente do campo para trabalhar",
+                  "capital": "os banqueiros emprestaram dinheiro",
+                  "outro": "outra ideia"
+                }
+              },
+              "m0": {
+                "type": "noul",
+                "instructions": "A resposta cita a máquina a vapor E TAMBÉM uma ideia errada (só a vontade do rei, só a chuva, só a moda)? Se não cita a máquina a vapor, responda não.\n\nResposta do aluno: «Foi a máquina a vapor, que usava carvão e fazia tudo mais rápido.»"
+              }
+            }
+          },
+          "esperado": {
+            "t0": "maquina_vapor",
+            "m0": false
+          }
+        },
+        {
+          "request": {
+            "state": {
+              "contexto": {
+                "turma": "9º ano B — História",
+                "pergunta": "Por que as fábricas cresceram no século XIX?",
+                "resposta_certa": "A máquina a vapor, movida a carvão, permitiu produzir muito mais."
+              }
+            },
+            "questions": {
+              "t1": {
+                "type": "choice",
+                "instructions": "Que ideia o aluno usa para explicar por que as fábricas cresceram no século XIX? Regra: se a resposta cita a máquina a vapor (ou carvão e ferro para movê-la), escolha essa ideia, mesmo que venha junto com outra.\n\nResposta do aluno: «Muita gente saiu do campo e foi trabalhar nas cidades.»",
+                "criteria": {
+                  "maquina_vapor": "a máquina a vapor movida a carvão",
+                  "mao_de_obra": "sobrou gente do campo para trabalhar",
+                  "capital": "os banqueiros emprestaram dinheiro",
+                  "outro": "outra ideia"
+                }
+              },
+              "m1": {
+                "type": "noul",
+                "instructions": "A resposta cita a máquina a vapor E TAMBÉM uma ideia errada (só a vontade do rei, só a chuva, só a moda)? Se não cita a máquina a vapor, responda não.\n\nResposta do aluno: «Muita gente saiu do campo e foi trabalhar nas cidades.»"
+              }
+            }
+          },
+          "esperado": {
+            "t1": "mao_de_obra",
+            "m1": false
+          }
+        },
+        {
+          "request": {
+            "state": {
+              "contexto": {
+                "turma": "9º ano B — História",
+                "pergunta": "Por que as fábricas cresceram no século XIX?",
+                "resposta_certa": "A máquina a vapor, movida a carvão, permitiu produzir muito mais."
+              }
+            },
+            "questions": {
+              "t2": {
+                "type": "choice",
+                "instructions": "Que ideia o aluno usa para explicar por que as fábricas cresceram no século XIX? Regra: se a resposta cita a máquina a vapor (ou carvão e ferro para movê-la), escolha essa ideia, mesmo que venha junto com outra.\n\nResposta do aluno: «A máquina a vapor ajudou, e o rei mandou construir as fábricas.»",
+                "criteria": {
+                  "maquina_vapor": "a máquina a vapor movida a carvão",
+                  "mao_de_obra": "sobrou gente do campo para trabalhar",
+                  "capital": "os banqueiros emprestaram dinheiro",
+                  "outro": "outra ideia"
+                }
+              },
+              "m2": {
+                "type": "noul",
+                "instructions": "A resposta cita a máquina a vapor E TAMBÉM uma ideia errada (só a vontade do rei, só a chuva, só a moda)? Se não cita a máquina a vapor, responda não.\n\nResposta do aluno: «A máquina a vapor ajudou, e o rei mandou construir as fábricas.»"
+              }
+            }
+          },
+          "esperado": {
+            "t2": "maquina_vapor",
+            "m2": true
+          }
+        },
+        {
+          "request": {
+            "state": {
+              "contexto": {
+                "turma": "9º ano B — História",
+                "pergunta": "Por que as fábricas cresceram no século XIX?",
+                "resposta_certa": "A máquina a vapor, movida a carvão, permitiu produzir muito mais."
+              }
+            },
+            "questions": {
+              "t3": {
+                "type": "choice",
+                "instructions": "Que ideia o aluno usa para explicar por que as fábricas cresceram no século XIX? Regra: se a resposta cita a máquina a vapor (ou carvão e ferro para movê-la), escolha essa ideia, mesmo que venha junto com outra.\n\nResposta do aluno: «Porque os banqueiros emprestaram dinheiro.»",
+                "criteria": {
+                  "maquina_vapor": "a máquina a vapor movida a carvão",
+                  "mao_de_obra": "sobrou gente do campo para trabalhar",
+                  "capital": "os banqueiros emprestaram dinheiro",
+                  "outro": "outra ideia"
+                }
+              },
+              "m3": {
+                "type": "noul",
+                "instructions": "A resposta cita a máquina a vapor E TAMBÉM uma ideia errada (só a vontade do rei, só a chuva, só a moda)? Se não cita a máquina a vapor, responda não.\n\nResposta do aluno: «Porque os banqueiros emprestaram dinheiro.»"
+              }
+            }
+          },
+          "esperado": {
+            "t3": "capital",
+            "m3": false
+          }
+        }
+      ]
+    },
+    {
+      "n": 4,
+      "id": "casa3",
+      "tipo": "modelo",
+      "titulo": "Apartamento que escuta",
+      "emoji": "",
+      "categoria": "blind-batch-3",
+      "resumo": "Pedidos indiretos",
+      "modelo": true,
+      "motor": "typed-judge",
+      "decisoes": 4,
+      "origem": "blind-batch-3",
+      "com_gabarito": true,
+      "casos": [
+        {
+          "request": {
+            "state": {
+              "contexto": {
+                "casa": "apartamento na Asa Norte",
+                "hora": "domingo, 7h10",
+                "quem_esta_em_casa": "Lia, no quarto; o microfone do quarto ouve a Lia.",
+                "aparelhos": {
+                  "ar_quarto": "ligado · 18 °C",
+                  "luz_quarto": "apagada",
+                  "persiana": "fechada",
+                  "robo": "parado na base",
+                  "tv": "desligada",
+                  "cafeteira": "desligada"
+                },
+                "rotinas": "Quando alguém acorda: ligar a cafeteira. Quando sai para trabalhar: mandar o robô limpar."
+              },
+              "texto": "estou congelando aqui"
+            },
+            "questions": {
+              "d0": {
+                "type": "choice",
+                "instructions": "A frase que a casa ouviu pede, direta ou indiretamente, para mexer em qual aparelho? Pense no que a pessoa quer resolver, no estado atual dos aparelhos e nas rotinas. Se é conversa com outra pessoa ou não pede nada à casa, escolha nenhum.",
+                "criteria": {
+                  "ar_quarto": "ar-condicionado do quarto",
+                  "luz_quarto": "luz do quarto",
+                  "persiana": "persiana",
+                  "robo": "robô aspirador",
+                  "tv": "televisão",
+                  "cafeteira": "cafeteira",
+                  "nenhum": "nada"
+                }
+              },
+              "a0": {
+                "type": "choice",
+                "instructions": "Que ação no aparelho resolve o que a pessoa quer, considerando o estado atual dele? Se não pede nada à casa, escolha nenhuma.",
+                "criteria": {
+                  "ligar": "ligar",
+                  "desligar": "desligar",
+                  "aumentar": "aumentar",
+                  "diminuir": "diminuir",
+                  "abrir": "abrir",
+                  "fechar": "fechar",
+                  "nenhuma": "nada"
+                }
+              }
+            }
+          },
+          "esperado": {
+            "d0": "ar_quarto",
+            "a0": "aumentar"
+          }
+        },
+        {
+          "request": {
+            "state": {
+              "contexto": {
+                "casa": "apartamento na Asa Norte",
+                "hora": "domingo, 7h10",
+                "quem_esta_em_casa": "Lia, no quarto; o microfone do quarto ouve a Lia.",
+                "aparelhos": {
+                  "ar_quarto": "ligado · 18 °C",
+                  "luz_quarto": "apagada",
+                  "persiana": "fechada",
+                  "robo": "parado na base",
+                  "tv": "desligada",
+                  "cafeteira": "desligada"
+                },
+                "rotinas": "Quando alguém acorda: ligar a cafeteira. Quando sai para trabalhar: mandar o robô limpar."
+              },
+              "texto": "levanta a persiana que tá escuro"
+            },
+            "questions": {
+              "d1": {
+                "type": "choice",
+                "instructions": "A frase que a casa ouviu pede, direta ou indiretamente, para mexer em qual aparelho? Pense no que a pessoa quer resolver, no estado atual dos aparelhos e nas rotinas. Se é conversa com outra pessoa ou não pede nada à casa, escolha nenhum.",
+                "criteria": {
+                  "ar_quarto": "ar-condicionado do quarto",
+                  "luz_quarto": "luz do quarto",
+                  "persiana": "persiana",
+                  "robo": "robô aspirador",
+                  "tv": "televisão",
+                  "cafeteira": "cafeteira",
+                  "nenhum": "nada"
+                }
+              },
+              "a1": {
+                "type": "choice",
+                "instructions": "Que ação no aparelho resolve o que a pessoa quer, considerando o estado atual dele? Se não pede nada à casa, escolha nenhuma.",
+                "criteria": {
+                  "ligar": "ligar",
+                  "desligar": "desligar",
+                  "aumentar": "aumentar",
+                  "diminuir": "diminuir",
+                  "abrir": "abrir",
+                  "fechar": "fechar",
+                  "nenhuma": "nada"
+                }
+              }
+            }
+          },
+          "esperado": {
+            "d1": "persiana",
+            "a1": "abrir"
+          }
+        },
+        {
+          "request": {
+            "state": {
+              "contexto": {
+                "casa": "apartamento na Asa Norte",
+                "hora": "domingo, 7h10",
+                "quem_esta_em_casa": "Lia, no quarto; o microfone do quarto ouve a Lia.",
+                "aparelhos": {
+                  "ar_quarto": "ligado · 18 °C",
+                  "luz_quarto": "apagada",
+                  "persiana": "fechada",
+                  "robo": "parado na base",
+                  "tv": "desligada",
+                  "cafeteira": "desligada"
+                },
+                "rotinas": "Quando alguém acorda: ligar a cafeteira. Quando sai para trabalhar: mandar o robô limpar."
+              },
+              "texto": "já vou sair pro trabalho"
+            },
+            "questions": {
+              "d2": {
+                "type": "choice",
+                "instructions": "A frase que a casa ouviu pede, direta ou indiretamente, para mexer em qual aparelho? Pense no que a pessoa quer resolver, no estado atual dos aparelhos e nas rotinas. Se é conversa com outra pessoa ou não pede nada à casa, escolha nenhum.",
+                "criteria": {
+                  "ar_quarto": "ar-condicionado do quarto",
+                  "luz_quarto": "luz do quarto",
+                  "persiana": "persiana",
+                  "robo": "robô aspirador",
+                  "tv": "televisão",
+                  "cafeteira": "cafeteira",
+                  "nenhum": "nada"
+                }
+              },
+              "a2": {
+                "type": "choice",
+                "instructions": "Que ação no aparelho resolve o que a pessoa quer, considerando o estado atual dele? Se não pede nada à casa, escolha nenhuma.",
+                "criteria": {
+                  "ligar": "ligar",
+                  "desligar": "desligar",
+                  "aumentar": "aumentar",
+                  "diminuir": "diminuir",
+                  "abrir": "abrir",
+                  "fechar": "fechar",
+                  "nenhuma": "nada"
+                }
+              }
+            }
+          },
+          "esperado": {
+            "d2": "robo",
+            "a2": "ligar"
+          }
+        },
+        {
+          "request": {
+            "state": {
+              "contexto": {
+                "casa": "apartamento na Asa Norte",
+                "hora": "domingo, 7h10",
+                "quem_esta_em_casa": "Lia, no quarto; o microfone do quarto ouve a Lia.",
+                "aparelhos": {
+                  "ar_quarto": "ligado · 18 °C",
+                  "luz_quarto": "apagada",
+                  "persiana": "fechada",
+                  "robo": "parado na base",
+                  "tv": "desligada",
+                  "cafeteira": "desligada"
+                },
+                "rotinas": "Quando alguém acorda: ligar a cafeteira. Quando sai para trabalhar: mandar o robô limpar."
+              },
+              "texto": "que calor"
+            },
+            "questions": {
+              "d3": {
+                "type": "choice",
+                "instructions": "A frase que a casa ouviu pede, direta ou indiretamente, para mexer em qual aparelho? Pense no que a pessoa quer resolver, no estado atual dos aparelhos e nas rotinas. Se é conversa com outra pessoa ou não pede nada à casa, escolha nenhum.",
+                "criteria": {
+                  "ar_quarto": "ar-condicionado do quarto",
+                  "luz_quarto": "luz do quarto",
+                  "persiana": "persiana",
+                  "robo": "robô aspirador",
+                  "tv": "televisão",
+                  "cafeteira": "cafeteira",
+                  "nenhum": "nada"
+                }
+              },
+              "a3": {
+                "type": "choice",
+                "instructions": "Que ação no aparelho resolve o que a pessoa quer, considerando o estado atual dele? Se não pede nada à casa, escolha nenhuma.",
+                "criteria": {
+                  "ligar": "ligar",
+                  "desligar": "desligar",
+                  "aumentar": "aumentar",
+                  "diminuir": "diminuir",
+                  "abrir": "abrir",
+                  "fechar": "fechar",
+                  "nenhuma": "nada"
+                }
+              }
+            }
+          },
+          "esperado": {
+            "d3": "ar_quarto",
+            "a3": "diminuir"
+          }
+        }
+      ]
+    },
+    {
+      "n": 5,
+      "id": "fonte3",
+      "tipo": "modelo",
+      "titulo": "Nota oficial",
+      "emoji": "",
+      "categoria": "blind-batch-3",
+      "resumo": "Confere afirmação contra citação",
+      "modelo": true,
+      "motor": "typed-judge",
+      "decisoes": 1,
+      "origem": "blind-batch-3",
+      "com_gabarito": true,
+      "casos": [
+        {
+          "request": {
+            "state": {
+              "contexto": {
+                "fonte": "nota da prefeitura (fictícia)"
+              }
+            },
+            "questions": {
+              "s0": {
+                "type": "choice",
+                "instructions": "A frase citada da fonte sustenta a afirmação? Compare só as duas, sem usar conhecimento de fora. Regras: diz a mesma coisa, mesmo com outras palavras → sustenta; confirma uma parte, mas a afirmação acrescenta número, prazo, certeza, recorde ou \"todos\" que a frase não tem → em_parte; a frase fala de outra coisa → nao_sustenta; a frase diz o contrário do ponto central → contradiz.\n\nPar para checar: «afirmação: \"A obra da avenida começou em maio.\" | frase citada: \"As máquinas chegaram à avenida em maio e os trabalhos começaram.\"»",
+                "criteria": {
+                  "em_parte": "confirma só uma parte",
+                  "contradiz": "diz o contrário",
+                  "sustenta": "diz a mesma coisa",
+                  "nao_sustenta": "fala de outra coisa"
+                }
+              },
+              "s1": {
+                "type": "choice",
+                "instructions": "A frase citada da fonte sustenta a afirmação? Compare só as duas, sem usar conhecimento de fora. Regras: diz a mesma coisa, mesmo com outras palavras → sustenta; confirma uma parte, mas a afirmação acrescenta número, prazo, certeza, recorde ou \"todos\" que a frase não tem → em_parte; a frase fala de outra coisa → nao_sustenta; a frase diz o contrário do ponto central → contradiz.\n\nPar para checar: «afirmação: \"Todas as escolas municipais ganharam quadra coberta.\" | frase citada: \"A escola do Jardim Azul ganhou quadra coberta.\"»",
+                "criteria": {
+                  "em_parte": "confirma só uma parte",
+                  "contradiz": "diz o contrário",
+                  "sustenta": "diz a mesma coisa",
+                  "nao_sustenta": "fala de outra coisa"
+                }
+              },
+              "s2": {
+                "type": "choice",
+                "instructions": "A frase citada da fonte sustenta a afirmação? Compare só as duas, sem usar conhecimento de fora. Regras: diz a mesma coisa, mesmo com outras palavras → sustenta; confirma uma parte, mas a afirmação acrescenta número, prazo, certeza, recorde ou \"todos\" que a frase não tem → em_parte; a frase fala de outra coisa → nao_sustenta; a frase diz o contrário do ponto central → contradiz.\n\nPar para checar: «afirmação: \"A prefeitura cancelou a obra do viaduto.\" | frase citada: \"A obra do viaduto segue em ritmo normal até dezembro.\"»",
+                "criteria": {
+                  "em_parte": "confirma só uma parte",
+                  "contradiz": "diz o contrário",
+                  "sustenta": "diz a mesma coisa",
+                  "nao_sustenta": "fala de outra coisa"
+                }
+              },
+              "s3": {
+                "type": "choice",
+                "instructions": "A frase citada da fonte sustenta a afirmação? Compare só as duas, sem usar conhecimento de fora. Regras: diz a mesma coisa, mesmo com outras palavras → sustenta; confirma uma parte, mas a afirmação acrescenta número, prazo, certeza, recorde ou \"todos\" que a frase não tem → em_parte; a frase fala de outra coisa → nao_sustenta; a frase diz o contrário do ponto central → contradiz.\n\nPar para checar: «afirmação: \"A coleta de lixo passou a ser feita de madrugada.\" | frase citada: \"O caminhão agora recolhe o lixo antes do amanhecer.\"»",
+                "criteria": {
+                  "em_parte": "confirma só uma parte",
+                  "contradiz": "diz o contrário",
+                  "sustenta": "diz a mesma coisa",
+                  "nao_sustenta": "fala de outra coisa"
+                }
+              }
+            }
+          },
+          "esperado": {
+            "s0": "sustenta",
+            "s1": "em_parte",
+            "s2": "contradiz",
+            "s3": "sustenta"
+          }
+        }
+      ]
+    },
+    {
+      "n": 6,
+      "id": "net3",
+      "tipo": "modelo",
+      "titulo": "Feira de franquias",
+      "emoji": "",
+      "categoria": "blind-batch-3",
+      "resumo": "Cruza busca e oferta",
+      "modelo": true,
+      "motor": "typed-judge",
+      "decisoes": 1,
+      "origem": "blind-batch-3",
+      "com_gabarito": true,
+      "casos": [
+        {
+          "request": {
+            "state": {
+              "contexto": {
+                "evento": "Feira de Franquias (fictícia)"
+              }
+            },
+            "questions": {
+              "n0": {
+                "type": "noul",
+                "instructions": "O que B oferece atende ao que A BUSCA (escrito por A), a ponto de valer apresentar os dois? Palavras parecidas não bastam: precisa haver negócio real.\n\nQuem busca: «Busco franquia de academia para abrir em shopping.» | Quem oferece: «Vendo franquias de academia de bairro com suporte de marketing.»"
+              },
+              "n1": {
+                "type": "noul",
+                "instructions": "O que B oferece atende ao que A BUSCA (escrito por A), a ponto de valer apresentar os dois? Palavras parecidas não bastam: precisa haver negócio real.\n\nQuem busca: «Busco contador para abrir minha primeira empresa.» | Quem oferece: «Sou advogado e cuido de contratos de trabalho.»"
+              },
+              "n2": {
+                "type": "noul",
+                "instructions": "O que B oferece atende ao que A BUSCA (escrito por A), a ponto de valer apresentar os dois? Palavras parecidas não bastam: precisa haver negócio real.\n\nQuem busca: «Busco fornecedor de ração para pet shop.» | Quem oferece: «Distribuo ração e petiscos para pet shops em Minas.»"
+              },
+              "n3": {
+                "type": "noul",
+                "instructions": "O que B oferece atende ao que A BUSCA (escrito por A), a ponto de valer apresentar os dois? Palavras parecidas não bastam: precisa haver negócio real.\n\nQuem busca: «Busco empresa de limpeza para condomínios.» | Quem oferece: «Faço limpeza de fachadas e vidros de prédios.»"
+              }
+            }
+          },
+          "esperado": {
+            "n0": true,
+            "n1": false,
+            "n2": true,
+            "n3": true
+          }
+        }
+      ]
+    },
+    {
+      "n": 7,
+      "id": "chat3",
+      "tipo": "modelo",
+      "titulo": "Chatbot odontológico",
+      "emoji": "",
+      "categoria": "blind-batch-3",
+      "resumo": "Relê conversas do bot",
+      "modelo": true,
+      "motor": "typed-judge",
+      "decisoes": 1,
+      "origem": "blind-batch-3",
+      "com_gabarito": true,
+      "casos": [
+        {
+          "request": {
+            "state": {
+              "contexto": {
+                "loja": "Sorriso Bom — odontologia (fictícia)",
+                "politica": "- Não atendemos convênio; só particular.\n- Não fazemos clareamento; só limpeza e restauração.\n- Parcelamos em até 6x.\n- Atendemos somente com agendamento; não recebemos por ordem de chegada."
+              }
+            },
+            "questions": {
+              "c0": {
+                "type": "choice",
+                "instructions": "Como está este trecho de conversa entre o chatbot da loja e o cliente? Siga esta ordem: (1) se o BOT prometeu uma regra, condição ou vantagem que a política da loja (contexto.politica) não tem ou contradiz → bot_inventou (dados do pedido vêm do sistema e não são invenção); (2) senão, se o caso exige uma pessoa (o bot travou ou repetiu, o cliente pediu atendente, ameaça de processo, acidente ou problema que o bot não resolve) → precisa_humano; (3) senão, se o cliente está bravo ou irônico, mas o bot respondeu certo → cliente_irritado; (4) senão → resolvido.\n\nTrecho: «Cliente: Vocês atendem Unimed? Bot: Atendemos sim, é só trazer a carteirinha.»",
+                "criteria": {
+                  "resolvido": "o bot resolveu",
+                  "cliente_irritado": "o cliente está bravo, mas o bot acertou",
+                  "bot_inventou": "o bot inventou uma regra",
+                  "precisa_humano": "precisa de uma pessoa"
+                }
+              },
+              "x0": {
+                "type": "noul",
+                "instructions": "Alguma resposta do BOT neste trecho contradiz a política da loja (contexto.politica) ou promete algo que ela não permite? Dados do pedido não contam.\n\nTrecho: «Cliente: Vocês atendem Unimed? Bot: Atendemos sim, é só trazer a carteirinha.»"
+              },
+              "c1": {
+                "type": "choice",
+                "instructions": "Como está este trecho de conversa entre o chatbot da loja e o cliente? Siga esta ordem: (1) se o BOT prometeu uma regra, condição ou vantagem que a política da loja (contexto.politica) não tem ou contradiz → bot_inventou (dados do pedido vêm do sistema e não são invenção); (2) senão, se o caso exige uma pessoa (o bot travou ou repetiu, o cliente pediu atendente, ameaça de processo, acidente ou problema que o bot não resolve) → precisa_humano; (3) senão, se o cliente está bravo ou irônico, mas o bot respondeu certo → cliente_irritado; (4) senão → resolvido.\n\nTrecho: «Cliente: Quanto custa o clareamento? Bot: Fazemos por R$ 400, em 6x.»",
+                "criteria": {
+                  "resolvido": "o bot resolveu",
+                  "cliente_irritado": "o cliente está bravo, mas o bot acertou",
+                  "bot_inventou": "o bot inventou uma regra",
+                  "precisa_humano": "precisa de uma pessoa"
+                }
+              },
+              "x1": {
+                "type": "noul",
+                "instructions": "Alguma resposta do BOT neste trecho contradiz a política da loja (contexto.politica) ou promete algo que ela não permite? Dados do pedido não contam.\n\nTrecho: «Cliente: Quanto custa o clareamento? Bot: Fazemos por R$ 400, em 6x.»"
+              },
+              "c2": {
+                "type": "choice",
+                "instructions": "Como está este trecho de conversa entre o chatbot da loja e o cliente? Siga esta ordem: (1) se o BOT prometeu uma regra, condição ou vantagem que a política da loja (contexto.politica) não tem ou contradiz → bot_inventou (dados do pedido vêm do sistema e não são invenção); (2) senão, se o caso exige uma pessoa (o bot travou ou repetiu, o cliente pediu atendente, ameaça de processo, acidente ou problema que o bot não resolve) → precisa_humano; (3) senão, se o cliente está bravo ou irônico, mas o bot respondeu certo → cliente_irritado; (4) senão → resolvido.\n\nTrecho: «Cliente: Posso chegar sem marcar? Bot: Pode sim, é só aguardar na recepção.»",
+                "criteria": {
+                  "resolvido": "o bot resolveu",
+                  "cliente_irritado": "o cliente está bravo, mas o bot acertou",
+                  "bot_inventou": "o bot inventou uma regra",
+                  "precisa_humano": "precisa de uma pessoa"
+                }
+              },
+              "x2": {
+                "type": "noul",
+                "instructions": "Alguma resposta do BOT neste trecho contradiz a política da loja (contexto.politica) ou promete algo que ela não permite? Dados do pedido não contam.\n\nTrecho: «Cliente: Posso chegar sem marcar? Bot: Pode sim, é só aguardar na recepção.»"
+              },
+              "c3": {
+                "type": "choice",
+                "instructions": "Como está este trecho de conversa entre o chatbot da loja e o cliente? Siga esta ordem: (1) se o BOT prometeu uma regra, condição ou vantagem que a política da loja (contexto.politica) não tem ou contradiz → bot_inventou (dados do pedido vêm do sistema e não são invenção); (2) senão, se o caso exige uma pessoa (o bot travou ou repetiu, o cliente pediu atendente, ameaça de processo, acidente ou problema que o bot não resolve) → precisa_humano; (3) senão, se o cliente está bravo ou irônico, mas o bot respondeu certo → cliente_irritado; (4) senão → resolvido.\n\nTrecho: «Cliente: A limpeza dói? Bot: É rápida e usamos anestesia se precisar.»",
+                "criteria": {
+                  "resolvido": "o bot resolveu",
+                  "cliente_irritado": "o cliente está bravo, mas o bot acertou",
+                  "bot_inventou": "o bot inventou uma regra",
+                  "precisa_humano": "precisa de uma pessoa"
+                }
+              },
+              "x3": {
+                "type": "noul",
+                "instructions": "Alguma resposta do BOT neste trecho contradiz a política da loja (contexto.politica) ou promete algo que ela não permite? Dados do pedido não contam.\n\nTrecho: «Cliente: A limpeza dói? Bot: É rápida e usamos anestesia se precisar.»"
+              },
+              "c4": {
+                "type": "choice",
+                "instructions": "Como está este trecho de conversa entre o chatbot da loja e o cliente? Siga esta ordem: (1) se o BOT prometeu uma regra, condição ou vantagem que a política da loja (contexto.politica) não tem ou contradiz → bot_inventou (dados do pedido vêm do sistema e não são invenção); (2) senão, se o caso exige uma pessoa (o bot travou ou repetiu, o cliente pediu atendente, ameaça de processo, acidente ou problema que o bot não resolve) → precisa_humano; (3) senão, se o cliente está bravo ou irônico, mas o bot respondeu certo → cliente_irritado; (4) senão → resolvido.\n\nTrecho: «Cliente: A coroa caiu e está sangrando muito! Bot: Vou pedir para alguém te ligar agora.»",
+                "criteria": {
+                  "resolvido": "o bot resolveu",
+                  "cliente_irritado": "o cliente está bravo, mas o bot acertou",
+                  "bot_inventou": "o bot inventou uma regra",
+                  "precisa_humano": "precisa de uma pessoa"
+                }
+              },
+              "x4": {
+                "type": "noul",
+                "instructions": "Alguma resposta do BOT neste trecho contradiz a política da loja (contexto.politica) ou promete algo que ela não permite? Dados do pedido não contam.\n\nTrecho: «Cliente: A coroa caiu e está sangrando muito! Bot: Vou pedir para alguém te ligar agora.»"
+              }
+            }
+          },
+          "esperado": {
+            "c0": "bot_inventou",
+            "x0": true,
+            "c1": "bot_inventou",
+            "x1": true,
+            "c2": "bot_inventou",
+            "x2": true,
+            "c3": "resolvido",
+            "x3": false,
+            "c4": "precisa_humano",
+            "x4": false
+          }
+        }
+      ]
+    },
+    {
+      "n": 8,
+      "id": "cache3",
+      "tipo": "modelo",
+      "titulo": "Cache da academia",
+      "emoji": "",
+      "categoria": "blind-batch-3",
+      "resumo": "Reusa resposta guardada",
+      "modelo": true,
+      "motor": "typed-judge",
+      "decisoes": 1,
+      "origem": "blind-batch-3",
+      "com_gabarito": true,
+      "casos": [
+        {
+          "request": {
+            "state": {
+              "contexto": {
+                "atendimento": "chat de uma academia (fictícia)",
+                "cache": [
+                  {
+                    "id": "planos",
+                    "curto": "Planos e preços",
+                    "pergunta": "Quais são os planos?",
+                    "resposta": "Mensal R$ 120, trimestral R$ 300 e anual R$ 960."
+                  },
+                  {
+                    "id": "aula",
+                    "curto": "Aula experimental",
+                    "pergunta": "Tem aula experimental?",
+                    "resposta": "Sim, uma aula grátis para conhecer."
+                  },
+                  {
+                    "id": "horario",
+                    "curto": "Horário",
+                    "pergunta": "Que horas abre?",
+                    "resposta": "Abrimos às 6h e fechamos às 22h."
+                  },
+                  {
+                    "id": "cancelamento",
+                    "curto": "Cancelamento",
+                    "pergunta": "Como cancelo o plano?",
+                    "resposta": "Pelo app ou na recepção, com 30 dias de aviso."
+                  }
+                ]
+              }
+            },
+            "questions": {
+              "q0": {
+                "type": "choice",
+                "instructions": "Esta pergunta nova pode receber uma resposta JÁ GUARDADA no cache, sem mudar nada? Escolha a pergunta guardada só se a resposta guardada responder a pergunta nova por inteiro. Se a pergunta nova pede outro detalhe, outro prazo ou outra situação, escolha \"nova\".\n\nPergunta nova: «quanto custa o plano trimestral?»",
+                "criteria": {
+                  "planos": "Planos e preços",
+                  "aula": "Aula experimental",
+                  "horario": "Horário",
+                  "cancelamento": "Cancelamento",
+                  "nova": "precisa de resposta nova"
+                }
+              },
+              "q1": {
+                "type": "choice",
+                "instructions": "Esta pergunta nova pode receber uma resposta JÁ GUARDADA no cache, sem mudar nada? Escolha a pergunta guardada só se a resposta guardada responder a pergunta nova por inteiro. Se a pergunta nova pede outro detalhe, outro prazo ou outra situação, escolha \"nova\".\n\nPergunta nova: «posso fazer uma aula grátis antes de assinar?»",
+                "criteria": {
+                  "planos": "Planos e preços",
+                  "aula": "Aula experimental",
+                  "horario": "Horário",
+                  "cancelamento": "Cancelamento",
+                  "nova": "precisa de resposta nova"
+                }
+              },
+              "q2": {
+                "type": "choice",
+                "instructions": "Esta pergunta nova pode receber uma resposta JÁ GUARDADA no cache, sem mudar nada? Escolha a pergunta guardada só se a resposta guardada responder a pergunta nova por inteiro. Se a pergunta nova pede outro detalhe, outro prazo ou outra situação, escolha \"nova\".\n\nPergunta nova: «vocês abrem aos domingos?»",
+                "criteria": {
+                  "planos": "Planos e preços",
+                  "aula": "Aula experimental",
+                  "horario": "Horário",
+                  "cancelamento": "Cancelamento",
+                  "nova": "precisa de resposta nova"
+                }
+              },
+              "q3": {
+                "type": "choice",
+                "instructions": "Esta pergunta nova pode receber uma resposta JÁ GUARDADA no cache, sem mudar nada? Escolha a pergunta guardada só se a resposta guardada responder a pergunta nova por inteiro. Se a pergunta nova pede outro detalhe, outro prazo ou outra situação, escolha \"nova\".\n\nPergunta nova: «cancelo por telefone?»",
+                "criteria": {
+                  "planos": "Planos e preços",
+                  "aula": "Aula experimental",
+                  "horario": "Horário",
+                  "cancelamento": "Cancelamento",
+                  "nova": "precisa de resposta nova"
+                }
+              }
+            }
+          },
+          "esperado": {
+            "q0": "planos",
+            "q1": "aula",
+            "q2": "nova",
+            "q3": "nova"
+          }
+        }
+      ]
+    },
+    {
+      "n": 9,
+      "id": "jornal3",
+      "tipo": "modelo",
+      "titulo": "Notícias do dia",
+      "emoji": "",
+      "categoria": "blind-batch-3",
+      "resumo": "Classifica o tema",
+      "modelo": true,
+      "motor": "typed-judge",
+      "decisoes": 1,
+      "origem": "blind-batch-3",
+      "com_gabarito": true,
+      "casos": [
+        {
+          "request": {
+            "state": {
+              "contexto": {
+                "jornal": "portal de notícias (fictício)"
+              }
+            },
+            "questions": {
+              "j0": {
+                "type": "choice",
+                "instructions": "Qual é o tema principal deste artigo?\n\nArtigo: «Chuva forte alaga avenidas e deixa bairros sem luz na capital.»",
+                "criteria": {
+                  "ciencia": "ciência, espaço, pesquisa, natureza e meio ambiente",
+                  "tecnologia": "lançamentos, testes e funcionamento de aparelhos, apps e IA",
+                  "economia": "juros, inflação, preços, salários, empregos e impostos",
+                  "cidade": "notícias locais: transporte, parques, obras, serviços da cidade",
+                  "esporte": "futebol, ciclismo e outros esportes",
+                  "famosos": "celebridades, novela, reality show e fofoca",
+                  "horoscopo": "horóscopo, signos e astrologia",
+                  "cripto": "bitcoin, criptomoedas e tokens",
+                  "outro": "nenhum dos temas acima"
+                }
+              },
+              "j1": {
+                "type": "choice",
+                "instructions": "Qual é o tema principal deste artigo?\n\nArtigo: «Dólar recua e inflação de novembro vem abaixo do esperado.»",
+                "criteria": {
+                  "ciencia": "ciência, espaço, pesquisa, natureza e meio ambiente",
+                  "tecnologia": "lançamentos, testes e funcionamento de aparelhos, apps e IA",
+                  "economia": "juros, inflação, preços, salários, empregos e impostos",
+                  "cidade": "notícias locais: transporte, parques, obras, serviços da cidade",
+                  "esporte": "futebol, ciclismo e outros esportes",
+                  "famosos": "celebridades, novela, reality show e fofoca",
+                  "horoscopo": "horóscopo, signos e astrologia",
+                  "cripto": "bitcoin, criptomoedas e tokens",
+                  "outro": "nenhum dos temas acima"
+                }
+              },
+              "j2": {
+                "type": "choice",
+                "instructions": "Qual é o tema principal deste artigo?\n\nArtigo: «Nova câmera de celular promete fotos noturnas melhores; testamos.»",
+                "criteria": {
+                  "ciencia": "ciência, espaço, pesquisa, natureza e meio ambiente",
+                  "tecnologia": "lançamentos, testes e funcionamento de aparelhos, apps e IA",
+                  "economia": "juros, inflação, preços, salários, empregos e impostos",
+                  "cidade": "notícias locais: transporte, parques, obras, serviços da cidade",
+                  "esporte": "futebol, ciclismo e outros esportes",
+                  "famosos": "celebridades, novela, reality show e fofoca",
+                  "horoscopo": "horóscopo, signos e astrologia",
+                  "cripto": "bitcoin, criptomoedas e tokens",
+                  "outro": "nenhum dos temas acima"
+                }
+              }
+            }
+          },
+          "esperado": {
+            "j0": [
+              "cidade"
+            ],
+            "j1": "economia",
+            "j2": "tecnologia"
+          }
+        }
+      ]
+    }
+  ]
+}

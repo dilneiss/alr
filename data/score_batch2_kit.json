@@ -1,0 +1,440 @@
+{
+  "versao": 1,
+  "gerado_em": "2026-12-14T23:10:00.000Z",
+  "origem": "blind-score-2",
+  "total": 6,
+  "modelos": 6,
+  "com_exemplos": 6,
+  "com_gabarito": 6,
+  "apps": [
+    {
+      "n": 1,
+      "id": "confianca-oferta",
+      "tipo": "modelo",
+      "titulo": "Confiança de oferta de trabalho",
+      "emoji": "",
+      "categoria": "blind-score-2",
+      "resumo": "Mede o risco de golpe em uma oferta",
+      "modelo": true,
+      "motor": "typed-judge",
+      "decisoes": 3,
+      "origem": "blind-score-2",
+      "com_gabarito": true,
+      "casos": [
+        {
+          "request": {
+            "state": { "contexto": { "fonte": "grupo de vagas (fictício)" } },
+            "questions": {
+              "q": {
+                "type": "score",
+                "instructions": "Quão confiável é esta oferta de trabalho?\n\nOferta: «Ganhe R$ 5.000 por semana testando aplicativos. Pague a taxa de cadastro de R$ 49 e fale com a gente no Telegram.»",
+                "criteria": [
+                  "golpe: pede dinheiro adiantado, promete renda garantida ou só atende por Telegram",
+                  "duvidoso: empresa sem avaliação, escopo vago ou prazo impossível",
+                  "ok: escopo claro, pagamento por entrega e nenhum adiantamento"
+                ]
+              }
+            }
+          },
+          "esperado": { "q": 0 }
+        },
+        {
+          "request": {
+            "state": { "contexto": { "fonte": "grupo de vagas (fictício)" } },
+            "questions": {
+              "q": {
+                "type": "score",
+                "instructions": "Quão confiável é esta oferta de trabalho?\n\nOferta: «Empresa sem avaliações no perfil pede 40 artes prontas para amanhã cedo, pagamento só no fim do mês.»",
+                "criteria": [
+                  "golpe: pede dinheiro adiantado, promete renda garantida ou só atende por Telegram",
+                  "duvidoso: empresa sem avaliação, escopo vago ou prazo impossível",
+                  "ok: escopo claro, pagamento por entrega e nenhum adiantamento"
+                ]
+              }
+            }
+          },
+          "esperado": { "q": 1 }
+        },
+        {
+          "request": {
+            "state": { "contexto": { "fonte": "grupo de vagas (fictício)" } },
+            "questions": {
+              "q": {
+                "type": "score",
+                "instructions": "Quão confiável é esta oferta de trabalho?\n\nOferta: «Pousada Serra Azul (4,8★, 26 projetos pagos) precisa de logo e manual de marca por R$ 1.200. Pagamos 50% na aprovação e 50% na entrega.»",
+                "criteria": [
+                  "golpe: pede dinheiro adiantado, promete renda garantida ou só atende por Telegram",
+                  "duvidoso: empresa sem avaliação, escopo vago ou prazo impossível",
+                  "ok: escopo claro, pagamento por entrega e nenhum adiantamento"
+                ]
+              }
+            }
+          },
+          "esperado": { "q": 2 }
+        }
+      ]
+    },
+    {
+      "n": 2,
+      "id": "clareza-pedido",
+      "tipo": "modelo",
+      "titulo": "Clareza de pedido ao fornecedor",
+      "emoji": "",
+      "categoria": "blind-score-2",
+      "resumo": "Mede se o pedido tem o que o fornecedor precisa",
+      "modelo": true,
+      "motor": "typed-judge",
+      "decisoes": 3,
+      "origem": "blind-score-2",
+      "com_gabarito": true,
+      "casos": [
+        {
+          "request": {
+            "state": { "contexto": { "canal": "WhatsApp do fornecedor" } },
+            "questions": {
+              "q": {
+                "type": "score",
+                "instructions": "Quão claro está este pedido para o fornecedor?\n\nPedido: «oi, quero camisa»",
+                "criteria": [
+                  "confuso: não diz o que quer nem quando",
+                  "vago: diz o produto, mas sem quantidade, prazo ou formato",
+                  "claro: diz produto, quantidade e prazo",
+                  "completo: além disso, diz formato, local e referência"
+                ]
+              }
+            }
+          },
+          "esperado": { "q": 1 }
+        },
+        {
+          "request": {
+            "state": { "contexto": { "canal": "WhatsApp do fornecedor" } },
+            "questions": {
+              "q": {
+                "type": "score",
+                "instructions": "Quão claro está este pedido para o fornecedor?\n\nPedido: «Preciso de 50 camisas brancas para entregar até 20/12.»",
+                "criteria": [
+                  "confuso: não diz o que quer nem quando",
+                  "vago: diz o produto, mas sem quantidade, prazo ou formato",
+                  "claro: diz produto, quantidade e prazo",
+                  "completo: além disso, diz formato, local e referência"
+                ]
+              }
+            }
+          },
+          "esperado": { "q": 2 }
+        },
+        {
+          "request": {
+            "state": { "contexto": { "canal": "WhatsApp do fornecedor" } },
+            "questions": {
+              "q": {
+                "type": "score",
+                "instructions": "Quão claro está este pedido para o fornecedor?\n\nPedido: «São 50 camisas brancas gola polo, tamanhos P a GG, para entregar até 20/12 na loja do centro. A referência da estampa está na foto em anexo.»",
+                "criteria": [
+                  "confuso: não diz o que quer nem quando",
+                  "vago: diz o produto, mas sem quantidade, prazo ou formato",
+                  "claro: diz produto, quantidade e prazo",
+                  "completo: além disso, diz formato, local e referência"
+                ]
+              }
+            }
+          },
+          "esperado": { "q": 3 }
+        }
+      ]
+    },
+    {
+      "n": 3,
+      "id": "sentimento-hotel",
+      "tipo": "modelo",
+      "titulo": "Sentimento de avaliação de hotel",
+      "emoji": "",
+      "categoria": "blind-score-2",
+      "resumo": "Lê o sentimento de hóspedes",
+      "modelo": true,
+      "motor": "typed-judge",
+      "decisoes": 4,
+      "origem": "blind-score-2",
+      "com_gabarito": true,
+      "casos": [
+        {
+          "request": {
+            "state": { "contexto": { "hotel": "Pousada Maré Alta (fictícia)" } },
+            "questions": {
+              "q": {
+                "type": "score",
+                "instructions": "Qual é o sentimento da pessoa neste comentário?\n\nComentário: «Café da manhã impecável e quarto silencioso, dormi muito bem.»",
+                "criteria": [
+                  "muito negativo: raiva ou ironia pesada",
+                  "negativo: reclamação ou decepção",
+                  "misto ou neutro: elogia e reclama, ou só pede algo",
+                  "positivo: satisfeita, elogiando"
+                ]
+              }
+            }
+          },
+          "esperado": { "q": 3 }
+        },
+        {
+          "request": {
+            "state": { "contexto": { "hotel": "Pousada Maré Alta (fictícia)" } },
+            "questions": {
+              "q": {
+                "type": "score",
+                "instructions": "Qual é o sentimento da pessoa neste comentário?\n\nComentário: «O ar-condicionado do quarto não funcionava e ninguém apareceu para consertar.»",
+                "criteria": [
+                  "muito negativo: raiva ou ironia pesada",
+                  "negativo: reclamação ou decepção",
+                  "misto ou neutro: elogia e reclama, ou só pede algo",
+                  "positivo: satisfeita, elogiando"
+                ]
+              }
+            }
+          },
+          "esperado": { "q": 1 }
+        },
+        {
+          "request": {
+            "state": { "contexto": { "hotel": "Pousada Maré Alta (fictícia)" } },
+            "questions": {
+              "q": {
+                "type": "score",
+                "instructions": "Qual é o sentimento da pessoa neste comentário?\n\nComentário: «Uma piada de hotel: paguei diária de luxo para dormir no corredor.»",
+                "criteria": [
+                  "muito negativo: raiva ou ironia pesada",
+                  "negativo: reclamação ou decepção",
+                  "misto ou neutro: elogia e reclama, ou só pede algo",
+                  "positivo: satisfeita, elogiando"
+                ]
+              }
+            }
+          },
+          "esperado": { "q": 0 }
+        },
+        {
+          "request": {
+            "state": { "contexto": { "hotel": "Pousada Maré Alta (fictícia)" } },
+            "questions": {
+              "q": {
+                "type": "score",
+                "instructions": "Qual é o sentimento da pessoa neste comentário?\n\nComentário: «Quarto bom e limpo, mas a recepção demorou 40 minutos para entregar a chave.»",
+                "criteria": [
+                  "muito negativo: raiva ou ironia pesada",
+                  "negativo: reclamação ou decepção",
+                  "misto ou neutro: elogia e reclama, ou só pede algo",
+                  "positivo: satisfeita, elogiando"
+                ]
+              }
+            }
+          },
+          "esperado": { "q": 2 }
+        }
+      ]
+    },
+    {
+      "n": 4,
+      "id": "esforco-atendimento",
+      "tipo": "modelo",
+      "titulo": "Esforço do atendimento",
+      "emoji": "",
+      "categoria": "blind-score-2",
+      "resumo": "Mede se o atendente resolveu o problema",
+      "modelo": true,
+      "motor": "typed-judge",
+      "decisoes": 3,
+      "origem": "blind-score-2",
+      "com_gabarito": true,
+      "casos": [
+        {
+          "request": {
+            "state": { "contexto": { "loja": "Móveis Aurora (fictícia)" } },
+            "questions": {
+              "q": {
+                "type": "score",
+                "instructions": "Quanto o atendimento resolveu o problema do cliente?\n\nAtendimento: «O atendente disse que não podia fazer nada e pediu para eu ligar de novo amanhã.»",
+                "criteria": [
+                  "empurrou: não resolveu e passou o problema adiante",
+                  "tentou: registrou o caso, mas sem solução",
+                  "resolveu: solucionou na hora"
+                ]
+              }
+            }
+          },
+          "esperado": { "q": 0 }
+        },
+        {
+          "request": {
+            "state": { "contexto": { "loja": "Móveis Aurora (fictícia)" } },
+            "questions": {
+              "q": {
+                "type": "score",
+                "instructions": "Quanto o atendimento resolveu o problema do cliente?\n\nAtendimento: «A atendente abriu o chamado com o número do pedido e disse que ia verificar com a transportadora.»",
+                "criteria": [
+                  "empurrou: não resolveu e passou o problema adiante",
+                  "tentou: registrou o caso, mas sem solução",
+                  "resolveu: solucionou na hora"
+                ]
+              }
+            }
+          },
+          "esperado": { "q": 1 }
+        },
+        {
+          "request": {
+            "state": { "contexto": { "loja": "Móveis Aurora (fictícia)" } },
+            "questions": {
+              "q": {
+                "type": "score",
+                "instructions": "Quanto o atendimento resolveu o problema do cliente?\n\nAtendimento: «A atendente trocou o pedido na hora e ainda mandou um cupom de desconto.»",
+                "criteria": [
+                  "empurrou: não resolveu e passou o problema adiante",
+                  "tentou: registrou o caso, mas sem solução",
+                  "resolveu: solucionou na hora"
+                ]
+              }
+            }
+          },
+          "esperado": { "q": 2 }
+        }
+      ]
+    },
+    {
+      "n": 5,
+      "id": "risco-devolucao",
+      "tipo": "modelo",
+      "titulo": "Risco de devolução",
+      "emoji": "",
+      "categoria": "blind-score-2",
+      "resumo": "Mede a chance de o cliente devolver",
+      "modelo": true,
+      "motor": "typed-judge",
+      "decisoes": 3,
+      "origem": "blind-score-2",
+      "com_gabarito": true,
+      "casos": [
+        {
+          "request": {
+            "state": { "contexto": { "loja": "Casa & Cor (fictícia)" } },
+            "questions": {
+              "q": {
+                "type": "score",
+                "instructions": "Qual é o risco de o cliente devolver este pedido?\n\nMensagem: «Amei a poltrona, chegou antes do prazo e a cor é igual à foto.»",
+                "criteria": [
+                  "baixo: o cliente elogiou o produto",
+                  "médio: o cliente reclamou de um detalhe",
+                  "alto: produto errado, danificado ou que não chegou"
+                ]
+              }
+            }
+          },
+          "esperado": { "q": 0 }
+        },
+        {
+          "request": {
+            "state": { "contexto": { "loja": "Casa & Cor (fictícia)" } },
+            "questions": {
+              "q": {
+                "type": "score",
+                "instructions": "Qual é o risco de o cliente devolver este pedido?\n\nMensagem: «Veio na cor certa, mas a caixa chegou amassada e o manual está rasgado.»",
+                "criteria": [
+                  "baixo: o cliente elogiou o produto",
+                  "médio: o cliente reclamou de um detalhe",
+                  "alto: produto errado, danificado ou que não chegou"
+                ]
+              }
+            }
+          },
+          "esperado": { "q": 1 }
+        },
+        {
+          "request": {
+            "state": { "contexto": { "loja": "Casa & Cor (fictícia)" } },
+            "questions": {
+              "q": {
+                "type": "score",
+                "instructions": "Qual é o risco de o cliente devolver este pedido?\n\nMensagem: «Recebi um produto totalmente diferente do que eu pedi e o pedido certo não chegou.»",
+                "criteria": [
+                  "baixo: o cliente elogiou o produto",
+                  "médio: o cliente reclamou de um detalhe",
+                  "alto: produto errado, danificado ou que não chegou"
+                ]
+              }
+            }
+          },
+          "esperado": { "q": 2 }
+        }
+      ]
+    },
+    {
+      "n": 6,
+      "id": "preco-redes",
+      "tipo": "modelo",
+      "titulo": "Preço de gestão de redes",
+      "emoji": "",
+      "categoria": "blind-score-2",
+      "resumo": "Compara o valor com o mercado do serviço",
+      "modelo": true,
+      "motor": "typed-judge",
+      "decisoes": 3,
+      "origem": "blind-score-2",
+      "com_gabarito": true,
+      "casos": [
+        {
+          "request": {
+            "state": { "contexto": { "fonte": "quadro de vagas (fictício)" } },
+            "questions": {
+              "q": {
+                "type": "score",
+                "instructions": "O valor oferecido é justo para o serviço pedido, pelos preços comuns de freelancer no Brasil?\n\nServiço: «Gestão de redes sociais: 12 posts e 20 stories por mês, com relatório. — Orçamento: R$ 300 por mês»",
+                "criteria": [
+                  "irrisório: paga uma pequena fração do que o trabalho vale",
+                  "baixo: abaixo do que o mercado cobra por esse escopo",
+                  "justo: compatível com o mercado para esse escopo",
+                  "generoso: acima do mercado para esse escopo, ou bom demais para ser verdade"
+                ]
+              }
+            }
+          },
+          "esperado": { "q": 1 }
+        },
+        {
+          "request": {
+            "state": { "contexto": { "fonte": "quadro de vagas (fictício)" } },
+            "questions": {
+              "q": {
+                "type": "score",
+                "instructions": "O valor oferecido é justo para o serviço pedido, pelos preços comuns de freelancer no Brasil?\n\nServiço: «Gestão de redes sociais: 12 posts e 20 stories por mês, com relatório. — Orçamento: R$ 2.000 por mês»",
+                "criteria": [
+                  "irrisório: paga uma pequena fração do que o trabalho vale",
+                  "baixo: abaixo do que o mercado cobra por esse escopo",
+                  "justo: compatível com o mercado para esse escopo",
+                  "generoso: acima do mercado para esse escopo, ou bom demais para ser verdade"
+                ]
+              }
+            }
+          },
+          "esperado": { "q": 2 }
+        },
+        {
+          "request": {
+            "state": { "contexto": { "fonte": "quadro de vagas (fictício)" } },
+            "questions": {
+              "q": {
+                "type": "score",
+                "instructions": "O valor oferecido é justo para o serviço pedido, pelos preços comuns de freelancer no Brasil?\n\nServiço: «Gestão de redes sociais: 4 posts por mês. — Orçamento: R$ 8.000 por mês»",
+                "criteria": [
+                  "irrisório: paga uma pequena fração do que o trabalho vale",
+                  "baixo: abaixo do que o mercado cobra por esse escopo",
+                  "justo: compatível com o mercado para esse escopo",
+                  "generoso: acima do mercado para esse escopo, ou bom demais para ser verdade"
+                ]
+              }
+            }
+          },
+          "esperado": { "q": 3 }
+        }
+      ]
+    }
+  ]
+}

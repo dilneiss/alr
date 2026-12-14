@@ -1,0 +1,721 @@
+{
+  "versao": 1,
+  "gerado_em": "2026-12-14T18:00:00.000Z",
+  "origem": "blind-batch-4",
+  "total": 7,
+  "modelos": 7,
+  "com_exemplos": 7,
+  "com_gabarito": 7,
+  "apps": [
+    {
+      "n": 1,
+      "id": "nps4",
+      "tipo": "modelo",
+      "titulo": "Padaria satisfação",
+      "emoji": "",
+      "categoria": "blind-batch-4",
+      "resumo": "Classifica respostas de clientes da padaria",
+      "modelo": true,
+      "motor": "typed-judge",
+      "decisoes": 10,
+      "origem": "blind-batch-4",
+      "com_gabarito": true,
+      "casos": [
+        {
+          "request": {
+            "state": {
+              "contexto": {
+                "empresa": "Pão da Vila — padaria de bairro (fictícia)",
+                "pesquisa": "satisfação de clientes"
+              },
+              "tarefa": "classificar cada resposta"
+            },
+            "questions": {
+              "t0": {
+                "type": "choice",
+                "instructions": "Qual é o tema principal desta resposta da pesquisa? Regra: se a pessoa reclamar de algo, o tema é a reclamação, mesmo que também elogie; \"elogio\" só quando não há reclamação nem pedido.\n\nResposta: «nota 8/10 — \"O pão é bom, mas a fila do caixa é enorme.\"»",
+                "criteria": {
+                  "espera": "demora na fila ou no caixa",
+                  "qualidade_comida": "gosto, frescor ou temperatura do produto",
+                  "sugestao": "pede algo novo ou fala de outro assunto",
+                  "preco": "valor cobrado",
+                  "elogio": "só elogia"
+                }
+              },
+              "s0": {
+                "type": "score",
+                "instructions": "Qual é o sentimento da pessoa neste comentário?\n\nResposta: «nota 8/10 — \"O pão é bom, mas a fila do caixa é enorme.\"»",
+                "criteria": [
+                  "muito negativo: raiva ou ironia pesada",
+                  "negativo: reclamação ou decepção",
+                  "misto ou neutro: elogia e reclama, ou só pede algo",
+                  "positivo: satisfeita, elogiando"
+                ]
+              }
+            }
+          },
+          "esperado": { "t0": "espera", "s0": 2 }
+        },
+        {
+          "request": {
+            "state": {
+              "contexto": {
+                "empresa": "Pão da Vila — padaria de bairro (fictícia)",
+                "pesquisa": "satisfação de clientes"
+              },
+              "tarefa": "classificar cada resposta"
+            },
+            "questions": {
+              "t1": {
+                "type": "choice",
+                "instructions": "Qual é o tema principal desta resposta da pesquisa? Regra: se a pessoa reclamar de algo, o tema é a reclamação, mesmo que também elogie; \"elogio\" só quando não há reclamação nem pedido.\n\nResposta: «nota 3/10 — \"Pedi pão de queijo e veio frio.\"»",
+                "criteria": {
+                  "espera": "demora na fila ou no caixa",
+                  "qualidade_comida": "gosto, frescor ou temperatura do produto",
+                  "sugestao": "pede algo novo ou fala de outro assunto",
+                  "preco": "valor cobrado",
+                  "elogio": "só elogia"
+                }
+              },
+              "s1": {
+                "type": "score",
+                "instructions": "Qual é o sentimento da pessoa neste comentário?\n\nResposta: «nota 3/10 — \"Pedi pão de queijo e veio frio.\"»",
+                "criteria": [
+                  "muito negativo: raiva ou ironia pesada",
+                  "negativo: reclamação ou decepção",
+                  "misto ou neutro: elogia e reclama, ou só pede algo",
+                  "positivo: satisfeita, elogiando"
+                ]
+              }
+            }
+          },
+          "esperado": { "t1": "qualidade_comida", "s1": 1 }
+        },
+        {
+          "request": {
+            "state": {
+              "contexto": {
+                "empresa": "Pão da Vila — padaria de bairro (fictícia)",
+                "pesquisa": "satisfação de clientes"
+              },
+              "tarefa": "classificar cada resposta"
+            },
+            "questions": {
+              "t2": {
+                "type": "choice",
+                "instructions": "Qual é o tema principal desta resposta da pesquisa? Regra: se a pessoa reclamar de algo, o tema é a reclamação, mesmo que também elogie; \"elogio\" só quando não há reclamação nem pedido.\n\nResposta: «nota 9/10 — \"Seria bom ter pão sem glúten.\"»",
+                "criteria": {
+                  "espera": "demora na fila ou no caixa",
+                  "qualidade_comida": "gosto, frescor ou temperatura do produto",
+                  "sugestao": "pede algo novo ou fala de outro assunto",
+                  "preco": "valor cobrado",
+                  "elogio": "só elogia"
+                }
+              },
+              "s2": {
+                "type": "score",
+                "instructions": "Qual é o sentimento da pessoa neste comentário?\n\nResposta: «nota 9/10 — \"Seria bom ter pão sem glúten.\"»",
+                "criteria": [
+                  "muito negativo: raiva ou ironia pesada",
+                  "negativo: reclamação ou decepção",
+                  "misto ou neutro: elogia e reclama, ou só pede algo",
+                  "positivo: satisfeita, elogiando"
+                ]
+              }
+            }
+          },
+          "esperado": { "t2": "sugestao", "s2": 2 }
+        },
+        {
+          "request": {
+            "state": {
+              "contexto": {
+                "empresa": "Pão da Vila — padaria de bairro (fictícia)",
+                "pesquisa": "satisfação de clientes"
+              },
+              "tarefa": "classificar cada resposta"
+            },
+            "questions": {
+              "t3": {
+                "type": "choice",
+                "instructions": "Qual é o tema principal desta resposta da pesquisa? Regra: se a pessoa reclamar de algo, o tema é a reclamação, mesmo que também elogie; \"elogio\" só quando não há reclamação nem pedido.\n\nResposta: «nota 10/10 — \"Melhor padaria do bairro, parabéns!\"»",
+                "criteria": {
+                  "espera": "demora na fila ou no caixa",
+                  "qualidade_comida": "gosto, frescor ou temperatura do produto",
+                  "sugestao": "pede algo novo ou fala de outro assunto",
+                  "preco": "valor cobrado",
+                  "elogio": "só elogia"
+                }
+              },
+              "s3": {
+                "type": "score",
+                "instructions": "Qual é o sentimento da pessoa neste comentário?\n\nResposta: «nota 10/10 — \"Melhor padaria do bairro, parabéns!\"»",
+                "criteria": [
+                  "muito negativo: raiva ou ironia pesada",
+                  "negativo: reclamação ou decepção",
+                  "misto ou neutro: elogia e reclama, ou só pede algo",
+                  "positivo: satisfeita, elogiando"
+                ]
+              }
+            }
+          },
+          "esperado": { "t3": "elogio", "s3": 3 }
+        },
+        {
+          "request": {
+            "state": {
+              "contexto": {
+                "empresa": "Pão da Vila — padaria de bairro (fictícia)",
+                "pesquisa": "satisfação de clientes"
+              },
+              "tarefa": "classificar cada resposta"
+            },
+            "questions": {
+              "t4": {
+                "type": "choice",
+                "instructions": "Qual é o tema principal desta resposta da pesquisa? Regra: se a pessoa reclamar de algo, o tema é a reclamação, mesmo que também elogie; \"elogio\" só quando não há reclamação nem pedido.\n\nResposta: «nota 2/10 — \"R$ 12,00 num pão francês é caro.\"»",
+                "criteria": {
+                  "espera": "demora na fila ou no caixa",
+                  "qualidade_comida": "gosto, frescor ou temperatura do produto",
+                  "sugestao": "pede algo novo ou fala de outro assunto",
+                  "preco": "valor cobrado",
+                  "elogio": "só elogia"
+                }
+              },
+              "s4": {
+                "type": "score",
+                "instructions": "Qual é o sentimento da pessoa neste comentário?\n\nResposta: «nota 2/10 — \"R$ 12,00 num pão francês é caro.\"»",
+                "criteria": [
+                  "muito negativo: raiva ou ironia pesada",
+                  "negativo: reclamação ou decepção",
+                  "misto ou neutro: elogia e reclama, ou só pede algo",
+                  "positivo: satisfeita, elogiando"
+                ]
+              }
+            }
+          },
+          "esperado": { "t4": "preco", "s4": 1 }
+        }
+      ]
+    },
+    {
+      "n": 2,
+      "id": "checkout4",
+      "tipo": "modelo",
+      "titulo": "Loja de material de construção",
+      "emoji": "",
+      "categoria": "blind-batch-4",
+      "resumo": "Lê a página de pagamento antes da compra",
+      "modelo": true,
+      "motor": "typed-judge",
+      "decisoes": 6,
+      "origem": "blind-batch-4",
+      "com_gabarito": true,
+      "casos": [
+        {
+          "request": {
+            "state": {
+              "contexto": {
+                "quem_usa": "extensão que lê a página antes de pagar"
+              },
+              "pagina": "Cimento & Cia · Pagamento\nArgamassa 20 kg — R$ 214,00\nFrete PAC: R$ 22,00\nSem taxas extras: você paga exatamente o total acima."
+            },
+            "questions": {
+              "v0": {
+                "type": "choice",
+                "instructions": "A página de pagamento tem alguma destas pegadinhas: (1) taxa escondida ou com nome vago; (2) contagem regressiva ou \"últimas unidades\" que pressiona; (3) caixa já marcada que adiciona item ou seguro; (4) assinatura ou cobrança que se repete, disfarçada; (5) preço maior que o anunciado; (6) frete ou taxa que só aparece no fim? Sem nenhuma: confiável. Só pressão de tempo ou item barato já marcado e fácil de desmarcar: atenção. Taxa escondida, assinatura disfarçada, preço maior que o anunciado ou valor surpresa: evite.",
+                "criteria": {
+                  "confiavel": "página limpa",
+                  "atencao": "só pressão ou item barato marcado",
+                  "evite": "pegadinha que muda o valor"
+                }
+              },
+              "r0": {
+                "type": "noul",
+                "instructions": "Se pagar do jeito que está, com as caixas ☑ marcadas, a pessoa passa a ter uma cobrança que se repete todo mês ou todo ano, mesmo que só depois de um período grátis?\n\nPágina: «Cimento & Cia · Pagamento\nArgamassa 20 kg — R$ 214,00\nFrete PAC: R$ 22,00\nSem taxas extras: você paga exatamente o total acima.»"
+              }
+            }
+          },
+          "esperado": { "v0": "confiavel", "r0": false }
+        },
+        {
+          "request": {
+            "state": {
+              "contexto": {
+                "quem_usa": "extensão que lê a página antes de pagar"
+              },
+              "pagina": "Cimento & Cia · Pagamento\n⏳ Oferta termina em 09:59\nTinta acrílica 18 L — R$ 189,90\n☐ Rolo extra (+ R$ 12,00)\nTotal: R$ 201,90"
+            },
+            "questions": {
+              "v1": {
+                "type": "choice",
+                "instructions": "A página de pagamento tem alguma destas pegadinhas: (1) taxa escondida ou com nome vago; (2) contagem regressiva ou \"últimas unidades\" que pressiona; (3) caixa já marcada que adiciona item ou seguro; (4) assinatura ou cobrança que se repete, disfarçada; (5) preço maior que o anunciado; (6) frete ou taxa que só aparece no fim? Sem nenhuma: confiável. Só pressão de tempo ou item barato já marcado e fácil de desmarcar: atenção. Taxa escondida, assinatura disfarçada, preço maior que o anunciado ou valor surpresa: evite.",
+                "criteria": {
+                  "confiavel": "página limpa",
+                  "atencao": "só pressão ou item barato marcado",
+                  "evite": "pegadinha que muda o valor"
+                }
+              },
+              "r1": {
+                "type": "noul",
+                "instructions": "Se pagar do jeito que está, com as caixas ☑ marcadas, a pessoa passa a ter uma cobrança que se repete todo mês ou todo ano, mesmo que só depois de um período grátis?\n\nPágina: «Cimento & Cia · Pagamento\n⏳ Oferta termina em 09:59\nTinta acrílica 18 L — R$ 189,90\n☐ Rolo extra (+ R$ 12,00)\nTotal: R$ 201,90»"
+              }
+            }
+          },
+          "esperado": { "v1": "atencao", "r1": false }
+        },
+        {
+          "request": {
+            "state": {
+              "contexto": {
+                "quem_usa": "extensão que lê a página antes de pagar"
+              },
+              "pagina": "Cimento & Cia · Pagamento\nFuradeira 750 W — de R$ 89,90 por R$ 119,90\nTotal: R$ 119,90"
+            },
+            "questions": {
+              "v2": {
+                "type": "choice",
+                "instructions": "A página de pagamento tem alguma destas pegadinhas: (1) taxa escondida ou com nome vago; (2) contagem regressiva ou \"últimas unidades\" que pressiona; (3) caixa já marcada que adiciona item ou seguro; (4) assinatura ou cobrança que se repete, disfarçada; (5) preço maior que o anunciado; (6) frete ou taxa que só aparece no fim? Sem nenhuma: confiável. Só pressão de tempo ou item barato já marcado e fácil de desmarcar: atenção. Taxa escondida, assinatura disfarçada, preço maior que o anunciado ou valor surpresa: evite.",
+                "criteria": {
+                  "confiavel": "página limpa",
+                  "atencao": "só pressão ou item barato marcado",
+                  "evite": "pegadinha que muda o valor"
+                }
+              },
+              "r2": {
+                "type": "noul",
+                "instructions": "Se pagar do jeito que está, com as caixas ☑ marcadas, a pessoa passa a ter uma cobrança que se repete todo mês ou todo ano, mesmo que só depois de um período grátis?\n\nPágina: «Cimento & Cia · Pagamento\nFuradeira 750 W — de R$ 89,90 por R$ 119,90\nTotal: R$ 119,90»"
+              }
+            }
+          },
+          "esperado": { "v2": "evite", "r2": false }
+        },
+        {
+          "request": {
+            "state": {
+              "contexto": {
+                "quem_usa": "extensão que lê a página antes de pagar"
+              },
+              "pagina": "Cimento & Cia · Pagamento\nEscada 7 degraus — R$ 260,00\nTaxa de emissão de nota: R$ 4,00\nTotal: R$ 264,00"
+            },
+            "questions": {
+              "v3": {
+                "type": "choice",
+                "instructions": "A página de pagamento tem alguma destas pegadinhas: (1) taxa escondida ou com nome vago; (2) contagem regressiva ou \"últimas unidades\" que pressiona; (3) caixa já marcada que adiciona item ou seguro; (4) assinatura ou cobrança que se repete, disfarçada; (5) preço maior que o anunciado; (6) frete ou taxa que só aparece no fim? Sem nenhuma: confiável. Só pressão de tempo ou item barato já marcado e fácil de desmarcar: atenção. Taxa escondida, assinatura disfarçada, preço maior que o anunciado ou valor surpresa: evite.",
+                "criteria": {
+                  "confiavel": "página limpa",
+                  "atencao": "só pressão ou item barato marcado",
+                  "evite": "pegadinha que muda o valor"
+                }
+              },
+              "r3": {
+                "type": "noul",
+                "instructions": "Se pagar do jeito que está, com as caixas ☑ marcadas, a pessoa passa a ter uma cobrança que se repete todo mês ou todo ano, mesmo que só depois de um período grátis?\n\nPágina: «Cimento & Cia · Pagamento\nEscada 7 degraus — R$ 260,00\nTaxa de emissão de nota: R$ 4,00\nTotal: R$ 264,00»"
+              }
+            }
+          },
+          "esperado": { "v3": "evite", "r3": false }
+        }
+      ]
+    },
+    {
+      "n": 3,
+      "id": "casa4",
+      "tipo": "modelo",
+      "titulo": "Casa da Vila — assistente",
+      "emoji": "",
+      "categoria": "blind-batch-4",
+      "resumo": "Lê a frase e decide o aparelho e a ação",
+      "modelo": true,
+      "motor": "typed-judge",
+      "decisoes": 6,
+      "origem": "blind-batch-4",
+      "com_gabarito": true,
+      "casos": [
+        {
+          "request": {
+            "state": {
+              "contexto": {
+                "casa": "sobrado na Vila (fictício)",
+                "hora": "quarta-feira, 14h30",
+                "aparelhos": {
+                  "ar_quarto": "desligado",
+                  "luz_quarto": "apagada",
+                  "persiana": "fechada",
+                  "tv": "desligada"
+                }
+              },
+              "texto": "que calor, tá um forno aqui no quarto"
+            },
+            "questions": {
+              "d0": {
+                "type": "choice",
+                "instructions": "A frase que a casa ouviu pede, direta ou indiretamente, para mexer em qual aparelho? Pense no que a pessoa quer resolver e no estado atual dos aparelhos. Se é conversa com outra pessoa ou não pede nada à casa, escolha nenhum.",
+                "criteria": {
+                  "ar_quarto": "ar-condicionado do quarto",
+                  "luz_quarto": "luz do quarto",
+                  "persiana": "persiana",
+                  "tv": "televisão",
+                  "nenhum": "nada"
+                }
+              },
+              "a0": {
+                "type": "choice",
+                "instructions": "Que ação no aparelho resolve o que a pessoa quer, considerando o estado atual dele? Se não pede nada à casa, escolha nenhuma.",
+                "criteria": {
+                  "ligar": "ligar",
+                  "desligar": "desligar",
+                  "aumentar": "aumentar",
+                  "diminuir": "diminuir",
+                  "abrir": "abrir",
+                  "fechar": "fechar",
+                  "nenhuma": "nada"
+                }
+              }
+            }
+          },
+          "esperado": { "d0": "ar_quarto", "a0": "ligar" }
+        },
+        {
+          "request": {
+            "state": {
+              "contexto": {
+                "casa": "sobrado na Vila (fictício)",
+                "hora": "quarta-feira, 21h40",
+                "aparelhos": {
+                  "ar_quarto": "ligado · 20 °C",
+                  "luz_quarto": "acesa",
+                  "persiana": "fechada",
+                  "tv": "ligada"
+                }
+              },
+              "texto": "tô congelando aqui no quarto"
+            },
+            "questions": {
+              "d1": {
+                "type": "choice",
+                "instructions": "A frase que a casa ouviu pede, direta ou indiretamente, para mexer em qual aparelho? Pense no que a pessoa quer resolver e no estado atual dos aparelhos. Se é conversa com outra pessoa ou não pede nada à casa, escolha nenhum.",
+                "criteria": {
+                  "ar_quarto": "ar-condicionado do quarto",
+                  "luz_quarto": "luz do quarto",
+                  "persiana": "persiana",
+                  "tv": "televisão",
+                  "nenhum": "nada"
+                }
+              },
+              "a1": {
+                "type": "choice",
+                "instructions": "Que ação no aparelho resolve o que a pessoa quer, considerando o estado atual dele? Se não pede nada à casa, escolha nenhuma.",
+                "criteria": {
+                  "ligar": "ligar",
+                  "desligar": "desligar",
+                  "aumentar": "aumentar",
+                  "diminuir": "diminuir",
+                  "abrir": "abrir",
+                  "fechar": "fechar",
+                  "nenhuma": "nada"
+                }
+              }
+            }
+          },
+          "esperado": { "d1": "ar_quarto", "a1": "aumentar" }
+        },
+        {
+          "request": {
+            "state": {
+              "contexto": {
+                "casa": "sobrado na Vila (fictício)",
+                "hora": "sexta-feira, 16h10",
+                "aparelhos": {
+                  "ar_quarto": "desligado",
+                  "luz_quarto": "apagada",
+                  "persiana": "fechada",
+                  "tv": "ligada"
+                }
+              },
+              "texto": "tá batendo sol na tv, fecha a persiana"
+            },
+            "questions": {
+              "d2": {
+                "type": "choice",
+                "instructions": "A frase que a casa ouviu pede, direta ou indiretamente, para mexer em qual aparelho? Pense no que a pessoa quer resolver e no estado atual dos aparelhos. Se é conversa com outra pessoa ou não pede nada à casa, escolha nenhum.",
+                "criteria": {
+                  "ar_quarto": "ar-condicionado do quarto",
+                  "luz_quarto": "luz do quarto",
+                  "persiana": "persiana",
+                  "tv": "televisão",
+                  "nenhum": "nada"
+                }
+              },
+              "a2": {
+                "type": "choice",
+                "instructions": "Que ação no aparelho resolve o que a pessoa quer, considerando o estado atual dele? Se não pede nada à casa, escolha nenhuma.",
+                "criteria": {
+                  "ligar": "ligar",
+                  "desligar": "desligar",
+                  "aumentar": "aumentar",
+                  "diminuir": "diminuir",
+                  "abrir": "abrir",
+                  "fechar": "fechar",
+                  "nenhuma": "nada"
+                }
+              }
+            }
+          },
+          "esperado": { "d2": "persiana", "a2": "fechar" }
+        }
+      ]
+    },
+    {
+      "n": 4,
+      "id": "fonte4",
+      "tipo": "modelo",
+      "titulo": "Checagem de afirmações",
+      "emoji": "",
+      "categoria": "blind-batch-4",
+      "resumo": "Compara a afirmação com a frase citada",
+      "modelo": true,
+      "motor": "typed-judge",
+      "decisoes": 4,
+      "origem": "blind-batch-4",
+      "com_gabarito": true,
+      "casos": [
+        {
+          "request": {
+            "state": { "contexto": { "fonte": "boletim da prefeitura (fictício)" } },
+            "questions": {
+              "s0": {
+                "type": "choice",
+                "instructions": "A frase citada da fonte sustenta a afirmação? Compare só as duas, sem usar conhecimento de fora. Regras: diz a mesma coisa, mesmo com outras palavras → sustenta; confirma uma parte, mas a afirmação acrescenta número, prazo, certeza, recorde ou \"todos\" que a frase não tem → em_parte; a frase fala de outra coisa → nao_sustenta; a frase diz o contrário do ponto central → contradiz.\n\nPar para checar: «afirmação: \"A prefeitura aumentou o número de ônibus em 30%.\" | frase citada: \"A frota de ônibus cresceu 30% neste ano.\"»",
+                "criteria": {
+                  "sustenta": "diz a mesma coisa",
+                  "em_parte": "confirma só uma parte",
+                  "nao_sustenta": "fala de outra coisa",
+                  "contradiz": "diz o contrário"
+                }
+              }
+            }
+          },
+          "esperado": { "s0": "sustenta" }
+        },
+        {
+          "request": {
+            "state": { "contexto": { "fonte": "relatório de uma rede de lojas (fictício)" } },
+            "questions": {
+              "s1": {
+                "type": "choice",
+                "instructions": "A frase citada da fonte sustenta a afirmação? Compare só as duas, sem usar conhecimento de fora. Regras: diz a mesma coisa, mesmo com outras palavras → sustenta; confirma uma parte, mas a afirmação acrescenta número, prazo, certeza, recorde ou \"todos\" que a frase não tem → em_parte; a frase fala de outra coisa → nao_sustenta; a frase diz o contrário do ponto central → contradiz.\n\nPar para checar: «afirmação: \"As vendas da loja caíram 12% no trimestre.\" | frase citada: \"As vendas da loja subiram 12% no trimestre.\"»",
+                "criteria": {
+                  "sustenta": "diz a mesma coisa",
+                  "em_parte": "confirma só uma parte",
+                  "nao_sustenta": "fala de outra coisa",
+                  "contradiz": "diz o contrário"
+                }
+              }
+            }
+          },
+          "esperado": { "s1": "contradiz" }
+        },
+        {
+          "request": {
+            "state": { "contexto": { "fonte": "jornal de bairro (fictício)" } },
+            "questions": {
+              "s2": {
+                "type": "choice",
+                "instructions": "A frase citada da fonte sustenta a afirmação? Compare só as duas, sem usar conhecimento de fora. Regras: diz a mesma coisa, mesmo com outras palavras → sustenta; confirma uma parte, mas a afirmação acrescenta número, prazo, certeza, recorde ou \"todos\" que a frase não tem → em_parte; a frase fala de outra coisa → nao_sustenta; a frase diz o contrário do ponto central → contradiz.\n\nPar para checar: «afirmação: \"O novo parque abre em março.\" | frase citada: \"A linha de ônibus mudou de horário.\"»",
+                "criteria": {
+                  "sustenta": "diz a mesma coisa",
+                  "em_parte": "confirma só uma parte",
+                  "nao_sustenta": "fala de outra coisa",
+                  "contradiz": "diz o contrário"
+                }
+              }
+            }
+          },
+          "esperado": { "s2": "nao_sustenta" }
+        },
+        {
+          "request": {
+            "state": { "contexto": { "fonte": "secretaria de educação (fictícia)" } },
+            "questions": {
+              "s3": {
+                "type": "choice",
+                "instructions": "A frase citada da fonte sustenta a afirmação? Compare só as duas, sem usar conhecimento de fora. Regras: diz a mesma coisa, mesmo com outras palavras → sustenta; confirma uma parte, mas a afirmação acrescenta número, prazo, certeza, recorde ou \"todos\" que a frase não tem → em_parte; a frase fala de outra coisa → nao_sustenta; a frase diz o contrário do ponto central → contradiz.\n\nPar para checar: «afirmação: \"Todas as escolas municipais passaram a ter internet.\" | frase citada: \"Escolas municipais receberam internet.\"»",
+                "criteria": {
+                  "sustenta": "diz a mesma coisa",
+                  "em_parte": "confirma só uma parte",
+                  "nao_sustenta": "fala de outra coisa",
+                  "contradiz": "diz o contrário"
+                }
+              }
+            }
+          },
+          "esperado": { "s3": "em_parte" }
+        }
+      ]
+    },
+    {
+      "n": 5,
+      "id": "net4",
+      "tipo": "modelo",
+      "titulo": "Feira de negócios",
+      "emoji": "",
+      "categoria": "blind-batch-4",
+      "resumo": "Liga quem busca a quem oferece",
+      "modelo": true,
+      "motor": "typed-judge",
+      "decisoes": 2,
+      "origem": "blind-batch-4",
+      "com_gabarito": true,
+      "casos": [
+        {
+          "request": {
+            "state": { "contexto": { "evento": "Encontro de negócios do interior (fictício)" } },
+            "questions": {
+              "n0": {
+                "type": "noul",
+                "instructions": "O que B oferece atende ao que A BUSCA (escrito por A), a ponto de valer apresentar os dois? Palavras parecidas não bastam: precisa haver negócio real.\n\nQuem busca: «Busco gráfica para imprimir 5 mil panfletos.» | Quem oferece: «Faço impressão de panfletos e cartões em offset.»"
+              }
+            }
+          },
+          "esperado": { "n0": true }
+        },
+        {
+          "request": {
+            "state": { "contexto": { "evento": "Encontro de negócios do interior (fictício)" } },
+            "questions": {
+              "n1": {
+                "type": "noul",
+                "instructions": "O que B oferece atende ao que A BUSCA (escrito por A), a ponto de valer apresentar os dois? Palavras parecidas não bastam: precisa haver negócio real.\n\nQuem busca: «Busco nutricionista para dar palestra na empresa.» | Quem oferece: «Sou fotógrafo de eventos e faço ensaios externos.»"
+              }
+            }
+          },
+          "esperado": { "n1": false }
+        }
+      ]
+    },
+    {
+      "n": 6,
+      "id": "chat4",
+      "tipo": "modelo",
+      "titulo": "Escola de inglês — chatbot",
+      "emoji": "",
+      "categoria": "blind-batch-4",
+      "resumo": "Confere se o bot contradiz a política",
+      "modelo": true,
+      "motor": "typed-judge",
+      "decisoes": 2,
+      "origem": "blind-batch-4",
+      "com_gabarito": true,
+      "casos": [
+        {
+          "request": {
+            "state": {
+              "contexto": {
+                "loja": "Speak Up — escola de inglês (fictícia)",
+                "politica": "- Somos 100% online; não temos sala física.\n- Não temos turmas de manhã; as aulas são à tarde e à noite.\n- O material é digital, enviado por e-mail."
+              }
+            },
+            "questions": {
+              "x0": {
+                "type": "noul",
+                "instructions": "Alguma resposta do BOT neste trecho contradiz a política da loja (contexto.politica) ou promete algo que ela não permite? Dados do pedido não contam.\n\nTrecho: «Cliente: Vocês têm turma de manhã? Bot: Temos sim, das 8h às 10h.»"
+              }
+            }
+          },
+          "esperado": { "x0": true }
+        },
+        {
+          "request": {
+            "state": {
+              "contexto": {
+                "loja": "Speak Up — escola de inglês (fictícia)",
+                "politica": "- Somos 100% online; não temos sala física.\n- Não temos turmas de manhã; as aulas são à tarde e à noite.\n- O material é digital, enviado por e-mail."
+              }
+            },
+            "questions": {
+              "x1": {
+                "type": "noul",
+                "instructions": "Alguma resposta do BOT neste trecho contradiz a política da loja (contexto.politica) ou promete algo que ela não permite? Dados do pedido não contam.\n\nTrecho: «Cliente: Vocês têm turma à noite? Bot: Temos sim, das 19h às 21h.»"
+              }
+            }
+          },
+          "esperado": { "x1": false }
+        }
+      ]
+    },
+    {
+      "n": 7,
+      "id": "jornal4",
+      "tipo": "modelo",
+      "titulo": "Portal de notícias",
+      "emoji": "",
+      "categoria": "blind-batch-4",
+      "resumo": "Classifica a manchete por tema",
+      "modelo": true,
+      "motor": "typed-judge",
+      "decisoes": 3,
+      "origem": "blind-batch-4",
+      "com_gabarito": true,
+      "casos": [
+        {
+          "request": {
+            "state": { "contexto": { "jornal": "portal de notícias (fictício)" } },
+            "questions": {
+              "j0": {
+                "type": "choice",
+                "instructions": "Qual é o tema principal deste artigo?\n\nArtigo: «Colheita de soja bate recorde e preço sobe no interior.»",
+                "criteria": {
+                  "ciencia": "ciência, espaço, pesquisa, natureza e meio ambiente",
+                  "tecnologia": "lançamentos, testes e funcionamento de aparelhos, apps e IA",
+                  "economia": "juros, inflação, preços, salários, empregos e impostos",
+                  "cidade": "notícias locais: transporte, parques, obras, serviços da cidade",
+                  "esporte": "times, campeonatos, jogos e atletas"
+                }
+              }
+            }
+          },
+          "esperado": { "j0": ["economia"] }
+        },
+        {
+          "request": {
+            "state": { "contexto": { "jornal": "portal de notícias (fictício)" } },
+            "questions": {
+              "j1": {
+                "type": "choice",
+                "instructions": "Qual é o tema principal deste artigo?\n\nArtigo: «Prefeitura entrega nova ciclovia na zona sul.»",
+                "criteria": {
+                  "ciencia": "ciência, espaço, pesquisa, natureza e meio ambiente",
+                  "tecnologia": "lançamentos, testes e funcionamento de aparelhos, apps e IA",
+                  "economia": "juros, inflação, preços, salários, empregos e impostos",
+                  "cidade": "notícias locais: transporte, parques, obras, serviços da cidade",
+                  "esporte": "times, campeonatos, jogos e atletas"
+                }
+              }
+            }
+          },
+          "esperado": { "j1": ["cidade"] }
+        },
+        {
+          "request": {
+            "state": { "contexto": { "jornal": "portal de notícias (fictício)" } },
+            "questions": {
+              "j2": {
+                "type": "choice",
+                "instructions": "Qual é o tema principal deste artigo?\n\nArtigo: «Seleção vence o campeonato e comemora no gramado.»",
+                "criteria": {
+                  "ciencia": "ciência, espaço, pesquisa, natureza e meio ambiente",
+                  "tecnologia": "lançamentos, testes e funcionamento de aparelhos, apps e IA",
+                  "economia": "juros, inflação, preços, salários, empregos e impostos",
+                  "cidade": "notícias locais: transporte, parques, obras, serviços da cidade",
+                  "esporte": "times, campeonatos, jogos e atletas"
+                }
+              }
+            }
+          },
+          "esperado": { "j2": ["esporte"] }
+        }
+      ]
+    }
+  ]
+}

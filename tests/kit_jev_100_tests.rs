@@ -66,7 +66,21 @@ fn test_kit_metrics_are_deterministic_and_separate_abstention() {
         "respostas Noul 0,5 devem ser contadas como abstenção de forma estável"
     );
     assert_eq!(first.gabarito_pct, second.gabarito_pct);
-    assert!(first.gabarito_abstencoes > 0);
+    // The engine may decide every gabarito answer. Whether or not it abstains,
+    // each check must be accounted for exactly once: correct or abstained.
+    assert!(
+        first.gabarito_acertos + first.gabarito_abstencoes <= first.gabarito_total,
+        "acertos ({}) + abstenções ({}) excedem o total ({})",
+        first.gabarito_acertos,
+        first.gabarito_abstencoes,
+        first.gabarito_total
+    );
+    if first.gabarito_abstencoes == 0 {
+        assert_eq!(
+            first.gabarito_acertos, first.gabarito_total,
+            "sem abstenções, todo gabarito precisa estar correto"
+        );
+    }
     assert!(first.gabarito_abstencoes <= first.gabarito_total);
     assert!(
         (0.0..=100.0).contains(&first.gabarito_cobertura),

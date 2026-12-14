@@ -1,0 +1,777 @@
+{
+  "versao": 1,
+  "gerado_em": "2026-12-14T22:10:00.000Z",
+  "origem": "blind-score-1",
+  "total": 1,
+  "modelos": 1,
+  "com_exemplos": 1,
+  "com_gabarito": 1,
+  "apps": [
+    {
+      "n": 1,
+      "id": "score1",
+      "tipo": "modelo",
+      "titulo": "Nota de sentimento (NPS)",
+      "emoji": "",
+      "categoria": "blind-score-1",
+      "resumo": "Lê o sentimento de 30 comentários de clientes",
+      "modelo": true,
+      "motor": "typed-judge",
+      "decisoes": 30,
+      "origem": "blind-score-1",
+      "com_gabarito": true,
+      "casos": [
+        {
+          "request": {
+            "state": {
+              "contexto": {
+                "empresa": "loja fictícia",
+                "pesquisa": "satisfação de clientes"
+              }
+            },
+            "questions": {
+              "q": {
+                "type": "score",
+                "instructions": "Qual é o sentimento da pessoa neste comentário?\n\nResposta: «Atendimento excelente, resolveu meu problema na hora.»",
+                "criteria": [
+                  "muito negativo: raiva ou ironia pesada",
+                  "negativo: reclamação ou decepção",
+                  "misto ou neutro: elogia e reclama, ou só pede algo",
+                  "positivo: satisfeita, elogiando"
+                ]
+              }
+            }
+          },
+          "esperado": {
+            "q": 3
+          }
+        },
+        {
+          "request": {
+            "state": {
+              "contexto": {
+                "empresa": "loja fictícia",
+                "pesquisa": "satisfação de clientes"
+              }
+            },
+            "questions": {
+              "q": {
+                "type": "score",
+                "instructions": "Qual é o sentimento da pessoa neste comentário?\n\nResposta: «Muito bom, entrega rápida e produto perfeito.»",
+                "criteria": [
+                  "muito negativo: raiva ou ironia pesada",
+                  "negativo: reclamação ou decepção",
+                  "misto ou neutro: elogia e reclama, ou só pede algo",
+                  "positivo: satisfeita, elogiando"
+                ]
+              }
+            }
+          },
+          "esperado": {
+            "q": 3
+          }
+        },
+        {
+          "request": {
+            "state": {
+              "contexto": {
+                "empresa": "loja fictícia",
+                "pesquisa": "satisfação de clientes"
+              }
+            },
+            "questions": {
+              "q": {
+                "type": "score",
+                "instructions": "Qual é o sentimento da pessoa neste comentário?\n\nResposta: «Equipe educada e ambiente agradável.»",
+                "criteria": [
+                  "muito negativo: raiva ou ironia pesada",
+                  "negativo: reclamação ou decepção",
+                  "misto ou neutro: elogia e reclama, ou só pede algo",
+                  "positivo: satisfeita, elogiando"
+                ]
+              }
+            }
+          },
+          "esperado": {
+            "q": 3
+          }
+        },
+        {
+          "request": {
+            "state": {
+              "contexto": {
+                "empresa": "loja fictícia",
+                "pesquisa": "satisfação de clientes"
+              }
+            },
+            "questions": {
+              "q": {
+                "type": "score",
+                "instructions": "Qual é o sentimento da pessoa neste comentário?\n\nResposta: «Gostei do preço e do atendimento.»",
+                "criteria": [
+                  "muito negativo: raiva ou ironia pesada",
+                  "negativo: reclamação ou decepção",
+                  "misto ou neutro: elogia e reclama, ou só pede algo",
+                  "positivo: satisfeita, elogiando"
+                ]
+              }
+            }
+          },
+          "esperado": {
+            "q": 3
+          }
+        },
+        {
+          "request": {
+            "state": {
+              "contexto": {
+                "empresa": "loja fictícia",
+                "pesquisa": "satisfação de clientes"
+              }
+            },
+            "questions": {
+              "q": {
+                "type": "score",
+                "instructions": "Qual é o sentimento da pessoa neste comentário?\n\nResposta: «Serviço impecável, voltarei com certeza.»",
+                "criteria": [
+                  "muito negativo: raiva ou ironia pesada",
+                  "negativo: reclamação ou decepção",
+                  "misto ou neutro: elogia e reclama, ou só pede algo",
+                  "positivo: satisfeita, elogiando"
+                ]
+              }
+            }
+          },
+          "esperado": {
+            "q": 3
+          }
+        },
+        {
+          "request": {
+            "state": {
+              "contexto": {
+                "empresa": "loja fictícia",
+                "pesquisa": "satisfação de clientes"
+              }
+            },
+            "questions": {
+              "q": {
+                "type": "score",
+                "instructions": "Qual é o sentimento da pessoa neste comentário?\n\nResposta: «Melhor loja da cidade, recomendo.»",
+                "criteria": [
+                  "muito negativo: raiva ou ironia pesada",
+                  "negativo: reclamação ou decepção",
+                  "misto ou neutro: elogia e reclama, ou só pede algo",
+                  "positivo: satisfeita, elogiando"
+                ]
+              }
+            }
+          },
+          "esperado": {
+            "q": 3
+          }
+        },
+        {
+          "request": {
+            "state": {
+              "contexto": {
+                "empresa": "loja fictícia",
+                "pesquisa": "satisfação de clientes"
+              }
+            },
+            "questions": {
+              "q": {
+                "type": "score",
+                "instructions": "Qual é o sentimento da pessoa neste comentário?\n\nResposta: «O produto veio riscado.»",
+                "criteria": [
+                  "muito negativo: raiva ou ironia pesada",
+                  "negativo: reclamação ou decepção",
+                  "misto ou neutro: elogia e reclama, ou só pede algo",
+                  "positivo: satisfeita, elogiando"
+                ]
+              }
+            }
+          },
+          "esperado": {
+            "q": 1
+          }
+        },
+        {
+          "request": {
+            "state": {
+              "contexto": {
+                "empresa": "loja fictícia",
+                "pesquisa": "satisfação de clientes"
+              }
+            },
+            "questions": {
+              "q": {
+                "type": "score",
+                "instructions": "Qual é o sentimento da pessoa neste comentário?\n\nResposta: «Demorou duas semanas para chegar.»",
+                "criteria": [
+                  "muito negativo: raiva ou ironia pesada",
+                  "negativo: reclamação ou decepção",
+                  "misto ou neutro: elogia e reclama, ou só pede algo",
+                  "positivo: satisfeita, elogiando"
+                ]
+              }
+            }
+          },
+          "esperado": {
+            "q": 1
+          }
+        },
+        {
+          "request": {
+            "state": {
+              "contexto": {
+                "empresa": "loja fictícia",
+                "pesquisa": "satisfação de clientes"
+              }
+            },
+            "questions": {
+              "q": {
+                "type": "score",
+                "instructions": "Qual é o sentimento da pessoa neste comentário?\n\nResposta: «Cobraram um valor diferente do combinado.»",
+                "criteria": [
+                  "muito negativo: raiva ou ironia pesada",
+                  "negativo: reclamação ou decepção",
+                  "misto ou neutro: elogia e reclama, ou só pede algo",
+                  "positivo: satisfeita, elogiando"
+                ]
+              }
+            }
+          },
+          "esperado": {
+            "q": 1
+          }
+        },
+        {
+          "request": {
+            "state": {
+              "contexto": {
+                "empresa": "loja fictícia",
+                "pesquisa": "satisfação de clientes"
+              }
+            },
+            "questions": {
+              "q": {
+                "type": "score",
+                "instructions": "Qual é o sentimento da pessoa neste comentário?\n\nResposta: «Faltou peça na embalagem.»",
+                "criteria": [
+                  "muito negativo: raiva ou ironia pesada",
+                  "negativo: reclamação ou decepção",
+                  "misto ou neutro: elogia e reclama, ou só pede algo",
+                  "positivo: satisfeita, elogiando"
+                ]
+              }
+            }
+          },
+          "esperado": {
+            "q": 1
+          }
+        },
+        {
+          "request": {
+            "state": {
+              "contexto": {
+                "empresa": "loja fictícia",
+                "pesquisa": "satisfação de clientes"
+              }
+            },
+            "questions": {
+              "q": {
+                "type": "score",
+                "instructions": "Qual é o sentimento da pessoa neste comentário?\n\nResposta: «O site travou na hora de pagar.»",
+                "criteria": [
+                  "muito negativo: raiva ou ironia pesada",
+                  "negativo: reclamação ou decepção",
+                  "misto ou neutro: elogia e reclama, ou só pede algo",
+                  "positivo: satisfeita, elogiando"
+                ]
+              }
+            }
+          },
+          "esperado": {
+            "q": 1
+          }
+        },
+        {
+          "request": {
+            "state": {
+              "contexto": {
+                "empresa": "loja fictícia",
+                "pesquisa": "satisfação de clientes"
+              }
+            },
+            "questions": {
+              "q": {
+                "type": "score",
+                "instructions": "Qual é o sentimento da pessoa neste comentário?\n\nResposta: «Não recebi o pedido até hoje.»",
+                "criteria": [
+                  "muito negativo: raiva ou ironia pesada",
+                  "negativo: reclamação ou decepção",
+                  "misto ou neutro: elogia e reclama, ou só pede algo",
+                  "positivo: satisfeita, elogiando"
+                ]
+              }
+            }
+          },
+          "esperado": {
+            "q": 1
+          }
+        },
+        {
+          "request": {
+            "state": {
+              "contexto": {
+                "empresa": "loja fictícia",
+                "pesquisa": "satisfação de clientes"
+              }
+            },
+            "questions": {
+              "q": {
+                "type": "score",
+                "instructions": "Qual é o sentimento da pessoa neste comentário?\n\nResposta: «Péssimo, nunca mais compro aqui.»",
+                "criteria": [
+                  "muito negativo: raiva ou ironia pesada",
+                  "negativo: reclamação ou decepção",
+                  "misto ou neutro: elogia e reclama, ou só pede algo",
+                  "positivo: satisfeita, elogiando"
+                ]
+              }
+            }
+          },
+          "esperado": {
+            "q": 0
+          }
+        },
+        {
+          "request": {
+            "state": {
+              "contexto": {
+                "empresa": "loja fictícia",
+                "pesquisa": "satisfação de clientes"
+              }
+            },
+            "questions": {
+              "q": {
+                "type": "score",
+                "instructions": "Qual é o sentimento da pessoa neste comentário?\n\nResposta: «Absurdo, vou no Procon.»",
+                "criteria": [
+                  "muito negativo: raiva ou ironia pesada",
+                  "negativo: reclamação ou decepção",
+                  "misto ou neutro: elogia e reclama, ou só pede algo",
+                  "positivo: satisfeita, elogiando"
+                ]
+              }
+            }
+          },
+          "esperado": {
+            "q": 0
+          }
+        },
+        {
+          "request": {
+            "state": {
+              "contexto": {
+                "empresa": "loja fictícia",
+                "pesquisa": "satisfação de clientes"
+              }
+            },
+            "questions": {
+              "q": {
+                "type": "score",
+                "instructions": "Qual é o sentimento da pessoa neste comentário?\n\nResposta: «Cansei de reclamar e ninguém resolve.»",
+                "criteria": [
+                  "muito negativo: raiva ou ironia pesada",
+                  "negativo: reclamação ou decepção",
+                  "misto ou neutro: elogia e reclama, ou só pede algo",
+                  "positivo: satisfeita, elogiando"
+                ]
+              }
+            }
+          },
+          "esperado": {
+            "q": 0
+          }
+        },
+        {
+          "request": {
+            "state": {
+              "contexto": {
+                "empresa": "loja fictícia",
+                "pesquisa": "satisfação de clientes"
+              }
+            },
+            "questions": {
+              "q": {
+                "type": "score",
+                "instructions": "Qual é o sentimento da pessoa neste comentário?\n\nResposta: «Uma vergonha, desisti da loja.»",
+                "criteria": [
+                  "muito negativo: raiva ou ironia pesada",
+                  "negativo: reclamação ou decepção",
+                  "misto ou neutro: elogia e reclama, ou só pede algo",
+                  "positivo: satisfeita, elogiando"
+                ]
+              }
+            }
+          },
+          "esperado": {
+            "q": 0
+          }
+        },
+        {
+          "request": {
+            "state": {
+              "contexto": {
+                "empresa": "loja fictícia",
+                "pesquisa": "satisfação de clientes"
+              }
+            },
+            "questions": {
+              "q": {
+                "type": "score",
+                "instructions": "Qual é o sentimento da pessoa neste comentário?\n\nResposta: «Ironia pura: parabéns por perder meu tempo.»",
+                "criteria": [
+                  "muito negativo: raiva ou ironia pesada",
+                  "negativo: reclamação ou decepção",
+                  "misto ou neutro: elogia e reclama, ou só pede algo",
+                  "positivo: satisfeita, elogiando"
+                ]
+              }
+            }
+          },
+          "esperado": {
+            "q": 0
+          }
+        },
+        {
+          "request": {
+            "state": {
+              "contexto": {
+                "empresa": "loja fictícia",
+                "pesquisa": "satisfação de clientes"
+              }
+            },
+            "questions": {
+              "q": {
+                "type": "score",
+                "instructions": "Qual é o sentimento da pessoa neste comentário?\n\nResposta: «Me senti enganado, propaganda enganosa.»",
+                "criteria": [
+                  "muito negativo: raiva ou ironia pesada",
+                  "negativo: reclamação ou decepção",
+                  "misto ou neutro: elogia e reclama, ou só pede algo",
+                  "positivo: satisfeita, elogiando"
+                ]
+              }
+            }
+          },
+          "esperado": {
+            "q": 0
+          }
+        },
+        {
+          "request": {
+            "state": {
+              "contexto": {
+                "empresa": "loja fictícia",
+                "pesquisa": "satisfação de clientes"
+              }
+            },
+            "questions": {
+              "q": {
+                "type": "score",
+                "instructions": "Qual é o sentimento da pessoa neste comentário?\n\nResposta: «O produto é bom, mas a entrega atrasou.»",
+                "criteria": [
+                  "muito negativo: raiva ou ironia pesada",
+                  "negativo: reclamação ou decepção",
+                  "misto ou neutro: elogia e reclama, ou só pede algo",
+                  "positivo: satisfeita, elogiando"
+                ]
+              }
+            }
+          },
+          "esperado": {
+            "q": 2
+          }
+        },
+        {
+          "request": {
+            "state": {
+              "contexto": {
+                "empresa": "loja fictícia",
+                "pesquisa": "satisfação de clientes"
+              }
+            },
+            "questions": {
+              "q": {
+                "type": "score",
+                "instructions": "Qual é o sentimento da pessoa neste comentário?\n\nResposta: «Atendimento ótimo, só o preço que é alto.»",
+                "criteria": [
+                  "muito negativo: raiva ou ironia pesada",
+                  "negativo: reclamação ou decepção",
+                  "misto ou neutro: elogia e reclama, ou só pede algo",
+                  "positivo: satisfeita, elogiando"
+                ]
+              }
+            }
+          },
+          "esperado": {
+            "q": 2
+          }
+        },
+        {
+          "request": {
+            "state": {
+              "contexto": {
+                "empresa": "loja fictícia",
+                "pesquisa": "satisfação de clientes"
+              }
+            },
+            "questions": {
+              "q": {
+                "type": "score",
+                "instructions": "Qual é o sentimento da pessoa neste comentário?\n\nResposta: «Seria bom ter mais opções de tamanho.»",
+                "criteria": [
+                  "muito negativo: raiva ou ironia pesada",
+                  "negativo: reclamação ou decepção",
+                  "misto ou neutro: elogia e reclama, ou só pede algo",
+                  "positivo: satisfeita, elogiando"
+                ]
+              }
+            }
+          },
+          "esperado": {
+            "q": 2
+          }
+        },
+        {
+          "request": {
+            "state": {
+              "contexto": {
+                "empresa": "loja fictícia",
+                "pesquisa": "satisfação de clientes"
+              }
+            },
+            "questions": {
+              "q": {
+                "type": "score",
+                "instructions": "Qual é o sentimento da pessoa neste comentário?\n\nResposta: «A loja é organizada, porém o caixa é lento.»",
+                "criteria": [
+                  "muito negativo: raiva ou ironia pesada",
+                  "negativo: reclamação ou decepção",
+                  "misto ou neutro: elogia e reclama, ou só pede algo",
+                  "positivo: satisfeita, elogiando"
+                ]
+              }
+            }
+          },
+          "esperado": {
+            "q": 2
+          }
+        },
+        {
+          "request": {
+            "state": {
+              "contexto": {
+                "empresa": "loja fictícia",
+                "pesquisa": "satisfação de clientes"
+              }
+            },
+            "questions": {
+              "q": {
+                "type": "score",
+                "instructions": "Qual é o sentimento da pessoa neste comentário?\n\nResposta: «Poderia ter entrega no domingo.»",
+                "criteria": [
+                  "muito negativo: raiva ou ironia pesada",
+                  "negativo: reclamação ou decepção",
+                  "misto ou neutro: elogia e reclama, ou só pede algo",
+                  "positivo: satisfeita, elogiando"
+                ]
+              }
+            }
+          },
+          "esperado": {
+            "q": 2
+          }
+        },
+        {
+          "request": {
+            "state": {
+              "contexto": {
+                "empresa": "loja fictícia",
+                "pesquisa": "satisfação de clientes"
+              }
+            },
+            "questions": {
+              "q": {
+                "type": "score",
+                "instructions": "Qual é o sentimento da pessoa neste comentário?\n\nResposta: «Serviço ok, nada demais.»",
+                "criteria": [
+                  "muito negativo: raiva ou ironia pesada",
+                  "negativo: reclamação ou decepção",
+                  "misto ou neutro: elogia e reclama, ou só pede algo",
+                  "positivo: satisfeita, elogiando"
+                ]
+              }
+            }
+          },
+          "esperado": {
+            "q": 2
+          }
+        },
+        {
+          "request": {
+            "state": {
+              "contexto": {
+                "empresa": "loja fictícia",
+                "pesquisa": "satisfação de clientes"
+              }
+            },
+            "questions": {
+              "q": {
+                "type": "score",
+                "instructions": "Qual é o sentimento da pessoa neste comentário?\n\nResposta: «Gostei, mas faltou instrução no manual.»",
+                "criteria": [
+                  "muito negativo: raiva ou ironia pesada",
+                  "negativo: reclamação ou decepção",
+                  "misto ou neutro: elogia e reclama, ou só pede algo",
+                  "positivo: satisfeita, elogiando"
+                ]
+              }
+            }
+          },
+          "esperado": {
+            "q": 2
+          }
+        },
+        {
+          "request": {
+            "state": {
+              "contexto": {
+                "empresa": "loja fictícia",
+                "pesquisa": "satisfação de clientes"
+              }
+            },
+            "questions": {
+              "q": {
+                "type": "score",
+                "instructions": "Qual é o sentimento da pessoa neste comentário?\n\nResposta: «Produto bom, mas o frete foi caro.»",
+                "criteria": [
+                  "muito negativo: raiva ou ironia pesada",
+                  "negativo: reclamação ou decepção",
+                  "misto ou neutro: elogia e reclama, ou só pede algo",
+                  "positivo: satisfeita, elogiando"
+                ]
+              }
+            }
+          },
+          "esperado": {
+            "q": 2
+          }
+        },
+        {
+          "request": {
+            "state": {
+              "contexto": {
+                "empresa": "loja fictícia",
+                "pesquisa": "satisfação de clientes"
+              }
+            },
+            "questions": {
+              "q": {
+                "type": "score",
+                "instructions": "Qual é o sentimento da pessoa neste comentário?\n\nResposta: «A vendedora foi muito atenciosa e paciente.»",
+                "criteria": [
+                  "muito negativo: raiva ou ironia pesada",
+                  "negativo: reclamação ou decepção",
+                  "misto ou neutro: elogia e reclama, ou só pede algo",
+                  "positivo: satisfeita, elogiando"
+                ]
+              }
+            }
+          },
+          "esperado": {
+            "q": 3
+          }
+        },
+        {
+          "request": {
+            "state": {
+              "contexto": {
+                "empresa": "loja fictícia",
+                "pesquisa": "satisfação de clientes"
+              }
+            },
+            "questions": {
+              "q": {
+                "type": "score",
+                "instructions": "Qual é o sentimento da pessoa neste comentário?\n\nResposta: «A embalagem chegou amassada.»",
+                "criteria": [
+                  "muito negativo: raiva ou ironia pesada",
+                  "negativo: reclamação ou decepção",
+                  "misto ou neutro: elogia e reclama, ou só pede algo",
+                  "positivo: satisfeita, elogiando"
+                ]
+              }
+            }
+          },
+          "esperado": {
+            "q": 1
+          }
+        },
+        {
+          "request": {
+            "state": {
+              "contexto": {
+                "empresa": "loja fictícia",
+                "pesquisa": "satisfação de clientes"
+              }
+            },
+            "questions": {
+              "q": {
+                "type": "score",
+                "instructions": "Qual é o sentimento da pessoa neste comentário?\n\nResposta: «Esperei mais de uma hora na fila.»",
+                "criteria": [
+                  "muito negativo: raiva ou ironia pesada",
+                  "negativo: reclamação ou decepção",
+                  "misto ou neutro: elogia e reclama, ou só pede algo",
+                  "positivo: satisfeita, elogiando"
+                ]
+              }
+            }
+          },
+          "esperado": {
+            "q": 1
+          }
+        },
+        {
+          "request": {
+            "state": {
+              "contexto": {
+                "empresa": "loja fictícia",
+                "pesquisa": "satisfação de clientes"
+              }
+            },
+            "questions": {
+              "q": {
+                "type": "score",
+                "instructions": "Qual é o sentimento da pessoa neste comentário?\n\nResposta: «Chegou antes do prazo e bem embalado.»",
+                "criteria": [
+                  "muito negativo: raiva ou ironia pesada",
+                  "negativo: reclamação ou decepção",
+                  "misto ou neutro: elogia e reclama, ou só pede algo",
+                  "positivo: satisfeita, elogiando"
+                ]
+              }
+            }
+          },
+          "esperado": {
+            "q": 3
+          }
+        }
+      ]
+    }
+  ]
+}

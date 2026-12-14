@@ -9823,7 +9823,7 @@ pub fn render_playground_html() -> String {
                     <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;">
                         <div style="display: flex; align-items: center; gap: 8px;">
                             <span style="font-size: 18px;">🧠</span>
-                            <span style="font-size: 14px; font-weight: 700; color: #ffffff;">Estação de ALR sales policies (Ciclo Cognitivo do ALR):</span>
+                            <span style="font-size: 14px; font-weight: 700; color: #ffffff;">Estação de políticas de vendas do ALR (Ciclo Cognitivo do ALR):</span>
                         </div>
                         <span class="status-chip" style="background: rgba(168, 85, 247, 0.15); border-color: rgba(168, 85, 247, 0.3); color: #c084fc;">
                             LearningLedger Ativo
@@ -10060,7 +10060,7 @@ pub fn render_playground_html() -> String {
                 <div class="info-guide-grid">
                     <div class="info-guide-box">
                         <div class="info-box-title">📖 O Que É</div>
-                        <p class="info-box-text">The local ALR engine runs the selected task against a simulated DOM. These examples do not open a real browser or change external sites.</p>
+                        <p class="info-box-text">O motor local do ALR executa a tarefa selecionada em um DOM simulado. Estes exemplos não abrem um navegador real nem alteram sites externos.</p>
                     </div>
                     <div class="info-guide-box">
                         <div class="info-box-title">🎯 Por Que & Objetivo</div>

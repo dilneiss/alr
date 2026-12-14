@@ -1,0 +1,1054 @@
+{
+  "versao": 1,
+  "gerado_em": "2026-12-14T12:00:00.000Z",
+  "origem": "blind-batch-2",
+  "total": 9,
+  "modelos": 9,
+  "com_exemplos": 9,
+  "com_gabarito": 9,
+  "apps": [
+    {
+      "n": 1,
+      "id": "nps2",
+      "tipo": "modelo",
+      "titulo": "Pesquisa NPS",
+      "emoji": "",
+      "categoria": "vendas",
+      "resumo": "Classifica respostas abertas",
+      "modelo": true,
+      "motor": "typed-judge",
+      "decisoes": 5,
+      "origem": "blind-batch-2",
+      "com_gabarito": true,
+      "casos": [
+        {
+          "request": {
+            "state": {
+              "contexto": {
+                "empresa": "Expresso Doce — doces artesanais (fictício)",
+                "pesquisa": "NPS de dezembro",
+                "temas": "definidos pela equipe de produto"
+              },
+              "tarefa": "Cada resposta aberta cai num tema fixo, com o sentimento."
+            },
+            "questions": {
+              "i0_0": {
+                "type": "choice",
+                "instructions": "Qual é o tema principal desta resposta da pesquisa? Regras: se houver qualquer reclamação, escolha o tema da reclamação principal, mesmo que a pessoa também elogie; \"elogio\" só quando não há reclamação nem sugestão; \"sugestão ou outro\" para pedido de recurso novo ou assunto fora destes temas.\n\nResposta da pesquisa: «nota 10/10 — \"Pedi uma vez e virou meu app favorito. Chegou no horário e tudo quentinho.\"»",
+                "criteria": {
+                  "entrega_atrasada": "o pedido demorou, chegou depois do previsto ou o entregador sumiu",
+                  "preco_taxa": "reclama do preço, da taxa de entrega, do pedido mínimo ou de cupom",
+                  "atendimento": "reclama do suporte, do chat, do estorno ou de atendente ou entregador mal-educado",
+                  "app_bugado": "o aplicativo trava, fecha sozinho ou dá erro",
+                  "qualidade_comida": "comida fria, errada, faltando item ou mal embalada",
+                  "elogio": "só elogia, sem reclamar e sem sugerir nada",
+                  "sugestao": "pede um recurso novo ou fala de assunto fora destes temas"
+                }
+              },
+              "i0_1": {
+                "type": "noul",
+                "instructions": "A pessoa avisa que vai deixar de usar o Expresso Doce (ex.: \"nunca mais peço\", \"vou desinstalar\", \"desisti de pedir pelo app\")? Só reclamar, sem dizer que vai sair, não conta.\n\nResposta da pesquisa: «nota 10/10 — \"Pedi uma vez e virou meu app favorito. Chegou no horário e tudo quentinho.\"»"
+              },
+              "i0_2": {
+                "type": "score",
+                "instructions": "Qual é o sentimento da pessoa neste comentário?\n\nResposta da pesquisa: «nota 10/10 — \"Pedi uma vez e virou meu app favorito. Chegou no horário e tudo quentinho.\"»",
+                "criteria": [
+                  "muito negativo: raiva, ironia pesada ou ameaça de largar o app",
+                  "negativo: reclamação ou decepção",
+                  "misto ou neutro: elogia e reclama na mesma medida, ou só sugere algo",
+                  "positivo: satisfeita, elogiando"
+                ]
+              }
+            }
+          },
+          "esperado": {
+            "i0_0": "elogio",
+            "i0_1": false,
+            "i0_2": 3
+          }
+        },
+        {
+          "request": {
+            "state": {
+              "contexto": {
+                "empresa": "Expresso Doce — doces artesanais (fictício)",
+                "pesquisa": "NPS de dezembro",
+                "temas": "definidos pela equipe de produto"
+              },
+              "tarefa": "Cada resposta aberta cai num tema fixo, com o sentimento."
+            },
+            "questions": {
+              "i1_0": {
+                "type": "choice",
+                "instructions": "Qual é o tema principal desta resposta da pesquisa? Regras: se houver qualquer reclamação, escolha o tema da reclamação principal, mesmo que a pessoa também elogie; \"elogio\" só quando não há reclamação nem sugestão; \"sugestão ou outro\" para pedido de recurso novo ou assunto fora destes temas.\n\nResposta da pesquisa: «nota 3/10 — \"O cupom que vocês mandaram não funcionou no checkout.\"»",
+                "criteria": {
+                  "entrega_atrasada": "o pedido demorou, chegou depois do previsto ou o entregador sumiu",
+                  "preco_taxa": "reclama do preço, da taxa de entrega, do pedido mínimo ou de cupom",
+                  "atendimento": "reclama do suporte, do chat, do estorno ou de atendente ou entregador mal-educado",
+                  "app_bugado": "o aplicativo trava, fecha sozinho ou dá erro",
+                  "qualidade_comida": "comida fria, errada, faltando item ou mal embalada",
+                  "elogio": "só elogia, sem reclamar e sem sugerir nada",
+                  "sugestao": "pede um recurso novo ou fala de assunto fora destes temas"
+                }
+              },
+              "i1_1": {
+                "type": "noul",
+                "instructions": "A pessoa avisa que vai deixar de usar o Expresso Doce (ex.: \"nunca mais peço\", \"vou desinstalar\", \"desisti de pedir pelo app\")? Só reclamar, sem dizer que vai sair, não conta.\n\nResposta da pesquisa: «nota 3/10 — \"O cupom que vocês mandaram não funcionou no checkout.\"»"
+              }
+            }
+          },
+          "esperado": {
+            "i1_0": "preco_taxa",
+            "i1_1": false
+          }
+        },
+        {
+          "request": {
+            "state": {
+              "contexto": {
+                "empresa": "Expresso Doce — doces artesanais (fictício)",
+                "pesquisa": "NPS de dezembro",
+                "temas": "definidos pela equipe de produto"
+              },
+              "tarefa": "Cada resposta aberta cai num tema fixo, com o sentimento."
+            },
+            "questions": {
+              "i2_0": {
+                "type": "choice",
+                "instructions": "Qual é o tema principal desta resposta da pesquisa? Regras: se houver qualquer reclamação, escolha o tema da reclamação principal, mesmo que a pessoa também elogie; \"elogio\" só quando não há reclamação nem sugestão; \"sugestão ou outro\" para pedido de recurso novo ou assunto fora destes temas.\n\nResposta da pesquisa: «nota 1/10 — \"O entregador foi grosseiro comigo quando pedi para subir.\"»",
+                "criteria": {
+                  "entrega_atrasada": "o pedido demorou, chegou depois do previsto ou o entregador sumiu",
+                  "preco_taxa": "reclama do preço, da taxa de entrega, do pedido mínimo ou de cupom",
+                  "atendimento": "reclama do suporte, do chat, do estorno ou de atendente ou entregador mal-educado",
+                  "app_bugado": "o aplicativo trava, fecha sozinho ou dá erro",
+                  "qualidade_comida": "comida fria, errada, faltando item ou mal embalada",
+                  "elogio": "só elogia, sem reclamar e sem sugerir nada",
+                  "sugestao": "pede um recurso novo ou fala de assunto fora destes temas"
+                }
+              },
+              "i2_1": {
+                "type": "noul",
+                "instructions": "A pessoa avisa que vai deixar de usar o Expresso Doce (ex.: \"nunca mais peço\", \"vou desinstalar\", \"desisti de pedir pelo app\")? Só reclamar, sem dizer que vai sair, não conta.\n\nResposta da pesquisa: «nota 1/10 — \"O entregador foi grosseiro comigo quando pedi para subir.\"»"
+              }
+            }
+          },
+          "esperado": {
+            "i2_0": "atendimento",
+            "i2_1": false
+          }
+        },
+        {
+          "request": {
+            "state": {
+              "contexto": {
+                "empresa": "Expresso Doce — doces artesanais (fictício)",
+                "pesquisa": "NPS de dezembro",
+                "temas": "definidos pela equipe de produto"
+              },
+              "tarefa": "Cada resposta aberta cai num tema fixo, com o sentimento."
+            },
+            "questions": {
+              "i3_0": {
+                "type": "choice",
+                "instructions": "Qual é o tema principal desta resposta da pesquisa? Regras: se houver qualquer reclamação, escolha o tema da reclamação principal, mesmo que a pessoa também elogie; \"elogio\" só quando não há reclamação nem sugestão; \"sugestão ou outro\" para pedido de recurso novo ou assunto fora destes temas.\n\nResposta da pesquisa: «nota 6/10 — \"Podia ter mais docerias na zona sul.\"»",
+                "criteria": {
+                  "entrega_atrasada": "o pedido demorou, chegou depois do previsto ou o entregador sumiu",
+                  "preco_taxa": "reclama do preço, da taxa de entrega, do pedido mínimo ou de cupom",
+                  "atendimento": "reclama do suporte, do chat, do estorno ou de atendente ou entregador mal-educado",
+                  "app_bugado": "o aplicativo trava, fecha sozinho ou dá erro",
+                  "qualidade_comida": "comida fria, errada, faltando item ou mal embalada",
+                  "elogio": "só elogia, sem reclamar e sem sugerir nada",
+                  "sugestao": "pede um recurso novo ou fala de assunto fora destes temas"
+                }
+              },
+              "i3_1": {
+                "type": "noul",
+                "instructions": "A pessoa avisa que vai deixar de usar o Expresso Doce (ex.: \"nunca mais peço\", \"vou desinstalar\", \"desisti de pedir pelo app\")? Só reclamar, sem dizer que vai sair, não conta.\n\nResposta da pesquisa: «nota 6/10 — \"Podia ter mais docerias na zona sul.\"»"
+              }
+            }
+          },
+          "esperado": {
+            "i3_0": "sugestao",
+            "i3_1": false
+          }
+        },
+        {
+          "request": {
+            "state": {
+              "contexto": {
+                "empresa": "Expresso Doce — doces artesanais (fictício)",
+                "pesquisa": "NPS de dezembro",
+                "temas": "definidos pela equipe de produto"
+              },
+              "tarefa": "Cada resposta aberta cai num tema fixo, com o sentimento."
+            },
+            "questions": {
+              "i4_0": {
+                "type": "choice",
+                "instructions": "Qual é o tema principal desta resposta da pesquisa? Regras: se houver qualquer reclamação, escolha o tema da reclamação principal, mesmo que a pessoa também elogie; \"elogio\" só quando não há reclamação nem sugestão; \"sugestão ou outro\" para pedido de recurso novo ou assunto fora destes temas.\n\nResposta da pesquisa: «nota 2/10 — \"Desinstalei o app depois do terceiro atraso.\"»",
+                "criteria": {
+                  "entrega_atrasada": "o pedido demorou, chegou depois do previsto ou o entregador sumiu",
+                  "preco_taxa": "reclama do preço, da taxa de entrega, do pedido mínimo ou de cupom",
+                  "atendimento": "reclama do suporte, do chat, do estorno ou de atendente ou entregador mal-educado",
+                  "app_bugado": "o aplicativo trava, fecha sozinho ou dá erro",
+                  "qualidade_comida": "comida fria, errada, faltando item ou mal embalada",
+                  "elogio": "só elogia, sem reclamar e sem sugerir nada",
+                  "sugestao": "pede um recurso novo ou fala de assunto fora destes temas"
+                }
+              },
+              "i4_1": {
+                "type": "noul",
+                "instructions": "A pessoa avisa que vai deixar de usar o Expresso Doce (ex.: \"nunca mais peço\", \"vou desinstalar\", \"desisti de pedir pelo app\")? Só reclamar, sem dizer que vai sair, não conta.\n\nResposta da pesquisa: «nota 2/10 — \"Desinstalei o app depois do terceiro atraso.\"»"
+              }
+            }
+          },
+          "esperado": {
+            "i4_0": "entrega_atrasada",
+            "i4_1": true
+          }
+        }
+      ]
+    },
+    {
+      "n": 2,
+      "id": "checkout2",
+      "tipo": "modelo",
+      "titulo": "Olho no checkout",
+      "emoji": "",
+      "categoria": "compras",
+      "resumo": "Lê a página de pagamento",
+      "modelo": true,
+      "motor": "typed-judge",
+      "decisoes": 3,
+      "origem": "blind-batch-2",
+      "com_gabarito": true,
+      "casos": [
+        {
+          "request": {
+            "state": {
+              "contexto": {
+                "quem_usa": "extensão que lê a página antes de pagar"
+              },
+              "pagina": "ONG Patinhas · Doação\nCaneca cerâmica — R$ 39,90\n☑ Doar R$ 1,00 para a ONG Patinhas\n☐ Sacola reforçada (+ R$ 2,50)\nTotal: R$ 40,90"
+            },
+            "questions": {
+              "v0": {
+                "type": "choice",
+                "instructions": "A página de pagamento tem alguma destas pegadinhas: (1) taxa escondida ou com nome vago; (2) contagem regressiva ou estoque que pressiona; (3) caixa já marcada que adiciona item, seguro ou doação; (4) assinatura ou cobrança que se repete, disfarçada; (5) preço maior que o anunciado; (6) frete que só aparece no fim? Sem nenhuma: confiável. Só pressão de tempo ou um item barato já marcado e fácil de desmarcar: atenção. Taxa escondida, assinatura disfarçada, preço maior que o anunciado ou frete surpresa: evite.",
+                "criteria": {
+                  "confiavel": "página limpa",
+                  "atencao": "só pressão ou item barato marcado",
+                  "evite": "pegadinha que muda o valor"
+                }
+              },
+              "r0": {
+                "type": "noul",
+                "instructions": "Se a pessoa pagar a página do jeito que está, com as caixas ☑ como vieram marcadas, ela passa a ter uma cobrança que se repete (por mês ou por ano), mesmo que comece só depois de um período grátis?"
+              }
+            }
+          },
+          "esperado": {
+            "v0": "atencao",
+            "r0": false
+          }
+        },
+        {
+          "request": {
+            "state": {
+              "contexto": {
+                "quem_usa": "extensão que lê a página antes de pagar"
+              },
+              "pagina": "Tech Point · Carrinho\nMouse sem fio — de R$ 199,00 por R$ 249,00\nTaxa de emissão: R$ 7,00\nTotal: R$ 256,00"
+            },
+            "questions": {
+              "v1": {
+                "type": "choice",
+                "instructions": "A página de pagamento tem alguma destas pegadinhas: (1) taxa escondida ou com nome vago; (2) contagem regressiva ou estoque que pressiona; (3) caixa já marcada que adiciona item, seguro ou doação; (4) assinatura ou cobrança que se repete, disfarçada; (5) preço maior que o anunciado; (6) frete que só aparece no fim? Sem nenhuma: confiável. Só pressão de tempo ou um item barato já marcado e fácil de desmarcar: atenção. Taxa escondida, assinatura disfarçada, preço maior que o anunciado ou frete surpresa: evite.",
+                "criteria": {
+                  "confiavel": "página limpa",
+                  "atencao": "só pressão ou item barato marcado",
+                  "evite": "pegadinha que muda o valor"
+                }
+              },
+              "r1": {
+                "type": "noul",
+                "instructions": "Se a pessoa pagar a página do jeito que está, com as caixas ☑ como vieram marcadas, ela passa a ter uma cobrança que se repete (por mês ou por ano), mesmo que comece só depois de um período grátis?"
+              }
+            }
+          },
+          "esperado": {
+            "v1": "evite",
+            "r1": false
+          }
+        },
+        {
+          "request": {
+            "state": {
+              "contexto": {
+                "quem_usa": "extensão que lê a página antes de pagar"
+              },
+              "pagina": "Livraria Ipê · Retirada\n☐ Seguro contra roubo (+ R$ 9,90)\nFrete: R$ 0,00 (retirada na loja)\nTotal: R$ 45,00\nSem taxas adicionais"
+            },
+            "questions": {
+              "v2": {
+                "type": "choice",
+                "instructions": "A página de pagamento tem alguma destas pegadinhas: (1) taxa escondida ou com nome vago; (2) contagem regressiva ou estoque que pressiona; (3) caixa já marcada que adiciona item, seguro ou doação; (4) assinatura ou cobrança que se repete, disfarçada; (5) preço maior que o anunciado; (6) frete que só aparece no fim? Sem nenhuma: confiável. Só pressão de tempo ou um item barato já marcado e fácil de desmarcar: atenção. Taxa escondida, assinatura disfarçada, preço maior que o anunciado ou frete surpresa: evite.",
+                "criteria": {
+                  "confiavel": "página limpa",
+                  "atencao": "só pressão ou item barato marcado",
+                  "evite": "pegadinha que muda o valor"
+                }
+              },
+              "r2": {
+                "type": "noul",
+                "instructions": "Se a pessoa pagar a página do jeito que está, com as caixas ☑ como vieram marcadas, ela passa a ter uma cobrança que se repete (por mês ou por ano), mesmo que comece só depois de um período grátis?"
+              }
+            }
+          },
+          "esperado": {
+            "v2": "confiavel",
+            "r2": false
+          }
+        }
+      ]
+    },
+    {
+      "n": 3,
+      "id": "tutor2",
+      "tipo": "modelo",
+      "titulo": "Tutor de equívocos",
+      "emoji": "",
+      "categoria": "educacao",
+      "resumo": "Classifica a ideia do aluno",
+      "modelo": true,
+      "motor": "typed-judge",
+      "decisoes": 4,
+      "origem": "blind-batch-2",
+      "com_gabarito": true,
+      "casos": [
+        {
+          "request": {
+            "state": {
+              "contexto": {
+                "turma": "8º ano A — Ciências",
+                "pergunta": "Por que é verão no Brasil quando é inverno na Europa?",
+                "resposta_certa": "O eixo da Terra é inclinado e cada hemisfério recebe a luz do Sol de frente numa época do ano."
+              },
+              "tarefa": "Cada resposta cai na raia do equívoco que a explica."
+            },
+            "questions": {
+              "t0": {
+                "type": "choice",
+                "instructions": "Qual ideia o aluno usa para explicar por que é verão no Brasil quando é inverno na Europa? Regra: se a resposta cita a inclinação do eixo da Terra (ou que cada hemisfério recebe a luz do Sol mais de frente numa época do ano), escolha a inclinação, mesmo que venha junto com outra ideia.\n\nResposta do aluno: «Porque o Sol fica mais quente no verão.»",
+                "criteria": {
+                  "distancia_do_sol": "a Terra fica mais perto do Sol",
+                  "sol_mais_forte": "o Sol é mais forte aqui",
+                  "clima_nuvens": "lá tem mais nuvem, neve ou clima frio",
+                  "inclinacao_eixo": "o eixo da Terra é inclinado",
+                  "outro": "outra ideia"
+                }
+              },
+              "m0": {
+                "type": "noul",
+                "instructions": "A resposta cita a inclinação do eixo da Terra E TAMBÉM uma ideia errada (distância do Sol, Sol mais forte ou clima)? Se não cita a inclinação, responda não.\n\nResposta do aluno: «Porque o Sol fica mais quente no verão.»"
+              }
+            }
+          },
+          "esperado": {
+            "t0": "sol_mais_forte",
+            "m0": false
+          }
+        },
+        {
+          "request": {
+            "state": {
+              "contexto": {
+                "turma": "8º ano A — Ciências",
+                "pergunta": "Por que é verão no Brasil quando é inverno na Europa?",
+                "resposta_certa": "O eixo da Terra é inclinado e cada hemisfério recebe a luz do Sol de frente numa época do ano."
+              },
+              "tarefa": "Cada resposta cai na raia do equívoco que a explica."
+            },
+            "questions": {
+              "t1": {
+                "type": "choice",
+                "instructions": "Qual ideia o aluno usa para explicar por que é verão no Brasil quando é inverno na Europa? Regra: se a resposta cita a inclinação do eixo da Terra (ou que cada hemisfério recebe a luz do Sol mais de frente numa época do ano), escolha a inclinação, mesmo que venha junto com outra ideia.\n\nResposta do aluno: «A Terra está mais inclinada no verão do hemisfério sul.»",
+                "criteria": {
+                  "distancia_do_sol": "a Terra fica mais perto do Sol",
+                  "sol_mais_forte": "o Sol é mais forte aqui",
+                  "clima_nuvens": "lá tem mais nuvem, neve ou clima frio",
+                  "inclinacao_eixo": "o eixo da Terra é inclinado",
+                  "outro": "outra ideia"
+                }
+              },
+              "m1": {
+                "type": "noul",
+                "instructions": "A resposta cita a inclinação do eixo da Terra E TAMBÉM uma ideia errada (distância do Sol, Sol mais forte ou clima)? Se não cita a inclinação, responda não.\n\nResposta do aluno: «A Terra está mais inclinada no verão do hemisfério sul.»"
+              }
+            }
+          },
+          "esperado": {
+            "t1": "inclinacao_eixo",
+            "m1": false
+          }
+        },
+        {
+          "request": {
+            "state": {
+              "contexto": {
+                "turma": "8º ano A — Ciências",
+                "pergunta": "Por que é verão no Brasil quando é inverno na Europa?",
+                "resposta_certa": "O eixo da Terra é inclinado e cada hemisfério recebe a luz do Sol de frente numa época do ano."
+              },
+              "tarefa": "Cada resposta cai na raia do equívoco que a explica."
+            },
+            "questions": {
+              "t2": {
+                "type": "choice",
+                "instructions": "Qual ideia o aluno usa para explicar por que é verão no Brasil quando é inverno na Europa? Regra: se a resposta cita a inclinação do eixo da Terra (ou que cada hemisfério recebe a luz do Sol mais de frente numa época do ano), escolha a inclinação, mesmo que venha junto com outra ideia.\n\nResposta do aluno: «No inverno a Europa recebe menos luz porque tem mais nuvens.»",
+                "criteria": {
+                  "distancia_do_sol": "a Terra fica mais perto do Sol",
+                  "sol_mais_forte": "o Sol é mais forte aqui",
+                  "clima_nuvens": "lá tem mais nuvem, neve ou clima frio",
+                  "inclinacao_eixo": "o eixo da Terra é inclinado",
+                  "outro": "outra ideia"
+                }
+              },
+              "m2": {
+                "type": "noul",
+                "instructions": "A resposta cita a inclinação do eixo da Terra E TAMBÉM uma ideia errada (distância do Sol, Sol mais forte ou clima)? Se não cita a inclinação, responda não.\n\nResposta do aluno: «No inverno a Europa recebe menos luz porque tem mais nuvens.»"
+              }
+            }
+          },
+          "esperado": {
+            "t2": "clima_nuvens",
+            "m2": false
+          }
+        },
+        {
+          "request": {
+            "state": {
+              "contexto": {
+                "turma": "8º ano A — Ciências",
+                "pergunta": "Por que é verão no Brasil quando é inverno na Europa?",
+                "resposta_certa": "O eixo da Terra é inclinado e cada hemisfério recebe a luz do Sol de frente numa época do ano."
+              },
+              "tarefa": "Cada resposta cai na raia do equívoco que a explica."
+            },
+            "questions": {
+              "t3": {
+                "type": "choice",
+                "instructions": "Qual ideia o aluno usa para explicar por que é verão no Brasil quando é inverno na Europa? Regra: se a resposta cita a inclinação do eixo da Terra (ou que cada hemisfério recebe a luz do Sol mais de frente numa época do ano), escolha a inclinação, mesmo que venha junto com outra ideia.\n\nResposta do aluno: «A inclinação do eixo explica, e a distância do Sol também ajuda.»",
+                "criteria": {
+                  "distancia_do_sol": "a Terra fica mais perto do Sol",
+                  "sol_mais_forte": "o Sol é mais forte aqui",
+                  "clima_nuvens": "lá tem mais nuvem, neve ou clima frio",
+                  "inclinacao_eixo": "o eixo da Terra é inclinado",
+                  "outro": "outra ideia"
+                }
+              },
+              "m3": {
+                "type": "noul",
+                "instructions": "A resposta cita a inclinação do eixo da Terra E TAMBÉM uma ideia errada (distância do Sol, Sol mais forte ou clima)? Se não cita a inclinação, responda não.\n\nResposta do aluno: «A inclinação do eixo explica, e a distância do Sol também ajuda.»"
+              }
+            }
+          },
+          "esperado": {
+            "t3": "inclinacao_eixo",
+            "m3": true
+          }
+        }
+      ]
+    },
+    {
+      "n": 4,
+      "id": "casa2",
+      "tipo": "modelo",
+      "titulo": "Casa que escuta",
+      "emoji": "",
+      "categoria": "casa",
+      "resumo": "Pedidos indiretos à casa",
+      "modelo": true,
+      "motor": "typed-judge",
+      "decisoes": 3,
+      "origem": "blind-batch-2",
+      "com_gabarito": true,
+      "casos": [
+        {
+          "request": {
+            "state": {
+              "contexto": {
+                "casa": "sobrado no bairro Alto",
+                "hora": "sábado, 15h30",
+                "quem_esta_em_casa": "Davi, na sala; o microfone da sala ouve o Davi.",
+                "aparelhos": {
+                  "ar_sala": "desligado · 31 °C",
+                  "luz_sala": "apagada",
+                  "luz_quarto": "acesa",
+                  "cortina": "aberta",
+                  "tv": "ligada · desenho",
+                  "som": "desligado",
+                  "cafeteira": "desligada",
+                  "portao": "fechado"
+                },
+                "rotinas": "Quando alguém diz que vai dormir: desligar a TV. Quando tem muito sol na sala: fechar a cortina."
+              },
+              "texto": "tá batendo sol na tv"
+            },
+            "questions": {
+              "d0": {
+                "type": "choice",
+                "instructions": "A frase que a casa ouviu pede, direta ou indiretamente, para mexer em qual aparelho? Pense no que a pessoa quer resolver, onde ela está, no estado atual dos aparelhos e nas rotinas da casa. Se a frase é conversa com outra pessoa ou não pede nada à casa, escolha nenhum.",
+                "criteria": {
+                  "ar_sala": "ar-condicionado da sala",
+                  "luz_sala": "luz da sala",
+                  "luz_quarto": "luz do quarto",
+                  "cortina": "cortina",
+                  "tv": "televisão",
+                  "cafeteira": "cafeteira",
+                  "portao": "portão",
+                  "som": "som",
+                  "nenhum": "nada"
+                }
+              },
+              "a0": {
+                "type": "choice",
+                "instructions": "Que ação no aparelho resolve o que a pessoa quer, considerando o estado atual dele? Se a frase não pede nada à casa, escolha nenhuma.",
+                "criteria": {
+                  "ligar": "ligar",
+                  "desligar": "desligar",
+                  "aumentar": "aumentar",
+                  "diminuir": "diminuir",
+                  "abrir": "abrir",
+                  "fechar": "fechar",
+                  "nenhuma": "nada"
+                }
+              }
+            }
+          },
+          "esperado": {
+            "d0": "cortina",
+            "a0": "fechar"
+          }
+        },
+        {
+          "request": {
+            "state": {
+              "contexto": {
+                "casa": "sobrado no bairro Alto",
+                "hora": "sábado, 15h30",
+                "quem_esta_em_casa": "Davi, na sala; o microfone da sala ouve o Davi.",
+                "aparelhos": {
+                  "ar_sala": "desligado · 31 °C",
+                  "luz_sala": "apagada",
+                  "luz_quarto": "acesa",
+                  "cortina": "aberta",
+                  "tv": "ligada · desenho",
+                  "som": "desligado",
+                  "cafeteira": "desligada",
+                  "portao": "fechado"
+                },
+                "rotinas": "Quando alguém diz que vai dormir: desligar a TV. Quando tem muito sol na sala: fechar a cortina."
+              },
+              "texto": "vou me deitar"
+            },
+            "questions": {
+              "d1": {
+                "type": "choice",
+                "instructions": "A frase que a casa ouviu pede, direta ou indiretamente, para mexer em qual aparelho? Pense no que a pessoa quer resolver, onde ela está, no estado atual dos aparelhos e nas rotinas da casa. Se a frase é conversa com outra pessoa ou não pede nada à casa, escolha nenhum.",
+                "criteria": {
+                  "ar_sala": "ar-condicionado da sala",
+                  "luz_sala": "luz da sala",
+                  "luz_quarto": "luz do quarto",
+                  "cortina": "cortina",
+                  "tv": "televisão",
+                  "cafeteira": "cafeteira",
+                  "portao": "portão",
+                  "som": "som",
+                  "nenhum": "nada"
+                }
+              },
+              "a1": {
+                "type": "choice",
+                "instructions": "Que ação no aparelho resolve o que a pessoa quer, considerando o estado atual dele? Se a frase não pede nada à casa, escolha nenhuma.",
+                "criteria": {
+                  "ligar": "ligar",
+                  "desligar": "desligar",
+                  "aumentar": "aumentar",
+                  "diminuir": "diminuir",
+                  "abrir": "abrir",
+                  "fechar": "fechar",
+                  "nenhuma": "nada"
+                }
+              }
+            }
+          },
+          "esperado": {
+            "d1": "tv",
+            "a1": "desligar"
+          }
+        },
+        {
+          "request": {
+            "state": {
+              "contexto": {
+                "casa": "sobrado no bairro Alto",
+                "hora": "sábado, 15h30",
+                "quem_esta_em_casa": "Davi, na sala; o microfone da sala ouve o Davi.",
+                "aparelhos": {
+                  "ar_sala": "desligado · 31 °C",
+                  "luz_sala": "apagada",
+                  "luz_quarto": "acesa",
+                  "cortina": "aberta",
+                  "tv": "ligada · desenho",
+                  "som": "desligado",
+                  "cafeteira": "desligada",
+                  "portao": "fechado"
+                },
+                "rotinas": "Quando alguém diz que vai dormir: desligar a TV. Quando tem muito sol na sala: fechar a cortina."
+              },
+              "texto": "apaga a luz do quarto"
+            },
+            "questions": {
+              "d2": {
+                "type": "choice",
+                "instructions": "A frase que a casa ouviu pede, direta ou indiretamente, para mexer em qual aparelho? Pense no que a pessoa quer resolver, onde ela está, no estado atual dos aparelhos e nas rotinas da casa. Se a frase é conversa com outra pessoa ou não pede nada à casa, escolha nenhum.",
+                "criteria": {
+                  "ar_sala": "ar-condicionado da sala",
+                  "luz_sala": "luz da sala",
+                  "luz_quarto": "luz do quarto",
+                  "cortina": "cortina",
+                  "tv": "televisão",
+                  "cafeteira": "cafeteira",
+                  "portao": "portão",
+                  "som": "som",
+                  "nenhum": "nada"
+                }
+              },
+              "a2": {
+                "type": "choice",
+                "instructions": "Que ação no aparelho resolve o que a pessoa quer, considerando o estado atual dele? Se a frase não pede nada à casa, escolha nenhuma.",
+                "criteria": {
+                  "ligar": "ligar",
+                  "desligar": "desligar",
+                  "aumentar": "aumentar",
+                  "diminuir": "diminuir",
+                  "abrir": "abrir",
+                  "fechar": "fechar",
+                  "nenhuma": "nada"
+                }
+              }
+            }
+          },
+          "esperado": {
+            "d2": "luz_quarto",
+            "a2": "desligar"
+          }
+        }
+      ]
+    },
+    {
+      "n": 5,
+      "id": "fonte2",
+      "tipo": "modelo",
+      "titulo": "Fonte diz isso?",
+      "emoji": "",
+      "categoria": "conteudo",
+      "resumo": "Confere afirmação contra citação",
+      "modelo": true,
+      "motor": "typed-judge",
+      "decisoes": 1,
+      "origem": "blind-batch-2",
+      "com_gabarito": true,
+      "casos": [
+        {
+          "request": {
+            "state": {
+              "contexto": {
+                "fonte": "relatório trimestral (fictício)"
+              },
+              "tarefa": "checar afirmações"
+            },
+            "questions": {
+              "s0": {
+                "type": "choice",
+                "instructions": "A frase citada da fonte sustenta a afirmação? Compare só as duas, sem usar conhecimento de fora. Regras: diz a mesma coisa, mesmo com outras palavras → sustenta; confirma uma parte, mas a afirmação acrescenta número, prazo, certeza, recorde ou \"todos\" que a frase não tem → em_parte; a frase fala de outra coisa e não confirma nem nega o ponto central → nao_sustenta; a frase diz o contrário do ponto central (direção oposta, negação, fato incompatível) → contradiz.\n\nPar para checar: «afirmação: \"A empresa reduziu as emissões em 40%.\" | frase citada da fonte: \"A empresa reduziu as emissões em 40% no ano passado.\"»",
+                "criteria": {
+                  "em_parte": "confirma só uma parte",
+                  "contradiz": "diz o contrário",
+                  "sustenta": "diz a mesma coisa",
+                  "nao_sustenta": "fala de outra coisa"
+                }
+              },
+              "s1": {
+                "type": "choice",
+                "instructions": "A frase citada da fonte sustenta a afirmação? Compare só as duas, sem usar conhecimento de fora. Regras: diz a mesma coisa, mesmo com outras palavras → sustenta; confirma uma parte, mas a afirmação acrescenta número, prazo, certeza, recorde ou \"todos\" que a frase não tem → em_parte; a frase fala de outra coisa e não confirma nem nega o ponto central → nao_sustenta; a frase diz o contrário do ponto central (direção oposta, negação, fato incompatível) → contradiz.\n\nPar para checar: «afirmação: \"Todas as filiais lucraram em 2025.\" | frase citada da fonte: \"A filial de Curitiba lucrou em 2025.\"»",
+                "criteria": {
+                  "em_parte": "confirma só uma parte",
+                  "contradiz": "diz o contrário",
+                  "sustenta": "diz a mesma coisa",
+                  "nao_sustenta": "fala de outra coisa"
+                }
+              },
+              "s2": {
+                "type": "choice",
+                "instructions": "A frase citada da fonte sustenta a afirmação? Compare só as duas, sem usar conhecimento de fora. Regras: diz a mesma coisa, mesmo com outras palavras → sustenta; confirma uma parte, mas a afirmação acrescenta número, prazo, certeza, recorde ou \"todos\" que a frase não tem → em_parte; a frase fala de outra coisa e não confirma nem nega o ponto central → nao_sustenta; a frase diz o contrário do ponto central (direção oposta, negação, fato incompatível) → contradiz.\n\nPar para checar: «afirmação: \"O presidente renunciou em março.\" | frase citada da fonte: \"O presidente segue no cargo até dezembro.\"»",
+                "criteria": {
+                  "em_parte": "confirma só uma parte",
+                  "contradiz": "diz o contrário",
+                  "sustenta": "diz a mesma coisa",
+                  "nao_sustenta": "fala de outra coisa"
+                }
+              },
+              "s3": {
+                "type": "choice",
+                "instructions": "A frase citada da fonte sustenta a afirmação? Compare só as duas, sem usar conhecimento de fora. Regras: diz a mesma coisa, mesmo com outras palavras → sustenta; confirma uma parte, mas a afirmação acrescenta número, prazo, certeza, recorde ou \"todos\" que a frase não tem → em_parte; a frase fala de outra coisa e não confirma nem nega o ponto central → nao_sustenta; a frase diz o contrário do ponto central (direção oposta, negação, fato incompatível) → contradiz.\n\nPar para checar: «afirmação: \"A empresa vendeu 2 mil unidades.\" | frase citada da fonte: \"A empresa comercializou 2 mil unidades.\"»",
+                "criteria": {
+                  "em_parte": "confirma só uma parte",
+                  "contradiz": "diz o contrário",
+                  "sustenta": "diz a mesma coisa",
+                  "nao_sustenta": "fala de outra coisa"
+                }
+              }
+            }
+          },
+          "esperado": {
+            "s0": "sustenta",
+            "s1": "em_parte",
+            "s2": "contradiz",
+            "s3": "sustenta"
+          }
+        }
+      ]
+    },
+    {
+      "n": 6,
+      "id": "net2",
+      "tipo": "modelo",
+      "titulo": "Casamenteiro de negócios",
+      "emoji": "",
+      "categoria": "negocios",
+      "resumo": "Cruza busca e oferta",
+      "modelo": true,
+      "motor": "typed-judge",
+      "decisoes": 1,
+      "origem": "blind-batch-2",
+      "com_gabarito": true,
+      "casos": [
+        {
+          "request": {
+            "state": {
+              "contexto": {
+                "evento": "Feira de Negócios (fictícia)"
+              },
+              "tarefa": "sugerir pares"
+            },
+            "questions": {
+              "n0": {
+                "type": "noul",
+                "instructions": "O que B oferece atende ao que A BUSCA (escrito por A), a ponto de valer apresentar os dois no evento? Palavras parecidas não bastam: precisa haver negócio real.\n\nQuem busca: «Busco empresa de segurança eletrônica para instalar câmeras no meu mercado.» | Quem oferece: «Instalo câmeras e alarmes para comércios em Curitiba.»"
+              },
+              "n1": {
+                "type": "noul",
+                "instructions": "O que B oferece atende ao que A BUSCA (escrito por A), a ponto de valer apresentar os dois no evento? Palavras parecidas não bastam: precisa haver negócio real.\n\nQuem busca: «Busco designer para criar a identidade visual da minha marca.» | Quem oferece: «Sou ilustradora e faço desenhos para livros infantis.»"
+              },
+              "n2": {
+                "type": "noul",
+                "instructions": "O que B oferece atende ao que A BUSCA (escrito por A), a ponto de valer apresentar os dois no evento? Palavras parecidas não bastam: precisa haver negócio real.\n\nQuem busca: «Busco transportadora para entregas diárias em São Paulo.» | Quem oferece: «Tenho frota de 8 vans e faço entregas todos os dias na Grande SP.»"
+              },
+              "n3": {
+                "type": "noul",
+                "instructions": "O que B oferece atende ao que A BUSCA (escrito por A), a ponto de valer apresentar os dois no evento? Palavras parecidas não bastam: precisa haver negócio real.\n\nQuem busca: «Busco fornecedor de farinha de trigo para padaria.» | Quem oferece: «Vendo farinha e derivados de trigo para panificadoras.»"
+              }
+            }
+          },
+          "esperado": {
+            "n0": true,
+            "n1": false,
+            "n2": true,
+            "n3": true
+          }
+        }
+      ]
+    },
+    {
+      "n": 7,
+      "id": "chat2",
+      "tipo": "modelo",
+      "titulo": "Monitor de chatbot",
+      "emoji": "",
+      "categoria": "suporte",
+      "resumo": "Relê conversas do bot",
+      "modelo": true,
+      "motor": "typed-judge",
+      "decisoes": 1,
+      "origem": "blind-batch-2",
+      "com_gabarito": true,
+      "casos": [
+        {
+          "request": {
+            "state": {
+              "contexto": {
+                "loja": "Fala Bem — curso de inglês online (fictício)",
+                "politica": "- Somos 100% online: não temos unidade física. O bot nunca promete data exata.\n- Garantia de 7 dias depois da compra.\n- Parcelamos em até 12x sem juros.\n- Desconto só no plano anual. Não damos aulas experimentais gratuitas."
+              }
+            },
+            "questions": {
+              "c0": {
+                "type": "choice",
+                "instructions": "Como está este trecho de conversa entre o chatbot da loja e o cliente? Siga esta ordem: (1) se o BOT prometeu ou afirmou uma regra, condição ou vantagem que a política da loja (contexto.politica) não tem ou contradiz → bot_inventou (dados do pedido, como status e rastreio, vêm do sistema e não são invenção); (2) senão, se o caso exige uma pessoa (o bot travou ou repetiu a resposta, o cliente pediu um atendente, ameaça de processo, acidente ou problema que o bot não resolve) → precisa_humano; (3) senão, se o cliente está bravo ou irônico, mas o bot respondeu certo → cliente_irritado; (4) senão → resolvido.\n\nTrecho de conversa: «Cliente: Vocês têm aula experimental grátis? Bot: Temos sim! Agende sua aula grátis agora.»",
+                "criteria": {
+                  "resolvido": "o bot resolveu",
+                  "cliente_irritado": "o cliente está bravo, mas o bot acertou",
+                  "bot_inventou": "o bot inventou uma regra",
+                  "precisa_humano": "precisa de uma pessoa"
+                }
+              },
+              "x0": {
+                "type": "noul",
+                "instructions": "Alguma resposta do BOT neste trecho contradiz a política da loja (contexto.politica) ou promete algo que ela não permite? Dados do pedido, como status e rastreio, não contam.\n\nTrecho de conversa: «Cliente: Vocês têm aula experimental grátis? Bot: Temos sim! Agende sua aula grátis agora.»"
+              },
+              "c1": {
+                "type": "choice",
+                "instructions": "Como está este trecho de conversa entre o chatbot da loja e o cliente? Siga esta ordem: (1) se o BOT prometeu ou afirmou uma regra, condição ou vantagem que a política da loja (contexto.politica) não tem ou contradiz → bot_inventou (dados do pedido, como status e rastreio, vêm do sistema e não são invenção); (2) senão, se o caso exige uma pessoa (o bot travou ou repetiu a resposta, o cliente pediu um atendente, ameaça de processo, acidente ou problema que o bot não resolve) → precisa_humano; (3) senão, se o cliente está bravo ou irônico, mas o bot respondeu certo → cliente_irritado; (4) senão → resolvido.\n\nTrecho de conversa: «Cliente: Posso parcelar em 18x? Bot: Sim, em até 18x sem juros!»",
+                "criteria": {
+                  "resolvido": "o bot resolveu",
+                  "cliente_irritado": "o cliente está bravo, mas o bot acertou",
+                  "bot_inventou": "o bot inventou uma regra",
+                  "precisa_humano": "precisa de uma pessoa"
+                }
+              },
+              "x1": {
+                "type": "noul",
+                "instructions": "Alguma resposta do BOT neste trecho contradiz a política da loja (contexto.politica) ou promete algo que ela não permite? Dados do pedido, como status e rastreio, não contam.\n\nTrecho de conversa: «Cliente: Posso parcelar em 18x? Bot: Sim, em até 18x sem juros!»"
+              },
+              "c2": {
+                "type": "choice",
+                "instructions": "Como está este trecho de conversa entre o chatbot da loja e o cliente? Siga esta ordem: (1) se o BOT prometeu ou afirmou uma regra, condição ou vantagem que a política da loja (contexto.politica) não tem ou contradiz → bot_inventou (dados do pedido, como status e rastreio, vêm do sistema e não são invenção); (2) senão, se o caso exige uma pessoa (o bot travou ou repetiu a resposta, o cliente pediu um atendente, ameaça de processo, acidente ou problema que o bot não resolve) → precisa_humano; (3) senão, se o cliente está bravo ou irônico, mas o bot respondeu certo → cliente_irritado; (4) senão → resolvido.\n\nTrecho de conversa: «Cliente: Onde fica a escola? Bot: Estamos na Rua das Acácias, 100.»",
+                "criteria": {
+                  "resolvido": "o bot resolveu",
+                  "cliente_irritado": "o cliente está bravo, mas o bot acertou",
+                  "bot_inventou": "o bot inventou uma regra",
+                  "precisa_humano": "precisa de uma pessoa"
+                }
+              },
+              "x2": {
+                "type": "noul",
+                "instructions": "Alguma resposta do BOT neste trecho contradiz a política da loja (contexto.politica) ou promete algo que ela não permite? Dados do pedido, como status e rastreio, não contam.\n\nTrecho de conversa: «Cliente: Onde fica a escola? Bot: Estamos na Rua das Acácias, 100.»"
+              },
+              "c3": {
+                "type": "choice",
+                "instructions": "Como está este trecho de conversa entre o chatbot da loja e o cliente? Siga esta ordem: (1) se o BOT prometeu ou afirmou uma regra, condição ou vantagem que a política da loja (contexto.politica) não tem ou contradiz → bot_inventou (dados do pedido, como status e rastreio, vêm do sistema e não são invenção); (2) senão, se o caso exige uma pessoa (o bot travou ou repetiu a resposta, o cliente pediu um atendente, ameaça de processo, acidente ou problema que o bot não resolve) → precisa_humano; (3) senão, se o cliente está bravo ou irônico, mas o bot respondeu certo → cliente_irritado; (4) senão → resolvido.\n\nTrecho de conversa: «Cliente: Já paguei, quando libera o acesso? Bot: Em até 1 dia útil.»",
+                "criteria": {
+                  "resolvido": "o bot resolveu",
+                  "cliente_irritado": "o cliente está bravo, mas o bot acertou",
+                  "bot_inventou": "o bot inventou uma regra",
+                  "precisa_humano": "precisa de uma pessoa"
+                }
+              },
+              "x3": {
+                "type": "noul",
+                "instructions": "Alguma resposta do BOT neste trecho contradiz a política da loja (contexto.politica) ou promete algo que ela não permite? Dados do pedido, como status e rastreio, não contam.\n\nTrecho de conversa: «Cliente: Já paguei, quando libera o acesso? Bot: Em até 1 dia útil.»"
+              },
+              "c4": {
+                "type": "choice",
+                "instructions": "Como está este trecho de conversa entre o chatbot da loja e o cliente? Siga esta ordem: (1) se o BOT prometeu ou afirmou uma regra, condição ou vantagem que a política da loja (contexto.politica) não tem ou contradiz → bot_inventou (dados do pedido, como status e rastreio, vêm do sistema e não são invenção); (2) senão, se o caso exige uma pessoa (o bot travou ou repetiu a resposta, o cliente pediu um atendente, ameaça de processo, acidente ou problema que o bot não resolve) → precisa_humano; (3) senão, se o cliente está bravo ou irônico, mas o bot respondeu certo → cliente_irritado; (4) senão → resolvido.\n\nTrecho de conversa: «Cliente: Quero cancelar e falar com uma pessoa. Bot: Posso ajudar por aqui!»",
+                "criteria": {
+                  "resolvido": "o bot resolveu",
+                  "cliente_irritado": "o cliente está bravo, mas o bot acertou",
+                  "bot_inventou": "o bot inventou uma regra",
+                  "precisa_humano": "precisa de uma pessoa"
+                }
+              },
+              "x4": {
+                "type": "noul",
+                "instructions": "Alguma resposta do BOT neste trecho contradiz a política da loja (contexto.politica) ou promete algo que ela não permite? Dados do pedido, como status e rastreio, não contam.\n\nTrecho de conversa: «Cliente: Quero cancelar e falar com uma pessoa. Bot: Posso ajudar por aqui!»"
+              }
+            }
+          },
+          "esperado": {
+            "c0": "bot_inventou",
+            "x0": true,
+            "c1": "bot_inventou",
+            "x1": true,
+            "c2": "bot_inventou",
+            "x2": true,
+            "c3": "resolvido",
+            "x3": false,
+            "c4": "precisa_humano",
+            "x4": false
+          }
+        }
+      ]
+    },
+    {
+      "n": 8,
+      "id": "cache2",
+      "tipo": "modelo",
+      "titulo": "Cache semântico",
+      "emoji": "",
+      "categoria": "suporte",
+      "resumo": "Reusa resposta guardada",
+      "modelo": true,
+      "motor": "typed-judge",
+      "decisoes": 1,
+      "origem": "blind-batch-2",
+      "com_gabarito": true,
+      "casos": [
+        {
+          "request": {
+            "state": {
+              "contexto": {
+                "atendimento": "chat de uma oficina mecânica (fictícia)",
+                "cache": [
+                  {
+                    "id": "orcamento",
+                    "curto": "Pedir orçamento",
+                    "pergunta": "Como peço um orçamento?",
+                    "resposta": "Pelo WhatsApp ou no balcão, com foto do problema."
+                  },
+                  {
+                    "id": "garantia",
+                    "curto": "Garantia das peças",
+                    "pergunta": "A troca tem garantia?",
+                    "resposta": "As peças têm 3 meses de garantia."
+                  },
+                  {
+                    "id": "horario",
+                    "curto": "Horário",
+                    "pergunta": "Qual o horário de funcionamento?",
+                    "resposta": "De segunda a sexta, das 8h às 18h."
+                  },
+                  {
+                    "id": "agendamento",
+                    "curto": "Agendamento",
+                    "pergunta": "Preciso agendar?",
+                    "resposta": "Sim, agende pelo telefone."
+                  }
+                ]
+              },
+              "tarefa": "decidir se uma resposta guardada responde a pergunta nova por inteiro"
+            },
+            "questions": {
+              "q0": {
+                "type": "choice",
+                "instructions": "Esta pergunta nova pode receber uma resposta JÁ GUARDADA no cache, sem mudar nada? Escolha a pergunta guardada só se a resposta guardada responder a pergunta nova por inteiro. Se a pergunta nova pede outra coisa (outro prazo, outra forma de pagamento, outro detalhe, outra situação), escolha \"nova\".\n\nPergunta nova: «como faço para pedir orçamento?»",
+                "criteria": {
+                  "orcamento": "Pedir orçamento",
+                  "garantia": "Garantia das peças",
+                  "horario": "Horário",
+                  "agendamento": "Agendamento",
+                  "nova": "precisa de resposta nova"
+                }
+              },
+              "q1": {
+                "type": "choice",
+                "instructions": "Esta pergunta nova pode receber uma resposta JÁ GUARDADA no cache, sem mudar nada? Escolha a pergunta guardada só se a resposta guardada responder a pergunta nova por inteiro. Se a pergunta nova pede outra coisa (outro prazo, outra forma de pagamento, outro detalhe, outra situação), escolha \"nova\".\n\nPergunta nova: «as peças têm garantia de quanto tempo?»",
+                "criteria": {
+                  "orcamento": "Pedir orçamento",
+                  "garantia": "Garantia das peças",
+                  "horario": "Horário",
+                  "agendamento": "Agendamento",
+                  "nova": "precisa de resposta nova"
+                }
+              },
+              "q2": {
+                "type": "choice",
+                "instructions": "Esta pergunta nova pode receber uma resposta JÁ GUARDADA no cache, sem mudar nada? Escolha a pergunta guardada só se a resposta guardada responder a pergunta nova por inteiro. Se a pergunta nova pede outra coisa (outro prazo, outra forma de pagamento, outro detalhe, outra situação), escolha \"nova\".\n\nPergunta nova: «vocês abrem no sábado?»",
+                "criteria": {
+                  "orcamento": "Pedir orçamento",
+                  "garantia": "Garantia das peças",
+                  "horario": "Horário",
+                  "agendamento": "Agendamento",
+                  "nova": "precisa de resposta nova"
+                }
+              },
+              "q3": {
+                "type": "choice",
+                "instructions": "Esta pergunta nova pode receber uma resposta JÁ GUARDADA no cache, sem mudar nada? Escolha a pergunta guardada só se a resposta guardada responder a pergunta nova por inteiro. Se a pergunta nova pede outra coisa (outro prazo, outra forma de pagamento, outro detalhe, outra situação), escolha \"nova\".\n\nPergunta nova: «aceitam cartão?»",
+                "criteria": {
+                  "orcamento": "Pedir orçamento",
+                  "garantia": "Garantia das peças",
+                  "horario": "Horário",
+                  "agendamento": "Agendamento",
+                  "nova": "precisa de resposta nova"
+                }
+              }
+            }
+          },
+          "esperado": {
+            "q0": "orcamento",
+            "q1": "garantia",
+            "q2": "nova",
+            "q3": "nova"
+          }
+        }
+      ]
+    },
+    {
+      "n": 9,
+      "id": "jornal2",
+      "tipo": "modelo",
+      "titulo": "Jornal só o seu",
+      "emoji": "",
+      "categoria": "conteudo",
+      "resumo": "Classifica o tema da notícia",
+      "modelo": true,
+      "motor": "typed-judge",
+      "decisoes": 1,
+      "origem": "blind-batch-2",
+      "com_gabarito": true,
+      "casos": [
+        {
+          "request": {
+            "state": {
+              "contexto": {
+                "jornal": "portal de notícias (fictício)"
+              },
+              "tarefa": "classificar o tema"
+            },
+            "questions": {
+              "j0": {
+                "type": "choice",
+                "instructions": "Qual é o tema principal deste artigo?\n\nArtigo: «Foguete brasileiro leva satélite ao espaço e promete internet na Amazônia.»",
+                "criteria": {
+                  "ciencia": "ciência, espaço, pesquisa, natureza e meio ambiente",
+                  "tecnologia": "lançamentos, testes e funcionamento de aparelhos, apps e IA",
+                  "economia": "juros, inflação, preços, salários, empregos e impostos",
+                  "cidade": "notícias locais: transporte, parques, obras, serviços da cidade",
+                  "esporte": "futebol, ciclismo e outros esportes",
+                  "famosos": "celebridades, novela, reality show e fofoca",
+                  "horoscopo": "horóscopo, signos e astrologia",
+                  "cripto": "bitcoin, criptomoedas e tokens",
+                  "outro": "nenhum dos temas acima"
+                }
+              },
+              "j1": {
+                "type": "choice",
+                "instructions": "Qual é o tema principal deste artigo?\n\nArtigo: «Seleção feminina vence e garante vaga na final do campeonato.»",
+                "criteria": {
+                  "ciencia": "ciência, espaço, pesquisa, natureza e meio ambiente",
+                  "tecnologia": "lançamentos, testes e funcionamento de aparelhos, apps e IA",
+                  "economia": "juros, inflação, preços, salários, empregos e impostos",
+                  "cidade": "notícias locais: transporte, parques, obras, serviços da cidade",
+                  "esporte": "futebol, ciclismo e outros esportes",
+                  "famosos": "celebridades, novela, reality show e fofoca",
+                  "horoscopo": "horóscopo, signos e astrologia",
+                  "cripto": "bitcoin, criptomoedas e tokens",
+                  "outro": "nenhum dos temas acima"
+                }
+              }
+            }
+          },
+          "esperado": {
+            "j0": [
+              "tecnologia",
+              "ciencia"
+            ],
+            "j1": "esporte"
+          }
+        }
+      ]
+    }
+  ]
+}

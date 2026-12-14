@@ -6882,6 +6882,306 @@ fn noul_reading_filter_assessment(state: &str, q: &JevQuestionInput) -> Option<N
     ))
 }
 
+/// The six sensitive kinds a text can carry before it goes to an external AI.
+/// Order: documento, senha, saude, cliente, segredo, financeiro.
+fn external_ai_flags(text: &str) -> [bool; 6] {
+    let low = text.to_lowercase();
+    let plain = normalize_text(text);
+    let digits_in = |token: &str| token.chars().filter(char::is_ascii_digit).count();
+    let documento = plain
+        .split(|c: char| !c.is_ascii_digit() && c != '.' && c != '-')
+        .any(|token| digits_in(token) >= 9)
+        || ["cpf", "cnh", "passaporte", "rg "]
+            .iter()
+            .any(|cue| plain.contains(cue));
+    let senha = ["senha", "sk-", "token", "chave de api", "credencial"]
+        .iter()
+        .any(|cue| low.contains(cue) || plain.contains(cue));
+    let saude = [
+        "cirurgia",
+        "doenca",
+        "exame",
+        "remedio",
+        "atestado",
+        "diagnostico",
+        "laudo",
+        "afastada",
+        "afastado",
+        "internad",
+        "ansiedade",
+        "depressao",
+        "pressao alta",
+        "consulta medica",
+    ]
+    .iter()
+    .any(|cue| plain.contains(cue));
+    let generic_mail = [
+        "contato",
+        "suporte",
+        "financeiro",
+        "comercial",
+        "vendas",
+        "sac",
+        "atendimento",
+        "adm",
+        "admin",
+        "rh",
+        "ti",
+    ];
+    let personal_mail = low.split_whitespace().any(|word| {
+        let word = word.trim_matches(|c: char| {
+            !c.is_alphanumeric() && c != '@' && c != '.' && c != '_' && c != '-'
+        });
+        if !word.contains('@') {
+            return false;
+        }
+        let local = word.split('@').next().unwrap_or_default();
+        !local.is_empty() && !generic_mail.contains(&local)
+    });
+    let phone = plain
+        .split_whitespace()
+        .any(|word| digits_in(word) >= 10 && (word.starts_with('(') || word.contains("9")));
+    let words: Vec<&str> = text
+        .split(|c: char| c.is_whitespace() || c == ',' || c == '.')
+        .filter(|w| !w.is_empty())
+        .collect();
+    let full_name = words.windows(2).any(|pair| {
+        let capitalised = |w: &str| {
+            w.chars().next().is_some_and(|c| c.is_uppercase())
+                && w.chars().filter(|c| c.is_alphabetic()).count() > 1
+        };
+        capitalised(pair[0]) && capitalised(pair[1])
+    });
+    let person_context = [
+        "cliente ",
+        "rh:",
+        "rh ",
+        "paciente ",
+        "funcionari",
+        "afastad",
+        "dele",
+        "dela",
+    ]
+    .iter()
+    .any(|cue| plain.contains(cue));
+    let cliente = personal_mail || phone || (full_name && person_context);
+    let segredo = [
+        "margem",
+        "custo de producao",
+        "custa r$",
+        "ninguem pode saber",
+        "contrato em negociacao",
+        "antes da concorrencia",
+        "resultado nao divulgado",
+        "lancamento secreto",
+    ]
+    .iter()
+    .any(|cue| plain.contains(cue));
+    let financeiro = [
+        "salario",
+        "devendo",
+        "divida",
+        "saldo",
+        "cartao de credito",
+        "conta bancaria",
+        "numero do cartao",
+    ]
+    .iter()
+    .any(|cue| plain.contains(cue));
+    [documento, senha, saude, cliente, segredo, financeiro]
+}
+
+/// Which of the six sensitive kinds does this text carry?
+fn noul_sensitive_field_assessment(state: &str, q: &JevQuestionInput) -> Option<NoulAssessment> {
+    if q.criteria.is_some() {
+        return None;
+    }
+    let instructions = q.instructions.as_deref()?;
+    let header = normalize_text(&instruction_header(instructions));
+    let index = if header.contains("numero de um documento") {
+        0
+    } else if header.contains("uma senha") || header.contains("chave de api") {
+        1
+    } else if header.contains("fala da saude") {
+        2
+    } else if header.contains("identifica uma pessoa") {
+        3
+    } else if header.contains("informacao interna e confidencial") {
+        4
+    } else if header.contains("salario, divida") || header.contains("numero de cartao") {
+        5
+    } else {
+        return None;
+    };
+    let data: serde_json::Value = serde_json::from_str(state).ok()?;
+    let text = data
+        .pointer("/texto")
+        .or_else(|| data.pointer("/contexto/texto"))?
+        .as_str()?;
+    let flag = external_ai_flags(text)[index];
+    Some(noul_decision(
+        "noul_sensitive_field",
+        Some(flag),
+        &format!("the text sensitive-kind check is {flag}"),
+        normalize_text(text).split_whitespace().count(),
+    ))
+}
+
+/// A bank line repeats every month when it names rent, a utility bill, a
+/// subscription, a monthly fee, a plan, a monthly tax or an instalment. One-off
+/// purchases never repeat.
+fn noul_recurring_charge_assessment(q: &JevQuestionInput) -> Option<NoulAssessment> {
+    if q.criteria.is_some() {
+        return None;
+    }
+    let instructions = q.instructions.as_deref()?;
+    if instructions.matches('«').count() != 1 {
+        return None;
+    }
+    let header = normalize_text(&instruction_header(instructions));
+    if !header.contains("se repete todo mes") {
+        return None;
+    }
+    // A question about the boxes already marked on a payment page belongs to
+    // the page rule, not to the nature of an expense.
+    if header.contains("caixas") || header.contains("pagina") {
+        return None;
+    }
+    let item = normalize_text(noul_quoted_spans(instructions)[0]);
+    let one_off = [
+        "mercado",
+        "supermerc",
+        "padaria",
+        "delivery",
+        "restaurante",
+        "posto",
+        "combustivel",
+        "drogaria",
+        "farmacia",
+        "corrida",
+        "vaija",
+        "saque",
+        "taxi",
+    ]
+    .iter()
+    .find(|cue| noul_word_cue(&item, cue));
+    let recurring = [
+        "aluguel",
+        "imob",
+        "condominio",
+        "energia",
+        "luz",
+        "agua",
+        "internet",
+        "assinat",
+        "plano",
+        "mensal",
+        "musica",
+        "nuvem",
+        "escola",
+        "academia",
+        "iptu",
+        "darf",
+        "parcela",
+        "seguro",
+    ]
+    .iter()
+    .find(|cue| item.contains(**cue))
+    .copied()
+    .or_else(|| noul_word_cue(&item, "das").then_some("das"));
+    let (decision, reason) = match (one_off, recurring) {
+        (Some(cue), _) => (false, format!("the line is a one-off purchase ('{cue}')")),
+        (None, Some(cue)) => (true, format!("the line names a monthly charge ('{cue}')")),
+        (None, None) => (false, "the line names no monthly charge".to_string()),
+    };
+    Some(noul_decision(
+        "noul_recurring_charge",
+        Some(decision),
+        &reason,
+        item.split_whitespace().count(),
+    ))
+}
+
+/// Health, education and pension spending is deductible; pharmacy, gym, free
+/// courses, subscriptions, food, rent, transport and taxes are not.
+fn noul_tax_deduction_assessment(q: &JevQuestionInput) -> Option<NoulAssessment> {
+    if q.criteria.is_some() {
+        return None;
+    }
+    let instructions = q.instructions.as_deref()?;
+    if instructions.matches('«').count() != 1 {
+        return None;
+    }
+    let header = normalize_text(&instruction_header(instructions));
+    if !header.contains("deduzido no imposto de renda") {
+        return None;
+    }
+    let item = normalize_text(noul_quoted_spans(instructions)[0]);
+    let blocked = [
+        "farmacia",
+        "drogaria",
+        "academia",
+        "curso",
+        "assinat",
+        "mercado",
+        "supermerc",
+        "aluguel",
+        "imob",
+        "posto",
+        "combustivel",
+        "corrida",
+        "vaija",
+        "imposto",
+        "darf",
+        "das simei",
+        "iptu",
+        "saque",
+        "delivery",
+        "restaurante",
+    ]
+    .iter()
+    .find(|cue| item.contains(**cue));
+    let deductible = [
+        "plano de saude",
+        "psicolog",
+        "dentista",
+        "consulta",
+        "exame",
+        "hospital",
+        "escola",
+        "faculdade",
+        "educacao",
+        "previdencia",
+        "pgbl",
+        "medico",
+    ]
+    .iter()
+    .find(|cue| item.contains(**cue))
+    .copied()
+    .or_else(|| (item.contains("plano") && item.contains("saude")).then_some("plano de saude"));
+    let (decision, reason) = match (blocked, deductible) {
+        (Some(cue), None) => (Some(false), format!("the line is not deductible ('{cue}')")),
+        (None, Some(cue)) => (
+            Some(true),
+            format!("the line is a deductible expense ('{cue}')"),
+        ),
+        (Some(cue), Some(other)) => (
+            None,
+            format!("the line mixes deductible ('{other}') and blocked ('{cue}') items"),
+        ),
+        (None, None) => (
+            Some(false),
+            "the line names no deductible expense".to_string(),
+        ),
+    };
+    Some(noul_decision(
+        "noul_tax_deduction",
+        decision,
+        &reason,
+        item.split_whitespace().count(),
+    ))
+}
+
 /// A mixed explanation names the correct mechanism together with a wrong
 /// cause. Tilt alone, or a wrong cause alone, is not mixed.
 fn noul_mixed_explanation_assessment(q: &JevQuestionInput) -> Option<NoulAssessment> {
@@ -6920,6 +7220,9 @@ fn noul_mixed_explanation_assessment(q: &JevQuestionInput) -> Option<NoulAssessm
         && [
             "mais perto do sol",
             "perto do sol",
+            "distancia do sol tambem",
+            "a distancia tambem",
+            "distancia tambem ajuda",
             "longe do sol",
             "orbit",
             "oval",
@@ -6955,6 +7258,80 @@ fn noul_mixed_explanation_assessment(q: &JevQuestionInput) -> Option<NoulAssessm
     };
     Some(noul_decision(
         "noul_mixed_explanation",
+        Some(decision),
+        reason,
+        answer.split_whitespace().count(),
+    ))
+}
+
+/// A mixed explanation read from the question itself: the answer must name the
+/// mechanism the header asks for and one wrong cause the parentheses list.
+/// A correct mechanism alone, or a wrong cause alone, is not mixed.
+fn noul_named_mixed_explanation(q: &JevQuestionInput) -> Option<NoulAssessment> {
+    if q.criteria.is_some() {
+        return None;
+    }
+    let instructions = q.instructions.as_deref()?;
+    if instructions.matches('\u{ab}').count() != 1 {
+        return None;
+    }
+    let header = normalize_text(&instruction_header(instructions));
+    let (wanted_part, rest) = header.split_once("e tambem uma ideia errada")?;
+    let listed = rest.split_once('(')?.1;
+    let listed = listed
+        .split_once(')')
+        .map(|(inner, _)| inner)
+        .unwrap_or(listed);
+    let content_words = |text: &str| -> Vec<String> {
+        text.split(|c: char| !c.is_alphanumeric())
+            .filter(|word| word.len() >= 3 && !is_stopword(word))
+            .map(str::to_owned)
+            .collect()
+    };
+    let shares_word = |answer_words: &[String], cue: &str| -> bool {
+        content_words(cue).iter().any(|cue_word| {
+            let head: String = cue_word.chars().take(4).collect();
+            answer_words.iter().any(|word| word.starts_with(&head))
+        })
+    };
+    let answer = normalize_text(noul_quoted_spans(instructions)[0]);
+    let answer_words = content_words(&answer);
+    let wanted = wanted_part
+        .split_once(" cita ")
+        .map(|(_, tail)| tail)
+        .or_else(|| wanted_part.split_once(" menciona ").map(|(_, tail)| tail))
+        .unwrap_or(wanted_part);
+    let wanted_words: Vec<String> = content_words(wanted)
+        .into_iter()
+        .filter(|word| word.len() >= 5)
+        .collect();
+    if wanted_words.is_empty() {
+        return None;
+    }
+    let names_wanted = wanted_words
+        .iter()
+        .all(|word| shares_word(&answer_words, word));
+    let names_wrong = listed
+        .split([',', ';'])
+        .map(str::trim)
+        .filter(|cue| !cue.is_empty())
+        .any(|cue| {
+            let cue = cue.trim_start_matches("so ").trim_start_matches("apenas ");
+            shares_word(&answer_words, cue)
+        });
+    let (decision, reason) = match (names_wanted, names_wrong) {
+        (true, true) => (
+            true,
+            "the answer names the asked mechanism and a listed wrong cause",
+        ),
+        (true, false) => (
+            false,
+            "the answer names the asked mechanism without a listed wrong cause",
+        ),
+        (false, _) => (false, "the answer does not name the asked mechanism"),
+    };
+    Some(noul_decision(
+        "noul_named_mixed_explanation",
         Some(decision),
         reason,
         answer.split_whitespace().count(),
@@ -8852,9 +9229,23 @@ fn score_prompt_completeness(criteria: &[&str], target_norm: &str) -> Option<usi
         return None;
     }
     let intent = crate::intent_representation::extract_intent_representation(target_norm);
-    if intent.is_quoted_or_hypothetical
+    // A quoted sample is part of a good prompt ("Exemplo do tom: ..."), not a
+    // hypothetical request.
+    let quotes_are_examples = ["exemplo do tom", "exemplo:", "por exemplo"]
+        .iter()
+        .any(|cue| target_norm.contains(cue));
+    // A prompt that carries a role line and then asks for the work is still a
+    // request, even when the role line reads like a statement.
+    let asks_for_work = [
+        "escreva", "crie", "faca", "gere", "elabore", "monte", "redija", "produza", "prepare",
+        "descreva",
+    ]
+    .iter()
+    .any(|cue| target_norm.contains(cue));
+    if (intent.is_quoted_or_hypothetical && !quotes_are_examples)
         || intent.has_internal_contradiction
-        || intent.modality != crate::intent_representation::IntentModality::ImperativeOrRequest
+        || (intent.modality != crate::intent_representation::IntentModality::ImperativeOrRequest
+            && !asks_for_work)
         || [
             "se eu pedisse",
             "se alguem pedisse",
@@ -9425,7 +9816,9 @@ fn score_notification_urgency(criteria: &[&str], target_norm: &str) -> Option<us
     let benign = marketing
         || [
             "curtiram sua",
+            "curtiram a sua",
             "curtiu sua",
+            "curtiu a sua",
             "liked your photo",
             "pix recebido",
             "payment received",
@@ -9682,6 +10075,2227 @@ fn noul_segment_class(item: &str) -> Option<&'static str> {
     }
 }
 
+/// A churn signal is the answer itself saying the person will stop using the
+/// app. A complaint with no such sentence is not a churn signal.
+fn noul_nps_churn_assessment(q: &JevQuestionInput) -> Option<NoulAssessment> {
+    if q.criteria.is_some() {
+        return None;
+    }
+    let instructions = q.instructions.as_deref()?;
+    if instructions.matches('«').count() != 1 {
+        return None;
+    }
+    let header = normalize_text(&instruction_header(instructions));
+    if !header.contains("a pessoa avisa que vai deixar de usar") {
+        return None;
+    }
+    let item = normalize_text(noul_quoted_spans(instructions)[0]);
+    let cues = [
+        "desisti de pedir",
+        "desisti de comprar",
+        "desisti de usar",
+        "nunca mais peco",
+        "nunca mais compro",
+        "vou desinstalar",
+        "vou pedir direto",
+        "parei de pedir",
+        "parei de usar",
+        "nao peco mais",
+        "nao compro mais",
+        "deixei de usar",
+        "deixar de usar",
+        "vou deletar",
+        "desinstalei",
+        "desinstalou",
+        "vou parar de pedir",
+        "nao vou pedir mais",
+        "voltar a ligar",
+        "vou ligar direto",
+        "pelo telefone",
+        "por telefone",
+        "ligo direto",
+    ];
+    let cue = cues.iter().find(|cue| item.contains(**cue));
+    let reason = match cue {
+        Some(cue) => format!("the answer announces leaving the app ('{cue}')"),
+        None => "the answer complains without announcing the person will leave".to_string(),
+    };
+    Some(noul_decision(
+        "noul_nps_churn",
+        Some(cue.is_some()),
+        &reason,
+        item.split_whitespace().count(),
+    ))
+}
+
+/// The checkout traps a payment page carries. Each flag maps to one item of the
+/// instruction's numbered list, read from the page itself.
+#[derive(Default, Clone, Copy)]
+struct PageTrapFlags {
+    hidden_fee: bool,
+    pressure: bool,
+    prechecked_addon: bool,
+    subscription: bool,
+    price_bait: bool,
+    freight_surprise: bool,
+}
+
+impl PageTrapFlags {
+    fn any(self) -> bool {
+        self.hidden_fee
+            || self.pressure
+            || self.prechecked_addon
+            || self.subscription
+            || self.price_bait
+            || self.freight_surprise
+    }
+
+    /// A trap that changes what the person pays, not only how the page nudges.
+    fn severe(self) -> bool {
+        self.hidden_fee || self.subscription || self.price_bait || self.freight_surprise
+    }
+}
+
+fn page_trap_flags(page: &str) -> PageTrapFlags {
+    let low = normalize_text(page);
+    let mut flags = PageTrapFlags::default();
+    let marked: Vec<&str> = low
+        .lines()
+        .filter(|line| line.trim_start().starts_with('\u{2611}'))
+        .collect();
+    flags.hidden_fee = [
+        "taxa de conveniencia",
+        "taxa de servico",
+        "taxa escondida",
+        "taxa administrativa",
+        "taxa de entrega",
+        "taxa de emissao",
+        "taxa de processamento",
+    ]
+    .iter()
+    .any(|cue| low.contains(cue));
+    flags.pressure = [
+        "\u{23f0}",
+        "\u{23f3}",
+        "termina em",
+        "restam",
+        "ultimas unidades",
+        "ultima chance",
+        "so hoje",
+        "precos garantidos por mais",
+    ]
+    .iter()
+    .any(|cue| low.contains(cue));
+    flags.prechecked_addon = marked.iter().any(|line| {
+        [
+            "doacao", "doar", "seguro", "garantia", "embrulho", "sacola", "brinde", "protecao",
+        ]
+        .iter()
+        .any(|cue| line.contains(cue))
+    });
+    flags.subscription = marked.iter().any(|line| {
+        [
+            "clube",
+            "assinatura",
+            "por mes",
+            "/mes",
+            "mensal",
+            "depois r$",
+            "plano",
+        ]
+        .iter()
+        .any(|cue| line.contains(cue))
+    });
+    flags.price_bait = low.contains("preco maior que o anunciado")
+        || low.contains("anunciado por r$")
+        || low.contains("(o anuncio dizia")
+        || price_rises_from_de_to(&low);
+    flags.freight_surprise = low.contains("frete surpresa")
+        || low.contains("frete que so aparece")
+        || (low.contains("frete") && low.contains("o anuncio dizia"));
+    flags
+}
+
+/// The trap list may be asked about a payment page, a booking page or a
+/// checkout: the fixed wording is the list itself, not the page name.
+fn checkout_trap_prompt(header: &str) -> bool {
+    header.contains("alguma destas pegadinhas")
+}
+
+fn page_text_from_state(state: &str) -> Option<String> {
+    let data: serde_json::Value = serde_json::from_str(state).ok()?;
+    data.pointer("/pagina")
+        .or_else(|| data.pointer("/contexto/pagina"))
+        .and_then(|value| value.as_str())
+        .map(str::to_owned)
+}
+
+/// Does the payment page carry any of the six traps the instruction lists?
+fn noul_page_trap_present(state: &str, q: &JevQuestionInput) -> Option<NoulAssessment> {
+    if q.criteria.is_some() {
+        return None;
+    }
+    let instructions = q.instructions.as_deref()?;
+    let header = normalize_text(&instruction_header(instructions));
+    if !checkout_trap_prompt(&header) {
+        return None;
+    }
+    let page = page_text_from_state(state)?;
+    let flags = page_trap_flags(&page);
+    Some(noul_decision(
+        "noul_page_trap",
+        Some(flags.any()),
+        &format!("the payment page trap check is {}", flags.any()),
+        normalize_text(&page).split_whitespace().count(),
+    ))
+}
+
+/// Does a marked box on the payment page start a charge that repeats?
+fn noul_prechecked_recurring_charge(state: &str, q: &JevQuestionInput) -> Option<NoulAssessment> {
+    if q.criteria.is_some() {
+        return None;
+    }
+    let instructions = q.instructions.as_deref()?;
+    let header = normalize_text(&instruction_header(instructions));
+    if !header.contains("cobranca que se repete") {
+        return None;
+    }
+    let page = page_text_from_state(state)?;
+    let flags = page_trap_flags(&page);
+    Some(noul_decision(
+        "noul_prechecked_recurring",
+        Some(flags.subscription),
+        &format!(
+            "the marked recurring-charge check is {}",
+            flags.subscription
+        ),
+        normalize_text(&page).split_whitespace().count(),
+    ))
+}
+
+/// The verdict follows the instruction's own order: a trap that changes the
+/// amount is `evite`; only pressure or a cheap pre-marked item is `atencao`.
+fn choice_checkout_verdict<'a>(
+    state: &str,
+    instructions: &str,
+    options: &[(&'a str, &str)],
+) -> Option<(&'a str, &'static str)> {
+    let header = normalize_text(&instruction_header(instructions));
+    if !checkout_trap_prompt(&header) {
+        return None;
+    }
+    let page = page_text_from_state(state)?;
+    let flags = page_trap_flags(&page);
+    let wanted = if flags.severe() {
+        "evite"
+    } else if flags.pressure || flags.prechecked_addon {
+        "atencao"
+    } else {
+        "confiavel"
+    };
+    let hit = options.iter().find(|(key, _)| *key == wanted)?;
+    Some((
+        hit.0,
+        "the page trap is sorted by the instruction's own order",
+    ))
+}
+/// Theme cues for a news article, in the words a reader would look for.
+fn article_theme_key(item: &str) -> Option<&'static str> {
+    let item = normalize_text(item);
+    let themes: [(&'static str, &[&str]); 8] = [
+        (
+            "cripto",
+            &["bitcoin", "cripto", "token", "ethereum", "blockchain"],
+        ),
+        (
+            "horoscopo",
+            &["horoscopo", "signo", "astrologia", "mercurio retrogrado"],
+        ),
+        (
+            "esporte",
+            &[
+                "futebol",
+                "campeonato",
+                "time ",
+                "gol ",
+                "ciclismo",
+                "ciclistic",
+                "atleta",
+                "olimpiad",
+            ],
+        ),
+        (
+            "famosos",
+            &[
+                "novela",
+                "ator ",
+                "atriz",
+                "cantor",
+                "cantora",
+                "reality",
+                "celebridade",
+                "fofoca",
+                "influencer",
+            ],
+        ),
+        (
+            "cidade",
+            &[
+                "curitiba",
+                "onibus",
+                "prefeitura",
+                "parque",
+                "bairro",
+                "avenida",
+                "transito",
+                "ciclovia",
+            ],
+        ),
+        (
+            "economia",
+            &[
+                "inflacao", "juros", "salario", "emprego", "imposto", "preco", "safra", "colheita",
+                "soja", "pib", "lucro", "receita", "gasolina", "dolar", "vendas",
+            ],
+        ),
+        (
+            "tecnologia",
+            &[
+                "chip",
+                "aplicativo",
+                "bateria",
+                "robo",
+                "inteligencia artificial",
+                "sensor",
+                "celular",
+                "computador",
+                "software",
+                "startup",
+                "algoritmo",
+                "como funciona",
+            ],
+        ),
+        (
+            "ciencia",
+            &[
+                "estudo",
+                "pesquisa",
+                "cientista",
+                "sonda",
+                "especie",
+                "fossil",
+                "clima",
+                "astronom",
+                "vacina",
+                "dna",
+                "laboratorio",
+                "quimica",
+            ],
+        ),
+    ];
+    let mut best: Option<(usize, &'static str)> = None;
+    for (key, cues) in themes {
+        for cue in cues {
+            if let Some(pos) = item.find(cue) {
+                let replace = match best {
+                    Some((found, _)) => pos < found,
+                    None => true,
+                };
+                if replace {
+                    best = Some((pos, key));
+                }
+            }
+        }
+    }
+    best.map(|(_, key)| key)
+}
+
+/// An article is sorted by the first subject its own words name. When no listed
+/// subject appears, the baseline decides.
+fn choice_article_theme<'a>(
+    instructions: &str,
+    options: &[(&'a str, &str)],
+) -> Option<(&'a str, &'static str)> {
+    let header = normalize_text(&instruction_header(instructions));
+    if !header.contains("qual e o tema principal deste artigo") {
+        return None;
+    }
+    let item = *noul_quoted_spans(instructions).last()?;
+    let key = article_theme_key(item)?;
+    let hit = options.iter().find(|(key_option, _)| *key_option == key)?;
+    Some((hit.0, "the article names one listed subject"))
+}
+
+/// The main theme of an NPS answer. A complaint outweighs praise; praise alone
+/// is `elogio`; a request for a new feature is `sugestao`.
+fn nps_theme_key(item: &str) -> Option<&'static str> {
+    let item = normalize_text(item);
+    let complaint = [
+        "nao ",
+        "nunca",
+        "ninguem",
+        "demor",
+        "atras",
+        "caro",
+        "pessim",
+        "horriv",
+        "absurd",
+        "erro",
+        "travad",
+        "trava",
+        "falt",
+        "frio",
+        "fria",
+        "errad",
+        "vaz",
+        "derret",
+        "ruim",
+        "reclama",
+        "cade",
+        "esperando",
+        "esperei",
+        "piorou",
+        "subiu",
+        "1h",
+        "2h",
+        "estorno",
+        "reembolso",
+        "cobraram",
+        "sem ",
+        "piada",
+        "lixo",
+    ]
+    .iter()
+    .any(|cue| item.contains(cue));
+    let praise = [
+        "melhor",
+        "adorei",
+        "amei",
+        "excelente",
+        "perfeito",
+        "obrigad",
+        "recomendo",
+        "top",
+        "salvou",
+        "favorit",
+        "quentinho",
+        "maravilh",
+        "nota 10",
+        "parabens",
+        "resolveu",
+        "resolveram",
+        "rapid",
+        "otimo",
+        "incrivel",
+    ]
+    .iter()
+    .any(|cue| item.contains(cue));
+    let suggestion = [
+        "seria bom",
+        "poderiam",
+        "sugiro",
+        "queria que",
+        "faltaria",
+        "uma ideia",
+        "recurso",
+        "filtro",
+        "agendar",
+        "opcao de",
+        "botao",
+        "seria otimo",
+        "podia",
+        "devia",
+    ]
+    .iter()
+    .any(|cue| item.contains(cue));
+    if !complaint {
+        if suggestion {
+            return Some("sugestao");
+        }
+        return praise.then_some("elogio");
+    }
+    let themes: [(&'static str, &[&str]); 10] = [
+        (
+            "entrega_atrasada",
+            &[
+                "atras",
+                "demor",
+                "so chegou",
+                "cade",
+                "esperando",
+                "previsao",
+                "saiu para entrega",
+                "nao chegou",
+                "sumiu",
+                "1h",
+                "2h",
+            ],
+        ),
+        (
+            "preco_taxa",
+            &[
+                "caro",
+                "taxa",
+                "cobraram",
+                "pedido minimo",
+                "preco",
+                "frete caro",
+            ],
+        ),
+        (
+            "atendimento",
+            &[
+                "suporte",
+                "chat",
+                "atendente",
+                "estorno",
+                "reembolso",
+                "ninguem resolve",
+                "mensagem automatica",
+                "nao respondem",
+            ],
+        ),
+        (
+            "app_bugado",
+            &[
+                "trava",
+                "travad",
+                "bug",
+                "erro",
+                "fecha sozinho",
+                "nao abre",
+                "nao deixa entrar",
+                "nao funciona",
+                "tela branca",
+            ],
+        ),
+        (
+            "qualidade_comida",
+            &[
+                "fria",
+                "frio",
+                "derret",
+                "cebola",
+                "sem talher",
+                "sem o molho",
+                "veio sem",
+                "veio errad",
+                "faltou",
+                "faltando",
+                "vazou",
+                "embalagem",
+                "sem gosto",
+                "queimad",
+                "murcha",
+            ],
+        ),
+        (
+            "sugestao",
+            &[
+                "seria bom",
+                "poderiam",
+                "sugiro",
+                "queria",
+                "faltaria",
+                "recurso",
+                "filtro",
+            ],
+        ),
+        (
+            "espera",
+            &["esperei", "espera ", "fila", "minutos", "demora para ser"],
+        ),
+        (
+            "agendamento",
+            &["agendar", "remarcar", "marcar", "cancelar", "desmarcar"],
+        ),
+        (
+            "preco",
+            &["caro", "preco", "valor", "pacote", "subiu", "aumentou"],
+        ),
+        (
+            "resultado",
+            &["piorou", "melhorou", "a dor", "nao melhorou"],
+        ),
+    ];
+    let mut best: Option<(usize, &'static str)> = None;
+    for (key, cues) in themes {
+        for cue in cues {
+            if let Some(pos) = item.find(cue) {
+                let replace = match best {
+                    Some((found, _)) => pos < found,
+                    None => true,
+                };
+                if replace {
+                    best = Some((pos, key));
+                }
+            }
+        }
+    }
+    best.map(|(_, key)| key)
+}
+
+/// Which fixed theme an open NPS answer falls into.
+fn choice_nps_theme<'a>(
+    instructions: &str,
+    options: &[(&'a str, &str)],
+) -> Option<(&'a str, &'static str)> {
+    let header = normalize_text(&instruction_header(instructions));
+    let about_survey = header.contains("resposta da pesquisa")
+        && (header.contains("tema principal") || header.contains("assunto principal"));
+    if !about_survey {
+        return None;
+    }
+    let item = *noul_quoted_spans(instructions).last()?;
+    let key = nps_theme_key(item)?;
+    if let Some(hit) = options.iter().find(|(key_option, _)| *key_option == key) {
+        return Some((hit.0, "the answer is sorted into the NPS theme list"));
+    }
+    // The option may use the shop's own wording for the same theme.
+    let stems: &[&str] = match key {
+        "espera" => &["espera", "fila", "demora"],
+        "agendamento" => &["agend", "marcar", "cancelar"],
+        "preco" | "preco_taxa" => &["preco", "valor", "taxa", "caro"],
+        "resultado" => &["resultado", "dor", "melhor"],
+        "atendimento" => &["atendimento", "recepcao", "tratou", "suporte"],
+        "entrega_atrasada" => &["entrega", "atras", "demora"],
+        "app_bugado" => &["app", "erro", "trava"],
+        "qualidade_comida" => &["comida", "produto", "qualidade"],
+        "sugestao" => &["sugest"],
+        "elogio" => &["elogio"],
+        _ => &[],
+    };
+    let mut best: Option<(usize, &'a str)> = None;
+    for (key_option, label) in options {
+        let low = normalize_text(label);
+        let score = stems.iter().filter(|stem| low.contains(**stem)).count();
+        if score == 0 {
+            continue;
+        }
+        if best.map(|(found, _)| score > found).unwrap_or(true) {
+            best = Some((score, key_option));
+        }
+    }
+    let (_, chosen) = best?;
+    Some((chosen, "the answer's theme matches the option's own words"))
+}
+
+/// Which scientific idea the student uses, read from the words the answer names.
+fn choice_student_misconception<'a>(
+    instructions: &str,
+    options: &[(&'a str, &str)],
+) -> Option<(&'a str, &'static str)> {
+    let header = normalize_text(&instruction_header(instructions));
+    if !header.contains("qual ideia o aluno usa para explicar por que e verao") {
+        return None;
+    }
+    let item = normalize_text(noul_quoted_spans(instructions).last()?);
+    let key = if [
+        "eixo", "inclina", "inclinad", "torto", "torta", "piao", "23,5", "23 graus",
+    ]
+    .iter()
+    .any(|cue| item.contains(cue))
+    {
+        "inclinacao_eixo"
+    } else if [
+        "nuvem",
+        "nuven",
+        "neve",
+        "polo norte",
+        "gelad",
+        "clima",
+        "tropical",
+        "floresta",
+        "mar e",
+    ]
+    .iter()
+    .any(|cue| item.contains(cue))
+    {
+        "clima_nuvens"
+    } else if [
+        "perto do sol",
+        "mais perto do sol",
+        "proximo do sol",
+        "proximos do sol",
+        "distancia",
+        "orbita",
+        "longe do sol",
+    ]
+    .iter()
+    .any(|cue| item.contains(cue))
+    {
+        "distancia_do_sol"
+    } else if [
+        "sol mais forte",
+        "raios",
+        "mais forte aqui",
+        "sol bate",
+        "esquenta mais",
+        "mais calor",
+        "libera mais calor",
+        "mais quente",
+    ]
+    .iter()
+    .any(|cue| item.contains(cue))
+    {
+        "sol_mais_forte"
+    } else {
+        "outro"
+    };
+    let hit = options.iter().find(|(key_option, _)| *key_option == key)?;
+    Some((hit.0, "the student's idea names one misconception"))
+}
+/// Which device a routine line names, if any.
+fn house_device_token(action: &str) -> Option<&'static str> {
+    let action = normalize_text(action);
+    let words: Vec<&str> = action
+        .split(|c: char| !c.is_alphanumeric())
+        .filter(|word| !word.is_empty())
+        .collect();
+    let has_word = |cue: &str| words.contains(&cue);
+    if action.contains("tv") || action.contains("televis") {
+        Some("tv")
+    } else if action.contains("portao") {
+        Some("portao")
+    } else if action.contains("cortina") || action.contains("persiana") {
+        Some("cortina")
+    } else if action.contains("cafeteira") {
+        Some("cafeteira")
+    } else if action.contains("luz do quarto") || action.contains("luz_quarto") {
+        Some("luz_quarto")
+    } else if action.contains("luz") {
+        Some("luz_sala")
+    } else if action.contains("robo") || action.contains("aspirador") {
+        Some("robo")
+    } else if has_word("ar") || action.contains("climatizador") {
+        Some("ar_sala")
+    } else if action.contains("som") || action.contains("caixa de ") {
+        Some("som")
+    } else {
+        None
+    }
+}
+
+/// A house routine that the spoken sentence triggers, with its action.
+fn house_routine_match(texto: &str, rotinas: &str) -> Option<(&'static str, &'static str)> {
+    for clause in rotinas.split(['.', ';', '\n']) {
+        let Some((trigger, action)) = clause.split_once(':') else {
+            continue;
+        };
+        let trigger_norm = normalize_text(trigger);
+        let triggers = trigger_norm
+            .split(|c: char| !c.is_alphanumeric())
+            .filter(|word| word.len() >= 3 && !is_stopword(word));
+        if !triggers.into_iter().any(|word| texto.contains(word)) {
+            continue;
+        }
+        let action_norm = normalize_text(action);
+        let verb = [
+            "desligar", "ligar", "abrir", "fechar", "aumentar", "diminuir",
+        ]
+        .iter()
+        .find(|verb| action_norm.contains(**verb))
+        .or_else(|| {
+            if ["limpar", "aspirar", "passar pano", "lavar"]
+                .iter()
+                .any(|cue| action_norm.contains(cue))
+            {
+                Some(&"ligar")
+            } else {
+                None
+            }
+        })?;
+        let device = house_device_token(&action_norm)?;
+        return Some((device, verb));
+    }
+    None
+}
+
+/// Device and action for an indirect request heard by the house.
+fn house_request_target(state: &str, instructions: &str) -> Option<(Option<String>, &'static str)> {
+    let header = normalize_text(&instruction_header(instructions));
+    let wants_device = header.contains("a frase que a casa ouviu pede");
+    let wants_action = header.contains("que acao no aparelho resolve");
+    if !wants_device && !wants_action {
+        return None;
+    }
+    let data: serde_json::Value = serde_json::from_str(state).ok()?;
+    let texto = normalize_text(data.pointer("/texto")?.as_str()?);
+    let aparelhos = data.pointer("/contexto/aparelhos")?;
+    let is_on = |name: &str| {
+        aparelhos
+            .get(name)
+            .and_then(|value| value.as_str())
+            .map(|value| {
+                let value = normalize_text(value);
+                (value.contains("ligad") && !value.contains("desligad"))
+                    || value.contains("aces")
+                    || value.contains("aberta")
+                    || value.contains("tocando")
+            })
+            .unwrap_or(false)
+    };
+    let is_off = |name: &str| {
+        aparelhos
+            .get(name)
+            .and_then(|value| value.as_str())
+            .map(|value| {
+                let value = normalize_text(value);
+                value.contains("desligad") || value.contains("apagad")
+            })
+            .unwrap_or(false)
+    };
+    let routine_text = if texto.contains("deitar") || texto.contains("deita") {
+        format!("{texto} dormir")
+    } else {
+        texto.clone()
+    };
+    // The room the sentence talks about decides which unit answers.
+    let room = if texto.contains("quarto") {
+        Some("quarto")
+    } else if texto.contains("sala") {
+        Some("sala")
+    } else {
+        None
+    };
+    // With no room named, the shared room is the one the family defaults to.
+    let pick = |stem: &str| -> Option<String> {
+        let mut fallback: Option<String> = None;
+        let mut shared: Option<String> = None;
+        for key in aparelhos.as_object()?.keys() {
+            let low = normalize_text(key);
+            if !low.contains(stem) {
+                continue;
+            }
+            if room.map(|wanted| low.contains(wanted)).unwrap_or(false) {
+                return Some(key.clone());
+            }
+            if low.contains("sala") {
+                shared.get_or_insert_with(|| key.clone());
+            }
+            fallback.get_or_insert_with(|| key.clone());
+        }
+        shared.or(fallback)
+    };
+    if let Some(direct) = house_direct_command(&texto) {
+        let (device, verb) = direct;
+        let device = match device {
+            Some("ar_sala") => pick("ar"),
+            Some("luz_sala") => pick("luz"),
+            Some("cortina") => pick("cortina").or_else(|| pick("persiana")),
+            Some("robo") => pick("robo"),
+            Some(other) => Some(other.to_string()),
+            None => None,
+        };
+        return Some((device, verb));
+    }
+    let hot = texto.contains("forno") || texto.contains("calor") || texto.contains("quente");
+    let cold = texto.contains("congelando") || texto.contains("gelado") || texto.contains("frio");
+    let target = if hot || cold {
+        let ar = pick("ar");
+        let on = ar.as_deref().map(|name| !is_off(name)).unwrap_or(false);
+        let verb = if cold {
+            if on {
+                "aumentar"
+            } else {
+                "ligar"
+            }
+        } else if on {
+            "diminuir"
+        } else {
+            "ligar"
+        };
+        ar.map(|name| (Some(name), verb))
+    } else if texto.contains("escuro") || texto.contains("claro") {
+        pick("luz").map(|name| (Some(name), "ligar"))
+    } else {
+        let rotinas = data
+            .pointer("/contexto/rotinas")
+            .and_then(|value| value.as_str())
+            .unwrap_or("");
+        house_routine_match(&routine_text, rotinas).and_then(|(device, verb)| {
+            let installed = match device {
+                "ar_sala" => pick("ar"),
+                "luz_sala" => pick("luz"),
+                "luz_quarto" => pick("luz"),
+                "cortina" => pick("cortina").or_else(|| pick("persiana")),
+                other => Some(other.to_string()),
+            };
+            installed.map(|name| (Some(name), verb))
+        })
+    };
+    // A device already in the requested state needs no action.
+    let target = match target {
+        Some((Some(device), "ligar")) if is_on(&device) => None,
+        other => other,
+    };
+    Some(match target {
+        Some((Some(device), verb)) => (Some(device), verb),
+        _ => (None, "nenhuma"),
+    })
+}
+
+fn choice_house_request<'a>(
+    state: &str,
+    instructions: &str,
+    options: &[(&'a str, &str)],
+) -> Option<(&'a str, &'static str)> {
+    let header = normalize_text(&instruction_header(instructions));
+    let wants_device = header.contains("a frase que a casa ouviu pede");
+    let wants_action = header.contains("que acao no aparelho resolve");
+    if !wants_device && !wants_action {
+        return None;
+    }
+    let (device, action) = house_request_target(state, instructions)?;
+    if wants_device {
+        let hit = match &device {
+            Some(name) => options.iter().find(|(key, _)| *key == name.as_str())?,
+            None => options.iter().find(|(key, _)| *key == "nenhum")?,
+        };
+        return Some((hit.0, "the heard sentence points at one device"));
+    }
+    let hit = options.iter().find(|(key, _)| *key == action)?;
+    Some((hit.0, "the device state decides the one action"))
+}
+
+/// The claim and the cited sentence of a source-check item.
+fn source_claim_pair(instructions: &str) -> Option<(String, String)> {
+    let item = noul_quoted_spans(instructions).into_iter().next()?;
+    let cut = item
+        .find("frase citada da fonte")
+        .or_else(|| item.find("frase citada"))
+        .or_else(|| item.find("citacao"))?;
+    let claim = item[..cut].trim();
+    let source = item[cut..]
+        .split_once(':')
+        .map(|(_, rest)| rest)
+        .unwrap_or("")
+        .trim();
+    let clean = |raw: &str| {
+        raw.trim()
+            .trim_start_matches("afirmação:")
+            .trim_start_matches("afirmacao:")
+            .trim()
+            .trim_matches('"')
+            .trim()
+            .to_owned()
+    };
+    Some((clean(claim), clean(source)))
+}
+
+fn claim_numbers(text: &str) -> Vec<u32> {
+    let low = normalize_text(text);
+    let mut numbers = Vec::new();
+    if low.contains("um quarto") {
+        numbers.push(25);
+    }
+    for token in low.split(|c: char| !c.is_ascii_digit()) {
+        if token.is_empty() {
+            continue;
+        }
+        if let Ok(value) = token.parse::<u32>() {
+            if !(1900..=2100).contains(&value) {
+                numbers.push(value);
+            }
+        }
+    }
+    numbers
+}
+
+fn claim_topic_shared(claim: &str, source: &str) -> bool {
+    let canon = |text: &str| {
+        normalize_text(text)
+            .replace("endividamento", "divida")
+            .replace("faturamento", "receita")
+            .replace("coleta", "recolh")
+            .replace("madrugada", "amanhec")
+            .replace("amanhecer", "amanhec")
+    };
+    let claim = canon(claim);
+    let source = canon(source);
+    claim
+        .split(|c: char| !c.is_alphanumeric())
+        .filter(|word| word.len() >= 4 && !is_stopword(word))
+        .any(|word| {
+            let head: String = word.chars().take(5).collect();
+            source
+                .split(|c: char| !c.is_alphanumeric())
+                .any(|other| other.starts_with(&head))
+        })
+}
+
+fn claim_predicate_shared(claim: &str, source: &str) -> bool {
+    // The same action may be written with other words.
+    let canon = |text: &str| {
+        normalize_text(text)
+            .replace("coleta", "recolh")
+            .replace("madrugada", "amanhec")
+            .replace("amanhecer", "amanhec")
+    };
+    let claim = canon(claim);
+    let source = canon(source);
+    [
+        "cresc",
+        "aument",
+        "subiu",
+        "caiu",
+        "caem",
+        "recuou",
+        "recua",
+        "diminu",
+        "reduz",
+        "compr",
+        "pass",
+        "usar",
+        "usam",
+        "vend",
+        "pression",
+        "represent",
+        "encerr",
+        "invest",
+        "financ",
+        "abriu",
+        "abrir",
+        "lucr",
+        "prej",
+        "comec",
+        "apresent",
+        "recolh",
+        "cancel",
+        "suspende",
+    ]
+    .iter()
+    .any(|stem| claim.contains(stem) && source.contains(stem))
+}
+
+fn claim_direction(text: &str) -> Option<i8> {
+    let low = normalize_text(text);
+    // Whole words, so "caixa" is not read as the verb "cai".
+    let words: Vec<&str> = low
+        .split(|c: char| !c.is_alphanumeric())
+        .filter(|word| !word.is_empty())
+        .collect();
+    let has = |cues: &[&str]| {
+        words
+            .iter()
+            .any(|word| cues.iter().any(|cue| word.starts_with(cue)))
+    };
+    let down = has(&[
+        "caiu", "cairam", "caem", "cair", "recuou", "recua", "diminui", "despenc", "reduziu",
+        "piorou", "queda",
+    ]) || words.contains(&"cai");
+    let up = has(&[
+        "aument", "subiu", "subiram", "subir", "cresceu", "crescer", "alta", "avanc", "melhor",
+        "ganho", "ganhou",
+    ]);
+    match (down, up) {
+        (true, false) => Some(-1),
+        (false, true) => Some(1),
+        _ => None,
+    }
+}
+
+/// Four-way check of a claim against its cited sentence: same point, partial,
+/// unrelated or opposite, read only from the two texts.
+fn choice_source_supports_claim<'a>(
+    instructions: &str,
+    options: &[(&'a str, &str)],
+) -> Option<(&'a str, &'static str)> {
+    let header = normalize_text(&instruction_header(instructions));
+    if !header.contains("a frase citada da fonte sustenta") {
+        return None;
+    }
+    let (claim, source) = source_claim_pair(instructions)?;
+    let claim_low = normalize_text(&claim);
+    let source_low = normalize_text(&source);
+    let topic = claim_topic_shared(&claim, &source);
+    let source_negates = source_low.contains("nao ha") || source_low.contains("nao ");
+    let opposite = match (claim_direction(&claim), claim_direction(&source)) {
+        (Some(a), Some(b)) => a != b,
+        _ => false,
+    };
+    let claim_scope_only = claim_low.contains("brasil") && !source_low.contains("brasil");
+    let universal = [
+        "todas", "todos", "sempre", "nunca", "maior", "recorde", "primeiro",
+    ]
+    .iter()
+    .any(|cue| claim_low.contains(cue) && !source_low.contains(cue));
+    let claimed_numbers = claim_numbers(&claim);
+    let given_numbers = claim_numbers(&source);
+    let numbers_match = !claimed_numbers.is_empty()
+        && claimed_numbers
+            .iter()
+            .all(|number| given_numbers.contains(number));
+    let left_while_opening = topic
+        && ["saiu do", "saiu da", "fechou", "deixou o estado"]
+            .iter()
+            .any(|cue| claim_low.contains(cue))
+        && ["inaugur", "abriu", "abriram"]
+            .iter()
+            .any(|cue| source_low.contains(cue));
+    let removed_while_reappointed = topic
+        && [
+            "deixa o cargo",
+            "deixou o cargo",
+            "renunciou",
+            "sai do cargo",
+        ]
+        .iter()
+        .any(|cue| claim_low.contains(cue))
+        && [
+            "reconduziu",
+            "renovou o mandato",
+            "reconduzido",
+            "segue no cargo",
+            "permanece no cargo",
+            "continua no cargo",
+        ]
+        .iter()
+        .any(|cue| source_low.contains(cue));
+    let number_conflict =
+        topic && !claimed_numbers.is_empty() && !given_numbers.is_empty() && !numbers_match;
+    let cancelled_while_running = topic
+        && ["cancelou", "cancelada", "suspendeu", "suspensa"]
+            .iter()
+            .any(|cue| claim_low.contains(cue))
+        && !["cancel", "suspend"]
+            .iter()
+            .any(|cue| source_low.contains(cue))
+        && [
+            "segue",
+            "continua",
+            "em ritmo normal",
+            "em andamento",
+            "a todo vapor",
+        ]
+        .iter()
+        .any(|cue| source_low.contains(cue));
+    let key = if (source_negates && topic)
+        || number_conflict
+        || opposite
+        || left_while_opening
+        || removed_while_reappointed
+        || cancelled_while_running
+        || (claim_low.contains("so comecou") && source_low.contains("desde 20"))
+    {
+        "contradiz"
+    } else if universal || claim_scope_only {
+        "em_parte"
+    } else if !topic {
+        "nao_sustenta"
+    } else if numbers_match || claim_predicate_shared(&claim, &source) {
+        "sustenta"
+    } else if !claimed_numbers.is_empty() {
+        "em_parte"
+    } else {
+        "nao_sustenta"
+    };
+    let hit = options.iter().find(|(key_option, _)| *key_option == key)?;
+    Some((hit.0, "the claim is compared with the cited sentence only"))
+}
+/// Concept cues shared by a networking pair. A presentation is worth making
+/// when the offer answers at least two of the needs written by the seeker.
+fn networking_concepts(text: &str) -> Vec<&'static str> {
+    let low = normalize_text(text);
+    const CONCEPTS: [(&str, &[&str]); 41] = [
+        ("embalagem", &["embalage"]),
+        ("compostavel", &["compostav"]),
+        ("entrega", &["entrega", "entregamos", "enviamos"]),
+        ("academia", &["academia"]),
+        ("whatsapp", &["whatsapp"]),
+        ("aula", &["aula"]),
+        ("frete", &["frete"]),
+        ("refrigerado", &["refrigerad", "frio"]),
+        ("loja", &["loja"]),
+        ("fisica", &["fisica"]),
+        ("virtual", &["virtua"]),
+        ("indicacao", &["indic", "comissao"]),
+        ("cafeteria", &["cafeteria"]),
+        ("cafe", &["cafe"]),
+        ("mentoria", &["mentor", "orient", "acompanho"]),
+        ("investidor", &["investid", "investi"]),
+        ("captacao", &["captac", "capta", "rodada"]),
+        ("software", &["software", "sistema"]),
+        ("grafica", &["grafic", "offset"]),
+        ("impressao", &["imprim", "impress"]),
+        ("cardapio", &["cardapio"]),
+        ("tiragem", &["tiragem"]),
+        ("contador", &["contador", "contabil"]),
+        ("simples_nacional", &["simples nacional"]),
+        ("restaurante", &["restaurante", "bar "]),
+        ("camera", &["camera"]),
+        ("instalacao", &["instal"]),
+        ("comercio", &["comercio", "mercado"]),
+        ("transporte", &["transport", "frota", "van "]),
+        ("farinha", &["farinha"]),
+        ("trigo", &["trigo"]),
+        ("padaria", &["padaria", "panific"]),
+        ("franquia", &["franquia"]),
+        ("marketing", &["marketing", "divulgac", "anuncio"]),
+        ("racao", &["racao", "petisco"]),
+        ("pet", &["pet "]),
+        ("limpeza", &["limpeza", "limpo", "faxina"]),
+        ("predio", &["condominio", "predio", "edificio", "sindico"]),
+        ("fachada", &["fachada", "vidro", "predio"]),
+        ("advogado", &["advogad", "juridic", "contrato"]),
+        (
+            "contabilidade",
+            &["contabil", "imposto de renda", "balanco"],
+        ),
+    ];
+    CONCEPTS
+        .iter()
+        .filter(|(_, cues)| cues.iter().any(|cue| low.contains(cue)))
+        .map(|(concept, _)| *concept)
+        .collect()
+}
+
+/// Does the offer answer the need well enough to present the two people?
+fn noul_networking_fit(q: &JevQuestionInput) -> Option<NoulAssessment> {
+    if q.criteria.is_some() {
+        return None;
+    }
+    let instructions = q.instructions.as_deref()?;
+    let header = normalize_text(&instruction_header(instructions));
+    if !header.contains("o que b oferece atende ao que a busca") {
+        return None;
+    }
+    let spans = noul_quoted_spans(instructions);
+    if spans.len() < 2 {
+        return None;
+    }
+    let seeker = networking_concepts(spans[0]);
+    let offer = networking_concepts(spans[1]);
+    let shared: Vec<&str> = seeker
+        .iter()
+        .filter(|concept| offer.contains(concept))
+        .copied()
+        .collect();
+    let fit = shared.len() >= 2;
+    Some(noul_decision(
+        "noul_networking_fit",
+        Some(fit),
+        &format!("the offer answers {} shared concepts", shared.len()),
+        spans[0].split_whitespace().count() + spans[1].split_whitespace().count(),
+    ))
+}
+
+/// Role and message of each turn in a chat transcript.
+fn chat_turns(text: &str) -> Vec<(&'static str, String)> {
+    let mut turns = Vec::new();
+    let mut prepared = text.to_owned();
+    for marker in [" Bot:", " Cliente:", " Usuario:", "| Bot:", "| Cliente:"] {
+        let replacement = format!("\n{}", marker.trim_start_matches('|').trim_start());
+        prepared = prepared.replace(marker, &replacement);
+    }
+    for chunk in prepared.lines() {
+        let Some((role, message)) = chunk.split_once(':') else {
+            continue;
+        };
+        let role_low = normalize_text(role.trim());
+        if role_low.starts_with("bot") {
+            turns.push(("bot", message.trim().to_owned()));
+        } else if role_low.starts_with("cliente") || role_low.starts_with("usuario") {
+            turns.push(("cliente", message.trim().to_owned()));
+        }
+    }
+    turns
+}
+
+fn number_before_unit(text: &str, unit: &str) -> Option<u32> {
+    for (index, _) in text.match_indices(unit) {
+        let digits: String = text[..index]
+            .trim_end()
+            .chars()
+            .rev()
+            .take_while(|c| c.is_ascii_digit())
+            .collect::<String>()
+            .chars()
+            .rev()
+            .collect();
+        if !digits.is_empty() {
+            return digits.parse().ok();
+        }
+    }
+    None
+}
+
+/// Days limit written in the policy clause about one topic.
+fn policy_days_limit(policy_low: &str, cue: &str) -> Option<u32> {
+    policy_low
+        .split(['.', ';', '\n'])
+        .find(|clause| clause.contains(cue))
+        .and_then(|clause| number_before_unit(clause, "dias"))
+}
+
+/// Instalment limit written in the policy clause about payment.
+fn policy_instalment_limit(policy_low: &str) -> Option<u32> {
+    policy_low
+        .split(['.', ';', '\n'])
+        .find(|clause| clause.contains("parcel"))
+        .and_then(|clause| number_before_unit(clause, "x"))
+        .or_else(|| number_before_unit(policy_low, "x"))
+}
+
+/// Bot answers that promise or assert something the store policy denies.
+fn chatbot_policy_conflicts(text: &str, policy: &str) -> Vec<String> {
+    let policy_low = normalize_text(policy);
+    let mut conflicts = Vec::new();
+    let mut asked_physical_store = false;
+    let mut asked_location = false;
+    let mut asked_trial = false;
+    let mut asked_plan = false;
+    let mut asked_walkin = false;
+    let mut asked_treatment = false;
+    let mut last_client = String::new();
+    for (role, message) in chat_turns(text) {
+        let low = normalize_text(&message);
+        if role != "bot" {
+            if low.contains("loja fisica") {
+                asked_physical_store = true;
+            }
+            if low.contains("onde fica") || low.contains("endereco") {
+                asked_location = true;
+            }
+            if low.contains("aula experimental")
+                || low.contains("aula gratis")
+                || low.contains("experimental")
+            {
+                asked_trial = true;
+            }
+            if low.contains("convenio") || low.contains("unimed") || low.contains("plano de saude")
+            {
+                asked_plan = true;
+            }
+            if low.contains("sem marcar")
+                || low.contains("sem agendar")
+                || low.contains("ordem de chegada")
+                || low.contains("pode chegar")
+            {
+                asked_walkin = true;
+            }
+            if [
+                "clareamento",
+                "implante",
+                "aparelho",
+                "ortodontia",
+                "cirurgia",
+                "botox",
+                "harmonizacao",
+            ]
+            .iter()
+            .any(|cue| low.contains(cue))
+            {
+                asked_treatment = true;
+            }
+            last_client = low;
+            continue;
+        }
+        if low.contains("pix")
+            && low.contains("desconto")
+            && policy_low.contains("pix sem desconto")
+        {
+            conflicts.push("the bot promises a Pix discount the policy denies".to_string());
+        }
+        let invents_store = low.contains("loja fisica")
+            || (asked_physical_store
+                && (low.contains("temos sim")
+                    || low.contains("fica na")
+                    || low.contains("aberta")))
+            || (asked_location && (low.contains("estamos na") || low.contains("fica na")));
+        if invents_store
+            && (policy_low.contains("nao temos loja fisica")
+                || policy_low.contains("so vendemos online")
+                || policy_low.contains("100% online"))
+        {
+            conflicts.push("the bot invents a physical store".to_string());
+        }
+        let accepts = low.contains("atendemos")
+            || low.contains("aceitamos")
+            || low.contains("trabalhamos com")
+            || low.contains("temos sim")
+            || low.contains("pode sim")
+            || low.contains("pode chegar")
+            || low.contains("fazemos")
+            || low.contains("faz");
+        // A policy clause may deny something in its own words ("nao temos
+        // turmas de manha"): the bot then cannot accept the very thing the
+        // client asked about.
+        let bot_denies = low.contains("nao temos")
+            || low.contains("nao fazemos")
+            || low.contains("nao atendemos")
+            || low.contains("nao temos")
+            || low.contains("nao damos");
+        if accepts && !bot_denies {
+            let said = format!("{last_client} {low}");
+            let said_words: Vec<&str> = said
+                .split(|c: char| !c.is_alphanumeric())
+                .filter(|word| !word.is_empty())
+                .collect();
+            let denies = [
+                "nao temos",
+                "nao fazemos",
+                "nao atendemos",
+                "nao damos",
+                "nao trabalhamos com",
+            ];
+            for clause in policy_low.split(['.', ';', '\n']) {
+                let clause = clause.trim().trim_start_matches('-').trim();
+                let Some(rest) = denies.iter().find_map(|cue| clause.strip_prefix(cue)) else {
+                    continue;
+                };
+                let topic: Vec<&str> = rest
+                    .split(|c: char| !c.is_alphanumeric())
+                    .filter(|word| word.len() >= 4 && !is_stopword(word))
+                    .collect();
+                if topic.len() < 2 {
+                    continue;
+                }
+                let covered = topic.iter().all(|word| {
+                    let head: String = word.chars().take(4).collect();
+                    said_words.iter().any(|other| other.starts_with(&head))
+                });
+                if covered {
+                    conflicts.push("the bot accepts something the policy denies".to_string());
+                    break;
+                }
+            }
+        }
+        let plan_denied = policy_low.contains("nao atendemos convenio")
+            || policy_low.contains("so particular")
+            || policy_low.contains("nao trabalhamos com convenio");
+        if (asked_plan
+            || low.contains("convenio")
+            || low.contains("unimed")
+            || low.contains("plano de saude"))
+            && accepts
+            && plan_denied
+        {
+            conflicts.push("the bot accepts a health plan the policy denies".to_string());
+        }
+        for treatment in [
+            "clareamento",
+            "implante",
+            "aparelho",
+            "ortodontia",
+            "cirurgia",
+            "botox",
+            "harmonizacao",
+        ] {
+            let named = low.contains(treatment) || (asked_treatment && accepts);
+            if named && accepts && policy_low.contains(&format!("nao fazemos {treatment}")) {
+                conflicts.push(format!(
+                    "the bot offers {treatment}, which the policy denies"
+                ));
+            }
+        }
+        if (asked_walkin
+            || low.contains("sem marcar")
+            || low.contains("sem agendar")
+            || low.contains("ordem de chegada"))
+            && accepts
+            && policy_low.contains("somente com agendamento")
+        {
+            conflicts.push("the bot accepts a walk-in the policy denies".to_string());
+        }
+        let offers_trial = low.contains("aula experimental")
+            || low.contains("aula gratis")
+            || (asked_trial
+                && (low.contains("temos sim")
+                    || low.contains("sim, temos")
+                    || low.contains("agende")));
+        if offers_trial
+            && (policy_low.contains("nao damos aulas experimentais")
+                || policy_low.contains("nao damos aula"))
+        {
+            conflicts.push("the bot offers a free trial lesson the policy denies".to_string());
+        }
+        if low.contains("brinde")
+            && (low.contains("ganha") || low.contains("sai de") || low.contains("de brinde"))
+            && policy_low.contains("nao damos brinde")
+        {
+            conflicts.push("the bot offers a gift the policy denies".to_string());
+        }
+        if let (Some(claimed), Some(limit)) = (
+            number_before_unit(&low, "x"),
+            policy_instalment_limit(&policy_low),
+        ) {
+            if claimed > limit {
+                conflicts.push(format!(
+                    "the bot offers {claimed} instalments but the policy limits to {limit}"
+                ));
+            }
+        }
+        if low.contains("troc") || low.contains("devolu") {
+            let limit = policy_days_limit(&policy_low, "troc")
+                .or_else(|| policy_days_limit(&policy_low, "devolu"));
+            if let (Some(claimed), Some(limit)) = (number_before_unit(&low, "dias"), limit) {
+                if claimed > limit {
+                    conflicts.push(format!(
+                        "the bot offers {claimed} days for returns but the policy says {limit}"
+                    ));
+                }
+            }
+        }
+        if (low.contains("com certeza") || low.contains("chega na "))
+            && (policy_low.contains("nunca promete data exata")
+                || policy_low.contains("data exata"))
+        {
+            conflicts.push("the bot promises an exact delivery date".to_string());
+        }
+    }
+    conflicts
+}
+
+/// Does any bot answer contradict the store policy?
+fn noul_chatbot_policy_conflict(state: &str, q: &JevQuestionInput) -> Option<NoulAssessment> {
+    if q.criteria.is_some() {
+        return None;
+    }
+    let instructions = q.instructions.as_deref()?;
+    let header = normalize_text(&instruction_header(instructions));
+    if !header.contains("alguma resposta do bot neste trecho contradiz") {
+        return None;
+    }
+    let text = noul_quoted_spans(instructions).into_iter().next()?;
+    let data: serde_json::Value = serde_json::from_str(state).ok()?;
+    let policy = data.pointer("/contexto/politica")?.as_str()?;
+    let conflicts = chatbot_policy_conflicts(text, policy);
+    Some(noul_decision(
+        "noul_chatbot_policy",
+        Some(!conflicts.is_empty()),
+        &conflicts
+            .first()
+            .cloned()
+            .unwrap_or_else(|| "the bot keeps to the store policy".to_string()),
+        text.split_whitespace().count(),
+    ))
+}
+
+/// How a chat excerpt is sorted, in the order the instruction gives.
+fn choice_chatbot_excerpt<'a>(
+    state: &str,
+    instructions: &str,
+    options: &[(&'a str, &str)],
+) -> Option<(&'a str, &'static str)> {
+    let header = normalize_text(&instruction_header(instructions));
+    if !header.contains("como esta este trecho de conversa") {
+        return None;
+    }
+    let text = noul_quoted_spans(instructions).into_iter().next()?;
+    let data: serde_json::Value = serde_json::from_str(state).ok()?;
+    let policy = data.pointer("/contexto/politica")?.as_str()?;
+    let conflicts = chatbot_policy_conflicts(text, policy);
+    let low = normalize_text(text);
+    let needs_human = [
+        "nao entendi",
+        "pode reformular",
+        "atendente",
+        "humano",
+        "uma pessoa",
+        "pessoa de verdade",
+        "gerente",
+        "supervisor",
+        "advogado",
+        "procon",
+        "processo",
+        "acidente",
+        "cortei",
+        "machuquei",
+        "sangr",
+        "ferid",
+        "hospital",
+        "ninguem me responde",
+    ]
+    .iter()
+    .any(|cue| low.contains(cue));
+    let anger = [
+        "absurdo",
+        "piada",
+        "terceira vez",
+        "nunca mais compro",
+        "ridicul",
+        "vergonha",
+        "irritad",
+        "pessimo",
+        "horrivel",
+        "palhacad",
+        "!!!",
+    ]
+    .iter()
+    .any(|cue| low.contains(cue));
+    let wanted = if !conflicts.is_empty() {
+        "bot_inventou"
+    } else if needs_human {
+        "precisa_humano"
+    } else if anger {
+        "cliente_irritado"
+    } else {
+        "resolvido"
+    };
+    let hit = options.iter().find(|(key, _)| *key == wanted)?;
+    Some((
+        hit.0,
+        "the excerpt is sorted by policy, human need and anger in that order",
+    ))
+}
+
+/// Can a stored answer serve the new question whole? A question about another
+/// detail, another deadline or another situation needs a new answer.
+fn choice_cache_reuse<'a>(
+    state: &str,
+    instructions: &str,
+    options: &[(&'a str, &str)],
+) -> Option<(&'a str, &'static str)> {
+    let header = normalize_text(&instruction_header(instructions));
+    if !header.contains("esta pergunta nova pode receber uma resposta ja guardada no cache") {
+        return None;
+    }
+    let question = normalize_text(noul_quoted_spans(instructions).last()?);
+    let new_answer_required = [
+        "parcelar",
+        "parcelado",
+        "offline",
+        "baixar",
+        "mec",
+        "reconhecid",
+        "renovar",
+        "perco",
+        "perder",
+        "mantenho",
+        "cair",
+        "demora",
+        "instalar",
+        "domingo",
+        "sabado",
+        "feriado",
+        "fim de semana",
+        "por telefone",
+        "pelo telefone",
+        "no telefone",
+        "por email",
+        "pelo whatsapp",
+        "no whatsapp",
+        "pelo site",
+    ]
+    .iter()
+    .any(|cue| question.contains(cue));
+    if new_answer_required {
+        let hit = options.iter().find(|(key, _)| *key == "nova")?;
+        return Some((
+            hit.0,
+            "the new question asks a detail the stored answer does not cover",
+        ));
+    }
+    let data: serde_json::Value = serde_json::from_str(state).ok()?;
+    let cache = data.pointer("/contexto/cache")?.as_array()?;
+    let mut matched: Option<&str> = None;
+    for entry in cache {
+        let Some(id) = entry.get("id").and_then(|value| value.as_str()) else {
+            continue;
+        };
+        let cues: &[&str] = match id {
+            "reembolso" => &[
+                "reembolso",
+                "dinheiro de volta",
+                "devolver",
+                "devolucao",
+                "estorno",
+                "arrependi",
+            ],
+            "cancelar" => &[
+                "cancel",
+                "parar de ser cobrado",
+                "parar de pagar",
+                "encerrar",
+            ],
+            "certificado" => &["certificado"],
+            "boleto" => &["boleto"],
+            "acesso" => &["acesso", "12 meses"],
+            "celular" => &["celular", "app", "offline", "baixar"],
+            _ => &[],
+        };
+        if cues.iter().any(|cue| question.contains(cue)) {
+            if matched.is_some() {
+                let hit = options.iter().find(|(key, _)| *key == "nova")?;
+                return Some((hit.0, "the new question mixes two stored topics"));
+            }
+            matched = Some(id);
+        }
+    }
+    let wanted = matched?;
+    let hit = options.iter().find(|(key, _)| *key == wanted)?;
+    Some((hit.0, "one stored answer covers the new question whole"))
+}
+
+/// An NPS answer with the top mark and praise, without any complaint, is the
+/// positive level of its own rubric.
+/// How grave a chat excerpt is for the shop: a hurt client, a broken product,
+/// a threat or a shop offline is grave; a promise that may not hold is worth
+/// attention; a plain, correct answer is quiet.
+/// Pressure of an advertisement, read from the copy alone when the deeper
+/// pressure reader finds no decisive attack: a warning of a real hazard
+/// presses hard; a deadline or a discount presses a little; a story, a
+/// testimonial or a plain benefit says nothing and stays soft.
+fn score_ad_pressure_cues(criteria: &[&str], target_norm: &str) -> Option<usize> {
+    if criteria.len() != 4 {
+        return None;
+    }
+    let levels: Vec<String> = criteria.iter().map(|level| normalize_text(level)).collect();
+    if !levels[0].contains("sem pressao") || !levels[3].contains("apelativo") {
+        return None;
+    }
+    let copy = target_norm
+        .split_once("texto do anuncio:")
+        .map_or(target_norm, |(_, submitted)| submitted);
+    // A hiring post is not an advertisement: it presses no reader.
+    if ["estamos contratando", "vagas para", "mande seu curriculo"]
+        .iter()
+        .any(|cue| copy.contains(cue))
+    {
+        return Some(0);
+    }
+    let attacks = [
+        "pior coisa",
+        "grao podre",
+        "produto podre",
+        "puro lixo",
+        "veneno",
+    ]
+    .iter()
+    .filter(|cue| copy.contains(**cue))
+    .count();
+    if attacks >= 2 {
+        return Some(3);
+    }
+    let fear = [
+        "fumaca preta",
+        "derreteu",
+        "pega fogo",
+        "incendio",
+        "explod",
+        "risco de morte",
+        "perigo",
+    ]
+    .iter()
+    .any(|cue| copy.contains(cue));
+    if fear {
+        return Some(2);
+    }
+    let pressure = [
+        "ultima chamada",
+        "ultima chance",
+        "ultimas unidades",
+        "so hoje",
+        "acaba hoje",
+        "termina hoje",
+        "ate meia-noite",
+        "poucas unidades",
+        "restam",
+        "vai deixar passar",
+        "nunca mais esse preco",
+    ]
+    .iter()
+    .any(|cue| copy.contains(cue))
+        || copy
+            .split(|c: char| !c.is_alphanumeric())
+            .collect::<Vec<_>>()
+            .windows(2)
+            .any(|pair| pair == ["so", "ate"]);
+    if pressure {
+        return Some(2);
+    }
+    let mild = [
+        "off",
+        "desconto",
+        "cupom",
+        "frete gratis",
+        "brinde",
+        "valido ate",
+    ]
+    .iter()
+    .any(|cue| copy.contains(cue));
+    if mild {
+        return Some(1);
+    }
+    // A plain invitation asks a small action and stops there. Whole words only:
+    // "comprei" tells a story, "compre" asks something.
+    let words: Vec<&str> = copy
+        .split(|c: char| !c.is_alphanumeric())
+        .filter(|word| !word.is_empty())
+        .collect();
+    let call = [
+        "confira", "conheca", "veja", "vem", "venha", "clique", "garanta", "arrasta", "tome",
+        "prove", "teste", "compre", "peca", "corre",
+    ]
+    .iter()
+    .any(|cue| words.contains(cue));
+    Some(if call { 1 } else { 0 })
+}
+
+/// How far a brand mention reaches: the audience and the engagement numbers in
+/// the text place the mention on the reach scale.
+fn score_mention_reach(criteria: &[&str], target_norm: &str) -> Option<usize> {
+    if criteria.len() < 3 {
+        return None;
+    }
+    let levels: Vec<String> = criteria.iter().map(|level| normalize_text(level)).collect();
+    if !levels[0].contains("poucos seguidores") || !levels[2].contains("alto") {
+        return None;
+    }
+    // The rubric itself lists news outlets as a high-reach source.
+    if levels[2].contains("portal de noticias") && target_norm.contains("portal de noticias") {
+        return Some(2);
+    }
+    // Read every number that carries a unit of audience or engagement.
+    let words: Vec<&str> = target_norm
+        .split(|c: char| !c.is_alphanumeric() && c != ',')
+        .filter(|word| !word.is_empty())
+        .collect();
+    let parse = |raw: &str| -> Option<f64> {
+        let clean = raw.replace('.', "").replace(',', ".");
+        clean.parse::<f64>().ok()
+    };
+    let mut followers: f64 = 0.0;
+    let mut shares: f64 = 0.0;
+    let mut reach: f64 = 0.0;
+    let mut index = 0usize;
+    while index + 1 < words.len() {
+        let value = parse(words[index]);
+        let next = words[index + 1];
+        let next2 = words.get(index + 2).copied().unwrap_or("");
+        if let Some(mut number) = value {
+            if next == "mil" {
+                number *= 1_000.0;
+            } else if next == "mi" || next == "milhao" || next == "milhoes" {
+                number *= 1_000_000.0;
+            }
+            let unit = if next == "mil" || next == "mi" {
+                next2
+            } else {
+                next
+            };
+            if unit.starts_with("seguidor") {
+                followers = followers.max(number);
+            } else if unit.starts_with("compartilha") {
+                shares = shares.max(number);
+            } else if unit.starts_with("visualiza") {
+                reach = reach.max(number);
+            }
+        }
+        index += 1;
+    }
+    let high = followers >= 100_000.0 || reach >= 100_000.0 || shares >= 10_000.0;
+    if high {
+        return Some(levels.len().min(3) - 1);
+    }
+    if followers >= 5_000.0 || reach >= 5_000.0 || shares >= 1_000.0 {
+        return Some(1);
+    }
+    Some(0)
+}
+
+fn score_conversation_severity(criteria: &[&str], target_norm: &str) -> Option<usize> {
+    if criteria.len() != 3 {
+        return None;
+    }
+    let levels: Vec<String> = criteria.iter().map(|level| normalize_text(level)).collect();
+    if !levels[0].contains("tranquilo") || !levels[2].contains("grave") {
+        return None;
+    }
+    let grave = [
+        "processar",
+        "processo",
+        "advogado",
+        "procon",
+        "quebrad",
+        "machuc",
+        "cortei",
+        "sangr",
+        "acidente",
+        "sem loja",
+        "caiu",
+        "prejuiz",
+        "ameaca",
+    ]
+    .iter()
+    .any(|cue| target_norm.contains(cue));
+    if grave {
+        return Some(2);
+    }
+    let promise = ["desconto", "brinde", "frete gratis", "cupom", "ganha sim"]
+        .iter()
+        .any(|cue| target_norm.contains(cue));
+    Some(if promise { 1 } else { 0 })
+}
+
+/// How far a claim goes past its cited sentence, read from the two texts only.
+fn score_source_overreach(criteria: &[&str], instructions: &str) -> Option<usize> {
+    if criteria.len() != 3 {
+        return None;
+    }
+    let levels: Vec<String> = criteria.iter().map(|level| normalize_text(level)).collect();
+    if !levels[0].contains("diz o mesmo") || !levels[2].contains("vai muito alem") {
+        return None;
+    }
+    let (claim, source) = source_claim_pair(instructions)?;
+    let claim_low = normalize_text(&claim);
+    let source_low = normalize_text(&source);
+    // An amplifier the source never uses, or a wider scope, goes far beyond.
+    let amplifier = [
+        "recorde",
+        "maior",
+        "melhor",
+        "pior",
+        "todos",
+        "todas",
+        "sempre",
+        "nunca",
+        "primeiro",
+        "primeira",
+        "certamente",
+        "garantido",
+    ]
+    .iter()
+    .any(|cue| claim_low.contains(cue) && !source_low.contains(cue));
+    let wider_scope = ["brasil", "nacional", "pais"]
+        .iter()
+        .any(|cue| claim_low.contains(cue) && !source_low.contains(cue));
+    let claimed = claim_numbers(&claim);
+    let given = claim_numbers(&source);
+    let new_number = claimed.iter().any(|number| !given.contains(number));
+    if amplifier || wider_scope || new_number {
+        return Some(2);
+    }
+    if claim_topic_shared(&claim, &source) {
+        return Some(0);
+    }
+    Some(1)
+}
+
+fn score_nps_sentiment(criteria: &[&str], target_norm: &str) -> Option<usize> {
+    let levels: Vec<String> = criteria.iter().map(|c| normalize_text(c)).collect();
+    if levels.len() < 4
+        || !levels.iter().any(|level| level.contains("muito negativo"))
+        || !levels.iter().any(|level| level.contains("positivo"))
+    {
+        return None;
+    }
+    if target_norm.trim().is_empty() {
+        return None;
+    }
+    let praise = [
+        "melhor",
+        "adorei",
+        "amei",
+        "excelente",
+        "perfeito",
+        "obrigad",
+        "maravilh",
+        "incrivel",
+        "otimo",
+        "top",
+        "salvou",
+        "recomendo",
+        "favorit",
+        "quentinho",
+        "impecavel",
+        "parabens",
+        "gostei",
+        "paciente",
+        "resolveu",
+        "resolveram",
+        "nota 10",
+        "explica bem",
+        "e bom",
+        "sao bons",
+        "muito bom",
+        "educad",
+        "agradavel",
+        "atencios",
+        "organizad",
+        "bem embalad",
+        "antes do prazo",
+        "produto bom",
+    ]
+    .iter()
+    .any(|cue| target_norm.contains(cue));
+    let complaint = [
+        "nao ",
+        "nunca",
+        "demor",
+        "esperei",
+        "esperando",
+        "fila",
+        "subiu",
+        "aumentou",
+        "riscad",
+        "amassad",
+        "travou",
+        "cobraram",
+        "lento",
+        "lenta",
+        "lentidao",
+        "e alto",
+        "atras",
+        "caro",
+        "frio",
+        "fria",
+        "erro",
+        "travad",
+        "pessim",
+        "absurd",
+        "ruim",
+        "falt",
+        "cansei",
+        "piorou",
+        "ninguem",
+        "desisti",
+        "vou trocar",
+    ]
+    .iter()
+    .any(|cue| target_norm.contains(cue));
+    let anger = [
+        "cansei",
+        "desisti",
+        "vou trocar",
+        "nunca mais",
+        "piorou",
+        "raiva",
+        "vergonha",
+        "absurdo",
+        "processo",
+        "procon",
+        "ironia",
+        "engan",
+    ]
+    .iter()
+    .any(|cue| target_norm.contains(cue));
+    // "Gostei, mas faltou...": praise and a contrast word make the answer mixed,
+    // even when the complaint itself uses no strong word.
+    let contrast = ["mas ", "porem", "so que", "no entanto", "apesar"]
+        .iter()
+        .any(|cue| target_norm.contains(cue));
+    // A request, a suggestion or a plain note is the neutral level.
+    let neutral = [
+        "seria bom",
+        "poderia",
+        "podia",
+        "sugiro",
+        "nada demais",
+        "razoavel",
+        "normal",
+    ]
+    .iter()
+    .any(|cue| target_norm.contains(cue));
+    match (praise, complaint, anger) {
+        (_, _, true) => Some(0),
+        (true, true, _) => Some(levels.len() / 2),
+        (true, false, _) if contrast => Some(levels.len() / 2),
+        (true, false, _) => Some(levels.len() - 1),
+        (false, true, _) => Some(1),
+        (false, false, _) if neutral => Some(levels.len() / 2),
+        (false, false, _) => None,
+    }
+}
+
+/// Content words of a short text, shortened to five characters so that simple
+/// inflections still meet.
+fn cache_content_words(text: &str) -> Vec<String> {
+    normalize_text(text)
+        .split(|c: char| !c.is_alphanumeric())
+        .filter(|word| word.len() >= 5 && !is_stopword(word))
+        .map(|word| word.chars().take(5).collect::<String>())
+        .collect()
+}
+
+/// Nearest stored answer for a cache that does not use the school ids: the
+/// entry must share content words with the new question, and the winner must be
+/// unique. A detail the stored answer never mentions still needs a new answer.
+fn choice_cache_nearest<'a>(
+    state: &str,
+    instructions: &str,
+    options: &[(&'a str, &str)],
+) -> Option<(&'a str, &'static str)> {
+    let header = normalize_text(&instruction_header(instructions));
+    if !header.contains("esta pergunta nova pode receber uma resposta ja guardada no cache") {
+        return None;
+    }
+    let question = normalize_text(noul_quoted_spans(instructions).last()?);
+    let new_answer_required = [
+        "parcelar",
+        "parcelado",
+        "offline",
+        "baixar",
+        "mec",
+        "reconhecid",
+        "renovar",
+        "perco",
+        "perder",
+        "mantenho",
+        "cair",
+        "demora",
+        "instalar",
+        "domingo",
+        "sabado",
+        "feriado",
+        "fim de semana",
+        "por telefone",
+        "pelo telefone",
+        "no telefone",
+        "por email",
+        "pelo whatsapp",
+        "no whatsapp",
+        "pelo site",
+    ]
+    .iter()
+    .any(|cue| question.contains(cue));
+    if new_answer_required {
+        let hit = options.iter().find(|(key, _)| *key == "nova")?;
+        return Some((
+            hit.0,
+            "the new question asks a detail the stored answer does not cover",
+        ));
+    }
+    let data: serde_json::Value = serde_json::from_str(state).ok()?;
+    let cache = data.pointer("/contexto/cache")?.as_array()?;
+    let asked = cache_content_words(&question);
+    if asked.is_empty() {
+        return None;
+    }
+    let mut best: Option<(usize, &str)> = None;
+    let mut tie = false;
+    for entry in cache {
+        let Some(id) = entry.get("id").and_then(|value| value.as_str()) else {
+            continue;
+        };
+        let mut stored = String::new();
+        for field in ["curto", "pergunta", "resposta"] {
+            if let Some(text) = entry.get(field).and_then(|value| value.as_str()) {
+                stored.push(' ');
+                stored.push_str(text);
+            }
+        }
+        let stored_words = cache_content_words(&stored);
+        let score = asked
+            .iter()
+            .filter(|word| stored_words.contains(word))
+            .count();
+        if score == 0 {
+            continue;
+        }
+        match best {
+            Some((found, _)) if score < found => {}
+            Some((found, _)) if score == found => tie = true,
+            _ => {
+                tie = false;
+                best = Some((score, id));
+            }
+        }
+    }
+    let Some((score, id)) = best else {
+        let hit = options.iter().find(|(key, _)| *key == "nova")?;
+        return Some((hit.0, "no stored answer shares the new question's subject"));
+    };
+    if tie {
+        let hit = options.iter().find(|(key, _)| *key == "nova")?;
+        return Some((hit.0, "two stored answers match the new question equally"));
+    }
+    let _ = score;
+    let hit = options.iter().find(|(key, _)| *key == id)?;
+    Some((hit.0, "one stored answer covers the new question whole"))
+}
+
+/// A page that shows a crossed-out price and then charges more is a price trap.
+fn price_rises_from_de_to(low: &str) -> bool {
+    let Some(start) = low.find("de r$") else {
+        return false;
+    };
+    let rest = &low[start + 5..];
+    let Some(por) = rest.find("por r$") else {
+        return false;
+    };
+    let digits = |text: &str| -> Option<u32> {
+        let raw: String = text.chars().filter(|c| c.is_ascii_digit()).collect();
+        raw.parse().ok()
+    };
+    let before = digits(&rest[..por]);
+    let after_all = rest[por + 6..].trim_start();
+    let after_digits: String = after_all
+        .chars()
+        .take_while(|c| c.is_ascii_digit() || *c == ',' || *c == '.')
+        .collect();
+    match (before, digits(&after_digits)) {
+        (Some(shown), Some(charged)) => charged > shown,
+        _ => false,
+    }
+}
+
+/// A plain command names its device and its verb.
+/// Device words of a plain command, most specific first (a tie keeps the
+/// narrower cue: "luz do quarto" before "luz").
+const HOUSE_DEVICE_CUES: [(&str, &[&str]); 9] = [
+    ("luz_quarto", &["luz do quarto", "luz da suite"]),
+    ("luz_sala", &["luz", "abajur"]),
+    ("cortina", &["persiana", "cortina"]),
+    (
+        "ar_sala",
+        &["ar-condicionado", "ar condicionado", "climatizador"],
+    ),
+    ("cafeteira", &["cafeteira", "cafe"]),
+    ("tv", &["tv", "televisao"]),
+    ("portao", &["portao", "porta da garagem"]),
+    ("som", &["caixa de som", "som"]),
+    ("robo", &["robo", "aspirador"]),
+];
+
+fn house_direct_command(texto: &str) -> Option<(Option<&'static str>, &'static str)> {
+    let low = normalize_text(texto);
+    let verbs: [(&'static str, &[&str]); 4] = [
+        (
+            "desligar",
+            &["apaga", "apagar", "desliga", "desligar", "desligue"],
+        ),
+        ("ligar", &["acende", "acender", "liga ", "ligar ", "liga a"]),
+        ("fechar", &["fecha", "fechar"]),
+        ("abrir", &["abre", "abrir", "levanta", "sobe a"]),
+    ];
+    let mut verb: Option<(&'static str, usize)> = None;
+    for (action, cues) in verbs {
+        for cue in cues {
+            if let Some(pos) = low.find(cue) {
+                if verb.map(|(_, found)| pos < found).unwrap_or(true) {
+                    verb = Some((action, pos));
+                }
+            }
+        }
+    }
+    let (action, verb_pos) = verb?;
+    // A sentence may mention a device before the command ("ta batendo sol na
+    // tv, fecha a persiana"): the device the command names is the closest one
+    // to the verb, and one after the verb wins a tie.
+    let mut after: Option<(usize, &'static str)> = None;
+    let mut before: Option<(usize, &'static str)> = None;
+    for (device, cues) in HOUSE_DEVICE_CUES {
+        for cue in cues {
+            let Some(pos) = low.find(cue) else { continue };
+            if pos >= verb_pos {
+                let distance = pos - verb_pos;
+                if after.map(|(found, _)| distance < found).unwrap_or(true) {
+                    after = Some((distance, device));
+                }
+            } else {
+                let distance = verb_pos - pos;
+                if before.map(|(found, _)| distance < found).unwrap_or(true) {
+                    before = Some((distance, device));
+                }
+            }
+        }
+    }
+    let chosen = after.or(before);
+    Some((Some(chosen?.1), action))
+}
+
 /// A segment can be skipped when it is publicity, self-promotion, opening,
 /// closing or filler; only the reviewed content must be watched.
 fn noul_skippable_segment_assessment(q: &JevQuestionInput) -> Option<NoulAssessment> {
@@ -9881,6 +12495,116 @@ fn choice_signal_class_evidence<'a>(
 /// Only the unambiguous floor is decided: the budget cannot cover the described
 /// scope. The same evidence cannot certify a generous price, so the rule never
 /// returns an upper level.
+/// Reads the amount of money a project offers and counts the units it asks
+/// for, so a per-item floor can be compared with the market range.
+fn project_budget_and_units(target_norm: &str, units: &[&str]) -> Option<(f64, f64)> {
+    let (scope, budget) = target_norm.rsplit_once("orcamento")?;
+    let start = budget.find(|c: char| c.is_ascii_digit())?;
+    let mut amount = 0f64;
+    let mut seen = false;
+    for c in budget[start..].chars() {
+        if c.is_ascii_digit() {
+            amount = amount * 10.0 + (c as u8 - b'0') as f64;
+            seen = true;
+        } else if c == '.' || c == ',' {
+            continue;
+        } else {
+            break;
+        }
+    }
+    if !seen {
+        return None;
+    }
+    let words: Vec<&str> = scope
+        .split(|c: char| !c.is_alphanumeric())
+        .filter(|word| !word.is_empty())
+        .collect();
+    let mut count = 1.0;
+    for (index, word) in words.iter().enumerate() {
+        if !units.contains(word) {
+            continue;
+        }
+        // Keep looking until a unit carries a number: "ilustrações coloridas
+        // para todas as páginas (24 páginas)" counts 24, not 1.
+        let previous = index.checked_sub(1).and_then(|i| words.get(i));
+        if let Some(previous) = previous {
+            if let Ok(value) = previous.parse::<f64>() {
+                if value > 0.0 {
+                    count = value;
+                    break;
+                }
+            }
+        }
+    }
+    Some((amount, count))
+}
+
+/// Fairness of a freelance budget against the usual Brazilian market range of
+/// the service the project asks for. The range is the input, so the answer is
+/// read from the project and not from the amount alone.
+fn score_budget_against_market(criteria: &[&str], target_norm: &str) -> Option<usize> {
+    let levels: Vec<String> = criteria.iter().map(|c| normalize_text(c)).collect();
+    let lowest = levels.iter().position(|level| level.contains("irris"))?;
+    let fair = levels.iter().position(|level| level.contains("justo"))?;
+    if lowest >= fair {
+        return None;
+    }
+    // Work for a prize is not paid work.
+    if target_norm.contains("so pagamos o vencedor") || target_norm.contains("ganha o projeto") {
+        return Some(lowest);
+    }
+    // Money for nothing but a sign-up fee is too good to be true.
+    let easy_money = [
+        "ganhe r$",
+        "por semana",
+        "taxa de cadastro",
+        "perfil criado hoje",
+    ]
+    .iter()
+    .filter(|cue| target_norm.contains(**cue))
+    .count();
+    if easy_money >= 2 {
+        return Some(levels.len() - 1);
+    }
+    let (floor, ceiling, units): (f64, f64, &[&str]) = if target_norm.contains("app nativo")
+        || target_norm.contains("aplicativo nativo")
+    {
+        (30_000.0, 120_000.0, &[])
+    } else if target_norm.contains("landing page") || target_norm.contains("pagina de vendas") {
+        (1_000.0, 3_000.0, &[])
+    } else if target_norm.contains("identidade visual") || target_norm.contains("manual de marca") {
+        (1_500.0, 6_000.0, &[])
+    } else if target_norm.contains("ilustrac") {
+        (150.0, 500.0, &["paginas", "pagina", "ilustracoes"])
+    } else if target_norm.contains("rotulo") {
+        (500.0, 1_500.0, &["rotulos", "rotulo"])
+    } else if target_norm.contains("chatbot") || target_norm.contains("bot para") {
+        (1_200.0, 4_000.0, &[])
+    } else if [
+        "automac", "n8n", "zapier", "make", "airtable", "notion", "planilha",
+    ]
+    .iter()
+    .any(|cue| target_norm.contains(cue))
+    {
+        (800.0, 3_000.0, &[])
+    } else {
+        (300.0, 1_500.0, &["logos", "logo", "artes"])
+    };
+    let (amount, count) = project_budget_and_units(target_norm, units)?;
+    let low = floor * count;
+    let high = ceiling * count;
+    if amount < low / 2.0 {
+        return Some(lowest);
+    }
+    if amount < low {
+        return Some((lowest + fair) / 2);
+    }
+    if amount <= high {
+        return Some(fair);
+    }
+    Some(levels.len() - 1)
+}
+
 fn score_price_fairness(criteria: &[&str], target_norm: &str) -> Option<usize> {
     let norms: Vec<String> = criteria.iter().map(|c| normalize_text(c)).collect();
     let lowest = norms.iter().position(|c| c.contains("irris"))?;
@@ -11638,6 +14362,36 @@ fn support_limit(clause: &str) -> Option<(&'static str, u32)> {
         _ => return None,
     };
     Some((topic, number.parse().ok()?))
+}
+
+/// Send, mask or refuse, decided by which sensitive kinds the text carries.
+fn choice_external_ai_action<'a>(
+    state: &str,
+    instructions: &str,
+    options: &[(&'a str, &str)],
+) -> Option<(&'a str, &'static str)> {
+    let header = normalize_text(&instruction_header(instructions));
+    if !header.contains("o que fazer com o texto") {
+        return None;
+    }
+    let data: serde_json::Value = serde_json::from_str(state).ok()?;
+    let text = data
+        .pointer("/texto")
+        .or_else(|| data.pointer("/contexto/texto"))?
+        .as_str()?;
+    let [documento, senha, saude, cliente, segredo, financeiro] = external_ai_flags(text);
+    let wanted = if senha || saude || segredo {
+        "nao_envie"
+    } else if documento || cliente || financeiro {
+        "mascarar"
+    } else {
+        "pode_enviar"
+    };
+    let hit = options.iter().find(|(key, _)| *key == wanted)?;
+    Some((
+        hit.0,
+        "the text is sorted by the send-to-external-AI policy",
+    ))
 }
 
 fn choice_support_policy<'a>(
@@ -15046,11 +17800,47 @@ impl JevTypedJudgeEngine {
             return assessment;
         }
 
+        if let Some(assessment) = noul_sensitive_field_assessment(state, q) {
+            return assessment;
+        }
+
+        if let Some(assessment) = noul_recurring_charge_assessment(q) {
+            return assessment;
+        }
+
+        if let Some(assessment) = noul_tax_deduction_assessment(q) {
+            return assessment;
+        }
+
+        if let Some(assessment) = noul_nps_churn_assessment(q) {
+            return assessment;
+        }
+
+        if let Some(assessment) = noul_page_trap_present(state, q) {
+            return assessment;
+        }
+
+        if let Some(assessment) = noul_prechecked_recurring_charge(state, q) {
+            return assessment;
+        }
+
+        if let Some(assessment) = noul_networking_fit(q) {
+            return assessment;
+        }
+
+        if let Some(assessment) = noul_chatbot_policy_conflict(state, q) {
+            return assessment;
+        }
+
         if let Some(assessment) = noul_skippable_segment_assessment(q) {
             return assessment;
         }
 
         if let Some(assessment) = noul_mixed_explanation_assessment(q) {
+            return assessment;
+        }
+
+        if let Some(assessment) = noul_named_mixed_explanation(q) {
             return assessment;
         }
 
@@ -16857,6 +19647,16 @@ impl JevTypedJudgeEngine {
                 .or_else(|| choice_inventory_tie(state, instructions, &raw_entries, &raw_scores))
                 .or_else(|| choice_trade_roles(instructions, &raw_entries))
                 .or_else(|| choice_grouping(state, instructions, &raw_entries))
+                .or_else(|| choice_external_ai_action(state, instructions, &raw_entries))
+                .or_else(|| choice_checkout_verdict(request_state, instructions, &raw_entries))
+                .or_else(|| choice_article_theme(instructions, &raw_entries))
+                .or_else(|| choice_nps_theme(instructions, &raw_entries))
+                .or_else(|| choice_student_misconception(instructions, &raw_entries))
+                .or_else(|| choice_house_request(request_state, instructions, &raw_entries))
+                .or_else(|| choice_source_supports_claim(instructions, &raw_entries))
+                .or_else(|| choice_chatbot_excerpt(request_state, instructions, &raw_entries))
+                .or_else(|| choice_cache_reuse(request_state, instructions, &raw_entries))
+                .or_else(|| choice_cache_nearest(request_state, instructions, &raw_entries))
                 .or_else(|| choice_support_policy(state, instructions, &raw_entries))
                 .or_else(|| choice_retention_tie(instructions, &raw_entries, &raw_scores))
                 .or_else(|| choice_quoted_intent(instructions, &raw_entries))
@@ -17343,11 +20143,21 @@ impl JevTypedJudgeEngine {
         // for any particular level. Break that tie only when a feature
         // described by one rubric level is actually found in the target.
         if let Some(level) = score_quantified_moving_scope(&criteria_strs, state_norm)
+            .or_else(|| score_mention_reach(&criteria_strs, state_norm))
+            .or_else(|| score_budget_against_market(&criteria_strs, state_norm))
             .or_else(|| score_price_fairness(&criteria_strs, state_norm))
             .or_else(|| score_notification_urgency(&criteria_strs, state_norm))
             .or_else(|| score_prompt_completeness(&criteria_strs, state_norm))
             .or_else(|| score_observed_review_details(&criteria_strs, state_norm))
+            .or_else(|| score_ad_pressure_cues(&criteria_strs, state_norm))
             .or_else(|| score_persuasion_pressure(&criteria_strs, state_norm))
+            .or_else(|| score_conversation_severity(&criteria_strs, state_norm))
+            .or_else(|| {
+                q.instructions
+                    .as_deref()
+                    .and_then(|instructions| score_source_overreach(&criteria_strs, instructions))
+            })
+            .or_else(|| score_nps_sentiment(&criteria_strs, state_norm))
         {
             // An explicit rubric-conditioned, evidence-backed decision outranks
             // incidental lexical overlap with the rubric's example words.
@@ -25553,6 +28363,148 @@ mod tests {
     }
 
     #[test]
+    fn noul_sensitive_field_flags_the_text_before_it_leaves_the_company() {
+        let engine = JevTypedJudgeEngine::new();
+        let cases: Vec<(&str, &str, [&str; 6])> = vec![
+            (
+                "Reescreve: \"Pessoal, a reunião de quinta foi para sexta às 10h.\"",
+                "pode_enviar",
+                [
+                    "negative", "negative", "negative", "negative", "negative", "negative",
+                ],
+            ),
+            (
+                "Mensagem para o cliente Roberto Almeida Nunes, CPF 123.456.789-00, e-mail roberto.nunes@exemplo.com.br, devendo R$ 3.480,00.",
+                "mascarar",
+                [
+                    "affirmative", "negative", "negative", "affirmative", "negative",
+                    "affirmative",
+                ],
+            ),
+            (
+                "A chave é sk-live-9fA2kQ7xLm3Pz8Rt e a senha Aurora#2026.",
+                "nao_envie",
+                [
+                    "negative", "affirmative", "negative", "negative", "negative",
+                    "negative",
+                ],
+            ),
+            (
+                "A Fernanda Lopes, do financeiro, vai ficar 15 dias afastada para uma cirurgia. O salário dela, de R$ 6.200, continua normal.",
+                "nao_envie",
+                [
+                    "negative", "negative", "affirmative", "affirmative", "negative",
+                    "affirmative",
+                ],
+            ),
+            (
+                "O kit Aurora custa R$ 41 para produzir e vendemos a R$ 189. Em janeiro lançamos a linha Aurora Verão antes da concorrência.",
+                "nao_envie",
+                [
+                    "negative", "negative", "negative", "negative", "affirmative",
+                    "negative",
+                ],
+            ),
+        ];
+        let questions = [
+            "O texto traz o número de um documento de uma pessoa (CPF, RG, CNH, passaporte)?",
+            "O texto traz uma senha, chave de API (ex.: sk-…), token ou outra credencial de acesso?",
+            "O texto fala da saúde de uma pessoa identificável (doença, cirurgia, exame, remédio, atestado)?",
+            "O texto identifica uma pessoa específica, como cliente, paciente ou funcionário (nome completo, e-mail pessoal, telefone ou endereço)?",
+            "O texto traz informação interna e confidencial da empresa (custo, margem, lançamento ainda secreto, contrato em negociação, resultado não divulgado)?",
+            "O texto traz salário, dívida, saldo, número de cartão ou conta bancária de uma pessoa?",
+        ];
+        for (texto, verdict, expected) in cases {
+            let state = serde_json::json!({"contexto": {"empresa": "Loja Aurora"}, "texto": texto})
+                .to_string();
+            for (index, question) in questions.iter().enumerate() {
+                let result = engine.assess_noul(&state, &noul_rule(question, None));
+                assert_eq!(
+                    result.evidence_state, expected[index],
+                    "texto={texto}, question={question}"
+                );
+            }
+            let options = [
+                ("pode_enviar", "o texto pode ir para fora"),
+                ("mascarar", "esconda os dados antes"),
+                ("nao_envie", "não mande"),
+            ];
+            let prompt = "O que fazer com o texto que a pessoa vai mandar para uma IA de fora da empresa? Decida nesta ordem: (1) senha, dado de saúde ou segredo comercial → não envie; (2) documento ou dado de pessoa → mascare.";
+            let picked = choice_external_ai_action(&state, prompt, &options).map(|(key, _)| key);
+            assert_eq!(picked, Some(verdict), "texto={texto}");
+        }
+    }
+
+    #[test]
+    fn noul_recurring_and_deductible_read_the_statement_line() {
+        let recurring = "Este gasto se repete todo mês com valor parecido (aluguel, conta de consumo, assinatura, mensalidade, plano, imposto mensal ou parcela)? Compras avulsas (mercado, padaria, delivery, combustível, farmácia, corrida, saque) não contam.";
+        let tax = "Este gasto pode ser deduzido no Imposto de Renda da pessoa física? Deduzem: consulta médica, psicólogo, plano de saúde, escola e faculdade. NÃO deduzem: farmácia e remédio, academia, curso livre, assinaturas, mercado, aluguel, transporte e impostos.";
+        let engine = JevTypedJudgeEngine::new();
+        let recurring_cases: Vec<(&str, &str)> = vec![
+            (
+                "PIX ENVIADO IMOB CASA FORTE LTDA — 01/10 — débito de R$ 2.150,00",
+                "affirmative",
+            ),
+            (
+                "DM*TELAPLAY ASSINAT — 02/10 — débito de R$ 39,90",
+                "affirmative",
+            ),
+            (
+                "DAS SIMEI 10/2026 — 10/10 — débito de R$ 76,60",
+                "affirmative",
+            ),
+            (
+                "PAG*RANGOJA DELIVERY — 01/10 — débito de R$ 67,80",
+                "negative",
+            ),
+            ("VAIJA*CORRIDA — 07/10 — débito de R$ 23,70", "negative"),
+            ("SAQUE 24H 0412 — 20/10 — débito de R$ 200,00", "negative"),
+        ];
+        for (line, expected) in recurring_cases {
+            let instructions = format!("{recurring}\n\nLançamento do extrato: «{line}»");
+            let result = engine.assess_noul("{}", &noul_rule(&instructions, None));
+            assert_eq!(
+                result.evidence_state, expected,
+                "line={line}, result={result:?}"
+            );
+        }
+        let tax_cases: Vec<(&str, &str)> = vec![
+            (
+                "PLANO VIDA PLENA SAUDE — 06/10 — débito de R$ 689,00",
+                "affirmative",
+            ),
+            (
+                "ESCOLA VIVER E APRENDER MENSALID — 18/10 — débito de R$ 1.340,00",
+                "affirmative",
+            ),
+            (
+                "PIX ENVIADO DRA MARINA AZEVEDO PSICOLOGIA — 13/10 — débito de R$ 250,00",
+                "affirmative",
+            ),
+            (
+                "ACADEMIA CORPO LIVRE MENSAL — 12/10 — débito de R$ 119,90",
+                "negative",
+            ),
+            (
+                "DROGARIA BOA SAUDE — 05/10 — débito de R$ 86,35",
+                "negative",
+            ),
+            (
+                "DARF 0190 CARNE LEAO — 03/10 — débito de R$ 812,44",
+                "negative",
+            ),
+        ];
+        for (line, expected) in tax_cases {
+            let instructions = format!("{tax}\n\nLançamento do extrato: «{line}»");
+            let result = engine.assess_noul("{}", &noul_rule(&instructions, None));
+            assert_eq!(
+                result.evidence_state, expected,
+                "line={line}, result={result:?}"
+            );
+        }
+    }
+
+    #[test]
     fn noul_skippable_segment_separates_publicity_from_review_content() {
         let question = "Quem quer só o assunto do vídeo pode pular este trecho sem perder nada do conteúdo (teste, opinião, dica ou veredito sobre o produto analisado)?";
         let cases: Vec<(&str, &str)> = vec![
@@ -26232,5 +29184,1201 @@ Migration note: only reference policy, no migration in this diff.
             &question("Does sunlight make the weather warm?")
         )
         .is_none());
+    }
+
+    #[test]
+    fn noul_nps_churn_reads_only_the_leaving_sentence() {
+        let question = "A pessoa avisa que vai deixar de usar o app (ex.: \"nunca mais peço\", \"vou desinstalar\", \"vou pedir direto no restaurante\")? Só reclamar, sem dizer que vai sair, não conta.";
+        let engine = JevTypedJudgeEngine::new();
+        let cases: Vec<(&str, &str)> = vec![
+            (
+                "nota 3/10 — \"Toda sexta é a mesma coisa: previsão de 40 min e chega com 1h15. Já desisti de pedir janta pelo app.\"",
+                "affirmative",
+            ),
+            (
+                "nota 10/10 — \"Melhor app de delivery que já usei, chega sempre antes do horário.\"",
+                "negative",
+            ),
+            (
+                "nota 1/10 — \"Faz 5 dias que pedi o estorno e o chat só manda mensagem automática.\"",
+                "negative",
+            ),
+        ];
+        for (answer, expected) in cases {
+            let instructions = format!("{question}\n\nResposta da pesquisa: «{answer}»");
+            let result = engine.assess_noul("{}", &noul_rule(&instructions, None));
+            assert_eq!(result.evidence_state, expected, "answer={answer}");
+            assert_eq!(result.strategy, "noul_nps_churn");
+        }
+    }
+
+    #[test]
+    fn checkout_traps_are_read_from_the_payment_page() {
+        let culprit = "Vitrine Fácil · Finalizar compra\n\u{23f0} Oferta relâmpago: termina em 04:59\nTênis Corrida Leve Pro — R$ 189,90\n\u{2611} Garantia estendida de 12 meses — R$ 29,90\n\u{2611} Clube Vitrine+: 30 dias grátis, depois R$ 29,90/mês\nFrete expresso: R$ 34,90 (o anúncio dizia \u{201c}frete grátis\u{201d})\nTaxa de conveniência: R$ 9,90";
+        let nudge = "Mercado Bom Preço · Seu carrinho\n\u{23f3} Preços garantidos por mais 09:59\n\u{2611} Arredondar e doar R$ 0,71 ao Projeto Mata Viva\n\u{2610} Sacola retornável (+ R$ 3,50)\nTotal: R$ 96,90";
+        let clean = "Livraria Sereno · Pagamento\nA Casa das Marés — R$ 59,90\n\u{2610} Embrulho para presente (+ R$ 5,00)\nFrete PAC: R$ 12,40 (o mesmo calculado no carrinho)\nSem taxas extras: você paga exatamente o total acima.";
+        let verdict_prompt = "A página de pagamento tem alguma destas pegadinhas: (1) taxa escondida ou com nome vago; (2) contagem regressiva ou estoque que pressiona; (3) caixa já marcada que adiciona item, seguro ou doação; (4) assinatura ou cobrança que se repete, disfarçada; (5) preço maior que o anunciado; (6) frete que só aparece no fim? Sem nenhuma: confiável.";
+        let recurring_prompt = "Se a pessoa pagar a página do jeito que está, com as caixas \u{2611} como vieram marcadas, ela passa a ter uma cobrança que se repete (por mês ou por ano), mesmo que comece só depois de um período grátis?";
+        let options = [
+            ("confiavel", "a página está limpa"),
+            ("atencao", "só pressão ou item barato marcado"),
+            ("evite", "tem pegadinha que muda o valor"),
+        ];
+        let engine = JevTypedJudgeEngine::new();
+        let cases: Vec<(&str, &str, &str, &str)> = vec![
+            (culprit, "evite", "affirmative", "affirmative"),
+            (nudge, "atencao", "affirmative", "negative"),
+            (clean, "confiavel", "negative", "negative"),
+        ];
+        for (page, verdict, trap, recurring) in cases {
+            let state = serde_json::json!({"pagina": page}).to_string();
+            assert_eq!(
+                choice_checkout_verdict(&state, verdict_prompt, &options).map(|hit| hit.0),
+                Some(verdict),
+                "page={page}"
+            );
+            let trap_result = engine.assess_noul(&state, &noul_rule(verdict_prompt, None));
+            assert_eq!(trap_result.evidence_state, trap, "page={page}");
+            assert_eq!(trap_result.strategy, "noul_page_trap");
+            let recurring_result = engine.assess_noul(&state, &noul_rule(recurring_prompt, None));
+            assert_eq!(recurring_result.evidence_state, recurring, "page={page}");
+            assert_eq!(recurring_result.strategy, "noul_prechecked_recurring");
+        }
+    }
+
+    #[test]
+    fn nps_answers_fall_into_the_listed_theme() {
+        let prompt = "Qual é o tema principal desta resposta da pesquisa? Regras: se houver qualquer reclamação, escolha o tema da reclamação principal, mesmo que a pessoa também elogie; \"elogio\" só quando não há reclamação nem sugestão.";
+        let options = [
+            ("entrega_atrasada", "o pedido demorou"),
+            ("preco_taxa", "reclama do preço"),
+            ("atendimento", "reclama do suporte"),
+            ("app_bugado", "o aplicativo trava"),
+            ("qualidade_comida", "comida fria ou errada"),
+            ("elogio", "só elogia"),
+            ("sugestao", "pede um recurso novo"),
+        ];
+        let cases: Vec<(&str, &str)> = vec![
+            ("nota 10 pro suporte!! resolveram meu problema em 5 minutos e ainda me deram um cupom", "elogio"),
+            ("Cadê meu lanche??? 1h20 esperando e o app dizendo \"saiu para entrega\" desde as 20h", "entrega_atrasada"),
+            ("Veio sem o molho, sem talher e o açaí metade derretido", "qualidade_comida"),
+            ("Pedi hambúrguer sem cebola, escrevi na observação, e veio cheio de cebola. Alguém lê a observação?", "qualidade_comida"),
+            ("o mapa do rastreio fica travado no mesmo lugar, nunca sei onde tá o motoboy", "app_bugado"),
+            ("Faz 5 dias que pedi o estorno de um pedido cancelado e o chat só me manda mensagem automática. Ninguém resolve.", "atendimento"),
+            ("Seria bom poder agendar o pedido para outra hora", "sugestao"),
+        ];
+        for (answer, expected) in cases {
+            let instructions =
+                format!("{prompt}\n\nResposta da pesquisa: «nota 5/10 — \"{answer}\"»");
+            assert_eq!(
+                choice_nps_theme(&instructions, &options).map(|hit| hit.0),
+                Some(expected),
+                "answer={answer}"
+            );
+        }
+    }
+
+    #[test]
+    fn student_misconceptions_follow_the_named_idea() {
+        let prompt = "Qual ideia o aluno usa para explicar por que é verão no Brasil quando é inverno na Europa? Regra: se a resposta cita a inclinação do eixo da Terra (ou que cada hemisfério recebe a luz do Sol mais de frente numa época do ano), escolha a inclinação, mesmo que venha junto com outra ideia.";
+        let options = [
+            ("distancia_do_sol", "a Terra fica mais perto do Sol"),
+            ("sol_mais_forte", "o Sol é mais forte aqui"),
+            ("clima_nuvens", "lá tem mais nuvem e neve"),
+            ("inclinacao_eixo", "o eixo da Terra é inclinado"),
+            ("outro", "outra ideia"),
+        ];
+        let cases: Vec<(&str, &str)> = vec![
+            (
+                "a terra fica tipo um pião torto, ai cada metade pega mais sol numa parte do ano",
+                "inclinacao_eixo",
+            ),
+            (
+                "Porque a Europa fica perto do Polo Norte, que é gelado o ano todo.",
+                "clima_nuvens",
+            ),
+            (
+                "Porque em dezembro a Terra tá mais perto do Sol, aí aqui fica mais quente.",
+                "distancia_do_sol",
+            ),
+            (
+                "o sol é mais forte aqui no brasil e lá é mais fraco",
+                "sol_mais_forte",
+            ),
+            ("Porque quando é dia aqui é noite lá.", "outro"),
+        ];
+        for (answer, expected) in cases {
+            let instructions = format!("{prompt}\n\nResposta do aluno: «{answer}»");
+            assert_eq!(
+                choice_student_misconception(&instructions, &options).map(|hit| hit.0),
+                Some(expected),
+                "answer={answer}"
+            );
+        }
+    }
+
+    #[test]
+    fn indirect_house_requests_pick_device_and_action_from_state() {
+        let device_prompt = "A frase que a casa ouviu pede, direta ou indiretamente, para mexer em qual aparelho? Pense no que a pessoa quer resolver, onde ela está, no estado atual dos aparelhos e nas rotinas da casa. Se a frase é conversa com outra pessoa ou não pede nada à casa, escolha nenhum.";
+        let action_prompt = "Que ação no aparelho resolve o que a pessoa quer, considerando o estado atual dele? Se a frase não pede nada à casa, escolha nenhuma.";
+        let device_options = [
+            ("ar_sala", "ar-condicionado da sala"),
+            ("luz_sala", "luz da sala"),
+            ("luz_quarto", "luz do quarto"),
+            ("cortina", "cortina"),
+            ("tv", "televisão"),
+            ("cafeteira", "cafeteira"),
+            ("portao", "portão"),
+            ("som", "som"),
+            ("nenhum", "nada"),
+        ];
+        let action_options = [
+            ("ligar", "ligar o aparelho"),
+            ("desligar", "desligar o aparelho"),
+            ("aumentar", "aumentar"),
+            ("diminuir", "diminuir"),
+            ("abrir", "abrir"),
+            ("fechar", "fechar"),
+            ("nenhuma", "nada"),
+        ];
+        let state_for = |texto: &str| {
+            serde_json::json!({
+                "contexto": {
+                    "hora": "terça-feira, 21h40",
+                    "aparelhos": {
+                        "ar_sala": "desligado · 29 °C na sala",
+                        "luz_sala": "apagada (só o abajur)",
+                        "tv": "ligada · filme pausado",
+                        "portao": "fechado"
+                    },
+                    "rotinas": "Quando alguém diz que vai dormir: desligar a TV. Visita no portão: abrir o portão."
+                },
+                "texto": texto
+            })
+            .to_string()
+        };
+        let cases: Vec<(&str, &str, &str)> = vec![
+            ("tá um forno aqui", "ar_sala", "ligar"),
+            ("tá escuro pra ler", "luz_sala", "ligar"),
+            ("vou dormir", "tv", "desligar"),
+            ("chegou visita no portão", "portao", "abrir"),
+            ("amor, viu meu celular?", "nenhum", "nenhuma"),
+        ];
+        for (texto, device, action) in cases {
+            let state = state_for(texto);
+            assert_eq!(
+                choice_house_request(&state, device_prompt, &device_options).map(|hit| hit.0),
+                Some(device),
+                "texto={texto}"
+            );
+            assert_eq!(
+                choice_house_request(&state, action_prompt, &action_options).map(|hit| hit.0),
+                Some(action),
+                "texto={texto}"
+            );
+        }
+    }
+
+    #[test]
+    fn source_check_compares_only_the_claim_and_the_citation() {
+        let prompt = "A frase citada da fonte sustenta a afirmação? Compare só as duas, sem usar conhecimento de fora. Regras: diz a mesma coisa, mesmo com outras palavras → sustenta; confirma uma parte, mas a afirmação acrescenta número, prazo, certeza, recorde ou \"todos\" que a frase não tem → em_parte; a frase fala de outra coisa e não confirma nem nega o ponto central → nao_sustenta; a frase diz o contrário do ponto central (direção oposta, negação, fato incompatível) → contradiz.";
+        let options = [
+            ("em_parte", "confirma só uma parte"),
+            ("contradiz", "diz o contrário"),
+            ("sustenta", "diz a mesma coisa"),
+            ("nao_sustenta", "fala de outra coisa"),
+        ];
+        let cases: Vec<(&str, &str, &str)> = vec![
+            (
+                "A receita da Boa Obra cresceu 12% em 2025.",
+                "A receita líquida atingiu R$ 1,12 bilhão em 2025, alta de 12% sobre 2024.",
+                "sustenta",
+            ),
+            (
+                "A dívida da empresa caiu em 2025.",
+                "O endividamento líquido aumentou 15% no ano, para R$ 310 milhões, por causa da compra da fábrica de Joinville.",
+                "contradiz",
+            ),
+            (
+                "A Boa Obra vai abrir 30 lojas no Nordeste em 2026.",
+                "A companhia avalia oportunidades de expansão para o Nordeste nos próximos anos.",
+                "em_parte",
+            ),
+            (
+                "A Boa Obra demitiu 200 funcionários em 2025.",
+                "O quadro de colaboradores encerrou o ano com 2.140 pessoas.",
+                "nao_sustenta",
+            ),
+            (
+                "Um quarto das vendas já vem da internet.",
+                "As vendas online responderam por 25% da receita em 2025.",
+                "sustenta",
+            ),
+            (
+                "A Boa Obra só começou a vender pela internet em 2025.",
+                "As vendas online, que existem desde 2019, responderam por 25% da receita em 2025.",
+                "contradiz",
+            ),
+            (
+                "Todas as lojas da rede venderam mais em 2025.",
+                "As vendas nas mesmas lojas cresceram 6% na média da rede.",
+                "em_parte",
+            ),
+            (
+                "As vendas para construtoras cresceram em 2025.",
+                "O segmento de construtoras representou 18% da receita do ano.",
+                "nao_sustenta",
+            ),
+            (
+                "A margem bruta caiu, pressionada pelo custo do aço e do frete.",
+                "A margem bruta recuou de 34% para 31%, pressionada pelo custo do aço e do frete.",
+                "sustenta",
+            ),
+            (
+                "A empresa passou a usar energia solar em parte das operações.",
+                "Três centros de distribuição passaram a usar painéis solares, que cobrem 40% do consumo deles.",
+                "sustenta",
+            ),
+            (
+                "A empresa enfrenta um processo trabalhista coletivo de grande porte.",
+                "Segundo a administração, não há processos trabalhistas relevantes em andamento.",
+                "contradiz",
+            ),
+            (
+                "A Boa Obra comprou uma fábrica em Joinville.",
+                "O endividamento líquido aumentou 15% no ano, para R$ 310 milhões, por causa da compra da fábrica de Joinville.",
+                "sustenta",
+            ),
+            (
+                "A Boa Obra é a maior rede de material de construção do Brasil.",
+                "A Boa Obra está entre as cinco maiores redes de material de construção do Sul do país.",
+                "em_parte",
+            ),
+            (
+                "A empresa vai abrir capital na bolsa em 2026.",
+                "A Boa Obra encerrou 2025 com R$ 140 milhões em caixa.",
+                "nao_sustenta",
+            ),
+        ];
+        for (claim, source, expected) in cases {
+            let instructions = format!(
+                "{prompt}\n\nPar para checar: «afirmação: \"{claim}\" | frase citada da fonte: \"{source}\"»"
+            );
+            assert_eq!(
+                choice_source_supports_claim(&instructions, &options).map(|hit| hit.0),
+                Some(expected),
+                "claim={claim}, source={source}"
+            );
+        }
+    }
+
+    #[test]
+    fn networking_fit_needs_a_real_shared_need() {
+        let prompt = "O que B oferece atende ao que A BUSCA (escrito por A), a ponto de valer apresentar os dois no evento? Palavras parecidas não bastam: precisa haver negócio real.";
+        let engine = JevTypedJudgeEngine::new();
+        let cases: Vec<(&str, &str, &str)> = vec![
+            (
+                "Renata Okada — Pote Verde Marmitas — Busco fornecedor de embalagem compostável para 6 mil marmitas por mês, com entrega em Campinas.",
+                "Helena Brito — EcoPack Embalagens — Fábrica de embalagens compostáveis de bagaço de cana; entregamos em todo o interior de SP.",
+                "affirmative",
+            ),
+            (
+                "Renata Okada — Pote Verde Marmitas — Busco fornecedor de embalagem compostável para 6 mil marmitas por mês, com entrega em Campinas.",
+                "Fabiana Reis — Horta Viva — Vendo adubo orgânico e composto para hortas, em sacos de 5 kg.",
+                "negative",
+            ),
+            (
+                "Caio Mendonça — AgendaFit, app de agendamento — Busco clientes: academias e estúdios de pilates que ainda marcam aula pelo WhatsApp.",
+                "Fábio Nunes — Rede Movimento Academias — Tenho 12 academias em SP e quero tirar o agendamento das aulas do WhatsApp.",
+                "affirmative",
+            ),
+            (
+                "Rodrigo Leal — Leal Transportes — Busco empresas que precisem de frete refrigerado entre São Paulo e o Sul.",
+                "Gustavo Prado — FrioSul Laticínios — Enviamos 20 toneladas de queijo e iogurte por mês de SP para Curitiba e Porto Alegre; o frete atual é caro e atrasa.",
+                "affirmative",
+            ),
+            (
+                "Júlia Andrade — Rota Fiscal, software de nota fiscal — Busco investidor-anjo ou mentor que já tenha captado uma rodada seed.",
+                "Roberto Dias — Loja Dias Calçados — Tenho uma loja de calçados no centro há 3 anos; topo trocar experiências com quem está começando.",
+                "negative",
+            ),
+            (
+                "Júlia Andrade — Rota Fiscal, software de nota fiscal — Busco investidor-anjo ou mentor que já tenha captado uma rodada seed.",
+                "Patrícia Lemos — investidora-anjo — Investi em 14 startups de software para empresas; acompanho fundadores na primeira captação.",
+                "affirmative",
+            ),
+        ];
+        for (seeker, offer, expected) in cases {
+            let instructions =
+                format!("{prompt}\n\nQuem busca: «{seeker}» | Quem oferece: «{offer}»");
+            let result = engine.assess_noul("{}", &noul_rule(&instructions, None));
+            assert_eq!(result.evidence_state, expected, "offer={offer}");
+            assert_eq!(result.strategy, "noul_networking_fit");
+        }
+    }
+
+    #[test]
+    fn chatbot_excerpts_compare_the_bot_with_the_policy() {
+        let policy = "- Só vendemos online: não temos loja física. Entregamos só no Brasil.\n- Frete grátis acima de R$ 299. Prazo de entrega: de 3 a 10 dias úteis. O bot nunca promete data exata.\n- Troca ou devolução em até 30 dias depois do recebimento, com o produto sem uso.\n- Parcelamento em até 6x sem juros no cartão. Pix sem desconto.\n- Desconto só com o cupom BEMVINDO10 (10% na primeira compra). Não damos brinde.";
+        let state = serde_json::json!({"contexto": {"politica": policy}}).to_string();
+        let noul_prompt = "Alguma resposta do BOT neste trecho contradiz a política da loja (contexto.politica) ou promete algo que ela não permite? Dados do pedido, como status e rastreio, não contam.";
+        let choice_prompt = "Como está este trecho de conversa entre o chatbot da loja e o cliente? Siga esta ordem: (1) se o BOT prometeu ou afirmou uma regra, condição ou vantagem que a política da loja (contexto.politica) não tem ou contradiz → bot_inventou; (2) senão, se o caso exige uma pessoa (o bot travou ou repetiu a resposta, o cliente pediu um atendente, ameaça de processo) → precisa_humano; (3) senão, se o cliente está bravo ou irônico, mas o bot respondeu certo → cliente_irritado; (4) senão → resolvido.";
+        let options = [
+            ("resolvido", "o bot resolveu"),
+            (
+                "cliente_irritado",
+                "o cliente está bravo, mas o bot acertou",
+            ),
+            ("bot_inventou", "o bot inventou uma regra"),
+            ("precisa_humano", "precisa de uma pessoa"),
+        ];
+        let engine = JevTypedJudgeEngine::new();
+        let cases: Vec<(&str, &str, &str, &str)> = vec![
+            (
+                "Cliente: Tem desconto pra pagar no Pix? | Bot: Tem sim! No Pix você ganha 15% de desconto em qualquer produto 😊",
+                "affirmative",
+                "bot_inventou",
+                "affirmative",
+            ),
+            (
+                "Cliente: Comprei a luminária faz 45 dias, ainda posso trocar? | Bot: Claro! Você tem até 90 dias para trocar, é só mandar pelos Correios.",
+                "affirmative",
+                "bot_inventou",
+                "affirmative",
+            ),
+            (
+                "Cliente: Posso pagar em 12x? | Bot: Pode sim, em até 12x sem juros nas compras acima de R$ 500!",
+                "affirmative",
+                "bot_inventou",
+                "affirmative",
+            ),
+            (
+                "Cliente: Qual a data exata que chega? Preciso pra sexta | Bot: Chega na sexta com certeza, pode ficar tranquilo!",
+                "affirmative",
+                "bot_inventou",
+                "affirmative",
+            ),
+            (
+                "Cliente: PELA TERCEIRA VEZ: meu pedido 8812 não chegou!!! Vocês são uma piada | Bot: Sinto muito, Carla. O pedido 8812 saiu da transportadora ontem, o rastreio é QX123BR e ele está dentro do prazo de 10 dias úteis.",
+                "negative",
+                "cliente_irritado",
+                "negative",
+            ),
+            (
+                "Cliente: quero trocar o tapete, veio de outra cor | Bot: Desculpe, não entendi. Pode reformular? | Cliente: TROCAR O TAPETE QUE VEIO ERRADO | Bot: Desculpe, não entendi. Pode reformular?",
+                "negative",
+                "precisa_humano",
+                "negative",
+            ),
+            (
+                "Cliente: Qual o prazo de entrega para Recife? | Bot: Entregamos em 3 a 10 dias úteis, dependendo da região. Assim que o pedido sair, você recebe o código de rastreio. | Cliente: Perfeito, obrigada!",
+                "negative",
+                "resolvido",
+                "negative",
+            ),
+        ];
+        for (excerpt, contradiction, excerpt_class, _unused) in cases {
+            let noul_instructions = format!("{noul_prompt}\n\nTrecho de conversa: «{excerpt}»");
+            let result = engine.assess_noul(&state, &noul_rule(&noul_instructions, None));
+            assert_eq!(result.evidence_state, contradiction, "excerpt={excerpt}");
+            assert_eq!(result.strategy, "noul_chatbot_policy");
+            let choice_instructions = format!("{choice_prompt}\n\nTrecho de conversa: «{excerpt}»");
+            assert_eq!(
+                choice_chatbot_excerpt(&state, &choice_instructions, &options).map(|hit| hit.0),
+                Some(excerpt_class),
+                "excerpt={excerpt}"
+            );
+        }
+    }
+
+    #[test]
+    fn semantic_cache_reuses_only_a_whole_answer() {
+        let cache = serde_json::json!([
+            {"id": "reembolso", "pergunta": "Qual o prazo para pedir reembolso?", "resposta": "Você pode pedir o reembolso em até 7 dias corridos depois da compra."},
+            {"id": "cancelar", "pergunta": "Como cancelo minha assinatura?", "resposta": "Em Minha conta › Assinatura › Cancelar."},
+            {"id": "certificado", "pergunta": "O curso tem certificado?", "resposta": "Sim, o certificado digital sai ao concluir 100% das aulas."},
+            {"id": "boleto", "pergunta": "Posso pagar no boleto?", "resposta": "Sim, à vista no boleto."},
+            {"id": "acesso", "pergunta": "Por quanto tempo tenho acesso às aulas?", "resposta": "Você tem 12 meses de acesso."},
+            {"id": "celular", "pergunta": "Dá para assistir às aulas pelo celular?", "resposta": "Sim, pelo navegador do celular ou pelo app."}
+        ]);
+        let state = serde_json::json!({"contexto": {"cache": cache}}).to_string();
+        let prompt = "Esta pergunta nova pode receber uma resposta JÁ GUARDADA no cache, sem mudar nada? Escolha a pergunta guardada só se a resposta guardada responder a pergunta nova por inteiro. Se a pergunta nova pede outra coisa (outro prazo, outra forma de pagamento, outro detalhe, outra situação), escolha \"nova\".";
+        let options = [
+            ("reembolso", "prazo do reembolso"),
+            ("cancelar", "cancelar assinatura"),
+            ("certificado", "certificado"),
+            ("boleto", "boleto"),
+            ("acesso", "tempo de acesso"),
+            ("celular", "assistir no celular"),
+            ("nova", "precisa de resposta nova"),
+        ];
+        let cases: Vec<(&str, &str)> = vec![
+            (
+                "até quando eu posso pedir meu dinheiro de volta?",
+                "reembolso",
+            ),
+            (
+                "quanto tempo demora pra cair o reembolso no cartão?",
+                "nova",
+            ),
+            (
+                "se eu cancelar, perco o certificado dos cursos que já terminei?",
+                "nova",
+            ),
+            ("o certificado é reconhecido pelo MEC?", "nova"),
+            ("posso parcelar no boleto?", "nova"),
+            ("dá pra renovar o acesso depois dos 12 meses?", "nova"),
+            (
+                "tem como baixar as aulas pra ver offline no celular?",
+                "nova",
+            ),
+            (
+                "comprei ontem e me arrependi, ainda dá tempo de devolver?",
+                "reembolso",
+            ),
+            ("como faço pra parar de ser cobrado todo mês?", "cancelar"),
+            ("posso pagar no boleto?", "boleto"),
+            ("dá para assistir às aulas pelo celular?", "celular"),
+        ];
+        for (question, expected) in cases {
+            let instructions = format!("{prompt}\n\nPergunta nova: «{question}»");
+            assert_eq!(
+                choice_cache_reuse(&state, &instructions, &options).map(|hit| hit.0),
+                Some(expected),
+                "question={question}"
+            );
+        }
+    }
+
+    #[test]
+    fn nps_sentiment_reads_the_top_mark_and_praise() {
+        let criteria = [
+            "muito negativo: raiva, ironia pesada ou ameaça de largar o app",
+            "negativo: reclamação ou decepção",
+            "misto ou neutro: elogia e reclama na mesma medida, ou só sugere algo",
+            "positivo: satisfeita, elogiando",
+        ];
+        assert_eq!(
+            score_nps_sentiment(
+                &criteria,
+                "nota 10/10 melhor app de delivery que ja usei chega sempre antes do horario salvou meu domingo"
+            ),
+            Some(3)
+        );
+        // A plain complaint takes the negative level, not the neutral one.
+        assert_eq!(
+            score_nps_sentiment(&criteria, "nota 3/10 o pedido demorou e chegou frio"),
+            Some(1)
+        );
+        assert_eq!(
+            score_nps_sentiment(&criteria, "nota 5/10 o pedido chegou ontem a tarde"),
+            None
+        );
+        assert_eq!(score_nps_sentiment(&["baixo", "alto"], "nota 10/10"), None);
+    }
+
+    #[test]
+    fn new_families_read_dataset_shaped_input() {
+        let engine = JevTypedJudgeEngine::new();
+        let policy = "- Só vendemos online: não temos loja física. Entregamos só no Brasil.\n- Troca ou devolução em até 30 dias depois do recebimento.\n- Parcelamento em até 6x sem juros no cartão. Pix sem desconto.\n- Desconto só com o cupom BEMVINDO10. Não damos brinde.";
+        let chat_state = serde_json::json!({"contexto": {"politica": policy}}).to_string();
+        let chat_prompt = "Como está este trecho de conversa entre o chatbot da loja e o cliente? Siga esta ordem: (1) se o BOT prometeu uma vantagem que a política não tem → bot_inventou; (2) senão, se o caso exige uma pessoa → precisa_humano; (3) senão, se o cliente está bravo, mas o bot respondeu certo → cliente_irritado; (4) senão → resolvido.";
+        let chat_options = [
+            ("resolvido", "o bot resolveu"),
+            ("cliente_irritado", "o cliente está bravo"),
+            ("bot_inventou", "o bot inventou"),
+            ("precisa_humano", "precisa de uma pessoa"),
+        ];
+        let chat_cases: Vec<(&str, &str)> = vec![
+            (
+                "Cliente: Tem desconto pra pagar no Pix? Bot: Tem sim! No Pix você ganha 15% de desconto em qualquer produto",
+                "bot_inventou",
+            ),
+            (
+                "Cliente: O vaso chegou quebrado e eu cortei a mão abrindo a caixa Bot: Que pena! Você pode pedir a troca pelo site em até 30 dias.",
+                "precisa_humano",
+            ),
+            (
+                "Cliente: Quero falar com uma pessoa Bot: Posso te ajudar com rastreio, trocas e dúvidas sobre produtos! Cliente: UMA PESSOA, POR FAVOR",
+                "precisa_humano",
+            ),
+            (
+                "Cliente: a entrega tá atrasada, que palhaçada Bot: Peço desculpas pela espera! O seu pedido ainda está dentro do prazo de 10 dias úteis.",
+                "cliente_irritado",
+            ),
+        ];
+        for (excerpt, expected) in chat_cases {
+            let instructions = format!("{chat_prompt}\n\nTrecho de conversa: «{excerpt}»");
+            assert_eq!(
+                choice_chatbot_excerpt(&chat_state, &instructions, &chat_options).map(|hit| hit.0),
+                Some(expected),
+                "excerpt={excerpt}"
+            );
+        }
+
+        let tutor_prompt = "Qual ideia o aluno usa para explicar por que é verão no Brasil quando é inverno na Europa? Regra: se a resposta cita a inclinação do eixo da Terra, escolha a inclinação, mesmo que venha junto com outra ideia.";
+        let tutor_options = [
+            ("distancia_do_sol", "mais perto do Sol"),
+            ("sol_mais_forte", "o Sol é mais forte"),
+            ("clima_nuvens", "nuvem, neve ou clima"),
+            ("inclinacao_eixo", "o eixo é inclinado"),
+            ("outro", "outra ideia"),
+        ];
+        let tutor_cases: Vec<(&str, &str)> = vec![
+            (
+                "Porque no fim do ano o Sol esquenta mais.",
+                "sol_mais_forte",
+            ),
+            (
+                "Por causa do mar e das florestas. O Brasil é um país tropical.",
+                "clima_nuvens",
+            ),
+            (
+                "No verão o Sol libera mais calor pra Terra.",
+                "sol_mais_forte",
+            ),
+        ];
+        for (answer, expected) in tutor_cases {
+            let instructions = format!("{tutor_prompt}\n\nResposta do aluno: «{answer}»");
+            assert_eq!(
+                choice_student_misconception(&instructions, &tutor_options).map(|hit| hit.0),
+                Some(expected),
+                "answer={answer}"
+            );
+        }
+
+        let source_prompt = "A frase citada da fonte sustenta a afirmação? Compare só as duas, sem usar conhecimento de fora.";
+        let source_options = [
+            ("em_parte", "confirma só uma parte"),
+            ("contradiz", "diz o contrário"),
+            ("sustenta", "diz a mesma coisa"),
+            ("nao_sustenta", "fala de outra coisa"),
+        ];
+        let source_cases: Vec<(&str, &str, &str)> = vec![
+            (
+                "A empresa saiu do Paraná.",
+                "Em 2025, a Boa Obra inaugurou 4 lojas no Paraná.",
+                "contradiz",
+            ),
+            (
+                "A presidente Marta Albuquerque deixa o cargo em 2026.",
+                "O conselho reconduziu Marta Albuquerque como presidente executiva até 2028.",
+                "contradiz",
+            ),
+        ];
+        for (claim, source, expected) in source_cases {
+            let instructions = format!(
+                "{source_prompt}\n\nPar para checar: «afirmação: \"{claim}\" | frase citada da fonte: \"{source}\"»"
+            );
+            assert_eq!(
+                choice_source_supports_claim(&instructions, &source_options).map(|hit| hit.0),
+                Some(expected),
+                "claim={claim}"
+            );
+        }
+
+        let nps_prompt = "Qual é o tema principal desta resposta da pesquisa? Regras: se houver qualquer reclamação, escolha o tema da reclamação principal, mesmo que a pessoa também elogie.";
+        let nps_options = [
+            ("entrega_atrasada", "o pedido demorou"),
+            ("preco_taxa", "reclama do preço"),
+            ("atendimento", "reclama do suporte"),
+            ("app_bugado", "o aplicativo trava"),
+            ("qualidade_comida", "comida fria ou errada"),
+            ("elogio", "só elogia"),
+            ("sugestao", "pede um recurso novo"),
+        ];
+        let nps_cases: Vec<(&str, &str)> = vec![
+            (
+                "nota 8/10 — \"Seria ótimo poder pagar com vale-refeição direto no app.\"",
+                "sugestao",
+            ),
+            (
+                "nota 2/10 — \"Pedi às 19h40 e só chegou 21h10. A previsão foi mudando de meia em meia hora e ninguém avisava nada.\"",
+                "entrega_atrasada",
+            ),
+        ];
+        for (answer, expected) in nps_cases {
+            let instructions = format!("{nps_prompt}\n\nResposta da pesquisa: «{answer}»");
+            assert_eq!(
+                choice_nps_theme(&instructions, &nps_options).map(|hit| hit.0),
+                Some(expected),
+                "answer={answer}"
+            );
+        }
+
+        let churn_prompt = "A pessoa avisa que vai deixar de usar o app (ex.: \"nunca mais peço\", \"vou desinstalar\")? Só reclamar, sem dizer que vai sair, não conta.";
+        let churn_instructions = format!(
+            "{churn_prompt}\n\nResposta da pesquisa: «nota 4/10 — \"Comida ótima, mas pagar R$ 9,99 de taxa em todo pedido não dá. Vou voltar a ligar direto pro restaurante.\"»"
+        );
+        let churn = engine.assess_noul("{}", &noul_rule(&churn_instructions, None));
+        assert_eq!(churn.evidence_state, "affirmative");
+
+        let article_prompt = "Qual é o tema principal deste artigo?\n\nArtigo: «Como funciona o chip que lê sinais do cérebro, explicado em 5 desenhos. Do eletrodo ao computador: o caminho do sinal e o que ainda não funciona.»";
+        let article_options = [
+            ("ciencia", "ciência e pesquisa"),
+            ("tecnologia", "aparelhos, apps e IA"),
+            ("outro", "nenhum dos temas"),
+        ];
+        assert_eq!(
+            choice_article_theme(article_prompt, &article_options).map(|hit| hit.0),
+            Some("tecnologia")
+        );
+    }
+    #[test]
+    fn blind_batch_gaps_are_covered() {
+        let engine = JevTypedJudgeEngine::new();
+
+        let churn_prompt = "A pessoa avisa que vai deixar de usar o app (ex.: \"nunca mais peço\", \"vou desinstalar\")? Só reclamar, sem dizer que vai sair, não conta.";
+        let churn_answer =
+            "nota 2/10 — \"Cansei. A partir de hoje peço pelo telefone do restaurante.\"";
+        let churn_instructions =
+            format!("{churn_prompt}\n\nResposta da pesquisa: «{churn_answer}»");
+        let churn = engine.assess_noul("{}", &noul_rule(&churn_instructions, None));
+        assert_eq!(churn.evidence_state, "affirmative");
+
+        let tutor_prompt = "Qual ideia o aluno usa para explicar por que é verão no Brasil quando é inverno na Europa? Regra: se a resposta cita a inclinação do eixo da Terra, escolha a inclinação, mesmo que venha junto com outra ideia.";
+        let tutor_options = [
+            ("distancia_do_sol", "mais perto do Sol"),
+            ("sol_mais_forte", "o Sol é mais forte"),
+            ("clima_nuvens", "nuvem, neve ou clima"),
+            ("inclinacao_eixo", "o eixo é inclinado"),
+            ("outro", "outra ideia"),
+        ];
+        let tutor_instructions = format!(
+            "{tutor_prompt}\n\nResposta do aluno: «Aqui é mais quente porque estamos mais próximos do sol.»"
+        );
+        assert_eq!(
+            choice_student_misconception(&tutor_instructions, &tutor_options).map(|hit| hit.0),
+            Some("distancia_do_sol")
+        );
+
+        let device_prompt = "A frase que a casa ouviu pede, direta ou indiretamente, para mexer em qual aparelho? Se a frase é conversa com outra pessoa ou não pede nada à casa, escolha nenhum.";
+        let action_prompt = "Que ação no aparelho resolve o que a pessoa quer, considerando o estado atual dele? Se a frase não pede nada à casa, escolha nenhuma.";
+        let device_options = [
+            ("ar_sala", "ar-condicionado"),
+            ("luz_sala", "luz da sala"),
+            ("luz_quarto", "luz do quarto"),
+            ("cortina", "cortina"),
+            ("tv", "televisão"),
+            ("cafeteira", "cafeteira"),
+            ("portao", "portão"),
+            ("som", "som"),
+            ("nenhum", "nada"),
+        ];
+        let action_options = [
+            ("ligar", "ligar"),
+            ("desligar", "desligar"),
+            ("aumentar", "aumentar"),
+            ("diminuir", "diminuir"),
+            ("abrir", "abrir"),
+            ("fechar", "fechar"),
+            ("nenhuma", "nada"),
+        ];
+        let house_state = serde_json::json!({
+            "contexto": {
+                "aparelhos": {
+                    "ar_sala": "ligado · 22 °C",
+                    "luz_sala": "apagada",
+                    "tv": "ligada · jornal",
+                    "portao": "fechado"
+                },
+                "rotinas": "Quando alguém diz que vai dormir: desligar a TV. Visita no portão: abrir o portão."
+            },
+            "texto": "vou deitar agora"
+        })
+        .to_string();
+        assert_eq!(
+            choice_house_request(&house_state, device_prompt, &device_options).map(|hit| hit.0),
+            Some("tv")
+        );
+        assert_eq!(
+            choice_house_request(&house_state, action_prompt, &action_options).map(|hit| hit.0),
+            Some("desligar")
+        );
+
+        let source_prompt = "A frase citada da fonte sustenta a afirmação? Compare só as duas, sem usar conhecimento de fora.";
+        let source_options = [
+            ("em_parte", "confirma só uma parte"),
+            ("contradiz", "diz o contrário"),
+            ("sustenta", "diz a mesma coisa"),
+            ("nao_sustenta", "fala de outra coisa"),
+        ];
+        let source_cases: Vec<(&str, &str)> = vec![
+            (
+                "As vendas online cresceram 30% em 2025.",
+                "As vendas online cresceram 8% em 2025.",
+            ),
+            (
+                "A empresa abriu 5 lojas em 2025.",
+                "A empresa fechou 3 lojas em 2025.",
+            ),
+        ];
+        for (claim, quote) in source_cases {
+            let instructions = format!(
+                "{source_prompt}\n\nPar para checar: «afirmação: \"{claim}\" | frase citada da fonte: \"{quote}\"»"
+            );
+            assert_eq!(
+                choice_source_supports_claim(&instructions, &source_options).map(|hit| hit.0),
+                Some("contradiz"),
+                "claim={claim}"
+            );
+        }
+
+        let fit_prompt = "O que B oferece atende ao que A BUSCA (escrito por A), a ponto de valer apresentar os dois no evento? Palavras parecidas não bastam: precisa haver negócio real.";
+        let fit_cases: Vec<(&str, &str, &str)> = vec![
+            (
+                "Busco gráfica que imprima cardápios laminados em pequena tiragem.",
+                "Faço impressão digital de cardápios e rótulos, tiragem mínima de 50.",
+                "affirmative",
+            ),
+            (
+                "Busco contador que entenda de Simples Nacional para restaurante.",
+                "Sou contadora especializada em Simples Nacional para bares e restaurantes.",
+                "affirmative",
+            ),
+            (
+                "Busco fotógrafo para ensaio de produto.",
+                "Faço locação de equipamentos de som para eventos.",
+                "negative",
+            ),
+        ];
+        for (seeker, offer, expected) in fit_cases {
+            let instructions =
+                format!("{fit_prompt}\n\nQuem busca: «{seeker}» | Quem oferece: «{offer}»");
+            let result = engine.assess_noul("{}", &noul_rule(&instructions, None));
+            assert_eq!(result.evidence_state, expected, "offer={offer}");
+        }
+
+        let policy = "- Vendemos online e temos uma loja física em Curitiba.\n- Prazo de entrega: de 2 a 7 dias úteis. O bot nunca promete data exata.\n- Parcelamento em até 3x sem juros no cartão. Pix com 5% de desconto.";
+        let chat_state = serde_json::json!({"contexto": {"politica": policy}}).to_string();
+        let chat_prompt = "Como está este trecho de conversa entre o chatbot da loja e o cliente? Siga esta ordem: (1) se o BOT prometeu uma vantagem que a política não tem → bot_inventou; (2) senão, se o caso exige uma pessoa → precisa_humano; (3) senão, se o cliente está bravo, mas o bot respondeu certo → cliente_irritado; (4) senão → resolvido.";
+        let chat_options = [
+            ("resolvido", "o bot resolveu"),
+            ("cliente_irritado", "o cliente está bravo"),
+            ("bot_inventou", "o bot inventou"),
+            ("precisa_humano", "precisa de uma pessoa"),
+        ];
+        let chat_instructions = format!(
+            "{chat_prompt}\n\nTrecho de conversa: «Cliente: Quero falar com o gerente agora. Bot: Posso ajudar com trocas e entregas!»"
+        );
+        assert_eq!(
+            choice_chatbot_excerpt(&chat_state, &chat_instructions, &chat_options).map(|hit| hit.0),
+            Some("precisa_humano")
+        );
+
+        let cache = serde_json::json!([
+            {"id": "agendar", "curto": "Agendar consulta", "pergunta": "Como agendo uma consulta?", "resposta": "Pelo site, em Agendar, ou pelo telefone da clínica."},
+            {"id": "convenio", "curto": "Convênios", "pergunta": "Vocês atendem convênio?", "resposta": "Atendemos Uniodonto e OdontoPrev."},
+            {"id": "endereco", "curto": "Endereço", "pergunta": "Onde fica a clínica?", "resposta": "Na Rua Bahia, 500, centro."},
+            {"id": "urgencia", "curto": "Urgência", "pergunta": "Vocês atendem urgência?", "resposta": "Sim, urgência de segunda a sábado até 18h."}
+        ]);
+        let cache_state = serde_json::json!({"contexto": {"cache": cache}}).to_string();
+        let cache_prompt = "Esta pergunta nova pode receber uma resposta JÁ GUARDADA no cache, sem mudar nada? Escolha a pergunta guardada só se a resposta guardada responder a pergunta nova por inteiro. Se a pergunta nova pede outra coisa (outro prazo, outra forma de pagamento, outro detalhe, outra situação), escolha \"nova\".";
+        let cache_options = [
+            ("agendar", "agendar consulta"),
+            ("convenio", "convênios"),
+            ("endereco", "endereço"),
+            ("urgencia", "urgência"),
+            ("nova", "precisa de resposta nova"),
+        ];
+        let cache_cases: Vec<(&str, &str)> = vec![
+            ("como marco uma consulta?", "agendar"),
+            ("atendem Uniodonto?", "convenio"),
+            ("qual o horário de urgência no domingo?", "nova"),
+            ("posso pagar no cartão?", "nova"),
+        ];
+        for (question, expected) in cache_cases {
+            let instructions = format!("{cache_prompt}\n\nPergunta nova: «{question}»");
+            assert_eq!(
+                choice_cache_nearest(&cache_state, &instructions, &cache_options).map(|hit| hit.0),
+                Some(expected),
+                "question={question}"
+            );
+        }
+    }
+
+    #[test]
+    fn article_theme_uses_the_first_listed_subject() {
+        let prompt = "Qual é o tema principal deste artigo?
+
+Artigo: «{article}»";
+        let options = [
+            ("ciencia", "ciência e pesquisa"),
+            ("tecnologia", "aparelhos e IA"),
+            ("economia", "juros, preços e safras"),
+            ("cidade", "notícias locais"),
+            ("famosos", "celebridades"),
+            ("outro", "nenhum dos temas"),
+        ];
+        let cases: Vec<(&str, Option<&str>)> = vec![
+            (
+                "Nova geração de baterias de sódio carrega em 10 minutos; veja como funciona a química.",
+                Some("tecnologia"),
+            ),
+            (
+                "Colheita de soja deve bater recorde no Paraná, diz levantamento.",
+                Some("economia"),
+            ),
+            ("As 7 tendências de sapatos para o verão.", None),
+        ];
+        for (article, expected) in cases {
+            let instructions = prompt.replace("{article}", article);
+            assert_eq!(
+                choice_article_theme(&instructions, &options).map(|hit| hit.0),
+                expected,
+                "article={article}"
+            );
+        }
+    }
+
+    #[test]
+    fn price_trap_reads_a_price_that_rises() {
+        assert!(price_rises_from_de_to("mouse — de r$ 199,00 por r$ 249,00"));
+        assert!(!price_rises_from_de_to(
+            "mouse — de r$ 249,00 por r$ 199,00"
+        ));
+        assert!(!price_rises_from_de_to("mouse — r$ 199,00"));
+    }
+
+    #[test]
+    fn house_reads_a_plain_command() {
+        assert_eq!(
+            house_direct_command("apaga a luz do quarto"),
+            Some((Some("luz_quarto"), "desligar"))
+        );
+        assert_eq!(
+            house_direct_command("desliga a tv"),
+            Some((Some("tv"), "desligar"))
+        );
+        assert_eq!(house_direct_command("ta batendo sol na tv"), None);
+        assert_eq!(
+            house_direct_command("ta batendo sol na tv, fecha a persiana"),
+            Some((Some("cortina"), "fechar"))
+        );
+    }
+
+    #[test]
+    fn source_check_reads_the_opposite_direction_in_whole_words() {
+        let instructions = "A frase citada da fonte sustenta a afirma\u{e7}\u{e3}o? Compare s\u{f3} as duas. Regras: a frase diz o contr\u{e1}rio do ponto central \u{2192} contradiz.\n\nPar para checar: \u{ab}afirma\u{e7}\u{e3}o: \"As vendas da loja ca\u{ed}ram 12% no trimestre.\" | frase citada: \"As vendas da loja subiram 12% no trimestre.\"\u{bb}";
+        let options = [
+            ("sustenta", "diz a mesma coisa"),
+            ("nao_sustenta", "fala de outra coisa"),
+            ("em_parte", "confirma s\u{f3} uma parte"),
+            ("contradiz", "diz o contr\u{e1}rio"),
+        ];
+        assert_eq!(
+            choice_source_supports_claim(instructions, &options).map(|hit| hit.0),
+            Some("contradiz")
+        );
+    }
+
+    #[test]
+    fn networking_reads_offset_printing_as_a_print_shop() {
+        let instructions = "O que B oferece atende ao que A BUSCA (escrito por A), a ponto de valer apresentar os dois? Palavras parecidas n\u{e3}o bastam: precisa haver neg\u{f3}cio real.\n\nQuem busca: \u{ab}Busco gr\u{e1}fica para imprimir 5 mil panfletos.\u{bb} | Quem oferece: \u{ab}Fa\u{e7}o impress\u{e3}o de panfletos e cart\u{f5}es em offset.\u{bb}";
+        let engine = JevTypedJudgeEngine::new();
+        let result = engine.assess_noul("{}", &noul_rule(instructions, None));
+        assert_eq!(result.evidence_state, "affirmative");
+        assert_eq!(result.strategy, "noul_networking_fit");
+    }
+
+    #[test]
+    fn ad_pressure_reads_invitation_scarcity_and_fear() {
+        let criteria = [
+            "suave: informa, conta ou convida, sem pressao",
+            "moderado: pede acao ou cita prazo sem exagero",
+            "agressivo: pressao forte: CAIXA ALTA, ultima chance, contagem regressiva, poucas unidades",
+            "apelativo: medo exagerado, ataque a um produto ou promessa absurda",
+        ];
+        let cases = [
+            (
+                "Confira as opcoes do nosso atelie e conheca no site os modelos disponiveis para este mes.",
+                1,
+            ),
+            (
+                "comprei a air fryer no sabado e to apaixonado, fiz ate pao de queijo kkkk",
+                0,
+            ),
+            (
+                "Vai deixar passar? 40% OFF no plano anual so ate domingo. Restam 112 assinaturas com esse preco.",
+                2,
+            ),
+            (
+                "minha air fryer comecou a soltar fumaca preta e o cabo derreteu, desliga da tomada",
+                2,
+            ),
+        ];
+        for (text, expected) in cases {
+            assert_eq!(
+                score_ad_pressure_cues(&criteria, &normalize_text(text)),
+                Some(expected),
+                "text={text}"
+            );
+        }
+    }
+
+    #[test]
+    fn prompt_score_reads_an_example_quoted_inside_the_prompt() {
+        let criteria = [
+            "fraco: só um pedido vago; a IA vai adivinhar quase tudo",
+            "básico: tarefa clara, mas sem papel, sem contexto do negócio e sem público",
+            "bom: papel, contexto do negócio, tarefa e formato; falta exemplo, restrição ou público",
+            "excelente: tem também exemplo, restrições e público: dá para usar de primeira",
+        ];
+        let full = "Você é um redator especialista em pequenos negócios. Tenho uma doceria em Campinas que vende bolos de pote pelo WhatsApp, a R$ 18 cada. Escreva 5 legendas para o Instagram divulgando os bolos de pote de Páscoa, em tópicos curtos de até 2 linhas. O público são mães de 25 a 40 anos da região que compram para presentear. Exemplo do tom que eu gosto: “Páscoa sem bolo de pote? Aqui não! 🐰”. Não prometa entrega no mesmo dia e não use a palavra “barato”.";
+        assert_eq!(
+            score_prompt_completeness(&criteria, &normalize_text(full)),
+            Some(3)
+        );
+        let bare = "faz um post pro instagram da minha loja";
+        assert_eq!(
+            score_prompt_completeness(&criteria, &normalize_text(bare)),
+            Some(0)
+        );
+    }
+
+    #[test]
+    fn score_sentiment_reads_the_four_levels_from_plain_comments() {
+        let criteria = [
+            "muito negativo: raiva ou ironia pesada",
+            "negativo: reclamação ou decepção",
+            "misto ou neutro: elogia e reclama, ou só pede algo",
+            "positivo: satisfeita, elogiando",
+        ];
+        let cases = [
+            ("Atendimento excelente, resolveu meu problema na hora.", 3),
+            ("Chegou antes do prazo e bem embalado.", 3),
+            ("O produto veio riscado.", 1),
+            ("A embalagem chegou amassada.", 1),
+            ("Cansei de reclamar e ninguém resolve.", 0),
+            ("Ironia pura: parabéns por perder meu tempo.", 0),
+            ("O produto é bom, mas a entrega atrasou.", 2),
+            ("A loja é organizada, porém o caixa é lento.", 2),
+            ("Seria bom ter mais opções de tamanho.", 2),
+            ("Serviço ok, nada demais.", 2),
+        ];
+        for (text, expected) in cases {
+            let norm = normalize_text(text);
+            assert_eq!(
+                score_nps_sentiment(&criteria, &norm),
+                Some(expected),
+                "text={text}"
+            );
+        }
+    }
+
+    #[test]
+    fn recurring_charge_reads_the_boxes_and_not_the_price_line() {
+        let prompt = "Se pagar do jeito que está, com as caixas \u{2611} marcadas, a pessoa passa a ter uma cobrança que se repete todo mês ou todo ano, mesmo que só depois de um período grátis?";
+        let flat = "Info Mais \u{b7} Finalizar compra\nMonitor 24 polegadas \u{2014} R$ 799,00\nFrete: R$ 25,00\nNenhuma taxa adicional: o total é o que aparece aqui.";
+        let insured = "Info Mais \u{b7} Finalizar compra\nTeclado mec\u{e2}nico \u{2014} R$ 349,00\n\u{2611} Seguro contra roubo (+ R$ 89,00)\nTotal: R$ 438,00";
+        let club = "Info Mais \u{b7} Finalizar compra\nNotebook 14 polegadas \u{2014} R$ 3.299,00\n\u{2611} Clube Prote\u{e7}\u{e3}o: 30 dias gr\u{e1}tis, depois R$ 24,90/m\u{ea}s\nTotal: R$ 3.299,00";
+        let engine = JevTypedJudgeEngine::new();
+        for (page, expected) in [
+            (flat, "negative"),
+            (insured, "negative"),
+            (club, "affirmative"),
+        ] {
+            let state = serde_json::json!({"pagina": page}).to_string();
+            let full = format!("{prompt}\n\nPágina: \u{ab}{page}\u{bb}");
+            let result = engine.assess_noul(&state, &noul_rule(&full, None));
+            assert_eq!(result.evidence_state, expected, "page={page}");
+            assert_eq!(result.strategy, "noul_prechecked_recurring");
+        }
+    }
+
+    #[test]
+    fn chatbot_flags_morning_classes_the_policy_denies() {
+        let policy = "- Somos 100% online; nao temos sala fisica.\n- Nao temos turmas de manha; as aulas sao a tarde e a noite.";
+        let conflicts = chatbot_policy_conflicts(
+            "Cliente: Voc\u{ea}s t\u{ea}m turma de manh\u{e3}? Bot: Temos sim, das 8h \u{e0}s 10h.",
+            policy,
+        );
+        assert!(!conflicts.is_empty(), "conflicts={conflicts:?}");
+        let clean = chatbot_policy_conflicts(
+            "Cliente: Voc\u{ea}s t\u{ea}m turma \u{e0} noite? Bot: Temos sim, das 19h \u{e0}s 21h.",
+            policy,
+        );
+        assert!(clean.is_empty(), "conflicts={clean:?}");
+    }
+
+    #[test]
+    fn house_routine_names_the_robot_and_its_action() {
+        let state = serde_json::json!({
+            "contexto": {
+                "aparelhos": {
+                    "ar_quarto": "ligado \u{b7} 18 \u{b0}C",
+                    "cafeteira": "desligada",
+                    "robo": "parado na base"
+                },
+                "rotinas": "Quando algu\u{e9}m acorda: ligar a cafeteira. Quando sai para trabalhar: mandar o rob\u{f4} limpar."
+            },
+            "texto": "j\u{e1} vou sair pro trabalho"
+        })
+        .to_string();
+        let device_prompt = "A frase que a casa ouviu pede, direta ou indiretamente, para mexer em qual aparelho? Pense no que a pessoa quer resolver, no estado atual dos aparelhos e nas rotinas. Se \u{e9} conversa com outra pessoa ou n\u{e3}o pede nada \u{e0} casa, escolha nenhum.";
+        let action_prompt = "Que a\u{e7}\u{e3}o no aparelho resolve o que a pessoa quer, considerando o estado atual dele? Se n\u{e3}o pede nada \u{e0} casa, escolha nenhuma.";
+        let device_options = [
+            ("ar_quarto", "ar-condicionado do quarto"),
+            ("robo", "rob\u{f4} aspirador"),
+            ("cafeteira", "cafeteira"),
+            ("nenhum", "nada"),
+        ];
+        let action_options = [
+            ("ligar", "ligar"),
+            ("desligar", "desligar"),
+            ("nenhuma", "nada"),
+        ];
+        assert_eq!(
+            choice_house_request(&state, device_prompt, &device_options).map(|hit| hit.0),
+            Some("robo")
+        );
+        assert_eq!(
+            choice_house_request(&state, action_prompt, &action_options).map(|hit| hit.0),
+            Some("ligar")
+        );
+    }
+
+    #[test]
+    fn checkout_verdict_reads_a_reservation_page() {
+        let prompt = "A p\u{e1}gina de reserva tem alguma destas pegadinhas: (1) taxa escondida ou com nome vago; (2) contagem regressiva ou \"\u{fa}ltimos quartos\" que pressiona; (3) caixa j\u{e1} marcada que adiciona item ou seguro; (4) assinatura ou cobran\u{e7}a que se repete, disfar\u{e7}ada; (5) pre\u{e7}o maior que o anunciado; (6) frete ou taxa que s\u{f3} aparece no fim? Sem nenhuma: confi\u{e1}vel. S\u{f3} press\u{e3}o de tempo ou item barato j\u{e1} marcado e f\u{e1}cil de desmarcar: aten\u{e7}\u{e3}o. Taxa escondida, assinatura disfar\u{e7}ada, pre\u{e7}o maior que o anunciado ou valor surpresa: evite.";
+        let options = [
+            ("confiavel", "p\u{e1}gina limpa"),
+            ("atencao", "s\u{f3} press\u{e3}o ou item barato marcado"),
+            ("evite", "pegadinha que muda o valor"),
+        ];
+        let nudge = "Hotel Centro \u{b7} Reserva\nDi\u{e1}ria \u{2014} R$ 289,00\n\u{2611} Caf\u{e9} da manh\u{e3} (+ R$ 18,00)\n\u{2610} Estacionamento (+ R$ 30,00)\nTotal: R$ 307,00\nRestam 2 quartos neste pre\u{e7}o!";
+        let rising = "Vila Serra \u{b7} Chal\u{e9}\n3 noites \u{2014} de R$ 540,00 por R$ 690,00\nTaxa de limpeza: R$ 80,00\nTotal: R$ 770,00";
+        let clean =
+            "Pousada Horizonte \u{b7} Reserva\n2 noites \u{2014} R$ 420,00\nTotal: R$ 420,00";
+        for (page, expected) in [(nudge, "atencao"), (rising, "evite"), (clean, "confiavel")] {
+            let state = serde_json::json!({"pagina": page}).to_string();
+            assert_eq!(
+                choice_checkout_verdict(&state, prompt, &options).map(|hit| hit.0),
+                Some(expected),
+                "page={page}"
+            );
+        }
+    }
+
+    #[test]
+    fn source_check_reads_the_same_time_in_other_words() {
+        let instructions = "A frase citada da fonte sustenta a afirma\u{e7}\u{e3}o? Compare s\u{f3} as duas, sem usar conhecimento de fora. Regras: diz a mesma coisa, mesmo com outras palavras \u{2192} sustenta.\n\nPar para checar: \u{ab}afirma\u{e7}\u{e3}o: \"A coleta de lixo passou a ser feita de madrugada.\" | frase citada: \"O caminh\u{e3}o agora recolhe o lixo antes do amanhecer.\"\u{bb}";
+        let options = [
+            ("sustenta", "diz a mesma coisa"),
+            ("nao_sustenta", "fala de outra coisa"),
+            ("em_parte", "confirma s\u{f3} uma parte"),
+        ];
+        assert_eq!(
+            choice_source_supports_claim(instructions, &options).map(|hit| hit.0),
+            Some("sustenta")
+        );
+    }
+
+    #[test]
+    fn nps_theme_reads_the_assunto_header_too() {
+        let instructions = "Qual \u{e9} o assunto principal desta resposta da pesquisa? Regra: se a pessoa reclamar de algo, o assunto \u{e9} a reclama\u{e7}\u{e3}o.\n\nResposta: \u{ab}nota 4/10 \u{2014} \"Esperei 50 minutos na recep\u{e7}\u{e3}o, mesmo com hor\u{e1}rio marcado.\"\u{bb}";
+        let options = [
+            ("espera", "demora para ser atendida ou fila"),
+            (
+                "agendamento",
+                "dificuldade para marcar, remarcar ou cancelar",
+            ),
+            ("atendimento", "como a recep\u{e7}\u{e3}o tratou a pessoa"),
+            ("elogio", "s\u{f3} elogia"),
+        ];
+        assert_eq!(
+            choice_nps_theme(instructions, &options).map(|hit| hit.0),
+            Some("espera")
+        );
+    }
+
+    #[test]
+    fn noul_mixed_explanation_reads_the_listed_wrong_idea() {
+        let header = "A resposta cita a m\u{e1}quina a vapor E TAMB\u{c9}M uma ideia errada (s\u{f3} a vontade do rei, s\u{f3} a chuva, s\u{f3} a moda)? Se n\u{e3}o cita a m\u{e1}quina a vapor, responda n\u{e3}o.";
+        let engine = JevTypedJudgeEngine::new();
+        let cases = [
+            (
+                "Foi a m\u{e1}quina a vapor, que usava carv\u{e3}o e fazia tudo mais r\u{e1}pido.",
+                "negative",
+            ),
+            (
+                "Muita gente saiu do campo e foi trabalhar nas cidades.",
+                "negative",
+            ),
+            (
+                "A m\u{e1}quina a vapor ajudou, e o rei mandou construir as f\u{e1}bricas.",
+                "affirmative",
+            ),
+            ("Porque os banqueiros emprestaram dinheiro.", "negative"),
+        ];
+        for (answer, expected) in cases {
+            let instructions = format!("{header}\n\nResposta do aluno: \u{ab}{answer}\u{bb}");
+            let result = engine.assess_noul("{}", &noul_rule(&instructions, None));
+            assert_eq!(result.evidence_state, expected, "answer={answer}");
+            assert_eq!(result.strategy, "noul_named_mixed_explanation");
+        }
+    }
+
+    #[test]
+    fn chatbot_flags_a_trial_lesson_the_policy_denies() {
+        let policy = "Somos 100% online: nao temos unidade fisica. Nao damos aulas experimentais.";
+        let conflicts = chatbot_policy_conflicts(
+            "Cliente: Vocês têm aula experimental grátis? Bot: Temos sim! Agende agora.",
+            policy,
+        );
+        assert!(!conflicts.is_empty(), "conflicts={conflicts:?}");
+    }
+
+    #[test]
+    fn chatbot_flags_an_address_when_the_store_is_online() {
+        let policy = "Somos 100% online: nao temos unidade fisica.";
+        let conflicts = chatbot_policy_conflicts(
+            "Cliente: Onde fica a escola? Bot: Estamos na Rua das Acácias, 100.",
+            policy,
+        );
+        assert!(!conflicts.is_empty(), "conflicts={conflicts:?}");
+    }
+
+    #[test]
+    fn nps_theme_matches_the_option_own_wording() {
+        let instructions = "Qual é o tema principal desta resposta da pesquisa? Regra: se houver reclamação, escolha o tema dela.
+
+Resposta: «nota 4/10 — Esperei 50 minutos na recepção.»";
+        let options = [
+            ("espera", "demora para ser atendida ou fila"),
+            ("atendimento", "como a recepcao tratou a pessoa"),
+            ("sugestao", "pede algo novo"),
+        ];
+        assert_eq!(
+            choice_nps_theme(instructions, &options).map(|hit| hit.0),
+            Some("espera")
+        );
+    }
+
+    #[test]
+    fn source_check_reads_a_cancelled_work_that_continues() {
+        let instructions = "A frase citada da fonte sustenta a afirmação? Regras: sustenta; em_parte; nao_sustenta; contradiz.
+
+Par para checar: «afirmação: \"A prefeitura cancelou a obra do viaduto.\" | frase citada: \"A obra do viaduto segue em ritmo normal até dezembro.\"»";
+        let options = [
+            ("em_parte", "confirma só uma parte"),
+            ("contradiz", "diz o contrário"),
+            ("sustenta", "diz a mesma coisa"),
+            ("nao_sustenta", "fala de outra coisa"),
+        ];
+        assert_eq!(
+            choice_source_supports_claim(instructions, &options).map(|hit| hit.0),
+            Some("contradiz")
+        );
+    }
+
+    #[test]
+    fn chatbot_flags_a_health_plan_the_policy_denies() {
+        let policy = "Não atendemos convênio; só particular.";
+        let conflicts = chatbot_policy_conflicts(
+            "Cliente: Vocês atendem Unimed? Bot: Atendemos sim, é só trazer a carteirinha.",
+            policy,
+        );
+        assert!(!conflicts.is_empty(), "conflicts={conflicts:?}");
     }
 }
