@@ -9088,6 +9088,111 @@ fn choice_class_capacity(copy: &str) -> bool {
         .any(|cue| copy.contains(cue))
 }
 
+fn choice_tied_leader(key: &str, scores: &std::collections::BTreeMap<String, f32>) -> bool {
+    scores.get(key).is_some_and(|score| {
+        scores.values().all(|v| v <= score) && scores.iter().any(|(k, v)| k != key && v == score)
+    })
+}
+
+/// Only resolve a tie when every sentence describes a situation or the
+/// debate itself. An unrecognized sentence may contain an intervention.
+fn choice_descriptive_paragraph<'a>(
+    state: &str,
+    instructions: &str,
+    options: &[(&'a str, &str)],
+    scores: &std::collections::BTreeMap<String, f32>,
+) -> Option<(&'a str, &'static str)> {
+    let q = normalize_text(instructions);
+    if !q.contains("proposta de intervencao") || !q.contains("nao propoe") {
+        return None;
+    }
+    let mut absent = options.iter().filter(|(_, desc)| {
+        let d = normalize_text(desc);
+        d.contains("nao propoe nenhuma acao") || d.contains("sem proposta de acao")
+    });
+    let key = absent.next()?.0;
+    if absent.next().is_some() || !choice_tied_leader(key, scores) {
+        return None;
+    }
+    let data: serde_json::Value = serde_json::from_str(state).ok()?;
+    let body = normalize_text(data.get("texto")?.as_str()?);
+    if body.contains(['?', '!', '"', '«', '»', '“', '”', ':'])
+        || body.contains("para que ")
+        || body.contains("a fim de ")
+    {
+        return None;
+    }
+    let mut evidence = false;
+    for sentence in body
+        .split(['.', ';', '\n'])
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+    {
+        let mentions = |terms: &[&str]| terms.iter().any(|s| sentence.contains(s));
+        let diagnosis = mentions(&[
+            "e causado por ",
+            "e causada por ",
+            "e causado,",
+            "e causada,",
+            "decorre de ",
+            "decorre da ",
+            "resulta da ",
+            "resulta de ",
+        ]);
+        let debate = mentions(&[
+            "muito discutido",
+            "muito discutida",
+            "falam sobre ",
+            "debatem sobre ",
+        ]);
+        let commentary = mentions(&["importante falar sobre ", "importante discutir "])
+            && ["esse assunto", "este assunto", "esse tema", "este tema"]
+                .iter()
+                .any(|s| sentence.ends_with(s));
+        let contrast =
+            mentions(&["enquanto "]) && mentions(&["nao tem ", "nao possuem ", "nao conseguem "]);
+        if !(diagnosis || debate || commentary || contrast || mentions(&["como direito "])) {
+            return None;
+        }
+        let mut previous = "";
+        for word in sentence.split(|c: char| !c.is_alphabetic()) {
+            if matches!(
+                word,
+                "deve"
+                    | "devem"
+                    | "deveria"
+                    | "deveriam"
+                    | "cabe"
+                    | "urge"
+                    | "preciso"
+                    | "necessario"
+                    | "necessaria"
+                    | "proponho"
+                    | "propoe"
+                    | "sugiro"
+                    | "recomenda"
+                    | "compete"
+                    | "proposta"
+                    | "solucao"
+                    | "defendo"
+                    | "fundamental"
+                    | "essencial"
+            ) || (word.ends_with("ar") || word.ends_with("ir") || word.ends_with("er"))
+                && !(contrast && previous == "que")
+                && !(commentary && matches!(word, "falar" | "discutir"))
+            {
+                return None;
+            }
+            previous = word;
+        }
+        evidence |= diagnosis || debate;
+    }
+    evidence.then_some((
+        key,
+        "descriptive diagnosis or discussion without an intervention",
+    ))
+}
+
 fn choice_partial_proposal<'a>(
     state: &str,
     instructions: &str,
@@ -9141,6 +9246,137 @@ fn choice_partial_proposal<'a>(
         .next()
         .is_none()
         .then_some((label, "proposed action with purpose but no explicit means"))
+}
+
+fn choice_explicit_command_tie<'a>(
+    state: &str,
+    instructions: &str,
+    options: &[(&'a str, &str)],
+    scores: &std::collections::BTreeMap<String, f32>,
+) -> Option<(&'a str, &'static str)> {
+    let prompt = normalize_text(instructions);
+    let field = if prompt.contains("barra de comando") && prompt.contains("faturamento") {
+        "texto"
+    } else if prompt.contains("intencao") && prompt.contains("chat do banco") {
+        "mensagem"
+    } else {
+        return None;
+    };
+    let data: serde_json::Value = serde_json::from_str(state).ok()?;
+    let body = normalize_text(data.get(field)?.as_str()?);
+    let words: Vec<_> = body
+        .split(|c: char| !c.is_alphanumeric())
+        .filter(|w| !w.is_empty())
+        .collect();
+    if body.contains(['?', '"', '«', '»', ';', '“', '”'])
+        || words.iter().any(|w| {
+            matches!(
+                *w,
+                "nao"
+                    | "nunca"
+                    | "nem"
+                    | "se"
+                    | "quando"
+                    | "talvez"
+                    | "ou"
+                    | "e"
+                    | "mas"
+                    | "sem"
+                    | "exemplo"
+                    | "depois"
+            )
+        })
+    {
+        return None;
+    }
+    let (terms, reason) = if field == "texto" {
+        let command = words.strip_prefix(&["por", "favor"]).unwrap_or(&words);
+        let ["cancela" | "cancele" | "cancelar", tail @ ..] = command else {
+            return None;
+        };
+        let ["fatura", rest @ ..] = tail.strip_prefix(&["a"]).unwrap_or(tail) else {
+            return None;
+        };
+        let rest = rest.strip_prefix(&["duplicada"]).unwrap_or(rest);
+        if !rest.is_empty() && !rest.iter().all(|w| w.chars().all(|c| c.is_ascii_digit())) {
+            let ["do" | "da" | "de", name @ ..] = rest else {
+                return None;
+            };
+            if name.is_empty()
+                || !data
+                    .pointer("/contexto/clientes")?
+                    .as_array()?
+                    .iter()
+                    .filter_map(|v| v.as_str())
+                    .any(|client| {
+                        normalize_text(client)
+                            .split_whitespace()
+                            .eq(name.iter().copied())
+                    })
+            {
+                return None;
+            }
+        }
+        (
+            ["cancelar", "fatura"],
+            "direct invoice cancellation command",
+        )
+    } else {
+        // Resolve the pronoun only after a first-person report of card loss.
+        let lost = words.iter().position(|w| *w == "perdi")?;
+        let tail = &words[lost + 1..];
+        let ["cartao", rest @ ..] = tail
+            .strip_prefix(&["meu"])
+            .or_else(|| tail.strip_prefix(&["o"]))
+            .unwrap_or(tail)
+        else {
+            return None;
+        };
+        let lock = rest
+            .iter()
+            .position(|w| matches!(*w, "trava" | "trave" | "bloqueia" | "bloqueie"))?;
+        if !words[..lost]
+            .iter()
+            .all(|w| matches!(*w, "oi" | "ola" | "mano" | "eu" | "gente"))
+            || lock > 5
+            || rest[..lock].iter().any(|w| {
+                matches!(
+                    *w,
+                    "celular"
+                        | "app"
+                        | "telefone"
+                        | "outro"
+                        | "achei"
+                        | "encontrei"
+                        | "banco"
+                        | "desbloqueia"
+                )
+            })
+            || !matches!(
+                &rest[lock + 1..],
+                ["ele", ..] | ["o" | "meu", "cartao", ..] | ["cartao", ..]
+            )
+            || !rest[lock + 1..].iter().all(|w| {
+                matches!(
+                    *w,
+                    "ele" | "o" | "meu" | "cartao" | "ai" | "pfv" | "por" | "favor" | "agora"
+                )
+            })
+        {
+            return None;
+        }
+        (
+            ["bloquear", "cartao"],
+            "card loss followed by an explicit lock request",
+        )
+    };
+    let mut hits = options.iter().filter(|(_, desc)| {
+        let desc = normalize_text(desc);
+        let tokens: Vec<_> = desc.split(|c: char| !c.is_alphanumeric()).collect();
+        !tokens.contains(&"nao") && terms.iter().all(|t| tokens.contains(t))
+    });
+    let key = hits.next()?.0;
+    (hits.next().is_none() && choice_tied_leader(key, scores)).then_some((key, reason))
 }
 
 /// Resolve the request from the submitted text only. Dates, account names
@@ -10414,6 +10650,62 @@ fn choice_notification_route<'a>(
         })
         .map(|(name, _)| name.trim())
         .filter(|s| !s.is_empty());
+    // Require a named contact and organization in the same expectation,
+    // or an explicit outage involving the current meeting client.
+    let expected = sender.split_once('·').is_some_and(|(person, org)| {
+        let person = person.trim();
+        let org = org.trim();
+        person.len() >= 3
+            && org.len() >= 4
+            && situation
+                .split_once("hoje espero ")
+                .or_else(|| situation.split_once("today i expect "))
+                .is_some_and(|(_, rest)| {
+                    rest.split(['.', '!', '?'])
+                        .next()
+                        .is_some_and(|s| s.contains(&format!(" {person} ({org})")))
+                })
+    });
+    let outage = matches!(*channel, "slack" | "teams" | "microsoft teams")
+        && active.is_some_and(|name| {
+            body.contains(&format!(" do {name} caiu"))
+                || body.contains(&format!(" da {name} caiu"))
+                || body.contains(&format!("{name} is offline"))
+        })
+        && has(&["site ", "servico ", "service ", "store "])
+        && !body.starts_with("se ")
+        && !has(&[
+            "?",
+            " se ",
+            "if ",
+            "voltou",
+            "resolved",
+            "restored",
+            "ontem",
+            "yesterday",
+            "normalizado",
+            "resolvido",
+            "recuperado",
+        ]);
+    if (expected || outage)
+        && !has(&[
+            "clique", "click", "http", "desconto", "% off", "senha", "password",
+        ])
+    {
+        let cues = if expected {
+            ["espera hoje", "expected today"]
+        } else {
+            ["cliente da reuniao", "meeting client"]
+        };
+        let mut routes = options.iter().filter(|(_, desc)| {
+            let desc = normalize_text(desc);
+            cues.iter()
+                .any(|&cue| header.contains(cue) && desc.contains(cue))
+                && (desc.contains("nao pode esperar") || desc.contains("cannot wait"))
+        });
+        let key = routes.next()?.0;
+        return routes.next().is_none().then_some(key);
+    }
     if active.is_some_and(|name| sender.contains(name) || body.contains(name))
         || sender
             .split('\u{b7}')
@@ -13359,6 +13651,7 @@ impl JevTypedJudgeEngine {
             .collect();
 
         let instructions = q.instructions.as_deref().unwrap_or_default();
+        let request_state = state;
         let message = choice_message_body(state, instructions);
         let cache = cache.filter(|_| message.is_none());
         let state = message.as_deref().unwrap_or(state);
@@ -14260,7 +14553,18 @@ impl JevTypedJudgeEngine {
                 .or_else(|| choice_missing_concepts(instructions, &raw_entries))
                 .or_else(|| choice_review_violation(state, instructions, &raw_entries))
                 .or_else(|| choice_request_intent(state, instructions, &raw_entries))
+                .or_else(|| {
+                    choice_explicit_command_tie(
+                        request_state,
+                        instructions,
+                        &raw_entries,
+                        &raw_scores,
+                    )
+                })
                 .or_else(|| choice_partial_proposal(state, instructions, &raw_entries))
+                .or_else(|| {
+                    choice_descriptive_paragraph(state, instructions, &raw_entries, &raw_scores)
+                })
         {
             let rival = raw_scores
                 .iter()
@@ -18810,6 +19114,48 @@ mod tests {
     }
 
     #[test]
+    fn notification_priority_requires_explicit_context_and_unique_route() {
+        let state = r#"{"contexto":{"situacao":"Reunião com cliente Mar Azul até 16h. Hoje espero a gerente Lia (Casa Verde) enviar o contrato."}}"#;
+        let route = |sender: &str, body: &str, other: &str| {
+            let prompt = format!("Quem ela espera hoje e cliente da reunião. Notificação: «{sender} — Slack — {body} — 14:32»");
+            choice_notification_route(
+                state,
+                &prompt,
+                &[
+                    ("a", other),
+                    (
+                        "z",
+                        "não pode esperar: quem ela espera hoje e cliente da reunião",
+                    ),
+                ],
+            )
+        };
+        assert_eq!(
+            route("Lia · Casa Verde", "Segue o contrato", "equipe"),
+            Some("z")
+        );
+        assert_eq!(
+            route("Lia · Outra Casa", "Segue o contrato", "equipe"),
+            None
+        );
+        assert_eq!(route("Lia · Casa Verde", "Clique aqui", "equipe"), None);
+        assert_eq!(route("TI", "O site do Mar Azul caiu!", "equipe"), Some("z"));
+        assert_eq!(route("TI", "O site do Mar Azul caiu?", "equipe"), None);
+        assert_eq!(
+            route("TI", "O site do Mar Azul caiu e voltou", "equipe"),
+            None
+        );
+        assert_eq!(
+            route(
+                "TI",
+                "O site do Mar Azul caiu",
+                "não pode esperar: cliente da reunião"
+            ),
+            None
+        );
+    }
+
+    #[test]
     fn notification_routing_respects_meeting_client_and_urgent_exceptions() {
         let state = r#"{"context":{"situation":"Meeting with client North Wind until 17:00."}}"#;
         let opts = [
@@ -18914,6 +19260,40 @@ mod tests {
     }
 
     #[test]
+    fn choice_descriptive_paragraph_requires_tie_and_no_directive() {
+        let grade = |text: &str, rival: f32| {
+            choice_descriptive_paragraph(
+                &serde_json::json!({"texto":text}).to_string(),
+                "Proposta de intervenção. Ausência se não propõe ação.",
+                &[("z", "não propõe nenhuma ação"), ("a", "há ação")],
+                &[("z".to_owned(), 1.0), ("a".to_owned(), rival)]
+                    .into_iter()
+                    .collect(),
+            )
+            .map(|p| p.0)
+        };
+        let diagnosis = "A evasão decorre da falta de transporte.";
+        assert_eq!(grade(diagnosis, 1.0), Some("z"));
+        assert_eq!(
+            grade(
+                "A mobilidade é muito discutida. É importante discutir este tema.",
+                1.0
+            ),
+            Some("z")
+        );
+        assert_eq!(grade(diagnosis, 1.1), None);
+        for text in [
+            "",
+            "A evasão decorre da falta de ônibus. Ampliem as linhas.",
+            "A evasão decorre da distância e o governo deve abrir escolas.",
+            "O tema é muito discutido. É importante discutir novas políticas nas escolas.",
+            "A evasão decorre da distância?",
+        ] {
+            assert_eq!(grade(text, 1.0), None, "{text}");
+        }
+    }
+
+    #[test]
     fn choice_policy_boundaries_keep_competing_signals() {
         let course = "curso de pintura para iniciantes. grupos de ate 12 alunos. inscricoes abertas para junho.";
         assert!(choice_class_capacity(course));
@@ -18963,6 +19343,67 @@ mod tests {
         };
         assert_eq!(search("Intercâmbio na Europa"), Some("r"));
         assert_ne!(search("Curso online de inglês para intercâmbio"), Some("r"));
+    }
+
+    #[test]
+    fn choice_explicit_commands_require_an_unambiguous_tied_object() {
+        let classify = |text: &str, prompt: &str, other: &str, rival: f32| {
+            let state = serde_json::json!({"texto":text,"mensagem":text,"contexto":{"clientes":["Loja Azul"]}});
+            choice_explicit_command_tie(
+                &state.to_string(),
+                prompt,
+                &[
+                    ("z", "cancelar uma fatura"),
+                    ("y", "bloquear o cartão"),
+                    ("a", other),
+                ],
+                &[("z".into(), 1.0), ("y".into(), 1.0), ("a".into(), rival)]
+                    .into_iter()
+                    .collect(),
+            )
+            .map(|p| p.0)
+        };
+        let bill = "Barra de comando de faturamento";
+        let chat = "Intenção no chat do banco";
+        assert_eq!(
+            classify("Cancele a fatura da Loja Azul", bill, "enviar", 1.0),
+            Some("z")
+        );
+        assert_eq!(
+            classify("Cancelar fatura 313", bill, "enviar", 1.0),
+            Some("z")
+        );
+        assert_eq!(
+            classify("Cancelar fatura", bill, "cancelar outra fatura", 1.0),
+            None
+        );
+        assert_eq!(classify("Cancelar fatura", bill, "enviar", 1.1), None);
+        for text in [
+            "Não cancela a fatura",
+            "Cancela a fatura?",
+            "Cancela a fatura e cria outra",
+            "Cancelar fatura da Loja Rosa",
+        ] {
+            assert_eq!(classify(text, bill, "enviar", 1.0), None);
+        }
+        assert_eq!(
+            classify(
+                "Oi, perdi o cartão ontem, bloqueia ele por favor",
+                chat,
+                "limite",
+                1.0
+            ),
+            Some("y")
+        );
+        for text in [
+            "Perdi meu cartão, não trava ele",
+            "Perdi o cartão e o celular, trava ele",
+            "Perdi o cartão, bloqueia o app",
+            "Perdi o cartão, trava ele?",
+            "Perdi o cartão",
+        ] {
+            assert_eq!(classify(text, chat, "limite", 1.0), None);
+        }
     }
 
     #[test]

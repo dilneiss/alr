@@ -1069,7 +1069,7 @@ impl JevPlaygroundServer {
             .route(
                 "/api/v1/leads/auto-learn",
                 post({
-                    let r = self.real_engines.clone();
+                    let r = self.learning.clone();
                     move |body: Json<serde_json::Value>| {
                         let r = r.clone();
                         async move { handle_lead_auto_learn(r, body).await }
@@ -2480,8 +2480,8 @@ async fn handle_sales_copilot_auto_learn(
         wrong_answer: Some("nenhuma / não cadastrada".to_string()),
         correct_answer: format!("{}: {}", name, argument),
         confidence_before: 0.15,
-        rationale: "Objeção inédita detectada pelo System 1; Professor LLM formulou argumentos e cristalizou na memória de curto/longo prazo para reuso instantâneo.".to_string(),
-        origin: "llm_teacher_crystallized".to_string(),
+        rationale: "ALR local sales policy matched the submitted objection.".to_string(),
+        origin: "alr_sales_policy".to_string(),
         created_at: chrono::Local::now().format("%d/%m/%Y %H:%M:%S").to_string(),
         times_reused: 0,
     };
@@ -2498,7 +2498,7 @@ async fn handle_sales_copilot_auto_learn(
                 "triggers": triggers,
                 "argument": argument
             },
-            "source": "llm_teacher",
+            "source": "alr_sales_policy",
             "state_signature": signature,
             "stored_id": stored.id,
             "total_learned": ledger.count(),
@@ -2542,65 +2542,63 @@ async fn handle_lead_message(
 }
 
 async fn handle_lead_auto_learn(
-    engines: Arc<PlaygroundRealEngines>,
+    ledger: Arc<LearningLedger>,
     Json(payload): Json<serde_json::Value>,
 ) -> impl IntoResponse {
+    let start = std::time::Instant::now();
     let question = payload["question"].as_str().unwrap_or("").trim();
-    if question.is_empty() {
-        return (
-            axum::http::StatusCode::BAD_REQUEST,
-            Json(
-                serde_json::json!({ "success": false, "error": "Campo 'question' é obrigatório" }),
-            ),
-        )
-            .into_response();
+    let answer = payload["answer"].as_str().unwrap_or("").trim();
+    if question.is_empty() || question.len() > 1024 || answer.len() > 4096 {
+        return (axum::http::StatusCode::BAD_REQUEST, Json(serde_json::json!({
+            "success": false, "error": "Provide a question (1–1024 bytes) and optional reviewed answer (up to 4096 bytes)."
+        }))).into_response();
     }
-
-    let mut engine = engines.lead_engine.write().await;
-    let teacher = alr_agent::lead_intake::MockPrevidenciarioLlmTeacher::new();
-    match engine.auto_learn_legal_question(question, &teacher).await {
-        Ok(answer) => (
-            axum::http::StatusCode::OK,
-            Json(serde_json::json!({
-                "success": true,
-                "question": question,
-                "answer": answer,
-                "learned_into_qdrant": true,
-                "cost_usd": 0.0,
-                "latency_micros": 18,
-            })),
-        )
-            .into_response(),
-        Err(err) => (
-            axum::http::StatusCode::INTERNAL_SERVER_ERROR,
-            Json(serde_json::json!({ "success": false, "error": err.to_string() })),
-        )
-            .into_response(),
-    }
+    let module = "lead_review";
+    let signature = learning_signature(module, question);
+    let entry = if answer.is_empty() {
+        ledger.resolve(module, &signature)
+    } else {
+        Some(ledger.record(LearnedDecision {
+            id: uuid::Uuid::new_v4().to_string(),
+            module: module.into(),
+            state_signature: signature,
+            state_excerpt: question.to_owned(),
+            wrong_answer: None,
+            correct_answer: answer.to_owned(),
+            confidence_before: 0.0,
+            rationale: "Manually supplied Playground answer".into(),
+            origin: "human".into(),
+            created_at: chrono::Utc::now().to_rfc3339(),
+            times_reused: 0,
+        }))
+    };
+    Json(serde_json::json!({
+        "success": true, "source": "alr_learning_ledger", "needs_review": entry.is_none(),
+        "answer": entry.map(|e| e.correct_answer), "learned_into_qdrant": false,
+        "latency_micros": start.elapsed().as_micros(), "cost_usd": 0.0
+    })).into_response()
 }
 
+// Keep the original endpoint for existing clients. No remote teacher is called.
 async fn handle_lead_validate_llm(
     engines: Arc<PlaygroundRealEngines>,
     Json(_payload): Json<serde_json::Value>,
 ) -> impl IntoResponse {
-    let engine = engines.lead_engine.read().await;
     let lead = engines.current_lead.read().await;
-    let teacher = alr_agent::lead_intake::MockPrevidenciarioLlmTeacher::new();
-    match engine.validate_lead_with_llm(&lead, &teacher).await {
-        Ok(res) => (
-            axum::http::StatusCode::OK,
-            Json(serde_json::json!({
-                "success": true,
-                "validation": res,
-            })),
-        )
-            .into_response(),
-        Err(err) => (
-            axum::http::StatusCode::INTERNAL_SERVER_ERROR,
-            Json(serde_json::json!({ "success": false, "error": err.to_string() })),
-        )
-            .into_response(),
-    }
+    let (score, status, reason) = alr_agent::lead_intake::PrevidenciarioRuleEngine::score_lead(&lead);
+    Json(serde_json::json!({
+        "success": true, "source": "alr_lead_rules",
+        "validation": {
+            "score": score, "status": status,
+            "is_approved_for_human": status.is_qualified(),
+            "legal_thesis_summary": format!("ALR · {} · {score:.0}/100", status.badge_label()),
+            "recommended_action": reason.unwrap_or_else(|| if status.is_qualified() {
+                "Route to a human reviewer.".to_owned()
+            } else {
+                "Review the submitted information before handover.".to_owned()
+            })
+        }
+    }))
 }
 
 async fn handle_lead_current(engines: Arc<PlaygroundRealEngines>) -> impl IntoResponse {
@@ -10466,9 +10464,9 @@ pub fn render_playground_html() -> String {
                 <div class="info-guide-header">
                     <div class="info-guide-title-wrap">
                         <span class="info-guide-badge">WHATSAPP PREVIDENCIÁRIO INTELIGENTE</span>
-                        <span class="info-guide-title">Triagem, Entidades, Viabilidade & Handover com Qdrant & System 1</span>
+                        <span class="info-guide-title">ALR local intake, scoring and handover</span>
                     </div>
-                    <span style="font-size: 11px; color: var(--accent-lime); font-family: var(--font-mono);">Latência: ~400 µs • Custo: $0.00 • Qdrant 1536d / BM25</span>
+                    <span style="font-size: 11px; color: var(--accent-lime); font-family: var(--font-mono);">ALR · Local rules and reviewed answers</span>
                 </div>
                 <div class="info-guide-grid">
                     <div class="info-guide-box">
@@ -10485,7 +10483,7 @@ pub fn render_playground_html() -> String {
                     </div>
                     <div class="info-guide-box">
                         <div class="info-box-title">🎓 Auto-Aprendizado</div>
-                        <p class="info-box-text">Perguntas inéditas são respondidas pelo Professor LLM e memorizadas no Qdrant na hora. As próximas consultas respondem em microssegundos com custo zero.</p>
+                        <p class="info-box-text">Look up a question or supply a reviewed answer to teach the local ALR ledger. Use fictional data only.</p>
                     </div>
                     <div class="info-guide-box">
                         <div class="info-box-title">🛡️ Filtro Anti-Spam</div>
@@ -10640,7 +10638,7 @@ pub fn render_playground_html() -> String {
                         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
                             <span style="font-size: 13px; font-weight: 600; color: var(--text-primary); display: flex; align-items: center; gap: 6px;">
                                 <span>👨‍⚖️</span>
-                                <span>Validação com LLM Especialista (Fallback)</span>
+                                <span>Local ALR qualification rules</span>
                             </span>
                             <button class="btn-api-modal" onclick="runLeadLlmValidation()" style="padding: 4px 10px; font-size: 11px; background: rgba(0, 210, 255, 0.12); border-color: rgba(0, 210, 255, 0.35); color: var(--accent-cyan);">
                                 <span>⚡</span>
@@ -10651,7 +10649,7 @@ pub fn render_playground_html() -> String {
                             Audita o parecer e as regras jurídicas antes de enviar a petição ou distribuir para o sócio responsável.
                         </p>
                         <div id="wa-llm-val-result" style="background: rgba(0, 0, 0, 0.25); border: 1px solid var(--border-subtle); border-radius: 6px; padding: 10px; font-size: 12px; color: var(--text-secondary); min-height: 48px; line-height: 1.45;">
-                            Clique em "Validar Dossiê" para solicitar auditoria independente ao modelo.
+                            Run the local rules to check the current profile.
                         </div>
                     </div>
 
@@ -10660,14 +10658,15 @@ pub fn render_playground_html() -> String {
                         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
                             <span style="font-size: 13px; font-weight: 600; color: var(--text-primary); display: flex; align-items: center; gap: 6px;">
                                 <span>🧠</span>
-                                <span>Auto-Aprendizado Jurídico (Qdrant 1536d)</span>
+                                <span>ALR · Reviewed answers</span>
                             </span>
                             <span style="font-size: 10.5px; color: var(--accent-lime); font-family: var(--font-mono);">Embeddings L2</span>
                         </div>
                         <p style="font-size: 11.5px; color: var(--text-secondary); margin: 0 0 10px 0;">
-                            Ensine regras de transição inéditas (ex: Pedágio 50% ou 100%, BPC/LOAS sem CadÚnico). O runtime grava no Qdrant para sempre.
+                            Leave the answer blank to look up a question. Enter a reviewed answer to save or replace it locally. Use fictional data only.
                         </p>
                         <div style="display: flex; gap: 8px; margin-bottom: 8px;">
+                            <input type="text" class="wa-text-input" id="wa-learn-answer" aria-label="Reviewed answer" placeholder="Optional reviewed answer">
                             <input type="text" class="wa-text-input" id="wa-learn-input-q" placeholder="Ex: Qual a carência mínima para aposentadoria por idade?" style="font-size: 12px; padding: 7px 10px;">
                             <button class="btn-api-modal" onclick="runLeadAutoLearnQdrant()" style="padding: 6px 12px; font-size: 11px; white-space: nowrap; background: rgba(0, 255, 136, 0.12); border-color: rgba(0, 255, 136, 0.35); color: var(--accent-lime);">
                                 <span>🧠</span>
@@ -17466,7 +17465,8 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
                 cctvThreatVal.style.color = (data.highest_threat === 'Invasão Crítica' || data.highest_threat === 'InvasaoCritica') ? '#ef4444' : '#10b981';
                 cctvLatencyVal.textContent = `<${data.latency_micros} µs (CPU)`;
                 cctvEntityVal.textContent = (data.events && data.events.length > 0) ? data.events[0].kind : 'Nenhuma';
-                cctvMotionVal.textContent = `${(Math.random() * 15 + (cctvSimulateIntruder ? 65 : 2)).toFixed(1)}%`;
+                const motion = Math.max(0, ...data.events.map(event => event.motion_intensity));
+                cctvMotionVal.textContent = Number.isFinite(motion) ? (100 * motion).toFixed(1) + '%' : '—';
 
                 if (data.toast_dispatched || data.highest_threat.includes('Crítica') || data.highest_threat.includes('Critica')) {
                     cctvAlertBanner.style.display = 'flex';
@@ -19750,26 +19750,13 @@ Content-Type: application/json
   }
 }<button class="btn-copy-code" onclick="copySnippet(this)">Copiar</button></div>
 
-    <div style="font-size:13px; font-weight:700; color:#ffffff; margin-top:20px;">4. Ciclo de Auto-Aprendizado Legal no Qdrant</div>
-    <p style="font-size:12px; color:#cbd5e1; line-height:1.6;">
-        Quando um cliente pergunta sobre uma tese inédita (ex: <em>"Mulher com 57 anos entra na regra do pedágio de 100%?"</em>), o ALR consulta o Professor LLM especialista e salva os vetores no Qdrant. Na próxima vez que qualquer cliente fizer essa pergunta, o ALR responde direto da memória em 18 µs sem chamar a LLM!
-    </p>
-    <div class="cli-code-block">// Auto-aprendizado de nova tese legal
-POST /api/v1/leads/auto-learn
+    <div style="font-size:13px; font-weight:700; color:#ffffff; margin-top:20px;">4. Local ALR learning</div>
+    <p>Send a reviewed answer to teach ALR. Omit the answer to look it up. Unknown questions return needs_review. Use fictional data only.</p>
+    <div class="cli-code-block">POST /api/v1/leads/auto-learn
 Content-Type: application/json
 
-{
-  "question": "Qual a idade mínima da regra de transição do pedágio de 100% para mulher?"
-}
-
-// Retorno instantâneo:
-{
-  "success": true,
-  "learned_into_qdrant": true,
-  "answer": "Na regra do pedágio de 100% (EC 103/2019), a idade mínima para a mulher é de 57 anos...",
-  "latency_micros": 18,
-  "cost_usd": 0.0
-}<button class="btn-copy-code" onclick="copySnippet(this)">Copiar</button></div>
+{"question":"Where is the intake form?", "answer":"In the demo portal."}
+<button class="btn-copy-code" onclick="copySnippet(this)">Copiar</button></div>
 `
             }
         ];
@@ -21619,7 +21606,7 @@ Lead Frio: apenas olhando, documentação, onde posso baixar`;
             if (!text) return;
 
             resultBox.style.display = 'flex';
-            resultBox.innerHTML = '<span style="color: #c084fc;">🧠 Consultando Professor LLM e formulando argumento de quebra...</span>';
+            resultBox.innerHTML = '<span style="color: #c084fc;">🧠 Matching local ALR sales rules…</span>';
 
             try {
                 const resp = await fetch('/api/v1/sales-copilot/auto-learn', {
@@ -21633,7 +21620,7 @@ Lead Frio: apenas olhando, documentação, onde posso baixar`;
                 const obj = data.learned_objection;
                 resultBox.innerHTML = `
                     <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(168, 85, 247, 0.3); padding-bottom: 6px;">
-                        <span style="color: #c084fc; font-weight: 700; font-size: 12px;">✨ Nova Objeção Ensinada pelo Professor LLM & Cristalizada na Memória!</span>
+                        <span style="color: #c084fc; font-weight: 700; font-size: 12px;">✨ ALR saved a local sales response</span>
                         <span style="font-family: var(--font-mono); font-size: 11px; color: var(--accent-lime);">Regra Gravada: ${data.state_signature.slice(0, 16)}...</span>
                     </div>
 
@@ -22074,7 +22061,7 @@ Lead Frio: apenas olhando, documentação, onde posso baixar`;
         window.runLeadLlmValidation = async function() {
             const resultBox = document.getElementById('wa-llm-val-result');
             if (!resultBox) return;
-            resultBox.innerHTML = '⚖️ Solicitando auditoria ao Professor LLM Especialista...';
+            resultBox.innerHTML = '⚖️ Running ALR rules…';
 
             try {
                 const resp = await fetch('/api/v1/leads/validate-llm', {
@@ -22093,7 +22080,7 @@ Lead Frio: apenas olhando, documentação, onde posso baixar`;
                         <div style="font-size: 11px; color: #8696a0;">Recomendação: ${escapeHtml(v.recommended_action || '')}</div>
                     `;
                 } else {
-                    resultBox.innerHTML = '<span style="color: #ff4444;">Erro ao validar dossiê via LLM.</span>';
+                    resultBox.innerHTML = '<span style="color: #ff4444;">ALR could not score this profile.</span>';
                 }
             } catch (err) {
                 resultBox.innerHTML = `<span style="color: #ff4444;">Erro de conexão: ${err.message}</span>`;
@@ -22106,22 +22093,21 @@ Lead Frio: apenas olhando, documentação, onde posso baixar`;
             if (!input || !feedback) return;
             const question = input.value.trim();
             if (!question) return;
-            input.value = '';
-            feedback.innerHTML = '🧠 Consultando Professor LLM e gerando embeddings para o Qdrant...';
+            const answer = document.getElementById('wa-learn-answer');
+            feedback.textContent = 'Checking local ALR memory…';
 
             try {
                 const resp = await fetch('/api/v1/leads/auto-learn', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ question: question })
+                    body: JSON.stringify({ question, answer: answer.value.trim() })
                 });
                 if (resp.ok) {
                     const data = await resp.json();
-                    feedback.innerHTML = `
-                        <span style="color: #00ff88;">✅ Aprendido com Sucesso!</span><br>
-                        <span style="color: #e9edef;">R: "${escapeHtml(data.answer)}"</span><br>
-                        <span style="color: #8696a0;">Gravado no Qdrant • Próxima consulta em ${data.latency_micros} µs • Custo: $0.00</span>
-                    `;
+                    feedback.textContent = data.needs_review
+                        ? 'No reviewed answer yet. Enter one above to teach ALR.'
+                        : 'ALR · ' + data.answer + ' · ' + data.latency_micros + ' µs';
+                    if (!data.needs_review) answer.value = '';
                 } else {
                     feedback.innerHTML = '<span style="color: #ff4444;">Erro ao memorizar pergunta jurídica.</span>';
                 }

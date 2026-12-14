@@ -186,7 +186,7 @@ impl PlaygroundRealEngines {
             tool_offloader: Arc::new(ToolResultOffloader::default()),
             context_compactor: Arc::new(ContextCompactor::default()),
             background_task_manager: Arc::new(BackgroundTaskManager::default()),
-            lead_engine: Arc::new(tokio::sync::RwLock::new(LeadIntakeEngine::default())),
+            lead_engine: Arc::new(tokio::sync::RwLock::new(LeadIntakeEngine::new("5511999998888"))),
             current_lead: Arc::new(tokio::sync::RwLock::new(LeadProfile::new(
                 "lead_prev_01".to_string(),
                 "Maria Aparecida (Lead Previdenciário)",
