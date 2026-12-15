@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ALR - Central de Suporte & Autoaprendizado em Tempo Real</title>
+    <title>ALR - Support Center & Real-Time Self-Learning</title>
     <style>
         :root {
             --bg-primary: #0f172a;
@@ -33,7 +33,7 @@
             overflow: hidden;
         }
 
-        /* Sidebar de Telemetria */
+        /* Telemetry Sidebar */
         .telemetry-sidebar {
             width: 360px;
             background-color: var(--bg-secondary);
@@ -84,7 +84,7 @@
         .pill-yellow { background: rgba(250, 204, 21, 0.2); color: var(--accent-yellow); }
         .pill-purple { background: rgba(192, 132, 252, 0.2); color: var(--accent-purple); }
 
-        /* Área de Chat Principal */
+        /* Main Chat Area */
         .chat-container {
             flex: 1;
             display: flex;
@@ -223,58 +223,58 @@
 </head>
 <body>
 
-    <!-- Sidebar de Diagnóstico Cognitivo -->
+    <!-- Cognitive Diagnostics Sidebar -->
     <aside class="telemetry-sidebar">
         <div class="badge-header">ALR Cognitive Telemetry</div>
         
         <div class="card">
             <div class="card-title">
-                <span>Decisão Atual</span>
+                <span>Current Decision</span>
                 <span id="source-badge" class="pill pill-green">Local Skill</span>
             </div>
-            <div class="stat-value" id="current-intent">Aguardando entrada...</div>
+            <div class="stat-value" id="current-intent">Waiting for input...</div>
         </div>
 
         <div class="card">
             <div class="card-title">
-                <span>Consulta à LLM (Tokens)</span>
+                <span>LLM Calls (Tokens)</span>
                 <span id="llm-pill" class="pill pill-green">Zero LLM</span>
             </div>
             <div style="font-size: 0.85rem; color: var(--text-muted);" id="llm-explanation">
-                O runtime usará a política local com latência de ~3 µs.
+                The runtime will use the local policy with ~3 µs latency.
             </div>
         </div>
 
         <div class="card">
-            <div class="card-title">Métricas da Sessão</div>
+            <div class="card-title">Session Metrics</div>
             <div style="display: flex; justify-content: space-between; margin-bottom: 6px;">
-                <span style="color: var(--text-muted); font-size: 0.85rem;">Chamados Resolvidos:</span>
+                <span style="color: var(--text-muted); font-size: 0.85rem;">Resolved Tickets:</span>
                 <strong id="resolved-count">0</strong>
             </div>
             <div style="display: flex; justify-content: space-between; margin-bottom: 6px;">
-                <span style="color: var(--text-muted); font-size: 0.85rem;">Skills Cristalizadas:</span>
-                <strong id="skills-count">3 ativas</strong>
+                <span style="color: var(--text-muted); font-size: 0.85rem;">Crystallised Skills:</span>
+                <strong id="skills-count">3 active</strong>
             </div>
             <div style="display: flex; justify-content: space-between;">
-                <span style="color: var(--text-muted); font-size: 0.85rem;">Autonomia Local:</span>
+                <span style="color: var(--text-muted); font-size: 0.85rem;">Local Autonomy:</span>
                 <strong style="color: var(--accent-green);" id="autonomy-rate">100.0%</strong>
             </div>
         </div>
 
         <div class="card" style="flex: 1; overflow-y: auto;">
-            <div class="card-title">Trilha Causal & Log</div>
+            <div class="card-title">Causal Trail & Log</div>
             <div id="causal-logs" style="font-size: 0.75rem; color: var(--text-muted); font-family: monospace; display: flex; flex-direction: column; gap: 8px;">
-                <div>[00:00] Runtime pronto em modo local.</div>
+                <div>[00:00] Runtime ready in local mode.</div>
             </div>
         </div>
     </aside>
 
-    <!-- Área de Chat -->
+    <!-- Chat Area -->
     <main class="chat-container">
         <header class="chat-header">
             <div class="chat-title">
-                <h2>Central de Atendimento ao Cliente</h2>
-                <p>Processamento e Aprendizado Autônomo com Verificação de Segurança</p>
+                <h2>Customer Support Center</h2>
+                <p>Autonomous Processing and Learning with Safety Verification</p>
             </div>
             <div>
                 <span class="pill pill-purple">Runtime: alr-agent v0.1.0</span>
@@ -283,22 +283,22 @@
 
         <section class="messages-area" id="messages-container">
             <div class="message-bubble agent-message">
-                Olá! Sou o assistente autônomo do ALR. Como posso ajudar com seu pedido, estorno ou suporte técnico hoje?
+                Hello! I am the ALR autonomous assistant. How can I help with your order, refund or technical support today?
                 <div class="meta-tag">
-                    <span>Sistema</span> • <span>Pronto</span>
+                    <span>System</span> • <span>Ready</span>
                 </div>
             </div>
         </section>
 
         <footer class="input-bar" style="flex-direction: column;">
             <div style="display: flex; gap: 12px; width: 100%;">
-                <input type="text" id="user-input" placeholder="Digite sua dúvida ou problema (ex: Cancelei meu pedido ord_0005 e não recebi o estorno)..." autocomplete="off" />
-                <button class="send-btn" id="send-button">Enviar</button>
+                <input type="text" id="user-input" placeholder="Type your question or issue (e.g. I cancelled order ord_0005 and did not get the refund)..." autocomplete="off" />
+                <button class="send-btn" id="send-button">Send</button>
             </div>
             <div class="quick-prompts">
-                <button class="quick-btn" onclick="sendQuick('Cancelei meu pedido ord_0005 e ainda não recebi meu estorno de volta.')">Estorno de Pedido Cancelado (ord_0005)</button>
-                <button class="quick-btn" onclick="sendQuick('Identifiquei duas cobranças na mesma fatura do meu cartão.')">Cobrança Duplicada</button>
-                <button class="quick-btn" onclick="sendQuick('Meu pagamento foi recusado pelo gateway.')">Pagamento Recusado</button>
+                <button class="quick-btn" onclick="sendQuick('I cancelled order ord_0005 and still have not received my refund back.')">Cancelled Order Refund (ord_0005)</button>
+                <button class="quick-btn" onclick="sendQuick('I found two charges on the same invoice on my card.')">Duplicate Charge</button>
+                <button class="quick-btn" onclick="sendQuick('My payment was declined by the gateway.')">Declined Payment</button>
             </div>
         </footer>
     </main>
@@ -339,22 +339,22 @@
 
         function processMessage(text) {
             const lower = text.toLowerCase();
-            let intent = "ConsultaGeral";
-            let reply = "Entendi sua mensagem. Um atendente especializado irá acompanhar seu caso.";
+            let intent = "GeneralInquiry";
+            let reply = "I understood your message. A specialised agent will follow your case.";
             let isNew = false;
 
-            if (lower.includes("cancel") || lower.includes("estorno") || lower.includes("reembols")) {
+            if (lower.includes("cancel") || lower.includes("refund") || lower.includes("chargeback")) {
                 intent = "RefundPending";
-                reply = "Identificamos que seu estorno referente ao pedido cancelado já está em processamento junto à adquirente. O saldo constará em sua fatura em 5 a 10 dias úteis (ou até 24h para PIX).";
-            } else if (lower.includes("duplicad") || lower.includes("duas vezes") || lower.includes("duas cobranças")) {
+                reply = "We found that your refund for the cancelled order is already being processed by the card issuer. The amount will appear on your invoice in 5 to 10 business days (or up to 24h for PIX).";
+            } else if (lower.includes("duplicat") || lower.includes("twice") || lower.includes("two charges")) {
                 intent = "DuplicateCharge";
-                reply = "Localizamos as duas transações idênticas registradas. A duplicidade foi cancelada automaticamente e o reembolso do valor sobressalente foi solicitado imediatamente ao Gateway Stripe.";
-            } else if (lower.includes("recusad") || lower.includes("falh") || lower.includes("negad")) {
+                reply = "We located the two identical transactions. The duplicate was cancelled automatically and the refund of the extra amount was requested immediately to the Stripe Gateway.";
+            } else if (lower.includes("declin") || lower.includes("fail") || lower.includes("denied")) {
                 intent = "PaymentFailed";
-                reply = "Seu pagamento anterior não pôde ser processado pela emissora do cartão. Um novo link seguro de pagamento foi gerado e enviado ao seu e-mail cadastrado.";
+                reply = "Your previous payment could not be processed by the card issuer. A new secure payment link was generated and sent to your registered e-mail.";
             }
 
-            // Verifica se este problema é novo nesta sessão
+            // Check whether this issue is new in this session
             if (!learnedIntents.has(intent)) {
                 isNew = true;
                 learnedIntents.add(intent);
@@ -368,17 +368,17 @@
             if (isNew) {
                 document.getElementById('source-badge').innerText = "LLM Oracle (Cold Start)";
                 document.getElementById('source-badge').className = "pill pill-yellow";
-                document.getElementById('llm-pill').innerText = "1 Chamada LLM";
+                document.getElementById('llm-pill').innerText = "1 LLM Call";
                 document.getElementById('llm-pill').className = "pill pill-yellow";
-                document.getElementById('llm-explanation').innerText = "Intenção nova detectada. O LLM Teacher ensinou a skill e validou o procedimento no sandbox.";
-                appendLog(`[COLD-START] Intenção '${intent}' aprendida via LLM Teacher e cristalizada em SQLite.`);
+                document.getElementById('llm-explanation').innerText = "New intent detected. The LLM Teacher taught the skill and validated the procedure in the sandbox.";
+                appendLog(`[COLD-START] Intent '${intent}' learned via LLM Teacher and crystallised in SQLite.`);
             } else {
                 document.getElementById('source-badge').innerText = "LearnedSkill (Local)";
                 document.getElementById('source-badge').className = "pill pill-green";
                 document.getElementById('llm-pill').innerText = "Zero Tokens (0 LLM)";
                 document.getElementById('llm-pill').className = "pill pill-green";
-                document.getElementById('llm-explanation').innerText = "Resolvido instantaneamente pela política local sem chamadas externas.";
-                appendLog(`[LOCAL AUTONOMY] Resposta de '${intent}' gerada via LearnedSkill em 2.4 µs.`);
+                document.getElementById('llm-explanation').innerText = "Resolved instantly by the local policy without external calls.";
+                appendLog(`[LOCAL AUTONOMY] Reply for '${intent}' generated via LearnedSkill in 2.4 µs.`);
             }
 
             const total = resolvedCount;
@@ -386,9 +386,9 @@
             document.getElementById('autonomy-rate').innerText = `${autoRate}%`;
 
             setTimeout(() => {
-                const metaText = isNew 
-                    ? `<span>Decisão: LLM Teacher</span> • <span>Skill v1 Ativada</span> • <span>Sandbox: PASS</span>`
-                    : `<span>Decisão: LearnedSkill</span> • <span>Zero Tokens</span> • <span>Latência: 2.4 µs</span>`;
+                const metaText = isNew
+                    ? `<span>Decision: LLM Teacher</span> • <span>Skill v1 Activated</span> • <span>Sandbox: PASS</span>`
+                    : `<span>Decision: LearnedSkill</span> • <span>Zero Tokens</span> • <span>Latency: 2.4 µs</span>`;
                 appendMessage('agent', reply, metaText);
             }, 300);
         }
@@ -397,7 +397,7 @@
             const text = userInput.value.trim();
             if (!text) return;
 
-            appendMessage('user', text, '<span>Você</span>');
+            appendMessage('user', text, '<span>You</span>');
             userInput.value = '';
             processMessage(text);
         }

@@ -171,6 +171,7 @@ struct Template {
     weights: Vec<f32>,
     weight_sum: f32,
     zero_sq: f32,
+    masked: bool,
 }
 
 impl Template {
@@ -202,6 +203,7 @@ impl Template {
             width: plane.width,
             height: plane.height,
             zero_mean,
+            masked: mask.iter().any(|weight| (*weight - 1.0).abs() > 1e-6),
             weights: mask.to_vec(),
             weight_sum,
             zero_sq,
@@ -213,18 +215,31 @@ impl Template {
         let mut cross = 0.0f32;
         let mut window_sum = 0.0f32;
         let mut window_sq = 0.0f32;
-        for ty in 0..self.height {
-            let row = (oy + ty) * plane.width + ox;
-            let template_row = ty * self.width;
-            for tx in 0..self.width {
-                let weight = self.weights[template_row + tx];
-                if weight == 0.0 {
-                    continue;
+        if !self.masked {
+            for ty in 0..self.height {
+                let start = (oy + ty) * plane.width + ox;
+                let row = &plane.data[start..start + self.width];
+                let template_row = &self.zero_mean[ty * self.width..ty * self.width + self.width];
+                for (value, zero_mean) in row.iter().zip(template_row.iter()) {
+                    cross += zero_mean * value;
+                    window_sum += value;
+                    window_sq += value * value;
                 }
-                let value = plane.data[row + tx];
-                cross += weight * self.zero_mean[template_row + tx] * value;
-                window_sum += weight * value;
-                window_sq += weight * value * value;
+            }
+        } else {
+            for ty in 0..self.height {
+                let row = (oy + ty) * plane.width + ox;
+                let template_row = ty * self.width;
+                for tx in 0..self.width {
+                    let weight = self.weights[template_row + tx];
+                    if weight == 0.0 {
+                        continue;
+                    }
+                    let value = plane.data[row + tx];
+                    cross += weight * self.zero_mean[template_row + tx] * value;
+                    window_sum += weight * value;
+                    window_sq += weight * value * value;
+                }
             }
         }
         let variance = window_sq - (window_sum * window_sum) / self.weight_sum;

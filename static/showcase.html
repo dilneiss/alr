@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ALR - Autonomous Learning Runtime &bull; Vitrine Interativa Completa</title>
+  <title>ALR - Autonomous Learning Runtime &bull; Full Interactive Showcase</title>
   <style>
     :root {
       --bg-dark: #060911;
@@ -258,93 +258,93 @@
     </a>
 
     <nav class="nav-tabs">
-      <button class="nav-btn active" onclick="switchTab('cycle')">🧠 Ciclo Cognitivo</button>
-      <button class="nav-btn" onclick="switchTab('whatsapp')">📱 WhatsApp (20 Nichos)</button>
-      <button class="nav-btn" onclick="switchTab('games')">🦖 Jogos & Safety Shield</button>
+      <button class="nav-btn active" onclick="switchTab('cycle')">🧠 Cognitive Cycle</button>
+      <button class="nav-btn" onclick="switchTab('whatsapp')">📱 WhatsApp (20 Niches)</button>
+      <button class="nav-btn" onclick="switchTab('games')">🦖 Games & Safety Shield</button>
       <button class="nav-btn" onclick="switchTab('3d')">🧊 Lab 3D & A*</button>
-      <button class="nav-btn" onclick="switchTab('roi')">💰 Calculadora de ROI</button>
+      <button class="nav-btn" onclick="switchTab('roi')">💰 ROI Calculator</button>
     </nav>
   </header>
 
   <!-- Hero Section -->
   <section class="hero">
-    <div class="hero-badge">⚡ 100% Autônomo Local &bull; 0 Tokens em Rotinas &bull; Latência em Microssegundos</div>
-    <h2>A Inteligência que Aprende com a LLM,<br/>mas Não Depende da LLM para Executar.</h2>
+    <div class="hero-badge">⚡ 100% Local Autonomy &bull; 0 Tokens in Routines &bull; Microsecond Latency</div>
+    <h2>The Intelligence that Learns from the LLM,<br/>but Does Not Depend on the LLM to Run.</h2>
     <p>
-      O ALR é o primeiro runtime de agentes de alta performance construído do zero em Rust que transforma instruções de modelos em procedimentos locais cristalizados, garantindo velocidade brutal, custo zero de tokens e imunidade a falhas de rede.
+      ALR is the first high-performance agent runtime built from scratch in Rust that turns model instructions into crystallised local procedures, giving extreme speed, zero token cost and immunity to network failures.
     </p>
     <div class="hero-quote">
-      "A LLM pode ensinar o agente, mas não precisa controlar permanentemente o agente."
+      "The LLM can teach the agent, but it does not need to control the agent forever."
     </div>
   </section>
 
   <!-- Content Area -->
   <main class="content-area">
 
-    <!-- TAB 1: O CICLO COGNITIVO INTERATIVO -->
+    <!-- TAB 1: THE INTERACTIVE COGNITIVE CYCLE -->
     <section class="tab-section active" id="tab-cycle">
       <div class="glass-card">
-        <h3 style="font-size: 20px; font-weight: 800; margin-bottom: 6px; color: #fff;">O Ciclo Cognitivo de 5 Etapas do ALR</h3>
-        <p style="font-size: 14px; color: var(--text-muted);">Clique em qualquer etapa abaixo para inspecionar o fluxo de dados em tempo real:</p>
+        <h3 style="font-size: 20px; font-weight: 800; margin-bottom: 6px; color: #fff;">The 5-Step Cognitive Cycle of ALR</h3>
+        <p style="font-size: 14px; color: var(--text-muted);">Click any step below to inspect the data flow in real time:</p>
 
         <div class="cycle-flow">
           <div class="cycle-node highlighted" onclick="inspectNode(1)">
-            <span class="node-step">Etapa 1</span>
-            <span class="node-title">Incerteza / Cold Start</span>
-            <span class="node-desc">Nova tarefa ou dúvida inédita chega ao runtime.</span>
-            <span class="node-cost cost-oracle">1 Chamada LLM (Ensino)</span>
+            <span class="node-step">Step 1</span>
+            <span class="node-title">Uncertainty / Cold Start</span>
+            <span class="node-desc">A new task or unseen question reaches the runtime.</span>
+            <span class="node-cost cost-oracle">1 LLM Call (Teaching)</span>
           </div>
 
           <div class="cycle-node" onclick="inspectNode(2)">
-            <span class="node-step">Etapa 2</span>
+            <span class="node-step">Step 2</span>
             <span class="node-title">WASM Skill Sandbox</span>
-            <span class="node-desc">Procedimento é validado em container isolado de 32MB.</span>
+            <span class="node-desc">The procedure is validated in an isolated 32MB container.</span>
             <span class="node-cost cost-zero">Zero Host Risk</span>
           </div>
 
           <div class="cycle-node" onclick="inspectNode(3)">
-            <span class="node-step">Etapa 3</span>
-            <span class="node-title">Memória & Cristalização</span>
-            <span class="node-desc">Skill ativa é gravada no SQLite com hash SHA-256.</span>
-            <span class="node-cost cost-zero">Persistência Permanente</span>
+            <span class="node-step">Step 3</span>
+            <span class="node-title">Memory & Crystallisation</span>
+            <span class="node-desc">The active skill is saved to SQLite with a SHA-256 hash.</span>
+            <span class="node-cost cost-zero">Permanent Persistence</span>
           </div>
 
           <div class="cycle-node" onclick="inspectNode(4)">
-            <span class="node-step">Etapa 4</span>
-            <span class="node-title">Execução Local Contínua</span>
-            <span class="node-desc">Todas as requisições futuras são resolvidas localmente.</span>
+            <span class="node-step">Step 4</span>
+            <span class="node-title">Continuous Local Execution</span>
+            <span class="node-desc">All future requests are resolved locally.</span>
             <span class="node-cost cost-zero">0 Tokens &bull; 3.2 µs</span>
           </div>
 
           <div class="cycle-node" onclick="inspectNode(5)">
-            <span class="node-step">Etapa 5</span>
+            <span class="node-step">Step 5</span>
             <span class="node-title">Cycle Safety Shield</span>
-            <span class="node-desc">Invariantes físicas e regras bloqueiam ações perigosas.</span>
-            <span class="node-cost cost-zero">&lt; 100 ns Intervenção</span>
+            <span class="node-desc">Physical invariants and rules block dangerous actions.</span>
+            <span class="node-cost cost-zero">&lt; 100 ns Intervention</span>
           </div>
         </div>
 
         <!-- Node Details Display -->
         <div id="cycle-details-box" style="margin-top: 20px; background: #080d1a; border: 1px solid var(--border-glow); border-radius: 12px; padding: 20px;">
-          <h4 id="cycle-det-title" style="color: var(--accent-cyan); font-size: 16px; margin-bottom: 8px;">Etapa 1: Incerteza / Cold Start (A LLM como Professora)</h4>
+          <h4 id="cycle-det-title" style="color: var(--accent-cyan); font-size: 16px; margin-bottom: 8px;">Step 1: Uncertainty / Cold Start (The LLM as Teacher)</h4>
           <p id="cycle-det-desc" style="font-size: 14px; color: var(--text-muted); line-height: 1.5;">
-            Quando o agente recebe uma intenção nova (ex: uma nova política de troca ou um cenário desconhecido), ele detecta a baixa confiança local e consulta a LLM Teacher. A LLM ensina o procedimento de resolução passo a passo.
+            When the agent receives a new intent (e.g. a new exchange policy or an unknown scenario), it detects low local confidence and asks the LLM Teacher. The LLM teaches the resolution procedure step by step.
           </p>
         </div>
       </div>
     </section>
 
-    <!-- TAB 2: WHATSAPP DESK & 20 NICHOS -->
+    <!-- TAB 2: WHATSAPP DESK & 20 NICHES -->
     <section class="tab-section" id="tab-whatsapp">
       <div class="glass-card">
-        <h3 style="font-size: 20px; font-weight: 800; color: #fff;">Atendimento Omnichannel WhatsApp nos 20 Nichos de Mercado</h3>
+        <h3 style="font-size: 20px; font-weight: 800; color: #fff;">Omnichannel WhatsApp Support in the 20 Market Niches</h3>
         <p style="font-size: 14px; color: var(--text-muted); margin-bottom: 14px;">
-          Selecione um nicho abaixo e converse com o agente para ver a resposta instantânea em microssegundos com custo ZERO de tokens:
+          Pick a niche below and chat with the agent to see the instant microsecond reply at ZERO token cost:
         </p>
 
         <!-- Niche Picker Bar -->
         <div style="display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 14px;" id="niche-chips-bar">
-          <!-- Inserido dinamicamente via JS -->
+          <!-- Inserted dynamically by JS -->
         </div>
 
         <div class="demo-split">
@@ -354,64 +354,64 @@
               <div style="display: flex; align-items: center; gap: 10px;">
                 <div style="width: 34px; height: 34px; border-radius: 50%; background: #2563eb; display: flex; align-items: center; justify-content: center; font-weight: bold;" id="wa-avatar">JS</div>
                 <div>
-                  <div style="font-size: 14px; font-weight: 700;" id="wa-contact-name">João Silva</div>
-                  <div style="font-size: 11px; color: #86efac;">● online &bull; WhatsApp Criptografado</div>
+                  <div style="font-size: 14px; font-weight: 700;" id="wa-contact-name">John Smith</div>
+                  <div style="font-size: 11px; color: #86efac;">● online &bull; Encrypted WhatsApp</div>
                 </div>
               </div>
-              <span style="font-size: 11px; color: #38bdf8; font-weight: 600;">🔒 ALR Safety Shield Ativo</span>
+              <span style="font-size: 11px; color: #38bdf8; font-weight: 600;">🔒 ALR Safety Shield Active</span>
             </div>
 
             <div class="wa-chat-area" id="wa-chat-container">
               <div class="wa-bubble bubble-client">
-                Cancelei meu pedido ord_1024 e quero meu reembolso de volta.
+                I cancelled my order ord_1024 and I want my refund back.
               </div>
               <div class="wa-bubble bubble-agent">
-                Olá João Silva! Localizamos seu pedido ord_1024. Confirmamos que sua solicitação de estorno já foi processada com sucesso no gateway. O saldo será lançado em sua fatura em 5 a 10 dias úteis!
-                <span class="bubble-tag">⚡ Resolvido Localmente &bull; 0 Tokens &bull; 3.1 µs</span>
+                Hello John Smith! We located your order ord_1024. We confirm that your refund request was processed successfully by the gateway. The amount will appear on your invoice in 5 to 10 business days!
+                <span class="bubble-tag">⚡ Resolved Locally &bull; 0 Tokens &bull; 3.1 µs</span>
               </div>
             </div>
 
             <div class="wa-input-row">
-              <input type="text" class="wa-text-input" id="wa-user-msg" placeholder="Digite uma dúvida (com ou sem erro de digitação)..." onkeypress="if(event.key==='Enter') sendWaMessage()" />
+              <input type="text" class="wa-text-input" id="wa-user-msg" placeholder="Type a question (with or without typos)..." onkeypress="if(event.key==='Enter') sendWaMessage()" />
               <button class="wa-send-btn" onclick="sendWaMessage()">➔</button>
             </div>
           </div>
 
-          <!-- Telemetria HUD -->
+          <!-- Telemetry HUD -->
           <div class="hud-box">
             <div style="font-size: 14px; font-weight: 800; color: #fff; border-bottom: 1px solid var(--border-subtle); padding-bottom: 8px;">
-              📊 Telemetria Cognitiva Instantânea
+              📊 Instant Cognitive Telemetry
             </div>
 
             <div class="hud-stat-row">
-              <span style="color: var(--text-muted);">Consumo de Tokens:</span>
+              <span style="color: var(--text-muted);">Token Use:</span>
               <span class="hud-val-green" id="hud-tokens">0 TOKENS</span>
             </div>
 
             <div class="hud-stat-row">
-              <span style="color: var(--text-muted);">Latência de Resposta:</span>
+              <span style="color: var(--text-muted);">Response Latency:</span>
               <span class="hud-val-cyan" id="hud-latency">3.10 µs</span>
             </div>
 
             <div class="hud-stat-row">
-              <span style="color: var(--text-muted);">Origem da Decisão:</span>
+              <span style="color: var(--text-muted);">Decision Source:</span>
               <span class="hud-val-green" id="hud-source">LearnedSkill (Local)</span>
             </div>
 
             <div class="hud-stat-row">
-              <span style="color: var(--text-muted);">Nicho Detectado:</span>
-              <span id="hud-niche" style="color: #38bdf8; font-weight: 700;">🛒 E-commerce & Varejo</span>
+              <span style="color: var(--text-muted);">Detected Niche:</span>
+              <span id="hud-niche" style="color: #38bdf8; font-weight: 700;">🛒 E-commerce & Retail</span>
             </div>
 
             <div class="hud-stat-row">
-              <span style="color: var(--text-muted);">Artigo da Base de Conhecimento:</span>
-              <span id="hud-kb" style="color: #c084fc; font-weight: 700;">KB-ECOMM-01 (Estornos)</span>
+              <span style="color: var(--text-muted);">Knowledge Base Article:</span>
+              <span id="hud-kb" style="color: #c084fc; font-weight: 700;">KB-ECOMM-01 (Refunds)</span>
             </div>
 
             <div style="background: rgba(0,0,0,0.3); border-radius: 8px; padding: 12px; margin-top: 10px;">
-              <strong style="color: #facc15; font-size: 12px;">🎓 Auto-Aprendizado Dinâmico:</strong>
+              <strong style="color: #facc15; font-size: 12px;">🎓 Dynamic Self-Learning:</strong>
               <p style="font-size: 12px; color: var(--text-muted); margin-top: 4px; line-height: 1.4;">
-                Se você ensinar uma resposta customizada para este nicho, o runtime memoriza na memória procedural do SQLite e passa a responder novas mensagens sem consultar nenhuma LLM externa.
+                If you teach a custom answer for this niche, the runtime stores it in SQLite procedural memory and answers new messages without calling any external LLM.
               </p>
             </div>
           </div>
@@ -419,79 +419,79 @@
       </div>
     </section>
 
-    <!-- TAB 3: JOGOS & SAFETY SHIELD -->
+    <!-- TAB 3: GAMES & SAFETY SHIELD -->
     <section class="tab-section" id="tab-games">
       <div class="glass-card">
-        <h3 style="font-size: 20px; font-weight: 800; color: #fff;">Controle Dinâmico com Cycle Safety Shield (Chrome Dino Runner)</h3>
+        <h3 style="font-size: 20px; font-weight: 800; color: #fff;">Dynamic Control with Cycle Safety Shield (Chrome Dino Runner)</h3>
         <p style="font-size: 14px; color: var(--text-muted); margin-bottom: 14px;">
-          O T-Rex corre com decisões tipadas de Sistema 1. O Safety Shield calcula o Tempo até o Impacto (TTI) e bloqueia saltos prematuros ou quedas fatais:
+          The T-Rex runs on typed System 1 decisions. The Safety Shield computes the Time To Impact (TTI) and blocks early jumps or fatal falls:
         </p>
 
         <div class="game-canvas-wrap">
           <canvas id="dinoCanvas" width="800" height="200"></canvas>
           <div class="game-telemetry-strip">
-            <div>Pontuação: <span id="game-score" style="color: #4ade80;">0</span> obstáculos</div>
-            <div>Velocidade: <span id="game-speed" style="color: #38bdf8;">6.0 px/t</span></div>
-            <div>Ação: <span id="game-action" style="color: #facc15;">[RUN]</span></div>
-            <div>Safety Shield: <span id="game-shield" style="color: #4ade80;">ATIVO &bull; 100% SEGURO</span></div>
+            <div>Score: <span id="game-score" style="color: #4ade80;">0</span> obstacles</div>
+            <div>Speed: <span id="game-speed" style="color: #38bdf8;">6.0 px/t</span></div>
+            <div>Action: <span id="game-action" style="color: #facc15;">[RUN]</span></div>
+            <div>Safety Shield: <span id="game-shield" style="color: #4ade80;">ACTIVE &bull; 100% SAFE</span></div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- TAB 4: LAB 3D & A* NAVEGAÇÃO -->
+    <!-- TAB 4: 3D LAB & A* NAVIGATION -->
     <section class="tab-section" id="tab-3d">
       <div class="glass-card">
-        <h3 style="font-size: 20px; font-weight: 800; color: #fff;">Autonomia Corpórea 3D & Navegação A*</h3>
+        <h3 style="font-size: 20px; font-weight: 800; color: #fff;">3D Embodied Autonomy & A* Navigation</h3>
         <p style="font-size: 14px; color: var(--text-muted); margin-bottom: 14px;">
-          O agente decompõe objetivos macro em rotas geométricas de desvio de obstáculos sem oráculo:
+          The agent breaks macro goals into geometric obstacle-avoidance routes with no oracle:
         </p>
 
         <div class="game-canvas-wrap">
           <canvas id="canvas3d" width="800" height="260"></canvas>
           <div class="game-telemetry-strip">
-            <div>Status: <span style="color: #4ade80;">Traçando Rota Ótima A*</span></div>
-            <div>Obstáculos Dinâmicos: <span style="color: #f87171;">4 Ativos</span></div>
-            <div>Alvos Coletados: <span id="targets-collected" style="color: #38bdf8;">0</span></div>
-            <div>Latência A*: <span style="color: #34d399;">&lt; 250 µs</span></div>
+            <div>Status: <span style="color: #4ade80;">Plotting Optimal A* Route</span></div>
+            <div>Dynamic Obstacles: <span style="color: #f87171;">4 Active</span></div>
+            <div>Targets Collected: <span id="targets-collected" style="color: #38bdf8;">0</span></div>
+            <div>A* Latency: <span style="color: #34d399;">&lt; 250 µs</span></div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- TAB 5: CALCULADORA DE ROI FINANCEIRO -->
+    <!-- TAB 5: FINANCIAL ROI CALCULATOR -->
     <section class="tab-section" id="tab-roi">
       <div class="glass-card">
-        <h3 style="font-size: 22px; font-weight: 800; color: #fff;">Calculadora Interativa de Economia de Tokens & ROI</h3>
+        <h3 style="font-size: 22px; font-weight: 800; color: #fff;">Interactive Token Savings & ROI Calculator</h3>
         <p style="font-size: 14px; color: var(--text-muted);">
-          Arraste o controle abaixo para simular o volume de mensagens da sua operação e calcular a economia direta com o ALR:
+          Drag the slider below to simulate your operation's message volume and calculate the direct savings with ALR:
         </p>
 
         <div class="calc-slider-wrap">
           <div style="display: flex; justify-content: space-between; font-weight: 700; font-size: 15px;">
-            <span>Volume de Mensagens:</span>
-            <span id="slider-val" style="color: var(--accent-cyan); font-size: 18px;">1.000.000 mensagens</span>
+            <span>Message Volume:</span>
+            <span id="slider-val" style="color: var(--accent-cyan); font-size: 18px;">1,000,000 messages</span>
           </div>
           <input type="range" id="volume-slider" min="10000" max="5000000" step="10000" value="1000000" oninput="updateRoi()" />
         </div>
 
         <div class="roi-grid">
           <div class="roi-card">
-            <span style="font-size: 12px; color: var(--text-muted); text-transform: uppercase; font-weight: 700;">Custo com GPT-4o / Claude 3.5</span>
-            <div class="roi-num" style="color: #f87171;" id="roi-cloud-cost">$15.000,00</div>
-            <span style="font-size: 12px; color: var(--text-muted);">Cobrado a cada mensagem enviada</span>
+            <span style="font-size: 12px; color: var(--text-muted); text-transform: uppercase; font-weight: 700;">Cost with GPT-4o / Claude 3.5</span>
+            <div class="roi-num" style="color: #f87171;" id="roi-cloud-cost">$15,000.00</div>
+            <span style="font-size: 12px; color: var(--text-muted);">Charged on every message sent</span>
           </div>
 
           <div class="roi-card">
-            <span style="font-size: 12px; color: var(--text-muted); text-transform: uppercase; font-weight: 700;">Custo com ALR Runtime</span>
-            <div class="roi-num" style="color: #34d399;">$0,00</div>
-            <span style="font-size: 12px; color: #34d399; font-weight: 700;">100% Gratuito & On-Premise</span>
+            <span style="font-size: 12px; color: var(--text-muted); text-transform: uppercase; font-weight: 700;">Cost with ALR Runtime</span>
+            <div class="roi-num" style="color: #34d399;">$0.00</div>
+            <span style="font-size: 12px; color: #34d399; font-weight: 700;">100% Free & On-Premise</span>
           </div>
 
           <div class="roi-card">
-            <span style="font-size: 12px; color: var(--text-muted); text-transform: uppercase; font-weight: 700;">Tokens Economizados</span>
-            <div class="roi-num" style="color: var(--accent-cyan);" id="roi-tokens-saved">350.000.000</div>
-            <span style="font-size: 12px; color: #38bdf8;">Preservando sua cota de IA</span>
+            <span style="font-size: 12px; color: var(--text-muted); text-transform: uppercase; font-weight: 700;">Tokens Saved</span>
+            <div class="roi-num" style="color: var(--accent-cyan);" id="roi-tokens-saved">350,000,000</div>
+            <span style="font-size: 12px; color: #38bdf8;">Preserving your AI quota</span>
           </div>
         </div>
       </div>
@@ -516,11 +516,11 @@
 
     // Cognitive cycle inspection
     const CYCLE_NODES = {
-      1: { title: "Etapa 1: Incerteza / Cold Start (LLM Teacher)", desc: "Ao detectar uma dúvida inédita ou baixa confiança (< 85%), o agente não chuta: ele invoca a LLM Teacher para entender o contexto e propor o procedimento.", cost: "1 Chamada LLM (Ensino)" },
-      2: { title: "Etapa 2: WASM Skill Sandbox (Segurança Formal)", desc: "O procedimento gerado roda isolado em um container WebAssembly com 32MB de memória linear e medição de gas para impedir loops infinitos.", cost: "Zero Host Risk" },
-      3: { title: "Etapa 3: Memória Procedural & SQLite", desc: "A skill aprovada no sandbox é gravada de forma persistente com assinatura criptográfica SHA-256 no SQLite e memória vetorial.", cost: "Persistência Permanente" },
-      4: { title: "Etapa 4: Execução Local de Rotina (Zero Tokens)", desc: "Todas as mensagens futuras idênticas ou similares são respondidas instantaneamente pela política local em microssegundos.", cost: "0 Tokens • 3.2 µs" },
-      5: { title: "Etapa 5: Cycle Safety Shield (Laya / JEV)", desc: "O escudo de segurança matemático intercepta comandos perigosos em menos de 100 nanossegundos, garantindo sobrevivência física.", cost: "< 100 ns Intervenção" }
+      1: { title: "Step 1: Uncertainty / Cold Start (LLM Teacher)", desc: "When it detects an unseen question or low confidence (< 85%), the agent does not guess: it asks the LLM Teacher to understand the context and propose the procedure.", cost: "1 LLM Call (Teaching)" },
+      2: { title: "Step 2: WASM Skill Sandbox (Formal Safety)", desc: "The generated procedure runs isolated in a WebAssembly container with 32MB of linear memory and gas metering to prevent infinite loops.", cost: "Zero Host Risk" },
+      3: { title: "Step 3: Procedural Memory & SQLite", desc: "The sandbox-approved skill is saved persistently with an SHA-256 cryptographic signature in SQLite and vector memory.", cost: "Permanent Persistence" },
+      4: { title: "Step 4: Local Routine Execution (Zero Tokens)", desc: "All future identical or similar messages are answered instantly by the local policy in microseconds.", cost: "0 Tokens • 3.2 µs" },
+      5: { title: "Step 5: Cycle Safety Shield (Laya / JEV)", desc: "The mathematical safety shield intercepts dangerous commands in under 100 nanoseconds, keeping the physical target safe.", cost: "< 100 ns Intervention" }
     };
 
     function inspectNode(id, el) {
@@ -540,26 +540,26 @@
 
     // WhatsApp 20 Niches Data
     const NICHES = [
-      { id: "ecomm", name: "E-commerce", icon: "🛒", kb: "KB-ECOMM-01", reply: "Localizamos seu pedido. Confirmamos que o estorno foi aprovado e o rastreio é BR-123456789BR." },
-      { id: "fintech", name: "Fintech", icon: "💳", kb: "KB-FINTECH-01", reply: "A cobrança duplicada no cartão foi estornada automaticamente sem incidência de juros." },
-      { id: "saas", name: "SaaS B2B", icon: "💻", kb: "KB-SAAS-01", reply: "O upgrade do plano corporativo está ativo e sua nova API key foi gerada no console." },
-      { id: "health", name: "Saúde", icon: "🏥", kb: "KB-HEALTH-01", reply: "Confirmamos sua consulta com o especialista. Orientações de preparo de exame enviadas." },
-      { id: "edtech", name: "Educação", icon: "🎓", kb: "KB-EDTECH-01", reply: "Seu certificado digital de conclusão foi autenticado e liberado no portal do aluno." },
-      { id: "realestate", name: "Imobiliária", icon: "🏢", kb: "KB-IMOB-01", reply: "Emitimos a 2ª via do boleto de aluguel e confirmamos a data da vistoria com o corretor." },
-      { id: "telecom", name: "Telecom", icon: "📡", kb: "KB-ISP-01", reply: "O teste de sinal óptico foi concluído e a visita técnica para reparo foi agendada." },
-      { id: "travel", name: "Turismo", icon: "✈️", kb: "KB-TRAVEL-01", reply: "Sua passagem aérea foi remarcada e os novos vouchers de hotel foram confirmados sem taxas." },
-      { id: "food", name: "Delivery", icon: "🍔", kb: "KB-FOOD-01", reply: "Sentimos muito pelo atraso do pedido. O valor foi reembolsado de imediato na sua carteira." },
-      { id: "insur", name: "Seguros", icon: "🛡️", kb: "KB-INSUR-01", reply: "O guincho 24h foi acionado via GPS e chegará à sua localização em até 35 minutos." },
-      { id: "log", name: "Logística", icon: "🚚", kb: "KB-LOG-01", reply: "O CT-e de carga encontra-se liberado com canhoto de entrega assinado digitalmente." },
-      { id: "auto", name: "Automotivo", icon: "🚗", kb: "KB-AUTO-01", reply: "A revisão de 30.000 km foi confirmada com peças genuínas reservadas na oficina." },
-      { id: "rh", name: "RH & DP", icon: "👥", kb: "KB-RH-01", reply: "A 2ª via do seu holerite e informe de rendimentos foram disponibilizados no portal." },
-      { id: "legal", name: "Jurídico", icon: "⚖️", kb: "KB-LEGAL-01", reply: "Uma nova movimentação no processo foi deferida e nosso advogado já protocolou a petição." },
-      { id: "beauty", name: "Estética", icon: "✂️", kb: "KB-BEAUTY-01", reply: "Seu horário para corte, barba e procedimento estético está confirmado para sexta!" },
-      { id: "gym", name: "Academia", icon: "🏋️", kb: "KB-GYM-01", reply: "O trancamento temporário da sua matrícula fitness foi aprovado sem custos no período." },
-      { id: "pet", name: "Veterinária", icon: "🐾", kb: "KB-PET-01", reply: "O agendamento da vacina anual V10 e consulta veterinária do seu pet foi concluído." },
-      { id: "solar", name: "Energia Solar", icon: "☀️", kb: "KB-SOLAR-01", reply: "A homologação do sistema solar foi deferida e seus créditos de kWh já estão gerando!" },
-      { id: "event", name: "Ingressos", icon: "🎟️", kb: "KB-EVENT-01", reply: "Seu ingresso com QR Code dinâmico para o festival foi reemitido com segurança." },
-      { id: "const", name: "Construção", icon: "🏗️", kb: "KB-CONST-01", reply: "A remessa de materiais para a obra foi programada e a medição foi aprovada." }
+      { id: "ecomm", name: "E-commerce", icon: "🛒", kb: "KB-ECOMM-01", reply: "We located your order. We confirm that the refund was approved and the tracking code is BR-123456789BR." },
+      { id: "fintech", name: "Fintech", icon: "💳", kb: "KB-FINTECH-01", reply: "The duplicate card charge was refunded automatically with no interest." },
+      { id: "saas", name: "SaaS B2B", icon: "💻", kb: "KB-SAAS-01", reply: "The corporate plan upgrade is active and your new API key was generated in the console." },
+      { id: "health", name: "Healthcare", icon: "🏥", kb: "KB-HEALTH-01", reply: "We confirmed your visit with the specialist. Lab preparation instructions were sent." },
+      { id: "edtech", name: "Education", icon: "🎓", kb: "KB-EDTECH-01", reply: "Your digital completion certificate was authenticated and released in the student portal." },
+      { id: "realestate", name: "Real Estate", icon: "🏢", kb: "KB-IMOB-01", reply: "We issued the second copy of the rent bill and confirmed the inspection date with the agent." },
+      { id: "telecom", name: "Telecom", icon: "📡", kb: "KB-ISP-01", reply: "The optical signal test is complete and the repair visit was scheduled." },
+      { id: "travel", name: "Travel", icon: "✈️", kb: "KB-TRAVEL-01", reply: "Your flight was rebooked and the new hotel vouchers were confirmed with no fees." },
+      { id: "food", name: "Delivery", icon: "🍔", kb: "KB-FOOD-01", reply: "We are sorry about the late order. The amount was refunded right away to your wallet." },
+      { id: "insur", name: "Insurance", icon: "🛡️", kb: "KB-INSUR-01", reply: "The 24h tow was dispatched via GPS and will reach your location in up to 35 minutes." },
+      { id: "log", name: "Logistics", icon: "🚚", kb: "KB-LOG-01", reply: "The freight bill is released with a digitally signed proof of delivery." },
+      { id: "auto", name: "Automotive", icon: "🚗", kb: "KB-AUTO-01", reply: "The 30,000 km service was confirmed with genuine parts reserved at the workshop." },
+      { id: "rh", name: "HR & Payroll", icon: "👥", kb: "KB-RH-01", reply: "The second copy of your payslip and income statement is available in the portal." },
+      { id: "legal", name: "Legal", icon: "⚖️", kb: "KB-LEGAL-01", reply: "A new case update was granted and our lawyer already filed the petition." },
+      { id: "beauty", name: "Beauty", icon: "✂️", kb: "KB-BEAUTY-01", reply: "Your appointment for haircut, beard and beauty procedure is confirmed for Friday!" },
+      { id: "gym", name: "Gym", icon: "🏋️", kb: "KB-GYM-01", reply: "The temporary freeze of your fitness plan was approved with no fees for the period." },
+      { id: "pet", name: "Veterinary", icon: "🐾", kb: "KB-PET-01", reply: "The booking for the annual V10 vaccine and your pet's vet visit is complete." },
+      { id: "solar", name: "Solar Energy", icon: "☀️", kb: "KB-SOLAR-01", reply: "The solar system approval was granted and your kWh credits are already generating!" },
+      { id: "event", name: "Tickets", icon: "🎟️", kb: "KB-EVENT-01", reply: "Your ticket with a dynamic QR Code for the festival was reissued safely." },
+      { id: "const", name: "Construction", icon: "🏗️", kb: "KB-CONST-01", reply: "The material shipment for the site was scheduled and the measurement was approved." }
     ];
 
     let activeNiche = NICHES[0];
@@ -584,8 +584,8 @@
       
       const chat = document.getElementById('wa-chat-container');
       chat.innerHTML = `
-        <div class="wa-bubble bubble-client">Olá, preciso de informações e suporte para o meu caso no segmento de ${n.name}!</div>
-        <div class="wa-bubble bubble-agent">${n.reply}<span class="bubble-tag">⚡ Resolvido Localmente &bull; 0 Tokens &bull; 3.2 µs</span></div>
+        <div class="wa-bubble bubble-client">Hello, I need information and support for my case in the ${n.name} segment!</div>
+        <div class="wa-bubble bubble-agent">${n.reply}<span class="bubble-tag">⚡ Resolved Locally &bull; 0 Tokens &bull; 3.2 µs</span></div>
       `;
     }
 
@@ -603,7 +603,7 @@
         chat.innerHTML += `
           <div class="wa-bubble bubble-agent">
             ${activeNiche.reply}
-            <span class="bubble-tag">⚡ Resolvido em 3.1 µs &bull; 0 Tokens &bull; ${activeNiche.kb}</span>
+            <span class="bubble-tag">⚡ Resolved in 3.1 µs &bull; 0 Tokens &bull; ${activeNiche.kb}</span>
           </div>
         `;
         chat.scrollTop = chat.scrollHeight;
@@ -642,7 +642,7 @@
         if (!dinoState.isJumping && tti <= 8.5 && tti >= 2.0) {
           dinoState.isJumping = true;
           dinoState.vy = 12.0;
-          document.getElementById('game-action').innerText = '[JUMP INTERVENÇÃO]';
+          document.getElementById('game-action').innerText = '[JUMP INTERVENTION]';
           document.getElementById('game-action').style.color = '#4ade80';
         }
 
@@ -739,14 +739,14 @@
     function updateRoi() {
       const slider = document.getElementById('volume-slider');
       const val = parseInt(slider.value, 10);
-      document.getElementById('slider-val').innerText = val.toLocaleString('pt-BR') + ' mensagens';
+      document.getElementById('slider-val').innerText = val.toLocaleString('en-US') + ' messages';
 
       // 350 tokens per message avg, blended $15/1M tokens
       const tokens = val * 350;
       const dollars = (tokens / 1000000) * 15;
 
-      document.getElementById('roi-cloud-cost').innerText = '$' + dollars.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-      document.getElementById('roi-tokens-saved').innerText = tokens.toLocaleString('pt-BR');
+      document.getElementById('roi-cloud-cost').innerText = '$' + dollars.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      document.getElementById('roi-tokens-saved').innerText = tokens.toLocaleString('en-US');
     }
 
     // Init components

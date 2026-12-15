@@ -47,19 +47,21 @@ no match
 ## Measured on synthetic maps
 
 \`map_localizer_bench\` runs 50 random crops per scenario (8 for the large
-map) on synthetic maps with non-periodic blocks and a lake, in a debug build:
+map) on synthetic maps with non-periodic blocks and a lake. Times are from a
+release build on a desktop CPU:
 
 | Scenario | Exact | Near (±1 px) | Wrong | Abstained | Accuracy | Avg time |
 | :--- | ---: | ---: | ---: | ---: | ---: | ---: |
-| plain (420x300 map, 96x72 crop) | 50 | 0 | 0 | 0 | 100.0% | 85 ms |
-| hourglass marker + ignore box | 50 | 0 | 0 | 0 | 100.0% | 71 ms |
-| brightness shift (0.75x + 18) | 50 | 0 | 0 | 0 | 100.0% | 73 ms |
-| pixel noise (±8) | 50 | 0 | 0 | 0 | 100.0% | 80 ms |
-| rotation 90° (listed) | 50 | 0 | 0 | 0 | 100.0% | 196 ms |
-| half-resolution crop, scale 2x | 13 | 37 | 0 | 0 | 100.0% | 120 ms |
-| plain, large map (1600x1200, 240x180 crop) | 8/8 | 0 | 0 | 0 | 100.0% | 5.8 s |
+| plain (420x300 map, 96x72 crop) | 50 | 0 | 0 | 0 | 100.0% | 5.3 ms |
+| hourglass marker + ignore box | 50 | 0 | 0 | 0 | 100.0% | 10.2 ms |
+| brightness shift (0.75x + 18) | 50 | 0 | 0 | 0 | 100.0% | 4.0 ms |
+| pixel noise (±8) | 50 | 0 | 0 | 0 | 100.0% | 6.1 ms |
+| rotation 90° (listed) | 50 | 0 | 0 | 0 | 100.0% | 11.8 ms |
+| half-resolution crop, scale 2x | 13 | 37 | 0 | 0 | 100.0% | 6.1 ms |
+| large marker overlay + ignore box (20% of crop) | 50 | 0 | 0 | 0 | 100.0% | 9.2 ms |
+| plain, large map (1600x1200, 240x180 crop) | 8/8 | 0 | 0 | 0 | 100.0% | 293 ms |
 
-Zero wrong answers in every scenario. Three engine rules keep this result:
+Zero wrong answers in every scenario. Four engine rules keep this result:
 
 - \`min_texture\` (default 4.0) abstains on flat crops that carry no pattern.
 - Distinct coarse peaks that converge to the same full-resolution position are
@@ -67,11 +69,14 @@ Zero wrong answers in every scenario. Three engine rules keep this result:
 - The coarse factor is capped at 4. Depth 8 lost the true peak when the crop
   offset was not a multiple of the coarse cell (up to 6 px of misalignment on
   fine texture), so large maps search at factor 4 and stay exact.
+- Templates without an ignore box take a branch-free scoring path over row
+  slices. This cut the time per crop by about 2.5 times (large map: 798 ms to
+  293 ms; plain: 12.8 ms to 5.3 ms) with the same scores.
 
 ## Limits
 
 - The crop must have the same zoom as the map, or list the zoom in `scales`.
-- Rotation is searched only for the angles listed in `rotations`.
+- Rotation is searched only for the angles listed in `rotations`. Any angle works (tested at 30° in `map_localizer_tests.rs`); a 90° test also exists.
 - Very large maps cost memory and time: the coarse pass scans every coarse
   position and the refinement scans a small window per candidate.
 - Tests only use synthetic maps. Validate on real map images before relying on

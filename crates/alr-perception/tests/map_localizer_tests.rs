@@ -236,3 +236,27 @@ fn solid_image(width: u32, height: u32, luma: u8) -> RawImage {
     let data = vec![luma; (width * height * 4) as usize];
     RawImage::new(width, height, data)
 }
+
+#[test]
+fn finds_a_crop_rotated_by_an_arbitrary_angle() {
+    let map = synthetic_map(360, 360, 83);
+    // Simulate a minimap that shows the world rotated by 30 degrees: rotate
+    // the whole map, take a square window around the centre, then ask the
+    // engine to find it in the upright map.
+    let rotated = rotate_pixels(&map, 30.0);
+    // Window centred on the map centre, so the upright match shares the centre.
+    let piece = crop(&rotated, 132, 132, 96, 96);
+    let config = MapLocalizerConfig {
+        rotations: vec![0.0, -30.0],
+        ..MapLocalizerConfig::default()
+    };
+    let found = locate_map_region(&map, &piece, &config).expect("rotated map crop must match");
+    assert!((found.x - 132).abs() <= 2, "x {}", found.x);
+    assert!((found.y - 132).abs() <= 2, "y {}", found.y);
+    assert!(
+        (found.rotation + 30.0).abs() < 1.5,
+        "rotation {}",
+        found.rotation
+    );
+    assert!(found.score > 0.7, "score {}", found.score);
+}

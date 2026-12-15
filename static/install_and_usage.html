@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ALR - Guia Visual de Instalação & Como Usar</title>
+  <title>ALR - Visual Install Guide & How to Use</title>
   <style>
     :root {
       --bg-dark: #070a12;
@@ -208,13 +208,13 @@
     <a href="#" class="brand">
       <div class="logo-badge">A</div>
       <div class="brand-text">
-        <h1>ALR &bull; GUIA DE INSTALAÇÃO & USO</h1>
-        <p>Aprenda a Instalar, Configurar e Automatizar em 3 Minutos</p>
+        <h1>ALR &bull; INSTALL & USAGE GUIDE</h1>
+        <p>Learn to Install, Configure and Automate in 3 Minutes</p>
       </div>
     </a>
 
     <div class="header-links">
-      <a href="showcase.html" class="btn-link">🌟 Vitrine Interativa</a>
+      <a href="showcase.html" class="btn-link">🌟 Interactive Showcase</a>
       <a href="whatsapp_support.html" class="btn-link">📱 WhatsApp Desk</a>
       <a href="alr_cockpit.html" class="btn-link">📊 Cockpit Web</a>
     </div>
@@ -222,27 +222,27 @@
 
   <!-- Hero Section -->
   <section class="hero">
-    <div class="hero-badge">⚡ Setup Instantâneo &bull; Zero Configuração &bull; Zero Chaves de API Obrigatórias</div>
-    <h2>Do Zero ao Seu Primeiro Agente Autônomo<br/>em Menos de 180 Segundos</h2>
+    <div class="hero-badge">⚡ Instant Setup &bull; Zero Configuration &bull; No Required API Keys</div>
+    <h2>From Zero to Your First Autonomous Agent<br/>in Under 180 Seconds</h2>
     <p>
-      Diga adeus a ambientes virtuais quebrados, pacotes de Python conflitantes e dependências de APIs de nuvem caras. O ALR é compilado em <strong>Rust nativo</strong>, traz banco de dados local e executa tarefas de rotina com <strong>custo zero de tokens</strong>.
+      Say goodbye to broken virtual environments, conflicting Python packages and expensive cloud API dependencies. ALR is compiled in <strong>native Rust</strong>, ships a local database and runs routine tasks with <strong>zero token cost</strong>.
     </p>
   </section>
 
   <!-- Main Content -->
   <main class="main-wrap">
 
-    <!-- PASSO 1: INSTALAÇÃO -->
+    <!-- STEP 1: INSTALL -->
     <div class="step-card">
       <div class="step-header">
         <div class="step-num-title">
           <div class="step-badge">1</div>
           <div>
-            <h3>Passo 1: Instalar o Repositório e Ferramentas</h3>
-            <p style="font-size: 13px; color: var(--text-muted);">Requer apenas o compilador Rust instalado na sua máquina.</p>
+            <h3>Step 1: Install the Repository and Tools</h3>
+            <p style="font-size: 13px; color: var(--text-muted);">Only needs the Rust compiler installed on your machine.</p>
           </div>
         </div>
-        <span class="step-time">⏱️ 30 Segundos</span>
+        <span class="step-time">⏱️ 30 Seconds</span>
       </div>
 
       <!-- OS Selector -->
@@ -253,85 +253,85 @@
       </div>
 
       <p style="font-size: 13.5px; color: var(--text-muted);" id="os-desc">
-        No Windows, certifique-se de ter o Rust instalado através do instalador oficial <a href="https://rustup.rs/" target="_blank" style="color: var(--accent-cyan);">rustup.rs</a>.
+        On Windows, install Rust with the official installer <a href="https://rustup.rs/" target="_blank" style="color: var(--accent-cyan);">rustup.rs</a>.
       </p>
 
       <div class="code-box">
         <div class="code-text" id="install-cmd">
           git clone https://github.com/dilneiss/alr.git && cd alr && cargo --version
         </div>
-        <button class="btn-copy" onclick="copyCode('install-cmd', this)">📋 Copiar</button>
+        <button class="btn-copy" onclick="copyCode('install-cmd', this)">📋 Copy</button>
       </div>
     </div>
 
-    <!-- PASSO 2: CONFIGURAÇÃO ZERO -->
+    <!-- STEP 2: ZERO CONFIGURATION -->
     <div class="step-card">
       <div class="step-header">
         <div class="step-num-title">
           <div class="step-badge" style="background: linear-gradient(135deg, #10b981, #059669);">2</div>
           <div>
-            <h3>Passo 2: Configuração Zero (Zero-Config Philosophy)</h3>
-            <p style="font-size: 13px; color: var(--text-muted);">Tudo funciona de fábrica com bancos locais e modelos embutidos.</p>
+            <h3>Step 2: Zero Configuration (Zero-Config Philosophy)</h3>
+            <p style="font-size: 13px; color: var(--text-muted);">Everything works out of the box with local databases and built-in models.</p>
           </div>
         </div>
-        <span class="step-time">⏱️ 30 Segundos</span>
+        <span class="step-time">⏱️ 30 Seconds</span>
       </div>
 
       <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px;">
         <div style="background: #090e17; border: 1px solid var(--border-subtle); border-radius: 10px; padding: 16px;">
-          <strong style="color: #34d399; font-size: 14px;">🟢 Sem Chaves de API Obrigatórias</strong>
+          <strong style="color: #34d399; font-size: 14px;">🟢 No Required API Keys</strong>
           <p style="font-size: 12.5px; color: var(--text-muted); margin-top: 6px; line-height: 1.4;">
-            Você não precisa cadastrar cartão nem criar contas na OpenAI/Anthropic. O sistema traz modelos locais e SQLite pré-calibrados.
+            You do not need to register a card or create OpenAI/Anthropic accounts. The system ships local models and pre-calibrated SQLite.
           </p>
         </div>
 
         <div style="background: #090e17; border: 1px solid var(--border-subtle); border-radius: 10px; padding: 16px;">
-          <strong style="color: #38bdf8; font-size: 14px;">💾 Banco SQLite Automático (WAL)</strong>
+          <strong style="color: #38bdf8; font-size: 14px;">💾 Automatic SQLite Database (WAL)</strong>
           <p style="font-size: 12.5px; color: var(--text-muted); margin-top: 6px; line-height: 1.4;">
-            O arquivo operacional <code>alr_state.db</code> é inicializado de forma automática na primeira execução com modo Write-Ahead Log.
+            The operational file <code>alr_state.db</code> is created automatically on first run in Write-Ahead Log mode.
           </p>
         </div>
 
         <div style="background: #090e17; border: 1px solid var(--border-subtle); border-radius: 10px; padding: 16px;">
           <strong style="color: #c084fc; font-size: 14px;">🛡️ Sandbox WASM Nativo (32 MB)</strong>
           <p style="font-size: 12.5px; color: var(--text-muted); margin-top: 6px; line-height: 1.4;">
-            Qualquer procedimento ou skill aprendida é executada em container isolado WebAssembly sem riscos de segurança para o host.
+            Any learned procedure or skill runs in an isolated WebAssembly container with no security risk to the host.
           </p>
         </div>
       </div>
     </div>
 
-    <!-- PASSO 3: TREINAR E AUTOMATIZAR EM 2 MINUTOS -->
+    <!-- STEP 3: TRAIN AND AUTOMATE IN 2 MINUTES -->
     <div class="step-card">
       <div class="step-header">
         <div class="step-num-title">
           <div class="step-badge" style="background: linear-gradient(135deg, #f59e0b, #d97706);">3</div>
           <div>
-            <h3>Passo 3: Treinar e Automatizar Algo Novo (Execução em 180s)</h3>
-            <p style="font-size: 13px; color: var(--text-muted);">Rode o comando único de quickstart e veja o agente operando ao vivo na sua frente.</p>
+            <h3>Step 3: Train and Automate Something New (Run in 180s)</h3>
+            <p style="font-size: 13px; color: var(--text-muted);">Run the single quickstart command and watch the agent work live in front of you.</p>
           </div>
         </div>
-        <span class="step-time">⏱️ 2 Minutos</span>
+        <span class="step-time">⏱️ 2 Minutes</span>
       </div>
 
       <div class="code-box">
         <div class="code-text" id="quickstart-cmd">cargo run -p alr-cli -- quickstart</div>
-        <button class="btn-copy" onclick="copyCode('quickstart-cmd', this)">📋 Copiar</button>
+        <button class="btn-copy" onclick="copyCode('quickstart-cmd', this)">📋 Copy</button>
       </div>
 
       <p style="font-size: 13px; color: var(--text-muted);">
-        O assistente valida os 22 crates, sintetiza a nova habilidade de atendimento, grava no SQLite e executa em <strong>~13 microssegundos com custo zero de tokens</strong>.
+        The assistant validates the 22 crates, synthesises the new support skill, saves it to SQLite and runs it in <strong>~13 microseconds at zero token cost</strong>.
       </p>
     </div>
 
-    <!-- SIMULADOR INTERATIVO DE COMANDOS -->
+    <!-- INTERACTIVE COMMAND EXPLORER -->
     <div class="step-card">
       <div class="step-header">
         <div class="step-num-title">
           <div class="step-badge" style="background: linear-gradient(135deg, #8b5cf6, #6d28d9);">💻</div>
           <div>
-            <h3>Explorador Interativo de Comandos do ALR</h3>
-            <p style="font-size: 13px; color: var(--text-muted);">Clique em qualquer comando abaixo para ver a pré-visualização da saída real no terminal:</p>
+            <h3>ALR Interactive Command Explorer</h3>
+            <p style="font-size: 13px; color: var(--text-muted);">Click any command below to preview the real terminal output:</p>
           </div>
         </div>
       </div>
@@ -339,81 +339,81 @@
       <div class="commands-grid">
         <div class="cmd-list">
           <div class="cmd-item active" onclick="showPreview('quickstart')">
-            <div class="cmd-name">🚀 Quickstart em 3 Minutos</div>
+            <div class="cmd-name">🚀 3-Minute Quickstart</div>
             <div class="cmd-tag">alr quickstart</div>
           </div>
 
           <div class="cmd-item" onclick="showPreview('whatsapp')">
-            <div class="cmd-name">📱 WhatsApp Desk (20 Nichos)</div>
+            <div class="cmd-name">📱 WhatsApp Desk (20 Niches)</div>
             <div class="cmd-tag">alr whatsapp --port 3456</div>
           </div>
 
           <div class="cmd-item" onclick="showPreview('cockpit')">
-            <div class="cmd-name">📊 Cockpit Web de Observabilidade</div>
+            <div class="cmd-name">📊 Observability Web Cockpit</div>
             <div class="cmd-tag">alr cockpit --port 3500</div>
           </div>
 
           <div class="cmd-item" onclick="showPreview('dino')">
-            <div class="cmd-name">🦖 Jogo Chrome Dino com Safety Shield</div>
+            <div class="cmd-name">🦖 Chrome Dino Game with Safety Shield</div>
             <div class="cmd-tag">alr dino --mode visual</div>
           </div>
 
           <div class="cmd-item" onclick="showPreview('stress')">
-            <div class="cmd-name">⚡ Teste de 1.000.000 de Mensagens</div>
+            <div class="cmd-name">⚡ 1,000,000-Message Stress Test</div>
             <div class="cmd-tag">alr support stress-test --count 1000000</div>
           </div>
 
           <div class="cmd-item" onclick="showPreview('acceptance')">
-            <div class="cmd-name">🛡️ 12 Gates Formais de Aceitação</div>
+            <div class="cmd-name">🛡️ 12 Formal Acceptance Gates</div>
             <div class="cmd-tag">alr final-acceptance</div>
           </div>
         </div>
 
         <div class="terminal-preview" id="terminal-screen">
-          <!-- Conteúdo dinâmico do terminal -->
+          <!-- Dynamic terminal content -->
         </div>
       </div>
     </div>
 
-    <!-- TABELA COMPARATIVA DE ROI -->
+    <!-- ROI COMPARISON TABLE -->
     <div class="step-card">
-      <h3 style="font-size: 20px; font-weight: 800; color: #fff;">Por Que Desenvolvedores e Empresas Estão Adotando o ALR?</h3>
-      <p style="font-size: 13.5px; color: var(--text-muted);">Comparativo direto entre frameworks tradicionais de agentes e o runtime autônomo local do ALR:</p>
+      <h3 style="font-size: 20px; font-weight: 800; color: #fff;">Why Are Developers and Companies Adopting ALR?</h3>
+      <p style="font-size: 13.5px; color: var(--text-muted);">Direct comparison between traditional agent frameworks and the local autonomous ALR runtime:</p>
 
       <div class="table-wrap">
         <table>
           <thead>
             <tr>
-              <th>Critério de Avaliação</th>
-              <th>Frameworks Convencionais (LangChain, CrewAI, AutoGen)</th>
+              <th>Evaluation Criterion</th>
+              <th>Conventional Frameworks (LangChain, CrewAI, AutoGen)</th>
               <th>ALR (Autonomous Learning Runtime em Rust)</th>
             </tr>
           </thead>
           <tbody>
             <tr>
-              <td><strong>Custo por 1 Milhão de Mensagens</strong></td>
-              <td style="color: #f87171;">$10.500 a $21.000 USD (Cobrado por token em cada mensagem)</td>
-              <td style="color: #34d399; font-weight: 700;">$0,00 USD (Zero Tokens consumidos em rotinas aprendidas)</td>
+              <td><strong>Cost per 1 Million Messages</strong></td>
+              <td style="color: #f87171;">$10,500 to $21,000 USD (Charged per token on every message)</td>
+              <td style="color: #34d399; font-weight: 700;">$0.00 USD (Zero tokens used in learned routines)</td>
             </tr>
             <tr>
-              <td><strong>Latência por Decisão</strong></td>
-              <td style="color: #f87171;">1.500 ms a 4.000 ms (Gargalo de chamadas de rede à API)</td>
-              <td style="color: #38bdf8; font-weight: 700;">&lt; 5 µs (Milhares de vezes mais rápido em CPU local)</td>
+              <td><strong>Latency per Decision</strong></td>
+              <td style="color: #f87171;">1,500 ms to 4,000 ms (Network API call bottleneck)</td>
+              <td style="color: #38bdf8; font-weight: 700;">&lt; 5 µs (Thousands of times faster on local CPU)</td>
             </tr>
             <tr>
-              <td><strong>Throughput Máximo</strong></td>
-              <td style="color: #f87171;">20 a 50 requisições/s (Bloqueado por Rate Limits da OpenAI)</td>
-              <td style="color: #34d399; font-weight: 700;">&gt; 72.000 mensagens/segundo em hardware comum</td>
+              <td><strong>Peak Throughput</strong></td>
+              <td style="color: #f87171;">20 to 50 requests/s (Limited by OpenAI rate limits)</td>
+              <td style="color: #34d399; font-weight: 700;">&gt; 72,000 messages/second on common hardware</td>
             </tr>
             <tr>
-              <td><strong>Privacidade e LGPD</strong></td>
-              <td style="color: #f87171;">Dados sensíveis de clientes trafegando em servidores externos</td>
-              <td style="color: #34d399; font-weight: 700;">100% On-Premise, Air-Gapped e em conformidade estrita</td>
+              <td><strong>Privacy and Data Protection</strong></td>
+              <td style="color: #f87171;">Sensitive customer data travelling to external servers</td>
+              <td style="color: #34d399; font-weight: 700;">100% on-premise, air-gapped and strictly compliant</td>
             </tr>
             <tr>
-              <td><strong>Prevenção de Loops Infinitos</strong></td>
-              <td style="color: #f87171;">Agente oscila em loops até estourar a cota de dólares ($$$)</td>
-              <td style="color: #38bdf8; font-weight: 700;">LoopEvasionEngine determinístico com quebra de simetria em &lt; 1 µs</td>
+              <td><strong>Infinite Loop Prevention</strong></td>
+              <td style="color: #f87171;">The agent loops until the dollar quota runs out ($$$)</td>
+              <td style="color: #38bdf8; font-weight: 700;">Deterministic LoopEvasionEngine with symmetry breaking in &lt; 1 µs</td>
             </tr>
           </tbody>
         </table>
@@ -427,10 +427,10 @@
     function copyCode(elementId, btn) {
       const text = document.getElementById(elementId).innerText.trim();
       navigator.clipboard.writeText(text).then(() => {
-        btn.innerText = "✓ Copiado!";
+        btn.innerText = "✓ Copied!";
         btn.classList.add('copied');
         setTimeout(() => {
-          btn.innerText = "📋 Copiar";
+          btn.innerText = "📋 Copy";
           btn.classList.remove('copied');
         }, 2000);
       });
@@ -446,46 +446,46 @@
 
       if (os === 'windows') {
         codeEl.innerText = "git clone https://github.com/dilneiss/alr.git && cd alr && cargo --version";
-        descEl.innerHTML = "No Windows, certifique-se de ter o Rust instalado através do instalador oficial <a href='https://rustup.rs/' target='_blank' style='color: var(--accent-cyan);'>rustup.rs</a>.";
+        descEl.innerHTML = "On Windows, install Rust with the official installer <a href='https://rustup.rs/' target='_blank' style='color: var(--accent-cyan);'>rustup.rs</a>.";
       } else if (os === 'linux') {
         codeEl.innerText = "git clone https://github.com/dilneiss/alr.git && cd alr && cargo build --workspace";
-        descEl.innerHTML = "No Linux (Ubuntu/Debian), instale os pacotes básicos via <code>sudo apt install build-essential pkg-config libssl-dev</code> e Rust via <code>curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh</code>.";
+        descEl.innerHTML = "On Linux (Ubuntu/Debian), install the base packages with <code>sudo apt install build-essential pkg-config libssl-dev</code> and Rust with <code>curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh</code>.";
       } else {
         codeEl.innerText = "git clone https://github.com/dilneiss/alr.git && cd alr && cargo test --workspace";
-        descEl.innerHTML = "No macOS, suporte completo para Apple Silicon (M1/M2/M3/M4) com aceleração vetorial ARM NEON nativa.";
+        descEl.innerHTML = "On macOS, full support for Apple Silicon (M1/M2/M3/M4) with native ARM NEON vector acceleration.";
       }
     }
 
     // Terminal Preview Data
     const PREVIEWS = {
       quickstart: `==================================================================
-   🚀 ALR QUICKSTART TUTORIAL: DO ZERO AO AGENTE EM 3 MINUTOS     
+   🚀 ALR QUICKSTART TUTORIAL: FROM ZERO TO AGENT IN 3 MINUTES     
 ==================================================================
-[PASSO 1/3] INSTALAÇÃO & AMBIENTE (30 segundos)
-  ✔ Compilador Rust & Cargo detectados e operacionais
-  ✔ 22 Crates do ALR vinculados no Workspace
-  ✔ Kernel de Inferência Local carregado com suporte a SIMD e WASM
+[STEP 1/3] INSTALL & ENVIRONMENT (30 seconds)
+  ✔ Rust compiler & Cargo detected and working
+  ✔ 22 ALR crates linked in the workspace
+  ✔ Local Inference Kernel loaded with SIMD and WASM support
 
-[PASSO 2/3] CONFIGURAÇÃO ZERO (30 segundos)
-  ✔ Banco de Dados SQLite Operacional inicializado (alr_state.db)
-  ✔ Memória Semântica Vetorial pronta (modo local / Qdrant)
-  ✔ Zero chaves de API externas obrigatórias: 100% autônomo offline
+[STEP 2/3] ZERO CONFIGURATION (30 seconds)
+  ✔ Operational SQLite database initialised (alr_state.db)
+  ✔ Vector semantic memory ready (local mode / Qdrant)
+  ✔ No required external API keys: 100% offline autonomy
 
-[PASSO 3/3] TREINAR E AUTOMATIZAR ALGO NOVO (2 minutos)
-  Treinando uma nova habilidade autônoma de atendimento multicanal...
-  ✔ Nova Habilidade aprendida e cristalizada em SQLite (handle_refund_pending:v1)
-  ✔ Execução da automação concluída com SUCESSO!
+[STEP 3/3] TRAIN AND AUTOMATE SOMETHING NEW (2 minutes)
+  Training a new autonomous omnichannel support skill...
+  ✔ New skill learned and crystallised in SQLite (handle_refund_pending:v1)
+  ✔ Automation run completed SUCCESSFULLY!
 
---- RESULTADO DA AUTOMAÇÃO AO VIVO ---
-  📩 Entrada Recebida : "Cancelei meu pedido ord_9944 e gostaria de receber o estorno via PIX"
-  🎯 Intenção Detectada: RefundPending
-  📦 Entidade Extraída : Pedido Some("ord_9944")
-  ⚡ Latência Real     : 13.50 µs
-  💰 Tokens Consumidos : 0 TOKENS (Custo $0.00)
-  💬 Resposta Gerada   :
-     "Olá Desenvolvedor! Localizamos seu pedido ord_9944. Confirmamos que sua solicitação de estorno já foi aprovada e processada..."
+--- LIVE AUTOMATION RESULT ---
+  📩 Input Received   : "I cancelled my order ord_9944 and would like a refund via PIX"
+  🎯 Intent Detected  : RefundPending
+  📦 Entity Extracted : Order Some("ord_9944")
+  ⚡ Real Latency     : 13.50 µs
+  💰 Tokens Used      : 0 TOKENS (Cost $0.00)
+  💬 Reply Generated  :
+     "Hello Developer! We located your order ord_9944. We confirm that your refund request was approved and processed..."
 --------------------------------------
-🎉 PARABÉNS! SEU PRIMEIRO AGENTE AUTÔNOMO ESTÁ OPERACIONAL!`,
+🎉 CONGRATULATIONS! YOUR FIRST AUTONOMOUS AGENT IS LIVE!`,
 
       whatsapp: `==================================================================
     ALR OMNICHANNEL WHATSAPP DESK & ZERO-TOKEN AUTO-LEARNING     
@@ -495,8 +495,8 @@ Zero-Token Cognitive Engine: Loaded & Active
 Knowledge Base: 12 Canonical Articles (KB-001 to KB-012) Active
 Auto-Learning & Dynamic Response Synthesis: Ready
 
-Iniciando servidor local em http://127.0.0.1:3456
-Para abrir no navegador, acesse: http://localhost:3456 ou execute:
+Starting local server at http://127.0.0.1:3456
+To open it in the browser, visit http://localhost:3456 or run:
   node scripts/launch_live_chat.js`,
 
       cockpit: `==================================================================
@@ -507,8 +507,8 @@ SIMD Feature Vectorizer: AVX2 / AVX-512 / NEON Active (< 100 ns)
 WASM Skill Sandbox: Active (32 MB Boundary, Gas Quota 100k)
 20 Business Niches Registry: Homologated & Operational (0 Tokens)
 
-Servidor do Cockpit rodando em http://127.0.0.1:3500
-Abra seu navegador em http://localhost:3500`,
+Cockpit server running at http://127.0.0.1:3500
+Open your browser at http://localhost:3500`,
 
       dino: `=== ALR CHROME DINO RUNNER ===
 Restored existing Dino Q-Table policy from SQLite database
@@ -553,11 +553,11 @@ Estimated Cloud LLM Savings:                 $5250.00 USD
 === 20 BUSINESS NICHES VALIDATION BREAKDOWN ===
 ID   BUSINESS NICHE                       MSGS VALIDATED           STATUS
 --------------------------------------------------------------------------
-1    🛒 E-commerce & Varejo                       50000   PROVEN (0 Tok)
-2    💳 Fintech & Bancos Digitais                 50000   PROVEN (0 Tok)
-3    💻 SaaS & Plataformas B2B                    50000   PROVEN (0 Tok)
-4    🏥 Saúde & Clínicas                          50000   PROVEN (0 Tok)
-...  (Todos os 20 nichos homologados com 100% de sucesso)`,
+1    🛒 E-commerce & Retail                       50000   PROVEN (0 Tok)
+2    💳 Fintech & Digital Banks                   50000   PROVEN (0 Tok)
+3    💻 SaaS & B2B Platforms                      50000   PROVEN (0 Tok)
+4    🏥 Healthcare & Clinics                      50000   PROVEN (0 Tok)
+...  (All 20 niches certified with 100% success)`,
 
       acceptance: `=========================================================
    ALR FINAL ADVERSARIAL GENERALIZATION & ACCEPTANCE     
@@ -589,7 +589,7 @@ Workspace: 22 Crates | 163 Tests Passing | 0 Regressions`
       document.getElementById('terminal-screen').innerText = PREVIEWS[cmdKey] || PREVIEWS.quickstart;
     }
 
-    // Inicializa com o preview do quickstart
+    // Start with the quickstart preview
     document.getElementById('terminal-screen').innerText = PREVIEWS.quickstart;
   </script>
 </body>

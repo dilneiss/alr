@@ -334,6 +334,21 @@ fn main() {
         }
     });
 
+    run_scenario("overlay20", cases, &map, 96, 72, |piece, config| {
+        // Paint a solid marker over about 20 percent of the crop.
+        let (bx, by, bw, bh) = (28u32, 18u32, 40u32, 36u32);
+        for oy in by..(by + bh) {
+            for ox in bx..(bx + bw) {
+                let index = ((oy * piece.width + ox) * 4) as usize;
+                piece.data[index..index + 4].copy_from_slice(&[250, 204, 21, 255]);
+            }
+        }
+        MapLocalizerConfig {
+            ignore_boxes: vec![(bx, by, bw, bh)],
+            ..config
+        }
+    });
+
     let large = synthetic_map(1600, 1200, 53);
     run_scenario("large_map", cases.min(8), &large, 240, 180, |_, config| {
         config

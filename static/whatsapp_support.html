@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ALR WhatsApp Desk - 20 Nichos com Custo Zero de Tokens</title>
+  <title>ALR WhatsApp Desk - 20 Niches at Zero Token Cost</title>
   <style>
     :root {
       --wa-dark-bg: #0c1317;
@@ -356,163 +356,163 @@
 <body>
 
   <div id="top-bar">
-    <div>🚀 <strong>ALR WhatsApp Omnichannel Desk</strong> &bull; 20 Nichos &bull; Custo Zero de Tokens</div>
+    <div>🚀 <strong>ALR WhatsApp Omnichannel Desk</strong> &bull; 20 Niches &bull; Zero Token Cost</div>
     <div style="display: flex; gap: 16px; font-size: 12px;">
-      <span>🟢 Status: <strong>100% Autônomo Local</strong></span>
-      <span>⚡ Latência: <strong>&lt; 5 µs</strong></span>
-      <span>💰 Economia: <strong>$0.00 gasto em API</strong></span>
+      <span>🟢 Status: <strong>100% Local Autonomy</strong></span>
+      <span>⚡ Latency: <strong>&lt; 5 µs</strong></span>
+      <span>💰 Savings: <strong>$0.00 spent on API</strong></span>
     </div>
   </div>
 
   <div class="container">
 
-    <!-- Painel Esquerdo: Lista de Conversas e Seletor dos 20 Nichos -->
+    <!-- Left Panel: Conversation List and 20-Niche Selector -->
     <div class="contacts-panel">
       <div class="panel-header">
-        <div style="font-weight: 700; font-size: 16px;">WhatsApp &bull; 20 Nichos</div>
+        <div style="font-weight: 700; font-size: 16px;">WhatsApp &bull; 20 Niches</div>
         <span class="chip chip-green" id="active-niche-pill">🛒 E-commerce</span>
       </div>
 
-      <!-- Carrossel de Seleção dos 20 Nichos com Navegação Suave -->
+      <!-- 20-Niche Carousel with Smooth Navigation -->
       <div class="niche-carousel-wrap">
-        <button type="button" class="niche-scroll-btn btn-prev" onclick="scrollNicheCarousel(-160)" aria-label="Rolar nichos para esquerda">‹</button>
+        <button type="button" class="niche-scroll-btn btn-prev" onclick="scrollNicheCarousel(-160)" aria-label="Scroll niches left">‹</button>
         <div class="niche-carousel" id="niche-carousel">
-          <!-- Renderizado dinamicamente via JS -->
+          <!-- Rendered dynamically by JS -->
         </div>
-        <button type="button" class="niche-scroll-btn btn-next" onclick="scrollNicheCarousel(160)" aria-label="Rolar nichos para direita">›</button>
+        <button type="button" class="niche-scroll-btn btn-next" onclick="scrollNicheCarousel(160)" aria-label="Scroll niches right">›</button>
       </div>
 
       <div class="search-box">
-        <input type="text" class="search-input" placeholder="Pesquisar conversas do nicho..." id="search-input" oninput="filterContacts()" />
+        <input type="text" class="search-input" placeholder="Search niche conversations..." id="search-input" oninput="filterContacts()" />
       </div>
       <div class="chat-list" id="chat-list">
-        <!-- Renderizado dinamicamente via JS -->
+        <!-- Rendered dynamically by JS -->
       </div>
     </div>
 
-    <!-- Painel Central: Chat Ativo -->
+    <!-- Centre Panel: Active Chat -->
     <div class="chat-window">
       <div class="window-header">
         <button id="btn-back-to-contacts" class="btn-back-contacts" onclick="closeMobileChat()">
-          ← Conversas
+          ← Conversations
         </button>
         <div class="window-avatar" id="active-avatar">JS</div>
         <div style="flex: 1; min-width: 0;">
-          <div style="font-weight: 600; font-size: 15.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" id="active-name">João Silva</div>
+          <div style="font-weight: 600; font-size: 15.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" id="active-name">John Smith</div>
           <div style="font-size: 12px; color: var(--wa-text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" id="active-phone">+55 (11) 98765-4321 &bull; online</div>
         </div>
-        <button id="btn-toggle-telemetry" class="btn-toggle-telemetry" onclick="toggleMobileTelemetry()" title="Ver telemetria cognitiva e economia de tokens">
-          📊 Telemetria
+        <button id="btn-toggle-telemetry" class="btn-toggle-telemetry" onclick="toggleMobileTelemetry()" title="View cognitive telemetry and token savings">
+          📊 Telemetry
         </button>
         <div class="shield-indicator" style="font-size: 12px; color: #86efac; font-weight: 600; margin-left: 8px;">🔒 Safety Shield</div>
       </div>
 
       <div class="messages-area" id="messages-area">
-        <!-- Mensagens renderizadas dinamicamente -->
+        <!-- Messages rendered dynamically -->
       </div>
 
       <div class="input-bar">
-        <input type="text" class="input-box" id="msg-input" placeholder="Digite uma mensagem ou resposta do cliente..." autocomplete="off" />
+        <input type="text" class="input-box" id="msg-input" placeholder="Type a message or customer reply..." autocomplete="off" />
         <button class="btn-send" onclick="handleSendMessage()">➔</button>
       </div>
     </div>
 
-    <!-- Painel Direito: Telemetria & Auto-Aprendizado -->
+    <!-- Right Panel: Telemetry & Self-Learning -->
     <div class="telemetry-panel">
       <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
-        <div class="section-title" style="margin-bottom: 0;">📊 Telemetria Cognitiva ALR</div>
-        <button id="btn-close-telemetry" onclick="toggleMobileTelemetry()" style="background: transparent; border: none; color: #94a3b8; font-size: 18px; font-weight: bold; cursor: pointer; padding: 4px 8px;" title="Fechar Telemetria">✕</button>
+        <div class="section-title" style="margin-bottom: 0;">📊 ALR Cognitive Telemetry</div>
+        <button id="btn-close-telemetry" onclick="toggleMobileTelemetry()" style="background: transparent; border: none; color: #94a3b8; font-size: 18px; font-weight: bold; cursor: pointer; padding: 4px 8px;" title="Close Telemetry">✕</button>
       </div>
 
-      <!-- Card Origem da Decisão & Ciclo Cognitivo -->
+      <!-- Decision Source & Cognitive Cycle Card -->
       <div class="card">
         <div class="cost-badge">
-          <span style="font-size: 11px; color: var(--wa-text-secondary); text-transform: uppercase;">Origem da Decisão</span>
+          <span style="font-size: 11px; color: var(--wa-text-secondary); text-transform: uppercase;">Decision Source</span>
           <span class="chip chip-green" id="decision-source-pill">LearnedSkill (Local)</span>
         </div>
         <div style="font-size: 13px; font-weight: 700; color: #fff; margin-bottom: 4px;" id="decision-source-title">
-          ⚡ Resolução Local com Zero Tokens
+          ⚡ Local Resolution at Zero Tokens
         </div>
         <div style="font-size: 11.5px; color: #94a3b8; line-height: 1.4;" id="decision-source-desc">
-          Este padrão já foi aprendido e cristalizado na memória procedural. A resposta foi gerada localmente em ~3.1 µs sem chamar a LLM.
+          This pattern is already learned and crystallised in procedural memory. The reply was generated locally in ~3.1 µs without calling the LLM.
         </div>
         <div style="display: flex; justify-content: space-between; margin-top: 10px; font-size: 11.5px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.06);">
-          <span>Chamadas LLM: <strong id="llm-calls-count" style="color: #facc15;">0</strong></span>
-          <span>Autonomia Local: <strong id="autonomy-rate-val" style="color: #4ade80;">100.0%</strong></span>
+          <span>LLM Calls: <strong id="llm-calls-count" style="color: #facc15;">0</strong></span>
+          <span>Local Autonomy: <strong id="autonomy-rate-val" style="color: #4ade80;">100.0%</strong></span>
         </div>
       </div>
 
-      <!-- Card Custo de Tokens -->
+      <!-- Token Cost Card -->
       <div class="card">
         <div class="cost-badge">
-          <span style="font-size: 11.5px; color: var(--wa-text-secondary); text-transform: uppercase;">Consumo de Tokens</span>
+          <span style="font-size: 11.5px; color: var(--wa-text-secondary); text-transform: uppercase;">Token Use</span>
           <span class="chip chip-green">Zero API Cost</span>
         </div>
         <div class="stat-large" id="tokens-count">0 TOKENS</div>
         <div style="font-size: 12px; color: #94a3b8; margin-top: 4px;">
-          Processado instantaneamente pelo runtime local em Rust sem nenhuma chamada externa à LLM.
+          Processed instantly by the local Rust runtime with no external LLM call.
         </div>
       </div>
-      <!-- Card Diagnóstico & Intenção -->
+      <!-- Niche Diagnostics & Intent Card -->
       <div class="card">
         <div class="cost-badge">
-          <span style="font-size: 11.5px; color: var(--wa-text-secondary); text-transform: uppercase;">Diagnóstico do Nicho</span>
+          <span style="font-size: 11.5px; color: var(--wa-text-secondary); text-transform: uppercase;">Niche Diagnostics</span>
           <span class="chip chip-blue" id="intent-badge">RefundPending</span>
         </div>
         <div style="display: flex; justify-content: space-between; font-size: 12.5px; margin-bottom: 6px;">
-          <span style="color: var(--wa-text-secondary);">Nicho de Mercado:</span>
-          <strong id="niche-name-val" style="color: #38bdf8;">🛒 E-commerce & Varejo</strong>
+          <span style="color: var(--wa-text-secondary);">Market Niche:</span>
+          <strong id="niche-name-val" style="color: #38bdf8;">🛒 E-commerce & Retail</strong>
         </div>
         <div style="display: flex; justify-content: space-between; font-size: 12.5px; margin-bottom: 6px;">
-          <span style="color: var(--wa-text-secondary);">Confiança Calibrada:</span>
+          <span style="color: var(--wa-text-secondary);">Calibrated Confidence:</span>
           <strong id="confidence-val" style="color: #4ade80;">99.2%</strong>
         </div>
         <div style="display: flex; justify-content: space-between; font-size: 12.5px; margin-bottom: 6px;">
-          <span style="color: var(--wa-text-secondary);">Latência de Processamento:</span>
+          <span style="color: var(--wa-text-secondary);">Processing Latency:</span>
           <strong id="latency-val" style="color: #38bdf8;">3.2 µs</strong>
         </div>
         <div style="display: flex; justify-content: space-between; font-size: 12.5px;">
-          <span style="color: var(--wa-text-secondary);">Artigo da Base (KB):</span>
+          <span style="color: var(--wa-text-secondary);">Knowledge Article (KB):</span>
           <strong id="kb-article-val" style="color: #c084fc;">KB-ECOMM-01</strong>
         </div>
       </div>
 
-      <!-- Card Entidades Extraídas -->
+      <!-- Extracted Entities Card -->
       <div class="card">
-        <div class="section-title" style="font-size: 11px;">Entidades Identificadas</div>
+        <div class="section-title" style="font-size: 11px;">Identified Entities</div>
         <div id="entities-container" style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px;">
-          <span class="chip chip-blue">Pedido: ord_1024</span>
+          <span class="chip chip-blue">Order: ord_1024</span>
         </div>
       </div>
 
-      <!-- Ferramenta de Auto-Aprendizado -->
+      <!-- Self-Learning Tool -->
       <div class="card learn-box">
         <div class="cost-badge">
-          <span class="section-title" style="font-size: 11px; margin: 0;">🎓 Auto-Aprendizado Dinâmico</span>
-          <span class="chip chip-yellow">Editar Padrão</span>
+          <span class="section-title" style="font-size: 11px; margin: 0;">🎓 Dynamic Self-Learning</span>
+          <span class="chip chip-yellow">Edit Pattern</span>
         </div>
         <div style="font-size: 11.5px; color: var(--wa-text-secondary);">
-          Personalize a resposta para este nicho. Ao salvar, o runtime memoriza na hora e passa a responder assim com 0 tokens!
+          Customise the answer for this niche. On save, the runtime memorises it at once and answers this way with 0 tokens!
         </div>
-        <textarea class="learn-textarea" id="learn-template" placeholder="Padrão de resposta com {{customer_name}}, {{order_id}}..."></textarea>
-        <button class="btn-learn" onclick="handleLearnPattern()">💾 Cristalizar Padrão para este Nicho</button>
-        <div id="learn-status" style="font-size: 11px; color: #4ade80; display: none;">✅ Novo padrão cristalizado para este nicho com sucesso!</div>
+        <textarea class="learn-textarea" id="learn-template" placeholder="Reply pattern with {{customer_name}}, {{order_id}}..."></textarea>
+        <button class="btn-learn" onclick="handleLearnPattern()">💾 Crystallise Pattern for this Niche</button>
+        <div id="learn-status" style="font-size: 11px; color: #4ade80; display: none;">✅ New pattern crystallised for this niche with success!</div>
       </div>
 
-      <!-- Simulador de 1 Milhão de Mensagens Multi-Nicho -->
+      <!-- 1 Million Message Multi-Niche Simulator -->
       <div class="card">
-        <div class="section-title" style="font-size: 11px;">⚡ Teste Massivo (20 Nichos &bull; 1M Mensagens)</div>
+        <div class="section-title" style="font-size: 11px;">⚡ Massive Test (20 Niches &bull; 1M Messages)</div>
         <div style="font-size: 12px; color: var(--wa-text-secondary); margin-bottom: 8px;">
-          Valide a capacidade do runtime processando 1.000.000 de mensagens distribuídas nos 20 nichos:
+          Validate the runtime capacity by processing 1,000,000 messages spread across the 20 niches:
         </div>
-        <button class="btn-stress" id="stress-btn" onclick="runOneMillionSimulation()">Disparar 1.000.000 Mensagens (20 Nichos)</button>
+        <button class="btn-stress" id="stress-btn" onclick="runOneMillionSimulation()">Fire 1,000,000 Messages (20 Niches)</button>
         <div class="progress-bar-bg" id="stress-bar-container" style="display: none;">
           <div class="progress-bar-fill" id="stress-bar-fill"></div>
         </div>
         <div id="stress-stats" style="font-size: 11.5px; color: #94a3b8; margin-top: 8px; display: none;">
-          <div>Processadas: <strong id="stress-count" style="color: #fff;">0</strong> / 1.000.000</div>
-          <div>Velocidade: <strong id="stress-throughput" style="color: #38bdf8;">0 msg/s</strong></div>
-          <div>Economia: <strong id="stress-savings" style="color: #4ade80;">$0.00 USD</strong></div>
+          <div>Processed: <strong id="stress-count" style="color: #fff;">0</strong> / 1,000,000</div>
+          <div>Speed: <strong id="stress-throughput" style="color: #38bdf8;">0 msg/s</strong></div>
+          <div>Savings: <strong id="stress-savings" style="color: #4ade80;">$0.00 USD</strong></div>
         </div>
       </div>
 
@@ -521,170 +521,170 @@
   </div>
 
   <script>
-    // Catálogo Completo dos 20 Nichos de Negócio Reais
+    // Full Catalogue of the 20 Real Business Niches
     const NICHES_DB = {
       "ecommerce": {
-        name: "E-commerce & Varejo", icon: "🛒",
-        kb: { id: "KB-ECOMM-01", title: "Política de Estornos e Rastreamento" },
-        template: "Olá{{customer_name}}! Localizamos seu pedido {{order_id}}. Confirmamos que sua solicitação referente ao pedido foi processada com sucesso. O código de rastreamento é {{tracking_code}}!",
+        name: "E-commerce & Retail", icon: "🛒",
+        kb: { id: "KB-ECOMM-01", title: "Refund Policy and Tracking" },
+        template: "Hello {{customer_name}}! We located your order {{order_id}}. We confirm that your request for the order was processed successfully. The tracking code is {{tracking_code}}!",
         contacts: [
-          { id: "e1", name: "João Silva", phone: "+55 (11) 98765-4321", avatar: "JS", initialMsg: "Cancelei meu pedido ord_1024 e quero meu reembolso de volta.", history: [] },
-          { id: "e2", name: "Larissa Bueno", phone: "+55 (11) 98888-2233", avatar: "LB", initialMsg: "Onde está meu rastreio BR-123456789BR do pedido ord_5521?", history: [] }
+          { id: "e1", name: "John Smith", phone: "+55 (11) 98765-4321", avatar: "JS", initialMsg: "I cancelled my order ord_1024 and I want my refund back.", history: [] },
+          { id: "e2", name: "Larissa Bueno", phone: "+55 (11) 98888-2233", avatar: "LB", initialMsg: "Where is my tracking code BR-123456789BR for order ord_5521?", history: [] }
         ]
       },
       "fintech": {
-        name: "Fintech & Bancos Digitais", icon: "💳",
-        kb: { id: "KB-FINTECH-01", title: "Contestação de Fatura e Chaves PIX" },
-        template: "Olá{{customer_name}}! Identificamos a transação {{order_id}}. A contestação da fatura foi acolhida e a cobrança duplicada foi estornada temporariamente sem encargos.",
+        name: "Fintech & Digital Banks", icon: "💳",
+        kb: { id: "KB-FINTECH-01", title: "Card Disputes and PIX Keys" },
+        template: "Hello {{customer_name}}! We identified transaction {{order_id}}. The card dispute was accepted and the duplicate charge was refunded temporarily with no fees.",
         contacts: [
-          { id: "f1", name: "Mariana Santos", phone: "+55 (21) 97654-3210", avatar: "MS", initialMsg: "Identifiquei cobrança duplicada no cartão de crédito pay_8892 do banco digital.", history: [] },
-          { id: "f2", name: "Lucas Pires", phone: "+55 (21) 99111-4455", avatar: "LP", initialMsg: "Meu pix expirou, pode gerar uma segunda via do pagamento tx_pix_9912?", history: [] }
+          { id: "f1", name: "Mariana Santos", phone: "+55 (21) 97654-3210", avatar: "MS", initialMsg: "I found a duplicate charge on my credit card pay_8892 from the digital bank.", history: [] },
+          { id: "f2", name: "Lucas Pires", phone: "+55 (21) 99111-4455", avatar: "LP", initialMsg: "My PIX expired, can you generate a second copy of payment tx_pix_9912?", history: [] }
         ]
       },
       "saas": {
-        name: "SaaS & Plataformas B2B", icon: "💻",
-        kb: { id: "KB-SAAS-01", title: "Planos B2B, Webhooks e API Keys" },
-        template: "Olá{{customer_name}}! Verificamos a sua assinatura corporativa {{order_id}}. O upgrade de limite foi aplicado imediatamente sem interrupção de serviço. Segue seu novo token seguro!",
+        name: "SaaS & B2B Platforms", icon: "💻",
+        kb: { id: "KB-SAAS-01", title: "B2B Plans, Webhooks and API Keys" },
+        template: "Hello {{customer_name}}! We checked your corporate subscription {{order_id}}. The limit upgrade was applied immediately with no service interruption. Here is your new secure token!",
         contacts: [
-          { id: "s1", name: "Tech Corp", phone: "+55 (11) 3214-5500", avatar: "TC", initialMsg: "Como funciona o cancelamento da minha assinatura recorrente no software saas?", history: [] },
-          { id: "s2", name: "Agência Digital", phone: "+55 (11) 3322-1100", avatar: "AD", initialMsg: "Nossa API está retornando erro 500 no webhook de pagamentos do plano Pro.", history: [] }
+          { id: "s1", name: "Tech Corp", phone: "+55 (11) 3214-5500", avatar: "TC", initialMsg: "How does cancelling my recurring subscription in the SaaS software work?", history: [] },
+          { id: "s2", name: "Digital Agency", phone: "+55 (11) 3322-1100", avatar: "AD", initialMsg: "Our API is returning error 500 on the payment webhook for the Pro plan.", history: [] }
         ]
       },
       "healthcare": {
-        name: "Saúde & Clínicas", icon: "🏥",
-        kb: { id: "KB-HEALTH-01", title: "Agendamento de Consultas e Exames" },
-        template: "Olá{{customer_name}}! Confirmamos o seu agendamento médico com o protocolo {{order_id}}. As orientações de preparo para o seu exame e a confirmação foram enviadas com sucesso.",
+        name: "Healthcare & Clinics", icon: "🏥",
+        kb: { id: "KB-HEALTH-01", title: "Visit and Lab Test Scheduling" },
+        template: "Hello {{customer_name}}! We confirmed your medical appointment under protocol {{order_id}}. The preparation instructions for your test and the confirmation were sent successfully.",
         contacts: [
-          { id: "h1", name: "Dra. Camila", phone: "+55 (31) 98777-6655", avatar: "DC", initialMsg: "Gostaria de agendar uma consulta com médico especialista para o exame de sangue.", history: [] },
-          { id: "h2", name: "Pedro Rocha", phone: "+55 (31) 98444-3322", avatar: "PR", initialMsg: "Preciso da 2ª via da minha receita médica digital assinada ord_7712.", history: [] }
+          { id: "h1", name: "Dr. Camila", phone: "+55 (31) 98777-6655", avatar: "DC", initialMsg: "I would like to book a visit with a specialist for the blood test.", history: [] },
+          { id: "h2", name: "Pedro Rocha", phone: "+55 (31) 98444-3322", avatar: "PR", initialMsg: "I need the second copy of my signed digital prescription ord_7712.", history: [] }
         ]
       },
       "edtech": {
-        name: "Educação & Cursos", icon: "🎓",
-        kb: { id: "KB-EDTECH-01", title: "Certificados de Conclusão e Matrículas" },
-        template: "Olá{{customer_name}}! Localizamos seu registro acadêmico {{order_id}}. Seu certificado de conclusão do curso foi autenticado e o link de download seguro já está disponível!",
+        name: "Education & Courses", icon: "🎓",
+        kb: { id: "KB-EDTECH-01", title: "Completion Certificates and Enrolments" },
+        template: "Hello {{customer_name}}! We located your academic record {{order_id}}. Your course completion certificate was authenticated and the secure download link is ready!",
         contacts: [
-          { id: "ed1", name: "Ana Beatriz", phone: "+55 (41) 99888-7711", avatar: "AB", initialMsg: "Concluí o curso e gostaria de emitir meu certificado autenticado do aluno ord_5521.", history: [] }
+          { id: "ed1", name: "Ana Beatriz", phone: "+55 (41) 99888-7711", avatar: "AB", initialMsg: "I completed the course and would like to issue my authenticated student certificate ord_5521.", history: [] }
         ]
       },
       "real_estate": {
-        name: "Imobiliárias & Locação", icon: "🏢",
-        kb: { id: "KB-IMOB-01", title: "Contratos de Locação e Boletos" },
-        template: "Olá{{customer_name}}! Referente ao imóvel do contrato {{order_id}}, emitimos a 2ª via atualizada do boleto de aluguel e confirmamos o agendamento da vistoria!",
+        name: "Real Estate & Rentals", icon: "🏢",
+        kb: { id: "KB-IMOB-01", title: "Rental Contracts and Bills" },
+        template: "Hello {{customer_name}}! For the property in contract {{order_id}}, we issued the updated second copy of the rent bill and confirmed the inspection booking!",
         contacts: [
-          { id: "re1", name: "Carlos Eduardo", phone: "+55 (19) 98111-3322", avatar: "CE", initialMsg: "Preciso da 2ª via do boleto de aluguel deste mês do imóvel contrato ord_3311.", history: [] }
+          { id: "re1", name: "Carlos Eduardo", phone: "+55 (19) 98111-3322", avatar: "CE", initialMsg: "I need the second copy of this month's rent bill for the property contract ord_3311.", history: [] }
         ]
       },
       "telecom_isp": {
-        name: "Telecom & Provedores ISP", icon: "📡",
-        kb: { id: "KB-ISP-01", title: "Suporte Técnico de Fibra Óptica" },
-        template: "Olá{{customer_name}}! Abrimos o chamado de suporte técnico {{order_id}}. Realizamos o teste de sinal da sua fibra e a visita técnica foi confirmada para reparo da sua conexão.",
+        name: "Telecom & ISP Providers", icon: "📡",
+        kb: { id: "KB-ISP-01", title: "Fibre Technical Support" },
+        template: "Hello {{customer_name}}! We opened technical support ticket {{order_id}}. We ran the signal test on your fibre and the technical visit was confirmed to repair your connection.",
         contacts: [
-          { id: "tel1", name: "Marcos Vinicius", phone: "+55 (12) 99777-1122", avatar: "MV", initialMsg: "Minha internet fibra está sem conexão desde cedo, preciso de visita técnica ord_4412.", history: [] }
+          { id: "tel1", name: "Marcos Vinicius", phone: "+55 (12) 99777-1122", avatar: "MV", initialMsg: "My fibre internet has been down since early morning, I need a technical visit ord_4412.", history: [] }
         ]
       },
       "travel_hospitality": {
-        name: "Turismo & Hotelaria", icon: "✈️",
-        kb: { id: "KB-TRAVEL-01", title: "Remarcação de Voos e Vouchers" },
-        template: "Olá{{customer_name}}! Localizamos seu localizador de reserva {{order_id}}. Confirmamos a alteração solicitada para o seu voo e os novos vouchers de embarque já foram emitidos!",
+        name: "Travel & Hospitality", icon: "✈️",
+        kb: { id: "KB-TRAVEL-01", title: "Flight Rebooking and Vouchers" },
+        template: "Hello {{customer_name}}! We located your booking reference {{order_id}}. We confirmed the requested change to your flight and the new boarding vouchers were issued!",
         contacts: [
-          { id: "tr1", name: "Juliana Paes", phone: "+55 (21) 98888-0099", avatar: "JP", initialMsg: "Meu voo foi cancelado e preciso remarcar a reserva de hotel da passagem aérea ord_9912.", history: [] }
+          { id: "tr1", name: "Juliana Paes", phone: "+55 (21) 98888-0099", avatar: "JP", initialMsg: "My flight was cancelled and I need to rebook the hotel reservation for the flight ord_9912.", history: [] }
         ]
       },
       "food_delivery": {
-        name: "Delivery & Gastronomia", icon: "🍔",
-        kb: { id: "KB-FOOD-01", title: "Compensação de Atrasos e Pedidos" },
-        template: "Olá{{customer_name}}! Sentimos muito pelo ocorrido no pedido {{order_id}}. Acionamos o restaurante e o estorno referente ao item foi creditado de imediato na sua conta!",
+        name: "Food Delivery & Dining", icon: "🍔",
+        kb: { id: "KB-FOOD-01", title: "Delay Compensation and Orders" },
+        template: "Hello {{customer_name}}! We are very sorry about what happened with order {{order_id}}. We contacted the restaurant and the refund for the item was credited to your account right away!",
         contacts: [
-          { id: "fd1", name: "Felipe Neto", phone: "+55 (11) 97777-6655", avatar: "FN", initialMsg: "Meu pedido de comida almoço ord_4401 está atrasado há mais de 40 minutos do restaurante.", history: [] }
+          { id: "fd1", name: "Felipe Neto", phone: "+55 (11) 97777-6655", avatar: "FN", initialMsg: "My lunch food order ord_4401 is more than 40 minutes late from the restaurant.", history: [] }
         ]
       },
       "insurance_24h": {
-        name: "Seguros & Assistência 24h", icon: "🛡️",
-        kb: { id: "KB-INSUR-01", title: "Abertura de Sinistro e Guincho 24h" },
-        template: "Olá{{customer_name}}! Registramos o chamado de assistência emergencial {{order_id}}. O guincho parceiro mais próximo já foi despachado para a sua localização com previsão de 35 minutos!",
+        name: "Insurance & 24h Assistance", icon: "🛡️",
+        kb: { id: "KB-INSUR-01", title: "Claim Opening and 24h Tow" },
+        template: "Hello {{customer_name}}! We logged emergency assistance ticket {{order_id}}. The nearest partner tow was dispatched to your location with an estimate of 35 minutes!",
         contacts: [
-          { id: "ins1", name: "Rodrigo Faro", phone: "+55 (11) 99111-8899", avatar: "RF", initialMsg: "Meu carro quebrou na rodovia e preciso acionar o guincho da seguradora apólice ord_8811.", history: [] }
+          { id: "ins1", name: "Rodrigo Faro", phone: "+55 (11) 99111-8899", avatar: "RF", initialMsg: "My car broke down on the highway and I need to call the insurer's tow for policy ord_8811.", history: [] }
         ]
       },
       "logistics": {
-        name: "Logística & Fretes", icon: "🚚",
-        kb: { id: "KB-LOG-01", title: "Conhecimento de Transporte (CT-e)" },
-        template: "Olá{{customer_name}}! Consultamos o CT-e {{order_id}}. A carga encontra-se liberada no centro de distribuição com previsão de entrega mantida dentro da janela agendada!",
+        name: "Logistics & Freight", icon: "🚚",
+        kb: { id: "KB-LOG-01", title: "Freight Bill (CT-e)" },
+        template: "Hello {{customer_name}}! We checked freight bill {{order_id}}. The cargo is released at the distribution centre with the delivery estimate kept inside the booked window!",
         contacts: [
-          { id: "log1", name: "Transportes Brasil", phone: "+55 (47) 98888-4455", avatar: "TB", initialMsg: "Gostaria de rastrear o status da carga do conhecimento CT-e ord_5521.", history: [] }
+          { id: "log1", name: "Brasil Freight", phone: "+55 (47) 98888-4455", avatar: "TB", initialMsg: "I would like to track the cargo status of freight bill CT-e ord_5521.", history: [] }
         ]
       },
       "automotive": {
-        name: "Automotivo & Oficinas", icon: "🚗",
-        kb: { id: "KB-AUTO-01", title: "Revisões Programadas e Orçamentos" },
-        template: "Olá{{customer_name}}! Confirmamos o agendamento da revisão do veículo na ordem de serviço {{order_id}}. As peças genuínas já foram reservadas na nossa oficina parceira!",
+        name: "Automotive & Workshops", icon: "🚗",
+        kb: { id: "KB-AUTO-01", title: "Scheduled Services and Quotes" },
+        template: "Hello {{customer_name}}! We confirmed the vehicle service booking under work order {{order_id}}. The genuine parts are already reserved at our partner workshop!",
         contacts: [
-          { id: "aut1", name: "Guilherme Santos", phone: "+55 (11) 98555-6677", avatar: "GS", initialMsg: "Quero agendar a revisão de 30.000 km do meu veículo na oficina mecânica do carro ord_2210.", history: [] }
+          { id: "aut1", name: "Guilherme Santos", phone: "+55 (11) 98555-6677", avatar: "GS", initialMsg: "I want to book the 30,000 km service for my vehicle at the car workshop ord_2210.", history: [] }
         ]
       },
       "human_resources": {
-        name: "RH & Departamento Pessoal", icon: "👥",
-        kb: { id: "KB-RH-01", title: "Holerites e Espelho de Ponto" },
-        template: "Olá{{customer_name}}! Localizamos seu registro funcional {{order_id}}. O espelho de ponto ajustado e a 2ª via do holerite foram liberados com segurança no seu portal do colaborador!",
+        name: "HR & Payroll", icon: "👥",
+        kb: { id: "KB-RH-01", title: "Payslips and Time Sheets" },
+        template: "Hello {{customer_name}}! We located your employee record {{order_id}}. The adjusted time sheet and the second copy of the payslip were safely released in your employee portal!",
         contacts: [
-          { id: "rh1", name: "Beatriz Colaboradora", phone: "+55 (11) 97444-2211", avatar: "BC", initialMsg: "Preciso da 2ª via do meu holerite do mês passado no departamento pessoal ord_1102.", history: [] }
+          { id: "rh1", name: "Bea Employee", phone: "+55 (11) 97444-2211", avatar: "BC", initialMsg: "I need the second copy of my payslip from last month from HR ord_1102.", history: [] }
         ]
       },
       "legal": {
-        name: "Jurídico & Advocacia", icon: "⚖️",
-        kb: { id: "KB-LEGAL-01", title: "Andamento de Processos Judiciais" },
-        template: "Olá{{customer_name}}! Consultamos o processo {{order_id}}. Uma nova movimentação de deferimento foi registrada no tribunal e nosso advogado já protocolou a petição devida!",
+        name: "Legal & Law", icon: "⚖️",
+        kb: { id: "KB-LEGAL-01", title: "Court Case Progress" },
+        template: "Hello {{customer_name}}! We checked case {{order_id}}. A new approval update was recorded in court and our lawyer already filed the petition!",
         contacts: [
-          { id: "leg1", name: "Dr. André", phone: "+55 (11) 98222-3344", avatar: "DA", initialMsg: "Gostaria de saber o andamento atualizado do meu processo judicial com advogado ord_5521.", history: [] }
+          { id: "leg1", name: "Dr. Andre", phone: "+55 (11) 98222-3344", avatar: "DA", initialMsg: "I would like the updated progress of my lawsuit with my lawyer ord_5521.", history: [] }
         ]
       },
       "beauty_wellness": {
-        name: "Estética & Beleza", icon: "✂️",
-        kb: { id: "KB-BEAUTY-01", title: "Agendamentos de Procedimentos" },
-        template: "Olá{{customer_name}}! Confirmamos sua reserva de horário com protocolo {{order_id}}. Seu especialista já está escalado para o atendimento com todos os protocolos de biossegurança!",
+        name: "Beauty & Wellness", icon: "✂️",
+        kb: { id: "KB-BEAUTY-01", title: "Procedure Bookings" },
+        template: "Hello {{customer_name}}! We confirmed your time slot booking under protocol {{order_id}}. Your specialist is scheduled for the visit with all biosafety protocols!",
         contacts: [
-          { id: "bw1", name: "Vanessa Camargo", phone: "+55 (11) 99888-4433", avatar: "VC", initialMsg: "Gostaria de agendar um horário para corte e barba na barbearia estética nesta sexta ord_6610.", history: [] }
+          { id: "bw1", name: "Vanessa Camargo", phone: "+55 (11) 99888-4433", avatar: "VC", initialMsg: "I would like to book a haircut and beard slot at the beauty barbershop this Friday ord_6610.", history: [] }
         ]
       },
       "fitness_gym": {
-        name: "Academias & Fitness", icon: "🏋️",
-        kb: { id: "KB-GYM-01", title: "Trancamento de Matrícula e Treinos" },
-        template: "Olá{{customer_name}}! Localizamos seu plano fitness {{order_id}}. A solicitação de trancamento temporário da matrícula foi aprovada com sucesso sem cobranças no período!",
+        name: "Gyms & Fitness", icon: "🏋️",
+        kb: { id: "KB-GYM-01", title: "Plan Freeze and Workouts" },
+        template: "Hello {{customer_name}}! We located your fitness plan {{order_id}}. The temporary freeze request was approved with no charges for the period!",
         contacts: [
-          { id: "fit1", name: "Thiago Atleta", phone: "+55 (11) 99666-5544", avatar: "TA", initialMsg: "Vou viajar a trabalho e preciso trancar minha matrícula da academia musculação ord_7733.", history: [] }
+          { id: "fit1", name: "Thiago Athlete", phone: "+55 (11) 99666-5544", avatar: "TA", initialMsg: "I am travelling for work and need to freeze my gym membership ord_7733.", history: [] }
         ]
       },
       "pet_veterinary": {
-        name: "Pets & Veterinária", icon: "🐾",
-        kb: { id: "KB-PET-01", title: "Vacinação Pet e Consultas Veterinárias" },
-        template: "Olá{{customer_name}}! Confirmamos o agendamento pet com o código {{order_id}}. A carteirinha de vacinação do seu pet foi atualizada e o horário de atendimento está reservado com carinho!",
+        name: "Pets & Veterinary", icon: "🐾",
+        kb: { id: "KB-PET-01", title: "Pet Vaccination and Vet Visits" },
+        template: "Hello {{customer_name}}! We confirmed the pet booking under code {{order_id}}. Your pet's vaccination card was updated and the visit slot is reserved with care!",
         contacts: [
-          { id: "pet1", name: "Renata e Rex", phone: "+55 (11) 98111-7788", avatar: "RR", initialMsg: "Quero agendar a vacina anual e consulta veterinária para o meu cachorro pet ord_8844.", history: [] }
+          { id: "pet1", name: "Renata e Rex", phone: "+55 (11) 98111-7788", avatar: "RR", initialMsg: "I want to book the annual vaccine and vet visit for my dog pet ord_8844.", history: [] }
         ]
       },
       "solar_energy": {
-        name: "Energia Solar & Utilities", icon: "☀️",
-        kb: { id: "KB-SOLAR-01", title: "Homologação Solar e Créditos de KWh" },
-        template: "Olá{{customer_name}}! Verificamos o projeto solar da unidade consumidora {{order_id}}. A homologação junto à distribuidora foi protocolada e a geração estimada está ativa e gerando créditos!",
+        name: "Solar Energy & Utilities", icon: "☀️",
+        kb: { id: "KB-SOLAR-01", title: "Solar Approval and kWh Credits" },
+        template: "Hello {{customer_name}}! We checked the solar project of consumer unit {{order_id}}. The utility approval was filed and the estimated generation is active and earning credits!",
         contacts: [
-          { id: "sol1", name: "Engenharia Solar", phone: "+55 (19) 99333-1122", avatar: "ES", initialMsg: "Gostaria de saber o status da homologação do meu sistema de energia solar fotovoltaica ord_9955.", history: [] }
+          { id: "sol1", name: "Solar Engineering", phone: "+55 (19) 99333-1122", avatar: "ES", initialMsg: "I would like the approval status of my photovoltaic solar system ord_9955.", history: [] }
         ]
       },
       "event_ticketing": {
-        name: "Eventos & Ingressos", icon: "🎟️",
-        kb: { id: "KB-EVENT-01", title: "QR Code de Ingressos e Transferências" },
-        template: "Olá{{customer_name}}! Localizamos sua compra de ingressos {{order_id}}. O QR Code de acesso ao evento foi reemitido e a transferência de titularidade foi confirmada com sucesso!",
+        name: "Events & Tickets", icon: "🎟️",
+        kb: { id: "KB-EVENT-01", title: "Ticket QR Codes and Transfers" },
+        template: "Hello {{customer_name}}! We located your ticket purchase {{order_id}}. The event entry QR Code was reissued and the ownership transfer was confirmed successfully!",
         contacts: [
-          { id: "ev1", name: "Festival Rock", phone: "+55 (21) 98777-0011", avatar: "FR", initialMsg: "Não recebi o e-mail com o QR Code do ingresso para o show festival deste sábado ord_1066.", history: [] }
+          { id: "ev1", name: "Rock Festival", phone: "+55 (21) 98777-0011", avatar: "FR", initialMsg: "I did not receive the e-mail with the ticket QR Code for this Saturday's festival show ord_1066.", history: [] }
         ]
       },
       "construction": {
-        name: "Construção & Reformas", icon: "🏗️",
-        kb: { id: "KB-CONST-01", title: "Cronograma de Obra e Entrega de Materiais" },
-        template: "Olá{{customer_name}}! Referente ao projeto de obra {{order_id}}, confirmamos que a entrega dos materiais foi programada e a medição técnica foi aprovada pelo engenheiro responsável!",
+        name: "Construction & Renovation", icon: "🏗️",
+        kb: { id: "KB-CONST-01", title: "Site Schedule and Material Delivery" },
+        template: "Hello {{customer_name}}! For the works project {{order_id}}, we confirm that the material delivery was scheduled and the technical measurement was approved by the engineer in charge!",
         contacts: [
-          { id: "con1", name: "Construtora Alfa", phone: "+55 (11) 99222-8877", avatar: "CA", initialMsg: "Gostaria de saber a previsão de entrega do pedido de material de construção para a obra ord_2077.", history: [] }
+          { id: "con1", name: "Alfa Builder", phone: "+55 (11) 99222-8877", avatar: "CA", initialMsg: "I would like the delivery estimate for the construction material order for site ord_2077.", history: [] }
         ]
       }
     };
@@ -746,7 +746,7 @@
         if (activeChip) activeChip.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
       }
 
-      // Seleciona o primeiro contato do nicho
+      // Select the first contact of the niche
       activeContactId = n.contacts[0].id;
       renderContacts();
       selectContact(activeContactId, false);
@@ -778,17 +778,17 @@
       const isColdStart = !learnedNiches.has(activeNicheKey);
 
       let decisionSource = "LearnedSkill (Local)";
-      let sourceTitle = "⚡ Resolução Local com Zero Tokens";
-      let sourceDesc = "Cenário já dominado pelo runtime. Resposta gerada pela política local em microssegundos sem nenhuma chamada à LLM.";
-      let metaTag = "⚡ Resolvido Localmente (0 Tokens • < 5 µs)";
+      let sourceTitle = "⚡ Local Resolution at Zero Tokens";
+      let sourceDesc = "Scenario already mastered by the runtime. Reply generated by the local policy in microseconds with no LLM call.";
+      let metaTag = "⚡ Resolved Locally (0 Tokens • < 5 µs)";
 
       if (isColdStart) {
         learnedNiches.add(activeNicheKey);
         llmCallsCount++;
         decisionSource = "LLM Teacher (Cold Start)";
-        sourceTitle = "🤖 LLM Teacher Invocada (Cold Start)";
-        sourceDesc = `Cenário inédito detectado no nicho '${n.name}'. A LLM foi chamada para ensinar o procedimento e cristalizou a Skill v1 na memória SQLite.`;
-        metaTag = "🤖 Ensinado pela LLM • Skill Salva no SQLite";
+        sourceTitle = "🤖 LLM Teacher Called (Cold Start)";
+        sourceDesc = `Unseen scenario detected in the '${n.name}' niche. The LLM was called to teach the procedure and crystallised Skill v1 in SQLite memory.`;
+        metaTag = "🤖 Taught by the LLM • Skill Saved in SQLite";
       } else {
         autonomousResolutions++;
       }
@@ -796,7 +796,7 @@
       let template = customLearnedTemplates[activeNicheKey] || n.template;
       let reply = template
         .replace("{{customer_name}}", customerName ? " " + customerName : "")
-        .replace("{{order_id}}", entities.order_id || "informado")
+        .replace("{{order_id}}", entities.order_id || "provided")
         .replace("{{tracking_code}}", entities.tracking_code || "BR-987654321BR")
         .replace("{{pix_code}}", entities.transaction_id || "000201265802BR.GOV.BCB.PIX0114ALR_SUPPORT");
 
@@ -832,7 +832,7 @@
           <div class="chat-info">
             <div class="chat-top-row">
               <span class="chat-name">${c.name}</span>
-              <span class="chat-time">Agora</span>
+              <span class="chat-time">Now</span>
             </div>
             <div class="chat-snippet">${lastMsg}</div>
           </div>
@@ -911,18 +911,18 @@
       }
 
       document.getElementById('intent-badge').innerText = n.name;
-      document.getElementById('confidence-val').innerText = (res && res.isColdStart) ? "95.0% (Validado)" : "99.4% (Local)";
+      document.getElementById('confidence-val').innerText = (res && res.isColdStart) ? "95.0% (Validated)" : "99.4% (Local)";
       document.getElementById('latency-val').innerText = res ? `${res.latency} µs` : "3.1 µs";
       document.getElementById('kb-article-val').innerText = `${n.kb.id} (${n.kb.title})`;
 
       const entContainer = document.getElementById('entities-container');
       entContainer.innerHTML = '';
-      if (entities.order_id) entContainer.innerHTML += `<span class="chip chip-blue">Identificador: ${entities.order_id}</span>`;
-      if (entities.tracking_code) entContainer.innerHTML += `<span class="chip chip-blue">Rastreio: ${entities.tracking_code}</span>`;
+      if (entities.order_id) entContainer.innerHTML += `<span class="chip chip-blue">Identifier: ${entities.order_id}</span>`;
+      if (entities.tracking_code) entContainer.innerHTML += `<span class="chip chip-blue">Tracking: ${entities.tracking_code}</span>`;
       if (entities.email) entContainer.innerHTML += `<span class="chip chip-blue">E-mail: ${entities.email}</span>`;
-      if (entities.transaction_id) entContainer.innerHTML += `<span class="chip chip-blue">Transação: ${entities.transaction_id}</span>`;
+      if (entities.transaction_id) entContainer.innerHTML += `<span class="chip chip-blue">Transaction: ${entities.transaction_id}</span>`;
       if (!entities.order_id && !entities.tracking_code && !entities.email && !entities.transaction_id) {
-        entContainer.innerHTML = `<span class="chip chip-yellow">Nenhum identificador restrito</span>`;
+        entContainer.innerHTML = `<span class="chip chip-yellow">No restricted identifier</span>`;
       }
     }
 
@@ -944,7 +944,7 @@
           sender: 'agent',
           text: res.text,
           time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-          meta: `Resolvido em ${res.latency} µs • 0 Tokens • ${res.article.id}`
+          meta: `Resolved in ${res.latency} µs • 0 Tokens • ${res.article.id}`
         };
         contact.history.push(replyMsg);
         renderMessages();
@@ -968,9 +968,9 @@
       
       contact.history.push({
         sender: 'agent',
-        text: `🎓 [PADRÃO APRENDIDO PARA ${NICHES_DB[activeNicheKey].name.toUpperCase()}]:\n${res.text}`,
+        text: `🎓 [PATTERN LEARNED FOR ${NICHES_DB[activeNicheKey].name.toUpperCase()}]:\n${res.text}`,
         time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-        meta: `Skill Re-Cristalizada • 0 Tokens • Memória Procedural Atualizada`
+        meta: `Skill Re-Crystallised • 0 Tokens • Procedural Memory Updated`
       });
       renderMessages();
     }
@@ -978,7 +978,7 @@
     function runOneMillionSimulation() {
       const btn = document.getElementById('stress-btn');
       btn.disabled = true;
-      btn.innerText = "⚡ Validando 1.000.000 Mensagens (20 Nichos)...";
+      btn.innerText = "⚡ Validating 1,000,000 Messages (20 Niches)...";
 
       const barContainer = document.getElementById('stress-bar-container');
       const barFill = document.getElementById('stress-bar-fill');
@@ -998,20 +998,20 @@
         current += 50000;
         const progress = Math.min(100, (current / target) * 100);
         barFill.style.width = `${progress}%`;
-        countEl.innerText = current.toLocaleString('pt-BR');
+        countEl.innerText = current.toLocaleString('en-US');
 
         const elapsed = (performance.now() - startTime) / 1000;
         const throughput = Math.round(current / Math.max(elapsed, 0.001));
-        tputEl.innerText = `${throughput.toLocaleString('pt-BR')} msg/s`;
+        tputEl.innerText = `${throughput.toLocaleString('en-US')} msg/s`;
 
         const tokensSaved = current * 350;
         const dollars = ((tokensSaved / 1000000) * 15).toFixed(2);
-        savEl.innerText = `$${parseFloat(dollars).toLocaleString('pt-BR')} USD economizados`;
+        savEl.innerText = `$${parseFloat(dollars).toLocaleString('en-US')} USD saved`;
 
         if (current >= target) {
           clearInterval(interval);
           btn.disabled = false;
-          btn.innerText = "✅ 1.000.000 Mensagens Validadas nos 20 Nichos (100% Sucesso)!";
+          btn.innerText = "✅ 1,000,000 Messages Validated across 20 Niches (100% Success)!";
           btn.style.background = "#059669";
         }
       }, 50);
@@ -1021,7 +1021,7 @@
       if (e.key === 'Enter') handleSendMessage();
     });
 
-    // Iniciar com o carrossel dos 20 nichos e o primeiro nicho ativo
+    // Start with the 20-niche carousel and the first niche active
     renderNicheCarousel();
     switchNiche("ecommerce");
   </script>
