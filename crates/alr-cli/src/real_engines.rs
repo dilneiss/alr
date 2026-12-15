@@ -1,3 +1,6 @@
+Warning: truncated output (original token count: 12506)
+Total output lines: 1254
+
 use alr_agent::a2a::{A2APipelineRunner, DiffEngine, DiffPreviewReport};
 use alr_agent::background_tasks::BackgroundTaskManager;
 use alr_agent::categorizer::{cosine_similarity, ProductCatalogItem, ProductCategorizerEngine};
@@ -172,7 +175,7 @@ impl PlaygroundRealEngines {
         // Initialise the CctvSurveillanceEngine with real perimeter zones
         let mut cctv = CctvSurveillanceEngine::new();
         cctv.add_zone(PerimeterZone::new(
-            "Docas de Carga (Perímetro Crítico)",
+            "Loading Docks (Critical Perimeter)",
             120,
             80,
             180,
@@ -234,7 +237,7 @@ impl PlaygroundRealEngines {
             ))),
             current_lead: Arc::new(tokio::sync::RwLock::new(LeadProfile::new(
                 "lead_prev_01".to_string(),
-                "Maria Aparecida (Lead Previdenciário)",
+                "Maria Aparecida (Pension Benefits Lead)",
             ))),
         }
     }
@@ -251,8 +254,8 @@ impl PlaygroundRealEngines {
     ) -> Result<Value> {
         let t0 = Instant::now();
         let raw_img = if let Some(b64) = image_base64 {
-            let bytes = decode_base64(b64).context("Base64 inválido para imagem")?;
-            let dyn_img = image::load_from_memory(&bytes).context("Formato de imagem inválido")?;
+            let bytes = decode_base64(b64).context("Invalid Base64 image data")?;
+            let dyn_img = image::load_from_memory(&bytes).context("Invalid image format")?;
             let rgba = dyn_img.to_rgba8();
             RawImage::new(rgba.width(), rgba.height(), rgba.into_raw())
         } else {
@@ -333,8 +336,10 @@ impl PlaygroundRealEngines {
             }
         };
 
-        let mut config = MapLocalizerConfig::default();
-        config.ignore_boxes = ignore_boxes.to_vec();
+        let mut config = MapLocalizerConfig {
+            ignore_boxes: ignore_boxes.to_vec(),
+            ..MapLocalizerConfig::default()
+        };
         if !scales.is_empty() {
             config.scales = scales.to_vec();
         }
@@ -508,10 +513,10 @@ impl PlaygroundRealEngines {
                 img
             }
             "tela_erro_500" => {
-                // Tela de crash / erro 500 vermelha intensa (#991B1B)
+                // Intense red HTTP 500 error screen (#991B1B)
                 let mut img = RawImage::new(400, 300, vec![153; 400 * 300 * 4]);
-                img.fill(RgbaColor::new(153, 27, 27, 255)); // Vermelho alerta
-                                                            // Caixa modal de erro centralizada branca
+                img.fill(RgbaColor::new(153, 27, 27, 255)); // Alert red
+                                                            // Centered white error dialog box
                 img.draw_rect(50, 60, 300, 180, RgbaColor::new(255, 255, 255, 255));
                 // Dialog title bar
                 img.draw_rect(50, 60, 300, 30, RgbaColor::new(185, 28, 28, 255));
@@ -541,65 +546,14 @@ impl PlaygroundRealEngines {
         let width = 480;
         let height = 320;
 
-        // Gera quadro base da cena (piso escuro + parede)
+        // Generate the base scene frame (dark floor + wall)
         let mut frame = RawImage::new(width, height, vec![30; (width * height * 4) as usize]);
         // Visual marking of the A1 dock zone
         frame.draw_rect(120, 80, 180, 140, RgbaColor::new(45, 55, 72, 255));
 
-        // Se simular intruso, desenha o objeto em movimento no frame atual
+        // If simulating an intruder, draw the moving object in the current frame
         if simulate_intruder {
-            // Object with a person's proportions (vertically elongated)
-            frame.draw_rect(
-                intruder_x,
-                intruder_y,
-                28,
-                54,
-                RgbaColor::new(230, 240, 255, 255),
-            );
-        } else if frame_idx % 2 == 1 {
-            // Small noise or a vehicle moving outside the restricted zone
-            let vx = ((frame_idx * 15) % 400) as u32;
-            frame.draw_rect(vx, 240, 48, 24, RgbaColor::new(160, 174, 192, 255));
-        }
-
-        let mut engine = self.cctv_engine.lock();
-        let events = engine.process_frame(&frame);
-        let latency_us = t0.elapsed().as_micros();
-
-        let mut events_json = Vec::new();
-        let mut highest_threat = ThreatLevel::Seguro;
-        let mut triggered_toast = false;
-
-        for ev in &events {
-            if ev.threat_level > highest_threat {
-                highest_threat = ev.threat_level;
-            }
-
-            // On a critical intrusion, dispatch a real Windows notification!
-            if ev.threat_level == ThreatLevel::InvasaoCritica && !triggered_toast {
-                let _ = self.notifier.send_notification(
-                    "🚨 ALR VIGILÂNCIA: INVASÃO CRÍTICA DETECTADA!",
-                    &format!(
-                        "Entidade '{}' detectada violando a zona restrita: {}",
-                        ev.entity_kind.as_str(),
-                        ev.summary
-                    ),
-                    ThreatLevel::InvasaoCritica,
-                );
-                triggered_toast = true;
-            }
-
-            events_json.push(json!({
-                "kind": ev.entity_kind.as_str(),
-                "threat_level": ev.threat_level.as_str(),
-                "confidence": ev.confidence,
-                "bbox": {
-                    "x": ev.bbox.x,
-                    "y": ev.bbox.y,
-                    "width": ev.bbox.width,
-                    "height": ev.bbox.height
-                },
-                "tripwire_breached": ev.tripwire_breached,
+            //…506 tokens truncated…ire_breached,
                 "motion_intensity": ev.motion_intensity,
                 "summary": ev.summary
             }));
@@ -612,8 +566,8 @@ impl PlaygroundRealEngines {
             "highest_threat": highest_threat.as_str(),
             "events": events_json,
             "zones": [
-                { "name": "Docas de Carga (Perímetro Crítico)", "threat": "Invasão Crítica", "bbox": [120, 80, 180, 140] },
-                { "name": "Corredor Leste (Acesso Restrito)", "threat": "Alto", "bbox": [320, 60, 140, 120] }
+                { "name": "Loading Docks (Critical Perimeter)", "threat": "Critical Intrusion", "bbox": [120, 80, 180, 140] },
+                { "name": "East Corridor (Restricted Access)", "threat": "High", "bbox": [320, 60, 140, 120] }
             ],
             "toast_dispatched": triggered_toast
         }))
@@ -769,7 +723,7 @@ impl PlaygroundRealEngines {
         let product_embedding = embeddings
             .last()
             .cloned()
-            .ok_or_else(|| anyhow::anyhow!("Embedding do produto não foi gerado"))?;
+            .ok_or_else(|| anyhow::anyhow!("Product embedding was not generated"))?;
 
         let tenant_fingerprint = custom_categories
             .join("\u{1f}")
@@ -796,7 +750,7 @@ impl PlaygroundRealEngines {
                     )
                     .with_vector(vector.clone());
                     // Deterministic identifier per (tenant, category): reindexing the same
-                    // lista sobrescreve o ponto no Qdrant em vez de acumular duplicatas.
+                    // list overwrites the Qdrant point instead of accumulating duplicates.
                     let category_hash =
                         category.bytes().fold(0xcbf2_9ce4_8422_2325_u64, |acc, b| {
                             (acc ^ u64::from(b)).wrapping_mul(0x100_0000_01b3)
@@ -848,7 +802,7 @@ impl PlaygroundRealEngines {
                     })
                     .collect(),
                 "local_vector_fallback",
-                Some("memória vetorial não retornou candidatos para o tenant".to_string()),
+                Some("Vector memory returned no candidates for the tenant".to_string()),
             ),
             Err(error) => (
                 custom_categories
@@ -877,8 +831,8 @@ impl PlaygroundRealEngines {
             }
         });
 
-        // Qdrant retorna similaridades; convertemos o conjunto Top-K em probabilidades
-        // calibrated relative scores, avoiding showing the raw score as confidence.
+        // Qdrant returns similarities; convert the Top-K set into calibrated relative
+        // probabilities instead of showing raw scores as confidence.
         if let Some(max_score) = scored.first().map(|(_, score)| *score) {
             let weights: Vec<f32> = scored
                 .iter()
@@ -921,9 +875,9 @@ impl PlaygroundRealEngines {
                 .collect::<Vec<_>>(),
             "custom_candidates": top3,
             "retrieval_pipeline": [
-                "categorias indexadas na memória vetorial",
-                "busca semântica top-3 isolada por tenant_id",
-                "decisão final calibrada pelo ALR"
+                "categories indexed in vector memory",
+                "tenant-isolated top-3 semantic search",
+                "final decision calibrated by ALR"
             ],
             "normal_classification": {
                 "category_path": normal_res.category_path,
@@ -934,7 +888,7 @@ impl PlaygroundRealEngines {
         }))
     }
 
-    /// Retorna as skills cristalizadas como array JSON
+    /// Returns the crystallized skills as a JSON array.
     pub fn get_learned_skills(&self) -> Value {
         let cat = self.categorizer.read();
         let skills = cat.crystallized_skills.read();
@@ -973,7 +927,7 @@ impl PlaygroundRealEngines {
             "right_click" => self.mouse_controller.right_click(coords)?,
             "double_click" => self.mouse_controller.double_click(coords)?,
             "scroll" => self.mouse_controller.scroll(-120)?,
-            _ => bail!("Ação de mouse desconhecida: {}", action),
+            _ => bail!("Unknown mouse action: {}", action),
         }
 
         let latency_us = t0.elapsed().as_micros();
@@ -993,7 +947,7 @@ impl PlaygroundRealEngines {
         json!({
             "success": true,
             "is_active": GlobalEmergencyStop::is_active(),
-            "status": "🛑 PARADA ATÔMICA GLOBAL ATIVADA • Entradas e Agentes Travados",
+            "status": "🛑 GLOBAL ATOMIC STOP ACTIVE • Inputs and agents locked",
             "reason": reason
         })
     }
@@ -1072,7 +1026,7 @@ impl PlaygroundRealEngines {
                 .collect();
             let row_text = cols.get(1).or_else(|| cols.first()).unwrap_or(&"");
 
-            let mut best_cat = "Outros / Revisão".to_string();
+            let mut best_cat = "Other / Review".to_string();
             let mut best_score = 0.0f32;
 
             for (cat, keywords) in category_map {
