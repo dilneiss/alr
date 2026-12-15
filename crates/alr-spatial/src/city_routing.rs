@@ -36,15 +36,15 @@ impl TrafficCongestionLevel {
 
     pub fn as_str(&self) -> &'static str {
         match self {
-            Self::Fluid => "Fluido",
-            Self::Moderate => "Moderado",
-            Self::Heavy => "Intenso",
-            Self::Severe => "Congestionamento Crítico",
+            Self::Fluid => "Fluid",
+            Self::Moderate => "Moderate",
+            Self::Heavy => "Heavy",
+            Self::Severe => "Critical Congestion",
         }
     }
 }
 
-/// Prioridade da entrega
+/// Delivery priority
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum DeliveryPriority {
     Normal,
@@ -56,19 +56,19 @@ impl DeliveryPriority {
     pub fn as_str(&self) -> &'static str {
         match self {
             Self::Normal => "Normal",
-            Self::HighPriority => "Alta Prioridade",
-            Self::ExpressSameDay => "Expresso 2h",
+            Self::HighPriority => "High Priority",
+            Self::ExpressSameDay => "2-hour Express",
         }
     }
 }
 
-/// Ponto de Entrega no mapa
+/// Delivery stop on the map
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct DeliveryStop {
     pub id: usize,
     pub address: String,
-    pub x: f64, // Coordenada no Canvas (0.0 a 600.0)
-    pub y: f64, // Coordenada no Canvas (0.0 a 450.0)
+    pub x: f64, // Canvas coordinate (0.0 to 600.0)
+    pub y: f64, // Canvas coordinate (0.0 to 450.0)
     #[serde(default)]
     pub lat: f64,
     #[serde(default)]
@@ -100,13 +100,13 @@ pub struct DepotOrigin {
 impl Default for DepotOrigin {
     fn default() -> Self {
         Self {
-            name: "Centro de Distribuição Central (Depot ALR)".to_string(),
+            name: "Central Distribution Center (ALR depot)".to_string(),
             x: 80.0,
             y: 80.0,
             lat: -23.5614,
             lng: -46.6565,
             cep: Some("01310-100".to_string()),
-            address: Some("Av. Paulista, 1000 - Bela Vista, São Paulo/SP".to_string()),
+            address: Some("Av. Paulista, 1000 - Bela Vista, São Paulo/SP".to_string()), // i18n-exempt: localized Brazilian address fixture
             initial_heading_deg: 90.0,
         }
     }
@@ -220,6 +220,7 @@ impl CityRouteOptimizer {
 
     /// Return a catalogue of real streets for the city or region of the postcode
     pub fn get_city_streets(city_hint: Option<&str>) -> &'static [&'static str] {
+        // i18n-exempt:start: Brazilian city names and street names are localized geographic input
         let hint = city_hint.unwrap_or("").to_lowercase();
         if hint.contains("rio")
             || hint.contains("/rj")
@@ -334,13 +335,14 @@ impl CityRouteOptimizer {
                 "Rua Voluntários da Pátria",
             ]
         }
+        // i18n-exempt:end
     }
 
     pub fn generate_sample_deliveries(&self, count: usize, stop_mins: u32) -> Vec<DeliveryStop> {
         self.generate_sample_deliveries_for_city(count, stop_mins, None)
     }
 
-    /// Gera pontos de entrega realistas espalhados pela malha urbana da cidade correspondente ao CEP
+    /// Generate realistic delivery points across the urban grid for the city matching the postal code
     pub fn generate_sample_deliveries_for_city(
         &self,
         count: usize,
@@ -416,11 +418,11 @@ impl CityRouteOptimizer {
 
         let (depot_lat, depot_lng) = match (params.lat, params.lng) {
             (Some(lat), Some(lng)) if lat.abs() > 0.001 || lng.abs() > 0.001 => (lat, lng),
-            _ => (-23.5614, -46.6565), // Padrão: Av. Paulista, São Paulo
+            _ => (-23.5614, -46.6565), // Default location: Av. Paulista, São Paulo
         };
 
         let depot = DepotOrigin {
-            name: "Centro de Distribuição (Depot ALR)".to_string(),
+            name: "Distribution Center (ALR depot)".to_string(),
             x: params.depot_x,
             y: params.depot_y,
             lat: depot_lat,
@@ -429,7 +431,7 @@ impl CityRouteOptimizer {
             address: params
                 .address
                 .clone()
-                .or_else(|| Some("Av. Paulista, 1000 - São Paulo/SP".to_string())),
+                .or_else(|| Some("Av. Paulista, 1000 - São Paulo/SP".to_string())), // i18n-exempt: localized Brazilian address fixture
             initial_heading_deg: 90.0,
         };
 
@@ -450,7 +452,7 @@ impl CityRouteOptimizer {
         let traffic_mult = match params.traffic_regime.as_str() {
             "fluid" => 1.0,
             "rain" => 1.85,
-            _ => 1.45, // "rush_hour" padrão
+            _ => 1.45, // Default "rush_hour" regime
         };
 
         // 1. Build the directed cost matrix with one-way streets and congestion
@@ -476,7 +478,7 @@ impl CityRouteOptimizer {
                 // Penalty for one-way streets driven against the flow
                 let one_way_penalty =
                     if (curr_x - stop.x).abs() > (curr_y - stop.y).abs() && curr_x > stop.x {
-                        1.25 // Vias Leste-Oeste com fluxo direcionado
+                        1.25 // East-west streets with one-way traffic
                     } else {
                         1.0
                     };
@@ -511,7 +513,7 @@ impl CityRouteOptimizer {
         route_polyline.push((depot.x, depot.y));
         route_lat_lng_polyline.push((depot.lat, depot.lng));
 
-        let mut current_time_mins = 8.0 * 60.0; // Início do turno às 08:00
+        let mut current_time_mins = 8.0 * 60.0; // Shift starts at 08:00
         let mut total_distance_km = 0.0;
         let mut total_transit_mins = 0.0;
         let mut total_stop_mins = 0.0;
@@ -535,7 +537,7 @@ impl CityRouteOptimizer {
 
             // Dynamic speed based on the traffic
             let speed_kmh = (self.base_speed_kmh / traffic_mult).max(12.0);
-            let transit_mins = (dist_km / speed_kmh) * 60.0 + 1.2; // +1.2 min por semáforos/cruzamentos
+            let transit_mins = (dist_km / speed_kmh) * 60.0 + 1.2; // +1.2 min for traffic lights/intersections
             total_transit_mins += transit_mins;
 
             let arrival_time_mins = current_time_mins + transit_mins;
@@ -764,7 +766,7 @@ mod tests {
     fn test_city_streets_catalog() {
         let rj_streets = CityRouteOptimizer::get_city_streets(Some("20000-000"));
         assert!(rj_streets.contains(&"Av. Rio Branco"));
-        assert!(rj_streets.contains(&"Av. Atlântica"));
+        assert!(rj_streets.contains(&"Av. Atlântica")); // i18n-exempt: localized Brazilian street-name fixture
 
         let sp_streets = CityRouteOptimizer::get_city_streets(Some("01310-100"));
         assert!(sp_streets.contains(&"Av. Paulista"));
@@ -796,7 +798,7 @@ mod tests {
         assert!(plan.total_distance_km > 0.0);
         assert!(
             plan.total_distance_km <= plan.baseline_distance_km,
-            "A rota otimizada deve ser mais curta ou igual à rota baseline não-ordenada: opt={} vs base={}",
+            "The optimized route must be no longer than the unordered baseline route: opt={} vs base={}",
             plan.total_distance_km,
             plan.baseline_distance_km
         );

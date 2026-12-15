@@ -34,6 +34,7 @@ impl MockEmbeddingProvider {
         let mut vec = vec![0.0f32; self.dimension];
         let lower = text.to_lowercase();
 
+        // i18n-exempt:start: Localized keywords used to map Portuguese queries to semantic domains
         // 1. Refund / chargeback / return
         if lower.contains("reembolso")
             || lower.contains("refund")
@@ -62,7 +63,7 @@ impl MockEmbeddingProvider {
             vec[12] += 6.0;
         }
 
-        // 3. Senha / Login / Credencial / Acesso
+        // 3. Password / login / credential / access
         if lower.contains("senha")
             || lower.contains("password")
             || lower.contains("login")
@@ -75,7 +76,7 @@ impl MockEmbeddingProvider {
             vec[22] += 6.0;
         }
 
-        // 4. Cancelamento / Pedido / Envio
+        // 4. Cancellation / order / shipment
         if lower.contains("cancelado")
             || lower.contains("cancelar")
             || lower.contains("pedido cancelado")
@@ -85,6 +86,7 @@ impl MockEmbeddingProvider {
             vec[31] += 4.0;
         }
 
+        // i18n-exempt:end
         // Generic token hashing for general vocabulary
         let tokens: Vec<&str> = lower.split_whitespace().collect();
         for token in &tokens {
@@ -190,6 +192,7 @@ impl HighDimensionalEmbeddingProvider {
         let mut vec = vec![0.0f32; self.dimension];
         let lower = text.to_lowercase();
 
+        // i18n-exempt:start: Localized keywords used to map Portuguese queries to semantic domains
         // Semantic domains with orthogonal basis projection:
         // Domain 0: Refund / chargeback / return / refund
         if lower.contains("reembolso")
@@ -232,7 +235,7 @@ impl HighDimensionalEmbeddingProvider {
             self.add_domain_basis(&mut vec, 2, 12.0);
         }
 
-        // Domain 3: Cancelamento / Entrega / Rastreamento / Prazo / Pedido
+        // Domain 3: Cancellation / delivery / tracking / deadline / order
         if lower.contains("cancelar")
             || lower.contains("cancelado")
             || lower.contains("cancelamento")
@@ -274,7 +277,7 @@ impl HighDimensionalEmbeddingProvider {
             self.add_domain_basis(&mut vec, 5, 12.0);
         }
 
-        // Domain 6: Planos / Assinaturas / Upgrade / Downgrade / Mensalidade
+        // Domain 6: Plans / subscriptions / upgrades / downgrades / monthly fees
         if lower.contains("plano")
             || lower.contains("assinatura")
             || lower.contains("upgrade")
@@ -298,7 +301,7 @@ impl HighDimensionalEmbeddingProvider {
             self.add_domain_basis(&mut vec, 7, 12.0);
         }
 
-        // Domain 8: E-Commerce / Carrinho / Checkout / Cupom / Desconto
+        // Domain 8: E-commerce / cart / checkout / coupon / discount
         if lower.contains("carrinho")
             || lower.contains("checkout")
             || lower.contains("cupom")
@@ -321,6 +324,7 @@ impl HighDimensionalEmbeddingProvider {
             self.add_domain_basis(&mut vec, 9, 12.0);
         }
 
+        // i18n-exempt:end
         // Token Random Indexing projection
         use std::collections::hash_map::DefaultHasher;
         use std::hash::{Hash, Hasher};
@@ -542,18 +546,18 @@ impl Bm25SparseVectorizer {
                 | "em"
                 | "no"
                 | "na"
-                | "nos"
+                | "nos" // i18n-exempt: Portuguese stopword retained for localized queries
                 | "nas"
                 | "por"
-                | "para"
+                | "para" // i18n-exempt: Portuguese stopword retained for localized queries
                 | "com"
                 | "sem"
                 | "e"
                 | "ou"
-                | "mas"
+                | "mas" // i18n-exempt: Portuguese stopword retained for localized queries
                 | "se"
                 | "que"
-                | "como"
+                | "como" // i18n-exempt: Portuguese stopword retained for localized queries
                 | "the"
                 | "an"
                 | "and"

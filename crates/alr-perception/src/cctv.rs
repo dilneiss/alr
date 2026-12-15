@@ -17,16 +17,16 @@ pub enum DetectedEntityKind {
 impl DetectedEntityKind {
     pub fn as_str(&self) -> &'static str {
         match self {
-            DetectedEntityKind::Pessoa => "Pessoa",
-            DetectedEntityKind::Veiculo => "Veículo",
+            DetectedEntityKind::Pessoa => "Person",
+            DetectedEntityKind::Veiculo => "Vehicle",
             DetectedEntityKind::Animal => "Animal",
-            DetectedEntityKind::PacoteSuspeito => "Pacote Suspeito",
-            DetectedEntityKind::MovimentoGenerico => "Movimento Genérico",
+            DetectedEntityKind::PacoteSuspeito => "Suspicious Package",
+            DetectedEntityKind::MovimentoGenerico => "Generic Movement",
         }
     }
 }
 
-/// Bounding Box representativa no plano 2D da imagem (coordenadas de pixel)
+/// Representative bounding box in the image's 2D plane (pixel coordinates)
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
 pub struct BoundingBox {
     pub x: u32,
@@ -412,15 +412,15 @@ impl CctvSurveillanceEngine {
 
             let breach_summary = if let Some(zone) = breached_zone {
                 format!(
-                    "ALERTA CRÍTICO: Invasão da zona restrita '{}' detectada!",
+                    "CRITICAL ALERT: Intrusion into restricted zone '{}' detected!",
                     zone.name
                 )
             } else {
-                "Perímetro seguro (fora de área restrita).".to_string()
+                "Perimeter secure (outside a restricted area).".to_string()
             };
 
             let summary = format!(
-                "[{}] {} identificado em [x={}, y={}, w={}, h={}] (confiança: {:.1}%, movimento: {:.0}%). {}",
+                "[{}] {} detected at [x={}, y={}, w={}, h={}] (confidence: {:.1}%, motion: {:.0}%). {}",
                 threat_level.as_str(),
                 entity_kind.as_str(),
                 bbox.x,

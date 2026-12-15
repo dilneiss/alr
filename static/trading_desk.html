@@ -178,13 +178,13 @@
   <header class="border-b border-navy-800 bg-navy-900/90 sticky top-0 z-40 backdrop-blur px-4 py-3">
     <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-4">
       <div class="flex items-center gap-3">
-        <img src="/static/alr-logo.webp" alt="Logo Oficial ALR" class="w-10 h-10 rounded-xl object-cover border border-emerald-400/50 shadow-lg shadow-emerald-500/25" onerror="this.src='/static/alr-logo.png'">
+        <img src="/static/alr-logo.webp" alt="Official ALR Logo" class="w-10 h-10 rounded-xl object-cover border border-emerald-400/50 shadow-lg shadow-emerald-500/25" onerror="this.src='/static/alr-logo.png'">
         <div>
           <div class="flex items-center gap-2">
             <h1 class="font-bold text-lg text-white tracking-tight">ALR Live Trading Desk</h1>
             <span id="connection-status-pill" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
               <span class="w-2 h-2 rounded-full bg-emerald-400 pulse-green"></span>
-              CONECTANDO...
+              CONNECTING...
             </span>
             <span id="kill-switch-badge" class="hidden px-2 py-0.5 rounded text-xs font-bold bg-rose-500/20 text-rose-400 border border-rose-500/40">
               KILL SWITCH ACTIVE
@@ -202,7 +202,7 @@
         </button>
         <button id="market-tab-forex" onclick="switchMarket('forex')" class="px-3 py-1 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition flex items-center gap-1.5">
           <span>💱 Forex & FX</span>
-          <span class="px-1.5 py-0.2 rounded-full text-[9px] bg-navy-800 text-slate-300">7 Pares</span>
+          <span class="px-1.5 py-0.2 rounded-full text-[9px] bg-navy-800 text-slate-300">7 Pairs</span>
         </button>
       </div>
       <!-- Macro Regime Badge -->
@@ -210,7 +210,7 @@
         <div class="text-right">
           <div class="text-[10px] uppercase font-bold tracking-wider text-slate-400">System 2 Macro Regime</div>
           <div id="macro-regime-title" class="text-xs font-semibold text-cyan-400 flex items-center gap-1.5 justify-end">
-            <span>Carregando Regime...</span>
+            <span>Loading market regime...</span>
           </div>
         </div>
         <div class="h-7 w-[1px] bg-slate-700"></div>
@@ -223,15 +223,15 @@
       <!-- Adaptive Learning Badge -->
       <div id="adaptive-learning-card" class="hidden md:flex items-center gap-3 px-3 py-1.5 rounded-lg bg-navy-850 border border-emerald-700/60">
         <div class="text-right">
-          <div class="text-[10px] uppercase font-bold tracking-wider text-emerald-400">Aprendizado Adaptativo</div>
+          <div class="text-[10px] uppercase font-bold tracking-wider text-emerald-400">Adaptive Learning</div>
           <div id="adaptive-win-rate" class="text-xs font-semibold text-emerald-300 flex items-center gap-1.5 justify-end">
             <span>Win Rate: 0.0%</span>
           </div>
         </div>
         <div class="h-7 w-[1px] bg-slate-700"></div>
         <div>
-          <div class="text-[10px] uppercase font-bold tracking-wider text-slate-400">Pesos / Cooldowns</div>
-          <div id="adaptive-active-factors" class="text-xs mono font-bold text-slate-200">10 Fatores • 0 CD</div>
+          <div class="text-[10px] uppercase font-bold tracking-wider text-slate-400">Weights / Cooldowns</div>
+          <div id="adaptive-active-factors" class="text-xs mono font-bold text-slate-200">10 Factors • 0 CD</div>
         </div>
       </div>
       <!-- Action Buttons & Portfolio Summary -->
@@ -256,7 +256,7 @@
         <span><strong>Connection Warning:</strong> <span id="connection-error-text">Rust backend disconnected on port 3800.</span></span>
       </div>
       <div class="flex items-center gap-2">
-        <span class="text-slate-400">Inicie via terminal:</span>
+        <span class="text-slate-400">Start via terminal:</span>
         <code class="px-2 py-0.5 rounded bg-navy-900 border border-navy-700 text-cyan-400 font-mono text-[11px]">cargo run -p alr-cli -- trading-desk --port 3800</code>
         <button onclick="pollDeskStatus()" class="px-2.5 py-1 rounded bg-rose-600 hover:bg-rose-500 text-white font-semibold text-[11px] transition active:scale-95">Reconnect Now</button>
       </div>
@@ -272,7 +272,7 @@
           <span id="metric-portfolio-val" class="mono font-bold text-white ml-1.5 text-sm">$0.00</span>
         </div>
         <div>
-          <span class="text-slate-400">Saldo Livre:</span>
+          <span class="text-slate-400">Available Balance:</span>
           <span id="metric-cash-val" class="mono font-semibold text-slate-300 ml-1.5">$0.00</span>
         </div>
         <div>
@@ -280,13 +280,13 @@
           <span id="metric-unrealized-pnl" class="mono font-bold ml-1.5 text-sm text-slate-400">$0.00 (0.00%)</span>
         </div>
         <div>
-          <span class="text-slate-400">PnL Realizado:</span>
+          <span class="text-slate-400">Realized PnL:</span>
           <span id="metric-realized-pnl" class="mono font-semibold ml-1.5">$0.00</span>
         </div>
       </div>
       <div class="flex items-center gap-4">
         <div>
-          <span class="text-slate-400">Pico:</span>
+          <span class="text-slate-400">Peak:</span>
           <span id="metric-peak-val" class="mono font-semibold text-slate-200 ml-1">$0.00</span>
         </div>
         <div>
@@ -298,7 +298,7 @@
           <span id="metric-drawdown" class="mono font-bold text-rose-400 ml-1.5">-0.00% (-$0.00)</span>
         </div>
         <div class="flex items-center gap-1.5 bg-navy-900 border border-navy-700/80 px-2.5 py-1 rounded-lg">
-          <span class="text-slate-400 text-[11px]">Teto/Trade:</span>
+          <span class="text-slate-400 text-[11px]">Trade Cap:</span>
           <span id="metric-max-trade-val" class="mono font-bold text-cyan-300 text-xs">$100.00</span>
           <button onclick="openSetMaxTradeModal()" class="text-[10px] text-cyan-400 hover:text-cyan-300 underline font-semibold ml-1" title="Adjust the maximum dollar cap per trade">Adjust</button>
         </div>
@@ -338,8 +338,8 @@
         </div>
         <div class="h-3 w-[1px] bg-slate-700"></div>
         <div class="flex items-center gap-2">
-          <span class="text-slate-400 text-[11px]">Capacidade:</span>
-          <span class="mono font-bold text-emerald-400">Trades Ilimitados (Sem Teto)</span>
+          <span class="text-slate-400 text-[11px]">Capacity:</span>
+          <span class="mono font-bold text-emerald-400">Unlimited Trades (No Cap)</span>
         </div>
       </div>
     </div>
@@ -353,7 +353,7 @@
         <div class="flex items-center gap-2">
           <span class="text-sm">⚡</span>
           <h3 class="text-xs font-bold uppercase tracking-wider text-white flex items-center gap-2">
-            <span>Monitor de Consumo de Recursos (Hardware & Engine Telemetry)</span>
+            <span>Resource Consumption Monitor (Hardware & Engine Telemetry)</span>
             <span class="px-2 py-0.2 rounded-full text-[9px] font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-500/30">100% LOCAL / ZERO TOKENS</span>
           </h3>
         </div>
@@ -366,11 +366,11 @@
 
       <!-- Telemetry Cards Grid -->
       <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2 text-xs">
-        <!-- 1. RAM Processo -->
+        <!-- 1. Process RAM -->
         <div class="p-2 rounded-lg bg-navy-950/80 border border-navy-800 flex flex-col justify-between">
           <div class="text-[9px] uppercase font-bold text-slate-400">RAM Memory</div>
           <div id="res-ram-rss" class="mono font-bold text-white text-xs mt-0.5">-- MB</div>
-          <div id="res-ram-peak" class="text-[9px] text-slate-500 mt-0.5">Pico: -- MB</div>
+          <div id="res-ram-peak" class="text-[9px] text-slate-500 mt-0.5">Peak: -- MB</div>
         </div>
 
         <!-- 2. CPU & Frequency -->
@@ -384,14 +384,14 @@
         <div class="p-2 rounded-lg bg-navy-950/80 border border-navy-800 flex flex-col justify-between">
           <div class="text-[9px] uppercase font-bold text-slate-400">Decision Latency</div>
           <div id="res-latency-micros" class="mono font-bold text-emerald-400 text-xs mt-0.5">< 20 µs</div>
-          <div class="text-[9px] text-emerald-300/80 mt-0.5">Sub-milissegundo</div>
+          <div class="text-[9px] text-emerald-300/80 mt-0.5">Sub-millisecond</div>
         </div>
 
-        <!-- 4. Custo de IA / Tokens -->
+        <!-- 4. AI / Token Cost -->
         <div class="p-2 rounded-lg bg-navy-950/80 border border-navy-800 flex flex-col justify-between">
-          <div class="text-[9px] uppercase font-bold text-slate-400">Custo de IA / LLM</div>
+          <div class="text-[9px] uppercase font-bold text-slate-400">AI / LLM Cost</div>
           <div id="res-llm-cost" class="mono font-bold text-emerald-400 text-xs mt-0.5">$0.00</div>
-          <div id="res-llm-tokens" class="text-[9px] text-slate-400 mt-0.5">0 tokens em rotina</div>
+          <div id="res-llm-tokens" class="text-[9px] text-slate-400 mt-0.5">0 tokens per routine</div>
         </div>
 
         <!-- 5. SQLite WAL Database -->
@@ -469,7 +469,7 @@
         <div class="flex items-center gap-2">
           <svg class="w-4 h-4 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
           <h2 class="text-xs font-bold uppercase tracking-wider text-white">
-            Simulador Contrafactual de Dimensionamento ("What-If" Trade Sizing)
+            Counterfactual Trade Sizing Simulator ("What If")
           </h2>
           <span class="text-[10px] text-purple-400 bg-purple-500/10 border border-purple-500/20 px-2 py-0.5 rounded-full font-semibold">Dynamic Comparison</span>
         </div>
@@ -490,7 +490,7 @@
             <button onclick="setSimPreset(100)" class="px-2 py-0.5 hover:bg-navy-800 text-slate-300">$100</button>
           </div>
           <button onclick="applySimAsActiveTradeLimit()" class="px-2.5 py-1 rounded bg-purple-600 hover:bg-purple-500 text-white font-semibold text-[11px] transition active:scale-95" title="Adopt this value as the active trading cap for the wallet">
-            Adotar como Teto Real
+            Apply as Wallet Trade Cap
           </button>
         </div>
       </div>
@@ -509,7 +509,7 @@
           </div>
           <div class="flex flex-col gap-1.5">
             <div class="flex items-center justify-between">
-              <span class="text-slate-400 text-[11px]">Total Alocado nas Entradas:</span>
+              <span class="text-slate-400 text-[11px]">Total Allocated to Entries:</span>
               <span id="sim-real-total-invested" class="mono font-bold text-white">$0.00</span>
             </div>
             <div class="flex items-center justify-between">
@@ -517,7 +517,7 @@
               <span id="sim-real-avg-cost" class="mono text-slate-300">$0.00</span>
             </div>
             <div class="flex items-center justify-between">
-              <span class="text-slate-400 text-[11px]">PnL Real Obtido:</span>
+              <span class="text-slate-400 text-[11px]">Realized PnL:</span>
               <span id="sim-real-total-pnl" class="mono font-bold text-slate-200">$0.00 (0.00%)</span>
             </div>
             <div class="flex items-center justify-between">
@@ -542,7 +542,7 @@
           </div>
           <div class="flex flex-col gap-1.5">
             <div class="flex items-center justify-between">
-              <span class="text-slate-400 text-[11px]">Capital Simulado Investido:</span>
+              <span class="text-slate-400 text-[11px]">Simulated Capital Invested:</span>
               <span id="sim-target-total-invested" class="mono font-bold text-white">$0.00</span>
             </div>
             <div class="flex items-center justify-between">
@@ -550,7 +550,7 @@
               <span id="sim-target-avg-cost" class="mono text-purple-200">$0.00</span>
             </div>
             <div class="flex items-center justify-between">
-              <span class="text-slate-400 text-[11px]">PnL Simulado com Teto:</span>
+              <span class="text-slate-400 text-[11px]">Simulated PnL with Cap:</span>
               <span id="sim-target-total-pnl" class="mono font-bold text-slate-200">$0.00 (0.00%)</span>
             </div>
             <div class="flex items-center justify-between">
@@ -569,7 +569,7 @@
           <div class="flex items-center justify-between border-b border-navy-800 pb-1.5">
             <span class="font-bold text-cyan-300 text-xs flex items-center gap-1.5">
               <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg>
-              Impacto no Risco e Capital
+              Risk and Capital Impact
             </span>
             <span id="sim-delta-badge" class="text-[10px] mono px-1.5 py-0.2 rounded font-bold bg-cyan-500/20 text-cyan-300">Delta</span>
           </div>
@@ -682,7 +682,7 @@
               <div id="stat-squeeze" class="mono font-semibold text-slate-200 mt-0.5"><span class="text-slate-400 text-xs">Normal</span></div>
             </div>
             <div class="p-2.5 rounded-lg bg-navy-900/90 border border-navy-800">
-              <div class="text-[10px] uppercase font-bold text-slate-400">MFI (Fluxo de Capital)</div>
+              <div class="text-[10px] uppercase font-bold text-slate-400">MFI (Money Flow Index)</div>
               <div id="stat-mfi" class="mono font-semibold text-slate-200 mt-0.5">50.00</div>
             </div>
             <div class="p-2.5 rounded-lg bg-navy-900/90 border border-navy-800">
@@ -695,7 +695,7 @@
             </div>
             <div class="p-2.5 rounded-lg bg-navy-900/90 border border-navy-800">
               <div class="text-[10px] uppercase font-bold text-slate-400">Fear & Greed Index</div>
-              <div id="stat-fear-greed" class="mono font-semibold text-slate-200 mt-0.5">50 (Neutro)</div>
+              <div id="stat-fear-greed" class="mono font-semibold text-slate-200 mt-0.5">50 (Neutral)</div>
             </div>
           </div>
 
@@ -747,8 +747,8 @@
                 <span id="pos-mae" class="mono font-bold text-rose-400">0.00%</span>
               </div>
               <div class="flex items-center justify-between text-[11px]">
-                <span class="text-slate-400">Barras Adversas Consecutivas:</span>
-                <span id="pos-adverse-bars" class="mono font-bold text-slate-200">0 barras</span>
+                <span class="text-slate-400">Consecutive Adverse Bars:</span>
+                <span id="pos-adverse-bars" class="mono font-bold text-slate-200">0 bars</span>
               </div>
               <div id="pos-early-exit-status" class="mt-1 text-[11px] px-2 py-1 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-center font-medium">
                 ✓ Healthy Position • No early exit trigger
@@ -765,7 +765,7 @@
                 Lock at Breakeven
               </button>
               <button onclick="openTradeSnapshotModal(selectedAsset)" class="btn btn-xs btn-outline-info py-2 px-3 rounded-lg bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-300 font-semibold text-xs transition border border-cyan-500/30 flex items-center justify-center gap-1 active:scale-95" title="View indicator snapshot and entry weights">
-                📊 Indicadores & Pesos
+                📊 Indicators & Weights
               </button>
             </div>
 
@@ -789,7 +789,7 @@
             <div id="portfolio-open-positions-block" class="flex flex-col gap-2">
               <div class="flex items-center justify-between text-xs font-bold text-slate-300">
                 <span>Open Wallet Positions</span>
-                <span id="open-positions-count-badge" class="text-[10px] font-mono px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-400 border border-cyan-500/30">0 ativas</span>
+                <span id="open-positions-count-badge" class="text-[10px] font-mono px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-400 border border-cyan-500/30">0 active</span>
               </div>
               <div id="open-positions-cards-list" class="flex flex-col gap-2"></div>
             </div>
@@ -801,7 +801,7 @@
           <div class="border-b border-navy-800 pb-2 flex items-center justify-between">
             <h3 class="text-sm font-bold text-white flex items-center gap-1.5">
               <svg class="w-4 h-4 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-              <span>Justificativa de Risco (Rationale)</span>
+              <span>Risk Rationale</span>
             </h3>
             <span class="text-[10px] text-cyan-400 font-semibold uppercase tracking-wider">ALR Transparency</span>
           </div>
@@ -821,7 +821,7 @@
             <!-- Take Profit Box -->
             <div class="p-3 rounded-lg bg-emerald-950/20 border border-emerald-900/40">
               <div class="flex items-center justify-between mb-1">
-                <span class="font-bold text-emerald-400 text-xs">Take-Profit Planejado</span>
+                <span class="font-bold text-emerald-400 text-xs">Planned Take-Profit</span>
                 <span id="rationale-tp-dist" class="mono text-[11px] text-emerald-300">+0.00 pts (+0.00%)</span>
               </div>
               <p id="rationale-tp-text" class="text-slate-300 text-[11px] leading-relaxed">
@@ -833,7 +833,7 @@
             <div class="p-2.5 rounded-lg bg-navy-900 border border-navy-800 text-[11px] text-slate-400 flex flex-col gap-1">
               <div><strong class="text-slate-300">R:R Ratio:</strong> <span id="rationale-rr" class="mono text-white">1:2.0</span></div>
               <div><strong class="text-slate-300">SuperTrend:</strong> <span id="rationale-st" class="text-slate-200">Up</span></div>
-              <div id="rationale-bb" class="text-slate-400">Contexto de Bollinger normal.</div>
+              <div id="rationale-bb" class="text-slate-400">Normal Bollinger context.</div>
             </div>
           </div>
 
@@ -841,7 +841,7 @@
           <div class="border-t border-navy-800 pt-3">
             <details class="group">
               <summary class="text-xs font-semibold text-slate-300 cursor-pointer flex items-center justify-between hover:text-white">
-                <span>Ajustar Stop-Loss / Take-Profit Manualmente</span>
+                <span>Adjust Stop-Loss / Take-Profit Manually</span>
                 <svg class="w-4 h-4 transition group-open:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
               </summary>
               <div class="pt-3 flex flex-col gap-2">
@@ -854,7 +854,7 @@
                   <input id="input-new-tp" type="number" step="any" placeholder="Ex: 66000" class="w-full mt-1 px-3 py-1.5 rounded bg-navy-950 border border-navy-700 text-white text-xs mono focus:outline-none focus:border-cyan-500">
                 </div>
                 <button onclick="saveManualStops()" class="mt-1 w-full py-1.5 rounded bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition active:scale-95">
-                  Salvar Novos Stops
+                  Save New Stops
                 </button>
               </div>
             </details>
@@ -882,20 +882,20 @@
               <span>🏆 Champions per Cryptocurrency:</span>
             </span>
             <div id="arena-asset-champions-strip" class="flex flex-wrap items-center gap-1.5">
-              <span class="text-slate-500 text-[11px]">Carregando moedas...</span>
+              <span class="text-slate-500 text-[11px]">Loading assets...</span>
             </div>
           </div>
           <button onclick="pollArenaStatus()" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] font-semibold transition border border-slate-700 flex items-center gap-1 active:scale-95 ml-auto" title="Refresh live Arena data">
             <svg class="w-3.5 h-3.5 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
-            Atualizar Arena
+            Refresh Arena
           </button>
         </div>
       </div>
       <!-- Category & Asset Filter Bar -->
       <div class="flex flex-wrap items-center justify-between gap-2.5 pb-1">
         <div class="flex items-center gap-1.5 flex-wrap text-[11px]">
-          <span class="text-slate-500 font-semibold mr-1">Filtrar Categoria:</span>
-          <button onclick="setArenaCategory('all')" id="tab-arena-all" class="px-2.5 py-1 rounded-lg bg-cyan-600 text-white font-bold transition">Todas (100)</button>
+          <span class="text-slate-500 font-semibold mr-1">Filter by Category:</span>
+          <button onclick="setArenaCategory('all')" id="tab-arena-all" class="px-2.5 py-1 rounded-lg bg-cyan-600 text-white font-bold transition">All (100)</button>
           <button onclick="setArenaCategory('trend')" id="tab-arena-trend" class="px-2.5 py-1 rounded-lg bg-navy-900 hover:bg-navy-800 text-slate-300 font-semibold transition border border-navy-800">Trend</button>
           <button onclick="setArenaCategory('mean_reversion')" id="tab-arena-mean_reversion" class="px-2.5 py-1 rounded-lg bg-navy-900 hover:bg-navy-800 text-slate-300 font-semibold transition border border-navy-800">Reversion</button>
           <button onclick="setArenaCategory('volatility')" id="tab-arena-volatility" class="px-2.5 py-1 rounded-lg bg-navy-900 hover:bg-navy-800 text-slate-300 font-semibold transition border border-navy-800">Volatility</button>
@@ -925,7 +925,7 @@
               <th class="py-2.5 px-3 w-20 min-w-[76px] whitespace-nowrap">Rank</th>
               <th class="py-2.5 px-3 min-w-[220px]">Strategy Profile</th>
               <th class="py-2.5 px-3 whitespace-nowrap">Role / Production</th>
-              <th class="py-2.5 px-3 whitespace-nowrap">Saldo Virtual ($)</th>
+              <th class="py-2.5 px-3 whitespace-nowrap">Virtual Balance ($)</th>
               <th class="py-2.5 px-3 whitespace-nowrap">Win Rate %</th>
               <th class="py-2.5 px-3 whitespace-nowrap">Net PnL USD</th>
               <th class="py-2.5 px-3 whitespace-nowrap">Profit Factor</th>
@@ -1019,7 +1019,7 @@
                 <th class="py-2 px-3">Trades</th>
                 <th class="py-2 px-3">Win Rate %</th>
                 <th class="py-2 px-3">Net PnL USD</th>
-                <th class="py-2 px-3">Retorno %</th>
+                <th class="py-2 px-3">Return %</th>
                 <th class="py-2 px-3">Profit Factor</th>
                 <th class="py-2 px-3">Max Drawdown %</th>
                 <th class="py-2 px-3">Sharpe Ratio</th>
@@ -1043,7 +1043,7 @@
           <svg class="w-4 h-4 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
           <span>Recent Executed Orders Statement (Audit Trail)</span>
         </h3>
-        <span class="text-xs text-slate-400 mono" id="executions-count">0 ordens registradas</span>
+              <span class="text-xs text-slate-400 mono" id="executions-count">0 recorded orders</span>
       </div>
 
       <div class="overflow-x-auto max-h-60 overflow-y-auto">
@@ -1054,9 +1054,9 @@
               <th class="py-2 px-3">Asset</th>
               <th class="py-2 px-3">Action / Side</th>
               <th class="py-2 px-3">Price</th>
-              <th class="py-2 px-3">Quantidade</th>
-              <th class="py-2 px-3">Taxa</th>
-              <th class="py-2 px-3">PnL Realizado</th>
+              <th class="py-2 px-3">Quantity</th>
+              <th class="py-2 px-3">Fee</th>
+              <th class="py-2 px-3">Realized PnL</th>
               <th class="py-2 px-3">Reason / Confluence</th>
               <th class="py-2 px-3 text-right">Snapshot</th>
             </tr>
@@ -1076,15 +1076,15 @@
         <div class="flex items-center gap-2">
           <svg class="w-4 h-4 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
           <h3 class="text-sm font-bold text-white">Logs & File Diagnostics Centre (logs/trading_desk.log)</h3>
-          <span id="log-count-badge" class="px-2 py-0.5 rounded text-[10px] font-bold bg-navy-800 text-slate-300">0 registros</span>
+          <span id="log-count-badge" class="px-2 py-0.5 rounded text-[10px] font-bold bg-navy-800 text-slate-300">0 records</span>
         </div>
         <div class="flex items-center gap-2 text-xs">
           <!-- Filter buttons -->
           <div class="flex rounded-lg overflow-hidden border border-navy-700 bg-navy-900 text-[11px]">
             <button onclick="setLogFilter('ALL')" id="btn-filter-all" class="px-2.5 py-1 font-semibold text-white bg-indigo-600">ALL</button>
             <button onclick="setLogFilter('TRADE')" id="btn-filter-trade" class="px-2.5 py-1 font-semibold text-slate-400 hover:text-white">TRADES</button>
-            <button onclick="setLogFilter('WARN')" id="btn-filter-warn" class="px-2.5 py-1 font-semibold text-slate-400 hover:text-white">AVISOS</button>
-            <button onclick="setLogFilter('ERROR')" id="btn-filter-error" class="px-2.5 py-1 font-semibold text-slate-400 hover:text-white">ERROS</button>
+            <button onclick="setLogFilter('WARN')" id="btn-filter-warn" class="px-2.5 py-1 font-semibold text-slate-400 hover:text-white">WARNINGS</button>
+            <button onclick="setLogFilter('ERROR')" id="btn-filter-error" class="px-2.5 py-1 font-semibold text-slate-400 hover:text-white">ERRORS</button>
           </div>
           <!-- Download full log file button -->
           <a href="/api/v1/desk/logs/raw" target="_blank" download="trading_desk.log" class="px-3 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-[11px] border border-slate-700 flex items-center gap-1 transition active:scale-95" title="Download the log file written to disk">
@@ -1125,17 +1125,17 @@
 
       <!-- Graph Filters & View Controls -->
       <div class="flex flex-wrap items-center gap-2">
-        <span class="text-slate-400 text-xs font-semibold mr-1">Filtrar Grafo:</span>
+        <span class="text-slate-400 text-xs font-semibold mr-1">Filter Graph:</span>
         <div class="flex rounded-lg overflow-hidden border border-navy-700 bg-navy-900 text-xs">
           <button id="graph-filter-all" onclick="setGraphFilter('all')" class="px-3 py-1.5 font-bold text-white bg-indigo-600 transition">All (14)</button>
-          <button id="graph-filter-crypto" onclick="setGraphFilter('crypto')" class="px-3 py-1.5 font-semibold text-slate-400 hover:text-white transition">🪙 Cripto (7)</button>
+          <button id="graph-filter-crypto" onclick="setGraphFilter('crypto')" class="px-3 py-1.5 font-semibold text-slate-400 hover:text-white transition">🪙 Crypto (7)</button>
           <button id="graph-filter-forex" onclick="setGraphFilter('forex')" class="px-3 py-1.5 font-semibold text-slate-400 hover:text-white transition">💱 Forex (7)</button>
           <button id="graph-filter-active" onclick="setGraphFilter('active')" class="px-3 py-1.5 font-semibold text-slate-400 hover:text-white transition">⚡ Active Trades Only</button>
         </div>
 
         <button onclick="pollGraphTopology()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-xs border border-slate-700 flex items-center gap-1.5 transition active:scale-95" title="Force topology refresh">
           <svg class="w-3.5 h-3.5 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
-          Atualizar
+          Refresh
         </button>
       </div>
     </div>
@@ -1185,7 +1185,7 @@
             <div class="text-right flex flex-col items-end gap-1">
               <span id="graph-core-status-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 flex items-center gap-1.5 justify-end">
                 <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
-                <span id="graph-core-status-text">EXECUTANDO AUTONOMAMENTE</span>
+                <span id="graph-core-status-text">RUNNING AUTONOMOUSLY</span>
               </span>
               <span id="graph-market-leader-badge" class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30 hidden"></span>
             </div>
@@ -1196,7 +1196,7 @@
             <div class="p-3 rounded-xl bg-navy-950/90 border border-indigo-500/20 flex flex-col justify-between">
               <div class="text-[10px] uppercase font-bold text-slate-400">Total Equity</div>
               <div id="graph-core-balance" class="mono font-extrabold text-base text-white mt-1">$0.00</div>
-              <div id="graph-core-trades-sub" class="text-[10px] text-slate-400 mt-1">Saldo consolidado</div>
+              <div id="graph-core-trades-sub" class="text-[10px] text-slate-400 mt-1">Consolidated balance</div>
             </div>
             <div class="p-3 rounded-xl bg-navy-950/90 border border-indigo-500/20 flex flex-col justify-between">
               <div class="text-[10px] uppercase font-bold text-slate-400">Global Profit / Loss</div>
@@ -1225,7 +1225,7 @@
 
       <!-- LAYER 2: Two Market Sub-Hubs (Crypto Hub Left + Forex Hub Right) -->
       <div class="relative z-10 grid grid-cols-1 md:grid-cols-2 gap-6 w-full">
-        <!-- Left Sub-Hub: Cripto -->
+          <!-- Left Sub-Hub: Crypto -->
         <div id="node-crypto_hub" onclick="openGraphNodeModal('crypto_hub')" class="cursor-pointer p-4 rounded-2xl bg-gradient-to-br from-cyan-950/60 via-navy-900/90 to-navy-950 border-2 border-cyan-500/40 shadow-xl node-glow-crypto transition-all hover:scale-[1.01] hover:border-cyan-400 group">
           <div class="flex items-center justify-between border-b border-cyan-500/25 pb-2 mb-2.5">
             <div class="flex items-center gap-2.5">
@@ -1244,29 +1244,29 @@
 
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
             <div class="p-2 rounded-lg bg-navy-950/80 border border-navy-800">
-              <div class="text-[9px] uppercase font-bold text-slate-400">Saldo Cripto</div>
+              <div class="text-[9px] uppercase font-bold text-slate-400">Crypto Balance</div>
               <div id="graph-crypto-balance" class="mono font-bold text-slate-200 mt-0.5">$0.00</div>
-              <div id="graph-crypto-trades-closed" class="text-[9px] text-slate-500 mt-0.5">0 fechados</div>
+              <div id="graph-crypto-trades-closed" class="text-[9px] text-slate-500 mt-0.5">0 closed</div>
             </div>
             <div class="p-2 rounded-lg bg-navy-950/80 border border-navy-800">
-              <div class="text-[9px] uppercase font-bold text-slate-400">PnL Total Cripto</div>
+              <div class="text-[9px] uppercase font-bold text-slate-400">Total Crypto PnL</div>
               <div id="graph-crypto-pnl" class="mono font-bold text-emerald-400 mt-0.5">+$0.00</div>
               <div id="graph-crypto-pnl-breakdown" class="text-[9px] text-slate-400 mt-0.5">Closed: $0 • Open: $0</div>
             </div>
             <div class="p-2 rounded-lg bg-navy-950/80 border border-navy-800">
               <div class="text-[9px] uppercase font-bold text-slate-400">Win Rate / Trades</div>
               <div id="graph-crypto-wr-dd" class="mono font-bold text-cyan-300 mt-0.5">0.0% (0W/0L)</div>
-              <div class="text-[9px] text-slate-500 mt-0.5">Taxa de Acerto Real</div>
+              <div class="text-[9px] text-slate-500 mt-0.5">Actual Win Rate</div>
             </div>
             <div class="p-2 rounded-lg bg-navy-950/80 border border-navy-800">
-              <div class="text-[9px] uppercase font-bold text-slate-400">Max Drawdown Cripto</div>
+              <div class="text-[9px] uppercase font-bold text-slate-400">Max Crypto Drawdown</div>
               <div id="graph-crypto-dd" class="mono font-bold text-rose-400 mt-0.5">-0.00% (-$0.00)</div>
               <div id="graph-crypto-trades-count" class="text-[9px] text-slate-400 mt-0.5">0 / 7 Assets open</div>
             </div>
           </div>
           <div class="mt-2 flex items-center justify-between text-[10px] text-slate-400 pt-1.5 border-t border-cyan-500/15">
             <span class="text-cyan-400 font-medium">Distributing to 7 Crypto Satellites</span>
-            <span class="mono text-cyan-300 group-hover:underline">Detalhes Cripto &rarr;</span>
+            <span class="mono text-cyan-300 group-hover:underline">Crypto Details &rarr;</span>
           </div>
         </div>
 
@@ -1289,9 +1289,9 @@
 
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
             <div class="p-2 rounded-lg bg-navy-950/80 border border-navy-800">
-              <div class="text-[9px] uppercase font-bold text-slate-400">Saldo Forex</div>
+              <div class="text-[9px] uppercase font-bold text-slate-400">Forex Balance</div>
               <div id="graph-forex-balance" class="mono font-bold text-slate-200 mt-0.5">$0.00</div>
-              <div id="graph-forex-trades-closed" class="text-[9px] text-slate-500 mt-0.5">0 fechados</div>
+              <div id="graph-forex-trades-closed" class="text-[9px] text-slate-500 mt-0.5">0 closed</div>
             </div>
             <div class="p-2 rounded-lg bg-navy-950/80 border border-navy-800">
               <div class="text-[9px] uppercase font-bold text-slate-400">PnL Total Forex</div>
@@ -1301,7 +1301,7 @@
             <div class="p-2 rounded-lg bg-navy-950/80 border border-navy-800">
               <div class="text-[9px] uppercase font-bold text-slate-400">Total Pips / Win Rate</div>
               <div id="graph-forex-pips-wr" class="mono font-bold text-purple-300 mt-0.5">+0.0 pips • 0.0%</div>
-              <div id="graph-forex-pips-breakdown" class="text-[9px] text-slate-400 mt-0.5">Pips acumulados</div>
+              <div id="graph-forex-pips-breakdown" class="text-[9px] text-slate-400 mt-0.5">Accumulated pips</div>
             </div>
             <div class="p-2 rounded-lg bg-navy-950/80 border border-navy-800">
               <div class="text-[9px] uppercase font-bold text-slate-400">Max Drawdown Forex</div>
@@ -1311,7 +1311,7 @@
           </div>
           <div class="mt-2 flex items-center justify-between text-[10px] text-slate-400 pt-1.5 border-t border-purple-500/15">
             <span class="text-purple-400 font-medium">Distributing to 7 Forex Satellites</span>
-            <span class="mono text-purple-300 group-hover:underline">Detalhes Forex &rarr;</span>
+            <span class="mono text-purple-300 group-hover:underline">Forex Details &rarr;</span>
           </div>
         </div>
       </div>
@@ -1332,7 +1332,7 @@
           <span class="text-[10px] text-cyan-400 mono">Active Self-Evolution</span>
         </div>
         <div id="graph-winning-setups-list" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5">
-          <div class="text-center py-4 text-slate-500 text-xs col-span-3">Carregando os setups vencedores da Arena...</div>
+          <div class="text-center py-4 text-slate-500 text-xs col-span-3">Loading the Arena's winning setups...</div>
         </div>
       </div>
       </div>
@@ -1376,7 +1376,7 @@
   <!-- Entry Cap Settings Modal -->
   <dialog id="modal-set-max-trade" class="bg-navy-900 text-white rounded-2xl p-5 border border-navy-700 shadow-2xl backdrop:bg-black/60 max-w-sm w-full">
     <div class="flex items-center justify-between border-b border-navy-800 pb-3 mb-3">
-      <h3 class="font-bold text-sm text-white">Configurar Teto por Trade</h3>
+      <h3 class="font-bold text-sm text-white">Set Per-Trade Cap</h3>
       <button onclick="document.getElementById('modal-set-max-trade').close()" class="text-slate-400 hover:text-white">&times;</button>
     </div>
     <p class="text-xs text-slate-300 mb-3">
@@ -1397,8 +1397,8 @@
       <button onclick="setModalPreset(500)" class="flex-1 py-1 rounded bg-navy-950 hover:bg-navy-800 text-[11px] mono border border-navy-800">$500</button>
     </div>
     <div class="flex gap-2">
-      <button onclick="document.getElementById('modal-set-max-trade').close()" class="flex-1 py-1.5 rounded bg-slate-800 hover:bg-slate-700 text-xs font-semibold">Cancelar</button>
-      <button onclick="submitMaxTradeAllocation()" class="flex-1 py-1.5 rounded bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-semibold">Salvar Teto</button>
+      <button onclick="document.getElementById('modal-set-max-trade').close()" class="flex-1 py-1.5 rounded bg-slate-800 hover:bg-slate-700 text-xs font-semibold">Cancel</button>
+      <button onclick="submitMaxTradeAllocation()" class="flex-1 py-1.5 rounded bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-semibold">Save Cap</button>
     </div>
   </dialog>
 
@@ -1414,7 +1414,7 @@
 
     <div class="flex flex-col gap-3 text-xs">
       <div>
-        <label class="text-[10px] uppercase font-bold text-slate-400">Par de Moedas (Currency Pair)</label>
+        <label class="text-[10px] uppercase font-bold text-slate-400">Currency Pair</label>
         <select id="forex-order-symbol" onchange="updateForexModalPrices()" class="w-full mt-1 px-3 py-1.5 rounded bg-navy-950 border border-navy-700 text-white font-mono text-xs focus:outline-none focus:border-cyan-500">
           <option value="EUR-USD">EUR/USD (Euro / US Dollar) • Spread ~0.8 pips</option>
           <option value="GBP-USD">GBP/USD (British Pound / US Dollar) • Spread ~1.2 pips</option>
@@ -1474,10 +1474,10 @@
 
       <div class="flex gap-2 pt-2 border-t border-navy-800">
         <button onclick="submitForexOrder('SELL')" class="flex-1 py-2 rounded-lg bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs transition active:scale-95 shadow">
-          VENDER (SHORT)
+          SELL (SHORT)
         </button>
         <button onclick="submitForexOrder('BUY')" class="flex-1 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs transition active:scale-95 shadow">
-          COMPRAR (LONG)
+          BUY (LONG)
         </button>
       </div>
     </div>
@@ -1553,7 +1553,7 @@
           </div>
           <!-- MFI -->
           <div class="p-2.5 rounded-lg bg-navy-950 border border-navy-800 flex flex-col justify-between">
-            <div class="text-[10px] uppercase text-slate-400">MFI (Fluxo de Capital)</div>
+            <div class="text-[10px] uppercase text-slate-400">MFI (Money Flow Index)</div>
             <div id="snap-ind-mfi" class="mono font-bold text-slate-200 text-xs mt-0.5">--</div>
           </div>
           <!-- Stoch %K/%D -->
@@ -1599,14 +1599,14 @@
           <table class="w-full text-left text-xs">
             <thead class="text-[10px] uppercase font-bold text-slate-400 border-b border-navy-800 sticky top-0 bg-navy-900">
               <tr>
-                <th class="py-2 px-3">Fator Quantitativo</th>
-                <th class="py-2 px-3">Multiplicador de Peso</th>
-                <th class="py-2 px-3">Intensidade do Fator</th>
+                <th class="py-2 px-3">Quantitative Factor</th>
+                <th class="py-2 px-3">Weight Multiplier</th>
+                <th class="py-2 px-3">Factor Strength</th>
               </tr>
             </thead>
             <tbody id="snap-weights-tbody" class="divide-y divide-navy-800/60 mono text-slate-300">
               <tr>
-                <td colspan="3" class="text-center py-4 text-slate-500">Nenhum peso registrado.</td>
+                <td colspan="3" class="text-center py-4 text-slate-500">No weights recorded.</td>
               </tr>
             </tbody>
           </table>
@@ -1626,7 +1626,7 @@
 
       <!-- Modal Footer -->
       <div class="flex justify-end pt-3 border-t border-navy-800 w-full">
-        <button onclick="document.getElementById('tradeSnapshotModal').close()" class="px-4 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-xs transition active:scale-95">Fechar Visualizador</button>
+        <button onclick="document.getElementById('tradeSnapshotModal').close()" class="px-4 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-xs transition active:scale-95">Close Viewer</button>
       </div>
     </div>
   </dialog>
@@ -1695,6 +1695,54 @@
       return Number(v).toFixed(2) + ' pts';
     };
 
+    // Translate legacy Portuguese labels still emitted by older backend responses.
+    // i18n-exempt:start
+    const LEGACY_MACRO_REGIME_LABELS = new Map([
+      ['Consolidação Neutra (Sem Dados)', 'Neutral Consolidation (No Data)'],
+      ['Pico de Alta Volatilidade (Spike)', 'High Volatility Spike'],
+      ['Tendência de Alta Forte (Bull Momentum)', 'Strong Bullish Trend (Bull Momentum)'],
+      ['Tendência de Baixa Acentuada (Bear Pressure)', 'Steep Bearish Trend (Bear Pressure)'],
+      ['Consolidação Lateral Ruidosa (Range)', 'Noisy Sideways Consolidation (Range)'],
+    ]);
+    const LEGACY_STRATEGY_SUFFIXES = [
+      [' (Seguidor de Tendência Forte)', ' (Strong Trend Follower)'],
+      [' (Mutante Tendência/POC)', ' (Trend/POC Mutant)'],
+      [' (Rompimento de Nuvem)', ' (Cloud Breakout)'],
+      [' (Acelerador de Rompimento)', ''],
+      [' (Repique em Suporte)', ''],
+      [' (Liquidez L2)', ' (L2 Liquidity)'],
+      [' (Ponto de Controle)', ' (Point of Control)'],
+      [' (Mutante Squeeze/MTF)', ' (Squeeze/MTF Mutant)'],
+      [' (Mutante Fluxo/POC)', ' (Flow/POC Mutant)'],
+      [' (Mutante Balanceado/MTF)', ' (Balanced/MTF Mutant)'],
+      [' (Mutante Rompimento/Contrarian)', ' (Breakout/Contrarian Mutant)'],
+    ];
+    const LEGACY_STABILITY_TERMS = [
+      ['Setup Consolidado', 'Consolidated Setup'],
+      ['trocas recentes', 'recent switches'],
+      ['Calibrando', 'Calibrating'],
+    ];
+    // i18n-exempt:end
+
+    function translateMacroRegimeLabel(value) {
+      const label = String(value || '');
+      return LEGACY_MACRO_REGIME_LABELS.get(label) || label;
+    }
+
+    function translateStrategyName(value) {
+      return LEGACY_STRATEGY_SUFFIXES.reduce(
+        (name, [legacy, translated]) => name.split(legacy).join(translated),
+        String(value || ''),
+      );
+    }
+
+    function translateStabilityScore(value) {
+      return LEGACY_STABILITY_TERMS.reduce(
+        (score, [legacy, translated]) => score.split(legacy).join(translated),
+        String(value || '🟢 Consolidated Setup'),
+      );
+    }
+
     // Client Error Logger: sends failures to the backend to persist in logs/trading_desk.log
     function logClientError(message, details = null) {
       const msgStr = String(message || '');
@@ -1761,12 +1809,12 @@
       const elUptime = document.getElementById('res-uptime');
 
       if (elRss) elRss.textContent = `${(res.process_memory_rss_mb || 38.5).toFixed(1)} MB`;
-      if (elPeak) elPeak.textContent = `Pico: ${(res.process_memory_peak_mb || 45.0).toFixed(1)} MB`;
+      if (elPeak) elPeak.textContent = `Peak: ${(res.process_memory_peak_mb || 45.0).toFixed(1)} MB`;
       if (elCpu) elCpu.textContent = `${(res.process_cpu_usage_pct || 0.65).toFixed(2)}%`;
       if (elHz) elHz.textContent = `${(res.loop_frequency_hz || 15.0).toFixed(0)} Hz continuous`;
       if (elLat) elLat.textContent = `< ${res.system1_decision_latency_micros || 18} µs`;
       if (elCost) elCost.textContent = `$${(res.llm_routine_cost_usd || 0).toFixed(2)}`;
-      if (elTokens) elTokens.textContent = `${res.llm_routine_tokens || 0} tokens em rotina`;
+      if (elTokens) elTokens.textContent = `${res.llm_routine_tokens || 0} tokens per routine`;
       if (elDb) elDb.textContent = `alr_state.db (${res.sqlite_db_size_kb || 140} KB)`;
       if (elDbRecs) elDbRecs.textContent = `${res.sqlite_total_records || 24} records • WAL Active`;
       if (elBinance) elBinance.textContent = `~${res.binance_api_latency_ms || 38} ms`;
@@ -1791,7 +1839,7 @@
         statusPill.className = `inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20`;
         errorBanner.classList.add('hidden');
       } else {
-        statusPill.innerHTML = `<span class="w-2 h-2 rounded-full bg-rose-400 pulse-red"></span> DESCONECTADO (Tentando reconectar...)`;
+        statusPill.innerHTML = `<span class="w-2 h-2 rounded-full bg-rose-400 pulse-red"></span> DISCONNECTED (Reconnecting...)`;
         statusPill.className = `inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-500/10 text-rose-400 border border-rose-500/30`;
         errorBanner.classList.remove('hidden');
         if (errorText) {
@@ -2035,7 +2083,7 @@
         return l.level === activeLogFilter;
       });
 
-      document.getElementById('log-count-badge').textContent = `${rawLogs.length} registros`;
+      document.getElementById('log-count-badge').textContent = `${rawLogs.length} records`;
 
       if (filtered.length === 0) {
         container.innerHTML = `<div class="text-slate-500">No log found for filter ${activeLogFilter}.</div>`;
@@ -2126,7 +2174,7 @@
       const regime = deskState.macro_regime;
       if (regime) {
         document.getElementById('macro-regime-card').classList.remove('hidden');
-        document.getElementById('macro-regime-title').textContent = regime.regime_name;
+        document.getElementById('macro-regime-title').textContent = translateMacroRegimeLabel(regime.regime_name);
         document.getElementById('macro-risk-factor').textContent = `${regime.risk_multiplier.toFixed(2)}x • Max ${regime.max_recommended_positions}`;
       }
 
@@ -2139,7 +2187,7 @@
           if (winRateElem) winRateElem.textContent = `Win Rate: ${al.overall_win_rate_pct.toFixed(1)}% (${al.total_trades_evaluated} trades)`;
           const cdCount = al.active_cooldowns ? al.active_cooldowns.length : 0;
           const factorsElem = document.getElementById('adaptive-active-factors');
-          if (factorsElem) factorsElem.textContent = `${al.factor_win_rates.length} Fatores • ${cdCount} Cooldown`;
+          if (factorsElem) factorsElem.textContent = `${al.factor_win_rates.length} Factors • ${cdCount} Cooldown`;
         }
       }
       // 2. Render 7-Currency Ticker Grid
@@ -2231,7 +2279,7 @@
           pnlElem.className = `mono font-bold mt-0.5 ${isProfitable ? 'text-emerald-400' : 'text-rose-400'}`;
 
           document.getElementById('pos-mae').textContent = `${(pos.max_adverse_excursion_pct || 0).toFixed(2)}%`;
-          document.getElementById('pos-adverse-bars').textContent = `${pos.adverse_bars_count || 0} barras`;
+          document.getElementById('pos-adverse-bars').textContent = `${pos.adverse_bars_count || 0} bars`;
 
           const exitStatus = document.getElementById('pos-early-exit-status');
           if (pos.adverse_bars_count >= 3 || pos.max_adverse_excursion_pct >= 1.25) {
@@ -2323,13 +2371,13 @@
                 </div>
                 <div class="flex items-center justify-between text-[11px] text-slate-400 mono">
                   <span>Entry: ${fmtUSD(p.entry_price)}</span>
-                  <span>Atual: ${fmtUSD(a.current_price)}</span>
+                  <span>Current: ${fmtUSD(a.current_price)}</span>
                 </div>
                 <div class="flex items-center justify-between pt-1 border-t border-navy-800/60 mt-0.5">
                   <span class="text-[10px] text-slate-400">Stop: ${fmtUSD(p.stop_loss)}</span>
                   <div class="flex items-center gap-1.5">
                     <button class="btn btn-xs btn-outline-info px-2 py-0.5 rounded bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 text-[10px] font-semibold transition inline-flex items-center gap-1 active:scale-95" onclick="openTradeSnapshotModal('${a.asset}')">
-                      📊 Indicadores & Pesos
+                      📊 Indicators & Weights
                     </button>
                     <button onclick="selectAsset('${a.asset}')" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 text-[10px] font-semibold transition">
                       View Chart
@@ -2347,7 +2395,7 @@
         const otherPositions = activePositions.filter(a => a.asset !== selectedAsset);
         if (otherPositions.length > 0 && sublistContainer && sublist) {
           sublistContainer.classList.remove('hidden');
-          if (otherPosBadge) otherPosBadge.textContent = `${otherPositions.length} ativas`;
+          if (otherPosBadge) otherPosBadge.textContent = `${otherPositions.length} active`;
           sublist.innerHTML = otherPositions.map(a => {
             const p = a.position;
             const pnlSign = p.pnl >= 0 ? '+' : '';
@@ -2372,14 +2420,14 @@
         if (quickBar) quickBar.classList.add('hidden');
         if (sublistContainer) sublistContainer.classList.add('hidden');
         if (openCardsList) {
-          if (openCountBadge) openCountBadge.textContent = '0 ativas';
+          if (openCountBadge) openCountBadge.textContent = '0 active';
           openCardsList.innerHTML = `<div class="text-slate-500 text-center py-4 text-xs">No open position right now. The robot is watching the 7 Binance Spot assets.</div>`;
         }
       }
 
       // 4. Executions Table
       const execs = deskState.recent_executions || [];
-      document.getElementById('executions-count').textContent = `${execs.length} ordens registradas`;
+      document.getElementById('executions-count').textContent = `${execs.length} recorded orders`;
       const tableBody = document.getElementById('executions-body') || document.getElementById('executions-table-body');
       if (execs.length === 0) {
         tableBody.innerHTML = `<tr><td colspan="9" class="text-center py-6 text-slate-500">No order executed so far.</td></tr>`;
@@ -2406,7 +2454,7 @@
               <td class="py-2 px-3 text-[11px] text-slate-400">${e.reason}</td>
               <td class="py-2 px-3 text-right">
                 <button class="btn btn-xs btn-outline-info px-2 py-0.5 rounded text-[10px] font-semibold bg-cyan-500/10 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/30 transition inline-flex items-center gap-1 active:scale-95" onclick="openTradeSnapshotModal('${e.id}')">
-                  📊 Indicadores & Pesos
+                  📊 Indicators & Weights
                 </button>
               </td>
             </tr>
@@ -2489,7 +2537,7 @@
           decisionDesc = `🛡️ Trailing Stop Active (${fmtUSD(pos.stop_loss)})`;
         } else if (pos.is_take_profit_hit || a.current_price >= pos.take_profit * 0.995) {
           decisionBadge = 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30';
-          decisionDesc = '🎯 Alvo Iminente (Take-Profit)';
+          decisionDesc = '🎯 Imminent Target (Take-Profit)';
         } else if (pos.adverse_bars_count >= 2 || pos.max_adverse_excursion_pct >= 1.0) {
           decisionBadge = 'bg-amber-500/20 text-amber-300 border-amber-500/30';
           decisionDesc = '⚠️ Alerta Momentum / MAE';
@@ -2568,7 +2616,7 @@
             <!-- 1-Click Card Actions -->
             <div class="flex gap-2 pt-1 border-t border-navy-800">
               <button class="btn btn-xs btn-outline-info px-2.5 py-1.5 rounded bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 text-[10px] font-semibold transition flex items-center justify-center gap-1 active:scale-95" onclick="openTradeSnapshotModal('${pos.id || a.asset}')">
-                📊 Indicadores & Pesos
+                  📊 Indicators & Weights
               </button>
               <button onclick="closeActiveTrade('${a.asset}')" class="flex-1 py-1.5 rounded bg-rose-600/90 hover:bg-rose-500 text-white font-semibold text-[11px] transition shadow flex items-center justify-center gap-1 active:scale-95" title="Close this asset's trade at market now">
                 <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
@@ -2787,7 +2835,7 @@
       document.getElementById('sim-real-max-win').textContent = `Max Win: +${fmtUSD(r.real_max_win_usd)}`;
       document.getElementById('sim-real-max-loss').textContent = `Max Loss: -${fmtUSD(Math.abs(r.real_max_loss_usd))}`;
 
-      // Simulado
+      // Simulated
       document.getElementById('sim-target-total-invested').textContent = fmtUSD(r.simulated_total_invested_usd);
       document.getElementById('sim-target-avg-cost').textContent = fmtUSD(r.simulated_avg_trade_cost_usd);
       
@@ -3037,7 +3085,7 @@
             <span class="mono ${isBull ? 'text-emerald-400' : 'text-rose-400'}">${isBull ? '+' : ''}${a.change_24h_pct.toFixed(2)}%</span>
             <span class="text-slate-400">RSI ${a.rsi_14.toFixed(0)}</span>
           </div>
-          <!-- Indicadores Quantitativos Fortress -->
+           <!-- Fortress Quantitative Indicators -->
           <div class="grid grid-cols-2 gap-x-1 gap-y-0.5 text-[9px] text-slate-400 font-mono pt-0.5">
             <div>VWAP: <span class="text-slate-200">${vwapVal}</span></div>
             <div>MFI: <span class="text-slate-200">${mfiVal}</span></div>
@@ -3064,9 +3112,9 @@
       if (!modal) return;
       modal.showModal();
 
-      document.getElementById('snap-asset-badge').textContent = 'Carregando...';
-      document.getElementById('snap-asset').textContent = 'Carregando...';
-      document.getElementById('snap-action').textContent = 'Carregando...';
+      document.getElementById('snap-asset-badge').textContent = 'Loading...';
+      document.getElementById('snap-asset').textContent = 'Loading...';
+      document.getElementById('snap-action').textContent = 'Loading...';
       document.getElementById('snap-price').textContent = '--';
       document.getElementById('snap-time').textContent = '--';
 
@@ -3111,7 +3159,7 @@
             snapshot = apiSnapshot;
           }
         } catch (err) {
-          console.warn('Busca de trade snapshot via REST API:', err);
+          console.warn('Trade snapshot lookup via REST API:', err);
         }
       }
 
@@ -3196,7 +3244,7 @@
         const weightsMap = snapshot.factor_weights || {};
         const weightEntries = Object.entries(weightsMap);
         if (weightEntries.length === 0) {
-          weightsTbody.innerHTML = `<tr><td colspan="3" class="text-center py-4 text-slate-500">Nenhum peso registrado.</td></tr>`;
+          weightsTbody.innerHTML = `<tr><td colspan="3" class="text-center py-4 text-slate-500">No weights recorded.</td></tr>`;
         } else {
           weightsTbody.innerHTML = weightEntries.map(([factor, w]) => {
             const mult = Number(w).toFixed(2);
@@ -3400,7 +3448,7 @@
 
       if (tbody) {
         if (competitors.length === 0) {
-          tbody.innerHTML = `<tr><td colspan="10" class="text-center py-6 text-slate-500">Nenhum competidor registrado nesta categoria.</td></tr>`;
+          tbody.innerHTML = `<tr><td colspan="10" class="text-center py-6 text-slate-500">No competitors are registered in this category.</td></tr>`;
         } else {
           tbody.innerHTML = competitors.map((c, index) => {
             // Find which assets this strategy is the Active Champion for
@@ -3466,7 +3514,7 @@
               actionBtn = `<div class="inline-flex items-center justify-end gap-1.5 whitespace-nowrap">
                 <span class="text-[10px] text-emerald-400 font-semibold">Active: ${wonAssets.join(',')}</span>
                 <button onclick="promoteAssetStrategy('${targetCoin}', '${c.profile.id}')" class="px-2 py-0.5 rounded bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-[10px] transition active:scale-95 shadow whitespace-nowrap">
-                  Definir no ${targetCoin.replace('-USDT','')}
+                  Promote on ${targetCoin.replace('-USDT','')}
                 </button>
               </div>`;
             } else {
@@ -3537,7 +3585,7 @@
 
       if (btn) btn.disabled = true;
       if (spinner) spinner.classList.remove('hidden');
-      if (btnText) btnText.textContent = `Executando Backtest (${days}d)...`;
+      if (btnText) btnText.textContent = `Running Backtest (${days}d)...`;
 
       try {
         const report = await safeFetchJson('/api/v1/desk/run-backtest-90d', {
@@ -3604,7 +3652,7 @@
                     <td class="py-2.5 px-3 font-bold text-cyan-300">${r.sharpe_ratio.toFixed(2)}</td>
                     <td class="py-2.5 px-3 text-right">
                       <button onclick="promoteStrategy('${r.profile_id}')" class="px-2.5 py-1 rounded bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-[10px] transition active:scale-95 shadow">
-                        Adotar
+                        Promote
                       </button>
                     </td>
                   </tr>
@@ -3769,7 +3817,7 @@
             <div class="flex items-center gap-1.5">
               <span class="font-bold text-white mono text-xs">${assetData.asset}</span>
               <span class="px-1.5 py-0.2 rounded text-[8px] font-bold ${isCrypto ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/30' : 'bg-purple-500/20 text-purple-300 border border-purple-500/30'}">
-                ${isCrypto ? 'CRIPTO' : 'FOREX'}
+                ${isCrypto ? 'CRYPTO' : 'FOREX'}
               </span>
             </div>
             ${isTradeActive ? `
@@ -3786,8 +3834,8 @@
 
           <!-- Strategy Profile & Current Price -->
           <div class="flex items-start justify-between gap-2 text-xs">
-            <div class="font-bold text-cyan-300 leading-snug break-words flex-1" title="${assetData.strategy_name || 'Champion Strategy'}">
-              ${assetData.strategy_name || '👑 Champion Setup'}
+            <div class="font-bold text-cyan-300 leading-snug break-words flex-1" title="${translateStrategyName(assetData.strategy_name || 'Champion Strategy')}">
+              ${translateStrategyName(assetData.strategy_name || '👑 Champion Setup')}
             </div>
             <div class="mono font-bold text-white text-xs whitespace-nowrap">${curPriceFmt}</div>
           </div>
@@ -3796,10 +3844,10 @@
           <div class="p-2 rounded-lg bg-navy-950/80 border border-navy-800/80 flex flex-col gap-1 text-[10px]">
             <div class="flex items-center justify-between">
               <span class="text-slate-400 font-semibold flex items-center gap-1">
-                <span>📜 Setup em Uso:</span>
+                <span>📜 Setup in Use:</span>
               </span>
               <span class="px-1.5 py-0.2 rounded text-[9px] font-bold ${assetData.stability_score?.includes('🟢') ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/25' : 'bg-amber-500/15 text-amber-300 border border-amber-500/25'}">
-                ${assetData.stability_score || '🟢 Setup Consolidado'}
+                ${translateStabilityScore(assetData.stability_score)}
               </span>
             </div>
             <div class="text-[9px] font-mono flex items-center gap-1 flex-wrap pt-0.5">
@@ -3810,14 +3858,14 @@
             <!-- Trade Active Details: Entry Rationale + Targets + PnL -->
             <div class="p-2 rounded-lg bg-navy-950/70 border border-navy-800/70 flex flex-col gap-1.5 text-[10px]">
               <div class="text-slate-300 flex items-start gap-1">
-                <span class="text-amber-400 font-bold shrink-0">🎯 Racional:</span>
+                <span class="text-amber-400 font-bold shrink-0">🎯 Rationale:</span>
                 <span class="text-slate-300 line-clamp-2" title="${assetData.rationale || 'Institutional confluence'}">${assetData.rationale || 'VWAP + Institutional Volume Confluence'}</span>
               </div>
               <div class="grid grid-cols-2 gap-1 pt-1 border-t border-navy-800/50 font-mono text-[9px] text-slate-400">
                 <div>Entry: <span class="text-slate-200">${entryPriceFmt}</span></div>
                 <div>SL: <span class="text-rose-400 font-semibold">${slFmt}</span></div>
                 <div>TP1 (Partial): <span class="text-emerald-300 font-semibold">${tp1Fmt}</span></div>
-                <div>TP2 (Alvo): <span class="text-cyan-300 font-semibold">${tp2Fmt}</span></div>
+                <div>TP2 (Target): <span class="text-cyan-300 font-semibold">${tp2Fmt}</span></div>
               </div>
             </div>
 
@@ -3840,7 +3888,7 @@
             </div>
             <div class="text-[10px] text-slate-500 flex items-center justify-between pt-0.5">
               <span>Ready for autonomous firing</span>
-              <span class="text-slate-400 group-hover:text-cyan-300 transition">Ver setup &rarr;</span>
+              <span class="text-slate-400 group-hover:text-cyan-300 transition">View setup &rarr;</span>
             </div>
           `}
         </div>
@@ -3853,17 +3901,13 @@
       const slice = hist.slice(-2);
       return slice.map((h, i) => {
         const isCurrent = h.is_current;
-        const tag = isCurrent ? '🟢 Atual' : 'Anterior';
+        const tag = isCurrent ? '🟢 Current' : 'Previous';
         const pnlSign = h.pnl_usd >= 0 ? '+' : '';
-        const shortName = (h.strategy_name || '')
-          .replace(' (Seguidor de Tendência Forte)', '')
-          .replace(' (Mutante Tendência/POC)', '')
-          .replace(' (Ponto de Controle)', '')
-          .replace(' (Acelerador de Rompimento)', '');
+        const shortName = translateStrategyName(h.strategy_name || '');
         return `
           <span class="inline-flex items-center gap-1 ${isCurrent ? 'text-cyan-300 font-bold' : 'text-slate-400'}">
             <span class="px-1 py-0.2 rounded text-[8px] bg-navy-900 border border-navy-800 font-bold">${tag}</span>
-            <span class="truncate max-w-[120px]" title="${h.strategy_name}">${shortName}</span>
+            <span class="truncate max-w-[120px]" title="${shortName}">${shortName}</span>
             <span class="text-[8px] ${h.pnl_usd >= 0 ? 'text-emerald-400' : 'text-rose-400'} font-semibold">(${pnlSign}${fmtUSD(h.pnl_usd)})</span>
             ${i < slice.length - 1 ? '<span class="text-slate-600 font-bold">➔</span>' : ''}
           </span>
@@ -4119,7 +4163,7 @@
             coreStatusBadge.className = 'px-2.5 py-1 rounded-full text-[10px] font-bold bg-rose-500/20 text-rose-300 border border-rose-500/30 flex items-center gap-1.5 justify-end';
           }
         } else {
-          coreStatusText.textContent = 'EXECUTANDO AUTONOMAMENTE';
+          coreStatusText.textContent = 'RUNNING AUTONOMOUSLY';
           if (coreStatusBadge) {
             coreStatusBadge.className = 'px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 flex items-center gap-1.5 justify-end';
           }
@@ -4137,7 +4181,7 @@
       const cTrades = document.getElementById('graph-crypto-trades-count');
 
       if (cBal) cBal.textContent = fmtUSD(cHub.balance);
-      if (cClosed) cClosed.textContent = `${cHub.closed_trades || 0} trades fechados`;
+      if (cClosed) cClosed.textContent = `${cHub.closed_trades || 0} closed trades`;
       if (cPnl) {
         const pnl = cHub.pnl_usd || 0;
         cPnl.textContent = `${pnl >= 0 ? '+' : ''}${fmtUSD(pnl)}`;
@@ -4171,7 +4215,7 @@
       const fTrades = document.getElementById('graph-forex-trades-count');
 
       if (fBal) fBal.textContent = fmtUSD(fHub.balance);
-      if (fClosed) fClosed.textContent = `${fHub.closed_trades || 0} trades fechados`;
+      if (fClosed) fClosed.textContent = `${fHub.closed_trades || 0} closed trades`;
       if (fPnl) {
         const pnl = fHub.pnl_usd || 0;
         fPnl.textContent = `${pnl >= 0 ? '+' : ''}${fmtUSD(pnl)}`;
@@ -4191,7 +4235,7 @@
         fPipsWr.textContent = `${pipsSign}${pips.toFixed(1)} pips • ${(fHub.win_rate_pct || 75.0).toFixed(1)}%`;
       }
       if (fPipsBreakdown) {
-        fPipsBreakdown.textContent = `${fHub.winning_trades || 0}W / ${fHub.losing_trades || 0}L em Forex`;
+        fPipsBreakdown.textContent = `${fHub.winning_trades || 0}W / ${fHub.losing_trades || 0}L in Forex`;
       }
       if (fDd) {
         const ddPct = fHub.max_drawdown_pct || 0;
@@ -4209,7 +4253,7 @@
       if (leaderBadge) {
         if (Math.abs(cPnlPct - fPnlPct) < 0.001) {
           leaderBadge.className = 'px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-indigo-500/20 text-indigo-300 border border-indigo-500/30';
-          leaderBadge.textContent = '⚖️ Mercados Empatados';
+          leaderBadge.textContent = '⚖️ Markets Tied';
           leaderBadge.classList.remove('hidden');
           if (cBadge) { cBadge.className = 'px-2 py-0.5 rounded text-[10px] font-bold bg-cyan-500/10 text-cyan-300 border border-cyan-500/30'; cBadge.textContent = 'SUB-HUB 1'; }
           if (fBadge) { fBadge.className = 'px-2 py-0.5 rounded text-[10px] font-bold bg-purple-500/10 text-purple-300 border border-purple-500/30'; fBadge.textContent = 'SUB-HUB 2'; }
@@ -4248,10 +4292,10 @@
                 <div class="flex items-start justify-between gap-2">
                   <div class="flex items-start gap-1.5 font-bold text-white text-xs leading-snug">
                     <span class="text-base shrink-0">${medal}</span>
-                    <span class="break-words" title="${s.strategy_name}">${s.strategy_name}</span>
+                    <span class="break-words" title="${translateStrategyName(s.strategy_name)}">${translateStrategyName(s.strategy_name)}</span>
                   </div>
                   <span class="px-1.5 py-0.2 rounded text-[8px] font-bold shrink-0 ${isCrypto ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/30' : 'bg-purple-500/20 text-purple-300 border border-purple-500/30'}">
-                    ${isCrypto ? 'CRIPTO' : 'FOREX'}
+                    ${isCrypto ? 'CRYPTO' : 'FOREX'}
                   </span>
                 </div>
                 
@@ -4264,7 +4308,7 @@
                   <div>
                     <span class="text-slate-500 block text-[9px] uppercase font-bold">Arena Simulation:</span>
                     <strong class="text-cyan-300">${(s.win_rate_pct || 75.0).toFixed(1)}% WR</strong>
-                    <span class="text-slate-400 block text-[9px]">(${s.total_trades || 1} testes)</span>
+                    <span class="text-slate-400 block text-[9px]">(${s.total_trades || 1} tests)</span>
                   </div>
                 </div>
 
@@ -4421,22 +4465,22 @@
               <div class="mono font-bold text-base text-rose-400 mt-1">-${(core.max_drawdown_pct || 0).toFixed(2)}%</div>
             </div>
             <div class="p-3 rounded-xl bg-navy-950 border border-navy-800">
-              <div class="text-[10px] uppercase font-bold text-slate-400">Capacidade Operacional</div>
-              <div class="mono font-bold text-base text-cyan-300 mt-1">Trades Ilimitados</div>
+              <div class="text-[10px] uppercase font-bold text-slate-400">Operational Capacity</div>
+              <div class="mono font-bold text-base text-cyan-300 mt-1">Unlimited Trades</div>
             </div>
           </div>
 
           <!-- Strategy Arena & Macro Regime Card -->
           <div class="p-3.5 rounded-xl bg-navy-950 border border-indigo-500/30 flex flex-col gap-2">
             <h4 class="font-bold text-xs uppercase text-indigo-300 flex items-center gap-1.5">
-              <span>🧬 StrategyArena: 400 Evolutionary Profiles Concorrentes</span>
+              <span>🧬 Strategy Arena: 400 Competing Evolutionary Profiles</span>
             </h4>
             <p class="text-slate-300 text-[11px] leading-relaxed">
               ALR Quant Fortress runs <strong>200 Crypto profiles</strong> and <strong>200 Forex profiles</strong> competing in real time. On every candle the robots recompute the Promising Score and every 50 candles the mutant clones undergo stochastic mutation (±10% to ±25%), adapting to liquidity microstructures.
             </p>
             <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 pt-2 border-t border-navy-800 font-mono text-[10px] text-slate-400">
-              <div>Universo: <span class="text-white font-bold">14 Simultaneous Assets</span></div>
-              <div>Macro Regime: <span class="text-cyan-300 font-bold">${deskState?.macro_regime?.regime_name || 'Volatility Expansion'}</span></div>
+              <div>Universe: <span class="text-white font-bold">14 Simultaneous Assets</span></div>
+              <div>Macro Regime: <span class="text-cyan-300 font-bold">${translateMacroRegimeLabel(deskState?.macro_regime?.regime_name || 'Volatility Expansion')}</span></div>
               <div>Kill Switch: <span class="${deskState?.kill_switch_active ? 'text-rose-400 font-bold' : 'text-emerald-400 font-bold'}">${deskState?.kill_switch_active ? 'ACTIVE' : 'NORMAL (OFF)'}</span></div>
             </div>
           </div>
@@ -4465,12 +4509,12 @@
         modalBody.innerHTML = `
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
             <div class="p-3 rounded-xl bg-navy-950 border border-navy-800">
-              <div class="text-[10px] uppercase font-bold text-slate-400">Saldo Cripto</div>
+              <div class="text-[10px] uppercase font-bold text-slate-400">Crypto Balance</div>
               <div class="mono font-bold text-base text-white mt-1">${fmtUSD(cHub.balance)}</div>
-              <div class="text-[9px] text-slate-500 mt-0.5">Capital Inicial: ${fmtUSD(cHub.initial_capital || 25000)}</div>
+              <div class="text-[9px] text-slate-500 mt-0.5">Initial Capital: ${fmtUSD(cHub.initial_capital || 25000)}</div>
             </div>
             <div class="p-3 rounded-xl bg-navy-950 border border-navy-800">
-              <div class="text-[10px] uppercase font-bold text-slate-400">PnL Cripto</div>
+              <div class="text-[10px] uppercase font-bold text-slate-400">Crypto PnL</div>
               <div class="mono font-bold text-base ${(cHub.pnl_usd || 0) >= 0 ? 'text-emerald-400' : 'text-rose-400'} mt-1">
                 ${(cHub.pnl_usd || 0) >= 0 ? '+' : ''}${fmtUSD(cHub.pnl_usd)} (${((cHub.pnl_pct || 0)).toFixed(2)}%)
               </div>
@@ -4482,9 +4526,9 @@
               <div class="text-[9px] text-rose-400 mt-0.5">Max DD: -${Math.abs(cHub.max_drawdown_pct || 0).toFixed(2)}%</div>
             </div>
             <div class="p-3 rounded-xl bg-navy-950 border border-navy-800">
-              <div class="text-[10px] uppercase font-bold text-slate-400">Trades Cripto</div>
+              <div class="text-[10px] uppercase font-bold text-slate-400">Crypto Trades</div>
               <div class="mono font-bold text-base text-white mt-1">${cHub.active_trades || 0} / 7 Assets</div>
-              <div class="text-[9px] text-slate-500 mt-0.5">${cHub.closed_trades || 0} trades fechados</div>
+              <div class="text-[9px] text-slate-500 mt-0.5">${cHub.closed_trades || 0} closed trades</div>
             </div>
           </div>
 
@@ -4519,9 +4563,9 @@
         modalBody.innerHTML = `
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
             <div class="p-3 rounded-xl bg-navy-950 border border-navy-800">
-              <div class="text-[10px] uppercase font-bold text-slate-400">Saldo Forex</div>
+              <div class="text-[10px] uppercase font-bold text-slate-400">Forex Balance</div>
               <div class="mono font-bold text-base text-white mt-1">${fmtUSD(fHub.balance)}</div>
-              <div class="text-[9px] text-slate-500 mt-0.5">Capital Inicial: ${fmtUSD(fHub.initial_capital || 25000)}</div>
+              <div class="text-[9px] text-slate-500 mt-0.5">Initial Capital: ${fmtUSD(fHub.initial_capital || 25000)}</div>
             </div>
             <div class="p-3 rounded-xl bg-navy-950 border border-navy-800">
               <div class="text-[10px] uppercase font-bold text-slate-400">PnL Forex</div>
@@ -4537,8 +4581,8 @@
             </div>
             <div class="p-3 rounded-xl bg-navy-950 border border-navy-800">
               <div class="text-[10px] uppercase font-bold text-slate-400">Trades Forex</div>
-              <div class="mono font-bold text-base text-white mt-1">${fHub.active_trades || 0} / 7 Pares</div>
-              <div class="text-[9px] text-slate-500 mt-0.5">${fHub.closed_trades || 0} trades fechados • ${(fHub.win_rate_pct || 71.2).toFixed(1)}% WR</div>
+              <div class="mono font-bold text-base text-white mt-1">${fHub.active_trades || 0} / 7 Pairs</div>
+              <div class="text-[9px] text-slate-500 mt-0.5">${fHub.closed_trades || 0} closed trades • ${(fHub.win_rate_pct || 71.2).toFixed(1)}% WR</div>
             </div>
           </div>
 
@@ -4626,7 +4670,7 @@
             <div class="flex items-center justify-between border-b border-navy-800/80 pb-2">
               <div>
                 <div class="text-[10px] uppercase font-bold text-slate-400">Responsible Strategy</div>
-                <div class="text-sm font-bold text-cyan-300 mt-0.5">${assetData.strategy_name || '👑 Champion Setup'}</div>
+                <div class="text-sm font-bold text-cyan-300 mt-0.5">${translateStrategyName(assetData.strategy_name || '👑 Champion Setup')}</div>
               </div>
               <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
                 TOP PROMISE RANK
@@ -4669,7 +4713,7 @@
               <h4 class="font-bold text-xs uppercase text-cyan-300 flex items-center gap-1.5">
                 <span>📜 Tested Setups History on this Asset</span>
               </h4>
-              <span class="text-[10px] text-slate-400 mono">${assetData.stability_score || '🟢 Setup Consolidado'}</span>
+          <span class="text-[10px] text-slate-400 mono">${translateStabilityScore(assetData.stability_score)}</span>
             </div>
             <p class="text-[11px] text-slate-400">
               Track the setups used for <strong>${assetData.asset}</strong> to see whether the strategy is stable or still calibrating often.
@@ -4682,7 +4726,7 @@
                     <th class="py-1.5 px-2.5">Status</th>
                     <th class="py-1.5 px-2.5">Trades</th>
                     <th class="py-1.5 px-2.5">Win Rate %</th>
-                    <th class="py-1.5 px-2.5 text-right">PnL Gerado</th>
+                    <th class="py-1.5 px-2.5 text-right">Generated PnL</th>
                   </tr>
                 </thead>
                 <tbody class="divide-y divide-navy-900/60 font-mono text-[11px] text-slate-300">
@@ -4694,11 +4738,11 @@
                       <tr class="${isCur ? 'bg-cyan-500/10 font-bold' : 'hover:bg-navy-800/40'}">
                         <td class="py-1.5 px-2.5 text-white flex items-center gap-1.5">
                           ${isCur ? '<span class="text-cyan-400">👑</span>' : '<span class="text-slate-500">•</span>'}
-                          <span>${h.strategy_name}</span>
+                          <span>${translateStrategyName(h.strategy_name)}</span>
                         </td>
                         <td class="py-1.5 px-2.5">
                           <span class="px-1.5 py-0.2 rounded text-[9px] font-bold ${isCur ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30' : 'bg-navy-900 text-slate-400 border border-navy-800'}">
-                            ${h.stability_status || (isCur ? 'ATUAL' : 'SUPERADO')}
+                            ${{ CONSOLIDADO: 'ESTABLISHED', CALIBRANDO: 'CALIBRATING', SUPERADO: 'SUPERSEDED' }[h.stability_status] || h.stability_status || (isCur ? 'CURRENT' : 'SUPERSEDED')} <!-- i18n-exempt: backend compatibility status values -->
                           </span>
                         </td>
                         <td class="py-1.5 px-2.5">${h.trades_count || 1} trades</td>
@@ -4724,7 +4768,7 @@
                   ⚡ One-Click Close Position
                 </button>
                 <button onclick="moveStopLossToBreakeven('${assetData.asset}', ${assetData.entry_price || 0}); modal.close();" class="px-3.5 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-500 text-white font-semibold text-xs transition active:scale-95">
-                  🛡️ Stop no 0 a 0
+                  🛡️ Stop at Break-Even
                 </button>
               ` : `
                 <button onclick="switchView('classic'); modal.close();" class="px-3.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-xs border border-slate-700 transition active:scale-95">

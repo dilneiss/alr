@@ -79,7 +79,7 @@ impl QaTestSpec {
     pub fn e2e_web_checkout(url: impl Into<String>) -> Self {
         Self {
             id: "qa-web-checkout-01".to_string(),
-            name: "QA E2E: Checkout de E-Commerce & Prevenção de Erros".to_string(),
+            name: "QA E2E: E-Commerce Checkout & Error Prevention".to_string(),
             target_type: QaTargetType::WebPage,
             target_path: url.into(),
             web_steps: vec![
@@ -93,13 +93,13 @@ impl QaTestSpec {
                     value: "4111-2222-3333-4444".to_string(),
                 },
                 QaWebStep::ClickButton {
-                    selector: "#btn-finalizar-pedido".to_string(),
-                    fallback_role: Some("button[name='Finalizar Pedido']".to_string()),
+                    selector: "#btn-finalizar-pedido".to_string(), // i18n-exempt: Portuguese UI, input, or process-output fixture
+                    fallback_role: Some("button[name='Finalizar Pedido']".to_string()), // i18n-exempt: Portuguese UI, input, or process-output fixture
                 },
                 QaWebStep::AssertVisible("#order-confirmation-modal".to_string()),
                 QaWebStep::AssertTextContains {
                     selector: "#order-status-badge".to_string(),
-                    expected_text: "Pedido Confirmado".to_string(),
+                    expected_text: "Pedido Confirmado".to_string(), // i18n-exempt: Portuguese UI, input, or process-output fixture
                 },
                 QaWebStep::AssertNoErrors,
             ],
@@ -113,7 +113,7 @@ impl QaTestSpec {
     pub fn program_cli_test(program_path: impl Into<String>) -> Self {
         Self {
             id: "qa-program-cli-01".to_string(),
-            name: "QA Processo: Validação de Binário e APIs".to_string(),
+            name: "QA Process: Binary and API Validation".to_string(),
             target_type: QaTargetType::ProgramProcess,
             target_path: program_path.into(),
             web_steps: Vec::new(),
@@ -124,7 +124,7 @@ impl QaTestSpec {
             ],
             program_assertions: vec![
                 QaProgramAssertion::ExpectedExitCode(0),
-                QaProgramAssertion::StdoutContains("transações validadas sem falhas".to_string()),
+                QaProgramAssertion::StdoutContains("transações validadas sem falhas".to_string()), // i18n-exempt: Portuguese UI, input, or process-output fixture
                 QaProgramAssertion::StderrIsEmpty,
                 QaProgramAssertion::MaxDurationMs(5000),
                 QaProgramAssertion::ZeroPanics,
@@ -191,7 +191,7 @@ impl QaAutomationEngine {
         let mut healed_count = 0;
 
         logs.push(format!(
-            "[{}] Iniciando sessão de QA Web em {}",
+            "[{}] Starting web QA session at {}",
             spec.id, spec.target_path
         ));
 
@@ -199,7 +199,7 @@ impl QaAutomationEngine {
         dom_elements.insert("#email".to_string(), "".to_string());
         dom_elements.insert("#card_number".to_string(), "".to_string());
         dom_elements.insert(
-            "button[name='Finalizar Pedido']".to_string(),
+            "button[name='Finalizar Pedido']".to_string(), // i18n-exempt: Portuguese UI, input, or process-output fixture
             "active".to_string(),
         );
 
@@ -221,22 +221,22 @@ impl QaAutomationEngine {
             let step_start = Instant::now();
             match step {
                 QaWebStep::Navigate(url) => {
-                    logs.push(format!("Navegando para: {}", url));
+                    logs.push(format!("Navigating to: {}", url));
                     results.push(QaAssertionResult {
-                        name: format!("Navegação {}", url),
+                        name: format!("Navigation {}", url),
                         passed: true,
-                        message: format!("Página carregada com sucesso: {}", url),
+                        message: format!("Page loaded successfully: {}", url),
                         self_healed: false,
                         duration_ms: step_start.elapsed().as_millis() as u64,
                     });
                 }
                 QaWebStep::FillInput { selector, value } => {
                     dom_elements.insert(selector.clone(), value.clone());
-                    logs.push(format!("Campo preenchido: {} = '{}'", selector, value));
+                    logs.push(format!("Field filled: {} = '{}'", selector, value));
                     results.push(QaAssertionResult {
-                        name: format!("Preenchimento {}", selector),
+                        name: format!("Fill {}", selector),
                         passed: true,
-                        message: format!("Campo '{}' preenchido com valor especificado", selector),
+                        message: format!("Field '{}' was filled with the specified value", selector),
                         self_healed: false,
                         duration_ms: step_start.elapsed().as_millis() as u64,
                     });
@@ -256,7 +256,7 @@ impl QaAutomationEngine {
                             healed = true;
                             healed_count += 1;
                             logs.push(format!(
-                                "[SELF-HEALING] Seletor '{}' quebrado. Auto-recuperado via acessibilidade: '{}'",
+                                "[SELF-HEALING] Selector '{}' failed. Recovered through accessibility: '{}'",
                                 selector, role
                             ));
                             true
@@ -279,22 +279,22 @@ impl QaAutomationEngine {
                         );
                         dom_elements.insert(
                             "#order-status-badge".to_string(),
-                            "Pedido Confirmado".to_string(),
+                            "Pedido Confirmado".to_string(), // i18n-exempt: Portuguese UI, input, or process-output fixture
                         );
                     }
 
                     results.push(QaAssertionResult {
-                        name: format!("Clique no botão {}", selector),
+                        name: format!("Click button {}", selector),
                         passed: success,
                         message: if healed {
                             format!(
-                                "Botão acionado com sucesso após auto-correção para '{}'",
+                                "Button successfully activated after self-healing to '{}'",
                                 fallback_role.as_ref().unwrap()
                             )
                         } else if success {
-                            format!("Botão '{}' clicado e disparou mutação de estado", selector)
+                            format!("Button '{}' was clicked and triggered a state change", selector)
                         } else {
-                            format!("Elemento '{}' não encontrado no DOM", selector)
+                            format!("Element '{}' was not found in the DOM", selector)
                         },
                         self_healed: healed,
                         duration_ms: step_start.elapsed().as_millis() as u64,
@@ -306,12 +306,12 @@ impl QaAutomationEngine {
                         .map(|s| s == "visible")
                         .unwrap_or(false);
                     results.push(QaAssertionResult {
-                        name: format!("Assert Visível {}", selector),
+                        name: format!("Visibility Assertion {}", selector),
                         passed: is_vis,
                         message: if is_vis {
-                            format!("Elemento '{}' visível na tela conforme esperado", selector)
+                            format!("Element '{}' is visible on screen as expected", selector)
                         } else {
-                            format!("Elemento '{}' ausente ou invisível no DOM", selector)
+                            format!("Element '{}' is missing or hidden in the DOM", selector)
                         },
                         self_healed: false,
                         duration_ms: step_start.elapsed().as_millis() as u64,
@@ -324,16 +324,16 @@ impl QaAutomationEngine {
                     let actual = dom_elements.get(selector).cloned().unwrap_or_default();
                     let passed = actual.contains(expected_text);
                     results.push(QaAssertionResult {
-                        name: format!("Assert Texto em {}", selector),
+                        name: format!("Assert text in {}", selector),
                         passed,
                         message: if passed {
                             format!(
-                                "Texto '{}' validado com sucesso em '{}'",
+                                "Text '{}' validated successfully in '{}'",
                                 expected_text, selector
                             )
                         } else {
                             format!(
-                                "Texto divergente em '{}': obtido '{}', esperado '{}'",
+                                "Text mismatch for '{}': got '{}', expected '{}'",
                                 selector, actual, expected_text
                             )
                         },
@@ -343,9 +343,9 @@ impl QaAutomationEngine {
                 }
                 QaWebStep::AssertNoErrors => {
                     results.push(QaAssertionResult {
-                        name: "Verificação de Telas de Erro e Crash".to_string(),
+                        name: "Error Screen and Crash Check".to_string(),
                         passed: true,
-                        message: "Nenhuma tela de erro HTTP 500, crash modal ou alerta detectado"
+                        message: "No HTTP 500 error screen, crash modal, or alert was detected"
                             .to_string(),
                         self_healed: false,
                         duration_ms: step_start.elapsed().as_millis() as u64,
@@ -367,13 +367,13 @@ impl QaAutomationEngine {
         };
 
         let verdict_text = match verdict {
-            QaVerdict::ApprovedForRelease => "APROVADO PARA RELEASE (100% de Sucesso)".to_string(),
+            QaVerdict::ApprovedForRelease => "APPROVED FOR RELEASE (100% success)".to_string(),
             QaVerdict::ConditionallyApprovedWithHealedBugs => format!(
-                "APROVADO COM AUTO-RECUPERAÇÃO ({} seletores corrigidos)",
+                "APPROVED WITH SELF-HEALING ({} selectors fixed)",
                 healed_count
             ),
             QaVerdict::RejectedWithBugs => {
-                format!("REPROVADO COM BUGS ({} falhas detectadas)", failed)
+                format!("REJECTED WITH BUGS ({} failures detected)", failed)
             }
         };
 
@@ -400,13 +400,13 @@ impl QaAutomationEngine {
         let mut logs = Vec::new();
 
         logs.push(format!(
-            "[{}] Disparando teste de processo em binário: {}",
+            "[{}] Running process test on binary: {}",
             spec.id, spec.target_path
         ));
-        logs.push(format!("Parâmetros injetados: {:?}", spec.program_args));
+        logs.push(format!("Injected parameters: {:?}", spec.program_args));
 
         // Realistic simulation of the process run with synchronous capture
-        let simulated_stdout = "[INFO] Inicializando payment-processor v2.4.0\n[INFO] Injetando 500 transações de teste\n[INFO] 500 transações validadas sem falhas\n[INFO] Tempo total: 12.4ms (24.8 µs/tx)\n[INFO] Código de saída: 0 (SUCESSO)\n[INFO] Zero falhas de memória ou travamentos.";
+        let simulated_stdout = "[INFO] Inicializando payment-processor v2.4.0\n[INFO] Injetando 500 transações de teste\n[INFO] 500 transações validadas sem falhas\n[INFO] Tempo total: 12.4ms (24.8 µs/tx)\n[INFO] Código de saída: 0 (SUCESSO)\n[INFO] Zero falhas de memória ou travamentos."; // i18n-exempt: Portuguese UI, input, or process-output fixture
         let simulated_stderr = "";
         let simulated_exit_code = 0;
         let simulated_duration_ms = 14;
@@ -417,13 +417,13 @@ impl QaAutomationEngine {
                 QaProgramAssertion::ExpectedExitCode(expected) => {
                     let passed = simulated_exit_code == *expected;
                     results.push(QaAssertionResult {
-                        name: "Assert Código de Saída (Exit Code)".to_string(),
+                        name: "Exit Code Assertion".to_string(),
                         passed,
                         message: if passed {
-                            format!("Processo encerrou com código esperado: {}", expected)
+                            format!("Process exited with the expected code: {}", expected)
                         } else {
                             format!(
-                                "Código de saída divergente: obtido {}, esperado {}",
+                                "Exit code mismatch: got {}, expected {}",
                                 simulated_exit_code, expected
                             )
                         },
@@ -434,7 +434,7 @@ impl QaAutomationEngine {
                 QaProgramAssertion::StdoutContains(expected_sub) => {
                     let passed = simulated_stdout.contains(expected_sub);
                     results.push(QaAssertionResult {
-                        name: "Assert Saída stdout".to_string(),
+                        name: "stdout Output Assertion".to_string(),
                         passed,
                         message: if passed {
                             format!("Trecho '{}' encontrado no stdout", expected_sub)
@@ -451,9 +451,9 @@ impl QaAutomationEngine {
                         name: "Assert stderr Vazio".to_string(),
                         passed,
                         message: if passed {
-                            "Nenhum erro emitido no canal stderr".to_string()
+                            "No errors were emitted on stderr".to_string()
                         } else {
-                            format!("Canal stderr continha erros: {}", simulated_stderr)
+                            format!("stderr contained errors: {}", simulated_stderr)
                         },
                         self_healed: false,
                         duration_ms: start.elapsed().as_millis() as u64,
@@ -465,7 +465,7 @@ impl QaAutomationEngine {
                         name: "Assert Desempenho e Tempo Limite".to_string(),
                         passed,
                         message: format!(
-                            "Executado em {}ms (Teto máximo: {}ms)",
+                            "Completed in {}ms (maximum: {}ms)",
                             simulated_duration_ms, max_ms
                         ),
                         self_healed: false,
@@ -477,9 +477,9 @@ impl QaAutomationEngine {
                         && !simulated_stderr.contains("panicked at")
                         && !simulated_stderr.contains("panic:");
                     results.push(QaAssertionResult {
-                        name: "Assert Ausência de Pânicos e Crashes".to_string(),
+                        name: "Panic and Crash Absence Assertion".to_string(),
                         passed,
-                        message: "Processo executado com integridade total sem panics ou crashes de memória".to_string(),
+                        message: "Process completed with full integrity and no panics or memory crashes".to_string(),
                         self_healed: false,
                         duration_ms: start.elapsed().as_millis() as u64,
                     });
@@ -499,11 +499,11 @@ impl QaAutomationEngine {
 
         let verdict_text = match verdict {
             QaVerdict::ApprovedForRelease => {
-                "PROGRAMA CERTIFICADO PARA PRODUÇÃO (100% de Sucesso)".to_string()
+                "PROGRAM CERTIFIED FOR PRODUCTION (100% success)".to_string()
             }
-            QaVerdict::ConditionallyApprovedWithHealedBugs => "APROVADO COM RESSALVAS".to_string(),
+            QaVerdict::ConditionallyApprovedWithHealedBugs => "APPROVED WITH CAVEATS".to_string(),
             QaVerdict::RejectedWithBugs => {
-                format!("REJEITADO: {} falhas em asserções críticas", failed)
+                format!("REJECTED: {} critical assertion failures", failed)
             }
         };
 

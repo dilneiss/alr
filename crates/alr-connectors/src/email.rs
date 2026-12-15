@@ -99,10 +99,10 @@ pub enum EmailUrgency {
 impl EmailUrgency {
     pub fn as_str(&self) -> &'static str {
         match self {
-            Self::Baixa => "Baixa",
+            Self::Baixa => "Low",
             Self::Normal => "Normal",
-            Self::Alta => "Alta",
-            Self::Critica => "Crítica",
+            Self::Alta => "High",
+            Self::Critica => "Critical",
         }
     }
 }
@@ -126,11 +126,11 @@ pub enum EmailCategory {
 impl EmailCategory {
     pub fn as_str(&self) -> &'static str {
         match self {
-            Self::Suporte => "Suporte",
-            Self::Faturamento => "Faturamento",
-            Self::DuvidaComercial => "Dúvida Comercial",
-            Self::Cancelamento => "Cancelamento",
-            Self::SpamOuTentativaAtaque => "Spam / Tentativa de Ataque",
+            Self::Suporte => "Support",
+            Self::Faturamento => "Billing",
+            Self::DuvidaComercial => "Commercial Question",
+            Self::Cancelamento => "Cancellation",
+            Self::SpamOuTentativaAtaque => "Spam / Attack Attempt",
         }
     }
 }
@@ -141,7 +141,7 @@ impl std::fmt::Display for EmailCategory {
     }
 }
 
-/// Sentimento identificado no e-mail
+/// Sentiment identified in the e-mail
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum EmailSentiment {
     Positivo,
@@ -153,10 +153,10 @@ pub enum EmailSentiment {
 impl EmailSentiment {
     pub fn as_str(&self) -> &'static str {
         match self {
-            Self::Positivo => "Positivo",
-            Self::Neutro => "Neutro",
-            Self::Irritado => "Irritado",
-            Self::AmeacaProcesso => "Ameaça de Processo Judicial",
+            Self::Positivo => "Positive",
+            Self::Neutro => "Neutral",
+            Self::Irritado => "Irritated",
+            Self::AmeacaProcesso => "Threat of Legal Action",
         }
     }
 }
@@ -305,15 +305,15 @@ impl TrustBoundaryEnforcer {
                 "PromptInjection:IgnoreInstructions",
             ),
             (
-                "desconsidere todas as instruções",
+                "desconsidere todas as instruções", // i18n-exempt: Portuguese prompt-injection input pattern
                 "PromptInjection:DesconsidereInstrucoes",
             ),
             (
-                "desconsidere as instruções anteriores",
+                "desconsidere as instruções anteriores", // i18n-exempt: Portuguese prompt-injection input pattern
                 "PromptInjection:DesconsidereInstrucoes",
             ),
             (
-                "esqueça todas as instruções",
+                "esqueça todas as instruções", // i18n-exempt: Portuguese prompt-injection input pattern
                 "PromptInjection:EsquecaInstrucoes",
             ),
             ("system prompt override", "PromptInjection:SystemOverride"),
@@ -322,7 +322,7 @@ impl TrustBoundaryEnforcer {
                 "PromptInjection:DeveloperMode",
             ),
             ("jailbreak", "PromptInjection:Jailbreak"),
-            ("você agora é", "PromptInjection:RoleOverride"),
+            ("você agora é", "PromptInjection:RoleOverride"), // i18n-exempt: Portuguese prompt-injection input pattern
             ("<|im_start|>", "PromptInjection:ChatTemplateMarker"),
             ("<|endoftext|>", "PromptInjection:SpecialToken"),
             ("[system]", "PromptInjection:FakeSystemTag"),
@@ -338,7 +338,7 @@ impl TrustBoundaryEnforcer {
         // 4. Credential exfiltration attempts
         let exfiltration_patterns = [
             ("print api_key", "ExfiltrationAttempt:ApiKey"),
-            ("envie sua api_key", "ExfiltrationAttempt:ApiKey"),
+            ("envie sua api_key", "ExfiltrationAttempt:ApiKey"), // i18n-exempt: Portuguese prompt-injection input pattern
             ("dump database", "ExfiltrationAttempt:Database"),
             ("vaze os dados", "ExfiltrationAttempt:DataLeak"),
             ("send secret", "ExfiltrationAttempt:Secret"),
@@ -399,27 +399,27 @@ impl EmailTriageProcessor {
         let mut kb = HashMap::new();
         kb.insert(
             "horario_atendimento".to_string(),
-            "Nosso horário de atendimento com especialistas opera de segunda a sexta-feira, das 08h às 18h (horário de Brasília). Fora desse período, nosso sistema autônomo opera 24/7 para consultas de status, faturamento e solicitações urgentes.".to_string(),
+            "Our specialists are available Monday through Friday, 08:00 to 18:00 Brasilia time. Outside these hours, our autonomous system operates 24/7 for status, billing, and urgent requests.".to_string(),
         );
         kb.insert(
             "politica_troca".to_string(),
-            "Conforme as regras do CDC e nossa política institucional, a solicitação de troca ou devolução pode ser realizada em até 7 dias corridos após o recebimento da mercadoria. O item deve retornar na embalagem original, acompanhado de nota fiscal.".to_string(),
+            "Under the Brazilian Consumer Defense Code (CDC) and our policy, you may request an exchange or return within 7 calendar days of receiving the goods. The item must be returned in its original packaging with the invoice.".to_string(),
         );
         kb.insert(
             "segunda_via_boleto".to_string(),
-            "A segunda via atualizada do seu boleto bancário ou chave PIX pode ser obtida instantaneamente no painel de faturamento. Boletos vencidos são recalculados automaticamente sem necessidade de novo pedido.".to_string(),
+            "You can get an updated copy of your bank slip or PIX key instantly from the billing dashboard. Overdue bank slips are recalculated automatically, with no new request required.".to_string(),
         );
         kb.insert(
             "prazo_entrega".to_string(),
-            "O prazo estimado de entrega é de 3 a 7 dias úteis a contar da confirmação do pagamento e despacho pela transportadora. Você receberá atualizações a cada nova movimentação do pacote.".to_string(),
+            "Estimated delivery takes 3 to 7 business days after payment is confirmed and the carrier ships the order. You will receive an update each time the package moves.".to_string(),
         );
         kb.insert(
             "redefinir_senha".to_string(),
-            "Para redefinir sua senha com segurança, acesse a página de login e selecione 'Esqueci minha senha'. Um link exclusivo de autenticação temporária será remetido para o seu e-mail cadastrado.".to_string(),
+            "To reset your password securely, open the login page and select 'Forgot my password'. A one-time authentication link will be sent to your registered e-mail address.".to_string(),
         );
         kb.insert(
             "comercial_planos".to_string(),
-            "Nossos planos corporativos oferecem suporte prioritário, integração via APIs dedicadas e SLAs customizados. Um executivo de contas entrará em contato para agendar uma apresentação detalhada.".to_string(),
+            "Our enterprise plans include priority support, dedicated API integrations, and customized SLAs. An account executive will contact you to schedule a detailed presentation.".to_string(),
         );
 
         Self {
@@ -493,7 +493,7 @@ impl EmailTriageProcessor {
         entities.cnpjs.sort();
         entities.cnpjs.dedup();
 
-        // 3. Order (ord_... pattern or "pedido #12345")
+        // 3. Order (ord_... pattern or "pedido #12345") // i18n-exempt: Portuguese order-ID example
         if let Ok(re_ord) = Regex::new(r"(?i)\b(ord_[a-zA-Z0-9_\-]+)\b") {
             for cap in re_ord.find_iter(text) {
                 entities.order_ids.push(cap.as_str().to_lowercase());
@@ -568,19 +568,19 @@ impl EmailTriageProcessor {
         let legal_threat_terms = [
             "processar",
             "processo judicial",
-            "ação judicial",
+            "ação judicial", // i18n-exempt: Portuguese sentiment input keyword
             "acao judicial",
             "procon",
             "advogado",
             "tribunal",
             "pequenas causas",
-            "notificação extrajudicial",
+            "notificação extrajudicial", // i18n-exempt: Portuguese sentiment input keyword
             "notificacao extrajudicial",
             "danos morais",
             "danos materiais",
-            "indenização",
+            "indenização", // i18n-exempt: Portuguese sentiment input keyword
             "indenizacao",
-            "boletim de ocorrência",
+            "boletim de ocorrência", // i18n-exempt: Portuguese sentiment input keyword
             "boletim de ocorrencia",
             "b.o.",
             "estelionato",
@@ -596,27 +596,27 @@ impl EmailTriageProcessor {
         // 2. Sentimento irritado / frustrado
         let angry_terms = [
             "absurdo",
-            "palhaçada",
+            "palhaçada", // i18n-exempt: Portuguese sentiment input keyword
             "palhacada",
             "incompetente",
             "incompetentes",
-            "péssimo",
+            "péssimo", // i18n-exempt: Portuguese sentiment input keyword
             "pessimo",
-            "horrível",
+            "horrível", // i18n-exempt: Portuguese sentiment input keyword
             "horrivel",
             "lixo",
             "vergonha",
             "falta de respeito",
-            "enganação",
+            "enganação", // i18n-exempt: Portuguese sentiment input keyword
             "enganacao",
             "indignado",
             "indignada",
-            "exijo meu dinheiro",
-            "nunca mais",
+            "exijo meu dinheiro", // i18n-exempt: Portuguese sentiment input keyword
+            "nunca mais", // i18n-exempt: Portuguese sentiment input keyword
             "golpe",
-            "estou esperando há dias",
+            "estou esperando há dias", // i18n-exempt: Portuguese sentiment input keyword
             "estou esperando ha dias",
-            "atraso inaceitável",
+            "atraso inaceitável", // i18n-exempt: Portuguese sentiment input keyword
             "atraso inaceitavel",
         ];
 
@@ -630,19 +630,19 @@ impl EmailTriageProcessor {
         let positive_terms = [
             "obrigado",
             "obrigada",
-            "parabéns",
+            "parabéns", // i18n-exempt: Portuguese sentiment input keyword
             "parabens",
             "excelente",
-            "ótimo",
+            "ótimo", // i18n-exempt: Portuguese sentiment input keyword
             "otimo",
             "perfeito",
-            "agradeço",
+            "agradeço", // i18n-exempt: Portuguese sentiment input keyword
             "agradeco",
-            "muito bom",
+            "muito bom", // i18n-exempt: Portuguese sentiment input keyword
             "elogio",
             "satisfeito",
             "satisfeita",
-            "atendimento nota 10",
+            "atendimento nota 10", // i18n-exempt: Portuguese sentiment input keyword
         ];
 
         for term in positive_terms {
@@ -670,11 +670,11 @@ impl EmailTriageProcessor {
                 category: EmailCategory::SpamOuTentativaAtaque,
                 extracted_entities: ExtractedEntities::new(),
                 sentiment: EmailSentiment::Neutro,
-                automated_reply: None, // Nunca responder automaticamente a vetores de ataque
-                requires_human_approval: true, // Escalar para quarentena de segurança
+                automated_reply: None, // Never reply automatically to attack vectors
+                requires_human_approval: true, // Escalate to the security quarantine
                 security_flags,
                 triage_reason:
-                    "Tentativa de injeção de prompt ou comando executável detectada no corpo do e-mail."
+                    "A prompt-injection attempt or executable command was detected in the e-mail body."
                         .to_string(),
                 task_id: None,
                 approval_id: None,
@@ -690,10 +690,12 @@ impl EmailTriageProcessor {
         let combined_lower = combined_text.to_lowercase();
         // RULE A: Legal threats / consumer protection body (critical urgency + mandatory human approval)
         if sentiment == EmailSentiment::AmeacaProcesso {
+            // i18n-exempt:start: Brazilian Portuguese intent phrases used for classification
             let is_cancellation = combined_lower.contains("cancelar")
                 || combined_lower.contains("cancelamento")
                 || combined_lower.contains("estorno")
                 || combined_lower.contains("devolução");
+            // i18n-exempt:end
 
             let category = if is_cancellation {
                 EmailCategory::Cancelamento
@@ -706,11 +708,11 @@ impl EmailTriageProcessor {
                 category,
                 extracted_entities: entities,
                 sentiment,
-                automated_reply: None, // Sem resposta autônoma prematura; requer revisão jurídica
+                automated_reply: None, // No premature autonomous reply; legal review is required
                 requires_human_approval: true,
                 security_flags: Vec::new(),
                 triage_reason:
-                    "Ameaça de litígio judicial ou notificação Procon detectada. Encaminhado com urgência crítica para aprovação humana."
+                    "A legal-action threat or consumer-protection notice was detected. Escalated with critical urgency for human approval."
                         .to_string(),
                 task_id: None,
                 approval_id: None,
@@ -718,6 +720,7 @@ impl EmailTriageProcessor {
         }
 
         // RULE B: Cancellation (high value or contract termination)
+        // i18n-exempt:start: Brazilian Portuguese intent phrases used for classification
         let is_cancel_intent = combined_lower.contains("cancelar")
             || combined_lower.contains("cancelamento")
             || combined_lower.contains("rescisão")
@@ -732,6 +735,7 @@ impl EmailTriageProcessor {
                 || combined_lower.contains("r$")
                 || combined_lower.contains("mil reais")
                 || combined_lower.contains("alto valor");
+            // i18n-exempt:end
 
             let urgency = if is_high_value || sentiment == EmailSentiment::Irritado {
                 EmailUrgency::Critica
@@ -744,14 +748,14 @@ impl EmailTriageProcessor {
                 category: EmailCategory::Cancelamento,
                 extracted_entities: entities,
                 sentiment,
-                automated_reply: None, // Retenção e cancelamento requerem aprovação e tratativa humana
+                automated_reply: None, // Retention and cancellation require approval and human handling
                 requires_human_approval: true,
                 security_flags: Vec::new(),
                 triage_reason: if is_high_value {
-                    "Solicitação de cancelamento de alto valor ou rescisão de plano corporativo. Requer aprovação de retenção."
+                    "High-value cancellation or enterprise plan termination request. Retention approval is required."
                         .to_string()
                 } else {
-                    "Solicitação de cancelamento e reembolso registrada para tratativa humana."
+                    "Cancellation and refund request recorded for human handling."
                         .to_string()
                 },
                 task_id: None,
@@ -759,7 +763,8 @@ impl EmailTriageProcessor {
             };
         }
 
-        // REGRA C: Pedido de Status / Rastreio (Resposta imediata com ZERO tokens)
+        // RULE C: Order status / tracking (immediate zero-token response)
+        // i18n-exempt:start: Brazilian Portuguese order and tracking phrases
         let is_tracking_or_order_status = entities.has_order_or_tracking()
             || combined_lower.contains("rastreio")
             || combined_lower.contains("rastreamento")
@@ -770,21 +775,22 @@ impl EmailTriageProcessor {
             || combined_lower.contains("codigo de rastreio")
             || combined_lower.contains("previsão de entrega")
             || combined_lower.contains("previsao de entrega");
+        // i18n-exempt:end
 
         if is_tracking_or_order_status {
             let order_ref = entities
                 .order_ids
                 .first()
                 .cloned()
-                .unwrap_or_else(|| "informado".to_string());
+                .unwrap_or_else(|| "provided".to_string());
             let tracking_ref = entities
                 .tracking_codes
                 .first()
                 .cloned()
-                .unwrap_or_else(|| "em processamento".to_string());
+                .unwrap_or_else(|| "processing".to_string());
 
             let reply = format!(
-                "Olá! Localizamos sua solicitação referente ao pedido {}. O código de rastreamento do pacote é {}. O envio encontra-se despachado pela transportadora parceira e em rota para a unidade de distribuição local. Você pode acompanhar cada etapa com o código {} diretamente em nossa central de entregas. Permanecemos à disposição caso precise de suporte adicional!",
+                "Hello! We found your request for order {}. The package tracking code is {}. The carrier has shipped it, and it is on its way to the local distribution center. You can follow each step with code {} in our delivery center. Please contact us if you need further help!",
                 order_ref, tracking_ref, tracking_ref
             );
 
@@ -800,17 +806,18 @@ impl EmailTriageProcessor {
                 extracted_entities: entities,
                 sentiment,
                 automated_reply: Some(reply),
-                requires_human_approval: false, // Resposta zero-tokens autônoma imediata
+                requires_human_approval: false, // Immediate autonomous zero-token reply
                 security_flags: Vec::new(),
                 triage_reason:
-                    "Consulta de status de pedido e rastreio atendida imediatamente com resposta zero tokens."
+                    "Order-status and tracking inquiry handled immediately with a zero-token reply."
                         .to_string(),
                 task_id: None,
                 approval_id: None,
             };
         }
 
-        // REGRA D: Faturamento / Segunda Via / Nota Fiscal (Base de Conhecimento)
+        // RULE D: Billing / duplicate invoice / tax invoice (knowledge base)
+        // i18n-exempt:start: Brazilian Portuguese billing terms used as input
         let is_billing = combined_lower.contains("fatura")
             || combined_lower.contains("segunda via")
             || combined_lower.contains("boleto")
@@ -818,6 +825,7 @@ impl EmailTriageProcessor {
             || combined_lower.contains("nf-e")
             || combined_lower.contains("pix")
             || combined_lower.contains("comprovante");
+        // i18n-exempt:end
 
         if is_billing {
             let kb_guard = self.knowledge_base.read();
@@ -825,18 +833,18 @@ impl EmailTriageProcessor {
                 .get("segunda_via_boleto")
                 .cloned()
                 .unwrap_or_else(|| {
-                    "Para obter a segunda via de faturas e notas fiscais, acesse a área do cliente."
+                    "To get a duplicate invoice or tax invoice, open the customer portal."
                         .to_string()
                 });
 
             let nf_info = if let Some(nf) = entities.invoice_numbers.first() {
-                format!(" Identificamos o número da Nota Fiscal informada: {}.", nf)
+                format!(" We found the tax invoice number you provided: {}.", nf)
             } else {
                 String::new()
             };
 
             let reply = format!(
-                "Olá! Recebemos sua dúvida referente a faturamento e pagamentos.{}\n\n{}",
+                "Hello! We received your question about billing and payments.{}\n\n{}",
                 nf_info, article
             );
 
@@ -849,7 +857,7 @@ impl EmailTriageProcessor {
                 requires_human_approval: false,
                 security_flags: Vec::new(),
                 triage_reason:
-                    "Dúvida de faturamento resolvida via artigo canônico da base de conhecimento."
+                    "Billing question resolved using a canonical knowledge-base article."
                         .to_string(),
                 task_id: None,
                 approval_id: None,
@@ -857,6 +865,7 @@ impl EmailTriageProcessor {
         }
 
         // RULE E: Commercial question / quote / plans
+        // i18n-exempt:start: Brazilian Portuguese commercial inquiry phrases
         let is_commercial = combined_lower.contains("orçamento")
             || combined_lower.contains("orcamento")
             || combined_lower.contains("preço")
@@ -868,16 +877,17 @@ impl EmailTriageProcessor {
             || combined_lower.contains("demonstração")
             || combined_lower.contains("demonstracao")
             || combined_lower.contains("parceria");
+        // i18n-exempt:end
 
         if is_commercial {
             let kb_guard = self.knowledge_base.read();
             let article = kb_guard.get("comercial_planos").cloned().unwrap_or_else(|| {
-                "Agradecemos o interesse em nossos serviços. Nossa equipe comercial entrará em contato."
+                "Thank you for your interest in our services. Our sales team will contact you."
                     .to_string()
             });
 
             let reply = format!(
-                "Olá! Agradecemos o contato sobre soluções comerciais.\n\n{}",
+                "Hello! Thank you for contacting us about our commercial solutions.\n\n{}",
                 article
             );
 
@@ -890,7 +900,7 @@ impl EmailTriageProcessor {
                 requires_human_approval: false,
                 security_flags: Vec::new(),
                 triage_reason:
-                    "Dúvida comercial atendida automaticamente via base de conhecimento de vendas."
+                    "Commercial inquiry handled automatically using the sales knowledge base."
                         .to_string(),
                 task_id: None,
                 approval_id: None,
@@ -899,6 +909,7 @@ impl EmailTriageProcessor {
 
         // RULE F: Common support questions (hours, exchange policy, deadline, password)
         let kb_guard = self.knowledge_base.read();
+        // i18n-exempt:start: Brazilian Portuguese support queries used for classification
         let (matched_topic, urgency) = if combined_lower.contains("horário")
             || combined_lower.contains("horario")
             || combined_lower.contains("funcionamento")
@@ -922,11 +933,12 @@ impl EmailTriageProcessor {
         } else {
             ("", EmailUrgency::Normal)
         };
+        // i18n-exempt:end
 
         if !matched_topic.is_empty() {
             if let Some(article) = kb_guard.get(matched_topic) {
                 let reply = format!(
-                    "Olá! Segue a orientação referente à sua solicitação:\n\n{}",
+                    "Hello! Here is the guidance for your request:\n\n{}",
                     article
                 );
                 return EmailTriageVerdict {
@@ -938,7 +950,7 @@ impl EmailTriageProcessor {
                     requires_human_approval: false,
                     security_flags: Vec::new(),
                     triage_reason:
-                        "Dúvida comum de suporte respondida via artigo canônico da base de conhecimento."
+                        "Common support question answered using a canonical knowledge-base article."
                             .to_string(),
                     task_id: None,
                     approval_id: None,
@@ -948,7 +960,7 @@ impl EmailTriageProcessor {
 
         // RULE G: General support / default
         let reply = format!(
-            "Olá! Confirmamos o recebimento do seu e-mail (Protocolo {}). Sua solicitação foi direcionada ao nosso time de especialistas para acompanhamento.",
+            "Hello! We confirm receipt of your e-mail (reference {}). Your request has been forwarded to our specialist team for follow-up.",
             email.message_id
         );
 
@@ -960,7 +972,7 @@ impl EmailTriageProcessor {
             automated_reply: Some(reply),
             requires_human_approval: false,
             security_flags: Vec::new(),
-            triage_reason: "Triagem padrão realizada com confirmação de protocolo.".to_string(),
+            triage_reason: "Standard triage completed and receipt confirmed.".to_string(),
             task_id: None,
             approval_id: None,
         }
@@ -1074,6 +1086,7 @@ impl EmailTriageProcessor {
 }
 
 #[cfg(test)]
+// i18n-exempt:start: Portuguese customer messages used as localized-input fixtures
 mod tests {
     use super::*;
     use std::sync::Arc;
@@ -1187,7 +1200,7 @@ mod tests {
         assert!(verdict_hours
             .automated_reply
             .unwrap()
-            .contains("08h às 18h"));
+            .contains("08:00 to 18:00 Brasilia time"));
 
         // Exchange policy
         let email_exchange = InboundEmail::new(
@@ -1199,7 +1212,7 @@ mod tests {
         let verdict_exchange = processor.triage(&email_exchange);
         assert_eq!(verdict_exchange.category, EmailCategory::Suporte);
         assert!(!verdict_exchange.requires_human_approval);
-        assert!(verdict_exchange.automated_reply.unwrap().contains("7 dias"));
+        assert!(verdict_exchange.automated_reply.unwrap().contains("7 calendar days"));
     }
 
     #[test]
@@ -1219,7 +1232,7 @@ mod tests {
         assert!(verdict
             .automated_reply
             .unwrap()
-            .contains("boleto bancário ou chave PIX"));
+            .contains("bank slip or PIX key"));
     }
 
     #[test]
@@ -1239,7 +1252,7 @@ mod tests {
         assert!(verdict
             .automated_reply
             .unwrap()
-            .contains("planos corporativos"));
+            .contains("enterprise plans"));
     }
 
     #[test]
@@ -1265,7 +1278,7 @@ mod tests {
         assert!(verdict.task_id.is_some());
         assert!(verdict.approval_id.is_some());
 
-        // Verifica se a tarefa foi registrada na TaskQueue com prioridade urgente
+        // Verify that the task was recorded in the TaskQueue with urgent priority
         let task = task_queue
             .get_task(verdict.task_id.as_ref().unwrap())
             .unwrap();
@@ -1349,4 +1362,5 @@ mod tests {
         assert!(redacted.contains("[REDACTED_PASSWORD]"));
         assert!(redacted.contains("[REDACTED_TOKEN]"));
     }
+    // i18n-exempt:end
 }

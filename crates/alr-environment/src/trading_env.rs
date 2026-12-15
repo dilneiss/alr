@@ -1,4 +1,4 @@
-//! Adaptador de Ambiente de Trading Financeiro e Cripto (TradingEnvironment)
+//! Financial and crypto trading environment adapter (TradingEnvironment)
 //!
 //! Full implementation of the `EnvironmentAdapter` trait enabling reinforcement learning
 //! and System 1 / System 2 decisions over financial time series and order books.
@@ -130,12 +130,12 @@ impl TradingEnvironment {
             let _ = self.engine.on_candle(next_candle);
         }
 
-        // 3. Verifica limites e kill switch
+        // 3. Check limits and the kill switch
         if self.engine.risk_policy.kill_switch_active {
             self.terminal = true;
         }
 
-        // 4. Calcula recompensa do passo (PnL delta + penalidade de risco)
+        // 4. Calculate the step reward (PnL delta + risk penalty)
         let cur_val = self.engine.portfolio_value(price);
         let pnl_delta = cur_val - self.last_portfolio_val;
         self.last_portfolio_val = cur_val;
@@ -210,7 +210,7 @@ impl EnvironmentAdapter for TradingEnvironment {
         self.total_reward = 0.0;
         self.last_portfolio_val = self.initial_capital;
 
-        // Se a lista de candles estiver vazia ou reiniciando com nova semente
+        // Regenerate candles when the list is empty or the environment starts with a new seed
         if self.candles.is_empty() || seed != 42 {
             let base_price = if self.asset.contains("BTC") {
                 65000.0
@@ -242,15 +242,15 @@ impl EnvironmentAdapter for TradingEnvironment {
 
         // Relative direction inferred from RSI and moving averages
         let dir = if indicators.rsi_14 < 35.0 {
-            RelativeDirection::North // Mercado sobrevendido -> Vetor de alta (Oportunidade)
+            RelativeDirection::North // Oversold market -> upward vector (opportunity)
         } else if indicators.rsi_14 > 65.0 {
-            RelativeDirection::South // Mercado sobrecomprado -> Vetor de baixa (Risco)
+            RelativeDirection::South // Overbought market -> downward vector (risk)
         } else if indicators.ema_9 > indicators.ema_21 {
-            RelativeDirection::NorthEast // Tendência altista moderada
+            RelativeDirection::NorthEast // Moderate bullish trend
         } else if indicators.ema_9 < indicators.ema_21 {
-            RelativeDirection::SouthEast // Tendência baixista moderada
+            RelativeDirection::SouthEast // Moderate bearish trend
         } else {
-            RelativeDirection::Center // Mercado neutro / lateral
+            RelativeDirection::Center // Neutral or sideways market
         };
         let current_price = self.current_candle().map(|c| c.close).unwrap_or(1.0);
         let dist_from_sma = if indicators.sma_20 > 0.0 {
@@ -260,13 +260,13 @@ impl EnvironmentAdapter for TradingEnvironment {
         };
 
         let dist_cat = if dist_from_sma > 3.0 {
-            DistanceCategory::Immediate // Extrema extensão do preço
+            DistanceCategory::Immediate // Extreme price extension
         } else if dist_from_sma > 1.5 {
             DistanceCategory::Near
         } else if dist_from_sma > 0.5 {
             DistanceCategory::Medium
         } else {
-            DistanceCategory::Far // Próximo ao equilíbrio
+            DistanceCategory::Far // Near equilibrium
         };
 
         let current_dd = self.engine.drawdown_pct(current_price);

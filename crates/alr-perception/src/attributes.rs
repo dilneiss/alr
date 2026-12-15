@@ -113,11 +113,11 @@ impl ExtractedVisualAttributes {
 
     /// Returns true if the image is ready for marketplace standards.
     pub fn is_ecommerce_ready(&self) -> bool {
-        self.has_tag("pronto-para-ecommerce")
+        self.has_tag("ecommerce-ready")
     }
 }
 
-/// Reference named color in Portuguese.
+/// Named reference color in the localized color catalog.
 struct NamedColor {
     name: &'static str,
     r: u8,
@@ -125,7 +125,8 @@ struct NamedColor {
     b: u8,
 }
 
-/// Comprehensive Portuguese color catalog for e-commerce.
+/// Comprehensive Brazilian Portuguese color catalog for e-commerce.
+// i18n-exempt:start: Localized color names are input labels for the vision model
 const NAMED_COLORS: &[NamedColor] = &[
     NamedColor {
         name: "Preto",
@@ -338,6 +339,7 @@ const NAMED_COLORS: &[NamedColor] = &[
         b: 178,
     },
 ];
+// i18n-exempt:end
 
 /// Ultra-fast CPU visual attribute extractor.
 #[derive(Debug, Clone)]

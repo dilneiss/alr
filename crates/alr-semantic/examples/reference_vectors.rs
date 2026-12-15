@@ -22,7 +22,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let passages = [
         "I would like my money back for order 1234",
         "How do I reset the dashboard password?",
-        "O cliente pediu o reembolso do pedido 7788",
+        "O cliente pediu o reembolso do pedido 7788", // i18n-exempt: Portuguese semantic benchmark input
     ];
     let q = encoder.encode_query(query)?;
     let ps = encoder.encode_batch_mode(
@@ -45,8 +45,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             "The customer wants to cancel the subscription.",
         ),
         (
-            "O cliente pediu uma cópia da fatura.",
-            "O cliente pediu um reembolso.",
+            "O cliente pediu uma cópia da fatura.", // i18n-exempt: Portuguese semantic benchmark input
+            "O cliente pediu um reembolso.", // i18n-exempt: Portuguese semantic benchmark input
         ),
     ];
     let mut nli_rows = Vec::new();

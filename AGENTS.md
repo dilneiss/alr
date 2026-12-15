@@ -87,6 +87,18 @@ Pre-existing Portuguese comments and strings in untouched files are legacy. They
 must be translated **when a file is edited**, not in a sweeping rewrite; do not mix
 languages inside a new block of code.
 
+### Task-end translation pass (mandatory)
+
+At the end of every repository task, run `node scripts/translate_audit.mjs --json`
+and review the remaining Portuguese matches. Translate Portuguese prose, UI copy,
+comments, prompts, CLI text, and documentation encountered in the task before
+finishing. Continue reducing the repository's translation debt across tasks until
+all non-fixture project text is in English. Keep Portuguese only where it is
+intentional language input or evaluation data required to test Portuguese support;
+mark those cases with `i18n-exempt` so the audit distinguishes them from prose.
+Never describe the whole repository as translated while the audit still reports
+untranslated project text.
+
 ## 3. Code Rules and Rust Best Practices
 
 1. **Non-Blocking Locks with `parking_lot`**:

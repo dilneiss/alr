@@ -31,7 +31,7 @@ fn test_simulated_red_sneaker() {
     assert!(attrs.has_tag("fundo-branco"));
     assert!(attrs.has_tag("cor-vermelho"));
     assert!(attrs.has_tag("formato-alongado"));
-    assert!(attrs.has_tag("pronto-para-ecommerce"));
+    assert!(attrs.has_tag("ecommerce-ready"));
     assert!(attrs.color_profile.coverage_ratio > 0.3);
 }
 

@@ -27,7 +27,7 @@ pub struct ProcessedToolResult {
     pub latency_micros: u128,
 }
 
-/// Registro persistente de payload armazenado
+/// Persistent record of a stored payload
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct StoredPayload {
     pub storage_id: String,
@@ -37,7 +37,7 @@ pub struct StoredPayload {
     pub created_at_epoch_ms: u128,
 }
 
-/// Mecanismo de Armazenamento e Offloading de Resultados de Ferramentas
+/// Tool-result storage and offloading mechanism
 #[derive(Debug, Clone)]
 pub struct ToolResultOffloader {
     max_inline_bytes: usize,
@@ -46,7 +46,7 @@ pub struct ToolResultOffloader {
 
 impl Default for ToolResultOffloader {
     fn default() -> Self {
-        Self::new(1024) // 1 KB padrão para teto de inline
+        Self::new(1024) // 1 KB default inline limit
     }
 }
 
@@ -89,20 +89,20 @@ impl ToolResultOffloader {
         // Build a structured summary (first 3 lines + count + last 2 lines)
         let mut summary_lines = Vec::new();
         summary_lines.push(format!(
-            "[OFFLOADED PAYLOAD] Ferramenta: '{}' | Tamanho: {} bytes | {} linhas",
+            "[OFFLOADED PAYLOAD] Tool: '{}' | Size: {} bytes | {} lines",
             tool_name, size, line_count
         ));
-        summary_lines.push(format!("Armazenamento: ref://{}", storage_id));
-        summary_lines.push("--- Amostra do Início ---".to_string());
+        summary_lines.push(format!("Storage: ref://{}", storage_id));
+        summary_lines.push("--- Start of Sample ---".to_string());
         for line in lines.iter().take(3) {
             summary_lines.push(format!("  > {}", line));
         }
         if line_count > 5 {
             summary_lines.push(format!(
-                "  ... [{} linhas omitidas pelo offloader] ...",
+                "  ... [{} lines omitted by the offloader] ...",
                 line_count - 5
             ));
-            summary_lines.push("--- Amostra do Fim ---".to_string());
+            summary_lines.push("--- End of Sample ---".to_string());
             for line in lines.iter().skip(line_count - 2) {
                 summary_lines.push(format!("  > {}", line));
             }
@@ -226,9 +226,9 @@ impl ContextCompactor {
         if intermediate_count > 0 {
             let mut summary_items = Vec::new();
             for (idx, turn) in turns.iter().skip(1).take(intermediate_count).enumerate() {
-                let first_line = turn.content.lines().next().unwrap_or("Ação intermediária");
+                let first_line = turn.content.lines().next().unwrap_or("Intermediate action");
                 summary_items.push(format!(
-                    "  [Passo #{}: {}] {}",
+                    "  [Step #{}: {}] {}",
                     idx + 1,
                     turn.role,
                     first_line
@@ -238,7 +238,7 @@ impl ContextCompactor {
             output.push(ContextTurn {
                 role: "system".to_string(),
                 content: format!(
-                    "[COMPACTAÇÃO DE CONTEXTO ALR: {} passos operacionais consolidados]\n{}",
+                    "[ALR CONTEXT COMPACTION: {} operational steps consolidated]\n{}",
                     intermediate_count,
                     summary_items.join("\n")
                 ),

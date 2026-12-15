@@ -1,6 +1,6 @@
 //! Turn an arbitrary `state` payload into the text a semantic model should read.
 //!
-//! A JEV state is often a JSON envelope (`{contexto: {...}, texto: "..."}`). The
+//! A JEV state is often a JSON envelope with a context object and a text value. The
 //! message the decision is about is a leaf field; embedding the whole envelope
 //! instead makes the query describe the *application* rather than the request.
 //! This was measured, not assumed: encoding the envelope reduced Choice accuracy
@@ -13,6 +13,7 @@
 use serde_json::Value;
 
 /// Keys that carry the actual request text, most specific first.
+// i18n-exempt:start: Portuguese JSON field names are accepted input aliases
 const MESSAGE_KEYS: [&str; 14] = [
     "texto",
     "mensagem",
@@ -29,6 +30,7 @@ const MESSAGE_KEYS: [&str; 14] = [
     "utterance",
     "input",
 ];
+// i18n-exempt:end
 
 pub fn semantic_query_text(value: &Value) -> String {
     match value {
@@ -106,6 +108,7 @@ fn collect_leaves(value: &Value, out: &mut Vec<String>, depth: usize) {
     }
 }
 
+// i18n-exempt:start: Portuguese JSON states and customer requests are test fixtures
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -145,3 +148,4 @@ mod tests {
         assert!(text.contains("terceiro"));
     }
 }
+// i18n-exempt:end

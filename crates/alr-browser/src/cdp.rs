@@ -95,12 +95,12 @@ impl BrowserDriver for ChromiumCdpDriver {
 
         if expr.contains("login")
             || expr.contains("auth")
-            || expr.contains("Entrar")
-            || expr.contains("Acessar painel")
+            || expr.contains("Entrar") // i18n-exempt: Portuguese labels in the browser fixture
+            || expr.contains("Acessar painel") // i18n-exempt: Portuguese labels in the browser fixture
         {
             app.authenticated = true;
             app.current_route = "/dashboard".to_string();
-            app.toast_message = Some("Autenticado com sucesso".to_string());
+            app.toast_message = Some("Successfully authenticated".to_string());
         } else if expr.contains("tickets") || expr.contains("nav-tickets") {
             app.current_route = "/tickets".to_string();
         } else if expr.contains("1001") || expr.contains("ticket-link") {
@@ -108,21 +108,21 @@ impl BrowserDriver for ChromiumCdpDriver {
         } else if expr.contains("reply")
             || expr.contains("send-reply")
             || expr.contains("submit-response")
-            || expr.contains("Enviar resposta")
+            || expr.contains("Enviar resposta") // i18n-exempt: Portuguese labels in the browser fixture
         {
             if let Some(t) = app.tickets.get_mut("1001") {
                 t.status = "Resolved".to_string();
                 t.replies
-                    .push("Resposta formal registrada via automação.".to_string());
+                    .push("Formal response recorded via automation.".to_string());
             }
-            app.toast_message = Some("Resposta enviada com sucesso!".to_string());
-        } else if expr.contains("escalate") || expr.contains("Escalonar") {
+            app.toast_message = Some("Response sent successfully!".to_string());
+        } else if expr.contains("escalate") || expr.contains("Escalonar") { // i18n-exempt: Portuguese labels in the browser fixture
             if let Some(t) = app.tickets.get_mut("1001") {
                 t.status = "Escalated".to_string();
             }
-            app.toast_message = Some("Chamado escalonado para supervisor".to_string());
+            app.toast_message = Some("Ticket escalated to a supervisor".to_string());
         } else {
-            app.toast_message = Some("Ação processada".to_string());
+            app.toast_message = Some("Action processed".to_string());
         }
 
         Ok(())
@@ -240,8 +240,8 @@ impl BrowserDriver for ChromiumCdpDriver {
                 node_id: 5,
                 tag: "button".to_string(),
                 role: Some("button".to_string()),
-                name: Some("Enviar resposta".to_string()),
-                text: "Enviar resposta".to_string(),
+                name: Some("Enviar resposta".to_string()), // i18n-exempt: Portuguese UI labels in the browser fixture
+                text: "Enviar resposta".to_string(), // i18n-exempt: Portuguese UI labels in the browser fixture
                 value: None,
                 visible: true,
                 enabled: true,
@@ -257,7 +257,7 @@ impl BrowserDriver for ChromiumCdpDriver {
                 node_id: 6,
                 tag: "textarea".to_string(),
                 role: Some("textbox".to_string()),
-                name: Some("Resposta".to_string()),
+                name: Some("Resposta".to_string()), // i18n-exempt: Portuguese UI labels in the browser fixture
                 text: "".to_string(),
                 value: None,
                 visible: true,

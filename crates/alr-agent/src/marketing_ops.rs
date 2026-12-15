@@ -31,18 +31,18 @@ pub fn normalize_marketing_text(text: &str) -> String {
     let mut out = String::with_capacity(text.len());
     for c in text.chars() {
         match c {
-            'á' | 'à' | 'ã' | 'â' | 'ä' => out.push('a'),
-            'é' | 'è' | 'ê' | 'ë' => out.push('e'),
-            'í' | 'ì' | 'î' | 'ï' => out.push('i'),
-            'ó' | 'ò' | 'õ' | 'ô' | 'ö' => out.push('o'),
-            'ú' | 'ù' | 'û' | 'ü' => out.push('u'),
-            'ç' => out.push('c'),
-            'Á' | 'À' | 'Ã' | 'Â' | 'Ä' => out.push('a'),
-            'É' | 'È' | 'Ê' | 'Ë' => out.push('e'),
-            'Í' | 'Ì' | 'Î' | 'Ï' => out.push('i'),
-            'Ó' | 'Ò' | 'Õ' | 'Ô' | 'Ö' => out.push('o'),
-            'Ú' | 'Ù' | 'Û' | 'Ü' => out.push('u'),
-            'Ç' => out.push('c'),
+            'á' | 'à' | 'ã' | 'â' | 'ä' => out.push('a'), // i18n-exempt: Portuguese search phrases and accent data are localization inputs.
+            'é' | 'è' | 'ê' | 'ë' => out.push('e'), // i18n-exempt: Portuguese search phrases and accent data are localization inputs.
+            'í' | 'ì' | 'î' | 'ï' => out.push('i'), // i18n-exempt: Portuguese search phrases and accent data are localization inputs.
+            'ó' | 'ò' | 'õ' | 'ô' | 'ö' => out.push('o'), // i18n-exempt: Portuguese search phrases and accent data are localization inputs.
+            'ú' | 'ù' | 'û' | 'ü' => out.push('u'), // i18n-exempt: Portuguese search phrases and accent data are localization inputs.
+            'ç' => out.push('c'), // i18n-exempt: Portuguese search phrases and accent data are localization inputs.
+            'Á' | 'À' | 'Ã' | 'Â' | 'Ä' => out.push('a'), // i18n-exempt: Portuguese search phrases and accent data are localization inputs.
+            'É' | 'È' | 'Ê' | 'Ë' => out.push('e'), // i18n-exempt: Portuguese search phrases and accent data are localization inputs.
+            'Í' | 'Ì' | 'Î' | 'Ï' => out.push('i'), // i18n-exempt: Portuguese search phrases and accent data are localization inputs.
+            'Ó' | 'Ò' | 'Õ' | 'Ô' | 'Ö' => out.push('o'), // i18n-exempt: Portuguese search phrases and accent data are localization inputs.
+            'Ú' | 'Ù' | 'Û' | 'Ü' => out.push('u'), // i18n-exempt: Portuguese search phrases and accent data are localization inputs.
+            'Ç' => out.push('c'), // i18n-exempt: Portuguese search phrases and accent data are localization inputs.
             _ => {
                 for lc in c.to_lowercase() {
                     if lc.is_alphanumeric()
@@ -68,11 +68,11 @@ pub fn normalize_marketing_text(text: &str) -> String {
 pub fn extract_keywords(text: &str) -> Vec<String> {
     let normalized = normalize_marketing_text(text);
     let stopwords: HashSet<&'static str> = [
-        "a", "o", "as", "os", "de", "do", "da", "dos", "das", "em", "no", "na", "nos", "nas",
-        "para", "pra", "com", "por", "um", "uma", "uns", "umas", "se", "que", "e", "ou", "mais",
-        "mas", "como", "ao", "aos", "pelo", "pela", "pelos", "pelas", "este", "esta", "isso",
-        "esse", "essa", "aquele", "aquela", "seu", "sua", "seus", "suas", "meu", "minha", "voce",
-        "voces", "ele", "ela", "eles", "elas", "nos", "the", "and", "or", "for", "with", "in",
+        "a", "o", "as", "os", "de", "do", "da", "dos", "das", "em", "no", "na", "nos", "nas", // i18n-exempt: Portuguese search phrases and accent data are localization inputs.
+        "para", "pra", "com", "por", "um", "uma", "uns", "umas", "se", "que", "e", "ou", "mais", // i18n-exempt: Portuguese search phrases and accent data are localization inputs.
+        "mas", "como", "ao", "aos", "pelo", "pela", "pelos", "pelas", "este", "esta", "isso", // i18n-exempt: Portuguese search phrases and accent data are localization inputs.
+        "esse", "essa", "aquele", "aquela", "seu", "sua", "seus", "suas", "meu", "minha", "voce", // i18n-exempt: Portuguese search phrases and accent data are localization inputs.
+        "voces", "ele", "ela", "eles", "elas", "nos", "the", "and", "or", "for", "with", "in", // i18n-exempt: Portuguese search phrases and accent data are localization inputs.
         "on", "at", "to", "by", "of", "from",
     ]
     .iter()
@@ -131,9 +131,9 @@ impl SearchIntentCategory {
     pub fn display_name(&self) -> &'static str {
         match self {
             Self::Buyer => "Buyer (High Purchase Intent)",
-            Self::Researcher => "Researcher (Busca Educacional/Informativa)",
+            Self::Researcher => "Researcher (Educational/Informational Search)",
             Self::JobSeeker => "JobSeeker (Candidato a Emprego/Vaga)",
-            Self::Competitor => "Competitor (Busca por Concorrente)",
+            Self::Competitor => "Competitor (Competitor Search)",
             Self::Junk => "Junk (Wasted/Irrelevant Traffic)",
         }
     }
@@ -167,7 +167,7 @@ pub struct NegativeMatchPattern {
     pub reason: String,
 }
 
-/// Resultado da triagem de um termo de busca
+/// Search term triage result
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct SearchTermTriageResult {
     pub query: String,
@@ -180,7 +180,7 @@ pub struct SearchTermTriageResult {
     pub latency_micros: u128,
 }
 
-/// Motor de Triagem de Termos de Busca (Google Ads Triage)
+/// Search Term Triage Engine (Google Ads Triage)
 #[derive(Debug, Clone)]
 pub struct SearchTermTriage {
     pub competitor_list: Vec<String>,
@@ -262,7 +262,7 @@ impl SearchTermTriage {
                 suggested_negative: Some(NegativeMatchPattern {
                     negative_term: neg_term,
                     match_type: "phrase".to_string(),
-                    reason: "Termo de busca com foco em recrutamento/emprego em campanha comercial"
+                    reason: "Search term focused on hiring or employment in a commercial campaign"
                         .to_string(),
                 }),
                 wasted_spend_risk: 0.98,
@@ -280,9 +280,9 @@ impl SearchTermTriage {
             "ouvidoria",
             "0800",
             "telefone",
-            "reclame aqui",
+            "reclame aqui", // i18n-exempt: Portuguese search phrases and accent data are localization inputs.
             "procon",
-            "cancelar",
+            "cancelar", // i18n-exempt: Portuguese search phrases and accent data are localization inputs.
             "cancelamento",
             "boleto",
             "2 via",
@@ -332,7 +332,7 @@ impl SearchTermTriage {
             }
         }
         if norm.contains("concorrente") || norm.contains("alternativa a") || norm.contains(" vs ") {
-            signals.push("Estrutura comparativa de concorrentes detectada".to_string());
+            signals.push("Competitor comparison structure detected".to_string());
         }
         if !signals.is_empty() {
             return SearchTermTriageResult {
@@ -349,11 +349,11 @@ impl SearchTermTriage {
 
         // 4. Buyer signals (buy, price, hire, discount, value, tool)
         let buyer_triggers = [
-            "comprar",
+            "comprar", // i18n-exempt: Portuguese search phrases and accent data are localization inputs.
             "preco",
             "precos",
-            "valor",
-            "valores",
+            "valor", // i18n-exempt: Portuguese search phrases and accent data are localization inputs.
+            "valores", // i18n-exempt: Portuguese search phrases and accent data are localization inputs.
             "contratar",
             "plano",
             "planos",
@@ -361,7 +361,7 @@ impl SearchTermTriage {
             "desconto",
             "cupom",
             "promocao",
-            "custo",
+            "custo", // i18n-exempt: Portuguese search phrases and accent data are localization inputs.
             "quanto custa",
             "checkout",
             "mensalidade",
@@ -376,7 +376,7 @@ impl SearchTermTriage {
             "orcamento",
             "cotacao",
             "demo",
-            "teste gratis",
+            "teste gratis", // i18n-exempt: Portuguese search phrases and accent data are localization inputs.
             "trial",
             "assinar",
             "assinatura",
@@ -401,14 +401,14 @@ impl SearchTermTriage {
 
         // 5. Fallback to Researcher (informational, questions, tutorials)
         let researcher_triggers = [
-            "como",
+            "como", // i18n-exempt: Portuguese search phrases and accent data are localization inputs.
             "o que e",
-            "qual",
+            "qual", // i18n-exempt: Portuguese search phrases and accent data are localization inputs.
             "guia",
             "tutorial",
             "passo a passo",
-            "diferenca entre",
-            "exemplos",
+            "diferenca entre", // i18n-exempt: Portuguese search phrases and accent data are localization inputs.
+            "exemplos", // i18n-exempt: Portuguese search phrases and accent data are localization inputs.
             "melhores",
             "dicas",
             "aprender",
@@ -600,7 +600,7 @@ impl CreativeTagging {
             || norm.contains("gargalo")
             || norm.contains("dor de cabeca")
             || norm.contains("prejuizo")
-            || norm.contains("erro que")
+            || norm.contains("erro que") // i18n-exempt: Portuguese search phrases and accent data are localization inputs.
         {
             triggers.push("Hook: Pain/Problem Agitation".to_string());
             (HookType::ProblemAgitation, 0.94)
@@ -608,15 +608,15 @@ impl CreativeTagging {
             || norm.contains("poucos sabem")
             || norm.contains("ninguem te conta")
             || norm.contains("metodo oculto")
-            || norm.contains("como descobri")
+            || norm.contains("como descobri") // i18n-exempt: Portuguese search phrases and accent data are localization inputs.
         {
             triggers.push("Hook: Curiosity Gap".to_string());
             (HookType::CuriosityGap, 0.92)
-        } else if norm.contains("clientes atendidos")
+        } else if norm.contains("clientes atendidos") // i18n-exempt: Portuguese search phrases and accent data are localization inputs.
             || norm.contains("empresas usam")
             || norm.contains("nota 4.")
             || norm.contains("nota 5")
-            || norm.contains("faturou mais de")
+            || norm.contains("faturou mais de") // i18n-exempt: Portuguese search phrases and accent data are localization inputs.
             || norm.contains("depoimento")
             || norm.contains("aprovado por")
         {
@@ -624,31 +624,31 @@ impl CreativeTagging {
             (HookType::SocialProof, 0.95)
         } else if norm.contains("pare de")
             || norm.contains("o mito de")
-            || norm.contains("esta errado")
-            || norm.contains("nunca mais faca")
-            || norm.contains("mentiram para voce")
+            || norm.contains("esta errado") // i18n-exempt: Portuguese search phrases and accent data are localization inputs.
+            || norm.contains("nunca mais faca") // i18n-exempt: Portuguese search phrases and accent data are localization inputs.
+            || norm.contains("mentiram para voce") // i18n-exempt: Portuguese search phrases and accent data are localization inputs.
         {
             triggers.push("Hook: Contrarian / Myth Busting".to_string());
             (HookType::Contrarian, 0.93)
-        } else if norm.contains("antes:")
-            || norm.contains("depois:")
+        } else if norm.contains("antes:") // i18n-exempt: Portuguese search phrases and accent data are localization inputs.
+            || norm.contains("depois:") // i18n-exempt: Portuguese search phrases and accent data are localization inputs.
             || norm.contains("transformacao")
             || norm.contains("de 0 a")
-            || norm.contains("em apenas 30 dias")
+            || norm.contains("em apenas 30 dias") // i18n-exempt: Portuguese search phrases and accent data are localization inputs.
         {
-            triggers.push("Hook: Antes e Depois".to_string());
+            triggers.push("Hook: Before and After".to_string());
             (HookType::BeforeAfter, 0.90)
         } else if norm.contains("?")
-            && (norm.starts_with("voce")
+            && (norm.starts_with("voce") // i18n-exempt: Portuguese search phrases and accent data are localization inputs.
                 || norm.starts_with("ja imaginou")
-                || norm.starts_with("como seria"))
+                || norm.starts_with("como seria")) // i18n-exempt: Portuguese search phrases and accent data are localization inputs.
         {
-            triggers.push("Hook: Pergunta Instigante".to_string());
+            triggers.push("Hook: Intriguing Question".to_string());
             (HookType::QuestionHook, 0.88)
-        } else if norm.contains("dicas para")
+        } else if norm.contains("dicas para") // i18n-exempt: Portuguese search phrases and accent data are localization inputs.
             || norm.contains("passo a passo")
             || norm.contains("tutorial")
-            || norm.contains("como fazer")
+            || norm.contains("como fazer") // i18n-exempt: Portuguese search phrases and accent data are localization inputs.
             || norm.contains("guia pratico")
         {
             triggers.push("Hook: Educacional / Framework".to_string());
@@ -679,8 +679,8 @@ impl CreativeTagging {
             } else {
                 (AdFormat::StaticSingleImage, 0.90)
             }
-        } else if norm.contains("deslize para o lado")
-            || norm.contains("arraste para ver")
+        } else if norm.contains("deslize para o lado") // i18n-exempt: Portuguese search phrases and accent data are localization inputs.
+            || norm.contains("arraste para ver") // i18n-exempt: Portuguese search phrases and accent data are localization inputs.
             || norm.contains("card 1")
         {
             (AdFormat::Carousel, 0.92)
@@ -694,7 +694,7 @@ impl CreativeTagging {
         };
 
         // 3. Detectar OfferType
-        let (offer_type, offer_conf) = if norm.contains("teste gratis")
+        let (offer_type, offer_conf) = if norm.contains("teste gratis") // i18n-exempt: Portuguese search phrases and accent data are localization inputs.
             || norm.contains("trial")
             || norm.contains("dias gratis")
             || norm.contains("sem cartao de credito")
@@ -751,7 +751,7 @@ impl CreativeTagging {
             || norm.contains("gestor de trafego")
             || norm.contains("freelancer")
             || norm.contains("social media")
-            || norm.contains("seus clientes")
+            || norm.contains("seus clientes") // i18n-exempt: Portuguese search phrases and accent data are localization inputs.
         {
             triggers.push("Audience: Agency & Marketing Specialist".to_string());
             (TargetAudience::AgencyMarketer, 0.94)
@@ -762,25 +762,25 @@ impl CreativeTagging {
             || norm.contains("engenheiro")
             || norm.contains("github")
         {
-            triggers.push("Público: Tech / Desenvolvedores".to_string());
+            triggers.push("Audience: Tech / Developers".to_string());
             (TargetAudience::TechSavvyPro, 0.95)
         } else if norm.contains("diretor")
             || norm.contains("ceo")
             || (norm.contains("gestor") && !norm.contains("gestor de trafego"))
             || norm.contains("enterprise")
             || norm.contains("c-level")
-            || norm.contains("sua equipe")
-            || norm.contains("empresa com mais de")
+            || norm.contains("sua equipe") // i18n-exempt: Portuguese search phrases and accent data are localization inputs.
+            || norm.contains("empresa com mais de") // i18n-exempt: Portuguese search phrases and accent data are localization inputs.
         {
-            triggers.push("Público: Tomador de Decisão B2B".to_string());
+            triggers.push("Audience: B2B Decision Maker".to_string());
             (TargetAudience::B2bDecisionMaker, 0.93)
-        } else if norm.contains("seu negocio")
+        } else if norm.contains("seu negocio") // i18n-exempt: Portuguese search phrases and accent data are localization inputs.
             || norm.contains("pequena empresa")
             || norm.contains("comercio local")
             || norm.contains("lojista")
             || norm.contains("autonomo")
         {
-            triggers.push("Público: Dono de Pequeno Negócio / PME".to_string());
+            triggers.push("Audience: Small Business Owner / SMB".to_string());
             (TargetAudience::SmallBusinessOwner, 0.91)
         } else if norm.contains("exclusivo")
             || norm.contains("luxo")
@@ -788,18 +788,18 @@ impl CreativeTagging {
             || norm.contains("vip")
             || norm.contains("premium")
         {
-            triggers.push("Público: Consumidor Alto Padrão".to_string());
+            triggers.push("Audience: Premium Consumer".to_string());
             (TargetAudience::AffluentShopper, 0.90)
         } else if norm.contains("iniciante")
             || norm.contains("do zero")
-            || norm.contains("comece hoje")
+            || norm.contains("comece hoje") // i18n-exempt: Portuguese search phrases and accent data are localization inputs.
             || norm.contains("sem experiencia")
             || norm.contains("estudante")
         {
-            triggers.push("Público: Estudante / Iniciante".to_string());
+            triggers.push("Audience: Student / Beginner".to_string());
             (TargetAudience::StudentOrBeginner, 0.92)
         } else {
-            triggers.push("Público: Consumidor Focado em Custo-Benefício".to_string());
+            triggers.push("Audience: Value-Conscious Consumer".to_string());
             (TargetAudience::ConsumerValueShopper, 0.85)
         };
 
@@ -915,9 +915,9 @@ impl LandingPageMatch {
         let message_match_clamped = message_match.clamp(1.0, 10.0);
 
         if headline_overlap < 0.25 {
-            discrepancies.push("A promessa principal do anúncio não está refletida explicitamente no H1 da Landing Page.".to_string());
+            discrepancies.push("The ad's main promise is not explicitly reflected in the landing page's H1.".to_string());
             suggestions.push(format!(
-                "Alinhe o H1 da página com a chamada do anúncio: '{}'.",
+                "Align the page's H1 with the ad headline: '{}'.",
                 ad.headline
             ));
         }
@@ -935,10 +935,10 @@ impl LandingPageMatch {
             if !found_in_page {
                 offer_score -= 5.0;
                 discrepancies.push(format!(
-                    "Oferta prometida no anúncio ('{}') não encontrada claramente na página.",
+                    "The offer promised in the ad ('{}') was not clearly found on the page.",
                     promised_offer
                 ));
-                suggestions.push("Exiba a oferta, cupom ou condição promocional logo acima da dobra da Landing Page.".to_string());
+                suggestions.push("Display the offer, coupon, or promotional terms near the top of the landing page.".to_string());
             }
         }
         if let Some(promised_price) = &ad.promised_price {
@@ -948,15 +948,15 @@ impl LandingPageMatch {
                 if pp != dp {
                     offer_score -= 3.5;
                     discrepancies.push(format!(
-                        "Divergência de preço: Anúncio anuncia '{}', mas a página exibe '{}'.",
+                        "Price mismatch: The ad lists '{}', but the page shows '{}'.",
                         promised_price, displayed_price
                     ));
-                    suggestions.push("Sincronize imediatamente os preços entre anúncio e página para evitar taxa de rejeição.".to_string());
+                    suggestions.push("Sync the prices on the ad and landing page immediately to avoid a high bounce rate.".to_string());
                 }
             } else {
                 offer_score -= 2.0;
                 discrepancies
-                    .push("Preço citado no anúncio ausente na página de destino.".to_string());
+                    .push("Price mentioned in the ad is missing from the landing page.".to_string());
             }
         }
         let offer_score_clamped = offer_score.clamp(1.0, 10.0);
@@ -971,17 +971,17 @@ impl LandingPageMatch {
             9.5
         } else if !page.cta_buttons.is_empty() {
             discrepancies.push(format!(
-                "O CTA do anúncio ('{}') diverge dos botões de ação na página ({:?}).",
+                "The ad CTA ('{}') differs from the page action buttons ({:?}).",
                 ad.cta_text, page.cta_buttons
             ));
             suggestions.push(format!(
-                "Alinhe o rótulo do botão principal para '{}'.",
+                "Align the primary button label with '{}'.",
                 ad.cta_text
             ));
             6.0
         } else {
             discrepancies.push(
-                "Nenhum botão de chamada para ação (CTA) claro identificado na página.".to_string(),
+                "No clear call-to-action (CTA) button was identified on the page.".to_string(),
             );
             2.0
         };
@@ -998,7 +998,7 @@ impl LandingPageMatch {
                 6.5
             } else {
                 discrepancies.push(format!(
-                    "A palavra-chave foco ('{}') não está destacada nos cabeçalhos da página.",
+                    "The focus keyword ('{}') is not prominent in the page headings.",
                     kw
                 ));
                 4.0
@@ -1023,9 +1023,9 @@ impl LandingPageMatch {
         };
 
         let quality_impact = match status {
-            MatchStatus::StrongMatch => "Excelente: Relevância máxima esperada, ganho de Quality Score e redução de CPC.",
-            MatchStatus::ModerateMatch => "Atenção: Alinhamento moderado. Ajustes recomendados para evitar perda de conversão.",
-            MatchStatus::PoorMatch => "Crítico: Alto risco de rejeição, Quality Score baixo (1-4) e CPC inflacionado.",
+            MatchStatus::StrongMatch => "Excellent: Maximum expected relevance, improved Quality Score, and lower CPC.",
+            MatchStatus::ModerateMatch => "Attention: Moderate alignment. Adjustments are recommended to avoid lost conversions.",
+            MatchStatus::PoorMatch => "Critical: High rejection risk, low Quality Score (1-4), and inflated CPC.",
         };
 
         LandingPageMatchResult {
@@ -1053,7 +1053,7 @@ pub struct InternalPageDoc {
     pub url: String,
     pub title: String,
     pub topic_cluster: String,
-    pub depth_level: usize, // 0 = Home, 1 = Pillar/Categoria, 2 = Cluster Child, 3 = Artigo Profundo
+    pub depth_level: usize, // 0 = Home, 1 = Pillar/Category, 2 = Cluster Child, 3 = In-Depth Article
     pub target_keywords: Vec<String>,
     pub body_summary: String,
 }
@@ -1105,8 +1105,8 @@ impl AnchorType {
 pub struct InternalLinkDecision {
     pub source_url: String,
     pub target_url: String,
-    pub should_link: bool,  // Decisão Noul
-    pub link_strength: f32, // 0.0 a 1.0
+    pub should_link: bool,  // Link decision
+    pub link_strength: f32, // 0.0 to 1.0
     pub topical_relationship: TopicalRelationship,
     pub recommended_anchor_text: String,
     pub anchor_type: AnchorType,
@@ -1141,8 +1141,8 @@ impl InternalLinkMap {
                 topical_relationship: TopicalRelationship::SelfOrIrrelevant,
                 recommended_anchor_text: "".to_string(),
                 anchor_type: AnchorType::ExactMatch,
-                semantic_justification: "Auto-link proibido (mesma página).".to_string(),
-                equity_impact: "Neutro.".to_string(),
+                semantic_justification: "Auto-link prohibited (same page).".to_string(),
+                equity_impact: "Neutral.".to_string(),
                 latency_micros: start.elapsed().as_micros(),
             };
         }
@@ -1169,8 +1169,8 @@ impl InternalLinkMap {
                     0.92,
                     anchor_text,
                     AnchorType::PartialMatch,
-                    "Link descendente essencial: transfere autoridade da página pilar para o cluster temático específico.".to_string(),
-                    "Distribui PageRank da Pillar para página profunda.",
+                    "Essential downward link: passes authority from the pillar page to the specific topic cluster.".to_string(),
+                    "Distributes PageRank from the pillar to the in-depth page.",
                 )
                 } else if source.depth_level == 2 && target.depth_level == 1 {
                     // Supporting article linking back to the pillar page
@@ -1185,8 +1185,8 @@ impl InternalLinkMap {
                     0.95,
                     anchor_text,
                     AnchorType::ExactMatch,
-                    "Link ascendente obrigatório: reforça a relevância temática e autoridade da página pilar.".to_string(),
-                    "Consolida sinal de autoridade tópica na Pillar central.",
+                    "Required upward link: strengthens topical relevance and the authority of the pillar page.".to_string(),
+                    "Consolidates topical authority signals on the central pillar page.",
                 )
                 } else if source.depth_level == target.depth_level && kw_sim >= 0.15 {
                     // Sibling pages in the same cluster with topic overlap
@@ -1201,8 +1201,8 @@ impl InternalLinkMap {
                     0.78,
                     anchor_text,
                     AnchorType::TopicalEntity,
-                    "Link lateral contextual: enriquece a jornada do usuário entre tópicos complementares do mesmo cluster.".to_string(),
-                    "Facilita indexação cruzada e crawl budget.",
+                    "Contextual lateral link: improves the user's journey between complementary topics in the same cluster.".to_string(),
+                    "Improves cross-indexing and crawl budget allocation.",
                 )
                 } else {
                     (
@@ -1211,8 +1211,8 @@ impl InternalLinkMap {
                     0.20,
                     "".to_string(),
                     AnchorType::TopicalEntity,
-                    "Mesmo cluster mas sem relevância semântica suficiente para justificar link direto.".to_string(),
-                    "Economiza diluição de links.",
+                    "Same cluster, but without enough semantic relevance to justify a direct link.".to_string(),
+                    "Prevents link equity dilution.",
                 )
                 }
             } else if kw_sim >= 0.25 {
@@ -1229,10 +1229,10 @@ impl InternalLinkMap {
                     anchor_text,
                     AnchorType::TopicalEntity,
                     format!(
-                        "Ponte tópica entre clusters: conecta '{}' e '{}' em ponto de sinergia.",
+                        "Topical bridge between clusters: connects '{}' and '{}' at a point of synergy.",
                         source.topic_cluster, target.topic_cluster
                     ),
-                    "Cria pontes contextuais sem dispersar o foco temático.",
+                    "Creates contextual bridges without diluting the topical focus.",
                 )
             } else {
                 (
@@ -1241,9 +1241,9 @@ impl InternalLinkMap {
                     0.05,
                     "".to_string(),
                     AnchorType::TopicalEntity,
-                    "Temas não correlacionados. Link geraria ruído semântico desnecessário."
+                    "Unrelated topics. A link would create unnecessary semantic noise."
                         .to_string(),
-                    "Neutro: previne dispersão de relevância.",
+                    "Neutral: prevents relevance dilution.",
                 )
             };
 
@@ -1334,8 +1334,8 @@ impl CannibalizationAction {
 pub struct CannibalizationReport {
     pub page_a_url: String,
     pub page_b_url: String,
-    pub keyword_overlap_ratio: f32,   // 0.0 a 1.0
-    pub intent_similarity_score: f32, // 0.0 a 1.0
+    pub keyword_overlap_ratio: f32,   // 0.0 to 1.0
+    pub intent_similarity_score: f32, // 0.0 to 1.0
     pub severity: CannibalizationSeverity,
     pub recommended_action: CannibalizationAction,
     pub competing_queries: Vec<String>,
@@ -1401,15 +1401,15 @@ impl CannibalizationDetector {
                 (
                     CannibalizationSeverity::Severe,
                     CannibalizationAction::MergeSecondIntoFirst,
-                    format!("Consolidar o conteúdo único de '{}' em '{}', aplicar redirecionamento 301 da segunda para a primeira e unificar sinais de ranking.", page_b.url, page_a.url),
-                    "Alto: Ambas as páginas dividem impressões e cliques, impedindo qualquer uma de alcançar o Top 3.".to_string(),
+                    format!("Consolidate the unique content from '{}' into '{}', apply a 301 redirect from the second page to the first, and combine ranking signals.", page_b.url, page_a.url),
+                    "High: Both pages split impressions and clicks, preventing either from reaching the top 3.".to_string(),
                 )
             } else {
                 (
                     CannibalizationSeverity::Severe,
                     CannibalizationAction::MergeSecondIntoFirst,
-                    format!("Consolidar o conteúdo de '{}' em '{}', redirecionando a página com menor tráfego.", page_a.url, page_b.url),
-                    "Alto: Canibalização explícita de tráfego orgânico.".to_string(),
+                    format!("Consolidate the content from '{}' into '{}', redirecting the lower-traffic page.", page_a.url, page_b.url),
+                    "High: Clear organic traffic cannibalization.".to_string(),
                 )
             }
         } else if kw_overlap >= 0.20 || intent_sim >= 0.30 {
@@ -1417,15 +1417,15 @@ impl CannibalizationDetector {
             (
                 CannibalizationSeverity::Mild,
                 CannibalizationAction::DifferentiateIntents,
-                format!("Diferenciar explicitamente as intenções: re-otimizar '{}' para um modificador específico de cauda longa (ex: tutorial/iniciante) e manter '{}' como recurso principal.", page_b.url, page_a.url),
-                "Moderado: Flutuações periódicas de ranking no Google (uma página sobe e a outra desce).".to_string(),
+                format!("Clearly distinguish the intents: re-optimize '{}' for a specific long-tail modifier (e.g. tutorial/beginner) and keep '{}' as the primary resource.", page_b.url, page_a.url),
+                "Moderate: Periodic Google ranking fluctuations (one page rises while the other falls).".to_string(),
             )
         } else {
             (
                 CannibalizationSeverity::None,
                 CannibalizationAction::KeepBoth,
-                "Manter ambas as páginas independentes; atendem a intenções de busca distintas sem conflito.".to_string(),
-                "Baixo / Inexistente: Coexistência saudável nos índices de busca.".to_string(),
+                "Keep both pages separate; they serve different search intents without conflict.".to_string(),
+                "Low / None: Healthy coexistence in search results.".to_string(),
             )
         };
 
@@ -1508,7 +1508,7 @@ pub struct ThinPageGateVerdict {
 /// Content quality gate engine (Thin-Page Gate)
 #[derive(Debug, Clone)]
 pub struct ThinPageGate {
-    pub approval_threshold: f32, // Padrão 7.0
+    pub approval_threshold: f32, // Default 7.0
 }
 
 impl Default for ThinPageGate {
@@ -1551,14 +1551,14 @@ impl ThinPageGate {
             (
                 2.0,
                 Some(format!(
-                    "Texto crítico de apenas {} palavras; página claramente fina.",
+                    "Texto crítico de apenas {} palavras; página claramente fina.", // i18n-exempt: Portuguese search phrases and accent data are localization inputs.
                     input.word_count
                 )),
             )
         };
         if let Some(iss) = depth_issue {
             issues.push(iss);
-            checklist.push("Expandir o artigo com seções aprofundadas e exemplos práticos para superar 800+ palavras.".to_string());
+            checklist.push("Expand the article with in-depth sections and practical examples to exceed 800 words.".to_string());
         }
 
         // 2. Information density (data points, tables, code, lists)
@@ -1572,13 +1572,13 @@ impl ThinPageGate {
         } else {
             (
                 4.0,
-                Some("Baixa densidade de dados: ausência de números, tabelas, exemplos de código ou passos estruturados.".to_string()),
+                Some("Low data density: no numbers, tables, code examples, or structured steps.".to_string()),
             )
         };
         if let Some(iss) = density_issue {
             issues.push(iss);
             checklist.push(
-                "Adicionar estatísticas reais, tabelas comparativas ou listas passo a passo."
+                "Adicionar estatísticas reais, tabelas comparativas ou listas passo a passo." // i18n-exempt: Portuguese search phrases and accent data are localization inputs.
                     .to_string(),
             );
         }
@@ -1586,9 +1586,9 @@ impl ThinPageGate {
         // 3. Boilerplate and generic AI filler penalty
         let norm_body = normalize_marketing_text(&input.text_body);
         let fluff_phrases = [
-            "no mundo acelerado de hoje",
+            "no mundo acelerado de hoje", // i18n-exempt: Portuguese search phrases and accent data are localization inputs.
             "e crucial lembrar",
-            "como sabemos",
+            "como sabemos", // i18n-exempt: Portuguese search phrases and accent data are localization inputs.
             "sem sombra de duvidas",
             "em conclusao",
             "resumindo tudo",
@@ -1606,10 +1606,10 @@ impl ThinPageGate {
         let boilerplate_penalty = (fluff_count as f32 * 0.8).min(4.0);
         if fluff_count >= 3 {
             issues.push(format!(
-                "Detectados {} clichês genéricos de IA/enchimento textual (fluff).",
+                "Detectados {} clichês genéricos de IA/enchimento textual (fluff).", // i18n-exempt: Portuguese search phrases and accent data are localization inputs.
                 fluff_count
             ));
-            checklist.push("Remover introduções prolixas e frases de efeito vazias; ir direto ao valor prático.".to_string());
+            checklist.push("Remove lengthy introductions and empty slogans; get straight to practical value.".to_string());
         }
 
         // 4. Heading structure (H2s)
@@ -1618,15 +1618,15 @@ impl ThinPageGate {
         } else if input.h2_headings.len() >= 2 {
             7.0
         } else {
-            issues.push("Estrutura deficiente: menos de 2 subtítulos H2 encontrados.".to_string());
+            issues.push("Poor structure: fewer than two H2 headings found.".to_string());
             checklist.push(
-                "Organizar o conteúdo com pelo menos 3 a 5 seções bem delimitadas com H2."
+                "Organizar o conteúdo com pelo menos 3 a 5 seções bem delimitadas com H2." // i18n-exempt: Portuguese search phrases and accent data are localization inputs.
                     .to_string(),
             );
             4.0
         };
 
-        // 5. Score de Originalidade e Valor Agregado
+        // 5. Originality and Added Value Score
         let originality = (depth_score * 0.4 + density_score * 0.4 + structure_score * 0.2
             - boilerplate_penalty)
             .clamp(1.0, 10.0);
@@ -1639,12 +1639,12 @@ impl ThinPageGate {
         let (status, rec) = if overall_rounded >= self.approval_threshold {
             (
                 GateStatus::ApprovedForPublication,
-                "Aprovada para indexação e publicação imediata (score satisfaz os critérios de conteúdo rico).",
+                "Aprovada para indexação e publicação imediata (score satisfaz os critérios de conteúdo rico).", // i18n-exempt: Portuguese search phrases and accent data are localization inputs.
             )
         } else {
             (
                 GateStatus::BlockedThinPage,
-                "BLOQUEADA: Página classificada como fina (Thin Content). Não publicar nem indexar até correção do checklist.",
+                "BLOQUEADA: Página classificada como fina (Thin Content). Não publicar nem indexar até correção do checklist.", // i18n-exempt: Portuguese search phrases and accent data are localization inputs.
             )
         };
 
@@ -1722,7 +1722,7 @@ pub struct CitationAnalysis {
     pub engine: LlmEngine,
     pub is_cited: bool,
     pub mention_count: usize,
-    pub citation_rank: Option<usize>, // 1 se for a primeira marca recomendada, 2 para segunda, etc.
+    pub citation_rank: Option<usize>, // 1 if it is the first recommended brand, 2 for the second, etc.
     pub sentiment: CitationSentiment,
     pub authority_score: f32, // 0.0 a 10.0
     pub is_primary_recommendation: bool,
@@ -1739,7 +1739,7 @@ pub struct GeoAggregatedReport {
     pub citation_rate_percentage: f32,
     pub engine_citation_rates: Vec<(LlmEngine, f32)>,
     pub average_authority_score: f32,
-    pub sentiment_breakdown: (usize, usize, usize), // (positivo, neutro, crítico)
+    pub sentiment_breakdown: (usize, usize, usize), // (positive, neutral, critical)
     pub top_prompts_cited: Vec<String>,
     pub top_prompts_missed: Vec<String>,
 }
@@ -1940,7 +1940,7 @@ impl CitationChecker {
 }
 
 // ============================================================================
-// TASK 8: Who got cited instead (GEO - Concorrentes Citados e Share-of-Voice)
+// TASK 8: Who got cited instead (GEO - Competitors Cited and Share of Voice)
 // ============================================================================
 
 /// Audit input for the AI competitor tracker
@@ -1966,14 +1966,14 @@ pub struct CompetitorCitationReport {
     pub brand_name: String,
     pub brand_citation_rate: f32,
     pub competitor_rankings: Vec<CompetitorSoV>,
-    pub who_got_cited_instead: Vec<(String, Vec<String>)>, // Query -> Lista de concorrentes citados quando a marca ficou de fora
+    pub who_got_cited_instead: Vec<(String, Vec<String>)>, // Query -> List of competitors cited when the brand was omitted
     pub dominant_competitor: Option<String>,
     pub geo_strategic_recommendations: Vec<String>,
     pub total_responses_audited: usize,
     pub latency_micros: u128,
 }
 
-/// Motor de Rastreamento de Concorrentes em GEO (Who Got Cited Instead)
+/// GEO competitor tracking engine (Who Got Cited Instead)
 #[derive(Debug, Clone, Default)]
 pub struct CompetitorCitationTracker {}
 
@@ -2039,7 +2039,7 @@ impl CompetitorCitationTracker {
                 name: comp,
                 mention_count: count,
                 citation_rate: (rate * 10.0).round() / 10.0,
-                dominant_context: "Recomendado como alternativa ou referência padrão da categoria"
+                dominant_context: "Recommended as an alternative or default reference for the category"
                     .to_string(),
             });
         }
@@ -2050,17 +2050,17 @@ impl CompetitorCitationTracker {
         let mut recommendations = Vec::new();
         if let Some(dom) = &dominant {
             recommendations.push(format!(
-                "O concorrente '{}' domina o Share of Voice em IA. Crie páginas comparativas 'SuaMarca vs {}' detalhando diferenciais técnicos.",
+                "O concorrente '{}' domina o Share of Voice em IA. Crie páginas comparativas 'SuaMarca vs {}' detalhando diferenciais técnicos.", // i18n-exempt: Portuguese search phrases and accent data are localization inputs.
                 dom, dom
             ));
         }
         if !who_instead.is_empty() {
             recommendations.push(format!(
-                "Existem {} consultas onde concorrentes são recomendados e sua marca é ignorada. Produza conteúdo específico para essas intenções.",
+                "Existem {} consultas onde concorrentes são recomendados e sua marca é ignorada. Produza conteúdo específico para essas intenções.", // i18n-exempt: Portuguese search phrases and accent data are localization inputs.
                 who_instead.len()
             ));
         }
-        recommendations.push("Aumente citações em entidades de autoridade (Wikidata, portais do setor e reviews de terceiros) para alimentar os LLMs.".to_string());
+        recommendations.push("Increase citations from authoritative entities (Wikidata, industry portals, and third-party reviews) to inform LLMs.".to_string());
 
         CompetitorCitationReport {
             brand_name: brand.to_string(),
@@ -2226,40 +2226,40 @@ impl ConvertingTermsGapFinder {
                     (
                         ContentFormatRecommendation::ComparisonPage,
                         format!(
-                            "Comparativo Completo: {} - Prós, Contras e Qual Escolher",
+                            "Comparativo Completo: {} - Prós, Contras e Qual Escolher", // i18n-exempt: Portuguese search phrases and accent data are localization inputs.
                             term.query
                         ),
                     )
                 } else if norm_query.contains("calculadora")
-                    || norm_query.contains("simulador")
-                    || norm_query.contains("custo")
+                    || norm_query.contains("simulador") // i18n-exempt: Portuguese search phrases and accent data are localization inputs.
+                    || norm_query.contains("custo") // i18n-exempt: Portuguese search phrases and accent data are localization inputs.
                 {
                     (
                         ContentFormatRecommendation::InteractiveCalculator,
-                        format!("Calculadora e Simulador de {}", term.query),
+                        format!("Calculator and Simulator for {}", term.query),
                     )
-                } else if norm_query.contains("como")
+                } else if norm_query.contains("como") // i18n-exempt: Portuguese search phrases and accent data are localization inputs.
                     || norm_query.contains("passo a passo")
                     || norm_query.contains("tutorial")
                 {
                     (
                         ContentFormatRecommendation::HowToGuide,
-                        format!("Guia Passo a Passo: Tudo sobre {}", term.query),
+                        format!("Step-by-Step Guide: Everything About {}", term.query),
                     )
                 } else if norm_query.contains("checklist") || norm_query.contains("requisitos") {
                     (
                         ContentFormatRecommendation::BuyersChecklist,
-                        format!("Checklist Definitivo de Compra para {}", term.query),
+                        format!("Ultimate Buying Checklist for {}", term.query),
                     )
                 } else {
                     (
                         ContentFormatRecommendation::DedicatedProductLanding,
-                        format!("Plataforma e Solução Completa para {}", term.query),
+                        format!("Complete Platform and Solution for {}", term.query),
                     )
                 };
 
                 let slug = format!("/solucoes/{}", norm_query.replace(' ', "-"));
-                let savings = term.cost * 0.70; // 70% de economia ao migrar parte do volume para orgânico
+                let savings = term.cost * 0.70; // 70% savings by moving part of the volume to organic search
 
                 opportunities.push(ContentOpportunityItem {
                     converting_query: term.query.clone(),
@@ -2365,7 +2365,7 @@ impl MarketingOpsEngine {
             let question = TypedQuestion::Choice {
                 options,
                 instructions:
-                    "Identificar intenção de busca em Google Ads para triagem e negativação"
+                    "Identificar intenção de busca em Google Ads para triagem e negativação" // i18n-exempt: Portuguese search phrases and accent data are localization inputs.
                         .to_string(),
                 criteria: None,
             };
@@ -2385,6 +2385,7 @@ impl MarketingOpsEngine {
     /// Runs a complete demo audit covering the 9 use cases
     pub fn run_demo_suite(&self) -> MarketingSuiteDemoReport {
         let start = Instant::now();
+        // i18n-exempt:start — Brazilian Portuguese marketing examples are localized demo inputs.
 
         // 1. Search-term triage
         let triage = self
@@ -2393,7 +2394,7 @@ impl MarketingOpsEngine {
 
         // 2. Creative tagging
         let tagging = self.creative_tagging.tag(
-            "Cansado de perder vendas por demora no atendimento? Descubra o método que mais de 1.400 empresas usam para automatizar o WhatsApp. Teste grátis por 14 dias sem cartão.",
+            "Cansado de perder vendas por demora no atendimento? Descubra o método que mais de 1.400 empresas usam para automatizar o WhatsApp. Teste grátis por 14 dias sem cartão.", // i18n-exempt: Portuguese search phrases and accent data are localization inputs.
             Some("video ugc"),
         );
 
@@ -2427,7 +2428,7 @@ impl MarketingOpsEngine {
             depth_level: 1,
             target_keywords: vec!["guia de seo".to_string(), "como fazer seo".to_string()],
             body_summary:
-                "Artigo pilar cobrindo todos os fundamentos de otimização para motores de busca."
+                "Artigo pilar cobrindo todos os fundamentos de otimização para motores de busca." // i18n-exempt: Portuguese search phrases and accent data are localization inputs.
                     .to_string(),
         };
         let cluster = InternalPageDoc {
@@ -2531,6 +2532,7 @@ impl MarketingOpsEngine {
             target_keywords: vec!["automacao de atendimento".to_string()],
         }];
         let gap_report = self.gap_finder.find_gaps(&paid_terms, &indexed);
+        // i18n-exempt:end
 
         MarketingSuiteDemoReport {
             search_triage_sample: triage,

@@ -64,29 +64,29 @@ fn main() -> Result<()> {
         Case {
             id: "port_offline",
             kind: "factual",
-            options: ["A porta 83 está online", "A porta 83 está offline"],
-            records: &["A porta 83 está offline"],
+            options: ["A porta 83 está online", "A porta 83 está offline"], // i18n-exempt: Portuguese factual-evaluation input fixture
+            records: &["A porta 83 está offline"], // i18n-exempt: Portuguese factual-evaluation input fixture
             gold: Some("b"),
         },
         Case {
             id: "port_negation",
             kind: "factual",
-            options: ["A porta 83 está online", "A porta 83 está offline"],
-            records: &["A porta 83 não está offline"],
+            options: ["A porta 83 está online", "A porta 83 está offline"], // i18n-exempt: Portuguese factual-evaluation input fixture
+            records: &["A porta 83 não está offline"], // i18n-exempt: Portuguese factual-evaluation input fixture
             gold: Some("a"),
         },
         Case {
             id: "port_uncertain",
             kind: "factual",
-            options: ["A porta 83 está online", "A porta 83 está offline"],
+            options: ["A porta 83 está online", "A porta 83 está offline"], // i18n-exempt: Portuguese factual-evaluation input fixture
             records: &["Talvez a porta 83 esteja offline"],
             gold: None,
         },
         Case {
             id: "port_conflict",
             kind: "factual",
-            options: ["A porta 83 está online", "A porta 83 está offline"],
-            records: &["A porta 83 está online", "A porta 83 está offline"],
+            options: ["A porta 83 está online", "A porta 83 está offline"], // i18n-exempt: Portuguese factual-evaluation input fixture
+            records: &["A porta 83 está online", "A porta 83 está offline"], // i18n-exempt: Portuguese factual-evaluation input fixture
             gold: None,
         },
         Case {
@@ -142,30 +142,30 @@ fn main() -> Result<()> {
             id: "intent_refund",
             kind: "intent",
             options: [
-                "Solicitar reembolso de cobrança duplicada",
-                "Atualizar endereço de entrega",
+                "Solicitar reembolso de cobrança duplicada", // i18n-exempt: Portuguese factual-evaluation input fixture
+                "Atualizar endereço de entrega", // i18n-exempt: Portuguese factual-evaluation input fixture
             ],
-            records: &["Fui cobrado duas vezes, quero meu dinheiro de volta"],
+            records: &["Fui cobrado duas vezes, quero meu dinheiro de volta"], // i18n-exempt: Portuguese factual-evaluation input fixture
             gold: Some("a"),
         },
         Case {
             id: "intent_delivery",
             kind: "intent",
             options: [
-                "Solicitar reembolso de cobrança duplicada",
-                "Atualizar endereço de entrega",
+                "Solicitar reembolso de cobrança duplicada", // i18n-exempt: Portuguese factual-evaluation input fixture
+                "Atualizar endereço de entrega", // i18n-exempt: Portuguese factual-evaluation input fixture
             ],
-            records: &["Preciso mudar o endereço de entrega"],
+            records: &["Preciso mudar o endereço de entrega"], // i18n-exempt: Portuguese factual-evaluation input fixture
             gold: Some("b"),
         },
         Case {
             id: "intent_unrelated",
             kind: "intent",
             options: [
-                "Solicitar reembolso de cobrança duplicada",
-                "Atualizar endereço de entrega",
+                "Solicitar reembolso de cobrança duplicada", // i18n-exempt: Portuguese factual-evaluation input fixture
+                "Atualizar endereço de entrega", // i18n-exempt: Portuguese factual-evaluation input fixture
             ],
-            records: &["Qual é o horário de atendimento?"],
+            records: &["Qual é o horário de atendimento?"], // i18n-exempt: Portuguese factual-evaluation input fixture
             gold: None,
         },
     ];

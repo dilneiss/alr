@@ -4,7 +4,7 @@
 //! - Standardized communication between heterogeneous agents with an idempotency key.
 //! - Sequential and parallel agent execution pipelines.
 //! - Human-in-the-Loop approval cards for high-risk operations.
-//! - Visualizador de Diff (DiffPreview) entre estado original e proposto.
+//! - Diff viewer (DiffPreview) showing the original and proposed states.
 
 use anyhow::Result;
 use chrono::{DateTime, Utc};
@@ -40,7 +40,7 @@ impl AgentCard {
     }
 }
 
-/// Mensagem Estruturada do Protocolo A2A entre Agentes
+/// Structured A2A message between agents
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct A2AMessage {
     pub message_id: String,
@@ -86,10 +86,10 @@ pub enum HitlStatus {
 impl HitlStatus {
     pub fn as_str(&self) -> &'static str {
         match self {
-            Self::Pending => "Aguardando Aprovação",
-            Self::Approved => "Aprovado pelo Operador",
-            Self::Rejected => "Rejeitado",
-            Self::Modified => "Aprovado com Modificações",
+            Self::Pending => "Awaiting Approval",
+            Self::Approved => "Approved by Operator",
+            Self::Rejected => "Rejected",
+            Self::Modified => "Approved with Changes",
         }
     }
 }
@@ -143,7 +143,7 @@ impl HitlApprovalCard {
     }
 }
 
-/// Visualizador e Comparador de Diff Linha por Linha
+/// Line-by-line diff viewer and comparison
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct DiffLine {
     pub line_number: usize,
@@ -256,11 +256,11 @@ impl A2APipelineRunner {
 
         let mut a1 = AgentCard::new(
             "agent_triage",
-            "Agente de Triagem e Classificação",
-            "Triagem Inicial",
+            "Triage and Classification Agent",
+            "Initial Triage",
         );
         a1.description =
-            "Recebe mensagens, classifica intenção e analisa sentimento em CPU".to_string();
+            "Receives messages, classifies intent, and analyzes sentiment on CPU".to_string();
         a1.capabilities = vec![
             "sentiment_analysis".to_string(),
             "intent_classification".to_string(),
@@ -268,11 +268,11 @@ impl A2APipelineRunner {
 
         let mut a2 = AgentCard::new(
             "agent_finance",
-            "Agente Financeiro & Billing",
-            "Resolução de Faturamento",
+            "Finance & Billing Agent",
+            "Billing Resolution",
         );
         a2.description =
-            "Executa estornos, valida pagamentos PIX e audita saques com idempotência".to_string();
+            "Processes refunds, validates PIX payments, and audits withdrawals with idempotency".to_string();
         a2.capabilities = vec![
             "refund_processing".to_string(),
             "pix_reconciliation".to_string(),
@@ -280,11 +280,11 @@ impl A2APipelineRunner {
 
         let mut a3 = AgentCard::new(
             "agent_guardrail",
-            "Agente de Governança & Risco",
+            "Governance & Risk Agent",
             "Safety Gate",
         );
         a3.description =
-            "Avalia queries SQL e regras antes de autorizar mutações no banco de dados".to_string();
+            "Evaluates SQL queries and rules before authorizing database mutations".to_string();
         a3.capabilities = vec!["sql_safety_check".to_string(), "rate_limiting".to_string()];
 
         agents.insert(a1.id.clone(), a1);
@@ -303,10 +303,10 @@ impl A2APipelineRunner {
         let t0 = Instant::now();
         let task_id = format!("task_{}", Uuid::new_v4());
 
-        // Passo 1: Agente de Triagem analisa o caso
-        let is_finance = customer_message.to_lowercase().contains("saque")
-            || customer_message.to_lowercase().contains("reembolso")
-            || customer_message.to_lowercase().contains("pix");
+        // Step 1: The triage agent analyzes the case
+        let is_finance = customer_message.to_lowercase().contains("saque") // i18n-exempt: Portuguese keyword used by the input matcher
+            || customer_message.to_lowercase().contains("reembolso") // i18n-exempt: Portuguese keyword used by the input matcher
+            || customer_message.to_lowercase().contains("pix"); // i18n-exempt: Portuguese keyword used by the input matcher
 
         let msg_1 = A2AMessage::new(
             "customer_inbound",
@@ -322,7 +322,7 @@ impl A2APipelineRunner {
             &task_id,
             json!({
                 "assigned_department": if is_finance { "billing" } else { "support" },
-                "urgency": if customer_message.contains("urgência") || customer_message.contains("3 dias") { "High" } else { "Normal" }
+                "urgency": if customer_message.contains("urgência") || customer_message.contains("3 dias") { "High" } else { "Normal" } // i18n-exempt: Portuguese keyword used by the input matcher
             }),
         );
 

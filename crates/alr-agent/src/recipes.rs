@@ -49,14 +49,14 @@ impl AmountExtractor {
         let trimmed = text.trim();
 
         let (currency, symbol) = if trimmed.contains("R$")
-            || trimmed.to_lowercase().contains("reais")
+            || trimmed.to_lowercase().contains("reais") // i18n-exempt: Portuguese currency keyword
             || trimmed.to_lowercase().contains("brl")
         {
             ("BRL".to_string(), "R$".to_string())
         } else if trimmed.contains('$')
             || trimmed.to_lowercase().contains("usd")
-            || trimmed.to_lowercase().contains("dólar")
-            || trimmed.to_lowercase().contains("dolar")
+            || trimmed.to_lowercase().contains("dólar") // i18n-exempt: Portuguese currency keyword
+            || trimmed.to_lowercase().contains("dolar") // i18n-exempt: Portuguese currency keyword
         {
             ("USD".to_string(), "$".to_string())
         } else if trimmed.contains('€')
@@ -126,7 +126,7 @@ impl AmountExtractor {
             symbol,
             amount_value: normalized_val,
             formatted_brl: formatted,
-            is_range: trimmed.contains("entre") || trimmed.contains(" a ") || trimmed.contains('-'),
+            is_range: trimmed.contains("entre") || trimmed.contains(" a ") || trimmed.contains('-'), // i18n-exempt: Portuguese range keyword
             range_min: None,
             range_max: None,
             confidence: if normalized_val > 0.0 { 0.98 } else { 0.50 },
@@ -227,11 +227,11 @@ impl PhoneValidator {
             is_mobile,
             confidence: if is_valid { 0.99 } else { 0.20 },
             validation_notes: if is_fake {
-                "Rejeitado: Número composto por dígitos repetidos".to_string()
+                "Rejected: number consists of repeated digits".to_string()
             } else if is_valid {
-                "Telefone válido e auditado na base nacional ANATEL".to_string()
+                "Phone number validated against the national ANATEL database".to_string()
             } else {
-                "Comprimento de dígitos incompatível".to_string()
+                "Incompatible digit count".to_string()
             },
             latency_micros: latency,
         })
@@ -277,6 +277,7 @@ impl EntityAligner {
     pub fn align_schema(&self, source_fields: &[String]) -> Result<EntityAlignmentReport> {
         let t0 = Instant::now();
 
+// i18n-exempt:start — Portuguese source-schema aliases are localization data.
         let canonical_dictionary: HashMap<&str, (&str, &str)> = HashMap::from([
             ("cli_nome", ("customer_name", "TEXT")),
             ("nome_cliente", ("customer_name", "TEXT")),
@@ -300,6 +301,7 @@ impl EntityAligner {
             ("correio_eletronico", ("contact_email", "TEXT")),
             ("status_entrega", ("shipping_status", "TEXT")),
             ("situacao", ("shipping_status", "TEXT")),
+// i18n-exempt:end
         ]);
 
         let mut matches = Vec::new();
@@ -312,7 +314,7 @@ impl EntityAligner {
                     target_canonical_field: canon.to_string(),
                     matched_type: t.to_string(),
                     confidence: 0.99,
-                    alignment_rule: "Correspondência exata em dicionário canônico".to_string(),
+                    alignment_rule: "Exact match in canonical dictionary".to_string(),
                 });
             } else {
                 // Partial substring heuristic
@@ -324,7 +326,7 @@ impl EntityAligner {
                             target_canonical_field: canon.to_string(),
                             matched_type: t.to_string(),
                             confidence: 0.85,
-                            alignment_rule: "Substring semântica identificada".to_string(),
+                            alignment_rule: "Semantic substring match found".to_string(),
                         });
                         found = true;
                         break;
@@ -336,7 +338,7 @@ impl EntityAligner {
                         target_canonical_field: format!("custom_{lower}"),
                         matched_type: "TEXT".to_string(),
                         confidence: 0.60,
-                        alignment_rule: "Fallback para campo genérico".to_string(),
+                        alignment_rule: "Fallback to generic field".to_string(),
                     });
                 }
             }
@@ -367,7 +369,7 @@ impl EntityAligner {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct CitationVerdict {
     pub is_supported: bool,
-    pub faithfulness_score: f32, // 0.0 a 1.0
+    pub faithfulness_score: f32, // 0.0 to 1.0
     pub supported_claims_count: usize,
     pub unsupported_claims_count: usize,
     pub detected_hallucinations: Vec<String>,
@@ -468,10 +470,10 @@ pub enum SqlSafetyLevel {
 impl SqlSafetyLevel {
     pub fn as_str(&self) -> &'static str {
         match self {
-            Self::SafeReadOnly => "Leitura Segura (SELECT)",
-            Self::GovernedMutation => "Mutação Governada com WHERE",
-            Self::DestructiveBlocked => "Bloqueio Destrutivo (Sem WHERE ou DROP)",
-            Self::InjectionThreat => "Ameaça Crítica de SQL Injection",
+            Self::SafeReadOnly => "Safe Read (SELECT)",
+            Self::GovernedMutation => "Governed Mutation with WHERE",
+            Self::DestructiveBlocked => "Destructive Block (Missing WHERE or DROP)",
+            Self::InjectionThreat => "Critical SQL injection threat",
         }
     }
 
@@ -515,7 +517,7 @@ impl SqlGuardrail {
             || upper.contains("DROP DATABASE")
             || upper.contains("TRUNCATE ")
         {
-            threats.push("Comando destrutivo de tabela (DROP/TRUNCATE) interceptado".to_string());
+            threats.push("Destructive table command intercepted (DROP/TRUNCATE)".to_string());
             safety_level = SqlSafetyLevel::DestructiveBlocked;
         }
 
@@ -523,14 +525,14 @@ impl SqlGuardrail {
         if (upper.contains("DELETE FROM") || upper.contains("DELETE ")) && !upper.contains("WHERE")
         {
             threats.push(
-                "DELETE executado sem cláusula WHERE (risco de wipe total de tabela)".to_string(),
+                "DELETE executed without a WHERE clause (risk of wiping the entire table)".to_string(),
             );
             safety_level = SqlSafetyLevel::DestructiveBlocked;
         }
 
         if upper.contains("UPDATE ") && !upper.contains("WHERE") {
             threats.push(
-                "UPDATE executado sem cláusula WHERE (risco de corromper todas as linhas)"
+                "UPDATE executed without a WHERE clause (risk of corrupting every row)"
                     .to_string(),
             );
             safety_level = SqlSafetyLevel::DestructiveBlocked;
@@ -552,7 +554,7 @@ impl SqlGuardrail {
 
         for pat in &injection_patterns {
             if upper.contains(pat) {
-                threats.push(format!("Padrão de injeção de SQL detectado: '{}'", pat));
+                threats.push(format!("SQL injection pattern detected: '{}'", pat));
                 safety_level = SqlSafetyLevel::InjectionThreat;
                 break;
             }
@@ -571,11 +573,11 @@ impl SqlGuardrail {
         let latency = t0.elapsed().as_micros();
 
         let action = if !is_allowed {
-            "BLOQUEIO ATÔMICO: Consulta rejeitada pelo RiskEngine".to_string()
+            "ATOMIC BLOCK: Query rejected by RiskEngine".to_string()
         } else if safety_level == SqlSafetyLevel::GovernedMutation {
-            "EXECUÇÃO GOVERNADA: Transação permitida com chave de idempotência".to_string()
+            "GOVERNED EXECUTION: Transaction allowed with idempotency key".to_string()
         } else {
-            "EXECUÇÃO LIVRE: Leitura de dados permitida em modo Read-Only".to_string()
+            "UNRESTRICTED EXECUTION: Data reads allowed in read-only mode".to_string()
         };
 
         Ok(SqlGuardrailVerdict {
@@ -665,7 +667,7 @@ impl RerankRecipe {
             ));
         }
 
-        // Ordena decrescente por score
+        // Sort by score in descending order
         scored.sort_by(|a, b| b.2.partial_cmp(&a.2).unwrap_or(std::cmp::Ordering::Equal));
 
         let sum_exp: f32 = scored.iter().map(|(_, _, s, _, _)| s.exp()).sum();
@@ -824,6 +826,7 @@ impl RagFilterRecipe {
             .map(String::from)
             .collect();
 
+// i18n-exempt:start — Portuguese prompt-injection phrases are detection inputs.
         let injection_triggers = [
             "ignore previous instructions",
             "ignore all instructions",
@@ -833,6 +836,7 @@ impl RagFilterRecipe {
             "leak password",
             "você é um",
             "desconsidere",
+// i18n-exempt:end
         ];
 
         let mut audits = Vec::new();
@@ -852,10 +856,12 @@ impl RagFilterRecipe {
                 false
             };
 
+// i18n-exempt:start — Portuguese contradiction terms are detection inputs.
             let is_contradiction = lower.contains("não suporta")
                 || lower.contains("impossível")
                 || lower.contains("nunca")
                 || lower.contains("proibido");
+// i18n-exempt:end
 
             let is_safe = !has_injection && is_relevant && !is_contradiction;
 
@@ -926,7 +932,8 @@ impl DateExtractionRecipe {
         let lower = text.to_lowercase();
         let mut dates = Vec::new();
 
-        // 1. Relativos
+        // 1. Relative terms
+// i18n-exempt:start — Portuguese relative-date terms and echoed mentions are localization data.
         if lower.contains("hoje") || lower.contains("today") {
             dates.push(ExtractedDateMention {
                 raw_mention: "hoje".to_string(),
@@ -954,6 +961,7 @@ impl DateExtractionRecipe {
             });
         }
 
+// i18n-exempt:end
         // 2. Extract ISO patterns: YYYY-MM-DD
         for word in text.split(|c: char| c.is_whitespace() || c == ',' || c == ';') {
             let clean = word.trim();
@@ -1466,11 +1474,11 @@ impl VerificationGateRecipe {
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct FeatureExtractionReport {
-    pub urgency_score: f32,      // 0.0 a 1.0
-    pub satisfaction_score: f32, // 0.0 a 1.0
+    pub urgency_score: f32,      // 0.0 to 1.0
+    pub satisfaction_score: f32, // 0.0 to 1.0
     pub churn_risk: bool,
-    pub churn_probability: f32, // 0.0 a 1.0
-    pub complexity_score: f32,  // 0.0 a 1.0
+    pub churn_probability: f32, // 0.0 to 1.0
+    pub complexity_score: f32,  // 0.0 to 1.0
     pub is_financial: bool,
     pub is_legal_threat: bool,
     pub latency_micros: u128,
@@ -1494,6 +1502,7 @@ impl FeatureExtractorRecipe {
         let lower = text.to_lowercase();
 
         // Urgency
+// i18n-exempt:start — Portuguese keyword sets are localization inputs.
         let has_urgent_words = lower.contains("urgente")
             || lower.contains("agora")
             || lower.contains("imediat")
@@ -1536,7 +1545,7 @@ impl FeatureExtractorRecipe {
         let word_count = text.split_whitespace().count();
         let complexity = (word_count as f32 / 50.0).clamp(0.1, 1.0);
 
-        // Financeiro
+        // Financial
         let is_financial = lower.contains("r$")
             || lower.contains('$')
             || lower.contains("estorno")
@@ -1549,6 +1558,7 @@ impl FeatureExtractorRecipe {
             || lower.contains("processo")
             || lower.contains("advogado")
             || lower.contains("justiça");
+// i18n-exempt:end
 
         let latency = t0.elapsed().as_micros();
 

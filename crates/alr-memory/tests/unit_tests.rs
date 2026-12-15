@@ -1,3 +1,4 @@
+// i18n-exempt:start: Portuguese memory queries are localized-input test fixtures
 #[cfg(test)]
 mod tests {
     use alr_core::domain::{Memory, MemoryType};
@@ -115,3 +116,4 @@ mod tests {
         assert!(results[0].score > 0.50);
     }
 }
+// i18n-exempt:end

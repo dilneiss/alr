@@ -15,8 +15,8 @@ const BASE: &str = "5dd2ca84c7b233aa6578b025c9259869f7e79391ce3236106a07fc9e56e2
 const TEXTS: [&str; 4] = [
     "The garden gate remains closed after inspection",
     "A blue ceramic bowl sits on the wooden shelf",
-    "A porta da oficina permanece fechada depois da vistoria",
-    "O vaso verde esta sobre a bancada de madeira",
+    "A porta da oficina permanece fechada depois da vistoria", // i18n-exempt: Portuguese factual-evaluation input fixture
+    "O vaso verde esta sobre a bancada de madeira", // i18n-exempt: Portuguese factual-evaluation input fixture
 ];
 
 fn digest(e: &EncodedTextV95) -> String {

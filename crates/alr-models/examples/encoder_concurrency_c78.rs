@@ -38,27 +38,27 @@ const PAIRS: [(&str, &str); 12] = [
         "The notebook has a red cover",
     ),
     (
-        "A porta da oficina permanece fechada depois da vistoria",
-        "A porta da oficina esta aberta",
+        "A porta da oficina permanece fechada depois da vistoria", // i18n-exempt: Portuguese factual-evaluation input fixture
+        "A porta da oficina esta aberta", // i18n-exempt: Portuguese factual-evaluation input fixture
     ),
     (
-        "O vaso verde esta sobre a bancada de madeira",
+        "O vaso verde esta sobre a bancada de madeira", // i18n-exempt: Portuguese factual-evaluation input fixture
         "O vaso e verde",
     ),
     (
-        "Talvez o carteiro volte antes do almoco",
+        "Talvez o carteiro volte antes do almoco", // i18n-exempt: Portuguese factual-evaluation input fixture
         "O carteiro ja voltou",
     ),
     (
-        "A professora entregou os livros aos alunos pela manha",
+        "A professora entregou os livros aos alunos pela manha", // i18n-exempt: Portuguese factual-evaluation input fixture
         "Os alunos receberam livros",
     ),
     (
-        "Nenhuma luminaria do corredor esta funcionando",
-        "As luminarias do corredor estao acesas",
+        "Nenhuma luminaria do corredor esta funcionando", // i18n-exempt: Portuguese factual-evaluation input fixture
+        "As luminarias do corredor estao acesas", // i18n-exempt: Portuguese factual-evaluation input fixture
     ),
     (
-        "A caixa de ferramentas esta ao lado da janela",
+        "A caixa de ferramentas esta ao lado da janela", // i18n-exempt: Portuguese factual-evaluation input fixture
         "A janela foi instalada ontem",
     ),
 ];

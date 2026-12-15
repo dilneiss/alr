@@ -23,20 +23,20 @@ const PAIRS: &[(&str, &str)] = &[
         "The circuit is disconnected.",
     ),
     (
-        "O técnico inspecionou o equipamento e registrou a manutenção.",
-        "O técnico registrou a manutenção.",
+        "O técnico inspecionou o equipamento e registrou a manutenção.", // i18n-exempt: Portuguese factual-evaluation input fixture
+        "O técnico registrou a manutenção.", // i18n-exempt: Portuguese factual-evaluation input fixture
     ),
     (
-        "A equipe não autorizou a troca do componente.",
+        "A equipe não autorizou a troca do componente.", // i18n-exempt: Portuguese factual-evaluation input fixture
         "A equipe autorizou a troca do componente.",
     ),
     (
-        "A caixa B29 foi lacrada pelo responsável.",
-        "A caixa A17 foi lacrada pelo responsável.",
+        "A caixa B29 foi lacrada pelo responsável.", // i18n-exempt: Portuguese factual-evaluation input fixture
+        "A caixa A17 foi lacrada pelo responsável.", // i18n-exempt: Portuguese factual-evaluation input fixture
     ),
     (
-        "Talvez o relatório tenha sido assinado pela responsável.",
-        "O relatório foi assinado.",
+        "Talvez o relatório tenha sido assinado pela responsável.", // i18n-exempt: Portuguese factual-evaluation input fixture
+        "O relatório foi assinado.", // i18n-exempt: Portuguese factual-evaluation input fixture
     ),
 ];
 

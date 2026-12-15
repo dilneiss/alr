@@ -8,6 +8,7 @@
 //   node scripts/translate_audit.mjs            # human-readable report
 //   node scripts/translate_audit.mjs --json     # machine-readable summary
 //   node scripts/translate_audit.mjs --check    # exit 1 when anything is left
+//   node scripts/translate_audit.mjs --details  # include matching line numbers/text
 //
 // Data is exempt by policy (AGENTS.md section 2.1): pt-BR state fixtures, tickets,
 // training corpora and the i18n dictionaries themselves are skipped here.
@@ -238,8 +239,121 @@ const PT_WORDS = new RegExp(
       'como',
       'assim',
       'também',
+      'adotar',
+      'capacidade',
+      'carregando',
+      'fechados',
+      'livre',
+      'pico',
+      'teto',
+      'ilimitados',
+      'obtido',
+      'alocado',
+      'entradas',
+      'simulado',
+      'investido',
+      'filtrar',
+      'categoria',
+      'todas',
+      'retorno',
+      'quantidade',
+      'taxa',
+      'cripto',
+      'saldo',
+      'acerto',
+      'detalhes',
+      'configurar',
+      'registrado',
+      'visualizador',
+      'competidor',
+      'nesta',
+      'definir',
+      'atual',
+      'anterior',
+      'superado',
+      'moeda',
+      'moedas',
+      'vencedores',
+      'peso',
+      'fator',
+      'intensidade',
+      'executando',
+      'autonomamente',
+      'ordens',
+      'reconectar',
+      'consolidado',
+      'fechar',
+      'cancelar',
+      'salvar',
+      'novos',
+      'realizado',
+      'tentando',
+      'desconectado',
+      'inicie',
+      'oficial',
+      'pares',
+      'consumo',
+      'recursos',
+      'custo',
+      'rotina',
+      'simulador',
+      'contrafactual',
+      'dimensionamento',
+      'impacto',
+      'fluxo',
+      'indicadores',
+      'pesos',
+      'justificativa',
+      'contexto',
+      'manualmente',
+      'registros',
+      'avisos',
+      'acumulados',
+      'fatores',
+      'alvo',
+      'iminente',
+      'busca',
+      'quantitativos',
+      'vender',
+      'comprar',
+      'mercados',
+      'empatados',
+      'tendência',
+      'tendencia',
+      'seguidor',
+      'mutante',
+      'rompimento',
+      'gerado',
+      'trocas',
+      'ruidosa',
+      'barras',
+      'adversas',
+      'consecutivas',
+      'ativas',
+      'planejado',
+      'planejada',
+      'neutro',
+      'milissegundo',
+      'concorrentes',
+      'universo',
+      'racional',
+      'ativos',
+      'liquidez',
+      'volatilidade',
+      'confluência',
+      'confluencia',
+      'altistas',
+      'baixistas',
+      'compradora',
+      'vendedora',
+      'exposição',
+      'exposicao',
+      'insuficientes',
+      'padrão',
+      'padrao',
     ].join('|') +
     ')\\b',
+  'i',
 );
 
 function isSkipped(relPath) {
@@ -330,6 +444,27 @@ function countPortugueseLines(text, ext, proseOnly) {
   return hits;
 }
 
+function matchingLines(text, ext, proseOnly) {
+  const matches = [];
+  let exemptDepth = 0;
+  text.split(/\r?\n/).forEach((line, index) => {
+    if (line.includes('i18n-exempt:start')) {
+      exemptDepth += 1;
+      return;
+    }
+    if (line.includes('i18n-exempt:end')) {
+      exemptDepth = Math.max(0, exemptDepth - 1);
+      return;
+    }
+    if (exemptDepth > 0 || line.includes('i18n-exempt')) return;
+    const subject = proseOnly ? proseOf(line, ext) : line;
+    if (ACCENTED.test(subject) || PT_WORDS.test(subject)) {
+      matches.push({ line: index + 1, text: line.trim() });
+    }
+  });
+  return matches;
+}
+
 function walk(dir, out = []) {
   let entries;
   try {
@@ -402,6 +537,9 @@ for (const rel of files) {
     lines: lines.length,
     ptLines: hits,
     ratio: Number((hits / Math.max(lines.length, 1)).toFixed(3)),
+    ...(process.argv.includes('--details')
+      ? { matches: matchingLines(text, ext, checkProseOnly) }
+      : {}),
   });
 }
 

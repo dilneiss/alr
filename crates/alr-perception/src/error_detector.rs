@@ -67,6 +67,7 @@ impl ScreenErrorDetector {
         let lower = text.to_lowercase();
 
         // 1. Crash and Fatal System Errors
+        // i18n-exempt:start: Localized error signatures recognized from screen and OCR input
         let crash_keywords = [
             "fatal error",
             "application crash",
@@ -86,6 +87,7 @@ impl ScreenErrorDetector {
             "falha catastrófica",
             "falha catastrofica",
         ];
+        // i18n-exempt:end
 
         for kw in crash_keywords {
             if lower.contains(kw) {
@@ -104,6 +106,7 @@ impl ScreenErrorDetector {
         }
 
         // 2. Disconnect & Network Lost Errors
+        // i18n-exempt:start: Localized network-error signatures recognized from screen and OCR input
         let disconnect_keywords = [
             "disconnected from server",
             "connection lost",
@@ -118,6 +121,7 @@ impl ScreenErrorDetector {
             "servidor indisponível",
             "servidor indisponivel",
         ];
+        // i18n-exempt:end
 
         for kw in disconnect_keywords {
             if lower.contains(kw) {
@@ -134,7 +138,7 @@ impl ScreenErrorDetector {
         }
 
         // 3. HTTP status codes inside text
-        if lower.contains("500 internal server error") || lower.contains("500 erro interno") {
+        if lower.contains("500 internal server error") || lower.contains("500 erro interno") { // i18n-exempt: Portuguese error signature
             return ScreenErrorVerdict {
                 is_error: true,
                 error_type: Some(ErrorScreenType::HttpError {

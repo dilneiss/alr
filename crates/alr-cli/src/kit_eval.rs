@@ -318,7 +318,7 @@ fn classify_error(
         });
     }
     let lower = target_text.to_lowercase();
-    let has_negation = ["nao", "não", "nunca", "jamais", "nenhum", "nenhuma", "sem "]
+    let has_negation = ["nao", "não", "nunca", "jamais", "nenhum", "nenhuma", "sem "] // i18n-exempt: Portuguese negation tokens used to parse localized input
         .iter()
         .any(|n| lower.contains(n));
     let numeric = question
@@ -348,7 +348,7 @@ fn classify_error(
             }
         }
         ("choice", JevAnswerOutput::Choice { choice, .. }) => {
-            let fallback = ["outro", "other", "nenhuma", "none", "neutro", "indefinido"];
+            let fallback = ["outro", "other", "nenhuma", "none", "neutro", "indefinido"]; // i18n-exempt: localized fallback values accepted from input
             if fallback.contains(&choice.to_lowercase().as_str()) {
                 Some("choice_fallback_selected".to_string())
             } else if bare {

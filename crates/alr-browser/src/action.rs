@@ -142,7 +142,7 @@ mod tests {
 
         let click = BrowserAction::click(
             BrowserTarget::css("#submit-btn"),
-            "Clique no botão finalizar",
+            "Clique no botão finalizar", // i18n-exempt: Portuguese browser-command fixture
             true,
         )
         .with_idempotency_key("tx_checkout_123");

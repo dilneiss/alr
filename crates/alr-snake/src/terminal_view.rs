@@ -41,11 +41,11 @@ pub fn render_terminal_board_with_telemetry(
         let lat_ms = latency_micros
             .map(|l| format!("{:.2}ms", l as f64 / 1000.0))
             .unwrap_or_else(|| "0.00ms".to_string());
-        println!(" Probabilities: [{}] | Inferência: {}", prob_str, lat_ms);
+        println!(" Probabilities: [{}] | Inference: {}", prob_str, lat_ms);
     }
 
     if intervened {
-        println!(" [CYCLE SAFETY SHIELD]: Intervenção ativa! Bloqueada colisão fatal.");
+        println!(" [CYCLE SAFETY SHIELD]: Active intervention! Fatal collision blocked.");
     }
 
     println!(" Snake Length: {} | Speed: ~120ms/tick", env.body.len() + 1);

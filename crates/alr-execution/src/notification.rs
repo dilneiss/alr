@@ -26,11 +26,11 @@ impl ThreatLevel {
 
     pub fn as_str(&self) -> &'static str {
         match self {
-            ThreatLevel::Seguro => "Seguro",
-            ThreatLevel::Baixo => "Baixo",
-            ThreatLevel::Medio => "Médio",
-            ThreatLevel::Alto => "Alto",
-            ThreatLevel::InvasaoCritica => "Invasão Crítica",
+            ThreatLevel::Seguro => "Safe",
+            ThreatLevel::Baixo => "Low",
+            ThreatLevel::Medio => "Medium",
+            ThreatLevel::Alto => "High",
+            ThreatLevel::InvasaoCritica => "Critical intrusion",
         }
     }
 }
@@ -68,7 +68,7 @@ mod win_ffi {
     }
 }
 
-/// Notificador de Desktop nativo do Windows (Toast + Alerta Sonoro MessageBeep)
+/// Native Windows desktop notifier (toast + MessageBeep sound alert)
 pub struct WindowsToastNotifier {
     pub dry_run: bool,
     history: Arc<Mutex<Vec<NotificationRecord>>>,
@@ -131,7 +131,7 @@ impl DesktopNotificationService for WindowsToastNotifier {
                 title = %title,
                 message = %message,
                 threat = ?threat,
-                "WindowsToastNotifier [DRY-RUN] Notificação registrada com sucesso"
+                "WindowsToastNotifier [DRY-RUN] Notification recorded successfully"
             );
             return Ok(());
         }
@@ -208,7 +208,7 @@ impl DesktopNotificationService for WindowsToastNotifier {
                 title = %title,
                 message = %message,
                 threat = ?threat,
-                "DesktopNotificationService [NON-WINDOWS] Notificação enviada via notify-send ou log"
+                "DesktopNotificationService [NON-WINDOWS] Notification sent through notify-send or the log"
             );
         }
         Ok(())

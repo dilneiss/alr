@@ -78,7 +78,7 @@ impl DatabaseExplorerEngine {
     /// Ensures the ALR databases exist and are seeded with operational data
     pub fn ensure_initialized(&self) -> Result<()> {
         if !self.data_dir.exists() {
-            std::fs::create_dir_all(&self.data_dir).context("Falha ao criar diretório data/")?;
+            std::fs::create_dir_all(&self.data_dir).context("Failed to create data/ directory")?;
         }
 
         self.init_memory_db()?;
@@ -181,9 +181,10 @@ impl DatabaseExplorerEngine {
             "##,
         )?;
 
-        // Se a tabela de skills estiver vazia, semeia com dados realistas do runtime
+        // Seed realistic runtime data when the skills table is empty
         let count: i64 = conn.query_row("SELECT COUNT(*) FROM skills", [], |r| r.get(0))?;
         if count == 0 {
+            // i18n-exempt:start: pt-BR synthetic database seed data
             conn.execute_batch(
                 r##"
                 INSERT INTO skills VALUES
@@ -225,6 +226,7 @@ impl DatabaseExplorerEngine {
                 ('pol_002', 'typed_decision_priors', '{"guardrail_priors": [0.04, 0.96], "routing_priors": [0.45, 0.35, 0.20]}', datetime('now'));
                 "##
             )?;
+            // i18n-exempt:end
         }
 
         Ok(())
@@ -285,6 +287,7 @@ impl DatabaseExplorerEngine {
 
         let count: i64 = conn.query_row("SELECT COUNT(*) FROM customers", [], |r| r.get(0))?;
         if count == 0 {
+            // i18n-exempt:start: pt-BR synthetic database seed data
             conn.execute_batch(
                 r##"
                 INSERT INTO customers VALUES
@@ -315,6 +318,7 @@ impl DatabaseExplorerEngine {
                 ('1004', 'cust_105', 'Dúvida sobre quantização escalar int8 no Qdrant', 'Low', 'Resolved', '[{"sender": "customer", "text": "A quantização int8 reduz a precisão da busca semântica?"}, {"sender": "ALR-Support-Bot", "text": "A perda de precisão é inferior a 0.3% enquanto a economia de memória RAM atinge 75% com busca híbrida BM25."}]', 'ALR-Support-Bot', datetime('now', '-5 days'));
                 "##
             )?;
+            // i18n-exempt:end
         }
 
         Ok(())
@@ -402,51 +406,51 @@ impl DatabaseExplorerEngine {
         vec![
             StoreInfo {
                 id: "sqlite_memory".to_string(),
-                name: "SQLite Operacional (alr_memory.db)".to_string(),
+                name: "Operational SQLite (alr_memory.db)".to_string(),
                 engine: "SQLite 3.45 (WAL Mode)".to_string(),
-                description: "Memórias, Skills aprendidas, Episódios, Experiências e Auditoria de Decisões do ALR".to_string(),
+                description: "ALR memories, learned skills, episodes, experiences, and decision audits".to_string(),
                 path_or_url: mem_path.to_string_lossy().to_string(),
                 wal_mode: true,
                 size_bytes: mem_size,
                 tables_count: 7,
                 total_records: self.count_store_records(&mem_path, &["skills", "episodes", "experiences", "memories", "decisions_audit", "knowledge_proposals", "policy_states"]),
-                status: "Conectado • Leitura Imediata (< 40 µs)".to_string(),
+                status: "Connected • Immediate reads (< 40 µs)".to_string(),
             },
             StoreInfo {
                 id: "sqlite_support".to_string(),
-                name: "Base Relacional CRM & Suporte (support.db)".to_string(),
+                name: "CRM & Support Relational Database (support.db)".to_string(),
                 engine: "SQLite 3.45 (WAL Mode)".to_string(),
-                description: "Clientes, Pedidos, Pagamentos e Tickets de Atendimento Omnichannel do Agente".to_string(),
+                description: "Customers, orders, payments, and omnichannel agent support tickets".to_string(),
                 path_or_url: sup_path.to_string_lossy().to_string(),
                 wal_mode: true,
                 size_bytes: sup_size,
                 tables_count: 4,
                 total_records: self.count_store_records(&sup_path, &["customers", "orders", "payments", "tickets"]),
-                status: "Conectado • 100% Consistente".to_string(),
+                status: "Connected • 100% Consistent".to_string(),
             },
             StoreInfo {
                 id: "sqlite_trading".to_string(),
-                name: "Livro & Posições de Trading (trading.db)".to_string(),
+                name: "Trading Book & Positions (trading.db)".to_string(),
                 engine: "SQLite 3.45 (WAL Mode)".to_string(),
-                description: "Posições ativas, Stop-Loss móvel, Trailing Stop e Execuções no livro de ofertas Binance/Bybit".to_string(),
+                description: "Active positions, trailing stop-losses, and Binance/Bybit order book executions".to_string(),
                 path_or_url: trd_path.to_string_lossy().to_string(),
                 wal_mode: true,
                 size_bytes: trd_size,
                 tables_count: 2,
                 total_records: self.count_store_records(&trd_path, &["trading_positions", "trading_executions"]),
-                status: "Conectado • Tempo Real (< 15 µs)".to_string(),
+                status: "Connected • Real-time (< 15 µs)".to_string(),
             },
             StoreInfo {
                 id: "qdrant_vector".to_string(),
-                name: "Memória Semântica Vetorial (Qdrant 1536d)".to_string(),
-                engine: "Qdrant HNSW + BM25 Híbrido".to_string(),
-                description: "Coleções vetoriais em 1536 dimensões, quantização escalar int8, vetores esparsos BM25 e payloads por tenant".to_string(),
+                name: "Vector Semantic Memory (Qdrant 1536d)".to_string(),
+                engine: "Qdrant HNSW + Hybrid BM25".to_string(),
+                description: "1536-dimensional vector collections, int8 scalar quantization, sparse BM25 vectors, and tenant-scoped payloads".to_string(),
                 path_or_url: "http://localhost:6333 (Local / REST API)".to_string(),
                 wal_mode: false,
                 size_bytes: 1024 * 1024 * 4, // ~4 MB
                 tables_count: 3,
                 total_records: 269,
-                status: "Conectado • Quantização int8 Ativa (-75% RAM)".to_string(),
+                status: "Connected • int8 quantization active (-75% RAM)".to_string(),
             },
         ]
     }
@@ -483,51 +487,51 @@ impl DatabaseExplorerEngine {
                     TableInfo {
                         name: "skills".to_string(),
                         record_count: get_cnt("skills"),
-                        description: "Habilidades autônomas validadas, taxas de sucesso e ações associadas".to_string(),
+                        description: "Validated autonomous skills, success rates, and associated actions".to_string(),
                         icon: "⚡".to_string(),
-                        category: "Políticas & Ações".to_string(),
+                        category: "Policies & Actions".to_string(),
                     },
                     TableInfo {
                         name: "episodes".to_string(),
                         record_count: get_cnt("episodes"),
-                        description: "Sessões e partidas completas do Snake, Web e Trading com pontuação e passos".to_string(),
+                        description: "Complete Snake, Web, and Trading sessions and games with scores and steps".to_string(),
                         icon: "⏱️".to_string(),
-                        category: "Histórico Operacional".to_string(),
+                        category: "Operational History".to_string(),
                     },
                     TableInfo {
                         name: "experiences".to_string(),
                         record_count: get_cnt("experiences"),
-                        description: "Tuplas de transição (s, a, r, s') para replay buffer e Q-Learning tabular".to_string(),
+                        description: "Transition tuples (s, a, r, s') for replay buffers and tabular Q-learning".to_string(),
                         icon: "🔄".to_string(),
-                        category: "Aprendizado por Reforço".to_string(),
+                        category: "Reinforcement Learning".to_string(),
                     },
                     TableInfo {
                         name: "memories".to_string(),
                         record_count: get_cnt("memories"),
-                        description: "Regras procedurais, memórias episódicas e invariantes invioláveis".to_string(),
+                        description: "Procedural rules, episodic memories, and inviolable invariants".to_string(),
                         icon: "🧠".to_string(),
-                        category: "Conhecimento Persistente".to_string(),
+                        category: "Persistent Knowledge".to_string(),
                     },
                     TableInfo {
                         name: "decisions_audit".to_string(),
                         record_count: get_cnt("decisions_audit"),
-                        description: "Log detalhado de cada inferência System 1, confiança e fontes de decisão".to_string(),
+                        description: "Detailed log of each System 1 inference, confidence score, and decision source".to_string(),
                         icon: "📜".to_string(),
-                        category: "Auditoria & Rastreabilidade".to_string(),
+                        category: "Audit & Traceability".to_string(),
                     },
                     TableInfo {
                         name: "knowledge_proposals".to_string(),
                         record_count: get_cnt("knowledge_proposals"),
-                        description: "Propostas de conhecimento oriundas do LLM Teacher aguardando validação".to_string(),
+                        description: "Knowledge proposals from the LLM Teacher awaiting validation".to_string(),
                         icon: "💡".to_string(),
-                        category: "Destilação & Oráculo".to_string(),
+                        category: "Distillation & Oracle".to_string(),
                     },
                     TableInfo {
                         name: "policy_states".to_string(),
                         record_count: get_cnt("policy_states"),
-                        description: "Snapshots e hiperparâmetros de tabelas Q e prioridades bayesianas".to_string(),
+                        description: "Snapshots and hyperparameters for Q-tables and Bayesian priorities".to_string(),
                         icon: "📊".to_string(),
-                        category: "Metadados de Política".to_string(),
+                        category: "Policy Metadata".to_string(),
                     },
                 ])
             }
@@ -545,30 +549,30 @@ impl DatabaseExplorerEngine {
                     TableInfo {
                         name: "customers".to_string(),
                         record_count: get_cnt("customers"),
-                        description: "Base cadastral de clientes com tier de atendimento e canais autorizados".to_string(),
+                        description: "Customer records with support tiers and authorized channels".to_string(),
                         icon: "👥".to_string(),
                         category: "CRM & Contatos".to_string(),
                     },
                     TableInfo {
                         name: "orders".to_string(),
                         record_count: get_cnt("orders"),
-                        description: "Pedidos e faturas de licenças com status de entrega e rastreamento".to_string(),
+                        description: "License orders and invoices with delivery and tracking status".to_string(),
                         icon: "📦".to_string(),
-                        category: "Transações Comerciais".to_string(),
+                        category: "Commercial Transactions".to_string(),
                     },
                     TableInfo {
                         name: "payments".to_string(),
                         record_count: get_cnt("payments"),
-                        description: "Transações PIX, boletos e cartões com hash de liquidação financeira".to_string(),
+                        description: "PIX, bank slip, and card transactions with settlement hashes".to_string(),
                         icon: "💳".to_string(),
                         category: "Faturamento & Checkout".to_string(),
                     },
                     TableInfo {
                         name: "tickets".to_string(),
                         record_count: get_cnt("tickets"),
-                        description: "Chamados de suporte com transcrição de mensagens e agente atribuído".to_string(),
+                        description: "Support tickets with message transcripts and assigned agents".to_string(),
                         icon: "🎫".to_string(),
-                        category: "Atendimento ao Cliente".to_string(),
+                        category: "Customer Support".to_string(),
                     },
                 ])
             }
@@ -586,16 +590,16 @@ impl DatabaseExplorerEngine {
                     TableInfo {
                         name: "trading_positions".to_string(),
                         record_count: get_cnt("trading_positions"),
-                        description: "Posições em aberto com preços de entrada, stop-loss móvel e PnL flutuante".to_string(),
+                        description: "Open positions with entry prices, trailing stop-losses, and floating PnL".to_string(),
                         icon: "📈".to_string(),
-                        category: "Gestão de Posições".to_string(),
+                        category: "Position Management".to_string(),
                     },
                     TableInfo {
                         name: "trading_executions".to_string(),
                         record_count: get_cnt("trading_executions"),
-                        description: "Histórico de ordens executadas via HMAC-SHA256 na Binance Spot Testnet".to_string(),
+                        description: "Order history executed through HMAC-SHA256 on Binance Spot Testnet".to_string(),
                         icon: "🎯".to_string(),
-                        category: "Ordens & Execuções".to_string(),
+                        category: "Orders & Executions".to_string(),
                     },
                 ])
             }
@@ -603,26 +607,26 @@ impl DatabaseExplorerEngine {
                 TableInfo {
                     name: "alr_knowledge_1536d".to_string(),
                     record_count: 120,
-                    description: "Base de conhecimento mestre em 1536d com invariantes e documentos de sistema".to_string(),
+                    description: "Master knowledge base in 1536 dimensions with invariants and system documents".to_string(),
                     icon: "🌐".to_string(),
-                    category: "Memória Vetorial Mestre".to_string(),
+                    category: "Master Vector Memory".to_string(),
                 },
                 TableInfo {
                     name: "support_knowledge_1536d".to_string(),
                     record_count: 85,
-                    description: "SLAs, políticas de estorno, manuais técnicos e histórico de resoluções de tickets".to_string(),
+                    description: "SLAs, refund policies, technical manuals, and ticket resolution history".to_string(),
                     icon: "📚".to_string(),
                     category: "Knowledge Base CRM".to_string(),
                 },
                 TableInfo {
                     name: "marketing_ops_1536d".to_string(),
                     record_count: 64,
-                    description: "Taxonomia de termos Google Ads, padrões de criativos Meta e diretrizes de SEO".to_string(),
+                    description: "Google Ads term taxonomy, Meta creative patterns, and SEO guidelines".to_string(),
                     icon: "📊".to_string(),
                     category: "Embeddings de Marketing".to_string(),
                 },
             ]),
-            _ => bail!("Banco de dados '{}' não reconhecido", store_id),
+            _ => bail!("Unrecognized database '{}'", store_id),
         }
     }
 
@@ -643,19 +647,19 @@ impl DatabaseExplorerEngine {
                 .chars()
                 .all(|c| c.is_ascii_alphanumeric() || c == '_')
         {
-            bail!("Identificador de tabela inválido.");
+            bail!("Invalid table identifier.");
         }
 
         let stores = self.get_stores();
         let store_info = stores
             .into_iter()
             .find(|s| s.id == store_id)
-            .ok_or_else(|| anyhow::anyhow!("Store não encontrado"))?;
+            .ok_or_else(|| anyhow::anyhow!("Store not found"))?;
 
         let valid_tables = self.get_tables(store_id)?;
         if !valid_tables.iter().any(|t| t.name == table_name) {
             bail!(
-                "Tabela '{}' não autorizada ou inexistente no store '{}'.",
+                "Table '{}' is not authorized or does not exist in store '{}'.",
                 table_name,
                 store_id
             );
@@ -671,7 +675,7 @@ impl DatabaseExplorerEngine {
             "sqlite_memory" => "alr_memory.db",
             "sqlite_support" => "support.db",
             "sqlite_trading" => "trading.db",
-            _ => bail!("Store inválido: {}", store_id),
+            _ => bail!("Invalid store: {}", store_id),
         };
 
         let path = self.data_dir.join(db_file);
@@ -754,7 +758,7 @@ impl DatabaseExplorerEngine {
             let mut map = HashMap::new();
             for (idx, name) in col_names.iter().enumerate() {
                 let val: Value = if let Ok(s) = row.get::<_, String>(idx) {
-                    // Tenta parsear como JSON estruturado se parecer objeto ou array
+                    // Try parsing as structured JSON if it looks like an object or array
                     if (s.starts_with('{') && s.ends_with('}'))
                         || (s.starts_with('[') && s.ends_with(']'))
                     {
@@ -809,68 +813,69 @@ impl DatabaseExplorerEngine {
                 col_type: "UUID".to_string(),
                 is_pk: true,
                 nullable: false,
-                description: "Identificador único do ponto vetorial".to_string(),
+                description: "Unique vector point identifier".to_string(),
             },
             ColumnInfo {
                 name: "tenant_id".to_string(),
                 col_type: "TEXT".to_string(),
                 is_pk: false,
                 nullable: false,
-                description: "Isolamento estrito multi-inquilino".to_string(),
+                description: "Strict multi-tenant isolation".to_string(),
             },
             ColumnInfo {
                 name: "title".to_string(),
                 col_type: "TEXT".to_string(),
                 is_pk: false,
                 nullable: false,
-                description: "Título ou cabeçalho do documento ingerido".to_string(),
+                description: "Title or heading of the ingested document".to_string(),
             },
             ColumnInfo {
                 name: "text_content".to_string(),
                 col_type: "TEXT".to_string(),
                 is_pk: false,
                 nullable: false,
-                description: "Conteúdo textual indexado (Chunk)".to_string(),
+                description: "Indexed text content (chunk)".to_string(),
             },
             ColumnInfo {
                 name: "vector_dim".to_string(),
                 col_type: "INTEGER".to_string(),
                 is_pk: false,
                 nullable: false,
-                description: "Dimensão do vetor denso (1536d OpenAI text-embedding-3)".to_string(),
+                description: "Dense vector dimension (1536d OpenAI text-embedding-3)".to_string(),
             },
             ColumnInfo {
                 name: "vector_l2_norm".to_string(),
                 col_type: "REAL".to_string(),
                 is_pk: false,
                 nullable: false,
-                description: "Norma euclidiana L2 (1.0000 garantida)".to_string(),
+                description: "L2 Euclidean norm (1.0000 guaranteed)".to_string(),
             },
             ColumnInfo {
                 name: "sparse_bm25_tokens".to_string(),
                 col_type: "JSON".to_string(),
                 is_pk: false,
                 nullable: false,
-                description: "Tokens ponderados BM25 para busca exata".to_string(),
+                description: "BM25-weighted tokens for exact search".to_string(),
             },
             ColumnInfo {
                 name: "quantization".to_string(),
                 col_type: "TEXT".to_string(),
                 is_pk: false,
                 nullable: false,
-                description: "Quantização escalar int8 (75% menos RAM)".to_string(),
+                description: "int8 scalar quantization (75% less RAM)".to_string(),
             },
             ColumnInfo {
                 name: "payload_metadata".to_string(),
                 col_type: "JSON".to_string(),
                 is_pk: false,
                 nullable: false,
-                description: "Metadados estruturados, tags e score de confiança".to_string(),
+                description: "Structured metadata, tags, and confidence score".to_string(),
             },
         ];
 
         let mut sample_rows = Vec::new();
 
+        // i18n-exempt:start: pt-BR synthetic vector-store fixture rows
         if collection_name.contains("alr_knowledge") {
             sample_rows.push(HashMap::from([
                 ("id".to_string(), json!("8f3e2b1a-4c5d-6e7f-8a9b-0c1d2e3f4a5b")),
@@ -931,7 +936,8 @@ impl DatabaseExplorerEngine {
             ]));
         }
 
-        // Filtro de busca se informado
+        // i18n-exempt:end
+        // Apply the search filter when provided
         if let Some(s) = search {
             if !s.trim().is_empty() {
                 let s_lower = s.to_lowercase();

@@ -392,13 +392,13 @@ fn build_training_corpus(
             "Do not cancel my wire, keep it active",
             "keep_service_active",
         ),
-        ("Não cancele o envio, mantenha ativo", "keep_service_active"),
+        ("Não cancele o envio, mantenha ativo", "keep_service_active"), // i18n-exempt: Portuguese semantic-evaluation input fixture
         (
             "Temporarily pause the card, do not cancel permanently",
             "temporary_card_freeze",
         ),
         (
-            "Pausa temporária no cartão, não encerre em definitivo",
+            "Pausa temporária no cartão, não encerre em definitivo", // i18n-exempt: Portuguese semantic-evaluation input fixture
             "temporary_card_freeze",
         ),
     ] {
@@ -409,7 +409,7 @@ fn build_training_corpus(
                 .desc_en
                 .clone(),
         ];
-        if neg_q.contains("Não") || neg_q.contains("cartão") {
+        if neg_q.contains("Não") || neg_q.contains("cartão") { // i18n-exempt: Portuguese semantic-evaluation input fixture
             cands = vec![
                 v9_meta.train_families[true_fam].desc_pt.clone(),
                 v9_meta.train_families["cancel_transfer"].desc_pt.clone(),
@@ -427,7 +427,7 @@ fn build_training_corpus(
     }
     for oos_neg_q in [
         "Do not cancel anything and do not close my account",
-        "Não bloqueie nem cancele nenhum serviço meu",
+        "Não bloqueie nem cancele nenhum serviço meu", // i18n-exempt: Portuguese semantic-evaluation input fixture
     ] {
         groups.push(ContrastiveGroup {
             query: oos_neg_q.to_string(),

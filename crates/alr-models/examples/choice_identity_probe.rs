@@ -28,9 +28,9 @@ fn main() -> Result<()> {
         ),
         (
             "pt_polarity",
-            "A válvula está fechada",
-            "A válvula não está fechada",
-            "A válvula foi instalada",
+            "A válvula está fechada", // i18n-exempt: Portuguese factual-evaluation input fixture
+            "A válvula não está fechada", // i18n-exempt: Portuguese factual-evaluation input fixture
+            "A válvula foi instalada", // i18n-exempt: Portuguese factual-evaluation input fixture
         ),
         (
             "en_roles",
@@ -40,9 +40,9 @@ fn main() -> Result<()> {
         ),
         (
             "pt_roles",
-            "O técnico notificou o supervisor",
-            "O supervisor notificou o técnico",
-            "O técnico encontrou o supervisor",
+            "O técnico notificou o supervisor", // i18n-exempt: Portuguese factual-evaluation input fixture
+            "O supervisor notificou o técnico", // i18n-exempt: Portuguese factual-evaluation input fixture
+            "O técnico encontrou o supervisor", // i18n-exempt: Portuguese factual-evaluation input fixture
         ),
     ];
     let mut rows = Vec::new();

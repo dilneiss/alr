@@ -103,10 +103,12 @@ impl BrowserSkill {
             // en "success"), so the success marker must not depend on the UI locale.
             state.alert_or_toast_present.as_ref().is_some_and(|t| {
                 let toast = t.to_lowercase();
-                toast.contains("success") || toast.contains("sucesso")
-            }) || state.has_element_with_text("Resposta formal")
+                toast.contains("success")
+                    || toast.contains("sucesso") // i18n-exempt: Portuguese success toast supports localized UIs.
+            }) || state.has_element_with_text("Formal reply")
+                || state.has_element_with_text("Resposta formal") // i18n-exempt: Portuguese UI label retained for compatibility.
         } else if self.verification_rule == "ticket_opened" {
-            state.url.contains("/tickets/") || state.has_element_with_text("Chamado #")
+            state.url.contains("/tickets/") || state.has_element_with_text("Ticket #")
         } else {
             state
                 .alert_or_toast_present
@@ -184,7 +186,7 @@ impl<L: LlmTeacher> BrowserAgent<L> {
                     description: "Submit authentication form".to_string(),
                     action_kind: "click".to_string(),
                     target_role: Some("button".to_string()),
-                    target_name: Some("Entrar".to_string()),
+                    target_name: Some("Sign in".to_string()),
                     target_css: Some("#btn-login".to_string()),
                     input_value: None,
                     expected_verification: "dashboard_loaded".to_string(),
@@ -193,7 +195,7 @@ impl<L: LlmTeacher> BrowserAgent<L> {
                     description: "Click tickets link".to_string(),
                     action_kind: "click".to_string(),
                     target_role: Some("link".to_string()),
-                    target_name: Some("Ver Chamados".to_string()),
+                    target_name: Some("View Tickets".to_string()),
                     target_css: Some("#nav-tickets".to_string()),
                     input_value: None,
                     expected_verification: "tickets_queue_ready".to_string(),
@@ -202,7 +204,7 @@ impl<L: LlmTeacher> BrowserAgent<L> {
                     description: "Open target ticket 1001".to_string(),
                     action_kind: "click".to_string(),
                     target_role: Some("link".to_string()),
-                    target_name: Some("Abrir Chamado".to_string()),
+                    target_name: Some("Open Ticket".to_string()),
                     target_css: Some("#ticket-link-1001".to_string()),
                     input_value: None,
                     expected_verification: "ticket_opened".to_string(),
@@ -212,7 +214,7 @@ impl<L: LlmTeacher> BrowserAgent<L> {
                 description: "Submit reply to customer".to_string(),
                 action_kind: "click".to_string(),
                 target_role: Some("button".to_string()),
-                target_name: Some("Enviar resposta".to_string()),
+                target_name: Some("Send reply".to_string()),
                 target_css: Some("#btn-send-reply".to_string()),
                 input_value: None,
                 expected_verification: "reply_sent".to_string(),
@@ -234,8 +236,8 @@ impl<L: LlmTeacher> BrowserAgent<L> {
 
         skill.version = 2;
         for step in &mut skill.steps {
-            if step.target_name.as_deref() == Some("Entrar") {
-                step.target_name = Some("Acessar painel".to_string());
+            if step.target_name.as_deref() == Some("Sign in") {
+                step.target_name = Some("Open dashboard".to_string());
                 step.target_css = Some("#btn-submit-auth".to_string());
             } else if step.target_css.as_deref() == Some("#btn-send-reply") {
                 step.target_css = Some("#btn-submit-response".to_string());

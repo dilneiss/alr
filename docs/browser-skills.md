@@ -4,6 +4,7 @@
 
 Rather than merely storing imperative scripts, a `BrowserSkill` defines a declarative plan containing preconditions, resilient action steps and self-verification rules:
 
+<!-- i18n-exempt:start — Portuguese UI labels and message fixture -->
 ```json
 {
   "task_name": "reply_ticket",
@@ -38,13 +39,14 @@ Rather than merely storing imperative scripts, a `BrowserSkill` defines a declar
   "status": "Active"
 }
 ```
+<!-- i18n-exempt:end -->
 
 ---
 
 ## 2. Self-Verification
 
 The success of a browser task is never inferred from the mere return of the click. Every skill explicitly validates the resulting DOM:
-* `login_success`: Checks whether the URL contains `/dashboard` or whether the `Painel` element is visible.
+* `login_success`: Checks whether the URL contains `/dashboard` or whether the localized `Painel` element is visible. <!-- i18n-exempt: Portuguese UI label used as fixture data -->
 * `reply_sent`: Checks for the presence of a success toast notification or the inclusion of the new message bubble in the ticket's reply list.
 * `ticket_opened`: Checks whether the URL changed to `/tickets/:id` and whether the header shows the matching ID.
 

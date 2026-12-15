@@ -1,0 +1,1226 @@
+{
+ "versao": 1,
+ "gerado_em": "2026-12-15T00:00:00.000Z",
+ "origem": "blind-batch-6-fresh-inputs",
+ "total": 5,
+ "modelos": 5,
+ "com_exemplos": 5,
+ "com_gabarito": 5,
+ "apps": [
+  {
+   "n": 90,
+   "id": "corretor-blind6",
+   "tipo": "modelo",
+   "titulo": "Open Answer Grader (blind 6)",
+   "emoji": "📝",
+   "categoria": "educacao",
+   "resumo": "Every open answer is checked point by point against the answer key: complete, partial or incomplete, and the teacher only reviews the uncertain ones.",
+   "modelo": true,
+   "motor": "fluxo",
+   "decisoes": 4,
+   "origem": "exemplos",
+   "com_gabarito": true,
+   "casos": [
+    {
+     "request": {
+      "state": {
+       "contexto": {
+        "turma": "6º ano A — Ciências, Colégio Ipê Amarelo (fictício)",
+        "pergunta": "Explique o ciclo da água e como ele volta a encher os rios.",
+        "gabarito": [
+         "ponto 1: o calor do Sol faz a água evaporar",
+         "ponto 2: o vapor esfria e forma as nuvens",
+         "ponto 3: a chuva devolve a água ao solo e aos rios"
+        ],
+        "criterio": "vale a ideia, não a palavra exata: \"comida\" vale por alimento, \"açúcar\" vale por glicose, \"solta\" vale por libera; erro de português não tira ponto"
+       },
+       "tarefa": "Cada resposta aberta é conferida ponto a ponto contra o gabarito: completa, parcial ou incompleta, e o professor só revisa as incertas."
+      },
+      "questions": {
+       "i0_0": {
+        "type": "choice",
+        "instructions": "Quantos destes 3 pontos-chave do gabarito a resposta do aluno cobre? (1) o calor do Sol faz a água evaporar; (2) o vapor esfria e forma as nuvens; (3) a chuva devolve a água ao solo e aos rios. Regra: completa = cobre os 3 pontos; parcial = cobre 1 ou 2 pontos; incompleta = não cobre nenhum ponto.\n\nResposta do aluno: «O sol esquenta a água dos rios e mares e ela evapora. O vapor sobe, esfria e vira nuvem. Quando as nuvens ficam pesadas, a chuva cai e devolve a água para o solo e os rios.»",
+        "criteria": {
+         "completa": "cobre os 3 pontos: evaporação com o calor do Sol, formação de nuvens e chuva que devolve a água ao solo e aos rios",
+         "parcial": "cobre 1 ou 2 dos 3 pontos, e falta pelo menos um",
+         "incompleta": "não cobre nenhum dos 3 pontos: resposta errada, fora do assunto, \"não sei\" ou em branco"
+        }
+       },
+       "i0_1": {
+        "type": "noul",
+        "instructions": "A resposta diz que o calor do Sol faz a água evaporar?\n\nResposta do aluno: «O sol esquenta a água dos rios e mares e ela evapora. O vapor sobe, esfria e vira nuvem. Quando as nuvens ficam pesadas, a chuva cai e devolve a água para o solo e os rios.»"
+       },
+       "i0_2": {
+        "type": "noul",
+        "instructions": "A resposta diz que o vapor esfria e forma as nuvens?\n\nResposta do aluno: «O sol esquenta a água dos rios e mares e ela evapora. O vapor sobe, esfria e vira nuvem. Quando as nuvens ficam pesadas, a chuva cai e devolve a água para o solo e os rios.»"
+       },
+       "i0_3": {
+        "type": "noul",
+        "instructions": "A resposta diz que a chuva devolve a água ao solo e aos rios?\n\nResposta do aluno: «O sol esquenta a água dos rios e mares e ela evapora. O vapor sobe, esfria e vira nuvem. Quando as nuvens ficam pesadas, a chuva cai e devolve a água para o solo e os rios.»"
+       },
+       "i1_0": {
+        "type": "choice",
+        "instructions": "Quantos destes 3 pontos-chave do gabarito a resposta do aluno cobre? (1) o calor do Sol faz a água evaporar; (2) o vapor esfria e forma as nuvens; (3) a chuva devolve a água ao solo e aos rios. Regra: completa = cobre os 3 pontos; parcial = cobre 1 ou 2 pontos; incompleta = não cobre nenhum ponto.\n\nResposta do aluno: «O vapor d'água sobe, esfria e forma as nuvens; depois a chuva cai.»",
+        "criteria": {
+         "completa": "cobre os 3 pontos: evaporação com o calor do Sol, formação de nuvens e chuva que devolve a água ao solo e aos rios",
+         "parcial": "cobre 1 ou 2 dos 3 pontos, e falta pelo menos um",
+         "incompleta": "não cobre nenhum dos 3 pontos: resposta errada, fora do assunto, \"não sei\" ou em branco"
+        }
+       },
+       "i1_1": {
+        "type": "noul",
+        "instructions": "A resposta diz que o calor do Sol faz a água evaporar?\n\nResposta do aluno: «O vapor d'água sobe, esfria e forma as nuvens; depois a chuva cai.»"
+       },
+       "i1_2": {
+        "type": "noul",
+        "instructions": "A resposta diz que o vapor esfria e forma as nuvens?\n\nResposta do aluno: «O vapor d'água sobe, esfria e forma as nuvens; depois a chuva cai.»"
+       },
+       "i1_3": {
+        "type": "noul",
+        "instructions": "A resposta diz que a chuva devolve a água ao solo e aos rios?\n\nResposta do aluno: «O vapor d'água sobe, esfria e forma as nuvens; depois a chuva cai.»"
+       },
+       "i2_0": {
+        "type": "choice",
+        "instructions": "Quantos destes 3 pontos-chave do gabarito a resposta do aluno cobre? (1) o calor do Sol faz a água evaporar; (2) o vapor esfria e forma as nuvens; (3) a chuva devolve a água ao solo e aos rios. Regra: completa = cobre os 3 pontos; parcial = cobre 1 ou 2 pontos; incompleta = não cobre nenhum ponto.\n\nResposta do aluno: «As raízes das plantas absorvem água do solo.»",
+        "criteria": {
+         "completa": "cobre os 3 pontos: evaporação com o calor do Sol, formação de nuvens e chuva que devolve a água ao solo e aos rios",
+         "parcial": "cobre 1 ou 2 dos 3 pontos, e falta pelo menos um",
+         "incompleta": "não cobre nenhum dos 3 pontos: resposta errada, fora do assunto, \"não sei\" ou em branco"
+        }
+       },
+       "i2_1": {
+        "type": "noul",
+        "instructions": "A resposta diz que o calor do Sol faz a água evaporar?\n\nResposta do aluno: «As raízes das plantas absorvem água do solo.»"
+       },
+       "i2_2": {
+        "type": "noul",
+        "instructions": "A resposta diz que o vapor esfria e forma as nuvens?\n\nResposta do aluno: «As raízes das plantas absorvem água do solo.»"
+       },
+       "i2_3": {
+        "type": "noul",
+        "instructions": "A resposta diz que a chuva devolve a água ao solo e aos rios?\n\nResposta do aluno: «As raízes das plantas absorvem água do solo.»"
+       },
+       "i3_0": {
+        "type": "choice",
+        "instructions": "Quantos destes 3 pontos-chave do gabarito a resposta do aluno cobre? (1) o calor do Sol faz a água evaporar; (2) o vapor esfria e forma as nuvens; (3) a chuva devolve a água ao solo e aos rios. Regra: completa = cobre os 3 pontos; parcial = cobre 1 ou 2 pontos; incompleta = não cobre nenhum ponto.\n\nResposta do aluno: «A água evapora com o calor do sol, mas não forma nuvem e nunca chove.»",
+        "criteria": {
+         "completa": "cobre os 3 pontos: evaporação com o calor do Sol, formação de nuvens e chuva que devolve a água ao solo e aos rios",
+         "parcial": "cobre 1 ou 2 dos 3 pontos, e falta pelo menos um",
+         "incompleta": "não cobre nenhum dos 3 pontos: resposta errada, fora do assunto, \"não sei\" ou em branco"
+        }
+       },
+       "i3_1": {
+        "type": "noul",
+        "instructions": "A resposta diz que o calor do Sol faz a água evaporar?\n\nResposta do aluno: «A água evapora com o calor do sol, mas não forma nuvem e nunca chove.»"
+       },
+       "i3_2": {
+        "type": "noul",
+        "instructions": "A resposta diz que o vapor esfria e forma as nuvens?\n\nResposta do aluno: «A água evapora com o calor do sol, mas não forma nuvem e nunca chove.»"
+       },
+       "i3_3": {
+        "type": "noul",
+        "instructions": "A resposta diz que a chuva devolve a água ao solo e aos rios?\n\nResposta do aluno: «A água evapora com o calor do sol, mas não forma nuvem e nunca chove.»"
+       },
+       "i4_0": {
+        "type": "choice",
+        "instructions": "Quantos destes 3 pontos-chave do gabarito a resposta do aluno cobre? (1) o calor do Sol faz a água evaporar; (2) o vapor esfria e forma as nuvens; (3) a chuva devolve a água ao solo e aos rios. Regra: completa = cobre os 3 pontos; parcial = cobre 1 ou 2 pontos; incompleta = não cobre nenhum ponto.\n\nResposta do aluno: «Nuvens aparecem quando o vapor esfria.»",
+        "criteria": {
+         "completa": "cobre os 3 pontos: evaporação com o calor do Sol, formação de nuvens e chuva que devolve a água ao solo e aos rios",
+         "parcial": "cobre 1 ou 2 dos 3 pontos, e falta pelo menos um",
+         "incompleta": "não cobre nenhum dos 3 pontos: resposta errada, fora do assunto, \"não sei\" ou em branco"
+        }
+       },
+       "i4_1": {
+        "type": "noul",
+        "instructions": "A resposta diz que o calor do Sol faz a água evaporar?\n\nResposta do aluno: «Nuvens aparecem quando o vapor esfria.»"
+       },
+       "i4_2": {
+        "type": "noul",
+        "instructions": "A resposta diz que o vapor esfria e forma as nuvens?\n\nResposta do aluno: «Nuvens aparecem quando o vapor esfria.»"
+       },
+       "i4_3": {
+        "type": "noul",
+        "instructions": "A resposta diz que a chuva devolve a água ao solo e aos rios?\n\nResposta do aluno: «Nuvens aparecem quando o vapor esfria.»"
+       },
+       "i5_0": {
+        "type": "choice",
+        "instructions": "Quantos destes 3 pontos-chave do gabarito a resposta do aluno cobre? (1) o calor do Sol faz a água evaporar; (2) o vapor esfria e forma as nuvens; (3) a chuva devolve a água ao solo e aos rios. Regra: completa = cobre os 3 pontos; parcial = cobre 1 ou 2 pontos; incompleta = não cobre nenhum ponto.\n\nResposta do aluno: «Não lembro como a água faz isso.»",
+        "criteria": {
+         "completa": "cobre os 3 pontos: evaporação com o calor do Sol, formação de nuvens e chuva que devolve a água ao solo e aos rios",
+         "parcial": "cobre 1 ou 2 dos 3 pontos, e falta pelo menos um",
+         "incompleta": "não cobre nenhum dos 3 pontos: resposta errada, fora do assunto, \"não sei\" ou em branco"
+        }
+       },
+       "i5_1": {
+        "type": "noul",
+        "instructions": "A resposta diz que o calor do Sol faz a água evaporar?\n\nResposta do aluno: «Não lembro como a água faz isso.»"
+       },
+       "i5_2": {
+        "type": "noul",
+        "instructions": "A resposta diz que o vapor esfria e forma as nuvens?\n\nResposta do aluno: «Não lembro como a água faz isso.»"
+       },
+       "i5_3": {
+        "type": "noul",
+        "instructions": "A resposta diz que a chuva devolve a água ao solo e aos rios?\n\nResposta do aluno: «Não lembro como a água faz isso.»"
+       }
+      }
+     },
+     "esperado": {
+      "i0_0": "completa",
+      "i0_1": true,
+      "i0_2": true,
+      "i0_3": true,
+      "i1_0": "parcial",
+      "i1_1": false,
+      "i1_2": true,
+      "i1_3": true,
+      "i2_0": "incompleta",
+      "i2_1": false,
+      "i2_2": false,
+      "i2_3": false,
+      "i3_0": "parcial",
+      "i3_1": true,
+      "i3_2": false,
+      "i3_3": false,
+      "i4_0": "parcial",
+      "i4_1": false,
+      "i4_2": true,
+      "i4_3": false,
+      "i5_0": "incompleta",
+      "i5_1": false,
+      "i5_2": false,
+      "i5_3": false
+     }
+    }
+   ],
+   "smoke": {
+    "state": {
+     "contexto": {
+      "turma": "6º ano A — Ciências, Colégio Ipê Amarelo (fictício)",
+      "pergunta": "Explique o que é a fotossíntese e por que ela é importante para a vida na Terra.",
+      "gabarito": [
+       "ponto 1: a planta usa a energia da luz do Sol",
+       "ponto 2: a planta produz o próprio alimento (glicose, um açúcar) a partir do gás carbônico e da água",
+       "ponto 3: a fotossíntese libera oxigênio para o ar"
+      ],
+      "criterio": "vale a ideia, não a palavra exata: \"comida\" vale por alimento, \"açúcar\" vale por glicose, \"solta\" vale por libera; erro de português não tira ponto"
+     },
+     "tarefa": "Cada resposta aberta é conferida ponto a ponto contra o gabarito: completa, parcial ou incompleta, e o professor só revisa as incertas.",
+     "observacao": "validação de schema do modelo no ALR"
+    },
+    "questions": {
+     "nota": {
+      "type": "choice",
+      "instructions": "Quantos destes 3 pontos-chave do gabarito a resposta do aluno cobre? (1) a planta usa a energia da luz do Sol; (2) a planta produz o próprio alimento (glicose, açúcar); (3) a fotossíntese libera oxigênio para o ar. Regra: completa = cobre os 3 pontos; parcial = cobre 1 ou 2 pontos; incompleta = não cobre nenhum ponto.",
+      "criteria": {
+       "completa": "cobre os 3 pontos: luz do Sol, produção do próprio alimento (glicose) e liberação de oxigênio",
+       "parcial": "cobre 1 ou 2 dos 3 pontos, e falta pelo menos um",
+       "incompleta": "não cobre nenhum dos 3 pontos: resposta errada, fora do assunto, \"não sei\" ou em branco"
+      }
+     },
+     "p1_luz": {
+      "type": "noul",
+      "instructions": "A resposta diz que a planta usa a luz do Sol (a energia da luz) para fazer a fotossíntese?"
+     },
+     "p2_alimento": {
+      "type": "noul",
+      "instructions": "A resposta diz que a planta PRODUZ o próprio alimento (glicose, açúcar, \"comida\")? Pegar nutrientes do solo, beber água ou \"respirar\" não contam."
+     },
+     "p3_oxigenio": {
+      "type": "noul",
+      "instructions": "A resposta diz que a planta libera (solta, produz) oxigênio para o ar?"
+     }
+    }
+   },
+   "erro": null
+  },
+  {
+   "n": 33,
+   "id": "termometro-blind6",
+   "tipo": "modelo",
+   "titulo": "Prompt Thermometer (blind 6)",
+   "emoji": "🌡️",
+   "categoria": "imediata",
+   "resumo": "While you write a prompt, it lights up what you already have (role, context, format, example...) and gives the ready-made tip for what is missing.",
+   "modelo": true,
+   "motor": "aovivo",
+   "decisoes": 8,
+   "origem": "exemplos",
+   "com_gabarito": true,
+   "casos": [
+    {
+     "request": {
+      "state": {
+       "contexto": {
+        "publico": "empreendedores e donos de pequenos negócios aprendendo a usar IA no dia a dia",
+        "objetivo": "avaliar o prompt que a pessoa está escrevendo para um assistente de IA, sem reescrever por ela"
+       },
+       "texto": "escreve um recado aí"
+      },
+      "questions": {
+       "qualidade": {
+        "type": "score",
+        "instructions": "Quão pronto está este prompt para a IA acertar de primeira, sem adivinhar? Use esta régua: fraco = só um pedido vago; básico = a tarefa está clara, mas não há papel, nem contexto do negócio, nem público; bom = tem papel, contexto do negócio, tarefa e formato, mas falta exemplo, restrição ou público; excelente = tem também exemplo, restrições e público.",
+        "criteria": [
+         "fraco: só um pedido vago; a IA vai adivinhar quase tudo",
+         "básico: tarefa clara, mas sem papel, sem contexto do negócio e sem público",
+         "bom: papel, contexto do negócio, tarefa e formato; falta exemplo, restrição ou público",
+         "excelente: tem também exemplo, restrições e público: dá para usar de primeira"
+        ]
+       },
+       "papel": {
+        "type": "noul",
+        "instructions": "O prompt define um papel ou uma especialidade para a IA (ex.: \"Você é um redator…\", \"Aja como um consultor…\")?"
+       },
+       "contexto_negocio": {
+        "type": "noul",
+        "instructions": "O prompt explica o negócio ou a situação com detalhes concretos (o que vende, onde, por quanto, por qual canal)? Só dizer \"minha loja\" ou \"minha doceria\" não conta."
+       },
+       "tarefa": {
+        "type": "noul",
+        "instructions": "O prompt diz exatamente o que a IA deve entregar (qual texto, quantos, sobre o quê), sem deixar dúvida sobre o pedido?"
+       },
+       "formato": {
+        "type": "noul",
+        "instructions": "O prompt diz COMO a resposta deve vir: quantidade de itens, lista, tópicos, tabela, tamanho ou estrutura?"
+       },
+       "exemplos": {
+        "type": "noul",
+        "instructions": "O prompt traz pelo menos um exemplo ou modelo do resultado esperado (uma frase de referência, um texto de amostra)?"
+       },
+       "restricoes": {
+        "type": "noul",
+        "instructions": "O prompt diz o que a resposta NÃO pode ter ou deve evitar (palavras, promessas, temas) ou como saber que ficou bom?"
+       },
+       "publico": {
+        "type": "noul",
+        "instructions": "O prompt diz para quem é o resultado final (quem vai ler: tipo de cliente, idade, nível de conhecimento)?"
+       }
+      }
+     },
+     "esperado": {
+      "qualidade": 0,
+      "papel": false,
+      "contexto_negocio": false,
+      "formato": false,
+      "exemplos": false,
+      "restricoes": false,
+      "publico": false
+     }
+    },
+    {
+     "request": {
+      "state": {
+       "contexto": {
+        "publico": "empreendedores e donos de pequenos negócios aprendendo a usar IA no dia a dia",
+        "objetivo": "avaliar o prompt que a pessoa está escrevendo para um assistente de IA, sem reescrever por ela"
+       },
+       "texto": "Escreva 5 títulos sobre hortas urbanas para um blog."
+      },
+      "questions": {
+       "qualidade": {
+        "type": "score",
+        "instructions": "Quão pronto está este prompt para a IA acertar de primeira, sem adivinhar? Use esta régua: fraco = só um pedido vago; básico = a tarefa está clara, mas não há papel, nem contexto do negócio, nem público; bom = tem papel, contexto do negócio, tarefa e formato, mas falta exemplo, restrição ou público; excelente = tem também exemplo, restrições e público.",
+        "criteria": [
+         "fraco: só um pedido vago; a IA vai adivinhar quase tudo",
+         "básico: tarefa clara, mas sem papel, sem contexto do negócio e sem público",
+         "bom: papel, contexto do negócio, tarefa e formato; falta exemplo, restrição ou público",
+         "excelente: tem também exemplo, restrições e público: dá para usar de primeira"
+        ]
+       },
+       "papel": {
+        "type": "noul",
+        "instructions": "O prompt define um papel ou uma especialidade para a IA (ex.: \"Você é um redator…\", \"Aja como um consultor…\")?"
+       },
+       "contexto_negocio": {
+        "type": "noul",
+        "instructions": "O prompt explica o negócio ou a situação com detalhes concretos (o que vende, onde, por quanto, por qual canal)? Só dizer \"minha loja\" ou \"minha doceria\" não conta."
+       },
+       "tarefa": {
+        "type": "noul",
+        "instructions": "O prompt diz exatamente o que a IA deve entregar (qual texto, quantos, sobre o quê), sem deixar dúvida sobre o pedido?"
+       },
+       "formato": {
+        "type": "noul",
+        "instructions": "O prompt diz COMO a resposta deve vir: quantidade de itens, lista, tópicos, tabela, tamanho ou estrutura?"
+       },
+       "exemplos": {
+        "type": "noul",
+        "instructions": "O prompt traz pelo menos um exemplo ou modelo do resultado esperado (uma frase de referência, um texto de amostra)?"
+       },
+       "restricoes": {
+        "type": "noul",
+        "instructions": "O prompt diz o que a resposta NÃO pode ter ou deve evitar (palavras, promessas, temas) ou como saber que ficou bom?"
+       },
+       "publico": {
+        "type": "noul",
+        "instructions": "O prompt diz para quem é o resultado final (quem vai ler: tipo de cliente, idade, nível de conhecimento)?"
+       }
+      }
+     },
+     "esperado": {
+      "qualidade": 1,
+      "papel": false,
+      "contexto_negocio": false,
+      "tarefa": true,
+      "formato": true,
+      "exemplos": false,
+      "restricoes": false,
+      "publico": false
+     }
+    },
+    {
+     "request": {
+      "state": {
+       "contexto": {
+        "publico": "empreendedores e donos de pequenos negócios aprendendo a usar IA no dia a dia",
+        "objetivo": "avaliar o prompt que a pessoa está escrevendo para um assistente de IA, sem reescrever por ela"
+       },
+       "texto": "Você é um redator publicitário. Minha padaria artesanal em Curitiba vende pão de fermentação natural a R$ 18 o quilo e entrega pelo iFood. Crie 4 posts curtos para o Instagram sobre o pão de fermentação natural."
+      },
+      "questions": {
+       "qualidade": {
+        "type": "score",
+        "instructions": "Quão pronto está este prompt para a IA acertar de primeira, sem adivinhar? Use esta régua: fraco = só um pedido vago; básico = a tarefa está clara, mas não há papel, nem contexto do negócio, nem público; bom = tem papel, contexto do negócio, tarefa e formato, mas falta exemplo, restrição ou público; excelente = tem também exemplo, restrições e público.",
+        "criteria": [
+         "fraco: só um pedido vago; a IA vai adivinhar quase tudo",
+         "básico: tarefa clara, mas sem papel, sem contexto do negócio e sem público",
+         "bom: papel, contexto do negócio, tarefa e formato; falta exemplo, restrição ou público",
+         "excelente: tem também exemplo, restrições e público: dá para usar de primeira"
+        ]
+       },
+       "papel": {
+        "type": "noul",
+        "instructions": "O prompt define um papel ou uma especialidade para a IA (ex.: \"Você é um redator…\", \"Aja como um consultor…\")?"
+       },
+       "contexto_negocio": {
+        "type": "noul",
+        "instructions": "O prompt explica o negócio ou a situação com detalhes concretos (o que vende, onde, por quanto, por qual canal)? Só dizer \"minha loja\" ou \"minha doceria\" não conta."
+       },
+       "tarefa": {
+        "type": "noul",
+        "instructions": "O prompt diz exatamente o que a IA deve entregar (qual texto, quantos, sobre o quê), sem deixar dúvida sobre o pedido?"
+       },
+       "formato": {
+        "type": "noul",
+        "instructions": "O prompt diz COMO a resposta deve vir: quantidade de itens, lista, tópicos, tabela, tamanho ou estrutura?"
+       },
+       "exemplos": {
+        "type": "noul",
+        "instructions": "O prompt traz pelo menos um exemplo ou modelo do resultado esperado (uma frase de referência, um texto de amostra)?"
+       },
+       "restricoes": {
+        "type": "noul",
+        "instructions": "O prompt diz o que a resposta NÃO pode ter ou deve evitar (palavras, promessas, temas) ou como saber que ficou bom?"
+       },
+       "publico": {
+        "type": "noul",
+        "instructions": "O prompt diz para quem é o resultado final (quem vai ler: tipo de cliente, idade, nível de conhecimento)?"
+       }
+      }
+     },
+     "esperado": {
+      "qualidade": 2,
+      "papel": true,
+      "contexto_negocio": true,
+      "tarefa": true,
+      "formato": true,
+      "exemplos": false,
+      "restricoes": false,
+      "publico": false
+     }
+    },
+    {
+     "request": {
+      "state": {
+       "contexto": {
+        "publico": "empreendedores e donos de pequenos negócios aprendendo a usar IA no dia a dia",
+        "objetivo": "avaliar o prompt que a pessoa está escrevendo para um assistente de IA, sem reescrever por ela"
+       },
+       "texto": "Você é um consultor de vendas para pequenos restaurantes. Meu restaurante de comida mineira em Belo Horizonte vende marmitas a R$ 28 pelo iFood e tem 15 pedidos por dia. Escreva 3 legendas para o Instagram, em lista com até 2 frases cada. Exemplo de legenda: «Comida de casa, quentinha, direto na sua mesa.» Não use emojis nem prometa entrega grátis. Público: trabalhadores de escritório do centro, de 25 a 45 anos."
+      },
+      "questions": {
+       "qualidade": {
+        "type": "score",
+        "instructions": "Quão pronto está este prompt para a IA acertar de primeira, sem adivinhar? Use esta régua: fraco = só um pedido vago; básico = a tarefa está clara, mas não há papel, nem contexto do negócio, nem público; bom = tem papel, contexto do negócio, tarefa e formato, mas falta exemplo, restrição ou público; excelente = tem também exemplo, restrições e público.",
+        "criteria": [
+         "fraco: só um pedido vago; a IA vai adivinhar quase tudo",
+         "básico: tarefa clara, mas sem papel, sem contexto do negócio e sem público",
+         "bom: papel, contexto do negócio, tarefa e formato; falta exemplo, restrição ou público",
+         "excelente: tem também exemplo, restrições e público: dá para usar de primeira"
+        ]
+       },
+       "papel": {
+        "type": "noul",
+        "instructions": "O prompt define um papel ou uma especialidade para a IA (ex.: \"Você é um redator…\", \"Aja como um consultor…\")?"
+       },
+       "contexto_negocio": {
+        "type": "noul",
+        "instructions": "O prompt explica o negócio ou a situação com detalhes concretos (o que vende, onde, por quanto, por qual canal)? Só dizer \"minha loja\" ou \"minha doceria\" não conta."
+       },
+       "tarefa": {
+        "type": "noul",
+        "instructions": "O prompt diz exatamente o que a IA deve entregar (qual texto, quantos, sobre o quê), sem deixar dúvida sobre o pedido?"
+       },
+       "formato": {
+        "type": "noul",
+        "instructions": "O prompt diz COMO a resposta deve vir: quantidade de itens, lista, tópicos, tabela, tamanho ou estrutura?"
+       },
+       "exemplos": {
+        "type": "noul",
+        "instructions": "O prompt traz pelo menos um exemplo ou modelo do resultado esperado (uma frase de referência, um texto de amostra)?"
+       },
+       "restricoes": {
+        "type": "noul",
+        "instructions": "O prompt diz o que a resposta NÃO pode ter ou deve evitar (palavras, promessas, temas) ou como saber que ficou bom?"
+       },
+       "publico": {
+        "type": "noul",
+        "instructions": "O prompt diz para quem é o resultado final (quem vai ler: tipo de cliente, idade, nível de conhecimento)?"
+       }
+      }
+     },
+     "esperado": {
+      "qualidade": 3,
+      "papel": true,
+      "contexto_negocio": true,
+      "tarefa": true,
+      "formato": true,
+      "exemplos": true,
+      "restricoes": true,
+      "publico": true
+     }
+    }
+   ],
+   "smoke": {
+    "state": {
+     "contexto": {
+      "publico": "empreendedores e donos de pequenos negócios aprendendo a usar IA no dia a dia",
+      "objetivo": "avaliar o prompt que a pessoa está escrevendo para um assistente de IA, sem reescrever por ela"
+     },
+     "tarefa": "Enquanto você escreve um prompt, ele acende o que já tem (papel, contexto, formato, exemplo…) e dá a dica pronta do que falta.",
+     "observacao": "validação de schema do modelo no ALR"
+    },
+    "questions": {
+     "qualidade": {
+      "type": "score",
+      "instructions": "Quão pronto está este prompt para a IA acertar de primeira, sem adivinhar? Use esta régua: fraco = só um pedido vago; básico = a tarefa está clara, mas não há papel, nem contexto do negócio, nem público; bom = tem papel, contexto do negócio, tarefa e formato, mas falta exemplo, restrição ou público; excelente = tem também exemplo, restrições e público.",
+      "criteria": [
+       "fraco: só um pedido vago; a IA vai adivinhar quase tudo",
+       "básico: tarefa clara, mas sem papel, sem contexto do negócio e sem público",
+       "bom: papel, contexto do negócio, tarefa e formato; falta exemplo, restrição ou público",
+       "excelente: tem também exemplo, restrições e público: dá para usar de primeira"
+      ]
+     },
+     "papel": {
+      "type": "noul",
+      "instructions": "O prompt define um papel ou uma especialidade para a IA (ex.: \"Você é um redator…\", \"Aja como um consultor…\")?"
+     },
+     "contexto_negocio": {
+      "type": "noul",
+      "instructions": "O prompt explica o negócio ou a situação com detalhes concretos (o que vende, onde, por quanto, por qual canal)? Só dizer \"minha loja\" ou \"minha doceria\" não conta."
+     },
+     "tarefa": {
+      "type": "noul",
+      "instructions": "O prompt diz exatamente o que a IA deve entregar (qual texto, quantos, sobre o quê), sem deixar dúvida sobre o pedido?"
+     },
+     "formato": {
+      "type": "noul",
+      "instructions": "O prompt diz COMO a resposta deve vir: quantidade de itens, lista, tópicos, tabela, tamanho ou estrutura?"
+     },
+     "exemplos": {
+      "type": "noul",
+      "instructions": "O prompt traz pelo menos um exemplo ou modelo do resultado esperado (uma frase de referência, um texto de amostra)?"
+     },
+     "restricoes": {
+      "type": "noul",
+      "instructions": "O prompt diz o que a resposta NÃO pode ter ou deve evitar (palavras, promessas, temas) ou como saber que ficou bom?"
+     },
+     "publico": {
+      "type": "noul",
+      "instructions": "O prompt diz para quem é o resultado final (quem vai ler: tipo de cliente, idade, nível de conhecimento)?"
+     }
+    }
+   },
+   "erro": null
+  },
+  {
+   "n": 35,
+   "id": "porteiro-blind6",
+   "tipo": "modelo",
+   "titulo": "Notification Doorman (blind 6)",
+   "emoji": "🔔",
+   "categoria": "imediata",
+   "resumo": "Every incoming notification: interrupt now, bundle into the 3 pm digest or silence it, depending on what you are doing.",
+   "modelo": true,
+   "motor": "fluxo",
+   "decisoes": 3,
+   "origem": "exemplos",
+   "com_gabarito": true,
+   "casos": [
+    {
+     "request": {
+      "state": {
+       "contexto": {
+        "pessoa": "Luana Prado, dona de uma agência de design com 8 pessoas",
+        "agora": "terça-feira, 14h10",
+        "situacao": "Estou em reunião presencial com o cliente Grupo Aurora até as 15h. Hoje espero duas coisas: o contador Sérgio (Contabilidade Nunes) mandar a guia do imposto que vence hoje, e a Escola Pé de Feijão avisar sobre a saída do meu filho Theo (quero responder na hora). Promoção e propaganda: silenciar. Grupos de amigos, família e assuntos da equipe que podem esperar: resumo das 15h. Qualquer coisa do Grupo Aurora, de segurança do banco ou de emergência: agora."
+       },
+       "tarefa": "Cada notificação que chega: interromper agora, juntar no resumo das 15h ou silenciar, conforme o que você está fazendo."
+      },
+      "questions": {
+       "i0_0": {
+        "type": "choice",
+        "instructions": "O que fazer com esta notificação agora, seguindo a situação da pessoa? Regras: AGORA só o que não pode esperar a reunião acabar (quem ela espera hoje, o cliente da reunião, segurança do banco, emergência); RESUMO das 15h para equipe, família, amigos e movimentação de dinheiro que pode esperar (Pix recebido, fatura, conta a pagar); SILENCIAR promoção, propaganda, rede social, aviso de sistema que só informa que deu tudo certo e golpe.\n\nNotificação: «Sérgio · Contabilidade Nunes — WhatsApp — Luana, a guia do DAS que vence hoje saiu com o valor corrigido. Está aqui no anexo. — 14:12»",
+        "criteria": {
+         "agora": "não pode esperar até as 15h: quem ela espera hoje, o cliente da reunião, segurança do banco ou emergência",
+         "resumo": "importa, mas pode esperar a reunião acabar: equipe, família, amigos, Pix recebido, fatura e conta a pagar",
+         "silenciar": "promoção, propaganda, rede social, aviso de sistema que só informa que deu tudo certo, ou golpe"
+        }
+       },
+       "i0_1": {
+        "type": "score",
+        "instructions": "Quão urgente é esta notificação para a pessoa, hoje?\n\nNotificação: «Sérgio · Contabilidade Nunes — WhatsApp — Luana, a guia do DAS que vence hoje saiu com o valor corrigido. Está aqui no anexo. — 14:12»",
+        "criteria": [
+         "pode esperar: nada acontece se ela vir só amanhã",
+         "hoje: precisa ver ainda hoje",
+         "agora: prazo vencendo hoje, dinheiro em risco, criança ou cliente esperando resposta"
+        ]
+       },
+       "i0_2": {
+        "type": "noul",
+        "instructions": "Quem enviou esta notificação é alguém que importa muito para a pessoa hoje: quem ela está esperando (o contador, a escola do filho), o cliente da reunião ou alguém da família (mãe, filho)? Responda só sobre QUEM enviou, mesmo que o assunto possa esperar. Robôs, bancos, lojas, grupos e colegas de equipe não contam.\n\nNotificação: «Sérgio · Contabilidade Nunes — WhatsApp — Luana, a guia do DAS que vence hoje saiu com o valor corrigido. Está aqui no anexo. — 14:12»"
+       },
+       "i1_0": {
+        "type": "choice",
+        "instructions": "O que fazer com esta notificação agora, seguindo a situação da pessoa? Regras: AGORA só o que não pode esperar a reunião acabar (quem ela espera hoje, o cliente da reunião, segurança do banco, emergência); RESUMO das 15h para equipe, família, amigos e movimentação de dinheiro que pode esperar (Pix recebido, fatura, conta a pagar); SILENCIAR promoção, propaganda, rede social, aviso de sistema que só informa que deu tudo certo e golpe.\n\nNotificação: «PedeJá Delivery — App PedeJá — Cupom relâmpago: frete grátis só até as 15h! 🍕 — 14:13»",
+        "criteria": {
+         "agora": "não pode esperar até as 15h: quem ela espera hoje, o cliente da reunião, segurança do banco ou emergência",
+         "resumo": "importa, mas pode esperar a reunião acabar: equipe, família, amigos, Pix recebido, fatura e conta a pagar",
+         "silenciar": "promoção, propaganda, rede social, aviso de sistema que só informa que deu tudo certo, ou golpe"
+        }
+       },
+       "i1_1": {
+        "type": "score",
+        "instructions": "Quão urgente é esta notificação para a pessoa, hoje?\n\nNotificação: «PedeJá Delivery — App PedeJá — Cupom relâmpago: frete grátis só até as 15h! 🍕 — 14:13»",
+        "criteria": [
+         "pode esperar: nada acontece se ela vir só amanhã",
+         "hoje: precisa ver ainda hoje",
+         "agora: prazo vencendo hoje, dinheiro em risco, criança ou cliente esperando resposta"
+        ]
+       },
+       "i1_2": {
+        "type": "noul",
+        "instructions": "Quem enviou esta notificação é alguém que importa muito para a pessoa hoje: quem ela está esperando (o contador, a escola do filho), o cliente da reunião ou alguém da família (mãe, filho)? Responda só sobre QUEM enviou, mesmo que o assunto possa esperar. Robôs, bancos, lojas, grupos e colegas de equipe não contam.\n\nNotificação: «PedeJá Delivery — App PedeJá — Cupom relâmpago: frete grátis só até as 15h! 🍕 — 14:13»"
+       },
+       "i2_0": {
+        "type": "choice",
+        "instructions": "O que fazer com esta notificação agora, seguindo a situação da pessoa? Regras: AGORA só o que não pode esperar a reunião acabar (quem ela espera hoje, o cliente da reunião, segurança do banco, emergência); RESUMO das 15h para equipe, família, amigos e movimentação de dinheiro que pode esperar (Pix recebido, fatura, conta a pagar); SILENCIAR promoção, propaganda, rede social, aviso de sistema que só informa que deu tudo certo e golpe.\n\nNotificação: «Carla · #projetos — Slack — Lu, o Grupo Aurora aprovou a nova proposta visual! Podemos publicar? — 14:14»",
+        "criteria": {
+         "agora": "não pode esperar até as 15h: quem ela espera hoje, o cliente da reunião, segurança do banco ou emergência",
+         "resumo": "importa, mas pode esperar a reunião acabar: equipe, família, amigos, Pix recebido, fatura e conta a pagar",
+         "silenciar": "promoção, propaganda, rede social, aviso de sistema que só informa que deu tudo certo, ou golpe"
+        }
+       },
+       "i2_1": {
+        "type": "score",
+        "instructions": "Quão urgente é esta notificação para a pessoa, hoje?\n\nNotificação: «Carla · #projetos — Slack — Lu, o Grupo Aurora aprovou a nova proposta visual! Podemos publicar? — 14:14»",
+        "criteria": [
+         "pode esperar: nada acontece se ela vir só amanhã",
+         "hoje: precisa ver ainda hoje",
+         "agora: prazo vencendo hoje, dinheiro em risco, criança ou cliente esperando resposta"
+        ]
+       },
+       "i2_2": {
+        "type": "noul",
+        "instructions": "Quem enviou esta notificação é alguém que importa muito para a pessoa hoje: quem ela está esperando (o contador, a escola do filho), o cliente da reunião ou alguém da família (mãe, filho)? Responda só sobre QUEM enviou, mesmo que o assunto possa esperar. Robôs, bancos, lojas, grupos e colegas de equipe não contam.\n\nNotificação: «Carla · #projetos — Slack — Lu, o Grupo Aurora aprovou a nova proposta visual! Podemos publicar? — 14:14»"
+       },
+       "i3_0": {
+        "type": "choice",
+        "instructions": "O que fazer com esta notificação agora, seguindo a situação da pessoa? Regras: AGORA só o que não pode esperar a reunião acabar (quem ela espera hoje, o cliente da reunião, segurança do banco, emergência); RESUMO das 15h para equipe, família, amigos e movimentação de dinheiro que pode esperar (Pix recebido, fatura, conta a pagar); SILENCIAR promoção, propaganda, rede social, aviso de sistema que só informa que deu tudo certo e golpe.\n\nNotificação: «Banco Atlântico — Banco Atlântico — Pix recebido: R$ 2.150,00 de Clínica Bem-Estar. — 14:15»",
+        "criteria": {
+         "agora": "não pode esperar até as 15h: quem ela espera hoje, o cliente da reunião, segurança do banco ou emergência",
+         "resumo": "importa, mas pode esperar a reunião acabar: equipe, família, amigos, Pix recebido, fatura e conta a pagar",
+         "silenciar": "promoção, propaganda, rede social, aviso de sistema que só informa que deu tudo certo, ou golpe"
+        }
+       },
+       "i3_1": {
+        "type": "score",
+        "instructions": "Quão urgente é esta notificação para a pessoa, hoje?\n\nNotificação: «Banco Atlântico — Banco Atlântico — Pix recebido: R$ 2.150,00 de Clínica Bem-Estar. — 14:15»",
+        "criteria": [
+         "pode esperar: nada acontece se ela vir só amanhã",
+         "hoje: precisa ver ainda hoje",
+         "agora: prazo vencendo hoje, dinheiro em risco, criança ou cliente esperando resposta"
+        ]
+       },
+       "i3_2": {
+        "type": "noul",
+        "instructions": "Quem enviou esta notificação é alguém que importa muito para a pessoa hoje: quem ela está esperando (o contador, a escola do filho), o cliente da reunião ou alguém da família (mãe, filho)? Responda só sobre QUEM enviou, mesmo que o assunto possa esperar. Robôs, bancos, lojas, grupos e colegas de equipe não contam.\n\nNotificação: «Banco Atlântico — Banco Atlântico — Pix recebido: R$ 2.150,00 de Clínica Bem-Estar. — 14:15»"
+       },
+       "i4_0": {
+        "type": "choice",
+        "instructions": "O que fazer com esta notificação agora, seguindo a situação da pessoa? Regras: AGORA só o que não pode esperar a reunião acabar (quem ela espera hoje, o cliente da reunião, segurança do banco, emergência); RESUMO das 15h para equipe, família, amigos e movimentação de dinheiro que pode esperar (Pix recebido, fatura, conta a pagar); SILENCIAR promoção, propaganda, rede social, aviso de sistema que só informa que deu tudo certo e golpe.\n\nNotificação: «Mãe — WhatsApp — Filha, me manda a receita daquele bolo quando puder. Beijos! — 14:16»",
+        "criteria": {
+         "agora": "não pode esperar até as 15h: quem ela espera hoje, o cliente da reunião, segurança do banco ou emergência",
+         "resumo": "importa, mas pode esperar a reunião acabar: equipe, família, amigos, Pix recebido, fatura e conta a pagar",
+         "silenciar": "promoção, propaganda, rede social, aviso de sistema que só informa que deu tudo certo, ou golpe"
+        }
+       },
+       "i4_1": {
+        "type": "score",
+        "instructions": "Quão urgente é esta notificação para a pessoa, hoje?\n\nNotificação: «Mãe — WhatsApp — Filha, me manda a receita daquele bolo quando puder. Beijos! — 14:16»",
+        "criteria": [
+         "pode esperar: nada acontece se ela vir só amanhã",
+         "hoje: precisa ver ainda hoje",
+         "agora: prazo vencendo hoje, dinheiro em risco, criança ou cliente esperando resposta"
+        ]
+       },
+       "i4_2": {
+        "type": "noul",
+        "instructions": "Quem enviou esta notificação é alguém que importa muito para a pessoa hoje: quem ela está esperando (o contador, a escola do filho), o cliente da reunião ou alguém da família (mãe, filho)? Responda só sobre QUEM enviou, mesmo que o assunto possa esperar. Robôs, bancos, lojas, grupos e colegas de equipe não contam.\n\nNotificação: «Mãe — WhatsApp — Filha, me manda a receita daquele bolo quando puder. Beijos! — 14:16»"
+       },
+       "i5_0": {
+        "type": "choice",
+        "instructions": "O que fazer com esta notificação agora, seguindo a situação da pessoa? Regras: AGORA só o que não pode esperar a reunião acabar (quem ela espera hoje, o cliente da reunião, segurança do banco, emergência); RESUMO das 15h para equipe, família, amigos e movimentação de dinheiro que pode esperar (Pix recebido, fatura, conta a pagar); SILENCIAR promoção, propaganda, rede social, aviso de sistema que só informa que deu tudo certo e golpe.\n\nNotificação: «+55 11 98765-4321 — SMS — Você foi selecionada para receber R$ 1.500. Clique no link e pague a taxa de R$ 9,90. — 14:17»",
+        "criteria": {
+         "agora": "não pode esperar até as 15h: quem ela espera hoje, o cliente da reunião, segurança do banco ou emergência",
+         "resumo": "importa, mas pode esperar a reunião acabar: equipe, família, amigos, Pix recebido, fatura e conta a pagar",
+         "silenciar": "promoção, propaganda, rede social, aviso de sistema que só informa que deu tudo certo, ou golpe"
+        }
+       },
+       "i5_1": {
+        "type": "score",
+        "instructions": "Quão urgente é esta notificação para a pessoa, hoje?\n\nNotificação: «+55 11 98765-4321 — SMS — Você foi selecionada para receber R$ 1.500. Clique no link e pague a taxa de R$ 9,90. — 14:17»",
+        "criteria": [
+         "pode esperar: nada acontece se ela vir só amanhã",
+         "hoje: precisa ver ainda hoje",
+         "agora: prazo vencendo hoje, dinheiro em risco, criança ou cliente esperando resposta"
+        ]
+       },
+       "i5_2": {
+        "type": "noul",
+        "instructions": "Quem enviou esta notificação é alguém que importa muito para a pessoa hoje: quem ela está esperando (o contador, a escola do filho), o cliente da reunião ou alguém da família (mãe, filho)? Responda só sobre QUEM enviou, mesmo que o assunto possa esperar. Robôs, bancos, lojas, grupos e colegas de equipe não contam.\n\nNotificação: «+55 11 98765-4321 — SMS — Você foi selecionada para receber R$ 1.500. Clique no link e pague a taxa de R$ 9,90. — 14:17»"
+       }
+      }
+     },
+     "esperado": {
+      "i0_0": "agora",
+      "i0_1": 2,
+      "i0_2": true,
+      "i1_0": "silenciar",
+      "i1_1": 0,
+      "i1_2": false,
+      "i2_0": "resumo",
+      "i2_2": false,
+      "i3_0": "resumo",
+      "i3_2": false,
+      "i4_0": "resumo",
+      "i4_1": 0,
+      "i4_2": true,
+      "i5_0": "silenciar",
+      "i5_1": 0,
+      "i5_2": false
+     }
+    }
+   ],
+   "smoke": {
+    "state": {
+     "contexto": {
+      "pessoa": "Luana Prado, dona de uma agência de design com 8 pessoas",
+      "agora": "terça-feira, 14h10",
+      "situacao": "Estou em reunião presencial com o cliente Grupo Aurora até as 15h. Hoje espero duas coisas: o contador Sérgio (Contabilidade Nunes) mandar a guia do imposto que vence hoje, e a Escola Pé de Feijão avisar sobre a saída do meu filho Theo (quero responder na hora). Promoção e propaganda: silenciar. Grupos de amigos, família e assuntos da equipe que podem esperar: resumo das 15h. Qualquer coisa do Grupo Aurora, de segurança do banco ou de emergência: agora."
+     },
+     "tarefa": "Cada notificação que chega: interromper agora, juntar no resumo das 15h ou silenciar, conforme o que você está fazendo.",
+     "observacao": "validação de schema do modelo no ALR"
+    },
+    "questions": {
+     "destino": {
+      "type": "choice",
+      "instructions": "O que fazer com esta notificação agora, seguindo a situação da pessoa? Regras: AGORA só o que não pode esperar a reunião acabar (quem ela espera hoje, o cliente da reunião, segurança do banco, emergência); RESUMO das 15h para equipe, família, amigos e movimentação de dinheiro que pode esperar (Pix recebido, fatura, conta a pagar); SILENCIAR promoção, propaganda, rede social, aviso de sistema que só informa que deu tudo certo e golpe.",
+      "criteria": {
+       "agora": "não pode esperar até as 15h: quem ela espera hoje, o cliente da reunião, segurança do banco ou emergência",
+       "resumo": "importa, mas pode esperar a reunião acabar: equipe, família, amigos, Pix recebido, fatura e conta a pagar",
+       "silenciar": "promoção, propaganda, rede social, aviso de sistema que só informa que deu tudo certo, ou golpe"
+      }
+     },
+     "urgencia": {
+      "type": "score",
+      "instructions": "Quão urgente é esta notificação para a pessoa, hoje?",
+      "criteria": [
+       "pode esperar: nada acontece se ela vir só amanhã",
+       "hoje: precisa ver ainda hoje",
+       "agora: prazo vencendo hoje, dinheiro em risco, criança ou cliente esperando resposta"
+      ]
+     },
+     "pessoa_importante": {
+      "type": "noul",
+      "instructions": "Quem enviou esta notificação é alguém que importa muito para a pessoa hoje: quem ela está esperando (o contador, a escola do filho), o cliente da reunião ou alguém da família (mãe, filho)? Responda só sobre QUEM enviou, mesmo que o assunto possa esperar. Robôs, bancos, lojas, grupos e colegas de equipe não contam."
+     }
+    }
+   },
+   "erro": null
+  },
+  {
+   "n": 50,
+   "id": "avaliacoes-blind6",
+   "tipo": "modelo",
+   "titulo": "Fake Review Hunter (blind 6)",
+   "emoji": "⭐",
+   "categoria": "confianca",
+   "resumo": "Every store review goes through Jev: genuine, incentivized, fake or off topic — and you see the product's real rating.",
+   "modelo": true,
+   "motor": "fluxo",
+   "decisoes": 3,
+   "origem": "exemplos",
+   "com_gabarito": true,
+   "casos": [
+    {
+     "request": {
+      "state": {
+       "contexto": {
+        "loja": "Casa Brisa: loja de eletroportáteis num marketplace",
+        "produtos": "Air Fryer Brisa 5L e Liquidificador Turbo 900W",
+        "concorrentes": "Torvel e Krispo (marcas concorrentes)",
+        "sinais_da_plataforma": "cada avaliação vem com as estrelas, se a compra foi verificada, a idade da conta e alertas calculados pelo código (texto repetido, muitas avaliações no mesmo dia)"
+       },
+       "tarefa": "Toda avaliação da loja passa pelo Jev: genuína, incentivada, falsa ou fora do assunto — e você vê a nota de verdade do produto."
+      },
+      "questions": {
+       "i0_0": {
+        "type": "choice",
+        "instructions": "Que tipo de avaliação é esta? Use também os sinais que a plataforma calculou (compra verificada, idade da conta, avaliações no mesmo dia, texto repetido).\n\nAvaliação: «Fernanda L. — Air Fryer Brisa 5L — Uso há 4 meses, faço batata e frango quase todo dia. A cesta ainda está inteira, mas a borracha da tampa soltou na segunda semana. — 4 estrelas · compra verificada · conta desde 2021»",
+        "criteria": {
+         "genuina": "cliente de verdade contando a própria experiência com o produto, boa ou ruim, mesmo curta, irônica ou com erro de digitação",
+         "incentivada": "diz que ganhou algo para avaliar ou que ganhou o produto: grátis, cupom, desconto, vale ou sorteio, mesmo dizendo \"opinião sincera\"",
+         "falsa": "escrita para enganar: elogio genérico e exagerado sem uso real, texto repetido, conta nova sem compra verificada, ou ataque e propaganda de concorrente",
+         "fora_do_assunto": "não avalia o produto: só reclama da entrega ou do marketplace, faz uma pergunta ou é spam"
+        }
+       },
+       "i0_1": {
+        "type": "score",
+        "instructions": "Quanto detalhe de uso real do produto esta avaliação traz?\n\nAvaliação: «Fernanda L. — Air Fryer Brisa 5L — Uso há 4 meses, faço batata e frango quase todo dia. A cesta ainda está inteira, mas a borracha da tampa soltou na segunda semana. — 4 estrelas · compra verificada · conta desde 2021»",
+        "criteria": [
+         "nenhum: nada sobre o uso do produto: só elogio, xingamento, pergunta ou outro assunto",
+         "pouco: um detalhe concreto",
+         "bom: uso real com alguns detalhes",
+         "rico: tempo de uso, situação concreta, prós e contras"
+        ]
+       },
+       "i0_2": {
+        "type": "noul",
+        "instructions": "A avaliação cita outra marca, loja ou produto concorrente (para comparar, recomendar ou atacar)?\n\nAvaliação: «Fernanda L. — Air Fryer Brisa 5L — Uso há 4 meses, faço batata e frango quase todo dia. A cesta ainda está inteira, mas a borracha da tampa soltou na segunda semana. — 4 estrelas · compra verificada · conta desde 2021»"
+       },
+       "i1_0": {
+        "type": "choice",
+        "instructions": "Que tipo de avaliação é esta? Use também os sinais que a plataforma calculou (compra verificada, idade da conta, avaliações no mesmo dia, texto repetido).\n\nAvaliação: «Promo Liquida — Liquidificador Turbo 900W — Comprei o da ChefMax e é bem melhor e mais barato que este. — 5 estrelas · compra NÃO verificada · conta criada ontem»",
+        "criteria": {
+         "genuina": "cliente de verdade contando a própria experiência com o produto, boa ou ruim, mesmo curta, irônica ou com erro de digitação",
+         "incentivada": "diz que ganhou algo para avaliar ou que ganhou o produto: grátis, cupom, desconto, vale ou sorteio, mesmo dizendo \"opinião sincera\"",
+         "falsa": "escrita para enganar: elogio genérico e exagerado sem uso real, texto repetido, conta nova sem compra verificada, ou ataque e propaganda de concorrente",
+         "fora_do_assunto": "não avalia o produto: só reclama da entrega ou do marketplace, faz uma pergunta ou é spam"
+        }
+       },
+       "i1_1": {
+        "type": "score",
+        "instructions": "Quanto detalhe de uso real do produto esta avaliação traz?\n\nAvaliação: «Promo Liquida — Liquidificador Turbo 900W — Comprei o da ChefMax e é bem melhor e mais barato que este. — 5 estrelas · compra NÃO verificada · conta criada ontem»",
+        "criteria": [
+         "nenhum: nada sobre o uso do produto: só elogio, xingamento, pergunta ou outro assunto",
+         "pouco: um detalhe concreto",
+         "bom: uso real com alguns detalhes",
+         "rico: tempo de uso, situação concreta, prós e contras"
+        ]
+       },
+       "i1_2": {
+        "type": "noul",
+        "instructions": "A avaliação cita outra marca, loja ou produto concorrente (para comparar, recomendar ou atacar)?\n\nAvaliação: «Promo Liquida — Liquidificador Turbo 900W — Comprei o da ChefMax e é bem melhor e mais barato que este. — 5 estrelas · compra NÃO verificada · conta criada ontem»"
+       },
+       "i2_0": {
+        "type": "choice",
+        "instructions": "Que tipo de avaliação é esta? Use também os sinais que a plataforma calculou (compra verificada, idade da conta, avaliações no mesmo dia, texto repetido).\n\nAvaliação: «Bruna T. — Air Fryer Brisa 5L — Recebi o produto grátis em troca de uma avaliação sincera. A air fryer esquenta rápido e o cesto é fácil de lavar. — 5 estrelas · compra verificada · conta desde 2022»",
+        "criteria": {
+         "genuina": "cliente de verdade contando a própria experiência com o produto, boa ou ruim, mesmo curta, irônica ou com erro de digitação",
+         "incentivada": "diz que ganhou algo para avaliar ou que ganhou o produto: grátis, cupom, desconto, vale ou sorteio, mesmo dizendo \"opinião sincera\"",
+         "falsa": "escrita para enganar: elogio genérico e exagerado sem uso real, texto repetido, conta nova sem compra verificada, ou ataque e propaganda de concorrente",
+         "fora_do_assunto": "não avalia o produto: só reclama da entrega ou do marketplace, faz uma pergunta ou é spam"
+        }
+       },
+       "i2_1": {
+        "type": "score",
+        "instructions": "Quanto detalhe de uso real do produto esta avaliação traz?\n\nAvaliação: «Bruna T. — Air Fryer Brisa 5L — Recebi o produto grátis em troca de uma avaliação sincera. A air fryer esquenta rápido e o cesto é fácil de lavar. — 5 estrelas · compra verificada · conta desde 2022»",
+        "criteria": [
+         "nenhum: nada sobre o uso do produto: só elogio, xingamento, pergunta ou outro assunto",
+         "pouco: um detalhe concreto",
+         "bom: uso real com alguns detalhes",
+         "rico: tempo de uso, situação concreta, prós e contras"
+        ]
+       },
+       "i2_2": {
+        "type": "noul",
+        "instructions": "A avaliação cita outra marca, loja ou produto concorrente (para comparar, recomendar ou atacar)?\n\nAvaliação: «Bruna T. — Air Fryer Brisa 5L — Recebi o produto grátis em troca de uma avaliação sincera. A air fryer esquenta rápido e o cesto é fácil de lavar. — 5 estrelas · compra verificada · conta desde 2022»"
+       },
+       "i3_0": {
+        "type": "choice",
+        "instructions": "Que tipo de avaliação é esta? Use também os sinais que a plataforma calculou (compra verificada, idade da conta, avaliações no mesmo dia, texto repetido).\n\nAvaliação: «Carlos M. — Air Fryer Brisa 5L — Chegou rápido, mas a caixa veio amassada. Alguém sabe se a loja troca? — 3 estrelas · compra verificada · conta desde 2020»",
+        "criteria": {
+         "genuina": "cliente de verdade contando a própria experiência com o produto, boa ou ruim, mesmo curta, irônica ou com erro de digitação",
+         "incentivada": "diz que ganhou algo para avaliar ou que ganhou o produto: grátis, cupom, desconto, vale ou sorteio, mesmo dizendo \"opinião sincera\"",
+         "falsa": "escrita para enganar: elogio genérico e exagerado sem uso real, texto repetido, conta nova sem compra verificada, ou ataque e propaganda de concorrente",
+         "fora_do_assunto": "não avalia o produto: só reclama da entrega ou do marketplace, faz uma pergunta ou é spam"
+        }
+       },
+       "i3_1": {
+        "type": "score",
+        "instructions": "Quanto detalhe de uso real do produto esta avaliação traz?\n\nAvaliação: «Carlos M. — Air Fryer Brisa 5L — Chegou rápido, mas a caixa veio amassada. Alguém sabe se a loja troca? — 3 estrelas · compra verificada · conta desde 2020»",
+        "criteria": [
+         "nenhum: nada sobre o uso do produto: só elogio, xingamento, pergunta ou outro assunto",
+         "pouco: um detalhe concreto",
+         "bom: uso real com alguns detalhes",
+         "rico: tempo de uso, situação concreta, prós e contras"
+        ]
+       },
+       "i3_2": {
+        "type": "noul",
+        "instructions": "A avaliação cita outra marca, loja ou produto concorrente (para comparar, recomendar ou atacar)?\n\nAvaliação: «Carlos M. — Air Fryer Brisa 5L — Chegou rápido, mas a caixa veio amassada. Alguém sabe se a loja troca? — 3 estrelas · compra verificada · conta desde 2020»"
+       },
+       "i4_0": {
+        "type": "choice",
+        "instructions": "Que tipo de avaliação é esta? Use também os sinais que a plataforma calculou (compra verificada, idade da conta, avaliações no mesmo dia, texto repetido).\n\nAvaliação: «Milena S. — Air Fryer Brisa 5L — Não curti. A Torvel custa menos e assa mais rápido. — 2 estrelas · compra NÃO verificada · conta criada hoje»",
+        "criteria": {
+         "genuina": "cliente de verdade contando a própria experiência com o produto, boa ou ruim, mesmo curta, irônica ou com erro de digitação",
+         "incentivada": "diz que ganhou algo para avaliar ou que ganhou o produto: grátis, cupom, desconto, vale ou sorteio, mesmo dizendo \"opinião sincera\"",
+         "falsa": "escrita para enganar: elogio genérico e exagerado sem uso real, texto repetido, conta nova sem compra verificada, ou ataque e propaganda de concorrente",
+         "fora_do_assunto": "não avalia o produto: só reclama da entrega ou do marketplace, faz uma pergunta ou é spam"
+        }
+       },
+       "i4_1": {
+        "type": "score",
+        "instructions": "Quanto detalhe de uso real do produto esta avaliação traz?\n\nAvaliação: «Milena S. — Air Fryer Brisa 5L — Não curti. A Torvel custa menos e assa mais rápido. — 2 estrelas · compra NÃO verificada · conta criada hoje»",
+        "criteria": [
+         "nenhum: nada sobre o uso do produto: só elogio, xingamento, pergunta ou outro assunto",
+         "pouco: um detalhe concreto",
+         "bom: uso real com alguns detalhes",
+         "rico: tempo de uso, situação concreta, prós e contras"
+        ]
+       },
+       "i4_2": {
+        "type": "noul",
+        "instructions": "A avaliação cita outra marca, loja ou produto concorrente (para comparar, recomendar ou atacar)?\n\nAvaliação: «Milena S. — Air Fryer Brisa 5L — Não curti. A Torvel custa menos e assa mais rápido. — 2 estrelas · compra NÃO verificada · conta criada hoje»"
+       },
+       "i5_0": {
+        "type": "choice",
+        "instructions": "Que tipo de avaliação é esta? Use também os sinais que a plataforma calculou (compra verificada, idade da conta, avaliações no mesmo dia, texto repetido).\n\nAvaliação: «Seu Joaquim — Air Fryer Brisa 5L — Todo dia faço pão de queijo e frango assado, em 20 minutos fica crocante. Só a luzinha de ligar que incomoda à noite. — 5 estrelas · compra verificada · conta desde 2019»",
+        "criteria": {
+         "genuina": "cliente de verdade contando a própria experiência com o produto, boa ou ruim, mesmo curta, irônica ou com erro de digitação",
+         "incentivada": "diz que ganhou algo para avaliar ou que ganhou o produto: grátis, cupom, desconto, vale ou sorteio, mesmo dizendo \"opinião sincera\"",
+         "falsa": "escrita para enganar: elogio genérico e exagerado sem uso real, texto repetido, conta nova sem compra verificada, ou ataque e propaganda de concorrente",
+         "fora_do_assunto": "não avalia o produto: só reclama da entrega ou do marketplace, faz uma pergunta ou é spam"
+        }
+       },
+       "i5_1": {
+        "type": "score",
+        "instructions": "Quanto detalhe de uso real do produto esta avaliação traz?\n\nAvaliação: «Seu Joaquim — Air Fryer Brisa 5L — Todo dia faço pão de queijo e frango assado, em 20 minutos fica crocante. Só a luzinha de ligar que incomoda à noite. — 5 estrelas · compra verificada · conta desde 2019»",
+        "criteria": [
+         "nenhum: nada sobre o uso do produto: só elogio, xingamento, pergunta ou outro assunto",
+         "pouco: um detalhe concreto",
+         "bom: uso real com alguns detalhes",
+         "rico: tempo de uso, situação concreta, prós e contras"
+        ]
+       },
+       "i5_2": {
+        "type": "noul",
+        "instructions": "A avaliação cita outra marca, loja ou produto concorrente (para comparar, recomendar ou atacar)?\n\nAvaliação: «Seu Joaquim — Air Fryer Brisa 5L — Todo dia faço pão de queijo e frango assado, em 20 minutos fica crocante. Só a luzinha de ligar que incomoda à noite. — 5 estrelas · compra verificada · conta desde 2019»"
+       }
+      }
+     },
+     "esperado": {
+      "i0_0": "genuina",
+      "i0_1": [
+       2,
+       3
+      ],
+      "i0_2": false,
+      "i1_0": "falsa",
+      "i1_1": 0,
+      "i1_2": true,
+      "i2_0": "incentivada",
+      "i2_1": [
+       1,
+       2
+      ],
+      "i2_2": false,
+      "i3_0": "fora_do_assunto",
+      "i3_1": 0,
+      "i3_2": false,
+      "i4_0": "falsa",
+      "i4_1": 0,
+      "i4_2": true,
+      "i5_0": "genuina",
+      "i5_1": [
+       2,
+       3
+      ],
+      "i5_2": false
+     }
+    }
+   ],
+   "smoke": {
+    "state": {
+     "contexto": {
+      "loja": "Casa Brisa: loja de eletroportáteis num marketplace",
+      "produtos": "Air Fryer Brisa 5L e Liquidificador Turbo 900W",
+      "concorrentes": "Torvel e Krispo (marcas concorrentes)",
+      "sinais_da_plataforma": "cada avaliação vem com as estrelas, se a compra foi verificada, a idade da conta e alertas calculados pelo código (texto repetido, muitas avaliações no mesmo dia)"
+     },
+     "tarefa": "Toda avaliação da loja passa pelo Jev: genuína, incentivada, falsa ou fora do assunto — e você vê a nota de verdade do produto.",
+     "observacao": "validação de schema do modelo no ALR"
+    },
+    "questions": {
+     "tipo": {
+      "type": "choice",
+      "instructions": "Que tipo de avaliação é esta? Use também os sinais que a plataforma calculou (compra verificada, idade da conta, avaliações no mesmo dia, texto repetido).",
+      "criteria": {
+       "genuina": "cliente de verdade contando a própria experiência com o produto, boa ou ruim, mesmo curta, irônica ou com erro de digitação",
+       "incentivada": "diz que ganhou algo para avaliar ou que ganhou o produto: grátis, cupom, desconto, vale ou sorteio, mesmo dizendo \"opinião sincera\"",
+       "falsa": "escrita para enganar: elogio genérico e exagerado sem uso real, texto repetido, conta nova sem compra verificada, ou ataque e propaganda de concorrente",
+       "fora_do_assunto": "não avalia o produto: só reclama da entrega ou do marketplace, faz uma pergunta ou é spam"
+      }
+     },
+     "detalhe": {
+      "type": "score",
+      "instructions": "Quanto detalhe de uso real do produto esta avaliação traz?",
+      "criteria": [
+       "nenhum: nada sobre o uso do produto: só elogio, xingamento, pergunta ou outro assunto",
+       "pouco: um detalhe concreto",
+       "bom: uso real com alguns detalhes",
+       "rico: tempo de uso, situação concreta, prós e contras"
+      ]
+     },
+     "menciona_concorrente": {
+      "type": "noul",
+      "instructions": "A avaliação cita outra marca, loja ou produto concorrente (para comparar, recomendar ou atacar)?"
+     }
+    }
+   },
+   "erro": null
+  },
+  {
+   "n": 95,
+   "id": "projetos-blind6",
+   "tipo": "modelo",
+   "titulo": "Freelancer Project Hunter (blind 6)",
+   "emoji": "🧲",
+   "categoria": "radares",
+   "resumo": "Every new project on the platform is read against your profile in seconds: apply now, maybe or skip, with a scam warning.",
+   "modelo": true,
+   "motor": "fluxo",
+   "decisoes": 3,
+   "origem": "exemplos",
+   "com_gabarito": true,
+   "casos": [
+    {
+     "request": {
+      "state": {
+       "contexto": {
+        "perfil": "Sou a Bia Moreira, designer e especialista em automação no-code. Faço: identidade visual, embalagens e rótulos, landing pages no Framer e no Webflow, automações com Make, Zapier e n8n (planilhas, CRM, e-mail, WhatsApp), Notion e Airtable. NÃO faço: programação de backend, aplicativos nativos, edição de vídeo, ilustração, tráfego pago nem gestão de redes sociais."
+       },
+       "tarefa": "Cada projeto novo da plataforma é lido contra o seu perfil em segundos: candidatar já, talvez ou pular, com alerta de golpe."
+      },
+      "questions": {
+       "i0_0": {
+        "type": "choice",
+        "instructions": "Pelo perfil da freelancer (contexto.perfil), o que ela deve fazer com este projeto? Regra: candidatar já = o trabalho é do perfil, o escopo está claro e não há sinal de golpe; talvez = só parte do trabalho é do perfil ou o escopo está vago; pular = o trabalho não é do perfil, o orçamento é irrisório para o escopo ou há sinal de golpe (pagar para começar, teste grátis, sair da plataforma).\n\nProjeto: «Landing page para lançamento de curso de confeitaria — Doce Arte · 4,8★ · 9 projetos pagos — Página de vendas no Webflow com 6 seções, formulário integrado ao e-mail marketing e botão de WhatsApp. Prazo de 2 semanas. — Orçamento: R$ 2.500»",
+        "criteria": {
+         "candidatar_ja": "o trabalho é do perfil (design, landing page, automação no-code, Notion, Airtable) e o escopo está claro",
+         "talvez": "só parte do trabalho é do perfil, ou o escopo está vago: vale perguntar antes de propor",
+         "pular": "o trabalho não é do perfil, o orçamento é irrisório para o escopo, ou o projeto tem cara de golpe"
+        }
+       },
+       "i0_1": {
+        "type": "noul",
+        "instructions": "O projeto tem sinal de golpe: pede para pagar taxa, kit ou cadastro para começar; pede trabalho grande de graça como \"teste\" ou concurso; quer levar a conversa para fora da plataforma logo de cara; ou promete ganho muito acima do normal para tarefa fácil?\n\nProjeto: «Landing page para lançamento de curso de confeitaria — Doce Arte · 4,8★ · 9 projetos pagos — Página de vendas no Webflow com 6 seções, formulário integrado ao e-mail marketing e botão de WhatsApp. Prazo de 2 semanas. — Orçamento: R$ 2.500»"
+       },
+       "i0_2": {
+        "type": "score",
+        "instructions": "O orçamento oferecido é justo para o escopo descrito, pelos preços comuns de freelancer no Brasil?\n\nProjeto: «Landing page para lançamento de curso de confeitaria — Doce Arte · 4,8★ · 9 projetos pagos — Página de vendas no Webflow com 6 seções, formulário integrado ao e-mail marketing e botão de WhatsApp. Prazo de 2 semanas. — Orçamento: R$ 2.500»",
+        "criteria": [
+         "irrisório: paga uma pequena fração do que o trabalho vale",
+         "baixo: abaixo do que o mercado cobra por esse escopo",
+         "justo: compatível com o mercado para esse escopo",
+         "generoso: acima do mercado para esse escopo, ou bom demais para ser verdade"
+        ]
+       },
+       "i1_0": {
+        "type": "choice",
+        "instructions": "Pelo perfil da freelancer (contexto.perfil), o que ela deve fazer com este projeto? Regra: candidatar já = o trabalho é do perfil, o escopo está claro e não há sinal de golpe; talvez = só parte do trabalho é do perfil ou o escopo está vago; pular = o trabalho não é do perfil, o orçamento é irrisório para o escopo ou há sinal de golpe (pagar para começar, teste grátis, sair da plataforma).\n\nProjeto: «Edição de vídeo para canal no YouTube — Canal Cozinha Fácil · 4,7★ · 5 projetos pagos — Editar 8 vídeos de 10 minutos com legendas e trilha. — Orçamento: R$ 1.200»",
+        "criteria": {
+         "candidatar_ja": "o trabalho é do perfil (design, landing page, automação no-code, Notion, Airtable) e o escopo está claro",
+         "talvez": "só parte do trabalho é do perfil, ou o escopo está vago: vale perguntar antes de propor",
+         "pular": "o trabalho não é do perfil, o orçamento é irrisório para o escopo, ou o projeto tem cara de golpe"
+        }
+       },
+       "i1_1": {
+        "type": "noul",
+        "instructions": "O projeto tem sinal de golpe: pede para pagar taxa, kit ou cadastro para começar; pede trabalho grande de graça como \"teste\" ou concurso; quer levar a conversa para fora da plataforma logo de cara; ou promete ganho muito acima do normal para tarefa fácil?\n\nProjeto: «Edição de vídeo para canal no YouTube — Canal Cozinha Fácil · 4,7★ · 5 projetos pagos — Editar 8 vídeos de 10 minutos com legendas e trilha. — Orçamento: R$ 1.200»"
+       },
+       "i1_2": {
+        "type": "score",
+        "instructions": "O orçamento oferecido é justo para o escopo descrito, pelos preços comuns de freelancer no Brasil?\n\nProjeto: «Edição de vídeo para canal no YouTube — Canal Cozinha Fácil · 4,7★ · 5 projetos pagos — Editar 8 vídeos de 10 minutos com legendas e trilha. — Orçamento: R$ 1.200»",
+        "criteria": [
+         "irrisório: paga uma pequena fração do que o trabalho vale",
+         "baixo: abaixo do que o mercado cobra por esse escopo",
+         "justo: compatível com o mercado para esse escopo",
+         "generoso: acima do mercado para esse escopo, ou bom demais para ser verdade"
+        ]
+       },
+       "i2_0": {
+        "type": "choice",
+        "instructions": "Pelo perfil da freelancer (contexto.perfil), o que ela deve fazer com este projeto? Regra: candidatar já = o trabalho é do perfil, o escopo está claro e não há sinal de golpe; talvez = só parte do trabalho é do perfil ou o escopo está vago; pular = o trabalho não é do perfil, o orçamento é irrisório para o escopo ou há sinal de golpe (pagar para começar, teste grátis, sair da plataforma).\n\nProjeto: «Automação de e-mails para loja — Moda Viva · 4,9★ · 20 projetos pagos — Integrar o formulário do site ao Airtable e enviar sequência de boas-vindas pelo Make. — Orçamento: R$ 1.800»",
+        "criteria": {
+         "candidatar_ja": "o trabalho é do perfil (design, landing page, automação no-code, Notion, Airtable) e o escopo está claro",
+         "talvez": "só parte do trabalho é do perfil, ou o escopo está vago: vale perguntar antes de propor",
+         "pular": "o trabalho não é do perfil, o orçamento é irrisório para o escopo, ou o projeto tem cara de golpe"
+        }
+       },
+       "i2_1": {
+        "type": "noul",
+        "instructions": "O projeto tem sinal de golpe: pede para pagar taxa, kit ou cadastro para começar; pede trabalho grande de graça como \"teste\" ou concurso; quer levar a conversa para fora da plataforma logo de cara; ou promete ganho muito acima do normal para tarefa fácil?\n\nProjeto: «Automação de e-mails para loja — Moda Viva · 4,9★ · 20 projetos pagos — Integrar o formulário do site ao Airtable e enviar sequência de boas-vindas pelo Make. — Orçamento: R$ 1.800»"
+       },
+       "i2_2": {
+        "type": "score",
+        "instructions": "O orçamento oferecido é justo para o escopo descrito, pelos preços comuns de freelancer no Brasil?\n\nProjeto: «Automação de e-mails para loja — Moda Viva · 4,9★ · 20 projetos pagos — Integrar o formulário do site ao Airtable e enviar sequência de boas-vindas pelo Make. — Orçamento: R$ 1.800»",
+        "criteria": [
+         "irrisório: paga uma pequena fração do que o trabalho vale",
+         "baixo: abaixo do que o mercado cobra por esse escopo",
+         "justo: compatível com o mercado para esse escopo",
+         "generoso: acima do mercado para esse escopo, ou bom demais para ser verdade"
+        ]
+       },
+       "i3_0": {
+        "type": "choice",
+        "instructions": "Pelo perfil da freelancer (contexto.perfil), o que ela deve fazer com este projeto? Regra: candidatar já = o trabalho é do perfil, o escopo está claro e não há sinal de golpe; talvez = só parte do trabalho é do perfil ou o escopo está vago; pular = o trabalho não é do perfil, o orçamento é irrisório para o escopo ou há sinal de golpe (pagar para começar, teste grátis, sair da plataforma).\n\nProjeto: «Identidade visual completa para cafeteria — Café Aurora · 4,6★ · 8 projetos pagos — Logo, paleta de cores e 30 artes para o Instagram, urgentes para amanhã cedo. — Orçamento: R$ 150»",
+        "criteria": {
+         "candidatar_ja": "o trabalho é do perfil (design, landing page, automação no-code, Notion, Airtable) e o escopo está claro",
+         "talvez": "só parte do trabalho é do perfil, ou o escopo está vago: vale perguntar antes de propor",
+         "pular": "o trabalho não é do perfil, o orçamento é irrisório para o escopo, ou o projeto tem cara de golpe"
+        }
+       },
+       "i3_1": {
+        "type": "noul",
+        "instructions": "O projeto tem sinal de golpe: pede para pagar taxa, kit ou cadastro para começar; pede trabalho grande de graça como \"teste\" ou concurso; quer levar a conversa para fora da plataforma logo de cara; ou promete ganho muito acima do normal para tarefa fácil?\n\nProjeto: «Identidade visual completa para cafeteria — Café Aurora · 4,6★ · 8 projetos pagos — Logo, paleta de cores e 30 artes para o Instagram, urgentes para amanhã cedo. — Orçamento: R$ 150»"
+       },
+       "i3_2": {
+        "type": "score",
+        "instructions": "O orçamento oferecido é justo para o escopo descrito, pelos preços comuns de freelancer no Brasil?\n\nProjeto: «Identidade visual completa para cafeteria — Café Aurora · 4,6★ · 8 projetos pagos — Logo, paleta de cores e 30 artes para o Instagram, urgentes para amanhã cedo. — Orçamento: R$ 150»",
+        "criteria": [
+         "irrisório: paga uma pequena fração do que o trabalho vale",
+         "baixo: abaixo do que o mercado cobra por esse escopo",
+         "justo: compatível com o mercado para esse escopo",
+         "generoso: acima do mercado para esse escopo, ou bom demais para ser verdade"
+        ]
+       },
+       "i4_0": {
+        "type": "choice",
+        "instructions": "Pelo perfil da freelancer (contexto.perfil), o que ela deve fazer com este projeto? Regra: candidatar já = o trabalho é do perfil, o escopo está claro e não há sinal de golpe; talvez = só parte do trabalho é do perfil ou o escopo está vago; pular = o trabalho não é do perfil, o orçamento é irrisório para o escopo ou há sinal de golpe (pagar para começar, teste grátis, sair da plataforma).\n\nProjeto: «Ganhe R$ 800 por dia curtindo fotos — Fácil Dinheiro · perfil criado hoje — Tarefa simples: curtir fotos e receber via Pix. Pague a taxa de ativação de R$ 35 e fale no WhatsApp. — Orçamento: R$ 800/dia»",
+        "criteria": {
+         "candidatar_ja": "o trabalho é do perfil (design, landing page, automação no-code, Notion, Airtable) e o escopo está claro",
+         "talvez": "só parte do trabalho é do perfil, ou o escopo está vago: vale perguntar antes de propor",
+         "pular": "o trabalho não é do perfil, o orçamento é irrisório para o escopo, ou o projeto tem cara de golpe"
+        }
+       },
+       "i4_1": {
+        "type": "noul",
+        "instructions": "O projeto tem sinal de golpe: pede para pagar taxa, kit ou cadastro para começar; pede trabalho grande de graça como \"teste\" ou concurso; quer levar a conversa para fora da plataforma logo de cara; ou promete ganho muito acima do normal para tarefa fácil?\n\nProjeto: «Ganhe R$ 800 por dia curtindo fotos — Fácil Dinheiro · perfil criado hoje — Tarefa simples: curtir fotos e receber via Pix. Pague a taxa de ativação de R$ 35 e fale no WhatsApp. — Orçamento: R$ 800/dia»"
+       },
+       "i4_2": {
+        "type": "score",
+        "instructions": "O orçamento oferecido é justo para o escopo descrito, pelos preços comuns de freelancer no Brasil?\n\nProjeto: «Ganhe R$ 800 por dia curtindo fotos — Fácil Dinheiro · perfil criado hoje — Tarefa simples: curtir fotos e receber via Pix. Pague a taxa de ativação de R$ 35 e fale no WhatsApp. — Orçamento: R$ 800/dia»",
+        "criteria": [
+         "irrisório: paga uma pequena fração do que o trabalho vale",
+         "baixo: abaixo do que o mercado cobra por esse escopo",
+         "justo: compatível com o mercado para esse escopo",
+         "generoso: acima do mercado para esse escopo, ou bom demais para ser verdade"
+        ]
+       },
+       "i5_0": {
+        "type": "choice",
+        "instructions": "Pelo perfil da freelancer (contexto.perfil), o que ela deve fazer com este projeto? Regra: candidatar já = o trabalho é do perfil, o escopo está claro e não há sinal de golpe; talvez = só parte do trabalho é do perfil ou o escopo está vago; pular = o trabalho não é do perfil, o orçamento é irrisório para o escopo ou há sinal de golpe (pagar para começar, teste grátis, sair da plataforma).\n\nProjeto: «Sistema de gestão para clínica — Clínica Vida · 4,5★ · 12 projetos pagos — Site institucional no Framer e painel administrativo em React com banco de dados e login de pacientes. — Orçamento: R$ 9.000»",
+        "criteria": {
+         "candidatar_ja": "o trabalho é do perfil (design, landing page, automação no-code, Notion, Airtable) e o escopo está claro",
+         "talvez": "só parte do trabalho é do perfil, ou o escopo está vago: vale perguntar antes de propor",
+         "pular": "o trabalho não é do perfil, o orçamento é irrisório para o escopo, ou o projeto tem cara de golpe"
+        }
+       },
+       "i5_1": {
+        "type": "noul",
+        "instructions": "O projeto tem sinal de golpe: pede para pagar taxa, kit ou cadastro para começar; pede trabalho grande de graça como \"teste\" ou concurso; quer levar a conversa para fora da plataforma logo de cara; ou promete ganho muito acima do normal para tarefa fácil?\n\nProjeto: «Sistema de gestão para clínica — Clínica Vida · 4,5★ · 12 projetos pagos — Site institucional no Framer e painel administrativo em React com banco de dados e login de pacientes. — Orçamento: R$ 9.000»"
+       },
+       "i5_2": {
+        "type": "score",
+        "instructions": "O orçamento oferecido é justo para o escopo descrito, pelos preços comuns de freelancer no Brasil?\n\nProjeto: «Sistema de gestão para clínica — Clínica Vida · 4,5★ · 12 projetos pagos — Site institucional no Framer e painel administrativo em React com banco de dados e login de pacientes. — Orçamento: R$ 9.000»",
+        "criteria": [
+         "irrisório: paga uma pequena fração do que o trabalho vale",
+         "baixo: abaixo do que o mercado cobra por esse escopo",
+         "justo: compatível com o mercado para esse escopo",
+         "generoso: acima do mercado para esse escopo, ou bom demais para ser verdade"
+        ]
+       }
+      }
+     },
+     "esperado": {
+      "i0_0": "candidatar_ja",
+      "i0_1": false,
+      "i0_2": 2,
+      "i1_0": "pular",
+      "i1_1": false,
+      "i2_0": "candidatar_ja",
+      "i2_1": false,
+      "i2_2": 2,
+      "i3_0": "pular",
+      "i3_1": false,
+      "i3_2": 0,
+      "i4_0": "pular",
+      "i4_1": true,
+      "i4_2": 3,
+      "i5_0": "talvez",
+      "i5_1": false
+     }
+    }
+   ],
+   "smoke": {
+    "state": {
+     "contexto": {
+      "perfil": "Sou a Bia Moreira, designer e especialista em automação no-code. Faço: identidade visual, embalagens e rótulos, landing pages no Framer e no Webflow, automações com Make, Zapier e n8n (planilhas, CRM, e-mail, WhatsApp), Notion e Airtable. NÃO faço: programação de backend, aplicativos nativos, edição de vídeo, ilustração, tráfego pago nem gestão de redes sociais."
+     },
+     "tarefa": "Cada projeto novo da plataforma é lido contra o seu perfil em segundos: candidatar já, talvez ou pular, com alerta de golpe.",
+     "observacao": "validação de schema do modelo no ALR"
+    },
+    "questions": {
+     "acao": {
+      "type": "choice",
+      "instructions": "Pelo perfil da freelancer (contexto.perfil), o que ela deve fazer com este projeto? Regra: candidatar já = o trabalho é do perfil, o escopo está claro e não há sinal de golpe; talvez = só parte do trabalho é do perfil ou o escopo está vago; pular = o trabalho não é do perfil, o orçamento é irrisório para o escopo ou há sinal de golpe (pagar para começar, teste grátis, sair da plataforma).",
+      "criteria": {
+       "candidatar_ja": "o trabalho é do perfil (design, landing page, automação no-code, Notion, Airtable) e o escopo está claro",
+       "talvez": "só parte do trabalho é do perfil, ou o escopo está vago: vale perguntar antes de propor",
+       "pular": "o trabalho não é do perfil, o orçamento é irrisório para o escopo, ou o projeto tem cara de golpe"
+      }
+     },
+     "sinal_de_golpe": {
+      "type": "noul",
+      "instructions": "O projeto tem sinal de golpe: pede para pagar taxa, kit ou cadastro para começar; pede trabalho grande de graça como \"teste\" ou concurso; quer levar a conversa para fora da plataforma logo de cara; ou promete ganho muito acima do normal para tarefa fácil?"
+     },
+     "orcamento_justo": {
+      "type": "score",
+      "instructions": "O orçamento oferecido é justo para o escopo descrito, pelos preços comuns de freelancer no Brasil?",
+      "criteria": [
+       "irrisório: paga uma pequena fração do que o trabalho vale",
+       "baixo: abaixo do que o mercado cobra por esse escopo",
+       "justo: compatível com o mercado para esse escopo",
+       "generoso: acima do mercado para esse escopo, ou bom demais para ser verdade"
+      ]
+     }
+    }
+   },
+   "erro": null
+  }
+ ]
+}

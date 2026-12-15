@@ -1,4 +1,5 @@
 pub mod city_routing;
+pub mod waypoint_optimizer;
 pub use city_routing::*;
 
 use alr_world::{Vec3, WorldState};

@@ -51,11 +51,11 @@ impl ResponsePatternLearner {
             "KB-001".to_string(),
             KnowledgeArticle {
                 id: "KB-001".to_string(),
-                title: "Política de Estornos e Prazos Bancários".to_string(),
-                category: "Financeiro".to_string(),
-                summary: "Prazos para estorno em cartão de crédito e PIX".to_string(),
-                content: "Estornos no cartão são processados em até 5 a 10 dias úteis e creditados em até 2 faturas. Pagamentos via PIX são estornados na mesma conta em até 24 horas úteis.".to_string(),
-                tags: vec!["estorno".into(), "reembolso".into(), "pix".into(), "cartao".into()],
+                title: "Refund Policy and Bank Processing Times".to_string(),
+                category: "Finance".to_string(),
+                summary: "Credit card and PIX refund timeframes".to_string(),
+                content: "Card refunds are processed within 5 to 10 business days and credited within up to 2 billing statements. PIX payments are refunded to the same account within 24 business hours.".to_string(),
+                tags: vec!["estorno".into(), "reembolso".into(), "pix".into(), "cartao".into()], // i18n-exempt: Portuguese tags support localized customer queries.
             },
         );
 
@@ -63,11 +63,11 @@ impl ResponsePatternLearner {
             "KB-002".to_string(),
             KnowledgeArticle {
                 id: "KB-002".to_string(),
-                title: "Procedimento para Cobrança Duplicada".to_string(),
-                category: "Financeiro".to_string(),
-                summary: "Cancelamento de transação excedente por duplicidade".to_string(),
-                content: "Ao identificar duas cobranças idênticas de mesmo valor e horário, a adquirente cancela a segunda transação automaticamente. O comprovante de cancelamento é gerado de imediato.".to_string(),
-                tags: vec!["duplicada".into(), "cobranca".into(), "duas vezes".into()],
+                title: "Duplicate Charge Procedure".to_string(),
+                category: "Finance".to_string(),
+                summary: "Reversal of an Extra Duplicate Transaction".to_string(),
+                content: "When two identical charges with the same amount and time are identified, the payment acquirer automatically cancels the second transaction. The cancellation receipt is generated immediately.".to_string(),
+                tags: vec!["duplicada".into(), "cobranca".into(), "duas vezes".into()], // i18n-exempt: Portuguese tags support localized customer queries.
             },
         );
 
@@ -75,11 +75,11 @@ impl ResponsePatternLearner {
             "KB-003".to_string(),
             KnowledgeArticle {
                 id: "KB-003".to_string(),
-                title: "Falhas de Pagamento e 2ª Via de Boletos/PIX".to_string(),
-                category: "Pagamentos".to_string(),
-                summary: "Como reemitir pagamentos não processados ou vencidos".to_string(),
-                content: "Boletos vencidos ou chaves PIX expiradas podem ser reemitidos instantaneamente com nova data de vencimento sem acréscimo de juros ou multa.".to_string(),
-                tags: vec!["boleto".into(), "segunda via".into(), "pix".into(), "recusado".into()],
+                title: "Payment Failures and Payment Slip/PIX Reissues".to_string(),
+                category: "Payments".to_string(),
+                summary: "How to Reissue Unprocessed or Expired Payments".to_string(),
+                content: "Expired payment slips or PIX keys can be reissued instantly with a new due date, without added interest or fees.".to_string(),
+                tags: vec!["boleto".into(), "segunda via".into(), "pix".into(), "recusado".into()], // i18n-exempt: Portuguese tags support localized customer queries.
             },
         );
 
@@ -87,11 +87,11 @@ impl ResponsePatternLearner {
             "KB-004".to_string(),
             KnowledgeArticle {
                 id: "KB-004".to_string(),
-                title: "Cancelamento e Direito de Arrependimento".to_string(),
-                category: "Pedidos".to_string(),
-                summary: "Regras de cancelamento em até 7 dias conforme CDC".to_string(),
-                content: "O cancelamento pode ser efetuado antes do envio com 100% de devolução. Caso o produto já tenha sido despachado, aplica-se o direito de arrependimento em até 7 dias corridos após a entrega.".to_string(),
-                tags: vec!["cancelar".into(), "desistencia".into(), "cdc".into(), "7 dias".into()],
+                title: "Cancellation and Right of Withdrawal".to_string(),
+                category: "Orders".to_string(),
+                summary: "Cancellation rules within 7 days under the Brazilian Consumer Defense Code (CDC)".to_string(),
+                content: "Cancellation can be completed before shipment for a full refund. If the product has already shipped, the right of withdrawal applies within 7 calendar days after delivery.".to_string(),
+                tags: vec!["cancelar".into(), "desistencia".into(), "cdc".into(), "7 dias".into()], // i18n-exempt: Portuguese tags support localized customer queries.
             },
         );
 
@@ -99,11 +99,11 @@ impl ResponsePatternLearner {
             "KB-005".to_string(),
             KnowledgeArticle {
                 id: "KB-005".to_string(),
-                title: "Rastreamento e Acompanhamento de Entregas".to_string(),
-                category: "Logística".to_string(),
-                summary: "Consulta do status e código de rastreio de encomendas".to_string(),
-                content: "O código de rastreamento é ativado no sistema em até 24 horas úteis após a postagem. As atualizações ocorrem a cada movimentação entre centros de distribuição.".to_string(),
-                tags: vec!["rastreio".into(), "correios".into(), "entrega".into(), "onde esta".into()],
+                title: "Shipment Tracking".to_string(),
+                category: "Logistics".to_string(),
+                summary: "Check order status and tracking code".to_string(),
+                content: "The tracking code is activated in the system within 24 business hours after the package is posted. Updates are made whenever the package moves between distribution centers.".to_string(),
+                tags: vec!["rastreio".into(), "correios".into(), "entrega".into(), "onde esta".into()], // i18n-exempt: Portuguese tags support localized customer queries.
             },
         );
 
@@ -111,11 +111,11 @@ impl ResponsePatternLearner {
             "KB-006".to_string(),
             KnowledgeArticle {
                 id: "KB-006".to_string(),
-                title: "Emissão de 2ª Via de Nota Fiscal (NF-e/DANFE)".to_string(),
-                category: "Fiscal".to_string(),
-                summary: "Reenvio da DANFE e chave de acesso da NF-e".to_string(),
-                content: "A 2ª via da nota fiscal eletrônica pode ser baixada em formato PDF e XML diretamente ou enviada por e-mail e WhatsApp em até 1 minuto.".to_string(),
-                tags: vec!["nota fiscal".into(), "danfe".into(), "xml".into(), "nfe".into()],
+                title: "Duplicate Electronic Invoice (NF-e/DANFE)".to_string(),
+                category: "Tax".to_string(),
+                summary: "Resending the DANFE and NF-e access key".to_string(),
+                content: "The duplicate electronic invoice can be downloaded as a PDF or XML file, or sent by email or WhatsApp within 1 minute.".to_string(),
+                tags: vec!["nota fiscal".into(), "danfe".into(), "xml".into(), "nfe".into()], // i18n-exempt: Portuguese tags support localized customer queries.
             },
         );
 
@@ -123,11 +123,11 @@ impl ResponsePatternLearner {
             "KB-007".to_string(),
             KnowledgeArticle {
                 id: "KB-007".to_string(),
-                title: "Trocas por Defeito ou Devoluções".to_string(),
-                category: "Pós-Venda".to_string(),
-                summary: "Logística reversa gratuita para troca de produtos".to_string(),
-                content: "Produtos com defeito técnico possuem garantia legal de 90 dias. A etiqueta de frete reverso é emitida sem custo para postagem em qualquer agência dos Correios.".to_string(),
-                tags: vec!["troca".into(), "defeito".into(), "devolucao".into(), "logistica reversa".into()],
+                title: "Defective Product Exchanges and Returns".to_string(),
+                category: "After-Sales".to_string(),
+                summary: "Free return shipping for product exchanges".to_string(),
+                content: "Products with technical defects are covered by a 90-day legal warranty. A prepaid return label is issued at no cost for drop-off at any Correios post office.".to_string(),
+                tags: vec!["troca".into(), "defeito".into(), "devolucao".into(), "logistica reversa".into()], // i18n-exempt: Portuguese tags support localized customer queries.
             },
         );
 
@@ -135,11 +135,11 @@ impl ResponsePatternLearner {
             "KB-008".to_string(),
             KnowledgeArticle {
                 id: "KB-008".to_string(),
-                title: "Alteração de Endereço de Entrega".to_string(),
-                category: "Logística".to_string(),
-                summary: "Regras para alteração de destinatário e CEP".to_string(),
-                content: "O endereço pode ser corrigido enquanto o pedido estiver em separação. Após a emissão da NF-e e despacho com transportadora, a rota não pode ser alterada por normas fiscais.".to_string(),
-                tags: vec!["mudar endereco".into(), "cep".into(), "trocar endereco".into()],
+                title: "Delivery Address Change".to_string(),
+                category: "Logistics".to_string(),
+                summary: "Rules for changing the recipient and postal code".to_string(),
+                content: "The address can be corrected while the order is being prepared. After the NF-e is issued and the package is handed to the carrier, the route cannot be changed due to tax regulations.".to_string(),
+                tags: vec!["mudar endereco".into(), "cep".into(), "trocar endereco".into()], // i18n-exempt: Portuguese tags support localized customer queries.
             },
         );
 
@@ -147,11 +147,11 @@ impl ResponsePatternLearner {
             "KB-009".to_string(),
             KnowledgeArticle {
                 id: "KB-009".to_string(),
-                title: "Protocolo de Atrasos e Pedido de Informação (PI)".to_string(),
-                category: "Logística".to_string(),
-                summary: "Abertura de chamado de prioridade junto a transportadoras".to_string(),
-                content: "Quando uma encomenda ultrapassa o prazo previsto sem novas baixas no rastreio, é aberto um Pedido de Informação com resposta prioritária em até 48 horas úteis.".to_string(),
-                tags: vec!["atrasado".into(), "demora".into(), "objeto parado".into()],
+                title: "Delay Protocol and Information Request (PI)".to_string(),
+                category: "Logistics".to_string(),
+                summary: "Opening a priority case with the carrier".to_string(),
+                content: "When a package exceeds its estimated delivery time without new tracking updates, an Information Request is opened with a priority response within 48 business hours.".to_string(),
+                tags: vec!["atrasado".into(), "demora".into(), "objeto parado".into()], // i18n-exempt: Portuguese tags support localized customer queries.
             },
         );
 
@@ -159,11 +159,11 @@ impl ResponsePatternLearner {
             "KB-010".to_string(),
             KnowledgeArticle {
                 id: "KB-010".to_string(),
-                title: "Gestão de Assinaturas e Planos Recorrentes".to_string(),
-                category: "Assinaturas".to_string(),
-                summary: "Upgrade, downgrade e cancelamento de planos SaaS".to_string(),
-                content: "Assinaturas podem ser alteradas ou canceladas a qualquer momento. O acesso permanece ativo até o término do ciclo de faturamento corrente sem multas.".to_string(),
-                tags: vec!["assinatura".into(), "plano".into(), "mensalidade".into()],
+                title: "Subscription and Recurring Plan Management".to_string(),
+                category: "Subscriptions".to_string(),
+                summary: "SaaS plan upgrades, downgrades, and cancellations".to_string(),
+                content: "Subscriptions can be changed or canceled at any time. Access remains active until the end of the current billing cycle, with no fees.".to_string(),
+                tags: vec!["assinatura".into(), "plano".into(), "mensalidade".into()], // i18n-exempt: Portuguese tags support localized customer queries.
             },
         );
 
@@ -171,11 +171,11 @@ impl ResponsePatternLearner {
             "KB-011".to_string(),
             KnowledgeArticle {
                 id: "KB-011".to_string(),
-                title: "Redefinição de Senha e Segurança de Conta".to_string(),
-                category: "Segurança".to_string(),
-                summary: "Link de recuperação e autenticação em dois fatores".to_string(),
-                content: "O link de redefinição de senha tem validade de 30 minutos e é enviado exclusivamente para o e-mail verificado cadastrado na conta.".to_string(),
-                tags: vec!["senha".into(), "login".into(), "recuperar".into()],
+                title: "Password Reset and Account Security".to_string(),
+                category: "Security".to_string(),
+                summary: "Recovery link and two-factor authentication".to_string(),
+                content: "The password reset link is valid for 30 minutes and is sent only to the verified email address registered to the account.".to_string(),
+                tags: vec!["senha".into(), "login".into(), "recuperar".into()], // i18n-exempt: Portuguese tags support localized customer queries.
             },
         );
 
@@ -183,93 +183,93 @@ impl ResponsePatternLearner {
             "KB-012".to_string(),
             KnowledgeArticle {
                 id: "KB-012".to_string(),
-                title: "Escalonamento Humano Prioritário e Ouvidoria".to_string(),
-                category: "Ouvidoria".to_string(),
-                summary: "Encaminhamento direto para analistas seniores".to_string(),
-                content: "Casos críticos ou solicitações formais de atendimento humano são direcionados imediatamente para a fila de analistas humanos com histórico completo anexado.".to_string(),
-                tags: vec!["atendente".into(), "humano".into(), "ouvidoria".into(), "procon".into()],
+                title: "Priority Human Escalation and Ombuds Office".to_string(),
+                category: "Ombuds Office".to_string(),
+                summary: "Direct escalation to senior analysts".to_string(),
+                content: "Critical cases or formal requests for human support are routed immediately to the human analyst queue with the complete history attached.".to_string(),
+                tags: vec!["atendente".into(), "humano".into(), "ouvidoria".into(), "procon".into()], // i18n-exempt: Portuguese tags support localized customer queries.
             },
         );
 
         // 2. Preload High-Quality Response Templates for all SupportIntents
         default_templates.insert(
             SupportIntent::RefundPending,
-            "Olá{{customer_name}}! Localizamos seu pedido {{order_id}}. Confirmamos que sua solicitação de estorno já foi aprovada e processada. O crédito será lançado em sua fatura em 5 a 10 dias úteis (ou até 24h caso tenha sido pago via PIX). Caso precise de algo mais, estou à disposição!".to_string(),
+            "Hello{{customer_name}}! We found your order {{order_id}}. Your refund request has been approved and processed. The credit will appear on your statement within 5 to 10 business days (or within 24 hours if you paid by PIX). Let me know if you need anything else!".to_string(),
         );
 
         default_templates.insert(
             SupportIntent::DuplicateCharge,
-            "Olá{{customer_name}}! Verificamos o seu extrato e identificamos a duplicidade no pedido {{order_id}}. Já realizamos o estorno da cobrança excedente de forma automática no gateway de pagamento. O comprovante foi enviado para o seu e-mail.".to_string(),
+            "Hello{{customer_name}}! We reviewed your statement and found a duplicate charge for order {{order_id}}. We automatically refunded the extra charge through the payment gateway. The receipt was sent to your email.".to_string(),
         );
 
         default_templates.insert(
             SupportIntent::PaymentFailed,
-            "Olá{{customer_name}}! Notamos que o pagamento anterior não foi autorizado pela emissora. Geramos um novo link seguro e chave PIX para o pedido {{order_id}}: {{pix_code}}. Você pode concluir o pagamento com segurança até amanhã!".to_string(),
+            "Hello{{customer_name}}! The payment issuer did not authorize your previous payment. We generated a new secure link and PIX key for order {{order_id}}: {{pix_code}}. You can complete the payment securely by tomorrow!".to_string(),
         );
 
         default_templates.insert(
             SupportIntent::OrderCancelled,
-            "Olá{{customer_name}}! Confirmamos o cancelamento com sucesso do pedido {{order_id}}. Caso o valor já tenha sido debitado, a ordem de reembolso integral foi emitida imediatamente sem qualquer taxa ou retenção.".to_string(),
+            "Hello{{customer_name}}! Your order {{order_id}} has been canceled. If the amount was already charged, we issued a full refund immediately with no fees or deductions.".to_string(),
         );
 
         default_templates.insert(
             SupportIntent::OrderNotReceived,
-            "Olá{{customer_name}}! Consultamos o status do seu pedido {{order_id}}. Seu código de rastreamento é {{tracking_code}}. O pacote encontra-se em trânsito com previsão de chegada dentro do prazo informado. Segue o link de acompanhamento em tempo real!".to_string(),
+            "Hello{{customer_name}}! We checked the status of your order {{order_id}}. Your tracking code is {{tracking_code}}. The package is in transit and is expected to arrive within the stated timeframe. Here is the live tracking link!".to_string(),
         );
 
         default_templates.insert(
             SupportIntent::InvoiceQuestion,
-            "Olá{{customer_name}}! A 2ª via da Nota Fiscal (DANFE) referente ao pedido {{order_id}} foi gerada e enviada para o seu e-mail cadastrado. Você também pode acessar o arquivo XML ou PDF diretamente pelo seu painel.".to_string(),
+            "Hello{{customer_name}}! A duplicate invoice (DANFE) for order {{order_id}} has been generated and sent to your registered email. You can also access the XML or PDF file directly from your dashboard.".to_string(),
         );
 
         default_templates.insert(
             SupportIntent::SubscriptionQuestion,
-            "Olá{{customer_name}}! Confirmamos os detalhes da sua assinatura ativa. Seu plano atual segue sem alterações até o fim do ciclo vigente. Para alterações de limites ou upgrade, você pode efetuar a troca no painel a qualquer momento.".to_string(),
+            "Hello{{customer_name}}! We confirmed the details of your active subscription. Your current plan will remain unchanged until the end of this billing cycle. You can change limits or upgrade from your dashboard at any time.".to_string(),
         );
 
         default_templates.insert(
             SupportIntent::TechnicalIssue,
-            "Olá{{customer_name}}! Lamentamos a instabilidade técnica relatada. Registramos o diagnóstico do erro e nossa equipe de infraestrutura já aplicou a correção. Por favor, tente reiniciar a sessão ou atualizar a página.".to_string(),
+            "Hello{{customer_name}}! We are sorry about the technical issue you reported. We recorded the diagnosis, and our infrastructure team has applied a fix. Please try restarting your session or refreshing the page.".to_string(),
         );
 
         default_templates.insert(
             SupportIntent::PasswordReset,
-            "Olá{{customer_name}}! Um link seguro para redefinição da sua senha foi enviado para seu e-mail. Este link é válido por 30 minutos. Por razões de segurança, nunca compartilhe esse código com terceiros.".to_string(),
+            "Hello{{customer_name}}! We sent a secure password reset link to your email. The link is valid for 30 minutes. For your security, never share this code with anyone.".to_string(),
         );
 
         default_templates.insert(
             SupportIntent::ProductInquiry,
-            "Olá{{customer_name}}! Em relação ao produto consultado, confirmamos que ele possui garantia integral de 1 ano do fabricante, voltagem bivolt automática (110V/220V) e acompanha manual técnico com todos os acessórios originais.".to_string(),
+            "Hello{{customer_name}}! The product you asked about includes a full one-year manufacturer warranty, automatic dual voltage (110V/220V), a technical manual, and all original accessories.".to_string(),
         );
 
         default_templates.insert(
             SupportIntent::ReturnExchange,
-            "Olá{{customer_name}}! Compreendemos a necessidade de troca para o pedido {{order_id}}. Já geramos a sua etiqueta de logística reversa sem custos. Basta colar a etiqueta na embalagem e postar em qualquer agência dos Correios!".to_string(),
+            "Hello{{customer_name}}! We understand that you need an exchange for order {{order_id}}. We generated a free return label. Attach it to the package and drop it off at any Correios post office!".to_string(),
         );
 
         default_templates.insert(
             SupportIntent::AddressChange,
-            "Olá{{customer_name}}! Verificamos que o pedido {{order_id}} ainda está em preparação e não foi despachado. Atualizamos o endereço de entrega em nosso sistema conforme solicitado!".to_string(),
+            "Hello{{customer_name}}! Your order {{order_id}} is still being prepared and has not shipped. We updated the delivery address in our system as requested!".to_string(),
         );
 
         default_templates.insert(
             SupportIntent::ShippingDelay,
-            "Olá{{customer_name}}! Sentimos muito pela demora no envio do pedido {{order_id}} (Rastreio: {{tracking_code}}). Já acionamos formalmente a transportadora com um chamado prioritário de cobrança de rota. Manteremos você informado a cada nova atualização!".to_string(),
+            "Hello{{customer_name}}! We are sorry about the delay in shipping order {{order_id}} (tracking: {{tracking_code}}). We formally contacted the carrier with a priority request to investigate the route. We will keep you updated as soon as we hear more!".to_string(),
         );
 
         default_templates.insert(
             SupportIntent::PaymentReissue,
-            "Olá{{customer_name}}! Aqui está a 2ª via atualizada para o pedido {{order_id}}. Você pode pagar via PIX copia e cola pelo código: {{pix_code}} ou através do boleto atualizado com vencimento prorrogado!".to_string(),
+            "Hello{{customer_name}}! Here is the updated payment slip for order {{order_id}}. You can pay by copying and pasting this PIX code: {{pix_code}}, or use the updated payment slip with its extended due date!".to_string(),
         );
 
         default_templates.insert(
             SupportIntent::HumanEscalation,
-            "Olá{{customer_name}}! Compreendemos a importância da sua solicitação. Transferi o seu atendimento diretamente para a nossa equipe de analistas humanos. Um especialista já está assumindo esta conversa com todo o histórico do seu caso!".to_string(),
+            "Hello{{customer_name}}! We understand the importance of your request. I have transferred you to our human analyst team. A specialist is taking over this conversation with your full case history!".to_string(),
         );
 
         default_templates.insert(
             SupportIntent::Unknown,
-            "Olá{{customer_name}}! Recebemos sua mensagem. Para agilizar seu atendimento, poderia me informar o número do pedido ou descrever com mais detalhes como podemos ajudá-lo?".to_string(),
+            "Hello{{customer_name}}! We received your message. To help you faster, could you share your order number or describe how we can help?".to_string(),
         );
 
         Self {
@@ -324,13 +324,13 @@ impl ResponsePatternLearner {
         }
         .or_else(|| self.default_templates.get(&intent).cloned())
         .unwrap_or_else(|| {
-            "Olá! Recebemos sua mensagem e entraremos em contato imediatamente.".to_string()
+            "Hello! We received your message and will contact you shortly.".to_string()
         });
 
         // 2. Interpolate dynamic entities
         let name_str = customer_name.map(|n| format!(" {}", n)).unwrap_or_default();
 
-        let order_str = entities.order_id.as_deref().unwrap_or("informado");
+        let order_str = entities.order_id.as_deref().unwrap_or("provided");
 
         let tracking_str = entities.tracking_code.as_deref().unwrap_or("BR-987654321");
 
@@ -380,7 +380,7 @@ impl ResponsePatternLearner {
 
         let name_str = customer_name.map(|n| format!(" {}", n)).unwrap_or_default();
 
-        let order_str = entities.order_id.as_deref().unwrap_or("informado");
+        let order_str = entities.order_id.as_deref().unwrap_or("provided");
         let tracking_str = entities.tracking_code.as_deref().unwrap_or("BR-987654321");
         let pix_str = entities
             .transaction_id

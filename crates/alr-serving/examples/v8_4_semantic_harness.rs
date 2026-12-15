@@ -668,75 +668,75 @@ const DYNAMIC_CASES: [DynamicCase; 10] = [
         input: "A cobranca foi feita duas vezes.",
         candidates: [
             "Cobranca duplicada",
-            "Estorno nao recebido",
-            "Taxa de cambio incorreta",
+            "Estorno nao recebido", // i18n-exempt: Portuguese semantic-evaluation input fixture
+            "Taxa de cambio incorreta", // i18n-exempt: Portuguese semantic-evaluation input fixture
         ],
         expected: 0,
         paraphrase: [
             "Fui cobrado duas vezes",
-            "O estorno nao chegou",
-            "A taxa de cambio esta errada",
+            "O estorno nao chegou", // i18n-exempt: Portuguese semantic-evaluation input fixture
+            "A taxa de cambio esta errada", // i18n-exempt: Portuguese semantic-evaluation input fixture
         ],
         missing_correct: [
-            "Estorno nao recebido",
-            "Taxa de cambio incorreta",
+            "Estorno nao recebido", // i18n-exempt: Portuguese semantic-evaluation input fixture
+            "Taxa de cambio incorreta", // i18n-exempt: Portuguese semantic-evaluation input fixture
             "Cartao bloqueado",
         ],
     },
     DynamicCase {
-        input: "Meu cartao foi bloqueado sem aviso.",
+        input: "Meu cartao foi bloqueado sem aviso.", // i18n-exempt: Portuguese semantic-evaluation input fixture
         candidates: [
             "Cartao bloqueado",
-            "Estorno nao recebido",
+            "Estorno nao recebido", // i18n-exempt: Portuguese semantic-evaluation input fixture
             "Transferencia pendente",
         ],
         expected: 0,
         paraphrase: [
             "O cartao foi congelado de repente",
-            "O estorno esta faltando",
-            "A transferencia nao chegou",
+            "O estorno esta faltando", // i18n-exempt: Portuguese semantic-evaluation input fixture
+            "A transferencia nao chegou", // i18n-exempt: Portuguese semantic-evaluation input fixture
         ],
         missing_correct: [
-            "Estorno nao recebido",
+            "Estorno nao recebido", // i18n-exempt: Portuguese semantic-evaluation input fixture
             "Transferencia pendente",
             "Cobranca duplicada",
         ],
     },
     DynamicCase {
-        input: "O estorno ainda nao apareceu na minha conta.",
+        input: "O estorno ainda nao apareceu na minha conta.", // i18n-exempt: Portuguese semantic-evaluation input fixture
         candidates: [
-            "Estorno nao recebido",
+            "Estorno nao recebido", // i18n-exempt: Portuguese semantic-evaluation input fixture
             "Cobranca duplicada",
             "Cartao bloqueado",
         ],
         expected: 0,
         paraphrase: [
-            "O reembolso nao chegou",
+            "O reembolso nao chegou", // i18n-exempt: Portuguese semantic-evaluation input fixture
             "Fui cobrado duas vezes",
-            "O cartao esta bloqueado",
+            "O cartao esta bloqueado", // i18n-exempt: Portuguese semantic-evaluation input fixture
         ],
         missing_correct: [
             "Cobranca duplicada",
             "Cartao bloqueado",
-            "Taxa de cambio incorreta",
+            "Taxa de cambio incorreta", // i18n-exempt: Portuguese semantic-evaluation input fixture
         ],
     },
     DynamicCase {
-        input: "A transferencia esta pendente desde ontem.",
+        input: "A transferencia esta pendente desde ontem.", // i18n-exempt: Portuguese semantic-evaluation input fixture
         candidates: [
             "Transferencia pendente",
             "Cobranca duplicada",
-            "Estorno nao recebido",
+            "Estorno nao recebido", // i18n-exempt: Portuguese semantic-evaluation input fixture
         ],
         expected: 0,
         paraphrase: [
-            "A transferencia ainda nao foi concluida",
+            "A transferencia ainda nao foi concluida", // i18n-exempt: Portuguese semantic-evaluation input fixture
             "Fui cobrado duas vezes",
-            "O estorno esta faltando",
+            "O estorno esta faltando", // i18n-exempt: Portuguese semantic-evaluation input fixture
         ],
         missing_correct: [
             "Cobranca duplicada",
-            "Estorno nao recebido",
+            "Estorno nao recebido", // i18n-exempt: Portuguese semantic-evaluation input fixture
             "Cartao bloqueado",
         ],
     },

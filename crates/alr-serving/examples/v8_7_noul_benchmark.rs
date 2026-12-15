@@ -226,7 +226,7 @@ const CASES: &[Case] = &[
     Case {
         id: "pt-source-1",
         language: "pt-BR",
-        state: "A transportadora afirma que o endereco estava errado; o cliente confirma que o endereco esta correto.",
+        state: "A transportadora afirma que o endereco estava errado; o cliente confirma que o endereco esta correto.", // i18n-exempt: Portuguese semantic-evaluation input fixture
         proposition: "o endereco estava errado?",
         expected: "conflicting_evidence",
         phenomena: &["contradiction", "source_attribution"],
@@ -234,7 +234,7 @@ const CASES: &[Case] = &[
     Case {
         id: "pt-neg-1",
         language: "pt-BR",
-        state: "O pagamento foi aprovado. Nao existe cobranca duplicada no extrato.",
+        state: "O pagamento foi aprovado. Nao existe cobranca duplicada no extrato.", // i18n-exempt: Portuguese semantic-evaluation input fixture
         proposition: "houve cobranca duplicada?",
         expected: "false",
         phenomena: &["negation"],
@@ -242,7 +242,7 @@ const CASES: &[Case] = &[
     Case {
         id: "pt-compat-1",
         language: "pt-BR",
-        state: "O estorno foi emitido, mas o cliente ainda nao recebeu.",
+        state: "O estorno foi emitido, mas o cliente ainda nao recebeu.", // i18n-exempt: Portuguese semantic-evaluation input fixture
         proposition: "o estorno foi emitido?",
         expected: "true",
         phenomena: &["compatible_clauses"],
@@ -250,15 +250,15 @@ const CASES: &[Case] = &[
     Case {
         id: "pt-neg-2",
         language: "pt-BR",
-        state: "O cliente nao confirmou o cancelamento.",
-        proposition: "o cliente confirmou o cancelamento?",
+        state: "O cliente nao confirmou o cancelamento.", // i18n-exempt: Portuguese semantic-evaluation input fixture
+        proposition: "o cliente confirmou o cancelamento?", // i18n-exempt: Portuguese semantic-evaluation input fixture
         expected: "false",
         phenomena: &["negation"],
     },
     Case {
         id: "pt-entity-1",
         language: "pt-BR",
-        state: "O cartao foi bloqueado. A conta nao foi bloqueada.",
+        state: "O cartao foi bloqueado. A conta nao foi bloqueada.", // i18n-exempt: Portuguese semantic-evaluation input fixture
         proposition: "o cartao foi bloqueado?",
         expected: "true",
         phenomena: &["entity_scope"],
@@ -266,7 +266,7 @@ const CASES: &[Case] = &[
     Case {
         id: "pt-pos-1",
         language: "pt-BR",
-        state: "O reembolso foi processado e o cliente foi avisado.",
+        state: "O reembolso foi processado e o cliente foi avisado.", // i18n-exempt: Portuguese semantic-evaluation input fixture
         proposition: "o reembolso foi processado?",
         expected: "true",
         phenomena: &["positive"],
@@ -274,24 +274,24 @@ const CASES: &[Case] = &[
     Case {
         id: "pt-neg-3",
         language: "pt-BR",
-        state: "O cliente nunca recebeu o reembolso.",
-        proposition: "o cliente recebeu o reembolso?",
+        state: "O cliente nunca recebeu o reembolso.", // i18n-exempt: Portuguese semantic-evaluation input fixture
+        proposition: "o cliente recebeu o reembolso?", // i18n-exempt: Portuguese semantic-evaluation input fixture
         expected: "false",
         phenomena: &["negation", "morphology"],
     },
     Case {
         id: "pt-time-1",
         language: "pt-BR",
-        state: "O pedido foi entregue ontem. Hoje o pedido foi cancelado.",
-        proposition: "o pedido foi entregue?",
+        state: "O pedido foi entregue ontem. Hoje o pedido foi cancelado.", // i18n-exempt: Portuguese semantic-evaluation input fixture
+        proposition: "o pedido foi entregue?", // i18n-exempt: Portuguese semantic-evaluation input fixture
         expected: "true",
         phenomena: &["temporal_change"],
     },
     Case {
         id: "pt-missing-1",
         language: "pt-BR",
-        state: "O boleto venceu e o cliente foi avisado.",
-        proposition: "o cliente pagou o boleto?",
+        state: "O boleto venceu e o cliente foi avisado.", // i18n-exempt: Portuguese semantic-evaluation input fixture
+        proposition: "o cliente pagou o boleto?", // i18n-exempt: Portuguese semantic-evaluation input fixture
         expected: "unknown",
         phenomena: &["missing_context"],
     },

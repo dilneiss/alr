@@ -61,7 +61,7 @@ fn test_screen_error_detector_text_cues() {
 
     // Portuguese crash text
     let pt_crash = detector
-        .detect_text("Alerta do sistema: Erro fatal detectado, conexão perdida com o servidor.");
+            .detect_text("Alerta do sistema: Erro fatal detectado, conexão perdida com o servidor."); // i18n-exempt: localized error-input fixture
     assert!(pt_crash.is_error);
     assert!(pt_crash.should_emergency_stop);
 }

@@ -135,9 +135,10 @@ impl ProductTaxonomy {
     /// Standard marketplace and e-commerce taxonomy
     pub fn default_ecommerce() -> Self {
         let mut tax = Self::new();
+        // i18n-exempt:start — Portuguese product keywords and tags are localized matching inputs.
 
         tax.add_category(
-            "Eletrônicos > Celulares e Smartphones",
+            "Electronics > Mobile Phones and Smartphones",
             &[
                 "iphone",
                 "galaxy",
@@ -154,7 +155,7 @@ impl ProductTaxonomy {
         );
 
         tax.add_category(
-            "Eletrônicos > Celulares e Smartphones > Acessórios",
+            "Electronics > Mobile Phones and Smartphones > Acessórios",
             &[
                 "capa",
                 "case",
@@ -170,7 +171,7 @@ impl ProductTaxonomy {
         );
 
         tax.add_category(
-            "Eletrônicos > Computadores e Informática > Notebooks",
+            "Electronics > Computers and IT > Laptops",
             &[
                 "notebook",
                 "laptop",
@@ -186,7 +187,7 @@ impl ProductTaxonomy {
         );
 
         tax.add_category(
-            "Eletrônicos > Computadores e Informática > Componentes e Peças",
+            "Electronics > Computers and IT > Components and Parts",
             &[
                 "placa de video",
                 "geforce",
@@ -205,7 +206,7 @@ impl ProductTaxonomy {
         );
 
         tax.add_category(
-            "Eletrônicos > Áudio e Vídeo > Fones de Ouvido",
+            "Electronics > Audio and Video > Headphones",
             &[
                 "fone de ouvido",
                 "headphone",
@@ -221,7 +222,7 @@ impl ProductTaxonomy {
         );
 
         tax.add_category(
-            "Casa e Decoração > Móveis > Cadeiras de Escritório",
+            "Home and Decor > Furniture > Office Chairs",
             &[
                 "cadeira de escritorio",
                 "cadeira gamer",
@@ -240,7 +241,7 @@ impl ProductTaxonomy {
         );
 
         tax.add_category(
-            "Casa e Decoração > Eletrodomésticos > Cozinha",
+            "Home and Decor > Home Appliances > Kitchen",
             &[
                 "cafeteira",
                 "fritadeira",
@@ -257,7 +258,7 @@ impl ProductTaxonomy {
         );
 
         tax.add_category(
-            "Moda e Acessórios > Calçados > Tênis Esportivos",
+            "Fashion and Accessories > Footwear > Athletic Shoes",
             &[
                 "tenis",
                 "sneaker",
@@ -273,7 +274,7 @@ impl ProductTaxonomy {
         );
 
         tax.add_category(
-            "Moda e Acessórios > Roupas > Camisetas e Blusas",
+            "Fashion and Accessories > Clothing > T-Shirts and Blouses",
             &[
                 "camiseta", "camisa", "blusa", "moletom", "cropped", "regata", "polo", "jaqueta",
             ],
@@ -282,7 +283,7 @@ impl ProductTaxonomy {
         );
 
         tax.add_category(
-            "Esporte e Lazer > Ciclismo > Bicicletas",
+            "Sports and Leisure > Cycling > Bicycles",
             &[
                 "bicicleta",
                 "bike",
@@ -298,7 +299,7 @@ impl ProductTaxonomy {
         );
 
         tax.add_category(
-            "Beleza e Cuidados Pessoais > Cabelos > Shampoos e Condicionadores",
+            "Beauty and Personal Care > Hair Care > Shampoos and Conditioners",
             &[
                 "shampoo",
                 "condicionador",
@@ -313,7 +314,7 @@ impl ProductTaxonomy {
         );
 
         tax.add_category(
-            "Ferramentas e Construção > Ferramentas Elétricas",
+            "Tools and Construction > Power Tools",
             &[
                 "furadeira",
                 "parafusadeira",
@@ -328,6 +329,7 @@ impl ProductTaxonomy {
             &["ferramentas", "construcao", "eletricas", "oficina"],
         );
 
+        // i18n-exempt:end
         tax
     }
 
@@ -551,76 +553,78 @@ impl ProductCategorizerEngine {
     /// Pre-populates standard deterministic rules for high-frequency catalog items
     fn init_default_rules(&mut self) {
         let rules = vec![
+            // i18n-exempt:start — Portuguese product names and tags are localized match keys.
             (
                 "iphone",
                 Some("apple"),
-                "Eletrônicos > Celulares e Smartphones",
+                "Electronics > Mobile Phones and Smartphones",
                 1.0,
                 vec!["apple", "ios", "iphone"],
             ),
             (
                 "galaxy s",
                 Some("samsung"),
-                "Eletrônicos > Celulares e Smartphones",
+                "Electronics > Mobile Phones and Smartphones",
                 1.0,
                 vec!["samsung", "galaxy", "android"],
             ),
             (
                 "macbook",
                 Some("apple"),
-                "Eletrônicos > Computadores e Informática > Notebooks",
+                "Electronics > Computers and IT > Laptops",
                 1.0,
                 vec!["apple", "macbook", "laptop"],
             ),
             (
                 "cadeira gamer",
                 None,
-                "Casa e Decoração > Móveis > Cadeiras de Escritório",
+                "Home and Decor > Furniture > Office Chairs",
                 1.0,
                 vec!["moveis", "cadeira", "gamer"],
             ),
             (
                 "airpods",
                 Some("apple"),
-                "Eletrônicos > Áudio e Vídeo > Fones de Ouvido",
+                "Electronics > Audio and Video > Headphones",
                 1.0,
                 vec!["apple", "fones", "audio"],
             ),
             (
                 "airfryer",
                 None,
-                "Casa e Decoração > Eletrodomésticos > Cozinha",
+                "Home and Decor > Home Appliances > Kitchen",
                 1.0,
                 vec!["eletrodomesticos", "cozinha", "fritadeira"],
             ),
             (
                 "placa de video rtx",
                 None,
-                "Eletrônicos > Computadores e Informática > Componentes e Peças",
+                "Electronics > Computers and IT > Components and Parts",
                 1.0,
                 vec!["hardware", "gpu", "nvidia"],
             ),
             (
                 "bicicleta aro 29",
                 None,
-                "Esporte e Lazer > Ciclismo > Bicicletas",
+                "Sports and Leisure > Cycling > Bicycles",
                 1.0,
                 vec!["ciclismo", "bicicleta", "bike"],
             ),
             (
                 "tenis ultraboost",
                 Some("adidas"),
-                "Moda e Acessórios > Calçados > Tênis Esportivos",
+                "Fashion and Accessories > Footwear > Athletic Shoes",
                 1.0,
                 vec!["adidas", "tenis", "corrida"],
             ),
             (
                 "furadeira de impacto",
                 None,
-                "Ferramentas e Construção > Ferramentas Elétricas",
+                "Tools and Construction > Power Tools",
                 1.0,
                 vec!["ferramentas", "furadeira", "eletricas"],
             ),
+            // i18n-exempt:end
         ];
 
         for (idx, (pattern, brand, cat, conf, tags)) in rules.into_iter().enumerate() {
@@ -666,7 +670,7 @@ impl ProductCategorizerEngine {
         let mut skill = ProceduralSkill::new(
             format!("Categorize: {}", pattern),
             format!(
-                "Classificação automática memorizada de '{}' para '{}'",
+                "Automatic classification memorized from '{}' to '{}'",
                 pattern, category_path
             ),
             SupportIntent::ProductInquiry,
@@ -924,7 +928,7 @@ impl ProductCategorizerEngine {
                 let question = TypedQuestion::Choice {
                     options: options.clone(),
                     instructions:
-                        "Selecione a categoria de produto mais adequada para o item do catálogo"
+                        "Select the most appropriate product category for the catalog item"
                             .to_string(),
                     criteria: Some(criteria),
                 };
@@ -1101,6 +1105,7 @@ pub fn cosine_similarity(a: &[f32], b: &[f32]) -> f32 {
 
 /// Computes a deterministic semantic pseudo-vector for product and category text
 pub fn compute_semantic_vector(text: &str, dimension: usize) -> Vec<f32> {
+    // i18n-exempt:start — Portuguese catalog terms are localized matching inputs.
     let mut vec = vec![0.0f32; dimension];
     let lower = text.to_lowercase();
 
@@ -1320,11 +1325,13 @@ pub fn compute_semantic_vector(text: &str, dimension: usize) -> Vec<f32> {
     }
 
     vec
+    // i18n-exempt:end
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    // i18n-exempt:start — Portuguese product names and descriptions are localized test fixtures.
 
     #[test]
     fn test_deterministic_rule_speed_and_accuracy() {
@@ -1347,7 +1354,7 @@ mod tests {
             best_latency = best_latency.min(res.latency_micros);
         }
 
-        assert_eq!(res.category_path, "Eletrônicos > Celulares e Smartphones");
+        assert_eq!(res.category_path, "Electronics > Mobile Phones and Smartphones");
         assert_eq!(res.method, ClassificationMethod::DeterministicRule);
         assert_eq!(res.confidence, 1.0);
         assert!(res.tags.contains(&"apple".to_string()));
@@ -1368,7 +1375,7 @@ mod tests {
 
         let res = engine.classify_sync(&item);
 
-        assert_eq!(res.category_path, "Eletrônicos > Celulares e Smartphones");
+        assert_eq!(res.category_path, "Electronics > Mobile Phones and Smartphones");
         assert_eq!(res.method, ClassificationMethod::TypedDecisionSoftmax);
         assert!(
             res.confidence >= 0.40,
@@ -1391,9 +1398,9 @@ mod tests {
 
         assert_eq!(
             res.category_path,
-            "Eletrônicos > Celulares e Smartphones > Acessórios"
+            "Electronics > Mobile Phones and Smartphones > Acessórios"
         );
-        assert_ne!(res.category_path, "Eletrônicos > Celulares e Smartphones");
+        assert_ne!(res.category_path, "Electronics > Mobile Phones and Smartphones");
     }
 
     #[test]
@@ -1410,7 +1417,7 @@ mod tests {
 
         assert_eq!(
             res.category_path,
-            "Casa e Decoração > Móveis > Cadeiras de Escritório"
+            "Home and Decor > Furniture > Office Chairs"
         );
         assert!(
             res.method == ClassificationMethod::SemanticQdrantRetrieval
@@ -1430,7 +1437,7 @@ mod tests {
         // Teacher crystallizes the skill
         let skill = engine.crystallize_skill(
             "Super Gadget X9000",
-            "Eletrônicos > Computadores e Informática > Componentes e Peças",
+            "Electronics > Computers and IT > Components and Parts",
             &["inovacao".to_string(), "quantico".to_string()],
             0.99,
         );
@@ -1442,7 +1449,7 @@ mod tests {
         assert_eq!(second_res.method, ClassificationMethod::DeterministicRule);
         assert_eq!(
             second_res.category_path,
-            "Eletrônicos > Computadores e Informática > Componentes e Peças"
+            "Electronics > Computers and IT > Components and Parts"
         );
         assert_eq!(second_res.confidence, 0.99);
         assert!(second_res.latency_micros < 50);
@@ -1501,7 +1508,7 @@ mod tests {
             .with_brand("Samsung");
 
         let res = engine.classify(&item).await;
-        assert_eq!(res.category_path, "Eletrônicos > Celulares e Smartphones");
+        assert_eq!(res.category_path, "Electronics > Mobile Phones and Smartphones");
         assert_eq!(res.method, ClassificationMethod::DeterministicRule);
     }
 
@@ -1511,7 +1518,7 @@ mod tests {
         assert!(!tax.root_categories.is_empty());
         assert!(tax.all_categories().len() >= 10);
         let tags = tax.extract_tags(
-            "Eletrônicos > Celulares e Smartphones",
+            "Electronics > Mobile Phones and Smartphones",
             "Apple iPhone 15 Pro Max",
         );
         assert!(tags.contains(&"smartphones".to_string()));
@@ -1542,14 +1549,14 @@ mod tests {
         assert_eq!(r1.method, ClassificationMethod::DeterministicRule);
         assert_eq!(
             r1.category_path,
-            "Eletrônicos > Computadores e Informática > Notebooks"
+            "Electronics > Computers and IT > Laptops"
         );
 
         // Tier 2: Typed decision with softmax keywords
         let t2 = ProductCatalogItem::new("H-02", "Aparelho Celular Motorola Moto G54 5G 256GB");
         let r2 = engine.classify_sync(&t2);
         assert_eq!(r2.method, ClassificationMethod::TypedDecisionSoftmax);
-        assert_eq!(r2.category_path, "Eletrônicos > Celulares e Smartphones");
+        assert_eq!(r2.category_path, "Electronics > Mobile Phones and Smartphones");
 
         // Tier 3: Semantic fallback with no exact keywords
         let t3 = ProductCatalogItem::new("H-03", "Mobiliário para Postura Relax")
@@ -1558,7 +1565,7 @@ mod tests {
         assert_eq!(r3.method, ClassificationMethod::SemanticQdrantRetrieval);
         assert_eq!(
             r3.category_path,
-            "Casa e Decoração > Móveis > Cadeiras de Escritório"
+            "Home and Decor > Furniture > Office Chairs"
         );
 
         // Tier 4: Unknown novelty
@@ -1577,7 +1584,7 @@ mod tests {
             id: "RULE-EXCLUSIVE".to_string(),
             title_pattern: "smartwatch series".to_string(),
             brand_pattern: Some("apple".to_string()),
-            category_path: "Eletrônicos > Wearables > Smartwatches".to_string(),
+            category_path: "Electronics > Wearables > Smartwatches".to_string(),
             confidence: 1.0,
             tags: vec!["apple".to_string()],
         });
@@ -1592,7 +1599,7 @@ mod tests {
     fn test_builder_pattern_and_custom_taxonomy() {
         let mut custom_tax = ProductTaxonomy::new();
         custom_tax.add_category(
-            "Alimentos > Bebidas > Cafés Especiais",
+            "Food > Beverages > Specialty Coffee",
             &["cafe", "grao", "torrado", "espresso"],
             &["cafeteira"],
             &["cafe", "gourmet"],
@@ -1601,6 +1608,7 @@ mod tests {
         let engine = ProductCategorizerEngine::new().with_taxonomy(custom_tax);
         let item = ProductCatalogItem::new("COFFEE-01", "Café Especial Torrado em Grãos 1kg");
         let res = engine.classify_sync(&item);
-        assert_eq!(res.category_path, "Alimentos > Bebidas > Cafés Especiais");
+        assert_eq!(res.category_path, "Food > Beverages > Specialty Coffee");
     }
 }
+// i18n-exempt:end

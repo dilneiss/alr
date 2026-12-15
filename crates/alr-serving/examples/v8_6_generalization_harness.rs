@@ -878,39 +878,39 @@ const GRADED: [(&str, &str, f64); 24] = [
     ),
     (
         "pt-BR",
-        "nada mudou para o cliente, a solicitacao terminou normalmente",
+        "nada mudou para o cliente, a solicitacao terminou normalmente", // i18n-exempt: Portuguese semantic-evaluation input fixture
         0.0,
     ),
     ("pt-BR", "a operacao terminou sem efeitos colaterais", 0.0),
     (
         "pt-BR",
-        "uma nova tentativa resolveu o pagamento na hora",
+        "uma nova tentativa resolveu o pagamento na hora", // i18n-exempt: Portuguese semantic-evaluation input fixture
         1.0,
     ),
     (
         "pt-BR",
-        "o cliente atrasou um pouco mas concluiu o fluxo",
+        "o cliente atrasou um pouco mas concluiu o fluxo", // i18n-exempt: Portuguese semantic-evaluation input fixture
         1.0,
     ),
     (
         "pt-BR",
-        "as respostas estao mais lentas e alguns clientes notam",
+        "as respostas estao mais lentas e alguns clientes notam", // i18n-exempt: Portuguese semantic-evaluation input fixture
         2.0,
     ),
     (
         "pt-BR",
-        "o checkout esta bloqueado e nao da para fechar pedidos",
+        "o checkout esta bloqueado e nao da para fechar pedidos", // i18n-exempt: Portuguese semantic-evaluation input fixture
         3.0,
     ),
     (
         "pt-BR",
-        "todos os dados de clientes foram expostos e pagamentos se perderam",
+        "todos os dados de clientes foram expostos e pagamentos se perderam", // i18n-exempt: Portuguese semantic-evaluation input fixture
         4.0,
     ),
-    ("pt-BR", "queda total, ninguem consegue usar o produto", 4.0),
+    ("pt-BR", "queda total, ninguem consegue usar o produto", 4.0), // i18n-exempt: Portuguese semantic-evaluation input fixture
     (
         "pt-BR",
-        "a conta foi esvaziada e o cliente perdeu o acesso",
+        "a conta foi esvaziada e o cliente perdeu o acesso", // i18n-exempt: Portuguese semantic-evaluation input fixture
         4.0,
     ),
 ];

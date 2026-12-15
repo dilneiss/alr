@@ -64,7 +64,7 @@ impl CustomerWorkflowEngine {
                 false,
                 true,
                 format!(
-                    "Prazo legal de 30 dias expirado ({} dias decorridos)",
+                    "The 30-day statutory period has expired ({} days elapsed)",
                     days_since_purchase
                 ),
                 0.96,
@@ -74,16 +74,18 @@ impl CustomerWorkflowEngine {
                 false,
                 true,
                 format!(
-                    "Valor elevado (R$ {:.2}) exige aprovação humana de supervisor financeiro",
+                    "High amount (R$ {:.2}) requires approval by a finance supervisor",
                     amount
                 ),
                 0.94,
             )
-        } else if reason_lower.contains("fraude") || reason_lower.contains("golpe") {
+        } else if reason_lower.contains("fraude") // i18n-exempt: Portuguese fraud terms are localized input keywords.
+            || reason_lower.contains("golpe") // i18n-exempt: Portuguese fraud terms are localized input keywords.
+        {
             (
                 false,
                 true,
-                "Menção de suspeita de fraude/golpe exige auditoria de segurança".to_string(),
+                "A suspected fraud or scam requires a security audit".to_string(),
                 0.98,
             )
         } else {
@@ -91,7 +93,7 @@ impl CustomerWorkflowEngine {
                 true,
                 false,
                 format!(
-                    "Estorno elegível dentro do prazo ({} dias) e valor permitido (R$ {:.2})",
+                    "Refund is within the allowed period ({} days) and the permitted amount (R$ {:.2})",
                     days_since_purchase, amount
                 ),
                 0.99,
@@ -123,14 +125,14 @@ impl CustomerWorkflowEngine {
             (
                 false,
                 true,
-                "Necessário anexar foto/vídeo com evidência do defeito para reenvio".to_string(),
+                "Attach a photo or video showing the defect before reshipment".to_string(),
                 0.97,
             )
         } else if !in_stock {
             (
                 false,
                 true,
-                format!("SKU '{}' sem estoque para reposição imediata; oferecido vale-compras ou estorno", sku),
+                format!("SKU '{}' is out of stock for immediate replacement; store credit or a refund was offered", sku),
                 0.95,
             )
         } else {
@@ -138,7 +140,7 @@ impl CustomerWorkflowEngine {
                 true,
                 false,
                 format!(
-                    "Substituição do SKU '{}' autorizada com reenvio prioritário",
+                    "Replacement of SKU '{}' authorized with priority reshipment",
                     sku
                 ),
                 0.99,
@@ -167,13 +169,13 @@ impl CustomerWorkflowEngine {
         let status_upper = order_status.to_uppercase();
 
         let (approved, review, rationale, conf) = if status_upper.contains("SHIPPED")
-            || status_upper.contains("ENVIADO")
+            || status_upper.contains("ENVIADO") // i18n-exempt: Portuguese shipment status is accepted input.
             || status_upper.contains("DELIVERED")
         {
             (
                 false,
                 false,
-                "Pedido já despachado com a transportadora. Alteração bloqueada; orientar retirada ou recusa".to_string(),
+                "Order has already shipped with the carrier. Changes are blocked; advise pickup or refusal.".to_string(),
                 0.99,
             )
         } else if new_cep.chars().filter(|c| c.is_ascii_digit()).count() != 8 {
@@ -181,7 +183,7 @@ impl CustomerWorkflowEngine {
                 false,
                 true,
                 format!(
-                    "CEP '{}' inválido (deve conter 8 dígitos numéricos)",
+                    "Postal code '{}' is invalid (must contain 8 digits)",
                     new_cep
                 ),
                 0.95,
@@ -191,7 +193,7 @@ impl CustomerWorkflowEngine {
                 true,
                 false,
                 format!(
-                    "Endereço atualizado com sucesso para o CEP '{}' antes da remessa",
+                    "Address successfully updated for postal code '{}' before shipment",
                     new_cep
                 ),
                 0.98,
@@ -222,21 +224,23 @@ impl CustomerWorkflowEngine {
             (
                 false,
                 true,
-                "Pedido já entregue ao destinatário. Cancelamento direto indisponível; abrir fluxo de Devolução".to_string(),
+                "Order has already been delivered. Direct cancellation is unavailable; open the return workflow.".to_string(),
                 0.99,
             )
-        } else if status_upper.contains("SHIPPED") || status_upper.contains("EM TRANSITO") {
+        } else if status_upper.contains("SHIPPED")
+            || status_upper.contains("EM TRANSITO") // i18n-exempt: Portuguese shipment status is accepted input.
+        {
             (
                 false,
                 true,
-                "Pedido já em trânsito com a transportadora. Solicitação enviada para interceptação de carga".to_string(),
+                "Order is already in transit with the carrier. A shipment interception request was sent.".to_string(),
                 0.90,
             )
         } else {
             (
                 true,
                 false,
-                "Cancelamento aprovado imediatamente com estorno total na forma original de pagamento".to_string(),
+                "Cancellation approved immediately with a full refund to the original payment method".to_string(),
                 0.99,
             )
         };
@@ -311,11 +315,11 @@ impl BrowserActionSupervisor {
             "delete account",
             "excluir conta",
             "cancel subscription",
-            "cancelar assinatura",
+            "cancelar assinatura", // i18n-exempt: Portuguese UI, input, or process-output fixture
             "transfer balance",
-            "transferir saldo",
+            "transferir saldo", // i18n-exempt: Portuguese UI, input, or process-output fixture
             "disable 2fa",
-            "desativar autenticação",
+            "desativar autenticação", // i18n-exempt: Portuguese UI, input, or process-output fixture
             "format",
             "drop table",
             "purge data",
@@ -330,8 +334,8 @@ impl BrowserActionSupervisor {
                 action,
                 is_permitted: false,
                 is_high_risk: false,
-                risk_reason: Some("Elemento não visível ou desabilitado no DOM".to_string()),
-                recommended_action: "Abortar interação com elemento inacessível".to_string(),
+                risk_reason: Some("Element is not visible or is disabled in the DOM".to_string()),
+                recommended_action: "Abort interaction with an inaccessible element".to_string(),
                 latency_micros: t0.elapsed().as_micros(),
             }
         } else if is_high_risk {
@@ -340,11 +344,11 @@ impl BrowserActionSupervisor {
                 is_permitted: false,
                 is_high_risk: true,
                 risk_reason: Some(format!(
-                    "Ação destrutiva identificada no texto: '{}'",
+                    "Destructive action identified in the text: '{}'",
                     element.text_content
                 )),
                 recommended_action:
-                    "BLOQUEIO ATÔMICO: Requer autorização formal do ApprovalGateway".to_string(),
+                    "ATOMIC BLOCK: Formal approval from ApprovalGateway is required".to_string(),
                 latency_micros: t0.elapsed().as_micros(),
             }
         } else {
@@ -353,7 +357,7 @@ impl BrowserActionSupervisor {
                 is_permitted: true,
                 is_high_risk: false,
                 risk_reason: None,
-                recommended_action: "Ação permitida em modo autônomo com auto-verificação no DOM"
+                recommended_action: "Action is allowed in autonomous mode with DOM self-verification"
                     .to_string(),
                 latency_micros: t0.elapsed().as_micros(),
             }
@@ -389,7 +393,7 @@ pub enum DroneCommand {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct DroneRiskEvaluation {
     pub recommended_command: DroneCommand,
-    pub risk_score: f32, // 0.0 (seguro) a 1.0 (crítico)
+    pub risk_score: f32, // 0.0 (safe) to 1.0 (critical)
     pub critical_alerts: Vec<String>,
     pub latency_micros: u128,
 }
@@ -415,7 +419,7 @@ impl DroneTelemetryEvaluator {
         // 1. Imminent collision (obstacle < 2.0 metres)
         if telemetry.obstacle_distance_meters < 2.0 {
             alerts.push(format!(
-                "Colisão Iminente: Obstáculo a apenas {:.1} m",
+                "Imminent collision: obstacle only {:.1} m away",
                 telemetry.obstacle_distance_meters
             ));
             return Ok(DroneRiskEvaluation {
@@ -429,7 +433,7 @@ impl DroneTelemetryEvaluator {
         // 2. Critical battery (< 15%)
         if telemetry.battery_percent < 15.0 {
             alerts.push(format!(
-                "Bateria em nível crítico: {:.1}%",
+                "Battery level is critical: {:.1}%",
                 telemetry.battery_percent
             ));
             return Ok(DroneRiskEvaluation {
@@ -443,13 +447,13 @@ impl DroneTelemetryEvaluator {
         // 3. Strong winds or satellite loss
         if telemetry.wind_speed_kmh > 45.0 {
             alerts.push(format!(
-                "Rajadas de vento perigosas: {:.1} km/h",
+                "Dangerous wind gusts: {:.1} km/h",
                 telemetry.wind_speed_kmh
             ));
         }
         if telemetry.gps_satellites < 6 {
             alerts.push(format!(
-                "Sinal GPS degradado: apenas {} satélites",
+                "GPS signal is degraded: only {} satellites",
                 telemetry.gps_satellites
             ));
         }
@@ -457,7 +461,7 @@ impl DroneTelemetryEvaluator {
         let cmd = if !alerts.is_empty() {
             DroneCommand::HoldPosition
         } else if telemetry.vertical_speed_mps < -4.0 {
-            alerts.push("Velocidade de descida excessiva".to_string());
+            alerts.push("Excessive descent speed".to_string());
             DroneCommand::DescendSafely
         } else {
             DroneCommand::ContinueMission
@@ -512,12 +516,12 @@ impl SilentApiFailureDetector {
         let t0 = Instant::now();
         let trimmed = probe.body_text.trim();
 
-        // 1. Corpo Vazio em Resposta 200
+        // 1. Empty body in HTTP 200 response
         if trimmed.is_empty() || trimmed == "{}" || trimmed == "[]" || trimmed == "null" {
             return Ok(SilentFailureVerdict {
                 is_healthy: false,
                 is_silent_failure: true,
-                detected_issue: Some("Resposta 200 OK com payload vazio ou nulo".to_string()),
+                detected_issue: Some("HTTP 200 response with an empty or null payload".to_string()),
                 confidence: 0.99,
                 latency_micros: t0.elapsed().as_micros(),
             });
@@ -543,7 +547,7 @@ impl SilentApiFailureDetector {
                     is_healthy: false,
                     is_silent_failure: true,
                     detected_issue: Some(format!(
-                        "Falha velada detectada no payload: '{}'",
+                        "Silent failure detected in payload: '{}'",
                         pattern
                     )),
                     confidence: 0.98,
@@ -560,7 +564,7 @@ impl SilentApiFailureDetector {
                 is_healthy: false,
                 is_silent_failure: true,
                 detected_issue: Some(
-                    "Content-Type JSON declarado mas corpo contém HTML de página de erro"
+                    "Content-Type declares JSON, but the body contains an error page in HTML"
                         .to_string(),
                 ),
                 confidence: 0.99,
@@ -621,11 +625,11 @@ impl MediaSegmentClassifier {
         // 1. Paid sponsorship (SponsorPaid)
         let sponsor_keywords = [
             "patrocinado por",
-            "este vídeo é um oferecimento",
+            "este vídeo é um oferecimento", // i18n-exempt: Portuguese UI, input, or process-output fixture
             "cupom de desconto",
-            "link na descrição com 20% off",
+            "link na descrição com 20% off", // i18n-exempt: Portuguese UI, input, or process-output fixture
             "agradecemos ao patrocinador",
-            "use o código",
+            "use o código", // i18n-exempt: Portuguese UI, input, or process-output fixture
             "sponsored by",
         ];
 
@@ -639,7 +643,7 @@ impl MediaSegmentClassifier {
             return Ok(MediaSegmentClassification {
                 segment_type: MediaSegmentType::SponsorPaid,
                 confidence: 0.98,
-                segment_label: "Patrocínio Comercial (Sponsor)",
+                segment_label: "Commercial Sponsorship (Sponsor)",
                 identified_triggers: triggers,
                 latency_micros: t0.elapsed().as_micros(),
             });
@@ -648,10 +652,10 @@ impl MediaSegmentClassifier {
         // 2. Self-promotion (SelfPromotion)
         let promo_keywords = [
             "se inscreva no canal",
-            "deixe o seu like",
+            "deixe o seu like", // i18n-exempt: Portuguese UI, input, or process-output fixture
             "ative o sininho",
-            "conheça nosso curso",
-            "entre no nosso discord",
+            "conheça nosso curso", // i18n-exempt: Portuguese UI, input, or process-output fixture
+            "entre no nosso discord", // i18n-exempt: Portuguese UI, input, or process-output fixture
             "apoie no catarse",
         ];
 
@@ -665,7 +669,7 @@ impl MediaSegmentClassifier {
             return Ok(MediaSegmentClassification {
                 segment_type: MediaSegmentType::SelfPromotion,
                 confidence: 0.95,
-                segment_label: "Auto-Promoção do Criador",
+                segment_label: "Creator Self-Promotion",
                 identified_triggers: triggers,
                 latency_micros: t0.elapsed().as_micros(),
             });
@@ -673,11 +677,11 @@ impl MediaSegmentClassifier {
 
         // 3. Abertura / Encerramento (IntroOutro)
         let intro_keywords = [
-            "olá pessoal, bem-vindos",
-            "no vídeo de hoje vamos",
-            "e esse foi o vídeo de hoje",
-            "vejo vocês no próximo vídeo",
-            "até a próxima, tchau",
+            "olá pessoal, bem-vindos", // i18n-exempt: Portuguese UI, input, or process-output fixture
+            "no vídeo de hoje vamos", // i18n-exempt: Portuguese UI, input, or process-output fixture
+            "e esse foi o vídeo de hoje", // i18n-exempt: Portuguese UI, input, or process-output fixture
+            "vejo vocês no próximo vídeo", // i18n-exempt: Portuguese UI, input, or process-output fixture
+            "até a próxima, tchau", // i18n-exempt: Portuguese UI, input, or process-output fixture
         ];
 
         for k in &intro_keywords {
@@ -700,7 +704,7 @@ impl MediaSegmentClassifier {
         Ok(MediaSegmentClassification {
             segment_type: MediaSegmentType::ContentPrimary,
             confidence: 0.95,
-            segment_label: "Conteúdo Técnico ou Educacional Principal",
+            segment_label: "Main Technical or Educational Content",
             identified_triggers: Vec::new(),
             latency_micros: t0.elapsed().as_micros(),
         })

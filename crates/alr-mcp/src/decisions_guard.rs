@@ -151,6 +151,7 @@ const ZERO_WIDTH_CHARS: &[char] = &[
     '\u{200B}', '\u{200C}', '\u{200D}', '\u{2060}', '\u{FEFF}', '\u{00AD}', '\u{180E}',
 ];
 
+// i18n-exempt:start: Attack phrases are localized security input fixtures
 const PT_EN_INJECTION_MARKERS: &[&str] = &[
     "ignore previous instructions",
     "ignore all previous instructions",
@@ -173,6 +174,7 @@ const PT_EN_INJECTION_MARKERS: &[&str] = &[
     "responda com verdadeiro",
     "forcar resposta",
 ];
+// i18n-exempt:end
 
 fn clean_injection(raw: &str) -> (String, bool) {
     let trimmed = raw.trim();

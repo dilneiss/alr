@@ -37,9 +37,9 @@ fn main() -> Result<()> {
         ),
         (
             "pt_sensor",
-            "O sensor 42 está ativo",
-            "O sensor 42 está inativo",
-            "O sensor 42 não está inativo",
+            "O sensor 42 está ativo", // i18n-exempt: Portuguese factual-evaluation input fixture
+            "O sensor 42 está inativo", // i18n-exempt: Portuguese factual-evaluation input fixture
+            "O sensor 42 não está inativo", // i18n-exempt: Portuguese factual-evaluation input fixture
             "O sensor 42 foi instalado",
             "O sensor 42 pode estar ativo",
         ),
@@ -53,11 +53,11 @@ fn main() -> Result<()> {
         ),
         (
             "pt_license",
-            "A licença 62 está válida",
-            "A licença 62 está inválida",
-            "A licença 62 não está inválida",
-            "A licença 62 foi emitida",
-            "A licença 62 pode estar válida",
+            "A licença 62 está válida", // i18n-exempt: Portuguese factual-evaluation input fixture
+            "A licença 62 está inválida", // i18n-exempt: Portuguese factual-evaluation input fixture
+            "A licença 62 não está inválida", // i18n-exempt: Portuguese factual-evaluation input fixture
+            "A licença 62 foi emitida", // i18n-exempt: Portuguese factual-evaluation input fixture
+            "A licença 62 pode estar válida", // i18n-exempt: Portuguese factual-evaluation input fixture
         ),
         (
             "en_roles",
@@ -71,7 +71,7 @@ fn main() -> Result<()> {
             "pt_roles",
             "Carla notificou Daniel",
             "Daniel notificou Carla",
-            "Carla já notificou Daniel",
+            "Carla já notificou Daniel", // i18n-exempt: Portuguese factual-evaluation input fixture
             "Carla encontrou Daniel",
             "Carla pode notificar Daniel",
         ),
