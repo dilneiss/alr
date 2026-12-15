@@ -1,5 +1,5 @@
 use alr_perception::image::RawImage;
-use alr_perception::map_localizer::{locate_map_region, MapLocalizerConfig};
+use alr_perception::map_localizer::{locate_map_region, rotation_sweep, MapLocalizerConfig};
 
 fn pseudo_noise(seed: u64, count: usize) -> Vec<u8> {
     let mut state = seed | 1;
@@ -259,4 +259,38 @@ fn finds_a_crop_rotated_by_an_arbitrary_angle() {
         found.rotation
     );
     assert!(found.score > 0.7, "score {}", found.score);
+}
+
+#[test]
+fn rotation_sweep_lists_angles_inclusively() {
+    let angles = rotation_sweep(-30.0, 30.0, 15.0);
+    assert_eq!(angles.len(), 5, "angles {angles:?}");
+    assert!((angles[0] + 30.0).abs() < 1e-4);
+    assert!(angles[2].abs() < 1e-4);
+    assert!((angles[4] - 30.0).abs() < 1e-4);
+    assert!(rotation_sweep(0.0, 10.0, 0.0).is_empty());
+    assert!(rotation_sweep(10.0, 0.0, 5.0).is_empty());
+}
+
+#[test]
+fn refine_rotation_converges_between_sweep_steps() {
+    let map = synthetic_map(360, 360, 97);
+    // The map is rotated by 37 degrees. A 15-degree sweep never contains -37,
+    // so only the rotation refinement can reach the true angle.
+    let rotated = rotate_pixels(&map, 37.0);
+    let piece = crop(&rotated, 132, 132, 96, 96);
+    let config = MapLocalizerConfig {
+        rotations: rotation_sweep(-60.0, -15.0, 15.0),
+        refine_rotation: true,
+        ..MapLocalizerConfig::default()
+    };
+    let found = locate_map_region(&map, &piece, &config).expect("rotated map crop must match");
+    assert!((found.x - 132).abs() <= 2, "x {}", found.x);
+    assert!((found.y - 132).abs() <= 2, "y {}", found.y);
+    assert!(
+        (found.rotation + 37.0).abs() < 1.0,
+        "rotation {}",
+        found.rotation
+    );
+    assert!(found.score > 0.75, "score {}", found.score);
 }

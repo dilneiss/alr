@@ -18,6 +18,6 @@ pub use cctv::{
 };
 pub use error_detector::{ErrorScreenType, ScreenErrorDetector, ScreenErrorVerdict};
 pub use image::{RawImage, RgbaColor};
-pub use map_localizer::{locate_map_region, MapLocalizerConfig, MapMatch};
+pub use map_localizer::{locate_map_region, rotation_sweep, MapLocalizerConfig, MapMatch};
 pub use perception_3d::{CameraState, Visual3DPerception, VisualDetection};
 pub use snake::{DetectedSnakeState, VisualDirection, VisualPosition, VisualSnakeDetector};

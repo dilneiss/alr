@@ -6,12 +6,14 @@
 //!
 //! Options:
 //!   --scales 1,0.5,2      zoom factors to try for the crop (default: 1)
-//!   --rotations 0,-90,90  rotation angles in degrees to try (default: 0)
+//!   --rotations 0,-90,90  rotation angles in degrees to try (default: 0);
+//!                         or a sweep like -180..180..15
 //!   --ignore x,y,w,h      ignore this box in crop pixels (marker overlay); repeatable
 //!   --min-score 0.6       minimum correlation accepted as a match
+//!   --refine-rotation     refine the best angle around the winner
 
 use alr_perception::image::RawImage;
-use alr_perception::map_localizer::{locate_map_region, MapLocalizerConfig};
+use alr_perception::map_localizer::{locate_map_region, rotation_sweep, MapLocalizerConfig};
 use anyhow::{bail, Context, Result};
 use image::GenericImageView;
 use std::path::Path;
@@ -46,12 +48,26 @@ fn main() -> Result<()> {
             }
             "--rotations" => {
                 let list = value.context("--rotations needs a value")?;
-                config.rotations = list
-                    .split(',')
-                    .filter(|item| !item.trim().is_empty())
-                    .map(|item| item.trim().parse::<f32>())
-                    .collect::<Result<Vec<_>, _>>()
-                    .context("--rotations must be comma separated degrees")?;
+                config.rotations = if list.contains("..") {
+                    let parts: Vec<&str> = list.split("..").collect();
+                    if parts.len() != 3 {
+                        bail!("--rotations range must be start..end..step");
+                    }
+                    let start: f32 = parts[0].trim().parse().context("bad range start")?;
+                    let end: f32 = parts[1].trim().parse().context("bad range end")?;
+                    let step: f32 = parts[2].trim().parse().context("bad range step")?;
+                    let angles = rotation_sweep(start, end, step);
+                    if angles.is_empty() {
+                        bail!("--rotations range is empty");
+                    }
+                    angles
+                } else {
+                    list.split(',')
+                        .filter(|item| !item.trim().is_empty())
+                        .map(|item| item.trim().parse::<f32>())
+                        .collect::<Result<Vec<_>, _>>()
+                        .context("--rotations must be comma separated degrees")?
+                };
             }
             "--ignore" => {
                 let list = value.context("--ignore needs a value")?;
@@ -66,6 +82,9 @@ fn main() -> Result<()> {
                 config
                     .ignore_boxes
                     .push((parts[0], parts[1], parts[2], parts[3]));
+            }
+            "--refine-rotation" => {
+                config.refine_rotation = true;
             }
             "--min-score" => {
                 let list = value.context("--min-score needs a value")?;

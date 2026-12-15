@@ -9892,7 +9892,7 @@ async fn run_trader_demo(asset: &str, num_candles: usize) -> Result<()> {
             match exec.action {
                 alr_connectors::trading::TradingAction::Buy => {
                     println!(
-                        "  {} [COMPRA]   Tick #{:<3} │ Preço: ${:<9.2} │ Qtd: {:<7.4} │ Fee: ${:<5.2} │ {}",
+                        "  {} [BUY]      Tick #{:<3} │ Price: ${:<9.2} │ Qty: {:<7.4} │ Fee: ${:<5.2} │ {}",
                         "▲".green().bold(),
                         idx + 1,
                         exec.price,
@@ -9911,7 +9911,7 @@ async fn run_trader_demo(asset: &str, num_candles: usize) -> Result<()> {
                     };
                     let icon = if pnl >= 0.0 { "✓" } else { "✗" };
                     println!(
-                        "  {} [FECHAMENTO] Tick #{:<3} │ Preço: ${:<9.2} │ PnL: {:<12} │ Fee: ${:<5.2} │ {}",
+                        "  {} [CLOSE]    Tick #{:<3} │ Price: ${:<9.2} │ PnL: {:<12} │ Fee: ${:<5.2} │ {}",
                         icon.yellow().bold(),
                         idx + 1,
                         exec.price,
@@ -9935,7 +9935,7 @@ async fn run_trader_demo(asset: &str, num_candles: usize) -> Result<()> {
                 format!("-${:.2}", pnl.abs()).red().bold()
             };
             println!(
-                "  {} [FECHAMENTO] Sessão Final │ Preço: ${:<9.2} │ PnL: {:<12} │ Fee: ${:<5.2} │ {}",
+                "  {} [CLOSE]    Final Session │ Price: ${:<9.2} │ PnL: {:<12} │ Fee: ${:<5.2} │ {}",
                 "✓".yellow().bold(),
                 exec.price,
                 pnl_str,
@@ -9958,7 +9958,7 @@ async fn run_trader_demo(asset: &str, num_candles: usize) -> Result<()> {
         } else if ind.rsi_14 > 70.0 {
             "SOBRECOMPRADO (Risco de Venda)".red()
         } else {
-            "NEUTRO (Zona de Acumulação)".yellow()
+            "NEUTRAL (Accumulation Zone)".yellow()
         };
 
         println!(
@@ -10009,16 +10009,16 @@ async fn run_trader_demo(asset: &str, num_candles: usize) -> Result<()> {
             .blue()
     );
     println!(
-        "  • Total de Operações : {}",
+        "  • Total Trades       : {}",
         report.total_trades.to_string().bold()
     );
     println!(
-        "  • Operações Vencedoras: {} ({:.1}%)",
+        "  • Winning Trades     : {} ({:.1}%)",
         report.winning_trades.to_string().green(),
         report.win_rate
     );
     println!(
-        "  • Operações Perdedoras: {}",
+        "  • Losing Trades      : {}",
         report.losing_trades.to_string().red()
     );
     println!(
@@ -10041,11 +10041,11 @@ async fn run_trader_demo(asset: &str, num_candles: usize) -> Result<()> {
     println!("  • Fator de Lucro      : {:.2}", report.profit_factor);
     println!("  • Sharpe Ratio        : {:.2}", report.sharpe_ratio);
     println!(
-        "  • Drawdown Máximo     : {:.2}% (Limite Seguro: 5.00%)",
+        "  • Max Drawdown        : {:.2}% (Safe Limit: 5.00%)",
         report.max_drawdown
     );
     println!(
-        "  • Latência Média CPU  : {:.2} µs/tick (Meta < 20 µs - Custo: $0.00)",
+        "  • Avg CPU Latency     : {:.2} µs/tick (Target < 20 µs - Cost: $0.00)",
         avg_latency_micros
     );
     let status_guard = if engine.risk_policy.kill_switch_active {
@@ -10120,7 +10120,7 @@ async fn run_bybit_testnet(
     let server_time = connector.get_server_time().await?;
     let latency = t0.elapsed();
     println!(
-        "{} (Timestamp Bybit V5: {}, Latência: {:.2?})",
+        "{} (Bybit V5 Timestamp: {}, Latency: {:.2?})",
         "ONLINE".green().bold(),
         server_time,
         latency
@@ -10191,11 +10191,11 @@ async fn run_bybit_testnet(
     } else if indicators.rsi_14 > 70.0 {
         "SOBRECOMPRADO (Risco Venda)".red()
     } else {
-        "NEUTRO (Zona de Acúmulo)".yellow()
+        "NEUTRAL (Accumulation Zone)".yellow()
     };
 
     println!(
-        "  • RSI-14 Períodos   : {:.2} [{}]",
+        "  • RSI-14 Periods    : {:.2} [{}]",
         indicators.rsi_14, rsi_label
     );
     println!(
@@ -10378,7 +10378,7 @@ async fn run_binance_testnet(symbol: &str, interval: &str, limit: usize) -> Resu
         "OFFLINE (Simulado)".yellow().bold()
     };
     println!(
-        "{} (Ping: {}, Timestamp Binance: {}, Latência: {:.2?})",
+        "{} (Ping: {}, Binance Timestamp: {}, Latency: {:.2?})",
         ping_status,
         if ping_ok {
             "OK".green()
@@ -10451,11 +10451,11 @@ async fn run_binance_testnet(symbol: &str, interval: &str, limit: usize) -> Resu
     } else if indicators.rsi_14 > 70.0 {
         "SOBRECOMPRADO (Risco Venda)".red()
     } else {
-        "NEUTRO (Zona de Acúmulo)".yellow()
+        "NEUTRAL (Accumulation Zone)".yellow()
     };
 
     println!(
-        "  • RSI-14 Períodos   : {:.2} [{}]",
+        "  • RSI-14 Periods    : {:.2} [{}]",
         indicators.rsi_14, rsi_label
     );
     println!(
@@ -10542,11 +10542,11 @@ async fn run_binance_testnet(symbol: &str, interval: &str, limit: usize) -> Resu
     );
     println!("    - Average Price : ${:.2}", order_resp.price);
     println!(
-        "    - Simulação?   : {}",
+        "    - Simulation?  : {}",
         if order_resp.is_simulation {
             "Sim (Mock/Fallback)".yellow()
         } else {
-            "Não (Live Testnet)".green()
+            "No (Live Testnet)".green()
         }
     );
 
@@ -10608,7 +10608,7 @@ async fn run_trader_live_loop(
     );
     println!(
         "{}",
-        "    ALR QUANTITATIVE LIVE TRADING DESK (EXECUÇÃO CONTÍNUA)       "
+        "    ALR QUANTITATIVE LIVE TRADING DESK (CONTINUOUS EXECUTION)     "
             .bold()
             .green()
     );
@@ -10642,7 +10642,7 @@ async fn run_trader_live_loop(
             (label, live, ExchangeSimulationConfig::bybit(), 65000.0)
         }
         _ => {
-            let label = "Paper Trading Determinístico Local".cyan().bold();
+            let label = "Local Deterministic Paper Trading".cyan().bold();
             (label, false, ExchangeSimulationConfig::binance(), 65000.0)
         }
     };
@@ -10715,7 +10715,7 @@ async fn run_trader_live_loop(
         engine.add_candle(c);
     }
     println!(
-        "  ✓ Aquecimento concluído: {} candles históricos carregados.",
+        "  ✓ Warm-up complete: {} historical candles loaded.",
         engine.candles.len().to_string().green()
     );
     println!("  Starting the monitoring and continuous execution loop...\n");
@@ -10723,7 +10723,7 @@ async fn run_trader_live_loop(
     let start_time = std::time::Instant::now();
     let mut cycle = 0usize;
     let mut last_price = base_price;
-    let mut termination_reason = "Finalização normal";
+    let mut termination_reason = "Normal shutdown";
 
     // 4. Indefinite continuous loop
     while running.load(Ordering::SeqCst)
@@ -10830,7 +10830,7 @@ async fn run_trader_live_loop(
         } else if indicators.rsi_14 > 70.0 {
             "SOBRECOMPRADO (Risco Venda)".red().bold()
         } else {
-            "NEUTRO (Zona de Acúmulo)".yellow()
+            "NEUTRAL (Accumulation Zone)".yellow()
         };
         let ema_trend = if indicators.ema_9 > indicators.ema_21 {
             "BULLISH (EMA9 > EMA21)".green()
@@ -10873,7 +10873,7 @@ async fn run_trader_live_loop(
             }
         );
         println!(
-            "  Saldo Total  : ${:<12.2} (Caixa: ${:<10.2}) │ PnL Sessão: {}",
+            "  Total Balance: ${:<12.2} (Cash: ${:<10.2}) │ Session PnL: {}",
             port_val, engine.cash_balance, pnl_session_str
         );
         println!(
@@ -10882,7 +10882,7 @@ async fn run_trader_live_loop(
         );
         println!("  REAL-TIME MARKET:");
         println!(
-            "  • Preço Atual : ${:<10.2} (Variação: {})",
+            "  • Current Price: ${:<10.2} (Change: {})",
             current_price, change_str
         );
         println!(
@@ -10996,11 +10996,11 @@ async fn run_trader_live_loop(
             "------------------------------------------------------------------".blue()
         );
         println!(
-            "  MÉTRICAS ACUMULADAS: Win Rate: {:.1}% ({}/{} trades) │ Drawdown: {:.2}%",
+            "  ACCUMULATED METRICS: Win Rate: {:.1}% ({}/{} trades) │ Drawdown: {:.2}%",
             win_rate, winning_count, total_trades_count, current_dd
         );
         println!(
-            "  Latência Ciclo: {:.2?} │ Pressione Ctrl+C ou crie 'stop.signal' para parar.",
+            "  Cycle Latency: {:.2?} │ Press Ctrl+C or create 'stop.signal' to stop.",
             tick_start.elapsed()
         );
         println!(
@@ -11021,7 +11021,7 @@ async fn run_trader_live_loop(
         let steps = (sleep_ms / 200).max(1);
         for _ in 0..steps {
             if !running.load(Ordering::SeqCst) {
-                termination_reason = "Interrupção do Operador (Ctrl+C / SIGINT)";
+                termination_reason = "Operator Interrupt (Ctrl+C / SIGINT)";
                 break;
             }
             if alr_execution::GlobalEmergencyStop::is_active() {
@@ -11041,7 +11041,7 @@ async fn run_trader_live_loop(
             || std::path::Path::new("stop.signal").exists()
         {
             if !running.load(Ordering::SeqCst) {
-                termination_reason = "Interrupção do Operador (Ctrl+C / SIGINT)";
+                termination_reason = "Operator Interrupt (Ctrl+C / SIGINT)";
             } else if alr_execution::GlobalEmergencyStop::is_active() {
                 termination_reason = "GlobalEmergencyStop Ativado";
             } else {
@@ -11065,7 +11065,7 @@ async fn run_trader_live_loop(
     );
     println!(
         "{}",
-        "   ALR LIVE TRADING DESK - RELATÓRIO CONSOLIDADO DA SESSÃO        "
+        "   ALR LIVE TRADING DESK - CONSOLIDATED SESSION REPORT           "
             .bold()
             .green()
     );
@@ -11080,7 +11080,7 @@ async fn run_trader_live_loop(
         termination_reason.yellow().bold()
     );
     println!(
-        "  • Tempo de Operação   : {:.2?} ({} ciclos completados)",
+        "  • Operating Time      : {:.2?} ({} cycles completed)",
         session_duration, cycle
     );
     println!(
@@ -11122,13 +11122,13 @@ async fn run_trader_live_loop(
     );
     println!("  • Sharpe Ratio        : {:.2}", final_report.sharpe_ratio);
     println!(
-        "  • Drawdown Máximo     : {:.2}%",
+        "  • Max Drawdown        : {:.2}%",
         final_report.max_drawdown
     );
 
     if let Some(pos) = &engine.current_position {
         println!(
-            "  • Posição Remanescente: {} {:?} {:.4} @ ${:.2} (Stop: ${:.2}, TP: ${:.2})",
+            "  • Remaining Position  : {} {:?} {:.4} @ ${:.2} (Stop: ${:.2}, TP: ${:.2})",
             "ABERTA".yellow().bold(),
             pos.side,
             pos.quantity,
@@ -11148,7 +11148,7 @@ async fn run_trader_live_loop(
     );
     println!(
         "{}",
-        "   SESSÃO DE TRADING EM TEMPO REAL ENCERRADA COM SUCESSO          "
+        "   LIVE TRADING SESSION CLOSED SUCCESSFULLY                       "
             .bold()
             .green()
     );
@@ -11192,7 +11192,7 @@ async fn run_multi_asset_trading_desk(
     println!("  • Cesta de Ativos   : 7 Moedas (BTC, ETH, SOL, BNB, XRP, ADA, DOGE)");
     println!("  • Capital Alocado   : ${:.2}", capital);
     println!(
-        "  • Teto Entrada/Trade: ${:.2} (Ajustável no Web Cockpit)",
+        "  • Entry/Trade Cap    : ${:.2} (Adjustable in Web Cockpit)",
         max_trade_usd
     );
     let ex_normalized = exchange.trim().to_lowercase();
@@ -11228,11 +11228,11 @@ async fn run_multi_asset_trading_desk(
             println!("{}", "ONLINE (200 OK)".green().bold());
             logger.info(
                 "BINANCE",
-                "Sonda de conexão: ONLINE (200 OK com testnet.binance.vision)",
+                "Connection probe: ONLINE (200 OK with testnet.binance.vision)",
             );
         } else {
             println!("{}", "OFFLINE (Fallback Ativo)".yellow().bold());
-            logger.warn("BINANCE", "Sonda de conexão: OFFLINE (usando fallback)");
+            logger.warn("BINANCE", "Connection probe: OFFLINE (using fallback)");
         }
 
         if let Ok(balances) = conn.get_account_balances().await {
@@ -11262,7 +11262,7 @@ async fn run_multi_asset_trading_desk(
     };
 
     println!(
-        "  • Banco SQLite      : {} (Modo WAL Ativo / Continuidade Pós-Restart)",
+        "  • SQLite Database   : {} (WAL Mode Active / Post-Restart Continuity)",
         db_path
     );
     println!("  • System 1 Execution : Sub-20 µs (No LLM in the routine path)");
@@ -11309,13 +11309,11 @@ async fn run_multi_asset_trading_desk(
     let restored = multi_engine.restore_open_positions_from_store()?;
     if restored > 0 {
         println!(
-            "  • [RESTART] {} posições em andamento restauradas com sucesso do SQLite!",
+            "  • [RESTART] {} open positions restored successfully from SQLite!",
             restored.to_string().bold().green()
         );
     } else {
-        println!(
-            "  • [RESTART] Nenhuma posição aberta pendente no SQLite. Iniciando carteira líquida."
-        );
+        println!("  • [RESTART] No pending open positions in SQLite. Starting a clean wallet.");
     }
 
     // 5. Warms up the 14 engines with historical Binance Spot Testnet or synthetic candles for the 7 cryptos, and pip quotes for the 7 forex majors
@@ -11610,7 +11608,7 @@ async fn run_qa_demo(target: &str) -> Result<()> {
             report.verdict_text.bold().green()
         );
         println!(
-            "  • Asserções Aprovadas: {} / {}",
+            "  • Passed Assertions: {} / {}",
             report.passed_assertions, report.total_assertions
         );
         println!("  • Total Time        : {} ms\n", report.total_duration_ms);
@@ -11620,7 +11618,7 @@ async fn run_qa_demo(target: &str) -> Result<()> {
     if target_norm == "program" || target_norm == "all" {
         println!(
             "{}",
-            "--- [2/2] BATERIA DE QA EM PROGRAMA: BINÁRIO & APIS DE PROCESSO ---"
+            "--- [2/2] IN-PROGRAM QA BATTERY: BINARY & PROCESS APIS ---"
                 .bold()
                 .cyan()
         );
@@ -11648,7 +11646,7 @@ async fn run_qa_demo(target: &str) -> Result<()> {
             report.verdict_text.bold().green()
         );
         println!(
-            "  • Asserções Aprovadas: {} / {}",
+            "  • Passed Assertions: {} / {}",
             report.passed_assertions, report.total_assertions
         );
         println!("  • Total Time        : {} ms\n", report.total_duration_ms);
@@ -11662,7 +11660,7 @@ async fn run_qa_demo(target: &str) -> Result<()> {
     );
     println!(
         "{}",
-        "   SUÍTE DE QA CONCLUÍDA COM 100% DE SUCESSO (ESTEIRA DE CI/CD CERTIFICADA)   "
+        "   QA SUITE COMPLETED WITH 100% SUCCESS (CERTIFIED CI/CD PIPELINE)   "
             .bold()
             .green()
     );

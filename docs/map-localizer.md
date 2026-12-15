@@ -20,6 +20,9 @@ cargo run -p alr-cli --example map_localizer -- map.png crop.png --scales 0.5,1,
 # Try rotated crops (solid mini-map rotated by the game)
 cargo run -p alr-cli --example map_localizer -- map.png crop.png --rotations 0,-90,90
 
+# Sweep a full turn when the minimap angle is unknown (start..end..step)
+cargo run -p alr-cli --example map_localizer -- map.png crop.png --rotations -180..180..15
+
 # Measure accuracy on synthetic maps
 cargo run -p alr-cli --example map_localizer_bench -- 200
 ```
@@ -76,7 +79,7 @@ Zero wrong answers in every scenario. Four engine rules keep this result:
 ## Limits
 
 - The crop must have the same zoom as the map, or list the zoom in `scales`.
-- Rotation is searched only for the angles listed in `rotations`. Any angle works (tested at 30° in `map_localizer_tests.rs`); a 90° test also exists.
+- Rotation is searched only for the angles listed in `rotations`. Any angle works (tested at 30° in `map_localizer_tests.rs`); a 90° test also exists. The `rotation_sweep(start, end, step)` helper builds that list in code. With `refine_rotation: true` (CLI `--refine-rotation`), the engine walks the angle around the winner and recovers the exact angle between sweep steps.
 - Very large maps cost memory and time: the coarse pass scans every coarse
   position and the refinement scans a small window per candidate.
 - Tests only use synthetic maps. Validate on real map images before relying on

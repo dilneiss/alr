@@ -28,6 +28,11 @@ pub struct MapLocalizerConfig {
     pub min_texture: f32,
     /// Boxes in crop pixels to ignore, as (x, y, width, height).
     pub ignore_boxes: Vec<(u32, u32, u32, u32)>,
+    /// Refine the best rotation angle by a local hill climb around the winner.
+    /// Use it with a coarse sweep (for example every 15 degrees) to recover the
+    /// exact angle without listing it in `rotations`.
+    #[serde(default)]
+    pub refine_rotation: bool,
 }
 
 impl Default for MapLocalizerConfig {
@@ -40,6 +45,7 @@ impl Default for MapLocalizerConfig {
             min_margin: 0.10,
             min_texture: 4.0,
             ignore_boxes: Vec::new(),
+            refine_rotation: false,
         }
     }
 }
@@ -357,6 +363,7 @@ fn locate_at_scale(
     scale: f32,
     rotation: f32,
     config: &MapLocalizerConfig,
+    gate: bool,
 ) -> Option<MapMatch> {
     if map.width < crop.width || map.height < crop.height {
         return None;
@@ -432,7 +439,7 @@ fn locate_at_scale(
     } else {
         (best_score - second).clamp(-1.0, 1.0)
     };
-    if best_score < config.min_score || margin < config.min_margin {
+    if gate && (best_score < config.min_score || margin < config.min_margin) {
         return None;
     }
     Some(MapMatch {
@@ -525,6 +532,72 @@ fn scaled_inputs(crop: &LumaPlane, mask: &[f32], scale: f32) -> Option<(LumaPlan
     Some((scaled, threshold))
 }
 
+/// Walk the rotation angle downhill on the score around the best match.
+/// The step halves three times (4, 1.5, 0.5 degrees), so a coarse sweep
+/// converges to the exact angle between its steps.
+fn refine_rotation(
+    map: &LumaPlane,
+    crop: &LumaPlane,
+    mask: &[f32],
+    initial: MapMatch,
+    config: &MapLocalizerConfig,
+) -> MapMatch {
+    let Some((scaled_crop, scaled_mask)) = scaled_inputs(crop, mask, initial.scale) else {
+        return initial;
+    };
+    let mut best = initial;
+    for step in [4.0f32, 1.5, 0.5] {
+        let mut improved = true;
+        let mut guard = 0;
+        while improved && guard < 16 {
+            improved = false;
+            guard += 1;
+            for direction in [-1.0f32, 1.0] {
+                let angle = best.rotation + direction * step;
+                if !angle.is_finite() || angle.abs() > 360.0 {
+                    continue;
+                }
+                let (rotated, rotated_mask) = if angle.abs() < 1e-3 {
+                    (scaled_crop.clone(), scaled_mask.clone())
+                } else {
+                    rotate_inputs(&scaled_crop, &scaled_mask, angle)
+                };
+                if let Some(found) = locate_at_scale(
+                    map,
+                    &rotated,
+                    &rotated_mask,
+                    best.scale,
+                    angle,
+                    config,
+                    false,
+                ) {
+                    if found.score > best.score + 1e-4 {
+                        best = found;
+                        improved = true;
+                    }
+                }
+            }
+        }
+    }
+    best
+}
+
+/// Build a list of rotation angles from `start` to `end` (inclusive) with a
+/// positive `step`, for example `rotation_sweep(-180.0, 180.0, 15.0)`.
+/// Returns an empty list for a non-positive step or when `start > end`.
+pub fn rotation_sweep(start: f32, end: f32, step: f32) -> Vec<f32> {
+    if !start.is_finite() || !end.is_finite() || !step.is_finite() || step <= 0.0 || start > end {
+        return Vec::new();
+    }
+    let mut angles = Vec::new();
+    let mut current = start;
+    while current <= end + 1e-4 && angles.len() < 3600 {
+        angles.push(current);
+        current += step;
+    }
+    angles
+}
+
 /// Find where the crop sits inside the map. Returns `None` when the crop does
 /// not fit, has no texture, or has no unique match above the configured score.
 pub fn locate_map_region(
@@ -576,6 +649,7 @@ pub fn locate_map_region(
                 scale,
                 *rotation,
                 config,
+                !config.refine_rotation,
             ) else {
                 continue;
             };
@@ -587,5 +661,13 @@ pub fn locate_map_region(
             }
         }
     }
-    best
+    let best = best?;
+    if !config.refine_rotation {
+        return Some(best);
+    }
+    let refined = refine_rotation(&map_luma, &crop_luma, &mask, best, config);
+    if refined.score < config.min_score || refined.margin < config.min_margin {
+        return None;
+    }
+    Some(refined)
 }

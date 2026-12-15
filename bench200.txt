@@ -1,9 +1,0 @@
-plain          cases=200 exact=200 near=0 wrong=0 abstained=0 accuracy=100.0% mean_score=1.000 min_margin=0.254 min_variance=266.2 avg_ms=4.4
-marker         cases=200 exact=200 near=0 wrong=0 abstained=0 accuracy=100.0% mean_score=1.000 min_margin=0.239 min_variance=561.5 avg_ms=8.7
-brightness     cases=200 exact=200 near=0 wrong=0 abstained=0 accuracy=100.0% mean_score=1.000 min_margin=0.254 min_variance=148.3 avg_ms=4.0
-noise          cases=200 exact=200 near=0 wrong=0 abstained=0 accuracy=100.0% mean_score=0.980 min_margin=0.240 min_variance=290.3 avg_ms=4.2
-rotation90     cases=200 exact=200 near=0 wrong=0 abstained=0 accuracy=100.0% mean_score=0.990 min_margin=0.221 min_variance=304.8 avg_ms=10.9
-scale2x        cases=200 exact=48 near=152 wrong=0 abstained=0 accuracy=100.0% mean_score=0.940 min_margin=0.133 min_variance=327.7 avg_ms=6.9
-overlay20      cases=200 exact=200 near=0 wrong=0 abstained=0 accuracy=100.0% mean_score=1.000 min_margin=0.170 min_variance=983.8 avg_ms=8.3
-large_map      cases=8 exact=8 near=0 wrong=0 abstained=0 accuracy=100.0% mean_score=0.999 min_margin=0.745 min_variance=281.0 avg_ms=279.8
-exit=0
