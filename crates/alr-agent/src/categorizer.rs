@@ -1120,7 +1120,7 @@ pub fn compute_semantic_vector(text: &str, dimension: usize) -> Vec<f32> {
         vec[2] += 4.0;
     }
 
-    // Domain 2: Acessórios Celular [4..8]
+    // Domain 2: Phone accessories [4..8]
     if lower.contains("capa")
         || lower.contains("case")
         || lower.contains("pelicula")
@@ -1164,7 +1164,7 @@ pub fn compute_semantic_vector(text: &str, dimension: usize) -> Vec<f32> {
         vec[14] += 4.0;
     }
 
-    // Domain 5: Áudio & Fones [16..20]
+    // Domain 5: Audio and headphones [16..20]
     if lower.contains("fone")
         || lower.contains("audio")
         || lower.contains("headphone")
@@ -1180,7 +1180,7 @@ pub fn compute_semantic_vector(text: &str, dimension: usize) -> Vec<f32> {
         vec[18] += 4.0;
     }
 
-    // Domain 6: Móveis & Cadeiras de Escritório [20..24]
+    // Domain 6: Furniture and office chairs [20..24]
     if lower.contains("cadeira")
         || lower.contains("assento")
         || lower.contains("poltrona")
@@ -1202,7 +1202,7 @@ pub fn compute_semantic_vector(text: &str, dimension: usize) -> Vec<f32> {
         vec[22] += 4.0;
     }
 
-    // Domain 7: Eletrodomésticos & Cozinha [24..28]
+    // Domain 7: Home appliances and kitchen [24..28]
     if lower.contains("cozinha")
         || lower.contains("cafeteira")
         || lower.contains("airfryer")
@@ -1218,7 +1218,7 @@ pub fn compute_semantic_vector(text: &str, dimension: usize) -> Vec<f32> {
         vec[26] += 4.0;
     }
 
-    // Domain 8: Calçados & Tênis [28..32]
+    // Domain 8: Footwear and sneakers [28..32]
     if lower.contains("tenis")
         || lower.contains("calcado")
         || lower.contains("sapato")
@@ -1233,7 +1233,7 @@ pub fn compute_semantic_vector(text: &str, dimension: usize) -> Vec<f32> {
         vec[30] += 4.0;
     }
 
-    // Domain 9: Roupas & Vestuário [32..36]
+    // Domain 9: Clothing and apparel [32..36]
     if lower.contains("camisa")
         || lower.contains("camiseta")
         || lower.contains("blusa")
@@ -1276,7 +1276,7 @@ pub fn compute_semantic_vector(text: &str, dimension: usize) -> Vec<f32> {
         vec[42] += 4.0;
     }
 
-    // Domain 12: Ferramentas & Construção [44..48]
+    // Domain 12: Tools and construction [44..48]
     if lower.contains("ferramenta")
         || lower.contains("furadeira")
         || lower.contains("parafusadeira")

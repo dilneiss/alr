@@ -15,11 +15,11 @@ fn test_forex_pip_size_and_decimals() {
 
 #[test]
 fn test_forex_pip_calculation_and_pnl() {
-    // EUR/USD: 1.0850 para 1.0880 = 30 pips
+    // EUR/USD: 1.0850 to 1.0880 = 30 pips
     let pips = ForexPipCalculator::calculate_pips("EUR-USD", 1.0850, 1.0880);
     assert!((pips - 30.0).abs() < 1e-4);
 
-    // 1 Lote Padrão (100.000 unidades) de EUR/USD = $10 por pip
+    // 1 standard lot (100,000 units) of EUR/USD = $10 per pip
     let pip_val = ForexPipCalculator::pip_value_usd("EUR-USD", 100_000.0, 1.0850);
     assert!((pip_val - 10.0).abs() < 1e-4);
 
@@ -40,21 +40,21 @@ fn test_forex_pip_calculation_and_pnl() {
 fn test_technical_indicators_sma_and_ema() {
     let prices = vec![10.0, 11.0, 12.0, 13.0, 14.0, 18.0];
 
-    // SMA dos últimos 5 períodos: (11+12+13+14+18)/5 = 13.6
+    // SMA of the last 5 periods: (11+12+13+14+18)/5 = 13.6
     let sma = TechnicalIndicators::calculate_sma(&prices, 5).unwrap();
     assert!((sma - 13.6).abs() < 1e-4);
 
-    // EMA de 5 períodos: inicial = 12.0 (primeiros 5), depois atualizada com 18.0
+    // 5-period EMA: starts at 12.0 (first 5 values), then updated with 18.0
     let ema = TechnicalIndicators::calculate_ema(&prices, 5).unwrap();
     assert!(ema > 12.0);
-    // Preços vazios retornam None
+    // Empty prices return None
     assert!(TechnicalIndicators::calculate_sma(&[], 5).is_none());
     assert!(TechnicalIndicators::calculate_ema(&[], 5).is_none());
 }
 
 #[test]
 fn test_technical_indicators_rsi_bounds() {
-    // Sequência de alta constante: RSI deve se aproximar de 100
+    // Constant uptrend: RSI must approach 100
     let bullish_prices: Vec<f64> = (1..=20).map(|i| 100.0 + i as f64 * 2.0).collect();
     let rsi_bull = TechnicalIndicators::calculate_rsi(&bullish_prices, 14).unwrap();
     assert!(
@@ -63,7 +63,7 @@ fn test_technical_indicators_rsi_bounds() {
         rsi_bull
     );
 
-    // Sequência de baixa constante: RSI deve se aproximar de 0
+    // Constant downtrend: RSI must approach 0
     let bearish_prices: Vec<f64> = (1..=20).map(|i| 200.0 - i as f64 * 2.0).collect();
     let rsi_bear = TechnicalIndicators::calculate_rsi(&bearish_prices, 14).unwrap();
     assert!(
@@ -78,7 +78,7 @@ fn test_technical_indicators_rsi_bounds() {
 
 #[test]
 fn test_technical_indicators_macd() {
-    // 35 preços crescentes
+    // 35 rising prices
     let prices: Vec<f64> = (0..35).map(|i| 100.0 + (i as f64 * 1.5)).collect();
     let (macd, signal, hist) = TechnicalIndicators::calculate_macd(&prices).unwrap();
 

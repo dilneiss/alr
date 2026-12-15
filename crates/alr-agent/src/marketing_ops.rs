@@ -826,7 +826,7 @@ impl CreativeTagging {
 }
 
 // ============================================================================
-// TASK 3: Landing page match (Score de Correspondência Anúncio vs Landing Page)
+// TASK 3: Landing page match (ad copy vs landing page correspondence score)
 // ============================================================================
 
 /// Data promised in the Ad or Search
@@ -1044,7 +1044,7 @@ impl LandingPageMatch {
 }
 
 // ============================================================================
-// TASK 4: Internal link map (SEO: Decisão Booleana Noul e Mapeamento de Links)
+// TASK 4: Internal link map (SEO: Noul boolean decision and link mapping)
 // ============================================================================
 
 /// Page document for internal link mapping
@@ -1153,11 +1153,11 @@ impl InternalLinkMap {
         let tgt_keywords = extract_keywords(&format!("{} {}", target.title, target.body_summary));
         let kw_sim = token_jaccard_similarity(&src_keywords, &tgt_keywords);
 
-        // 2. Determinar Relação Tópica e Força
+        // 2. Determine the topical relation and its strength
         let (relationship, should_link, strength, anchor, anchor_type, justification, equity) =
             if same_cluster {
                 if source.depth_level == 1 && target.depth_level == 2 {
-                    // Página Pilar linkando para Artigo de Apoio
+                    // Pillar page linking to a supporting article
                     let anchor_text = target
                         .target_keywords
                         .first()
@@ -1173,7 +1173,7 @@ impl InternalLinkMap {
                     "Distribui PageRank da Pillar para página profunda.",
                 )
                 } else if source.depth_level == 2 && target.depth_level == 1 {
-                    // Artigo de Apoio devolvendo link para a Página Pilar
+                    // Supporting article linking back to the pillar page
                     let anchor_text = target
                         .target_keywords
                         .first()
@@ -1189,7 +1189,7 @@ impl InternalLinkMap {
                     "Consolida sinal de autoridade tópica na Pillar central.",
                 )
                 } else if source.depth_level == target.depth_level && kw_sim >= 0.15 {
-                    // Páginas irmãs no mesmo cluster com sobreposição de tema
+                    // Sibling pages in the same cluster with topic overlap
                     let anchor_text = target
                         .target_keywords
                         .first()
@@ -1216,7 +1216,7 @@ impl InternalLinkMap {
                 )
                 }
             } else if kw_sim >= 0.25 {
-                // Clusters distintos mas com ponte semântica real (ex: 'SEO' e 'Copywriting')
+                // Distinct clusters with a real semantic bridge (e.g. 'SEO' and 'copywriting')
                 let anchor_text = target
                     .target_keywords
                     .first()
@@ -1275,7 +1275,7 @@ impl InternalLinkMap {
 }
 
 // ============================================================================
-// TASK 5: Cannibalization (Detecção de Canibalização SEO e Decisão de Fusão)
+// TASK 5: Cannibalization (SEO cannibalisation detection and merge decision)
 // ============================================================================
 
 /// SEO profile of an indexed page
@@ -1390,13 +1390,13 @@ impl CannibalizationDetector {
             inter as f32 / uni as f32
         };
 
-        // Similaridade de intenção textual (H1 + título)
+        // Textual intent similarity (H1 + title)
         let a_tok = extract_keywords(&format!("{} {}", page_a.title, page_a.h1));
         let b_tok = extract_keywords(&format!("{} {}", page_b.title, page_b.h1));
         let intent_sim = token_jaccard_similarity(&a_tok, &b_tok);
 
         let (severity, action, plan, risk) = if kw_overlap >= 0.50 || intent_sim >= 0.60 {
-            // Canibalização Severa: competem pela mesma intenção exata
+            // Severe cannibalisation: both compete for the same exact intent
             if page_a.monthly_organic_traffic >= page_b.monthly_organic_traffic {
                 (
                     CannibalizationSeverity::Severe,
@@ -1413,7 +1413,7 @@ impl CannibalizationDetector {
                 )
             }
         } else if kw_overlap >= 0.20 || intent_sim >= 0.30 {
-            // Canibalização Moderada/Mild: sobreposição parcial
+            // Moderate or mild cannibalisation: partial overlap
             (
                 CannibalizationSeverity::Mild,
                 CannibalizationAction::DifferentiateIntents,
@@ -1458,7 +1458,7 @@ impl CannibalizationDetector {
 }
 
 // ============================================================================
-// TASK 6: Thin-page gate (Gate de Conteúdo Fino, Originalidade e Publicação)
+// TASK 6: Thin-page gate (thin content, originality and publication gate)
 // ============================================================================
 
 /// Content data for evaluation in the quality gate
@@ -1561,7 +1561,7 @@ impl ThinPageGate {
             checklist.push("Expandir o artigo com seções aprofundadas e exemplos práticos para superar 800+ palavras.".to_string());
         }
 
-        // 2. Densidade de Informação (pontos de dados, tabelas, código, listas)
+        // 2. Information density (data points, tables, code, lists)
         let density_points = input.code_or_data_points * 2
             + input.structured_lists_count
             + if input.has_images_or_media { 2 } else { 0 };
@@ -1583,7 +1583,7 @@ impl ThinPageGate {
             );
         }
 
-        // 3. Penalidade de Boilerplate / Palha Genérica de IA
+        // 3. Boilerplate and generic AI filler penalty
         let norm_body = normalize_marketing_text(&input.text_body);
         let fluff_phrases = [
             "no mundo acelerado de hoje",
@@ -1612,7 +1612,7 @@ impl ThinPageGate {
             checklist.push("Remover introduções prolixas e frases de efeito vazias; ir direto ao valor prático.".to_string());
         }
 
-        // 4. Estrutura de Títulos (H2s)
+        // 4. Heading structure (H2s)
         let structure_score = if input.h2_headings.len() >= 4 {
             9.0
         } else if input.h2_headings.len() >= 2 {
@@ -1664,7 +1664,7 @@ impl ThinPageGate {
 }
 
 // ============================================================================
-// TASK 7: Citation checks (GEO - Medição de Citação de Marca em LLMs)
+// TASK 7: Citation checks (GEO - brand citation measurement in LLMs)
 // ============================================================================
 
 /// Mecanismo de IA generativa auditado
@@ -1767,7 +1767,7 @@ impl CitationChecker {
         let mut mentions = 0;
         let mut snippets = Vec::new();
 
-        // Encontrar menções no texto
+        // Find the mentions in the text
         for sentence in input.generated_response.split(['.', '\n', ';', '!']) {
             let s_norm = normalize_marketing_text(sentence);
             let has_mention = brand_variants.iter().any(|v| s_norm.contains(v));
@@ -1797,7 +1797,7 @@ impl CitationChecker {
             };
         }
 
-        // Determinar rank relativo da citação
+        // Determine the relative rank of the citation
         let first_index = brand_variants
             .iter()
             .filter_map(|v| norm_resp.find(v))
@@ -1834,7 +1834,7 @@ impl CitationChecker {
             CitationSentiment::Neutral
         };
 
-        // Score de Autoridade na Citação (0 a 10)
+        // Citation authority score (0 to 10)
         let mut authority: f32 = 5.0;
         if is_primary {
             authority += 3.0;
@@ -2016,7 +2016,7 @@ impl CompetitorCitationTracker {
                 }
             }
 
-            // Se a marca não foi citada, mas concorrentes foram
+            // When the brand was not cited but competitors were
             if !brand_in_resp && !cited_here.is_empty() {
                 who_instead.push((entry.query.clone(), cited_here));
             }
@@ -2185,7 +2185,7 @@ impl ConvertingTermsGapFinder {
             let norm_query = normalize_marketing_text(&term.query);
             let query_words = extract_keywords(&term.query);
 
-            // Verificar se alguma página orgânica existente cobre este termo com precisão
+            // Check whether an existing organic page covers this term precisely
             let mut page_covers = false;
             for page in indexed_pages {
                 let norm_title = normalize_marketing_text(&page.title);
@@ -2204,7 +2204,7 @@ impl ConvertingTermsGapFinder {
                 }
             }
 
-            // Se não houver página dedicada, temos uma lacuna de ouro!
+            // Without a dedicated page we have a golden gap!
             if !page_covers && term.conversions >= 3 {
                 total_opportunity_rev += term.conversion_value;
 

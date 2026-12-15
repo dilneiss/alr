@@ -51,7 +51,7 @@ fn test_sqlite_memory_tables_and_data() {
     assert!(table_names.contains(&"knowledge_proposals"));
     assert!(table_names.contains(&"policy_states"));
 
-    // Testa carregamento de dados da tabela 'skills'
+    // Test loading data from the 'skills' table
     let data = engine
         .get_table_data("sqlite_memory", "skills", 10, 0, None)
         .expect("Failed to query skills data");

@@ -34,7 +34,7 @@ impl MockEmbeddingProvider {
         let mut vec = vec![0.0f32; self.dimension];
         let lower = text.to_lowercase();
 
-        // 1. Reembolso / Estorno / Devolução
+        // 1. Refund / chargeback / return
         if lower.contains("reembolso")
             || lower.contains("refund")
             || lower.contains("estorno")
@@ -46,7 +46,7 @@ impl MockEmbeddingProvider {
             vec[2] += 6.0;
         }
 
-        // 2. Cobrança Duplicada / Duas vezes / Pagamento duplo
+        // 2. Duplicate charge / charged twice / double payment
         if lower.contains("duplicad")
             || lower.contains("cobrado duas vezes")
             || lower.contains("duas cobranças")
@@ -191,7 +191,7 @@ impl HighDimensionalEmbeddingProvider {
         let lower = text.to_lowercase();
 
         // Semantic domains with orthogonal basis projection:
-        // Domain 0: Reembolso / Estorno / Devolução / Refund
+        // Domain 0: Refund / chargeback / return / refund
         if lower.contains("reembolso")
             || lower.contains("refund")
             || lower.contains("estorno")
@@ -202,7 +202,7 @@ impl HighDimensionalEmbeddingProvider {
             self.add_domain_basis(&mut vec, 0, 12.0);
         }
 
-        // Domain 1: Cobrança Duplicada / Fatura Duplicada / Pagamento Duplo
+        // Domain 1: Duplicate charge / duplicate invoice / double payment
         if lower.contains("duplicad")
             || lower.contains("cobrado duas vezes")
             || lower.contains("duas cobranças")
@@ -218,7 +218,7 @@ impl HighDimensionalEmbeddingProvider {
             self.add_domain_basis(&mut vec, 1, 12.0);
         }
 
-        // Domain 2: Senha / Login / Autenticação / 2FA / Acesso / Credencial
+        // Domain 2: Password / login / authentication / 2FA / access / credential
         if lower.contains("senha")
             || lower.contains("password")
             || lower.contains("login")
@@ -247,7 +247,7 @@ impl HighDimensionalEmbeddingProvider {
             self.add_domain_basis(&mut vec, 3, 12.0);
         }
 
-        // Domain 4: Suporte Técnico / Erro / Falha / Bug / 500 / 404 / Crash
+        // Domain 4: Technical support / error / failure / bug / 500 / 404 / crash
         if lower.contains("erro")
             || lower.contains("falha")
             || lower.contains("bug")
@@ -263,7 +263,7 @@ impl HighDimensionalEmbeddingProvider {
             self.add_domain_basis(&mut vec, 4, 12.0);
         }
 
-        // Domain 5: Cadastro / Dados Pessoais / Perfil / Endereço / Telefone
+        // Domain 5: Sign-up / personal data / profile / address / phone
         if lower.contains("cadastro")
             || lower.contains("atualizar dados")
             || lower.contains("mudar endereço")
@@ -287,7 +287,7 @@ impl HighDimensionalEmbeddingProvider {
             self.add_domain_basis(&mut vec, 6, 12.0);
         }
 
-        // Domain 7: Atendimento Humano / Falar com Atendente / Reclamação / Ouvidoria
+        // Domain 7: Human support / talk to an agent / complaint / ombudsman
         if lower.contains("atendente")
             || lower.contains("humano")
             || lower.contains("falar com atendente")
@@ -309,7 +309,7 @@ impl HighDimensionalEmbeddingProvider {
             self.add_domain_basis(&mut vec, 8, 12.0);
         }
 
-        // Domain 9: Segurança / Notificação Suspeita / Fraude / Cartão Clonado / Invasão
+        // Domain 9: Security / suspicious notification / fraud / cloned card / intrusion
         if lower.contains("fraude")
             || lower.contains("suspeit")
             || lower.contains("cartão clonado")

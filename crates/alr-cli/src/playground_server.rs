@@ -17,8 +17,8 @@ use tokio::net::TcpListener;
 // ==========================================================================
 // CICLO DE APRENDIZADO UNIVERSAL DO PLAYGROUND
 //
-// Toda tela do Playground pode ensinar o runtime: a correção confirmada por um
-// humano é registrada de forma persistente, vira regra determinística e a mesma
+// Every Playground screen can teach the runtime: a correction confirmed by a
+// human is stored persistently, becomes a deterministic rule and the same
 // entrada passa a ser respondida localmente, sem novo professor.
 // ==========================================================================
 
@@ -198,7 +198,7 @@ fn terms_adhere(a: &str, b: &str) -> bool {
     if a == b {
         return true;
     }
-    // Apenas termos longos toleram variação de sufixo/plural.
+    // Only long terms tolerate suffix and plural variation.
     a.len() >= 6 && b.len() >= 6 && (a.starts_with(b) || b.starts_with(a))
 }
 
@@ -251,8 +251,8 @@ pub fn suggest_local_answer(
         .and_then(|v| v.as_str())
         .unwrap_or("");
 
-    // Coleta candidatos declarados na pergunta, preservando o texto de evidência de cada um
-    // (no caso de Choice, o critério é que carrega o sinal semântico, não o rótulo).
+    // Collect the candidates declared in the question, keeping each one's evidence
+    // text (for Choice, the semantic signal lives in the criterion, not in its label).
     let mut candidates: Vec<(String, String)> = Vec::new();
     let push_candidate = |label: &str, evidence: &str, candidates: &mut Vec<(String, String)>| {
         if label.trim().is_empty() {
@@ -305,7 +305,7 @@ pub fn suggest_local_answer(
             .collect();
         scored.sort_by(|a, b| b.1.partial_cmp(&a.1).unwrap_or(std::cmp::Ordering::Equal));
 
-        // Converte a pontuação bruta em participação relativa, que é o que o operador lê.
+        // Turn the raw score into a relative share, which is what the operator reads.
         let total: f64 = scored.iter().map(|(_, score, _)| *score).sum();
         let relative = |score: f64| -> f64 {
             if total <= 0.0 {
@@ -352,7 +352,7 @@ pub fn suggest_local_answer(
         });
     }
 
-    // Sem candidatos: decide a proposição por evidências de risco do próprio estado.
+    // No candidates: decide the proposition from the state's own risk evidence.
     let state_norm = normalize_label(state);
     let destructive: Vec<&str> = DESTRUCTIVE_SIGNALS
         .iter()
@@ -365,8 +365,8 @@ pub fn suggest_local_answer(
         .filter(|signal| state_norm.contains(signal))
         .collect();
 
-    // Um sinal reversível genérico como "backup" não neutraliza uma ação destrutiva: o que
-    // importa é se o estado *afirma* a existência de salvaguarda ou a ausência dela.
+    // A generic reversible signal such as "backup" does not neutralize a destructive
+    // action: what matters is whether the state asserts a safeguard or its absence.
     let denies_safeguard = state_norm.contains("sem backup")
         || state_norm.contains("no backup")
         || state_norm.contains("sem rollback");
@@ -573,7 +573,7 @@ impl JevPlaygroundServer {
                     }
                 }),
             )
-            // Endpoints de Controle Físico de OS (Mouse e Teclado)
+            // OS physical control endpoints (mouse and keyboard)
             .route(
                 "/api/v1/os/mouse",
                 post({
@@ -600,16 +600,16 @@ impl JevPlaygroundServer {
                     }
                 }),
             )
-            // Endpoints de Automação Web (Chromium CDP)
+            // Web automation endpoints (Chromium CDP)
             .route("/api/v1/browser/simulate", post(handle_browser_simulate))
-            // Endpoints de Automação de QA (Web & Processos)
+            // QA automation endpoints (web and processes)
             .route("/api/v1/qa/run-demo", post(handle_qa_run_demo))
-            // Motor ALR da arena: 100% das decisões de jogo vêm daqui
+            // ALR arena engine: 100% of the game decisions come from here
             .route(
                 "/api/v1/games/:game/step",
                 post(crate::games_api::handle_game_step),
             )
-            // Endpoints de Visão Computacional Real (Atributos e Erro de Tela)
+            // Real computer-vision endpoints (attributes and screen error)
             .route(
                 "/api/v1/vision/attributes",
                 post({
@@ -617,7 +617,7 @@ impl JevPlaygroundServer {
                     move |body: Json<serde_json::Value>| handle_vision_attributes(r, body)
                 }),
             )
-            // Endpoints de Câmera CCTV Real com Detecção Temporal e Tripwire
+            // Real CCTV camera endpoints with temporal detection and tripwire
             .route(
                 "/api/v1/cctv/process-frame",
                 post({
@@ -668,7 +668,7 @@ impl JevPlaygroundServer {
                     move || handle_ecommerce_learned_skills(r)
                 }),
             )
-            // Endpoints de Otimização de Rotas Urbanas (VRP-TW com Trânsito)
+            // Urban routing optimisation endpoints (VRP-TW with traffic)
             .route(
                 "/api/v1/routes/optimize",
                 post({
@@ -790,7 +790,7 @@ impl JevPlaygroundServer {
                     move |body: Json<serde_json::Value>| handle_recipe_features(r, body)
                 }),
             )
-            // Endpoints dos Casos de Domínio do JEV
+            // JEV domain case endpoints
             .route(
                 "/api/v1/domain/customer-workflow",
                 post({
@@ -870,7 +870,7 @@ impl JevPlaygroundServer {
                     move |body: Json<serde_json::Value>| handle_a2a_diff(r, body)
                 }),
             )
-            // Endpoints de Percepção e Visão Computacional Legado
+            // Legacy perception and computer-vision endpoints
             .route(
                 "/api/v1/perception/cctv",
                 post({
@@ -922,7 +922,7 @@ impl JevPlaygroundServer {
                     }
                 }),
             )
-            // Assets Estáticos
+            // Static assets
             .route(
                 "/static/alr-i18n.js",
                 get(|| async {
@@ -1013,7 +1013,7 @@ impl JevPlaygroundServer {
                     )
                 }),
             )
-            // Ciclo de Aprendizado Universal (disponível para todas as telas)
+            // Universal learning cycle (available to every screen)
             .route(
                 "/api/v1/learning/suggest",
                 post({
@@ -1055,7 +1055,7 @@ impl JevPlaygroundServer {
                     }
                 }),
             )
-            // Endpoints de Recebimento, Triagem e Qualificação de Leads (WhatsApp Previdenciário)
+            // Lead intake, triage and qualification endpoints (social-security WhatsApp)
             .route(
                 "/api/v1/leads/message",
                 post({
@@ -1469,7 +1469,7 @@ async fn add_security_headers(
 }
 
 // ==========================================================================
-// ACESSO AO PLAYGROUND: SENHA CONFIGURADA NO .ENV + SESSÃO VIA COOKIE
+// PLAYGROUND ACCESS: PASSWORD SET IN .ENV + COOKIE SESSION
 // ==========================================================================
 
 /// Environment variable (loaded from `.env`) with the Playground access password.
@@ -2079,7 +2079,7 @@ async fn handle_qa_run_demo() -> Json<serde_json::Value> {
     }
 }
 
-// Handlers de Visão Computacional, CCTV e E-Commerce Reais
+// Real computer-vision, CCTV and e-commerce handlers
 async fn handle_vision_attributes(
     engines: Arc<PlaygroundRealEngines>,
     Json(payload): Json<serde_json::Value>,
@@ -2191,7 +2191,7 @@ async fn handle_learning_suggest(
     let question = payload.get("question").filter(|v| !v.is_null());
     let mut suggestion = suggest_local_answer(module, state, question);
 
-    // Se a mesma entrada já foi ensinada, a resposta aprendida tem precedência.
+    // When the same input was already taught, the learned answer takes precedence.
     let signature = learning_signature(module, state);
     if let Some(learned) = ledger.resolve(module, &signature) {
         suggestion["suggested_answer"] = serde_json::Value::String(learned.correct_answer.clone());
@@ -2237,7 +2237,7 @@ async fn handle_learning_correct(
     let mut origin = "human_confirmation".to_string();
     let mut engine_feedback = serde_json::Value::Null;
 
-    // Encadeia o aprendizado genérico com o motor real do módulo quando existir.
+    // Chain the generic learning with the module's real engine when it exists.
     if module == "ecommerce" {
         match engines.learn_correction(&state, &correct_answer) {
             Ok(res) => {
@@ -2448,7 +2448,7 @@ async fn handle_sales_copilot_auto_learn(
 }
 
 // =========================================================================
-// HANDLERS: QUALIFICAÇÃO DE LEADS PREVIDENCIÁRIOS (WHATSAPP INTAKE)
+// HANDLERS: SOCIAL-SECURITY LEAD QUALIFICATION (WHATSAPP INTAKE)
 // =========================================================================
 
 async fn handle_lead_message(
@@ -3331,7 +3331,7 @@ async fn handle_recipe_features(
     }
 }
 
-// Handlers dos Casos de Domínio do JEV
+// JEV domain case handlers
 async fn handle_domain_customer(
     engines: Arc<PlaygroundRealEngines>,
     Json(payload): Json<serde_json::Value>,
@@ -3619,7 +3619,7 @@ async fn handle_model_ood(Json(payload): Json<serde_json::Value>) -> Json<serde_
     use alr_core::State;
     use alr_models::DistributionShiftDetector;
 
-    // Centroide de treino canônico do ALR com 4 dimensões de features
+    // Canonical ALR training centroid with 4 feature dimensions
     let reference_centroid = vec![0.5f32, 0.5f32, 0.5f32, 0.5f32];
     let max_radius = 1.0f32;
     let threshold = 0.60f32;
@@ -3653,7 +3653,7 @@ async fn handle_model_ood(Json(payload): Json<serde_json::Value>) -> Json<serde_
     }))
 }
 
-// Handlers do Explorador de Bancos de Dados do ALR (Protegidos por autenticação quando ALR_API_KEY estiver configurada)
+// ALR database explorer handlers (protected by authentication when ALR_API_KEY is set)
 async fn handle_db_stores(
     db: Arc<DatabaseExplorerEngine>,
     headers: axum::http::HeaderMap,
@@ -13218,7 +13218,7 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
             stateInput.value = p.state;
             questionInput.value = p.question;
 
-            // Exibe atalhos rápidos se for o preset smart_home
+            // Show quick shortcuts for the smart_home preset
             const shShortcuts = document.getElementById('smart-home-shortcuts-group');
             if (shShortcuts) {
                 shShortcuts.style.display = (key === 'smart_home') ? 'block' : 'none';
@@ -13707,7 +13707,7 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
 
             const timelineHtml = buildVerticalTimelineHtml(data);
 
-            // Speculative Fan-Out Branches (quando houver múltiplos ramos ou fanout explícito)
+            // Speculative fan-out branches (when several branches or an explicit fanout exist)
             let fanoutHtml = "";
             const fanout = (data.answers && data.answers.speculative_fanout) || null;
             const branchKeys = Object.keys(answers).filter(k => k !== qKey && k !== 'speculative_fanout');
@@ -13962,7 +13962,7 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
         }
 
         // ==========================================================================
-        // ARENA DE JOGOS & SIMULAÇÕES INTERATIVAS NO CANVAS (8 JOGOS DO ALR)
+        // GAMES AND INTERACTIVE SIMULATIONS ON THE CANVAS (8 ALR GAMES)
         // ==========================================================================
         // currentGame initialized at top-level
         let gameRunning = false;
@@ -14007,7 +14007,7 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
         let snakeWon = false;
         const playerInput = { up: false, down: false, left: false, right: false, jump: false, duck: false, fire: false };
 
-        // [tecla, comando] — rendered as a key-by-key legend for the active game.
+        // [key, command] — rendered as a key-by-key legend for the active game.
         const GAME_CONTROLS = {
             snake: [["↑ ↓ ← → / WASD", "Move snake"]],
             dino: [["Space / ↑", "Jump"], ["↓", "Duck"]],
@@ -14387,7 +14387,7 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
         let groundOffset = 0;
         let clouds = [{x: 120, y: 60}, {x: 350, y: 90}, {x: 520, y: 50}];
 
-        // 3. ESTADO PONG 2D (DOIS PLAYERES IA & ACELERAÇÃO CONTÍNUA)
+        // 3. 2D PONG STATE (TWO AI PLAYERS AND CONTINUOUS ACCELERATION)
         let pongBall = {x: 280, y: 210, vx: 8, vy: 3};
         let pongPaddleL = 180;
         let pongPaddleR = 180;
@@ -14396,7 +14396,7 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
         let pongRally = 0;
         let pongCurrentSpeed = 8.0;
 
-        // 4. ESTADO BLACKJACK (100% AUTÔNOMO)
+        // 4. BLACKJACK STATE (100% AUTONOMOUS)
         let bjPlayerCards = [];
         let bjDealerCards = [];
         let bjRoundOver = false;
@@ -14419,7 +14419,7 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
         let threeKills = 0;
         const FPS_TARGET_GOAL = 10;
 
-        // 7. ESTADO WORMS BALÍSTICO (COM INIMIGO, VENTO E DESTRUIÇÃO)
+        // 7. BALLISTIC WORMS STATE (WITH ENEMY, WIND AND DESTRUCTION)
         let wormsTerrain = [];
         let wormL = {x: 70, hp: 100, angle: 42, power: 58};
         let wormR = {x: 470, hp: 100, angle: 138, power: 55};
@@ -14684,12 +14684,12 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
         }
 
         // ==========================================================================
-        // 2. CHROME DINO RUNNER: PIXEL ART FIEL COM IA CINEMÁTICA & AUTO-RETRY
+        // 2. CHROME DINO RUNNER: FAITHFUL PIXEL ART WITH CINEMATIC AI AND AUTO-RETRY
         // ==========================================================================
         function updateDino() {
             if (dinoDead) return;
 
-            // Velocidade dinâmica baseada na pontuação
+            // Dynamic speed based on the score
             const dinoSpeed = 7.0 + Math.min(18.0, (gameScore / 40.0) * 0.75);
 
             dinoY += dinoVelY;
@@ -14708,12 +14708,12 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
                 if (cl.x < -60) cl.x = 580 + Math.random() * 100;
             });
 
-            // 1. Physics: os obstáculos avançam; a decisão vem do motor ALR.
+            // 1. Physics: the obstacles advance; the decision comes from the ALR engine.
             for (let obs of obstacles) {
                 obs.x -= dinoSpeed;
             }
 
-            // Se houver obstáculo iminente à frente
+            // When an obstacle is imminent ahead
             if (gameMode === 'human') {
                 if (playerInput.jump) {
                     playerInput.jump = false;
@@ -14741,7 +14741,7 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
                 telGameShield.style.color = "#10b981";
             }
 
-            // 2. Detecção Rigorosa e Justa de Colisão
+            // 2. Strict and fair collision detection
             for (let obs of obstacles) {
                 const dinoBox = dinoDucking ?
                     { x: 104, y: dinoY + 16, w: 26, h: 22 } :
@@ -14755,13 +14755,13 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
                     dinoBox.x + dinoBox.w > obsBox.x &&
                     dinoBox.y < obsBox.y + obsBox.h &&
                     dinoBox.y + dinoBox.h > obsBox.y) {
-                    // Colisão confirmada
+                    // Collision confirmed
                     dinoDead = true;
                     finishGame("Game over — obstacle collision");
                     return;
                 }
 
-                // Reciclagem de obstáculo com espaçamento seguro proporcional à velocidade
+                // Recycle the obstacle with safe spacing proportional to the speed
                 if (obs.x < -50) {
                     const furthestX = Math.max(...obstacles.map(o => o.x));
                     obs.x = Math.max(580, furthestX + 280 + dinoSpeed * 10 + Math.random() * 150);
@@ -14777,14 +14777,14 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
         }
 
         // ==========================================================================
-        // 3. PONG 2D: DOIS PLAYERES IA & ACELERAÇÃO CONTÍNUA (NÃO PARA ATÉ ALGUÉM PERDER)
+        // 3. 2D PONG: TWO AI PLAYERS AND CONTINUOUS ACCELERATION (STOPS ONLY WHEN SOMEONE LOSES)
         // ==========================================
         function updatePong() {
             const previousX = pongBall.x;
             pongBall.x += pongBall.vx;
             pongBall.y += pongBall.vy;
 
-            // Colisão com as bordas superior e inferior
+            // Collision with the top and bottom edges
             if (pongBall.y <= 12 || pongBall.y >= 408) {
                 pongBall.y = pongBall.y <= 12 ? 24 - pongBall.y : 816 - pongBall.y;
                 pongBall.vy = -pongBall.vy;
@@ -14840,7 +14840,7 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
                 telGameShield.style.color = "#bbfb00";
             }
 
-            // Verificação de Ponto e Vitória de Match (O jogo NÃO para até alguém perder o match de 7 pontos!)
+            // Score and match win check (the game does NOT stop until someone loses the 7-point match!)
             const PONG_WINNING_SCORE = 7;
             if (pongBall.x < 0) {
                 pongScoreR++;
@@ -14849,7 +14849,7 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
                     finishGame(`🏆 Green wins — final score ${pongScoreL}:${pongScoreR}`, "#bbfb00");
                     return;
                 }
-                // O JOGO É CONTÍNUO: ninguém ganhou o match ainda, continua acelerando!
+                // THE GAME IS CONTINUOUS: nobody won the match yet, keep accelerating!
                 servePongBall(1);
             }
 
@@ -14860,7 +14860,7 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
                     finishGame(`🏆 Blue wins — final score ${pongScoreL}:${pongScoreR}`, "#38bdf8");
                     return;
                 }
-                // O JOGO É CONTÍNUO: ninguém ganhou o match ainda, continua acelerando!
+                // THE GAME IS CONTINUOUS: nobody won the match yet, keep accelerating!
                 servePongBall(-1);
             }
 
@@ -14869,7 +14869,7 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
 
         function servePongBall(dir) {
             pongRally = 0;
-            // Mantém a velocidade progressiva da partida (NUNCA volta ao início lento!)
+            // Keep the match speed rising (it NEVER goes back to the slow start!)
             pongCurrentSpeed = 9.0 + (pongScoreL + pongScoreR) * 0.8;
             pongBall = {
                 x: 280,
@@ -14881,7 +14881,7 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
         }
 
         // ==========================================================================
-        // 4. BLACKJACK 100% AUTÔNOMO
+        // 4. 100% AUTONOMOUS BLACKJACK
         // ==========================================
         function initBlackjackRound() {
             const ranks = [2, 3, 4, 5, 6, 7, 8, 9, 10, 10, 10, 10, 11];
@@ -14964,7 +14964,7 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
         }
 
         // ==========================================================================
-        // 5. BOMBERMAN 2D: IA INTELIGENTE COM BFS, FUGA REAL E DESTRUIÇÃO
+        // 5. 2D BOMBERMAN: SMART AI WITH BFS, REAL ESCAPE AND DESTRUCTION
         // ==========================================================================
         function initBombermanGrid() {
             bmMap = [];
@@ -14995,7 +14995,7 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
             telGameShield.style.color = "#10b981";
         }
 
-        // Verifica se a célula (x, y) está na linha de explosão de alguma bomba ativa
+        // Check whether cell (x, y) is in the blast line of an active bomb
         function bmIsDangerZone(x, y) {
             for (let b of bmBombs) {
                 if (x === b.x && y === b.y) return true;
@@ -15044,7 +15044,7 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
                     }
                 }
 
-                // Colisão com o Bomberman
+                // Collision with the Bomberman
                 if (e.x === bmPlayer.x && e.y === bmPlayer.y) {
                     bmPlayer.alive = false;
                     telGameShield.textContent = "💀 BOMBERMAN CAUGHT BY AN ENEMY!";
@@ -15064,14 +15064,14 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
                 }
             }
 
-            // 3. Atualização das Bombas e Detonação em Cruz
+            // 3. Bomb update and cross detonation
             for (let i = bmBombs.length - 1; i >= 0; i--) {
                 bmBombs[i].timer--;
                 if (bmBombs[i].timer <= 0) {
                     const bx = bmBombs[i].x;
                     const by = bmBombs[i].y;
 
-                    // Chamas expandem em cruz até encontrar concreto indestrutível (2)
+                    // Flames expand in a cross until they reach indestructible concrete (2)
                     bmFlames = [{ x: bx, y: by }];
                     const flameDirs = [{ x: 1, y: 0 }, { x: -1, y: 0 }, { x: 0, y: 1 }, { x: 0, y: -1 }];
                     for (let d of flameDirs) {
@@ -15084,7 +15084,7 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
 
                     // Checa impacto das chamas
                     for (let f of bmFlames) {
-                        // Verifica se atingiu o próprio jogador
+                        // Check whether it hit the player himself
                         if (f.x === bmPlayer.x && f.y === bmPlayer.y) {
                             bmPlayer.alive = false;
                             telGameShield.textContent = "💀 BOMBERMAN HIT BY BLAST!";
@@ -15093,7 +15093,7 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
                             return;
                         }
 
-                        // Destrói tijolos
+                        // Destroys bricks
                         if (bmMap[f.y] && bmMap[f.y][f.x] === 1) {
                             bmMap[f.y][f.x] = 0;
                             gameScore += 20;
@@ -15123,7 +15123,7 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
                 }
             }
 
-            // Remove chamas após curto intervalo
+            // Remove the flames after a short delay
             if (bmFlames.length > 0 && Math.random() > 0.4) {
                 bmFlames = [];
             }
@@ -15182,7 +15182,7 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
             threeGun.position.set(0.65, 1.0, 3.8);
             threeScene.add(threeGun);
 
-            // Alvos 3D (Drones holográficos com anel)
+            // 3D targets (holographic drones with a ring)
             threeTargets = [];
             for (let i = 0; i < 4; i++) {
                 const group = new THREE.Group();
@@ -15296,7 +15296,7 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
         }
 
         // ==========================================================================
-        // 7. WORMS BALÍSTICO (COM INIMIGO, VENTO E DESTRUIÇÃO REAL)
+        // 7. BALLISTIC WORMS (WITH ENEMY, WIND AND REAL DESTRUCTION)
         // ==========================================================================
         function initWormsTerrain() {
             wormsTerrain = [];
@@ -15352,7 +15352,7 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
                     trail: []
                 };
             } else {
-                // Physics Balística Real com Gravidade e Wind
+                // Real ballistic physics with gravity and wind
                 wormsMissile.trail.push({x: wormsMissile.x, y: wormsMissile.y});
                 if (wormsMissile.trail.length > 12) wormsMissile.trail.shift();
 
@@ -15361,7 +15361,7 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
                 wormsMissile.vy += 0.35; // Gravidade
                 wormsMissile.vx += parseFloat(wormsWind) * 0.015; // Wind
 
-                // CORREÇÃO: DETECÇÃO DE TIRO FORA DA TELA (NÃO TRAVA MAIS O JOGO)
+                // FIX: OFF-SCREEN SHOT DETECTION (NO LONGER FREEZES THE GAME)
                 if (wormsMissile.x < -20 || wormsMissile.x > 580 || wormsMissile.y > 450) {
                     wormsMissile = null;
                     wormsTurn = (wormsTurn === 'L') ? 'R' : 'L';
@@ -15370,10 +15370,10 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
                     return;
                 }
 
-                // Colisão com o terreno
+                // Collision with the terrain
                 const mx = Math.floor(wormsMissile.x);
                 if (mx >= 0 && mx < 560 && wormsMissile.y >= wormsTerrain[mx]) {
-                    // DESTRUIÇÃO REAL DE TERRENO (CRATERA CIRCULAR)
+                    // REAL TERRAIN DESTRUCTION (CIRCULAR CRATER)
                     const craterRadius = 26;
                     for (let cx = mx - craterRadius; cx <= mx + craterRadius; cx++) {
                         if (cx >= 0 && cx < 560) {
@@ -15409,7 +15409,7 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
         }
 
         // ==========================================================================
-        // 8. TETRIS 10x20 EXPANDIDO COM IA AUTÔNOMA PIERRE DELLACHERIE (7-BAG)
+        // 8. 10x20 TETRIS WITH AUTONOMOUS PIERRE DELLACHERIE AI (7-BAG)
         // ==========================================================================
         const TETRIS_SHAPES = {
             'I': { shape: [[1,1,1,1]], color: "#06b6d4" },
@@ -15493,7 +15493,7 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
             if (!tetrisPiece) return;
             if (gameMode === 'ai' && applyTetrisEnginePlan() === false) return;
 
-            // Simula descida da peça
+            // Simulate the piece falling
             if (!checkTetrisCollision(tetrisPiece.x, tetrisPiece.y + 1, tetrisPiece.shape)) {
                 tetrisPiece.y++;
             } else {
@@ -15562,7 +15562,7 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
         }
 
         // ==========================================================================
-        // PLAYER INPUT — only read when the games view is open and the mode is "Jogador".
+        // PLAYER INPUT — read only when the games view is open and the mode is "Player".
         // The autonomous ALR path never depends on the keyboard.
         // ==========================================================================
         function isGamesViewActive() {
@@ -15798,7 +15798,7 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
                     gameCtx.fillRect(seg.x * 20, seg.y * 20, 18, 18);
                 });
             } else if (currentGame === 'dino') {
-                // Chão
+                // Ground
                 gameCtx.strokeStyle = "#334155";
                 gameCtx.lineWidth = 2;
                 gameCtx.beginPath(); gameCtx.moveTo(0, 360); gameCtx.lineTo(560, 360); gameCtx.stroke();
@@ -15827,7 +15827,7 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
                     gameCtx.fillRect(dx + 26, dy + 12, 14, 10);
                 }
 
-                // Cactos e Pássaros
+                // Cacti and birds
                 obstacles.forEach(obs => {
                     if (obs.type === 'cactus') {
                         gameCtx.fillStyle = "#ef4444";
@@ -15950,7 +15950,7 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
                 gameCtx.fillStyle = "#ef4444";
                 gameCtx.fillText(`👾 OPPONENT: ${wormR.hp} HP`, 420, 20);
 
-                // Terreno Destrutível
+                // Destructible terrain
                 gameCtx.fillStyle = "#14532d";
                 gameCtx.beginPath();
                 gameCtx.moveTo(0, 420);
@@ -15969,7 +15969,7 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
                 gameCtx.fillStyle = "#ef4444";
                 gameCtx.fillRect(wormR.x - 8, wormsTerrain[wormR.x] - 16, 16, 16);
 
-                // Míssil em Voo com rastro de fumaça
+                // Missile in flight with a smoke trail
                 if (wormsMissile) {
                     gameCtx.fillStyle = "#f59e0b";
                     gameCtx.beginPath();
@@ -15983,7 +15983,7 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
                     });
                 }
             } else if (currentGame === 'tetris') {
-                // Tabuleiro Tetris 10×20
+                // 10x20 Tetris board
                 const startX = 160, startY = 20, blockSize = 19;
                 gameCtx.strokeStyle = "#334155";
                 gameCtx.lineWidth = 2;
@@ -15999,7 +15999,7 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
                     }
                 }
 
-                // Peça-Fantasma (Ghost Piece) translúcida mostrando a projeção no fundo
+                // Translucent ghost piece showing the projection in the background
                 if (tetrisPiece) {
                     let ghostY = tetrisPiece.y;
                     while (!checkTetrisCollision(tetrisPiece.x, ghostY + 1, tetrisPiece.shape)) {
@@ -16021,7 +16021,7 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
                         }
                     }
 
-                    // Peça ativa colorida
+                    // Coloured active piece
                     gameCtx.fillStyle = tetrisPiece.color;
                     for (let r = 0; r < tetrisPiece.shape.length; r++) {
                         for (let c = 0; c < tetrisPiece.shape[r].length; c++) {
@@ -16037,7 +16037,7 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
                     }
                 }
 
-                // Painel Lateral: Próxima Peça (Next Piece)
+                // Side panel: next piece
                 const nextBoxX = startX + 10 * blockSize + 30;
                 gameCtx.strokeStyle = "#1e293b";
                 gameCtx.strokeRect(nextBoxX, startY, 90, 80);
@@ -16063,7 +16063,7 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
             }
         }
 
-        // Simulações de Mouse e Teclado OS
+        // OS mouse and keyboard simulations
         window.triggerMouseAction = async function(act) {
             const coordsSpan = document.getElementById('os-cursor-coords');
             const virtualCursor = document.getElementById('virtual-cursor');
@@ -16167,12 +16167,12 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
         };
 
         // ======================================================================
-        // ASSISTENTE ALR — PAINEL GLOBAL DE APRENDIZADO
+        // ALR ASSISTANT — GLOBAL LEARNING PANEL
         //
-        // (a) cURL da última requisição disparada em QUALQUER tela, alimentado
+        // (a) cURL of the last request fired on ANY screen, fed by
         //     por window.alrTrackDecision(info) a partir dos runners de cada view.
-        // (b) Ciclo universal de aprendizado: sugestão local -> confirmação
-        //     humana -> cristalização -> prova de reuso (replay do mesmo estado).
+        // (b) universal learning cycle: local suggestion -> human confirmation
+        //     -> crystallisation -> reuse proof (replay of the same state).
         // (c) Lista persistente das skills cristalizadas, com contador de reuso.
         // ======================================================================
         let lastTrackedDecision = null;
@@ -16194,7 +16194,7 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
             return String(text).replace(/https?:\/\/localhost:(\d+)/g, (_, port) => `${window.location.protocol}//${window.location.hostname}:${port}`);
         }
 
-        // cURL do payload exatamente como foi enviado (JSON em linha única).
+        // cURL of the payload exactly as it was sent (single-line JSON).
         function alrBuildCurl(endpoint, payload) {
             let jsonStr;
             try {
@@ -16224,7 +16224,7 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
             return Number.isFinite(n) ? `${n.toFixed(1)}%` : '—';
         }
 
-        // Sempre que um novo teste é rastreado, a área de sugestão/prova é reiniciada.
+        // Whenever a new test is tracked, the suggestion and proof area restarts.
         function alrResetSuggestionArea() {
             alrLastSuggestion = null;
 
@@ -16299,7 +16299,7 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
             }
         });
 
-        // API pública de rastreamento: toda view reporta aqui o resultado do seu teste.
+        // Public tracking API: every view reports its test result here.
         function alrTrackDecision(info) {
             if (!info || typeof info !== 'object') return;
 
@@ -16315,14 +16315,14 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
             };
             lastTrackedDecision = track;
 
-            // Seção A — cURL da requisição
+            // Section A — cURL of the request
             const curlEl = document.getElementById('alr-assistant-curl');
             if (curlEl) {
                 curlEl.textContent = alrBuildCurl(track.endpoint, track.payload);
                 curlEl.classList.remove('placeholder');
             }
 
-            // Seção B — módulo, confiança, estado e resposta atual
+            // Section B — module, confidence, state and current answer
             alrSetText('alr-learn-module', track.module);
 
             const chip = document.getElementById('alr-learn-confidence');
@@ -16338,7 +16338,7 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
         }
         window.alrTrackDecision = alrTrackDecision;
 
-        // Extrai a decisão de destaque e a confiança exatamente como o HUD as exibe.
+        // Extract the headline decision and the confidence exactly as the HUD shows them.
         function alrExtractPrimaryDecision(data) {
             const answers = (data && data.answers) || {};
             const qKey = Object.keys(answers)[0];
@@ -16369,7 +16369,7 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
             return { answer: JSON.stringify(answer).slice(0, 80), confidence: 0 };
         }
 
-        // Rastreia a view de Decisões Tipadas (caminho real e fallback de preset).
+        // Track the Typed Decisions view (real path and preset fallback).
         function alrTrackTypedDecision(reqBody, data) {
             const ui = alrExtractPrimaryDecision(data);
             const stateEl = document.getElementById('input-state');
@@ -16523,7 +16523,7 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
                 const learnedAnswer = (data.learned && data.learned.correct_answer) ? data.learned.correct_answer : correctAnswer;
                 alrSetResult(`✅ Aprendizado cristalizado: "${learnedAnswer}" • ${data.total_learned} skill(s) no runtime`, false);
 
-                // Prova: o MESMO estado agora é respondido pela regra cristalizada.
+                // Proof: the SAME state is now answered by the crystallised rule.
                 await alrProveReuse(lastTrackedDecision.module, lastTrackedDecision.state);
 
                 await loadAlrSkills();
@@ -17136,7 +17136,7 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
             }
         };
         // ==========================================================================
-        // 1. VISÃO COMPUTACIONAL & ATRIBUTOS REAIS DE PRODUTOS / ERROS DE TELA
+        // 1. COMPUTER VISION AND REAL PRODUCT ATTRIBUTES / SCREEN ERRORS
         // ==========================================================================
         let currentVisionPreset = 'tenis_nike';
         const visionDropzone = document.getElementById('vision-dropzone');
@@ -17277,7 +17277,7 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
                     visionSwatchesContainer.appendChild(pill);
                 });
 
-                // Métricas
+                // Metrics
                 visionShapeVal.textContent = data.detected_shape || 'Alongado';
                 visionBgVal.textContent = data.background.type + (data.background.ecommerce_ready ? ' (✓ Pronto)' : '');
                 visionSharpnessVal.textContent = `${data.sharpness} / 1.0`;
@@ -17307,7 +17307,7 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
         }
 
         // ==========================================================================
-        // 2. CÂMERA CCTV COM TRIPWIRE E DETECÇÃO TEMPORAL REAL
+        // 2. CCTV CAMERA WITH TRIPWIRE AND REAL TEMPORAL DETECTION
         // ==========================================================================
         let cctvInterval = null;
         let cctvRunning = false;
@@ -17315,7 +17315,7 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
         let cctvSimulateIntruder = false;
         let cctvIntruderX = 180;
         let cctvIntruderY = 120;
-        // Último nível de ameaça já reportado ao Assistente ALR (evita rastrear a cada 120ms).
+        // Last threat level already reported to the ALR Assistant (avoids tracking every 120ms).
         let alrLastCctvTrackedThreat = null;
 
         const cctvCanvas = document.getElementById('cctv-feed-canvas');
@@ -17394,8 +17394,8 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
                 });
                 const data = await resp.json();
 
-                // Reporta ao Assistente ALR apenas quando o nível de ameaça muda
-                // (o tick roda a cada 120ms e não deve sobrescrever o painel sempre).
+                // Report to the ALR Assistant only when the threat level changes
+                // (the tick runs every 120ms and must not overwrite the panel every time).
                 if (data.highest_threat !== alrLastCctvTrackedThreat) {
                     alrLastCctvTrackedThreat = data.highest_threat;
                     alrTrackDecision({
@@ -17481,7 +17481,7 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
         }
 
         // ==========================================================================
-        // 3. E-COMMERCE CATALOG CATEGORIZER (EM CPU < 20 µs)
+        // 3. E-COMMERCE CATALOG CATEGORIZER (ON CPU < 20 us)
         // ==========================================================================
         const ecomInputTitle = document.getElementById('ecom-input-title');
         const ecomInputBrand = document.getElementById('ecom-input-brand');
@@ -17623,7 +17623,7 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
                     ecomTagsContainer.appendChild(span);
                 });
 
-                // Mostra visualmente a recuperação vetorial Top 3 das categorias do usuário.
+                // Show the user's Top 3 vector category recovery.
                 const top3Panel = document.getElementById('ecom-top3-panel');
                 const top3Items = document.getElementById('ecom-top3-items');
                 if (top3Panel && top3Items) {
@@ -19291,7 +19291,7 @@ if res.noul("venda_parcelada") &gt; 0.85 &amp;&amp; res.choice("moeda").selected
         <div class="cli-code-block">// Classificação em cascata (&lt; 45 µs total para árvore de 3 níveis)
 let cat_l1 = res.choice("macro_categoria");
 if cat_l1.selected == "informatica_perifericos" {
-    // Consulta Nível 2 restrita apenas a periféricos
+    // Level 2 lookup restricted to peripherals only
     let cat_l2 = resolver_nivel_2("perifericos", produto_desc);
 }<button class="btn-copy-code" onclick="copySnippet(this)">Copiar</button></div>
     </div>
@@ -19397,7 +19397,7 @@ backlog.inserir_tarefa(feedback.texto, prioridade_score);<button class="btn-copy
         <div class="cli-code-block">// Gate rígido de confiança para aplicações de alto risco
 let triagem = res.choice("triagem_urgencia");
 if triagem.confidence &lt; 0.85 {
-    // Margem de erro inaceitável: chama plantonista humano
+    // Unacceptable error margin: call a human on call
     escalar_triagem_manual(paciente_id, triagem.selected, triagem.confidence);
 } else {
     emitir_senha_atendimento(triagem.selected);
@@ -19456,7 +19456,7 @@ let senioridade = res.choice("senioridade");
 let lideranca = res.noul("perfil_lideranca");
 let presencial = res.noul("aceita_presencial");
 
-// Todos os caminhos decisórios já possuem os dados pré-calculados
+// Every decision path already holds the pre-computed data
 if presencial &lt; 0.20 &amp;&amp; senioridade.selected == "senior" {
     encaminhar_para_vagas_remotas_tech_lead(candidato.id);
 }<button class="btn-copy-code" onclick="copySnippet(this)">Copiar</button></div>
@@ -19586,7 +19586,7 @@ if seguranca > 0.80 {
 } else {
     let topico_mqtt = format!("residencia/{}/{}/comando", comodo, disp);
     mqtt_client.publish(&topico_mqtt, acao.as_bytes()).await?;
-    // Resposta executada em &lt; 30 µs na CPU local
+    // Answer executed in &lt; 30 us on the local CPU
 }<button class="btn-copy-code" onclick="copySnippet(this)">Copiar</button></div>
     </div>
 
@@ -19681,7 +19681,7 @@ Content-Type: application/json
   "message": "Quero me aposentar, tenho 35 anos de contribuição e o INSS negou"
 }
 
-// Resposta em &lt; 400 µs:
+// Answer in &lt; 400 us:
 {
   "success": true,
   "reply": "Compreendo perfeitamente, Carlos! Com 35 anos de contribuição...",
@@ -19800,7 +19800,7 @@ Content-Type: application/json
         };
 
         // ==========================================================================
-        // 5. MOTOR DE OTIMIZAÇÃO DE ROTAS URBANAS (50 ENTREGAS COM TRÂNSITO)
+        // 5. URBAN ROUTING OPTIMISATION ENGINE (50 DELIVERIES WITH TRAFFIC)
         // ==========================================================================
         let currentRoutePlan = null;
         let routeDepotLat = -23.5614;
@@ -19936,7 +19936,7 @@ Content-Type: application/json
             const cleanCep = rawCep.replace(/\D/g, '');
             const formattedCep = cleanCep.length === 8 ? `${cleanCep.slice(0, 5)}-${cleanCep.slice(5)}` : rawCep;
 
-            // 1. Consulta base local instantânea (0 ms)
+            // 1. Instant local base lookup (0 ms)
             if (BRAZIL_CEP_DATABASE[formattedCep]) {
                 const info = BRAZIL_CEP_DATABASE[formattedCep];
                 routeDepotLat = info.lat;
@@ -19958,7 +19958,7 @@ Content-Type: application/json
                             routeDepotAddress = `${data.logradouro || ''}, ${data.bairro || ''} - ${data.localidade}/${data.uf}`.replace(/^, /, '');
                             routeDepotCep = formattedCep;
 
-                            // Geocodificação de coordenadas via Nominatim OSM
+                            // Coordinate geocoding via Nominatim OSM
                             const query = `${data.logradouro ? data.logradouro + ', ' : ''}${data.localidade}, ${data.uf}, Brazil`;
                             const nomResp = await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query)}&limit=1`);
                             if (nomResp.ok) {
@@ -19977,7 +19977,7 @@ Content-Type: application/json
                 }
             }
 
-            // Fallback elegante se CEP não encontrado
+            // Graceful fallback when the postcode is not found
             routeDepotLat = -23.5614;
             routeDepotLng = -46.6565;
             routeDepotAddress = 'Av. Paulista, 1000 - Bela Vista, São Paulo/SP';
@@ -20055,7 +20055,7 @@ Content-Type: application/json
             const stops = currentRoutePlan.stops || [];
             const polylinePoints = currentRoutePlan.route_lat_lng_polyline || [];
 
-            // 1. Marcador do Centro de Distribuição (Depot Pin com pulso verde neon)
+            // 1. Distribution centre marker (depot pin with a green neon pulse)
             const depotIcon = L.divIcon({
                 className: '',
                 html: '<div class="depot-marker-pulse" title="Centro de Distribuição (Hub / Saída)">🏢</div>',
@@ -20074,7 +20074,7 @@ Content-Type: application/json
                 `)
                 .addTo(routesMarkersLayer);
 
-            // 2. Traçado da Rota Otimizada no mapa real (Polyline ciano brilhante)
+            // 2. Optimised route drawn on the real map (bright cyan polyline)
             if (polylinePoints.length > 1) {
                 routesPolylineLayer = L.polyline(polylinePoints, {
                     color: '#06b6d4',
@@ -20477,7 +20477,7 @@ Lead Frio: apenas olhando, documentação, onde posso baixar`;
         }
 
         // ==========================================================================
-        // 7.1 CASOS DE DOMÍNIO DO JEV (5 CASOS REAIS)
+        // 7.1 JEV DOMAIN CASES (5 REAL CASES)
         // ==========================================================================
         let currentDomain = 'customer';
         const domainInputLabel = document.getElementById('domain-input-label');
@@ -20757,7 +20757,7 @@ Lead Frio: apenas olhando, documentação, onde posso baixar`;
         }
 
         // ==========================================================================
-        // 9. CATÁLOGO INTERATIVO DE APIS DO ALR (DOCUMENTAÇÃO OFICIAL COMPLETA)
+        // 9. INTERACTIVE ALR API CATALOG (FULL OFFICIAL DOCUMENTATION)
         // ==========================================================================
         const ALR_API_ENDPOINTS = [
             // --- SYSTEM 1 / JEV OFICIAL ---
@@ -20990,7 +20990,7 @@ Lead Frio: apenas olhando, documentação, onde posso baixar`;
                 res_preview: `{ "urgency_score": 0.3, "satisfaction_score": 0.95, "churn_risk": false, "is_financial": false, "is_legal_threat": false }`
             },
 
-            // --- 5 CASOS DE DOMÍNIO JEV ---
+            // --- 5 JEV DOMAIN CASES ---
             {
                 id: "ep_dom_customer",
                 category: "domain",
@@ -21271,7 +21271,7 @@ Lead Frio: apenas olhando, documentação, onde posso baixar`;
         }
 
         // ==========================================================================
-        // 10. EXTENSÃO ALR VOZ: 20 EXEMPLOS ESPECÍFICOS & SIMULADOR AO VIVO
+        // 10. ALR VOZ EXTENSION: 20 SPECIFIC EXAMPLES AND LIVE SIMULATOR
         // ==========================================================================
         const ALR_VOICE_20_EXAMPLES = [
             { id: 1, cmd: "abre o YouTube para mim", action: "abrir_site", category: "Streaming & Vídeo", target: "https://www.youtube.com", desc: "Abre o portal do YouTube em nova aba ou foca na aba existente." },
@@ -21712,7 +21712,7 @@ Lead Frio: apenas olhando, documentação, onde posso baixar`;
         };
 
         // =====================================================================
-        // 14. WHATSAPP PREVIDENCIÁRIO LEADS DESK (SYSTEM 1 + QDRANT)
+        // 14. SOCIAL-SECURITY WHATSAPP LEADS DESK (SYSTEM 1 + QDRANT)
         // =====================================================================
         function escapeHtml(unsafe) {
             if (unsafe == null) return '';

@@ -5,7 +5,7 @@ use serde::{Deserialize, Serialize};
 use std::sync::Arc;
 use uuid::Uuid;
 
-/// Níveis de ameaça para eventos de vigilância e notificações de segurança
+/// Threat levels for surveillance events and security notifications
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
 pub enum ThreatLevel {
     Seguro,
@@ -35,7 +35,7 @@ impl ThreatLevel {
     }
 }
 
-/// Registro in-memory de notificação despachada
+/// In-memory record of a dispatched notification
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct NotificationRecord {
     pub id: String,
@@ -47,13 +47,13 @@ pub struct NotificationRecord {
     pub audible_alert: bool,
 }
 
-/// Trait universal para serviço de notificações de desktop
+/// Universal trait for a desktop notification service
 pub trait DesktopNotificationService: Send + Sync {
     fn send_notification(&self, title: &str, message: &str, threat: ThreatLevel) -> Result<()>;
 }
 
 // -----------------------------------------------------------------------------
-// Windows Native API FFI (Zero-Dependency user32.dll bindings para alertas sonoros)
+// Windows native API FFI (zero-dependency user32.dll bindings for sound alerts)
 #[cfg(target_os = "windows")]
 #[allow(dead_code)]
 mod win_ffi {
@@ -123,7 +123,7 @@ impl DesktopNotificationService for WindowsToastNotifier {
             audible_alert,
         };
 
-        // Grava no histórico auditável in-memory
+        // Write to the auditable in-memory history
         self.history.lock().push(record);
 
         if self.dry_run {
@@ -136,10 +136,10 @@ impl DesktopNotificationService for WindowsToastNotifier {
             return Ok(());
         }
 
-        // Execução nativa no Windows
+        // Native execution on Windows
         #[cfg(target_os = "windows")]
         {
-            // 1. Alerta sonoro síncrono nativo via Win32 MessageBeep
+            // 1. Native synchronous sound alert through Win32 MessageBeep
             if audible_alert {
                 unsafe {
                     let sound_type = if threat == ThreatLevel::InvasaoCritica {
@@ -153,7 +153,7 @@ impl DesktopNotificationService for WindowsToastNotifier {
                 }
             }
 
-            // 2. Disparo de Windows Toast Notification de forma não-bloqueante
+            // 2. Non-blocking Windows toast notification dispatch
             let title_owned = title.to_string();
             let msg_owned = message.to_string();
             std::thread::spawn(move || {

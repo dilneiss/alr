@@ -315,7 +315,7 @@ impl A2APipelineRunner {
             json!({ "text": customer_message }),
         );
 
-        // Passo 2: Triagem despacha para o Agente Financeiro
+        // Step 2: triage dispatches to the finance agent
         let msg_2 = A2AMessage::new(
             "agent_triage",
             "agent_finance",
@@ -326,7 +326,7 @@ impl A2APipelineRunner {
             }),
         );
 
-        // Passo 3: Agente de Governança valida a segurança
+        // Step 3: the governance agent validates the security
         let msg_3 = A2AMessage::new(
             "agent_finance",
             "agent_guardrail",

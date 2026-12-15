@@ -1,7 +1,7 @@
 //! Adaptador de Ambiente de Trading Financeiro e Cripto (TradingEnvironment)
 //!
-//! Implementação completa do trait `EnvironmentAdapter` permitindo aprendizado por reforço
-//! e decisões System 1/System 2 sobre séries temporais financeiras e livros de ofertas.
+//! Full implementation of the `EnvironmentAdapter` trait enabling reinforcement learning
+//! and System 1 / System 2 decisions over financial time series and order books.
 
 use alr_connectors::trading::{
     generate_synthetic_candles, Candle, CryptoTraderEngine, ExchangeSimulationConfig, OrderSide,
@@ -16,7 +16,7 @@ use crate::{
     RelativeDirection,
 };
 
-/// Ambiente de simulação financeira e cripto para agentes autônomos
+/// Financial and crypto simulation environment for autonomous agents
 pub struct TradingEnvironment {
     pub engine: CryptoTraderEngine,
     pub candles: Vec<Candle>,
@@ -103,7 +103,7 @@ impl TradingEnvironment {
 
         let price = current_candle.close;
 
-        // 1. Aplica a ação solicitada
+        // 1. Apply the requested action
         match action {
             TradingAction::Buy if self.engine.current_position.is_none() => {
                 let _ = self.engine.execute_order(
@@ -121,7 +121,7 @@ impl TradingEnvironment {
             _ => {}
         }
 
-        // 2. Avança para a próxima vela e processa stops
+        // 2. Advance to the next candle and process the stops
         self.current_idx += 1;
         if self.current_idx >= self.candles.len() {
             self.terminal = true;
@@ -227,7 +227,7 @@ impl EnvironmentAdapter for TradingEnvironment {
             ExchangeSimulationConfig::binance(),
         );
 
-        // Alimenta as primeiras 21 velas para estabilizar os indicadores
+        // Feed the first 21 candles to settle the indicators
         let warmup_count = self.candles.len().min(21);
         for i in 0..warmup_count {
             self.engine.add_candle(self.candles[i].clone());
@@ -240,7 +240,7 @@ impl EnvironmentAdapter for TradingEnvironment {
     async fn observe(&self) -> Result<AbstractState> {
         let indicators = self.engine.compute_indicators().unwrap_or_default();
 
-        // Direção relativa inferida a partir de RSI e Médias Móveis
+        // Relative direction inferred from RSI and moving averages
         let dir = if indicators.rsi_14 < 35.0 {
             RelativeDirection::North // Mercado sobrevendido -> Vetor de alta (Oportunidade)
         } else if indicators.rsi_14 > 65.0 {

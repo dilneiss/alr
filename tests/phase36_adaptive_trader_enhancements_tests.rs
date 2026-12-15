@@ -230,7 +230,7 @@ fn test_adaptive_learning_penalizes_losses_and_triggers_cooldown() {
 
     let factors = vec!["MOMENTUM_OVERSOLD_BOUNCE".to_string()];
 
-    // 1ª Perda no ativo SOL-USDT (-2.0%, -$200 USD)
+    // 1st loss on SOL-USDT (-2.0%, -$200 USD)
     learner.record_trade_result("SOL-USDT", &factors, -200.0, -2.0, "SOL:150:147");
     assert_eq!(learner.get_consecutive_losses("SOL-USDT"), 1);
     assert!(
@@ -244,7 +244,7 @@ fn test_adaptive_learning_penalizes_losses_and_triggers_cooldown() {
         "The factor weight must decrease after a loss"
     );
 
-    // 2ª Perda consecutiva no mesmo ativo SOL-USDT
+    // 2nd consecutive loss on the same asset, SOL-USDT
     learner.record_trade_result("SOL-USDT", &factors, -180.0, -1.8, "SOL:147:144.3");
     assert_eq!(learner.get_consecutive_losses("SOL-USDT"), 2);
 

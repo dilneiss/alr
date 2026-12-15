@@ -234,6 +234,7 @@ jobs:
         with:
           name: release-meta
           path: release-meta/*
+          if-no-files-found: error
 
   build-matrix:
     name: Build CPU-Only Artifacts (${{ matrix.target }})
@@ -374,6 +375,7 @@ jobs:
         with:
           name: ${{ matrix.asset }}
           path: dist/*
+          if-no-files-found: error
 
   publish-release:
     name: Verify Checksums & Publish GitHub Release

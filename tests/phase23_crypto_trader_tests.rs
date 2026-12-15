@@ -380,7 +380,7 @@ fn test_approval_gateway_integration_on_large_orders() {
         .expect("Approval should succeed");
     assert_eq!(gateway.get_status(req_id), Some(ApprovalStatus::Approved));
 
-    // Agora a ordem pode ser executada
+    // The order can now be executed
     let success_exec = engine.execute_order(
         TradingAction::Buy,
         OrderSide::Long,

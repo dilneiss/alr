@@ -270,7 +270,7 @@ impl CustomerSentimentEngine {
         let norm = normalize_pt(text);
         let mut detected_triggers: Vec<String> = Vec::new();
 
-        // 1. Análise de Pontuação Enfática e Agressiva
+        // 1. Emphatic and aggressive punctuation analysis
         let mut punctuation_urgency_boost = 0.0f32;
         if text.contains("!!!") || text.contains("!!") {
             detected_triggers.push("PONTUAÇÃO_EXCLAMAÇÃO_ENFÁTICA".to_string());
@@ -285,7 +285,7 @@ impl CustomerSentimentEngine {
             punctuation_urgency_boost += 0.15;
         }
 
-        // 2. Análise de CAPS LOCK
+        // 2. CAPS LOCK analysis
         let alpha_chars: Vec<char> = text.chars().filter(|c| c.is_alphabetic()).collect();
         let upper_count = alpha_chars.iter().filter(|c| c.is_uppercase()).count();
         let is_caps_lock =
@@ -297,7 +297,7 @@ impl CustomerSentimentEngine {
             caps_urgency_boost = 0.20;
         }
 
-        // 3. Léxicos e Gatilhos por Categoria
+        // 3. Lexicons and triggers per category
         const LEGAL_TRIGGERS: &[&str] = &[
             "procon",
             "processar",
@@ -620,7 +620,7 @@ impl CustomerSentimentEngine {
         let mut has_tech_n2 = false;
         let mut has_help_request = false;
 
-        // Função interna para checagem e adição de gatilhos
+        // Internal helper that checks and adds triggers
         let mut check_list = |list: &[&str], score: &mut f32, weight: f32| {
             for &kw in list {
                 if norm.contains(kw) {
@@ -706,7 +706,7 @@ impl CustomerSentimentEngine {
             legal_score *= 1.2;
         }
 
-        // 4. Determinação de Emoção Primária e Secundárias
+        // 4. Primary and secondary emotion determination
         let mut emotion_candidates: Vec<(PrimaryEmotion, f32)> = vec![
             (PrimaryEmotion::Ameacador, legal_score),
             (PrimaryEmotion::Raiva, anger_score),
@@ -735,7 +735,7 @@ impl CustomerSentimentEngine {
             }
         }
 
-        // 5. Determinação da Intenção de Interação
+        // 5. Interaction intent determination
         let interaction_intent = if has_immediate || legal_score > 0.0 {
             InteractionIntent::ExigindoSolucaoImediata
         } else if (grat_score > 0.0 && grat_score >= top_score)
@@ -758,7 +758,7 @@ impl CustomerSentimentEngine {
             InteractionIntent::ApenasPerguntando
         };
 
-        // 6. Cálculo de Score de Urgência
+        // 6. Urgency score computation
         let mut urgency_score: f32 = match primary_emotion {
             PrimaryEmotion::Ameacador => 0.85,
             PrimaryEmotion::Raiva => 0.65,
@@ -796,7 +796,7 @@ impl CustomerSentimentEngine {
         let urgency_level = UrgencyLevel::from_score(urgency_score);
         let is_urgent = urgency_score >= 0.50;
 
-        // 7. Cálculo de Risco de Churn
+        // 7. Churn risk computation
         let mut churn_risk_score: f32 = match primary_emotion {
             PrimaryEmotion::Ameacador => 0.92,
             PrimaryEmotion::Raiva => 0.78,
@@ -823,7 +823,7 @@ impl CustomerSentimentEngine {
         }
         let churn_risk_score = churn_risk_score.clamp(0.0, 1.0);
 
-        // 8. Roteamento Inteligente e Decisão de Escalação Humana
+        // 8. Smart routing and human escalation decision
         let (recommended_routing, needs_human_escalation) = if legal_score > 0.0
             || primary_emotion == PrimaryEmotion::Ameacador
         {
@@ -848,7 +848,7 @@ impl CustomerSentimentEngine {
             (RoutingDestination::AutoAtendimentoN1, false)
         };
 
-        // 9. Confiança da Emoção
+        // 9. Emotion confidence
         let total_triggers = detected_triggers.len();
         let mut emotion_confidence = if total_triggers > 0 {
             0.85 + (total_triggers.min(5) as f32 * 0.025)
@@ -860,7 +860,7 @@ impl CustomerSentimentEngine {
         }
         let emotion_confidence = emotion_confidence.clamp(0.60, 0.99);
 
-        // 10. Orientação de Tom para Resposta
+        // 10. Tone guidance for the reply
         let tone_guidance_for_reply = generate_tone_guidance(
             primary_emotion,
             recommended_routing,

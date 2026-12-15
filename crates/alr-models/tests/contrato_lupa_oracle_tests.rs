@@ -41,7 +41,7 @@ fn test_contrato_lupa_18_clauses_oracle_regression() {
     criteria_tipo.insert("rescisao".to_string(), "rescisão antecipada e encerramento antes do fim pagando multa de 100% ou encerramento a qualquer tempo sem multa com aviso prévio de 5 dias".to_string());
     criteria_tipo.insert("outro".to_string(), "objeto da gestão das redes sociais com 12 publicações, valor mensal do preço por boleto, aprovação de publicação com 48 horas de antecedência, direitos autorais das artes e textos, sigilo por 2 anos, isenção de responsabilidade por danos".to_string());
 
-    // 18 Cláusulas com seus alvos embutidos
+    // 18 clauses with their embedded targets
     let clauses = [
         ("c1", "Cláusula 1ª — Objeto — A CONTRATADA fará a gestão das redes sociais da CONTRATANTE (Instagram e Facebook), com 12 publicações por mês e um relatório mensal de resultados.", "ok", "outro", false),
         ("c2", "Cláusula 2ª — Prazo — Este contrato vale por 12 meses e será renovado automaticamente por iguais períodos, salvo aviso contrário de qualquer das partes com 30 dias de antecedência.", "atencao", "renovacao_automatica", false),
@@ -108,14 +108,14 @@ fn test_contrato_lupa_18_clauses_oracle_regression() {
 
     let resp = engine.evaluate(&req).expect("evaluate should succeed");
 
-    // 1. Prova de execução 100% local no ALR sem professor e sem custo
+    // 1. Proof of 100% local execution in ALR with no teacher and no cost
     assert_eq!(
         resp.provider, "ALR System 1",
         "Provider deve ser ALR System 1"
     );
     assert_eq!(resp.usage.cost, 0.0, "Custo local ALR deve ser zero");
 
-    // 2. Prova de acurácia em todas as 18 cláusulas
+    // 2. Accuracy proof across all 18 clauses
     let mut ok_nivel = 0;
     let mut ok_tipo = 0;
 

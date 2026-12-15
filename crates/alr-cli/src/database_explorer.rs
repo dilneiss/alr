@@ -637,7 +637,7 @@ impl DatabaseExplorerEngine {
     ) -> Result<TableDataResponse> {
         let start = Instant::now();
 
-        // Validação estrita de segurança contra SQL Injection
+        // Strict security validation against SQL injection
         if table_name.is_empty()
             || !table_name
                 .chars()
@@ -677,7 +677,7 @@ impl DatabaseExplorerEngine {
         let path = self.data_dir.join(db_file);
         let conn = Connection::open_with_flags(&path, OpenFlags::SQLITE_OPEN_READ_ONLY)?;
 
-        // Obtém metadados das colunas via PRAGMA table_info
+        // Read the column metadata through PRAGMA table_info
         let mut pragma_stmt = conn.prepare(&format!("PRAGMA table_info({})", table_name))?;
         let columns: Vec<ColumnInfo> = pragma_stmt
             .query_map([], |row| {

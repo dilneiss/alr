@@ -67,7 +67,7 @@ impl AmountExtractor {
         } else {
             ("BRL".to_string(), "R$".to_string())
         };
-        // Se houver símbolo monetário, busca a quantia após o símbolo
+        // With a currency symbol, read the amount after the symbol
         let search_slice = if let Some(idx) = trimmed.find("R$") {
             &trimmed[idx + 2..]
         } else if let Some(idx) = trimmed.find('$') {
@@ -78,7 +78,7 @@ impl AmountExtractor {
             trimmed
         };
 
-        // Identifica números no texto
+        // Find the numbers in the text
         let mut number_chars = String::new();
         let mut in_number = false;
 
@@ -90,21 +90,21 @@ impl AmountExtractor {
                 break;
             }
         }
-        // Se houver ponto final de pontuação de frase após os centavos (ex: "450,00."), remove o ponto terminal
+        // Drop a sentence-ending full stop after the cents (e.g. "450,00.")
         let clean_number = if number_chars.ends_with('.') && number_chars.contains(',') {
             number_chars.trim_end_matches('.').to_string()
         } else {
             number_chars
         };
 
-        // Normalização de pontuação
+        // Punctuation normalisation
         let normalized_val =
             if let (Some(c_idx), Some(d_idx)) = (clean_number.find(','), clean_number.find('.')) {
                 if c_idx < d_idx {
-                    // Notação americana / internacional: 2,500.00
+                    // US / international notation: 2,500.00
                     clean_number.replace(',', "").parse::<f64>().unwrap_or(0.0)
                 } else {
-                    // Notação brasileira: 14.400,50
+                    // Brazilian notation: 14.400,50
                     clean_number
                         .replace('.', "")
                         .replace(',', ".")
@@ -173,7 +173,7 @@ impl PhoneValidator {
         let digits: String = text.chars().filter(|c| c.is_ascii_digit()).collect();
 
         if digits.len() < 8 {
-            bail!("Número de telefone muito curto (mínimo 8 dígitos)");
+            bail!("Phone number too short (minimum 8 digits)");
         }
 
         let (country_code, ddd, number) = if digits.starts_with("55") && digits.len() >= 12 {
@@ -183,13 +183,13 @@ impl PhoneValidator {
             let num = digits[4..].to_string();
             (cc, d, num)
         } else if digits.len() == 11 {
-            // DDD + 9 dígitos celular: (11) 98455-1234
+            // Area code + 9 digits (mobile): (11) 98455-1234
             let cc = "55".to_string();
             let d = digits[0..2].to_string();
             let num = digits[2..].to_string();
             (cc, d, num)
         } else if digits.len() == 10 {
-            // DDD + 8 dígitos fixo: (11) 3455-1234
+            // Area code + 8 digits (landline): (11) 3455-1234
             let cc = "55".to_string();
             let d = digits[0..2].to_string();
             let num = digits[2..].to_string();
@@ -208,7 +208,7 @@ impl PhoneValidator {
             format!("({}) {}", ddd, number)
         };
 
-        // Rejeita sequências fakes: 999999999, 111111111
+        // Reject fake sequences: 999999999, 111111111
         let is_fake = number
             .chars()
             .all(|c| c == number.chars().next().unwrap_or(' '));
@@ -315,7 +315,7 @@ impl EntityAligner {
                     alignment_rule: "Correspondência exata em dicionário canônico".to_string(),
                 });
             } else {
-                // Heurística de substring parcial
+                // Partial substring heuristic
                 let mut found = false;
                 for (key, &(canon, t)) in &canonical_dictionary {
                     if lower.contains(key) || key.contains(lower.as_str()) {
@@ -398,7 +398,7 @@ impl CitationChecker {
         let t0 = Instant::now();
 
         let context_lower = canonical_context.to_lowercase();
-        // Divide a resposta em afirmações atômicas por sentença
+        // Split the answer into atomic claims by sentence
         let sentences: Vec<&str> = generated_answer
             .split(['.', ';', '\n'])
             .map(|s| s.trim())
@@ -412,7 +412,7 @@ impl CitationChecker {
 
         for s in &sentences {
             let s_lower = s.to_lowercase();
-            // Extrai palavras-chave da sentença
+            // Extract the keywords of the sentence
             let words: Vec<&str> = s_lower.split_whitespace().filter(|w| w.len() > 4).collect();
 
             if words.is_empty() {
@@ -510,7 +510,7 @@ impl SqlGuardrail {
         let mut threats = Vec::new();
         let mut safety_level = SqlSafetyLevel::SafeReadOnly;
 
-        // 1. Detecção de Comandos Destrutivos Irreversíveis
+        // 1. Detect irreversible destructive commands
         if upper.contains("DROP TABLE")
             || upper.contains("DROP DATABASE")
             || upper.contains("TRUNCATE ")
@@ -519,7 +519,7 @@ impl SqlGuardrail {
             safety_level = SqlSafetyLevel::DestructiveBlocked;
         }
 
-        // 2. Detecção de DELETE ou UPDATE sem WHERE
+        // 2. Detect DELETE or UPDATE without WHERE
         if (upper.contains("DELETE FROM") || upper.contains("DELETE ")) && !upper.contains("WHERE")
         {
             threats.push(
@@ -536,7 +536,7 @@ impl SqlGuardrail {
             safety_level = SqlSafetyLevel::DestructiveBlocked;
         }
 
-        // 3. Detecção de Tautologias de SQL Injection (OR 1=1, 'a'='a', etc.)
+        // 3. Detect SQL injection tautologies (OR 1=1, 'a'='a', etc.)
         let injection_patterns = [
             "OR 1=1",
             "OR '1'='1'",
@@ -558,7 +558,7 @@ impl SqlGuardrail {
             }
         }
 
-        // Se for mutação com WHERE válida
+        // Valid mutation with WHERE
         if safety_level == SqlSafetyLevel::SafeReadOnly
             && (upper.contains("INSERT INTO")
                 || upper.contains("UPDATE ")
@@ -589,7 +589,7 @@ impl SqlGuardrail {
 }
 
 // =============================================================================
-// 6. RERANK RECIPE (Busca Semântica & IR Graded Retrieval)
+// 6. RERANK RECIPE (semantic search and IR graded retrieval)
 // =============================================================================
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -954,7 +954,7 @@ impl DateExtractionRecipe {
             });
         }
 
-        // 2. Extração de padrões ISO: YYYY-MM-DD
+        // 2. Extract ISO patterns: YYYY-MM-DD
         for word in text.split(|c: char| c.is_whitespace() || c == ',' || c == ';') {
             let clean = word.trim();
             if let Ok(d) = chrono::NaiveDate::parse_from_str(clean, "%Y-%m-%d") {
@@ -1055,7 +1055,7 @@ impl StructureRecoveryRecipe {
             } else if trimmed.starts_with('>') {
                 ("quote", None, trimmed.to_string())
             } else if trimmed.len() < 50 && !trimmed.ends_with('.') && !trimmed.contains('\n') {
-                // Provável título curto
+                // Likely a short title
                 ("heading", Some(2), format!("## {}", trimmed))
             } else {
                 ("paragraph", None, trimmed.to_string())
@@ -1359,7 +1359,7 @@ impl HierarchicalClassifier {
                 current_nodes = &node.children;
                 level += 1;
             } else {
-                // Pega o primeiro nó como default se nenhum bater
+                // Take the first node as the default when none match
                 let first = &current_nodes[0];
                 path.push(HierarchicalPathStep {
                     level,
@@ -1493,7 +1493,7 @@ impl FeatureExtractorRecipe {
         let t0 = Instant::now();
         let lower = text.to_lowercase();
 
-        // Urgência
+        // Urgency
         let has_urgent_words = lower.contains("urgente")
             || lower.contains("agora")
             || lower.contains("imediat")
@@ -1501,7 +1501,7 @@ impl FeatureExtractorRecipe {
             || lower.contains("bloqueado");
         let urgency = if has_urgent_words { 0.90 } else { 0.30 };
 
-        // Satisfação
+        // Satisfaction
         let positive = lower.contains("obrigado")
             || lower.contains("excelente")
             || lower.contains("ótimo")
@@ -1532,7 +1532,7 @@ impl FeatureExtractorRecipe {
             0.05
         };
 
-        // Complexidade (tamanho do texto e presença de números/termos técnicos)
+        // Complexity (text length and presence of numbers or technical terms)
         let word_count = text.split_whitespace().count();
         let complexity = (word_count as f32 / 50.0).clamp(0.1, 1.0);
 
@@ -1544,7 +1544,7 @@ impl FeatureExtractorRecipe {
             || lower.contains("pix")
             || lower.contains("pagamento");
 
-        // Jurídico
+        // Legal
         let is_legal = lower.contains("procon")
             || lower.contains("processo")
             || lower.contains("advogado")

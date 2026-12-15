@@ -112,7 +112,7 @@ fn test_systemone_confidence_math() {
 fn test_recipe_01_amount_extractor() {
     let extractor = rec::AmountExtractor::new();
 
-    // BRL com pontuação brasileira
+    // BRL with Brazilian punctuation
     let brl = extractor
         .extract("O valor do reembolso é de R$ 14.400,50.")
         .unwrap();
@@ -134,7 +134,7 @@ fn test_recipe_01_amount_extractor() {
     assert_eq!(eur.currency, "EUR");
     assert!((eur.amount_value - 450.00).abs() < 0.01);
 
-    // Faixa monetária (Range)
+    // Money range
     let range = extractor
         .extract("O orçamento aprovado varia de R$ 5.000 a R$ 10.000.")
         .unwrap();
@@ -146,7 +146,7 @@ fn test_recipe_01_amount_extractor() {
 fn test_recipe_02_phone_validator() {
     let validator = rec::PhoneValidator::new();
 
-    // Celular BR válido com DDD 11
+    // Valid BR mobile with area code 11
     let cel = validator.validate("+55 (11) 98765-4321").unwrap();
     assert!(cel.is_valid);
     assert_eq!(cel.country_code, "+55");
@@ -159,7 +159,7 @@ fn test_recipe_02_phone_validator() {
     assert!(fixo.is_valid);
     assert!(!fixo.is_mobile);
 
-    // Sequência falsa repetida
+    // Repeated fake sequence
     let fake = validator.validate("+55 11 99999-9999").unwrap();
     assert!(!fake.is_valid);
     assert!(fake.validation_notes.contains("repetidos"));
@@ -455,21 +455,21 @@ fn test_recipe_15_feature_extraction() {
 }
 
 // =============================================================================
-// 3. OS 5 CASOS DE DOMÍNIO CORPORATIVO DE MISSÃO CRÍTICA
+// 3. THE 5 MISSION-CRITICAL CORPORATE DOMAIN CASES
 // =============================================================================
 
 #[test]
 fn test_domain_01_customer_workflow() {
     let engine = CustomerWorkflowEngine::new();
 
-    // Reembolso dentro do prazo legal de 30 dias e valor <= R$ 1000
+    // Refund inside the 30-day legal window and a value of up to R$ 1000
     let r1 = engine
         .evaluate_refund("ord_101", 350.0, 15, "Produto com defeito")
         .unwrap();
     assert!(r1.is_approved);
     assert!(!r1.requires_human_review);
 
-    // Reembolso acima de R$ 1000 -> Exige revisão humana
+    // Refund above R$ 1000 -> requires human review
     let r2 = engine
         .evaluate_refund("ord_102", 4500.0, 5, "Arrependimento de compra")
         .unwrap();
@@ -487,7 +487,7 @@ fn test_domain_01_customer_workflow() {
 fn test_domain_02_browser_action_supervisor() {
     let supervisor = BrowserActionSupervisor::new();
 
-    // Ação segura: digitar em campo de busca visível
+    // Safe action: type in a visible search field
     let safe_action = supervisor
         .supervise_action(
             BrowserActionType::Type,
@@ -503,7 +503,7 @@ fn test_domain_02_browser_action_supervisor() {
     assert!(safe_action.is_permitted);
     assert!(!safe_action.is_high_risk);
 
-    // Ação crítica: clique em botão de exclusão de conta
+    // Critical action: click the account deletion button
     let dangerous_action = supervisor
         .supervise_action(
             BrowserActionType::Click,
@@ -523,7 +523,7 @@ fn test_domain_02_browser_action_supervisor() {
 fn test_domain_03_drone_telemetry_risk() {
     let drone = DroneTelemetryEvaluator::new();
 
-    // Voo estável com bateria cheia e sem vento
+    // Stable flight with a full battery and no wind
     let normal_flight = drone
         .evaluate(&DroneTelemetrySnapshot {
             altitude_meters: 85.0,
@@ -539,7 +539,7 @@ fn test_domain_03_drone_telemetry_risk() {
         DroneCommand::ContinueMission
     );
 
-    // Bateria crítica (< 15%) -> Dispara ReturnToHome
+    // Critical battery (< 15%) -> triggers ReturnToHome
     let low_battery = drone
         .evaluate(&DroneTelemetrySnapshot {
             altitude_meters: 10.0,
@@ -552,7 +552,7 @@ fn test_domain_03_drone_telemetry_risk() {
         .unwrap();
     assert_eq!(low_battery.recommended_command, DroneCommand::ReturnToHome);
 
-    // Proximidade imediata de colisão (< 2 metros) -> EmergencyBrake
+    // Immediate collision proximity (< 2 metres) -> EmergencyBrake
     let obstacle = drone
         .evaluate(&DroneTelemetrySnapshot {
             altitude_meters: 70.0,
@@ -570,7 +570,7 @@ fn test_domain_03_drone_telemetry_risk() {
 fn test_domain_04_silent_api_failure_detector() {
     let detector = SilentApiFailureDetector::new();
 
-    // Sucesso autêntico (HTTP 200 com payload íntegro)
+    // Genuine success (HTTP 200 with an intact payload)
     let good_resp = r#"{"status": "ok", "orders": [{"id": 1, "total": 120.0}]}"#;
     let s1 = detector
         .audit_response(&HttpResponseProbe {
@@ -581,7 +581,7 @@ fn test_domain_04_silent_api_failure_detector() {
         .unwrap();
     assert!(!s1.is_silent_failure);
 
-    // Falha silenciosa clássica: HTTP 200 com array vazio e mensagem de timeout embutida
+    // Classic silent failure: HTTP 200 with an empty array and a timeout message inside
     let empty_payload = r#"{"data": [], "error": "database connection timeout", "count": 0}"#;
     let s2 = detector
         .audit_response(&HttpResponseProbe {
@@ -597,12 +597,12 @@ fn test_domain_04_silent_api_failure_detector() {
 fn test_domain_05_media_segment_classifier() {
     let classifier = MediaSegmentClassifier::new();
 
-    // Segmento de patrocínio
+    // Sponsored segment
     let sponsor_text = "Este vídeo é patrocinado por NordVPN! Use o cupom para desconto.";
     let c1 = classifier.classify_segment(sponsor_text).unwrap();
     assert_eq!(c1.segment_type, MediaSegmentType::SponsorPaid);
 
-    // Segmento de conteúdo principal
+    // Main content segment
     let content_text =
         "Hoje vamos analisar a arquitetura de aprendizado por reforço tabular em Rust.";
     let c2 = classifier.classify_segment(content_text).unwrap();

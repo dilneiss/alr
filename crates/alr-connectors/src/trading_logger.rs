@@ -1,7 +1,7 @@
-//! Sistema Unificado de Logs e Diagnóstico em Arquivo para o Trading Desk
+//! Unified file log and diagnostics system for the Trading Desk
 //!
-//! Grava logs estruturados em `logs/trading_desk.log` e mantém um buffer circular em memória
-//! para inspeção em tempo real através do dashboard web e APIs REST.
+//! Writes structured logs to `logs/trading_desk.log` and keeps a ring buffer in memory
+//! for live inspection through the web dashboard and the REST APIs.
 
 use anyhow::Result;
 use parking_lot::Mutex;
@@ -22,7 +22,7 @@ pub struct LogEntry {
     pub details: Option<String>,
 }
 
-/// Gerenciador de logs do Trading Desk com gravação persistente em arquivo
+/// Trading Desk log manager with persistent file writing
 #[derive(Clone)]
 pub struct TradingDeskLogger {
     file_path: PathBuf,
@@ -70,7 +70,7 @@ impl TradingDeskLogger {
         logger
     }
 
-    /// Registra uma mensagem nos logs com nível de severidade e detalhes opcionais
+    /// Record a message in the logs with a severity level and optional details
     pub fn log(&self, level: &str, module: &str, message: &str, details: Option<&str>) {
         let now_str = chrono::Local::now()
             .format("%Y-%m-%d %H:%M:%S%.3f")
@@ -84,7 +84,7 @@ impl TradingDeskLogger {
             details: details.map(|s| s.to_string()),
         };
 
-        // Formata linha para gravação em arquivo
+        // Format the line for the file write
         let log_line = if let Some(d) = details {
             format!(
                 "[{}] [{}] [{}] {} | Detalhes: {}\n",
@@ -104,7 +104,7 @@ impl TradingDeskLogger {
             )
         };
 
-        // 1. Gravação no arquivo
+        // 1. Write to the file
         let mut handle_guard = self.file_handle.lock();
         if handle_guard.is_none() {
             if let Some(parent) = self.file_path.parent() {
@@ -122,7 +122,7 @@ impl TradingDeskLogger {
             let _ = file.flush();
         }
 
-        // 2. Armazena no buffer de memória para consulta imediata na UI
+        // 2. Store in the memory buffer for immediate lookup in the UI
         let mut buf = self.recent_buffer.lock();
         if buf.len() >= self.max_memory_entries {
             buf.pop_front();
@@ -146,18 +146,18 @@ impl TradingDeskLogger {
         self.log("TRADE", asset, message, None);
     }
 
-    /// Retorna os logs mais recentes armazenados em memória
+    /// Return the most recent logs held in memory
     pub fn get_recent_logs(&self) -> Vec<LogEntry> {
         let buf = self.recent_buffer.lock();
         buf.iter().cloned().collect()
     }
 
-    /// Retorna o caminho absoluto ou relativo do arquivo de log
+    /// Return the absolute or relative path of the log file
     pub fn log_file_path(&self) -> PathBuf {
         self.file_path.clone()
     }
 
-    /// Lê todo o conteúdo textual do arquivo de log do disco
+    /// Read the whole text content of the log file on disk
     pub fn read_entire_log_file(&self) -> Result<String> {
         Ok(std::fs::read_to_string(&self.file_path)?)
     }

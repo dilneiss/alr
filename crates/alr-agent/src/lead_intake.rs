@@ -228,7 +228,7 @@ impl PrevidenciarioRuleEngine {
         let lower = text.to_lowercase();
         let trimmed = lower.trim();
 
-        // 1. Lixo, Spam, Ofensas, Provocações
+        // 1. Junk, spam, insults, provocation
         let junk_words = [
             "teste",
             "asdf",
@@ -253,7 +253,7 @@ impl PrevidenciarioRuleEngine {
             }
         }
 
-        // 2. Fora do Escopo Previdenciário (Outras áreas do Direito)
+        // 2. Outside the social-security scope (other areas of law)
         if lower.contains("divorcio")
             || lower.contains("divórcio")
             || lower.contains("separacao de bens")
@@ -299,7 +299,7 @@ impl PrevidenciarioRuleEngine {
     pub fn detect_benefit_type(text: &str) -> Option<PrevidenciarioBenefitType> {
         let lower = text.to_lowercase();
 
-        // 1. BPC / LOAS (Benefício Assistencial)
+        // 1. BPC / LOAS (welfare benefit)
         if lower.contains("bpc")
             || lower.contains("loas")
             || lower.contains("benefício assistencial")
@@ -314,7 +314,7 @@ impl PrevidenciarioRuleEngine {
             || lower.contains("miserabilidade")
         {
             Some(PrevidenciarioBenefitType::BpcLoas)
-        // 2. Auxílio-Doença (Incapacidade Temporária)
+        // 2. Sick pay (temporary incapacity)
         } else if lower.contains("auxilio doenca")
             || lower.contains("auxílio doença")
             || lower.contains("auxilio-doenca")
@@ -371,7 +371,7 @@ impl PrevidenciarioRuleEngine {
             || lower.contains("ruido")
         {
             Some(PrevidenciarioBenefitType::AposentadoriaEspecial)
-        // 5. Pensão por Morte
+        // 5. Death pension
         } else if lower.contains("pensao por morte")
             || lower.contains("pensão por morte")
             || lower.contains("falecimento do marido")
@@ -388,7 +388,7 @@ impl PrevidenciarioRuleEngine {
             || lower.contains("obito")
         {
             Some(PrevidenciarioBenefitType::PensaoMorte)
-        // 6. Revisão de Benefício
+        // 6. Benefit review
         } else if lower.contains("revisao")
             || lower.contains("revisão")
             || lower.contains("vida toda")
@@ -400,7 +400,7 @@ impl PrevidenciarioRuleEngine {
             || lower.contains("calculo errado")
         {
             Some(PrevidenciarioBenefitType::RevisaoBeneficio)
-        // 7. Aposentadoria por Tempo de Contribuição
+        // 7. Retirement by contribution time
         } else if lower.contains("tempo de contribuicao")
             || lower.contains("tempo de contribuição")
             || lower.contains("tempo de serviço")
@@ -444,7 +444,7 @@ impl PrevidenciarioRuleEngine {
         );
         let tokens: Vec<&str> = clean.split_whitespace().collect();
 
-        // 1. Tokens masculinos explícitos
+        // 1. Explicit masculine tokens
         for &t in &tokens {
             if t == "homem"
                 || t == "homens"
@@ -458,7 +458,7 @@ impl PrevidenciarioRuleEngine {
             }
         }
 
-        // 2. Tokens femininos explícitos
+        // 2. Explicit feminine tokens
         for &t in &tokens {
             if t == "mulher"
                 || t == "mulheres"
@@ -473,7 +473,7 @@ impl PrevidenciarioRuleEngine {
             }
         }
 
-        // 3. Tokens de caractere único ('m' ou 'f')
+        // 3. Single-character tokens ('m' or 'f')
         for &t in &tokens {
             if t == "m" {
                 return Some("M".to_string());
@@ -483,7 +483,7 @@ impl PrevidenciarioRuleEngine {
             }
         }
 
-        // 4. Frases e expressões
+        // 4. Phrases and expressions
         if lower.contains("sou homem")
             || lower.contains("sou um homem")
             || lower.contains("do sexo masculino")
@@ -529,7 +529,7 @@ impl PrevidenciarioRuleEngine {
                         .join(" ")
                         .to_lowercase();
 
-                    // Se for claramente anos de contribuição ("35 anos de contribuição"), não é idade
+                    // Clearly contribution years ("35 anos de contribuicao") is not age
                     if forward.contains("contribu")
                         || forward.contains("carteira")
                         || forward.contains("trabalh")
@@ -541,7 +541,7 @@ impl PrevidenciarioRuleEngine {
                         return Some(num);
                     }
 
-                    // Se não for em resposta direta de idade, exige prefixo ou sufixo
+                    // Outside a direct age answer, a prefix or a suffix is required
                     if i + 1 < words.len()
                         && (words[i + 1].starts_with("ano") || words[i + 1].starts_with("idade"))
                     {
@@ -573,7 +573,7 @@ impl PrevidenciarioRuleEngine {
     ) -> Option<f32> {
         let lower = text.to_lowercase();
 
-        // 1. Menções de zero contribuição
+        // 1. Mentions of zero contribution
         if lower.contains("nunca contribu")
             || lower.contains("nunca paguei")
             || lower.contains("nenhum ano")
@@ -602,8 +602,8 @@ impl PrevidenciarioRuleEngine {
             if let Ok(num) = digits.parse::<f32>() {
                 if (1.0..=55.0).contains(&num) {
                     if is_answering_contribution {
-                        // Se o assistente perguntou anos de contribuição, qualquer número (ex: "20", "20 anos", "tenho 20")
-                        // é diretamente o tempo de contribuição!
+                        // When the assistant asked for contribution years, any number (e.g. "20")
+                        // is directly the contribution time!
                         return Some(num);
                     }
 
@@ -636,7 +636,7 @@ impl PrevidenciarioRuleEngine {
     pub fn extract_inss_denial(text: &str, is_answering_denial: bool) -> Option<bool> {
         let lower = text.to_lowercase();
 
-        // 1. Menções afirmativas de negativa em qualquer mensagem
+        // 1. Affirmative mentions of a denial in any message
         if lower.contains("negou")
             || lower.contains("negad")
             || lower.contains("indefer")
@@ -648,7 +648,7 @@ impl PrevidenciarioRuleEngine {
             return Some(true);
         }
 
-        // 2. Se for resposta à pergunta de negativa do INSS
+        // 2. When it answers the INSS denial question
         if is_answering_denial {
             let clean = lower.replace([',', '.', ';', ':', '!', '?', '-'], " ");
             let trimmed = clean.trim();
@@ -687,10 +687,10 @@ impl PrevidenciarioRuleEngine {
 
         let mut score: f32 = 20.0;
 
-        // 1. Tipo de benefício identificado (+20)
+        // 1. Benefit type identified (+20)
         if let Some(ben) = lead.benefit_type {
             score += 20.0;
-            // Benefícios com alta demanda e retorno judicial imediato
+            // Benefits with high demand and immediate court return
             match ben {
                 PrevidenciarioBenefitType::BpcLoas
                 | PrevidenciarioBenefitType::AuxilioDoenca
@@ -701,12 +701,12 @@ impl PrevidenciarioRuleEngine {
             }
         }
 
-        // 2. Indeferimento prévio no INSS (+30 - fator número 1 de fechamento de contrato judicial)
+        // 2. Prior INSS denial (+30 - the number 1 factor for closing a court contract)
         if let Some(true) = lead.has_inss_denial {
             score += 30.0;
         }
 
-        // 3. Critérios de Idade e Carência
+        // 3. Age and minimum contribution criteria
         if let Some(age) = lead.age {
             if let Some(ben) = lead.benefit_type {
                 match ben {
@@ -729,7 +729,7 @@ impl PrevidenciarioRuleEngine {
             }
         }
 
-        // 4. Tempo de Contribuição
+        // 4. Contribution time
         if let Some(years) = lead.contribution_years {
             if years >= 15.0 {
                 score += 15.0; // Carência básica de 180 meses atingida
@@ -739,7 +739,7 @@ impl PrevidenciarioRuleEngine {
             }
         }
 
-        // 5. Laudo Médico para causas de incapacidade
+        // 5. Medical report for incapacity causes
         if let Some(true) = lead.has_medical_report {
             score += 15.0;
         }
@@ -784,7 +784,7 @@ impl Default for LeadIntakeEngine {
 impl LeadIntakeEngine {
     pub fn new(lawyer_whatsapp: &str) -> Self {
         let mut cache = HashMap::new();
-        // Respostas locais com custo $0 para dúvidas clássicas
+        // Local answers at $0 cost for classic questions
         cache.insert(
             "bpc_requisitos".to_string(),
             "O BPC/LOAS garante 1 salário mínimo mensal para idosos com 65 anos ou mais, ou pessoas com deficiência de qualquer idade, desde que a renda por pessoa da família seja baixa. O melhor de tudo: NÃO exige ter pago INSS!".to_string(),
@@ -893,12 +893,12 @@ impl LeadIntakeEngine {
         text: &str,
         is_answering_benefit: bool,
     ) -> Option<PrevidenciarioBenefitType> {
-        // 1. Regra léxica com sinônimos e termos coloquiais
+        // 1. Lexical rule with synonyms and colloquial terms
         if let Some(ben) = PrevidenciarioRuleEngine::detect_benefit_type(text) {
             return Some(ben);
         }
 
-        // 2. Se houver Qdrant ou Semantic Memory Store conectada, busca semântica vetorial
+        // 2. When Qdrant or a Semantic Memory Store is connected, vector semantic search
         if let (Some(store), Some(embedder)) = (&self.semantic_store, &self.embedder) {
             if let Ok(vecs) = embedder.embed(&[text.to_string()]).await {
                 if let Some(vec) = vecs.into_iter().next() {
@@ -956,7 +956,7 @@ impl LeadIntakeEngine {
             }
         }
 
-        // 3. Se for resposta à pergunta de benefício, termos genéricos
+        // 3. When it answers the benefit question, generic terms
         if is_answering_benefit {
             let lower = text.to_lowercase();
             if lower.contains("aposentar") || lower.contains("aposentadoria") {
@@ -986,7 +986,7 @@ impl LeadIntakeEngine {
         let now = chrono::Utc::now().timestamp();
         lead.updated_at = now;
 
-        // Inspeciona qual foi a última pergunta feita pelo assistente para contextualizar respostas curtas
+        // Inspect the last question the assistant asked to frame short answers
         let last_assistant_question = lead
             .dialogue_history
             .iter()
@@ -1030,7 +1030,7 @@ impl LeadIntakeEngine {
             })
             .unwrap_or(false);
 
-        // Registra mensagem do cliente
+        // Record the customer message
         lead.dialogue_history.push(LeadDialogueMessage {
             sender: "lead".to_string(),
             text: incoming_message.to_string(),
@@ -1065,16 +1065,16 @@ impl LeadIntakeEngine {
         }
 
         // =========================================================================
-        // CAMADA 2: EXTRAÇÃO DE ENTIDADES PREVIDENCIÁRIAS COM CONSCIÊNCIA DE DIÁLOGO
+        // LAYER 2: SOCIAL-SECURITY ENTITY EXTRACTION WITH DIALOGUE AWARENESS
         // =========================================================================
-        // 1. Benefício Alvo
+        // 1. Target benefit
         if lead.benefit_type.is_none() {
             lead.benefit_type = self
                 .detect_benefit_type_smart(incoming_message, is_answering_benefit)
                 .await;
         }
 
-        // 2. Gênero (M ou F)
+        // 2. Gender (M or F)
         if lead.gender.is_none() {
             lead.gender = PrevidenciarioRuleEngine::extract_gender(incoming_message);
         }
@@ -1087,7 +1087,7 @@ impl LeadIntakeEngine {
             );
         }
 
-        // 4. Tempo de Contribuição
+        // 4. Contribution time
         if lead.contribution_years.is_none() {
             lead.contribution_years =
                 PrevidenciarioRuleEngine::extract_contribution_years_contextual(
@@ -1104,7 +1104,7 @@ impl LeadIntakeEngine {
             );
         }
 
-        // 6. Laudos e Perícia
+        // 6. Medical reports and assessment
         let lower = incoming_message.to_lowercase();
         if lower.contains("laudo")
             || lower.contains("atestado")
@@ -1127,10 +1127,10 @@ impl LeadIntakeEngine {
             lead.is_rural_worker = Some(true);
         }
 
-        // Auto-semeia arquétipos se ainda vazio
+        // Self-seed archetypes when still empty
         let _ = self.seed_benefit_semantic_memories().await;
         // =========================================================================
-        // CAMADA 3: BUSCA DE DÚVIDA JURÍDICA NA MEMÓRIA SEMÂNTICA (QDRANT / $0 TOKENS)
+        // LAYER 3: LEGAL QUESTION LOOKUP IN SEMANTIC MEMORY (QDRANT / $0 TOKENS)
         // =========================================================================
         let mut learned_legal_explanation: Option<String> = None;
         if let (Some(store), Some(embedder)) = (&self.semantic_store, &self.embedder) {
@@ -1150,7 +1150,7 @@ impl LeadIntakeEngine {
             }
         }
 
-        // Fallback para cache local de alta velocidade
+        // Fallback to the high-speed local cache
         if learned_legal_explanation.is_none() {
             if lower.contains("bpc") || lower.contains("loas") {
                 learned_legal_explanation = self.knowledge_cache.get("bpc_requisitos").cloned();
@@ -1166,14 +1166,14 @@ impl LeadIntakeEngine {
         }
 
         // =========================================================================
-        // CAMADA 4: RECÁLCULO DO SCORE DE QUALIFICAÇÃO
+        // LAYER 4: QUALIFICATION SCORE RECOMPUTATION
         // =========================================================================
         let (score, status, _) = PrevidenciarioRuleEngine::score_lead(lead);
         lead.qualification_score = score;
         lead.status = status;
 
         // =========================================================================
-        // CAMADA 5: CONDUTOR DE PRÓXIMA RESPOSTA CONVERSACIONAL (INVESTIGAÇÃO / TRANSBORDO)
+        // LAYER 5: NEXT CONVERSATIONAL REPLY DRIVER (INVESTIGATION / HANDOFF)
         // =========================================================================
         let (reply_text, handover) = if status == LeadQualificationStatus::QualifiedHighPriority
             || (status == LeadQualificationStatus::QualifiedMediumPriority
@@ -1261,12 +1261,12 @@ impl LeadIntakeEngine {
             .to_lowercase()
             .replace(|c: char| !c.is_alphanumeric(), "_");
 
-        // 1. Consulta se já foi aprendido no cache local
+        // 1. Check whether it was already learned in the local cache
         if let Some(cached) = self.knowledge_cache.get(&key_slug) {
             return Ok(cached.clone());
         }
 
-        // 2. Consulta se já existe no Qdrant
+        // 2. Check whether it already exists in Qdrant
         if let (Some(store), Some(embedder)) = (&self.semantic_store, &self.embedder) {
             if let Ok(vecs) = embedder.embed(&[question.to_string()]).await {
                 if let Some(vec) = vecs.into_iter().next() {
@@ -1286,7 +1286,7 @@ impl LeadIntakeEngine {
             }
         }
 
-        // 3. Caso inédito: consulta o Professor LLM
+        // 3. New case: ask the LLM teacher
         let system_prompt = "Você é um jurista sênior especialista em Direito Previdenciário Brasileiro (INSS, Lei 8.213/91, EC 103/2019 e LOAS Lei 8.742/93). Responda de forma clara, didática, precisa e objetiva para um cidadão tirando dúvidas no WhatsApp. Máximo de 3 parágrafos curtos.";
         let user_prompt = format!(
             "Dúvida jurídica do cliente: \"{question}\"\nElabore a resposta jurídica orientativa correta."
@@ -1295,11 +1295,11 @@ impl LeadIntakeEngine {
         let answer = llm.ask_legal_question(system_prompt, &user_prompt).await?;
         let clean_answer = answer.trim().to_string();
 
-        // Armazena no cache local em memória
+        // Store in the local in-memory cache
         self.knowledge_cache
             .insert(key_slug.clone(), clean_answer.clone());
 
-        // Se houver Qdrant conectado, faz auto-armazenamento vetorial para auto-aprendizado permanente
+        // With Qdrant connected, store the vector automatically for permanent self-learning
         if let (Some(store), Some(embedder)) = (&self.semantic_store, &self.embedder) {
             if let Ok(vecs) = embedder.embed(&[question.to_string()]).await {
                 if let Some(vec) = vecs.into_iter().next() {
@@ -1370,7 +1370,7 @@ impl LeadIntakeEngine {
                 validation_cost_usd: 0.000015,
             })
         } else {
-            // Fallback analítico determinístico se a LLM não retornar JSON estrito
+            // Deterministic analytical fallback when the LLM does not return strict JSON
             Ok(LeadValidationResult {
                 is_approved_for_human: lead.qualification_score >= 50.0,
                 legal_thesis_summary: format!(

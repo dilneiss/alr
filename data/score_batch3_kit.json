@@ -1,0 +1,384 @@
+{
+  "versao": 1,
+  "gerado_em": "2026-12-14T23:40:00.000Z",
+  "origem": "blind-score-3",
+  "total": 5,
+  "modelos": 5,
+  "com_exemplos": 5,
+  "com_gabarito": 5,
+  "apps": [
+    {
+      "n": 1,
+      "id": "prazo-entrega",
+      "tipo": "modelo",
+      "titulo": "Prazo de entrega",
+      "emoji": "",
+      "categoria": "blind-score-3",
+      "resumo": "Classifica o prazo real de entrega contra as faixas do fornecedor",
+      "modelo": true,
+      "motor": "typed-judge",
+      "decisoes": 4,
+      "origem": "blind-score-3",
+      "com_gabarito": true,
+      "casos": [
+        {
+          "request": {
+            "state": { "contexto": { "fonte": "logistica (fictício)" } },
+            "questions": {
+              "q": {
+                "type": "score",
+                "instructions": "Qual a faixa do prazo de entrega?\n\nEntrega: «O pedido chegou em 7 dias.»",
+                "criteria": [
+                  "até 2 dias: entrega expressa",
+                  "3 a 5 dias: entrega normal",
+                  "6 a 10 dias: entrega lenta",
+                  "mais de 10 dias: entrega inaceitável"
+                ]
+              }
+            }
+          },
+          "esperado": { "q": 2 }
+        },
+        {
+          "request": {
+            "state": { "contexto": { "fonte": "logistica (fictício)" } },
+            "questions": {
+              "q": {
+                "type": "score",
+                "instructions": "Qual a faixa do prazo de entrega?\n\nEntrega: «O pedido chegou em 4 dias.»",
+                "criteria": [
+                  "até 2 dias: entrega expressa",
+                  "3 a 5 dias: entrega normal",
+                  "6 a 10 dias: entrega lenta",
+                  "mais de 10 dias: entrega inaceitável"
+                ]
+              }
+            }
+          },
+          "esperado": { "q": 1 }
+        },
+        {
+          "request": {
+            "state": { "contexto": { "fonte": "logistica (fictício)" } },
+            "questions": {
+              "q": {
+                "type": "score",
+                "instructions": "Qual a faixa do prazo de entrega?\n\nEntrega: «O pedido chegou em 18 dias.»",
+                "criteria": [
+                  "até 2 dias: entrega expressa",
+                  "3 a 5 dias: entrega normal",
+                  "6 a 10 dias: entrega lenta",
+                  "mais de 10 dias: entrega inaceitável"
+                ]
+              }
+            }
+          },
+          "esperado": { "q": 3 }
+        },
+        {
+          "request": {
+            "state": { "contexto": { "fonte": "logistica (fictício)" } },
+            "questions": {
+              "q": {
+                "type": "score",
+                "instructions": "Qual a faixa do prazo de entrega?\n\nEntrega: «O pedido chegou em 2 dias.»",
+                "criteria": [
+                  "até 2 dias: entrega expressa",
+                  "3 a 5 dias: entrega normal",
+                  "6 a 10 dias: entrega lenta",
+                  "mais de 10 dias: entrega inaceitável"
+                ]
+              }
+            }
+          },
+          "esperado": { "q": 0 }
+        }
+      ]
+    },
+    {
+      "n": 2,
+      "id": "cobertura-testes",
+      "tipo": "modelo",
+      "titulo": "Cobertura de testes",
+      "emoji": "",
+      "categoria": "blind-score-3",
+      "resumo": "Compara o percentual medido com as faixas do relatório",
+      "modelo": true,
+      "motor": "typed-judge",
+      "decisoes": 3,
+      "origem": "blind-score-3",
+      "com_gabarito": true,
+      "casos": [
+        {
+          "request": {
+            "state": { "contexto": { "fonte": "revisão técnica (fictícia)" } },
+            "questions": {
+              "q": {
+                "type": "score",
+                "instructions": "Qual o nível de cobertura de testes?\n\nRelatório: «A cobertura de testes ficou em 85%.»",
+                "criteria": [
+                  "abaixo de 40%: frágil",
+                  "40% a 70%: parcial",
+                  "acima de 70%: sólida"
+                ]
+              }
+            }
+          },
+          "esperado": { "q": 2 }
+        },
+        {
+          "request": {
+            "state": { "contexto": { "fonte": "revisão técnica (fictícia)" } },
+            "questions": {
+              "q": {
+                "type": "score",
+                "instructions": "Qual o nível de cobertura de testes?\n\nRelatório: «A cobertura de testes ficou em 52%.»",
+                "criteria": [
+                  "abaixo de 40%: frágil",
+                  "40% a 70%: parcial",
+                  "acima de 70%: sólida"
+                ]
+              }
+            }
+          },
+          "esperado": { "q": 1 }
+        },
+        {
+          "request": {
+            "state": { "contexto": { "fonte": "revisão técnica (fictícia)" } },
+            "questions": {
+              "q": {
+                "type": "score",
+                "instructions": "Qual o nível de cobertura de testes?\n\nRelatório: «A cobertura de testes ficou em 12%.»",
+                "criteria": [
+                  "abaixo de 40%: frágil",
+                  "40% a 70%: parcial",
+                  "acima de 70%: sólida"
+                ]
+              }
+            }
+          },
+          "esperado": { "q": 0 }
+        }
+      ]
+    },
+    {
+      "n": 3,
+      "id": "satisfacao-nota",
+      "tipo": "modelo",
+      "titulo": "Satisfação por nota",
+      "emoji": "",
+      "categoria": "blind-score-3",
+      "resumo": "Lê a nota informada e escolhe a faixa correspondente",
+      "modelo": true,
+      "motor": "typed-judge",
+      "decisoes": 4,
+      "origem": "blind-score-3",
+      "com_gabarito": true,
+      "casos": [
+        {
+          "request": {
+            "state": { "contexto": { "fonte": "pesquisa (fictícia)" } },
+            "questions": {
+              "q": {
+                "type": "score",
+                "instructions": "Classifique o cliente pela nota que ele deu.\n\nResposta: «Dei nota 9, o atendimento foi rápido e resolveu tudo.»",
+                "criteria": [
+                  "nota 0 a 6: detrator",
+                  "nota 7 a 8: neutro",
+                  "nota 9 a 10: promotor"
+                ]
+              }
+            }
+          },
+          "esperado": { "q": 2 }
+        },
+        {
+          "request": {
+            "state": { "contexto": { "fonte": "pesquisa (fictícia)" } },
+            "questions": {
+              "q": {
+                "type": "score",
+                "instructions": "Classifique o cliente pela nota que ele deu.\n\nResposta: «Dei nota 6, demorou muito para responder.»",
+                "criteria": [
+                  "nota 0 a 6: detrator",
+                  "nota 7 a 8: neutro",
+                  "nota 9 a 10: promotor"
+                ]
+              }
+            }
+          },
+          "esperado": { "q": 0 }
+        },
+        {
+          "request": {
+            "state": { "contexto": { "fonte": "pesquisa (fictícia)" } },
+            "questions": {
+              "q": {
+                "type": "score",
+                "instructions": "Classifique o cliente pela nota que ele deu.\n\nResposta: «Nota 8, atende o básico e nada além.»",
+                "criteria": [
+                  "nota 0 a 6: detrator",
+                  "nota 7 a 8: neutro",
+                  "nota 9 a 10: promotor"
+                ]
+              }
+            }
+          },
+          "esperado": { "q": 1 }
+        },
+        {
+          "request": {
+            "state": { "contexto": { "fonte": "pesquisa (fictícia)" } },
+            "questions": {
+              "q": {
+                "type": "score",
+                "instructions": "Classifique o cliente pela nota que ele deu.\n\nResposta: «Nota 10, já indiquei para três amigos.»",
+                "criteria": [
+                  "nota 0 a 6: detrator",
+                  "nota 7 a 8: neutro",
+                  "nota 9 a 10: promotor"
+                ]
+              }
+            }
+          },
+          "esperado": { "q": 2 }
+        }
+      ]
+    },
+    {
+      "n": 4,
+      "id": "consumo-memoria",
+      "tipo": "modelo",
+      "titulo": "Consumo de memória",
+      "emoji": "",
+      "categoria": "blind-score-3",
+      "resumo": "Coloca o consumo medido na faixa certa do servidor",
+      "modelo": true,
+      "motor": "typed-judge",
+      "decisoes": 3,
+      "origem": "blind-score-3",
+      "com_gabarito": true,
+      "casos": [
+        {
+          "request": {
+            "state": { "contexto": { "fonte": "monitoramento (fictício)" } },
+            "questions": {
+              "q": {
+                "type": "score",
+                "instructions": "Qual a faixa do consumo de memória do servidor?\n\nLeitura: «O consumo de memória chegou a 92% na última hora.»",
+                "criteria": [
+                  "até 50%: leve",
+                  "51% a 80%: moderado",
+                  "mais de 80%: crítico"
+                ]
+              }
+            }
+          },
+          "esperado": { "q": 2 }
+        },
+        {
+          "request": {
+            "state": { "contexto": { "fonte": "monitoramento (fictício)" } },
+            "questions": {
+              "q": {
+                "type": "score",
+                "instructions": "Qual a faixa do consumo de memória do servidor?\n\nLeitura: «O consumo de memória chegou a 45% na última hora.»",
+                "criteria": [
+                  "até 50%: leve",
+                  "51% a 80%: moderado",
+                  "mais de 80%: crítico"
+                ]
+              }
+            }
+          },
+          "esperado": { "q": 0 }
+        },
+        {
+          "request": {
+            "state": { "contexto": { "fonte": "monitoramento (fictício)" } },
+            "questions": {
+              "q": {
+                "type": "score",
+                "instructions": "Qual a faixa do consumo de memória do servidor?\n\nLeitura: «O consumo de memória chegou a 63% na última hora.»",
+                "criteria": [
+                  "até 50%: leve",
+                  "51% a 80%: moderado",
+                  "mais de 80%: crítico"
+                ]
+              }
+            }
+          },
+          "esperado": { "q": 1 }
+        }
+      ]
+    },
+    {
+      "n": 5,
+      "id": "precisao-modelo",
+      "tipo": "modelo",
+      "titulo": "Precisão do modelo",
+      "emoji": "",
+      "categoria": "blind-score-3",
+      "resumo": "Converte a precisão medida em um nível de qualidade",
+      "modelo": true,
+      "motor": "typed-judge",
+      "decisoes": 3,
+      "origem": "blind-score-3",
+      "com_gabarito": true,
+      "casos": [
+        {
+          "request": {
+            "state": { "contexto": { "fonte": "avaliação (fictícia)" } },
+            "questions": {
+              "q": {
+                "type": "score",
+                "instructions": "Qual o nível de precisão do modelo?\n\nResultado: «A precisão do modelo na validação ficou em 91%.»",
+                "criteria": [
+                  "abaixo de 60%: insuficiente",
+                  "60% a 85%: aceitável",
+                  "acima de 85%: excelente"
+                ]
+              }
+            }
+          },
+          "esperado": { "q": 2 }
+        },
+        {
+          "request": {
+            "state": { "contexto": { "fonte": "avaliação (fictícia)" } },
+            "questions": {
+              "q": {
+                "type": "score",
+                "instructions": "Qual o nível de precisão do modelo?\n\nResultado: «A precisão do modelo na validação ficou em 58%.»",
+                "criteria": [
+                  "abaixo de 60%: insuficiente",
+                  "60% a 85%: aceitável",
+                  "acima de 85%: excelente"
+                ]
+              }
+            }
+          },
+          "esperado": { "q": 0 }
+        },
+        {
+          "request": {
+            "state": { "contexto": { "fonte": "avaliação (fictícia)" } },
+            "questions": {
+              "q": {
+                "type": "score",
+                "instructions": "Qual o nível de precisão do modelo?\n\nResultado: «A precisão do modelo na validação ficou em 77%.»",
+                "criteria": [
+                  "abaixo de 60%: insuficiente",
+                  "60% a 85%: aceitável",
+                  "acima de 85%: excelente"
+                ]
+              }
+            }
+          },
+          "esperado": { "q": 1 }
+        }
+      ]
+    }
+  ]
+}

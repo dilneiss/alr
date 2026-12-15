@@ -249,7 +249,7 @@ impl StateExtractor {
             return (SupportIntent::TechnicalIssue, 0.99);
         }
 
-        // 2. Escalonamento Humano Prioritário
+        // 2. Priority human escalation
         if text.contains("falar com atendente")
             || text.contains("atendente humano")
             || text.contains("falar com humano")
@@ -262,7 +262,7 @@ impl StateExtractor {
             return (SupportIntent::HumanEscalation, 0.99);
         }
 
-        // 3. Classificação semântica / léxica por palavras-chave com precedência calibrada
+        // 3. Semantic and lexical classification by keyword with calibrated precedence
         let tokens: Vec<&str> = text.split_whitespace().collect();
 
         if text.contains("nota fiscal")

@@ -126,7 +126,7 @@ impl Default for PlaygroundRealEngines {
 
 impl PlaygroundRealEngines {
     pub fn new() -> Self {
-        // Inicializa o CctvSurveillanceEngine com zonas de perímetro reais
+        // Initialise the CctvSurveillanceEngine with real perimeter zones
         let mut cctv = CctvSurveillanceEngine::new();
         cctv.add_zone(PerimeterZone::new(
             "Docas de Carga (Perímetro Crítico)",
@@ -197,7 +197,7 @@ impl PlaygroundRealEngines {
     }
 
     // =========================================================================
-    // 1. VISÃO COMPUTACIONAL: ATRIBUTOS E DETECÇÃO DE ERROS EM IMAGEM REAL
+    // 1. COMPUTER VISION: ATTRIBUTES AND ERROR DETECTION ON A REAL IMAGE
     // =========================================================================
 
     /// Processes a real image (sent as Base64 or generated from a preset) using the VisualAttributeExtractor and ScreenErrorDetector
@@ -269,9 +269,9 @@ impl PlaygroundRealEngines {
     fn generate_preset_image(preset: &str) -> RawImage {
         match preset {
             "tenis_nike" => {
-                // Tênis azul esportivo em fundo branco de estúdio
+                // Blue sports shoe on a white studio background
                 let mut img = RawImage::new(400, 300, vec![255; 400 * 300 * 4]);
-                // Corpo do tênis azul marinho (#002244)
+                // Navy blue shoe body (#002244)
                 img.draw_rect(60, 110, 280, 80, RgbaColor::new(0, 34, 68, 255));
                 // Solado branco/cinza claro
                 img.draw_rect(50, 190, 300, 25, RgbaColor::new(230, 235, 240, 255));
@@ -286,18 +286,18 @@ impl PlaygroundRealEngines {
                 img.draw_rect(75, 40, 150, 320, RgbaColor::new(30, 41, 59, 255));
                 // Tela interna preta pura
                 img.draw_rect(82, 50, 136, 300, RgbaColor::new(5, 8, 12, 255));
-                // Câmeras traseiras
+                // Rear cameras
                 img.draw_rect(88, 58, 42, 42, RgbaColor::new(15, 23, 42, 255));
                 img
             }
             "cadeira_ergonomica" => {
-                // Cadeira de escritório ergonômica preta (#111827) em fundo claro
+                // Black ergonomic office chair (#111827) on a light background
                 let mut img = RawImage::new(350, 350, vec![250; 350 * 350 * 4]);
                 // Encosto
                 img.draw_rect(110, 50, 130, 140, RgbaColor::new(17, 24, 39, 255));
                 // Assento
                 img.draw_rect(90, 190, 170, 40, RgbaColor::new(31, 41, 55, 255));
-                // Pistão e base
+                // Piston and base
                 img.draw_rect(165, 230, 20, 70, RgbaColor::new(75, 85, 99, 255));
                 img.draw_rect(100, 300, 150, 15, RgbaColor::new(55, 65, 81, 255));
                 img
@@ -308,7 +308,7 @@ impl PlaygroundRealEngines {
                 img.fill(RgbaColor::new(153, 27, 27, 255)); // Vermelho alerta
                                                             // Caixa modal de erro centralizada branca
                 img.draw_rect(50, 60, 300, 180, RgbaColor::new(255, 255, 255, 255));
-                // Barra de título do diálogo
+                // Dialog title bar
                 img.draw_rect(50, 60, 300, 30, RgbaColor::new(185, 28, 28, 255));
                 img
             }
@@ -321,7 +321,7 @@ impl PlaygroundRealEngines {
     }
 
     // =========================================================================
-    // 2. CÂMERA CCTV: PROCESSAMENTO TEMPORAL & DETECÇÃO REAL DE INVASÃO
+    // 2. CCTV CAMERA: TEMPORAL PROCESSING AND REAL INTRUSION DETECTION
     // =========================================================================
 
     /// Processes a camera frame in the CctvSurveillanceEngine with real motion detection
@@ -338,12 +338,12 @@ impl PlaygroundRealEngines {
 
         // Gera quadro base da cena (piso escuro + parede)
         let mut frame = RawImage::new(width, height, vec![30; (width * height * 4) as usize]);
-        // Marcação visual da zona de docas A1
+        // Visual marking of the A1 dock zone
         frame.draw_rect(120, 80, 180, 140, RgbaColor::new(45, 55, 72, 255));
 
         // Se simular intruso, desenha o objeto em movimento no frame atual
         if simulate_intruder {
-            // Objeto com proporção de pessoa (alongada verticalmente)
+            // Object with a person's proportions (vertically elongated)
             frame.draw_rect(
                 intruder_x,
                 intruder_y,
@@ -352,7 +352,7 @@ impl PlaygroundRealEngines {
                 RgbaColor::new(230, 240, 255, 255),
             );
         } else if frame_idx % 2 == 1 {
-            // Pequeno ruído ou veículo em movimento fora da zona restrita
+            // Small noise or a vehicle moving outside the restricted zone
             let vx = ((frame_idx * 15) % 400) as u32;
             frame.draw_rect(vx, 240, 48, 24, RgbaColor::new(160, 174, 192, 255));
         }
@@ -370,7 +370,7 @@ impl PlaygroundRealEngines {
                 highest_threat = ev.threat_level;
             }
 
-            // Se for Invasão Crítica, despacha notificação real no Windows!
+            // On a critical intrusion, dispatch a real Windows notification!
             if ev.threat_level == ThreatLevel::InvasaoCritica && !triggered_toast {
                 let _ = self.notifier.send_notification(
                     "🚨 ALR VIGILÂNCIA: INVASÃO CRÍTICA DETECTADA!",
@@ -415,7 +415,7 @@ impl PlaygroundRealEngines {
     }
 
     // =========================================================================
-    // 3. E-COMMERCE: CLASSIFICAÇÃO HIERÁRQUICA E TAXONOMIA EM CPU
+    // 3. E-COMMERCE: HIERARCHICAL CLASSIFICATION AND TAXONOMY ON CPU
     // =========================================================================
 
     /// Classifica um produto em microssegundos usando o ProductCategorizerEngine
@@ -590,7 +590,7 @@ impl PlaygroundRealEngines {
                         "playground_user_taxonomy",
                     )
                     .with_vector(vector.clone());
-                    // Identificador determinístico por (tenant, categoria): reindexar a mesma
+                    // Deterministic identifier per (tenant, category): reindexing the same
                     // lista sobrescreve o ponto no Qdrant em vez de acumular duplicatas.
                     let category_hash =
                         category.bytes().fold(0xcbf2_9ce4_8422_2325_u64, |acc, b| {
@@ -661,7 +661,7 @@ impl PlaygroundRealEngines {
             ),
         };
         scored.sort_by(|a, b| b.1.partial_cmp(&a.1).unwrap_or(std::cmp::Ordering::Equal));
-        // Uma mesma categoria nunca pode ocupar duas posições do ranking.
+        // One category can never take two positions in the ranking.
         let mut seen_categories: Vec<String> = Vec::new();
         scored.retain(|(name, _)| {
             if seen_categories.contains(name) {
@@ -673,7 +673,7 @@ impl PlaygroundRealEngines {
         });
 
         // Qdrant retorna similaridades; convertemos o conjunto Top-K em probabilidades
-        // relativas calibradas, evitando apresentar o score bruto como confiança.
+        // calibrated relative scores, avoiding showing the raw score as confidence.
         if let Some(max_score) = scored.first().map(|(_, score)| *score) {
             let weights: Vec<f32> = scored
                 .iter()
@@ -752,7 +752,7 @@ impl PlaygroundRealEngines {
     }
 
     // =========================================================================
-    // 4. CONTROLE FÍSICO DE OS (MOUSE / TECLADO COM SAFE INPUT CONTROLLER)
+    // 4. OS PHYSICAL CONTROL (MOUSE / KEYBOARD WITH SAFE INPUT CONTROLLER)
     // =========================================================================
 
     pub fn execute_mouse_action(&self, x: i32, y: i32, action: &str, live: bool) -> Result<Value> {
@@ -794,7 +794,7 @@ impl PlaygroundRealEngines {
     }
 
     // =========================================================================
-    // 5. OTIMIZADOR DE ROTAS URBANAS (VRP-TW COM TRÂNSITO DINÂMICO)
+    // 5. URBAN ROUTE OPTIMISER (VRP-TW WITH DYNAMIC TRAFFIC)
     // =========================================================================
 
     pub fn optimize_delivery_route(
@@ -921,7 +921,7 @@ impl PlaygroundRealEngines {
     }
 
     // =========================================================================
-    // 9. API /v1/systemone CANÔNICA DO JEV
+    // 9. CANONICAL JEV /v1/systemone API
     // =========================================================================
 
     pub fn ask_systemone(&self, req: &SystemOneRequest) -> Result<SystemOneResponse> {

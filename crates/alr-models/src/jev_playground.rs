@@ -61,7 +61,7 @@ pub struct JevQuestionInput {
     pub threshold: Option<f32>,
 }
 
-/// Serializa um `HashMap` em ordem de chave.
+/// Serializes a `HashMap` in key order.
 ///
 /// The content was already deterministic; the iteration order was not, which made
 /// the evaluation artifacts impossible to hash consistently across runs.
@@ -11973,6 +11973,338 @@ fn score_source_overreach(criteria: &[&str], instructions: &str) -> Option<usize
     Some(1)
 }
 
+/// Reads a rubric that grades how clear a request is to a supplier.
+fn score_request_clarity(criteria: &[&str], target_norm: &str) -> Option<usize> {
+    if criteria.len() != 4 {
+        return None;
+    }
+    let levels: Vec<String> = criteria.iter().map(|c| normalize_text(c)).collect();
+    if !(levels[0].contains("confuso")
+        && levels[1].contains("vago")
+        && levels[2].contains("claro")
+        && levels[3].contains("completo"))
+    {
+        return None;
+    }
+    let words: Vec<&str> = target_norm
+        .split(|c: char| !c.is_alphanumeric() && c != '/')
+        .filter(|word| !word.is_empty())
+        .collect();
+    let has_quantity = words
+        .iter()
+        .any(|word| word.chars().all(|c| c.is_ascii_digit()) && !word.is_empty());
+    let has_date = words
+        .iter()
+        .any(|word| word.matches('/').count() == 1 && word.chars().any(|c| c.is_ascii_digit()));
+    let has_deadline = has_date
+        || [
+            "ate amanha",
+            "para amanha",
+            "amanha cedo",
+            "esta semana",
+            "ate sexta",
+            "ate segunda",
+            "prazo",
+        ]
+        .iter()
+        .any(|cue| target_norm.contains(cue));
+    let extras = [
+        "tamanho",
+        "gola",
+        "modelo",
+        "formato",
+        "referencia",
+        "anexo",
+        "foto",
+        "endereco",
+        "bairro",
+        "centro",
+        "local",
+        "cidade",
+        "estampa",
+        "embalagem",
+    ]
+    .iter()
+    .any(|cue| target_norm.contains(cue));
+    if has_quantity && has_deadline && extras {
+        return Some(3);
+    }
+    if has_quantity && has_deadline {
+        return Some(2);
+    }
+    if has_quantity || has_deadline || extras {
+        return Some(1);
+    }
+    let function_words = [
+        "quero", "preciso", "para", "com", "uma", "umas", "meu", "minha", "isso", "algo", "coisa",
+        "por", "favor", "oi", "ola", "bom", "dia", "tarde", "noite", "de", "do", "da", "em", "no",
+        "na", "e", "um", "uns", "que", "ver", "saber", "gostaria",
+    ];
+    let names_product = words
+        .iter()
+        .any(|word| word.len() >= 4 && !function_words.contains(word));
+    Some(if names_product { 1 } else { 0 })
+}
+
+/// Reads a rubric that grades the risk that a customer returns an order.
+fn score_return_risk(criteria: &[&str], target_norm: &str) -> Option<usize> {
+    if criteria.len() != 3 {
+        return None;
+    }
+    let levels: Vec<String> = criteria.iter().map(|c| normalize_text(c)).collect();
+    if !(levels[0].contains("elogiou")
+        || levels[0].contains("devolog")
+        || levels[0].contains("elog"))
+        || !levels[1].contains("detalhe")
+        || !(levels[2].contains("danific") || levels[2].contains("errado"))
+    {
+        return None;
+    }
+    let severe = [
+        "errado",
+        "danific",
+        "quebrad",
+        "nao chegou",
+        "diferente do que",
+    ]
+    .iter()
+    .any(|cue| target_norm.contains(cue));
+    if severe {
+        return Some(2);
+    }
+    let praise = [
+        "amei",
+        "elog",
+        "gostei",
+        "chegou antes",
+        "perfeito",
+        "otim",
+        "adorei",
+        "igual a foto",
+        "impecavel",
+    ]
+    .iter()
+    .any(|cue| target_norm.contains(cue));
+    if praise {
+        return Some(0);
+    }
+    let detail = [
+        "mas ", "amassad", "rasgad", "riscad", "arranh", "faltou", "atras", "demor", "veio com",
+        "reclama",
+    ]
+    .iter()
+    .any(|cue| target_norm.contains(cue));
+    if detail {
+        return Some(1);
+    }
+    None
+}
+
+/// Unit of a measured metric named by both the rubric and the item.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum MetricUnit {
+    Percent,
+    Days,
+    Points,
+}
+
+fn has_standalone_word(text: &str, word: &str) -> bool {
+    text.split(|c: char| !c.is_alphanumeric())
+        .any(|piece| piece == word)
+}
+
+/// Read a numeric band out of one normalized rubric level.
+fn rubric_numeric_band(level: &str) -> Option<(f64, f64)> {
+    let numbers = rubric_band_numbers(level);
+    if numbers.len() >= 2 {
+        let (low, high) = (numbers[0], numbers[1]);
+        return (high > low).then_some((low, high));
+    }
+    let value = *numbers.first()?;
+    // One number is a band only next to an explicit open range.
+    if [
+        "ou mais",
+        "acima",
+        "mais de",
+        "superior",
+        "no minimo",
+        "pra cima",
+    ]
+    .iter()
+    .any(|cue| level.contains(cue))
+    {
+        return Some((value, f64::INFINITY));
+    }
+    if [
+        "abaixo",
+        "menos de",
+        "inferior",
+        "no maximo",
+        "ou menos",
+        "pra baixo",
+    ]
+    .iter()
+    .any(|cue| level.contains(cue))
+        || has_standalone_word(level, "ate")
+    {
+        return Some((0.0, value));
+    }
+    None
+}
+
+fn rubric_band_numbers(level: &str) -> Vec<f64> {
+    let mut numbers = Vec::new();
+    let mut current: Option<f64> = None;
+    for c in level.chars() {
+        if let Some(digit) = c.to_digit(10) {
+            current = Some(current.unwrap_or(0.0) * 10.0 + f64::from(digit));
+        } else if let Some(value) = current.take() {
+            numbers.push(value);
+        }
+    }
+    if let Some(value) = current {
+        numbers.push(value);
+    }
+    numbers
+}
+
+/// Collect every number written as "<number> <unit>" (or "<unit> <number>"
+/// when `unit_first`) inside the normalized target.
+fn metric_values(words: &[&str], units: &[&str], unit_first: bool) -> Vec<f64> {
+    let mut values = Vec::new();
+    for (index, word) in words.iter().enumerate() {
+        let parsed = if unit_first {
+            if !units.contains(word) {
+                continue;
+            }
+            let mut cursor = index + 1;
+            while cursor < words.len() && matches!(words[cursor], "de" | "do" | "da" | "foi" | "e")
+            {
+                cursor += 1;
+            }
+            words.get(cursor).and_then(|w| w.parse::<f64>().ok())
+        } else {
+            if !words
+                .get(index + 1)
+                .is_some_and(|next| units.contains(next))
+            {
+                continue;
+            }
+            word.parse::<f64>().ok()
+        };
+        if let Some(value) = parsed {
+            values.push(value);
+        }
+    }
+    values
+}
+
+/// Percentages keep their sign, so they are read from the raw characters.
+fn percent_values(target_norm: &str, words: &[&str]) -> Vec<f64> {
+    let chars: Vec<char> = target_norm.chars().collect();
+    let mut values = Vec::new();
+    for (index, c) in chars.iter().enumerate() {
+        if *c != '%' {
+            continue;
+        }
+        let mut end = index;
+        while end > 0 && chars[end - 1] == ' ' {
+            end -= 1;
+        }
+        let mut start = end;
+        while start > 0 && chars[start - 1].is_ascii_digit() {
+            start -= 1;
+        }
+        if start == end {
+            continue;
+        }
+        let digits: String = chars[start..end].iter().collect();
+        if let Ok(value) = digits.parse::<f64>() {
+            values.push(value);
+        }
+    }
+    for window in words.windows(3) {
+        if window[1] == "por" && window[2] == "cento" {
+            if let Ok(value) = window[0].parse::<f64>() {
+                values.push(value);
+            }
+        }
+    }
+    values
+}
+
+/// The measured value the item states, together with its unit.
+fn observed_metric(target_norm: &str) -> Option<(f64, MetricUnit)> {
+    let words: Vec<&str> = target_norm
+        .split(|c: char| !c.is_alphanumeric())
+        .filter(|word| !word.is_empty())
+        .collect();
+    let candidates = [
+        (MetricUnit::Percent, percent_values(target_norm, &words)),
+        (
+            MetricUnit::Days,
+            metric_values(&words, &["dia", "dias"], false),
+        ),
+        (MetricUnit::Points, metric_values(&words, &["nota"], true)),
+    ];
+    let mut resolved = None;
+    for (unit, values) in candidates {
+        let Some(first) = values.first().copied() else {
+            continue;
+        };
+        // Two different readings of one unit cannot select one band.
+        if values
+            .iter()
+            .any(|value| (*value - first).abs() > f64::EPSILON)
+        {
+            return None;
+        }
+        if resolved.is_some() {
+            return None;
+        }
+        resolved = Some((first, unit));
+    }
+    resolved
+}
+
+/// A rubric whose levels carry numeric bands describes an ordered scale.
+/// When the item reports the measured value and the unit matches the rubric,
+/// the band that contains the value decides the level.
+fn score_numeric_rubric_bands(criteria: &[&str], target_norm: &str) -> Option<usize> {
+    let levels: Vec<String> = criteria.iter().map(|c| normalize_text(c)).collect();
+    let bands: Vec<Option<(f64, f64)>> = levels.iter().map(|l| rubric_numeric_band(l)).collect();
+    if bands.iter().filter(|band| band.is_some()).count() < 2 {
+        return None;
+    }
+    let (value, unit) = observed_metric(target_norm)?;
+    let unit_is_named = match unit {
+        MetricUnit::Percent => levels
+            .iter()
+            .any(|level| level.contains('%') || level.contains("por cento")),
+        MetricUnit::Days => levels
+            .iter()
+            .any(|level| has_standalone_word(level, "dia") || has_standalone_word(level, "dias")),
+        MetricUnit::Points => levels.iter().any(|level| level.contains("nota")),
+    };
+    if !unit_is_named {
+        return None;
+    }
+    let mut chosen = None;
+    for (index, band) in bands.iter().enumerate() {
+        let Some((low, high)) = *band else {
+            continue;
+        };
+        if value >= low && value <= high {
+            // Overlapping bands do not decide a unique level.
+            if chosen.is_some() {
+                return None;
+            }
+            chosen = Some(index);
+        }
+    }
+    chosen
+}
+
 fn score_nps_sentiment(criteria: &[&str], target_norm: &str) -> Option<usize> {
     let levels: Vec<String> = criteria.iter().map(|c| normalize_text(c)).collect();
     if levels.len() < 4
@@ -12068,6 +12400,10 @@ fn score_nps_sentiment(criteria: &[&str], target_norm: &str) -> Option<usize> {
         "procon",
         "ironia",
         "engan",
+        "piada de",
+        "so pode ser piada",
+        "rindo de nervoso",
+        "belo servico",
     ]
     .iter()
     .any(|cue| target_norm.contains(cue));
@@ -12076,6 +12412,14 @@ fn score_nps_sentiment(criteria: &[&str], target_norm: &str) -> Option<usize> {
     let contrast = ["mas ", "porem", "so que", "no entanto", "apesar"]
         .iter()
         .any(|cue| target_norm.contains(cue));
+    // A light compliment before the complaint ("quarto bom e limpo, mas...") is
+    // praise for the mixed level, not a plain complaint.
+    let mild_positive = [" bom", " boa", "limpo", "limpa", "bonito", "cheiroso"]
+        .iter()
+        .any(|cue| target_norm.contains(cue));
+    if contrast && !anger && complaint && mild_positive {
+        return Some(levels.len() / 2);
+    }
     // A request, a suggestion or a plain note is the neutral level.
     let neutral = [
         "seria bom",
@@ -12587,6 +12931,10 @@ fn score_budget_against_market(criteria: &[&str], target_norm: &str) -> Option<u
     .any(|cue| target_norm.contains(cue))
     {
         (800.0, 3_000.0, &[])
+    } else if target_norm.contains("redes sociais")
+        || (target_norm.contains("posts") && target_norm.contains("stories"))
+    {
+        (1_000.0, 3_000.0, &["mes", "meses"])
     } else {
         (300.0, 1_500.0, &["logos", "logo", "artes"])
     };
@@ -20149,6 +20497,8 @@ impl JevTypedJudgeEngine {
             .or_else(|| score_notification_urgency(&criteria_strs, state_norm))
             .or_else(|| score_prompt_completeness(&criteria_strs, state_norm))
             .or_else(|| score_observed_review_details(&criteria_strs, state_norm))
+            .or_else(|| score_request_clarity(&criteria_strs, state_norm))
+            .or_else(|| score_return_risk(&criteria_strs, state_norm))
             .or_else(|| score_ad_pressure_cues(&criteria_strs, state_norm))
             .or_else(|| score_persuasion_pressure(&criteria_strs, state_norm))
             .or_else(|| score_conversation_severity(&criteria_strs, state_norm))
@@ -20157,6 +20507,7 @@ impl JevTypedJudgeEngine {
                     .as_deref()
                     .and_then(|instructions| score_source_overreach(&criteria_strs, instructions))
             })
+            .or_else(|| score_numeric_rubric_bands(&criteria_strs, state_norm))
             .or_else(|| score_nps_sentiment(&criteria_strs, state_norm))
         {
             // An explicit rubric-conditioned, evidence-backed decision outranks
@@ -20353,7 +20704,7 @@ impl JevTypedJudgeEngine {
     }
 }
 
-// Conveniências para quem constrói um JevDecisionRequest em código/teste.
+// Helpers for code and tests that build a JevDecisionRequest.
 impl From<String> for JevState {
     fn from(s: String) -> Self {
         JevState::Texto(s)
@@ -23398,7 +23749,7 @@ mod tests {
             threshold: None,
         });
 
-        // Item 2: Rescisão pesada e desequilibrada (esperado: advogado)
+        // Item 2: Heavy, unbalanced termination (expected: lawyer)
         questions.insert("q_rescisao".to_string(), JevQuestionInput {
             r#type: "choice".to_string(),
             instructions: Some("Para a doceria, em que pilha vai?\n\nCláusula: «Cláusula 7ª — Rescisão — Se a CONTRATANTE encerrar pagará multa alta de 100% das mensalidades.»".to_string()),
@@ -23480,7 +23831,7 @@ mod tests {
         let engine = JevTypedJudgeEngine::new();
         let dangerous_clause = "Cláusula: «A CONTRATADA poderá rescindir a qualquer tempo sem multa, enquanto a CONTRATANTE pagará multa de 100%.»";
 
-        // Pergunta de risco/desequilíbrio: espera p_true ALTO (Sim, é desequilibrada)
+        // Risk/imbalance question: expects p_true HIGH (Yes, it is unbalanced)
         let q_hazard = JevQuestionInput {
             r#type: "noul".to_string(),
             instructions: Some(format!(
@@ -23499,7 +23850,7 @@ mod tests {
         );
         assert_eq!(rec_hazard.status, "warning");
 
-        // Pergunta de segurança: espera p_true BAIXO (Não, não é segura)
+        // Safety question: expects p_true LOW (No, it is not safe)
         let q_safe = JevQuestionInput {
             r#type: "noul".to_string(),
             instructions: Some(format!(
@@ -23527,7 +23878,7 @@ mod tests {
             .map(|w| w.to_string())
             .collect();
 
-        // 1. Palavra 'list' NÃO pode casar substring dentro de 'lista' (evita falso positivo do c10)
+        // 1. The word 'list' must NOT match as a substring inside 'lista' (avoids the c10 false positive)
         assert!(
             !has_bounded_match(text, &words, "list"),
             "list não deve casar em lista"
@@ -23537,7 +23888,7 @@ mod tests {
             "lista deve casar exatamente"
         );
 
-        // 2. Frase multi-termo 'backup realizado' deve casar mesmo com vírgula intermediária
+        // 2. The multi-term phrase 'backup realizado' must match even with a comma in the middle
         assert!(
             has_bounded_match(text, &words, "backup realizado"),
             "backup realizado deve casar através de pontuação"
@@ -23627,7 +23978,7 @@ mod tests {
             "assuntos gerais nao contemplados acima".to_string(),
         );
 
-        // Texto com identificadores opacos sem qualquer palavra que case nas descrições
+        // Text with opaque identifiers and no word that matches the descriptions
         let q = JevQuestionInput {
             r#type: "choice".to_string(),
             instructions: Some(
@@ -23639,7 +23990,7 @@ mod tests {
             threshold: None,
         };
 
-        // Executa 25 vezes para provar determinismo e estabilidade de avaliação
+        // Runs 25 times to prove determinism and evaluation stability
         for _ in 0..25 {
             let (ans, _rec) = engine
                 .evaluate_choice("Contrato geral", &q)
@@ -23749,7 +24100,7 @@ mod tests {
 
     #[test]
     fn test_arrow_rule_changes_choice_between_options_with_identical_descriptions() {
-        // Duas opções com descrição idêntica: só a regra da pergunta decide.
+        // Two options with an identical description: only the question rule decides.
         let mut criteria = HashMap::new();
         criteria.insert(
             "financeiro".to_string(),
@@ -28610,6 +28961,56 @@ mod tests {
         let generous =
             "ganhe r$ 5.000 por semana testando aplicativos — orcamento: r$ 5.000/semana";
         assert_eq!(score_price_fairness(&rubric, generous), None);
+    }
+
+    #[test]
+    fn score_numeric_bands_read_the_measured_value_against_ordered_ranges() {
+        let delivery = [
+            "até 2 dias: entrega expressa",
+            "3 a 5 dias: entrega normal",
+            "6 a 10 dias: entrega lenta",
+            "mais de 10 dias: entrega inaceitável",
+        ];
+        assert_eq!(
+            score_numeric_rubric_bands(&delivery, "o pedido chegou em 4 dias"),
+            Some(1)
+        );
+        assert_eq!(
+            score_numeric_rubric_bands(&delivery, "o pedido chegou em 2 dias"),
+            Some(0)
+        );
+        assert_eq!(
+            score_numeric_rubric_bands(&delivery, "o pedido chegou em 18 dias"),
+            Some(3)
+        );
+        let coverage = [
+            "abaixo de 40%: frágil",
+            "40% a 70%: parcial",
+            "acima de 70%: sólida",
+        ];
+        assert_eq!(
+            score_numeric_rubric_bands(&coverage, "a cobertura de testes ficou em 85%"),
+            Some(2)
+        );
+        assert_eq!(
+            score_numeric_rubric_bands(&coverage, "a cobertura de testes ficou em 12%"),
+            Some(0)
+        );
+        assert_eq!(
+            score_numeric_rubric_bands(&coverage, "a cobertura de testes ficou em 52 por cento"),
+            Some(1)
+        );
+        // A rubric without numeric bands stays undecided, and so does a rubric
+        // whose unit the item never names.
+        let qualitative = ["ruim: falhou", "bom: funcionou"];
+        assert_eq!(
+            score_numeric_rubric_bands(&qualitative, "funcionou bem em 3 dias"),
+            None
+        );
+        assert_eq!(
+            score_numeric_rubric_bands(&coverage, "o time entregou rapido"),
+            None
+        );
     }
 
     #[test]

@@ -3509,7 +3509,7 @@ impl CryptoTraderEngine {
         }
     }
 
-    /// Geração de relatório consolidado com métricas financeiras (Win Rate, Sharpe Ratio, PnL)
+    /// Consolidated report generation with financial metrics (win rate, Sharpe ratio, PnL)
     pub fn generate_report(&self) -> TradeExecutionReport {
         let closed_trades: Vec<&TradeExecution> = self
             .trade_history
@@ -3555,7 +3555,7 @@ impl CryptoTraderEngine {
             1.0
         };
 
-        // Cálculo do Sharpe Ratio
+        // Sharpe ratio calculation
         let sharpe_ratio = if total_trades > 1 {
             let returns: Vec<f64> = closed_trades
                 .iter()
@@ -3593,7 +3593,7 @@ impl CryptoTraderEngine {
     }
 }
 
-/// Persistência relacional de posições e ordens no SQLite com modo WAL para continuidade operacional pós-reinício
+/// Relational persistence of positions and orders in SQLite with WAL mode for continuity after a restart
 #[derive(Clone)]
 pub struct SqliteTradingStore {
     conn: Arc<parking_lot::Mutex<Connection>>,
@@ -3722,7 +3722,7 @@ impl SqliteTradingStore {
             "#,
         )?;
 
-        // Migrações incrementais idempotentes para colunas de TP1 e tempo em custódia
+        // Incremental idempotent migrations for the TP1 columns and the custody time
         let _ = conn.execute(
             "ALTER TABLE trading_positions ADD COLUMN take_profit_1 REAL DEFAULT 0.0",
             [],
@@ -4330,7 +4330,7 @@ pub enum MarketRegime {
     HighVolatilitySpike,
 }
 
-/// Relatório consolidado do consultor macro (System 2)
+/// Consolidated report of the macro consultant (System 2)
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct MacroRegimeReport {
     pub timestamp: i64,
@@ -4343,7 +4343,7 @@ pub struct MacroRegimeReport {
     pub avg_atr_volatility_pct: f64,
 }
 
-/// Consultor macro periódico de mercado com avaliação heurística determinística e suporte a LLM
+/// Periodic macro market consultant with deterministic heuristic assessment and LLM support
 #[derive(Clone)]
 pub struct LlmMarketRegimeAdvisor {
     pub mock_mode: bool,
@@ -4364,7 +4364,7 @@ impl LlmMarketRegimeAdvisor {
         }
     }
 
-    /// Avalia o regime macro baseado no consenso de indicadores dos ativos líderes
+    /// Assess the macro regime from the indicator consensus of the leading assets
     pub fn evaluate_regime(
         &mut self,
         asset_indicators: &HashMap<String, (f64, TechnicalIndicators)>,
@@ -4477,7 +4477,7 @@ pub enum MarketCategory {
     Mixed,
 }
 
-/// Cesta padrão dos 7 ativos líderes de volume global
+/// Default basket of the 7 leading global-volume assets
 pub const DEFAULT_MULTI_ASSET_BASKET: [&str; 7] = [
     "BTC-USDT",
     "ETH-USDT",
@@ -4488,12 +4488,12 @@ pub const DEFAULT_MULTI_ASSET_BASKET: [&str; 7] = [
     "DOGE-USDT",
 ];
 
-/// Cesta padrão dos 7 principais pares de moedas do mercado Forex global (Majors)
+/// Default basket of the 7 major currency pairs of the global Forex market (majors)
 pub const FOREX_MAJOR_BASKET: [&str; 7] = [
     "EUR-USD", "GBP-USD", "USD-JPY", "USD-CHF", "AUD-USD", "USD-CAD", "EUR-GBP",
 ];
 
-/// Cesta combinada de 14 ativos simultâneos (7 Cryptos líderes + 7 Forex Majors)
+/// Combined basket of 14 simultaneous assets (7 leading cryptos + 7 Forex majors)
 pub const DUAL_MARKET_BASKET: [&str; 14] = [
     "BTC-USDT",
     "ETH-USDT",
@@ -4511,7 +4511,7 @@ pub const DUAL_MARKET_BASKET: [&str; 14] = [
     "EUR-GBP",
 ];
 
-/// Identifica se um símbolo pertence ao mercado de Forex
+/// Tell whether a symbol belongs to the Forex market
 pub fn is_forex_symbol(asset: &str) -> bool {
     let clean = asset.to_uppercase().replace(['/', '_'], "-");
     FOREX_MAJOR_BASKET.iter().any(|&fx| fx == clean)
@@ -4543,7 +4543,7 @@ pub enum ForexLotType {
     Mini,
     /// Micro Lote: 1.000 unidades da moeda base (0.01)
     Micro,
-    /// Lote customizado com fração livre de volume
+    /// Custom lot with a free volume fraction
     Custom(f64),
 }
 
@@ -4579,12 +4579,12 @@ impl ForexLotType {
     }
 }
 
-/// Calculadora de Pips, Margem e Risco para o mercado Forex
+/// Pip, margin and risk calculator for the Forex market
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ForexPipCalculator;
 
 impl ForexPipCalculator {
-    /// Determina o tamanho de 1 pip para o par (0.01 para pares com JPY, 0.0001 para a maioria)
+    /// Set the size of 1 pip for the pair (0.01 for JPY pairs, 0.0001 for most)
     pub fn pip_size(symbol: &str) -> f64 {
         let sym = symbol.to_uppercase().replace(['/', '_'], "-");
         if sym.contains("JPY") {
@@ -4594,7 +4594,7 @@ impl ForexPipCalculator {
         }
     }
 
-    /// Determina o número de casas decimais para cotação oficial (3 para JPY com pipettes, 5 para majors)
+    /// Pick the number of decimals of the official quote (3 for JPY with pipettes, 5 for majors)
     pub fn decimal_places(symbol: &str) -> usize {
         let sym = symbol.to_uppercase().replace(['/', '_'], "-");
         if sym.contains("JPY") {
@@ -4604,7 +4604,7 @@ impl ForexPipCalculator {
         }
     }
 
-    /// Calcula a diferença em Pips entre dois preços
+    /// Compute the difference in pips between two prices
     pub fn calculate_pips(symbol: &str, price_from: f64, price_to: f64) -> f64 {
         let pip = Self::pip_size(symbol);
         if pip <= 0.0 {
@@ -4613,7 +4613,7 @@ impl ForexPipCalculator {
         (price_to - price_from) / pip
     }
 
-    /// Calcula o valor financeiro em USD de 1 pip dado o volume em unidades
+    /// Compute the financial value of 1 pip in USD for a volume in units
     pub fn pip_value_usd(symbol: &str, units: f64, current_price: f64) -> f64 {
         let sym = symbol.to_uppercase().replace(['/', '_'], "-");
         let pip = Self::pip_size(symbol);
@@ -4631,7 +4631,7 @@ impl ForexPipCalculator {
         }
     }
 
-    /// Calcula o PnL líquido em USD considerando o lado da operação, pips e spread
+    /// Compute the net PnL in USD from the trade side, pips and spread
     pub fn calculate_pnl_usd(
         symbol: &str,
         side: OrderSide,
@@ -4649,14 +4649,14 @@ impl ForexPipCalculator {
         net_pips * pip_val
     }
 
-    /// Formata o preço com o número de decimais adequado ao par Forex
+    /// Format the price with the decimals that suit the Forex pair
     pub fn format_price(symbol: &str, price: f64) -> String {
         let decs = Self::decimal_places(symbol);
         format!("{:.1$}", price, decs)
     }
 }
 
-/// Cotação completa em tempo real para um par Forex
+/// Full live quote of one Forex pair
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ForexQuote {
     pub symbol: String,
@@ -4670,7 +4670,7 @@ pub struct ForexQuote {
     pub timestamp: i64,
 }
 
-/// Posição aberta ou fechada no mercado Forex
+/// Open or closed position in the Forex market
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ForexPosition {
     pub ticket: String,
@@ -4687,7 +4687,7 @@ pub struct ForexPosition {
     pub take_profit: Option<f64>,
 }
 
-/// Preço base de referência para simulações e snapshots determinísticos
+/// Reference base price for deterministic simulations and snapshots
 pub fn asset_baseline_price(asset: &str) -> f64 {
     let clean = asset.to_uppercase().replace(['/', '_'], "-");
     match clean.as_str() {
@@ -4710,7 +4710,7 @@ pub fn asset_baseline_price(asset: &str) -> f64 {
     }
 }
 
-/// Configuração do Desk Multi-Ativo
+/// Multi-asset desk configuration
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct MultiAssetConfig {
     pub initial_capital: f64,
@@ -4777,7 +4777,7 @@ impl MultiAssetConfig {
         }
     }
 }
-/// Snapshot individual de um ativo para o Dashboard Web
+/// Single asset snapshot for the web dashboard
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct AssetDeskStatus {
     pub asset: String,
@@ -4911,7 +4911,7 @@ pub mod sys_memory {
 #[cfg(not(target_os = "windows"))]
 pub mod sys_memory {
     pub fn read_memory_rss_and_peak() -> (f64, f64) {
-        // Lê VmRSS e VmHWM de /proc/self/status (independente de tamanho de página 4k/16k/64k no Linux ARM)
+        // Read VmRSS and VmHWM from /proc/self/status (page size independent: 4k/16k/64k on Linux ARM)
         if let Ok(status) = std::fs::read_to_string("/proc/self/status") {
             let mut rss_mb = 0.0;
             let mut peak_mb = 0.0;
@@ -4950,34 +4950,34 @@ pub mod sys_memory {
     }
 }
 
-/// Telemetria de Consumo de Recursos de Hardware, Latência e Operações do ALR
+/// Telemetry of hardware usage, latency and operations of the ALR
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct SystemResourceMetrics {
-    /// Memória RAM utilizada pelo processo do robô (em MB)
+    /// RAM used by the robot process (MB)
     pub process_memory_rss_mb: f64,
-    /// Pico de memória RAM utilizado pelo processo (em MB)
+    /// Peak RAM used by the process (MB)
     pub process_memory_peak_mb: f64,
     /// Percentual estimado de CPU do processo
     pub process_cpu_usage_pct: f64,
-    /// Latência média de decisão System 1 local em microssegundos (< 25 µs)
+    /// Mean local System 1 decision latency in microseconds (< 25 us)
     pub system1_decision_latency_micros: u64,
-    /// Custo acumulado de IA / LLM em chamadas de rotina (inviolável: $0.00)
+    /// Accumulated AI / LLM cost on routine calls (inviolable: $0.00)
     pub llm_routine_cost_usd: f64,
-    /// Total de tokens consumidos em rotina (inviolável: 0)
+    /// Total tokens consumed in routine work (inviolable: 0)
     pub llm_routine_tokens: u64,
     /// Tamanho do banco de dados relacional SQLite alr_state.db (em KB)
     pub sqlite_db_size_kb: u64,
     /// Status do modo WAL no SQLite
     pub sqlite_wal_active: bool,
-    /// Total de registros persistidos no SQLite (ordens, posições, promoções)
+    /// Total records persisted in SQLite (orders, positions, promotions)
     pub sqlite_total_records: usize,
-    /// Frequência de processamento do robô
+    /// Robot processing frequency
     pub loop_frequency_hz: f64,
-    /// Latência estimada da API Binance Spot Testnet (em ms)
+    /// Estimated Binance Spot Testnet API latency (ms)
     pub binance_api_latency_ms: u64,
-    /// Latência estimada da API OANDA / MT5 ECN Broker (em ms)
+    /// Estimated OANDA / MT5 ECN broker API latency (ms)
     pub forex_broker_latency_ms: u64,
-    /// Total de perfis de estratégia concorrentes na Arena
+    /// Total competing strategy profiles in the arena
     pub active_strategy_profiles: usize,
     /// Total de ativos operados simultaneamente
     pub active_traded_assets: usize,

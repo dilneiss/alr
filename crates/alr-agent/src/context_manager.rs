@@ -82,11 +82,11 @@ impl ToolResultOffloader {
             });
         }
 
-        // Calcula hash SHA-256 simplificado determinístico
+        // Compute a simplified deterministic SHA-256 hash
         let hash = format!("{:x}", md5_or_simple_hash(bytes));
         let storage_id = format!("payload_{}_{}", tool_name.to_lowercase(), &hash[0..8]);
 
-        // Gera resumo estruturado (primeiras 3 linhas + contagem + últimas 2 linhas)
+        // Build a structured summary (first 3 lines + count + last 2 lines)
         let mut summary_lines = Vec::new();
         summary_lines.push(format!(
             "[OFFLOADED PAYLOAD] Ferramenta: '{}' | Tamanho: {} bytes | {} linhas",
@@ -160,7 +160,7 @@ fn md5_or_simple_hash(bytes: &[u8]) -> u64 {
 }
 
 // =============================================================================
-// CONTEXT COMPACTOR (COMPACTAÇÃO SEMÂNTICA DE CONTEXTO)
+// CONTEXT COMPACTOR (SEMANTIC CONTEXT COMPACTION)
 // =============================================================================
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -216,12 +216,12 @@ impl ContextCompactor {
 
         let mut output = Vec::new();
 
-        // 1. Preserva o primeiro turno (objetivo primário do usuário)
+        // 1. Keep the first turn (the user's primary objective)
         if let Some(first) = turns.first() {
             output.push(first.clone());
         }
 
-        // 2. Resume os turnos intermediários
+        // 2. Summarise the intermediate turns
         let intermediate_count = turns.len().saturating_sub(3);
         if intermediate_count > 0 {
             let mut summary_items = Vec::new();
@@ -246,7 +246,7 @@ impl ContextCompactor {
             });
         }
 
-        // 3. Preserva os 2 últimos turnos (estado ativo mais recente)
+        // 3. Keep the last 2 turns (the most recent active state)
         let last_two_start = turns.len().saturating_sub(2).max(1);
         for turn in &turns[last_two_start..] {
             output.push(turn.clone());

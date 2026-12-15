@@ -1,13 +1,13 @@
-//! Motor de Otimização Autônoma de Rotas Urbanas de Entrega (VRP-TW com Trânsito Dinâmico)
+//! Autonomous urban delivery route optimisation engine (VRP-TW with dynamic traffic)
 //!
-//! Resolve deterministicamente o problema de roteamento de veículos com janelas de tempo,
-//! trânsito em tempo real, sentidos de vias (mão única), tempos de parada e turno diário.
+//! Deterministically solves the vehicle routing problem with time windows,
+//! live traffic, one-way streets, service times and the daily shift.
 
 use anyhow::Result;
 use serde::{Deserialize, Serialize};
 use std::time::Instant;
 
-/// Sentido de circulação da via no mapa urbano
+/// Direction of travel of the street on the urban map
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum StreetDirection {
     Bidirectional,
@@ -15,7 +15,7 @@ pub enum StreetDirection {
     OneWayBackward,
 }
 
-/// Nível de congestionamento do tráfego em tempo real
+/// Live traffic congestion level
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum TrafficCongestionLevel {
     Fluid,
@@ -80,7 +80,7 @@ pub struct DeliveryStop {
     pub time_window_end_hours: f64,
 }
 
-/// Ponto Inicial / Depósito de Saída (Pin no mapa)
+/// Start point / departure depot (map pin)
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct DepotOrigin {
     pub name: String,
@@ -112,7 +112,7 @@ impl Default for DepotOrigin {
     }
 }
 
-/// Segmento de rota entre duas paradas consecutivas
+/// Route segment between two consecutive stops
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct RouteLeg {
     pub step_number: usize,
@@ -133,7 +133,7 @@ pub struct RouteLeg {
     pub lat_lng_waypoints: Vec<(f64, f64)>,
 }
 
-/// Plano Consolidado de Otimização de Rota Urbana
+/// Consolidated urban route optimisation plan
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct CityOptimizationPlan {
     pub total_deliveries: usize,
@@ -162,7 +162,7 @@ pub struct CityOptimizationPlan {
     pub cep_info: Option<String>,
 }
 
-/// Parâmetros de Entrada para a Otimização
+/// Input parameters for the optimisation
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct RouteOptimizationParams {
     pub depot_x: f64,
@@ -200,7 +200,7 @@ impl Default for RouteOptimizationParams {
     }
 }
 
-/// Motor de Otimização de Rotas Urbanas do ALR
+/// ALR urban route optimisation engine
 pub struct CityRouteOptimizer {
     base_speed_kmh: f64,
 }
@@ -218,7 +218,7 @@ impl CityRouteOptimizer {
         }
     }
 
-    /// Retorna catálogo de ruas reais de acordo com a cidade/região do CEP
+    /// Return a catalogue of real streets for the city or region of the postcode
     pub fn get_city_streets(city_hint: Option<&str>) -> &'static [&'static str] {
         let hint = city_hint.unwrap_or("").to_lowercase();
         if hint.contains("rio")
@@ -366,7 +366,7 @@ impl CityRouteOptimizer {
 
         for i in 0..count {
             let zone = zones[i % zones.len()];
-            // Variação pseudo-determinística em torno das zonas da cidade
+            // Pseudo-deterministic variation around the city zones
             let angle = (i as f64 * 1.37) % std::f64::consts::TAU;
             let radius = 15.0 + ((i as f64 * 7.1) % 45.0);
             let x = (zone.0 + angle.cos() * radius).clamp(40.0, 520.0);
@@ -407,7 +407,7 @@ impl CityRouteOptimizer {
         stops
     }
 
-    /// Otimiza a rota completa de 50 entregas considerando trânsito, mão única e turno
+    /// Optimise the full route of 50 deliveries with traffic, one-way streets and the shift
     pub fn optimize_delivery_route(
         &self,
         params: &RouteOptimizationParams,
@@ -439,7 +439,7 @@ impl CityRouteOptimizer {
             params.stop_duration_mins,
             city_hint,
         );
-        // Atribui coordenadas geográficas reais para cada parada ao redor do CEP do Centro de Distribuição
+        // Assign real geographic coordinates to every stop around the depot postcode
         for s in &mut stops {
             let lat_offset = (s.y - depot.y) * 0.00028;
             let lng_offset = (s.x - depot.x) * 0.00030;
@@ -453,12 +453,12 @@ impl CityRouteOptimizer {
             _ => 1.45, // "rush_hour" padrão
         };
 
-        // 1. Calcula a matriz de custo direcionada considerando mão única e congestionamento
+        // 1. Build the directed cost matrix with one-way streets and congestion
         let n = stops.len();
-        // Distância base não otimizada (ordem sequencial #1 a #N)
+        // Baseline non-optimised distance (sequential order #1 to #N)
         let baseline_distance_km = self.calculate_sequential_distance(&depot, &stops);
 
-        // 2. Heurística Construtiva: Vizinho Mais Próximo com viés de prioridade e trânsito
+        // 2. Constructive heuristic: nearest neighbour with priority and traffic bias
         let mut unvisited: Vec<usize> = (0..n).collect();
         let mut tour: Vec<usize> = Vec::with_capacity(n);
 
@@ -473,7 +473,7 @@ impl CityRouteOptimizer {
                 let stop = &stops[stop_idx];
                 let dist = self.directed_grid_distance(curr_x, curr_y, stop.x, stop.y);
 
-                // Penalidade para vias de mão única contra o fluxo
+                // Penalty for one-way streets driven against the flow
                 let one_way_penalty =
                     if (curr_x - stop.x).abs() > (curr_y - stop.y).abs() && curr_x > stop.x {
                         1.25 // Vias Leste-Oeste com fluxo direcionado
@@ -481,7 +481,7 @@ impl CityRouteOptimizer {
                         1.0
                     };
 
-                // Bônus de urgência para respeitar janelas expressas
+                // Urgency bonus that respects express time windows
                 let priority_bonus = match stop.priority {
                     DeliveryPriority::ExpressSameDay => 0.55,
                     DeliveryPriority::HighPriority => 0.80,
@@ -501,10 +501,10 @@ impl CityRouteOptimizer {
             curr_y = stops[next_stop_idx].y;
         }
 
-        // 3. Refinamento Local: Algoritmo 2-Opt para eliminação de cruzamentos de rotas
+        // 3. Local refinement: 2-opt algorithm that removes route crossings
         self.apply_2opt(&mut tour, &depot, &stops);
 
-        // 4. Constrói o itinerário detalhado com horários, trânsito e verificação de turno diário
+        // 4. Build the detailed itinerary with times, traffic and daily shift checks
         let mut itinerary = Vec::with_capacity(n);
         let mut route_polyline = Vec::new();
         let mut route_lat_lng_polyline = Vec::new();
@@ -533,7 +533,7 @@ impl CityRouteOptimizer {
                 self.pixel_to_km(self.directed_grid_distance(prev_x, prev_y, stop.x, stop.y));
             total_distance_km += dist_km;
 
-            // Velocidade dinâmica baseada no trânsito
+            // Dynamic speed based on the traffic
             let speed_kmh = (self.base_speed_kmh / traffic_mult).max(12.0);
             let transit_mins = (dist_km / speed_kmh) * 60.0 + 1.2; // +1.2 min por semáforos/cruzamentos
             total_transit_mins += transit_mins;
@@ -548,7 +548,7 @@ impl CityRouteOptimizer {
                 completed_count += 1;
             }
 
-            // Waypoints intermediários no grid (traçado real pelas ruas)
+            // Intermediate waypoints on the grid (drawn along the real streets)
             let waypoints = self.generate_grid_waypoints(prev_x, prev_y, stop.x, stop.y);
             for pt in &waypoints {
                 route_polyline.push(*pt);
@@ -601,7 +601,7 @@ impl CityRouteOptimizer {
             prev_id = stop.id;
         }
 
-        // Retorno ao Depósito no final do dia
+        // Return to the depot at the end of the day
         let return_dist_km =
             self.pixel_to_km(self.directed_grid_distance(prev_x, prev_y, depot.x, depot.y));
         total_distance_km += return_dist_km;
@@ -622,7 +622,7 @@ impl CityRouteOptimizer {
             30.0
         };
 
-        // Estimativa de combustível (consumo urbano de van diesel leve: ~9.5 km/l)
+        // Fuel estimate (urban consumption of a light diesel van: ~9.5 km/l)
         let estimated_fuel_liters = total_distance_km / 9.5;
         let co2_kg = estimated_fuel_liters * 2.68; // 2.68 kg CO2 por litro diesel
 
@@ -659,15 +659,15 @@ impl CityRouteOptimizer {
         })
     }
 
-    /// Distância dirigida em grade ortogonal com penalidade de desvio
+    /// Directed distance on an orthogonal grid with a detour penalty
     fn directed_grid_distance(&self, x1: f64, y1: f64, x2: f64, y2: f64) -> f64 {
         let dx = (x2 - x1).abs();
         let dy = (y2 - y1).abs();
-        // Grade com pequenas conexões diagonais em avenidas
+        // Grid with small diagonal links on avenues
         (dx + dy) * 0.92
     }
 
-    /// Converte pixels no canvas para km real na escala da cidade (560px ≈ 35 km)
+    /// Convert canvas pixels to real kilometres at the city scale (560px = ~35 km)
     fn pixel_to_km(&self, px: f64) -> f64 {
         px * (35.0 / 560.0)
     }
@@ -732,7 +732,7 @@ impl CityRouteOptimizer {
         dist
     }
 
-    /// Gera traçado ortogonal em L ao longo das ruas da cidade
+    /// Build an orthogonal L-shaped path along the city streets
     fn generate_grid_waypoints(&self, x1: f64, y1: f64, x2: f64, y2: f64) -> Vec<(f64, f64)> {
         vec![
             (x1, y1),

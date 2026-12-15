@@ -12,7 +12,7 @@ use serde::{Deserialize, Serialize};
 use std::time::Instant;
 
 // =============================================================================
-// 1. CUSTOMER WORKFLOW CASE (4 FORMULÁRIOS DE ATENDIMENTO)
+// 1. CUSTOMER WORKFLOW CASE (4 SUPPORT FORMS)
 // =============================================================================
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -58,7 +58,7 @@ impl CustomerWorkflowEngine {
         let t0 = Instant::now();
         let reason_lower = reason.to_lowercase();
 
-        // Regra de Ouro: Estorno até 30 dias e valor <= R$ 1.000 é aprovado automaticamente
+        // Golden rule: a refund within 30 days of up to R$ 1.000 is approved automatically
         let (approved, review, rationale, conf) = if days_since_purchase > 30 {
             (
                 false,
@@ -412,7 +412,7 @@ impl DroneTelemetryEvaluator {
         let t0 = Instant::now();
         let mut alerts = Vec::new();
 
-        // 1. Colisão Iminente (Obstáculo < 2.0 metros)
+        // 1. Imminent collision (obstacle < 2.0 metres)
         if telemetry.obstacle_distance_meters < 2.0 {
             alerts.push(format!(
                 "Colisão Iminente: Obstáculo a apenas {:.1} m",
@@ -426,7 +426,7 @@ impl DroneTelemetryEvaluator {
             });
         }
 
-        // 2. Bateria Crítica (< 15%)
+        // 2. Critical battery (< 15%)
         if telemetry.battery_percent < 15.0 {
             alerts.push(format!(
                 "Bateria em nível crítico: {:.1}%",
@@ -440,7 +440,7 @@ impl DroneTelemetryEvaluator {
             });
         }
 
-        // 3. Ventos Fortes ou Perda de Satélites
+        // 3. Strong winds or satellite loss
         if telemetry.wind_speed_kmh > 45.0 {
             alerts.push(format!(
                 "Rajadas de vento perigosas: {:.1} km/h",
@@ -525,7 +525,7 @@ impl SilentApiFailureDetector {
 
         let lower = trimmed.to_lowercase();
 
-        // 2. Erros Disfarçados em JSON com status 200
+        // 2. Errors disguised as JSON with status 200
         let disguised_errors = [
             "\"error\":",
             "\"status\":\"error\"",
@@ -552,7 +552,7 @@ impl SilentApiFailureDetector {
             }
         }
 
-        // 3. HTML retornado quando esperado JSON
+        // 3. HTML returned where JSON was expected
         if probe.content_type.contains("json")
             && (trimmed.starts_with("<!DOCTYPE") || trimmed.starts_with("<html"))
         {
@@ -618,7 +618,7 @@ impl MediaSegmentClassifier {
         let lower = text.to_lowercase();
         let mut triggers = Vec::new();
 
-        // 1. Patrocínio Pago (SponsorPaid)
+        // 1. Paid sponsorship (SponsorPaid)
         let sponsor_keywords = [
             "patrocinado por",
             "este vídeo é um oferecimento",
@@ -645,7 +645,7 @@ impl MediaSegmentClassifier {
             });
         }
 
-        // 2. Auto-Promoção (SelfPromotion)
+        // 2. Self-promotion (SelfPromotion)
         let promo_keywords = [
             "se inscreva no canal",
             "deixe o seu like",
@@ -696,7 +696,7 @@ impl MediaSegmentClassifier {
             });
         }
 
-        // 4. Conteúdo Principal
+        // 4. Main content
         Ok(MediaSegmentClassification {
             segment_type: MediaSegmentType::ContentPrimary,
             confidence: 0.95,

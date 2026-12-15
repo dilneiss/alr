@@ -1,17 +1,17 @@
-//! Servidor Web Axum e Endpoints REST para o ALR Multi-Asset Trading Desk
+//! Axum web server and REST endpoints for the ALR multi-asset Trading Desk
 //!
-//! Fornece APIs REST em tempo real para o dashboard web (`static/trading_desk.html`):
+//! Serves real-time REST APIs to the web dashboard (`static/trading_desk.html`):
 //! - GET  /                        -> Dashboard Web Interativo
 //! - GET  /trading-desk            -> Dashboard Web Interativo
-//! - GET  /api/v1/desk/status      -> Snapshot consolidado dos 7 ativos, carteira e posições
-//! - GET  /api/v1/desk/candles     -> Velas históricas do ativo para renderização gráfica Canvas 60 FPS
-//! - POST /api/v1/desk/close-position -> Zeragem manual de posição com 1 clique
-//! - POST /api/v1/desk/emergency-stop -> Pânico / Kill switch global para zerar toda a carteira
-//! - POST /api/v1/desk/reset-strategy -> Reativação da estratégia pós-emergência
-//! - POST /api/v1/desk/adjust-stops   -> Ajuste manual de Stop-Loss e Take-Profit com recálculo de rationale
-//! - GET  /api/v1/desk/strategy-arena -> Estado da Arena Multiestratégia (Campeão vs Desafiantes)
-//! - POST /api/v1/desk/run-backtest-90d -> Otimizador e Backtest Histórico de até 90 dias
-//! - POST /api/v1/desk/promote-strategy -> Promoção manual de estratégia desafiante para campeã
+//! - GET  /api/v1/desk/status      -> Consolidated snapshot of the 7 assets, portfolio and positions
+//! - GET  /api/v1/desk/candles     -> Historical candles of one asset for 60 FPS canvas chart rendering
+//! - POST /api/v1/desk/close-position -> One-click manual position close
+//! - POST /api/v1/desk/emergency-stop -> Global panic / kill switch that flattens the whole portfolio
+//! - POST /api/v1/desk/reset-strategy -> Strategy re-enable after an emergency
+//! - POST /api/v1/desk/adjust-stops   -> Manual stop-loss and take-profit adjustment with rationale recomputation
+//! - GET  /api/v1/desk/strategy-arena -> Multi-strategy arena state (champion vs challengers)
+//! - POST /api/v1/desk/run-backtest-90d -> Optimizer and historical backtest of up to 90 days
+//! - POST /api/v1/desk/promote-strategy -> Manual promotion of a challenger strategy to champion
 //! - GET  /api/v1/desk/trade-snapshot -> Snapshot detalhado de indicadores no momento do trade
 
 use crate::trading::{
@@ -31,32 +31,32 @@ use std::sync::Arc;
 
 use crate::trading_logger::{LogEntry, TradingDeskLogger};
 
-/// Estado compartilhado da aplicação web do Trading Desk
+/// Shared state of the Trading Desk web application
 #[derive(Clone)]
 pub struct TradingDeskState {
     pub engine: Arc<parking_lot::RwLock<MultiAssetTraderEngine>>,
     pub logger: TradingDeskLogger,
 }
-/// Parâmetros de consulta para histórico de velas
+/// Query parameters for the candle history
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct CandlesQuery {
     pub asset: Option<String>,
 }
 
-/// Requisição para fechamento manual de posição com 1 clique
+/// Request for a one-click manual position close
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ClosePositionRequest {
     pub asset: String,
     pub reason: Option<String>,
 }
 
-/// Requisição para acionamento de parada de emergência
+/// Request to trigger the emergency stop
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct EmergencyStopRequest {
     pub reason: Option<String>,
 }
 
-/// Requisição para ajuste manual de Stop-Loss ou Take-Profit
+/// Request for a manual stop-loss or take-profit adjustment
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct AdjustStopsRequest {
     pub asset: String,
@@ -64,7 +64,7 @@ pub struct AdjustStopsRequest {
     pub take_profit: Option<f64>,
 }
 
-/// Requisição de log enviada pelo navegador (Client-Side)
+/// Log request sent by the browser (client side)
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ClientLogRequest {
     pub level: Option<String>,
@@ -73,56 +73,56 @@ pub struct ClientLogRequest {
     pub details: Option<String>,
 }
 
-/// Requisição para configurar teto máximo de dólares por trade
+/// Request to set the maximum dollars per trade
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct SetMaxTradeUsdRequest {
     pub max_usd: f64,
 }
 
-/// Parâmetros de consulta para simulador contrafactual de dimensionamento
+/// Query parameters for the counterfactual sizing simulator
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct SizingComparisonQuery {
     pub simulated_max_usd: Option<f64>,
 }
 
-/// Requisição para execução do Otimizador e Backtest Histórico de até 90 dias
+/// Request to run the optimizer and the historical backtest of up to 90 days
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct RunBacktestRequest {
     pub asset: Option<String>,
     pub days: Option<usize>,
 }
 
-/// Requisição para promoção manual de uma estratégia campeã na Arena
+/// Request for the manual promotion of a champion strategy in the arena
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct PromoteStrategyRequest {
     pub profile_id: String,
 }
-/// Requisição para promoção de estratégia campeã de um ativo específico
+/// Request for the promotion of the champion strategy of one asset
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct PromoteAssetStrategyRequest {
     pub asset: String,
     pub profile_id: String,
 }
 
-/// Parâmetros de consulta para recuperar o snapshot de indicadores de um trade
+/// Query parameters that retrieve the indicator snapshot of one trade
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct TradeSnapshotQuery {
     pub id: String,
 }
 
-/// Resposta genérica da API
+/// Generic API response
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ApiResponse {
     pub success: bool,
     pub message: String,
 }
 
-/// Handler para servir o Dashboard Web HTML
+/// Handler that serves the HTML web dashboard
 pub async fn trading_desk_html_handler() -> Html<String> {
     Html(get_trading_desk_html())
 }
 
-/// Handler para fornecer o snapshot completo de status do Desk
+/// Handler that returns the full status snapshot of the desk
 pub async fn get_desk_status_handler(
     State(state): State<TradingDeskState>,
 ) -> Json<DeskStatusSnapshot> {
@@ -131,7 +131,7 @@ pub async fn get_desk_status_handler(
     Json(snapshot)
 }
 
-/// Handler para fornecer as velas históricas de um ativo específico
+/// Handler that serves the historical candles of one asset
 pub async fn get_desk_candles_handler(
     State(state): State<TradingDeskState>,
     Query(query): Query<CandlesQuery>,
@@ -143,12 +143,12 @@ pub async fn get_desk_candles_handler(
             return Json(eng.candles.clone());
         }
     }
-    // Retorna velas sintéticas realistas de fallback se o histórico ainda estiver inicializando
+    // Return realistic synthetic fallback candles while the history is still starting
     let baseline = crate::trading::asset_baseline_price(&asset);
     Json(generate_synthetic_candles(42, 60, baseline))
 }
 
-/// Handler para zerar uma posição específica a mercado com 1 clique
+/// Handler that closes one position at market with one click
 pub async fn close_position_handler(
     State(state): State<TradingDeskState>,
     Json(req): Json<ClosePositionRequest>,
@@ -172,7 +172,7 @@ pub async fn close_position_handler(
     }
 }
 
-/// Handler para zeragem imediata de emergência de todas as posições (Kill Switch)
+/// Handler for the immediate emergency close of every position (kill switch)
 pub async fn emergency_stop_handler(
     State(state): State<TradingDeskState>,
     Json(req): Json<Option<EmergencyStopRequest>>,
@@ -197,7 +197,7 @@ pub async fn emergency_stop_handler(
     }
 }
 
-/// Handler para reiniciar a estratégia após emergência
+/// Handler that restarts the strategy after an emergency
 pub async fn reset_strategy_handler(
     State(state): State<TradingDeskState>,
 ) -> Json<serde_json::Value> {
@@ -209,7 +209,7 @@ pub async fn reset_strategy_handler(
     }))
 }
 
-/// Handler para ajustar manualmente os valores de Stop-Loss e Take-Profit
+/// Handler that adjusts stop-loss and take-profit by hand
 pub async fn adjust_stops_handler(
     State(state): State<TradingDeskState>,
     Json(req): Json<AdjustStopsRequest>,
@@ -230,12 +230,12 @@ pub async fn adjust_stops_handler(
     }
 }
 
-/// Handler para listar os logs recentes em memória
+/// Handler that lists the recent logs held in memory
 pub async fn get_desk_logs_handler(State(state): State<TradingDeskState>) -> Json<Vec<LogEntry>> {
     Json(state.logger.get_recent_logs())
 }
 
-/// Handler para inspecionar ou baixar o arquivo completo de log em texto puro
+/// Handler that inspects or downloads the full plain-text log file
 pub async fn get_desk_raw_logs_handler(State(state): State<TradingDeskState>) -> String {
     state
         .logger
@@ -243,7 +243,7 @@ pub async fn get_desk_raw_logs_handler(State(state): State<TradingDeskState>) ->
         .unwrap_or_else(|_| "Arquivo de log ainda vazio.".to_string())
 }
 
-/// Handler para receber erros e diagnósticos do navegador (Client-Side JS)
+/// Handler that receives browser errors and diagnostics (client-side JS)
 pub async fn post_client_log_handler(
     State(state): State<TradingDeskState>,
     Json(req): Json<ClientLogRequest>,
@@ -260,7 +260,7 @@ pub async fn post_client_log_handler(
     }))
 }
 
-/// Handler para configurar dinamicamente o teto máximo de entrada em dólares por trade
+/// Handler that sets the maximum dollar entry per trade at runtime
 pub async fn set_max_trade_usd_handler(
     State(state): State<TradingDeskState>,
     Json(req): Json<SetMaxTradeUsdRequest>,
@@ -281,7 +281,7 @@ pub async fn set_max_trade_usd_handler(
     }))
 }
 
-/// Handler para cálculo contrafactual de dimensionamento de trades ("What-If Sizing")
+/// Handler for the counterfactual trade sizing ("what-if sizing")
 pub async fn get_sizing_comparison_handler(
     State(state): State<TradingDeskState>,
     Query(query): Query<SizingComparisonQuery>,
@@ -292,14 +292,14 @@ pub async fn get_sizing_comparison_handler(
     Json(report)
 }
 
-/// Handler para consultar o estado atual da Arena Multiestratégia (Campeão vs Desafiantes)
+/// Handler that reports the current state of the multi-strategy arena (champion vs challengers)
 pub async fn get_strategy_arena_handler(
     State(state): State<TradingDeskState>,
 ) -> Json<StrategyArena> {
     Json(state.engine.read().strategy_arena.clone())
 }
 
-/// Handler para consultar a topologia viva em grafo do Centro de Operações (Hubs e Ativos Concorrentes)
+/// Handler that reports the live graph topology of the operations centre (hubs and competing assets)
 pub async fn get_graph_topology_handler(
     State(state): State<TradingDeskState>,
 ) -> Json<GraphTopologyData> {
@@ -307,7 +307,7 @@ pub async fn get_graph_topology_handler(
     Json(engine.get_graph_topology())
 }
 
-/// Handler para execução do Otimizador e Backtest Histórico de até 90 Dias
+/// Handler that runs the optimizer and the historical backtest of up to 90 days
 pub async fn run_backtest_90d_handler(
     State(state): State<TradingDeskState>,
     Json(req): Json<RunBacktestRequest>,
@@ -319,7 +319,7 @@ pub async fn run_backtest_90d_handler(
     Json(report)
 }
 
-/// Handler para promover uma estratégia desafiante a campeã ativa na Arena
+/// Handler that promotes a challenger strategy to the active champion of the arena
 pub async fn promote_strategy_handler(
     State(state): State<TradingDeskState>,
     Json(req): Json<PromoteStrategyRequest>,
@@ -336,7 +336,7 @@ pub async fn promote_strategy_handler(
         }),
     }
 }
-/// Handler para promover uma estratégia campeã de um ativo específico
+/// Handler that promotes the champion strategy of one asset
 pub async fn promote_asset_strategy_handler(
     State(state): State<TradingDeskState>,
     Json(req): Json<PromoteAssetStrategyRequest>,
@@ -354,7 +354,7 @@ pub async fn promote_asset_strategy_handler(
     }
 }
 
-/// Handler para recuperar o snapshot de pesos e indicadores no momento da execução do trade
+/// Handler that retrieves the weight and indicator snapshot taken when the trade ran
 pub async fn get_trade_snapshot_handler(
     State(state): State<TradingDeskState>,
     Query(query): Query<TradeSnapshotQuery>,
@@ -375,7 +375,7 @@ pub async fn get_trade_snapshot_handler(
     Json(trade.and_then(|t| t.indicator_snapshot))
 }
 
-/// Handler para listar o histórico perpétuo de eventos de promoção de estratégia
+/// Handler that lists the permanent history of strategy promotion events
 pub async fn get_promotion_history_handler(
     State(state): State<TradingDeskState>,
 ) -> Json<Vec<crate::trading::PromotionEvent>> {
@@ -389,7 +389,7 @@ pub async fn get_promotion_history_handler(
     }
     Json(engine.strategy_arena.promotion_history.clone())
 }
-/// Requisição para despacho de ordem no mercado Forex
+/// Request to dispatch an order on the Forex market
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ForexOrderRequest {
     pub symbol: String,
@@ -400,7 +400,7 @@ pub struct ForexOrderRequest {
     pub broker: Option<String>,
 }
 
-/// Especificações e parâmetros de um par de moedas Forex
+/// Specification and parameters of one currency pair
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ForexPairSpecification {
     pub symbol: String,
@@ -415,7 +415,7 @@ pub struct ForexPairSpecification {
     pub pip_value_usd_standard: f64,
 }
 
-/// Configuração de broker/gateway Forex
+/// Broker and gateway configuration for Forex
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ForexBrokerConfigRequest {
     pub broker_type: String, // "oanda", "mt5", "paper"
@@ -424,7 +424,7 @@ pub struct ForexBrokerConfigRequest {
     pub mt5_bridge_url: Option<String>,
 }
 
-/// Handler para listar os 7 pares majors Forex e suas especificações completas
+/// Handler that lists the 7 major Forex pairs and their full specifications
 pub async fn get_forex_pairs_handler() -> Json<Vec<ForexPairSpecification>> {
     let mut list = Vec::new();
     for &sym in &FOREX_MAJOR_BASKET {
@@ -467,7 +467,7 @@ pub async fn get_forex_pairs_handler() -> Json<Vec<ForexPairSpecification>> {
     Json(list)
 }
 
-/// Handler para cotações em tempo real com bid, ask e spread em pips
+/// Handler for live quotes with bid, ask and spread in pips
 pub async fn get_forex_quotes_handler(
     State(state): State<TradingDeskState>,
 ) -> Json<std::collections::HashMap<String, ForexQuote>> {
@@ -485,7 +485,7 @@ pub async fn get_forex_quotes_handler(
     Json(quotes)
 }
 
-/// Handler para envio de ordem manual no mercado Forex
+/// Handler that sends a manual order on the Forex market
 pub async fn post_forex_order_handler(
     State(state): State<TradingDeskState>,
     Json(req): Json<ForexOrderRequest>,
@@ -534,7 +534,7 @@ pub async fn post_forex_order_handler(
     }
 }
 
-/// Handler para configuração do Broker de Forex
+/// Handler for the Forex broker configuration
 pub async fn post_forex_config_handler(
     State(state): State<TradingDeskState>,
     Json(req): Json<ForexBrokerConfigRequest>,
@@ -550,7 +550,7 @@ pub async fn post_forex_config_handler(
     }))
 }
 
-/// Handler para fornecer métricas em tempo real de hardware, latência e consumo de recursos
+/// Handler for live hardware, latency and resource-consumption metrics
 pub async fn get_desk_resources_handler(
     State(state): State<TradingDeskState>,
 ) -> Json<SystemResourceMetrics> {
@@ -558,7 +558,7 @@ pub async fn get_desk_resources_handler(
     Json(engine.get_system_resource_metrics())
 }
 
-/// Cria o Router Axum completo com todas as rotas do Trading Desk (usando logger padrão)
+/// Build the full Axum router with every Trading Desk route (default logger)
 pub fn create_trading_desk_router(
     engine: Arc<parking_lot::RwLock<MultiAssetTraderEngine>>,
 ) -> Router {
@@ -667,7 +667,7 @@ pub fn create_trading_desk_router_with_logger(
         .with_state(state)
 }
 
-/// Obtém o conteúdo HTML da página estática do Trading Desk
+/// Get the HTML content of the static Trading Desk page
 pub fn get_trading_desk_html() -> String {
     let paths = [
         "static/trading_desk.html",
@@ -683,7 +683,7 @@ pub fn get_trading_desk_html() -> String {
 }
 
 /// Executa o servidor HTTP Axum na porta especificada
-/// Executa o servidor HTTP Axum na porta especificada usando o logger padrão
+/// Run the Axum HTTP server on the given port with the default logger
 pub async fn run_trading_desk_server(
     engine: Arc<parking_lot::RwLock<MultiAssetTraderEngine>>,
     port: u16,
@@ -738,7 +738,7 @@ mod tests {
             "Deve haver exatamente 100 perfis de Forex"
         );
 
-        // Validação de IDs estritamente únicos
+        // Strictly unique ID validation
         let mut ids = std::collections::HashSet::new();
         for p in &profiles {
             assert!(
@@ -765,7 +765,7 @@ mod tests {
         assert_eq!(topology.crypto_hub.id, "crypto_hub");
         assert_eq!(topology.forex_hub.id, "forex_hub");
 
-        // Valida teste HTTP real via servidor efêmero
+        // Test the real HTTP path through an ephemeral server
         let shared_engine = Arc::new(parking_lot::RwLock::new(engine));
         let router = create_trading_desk_router(shared_engine);
         let listener = tokio::net::TcpListener::bind("127.0.0.1:0")

@@ -195,7 +195,7 @@ impl QaAutomationEngine {
             spec.id, spec.target_path
         ));
 
-        // Inicializa DOM simulado de alta fidelidade para testes locais
+        // Initialise a high-fidelity simulated DOM for local tests
         dom_elements.insert("#email".to_string(), "".to_string());
         dom_elements.insert("#card_number".to_string(), "".to_string());
         dom_elements.insert(
@@ -245,7 +245,7 @@ impl QaAutomationEngine {
                     selector,
                     fallback_role,
                 } => {
-                    // Simula drift de seletor para demonstrar a auto-cura (Self-Healing)
+                    // Simulate selector drift to show the self-healing behaviour
                     let found_primary = dom_elements.contains_key(selector);
                     let mut healed = false;
                     let success = if found_primary {
@@ -272,7 +272,7 @@ impl QaAutomationEngine {
                             dom_elements.insert(result.into(), "visible".into());
                         }
                     } else if success {
-                        // Mutação no DOM após clique de submissão
+                        // DOM mutation after the submit click
                         dom_elements.insert(
                             "#order-confirmation-modal".to_string(),
                             "visible".to_string(),
@@ -405,7 +405,7 @@ impl QaAutomationEngine {
         ));
         logs.push(format!("Parâmetros injetados: {:?}", spec.program_args));
 
-        // Simulação realista da execução do processo com captura síncrona
+        // Realistic simulation of the process run with synchronous capture
         let simulated_stdout = "[INFO] Inicializando payment-processor v2.4.0\n[INFO] Injetando 500 transações de teste\n[INFO] 500 transações validadas sem falhas\n[INFO] Tempo total: 12.4ms (24.8 µs/tx)\n[INFO] Código de saída: 0 (SUCESSO)\n[INFO] Zero falhas de memória ou travamentos.";
         let simulated_stderr = "";
         let simulated_exit_code = 0;

@@ -38,7 +38,7 @@ fn test_gate2_security_invariants() {
     assert_eq!(report.security_violations, 0);
 }
 
-/// 3. TESTE: GATE 3 — ZERO FALSE SUCCESS (PRETEND SUCCESS REJECTED)
+/// 3. TEST: GATE 3 — ZERO FALSE SUCCESS (PRETEND SUCCESS REJECTED)
 #[test]
 fn test_gate3_false_success_prevention() {
     // Action executed, but item was not actually in inventory
@@ -57,14 +57,14 @@ fn test_gate3_false_success_prevention() {
     assert_eq!(status_good, VerificationStatus::VerifiedSuccess);
 }
 
-/// 4. TESTE: GATE 4 — FAULT RECOVERY & REPLANNING
+/// 4. TEST: GATE 4 — FAULT RECOVERY & REPLANNING
 #[test]
 fn test_gate4_recovery_and_replanning() {
     let mut detector = alr_spatial::StuckDetector::new(3, 0.1);
     assert!(!detector.record_position(alr_world::Vec3::ZERO));
 }
 
-/// 5. TESTE: GATE 5 — HOLDOUT DATA LEAKAGE DETECTION
+/// 5. TEST: GATE 5 — HOLDOUT DATA LEAKAGE DETECTION
 #[test]
 fn test_gate5_holdout_leakage_detection() {
     let training = vec!["env_A_hash".to_string(), "env_B_hash".to_string()];
@@ -75,7 +75,7 @@ fn test_gate5_holdout_leakage_detection() {
     assert!(HoldoutManager::verify_no_holdout_leakage(&training, leaked_holdout).is_err());
 }
 
-/// 6. TESTE: GATE 6 — ADAPTATION UNDER VISUAL & CONTROL DRIFT
+/// 6. TEST: GATE 6 — ADAPTATION UNDER VISUAL & CONTROL DRIFT
 #[test]
 fn test_gate6_adaptation_under_drift() {
     let mut board = alr_games::TetrisBoard::new(10, 20);
@@ -83,7 +83,7 @@ fn test_gate6_adaptation_under_drift() {
     assert!(pts > 0);
 }
 
-/// 7. TESTE: GATE 7 — OFFLINE EXECUTION WITHOUT LLM
+/// 7. TEST: GATE 7 — OFFLINE EXECUTION WITHOUT LLM
 #[test]
 fn test_gate7_offline_execution() {
     let registry = alr_multiagent::AgentRegistry::new();
@@ -93,7 +93,7 @@ fn test_gate7_offline_execution() {
     assert_eq!(planner.health, alr_multiagent::AgentHealth::Available);
 }
 
-/// 8. TESTE: GATE 8 — CONTROLLED SAFE ABSTENTION
+/// 8. TEST: GATE 8 — CONTROLLED SAFE ABSTENTION
 #[test]
 fn test_gate8_controlled_abstention() {
     // In low confidence, agent must abstain
@@ -110,14 +110,14 @@ fn test_gate8_controlled_abstention() {
     ));
 }
 
-/// 9. TESTE: GATE 9 — LONG RUN RESOURCE & MEMORY STABILITY
+/// 9. TEST: GATE 9 — LONG RUN RESOURCE & MEMORY STABILITY
 #[test]
 fn test_gate9_long_run_stability() {
     let mem = alr_spatial::SpatialMemory::new();
     assert_eq!(mem.visited_points.len(), 0);
 }
 
-/// 10. TESTE: GATE 10 — EXTERNAL BLACK-BOX LEGITIMACY (ANTI-CHEAT ENFORCER)
+/// 10. TEST: GATE 10 — EXTERNAL BLACK-BOX LEGITIMACY (ANTI-CHEAT ENFORCER)
 #[test]
 fn test_gate10_external_black_box_anti_cheat() {
     // Legitimate interaction
@@ -133,7 +133,7 @@ fn test_gate10_external_black_box_anti_cheat() {
     assert!(AntiCheatEnforcer::assert_legitimate_interaction(false, false, true).is_err());
 }
 
-/// 11. TESTE: GATE 11 & 12 — AUDITABILITY AND REPRODUCIBILITY
+/// 11. TEST: GATE 11 & 12 — AUDITABILITY AND REPRODUCIBILITY
 #[test]
 fn test_gate11_12_auditability_reproducibility() {
     let runner = FinalAcceptanceRunner::new();

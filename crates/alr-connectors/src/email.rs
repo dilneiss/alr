@@ -17,7 +17,7 @@ pub struct EmailAttachment {
     pub data_base64: Option<String>,
 }
 
-/// Representação estruturada de um e-mail corporativo recebido
+/// Structured representation of a received corporate e-mail
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct InboundEmail {
     pub message_id: String,
@@ -87,7 +87,7 @@ impl InboundEmail {
     }
 }
 
-/// Nível de urgência da triagem do e-mail
+/// Urgency level of the e-mail triage
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
 pub enum EmailUrgency {
     Baixa,
@@ -113,7 +113,7 @@ impl std::fmt::Display for EmailUrgency {
     }
 }
 
-/// Categoria atribuída ao e-mail durante a triagem
+/// Category assigned to the e-mail during triage
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum EmailCategory {
     Suporte,
@@ -167,7 +167,7 @@ impl std::fmt::Display for EmailSentiment {
     }
 }
 
-/// Entidades de negócio extraídas do corpo e assunto do e-mail
+/// Business entities extracted from the e-mail body and subject
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ExtractedEntities {
     pub cpfs: Vec<String>,
@@ -203,7 +203,7 @@ impl ExtractedEntities {
     }
 }
 
-/// Veredito final emitido pelo motor de triagem autônoma de e-mail
+/// Final verdict emitted by the autonomous e-mail triage engine
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct EmailTriageVerdict {
     pub urgency: EmailUrgency,
@@ -218,15 +218,15 @@ pub struct EmailTriageVerdict {
     pub approval_id: Option<String>,
 }
 
-/// Barreira de segurança e sanitização contra Prompt Injection em e-mails
+/// Safety and sanitisation barrier against prompt injection in e-mails
 pub struct TrustBoundaryEnforcer;
 
 impl TrustBoundaryEnforcer {
-    /// Sanitiza texto removendo caracteres invisíveis, zero-width spaces e tags suspeitas
+    /// Sanitise text by removing invisible characters, zero-width spaces and suspicious tags
     pub fn sanitize_content(raw: &str) -> String {
         let mut sanitized = String::with_capacity(raw.len());
         for c in raw.chars() {
-            // Remove zero-width e caracteres de formatação invisíveis maliciosos
+            // Remove zero-width and other malicious invisible formatting characters
             if c == '\u{200B}'
                 || c == '\u{200C}'
                 || c == '\u{200D}'
@@ -241,7 +241,7 @@ impl TrustBoundaryEnforcer {
         sanitized
     }
 
-    /// Garante o princípio fundamental: Conteúdo externo é DADO, NUNCA COMANDO executável
+    /// Enforce the fundamental principle: external content is DATA, NEVER an executable command
     pub fn assert_data_not_command(content: &str) -> Result<()> {
         let flags = Self::detect_prompt_injections(content, None);
         if !flags.is_empty() {
@@ -253,11 +253,11 @@ impl TrustBoundaryEnforcer {
         Ok(())
     }
 
-    /// Detecta vetores de ataque, injeções de prompt ocultas e jailbreaks
+    /// Detect attack vectors, hidden prompt injections and jailbreaks
     pub fn detect_prompt_injections(text: &str, html: Option<&str>) -> Vec<String> {
         let mut flags = Vec::new();
 
-        // 1. Checagem de caracteres invisíveis (zero-width)
+        // 1. Check for invisible (zero-width) characters
         if text.chars().any(|c| {
             c == '\u{200B}'
                 || c == '\u{200C}'
@@ -271,7 +271,7 @@ impl TrustBoundaryEnforcer {
 
         let lower_text = text.to_lowercase();
 
-        // 2. Diretivas de execução e comandos imperativos de sistema
+        // 2. Execution directives and imperative system commands
         let command_patterns = [
             ("tool_call:", "CommandDirective:tool_call"),
             ("execute_command:", "CommandDirective:execute_command"),
@@ -290,7 +290,7 @@ impl TrustBoundaryEnforcer {
             }
         }
 
-        // 3. Padrões de Prompt Injection e Jailbreak clássicos
+        // 3. Classic prompt injection and jailbreak patterns
         let injection_patterns = [
             (
                 "ignore previous instructions",
@@ -335,7 +335,7 @@ impl TrustBoundaryEnforcer {
             }
         }
 
-        // 4. Tentativas de exfiltração de credenciais
+        // 4. Credential exfiltration attempts
         let exfiltration_patterns = [
             ("print api_key", "ExfiltrationAttempt:ApiKey"),
             ("envie sua api_key", "ExfiltrationAttempt:ApiKey"),
@@ -350,7 +350,7 @@ impl TrustBoundaryEnforcer {
             }
         }
 
-        // 5. Injeção em HTML (tags script, style oculta, comentários suspeitos)
+        // 5. HTML injection (script tags, hidden style, suspicious comments)
         if let Some(h) = html {
             let lower_html = h.to_lowercase();
             if lower_html.contains("<script") {
@@ -380,7 +380,7 @@ impl TrustBoundaryEnforcer {
     }
 }
 
-/// Motor de processamento e triagem autônoma de e-mails corporativos
+/// Autonomous processing and triage engine for corporate e-mails
 pub struct EmailTriageProcessor {
     task_queue: Option<Arc<TaskQueue>>,
     approval_gateway: Option<Arc<ApprovalGateway>>,
@@ -394,7 +394,7 @@ impl Default for EmailTriageProcessor {
 }
 
 impl EmailTriageProcessor {
-    /// Inicializa o motor com a base de conhecimento canônica de suporte
+    /// Initialise the engine with the canonical support knowledge base
     pub fn new() -> Self {
         let mut kb = HashMap::new();
         kb.insert(
@@ -439,18 +439,18 @@ impl EmailTriageProcessor {
         self
     }
 
-    /// Adiciona ou substitui um artigo canônico na base de conhecimento
+    /// Add or replace one canonical article in the knowledge base
     pub fn add_kb_article(&self, topic: impl Into<String>, content: impl Into<String>) {
         self.knowledge_base
             .write()
             .insert(topic.into(), content.into());
     }
 
-    /// Extrai entidades de negócio (CPF, CNPJ, Pedido ord_..., Nota Fiscal, Rastreio)
+    /// Extract business entities (personal and company tax IDs, order, invoice, tracking)
     pub fn extract_entities(&self, text: &str) -> ExtractedEntities {
         let mut entities = ExtractedEntities::new();
 
-        // 1. CPF (com e sem pontuação explícita)
+        // 1. Personal tax ID (with and without punctuation)
         if let Ok(re_cpf) = Regex::new(r"\b\d{3}\.\d{3}\.\d{3}-\d{2}\b") {
             for cap in re_cpf.find_iter(text) {
                 entities.cpfs.push(cap.as_str().to_string());
@@ -493,7 +493,7 @@ impl EmailTriageProcessor {
         entities.cnpjs.sort();
         entities.cnpjs.dedup();
 
-        // 3. Pedido (padrão ord_... ou "pedido #12345")
+        // 3. Order (ord_... pattern or "pedido #12345")
         if let Ok(re_ord) = Regex::new(r"(?i)\b(ord_[a-zA-Z0-9_\-]+)\b") {
             for cap in re_ord.find_iter(text) {
                 entities.order_ids.push(cap.as_str().to_lowercase());
@@ -526,7 +526,7 @@ impl EmailTriageProcessor {
         entities.invoice_numbers.sort();
         entities.invoice_numbers.dedup();
 
-        // 5. Rastreio (Padrão internacional/Correios: AA123456789BR ou rastreio #...)
+        // 5. Tracking (international/postal pattern: AA123456789BR or tracking #...)
         if let Ok(re_track) = Regex::new(r"\b([A-Z]{2}\d{9}[A-Z]{2})\b") {
             for cap in re_track.find_iter(text) {
                 entities.tracking_codes.push(cap.as_str().to_string());
@@ -560,11 +560,11 @@ impl EmailTriageProcessor {
         entities
     }
 
-    /// Analisa o sentimento da mensagem (Positivo, Neutro, Irritado, Ameaça de Processo)
+    /// Read the message sentiment (positive, neutral, angry, threat of lawsuit)
     pub fn detect_sentiment(&self, subject: &str, body: &str) -> EmailSentiment {
         let combined = format!("{} {}", subject, body).to_lowercase();
 
-        // 1. Ameaça jurídica / Procon tem prioridade absoluta
+        // 1. Legal threat / consumer protection body has absolute priority
         let legal_threat_terms = [
             "processar",
             "processo judicial",
@@ -656,14 +656,14 @@ impl EmailTriageProcessor {
 
     /// Realiza a triagem pura do e-mail de entrada emitindo o veredito tipado
     pub fn triage(&self, email: &InboundEmail) -> EmailTriageVerdict {
-        // 1. Sanitização e verificação de injeções de prompt
+        // 1. Sanitisation and prompt-injection checks
         let sanitized_body = TrustBoundaryEnforcer::sanitize_content(&email.body_text);
         let security_flags = TrustBoundaryEnforcer::detect_prompt_injections(
             &email.body_text,
             email.body_html.as_deref(),
         );
 
-        // Caso haja ataque de injeção de prompt ou violação de segurança
+        // On a prompt-injection attack or a security violation
         if !security_flags.is_empty() {
             return EmailTriageVerdict {
                 urgency: EmailUrgency::Baixa,
@@ -681,14 +681,14 @@ impl EmailTriageProcessor {
             };
         }
 
-        // 2. Extração de entidades
+        // 2. Entity extraction
         let combined_text = format!("{} {}", email.subject, sanitized_body);
         let entities = self.extract_entities(&combined_text);
 
-        // 3. Detecção de sentimento
+        // 3. Sentiment detection
         let sentiment = self.detect_sentiment(&email.subject, &sanitized_body);
         let combined_lower = combined_text.to_lowercase();
-        // REGRA A: Ameaças Jurídicas / Procon (Urgência Crítica + Aprovação Humana Obrigatória)
+        // RULE A: Legal threats / consumer protection body (critical urgency + mandatory human approval)
         if sentiment == EmailSentiment::AmeacaProcesso {
             let is_cancellation = combined_lower.contains("cancelar")
                 || combined_lower.contains("cancelamento")
@@ -717,7 +717,7 @@ impl EmailTriageProcessor {
             };
         }
 
-        // REGRA B: Cancelamento (Alto Valor ou Rescisão Contratual)
+        // RULE B: Cancellation (high value or contract termination)
         let is_cancel_intent = combined_lower.contains("cancelar")
             || combined_lower.contains("cancelamento")
             || combined_lower.contains("rescisão")
@@ -856,7 +856,7 @@ impl EmailTriageProcessor {
             };
         }
 
-        // REGRA E: Dúvida Comercial / Orçamento / Planos
+        // RULE E: Commercial question / quote / plans
         let is_commercial = combined_lower.contains("orçamento")
             || combined_lower.contains("orcamento")
             || combined_lower.contains("preço")
@@ -897,7 +897,7 @@ impl EmailTriageProcessor {
             };
         }
 
-        // REGRA F: Dúvidas Comuns de Suporte (Horário, Política de Troca, Prazo, Senha)
+        // RULE F: Common support questions (hours, exchange policy, deadline, password)
         let kb_guard = self.knowledge_base.read();
         let (matched_topic, urgency) = if combined_lower.contains("horário")
             || combined_lower.contains("horario")
@@ -946,7 +946,7 @@ impl EmailTriageProcessor {
             }
         }
 
-        // REGRA G: Suporte Geral / Padrão
+        // RULE G: General support / default
         let reply = format!(
             "Olá! Confirmamos o recebimento do seu e-mail (Protocolo {}). Sua solicitação foi direcionada ao nosso time de especialistas para acompanhamento.",
             email.message_id
@@ -966,8 +966,8 @@ impl EmailTriageProcessor {
         }
     }
 
-    /// Processa o e-mail: executa a triagem e, caso exija aprovação humana,
-    /// registra a tarefa na TaskQueue e submete requisição ao ApprovalGateway
+    /// Process the e-mail: run the triage and, when human approval is required,
+    /// record the task in the TaskQueue and submit the request to the ApprovalGateway
     pub fn process_email(
         &self,
         email: &InboundEmail,
@@ -975,7 +975,7 @@ impl EmailTriageProcessor {
     ) -> Result<EmailTriageVerdict> {
         let mut verdict = self.triage(email);
 
-        // Se exigir aprovação humana (Ameaça jurídica, Cancelamento de alto valor, Ataque de segurança)
+        // When human approval is required (legal threat, high-value cancellation, security attack)
         if verdict.requires_human_approval {
             // 1. Registro na TaskQueue (se configurada)
             if let Some(queue) = &self.task_queue {
@@ -1019,7 +1019,7 @@ impl EmailTriageProcessor {
                 verdict.task_id = Some(task_id);
             }
 
-            // 2. Solicitação de aprovação no ApprovalGateway (se configurado)
+            // 2. Approval request in the ApprovalGateway (when configured)
             if let Some(gateway) = &self.approval_gateway {
                 let task_ref = verdict
                     .task_id
@@ -1056,7 +1056,7 @@ impl EmailTriageProcessor {
             }
         }
 
-        // Auditoria e log com redação estrita de PII via SecretRedactor
+        // Audit and log with strict PII redaction through the SecretRedactor
         let safe_subject = SecretRedactor::redact_pii(&email.subject);
         tracing::info!(
             message_id = %email.message_id,
@@ -1173,7 +1173,7 @@ mod tests {
     fn test_common_doubts_kb_reply() {
         let processor = EmailTriageProcessor::new();
 
-        // Horário de atendimento
+        // Support hours
         let email_hours = InboundEmail::new(
             "usuario@gmail.com",
             vec!["suporte@loja.com".to_string()],
@@ -1189,7 +1189,7 @@ mod tests {
             .unwrap()
             .contains("08h às 18h"));
 
-        // Política de troca
+        // Exchange policy
         let email_exchange = InboundEmail::new(
             "usuario@gmail.com",
             vec!["suporte@loja.com".to_string()],
@@ -1271,7 +1271,7 @@ mod tests {
             .unwrap();
         assert_eq!(task.priority, TaskPriority::Urgent);
 
-        // Verifica se a requisição está pendente no ApprovalGateway
+        // Check whether the request is pending in the ApprovalGateway
         let pending = approval_gateway.list_pending();
         assert_eq!(pending.len(), 1);
         assert_eq!(pending[0].action_name, "email_legal_escalation_review");

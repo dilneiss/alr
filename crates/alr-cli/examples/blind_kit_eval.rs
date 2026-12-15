@@ -5,7 +5,7 @@
 //! generalisation. It uses the same scoring path as the official harness
 //! (`run_all` + `compare`), so the numbers are comparable with `kit_eval`.
 //!
-//! Usage: `cargo run -p alr-cli --example blind_kit_eval -- [caminho.json]`
+//! Usage: `cargo run -p alr-cli --example blind_kit_eval -- [catalog.json]`
 
 use alr_cli::kit_eval::{compare, Outcome};
 use alr_cli::kit_jev::{run_all, KitCatalog};

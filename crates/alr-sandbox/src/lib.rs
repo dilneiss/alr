@@ -232,7 +232,7 @@ mod tests {
         assert!(sandbox.verify_memory_bounds(0, 1024).is_ok());
         assert!(sandbox.verify_memory_bounds(30 * 1024 * 1024, 1024).is_ok());
 
-        // Excesso de memória
+        // Memory excess
         assert!(sandbox.verify_memory_bounds(32 * 1024 * 1024, 1).is_err());
 
         let alloc_res = sandbox.allocate_memory(1024);

@@ -4,7 +4,7 @@ use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
 use std::collections::VecDeque;
 
-/// Categorias de entidades detectadas no fluxo de vídeo de vigilância
+/// Categories of the entities detected in the surveillance video stream
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum DetectedEntityKind {
     Pessoa,
@@ -80,7 +80,7 @@ impl BoundingBox {
     }
 }
 
-/// Zona de Perímetro ou Barreira Virtual (Tripwire / ROI)
+/// Perimeter zone or virtual barrier (tripwire / ROI)
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct PerimeterZone {
     pub name: String,
@@ -119,7 +119,7 @@ impl PerimeterZone {
     }
 }
 
-/// Evento de vigilância analítico gerado pelo motor de visão computacional
+/// Analytical surveillance event produced by the computer-vision engine
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct SurveillanceEvent {
     pub timestamp: DateTime<Utc>,
@@ -141,7 +141,7 @@ struct CellMotionInfo {
     max_y: u16,
 }
 
-/// Motor de vigilância e monitoramento contínuo em tempo real (CCTV) em CPU local
+/// Continuous real-time surveillance and monitoring engine (CCTV) on the local CPU
 pub struct CctvSurveillanceEngine {
     previous_frame: Option<RawImage>,
     zones: Vec<PerimeterZone>,
@@ -149,7 +149,7 @@ pub struct CctvSurveillanceEngine {
     min_blob_area: u32,
     cell_size: usize,
     frame_counter: u64,
-    // Buffers reutilizados para zero alocações por frame
+    // Buffers reused for zero allocations per frame
     cell_info: Vec<CellMotionInfo>,
     visited_cells: Vec<bool>,
 }
@@ -193,7 +193,7 @@ impl CctvSurveillanceEngine {
         self.previous_frame = None;
     }
 
-    /// Processa um quadro de vídeo (`RawImage`) em CPU local com latência < 1 ms
+    /// Process one video frame (`RawImage`) on the local CPU with latency < 1 ms
     pub fn process_frame(&mut self, current_frame: &RawImage) -> Vec<SurveillanceEvent> {
         self.frame_counter += 1;
         let w = current_frame.width as usize;
@@ -206,7 +206,7 @@ impl CctvSurveillanceEngine {
             return Vec::new();
         }
 
-        // Se for o primeiro quadro ou dimensões mudaram, armazena como referência inicial
+        // On the first frame or when the dimensions change, store it as the initial reference
         let prev = match &self.previous_frame {
             Some(p) if p.width == current_frame.width && p.height == current_frame.height => p,
             _ => {
@@ -234,7 +234,7 @@ impl CctvSurveillanceEngine {
 
         let thresh_sum = (self.motion_threshold as i16) * 3;
 
-        // 1. Diferenciação temporal de quadros ultra-rápida via iteradores sem overhead de bounds-check
+        // 1. Ultra-fast temporal frame differencing with iterators and no bounds-check overhead
         let mut total_motion_pixels = 0usize;
         for (y, (curr_row, prev_row)) in current_frame
             .data
@@ -278,7 +278,7 @@ impl CctvSurveillanceEngine {
             }
         }
 
-        // Se não houve nenhum pixel em movimento, atualiza buffer e retorna lista vazia
+        // When no pixel moved, update the buffer and return an empty list
         if total_motion_pixels == 0 {
             if let Some(prev_frame) = &mut self.previous_frame {
                 prev_frame.data.copy_from_slice(&current_frame.data);
@@ -316,7 +316,7 @@ impl CctvSurveillanceEngine {
                     comp_min_y = comp_min_y.min(c_info.min_y as usize);
                     comp_max_y = comp_max_y.max(c_info.max_y as usize);
 
-                    // Expansão 8-conectada
+                    // 8-connected expansion
                     for dy in -1i32..=1 {
                         for dx in -1i32..=1 {
                             if dx == 0 && dy == 0 {
@@ -347,7 +347,7 @@ impl CctvSurveillanceEngine {
             }
         }
 
-        // 3. Classificação morfológica, verificação de perímetro e geração de eventos
+        // 3. Morphological classification, perimeter check and event generation
         let now = Utc::now();
         let mut events = Vec::new();
 
@@ -361,25 +361,25 @@ impl CctvSurveillanceEngine {
             let motion_intensity = (motion_pixels as f32 / area.max(1) as f32).clamp(0.0, 1.0);
 
             let (entity_kind, confidence) = if (1.4..=4.2).contains(&aspect_ratio) && height >= 20 {
-                // Morfologia esbelta vertical típica de humano em pé/caminhando/correndo
+                // Slender vertical shape typical of a standing, walking or running human
                 let ratio_score = (1.0 - (aspect_ratio - 2.4).abs() / 2.0).clamp(0.0, 1.0);
                 (DetectedEntityKind::Pessoa, 0.85 + 0.12 * ratio_score)
             } else if (inv_aspect >= 1.3 || aspect_ratio <= 0.77) && width >= 30 && area >= 200 {
-                // Morfologia larga horizontal típica de automóveis/veículos
+                // Wide horizontal shape typical of cars and vehicles
                 let ratio_score = (1.0 - (inv_aspect - 2.0).abs() / 2.0).clamp(0.0, 1.0);
                 (DetectedEntityKind::Veiculo, 0.88 + 0.10 * ratio_score)
             } else if area < 400 && (0.7..=1.3).contains(&aspect_ratio) && height <= 25 {
-                // Objeto compacto, estático ou deixado próximo ao solo
+                // Compact object, static or left near the ground
                 (DetectedEntityKind::PacoteSuspeito, 0.82)
             } else if area < 600 && (0.5..=1.4).contains(&aspect_ratio) && area >= 20 {
-                // Animal/pet pequeno ou quadrúpede
+                // Small animal or quadruped
                 (DetectedEntityKind::Animal, 0.78)
             } else {
-                // Movimentações gerais, folhagens, sombras ou ruído agrupado
+                // General movement, foliage, shadows or grouped noise
                 (DetectedEntityKind::MovimentoGenerico, 0.65)
             };
 
-            // 4. Verificação de invasão de zona de perímetro restrito (Tripwire)
+            // 4. Restricted perimeter zone breach check (tripwire)
             let mut tripwire_breached = false;
             let mut breached_zone: Option<&PerimeterZone> = None;
 
@@ -391,7 +391,7 @@ impl CctvSurveillanceEngine {
                 }
             }
 
-            // 5. Cálculo do nível de ameaça (ThreatLevel)
+            // 5. Threat level computation
             let threat_level = if tripwire_breached {
                 match entity_kind {
                     DetectedEntityKind::Pessoa => ThreatLevel::InvasaoCritica,
@@ -444,7 +444,7 @@ impl CctvSurveillanceEngine {
             });
         }
 
-        // Atualiza quadro anterior via cópia de memória sem alocação
+        // Update the previous frame through a memory copy without allocation
         if let Some(prev_frame) = &mut self.previous_frame {
             prev_frame.data.copy_from_slice(&current_frame.data);
         }
@@ -452,7 +452,7 @@ impl CctvSurveillanceEngine {
         events
     }
 
-    /// Renderiza visualização ASCII em alta fidelidade da câmera de segurança
+    /// Render a high-fidelity ASCII view of the security camera
     #[allow(clippy::needless_range_loop)]
     pub fn render_ascii_feed(
         &self,
@@ -463,7 +463,7 @@ impl CctvSurveillanceEngine {
     ) -> String {
         let mut grid = vec![vec![' '; out_w]; out_h];
 
-        // 1. Renderiza zonas de perímetro
+        // 1. Render the perimeter zones
         for zone in &self.zones {
             let x0 = (zone.x as usize * out_w) / frame.width as usize;
             let x1 = ((zone.x + zone.width) as usize * out_w) / frame.width as usize;
@@ -521,7 +521,7 @@ impl CctvSurveillanceEngine {
             }
         }
 
-        // Constrói saída formatada com bordas de tela
+        // Build the formatted output with the screen borders
         let mut out = String::with_capacity((out_w + 3) * (out_h + 2));
         out.push('+');
         for _ in 0..out_w {
