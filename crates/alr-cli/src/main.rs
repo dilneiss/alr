@@ -5233,7 +5233,7 @@ async fn run_playground_tests() -> Result<()> {
     );
     println!(
         "{}",
-        "   ALR TYPESAFE JEV-1.13 PLAYGROUND - SUITE OFICIAL DE TESTES 100%       "
+        "   ALR TYPESAFE JEV-1.13 PLAYGROUND - OFFICIAL TEST SUITE 100%       "
             .bold()
             .green()
     );
@@ -5296,7 +5296,7 @@ async fn run_playground_tests() -> Result<()> {
     if let Some(comp) = &resp_1.cost_comparison {
         assert!(
             (comp.jev_cost - 0.000016128).abs() < 1e-7,
-            "Cost simulado JEV deve ser 0.000016128"
+            "Expected simulated JEV cost to be 0.000016128"
         );
     }
     if let Some(ui) = &resp_1.ui_decision {
@@ -5370,7 +5370,7 @@ async fn run_playground_tests() -> Result<()> {
     if let Some(comp) = &resp_2.cost_comparison {
         assert!(
             (comp.jev_cost - 0.000015288).abs() < 1e-7,
-            "Cost simulado JEV deve ser 0.000015288"
+            "Expected simulated JEV cost to be 0.000015288"
         );
     }
     if let Some(ui) = &resp_2.ui_decision {
@@ -5446,7 +5446,7 @@ async fn run_playground_tests() -> Result<()> {
     if let Some(comp) = &resp_3.cost_comparison {
         assert!(
             (comp.jev_cost - 0.000017346).abs() < 1e-7,
-            "Cost simulado JEV deve ser 0.000017346"
+            "Expected simulated JEV cost to be 0.000017346"
         );
     }
     if let Some(ui) = &resp_3.ui_decision {
@@ -5871,7 +5871,7 @@ fn run_cards_demo(play: bool) -> Result<()> {
             let action = env.recommend_action();
 
             println!(
-                "[PASSO {}] Points: {} | Prob. Estouro: {:.1}% | Ação Recomendada: {}",
+                "[STEP {}] Points: {} | Bust Probability: {:.1}% | Recommended Action: {}",
                 steps,
                 env.player_hand.score(),
                 bust_prob * 100.0,
@@ -6989,51 +6989,51 @@ fn run_emergency_demo() -> Result<()> {
     let initial_active = GlobalEmergencyStop::is_active();
     println!(
         "{}",
-        "[FASE 1: VERIFICAÇÃO DE ESTADO DO SISTEMA]".bold().yellow()
+        "[PHASE 1: SYSTEM STATE CHECK]".bold().yellow()
     );
     println!(
-        "  Status Inicial Emergency Stop: {}",
+        "  Initial Emergency Stop Status: {}",
         if initial_active {
-            "ATIVO".red()
+            "ACTIVE".red()
         } else {
-            "DESATIVADO (SEGURO)".green()
+            "DISABLED (SAFE)".green()
         }
     );
     assert!(!initial_active, "The initial state must be safe!");
     assert!(GlobalEmergencyStop::assert_not_stopped().is_ok());
     println!(
         "  {}",
-        "✔ Sistema liberado para operação autônoma normal.".green()
+        "✔ System cleared for normal autonomous operation.".green()
     );
     println!();
 
     // 2. Manual panic button test
     println!(
         "{}",
-        "[FASE 2: DISPARO DE BOTÃO DE PÂNICO MANUAL]"
+        "[PHASE 2: MANUAL PANIC BUTTON TRIGGER]"
             .bold()
             .yellow()
     );
-    println!("  Simulating immediate operator-triggered halt...");
-    GlobalEmergencyStop::trigger("Operador acionou botão de emergência na estação de controle");
+    println!("  Simulating an immediate operator-triggered halt...");
+    GlobalEmergencyStop::trigger("Operator pressed the emergency button at the control station");
 
     let is_active_now = GlobalEmergencyStop::is_active();
     println!(
-        "  Status Atual Emergency Stop  : {}",
+        "  Current Emergency Stop Status  : {}",
         if is_active_now {
-            "ATIVO (EMERGÊNCIA CONFIRMADA)".red().bold()
+            "ACTIVE (EMERGENCY CONFIRMED)".red().bold()
         } else {
-            "INATIVO".yellow()
+            "INACTIVE".yellow()
         }
     );
     assert!(is_active_now);
 
     if let Some(record) = GlobalEmergencyStop::last_record() {
-        println!("  Registro de Auditoria:");
-        println!("    - ID do Evento : #{}", record.id);
-        println!("    - Motivo       : {:?}", record.reason);
-        println!("    - Mensagem     : \"{}\"", record.message.red());
-        println!("    - Thread Origem: {}", record.caller_thread);
+        println!("  Audit Log:");
+        println!("    - Event ID : #{}", record.id);
+        println!("    - Reason       : {:?}", record.reason);
+        println!("    - Message     : \"{}\"", record.message.red());
+        println!("    - Source Thread: {}", record.caller_thread);
         println!(
             "    - Timestamp    : {}s (Unix Epoch)",
             record.timestamp_unix_secs
@@ -7049,7 +7049,7 @@ fn run_emergency_demo() -> Result<()> {
         Err(e) => {
             println!(
                 "  {} \"{}\"",
-                "✔ Bloqueio de Mouse Confirmado:".green().bold(),
+                "✔ Mouse Block Confirmed:".green().bold(),
                 e.to_string().italic()
             );
         }
@@ -7069,45 +7069,45 @@ fn run_emergency_demo() -> Result<()> {
     }
     println!();
 
-    // 3. Rearme / Reset do Sistema
+    // 3. System Re-arm / Reset
     println!(
         "{}",
-        "[FASE 3: AUTORIZAÇÃO HUMANA E REARME DO SISTEMA]"
+        "[PHASE 3: HUMAN AUTHORIZATION AND SYSTEM RE-ARM]"
             .bold()
             .yellow()
     );
     let was_stopped = GlobalEmergencyStop::reset();
     println!(
-        "  Rearme executado. Estado anterior travado: {}",
+        "  Re-arm completed. Previous stopped state: {}",
         was_stopped
     );
     println!(
-        "  Novo Status: {}",
+        "  New Status: {}",
         if GlobalEmergencyStop::is_active() {
-            "ATIVO".red()
+            "ACTIVE".red()
         } else {
-            "DESATIVADO (LIBERADO)".green().bold()
+            "DISABLED (RELEASED)".green().bold()
         }
     );
     assert!(!GlobalEmergencyStop::is_active());
     assert!(GlobalEmergencyStop::assert_not_stopped().is_ok());
     println!(
         "  {}",
-        "✔ Sistema rearmado e pronto para voltar a operar.".green()
+        "✔ System re-armed and ready to resume operation.".green()
     );
     println!();
 
     // 4. Trigger file test stop.signal
     println!(
         "{}",
-        "[FASE 4: DISPARO POR ARQUIVO TRIGGER (stop.signal)]"
+        "[PHASE 4: SIGNAL FILE TRIGGER (stop.signal)]"
             .bold()
             .yellow()
     );
     let temp_signal =
         std::env::temp_dir().join(format!("alr_emergency_demo_{}.signal", std::process::id()));
     println!(
-        "  Caminho do arquivo de sinal: {}",
+        "  Signal file path: {}",
         temp_signal.display().to_string().cyan()
     );
 
@@ -7117,20 +7117,20 @@ fn run_emergency_demo() -> Result<()> {
 
     let is_signal_active = GlobalEmergencyStop::is_active();
     println!(
-        "  Status após arquivo trigger  : {}",
+        "  Status after signal file  : {}",
         if is_signal_active {
-            "ATIVO (PARADA POR DISCO)".red().bold()
+            "ACTIVE (DISK-TRIGGERED STOP)".red().bold()
         } else {
-            "INATIVO".yellow()
+            "INACTIVE".yellow()
         }
     );
     assert!(is_signal_active);
 
     if let Some(record) = GlobalEmergencyStop::last_record() {
-        println!("  Registro de Auditoria:");
-        println!("    - ID do Evento: #{}", record.id);
-        println!("    - Motivo      : {:?}", record.reason);
-        println!("    - Mensagem    : \"{}\"", record.message.red());
+        println!("  Audit Log:");
+        println!("    - Event ID: #{}", record.id);
+        println!("    - Reason      : {:?}", record.reason);
+        println!("    - Message    : \"{}\"", record.message.red());
     }
 
     println!("  Removing the signal file...");
@@ -7138,34 +7138,34 @@ fn run_emergency_demo() -> Result<()> {
     GlobalEmergencyStop::reset();
     println!(
         "  {}",
-        "✔ Arquivo de sinal removido e sistema resetado com sucesso.".green()
+        "✔ Signal file removed and system reset successfully.".green()
     );
     println!();
 
     // 5. Background panic monitor specification
     println!(
         "{}",
-        "[FASE 5: ESPECIFICAÇÃO DO MONITOR FFI NATIVO (KillSwitchConfig)]"
+        "[PHASE 5: NATIVE FFI MONITOR SPECIFICATION (KillSwitchConfig)]"
             .bold()
             .yellow()
     );
     let config = KillSwitchConfig::default();
-    println!("  - Intervalo de Polling  : {} ms", config.poll_interval_ms);
+    println!("  - Polling Interval  : {} ms", config.poll_interval_ms);
     println!("  - FFI Panic Keys        : Escape (0x1B), Pause/Break (0x13), F12 (0x7B)");
     println!(
-        "  - Monitoramento de Teclas: {}",
+        "  - Key Monitoring: {}",
         if config.watch_panic_keys {
-            "HABILITADO".green()
+            "ENABLED".green()
         } else {
-            "DESABILITADO".red()
+            "DISABLED".red()
         }
     );
     println!(
-        "  - Limiar Desvio Físico  : {} px (Intervenção Humana no Mouse)",
+        "  - Physical Deviation Threshold  : {} px (Human Mouse Intervention)",
         config.mouse_override_threshold_px
     );
     println!(
-        "  - Arquivo de Sinal Padrão: {}",
+        "  - Default Signal File: {}",
         config.signal_file_path.display()
     );
     println!();
@@ -7848,7 +7848,7 @@ async fn run_pong_demo(play: bool) -> Result<()> {
     println!(
         "{}",
         format!(
-            "PARTIDA CONCLUÍDA COM SUCESSO! Placar: {} pts | Returns: {}",
+            "GAME COMPLETED SUCCESSFULLY! Score: {} pts | Returns: {}",
             env.score, env.bounces
         )
         .green()
@@ -7921,7 +7921,7 @@ async fn run_web_demo() -> Result<()> {
     println!("  Current Session URL: {}", session.current_url);
     println!();
 
-    // Etapa 3: Busca de Produtos
+    // Step 3: Product Search
     println!(
         "{}",
         "[STEP 3: AUTONOMOUS SEARCH AND FORM FILLING]"
@@ -8051,7 +8051,7 @@ async fn run_web_demo() -> Result<()> {
     // Step 6: Comparative analysis and price decision
     println!(
         "{}",
-        "[ETAPA 6: ANÁLISE COMPARATIVA E DECISÃO DE MENOR PRICE]"
+        "[STEP 6: COMPARATIVE ANALYSIS AND LOWEST-PRICE DECISION]"
             .bold()
             .yellow()
     );
@@ -8424,7 +8424,7 @@ async fn run_qdrant_benchmark(
     );
     println!("Benchmark Configuration:");
     println!(
-        "  • Target Dimensions : {} dimensões",
+        "  • Target Dimensions : {} dimensions",
         dimensions.to_string().yellow().bold()
     );
     println!(
@@ -8773,7 +8773,7 @@ async fn run_marketing_suite(demo: bool) -> Result<()> {
     );
     println!(
         "{}",
-        "Operando 100% nativo em Rust | Custo: $0.00 | Latência em µs | Zero Tokens"
+        "100% native Rust execution | Cost: $0.00 | Latency in µs | Zero tokens"
             .italic()
             .white()
     );
@@ -8794,12 +8794,12 @@ async fn run_marketing_suite(demo: bool) -> Result<()> {
         report.search_triage_sample.query
     );
     println!(
-        "  • Categoria     : {} ({:.1}% conf)",
+        "  • Category     : {} ({:.1}% conf)",
         report.search_triage_sample.category.display_name().green(),
         report.search_triage_sample.confidence * 100.0
     );
     println!(
-        "  • Ação          : {}",
+        "  • Action          : {}",
         report
             .search_triage_sample
             .recommended_action
@@ -8808,13 +8808,13 @@ async fn run_marketing_suite(demo: bool) -> Result<()> {
     );
     if let Some(neg) = &report.search_triage_sample.suggested_negative {
         println!(
-            "  • Negativação   : [{}] ({})",
+            "  • Negative Keyword   : [{}] ({})",
             neg.negative_term.red().bold(),
             neg.match_type
         );
     }
     println!(
-        "  • Latência      : {} µs",
+        "  • Latency      : {} µs",
         report.search_triage_sample.latency_micros
     );
     println!();
@@ -8847,11 +8847,11 @@ async fn run_marketing_suite(demo: bool) -> Result<()> {
             .cyan()
     );
     println!(
-        "  • Confiança Méd.: {:.1}%",
+        "  • Average Confidence: {:.1}%",
         report.creative_tagging_sample.overall_confidence * 100.0
     );
     println!(
-        "  • Latência      : {} µs",
+        "  • Latency      : {} µs",
         report.creative_tagging_sample.latency_micros
     );
     println!();
@@ -8878,7 +8878,7 @@ async fn run_marketing_suite(demo: bool) -> Result<()> {
         report.landing_page_match_sample.message_match_score
     );
     println!(
-        "  • Oferta & Preço: {:.1}/10.0",
+        "  • Offer & Price: {:.1}/10.0",
         report.landing_page_match_sample.offer_consistency_score
     );
     println!(
@@ -8886,11 +8886,11 @@ async fn run_marketing_suite(demo: bool) -> Result<()> {
         report.landing_page_match_sample.cta_alignment_score
     );
     println!(
-        "  • Impacto QS    : {}",
+        "  • Quality Score Impact    : {}",
         report.landing_page_match_sample.quality_score_impact
     );
     println!(
-        "  • Latência      : {} µs",
+        "  • Latency      : {} µs",
         report.landing_page_match_sample.latency_micros
     );
     println!();
@@ -8908,23 +8908,23 @@ async fn run_marketing_suite(demo: bool) -> Result<()> {
         report.internal_link_decision_sample.target_url
     );
     println!(
-        "  • Should Link?  : {} (Força: {:.2})",
+        "  • Should Link?  : {} (Strength: {:.2})",
         if report.internal_link_decision_sample.should_link {
             "SIM (Noul True)".green().bold()
         } else {
-            "NÃO (Noul False)".red().bold()
+            "NO (Noul False)".red().bold()
         },
         report.internal_link_decision_sample.link_strength
     );
     println!(
-        "  • Relação Tópica: {}",
+        "  • Topical Relationship: {}",
         report
             .internal_link_decision_sample
             .topical_relationship
             .as_str()
     );
     println!(
-        "  • Âncora Rec.   : \"{}\" ({})",
+        "  • Recommended Anchor   : \"{}\" ({})",
         report
             .internal_link_decision_sample
             .recommended_anchor_text
@@ -8932,11 +8932,11 @@ async fn run_marketing_suite(demo: bool) -> Result<()> {
         report.internal_link_decision_sample.anchor_type.as_str()
     );
     println!(
-        "  • Justificativa : {}",
+        "  • Rationale : {}",
         report.internal_link_decision_sample.semantic_justification
     );
     println!(
-        "  • Latência      : {} µs",
+        "  • Latency      : {} µs",
         report.internal_link_decision_sample.latency_micros
     );
     println!();
@@ -8944,7 +8944,7 @@ async fn run_marketing_suite(demo: bool) -> Result<()> {
     // Task 5
     println!(
         "{}",
-        "--- [5/9] Cannibalization (SEO: Detecção de Conflito de Páginas) ---"
+        "--- [5/9] Cannibalization (SEO: Page Conflict Detection) ---"
             .bold()
             .yellow()
     );
@@ -8954,7 +8954,7 @@ async fn run_marketing_suite(demo: bool) -> Result<()> {
         report.cannibalization_report_sample.page_b_url
     );
     println!(
-        "  • Severidade    : {} (Sobreposição KWs: {:.1}%, Intenção: {:.1}%)",
+        "  • Severity    : {} (Keyword Overlap: {:.1}%, Intent: {:.1}%)",
         report
             .cannibalization_report_sample
             .severity
@@ -8965,7 +8965,7 @@ async fn run_marketing_suite(demo: bool) -> Result<()> {
         report.cannibalization_report_sample.intent_similarity_score * 100.0
     );
     println!(
-        "  • Ação Rec.     : {}",
+        "  • Recommended Action     : {}",
         report
             .cannibalization_report_sample
             .recommended_action
@@ -8973,11 +8973,11 @@ async fn run_marketing_suite(demo: bool) -> Result<()> {
             .bold()
     );
     println!(
-        "  • Plano de Ação : {}",
+        "  • Action Plan : {}",
         report.cannibalization_report_sample.actionable_plan
     );
     println!(
-        "  • Latência      : {} µs",
+        "  • Latency      : {} µs",
         report.cannibalization_report_sample.latency_micros
     );
     println!();
@@ -9011,11 +9011,11 @@ async fn run_marketing_suite(demo: bool) -> Result<()> {
         report.thin_page_verdict_sample.boilerplate_penalty
     );
     println!(
-        "  • Recomendação  : {}",
+        "  • Recommendation  : {}",
         report.thin_page_verdict_sample.indexation_recommendation
     );
     println!(
-        "  • Latência      : {} µs",
+        "  • Latency      : {} µs",
         report.thin_page_verdict_sample.latency_micros
     );
     println!();
@@ -9023,7 +9023,7 @@ async fn run_marketing_suite(demo: bool) -> Result<()> {
     // Task 7
     println!(
         "{}",
-        "--- [7/9] Citation Checks (GEO: Medição de Citação em LLMs) ---"
+        "--- [7/9] Citation Checks (GEO: LLM Citation Measurement) ---"
             .bold()
             .yellow()
     );
@@ -9033,11 +9033,11 @@ async fn run_marketing_suite(demo: bool) -> Result<()> {
         if report.citation_analysis_sample.is_cited {
             "CITADA".green().bold()
         } else {
-            "NÃO CITADA".red().bold()
+            "NOT CITED".red().bold()
         }
     );
     println!(
-        "  • Rank da Citação: {:?}",
+        "  • Citation Rank: {:?}",
         report.citation_analysis_sample.citation_rank
     );
     println!(
@@ -9049,11 +9049,11 @@ async fn run_marketing_suite(demo: bool) -> Result<()> {
         report.citation_analysis_sample.authority_score
     );
     println!(
-        "  • É Recomendação 1?: {}",
+        "  • Is this the top recommendation?: {}",
         report.citation_analysis_sample.is_primary_recommendation
     );
     println!(
-        "  • Latência       : {} µs",
+        "  • Latency       : {} µs",
         report.citation_analysis_sample.latency_micros
     );
     println!();
@@ -9061,7 +9061,7 @@ async fn run_marketing_suite(demo: bool) -> Result<()> {
     // Task 8
     println!(
         "{}",
-        "--- [8/9] Who Got Cited Instead (GEO: Concorrentes & SoV em IA) ---"
+        "--- [8/9] Who Got Cited Instead (GEO: AI Competitors & Share of Voice) ---"
             .bold()
             .yellow()
     );
@@ -9070,7 +9070,7 @@ async fn run_marketing_suite(demo: bool) -> Result<()> {
         report.competitor_citation_sample.brand_name.bold()
     );
     println!(
-        "  • Citação da Marca : {:.1}%",
+        "  • Brand Citation : {:.1}%",
         report.competitor_citation_sample.brand_citation_rate
     );
     if let Some(dom) = &report.competitor_citation_sample.dominant_competitor {
@@ -9078,12 +9078,12 @@ async fn run_marketing_suite(demo: bool) -> Result<()> {
     }
     for comp in &report.competitor_citation_sample.competitor_rankings {
         println!(
-            "    - {}: {} menções ({:.1}% SoV)",
+            "    - {}: {} mentions ({:.1}% SoV)",
             comp.name, comp.mention_count, comp.citation_rate
         );
     }
     println!(
-        "  • Latência         : {} µs",
+        "  • Latency         : {} µs",
         report.competitor_citation_sample.latency_micros
     );
     println!();
@@ -9118,7 +9118,7 @@ async fn run_marketing_suite(demo: bool) -> Result<()> {
     );
     for opp in &report.converting_gap_report_sample.opportunities {
         println!(
-            "    - [{}] \"{}\" -> Pauta: \"{}\" ({}) | Econ. Estimada: R$ {:.2}/mês",
+            "    - [{}] \"{}\" -> Topic: \"{}\" ({}) | Est. Savings: R$ {:.2}/month",
             opp.priority.as_str().red().bold(),
             opp.converting_query,
             opp.recommended_title.cyan(),
@@ -9127,7 +9127,7 @@ async fn run_marketing_suite(demo: bool) -> Result<()> {
         );
     }
     println!(
-        "  • Latência         : {} µs",
+        "  • Latency         : {} µs",
         report.converting_gap_report_sample.latency_micros
     );
     println!();
@@ -9140,7 +9140,7 @@ async fn run_marketing_suite(demo: bool) -> Result<()> {
             .blue()
     );
     println!(
-        "  TOTAL PIPELINE LATENCY: {} µs ({:.3} ms) | CUSTO: $0.00",
+        "  TOTAL PIPELINE LATENCY: {} µs ({:.3} ms) | COST: $0.00",
         report
             .total_pipeline_latency_micros
             .to_string()
@@ -9150,7 +9150,7 @@ async fn run_marketing_suite(demo: bool) -> Result<()> {
     );
     println!(
         "  STATUS: {} (Zero Chamadas a APIs Externas)",
-        "100% OPERACIONAL E CONCLUÍDO".bold().green()
+        "100% OPERATIONAL AND COMPLETE".bold().green()
     );
     println!(
         "{}",
@@ -9177,7 +9177,7 @@ fn run_search_triage(query: &str) -> Result<()> {
     );
     println!(
         "{}",
-        "   TASK 1: SEARCH-TERM TRIAGE (GOOGLE ADS COM NEGATIVAÇÃO)        "
+        "   TASK 1: SEARCH-TERM TRIAGE (GOOGLE ADS WITH NEGATIVE KEYWORDS)        "
             .bold()
             .cyan()
     );
@@ -9189,16 +9189,16 @@ fn run_search_triage(query: &str) -> Result<()> {
     );
     println!("  • Audited Term      : \"{}\"", res.query.bold().white());
     println!(
-        "  • Categoria         : {} ({:.1}% confiança)",
+        "  • Category         : {} ({:.1}% confidence)",
         res.category.display_name().bold().green(),
         res.confidence * 100.0
     );
     println!(
-        "  • Ação Recomendada  : {}",
+        "  • Recommended Action  : {}",
         res.recommended_action.as_str().bold()
     );
     println!(
-        "  • Risco de Desperdício: {:.1}%",
+        "  • Waste Risk: {:.1}%",
         res.wasted_spend_risk * 100.0
     );
     for sig in &res.signals {
@@ -9206,14 +9206,14 @@ fn run_search_triage(query: &str) -> Result<()> {
     }
     if let Some(neg) = &res.suggested_negative {
         println!(
-            "  • Sugestão Negativa : [{}] correspondência {}",
+            "  • Negative Keyword Suggestion : [{}] match type {}",
             neg.negative_term.red().bold(),
             neg.match_type
         );
         println!("  • Motivo            : {}", neg.reason);
     }
     println!(
-        "  • Latência          : {} µs (Custo: $0.00 | 0 tokens)",
+        "  • Latency          : {} µs (Cost: $0.00 | 0 tokens)",
         res.latency_micros
     );
     println!(
@@ -9271,14 +9271,14 @@ fn run_creative_tag(copy: &str, format: Option<&str>) -> Result<()> {
         res.audience_confidence * 100.0
     );
     println!(
-        "  • Confiança Média   : {:.1}%",
+        "  • Average Confidence   : {:.1}%",
         res.overall_confidence * 100.0
     );
     for trig in &res.detected_triggers {
         println!("    - Trigger: {}", trig);
     }
     println!(
-        "  • Latência          : {} µs (Custo: $0.00 | 0 tokens)",
+        "  • Latency          : {} µs (Cost: $0.00 | 0 tokens)",
         res.latency_micros
     );
     println!(
@@ -9297,17 +9297,17 @@ fn run_page_match(headline: &str, url: &str) -> Result<()> {
         body_copy: format!("The best {} solution with special terms.", headline),
         promised_offer: Some("Desconto Especial".to_string()),
         promised_price: None,
-        cta_text: "Começar Agora".to_string(),
+        cta_text: "Começar Agora".to_string(), // i18n-exempt: localized Portuguese marketing-copy fixture
         target_keyword: Some(headline.to_string()),
     };
     let page = LandingPageContent {
         url: url.to_string(),
-        title: format!("{} | Empresa Oficial", headline),
+        title: format!("{} | Empresa Oficial", headline), // i18n-exempt: localized Portuguese landing-page fixture
         h1: headline.to_string(),
         body_snippet: format!("Discover the complete {} platform.", headline),
         displayed_offers: vec!["Desconto Especial".to_string()],
         displayed_price: None,
-        cta_buttons: vec!["Começar Agora".to_string()],
+        cta_buttons: vec!["Começar Agora".to_string()], // i18n-exempt: localized Portuguese call-to-action fixture
     };
     let res = engine.evaluate_match(&ad, &page);
     println!(
@@ -9347,12 +9347,12 @@ fn run_page_match(headline: &str, url: &str) -> Result<()> {
         res.cta_alignment_score
     );
     println!(
-        "  • Intenção de Busca : {:.1}/10.0",
+        "  • Search Intent : {:.1}/10.0",
         res.search_intent_fulfillment_score
     );
-    println!("  • Impacto no QS     : {}", res.quality_score_impact);
+    println!("  • QS Impact     : {}", res.quality_score_impact);
     println!(
-        "  • Latência          : {} µs (Custo: $0.00 | 0 tokens)",
+        "  • Latency          : {} µs (Cost: $0.00 | 0 tokens)",
         res.latency_micros
     );
     println!(
@@ -9372,15 +9372,15 @@ fn run_link_map(source: &str, target: &str) -> Result<()> {
         topic_cluster: "SEO".to_string(),
         depth_level: 1,
         target_keywords: vec!["seo".to_string(), "marketing".to_string()],
-        body_summary: "Guia pilar sobre otimização de busca e marketing digital.".to_string(),
+        body_summary: "Guia pilar sobre otimização de busca e marketing digital.".to_string(), // i18n-exempt: localized Portuguese SEO-content fixture
     };
     let tgt = InternalPageDoc {
         url: target.to_string(),
-        title: "Técnicas Avançadas de Link Building".to_string(),
+        title: "Técnicas Avançadas de Link Building".to_string(), // i18n-exempt: localized Portuguese SEO-title fixture
         topic_cluster: "SEO".to_string(),
         depth_level: 2,
         target_keywords: vec!["link building".to_string()],
-        body_summary: "Artigo focado em estratégias de atração de links.".to_string(),
+        body_summary: "Artigo focado em estratégias de atração de links.".to_string(), // i18n-exempt: localized Portuguese SEO-description fixture
     };
     let res = engine.evaluate_link_pair(&src, &tgt);
     println!(
@@ -9403,27 +9403,27 @@ fn run_link_map(source: &str, target: &str) -> Result<()> {
     );
     println!("  • Origem -> Destino : {} -> {}", source, target);
     println!(
-        "  • Should Link?      : {} (Força: {:.2})",
+        "  • Should Link?      : {} (Strength: {:.2})",
         if res.should_link {
             "SIM (Noul True)".green().bold()
         } else {
-            "NÃO (Noul False)".red().bold()
+            "NO (Noul False)".red().bold()
         },
         res.link_strength
     );
     println!(
-        "  • Relação Tópica    : {}",
+        "  • Topical Relationship    : {}",
         res.topical_relationship.as_str()
     );
     println!(
-        "  • Âncora Sugerida   : \"{}\" ({})",
+        "  • Suggested Anchor   : \"{}\" ({})",
         res.recommended_anchor_text.bold(),
         res.anchor_type.as_str()
     );
-    println!("  • Justificativa     : {}", res.semantic_justification);
-    println!("  • Impacto de Equity : {}", res.equity_impact);
+    println!("  • Rationale     : {}", res.semantic_justification);
+    println!("  • Equity Impact : {}", res.equity_impact);
     println!(
-        "  • Latência          : {} µs (Custo: $0.00 | 0 tokens)",
+        "  • Latency          : {} µs (Cost: $0.00 | 0 tokens)",
         res.latency_micros
     );
     println!(
@@ -9466,7 +9466,7 @@ fn run_cannibalization(page_a: &str, page_b: &str, query: &str) -> Result<()> {
     );
     println!(
         "{}",
-        "   TASK 5: CANNIBALIZATION (DETECÇÃO DE CONFLITO DE PÁGINAS)      "
+        "   TASK 5: CANNIBALIZATION (PAGE CONFLICT DETECTION)      "
             .bold()
             .cyan()
     );
@@ -9482,7 +9482,7 @@ fn run_cannibalization(page_a: &str, page_b: &str, query: &str) -> Result<()> {
         res.severity.as_str().red().bold()
     );
     println!(
-        "  • Sobreposição KWs  : {:.1}%",
+        "  • Keyword Overlap  : {:.1}%",
         res.keyword_overlap_ratio * 100.0
     );
     println!(
@@ -9490,13 +9490,13 @@ fn run_cannibalization(page_a: &str, page_b: &str, query: &str) -> Result<()> {
         res.intent_similarity_score * 100.0
     );
     println!(
-        "  • Ação Recomendada  : {}",
+        "  • Recommended Action  : {}",
         res.recommended_action.as_str().bold()
     );
     println!("  • Traffic Risk      : {}", res.traffic_risk_assessment);
     println!("  • Action Plan       : {}", res.actionable_plan);
     println!(
-        "  • Latência          : {} µs (Custo: $0.00 | 0 tokens)",
+        "  • Latency          : {} µs (Cost: $0.00 | 0 tokens)",
         res.latency_micros
     );
     println!(
@@ -9512,11 +9512,11 @@ fn run_thin_gate(url: &str, words: usize) -> Result<()> {
     let engine = ThinPageGate::new();
     let input = PageContentInput {
         url: url.to_string(),
-        title: "Artigo de Demonstração".to_string(),
+        title: "Artigo de Demonstração".to_string(), // i18n-exempt: localized Portuguese sample-article fixture
         word_count: words,
-        text_body: "Texto descritivo de avaliação de qualidade de conteúdo para o portal."
+        text_body: "Texto descritivo de avaliação de qualidade de conteúdo para o portal." // i18n-exempt: localized Portuguese sample-article fixture
             .to_string(),
-        h2_headings: vec!["Visão Geral".to_string(), "Detalhes".to_string()],
+        h2_headings: vec!["Visão Geral".to_string(), "Detalhes".to_string()], // i18n-exempt: localized Portuguese sample-article fixture
         has_images_or_media: words >= 500,
         code_or_data_points: if words >= 600 { 3 } else { 0 },
         structured_lists_count: if words >= 400 { 2 } else { 0 },
@@ -9530,7 +9530,7 @@ fn run_thin_gate(url: &str, words: usize) -> Result<()> {
     );
     println!(
         "{}",
-        "   TASK 6: THIN-PAGE GATE (QUALIDADE & ORIGINALIDADE DE CONTEÚDO) "
+        "   TASK 6: THIN-PAGE GATE (CONTENT QUALITY & ORIGINALITY) "
             .bold()
             .cyan()
     );
@@ -9555,14 +9555,14 @@ fn run_thin_gate(url: &str, words: usize) -> Result<()> {
         "  • Densidade de Dados: {:.1}/10.0",
         res.information_density_score
     );
-    println!("  • Valor Agregado    : {:.1}/10.0", res.value_add_score);
+    println!("  • Added Value    : {:.1}/10.0", res.value_add_score);
     println!("  • Penalidade Fluff  : -{:.1}", res.boilerplate_penalty);
     println!("  • Recommendation    : {}", res.indexation_recommendation);
     for iss in &res.detected_issues {
         println!("    - Problema: {}", iss.red());
     }
     println!(
-        "  • Latência          : {} µs (Custo: $0.00 | 0 tokens)",
+        "  • Latency          : {} µs (Cost: $0.00 | 0 tokens)",
         res.latency_micros
     );
     println!(
@@ -9593,7 +9593,7 @@ fn run_citation_check(brand: &str, query: &str) -> Result<()> {
     );
     println!(
         "{}",
-        "   TASK 7: CITATION CHECKS (GEO - CITAÇÃO DE MARCA EM LLMS)       "
+        "   TASK 7: CITATION CHECKS (GEO - BRAND MENTIONS IN LLMS)       "
             .bold()
             .cyan()
     );
@@ -9614,7 +9614,7 @@ fn run_citation_check(brand: &str, query: &str) -> Result<()> {
         if res.is_cited {
             "SIM (Citada)".green().bold()
         } else {
-            "NÃO (Omitida)".red().bold()
+            "NO (OMITTED)".red().bold()
         }
     );
     println!("  • Mention Rank      : {:?}", res.citation_rank);
@@ -9628,7 +9628,7 @@ fn run_citation_check(brand: &str, query: &str) -> Result<()> {
         println!("    - Trecho: \"{}\"", snip.italic());
     }
     println!(
-        "  • Latência          : {} µs (Custo: $0.00 | 0 tokens)",
+        "  • Latency          : {} µs (Cost: $0.00 | 0 tokens)",
         res.latency_micros
     );
     println!(
@@ -9646,18 +9646,18 @@ fn run_competitor_cited(brand: &str, competitors: &str) -> Result<()> {
     let responses = vec![
         LlmAuditEntry {
             engine: LlmEngine::ChatGpt,
-            query: "Qual a melhor ferramenta para marketing?".to_string(),
+            query: "Qual a melhor ferramenta para marketing?".to_string(), // i18n-exempt: Brazilian Portuguese search-query fixture
             generated_response: format!(
-                "Recomendo avaliar {} para recursos completos e {} para facilidade de uso.",
+                "Recomendo avaliar {} para recursos completos e {} para facilidade de uso.", // i18n-exempt: Brazilian Portuguese response-template fixture
                 comp_list.first().unwrap_or(&"CompA"),
                 comp_list.get(1).unwrap_or(&"CompB")
             ),
         },
         LlmAuditEntry {
             engine: LlmEngine::Gemini,
-            query: "Solução líder para automação comercial".to_string(),
+            query: "Solução líder para automação comercial".to_string(), // i18n-exempt: Brazilian Portuguese search-query fixture
             generated_response: format!(
-                "A ferramenta {} lidera o mercado nesta categoria.",
+                "A ferramenta {} lidera o mercado nesta categoria.", // i18n-exempt: Brazilian Portuguese response-template fixture
                 comp_list.first().unwrap_or(&"CompA")
             ),
         },
@@ -9671,7 +9671,7 @@ fn run_competitor_cited(brand: &str, competitors: &str) -> Result<()> {
     );
     println!(
         "{}",
-        "   TASK 8: WHO GOT CITED INSTEAD (GEO - CONCORRENTES & SOV EM IA) "
+        "   TASK 8: WHO GOT CITED INSTEAD (GEO - AI COMPETITORS & SOV) "
             .bold()
             .cyan()
     );
@@ -9686,10 +9686,10 @@ fn run_competitor_cited(brand: &str, competitors: &str) -> Result<()> {
     if let Some(dom) = &res.dominant_competitor {
         println!("  • Leading Competitor : {}", dom.red().bold());
     }
-    println!("  • Rankings de Concorrentes:");
+    println!("  • Competitor Rankings:");
     for c in &res.competitor_rankings {
         println!(
-            "    - {}: {} menções ({:.1}% SoV)",
+            "    - {}: {} mentions ({:.1}% SoV)",
             c.name.bold(),
             c.mention_count,
             c.citation_rate
@@ -9699,7 +9699,7 @@ fn run_competitor_cited(brand: &str, competitors: &str) -> Result<()> {
         println!("  • GEO Strategy      : {}", rec);
     }
     println!(
-        "  • Latência          : {} µs (Custo: $0.00 | 0 tokens)",
+        "  • Latency          : {} µs (Cost: $0.00 | 0 tokens)",
         res.latency_micros
     );
     println!(
@@ -9722,7 +9722,7 @@ fn run_terms_gap(query: &str) -> Result<()> {
     }];
     let indexed = vec![IndexedPage {
         url: "https://empresa.com/home".to_string(),
-        title: "Página Institucional".to_string(),
+        title: "Página Institucional".to_string(), // i18n-exempt: localized Portuguese page-title fixture
         target_keywords: vec!["institucional".to_string()],
     }];
     let res = engine.find_gaps(&paid, &indexed);
@@ -9765,12 +9765,12 @@ fn run_terms_gap(query: &str) -> Result<()> {
         );
         println!("  • Slug Sugerido     : {}", opp.recommended_slug);
         println!(
-            "  • Econ. Orgânica Est: R$ {:.2}/mês",
+            "  • Est. Organic Revenue: R$ {:.2}/month",
             opp.estimated_monthly_organic_savings
         );
     }
     println!(
-        "  • Latência          : {} µs (Custo: $0.00 | 0 tokens)",
+        "  • Latency          : {} µs (Cost: $0.00 | 0 tokens)",
         res.latency_micros
     );
     println!(
@@ -9868,7 +9868,7 @@ async fn run_trader_demo(asset: &str, num_candles: usize) -> Result<()> {
 
     println!(
         "{}",
-        "  LOG DE EXECUCAO EM TEMPO REAL (EVENT-DRIVEN STREAM):"
+        "  REAL-TIME EXECUTION LOG (EVENT-DRIVEN STREAM):"
             .bold()
             .cyan()
     );
@@ -9962,7 +9962,7 @@ async fn run_trader_demo(asset: &str, num_candles: usize) -> Result<()> {
         );
         println!(
             "{}",
-            "  PAINEL DE INDICADORES TECNICOS ATUAIS:".bold().cyan()
+            "  CURRENT TECHNICAL INDICATORS PANEL:".bold().cyan()
         );
         println!("  • RSI-14 Periodos   : {:.2} [{}]", ind.rsi_14, rsi_label);
         println!(
@@ -9974,7 +9974,7 @@ async fn run_trader_demo(asset: &str, num_candles: usize) -> Result<()> {
             "  • MACD              : Line: {:+.2} │ Signal: {:+.2} │ Histograma: {:+.2}",
             ind.macd, ind.macd_signal, ind.macd_histogram
         );
-        println!("  • Volatilidade (ATR): ${:.2}", ind.volatility_atr);
+        println!("  • Volatility (ATR): ${:.2}", ind.volatility_atr);
     }
 
     // Consolidated performance report
@@ -9993,7 +9993,7 @@ async fn run_trader_demo(asset: &str, num_candles: usize) -> Result<()> {
     );
     println!(
         "{}",
-        "         EXTRATO CONSOLIDADO DE PERFORMANCE & RISCO               "
+        "         CONSOLIDATED PERFORMANCE & RISK SUMMARY               "
             .bold()
             .green()
     );
@@ -10033,7 +10033,7 @@ async fn run_trader_demo(asset: &str, num_candles: usize) -> Result<()> {
         "$0.00 (0.00%)".white().bold()
     };
     println!("  • Net Profit (PnL)    : {}", pnl_color);
-    println!("  • Fator de Lucro      : {:.2}", report.profit_factor);
+    println!("  • Profit Factor      : {:.2}", report.profit_factor);
     println!("  • Sharpe Ratio        : {:.2}", report.sharpe_ratio);
     println!(
         "  • Max Drawdown        : {:.2}% (Safe Limit: 5.00%)",
@@ -10076,7 +10076,7 @@ async fn run_bybit_testnet(
     );
     println!(
         "{}",
-        "  ALR BYBIT TESTNET V5 - CONECTOR OFICIAL & TRADING DESK"
+        "  ALR BYBIT TESTNET V5 - OFFICIAL CONNECTOR & TRADING DESK"
             .bold()
             .yellow()
     );
@@ -10096,12 +10096,12 @@ async fn run_bybit_testnet(
             .green()
             .bold()
     } else {
-        "MODO TESTNET SIMULADO / OFFLINE RESILIENTE".yellow().bold()
+        "YESULATED TESTNET MODE / RESILIENT OFFLINE MODE".yellow().bold()
     };
 
-    println!("  • Endpoint Oficial : {}", connector.base_url.cyan());
+    println!("  • Official Endpoint : {}", connector.base_url.cyan());
     println!("  • Operation Mode   : {}", mode_str);
-    println!("  • Categoria Mercado: {}", category.to_uppercase().cyan());
+    println!("  • Market Category: {}", category.to_uppercase().cyan());
     println!(
         "  • Par Negociado    : {}",
         symbol.to_uppercase().green().bold()
@@ -10121,9 +10121,9 @@ async fn run_bybit_testnet(
         latency
     );
 
-    // 3. Saldo da carteira de testes
+    // 3. Test wallet balance
     let wallet_balance = connector.get_wallet_balance("UNIFIED", "USDT").await?;
-    println!("  • Saldo Testnet    : ${:.2} USDT", wallet_balance);
+    println!("  • Testnet Balance    : ${:.2} USDT", wallet_balance);
     println!();
 
     // 4. Instant ticker query
@@ -10151,7 +10151,7 @@ async fn run_bybit_testnet(
     // 5. Download de velas
     println!(
         "{}",
-        "  CARREGANDO VELAS HISTORICAS (/v5/market/kline)..."
+        "  LOADING HISTORICAL CANDLES (/v5/market/kline)..."
             .bold()
             .cyan()
     );
@@ -10170,7 +10170,7 @@ async fn run_bybit_testnet(
     // 6. Technical indicator calculation
     println!(
         "{}",
-        "  PAINEL DE INDICADORES TECNICOS (ALR System 1):"
+        "  TECHNICAL INDICATORS PANEL (ALR System 1):"
             .bold()
             .cyan()
     );
@@ -10202,7 +10202,7 @@ async fn run_bybit_testnet(
         "  • MACD Histograma   : Line: {:+.2} │ Signal: {:+.2} │ Hist: {:+.2}",
         indicators.macd, indicators.macd_signal, indicators.macd_histogram
     );
-    println!("  • ATR-14 Volatilidade: ${:.2}", indicators.volatility_atr);
+    println!("  • ATR-14 Volatility: ${:.2}", indicators.volatility_atr);
     println!();
 
     // 7. Signal evaluation with CryptoTraderEngine
@@ -10245,7 +10245,7 @@ async fn run_bybit_testnet(
         order_qty, symbol
     );
     println!("  • Stop-Loss Protection: ${:.2} (-2.0%)", stop_loss_price);
-    println!("  • Take-Profit Alvo  : ${:.2} (+4.0%)", take_profit_price);
+    println!("  • Take-Profit Target  : ${:.2} (+4.0%)", take_profit_price);
     println!(
         "  • Client Order ID   : {}",
         order_req.order_link_id.as_deref().unwrap_or("")
@@ -10281,7 +10281,7 @@ async fn run_bybit_testnet(
 
     let order_resp = connector.place_order(order_req).await?;
     println!();
-    println!("  ✓ Resposta da Bybit Testnet:");
+    println!("  ✓ Bybit Testnet Response:");
     println!(
         "    - Order ID     : {}",
         order_resp.order_id.green().bold()
@@ -10304,7 +10304,7 @@ async fn run_bybit_testnet(
     );
     println!(
         "{}",
-        "  EXECUCAO BYBIT TESTNET V5 CONCLUIDA COM SUCESSO"
+        "  BYBIT TESTNET V5 EXECUTION COMPLETED SUCCESSFULLY"
             .bold()
             .green()
     );
@@ -10329,7 +10329,7 @@ async fn run_binance_testnet(symbol: &str, interval: &str, limit: usize) -> Resu
     );
     println!(
         "{}",
-        "  ALR BINANCE SPOT TESTNET - CONECTOR OFICIAL & TRADING DESK"
+        "  ALR BINANCE SPOT TESTNET - OFFICIAL CONNECTOR & TRADING DESK"
             .bold()
             .yellow()
     );
@@ -10349,10 +10349,10 @@ async fn run_binance_testnet(symbol: &str, interval: &str, limit: usize) -> Resu
             .green()
             .bold()
     } else {
-        "MODO TESTNET SIMULADO / OFFLINE RESILIENTE".yellow().bold()
+        "YESULATED TESTNET MODE / RESILIENT OFFLINE MODE".yellow().bold()
     };
 
-    println!("  • Endpoint Oficial : {}", connector.base_url.cyan());
+    println!("  • Official Endpoint : {}", connector.base_url.cyan());
     println!("  • Operation Mode   : {}", mode_str);
     println!(
         "  • Par Negociado    : {}",
@@ -10370,7 +10370,7 @@ async fn run_binance_testnet(symbol: &str, interval: &str, limit: usize) -> Resu
     let ping_status = if ping_ok {
         "ONLINE".green().bold()
     } else {
-        "OFFLINE (Simulado)".yellow().bold()
+        "OFFLINE (Simulated)".yellow().bold()
     };
     println!(
         "{} (Ping: {}, Binance Timestamp: {}, Latency: {:.2?})",
@@ -10384,12 +10384,12 @@ async fn run_binance_testnet(symbol: &str, interval: &str, limit: usize) -> Resu
         latency
     );
 
-    // 3. Saldo da carteira de testes
+    // 3. Test wallet balance
     let balances = connector.get_account_balances().await?;
     let usdt_balance = balances.get("USDT").copied().unwrap_or(15000.0);
     let btc_balance = balances.get("BTC").copied().unwrap_or(1.0);
     println!(
-        "  • Saldo Testnet    : ${:.2} USDT │ {:.4} BTC",
+        "  • Testnet Balance    : ${:.2} USDT │ {:.4} BTC",
         usdt_balance, btc_balance
     );
     println!();
@@ -10413,7 +10413,7 @@ async fn run_binance_testnet(symbol: &str, interval: &str, limit: usize) -> Resu
     // 5. Historical candle download
     println!(
         "{}",
-        "  CARREGANDO VELAS HISTORICAS (/api/v3/klines)..."
+        "  LOADING HISTORICAL CANDLES (/api/v3/klines)..."
             .bold()
             .cyan()
     );
@@ -10430,7 +10430,7 @@ async fn run_binance_testnet(symbol: &str, interval: &str, limit: usize) -> Resu
     // 6. Technical indicator calculation
     println!(
         "{}",
-        "  PAINEL DE INDICADORES TECNICOS (ALR System 1):"
+        "  TECHNICAL INDICATORS PANEL (ALR System 1):"
             .bold()
             .cyan()
     );
@@ -10462,7 +10462,7 @@ async fn run_binance_testnet(symbol: &str, interval: &str, limit: usize) -> Resu
         "  • MACD Histograma   : Line: {:+.2} │ Signal: {:+.2} │ Hist: {:+.2}",
         indicators.macd, indicators.macd_signal, indicators.macd_histogram
     );
-    println!("  • ATR-14 Volatilidade: ${:.2}", indicators.volatility_atr);
+    println!("  • ATR-14 Volatility: ${:.2}", indicators.volatility_atr);
     println!();
 
     // 7. Signal evaluation with CryptoTraderEngine
@@ -10524,7 +10524,7 @@ async fn run_binance_testnet(symbol: &str, interval: &str, limit: usize) -> Resu
         .place_order(symbol, order_side, order_type, order_qty, None)
         .await?;
     println!();
-    println!("  ✓ Resposta da Binance Spot Testnet:");
+    println!("  ✓ Binance Spot Testnet Response:");
     println!(
         "    - Order ID     : {}",
         order_resp.order_id.to_string().green().bold()
@@ -10559,7 +10559,7 @@ async fn run_binance_testnet(symbol: &str, interval: &str, limit: usize) -> Resu
     );
     println!(
         "{}",
-        "  EXECUCAO BINANCE SPOT TESTNET CONCLUIDA COM SUCESSO"
+        "  BINANCE SPOT TESTNET EXECUTION COMPLETED SUCCESSFULLY"
             .bold()
             .green()
     );
@@ -10664,7 +10664,7 @@ async fn run_trader_live_loop(
     println!(
         "  • Limite de Ciclos   : {}",
         if max_cycles == 0 {
-            "Indeterminado (Ctrl+C ou 'stop.signal' para parar)".cyan()
+            "Undetermined (Ctrl+C ou 'stop.signal' to stop)".cyan()
         } else {
             format!("{} ciclos", max_cycles).yellow()
         }
@@ -10864,7 +10864,7 @@ async fn run_trader_live_loop(
             if is_live_mode {
                 "ONLINE (API TESTNET)".green().bold()
             } else {
-                "PAPER SIMULADO".yellow().bold()
+                "YESULATED PAPER".yellow().bold()
             }
         );
         println!(
@@ -10943,19 +10943,19 @@ async fn run_trader_live_loop(
             );
             let exec_pnl_str = if let Some(pnl) = exec.realized_pnl {
                 if pnl >= 0.0 {
-                    format!("PnL Realizado: +${:.2}", pnl).green().bold()
+                    format!("Realized PnL: +${:.2}", pnl).green().bold()
                 } else {
-                    format!("PnL Realizado: -${:.2}", pnl.abs()).red().bold()
+                    format!("Realized PnL: -${:.2}", pnl.abs()).red().bold()
                 }
             } else {
-                format!("Custo Ordem: ${:.2}", exec.price * exec.quantity).cyan()
+                format!("Order Cost: ${:.2}", exec.price * exec.quantity).cyan()
             };
             println!(
                 "  ► ORDEM EXECUTADA: {:?} {:?} {:.4} @ ${:.2} │ {}",
                 exec.action, exec.side, exec.quantity, exec.price, exec_pnl_str
             );
             println!(
-                "    Motivo: {} │ Taxa: ${:.4} │ Slippage: ${:.4}",
+                "    Reason: {} │ Fee: ${:.4} │ Slippage: ${:.4}",
                 exec.reason.yellow(),
                 exec.fee,
                 exec.slippage
@@ -11084,11 +11084,11 @@ async fn run_trader_live_loop(
         symbol_upper.green()
     );
     println!(
-        "  • Saldo Inicial       : ${:.2}",
+        "  • Starting Balance       : ${:.2}",
         final_report.initial_capital
     );
     println!(
-        "  • Saldo Final         : ${:.2}",
+        "  • Final Balance         : ${:.2}",
         final_report.final_capital
     );
 
@@ -11107,10 +11107,10 @@ async fn run_trader_live_loop(
         }
     );
     println!(
-        "  • Total de Trades     : {} (Vencedores: {}, Perdedores: {})",
+        "  • Total Trades     : {} (Winners: {}, Losers: {})",
         final_report.total_trades, final_report.winning_trades, final_report.losing_trades
     );
-    println!("  • Taxa de Acerto      : {:.1}%", final_report.win_rate);
+    println!("  • Win Rate      : {:.1}%", final_report.win_rate);
     println!(
         "  • Profit Factor       : {:.2}",
         final_report.profit_factor
@@ -11184,8 +11184,8 @@ async fn run_multi_asset_trading_desk(
             .bold()
             .blue()
     );
-    println!("  • Cesta de Ativos   : 7 Moedas (BTC, ETH, SOL, BNB, XRP, ADA, DOGE)");
-    println!("  • Capital Alocado   : ${:.2}", capital);
+    println!("  • Asset Basket   : 7 assets (BTC, ETH, SOL, BNB, XRP, ADA, DOGE)");
+    println!("  • Allocated Capital   : ${:.2}", capital);
     println!(
         "  • Entry/Trade Cap    : ${:.2} (Adjustable in Web Cockpit)",
         max_trade_usd
@@ -11210,12 +11210,12 @@ async fn run_multi_asset_trading_desk(
                 .green()
                 .bold()
         } else {
-            "Binance Spot Testnet (Simulado / Mock Resiliente)"
+            "Binance Spot Testnet (Simulated / Resilient Mock)"
                 .yellow()
                 .bold()
         };
         println!("  • Exchange / Modo   : {}", mode_label);
-        println!("  • Endpoint Oficial  : {}", conn.base_url.cyan());
+        println!("  • Official Endpoint  : {}", conn.base_url.cyan());
 
         let ping_ok = conn.ping().await.unwrap_or(true);
         print!("  • Connection Probe  : ");
@@ -11236,7 +11236,7 @@ async fn run_multi_asset_trading_desk(
             let bnb = balances.get("BNB").copied().unwrap_or(0.0);
             let eth = balances.get("ETH").copied().unwrap_or(0.0);
             println!(
-                "  • Saldo Testnet Real: ${:.2} USDT │ {:.4} BTC │ {:.2} BNB │ {:.2} ETH",
+                "  • Real Testnet Balance: ${:.2} USDT │ {:.4} BTC │ {:.2} BNB │ {:.2} ETH",
                 usdt, btc, bnb, eth
             );
             logger.info(
@@ -11483,14 +11483,14 @@ async fn run_multi_asset_trading_desk(
                                         }
                                         Err(err) => {
                                             println!(
-                                                "  • {} Erro ao despachar ordem para Binance: {}",
+                                                "  • {} Failed to submit order to Binance: {}",
                                                 "[BINANCE WARN]".yellow().bold(),
                                                 err
                                             );
                                             logger_dispatch.error(
                                                 "BINANCE_ORDER",
                                                 &format!(
-                                                    "Erro ao despachar ordem para Binance: {}",
+                                                    "Failed to submit order to Binance: {}",
                                                     err
                                                 ),
                                                 Some(&err.to_string()),

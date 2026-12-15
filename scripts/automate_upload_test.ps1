@@ -27,16 +27,16 @@ public class WinApi {
 }
 '@
 
-$filePath = "D:\herd\lojacelulares\docs\whatsapp-agent\15-comissoes-vendedores-tecnicos\comissao-sobre-faturamento-bruto-vs-comissao-sobre-lucro-liquido.md"
-$cleanTitle = "Comissao sobre faturamento bruto vs comissao sobre lucro liquido no CELIT"
+$filePath = "D:\herd\lojacelulares\docs\whatsapp-agent\15-comissoes-vendedores-tecnicos\comissao-sobre-faturamento-bruto-vs-comissao-sobre-lucro-liquido.md" # i18n-exempt: external UI or document fixture
+$cleanTitle = "Comissao sobre faturamento bruto vs comissao sobre lucro liquido no CELIT" # i18n-exempt: external UI or document fixture
 
 Write-Host "========================================================================"
-Write-Host "  AUTOMACAO ALR: ENVIO DO MATERIAL PARA O ZAP MAX (COMET)               "
+Write-Host "  ALR AUTOMATION: UPLOAD MATERIAL TO ZAP MAX (COMET)                    "
 Write-Host "========================================================================"
-Write-Host ("Arquivo: " + $filePath)
+Write-Host ("File: " + $filePath)
 Write-Host ("Titulo:  " + $cleanTitle)
 
-# 1. Localiza processo do Comet e traz para o primeiro plano
+# 1. Find the Comet process and bring it to the foreground.
 $proc = Get-Process -Id 66444
 [WinApi]::ShowWindow($proc.MainWindowHandle, 9)
 [WinApi]::SetForegroundWindow($proc.MainWindowHandle)
@@ -52,7 +52,7 @@ $condTab = New-Object System.Windows.Automation.PropertyCondition(
 $tabs = $root.FindAll([System.Windows.Automation.TreeScope]::Descendants, $condTab)
 for ($i = 0; $i -lt $tabs.Count; $i++) {
     $t = $tabs[$i]
-    if ($t.Current.Name -like "*atendimento e vendas por WhatsApp*") {
+    if ($t.Current.Name -like "*atendimento e vendas por WhatsApp*") { # i18n-exempt: external UI or document fixture
         $sel = [System.Windows.Automation.SelectionItemPattern]$t.GetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern)
         $sel.Select()
         Write-Host "OK: Aba Zap Max selecionada na barra de abas."
@@ -90,9 +90,9 @@ if ($btnDoc -ne $null) {
     $cx = [int]($rect.X + ($rect.Width / 2))
     $cy = [int]($rect.Y + ($rect.Height / 2))
     [WinApi]::Click($cx, $cy)
-    Write-Host ("OK: Clique realizado no botao 'Documento' em (" + $cx + ", " + $cy + ").")
+    Write-Host ("OK: Clicked the 'Documento' button at (" + $cx + ", " + $cy + ").") # i18n-exempt: external ZapMax UI label
 } else {
-    Write-Host "Erro: Botao Documento nao encontrado!"
+    Write-Host "Error: Button Documento not found!"
 }
 Start-Sleep -Milliseconds 600
 
@@ -126,16 +126,16 @@ if ($editNome -ne $null) {
     Start-Sleep -Milliseconds 100
     Write-Host ("OK: Nome do material preenchido com: '" + $cleanTitle + "'")
 } else {
-    Write-Host "Erro: Campo 'Nome do material' nao encontrado!"
+    Write-Host "Error: Field 'Material name' not found!"
 }
 Start-Sleep -Milliseconds 500
 
-# 6. PASSO 3: ANEXAR ARQUIVO
-Write-Host "`n[Passo 3/3] Anexando o arquivo no campo 'Arquivo (opcional)'..."
+# 6. STEP 3: ATTACH THE FILE
+Write-Host "`n[Step 3/3] Attaching the file in the 'Arquivo (opcional)' field..." # i18n-exempt: external ZapMax UI label
 $allInDoc = $doc.FindAll([System.Windows.Automation.TreeScope]::Descendants, [System.Windows.Automation.Condition]::TrueCondition)
 $btnArquivo = $null
 foreach ($el in $allInDoc) {
-    if ($el.Current.ControlType.ProgrammaticName -eq "ControlType.Button" -and $el.Current.Name -like "Arquivo (opcional)*") {
+    if ($el.Current.ControlType.ProgrammaticName -eq "ControlType.Button" -and $el.Current.Name -like "Arquivo (opcional)*") { # i18n-exempt: external UI or document fixture
         $btnArquivo = $el
         break
     }
@@ -146,10 +146,10 @@ if ($btnArquivo -ne $null) {
     $ax = [int]($rectArq.X + 80)
     $ay = [int]($rectArq.Y + ($rectArq.Height / 2))
     
-    Write-Host ("Clicando no botao de upload de arquivo em (" + $ax + ", " + $ay + ")...")
+    Write-Host ("Clicking the file upload button at (" + $ax + ", " + $ay + ")...")
     [WinApi]::Click($ax, $ay)
     
-    Write-Host "Aguardando janela nativa de selecao de arquivo 'Abrir'..."
+    Write-Host "Waiting for the native file picker window 'Abrir'..." # i18n-exempt: operating-system dialog label
     $dialog = $null
     for ($attempt = 0; $attempt -lt 15; $attempt++) {
         Start-Sleep -Milliseconds 300
@@ -167,7 +167,7 @@ if ($btnArquivo -ne $null) {
     }
 
     if ($dialog -ne $null) {
-        Write-Host "OK: Janela de selecao de arquivo 'Abrir' detectada!"
+        Write-Host "OK: File picker window 'Abrir' detected!" # i18n-exempt: operating-system dialog label
         [WinApi]::SetForegroundWindow([IntPtr]$dialog.Current.NativeWindowHandle)
         Start-Sleep -Milliseconds 200
 
@@ -177,27 +177,27 @@ if ($btnArquivo -ne $null) {
         Start-Sleep -Milliseconds 200
         [System.Windows.Forms.SendKeys]::SendWait("{ENTER}")
         Start-Sleep -Milliseconds 500
-        Write-Host "OK: Arquivo anexado com sucesso na modal!"
+        Write-Host "OK: File attached successfully na modal!"
     } else {
-        Write-Host "Aviso: Dialogo de arquivo nao abriu pelo clique inicial."
+        Write-Host "Warning: The file dialog did not open after the initial click."
     }
 } else {
-    Write-Host "Erro: Botao de Arquivo nao encontrado!"
+    Write-Host "Error: File button not found!"
 }
 
 Start-Sleep -Milliseconds 800
 
-# 7. Relatório Final de Verificação da Modal
+# 7. Final modal verification report.
 Write-Host "`n========================================================================"
-Write-Host "RELATORIO FINAL DO ESTADO NA TELA DO COMET:"
+Write-Host "FINAL COMET SCREEN STATE REPORT:"
 Write-Host "========================================================================"
 $allInDocFinal = $doc.FindAll([System.Windows.Automation.TreeScope]::Descendants, [System.Windows.Automation.Condition]::TrueCondition)
 foreach ($el in $allInDocFinal) {
     $n = $el.Current.Name
     $t = $el.Current.ControlType.ProgrammaticName
-    if ($n -and ($n -like "*Documento*" -or $n -like "*Nome do material*" -or $n -like "*Arquivo*" -or $n -like "*Acervo*")) {
+    if ($n -and ($n -like "*Documento*" -or $n -like "*Material name*" -or $n -like "*Arquivo*" -or $n -like "*Acervo*")) { # i18n-exempt: external ZapMax UI labels
         Write-Host ("  [" + $t + "] " + $n)
     }
 }
 
-Write-Host "`nConcluido! Modal preenchida e disponivel na sua tela para conferencia."
+Write-Host "`nCompleted! The modal is filled in and ready for review on your screen."

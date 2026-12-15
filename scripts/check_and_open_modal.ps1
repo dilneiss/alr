@@ -12,12 +12,12 @@ $doc = $root.FindAll([System.Windows.Automation.TreeScope]::Descendants, $condDo
 # Procura janela da modal
 $condModal = New-Object System.Windows.Automation.PropertyCondition(
     [System.Windows.Automation.AutomationElement]::NameProperty,
-    "Ensinar algo novo ao agente"
+    "Ensinar algo novo ao agente" # i18n-exempt: external Zap Max UI selector
 )
 $modal = $doc.FindFirst([System.Windows.Automation.TreeScope]::Descendants, $condModal)
 
 if ($modal -ne $null) {
-    Write-Host "Modal Ensinar algo novo ao agente ESTA ABERTA!"
+Write-Host "The 'Ensinar algo novo ao agente' modal IS OPEN!" # i18n-exempt: external ZapMax UI label
     $allModal = $modal.FindAll([System.Windows.Automation.TreeScope]::Descendants, [System.Windows.Automation.Condition]::TrueCondition)
     for ($i = 0; $i -lt $allModal.Count; $i++) {
         $el = $allModal[$i]
@@ -29,18 +29,18 @@ if ($modal -ne $null) {
         }
     }
 } else {
-    Write-Host "Modal NAO esta aberta. Procurando botao Adicionar material..."
+Write-Host "Modal is not open. Looking for the 'Adicionar material' button..." # i18n-exempt: external ZapMax UI label
     $condBtn = New-Object System.Windows.Automation.PropertyCondition(
         [System.Windows.Automation.AutomationElement]::ControlTypeProperty,
         [System.Windows.Automation.ControlType]::Button
     )
     $allBtns = $doc.FindAll([System.Windows.Automation.TreeScope]::Descendants, $condBtn)
     foreach ($b in $allBtns) {
-        if ($b.Current.Name -like "*Adicionar material*") {
-            Write-Host ("Botao encontrado: " + $b.Current.Name)
+        if ($b.Current.Name -like "*Adicionar material*") { # i18n-exempt: external Zap Max UI selector
+            Write-Host ("Button encontrado: " + $b.Current.Name)
             $inv = [System.Windows.Automation.InvokePattern]$b.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern)
             $inv.Invoke()
-            Write-Host "Clicado no botao Adicionar material!"
+Write-Host "Clicked the 'Adicionar material' button!" # i18n-exempt: external ZapMax UI label
             break
         }
     }

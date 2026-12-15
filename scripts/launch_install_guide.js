@@ -10,7 +10,7 @@ const server = http.createServer((req, res) => {
     fs.readFile(targetFile, (err, data) => {
         if (err) {
             res.writeHead(500);
-            return res.end("Erro ao carregar install_and_usage.html");
+  return res.end("Error loading install_and_usage.html");
         }
         res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
         res.end(data);
@@ -21,8 +21,8 @@ server.listen(PORT, async () => {
     console.log("==========================================================");
     console.log(`    ALR INSTALLATION & USAGE GUIDE (CHROME BROWSER)       `);
     console.log("==========================================================");
-    console.log(`Servidor local pronto em http://localhost:${PORT}`);
-    console.log("Abrindo o Guia de Instalação e Uso no seu Google Chrome...");
+console.log(`Local server ready at http://localhost:${PORT}`);
+console.log("Opening the Installation and Usage Guide in Google Chrome...");
 
     const browser = await puppeteer.launch({
         headless: false,
@@ -32,5 +32,5 @@ server.listen(PORT, async () => {
 
     const page = await browser.newPage();
     await page.goto(`http://localhost:${PORT}`, { waitUntil: 'load' });
-    console.log("Guia de Instalação e Uso aberto na sua tela! Pode explorar todos os passos.");
+console.log("Installation and Usage Guide is open on your screen! Explore all the steps.");
 });

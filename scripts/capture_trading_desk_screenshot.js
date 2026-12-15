@@ -2,7 +2,7 @@ const puppeteer = require('puppeteer');
 const path = require('path');
 
 async function capture() {
-    console.log("Iniciando Puppeteer para capturar screenshot em alta resolução...");
+console.log("Starting Puppeteer to capture a high-resolution screenshot...");
     const browser = await puppeteer.launch({
         headless: 'new',
         args: ['--no-sandbox', '--disable-setuid-sandbox', '--disable-gpu']
@@ -11,10 +11,10 @@ async function capture() {
     const page = await browser.newPage();
     await page.setViewport({ width: 1440, height: 960, deviceScaleFactor: 2 });
     
-    console.log("Navegando para http://localhost:3800...");
+console.log("Navigating to http://localhost:3800...");
     await page.goto('http://localhost:3800', { waitUntil: 'networkidle0', timeout: 15000 });
 
-    // Aguarda 3 segundos para que as cotações e o gráfico de velas sejam desenhados no canvas
+    // Wait 3 seconds for quotes and the candlestick chart to render on the canvas
     await new Promise(r => setTimeout(r, 3500));
 
     const outPathPng = path.join(__dirname, '..', 'static', 'trading_desk.png');
@@ -29,10 +29,10 @@ async function capture() {
     } catch (_) {}
 
     await browser.close();
-    console.log("Captura concluída com sucesso!");
+    console.log("Capture completed successfully!");
 }
 
 capture().catch(err => {
-    console.error("Erro ao capturar screenshot:", err);
+    console.error("Error ao capturar screenshot:", err);
     process.exit(1);
 });

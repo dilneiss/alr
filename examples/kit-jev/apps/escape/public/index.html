@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Escape Room · O Laboratório do Dr. Maestro · Jev</title>
-<meta name="description" content="Uma aventura de texto que entende qualquer coisa que você digita — gíria, erro de digitação, emoji — e nunca quebra as regras do jogo. O Jev escolhe a ação em milissegundos.">
+<title>Escape Room · Dr. Maestro's Laboratory · Jev</title>
+<meta name="description" content="A text adventure that understands anything you type — slang, typos, emoji — and never breaks the rules of the game. Jev chooses an action in milliseconds.">
 <meta name="theme-color" content="#1B120C">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%231B120C'/%3E%3Ccircle cx='32' cy='25' r='10' fill='%23C8A15A'/%3E%3Cpath d='M26.5 31 22 51h20l-4.5-20z' fill='%23C8A15A'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="/_jev/jev.css">
@@ -13,7 +13,7 @@
 <body class="entrada" data-busy="0" data-pending="0">
 <div class="esc-lamp" aria-hidden="true"></div>
 
-<!-- filtro da gravura (tons de latão e nogueira) e ícones desenhados -->
+<!-- engraved illustration filter (brass and walnut tones) and hand-drawn icons -->
 <svg class="esc-defs" width="0" height="0" aria-hidden="true" focusable="false">
   <filter id="escGravura" color-interpolation-filters="sRGB">
     <feColorMatrix type="matrix" values="0.86 0.32 0.22 0 0.01  0.14 0.70 0.12 0 0.006  0.10 0.22 0.46 0 0  0 0 0 1 0"/>
@@ -42,12 +42,12 @@
 <main class="jev-shell esc">
   <header class="esc-head">
     <div class="esc-title">
-      <p class="esc-kicker">Escape Room<span class="k2"> · aventura de texto</span></p>
-      <h1>O Laboratório do Dr. Maestro</h1>
+      <p class="esc-kicker">Escape Room<span class="k2"> · text adventure</span></p>
+      <h1>Dr. Maestro's Laboratory</h1>
     </div>
-    <p class="esc-tagline">Escreva do seu jeito: o Jev entende <b>qualquer frase</b> e escolhe uma <b>ação válida</b> do jogo em ~300&nbsp;ms.</p>
-    <div class="esc-hud" aria-label="Placar da partida">
-      <span class="hud-item hud-tempo" title="Tempo de fuga">
+    <p class="esc-tagline">Write naturally: Jev understands <b>any command</b> and chooses a <b>valid action</b> in the game in ~300&nbsp;ms.</p>
+    <div class="esc-hud" aria-label="Game score">
+      <span class="hud-item hud-tempo" title="Escape time">
         <svg class="relogio" viewBox="0 0 32 38" aria-hidden="true">
           <circle cx="16" cy="4.6" r="3.1" fill="none" stroke="currentColor" stroke-width="1.6"/>
           <rect x="13.6" y="7" width="4.8" height="3.6" rx="1.2" fill="currentColor"/>
@@ -60,67 +60,67 @@
         </svg>
         <b id="hudTempo">00:00</b>
       </span>
-      <span class="hud-item" title="Comandos digitados"><b id="hudCmds">0</b> <span id="hudCmdsL">comandos</span></span>
-      <span class="hud-item" title="Dicas usadas"><b id="hudDicas">0</b> <span id="hudDicasL">dicas</span></span>
-      <button class="jev-btn jev-btn--sm jev-btn--ghost btn-reset" id="btnReset" type="button" title="Começar uma nova partida" aria-label="Recomeçar"><svg class="ic" aria-hidden="true"><use href="#i-recomecar"/></svg><span class="jev-hide-mobile">Recomeçar</span></button>
+      <span class="hud-item" title="Commands entered"><b id="hudCmds">0</b> <span id="hudCmdsL">commands</span></span>
+      <span class="hud-item" title="Hints used"><b id="hudDicas">0</b> <span id="hudDicasL">hints</span></span>
+      <button class="jev-btn jev-btn--sm jev-btn--ghost btn-reset" id="btnReset" type="button" title="Start a new game" aria-label="Restart"><svg class="ic" aria-hidden="true"><use href="#i-recomecar"/></svg><span class="jev-hide-mobile">Restart</span></button>
     </div>
   </header>
 
   <div class="esc-desk">
-    <section class="esc-book" id="game" aria-label="Diário da fuga">
+    <section class="esc-book" id="game" aria-label="Escape journal">
       <div class="spread">
         <figure class="plate" id="sceneBox">
           <div class="plate-img">
             <div class="scene-svg" id="scene"></div>
             <div class="scene-flash" id="flash"></div>
           </div>
-          <figcaption class="scene-label" id="sceneLabel">Estampa I · <b>Escritório do Dr. Maestro</b> · sala 1 de 3</figcaption>
+          <figcaption class="scene-label" id="sceneLabel">Plate I · <b>Dr. Maestro's Office</b> · room 1 of 3</figcaption>
         </figure>
 
         <div class="page page-l">
           <div class="esc-strip">
-            <div class="inv"><span class="strip-k">Nos bolsos</span><span class="slots" id="inv"></span></div>
-            <div class="plan"><span class="strip-k">Planta</span>
-              <div class="map" id="map" role="group" aria-label="Mapa das salas">
-                <span class="node" data-sala="escritorio"><span>Escritório</span></span>
-                <span class="link" data-porta="lab" title="porta trancada"><svg class="i-fech" aria-hidden="true"><use href="#i-fechadura"/></svg><svg class="i-ab" aria-hidden="true"><use href="#i-seta"/></svg></span>
-                <span class="node" data-sala="laboratorio"><span>Laboratório</span></span>
-                <span class="link" data-porta="saida" title="porta trancada"><svg class="i-fech" aria-hidden="true"><use href="#i-fechadura"/></svg><svg class="i-ab" aria-hidden="true"><use href="#i-seta"/></svg></span>
-                <span class="node" data-sala="saida"><span>Saída</span></span>
+            <div class="inv"><span class="strip-k">Pockets</span><span class="slots" id="inv"></span></div>
+            <div class="plan"><span class="strip-k">Floor plan</span>
+              <div class="map" id="map" role="group" aria-label="Room map">
+                <span class="node" data-sala="escritorio"><span>Office</span></span>
+                <span class="link" data-porta="lab" title="locked door"><svg class="i-fech" aria-hidden="true"><use href="#i-fechadura"/></svg><svg class="i-ab" aria-hidden="true"><use href="#i-seta"/></svg></span>
+                <span class="node" data-sala="laboratorio"><span>Laboratory</span></span>
+                <span class="link" data-porta="saida" title="locked door"><svg class="i-fech" aria-hidden="true"><use href="#i-fechadura"/></svg><svg class="i-ab" aria-hidden="true"><use href="#i-seta"/></svg></span>
+                <span class="node" data-sala="saida"><span>Exit</span></span>
               </div>
             </div>
           </div>
           <section class="notes" aria-labelledby="notesT">
-            <div class="notes-head"><h2 id="notesT">Frases para testar</h2><p class="ex-note">Clique e veja como o Jev interpreta, ou escreva do seu jeito. Os bilhetes mudam conforme você avança.</p></div>
+            <div class="notes-head"><h2 id="notesT">Try a command</h2><p class="ex-note">Click to see how Jev interprets it, or type in your own words. Suggestions change as you progress.</p></div>
             <div class="ex-chips" id="chips"></div>
           </section>
         </div>
 
         <div class="page page-r">
-          <p class="page-head"><span>Diário da fuga</span></p>
-          <div class="esc-log" id="log" aria-live="polite" aria-label="Histórico da aventura"></div>
+          <p class="page-head"><span>Escape journal</span></p>
+          <div class="esc-log" id="log" aria-live="polite" aria-label="Adventure history"></div>
           <form class="esc-input" id="form" autocomplete="off">
             <svg class="prompt" aria-hidden="true"><use href="#i-manicula"/></svg>
-            <input id="cmd" maxlength="200" placeholder="Escreva do seu jeito…" aria-label="Seu comando" enterkeyhint="send">
+            <input id="cmd" maxlength="200" placeholder="Type in your own words…" aria-label="Your command" enterkeyhint="send">
             <span class="jev-spinner spin" aria-hidden="true"></span>
-            <button class="jev-btn jev-btn--primary" id="send" type="submit">Enviar <svg class="ic" aria-hidden="true"><use href="#i-enter"/></svg></button>
+            <button class="jev-btn jev-btn--primary" id="send" type="submit">Send <svg class="ic" aria-hidden="true"><use href="#i-enter"/></svg></button>
           </form>
         </div>
       </div>
 
       <div class="esc-overlay capa" id="intro">
         <div class="ov-card">
-          <p class="capa-kicker">Escape room com IA de verdade</p>
-          <h2>O Laboratório do Dr. Maestro</h2>
-          <p class="capa-sub">Uma aventura de texto que entende <b>qualquer coisa que você digita</b> — gíria, erro de digitação, emoji, até inglês — e <b>nunca quebra as regras do jogo</b>: a cada comando, o Jev escolhe uma das ações válidas daquele momento.</p>
+          <p class="capa-kicker">Escape room powered by real AI</p>
+          <h2>Dr. Maestro's Laboratory</h2>
+          <p class="capa-sub">A text adventure that understands <b>anything you type</b> — slang, typos, emoji, even Portuguese — and <b>never breaks the rules of the game</b>: for each command, Jev chooses one of the currently valid actions.</p>
           <svg class="florao" aria-hidden="true"><use href="#i-florao"/></svg>
-          <p class="lore">Você acordou trancado no laboratório de um cientista genial (e distraído). Ele saiu para comprar pão. <b>Três salas, uma saída.</b> Fuja antes que ele volte.</p>
+          <p class="lore">You wake up locked in the laboratory of a brilliant (and absent-minded) scientist. He went out to buy bread. <b>Three rooms, one exit.</b> Escape before he gets back.</p>
           <ol class="ov-how">
-            <li><code>"puxa essa gaveta aí"</code>Escreva como quiser: gíria, erro, emoji, inglês.</li>
-            <li><code>abrir_gaveta · 97%</code>O Jev escolhe uma ação válida em ~300 ms.</li>
-            <li><code>"me ajuda, tô perdido"</code>Nada de texto inventado: o jogo nunca sai das regras.</li>
+            <li><code>"pull open the drawer"</code>Type naturally: slang, typos, emoji, English, or Portuguese.</li>
+            <li><code>open the drawer · 97%</code>Jev chooses a valid action in ~300 ms.</li>
+            <li><code>"help me, I am lost"</code>No made-up story text: the game stays within its rules.</li>
           </ol>
-          <button class="jev-btn jev-btn--primary ov-start" id="btnStart" type="button">Começar a fuga</button>
+          <button class="jev-btn jev-btn--primary ov-start" id="btnStart" type="button">Start Escape</button>
           <div class="ov-rank" id="introRank"></div>
         </div>
       </div>
@@ -129,22 +129,22 @@
         <div class="ov-card">
           <div class="fin-l">
             <div class="selo" aria-hidden="true"><span>M</span></div>
-            <p class="capa-kicker">Fuga concluída</p>
-            <h2>Você escapou!</h2>
+            <p class="capa-kicker">Escape complete</p>
+            <h2>You escaped!</h2>
             <div class="fin-title" id="finTitulo">—</div>
             <div class="fin-kpis" id="finKpis"></div>
             <div class="fin-tons" id="finTons"></div>
           </div>
           <div class="fin-r">
-            <p class="fin-rk">Livro de honra · ranking de hoje</p>
+            <p class="fin-rk">Hall of Fame · today's leaderboard</p>
             <form class="fin-form" id="finForm" autocomplete="off">
-              <input class="jev-input" id="finApelido" maxlength="18" placeholder="Seu apelido no ranking" aria-label="Apelido para o ranking">
-              <button class="jev-btn jev-btn--jev" id="finSalvar" type="submit">Entrar no ranking</button>
+              <input class="jev-input" id="finApelido" maxlength="18" placeholder="Your leaderboard nickname" aria-label="Leaderboard nickname">
+              <button class="jev-btn jev-btn--jev" id="finSalvar" type="submit">Join the leaderboard</button>
             </form>
             <ol class="rank" id="finRank"></ol>
             <div class="fin-actions">
-              <button class="jev-btn jev-btn--primary" id="finDeNovo" type="button"><svg class="ic" aria-hidden="true"><use href="#i-recomecar"/></svg>Jogar de novo</button>
-              <button class="jev-btn" id="finInspect" type="button"><svg class="ic" aria-hidden="true"><use href="#i-lupa"/></svg>Ver o que o Jev viu</button>
+              <button class="jev-btn jev-btn--primary" id="finDeNovo" type="button"><svg class="ic" aria-hidden="true"><use href="#i-recomecar"/></svg>Play Again</button>
+              <button class="jev-btn" id="finInspect" type="button"><svg class="ic" aria-hidden="true"><use href="#i-lupa"/></svg>See what Jev saw</button>
             </div>
           </div>
         </div>
@@ -154,10 +154,10 @@
     <aside class="esc-side">
       <section class="instr" id="rx" aria-labelledby="rxT">
         <div class="instr-plaque">
-          <h2 id="rxT">Raio-X do Jev</h2>
-          <label class="switch" title="Mostra, sob cada comando, a ação que o Jev escolheu"><input type="checkbox" id="rxToggle" checked><span>modo raio-x</span></label>
+          <h2 id="rxT">Jev X-Ray</h2>
+          <label class="switch" title="Show the action Jev chose under each command"><input type="checkbox" id="rxToggle" checked><span>x-ray mode</span></label>
         </div>
-        <div class="rx-said"><span class="k">você digitou</span><q id="rxCmd" class="vazio">nenhum comando ainda</q></div>
+        <div class="rx-said"><span class="k">you entered</span><q id="rxCmd" class="vazio">no command yet</q></div>
         <div class="dial" aria-hidden="true">
           <svg viewBox="0 0 240 124">
             <defs>
@@ -174,8 +174,8 @@
             </g>
             <path d="M131 42.9 135 17.2" stroke="#7B1E22" stroke-width="2.2" stroke-linecap="round"/>
             <g class="nums"><text x="62" y="103">0</text><text x="120" y="56">50</text><text x="177" y="103">100</text></g>
-            <text class="zl" x="76" y="78">dúvida</text>
-            <text class="cl" x="120" y="96">confiança</text>
+            <text class="zl" x="76" y="78">uncertainty</text>
+            <text class="cl" x="120" y="96">confidence</text>
             <rect x="12" y="112" width="216" height="9" rx="4.5" fill="url(#escLatao)" stroke="#6E5020" stroke-width=".8"/>
             <g class="needle-wrap"><g class="needle">
               <path d="M120 27 122.4 110h-4.8z" fill="#2A1D14"/>
@@ -187,28 +187,28 @@
           </svg>
         </div>
         <div class="rx-choice">
-          <span class="k">Jev entendeu</span>
+          <span class="k">Jev understood</span>
           <div class="rx-saida">
-            <div class="tape"><code id="rxAcao" class="vazio">aguardando comando</code></div>
+            <div class="tape"><code id="rxAcao" class="vazio">waiting for a command</code></div>
             <div class="rx-readout"><span id="rxPct" class="rx-pct media">—</span></div>
           </div>
         </div>
         <div class="rx-empty" id="rxEmpty">
-          <p>Cada comando vira <b>uma única chamada</b> ao Jev com 4 perguntas: <code>acao</code> (qual das ações válidas agora?), <code>tom</code> (educado, neutro, rude, engraçado), <code>absurdo</code> e <code>objeto</code>. Ele devolve probabilidades — o texto da história é do jogo.</p>
+          <p>Each command becomes <b>a single call</b> to Jev with 4 questions: <code>action</code> (which actions are valid now?), <code>tone</code> (polite, neutral, rude, funny), <code>category</code>, and <code>object</code>. It returns probabilities; the game supplies all story text.</p>
           <div class="rx-sec repouso" aria-hidden="true">
-            <div class="k">Tom da frase</div>
-            <div class="rx-tom"><div class="tom"><span class="flag"></span><span>educado</span><b>—</b></div><div class="tom"><span class="flag"></span><span>neutro</span><b>—</b></div><div class="tom"><span class="flag"></span><span>rude</span><b>—</b></div><div class="tom"><span class="flag"></span><span>engraçado</span><b>—</b></div></div>
+            <div class="k">Command tone</div>
+            <div class="rx-tom"><div class="tom"><span class="flag"></span><span>polite</span><b>—</b></div><div class="tom"><span class="flag"></span><span>neutral</span><b>—</b></div><div class="tom"><span class="flag"></span><span>rude</span><b>—</b></div><div class="tom"><span class="flag"></span><span>funny</span><b>—</b></div></div>
           </div>
         </div>
         <div class="rx-body" id="rxBody" hidden>
           <div class="rx-bars" id="rxBars"></div>
           <div class="rx-sec">
-            <div class="k">Tom da frase</div>
+            <div class="k">Command tone</div>
             <div class="rx-tom" id="rxTom"></div>
             <div class="rx-extra" id="rxExtra"></div>
           </div>
           <div class="rx-sec rx-card">
-            <div class="k" id="rxN">Ações válidas neste momento</div>
+            <div class="k" id="rxN">Actions currently available</div>
             <div class="rx-chips" id="rxChips"></div>
           </div>
           <div class="rx-meta" id="rxMeta"></div>

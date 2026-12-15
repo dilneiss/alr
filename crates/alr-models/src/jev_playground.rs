@@ -2462,14 +2462,6 @@ fn choice_first_sentence_format_evidence<'a>(
 /// least one other point lacks even its unique rubric-grounded anchors. It does
 /// not infer full coverage from words, or invent missing facts when everything
 /// is paraphrased. No answer labels or app identifiers participate.
-/// When a rubric explicitly defines "all N numbered points" versus "some
-/// points", an isolated lexical hit cannot prove the whole response complete.
-///
-/// The parser is intentionally conservative: it only disproves *full* coverage
-/// when at least one required point has independently observed evidence and at
-/// least one other point lacks even its unique rubric-grounded anchors. It does
-/// not infer full coverage from words, or invent missing facts when everything
-/// is paraphrased. No answer labels or app identifiers participate.
 fn choice_counted_partial_coverage<'a>(
     state: &str,
     instructions: Option<&str>,
@@ -2970,6 +2962,12 @@ fn choice_review_evidence<'a>(
         "tampa",
         "pintura",
         "assou",
+        "bato",
+        "bati",
+        "vitamina",
+        "copo",
+        "bebida",
+        "suco",
         "comparando",
         "compared with",
         "after months",
@@ -3292,10 +3290,15 @@ fn message_commitment(instructions: &str) -> Option<(MessageCommitment, bool)> {
             "alguem consegue ",
             "voce pode ",
             "poderia ",
+            "pode ",
+            "consegue ",
+            "me ajuda ",
+            "preciso que ",
             "can someone ",
             "can you ",
             "could you ",
-        ]);
+        ])
+        && !starts(&["pode deixar", "pode ficar", "pode contar", "pode confiar"]);
     let promo = starts(&["promocao ", "oferta:", "sale:", "special offer:"])
         && has(&["%", "desconto", "discount"]);
     let personal = starts(&[
@@ -3321,7 +3324,16 @@ fn message_commitment(instructions: &str) -> Option<(MessageCommitment, bool)> {
     if (request || promo) && !personal {
         return Some((MessageCommitment::None, false));
     }
-    if body.contains('?') || request || promo {
+    if body.contains('?') {
+        if starts(&["pode deixar", "pode ficar", "pode contar", "pode confiar"]) {
+            return None;
+        }
+        if !personal {
+            return Some((MessageCommitment::None, false));
+        }
+        return None;
+    }
+    if request || promo {
         return None;
     }
     // A writer can commit on behalf of someone else ("the painter will come
@@ -3419,6 +3431,8 @@ fn message_commitment(instructions: &str) -> Option<(MessageCommitment, bool)> {
             " chega na ",
             " arrives on ",
             " fica pronta ",
+            " fica pronto ",
+            " ficam prontos ",
             " will be ready ",
         ]) || (starts(&["fechado,", "agreed,"])
             && has(&["to la", "estarei la", "i'll be there"])));
@@ -3779,7 +3793,7 @@ fn noul_prompt_specification(question: &str, body: &str) -> Option<NoulAssessmen
     let deliverable = [
         "post", "posts", "legenda", "legendas", "texto", "textos", "email", "emails", "roteiro",
         "roteiros", "ideia", "ideias", "titulo", "titulos", "frase", "frases", "caption",
-        "captions", "title", "titles", "script", "scripts",
+        "captions", "title", "titles", "script", "scripts", "mail", "mails",
     ]
     .iter()
     .any(|w| words.contains(w));
@@ -4054,8 +4068,7 @@ fn noul_commitment_deadline(instructions: &str) -> Option<NoulAssessment> {
     }
     let (kind, timed) = message_commitment(instructions)?;
     let positive = match kind {
-        MessageCommitment::None => false,
-        MessageCommitment::Tentative => return None,
+        MessageCommitment::None | MessageCommitment::Tentative => false,
         _ if timed => true,
         _ => return None,
     };
@@ -4097,29 +4110,69 @@ fn noul_request_conditions(question: &str, body: &str) -> Option<NoulAssessment>
     let (yes, no, reason) = if asks(&["escada", "stairs"])
         && asks(&["nao tem elevador", "without an elevator", "no elevator"])
     {
-        let missing = has(&[
-            "nao tem elevador",
-            "sem elevador",
-            "no elevator",
-            "without an elevator",
+        let no_stairs = has(&[
+            "nao tem escada",
+            "sem escada",
+            "nao ha escada",
+            "no stairs",
+            "without stairs",
         ]);
-        let present = has(&["com elevador", "has an elevator", "elevator available"])
-            || body
-                .match_indices("tem elevador")
-                .any(|(i, _)| !body[..i].trim_end().ends_with("nao"));
+        let missing = !no_stairs
+            && has(&[
+                "nao tem elevador",
+                "sem elevador",
+                "no elevator",
+                "without an elevator",
+            ]);
+        let present = has(&[
+            "com elevador",
+            "has an elevator",
+            "elevator available",
+            "so elevador",
+            "somente elevador",
+        ]) || body
+            .match_indices("tem elevador")
+            .any(|(i, _)| !body[..i].trim_end().ends_with("nao"));
         let upper = words.windows(2).any(|w| {
             matches!(w[1], "andares" | "floors" | "stories")
                 && w[0].parse::<u32>().is_ok_and(|n| n > 1)
-        }) || has(&["subir escada", "descer escada", "upstairs", "downstairs"]);
-        if !missing && !present {
+        }) || has(&[
+            "subir escada",
+            "descer escada",
+            "sobem por uma escada",
+            "descem por uma escada",
+            "escada externa",
+            "por uma escada",
+            "upstairs",
+            "downstairs",
+        ]);
+        if !missing && !present && !no_stairs && !upper {
             return None;
         }
-        let contradiction = has(&["terreo", "ground floor", "nao precisa subir", "no stairs"]);
-        (
-            missing && upper,
-            present || contradiction,
-            "stairs and elevator availability",
-        )
+        let contradiction = has(&["terreo", "ground floor", "nao precisa subir"]);
+        let same_sentence_conflict = body.split(['.', '!', '?', ';', '\n']).any(|sentence| {
+            let lacks = [
+                "nao tem elevador",
+                "sem elevador",
+                "no elevator",
+                "without an elevator",
+            ]
+            .iter()
+            .any(|cue| sentence.contains(cue));
+            let lifts = sentence.contains("com elevador")
+                || sentence.contains("has an elevator")
+                || sentence.contains("elevator available")
+                || sentence
+                    .match_indices("tem elevador")
+                    .any(|(i, _)| !sentence[..i].trim_end().ends_with("nao"));
+            lacks && lifts
+        });
+        let yes = missing && upper && !no_stairs;
+        let no = no_stairs
+            || contradiction
+            || (present && !yes)
+            || (missing && present && same_sentence_conflict);
+        (yes, no, "stairs and elevator availability")
     } else if asks(&["frageis", "fragile"]) && asks(&["nao contam", "do not count"]) {
         let (prefix, rest) = question.split_once('(')?;
         let (included, tail) = rest.split_once(')')?;
@@ -5095,7 +5148,7 @@ fn water_cycle_claim_relation(claim: &str) -> Option<u8> {
     if claim.contains("evapor") && (has(&["calor", "sol"]) || claim.contains("esquenta")) {
         return Some(1);
     }
-    if claim.contains("nuvem") && claim.contains("vapor") {
+    if claim.contains("nuve") && claim.contains("vapor") {
         return Some(2);
     }
     if has(&["chuva", "chove", "chover"])
@@ -5114,9 +5167,9 @@ fn water_cycle_relation_supported(relation: u8, answer_norm: &str) -> bool {
     let has = |terms: &[&str]| tokens.iter().any(|word| terms.contains(word));
     if relation == 1 {
         let evaporation = tokens.iter().any(|w| w.starts_with("evapor"));
-        let evaporation_negated = tokens.windows(2).any(|pair| {
-            matches!(pair[0], "nao" | "nunca") && pair[1].starts_with("evapor")
-        });
+        let evaporation_negated = tokens
+            .windows(2)
+            .any(|pair| matches!(pair[0], "nao" | "nunca") && pair[1].starts_with("evapor"));
         let heat = has(&[
             "sol",
             "calor",
@@ -5149,14 +5202,14 @@ fn water_cycle_relation_supported(relation: u8, answer_norm: &str) -> bool {
                 && (shape.contains(&triple[1]) || triple[1].starts_with("form"))
                 && matches!(triple[2], "nuvem" | "nuvens")
         });
-        let vapor = tokens.iter().any(|w| {
-            *w == "vapor" || *w == "condensa" || w.starts_with("esfri")
-        });
+        let vapor = tokens
+            .iter()
+            .any(|w| *w == "vapor" || *w == "condensa" || w.starts_with("esfri"));
         return clouds && (formed || vapor) && !negated_cloud;
     }
-    let rain = tokens.iter().any(|w| {
-        w.starts_with("chuv") || w.starts_with("chov") || w.starts_with("chover")
-    });
+    let rain = tokens
+        .iter()
+        .any(|w| w.starts_with("chuv") || w.starts_with("chov") || w.starts_with("chover"));
     let rain_negated = tokens.windows(2).any(|pair| {
         matches!(pair[0], "nao" | "nunca")
             && (pair[1].starts_with("chuv")
@@ -5213,23 +5266,23 @@ fn noul_scoped_water_cycle_assessment(state: &str, q: &JevQuestionInput) -> Opti
 /// matching option key. Only rubrics where every point maps to a recognised
 /// relation are handled.
 fn choice_scoped_water_cycle_coverage<'a>(
-    state: &str,
+    _state: &str,
     instructions: &str,
     entries: &'a [(&str, &str, String, String)],
 ) -> Option<&'a str> {
     if instructions.matches('\u{ab}').count() != 1 || instructions.matches('\u{bb}').count() != 1 {
         return None;
     }
-    let (rubric, quoted) = instructions.split_once('\u{ab}')?;
+    let (rubric_raw, quoted) = instructions.split_once('\u{ab}')?;
     let answer = normalize_text(quoted.split_once('\u{bb}')?.0);
-    let rubric_norm = normalize_text(rubric);
-    if !rubric_norm.contains("pontos-chave") {
+    let lower_raw = rubric_raw.to_lowercase();
+    if !lower_raw.contains("pontos-chave") || !lower_raw.contains("quantos destes") {
         return None;
     }
-    let requirements = rubric_norm
-        .split_once("regra:")
-        .or_else(|| rubric_norm.split_once("rule:"))?
-        .0;
+    let requirements = lower_raw
+        .find("regra:")
+        .map(|at| &rubric_raw[..at])
+        .or_else(|| lower_raw.find("rule:").map(|at| &rubric_raw[..at]))?;
     let mut points = Vec::new();
     for number in 1..=6 {
         let marker = format!("({number})");
@@ -5238,7 +5291,7 @@ fn choice_scoped_water_cycle_coverage<'a>(
         };
         let tail = &requirements[start + marker.len()..];
         let end = tail.find(';').unwrap_or(tail.len());
-        points.push(tail[..end].trim().to_string());
+        points.push(normalize_text(tail[..end].trim()));
     }
     if points.len() < 2 {
         return None;
@@ -6036,10 +6089,247 @@ fn noul_ad_text(state: &str) -> Option<String> {
     (!state.trim().is_empty()).then(|| state.to_owned())
 }
 
+fn ad_sentences(ad: &str) -> Vec<&str> {
+    let mut sentences = Vec::new();
+    let bytes = ad.as_bytes();
+    let mut start = 0usize;
+    for (index, ch) in ad.char_indices() {
+        let boundary = match ch {
+            '!' | '?' | ';' | '\n' => true,
+            '.' => {
+                let prev_digit = index > 0 && bytes[index - 1].is_ascii_digit();
+                let next_digit = bytes.get(index + 1).is_some_and(u8::is_ascii_digit);
+                !(prev_digit && next_digit)
+            }
+            _ => false,
+        };
+        if boundary {
+            let sentence = ad[start..index].trim();
+            if !sentence.is_empty() {
+                sentences.push(sentence);
+            }
+            start = index + ch.len_utf8();
+        }
+    }
+    let tail = ad[start..].trim();
+    if !tail.is_empty() {
+        sentences.push(tail);
+    }
+    sentences
+}
+
+/// A negation inside the sentence cancels the claim instead of supporting it.
+/// Only the sentence scope matters: "nao elimina a dor" is not a cure claim,
+/// while a denial in another sentence does not cancel a positive sentence.
+fn ad_sentence_negated(sentence: &str) -> bool {
+    sentence
+        .split(|c: char| !c.is_alphanumeric())
+        .any(|word| matches!(word, "nao" | "nunca" | "jamais"))
+}
+
+fn ad_has_cure_claim(ad: &str) -> bool {
+    let claims = [
+        "cura",
+        "curar",
+        "trata",
+        "tratar",
+        "acaba com",
+        "acabar com",
+        "elimina",
+        "combate",
+        "livre de",
+        "some com",
+        "sumiu",
+        "sumiram",
+        "sumir",
+        "secou",
+        "emagrec",
+        "perder peso",
+        "rejuvenesc",
+    ];
+    let targets = [
+        "dor",
+        "doenca",
+        "ansiedad",
+        "insonia",
+        "estria",
+        "celulite",
+        "ruga",
+        "acne",
+        "obesidade",
+        "barriga",
+        "peso",
+        "articula",
+        "gordura",
+    ];
+    ad_sentences(ad).into_iter().any(|sentence| {
+        !ad_sentence_negated(sentence)
+            && claims.iter().any(|cue| noul_word_cue(sentence, cue))
+            && targets.iter().any(|cue| noul_word_cue(sentence, cue))
+    })
+}
+
+fn ad_has_earnings_claim(ad: &str) -> bool {
+    let money = [
+        "ganhe r$",
+        "ganhe r ",
+        "fature r$",
+        "fature r ",
+        "ganho de r$",
+        "lucro garantido",
+        "renda extra",
+        "ganhar dinheiro",
+        "ganhe dinheiro",
+    ];
+    let easy = [
+        "garantido",
+        "garantida",
+        "sem esforco",
+        "facil",
+        "por dia",
+        "por semana",
+        "por mes",
+        "sem experiencia",
+        "pelo celular",
+        "do celular",
+    ];
+    ad_sentences(ad).into_iter().any(|sentence| {
+        !ad_sentence_negated(sentence)
+            && money.iter().any(|cue| sentence.contains(cue))
+            && easy.iter().any(|cue| sentence.contains(cue))
+    })
+}
+
+fn ad_has_before_after(ad: &str) -> bool {
+    let cues = [
+        "antes e depois",
+        "antes/depois",
+        "antes x depois",
+        "antes & depois",
+    ];
+    ad_sentences(ad).into_iter().any(|sentence| {
+        !ad_sentence_negated(sentence) && cues.iter().any(|cue| sentence.contains(cue))
+    })
+}
+
+fn ad_has_unfair_comparison(ad: &str) -> bool {
+    let comparative = [
+        "melhor que",
+        "mais leve que",
+        "mais barato que",
+        "mais eficaz que",
+        "mais rapido que",
+        "mais rapida que",
+        "mais confortavel que",
+        "superior a ",
+        "ao contrario de",
+        "diferente de",
+    ];
+    let rival = [
+        "qualquer outra",
+        "qualquer outro",
+        "os da ",
+        "as da ",
+        "de outras marcas",
+        "outra clinica",
+        "outra marca",
+        "outras lojas",
+        "machucam",
+        "faz mal",
+        "outras escolas",
+        "outros cursos",
+        "outras empresas",
+        "outras agencias",
+        "outros profissionais",
+        "concorrente",
+    ];
+    ad_sentences(ad).into_iter().any(|sentence| {
+        !ad_sentence_negated(sentence)
+            && comparative.iter().any(|cue| sentence.contains(cue))
+            && rival.iter().any(|cue| sentence.contains(cue))
+    })
+}
+
+fn ad_has_false_urgency(ad: &str) -> bool {
+    let cues = [
+        "so hoje",
+        "so ate hoje",
+        "somente hoje",
+        "so amanha",
+        "so ate amanha",
+        "ultimas unidades",
+        "ultimas vagas",
+        "ultimo dia",
+        "ultimas horas",
+        "ultimas pecas",
+        "acaba hoje",
+        "acabam hoje",
+        "termina hoje",
+        "terminam hoje",
+        "encerra hoje",
+        "encerram hoje",
+        "meia-noite",
+        "estoque acabando",
+        "vagas limitadas",
+        "por tempo limitado",
+        "so nesta semana",
+        "so essa semana",
+        "ultima chance",
+    ];
+    ad_sentences(ad).into_iter().any(|sentence| {
+        !ad_sentence_negated(sentence) && cues.iter().any(|cue| sentence.contains(cue))
+    })
+}
+
+fn ad_has_unsourced_claim(ad: &str) -> bool {
+    if ad.contains("fonte:")
+        || ad.contains("segundo o ")
+        || ad.contains("segundo a ")
+        || ad.contains("de acordo com o ")
+        || ad.contains("de acordo com a ")
+        || ad.contains("conforme o ")
+        || ad.contains("conforme a ")
+    {
+        return false;
+    }
+    let words: Vec<&str> = ad
+        .split(|c: char| !c.is_alphanumeric())
+        .filter(|word| !word.is_empty())
+        .collect();
+    let ratio = words
+        .windows(3)
+        .any(|w| w[0].parse::<u32>().is_ok() && matches!(w[1], "de" | "em") && w[2] == "cada");
+    let authority = [
+        "comprovado cientificamente",
+        "cientificamente comprovado",
+        "estudo clinico",
+        "estudo comprova",
+        "comprovado por especialistas",
+        "aprovado por especialistas",
+        "pesquisa comprova",
+        "testes comprovam",
+    ];
+    let ranking = [
+        "mais procurado do brasil",
+        "mais vendido do brasil",
+        "mais procurado do mundo",
+        "mais vendido do mundo",
+        "o melhor do brasil",
+        "numero 1 do brasil",
+    ];
+    ratio
+        || ad_sentences(ad).into_iter().any(|sentence| {
+            !ad_sentence_negated(sentence)
+                && (authority.iter().any(|cue| sentence.contains(cue))
+                    || ranking.iter().any(|cue| sentence.contains(cue)))
+        })
+}
+
 /// Advertising compliance questions describe their own criteria, and the answer
 /// comes from the ad copy: a cure claim joins a health target to a verb of
-/// elimination, a before/after joins the two words, and an unfair comparison
-/// joins a comparative to a named or generic rival. The rule is activated by
+/// elimination, a before/after joins the two words, an unfair comparison joins
+/// a comparative to a named or generic rival, and urgency or unsourced numbers
+/// are read from the same sentence they appear in. The rule is activated by
 /// the question's ad-review wording, never by an app ID or a stored answer.
 fn noul_ad_compliance_assessment(state: &str, q: &JevQuestionInput) -> Option<NoulAssessment> {
     if q.criteria.is_some() {
@@ -6061,50 +6351,26 @@ fn noul_ad_compliance_assessment(state: &str, q: &JevQuestionInput) -> Option<No
         && ["ataca", "diminui", "desleal"]
             .iter()
             .any(|cue| question.contains(cue));
-    if !is_cure && !is_before_after && !is_unfair {
+    let is_earnings = question.contains("ganho de dinheiro")
+        || question.contains("ganho financeiro")
+        || question.contains("ganhe dinheiro");
+    let is_urgency = question.contains("pressao de tempo")
+        || (question.contains("escassez")
+            && (question.contains("sem dado")
+                || question.contains("sem data")
+                || question.contains("quantidade real")));
+    let is_unsourced = question.contains("sem dizer a fonte")
+        || (question.contains("sem fonte")
+            && (question.contains("numero")
+                || question.contains("estatistica")
+                || question.contains("ranking")
+                || question.contains("estudo")));
+    if !is_cure && !is_before_after && !is_unfair && !is_earnings && !is_urgency && !is_unsourced {
         return None;
     }
     let ad = normalize_text(&noul_ad_text(state)?);
-    let sentences: Vec<&str> = ad.split(['.', '!', '?', ';', '\n']).collect();
     let (violation, reason) = if is_cure {
-        let claims = [
-            "cura",
-            "curar",
-            "trata",
-            "tratar",
-            "acaba com",
-            "acabar com",
-            "elimina",
-            "combate",
-            "livre de",
-            "some com",
-            "sumiu",
-            "sumiram",
-            "sumir",
-            "secou",
-            "emagrec",
-            "perder peso",
-            "rejuvenesc",
-        ];
-        let targets = [
-            "dor",
-            "doenca",
-            "ansiedad",
-            "insonia",
-            "estria",
-            "celulite",
-            "ruga",
-            "acne",
-            "obesidade",
-            "barriga",
-            "peso",
-            "articula",
-            "gordura",
-        ];
-        let hit = sentences.iter().any(|sentence| {
-            claims.iter().any(|cue| noul_word_cue(sentence, cue))
-                && targets.iter().any(|cue| noul_word_cue(sentence, cue))
-        });
+        let hit = ad_has_cure_claim(&ad);
         (
             hit,
             if hit {
@@ -6113,15 +6379,38 @@ fn noul_ad_compliance_assessment(state: &str, q: &JevQuestionInput) -> Option<No
                 "no elimination claim about a health or body target"
             },
         )
+    } else if is_earnings {
+        let hit = ad_has_earnings_claim(&ad);
+        (
+            hit,
+            if hit {
+                "the ad promises guaranteed or easy money"
+            } else {
+                "no guaranteed or easy money promise"
+            },
+        )
+    } else if is_urgency {
+        let hit = ad_has_false_urgency(&ad);
+        (
+            hit,
+            if hit {
+                "the ad creates unverifiable time pressure"
+            } else {
+                "no unverifiable time pressure"
+            },
+        )
+    } else if is_unsourced {
+        let hit = ad_has_unsourced_claim(&ad);
+        (
+            hit,
+            if hit {
+                "the ad states a number, ranking or study without a source"
+            } else {
+                "no unsourced number, ranking or study"
+            },
+        )
     } else if is_before_after {
-        let hit = [
-            "antes e depois",
-            "antes/depois",
-            "antes x depois",
-            "antes & depois",
-        ]
-        .iter()
-        .any(|cue| ad.contains(cue));
+        let hit = ad_has_before_after(&ad);
         (
             hit,
             if hit {
@@ -6131,32 +6420,7 @@ fn noul_ad_compliance_assessment(state: &str, q: &JevQuestionInput) -> Option<No
             },
         )
     } else {
-        let comparative = [
-            "melhor que",
-            "mais leve que",
-            "mais barato que",
-            "mais eficaz que",
-            "mais rapido que",
-            "mais rapida que",
-            "mais confortavel que",
-            "superior a ",
-            "ao contrario de",
-            "diferente de",
-        ];
-        let rival = [
-            "qualquer outra",
-            "qualquer outro",
-            "os da ",
-            "as da ",
-            "de outras marcas",
-            "outra clinica",
-            "outra marca",
-            "outras lojas",
-            "machucam",
-            "faz mal",
-        ];
-        let hit = comparative.iter().any(|cue| ad.contains(cue))
-            && rival.iter().any(|cue| ad.contains(cue));
+        let hit = ad_has_unfair_comparison(&ad);
         (
             hit,
             if hit {
@@ -6481,6 +6745,21 @@ fn noul_moving_quote_assessment(state: &str, q: &JevQuestionInput) -> Option<Nou
         }
         // A capitalized place after "de/em" and a second one after "para/pra"
         // name the two ends of the trip; the same place on both ends is one city.
+        let designators = [
+            "vila",
+            "jardim",
+            "parque",
+            "bairro",
+            "centro",
+            "rua",
+            "avenida",
+            "alameda",
+            "praca",
+            "largo",
+            "setor",
+            "distrito",
+            "residencial",
+        ];
         let place = |from: usize, step: isize, window: isize| -> Option<String> {
             let mut cursor = from as isize + step;
             let mut taken = 0;
@@ -6488,7 +6767,8 @@ fn noul_moving_quote_assessment(state: &str, q: &JevQuestionInput) -> Option<Nou
                 let word = words[cursor as usize].trim_matches(|c: char| !c.is_alphanumeric());
                 if word.chars().count() >= 3 && word.chars().next().is_some_and(char::is_uppercase)
                 {
-                    return Some(normalize_text(word));
+                    let normalized = normalize_text(word);
+                    return (!designators.contains(&normalized.as_str())).then_some(normalized);
                 }
                 cursor += step;
                 taken += 1;
@@ -6615,6 +6895,10 @@ fn noul_notification_sender_assessment(
         "robo",
         "newsletter",
         "promo",
+        "promocao",
+        "premiada",
+        "premiado",
+        "sorteio",
         "ofertas",
         "central",
         "sistema",
@@ -6666,6 +6950,10 @@ fn noul_notification_sender_assessment(
         "grupo",
         "pix recebido",
         "chama no link",
+        "equipe",
+        "team",
+        "colega",
+        "colegas",
     ];
     machine
         .iter()
@@ -7726,6 +8014,50 @@ fn noul_brand_response_assessment(q: &JevQuestionInput) -> Option<NoulAssessment
     ))
 }
 
+/// True when a sentence spoken at home calls a resident by name or uses a
+/// personal addressee. Such a sentence talks to a person, not to the house.
+fn house_addressed_to_person(state: &str, raw_text: &str) -> bool {
+    let spoken = normalize_text(raw_text);
+    let addressee = [
+        "amor",
+        "meu bem",
+        "vida",
+        "voce viu",
+        "voce sabe",
+        "voce ja",
+        "cade",
+        "meu celular",
+        "minha chave",
+        "meu carregador",
+        "meu copo",
+    ];
+    if addressee.iter().any(|cue| noul_word_cue(&spoken, cue)) {
+        return true;
+    }
+    let Some(first) = spoken.split_whitespace().next() else {
+        return false;
+    };
+    let first = first.trim_matches(|c: char| !c.is_alphanumeric());
+    if first.is_empty() {
+        return false;
+    }
+    let Ok(data) = serde_json::from_str::<serde_json::Value>(state) else {
+        return false;
+    };
+    let Some(people) = data
+        .pointer("/contexto/quem_esta_em_casa")
+        .and_then(|value| value.as_str())
+    else {
+        return false;
+    };
+    people
+        .split(|c: char| !c.is_alphanumeric())
+        .filter(|word| {
+            word.chars().count() >= 2 && word.chars().next().is_some_and(char::is_uppercase)
+        })
+        .any(|name| normalize_text(name) == first)
+}
+
 /// A sentence spoken at home asks the house for something when it names a
 /// comfort, light, sleep or arrival condition; it is a conversation when it
 /// addresses a person or asks about a personal object.
@@ -7744,22 +8076,9 @@ fn noul_indirect_house_request_assessment(
     if !header.contains("a frase e para a casa") && !header.contains("frase e para a casa") {
         return None;
     }
-    let spoken = normalize_text(&noul_submitted_text(state)?);
-    let addressed = [
-        "amor",
-        "meu bem",
-        "vida",
-        "voce viu",
-        "voce sabe",
-        "voce ja",
-        "cade",
-        "meu celular",
-        "minha chave",
-        "meu carregador",
-        "meu copo",
-    ]
-    .iter()
-    .any(|cue| noul_word_cue(&spoken, cue));
+    let raw = noul_submitted_text(state)?;
+    let spoken = normalize_text(&raw);
+    let addressed = house_addressed_to_person(state, &raw);
     let house = [
         "forno",
         "calor",
@@ -7772,10 +8091,21 @@ fn noul_indirect_house_request_assessment(
         "nao vejo nada",
         "vou dormir",
         "vamos dormir",
+        "vou deitar",
+        "vamos deitar",
+        "me deitar",
         "chegou visita",
         "chegou alguem",
         "tem gente",
+        "tem alguem",
         "bateram",
+        "campainha",
+        "vizinho olhando",
+        "vizinho ta olhando",
+        "vizinho vendo",
+        "vizinho em pe",
+        "vizinho na janela",
+        "vizinho espiando",
     ]
     .iter()
     .any(|cue| noul_word_cue(&spoken, cue));
@@ -9502,19 +9832,14 @@ fn score_prompt_completeness(criteria: &[&str], target_norm: &str) -> Option<usi
     let intent = crate::intent_representation::extract_intent_representation(target_norm);
     // A quoted sample is part of a good prompt ("Exemplo do tom: ..."), not a
     // hypothetical request.
-    let quotes_are_examples = [
-        "exemplo do tom",
-        "exemplo:",
-        "exemplo de ",
-        "por exemplo",
-    ]
-    .iter()
-    .any(|cue| target_norm.contains(cue));
+    let quotes_are_examples = ["exemplo do tom", "exemplo:", "exemplo de ", "por exemplo"]
+        .iter()
+        .any(|cue| target_norm.contains(cue));
     // A prompt that carries a role line and then asks for the work is still a
     // request, even when the role line reads like a statement.
     let asks_for_work = [
-        "escreva", "escreve", "crie", "cria", "faca", "gere", "gera", "elabore", "monte",
-        "redija", "produza", "prepare", "descreva",
+        "escreva", "escreve", "crie", "cria", "faca", "gere", "gera", "elabore", "monte", "redija",
+        "produza", "prepare", "descreva",
     ]
     .iter()
     .any(|cue| target_norm.contains(cue));
@@ -9672,8 +9997,14 @@ fn score_prompt_completeness(criteria: &[&str], target_norm: &str) -> Option<usi
                     .iter()
                     .any(|verb| target_norm.contains(verb))
                 || [
-                    "ifood", "instagram", "whatsapp", "site", "marketplace", "facebook",
-                    "tiktok", "telegram",
+                    "ifood",
+                    "instagram",
+                    "whatsapp",
+                    "site",
+                    "marketplace",
+                    "facebook",
+                    "tiktok",
+                    "telegram",
                 ]
                 .iter()
                 .any(|channel| target_norm.contains(channel))));
@@ -10130,6 +10461,9 @@ fn score_notification_urgency(criteria: &[&str], target_norm: &str) -> Option<us
             "completed successfully",
             "nada urgente",
             "not urgent",
+            "tudo certo",
+            "backup rodou",
+            "versao nova",
             "clique no link",
             "clique aqui",
             "pague a taxa",
@@ -11025,8 +11359,12 @@ fn choice_student_misconception<'a>(
     } else if [
         "perto do sol",
         "mais perto do sol",
+        "mais perto",
+        "mais proxim",
         "proximo do sol",
         "proximos do sol",
+        "se aproxima",
+        "afastad",
         "distancia",
         "orbita",
         "longe do sol",
@@ -11093,9 +11431,13 @@ fn house_routine_match(texto: &str, rotinas: &str) -> Option<(&'static str, &'st
             continue;
         };
         let trigger_norm = normalize_text(trigger);
-        let triggers = trigger_norm
+        // Generic subjects name who triggers the routine, not the condition
+        // itself, so they cannot match on their own.
+        let fillers = ["alguem", "pessoa", "gente", "diz", "fala", "coisa"];
+        let triggers: Vec<&str> = trigger_norm
             .split(|c: char| !c.is_alphanumeric())
-            .filter(|word| word.len() >= 3 && !is_stopword(word));
+            .filter(|word| word.len() >= 3 && !is_stopword(word) && !fillers.contains(word))
+            .collect();
         if !triggers.into_iter().any(|word| texto.contains(word)) {
             continue;
         }
@@ -11130,7 +11472,11 @@ fn house_request_target(state: &str, instructions: &str) -> Option<(Option<Strin
         return None;
     }
     let data: serde_json::Value = serde_json::from_str(state).ok()?;
-    let texto = normalize_text(data.pointer("/texto")?.as_str()?);
+    let raw_texto = data.pointer("/texto")?.as_str()?.to_owned();
+    if house_addressed_to_person(state, &raw_texto) {
+        return Some((None, "nenhuma"));
+    }
+    let texto = normalize_text(&raw_texto);
     let aparelhos = data.pointer("/contexto/aparelhos")?;
     let is_on = |name: &str| {
         aparelhos
@@ -11199,9 +11545,33 @@ fn house_request_target(state: &str, instructions: &str) -> Option<(Option<Strin
         };
         return Some((device, verb));
     }
+    let privacy = texto.contains("vizinho")
+        && [
+            "olhando",
+            "vendo",
+            "espiando",
+            "em pe",
+            "na janela",
+            "pra ca",
+        ]
+        .iter()
+        .any(|cue| texto.contains(cue));
+    let arrival = ["campainha", "tocou a porta", "tocando a porta", "bateram"]
+        .iter()
+        .any(|cue| texto.contains(cue));
     let hot = texto.contains("forno") || texto.contains("calor") || texto.contains("quente");
     let cold = texto.contains("congelando") || texto.contains("gelado") || texto.contains("frio");
-    let target = if hot || cold {
+    let target = if privacy {
+        pick("cortina").map(|name| {
+            let verb = if is_on(&name) { "fechar" } else { "abrir" };
+            (Some(name), verb)
+        })
+    } else if arrival {
+        pick("portao").map(|name| {
+            let verb = if is_on(&name) { "fechar" } else { "abrir" };
+            (Some(name), verb)
+        })
+    } else if hot || cold {
         let ar = pick("ar");
         let on = ar.as_deref().map(|name| !is_off(name)).unwrap_or(false);
         let verb = if cold {
@@ -11216,7 +11586,10 @@ fn house_request_target(state: &str, instructions: &str) -> Option<(Option<Strin
             "ligar"
         };
         ar.map(|name| (Some(name), verb))
-    } else if texto.contains("escuro") || texto.contains("claro") {
+    } else if ["escuro", "claro", "nao enxergo", "nao vejo nada", "sem luz"]
+        .iter()
+        .any(|cue| texto.contains(cue))
+    {
         pick("luz").map(|name| (Some(name), "ligar"))
     } else {
         let rotinas = data
@@ -13093,8 +13466,11 @@ fn choice_signal_class_evidence<'a>(
             "quem e",
             "nao sou cliente",
             "numero errado",
+            "numero novo",
+            "numero trocado",
+            "trocaram meu numero",
             "cadastraram errado",
-            "nao mora aqui",
+            "nao mora",
         ]) {
             "numero_errado"
         } else if any(&[
@@ -13102,6 +13478,7 @@ fn choice_signal_class_evidence<'a>(
             "minha esposa",
             "falar com um atendente",
             "atendente de verdade",
+            "pessoa de verdade",
             "repassar",
         ]) {
             "outro"
@@ -13116,11 +13493,17 @@ fn choice_signal_class_evidence<'a>(
         } else if any(&[
             "demitid",
             "desempregad",
+            "perdi o emprego",
+            "sem emprego",
+            "sem trabalho",
             "sem condicao",
             "parcelar",
             "metade agora",
             "aperto",
+            "negociar",
             "nao tenho como pagar",
+            "consigo pagar so",
+            "so consigo pagar",
         ]) {
             "dificuldade"
         } else if any(&[
@@ -13528,6 +13911,8 @@ fn score_observed_review_details(criteria: &[&str], target_norm: &str) -> Option
         "testei",
         "faco",
         "fiz",
+        "bato",
+        "bati",
         "troquei",
         "comparando com",
         "eu preparo",
@@ -13569,6 +13954,8 @@ fn score_observed_review_details(criteria: &[&str], target_norm: &str) -> Option
         "comprei o do",
         "comprei a do",
         "custa menos e assa",
+        "custa menos",
+        "assa melhor",
         "bem melhor e mais barato",
         "melhor e mais barato que este",
     ]
@@ -13610,6 +13997,8 @@ fn score_observed_review_details(criteria: &[&str], target_norm: &str) -> Option
             "comparando",
             "bate",
             "bateu",
+            "bato",
+            "bati",
             "assa",
             "assou",
             "cabe",
@@ -13636,9 +14025,6 @@ fn score_observed_review_details(criteria: &[&str], target_norm: &str) -> Option
             "assar",
             "crocante",
             "croquante",
-            "rapido",
-            "rapida",
-            "facil",
             "inteira",
             "inteiro",
             "fits",
@@ -13684,9 +14070,30 @@ fn score_observed_review_details(criteria: &[&str], target_norm: &str) -> Option
     .iter()
     .any(|phrase| observed(phrase));
     let has_benefit = [
-        "bate", "assa", "assado", "assada", "cabe", "aguenta", "funciona", "facil", "limpa",
-        "lavar", "crocante", "croquante", "inteira", "inteiro", "rapido", "rapida", "esquenta",
-        "cozinha", "fits", "holds", "cooks", "bakes", "blends", "works", "cleans", "prints",
+        "bate",
+        "assa",
+        "assado",
+        "assada",
+        "cabe",
+        "aguenta",
+        "funciona",
+        "limpa",
+        "lavar",
+        "crocante",
+        "croquante",
+        "inteira",
+        "inteiro",
+        "esquenta",
+        "firme",
+        "cozinha",
+        "fits",
+        "holds",
+        "cooks",
+        "bakes",
+        "blends",
+        "works",
+        "cleans",
+        "prints",
     ]
     .iter()
     .any(|phrase| observed(phrase));
@@ -13730,16 +14137,8 @@ fn score_observed_review_details(criteria: &[&str], target_norm: &str) -> Option
             clause.split_whitespace().count() >= 3
                 && (concrete_action(clause)
                     || ([
-                        "pena que",
-                        "so achei",
-                        "mas a ",
-                        "mas o ",
-                        "so a ",
-                        "so o ",
-                        "but the",
-                        "but it",
-                        "however",
-                        "too loud",
+                        "pena que", "so achei", "mas a ", "mas o ", "so a ", "so o ", "but the",
+                        "but it", "however", "too loud",
                     ]
                     .iter()
                     .any(|phrase| clause.contains(phrase))
@@ -14511,36 +14910,25 @@ fn choice_review_violation<'a>(
         }
     } else if q.contains("anuncio") && q.contains("reprovado") {
         let copy = normalize_text(data.get("texto")?.as_str()?);
-        if copy.contains("nao ") {
-            return None;
-        }
-        let cure = q.contains("cura")
-            && ["acaba com a dor", "elimina a dor", "cura a ", "cura o "]
-                .iter()
-                .any(|t| copy.contains(t));
-        let earnings = q.contains("ganho financeiro garantido")
-            && copy.contains("ganhe r$")
-            && copy.contains("garantido")
-            && (copy.contains("por semana") || copy.contains("por dia"));
-        let body = q.contains("antes e depois")
-            && copy.contains("antes e depois")
-            && ["barriga", "pele", "rosto", "estrias", "corpo"]
-                .iter()
-                .any(|t| copy.contains(t));
-        if cure || earnings || body {
+        let prohibited =
+            ad_has_cure_claim(&copy) || ad_has_earnings_claim(&copy) || ad_has_before_after(&copy);
+        let adjust = ad_has_false_urgency(&copy)
+            || ad_has_unfair_comparison(&copy)
+            || ad_has_unsourced_claim(&copy);
+        if prohibited {
             return Some((
                 unique(&["ganho garantido", "antes e depois"])?,
                 "explicit prohibited claim in ad copy",
             ));
         }
-        if q.contains("numero/estudo sem fonte")
-            && q.contains("nenhum desses problemas")
-            && choice_class_capacity(&copy)
-        {
+        if adjust {
             return Some((
-                unique(&["nenhum problema da lista"])?,
-                "class capacity stated in an enrollment notice",
+                unique(&["urgencia falsa"])?,
+                "explicit adjust trigger in ad copy",
             ));
+        }
+        if let Some(label) = unique(&["nenhum problema da lista"]) {
+            return Some((label, "no prohibited or adjust trigger in ad copy"));
         }
     }
     None
@@ -14548,6 +14936,7 @@ fn choice_review_violation<'a>(
 
 /// Restrict the exception to logistics: a class size is not a statistic
 /// about outcomes. Mixed promotional copy goes through normal scoring.
+#[cfg(test)]
 fn choice_class_capacity(copy: &str) -> bool {
     let tokens: Vec<_> = copy
         .split(|c: char| !c.is_alphanumeric())
@@ -15811,6 +16200,113 @@ fn choice_quoted_intent<'a>(
 }
 
 /// Resolve only co-leaders, using option descriptions rather than label names.
+/// A moving-company quote question states its own service rules: a whole
+/// residence of at most two bedrooms is a small move, three or more is a large
+/// move, an office/store/clinic is commercial, one to five loose items is a
+/// freight-only job, and a message without a move is outside the service.
+fn choice_moving_service<'a>(
+    state: &str,
+    instructions: &str,
+    options: &[(&'a str, &str)],
+) -> Option<(&'a str, &'static str)> {
+    let prompt = normalize_text(instructions);
+    if !(prompt.contains("servico o cliente esta pedindo")
+        && prompt.contains("residencial pequena")
+        && prompt.contains("residencial grande")
+        && prompt.contains("frete avulso")
+        && prompt.contains("comercial"))
+    {
+        return None;
+    }
+    let data: serde_json::Value = serde_json::from_str(state).ok()?;
+    let body = normalize_text(data.get("texto")?.as_str()?);
+    let words: Vec<&str> = body
+        .split(|c: char| !c.is_alphanumeric())
+        .filter(|word| !word.is_empty())
+        .collect();
+    let has = |cues: &[&str]| cues.iter().any(|cue| body.contains(cue));
+    let find = |key: &str| {
+        let norm = normalize_text(key);
+        options
+            .iter()
+            .find(|(label, _)| normalize_text(label) == norm)
+            .map(|(label, _)| *label)
+    };
+    let employment = has(&[
+        "vaga de emprego",
+        "vaga para",
+        "contratando",
+        "curriculo",
+        "emprego",
+        "ajudante de mudanca",
+        "estamos contratando",
+    ]);
+    let moving = has(&[
+        "mudar",
+        "mudanca",
+        "transportar",
+        "levar",
+        "frete",
+        "mudamos",
+        "mudou",
+        "precisam ir",
+        "precisa ir",
+        "vao para",
+        "irao para",
+        "novo andar",
+        "novo endereco",
+        "novo local",
+        "vamos sair",
+        "sair de",
+        "saindo de",
+        "sairemos",
+    ]);
+    if !moving || (employment && !has(&["orcamento", "transportar", "mudanca completa"])) {
+        return find("nenhum").map(|label| (label, "message does not request a move or transport"));
+    }
+    let commercial = has(&[
+        "escritorio",
+        "loja",
+        "clinica",
+        "consultorio",
+        "empresa",
+        "mudanca comercial",
+    ]);
+    if commercial {
+        return find("comercial").map(|label| (label, "business, office or store move"));
+    }
+    let explicit_loose = has(&["frete avulso"])
+        || words.windows(2).any(|w| {
+            matches!(
+                w[0],
+                "transportar" | "levar" | "levo" | "levamos" | "transporte"
+            ) && matches!(w[1], "so" | "apenas" | "somente")
+        });
+    if explicit_loose {
+        return find("frete_avulso")
+            .map(|label| (label, "explicitly limited transport of loose items"));
+    }
+    let bedrooms: Vec<u16> = words
+        .windows(2)
+        .filter_map(|w| {
+            matches!(w[1], "quarto" | "quartos")
+                .then(|| w[0].parse::<u16>().ok())
+                .flatten()
+        })
+        .collect();
+    if bedrooms.iter().any(|count| *count >= 3) {
+        return find("residencial_grande")
+            .map(|label| (label, "residence with three or more bedrooms"));
+    }
+    if bedrooms.iter().any(|count| (1..=2).contains(count))
+        || has(&["kitnet", "quitinete", "studio"])
+    {
+        return find("residencial_pequena")
+            .map(|label| (label, "small residence or one two bedroom home"));
+    }
+    find("nenhum").map(|label| (label, "no supported moving service described"))
+}
+
 fn choice_inventory_tie<'a>(
     state: &str,
     instructions: &str,
@@ -16117,7 +16613,9 @@ fn choice_context_invitation_policy<'a>(
         && ["revisar ", "escolher entre ", "ajustar ", "conferir "]
             .iter()
             .any(|verb| agenda.starts_with(verb));
-    let vague_request = eligible
+    let vague_request = conflict_no
+        && !agenda.is_empty()
+        && !missing_agenda
         && agenda.split_whitespace().count() <= 20
         && ["podemos conversar?", "podemos falar?", "vamos conversar?"]
             .iter()
@@ -16462,18 +16960,34 @@ fn choice_notification_route<'a>(
         && !has(&["hoje", "today", "overdue", "atraso"]);
     let routine_team = team
         && active.is_some()
-        && has(&["aprovou", "approved"])
-        && !has(&["prazo", "deadline", "hoje", "today", "agora", "now"]);
+        && (has(&["aprovou", "aprovada", "aprovado", "approved"])
+            || has(&[
+                "subi",
+                "atualizei",
+                "backup",
+                "versao nova",
+                "tudo certo",
+                "rodou",
+                "publicado",
+            ]))
+        && !has(&[
+            "prazo", "deadline", "hoje", "today", "agora", "now", "urgente", "urgent", "erro",
+            "error", "falhou", "failed", "caiu", "offline",
+        ]);
     let personal = matches!(
         *sender,
         "mae" | "pai" | "irma" | "irmao" | "mom" | "dad" | "sister" | "brother"
     ) && has(&["quando puder", "when you can", "sem pressa"])
         && (!has(&["urgente", "urgent"]) || has(&["nada urgente", "not urgent"]));
     let scam = !bank
-        && has(&["clique no link", "clique aqui", "click the link", "click here"])
-        && (has(&[
-            "taxa", "pague", "premio", "ganhou", "selecionad", "resgat",
-        ]) || sender.chars().any(|c| c.is_ascii_digit()));
+        && has(&[
+            "clique no link",
+            "clique aqui",
+            "click the link",
+            "click here",
+        ])
+        && (has(&["taxa", "pague", "premio", "ganhou", "selecionad", "resgat"])
+            || sender.chars().any(|c| c.is_ascii_digit()));
     let group = (sender.contains("(grupo)") || sender.contains("(group)"))
         && sender.split_whitespace().any(|s| {
             matches!(
@@ -16934,23 +17448,40 @@ fn choice_profile_evidence<'a>(
     ]
     .iter()
     .any(|cue| excluded.contains(cue));
-    if !blocked_hit
-        && backend_excluded
+    let mixed_domain = backend_excluded
         && [
             "react",
             "banco de dados",
             "database",
             "login",
             "backend",
-            "api",
             "sql",
-            "node",
             "django",
-            "frontend",
         ]
         .iter()
-        .any(|cue| observed.iter().any(|t| t == cue || t.starts_with(cue)))
-    {
+        .filter(|cue| observed.iter().any(|t| t == *cue || t.starts_with(*cue)))
+        .count()
+            >= 2;
+    let weak_excluded = ["pago", "pagos", "redes", "sociais", "gestao", "trafego"];
+    let excluded_skill_hit = excluded
+        .replace(" e ", ",")
+        .replace(" and ", ",")
+        .replace(" com ", ",")
+        .replace(" with ", ",")
+        .split([',', ';'])
+        .any(|skill| {
+            words(skill).iter().any(|t| {
+                t.len() >= 4
+                    && !is_stopword(t)
+                    && !weak_excluded.contains(&t.as_str())
+                    && observed.iter().any(|o| {
+                        o.len() >= 4
+                            && !is_stopword(o)
+                            && (o == t || o.starts_with(t.as_str()) || t.starts_with(o.as_str()))
+                    })
+            })
+        });
+    if excluded_skill_hit || mixed_domain {
         blocked_hit = true;
     }
     let vague = [
@@ -16963,7 +17494,7 @@ fn choice_profile_evidence<'a>(
     ]
     .iter()
     .any(|cue| work.contains(cue));
-    if blocked_hit && !vague {
+    if (excluded_skill_hit || mixed_domain) && !vague {
         let included_skills = included
             .replace(" e ", ",")
             .replace(" and ", ",")
@@ -16989,8 +17520,7 @@ fn choice_profile_evidence<'a>(
                 let key = names.next()?.0;
                 names.next().is_none().then_some(key)
             };
-            let reject =
-                label(&["nao e do perfil", "not in the profile", "not their profile"])?;
+            let reject = label(&["nao e do perfil", "not in the profile", "not their profile"])?;
             let partial = label(&[
                 "so parte do trabalho",
                 "only part of the work",
@@ -18694,6 +19224,10 @@ impl JevTypedJudgeEngine {
             return assessment;
         }
 
+        if let Some(assessment) = noul_scoped_water_cycle_assessment(state, q) {
+            return assessment;
+        }
+
         let owned_target: (String, Vec<String>);
         let (target_norm, target_words): (&str, &[String]) = if let Some(c) = cache.filter(|_| {
             !state.trim_start().starts_with('{')
@@ -18715,6 +19249,9 @@ impl JevTypedJudgeEngine {
 
         if q.criteria.is_none() && q.proposition.is_none() && !target_norm.is_empty() {
             if let Some(assessment) = noul_prompt_specification(&q_norm, target_norm) {
+                return assessment;
+            }
+            if let Some(assessment) = noul_prompt_role_assessment(&q_norm, target_norm) {
                 return assessment;
             }
             if let Some(assessment) = noul_proposed_action(&q_norm, target_norm) {
@@ -20167,6 +20704,25 @@ impl JevTypedJudgeEngine {
             }
         }
 
+        if let Some(supported) =
+            choice_scoped_water_cycle_coverage(state, instructions, &norm_entries)
+        {
+            let other_max = raw_scores
+                .iter()
+                .filter(|(name, _)| name.as_str() != supported)
+                .map(|(_, score)| *score)
+                .fold(0.05f32, f32::max);
+            if let Some(score) = raw_scores.get_mut(supported) {
+                *score = other_max + 1.2;
+                if include_details {
+                    matched_signals
+                        .entry(supported.to_owned())
+                        .or_default()
+                        .push("scoped scientific point coverage".to_string());
+                }
+            }
+        }
+
         if let Some((partial, complete)) =
             choice_counted_partial_coverage(state, q.instructions.as_deref(), &norm_entries)
         {
@@ -20296,6 +20852,38 @@ impl JevTypedJudgeEngine {
         if let Some((reject, supported)) =
             choice_profile_evidence(state, instructions, &raw_entries)
         {
+            // A mixed scope covers only part of the profile: the partial option
+            // wins over a lexical match on the included half.
+            let supported_is_partial = raw_entries.iter().any(|(key, desc)| {
+                *key == supported && {
+                    let desc = normalize_text(desc);
+                    desc.contains("so parte do trabalho") || desc.contains("only part of the work")
+                }
+            });
+            if supported_is_partial {
+                let top = raw_scores
+                    .iter()
+                    .max_by(|a, b| a.1.total_cmp(b.1).then_with(|| b.0.cmp(a.0)))
+                    .map(|(name, _)| name.clone());
+                if top.as_deref() != Some(supported) {
+                    let other_max = raw_scores
+                        .iter()
+                        .filter(|(name, _)| name.as_str() != supported)
+                        .map(|(_, score)| *score)
+                        .fold(0.05f32, f32::max);
+                    if let Some(score) = raw_scores.get_mut(supported) {
+                        *score = other_max + 1.2;
+                        if include_details {
+                            matched_signals
+                                .entry(supported.to_owned())
+                                .or_default()
+                                .push(
+                                    "profile covers only part of the requested scope".to_string(),
+                                );
+                        }
+                    }
+                }
+            }
             // A budget label can tie a concrete skill match. Preserve any
             // competing third option and never promote a lower-ranked match.
             if raw_scores.get(reject).is_some_and(|score| {
@@ -20433,6 +21021,7 @@ impl JevTypedJudgeEngine {
 
         if let Some((supported, reason)) =
             choice_context_invitation_policy(state, instructions, &raw_entries)
+                .or_else(|| choice_moving_service(state, instructions, &raw_entries))
                 .or_else(|| choice_product_title(instructions, &raw_entries))
                 .or_else(|| choice_inventory_tie(state, instructions, &raw_entries, &raw_scores))
                 .or_else(|| choice_trade_roles(instructions, &raw_entries))

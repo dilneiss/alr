@@ -23,7 +23,7 @@ ARCH=$(uname -m)
 OS=$(uname -s)
 
 if [ "$OS" != "Linux" ]; then
-    echo -e "${RED}[ERRO] Este script foi desenhado para Linux. Sistema detectado: $OS${NC}"
+    echo -e "${RED}[ERROR] This script is designed for Linux. Detected system: $OS${NC}"
     exit 1
 fi
 
@@ -33,22 +33,22 @@ echo -e "${GREEN}[✔] Arquitetura de CPU:${NC} $ARCH"
 case "$ARCH" in
     aarch64|arm64)
         echo -e "${GREEN}[✔] Plataforma detectada: Linux ARM 64-bit (ARM64 / AArch64)${NC}"
-        echo -e "    Otimizações NEON e operações SIMD ativadas automaticamente."
+        echo -e "    NEON optimizations and SIMD operations enabled automatically."
         ;;
     armv7*|armhf)
         echo -e "${YELLOW}[!] Plataforma detectada: Linux ARM 32-bit (armv7l)${NC}"
         ;;
     x86_64|amd64)
         echo -e "${GREEN}[✔] Plataforma detectada: Linux x86_64 (AMD64)${NC}"
-        echo -e "    Otimizações AVX2 / AVX-512 ativadas automaticamente."
+        echo -e "    AVX2 / AVX-512 optimizations enabled automatically."
         ;;
     *)
-        echo -e "${YELLOW}[!] Arquitetura incomum ($ARCH). O compilador Rust tentará gerar binário nativo.${NC}"
+    echo -e "${YELLOW}[!] Uncommon architecture ($ARCH). The Rust compiler will try to build a native binary.${NC}"
         ;;
 esac
 
 # 2. Detect Package Manager and Dependencies
-echo -e "\n${BLUE}--> Verificando dependências do sistema...${NC}"
+echo -e "\n${BLUE}--> Checking system dependencies...${NC}"
 
 if command -v apt-get &> /dev/null; then
     PKG_MGR="apt"
@@ -61,7 +61,7 @@ if command -v apt-get &> /dev/null; then
         fi
     done
     if [ -n "$MISSING" ]; then
-        echo -e "${YELLOW}[i] Instalando dependências de compilação:${NC} $PACKAGES"
+        echo -e "${YELLOW}[i] Installing build dependencies:${NC} $PACKAGES"
         sudo apt-get update -y && sudo apt-get install -y $PACKAGES
     fi
 elif command -v dnf &> /dev/null; then
@@ -82,11 +82,11 @@ fi
 # 3. Check / Install Rust Compiler
 echo -e "\n${BLUE}--> Verificando compilador Rust (rustc / cargo)...${NC}"
 if ! command -v cargo &> /dev/null; then
-    echo -e "${YELLOW}[!] Rust não encontrado. Instalando via rustup.rs para $ARCH...${NC}"
+    echo -e "${YELLOW}[!] Rust not found. Installing through rustup.rs for $ARCH...${NC}"
     curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
     source "$HOME/.cargo/env"
 else
-    echo -e "${GREEN}[✔] Rust já instalado:${NC} $(rustc --version)"
+    echo -e "${GREEN}[✔] Rust is already installed:${NC} $(rustc --version)"
 fi
 
 # 4. Compile ALR in Release Mode
@@ -99,15 +99,15 @@ cargo build --release -p alr-cli
 ALR_BIN="$SCRIPT_DIR/target/release/alr"
 
 if [ ! -f "$ALR_BIN" ]; then
-    echo -e "${RED}[ERRO] Falha ao encontrar o binário compilado em: $ALR_BIN${NC}"
+    echo -e "${RED}[ERROR] Could not find the compiled binary at: $ALR_BIN${NC}"
     exit 1
 fi
 
-echo -e "${GREEN}[✔] Binário compilado com sucesso:${NC} $ALR_BIN"
+echo -e "${GREEN}[✔] Binary compiled successfully:${NC} $ALR_BIN"
 "$ALR_BIN" --version || true
 
 # 5. Optional Systemd User Service Setup
-echo -e "\n${BLUE}--> Deseja configurar o ALR para iniciar no boot (systemd user service)? [s/N]${NC}"
+echo -e "\n${BLUE}--> Configure ALR to start at boot (systemd user service)? [y/N]${NC}"
 read -r -t 15 CONF_SERVICE || CONF_SERVICE="n"
 
 if [[ "$CONF_SERVICE" =~ ^[sSyY]$ ]]; then
@@ -139,11 +139,11 @@ EOF
         loginctl enable-linger "$USER" || true
     fi
 
-    echo -e "${GREEN}[✔] Serviço systemd ativado!${NC}"
+    echo -e "${GREEN}[✔] systemd service enabled!${NC}"
     echo -e "    Status: systemctl --user status alr.service"
     echo -e "    Logs:   journalctl --user -u alr.service -f"
 else
-    echo -e "${BLUE}[i] Para rodar o ALR manualmente a qualquer momento:${NC}"
+    echo -e "${BLUE}[i] To run ALR manually at any time:${NC}"
     echo -e "    $ALR_BIN playground --port 3000"
 fi
 

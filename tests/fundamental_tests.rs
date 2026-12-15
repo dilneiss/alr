@@ -6,7 +6,7 @@ use alr_memory::SqliteMemoryStore;
 use alr_snake::SnakeBenchmarkRunner;
 use std::sync::Arc;
 
-/// 1. PRIMEIRO TESTE FUNDAMENTAL: llm_teaches_once_then_local_execution
+/// 1. FIRST FUNDAMENTAL TEST: llm_teaches_once_then_local_execution
 /// Scenario:
 /// 1. unknown state -> policy does not know it -> low confidence
 /// 2. calls the Mock LLM -> LLM returns knowledge -> knowledge is validated
@@ -60,7 +60,7 @@ async fn test_llm_teaches_once_then_local_execution() {
     );
 }
 
-/// 2. SEGUNDO TESTE FUNDAMENTAL: knowledge_must_be_verified_before_activation
+/// 2. SECOND FUNDAMENTAL TEST: knowledge_must_be_verified_before_activation
 /// Scenario:
 /// LLM -> bad proposal -> validation/evaluation -> FAIL -> knowledge remains non-active
 #[tokio::test]
@@ -101,7 +101,7 @@ async fn test_knowledge_must_be_verified_before_activation() {
     );
 }
 
-/// 3. TERCEIRO TESTE: confidence_triggers_llm_fallback
+/// 3. THIRD TEST: confidence_triggers_llm_fallback
 /// When: confidence < threshold there must be a fallback
 #[tokio::test]
 async fn test_confidence_triggers_llm_fallback() {
@@ -131,7 +131,7 @@ async fn test_confidence_triggers_llm_fallback() {
     assert_eq!(mock_llm.call_count(), 1);
 }
 
-/// 4. QUARTO TESTE: known_state_does_not_call_llm
+/// 4. FOURTH TEST: known_state_does_not_call_llm
 /// Estado conhecido -> local policy -> action. Esperado: LLM calls = 0
 #[tokio::test]
 async fn test_known_state_does_not_call_llm() {
@@ -179,7 +179,7 @@ async fn test_known_state_does_not_call_llm() {
     assert_eq!(decision.action.id, "RIGHT");
 }
 
-/// 5. QUINTO TESTE: q_learning_improves_policy
+/// 5. FIFTH TEST: q_learning_improves_policy
 /// Compare: policy before training vs policy after training using a deterministic seed.
 /// Demonstrate measurable improvement.
 #[tokio::test]

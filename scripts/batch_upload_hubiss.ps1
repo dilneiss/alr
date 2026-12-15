@@ -55,10 +55,10 @@ function Upload-HubissItem {
     $docs = $root.FindAll([System.Windows.Automation.TreeScope]::Descendants, $condDoc)
     $doc = $docs[0]
 
-    # 1. Clica no botao '+ Adicionar material'
+    # 1. Click the button '+ Adicionar material'. # i18n-exempt: external ZapMax UI label
     $condModal = New-Object System.Windows.Automation.PropertyCondition(
         [System.Windows.Automation.AutomationElement]::NameProperty,
-        "Ensinar algo novo ao agente"
+        "Ensinar algo novo ao agente" # i18n-exempt: external Zap Max UI selector
     )
     $modal = $doc.FindFirst([System.Windows.Automation.TreeScope]::Descendants, $condModal)
 
@@ -70,7 +70,7 @@ function Upload-HubissItem {
         $allBtns = $doc.FindAll([System.Windows.Automation.TreeScope]::Descendants, $condBtn)
         $btnAdicionar = $null
         foreach ($b in $allBtns) {
-            if ($b.Current.Name -like "*Adicionar material*") {
+            if ($b.Current.Name -like "*Adicionar material*") { # i18n-exempt: external Zap Max UI selector
                 $btnAdicionar = $b
                 break
             }
@@ -79,7 +79,7 @@ function Upload-HubissItem {
             $inv = [System.Windows.Automation.InvokePattern]$btnAdicionar.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern)
             $inv.Invoke()
         } else {
-            throw "Botao Adicionar material nao encontrado!"
+            throw "Button Adicionar material not found!" # i18n-exempt: external ZapMax UI label
         }
 
         Start-Sleep -Milliseconds 1200
@@ -87,7 +87,7 @@ function Upload-HubissItem {
     }
 
     if ($modal -eq $null) {
-        throw "Modal Ensinar algo novo ao agente nao abriu!"
+        throw "Modal Ensinar algo novo ao agente did not open!" # i18n-exempt: external ZapMax UI label
     }
 
     # 2. Localiza e clica em "Documento"
@@ -113,7 +113,7 @@ function Upload-HubissItem {
         $cyDoc = [int]($rDoc.Y + ($rDoc.Height / 2))
         [WinAutoHubiss]::Click($cxDoc, $cyDoc)
     } else {
-        throw "Botao Documento nao encontrado!"
+        throw "Button Documento not found!"
     }
     Start-Sleep -Milliseconds 500
 
@@ -145,15 +145,15 @@ function Upload-HubissItem {
         [System.Windows.Forms.SendKeys]::SendWait("^v")
         Start-Sleep -Milliseconds 100
     } else {
-        throw "Campo Nome do material nao encontrado!"
+        throw "Field Material name not found!"
     }
     Start-Sleep -Milliseconds 300
 
-    # 4. Clica no botao de arquivo
+    # 4. Click the file button.
     $modalBtns = $modal.FindAll([System.Windows.Automation.TreeScope]::Descendants, $condBtn)
     $btnArquivo = $null
     foreach ($b in $modalBtns) {
-        if ($b.Current.Name -like "Arquivo (opcional)*") {
+        if ($b.Current.Name -like "Arquivo (opcional)*") { # i18n-exempt: external Zap Max UI selector
             $btnArquivo = $b
             break
         }
@@ -163,7 +163,7 @@ function Upload-HubissItem {
         $invArq = [System.Windows.Automation.InvokePattern]$btnArquivo.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern)
         $invArq.Invoke()
     } else {
-        throw "Botao Arquivo nao encontrado!"
+        throw "Button Arquivo not found!" # i18n-exempt: external ZapMax UI label
     }
 
     # 5. Aguarda janela nativa 'Abrir'
@@ -179,13 +179,13 @@ function Upload-HubissItem {
     }
 
     if ($dialog -eq $null) {
-        throw "Janela de selecao Abrir nao apareceu!"
+        throw "File selection window Abrir did not appear!" # i18n-exempt: operating-system dialog label
     }
 
     [WinAutoHubiss]::SetForegroundWindow([IntPtr]$dialog.Current.NativeWindowHandle)
     Start-Sleep -Milliseconds 250
 
-    # Foca campo com Alt+N e cola caminho completo
+    # Focus the field with Alt+N and paste the full path.
     [System.Windows.Forms.SendKeys]::SendWait("%n")
     Start-Sleep -Milliseconds 120
 
@@ -195,7 +195,7 @@ function Upload-HubissItem {
     Start-Sleep -Milliseconds 150
     [System.Windows.Forms.SendKeys]::SendWait("{ENTER}")
 
-    # Aguarda dialogo fechar
+    # Wait for the dialog to close.
     for ($w = 0; $w -lt 15; $w++) {
         Start-Sleep -Milliseconds 300
         $dCheck = $root.FindFirst([System.Windows.Automation.TreeScope]::Descendants, $condAbrir)
@@ -204,11 +204,11 @@ function Upload-HubissItem {
 
     Start-Sleep -Milliseconds 500
 
-    # 6. Clica em 'Adicionar ao acervo'
+    # 6. Click 'Adicionar ao acervo'. # i18n-exempt: external ZapMax UI label
     $modalBtns = $modal.FindAll([System.Windows.Automation.TreeScope]::Descendants, $condBtn)
     $btnEnviar = $null
     foreach ($b in $modalBtns) {
-        if ($b.Current.Name -like "*Adicionar ao acervo*") {
+        if ($b.Current.Name -like "*Adicionar ao acervo*") { # i18n-exempt: external Zap Max UI selector
             $btnEnviar = $b
             break
         }
@@ -218,7 +218,7 @@ function Upload-HubissItem {
         $invEnv = [System.Windows.Automation.InvokePattern]$btnEnviar.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern)
         $invEnv.Invoke()
     } else {
-        throw "Botao Adicionar ao acervo nao encontrado!"
+        throw "Button Adicionar ao acervo not found!" # i18n-exempt: external ZapMax UI label
     }
 
     # Aguarda o processamento e fechamento da modal
@@ -247,11 +247,11 @@ foreach ($item in $queueJson) {
     try {
         Upload-HubissItem -FullPath $item.fullPath -CleanTitle $item.cleanTitle -CurrentIndex $count -TotalCount $queueJson.Count
     } catch {
-        Write-Host ("ERRO no item " + $count + ": " + $_.Exception.Message)
+        Write-Host ("ERRORR on item " + $count + ": " + $_.Exception.Message)
         Start-Sleep -Seconds 2
     }
 }
 
 Write-Host "`n========================================================================"
-Write-Host "LOTE CONCLUIDO! TODOS OS DOCUMENTOS DO HUBISS FORAM ENVIADOS COM SUCESSO."
+Write-Host "LOTE CONCLUIDO! ALL HUBISS DOCUMENTS WERE UPLOADED SUCCESSFULLY."
 Write-Host "========================================================================"

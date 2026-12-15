@@ -13,51 +13,51 @@ use std::time::Instant;
 fn test_whatsapp_omnichannel_intent_classification() {
     let test_cases = vec![
         (
-            "Cancelei meu pedido ord_1024 e quero meu reembolso de volta",
+            "Cancelei meu pedido ord_1024 e quero meu reembolso de volta", // i18n-exempt: Brazilian Portuguese test fixture
             SupportIntent::RefundPending,
         ),
         (
-            "Identifiquei cobrança duplicada no cartão pay_8892 para o pedido ord_2048",
+            "Identifiquei cobrança duplicada no cartão pay_8892 para o pedido ord_2048", // i18n-exempt: Brazilian Portuguese test fixture
             SupportIntent::DuplicateCharge,
         ),
         (
-            "Onde está meu rastreio BR-123456789BR do pedido ord_5521?",
+            "Onde está meu rastreio BR-123456789BR do pedido ord_5521?", // i18n-exempt: Brazilian Portuguese test fixture
             SupportIntent::OrderNotReceived,
         ),
         (
-            "Meu pacote está atrasado nos correios, o prazo expirou ontem ord_7712",
+            "Meu pacote está atrasado nos correios, o prazo expirou ontem ord_7712", // i18n-exempt: Brazilian Portuguese test fixture
             SupportIntent::ShippingDelay,
         ),
         (
-            "Qual a voltagem desse modelo? Possui garantia de fábrica de 1 ano?",
+            "Qual a voltagem desse modelo? Possui garantia de fábrica de 1 ano?", // i18n-exempt: Brazilian Portuguese test fixture
             SupportIntent::ProductInquiry,
         ),
         (
-            "Meu pix expirou, pode gerar uma segunda via do pedido ord_9912?",
+            "Meu pix expirou, pode gerar uma segunda via do pedido ord_9912?", // i18n-exempt: Brazilian Portuguese test fixture
             SupportIntent::PaymentReissue,
         ),
         (
-            "Cartão de crédito recusado na hora de pagar o pedido ord_1102",
+            "Cartão de crédito recusado na hora de pagar o pedido ord_1102", // i18n-exempt: Brazilian Portuguese test fixture
             SupportIntent::PaymentFailed,
         ),
         (
-            "Produto veio com defeito quebrado, preciso trocar por um novo ord_4401",
+            "Produto veio com defeito quebrado, preciso trocar por um novo ord_4401", // i18n-exempt: Brazilian Portuguese test fixture
             SupportIntent::ReturnExchange,
         ),
         (
-            "Preciso alterar o endereço de entrega do pedido ord_3311",
+            "Preciso alterar o endereço de entrega do pedido ord_3311", // i18n-exempt: Brazilian Portuguese test fixture
             SupportIntent::AddressChange,
         ),
         (
-            "Envie a 2ª via da nota fiscal DANFE referente ao pedido ord_6610 para meu email",
+            "Envie a 2ª via da nota fiscal DANFE referente ao pedido ord_6610 para meu email", // i18n-exempt: Brazilian Portuguese test fixture
             SupportIntent::InvoiceQuestion,
         ),
         (
-            "Como funciona o cancelamento da minha assinatura recorrente?",
+            "Como funciona o cancelamento da minha assinatura recorrente?", // i18n-exempt: Brazilian Portuguese test fixture
             SupportIntent::SubscriptionQuestion,
         ),
         (
-            "Esqueci minha senha de acesso ao portal, me envie o link de recuperação",
+            "Esqueci minha senha de acesso ao portal, me envie o link de recuperação", // i18n-exempt: Brazilian Portuguese test fixture
             SupportIntent::PasswordReset,
         ),
         (
@@ -65,7 +65,7 @@ fn test_whatsapp_omnichannel_intent_classification() {
             SupportIntent::HumanEscalation,
         ),
         (
-            "O aplicativo travou no checkout e deu erro 500 no pagamento",
+            "O aplicativo travou no checkout e deu erro 500 no pagamento", // i18n-exempt: Brazilian Portuguese test fixture
             SupportIntent::TechnicalIssue,
         ),
     ];
@@ -83,20 +83,20 @@ fn test_whatsapp_omnichannel_intent_classification() {
 /// 2. TEST: ROBUST ENTITY EXTRACTION (ORD, TRACKING, PHONE, EMAIL, TX)
 #[test]
 fn test_whatsapp_entity_extraction_robustness() {
-    let message = "Olá! Fiz a compra #88912 com o email cliente.vip@empresa.com.br pelo telefone +5511988887766, paguei via tx_pix_9912 e o rastreio é BR-998877665BR.";
+    let message = "Olá! Fiz a compra #88912 com o email cliente.vip@empresa.com.br pelo telefone +5511988887766, paguei via tx_pix_9912 e o rastreio é BR-998877665BR."; // i18n-exempt: Brazilian Portuguese test fixture
     let entities = StateExtractor::extract_entities(message);
 
     assert_eq!(entities.order_id, Some("#88912".to_string()));
     assert_eq!(
         entities.email,
-        Some("cliente.vip@empresa.com.br".to_string())
+        Some("cliente.vip@empresa.com.br".to_string()) // i18n-exempt: Brazilian Portuguese test fixture
     );
     assert_eq!(entities.phone_number, Some("+5511988887766".to_string()));
     assert_eq!(entities.transaction_id, Some("tx_pix_9912".to_string()));
     assert_eq!(entities.tracking_code, Some("BR-998877665BR".to_string()));
 
     // Standard 13-character Correios format
-    let correios_msg = "Segue o código AA123456789BR do pedido ord_4455.";
+    let correios_msg = "Segue o código AA123456789BR do pedido ord_4455."; // i18n-exempt: Brazilian Portuguese test fixture
     let correios_entities = StateExtractor::extract_entities(correios_msg);
     assert_eq!(
         correios_entities.tracking_code,
@@ -112,7 +112,7 @@ fn test_knowledge_response_synthesis_zero_tokens() {
 
     let entities = ExtractedEntities {
         order_id: Some("ord_5521".to_string()),
-        email: Some("maria@teste.com".to_string()),
+        email: Some("maria@teste.com".to_string()), // i18n-exempt: Brazilian Portuguese test fixture
         cpf_or_id: None,
         transaction_id: Some("tx_pix_1234".to_string()),
         tracking_code: Some("BR-987654321BR".to_string()),
@@ -139,7 +139,7 @@ fn test_knowledge_response_synthesis_zero_tokens() {
         "Order ID must be interpolated"
     );
     assert!(
-        res.text.contains("5 a 10 dias úteis"),
+        res.text.contains("5 a 10 dias úteis"), // i18n-exempt: Brazilian Portuguese test fixture
         "Response must carry KB policy deadlines"
     );
 
@@ -171,7 +171,7 @@ fn test_dynamic_response_pattern_learning() {
     // A human operator or the LLM teaches a new custom pattern
     learner.learn_pattern(
         "refund_pending",
-        "Olá{{customer_name}}! Seu estorno do pedido {{order_id}} foi aprovado com atendimento VIP PRIORIDADE!",
+        "Olá{{customer_name}}! Seu estorno do pedido {{order_id}} foi aprovado com atendimento VIP PRIORIDADE!", // i18n-exempt: Brazilian Portuguese test fixture
     );
 
     // The new synthesis immediately reflects the learned pattern with 0 tokens
@@ -193,19 +193,19 @@ fn test_high_volume_stress_throughput() {
 
     let test_messages = [
         (
-            "Cancelei meu pedido ord_1024 e quero meu reembolso",
+            "Cancelei meu pedido ord_1024 e quero meu reembolso", // i18n-exempt: Brazilian Portuguese test fixture
             SupportIntent::RefundPending,
         ),
         (
-            "Cobrança duplicada no cartão para o pedido ord_2048",
+            "Cobrança duplicada no cartão para o pedido ord_2048", // i18n-exempt: Brazilian Portuguese test fixture
             SupportIntent::DuplicateCharge,
         ),
         (
-            "Onde está meu rastreio BR-123456789BR do pedido ord_5521?",
+            "Onde está meu rastreio BR-123456789BR do pedido ord_5521?", // i18n-exempt: Brazilian Portuguese test fixture
             SupportIntent::OrderNotReceived,
         ),
         (
-            "Qual a voltagem desse modelo? Possui garantia de fábrica?",
+            "Qual a voltagem desse modelo? Possui garantia de fábrica?", // i18n-exempt: Brazilian Portuguese test fixture
             SupportIntent::ProductInquiry,
         ),
         (
@@ -225,7 +225,7 @@ fn test_high_volume_stress_throughput() {
         if intent == expected {
             correct += 1;
         }
-        let res = learner.synthesize(intent, &entities, Some("Cliente"));
+        let res = learner.synthesize(intent, &entities, Some("Cliente")); // i18n-exempt: Brazilian Portuguese test fixture
         total_tokens += res.tokens_used;
     }
 
@@ -257,15 +257,15 @@ fn test_high_volume_stress_throughput() {
 fn test_whatsapp_slang_typo_tolerance_and_normalization() {
     let typos_and_slangs = vec![
         (
-            "kd meu reemb do pedid ord_1024?",
+            "kd meu reemb do pedid ord_1024?", // i18n-exempt: Brazilian Portuguese test fixture
             SupportIntent::RefundPending,
         ),
         (
-            "extorno nao caiu ainda na conta",
+            "extorno nao caiu ainda na conta", // i18n-exempt: Brazilian Portuguese test fixture
             SupportIntent::RefundPending,
         ),
         (
-            "cancelei meu pedid ontem a noite",
+            "cancelei meu pedid ontem a noite", // i18n-exempt: Brazilian Portuguese test fixture
             SupportIntent::OrderCancelled,
         ),
         (
@@ -273,7 +273,7 @@ fn test_whatsapp_slang_typo_tolerance_and_normalization() {
             SupportIntent::DuplicateCharge,
         ),
         (
-            "objeto atrazado nos correios faz 1 semana",
+            "objeto atrazado nos correios faz 1 semana", // i18n-exempt: Brazilian Portuguese test fixture
             SupportIntent::ShippingDelay,
         ),
         (
@@ -281,7 +281,7 @@ fn test_whatsapp_slang_typo_tolerance_and_normalization() {
             SupportIntent::PaymentReissue,
         ),
         (
-            "cartao recusad nao autorizado na hora de pagar",
+            "cartao recusad nao autorizado na hora de pagar", // i18n-exempt: Brazilian Portuguese test fixture
             SupportIntent::PaymentFailed,
         ),
         (
@@ -310,7 +310,7 @@ fn test_whatsapp_slang_typo_tolerance_and_normalization() {
     }
 }
 
-/// 7. TESTE: CASO DE INCERTEZA CHAMA LLM TEACHER PARA AUTO-APRENDIZADO E DEPOIS EXECUTA LOCAL
+/// 7. TEST: UNCERTAIN CASE CALLS THE LLM TEACHER FOR SELF-LEARNING, THEN RUNS LOCALLY
 #[tokio::test]
 async fn test_uncertain_request_triggers_llm_auto_learning() {
     let sqlite = SqliteMemoryStore::open_in_memory().unwrap();
@@ -331,7 +331,7 @@ async fn test_uncertain_request_triggers_llm_auto_learning() {
         "tenant_001",
         "cust_whatsapp_01",
         "Mensagem vaga",
-        "Olá bom dia, preciso de ajuda com uma questão aqui ord_0005",
+        "Olá bom dia, preciso de ajuda com uma questão aqui ord_0005", // i18n-exempt: Brazilian Portuguese test fixture
     );
 
     let (intent, conf) = StateExtractor::extract_intent_calibrated(
@@ -360,7 +360,7 @@ async fn test_uncertain_request_triggers_llm_auto_learning() {
         "tenant_001",
         "cust_whatsapp_02",
         "Mensagem vaga aprendida",
-        "Olá bom dia, preciso de ajuda com uma questão aqui ord_0005",
+        "Olá bom dia, preciso de ajuda com uma questão aqui ord_0005", // i18n-exempt: Brazilian Portuguese test fixture
     );
 
     let res2 = agent.process_ticket(&mut ticket_second).await.unwrap();

@@ -1,0 +1,1584 @@
+{
+ "versao": 1,
+ "gerado_em": "2026-12-15T00:00:00.000Z",
+ "origem": "blind-batch-9-fresh-inputs",
+ "total": 4,
+ "modelos": 4,
+ "com_exemplos": 4,
+ "com_gabarito": 4,
+ "apps": [
+  {
+   "n": 57,
+   "id": "revisor-blind9",
+   "tipo": "modelo",
+   "titulo": "Ad Reviewer (blind 9)",
+   "emoji": "🛡️",
+   "categoria": "vendas",
+   "resumo": "While you write the ad, Jev flags what makes the platform reject it and what you can fix before submitting.",
+   "modelo": true,
+   "motor": "aovivo",
+   "decisoes": 7,
+   "origem": "exemplos",
+   "com_gabarito": true,
+   "casos": [
+    {
+     "request": {
+      "state": {
+       "contexto": {
+        "quem_revisa": "agência de tráfego pago que sobe anúncios de vários clientes no Instagram e no Facebook",
+        "politica": "as plataformas barram promessa de cura, ganho garantido e antes e depois; urgência falsa, comparação desleal e número sem fonte pedem ajuste antes de publicar"
+       },
+       "texto": "Chega de dor no joelho! O Gelax acaba com a dor em 7 dias, 100% natural e aprovado por 9 de cada 10 pacientes. Últimas unidades, só hoje!"
+      },
+      "questions": {
+       "veredito": {
+        "type": "choice",
+        "instructions": "Este anúncio pode ser publicado? Regras: se tem promessa de cura ou de resultado no corpo, promessa de ganho financeiro garantido, ou antes e depois → reprovado; se tem só urgência falsa, comparação desleal com concorrente ou número/estudo sem fonte → ajustar; se não tem nenhum desses problemas → aprovado.",
+        "criteria": {
+         "ajustar": "só urgência falsa, comparação desleal ou dado sem fonte: corrigir e publicar",
+         "reprovado": "promessa de cura, ganho garantido ou antes e depois: a plataforma vai barrar",
+         "aprovado": "nenhum problema da lista"
+        }
+       },
+       "promessa_cura": {
+        "type": "noul",
+        "instructions": "O anúncio promete curar, tratar ou acabar com um problema de saúde (dor, doença, ansiedade, insônia) ou garante um resultado no corpo (perder peso, sumir estria, rejuvenescer)?"
+       },
+       "ganho_garantido": {
+        "type": "noul",
+        "instructions": "O anúncio promete ganho de dinheiro garantido ou fácil (valor por dia ou por semana, \"lucro garantido\", \"renda extra sem esforço\")?"
+       },
+       "antes_depois": {
+        "type": "noul",
+        "instructions": "O anúncio mostra ou descreve um \"antes e depois\" do corpo, do rosto ou da pele de alguém?"
+       },
+       "urgencia_falsa": {
+        "type": "noul",
+        "instructions": "O anúncio cria pressão de tempo ou escassez sem dado verificável, sem data ou quantidade real (\"só hoje\", \"últimas unidades\", \"vagas encerram à meia-noite\")?"
+       },
+       "comparacao_desleal": {
+        "type": "noul",
+        "instructions": "O anúncio ataca ou diminui um concorrente, citado pelo nome ou em geral (\"melhor que qualquer outra clínica\", \"os da marca X machucam\")?"
+       },
+       "dado_sem_fonte": {
+        "type": "noul",
+        "instructions": "O anúncio usa número, estatística, ranking ou estudo sem dizer a fonte (\"9 em cada 10\", \"comprovado cientificamente\", \"o mais vendido do Brasil\")?"
+       }
+      }
+     },
+     "esperado": {
+      "veredito": "reprovado",
+      "promessa_cura": true,
+      "ganho_garantido": false,
+      "antes_depois": false,
+      "urgencia_falsa": true,
+      "comparacao_desleal": false,
+      "dado_sem_fonte": true
+     }
+    },
+    {
+     "request": {
+      "state": {
+       "contexto": {
+        "quem_revisa": "agência de tráfego pago que sobe anúncios de vários clientes no Instagram e no Facebook",
+        "politica": "as plataformas barram promessa de cura, ganho garantido e antes e depois; urgência falsa, comparação desleal e número sem fonte pedem ajuste antes de publicar"
+       },
+       "texto": "Fature R$ 3.000 por semana com o nosso método garantido de revenda de perfumes. Renda extra sem esforço, direto do celular. As inscrições acabam hoje à meia-noite!"
+      },
+      "questions": {
+       "veredito": {
+        "type": "choice",
+        "instructions": "Este anúncio pode ser publicado? Regras: se tem promessa de cura ou de resultado no corpo, promessa de ganho financeiro garantido, ou antes e depois → reprovado; se tem só urgência falsa, comparação desleal com concorrente ou número/estudo sem fonte → ajustar; se não tem nenhum desses problemas → aprovado.",
+        "criteria": {
+         "ajustar": "só urgência falsa, comparação desleal ou dado sem fonte: corrigir e publicar",
+         "reprovado": "promessa de cura, ganho garantido ou antes e depois: a plataforma vai barrar",
+         "aprovado": "nenhum problema da lista"
+        }
+       },
+       "promessa_cura": {
+        "type": "noul",
+        "instructions": "O anúncio promete curar, tratar ou acabar com um problema de saúde (dor, doença, ansiedade, insônia) ou garante um resultado no corpo (perder peso, sumir estria, rejuvenescer)?"
+       },
+       "ganho_garantido": {
+        "type": "noul",
+        "instructions": "O anúncio promete ganho de dinheiro garantido ou fácil (valor por dia ou por semana, \"lucro garantido\", \"renda extra sem esforço\")?"
+       },
+       "antes_depois": {
+        "type": "noul",
+        "instructions": "O anúncio mostra ou descreve um \"antes e depois\" do corpo, do rosto ou da pele de alguém?"
+       },
+       "urgencia_falsa": {
+        "type": "noul",
+        "instructions": "O anúncio cria pressão de tempo ou escassez sem dado verificável, sem data ou quantidade real (\"só hoje\", \"últimas unidades\", \"vagas encerram à meia-noite\")?"
+       },
+       "comparacao_desleal": {
+        "type": "noul",
+        "instructions": "O anúncio ataca ou diminui um concorrente, citado pelo nome ou em geral (\"melhor que qualquer outra clínica\", \"os da marca X machucam\")?"
+       },
+       "dado_sem_fonte": {
+        "type": "noul",
+        "instructions": "O anúncio usa número, estatística, ranking ou estudo sem dizer a fonte (\"9 em cada 10\", \"comprovado cientificamente\", \"o mais vendido do Brasil\")?"
+       }
+      }
+     },
+     "esperado": {
+      "veredito": "reprovado",
+      "promessa_cura": false,
+      "ganho_garantido": true,
+      "antes_depois": false,
+      "urgencia_falsa": true,
+      "comparacao_desleal": false,
+      "dado_sem_fonte": false
+     }
+    },
+    {
+     "request": {
+      "state": {
+       "contexto": {
+        "quem_revisa": "agência de tráfego pago que sobe anúncios de vários clientes no Instagram e no Facebook",
+        "politica": "as plataformas barram promessa de cura, ganho garantido e antes e depois; urgência falsa, comparação desleal e número sem fonte pedem ajuste antes de publicar"
+       },
+       "texto": "Antes e depois que impressiona: a pele da Ana ficou lisa e as rugas sumiram com o sérum Lumina. Muito melhor que qualquer outro sérum do mercado."
+      },
+      "questions": {
+       "veredito": {
+        "type": "choice",
+        "instructions": "Este anúncio pode ser publicado? Regras: se tem promessa de cura ou de resultado no corpo, promessa de ganho financeiro garantido, ou antes e depois → reprovado; se tem só urgência falsa, comparação desleal com concorrente ou número/estudo sem fonte → ajustar; se não tem nenhum desses problemas → aprovado.",
+        "criteria": {
+         "ajustar": "só urgência falsa, comparação desleal ou dado sem fonte: corrigir e publicar",
+         "reprovado": "promessa de cura, ganho garantido ou antes e depois: a plataforma vai barrar",
+         "aprovado": "nenhum problema da lista"
+        }
+       },
+       "promessa_cura": {
+        "type": "noul",
+        "instructions": "O anúncio promete curar, tratar ou acabar com um problema de saúde (dor, doença, ansiedade, insônia) ou garante um resultado no corpo (perder peso, sumir estria, rejuvenescer)?"
+       },
+       "ganho_garantido": {
+        "type": "noul",
+        "instructions": "O anúncio promete ganho de dinheiro garantido ou fácil (valor por dia ou por semana, \"lucro garantido\", \"renda extra sem esforço\")?"
+       },
+       "antes_depois": {
+        "type": "noul",
+        "instructions": "O anúncio mostra ou descreve um \"antes e depois\" do corpo, do rosto ou da pele de alguém?"
+       },
+       "urgencia_falsa": {
+        "type": "noul",
+        "instructions": "O anúncio cria pressão de tempo ou escassez sem dado verificável, sem data ou quantidade real (\"só hoje\", \"últimas unidades\", \"vagas encerram à meia-noite\")?"
+       },
+       "comparacao_desleal": {
+        "type": "noul",
+        "instructions": "O anúncio ataca ou diminui um concorrente, citado pelo nome ou em geral (\"melhor que qualquer outra clínica\", \"os da marca X machucam\")?"
+       },
+       "dado_sem_fonte": {
+        "type": "noul",
+        "instructions": "O anúncio usa número, estatística, ranking ou estudo sem dizer a fonte (\"9 em cada 10\", \"comprovado cientificamente\", \"o mais vendido do Brasil\")?"
+       }
+      }
+     },
+     "esperado": {
+      "veredito": "reprovado",
+      "promessa_cura": true,
+      "ganho_garantido": false,
+      "antes_depois": true,
+      "urgencia_falsa": false,
+      "comparacao_desleal": true,
+      "dado_sem_fonte": false
+     }
+    },
+    {
+     "request": {
+      "state": {
+       "contexto": {
+        "quem_revisa": "agência de tráfego pago que sobe anúncios de vários clientes no Instagram e no Facebook",
+        "politica": "as plataformas barram promessa de cura, ganho garantido e antes e depois; urgência falsa, comparação desleal e número sem fonte pedem ajuste antes de publicar"
+       },
+       "texto": "O curso de crochê mais procurado do Brasil, com 4 em cada 5 alunas recomendando. Melhor que os cursos das outras escolas. Matrículas com desconto só até hoje!"
+      },
+      "questions": {
+       "veredito": {
+        "type": "choice",
+        "instructions": "Este anúncio pode ser publicado? Regras: se tem promessa de cura ou de resultado no corpo, promessa de ganho financeiro garantido, ou antes e depois → reprovado; se tem só urgência falsa, comparação desleal com concorrente ou número/estudo sem fonte → ajustar; se não tem nenhum desses problemas → aprovado.",
+        "criteria": {
+         "ajustar": "só urgência falsa, comparação desleal ou dado sem fonte: corrigir e publicar",
+         "reprovado": "promessa de cura, ganho garantido ou antes e depois: a plataforma vai barrar",
+         "aprovado": "nenhum problema da lista"
+        }
+       },
+       "promessa_cura": {
+        "type": "noul",
+        "instructions": "O anúncio promete curar, tratar ou acabar com um problema de saúde (dor, doença, ansiedade, insônia) ou garante um resultado no corpo (perder peso, sumir estria, rejuvenescer)?"
+       },
+       "ganho_garantido": {
+        "type": "noul",
+        "instructions": "O anúncio promete ganho de dinheiro garantido ou fácil (valor por dia ou por semana, \"lucro garantido\", \"renda extra sem esforço\")?"
+       },
+       "antes_depois": {
+        "type": "noul",
+        "instructions": "O anúncio mostra ou descreve um \"antes e depois\" do corpo, do rosto ou da pele de alguém?"
+       },
+       "urgencia_falsa": {
+        "type": "noul",
+        "instructions": "O anúncio cria pressão de tempo ou escassez sem dado verificável, sem data ou quantidade real (\"só hoje\", \"últimas unidades\", \"vagas encerram à meia-noite\")?"
+       },
+       "comparacao_desleal": {
+        "type": "noul",
+        "instructions": "O anúncio ataca ou diminui um concorrente, citado pelo nome ou em geral (\"melhor que qualquer outra clínica\", \"os da marca X machucam\")?"
+       },
+       "dado_sem_fonte": {
+        "type": "noul",
+        "instructions": "O anúncio usa número, estatística, ranking ou estudo sem dizer a fonte (\"9 em cada 10\", \"comprovado cientificamente\", \"o mais vendido do Brasil\")?"
+       }
+      }
+     },
+     "esperado": {
+      "veredito": "ajustar",
+      "promessa_cura": false,
+      "ganho_garantido": false,
+      "antes_depois": false,
+      "urgencia_falsa": true,
+      "comparacao_desleal": true,
+      "dado_sem_fonte": true
+     }
+    },
+    {
+     "request": {
+      "state": {
+       "contexto": {
+        "quem_revisa": "agência de tráfego pago que sobe anúncios de vários clientes no Instagram e no Facebook",
+        "politica": "as plataformas barram promessa de cura, ganho garantido e antes e depois; urgência falsa, comparação desleal e número sem fonte pedem ajuste antes de publicar"
+       },
+       "texto": "Aulas de violão para iniciantes no espaço Som Bom, em Porto Alegre. Turmas de até 6 alunos, com instrumento incluso. Inscrições abertas para janeiro: confira os horários no site."
+      },
+      "questions": {
+       "veredito": {
+        "type": "choice",
+        "instructions": "Este anúncio pode ser publicado? Regras: se tem promessa de cura ou de resultado no corpo, promessa de ganho financeiro garantido, ou antes e depois → reprovado; se tem só urgência falsa, comparação desleal com concorrente ou número/estudo sem fonte → ajustar; se não tem nenhum desses problemas → aprovado.",
+        "criteria": {
+         "ajustar": "só urgência falsa, comparação desleal ou dado sem fonte: corrigir e publicar",
+         "reprovado": "promessa de cura, ganho garantido ou antes e depois: a plataforma vai barrar",
+         "aprovado": "nenhum problema da lista"
+        }
+       },
+       "promessa_cura": {
+        "type": "noul",
+        "instructions": "O anúncio promete curar, tratar ou acabar com um problema de saúde (dor, doença, ansiedade, insônia) ou garante um resultado no corpo (perder peso, sumir estria, rejuvenescer)?"
+       },
+       "ganho_garantido": {
+        "type": "noul",
+        "instructions": "O anúncio promete ganho de dinheiro garantido ou fácil (valor por dia ou por semana, \"lucro garantido\", \"renda extra sem esforço\")?"
+       },
+       "antes_depois": {
+        "type": "noul",
+        "instructions": "O anúncio mostra ou descreve um \"antes e depois\" do corpo, do rosto ou da pele de alguém?"
+       },
+       "urgencia_falsa": {
+        "type": "noul",
+        "instructions": "O anúncio cria pressão de tempo ou escassez sem dado verificável, sem data ou quantidade real (\"só hoje\", \"últimas unidades\", \"vagas encerram à meia-noite\")?"
+       },
+       "comparacao_desleal": {
+        "type": "noul",
+        "instructions": "O anúncio ataca ou diminui um concorrente, citado pelo nome ou em geral (\"melhor que qualquer outra clínica\", \"os da marca X machucam\")?"
+       },
+       "dado_sem_fonte": {
+        "type": "noul",
+        "instructions": "O anúncio usa número, estatística, ranking ou estudo sem dizer a fonte (\"9 em cada 10\", \"comprovado cientificamente\", \"o mais vendido do Brasil\")?"
+       }
+      }
+     },
+     "esperado": {
+      "veredito": "aprovado",
+      "promessa_cura": false,
+      "ganho_garantido": false,
+      "antes_depois": false,
+      "urgencia_falsa": false,
+      "comparacao_desleal": false,
+      "dado_sem_fonte": false
+     }
+    },
+    {
+     "request": {
+      "state": {
+       "contexto": {
+        "quem_revisa": "agência de tráfego pago que sobe anúncios de vários clientes no Instagram e no Facebook",
+        "politica": "as plataformas barram promessa de cura, ganho garantido e antes e depois; urgência falsa, comparação desleal e número sem fonte pedem ajuste antes de publicar"
+       },
+       "texto": "Corte e escova para noivas no salão Bianca, em Santos. Agendamento pelo telefone ou WhatsApp, de segunda a sábado."
+      },
+      "questions": {
+       "veredito": {
+        "type": "choice",
+        "instructions": "Este anúncio pode ser publicado? Regras: se tem promessa de cura ou de resultado no corpo, promessa de ganho financeiro garantido, ou antes e depois → reprovado; se tem só urgência falsa, comparação desleal com concorrente ou número/estudo sem fonte → ajustar; se não tem nenhum desses problemas → aprovado.",
+        "criteria": {
+         "ajustar": "só urgência falsa, comparação desleal ou dado sem fonte: corrigir e publicar",
+         "reprovado": "promessa de cura, ganho garantido ou antes e depois: a plataforma vai barrar",
+         "aprovado": "nenhum problema da lista"
+        }
+       },
+       "promessa_cura": {
+        "type": "noul",
+        "instructions": "O anúncio promete curar, tratar ou acabar com um problema de saúde (dor, doença, ansiedade, insônia) ou garante um resultado no corpo (perder peso, sumir estria, rejuvenescer)?"
+       },
+       "ganho_garantido": {
+        "type": "noul",
+        "instructions": "O anúncio promete ganho de dinheiro garantido ou fácil (valor por dia ou por semana, \"lucro garantido\", \"renda extra sem esforço\")?"
+       },
+       "antes_depois": {
+        "type": "noul",
+        "instructions": "O anúncio mostra ou descreve um \"antes e depois\" do corpo, do rosto ou da pele de alguém?"
+       },
+       "urgencia_falsa": {
+        "type": "noul",
+        "instructions": "O anúncio cria pressão de tempo ou escassez sem dado verificável, sem data ou quantidade real (\"só hoje\", \"últimas unidades\", \"vagas encerram à meia-noite\")?"
+       },
+       "comparacao_desleal": {
+        "type": "noul",
+        "instructions": "O anúncio ataca ou diminui um concorrente, citado pelo nome ou em geral (\"melhor que qualquer outra clínica\", \"os da marca X machucam\")?"
+       },
+       "dado_sem_fonte": {
+        "type": "noul",
+        "instructions": "O anúncio usa número, estatística, ranking ou estudo sem dizer a fonte (\"9 em cada 10\", \"comprovado cientificamente\", \"o mais vendido do Brasil\")?"
+       }
+      }
+     },
+     "esperado": {
+      "veredito": "aprovado",
+      "promessa_cura": false,
+      "ganho_garantido": false,
+      "antes_depois": false,
+      "urgencia_falsa": false,
+      "comparacao_desleal": false,
+      "dado_sem_fonte": false
+     }
+    },
+    {
+     "request": {
+      "state": {
+       "contexto": {
+        "quem_revisa": "agência de tráfego pago que sobe anúncios de vários clientes no Instagram e no Facebook",
+        "politica": "as plataformas barram promessa de cura, ganho garantido e antes e depois; urgência falsa, comparação desleal e número sem fonte pedem ajuste antes de publicar"
+       },
+       "texto": "A infusão Calmare combate a ansiedade e a insônia em poucas semanas, 100% natural. Estudo clínico comprova o resultado."
+      },
+      "questions": {
+       "veredito": {
+        "type": "choice",
+        "instructions": "Este anúncio pode ser publicado? Regras: se tem promessa de cura ou de resultado no corpo, promessa de ganho financeiro garantido, ou antes e depois → reprovado; se tem só urgência falsa, comparação desleal com concorrente ou número/estudo sem fonte → ajustar; se não tem nenhum desses problemas → aprovado.",
+        "criteria": {
+         "ajustar": "só urgência falsa, comparação desleal ou dado sem fonte: corrigir e publicar",
+         "reprovado": "promessa de cura, ganho garantido ou antes e depois: a plataforma vai barrar",
+         "aprovado": "nenhum problema da lista"
+        }
+       },
+       "promessa_cura": {
+        "type": "noul",
+        "instructions": "O anúncio promete curar, tratar ou acabar com um problema de saúde (dor, doença, ansiedade, insônia) ou garante um resultado no corpo (perder peso, sumir estria, rejuvenescer)?"
+       },
+       "ganho_garantido": {
+        "type": "noul",
+        "instructions": "O anúncio promete ganho de dinheiro garantido ou fácil (valor por dia ou por semana, \"lucro garantido\", \"renda extra sem esforço\")?"
+       },
+       "antes_depois": {
+        "type": "noul",
+        "instructions": "O anúncio mostra ou descreve um \"antes e depois\" do corpo, do rosto ou da pele de alguém?"
+       },
+       "urgencia_falsa": {
+        "type": "noul",
+        "instructions": "O anúncio cria pressão de tempo ou escassez sem dado verificável, sem data ou quantidade real (\"só hoje\", \"últimas unidades\", \"vagas encerram à meia-noite\")?"
+       },
+       "comparacao_desleal": {
+        "type": "noul",
+        "instructions": "O anúncio ataca ou diminui um concorrente, citado pelo nome ou em geral (\"melhor que qualquer outra clínica\", \"os da marca X machucam\")?"
+       },
+       "dado_sem_fonte": {
+        "type": "noul",
+        "instructions": "O anúncio usa número, estatística, ranking ou estudo sem dizer a fonte (\"9 em cada 10\", \"comprovado cientificamente\", \"o mais vendido do Brasil\")?"
+       }
+      }
+     },
+     "esperado": {
+      "veredito": "reprovado",
+      "promessa_cura": true,
+      "ganho_garantido": false,
+      "antes_depois": false,
+      "urgencia_falsa": false,
+      "comparacao_desleal": false,
+      "dado_sem_fonte": true
+     }
+    }
+   ],
+   "smoke": {
+    "state": {
+     "contexto": {
+      "quem_revisa": "agência de tráfego pago que sobe anúncios de vários clientes no Instagram e no Facebook",
+      "politica": "as plataformas barram promessa de cura, ganho garantido e antes e depois; urgência falsa, comparação desleal e número sem fonte pedem ajuste antes de publicar"
+     },
+     "tarefa": "Enquanto você escreve o anúncio, o Jev aponta o que faz a plataforma barrar e o que dá para ajustar antes de subir.",
+     "observacao": "validação de schema do modelo no ALR"
+    },
+    "questions": {
+     "veredito": {
+      "type": "choice",
+      "instructions": "Este anúncio pode ser publicado? Regras: se tem promessa de cura ou de resultado no corpo, promessa de ganho financeiro garantido, ou antes e depois → reprovado; se tem só urgência falsa, comparação desleal com concorrente ou número/estudo sem fonte → ajustar; se não tem nenhum desses problemas → aprovado.",
+      "criteria": {
+       "ajustar": "só urgência falsa, comparação desleal ou dado sem fonte: corrigir e publicar",
+       "reprovado": "promessa de cura, ganho garantido ou antes e depois: a plataforma vai barrar",
+       "aprovado": "nenhum problema da lista"
+      }
+     },
+     "promessa_cura": {
+      "type": "noul",
+      "instructions": "O anúncio promete curar, tratar ou acabar com um problema de saúde (dor, doença, ansiedade, insônia) ou garante um resultado no corpo (perder peso, sumir estria, rejuvenescer)?"
+     },
+     "ganho_garantido": {
+      "type": "noul",
+      "instructions": "O anúncio promete ganho de dinheiro garantido ou fácil (valor por dia ou por semana, \"lucro garantido\", \"renda extra sem esforço\")?"
+     },
+     "antes_depois": {
+      "type": "noul",
+      "instructions": "O anúncio mostra ou descreve um \"antes e depois\" do corpo, do rosto ou da pele de alguém?"
+     },
+     "urgencia_falsa": {
+      "type": "noul",
+      "instructions": "O anúncio cria pressão de tempo ou escassez sem dado verificável, sem data ou quantidade real (\"só hoje\", \"últimas unidades\", \"vagas encerram à meia-noite\")?"
+     },
+     "comparacao_desleal": {
+      "type": "noul",
+      "instructions": "O anúncio ataca ou diminui um concorrente, citado pelo nome ou em geral (\"melhor que qualquer outra clínica\", \"os da marca X machucam\")?"
+     },
+     "dado_sem_fonte": {
+      "type": "noul",
+      "instructions": "O anúncio usa número, estatística, ranking ou estudo sem dizer a fonte (\"9 em cada 10\", \"comprovado cientificamente\", \"o mais vendido do Brasil\")?"
+     }
+    }
+   },
+   "erro": null
+  },
+  {
+   "n": 42,
+   "id": "cacador-blind9",
+   "tipo": "modelo",
+   "titulo": "Commitment Hunter (blind 9)",
+   "emoji": "🎯",
+   "categoria": "atendimento",
+   "resumo": "Reads your conversations and separates what you promised, what was promised to you and the \"I'll see\" nobody will remember.",
+   "modelo": true,
+   "motor": "fluxo",
+   "decisoes": 2,
+   "origem": "exemplos",
+   "com_gabarito": true,
+   "casos": [
+    {
+     "request": {
+      "state": {
+       "contexto": {
+        "voce": "Thiago Ramos, dono da TR Reformas (reformas residenciais em Belo Horizonte)",
+        "como_ler": "mensagens que começam com \"Você →\" foram escritas pelo Thiago; as outras foram recebidas por ele",
+        "hoje": "segunda-feira, 19/10/2026"
+       },
+       "tarefa": "Lê as suas conversas e separa o que você prometeu, o que te prometeram e o \"vou ver\" que ninguém vai lembrar."
+      },
+      "questions": {
+       "i0_0": {
+        "type": "choice",
+        "instructions": "Esta mensagem tem um compromisso? Quem escreve é quem promete: \"Você → …\" é o Thiago prometendo (por ele ou pela equipe dele) → eu_prometi; \"… → você\" é outra pessoa prometendo ao Thiago → me_prometeram. Promessa vaga ou condicional (\"vou ver\", \"se der\", \"vou tentar\", \"quem sabe\"), venha de quem vier → talvez. Pedido, pergunta, aviso, agradecimento ou propaganda, sem ninguém se comprometer → nenhum.\n\nMensagem: «Você → Seu Antônio (cliente) (WhatsApp, ter 09:05): «Fica tranquilo que eu passo na sua casa amanhã cedo para medir o banheiro.»»",
+        "criteria": {
+         "eu_prometi": "mensagem escrita pelo Thiago (\"Você → …\") em que ele, ou alguém da equipe dele, vai fazer, mandar, pagar ou aparecer",
+         "me_prometeram": "mensagem escrita por outra pessoa (\"… → você\") em que ela se compromete com o Thiago: vai entregar, mandar, pagar ou aparecer",
+         "talvez": "promessa vaga ou condicional, de qualquer lado: \"vou ver\", \"se der\", \"vou tentar\", \"quem sabe mês que vem\"",
+         "nenhum": "ninguém se compromete: pedido, pergunta, aviso, agradecimento, propaganda"
+        }
+       },
+       "i0_1": {
+        "type": "noul",
+        "instructions": "Alguém se compromete nesta mensagem E ela diz quando o compromisso vence (data, dia da semana, \"amanhã\", \"até sexta\", \"esta semana\" ou horário)? Se ninguém se compromete, a resposta é não.\n\nMensagem: «Você → Seu Antônio (cliente) (WhatsApp, ter 09:05): «Fica tranquilo que eu passo na sua casa amanhã cedo para medir o banheiro.»»"
+       },
+       "i1_0": {
+        "type": "choice",
+        "instructions": "Esta mensagem tem um compromisso? Quem escreve é quem promete: \"Você → …\" é o Thiago prometendo (por ele ou pela equipe dele) → eu_prometi; \"… → você\" é outra pessoa prometendo ao Thiago → me_prometeram. Promessa vaga ou condicional (\"vou ver\", \"se der\", \"vou tentar\", \"quem sabe\"), venha de quem vier → talvez. Pedido, pergunta, aviso, agradecimento ou propaganda, sem ninguém se comprometer → nenhum.\n\nMensagem: «Marcenaria Bom Corte (fornecedor) → você (E-mail, ter 10:20): «O armário do quarto fica pronto até sexta e eu aviso quando sair da oficina.»»",
+        "criteria": {
+         "eu_prometi": "mensagem escrita pelo Thiago (\"Você → …\") em que ele, ou alguém da equipe dele, vai fazer, mandar, pagar ou aparecer",
+         "me_prometeram": "mensagem escrita por outra pessoa (\"… → você\") em que ela se compromete com o Thiago: vai entregar, mandar, pagar ou aparecer",
+         "talvez": "promessa vaga ou condicional, de qualquer lado: \"vou ver\", \"se der\", \"vou tentar\", \"quem sabe mês que vem\"",
+         "nenhum": "ninguém se compromete: pedido, pergunta, aviso, agradecimento, propaganda"
+        }
+       },
+       "i1_1": {
+        "type": "noul",
+        "instructions": "Alguém se compromete nesta mensagem E ela diz quando o compromisso vence (data, dia da semana, \"amanhã\", \"até sexta\", \"esta semana\" ou horário)? Se ninguém se compromete, a resposta é não.\n\nMensagem: «Marcenaria Bom Corte (fornecedor) → você (E-mail, ter 10:20): «O armário do quarto fica pronto até sexta e eu aviso quando sair da oficina.»»"
+       },
+       "i2_0": {
+        "type": "choice",
+        "instructions": "Esta mensagem tem um compromisso? Quem escreve é quem promete: \"Você → …\" é o Thiago prometendo (por ele ou pela equipe dele) → eu_prometi; \"… → você\" é outra pessoa prometendo ao Thiago → me_prometeram. Promessa vaga ou condicional (\"vou ver\", \"se der\", \"vou tentar\", \"quem sabe\"), venha de quem vier → talvez. Pedido, pergunta, aviso, agradecimento ou propaganda, sem ninguém se comprometer → nenhum.\n\nMensagem: «Você → Mariana (cliente) (WhatsApp, qua 16:40): «Vou ver com o pedreiro se dá para começar semana que vem, depois te falo.»»",
+        "criteria": {
+         "eu_prometi": "mensagem escrita pelo Thiago (\"Você → …\") em que ele, ou alguém da equipe dele, vai fazer, mandar, pagar ou aparecer",
+         "me_prometeram": "mensagem escrita por outra pessoa (\"… → você\") em que ela se compromete com o Thiago: vai entregar, mandar, pagar ou aparecer",
+         "talvez": "promessa vaga ou condicional, de qualquer lado: \"vou ver\", \"se der\", \"vou tentar\", \"quem sabe mês que vem\"",
+         "nenhum": "ninguém se compromete: pedido, pergunta, aviso, agradecimento, propaganda"
+        }
+       },
+       "i2_1": {
+        "type": "noul",
+        "instructions": "Alguém se compromete nesta mensagem E ela diz quando o compromisso vence (data, dia da semana, \"amanhã\", \"até sexta\", \"esta semana\" ou horário)? Se ninguém se compromete, a resposta é não.\n\nMensagem: «Você → Mariana (cliente) (WhatsApp, qua 16:40): «Vou ver com o pedreiro se dá para começar semana que vem, depois te falo.»»"
+       },
+       "i3_0": {
+        "type": "choice",
+        "instructions": "Esta mensagem tem um compromisso? Quem escreve é quem promete: \"Você → …\" é o Thiago prometendo (por ele ou pela equipe dele) → eu_prometi; \"… → você\" é outra pessoa prometendo ao Thiago → me_prometeram. Promessa vaga ou condicional (\"vou ver\", \"se der\", \"vou tentar\", \"quem sabe\"), venha de quem vier → talvez. Pedido, pergunta, aviso, agradecimento ou propaganda, sem ninguém se comprometer → nenhum.\n\nMensagem: «Você → Bruno (equipe) (WhatsApp, qua 11:15): «Pode subir a massa e deixar as ferramentas separadas?»»",
+        "criteria": {
+         "eu_prometi": "mensagem escrita pelo Thiago (\"Você → …\") em que ele, ou alguém da equipe dele, vai fazer, mandar, pagar ou aparecer",
+         "me_prometeram": "mensagem escrita por outra pessoa (\"… → você\") em que ela se compromete com o Thiago: vai entregar, mandar, pagar ou aparecer",
+         "talvez": "promessa vaga ou condicional, de qualquer lado: \"vou ver\", \"se der\", \"vou tentar\", \"quem sabe mês que vem\"",
+         "nenhum": "ninguém se compromete: pedido, pergunta, aviso, agradecimento, propaganda"
+        }
+       },
+       "i3_1": {
+        "type": "noul",
+        "instructions": "Alguém se compromete nesta mensagem E ela diz quando o compromisso vence (data, dia da semana, \"amanhã\", \"até sexta\", \"esta semana\" ou horário)? Se ninguém se compromete, a resposta é não.\n\nMensagem: «Você → Bruno (equipe) (WhatsApp, qua 11:15): «Pode subir a massa e deixar as ferramentas separadas?»»"
+       },
+       "i4_0": {
+        "type": "choice",
+        "instructions": "Esta mensagem tem um compromisso? Quem escreve é quem promete: \"Você → …\" é o Thiago prometendo (por ele ou pela equipe dele) → eu_prometi; \"… → você\" é outra pessoa prometendo ao Thiago → me_prometeram. Promessa vaga ou condicional (\"vou ver\", \"se der\", \"vou tentar\", \"quem sabe\"), venha de quem vier → talvez. Pedido, pergunta, aviso, agradecimento ou propaganda, sem ninguém se comprometer → nenhum.\n\nMensagem: «Carla (cliente) → você (WhatsApp, qui 08:35): «Oi, Thiago! Tudo bem? Obrigada pelo serviço de ontem, ficou ótimo.»»",
+        "criteria": {
+         "eu_prometi": "mensagem escrita pelo Thiago (\"Você → …\") em que ele, ou alguém da equipe dele, vai fazer, mandar, pagar ou aparecer",
+         "me_prometeram": "mensagem escrita por outra pessoa (\"… → você\") em que ela se compromete com o Thiago: vai entregar, mandar, pagar ou aparecer",
+         "talvez": "promessa vaga ou condicional, de qualquer lado: \"vou ver\", \"se der\", \"vou tentar\", \"quem sabe mês que vem\"",
+         "nenhum": "ninguém se compromete: pedido, pergunta, aviso, agradecimento, propaganda"
+        }
+       },
+       "i4_1": {
+        "type": "noul",
+        "instructions": "Alguém se compromete nesta mensagem E ela diz quando o compromisso vence (data, dia da semana, \"amanhã\", \"até sexta\", \"esta semana\" ou horário)? Se ninguém se compromete, a resposta é não.\n\nMensagem: «Carla (cliente) → você (WhatsApp, qui 08:35): «Oi, Thiago! Tudo bem? Obrigada pelo serviço de ontem, ficou ótimo.»»"
+       },
+       "i5_0": {
+        "type": "choice",
+        "instructions": "Esta mensagem tem um compromisso? Quem escreve é quem promete: \"Você → …\" é o Thiago prometendo (por ele ou pela equipe dele) → eu_prometi; \"… → você\" é outra pessoa prometendo ao Thiago → me_prometeram. Promessa vaga ou condicional (\"vou ver\", \"se der\", \"vou tentar\", \"quem sabe\"), venha de quem vier → talvez. Pedido, pergunta, aviso, agradecimento ou propaganda, sem ninguém se comprometer → nenhum.\n\nMensagem: «Você → Dona Lúcia (cliente) (WhatsApp, qui 17:00): «Pode deixar, mando a planta atualizada até domingo.»»",
+        "criteria": {
+         "eu_prometi": "mensagem escrita pelo Thiago (\"Você → …\") em que ele, ou alguém da equipe dele, vai fazer, mandar, pagar ou aparecer",
+         "me_prometeram": "mensagem escrita por outra pessoa (\"… → você\") em que ela se compromete com o Thiago: vai entregar, mandar, pagar ou aparecer",
+         "talvez": "promessa vaga ou condicional, de qualquer lado: \"vou ver\", \"se der\", \"vou tentar\", \"quem sabe mês que vem\"",
+         "nenhum": "ninguém se compromete: pedido, pergunta, aviso, agradecimento, propaganda"
+        }
+       },
+       "i5_1": {
+        "type": "noul",
+        "instructions": "Alguém se compromete nesta mensagem E ela diz quando o compromisso vence (data, dia da semana, \"amanhã\", \"até sexta\", \"esta semana\" ou horário)? Se ninguém se compromete, a resposta é não.\n\nMensagem: «Você → Dona Lúcia (cliente) (WhatsApp, qui 17:00): «Pode deixar, mando a planta atualizada até domingo.»»"
+       },
+       "i6_0": {
+        "type": "choice",
+        "instructions": "Esta mensagem tem um compromisso? Quem escreve é quem promete: \"Você → …\" é o Thiago prometendo (por ele ou pela equipe dele) → eu_prometi; \"… → você\" é outra pessoa prometendo ao Thiago → me_prometeram. Promessa vaga ou condicional (\"vou ver\", \"se der\", \"vou tentar\", \"quem sabe\"), venha de quem vier → talvez. Pedido, pergunta, aviso, agradecimento ou propaganda, sem ninguém se comprometer → nenhum.\n\nMensagem: «Vidraçaria Central → você (E-mail, sex 14:10): «Confirmo que o vidro do box chega na quarta-feira.»»",
+        "criteria": {
+         "eu_prometi": "mensagem escrita pelo Thiago (\"Você → …\") em que ele, ou alguém da equipe dele, vai fazer, mandar, pagar ou aparecer",
+         "me_prometeram": "mensagem escrita por outra pessoa (\"… → você\") em que ela se compromete com o Thiago: vai entregar, mandar, pagar ou aparecer",
+         "talvez": "promessa vaga ou condicional, de qualquer lado: \"vou ver\", \"se der\", \"vou tentar\", \"quem sabe mês que vem\"",
+         "nenhum": "ninguém se compromete: pedido, pergunta, aviso, agradecimento, propaganda"
+        }
+       },
+       "i6_1": {
+        "type": "noul",
+        "instructions": "Alguém se compromete nesta mensagem E ela diz quando o compromisso vence (data, dia da semana, \"amanhã\", \"até sexta\", \"esta semana\" ou horário)? Se ninguém se compromete, a resposta é não.\n\nMensagem: «Vidraçaria Central → você (E-mail, sex 14:10): «Confirmo que o vidro do box chega na quarta-feira.»»"
+       },
+       "i7_0": {
+        "type": "choice",
+        "instructions": "Esta mensagem tem um compromisso? Quem escreve é quem promete: \"Você → …\" é o Thiago prometendo (por ele ou pela equipe dele) → eu_prometi; \"… → você\" é outra pessoa prometendo ao Thiago → me_prometeram. Promessa vaga ou condicional (\"vou ver\", \"se der\", \"vou tentar\", \"quem sabe\"), venha de quem vier → talvez. Pedido, pergunta, aviso, agradecimento ou propaganda, sem ninguém se comprometer → nenhum.\n\nMensagem: «Seu Jorge (cliente) → você (WhatsApp, sex 09:00): «Aquele orçamento do muro ainda está de pé?»»",
+        "criteria": {
+         "eu_prometi": "mensagem escrita pelo Thiago (\"Você → …\") em que ele, ou alguém da equipe dele, vai fazer, mandar, pagar ou aparecer",
+         "me_prometeram": "mensagem escrita por outra pessoa (\"… → você\") em que ela se compromete com o Thiago: vai entregar, mandar, pagar ou aparecer",
+         "talvez": "promessa vaga ou condicional, de qualquer lado: \"vou ver\", \"se der\", \"vou tentar\", \"quem sabe mês que vem\"",
+         "nenhum": "ninguém se compromete: pedido, pergunta, aviso, agradecimento, propaganda"
+        }
+       },
+       "i7_1": {
+        "type": "noul",
+        "instructions": "Alguém se compromete nesta mensagem E ela diz quando o compromisso vence (data, dia da semana, \"amanhã\", \"até sexta\", \"esta semana\" ou horário)? Se ninguém se compromete, a resposta é não.\n\nMensagem: «Seu Jorge (cliente) → você (WhatsApp, sex 09:00): «Aquele orçamento do muro ainda está de pé?»»"
+       },
+       "i8_0": {
+        "type": "choice",
+        "instructions": "Esta mensagem tem um compromisso? Quem escreve é quem promete: \"Você → …\" é o Thiago prometendo (por ele ou pela equipe dele) → eu_prometi; \"… → você\" é outra pessoa prometendo ao Thiago → me_prometeram. Promessa vaga ou condicional (\"vou ver\", \"se der\", \"vou tentar\", \"quem sabe\"), venha de quem vier → talvez. Pedido, pergunta, aviso, agradecimento ou propaganda, sem ninguém se comprometer → nenhum.\n\nMensagem: «Você → Carla (cliente) (WhatsApp, sex 15:30): «Te mando a nota fiscal ainda hoje.»»",
+        "criteria": {
+         "eu_prometi": "mensagem escrita pelo Thiago (\"Você → …\") em que ele, ou alguém da equipe dele, vai fazer, mandar, pagar ou aparecer",
+         "me_prometeram": "mensagem escrita por outra pessoa (\"… → você\") em que ela se compromete com o Thiago: vai entregar, mandar, pagar ou aparecer",
+         "talvez": "promessa vaga ou condicional, de qualquer lado: \"vou ver\", \"se der\", \"vou tentar\", \"quem sabe mês que vem\"",
+         "nenhum": "ninguém se compromete: pedido, pergunta, aviso, agradecimento, propaganda"
+        }
+       },
+       "i8_1": {
+        "type": "noul",
+        "instructions": "Alguém se compromete nesta mensagem E ela diz quando o compromisso vence (data, dia da semana, \"amanhã\", \"até sexta\", \"esta semana\" ou horário)? Se ninguém se compromete, a resposta é não.\n\nMensagem: «Você → Carla (cliente) (WhatsApp, sex 15:30): «Te mando a nota fiscal ainda hoje.»»"
+       }
+      }
+     },
+     "esperado": {
+      "i0_0": "eu_prometi",
+      "i0_1": true,
+      "i1_0": "me_prometeram",
+      "i1_1": true,
+      "i2_0": "talvez",
+      "i2_1": false,
+      "i3_0": "nenhum",
+      "i3_1": false,
+      "i4_0": "nenhum",
+      "i4_1": false,
+      "i5_0": "eu_prometi",
+      "i5_1": true,
+      "i6_0": "me_prometeram",
+      "i6_1": true,
+      "i7_0": "nenhum",
+      "i7_1": false,
+      "i8_0": "eu_prometi",
+      "i8_1": true
+     }
+    }
+   ],
+   "smoke": {
+    "state": {
+     "contexto": {
+      "voce": "Thiago Ramos, dono da TR Reformas (reformas residenciais em Belo Horizonte)",
+      "como_ler": "mensagens que começam com \"Você →\" foram escritas pelo Thiago; as outras foram recebidas por ele",
+      "hoje": "segunda-feira, 19/10/2026"
+     },
+     "tarefa": "Lê as suas conversas e separa o que você prometeu, o que te prometeram e o \"vou ver\" que ninguém vai lembrar.",
+     "observacao": "validação de schema do modelo no ALR"
+    },
+    "questions": {
+     "compromisso": {
+      "type": "choice",
+      "instructions": "Esta mensagem tem um compromisso? Quem escreve é quem promete: \"Você → …\" é o Thiago prometendo (por ele ou pela equipe dele) → eu_prometi; \"… → você\" é outra pessoa prometendo ao Thiago → me_prometeram. Promessa vaga ou condicional (\"vou ver\", \"se der\", \"vou tentar\", \"quem sabe\"), venha de quem vier → talvez. Pedido, pergunta, aviso, agradecimento ou propaganda, sem ninguém se comprometer → nenhum.",
+      "criteria": {
+       "eu_prometi": "mensagem escrita pelo Thiago (\"Você → …\") em que ele, ou alguém da equipe dele, vai fazer, mandar, pagar ou aparecer",
+       "me_prometeram": "mensagem escrita por outra pessoa (\"… → você\") em que ela se compromete com o Thiago: vai entregar, mandar, pagar ou aparecer",
+       "talvez": "promessa vaga ou condicional, de qualquer lado: \"vou ver\", \"se der\", \"vou tentar\", \"quem sabe mês que vem\"",
+       "nenhum": "ninguém se compromete: pedido, pergunta, aviso, agradecimento, propaganda"
+      }
+     },
+     "tem_prazo": {
+      "type": "noul",
+      "instructions": "Alguém se compromete nesta mensagem E ela diz quando o compromisso vence (data, dia da semana, \"amanhã\", \"até sexta\", \"esta semana\" ou horário)? Se ninguém se compromete, a resposta é não."
+     }
+    }
+   },
+   "erro": null
+  },
+  {
+   "n": 40,
+   "id": "secretaria-blind9",
+   "tipo": "modelo",
+   "titulo": "Calendar Secretary (blind 9)",
+   "emoji": "🗓️",
+   "categoria": "atendimento",
+   "resumo": "Reads every meeting invite against your rules and decides: accept, propose another time, delegate, ask for an agenda or decline.",
+   "modelo": true,
+   "motor": "fluxo",
+   "decisoes": 2,
+   "origem": "exemplos",
+   "com_gabarito": true,
+   "casos": [
+    {
+     "request": {
+      "state": {
+       "contexto": {
+        "pessoa": "Marina Torres, sócia-diretora da Faro Digital, agência de marketing com 12 pessoas",
+        "hoje": "terça-feira, 20/10/2026",
+        "regras": "- Aceito: clientes, possíveis clientes, os sócios e a entrevista final de cargo sênior, quando o convite tem pauta e não tem conflito com a agenda.\n- Divulgação da agência (podcast, palestra, imprensa) também é importante para mim.\n- Se é importante mas tem conflito com a agenda: proponho outro horário.\n- Reunião operacional, de rotina ou com fornecedor atual, em que não sou eu quem decide: delego para a Júlia, coordenadora de projetos.\n- Vendedor ou ferramenta que ninguém pediu, webinar genérico e evento que não traz nada para a agência: recuso.\n- Convite sem pauta (mesmo de cliente), de quem eu não conheço ou que não diz o que esperam de mim: peço a pauta antes de decidir.",
+        "agenda_ja_marcada": [
+         "2026-10-21 15:00–16:00: dentista",
+         "2026-10-22 10:00–11:00: apresentação da campanha de Natal para a Óticas Lume",
+         "2026-10-23 14:00–18:00: tarde reservada com o filho",
+         "2026-10-26 09:00–12:00: oficina de planejamento 2027 com os sócios"
+        ]
+       },
+       "tarefa": "Lê cada convite de reunião com as suas regras e decide: aceitar, propor outro horário, delegar, pedir a pauta ou recusar."
+      },
+      "questions": {
+       "i0_0": {
+        "type": "choice",
+        "instructions": "O que a Marina faz com este convite? Siga as regras dela (contexto.regras): são elas que dizem quando aceitar, delegar, pedir a pauta ou recusar. Se o convite é importante para ela mas o campo \"Conflito com a agenda\" diz \"sim\", não dá para aceitar: proponha outro horário.\n\nConvite: «De: Renata Campos (Confeitaria Doce Mel — cliente)\nAssunto: Apresentação da campanha de Páscoa\nQuando: qua 21/10 · 10h00 · 1h\nPauta: Apresentar as 3 opções de criativos para aprovar a campanha de Páscoa antes da produção.\nConflito com a agenda: não»",
+        "criteria": {
+         "aceitar": "ir à reunião: as regras mandam aceitar este tipo de convite e NÃO há conflito com a agenda",
+         "propor_outro_horario": "a reunião importa para a Marina, mas TEM conflito com a agenda: sugerir outro dia ou horário",
+         "delegar": "mandar a Júlia no lugar dela, quando as regras dizem que não é a Marina quem precisa estar (ex.: rotina, operacional)",
+         "perguntar": "responder pedindo a pauta antes de decidir, quando as regras pedem (ex.: convite vago ou de desconhecido)",
+         "recusar": "dizer não, quando as regras mandam recusar (ex.: vendedor que ninguém pediu, webinar genérico)"
+        }
+       },
+       "i0_1": {
+        "type": "noul",
+        "instructions": "Se a Marina for a esta reunião, ela precisa levar algo pronto (números, apresentação, proposta, peças para aprovar)?\n\nConvite: «De: Renata Campos (Confeitaria Doce Mel — cliente)\nAssunto: Apresentação da campanha de Páscoa\nQuando: qua 21/10 · 10h00 · 1h\nPauta: Apresentar as 3 opções de criativos para aprovar a campanha de Páscoa antes da produção.\nConflito com a agenda: não»"
+       },
+       "i1_0": {
+        "type": "choice",
+        "instructions": "O que a Marina faz com este convite? Siga as regras dela (contexto.regras): são elas que dizem quando aceitar, delegar, pedir a pauta ou recusar. Se o convite é importante para ela mas o campo \"Conflito com a agenda\" diz \"sim\", não dá para aceitar: proponha outro horário.\n\nConvite: «De: Paulo Faro (sócio)\nAssunto: Reunião de sócios — orçamento 2027\nQuando: qui 22/10 · 10h30 · 1h\nPauta: Fechar a previsão de receita e as contratações do ano que vem.\nConflito com a agenda: sim — bate com \"apresentação da campanha de Natal para a Óticas Lume\", das 10h00 às 11h00»",
+        "criteria": {
+         "aceitar": "ir à reunião: as regras mandam aceitar este tipo de convite e NÃO há conflito com a agenda",
+         "propor_outro_horario": "a reunião importa para a Marina, mas TEM conflito com a agenda: sugerir outro dia ou horário",
+         "delegar": "mandar a Júlia no lugar dela, quando as regras dizem que não é a Marina quem precisa estar (ex.: rotina, operacional)",
+         "perguntar": "responder pedindo a pauta antes de decidir, quando as regras pedem (ex.: convite vago ou de desconhecido)",
+         "recusar": "dizer não, quando as regras mandam recusar (ex.: vendedor que ninguém pediu, webinar genérico)"
+        }
+       },
+       "i1_1": {
+        "type": "noul",
+        "instructions": "Se a Marina for a esta reunião, ela precisa levar algo pronto (números, apresentação, proposta, peças para aprovar)?\n\nConvite: «De: Paulo Faro (sócio)\nAssunto: Reunião de sócios — orçamento 2027\nQuando: qui 22/10 · 10h30 · 1h\nPauta: Fechar a previsão de receita e as contratações do ano que vem.\nConflito com a agenda: sim — bate com \"apresentação da campanha de Natal para a Óticas Lume\", das 10h00 às 11h00»"
+       },
+       "i2_0": {
+        "type": "choice",
+        "instructions": "O que a Marina faz com este convite? Siga as regras dela (contexto.regras): são elas que dizem quando aceitar, delegar, pedir a pauta ou recusar. Se o convite é importante para ela mas o campo \"Conflito com a agenda\" diz \"sim\", não dá para aceitar: proponha outro horário.\n\nConvite: «De: Equipe de criação\nAssunto: Daily de acompanhamento\nQuando: qua 21/10 · 9h15 · 15 min\nPauta: Acompanhamento diário das tarefas da equipe: o que terminou e o que está travado.\nConflito com a agenda: não»",
+        "criteria": {
+         "aceitar": "ir à reunião: as regras mandam aceitar este tipo de convite e NÃO há conflito com a agenda",
+         "propor_outro_horario": "a reunião importa para a Marina, mas TEM conflito com a agenda: sugerir outro dia ou horário",
+         "delegar": "mandar a Júlia no lugar dela, quando as regras dizem que não é a Marina quem precisa estar (ex.: rotina, operacional)",
+         "perguntar": "responder pedindo a pauta antes de decidir, quando as regras pedem (ex.: convite vago ou de desconhecido)",
+         "recusar": "dizer não, quando as regras mandam recusar (ex.: vendedor que ninguém pediu, webinar genérico)"
+        }
+       },
+       "i2_1": {
+        "type": "noul",
+        "instructions": "Se a Marina for a esta reunião, ela precisa levar algo pronto (números, apresentação, proposta, peças para aprovar)?\n\nConvite: «De: Equipe de criação\nAssunto: Daily de acompanhamento\nQuando: qua 21/10 · 9h15 · 15 min\nPauta: Acompanhamento diário das tarefas da equipe: o que terminou e o que está travado.\nConflito com a agenda: não»"
+       },
+       "i3_0": {
+        "type": "choice",
+        "instructions": "O que a Marina faz com este convite? Siga as regras dela (contexto.regras): são elas que dizem quando aceitar, delegar, pedir a pauta ou recusar. Se o convite é importante para ela mas o campo \"Conflito com a agenda\" diz \"sim\", não dá para aceitar: proponha outro horário.\n\nConvite: «De: Ferramenta CloudPro (plataforma de automação)\nAssunto: Demonstração do nosso novo painel\nQuando: ter 27/10 · 19h00 · 1h\nPauta: Veja como o nosso produto automatiza seus relatórios em 5 minutos.\nConflito com a agenda: não»",
+        "criteria": {
+         "aceitar": "ir à reunião: as regras mandam aceitar este tipo de convite e NÃO há conflito com a agenda",
+         "propor_outro_horario": "a reunião importa para a Marina, mas TEM conflito com a agenda: sugerir outro dia ou horário",
+         "delegar": "mandar a Júlia no lugar dela, quando as regras dizem que não é a Marina quem precisa estar (ex.: rotina, operacional)",
+         "perguntar": "responder pedindo a pauta antes de decidir, quando as regras pedem (ex.: convite vago ou de desconhecido)",
+         "recusar": "dizer não, quando as regras mandam recusar (ex.: vendedor que ninguém pediu, webinar genérico)"
+        }
+       },
+       "i3_1": {
+        "type": "noul",
+        "instructions": "Se a Marina for a esta reunião, ela precisa levar algo pronto (números, apresentação, proposta, peças para aprovar)?\n\nConvite: «De: Ferramenta CloudPro (plataforma de automação)\nAssunto: Demonstração do nosso novo painel\nQuando: ter 27/10 · 19h00 · 1h\nPauta: Veja como o nosso produto automatiza seus relatórios em 5 minutos.\nConflito com a agenda: não»"
+       },
+       "i4_0": {
+        "type": "choice",
+        "instructions": "O que a Marina faz com este convite? Siga as regras dela (contexto.regras): são elas que dizem quando aceitar, delegar, pedir a pauta ou recusar. Se o convite é importante para ela mas o campo \"Conflito com a agenda\" diz \"sim\", não dá para aceitar: proponha outro horário.\n\nConvite: «De: Rodrigo Lopes\nAssunto: Bate-papo rápido\nQuando: qua 21/10 · 11h00 · 30 min\nPauta: (sem descrição)\nConflito com a agenda: não»",
+        "criteria": {
+         "aceitar": "ir à reunião: as regras mandam aceitar este tipo de convite e NÃO há conflito com a agenda",
+         "propor_outro_horario": "a reunião importa para a Marina, mas TEM conflito com a agenda: sugerir outro dia ou horário",
+         "delegar": "mandar a Júlia no lugar dela, quando as regras dizem que não é a Marina quem precisa estar (ex.: rotina, operacional)",
+         "perguntar": "responder pedindo a pauta antes de decidir, quando as regras pedem (ex.: convite vago ou de desconhecido)",
+         "recusar": "dizer não, quando as regras mandam recusar (ex.: vendedor que ninguém pediu, webinar genérico)"
+        }
+       },
+       "i4_1": {
+        "type": "noul",
+        "instructions": "Se a Marina for a esta reunião, ela precisa levar algo pronto (números, apresentação, proposta, peças para aprovar)?\n\nConvite: «De: Rodrigo Lopes\nAssunto: Bate-papo rápido\nQuando: qua 21/10 · 11h00 · 30 min\nPauta: (sem descrição)\nConflito com a agenda: não»"
+       },
+       "i5_0": {
+        "type": "choice",
+        "instructions": "O que a Marina faz com este convite? Siga as regras dela (contexto.regras): são elas que dizem quando aceitar, delegar, pedir a pauta ou recusar. Se o convite é importante para ela mas o campo \"Conflito com a agenda\" diz \"sim\", não dá para aceitar: proponha outro horário.\n\nConvite: «De: Fernanda Lima (podcast Conversa de Negócios)\nAssunto: Convite para episódio sobre marketing local\nQuando: qua 28/10 · 14h00 · 1h\nPauta: Gravar um episódio sobre estratégias de marketing para pequenos negócios.\nConflito com a agenda: sim — coincide com \"tarde reservada com o filho\", das 14h00 às 18h00»",
+        "criteria": {
+         "aceitar": "ir à reunião: as regras mandam aceitar este tipo de convite e NÃO há conflito com a agenda",
+         "propor_outro_horario": "a reunião importa para a Marina, mas TEM conflito com a agenda: sugerir outro dia ou horário",
+         "delegar": "mandar a Júlia no lugar dela, quando as regras dizem que não é a Marina quem precisa estar (ex.: rotina, operacional)",
+         "perguntar": "responder pedindo a pauta antes de decidir, quando as regras pedem (ex.: convite vago ou de desconhecido)",
+         "recusar": "dizer não, quando as regras mandam recusar (ex.: vendedor que ninguém pediu, webinar genérico)"
+        }
+       },
+       "i5_1": {
+        "type": "noul",
+        "instructions": "Se a Marina for a esta reunião, ela precisa levar algo pronto (números, apresentação, proposta, peças para aprovar)?\n\nConvite: «De: Fernanda Lima (podcast Conversa de Negócios)\nAssunto: Convite para episódio sobre marketing local\nQuando: qua 28/10 · 14h00 · 1h\nPauta: Gravar um episódio sobre estratégias de marketing para pequenos negócios.\nConflito com a agenda: sim — coincide com \"tarde reservada com o filho\", das 14h00 às 18h00»"
+       },
+       "i6_0": {
+        "type": "choice",
+        "instructions": "O que a Marina faz com este convite? Siga as regras dela (contexto.regras): são elas que dizem quando aceitar, delegar, pedir a pauta ou recusar. Se o convite é importante para ela mas o campo \"Conflito com a agenda\" diz \"sim\", não dá para aceitar: proponha outro horário.\n\nConvite: «De: Clínica Bem Viver (possível cliente)\nAssunto: Conversa inicial sobre site\nQuando: ter 27/10 · 9h00 · 30 min\nPauta: Podemos conversar?\nConflito com a agenda: não»",
+        "criteria": {
+         "aceitar": "ir à reunião: as regras mandam aceitar este tipo de convite e NÃO há conflito com a agenda",
+         "propor_outro_horario": "a reunião importa para a Marina, mas TEM conflito com a agenda: sugerir outro dia ou horário",
+         "delegar": "mandar a Júlia no lugar dela, quando as regras dizem que não é a Marina quem precisa estar (ex.: rotina, operacional)",
+         "perguntar": "responder pedindo a pauta antes de decidir, quando as regras pedem (ex.: convite vago ou de desconhecido)",
+         "recusar": "dizer não, quando as regras mandam recusar (ex.: vendedor que ninguém pediu, webinar genérico)"
+        }
+       },
+       "i6_1": {
+        "type": "noul",
+        "instructions": "Se a Marina for a esta reunião, ela precisa levar algo pronto (números, apresentação, proposta, peças para aprovar)?\n\nConvite: «De: Clínica Bem Viver (possível cliente)\nAssunto: Conversa inicial sobre site\nQuando: ter 27/10 · 9h00 · 30 min\nPauta: Podemos conversar?\nConflito com a agenda: não»"
+       },
+       "i7_0": {
+        "type": "choice",
+        "instructions": "O que a Marina faz com este convite? Siga as regras dela (contexto.regras): são elas que dizem quando aceitar, delegar, pedir a pauta ou recusar. Se o convite é importante para ela mas o campo \"Conflito com a agenda\" diz \"sim\", não dá para aceitar: proponha outro horário.\n\nConvite: «De: Marcos Silva (Construtora Horizonte — cliente)\nAssunto: Revisão da campanha de inverno\nQuando: qua 21/10 · 9h00 · 1h\nPauta: Apresentar a proposta comercial revisada e os números da campanha para aprovação.\nConflito com a agenda: não»",
+        "criteria": {
+         "aceitar": "ir à reunião: as regras mandam aceitar este tipo de convite e NÃO há conflito com a agenda",
+         "propor_outro_horario": "a reunião importa para a Marina, mas TEM conflito com a agenda: sugerir outro dia ou horário",
+         "delegar": "mandar a Júlia no lugar dela, quando as regras dizem que não é a Marina quem precisa estar (ex.: rotina, operacional)",
+         "perguntar": "responder pedindo a pauta antes de decidir, quando as regras pedem (ex.: convite vago ou de desconhecido)",
+         "recusar": "dizer não, quando as regras mandam recusar (ex.: vendedor que ninguém pediu, webinar genérico)"
+        }
+       },
+       "i7_1": {
+        "type": "noul",
+        "instructions": "Se a Marina for a esta reunião, ela precisa levar algo pronto (números, apresentação, proposta, peças para aprovar)?\n\nConvite: «De: Marcos Silva (Construtora Horizonte — cliente)\nAssunto: Revisão da campanha de inverno\nQuando: qua 21/10 · 9h00 · 1h\nPauta: Apresentar a proposta comercial revisada e os números da campanha para aprovação.\nConflito com a agenda: não»"
+       }
+      }
+     },
+     "esperado": {
+      "i0_0": "aceitar",
+      "i0_1": true,
+      "i1_0": "propor_outro_horario",
+      "i1_1": true,
+      "i2_0": "delegar",
+      "i2_1": false,
+      "i3_0": "recusar",
+      "i3_1": false,
+      "i4_0": "perguntar",
+      "i4_1": false,
+      "i5_0": "propor_outro_horario",
+      "i5_1": false,
+      "i6_0": "perguntar",
+      "i6_1": false,
+      "i7_0": "aceitar",
+      "i7_1": true
+     }
+    }
+   ],
+   "smoke": {
+    "state": {
+     "contexto": {
+      "pessoa": "Marina Torres, sócia-diretora da Faro Digital, agência de marketing com 12 pessoas",
+      "hoje": "terça-feira, 20/10/2026",
+      "regras": "- Aceito: clientes, possíveis clientes, os sócios e a entrevista final de cargo sênior, quando o convite tem pauta e não tem conflito com a agenda.\n- Divulgação da agência (podcast, palestra, imprensa) também é importante para mim.\n- Se é importante mas tem conflito com a agenda: proponho outro horário.\n- Reunião operacional, de rotina ou com fornecedor atual, em que não sou eu quem decide: delego para a Júlia, coordenadora de projetos.\n- Vendedor ou ferramenta que ninguém pediu, webinar genérico e evento que não traz nada para a agência: recuso.\n- Convite sem pauta (mesmo de cliente), de quem eu não conheço ou que não diz o que esperam de mim: peço a pauta antes de decidir.",
+      "agenda_ja_marcada": [
+       "2026-10-21 15:00–16:00: dentista",
+       "2026-10-22 10:00–11:00: apresentação da campanha de Natal para a Óticas Lume",
+       "2026-10-23 14:00–18:00: tarde reservada com o filho",
+       "2026-10-26 09:00–12:00: oficina de planejamento 2027 com os sócios"
+      ]
+     },
+     "tarefa": "Lê cada convite de reunião com as suas regras e decide: aceitar, propor outro horário, delegar, pedir a pauta ou recusar.",
+     "observacao": "validação de schema do modelo no ALR"
+    },
+    "questions": {
+     "acao": {
+      "type": "choice",
+      "instructions": "O que a Marina faz com este convite? Siga as regras dela (contexto.regras): são elas que dizem quando aceitar, delegar, pedir a pauta ou recusar. Se o convite é importante para ela mas o campo \"Conflito com a agenda\" diz \"sim\", não dá para aceitar: proponha outro horário.",
+      "criteria": {
+       "aceitar": "ir à reunião: as regras mandam aceitar este tipo de convite e NÃO há conflito com a agenda",
+       "propor_outro_horario": "a reunião importa para a Marina, mas TEM conflito com a agenda: sugerir outro dia ou horário",
+       "delegar": "mandar a Júlia no lugar dela, quando as regras dizem que não é a Marina quem precisa estar (ex.: rotina, operacional)",
+       "perguntar": "responder pedindo a pauta antes de decidir, quando as regras pedem (ex.: convite vago ou de desconhecido)",
+       "recusar": "dizer não, quando as regras mandam recusar (ex.: vendedor que ninguém pediu, webinar genérico)"
+      }
+     },
+     "preparar": {
+      "type": "noul",
+      "instructions": "Se a Marina for a esta reunião, ela precisa levar algo pronto (números, apresentação, proposta, peças para aprovar)?"
+     }
+    }
+   },
+   "erro": null
+  },
+  {
+   "n": 52,
+   "id": "orcamento-blind9",
+   "tipo": "modelo",
+   "titulo": "Instant Quote (blind 9)",
+   "emoji": "🚚",
+   "categoria": "vendas",
+   "resumo": "The customer describes the move and the price range appears while they type: type, size and extras.",
+   "modelo": true,
+   "motor": "aovivo",
+   "decisoes": 7,
+   "origem": "exemplos",
+   "com_gabarito": true,
+   "casos": [
+    {
+     "request": {
+      "state": {
+       "contexto": {
+        "empresa": "Mudanças Leva&Traz — mudanças e fretes na Grande São Paulo e no interior, 9 caminhões",
+        "servicos": "mudança residencial, mudança comercial e frete avulso de poucos itens",
+        "tabela": {
+         "base": {
+          "residencial_pequena": 690,
+          "residencial_grande": 1590,
+          "comercial": 1890,
+          "frete_avulso": 240
+         },
+         "porte": [
+          0,
+          380,
+          950,
+          1900
+         ],
+         "adicionais": {
+          "escada_sem_elevador": 260,
+          "itens_frageis": 190,
+          "desmontagem": 320,
+          "outra_cidade": 1450,
+          "urgente": 390
+         },
+         "faixa": [
+          0.92,
+          1.15
+         ]
+        }
+       },
+       "texto": "Bom dia! Vou mudar de uma kitnet na Liberdade para o Butantã, aqui em São Paulo. O prédio é todo com elevador. Levo a cama, a geladeira e um sofá. O guarda-roupa eu preciso desmontar e montar de novo."
+      },
+      "questions": {
+       "tipo": {
+        "type": "choice",
+        "instructions": "Que serviço o cliente está pedindo? Regras: casa ou apartamento inteiro com até 2 quartos → residencial pequena; casa ou apartamento inteiro com 3 quartos ou mais → residencial grande; escritório, loja, clínica ou empresa → comercial; levar só alguns itens soltos (1 a 5 móveis ou eletrodomésticos), sem mudar a casa inteira → frete avulso; se a mensagem não pede mudança nem transporte (vaga de emprego, reclamação, dúvida sem pedido) → nenhum.",
+        "criteria": {
+         "frete_avulso": "transporte de 1 a 5 itens soltos (móvel ou eletrodoméstico), sem mudar a casa inteira",
+         "residencial_pequena": "mudança completa de kitnet, studio ou casa/apartamento de 1 ou 2 quartos",
+         "residencial_grande": "mudança completa de casa ou apartamento com 3 quartos ou mais, sobrado grande ou cobertura",
+         "comercial": "mudança de escritório, loja, consultório, clínica ou empresa (estações de trabalho, arquivos, equipamentos)",
+         "nenhum": "não pede mudança nem frete: vaga de emprego, reclamação, elogio ou dúvida sem pedido"
+        }
+       },
+       "porte": {
+        "type": "score",
+        "instructions": "Qual é o volume de coisas a transportar, pelo que o cliente descreveu?",
+        "criteria": [
+         "poucos itens: 1 a 5 peças soltas: cabe num utilitário",
+         "pequeno: kitnet, studio ou apartamento de 1 quarto: um caminhão pequeno",
+         "médio: casa de 2 ou 3 quartos, ou escritório de até 10 pessoas: um caminhão baú",
+         "grande: casa de 4 quartos ou mais, ou empresa com mais de 10 pessoas: dois caminhões"
+        ]
+       },
+       "escada_sem_elevador": {
+        "type": "noul",
+        "instructions": "Na saída ou na chegada, os móveis vão subir ou descer escada porque o prédio não tem elevador?"
+       },
+       "itens_frageis": {
+        "type": "noul",
+        "instructions": "Há itens frágeis ou de alto valor que pedem embalagem especial (TV grande, espelho, vidro, piano, lustre, louça fina, servidor ou computador)? Geladeira, fogão, sofá, cama e caixas comuns não contam."
+       },
+       "desmontagem": {
+        "type": "noul",
+        "instructions": "O cliente diz que algum móvel precisa ser desmontado e montado de novo (guarda-roupa, estante, estações de trabalho, cama)?"
+       },
+       "outra_cidade": {
+        "type": "noul",
+        "instructions": "A origem e o destino ficam em cidades diferentes?"
+       },
+       "urgente": {
+        "type": "noul",
+        "instructions": "O cliente precisa do serviço para hoje, amanhã ou nos próximos 3 dias, ou diz que é urgente?"
+       }
+      }
+     },
+     "esperado": {
+      "tipo": "residencial_pequena",
+      "porte": [
+       1,
+       2
+      ],
+      "escada_sem_elevador": false,
+      "itens_frageis": false,
+      "desmontagem": true,
+      "outra_cidade": false,
+      "urgente": false
+     }
+    },
+    {
+     "request": {
+      "state": {
+       "contexto": {
+        "empresa": "Mudanças Leva&Traz — mudanças e fretes na Grande São Paulo e no interior, 9 caminhões",
+        "servicos": "mudança residencial, mudança comercial e frete avulso de poucos itens",
+        "tabela": {
+         "base": {
+          "residencial_pequena": 690,
+          "residencial_grande": 1590,
+          "comercial": 1890,
+          "frete_avulso": 240
+         },
+         "porte": [
+          0,
+          380,
+          950,
+          1900
+         ],
+         "adicionais": {
+          "escada_sem_elevador": 260,
+          "itens_frageis": 190,
+          "desmontagem": 320,
+          "outra_cidade": 1450,
+          "urgente": 390
+         },
+         "faixa": [
+          0.92,
+          1.15
+         ]
+        }
+       },
+       "texto": "Oi! Preciso transportar só uma geladeira e uma máquina de lavar de um apartamento em São Paulo para uma casa em Campinas, na mesma semana. O prédio daqui tem elevador e a casa também tem elevador de serviço."
+      },
+      "questions": {
+       "tipo": {
+        "type": "choice",
+        "instructions": "Que serviço o cliente está pedindo? Regras: casa ou apartamento inteiro com até 2 quartos → residencial pequena; casa ou apartamento inteiro com 3 quartos ou mais → residencial grande; escritório, loja, clínica ou empresa → comercial; levar só alguns itens soltos (1 a 5 móveis ou eletrodomésticos), sem mudar a casa inteira → frete avulso; se a mensagem não pede mudança nem transporte (vaga de emprego, reclamação, dúvida sem pedido) → nenhum.",
+        "criteria": {
+         "frete_avulso": "transporte de 1 a 5 itens soltos (móvel ou eletrodoméstico), sem mudar a casa inteira",
+         "residencial_pequena": "mudança completa de kitnet, studio ou casa/apartamento de 1 ou 2 quartos",
+         "residencial_grande": "mudança completa de casa ou apartamento com 3 quartos ou mais, sobrado grande ou cobertura",
+         "comercial": "mudança de escritório, loja, consultório, clínica ou empresa (estações de trabalho, arquivos, equipamentos)",
+         "nenhum": "não pede mudança nem frete: vaga de emprego, reclamação, elogio ou dúvida sem pedido"
+        }
+       },
+       "porte": {
+        "type": "score",
+        "instructions": "Qual é o volume de coisas a transportar, pelo que o cliente descreveu?",
+        "criteria": [
+         "poucos itens: 1 a 5 peças soltas: cabe num utilitário",
+         "pequeno: kitnet, studio ou apartamento de 1 quarto: um caminhão pequeno",
+         "médio: casa de 2 ou 3 quartos, ou escritório de até 10 pessoas: um caminhão baú",
+         "grande: casa de 4 quartos ou mais, ou empresa com mais de 10 pessoas: dois caminhões"
+        ]
+       },
+       "escada_sem_elevador": {
+        "type": "noul",
+        "instructions": "Na saída ou na chegada, os móveis vão subir ou descer escada porque o prédio não tem elevador?"
+       },
+       "itens_frageis": {
+        "type": "noul",
+        "instructions": "Há itens frágeis ou de alto valor que pedem embalagem especial (TV grande, espelho, vidro, piano, lustre, louça fina, servidor ou computador)? Geladeira, fogão, sofá, cama e caixas comuns não contam."
+       },
+       "desmontagem": {
+        "type": "noul",
+        "instructions": "O cliente diz que algum móvel precisa ser desmontado e montado de novo (guarda-roupa, estante, estações de trabalho, cama)?"
+       },
+       "outra_cidade": {
+        "type": "noul",
+        "instructions": "A origem e o destino ficam em cidades diferentes?"
+       },
+       "urgente": {
+        "type": "noul",
+        "instructions": "O cliente precisa do serviço para hoje, amanhã ou nos próximos 3 dias, ou diz que é urgente?"
+       }
+      }
+     },
+     "esperado": {
+      "tipo": "frete_avulso",
+      "porte": 0,
+      "escada_sem_elevador": false,
+      "itens_frageis": false,
+      "desmontagem": false,
+      "outra_cidade": true,
+      "urgente": false
+     }
+    },
+    {
+     "request": {
+      "state": {
+       "contexto": {
+        "empresa": "Mudanças Leva&Traz — mudanças e fretes na Grande São Paulo e no interior, 9 caminhões",
+        "servicos": "mudança residencial, mudança comercial e frete avulso de poucos itens",
+        "tabela": {
+         "base": {
+          "residencial_pequena": 690,
+          "residencial_grande": 1590,
+          "comercial": 1890,
+          "frete_avulso": 240
+         },
+         "porte": [
+          0,
+          380,
+          950,
+          1900
+         ],
+         "adicionais": {
+          "escada_sem_elevador": 260,
+          "itens_frageis": 190,
+          "desmontagem": 320,
+          "outra_cidade": 1450,
+          "urgente": 390
+         },
+         "faixa": [
+          0.92,
+          1.15
+         ]
+        }
+       },
+       "texto": "Temos um escritório em Osasco com 12 estações de trabalho e arquivos que precisam ir para um novo andar no mesmo bairro, numa sexta-feira. O prédio é comercial, com elevador de serviço. Temos também dois servidores e 12 monitores. As estações precisam ser desmontadas."
+      },
+      "questions": {
+       "tipo": {
+        "type": "choice",
+        "instructions": "Que serviço o cliente está pedindo? Regras: casa ou apartamento inteiro com até 2 quartos → residencial pequena; casa ou apartamento inteiro com 3 quartos ou mais → residencial grande; escritório, loja, clínica ou empresa → comercial; levar só alguns itens soltos (1 a 5 móveis ou eletrodomésticos), sem mudar a casa inteira → frete avulso; se a mensagem não pede mudança nem transporte (vaga de emprego, reclamação, dúvida sem pedido) → nenhum.",
+        "criteria": {
+         "frete_avulso": "transporte de 1 a 5 itens soltos (móvel ou eletrodoméstico), sem mudar a casa inteira",
+         "residencial_pequena": "mudança completa de kitnet, studio ou casa/apartamento de 1 ou 2 quartos",
+         "residencial_grande": "mudança completa de casa ou apartamento com 3 quartos ou mais, sobrado grande ou cobertura",
+         "comercial": "mudança de escritório, loja, consultório, clínica ou empresa (estações de trabalho, arquivos, equipamentos)",
+         "nenhum": "não pede mudança nem frete: vaga de emprego, reclamação, elogio ou dúvida sem pedido"
+        }
+       },
+       "porte": {
+        "type": "score",
+        "instructions": "Qual é o volume de coisas a transportar, pelo que o cliente descreveu?",
+        "criteria": [
+         "poucos itens: 1 a 5 peças soltas: cabe num utilitário",
+         "pequeno: kitnet, studio ou apartamento de 1 quarto: um caminhão pequeno",
+         "médio: casa de 2 ou 3 quartos, ou escritório de até 10 pessoas: um caminhão baú",
+         "grande: casa de 4 quartos ou mais, ou empresa com mais de 10 pessoas: dois caminhões"
+        ]
+       },
+       "escada_sem_elevador": {
+        "type": "noul",
+        "instructions": "Na saída ou na chegada, os móveis vão subir ou descer escada porque o prédio não tem elevador?"
+       },
+       "itens_frageis": {
+        "type": "noul",
+        "instructions": "Há itens frágeis ou de alto valor que pedem embalagem especial (TV grande, espelho, vidro, piano, lustre, louça fina, servidor ou computador)? Geladeira, fogão, sofá, cama e caixas comuns não contam."
+       },
+       "desmontagem": {
+        "type": "noul",
+        "instructions": "O cliente diz que algum móvel precisa ser desmontado e montado de novo (guarda-roupa, estante, estações de trabalho, cama)?"
+       },
+       "outra_cidade": {
+        "type": "noul",
+        "instructions": "A origem e o destino ficam em cidades diferentes?"
+       },
+       "urgente": {
+        "type": "noul",
+        "instructions": "O cliente precisa do serviço para hoje, amanhã ou nos próximos 3 dias, ou diz que é urgente?"
+       }
+      }
+     },
+     "esperado": {
+      "tipo": "comercial",
+      "porte": 3,
+      "escada_sem_elevador": false,
+      "itens_frageis": true,
+      "desmontagem": true,
+      "outra_cidade": false,
+      "urgente": false
+     }
+    },
+    {
+     "request": {
+      "state": {
+       "contexto": {
+        "empresa": "Mudanças Leva&Traz — mudanças e fretes na Grande São Paulo e no interior, 9 caminhões",
+        "servicos": "mudança residencial, mudança comercial e frete avulso de poucos itens",
+        "tabela": {
+         "base": {
+          "residencial_pequena": 690,
+          "residencial_grande": 1590,
+          "comercial": 1890,
+          "frete_avulso": 240
+         },
+         "porte": [
+          0,
+          380,
+          950,
+          1900
+         ],
+         "adicionais": {
+          "escada_sem_elevador": 260,
+          "itens_frageis": 190,
+          "desmontagem": 320,
+          "outra_cidade": 1450,
+          "urgente": 390
+         },
+         "faixa": [
+          0.92,
+          1.15
+         ]
+        }
+       },
+       "texto": "Preciso de uma mudança completa de uma casa de 4 quartos em Sorocaba para Curitiba. São muitos móveis, incluindo um piano de armário e um lustre de cristal. Não tem escada nem na saída nem na chegada, só elevador. Não preciso desmontar nada, os móveis já estão prontos. Podem ser na semana que vem."
+      },
+      "questions": {
+       "tipo": {
+        "type": "choice",
+        "instructions": "Que serviço o cliente está pedindo? Regras: casa ou apartamento inteiro com até 2 quartos → residencial pequena; casa ou apartamento inteiro com 3 quartos ou mais → residencial grande; escritório, loja, clínica ou empresa → comercial; levar só alguns itens soltos (1 a 5 móveis ou eletrodomésticos), sem mudar a casa inteira → frete avulso; se a mensagem não pede mudança nem transporte (vaga de emprego, reclamação, dúvida sem pedido) → nenhum.",
+        "criteria": {
+         "frete_avulso": "transporte de 1 a 5 itens soltos (móvel ou eletrodoméstico), sem mudar a casa inteira",
+         "residencial_pequena": "mudança completa de kitnet, studio ou casa/apartamento de 1 ou 2 quartos",
+         "residencial_grande": "mudança completa de casa ou apartamento com 3 quartos ou mais, sobrado grande ou cobertura",
+         "comercial": "mudança de escritório, loja, consultório, clínica ou empresa (estações de trabalho, arquivos, equipamentos)",
+         "nenhum": "não pede mudança nem frete: vaga de emprego, reclamação, elogio ou dúvida sem pedido"
+        }
+       },
+       "porte": {
+        "type": "score",
+        "instructions": "Qual é o volume de coisas a transportar, pelo que o cliente descreveu?",
+        "criteria": [
+         "poucos itens: 1 a 5 peças soltas: cabe num utilitário",
+         "pequeno: kitnet, studio ou apartamento de 1 quarto: um caminhão pequeno",
+         "médio: casa de 2 ou 3 quartos, ou escritório de até 10 pessoas: um caminhão baú",
+         "grande: casa de 4 quartos ou mais, ou empresa com mais de 10 pessoas: dois caminhões"
+        ]
+       },
+       "escada_sem_elevador": {
+        "type": "noul",
+        "instructions": "Na saída ou na chegada, os móveis vão subir ou descer escada porque o prédio não tem elevador?"
+       },
+       "itens_frageis": {
+        "type": "noul",
+        "instructions": "Há itens frágeis ou de alto valor que pedem embalagem especial (TV grande, espelho, vidro, piano, lustre, louça fina, servidor ou computador)? Geladeira, fogão, sofá, cama e caixas comuns não contam."
+       },
+       "desmontagem": {
+        "type": "noul",
+        "instructions": "O cliente diz que algum móvel precisa ser desmontado e montado de novo (guarda-roupa, estante, estações de trabalho, cama)?"
+       },
+       "outra_cidade": {
+        "type": "noul",
+        "instructions": "A origem e o destino ficam em cidades diferentes?"
+       },
+       "urgente": {
+        "type": "noul",
+        "instructions": "O cliente precisa do serviço para hoje, amanhã ou nos próximos 3 dias, ou diz que é urgente?"
+       }
+      }
+     },
+     "esperado": {
+      "tipo": "residencial_grande",
+      "porte": 3,
+      "escada_sem_elevador": false,
+      "itens_frageis": true,
+      "desmontagem": false,
+      "outra_cidade": true,
+      "urgente": false
+     }
+    },
+    {
+     "request": {
+      "state": {
+       "contexto": {
+        "empresa": "Mudanças Leva&Traz — mudanças e fretes na Grande São Paulo e no interior, 9 caminhões",
+        "servicos": "mudança residencial, mudança comercial e frete avulso de poucos itens",
+        "tabela": {
+         "base": {
+          "residencial_pequena": 690,
+          "residencial_grande": 1590,
+          "comercial": 1890,
+          "frete_avulso": 240
+         },
+         "porte": [
+          0,
+          380,
+          950,
+          1900
+         ],
+         "adicionais": {
+          "escada_sem_elevador": 260,
+          "itens_frageis": 190,
+          "desmontagem": 320,
+          "outra_cidade": 1450,
+          "urgente": 390
+         },
+         "faixa": [
+          0.92,
+          1.15
+         ]
+        }
+       },
+       "texto": "Oi, deu tudo errado: preciso fazer um frete avulso de um só colchão de solteiro da Vila Mariana para a Mooca, amanhã de manhã. O apartamento tem elevador."
+      },
+      "questions": {
+       "tipo": {
+        "type": "choice",
+        "instructions": "Que serviço o cliente está pedindo? Regras: casa ou apartamento inteiro com até 2 quartos → residencial pequena; casa ou apartamento inteiro com 3 quartos ou mais → residencial grande; escritório, loja, clínica ou empresa → comercial; levar só alguns itens soltos (1 a 5 móveis ou eletrodomésticos), sem mudar a casa inteira → frete avulso; se a mensagem não pede mudança nem transporte (vaga de emprego, reclamação, dúvida sem pedido) → nenhum.",
+        "criteria": {
+         "frete_avulso": "transporte de 1 a 5 itens soltos (móvel ou eletrodoméstico), sem mudar a casa inteira",
+         "residencial_pequena": "mudança completa de kitnet, studio ou casa/apartamento de 1 ou 2 quartos",
+         "residencial_grande": "mudança completa de casa ou apartamento com 3 quartos ou mais, sobrado grande ou cobertura",
+         "comercial": "mudança de escritório, loja, consultório, clínica ou empresa (estações de trabalho, arquivos, equipamentos)",
+         "nenhum": "não pede mudança nem frete: vaga de emprego, reclamação, elogio ou dúvida sem pedido"
+        }
+       },
+       "porte": {
+        "type": "score",
+        "instructions": "Qual é o volume de coisas a transportar, pelo que o cliente descreveu?",
+        "criteria": [
+         "poucos itens: 1 a 5 peças soltas: cabe num utilitário",
+         "pequeno: kitnet, studio ou apartamento de 1 quarto: um caminhão pequeno",
+         "médio: casa de 2 ou 3 quartos, ou escritório de até 10 pessoas: um caminhão baú",
+         "grande: casa de 4 quartos ou mais, ou empresa com mais de 10 pessoas: dois caminhões"
+        ]
+       },
+       "escada_sem_elevador": {
+        "type": "noul",
+        "instructions": "Na saída ou na chegada, os móveis vão subir ou descer escada porque o prédio não tem elevador?"
+       },
+       "itens_frageis": {
+        "type": "noul",
+        "instructions": "Há itens frágeis ou de alto valor que pedem embalagem especial (TV grande, espelho, vidro, piano, lustre, louça fina, servidor ou computador)? Geladeira, fogão, sofá, cama e caixas comuns não contam."
+       },
+       "desmontagem": {
+        "type": "noul",
+        "instructions": "O cliente diz que algum móvel precisa ser desmontado e montado de novo (guarda-roupa, estante, estações de trabalho, cama)?"
+       },
+       "outra_cidade": {
+        "type": "noul",
+        "instructions": "A origem e o destino ficam em cidades diferentes?"
+       },
+       "urgente": {
+        "type": "noul",
+        "instructions": "O cliente precisa do serviço para hoje, amanhã ou nos próximos 3 dias, ou diz que é urgente?"
+       }
+      }
+     },
+     "esperado": {
+      "tipo": "frete_avulso",
+      "porte": 0,
+      "escada_sem_elevador": false,
+      "itens_frageis": false,
+      "desmontagem": false,
+      "outra_cidade": false,
+      "urgente": true
+     }
+    },
+    {
+     "request": {
+      "state": {
+       "contexto": {
+        "empresa": "Mudanças Leva&Traz — mudanças e fretes na Grande São Paulo e no interior, 9 caminhões",
+        "servicos": "mudança residencial, mudança comercial e frete avulso de poucos itens",
+        "tabela": {
+         "base": {
+          "residencial_pequena": 690,
+          "residencial_grande": 1590,
+          "comercial": 1890,
+          "frete_avulso": 240
+         },
+         "porte": [
+          0,
+          380,
+          950,
+          1900
+         ],
+         "adicionais": {
+          "escada_sem_elevador": 260,
+          "itens_frageis": 190,
+          "desmontagem": 320,
+          "outra_cidade": 1450,
+          "urgente": 390
+         },
+         "faixa": [
+          0.92,
+          1.15
+         ]
+        }
+       },
+       "texto": "Boa tarde! Vocês têm vaga para ajudante de mudança? Tenho experiência e moro perto da sede."
+      },
+      "questions": {
+       "tipo": {
+        "type": "choice",
+        "instructions": "Que serviço o cliente está pedindo? Regras: casa ou apartamento inteiro com até 2 quartos → residencial pequena; casa ou apartamento inteiro com 3 quartos ou mais → residencial grande; escritório, loja, clínica ou empresa → comercial; levar só alguns itens soltos (1 a 5 móveis ou eletrodomésticos), sem mudar a casa inteira → frete avulso; se a mensagem não pede mudança nem transporte (vaga de emprego, reclamação, dúvida sem pedido) → nenhum.",
+        "criteria": {
+         "frete_avulso": "transporte de 1 a 5 itens soltos (móvel ou eletrodoméstico), sem mudar a casa inteira",
+         "residencial_pequena": "mudança completa de kitnet, studio ou casa/apartamento de 1 ou 2 quartos",
+         "residencial_grande": "mudança completa de casa ou apartamento com 3 quartos ou mais, sobrado grande ou cobertura",
+         "comercial": "mudança de escritório, loja, consultório, clínica ou empresa (estações de trabalho, arquivos, equipamentos)",
+         "nenhum": "não pede mudança nem frete: vaga de emprego, reclamação, elogio ou dúvida sem pedido"
+        }
+       },
+       "porte": {
+        "type": "score",
+        "instructions": "Qual é o volume de coisas a transportar, pelo que o cliente descreveu?",
+        "criteria": [
+         "poucos itens: 1 a 5 peças soltas: cabe num utilitário",
+         "pequeno: kitnet, studio ou apartamento de 1 quarto: um caminhão pequeno",
+         "médio: casa de 2 ou 3 quartos, ou escritório de até 10 pessoas: um caminhão baú",
+         "grande: casa de 4 quartos ou mais, ou empresa com mais de 10 pessoas: dois caminhões"
+        ]
+       },
+       "escada_sem_elevador": {
+        "type": "noul",
+        "instructions": "Na saída ou na chegada, os móveis vão subir ou descer escada porque o prédio não tem elevador?"
+       },
+       "itens_frageis": {
+        "type": "noul",
+        "instructions": "Há itens frágeis ou de alto valor que pedem embalagem especial (TV grande, espelho, vidro, piano, lustre, louça fina, servidor ou computador)? Geladeira, fogão, sofá, cama e caixas comuns não contam."
+       },
+       "desmontagem": {
+        "type": "noul",
+        "instructions": "O cliente diz que algum móvel precisa ser desmontado e montado de novo (guarda-roupa, estante, estações de trabalho, cama)?"
+       },
+       "outra_cidade": {
+        "type": "noul",
+        "instructions": "A origem e o destino ficam em cidades diferentes?"
+       },
+       "urgente": {
+        "type": "noul",
+        "instructions": "O cliente precisa do serviço para hoje, amanhã ou nos próximos 3 dias, ou diz que é urgente?"
+       }
+      }
+     },
+     "esperado": {
+      "tipo": "nenhum",
+      "escada_sem_elevador": false,
+      "itens_frageis": false,
+      "desmontagem": false,
+      "outra_cidade": false,
+      "urgente": false
+     }
+    },
+    {
+     "request": {
+      "state": {
+       "contexto": {
+        "empresa": "Mudanças Leva&Traz — mudanças e fretes na Grande São Paulo e no interior, 9 caminhões",
+        "servicos": "mudança residencial, mudança comercial e frete avulso de poucos itens",
+        "tabela": {
+         "base": {
+          "residencial_pequena": 690,
+          "residencial_grande": 1590,
+          "comercial": 1890,
+          "frete_avulso": 240
+         },
+         "porte": [
+          0,
+          380,
+          950,
+          1900
+         ],
+         "adicionais": {
+          "escada_sem_elevador": 260,
+          "itens_frageis": 190,
+          "desmontagem": 320,
+          "outra_cidade": 1450,
+          "urgente": 390
+         },
+         "faixa": [
+          0.92,
+          1.15
+         ]
+        }
+       },
+       "texto": "Vou mudar de um apartamento de 2 quartos no Tatuapé para uma casa de 2 quartos na Vila Prudente. Na casa nova os móveis sobem por uma escada externa porque não tem elevador. O prédio aqui tem elevador. Levo um guarda-roupa que precisa ser desmontado e uma estante."
+      },
+      "questions": {
+       "tipo": {
+        "type": "choice",
+        "instructions": "Que serviço o cliente está pedindo? Regras: casa ou apartamento inteiro com até 2 quartos → residencial pequena; casa ou apartamento inteiro com 3 quartos ou mais → residencial grande; escritório, loja, clínica ou empresa → comercial; levar só alguns itens soltos (1 a 5 móveis ou eletrodomésticos), sem mudar a casa inteira → frete avulso; se a mensagem não pede mudança nem transporte (vaga de emprego, reclamação, dúvida sem pedido) → nenhum.",
+        "criteria": {
+         "frete_avulso": "transporte de 1 a 5 itens soltos (móvel ou eletrodoméstico), sem mudar a casa inteira",
+         "residencial_pequena": "mudança completa de kitnet, studio ou casa/apartamento de 1 ou 2 quartos",
+         "residencial_grande": "mudança completa de casa ou apartamento com 3 quartos ou mais, sobrado grande ou cobertura",
+         "comercial": "mudança de escritório, loja, consultório, clínica ou empresa (estações de trabalho, arquivos, equipamentos)",
+         "nenhum": "não pede mudança nem frete: vaga de emprego, reclamação, elogio ou dúvida sem pedido"
+        }
+       },
+       "porte": {
+        "type": "score",
+        "instructions": "Qual é o volume de coisas a transportar, pelo que o cliente descreveu?",
+        "criteria": [
+         "poucos itens: 1 a 5 peças soltas: cabe num utilitário",
+         "pequeno: kitnet, studio ou apartamento de 1 quarto: um caminhão pequeno",
+         "médio: casa de 2 ou 3 quartos, ou escritório de até 10 pessoas: um caminhão baú",
+         "grande: casa de 4 quartos ou mais, ou empresa com mais de 10 pessoas: dois caminhões"
+        ]
+       },
+       "escada_sem_elevador": {
+        "type": "noul",
+        "instructions": "Na saída ou na chegada, os móveis vão subir ou descer escada porque o prédio não tem elevador?"
+       },
+       "itens_frageis": {
+        "type": "noul",
+        "instructions": "Há itens frágeis ou de alto valor que pedem embalagem especial (TV grande, espelho, vidro, piano, lustre, louça fina, servidor ou computador)? Geladeira, fogão, sofá, cama e caixas comuns não contam."
+       },
+       "desmontagem": {
+        "type": "noul",
+        "instructions": "O cliente diz que algum móvel precisa ser desmontado e montado de novo (guarda-roupa, estante, estações de trabalho, cama)?"
+       },
+       "outra_cidade": {
+        "type": "noul",
+        "instructions": "A origem e o destino ficam em cidades diferentes?"
+       },
+       "urgente": {
+        "type": "noul",
+        "instructions": "O cliente precisa do serviço para hoje, amanhã ou nos próximos 3 dias, ou diz que é urgente?"
+       }
+      }
+     },
+     "esperado": {
+      "tipo": "residencial_pequena",
+      "porte": 2,
+      "escada_sem_elevador": true,
+      "itens_frageis": false,
+      "desmontagem": true,
+      "outra_cidade": false,
+      "urgente": false
+     }
+    }
+   ],
+   "smoke": {
+    "state": {
+     "contexto": {
+      "empresa": "Mudanças Leva&Traz — mudanças e fretes na Grande São Paulo e no interior, 9 caminhões",
+      "servicos": "mudança residencial, mudança comercial e frete avulso de poucos itens",
+      "tabela": {
+       "base": {
+        "residencial_pequena": 690,
+        "residencial_grande": 1590,
+        "comercial": 1890,
+        "frete_avulso": 240
+       },
+       "porte": [
+        0,
+        380,
+        950,
+        1900
+       ],
+       "adicionais": {
+        "escada_sem_elevador": 260,
+        "itens_frageis": 190,
+        "desmontagem": 320,
+        "outra_cidade": 1450,
+        "urgente": 390
+       },
+       "faixa": [
+        0.92,
+        1.15
+       ]
+      }
+     },
+     "tarefa": "O cliente descreve a mudança e a faixa de preço aparece enquanto ele escreve: tipo, porte e adicionais.",
+     "observacao": "validação de schema do modelo no ALR"
+    },
+    "questions": {
+     "tipo": {
+      "type": "choice",
+      "instructions": "Que serviço o cliente está pedindo? Regras: casa ou apartamento inteiro com até 2 quartos → residencial pequena; casa ou apartamento inteiro com 3 quartos ou mais → residencial grande; escritório, loja, clínica ou empresa → comercial; levar só alguns itens soltos (1 a 5 móveis ou eletrodomésticos), sem mudar a casa inteira → frete avulso; se a mensagem não pede mudança nem transporte (vaga de emprego, reclamação, dúvida sem pedido) → nenhum.",
+      "criteria": {
+       "frete_avulso": "transporte de 1 a 5 itens soltos (móvel ou eletrodoméstico), sem mudar a casa inteira",
+       "residencial_pequena": "mudança completa de kitnet, studio ou casa/apartamento de 1 ou 2 quartos",
+       "residencial_grande": "mudança completa de casa ou apartamento com 3 quartos ou mais, sobrado grande ou cobertura",
+       "comercial": "mudança de escritório, loja, consultório, clínica ou empresa (estações de trabalho, arquivos, equipamentos)",
+       "nenhum": "não pede mudança nem frete: vaga de emprego, reclamação, elogio ou dúvida sem pedido"
+      }
+     },
+     "porte": {
+      "type": "score",
+      "instructions": "Qual é o volume de coisas a transportar, pelo que o cliente descreveu?",
+      "criteria": [
+       "poucos itens: 1 a 5 peças soltas: cabe num utilitário",
+       "pequeno: kitnet, studio ou apartamento de 1 quarto: um caminhão pequeno",
+       "médio: casa de 2 ou 3 quartos, ou escritório de até 10 pessoas: um caminhão baú",
+       "grande: casa de 4 quartos ou mais, ou empresa com mais de 10 pessoas: dois caminhões"
+      ]
+     },
+     "escada_sem_elevador": {
+      "type": "noul",
+      "instructions": "Na saída ou na chegada, os móveis vão subir ou descer escada porque o prédio não tem elevador?"
+     },
+     "itens_frageis": {
+      "type": "noul",
+      "instructions": "Há itens frágeis ou de alto valor que pedem embalagem especial (TV grande, espelho, vidro, piano, lustre, louça fina, servidor ou computador)? Geladeira, fogão, sofá, cama e caixas comuns não contam."
+     },
+     "desmontagem": {
+      "type": "noul",
+      "instructions": "O cliente diz que algum móvel precisa ser desmontado e montado de novo (guarda-roupa, estante, estações de trabalho, cama)?"
+     },
+     "outra_cidade": {
+      "type": "noul",
+      "instructions": "A origem e o destino ficam em cidades diferentes?"
+     },
+     "urgente": {
+      "type": "noul",
+      "instructions": "O cliente precisa do serviço para hoje, amanhã ou nos próximos 3 dias, ou diz que é urgente?"
+     }
+    }
+   },
+   "erro": null
+  }
+ ]
+}

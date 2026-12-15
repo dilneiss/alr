@@ -64,7 +64,7 @@ fn test_lock_free_ring_buffer_concurrency() {
 
     let mut handles = Vec::new();
 
-    // Produtores concorrentes
+// Concurrent producers.
     for p_id in 0..num_producers {
         let buf_clone = buffer.clone();
         handles.push(thread::spawn(move || {
@@ -119,7 +119,7 @@ fn test_wasm_sandbox_isolation_and_gas_metering() {
     for _ in 0..10 {
         steps.push(serde_json::json!({
             "tool_name": "send_ticket_reply",
-            "payload": "Execução de passo procedural"
+            "payload": "Execução de passo procedural" // i18n-exempt: Brazilian Portuguese test fixture
         }));
     }
 
@@ -196,7 +196,7 @@ async fn test_procedural_skill_sandboxed_execution_flow() {
         },
         ProceduralStep {
             tool_name: "send_ticket_reply".to_string(),
-            input_template: serde_json::json!({ "message": "Atendimento processado com segurança no sandbox WASM." }),
+            input_template: serde_json::json!({ "message": "Atendimento processado com segurança no sandbox WASM." }), // i18n-exempt: Brazilian Portuguese test fixture
         },
     ];
 

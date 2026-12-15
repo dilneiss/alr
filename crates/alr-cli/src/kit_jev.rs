@@ -5,7 +5,9 @@
 //! Each model ships ready-made requests (real examples from the kit) and the
 //! answer key declared by the app itself, so all of them can run and be measured on ALR.
 
-use alr_models::jev_playground::{JevAnswerOutput, JevDecisionRequest, JevTypedJudgeEngine};
+use alr_models::jev_playground::{
+    JevAnswerOutput, JevDecisionRequest, JevDecisionResponse, JevTypedJudgeEngine,
+};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, HashMap};
 use std::time::Instant;
@@ -24,7 +26,7 @@ pub struct KitCatalog {
 }
 
 /// One catalog app. The 17 interactive apps have `modelo = false`.
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct KitApp {
     pub n: u32,
     pub id: String,
@@ -53,7 +55,7 @@ pub struct KitApp {
 }
 
 /// A real example batch from the kit, with the per-question answer key when one exists.
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct KitCase {
     pub request: JevDecisionRequest,
     #[serde(default)]
@@ -544,6 +546,112 @@ fn confere_strict(answer: &JevAnswerOutput, expected: &serde_json::Value, kind: 
     }
 }
 
+#[derive(Debug, Serialize)]
+pub struct KitQuestionResult {
+    pub id: String,
+    pub kind: String,
+    pub answer: Option<JevAnswerOutput>,
+    pub expected: Option<serde_json::Value>,
+    pub status: String,
+    pub strict: bool,
+}
+
+#[derive(Debug, Serialize)]
+pub struct KitRunResult {
+    pub app_id: String,
+    pub titulo: String,
+    pub case_index: usize,
+    pub perguntas: usize,
+    pub rotuladas: usize,
+    pub corretas: usize,
+    pub abstencoes: usize,
+    pub incorretas: usize,
+    pub latencia_us: u64,
+    pub response: Option<JevDecisionResponse>,
+    pub questions: Vec<KitQuestionResult>,
+    pub erro: Option<String>,
+}
+
+/// Runs one kit example batch on the ALR engine and compares each labeled
+/// question with the answer key declared by the app.
+pub fn run_case(
+    engine: &JevTypedJudgeEngine,
+    app: &KitApp,
+    case_index: usize,
+    request: &JevDecisionRequest,
+    expected: &HashMap<String, serde_json::Value>,
+) -> KitRunResult {
+    let inicio = Instant::now();
+    let mut ids: Vec<&String> = request.questions.keys().collect();
+    ids.sort();
+    let evaluation = engine.evaluate(request);
+    let mut questions = Vec::with_capacity(ids.len());
+    let mut rotuladas = 0usize;
+    let mut corretas = 0usize;
+    let mut abstencoes = 0usize;
+    let mut incorretas = 0usize;
+    let (response, erro) = match evaluation {
+        Ok(response) => (Some(response), None),
+        Err(error) => (None, Some(error.to_string())),
+    };
+    for id in ids {
+        let kind = request
+            .questions
+            .get(id)
+            .map(|q| q.r#type.clone())
+            .unwrap_or_default();
+        let answer = response.as_ref().and_then(|r| r.answers.get(id).cloned());
+        let gold = expected.get(id).cloned();
+        let (status, strict) = match (&answer, &gold) {
+            (Some(answer), Some(gold)) if !kind.is_empty() => {
+                rotuladas += 1;
+                match confere(answer, gold, &kind) {
+                    KitMatch::Correct => {
+                        corretas += 1;
+                        ("correct".to_string(), confere_strict(answer, gold, &kind))
+                    }
+                    KitMatch::Abstain => {
+                        abstencoes += 1;
+                        ("abstained".to_string(), false)
+                    }
+                    KitMatch::Incorrect => {
+                        incorretas += 1;
+                        ("incorrect".to_string(), false)
+                    }
+                }
+            }
+            (None, Some(_)) if erro.is_some() => {
+                rotuladas += 1;
+                incorretas += 1;
+                ("incorrect".to_string(), false)
+            }
+            _ => ("unlabeled".to_string(), false),
+        };
+        questions.push(KitQuestionResult {
+            id: id.clone(),
+            kind,
+            answer,
+            expected: gold,
+            status,
+            strict,
+        });
+    }
+    KitRunResult {
+        app_id: app.id.clone(),
+        titulo: app.titulo.clone(),
+        case_index,
+        perguntas: request.questions.len(),
+        rotuladas,
+        corretas,
+        abstencoes,
+        incorretas,
+        latencia_us: inicio.elapsed().as_micros() as u64,
+        response,
+        questions,
+        erro,
+    }
+}
+
 /// Playground `/kit` page: catalog of the 100 apps and model testing on ALR.
 pub fn render_kit_page() -> &'static str {
     KIT_PAGE
@@ -624,6 +732,111 @@ const KIT_PAGE: &str = r#####"<!DOCTYPE html>
         .resultado.sem { color: var(--amber); }
         .rodape { color: var(--muted); font-size: 12px; margin-top: 28px; line-height: 1.6; }
         code { color: var(--cyan); font-size: 12px; }
+        .filtros {
+            display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center;
+            margin: 0 0 16px; background: var(--panel); border: 1px solid var(--border);
+            border-radius: 12px; padding: 12px 14px;
+        }
+        .busca {
+            flex: 1 1 280px; background: var(--input); border: 1px solid var(--border);
+            border-radius: 9px; color: var(--text); padding: 10px 12px; font-size: 13px;
+            outline: none;
+        }
+        .busca:focus { border-color: var(--border-active); }
+        .check { color: var(--muted); font-size: 12px; display: flex; align-items: center; gap: 6px; cursor: pointer; }
+        .contagem { color: var(--muted); font-size: 12px; margin-left: auto; }
+        .app { cursor: pointer; }
+        .modal[hidden] { display: none; }
+        .modal {
+            position: fixed; inset: 0; z-index: 50; background: rgba(2, 5, 8, .78);
+            display: flex; justify-content: center; align-items: flex-start;
+            padding: 28px 18px; overflow-y: auto;
+        }
+        .modal-panel {
+            width: min(1180px, 100%); background: var(--panel);
+            border: 1px solid var(--border-active); border-radius: 16px;
+            padding: 22px 24px 28px; box-shadow: 0 24px 80px rgba(0, 0, 0, .55);
+        }
+        .modal-head {
+            display: flex; justify-content: space-between; gap: 16px; align-items: flex-start;
+            border-bottom: 1px solid var(--border); padding-bottom: 14px; margin-bottom: 16px;
+        }
+        .modal-head h2 { margin: 4px 0 6px; font-size: 22px; }
+        .modal-kicker { margin: 0; color: var(--cyan); font-size: 11px; text-transform: uppercase; letter-spacing: .6px; }
+        .btn-ghost { background: transparent; color: var(--muted); border: 1px solid var(--border); font-weight: 600; }
+        .btn-ghost:hover { color: var(--text); border-color: var(--border-active); }
+        .modal-body { display: flex; flex-direction: column; gap: 14px; }
+        .detalhe-aviso {
+            background: rgba(245, 158, 11, .08); border: 1px solid rgba(245, 158, 11, .28);
+            color: #fcd34d; border-radius: 10px; padding: 12px 14px; font-size: 13px; line-height: 1.5;
+        }
+        .caso-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+        .caso-chip {
+            background: var(--card); color: var(--muted); border: 1px solid var(--border);
+            border-radius: 999px; padding: 8px 12px; font-size: 12px; font-weight: 600;
+        }
+        .caso-chip.ativo { background: rgba(187, 251, 0, .12); color: var(--lime); border-color: rgba(187, 251, 0, .4); }
+        .det-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 16px; }
+        @media (max-width: 860px) { .det-grid { grid-template-columns: 1fr; } }
+        .det-col h3 { margin: 0 0 8px; font-size: 13px; color: var(--muted); text-transform: uppercase; letter-spacing: .5px; }
+        .editor-estado {
+            width: 100%; min-height: 240px; background: var(--input); color: var(--text);
+            border: 1px solid var(--border); border-radius: 10px; padding: 12px;
+            font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12px; line-height: 1.5;
+            resize: vertical;
+        }
+        .det-hint { color: var(--muted); font-size: 11.5px; margin: 8px 0 0; }
+        .q-card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; }
+        .q-head { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 6px; }
+        .q-id { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 11.5px; color: var(--text); font-weight: 700; }
+        .q-instr {
+            white-space: pre-wrap; word-break: break-word; margin: 4px 0 0; color: var(--muted);
+            font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 11.5px; line-height: 1.5;
+            background: rgba(0, 0, 0, .22); border-radius: 8px; padding: 8px;
+        }
+        .q-prop { margin: 6px 0 0; color: var(--text); font-size: 12.5px; }
+        .q-criteria { margin-top: 6px; }
+        .q-criteria summary { cursor: pointer; color: var(--muted); font-size: 11.5px; }
+        .tag.q-choice { background: rgba(56, 189, 248, .1); color: var(--cyan); border-color: rgba(56, 189, 248, .3); }
+        .tag.q-noul { background: rgba(16, 185, 129, .1); color: var(--green); border-color: rgba(16, 185, 129, .3); }
+        .tag.q-score { background: rgba(245, 158, 11, .1); color: var(--amber); border-color: rgba(245, 158, 11, .3); }
+        .det-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 14px; }
+        .btn-run-kit { background: var(--cyan); color: #04131c; }
+        .resumo-resultado { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+        .res-pill {
+            font-size: 11.5px; border-radius: 999px; padding: 5px 10px;
+            background: var(--card); border: 1px solid var(--border); color: var(--muted);
+        }
+        .res-pill.ok { color: var(--green); border-color: rgba(16, 185, 129, .35); background: rgba(16, 185, 129, .08); }
+        .res-pill.erro { color: var(--red); border-color: rgba(248, 113, 113, .35); background: rgba(248, 113, 113, .08); }
+        .res-pill.absten { color: var(--amber); border-color: rgba(245, 158, 11, .35); background: rgba(245, 158, 11, .08); }
+        .res-card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; }
+        .res-card.correct { border-color: rgba(16, 185, 129, .45); }
+        .res-card.incorrect { border-color: rgba(248, 113, 113, .45); }
+        .res-card.abstained { border-color: rgba(245, 158, 11, .45); }
+        .res-badge { font-size: 11px; font-weight: 700; border-radius: 999px; padding: 3px 8px; margin-left: auto; }
+        .res-badge.correct { color: var(--green); background: rgba(16, 185, 129, .12); }
+        .res-badge.incorrect { color: var(--red); background: rgba(248, 113, 113, .12); }
+        .res-badge.abstained { color: var(--amber); background: rgba(245, 158, 11, .12); }
+        .res-badge.unlabeled { color: var(--muted); background: rgba(139, 155, 180, .12); }
+        .res-body { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+        .ans-block { background: rgba(0, 0, 0, .2); border-radius: 8px; padding: 8px 10px; }
+        .ans-title { color: var(--muted); font-size: 10.5px; text-transform: uppercase; letter-spacing: .5px; margin-bottom: 5px; }
+        .ans-line { color: var(--muted); font-size: 11.5px; margin-top: 3px; }
+        .ans-value { font-size: 13px; font-weight: 700; color: var(--text); }
+        .ans-value.pos { color: var(--green); }
+        .ans-value.neg { color: var(--red); }
+        .ans-value.expected-val { color: var(--lime); font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12px; }
+        .prob-row {
+            display: grid; grid-template-columns: minmax(74px, 1fr) minmax(60px, 1.4fr) 48px;
+            gap: 6px; align-items: center; margin-top: 5px; font-size: 11px; color: var(--muted);
+        }
+        .prob-name { overflow-wrap: anywhere; }
+        .prob-track { height: 6px; border-radius: 999px; background: rgba(139, 155, 180, .14); overflow: hidden; }
+        .prob-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--cyan), var(--lime)); }
+        .prob-val { text-align: right; font-family: ui-monospace, Menlo, Consolas, monospace; }
+        .raw-response { margin-top: 8px; }
+        .raw-response summary { cursor: pointer; color: var(--muted); font-size: 11.5px; }
     </style>
 </head>
 <body>
@@ -647,6 +860,13 @@ const KIT_PAGE: &str = r#####"<!DOCTYPE html>
     </div>
     <p class="status-linha" id="status">Loading the kit catalog…</p>
     <p class="status-linha" id="primitive-metrics"></p>
+    <div class="filtros">
+        <input id="busca" class="busca" type="search" placeholder="Search 100 apps by name, id, category or summary…">
+        <label class="check"><input type="checkbox" id="f-modelos"> Only runnable models</label>
+        <label class="check"><input type="checkbox" id="f-exemplos"> Only with examples</label>
+        <label class="check"><input type="checkbox" id="f-gabarito"> Only with answer key</label>
+        <span id="f-contagem" class="contagem"></span>
+    </div>
     <div id="secoes"></div>
     <p class="rodape">
         Source: <code>examples/kit-jev</code>, the same 100-app kit. Each model is assembled by the
@@ -655,6 +875,19 @@ const KIT_PAGE: &str = r#####"<!DOCTYPE html>
         exists, the percentage shows the local engine accuracy.
     </p>
 </main>
+<div id="kit-modal" class="modal" hidden>
+    <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="det-titulo">
+        <div class="modal-head">
+            <div>
+                <p class="modal-kicker" id="det-meta"></p>
+                <h2 id="det-titulo"></h2>
+                <p class="sub" id="det-resumo"></p>
+            </div>
+            <button id="fechar-modal" class="btn-ghost" type="button">Close ✕</button>
+        </div>
+        <div id="det-corpo" class="modal-body"></div>
+    </div>
+</div>
 <script>
 const estado = { apps: [], resultados: new Map() };
 
@@ -714,6 +947,9 @@ function secao(titulo, legenda, apps) {
 
 function card(app) {
     const node = el('article', 'app');
+    node.dataset.id = app.id;
+    node.title = 'Open this app and test its examples on ALR';
+    node.addEventListener('click', () => openApp(app.id));
     const topo = el('div', 'topo');
     topo.appendChild(el('div', 'emoji', app.emoji || '•'));
     const info = el('div');
@@ -729,7 +965,7 @@ function card(app) {
         tags.appendChild(el('span', 'tag obra', 'interactive app'));
     } else {
         tags.appendChild(el('span', 'tag', MOTORES[app.motor] || app.motor || 'model'));
-        tags.appendChild(el('span', 'tag', `${app.decisoes} decisions`));
+        tags.appendChild(el('span', 'tag', app.decisoes > 0 ? `${app.decisoes} decisions` : 'dynamic decisions'));
         if (app.casos > 0) tags.appendChild(el('span', 'tag', `${app.casos} example batches`));
         if (app.com_gabarito) tags.appendChild(el('span', 'tag gab', 'with answer key'));
         if (!app.executavel) tags.appendChild(el('span', 'tag obra', 'no example'));
@@ -820,6 +1056,354 @@ async function testarTodos() {
 
 document.getElementById('btn-testar').addEventListener('click', testarTodos);
 carregar();
+</script>
+<script>
+const kitModal = document.getElementById('kit-modal');
+const kitTitulo = document.getElementById('det-titulo');
+const kitMeta = document.getElementById('det-meta');
+const kitResumo = document.getElementById('det-resumo');
+const kitCorpo = document.getElementById('det-corpo');
+let kitApp = null;
+let kitCasoAtual = 0;
+let kitCasos = [];
+
+function openApp(id) {
+    kitModal.hidden = false;
+    document.body.style.overflow = 'hidden';
+    kitTitulo.textContent = 'Loading…';
+    kitMeta.textContent = '';
+    kitResumo.textContent = '';
+    kitCorpo.innerHTML = '';
+    kitCorpo.appendChild(el('p', 'status-linha', 'Loading the kit app data…'));
+    fetch('/api/v1/kit/app/' + encodeURIComponent(id))
+        .then(async (r) => {
+            const app = await r.json();
+            if (!r.ok) throw new Error(app.error || `HTTP ${r.status}`);
+            return app;
+        })
+        .then(renderKitApp)
+        .catch((err) => {
+            kitCorpo.innerHTML = '';
+            kitCorpo.appendChild(el('p', 'status-linha erro', `Could not load the app: ${err.message}`));
+        });
+}
+
+function closeKitModal() {
+    kitModal.hidden = true;
+    document.body.style.overflow = '';
+}
+document.getElementById('fechar-modal').addEventListener('click', closeKitModal);
+kitModal.addEventListener('click', (event) => { if (event.target === kitModal) closeKitModal(); });
+document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && !kitModal.hidden) closeKitModal();
+});
+
+function renderKitApp(app) {
+    kitApp = app;
+    kitTitulo.textContent = `${app.emoji || '•'} ${app.titulo}`;
+    kitMeta.textContent = `#${String(app.n).padStart(2, '0')} · ${CATEGORIAS[app.categoria] || app.categoria} · ${app.id}`;
+    kitResumo.textContent = app.resumo || '';
+    kitCorpo.innerHTML = '';
+
+    const tags = el('div', 'tags');
+    if (!app.modelo) {
+        tags.appendChild(el('span', 'tag obra', 'interactive app (full interface outside ALR)'));
+    } else {
+        tags.appendChild(el('span', 'tag', MOTORES[app.motor] || app.motor || 'model'));
+        tags.appendChild(el('span', 'tag', app.decisoes > 0 ? `${app.decisoes} decisions` : 'dynamic decisions'));
+        if (app.com_gabarito) tags.appendChild(el('span', 'tag gab', 'with answer key'));
+        if (app.origem) tags.appendChild(el('span', 'tag obra', `source: ${app.origem}`));
+    }
+    kitCorpo.appendChild(tags);
+
+    if (!app.modelo) {
+        kitCorpo.appendChild(el('div', 'detalhe-aviso',
+            `This is one of the 17 interactive apps from the kit (examples/kit-jev/apps/${app.id}). It is a full Node app with its own web interface, so it has no JEV model to execute on ALR here.`));
+        return;
+    }
+    if (app.erro) {
+        kitCorpo.appendChild(el('div', 'detalhe-aviso', `Catalog note: ${app.erro}`));
+    }
+
+    kitCasos = (app.casos && app.casos.length)
+        ? app.casos.map((c, i) => ({ request: c.request, esperado: c.esperado || {}, nome: `Example ${i + 1}`, lastResult: null }))
+        : (app.smoke ? [{ request: app.smoke, esperado: {}, nome: 'Schema example', lastResult: null }] : []);
+    if (!kitCasos.length) {
+        kitCorpo.appendChild(el('p', 'detalhe-aviso', 'No runnable example is declared for this app.'));
+        return;
+    }
+
+    const chips = el('div', 'caso-chips');
+    kitCasos.forEach((caso, index) => {
+        const count = Object.keys((caso.request && caso.request.questions) || {}).length;
+        const button = el('button', 'caso-chip', `${caso.nome} · ${count}Q`);
+        button.type = 'button';
+        if (index === 0) button.classList.add('ativo');
+        button.addEventListener('click', () => {
+            kitCasoAtual = index;
+            chips.querySelectorAll('.caso-chip').forEach((node) => node.classList.remove('ativo'));
+            button.classList.add('ativo');
+            renderKitCase();
+        });
+        chips.appendChild(button);
+    });
+    kitCorpo.appendChild(chips);
+    const caseHost = el('div', 'caso-host');
+    caseHost.id = 'det-caso';
+    kitCorpo.appendChild(caseHost);
+    kitCasoAtual = 0;
+    renderKitCase();
+}
+
+function renderKitCase() {
+    const host = document.getElementById('det-caso');
+    if (!host) return;
+    host.innerHTML = '';
+    const caso = kitCasos[kitCasoAtual];
+    const request = caso.request || {};
+    const questions = request.questions || {};
+    const keys = Object.keys(questions).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+
+    const grid = el('div', 'det-grid');
+    const stateCol = el('div', 'det-col');
+    stateCol.appendChild(el('h3', null, 'State (editable)'));
+    const stateArea = el('textarea', 'editor-estado');
+    stateArea.id = 'det-state';
+    stateArea.spellcheck = false;
+    stateArea.value = typeof request.state === 'string' ? request.state : JSON.stringify(request.state, null, 2);
+    stateCol.appendChild(stateArea);
+    stateCol.appendChild(el('p', 'det-hint', 'Edit the state above, then run the questions again. Plain text or JSON is accepted.'));
+
+    const questionsCol = el('div', 'det-col');
+    questionsCol.appendChild(el('h3', null, `Questions (${keys.length})`));
+    for (const key of keys) questionsCol.appendChild(kitQuestionCard(key, questions[key], caso.esperado || {}));
+    grid.appendChild(stateCol);
+    grid.appendChild(questionsCol);
+    host.appendChild(grid);
+
+    const actions = el('div', 'det-actions');
+    const runButton = el('button', 'btn-run-kit', '▶ Run on ALR');
+    runButton.type = 'button';
+    runButton.id = 'det-run';
+    const status = el('span', 'status-linha', '');
+    status.id = 'det-run-status';
+    runButton.addEventListener('click', () => runKitCase(runButton, status));
+    actions.appendChild(runButton);
+    actions.appendChild(status);
+    host.appendChild(actions);
+
+    const resultHost = el('div', 'det-resultado');
+    resultHost.id = 'det-resultado';
+    host.appendChild(resultHost);
+    if (caso.lastResult) renderKitResult(caso.lastResult);
+}
+
+function kitQuestionCard(key, question, expected) {
+    const card = el('div', 'q-card');
+    const head = el('div', 'q-head');
+    head.appendChild(el('span', 'q-id', key));
+    const kind = question.type || 'question';
+    head.appendChild(el('span', `tag q-${kind}`, kind.toUpperCase()));
+    if (Object.prototype.hasOwnProperty.call(expected, key)) head.appendChild(el('span', 'tag gab', 'answer key'));
+    card.appendChild(head);
+    const instructions = question.instructions || question.proposition || '';
+    if (instructions) {
+        const pre = el('pre', 'q-instr');
+        pre.textContent = instructions;
+        card.appendChild(pre);
+    }
+    if (question.proposition && question.instructions) {
+        card.appendChild(el('p', 'q-prop', question.proposition));
+    }
+    if (question.criteria != null) {
+        const details = document.createElement('details');
+        details.className = 'q-criteria';
+        const summary = document.createElement('summary');
+        summary.textContent = 'Criteria / rubric';
+        details.appendChild(summary);
+        const pre = el('pre', 'q-instr');
+        pre.textContent = JSON.stringify(question.criteria, null, 2);
+        details.appendChild(pre);
+        card.appendChild(details);
+    }
+    return card;
+}
+
+async function runKitCase(button, status) {
+    if (!kitApp) return;
+    const caso = kitCasos[kitCasoAtual];
+    const area = document.getElementById('det-state');
+    const raw = area ? area.value : '';
+    let state;
+    try { state = JSON.parse(raw); } catch { state = raw; }
+    const request = JSON.parse(JSON.stringify(caso.request || {}));
+    request.state = state;
+    button.disabled = true;
+    status.className = 'status-linha';
+    status.textContent = 'Running the local ALR engine…';
+    try {
+        const r = await fetch('/api/v1/kit/run', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ id: kitApp.id, case_index: kitCasoAtual, request }),
+        });
+        const data = await r.json();
+        if (!r.ok) throw new Error(data.error || `HTTP ${r.status}`);
+        caso.lastResult = data;
+        renderKitResult(data);
+        let texto = `Done in ${data.latencia_us ?? 0} µs`;
+        if (data.rotuladas) {
+            texto += ` · ${data.corretas}/${data.rotuladas} labeled questions correct`;
+            if (data.abstencoes) texto += ` · ${data.abstencoes} abstained`;
+            if (data.incorretas) texto += ` · ${data.incorretas} incorrect`;
+        } else {
+            texto += ' · example without answer key';
+        }
+        status.textContent = texto;
+        if (data.erro) {
+            status.className = 'status-linha erro';
+            status.textContent += ` · error: ${data.erro}`;
+        }
+    } catch (err) {
+        status.className = 'status-linha erro';
+        status.textContent = `Run failed: ${err.message}`;
+    } finally {
+        button.disabled = false;
+    }
+}
+
+function renderKitResult(data) {
+    const host = document.getElementById('det-resultado');
+    if (!host) return;
+    host.innerHTML = '';
+    const summary = el('div', 'resumo-resultado');
+    summary.appendChild(el('span', 'res-pill', `${data.perguntas} questions`));
+    summary.appendChild(el('span', 'res-pill', `${data.latencia_us ?? 0} µs local`));
+    if (data.rotuladas) {
+        summary.appendChild(el('span', 'res-pill ok', `${data.corretas}/${data.rotuladas} correct`));
+        if (data.abstencoes) summary.appendChild(el('span', 'res-pill absten', `${data.abstencoes} abstained`));
+        if (data.incorretas) summary.appendChild(el('span', 'res-pill erro', `${data.incorretas} incorrect`));
+    } else {
+        summary.appendChild(el('span', 'res-pill', 'no answer key for this example'));
+    }
+    host.appendChild(summary);
+    if (data.erro) host.appendChild(el('p', 'status-linha erro', `Engine error: ${data.erro}`));
+    for (const item of (data.questions || [])) {
+        const card = el('div', `res-card ${item.status}`);
+        const head = el('div', 'q-head');
+        head.appendChild(el('span', 'q-id', item.id));
+        head.appendChild(el('span', `tag q-${item.kind}`, (item.kind || '').toUpperCase()));
+        const labels = { correct: '✓ correct', incorrect: '✗ incorrect', abstained: '◌ abstained', unlabeled: 'unlabeled' };
+        head.appendChild(el('span', `res-badge ${item.status}`, labels[item.status] || item.status));
+        card.appendChild(head);
+        const body = el('div', 'res-body');
+        body.appendChild(kitAnswerBlock('ALR answer', item.answer, item.kind));
+        if (item.expected !== null && item.expected !== undefined) {
+            body.appendChild(kitAnswerBlock('Answer key', { expected: item.expected }, 'expected'));
+        }
+        card.appendChild(body);
+        host.appendChild(card);
+    }
+    if (data.response) {
+        const details = document.createElement('details');
+        details.className = 'raw-response';
+        const summary = document.createElement('summary');
+        summary.textContent = 'Raw ALR response JSON';
+        details.appendChild(summary);
+        const pre = el('pre', 'q-instr');
+        pre.textContent = JSON.stringify(data.response, null, 2);
+        details.appendChild(pre);
+        host.appendChild(details);
+    }
+}
+
+function kitProbBar(name, probability) {
+    const row = el('div', 'prob-row');
+    row.appendChild(el('span', 'prob-name', String(name)));
+    const track = el('div', 'prob-track');
+    const fill = el('div', 'prob-fill');
+    const pct = Math.max(0, Math.min(100, Number(probability) * 100));
+    fill.style.width = `${pct.toFixed(1)}%`;
+    track.appendChild(fill);
+    row.appendChild(track);
+    row.appendChild(el('span', 'prob-val', `${pct.toFixed(1)}%`));
+    return row;
+}
+
+function kitAnswerBlock(title, answer, kind) {
+    const wrap = el('div', 'ans-block');
+    wrap.appendChild(el('div', 'ans-title', title));
+    if (answer === null || answer === undefined) {
+        wrap.appendChild(el('div', 'ans-line', '—'));
+        return wrap;
+    }
+    if (kind === 'expected' && Object.prototype.hasOwnProperty.call(answer, 'expected')) {
+        const value = answer.expected;
+        const text = typeof value === 'string' ? `"${value}"` : JSON.stringify(value);
+        wrap.appendChild(el('div', 'ans-value expected-val', text));
+        return wrap;
+    }
+    if (answer.type === 'noul' || typeof answer.noul === 'number') {
+        const value = Number(answer.noul ?? 0);
+        const verdict = Math.abs(value - 0.5) < 1e-6 ? 'ABSTAIN' : (value >= 0.5 ? 'YES' : 'NO');
+        wrap.appendChild(el('div', `ans-value ${value >= 0.5 ? 'pos' : 'neg'}`, `${value.toFixed(3)} · ${verdict}`));
+        return wrap;
+    }
+    if (answer.type === 'choice' || answer.choice !== undefined) {
+        const confidence = answer.confidence != null ? ` · confidence ${(Number(answer.confidence) * 100).toFixed(1)}%` : '';
+        wrap.appendChild(el('div', 'ans-value', `${answer.choice}${confidence}`));
+        const entries = Object.entries(answer.probabilities || {}).sort((a, b) => Number(b[1]) - Number(a[1]));
+        for (const [name, p] of entries) wrap.appendChild(kitProbBar(name, p));
+        return wrap;
+    }
+    if (answer.type === 'score' || answer.score !== undefined) {
+        const confidence = answer.confidence != null ? ` · confidence ${(Number(answer.confidence) * 100).toFixed(1)}%` : '';
+        wrap.appendChild(el('div', 'ans-value', `score = ${Number(answer.score).toFixed(2)}${confidence}`));
+        const entries = Object.entries(answer.probabilities || {}).sort((a, b) => Number(b[1]) - Number(a[1]));
+        for (const [name, p] of entries) wrap.appendChild(kitProbBar(name, p));
+        if (answer.legend && typeof answer.legend === 'object') {
+            for (const [key, value] of Object.entries(answer.legend)) wrap.appendChild(el('div', 'ans-line', `${key}: ${value}`));
+        }
+        return wrap;
+    }
+    const pre = el('pre', 'q-instr');
+    pre.textContent = JSON.stringify(answer, null, 2);
+    wrap.appendChild(pre);
+    return wrap;
+}
+
+const kitBusca = document.getElementById('busca');
+const kitFModelos = document.getElementById('f-modelos');
+const kitFExemplos = document.getElementById('f-exemplos');
+const kitFGabarito = document.getElementById('f-gabarito');
+const kitContagem = document.getElementById('f-contagem');
+
+function applyKitFilters() {
+    const query = kitBusca.value.trim().toLowerCase();
+    const apps = estado.apps || [];
+    let shown = 0;
+    for (const cardNode of document.querySelectorAll('#secoes .app')) {
+        const app = apps.find((a) => a.id === cardNode.dataset.id);
+        if (!app) continue;
+        const haystack = `${app.titulo} ${app.id} ${app.resumo} ${app.categoria} ${app.motor || ''}`.toLowerCase();
+        const ok = (!query || haystack.includes(query))
+            && (!kitFModelos.checked || app.modelo)
+            && (!kitFExemplos.checked || app.casos > 0)
+            && (!kitFGabarito.checked || app.com_gabarito);
+        cardNode.style.display = ok ? '' : 'none';
+        if (ok) shown += 1;
+    }
+    kitContagem.textContent = `${shown} of ${apps.length} apps`;
+    for (const sec of document.querySelectorAll('#secoes section')) {
+        const hasVisible = Array.from(sec.querySelectorAll('.app')).some((c) => c.style.display !== 'none');
+        sec.style.display = hasVisible ? '' : 'none';
+    }
+}
+for (const control of [kitBusca, kitFModelos, kitFExemplos, kitFGabarito]) {
+    control.addEventListener('input', applyKitFilters);
+}
+new MutationObserver(applyKitFilters).observe(document.getElementById('secoes'), { childList: true, subtree: true });
+applyKitFilters();
 </script>
 </body>
 </html>
@@ -945,5 +1529,38 @@ mod tests {
             "Kit-JEV local answer-key breakdown: {}",
             serde_json::to_string(&report.by_primitive).unwrap()
         );
+    }
+
+    #[test]
+    fn run_case_compares_one_example_batch_and_accepts_edited_state() {
+        let catalog = load_catalog().expect("committed Kit-JEV catalog");
+        let app = catalog
+            .apps
+            .iter()
+            .find(|app| app.id == "caixa-ferramenta")
+            .expect("caixa-ferramenta in catalog");
+        let case = &app.casos[0];
+        let result = run_case(
+            &JevTypedJudgeEngine::new(),
+            app,
+            0,
+            &case.request,
+            &case.esperado,
+        );
+        assert_eq!(result.perguntas, case.request.questions.len());
+        assert_eq!(result.questions.len(), result.perguntas);
+        assert!(result.erro.is_none());
+        assert!(result.rotuladas > 0);
+        assert_eq!(
+            result.corretas + result.abstencoes + result.incorretas,
+            result.rotuladas
+        );
+        let mut edited = case.request.clone();
+        edited.state = alr_models::jev_playground::JevState::Objeto(json!({
+            "contexto": { "edited": "for playground" }
+        }));
+        let edited_result = run_case(&JevTypedJudgeEngine::new(), app, 0, &edited, &case.esperado);
+        assert!(edited_result.erro.is_none());
+        assert_eq!(edited_result.perguntas, result.perguntas);
     }
 }

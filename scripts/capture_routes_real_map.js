@@ -2,7 +2,7 @@ const puppeteer = require('puppeteer');
 const path = require('path');
 
 async function capture() {
-    console.log("Iniciando Puppeteer para capturar screenshot do Otimizador de Rotas em Mapa Real...");
+    console.log("Starting Puppeteer to capture screenshot do Otimizador de Rotas em Mapa Real...");
     const browser = await puppeteer.launch({
         headless: 'new',
         args: ['--no-sandbox', '--disable-setuid-sandbox']
@@ -11,24 +11,24 @@ async function capture() {
     const page = await browser.newPage();
     await page.setViewport({ width: 1568, height: 945 });
 
-    console.log("Navegando para o Playground...");
+    console.log("Navigating to the Playground...");
     await page.goto('http://localhost:3000', { waitUntil: 'networkidle2', timeout: 30000 });
 
     console.log("Clicando na aba de Otimizador de Rotas...");
     await page.click('.mode-btn[data-view="routes"]');
 
-    // Aguarda o Leaflet carregar os tiles e o container ser montado
-    console.log("Aguardando montagem do Leaflet map e cálculo inicial da rota...");
+    // Wait for Leaflet to load the map tiles and mount the container.
+    console.log("Waiting for the Leaflet map to render and the initial route calculation to finish...");
     await page.waitForSelector('#routes-real-map', { timeout: 10000 });
     await new Promise(r => setTimeout(r, 2500));
 
-    // Captura inicial da rota em São Paulo
+    // Capture the initial route in São Paulo. // i18n-exempt: Brazilian city proper name
     const outputPath1 = path.join(__dirname, '..', 'static', 'playground-routes-hero.png');
     await page.screenshot({ path: outputPath1 });
     console.log("Screenshot inicial salvo em:", outputPath1);
 
-    // Agora simula a alteração de CEP para o Rio de Janeiro (20040-002)
-    console.log("Testando busca por CEP: 20040-002 (Av. Rio Branco, Rio de Janeiro)...");
+    // Now simulate changing the ZIP code to Rio de Janeiro (20040-002).
+    console.log("Testing ZIP-code search: 20040-002 (Av. Rio Branco, Rio de Janeiro)..."); // i18n-exempt: Brazilian address fixture
     await page.evaluate(() => {
         const input = document.getElementById('routes-input-cep');
         if (input) {
@@ -45,10 +45,10 @@ async function capture() {
     console.log("Screenshot reposicionado em 20040-002 salvo em:", outputPath2);
 
     await browser.close();
-    console.log("Capturas concluídas com sucesso!");
+    console.log("Captures completed successfully!");
 }
 
 capture().catch(err => {
-    console.error("Erro ao capturar screenshot:", err);
+    console.error("Error ao capturar screenshot:", err);
     process.exit(1);
 });

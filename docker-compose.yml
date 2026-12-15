@@ -14,8 +14,8 @@ services:
       - ALR_BIND_HOST=0.0.0.0
       - QDRANT_URL=http://qdrant:6333
       - RUST_LOG=info
-      # Credenciais lidas do .env do projeto (nunca fixadas no compose).
-      # Gere os valores com: openssl rand -hex 24 e openssl rand -hex 32
+      # Credentials are read from the project's .env file (never hard-coded in Compose).
+      # Generate values with: openssl rand -hex 24 e openssl rand -hex 32
       - ALR_PLAYGROUND_PASSWORD=${ALR_PLAYGROUND_PASSWORD:-}
       - ALR_API_KEY=${ALR_API_KEY:-}
     depends_on:

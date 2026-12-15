@@ -754,7 +754,7 @@ ALR implements an **Autonomous QA Test Automation Engine (`QaAutomationEngine`)*
 One of the biggest challenges for QA teams is **tests broken by visual CSS or ID changes** made by developers (e.g. a `#submit-btn` button is renamed to `.btn-primary`).
 In ALR, if a primary selector fails, the engine:
 1. Immediately queries the **DOM accessibility tree** (`ByRole`).
-2. Locates the element by its semantic role (e.g. `button[name='Finalizar Pedido']`).
+2. Locates the element by its semantic role (e.g. `button[name='Finalizar Pedido']`). <!-- i18n-exempt: external application locator -->
 3. Executes the action successfully, marks the assertion as `[SELF-HEALED: Selector Recovered]` and issues the `ConditionallyApprovedWithHealedBugs` verdict, saving hours of manual test maintenance!
 
 ### 3. How to Prepare and Run QA Batteries

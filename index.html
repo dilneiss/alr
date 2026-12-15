@@ -1614,7 +1614,7 @@
         }
       };
 
-      // Reconhecimento do Cliente (Meet)
+      // Customer Recognition (Meet)
       state.customerRecognition = new SpeechRecognition();
       state.customerRecognition.lang = 'pt-BR';
       state.customerRecognition.continuous = true;
@@ -1634,7 +1634,7 @@
 
         if (finalText) {
           addSpeechBubble('customer', finalText, false);
-          recordConversation('Cliente', finalText);
+          recordConversation('Customer', finalText);
           handleCustomerSpeech(finalText, false);
         } else if (interimText) {
           addSpeechBubble('customer', interimText, true);
@@ -1747,7 +1747,7 @@
       const stateHistory = state.conversationBuffer.slice(-3).map(c => `${c.speaker}: ${c.text}`).join('\n');
       const stateContent = stateHistory
         ? `${stateHistory}\nCliente: ${spokenText}`
-        : `Cliente: ${spokenText}`;
+        : `Customer: ${spokenText}`;
 
       const payload = {
         state: stateContent,
@@ -2075,7 +2075,7 @@
         btn.addEventListener('click', () => {
           const phrase = btn.getAttribute('data-test');
           addSpeechBubble('customer', phrase, false);
-          recordConversation('Cliente', phrase);
+          recordConversation('Customer', phrase);
           handleCustomerSpeech(phrase, false);
         });
       });
@@ -2086,7 +2086,7 @@
         if (!phrase) return;
         input.value = '';
         addSpeechBubble('customer', phrase, false);
-        recordConversation('Cliente', phrase);
+        recordConversation('Customer', phrase);
         handleCustomerSpeech(phrase, false);
       });
 

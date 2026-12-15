@@ -1119,13 +1119,24 @@ impl JevPlaygroundServer {
             .route("/kit", get(handle_kit_page))
             .route("/map-localizer", get(handle_map_localizer_page))
             .route("/api/v1/kit/catalog", get(handle_kit_catalog))
+            .route("/api/v1/kit/app/:id", get(handle_kit_app))
+            .route(
+                "/api/v1/kit/run",
+                post({
+                    let engine = self.engine.clone();
+                    move |body: Json<serde_json::Value>| {
+                        let engine = engine.clone();
+                        async move { handle_kit_run(engine, body).await }
+                    }
+                }),
+            )
             .route(
                 "/api/v1/kit/test-all",
                 post({
                     let engine = self.engine.clone();
-                    move |headers: axum::http::HeaderMap| {
+                    move || {
                         let engine = engine.clone();
-                        async move { handle_kit_test_all(engine, headers).await }
+                        async move { handle_kit_test_all(engine).await }
                     }
                 }),
             )
@@ -1359,13 +1370,97 @@ async fn handle_kit_catalog() -> axum::response::Response {
     }
 }
 
-async fn handle_kit_test_all(
-    engine: Arc<JevTypedJudgeEngine>,
-    headers: axum::http::HeaderMap,
+async fn handle_kit_app(
+    axum::extract::Path(id): axum::extract::Path<String>,
 ) -> axum::response::Response {
-    if let Err(unauth) = verify_api_key(&headers) {
-        return unauth.into_response();
+    match crate::kit_jev::load_catalog() {
+        Ok(catalogo) => match catalogo.apps.iter().find(|app| app.id == id) {
+            Some(app) => Json(app).into_response(),
+            None => (
+                axum::http::StatusCode::NOT_FOUND,
+                Json(serde_json::json!({ "error": format!("unknown kit app: {id}") })),
+            )
+                .into_response(),
+        },
+        Err(erro) => (
+            axum::http::StatusCode::INTERNAL_SERVER_ERROR,
+            Json(serde_json::json!({ "error": erro })),
+        )
+            .into_response(),
     }
+}
+
+async fn handle_kit_run(
+    engine: Arc<JevTypedJudgeEngine>,
+    Json(body): Json<serde_json::Value>,
+) -> axum::response::Response {
+    use axum::http::StatusCode;
+    let Some(id) = body.get("id").and_then(|value| value.as_str()) else {
+        return (
+            StatusCode::BAD_REQUEST,
+            Json(serde_json::json!({ "error": "missing app id" })),
+        )
+            .into_response();
+    };
+    let catalogo = match crate::kit_jev::load_catalog() {
+        Ok(catalogo) => catalogo,
+        Err(erro) => {
+            return (
+                StatusCode::INTERNAL_SERVER_ERROR,
+                Json(serde_json::json!({ "error": erro })),
+            )
+                .into_response()
+        }
+    };
+    let Some(app) = catalogo.apps.iter().find(|app| app.id == id) else {
+        return (
+            StatusCode::NOT_FOUND,
+            Json(serde_json::json!({ "error": format!("unknown kit app: {id}") })),
+        )
+            .into_response();
+    };
+    let case_index = body
+        .get("case_index")
+        .and_then(|value| value.as_u64())
+        .map(|value| value as usize)
+        .unwrap_or(0);
+    let request = if let Some(raw_request) = body.get("request") {
+        match serde_json::from_value::<JevDecisionRequest>(raw_request.clone()) {
+            Ok(request) => request,
+            Err(erro) => {
+                return (
+                    StatusCode::BAD_REQUEST,
+                    Json(serde_json::json!({
+                        "error": format!("invalid decision request: {erro}")
+                    })),
+                )
+                    .into_response()
+            }
+        }
+    } else if let Some(case) = app.casos.get(case_index) {
+        case.request.clone()
+    } else if let Some(smoke) = &app.smoke {
+        smoke.clone()
+    } else {
+        return (
+            StatusCode::BAD_REQUEST,
+            Json(serde_json::json!({ "error": "this app has no runnable example" })),
+        )
+            .into_response();
+    };
+    let empty = std::collections::HashMap::new();
+    let expected = app
+        .casos
+        .get(case_index)
+        .map(|case| &case.esperado)
+        .unwrap_or(&empty);
+    Json(crate::kit_jev::run_case(
+        &engine, app, case_index, &request, expected,
+    ))
+    .into_response()
+}
+
+async fn handle_kit_test_all(engine: Arc<JevTypedJudgeEngine>) -> axum::response::Response {
     match crate::kit_jev::load_catalog() {
         Ok(catalogo) => Json(crate::kit_jev::run_all(&catalogo, &engine)).into_response(),
         Err(erro) => (

@@ -144,7 +144,7 @@ jobs:
         run: |
           node scripts/translate_audit.mjs --check \
             --allowlist scripts/translate_audit_allowlist.txt \
-            --scope deploy,index.html,server.js,teste.js,README.md,README_DEMOS.md
+            --scope deploy,index.html,server.js,teste.js,README.md,README_DEMOS.md # i18n-exempt: file names used in the test scope
 
       - name: Cargo Format Check
         run: cargo fmt --all -- --check

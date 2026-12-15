@@ -48,26 +48,26 @@ fn test_all_20_business_niches_registry_and_definitions() {
 #[test]
 fn test_multi_niche_detection_from_customer_messages() {
     let cases = vec![
-        ("Cancelei meu pedido ord_1024 e quero meu reembolso de volta", BusinessNiche::Ecommerce),
-        ("Identifiquei cobrança duplicada no cartão de crédito pay_8892 do banco digital", BusinessNiche::Fintech),
-        ("Como funciona o cancelamento da minha assinatura recorrente no software saas?", BusinessNiche::Saas),
-        ("Gostaria de agendar uma consulta com médico especialista para o exame de sangue", BusinessNiche::Healthcare),
-        ("Concluí o curso e gostaria de emitir meu certificado autenticado do aluno", BusinessNiche::Edtech),
-        ("Preciso da 2ª via do boleto de aluguel deste mês do imóvel contrato ord_3311", BusinessNiche::RealEstate),
-        ("Minha internet fibra está sem conexão desde cedo, preciso de visita técnica", BusinessNiche::TelecomIsp),
-        ("Meu voo foi cancelado e preciso remarcar a reserva de hotel da passagem aérea", BusinessNiche::TravelHospitality),
-        ("Meu pedido de comida almoço ord_4401 está atrasado há mais de 40 minutos do restaurante", BusinessNiche::FoodDelivery),
-        ("Meu carro quebrou na rodovia e preciso acionar o guincho da seguradora apólice ord_8811", BusinessNiche::Insurance24h),
-        ("Gostaria de rastrear o status da carga do conhecimento CT-e ord_5521", BusinessNiche::Logistics),
-        ("Quero agendar a revisão de 30.000 km do meu veículo na oficina mecânica do carro", BusinessNiche::Automotive),
-        ("Preciso da 2ª via do meu holerite do mês passado no departamento pessoal", BusinessNiche::HumanResources),
-        ("Gostaria de saber o andamento atualizado do meu processo judicial com advogado ord_5521", BusinessNiche::Legal),
-        ("Gostaria de agendar um horário para corte e barba na barbearia estética nesta sexta", BusinessNiche::BeautyWellness),
-        ("Vou viajar a trabalho e preciso trancar minha matrícula da academia musculação", BusinessNiche::FitnessGym),
-        ("Quero agendar a vacina anual e consulta veterinária para o meu cachorro pet", BusinessNiche::PetVeterinary),
-        ("Gostaria de saber o status da homologação do meu sistema de energia solar fotovoltaica", BusinessNiche::SolarEnergy),
-        ("Não recebi o e-mail com o QR Code do ingresso para o show festival deste sábado", BusinessNiche::EventTicketing),
-        ("Gostaria de saber a previsão de entrega do pedido de material de construção para a obra", BusinessNiche::Construction),
+        ("Cancelei meu pedido ord_1024 e quero meu reembolso de volta", BusinessNiche::Ecommerce), // i18n-exempt: Brazilian Portuguese test fixture
+        ("Identifiquei cobrança duplicada no cartão de crédito pay_8892 do banco digital", BusinessNiche::Fintech), // i18n-exempt: Brazilian Portuguese test fixture
+        ("Como funciona o cancelamento da minha assinatura recorrente no software saas?", BusinessNiche::Saas), // i18n-exempt: Brazilian Portuguese test fixture
+        ("Gostaria de agendar uma consulta com médico especialista para o exame de sangue", BusinessNiche::Healthcare), // i18n-exempt: Brazilian Portuguese test fixture
+        ("Concluí o curso e gostaria de emitir meu certificado autenticado do aluno", BusinessNiche::Edtech), // i18n-exempt: Brazilian Portuguese test fixture
+        ("Preciso da 2ª via do boleto de aluguel deste mês do imóvel contrato ord_3311", BusinessNiche::RealEstate), // i18n-exempt: Brazilian Portuguese test fixture
+        ("Minha internet fibra está sem conexão desde cedo, preciso de visita técnica", BusinessNiche::TelecomIsp), // i18n-exempt: Brazilian Portuguese test fixture
+        ("Meu voo foi cancelado e preciso remarcar a reserva de hotel da passagem aérea", BusinessNiche::TravelHospitality), // i18n-exempt: Brazilian Portuguese test fixture
+        ("Meu pedido de comida almoço ord_4401 está atrasado há mais de 40 minutos do restaurante", BusinessNiche::FoodDelivery), // i18n-exempt: Brazilian Portuguese test fixture
+        ("Meu carro quebrou na rodovia e preciso acionar o guincho da seguradora apólice ord_8811", BusinessNiche::Insurance24h), // i18n-exempt: Brazilian Portuguese test fixture
+        ("Gostaria de rastrear o status da carga do conhecimento CT-e ord_5521", BusinessNiche::Logistics), // i18n-exempt: Brazilian Portuguese test fixture
+        ("Quero agendar a revisão de 30.000 km do meu veículo na oficina mecânica do carro", BusinessNiche::Automotive), // i18n-exempt: Brazilian Portuguese test fixture
+        ("Preciso da 2ª via do meu holerite do mês passado no departamento pessoal", BusinessNiche::HumanResources), // i18n-exempt: Brazilian Portuguese test fixture
+        ("Gostaria de saber o andamento atualizado do meu processo judicial com advogado ord_5521", BusinessNiche::Legal), // i18n-exempt: Brazilian Portuguese test fixture
+        ("Gostaria de agendar um horário para corte e barba na barbearia estética nesta sexta", BusinessNiche::BeautyWellness), // i18n-exempt: Brazilian Portuguese test fixture
+        ("Vou viajar a trabalho e preciso trancar minha matrícula da academia musculação", BusinessNiche::FitnessGym), // i18n-exempt: Brazilian Portuguese test fixture
+        ("Quero agendar a vacina anual e consulta veterinária para o meu cachorro pet", BusinessNiche::PetVeterinary), // i18n-exempt: Brazilian Portuguese test fixture
+        ("Gostaria de saber o status da homologação do meu sistema de energia solar fotovoltaica", BusinessNiche::SolarEnergy), // i18n-exempt: Brazilian Portuguese test fixture
+        ("Não recebi o e-mail com o QR Code do ingresso para o show festival deste sábado", BusinessNiche::EventTicketing), // i18n-exempt: Brazilian Portuguese test fixture
+        ("Gostaria de saber a previsão de entrega do pedido de material de construção para a obra", BusinessNiche::Construction), // i18n-exempt: Brazilian Portuguese test fixture
     ];
 
     for (text, expected_niche) in cases {
@@ -86,7 +86,7 @@ fn test_niche_response_synthesis_zero_tokens() {
     let learner = ResponsePatternLearner::new();
     let entities = ExtractedEntities {
         order_id: Some("ord_8822".to_string()),
-        email: Some("cliente@teste.com".to_string()),
+        email: Some("cliente@teste.com".to_string()), // i18n-exempt: Brazilian Portuguese test fixture
         cpf_or_id: None,
         transaction_id: Some("tx_9911".to_string()),
         tracking_code: Some("BR-123456789BR".to_string()),
@@ -98,7 +98,7 @@ fn test_niche_response_synthesis_zero_tokens() {
             niche,
             SupportIntent::ProductInquiry,
             &entities,
-            Some("Cliente VIP"),
+            Some("Cliente VIP"), // i18n-exempt: Brazilian Portuguese test fixture
         );
 
         assert_eq!(res.tokens_used, 0, "Zero tokens across all 20 niches");
@@ -108,7 +108,7 @@ fn test_niche_response_synthesis_zero_tokens() {
         );
         assert!(res.article_id.is_some(), "KB article must be associated");
         assert!(
-            res.text.contains("Cliente VIP")
+            res.text.contains("Cliente VIP") // i18n-exempt: Brazilian Portuguese test fixture
                 || res.text.contains("ord_8822")
                 || !res.text.is_empty()
         );
@@ -131,7 +131,7 @@ fn test_niche_dynamic_custom_learning_isolation() {
     // Teaches a pattern exclusive to Healthcare
     learner.learn_pattern(
         "healthcare:product_inquiry",
-        "Olá{{customer_name}}! Sua consulta médica foi confirmada pelo protocolo {{order_id}} com Dr. Especialista!",
+        "Olá{{customer_name}}! Sua consulta médica foi confirmada pelo protocolo {{order_id}} com Dr. Especialista!", // i18n-exempt: Brazilian Portuguese test fixture
     );
 
     // Healthcare reflects the new pattern
@@ -154,7 +154,7 @@ fn test_niche_dynamic_custom_learning_isolation() {
     assert_eq!(fin_res.tokens_used, 0);
 }
 
-/// 5. TESTE: TESTE DE ESTRESSE EM LOTE MASSIVO (20 NICHOS, 4.000 MENSAGENS)
+/// 5. TEST: LARGE-BATCH STRESS TEST (20 NICHES, 4,000 MESSAGES)
 #[test]
 fn test_massive_20_niche_batch_processing_and_throughput() {
     let learner = ResponsePatternLearner::new();
@@ -162,26 +162,26 @@ fn test_massive_20_niche_batch_processing_and_throughput() {
     let all = BusinessNiche::all_niches();
 
     let sample_queries = [
-        "Cancelei meu pedido ord_1024 e quero meu reembolso",
-        "Identifiquei cobrança duplicada no cartão de crédito pay_8892 do banco digital",
-        "Como funciona o cancelamento da minha assinatura recorrente no software saas?",
-        "Gostaria de agendar uma consulta com médico especialista para o exame de sangue",
-        "Concluí o curso e gostaria de emitir meu certificado autenticado do aluno",
-        "Preciso da 2ª via do boleto de aluguel deste mês do imóvel contrato ord_3311",
-        "Minha internet fibra está sem conexão desde cedo, preciso de visita técnica",
-        "Meu voo foi cancelado e preciso remarcar a reserva de hotel da passagem aérea",
-        "Meu pedido de comida almoço ord_4401 está atrasado há mais de 40 minutos do restaurante",
-        "Meu carro quebrou na rodovia e preciso acionar o guincho da seguradora apólice ord_8811",
-        "Gostaria de rastrear o status da carga do conhecimento CT-e ord_5521",
-        "Quero agendar a revisão de 30.000 km do meu veículo na oficina mecânica do carro",
-        "Preciso da 2ª via do meu holerite do mês passado no departamento pessoal",
-        "Gostaria de saber o andamento atualizado do meu processo judicial com advogado ord_5521",
-        "Gostaria de agendar um horário para corte e barba na barbearia estética nesta sexta",
-        "Vou viajar a trabalho e preciso trancar minha matrícula da academia musculação",
-        "Quero agendar a vacina anual e consulta veterinária para o meu cachorro pet",
-        "Gostaria de saber o status da homologação do meu sistema de energia solar fotovoltaica",
-        "Não recebi o e-mail com o QR Code do ingresso para o show festival deste sábado",
-        "Gostaria de saber a previsão de entrega do pedido de material de construção para a obra",
+        "Cancelei meu pedido ord_1024 e quero meu reembolso", // i18n-exempt: Brazilian Portuguese test fixture
+        "Identifiquei cobrança duplicada no cartão de crédito pay_8892 do banco digital", // i18n-exempt: Brazilian Portuguese test fixture
+        "Como funciona o cancelamento da minha assinatura recorrente no software saas?", // i18n-exempt: Brazilian Portuguese test fixture
+        "Gostaria de agendar uma consulta com médico especialista para o exame de sangue", // i18n-exempt: Brazilian Portuguese test fixture
+        "Concluí o curso e gostaria de emitir meu certificado autenticado do aluno", // i18n-exempt: Brazilian Portuguese test fixture
+        "Preciso da 2ª via do boleto de aluguel deste mês do imóvel contrato ord_3311", // i18n-exempt: Brazilian Portuguese test fixture
+        "Minha internet fibra está sem conexão desde cedo, preciso de visita técnica", // i18n-exempt: Brazilian Portuguese test fixture
+        "Meu voo foi cancelado e preciso remarcar a reserva de hotel da passagem aérea", // i18n-exempt: Brazilian Portuguese test fixture
+        "Meu pedido de comida almoço ord_4401 está atrasado há mais de 40 minutos do restaurante", // i18n-exempt: Brazilian Portuguese test fixture
+        "Meu carro quebrou na rodovia e preciso acionar o guincho da seguradora apólice ord_8811", // i18n-exempt: Brazilian Portuguese test fixture
+        "Gostaria de rastrear o status da carga do conhecimento CT-e ord_5521", // i18n-exempt: Brazilian Portuguese test fixture
+        "Quero agendar a revisão de 30.000 km do meu veículo na oficina mecânica do carro", // i18n-exempt: Brazilian Portuguese test fixture
+        "Preciso da 2ª via do meu holerite do mês passado no departamento pessoal", // i18n-exempt: Brazilian Portuguese test fixture
+        "Gostaria de saber o andamento atualizado do meu processo judicial com advogado ord_5521", // i18n-exempt: Brazilian Portuguese test fixture
+        "Gostaria de agendar um horário para corte e barba na barbearia estética nesta sexta", // i18n-exempt: Brazilian Portuguese test fixture
+        "Vou viajar a trabalho e preciso trancar minha matrícula da academia musculação", // i18n-exempt: Brazilian Portuguese test fixture
+        "Quero agendar a vacina anual e consulta veterinária para o meu cachorro pet", // i18n-exempt: Brazilian Portuguese test fixture
+        "Gostaria de saber o status da homologação do meu sistema de energia solar fotovoltaica", // i18n-exempt: Brazilian Portuguese test fixture
+        "Não recebi o e-mail com o QR Code do ingresso para o show festival deste sábado", // i18n-exempt: Brazilian Portuguese test fixture
+        "Gostaria de saber a previsão de entrega do pedido de material de construção para a obra", // i18n-exempt: Brazilian Portuguese test fixture
     ];
 
     let start = Instant::now();
@@ -199,7 +199,7 @@ fn test_massive_20_niche_batch_processing_and_throughput() {
 
         let entities = StateExtractor::extract_entities(text);
         let intent = StateExtractor::extract_intent("", text);
-        let res = learner.synthesize_for_niche(detected, intent, &entities, Some("Cliente"));
+        let res = learner.synthesize_for_niche(detected, intent, &entities, Some("Cliente")); // i18n-exempt: Brazilian Portuguese test fixture
 
         total_tokens += res.tokens_used;
     }

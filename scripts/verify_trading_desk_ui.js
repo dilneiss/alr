@@ -1,7 +1,7 @@
 const puppeteer = require('puppeteer');
 
 async function main() {
-  console.log('Iniciando navegador headless para validação de UI...');
+  console.log('Starting the headless browser for UI validation...');
   const browser = await puppeteer.launch({
     headless: 'new',
     args: ['--no-sandbox', '--disable-setuid-sandbox']
@@ -10,16 +10,16 @@ async function main() {
   const page = await browser.newPage();
   await page.setViewport({ width: 1440, height: 900 });
 
-  console.log('Navegando para http://127.0.0.1:3800...');
+  console.log('Navigating to http://127.0.0.1:3800...');
   await page.goto('http://127.0.0.1:3800', { waitUntil: 'networkidle2' });
 
-  // Alterna explicitamente para a visão em Grafo Topológico
-  console.log('Alternando para a visão em Grafo Topológico...');
+  // Explicitly switches to the Topological Graph view
+  console.log('Switching to the Topological Graph view...');
   await page.evaluate(() => {
     switchView('graph');
   });
 
-  // Aguarda 2 segundos para o polling e renderização do grafo
+  // Wait 2 seconds for graph polling and rendering.
   await new Promise(r => setTimeout(r, 2000));
 
   const uiData = await page.evaluate(() => {
@@ -48,30 +48,30 @@ async function main() {
     };
   });
 
-  console.log('Dados extraídos da interface web (Visão em Grafo):');
+  console.log('Data extracted from the web interface (Graph View):');
   console.log(JSON.stringify(uiData, null, 2));
 
-  // Screenshot para comprovação visual
+  // Capture a screenshot as visual evidence.
   await page.screenshot({ path: 'static/trading_desk_segregated_verify.png', fullPage: false });
   console.log('Screenshot salvo em static/trading_desk_segregated_verify.png');
 
   await browser.close();
 
-  console.log('Verificação de segregação de saldos:');
-  console.log(`  Saldo Cripto: ${uiData.cBal}`);
-  console.log(`  Saldo Forex:  ${uiData.fBal}`);
-  console.log(`  Patrimônio Core: ${uiData.coreBal}`);
-  console.log(`  Liderança:    ${uiData.leaderBadge}`);
+  console.log('Balance segregation check:');
+  console.log(`  Crypto balance: ${uiData.cBal}`);
+  console.log(`  Forex balance:  ${uiData.fBal}`);
+  console.log(`  Core equity: ${uiData.coreBal}`);
+  console.log(`  Leadership:    ${uiData.leaderBadge}`);
 
   if (uiData.cBal === '$0.00' || uiData.fBal === '$0.00') {
-    console.error('ERRO: Os saldos não foram populados corretamente!');
+    console.error('ERROR: Balances were not populated correctly!');
     process.exit(1);
   }
 
-  console.log('Validação de UI concluída com 100% de sucesso!');
+  console.log('UI validation completed with 100% success!');
 }
 
 main().catch(err => {
-  console.error('Erro na validação:', err);
+  console.error('Validation error:', err);
   process.exit(1);
 });

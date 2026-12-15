@@ -69,6 +69,13 @@ def run(url, token):
     kit = request("kit/test-all", {})
     print("Kit", {k: kit.get(k) for k in ("executados", "falhas", "perguntas")})
     assert kit.get("executados") == 83 and kit.get("falhas") == 0
+    app_detail = request("kit/app/caixa-ferramenta")
+    assert app_detail.get("id") == "caixa-ferramenta" and app_detail.get("casos")
+    app_run = request("kit/run", {"id": "caixa-ferramenta", "case_index": 0})
+    print("Kit run", {k: app_run.get(k) for k in ("app_id", "perguntas", "rotuladas", "corretas", "erro")})
+    assert app_run.get("app_id") == "caixa-ferramenta"
+    assert app_run.get("perguntas", 0) > 0 and app_run.get("rotuladas", 0) > 0
+    assert app_run.get("erro") is None
     for task, selector in [("login", "#dashboard-header"), ("ticket_reply", "#ticket-resolved-badge"),
                            ("price_compare", "#competitor-price-matrix")]:
         res = request("browser/simulate", {"task": task})

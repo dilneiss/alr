@@ -14,7 +14,7 @@ $acervoTitles = @()
 for ($i = 0; $i -lt $all.Count; $i++) {
     $el = $all[$i]
     if ($el.Current.Name -eq "O agente j  sabe" -or $el.Current.Name -like "*O agente j*") {
-        # O elemento anterior ou o título do card
+# The previous element or the card title.
         if ($i -gt 0) {
             $prev = $all[$i - 1].Current.Name
             $acervoTitles += $prev
@@ -22,11 +22,11 @@ for ($i = 0; $i -lt $all.Count; $i++) {
     }
 }
 
-Write-Host "Total de materiais encontrados no acervo na tela: $($acervoTitles.Count)"
+Write-Host "Total materials found in the on-screen library: $($acervoTitles.Count)"
 foreach ($t in $acervoTitles) {
     Write-Host " - '$t'"
 }
 
-# Salva lista em JSON
+# Save the list as JSON.
 $json = $acervoTitles | ConvertTo-Json
 $json | Set-Content -Path "logs/zapmax_current_acervo_titles.json" -Encoding UTF8

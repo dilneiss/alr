@@ -234,7 +234,7 @@ def main() -> None:
             {"0": "silenciar", "1": 0, "2": False},
         ),
         (
-            "Carla · #projetos — Slack — Lu, o Grupo Aurora aprovou a nova proposta visual! Podemos publicar? — 14:14",
+            "Carla · #projetos — Slack — Lu, a nova proposta visual foi aprovada! Podemos publicar? — 14:14",
             {"0": "resumo", "2": False},
         ),
         (

@@ -2,17 +2,17 @@ const puppeteer = require('puppeteer');
 const path = require('path');
 
 async function capture() {
-    console.log("Iniciando Puppeteer para capturar screenshot do Tutorial Hub...");
+    console.log("Starting Puppeteer to capture screenshot do Tutorial Hub...");
     const browser = await puppeteer.launch({
         headless: 'new',
         args: ['--no-sandbox', '--disable-setuid-sandbox', '--disable-gpu']
     });
 
     const page = await browser.newPage();
-    // Exata resolução do print do usuário (1568x945)
+// Exact screenshot resolution provided by the user (1568x945).
     await page.setViewport({ width: 1568, height: 945, deviceScaleFactor: 2 });
     
-    console.log("Navegando para http://localhost:3000...");
+console.log("Navigating to http://localhost:3000...");
     await page.goto('http://localhost:3000', { waitUntil: 'networkidle0', timeout: 15000 });
 
     // Clica na aba de Tutoriais & Hub Central
@@ -30,10 +30,10 @@ async function capture() {
     console.log(`✓ Screenshot PNG salvo em: ${outPathPng}`);
 
     await browser.close();
-    console.log("Captura concluída com sucesso!");
+    console.log("Capture completed successfully!");
 }
 
 capture().catch(err => {
-    console.error("Erro ao capturar screenshot:", err);
+    console.error("Error ao capturar screenshot:", err);
     process.exit(1);
 });

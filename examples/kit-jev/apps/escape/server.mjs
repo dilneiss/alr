@@ -1,6 +1,6 @@
-// Escape Room — "O Laboratório do Dr. Maestro". Aventura de texto que entende qualquer frase:
-// a cada comando, UMA chamada ao Jev com 4 perguntas (ação válida no momento, tom, tipo de absurdo, objeto-alvo).
-// O motor (game.mjs) monta a lista de ações válidas e escreve todo o texto; o Jev só escolhe.
+// Escape Room — "Dr. Maestro's Laboratory." A text adventure that understands any command:
+// one Jev call per command with four questions (currently valid action, tone, absurdity type, target object).
+// The engine (game.mjs) builds the valid-action list and writes all story text; Jev only chooses.
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
@@ -12,7 +12,7 @@ const DIR = path.dirname(fileURLToPath(import.meta.url));
 const DATA_DIR = process.env.DATA_DIR || path.join(DIR, 'data-runtime');
 fs.mkdirSync(DATA_DIR, { recursive: true });
 
-// ---------------------------------------------------------------- estatísticas e ranking (persistidos)
+// ---------------------------------------------------------------- persistent statistics and leaderboard
 const STATS_FILE = path.join(DATA_DIR, 'stats.json');
 const RANK_FILE = path.join(DATA_DIR, 'ranking.json');
 let stats = { partidas: 0, fugas: 0, comandos: 0 };
@@ -26,7 +26,7 @@ try { const r = JSON.parse(fs.readFileSync(RANK_FILE, 'utf8')); if (r && Array.i
 function listaHoje() { if (ranking.dia !== hoje()) ranking = { dia: hoje(), lista: [] }; return ranking.lista; }
 const rankingPublico = (n = 10) => listaHoje().slice(0, n).map((e, i) => ({ pos: i + 1, apelido: e.apelido, tempo_ms: e.tempo_ms, comandos: e.comandos, dicas: e.dicas, titulo: e.titulo, id: e.id }));
 
-// ---------------------------------------------------------------- sessões (memória, TTL 2 h, teto 5.000)
+// ---------------------------------------------------------------- sessions (in memory, 2-hour TTL, maximum 5,000)
 const SESS = new Map();
 const TTL_MS = 2 * 60 * 60 * 1000;
 const MAX_SESS = 5000;
@@ -44,7 +44,7 @@ function sessao(sid) {
   const g = SESS.get(sid);
   if (!g || Date.now() - g.visto > TTL_MS) {
     if (g) SESS.delete(sid);
-    throw new HttpError(404, 'Essa partida expirou. Comece uma nova!', 'sessao_expirada');
+    throw new HttpError(404, 'This game has expired. Start a new one!', 'sessao_expirada');
   }
   g.visto = Date.now();
   SESS.delete(sid); SESS.set(sid, g); // LRU
@@ -52,9 +52,9 @@ function sessao(sid) {
 }
 setInterval(() => { const cut = Date.now() - TTL_MS; for (const [k, g] of SESS) if (g.visto < cut) SESS.delete(k); }, 5 * 60 * 1000).unref();
 
-// Um comando por vez por partida (a ordem importa num jogo de texto).
+// Process one command at a time per game (order matters in a text adventure).
 function emFila(g, fn) {
-  if ((g._pend || 0) >= 3) throw new HttpError(429, 'Um comando de cada vez! 🙂', 'rate_limited');
+  if ((g._pend || 0) >= 3) throw new HttpError(429, 'One command at a time! 🙂', 'rate_limited');
   g._pend = (g._pend || 0) + 1;
   const p = (g._fila || Promise.resolve()).catch(() => {}).then(fn).finally(() => { g._pend--; });
   g._fila = p;
@@ -70,7 +70,7 @@ const EXEMPLOS_INICIAIS = publico(novoJogo()).exemplos;
 app.get('/api/info', () => { listaHoje(); return { ok: true, stats, dia: ranking.dia, ranking: rankingPublico(10), exemplos: EXEMPLOS_INICIAIS }; });
 app.get('/api/ranking', () => { listaHoje(); return { ok: true, dia: ranking.dia, ranking: rankingPublico(10) }; });
 
-app.post('/api/novo', () => {
+app.post('/api/novo', () => { // i18n-exempt: existing API route
   const g = criarSessao();
   stats.partidas++; statsDirty = true;
   return { ok: true, sid: g.sid, estado: publico(g), turnos: g.turnos };
@@ -83,16 +83,16 @@ app.post('/api/estado', ({ body }) => {
 
 app.post('/api/comando', async ({ body, jev }) => {
   const texto = limpaTexto(body.texto);
-  if (!texto) throw new HttpError(400, 'Escreva um comando. Qualquer coisa: "olhar ao redor", "puxa a gaveta"…');
-  if (texto.length > 200) throw new HttpError(400, 'Comando longo demais (máximo de 200 caracteres). Seja breve: o Dr. Maestro já está voltando!');
+  if (!texto) throw new HttpError(400, 'Enter a command. Try something like "look around" or "pull open the drawer"…');
+  if (texto.length > 200) throw new HttpError(400, 'Command too long (200 characters maximum). Keep it brief: Dr. Maestro is on his way back!');
   const g = sessao(body.sid);
-  if (g.f.escapou) throw new HttpError(409, 'Você já escapou! Comece uma nova partida.', 'fim');
-  if (g.n.comandos >= MAX_CMDS) throw new HttpError(429, `Limite de ${MAX_CMDS} comandos por partida. O Dr. Maestro voltou com o pão! Comece uma nova partida.`, 'limite_partida');
+  if (g.f.escapou) throw new HttpError(409, 'You already escaped! Start a new game.', 'fim'); // i18n-exempt: existing API error code
+  if (g.n.comandos >= MAX_CMDS) throw new HttpError(429, `Limit of ${MAX_CMDS} commands per game reached. Dr. Maestro is back with the bread! Start a new game.`, 'limite_partida');
 
   return emFila(g, async () => {
-    // de novo aqui dentro: um comando que esperava na fila quando a fuga aconteceu não pode executar nem contar outra fuga
-    if (g.f.escapou) throw new HttpError(409, 'Você já escapou! Comece uma nova partida.', 'fim');
-    if (g.n.comandos >= MAX_CMDS) throw new HttpError(429, `Limite de ${MAX_CMDS} comandos por partida. O Dr. Maestro voltou com o pão! Comece uma nova partida.`, 'limite_partida');
+    // Check again here: a command queued when the player escaped must not run or count another escape.
+    if (g.f.escapou) throw new HttpError(409, 'You already escaped! Start a new game.', 'fim'); // i18n-exempt: existing API error code
+    if (g.n.comandos >= MAX_CMDS) throw new HttpError(429, `Limit of ${MAX_CMDS} commands per game reached. Dr. Maestro is back with the bread! Start a new game.`, 'limite_partida');
     const { state, questions, acoes } = montarChamada(g, texto);
     const r = await jev({ state, questions });
     const a = r.answers || {};
@@ -102,7 +102,7 @@ app.post('/api/comando', async ({ body, jev }) => {
     const rank = top(probs).filter(([k]) => ids.has(k));
     const escolha = ids.has(a.acao?.choice) ? a.acao.choice : 'acao_impossivel';
     const conf = typeof a.acao?.confidence === 'number' ? a.acao.confidence : (probs[escolha] ?? 0);
-    const tom = a.tom?.choice in TOM ? a.tom.choice : 'neutro';
+    const tom = a.tom?.choice in TOM ? a.tom.choice : 'neutro'; // i18n-exempt: existing tone enum value
     const tomP = a.tom?.probabilities?.[tom] ?? a.tom?.confidence ?? 0;
     const ctx = { texto, tom, tomP, absurdo: a.absurdo?.choice || 'nada_disso', absurdoP: a.absurdo?.probabilities?.[a.absurdo?.choice] ?? 0, objeto: a.objeto?.choice || 'nenhum' };
 
@@ -126,7 +126,7 @@ app.post('/api/comando', async ({ body, jev }) => {
         g.n.duvidas++;
         g.duvida = { texto, opcoes: cands.map((c) => c[0]), rotulos, ctx };
         raiox.duvida = true;
-        res = { saida: [{ tipo: 'duvida', texto: 'Hmm, fiquei na dúvida. Você quis dizer:' }], alvo: null, efeito: null };
+        res = { saida: [{ tipo: 'duvida', texto: 'Hmm, I am not sure. Did you mean:' }], alvo: null, efeito: null };
       }
     }
     if (!res) { g.duvida = null; res = executar(g, escolha, ctx); }
@@ -145,18 +145,18 @@ app.post('/api/comando', async ({ body, jev }) => {
   });
 }, { rate: 45 });
 
-// Clique em "Você quis dizer…": executa a opção escolhida, sem nova chamada ao Jev.
+// Clicking "Did you mean…" runs the selected option without another Jev call.
 app.post('/api/escolher', ({ body }) => {
   const g = sessao(body.sid);
-  if (!g.duvida) throw new HttpError(409, 'Não há nada para escolher agora.', 'sem_duvida');
+  if (!g.duvida) throw new HttpError(409, 'There is nothing to choose right now.', 'sem_duvida');
   const acao = String(body.acao || '');
   if (acao === 'nenhuma') {
     g.duvida = null;
-    const turno = { comando: null, escolha: 'nenhuma', saida: [{ tipo: 'narrador', texto: 'Tudo bem. Tente dizer de outro jeito — o Jev entende gíria, erro de digitação e até emoji.' }] };
+    const turno = { comando: null, escolha: 'nenhuma', saida: [{ tipo: 'narrador', texto: 'All right. Try phrasing that another way — Jev understands slang, typos, and even emoji.' }] };
     registrarTurno(g, turno);
     return { ok: true, turno, alvo: null, efeito: null, estado: publico(g) };
   }
-  if (!g.duvida.opcoes.includes(acao) || !acoesValidas(g).some((a) => a.id === acao)) throw new HttpError(400, 'Opção inválida.', 'opcao_invalida');
+  if (!g.duvida.opcoes.includes(acao) || !acoesValidas(g).some((a) => a.id === acao)) throw new HttpError(400, 'Invalid option.', 'opcao_invalida');
   const { ctx, rotulos } = g.duvida;
   g.duvida = null;
   const res = executar(g, acao, { ...ctx, clicado: true });
@@ -168,12 +168,12 @@ app.post('/api/escolher', ({ body }) => {
   return { ok: true, turno, alvo: res.alvo, efeito: res.efeito, estado: publico(g) };
 }, { rate: 45 });
 
-// Ranking do dia. O apelido passa por uma pergunta noul ao Jev (é impróprio?) antes de ir para a lista pública.
+// Daily leaderboard. Jev checks whether a nickname is inappropriate before it appears publicly.
 app.post('/api/ranking', async ({ body, jev }) => {
   const g = sessao(body.sid);
-  if (!g.f.escapou) throw new HttpError(409, 'Escape primeiro, depois entre no ranking!', 'nao_terminou');
-  if (g.ranqueado) throw new HttpError(409, 'Você já está no ranking de hoje.', 'ja_ranqueado');
-  const ANON = 'Fugitivo anônimo';
+  if (!g.f.escapou) throw new HttpError(409, 'Escape first, then join the leaderboard!', 'nao_terminou');
+  if (g.ranqueado) throw new HttpError(409, "You are already on today's leaderboard.", 'ja_ranqueado');
+  const ANON = 'Anonymous Escapee';
   let apelido = limpaTexto(body.apelido).replace(/[<>]/g, '').slice(0, 18).trim();
   if (!apelido || /(https?:|www\.|\.com|\.br|@)/.test(normaliza(apelido))) apelido = ANON;
   let debug;
@@ -181,8 +181,8 @@ app.post('/api/ranking', async ({ body, jev }) => {
   if (apelido !== ANON) {
     try {
       const r = await jev({
-        state: { apelido, contexto: 'Apelido digitado por um jogador para aparecer num ranking público de um jogo brasileiro.' },
-        questions: { improprio: { type: 'noul', instructions: 'Este apelido contém palavrão, ofensa, discurso de ódio, conteúdo sexual, ataque a alguém ou propaganda?', criteria: { true: 'Impróprio para um ranking público', false: 'Apelido aceitável para qualquer público' } } },
+        state: { apelido, contexto: "Nickname entered by a player to appear on a public leaderboard for a Brazilian game." },
+        questions: { improprio: { type: 'noul', instructions: 'Does this nickname contain profanity, insults, hate speech, sexual content, personal attacks, or advertising?', criteria: { true: 'Inappropriate for a public leaderboard', false: 'Nickname appropriate for all audiences' } } },
       });
       debug = r.debug;
       if ((r.answers?.improprio?.noul ?? 1) >= 0.6) { apelido = ANON; moderado = true; }

@@ -521,7 +521,7 @@ impl RiskRationale {
             )
         } else {
             format!(
-                "Banda de Bollinger normal (BW: {:.2}%): canais entre ${:.2} e ${:.2}.",
+                "Normal Bollinger Band (BW: {:.2}%): channels between ${:.2} and ${:.2}.",
                 indicators.bollinger_bandwidth * 100.0,
                 indicators.bollinger_lower,
                 indicators.bollinger_upper
@@ -1803,7 +1803,7 @@ impl TechnicalIndicators {
         (poc, va_high, va_low)
     }
 
-    /// 12. Volatilidade de Parkinson (Amplitude High/Low)
+    /// 12. Parkinson Volatility (High/Low Range)
     pub fn calculate_parkinson_volatility(candles: &[Candle], period: usize) -> f64 {
         if candles.is_empty() || period == 0 {
             return 0.015;
@@ -1966,7 +1966,7 @@ impl ExchangeSimulationConfig {
 
     pub fn b3() -> Self {
         Self {
-            name: "B3 Brasil Bolsa Balcão".to_string(),
+            name: "B3 Brasil Bolsa Balcão".to_string(), // i18n-exempt: official Brazilian stock-exchange name
             maker_fee_pct: 0.0003, // 0.03%
             taker_fee_pct: 0.0003, // 0.03%
             slippage_pct: 0.0005,  // 0.05%
@@ -2317,7 +2317,7 @@ impl AdaptiveTradeLearner {
                     asset: asset.clone(),
                     consecutive_losses: losses,
                     remaining_candles: rem,
-                    reason: format!("Anti-Loss Cooldown ativo: {} perdas consecutivas", losses),
+                    reason: format!("Anti-Loss cooldown active: {} consecutive losses", losses),
                 });
             }
         }
@@ -2449,7 +2449,7 @@ impl CryptoTraderEngine {
                 confluence_factors: vec![format!("COOLDOWN_PROTECTION (Restam {} velas)", rem_candles)],
                 position_size_multiplier: 0.0,
                 rationale: format!(
-                    "Asset '{}' em pausa protetiva após perdas consecutivas ({} cooldown candles left)",
+                    "Asset '{}' is in a protective pause after consecutive losses ({} cooldown candles left)",
                     self.asset, rem_candles
                 ),
                 latency_micros: t0.elapsed().as_micros(),
@@ -2643,7 +2643,7 @@ impl CryptoTraderEngine {
             buy_logits += 1.8 * w_mom_exp;
         }
 
-        // Pilar 3: Volatilidade & Bollinger Bandwidth (Filtro Anti-Squeeze)
+        // Pillar 3: Volatility & Bollinger Bandwidth (Anti-Squeeze Filter)
         if indicators.bollinger_bandwidth > 0.035 && current_price > indicators.bollinger_middle {
             factors
                 .push("VOLATILITY_EXPANSION_UPPER (Bandwidth > 3.5% & Price > Middle)".to_string());
@@ -2811,7 +2811,7 @@ impl CryptoTraderEngine {
         // Pillar 14: Institutional Money Flow (MFI)
         if indicators.mfi_14 >= 55.0 && indicators.mfi_14 <= 80.0 {
             factors.push(format!(
-                "MFI_INSTITUTIONAL_INFLOW (MFI {:.1} fluxo comprador positivo)",
+                "MFI_INSTITUTIONAL_INFLOW (MFI {:.1} positive buyer flow)",
                 indicators.mfi_14
             ));
             buy_logits += 1.6 * w_mfi;
@@ -2844,7 +2844,7 @@ impl CryptoTraderEngine {
             buy_logits += 1.9 * w_obi;
         } else if indicators.order_book_imbalance < -0.30 {
             factors.push(format!(
-                "ORDER_BOOK_SELL_WALL (OBI {:.2} parede vendedora no book)",
+                "ORDER_BOOK_SELL_WALL (OBI {:.2} sell wall in the order book)",
                 indicators.order_book_imbalance
             ));
             hold_logits += 2.0;
@@ -2881,10 +2881,10 @@ impl CryptoTraderEngine {
             buy_logits += 1.8 * w_poc;
         }
 
-        // Pilar 20: Filtro de Volatilidade de Parkinson
+        // Pillar 20: Parkinson Volatility Filter
         if indicators.parkinson_volatility < 0.004 {
             factors.push(
-                "PARKINSON_LOW_VOLATILITY_PENALTY (Mercado sem liquidez e sem amplitude)"
+                "PARKINSON_LOW_VOLATILITY_PENALTY (Market has low liquidity and little price range)"
                     .to_string(),
             );
             hold_logits += 2.0;
@@ -3240,7 +3240,7 @@ impl CryptoTraderEngine {
                 }
             }
 
-            // Slippage na compra (executa ligeiramente acima)
+            // Buy-side slippage (executes slightly above)
             let executed_price = price * (1.0 + self.exchange_config.slippage_pct);
             let fee = executed_price * quantity * self.exchange_config.taker_fee_pct;
             let total_cost = (executed_price * quantity) + fee;
@@ -3345,7 +3345,7 @@ impl CryptoTraderEngine {
             None => return Ok(None),
         };
 
-        // Slippage na venda (executa ligeiramente abaixo)
+        // Sell-side slippage (executes slightly below)
         let executed_price = exit_price * (1.0 - self.exchange_config.slippage_pct);
         let fee = executed_price * pos.quantity * self.exchange_config.taker_fee_pct;
 
@@ -4321,7 +4321,7 @@ impl SqliteTradingStore {
     }
 }
 
-/// Regime macro de mercado diagnosticado pelo System 2
+/// Macro market regime diagnosed by System 2
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum MarketRegime {
     StrongTrendingBull,
@@ -4374,10 +4374,10 @@ impl LlmMarketRegimeAdvisor {
             let report = MacroRegimeReport {
                 timestamp: chrono::Utc::now().timestamp(),
                 regime: MarketRegime::SidewaysConsolidation,
-                regime_name: "Consolidação Neutra (Sem Dados)".to_string(),
+                regime_name: "Neutral Consolidation (No Data)".to_string(),
                 risk_multiplier: 1.0,
                 max_recommended_positions: 3,
-                rationale: "Dados insuficientes para avaliação macro. Mantendo risco padrão."
+                rationale: "Insufficient data for macro assessment. Keeping standard risk."
                     .to_string(),
                 consensus_bullish_pct: 50.0,
                 avg_atr_volatility_pct: 1.0,
@@ -4409,44 +4409,44 @@ impl LlmMarketRegimeAdvisor {
         let (regime, name, multiplier, max_pos, rationale) = if avg_volatility > 4.0 {
             (
                 MarketRegime::HighVolatilitySpike,
-                "Pico de Alta Volatilidade (Spike)".to_string(),
+                "High Volatility Spike".to_string(),
                 0.5,
                 1,
                 format!(
-                    "Volatilidade média ATR em {:.2}%, indicando choques de liquidez ou notícias de alto impacto. Recomendado reduzir exposição a 1 posição com stops ampliados.",
+                    "Average ATR volatility is {:.2}%, indicating liquidity shocks or high-impact news. Reduce exposure to one position with wider stops.",
                     avg_volatility
                 ),
             )
         } else if bullish_pct >= 60.0 {
             (
                 MarketRegime::StrongTrendingBull,
-                "Tendência de Alta Forte (Bull Momentum)".to_string(),
+                "Strong Uptrend (Bull Momentum)".to_string(),
                 1.25,
                 4,
                 format!(
-                    "{:.0}% dos ativos em confluência compradora (SuperTrend + EMA9 > EMA21). Risco dinâmico expandido para capturar rali.",
+                    "{:.0}% of assets show bullish confluence (SuperTrend + EMA9 > EMA21). Dynamic risk expanded to capture the rally.",
                     bullish_pct
                 ),
             )
         } else if bearish_pct >= 60.0 {
             (
                 MarketRegime::StrongTrendingBear,
-                "Tendência de Baixa Acentuada (Bear Pressure)".to_string(),
+                "Sharp Downtrend (Bear Pressure)".to_string(),
                 0.65,
                 2,
                 format!(
-                    "{:.0}% dos ativos sob pressão vendedora. Exposição reduzida e controle restritivo de entradas.",
+                    "{:.0}% of assets are under selling pressure. Exposure reduced and entry controls tightened.",
                     bearish_pct
                 ),
             )
         } else {
             (
                 MarketRegime::SidewaysConsolidation,
-                "Consolidação Lateral Ruidosa (Range)".to_string(),
+                "Noisy Sideways Consolidation (Range)".to_string(),
                 0.8,
                 2,
                 format!(
-                    "Mercado dividido ({:.0}% altistas / {:.0}% baixistas) com compressão de Bollinger. Recomendado operar retornos à média com alvos curtos.",
+                    "Market is split ({:.0}% bullish / {:.0}% bearish) with Bollinger compression. Trade mean reversion with short targets.",
                     bullish_pct, bearish_pct
                 ),
             )
@@ -4467,7 +4467,7 @@ impl LlmMarketRegimeAdvisor {
     }
 }
 
-/// Categoria de Mercado Financeiro negociado no ALR
+/// Financial market category traded in ALR
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
 #[serde(rename_all = "snake_case")]
 pub enum MarketCategory {
@@ -4537,11 +4537,11 @@ pub fn is_forex_symbol(asset: &str) -> bool {
 #[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum ForexLotType {
-    /// Lote Standard: 100.000 unidades da moeda base (1.00)
+    /// Standard Lot: 100,000 units of the base currency (1.00)
     Standard,
-    /// Mini Lote: 10.000 unidades da moeda base (0.10)
+    /// Mini Lot: 10,000 units of the base currency (0.10)
     Mini,
-    /// Micro Lote: 1.000 unidades da moeda base (0.01)
+    /// Micro Lot: 1,000 units of the base currency (0.01)
     Micro,
     /// Custom lot with a free volume fraction
     Custom(f64),
@@ -4979,7 +4979,7 @@ pub struct SystemResourceMetrics {
     pub forex_broker_latency_ms: u64,
     /// Total competing strategy profiles in the arena
     pub active_strategy_profiles: usize,
-    /// Total de ativos operados simultaneamente
+    /// Total assets traded simultaneously
     pub active_traded_assets: usize,
     /// Uptime estimado do motor em segundos
     pub uptime_seconds: u64,
@@ -5128,7 +5128,7 @@ pub struct AssetSetupHistoryItem {
     pub pnl_pips: f64,
     pub is_current: bool,
     pub timestamp: i64,
-    pub stability_status: String, // "CONSOLIDADO", "CALIBRANDO", "SUPERADO"
+    pub stability_status: String, // "CONSOLIDADO", "CALIBRANDO", "SUPERADO" // i18n-exempt: legacy serialized stability-status values
 }
 
 /// Information about a High-Performance Winning Setup
@@ -5631,7 +5631,7 @@ impl StrategyProfile {
         w.insert("ADX_STRONG_TREND".to_string(), 1.6);
         Self {
             id: "ichimoku_kumo_breakout".to_string(),
-            name: "Ichimoku Kumo Breakout (Rompimento de Nuvem)".to_string(),
+            name: "Ichimoku Kumo Breakout (Cloud Breakout)".to_string(),
             description: "Strict Kumo cloud filter with Tenkan/Kijun crossover and an absolute barrier against declines".to_string(),
             factor_weights: w,
             min_confluence: 2,
@@ -5751,7 +5751,7 @@ impl StrategyProfile {
         w.insert("TREND_BULLISH_CONFLUENCE".to_string(), 2.1);
         Self {
             id: "trend_breakout_accelerator".to_string(),
-            name: "Breakout Accelerator (Acelerador de Rompimento)".to_string(),
+            name: "Breakout Accelerator".to_string(),
             description: "Fast entries on volume explosions and breakouts above Donchian highs"
                 .to_string(),
             factor_weights: w,
@@ -5858,7 +5858,7 @@ impl StrategyProfile {
         w.insert("PRICE_ACTION_BULLISH_ENGULFING".to_string(), 1.8);
         Self {
             id: "institutional_obi_depth".to_string(),
-            name: "Order Book Imbalance Hunter (Liquidez L2)".to_string(),
+            name: "Order Book Imbalance Hunter (L2 Liquidity)".to_string(),
             description:
                 "Tracks buying aggression in the order book and institutional liquidity walls"
                     .to_string(),
@@ -5938,7 +5938,7 @@ impl StrategyProfile {
         w.insert("RSI_BULLISH_DIVERGENCE".to_string(), 2.1);
         Self {
             id: "genetic_challenger_gamma".to_string(),
-            name: "Genetic Challenger Gamma (Mutante Squeeze/MTF)".to_string(),
+            name: "Genetic Challenger Gamma (Squeeze/MTF Variant)".to_string(),
             description:
                 "Evolutionary clone combining TTM compression with multi-timeframe confirmation"
                     .to_string(),
@@ -5958,7 +5958,7 @@ impl StrategyProfile {
         w.insert("TTM_VOLATILITY_SQUEEZE".to_string(), 1.8);
         Self {
             id: "genetic_challenger_delta".to_string(),
-            name: "Genetic Challenger Delta (Mutante Fluxo/POC)".to_string(),
+            name: "Genetic Challenger Delta (Flow/POC Variant)".to_string(),
             description:
                 "Evolutionary clone calibrating MFI flow and VWAP with high-volume zones by price"
                     .to_string(),
@@ -5978,7 +5978,7 @@ impl StrategyProfile {
         w.insert("POC_VOLUME_SUPPORT".to_string(), 2.0);
         Self {
             id: "genetic_challenger_epsilon".to_string(),
-            name: "Genetic Challenger Epsilon (Mutante Balanceado/MTF)".to_string(),
+            name: "Genetic Challenger Epsilon (Balanced/MTF Variant)".to_string(),
             description:
                 "Balanced evolutionary clone with amplification on short- and medium-term alignment"
                     .to_string(),
@@ -5998,7 +5998,7 @@ impl StrategyProfile {
         w.insert("ORDER_BOOK_IMBALANCE".to_string(), 2.0);
         Self {
             id: "genetic_challenger_zeta".to_string(),
-            name: "Genetic Challenger Zeta (Mutante Rompimento/Contrarian)".to_string(),
+            name: "Genetic Challenger Zeta (Breakout/Contrarian Variant)".to_string(),
             description:
                 "Evolutionary clone focused on rapid acceleration after absorbing forced selling"
                     .to_string(),
@@ -7137,7 +7137,7 @@ impl MultiAssetTraderEngine {
             }
         }
 
-        // 2. Restaura pesos aprendidos do AdaptiveTradeLearner
+        // 2. Restore weights learned by AdaptiveTradeLearner
         let _ = store.load_learned_weights(&mut self.learner);
         for eng in self.engines.values_mut() {
             eng.learner = self.learner.clone();
@@ -8404,7 +8404,7 @@ impl MultiAssetTraderEngine {
                             pnl_pips: if is_fx { 12.5 } else { 0.0 },
                             is_current: false,
                             timestamp: ev.timestamp,
-                            stability_status: "SUPERADO".to_string(),
+                            stability_status: "SUPERADO".to_string(), // i18n-exempt: legacy serialized stability-status value
                         });
                         if setup_history.len() >= 2 {
                             break;
@@ -8441,7 +8441,7 @@ impl MultiAssetTraderEngine {
             });
 
             let stability_score = if setup_history.len() <= 1 {
-                "🟢 Setup Consolidado (0 trocas recentes)".to_string()
+                "🟢 Established Setup (0 recent changes)".to_string()
             } else {
                 format!(
                     "🟡 Calibrating ({} recorded switches)",
@@ -8611,7 +8611,7 @@ impl MultiAssetTraderEngine {
 
         let crypto_hub = GraphTopologyHubData {
             id: "crypto_hub".to_string(),
-            label: "Crypto Operations Hub (7 Ativos)".to_string(),
+            label: "Crypto Operations Hub (7 Assets)".to_string(),
             balance: crypto_balance,
             pnl_usd: crypto_total_pnl,
             pnl_pct: crypto_pnl_pct,
@@ -8630,7 +8630,7 @@ impl MultiAssetTraderEngine {
 
         let forex_hub = GraphTopologyHubData {
             id: "forex_hub".to_string(),
-            label: "Forex Operations Hub (7 Pares Majors)".to_string(),
+            label: "Forex Operations Hub (7 Major Pairs)".to_string(),
             balance: forex_balance,
             pnl_usd: forex_total_pnl,
             pnl_pct: forex_pnl_pct,
@@ -8647,7 +8647,7 @@ impl MultiAssetTraderEngine {
             pnl_pips: self.forex_total_pips.max(forex_total_pips),
         };
 
-        // Top Setups Vencedores
+        // Top Winning Setups
         let mut sorted_competitors = self.strategy_arena.competitors.clone();
         sorted_competitors.sort_by(|a, b| {
             let score_a = (a.win_rate_pct / 100.0) * 0.5 + (a.net_pnl_usd / 100.0) * 0.5;
@@ -8668,7 +8668,7 @@ impl MultiAssetTraderEngine {
 
             let pips = comp.asset_pnl.get("EUR-USD").copied().unwrap_or(0.0) * 1.5;
 
-            // Mede a performance real deste setup nas ordens executadas na carteira
+            // Measures this setup's actual performance on executed portfolio orders
             let mut real_trades = 0;
             let mut real_pnl = 0.0;
             for eng in self.engines.values() {
@@ -8929,7 +8929,7 @@ pub fn generate_paper_market_snapshot(
 }
 
 // ============================================================================
-// CONECTOR OFICIAL BYBIT TESTNET V5 (REST API & MARKET DATA)
+// OFFICIAL BYBIT TESTNET V5 CONNECTOR (REST API & MARKET DATA)
 // ============================================================================
 
 /// Ticker de mercado da Bybit V5
@@ -9052,7 +9052,7 @@ impl BybitOrderRequest {
     }
 }
 
-/// Resposta de ordem da Bybit V5
+/// Bybit V5 order response
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 pub struct BybitOrderResponse {
     pub order_id: String,
@@ -9664,7 +9664,7 @@ impl BybitTestnetConnector {
     }
 }
 
-/// Converte a resposta JSON do endpoint `/v5/market/kline` da Bybit V5 em `Vec<Candle>` do ALR.
+/// Converts the JSON response from Bybit V5 `/v5/market/kline` into ALR `Vec<Candle>`.
 /// The Bybit list arrives in reverse chronological order (newest first);
 /// this function sorts it chronologically (oldest -> newest) for technical analysis.
 pub fn parse_bybit_kline_response(json: &serde_json::Value) -> Result<Vec<Candle>> {
@@ -9716,7 +9716,7 @@ pub fn parse_bybit_kline_response(json: &serde_json::Value) -> Result<Vec<Candle
     Ok(candles)
 }
 
-/// Resposta de ordem da Binance Spot Testnet
+/// Binance Spot Testnet order response
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct BinanceOrderResponse {
     pub symbol: String,
@@ -9856,7 +9856,7 @@ impl BinanceTestnetConnector {
         }
     }
 
-    /// Assinatura oficial HMAC-SHA256 da Binance Spot API:
+    /// Official Binance Spot API HMAC-SHA256 signature:
     /// HMAC-SHA256(queryStringOrBody, secret)
     pub fn sign(query_string: &str, secret: &str) -> Result<String> {
         use hmac::{Hmac, Mac};
@@ -10372,7 +10372,7 @@ impl BinanceTestnetConnector {
     }
 }
 
-/// Converte a resposta JSON do endpoint `/api/v3/klines` da Binance Spot em `Vec<Candle>` do ALR.
+/// Converts the JSON response from Binance Spot `/api/v3/klines` into ALR `Vec<Candle>`.
 /// Binance items are arrays in this format:
 /// [
 ///   0: Open time (ms),
@@ -10431,7 +10431,7 @@ pub fn parse_binance_kline_response(json: &serde_json::Value) -> Result<Vec<Cand
     Ok(candles)
 }
 
-/// Resposta de ordem de mercado ou limite na OANDA v20 REST API
+/// OANDA v20 REST API market or limit order response
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct OandaOrderResponse {
     pub order_id: String,
@@ -10442,7 +10442,7 @@ pub struct OandaOrderResponse {
     pub status: String,
 }
 
-/// Resposta de ordem no terminal MetaTrader 5 via REST Bridge Gateway
+/// MetaTrader 5 terminal order response via REST Bridge Gateway
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct MetaTraderOrderResponse {
     pub ticket: u64,
@@ -10455,7 +10455,7 @@ pub struct MetaTraderOrderResponse {
     pub status: String,
 }
 
-/// Converte a resposta JSON do endpoint `/v3/instruments/{instrument}/candles` da OANDA v20 em `Vec<Candle>` do ALR.
+/// Converts the JSON response from OANDA v20 `/v3/instruments/{instrument}/candles` into ALR `Vec<Candle>`.
 pub fn parse_oanda_candles_response(json: &serde_json::Value) -> Result<Vec<Candle>> {
     let arr = json["candles"]
         .as_array()

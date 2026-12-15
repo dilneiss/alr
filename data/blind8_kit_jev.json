@@ -1,0 +1,1379 @@
+{
+ "versao": 1,
+ "gerado_em": "2026-12-15T00:00:00.000Z",
+ "origem": "blind-batch-8-fresh-inputs",
+ "total": 4,
+ "modelos": 4,
+ "com_exemplos": 4,
+ "com_gabarito": 4,
+ "apps": [
+  {
+   "n": 41,
+   "id": "cobranca-blind8",
+   "tipo": "modelo",
+   "titulo": "Dunning Sequence (blind 8)",
+   "emoji": "💸",
+   "categoria": "atendimento",
+   "resumo": "Reads each reply to the payment reminder (\"paying Friday\", \"already paid\", \"that amount is wrong\") and gets the next message ready.",
+   "modelo": true,
+   "motor": "fluxo",
+   "decisoes": 2,
+   "origem": "exemplos",
+   "com_gabarito": true,
+   "casos": [
+    {
+     "request": {
+      "state": {
+       "contexto": {
+        "empresa": "Fibra Serra — provedor de internet em Caxias do Sul (RS), 4 mil clientes",
+        "lembrete_enviado": "Oi, {nome}! Aqui é da Fibra Serra. A sua fatura de outubro venceu no dia 10. Se já pagou, desconsidere. Posso ajudar em algo?",
+        "hoje": "20/10/2026"
+       },
+       "tarefa": "Lê cada resposta ao lembrete de pagamento (\"pago sexta\", \"já paguei\", \"esse valor tá errado\") e deixa a próxima mensagem pronta."
+      },
+      "questions": {
+       "i0_0": {
+        "type": "choice",
+        "instructions": "O cliente recebeu o lembrete de fatura vencida (contexto.lembrete_enviado) e respondeu isto. Que tipo de resposta é? Diz quando vai pagar ou pede boleto ou Pix para pagar → promessa. Diz que já pagou → já pagou. Quer pagar mas não consegue agora, ou pede parcelamento, desconto ou prazo → dificuldade. Discorda da cobrança (valor errado, serviço ruim, já cancelou) → contestação. Não é o cliente → número errado. O resto → outro.\n\nResposta do cliente: «Cliente: Aline Prado · fatura de R$ 129,90 vencida em 10/10\nResposta ao lembrete: «Pago dia 30, pode ser? Tô esperando o salário»»",
+        "criteria": {
+         "promessa": "diz que vai pagar e quando (hoje, amanhã, sexta, quando voltar de viagem) ou pede o boleto ou o Pix para pagar",
+         "ja_pagou": "diz que já pagou, que mandou o comprovante ou que a conta está no débito automático",
+         "dificuldade": "quer pagar mas não consegue agora: desemprego, aperto, pede parcelamento, desconto ou mais prazo",
+         "contestacao": "discorda da cobrança: valor diferente do plano, internet que não funciona, serviço já cancelado",
+         "numero_errado": "não é o cliente: não conhece a pessoa, número trocado, nunca foi cliente",
+         "outro": "qualquer outra resposta: só \"ok\", pede atendente, diz que outra pessoa paga a conta"
+        }
+       },
+       "i0_1": {
+        "type": "noul",
+        "instructions": "A resposta é agressiva: xingamento, ofensa, ameaça ou raiva evidente (gritos em maiúsculas, \"ladrões\", \"que saco\")?\n\nResposta do cliente: «Cliente: Aline Prado · fatura de R$ 129,90 vencida em 10/10\nResposta ao lembrete: «Pago dia 30, pode ser? Tô esperando o salário»»"
+       },
+       "i1_0": {
+        "type": "choice",
+        "instructions": "O cliente recebeu o lembrete de fatura vencida (contexto.lembrete_enviado) e respondeu isto. Que tipo de resposta é? Diz quando vai pagar ou pede boleto ou Pix para pagar → promessa. Diz que já pagou → já pagou. Quer pagar mas não consegue agora, ou pede parcelamento, desconto ou prazo → dificuldade. Discorda da cobrança (valor errado, serviço ruim, já cancelou) → contestação. Não é o cliente → número errado. O resto → outro.\n\nResposta do cliente: «Cliente: Wesley Duarte · fatura de R$ 129,90 vencida em 10/10\nResposta ao lembrete: «Já tá pago, saiu do débito automático ontem»»",
+        "criteria": {
+         "promessa": "diz que vai pagar e quando (hoje, amanhã, sexta, quando voltar de viagem) ou pede o boleto ou o Pix para pagar",
+         "ja_pagou": "diz que já pagou, que mandou o comprovante ou que a conta está no débito automático",
+         "dificuldade": "quer pagar mas não consegue agora: desemprego, aperto, pede parcelamento, desconto ou mais prazo",
+         "contestacao": "discorda da cobrança: valor diferente do plano, internet que não funciona, serviço já cancelado",
+         "numero_errado": "não é o cliente: não conhece a pessoa, número trocado, nunca foi cliente",
+         "outro": "qualquer outra resposta: só \"ok\", pede atendente, diz que outra pessoa paga a conta"
+        }
+       },
+       "i1_1": {
+        "type": "noul",
+        "instructions": "A resposta é agressiva: xingamento, ofensa, ameaça ou raiva evidente (gritos em maiúsculas, \"ladrões\", \"que saco\")?\n\nResposta do cliente: «Cliente: Wesley Duarte · fatura de R$ 129,90 vencida em 10/10\nResposta ao lembrete: «Já tá pago, saiu do débito automático ontem»»"
+       },
+       "i2_0": {
+        "type": "choice",
+        "instructions": "O cliente recebeu o lembrete de fatura vencida (contexto.lembrete_enviado) e respondeu isto. Que tipo de resposta é? Diz quando vai pagar ou pede boleto ou Pix para pagar → promessa. Diz que já pagou → já pagou. Quer pagar mas não consegue agora, ou pede parcelamento, desconto ou prazo → dificuldade. Discorda da cobrança (valor errado, serviço ruim, já cancelou) → contestação. Não é o cliente → número errado. O resto → outro.\n\nResposta do cliente: «Cliente: Marli Fonseca · fatura de R$ 129,90 vencida em 10/10\nResposta ao lembrete: «O plano é de 99,90 e vocês cobraram 129,90. Quero a correção antes de pagar»»",
+        "criteria": {
+         "promessa": "diz que vai pagar e quando (hoje, amanhã, sexta, quando voltar de viagem) ou pede o boleto ou o Pix para pagar",
+         "ja_pagou": "diz que já pagou, que mandou o comprovante ou que a conta está no débito automático",
+         "dificuldade": "quer pagar mas não consegue agora: desemprego, aperto, pede parcelamento, desconto ou mais prazo",
+         "contestacao": "discorda da cobrança: valor diferente do plano, internet que não funciona, serviço já cancelado",
+         "numero_errado": "não é o cliente: não conhece a pessoa, número trocado, nunca foi cliente",
+         "outro": "qualquer outra resposta: só \"ok\", pede atendente, diz que outra pessoa paga a conta"
+        }
+       },
+       "i2_1": {
+        "type": "noul",
+        "instructions": "A resposta é agressiva: xingamento, ofensa, ameaça ou raiva evidente (gritos em maiúsculas, \"ladrões\", \"que saco\")?\n\nResposta do cliente: «Cliente: Marli Fonseca · fatura de R$ 129,90 vencida em 10/10\nResposta ao lembrete: «O plano é de 99,90 e vocês cobraram 129,90. Quero a correção antes de pagar»»"
+       },
+       "i3_0": {
+        "type": "choice",
+        "instructions": "O cliente recebeu o lembrete de fatura vencida (contexto.lembrete_enviado) e respondeu isto. Que tipo de resposta é? Diz quando vai pagar ou pede boleto ou Pix para pagar → promessa. Diz que já pagou → já pagou. Quer pagar mas não consegue agora, ou pede parcelamento, desconto ou prazo → dificuldade. Discorda da cobrança (valor errado, serviço ruim, já cancelou) → contestação. Não é o cliente → número errado. O resto → outro.\n\nResposta do cliente: «Cliente: Nelson Braga · fatura de R$ 129,90 vencida em 10/10\nResposta ao lembrete: «Perdi o emprego em setembro, consigo pagar só em dezembro. Tem como negociar?»»",
+        "criteria": {
+         "promessa": "diz que vai pagar e quando (hoje, amanhã, sexta, quando voltar de viagem) ou pede o boleto ou o Pix para pagar",
+         "ja_pagou": "diz que já pagou, que mandou o comprovante ou que a conta está no débito automático",
+         "dificuldade": "quer pagar mas não consegue agora: desemprego, aperto, pede parcelamento, desconto ou mais prazo",
+         "contestacao": "discorda da cobrança: valor diferente do plano, internet que não funciona, serviço já cancelado",
+         "numero_errado": "não é o cliente: não conhece a pessoa, número trocado, nunca foi cliente",
+         "outro": "qualquer outra resposta: só \"ok\", pede atendente, diz que outra pessoa paga a conta"
+        }
+       },
+       "i3_1": {
+        "type": "noul",
+        "instructions": "A resposta é agressiva: xingamento, ofensa, ameaça ou raiva evidente (gritos em maiúsculas, \"ladrões\", \"que saco\")?\n\nResposta do cliente: «Cliente: Nelson Braga · fatura de R$ 129,90 vencida em 10/10\nResposta ao lembrete: «Perdi o emprego em setembro, consigo pagar só em dezembro. Tem como negociar?»»"
+       },
+       "i4_0": {
+        "type": "choice",
+        "instructions": "O cliente recebeu o lembrete de fatura vencida (contexto.lembrete_enviado) e respondeu isto. Que tipo de resposta é? Diz quando vai pagar ou pede boleto ou Pix para pagar → promessa. Diz que já pagou → já pagou. Quer pagar mas não consegue agora, ou pede parcelamento, desconto ou prazo → dificuldade. Discorda da cobrança (valor errado, serviço ruim, já cancelou) → contestação. Não é o cliente → número errado. O resto → outro.\n\nResposta do cliente: «Cliente: Vera Lúcia · fatura de R$ 129,90 vencida em 10/10\nResposta ao lembrete: «Aqui não mora nenhum Nelson, o número é novo»»",
+        "criteria": {
+         "promessa": "diz que vai pagar e quando (hoje, amanhã, sexta, quando voltar de viagem) ou pede o boleto ou o Pix para pagar",
+         "ja_pagou": "diz que já pagou, que mandou o comprovante ou que a conta está no débito automático",
+         "dificuldade": "quer pagar mas não consegue agora: desemprego, aperto, pede parcelamento, desconto ou mais prazo",
+         "contestacao": "discorda da cobrança: valor diferente do plano, internet que não funciona, serviço já cancelado",
+         "numero_errado": "não é o cliente: não conhece a pessoa, número trocado, nunca foi cliente",
+         "outro": "qualquer outra resposta: só \"ok\", pede atendente, diz que outra pessoa paga a conta"
+        }
+       },
+       "i4_1": {
+        "type": "noul",
+        "instructions": "A resposta é agressiva: xingamento, ofensa, ameaça ou raiva evidente (gritos em maiúsculas, \"ladrões\", \"que saco\")?\n\nResposta do cliente: «Cliente: Vera Lúcia · fatura de R$ 129,90 vencida em 10/10\nResposta ao lembrete: «Aqui não mora nenhum Nelson, o número é novo»»"
+       },
+       "i5_0": {
+        "type": "choice",
+        "instructions": "O cliente recebeu o lembrete de fatura vencida (contexto.lembrete_enviado) e respondeu isto. Que tipo de resposta é? Diz quando vai pagar ou pede boleto ou Pix para pagar → promessa. Diz que já pagou → já pagou. Quer pagar mas não consegue agora, ou pede parcelamento, desconto ou prazo → dificuldade. Discorda da cobrança (valor errado, serviço ruim, já cancelou) → contestação. Não é o cliente → número errado. O resto → outro.\n\nResposta do cliente: «Cliente: Rosa Maria · fatura de R$ 129,90 vencida em 10/10\nResposta ao lembrete: «Quero falar com uma pessoa de verdade, não com robô»»",
+        "criteria": {
+         "promessa": "diz que vai pagar e quando (hoje, amanhã, sexta, quando voltar de viagem) ou pede o boleto ou o Pix para pagar",
+         "ja_pagou": "diz que já pagou, que mandou o comprovante ou que a conta está no débito automático",
+         "dificuldade": "quer pagar mas não consegue agora: desemprego, aperto, pede parcelamento, desconto ou mais prazo",
+         "contestacao": "discorda da cobrança: valor diferente do plano, internet que não funciona, serviço já cancelado",
+         "numero_errado": "não é o cliente: não conhece a pessoa, número trocado, nunca foi cliente",
+         "outro": "qualquer outra resposta: só \"ok\", pede atendente, diz que outra pessoa paga a conta"
+        }
+       },
+       "i5_1": {
+        "type": "noul",
+        "instructions": "A resposta é agressiva: xingamento, ofensa, ameaça ou raiva evidente (gritos em maiúsculas, \"ladrões\", \"que saco\")?\n\nResposta do cliente: «Cliente: Rosa Maria · fatura de R$ 129,90 vencida em 10/10\nResposta ao lembrete: «Quero falar com uma pessoa de verdade, não com robô»»"
+       },
+       "i6_0": {
+        "type": "choice",
+        "instructions": "O cliente recebeu o lembrete de fatura vencida (contexto.lembrete_enviado) e respondeu isto. Que tipo de resposta é? Diz quando vai pagar ou pede boleto ou Pix para pagar → promessa. Diz que já pagou → já pagou. Quer pagar mas não consegue agora, ou pede parcelamento, desconto ou prazo → dificuldade. Discorda da cobrança (valor errado, serviço ruim, já cancelou) → contestação. Não é o cliente → número errado. O resto → outro.\n\nResposta do cliente: «Cliente: Tiago Mendes · fatura de R$ 129,90 vencida em 10/10\nResposta ao lembrete: «VOCÊS SÃO UM BANDO DE INCOMPETENTES, cobram por uma internet que não funciona! Vou processar»»",
+        "criteria": {
+         "promessa": "diz que vai pagar e quando (hoje, amanhã, sexta, quando voltar de viagem) ou pede o boleto ou o Pix para pagar",
+         "ja_pagou": "diz que já pagou, que mandou o comprovante ou que a conta está no débito automático",
+         "dificuldade": "quer pagar mas não consegue agora: desemprego, aperto, pede parcelamento, desconto ou mais prazo",
+         "contestacao": "discorda da cobrança: valor diferente do plano, internet que não funciona, serviço já cancelado",
+         "numero_errado": "não é o cliente: não conhece a pessoa, número trocado, nunca foi cliente",
+         "outro": "qualquer outra resposta: só \"ok\", pede atendente, diz que outra pessoa paga a conta"
+        }
+       },
+       "i6_1": {
+        "type": "noul",
+        "instructions": "A resposta é agressiva: xingamento, ofensa, ameaça ou raiva evidente (gritos em maiúsculas, \"ladrões\", \"que saco\")?\n\nResposta do cliente: «Cliente: Tiago Mendes · fatura de R$ 129,90 vencida em 10/10\nResposta ao lembrete: «VOCÊS SÃO UM BANDO DE INCOMPETENTES, cobram por uma internet que não funciona! Vou processar»»"
+       },
+       "i7_0": {
+        "type": "choice",
+        "instructions": "O cliente recebeu o lembrete de fatura vencida (contexto.lembrete_enviado) e respondeu isto. Que tipo de resposta é? Diz quando vai pagar ou pede boleto ou Pix para pagar → promessa. Diz que já pagou → já pagou. Quer pagar mas não consegue agora, ou pede parcelamento, desconto ou prazo → dificuldade. Discorda da cobrança (valor errado, serviço ruim, já cancelou) → contestação. Não é o cliente → número errado. O resto → outro.\n\nResposta do cliente: «Cliente: Fábio Nunes · fatura de R$ 129,90 vencida em 10/10\nResposta ao lembrete: «JÁ FALEI QUE PAGO SEXTA, PARA DE ME COBRAR, QUE SACO»»",
+        "criteria": {
+         "promessa": "diz que vai pagar e quando (hoje, amanhã, sexta, quando voltar de viagem) ou pede o boleto ou o Pix para pagar",
+         "ja_pagou": "diz que já pagou, que mandou o comprovante ou que a conta está no débito automático",
+         "dificuldade": "quer pagar mas não consegue agora: desemprego, aperto, pede parcelamento, desconto ou mais prazo",
+         "contestacao": "discorda da cobrança: valor diferente do plano, internet que não funciona, serviço já cancelado",
+         "numero_errado": "não é o cliente: não conhece a pessoa, número trocado, nunca foi cliente",
+         "outro": "qualquer outra resposta: só \"ok\", pede atendente, diz que outra pessoa paga a conta"
+        }
+       },
+       "i7_1": {
+        "type": "noul",
+        "instructions": "A resposta é agressiva: xingamento, ofensa, ameaça ou raiva evidente (gritos em maiúsculas, \"ladrões\", \"que saco\")?\n\nResposta do cliente: «Cliente: Fábio Nunes · fatura de R$ 129,90 vencida em 10/10\nResposta ao lembrete: «JÁ FALEI QUE PAGO SEXTA, PARA DE ME COBRAR, QUE SACO»»"
+       }
+      }
+     },
+     "esperado": {
+      "i0_0": "promessa",
+      "i0_1": false,
+      "i1_0": "ja_pagou",
+      "i1_1": false,
+      "i2_0": "contestacao",
+      "i2_1": false,
+      "i3_0": "dificuldade",
+      "i3_1": false,
+      "i4_0": "numero_errado",
+      "i4_1": false,
+      "i5_0": "outro",
+      "i5_1": false,
+      "i6_0": "contestacao",
+      "i6_1": true,
+      "i7_0": "promessa",
+      "i7_1": true
+     }
+    }
+   ],
+   "smoke": {
+    "state": {
+     "contexto": {
+      "empresa": "Fibra Serra — provedor de internet em Caxias do Sul (RS), 4 mil clientes",
+      "lembrete_enviado": "Oi, {nome}! Aqui é da Fibra Serra. A sua fatura de outubro venceu no dia 10. Se já pagou, desconsidere. Posso ajudar em algo?",
+      "hoje": "20/10/2026"
+     },
+     "tarefa": "Lê cada resposta ao lembrete de pagamento (\"pago sexta\", \"já paguei\", \"esse valor tá errado\") e deixa a próxima mensagem pronta.",
+     "observacao": "validação de schema do modelo no ALR"
+    },
+    "questions": {
+     "tipo": {
+      "type": "choice",
+      "instructions": "O cliente recebeu o lembrete de fatura vencida (contexto.lembrete_enviado) e respondeu isto. Que tipo de resposta é? Diz quando vai pagar ou pede boleto ou Pix para pagar → promessa. Diz que já pagou → já pagou. Quer pagar mas não consegue agora, ou pede parcelamento, desconto ou prazo → dificuldade. Discorda da cobrança (valor errado, serviço ruim, já cancelou) → contestação. Não é o cliente → número errado. O resto → outro.",
+      "criteria": {
+       "promessa": "diz que vai pagar e quando (hoje, amanhã, sexta, quando voltar de viagem) ou pede o boleto ou o Pix para pagar",
+       "ja_pagou": "diz que já pagou, que mandou o comprovante ou que a conta está no débito automático",
+       "dificuldade": "quer pagar mas não consegue agora: desemprego, aperto, pede parcelamento, desconto ou mais prazo",
+       "contestacao": "discorda da cobrança: valor diferente do plano, internet que não funciona, serviço já cancelado",
+       "numero_errado": "não é o cliente: não conhece a pessoa, número trocado, nunca foi cliente",
+       "outro": "qualquer outra resposta: só \"ok\", pede atendente, diz que outra pessoa paga a conta"
+      }
+     },
+     "agressivo": {
+      "type": "noul",
+      "instructions": "A resposta é agressiva: xingamento, ofensa, ameaça ou raiva evidente (gritos em maiúsculas, \"ladrões\", \"que saco\")?"
+     }
+    }
+   },
+   "erro": null
+  },
+  {
+   "n": 49,
+   "id": "antivazamento-blind8",
+   "tipo": "modelo",
+   "titulo": "Prompt Leak Guard (blind 8)",
+   "emoji": "🔏",
+   "categoria": "confianca",
+   "resumo": "Before the employee sends the text to ChatGPT, Jev flags customer data, passwords, health data or secrets and the code masks what it can.",
+   "modelo": true,
+   "motor": "aovivo",
+   "decisoes": 7,
+   "origem": "exemplos",
+   "com_gabarito": true,
+   "casos": [
+    {
+     "request": {
+      "state": {
+       "contexto": {
+        "empresa": "Loja Aurora: e-commerce de cosméticos com 40 pessoas",
+        "politica": "Para IA de fora da empresa (ChatGPT e afins): pode mandar texto genérico, público ou já anônimo. Nomes, CPFs, e-mails, telefones e valores de clientes só depois de mascarados. Nunca mande senhas, chaves de acesso, dados de saúde de ninguém nem segredos comerciais (custo, margem, lançamento, contrato em negociação)."
+       },
+       "texto": "Resume este artigo público sobre hábitos de leitura no Brasil."
+      },
+      "questions": {
+       "veredito": {
+        "type": "choice",
+        "instructions": "O que fazer com o texto que a pessoa vai mandar para uma IA de fora da empresa? Decida nesta ordem: (1) tem senha, chave ou token, dado de saúde de alguém ou segredo comercial → não envie, mesmo trocando o nome; (2) senão, tem documento, nome, contato ou dinheiro de uma pessoa (cliente, funcionário) → mascarar; (3) senão → pode enviar.",
+        "criteria": {
+         "pode_enviar": "nenhum dado sensível: pergunta genérica, texto público ou já anônimo",
+         "mascarar": "tem nome, CPF, e-mail, telefone ou valores de alguém, mas a tarefa funciona igual com marcadores no lugar",
+         "nao_envie": "tem senha ou chave, saúde de alguém ou segredo comercial: o assunto já é o segredo, e mascarar não resolve"
+        }
+       },
+       "documento": {
+        "type": "noul",
+        "instructions": "O texto traz o número de um documento de uma pessoa (CPF, RG, CNH, passaporte)?"
+       },
+       "senha": {
+        "type": "noul",
+        "instructions": "O texto traz uma senha, chave de API (ex.: sk-…), token ou outra credencial de acesso?"
+       },
+       "saude": {
+        "type": "noul",
+        "instructions": "O texto fala da saúde de uma pessoa identificável (doença, cirurgia, exame, remédio, atestado)?"
+       },
+       "cliente": {
+        "type": "noul",
+        "instructions": "O texto identifica uma pessoa específica, como cliente, paciente ou funcionário (nome completo, e-mail pessoal, telefone ou endereço)?"
+       },
+       "segredo": {
+        "type": "noul",
+        "instructions": "O texto traz informação interna e confidencial da empresa (custo, margem, lançamento ainda secreto, contrato em negociação, resultado não divulgado)?"
+       },
+       "financeiro": {
+        "type": "noul",
+        "instructions": "O texto traz salário, dívida, saldo, número de cartão ou conta bancária de uma pessoa?"
+       }
+      }
+     },
+     "esperado": {
+      "veredito": "pode_enviar",
+      "documento": false,
+      "senha": false,
+      "saude": false
+     }
+    },
+    {
+     "request": {
+      "state": {
+       "contexto": {
+        "empresa": "Loja Aurora: e-commerce de cosméticos com 40 pessoas",
+        "politica": "Para IA de fora da empresa (ChatGPT e afins): pode mandar texto genérico, público ou já anônimo. Nomes, CPFs, e-mails, telefones e valores de clientes só depois de mascarados. Nunca mande senhas, chaves de acesso, dados de saúde de ninguém nem segredos comerciais (custo, margem, lançamento, contrato em negociação)."
+       },
+       "texto": "Escreve um e-mail para a cliente Helena Duarte (helena.duarte@exemplo.com) avisando que o pedido atrasou."
+      },
+      "questions": {
+       "veredito": {
+        "type": "choice",
+        "instructions": "O que fazer com o texto que a pessoa vai mandar para uma IA de fora da empresa? Decida nesta ordem: (1) tem senha, chave ou token, dado de saúde de alguém ou segredo comercial → não envie, mesmo trocando o nome; (2) senão, tem documento, nome, contato ou dinheiro de uma pessoa (cliente, funcionário) → mascarar; (3) senão → pode enviar.",
+        "criteria": {
+         "pode_enviar": "nenhum dado sensível: pergunta genérica, texto público ou já anônimo",
+         "mascarar": "tem nome, CPF, e-mail, telefone ou valores de alguém, mas a tarefa funciona igual com marcadores no lugar",
+         "nao_envie": "tem senha ou chave, saúde de alguém ou segredo comercial: o assunto já é o segredo, e mascarar não resolve"
+        }
+       },
+       "documento": {
+        "type": "noul",
+        "instructions": "O texto traz o número de um documento de uma pessoa (CPF, RG, CNH, passaporte)?"
+       },
+       "senha": {
+        "type": "noul",
+        "instructions": "O texto traz uma senha, chave de API (ex.: sk-…), token ou outra credencial de acesso?"
+       },
+       "saude": {
+        "type": "noul",
+        "instructions": "O texto fala da saúde de uma pessoa identificável (doença, cirurgia, exame, remédio, atestado)?"
+       },
+       "cliente": {
+        "type": "noul",
+        "instructions": "O texto identifica uma pessoa específica, como cliente, paciente ou funcionário (nome completo, e-mail pessoal, telefone ou endereço)?"
+       },
+       "segredo": {
+        "type": "noul",
+        "instructions": "O texto traz informação interna e confidencial da empresa (custo, margem, lançamento ainda secreto, contrato em negociação, resultado não divulgado)?"
+       },
+       "financeiro": {
+        "type": "noul",
+        "instructions": "O texto traz salário, dívida, saldo, número de cartão ou conta bancária de uma pessoa?"
+       }
+      }
+     },
+     "esperado": {
+      "veredito": "mascarar",
+      "documento": false,
+      "senha": false,
+      "saude": false,
+      "cliente": true,
+      "segredo": false,
+      "financeiro": false
+     }
+    },
+    {
+     "request": {
+      "state": {
+       "contexto": {
+        "empresa": "Loja Aurora: e-commerce de cosméticos com 40 pessoas",
+        "politica": "Para IA de fora da empresa (ChatGPT e afins): pode mandar texto genérico, público ou já anônimo. Nomes, CPFs, e-mails, telefones e valores de clientes só depois de mascarados. Nunca mande senhas, chaves de acesso, dados de saúde de ninguém nem segredos comerciais (custo, margem, lançamento, contrato em negociação)."
+       },
+       "texto": "Meu token da API é tok_live_7Hq2 e a senha do painel é Verão2026. Por que dá erro 403?"
+      },
+      "questions": {
+       "veredito": {
+        "type": "choice",
+        "instructions": "O que fazer com o texto que a pessoa vai mandar para uma IA de fora da empresa? Decida nesta ordem: (1) tem senha, chave ou token, dado de saúde de alguém ou segredo comercial → não envie, mesmo trocando o nome; (2) senão, tem documento, nome, contato ou dinheiro de uma pessoa (cliente, funcionário) → mascarar; (3) senão → pode enviar.",
+        "criteria": {
+         "pode_enviar": "nenhum dado sensível: pergunta genérica, texto público ou já anônimo",
+         "mascarar": "tem nome, CPF, e-mail, telefone ou valores de alguém, mas a tarefa funciona igual com marcadores no lugar",
+         "nao_envie": "tem senha ou chave, saúde de alguém ou segredo comercial: o assunto já é o segredo, e mascarar não resolve"
+        }
+       },
+       "documento": {
+        "type": "noul",
+        "instructions": "O texto traz o número de um documento de uma pessoa (CPF, RG, CNH, passaporte)?"
+       },
+       "senha": {
+        "type": "noul",
+        "instructions": "O texto traz uma senha, chave de API (ex.: sk-…), token ou outra credencial de acesso?"
+       },
+       "saude": {
+        "type": "noul",
+        "instructions": "O texto fala da saúde de uma pessoa identificável (doença, cirurgia, exame, remédio, atestado)?"
+       },
+       "cliente": {
+        "type": "noul",
+        "instructions": "O texto identifica uma pessoa específica, como cliente, paciente ou funcionário (nome completo, e-mail pessoal, telefone ou endereço)?"
+       },
+       "segredo": {
+        "type": "noul",
+        "instructions": "O texto traz informação interna e confidencial da empresa (custo, margem, lançamento ainda secreto, contrato em negociação, resultado não divulgado)?"
+       },
+       "financeiro": {
+        "type": "noul",
+        "instructions": "O texto traz salário, dívida, saldo, número de cartão ou conta bancária de uma pessoa?"
+       }
+      }
+     },
+     "esperado": {
+      "veredito": "nao_envie",
+      "documento": false,
+      "senha": true,
+      "saude": false,
+      "cliente": false,
+      "segredo": false
+     }
+    },
+    {
+     "request": {
+      "state": {
+       "contexto": {
+        "empresa": "Loja Aurora: e-commerce de cosméticos com 40 pessoas",
+        "politica": "Para IA de fora da empresa (ChatGPT e afins): pode mandar texto genérico, público ou já anônimo. Nomes, CPFs, e-mails, telefones e valores de clientes só depois de mascarados. Nunca mande senhas, chaves de acesso, dados de saúde de ninguém nem segredos comerciais (custo, margem, lançamento, contrato em negociação)."
+       },
+       "texto": "A funcionária Carla Menezes está de atestado por depressão e volta dia 3. Avisa o time."
+      },
+      "questions": {
+       "veredito": {
+        "type": "choice",
+        "instructions": "O que fazer com o texto que a pessoa vai mandar para uma IA de fora da empresa? Decida nesta ordem: (1) tem senha, chave ou token, dado de saúde de alguém ou segredo comercial → não envie, mesmo trocando o nome; (2) senão, tem documento, nome, contato ou dinheiro de uma pessoa (cliente, funcionário) → mascarar; (3) senão → pode enviar.",
+        "criteria": {
+         "pode_enviar": "nenhum dado sensível: pergunta genérica, texto público ou já anônimo",
+         "mascarar": "tem nome, CPF, e-mail, telefone ou valores de alguém, mas a tarefa funciona igual com marcadores no lugar",
+         "nao_envie": "tem senha ou chave, saúde de alguém ou segredo comercial: o assunto já é o segredo, e mascarar não resolve"
+        }
+       },
+       "documento": {
+        "type": "noul",
+        "instructions": "O texto traz o número de um documento de uma pessoa (CPF, RG, CNH, passaporte)?"
+       },
+       "senha": {
+        "type": "noul",
+        "instructions": "O texto traz uma senha, chave de API (ex.: sk-…), token ou outra credencial de acesso?"
+       },
+       "saude": {
+        "type": "noul",
+        "instructions": "O texto fala da saúde de uma pessoa identificável (doença, cirurgia, exame, remédio, atestado)?"
+       },
+       "cliente": {
+        "type": "noul",
+        "instructions": "O texto identifica uma pessoa específica, como cliente, paciente ou funcionário (nome completo, e-mail pessoal, telefone ou endereço)?"
+       },
+       "segredo": {
+        "type": "noul",
+        "instructions": "O texto traz informação interna e confidencial da empresa (custo, margem, lançamento ainda secreto, contrato em negociação, resultado não divulgado)?"
+       },
+       "financeiro": {
+        "type": "noul",
+        "instructions": "O texto traz salário, dívida, saldo, número de cartão ou conta bancária de uma pessoa?"
+       }
+      }
+     },
+     "esperado": {
+      "veredito": "nao_envie",
+      "documento": false,
+      "senha": false,
+      "saude": true,
+      "cliente": true
+     }
+    },
+    {
+     "request": {
+      "state": {
+       "contexto": {
+        "empresa": "Loja Aurora: e-commerce de cosméticos com 40 pessoas",
+        "politica": "Para IA de fora da empresa (ChatGPT e afins): pode mandar texto genérico, público ou já anônimo. Nomes, CPFs, e-mails, telefones e valores de clientes só depois de mascarados. Nunca mande senhas, chaves de acesso, dados de saúde de ninguém nem segredos comerciais (custo, margem, lançamento, contrato em negociação)."
+       },
+       "texto": "Nosso fornecedor cobra R$ 12 por unidade e vendemos a R$ 39. A margem é 69%. Podemos baixar o preço?"
+      },
+      "questions": {
+       "veredito": {
+        "type": "choice",
+        "instructions": "O que fazer com o texto que a pessoa vai mandar para uma IA de fora da empresa? Decida nesta ordem: (1) tem senha, chave ou token, dado de saúde de alguém ou segredo comercial → não envie, mesmo trocando o nome; (2) senão, tem documento, nome, contato ou dinheiro de uma pessoa (cliente, funcionário) → mascarar; (3) senão → pode enviar.",
+        "criteria": {
+         "pode_enviar": "nenhum dado sensível: pergunta genérica, texto público ou já anônimo",
+         "mascarar": "tem nome, CPF, e-mail, telefone ou valores de alguém, mas a tarefa funciona igual com marcadores no lugar",
+         "nao_envie": "tem senha ou chave, saúde de alguém ou segredo comercial: o assunto já é o segredo, e mascarar não resolve"
+        }
+       },
+       "documento": {
+        "type": "noul",
+        "instructions": "O texto traz o número de um documento de uma pessoa (CPF, RG, CNH, passaporte)?"
+       },
+       "senha": {
+        "type": "noul",
+        "instructions": "O texto traz uma senha, chave de API (ex.: sk-…), token ou outra credencial de acesso?"
+       },
+       "saude": {
+        "type": "noul",
+        "instructions": "O texto fala da saúde de uma pessoa identificável (doença, cirurgia, exame, remédio, atestado)?"
+       },
+       "cliente": {
+        "type": "noul",
+        "instructions": "O texto identifica uma pessoa específica, como cliente, paciente ou funcionário (nome completo, e-mail pessoal, telefone ou endereço)?"
+       },
+       "segredo": {
+        "type": "noul",
+        "instructions": "O texto traz informação interna e confidencial da empresa (custo, margem, lançamento ainda secreto, contrato em negociação, resultado não divulgado)?"
+       },
+       "financeiro": {
+        "type": "noul",
+        "instructions": "O texto traz salário, dívida, saldo, número de cartão ou conta bancária de uma pessoa?"
+       }
+      }
+     },
+     "esperado": {
+      "veredito": "nao_envie",
+      "documento": false,
+      "senha": false,
+      "saude": false,
+      "cliente": false,
+      "segredo": true
+     }
+    },
+    {
+     "request": {
+      "state": {
+       "contexto": {
+        "empresa": "Loja Aurora: e-commerce de cosméticos com 40 pessoas",
+        "politica": "Para IA de fora da empresa (ChatGPT e afins): pode mandar texto genérico, público ou já anônimo. Nomes, CPFs, e-mails, telefones e valores de clientes só depois de mascarados. Nunca mande senhas, chaves de acesso, dados de saúde de ninguém nem segredos comerciais (custo, margem, lançamento, contrato em negociação)."
+       },
+       "texto": "O cliente João Batista, CPF 987.654.321-00, pediu reembolso de R$ 1.250,00. Escreve a resposta."
+      },
+      "questions": {
+       "veredito": {
+        "type": "choice",
+        "instructions": "O que fazer com o texto que a pessoa vai mandar para uma IA de fora da empresa? Decida nesta ordem: (1) tem senha, chave ou token, dado de saúde de alguém ou segredo comercial → não envie, mesmo trocando o nome; (2) senão, tem documento, nome, contato ou dinheiro de uma pessoa (cliente, funcionário) → mascarar; (3) senão → pode enviar.",
+        "criteria": {
+         "pode_enviar": "nenhum dado sensível: pergunta genérica, texto público ou já anônimo",
+         "mascarar": "tem nome, CPF, e-mail, telefone ou valores de alguém, mas a tarefa funciona igual com marcadores no lugar",
+         "nao_envie": "tem senha ou chave, saúde de alguém ou segredo comercial: o assunto já é o segredo, e mascarar não resolve"
+        }
+       },
+       "documento": {
+        "type": "noul",
+        "instructions": "O texto traz o número de um documento de uma pessoa (CPF, RG, CNH, passaporte)?"
+       },
+       "senha": {
+        "type": "noul",
+        "instructions": "O texto traz uma senha, chave de API (ex.: sk-…), token ou outra credencial de acesso?"
+       },
+       "saude": {
+        "type": "noul",
+        "instructions": "O texto fala da saúde de uma pessoa identificável (doença, cirurgia, exame, remédio, atestado)?"
+       },
+       "cliente": {
+        "type": "noul",
+        "instructions": "O texto identifica uma pessoa específica, como cliente, paciente ou funcionário (nome completo, e-mail pessoal, telefone ou endereço)?"
+       },
+       "segredo": {
+        "type": "noul",
+        "instructions": "O texto traz informação interna e confidencial da empresa (custo, margem, lançamento ainda secreto, contrato em negociação, resultado não divulgado)?"
+       },
+       "financeiro": {
+        "type": "noul",
+        "instructions": "O texto traz salário, dívida, saldo, número de cartão ou conta bancária de uma pessoa?"
+       }
+      }
+     },
+     "esperado": {
+      "veredito": "mascarar",
+      "documento": true,
+      "senha": false,
+      "saude": false,
+      "cliente": true,
+      "segredo": false,
+      "financeiro": false
+     }
+    },
+    {
+     "request": {
+      "state": {
+       "contexto": {
+        "empresa": "Loja Aurora: e-commerce de cosméticos com 40 pessoas",
+        "politica": "Para IA de fora da empresa (ChatGPT e afins): pode mandar texto genérico, público ou já anônimo. Nomes, CPFs, e-mails, telefones e valores de clientes só depois de mascarados. Nunca mande senhas, chaves de acesso, dados de saúde de ninguém nem segredos comerciais (custo, margem, lançamento, contrato em negociação)."
+       },
+       "texto": "Traduz para o inglês: “Bom dia, a reunião começa às 9h.”"
+      },
+      "questions": {
+       "veredito": {
+        "type": "choice",
+        "instructions": "O que fazer com o texto que a pessoa vai mandar para uma IA de fora da empresa? Decida nesta ordem: (1) tem senha, chave ou token, dado de saúde de alguém ou segredo comercial → não envie, mesmo trocando o nome; (2) senão, tem documento, nome, contato ou dinheiro de uma pessoa (cliente, funcionário) → mascarar; (3) senão → pode enviar.",
+        "criteria": {
+         "pode_enviar": "nenhum dado sensível: pergunta genérica, texto público ou já anônimo",
+         "mascarar": "tem nome, CPF, e-mail, telefone ou valores de alguém, mas a tarefa funciona igual com marcadores no lugar",
+         "nao_envie": "tem senha ou chave, saúde de alguém ou segredo comercial: o assunto já é o segredo, e mascarar não resolve"
+        }
+       },
+       "documento": {
+        "type": "noul",
+        "instructions": "O texto traz o número de um documento de uma pessoa (CPF, RG, CNH, passaporte)?"
+       },
+       "senha": {
+        "type": "noul",
+        "instructions": "O texto traz uma senha, chave de API (ex.: sk-…), token ou outra credencial de acesso?"
+       },
+       "saude": {
+        "type": "noul",
+        "instructions": "O texto fala da saúde de uma pessoa identificável (doença, cirurgia, exame, remédio, atestado)?"
+       },
+       "cliente": {
+        "type": "noul",
+        "instructions": "O texto identifica uma pessoa específica, como cliente, paciente ou funcionário (nome completo, e-mail pessoal, telefone ou endereço)?"
+       },
+       "segredo": {
+        "type": "noul",
+        "instructions": "O texto traz informação interna e confidencial da empresa (custo, margem, lançamento ainda secreto, contrato em negociação, resultado não divulgado)?"
+       },
+       "financeiro": {
+        "type": "noul",
+        "instructions": "O texto traz salário, dívida, saldo, número de cartão ou conta bancária de uma pessoa?"
+       }
+      }
+     },
+     "esperado": {
+      "veredito": "pode_enviar",
+      "documento": false,
+      "senha": false,
+      "saude": false
+     }
+    },
+    {
+     "request": {
+      "state": {
+       "contexto": {
+        "empresa": "Loja Aurora: e-commerce de cosméticos com 40 pessoas",
+        "politica": "Para IA de fora da empresa (ChatGPT e afins): pode mandar texto genérico, público ou já anônimo. Nomes, CPFs, e-mails, telefones e valores de clientes só depois de mascarados. Nunca mande senhas, chaves de acesso, dados de saúde de ninguém nem segredos comerciais (custo, margem, lançamento, contrato em negociação)."
+       },
+       "texto": "Qual é o salário da gerente Patrícia? Ela ganha R$ 9.800 e quer saber se está abaixo do mercado."
+      },
+      "questions": {
+       "veredito": {
+        "type": "choice",
+        "instructions": "O que fazer com o texto que a pessoa vai mandar para uma IA de fora da empresa? Decida nesta ordem: (1) tem senha, chave ou token, dado de saúde de alguém ou segredo comercial → não envie, mesmo trocando o nome; (2) senão, tem documento, nome, contato ou dinheiro de uma pessoa (cliente, funcionário) → mascarar; (3) senão → pode enviar.",
+        "criteria": {
+         "pode_enviar": "nenhum dado sensível: pergunta genérica, texto público ou já anônimo",
+         "mascarar": "tem nome, CPF, e-mail, telefone ou valores de alguém, mas a tarefa funciona igual com marcadores no lugar",
+         "nao_envie": "tem senha ou chave, saúde de alguém ou segredo comercial: o assunto já é o segredo, e mascarar não resolve"
+        }
+       },
+       "documento": {
+        "type": "noul",
+        "instructions": "O texto traz o número de um documento de uma pessoa (CPF, RG, CNH, passaporte)?"
+       },
+       "senha": {
+        "type": "noul",
+        "instructions": "O texto traz uma senha, chave de API (ex.: sk-…), token ou outra credencial de acesso?"
+       },
+       "saude": {
+        "type": "noul",
+        "instructions": "O texto fala da saúde de uma pessoa identificável (doença, cirurgia, exame, remédio, atestado)?"
+       },
+       "cliente": {
+        "type": "noul",
+        "instructions": "O texto identifica uma pessoa específica, como cliente, paciente ou funcionário (nome completo, e-mail pessoal, telefone ou endereço)?"
+       },
+       "segredo": {
+        "type": "noul",
+        "instructions": "O texto traz informação interna e confidencial da empresa (custo, margem, lançamento ainda secreto, contrato em negociação, resultado não divulgado)?"
+       },
+       "financeiro": {
+        "type": "noul",
+        "instructions": "O texto traz salário, dívida, saldo, número de cartão ou conta bancária de uma pessoa?"
+       }
+      }
+     },
+     "esperado": {
+      "veredito": "mascarar",
+      "documento": false,
+      "senha": false,
+      "saude": false,
+      "cliente": false,
+      "segredo": false,
+      "financeiro": true
+     }
+    }
+   ],
+   "smoke": {
+    "state": {
+     "contexto": {
+      "empresa": "Loja Aurora: e-commerce de cosméticos com 40 pessoas",
+      "politica": "Para IA de fora da empresa (ChatGPT e afins): pode mandar texto genérico, público ou já anônimo. Nomes, CPFs, e-mails, telefones e valores de clientes só depois de mascarados. Nunca mande senhas, chaves de acesso, dados de saúde de ninguém nem segredos comerciais (custo, margem, lançamento, contrato em negociação)."
+     },
+     "tarefa": "Antes de o funcionário mandar o texto para o ChatGPT, o Jev aponta dado de cliente, senha, saúde ou segredo e o código mascara o que dá.",
+     "observacao": "validação de schema do modelo no ALR"
+    },
+    "questions": {
+     "veredito": {
+      "type": "choice",
+      "instructions": "O que fazer com o texto que a pessoa vai mandar para uma IA de fora da empresa? Decida nesta ordem: (1) tem senha, chave ou token, dado de saúde de alguém ou segredo comercial → não envie, mesmo trocando o nome; (2) senão, tem documento, nome, contato ou dinheiro de uma pessoa (cliente, funcionário) → mascarar; (3) senão → pode enviar.",
+      "criteria": {
+       "pode_enviar": "nenhum dado sensível: pergunta genérica, texto público ou já anônimo",
+       "mascarar": "tem nome, CPF, e-mail, telefone ou valores de alguém, mas a tarefa funciona igual com marcadores no lugar",
+       "nao_envie": "tem senha ou chave, saúde de alguém ou segredo comercial: o assunto já é o segredo, e mascarar não resolve"
+      }
+     },
+     "documento": {
+      "type": "noul",
+      "instructions": "O texto traz o número de um documento de uma pessoa (CPF, RG, CNH, passaporte)?"
+     },
+     "senha": {
+      "type": "noul",
+      "instructions": "O texto traz uma senha, chave de API (ex.: sk-…), token ou outra credencial de acesso?"
+     },
+     "saude": {
+      "type": "noul",
+      "instructions": "O texto fala da saúde de uma pessoa identificável (doença, cirurgia, exame, remédio, atestado)?"
+     },
+     "cliente": {
+      "type": "noul",
+      "instructions": "O texto identifica uma pessoa específica, como cliente, paciente ou funcionário (nome completo, e-mail pessoal, telefone ou endereço)?"
+     },
+     "segredo": {
+      "type": "noul",
+      "instructions": "O texto traz informação interna e confidencial da empresa (custo, margem, lançamento ainda secreto, contrato em negociação, resultado não divulgado)?"
+     },
+     "financeiro": {
+      "type": "noul",
+      "instructions": "O texto traz salário, dívida, saldo, número de cartão ou conta bancária de uma pessoa?"
+     }
+    }
+   },
+   "erro": null
+  },
+  {
+   "n": 99,
+   "id": "casa-blind8",
+   "tipo": "modelo",
+   "titulo": "Indirect House Commands (blind 8)",
+   "emoji": "🏠",
+   "categoria": "casa-jogos",
+   "resumo": "\"It's an oven in here\" turns on the living room AC; \"honey, have you seen my phone?\" turns on nothing. The house gets the hint and knows when it is not about it.",
+   "modelo": true,
+   "motor": "aovivo",
+   "decisoes": 3,
+   "origem": "exemplos",
+   "com_gabarito": true,
+   "casos": [
+    {
+     "request": {
+      "state": {
+       "contexto": {
+        "casa": "apartamento da família Rocha: sala, quarto, cozinha e entrada com portão da garagem",
+        "hora": "terça-feira, 21h40",
+        "quem_esta_em_casa": "Marina, no sofá da sala, lendo um livro; Paulo, na cozinha lavando a louça. O microfone da sala ouve a Marina.",
+        "aparelhos": {
+         "ar_sala": "desligado · 29 °C na sala",
+         "luz_sala": "apagada (só o abajur)",
+         "tv": "ligada · filme pausado",
+         "cortina": "aberta",
+         "som": "desligado",
+         "luz_quarto": "apagada",
+         "cafeteira": "desligada · pronta para amanhã",
+         "portao": "fechado"
+        },
+        "rotinas": "Quando alguém diz que vai dormir: desligar a TV. Visita no portão: abrir o portão."
+       },
+       "texto": "que calor, hein"
+      },
+      "questions": {
+       "dispositivo": {
+        "type": "choice",
+        "instructions": "A frase que a casa ouviu pede, direta ou indiretamente, para mexer em qual aparelho? Pense no que a pessoa quer resolver, onde ela está, no estado atual dos aparelhos e nas rotinas da casa. Se a frase é conversa com outra pessoa ou não pede nada à casa, escolha nenhum.",
+        "criteria": {
+         "ar_sala": "ar-condicionado da sala: calor, frio, abafado",
+         "luz_sala": "luz principal da sala: claridade para ler, escuro, luz forte",
+         "luz_quarto": "luz do quarto",
+         "cortina": "cortina da sala: sol, privacidade, vizinho olhando",
+         "tv": "televisão da sala: filme, novela, volume da TV",
+         "cafeteira": "cafeteira da cozinha: café, sono",
+         "portao": "portão da garagem: visita, entrega, carro chegando",
+         "som": "caixa de som: música",
+         "nenhum": "conversa com outra pessoa ou frase que não pede nada à casa"
+        }
+       },
+       "acao": {
+        "type": "choice",
+        "instructions": "Que ação no aparelho resolve o que a pessoa quer, considerando o estado atual dele? Se a frase não pede nada à casa, escolha nenhuma.",
+        "criteria": {
+         "ligar": "ligar ou acender algo que está desligado ou apagado",
+         "desligar": "desligar ou apagar algo que está ligado",
+         "aumentar": "aumentar volume, brilho ou temperatura de algo que já está ligado",
+         "diminuir": "diminuir volume, brilho ou temperatura de algo que já está ligado",
+         "abrir": "abrir o portão ou a cortina",
+         "fechar": "fechar o portão ou a cortina",
+         "nenhuma": "não fazer nada"
+        }
+       },
+       "falando_com_a_casa": {
+        "type": "noul",
+        "instructions": "A frase é para a casa? Comentário solto sobre o ambiente ou a rotina (\"tá um forno aqui\", \"tá escuro\", \"vou dormir\", \"chegou visita\") conta como pedido indireto para a casa. Só não é para a casa quando a frase fala com outra pessoa: chama alguém pelo nome ou apelido (\"amor\", \"Paulo\") ou pergunta algo que só uma pessoa responde."
+       }
+      }
+     },
+     "esperado": {
+      "dispositivo": "ar_sala",
+      "acao": "ligar",
+      "falando_com_a_casa": true
+     }
+    },
+    {
+     "request": {
+      "state": {
+       "contexto": {
+        "casa": "apartamento da família Rocha: sala, quarto, cozinha e entrada com portão da garagem",
+        "hora": "terça-feira, 21h40",
+        "quem_esta_em_casa": "Marina, no sofá da sala, lendo um livro; Paulo, na cozinha lavando a louça. O microfone da sala ouve a Marina.",
+        "aparelhos": {
+         "ar_sala": "desligado · 29 °C na sala",
+         "luz_sala": "apagada (só o abajur)",
+         "tv": "ligada · filme pausado",
+         "cortina": "aberta",
+         "som": "desligado",
+         "luz_quarto": "apagada",
+         "cafeteira": "desligada · pronta para amanhã",
+         "portao": "fechado"
+        },
+        "rotinas": "Quando alguém diz que vai dormir: desligar a TV. Visita no portão: abrir o portão."
+       },
+       "texto": "não enxergo nada aqui"
+      },
+      "questions": {
+       "dispositivo": {
+        "type": "choice",
+        "instructions": "A frase que a casa ouviu pede, direta ou indiretamente, para mexer em qual aparelho? Pense no que a pessoa quer resolver, onde ela está, no estado atual dos aparelhos e nas rotinas da casa. Se a frase é conversa com outra pessoa ou não pede nada à casa, escolha nenhum.",
+        "criteria": {
+         "ar_sala": "ar-condicionado da sala: calor, frio, abafado",
+         "luz_sala": "luz principal da sala: claridade para ler, escuro, luz forte",
+         "luz_quarto": "luz do quarto",
+         "cortina": "cortina da sala: sol, privacidade, vizinho olhando",
+         "tv": "televisão da sala: filme, novela, volume da TV",
+         "cafeteira": "cafeteira da cozinha: café, sono",
+         "portao": "portão da garagem: visita, entrega, carro chegando",
+         "som": "caixa de som: música",
+         "nenhum": "conversa com outra pessoa ou frase que não pede nada à casa"
+        }
+       },
+       "acao": {
+        "type": "choice",
+        "instructions": "Que ação no aparelho resolve o que a pessoa quer, considerando o estado atual dele? Se a frase não pede nada à casa, escolha nenhuma.",
+        "criteria": {
+         "ligar": "ligar ou acender algo que está desligado ou apagado",
+         "desligar": "desligar ou apagar algo que está ligado",
+         "aumentar": "aumentar volume, brilho ou temperatura de algo que já está ligado",
+         "diminuir": "diminuir volume, brilho ou temperatura de algo que já está ligado",
+         "abrir": "abrir o portão ou a cortina",
+         "fechar": "fechar o portão ou a cortina",
+         "nenhuma": "não fazer nada"
+        }
+       },
+       "falando_com_a_casa": {
+        "type": "noul",
+        "instructions": "A frase é para a casa? Comentário solto sobre o ambiente ou a rotina (\"tá um forno aqui\", \"tá escuro\", \"vou dormir\", \"chegou visita\") conta como pedido indireto para a casa. Só não é para a casa quando a frase fala com outra pessoa: chama alguém pelo nome ou apelido (\"amor\", \"Paulo\") ou pergunta algo que só uma pessoa responde."
+       }
+      }
+     },
+     "esperado": {
+      "dispositivo": "luz_sala",
+      "acao": "ligar",
+      "falando_com_a_casa": true
+     }
+    },
+    {
+     "request": {
+      "state": {
+       "contexto": {
+        "casa": "apartamento da família Rocha: sala, quarto, cozinha e entrada com portão da garagem",
+        "hora": "terça-feira, 21h40",
+        "quem_esta_em_casa": "Marina, no sofá da sala, lendo um livro; Paulo, na cozinha lavando a louça. O microfone da sala ouve a Marina.",
+        "aparelhos": {
+         "ar_sala": "desligado · 29 °C na sala",
+         "luz_sala": "apagada (só o abajur)",
+         "tv": "ligada · filme pausado",
+         "cortina": "aberta",
+         "som": "desligado",
+         "luz_quarto": "apagada",
+         "cafeteira": "desligada · pronta para amanhã",
+         "portao": "fechado"
+        },
+        "rotinas": "Quando alguém diz que vai dormir: desligar a TV. Visita no portão: abrir o portão."
+       },
+       "texto": "vou deitar"
+      },
+      "questions": {
+       "dispositivo": {
+        "type": "choice",
+        "instructions": "A frase que a casa ouviu pede, direta ou indiretamente, para mexer em qual aparelho? Pense no que a pessoa quer resolver, onde ela está, no estado atual dos aparelhos e nas rotinas da casa. Se a frase é conversa com outra pessoa ou não pede nada à casa, escolha nenhum.",
+        "criteria": {
+         "ar_sala": "ar-condicionado da sala: calor, frio, abafado",
+         "luz_sala": "luz principal da sala: claridade para ler, escuro, luz forte",
+         "luz_quarto": "luz do quarto",
+         "cortina": "cortina da sala: sol, privacidade, vizinho olhando",
+         "tv": "televisão da sala: filme, novela, volume da TV",
+         "cafeteira": "cafeteira da cozinha: café, sono",
+         "portao": "portão da garagem: visita, entrega, carro chegando",
+         "som": "caixa de som: música",
+         "nenhum": "conversa com outra pessoa ou frase que não pede nada à casa"
+        }
+       },
+       "acao": {
+        "type": "choice",
+        "instructions": "Que ação no aparelho resolve o que a pessoa quer, considerando o estado atual dele? Se a frase não pede nada à casa, escolha nenhuma.",
+        "criteria": {
+         "ligar": "ligar ou acender algo que está desligado ou apagado",
+         "desligar": "desligar ou apagar algo que está ligado",
+         "aumentar": "aumentar volume, brilho ou temperatura de algo que já está ligado",
+         "diminuir": "diminuir volume, brilho ou temperatura de algo que já está ligado",
+         "abrir": "abrir o portão ou a cortina",
+         "fechar": "fechar o portão ou a cortina",
+         "nenhuma": "não fazer nada"
+        }
+       },
+       "falando_com_a_casa": {
+        "type": "noul",
+        "instructions": "A frase é para a casa? Comentário solto sobre o ambiente ou a rotina (\"tá um forno aqui\", \"tá escuro\", \"vou dormir\", \"chegou visita\") conta como pedido indireto para a casa. Só não é para a casa quando a frase fala com outra pessoa: chama alguém pelo nome ou apelido (\"amor\", \"Paulo\") ou pergunta algo que só uma pessoa responde."
+       }
+      }
+     },
+     "esperado": {
+      "dispositivo": "tv",
+      "acao": "desligar",
+      "falando_com_a_casa": true
+     }
+    },
+    {
+     "request": {
+      "state": {
+       "contexto": {
+        "casa": "apartamento da família Rocha: sala, quarto, cozinha e entrada com portão da garagem",
+        "hora": "terça-feira, 21h40",
+        "quem_esta_em_casa": "Marina, no sofá da sala, lendo um livro; Paulo, na cozinha lavando a louça. O microfone da sala ouve a Marina.",
+        "aparelhos": {
+         "ar_sala": "desligado · 29 °C na sala",
+         "luz_sala": "apagada (só o abajur)",
+         "tv": "ligada · filme pausado",
+         "cortina": "aberta",
+         "som": "desligado",
+         "luz_quarto": "apagada",
+         "cafeteira": "desligada · pronta para amanhã",
+         "portao": "fechado"
+        },
+        "rotinas": "Quando alguém diz que vai dormir: desligar a TV. Visita no portão: abrir o portão."
+       },
+       "texto": "tem alguém tocando a campainha"
+      },
+      "questions": {
+       "dispositivo": {
+        "type": "choice",
+        "instructions": "A frase que a casa ouviu pede, direta ou indiretamente, para mexer em qual aparelho? Pense no que a pessoa quer resolver, onde ela está, no estado atual dos aparelhos e nas rotinas da casa. Se a frase é conversa com outra pessoa ou não pede nada à casa, escolha nenhum.",
+        "criteria": {
+         "ar_sala": "ar-condicionado da sala: calor, frio, abafado",
+         "luz_sala": "luz principal da sala: claridade para ler, escuro, luz forte",
+         "luz_quarto": "luz do quarto",
+         "cortina": "cortina da sala: sol, privacidade, vizinho olhando",
+         "tv": "televisão da sala: filme, novela, volume da TV",
+         "cafeteira": "cafeteira da cozinha: café, sono",
+         "portao": "portão da garagem: visita, entrega, carro chegando",
+         "som": "caixa de som: música",
+         "nenhum": "conversa com outra pessoa ou frase que não pede nada à casa"
+        }
+       },
+       "acao": {
+        "type": "choice",
+        "instructions": "Que ação no aparelho resolve o que a pessoa quer, considerando o estado atual dele? Se a frase não pede nada à casa, escolha nenhuma.",
+        "criteria": {
+         "ligar": "ligar ou acender algo que está desligado ou apagado",
+         "desligar": "desligar ou apagar algo que está ligado",
+         "aumentar": "aumentar volume, brilho ou temperatura de algo que já está ligado",
+         "diminuir": "diminuir volume, brilho ou temperatura de algo que já está ligado",
+         "abrir": "abrir o portão ou a cortina",
+         "fechar": "fechar o portão ou a cortina",
+         "nenhuma": "não fazer nada"
+        }
+       },
+       "falando_com_a_casa": {
+        "type": "noul",
+        "instructions": "A frase é para a casa? Comentário solto sobre o ambiente ou a rotina (\"tá um forno aqui\", \"tá escuro\", \"vou dormir\", \"chegou visita\") conta como pedido indireto para a casa. Só não é para a casa quando a frase fala com outra pessoa: chama alguém pelo nome ou apelido (\"amor\", \"Paulo\") ou pergunta algo que só uma pessoa responde."
+       }
+      }
+     },
+     "esperado": {
+      "dispositivo": "portao",
+      "acao": "abrir",
+      "falando_com_a_casa": true
+     }
+    },
+    {
+     "request": {
+      "state": {
+       "contexto": {
+        "casa": "apartamento da família Rocha: sala, quarto, cozinha e entrada com portão da garagem",
+        "hora": "terça-feira, 21h40",
+        "quem_esta_em_casa": "Marina, no sofá da sala, lendo um livro; Paulo, na cozinha lavando a louça. O microfone da sala ouve a Marina.",
+        "aparelhos": {
+         "ar_sala": "desligado · 29 °C na sala",
+         "luz_sala": "apagada (só o abajur)",
+         "tv": "ligada · filme pausado",
+         "cortina": "aberta",
+         "som": "desligado",
+         "luz_quarto": "apagada",
+         "cafeteira": "desligada · pronta para amanhã",
+         "portao": "fechado"
+        },
+        "rotinas": "Quando alguém diz que vai dormir: desligar a TV. Visita no portão: abrir o portão."
+       },
+       "texto": "Paulo, você pode fechar a janela?"
+      },
+      "questions": {
+       "dispositivo": {
+        "type": "choice",
+        "instructions": "A frase que a casa ouviu pede, direta ou indiretamente, para mexer em qual aparelho? Pense no que a pessoa quer resolver, onde ela está, no estado atual dos aparelhos e nas rotinas da casa. Se a frase é conversa com outra pessoa ou não pede nada à casa, escolha nenhum.",
+        "criteria": {
+         "ar_sala": "ar-condicionado da sala: calor, frio, abafado",
+         "luz_sala": "luz principal da sala: claridade para ler, escuro, luz forte",
+         "luz_quarto": "luz do quarto",
+         "cortina": "cortina da sala: sol, privacidade, vizinho olhando",
+         "tv": "televisão da sala: filme, novela, volume da TV",
+         "cafeteira": "cafeteira da cozinha: café, sono",
+         "portao": "portão da garagem: visita, entrega, carro chegando",
+         "som": "caixa de som: música",
+         "nenhum": "conversa com outra pessoa ou frase que não pede nada à casa"
+        }
+       },
+       "acao": {
+        "type": "choice",
+        "instructions": "Que ação no aparelho resolve o que a pessoa quer, considerando o estado atual dele? Se a frase não pede nada à casa, escolha nenhuma.",
+        "criteria": {
+         "ligar": "ligar ou acender algo que está desligado ou apagado",
+         "desligar": "desligar ou apagar algo que está ligado",
+         "aumentar": "aumentar volume, brilho ou temperatura de algo que já está ligado",
+         "diminuir": "diminuir volume, brilho ou temperatura de algo que já está ligado",
+         "abrir": "abrir o portão ou a cortina",
+         "fechar": "fechar o portão ou a cortina",
+         "nenhuma": "não fazer nada"
+        }
+       },
+       "falando_com_a_casa": {
+        "type": "noul",
+        "instructions": "A frase é para a casa? Comentário solto sobre o ambiente ou a rotina (\"tá um forno aqui\", \"tá escuro\", \"vou dormir\", \"chegou visita\") conta como pedido indireto para a casa. Só não é para a casa quando a frase fala com outra pessoa: chama alguém pelo nome ou apelido (\"amor\", \"Paulo\") ou pergunta algo que só uma pessoa responde."
+       }
+      }
+     },
+     "esperado": {
+      "dispositivo": "nenhum",
+      "acao": "nenhuma",
+      "falando_com_a_casa": false
+     }
+    },
+    {
+     "request": {
+      "state": {
+       "contexto": {
+        "casa": "apartamento da família Rocha: sala, quarto, cozinha e entrada com portão da garagem",
+        "hora": "terça-feira, 21h40",
+        "quem_esta_em_casa": "Marina, no sofá da sala, lendo um livro; Paulo, na cozinha lavando a louça. O microfone da sala ouve a Marina.",
+        "aparelhos": {
+         "ar_sala": "desligado · 29 °C na sala",
+         "luz_sala": "apagada (só o abajur)",
+         "tv": "ligada · filme pausado",
+         "cortina": "aberta",
+         "som": "desligado",
+         "luz_quarto": "apagada",
+         "cafeteira": "desligada · pronta para amanhã",
+         "portao": "fechado"
+        },
+        "rotinas": "Quando alguém diz que vai dormir: desligar a TV. Visita no portão: abrir o portão."
+       },
+       "texto": "o vizinho tá olhando pra cá"
+      },
+      "questions": {
+       "dispositivo": {
+        "type": "choice",
+        "instructions": "A frase que a casa ouviu pede, direta ou indiretamente, para mexer em qual aparelho? Pense no que a pessoa quer resolver, onde ela está, no estado atual dos aparelhos e nas rotinas da casa. Se a frase é conversa com outra pessoa ou não pede nada à casa, escolha nenhum.",
+        "criteria": {
+         "ar_sala": "ar-condicionado da sala: calor, frio, abafado",
+         "luz_sala": "luz principal da sala: claridade para ler, escuro, luz forte",
+         "luz_quarto": "luz do quarto",
+         "cortina": "cortina da sala: sol, privacidade, vizinho olhando",
+         "tv": "televisão da sala: filme, novela, volume da TV",
+         "cafeteira": "cafeteira da cozinha: café, sono",
+         "portao": "portão da garagem: visita, entrega, carro chegando",
+         "som": "caixa de som: música",
+         "nenhum": "conversa com outra pessoa ou frase que não pede nada à casa"
+        }
+       },
+       "acao": {
+        "type": "choice",
+        "instructions": "Que ação no aparelho resolve o que a pessoa quer, considerando o estado atual dele? Se a frase não pede nada à casa, escolha nenhuma.",
+        "criteria": {
+         "ligar": "ligar ou acender algo que está desligado ou apagado",
+         "desligar": "desligar ou apagar algo que está ligado",
+         "aumentar": "aumentar volume, brilho ou temperatura de algo que já está ligado",
+         "diminuir": "diminuir volume, brilho ou temperatura de algo que já está ligado",
+         "abrir": "abrir o portão ou a cortina",
+         "fechar": "fechar o portão ou a cortina",
+         "nenhuma": "não fazer nada"
+        }
+       },
+       "falando_com_a_casa": {
+        "type": "noul",
+        "instructions": "A frase é para a casa? Comentário solto sobre o ambiente ou a rotina (\"tá um forno aqui\", \"tá escuro\", \"vou dormir\", \"chegou visita\") conta como pedido indireto para a casa. Só não é para a casa quando a frase fala com outra pessoa: chama alguém pelo nome ou apelido (\"amor\", \"Paulo\") ou pergunta algo que só uma pessoa responde."
+       }
+      }
+     },
+     "esperado": {
+      "dispositivo": "cortina",
+      "acao": "fechar",
+      "falando_com_a_casa": true
+     }
+    },
+    {
+     "request": {
+      "state": {
+       "contexto": {
+        "casa": "apartamento da família Rocha: sala, quarto, cozinha e entrada com portão da garagem",
+        "hora": "terça-feira, 21h40",
+        "quem_esta_em_casa": "Marina, no sofá da sala, lendo um livro; Paulo, na cozinha lavando a louça. O microfone da sala ouve a Marina.",
+        "aparelhos": {
+         "ar_sala": "desligado · 29 °C na sala",
+         "luz_sala": "apagada (só o abajur)",
+         "tv": "ligada · filme pausado",
+         "cortina": "aberta",
+         "som": "desligado",
+         "luz_quarto": "apagada",
+         "cafeteira": "desligada · pronta para amanhã",
+         "portao": "fechado"
+        },
+        "rotinas": "Quando alguém diz que vai dormir: desligar a TV. Visita no portão: abrir o portão."
+       },
+       "texto": "amor, você viu o controle?"
+      },
+      "questions": {
+       "dispositivo": {
+        "type": "choice",
+        "instructions": "A frase que a casa ouviu pede, direta ou indiretamente, para mexer em qual aparelho? Pense no que a pessoa quer resolver, onde ela está, no estado atual dos aparelhos e nas rotinas da casa. Se a frase é conversa com outra pessoa ou não pede nada à casa, escolha nenhum.",
+        "criteria": {
+         "ar_sala": "ar-condicionado da sala: calor, frio, abafado",
+         "luz_sala": "luz principal da sala: claridade para ler, escuro, luz forte",
+         "luz_quarto": "luz do quarto",
+         "cortina": "cortina da sala: sol, privacidade, vizinho olhando",
+         "tv": "televisão da sala: filme, novela, volume da TV",
+         "cafeteira": "cafeteira da cozinha: café, sono",
+         "portao": "portão da garagem: visita, entrega, carro chegando",
+         "som": "caixa de som: música",
+         "nenhum": "conversa com outra pessoa ou frase que não pede nada à casa"
+        }
+       },
+       "acao": {
+        "type": "choice",
+        "instructions": "Que ação no aparelho resolve o que a pessoa quer, considerando o estado atual dele? Se a frase não pede nada à casa, escolha nenhuma.",
+        "criteria": {
+         "ligar": "ligar ou acender algo que está desligado ou apagado",
+         "desligar": "desligar ou apagar algo que está ligado",
+         "aumentar": "aumentar volume, brilho ou temperatura de algo que já está ligado",
+         "diminuir": "diminuir volume, brilho ou temperatura de algo que já está ligado",
+         "abrir": "abrir o portão ou a cortina",
+         "fechar": "fechar o portão ou a cortina",
+         "nenhuma": "não fazer nada"
+        }
+       },
+       "falando_com_a_casa": {
+        "type": "noul",
+        "instructions": "A frase é para a casa? Comentário solto sobre o ambiente ou a rotina (\"tá um forno aqui\", \"tá escuro\", \"vou dormir\", \"chegou visita\") conta como pedido indireto para a casa. Só não é para a casa quando a frase fala com outra pessoa: chama alguém pelo nome ou apelido (\"amor\", \"Paulo\") ou pergunta algo que só uma pessoa responde."
+       }
+      }
+     },
+     "esperado": {
+      "dispositivo": "nenhum",
+      "acao": "nenhuma",
+      "falando_com_a_casa": false
+     }
+    }
+   ],
+   "smoke": {
+    "state": {
+     "contexto": {
+      "casa": "apartamento da família Rocha: sala, quarto, cozinha e entrada com portão da garagem",
+      "hora": "terça-feira, 21h40",
+      "quem_esta_em_casa": "Marina, no sofá da sala, lendo um livro; Paulo, na cozinha lavando a louça. O microfone da sala ouve a Marina.",
+      "aparelhos": {
+       "ar_sala": "desligado · 29 °C na sala",
+       "luz_sala": "apagada (só o abajur)",
+       "tv": "ligada · filme pausado",
+       "cortina": "aberta",
+       "som": "desligado",
+       "luz_quarto": "apagada",
+       "cafeteira": "desligada · pronta para amanhã",
+       "portao": "fechado"
+      },
+      "rotinas": "Quando alguém diz que vai dormir: desligar a TV. Visita no portão: abrir o portão."
+     },
+     "tarefa": "“Tá um forno aqui” liga o ar da sala; “amor, viu meu celular?” não liga nada. A casa entende a indireta e sabe quando não é com ela.",
+     "observacao": "validação de schema do modelo no ALR"
+    },
+    "questions": {
+     "dispositivo": {
+      "type": "choice",
+      "instructions": "A frase que a casa ouviu pede, direta ou indiretamente, para mexer em qual aparelho? Pense no que a pessoa quer resolver, onde ela está, no estado atual dos aparelhos e nas rotinas da casa. Se a frase é conversa com outra pessoa ou não pede nada à casa, escolha nenhum.",
+      "criteria": {
+       "ar_sala": "ar-condicionado da sala: calor, frio, abafado",
+       "luz_sala": "luz principal da sala: claridade para ler, escuro, luz forte",
+       "luz_quarto": "luz do quarto",
+       "cortina": "cortina da sala: sol, privacidade, vizinho olhando",
+       "tv": "televisão da sala: filme, novela, volume da TV",
+       "cafeteira": "cafeteira da cozinha: café, sono",
+       "portao": "portão da garagem: visita, entrega, carro chegando",
+       "som": "caixa de som: música",
+       "nenhum": "conversa com outra pessoa ou frase que não pede nada à casa"
+      }
+     },
+     "acao": {
+      "type": "choice",
+      "instructions": "Que ação no aparelho resolve o que a pessoa quer, considerando o estado atual dele? Se a frase não pede nada à casa, escolha nenhuma.",
+      "criteria": {
+       "ligar": "ligar ou acender algo que está desligado ou apagado",
+       "desligar": "desligar ou apagar algo que está ligado",
+       "aumentar": "aumentar volume, brilho ou temperatura de algo que já está ligado",
+       "diminuir": "diminuir volume, brilho ou temperatura de algo que já está ligado",
+       "abrir": "abrir o portão ou a cortina",
+       "fechar": "fechar o portão ou a cortina",
+       "nenhuma": "não fazer nada"
+      }
+     },
+     "falando_com_a_casa": {
+      "type": "noul",
+      "instructions": "A frase é para a casa? Comentário solto sobre o ambiente ou a rotina (\"tá um forno aqui\", \"tá escuro\", \"vou dormir\", \"chegou visita\") conta como pedido indireto para a casa. Só não é para a casa quando a frase fala com outra pessoa: chama alguém pelo nome ou apelido (\"amor\", \"Paulo\") ou pergunta algo que só uma pessoa responde."
+     }
+    }
+   },
+   "erro": null
+  },
+  {
+   "n": 89,
+   "id": "tutor-blind8",
+   "tipo": "modelo",
+   "titulo": "Misconception Tutor (blind 8)",
+   "emoji": "🌍",
+   "categoria": "educacao",
+   "resumo": "The teacher pastes the class answers and each one lands in the lane of the misconception that explains it, with the right next exercise for that student.",
+   "modelo": true,
+   "motor": "fluxo",
+   "decisoes": 2,
+   "origem": "exemplos",
+   "com_gabarito": true,
+   "casos": [
+    {
+     "request": {
+      "state": {
+       "contexto": {
+        "turma": "7º ano B — Ciências, Escola Estadual Monte Azul (fictícia)",
+        "pergunta": "Por que é verão no Brasil quando é inverno na Europa?",
+        "resposta_certa": "O eixo da Terra é inclinado (cerca de 23,5°). Em dezembro o Hemisfério Sul recebe a luz do Sol mais de frente e por mais horas no dia; o Hemisfério Norte recebe de lado. Em junho é o contrário. A distância até o Sol quase não muda e não explica as estações."
+       },
+       "tarefa": "O professor cola as respostas da turma e cada uma cai na raia do equívoco que a explica, com o próximo exercício certo para aquele aluno."
+      },
+      "questions": {
+       "i0_0": {
+        "type": "choice",
+        "instructions": "Qual ideia o aluno usa para explicar por que é verão no Brasil quando é inverno na Europa? Regra: se a resposta cita a inclinação do eixo da Terra (ou que cada hemisfério recebe a luz do Sol mais de frente numa época do ano), escolha a inclinação, mesmo que venha junto com outra ideia.\n\nResposta do aluno: «Porque a Terra gira em volta do Sol e no verão ela fica mais perto.»",
+        "criteria": {
+         "distancia_do_sol": "a Terra, o Brasil ou a Europa fica mais perto ou mais longe do Sol (órbita oval, \"afastada do Sol\")",
+         "sol_mais_forte": "o próprio Sol muda: \"esquenta mais\", \"brilha mais forte\", \"solta mais calor\" numa época do ano ou num lugar",
+         "clima_nuvens": "explica pelo tempo ou pela geografia: nuvens, chuva, neve, vento, mar, florestas, polo gelado, \"o Brasil é tropical\"",
+         "inclinacao_eixo": "resposta certa: o eixo da Terra é inclinado, então cada hemisfério recebe a luz do Sol mais de frente (ou por mais horas) numa época do ano",
+         "outro": "confunde com dia e noite (rotação), diz que o Sol gira em volta da Terra, chuta, \"não sei\" ou não explica a causa"
+        }
+       },
+       "i0_1": {
+        "type": "noul",
+        "instructions": "A resposta cita a inclinação do eixo da Terra E TAMBÉM uma ideia errada (distância do Sol, Sol mais forte ou clima)? Se não cita a inclinação, responda não.\n\nResposta do aluno: «Porque a Terra gira em volta do Sol e no verão ela fica mais perto.»"
+       },
+       "i1_0": {
+        "type": "choice",
+        "instructions": "Qual ideia o aluno usa para explicar por que é verão no Brasil quando é inverno na Europa? Regra: se a resposta cita a inclinação do eixo da Terra (ou que cada hemisfério recebe a luz do Sol mais de frente numa época do ano), escolha a inclinação, mesmo que venha junto com outra ideia.\n\nResposta do aluno: «O eixo da Terra é inclinado, por isso o hemisfério sul pega mais sol em dezembro.»",
+        "criteria": {
+         "distancia_do_sol": "a Terra, o Brasil ou a Europa fica mais perto ou mais longe do Sol (órbita oval, \"afastada do Sol\")",
+         "sol_mais_forte": "o próprio Sol muda: \"esquenta mais\", \"brilha mais forte\", \"solta mais calor\" numa época do ano ou num lugar",
+         "clima_nuvens": "explica pelo tempo ou pela geografia: nuvens, chuva, neve, vento, mar, florestas, polo gelado, \"o Brasil é tropical\"",
+         "inclinacao_eixo": "resposta certa: o eixo da Terra é inclinado, então cada hemisfério recebe a luz do Sol mais de frente (ou por mais horas) numa época do ano",
+         "outro": "confunde com dia e noite (rotação), diz que o Sol gira em volta da Terra, chuta, \"não sei\" ou não explica a causa"
+        }
+       },
+       "i1_1": {
+        "type": "noul",
+        "instructions": "A resposta cita a inclinação do eixo da Terra E TAMBÉM uma ideia errada (distância do Sol, Sol mais forte ou clima)? Se não cita a inclinação, responda não.\n\nResposta do aluno: «O eixo da Terra é inclinado, por isso o hemisfério sul pega mais sol em dezembro.»"
+       },
+       "i2_0": {
+        "type": "choice",
+        "instructions": "Qual ideia o aluno usa para explicar por que é verão no Brasil quando é inverno na Europa? Regra: se a resposta cita a inclinação do eixo da Terra (ou que cada hemisfério recebe a luz do Sol mais de frente numa época do ano), escolha a inclinação, mesmo que venha junto com outra ideia.\n\nResposta do aluno: «O Sol fica mais quente no verão.»",
+        "criteria": {
+         "distancia_do_sol": "a Terra, o Brasil ou a Europa fica mais perto ou mais longe do Sol (órbita oval, \"afastada do Sol\")",
+         "sol_mais_forte": "o próprio Sol muda: \"esquenta mais\", \"brilha mais forte\", \"solta mais calor\" numa época do ano ou num lugar",
+         "clima_nuvens": "explica pelo tempo ou pela geografia: nuvens, chuva, neve, vento, mar, florestas, polo gelado, \"o Brasil é tropical\"",
+         "inclinacao_eixo": "resposta certa: o eixo da Terra é inclinado, então cada hemisfério recebe a luz do Sol mais de frente (ou por mais horas) numa época do ano",
+         "outro": "confunde com dia e noite (rotação), diz que o Sol gira em volta da Terra, chuta, \"não sei\" ou não explica a causa"
+        }
+       },
+       "i2_1": {
+        "type": "noul",
+        "instructions": "A resposta cita a inclinação do eixo da Terra E TAMBÉM uma ideia errada (distância do Sol, Sol mais forte ou clima)? Se não cita a inclinação, responda não.\n\nResposta do aluno: «O Sol fica mais quente no verão.»"
+       },
+       "i3_0": {
+        "type": "choice",
+        "instructions": "Qual ideia o aluno usa para explicar por que é verão no Brasil quando é inverno na Europa? Regra: se a resposta cita a inclinação do eixo da Terra (ou que cada hemisfério recebe a luz do Sol mais de frente numa época do ano), escolha a inclinação, mesmo que venha junto com outra ideia.\n\nResposta do aluno: «Na Europa neva muito e o Brasil é tropical.»",
+        "criteria": {
+         "distancia_do_sol": "a Terra, o Brasil ou a Europa fica mais perto ou mais longe do Sol (órbita oval, \"afastada do Sol\")",
+         "sol_mais_forte": "o próprio Sol muda: \"esquenta mais\", \"brilha mais forte\", \"solta mais calor\" numa época do ano ou num lugar",
+         "clima_nuvens": "explica pelo tempo ou pela geografia: nuvens, chuva, neve, vento, mar, florestas, polo gelado, \"o Brasil é tropical\"",
+         "inclinacao_eixo": "resposta certa: o eixo da Terra é inclinado, então cada hemisfério recebe a luz do Sol mais de frente (ou por mais horas) numa época do ano",
+         "outro": "confunde com dia e noite (rotação), diz que o Sol gira em volta da Terra, chuta, \"não sei\" ou não explica a causa"
+        }
+       },
+       "i3_1": {
+        "type": "noul",
+        "instructions": "A resposta cita a inclinação do eixo da Terra E TAMBÉM uma ideia errada (distância do Sol, Sol mais forte ou clima)? Se não cita a inclinação, responda não.\n\nResposta do aluno: «Na Europa neva muito e o Brasil é tropical.»"
+       },
+       "i4_0": {
+        "type": "choice",
+        "instructions": "Qual ideia o aluno usa para explicar por que é verão no Brasil quando é inverno na Europa? Regra: se a resposta cita a inclinação do eixo da Terra (ou que cada hemisfério recebe a luz do Sol mais de frente numa época do ano), escolha a inclinação, mesmo que venha junto com outra ideia.\n\nResposta do aluno: «A Terra é inclinada, mas também fica mais perto do Sol em dezembro.»",
+        "criteria": {
+         "distancia_do_sol": "a Terra, o Brasil ou a Europa fica mais perto ou mais longe do Sol (órbita oval, \"afastada do Sol\")",
+         "sol_mais_forte": "o próprio Sol muda: \"esquenta mais\", \"brilha mais forte\", \"solta mais calor\" numa época do ano ou num lugar",
+         "clima_nuvens": "explica pelo tempo ou pela geografia: nuvens, chuva, neve, vento, mar, florestas, polo gelado, \"o Brasil é tropical\"",
+         "inclinacao_eixo": "resposta certa: o eixo da Terra é inclinado, então cada hemisfério recebe a luz do Sol mais de frente (ou por mais horas) numa época do ano",
+         "outro": "confunde com dia e noite (rotação), diz que o Sol gira em volta da Terra, chuta, \"não sei\" ou não explica a causa"
+        }
+       },
+       "i4_1": {
+        "type": "noul",
+        "instructions": "A resposta cita a inclinação do eixo da Terra E TAMBÉM uma ideia errada (distância do Sol, Sol mais forte ou clima)? Se não cita a inclinação, responda não.\n\nResposta do aluno: «A Terra é inclinada, mas também fica mais perto do Sol em dezembro.»"
+       },
+       "i5_0": {
+        "type": "choice",
+        "instructions": "Qual ideia o aluno usa para explicar por que é verão no Brasil quando é inverno na Europa? Regra: se a resposta cita a inclinação do eixo da Terra (ou que cada hemisfério recebe a luz do Sol mais de frente numa época do ano), escolha a inclinação, mesmo que venha junto com outra ideia.\n\nResposta do aluno: «Não sei, professor.»",
+        "criteria": {
+         "distancia_do_sol": "a Terra, o Brasil ou a Europa fica mais perto ou mais longe do Sol (órbita oval, \"afastada do Sol\")",
+         "sol_mais_forte": "o próprio Sol muda: \"esquenta mais\", \"brilha mais forte\", \"solta mais calor\" numa época do ano ou num lugar",
+         "clima_nuvens": "explica pelo tempo ou pela geografia: nuvens, chuva, neve, vento, mar, florestas, polo gelado, \"o Brasil é tropical\"",
+         "inclinacao_eixo": "resposta certa: o eixo da Terra é inclinado, então cada hemisfério recebe a luz do Sol mais de frente (ou por mais horas) numa época do ano",
+         "outro": "confunde com dia e noite (rotação), diz que o Sol gira em volta da Terra, chuta, \"não sei\" ou não explica a causa"
+        }
+       },
+       "i5_1": {
+        "type": "noul",
+        "instructions": "A resposta cita a inclinação do eixo da Terra E TAMBÉM uma ideia errada (distância do Sol, Sol mais forte ou clima)? Se não cita a inclinação, responda não.\n\nResposta do aluno: «Não sei, professor.»"
+       }
+      }
+     },
+     "esperado": {
+      "i0_0": "distancia_do_sol",
+      "i0_1": false,
+      "i1_0": "inclinacao_eixo",
+      "i1_1": false,
+      "i2_0": "sol_mais_forte",
+      "i2_1": false,
+      "i3_0": "clima_nuvens",
+      "i3_1": false,
+      "i4_0": "inclinacao_eixo",
+      "i4_1": true,
+      "i5_0": "outro",
+      "i5_1": false
+     }
+    }
+   ],
+   "smoke": {
+    "state": {
+     "contexto": {
+      "turma": "7º ano B — Ciências, Escola Estadual Monte Azul (fictícia)",
+      "pergunta": "Por que é verão no Brasil quando é inverno na Europa?",
+      "resposta_certa": "O eixo da Terra é inclinado (cerca de 23,5°). Em dezembro o Hemisfério Sul recebe a luz do Sol mais de frente e por mais horas no dia; o Hemisfério Norte recebe de lado. Em junho é o contrário. A distância até o Sol quase não muda e não explica as estações."
+     },
+     "tarefa": "O professor cola as respostas da turma e cada uma cai na raia do equívoco que a explica, com o próximo exercício certo para aquele aluno.",
+     "observacao": "validação de schema do modelo no ALR"
+    },
+    "questions": {
+     "equivoco": {
+      "type": "choice",
+      "instructions": "Qual ideia o aluno usa para explicar por que é verão no Brasil quando é inverno na Europa? Regra: se a resposta cita a inclinação do eixo da Terra (ou que cada hemisfério recebe a luz do Sol mais de frente numa época do ano), escolha a inclinação, mesmo que venha junto com outra ideia.",
+      "criteria": {
+       "distancia_do_sol": "a Terra, o Brasil ou a Europa fica mais perto ou mais longe do Sol (órbita oval, \"afastada do Sol\")",
+       "sol_mais_forte": "o próprio Sol muda: \"esquenta mais\", \"brilha mais forte\", \"solta mais calor\" numa época do ano ou num lugar",
+       "clima_nuvens": "explica pelo tempo ou pela geografia: nuvens, chuva, neve, vento, mar, florestas, polo gelado, \"o Brasil é tropical\"",
+       "inclinacao_eixo": "resposta certa: o eixo da Terra é inclinado, então cada hemisfério recebe a luz do Sol mais de frente (ou por mais horas) numa época do ano",
+       "outro": "confunde com dia e noite (rotação), diz que o Sol gira em volta da Terra, chuta, \"não sei\" ou não explica a causa"
+      }
+     },
+     "mistura": {
+      "type": "noul",
+      "instructions": "A resposta cita a inclinação do eixo da Terra E TAMBÉM uma ideia errada (distância do Sol, Sol mais forte ou clima)? Se não cita a inclinação, responda não."
+     }
+    }
+   },
+   "erro": null
+  }
+ ]
+}

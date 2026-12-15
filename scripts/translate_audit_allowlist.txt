@@ -14,3 +14,5 @@ static/alr-i18n-en.json
 static/alr-i18n.js
 examples/kit-jev/catalogo/catalogo.json
 package-lock.json
+# Captured conversation logs are retained as pt-BR test fixtures, not project prose.
+.alr-round59/**

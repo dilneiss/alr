@@ -12,7 +12,7 @@ const path = require('path');
         : `file://${path.resolve(__dirname, 'dino_game.html').replace(/\\/g, '/')}`;
 
     console.log(`[ALR] Modo: ${isOnline ? 'Online (chromedino.com)' : 'Offline Local (scripts/dino_game.html)'}`);
-    console.log(`[ALR] Iniciando Google Chrome em modo visível...`);
+    console.log(`[ALR] Starting Google Chrome in visible mode...`);
 
     const browser = await puppeteer.launch({
         headless: false,
@@ -26,7 +26,7 @@ const path = require('path');
     });
 
     const page = await browser.newPage();
-    console.log(`[ALR] Navegando para: ${targetUrl}...`);
+    console.log(`[ALR] Navigating to: ${targetUrl}...`);
     await page.goto(targetUrl, { waitUntil: 'load' });
 
     console.log("[ALR] Aguardando carregamento do canvas...");
@@ -37,7 +37,7 @@ const path = require('path');
     await new Promise(r => setTimeout(r, 600));
 
     // Initial jump to start the game
-    console.log("[ALR] Injetando comando inicial de salto (Space) para iniciar a corrida...");
+    console.log("[ALR] Injecting the initial jump command (Space) to start the run...");
     await page.keyboard.press('Space');
 
     let tick = 0;
@@ -46,7 +46,7 @@ const path = require('path');
     let lastAction = "RUN";
     let consecutiveCollisions = 0;
 
-    console.log("[ALR] Loop de Percepção Visual e Decisão Tipada ATIVO (~30 Hz).\n");
+    console.log("[ALR] Visual Perception and Typed Decision loop ACTIVE (~30 Hz).\n");
 
     const gameLoop = setInterval(async () => {
         try {
@@ -178,7 +178,7 @@ const path = require('path');
             // 2. Handle Game Over and Auto-Restart
             if (perception.isGameOver) {
                 consecutiveCollisions++;
-                console.log(`[ALR] Colisão detectada! Reiniciando jogo com salto (Score final: ${perception.score})...`);
+console.log(`[ALR] Collision detected! Restarting the game with a jump (final score: ${perception.score})...`);
                 if (isCurrentlyDucking) {
                     await page.keyboard.up('ArrowDown');
                     isCurrentlyDucking = false;
@@ -265,7 +265,7 @@ const path = require('path');
     // Keep running until user terminates process with Ctrl+C
     process.on('SIGINT', async () => {
         clearInterval(gameLoop);
-        console.log("\n[ALR] Encerrando sessão de automação do Dino...");
+console.log("\n[ALR] Ending Dino automation session...");
         await browser.close();
         process.exit(0);
     });

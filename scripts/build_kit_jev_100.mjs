@@ -1,13 +1,13 @@
 #!/usr/bin/env node
 /**
- * Gera o catálogo executável dos 100 apps do Kit JEV para o Playground do ALR.
+ * Generates the executable catalog of the 100 Kit JEV apps for the ALR Playground.
  *
- * - Lê `examples/kit-jev/catalogo/catalogo.json` (os 100 apps).
- * - Para cada um dos 83 modelos, monta com o próprio `lib/decidir.mjs` do kit:
- *     * casos com exemplos reais (dados, paresDemo, exemplos, provas, presets);
- *     * a resposta esperada (gabarito) quando o modelo a declara;
- *     * um request de smoke a partir das decisões quando não há exemplo fixo.
- * - Grava `data/kit_jev_100.json`, consumido pelo Playground (/kit).
+ * - Reads `examples/kit-jev/catalogo/catalogo.json` (the 100 apps).
+ * - For each of the 83 models, builds with the kit's own `lib/decidir.mjs` do kit:
+ *     * cases with real examples (data, demoPairs, examples, tests, presets);
+ *     * the expected answer when the model provides one;
+ *     * a smoke request from the decisions when no fixed example exists.
+ * - Writes `data/kit_jev_100.json`, consumed by the Playground (/kit).
  *
  * Uso: node scripts/build_kit_jev_100.mjs
  */
@@ -27,7 +27,7 @@ const { montar } = await import(pathToFileURL(join(MODELOS, "lib/decidir.mjs")).
 
 const catalogo = JSON.parse(readFileSync(CATALOGO, "utf8"));
 const decisoesVisiveis = (spec) =>
-  (spec.decisoes || []).filter((d) => d.papel !== "so-tela");
+(spec.decisoes || []).filter((d) => d.papel !== "so-tela"); // i18n-exempt: serialized schema field and enum value
 
 function opcoesDe(dec, ctx, entrada) {
   let op = typeof dec.opcoes === "function" ? dec.opcoes(ctx, entrada) : dec.opcoes;
@@ -55,22 +55,22 @@ function requestDoSchema(spec) {
   for (const dec of decisoesVisiveis(spec)) {
     if (dec.tipo === "choice") {
       const criteria = opcoesDe(dec, ctx, {});
-      if (!criteria) throw new Error(`decisão "${dec.id}" sem opções`);
+      if (!criteria) throw new Error(`decision "${dec.id}" without options`);
       questions[dec.id] = { type: "choice", instructions: dec.pergunta, criteria };
     } else if (dec.tipo === "score") {
       const criteria = niveisDe(dec);
-      if (criteria.length < 2) throw new Error(`decisão "${dec.id}" sem níveis`);
+      if (criteria.length < 2) throw new Error(`decision "${dec.id}" without levels`);
       questions[dec.id] = { type: "score", instructions: dec.pergunta, criteria };
     } else if (dec.tipo === "noul") {
       const q = { type: "noul", instructions: dec.pergunta };
       if (dec.criterios || dec.criteria) q.criteria = dec.criterios || dec.criteria;
       questions[dec.id] = q;
     } else {
-      throw new Error(`decisão "${dec.id}" com tipo inválido`);
+      throw new Error(`decision "${dec.id}" with an invalid type`);
     }
   }
   return {
-    state: { contexto: ctx, tarefa: spec.resumo, observacao: "validação de schema do modelo no ALR" },
+    state: { contexto: ctx, tarefa: spec.resumo, observacao: "ALR model schema validation" },
     questions,
   };
 }
@@ -172,9 +172,9 @@ function casosLaboratorio(spec) {
 
 function montarCasos(spec) {
   switch (spec.motor) {
-    case "fluxo":
+case "fluxo": // i18n-exempt: serialized schema enum
       return casosFluxo(spec);
-    case "pares":
+case "pares": // i18n-exempt: serialized schema enum
       return casosPares(spec);
     case "aovivo":
       return casosAoVivo(spec);
@@ -188,7 +188,7 @@ function montarCasos(spec) {
 }
 
 // ---------------------------------------------------------------------------
-// Montagem do catálogo
+// Catalog assembly
 // ---------------------------------------------------------------------------
 const idsModelos = new Set(
   readdirSync(PUBLIC).filter((id) => existsSync(join(PUBLIC, id, "app.config.mjs")))
@@ -226,7 +226,7 @@ for (const item of catalogo.apps) {
   try {
     casos = montarCasos(spec);
   } catch (err) {
-    erro = `exemplos: ${err.message}`;
+    erro = `examples: ${err.message}`;
   }
 
   let smoke = null;
@@ -237,7 +237,7 @@ for (const item of catalogo.apps) {
   }
 
   if ((!casos || !casos.length) && !smoke) {
-    apps.push({ ...app, modelo: true, erro: erro || "sem exemplo executável" });
+    apps.push({ ...app, modelo: true, erro: erro || "no executable example" });
     continue;
   }
 
@@ -247,7 +247,7 @@ for (const item of catalogo.apps) {
     modelo: true,
     motor: spec.motor,
     decisoes: decs.length,
-    origem: casos && casos.length ? "exemplos" : "schema",
+origem: casos && casos.length ? "exemplos" : "schema", // i18n-exempt: serialized schema field and fixture marker
     com_gabarito: temGabarito,
     casos: casos || [],
     smoke,
@@ -273,10 +273,10 @@ writeFileSync(SAIDA, JSON.stringify(payload), "utf8");
 const kb = Math.round(Buffer.byteLength(JSON.stringify(payload)) / 1024);
 console.log(
   `Kit JEV: ${payload.total} apps | ${payload.modelos} modelos | ` +
-    `${payload.com_exemplos} com exemplos reais | ${payload.com_gabarito} com gabarito | ${kb} KB`
+    `${payload.com_exemplos} with real examples | ${payload.com_gabarito} with expected answers | ${kb} KB`
 );
 const comErro = modelos.filter((a) => a.erro);
 if (comErro.length) {
-  console.log("Avisos:");
-  for (const a of comErro) console.log(` - ${a.id}: ${a.erro}`);
+  console.log("Warnings:");
+  for (const a of comErro) console.log(` - ${a.id}: ${a.error}`);
 }

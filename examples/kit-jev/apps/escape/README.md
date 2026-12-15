@@ -30,7 +30,7 @@ The whole story (texts, Bip's lines, jokes) was written by hand in the game; the
 | id | type | criteria |
 |---|---|---|
 | `acao` | choice | the valid actions **now** (9 to 15), each with a description of the intent. E.g. at the start: `examinar_mesa`, `abrir_gaveta`, `examinar_caneca`, `ler_quadro`, `examinar_retrato`, `examinar_relogio`, `usar_cofre`, `usar_porta_lab`, `olhar_ao_redor`, `ver_inventario`, `pedir_dica`, `acao_impossivel`. They appear with the state: `pegar_chavinha`, `pegar_cartao`, `ir_laboratorio`, `falar_com_bip`, `pedir_desculpas_bip`, `dar_chip_bip`, `abrir_caixinha`, `pegar_chip`, `usar_terminal`, `ler_terminal`, `ir_saida`, `usar_teclado_saida`, `examinar_item`… |
-| `tom` | choice | `educado`, `neutro`, `rude`, `engracado` |
+| `tom` | choice | `educado`, `neutro`, `rude`, `engracado` <!-- i18n-exempt: public API field and enum values retained for compatibility --> |
 | `absurdo` | choice | `violencia`, `magia`, `comer_beber`, `fora_do_jogo`, `trapaca`, `festa`, `desistir`, `sem_sentido`, `nada_disso` |
 | `objeto` | choice | objects visible in the room + inventory items + `nenhum` |
 
@@ -84,12 +84,12 @@ cd "."
 PORT=4109 node apps/escape/server.mjs          # Jev gateway at http://127.0.0.1:8787
 node apps/escape/test/engine.test.mjs          # engine without Jev (rules, texts, code parsing)
 ```
-Captures: `test/shots/01-inicio.png`, `02-escritorio.png`, `03-duvida.png`, `04-laboratorio.png`, `05-saida.png`,
+Captures: `test/shots/01-inicio.png`, `02-escritorio.png`, `03-duvida.png`, `04-laboratorio.png`, `05-saida.png`, <!-- i18n-exempt: existing screenshot filenames -->
 `06-fuga.png`, `07-final.png`, `mobile.png`.
 
 ## Files
 - `game.mjs` — engine: rooms, items, dynamic action list, texts, hints, Bip's lines per tone, absurd responses.
-- `server.mjs` — routes (`/api/novo`, `/api/estado`, `/api/comando`, `/api/escolher`, `/api/ranking`, `/api/info`), sessions in
+- `server.mjs` — routes (`/api/novo`, `/api/estado`, `/api/comando`, `/api/escolher`, `/api/ranking`, `/api/info`), sessions in <!-- i18n-exempt: existing API route names -->
   memory (TTL 2 h, max 5,000, 1 command at a time per run, max 300 commands), ranking/statistics in `DATA_DIR`.
 - `public/` — `index.html` (the Victorian cabinet: bound diary with the room engraving, "In your pockets", "Map",
   notes "Phrases to try", "Escape diary", typewriter brass bar, the "Jev X-Ray" as a
@@ -110,4 +110,4 @@ Captures: `test/shots/01-inicio.png`, `02-escritorio.png`, `03-duvida.png`, `04-
 - A short adventure (3 rooms, ~15 steps); no saves across servers (process memory).
 - Commands up to 200 characters. Compound sentences ("open the drawer and take the key") execute only the main action.
 - Very vague phrases ("open") may land in "Did you mean…?" or a reasonable choice, depending on context.
-- The ranking is for the day (São Paulo timezone), top 50, and lives on the server disk.
+- The ranking is for the day (São Paulo timezone), top 50, and lives on the server disk. <!-- i18n-exempt: São Paulo is a proper place name -->

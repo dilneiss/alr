@@ -130,7 +130,7 @@ fn test_dino_collision_detection() {
     assert!(survived, "Timing jump over cactus must allow safe passage");
 }
 
-/// 4. TESTE: TREINAMENTO Q-LEARNING DO DINO MELHORA PERFORMANCE
+/// 4. TEST: DINO Q-LEARNING TRAINING IMPROVES PERFORMANCE
 #[test]
 fn test_dino_q_learning_training_improves_score() {
     let mut q_table = QTable::new(0.25, 0.90, 0.15);

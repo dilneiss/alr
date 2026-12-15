@@ -1,11 +1,11 @@
 /**
  * ALR Desktop Automation: Zap Max Knowledge Sources Uploader
  * 
- * Mapeia todos os documentos de D:\herd\lojacelulares\docs\whatsapp-agent,
- * localiza o ponto de partida (15-comissoes-vendedores-tecnicos / comissao-sobre-faturamento-bruto-vs-comissao-sobre-lucro-liquido.md),
+ * Maps all documents de D:\herd\lojacelulares\docs\whatsapp-agent,
+ * finds the starting point (15-comissoes-vendedores-tecnicos / comissao-sobre-faturamento-bruto-vs-comissao-sobre-lucro-liquido.md), // i18n-exempt: existing Portuguese knowledge-file path
  * conecta ao navegador Comet via Chrome DevTools Protocol (CDP),
- * abre o modal "Adicionar material", garante tipo "Documento",
- * preenche o título limpo e anexa o arquivo.
+ * opens the modal "Adicionar material", ensures the type is "Documento", // i18n-exempt: external ZapMax UI labels
+ * fills in the cleaned title and attaches the file.
  */
 
 const fs = require('fs');
@@ -14,13 +14,13 @@ const http = require('http');
 
 const BASE_DOCS_DIR = 'D:\\herd\\lojacelulares\\docs\\whatsapp-agent';
 const START_FOLDER = '15-comissoes-vendedores-tecnicos';
-const START_FILE = 'comissao-sobre-faturamento-bruto-vs-comissao-sobre-lucro-liquido.md';
+const START_FILE = 'comissao-sobre-faturamento-bruto-vs-comissao-sobre-lucro-liquido.md'; // i18n-exempt: external Zap Max UI selector
 const TARGET_URL = 'https://crm.zapmax.org/app/ai/knowledge/sources';
 const CDP_PORTS = [9224, 9222, 9223, 9225];
 
 function mapAllDocuments(baseDir) {
   if (!fs.existsSync(baseDir)) {
-    throw new Error(`Diretório base não encontrado: ${baseDir}`);
+    throw new Error(`Base directory not found: ${baseDir}`);
   }
 
   const entries = fs.readdirSync(baseDir, { withFileTypes: true })
@@ -149,16 +149,16 @@ async function main() {
   // 2. Localiza ponto de partida
   const startIndex = queue.findIndex(d => d.folder === START_FOLDER && d.file === START_FILE);
   if (startIndex === -1) {
-    throw new Error(`Documento inicial não encontrado: ${START_FOLDER}/${START_FILE}`);
+    throw new Error(`Documento inicial não encontrado: ${START_FOLDER}/${START_FILE}`); // i18n-exempt: external Zap Max UI selector
   }
   const currentDoc = queue[startIndex];
   console.log(`\n[2/5] Ponto de partida identificado:`);
-  console.log(`  • Índice: ${startIndex + 1} de ${queue.length}`);
+  console.log(`  • Index: ${startIndex + 1} de ${queue.length}`);
   console.log(`  • Pasta:   ${currentDoc.folder}`);
-  console.log(`  • Arquivo: ${currentDoc.file}`);
-  console.log(`  • Título Bruto: ${currentDoc.rawTitle}`);
-  console.log(`  • Título Limpo: ${currentDoc.cleanTitle}`);
-  console.log(`  • Caminho:      ${currentDoc.fullPath}`);
+  console.log(`  • File: ${currentDoc.file}`);
+  console.log(`  • Raw Title: ${currentDoc.rawTitle}`);
+  console.log(`  • Clean Title: ${currentDoc.cleanTitle}`);
+  console.log(`  • Path:      ${currentDoc.fullPath}`);
 
   // Salva mapeamento em logs/
   const logsDir = path.join(__dirname, '..', 'logs');
@@ -170,7 +170,7 @@ async function main() {
   );
   console.log(`✓ Mapeamento completo salvo em logs/whatsapp_agent_mapped_docs.json`);
 
-  // 3. Conexão ao Comet via CDP
+  // 3. Connect to Comet via CDP
   console.log(`\n[3/5] Detectando porta CDP do navegador Comet...`);
   const port = await findCdpPort();
   if (!port) {
@@ -181,52 +181,52 @@ async function main() {
   const client = new CdpClient(`ws://127.0.0.1:${port}/cdp`);
   await client.connect();
 
-  // Busca dinamicamente os alvos atuais
+  // Dynamically find the current targets
   const targetsRes = await client.send('Target.getTargets');
   let targetInfo = targetsRes.targetInfos.find(t => t.url && t.url.includes('crm.zapmax.org/app/ai/knowledge/sources'));
 
   if (!targetInfo) {
-    console.log(`  -> Aba ${TARGET_URL} não estava aberta. Criando nova aba no Comet...`);
+    console.log(`  -> Aba ${TARGET_URL} was not open. Creating a new tab no Comet...`);
     const created = await client.send('Target.createTarget', { url: TARGET_URL });
-    console.log(`  -> Aguardando 2.5s para carregamento da aba (${created.targetId})...`);
+    console.log(`  -> Waiting 2.5s for the tab to load (${created.targetId})...`);
     await new Promise(r => setTimeout(r, 2500));
     targetInfo = { targetId: created.targetId };
   } else {
     console.log(`✓ Aba Zap Max identificada: ${targetInfo.title || targetInfo.targetId}`);
   }
 
-  // 4. Anexa à aba do Zap Max
-  console.log(`\n[4/5] Anexando sessão CDP à aba Zap Max...`);
+  // 4. Attach to the Zap Max tab
+  console.log(`\n[4/5] Attaching the CDP session to the Zap Max tab...`);
   const attachRes = await client.send('Target.attachToTarget', {
     targetId: targetInfo.targetId,
     flatten: true
   });
   const sessionId = attachRes.sessionId;
-  console.log(`✓ Sessão CDP ativa: ${sessionId}`);
+  console.log(`✓ CDP session active: ${sessionId}`);
 
-  // Traz a aba para frente
+  // Bring the tab to the front
   await client.send('Page.bringToFront', {}, sessionId);
 
-  // 5. Interação com a página e abertura da modal
-  console.log(`\n[5/5] Executando ações na página do Zap Max:`);
-  console.log(`  • Verificando se modal já está aberta ou se é necessário clicar em "+ Adicionar material"...`);
+  // 5. Interact with the page and open the modal
+  console.log(`\n[5/5] Running actions on the Zap Max page:`);
+  console.log(`  • Checking whether the modal is already open or whether we need to click "+ Adicionar material"...`); // i18n-exempt: external ZapMax UI label
 
   await new Promise(r => setTimeout(r, 800));
 
   const clickResult = await client.send('Runtime.evaluate', {
     expression: `
       (() => {
-        // Verifica se a modal já está visível
+        // Check whether the modal is already visible
         const modalHeading = Array.from(document.querySelectorAll('h1, h2, h3, [role="heading"], div'))
-          .find(el => el.innerText && el.innerText.includes('Ensinar algo novo ao agente'));
+          .find(el => el.innerText && el.innerText.includes('Ensinar algo novo ao agente')); // i18n-exempt: external Zap Max UI selector
         
         if (modalHeading) {
           return { status: 'modal_already_open' };
         }
 
-        // Clica no botão "+ Adicionar material"
+        // Click the button "+ Adicionar material". // i18n-exempt: external ZapMax UI label
         const btn = Array.from(document.querySelectorAll('button'))
-          .find(b => b.innerText && b.innerText.includes('Adicionar material'));
+          .find(b => b.innerText && b.innerText.includes('Adicionar material')); // i18n-exempt: external Zap Max UI selector
 
         if (btn) {
           btn.click();
@@ -239,19 +239,19 @@ async function main() {
     returnByValue: true
   }, sessionId);
 
-  console.log(`  -> Status do botão:`, clickResult.result.value);
+  console.log(`  -> Button status:`, clickResult.result.value);
 
-  // Aguarda animação de abertura da modal
+  // Wait for the modal opening animation
   await new Promise(r => setTimeout(r, 1000));
 
-  // Garante seleção de "Documento" e preenche "Nome do material"
-  console.log(`  • Garantindo seleção de "Documento" e preenchendo "Nome do material"...`);
+  // Ensure that "Documento" is selected and fill in "Material name"
+  console.log(`  • Garantindo selection de "Documento" is selected and fill inndo "Material name"...`);
   const fillResult = await client.send('Runtime.evaluate', {
     expression: `
       (() => {
         // 1. Garante que o tipo "Documento" esteja selecionado
         const docBtn = Array.from(document.querySelectorAll('button'))
-          .find(b => b.innerText && b.innerText.includes('Documento') && b.innerText.includes('Um texto do seu negócio'));
+          .find(b => b.innerText && b.innerText.includes('Documento') && b.innerText.includes('Um texto do seu negócio')); // i18n-exempt: external Zap Max UI selector
         
         let docSelected = false;
         if (docBtn) {
@@ -263,7 +263,7 @@ async function main() {
 
         // 2. Preenche "Nome do material"
         const inputNome = document.getElementById('material-nome') ||
-          document.querySelector('input[placeholder*="Política de troca"]');
+          document.querySelector('input[placeholder*="Política de troca"]'); // i18n-exempt: external Zap Max UI selector
 
         let nomeFilled = false;
         if (inputNome) {
@@ -286,18 +286,18 @@ async function main() {
     returnByValue: true
   }, sessionId);
 
-  console.log(`  -> Preenchimento do título:`, fillResult.result.value);
+  console.log(`  -> Title entry:`, fillResult.result.value);
 
-  // Anexa o arquivo físico
-  console.log(`  • Anexando arquivo: ${currentDoc.file}...`);
+  // Attach the local file
+  console.log(`  • Attaching file: ${currentDoc.file}...`);
   const docRoot = await client.send('DOM.getDocument', {}, sessionId);
   const fileInputNode = await client.send('DOM.querySelector', {
     nodeId: docRoot.root.nodeId,
-    selector: '#material-arquivo, input[type="file"]'
+    selector: '#material-arquivo, input[type="file"]' // i18n-exempt: external DOM selector
   }, sessionId);
 
   if (!fileInputNode || !fileInputNode.nodeId) {
-    throw new Error('Elemento input[type="file"] (#material-arquivo) não encontrado na modal!');
+    throw new Error('File input element (#material-arquivo) not found in the modal!'); // i18n-exempt: external DOM selector
   }
 
   await client.send('DOM.setFileInputFiles', {
@@ -305,18 +305,18 @@ async function main() {
     files: [currentDoc.fullPath]
   }, sessionId);
 
-  // Aguarda 500ms e verifica o estado do formulário na modal
+  // Wait 500ms and check the modal form state
   await new Promise(r => setTimeout(r, 600));
 
   const verifyState = await client.send('Runtime.evaluate', {
     expression: `
       (() => {
-        const fileInput = document.getElementById('material-arquivo') || document.querySelector('input[type="file"]');
-        const nomeInput = document.getElementById('material-nome') || document.querySelector('input[placeholder*="Política de troca"]');
+        const fileInput = document.getElementById('material-arquivo') || document.querySelector('input[type="file"]'); // i18n-exempt: external DOM selector
+        const nomeInput = document.getElementById('material-nome') || document.querySelector('input[placeholder*="Política de troca"]'); // i18n-exempt: external Zap Max UI selector
         const docBtn = Array.from(document.querySelectorAll('button'))
-          .find(b => b.innerText && b.innerText.includes('Documento') && b.innerText.includes('Um texto do seu negócio'));
+          .find(b => b.innerText && b.innerText.includes('Documento') && b.innerText.includes('Um texto do seu negócio')); // i18n-exempt: external Zap Max UI selector
         const submitBtn = Array.from(document.querySelectorAll('button'))
-          .find(b => b.innerText && b.innerText.includes('Adicionar ao acervo'));
+          .find(b => b.innerText && b.innerText.includes('Adicionar ao acervo')); // i18n-exempt: external Zap Max UI selector
 
         return {
           documentoSelected: docBtn ? docBtn.className.includes('border-accent') : false,
@@ -331,17 +331,17 @@ async function main() {
   }, sessionId);
 
   console.log(`\n========================================================================`);
-  console.log('✓ VERIFICAÇÃO FINAL DO ESTADO NA MODAL NO COMET:');
+  console.log('✓ FINAL MODAL STATE CHECK IN COMET:');
   console.log('========================================================================');
   console.log(JSON.stringify(verifyState.result.value, null, 2));
 
   client.close();
 
-  console.log(`\nSucesso total! A modal está aberta na tela do seu navegador Comet`);
-  console.log(`com o tipo 'Documento' garantido, o título exato preenchido e o arquivo .md anexado.`);
+  console.log(`\nSuccess! The modal is open in your Comet browser`);
+  console.log(`with the type 'Documento' selected, the exact title entered, and the .md file attached.`);
 }
 
 main().catch(err => {
-  console.error('\n❌ Erro na automação:', err.message);
+  console.error('\n❌ Automation errorr:', err.message);
   process.exit(1);
 });

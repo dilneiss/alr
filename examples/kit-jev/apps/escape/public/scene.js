@@ -1,6 +1,6 @@
-/* Cenas SVG das 3 salas. Cada objeto interativo é um <g class="obj" data-obj="…">.
-   Partes condicionais usam data-if="flag" / data-unless="flag" (flags do servidor; "a&b" = ambas).
-   Rostos do Bip usam data-face="…". Textos dinâmicos usam data-text="…". */
+/* SVG scenes for the three rooms. Each interactive object is a <g class="obj" data-obj="…">.
+   Conditional parts use data-if="flag" / data-unless="flag" (server flags; "a&b" means both).
+   Bip's expressions use data-face="…". Dynamic text uses data-text="…". */
 (function () {
   'use strict';
   const MONO = "ui-monospace,'SF Mono',Menlo,Consolas,monospace";
@@ -33,7 +33,7 @@
     <pattern id="hazard" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="14" fill="#facc15"/><rect x="7" width="7" height="14" fill="#1f2937"/></pattern>
   </defs>`;
 
-  // ------------------------------------------------------------------ Sala 1 — Escritório
+  // ------------------------------------------------------------------ Room 1 — Office
   function clockHand(cx, cy, len, deg) { const r = deg * Math.PI / 180; return `${(cx + len * Math.sin(r)).toFixed(1)},${(cy - len * Math.cos(r)).toFixed(1)}`; }
   function escritorio() {
     const ticks = range(0, 330, 30).map((d) => { const r = d * Math.PI / 180, a = d % 90 === 0 ? 29 : 32; return `<line x1="${(656 + a * Math.sin(r)).toFixed(1)}" y1="${(104 - a * Math.cos(r)).toFixed(1)}" x2="${(656 + 37 * Math.sin(r)).toFixed(1)}" y2="${(104 - 37 * Math.cos(r)).toFixed(1)}" stroke="#334155" stroke-width="${d % 90 === 0 ? 3 : 1.6}"/>`; }).join('');
@@ -47,7 +47,7 @@
     <g stroke="rgba(255,255,255,.05)">${range(-480, 1440, 120).map((x) => `<line x1="${(480 + (x - 480) * 0.3).toFixed(0)}" y1="286" x2="${x}" y2="350"/>`).join('')}<line x1="0" y1="310" x2="960" y2="310"/></g>
     <ellipse cx="510" cy="328" rx="260" ry="16" fill="rgba(167,139,250,.09)"/>
 
-    <g class="obj" data-obj="porta_lab"><title>Porta de metal (leva ao laboratório)</title>
+    <g class="obj" data-obj="porta_lab"><title>Metal door (leads to the laboratory)</title>
       <rect x="24" y="40" width="144" height="246" rx="4" fill="#0a0d15"/>
       <g data-unless="portaLabAberta">
         <rect x="32" y="48" width="128" height="238" rx="3" fill="url(#metal)"/>
@@ -70,23 +70,23 @@
       <circle cx="185" cy="156" r="4.5" fill="#22c55e" filter="url(#glow)" data-if="portaLabAberta"/>
     </g>
 
-    <g class="obj" data-obj="quadro"><title>Quadro branco</title>
+    <g class="obj" data-obj="quadro"><title>Whiteboard</title>
       <rect x="214" y="36" width="256" height="162" rx="6" fill="#98a4b6" filter="url(#shadow)"/>
       <rect x="221" y="43" width="242" height="148" rx="3" fill="#eaeff6"/>
       <rect x="224" y="46" width="236" height="18" fill="#fff" opacity=".45"/>
       <text x="236" y="80" font-family="${MARKER}" font-size="19" fill="#1d4ed8">E = mc²</text>
-      <text x="236" y="109" font-family="${MARKER}" font-size="17" fill="#111827">π ≈ 3,14159…</text>
+      <text x="236" y="109" font-family="${MARKER}" font-size="17" fill="#111827">π ≈ 3.14159…</text>
       <g stroke="#6b7280" stroke-width="2" fill="none" transform="translate(378,56)"><path d="M14 0 C22 8 24 22 20 34 L8 34 C4 22 6 8 14 0 Z"/><path d="M8 28 L2 38 L8 36 M20 28 L26 38 L20 36"/><circle cx="14" cy="14" r="4"/></g>
       <g stroke="#6b7280" stroke-width="2" fill="none" transform="translate(414,112)"><circle cx="14" cy="16" r="12"/><path d="M4 9 L4 -2 L11 5 M24 9 L24 -2 L17 5"/><path d="M9 16 h.1 M19 16 h.1" stroke-width="3" stroke-linecap="round"/></g>
-      <text x="236" y="153" font-family="${MARKER}" font-size="20" font-weight="700" fill="#dc2626">COFRE =</text>
+      <text x="236" y="153" font-family="${MARKER}" font-size="20" font-weight="700" fill="#dc2626">SAFE =</text>
       <g transform="translate(330,138)" stroke="#dc2626" stroke-width="2.2" fill="none"><circle cx="9" cy="9" r="9"/><path d="M9 9 L9 3 M9 9 L14 10"/></g>
-      <text x="352" y="153" font-family="${MARKER}" font-size="15" fill="#dc2626">parado!</text>
+      <text x="352" y="153" font-family="${MARKER}" font-size="15" fill="#dc2626">stopped!</text>
       <path d="M236 163 q 20 6 40 0 t 40 0 t 40 0" stroke="#dc2626" stroke-width="2" fill="none"/>
       <rect x="230" y="192" width="224" height="6" rx="2" fill="#6b7686"/>
       <rect x="252" y="187" width="20" height="5" rx="2" fill="#dc2626"/><rect x="278" y="187" width="20" height="5" rx="2" fill="#1d4ed8"/>
     </g>
 
-    <g class="obj" data-obj="retrato"><title>Retrato do gato</title>
+    <g class="obj" data-obj="retrato"><title>Cat portrait</title>
       <rect x="490" y="50" width="92" height="108" rx="4" fill="#b7791f" filter="url(#shadow)"/>
       <rect x="497" y="57" width="78" height="82" rx="2" fill="#1b2a3a"/>
       <g transform="translate(536,102)">
@@ -103,7 +103,7 @@
       <text x="536" y="151.5" text-anchor="middle" font-size="7.5" font-weight="800" fill="#78350f" font-family="Georgia,serif" letter-spacing="1">PIPOCA</text>
     </g>
 
-    <g class="obj" data-obj="relogio"><title>Relógio parado</title>
+    <g class="obj" data-obj="relogio"><title>Stopped clock</title>
       <circle cx="656" cy="104" r="47" fill="#0c1018" filter="url(#shadow)"/>
       <circle cx="656" cy="104" r="42" fill="#f3f5f9" stroke="#8b95a7" stroke-width="5"/>
       ${ticks}
@@ -115,7 +115,7 @@
       <path d="M626 78 l10 10 l-4 6 l9 8" stroke="rgba(15,23,42,.35)" stroke-width="1.3" fill="none"/>
     </g>
 
-    <g class="obj" data-obj="cofre"><title>Cofre</title>
+    <g class="obj" data-obj="cofre"><title>Safe</title>
       <rect x="722" y="58" width="184" height="188" rx="10" fill="#0b0f17" filter="url(#shadow)"/>
       <rect x="728" y="64" width="172" height="176" rx="8" fill="url(#metalDark)"/>
       <g data-unless="cofreAberto">
@@ -145,7 +145,7 @@
       </g>
     </g>
 
-    <g class="obj" data-obj="mesa"><title>Mesa</title>
+    <g class="obj" data-obj="mesa"><title>Desk</title>
       <path d="M344 214 L284 250 L420 250 Z" fill="url(#lampGlow)"/>
       <ellipse cx="330" cy="237" rx="17" ry="5" fill="#1f2937"/>
       <path d="M330 235 L322 222 L338 208" stroke="#4b5563" stroke-width="5" fill="none" stroke-linecap="round"/>
@@ -158,7 +158,7 @@
       <rect x="306" y="252" width="408" height="36" fill="url(#woodDark)"/>
       <rect x="310" y="252" width="16" height="84" fill="#2b1f16"/><rect x="694" y="252" width="16" height="84" fill="#2b1f16"/>
     </g>
-    <g class="obj" data-obj="gaveta"><title>Gaveta</title>
+    <g class="obj" data-obj="gaveta"><title>Drawer</title>
       <g data-unless="gavetaAberta">
         <rect x="446" y="257" width="128" height="26" rx="3" fill="#62483a" stroke="#2a1d14" stroke-width="2"/>
         <rect x="494" y="267" width="32" height="6" rx="3" fill="#d6b47a"/>
@@ -175,7 +175,7 @@
         <rect x="494" y="290" width="32" height="6" rx="3" fill="#d6b47a"/>
       </g>
     </g>
-    <g class="obj" data-obj="caneca"><title>Caneca</title>
+    <g class="obj" data-obj="caneca"><title>Mug</title>
       <path class="steam" d="M658 204 q-4 -8 0 -14 q4 -6 0 -12" stroke="rgba(255,255,255,.35)" stroke-width="2" fill="none"/>
       <path class="steam s2" d="M668 204 q-4 -8 0 -14 q4 -6 0 -12" stroke="rgba(255,255,255,.3)" stroke-width="2" fill="none"/>
       <rect x="652" y="208" width="26" height="29" rx="4" fill="#f8fafc"/>
@@ -184,7 +184,7 @@
     </g>`;
   }
 
-  // ------------------------------------------------------------------ Sala 2 — Laboratório
+  // ------------------------------------------------------------------ Room 2 — Laboratory
   function livros(x0, yBase, cores, maxW) {
     let x = x0, s = '', i = 0;
     while (x < x0 + maxW) {
@@ -207,7 +207,7 @@
     <rect y="286" width="960" height="64" fill="url(#floorB)"/>
     <g stroke="rgba(103,232,249,.06)">${range(-480, 1440, 96).map((x) => `<line x1="${(480 + (x - 480) * 0.3).toFixed(0)}" y1="286" x2="${x}" y2="350"/>`).join('')}<line x1="0" y1="304" x2="960" y2="304"/><line x1="0" y1="326" x2="960" y2="326"/></g>
 
-    <g class="obj" data-obj="estante"><title>Estante de livros</title>
+    <g class="obj" data-obj="estante"><title>Bookcase</title>
       <rect x="30" y="36" width="212" height="250" rx="4" fill="#3b2a1e" filter="url(#shadow)"/>
       <rect x="40" y="46" width="192" height="232" fill="#1d150f"/>
       ${livros(46, 104, C, 180)}
@@ -219,7 +219,7 @@
       <rect x="40" y="224" width="192" height="7" fill="#4d392a"/>
       ${livros(46, 278, C.slice(2), 186)}
     </g>
-    <g class="obj" data-obj="caixinha"><title>Caixinha de metal</title>
+    <g class="obj" data-obj="caixinha"><title>Small metal box</title>
       <g data-unless="caixinhaAberta">
         <rect x="160" y="134" width="56" height="30" rx="4" fill="url(#metal)" stroke="#12161d" stroke-width="2"/>
         <rect x="160" y="134" width="56" height="9" rx="3" fill="#7a8494"/>
@@ -234,7 +234,7 @@
       </g>
     </g>
 
-    <g class="obj" data-obj="frascos"><title>Frascos borbulhantes</title>
+    <g class="obj" data-obj="frascos"><title>Bubbling vials</title>
       <rect x="258" y="236" width="184" height="10" rx="2" fill="#2b3644"/>
       <rect x="266" y="246" width="8" height="42" fill="#1e2833"/><rect x="426" y="246" width="8" height="42" fill="#1e2833"/>
       <ellipse cx="292" cy="232" rx="22" ry="5" fill="#34d399" opacity=".25" filter="url(#bigGlow)"/>
@@ -253,7 +253,7 @@
       <circle class="bub b3" cx="404" cy="222" r="1.8" fill="#fbcfe8"/><circle class="bub" cx="402" cy="214" r="1.4" fill="#fbcfe8"/>
     </g>
 
-    <g class="obj" data-obj="bip"><title>Bip, o robô assistente</title>
+    <g class="obj" data-obj="bip"><title>Bip, the assistant robot</title>
       <ellipse cx="540" cy="320" rx="58" ry="9" fill="rgba(0,0,0,.45)"/>
       <g class="bip-body">
         <circle cx="512" cy="304" r="13" fill="#111827" stroke="#4b5563" stroke-width="3"/><circle cx="568" cy="304" r="13" fill="#111827" stroke="#4b5563" stroke-width="3"/>
@@ -269,7 +269,7 @@
         <rect x="482" y="136" width="116" height="78" rx="24" fill="url(#robot)"/>
         <rect x="494" y="148" width="92" height="54" rx="14" fill="#0b1220"/>
         <g data-face="confuso"><text x="519" y="187" font-size="28" font-weight="900" fill="#fbbf24" text-anchor="middle" font-family="${MONO}" filter="url(#glow)">?</text><text x="561" y="187" font-size="28" font-weight="900" fill="#fbbf24" text-anchor="middle" font-family="${MONO}" filter="url(#glow)">?</text></g>
-        <g data-face="neutro" class="eyes"><rect x="514" y="164" width="12" height="20" rx="5" fill="#22d3ee" filter="url(#glow)"/><rect x="554" y="164" width="12" height="20" rx="5" fill="#22d3ee" filter="url(#glow)"/></g>
+        <g data-face="neutro" class="eyes"><rect x="514" y="164" width="12" height="20" rx="5" fill="#22d3ee" filter="url(#glow)"/><rect x="554" y="164" width="12" height="20" rx="5" fill="#22d3ee" filter="url(#glow)"/></g><!-- i18n-exempt: existing face-state value -->
         <g data-face="feliz" filter="url(#glow)"><path d="M509 182 q10 -15 20 0" stroke="#22d3ee" stroke-width="4.5" fill="none" stroke-linecap="round"/><path d="M551 182 q10 -15 20 0" stroke="#22d3ee" stroke-width="4.5" fill="none" stroke-linecap="round"/><path d="M530 190 q10 7 20 0" stroke="#22d3ee" stroke-width="3" fill="none" stroke-linecap="round"/></g>
         <g data-face="rindo" filter="url(#glow)"><path d="M509 176 q10 -13 20 0" stroke="#22d3ee" stroke-width="4.5" fill="none" stroke-linecap="round"/><path d="M551 176 q10 -13 20 0" stroke="#22d3ee" stroke-width="4.5" fill="none" stroke-linecap="round"/><path d="M524 184 h32 q-2 14 -16 14 q-14 0 -16 -14 z" fill="#22d3ee"/></g>
         <g data-face="amor" filter="url(#glow)"><path d="M520 170 c-6 -8 -17 0 -9 8 l9 9 l9 -9 c8 -8 -3 -16 -9 -8 z" fill="#f472b6"/><path d="M560 170 c-6 -8 -17 0 -9 8 l9 9 l9 -9 c8 -8 -3 -16 -9 -8 z" fill="#f472b6"/></g>
@@ -286,22 +286,22 @@
       <g opacity=".12" stroke="#4ade80">${range(114, 208, 4).map((y) => `<line x1="676" y1="${y}" x2="824" y2="${y}"/>`).join('')}</g>
       <g data-unless="terminalLiberado" font-family="${MONO}">
         <text x="684" y="130" font-size="10" fill="#34d399" font-weight="700">MAESTRO OS v3.14</text>
-        <text x="684" y="145" font-size="8.5" fill="#15803d">acesso restrito</text>
-        <text x="684" y="176" font-size="13" fill="#4ade80" font-weight="800">SENHA:</text>
+        <text x="684" y="145" font-size="8.5" fill="#15803d">access restricted</text>
+        <text x="684" y="176" font-size="13" fill="#4ade80" font-weight="800">PASSWORD:</text>
         <text x="738" y="176" font-size="13" fill="#4ade80" letter-spacing="2">______</text>
         <rect x="684" y="186" width="8" height="12" fill="#4ade80" class="blink"/>
       </g>
       <g data-if="terminalLiberado" font-family="${MONO}">
-        <text x="684" y="131" font-size="11" fill="#4ade80" font-weight="900">ACESSO LIBERADO ✓</text>
-        <text x="684" y="150" font-size="9" fill="#86efac">• ração do Pipoca</text>
-        <text x="684" y="164" font-size="9" fill="#86efac">• consertar o Bip</text>
-        <text x="684" y="194" font-size="16" fill="#fde68a" font-weight="900" filter="url(#glow)">SAÍDA: 4-2-7</text>
+        <text x="684" y="131" font-size="11" fill="#4ade80" font-weight="900">ACCESS GRANTED ✓</text>
+        <text x="684" y="150" font-size="9" fill="#86efac">• buy food for Pipoca</text>
+        <text x="684" y="164" font-size="9" fill="#86efac">• fix Bip</text>
+        <text x="684" y="194" font-size="16" fill="#fde68a" font-weight="900" filter="url(#glow)">EXIT: 4-2-7</text>
       </g>
       <rect x="740" y="226" width="20" height="10" fill="#374151"/>
       <rect x="700" y="229" width="100" height="7" rx="2" fill="#4b5563"/>
     </g>
 
-    <g class="obj" data-obj="porta_saida"><title>Porta reforçada (saída)</title>
+    <g class="obj" data-obj="porta_saida"><title>Reinforced door (exit)</title>
       <path d="M868 218 C 858 218, 866 234, 858 240" stroke="#0b0f15" stroke-width="6" fill="none"/>
       <path d="M868 218 C 858 218, 866 234, 858 240" stroke="#22d3ee" stroke-width="2.5" fill="none" filter="url(#glow)" data-if="terminalLiberado"/>
       <rect x="866" y="42" width="82" height="244" rx="3" fill="#0a0d15"/>
@@ -309,7 +309,7 @@
         <rect x="872" y="48" width="70" height="238" fill="url(#metal)"/>
         <rect x="872" y="150" width="70" height="16" fill="url(#hazard)" opacity=".9"/>
         <rect x="926" y="190" width="7" height="30" rx="3" fill="#b8c0cc"/>
-        <text x="907" y="100" text-anchor="middle" font-size="11" font-weight="900" fill="rgba(255,255,255,.35)" font-family="${MONO}" letter-spacing="1">SAÍDA</text>
+        <text x="907" y="100" text-anchor="middle" font-size="11" font-weight="900" fill="rgba(255,255,255,.35)" font-family="${MONO}" letter-spacing="1">EXIT</text>
       </g>
       <g data-if="portaSaidaAberta">
         <rect x="872" y="48" width="70" height="238" fill="#03140b"/>
@@ -321,7 +321,7 @@
     </g>`;
   }
 
-  // ------------------------------------------------------------------ Sala 3 — Corredor da saída
+  // ------------------------------------------------------------------ Room 3 — Exit hallway
   function saida() {
     let keys = '';
     for (let r = 0; r < 4; r++) for (let c = 0; c < 3; c++) keys += `<rect x="${591 + c * 13}" y="${180 + r * 12}" width="10" height="9" rx="2" fill="#4b5566"/>`;
@@ -335,12 +335,12 @@
     <g stroke="rgba(134,239,172,.07)">${lines}<line x1="236" y1="300" x2="724" y2="300"/><line x1="140" y1="320" x2="820" y2="320"/></g>
     <line x1="0" y1="6" x2="300" y2="40" stroke="#34d399" stroke-width="3" opacity=".55" filter="url(#glow)"/>
     <line x1="960" y1="6" x2="660" y2="40" stroke="#34d399" stroke-width="3" opacity=".55" filter="url(#glow)"/>
-    <g transform="translate(92,108)"><rect width="84" height="34" rx="4" fill="#052e16" stroke="#16a34a"/><text x="42" y="22" text-anchor="middle" font-size="12" font-weight="900" fill="#4ade80" font-family="${MONO}">→ SAÍDA</text></g>
+    <g transform="translate(92,108)"><rect width="84" height="34" rx="4" fill="#052e16" stroke="#16a34a"/><text x="42" y="22" text-anchor="middle" font-size="12" font-weight="900" fill="#4ade80" font-family="${MONO}">→ EXIT</text></g>
     <g transform="translate(790,150)"><rect x="0" y="10" width="26" height="62" rx="10" fill="#dc2626"/><rect x="6" y="0" width="14" height="12" rx="3" fill="#1f2937"/><path d="M20 4 q16 0 16 18" stroke="#1f2937" stroke-width="3" fill="none"/><rect x="4" y="30" width="18" height="14" rx="2" fill="#fef2f2"/></g>
 
-    <g class="obj" data-obj="teclado"><title>Porta de saída com teclado numérico</title>
+    <g class="obj" data-obj="teclado"><title>Exit door with numeric keypad</title>
       <rect x="426" y="48" width="108" height="28" rx="5" fill="#052e16" stroke="#34d399" stroke-width="2" filter="url(#glow)"/>
-      <text x="480" y="68" text-anchor="middle" font-size="16" font-weight="900" fill="#4ade80" letter-spacing="4" font-family="${MONO}">SAÍDA</text>
+      <text x="480" y="68" text-anchor="middle" font-size="16" font-weight="900" fill="#4ade80" letter-spacing="4" font-family="${MONO}">EXIT</text>
       <rect x="394" y="84" width="172" height="202" rx="3" fill="#0a0e13"/>
       <g data-unless="escapou">
         <rect x="402" y="92" width="156" height="194" fill="url(#metal)"/>
@@ -360,7 +360,7 @@
       ${keys}
     </g>
 
-    <g class="obj" data-obj="planta"><title>Planta carnívora (Dona Gertrudes)</title>
+    <g class="obj" data-obj="planta"><title>Carnivorous plant (Dona Gertrudes)</title>
       <path d="M196 294 C 190 262, 214 244, 202 214" stroke="#15803d" stroke-width="7" fill="none" stroke-linecap="round"/>
       <path d="M194 272 q-26 -6 -32 -22 q22 0 32 18 z" fill="#16a34a"/><path d="M200 256 q24 -8 34 -24 q-24 2 -34 20 z" fill="#16a34a"/>
       <g class="chomp">
@@ -375,14 +375,14 @@
       <rect x="168" y="318" width="48" height="10" rx="2" fill="#fde68a"/>
       <text x="192" y="325.5" text-anchor="middle" font-size="6.2" font-weight="800" fill="#78350f" font-family="Georgia,serif">D. GERTRUDES</text>
     </g>
-    <g class="obj" data-obj="capacho"><title>Capacho</title>
+    <g class="obj" data-obj="capacho"><title>Doormat</title>
       <polygon points="424,292 536,292 554,322 406,322" fill="#7c2d12" stroke="#431407" stroke-width="2"/>
-      <text x="480" y="311" text-anchor="middle" font-size="9.5" font-weight="900" fill="#fed7aa" letter-spacing="2" font-family="${MONO}">VOLTE SEMPRE</text>
+      <text x="480" y="311" text-anchor="middle" font-size="9.5" font-weight="900" fill="#fed7aa" letter-spacing="2" font-family="${MONO}">COME BACK SOON</text>
     </g>`;
   }
 
   const SALAS = { escritorio, laboratorio, saida };
-  const NOMES = { escritorio: 'Escritório do Dr. Maestro', laboratorio: 'Laboratório', saida: 'Corredor da saída' };
+  const NOMES = { escritorio: "Dr. Maestro's Office", laboratorio: 'Laboratory', saida: 'Exit Hallway' };
 
   function render(container, sala) {
     container.innerHTML = `<svg viewBox="0 0 960 350" class="room" data-room="${sala}" role="img" aria-label="${NOMES[sala]}" xmlns="http://www.w3.org/2000/svg">${DEFS}${SALAS[sala]()}</svg>`;

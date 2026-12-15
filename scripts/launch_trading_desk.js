@@ -2,11 +2,11 @@
  * ALR Multi-Asset Live Quantitative Trading Desk Launcher
  * 
  * Garante que o backend real em Rust esteja rodando com a API REST ativa
- * antes de abrir o Google Chrome:
- * 1. Verifica se http://127.0.0.1:3800/api/v1/desk/status responde com JSON válido.
- * 2. Se a porta já estiver em uso, aguarda sincronização em vez de colidir com os error 10048.
- * 3. Se não estiver rodando, inicia o executável Rust (target/debug/alr.exe trading-desk).
- * 4. Aguarda a confirmação de que os ativos foram carregados.
+ * before opening Google Chrome:
+ * 1. Checks whether http://127.0.0.1:3800/api/v1/desk/status returns valid JSON.
+ * 2. If the port is already in use, wait for synchronization instead of colliding with errorr 10048.
+ * 3. If it is not running, start the Rust executable (target/debug/alr.exe trading-desk).
+ * 4. Waits for confirmation that the assets have loaded.
  * 5. Abre a janela do Google Chrome via Puppeteer.
  */
 
@@ -82,12 +82,12 @@ async function main() {
     const logFilePath = path.join(logsDir, 'trading_desk.log');
     const logStream = fs.createWriteStream(logFilePath, { flags: 'a' });
 
-    console.log(`[1/3] Verificando se o Backend Rust ALR já está ativo na porta ${PORT}...`);
+    console.log(`[1/3] Checking whether the ALR Rust backend is already active na porta ${PORT}...`);
     let isRunning = await checkBackendStatus(PORT);
     let portInUse = !isRunning ? await checkPortInUse(PORT) : true;
 
     if (!isRunning && portInUse) {
-        console.log(`  -> Porta ${PORT} já está aberta por um processo existente. Aguardando sincronização...`);
+        console.log(`  -> Port ${PORT} is already open in an existing process. Waiting for synchronization...`);
         const maxWaitMs = 15000;
         const startTime = Date.now();
         while (!isRunning && (Date.now() - startTime) < maxWaitMs) {
@@ -101,26 +101,26 @@ async function main() {
 
     let child = null;
     if (!isRunning) {
-        // Se a porta ainda estiver ocupada por um processo que não respondeu à API
+        // If the port is still occupied by a process that did not respond to the API
         if (portInUse) {
-            console.error(`\n❌ ERRO: A porta ${PORT} está ocupada por outro processo que não é o Trading Desk.`);
-            console.error(`Encerre o processo na porta ${PORT} ou defina outra porta antes de continuar.`);
+            console.error(`\n❌ ERRORR: Port ${PORT} is occupied by a process other than the Trading Desk.`);
+            console.error(`Stop the process on port ${PORT} or choose another port before continuing.`);
             return;
         }
 
-        console.log(`[2/3] Backend não detectado. Iniciando processo Rust ALR na Binance Spot Testnet...`);
+        console.log(`[2/3] Backend not detected. Starting the ALR Rust process na Binance Spot Testnet...`);
 
         const rootDir = path.join(__dirname, '..');
         const exePath = path.join(rootDir, 'target', 'debug', 'alr.exe');
         
         if (fs.existsSync(exePath)) {
-            console.log(`  -> Executando binário: ${exePath} trading-desk --port ${PORT} --exchange binance`);
+            console.log(`  -> Running binary: ${exePath} trading-desk --port ${PORT} --exchange binance`);
             child = spawn(exePath, ['trading-desk', '--port', String(PORT), '--exchange', 'binance'], {
                 cwd: rootDir,
                 stdio: ['ignore', 'pipe', 'pipe']
             });
         } else {
-            console.log(`  -> Compilando e executando: cargo run -p alr-cli -- trading-desk --port ${PORT} --exchange binance`);
+            console.log(`  -> Building and running: cargo run -p alr-cli -- trading-desk --port ${PORT} --exchange binance`);
             child = spawn('cargo', ['run', '-p', 'alr-cli', '--', 'trading-desk', '--port', String(PORT), '--exchange', 'binance'], {
                 cwd: rootDir,
                 stdio: ['ignore', 'pipe', 'pipe'],
@@ -139,11 +139,11 @@ async function main() {
         });
 
         child.on('error', err => {
-            console.error('Erro ao iniciar processo Rust:', err);
-            logStream.write(`[ERROR] Falha ao iniciar processo Rust: ${err.message}\n`);
+            console.error('Errorr starting the Rust process:', err);
+            logStream.write(`[ERRORR] Failed to start the Rust process: ${err.message}\n`);
         });
 
-        console.log(`  Aguardando servidor Axum e API da Binance responderem na porta ${PORT}...`);
+        console.log(`  Waiting for the Axum server and Binance API to respond na porta ${PORT}...`);
         const maxWaitMs = 30000;
         const startTime = Date.now();
         while (!isRunning && (Date.now() - startTime) < maxWaitMs) {
@@ -172,9 +172,9 @@ async function main() {
     });
 
     if (!isRunning) {
-        console.error(`\n❌ ERRO: O backend Rust não respondeu com JSON na porta ${PORT} após 30 segundos.`);
+        console.error(`\n❌ ERROR: The Rust backend did not return JSON on port ${PORT} after 30 seconds.`);
         console.error(`Verifique os logs detalhados em: ${logFilePath}`);
-        console.error(`Você pode iniciar manualmente via terminal com:`);
+        console.error(`You can start it manually from a terminal with:`);
         console.error(`  cargo run -p alr-cli -- trading-desk --port ${PORT} --exchange binance\n`);
         cleanup();
         return;
@@ -192,10 +192,10 @@ async function main() {
 
         const page = await browser.newPage();
         await page.goto(`http://127.0.0.1:${PORT}`, { waitUntil: 'networkidle2' });
-        console.log("✓ Cockpit Interativo aberto na sua tela com dados ao vivo da Binance Spot Testnet!");
+        console.log("✓ Interactive cockpit opened on your screen with live Binance Spot Testnet data!");
     } catch (err) {
-        console.warn("Puppeteer não pôde iniciar o navegador automaticamente:", err.message);
-        console.log(`Acesse diretamente no seu navegador: http://127.0.0.1:${PORT}`);
+        console.warn("Puppeteer could not start the browser automatically:", err.message);
+        console.log(`Open directly in your browser: http://127.0.0.1:${PORT}`);
     }
 }
 

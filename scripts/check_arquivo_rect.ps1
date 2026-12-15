@@ -11,9 +11,9 @@ $doc = $root.FindAll([System.Windows.Automation.TreeScope]::Descendants, $condDo
 $allInDoc = $doc.FindAll([System.Windows.Automation.TreeScope]::Descendants, [System.Windows.Automation.Condition]::TrueCondition)
 
 foreach ($el in $allInDoc) {
-    if ($el.Current.Name -like "Arquivo (opcional)*") {
+    if ($el.Current.Name -like "Arquivo (opcional)*") { # i18n-exempt: external UI field label
         $r = $el.Current.BoundingRectangle
-        Write-Host "Arquivo Button Name: '$($el.Current.Name)'"
+Write-Host "File button name: '$($el.Current.Name)'" # i18n-exempt: external ZapMax UI label
         Write-Host "Rect: X=$($r.X), Y=$($r.Y), Width=$($r.Width), Height=$($r.Height)"
         Write-Host "Center: X=$([int]($r.X + $r.Width/2)), Y=$([int]($r.Y + $r.Height/2))"
         

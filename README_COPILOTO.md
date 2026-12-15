@@ -39,7 +39,7 @@ node server.js
 
 To validate accuracy, latency and cost of the decision model on 20 real customer lines:
 ```bash
-node teste.js
+node teste.js <!-- i18n-exempt: legacy script filename -->
 ```
 
 ### Benchmark Results
