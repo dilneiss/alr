@@ -1,6 +1,3 @@
-Warning: truncated output (original token count: 12506)
-Total output lines: 1254
-
 use alr_agent::a2a::{A2APipelineRunner, DiffEngine, DiffPreviewReport};
 use alr_agent::background_tasks::BackgroundTaskManager;
 use alr_agent::categorizer::{cosine_similarity, ProductCatalogItem, ProductCategorizerEngine};
@@ -553,7 +550,58 @@ impl PlaygroundRealEngines {
 
         // If simulating an intruder, draw the moving object in the current frame
         if simulate_intruder {
-            //…506 tokens truncated…ire_breached,
+            // Object with a person's proportions (vertically elongated)
+            frame.draw_rect(
+                intruder_x,
+                intruder_y,
+                28,
+                54,
+                RgbaColor::new(230, 240, 255, 255),
+            );
+        } else if frame_idx % 2 == 1 {
+            // Small noise or a vehicle moving outside the restricted zone
+            let vx = ((frame_idx * 15) % 400) as u32;
+            frame.draw_rect(vx, 240, 48, 24, RgbaColor::new(160, 174, 192, 255));
+        }
+
+        let mut engine = self.cctv_engine.lock();
+        let events = engine.process_frame(&frame);
+        let latency_us = t0.elapsed().as_micros();
+
+        let mut events_json = Vec::new();
+        let mut highest_threat = ThreatLevel::Seguro;
+        let mut triggered_toast = false;
+
+        for ev in &events {
+            if ev.threat_level > highest_threat {
+                highest_threat = ev.threat_level;
+            }
+
+            // On a critical intrusion, dispatch a real Windows notification!
+            if ev.threat_level == ThreatLevel::InvasaoCritica && !triggered_toast {
+                let _ = self.notifier.send_notification(
+                    "🚨 ALR SURVEILLANCE: CRITICAL INTRUSION DETECTED!",
+                    &format!(
+                        "Entity '{}' detected violating the restricted zone: {}",
+                        ev.entity_kind.as_str(),
+                        ev.summary
+                    ),
+                    ThreatLevel::InvasaoCritica,
+                );
+                triggered_toast = true;
+            }
+
+            events_json.push(json!({
+                "kind": ev.entity_kind.as_str(),
+                "threat_level": ev.threat_level.as_str(),
+                "confidence": ev.confidence,
+                "bbox": {
+                    "x": ev.bbox.x,
+                    "y": ev.bbox.y,
+                    "width": ev.bbox.width,
+                    "height": ev.bbox.height
+                },
+                "tripwire_breached": ev.tripwire_breached,
                 "motion_intensity": ev.motion_intensity,
                 "summary": ev.summary
             }));
