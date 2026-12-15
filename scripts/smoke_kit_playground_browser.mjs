@@ -199,6 +199,19 @@ try {
         'interactive gateway test must show answers and zero cost');
     assert.ok(gatewayResult.includes('"type": "noul"') && gatewayResult.includes('"type": "choice"'),
         'interactive gateway test must show noul and choice answers');
+    await evaluate(`document.getElementById('det-work-open').click(); true`);
+    await waitFor(
+        `(() => { const s = document.getElementById('work-status').textContent; return s.startsWith('Running at') || s.startsWith('Could not start'); })()`,
+        'cluely managed work',
+        30000,
+    );
+    const workStatus = await evaluate(`document.getElementById('work-status').textContent`);
+    assert.ok(workStatus.startsWith('Running at'), `cluely work did not start: ${workStatus}`);
+    const workUrl = await evaluate(`document.getElementById('work-frame').src`);
+    assert.ok(workUrl.startsWith('http://127.0.0.1:'), `cluely work frame URL: ${workUrl}`);
+    await evaluate(`document.getElementById('work-close').click(); true`);
+    await waitFor(`document.getElementById('work-overlay').hidden`, 'cluely work overlay close');
+    await waitFor(`fetch('/api/v1/kit/work/cluely/status').then((r) => r.json()).then((d) => d.running === false)`, 'cluely work stop');
     await evaluate(`document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })); true`);
     await closeModal();
 
@@ -343,6 +356,22 @@ try {
                     const gatewayText = await evaluate(`document.getElementById('det-gateway-out').textContent`);
                     assert.ok(gatewayText.includes('"answers"') && gatewayText.includes('"cost": 0'),
                         `gateway test ${summary.id} missing answers`);
+                    await evaluate(`document.getElementById('det-work-open').click(); true`);
+                    await waitFor(
+                        `(() => { const s = document.getElementById('work-status').textContent; return s.startsWith('Running at') || s.startsWith('Could not start'); })()`,
+                        `managed work ${summary.id}`,
+                        30000,
+                    );
+                    const status = await evaluate(`document.getElementById('work-status').textContent`);
+                    assert.ok(status.startsWith('Running at'), `managed work ${summary.id} failed: ${status}`);
+                    const frameUrl = await evaluate(`document.getElementById('work-frame').src`);
+                    assert.ok(frameUrl.startsWith('http://127.0.0.1:'), `managed work ${summary.id} frame: ${frameUrl}`);
+                    await evaluate(`document.getElementById('work-close').click(); true`);
+                    await waitFor(`document.getElementById('work-overlay').hidden`, `close work ${summary.id}`);
+                    await waitFor(
+                        `fetch('/api/v1/kit/work/${summary.id}/status').then((r) => r.json()).then((d) => d.running === false)`,
+                        `stop work ${summary.id}`,
+                    );
                     sweep.works += 1;
                     await evaluate(`document.getElementById('fechar-modal').click(); true`);
                     await closeModal();

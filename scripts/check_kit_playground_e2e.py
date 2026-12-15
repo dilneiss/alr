@@ -169,6 +169,7 @@ def main() -> None:
     parser.add_argument("--browser", action="store_true", help="Also run the real-browser UI checks")
     parser.add_argument("--full-ui", action="store_true", help="With --browser, open all 100 cards and run all 188 batches in the browser")
     parser.add_argument("--node-works", action="store_true", help="Also start the 17 interactive Node works with ALR as their Jev gateway")
+    parser.add_argument("--managed-works", action="store_true", help="Also test the managed Playground runtime that starts and stops all 17 works")
     parser.add_argument("--screenshot", help="Optional path for a browser screenshot")
     args = parser.parse_args()
 
@@ -863,6 +864,77 @@ def main() -> None:
                     print(
                         f"Interactive Node works: {node_started}/17 started and served HTML; "
                         f"{node_actions} actions completed through the ALR Jev gateway"
+                    )
+
+                if args.managed_works:
+                    interactive = [item for item in summaries if not item.get("modelo")]
+                    expect(len(interactive) == 17, f"expected 17 interactive works, found {len(interactive)}")
+                    status, _ = anon.post("/api/v1/kit/work/golpe/start", {}, auth="none")
+                    expect(status == 401, f"unauthenticated work start: expected 401, got {status}")
+                    status, model_start = client.post("/api/v1/kit/work/caixa-ferramenta/start", {})
+                    expect(status == 400 and model_start.get("ok") is False,
+                           f"model id must not start as a work: {status} {model_start}")
+                    status, unknown_start = client.post("/api/v1/kit/work/not-a-work/start", {})
+                    expect(status == 400 and unknown_start.get("ok") is False,
+                           f"unknown work id: {status} {unknown_start}")
+                    managed_started = 0
+                    managed_gateway_calls = 0
+                    for summary in interactive:
+                        app_id = summary["id"]
+                        status, started = client.post(f"/api/v1/kit/work/{app_id}/start", {})
+                        expect(status == 200 and started.get("ok") is True,
+                               f"managed work {app_id} did not start: {status} {started}")
+                        url = started.get("url", "")
+                        expect(url.startswith("http://127.0.0.1:") and started.get("provider") == "ALR local"
+                               and started.get("gateway_url") == base_url,
+                               f"managed work {app_id} start payload: {started}")
+                        status, _, raw = node_http(url + "healthz", timeout=5)
+                        expect(status == 200 and json.loads(raw).get("app") == app_id,
+                               f"managed work {app_id} health: {status} {raw[:200]}")
+                        status, ctype, html = node_http(url, timeout=10)
+                        expect(status == 200 and "html" in ctype and "<html" in html.lower(),
+                               f"managed work {app_id} HTML: {status} {ctype}")
+                        status, running = client.get(f"/api/v1/kit/work/{app_id}/status")
+                        expect(status == 200 and running.get("running") is True and running.get("url") == url,
+                               f"managed work {app_id} status: {status} {running}")
+                        if app_id == "golpe":
+                            status, again = client.post(f"/api/v1/kit/work/{app_id}/start", {})
+                            expect(status == 200 and again.get("already_running") is True and again.get("url") == url,
+                                   f"managed work {app_id} second start: {status} {again}")
+                            status, _, raw = node_http(
+                                url + "api/analisar",
+                                {"texto": "BANK ALERT: call 0800 591 2210 or reply CANCEL to block."},
+                                timeout=120,
+                            )
+                            expect(status == 200, f"managed golpe action: {status} {raw[:300]}")
+                            result = json.loads(raw)
+                            expect(result.get("veredito") == "golpe"
+                                   and result.get("_jev", {}).get("provider") == "ALR local",
+                                   f"managed golpe did not use the internal ALR gateway: {result}")
+                            managed_gateway_calls += 1
+                        if app_id == "cluely":
+                            status, stopped = token_client.post(
+                                f"/api/v1/kit/work/{app_id}/stop", {}, auth="token"
+                            )
+                        else:
+                            status, stopped = client.post(f"/api/v1/kit/work/{app_id}/stop", {})
+                        expect(status == 200 and stopped.get("ok") is True and stopped.get("stopped") is True,
+                               f"managed work {app_id} stop: {status} {stopped}")
+                        status, after = client.get(f"/api/v1/kit/work/{app_id}/status")
+                        expect(status == 200 and after.get("running") is False,
+                               f"managed work {app_id} still running after stop: {after}")
+                        time.sleep(0.15)
+                        reachable = False
+                        try:
+                            status, _, _ = node_http(url + "healthz", timeout=1)
+                            reachable = status == 200
+                        except Exception:
+                            reachable = False
+                        expect(not reachable, f"managed work {app_id} port still responds after stop")
+                        managed_started += 1
+                    print(
+                        f"Managed work runtime: {managed_started}/17 started, served HTML, ran "
+                        f"through ALR and stopped cleanly; {managed_gateway_calls} real work action verified"
                     )
 
                 if args.browser:

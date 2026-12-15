@@ -11,6 +11,7 @@ __pycache__/
 *.db-wal
 *.db-shm
 data/playground_learning.json
+data/kit_work_runtime/
 data/*.token
 data/test-*.txt
 .env

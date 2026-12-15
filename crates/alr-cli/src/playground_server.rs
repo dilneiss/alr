@@ -4,7 +4,7 @@ use alr_models::jev_playground::{JevDecisionRequest, JevPlaygroundPreset, JevTyp
 use alr_spatial::city_routing::RouteOptimizationParams;
 use anyhow::{bail, Result};
 use axum::{
-    extract::{Json, Query},
+    extract::{Json, Path, Query},
     response::{Html, IntoResponse},
     routing::{get, post},
     Router,
@@ -457,6 +457,7 @@ pub struct JevPlaygroundServer {
     real_engines: Arc<PlaygroundRealEngines>,
     learning: Arc<LearningLedger>,
     learning_lab: Arc<crate::learning_lab::LearningLabEngine>,
+    kit_works: Arc<crate::kit_work_runtime::KitWorkRuntime>,
     http_security: crate::http_security::HttpSecurityConfig,
 }
 
@@ -503,6 +504,7 @@ impl JevPlaygroundServer {
             real_engines: Arc::new(PlaygroundRealEngines::new()),
             learning: Arc::new(LearningLedger::new(&dir)),
             learning_lab: crate::learning_lab::LearningLabEngine::open(&dir),
+            kit_works: Arc::new(crate::kit_work_runtime::KitWorkRuntime::new(port, &dir)),
             http_security: crate::http_security::HttpSecurityConfig::from_env(),
         }
     }
@@ -1140,6 +1142,64 @@ impl JevPlaygroundServer {
                     }
                 }),
             )
+            // Managed runtime for the 17 interactive Kit JEV works.
+            .route(
+                "/api/v1/kit/work/:id/start",
+                post({
+                    let runtime = self.kit_works.clone();
+                    move |Path(id): Path<String>| {
+                        let runtime = runtime.clone();
+                        async move {
+                            match runtime.start(&id).await {
+                                Ok(value) => Json(value).into_response(),
+                                Err(error) => (
+                                    axum::http::StatusCode::BAD_REQUEST,
+                                    Json(serde_json::json!({ "ok": false, "error": error })),
+                                )
+                                    .into_response(),
+                            }
+                        }
+                    }
+                }),
+            )
+            .route(
+                "/api/v1/kit/work/:id/stop",
+                post({
+                    let runtime = self.kit_works.clone();
+                    move |Path(id): Path<String>| {
+                        let runtime = runtime.clone();
+                        async move {
+                            match runtime.stop(&id) {
+                                Ok(value) => Json(value).into_response(),
+                                Err(error) => (
+                                    axum::http::StatusCode::BAD_REQUEST,
+                                    Json(serde_json::json!({ "ok": false, "error": error })),
+                                )
+                                    .into_response(),
+                            }
+                        }
+                    }
+                }),
+            )
+            .route(
+                "/api/v1/kit/work/:id/status",
+                get({
+                    let runtime = self.kit_works.clone();
+                    move |Path(id): Path<String>| {
+                        let runtime = runtime.clone();
+                        async move {
+                            match runtime.status(&id) {
+                                Ok(value) => Json(value).into_response(),
+                                Err(error) => (
+                                    axum::http::StatusCode::BAD_REQUEST,
+                                    Json(serde_json::json!({ "ok": false, "error": error })),
+                                )
+                                    .into_response(),
+                            }
+                        }
+                    }
+                }),
+            )
             // Jev-compatible gateway used by the interactive Kit JEV works.
             .route(
                 "/v1/decide",
@@ -1746,6 +1806,18 @@ fn session_token_from_headers(headers: &axum::http::HeaderMap) -> Option<String>
 fn has_playground_session(headers: &axum::http::HeaderMap) -> bool {
     session_token_from_headers(headers)
         .is_some_and(|token| playground_sessions().lock().contains(&token))
+}
+
+/// Creates a temporary Playground session for a locally managed Kit work.
+pub(crate) fn create_internal_playground_session() -> String {
+    let token = generate_random_password(48);
+    playground_sessions().lock().insert(token.clone());
+    token
+}
+
+/// Revokes the temporary Playground session of a locally managed Kit work.
+pub(crate) fn revoke_internal_playground_session(token: &str) {
+    playground_sessions().lock().remove(token);
 }
 
 /// Accepts the API token (`ALR_API_KEY`) from programmatic clients: the Copilot

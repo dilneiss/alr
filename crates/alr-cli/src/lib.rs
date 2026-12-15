@@ -6,6 +6,7 @@ pub mod kit_eval;
 pub mod kit_jev;
 pub mod kit_split;
 pub mod kit_split_v2;
+pub mod kit_work_runtime;
 pub mod learning_lab;
 pub mod playground_server;
 pub mod real_engines;
