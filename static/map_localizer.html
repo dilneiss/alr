@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Map Localizer — ALR Playground</title>
+<style>
+  :root {
+    --bg: #0b1020;
+    --panel: #121a2e;
+    --border: #22304f;
+    --text: #e6edf7;
+    --dim: #8da0c0;
+    --accent: #38e07b;
+    --danger: #ff5a5a;
+    --warn: #ffd23f;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: ui-sans-serif, system-ui, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+  }
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--border);
+    background: var(--panel);
+  }
+  header h1 { margin: 0; font-size: 18px; }
+  header a { color: var(--dim); text-decoration: none; font-size: 13px; }
+  main {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 20px;
+    display: grid;
+    grid-template-columns: minmax(280px, 360px) 1fr;
+    gap: 20px;
+  }
+  @media (max-width: 820px) { main { grid-template-columns: 1fr; } }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+  }
+  h2 { margin: 0 0 8px; font-size: 14px; text-transform: uppercase; letter-spacing: .08em; color: var(--dim); }
+  p { margin: 0 0 12px; color: var(--dim); font-size: 13px; line-height: 1.5; }
+  label { display: block; font-size: 12px; color: var(--dim); margin: 10px 0 4px; }
+  input[type=file], input[type=text] {
+    width: 100%;
+    padding: 8px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: #0d1426;
+    color: var(--text);
+    font-size: 13px;
+  }
+  .row { display: flex; gap: 8px; }
+  .row > div { flex: 1; }
+  button {
+    width: 100%;
+    margin-top: 12px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: #1a2742;
+    color: var(--text);
+    font-weight: 600;
+    cursor: pointer;
+    font-size: 13px;
+  }
+  button.primary { background: var(--accent); color: #052012; border-color: transparent; }
+  button:disabled { opacity: .5; cursor: wait; }
+  #status { margin-top: 10px; font-size: 12px; color: var(--dim); word-break: break-word; }
+  #status.error { color: var(--danger); }
+  canvas {
+    width: 100%;
+    height: auto;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: #050a14;
+    display: block;
+  }
+  #cropCanvas {
+    max-width: 240px;
+    margin-top: 10px;
+  }
+  .metrics {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    gap: 10px;
+    margin-top: 14px;
+  }
+  .metric {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px;
+  }
+  .metric span { display: block; font-size: 10px; color: var(--dim); text-transform: uppercase; letter-spacing: .08em; }
+  .metric strong { font-size: 18px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .good { color: var(--accent); }
+  .bad { color: var(--danger); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Map Localizer</h1>
+  <a href="/">← Back to the Playground</a>
+</header>
+<main>
+  <section class="card">
+    <h2>Input</h2>
+    <p>Upload the full map image and a photo of part of the map with the hourglass
+      or player marker. Or run the built-in synthetic example.</p>
+    <label for="mapFile">Full map image</label>
+    <input id="mapFile" type="file" accept="image/png,image/jpeg,image/webp" />
+    <label for="cropFile">Crop image (with the marker)</label>
+    <input id="cropFile" type="file" accept="image/png,image/jpeg,image/webp" />
+    <label for="ignoreBox">Ignore box in crop pixels: x,y,w,h (optional)</label>
+    <input id="ignoreBox" type="text" placeholder="e.g. 40,28,16,16" />
+    <div class="row">
+      <div>
+        <label for="scales">Scales (comma separated)</label>
+        <input id="scales" type="text" value="1" />
+      </div>
+      <div>
+        <label for="rotations">Rotations in degrees</label>
+        <input id="rotations" type="text" value="0" />
+      </div>
+    </div>
+    <button class="primary" id="demoBtn">Run synthetic example</button>
+    <button id="locateBtn">Locate crop in the map</button>
+    <div id="status">Ready.</div>
+  </section>
+
+  <section class="card">
+    <h2>Result</h2>
+    <canvas id="mapCanvas" width="900" height="600"></canvas>
+    <canvas id="cropCanvas" width="240" height="180"></canvas>
+    <div class="metrics" id="metrics"></div>
+  </section>
+</main>
+<script>
+(function () {
+  const mapCanvas = document.getElementById('mapCanvas');
+  const cropCanvas = document.getElementById('cropCanvas');
+  const mapCtx = mapCanvas.getContext('2d');
+  const cropCtx = cropCanvas.getContext('2d');
+  const status = document.getElementById('status');
+  const metrics = document.getElementById('metrics');
+
+  function setStatus(text, isError) {
+    status.textContent = text;
+    status.className = isError ? 'error' : '';
+  }
+
+  function fileToDataUrl(file) {
+    return new Promise(function (resolve, reject) {
+      const reader = new FileReader();
+      reader.onload = function () { resolve(reader.result); };
+      reader.onerror = function () { reject(new Error('cannot read file')); };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function loadImage(dataUrl) {
+    return new Promise(function (resolve, reject) {
+      const img = new Image();
+      img.onload = function () { resolve(img); };
+      img.onerror = function () { reject(new Error('invalid image')); };
+      img.src = dataUrl;
+    });
+  }
+
+  function parseNumbers(text) {
+    return text.split(',')
+      .map(function (part) { return parseFloat(part.trim()); })
+      .filter(function (value) { return isFinite(value); });
+  }
+
+  function renderMetrics(data) {
+    const match = data.match;
+    const rows = [];
+    if (match) {
+      rows.push(['X', match.x]);
+      rows.push(['Y', match.y]);
+      rows.push(['Centre', match.center_x + ', ' + match.center_y]);
+      rows.push(['Score', match.score]);
+      rows.push(['Margin', match.margin]);
+      rows.push(['Scale', match.scale]);
+      rows.push(['Rotation', match.rotation + '°']);
+    }
+    if (data.expected) {
+      rows.push(['Expected', data.expected.x + ', ' + data.expected.y]);
+    }
+    rows.push(['Latency', data.latency_micros + ' µs']);
+    metrics.innerHTML = '';
+    rows.forEach(function (row) {
+      const box = document.createElement('div');
+      box.className = 'metric';
+      const label = document.createElement('span');
+      label.textContent = row[0];
+      const value = document.createElement('strong');
+      value.textContent = row[1];
+      if (row[0] === 'Expected' || row[0] === 'Score' || row[0] === 'X' || row[0] === 'Y') {
+        value.className = data.demo && data.correct ? 'good' : '';
+      }
+      box.appendChild(label);
+      box.appendChild(value);
+      metrics.appendChild(box);
+    });
+  }
+
+  async function drawResult(data) {
+    const mapImage = await loadImage(data.map.image_base64);
+    const cropImage = await loadImage(data.crop.image_base64);
+    const mapWidth = data.map.width;
+    const mapHeight = data.map.height;
+    mapCanvas.width = mapWidth;
+    mapCanvas.height = mapHeight;
+    mapCtx.clearRect(0, 0, mapWidth, mapHeight);
+    mapCtx.drawImage(mapImage, 0, 0, mapWidth, mapHeight);
+    if (data.match) {
+      const match = data.match;
+      mapCtx.lineWidth = Math.max(2, Math.round(mapWidth / 300));
+      mapCtx.strokeStyle = '#38e07b';
+      mapCtx.strokeRect(match.x, match.y, match.width, match.height);
+      mapCtx.fillStyle = '#38e07b';
+      mapCtx.beginPath();
+      mapCtx.arc(match.center_x, match.center_y, Math.max(3, Math.round(mapWidth / 180)), 0, Math.PI * 2);
+      mapCtx.fill();
+    }
+    cropCanvas.width = data.crop.width;
+    cropCanvas.height = data.crop.height;
+    cropCtx.clearRect(0, 0, data.crop.width, data.crop.height);
+    cropCtx.drawImage(cropImage, 0, 0, data.crop.width, data.crop.height);
+  }
+
+  async function callApi(payload) {
+    setStatus('Running...', false);
+    const response = await fetch('/api/v1/vision/map-localizer', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    const data = await response.json();
+    if (!response.ok || data.error) {
+      throw new Error(data.error || ('HTTP ' + response.status));
+    }
+    return data;
+  }
+
+  async function showResult(data) {
+    await drawResult(data);
+    renderMetrics(data);
+    if (!data.found) {
+      setStatus('No match. The crop is not on this map, or its score is too low.', true);
+      return;
+    }
+    let message = 'Found at x=' + data.match.x + ', y=' + data.match.y +
+      ' with score ' + data.match.score + '.';
+    if (data.demo) {
+      message = (data.correct ? 'Correct. ' : 'Check the result. ') + message +
+        ' Expected x=' + data.expected.x + ', y=' + data.expected.y + '.';
+    }
+    setStatus(message, data.demo && !data.correct);
+  }
+
+  function readOptions() {
+    const ignoreBox = document.getElementById('ignoreBox').value.trim();
+    const boxes = [];
+    if (ignoreBox) {
+      const parts = ignoreBox.split(',').map(function (p) { return parseInt(p.trim(), 10); });
+      if (parts.length === 4 && parts.every(function (v) { return isFinite(v); })) {
+        boxes.push(parts);
+      }
+    }
+    return {
+      ignore_boxes: boxes,
+      scales: parseNumbers(document.getElementById('scales').value),
+      rotations: parseNumbers(document.getElementById('rotations').value)
+    };
+  }
+
+  document.getElementById('demoBtn').addEventListener('click', async function () {
+    try {
+      const options = readOptions();
+      const data = await callApi(options);
+      await showResult(data);
+    } catch (error) {
+      setStatus(error.message, true);
+    }
+  });
+
+  document.getElementById('locateBtn').addEventListener('click', async function () {
+    try {
+      const mapFile = document.getElementById('mapFile').files[0];
+      const cropFile = document.getElementById('cropFile').files[0];
+      if (!mapFile || !cropFile) {
+        setStatus('Choose the full map image and the crop image first.', true);
+        return;
+      }
+      const payload = readOptions();
+      payload.map_base64 = await fileToDataUrl(mapFile);
+      payload.crop_base64 = await fileToDataUrl(cropFile);
+      const data = await callApi(payload);
+      await showResult(data);
+    } catch (error) {
+      setStatus(error.message, true);
+    }
+  });
+})();
+</script>
+</body>
+</html>

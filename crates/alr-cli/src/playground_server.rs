@@ -15,11 +15,11 @@ use std::sync::Arc;
 use tokio::net::TcpListener;
 
 // ==========================================================================
-// CICLO DE APRENDIZADO UNIVERSAL DO PLAYGROUND
+// UNIVERSAL LEARNING CYCLE OF THE PLAYGROUND
 //
 // Every Playground screen can teach the runtime: a correction confirmed by a
 // human is stored persistently, becomes a deterministic rule and the same
-// entrada passa a ser respondida localmente, sem novo professor.
+// input is answered locally, without a new teacher.
 // ==========================================================================
 
 /// Human correction crystallized by the Playground learning cycle.
@@ -617,6 +617,14 @@ impl JevPlaygroundServer {
                     move |body: Json<serde_json::Value>| handle_vision_attributes(r, body)
                 }),
             )
+            // Map localizer: find a map crop inside the full map
+            .route(
+                "/api/v1/vision/map-localizer",
+                post({
+                    let r = self.real_engines.clone();
+                    move |body: Json<serde_json::Value>| handle_map_localizer(r, body)
+                }),
+            )
             // Real CCTV camera endpoints with temporal detection and tripwire
             .route(
                 "/api/v1/cctv/process-frame",
@@ -887,7 +895,7 @@ impl JevPlaygroundServer {
             )
             // Endpoints de Modelos e Novidade OOD
             .route("/api/v1/models/ood", post(handle_model_ood))
-            // Endpoints do Inspetor e Explorador de Bancos de Dados
+            // Database Inspector and Explorer endpoints
             .route(
                 "/api/v1/db/stores",
                 get({
@@ -1109,6 +1117,7 @@ impl JevPlaygroundServer {
             .route("/health", get(handle_health))
             .route("/api/docs", get(handle_api_docs))
             .route("/kit", get(handle_kit_page))
+            .route("/map-localizer", get(handle_map_localizer_page))
             .route("/api/v1/kit/catalog", get(handle_kit_catalog))
             .route(
                 "/api/v1/kit/test-all",
@@ -2095,6 +2104,64 @@ async fn handle_vision_attributes(
         )
             .into_response(),
     }
+}
+
+async fn handle_map_localizer(
+    engines: Arc<PlaygroundRealEngines>,
+    Json(payload): Json<serde_json::Value>,
+) -> impl IntoResponse {
+    let map = payload["map_base64"].as_str();
+    let crop = payload["crop_base64"].as_str();
+    let ignore_boxes: Vec<(u32, u32, u32, u32)> = payload["ignore_boxes"]
+        .as_array()
+        .map(|items| {
+            items
+                .iter()
+                .filter_map(|item| {
+                    let parts = item.as_array()?;
+                    Some((
+                        parts.first()?.as_u64()? as u32,
+                        parts.get(1)?.as_u64()? as u32,
+                        parts.get(2)?.as_u64()? as u32,
+                        parts.get(3)?.as_u64()? as u32,
+                    ))
+                })
+                .collect()
+        })
+        .unwrap_or_default();
+    let read_numbers = |key: &str| -> Vec<f32> {
+        payload[key]
+            .as_array()
+            .map(|items| {
+                items
+                    .iter()
+                    .filter_map(|value| value.as_f64().map(|number| number as f32))
+                    .collect()
+            })
+            .unwrap_or_default()
+    };
+    let scales = read_numbers("scales");
+    let rotations = read_numbers("rotations");
+
+    match engines.localize_map(map, crop, &ignore_boxes, &scales, &rotations) {
+        Ok(res) => (axum::http::StatusCode::OK, Json(res)).into_response(),
+        Err(e) => (
+            axum::http::StatusCode::BAD_REQUEST,
+            Json(serde_json::json!({ "error": e.to_string() })),
+        )
+            .into_response(),
+    }
+}
+
+async fn handle_map_localizer_page() -> axum::response::Response {
+    let bytes = std::fs::read("static/map_localizer.html")
+        .or_else(|_| std::fs::read("../../static/map_localizer.html"))
+        .unwrap_or_else(|_| b"<h1>Map localizer page not found</h1>".to_vec());
+    (
+        [(axum::http::header::CONTENT_TYPE, "text/html; charset=utf-8")],
+        bytes,
+    )
+        .into_response()
 }
 
 async fn handle_cctv_frame(
@@ -9240,6 +9307,10 @@ pub fn render_playground_html() -> String {
                     <span class="badge-type">100</span>
                     <span>Kit JEV 100 Apps</span>
                 </a>
+                <a class="subnav-tab" href="/map-localizer" style="text-decoration: none;">
+                    <span class="badge-type">map</span>
+                    <span>Map Localizer</span>
+                </a>
             </div>
             <div class="subnav-counter" id="decisions-subnav-counter">
                 <span class="subnav-counter-dot">●</span>
@@ -13207,7 +13278,7 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
                 tab.classList.toggle('active', tab.dataset.preset === key);
             });
 
-            // Sincroniza itens da sidebar esquerda de presets
+            // Sync the left preset sidebar items
             const list = document.getElementById('presets-sidebar-list');
             if (list) {
                 list.querySelectorAll('.preset-sidebar-item').forEach(x => {
@@ -14368,7 +14439,7 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
             });
         }
 
-        // 1. ESTADO SNAKE (CICLO DE HAMILTON + ATALHOS SEGUROS)
+        // 1. SNAKE STATE (HAMILTONIAN CYCLE + SAFE SHORTCUTS)
         const SNAKE_COLS = 28;
         const SNAKE_ROWS = 21;
         let snake = [{x: 0, y: 3}, {x: 0, y: 2}, {x: 0, y: 1}];
@@ -14377,7 +14448,7 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
         let snakeCycle = [];
         let snakeCycleIndex = new Map();
 
-        // 2. ESTADO CHROME DINO (PIXEL ART FIEL)
+        // 2. CHROME DINO STATE (FAITHFUL PIXEL ART)
         let dinoY = 320;
         let dinoVelY = 0;
         let dinoLeg = 0;
@@ -14404,14 +14475,14 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
         let bjChips = 1000;
         let bjRoundsPlayed = 0;
 
-        // 5. ESTADO BOMBERMAN 2D (DANOS REAIS & MORTE)
+        // 5. 2D BOMBERMAN STATE (REAL DAMAGE AND DEATH)
         let bmPlayer = {x: 1, y: 1, alive: true};
         let bmEnemies = [{x: 11, y: 7, dir: -1}, {x: 7, y: 5, dir: 1}];
         let bmBombs = [];
         let bmFlames = [];
         let bmMap = [];
 
-        // 6. ESTADO THREE.JS FPS 3D
+        // 6. THREE.JS 3D FPS STATE
         let threeScene = null, threeCamera = null, threeRenderer = null;
         let threeTargets = [];
         let threeGun = null;
@@ -14427,7 +14498,7 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
         let wormsWind = 2.4;
         let wormsMissile = null;
 
-        // 8. ESTADO TETRIS 10x20 (7-BAG RANDOMIZER)
+        // 8. 10x20 TETRIS STATE (7-BAG RANDOMIZER)
         let tetrisGrid = Array(20).fill(null).map(() => Array(10).fill(0));
         let tetrisPiece = null;
         let tetrisNext = null;
@@ -16170,10 +16241,10 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
         // ALR ASSISTANT — GLOBAL LEARNING PANEL
         //
         // (a) cURL of the last request fired on ANY screen, fed by
-        //     por window.alrTrackDecision(info) a partir dos runners de cada view.
+        //     by window.alrTrackDecision(info) from the runners of each view.
         // (b) universal learning cycle: local suggestion -> human confirmation
         //     -> crystallisation -> reuse proof (replay of the same state).
-        // (c) Lista persistente das skills cristalizadas, com contador de reuso.
+        // (c) Persistent list of crystallised skills, with a reuse counter.
         // ======================================================================
         let lastTrackedDecision = null;
         let alrAssistantOpen = false;
@@ -16683,7 +16754,7 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
         });
 
         // ==========================================================================
-        // EXPLORADOR E INSPETOR DE BANCOS DE DADOS DO ALR (JS CLIENT)
+        // ALR DATABASE EXPLORER AND INSPECTOR (JS CLIENT)
         // ==========================================================================
         let dbStores = [];
         let currentDbStore = 'sqlite_memory';
@@ -16820,7 +16891,7 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
             dbCurrentPage = 1;
             closeRecordDrawer();
 
-            // Atualiza classe ativa na sidebar
+            // Update the active class in the sidebar
             document.querySelectorAll('.db-table-item').forEach(el => {
                 const nameSpan = el.querySelector('.db-table-name');
                 if (nameSpan && nameSpan.textContent === tableName) {
@@ -17294,7 +17365,7 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
                     visionTagsContainer.appendChild(span);
                 });
 
-                // Veredito de erro de tela
+                // Screen error verdict
                 if (data.error_verdict && data.error_verdict.is_error) {
                     visionErrorBox.style.display = 'block';
                     visionErrorDesc.textContent = `${data.error_verdict.description} • Parada de Emergência: ${data.error_verdict.should_emergency_stop ? 'SIM' : 'NÃO'}`;
@@ -19874,7 +19945,7 @@ Content-Type: application/json
                     attributionControl: true
                 });
 
-                // OpenStreetMap Oficial (100% Gratuito, Sem Chave de API, Cobertura Completa de Ruas)
+                // Official OpenStreetMap (100% free, no API key, full street coverage)
                 L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
                     attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
                     maxZoom: 19
@@ -19894,7 +19965,7 @@ Content-Type: application/json
                 });
             }
 
-            // Garante invalidateSize ao redimensionar tela ou alterar layout
+            // Ensure invalidateSize on window resize or layout change
             if (!mapContainer._resizeObserverAttached) {
                 mapContainer._resizeObserverAttached = true;
                 if (window.ResizeObserver) {
@@ -20086,7 +20157,7 @@ Content-Type: application/json
                 routesMap.fitBounds(routesPolylineLayer.getBounds(), { padding: [30, 30], maxZoom: 15 });
             }
 
-            // 3. Marcadores de cada Parada de Entrega (#1 a #N)
+            // 3. Markers for every delivery stop (#1 to #N)
             stops.forEach((stop, idx) => {
                 const priorityClass = stop.priority === 'ExpressSameDay' ? 'express' : stop.priority === 'HighPriority' ? 'high' : '';
                 const stopIcon = L.divIcon({
@@ -21617,7 +21688,7 @@ Lead Frio: apenas olhando, documentação, onde posso baixar`;
         };
 
         // =====================================================================
-        // Checagem em Tempo Real do Servidor do Copiloto de Vendas (Porta 3001)
+        // Real-time check of the Sales Copilot server (port 3001)
         // =====================================================================
         // The copilot may run on a different host than the playground, but it must
         // never be pinned to localhost: derive it from the current page URL and
@@ -21831,7 +21902,7 @@ Lead Frio: apenas olhando, documentação, onde posso baixar`;
                 }
             }
 
-            // Status Chip
+            // Status chip
             const statusChip = document.getElementById('wa-lead-status-chip');
             if (statusChip) {
                 const s = String(lead.status || '').toLowerCase();

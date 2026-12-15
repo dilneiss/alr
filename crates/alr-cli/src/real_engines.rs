@@ -26,6 +26,7 @@ use alr_perception::attributes::VisualAttributeExtractor;
 use alr_perception::cctv::{CctvSurveillanceEngine, PerimeterZone};
 use alr_perception::error_detector::ScreenErrorDetector;
 use alr_perception::image::{RawImage, RgbaColor};
+use alr_perception::map_localizer::{locate_map_region, MapLocalizerConfig};
 use alr_spatial::city_routing::{
     CityOptimizationPlan, CityRouteOptimizer, RouteOptimizationParams,
 };
@@ -35,6 +36,48 @@ use serde_json::{json, Value};
 use std::collections::HashMap;
 use std::sync::Arc;
 use std::time::Instant;
+
+fn decode_image(base64: &str) -> Result<RawImage> {
+    let bytes = decode_base64(base64).context("Invalid base64 image")?;
+    let decoded = image::load_from_memory(&bytes).context("Unsupported image format")?;
+    let rgba = decoded.to_rgba8();
+    Ok(RawImage::new(rgba.width(), rgba.height(), rgba.into_raw()))
+}
+
+fn encode_rgba_png(image: &RawImage) -> Result<Vec<u8>> {
+    let buffer = image::RgbaImage::from_raw(image.width, image.height, image.data.clone())
+        .context("Invalid RGBA buffer")?;
+    let mut out = Vec::new();
+    image::DynamicImage::ImageRgba8(buffer)
+        .write_to(&mut std::io::Cursor::new(&mut out), image::ImageFormat::Png)
+        .context("PNG encode failed")?;
+    Ok(out)
+}
+
+/// Pure Rust Base64 encoder (zero external dependencies).
+pub fn encode_base64(bytes: &[u8]) -> String {
+    const TABLE: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+    let mut out = String::with_capacity(bytes.len().div_ceil(3) * 4);
+    for chunk in bytes.chunks(3) {
+        let b0 = u32::from(chunk[0]);
+        let b1 = u32::from(*chunk.get(1).unwrap_or(&0));
+        let b2 = u32::from(*chunk.get(2).unwrap_or(&0));
+        let triple = (b0 << 16) | (b1 << 8) | b2;
+        out.push(TABLE[((triple >> 18) & 63) as usize] as char);
+        out.push(TABLE[((triple >> 12) & 63) as usize] as char);
+        out.push(if chunk.len() > 1 {
+            TABLE[((triple >> 6) & 63) as usize] as char
+        } else {
+            '='
+        });
+        out.push(if chunk.len() > 2 {
+            TABLE[(triple & 63) as usize] as char
+        } else {
+            '='
+        });
+    }
+    out
+}
 
 /// Pure Rust Base64 decoder (zero external dependencies)
 pub fn decode_base64(input: &str) -> Option<Vec<u8>> {
@@ -266,6 +309,168 @@ impl PlaygroundRealEngines {
     }
 
     /// Generates high-fidelity images for the test presets
+    /// Locate a map crop inside the full map image. Without images, builds a
+    /// deterministic synthetic map and a crop with an hourglass marker, so the
+    /// Playground shows a working example in one click.
+    pub fn localize_map(
+        &self,
+        map_base64: Option<&str>,
+        crop_base64: Option<&str>,
+        ignore_boxes: &[(u32, u32, u32, u32)],
+        scales: &[f32],
+        rotations: &[f32],
+    ) -> Result<Value> {
+        let started = Instant::now();
+        let (map, crop, expected, demo) = match (map_base64, crop_base64) {
+            (Some(map_b64), Some(crop_b64)) => {
+                let map = decode_image(map_b64).context("Invalid image for the full map")?;
+                let crop = decode_image(crop_b64).context("Invalid image for the crop")?;
+                (map, crop, None, false)
+            }
+            _ => {
+                let (map, crop, expected) = Self::synthetic_map_demo();
+                (map, crop, Some(expected), true)
+            }
+        };
+
+        let mut config = MapLocalizerConfig::default();
+        config.ignore_boxes = ignore_boxes.to_vec();
+        if !scales.is_empty() {
+            config.scales = scales.to_vec();
+        }
+        if !rotations.is_empty() {
+            config.rotations = rotations.to_vec();
+        }
+        let found = locate_map_region(&map, &crop, &config);
+        let latency_us = started.elapsed().as_micros();
+
+        let map_png = encode_rgba_png(&map)?;
+        let crop_png = encode_rgba_png(&crop)?;
+        let match_json = found.as_ref().map(|hit| {
+            json!({
+                "x": hit.x,
+                "y": hit.y,
+                "center_x": hit.center_x,
+                "center_y": hit.center_y,
+                "width": hit.width,
+                "height": hit.height,
+                "scale": hit.scale,
+                "rotation": hit.rotation,
+                "score": (hit.score * 1000.0).round() / 1000.0,
+                "margin": (hit.margin * 1000.0).round() / 1000.0
+            })
+        });
+        let expected_json = expected.map(|(x, y)| json!({ "x": x, "y": y }));
+        let correct = match (&found, expected) {
+            (Some(hit), Some((x, y))) => (hit.x - x).abs() <= 1 && (hit.y - y).abs() <= 1,
+            _ => false,
+        };
+        Ok(json!({
+            "success": true,
+            "demo": demo,
+            "found": found.is_some(),
+            "match": match_json,
+            "expected": expected_json,
+            "correct": correct,
+            "ignore_boxes": ignore_boxes.iter().map(|(x, y, w, h)| json!([x, y, w, h])).collect::<Vec<_>>(),
+            "scales": config.scales,
+            "rotations": config.rotations,
+            "map": {
+                "width": map.width,
+                "height": map.height,
+                "image_base64": format!("data:image/png;base64,{}", encode_base64(&map_png))
+            },
+            "crop": {
+                "width": crop.width,
+                "height": crop.height,
+                "image_base64": format!("data:image/png;base64,{}", encode_base64(&crop_png))
+            },
+            "latency_micros": latency_us
+        }))
+    }
+
+    fn synthetic_map_demo() -> (RawImage, RawImage, (i32, i32)) {
+        let width = 480u32;
+        let height = 320u32;
+        let mut state = 0x9E37_79B9_7F4A_7C15u64;
+        let mut next = || {
+            state ^= state << 13;
+            state ^= state >> 7;
+            state ^= state << 17;
+            state
+        };
+        let mut grey: Vec<f32> = (0..(width * height) as usize)
+            .map(|_| (next() >> 24) as f32)
+            .collect();
+        for _ in 0..2 {
+            let mut blurred = grey.clone();
+            for y in 1..height as usize - 1 {
+                for x in 1..width as usize - 1 {
+                    let mut sum = 0.0;
+                    for dy in 0..3 {
+                        for dx in 0..3 {
+                            sum += grey[(y + dy - 1) * width as usize + (x + dx - 1)];
+                        }
+                    }
+                    blurred[y * width as usize + x] = sum / 9.0;
+                }
+            }
+            grey = blurred;
+        }
+        let mut map = RawImage::new(width, height, vec![0; (width * height * 4) as usize]);
+        for (index, value) in grey.iter().enumerate() {
+            let level = value.round() as u8;
+            let offset = index * 4;
+            map.data[offset] = level;
+            map.data[offset + 1] = level;
+            map.data[offset + 2] = level;
+            map.data[offset + 3] = 255;
+        }
+        // Non-periodic landmarks keep the map unique everywhere.
+        for _ in 0..14 {
+            let block_x = (next() % u64::from(width - 40)) as u32;
+            let block_y = (next() % u64::from(height - 30)) as u32;
+            let block_w = 12 + (next() % 28) as u32;
+            let block_h = 8 + (next() % 18) as u32;
+            let shade = 20 + (next() % 40) as u8;
+            map.draw_rect(
+                block_x,
+                block_y,
+                block_w,
+                block_h,
+                RgbaColor::new(shade, shade, shade, 255),
+            );
+        }
+        let lake = RgbaColor::new(70, 110, 160, 255);
+        for y in 0..80u32 {
+            for x in 0..100u32 {
+                let dx = x as i32 - 50;
+                let dy = y as i32 - 40;
+                if dx * dx + dy * dy < 38 * 38 {
+                    map.draw_rect(380 + x, 40 + y, 1, 1, lake);
+                }
+            }
+        }
+
+        let crop_x = 168u32;
+        let crop_y = 96u32;
+        let crop_w = 96u32;
+        let crop_h = 72u32;
+        let mut crop = RawImage::new(crop_w, crop_h, vec![0; (crop_w * crop_h * 4) as usize]);
+        for y in 0..crop_h {
+            let source = ((crop_y + y) * width + crop_x) as usize * 4;
+            let target = y as usize * crop_w as usize * 4;
+            crop.data[target..target + (crop_w as usize) * 4]
+                .copy_from_slice(&map.data[source..source + (crop_w as usize) * 4]);
+        }
+        // Hourglass marker drawn on the photo but not on the map.
+        let marker = RgbaColor::new(255, 214, 0, 255);
+        crop.draw_rect(42, 30, 12, 12, marker);
+        crop.draw_rect(40, 28, 16, 3, marker);
+        crop.draw_rect(40, 41, 16, 3, marker);
+        (map, crop, (crop_x as i32, crop_y as i32))
+    }
+
     fn generate_preset_image(preset: &str) -> RawImage {
         match preset {
             "tenis_nike" => {

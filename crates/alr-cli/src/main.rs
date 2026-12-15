@@ -7777,7 +7777,7 @@ async fn run_pong_demo(play: bool) -> Result<()> {
 
         let reward = env.step(action);
 
-        // Renderiza campo ASCII
+        // Render the ASCII field
         let ball_col = ((env.ball_x / env.width) * (cols as f32 - 4.0)).round() as i32 + 2;
         let ball_row = ((env.ball_y / env.height) * (rows as f32 - 1.0)).round() as i32;
 
@@ -10733,7 +10733,7 @@ async fn run_trader_live_loop(
         cycle += 1;
         let tick_start = std::time::Instant::now();
 
-        // 4.1. Coleta do snapshot mais recente do mercado
+        // 4.1. Collect the most recent market snapshot
         let snapshot = match ex_normalized.as_str() {
             "binance" => {
                 if let Some(conn) = &binance_conn {

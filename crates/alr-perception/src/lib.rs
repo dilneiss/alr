@@ -3,6 +3,7 @@ pub mod capture;
 pub mod cctv;
 pub mod error_detector;
 pub mod image;
+pub mod map_localizer;
 pub mod perception_3d;
 pub mod snake;
 
@@ -17,5 +18,6 @@ pub use cctv::{
 };
 pub use error_detector::{ErrorScreenType, ScreenErrorDetector, ScreenErrorVerdict};
 pub use image::{RawImage, RgbaColor};
+pub use map_localizer::{locate_map_region, MapLocalizerConfig, MapMatch};
 pub use perception_3d::{CameraState, Visual3DPerception, VisualDetection};
 pub use snake::{DetectedSnakeState, VisualDirection, VisualPosition, VisualSnakeDetector};
