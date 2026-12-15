@@ -80,7 +80,8 @@ impl CustomerWorkflowEngine {
                 0.94,
             )
         } else if reason_lower.contains("fraude") // i18n-exempt: Portuguese fraud terms are localized input keywords.
-            || reason_lower.contains("golpe") // i18n-exempt: Portuguese fraud terms are localized input keywords.
+            || reason_lower.contains("golpe")
+        // i18n-exempt: Portuguese fraud terms are localized input keywords.
         {
             (
                 false,
@@ -227,8 +228,8 @@ impl CustomerWorkflowEngine {
                 "Order has already been delivered. Direct cancellation is unavailable; open the return workflow.".to_string(),
                 0.99,
             )
-        } else if status_upper.contains("SHIPPED")
-            || status_upper.contains("EM TRANSITO") // i18n-exempt: Portuguese shipment status is accepted input.
+        } else if status_upper.contains("SHIPPED") || status_upper.contains("EM TRANSITO")
+        // i18n-exempt: Portuguese shipment status is accepted input.
         {
             (
                 false,
@@ -357,8 +358,8 @@ impl BrowserActionSupervisor {
                 is_permitted: true,
                 is_high_risk: false,
                 risk_reason: None,
-                recommended_action: "Action is allowed in autonomous mode with DOM self-verification"
-                    .to_string(),
+                recommended_action:
+                    "Action is allowed in autonomous mode with DOM self-verification".to_string(),
                 latency_micros: t0.elapsed().as_micros(),
             }
         };

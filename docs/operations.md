@@ -4,7 +4,7 @@ CLI commands, MCP, metrics by evidence level, acceptance gates, limitations and 
 
 ## 💻 How to Use: Essential CLI Commands
 
-The commands below cover the most used flows. The **complete, commented catalog of the 50 demonstrations** is in [`README_DEMOS.md`](../README_DEMOS.md#-catálogo-completo-de-comandos-da-cli-50-demonstrações-práticas).
+The commands below cover the most used flows. The **complete, commented catalog of the 50 demonstrations** is in [`README_DEMOS.md`](../README_DEMOS.md#-catálogo-completo-de-comandos-da-cli-50-demonstrações-práticas). <!-- i18n-exempt: preserve legacy README heading anchor -->
 
 | Goal | Command |
 | :--- | :--- |
@@ -19,7 +19,7 @@ The commands below cover the most used flows. The **complete, commented catalog 
 | Battery of the 12 acceptance Gates | `cargo run -p alr-cli -- final-acceptance` |
 | Complete test suite | `cargo test --workspace` |
 
-> 🐍 **Advanced Snake & Game Demonstrations:** To see the 4 Snake execution modes (ASCII Terminal, distilled ONNX Model, Continuous Training and Real Browser with Tabu Search) and the 8-Game Autonomous Arena, see [`README_DEMOS.md#-exemplo-detalhado-snake-com-decisões-tipadas-telemetria--escudo-de-segurança`](../README_DEMOS.md#-exemplo-detalhado-snake-com-decisões-tipadas-telemetria--escudo-de-segurança).
+> 🐍 **Advanced Snake & Game Demonstrations:** To see the 4 Snake execution modes (ASCII Terminal, distilled ONNX Model, Continuous Training and Real Browser with Tabu Search) and the 8-Game Autonomous Arena, see [`README_DEMOS.md#-exemplo-detalhado-snake-com-decisões-tipadas-telemetria--escudo-de-segurança`](../README_DEMOS.md#-exemplo-detalhado-snake-com-decisões-tipadas-telemetria--escudo-de-segurança). <!-- i18n-exempt: preserve legacy README heading anchor -->
 
 > 📖 Complete catalog of the 50 commented demonstrations (games, trading, WhatsApp across 20 niches, CCTV, QA and more): [`README_DEMOS.md`](../README_DEMOS.md).
 
@@ -65,7 +65,7 @@ ALR results are partitioned into three formal levels:
 
 ---
 
-> 🖱️ **Native Desktop OS Control, Mouse/Keyboard & New Games:** FFI details (`user32.dll`), web automation in Chromium CDP and adaptation to new games via `EnvironmentAdapter` are documented in [`README_DEMOS.md#-controle-nativo-de-desktop-os-aplicações--novos-jogos`](../README_DEMOS.md#-controle-nativo-de-desktop-os-aplicações--novos-jogos).
+> 🖱️ **Native Desktop OS Control, Mouse/Keyboard & New Games:** FFI details (`user32.dll`), web automation in Chromium CDP and adaptation to new games via `EnvironmentAdapter` are documented in [`README_DEMOS.md#-controle-nativo-de-desktop-os-aplicações--novos-jogos`](../README_DEMOS.md#-controle-nativo-de-desktop-os-aplicações--novos-jogos). <!-- i18n-exempt: preserve legacy README heading anchor -->
 
 ---
 
@@ -159,7 +159,7 @@ ALR interacts with games exclusively through channels that a legitimate human pl
 
 ---
 
-> 📈 **Multi-Asset Quantitative Trading Desk & QA Automation:** The Binance/Bybit financial cockpit on 60 FPS Canvas, the MAE, Bollinger and SuperTrend formulas, the "What-If" simulator and the QA testing engine with selector self-healing are detailed in [`README_DEMOS.md#-mesa-de-operações-quantitativa-multi-ativo-multi-asset-trading-desk--web-cockpit`](../README_DEMOS.md#-mesa-de-operações-quantitativa-multi-ativo-multi-asset-trading-desk--web-cockpit) and [`README_DEMOS.md#-automação-de-testes-de-qa-em-páginas-web--programas-self-healing--cicd`](../README_DEMOS.md#-automação-de-testes-de-qa-em-páginas-web--programas-self-healing--cicd).
+> 📈 **Multi-Asset Quantitative Trading Desk & QA Automation:** The Binance/Bybit financial cockpit on 60 FPS Canvas, the MAE, Bollinger and SuperTrend formulas, the "What-If" simulator and the QA testing engine with selector self-healing are detailed in [`README_DEMOS.md#-mesa-de-operações-quantitativa-multi-ativo-multi-asset-trading-desk--web-cockpit`](../README_DEMOS.md#-mesa-de-operações-quantitativa-multi-ativo-multi-asset-trading-desk--web-cockpit) and [`README_DEMOS.md#-automação-de-testes-de-qa-em-páginas-web--programas-self-healing--cicd`](../README_DEMOS.md#-automação-de-testes-de-qa-em-páginas-web--programas-self-healing--cicd). <!-- i18n-exempt: preserve legacy README heading anchors -->
 
 ---
 
@@ -194,5 +194,5 @@ ALR interacts with games exclusively through channels that a legitimate human pl
   * [`docs/connectors.md`](connectors.md): External REST connectors and HMAC-SHA256 webhooks.
 
 ---
-> 🖥️ **Universal User Experience (Responsive UX & Breakpoints):** The fluid breakpoint system (Ultrawide to mobile), keyboard shortcuts and layout persistence are documented in [`README_DEMOS.md#-experiência-de-usuário-universal-ux-responsiva-multi-resolução`](../README_DEMOS.md#-experiência-de-usuário-universal-ux-responsiva-multi-resolução).
+> 🖥️ **Universal User Experience (Responsive UX & Breakpoints):** The fluid breakpoint system (Ultrawide to mobile), keyboard shortcuts and layout persistence are documented in [`README_DEMOS.md#-experiência-de-usuário-universal-ux-responsiva-multi-resolução`](../README_DEMOS.md#-experiência-de-usuário-universal-ux-responsiva-multi-resolução). <!-- i18n-exempt: preserve legacy README heading anchor -->
 ---

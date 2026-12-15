@@ -1140,6 +1140,17 @@ impl JevPlaygroundServer {
                     }
                 }),
             )
+            // Jev-compatible gateway used by the interactive Kit JEV works.
+            .route(
+                "/v1/decide",
+                post({
+                    let engine = self.engine.clone();
+                    move |body: Json<serde_json::Value>| {
+                        let engine = engine.clone();
+                        async move { handle_kit_decide(engine, body).await }
+                    }
+                }),
+            )
             .route("/login", get(handle_login_page))
             .route("/api/auth/login", post(handle_login))
             .route("/api/auth/logout", post(handle_logout))
@@ -1466,6 +1477,93 @@ async fn handle_kit_test_all(engine: Arc<JevTypedJudgeEngine>) -> axum::response
         Err(erro) => (
             axum::http::StatusCode::INTERNAL_SERVER_ERROR,
             Json(serde_json::json!({ "error": erro })),
+        )
+            .into_response(),
+    }
+}
+
+/// Jev-compatible `POST /v1/decide` gateway consumed by the 17 interactive
+/// Kit JEV works (`JEV_GATEWAY_URL` + `JEV_GATEWAY_TOKEN` in `kit.mjs`).
+/// It preserves the wrapper shape expected by the kit while running every
+/// decision on the local ALR typed judge engine.
+async fn handle_kit_decide(
+    engine: Arc<JevTypedJudgeEngine>,
+    Json(body): Json<serde_json::Value>,
+) -> axum::response::Response {
+    use axum::http::StatusCode;
+    let started = std::time::Instant::now();
+    let app_id = body
+        .get("app")
+        .and_then(|value| value.as_str())
+        .unwrap_or("")
+        .to_string();
+    let request: JevDecisionRequest = match serde_json::from_value(body) {
+        Ok(request) => request,
+        Err(erro) => {
+            return (
+                StatusCode::BAD_REQUEST,
+                Json(serde_json::json!({
+                    "ok": false,
+                    "error": {
+                        "code": "bad_request",
+                        "message": format!("invalid decision request: {erro}")
+                    }
+                })),
+            )
+                .into_response()
+        }
+    };
+    if request.questions.is_empty() {
+        return (
+            StatusCode::BAD_REQUEST,
+            Json(serde_json::json!({
+                "ok": false,
+                "error": { "code": "bad_request", "message": "questions must not be empty" }
+            })),
+        )
+            .into_response();
+    }
+    if request.questions.len() > 160 {
+        return (
+            StatusCode::BAD_REQUEST,
+            Json(serde_json::json!({
+                "ok": false,
+                "error": { "code": "bad_request", "message": "at most 160 questions are allowed" }
+            })),
+        )
+            .into_response();
+    }
+    match engine.evaluate(&request) {
+        Ok(mut response) => {
+            crate::kit_jev::adapt_kit_gateway_response(&app_id, &request, &mut response);
+            let latency_ms = started.elapsed().as_millis() as u64;
+            let input_tokens = response.usage.input_tokens;
+            let output_tokens = response.usage.output_tokens;
+            Json(serde_json::json!({
+                "ok": true,
+                "cached": false,
+                "answers": response.answers,
+                "model": response.model,
+                "provider": "ALR local",
+                "usage": {
+                    "input_tokens": input_tokens,
+                    "output_tokens": output_tokens,
+                    "total_tokens": input_tokens + output_tokens,
+                    "cost": 0.0
+                },
+                "cost": 0.0,
+                "latency_ms": latency_ms,
+                "total_ms": latency_ms,
+                "id": response.id
+            }))
+            .into_response()
+        }
+        Err(erro) => (
+            StatusCode::BAD_REQUEST,
+            Json(serde_json::json!({
+                "ok": false,
+                "error": { "code": "invalid_request", "message": erro.to_string() }
+            })),
         )
             .into_response(),
     }

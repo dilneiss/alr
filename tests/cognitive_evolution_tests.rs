@@ -157,7 +157,7 @@ fn test_noul_abstains_when_evidence_is_insufficient() {
 
 #[test]
 fn test_noul_does_not_treat_question_examples_as_evidence() {
-// The instruction quotes "minha loja" as a counterexample. If that term were // i18n-exempt: Brazilian Portuguese counterexample fixture
+    // The instruction quotes "minha loja" as a counterexample. If that term were // i18n-exempt: Brazilian Portuguese counterexample fixture
     // used as a predicate, the state would look affirmative.
     let engine = JevTypedJudgeEngine::new();
     let question = noul(

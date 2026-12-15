@@ -103,8 +103,7 @@ impl BrowserSkill {
             // en "success"), so the success marker must not depend on the UI locale.
             state.alert_or_toast_present.as_ref().is_some_and(|t| {
                 let toast = t.to_lowercase();
-                toast.contains("success")
-                    || toast.contains("sucesso") // i18n-exempt: Portuguese success toast supports localized UIs.
+                toast.contains("success") || toast.contains("sucesso") // i18n-exempt: Portuguese success toast supports localized UIs.
             }) || state.has_element_with_text("Formal reply")
                 || state.has_element_with_text("Resposta formal") // i18n-exempt: Portuguese UI label retained for compatibility.
         } else if self.verification_rule == "ticket_opened" {

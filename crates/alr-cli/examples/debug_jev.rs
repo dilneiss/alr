@@ -28,10 +28,14 @@ fn main() {
                 let answer = response.answers.get(key);
                 let rendered = match answer {
                     Some(JevAnswerOutput::Noul { noul }) => format!("noul={noul:.2}"),
-                    Some(JevAnswerOutput::Choice { choice, confidence, .. }) => {
+                    Some(JevAnswerOutput::Choice {
+                        choice, confidence, ..
+                    }) => {
                         format!("choice={choice} conf={confidence:.2}")
                     }
-                    Some(JevAnswerOutput::Score { score, confidence, .. }) => {
+                    Some(JevAnswerOutput::Score {
+                        score, confidence, ..
+                    }) => {
                         format!("score={score:.2} conf={confidence:.2}")
                     }
                     other => format!("{other:?}"),

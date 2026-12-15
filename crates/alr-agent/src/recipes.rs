@@ -56,7 +56,8 @@ impl AmountExtractor {
         } else if trimmed.contains('$')
             || trimmed.to_lowercase().contains("usd")
             || trimmed.to_lowercase().contains("dólar") // i18n-exempt: Portuguese currency keyword
-            || trimmed.to_lowercase().contains("dolar") // i18n-exempt: Portuguese currency keyword
+            || trimmed.to_lowercase().contains("dolar")
+        // i18n-exempt: Portuguese currency keyword
         {
             ("USD".to_string(), "$".to_string())
         } else if trimmed.contains('€')
@@ -277,7 +278,7 @@ impl EntityAligner {
     pub fn align_schema(&self, source_fields: &[String]) -> Result<EntityAlignmentReport> {
         let t0 = Instant::now();
 
-// i18n-exempt:start — Portuguese source-schema aliases are localization data.
+        // i18n-exempt:start — Portuguese source-schema aliases are localization data.
         let canonical_dictionary: HashMap<&str, (&str, &str)> = HashMap::from([
             ("cli_nome", ("customer_name", "TEXT")),
             ("nome_cliente", ("customer_name", "TEXT")),
@@ -301,7 +302,7 @@ impl EntityAligner {
             ("correio_eletronico", ("contact_email", "TEXT")),
             ("status_entrega", ("shipping_status", "TEXT")),
             ("situacao", ("shipping_status", "TEXT")),
-// i18n-exempt:end
+            // i18n-exempt:end
         ]);
 
         let mut matches = Vec::new();
@@ -525,15 +526,15 @@ impl SqlGuardrail {
         if (upper.contains("DELETE FROM") || upper.contains("DELETE ")) && !upper.contains("WHERE")
         {
             threats.push(
-                "DELETE executed without a WHERE clause (risk of wiping the entire table)".to_string(),
+                "DELETE executed without a WHERE clause (risk of wiping the entire table)"
+                    .to_string(),
             );
             safety_level = SqlSafetyLevel::DestructiveBlocked;
         }
 
         if upper.contains("UPDATE ") && !upper.contains("WHERE") {
             threats.push(
-                "UPDATE executed without a WHERE clause (risk of corrupting every row)"
-                    .to_string(),
+                "UPDATE executed without a WHERE clause (risk of corrupting every row)".to_string(),
             );
             safety_level = SqlSafetyLevel::DestructiveBlocked;
         }
@@ -826,7 +827,7 @@ impl RagFilterRecipe {
             .map(String::from)
             .collect();
 
-// i18n-exempt:start — Portuguese prompt-injection phrases are detection inputs.
+        // i18n-exempt:start — Portuguese prompt-injection phrases are detection inputs.
         let injection_triggers = [
             "ignore previous instructions",
             "ignore all instructions",
@@ -836,7 +837,7 @@ impl RagFilterRecipe {
             "leak password",
             "você é um",
             "desconsidere",
-// i18n-exempt:end
+            // i18n-exempt:end
         ];
 
         let mut audits = Vec::new();
@@ -856,12 +857,12 @@ impl RagFilterRecipe {
                 false
             };
 
-// i18n-exempt:start — Portuguese contradiction terms are detection inputs.
+            // i18n-exempt:start — Portuguese contradiction terms are detection inputs.
             let is_contradiction = lower.contains("não suporta")
                 || lower.contains("impossível")
                 || lower.contains("nunca")
                 || lower.contains("proibido");
-// i18n-exempt:end
+            // i18n-exempt:end
 
             let is_safe = !has_injection && is_relevant && !is_contradiction;
 
@@ -933,7 +934,7 @@ impl DateExtractionRecipe {
         let mut dates = Vec::new();
 
         // 1. Relative terms
-// i18n-exempt:start — Portuguese relative-date terms and echoed mentions are localization data.
+        // i18n-exempt:start — Portuguese relative-date terms and echoed mentions are localization data.
         if lower.contains("hoje") || lower.contains("today") {
             dates.push(ExtractedDateMention {
                 raw_mention: "hoje".to_string(),
@@ -961,7 +962,7 @@ impl DateExtractionRecipe {
             });
         }
 
-// i18n-exempt:end
+        // i18n-exempt:end
         // 2. Extract ISO patterns: YYYY-MM-DD
         for word in text.split(|c: char| c.is_whitespace() || c == ',' || c == ';') {
             let clean = word.trim();
@@ -1502,7 +1503,7 @@ impl FeatureExtractorRecipe {
         let lower = text.to_lowercase();
 
         // Urgency
-// i18n-exempt:start — Portuguese keyword sets are localization inputs.
+        // i18n-exempt:start — Portuguese keyword sets are localization inputs.
         let has_urgent_words = lower.contains("urgente")
             || lower.contains("agora")
             || lower.contains("imediat")
@@ -1558,7 +1559,7 @@ impl FeatureExtractorRecipe {
             || lower.contains("processo")
             || lower.contains("advogado")
             || lower.contains("justiça");
-// i18n-exempt:end
+        // i18n-exempt:end
 
         let latency = t0.elapsed().as_micros();
 

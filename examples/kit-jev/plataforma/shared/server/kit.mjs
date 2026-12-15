@@ -11,6 +11,7 @@ import { fileURLToPath } from 'node:url';
 
 const SHARED_UI = fileURLToPath(new URL('../ui/', import.meta.url));
 const GATEWAY = process.env.JEV_GATEWAY_URL || 'http://127.0.0.1:8787';
+const GATEWAY_TOKEN = (process.env.JEV_GATEWAY_TOKEN || '').trim();
 
 const MIME = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8',
@@ -56,7 +57,11 @@ export async function callJev({ app, state, questions, ip = '', cache = false, m
   let r, j;
   try {
     r = await fetch(`${GATEWAY}/v1/decide`, {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        ...(GATEWAY_TOKEN ? { Authorization: `Bearer ${GATEWAY_TOKEN}` } : {}),
+      },
       body: JSON.stringify({ app, state, questions, cache, model, meta: { ip } }),
     });
     j = await r.json();

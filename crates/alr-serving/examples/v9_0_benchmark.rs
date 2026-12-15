@@ -409,7 +409,7 @@ fn build_training_corpus(
                 .desc_en
                 .clone(),
         ];
-        if neg_q.contains("Não") || neg_q.contains("cartão") { // i18n-exempt: Portuguese semantic-evaluation input fixture
+        if neg_q.contains("Não") || neg_q.contains("cartão") { /* i18n-exempt: Portuguese semantic-evaluation input fixture */
             cands = vec![
                 v9_meta.train_families[true_fam].desc_pt.clone(),
                 v9_meta.train_families["cancel_transfer"].desc_pt.clone(),

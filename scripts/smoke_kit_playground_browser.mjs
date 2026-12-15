@@ -10,7 +10,9 @@ import { setTimeout as delay } from 'node:timers/promises';
 
 const url = process.argv[2];
 const password = process.argv[3] || '';
-const screenshotPath = process.argv[4] || '';
+const extraArgs = process.argv.slice(4);
+const fullSweep = extraArgs.includes('--full');
+const screenshotPath = extraArgs.find((arg) => arg && !arg.startsWith('--')) || '';
 assert.ok(url, 'usage: node scripts/smoke_kit_playground_browser.mjs URL PASSWORD [SCREENSHOT.png]');
 
 const browserPath = [
@@ -81,7 +83,7 @@ try {
             const value = await evaluate(expression);
             if (value) return value;
             if (Date.now() > deadline) throw new Error(`Timeout waiting for ${label}`);
-            await delay(100);
+            await delay(25);
         }
     };
     const modalHidden = () => evaluate(`document.getElementById('kit-modal').hidden`);
@@ -187,8 +189,16 @@ try {
     })`);
     assert.ok(workDetail.title.includes('Mini Cluely'));
     assert.ok(workDetail.notice.includes('17 interactive apps') && workDetail.notice.includes('examples/kit-jev/apps/cluely'));
+    assert.ok(workDetail.notice.includes('JEV_GATEWAY_URL') && workDetail.notice.includes('POST /v1/decide'));
     assert.equal(workDetail.run, false);
     assert.equal(workDetail.chips, 0);
+    await evaluate(`document.getElementById('det-gateway-btn').click(); true`);
+    await waitFor(`document.getElementById('det-gateway-out').textContent.includes('"provider": "ALR local"')`, 'cluely gateway result');
+    const gatewayResult = await evaluate(`document.getElementById('det-gateway-out').textContent`);
+    assert.ok(gatewayResult.includes('"answers"') && gatewayResult.includes('"cost": 0'),
+        'interactive gateway test must show answers and zero cost');
+    assert.ok(gatewayResult.includes('"type": "noul"') && gatewayResult.includes('"type": "choice"'),
+        'interactive gateway test must show noul and choice answers');
     await evaluate(`document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })); true`);
     await closeModal();
 
@@ -313,6 +323,87 @@ try {
     await evaluate(`document.getElementById('fechar-modal').click(); true`);
     await closeModal();
 
+    // Optional full sweep: open all 100 cards and run every case in the real browser.
+    const sweep = { models: 0, batches: 0, questions: 0, labeled: 0, works: 0 };
+    if (fullSweep) {
+        const catalog = await evaluate(`fetch('/api/v1/kit/catalog').then((r) => r.json())`);
+        for (const summary of catalog.apps) {
+            try {
+                await openCard(summary.id);
+                if (!summary.modelo) {
+                    const notice = await evaluate(`document.querySelector('.detalhe-aviso')?.textContent || ''`);
+                    assert.ok(notice.includes(`examples/kit-jev/apps/${summary.id}`),
+                        'interactive notice must name the source folder');
+                    assert.equal(await evaluate(`Boolean(document.getElementById('det-run'))`), false);
+                    await evaluate(`document.getElementById('det-gateway-btn').click(); true`);
+                    await waitFor(
+                        `document.getElementById('det-gateway-out').textContent.includes('"provider": "ALR local"')`,
+                        `gateway test ${summary.id}`,
+                    );
+                    const gatewayText = await evaluate(`document.getElementById('det-gateway-out').textContent`);
+                    assert.ok(gatewayText.includes('"answers"') && gatewayText.includes('"cost": 0'),
+                        `gateway test ${summary.id} missing answers`);
+                    sweep.works += 1;
+                    await evaluate(`document.getElementById('fechar-modal').click(); true`);
+                    await closeModal();
+                    continue;
+                }
+                const detail = await evaluate(
+                    `fetch('/api/v1/kit/app/${encodeURIComponent(summary.id)}').then((r) => r.json())`,
+                );
+                const batches = detail.casos.length
+                    ? detail.casos.map((item) => ({ request: item.request, esperado: item.esperado || {} }))
+                    : [{ request: detail.smoke, esperado: {} }];
+                const chips = await evaluate(`document.querySelectorAll('.caso-chip').length`);
+                assert.equal(chips, batches.length, 'case chip count mismatch');
+                for (let idx = 0; idx < batches.length; idx++) {
+                    if (idx > 0) {
+                        await evaluate(`document.querySelectorAll('.caso-chip')[${idx}].click(); true`);
+                        await waitFor(
+                            `document.querySelectorAll('.caso-chip')[${idx}].classList.contains('ativo')`,
+                            `case ${idx + 1} active`,
+                        );
+                    }
+                    const qCount = Object.keys(batches[idx].request.questions || {}).length;
+                    const labeled = Object.keys(batches[idx].esperado || {}).length;
+                    const status = await runDetail();
+                    assert.ok(status.startsWith('Done in'), `run failed: ${status}`);
+                    const dom = await evaluate(`({
+                        questions: document.querySelectorAll('.q-card').length,
+                        cards: document.querySelectorAll('#det-resultado .res-card').length,
+                        correct: document.querySelectorAll('#det-resultado .res-badge.correct').length,
+                        incorrect: document.querySelectorAll('#det-resultado .res-badge.incorrect').length,
+                        abstained: document.querySelectorAll('#det-resultado .res-badge.abstained').length,
+                        unlabeled: document.querySelectorAll('#det-resultado .res-badge.unlabeled').length,
+                        expected: document.querySelectorAll('#det-resultado .ans-value.expected-val').length,
+                        raw: document.querySelector('#det-resultado details.raw-response pre')?.textContent || ''
+                    })`);
+                    assert.equal(dom.questions, qCount, 'question cards mismatch');
+                    assert.equal(dom.cards, qCount, 'result cards mismatch');
+                    assert.equal(dom.correct, labeled, 'correct badge mismatch');
+                    assert.equal(dom.incorrect, 0, 'incorrect badge present');
+                    assert.equal(dom.abstained, 0, 'abstained badge present');
+                    assert.equal(dom.unlabeled, qCount - labeled, 'unlabeled badge mismatch');
+                    assert.equal(dom.expected, labeled, 'answer-key value mismatch');
+                    assert.ok(dom.raw.includes('"answers"'), 'raw response missing');
+                    sweep.batches += 1;
+                    sweep.questions += qCount;
+                    sweep.labeled += labeled;
+                }
+                sweep.models += 1;
+                await evaluate(`document.getElementById('fechar-modal').click(); true`);
+                await closeModal();
+            } catch (err) {
+                throw new Error(`full UI sweep failed at ${summary.id}: ${err.message}`);
+            }
+        }
+        assert.equal(sweep.works, 17, `interactive works: ${sweep.works}`);
+        assert.equal(sweep.models, 83, `models: ${sweep.models}`);
+        assert.equal(sweep.batches, 222, `batches: ${sweep.batches}`);
+        assert.equal(sweep.questions, 2053, `questions: ${sweep.questions}`);
+        assert.equal(sweep.labeled, 1431, `labels: ${sweep.labeled}`);
+    }
+
     // Aggregate test-all from the browser session (session cookie, no bearer token).
     await setSearch('caixa-ferramenta');
     await evaluate(`document.getElementById('btn-testar').click(); true`);
@@ -354,11 +445,45 @@ try {
         writeFileSync(screenshotPath, Buffer.from(shot.data, 'base64'));
     }
 
+    // Narrow mobile viewport: catalog and modal must stack without overflow.
+    await send('Emulation.setDeviceMetricsOverride', {
+        width: 390, height: 844, deviceScaleFactor: 1, mobile: true,
+    });
+    await send('Page.navigate', { url: `${url}/kit` });
+    await waitFor(`document.querySelectorAll('#secoes .app').length === 100`, 'mobile catalog');
+    await waitFor(`document.getElementById('f-contagem').textContent === '100 of 100 apps'`, 'mobile count');
+    const mobile = await evaluate(`({
+        width: window.innerWidth,
+        scrollWidth: document.documentElement.scrollWidth,
+        cardWidth: document.querySelector('#secoes .app').getBoundingClientRect().width
+    })`);
+    assert.ok(mobile.width <= 400, `unexpected mobile viewport: ${mobile.width}`);
+    assert.ok(mobile.scrollWidth <= mobile.width + 1,
+        `mobile horizontal overflow: ${mobile.scrollWidth} > ${mobile.width}`);
+    assert.ok(mobile.cardWidth <= mobile.width, 'mobile card wider than viewport');
+    await openCard('caixa-ferramenta');
+    await waitFor(`Boolean(document.getElementById('det-run'))`, 'mobile detail');
+    const mobileModal = await evaluate(`({
+        panelWidth: document.querySelector('.modal-panel').getBoundingClientRect().width,
+        stateWidth: document.getElementById('det-state').getBoundingClientRect().width,
+        columns: getComputedStyle(document.querySelector('.det-grid')).gridTemplateColumns.trim().split(/\s+/).length
+    })`);
+    assert.ok(mobileModal.panelWidth <= 390, `mobile modal overflow: ${mobileModal.panelWidth}`);
+    assert.ok(mobileModal.stateWidth > 150, 'mobile state editor too narrow');
+    assert.equal(mobileModal.columns, 1, `mobile modal grid columns: ${mobileModal.columns}`);
+    const mobileStatus = await runDetail();
+    assert.ok(mobileStatus.includes('1/1 labeled questions correct'), `mobile run: ${mobileStatus}`);
+    await evaluate(`document.getElementById('fechar-modal').click(); true`);
+    await closeModal();
+    await send('Emulation.clearDeviceMetricsOverride');
+
     assert.deepEqual(browserErrors, [], `browser errors: ${browserErrors.join(' | ')}`);
     console.log(JSON.stringify({
         cards: 100,
         filters: { models: 83, examples: 49, answerKey: 42 },
         examples: { caixa: 6, alarme: 18, smokeOnly: smokeInfo.questions },
+        fullSweep: fullSweep ? sweep : 'skipped (use --full)',
+        mobile: '390x844 ok',
         aggregate: {
             executed: aggregate.executed,
             labeled: '1431/1431',

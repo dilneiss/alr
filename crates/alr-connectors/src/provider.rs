@@ -119,7 +119,7 @@ impl ExternalConnector for HelpdeskSaaSConnector {
                     .unwrap_or("ext_ticket_9001");
                 let reply = action.parameters["reply"]
                     .as_str()
-            .unwrap_or("Reply confirmed");
+                    .unwrap_or("Reply confirmed");
 
                 let mut guard = self.provider.tickets.write();
                 if let Some(t) = guard.get_mut(tid) {

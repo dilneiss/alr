@@ -96,7 +96,8 @@ impl BrowserDriver for ChromiumCdpDriver {
         if expr.contains("login")
             || expr.contains("auth")
             || expr.contains("Entrar") // i18n-exempt: Portuguese labels in the browser fixture
-            || expr.contains("Acessar painel") // i18n-exempt: Portuguese labels in the browser fixture
+            || expr.contains("Acessar painel")
+        // i18n-exempt: Portuguese labels in the browser fixture
         {
             app.authenticated = true;
             app.current_route = "/dashboard".to_string();
@@ -108,7 +109,7 @@ impl BrowserDriver for ChromiumCdpDriver {
         } else if expr.contains("reply")
             || expr.contains("send-reply")
             || expr.contains("submit-response")
-            || expr.contains("Enviar resposta") // i18n-exempt: Portuguese labels in the browser fixture
+            || expr.contains("Enviar resposta") /* i18n-exempt: Portuguese label in the browser fixture */
         {
             if let Some(t) = app.tickets.get_mut("1001") {
                 t.status = "Resolved".to_string();
@@ -116,7 +117,8 @@ impl BrowserDriver for ChromiumCdpDriver {
                     .push("Formal response recorded via automation.".to_string());
             }
             app.toast_message = Some("Response sent successfully!".to_string());
-        } else if expr.contains("escalate") || expr.contains("Escalonar") { // i18n-exempt: Portuguese labels in the browser fixture
+        } else if expr.contains("escalate") || expr.contains("Escalonar") {
+            // i18n-exempt: Portuguese labels in the browser fixture
             if let Some(t) = app.tickets.get_mut("1001") {
                 t.status = "Escalated".to_string();
             }

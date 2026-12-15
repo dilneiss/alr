@@ -1354,7 +1354,10 @@ mod tests {
             best_latency = best_latency.min(res.latency_micros);
         }
 
-        assert_eq!(res.category_path, "Electronics > Mobile Phones and Smartphones");
+        assert_eq!(
+            res.category_path,
+            "Electronics > Mobile Phones and Smartphones"
+        );
         assert_eq!(res.method, ClassificationMethod::DeterministicRule);
         assert_eq!(res.confidence, 1.0);
         assert!(res.tags.contains(&"apple".to_string()));
@@ -1375,7 +1378,10 @@ mod tests {
 
         let res = engine.classify_sync(&item);
 
-        assert_eq!(res.category_path, "Electronics > Mobile Phones and Smartphones");
+        assert_eq!(
+            res.category_path,
+            "Electronics > Mobile Phones and Smartphones"
+        );
         assert_eq!(res.method, ClassificationMethod::TypedDecisionSoftmax);
         assert!(
             res.confidence >= 0.40,
@@ -1400,7 +1406,10 @@ mod tests {
             res.category_path,
             "Electronics > Mobile Phones and Smartphones > Acessórios"
         );
-        assert_ne!(res.category_path, "Electronics > Mobile Phones and Smartphones");
+        assert_ne!(
+            res.category_path,
+            "Electronics > Mobile Phones and Smartphones"
+        );
     }
 
     #[test]
@@ -1508,7 +1517,10 @@ mod tests {
             .with_brand("Samsung");
 
         let res = engine.classify(&item).await;
-        assert_eq!(res.category_path, "Electronics > Mobile Phones and Smartphones");
+        assert_eq!(
+            res.category_path,
+            "Electronics > Mobile Phones and Smartphones"
+        );
         assert_eq!(res.method, ClassificationMethod::DeterministicRule);
     }
 
@@ -1547,16 +1559,16 @@ mod tests {
         let t1 = ProductCatalogItem::new("H-01", "Apple MacBook Pro 16 M3 Max").with_brand("Apple");
         let r1 = engine.classify_sync(&t1);
         assert_eq!(r1.method, ClassificationMethod::DeterministicRule);
-        assert_eq!(
-            r1.category_path,
-            "Electronics > Computers and IT > Laptops"
-        );
+        assert_eq!(r1.category_path, "Electronics > Computers and IT > Laptops");
 
         // Tier 2: Typed decision with softmax keywords
         let t2 = ProductCatalogItem::new("H-02", "Aparelho Celular Motorola Moto G54 5G 256GB");
         let r2 = engine.classify_sync(&t2);
         assert_eq!(r2.method, ClassificationMethod::TypedDecisionSoftmax);
-        assert_eq!(r2.category_path, "Electronics > Mobile Phones and Smartphones");
+        assert_eq!(
+            r2.category_path,
+            "Electronics > Mobile Phones and Smartphones"
+        );
 
         // Tier 3: Semantic fallback with no exact keywords
         let t3 = ProductCatalogItem::new("H-03", "Mobiliário para Postura Relax")

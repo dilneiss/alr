@@ -236,7 +236,10 @@ impl QaAutomationEngine {
                     results.push(QaAssertionResult {
                         name: format!("Fill {}", selector),
                         passed: true,
-                        message: format!("Field '{}' was filled with the specified value", selector),
+                        message: format!(
+                            "Field '{}' was filled with the specified value",
+                            selector
+                        ),
                         self_healed: false,
                         duration_ms: step_start.elapsed().as_millis() as u64,
                     });
@@ -292,7 +295,10 @@ impl QaAutomationEngine {
                                 fallback_role.as_ref().unwrap()
                             )
                         } else if success {
-                            format!("Button '{}' was clicked and triggered a state change", selector)
+                            format!(
+                                "Button '{}' was clicked and triggered a state change",
+                                selector
+                            )
                         } else {
                             format!("Element '{}' was not found in the DOM", selector)
                         },
@@ -479,7 +485,9 @@ impl QaAutomationEngine {
                     results.push(QaAssertionResult {
                         name: "Panic and Crash Absence Assertion".to_string(),
                         passed,
-                        message: "Process completed with full integrity and no panics or memory crashes".to_string(),
+                        message:
+                            "Process completed with full integrity and no panics or memory crashes"
+                                .to_string(),
                         self_healed: false,
                         duration_ms: start.elapsed().as_millis() as u64,
                     });

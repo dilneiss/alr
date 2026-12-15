@@ -272,17 +272,14 @@ impl A2APipelineRunner {
             "Billing Resolution",
         );
         a2.description =
-            "Processes refunds, validates PIX payments, and audits withdrawals with idempotency".to_string();
+            "Processes refunds, validates PIX payments, and audits withdrawals with idempotency"
+                .to_string();
         a2.capabilities = vec![
             "refund_processing".to_string(),
             "pix_reconciliation".to_string(),
         ];
 
-        let mut a3 = AgentCard::new(
-            "agent_guardrail",
-            "Governance & Risk Agent",
-            "Safety Gate",
-        );
+        let mut a3 = AgentCard::new("agent_guardrail", "Governance & Risk Agent", "Safety Gate");
         a3.description =
             "Evaluates SQL queries and rules before authorizing database mutations".to_string();
         a3.capabilities = vec!["sql_safety_check".to_string(), "rate_limiting".to_string()];

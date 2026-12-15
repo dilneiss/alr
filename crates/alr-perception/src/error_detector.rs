@@ -138,7 +138,7 @@ impl ScreenErrorDetector {
         }
 
         // 3. HTTP status codes inside text
-        if lower.contains("500 internal server error") || lower.contains("500 erro interno") { // i18n-exempt: Portuguese error signature
+        if lower.contains("500 internal server error") || lower.contains("500 erro interno") { /* i18n-exempt: Portuguese server error signature */
             return ScreenErrorVerdict {
                 is_error: true,
                 error_type: Some(ErrorScreenType::HttpError {
@@ -162,7 +162,7 @@ impl ScreenErrorDetector {
                 should_emergency_stop: true,
             };
         }
-        if lower.contains("503 service unavailable") || lower.contains("serviço indisponível") {
+        if lower.contains("503 service unavailable") || lower.contains("serviço indisponível") { /* i18n-exempt: Portuguese server error signature */
             return ScreenErrorVerdict {
                 is_error: true,
                 error_type: Some(ErrorScreenType::HttpError {
@@ -174,7 +174,7 @@ impl ScreenErrorDetector {
                 should_emergency_stop: true,
             };
         }
-        if lower.contains("404 not found") || lower.contains("404 não encontrado") {
+        if lower.contains("404 not found") || lower.contains("404 não encontrado") { /* i18n-exempt: Portuguese server error signature */
             return ScreenErrorVerdict {
                 is_error: true,
                 error_type: Some(ErrorScreenType::HttpError {
@@ -209,7 +209,7 @@ impl ScreenErrorDetector {
             "an unexpected error has occurred",
             "oops! something went wrong",
             "algo deu errado",
-            "ocorreu um erro inesperado",
+            "ocorreu um erro inesperado", /* i18n-exempt: Portuguese modal-error signature */
         ];
 
         for kw in modal_keywords {

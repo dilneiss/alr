@@ -49,7 +49,7 @@ pub struct JevTradingDecision {
     pub probability_hold: f64,
     pub confidence: f64,
     pub market_regime: String,
-    pub confluence_score: usize, // 0 a 4 pilares ativos
+    pub confluence_score: usize, // 0 to 4 active pillars
     pub confluence_factors: Vec<String>,
     pub position_size_multiplier: f64, // 1.0x to 1.50x based on Kelly / Calibrated Confidence
     pub rationale: String,
@@ -1967,9 +1967,9 @@ impl ExchangeSimulationConfig {
     pub fn b3() -> Self {
         Self {
             name: "B3 Brasil Bolsa Balcão".to_string(), // i18n-exempt: official Brazilian stock-exchange name
-            maker_fee_pct: 0.0003, // 0.03%
-            taker_fee_pct: 0.0003, // 0.03%
-            slippage_pct: 0.0005,  // 0.05%
+            maker_fee_pct: 0.0003,                      // 0.03%
+            taker_fee_pct: 0.0003,                      // 0.03%
+            slippage_pct: 0.0005,                       // 0.05%
         }
     }
     pub fn forex() -> Self {
@@ -3550,7 +3550,7 @@ impl CryptoTraderEngine {
         let profit_factor = if gross_losses > 1e-6 {
             gross_gains / gross_losses
         } else if gross_gains > 0.0 {
-            10.0 // Sem perdas, fator de lucro máximo
+            10.0 // No losses; maximum profit factor.
         } else {
             1.0
         };

@@ -64,20 +64,27 @@ pub fn normalize_marketing_text(text: &str) -> String {
     out
 }
 
-/// Extrai palavras-chave significativas excluindo stopwords comuns
+/// Extracts meaningful keywords while excluding common stop words.
 pub fn extract_keywords(text: &str) -> Vec<String> {
     let normalized = normalize_marketing_text(text);
+    // i18n-exempt:start: Portuguese and English stop words are localized classifier inputs.
     let stopwords: HashSet<&'static str> = [
-        "a", "o", "as", "os", "de", "do", "da", "dos", "das", "em", "no", "na", "nos", "nas", // i18n-exempt: Portuguese search phrases and accent data are localization inputs.
-        "para", "pra", "com", "por", "um", "uma", "uns", "umas", "se", "que", "e", "ou", "mais", // i18n-exempt: Portuguese search phrases and accent data are localization inputs.
-        "mas", "como", "ao", "aos", "pelo", "pela", "pelos", "pelas", "este", "esta", "isso", // i18n-exempt: Portuguese search phrases and accent data are localization inputs.
-        "esse", "essa", "aquele", "aquela", "seu", "sua", "seus", "suas", "meu", "minha", "voce", // i18n-exempt: Portuguese search phrases and accent data are localization inputs.
-        "voces", "ele", "ela", "eles", "elas", "nos", "the", "and", "or", "for", "with", "in", // i18n-exempt: Portuguese search phrases and accent data are localization inputs.
+        "a", "o", "as", "os", "de", "do", "da", "dos", "das", "em", "no", "na", "nos",
+        "nas", // i18n-exempt: Portuguese search phrases and accent data are localization inputs.
+        "para", "pra", "com", "por", "um", "uma", "uns", "umas", "se", "que", "e", "ou",
+        "mais", // i18n-exempt: Portuguese search phrases and accent data are localization inputs.
+        "mas", "como", "ao", "aos", "pelo", "pela", "pelos", "pelas", "este", "esta",
+        "isso", // i18n-exempt: Portuguese search phrases and accent data are localization inputs.
+        "esse", "essa", "aquele", "aquela", "seu", "sua", "seus", "suas", "meu", "minha",
+        "voce", // i18n-exempt: Portuguese search phrases and accent data are localization inputs.
+        "voces", "ele", "ela", "eles", "elas", "nos", "the", "and", "or", "for", "with",
+        "in", // i18n-exempt: Portuguese search phrases and accent data are localization inputs.
         "on", "at", "to", "by", "of", "from",
     ]
     .iter()
     .copied()
     .collect();
+    // i18n-exempt:end
 
     normalized
         .split_whitespace()
@@ -593,14 +600,14 @@ impl CreativeTagging {
         let norm = normalize_marketing_text(ad_copy);
         let mut triggers = Vec::new();
 
-        // 1. Detectar HookType
+        // 1. Detect the hook type.
         let (hook_type, hook_conf) = if norm.contains("cansado de")
             || norm.contains("perdendo tempo")
             || norm.contains("frustrado com")
             || norm.contains("gargalo")
             || norm.contains("dor de cabeca")
             || norm.contains("prejuizo")
-            || norm.contains("erro que") // i18n-exempt: Portuguese search phrases and accent data are localization inputs.
+            || norm.contains("erro que") /* i18n-exempt: Portuguese search phrase input */
         {
             triggers.push("Hook: Pain/Problem Agitation".to_string());
             (HookType::ProblemAgitation, 0.94)
@@ -608,7 +615,7 @@ impl CreativeTagging {
             || norm.contains("poucos sabem")
             || norm.contains("ninguem te conta")
             || norm.contains("metodo oculto")
-            || norm.contains("como descobri") // i18n-exempt: Portuguese search phrases and accent data are localization inputs.
+            || norm.contains("como descobri") /* i18n-exempt: Portuguese search phrase input */
         {
             triggers.push("Hook: Curiosity Gap".to_string());
             (HookType::CuriosityGap, 0.92)
@@ -626,7 +633,7 @@ impl CreativeTagging {
             || norm.contains("o mito de")
             || norm.contains("esta errado") // i18n-exempt: Portuguese search phrases and accent data are localization inputs.
             || norm.contains("nunca mais faca") // i18n-exempt: Portuguese search phrases and accent data are localization inputs.
-            || norm.contains("mentiram para voce") // i18n-exempt: Portuguese search phrases and accent data are localization inputs.
+            || norm.contains("mentiram para voce") /* i18n-exempt: Portuguese search phrase input */
         {
             triggers.push("Hook: Contrarian / Myth Busting".to_string());
             (HookType::Contrarian, 0.93)
@@ -634,14 +641,14 @@ impl CreativeTagging {
             || norm.contains("depois:") // i18n-exempt: Portuguese search phrases and accent data are localization inputs.
             || norm.contains("transformacao")
             || norm.contains("de 0 a")
-            || norm.contains("em apenas 30 dias") // i18n-exempt: Portuguese search phrases and accent data are localization inputs.
+            || norm.contains("em apenas 30 dias") /* i18n-exempt: Portuguese search phrase input */
         {
             triggers.push("Hook: Before and After".to_string());
             (HookType::BeforeAfter, 0.90)
         } else if norm.contains("?")
             && (norm.starts_with("voce") // i18n-exempt: Portuguese search phrases and accent data are localization inputs.
                 || norm.starts_with("ja imaginou")
-                || norm.starts_with("como seria")) // i18n-exempt: Portuguese search phrases and accent data are localization inputs.
+                || norm.starts_with("como seria")) /* i18n-exempt: Portuguese search phrase input */
         {
             triggers.push("Hook: Intriguing Question".to_string());
             (HookType::QuestionHook, 0.88)
@@ -746,12 +753,12 @@ impl CreativeTagging {
             (OfferType::DirectSale, 0.86)
         };
 
-        // 4. Detectar TargetAudience
+        // 4. Detect the target audience.
         let (target_audience, audience_conf) = if norm.contains("agencia")
             || norm.contains("gestor de trafego")
             || norm.contains("freelancer")
             || norm.contains("social media")
-            || norm.contains("seus clientes") // i18n-exempt: Portuguese search phrases and accent data are localization inputs.
+            || norm.contains("seus clientes") /* i18n-exempt: Portuguese search phrase input */
         {
             triggers.push("Audience: Agency & Marketing Specialist".to_string());
             (TargetAudience::AgencyMarketer, 0.94)
@@ -770,7 +777,7 @@ impl CreativeTagging {
             || norm.contains("enterprise")
             || norm.contains("c-level")
             || norm.contains("sua equipe") // i18n-exempt: Portuguese search phrases and accent data are localization inputs.
-            || norm.contains("empresa com mais de") // i18n-exempt: Portuguese search phrases and accent data are localization inputs.
+            || norm.contains("empresa com mais de") /* i18n-exempt: Portuguese search phrase input */
         {
             triggers.push("Audience: B2B Decision Maker".to_string());
             (TargetAudience::B2bDecisionMaker, 0.93)
@@ -915,7 +922,10 @@ impl LandingPageMatch {
         let message_match_clamped = message_match.clamp(1.0, 10.0);
 
         if headline_overlap < 0.25 {
-            discrepancies.push("The ad's main promise is not explicitly reflected in the landing page's H1.".to_string());
+            discrepancies.push(
+                "The ad's main promise is not explicitly reflected in the landing page's H1."
+                    .to_string(),
+            );
             suggestions.push(format!(
                 "Align the page's H1 with the ad headline: '{}'.",
                 ad.headline
@@ -955,8 +965,9 @@ impl LandingPageMatch {
                 }
             } else {
                 offer_score -= 2.0;
-                discrepancies
-                    .push("Price mentioned in the ad is missing from the landing page.".to_string());
+                discrepancies.push(
+                    "Price mentioned in the ad is missing from the landing page.".to_string(),
+                );
             }
         }
         let offer_score_clamped = offer_score.clamp(1.0, 10.0);
@@ -1241,8 +1252,7 @@ impl InternalLinkMap {
                     0.05,
                     "".to_string(),
                     AnchorType::TopicalEntity,
-                    "Unrelated topics. A link would create unnecessary semantic noise."
-                        .to_string(),
+                    "Unrelated topics. A link would create unnecessary semantic noise.".to_string(),
                     "Neutral: prevents relevance dilution.",
                 )
             };
@@ -1424,7 +1434,8 @@ impl CannibalizationDetector {
             (
                 CannibalizationSeverity::None,
                 CannibalizationAction::KeepBoth,
-                "Keep both pages separate; they serve different search intents without conflict.".to_string(),
+                "Keep both pages separate; they serve different search intents without conflict."
+                    .to_string(),
                 "Low / None: Healthy coexistence in search results.".to_string(),
             )
         };
@@ -1572,7 +1583,10 @@ impl ThinPageGate {
         } else {
             (
                 4.0,
-                Some("Low data density: no numbers, tables, code examples, or structured steps.".to_string()),
+                Some(
+                    "Low data density: no numbers, tables, code examples, or structured steps."
+                        .to_string(),
+                ),
             )
         };
         if let Some(iss) = density_issue {
@@ -1609,7 +1623,10 @@ impl ThinPageGate {
                 "Detectados {} clichês genéricos de IA/enchimento textual (fluff).", // i18n-exempt: Portuguese search phrases and accent data are localization inputs.
                 fluff_count
             ));
-            checklist.push("Remove lengthy introductions and empty slogans; get straight to practical value.".to_string());
+            checklist.push(
+                "Remove lengthy introductions and empty slogans; get straight to practical value."
+                    .to_string(),
+            );
         }
 
         // 4. Heading structure (H2s)
@@ -2039,8 +2056,9 @@ impl CompetitorCitationTracker {
                 name: comp,
                 mention_count: count,
                 citation_rate: (rate * 10.0).round() / 10.0,
-                dominant_context: "Recommended as an alternative or default reference for the category"
-                    .to_string(),
+                dominant_context:
+                    "Recommended as an alternative or default reference for the category"
+                        .to_string(),
             });
         }
         comp_sov.sort_by_key(|a| std::cmp::Reverse(a.mention_count));
@@ -2232,7 +2250,7 @@ impl ConvertingTermsGapFinder {
                     )
                 } else if norm_query.contains("calculadora")
                     || norm_query.contains("simulador") // i18n-exempt: Portuguese search phrases and accent data are localization inputs.
-                    || norm_query.contains("custo") // i18n-exempt: Portuguese search phrases and accent data are localization inputs.
+                    || norm_query.contains("custo") /* i18n-exempt: Portuguese search phrase input */
                 {
                     (
                         ContentFormatRecommendation::InteractiveCalculator,

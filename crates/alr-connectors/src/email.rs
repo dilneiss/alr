@@ -612,7 +612,7 @@ impl EmailTriageProcessor {
             "indignado",
             "indignada",
             "exijo meu dinheiro", // i18n-exempt: Portuguese sentiment input keyword
-            "nunca mais", // i18n-exempt: Portuguese sentiment input keyword
+            "nunca mais",         // i18n-exempt: Portuguese sentiment input keyword
             "golpe",
             "estou esperando há dias", // i18n-exempt: Portuguese sentiment input keyword
             "estou esperando ha dias",
@@ -755,8 +755,7 @@ impl EmailTriageProcessor {
                     "High-value cancellation or enterprise plan termination request. Retention approval is required."
                         .to_string()
                 } else {
-                    "Cancellation and refund request recorded for human handling."
-                        .to_string()
+                    "Cancellation and refund request recorded for human handling.".to_string()
                 },
                 task_id: None,
                 approval_id: None,
@@ -881,10 +880,13 @@ impl EmailTriageProcessor {
 
         if is_commercial {
             let kb_guard = self.knowledge_base.read();
-            let article = kb_guard.get("comercial_planos").cloned().unwrap_or_else(|| {
-                "Thank you for your interest in our services. Our sales team will contact you."
-                    .to_string()
-            });
+            let article = kb_guard
+                .get("comercial_planos")
+                .cloned()
+                .unwrap_or_else(|| {
+                    "Thank you for your interest in our services. Our sales team will contact you."
+                        .to_string()
+                });
 
             let reply = format!(
                 "Hello! Thank you for contacting us about our commercial solutions.\n\n{}",
@@ -1212,7 +1214,10 @@ mod tests {
         let verdict_exchange = processor.triage(&email_exchange);
         assert_eq!(verdict_exchange.category, EmailCategory::Suporte);
         assert!(!verdict_exchange.requires_human_approval);
-        assert!(verdict_exchange.automated_reply.unwrap().contains("7 calendar days"));
+        assert!(verdict_exchange
+            .automated_reply
+            .unwrap()
+            .contains("7 calendar days"));
     }
 
     #[test]

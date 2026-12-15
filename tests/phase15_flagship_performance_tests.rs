@@ -64,7 +64,7 @@ fn test_lock_free_ring_buffer_concurrency() {
 
     let mut handles = Vec::new();
 
-// Concurrent producers.
+    // Concurrent producers.
     for p_id in 0..num_producers {
         let buf_clone = buffer.clone();
         handles.push(thread::spawn(move || {
