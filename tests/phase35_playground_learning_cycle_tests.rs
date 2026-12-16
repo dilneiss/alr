@@ -56,12 +56,12 @@ fn choice_router_matches_criteria_text_not_just_option_label() {
     assert_eq!(
         labels.len(),
         unique.len(),
-        "candidatos duplicados: {labels:?}"
+        "duplicate candidates: {labels:?}"
     );
 }
 
 /// A function word cannot create adherence: "with" in the state cannot elect a level
-/// cujo texto contenha "without".
+/// whose text contains "without".
 #[test]
 fn stopwords_never_produce_a_match() {
     let state = "Our current contract with the incumbent ends on the 30th.";
@@ -84,10 +84,10 @@ fn stopwords_never_produce_a_match() {
                 .unwrap_or("")
                 .starts_with("Evaluating")
         })
-        .expect("candidato Evaluating ausente");
+        .expect("Evaluating candidate is missing");
     let matched: Vec<&str> = evaluating["matched_terms"]
         .as_array()
-        .expect("matched_terms ausente")
+        .expect("matched_terms is missing")
         .iter()
         .filter_map(|v| v.as_str())
         .collect();
@@ -110,7 +110,7 @@ fn undecidable_state_yields_no_suggestion_instead_of_a_guess() {
     assert_eq!(suggestion["cost_usd"], 0.0);
     let rationale = suggestion["rationale"].as_str().unwrap_or("");
     assert!(
-        rationale.contains("julgamento humano"),
+        rationale.contains("human judgment"),
         "rationale must escalate to a human: {rationale}"
     );
 }
