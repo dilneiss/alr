@@ -15,7 +15,7 @@ export default {
   ordem: 47,
   resumo: 'Before the expensive call, Jev picks the right model and effort for each request — and shows the savings.',
   descricao: 'Sending everything to the most expensive model is the fastest way to burn money. Jev reads each request in ~0.3 s, picks the cheapest model that solves it well and warns when there is sensitive data (which must stay on the local model).',
-  marcas: ['imediato', 'lista fechada'],
+  marcas: ['instant', 'closed set'],
   motor: 'agente',
   tema: { acento: '#a78bfa', acento2: '#22d3ee' },
   origem: 'already exists: jev-roteador (a Claude Code plugin)',
@@ -27,7 +27,7 @@ export default {
 
   decisoes: [
     {
-      id: 'modelo', tipo: 'choice', titulo: 'Modelo escolhido',
+      id: 'modelo', tipo: 'choice', titulo: 'Selected model',
       pergunta: 'Which model should handle this request? Rules: personal data → local model; short and simple task → fast model; long document, spreadsheet, formula or code → mid model; strategy, many scenarios or an expensive decision → frontier model.',
       opcoes: MODELOS.map((m) => ({ id: m.id, rotulo: m.rotulo, icone: m.icone, desc: m.desc })),
     },

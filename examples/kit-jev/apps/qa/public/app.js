@@ -1,6 +1,6 @@
 (function () {
   const { fmt, el, api, sse, toast, escapeHtml } = JevKit;
-  JevKit.mountTopbar({ title: 'QA Adversarial', tagline: 'O Jev pilota o navegador e caça bugs' });
+  JevKit.mountTopbar({ title: 'QA Adversarial', tagline: 'Jev controls the browser and hunts for bugs' });
 
   const $ = (id) => document.getElementById(id);
   const HOST = location.host;
@@ -19,8 +19,9 @@
   };
   const ICON_ACAO = { clicar_link: ICO.link, clicar: ICO.clique, clique_duplo: ICO.duplo, preencher: ICO.digitar, navegar: ICO.inicio, voltar: ICO.voltar, erro: ICO.erro };
   const CAT_TONE = { crash_js: 't-pin', erro_servidor: 't-pin', duplicidade: 't-pin', calculo_errado: 't-ocre', validacao_fraca: 't-ocre', layout_quebrado: 't-lab', link_quebrado: 't-lab', outro_problema: 't-wood' };
+  const CAT_LABEL = { crash_js: 'JavaScript crash', erro_servidor: 'Server error', duplicidade: 'Duplicate', calculo_errado: 'Wrong calculation', validacao_fraca: 'Weak validation', layout_quebrado: 'Broken layout', link_quebrado: 'Broken link', outro_problema: 'Other issue' };
   const SEV_COR = ['var(--sev0)', 'var(--sev1)', 'var(--sev2)', 'var(--sev3)'];
-  const SEV_TXT = ['cosmético', 'moderado', 'grave', 'crítico'];
+  const SEV_TXT = ['cosmetic', 'moderate', 'severe', 'critical'];
 
   // ---------- taxonomia: a categoria que o Jev escolhe na triagem vira a espécie do espécime ----------
   const ESPECIE = {
@@ -139,7 +140,7 @@
   // data da coleta à moda das etiquetas de museu (mês em romanos)
   const ROMANO = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
   const hoje = new Date();
-  $('fichaData').textContent = `coleta de ${hoje.getDate()}.${ROMANO[hoje.getMonth()]}.${hoje.getFullYear()}`;
+  $('fichaData').textContent = `collected ${hoje.getDate()}.${ROMANO[hoje.getMonth()]}.${hoje.getFullYear()}`;
   $('capic').innerHTML = ICO.ponto;
 
   let total = 9, maxSteps = 70, maxMs = 120000;
@@ -156,45 +157,45 @@
     const b = $('run');
     b.disabled = on;
     b.classList.toggle('on', on);
-    b.querySelector('.run-lbl').textContent = on ? 'Testando…' : 'Testar a Loja Bugada';
+    b.querySelector('.run-lbl').textContent = on ? 'Testing…' : 'Test the Buggy Store';
     $('rec').hidden = !on;
     document.body.classList.toggle('qa-rodando', on);
     if (on) { startTs = Date.now(); if (timer) clearInterval(timer); timer = setInterval(tickTime, 100); }
     else if (timer) { clearInterval(timer); timer = null; }
   }
   // o tempo na ficha é sempre em segundos (o fmt.ms do kit só troca para segundos acima de 10 s)
-  const segundos = (ms) => (Math.max(0, ms) / 1000).toFixed(1).replace('.', ',') + ' s';
+  const segundos = (ms) => (Math.max(0, ms) / 1000).toFixed(1) + ' s';
   function tickTime() { if (startTs) $('kTime').textContent = segundos(Date.now() - startTs); }
 
   function bandeja(b, i, extraId) {
     const t = el('li', extraId
       ? { class: 'tray extra', 'data-bug': extraId, style: `--i:${i}` }
       : { class: 'pchip tray', 'data-id': b.id, title: b.titulo + ' — ' + b.onde, style: `--i:${i}` });
-    t.innerHTML = `<span class="tray-fig">${inseto('vazio', 'ghost')}</span><span class="tray-label"><b class="tray-name">${escapeHtml(b.curto)}</b><i class="tray-sp">${extraId ? '' : 'aguardando coleta'}</i><span class="tray-meta"></span></span>`;
+    t.innerHTML = `<span class="tray-fig">${inseto('vazio', 'ghost')}</span><span class="tray-label"><b class="tray-name">${escapeHtml(b.curto)}</b><i class="tray-sp">${extraId ? '' : 'awaiting capture'}</i><span class="tray-meta"></span></span>`;
     return t;
   }
   function esvaziar(t) {
     t.classList.remove('found', 'instant');
     t.querySelectorAll('.specimen, .pin, .pin-sh, .dent, .tray-sev').forEach((n) => n.remove());
-    t.querySelector('.tray-sp').textContent = 'aguardando coleta';
+    t.querySelector('.tray-sp').textContent = 'awaiting capture';
     t.querySelector('.tray-meta').innerHTML = '';
   }
 
   function resetBoard() {
-    $('log').innerHTML = '<li class="empty-log">Ajustando o microscópio… a primeira decisão do Jev chega em instantes.</li>';
-    $('bugs').innerHTML = '<div class="empty-log" id="bugsEmpty">Nenhum espécime ainda. Cada bug confirmado pelo Jev ganha uma ficha aqui.</div>';
+    $('log').innerHTML = '<li class="empty-log">Setting up the microscope… Jev’s first decision is coming shortly.</li>';
+    $('bugs').innerHTML = '<div class="empty-log" id="bugsEmpty">No specimens yet. Each bug confirmed by Jev gets a record here.</div>';
     $('final').className = 'final';
     bugsVistos.clear();
     filaBandejas.length = 0;
     custoAtual = 0;
     $('scoreN').textContent = '0'; $('scoreFill').style.width = '0%';
-    $('kSteps').textContent = '0'; $('kCost').textContent = 'US$ 0'; $('kTime').textContent = '0,0 s';
+    $('kSteps').textContent = '0'; $('kCost').textContent = 'US$ 0'; $('kTime').textContent = '0.0 s';
     document.querySelectorAll('.pchip').forEach(esvaziar);
     document.querySelectorAll('.tray.extra').forEach((t) => t.remove());
     $('screen').removeAttribute('src');
     $('holder').hidden = true; $('screen').hidden = false; $('stepbadge').hidden = false;
-    $('stepbadge').textContent = 'passo 0'; $('urlpath').textContent = HOST + '/alvo/';
-    $('obsIdle').textContent = 'Nenhuma observação ainda.';
+    $('stepbadge').textContent = 'step 0'; $('urlpath').textContent = HOST + '/alvo/';
+    $('obsIdle').textContent = 'No observations yet.';
   }
 
   function updatePlacar(p) {
@@ -204,19 +205,19 @@
     $('scoreFill').style.width = Math.round((p.encontrados / total) * 100) + '%';
     $('kSteps').textContent = fmt.int(p.passos);
     if (p.custo != null) { custoAtual = p.custo; $('kCost').textContent = fmt.usd(p.custo); }
-    $('scoreLbl').textContent = p.extras > 0 ? `${p.encontrados} do gabarito + ${p.extras} extra(s), confirmados pelo Jev` : 'bugs reais confirmados pelo Jev';
+    $('scoreLbl').textContent = p.extras > 0 ? `${p.encontrados} expected + ${p.extras} extra, confirmed by Jev` : 'real bugs confirmed by Jev';
   }
 
   function addLog(d) {
     const a = d.acao || {};
     const hit = d.achados > 0;
     const topo = (a.top && a.top[0]) || null;
-    const prob = topo ? `<span class="prob" title="probabilidade que o Jev deu à ação escolhida"><span class="mini"><i style="width:${Math.round(topo.p * 100)}%"></i></span>${fmt.pct(topo.p)}</span>` : '';
+    const prob = topo ? `<span class="prob" title="Probability Jev assigned to the selected action"><span class="mini"><i style="width:${Math.round(topo.p * 100)}%"></i></span>${fmt.pct(topo.p)}</span>` : '';
     const row = el('li', { class: 'logrow' + (hit ? ' hit' : ''), html:
       `<span class="n">${d.step}</span>` +
       `<span class="ic">${ICON_ACAO[a.tipo] || ICO.ponto}</span>` +
       `<div class="mid"><div class="act" title="${escapeHtml(a.resumo)}">${escapeHtml(a.resumo)}</div>` +
-      `<div class="meta">${a.estrategia ? `<span class="strat">${escapeHtml(a.estrategia.replace(/_/g, ' '))}</span>` : ''}${prob}${hit ? '<span class="hitmark">achou bug!</span>' : ''}</div></div>` +
+      `<div class="meta">${a.estrategia ? `<span class="strat">${escapeHtml(a.estrategia.replace(/_/g, ' '))}</span>` : ''}${prob}${hit ? '<span class="hitmark">bug found!</span>' : ''}</div></div>` +
       `<span class="rt">${fmt.ms(a.latency_ms)}</span>` });
     const log = $('log');
     const f = log.firstElementChild;
@@ -230,7 +231,7 @@
     img.src = d.jpeg;
     img.hidden = false; $('holder').hidden = true;
     $('urlpath').textContent = HOST + (d.url || '/alvo/');
-    $('stepbadge').hidden = false; $('stepbadge').textContent = 'passo ' + d.step;
+    $('stepbadge').hidden = false; $('stepbadge').textContent = 'step ' + d.step;
     if (d.legenda) { $('caption').hidden = false; $('captext').textContent = d.legenda; $('captext').title = d.legenda; }
     const v = $('view'); v.classList.remove('flash'); void v.offsetWidth; v.classList.add('flash');
   }
@@ -249,7 +250,7 @@
     }).join('');
     t.querySelector('.tray-fig').insertAdjacentHTML('beforeend', `<span class="specimen">${inseto(tipo)}</span>${pinos}`);
     t.querySelector('.tray-sp').innerHTML = escapeHtml(nome) + (b.gabarito ? '' : ' <span class="spnov">sp. nov.</span>');
-    t.querySelector('.tray-meta').innerHTML = `<span>passo ${b.passo}</span>${quando ? `<span title="momento da coleta">${quando}</span>` : ''}<span title="chance de ser bug real, na triagem do Jev">${fmt.pct(b.prob_bug)}</span>`;
+    t.querySelector('.tray-meta').innerHTML = `<span>step ${b.passo}</span>${quando ? `<span title="Capture time">${quando}</span>` : ''}<span title="Chance this is a real bug, according to Jev’s triage">${fmt.pct(b.prob_bug)}</span>`;
     t.insertAdjacentHTML('beforeend', pips(sev, 'sevpips tray-sev'));
     if (quieto) t.classList.add('instant');
     t.classList.add('found');
@@ -267,22 +268,22 @@
     $('bugsEmpty') && $('bugsEmpty').remove();
     const [nome, tipo] = especieDe(b);
     const sev = nivel(b);
-    const cat = (b.categoria_label || b.categoria || '').split(/[:(]/)[0].trim();
+    const cat = CAT_LABEL[b.categoria] || (b.categoria_label || b.categoria || '').split(/[:(]/)[0].trim();
     const card = el('article', { class: 'bug' + (quieto ? ' instant' : ''), 'data-id': b.id, html:
       `<div class="top">
          <span class="fig">${inseto(tipo)}</span>
          <div class="grow">
            <div class="no"><span>nº ${String(bugsVistos.size).padStart(2, '0')}</span><i>${escapeHtml(nome)}</i></div>
            <div class="ti">${escapeHtml(b.titulo)}</div>
-           <div class="sub">${escapeHtml(b.pagina || '')} · passo ${b.passo}${quando ? ' · aos ' + quando : ''} · ${b.gabarito ? 'bug plantado' : 'achado extra'}</div>
+           <div class="sub">${escapeHtml(b.pagina || '')} · step ${b.passo}${quando ? ' · at ' + quando : ''} · ${b.gabarito ? 'seeded bug' : 'extra finding'}</div>
          </div>
        </div>
        <div class="ev">${escapeHtml(b.evidencia)}</div>
        <div class="row2">
          <span class="cat ${CAT_TONE[b.categoria] || 't-wood'}">${escapeHtml(cat)}</span>
          ${pips(sev, 'sevmeter')}
-         <span class="sevtxt">severidade: <b class="sev${sev}">${SEV_TXT[sev]}</b></span>
-         <span class="det">det. Jev: ${fmt.pct(b.prob_bug)} bug real</span>
+         <span class="sevtxt">severity: <b class="sev${sev}">${SEV_TXT[sev]}</b></span>
+         <span class="det">Jev confidence: ${fmt.pct(b.prob_bug)} real bug</span>
        </div>` });
     $('bugs').prepend(card);
     updatePlacar(d.placar);
@@ -297,25 +298,25 @@
     if (!bugsVistos.size && Array.isArray(r.bugs) && r.bugs.length) {
       r.bugs.forEach((b) => addBug({ bug: b, placar: p }, 'replay'));
       const vazio = $('log').firstElementChild;
-      if (vazio && vazio.classList.contains('empty-log')) vazio.textContent = 'As anotações passo a passo só aparecem ao vivo. Rode um novo teste para ver cada decisão do Jev.';
+      if (vazio && vazio.classList.contains('empty-log')) vazio.textContent = 'Step-by-step notes only appear live. Run a new test to see each decision by Jev.';
     }
-    const seg = ((r.duracao_ms || 0) / 1000).toFixed(1).replace('.', ',');
+    const seg = ((r.duracao_ms || 0) / 1000).toFixed(1);
     if (r.duracao_ms != null) $('kTime').textContent = seg + ' s'; // a ficha fecha com a duração oficial do relatório
     const f = $('final');
     f.className = 'final show';
     f.innerHTML = `
       <span class="final-pin" aria-hidden="true">${PINO_SVG}</span>
-      <p class="final-kicker">Relatório de coleta</p>
-      <h2>Teste concluído — ${p.encontrados}/${total} bugs encontrados</h2>
-      <p class="final-p">O Jev explorou a Loja Bugada sozinho, decidiu cada clique e digitação, e fez a triagem de cada defeito. Tudo com decisões tipadas — nenhum texto inventado.</p>
+      <p class="final-kicker">Capture report</p>
+      <h2>Test complete — ${p.encontrados}/${total} bugs found</h2>
+      <p class="final-p">Jev explored the Buggy Store, chose every click and keystroke, and triaged each defect. Every decision used typed output, with no invented text.</p>
       <dl class="fkpis">
-        <div><dt>tempo</dt><dd>${seg} s</dd></div>
-        <div><dt>passos</dt><dd>${fmt.int(p.passos)}</dd></div>
-        <div><dt>custo desta execução</dt><dd>${fmt.usd(r.custo)}</dd></div>
-        <div><dt>chamadas ao Jev</dt><dd>${fmt.int(r.jev_calls)} <small>(${fmt.int(r.perguntas)} perguntas)</small></dd></div>
+        <div><dt>time</dt><dd>${seg} s</dd></div>
+        <div><dt>steps</dt><dd>${fmt.int(p.passos)}</dd></div>
+        <div><dt>run cost</dt><dd>${fmt.usd(r.custo)}</dd></div>
+        <div><dt>Jev calls</dt><dd>${fmt.int(r.jev_calls)} <small>(${fmt.int(r.perguntas)} questions)</small></dd></div>
       </dl>
-      ${r.faltando && r.faltando.length ? `<p class="final-miss">não encontrou: <b>${r.faltando.map((x) => escapeHtml(x.curto)).join(', ')}</b></p>` : '<p class="final-miss">achou todos os bugs plantados</p>'}`;
-    $('obsIdle').textContent = 'Observação encerrada. Veja o relatório de coleta.';
+      ${r.faltando && r.faltando.length ? `<p class="final-miss">Not found: <b>${r.faltando.map((x) => escapeHtml(x.curto)).join(', ')}</b></p>` : '<p class="final-miss">All seeded bugs were found</p>'}`;
+    $('obsIdle').textContent = 'Run complete. See the capture report.';
   }
 
   // ---------- controle ----------
@@ -323,9 +324,9 @@
     if (rodando) return;
     try {
       const r = await api('/api/run', {}, { label: 'run' });
-      if (r.status === 'iniciado') { resetBoard(); setRunning(true); toast('Teste iniciado! O Jev assumiu o navegador.', 'ok'); }
-      else if (r.status === 'na_fila') { setRunning(true); toast('Já tem um teste rodando. Você entrou na fila (posição ' + r.posicao + ') e está assistindo o atual.'); }
-      else { setRunning(true); toast('Um teste já está rodando — acompanhe ao vivo abaixo.'); }
+      if (r.status === 'iniciado') { resetBoard(); setRunning(true); toast('Test started! Jev has taken control of the browser.', 'ok'); }
+      else if (r.status === 'na_fila') { setRunning(true); toast('A test is already running. You joined the queue (position ' + r.posicao + ') and are watching the current run.'); }
+      else { setRunning(true); toast('A test is already running — follow it live below.'); }
     } catch (e) { /* toast já exibido */ }
   });
 
@@ -346,8 +347,8 @@
       if (d.rodando && !wasRunning) { setRunning(true); }
       if (!d.rodando && wasRunning) { /* fim trata */ }
       $('runline').innerHTML = d.rodando
-        ? '<span class="jev-spinner"></span> teste em andamento'
-        : (d.fila ? `${d.fila} na fila` : '');
+        ? '<span class="jev-spinner"></span> test in progress'
+        : (d.fila ? `${d.fila} in queue` : '');
     },
     inicio: () => { resetBoard(); setRunning(true); },
     passo: (d) => {
@@ -361,8 +362,8 @@
     tela: (d) => setTela(d),
     bug: (d) => addBug(d),
     fim: (d) => { showFinal(d); $('runline').textContent = ''; },
-    erro_execucao: (d) => toast('Erro na execução: ' + (d.msg || ''), 'err'),
-    erro_jev: (d) => toast('Jev indisponível: ' + (d.msg || ''), 'err'),
+    erro_execucao: (d) => toast('Execution error: ' + (d.msg || ''), 'err'),
+    erro_jev: (d) => toast('Jev unavailable: ' + (d.msg || ''), 'err'),
     error: () => {},
   });
 })();

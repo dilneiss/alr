@@ -55,7 +55,7 @@ export default {
 
   decisoes: [
     {
-      id: 'categoria', tipo: 'choice', titulo: 'Categoria',
+      id: 'categoria', tipo: 'choice', titulo: 'Category',
       pergunta: 'Which budget category does this statement entry belong to? Read the raw bank description ("PAG*", "PIX ENVIADO", "DM*", "DARF"…) and think about what was bought or paid. Choose "other" when there is no way to tell (e.g. a PIX to a person, with no reason written).',
       opcoes: CATEGORIAS,
     },
@@ -81,7 +81,7 @@ export default {
   },
 
   // what goes to Jev: the raw description, the date and the formatted amount (Jev does no math)
-  textoItem: (x) => `${x.descricao} — ${x.data} — débito de ${brl(Math.abs(x.valor))}`,
+  textoItem: (x) => `${x.descricao} — ${x.data} — debit of ${brl(Math.abs(x.valor))}`,
 
   // totals from the code: by category, subscriptions, fixed costs and what is tax deductible
   aoDecidir(item, resp, extra) {

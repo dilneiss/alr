@@ -1,7 +1,7 @@
-// Faxina de Termos de Busca — cada termo de busca do Google Ads vai para manter, negativar ou revisar, e o app soma a verba que deixa de ir para o lixo.
-// Para adaptar: troque o contexto (o seu produto), as regras da pergunta "acao" e cole o relatório de termos de busca (termo, cliques, gasto) em "dados".
-const LIMIAR_AUTO = 0.7;  // só conta como economia o que o Jev negativou com pelo menos 70% de certeza
-const reais = (v) => (v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+// Search Term Cleanup: each Google Ads search term is kept, excluded, or reviewed, and the app totals the budget no longer wasted.
+// To adapt: replace the context with your product, update the `acao` decision rules, and add search terms, clicks, and spend to `dados`.
+const LIMIAR_AUTO = 0.7;  // Count savings only when Jev excludes a term with at least 70% confidence.
+const reais = (v) => (v || 0).toLocaleString('en-US', { style: 'currency', currency: 'BRL' });
 
 export default {
   id: 'faxina-termos',
@@ -10,51 +10,51 @@ export default {
   categoria: 'vendas',
   ordem: 30,
   resumo: 'The Google Ads search terms report goes through Jev: whatever never becomes a student gets negated and the budget saved shows up at the end.',
-  descricao: 'O Jev lê cada termo que acionou o anúncio e decide manter, negativar ou mandar para revisão, com a intenção de quem buscou. O código soma o gasto dos termos negativados com certeza alta: é a verba que deixa de ir para "inglês grátis" e "tradutor" todo mês.',
-  marcas: ['volume', 'lista fechada', 'limiar'],
+  descricao: 'Jev reads each search term that triggered the ad and decides whether to keep it, exclude it, or send it for review, based on the searcher’s intent. Code adds up spend on confidently excluded terms: budget no longer wasted each month on searches like “free English” or “translator.”',
+  marcas: ['volume', 'closed list', 'threshold'],
   motor: 'fluxo',
   tema: { acento: '#059669', acento2: '#facc15' },
 
   contexto: {
-    produto: 'Fluent Já — curso de inglês online para adultos, com aulas ao vivo e gravadas, R$ 149 por mês',
-    campanha: 'Google Ads, rede de pesquisa, relatório de termos de busca dos últimos 30 dias',
-    objetivo: 'cortar os termos que gastam verba e nunca viram matrícula',
+    produto: 'Fluent Já — online English course for adults, with live and recorded classes, R$ 149 per month',
+    campanha: 'Google Ads Search Network, search terms report for the last 30 days',
+    objetivo: 'exclude search terms that spend budget but never lead to enrollment',
   },
 
   decisoes: [
     {
-      id: 'acao', tipo: 'choice', titulo: 'Ação',
-      pergunta: 'O que fazer com este termo de busca na campanha do curso de inglês online para adultos? Regras: busca de quem quer fazer, comparar ou pagar um curso ou aula de inglês online → manter; busca por algo grátis, vaga de emprego, tradução ou significado de palavra, letra de música, outro idioma, curso presencial ou curso para crianças → negativar; termo genérico demais, em que não dá para saber se a pessoa quer um curso → revisar.',
+      id: 'acao', tipo: 'choice', titulo: 'Action',
+      pergunta: 'What should we do with this search term in the online English course campaign for adults? Rules: someone looking to take, compare, or pay for an online English course or class → keep; a search for something free, a job, translation or word meaning, song lyrics, another language, in-person classes, or a course for children → exclude; a term too broad to reveal course intent → review.',
       opcoes: [
-        { id: 'manter', rotulo: 'Manter', icone: '✅', cor: '#34d399', desc: 'busca de quem quer fazer, comparar ou pagar um curso de inglês online para adultos' },
-        { id: 'negativar', rotulo: 'Negativar', icone: '⛔', cor: '#f87171', desc: 'busca que nunca vira aluno pagante: grátis, emprego, tradução, letra de música, outro idioma, presencial, infantil' },
-        { id: 'revisar', rotulo: 'Revisar', icone: '🤔', cor: '#fbbf24', desc: 'termo genérico ou ambíguo: não dá para saber se a pessoa quer um curso' },
+        { id: 'manter', rotulo: 'Keep', icone: '✅', cor: '#34d399', desc: 'Search from someone looking to take, compare, or pay for an online English course for adults.' },
+        { id: 'negativar', rotulo: 'Exclude', icone: '⛔', cor: '#f87171', desc: 'Search unlikely to become a paying student: free content, jobs, translation, song lyrics, another language, in-person classes, or children’s courses.' },
+        { id: 'revisar', rotulo: 'Review', icone: '🤔', cor: '#fbbf24', desc: 'A broad or ambiguous term that does not reveal whether the person wants a course.' },
       ],
     },
     {
-      id: 'intencao', tipo: 'choice', titulo: 'Intenção',
-      pergunta: 'Qual é a intenção de quem fez esta busca?',
+      id: 'intencao', tipo: 'choice', titulo: 'Intent',
+      pergunta: 'What is the searcher’s intent?',
       opcoes: [
-        { id: 'comprar', rotulo: 'contratar', icone: '💳', tom: 'bom', desc: 'quer contratar um curso: preço, matrícula, inscrição, curso com certificado' },
-        { id: 'pesquisar', rotulo: 'pesquisar', icone: '🔎', tom: 'info', desc: 'compara opções, quer saber se vale a pena, se é confiável ou como funciona' },
-        { id: 'gratis', rotulo: 'grátis', icone: '🆓', tom: 'ruim', desc: 'quer algo de graça: aula, apostila, aplicativo ou material gratuito' },
-        { id: 'emprego', rotulo: 'emprego', icone: '💼', tom: 'ruim', desc: 'procura vaga ou trabalho (professor, tradutor)' },
-        { id: 'traduzir', rotulo: 'traduzir', icone: '🔤', tom: 'ruim', desc: 'quer traduzir um texto, uma palavra ou uma letra de música' },
-        { id: 'outro', rotulo: 'outro', icone: '💬', tom: 'medio', desc: 'outro idioma, outro público ou intenção que não dá para saber' },
+        { id: 'comprar', rotulo: 'purchase', icone: '💳', tom: 'bom', desc: 'Wants to enroll in a course: price, enrollment, registration, or a course with a certificate.' },
+        { id: 'pesquisar', rotulo: 'research', icone: '🔎', tom: 'info', desc: 'Compares options or wants to know whether a course is worthwhile, trustworthy, or how it works.' },
+        { id: 'gratis', rotulo: 'free', icone: '🆓', tom: 'ruim', desc: 'Wants something free: a class, workbook, app, or other material.' },
+        { id: 'emprego', rotulo: 'job', icone: '💼', tom: 'ruim', desc: 'Looking for a job or work, such as teaching or translation.' },
+        { id: 'traduzir', rotulo: 'translation', icone: '🔤', tom: 'ruim', desc: 'Wants to translate a text, word, or song lyric.' },
+        { id: 'outro', rotulo: 'other', icone: '💬', tom: 'medio', desc: 'Another language, audience, or intent that cannot be determined.' },
       ],
     },
   ],
 
   fluxo: {
     colunas: 'acao',
-    rotuloItem: 'Termo de busca',
+    rotuloItem: 'Search term',
     lote: 4,
     ritmo: 3600,
-    cartao: { titulo: 'termo', subtitulo: 'desempenho', valor: 'gasto' },
+    cartao: { titulo: 'term', subtitulo: 'performance', valor: 'spend' },
     avatar: '🔍',
-    entrada: { placeholder: 'Digite um termo de busca (ex.: "curso de inglês barato") e veja o que fazer com ele…', botao: 'Decidir' },
-    rotuloFeitos: 'termos',
-    rotuloFila: 'Termos de busca · últimos 30 dias',
+    entrada: { placeholder: 'Enter a search term (e.g., "affordable online English course") to see what to do with it…', botao: 'Decide' },
+    rotuloFeitos: 'terms',
+    rotuloFila: 'Search terms · last 30 days',
   },
   textoItem: (t) => t.termo,
 
@@ -62,8 +62,8 @@ export default {
     const a = resp.acao;
     if (!a || a.choice !== 'negativar' || typeof item.gasto !== 'number') return '';
     return (a.probabilities[a.choice] || 0) >= LIMIAR_AUTO
-      ? `<span class="mj-chip bom">💰 economiza ${reais(item.gasto)}/mês</span>`
-      : '<span class="mj-chip medio">confira antes de negativar</span>';
+      ? `<span class="mj-chip bom">💰 saves ${reais(item.gasto)}/month</span>`
+      : '<span class="mj-chip medio">review before excluding</span>';
   },
   aoDecidir(item, resp, extra) {
     const a = resp.acao;
@@ -76,8 +76,8 @@ export default {
   resumoExtra(extra) {
     if (!extra.total) return [];
     return [
-      { rotulo: 'verba economizada/mês', valor: reais(extra.economia) },
-      { rotulo: 'negativados no automático', valor: `${extra.negativados || 0} de ${extra.total}` },
+      { rotulo: 'budget saved/month', valor: reais(extra.economia) },
+      { rotulo: 'automatically excluded', valor: `${extra.negativados || 0} of ${extra.total}` },
     ];
   },
 

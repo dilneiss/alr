@@ -47,22 +47,22 @@
   const SID = (window.crypto && crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2)).slice(0, 36);
   let running = false, pausedReason = 'inicio', speed = 1, epoch = 0;
   let runTime = 0, runSinceStart = 0, lastDecisionAt = 0, nDec = 0, costTotal = 0, lastLat = null, lastR = null, netErrors = 0, budgetOut = false;
-  const decTimes = [];      // tempos (runTime) das decisões, para decisões/min
+  const decTimes = [];      // tempos (runTime) das decisions, para decisions/min
   const tape = [];          // fita: { t, acao, conf }
   const logs = [];          // diário: { t, icon, text, kind }
-  const history = [];       // últimas decisões (para o teste e depuração)
+  const history = [];       // últimas decisions (para o teste e depuração)
   let lastThought = '';
   let rttEma = 380;          // ida e volta média (ms) → compensação de latência nos sensores
   let linkHold = 0;          // até quando (performance.now) o aviso de limite fica no link sem o HUD reescrever
 
-  // ------------------------------------------------------------------ laço de decisões (pipeline)
+  // ------------------------------------------------------------------ laço de decisions (pipeline)
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   async function decisionLoop(my) {
     while (running && my === epoch) {
       const t0 = performance.now();
       let r;
       try {
-        r = await JevKit.api('/api/decidir', { s: sim.sensors(rttEma / 1000), sid: SID, odo: Math.round(sim.ego.odo) }, { silent: true, label: 'direção' });
+        r = await JevKit.api('/api/decidir', { s: sim.sensors(rttEma / 1000), sid: SID, odo: Math.round(sim.ego.odo) }, { silent: true, label: 'driving' });
       } catch (e) {
         if (my !== epoch) return;
         if (e.code === 'budget_exhausted') { budgetOut = true; pause('orcamento'); return; }
@@ -298,7 +298,7 @@
   }
   function drainEvents() { if (sim.events.length) for (const ev of sim.events.splice(0)) addLog(ev); }
 
-  // ------------------------------------------------------------------ fita de decisões (rodapé da tela central)
+  // ------------------------------------------------------------------ fita de decisions (rodapé da tela central)
   function drawTape() {
     const dpr = Math.min(2, window.devicePixelRatio || 1), w = tapeCv.clientWidth, h = tapeCv.clientHeight;
     if (!w || !h) return;
@@ -310,12 +310,12 @@
     g.textBaseline = 'top'; g.textAlign = 'left';
     g.font = '600 10px "Saira Condensed", sans-serif'; if (ls) g.letterSpacing = '1.2px';
     g.fillStyle = '#8494AB';
-    g.fillText(w > 300 ? 'DECISÕES DO JEV · ÚLTIMOS 12 s' : 'DECISÕES DO JEV', 0, 0);
-    if (w > 300) { g.textAlign = 'right'; g.font = '500 10px "Chivo Mono", monospace'; if (ls) g.letterSpacing = '0px'; g.fillText(nDec ? `${nDec} decisões` : 'agora', w, 0); }
+    g.fillText(w > 300 ? 'JEV DECISIONS · LAST 12 s' : 'JEV DECISIONS', 0, 0);
+    if (w > 300) { g.textAlign = 'right'; g.font = '500 10px "Chivo Mono", monospace'; if (ls) g.letterSpacing = '0px'; g.fillText(nDec ? `${nDec} decisions` : 'now', w, 0); }
     g.fillStyle = 'rgba(242,244,247,.07)';
     for (let s = 3; s <= span; s += 3) g.fillRect(Math.round(w - (s / span) * w), top, 1, hh);
     g.fillStyle = 'rgba(242,244,247,.16)'; g.fillRect(0, base, w, 1);
-    g.fillStyle = '#3AA0FF'; g.fillRect(w - 1, top, 1, hh + 1);   // "agora"
+    g.fillStyle = '#3AA0FF'; g.fillRect(w - 1, top, 1, hh + 1);   // "now"
     for (const d of tape) {
       const age = runTime - d.t; if (age > span) continue;
       const x = w - (age / span) * w - 5, bh = Math.max(3, d.conf * hh);
@@ -332,7 +332,7 @@
     ov.hidden = false;
     ov.classList.toggle('soft', kind === 'usuario');
     ov.dataset.kind = kind;
-    const resumo = nDec ? `<div class="fine">${nDec} decisões · ${fmt.num(sim.stats.dist / 1000, 2)} km · custo ${fmt.usd(costTotal)}</div>` : '';
+    const resumo = nDec ? `<div class="fine">${nDec} decisions · ${fmt.num(sim.stats.dist / 1000, 2)} km · cost ${fmt.usd(costTotal)}</div>` : '';
     const btn = (label, icon, cls) => `<button class="ov-btn${cls ? ' ' + cls : ''}" id="ovGo" type="button">${iconSvg(icon)}${label}</button>`;
     const html = {
       inicio: `<p class="eyebrow"><i></i>Ready to start</p><h2><span class="jev-text">Jev</span> is the driver</h2>
@@ -397,7 +397,7 @@
   function setSpeed(v) { speed = v; for (const b of document.querySelectorAll('.seg button')) { const on = +b.dataset.speed === v; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); } }
   // tecla do console acende o LED quando o comando entra
   function fired(id) { const b = $(id); if (!b) return; b.classList.remove('fired'); void b.offsetWidth; b.classList.add('fired'); clearTimeout(b._fired); b._fired = setTimeout(() => b.classList.remove('fired'), 700); }
-  const act = (fn, id) => () => { const r = fn(); if (!r.ok) toast(r.why || 'Não deu agora.', 'err'); else fired(id); drainEvents(); };
+  const act = (fn, id) => () => { const r = fn(); if (!r.ok) toast(r.why || 'That did not work just now.', 'err'); else fired(id); drainEvents(); };
   $('btnCone').addEventListener('click', act(() => sim.dropConeAhead(), 'btnCone'));
   $('btnPed').addEventListener('click', act(() => sim.spawnPedestrian(), 'btnPed'));
   $('btnSlow').addEventListener('click', act(() => sim.spawnSlowCar(), 'btnSlow'));
@@ -470,10 +470,10 @@
       if (s.decisoes) {
         const [ip, dp] = (+s.km || 0).toFixed(1).split('.');
         const cells = ip.padStart(4, '0').split('').map((d) => `<b>${d}</b>`).join('') + `<b class="tenth">${dp}</b>`;
-        const frase = `Nesta demo o Jev já dirigiu ${fmt.num(s.km, 1)} km e tomou ${fmt.int(s.decisoes)} decisões.`;
+        const frase = `In this demo, Jev has driven ${fmt.num(s.km, 1)} km and made ${fmt.int(s.decisoes)} decisions.`;
         const g = $('global');
         g.title = frase;
-        g.innerHTML = `<span class="sr">${frase}</span><span aria-hidden="true">Odômetro da demo</span><span class="dg" aria-hidden="true">${cells}</span><span aria-hidden="true">km</span><span class="odo-n" aria-hidden="true">${fmt.int(s.decisoes)} decisões</span>`;
+        g.innerHTML = `<span class="sr">${frase}</span><span aria-hidden="true">Demo odometer</span><span class="dg" aria-hidden="true">${cells}</span><span aria-hidden="true">km</span><span class="odo-n" aria-hidden="true">${fmt.int(s.decisoes)} decisions</span>`;
       }
     } catch {}
   }

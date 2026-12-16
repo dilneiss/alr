@@ -1,5 +1,5 @@
-// Porteiro de Notificações — cada notificação: interromper agora, juntar no resumo das 15h ou silenciar, conforme a sua situação.
-// Para adaptar: reescreva a "situacao" do contexto (também editável na tela), as raias (opções de "destino") e as notificações.
+// Notification Doorman — for each alert, interrupt now, add it to the 3 pm digest, or silence it based on your situation.
+// To adapt: rewrite the situation (editable on screen), the destination options, and the notifications.
 
 export default {
   id: 'porteiro-notificacoes',
@@ -8,59 +8,59 @@ export default {
   categoria: 'imediata',
   ordem: 8,
   resumo: 'Every incoming notification: interrupt now, bundle it into the 3 pm digest or silence it, depending on what you are doing.',
-  descricao: 'O Jev lê cada notificação de WhatsApp, Slack, e-mail, banco e apps junto com a sua situação de agora e decide o destino, a urgência e se vem de alguém importante. O que ele decide com pouca confiança não some: vai para a raia "Você decide".',
-  marcas: ['volume', 'limiar'],
+  descricao: 'Jev reads each WhatsApp, Slack, email, bank, and app notification in the context of your current situation, then decides where it goes, how urgent it is, and whether it came from someone important. Low-confidence decisions are not discarded; they go to the “You decide” lane.',
+  marcas: ['volume', 'threshold'],
   motor: 'fluxo',
   tema: { acento: '#a855f7', acento2: '#f9a8d4' },
 
   contexto: {
-    pessoa: 'Luana Prado, dona de uma agência de design com 8 pessoas',
-    agora: 'terça-feira, 14h10',
-    situacao: 'Estou em reunião presencial com o cliente Grupo Aurora até as 15h. Hoje espero duas coisas: o contador Sérgio (Contabilidade Nunes) mandar a guia do imposto que vence hoje, e a Escola Pé de Feijão avisar sobre a saída do meu filho Theo (quero responder na hora). Promoção e propaganda: silenciar. Grupos de amigos, família e assuntos da equipe que podem esperar: resumo das 15h. Qualquer coisa do Grupo Aurora, de segurança do banco ou de emergência: agora.',
+    pessoa: 'Luana Prado, owner of an eight-person design agency',
+    agora: 'Tuesday, 2:10 pm',
+    situacao: 'I am in an in-person meeting with client Grupo Aurora until 3 pm. I am expecting two things today: accountant Sérgio at Contabilidade Nunes to send the tax form due today, and Escola Pé de Feijão to message me about my son Theo’s pickup (I want to reply right away). Silence promotions and ads. Put friends, family, and team matters that can wait in the 3 pm digest. Send anything from Grupo Aurora, bank security, or an emergency now.',
   },
   editavel: {
-    campo: 'situacao', rotulo: 'Sua situação agora', botao: 'Minha situação',
-    ajuda: 'O Jev lê este texto em cada notificação. Mude (ex.: "saí da reunião e estou dirigindo até as 17h") e aperte ▶ de novo.',
+    campo: 'situacao', rotulo: 'Your situation now', botao: 'My situation',
+    ajuda: 'Jev reads this text for every notification. Change it (e.g. “I left the meeting and will be driving until 5 pm”) and press ▶ again.',
   },
 
   decisoes: [
     {
-      id: 'destino', tipo: 'choice', titulo: 'Destino',
-      pergunta: 'O que fazer com esta notificação agora, seguindo a situação da pessoa? Regras: AGORA só o que não pode esperar a reunião acabar (quem ela espera hoje, o cliente da reunião, segurança do banco, emergência); RESUMO das 15h para equipe, família, amigos e movimentação de dinheiro que pode esperar (Pix recebido, fatura, conta a pagar); SILENCIAR promoção, propaganda, rede social, aviso de sistema que só informa que deu tudo certo e golpe.',
+      id: 'destino', tipo: 'choice', titulo: 'Destination',
+      pergunta: 'What should happen to this notification now, given the person’s current situation? Rules: NOW only for something that cannot wait until the meeting ends (someone expected today, the meeting client, bank security, or an emergency); 3 PM DIGEST for team, family, friends, and money activity that can wait (incoming Pix, bill, payment due); MUTE promotions, ads, social media, success-only system notices, and scams.',
       opcoes: [
-        { id: 'agora', rotulo: 'Interromper agora', icone: '🔔', cor: '#f87171', desc: 'não pode esperar até as 15h: quem ela espera hoje, o cliente da reunião, segurança do banco ou emergência' },
-        { id: 'resumo', rotulo: 'Resumo das 15h', icone: '🗂️', cor: '#fbbf24', desc: 'importa, mas pode esperar a reunião acabar: equipe, família, amigos, Pix recebido, fatura e conta a pagar' },
-        { id: 'silenciar', rotulo: 'Silenciar', icone: '🔕', cor: '#64748b', desc: 'promoção, propaganda, rede social, aviso de sistema que só informa que deu tudo certo, ou golpe' },
+        { id: 'agora', rotulo: 'Interrupt now', icone: '🔔', cor: '#f87171', desc: 'cannot wait until 3 pm: someone expected today, the meeting client, bank security, or an emergency' },
+        { id: 'resumo', rotulo: '3 pm digest', icone: '🗂️', cor: '#fbbf24', desc: 'important but can wait until the meeting ends: team, family, friends, incoming Pix, bill, or payment due' },
+        { id: 'silenciar', rotulo: 'Mute', icone: '🔕', cor: '#64748b', desc: 'promotion, ad, social media, success-only system notice, or scam' },
       ],
     },
     {
-      id: 'urgencia', tipo: 'score', titulo: 'Urgência',
-      pergunta: 'Quão urgente é esta notificação para a pessoa, hoje?',
+      id: 'urgencia', tipo: 'score', titulo: 'Urgency',
+      pergunta: 'How urgent is this notification for the person today?',
       niveis: [
-        { rotulo: 'pode esperar', desc: 'nada acontece se ela vir só amanhã' },
-        { rotulo: 'hoje', desc: 'precisa ver ainda hoje' },
-        { rotulo: 'agora', desc: 'prazo vencendo hoje, dinheiro em risco, criança ou cliente esperando resposta' },
+        { rotulo: 'can wait', desc: 'nothing happens if they see it tomorrow' },
+        { rotulo: 'today', desc: 'needs attention sometime today' },
+        { rotulo: 'now', desc: 'deadline today, money at risk, or a child or client waiting for a reply' },
       ],
     },
     {
-      id: 'pessoa_importante', tipo: 'noul', titulo: 'Pessoa importante', rotulo: 'pessoa importante', icone: '⭐', tom: 'acento', limiar: 0.6,
-      pergunta: 'Quem enviou esta notificação é alguém que importa muito para a pessoa hoje: quem ela está esperando (o contador, a escola do filho), o cliente da reunião ou alguém da família (mãe, filho)? Responda só sobre QUEM enviou, mesmo que o assunto possa esperar. Robôs, bancos, lojas, grupos e colegas de equipe não contam.',
+      id: 'pessoa_importante', tipo: 'noul', titulo: 'Important person', rotulo: 'important person', icone: '⭐', tom: 'acento', limiar: 0.6,
+      pergunta: 'Is the sender someone who matters a lot to this person today: someone they are expecting (the accountant, their child’s school), the meeting client, or a family member (parent, child)? Answer only about WHO sent it, even if the topic can wait. Bots, banks, stores, groups, and teammates do not count.',
     },
   ],
 
   fluxo: {
     colunas: 'destino',
-    rotuloItem: 'Notificação',
+    rotuloItem: 'Notification',
     lote: 2,
     ritmo: 2500,
-    humano: { limiar: 0.7, rotulo: 'Você decide', icone: '🙋' },
+    humano: { limiar: 0.7, rotulo: 'You decide', icone: '🙋' },
     cartao: { titulo: 'de', subtitulo: 'app', texto: 'texto', meta: 'hora', avatar: 'avatar' },
-    entrada: { placeholder: 'Cole uma notificação (ex.: “Banco: Pix de R$ 50 recebido”) e veja se ela interromperia a reunião…', botao: 'Decidir' },
-    rotuloFila: 'Chegando no celular',
-    rotuloFeitos: 'notificações',
+    entrada: { placeholder: 'Paste a notification (e.g. “Bank: Pix of R$ 50 received”) to see whether it would interrupt the meeting…', botao: 'Decide' },
+    rotuloFila: 'Arriving on your phone',
+    rotuloFeitos: 'notifications',
   },
 
-  // conta as interrupções que não aconteceram (vai para o resumo final da demonstração)
+  // Count interruptions that were avoided (shown in the final demo summary).
   aoDecidir(item, resp, extra) {
     const d = resp.destino && resp.destino.choice;
     extra.total = (extra.total || 0) + 1;
@@ -69,8 +69,8 @@ export default {
   },
   resumoExtra(extra) {
     return [
-      { rotulo: 'interrupções evitadas', valor: `${extra.evitadas || 0} de ${extra.total || 0}` },
-      { rotulo: 'silenciadas', valor: String(extra.silenciadas || 0) },
+      { rotulo: 'interruptions avoided', valor: `${extra.evitadas || 0} of ${extra.total || 0}` },
+      { rotulo: 'muted', valor: String(extra.silenciadas || 0) },
     ];
   },
 

@@ -1,5 +1,5 @@
-// Copiloto de Live Commerce — lê cada comentário do chat da live, entende a intenção e o produto, e avisa a apresentadora.
-// Para adaptar: troque os produtos (nome, preço, tamanhos), as condições de pagamento e os comentários dos roteiros.
+// Live Shopping Copilot — reads each live chat comment, identifies intent and product, and alerts the host.
+// To adapt: replace the products (name, price, sizes), payment terms, and sample chat scripts.
 const PRODUTOS = [
   { id: 'vestido_floral', nome: 'Vestido Floral Midi', preco: 'R$ 189,90', tamanhos: 'do P ao GG', curto: 'P ao GG', icone: '👗' },
   { id: 'blusa_linho', nome: 'Blusa de Linho Off-White', preco: 'R$ 129,90', tamanhos: 'do P ao G', curto: 'P ao G', icone: '👚' },
@@ -10,7 +10,7 @@ const PRODUTOS = [
 ];
 
 const PARTICIPANTES = {
-  bia: { nome: 'Bia (apresentadora)', avatar: '🎙️', lado: 'esq' },
+  bia: { nome: 'Bia (host)', avatar: '🎙️', lado: 'esq' },
   ana: { nome: 'ana.lu', avatar: '🙂', lado: 'esq' },
   carol: { nome: 'carolzinha_', avatar: '😊', lado: 'esq' },
   jessica: { nome: 'jessica.m', avatar: '😄', lado: 'esq' },
@@ -30,7 +30,7 @@ export default {
   categoria: 'vendas',
   ordem: 38,
   resumo: 'It reads every live chat comment, understands "I want that one in M" and shows the right product on screen, with the line ready for the host.',
-  descricao: 'Numa live de vendas o chat corre rápido demais para alguém ler tudo. A cada comentário o Jev decide a intenção (comprar, tamanho, preço, elogio, spam) e de qual dos 6 produtos se fala, até quando a pessoa diz "esse" ou "o de antes". O cartão do produto aparece sobre o vídeo e os recados para a apresentadora são textos da loja, com o preço da tabela.',
+  descricao: 'During a live sale, chat moves too quickly for the host to read every comment. For each message, Jev identifies its intent (purchase, size question, price question, compliment, or spam) and which of the six products it refers to, even when someone says "that one" or "the previous one." The product card appears over the video, with ready-to-use replies based on the store’s price list.',
   marcas: ['imediato', 'lista fechada'],
   motor: 'conversa',
   tema: { acento: '#ff4f9a', acento2: '#ffb020' },
@@ -43,56 +43,56 @@ export default {
 
   decisoes: [
     {
-      id: 'intencao', tipo: 'choice', papel: 'destaque', titulo: 'Intenção',
-      pergunta: 'O que este comentário do chat da live quer? Use a conversa até aqui para entender "esse", "quero" e "o de antes".',
+      id: 'intencao', tipo: 'choice', papel: 'destaque', titulo: 'Intent',
+      pergunta: 'What does this live chat comment want? Use the conversation so far to understand references such as "that one," "I want it," and "the previous one."',
       opcoes: [
-        { id: 'duvida_tamanho', rotulo: 'Dúvida de tamanho', icone: '📏', desc: 'pergunta tamanho, numeração, medida, caimento ou se a peça serve no corpo dela' },
-        { id: 'quer_comprar', rotulo: 'Quer comprar', icone: '🛒', tom: 'bom', desc: 'quer comprar ou reservar: "eu quero", "qro 1", "separa pra mim", "manda o link", "como compro"' },
-        { id: 'elogio', rotulo: 'Elogio', icone: '😍', desc: 'elogia a peça, o look ou a apresentadora, sem pedir nada' },
-        { id: 'duvida_preco', rotulo: 'Dúvida de preço', icone: '💲', desc: 'pergunta preço, parcelamento, desconto, frete ou forma de pagamento' },
-        { id: 'spam', rotulo: 'Spam', icone: '🚫', tom: 'ruim', alerta: true, desc: 'propaganda de outro perfil ou loja, link suspeito, "ganhe dinheiro", sorteio ou mensagem sem relação com a live' },
-        { id: 'outro', rotulo: 'Outro', icone: '💬', desc: 'cumprimento, conversa ou qualquer outra coisa' },
+        { id: 'duvida_tamanho', rotulo: 'Size question', icone: '📏', desc: 'asks about size, measurements, fit, or whether the item will fit' },
+        { id: 'quer_comprar', rotulo: 'Wants to buy', icone: '🛒', tom: 'bom', desc: 'wants to buy or reserve an item, such as "I want it," "save one for me," or "send the link"' },
+        { id: 'elogio', rotulo: 'Compliment', icone: '😍', desc: 'compliments the item, outfit, or host without asking for anything' },
+        { id: 'duvida_preco', rotulo: 'Price question', icone: '💲', desc: 'asks about price, installments, discounts, shipping, or payment methods' },
+        { id: 'spam', rotulo: 'Spam', icone: '🚫', tom: 'ruim', alerta: true, desc: 'promotes another account or store, shares a suspicious link, promises easy money, advertises a giveaway, or is unrelated to the live sale' },
+        { id: 'outro', rotulo: 'Other', icone: '💬', desc: 'a greeting, general conversation, or anything else' },
       ],
     },
     {
-      id: 'produto', tipo: 'choice', papel: 'destaque', titulo: 'Produto',
-      pergunta: 'De qual produto da live este comentário fala? A apresentadora mostra um produto por vez: "esse" e "o de agora" são o último produto que ela apresentou; "o anterior" ou "o de antes" é o produto mostrado antes dele. Escolha "nenhum" se o comentário não é sobre um produto.',
+      id: 'produto', tipo: 'choice', papel: 'destaque', titulo: 'Product',
+      pergunta: 'Which product in the live sale is this comment about? The host shows one product at a time: "this one" and "the current one" refer to the latest product; "the previous one" refers to the product shown before it. Choose "none" when the comment is not about a product.',
       opcoes: [
         ...PRODUTOS.map((p) => ({ id: p.id, rotulo: p.nome, icone: p.icone, desc: `${p.nome} (${p.preco})` })),
-        { id: 'nenhum', rotulo: 'Nenhum produto', icone: '➖', desc: 'o comentário não fala de nenhum produto da live (cumprimento, elogio à apresentadora, spam)' },
+        { id: 'nenhum', rotulo: 'No product', icone: '➖', desc: 'the comment is not about a product (for example, a greeting, a compliment to the host, or spam)' },
       ],
     },
   ],
 
   conversa: {
     skin: 'live',
-    titulo: 'Live da Loja Lírio',
-    subtitulo: 'ao vivo · 1.284 assistindo · copiloto do Jev ligado',
+    titulo: 'Lírio Store Live Sale',
+    subtitulo: 'LIVE · 1,284 watching · Jev copilot on',
     avatar: '👗',
     participantes: PARTICIPANTES,
     analisar: ESPECTADORAS,
     voce: 'ana',
-    placeholder: 'Comente como espectadora (ex.: "tem no M?", "quero esse!")',
+    placeholder: 'Comment as a viewer (e.g., "do you have size M?", "I want this one!")',
     ritmo: 1.5,
-    tituloPlacar: 'Copiloto da live',
-    tituloAnalise: 'O Jev julgou cada comentário',
-    abertura: '🔴 A live começou · o copiloto lê cada comentário e avisa a Bia',
+    tituloPlacar: 'Live Copilot',
+    tituloAnalise: 'Jev reviewed each comment',
+    abertura: '🔴 The live sale has started · the copilot reads each comment and alerts Bia',
     riscar: { decisao: 'intencao', opcoes: ['spam'] },
 
-    // recados para a apresentadora: textos da loja, com preço e tamanho da tabela (o Jev só escolhe intenção e produto)
+    // Host alerts use the store's listed prices and sizes; Jev only selects intent and product.
     responder(resp, fala) {
       const i = resp.intencao && resp.intencao.choice;
       const p = produtoDe(resp);
       const quem = (PARTICIPANTES[fala.quem] || {}).nome || 'alguém';
-      if (i === 'spam') return sistema('🚫 Comentário escondido do chat: spam.');
-      if (i === 'duvida_preco') return sistema(p ? `💲 Para a Bia responder no ar: ${p.nome} sai por ${p.preco}; até 3× sem juros, Pix com 5% de desconto.` : '💲 Para a Bia responder no ar: até 3× sem juros, Pix com 5% de desconto e frete grátis acima de R$ 299.');
+      if (i === 'spam') return sistema('🚫 Spam comment hidden from chat.');
+      if (i === 'duvida_preco') return sistema(p ? `💲 Suggested reply for Bia: ${p.nome} costs ${p.preco}; up to 3 interest-free installments, or 5% off with Pix.` : '💲 Suggested reply for Bia: up to 3 interest-free installments, 5% off with Pix, and free shipping over R$ 299.');
       if (!p) return null;
-      if (i === 'quer_comprar') return sistema(`🛒 Pedido de ${quem}: ${p.nome} (${p.preco}). Link de compra fixado no chat.`);
-      if (i === 'duvida_tamanho') return sistema(`📏 Para a Bia responder no ar: ${p.nome}, ${p.tamanhos}.`);
+      if (i === 'quer_comprar') return sistema(`🛒 Order from ${quem}: ${p.nome} (${p.preco}). Purchase link pinned in chat.`);
+      if (i === 'duvida_tamanho') return sistema(`📏 Suggested reply for Bia: ${p.nome}, ${p.tamanhos}.`);
       return null;
     },
 
-    // cartão do produto sobre o vídeo, com a contagem de pedidos e de interessadas (contas do código)
+    // Product card overlay with order and interested-viewer counts.
     produtoLive(resp, fala, ctx, estado) {
       const i = resp.intencao && resp.intencao.choice;
       const p = produtoDe(resp);
@@ -102,7 +102,7 @@ export default {
         estado.interesse[p.id] = (estado.interesse[p.id] || 0) + 1;
         if (i === 'quer_comprar') estado.pedidos[p.id] = (estado.pedidos[p.id] || 0) + 1;
         const n = estado.pedidos[p.id] || 0, k = estado.interesse[p.id];
-        estado.cartao = `<span style="font-size:30px;line-height:1">${p.icone}</span><div><b>${p.nome}</b>${p.preco} · ${p.curto}<br><small>🛒 ${n} ${n === 1 ? 'pedido' : 'pedidos'} · 🔥 ${k} ${k === 1 ? 'interessada' : 'interessadas'}</small></div>`;
+        estado.cartao = `<span style="font-size:30px;line-height:1">${p.icone}</span><div><b>${p.nome}</b>${p.preco} · ${p.curto}<br><small>🛒 ${n} ${n === 1 ? 'order' : 'orders'} · 🔥 ${k} ${k === 1 ? 'interested viewer' : 'interested viewers'}</small></div>`;
       }
       return estado.cartao || null;
     },
@@ -110,7 +110,7 @@ export default {
 
   roteiros: [
     {
-      titulo: 'Vestido floral',
+      titulo: 'Floral dress',
       falas: [
         { quem: 'bia', texto: 'Boa noite, meninas! Primeira peça: o Vestido Floral Midi, tecido leve e forrado, perfeito pra primavera 🌸', depois: 1200 },
         { quem: 'ana', texto: 'que lindoooo 😍😍', depois: 1800, esperado: { intencao: 'elogio' } },
@@ -121,7 +121,7 @@ export default {
       ],
     },
     {
-      titulo: 'Troca de peça',
+      titulo: 'Product switch',
       falas: [
         { quem: 'bia', texto: 'Saiu o vestido, agora a Bolsa de Palha Média 👜 cabe celular, carteira e garrafinha!', depois: 1200 },
         { quem: 'leticia', texto: 'a bolsa é linda, mas eu quero o vestido de antes, ainda tem?', depois: 1800, esperado: { intencao: 'quer_comprar', produto: 'vestido_floral' } },
@@ -132,7 +132,7 @@ export default {
       ],
     },
     {
-      titulo: 'Chat lotado',
+      titulo: 'Busy chat',
       falas: [
         { quem: 'bia', texto: 'Última peça da noite: Calça Pantalona Preta, do 36 ao 46! Quem levar a calça ganha frete grátis 🖤', depois: 1200 },
         { quem: 'ana', texto: 'qro 2 no 40', depois: 1800, esperado: { intencao: 'quer_comprar', produto: 'calca_pantalona' } },

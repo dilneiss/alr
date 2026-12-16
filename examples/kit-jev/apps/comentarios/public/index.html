@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Comentários → Oportunidades · Jev</title>
-<meta name="description" content="Cole o link de um vídeo do YouTube: o Jev lê centenas de comentários em segundos e separa leads, dúvidas sem resposta, pedidos de vídeo, críticas e spam.">
+<title>Comments → Opportunities · Jev</title>
+<meta name="description" content="Paste a YouTube video link: Jev reads hundreds of comments in seconds and finds leads, unanswered questions, video requests, criticism, and spam.">
 <meta name="theme-color" content="#F2EEE3">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='5' y='5' width='54' height='54' fill='%23F2EEE3' stroke='%23141414' stroke-width='4'/%3E%3Cpath d='M14 18h36M14 28h18M14 37h18M14 46h36' stroke='%23141414' stroke-width='4'/%3E%3Cellipse cx='44' cy='33' rx='10' ry='8' fill='none' stroke='%231F4FD8' stroke-width='4'/%3E%3C/svg%3E">
 <link rel="preload" href="fonts/newsreader-opsz.woff2" as="font" type="font/woff2" crossorigin>
@@ -16,87 +16,87 @@
 <header class="jev-topbar"></header>
 <main class="jev-shell jornal">
 
-  <!-- cabeçalho do jornal -->
+  <!-- newspaper masthead -->
   <header class="cabecalho entra" style="--i:0">
     <div class="orelha orelha-e">
-      <span class="ol-k">Lida pelo Jev</span>
-      <b>até 300</b>
-      <span>comentários por vídeo</span>
+      <span class="ol-k">Read by Jev</span>
+      <b>up to 300</b>
+      <span>comments per video</span>
     </div>
-    <h1 class="nome" aria-label="Comentários → Oportunidades">
-      <span class="nome-a">Comentários</span>
+    <h1 class="nome" aria-label="Comments → Opportunities">
+      <span class="nome-a">Comments</span>
       <svg class="seta-lapis" viewBox="0 0 132 56" aria-hidden="true" focusable="false"><path class="haste" pathLength="1" d="M5 33 C 28 25, 52 35, 78 28 S 112 25, 120 27"/><path class="ponta" pathLength="1" d="M99 11 C 107 17, 115 23, 121 27 C 114 31, 106 38, 100 46"/></svg>
       <span class="nome-b">Oportunidades</span>
     </h1>
     <div class="orelha orelha-d">
-      <span class="ol-k">Preço do exemplar</span>
+      <span class="ol-k">Price per issue</span>
       <b>&lt; 1 centavo</b>
-      <span>de dólar por vídeo</span>
+      <span>per video</span>
     </div>
     <p class="folio">
-      <span class="folio-data" id="hoje">Edição de hoje</span>
-      <span class="folio-ed">Edição de hoje</span>
-      <span class="folio-fim">O Jev lê centenas de comentários em segundos</span>
+      <span class="folio-data" id="hoje">Today’s edition</span>
+      <span class="folio-ed">Today’s edition</span>
+      <span class="folio-fim">Jev reads hundreds of comments in seconds</span>
     </p>
   </header>
 
-  <!-- pauta do dia: a entrada do link -->
+  <!-- today’s story: video link -->
   <section class="hero pauta-dia">
     <div class="pauta-texto entra" style="--i:1">
-      <p class="retranca">Pauta do dia</p>
-      <p class="value">Cole o link de um vídeo do YouTube. O Jev lê <b>centenas de comentários em segundos</b> e separa <b>leads</b>, <b>dúvidas sem resposta</b>, <b>pedidos de vídeo</b>, críticas e spam.</p>
+      <p class="retranca">Today’s story</p>
+      <p class="value">Paste a YouTube video link. Jev reads <b>hundreds of comments in seconds</b> and finds <b>leads</b>, <b>unanswered questions</b>, <b>video requests</b>, criticism, and spam.</p>
       <form class="urlbar" id="form" autocomplete="off">
-        <label class="urlbar-k" for="url">Link do vídeo</label>
+        <label class="urlbar-k" for="url">Video link</label>
         <span class="urlbar-linha">
           <span class="yt" aria-hidden="true"></span>
-          <input id="url" type="text" inputmode="url" maxlength="400" placeholder="youtube.com/watch?v=…, youtu.be/… ou /shorts/…" aria-label="Link do vídeo do YouTube" enterkeyhint="go">
-          <button class="jev-btn jev-btn--primary" id="go" type="submit"><span>Analisar comentários</span><svg class="ico-seta" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></button>
+          <input id="url" type="text" inputmode="url" maxlength="400" placeholder="youtube.com/watch?v=…, youtu.be/…, or /shorts/…" aria-label="Video link do YouTube" enterkeyhint="go">
+          <button class="jev-btn jev-btn--primary" id="go" type="submit"><span>Analyze comments</span><svg class="ico-seta" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></button>
         </span>
       </form>
     </div>
     <aside class="como how entra" style="--i:2" aria-labelledby="como-t">
-      <h2 class="retranca" id="como-t">Como a redação trabalha</h2>
+      <h2 class="retranca" id="como-t">How the newsroom works</h2>
       <ol>
-        <li><b>1</b><span>Baixamos até 300 comentários pela API oficial do YouTube</span></li>
-        <li><b>2</b><span>O Jev responde 4 perguntas sobre cada um, em lotes paralelos</span></li>
-        <li><b>3</b><span>Você vê quem responder primeiro, o que o público pede e o que apagar</span></li>
+        <li><b>1</b><span>We fetch up to 300 comments through the official YouTube API</span></li>
+        <li><b>2</b><span>Jev answers 4 questions about each one in parallel batches</span></li>
+        <li><b>3</b><span>See who to reply to first, what viewers request, and what to remove</span></li>
       </ol>
     </aside>
   </section>
 
-  <!-- pautas prontas: os exemplos -->
+  <!-- ready-made stories: examples -->
   <section class="prontas entra" style="--i:3" aria-labelledby="prontas-t">
-    <div class="ex-head"><h2 class="retranca" id="prontas-t">Pautas prontas</h2><span>1 clique: vídeos de exemplo (e os do seu canal, se você configurar)</span></div>
+    <div class="ex-head"><h2 class="retranca" id="prontas-t">Ready-made stories</h2><span>One click: sample videos, plus your channel’s videos if configured</span></div>
     <div class="examples" id="examples"></div>
   </section>
 
-  <!-- nota da redação (erros) -->
+  <!-- newsroom note (errors) -->
   <section class="errcard" id="erro" hidden role="alert">
     <span class="ic" aria-hidden="true"><svg viewBox="0 0 32 32"><path pathLength="1" d="M16 3 C 8 3, 3 9, 3 16 C 3 24, 9 29, 16 29 C 24 29, 29 23, 29 16 C 29 9, 23 3, 15 4"/><path d="M16 9v9"/><circle cx="16" cy="23" r="1.2"/></svg></span>
-    <div><span class="errk">Nota da redação</span><b id="errt">Não deu certo</b><p id="errm"></p></div>
+    <div><span class="errk">Newsroom note</span><b id="errt">Something went wrong</b><p id="errm"></p></div>
   </section>
 
-  <!-- primeira página: o resultado -->
+  <!-- front page: results -->
   <section id="res" hidden aria-live="polite">
     <div class="cabeca-pagina">
-      <span class="cp-nome">Comentários → Oportunidades</span>
-      <span class="cp-data" id="cp-data">Edição de hoje</span>
-      <span class="cp-ed" id="fechamento">Edição em fechamento</span>
+      <span class="cp-nome">Comments → Opportunities</span>
+      <span class="cp-data" id="cp-data">Today’s edition</span>
+      <span class="cp-ed" id="fechamento">Edition in progress</span>
     </div>
 
     <div class="vhead">
       <figure class="vfoto">
         <img class="vthumb" id="vthumb" alt="">
-        <figcaption>Reprodução/YouTube</figcaption>
+        <figcaption>Playback/YouTube</figcaption>
       </figure>
       <div class="vinfo">
-        <p class="retranca">Pauta</p>
-        <div class="vt" id="vtitle">Carregando vídeo…</div>
+        <p class="retranca">Story</p>
+        <div class="vt" id="vtitle">Loading video…</div>
         <div class="vm" id="vmeta"></div>
       </div>
       <div class="prog">
         <div class="pbar" id="pbar"><i id="pfill"></i></div>
-        <div class="ptext" id="ptext"><span class="jev-spinner"></span> Buscando comentários no YouTube…</div>
+        <div class="ptext" id="ptext"><span class="jev-spinner"></span> Fetching YouTube comments…</div>
         <div class="speed" id="speed"></div>
         <div class="acts" id="acts"></div>
       </div>
@@ -106,79 +106,79 @@
       <article class="manchete" id="manchete" aria-live="off"></article>
 
       <aside class="numeros" aria-labelledby="num-t">
-        <h3 class="retranca" id="num-t">Em números</h3>
+        <h3 class="retranca" id="num-t">By the numbers</h3>
         <div class="kpis" id="kpis"></div>
       </aside>
 
       <figure class="despachos">
-        <div class="card-h"><h3>Cada quadradinho é um comentário</h3><span id="mosub">cor = sentimento · marca = oportunidade</span></div>
+        <div class="card-h"><h3>Each square is one comment</h3><span id="mosub">color = sentiment · mark = opportunity</span></div>
         <div class="mosaic" id="mosaic"></div>
         <div class="legend" id="legend"></div>
         <div class="humor">
-          <h4 class="retranca">Humor do público</h4>
-          <div class="sentbar" id="sentbar" aria-label="Distribuição de sentimento"></div>
+          <h4 class="retranca">Audience sentiment</h4>
+          <div class="sentbar" id="sentbar" aria-label="Sentiment distribution"></div>
           <div class="sentlbl" id="sentlbl"></div>
         </div>
-        <figcaption>Dados: Jev · 4 perguntas por comentário, em lotes de 20</figcaption>
+        <figcaption>Data: Jev · 4 questions per comment, in batches of 20</figcaption>
       </figure>
 
       <aside class="indice">
-        <div class="card-h"><h3>Distribuição por tipo</h3><span>clique para filtrar</span></div>
+        <div class="card-h"><h3>Breakdown by type</h3><span>click to filter</span></div>
         <div class="types" id="types"></div>
-        <div class="editorial"><span class="retranca">Resumo da edição</span><div class="summary" id="summary"></div></div>
+        <div class="editorial"><span class="retranca">Edition summary</span><div class="summary" id="summary"></div></div>
       </aside>
     </div>
 
-    <div class="lists" aria-label="Oportunidades por categoria">
+    <div class="lists" aria-label="Opportunities by category">
       <section class="list lead" aria-labelledby="h-leads">
-        <header class="col-h"><h3 id="h-leads"><span class="col-t">Leads quentes</span><span class="cnt" id="c-leads">0</span></h3><p class="col-s">interesse em comprar ≥ 55%</p></header>
+        <header class="col-h"><h3 id="h-leads"><span class="col-t">Hot leads</span><span class="cnt" id="c-leads">0</span></h3><p class="col-s">purchase intent ≥ 55%</p></header>
         <div class="items" id="l-leads"></div>
       </section>
       <section class="list perg" aria-labelledby="h-perg">
-        <header class="col-h"><h3 id="h-perg"><span class="col-t">Dúvidas sem resposta</span><span class="cnt" id="c-perg">0</span></h3><p class="col-s">merece resposta ≥ 60% e o canal ainda não respondeu</p></header>
+        <header class="col-h"><h3 id="h-perg"><span class="col-t">Unanswered questions</span><span class="cnt" id="c-perg">0</span></h3><p class="col-s">reply-worthy ≥ 60%, and the channel has not replied yet</p></header>
         <div class="items" id="l-perg"></div>
       </section>
       <section class="list ideia" aria-labelledby="h-ideias">
-        <header class="col-h"><h3 id="h-ideias"><span class="col-t">Pedidos de vídeo</span><span class="cnt" id="c-ideias">0</span></h3><p class="col-s">ideias de vídeo pedidas pelo público</p></header>
+        <header class="col-h"><h3 id="h-ideias"><span class="col-t">Video requests</span><span class="cnt" id="c-ideias">0</span></h3><p class="col-s">video ideas requested by viewers</p></header>
         <div class="items" id="l-ideias"></div>
       </section>
       <section class="list crit" aria-labelledby="h-crit">
-        <header class="col-h"><h3 id="h-crit"><span class="col-t">Críticas</span><span class="cnt" id="c-crit">0</span></h3><p class="col-s">crítica construtiva ou reclamação</p></header>
+        <header class="col-h"><h3 id="h-crit"><span class="col-t">Criticism</span><span class="cnt" id="c-crit">0</span></h3><p class="col-s">constructive criticism or complaint</p></header>
         <div class="items" id="l-crit"></div>
       </section>
       <section class="list spam" aria-labelledby="h-spam">
-        <header class="col-h"><h3 id="h-spam"><span class="col-t">Spam para remover</span><span class="cnt" id="c-spam">0</span></h3><p class="col-s">spam, golpe, autopromoção ou bot</p></header>
+        <header class="col-h"><h3 id="h-spam"><span class="col-t">Spam to remove</span><span class="cnt" id="c-spam">0</span></h3><p class="col-s">spam, scam, self-promotion, or bot</p></header>
         <div class="items" id="l-spam"></div>
       </section>
     </div>
 
     <section class="all" id="all" aria-labelledby="all-t">
       <div class="all-head">
-        <h3 id="all-t"><span class="cl-k">Classificados</span><span class="cl-s">todos os comentários, classificados pelo Jev</span></h3>
+        <h3 id="all-t"><span class="cl-k">Classified</span><span class="cl-s">all comments, classified by Jev</span></h3>
         <span class="spacer"></span>
-        <label class="ordem-k" for="ordem">Ordem</label>
-        <select class="jev-select" id="ordem"><option value="rel">Ordem do YouTube (relevância)</option><option value="likes">Mais curtidos</option><option value="novos">Mais recentes</option></select>
-        <button class="jev-btn jev-btn--sm" id="csv" type="button" disabled><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span>Exportar CSV</span></button>
+        <label class="ordem-k" for="ordem">Sort</label>
+        <select class="jev-select" id="ordem"><option value="rel">YouTube order (relevance)</option><option value="likes">Most liked</option><option value="novos">Most recent</option></select>
+        <button class="jev-btn jev-btn--sm" id="csv" type="button" disabled><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span>Export CSV</span></button>
       </div>
-      <div class="ftabs" id="ftabs" role="group" aria-label="Filtrar os comentários"></div>
+      <div class="ftabs" id="ftabs" role="group" aria-label="Filter comments"></div>
       <div class="alllist" id="alllist"></div>
-      <div class="more"><button class="jev-btn jev-btn--sm jev-btn--ghost" id="more" type="button" hidden>Mostrar mais</button></div>
+      <div class="more"><button class="jev-btn jev-btn--sm jev-btn--ghost" id="more" type="button" hidden>Show more</button></div>
     </section>
   </section>
 
-  <!-- espelho da edição: o que aparece antes da primeira análise -->
+  <!-- edition preview: before the first analysis -->
   <section class="espelho" aria-labelledby="esp-t">
-    <div class="esp-head entra" style="--i:4"><h2 class="retranca" id="esp-t">Espelho da edição</h2><span>assim fica a primeira página quando o Jev terminar de ler</span></div>
+    <div class="esp-head entra" style="--i:4"><h2 class="retranca" id="esp-t">Edition preview</h2><span>this is what the front page looks like when Jev finishes reading</span></div>
     <div class="esp-grade">
-      <div class="esp esp-manchete entra" style="--i:5"><b>Manchete</b><span>a maior oportunidade do vídeo</span><i class="greek g1"></i><i class="greek g2"></i><i class="greek g3"></i></div>
-      <div class="esp esp-num entra" style="--i:6"><b>Em números</b><span>positivos, leads, sem resposta, spam</span><i class="greek g4"></i><i class="greek g5"></i></div>
-      <div class="esp esp-foto entra" style="--i:7"><b>Despachos</b><span>um quadradinho por comentário, pintado pelo Jev</span></div>
-      <div class="esp esp-tipo entra" style="--i:8"><b>Por tipo</b><span>10 tipos, do elogio ao spam</span><i class="greek g4"></i><i class="greek g5"></i><i class="greek g6"></i></div>
+      <div class="esp esp-manchete entra" style="--i:5"><b>Manchete</b><span>the video’s biggest opportunity</span><i class="greek g1"></i><i class="greek g2"></i><i class="greek g3"></i></div>
+      <div class="esp esp-num entra" style="--i:6"><b>By the numbers</b><span>positive, leads, unanswered, spam</span><i class="greek g4"></i><i class="greek g5"></i></div>
+      <div class="esp esp-foto entra" style="--i:7"><b>Despachos</b><span>one square per comment, colored by Jev</span></div>
+      <div class="esp esp-tipo entra" style="--i:8"><b>Por tipo</b><span>10 types, from praise to spam</span><i class="greek g4"></i><i class="greek g5"></i><i class="greek g6"></i></div>
       <div class="esp-cols">
         <div class="esp esp-col entra" style="--i:9"><b>Leads</b><i class="greek g6"></i><i class="greek g5"></i></div>
-        <div class="esp esp-col entra" style="--i:10"><b>Dúvidas</b><i class="greek g5"></i><i class="greek g6"></i></div>
-        <div class="esp esp-col entra" style="--i:11"><b>Pedidos de vídeo</b><i class="greek g6"></i><i class="greek g4"></i></div>
-        <div class="esp esp-col entra" style="--i:12"><b>Críticas</b><i class="greek g4"></i><i class="greek g6"></i></div>
+        <div class="esp esp-col entra" style="--i:10"><b>Questions</b><i class="greek g5"></i><i class="greek g6"></i></div>
+        <div class="esp esp-col entra" style="--i:11"><b>Video requests</b><i class="greek g6"></i><i class="greek g4"></i></div>
+        <div class="esp esp-col entra" style="--i:12"><b>Criticism</b><i class="greek g4"></i><i class="greek g6"></i></div>
         <div class="esp esp-col entra" style="--i:13"><b>Spam</b><i class="greek g5"></i><i class="greek g4"></i></div>
       </div>
     </div>

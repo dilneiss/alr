@@ -62,19 +62,47 @@ pub struct KitCase {
     pub esperado: HashMap<String, serde_json::Value>,
 }
 
+static CATALOG_CACHE: std::sync::OnceLock<Result<std::sync::Arc<KitCatalog>, String>> =
+    std::sync::OnceLock::new();
+
+/// Loads the catalog once per process and returns a shared handle. The 1.8 MB
+/// JSON file is parsed only at first use; every `/api/v1/kit/*` request and work
+/// start reuses the same immutable catalog.
+pub fn load_catalog() -> Result<std::sync::Arc<KitCatalog>, String> {
+    CATALOG_CACHE.get_or_init(load_catalog_from_source).clone()
+}
+
 /// Loads the catalog from disk (repository root or crate folder), falling back
 /// to the copy embedded at compile time so deployed binaries (for example the
 /// Docker image, which omits `data/`) still expose the Kit-JEV page.
-pub fn load_catalog() -> Result<KitCatalog, String> {
+fn load_catalog_from_source() -> Result<std::sync::Arc<KitCatalog>, String> {
     for caminho in ["data/kit_jev_100.json", "../../data/kit_jev_100.json"] {
         let Ok(raw) = std::fs::read_to_string(caminho) else {
             continue;
         };
-        return serde_json::from_str(&raw)
+        return serde_json::from_str::<KitCatalog>(&raw)
+            .map(std::sync::Arc::new)
             .map_err(|e| format!("invalid data/kit_jev_100.json: {e}"));
     }
-    serde_json::from_str(include_str!("../../../data/kit_jev_100.json"))
+    serde_json::from_str::<KitCatalog>(include_str!("../../../data/kit_jev_100.json"))
+        .map(std::sync::Arc::new)
         .map_err(|e| format!("invalid embedded data/kit_jev_100.json: {e}"))
+}
+
+static CATALOG_RESUMO_CACHE: std::sync::OnceLock<Result<std::sync::Arc<String>, String>> =
+    std::sync::OnceLock::new();
+
+/// Serialized catalog summary, built once and shared by every
+/// `GET /api/v1/kit/catalog` request.
+pub fn load_catalog_resumo_json() -> Result<std::sync::Arc<String>, String> {
+    CATALOG_RESUMO_CACHE
+        .get_or_init(|| {
+            let catalog = load_catalog()?;
+            serde_json::to_string(&catalog.resumo())
+                .map(std::sync::Arc::new)
+                .map_err(|error| format!("could not serialize kit catalog summary: {error}"))
+        })
+        .clone()
 }
 
 /// Summary returned by `GET /api/v1/kit/catalog` (without the heavy requests).

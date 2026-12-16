@@ -7,41 +7,41 @@
 const T = (id, nome, art, sigla, cor, cor2, camisa, camisaNome, numero, goleiro) => ({ id, nome, art, sigla, cor, cor2, camisa, camisaNome, numero, goleiro });
 const PARES = [
   { id: 'vila-morro', estadio: 'Estádio da Vila',
-    casa: T('vila', 'Unidos da Vila', 'o', 'VIL', '#22c55e', '#f8fafc', '#f8fafc', 'branca', '#15803d', '#f97316'),
-    visitante: T('morro', 'Atlético do Morro', 'o', 'MOR', '#ef4444', '#111827', '#dc2626', 'vermelha', '#ffffff', '#38bdf8') },
+    casa: T('vila', 'Unidos da Vila', 'o', 'VIL', '#22c55e', '#f8fafc', '#f8fafc', 'white', '#15803d', '#f97316'),
+    visitante: T('morro', 'Atlético do Morro', 'o', 'MOR', '#ef4444', '#111827', '#dc2626', 'red', '#ffffff', '#38bdf8') },
   { id: 'estrela-tubaroes', estadio: 'Arena do Cerrado',
-    casa: T('estrela', 'Estrela do Cerrado', 'a', 'EST', '#3b82f6', '#facc15', '#2563eb', 'azul', '#fde047', '#f472b6'),
-    visitante: T('tubaroes', 'Tubarões da Baía', 'os', 'TUB', '#f97316', '#0f172a', '#f97316', 'laranja', '#0f172a', '#a78bfa') },
+    casa: T('estrela', 'Estrela do Cerrado', 'a', 'EST', '#3b82f6', '#facc15', '#2563eb', 'blue', '#fde047', '#f472b6'),
+    visitante: T('tubaroes', 'Tubarões da Baía', 'os', 'TUB', '#f97316', '#0f172a', '#f97316', 'orange', '#0f172a', '#a78bfa') },
   { id: 'jabuticaba-mandacaru', estadio: 'Estádio do Pomar',
-    casa: T('jabuticaba', 'Real Jabuticaba', 'o', 'JAB', '#a855f7', '#f8fafc', '#7e22ce', 'roxa', '#ffffff', '#fde047'),
-    visitante: T('mandacaru', 'Mandacaru F.C.', 'o', 'MAN', '#facc15', '#166534', '#facc15', 'amarela', '#14532d', '#0ea5e9') },
+    casa: T('jabuticaba', 'Real Jabuticaba', 'o', 'JAB', '#a855f7', '#f8fafc', '#7e22ce', 'purple', '#ffffff', '#fde047'),
+    visitante: T('mandacaru', 'Mandacaru F.C.', 'o', 'MAN', '#facc15', '#166534', '#facc15', 'yellow', '#14532d', '#0ea5e9') },
   { id: 'pinguins-flamingos', estadio: 'Estádio da Lagoa',
-    casa: T('pinguins', 'Pinguins do Sul', 'os', 'PIN', '#e2e8f0', '#0f172a', '#0f172a', 'preta', '#ffffff', '#facc15'),
-    visitante: T('flamingos', 'Flamingos da Lagoa', 'os', 'FLA', '#ec4899', '#fdf2f8', '#f472b6', 'rosa', '#ffffff', '#22d3ee') },
+    casa: T('pinguins', 'Pinguins do Sul', 'os', 'PIN', '#e2e8f0', '#0f172a', '#0f172a', 'black', '#ffffff', '#facc15'),
+    visitante: T('flamingos', 'Flamingos da Lagoa', 'os', 'FLA', '#ec4899', '#fdf2f8', '#f472b6', 'pink', '#ffffff', '#22d3ee') },
 ];
 
 // ---------- the closed list of events (Jev picks one; the score and the screen come from code) ----------
 // weight: 0 = small event (only moves the ball), 1 = event that enters the timeline, 2 = big event (banner, sound, score)
 // de: how the event shows up in the list sent to Jev ("GOL do Unidos da Vila")
 const LANCES = [
-  { id: 'passe', rotulo: 'Pass', icone: '👟', peso: 0, de: 'passe {do}', desc: 'pass, touch or long ball to a teammate, short of a cross into the box: "tocou de lado", "rolou para o camisa 8", "lançamento longo", "tabelinha", "inverteu o jogo", "recuou para o goleiro", "saída de bola"' },
-  { id: 'drible', rotulo: 'Dribble', icone: '🌀', peso: 0, de: 'drible {do}', desc: 'dribble or run with the ball past a defender: "lá vai ele", "passou por um, passou por dois", "deu um chapéu", "caneta", "pedalada", "deixou o zagueiro no chão", "arrancou em velocidade"' },
-  { id: 'cruzamento', rotulo: 'Cross', icone: '🎯', peso: 0, de: 'cruzamento {do}', desc: 'ball lifted or crossed into the box, no shot yet: "cruzou", "levantou na área", "alçou a bola", "bola na área", "cruzamento rasteiro"' },
-  { id: 'chute', rotulo: 'Shot on goal', icone: '🦶', peso: 1, de: 'chute {do}', desc: 'a shot whose outcome the commentator has NOT said yet: "chutou", "bateu", "bateu cruzado", "soltou a bomba", "cabeceou", "finalizou", "emendou de primeira" (without saying whether it went in, went wide or the keeper saved it)' },
-  { id: 'defesa', rotulo: 'Keeper save', icone: '🧤', peso: 1, de: 'chute {do} defendido pelo goleiro', desc: 'the keeper SAVED it: "que defesa!", "espalmou", "o goleiro pegou", "segurou firme", "fez milagre", "tirou com a ponta dos dedos", "mandou para escanteio"' },
-  { id: 'fora', rotulo: 'Shot wide', icone: '↗️', peso: 1, de: 'chute para fora {do}', desc: 'a shot that did NOT go in and went wide: "pra fora", "por cima do travessão", "raspando a trave", "isolou", "tirou tinta", "quase gol", "por pouco", "passou perto"' },
-  { id: 'trave', rotulo: 'Off the woodwork', icone: '🥅', peso: 2, de: 'chute {do} na trave', desc: 'the ball HIT the post or the bar and did not go in: "na trave!", "carimbou o travessão", "explodiu no poste", "acertou o pé da trave"' },
-  { id: 'gol', rotulo: 'GOAL', icone: '⚽', peso: 2, de: 'GOL {do}', desc: 'GOAL: the ball WENT IN: "gooool", "é gol", "balançou a rede", "pro fundo do barbante", "tá lá dentro", "no ângulo" (and it went in), "abriu o placar", "empatou", "virou o jogo"' },
-  { id: 'anulado', rotulo: 'Goal disallowed', icone: '🚫', peso: 2, de: 'gol {do} ANULADO', desc: 'a GOAL the commentator had just shouted was UNDONE: "não, não, não, impedimento!", "o juiz anulou", "o VAR chamou e anulou o gol", "não valeu", "gol anulado"' },
-  { id: 'impedimento', rotulo: 'Offside', icone: '🚩', peso: 1, de: 'impedimento {do}', desc: 'offside given on a move with NO goal shouted: "bandeira levantada", "estava impedido", "o bandeirinha marcou impedimento"' },
-  { id: 'falta', rotulo: 'Foul', icone: '🛑', peso: 1, de: 'falta cometida {pelo}', desc: 'foul given by the referee, with NO card: "falta", "derrubou o atacante", "entrada dura", "carrinho por trás", "o juiz marca falta", "falta perigosa na entrada da área"' },
-  { id: 'amarelo', rotulo: 'Yellow card', icone: '🟨', peso: 2, de: 'cartão amarelo {para}', desc: 'YELLOW card shown: "o juiz tá mostrando o amarelo", "cartão amarelo", "levou o amarelo", "amarelou o zagueiro"' },
-  { id: 'vermelho', rotulo: 'Red card', icone: '🟥', peso: 2, de: 'cartão vermelho {para}', desc: 'RED card or sending off: "cartão vermelho", "expulso", "tá fora do jogo", "segundo amarelo e rua"' },
-  { id: 'escanteio', rotulo: 'Corner', icone: '⛳', peso: 1, de: 'escanteio {para}', desc: 'corner given or taken: "escanteio", "tiro de canto", "vai cobrar o escanteio", "saiu pela linha de fundo, é escanteio"' },
-  { id: 'penalti', rotulo: 'Penalty', icone: '❗', peso: 2, de: 'pênalti {para}', desc: 'penalty given: "pênalti!", "derrubou dentro da área", "o juiz aponta a marca da cal", "penalidade máxima"' },
-  { id: 'substituicao', rotulo: 'Substitution', icone: '🔁', peso: 1, de: 'substituição {no}', desc: 'player substitution: "sai o camisa 7, entra o 19", "vai mexer no time", "troca no time"' },
-  { id: 'inicio', rotulo: 'Ball rolling', icone: '📣', peso: 1, de: 'bola rolando', desc: 'the clock starts: "começa o jogo", "rola a bola", "bola rolando", "começa o segundo tempo", "o juiz apita o início"' },
-  { id: 'fim', rotulo: 'End of half', icone: '⏱️', peso: 2, de: 'fim do tempo', desc: 'the referee ends the half: "fim do primeiro tempo", "intervalo", "fim de jogo", "acabou", "fim de papo", "termina a partida"' },
+  { id: 'passe', rotulo: 'Pass', icone: '👟', peso: 0, de: 'Pass by {team}', desc: 'pass, touch or long ball to a teammate, short of a cross into the box: "tocou de lado", "rolou para o camisa 8", "lançamento longo", "tabelinha", "inverteu o jogo", "recuou para o goleiro", "saída de bola"' },
+  { id: 'drible', rotulo: 'Dribble', icone: '🌀', peso: 0, de: 'Dribble by {team}', desc: 'dribble or run with the ball past a defender: "lá vai ele", "passou por um, passou por dois", "deu um chapéu", "caneta", "pedalada", "deixou o zagueiro no chão", "arrancou em velocidade"' },
+  { id: 'cruzamento', rotulo: 'Cross', icone: '🎯', peso: 0, de: 'Cross by {team}', desc: 'ball lifted or crossed into the box, no shot yet: "cruzou", "levantou na área", "alçou a bola", "bola na área", "cruzamento rasteiro"' },
+  { id: 'chute', rotulo: 'Shot on goal', icone: '🦶', peso: 1, de: 'Shot by {team}', desc: 'a shot whose outcome the commentator has NOT said yet: "chutou", "bateu", "bateu cruzado", "soltou a bomba", "cabeceou", "finalizou", "emendou de primeira" (without saying whether it went in, went wide or the keeper saved it)' },
+  { id: 'defesa', rotulo: 'Keeper save', icone: '🧤', peso: 1, de: 'Shot saved against {team}', desc: 'the keeper SAVED it: "que defesa!", "espalmou", "o goleiro pegou", "segurou firme", "fez milagre", "tirou com a ponta dos dedos", "mandou para escanteio"' },
+  { id: 'fora', rotulo: 'Shot wide', icone: '↗️', peso: 1, de: 'Shot wide by {team}', desc: 'a shot that did NOT go in and went wide: "pra fora", "por cima do travessão", "raspando a trave", "isolou", "tirou tinta", "quase gol", "por pouco", "passou perto"' },
+  { id: 'trave', rotulo: 'Off the woodwork', icone: '🥅', peso: 2, de: 'Shot by {team} hits the woodwork', desc: 'the ball HIT the post or the bar and did not go in: "na trave!", "carimbou o travessão", "explodiu no poste", "acertou o pé da trave"' },
+  { id: 'gol', rotulo: 'GOAL', icone: '⚽', peso: 2, de: 'GOAL for {team}', desc: 'GOAL: the ball WENT IN: "gooool", "é gol", "balançou a rede", "pro fundo do barbante", "tá lá dentro", "no ângulo" (and it went in), "abriu o placar", "empatou", "virou o jogo"' },
+  { id: 'anulado', rotulo: 'Goal disallowed', icone: '🚫', peso: 2, de: 'Goal for {team} disallowed', desc: 'a GOAL the commentator had just shouted was UNDONE: "não, não, não, impedimento!", "o juiz anulou", "o VAR chamou e anulou o gol", "não valeu", "gol anulado"' },
+  { id: 'impedimento', rotulo: 'Offside', icone: '🚩', peso: 1, de: 'Offside against {team}', desc: 'offside given on a move with NO goal shouted: "bandeira levantada", "estava impedido", "o bandeirinha marcou impedimento"' },
+  { id: 'falta', rotulo: 'Foul', icone: '🛑', peso: 1, de: 'Foul by {team}', desc: 'foul given by the referee, with NO card: "falta", "derrubou o atacante", "entrada dura", "carrinho por trás", "o juiz marca falta", "falta perigosa na entrada da área"' },
+  { id: 'amarelo', rotulo: 'Yellow card', icone: '🟨', peso: 2, de: 'Yellow card for {team}', desc: 'YELLOW card shown: "o juiz tá mostrando o amarelo", "cartão amarelo", "levou o amarelo", "amarelou o zagueiro"' },
+  { id: 'vermelho', rotulo: 'Red card', icone: '🟥', peso: 2, de: 'Red card for {team}', desc: 'RED card or sending off: "cartão vermelho", "expulso", "tá fora do jogo", "segundo amarelo e rua"' },
+  { id: 'escanteio', rotulo: 'Corner', icone: '⛳', peso: 1, de: 'Corner for {team}', desc: 'corner given or taken: "escanteio", "tiro de canto", "vai cobrar o escanteio", "saiu pela linha de fundo, é escanteio"' },
+  { id: 'penalti', rotulo: 'Penalty', icone: '❗', peso: 2, de: 'Penalty for {team}', desc: 'penalty given: "pênalti!", "derrubou dentro da área", "o juiz aponta a marca da cal", "penalidade máxima"' },
+  { id: 'substituicao', rotulo: 'Substitution', icone: '🔁', peso: 1, de: 'Substitution by {team}', desc: 'player substitution: "sai o camisa 7, entra o 19", "vai mexer no time", "troca no time"' },
+  { id: 'inicio', rotulo: 'Ball rolling', icone: '📣', peso: 1, de: 'Kick-off', desc: 'the clock starts: "começa o jogo", "rola a bola", "bola rolando", "começa o segundo tempo", "o juiz apita o início"' },
+  { id: 'fim', rotulo: 'End of half', icone: '⏱️', peso: 2, de: 'End of period', desc: 'the referee ends the half: "fim do primeiro tempo", "intervalo", "fim de jogo", "acabou", "fim de papo", "termina a partida"' },
   { id: 'nada_novo', rotulo: 'Nothing new', icone: '·', peso: 0, de: '', desc: 'NO new event at the end of the passage: the commentator only describes, comments or rambles, OR repeats and celebrates an event that is ALREADY in lances_ja_registrados ("é gol, é gol, golaço!" with the goal already listed; "que defesa, meu Deus!" with the save already listed)' },
 ];
 
@@ -61,18 +61,15 @@ const ZONAS = [
 
 const corta = (s, n) => { s = String(s ?? '').replace(/\s+/g, ' ').trim(); return s.length > n ? '…' + s.slice(-n) : s; };
 const parDe = (id) => PARES.find((p) => p.id === id) || PARES[0];
-const DO = { o: 'do', a: 'da', os: 'dos', as: 'das' };
-const PELO = { o: 'pelo', a: 'pela', os: 'pelos', as: 'pelas' };
-const NO = { o: 'no', a: 'na', os: 'nos', as: 'nas' };
-// "do Unidos da Vila", "para a Estrela do Cerrado"… (for the screen and for the list sent to Jev)
-const frase = (t, forma) => (!t ? '' : forma === 'para' ? `para ${t.art} ${t.nome}` : forma === 'pelo' ? `${PELO[t.art]} ${t.nome}` : forma === 'no' ? `${NO[t.art]} ${t.nome}` : `${DO[t.art]} ${t.nome}`);
+// Team names are kept as fixture data; event text around them is English.
+const frase = (t) => (t ? t.nome : '');
 const LANCE = Object.fromEntries(LANCES.map((l) => [l.id, l]));
 
 // an already recorded event, in words: "23' GOL do Unidos da Vila (in this passage)"
 function lanceEmTexto(l, P) {
   const L = LANCE[l && l.tipo]; if (!L || L.id === 'nada_novo') return null;
   const t = l.time === 'casa' ? P.casa : l.time === 'visitante' ? P.visitante : null;
-  const txt = L.de.replace(/\{(do|para|pelo|no)\}/, (_, f) => frase(t, f)).replace(/\s+/g, ' ').trim() || L.rotulo;
+  const txt = L.de.replace('{team}', frase(t)).replace(/\s+/g, ' ').trim() || L.rotulo;
   const quando = l.atras === 0 ? 'in this passage' : l.atras === 1 ? 'in the previous passage' : `in the ${Math.min(9, l.atras | 0)} passages before`;
   const min = Number.isFinite(+l.min) ? `${Math.max(1, Math.min(130, l.min | 0))}' ` : '';
   return `${min}${txt}${l.anulado ? ' (later DISALLOWED)' : ''} — ${quando}`;
@@ -90,11 +87,11 @@ function situacaoDaJogada(lances, P) {
   if (ig >= 0) {
     const g = lances[ig];
     const depois = lances.slice(ig + 1).some((l) => JOGADA_NOVA.has(l.tipo));
-    if (!depois && (g.atras | 0) <= 3) return `the GOAL ${frase(timeDe(g), 'do')} was just recorded (${quando(g)}): repeating or celebrating that goal is nothing_new; undoing that goal ("não, não, impedimento", "anulou") is disallowed`;
+    if (!depois && (g.atras | 0) <= 3) return `the GOAL for ${frase(timeDe(g))} was just recorded (${quando(g)}): repeating or celebrating that goal is nothing_new; undoing that goal ("não, não, impedimento", "anulou") is disallowed`;
   }
   const ic = lances.map((l) => l.tipo === 'chute').lastIndexOf(true);
   if (ic >= 0 && (lances[ic].atras | 0) <= 2 && !lances.slice(ic + 1).some((l) => RESULTADO.has(l.tipo))) {
-    return `there is a shot ${frase(timeDe(lances[ic]), 'do')} (${quando(lances[ic])}) still WITHOUT an outcome: if the passage says it went in it is goal; if the keeper saved it, save; if it went wide or "quase", wide; if it hit the woodwork, woodwork`;
+    return `there is a shot by ${frase(timeDe(lances[ic]))} (${quando(lances[ic])}) still WITHOUT an outcome: if the passage says it went in it is goal; if the keeper saved it, save; if it went wide or "quase", wide; if it hit the woodwork, woodwork`;
   }
   return 'no goal recorded in this move: if the ball goes in ("gol", "é gol", "golaço"), it is a new goal';
 }
@@ -139,7 +136,7 @@ export default {
   ordem: 0.7,
   resumo: 'Call an imaginary match and it happens on screen: the ball goes where you say and the goal comes when you shout.',
   descricao: 'You call the match and it happens: on every pause in the speech, a single call decides in ~0.35 s where the ball is, who has possession, the crowd noise and the new event, from a closed list of 19 (pass, shot, save, GOAL, card, offside…). The score belongs to code: it only changes with Jev saying "yes" to "new goal?" and "goal disallowed?", and the same goal never counts twice. To adapt, replace the events with the events of your case: decisions and tasks in a meeting, tickets on a shift, moments of a live stream.',
-  marcas: ['imediato', 'lista fechada', 'limiar'],
+  marcas: ['instant', 'closed list', 'threshold'],
   motor: 'palco',
   tema: { acento: '#22c55e', acento2: '#facc15' },
   palco: {

@@ -1,12 +1,12 @@
-// Facilitador de Reunião — o Jev classifica cada fala (decisão, tarefa, pergunta, fuga da pauta…) e cobra dono para as tarefas.
-// Para adaptar: troque a pauta e os participantes no contexto; os textos da ata e do placar ficam no responder.
+// Meeting Facilitator — Jev labels each statement (decision, task, open question, off-topic…) and asks for task owners.
+// To adapt: replace the agenda and participants in the context; meeting notes and scorecard copy are in responder.
 const TIPOS = [
-  { id: 'decisao', rotulo: 'Decisão', icone: '✅', tom: 'bom', desc: 'o grupo bate o martelo sobre algo da pauta ("então fica decidido…", "fechado: vamos com a opção B")' },
-  { id: 'tarefa', rotulo: 'Tarefa', icone: '📌', tom: 'acento', desc: 'algo que alguém precisa FAZER depois da reunião, com ou sem dono ("eu ligo pros clientes", "alguém precisa atualizar o FAQ")' },
-  { id: 'pergunta_sem_resposta', rotulo: 'Pergunta em aberto', icone: '❓', tom: 'medio', desc: 'dúvida sobre a pauta que ainda não foi respondida na reunião' },
-  { id: 'fuga_da_pauta', rotulo: 'Fuga da pauta', icone: '↪️', tom: 'ruim', desc: 'assunto sem relação com a pauta (futebol, festa, fofoca, outro projeto)' },
-  { id: 'informacao', rotulo: 'Informação', icone: 'ℹ️', tom: 'info', desc: 'status, dado ou contexto sobre a pauta ("o Pix já está pronto", "os clientes pediram desconto"), ou a abertura de um ponto da pauta' },
-  { id: 'outro', rotulo: 'Outro', icone: '💬', tom: '', desc: 'cumprimento, concordância solta ou fala sem conteúdo' },
+  { id: 'decisao', rotulo: 'Decision', icone: '✅', tom: 'bom', desc: 'the group settles an agenda item ("then it is decided…", "done: we will use option B")' },
+  { id: 'tarefa', rotulo: 'Task', icone: '📌', tom: 'acento', desc: 'something someone needs to DO after the meeting, with or without an owner ("I will call the clients," "someone needs to update the FAQ")' },
+  { id: 'pergunta_sem_resposta', rotulo: 'Open question', icone: '❓', tom: 'medio', desc: 'an agenda-related question that has not been answered in the meeting' },
+  { id: 'fuga_da_pauta', rotulo: 'Off-topic', icone: '↪️', tom: 'ruim', desc: 'a subject unrelated to the agenda, such as sports, a party, gossip, or another project' },
+  { id: 'informacao', rotulo: 'Information', icone: 'ℹ️', tom: 'info', desc: 'agenda-related status, data, or context, or the introduction of an agenda item' },
+  { id: 'outro', rotulo: 'Other', icone: '💬', tom: '', desc: 'a greeting, standalone agreement, or statement without useful content' },
 ];
 const ATA = { decisao: 0, tarefa: 0, sem_dono: 0, pergunta_sem_resposta: 0, fuga_da_pauta: 0 };
 const sistema = (texto) => ({ texto, quem: '__sistema', classe: 'sistema' });
@@ -20,50 +20,50 @@ export default {
   categoria: 'voz',
   ordem: 64,
   resumo: 'It listens to the meeting, writes down decisions and tasks as they happen, asks for an owner and pulls the group back when the talk drifts off the agenda.',
-  descricao: 'Cada fala vai ao Jev, que escolhe o tipo dela numa lista fechada e diz se a tarefa tem responsável. A ata se monta sozinha durante a reunião: decisão registrada, tarefa sem dono cobrada na hora, fuga da pauta devolvida ao assunto.',
+  descricao: 'Jev classifies each statement from a closed list and checks whether tasks have owners. Meeting notes build themselves as the conversation happens: decisions are recorded, unassigned tasks get an immediate follow-up, and off-topic comments are redirected to the agenda.',
   marcas: ['imediato', 'volume', 'lista fechada'],
   motor: 'conversa',
   tema: { acento: '#84cc16', acento2: '#22d3ee' },
 
   contexto: {
-    empresa: 'Lumen Apps (fictícia), app de pedidos para restaurantes',
-    pauta: 'lançamento da versão 2.0: data, campanha, clientes que reclamaram do boleto e preço do plano anual',
-    participantes: 'Ana (produto, conduz), Bruno (desenvolvimento), Carla (marketing), Diego (vendas)',
+    empresa: 'Lumen Apps (fictional), an ordering app for restaurants',
+    pauta: 'Version 2.0 launch: date, campaign, clients who reported billing issues, and annual plan pricing',
+    participantes: 'Ana (product, facilitator), Bruno (development), Carla (marketing), Diego (sales)',
   },
 
   decisoes: [
     {
-      id: 'tipo_fala', tipo: 'choice', papel: 'destaque', titulo: 'Tipo de fala',
-      pergunta: 'Que tipo de fala é esta, para a ata da reunião? A pauta está em contexto.pauta. Regras: tarefa é algo a FAZER depois da reunião, mesmo sem dono; decisão é uma escolha fechada pelo grupo; pergunta em aberto é dúvida sobre a pauta; fuga da pauta é assunto sem relação com a pauta, mesmo que comece com "falando nisso".',
+      id: 'tipo_fala', tipo: 'choice', papel: 'destaque', titulo: 'Statement type',
+      pergunta: 'What type of statement is this for the meeting notes? The agenda is in contexto.pauta. A task is something to DO after the meeting, even if it has no owner; a decision is a choice settled by the group; an open question concerns the agenda and is still unanswered; off-topic means unrelated to the agenda, even if introduced with "speaking of which."',
       opcoes: TIPOS,
     },
     {
-      id: 'tem_responsavel', tipo: 'noul', papel: 'contador', titulo: 'Tarefas com dono', rotuloSim: 'tem dono', rotuloNao: 'sem dono', tom: 'bom', limiar: 0.5,
-      pergunta: 'A fala atual traz uma tarefa E diz QUEM vai fazer? SIM quando alguém se compromete ("eu ligo", "deixa comigo") ou a fala dá um nome ("a Carla cuida disso"). NÃO quando a tarefa fica com "alguém", "a gente" ou "precisamos", sem nome, e NÃO quando a fala não traz tarefa nenhuma (informação, pergunta, decisão sem tarefa, fuga da pauta).',
+      id: 'tem_responsavel', tipo: 'noul', papel: 'contador', titulo: 'Tasks with an owner', rotuloSim: 'assigned', rotuloNao: 'unassigned', tom: 'bom', limiar: 0.5,
+      pergunta: 'Does the current statement include a task AND say WHO will do it? YES when someone commits ("I will call," "leave it to me") or names a person ("Carla will handle it"). NO when it says "someone," "we," or "we need to" without naming an owner, and NO when there is no task (information, question, decision without a task, or off-topic statement).',
     },
   ],
 
   conversa: {
     skin: 'reuniao',
-    titulo: 'Reunião semanal · Lumen Apps',
-    subtitulo: 'pauta: lançamento da versão 2.0',
+    titulo: 'Lumen Apps · weekly meeting',
+    subtitulo: 'agenda: Version 2.0 launch',
     avatar: '🧭',
-    abertura: '🧭 Facilitador ligado: o Jev ouve cada fala e monta a ata durante a reunião',
+    abertura: '🧭 Facilitator on: Jev listens to each statement and builds the meeting notes live',
     participantes: {
-      ana: { nome: 'Ana · produto', avatar: '👩🏽‍💼', lado: 'esq' },
-      bruno: { nome: 'Bruno · dev', avatar: '👨🏻‍💻', lado: 'esq' },
+      ana: { nome: 'Ana · product', avatar: '👩🏽‍💼', lado: 'esq' },
+      bruno: { nome: 'Bruno · development', avatar: '👨🏻‍💻', lado: 'esq' },
       carla: { nome: 'Carla · marketing', avatar: '👩🏼‍🎨', lado: 'esq' },
-      diego: { nome: 'Diego · vendas', avatar: '🧔🏾', lado: 'esq' },
+      diego: { nome: 'Diego · sales', avatar: '🧔🏾', lado: 'esq' },
     },
     analisar: ['ana', 'bruno', 'carla', 'diego'],
     voce: 'ana',
     escolherQuem: true,
-    placeholder: 'Fale como alguém da reunião (ex.: "alguém precisa revisar o contrato")',
-    tituloPlacar: 'Placar da reunião',
+    placeholder: 'Speak as someone in the meeting (e.g., "someone needs to review the contract")',
+    tituloPlacar: 'Meeting scorecard',
     selo(resp) {
       const t = TIPOS.find((x) => x.id === (resp.tipo_fala && resp.tipo_fala.choice));
       if (!t || t.id === 'outro') return null;
-      if (t.id === 'tarefa') return temDono(resp) ? { texto: 'tarefa com dono', tom: 'bom', icone: '📌' } : { texto: 'tarefa sem dono', tom: 'ruim', icone: '⚠️' };
+      if (t.id === 'tarefa') return temDono(resp) ? { texto: 'assigned task', tom: 'bom', icone: '📌' } : { texto: 'unassigned task', tom: 'ruim', icone: '⚠️' };
       return { texto: t.rotulo, tom: t.tom || 'acento', icone: t.icone };
     },
     responder(resp, fala, ctx, estado) {
@@ -71,18 +71,18 @@ export default {
       const n = (estado.ata ||= { ...ATA });
       if (t === 'tarefa' && !temDono(resp)) n.sem_dono++;
       if (t in n) n[t]++;
-      const placar = `ata: ${conta(n.decisao, 'decisão', 'decisões')} · ${conta(n.tarefa, 'tarefa', 'tarefas')} (${n.sem_dono} sem dono) · ${conta(n.pergunta_sem_resposta, 'pergunta', 'perguntas')} em aberto · ${conta(n.fuga_da_pauta, 'fuga', 'fugas')} da pauta`;
-      if (t === 'fuga_da_pauta') return sistema(`↪️ Fora da pauta. Voltando: ${ctx.pauta.split(':')[0]}. (${placar})`);
-      if (t === 'decisao') return sistema(`📝 Decisão nº ${n.decisao} registrada na ata. (${placar})`);
-      if (t === 'tarefa' && !temDono(resp)) return sistema(`⚠️ Tarefa sem dono: quem assume? (${placar})`);
-      if (t === 'tarefa') return sistema(`📝 Tarefa nº ${n.tarefa} na ata, com dono. (${placar})`);
+      const placar = `Notes: ${conta(n.decisao, 'decision', 'decisions')} · ${conta(n.tarefa, 'task', 'tasks')} (${n.sem_dono} unassigned) · ${conta(n.pergunta_sem_resposta, 'open question', 'open questions')} · ${conta(n.fuga_da_pauta, 'off-topic comment', 'off-topic comments')}`;
+      if (t === 'fuga_da_pauta') return sistema(`↪️ Off topic. Returning to: ${ctx.pauta.split(':')[0]}. (${placar})`);
+      if (t === 'decisao') return sistema(`📝 Decision #${n.decisao} added to the notes. (${placar})`);
+      if (t === 'tarefa' && !temDono(resp)) return sistema(`⚠️ Unassigned task: who will take it? (${placar})`);
+      if (t === 'tarefa') return sistema(`📝 Task #${n.tarefa} added to the notes with an owner. (${placar})`);
       return null;
     },
   },
 
   roteiros: [
     {
-      titulo: 'Data do lançamento',
+      titulo: 'Launch date',
       falas: [
         { quem: 'ana', texto: 'Bom dia, gente! Pauta de hoje: a data de lançamento da versão 2.0.', esperado: { tipo_fala: ['informacao', 'outro'], tem_responsavel: false } },
         { quem: 'bruno', texto: 'Do meu lado, o pagamento por Pix já está pronto e testado.', esperado: { tipo_fala: 'informacao', tem_responsavel: false } },
@@ -93,7 +93,7 @@ export default {
       ],
     },
     {
-      titulo: 'Tarefas sem dono',
+      titulo: 'Unassigned tasks',
       falas: [
         { quem: 'ana', texto: 'Agora, os clientes que reclamaram do boleto na versão antiga.', esperado: { tipo_fala: ['informacao', 'outro'] } },
         { quem: 'diego', texto: 'Eu ligo hoje mesmo pros três maiores.', esperado: { tipo_fala: 'tarefa', tem_responsavel: true } },
@@ -104,7 +104,7 @@ export default {
       ],
     },
     {
-      titulo: 'Preço do plano anual',
+      titulo: 'Annual plan pricing',
       falas: [
         { quem: 'ana', texto: 'Último ponto: o preço do plano anual.', esperado: { tipo_fala: ['informacao', 'outro'] } },
         { quem: 'diego', texto: 'Os clientes grandes estão pedindo plano anual com desconto.', esperado: { tipo_fala: 'informacao', tem_responsavel: false } },

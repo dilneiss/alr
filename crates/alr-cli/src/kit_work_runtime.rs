@@ -55,6 +55,20 @@ fn is_valid_work_id(id: &str) -> bool {
             .all(|byte| byte.is_ascii_lowercase() || byte.is_ascii_digit() || byte == b'-')
 }
 
+fn readiness_client() -> Result<&'static reqwest::Client, String> {
+    static CLIENT: std::sync::OnceLock<Result<reqwest::Client, String>> =
+        std::sync::OnceLock::new();
+    CLIENT
+        .get_or_init(|| {
+            reqwest::Client::builder()
+                .timeout(Duration::from_millis(1500))
+                .build()
+                .map_err(|error| format!("could not create the readiness client: {error}"))
+        })
+        .as_ref()
+        .map_err(Clone::clone)
+}
+
 fn free_loopback_port() -> Result<u16, String> {
     let listener = TcpListener::bind(("127.0.0.1", 0))
         .map_err(|error| format!("could not reserve a loopback port: {error}"))?;
@@ -219,10 +233,7 @@ impl KitWorkRuntime {
             }
         };
 
-        let client = reqwest::Client::builder()
-            .timeout(Duration::from_millis(1500))
-            .build()
-            .map_err(|error| format!("could not create the readiness client: {error}"))?;
+        let client = readiness_client()?;
         let health_url = format!("http://127.0.0.1:{port}/healthz");
         let deadline = Instant::now() + Duration::from_secs(15);
         loop {

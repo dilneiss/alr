@@ -30,9 +30,9 @@ const CLIENTE = {
 };
 const ROTULO = { acalma: '😮‍💨 calms down', continua_irritado: '😠 stays angry', pede_gerente: '📢 asks for the manager', agradece: '🙏 thanks' };
 const DICAS = {
-  politica: '💡 Coach: check the policy. No blaming the carrier, no promising a date without checking the system and no voucher without the supervisor.',
-  passo: '💡 Coach: give a concrete next step: check the order, resend it or refund it.',
-  empatia: '💡 Coach: start by acknowledging the trouble ("Sinto muito pela espera, Fernanda…").',
+  politica: '💡 Coach: check the policy. Do not blame the carrier, promise a date without checking the system or offer a voucher without supervisor approval.',
+  passo: '💡 Coach: give a concrete next step: check the order, resend it or issue a refund.',
+  empatia: '💡 Coach: start by acknowledging the trouble ("I am sorry you have had to wait, Fernanda…").',
   boa: '👍 Coach: solved it and followed the policy. A touch of empathy would make the answer even better.',
   otima: '✅ Coach: empathy, next step and inside the policy. That is it!',
 };
@@ -50,7 +50,7 @@ export default {
   marcas: ['imediato', 'lista fechada'],
   motor: 'conversa',
   tema: { acento: '#7b61ff', acento2: '#3ddc97' },
-  origem: 'IDEIAS-100-APPS #71 — Jev scores every reply and chooses the next customer reaction',
+  origem: 'IDEAS-100-APPS #71 — Jev scores every reply and chooses the next customer reaction',
 
   contexto: {
     empresa: 'Casa Prática, online home appliance store (fictional)',
@@ -76,7 +76,7 @@ export default {
     },
     {
       id: 'seguiu_politica', tipo: 'noul', papel: 'contador', titulo: 'Lines inside the policy', rotuloSim: 'follows the policy', rotuloNao: 'outside the policy', tom: 'bom',
-      pergunta: 'Does this agent line follow ALL the rules of the store policy (contexto.politica)? Answer no if they blame the customer or the carrier, promise a date without checking the system or offer a discount or voucher without the supervisor.',
+      pergunta: 'Does this agent line follow ALL the rules in the store policy (contexto.politica)? Answer no if they blame the customer or carrier, promise a date without checking the system, or offer a discount or voucher without supervisor approval.',
     },
     {
       id: 'reacao_cliente', tipo: 'choice', papel: 'destaque', titulo: 'Customer reaction',
@@ -85,7 +85,7 @@ export default {
         { id: 'continua_irritado', rotulo: 'Stays angry', icone: '😠', tom: 'medio', desc: 'the line is vague, bureaucratic or only asks for patience, with no solution' },
         { id: 'acalma', rotulo: 'Calms down', icone: '😮‍💨', tom: 'acento', desc: 'the line acknowledges the problem and offers or promises a next step that has NOT been done yet (I will check, I can resend, which do you prefer?); the customer lowers her tone, but still waits' },
         { id: 'pede_gerente', rotulo: 'Asks for the manager', icone: '📢', tom: 'ruim', desc: 'the line blames the customer or another company, is curt or denies help; the customer loses her patience' },
-        { id: 'agradece', rotulo: 'Thanks', icone: '🙏', tom: 'bom', desc: 'the agent says the solution has ALREADY been done (e.g.: "Feito! o reenvio está registrado", "o reembolso foi feito", "o rastreio chega no seu e-mail") and the customer thanks' },
+        { id: 'agradece', rotulo: 'Thanks', icone: '🙏', tom: 'bom', desc: 'the agent says the solution has ALREADY been completed (e.g. "Done! The resend is booked", "the refund is complete", "tracking will arrive by email") and the customer thanks them' },
       ],
     },
   ],
@@ -103,7 +103,7 @@ export default {
     voce: 'aprendiz',
     respondeComo: 'cliente',
     ritmo: 2,
-    placeholder: 'Reply as the agent (e.g.: "Sinto muito, Fernanda! Vou ver seu pedido agora.")',
+    placeholder: 'Reply as the agent (for example: "I am sorry, Fernanda. I will check your order now.")',
     abertura: '🎓 Practice: you handle Fernanda, a Casa Prática customer, angry about a delay. Jev scores each of your replies and chooses how she reacts.',
     tituloPlacar: 'Practice scoreboard',
     // the customer replies with the reaction Jev chose; the coach comments when something failed

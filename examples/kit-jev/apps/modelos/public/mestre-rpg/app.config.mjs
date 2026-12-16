@@ -5,7 +5,7 @@ const PERSONAGENS = {
   lia: { nome: 'Lia', bonus: { atletismo: 3, furtividade: 5, persuasao: 1, percepcao: 4, arcanismo: 2, combate: 4 } },
   bruno: { nome: 'Bruno', bonus: { atletismo: 4, furtividade: -1, persuasao: 2, percepcao: 1, arcanismo: -1, combate: 5 } },
 };
-const CD = [8, 12, 16, 20];   // difficulty class of each level of the "dificuldade" decision
+const CD = [8, 12, 16, 20];   // Difficulty class for each level of the "difficulty" decision.
 const PERICIAS = [
   { id: 'atletismo', rotulo: 'Athletics', icone: '🧗', desc: 'climbing, jumping, swimming, running, pushing or lifting weight' },
   { id: 'furtividade', rotulo: 'Stealth', icone: '🥷', desc: 'hiding, walking without being seen or heard, listening in secret' },
@@ -19,35 +19,35 @@ const NIVEIS = ['easy', 'medium', 'hard', 'heroic'];
 
 // ---------- master texts (Jev writes nothing: it picks, and the code narrates) ----------
 const CENAS = {
-  taverna: 'A porta da Taverna do Javali Dourado range. Cheiro de lenha e ensopado. Atrás do balcão, Dona Berta mede os forasteiros de cima a baixo. No canto mais escuro, um encapuzado gira uma moeda sobre um mapa coberto de runas.',
-  ponte: 'A Ponte de Pedra Velha surge na curva da estrada. Dois guardas do Barão Vermelho bloqueiam a passagem: Gaspar, veterano cheio de cicatrizes, e Tico, um rapaz que não para de ajeitar o capacete. Lá embaixo, 20 metros de queda até o rio. “Pedágio: cinco moedas de ouro por cabeça!”',
+  taverna: 'The Golden Boar Tavern door creaks open. The room smells of woodsmoke and stew. Behind the counter, Dona Berta sizes up the strangers. In the darkest corner, a hooded figure spins a coin over a rune-covered map.',
+  ponte: 'The Old Stone Bridge appears around a bend in the road. Two guards of the Red Baron block the way: Gaspar, a scarred veteran, and Tico, a young man who keeps adjusting his helmet. Twenty metres down, the river rushes below. “Toll: five gold coins per person!”',
 };
 const NARRA = {
-  atletismo: { sucesso: '{nome} toma impulso e chega lá com folga, sem um arranhão.', falha: '{nome} escorrega no meio do caminho e cai de costas, levantando poeira.' },
-  furtividade: { sucesso: '{nome} desliza pelas sombras sem fazer um ruído.', falha: 'Uma tábua range sob os pés de {nome}. Silêncio total… e todos olham.' },
-  persuasao: { sucesso: '{nome} fala com convicção, sem gaguejar.', falha: '{nome} se enrola nas palavras, e o clima esfria na hora.' },
-  percepcao: { sucesso: '{nome} nota o que ninguém tinha visto: uma corda velha amarrada sob a borda.', falha: '{nome} procura com cuidado, mas não acha nada de útil.' },
-  arcanismo: { sucesso: 'As runas se acendem para {nome}: o mapa mostra uma passagem secreta pelas minas do norte.', falha: 'As runas se embaralham diante dos olhos de {nome}.' },
-  combate: { sucesso: 'O golpe de {nome} acerta em cheio.', falha: 'O golpe de {nome} passa raspando.' },
+  atletismo: { sucesso: '{nome} gets a running start and makes it easily, without a scratch.', falha: '{nome} slips halfway across and lands on their back in a cloud of dust.' },
+  furtividade: { sucesso: '{nome} slips through the shadows without making a sound.', falha: 'A floorboard creaks under {nome}’s feet. Silence… and everyone turns to look.' },
+  persuasao: { sucesso: '{nome} speaks with confidence and does not stumble over a word.', falha: '{nome} trips over the words, and the mood turns cold at once.' },
+  percepcao: { sucesso: '{nome} spots what everyone else missed: an old rope tied beneath the ledge.', falha: '{nome} searches carefully but finds nothing useful.' },
+  arcanismo: { sucesso: 'The runes light up for {nome}: the map reveals a secret passage through the northern mines.', falha: 'The runes blur before {nome}’s eyes.' },
+  combate: { sucesso: '{nome} lands a direct hit.', falha: '{nome}’s strike barely misses.' },
 };
 const REACOES = {
   taverna: {
-    amigavel: 'Dona Berta abre um sorriso e baixa a voz: “O encapuzado chegou ontem. Pagou com ouro do Barão.”',
-    desconfiado: 'Dona Berta estreita os olhos, desconfiada… mas acaba contando que o encapuzado pagou com ouro do Barão.',
-    hostil: 'Os mercenários da mesa do fundo se levantam, estalando os dedos.',
-    assustado: 'Dona Berta recua até a parede, segurando a concha como se fosse um escudo.',
-    indiferente: 'O encapuzado continua girando a moeda, sem tirar os olhos do mapa.',
+    amigavel: 'Dona Berta smiles and lowers her voice: “The hooded figure arrived yesterday. Paid with the Baron’s gold.”',
+    desconfiado: 'Dona Berta narrows her eyes… but eventually admits the hooded figure paid with the Baron’s gold.',
+    hostil: 'The mercenaries at the back table stand up, cracking their knuckles.',
+    assustado: 'Dona Berta backs against the wall, holding her ladle like a shield.',
+    indiferente: 'The hooded figure keeps spinning the coin, eyes fixed on the map.',
   },
   ponte: {
-    amigavel: 'Tico relaxa os ombros e quase sorri.',
-    desconfiado: 'Gaspar cruza os braços: “Mensageiros do Barão, é?”… mas, sem querer encrenca com o Barão, dá um passo para o lado.',
-    hostil: 'Gaspar firma a lança e avança um passo: “Última chance, forasteiro.”',
-    assustado: 'Tico deixa a lança cair e se encolhe atrás da guarita.',
-    indiferente: 'Os guardas discutem o pedágio entre si e nem olham para vocês.',
+    amigavel: 'Tico relaxes his shoulders and almost smiles.',
+    desconfiado: 'Gaspar folds his arms. “The Baron’s messengers, are you?”… But not wanting trouble with the Baron, he steps aside.',
+    hostil: 'Gaspar braces his spear and takes a step forward. “Last chance, stranger.”',
+    assustado: 'Tico drops his spear and cowers behind the guard post.',
+    indiferente: 'The guards argue about the toll and do not even look your way.',
   },
-  geral: { amigavel: 'O NPC sorri, mais à vontade.', desconfiado: 'O NPC desconfia e não tira os olhos de vocês.', hostil: 'O NPC parte para cima.', assustado: 'O NPC recua, com medo.', indiferente: 'O NPC nem percebe.' },
+  geral: { amigavel: 'The NPC smiles, looking more at ease.', desconfiado: 'The NPC grows suspicious and keeps their eyes on you.', hostil: 'The NPC charges at you.', assustado: 'The NPC backs away in fear.', indiferente: 'The NPC does not even notice.' },
 };
-const FALHA_NPC = { taverna: 'Dona Berta dá de ombros e volta para a cozinha.', ponte: 'Gaspar bate a lança no chão: “Pedágio. Agora.”', geral: 'Ninguém se impressiona.' };
+const FALHA_NPC = { taverna: 'Dona Berta shrugs and returns to the kitchen.', ponte: 'Gaspar strikes his spear on the ground. “The toll. Now.”', geral: 'No one is impressed.' };
 
 function cenaDe(texto) {
   const x = texto.toLowerCase();
@@ -57,9 +57,9 @@ function cenaDe(texto) {
 }
 function impossivelTexto(texto, nome) {
   const x = texto.toLowerCase();
-  if (/canh|arma de fogo|pólvora|polvora|bomba|tiro|metralh|celular|dinamite/.test(x)) return `Não existe pólvora neste mundo, ${nome}. Canhão, só em sonho. O mestre não deixa quebrar as regras: o que você faz de verdade?`;
-  if (/pul|salt|vo[aeo]|teleport/.test(x)) return `Nem o melhor atleta do reino faz isso, ${nome}: o corpo tem limite. O mestre não deixa quebrar as regras: o que você faz de verdade?`;
-  return `Isso quebra as regras deste mundo, ${nome}. O mestre não deixa: escolha outra ação.`;
+  if (/canh|arma de fogo|pólvora|polvora|bomba|tiro|metralh|celular|dinamite/.test(x)) return `There is no gunpowder in this world, ${nome}. A cannon belongs in a dream. The game master will not break the rules: what do you actually do?`;
+  if (/pul|salt|vo[aeo]|teleport/.test(x)) return `Even the kingdom’s greatest athlete cannot do that, ${nome}: bodies have limits. The game master will not break the rules: what do you actually do?`;
+  return `That breaks this world’s rules, ${nome}. The game master will not allow it: choose another action.`;
 }
 const nivelDe = (a) => (a && a.probabilities ? +Object.entries(a.probabilities).sort((x, y) => y[1] - x[1])[0][0] : 1);
 
@@ -71,10 +71,10 @@ export default {
   ordem: 83,
   resumo: 'Players say what they do; Jev picks the skill, the difficulty and the NPC reaction inside the world rules, and the code rolls the d20.',
   descricao: 'On every action Jev decides four things in a single call: the skill, the difficulty, the reaction of whoever is on stage and whether the action is impossible in this world. A cannon in medieval fantasy is blocked before the dice; the rest becomes a real roll in code, with ready-made narration.',
-  marcas: ['imediato', 'lista fechada'],
+  marcas: ['instant', 'closed list'],
   motor: 'conversa',
   tema: { acento: '#e0a458', acento2: '#c2410c' },
-  origem: 'comunidade: NPCs que decidem dentro das regras (citado pelo CEO da TypeSafe)',
+  origem: 'Community: NPCs that make decisions within the rules (cited by TypeSafe’s CEO)',
 
   contexto: {
     mundo: 'Medieval fantasy of low magic, with simple d20 rules. There are no firearms, gunpowder, machines or modern technology. Magic only with a spell the character knows. Nobody flies, teleports or jumps dozens of metres.',
@@ -124,7 +124,7 @@ export default {
 
   conversa: {
     skin: 'rpg',
-    titulo: 'Mesa de quinta · A Busca do Mapa',
+    titulo: 'Thursday game · The Map Quest',
     subtitulo: 'Jev decides, the dice belong to code',
     avatar: '🎲',
     participantes: {
@@ -136,7 +136,7 @@ export default {
     voce: 'lia',
     escolherQuem: true,
     respondeComo: 'mestre',
-    placeholder: 'Write the action of the character (e.g.: "eu escalo a muralha")',
+    placeholder: 'Write the character’s action (e.g., "I climb the wall")',
     abertura: '🎲 The table is ready. The players say what they do; Jev decides the skill, the difficulty and the reaction of whoever is on stage; the dice are rolled by code.',
     tituloPlacar: 'Play sheet',
     tituloAnalise: 'Jev judged each action',
@@ -181,7 +181,7 @@ export default {
 
   roteiros: [
     {
-      titulo: 'A Taverna do Javali',
+      titulo: 'The Boar Tavern',
       falas: [
         { quem: 'lia', depois: 1500, texto: 'Bora entrar na Taverna do Javali Dourado, dizem que o informante bebe lá.', esperado: { pericia: 'nenhuma', acao_impossivel: false } },
         { quem: 'bruno', depois: 1400, texto: 'Peço uma cerveja, pago bem e elogio o ensopado da Dona Berta antes de perguntar do encapuzado.', esperado: { pericia: 'persuasao', reacao_npc: 'amigavel', acao_impossivel: false } },
@@ -191,7 +191,7 @@ export default {
       ],
     },
     {
-      titulo: 'A Ponte Guardada',
+      titulo: 'The Guarded Bridge',
       falas: [
         { quem: 'bruno', depois: 1500, texto: 'Seguimos o mapa pela estrada até a Ponte de Pedra Velha.', esperado: { pericia: 'nenhuma', acao_impossivel: false } },
         { quem: 'lia', depois: 1400, texto: 'Digo pros guardas que somos mensageiros do Barão e que ele vai ficar furioso se a gente atrasar.', esperado: { pericia: 'persuasao', reacao_npc: 'desconfiado', acao_impossivel: false } },

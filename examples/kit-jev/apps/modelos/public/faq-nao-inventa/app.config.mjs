@@ -1,5 +1,5 @@
-// FAQ que Não Inventa — o chat do site só responde com o texto do seu FAQ; o que não está lá vai para uma pessoa.
-// Para adaptar: troque a escola, as perguntas e respostas do FAQ (o "cobre" diz o que cada uma responde) e o LIMIAR.
+// FAQ That Does Not Make Things Up: the site chat answers only from your FAQ and hands off anything it cannot answer.
+// To adapt: replace the school and FAQ questions and answers (`cobre` describes each answer's scope), then adjust LIMIAR.
 const FAQ = [
   { id: 'preco_pagamento', titulo: 'Preço e pagamento', icone: '💳', pergunta: 'Quanto custa e como posso pagar?', cobre: 'preço do curso, Pix, boleto, cartão, parcelamento', resposta: 'O curso completo custa R$ 497 à vista no Pix ou no boleto, ou em até 12x de R$ 49,70 no cartão.' },
   { id: 'garantia', titulo: 'Garantia', icone: '🛡️', pergunta: 'Posso pedir o dinheiro de volta?', cobre: 'garantia, reembolso, desistência, arrependimento', resposta: 'Pode sim: você tem 7 dias de garantia a partir da compra. É só pedir pelo e-mail suporte@pontodevirada.com.br e devolvemos 100% do valor.' },
@@ -14,7 +14,7 @@ const FAQ = [
   { id: 'conteudo', titulo: 'O que vou aprender', icone: '📚', pergunta: 'O que eu vou aprender no curso?', cobre: 'módulos e programa do curso de Excel e Power BI', resposta: 'São 8 módulos: do básico do Excel a tabelas dinâmicas, PROCX, painéis e Power BI, com planilhas de exercício para baixar.' },
   { id: 'transferir', titulo: 'Trocar e-mail', icone: '🔁', pergunta: 'Posso trocar o e-mail de acesso ou passar o curso para outra pessoa?', cobre: 'trocar o e-mail de login, transferir ou compartilhar o acesso', resposta: 'Dá para trocar o e-mail de acesso uma vez, pelo suporte. O acesso é pessoal: não pode ser passado nem compartilhado com outra pessoa.' },
 ];
-const LIMIAR = 0.6; // abaixo disso o bot não arrisca: passa para uma pessoa
+const LIMIAR = 0.6; // Below this confidence, the bot hands the question to a person.
 
 export default {
   id: 'faq-nao-inventa',
@@ -23,56 +23,56 @@ export default {
   categoria: 'atendimento',
   ordem: 12,
   resumo: 'The site chat answers only from your FAQ text, word for word, and hands over to a human whatever is not there.',
-  descricao: 'A cada pergunta, o Jev escolhe qual resposta do FAQ responde de verdade, ou "nenhuma". Acima de 60% de confiança, o chat mostra o texto oficial; abaixo disso, chama a equipe. Como quem escreve é o seu FAQ, não existe prazo, preço ou promessa inventada.',
-  marcas: ['imediato', 'lista fechada', 'limiar'],
+  descricao: 'For each question, Jev picks the FAQ answer that truly addresses it, or "none." Above 60% confidence, the chat shows the official text; below that, it calls the team. Since every answer comes from your FAQ, the bot cannot invent a deadline, price, or promise.',
+  marcas: ['instant', 'closed list', 'threshold'],
   motor: 'conversa',
   tema: { acento: '#6366f1', acento2: '#2dd4bf' },
-  origem: 'comunidade: Sayora — 88% de acerto contra 70% da busca por embeddings',
+  origem: 'Community: Sayora — 88% accuracy versus 70% for embedding search',
 
   contexto: {
-    escola: 'Escola Ponto de Virada — cursos online de Excel e Power BI para quem trabalha em pequenas empresas',
+    escola: 'Ponto de Virada School — online Excel and Power BI courses for people working at small businesses',
     faq: FAQ.map((f) => ({ id: f.id, pergunta: f.pergunta, resposta: f.resposta })),
   },
 
   decisoes: [
     {
-      id: 'resposta', tipo: 'choice', papel: 'destaque', titulo: 'Resposta do FAQ',
-      pergunta: 'Qual resposta do FAQ da escola (contexto.faq) responde DE VERDADE ao que o aluno pergunta na fala atual? Escolha "nenhuma" se o assunto não está no FAQ ou se a resposta do FAQ não responde exatamente o que ele quer saber. Nunca escolha uma resposta só porque o assunto é parecido.',
+      id: 'resposta', tipo: 'choice', papel: 'destaque', titulo: 'FAQ answer',
+      pergunta: 'Which school FAQ answer (contexto.faq) truly answers the student’s current message? Choose "none" if the topic is not covered or the answer does not address what they asked. Never choose an answer just because the topic is similar.',
       opcoes: () => [
         ...FAQ.map((f) => ({ id: f.id, rotulo: f.titulo, icone: f.icone, desc: `${f.pergunta} (${f.cobre})` })),
-        { id: 'nenhuma', rotulo: 'Não está no FAQ', icone: '🙅', desc: 'nenhum item do FAQ responde: outro curso, serviço sob encomenda, aula presencial, ou um detalhe que o FAQ não traz' },
+        { id: 'nenhuma', rotulo: 'Not in the FAQ', icone: '🙅', desc: 'No FAQ entry answers this: another course, custom service, in-person class, or a detail the FAQ does not cover.' },
       ],
     },
     {
-      id: 'quer_humano', tipo: 'noul', papel: 'checklist', titulo: 'Pediu uma pessoa', rotuloSim: 'chamar a equipe', rotuloNao: 'não pediu', limiar: 0.5,
-      pergunta: 'Na fala atual, o aluno pede para falar com uma pessoa (atendente, humano, alguém da equipe) ou reclama do atendimento automático?',
+      id: 'quer_humano', tipo: 'noul', papel: 'checklist', titulo: 'Asked for a person', rotuloSim: 'contact the team', rotuloNao: 'did not ask', limiar: 0.5,
+      pergunta: 'Does the student ask to speak with a person (an agent, human, or team member) or complain about the automated service in the current message?',
     },
   ],
 
   conversa: {
     skin: 'chat-site',
-    titulo: 'Ponto de Virada · Ajuda',
-    subtitulo: 'assistente do site · responde só com o FAQ oficial',
+    titulo: 'Ponto de Virada · Help',
+    subtitulo: 'website assistant · answers only from the official FAQ',
     avatar: '📗',
     participantes: {
-      aluno: { nome: 'Você', avatar: '🙂', lado: 'dir' },
-      bot: { nome: 'Assistente', avatar: '📗', lado: 'esq' },
+      aluno: { nome: 'You', avatar: '🙂', lado: 'dir' },
+      bot: { nome: 'Assistant', avatar: '📗', lado: 'esq' },
     },
     analisar: ['aluno'],
     voce: 'aluno',
-    placeholder: 'Pergunte como aluno (ex.: "tem aula ao vivo?" ou "vocês dão curso de inglês?")',
-    abertura: 'Este assistente só responde com o FAQ oficial da escola. O que não estiver lá vai para uma pessoa.',
-    tituloAnalise: 'O Jev escolheu a resposta de cada pergunta',
-    // o texto vem do FAQ (nada é escrito pelo Jev); abaixo do LIMIAR, ninguém chuta: chama a equipe
+    placeholder: 'Ask as a student (e.g., "Are there live classes?" or "Do you offer an English course?")',
+    abertura: 'This assistant answers only from the school’s official FAQ. Anything it cannot find there goes to a person.',
+    tituloAnalise: 'Jev selected an answer for each question',
+    // The text comes from the FAQ, not Jev; below LIMIAR, the assistant hands off instead of guessing.
     responder(resp, fala) {
       const a = resp.resposta;
       const item = a && FAQ.find((f) => f.id === a.choice);
       const p = item && a.probabilities ? a.probabilities[a.choice] || 0 : 0;
       const pessoa = resp.quer_humano && resp.quer_humano.noul >= 0.5;
       const out = [];
-      if (item && p >= LIMIAR) out.push({ texto: item.resposta, marca: `resposta do FAQ · ${Math.round(p * 100)}%` });
-      if (pessoa) out.push({ texto: 'Claro! Já chamei alguém da equipe para continuar com você por aqui. Atendemos de segunda a sexta, das 9h às 18h. 🙋', marca: 'passou para a equipe' });
-      else if (!out.length) out.push({ texto: 'Essa eu não tenho no FAQ da escola e prefiro não chutar. 🙋 Já chamei alguém da equipe para te responder por aqui.', marca: item ? `confiança baixa (${Math.round(p * 100)}%) → equipe` : 'fora do FAQ → equipe' });
+      if (item && p >= LIMIAR) out.push({ texto: item.resposta, marca: `FAQ answer · ${Math.round(p * 100)}%` });
+      if (pessoa) out.push({ texto: 'Sure! I’ve asked someone from the team to continue helping you here. We’re available Monday through Friday, 9 a.m. to 6 p.m. 🙋', marca: 'handed off to the team' });
+      else if (!out.length) out.push({ texto: 'I can’t find that in the school FAQ, and I’d rather not guess. 🙋 I’ve asked someone from the team to reply here.', marca: item ? `low confidence (${Math.round(p * 100)}%) → team` : 'outside the FAQ → team' });
       void fala;
       return out;
     },
@@ -80,7 +80,7 @@ export default {
 
   roteiros: [
     {
-      titulo: 'Antes de comprar',
+      titulo: 'Before buying',
       falas: [
         { quem: 'aluno', texto: 'oi! nunca mexi em planilha na vida, consigo acompanhar?', esperado: { resposta: 'requisitos', quer_humano: false } },
         { quem: 'aluno', texto: 'e se eu não curtir, vocês devolvem a grana?', esperado: { resposta: 'garantia' } },
@@ -91,7 +91,7 @@ export default {
       ],
     },
     {
-      titulo: 'Já sou aluno',
+      titulo: 'Already a student',
       falas: [
         { quem: 'aluno', texto: 'não consigo logar, diz que a senha tá errada', esperado: { resposta: 'senha' } },
         { quem: 'aluno', texto: 'posso passar meu acesso pra minha sócia?', esperado: { resposta: 'transferir' } },
@@ -101,7 +101,7 @@ export default {
       ],
     },
     {
-      titulo: 'Para a empresa',
+      titulo: 'For the company',
       falas: [
         { quem: 'aluno', texto: 'somos 8 pessoas no financeiro, tem alguma condição especial?', esperado: { resposta: 'empresas', quer_humano: false } },
         { quem: 'aluno', texto: 'a nota pode sair no CNPJ da empresa?', esperado: { resposta: 'nota_fiscal' } },

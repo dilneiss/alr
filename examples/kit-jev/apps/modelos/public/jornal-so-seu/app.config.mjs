@@ -1,5 +1,5 @@
-// Jornal Só Seu — feeds e newsletters filtrados pelos SEUS interesses, escritos em português comum.
-// Para adaptar: troque os interesses (contexto.interesses, editável na tela), os temas e os artigos de exemplo.
+// Your Personal Newspaper: feeds and newsletters filtered by YOUR interests, written in plain language.
+// To adapt: replace the interests (`contexto.interesses`, editable on screen), topics, and sample articles.
 
 export default {
   id: 'jornal-so-seu',
@@ -8,50 +8,50 @@ export default {
   categoria: 'radares',
   ordem: 77,
   resumo: 'Articles from many papers and newsletters arrive together and only what matches your interests stays, written the way you like.',
-  descricao: 'Você descreve o que quer e o que não quer ler em português comum. O Jev lê cada artigo (veículo, título e resumo) e decide se ele fica no seu jornal, com o tema como motivo. Rodando a centavos por mil artigos, dá para filtrar todas as fontes, não só uma.',
+  descricao: 'Describe what you do and do not want to read in plain language. Jev reads each article (publisher, title, and summary) and decides whether it belongs in your paper, using its topic as the reason. At cents per thousand articles, you can filter all sources, not just one.',
   marcas: ['volume'],
   motor: 'fluxo',
   tema: { acento: '#8c2f39', acento2: '#2b6777', modo: 'claro', fonte: 'serif' },
-  origem: 'IDEIAS-100-APPS #77 — ideia sem dono da lista awesome-jev',
+  origem: 'IDEAS-100-APPS #77 — unclaimed idea from the awesome-jev list',
 
   contexto: {
     interesses: 'Moro em Curitiba. Quero ler: ciência e espaço; tecnologia de verdade (lançamentos, testes, como as coisas funcionam); economia que mexe no meu bolso (juros, inflação, preço da gasolina e da comida); notícias de Curitiba; ciclismo. NÃO quero: fofoca de famosos, novela e reality show, futebol, horóscopo e criptomoedas.',
   },
-  editavel: { campo: 'interesses', rotulo: 'Seus interesses (o Jev lê isto)', ajuda: 'Escreva do seu jeito. Ex.: tire "futebol" do NÃO quero e aperte ▶ de novo.' },
+  editavel: { campo: 'interesses', rotulo: 'Your interests (Jev reads this)', ajuda: 'Write naturally. Example: remove "soccer" from NOT interested in, then press ▶ again.' },
 
   decisoes: [
     {
-      id: 'irrelevante', tipo: 'noul', titulo: 'Fora do seu jornal', rotulo: 'fora do jornal', limiar: 0.6,
-      pergunta: 'Pelos interesses da pessoa (contexto.interesses), este artigo deve SAIR do jornal dela? Responda sim se o assunto está na lista do que ela NÃO quer, ou se não tem nada a ver com o que ela quer ler.',
+      id: 'irrelevante', tipo: 'noul', titulo: 'Exclude from the paper', rotulo: 'not for the paper', limiar: 0.6,
+      pergunta: 'Based on the person’s interests (`contexto.interesses`), should this article be removed from their paper? Answer yes if the topic is on their NOT interested in list or has nothing to do with what they want to read.',
     },
     {
-      id: 'tema', tipo: 'choice', titulo: 'Tema',
-      pergunta: 'Qual é o tema principal deste artigo?',
+      id: 'tema', tipo: 'choice', titulo: 'Topic',
+      pergunta: 'What is the main topic of this article?',
       opcoes: [
-        { id: 'ciencia', rotulo: 'Ciência', icone: '🔭', desc: 'ciência, espaço, pesquisa, natureza e meio ambiente' },
-        { id: 'tecnologia', rotulo: 'Tecnologia', icone: '💻', desc: 'lançamentos, testes e funcionamento de aparelhos, apps e IA' },
-        { id: 'economia', rotulo: 'Economia', icone: '💵', desc: 'juros, inflação, preços, salários, empregos e impostos' },
-        { id: 'cidade', rotulo: 'Curitiba', icone: '🌲', desc: 'notícias locais de Curitiba: transporte, parques, obras, serviços da cidade' },
-        { id: 'esporte', rotulo: 'Esporte', icone: '🏅', desc: 'futebol, ciclismo e outros esportes' },
-        { id: 'famosos', rotulo: 'Famosos', icone: '🌟', desc: 'celebridades, novela, reality show e fofoca' },
-        { id: 'horoscopo', rotulo: 'Horóscopo', icone: '🔮', desc: 'horóscopo, signos e astrologia' },
-        { id: 'cripto', rotulo: 'Cripto', icone: '🪙', desc: 'bitcoin, criptomoedas e tokens' },
-        { id: 'outro', rotulo: 'Outro', icone: '•', desc: 'nenhum dos temas acima (moda, culinária, turismo…)' },
+        { id: 'ciencia', rotulo: 'Science', icone: '🔭', desc: 'Science, space, research, nature, and the environment.' },
+        { id: 'tecnologia', rotulo: 'Technology', icone: '💻', desc: 'Product launches, reviews, and how devices, apps, and AI work.' },
+        { id: 'economia', rotulo: 'Economy', icone: '💵', desc: 'Interest rates, inflation, prices, wages, jobs, and taxes.' },
+        { id: 'cidade', rotulo: 'Curitiba', icone: '🌲', desc: 'Local Curitiba news: transit, parks, construction, and city services.' },
+        { id: 'esporte', rotulo: 'Sports', icone: '🏅', desc: 'Soccer, cycling, and other sports.' },
+        { id: 'famosos', rotulo: 'Entertainment', icone: '🌟', desc: 'Celebrities, soap operas, reality shows, and gossip.' },
+        { id: 'horoscopo', rotulo: 'Horoscope', icone: '🔮', desc: 'Horoscopes, zodiac signs, and astrology.' },
+        { id: 'cripto', rotulo: 'Crypto', icone: '🪙', desc: 'Bitcoin, cryptocurrencies, and tokens.' },
+        { id: 'outro', rotulo: 'Other', icone: '•', desc: 'Any topic above none of these, such as fashion, cooking, or travel.' },
       ],
     },
   ],
 
   fluxo: {
     layout: 'feed',
-    rotuloItem: 'Artigo',
+    rotuloItem: 'Article',
     lote: 4,
     ritmo: 4600,
-    ocultar: { decisao: 'irrelevante', limiar: 0.6, motivo: 'tema', rotuloMostrar: 'no seu jornal', rotuloEsconder: 'tirados pelo Jev' },
-    cartao: { titulo: 'veiculo', subtitulo: 'secao', texto: 'texto', meta: 'tempo', avatar: 'avatar' },
-    entrada: { placeholder: 'Cole o título e o resumo de um artigo e veja se ele entraria no seu jornal…', botao: 'Testar' },
-    rotuloFeitos: 'artigos',
+    ocultar: { decisao: 'irrelevante', limiar: 0.6, motivo: 'tema', rotuloMostrar: 'in your paper', rotuloEsconder: 'hidden by Jev' },
+    cartao: { titulo: 'publisher', subtitulo: 'section', texto: 'article', meta: 'time', avatar: 'avatar' },
+    entrada: { placeholder: 'Paste an article title and summary to see if it would make your paper…', botao: 'Test' },
+    rotuloFeitos: 'articles',
   },
-  textoItem: (it) => `${it.titulo}. ${it.resumo} (${it.veiculo}, seção ${it.secao})`,
+  textoItem: (it) => `${it.titulo}. ${it.resumo} (${it.veiculo}, section ${it.secao})`,
 
   dados: [
     { id: 'j1', veiculo: 'Gazeta do Pinhão', secao: 'Cidade', tempo: '07:10', avatar: '🌲', titulo: 'Linha de ônibus elétrico liga o Centro ao Bairro Novo a partir de segunda', resumo: 'São 12 ônibus novos, com tarifa igual à das outras linhas e intervalo de 10 minutos no horário de pico.', esperado: { irrelevante: false, tema: 'cidade' } },

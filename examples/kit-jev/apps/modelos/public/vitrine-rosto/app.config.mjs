@@ -4,22 +4,22 @@
 // To adapt: replace PRODUTO and MODULOS below (your product and your offers), rewrite the rules of the decision
 // "mostrar" and the drawing of each card in loja.js (MONTA). The face sensor (rosto.js) and the panel (palco.js) stay the same.
 
-// ---------- the product of the fictional store (everything here is a demo: invented prices and names) ----------
+// ---------- Fictional store product (all names and prices are invented demo data) ----------
 const PRODUTO = {
   loja: 'Ressoa',
-  categoria: 'Fone de ouvido sem fio',
+  categoria: 'Wireless headphones',
   nome: 'Nuvem ANC',
   preco: 'R$ 899,00',
   parcela: '10x de R$ 89,90',
   nota: '4,7',
   avaliacoes: '1.284',
-  destaques: ['Cancelamento de ruído', '40 h de bateria', 'Dobrável, 250 g'],
+  destaques: ['Noise cancellation', '40-hour battery', 'Foldable, 250 g'],
   barata: { nome: 'Nuvem Lite', preco: 'R$ 499,00', parcela: '10x de R$ 49,90' },
   cima: { nome: 'Nuvem Max', preco: 'R$ 1.299,00' },
 };
 
-// ---------- the modules the display can put on the page (closed list: Jev never invents one) ----------
-// desc = what the module is + when it helps (it is the criterion Jev reads); img = 3D emoji from the assets/ folder
+// ---------- Modules the display can put on the page (closed list: Jev never invents one) ----------
+// desc = what the module is and when it helps (the criterion Jev reads); img = 3D emoji from the assets folder.
 const MODULOS = [
   { id: 'parcelas', rotulo: '10x interest free', icone: '💳', img: 'credit_card', lugar: 'preco',
     desc: `Instalments in ${PRODUTO.parcela} interest free, under the price: for whoever found the price expensive` },
@@ -41,7 +41,7 @@ const MODULOS = [
 const NADA = { id: 'nada', rotulo: 'Nothing now', icone: '⏳', img: 'hourglass_not_done',
   desc: 'nothing now: the person is distracted, the signals are weak or what they need is already on screen' };
 
-// what the person feels (the Jev reading): 3D emoji from the assets/ folder and the bar colour
+// What the person feels (Jev's reading): 3D emoji from the assets folder and the bar colour.
 const SENTIMENTOS = [
   { id: 'gostou', rotulo: 'Liked it', icone: '😍', img: 'smiling_face_with_heart-eyes', cor: '#16a34a',
     desc: 'liked it: smile (light or strong), nod of the head saying yes, or face that leaned in with a good look; counts while looking at any part of the page' },
@@ -54,19 +54,19 @@ const SENTIMENTOS = [
   { id: 'distraido', rotulo: 'Distracted', icone: '👀', img: 'eyes', cor: '#0891b2',
     desc: 'distracted: looking off the screen (to the side, down as if at the phone, up) or no face in front of the camera; the attention is not on the store' },
   { id: 'surpreso', rotulo: 'Surprised', icone: '😮', img: 'face_with_open_mouth', cor: '#db2777',
-    desc: 'surprised: raised eyebrows, wide eyes or mouth suddenly open, like someone saying "uau" or "sério?"' },
+    desc: 'surprised: raised eyebrows, wide eyes or mouth suddenly open, like someone saying "wow" or "really?"' },
   { id: 'nada_claro', rotulo: 'Nothing clear', icone: '😐', img: 'neutral_face', cor: '#a8a29e',
     desc: 'nothing clear: neutral, attentive face with no expression; weak or short signals, or signals that contradict each other; no signals yet' },
 ];
 
-// ---------- numbers → words (what the page sends becomes short text here, in code) ----------
+// ---------- Numbers → words (the page's data becomes short text here in code) ----------
 const corta = (s, n) => { s = String(s ?? '').replace(/\s+/g, ' ').trim(); return s.length > n ? s.slice(0, n - 1) + '…' : s; };
 const lista = (x, n, t) => (Array.isArray(x) ? x : []).map((s) => corta(s, t)).filter(Boolean).slice(0, n);
 const IDS = MODULOS.map((m) => m.id);
-// null, empty or text = "do not know" (careful: +null is 0, and 0 here means "the display just changed")
+// null, empty or text means "unknown" (careful: +null is 0, and 0 here means "the display just changed").
 const segundos = (v) => { if (v == null || v === '' || typeof v === 'boolean') return null; const n = Math.round(+v); return Number.isFinite(n) && n >= 0 ? Math.min(n, 600) : null; };
 const ha = (s) => (s == null ? '' : s < 1 ? 'just now' : s > 20 ? 'more than 20 s ago' : `${s} s ago`);
-// na_tela: [{ id, ha: segundos desde que entrou }]
+// na_tela: [{ id, ha: seconds since it appeared }]
 function naTela(x) {
   const out = [];
   for (const it of Array.isArray(x) ? x.slice(0, 10) : []) {
@@ -87,19 +87,19 @@ export default {
   categoria: 'ao-vivo',
   ordem: 0.1,
   resumo: 'A store that reads from the camera when you like something, when you find it pricey and when you lose interest, and changes the display on the spot.',
-  descricao: 'The camera measures 8 signals of your face in the browser itself (smile, frowning brow, gaze, distance…) and the code turns the numbers into words; every 1.5 s Jev reads those words and the mouse and decides what you feel, which module the display shows and whether it is worth interrupting — 3 decisions in ~0.3 s, from a closed list of modules. With an LLM it would be too slow and too expensive per visitor, per second. To adapt, replace the product, the modules and the rules in app.config.mjs.',
+  descricao: 'The camera measures 8 facial signals in the browser (smile, frown, gaze, distance…) and code turns the numbers into words. Every 1.5 s Jev reads those words and the mouse position to decide what you feel, which module the display shows and whether it should interrupt: 3 decisions in about 0.3 s from a closed list. An LLM would be too slow and expensive per visitor, per second. To adapt, replace the product, modules and rules in app.config.mjs.',
   marcas: ['imediato', 'lista fechada', 'limiar'],
   motor: 'palco',
   tema: { acento: '#ff6b35', acento2: '#ffb703', modo: 'claro' },
   palco: {
     modulo: './palco.js', css: './palco.css', entrada: 'camera',
-    comoTestar: 'press "Ligar a câmera" and react to the store: smile at the photos, frown looking at the price, shake your head saying no, look away, yawn. Without a camera, use the expression buttons or the ▶.',
+    comoTestar: 'Press "Turn on camera" and react to the store: smile at the photos, frown at the price, shake your head no, look away or yawn. Without a camera, use the expression buttons or ▶.',
   },
   produto: PRODUTO,
   modulos: MODULOS,
   nada: NADA,
   sentimentos: SENTIMENTOS,
-  // code rules (not Jev): how often it asks and how sure Jev has to be to change the page
+  // Code rules (not Jev): how often it asks and how sure Jev must be to change the page.
   ritmo: { intervaloMs: 1500, minimoEntreChamadasMs: 650, limiarMostrar: 0.35, maxCartoes: 4 },
   contexto: {
     loja: `${PRODUTO.loja}, online store of headphones (demo store, fictional prices)`,
@@ -109,24 +109,24 @@ export default {
   decisoes: [
     {
       id: 'percebido', tipo: 'choice', titulo: 'What the person feels',
-      pergunta: 'A person is looking at the page of a product in an online store. The camera noticed the face signals (in words) and the code says where the mouse is. What is the person feeling NOW about the product? Weigh more the strong, recent signals that already last 1 s or more; a light signal under 1 s barely counts. The mouse position says what the reaction is about (price, photos, reviews…). If the person is talking, the moving mouth is not a signal (it is not surprise or a yawn). With the camera off the face cannot be seen: choose nada_claro, unless the mouse shows a clear reaction. If the signals are weak, missing or contradict each other, choose nada_claro.',
+      pergunta: 'A person is viewing a product page in an online store. The camera reports facial signals in words, and code reports the mouse position. What are they feeling NOW about the product? Give more weight to strong, recent signals lasting 1 s or more; a light signal under 1 s barely counts. The mouse position indicates what the reaction is about (price, photos, reviews…). If the person is speaking, mouth movement is not a signal (it is not surprise or a yawn). With the camera off, the face cannot be seen: choose nada_claro unless the mouse shows a clear reaction. If signals are weak, missing or contradictory, choose nada_claro.',
       opcoes: SENTIMENTOS.map(({ id, rotulo, icone, cor, desc }) => ({ id, rotulo, icone, cor, desc })),
     },
     {
       id: 'mostrar', tipo: 'choice', titulo: 'What the display shows',
-      pergunta: 'You are the living display of this store and you can put ONE new module on the page now. Follow the store rules, in this order: (1) distracted, no face in the camera, or only light signals under 1 s → nada; (2) found it pricey (grimace, frowning brow or "no" with the head, with the mouse on the price) → parcelas; if the instalments are already on screen → mais_barata; (3) not interested (yawn, eyes closing, face leaning away) → video; (4) surprised → avaliacoes; (5) in doubt or comparing (frown away from the price, head tilted, mouse going back and forth between two parts) → comparar; if the comparison is already on screen → avaliacoes; a doubt older than 8 s, or with the comparison and the reviews already on screen → chat; (6) liked it (smile, "yes" with the head) → frete; if the shipping is already on screen → nada. With a neutral face or the camera off, the mouse still for 2 s or more on a place pulls its module: price → parcelas, shipping → frete, reviews → avaliacoes; mouse only moving → nada. The modules already on screen are not in the list.',
+      pergunta: 'You are this store’s live display and can put ONE new module on the page now. Follow these rules in order: (1) distracted, no face on camera or only light signals under 1 s → nada; (2) found it pricey (grimace, frown or head shake no, with the mouse on the price) → parcelas; if instalments are already shown → mais_barata; (3) not interested (yawn, closing eyes, leaning away) → video; (4) surprised → avaliacoes; (5) in doubt or comparing (frown away from the price, tilted head, mouse moving between two areas) → comparar; if comparison is already shown → avaliacoes; doubt lasting over 8 s, or with comparison and reviews already shown → chat; (6) liked it (smile, head nod yes) → frete; if shipping is already shown → nada. With a neutral face or camera off, a mouse still for at least 2 s on an area selects its module: price → parcelas, shipping → frete, reviews → avaliacoes; mouse only moving → nada. Modules already on screen are not options.',
       opcoes: [...MODULOS, NADA].map(({ id, rotulo, icone, desc }) => ({ id, rotulo, icone, desc })),
     },
     {
       id: 'interromper', tipo: 'noul', titulo: 'Is it worth interrupting?', rotulo: 'change the page now', icone: '⚡', limiar: 0.5,
-      pergunta: 'Is it worth changing the display NOW, putting a new module on the page? YES whenever there is a clear signal (strong, or lasting 1 s or more) of liking, finding it pricey, doubt, boredom or surprise that the display has not answered yet; or, with a neutral face or the camera off, the mouse still for 2 s or more on the price, the shipping or the reviews. NO only in these cases: (1) the camera is on and sees no face, or the person looks off the screen; (2) the face is neutral, with no expression (or the camera is off), and the mouse only moves around the page, even if the person is talking; (3) the signals are light and under 1 s, or contradict each other; (4) the display changed less than 2 s ago; (5) what is already on screen answers what the person feels (e.g.: they smile and tomorrow shipping has already appeared).',
+      pergunta: 'Should the display change NOW by putting a new module on the page? YES when there is a clear signal (strong or lasting at least 1 s) of liking, finding it pricey, doubt, boredom or surprise that the display has not answered yet; or, with a neutral face or camera off, when the mouse stays at least 2 s on price, shipping or reviews. NO only when: (1) the camera is on but sees no face, or the person looks away; (2) the face is neutral or camera is off and the mouse only moves around, even if the person is speaking; (3) signals are light and under 1 s, or contradict each other; (4) the display changed less than 2 s ago; (5) what is already shown answers the person’s reaction (for example, they smile and next-day shipping is already displayed).',
     },
   ],
   jogadas: {
     // every ~1.5 s (if the signals changed): the face and the mouse in words + what the display already shows
     ler: {
       estado: (d) => ({
-        sinais_do_rosto: lista(d.rosto, 8, 90).length ? lista(d.rosto, 8, 90) : ['ainda sem sinais do rosto'],
+      sinais_do_rosto: lista(d.rosto, 8, 90).length ? lista(d.rosto, 8, 90) : ['no face signals yet'],
         mouse: corta(d.mouse, 120) || 'no mouse information',
         vitrine_agora: telaEmPalavras(naTela(d.na_tela)),
         ultima_mudanca: mudouEmPalavras(segundos(d.mudou)),

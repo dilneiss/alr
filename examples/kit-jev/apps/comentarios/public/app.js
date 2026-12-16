@@ -1,21 +1,21 @@
 (function () {
   'use strict';
   const { fmt, el, escapeHtml, toast } = JevKit;
-  JevKit.mountTopbar({ title: 'Comentários → Oportunidades', tagline: 'O Jev lê centenas de comentários em segundos' });
+  JevKit.mountTopbar({ title: 'Comments → Opportunities', tagline: 'Jev reads hundreds of comments in seconds' });
   const $ = (id) => document.getElementById(id);
 
   const TIPOS = {
-    pergunta: 'Pergunta', elogio: 'Elogio', critica_construtiva: 'Crítica construtiva', reclamacao: 'Reclamação',
-    pedido_de_conteudo: 'Pedido de vídeo', intencao_de_compra: 'Intenção de compra', compartilha_experiencia: 'Experiência / opinião',
-    piada_meme: 'Piada / meme', spam_golpe: 'Spam / golpe', outro: 'Outro',
+    pergunta: 'Question', elogio: 'Praise', critica_construtiva: 'Constructive criticism', reclamacao: 'Complaint',
+    pedido_de_conteudo: 'Video request', intencao_de_compra: 'Purchase intent', compartilha_experiencia: 'Experience / opinion',
+    piada_meme: 'Joke / meme', spam_golpe: 'Spam / scam', outro: 'Other',
   };
-  const SENT = ['muito negativo', 'negativo', 'neutro', 'positivo', 'muito positivo'];
+  const SENT = ['very negative', 'negative', 'neutral', 'positive', 'very positive'];
   const SCOL = ['var(--s0)', 'var(--s1)', 'var(--s2)', 'var(--s3)', 'var(--s4)'];
   const PARAMS = new URLSearchParams(location.search);
   const FRESH = PARAMS.has('fresh'); // ?fresh=1: sempre analisa ao vivo (para gravar o vídeo)
   const PAGE = 24;
-  const compact = new Intl.NumberFormat('pt-BR', { notation: 'compact', maximumFractionDigits: 1 });
-  const rtf = new Intl.RelativeTimeFormat('pt-BR', { numeric: 'auto' });
+  const compact = new Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 1 });
+  const rtf = new Intl.RelativeTimeFormat('en-US', { numeric: 'auto' });
 
   // ---------- regras sobre as probabilidades do Jev ----------
   const sentN = (c) => Math.max(0, Math.min(4, Math.round(c.it.sent)));
@@ -82,7 +82,7 @@
 
   // data da edição
   const hoje = new Intl.DateTimeFormat('pt-BR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(new Date());
-  $('hoje').textContent = hoje.charAt(0).toUpperCase() + hoje.slice(1);
+    $('hoje').textContent = hoje.charAt(0).toUpperCase() + hoje.slice(1);
   $('cp-data').textContent = $('hoje').textContent;
 
   // ---------- estado ----------
@@ -97,7 +97,7 @@
   async function carregarExemplos() {
     const box = $('examples');
     for (let i = 0; i < 4; i++) {
-      const ph = el('div', { class: 'ex ex-ph', 'aria-hidden': 'true' }, [el('span', { class: 'ex-foto' }), el('span', { class: 'ex-txt' }, [el('span', { class: 'selo', text: 'pauta' }), el('span', { class: 't', text: 'Carregando exemplos…' }), el('span', { class: 'm', text: '—' })])]);
+  const ph = el('div', { class: 'ex ex-ph', 'aria-hidden': 'true' }, [el('span', { class: 'ex-foto' }), el('span', { class: 'ex-txt' }, [el('span', { class: 'selo', text: 'script' }), el('span', { class: 't', text: 'Loading examples…' }), el('span', { class: 'm', text: '—' })])]);
       ph.style.setProperty('--i', i);
       box.append(ph);
     }
@@ -114,7 +114,7 @@
           el('span', { class: 'ex-txt' }, [
             el('span', { class: 'selo', text: v.selo || v.canal }),
             el('span', { class: 't', text: v.titulo }),
-            el('span', { class: 'm', html: `${escapeHtml(v.canal)} · <b>${fmt.int(v.n_comentarios || 0)}</b> comentários` }),
+      el('span', { class: 'm', html: `${escapeHtml(v.canal)} · <b>${fmt.int(v.n_comentarios || 0)}</b> comments` }),
           ]),
         ]);
         b.style.setProperty('--i', i);
@@ -123,13 +123,13 @@
       if (R && !R.rolou) $('res').scrollIntoView({ block: 'start' }); // os cartões mudaram a altura da página
     } catch (e) {
       box.innerHTML = '';
-      box.append(el('div', { class: 'empty', text: 'Não consegui carregar os exemplos agora. Cole o link de um vídeo acima.' }));
+    box.append(el('div', { class: 'empty', text: 'Could not load the examples right now. Paste a video link above.' }));
     }
   }
 
   // ---------- erro (nota da redação) ----------
-  const TITULOS = { link_invalido: 'Link não reconhecido', nao_encontrado: 'Vídeo não encontrado', comentarios_desativados: 'Comentários desativados',
-    cota: 'Limite do YouTube', rate_limited: 'Muitas análises seguidas', lotado: 'Servidor cheio', budget_exhausted: 'Orçamento do dia esgotado', sem_chave: 'YouTube indisponível' };
+  const TITULOS = { link_invalido: 'Unrecognized link', nao_encontrado: 'Video not found', comentarios_desativados: 'Comments are disabled',
+    cota: 'YouTube quota reached', rate_limited: 'Too many analyses in a row', lotado: 'Server is full', budget_exhausted: 'Daily budget exhausted', sem_chave: 'YouTube unavailable' };
   function mostrarErro(titulo, msg) {
     $('errt').textContent = titulo; $('errm').textContent = msg; $('erro').hidden = false;
   }
@@ -139,12 +139,12 @@
   async function analisar(texto, opts) {
     opts = opts || {};
     const bruto = String(texto || '').trim();
-    if (!bruto) { mostrarErro('Cole um link', 'Cole o link de um vídeo do YouTube ou clique num dos exemplos.'); $('url').focus(); return; }
+    if (!bruto) { mostrarErro('Paste a link', 'Paste a YouTube video link or click one of the examples.'); $('url').focus(); return; }
     const id = extrairId(bruto);
     if (!id) {
       const canal = /youtube\.com\/(@|channel\/|c\/|user\/)/i.test(bruto);
-      mostrarErro('Link não reconhecido', canal ? 'Esse é o link de um canal, não de um vídeo. Abra um vídeo e cole o link dele aqui.'
-        : 'Não reconheci esse link. Cole o endereço de um vídeo do YouTube (youtube.com/watch?v=…, youtu.be/…, /shorts/…) ou só o ID de 11 caracteres.');
+    mostrarErro('Unrecognized link', canal ? 'That is a channel link, not a video. Open a video and paste its link here.'
+      : 'I could not recognize that link. Paste a YouTube video address (youtube.com/watch?v=…, youtu.be/…, /shorts/…) or just its 11-character ID.');
       return;
     }
     if (R) { R.ctrl.abort(); clearInterval(R.timer); }
@@ -157,11 +157,11 @@
       resp = await fetch('/api/analisar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ url: id, fresh: !!opts.fresh || FRESH }), signal: my.ctrl.signal });
     } catch (e) {
       if (my !== R || e.name === 'AbortError') return;
-      falhou(my, 'Sem conexão', 'Não consegui falar com o servidor. Verifique a internet e tente de novo.'); return;
+    falhou(my, 'No connection', 'Could not reach the server. Check your internet connection and try again.'); return;
     }
     if (!resp.ok) {
-      let msg = `Erro ${resp.status}`; try { const j = await resp.json(); msg = j.error || msg; } catch (e) {}
-      if (my === R) falhou(my, resp.status === 429 ? 'Muitas análises seguidas' : 'Não deu certo', msg);
+    let msg = `Error ${resp.status}`; try { const j = await resp.json(); msg = j.error || msg; } catch (e) {}
+    if (my === R) falhou(my, resp.status === 429 ? 'Too many analyses in a row' : 'Something went wrong', msg);
       return;
     }
     const reader = resp.body.getReader(); const dec = new TextDecoder(); let buf = '';
@@ -182,7 +182,7 @@
     } catch (e) {
       if (e.name === 'AbortError' || my !== R) return;
     }
-    if (my === R && !my.fim && !my.erro) falhou(my, 'A conexão caiu', 'A análise foi interrompida antes do fim. Tente de novo — os comentários já baixados ficam em cache.');
+    if (my === R && !my.fim && !my.erro) falhou(my, 'Connection lost', 'The analysis stopped before it finished. Try again; downloaded comments are cached.');
   }
 
   function falhou(my, titulo, msg) {
@@ -190,7 +190,7 @@
     mostrarErro(titulo, msg);
     $('pbar').classList.add('done');
     $('ptext').textContent = msg;
-    $('fechamento').textContent = 'Edição suspensa';
+    $('fechamento').textContent = 'Analysis paused';
     if (!my.video) $('res').hidden = true;
     else renderTudo(my);
   }
@@ -214,10 +214,10 @@
         progresso(my); agendar(my); break;
       case 'fim': finalizar(my, e); break;
       case 'erro':
-        my.erro = { titulo: TITULOS[e.code] || 'Não deu certo', msg: e.message, code: e.code }; clearInterval(my.timer);
+      my.erro = { titulo: TITULOS[e.code] || 'Something went wrong', msg: e.message, code: e.code }; clearInterval(my.timer);
         mostrarErro(my.erro.titulo, e.message);
         $('pbar').classList.add('done'); $('ptext').textContent = e.message;
-        $('fechamento').textContent = 'Edição suspensa';
+      $('fechamento').textContent = 'Analysis paused';
         if (!my.video) $('res').hidden = true;
         else renderTudo(my);
         break;
@@ -229,12 +229,12 @@
   function prepararTela(my) {
     $('res').hidden = false;
     $('vthumb').removeAttribute('src');
-    $('vtitle').textContent = 'Carregando vídeo…';
+    $('vtitle').textContent = 'Loading video…';
     $('vmeta').innerHTML = '';
     $('pfill').style.width = '0%'; $('pbar').classList.remove('done');
-    $('ptext').innerHTML = '<span class="jev-spinner"></span> Buscando comentários no YouTube…';
+    $('ptext').innerHTML = '<span class="jev-spinner"></span> Fetching YouTube comments…';
     $('speed').innerHTML = ''; $('acts').innerHTML = '';
-    $('fechamento').textContent = 'Edição em fechamento';
+    $('fechamento').textContent = 'Analysis underway';
     $('mosaic').innerHTML = ''; $('csv').disabled = true;
     $('mosub').textContent = 'cor = sentimento · marca = oportunidade';
     renderTudo(my);
@@ -250,8 +250,8 @@
     $('vtitle').textContent = v.titulo;
     const parts = [
       `<span>${escapeHtml(v.canal)}</span>`,
-      `<span><b>${compact.format(v.views || 0)}</b> visualizações</span>`,
-      v.n_comentarios != null ? `<span><b>${fmt.int(v.n_comentarios)}</b> comentários no total</span>` : '',
+      `<span><b>${compact.format(v.views || 0)}</b> views</span>`,
+      v.n_comentarios != null ? `<span><b>${fmt.int(v.n_comentarios)}</b> comments total</span>` : '',
       v.publicado ? `<span>publicado ${escapeHtml(tempo(v.publicado))}</span>` : '',
       `<span><a href="https://www.youtube.com/watch?v=${encodeURIComponent(v.id)}" target="_blank" rel="noopener">abrir no YouTube ↗</a></span>`,
     ];
@@ -267,16 +267,16 @@
     m.style.setProperty('--cols', n <= 90 ? 18 : n <= 170 ? 24 : 30); // quadradinhos maiores quando há poucos comentários
     const frag = document.createDocumentFragment();
     my.coms.forEach((c, i) => {
-      const cell = el('button', { class: 'cell pend', type: 'button', 'data-id': c.id, 'aria-label': `Comentário de ${c.autor}` });
+      const cell = el('button', { class: 'cell pend', type: 'button', 'data-id': c.id, 'aria-label': `Comment by ${c.autor}` });
       cell.style.animationDelay = (i % 30) * 30 + 'ms';
       frag.append(cell); my.cells.set(c.id, cell);
     });
     m.append(frag);
-    $('mosub').textContent = `${fmt.int(n)} comentários · cor = sentimento · marca = oportunidade`;
-    const origem = e.fonte === 'youtube' ? `baixados do YouTube em ${fmt.ms(e.yt_ms)}` : `do cache (baixados ${tempo(new Date(Date.now() - e.idade_s * 1000).toISOString())})`;
-    $('ptext').innerHTML = `<b>${fmt.int(n)}</b> comentários ${escapeHtml(origem)}${e.do_canal ? ` · ${e.do_canal} do próprio canal ignorado${e.do_canal > 1 ? 's' : ''}` : ''}`;
+    $('mosub').textContent = `${fmt.int(n)} comments · color = sentiment · marker = opportunity`;
+    const origem = e.fonte === 'youtube' ? `fetched from YouTube in ${fmt.ms(e.yt_ms)}` : `from cache (fetched ${tempo(new Date(Date.now() - e.idade_s * 1000).toISOString())})`;
+    $('ptext').innerHTML = `<b>${fmt.int(n)}</b> comments ${escapeHtml(origem)}${e.do_canal ? ` · ${e.do_canal} from the channel owner ignored` : ''}`;
     if (!n) {
-      $('ptext').textContent = 'Este vídeo ainda não tem comentários para analisar.';
+    $('ptext').textContent = 'This video has no comments to analyze yet.';
     }
     renderTudo(my);
   }
@@ -300,7 +300,7 @@
     $('pfill').style.width = Math.round(frac * 100) + '%';
     if (!my.fim) {
       const ms = performance.now() - my.t0;
-      $('ptext').innerHTML = `O Jev está lendo: <b>${fmt.int(done)}</b> de <b>${fmt.int(p.n)}</b> comentários · lote <b>${my.lotes}</b>/${p.n_lotes} (${p.paralelo} por vez) · <b>${(ms / 1000).toFixed(1).replace('.', ',')} s</b>`;
+    $('ptext').innerHTML = `Jev is reading: <b>${fmt.int(done)}</b> of <b>${fmt.int(p.n)}</b> comments · batch <b>${my.lotes}</b>/${p.n_lotes} (${p.paralelo} at a time) · <b>${(ms / 1000).toFixed(1)} s</b>`;
     }
   }
 
@@ -333,13 +333,13 @@
   function renderKpis(my, k) {
     const box = $('kpis');
     const defs = [
-      ['n', 'Comentários', k.n, (v) => fmt.int(v), `de ${fmt.int(my.coms.length)}${my.do_canal ? ` · ${my.do_canal} do canal ignorado${my.do_canal > 1 ? 's' : ''}` : ''}`, ''],
+      ['n', 'Comments', k.n, (v) => fmt.int(v), `of ${fmt.int(my.coms.length)}${my.do_canal ? ` · ${my.do_canal} from the channel owner ignored` : ''}`, ''],
       ['pos', 'Positivos', pct(k.pos, k.n), (v) => Math.round(v) + '%', `negativos ${pct(k.neg, k.n)}%`, ''],
-      ['leads', 'Leads', k.leads.length, (v) => fmt.int(v), 'interesse em comprar', 'lead'],
-      ['perg', 'Sem resposta', k.perg.length, (v) => fmt.int(v), 'merecem resposta do canal', 'perg'],
-      ['ideias', 'Pedidos de vídeo', k.ideias.length, (v) => fmt.int(v), 'ideias do público', 'ideia'],
-      ['crit', 'Críticas', k.crit.length, (v) => fmt.int(v), 'construtivas ou reclamações', 'crit'],
-      ['spam', 'Spam', k.spam.length, (v) => fmt.int(v), 'para remover', 'spam'],
+      ['leads', 'Leads', k.leads.length, (v) => fmt.int(v), 'interested in buying', 'lead'],
+      ['perg', 'Unanswered', k.perg.length, (v) => fmt.int(v), 'need a channel reply', 'perg'],
+      ['ideias', 'Video requests', k.ideias.length, (v) => fmt.int(v), 'audience ideas', 'ideia'],
+      ['crit', 'Criticism', k.crit.length, (v) => fmt.int(v), 'constructive or complaints', 'crit'],
+      ['spam', 'Spam', k.spam.length, (v) => fmt.int(v), 'to remove', 'spam'],
     ];
     if (!box.children.length) {
       for (const [id, label, , , , cls] of defs) box.append(el('div', { class: 'kpi ' + cls, 'data-k': id }, [el('div', { class: 'k', text: label }), el('div', { class: 'v', text: '0' }), el('div', { class: 's', text: '' })]));
@@ -362,18 +362,18 @@
   };
   // ordem de valor para o negócio: quem quer comprar, quem espera resposta, o que o público pede, o que criticam, o que limpar
   const CATS = {
-    leads: { chapeu: 'Leads quentes', meta: 'a maior oportunidade desta edição', foco: 'lead', frase: (n, total) => `${n === 1 ? 'lead quente' : 'leads quentes'} entre ${fmt.int(total)} comentários` },
-    perg: { chapeu: 'Dúvidas sem resposta', meta: 'a maior oportunidade desta edição', foco: 'perg', frase: (n) => `${n === 1 ? 'pergunta espera' : 'perguntas esperam'} resposta do canal` },
-    ideias: { chapeu: 'Pedidos de vídeo', meta: 'a maior oportunidade desta edição', foco: 'ideia', frase: (n) => (n === 1 ? 'pedido de vídeo novo do público' : 'pedidos de vídeos novos do público') },
-    crit: { chapeu: 'Críticas', meta: 'o que pede atenção nesta edição', foco: 'crit', frase: (n) => (n === 1 ? 'crítica pede atenção' : 'críticas pedem atenção') },
-    spam: { chapeu: 'Spam', meta: 'o que limpar nesta edição', foco: 'spam', frase: (n) => (n === 1 ? 'comentário de spam para remover' : 'comentários de spam para remover') },
+      leads: { chapeu: 'Hot leads', meta: 'the biggest opportunity in this review', foco: 'lead', frase: (n, total) => `${n === 1 ? 'hot lead' : 'hot leads'} among ${fmt.int(total)} comments` },
+      perg: { chapeu: 'Unanswered questions', meta: 'the biggest opportunity in this review', foco: 'perg', frase: (n) => `${n === 1 ? 'question is waiting' : 'questions are waiting'} for a channel reply` },
+      ideias: { chapeu: 'Video requests', meta: 'the biggest opportunity in this review', foco: 'ideia', frase: (n) => (n === 1 ? 'new audience video request' : 'new audience video requests') },
+      crit: { chapeu: 'Criticism', meta: 'what needs attention in this review', foco: 'crit', frase: (n) => (n === 1 ? 'criticism needs attention' : 'criticism needs attention') },
+      spam: { chapeu: 'Spam', meta: 'what to remove in this review', foco: 'spam', frase: (n) => (n === 1 ? 'spam comment to remove' : 'spam comments to remove') },
   };
   const ORDEM_CATS = ['leads', 'perg', 'ideias', 'crit', 'spam'];
 
   function linhaFina(my, k) {
-    const cab = my.fim ? `O Jev leu ${plural(k.n, 'comentário', 'comentários')}` : `O Jev já leu ${fmt.int(k.n)} de ${plural(my.coms.length, 'comentário', 'comentários')}`;
-    return `${cab} e separou ${plural(k.leads.length, 'lead', 'leads')}, ${plural(k.perg.length, 'pergunta sem resposta', 'perguntas sem resposta')}, `
-      + `${plural(k.ideias.length, 'pedido de vídeo', 'pedidos de vídeo')}, ${plural(k.crit.length, 'crítica', 'críticas')} e ${fmt.int(k.spam.length)} de spam.`;
+    const cab = my.fim ? `Jev read ${plural(k.n, 'comment', 'comments')}` : `Jev has read ${fmt.int(k.n)} of ${plural(my.coms.length, 'comment', 'comments')}`;
+    return `${cab} and sorted ${plural(k.leads.length, 'lead', 'leads')}, ${plural(k.perg.length, 'unanswered question', 'unanswered questions')}, `
+      + `${plural(k.ideias.length, 'video request', 'video requests')}, ${plural(k.crit.length, 'criticism', 'criticisms')} and ${fmt.int(k.spam.length)} spam comments.`;
   }
 
   function olho(my, c, foco) {
@@ -410,13 +410,13 @@
           el('div', { class: 'olho-slot' }),
         );
       } else if (estado === 'nada') {
-        box.replaceChildren(chapeu('Edição tranquila', 'nenhuma oportunidade clara'), el('h2', { class: 'mt', text: 'Nenhuma oportunidade clara neste vídeo' }), el('p', { class: 'linha-fina' }), el('div', { class: 'olho-slot' }));
+      box.replaceChildren(chapeu('Quiet review', 'no clear opportunity'), el('h2', { class: 'mt', text: 'No clear opportunity in this video' }), el('p', { class: 'linha-fina' }), el('div', { class: 'olho-slot' }));
       } else if (estado === 'erro') {
-        box.replaceChildren(chapeu('Nota da redação', 'edição suspensa'), el('h2', { class: 'mt', text: my.erro.titulo || 'Não deu certo' }), el('p', { class: 'linha-fina', text: my.erro.msg || '' }));
+      box.replaceChildren(chapeu('Editor’s note', 'analysis paused'), el('h2', { class: 'mt', text: my.erro.titulo || 'Something went wrong' }), el('p', { class: 'linha-fina', text: my.erro.msg || '' }));
       } else if (estado === 'vazio') {
-        box.replaceChildren(chapeu('Sem pauta', 'nada a noticiar'), el('h2', { class: 'mt', text: 'Este vídeo ainda não tem comentários' }), el('p', { class: 'linha-fina', text: 'Quando o público comentar, cole o link de novo: o Jev lê tudo em segundos.' }));
+      box.replaceChildren(chapeu('No story yet', 'nothing to report'), el('h2', { class: 'mt', text: 'This video has no comments yet' }), el('p', { class: 'linha-fina', text: 'When people comment, paste the link again. Jev reads everything in seconds.' }));
       } else {
-        box.replaceChildren(chapeu('Edição em fechamento', 'a manchete sai com os primeiros lotes'), el('h2', { class: 'mt espera', text: 'O Jev está lendo os comentários…' }),
+      box.replaceChildren(chapeu('Review underway', 'the headline appears with the first batches'), el('h2', { class: 'mt espera', text: 'Jev is reading the comments…' }),
           el('i', { class: 'greek g1' }), el('i', { class: 'greek g2' }),
           el('div', { class: 'olho-esboco', 'aria-hidden': 'true' }, [el('i', { class: 'greek g1' }), el('i', { class: 'greek g2' }), el('i', { class: 'greek g3' })]));
       }
@@ -430,7 +430,7 @@
       const top = ORDENA[estado](k)[0];
       if (top && top.id !== my.mid) { my.mid = top.id; box.querySelector('.olho-slot').replaceChildren(olho(my, top, cat.foco)); }
     } else if (estado === 'nada') {
-      box.querySelector('.linha-fina').textContent = `${linhaFina(my, k)} ${pct(k.pos, k.n)}% dos comentários são positivos.`;
+      box.querySelector('.linha-fina').textContent = `${linhaFina(my, k)} ${pct(k.pos, k.n)}% of comments are positive.`;
       const top = [...k.feitos].sort((a, b) => b.likes - a.likes)[0];
       if (top && top.id !== my.mid) { my.mid = top.id; box.querySelector('.olho-slot').replaceChildren(olho(my, top, null)); }
     }
@@ -449,7 +449,7 @@
       lg.append(
         ...SENT.map((t, s) => el('span', {}, [el('i', { class: 'sw', style: { background: SCOL[s] } }), t])),
         el('span', {}, [el('i', { class: 'sw pend' }), 'na fila']),
-        ...[['', 'lead', 'lead'], ['?', 'perg', 'sem resposta'], ['+', 'ideia', 'pedido de vídeo'], ['×', 'spam', 'spam']].map(([g, k2, t]) => el('span', { class: 'lg' }, [el('i', { class: 'mini', 'data-g': k2, text: g }), t])),
+      ...[['', 'lead', 'lead'], ['?', 'perg', 'unanswered'], ['+', 'ideia', 'video request'], ['×', 'spam', 'spam']].map(([g, k2, t]) => el('span', { class: 'lg' }, [el('i', { class: 'mini', 'data-g': k2, text: g }), t])),
       );
     }
   }
@@ -469,7 +469,7 @@
       const n = k.porTipo[t];
       row.classList.toggle('zero', !n); row.classList.toggle('top', !!n && t === topo);
       row.querySelector('.n').textContent = k.n ? `${n} · ${pct(n, k.n)}%` : '0';
-      row.title = `${TIPOS[t]}: ${n} comentário(s) — clique para ver`;
+      row.title = `${TIPOS[t]}: ${n} comment(s) — click to view`;
       requestAnimationFrame(() => { row.querySelector('.tr i').style.width = (n / max) * 100 + '%'; });
       return row;
     });
@@ -478,18 +478,18 @@
 
   function renderResumo(my, k) {
     const s = $('summary');
-    if (!k.n) { s.innerHTML = '<span class="dim">O resumo aparece quando os primeiros lotes chegarem.</span>'; return; }
+    if (!k.n) { s.innerHTML = '<span class="dim">The summary appears when the first batches arrive.</span>'; return; }
     const ordem = Object.keys(TIPOS).sort((a, b) => k.porTipo[b] - k.porTipo[a]);
     const t = ordem[0];
     const maisCurtida = [...k.perg].sort((a, b) => b.likes - a.likes)[0];
-    let h = `<b>${pct(k.pos, k.n)}%</b> dos comentários são positivos e <b>${pct(k.neg, k.n)}%</b> negativos. O tipo mais comum é <b>${escapeHtml(TIPOS[t].toLowerCase())}</b> (${k.porTipo[t]}). `;
-    h += k.perg.length ? `Há <b>${k.perg.length}</b> comentário${k.perg.length > 1 ? 's' : ''} que merece${k.perg.length > 1 ? 'm' : ''} resposta e ainda não ${k.perg.length > 1 ? 'têm' : 'tem'} resposta do canal${maisCurtida && maisCurtida.likes ? ` — o mais curtido tem ${plural(maisCurtida.likes, 'curtida', 'curtidas')}` : ''}. ` : 'Nenhuma dúvida relevante está sem resposta do canal. ';
-    h += k.leads.length ? `<b>${k.leads.length}</b> pessoa${k.leads.length > 1 ? 's demonstraram' : ' demonstrou'} interesse em comprar.` : 'Nenhum lead claro neste vídeo.';
+    let h = `<b>${pct(k.pos, k.n)}%</b> of comments are positive and <b>${pct(k.neg, k.n)}%</b> are negative. The most common type is <b>${escapeHtml(TIPOS[t].toLowerCase())}</b> (${k.porTipo[t]}). `;
+    h += k.perg.length ? `<b>${k.perg.length}</b> comment${k.perg.length > 1 ? 's need' : ' needs'} a reply, and the channel has not responded${maisCurtida && maisCurtida.likes ? ` — the most liked has ${plural(maisCurtida.likes, 'like', 'likes')}` : ''}. ` : 'No relevant question is waiting for a channel reply. ';
+    h += k.leads.length ? `<b>${k.leads.length}</b> person${k.leads.length > 1 ? 's showed' : ' showed'} interest in buying.` : 'No clear lead in this video.';
     s.innerHTML = h;
   }
 
   // ---------- cartões de comentário ----------
-  const ROT_FOCO = { lead: 'compra', perg: 'merece resposta', ideia: 'pedido de vídeo', spam: 'spam' };
+  const ROT_FOCO = { lead: 'purchase', perg: 'needs a reply', ideia: 'video request', spam: 'spam' };
   function pctFoco(c, foco) {
     const it = c.it;
     if (foco === 'lead') return Math.max(it.compra, it.tipo === 'intencao_de_compra' ? it.tipo_p : 0);
@@ -502,13 +502,13 @@
     const rot = foco === 'crit' ? TIPOS[c.it.tipo] : ROT_FOCO[foco];
     const num = el('b', { class: 'circ' }, [fmt.pct(pctFoco(c, foco))]);
     if (circular) num.append(circulo());
-    return el('span', { class: 'tg foco ' + foco, title: 'Decisão do Jev' }, [rot + ' ', num]);
+      return el('span', { class: 'tg foco ' + foco, title: 'Jev’s decision' }, [rot + ' ', num]);
   }
   function tagsDe(c, foco, circular) {
     const it = c.it, out = [];
     if (!it) { out.push(el('span', { class: 'tg fila', text: 'na fila do Jev' })); return out; }
     if (foco) out.push(etiquetaFoco(c, foco, circular));
-    if (!foco || (foco !== 'spam' && foco !== 'ideia' && foco !== 'crit')) out.push(el('span', { class: 'tg', title: 'Tipo escolhido pelo Jev', text: `${TIPOS[it.tipo]} ${fmt.pct(it.tipo_p)}` }));
+    if (!foco || (foco !== 'spam' && foco !== 'ideia' && foco !== 'crit')) out.push(el('span', { class: 'tg', title: 'Type selected by Jev', text: `${TIPOS[it.tipo]} ${fmt.pct(it.tipo_p)}` }));
     if (!foco) { if (isLead(c)) out.push(etiquetaFoco(c, 'lead', false)); if (isPerg(c)) out.push(etiquetaFoco(c, 'perg', false)); }
     const s = sentN(c);
     out.push(el('span', { class: 'tg sent', title: `Sentimento: nota ${fmt.num(it.sent, 1)} de 4` }, [el('i', { class: 'sd', style: { background: SCOL[s] } }), SENT[s]]));
@@ -516,7 +516,7 @@
   }
   function cartao(my, c, foco, circular) {
     const hd = [el('span', { class: 'autor', text: c.autor, title: c.autor }), el('span', { class: 'mt-lk', title: 'curtidas' }, [fmt.int(c.likes), el('span', { class: 'sr-only', text: ' curtidas' })])];
-    if (c.respostas) hd.push(el('span', { class: 'mt-rp', title: 'respostas' }, [fmt.int(c.respostas), el('span', { class: 'sr-only', text: ' respostas' })]));
+    if (c.respostas) hd.push(el('span', { class: 'mt-rp', title: 'replies' }, [fmt.int(c.respostas), el('span', { class: 'sr-only', text: ' replies' })]));
     if (c.respondido_canal) hd.push(el('span', { class: 'ok', text: 'canal respondeu' }));
     hd.push(el('span', { text: tempo(c.publicado) }));
     return el('article', { class: 'cm', 'data-id': c.id }, [
@@ -546,10 +546,10 @@
   }
 
   const LISTAS = [
-    ['leads', 'l-leads', 'c-leads', 'lead', ORDENA.leads, 'Nenhum lead claro neste vídeo — o Jev não inventa. Lead aparece quando alguém pergunta preço, link, como entrar ou contratar.'],
-    ['perg', 'l-perg', 'c-perg', 'perg', ORDENA.perg, 'Nenhuma dúvida relevante sem resposta do canal.'],
-    ['ideias', 'l-ideias', 'c-ideias', 'ideia', ORDENA.ideias, 'Ninguém pediu vídeo novo desta vez.'],
-    ['crit', 'l-crit', 'c-crit', 'crit', ORDENA.crit, 'Nenhuma crítica ou reclamação neste vídeo.'],
+      ['leads', 'l-leads', 'c-leads', 'lead', ORDENA.leads, 'No clear lead in this video — Jev does not make them up. A lead appears when someone asks about the price, link, how to join, or how to hire.'],
+      ['perg', 'l-perg', 'c-perg', 'perg', ORDENA.perg, 'No relevant question is waiting for a channel reply.'],
+      ['ideias', 'l-ideias', 'c-ideias', 'ideia', ORDENA.ideias, 'No one requested a new video this time.'],
+      ['crit', 'l-crit', 'c-crit', 'crit', ORDENA.crit, 'No criticism or complaints in this video.'],
     ['spam', 'l-spam', 'c-spam', 'spam', ORDENA.spam, 'Nenhum spam encontrado.'],
   ];
   function renderListas(my, k) {
@@ -560,13 +560,13 @@
       if (!itens.length) {
         box._mapa = new Map();
         const acabou = !!(my.fim || my.erro);
-        const txt = my.erro && !my.fim ? 'Edição suspensa: veja a nota da redação acima.' : acabou ? vazio : 'O Jev está lendo… os itens aparecem aqui conforme os lotes chegam.';
+    const txt = my.erro && !my.fim ? 'Analysis paused: see the editor’s note above.' : acabou ? vazio : 'Jev is reading… items appear here as batches arrive.';
         const atual = box.firstElementChild;
         if (!(box.children.length === 1 && atual.classList.contains('empty') && atual.textContent === txt)) box.replaceChildren(el('div', { class: 'empty' + (acabou ? '' : ' lendo'), text: txt }));
         continue;
       }
       const nos = cartoes(box, my, itens.slice(0, 4), foco, true);
-      if (itens.length > 4) nos.push(el('div', { class: 'seeall' }, [el('button', { class: 'jev-btn jev-btn--sm jev-btn--ghost', type: 'button', onclick: () => filtrar(key) }, [`Ver todos (${itens.length})`])]));
+    if (itens.length > 4) nos.push(el('div', { class: 'seeall' }, [el('button', { class: 'jev-btn jev-btn--sm jev-btn--ghost', type: 'button', onclick: () => filtrar(key) }, [`Show all (${itens.length})`])]));
       sincronizar(box, nos);
     }
   }
@@ -580,7 +580,7 @@
   }
   function renderTodos(my, k) {
     const tabs = $('ftabs');
-    const defs = [['todos', 'Todos', my.coms.length], ['leads', 'Leads', k.leads.length], ['perg', 'Sem resposta', k.perg.length], ['ideias', 'Pedidos de vídeo', k.ideias.length], ['crit', 'Críticas', k.crit.length], ['spam', 'Spam', k.spam.length]];
+    const defs = [['todos', 'All', my.coms.length], ['leads', 'Leads', k.leads.length], ['perg', 'Unanswered', k.perg.length], ['ideias', 'Video requests', k.ideias.length], ['crit', 'Criticism', k.crit.length], ['spam', 'Spam', k.spam.length]];
     for (const t of Object.keys(TIPOS).sort((a, b) => k.porTipo[b] - k.porTipo[a])) if (k.porTipo[t] && !['spam_golpe', 'pedido_de_conteudo', 'critica_construtiva', 'reclamacao'].includes(t)) defs.push([t, TIPOS[t], k.porTipo[t]]);
     tabs.replaceChildren(...defs.map(([id, label, n]) => el('button', { class: 'jev-chip' + (my.filtro === id ? ' active' : ''), type: 'button', 'data-f': id, 'aria-pressed': String(my.filtro === id), onclick: () => { my.filtro = id; my.pagina = 1; renderTodos(my, contar(my)); } }, [label + ' ', el('b', { text: fmt.int(n) })])));
     let lista = my.coms;
@@ -594,10 +594,10 @@
     const box = $('alllist');
     const mostrar = lista.slice(0, PAGE * my.pagina);
     if (mostrar.length) sincronizar(box, cartoes(box, my, mostrar, foco, false));
-    else { box._mapa = new Map(); box.replaceChildren(el('div', { class: 'empty', text: my.coms.length ? 'Nenhum comentário neste filtro.' : 'Sem comentários.' })); }
+    else { box._mapa = new Map(); box.replaceChildren(el('div', { class: 'empty', text: my.coms.length ? 'No comments match this filter.' : 'No comments.' })); }
     const more = $('more');
     more.hidden = lista.length <= mostrar.length;
-    more.textContent = `Mostrar mais (${fmt.int(lista.length - mostrar.length)})`;
+    more.textContent = `Show more (${fmt.int(lista.length - mostrar.length)})`;
   }
 
   // ---------- fim (fechamento da edição) ----------
@@ -607,21 +607,21 @@
     renderTudo(my);
     $('csv').disabled = !my.coms.some((c) => c.it);
     const hora = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
-    if (e.vazio) { $('ptext').textContent = 'Este vídeo ainda não tem comentários para analisar.'; $('fechamento').textContent = 'Edição sem pauta'; return; }
+    if (e.vazio) { $('ptext').textContent = 'This video has no comments to analyze yet.'; $('fechamento').textContent = 'No story yet'; return; }
     const perM = e.n ? (e.cost / e.n) * 1e6 : 0;
     const refazer = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5"/></svg>';
     if (e.cached) {
-      $('ptext').innerHTML = `Resultado em cache: o Jev analisou este vídeo ${escapeHtml(tempo(new Date(Date.now() - (e.idade_s || 0) * 1000).toISOString()))}.`;
-      $('speed').innerHTML = `<span class="big"><b>${fmt.int(e.n)}</b> comentários em <b>${fmt.ms(e.total_ms)}</b></span><span>por <b>${fmt.usd(e.cost)}</b> na 1ª análise · agora US$ 0</span>`;
+    $('ptext').innerHTML = `Cached result: Jev analyzed this video ${escapeHtml(tempo(new Date(Date.now() - (e.idade_s || 0) * 1000).toISOString()))}.`;
+    $('speed').innerHTML = `<span class="big"><b>${fmt.int(e.n)}</b> comments in <b>${fmt.ms(e.total_ms)}</b></span><span>cost <b>${fmt.usd(e.cost)}</b> for the first analysis · now US$ 0</span>`;
       $('acts').replaceChildren(el('button', { class: 'jev-btn jev-btn--sm', type: 'button', html: refazer + '<span>Reanalisar ao vivo</span>', onclick: () => analisar(my.id, { fresh: true }) }));
-      $('fechamento').replaceChildren(lapis('visto'), 'Edição do arquivo · analisada ' + tempo(new Date(Date.now() - (e.idade_s || 0) * 1000).toISOString()));
+    $('fechamento').replaceChildren(lapis('visto'), 'Saved review · analyzed ' + tempo(new Date(Date.now() - (e.idade_s || 0) * 1000).toISOString()));
     } else {
-      $('ptext').innerHTML = `Pronto: <b>${fmt.int(e.n)}</b> comentários classificados${e.falhas ? ` · ${e.falhas} não puderam ser lidos` : ''}.`;
-      $('speed').innerHTML = `<span class="big"><b>${fmt.int(e.n)}</b> comentários em <b>${fmt.ms(e.total_ms)}</b></span><span>por <b>${fmt.usd(e.cost)}</b></span><span><b>${e.n_lotes}</b> lotes · ${e.paralelo} em paralelo · <b>${fmt.int(e.perguntas)}</b> decisões</span>${perM ? `<span>1 milhão de comentários ≈ <b>US$ ${fmt.int(perM)}</b></span>` : ''}`;
+    $('ptext').innerHTML = `Done: <b>${fmt.int(e.n)}</b> comments classified${e.falhas ? ` · ${e.falhas} could not be read` : ''}.`;
+    $('speed').innerHTML = `<span class="big"><b>${fmt.int(e.n)}</b> comments in <b>${fmt.ms(e.total_ms)}</b></span><span>cost <b>${fmt.usd(e.cost)}</b></span><span><b>${e.n_lotes}</b> batches · ${e.paralelo} in parallel · <b>${fmt.int(e.perguntas)}</b> decisions</span>${perM ? `<span>1 million comments ≈ <b>US$ ${fmt.int(perM)}</b></span>` : ''}`;
       $('acts').replaceChildren();
-      $('fechamento').replaceChildren(lapis('visto'), `Edição fechada às ${hora}`);
+    $('fechamento').replaceChildren(lapis('visto'), `Review closed at ${hora}`);
     }
-    if (e.falhas) toast(`${e.falhas} comentários não puderam ser analisados agora (limite do Jev). O resto está na tela.`, 'err');
+    if (e.falhas) toast(`${e.falhas} comments could not be analyzed right now (Jev’s limit). The rest are on screen.`, 'err');
     window.__comentariosFim = { id: my.id, n: e.n, cached: !!e.cached, total_ms: e.total_ms, cost: e.cost, at: performance.now() }; // gancho do teste e2e
   }
 
@@ -640,7 +640,7 @@
     const a = el('a', { href: url, download: `comentarios-${R.id}.csv` });
     document.body.append(a); a.click();
     setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 1500);
-    toast(`CSV com ${linhas.length - 1} comentários baixado.`, 'ok');
+    toast(`CSV downloaded with ${linhas.length - 1} comments.`, 'ok');
   }
 
   // ---------- dica do mosaico ----------
@@ -650,7 +650,7 @@
       const c = R && R.byId.get(cell.dataset.id); if (!c) return;
       const it = c.it;
       tip.innerHTML = `<b>${escapeHtml(c.autor)}</b> <span class="m">· ${plural(c.likes || 0, 'curtida', 'curtidas')}</span><div class="q">${escapeHtml(c.texto.slice(0, 220))}</div>` +
-        (it ? `<div class="m">${escapeHtml(TIPOS[it.tipo])} ${fmt.pct(it.tipo_p)} · ${SENT[sentN(c)]} · merece resposta ${fmt.pct(it.resp)} · compra ${fmt.pct(it.compra)}</div>` : '<div class="m">na fila do Jev</div>');
+      (it ? `<div class="m">${escapeHtml(TIPOS[it.tipo])} ${fmt.pct(it.tipo_p)} · ${SENT[sentN(c)]} · reply needed ${fmt.pct(it.resp)} · purchase ${fmt.pct(it.compra)}</div>` : '<div class="m">in Jev’s queue</div>');
       tip.hidden = false;
       const r = cell.getBoundingClientRect(), w = tip.offsetWidth, h = tip.offsetHeight;
       let x = r.left + r.width / 2 - w / 2; x = Math.max(8, Math.min(innerWidth - w - 8, x));

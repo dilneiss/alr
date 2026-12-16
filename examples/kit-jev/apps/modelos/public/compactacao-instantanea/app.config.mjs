@@ -1,11 +1,11 @@
-// Compactação Instantânea — o Jev lê cada resultado de ferramenta no contexto de um agente de código e decide se fica, vira 1 linha ou sai.
-// Para adaptar: troque a tarefa atual (contexto.tarefa_atual), as regras das três raias e os resultados de exemplo pelos da sua sessão.
-const LIMIAR = 0.7; // abaixo desta confiança o resultado não é mexido (raia "Na dúvida: mantém")
-const LINHA = 40; // tokens que sobram quando um resultado vira 1 linha de resumo
+// Instant Compaction — Jev reviews each tool result in a coding agent's context and decides whether to keep, summarize, or discard it.
+// To adapt: replace the current task (contexto.tarefa_atual), the three lane rules, and the sample results with those from your session.
+const LIMIAR = 0.7; // Below this confidence, leave the result unchanged ("When unsure: keep it" lane).
+const LINHA = 40; // Tokens retained when a result is reduced to a one-line summary.
 
-const fmtInt = (n) => new Intl.NumberFormat('pt-BR').format(Math.round(n || 0));
+const fmtInt = (n) => new Intl.NumberFormat('en-US').format(Math.round(n || 0));
 
-// para onde o resultado vai, com a mesma regra das raias: confiança baixa = não mexe
+// Choose the result's destination using the same lane rule: low confidence means no change.
 function destino(resp) {
   const a = resp && resp.acao;
   if (!a || !a.probabilities) return 'duvida';
@@ -20,53 +20,53 @@ export default {
   categoria: 'construtores',
   ordem: 48,
   resumo: 'Before the coding agent context overflows, Jev decides what stays, what becomes one line and what goes — and shows the tokens saved.',
-  descricao: 'A sessão do agente encheu de saídas velhas: logs, buscas, arquivos que já mudaram. Em vez de pedir a um LLM que resuma tudo (lento e caro), o Jev lê cada resultado em lote e decide se ele fica, vira 1 linha ou sai; o que vem com pouca confiança não é mexido.',
-  marcas: ['volume', 'limiar'],
+  descricao: 'The agent session is filling with stale output: logs, searches, and files that have since changed. Instead of asking an LLM to summarize everything (slow and expensive), Jev reviews each batch and decides what to keep, reduce to one line, or discard; low-confidence results stay untouched.',
+  marcas: ['volume', 'threshold'],
   motor: 'fluxo',
   tema: { acento: '#4f7cac', acento2: '#f0b45a' },
-  origem: 'comunidade: compactação instantânea para o Claude Code (7,7 mil estrelas)',
-  tarefa: 'decidir, para cada resultado de ferramenta guardado no contexto de um agente de código, se ele fica inteiro, vira 1 linha ou sai',
+  origem: 'Community idea: instant compaction for Claude Code (7.7k stars)',
+  tarefa: 'For each tool result in a coding agent context, decide whether to keep it in full, reduce it to one line, or discard it.',
 
   contexto: {
-    projeto: 'loja online Casa Nativa (Node + TypeScript); sessão de um agente de código no terminal, com o contexto quase cheio',
-    tarefa_atual: 'Corrigir o bug: pedido acima de R$ 199 com cupom de desconto volta a cobrar frete. A causa já foi achada: em src/checkout/cupom.ts (linha 42) o cupom é aplicado ANTES de checar o frete grátis. Falta: corrigir só cupom.ts (frete.ts e carrinho.ts não mudam), escrever o teste novo em tests/checkout/frete.test.ts e rodar a suíte.',
+    projeto: 'Casa Nativa online store (Node + TypeScript); coding agent working in a terminal session with a nearly full context window',
+    tarefa_atual: 'Fix the bug: orders over R$ 199 with a discount coupon are charged for shipping again. The cause is known: in src/checkout/cupom.ts (line 42), the coupon is applied BEFORE free shipping is checked. Remaining work: change only cupom.ts (do not change frete.ts or carrinho.ts), add the new test in tests/checkout/frete.test.ts, and run the suite.',
   },
   editavel: {
     campo: 'tarefa_atual',
-    rotulo: 'Tarefa atual do agente (o Jev lê isto a cada lote)',
-    botao: 'Tarefa',
-    ajuda: 'Troque a tarefa (ex.: "melhorar o relatório de vendas mensais") e aperte ▶ de novo: o que era lixo pode virar ouro.',
+    rotulo: 'Agent’s current task (Jev reads this for each batch)',
+    botao: 'Task',
+    ajuda: 'Change the task (e.g. "improve the monthly sales report") and press ▶ again: what was noise may become useful.',
   },
 
   decisoes: [
     {
-      id: 'acao', tipo: 'choice', titulo: 'Destino no contexto',
-      pergunta: 'O contexto do agente está quase cheio. Pensando SÓ na tarefa atual (contexto.tarefa_atual), o que fazer com este resultado de ferramenta? Regras: o agente ainda vai usar o conteúdo inteiro para terminar a tarefa (versão atual do arquivo que vai editar, falha de teste ainda aberta, plano, pedido do usuário) → manter; a conclusão cabe em 1 linha e o resto é peso (busca longa, log enorme da suíte, documento longo do qual só importa um trecho, arquivo lido só para entender) → resumir; não serve mais (versão antiga de arquivo editado depois, erro já corrigido, saída de outro assunto, ruído de instalação ou de inicialização, listagem de pastas, busca sem nada útil) → descartar.',
+      id: 'acao', tipo: 'choice', titulo: 'Context destination',
+      pergunta: 'The agent context is nearly full. Considering ONLY the current task (contexto.tarefa_atual), what should happen to this tool result? Rules: keep it if the agent still needs the full content to finish the task (the current version of a file it will edit, an unresolved test failure, the plan, or a user request); summarize it if only the conclusion fits in one line and the rest is unnecessary (a long search, huge test log, long document with one relevant passage, file read only for context); discard it if it is no longer useful (an outdated file version, fixed error, unrelated output, install or startup noise, directory listing, or an unhelpful search).',
       opcoes: [
-        { id: 'resumir', rotulo: 'Vira 1 linha', icone: '🗜️', cor: '#facc15', desc: 'só a conclusão ainda importa e cabe em 1 linha (onde fica algo, que a suíte passou, o trecho da regra que vale); o conteúdo longo pode sair' },
-        { id: 'descartar', rotulo: 'Sai do contexto', icone: '🗑️', cor: '#f87171', desc: 'não ajuda mais na tarefa: versão antiga de arquivo editado depois, erro já corrigido, saída de outro assunto, ruído de instalação ou inicialização, listagem de pastas, busca sem resultado útil' },
-        { id: 'manter', rotulo: 'Fica inteiro', icone: '📌', cor: '#34d399', desc: 'o agente ainda vai usar este conteúdo inteiro para terminar a tarefa: a versão atual do arquivo que vai editar, a falha de teste ainda aberta, o plano, uma instrução do usuário' },
+        { id: 'resumir', rotulo: 'Summarize to one line', icone: '🗜️', cor: '#facc15', desc: 'only the conclusion still matters and fits in one line (where something is, whether the suite passed, the relevant rule); the long content can go' },
+        { id: 'descartar', rotulo: 'Discard from context', icone: '🗑️', cor: '#f87171', desc: 'no longer useful for the task: outdated file version, fixed error, unrelated output, install or startup noise, directory listing, or unhelpful search' },
+        { id: 'manter', rotulo: 'Keep in full', icone: '📌', cor: '#34d399', desc: 'the agent still needs the full content to finish the task: the current file version, unresolved test failure, plan, or user instruction' },
       ],
     },
     {
-      id: 'pista', tipo: 'noul', titulo: 'Aponta o problema', rotulo: 'aponta o problema', icone: '🎯', tom: 'bom', limiar: 0.75,
-      pergunta: 'Este resultado mostra diretamente o problema da tarefa atual (a linha que causa o erro ou a falha que ainda precisa passar)?',
+      id: 'pista', tipo: 'noul', titulo: 'Points to the problem', rotulo: 'points to the problem', icone: '🎯', tom: 'bom', limiar: 0.75,
+      pergunta: 'Does this result directly show the current task’s problem (the line causing the error or the test failure that still needs to pass)?',
     },
   ],
 
   fluxo: {
     colunas: 'acao',
-    rotuloItem: 'Resultado de ferramenta',
-    rotuloFila: 'Contexto do agente',
+    rotuloItem: 'Tool result',
+    rotuloFila: 'Agent context',
     lote: 3,
     ritmo: 3000,
-    humano: { limiar: LIMIAR, rotulo: 'Na dúvida: mantém', icone: '🤔' },
+    humano: { limiar: LIMIAR, rotulo: 'When unsure: keep it', icone: '🤔' },
     cartao: { titulo: 'chamada', texto: 'saida', meta: 'meta', avatar: 'icone' },
-    entrada: { placeholder: 'Cole a saída de uma ferramenta (um log, um grep, um arquivo) e veja se ela fica, vira 1 linha ou sai…' },
-    rotuloFeitos: 'resultados',
+    entrada: { placeholder: 'Paste a tool result (a log, grep output, or file) and see whether it stays, becomes one line, or goes…' },
+    rotuloFeitos: 'results',
   },
 
-  // chip no cartão: quanto aquele resultado libera
+  // Card chip: how many tokens the result frees.
   cartaoExtra(item, resp) {
     if (!item.tokens) return '';
     const d = destino(resp);
@@ -87,8 +87,8 @@ export default {
     if (!extra.antes) return [];
     const eco = extra.economia || 0;
     return [
-      { rotulo: 'tokens economizados', valor: `${fmtInt(eco)} (${Math.round((eco / extra.antes) * 100)}%)` },
-      { rotulo: 'contexto', valor: `${fmtInt(extra.antes)} → ${fmtInt(extra.antes - eco)}` },
+      { rotulo: 'tokens saved', valor: `${fmtInt(eco)} (${Math.round((eco / extra.antes) * 100)}%)` },
+      { rotulo: 'context', valor: `${fmtInt(extra.antes)} → ${fmtInt(extra.antes - eco)}` },
     ];
   },
 

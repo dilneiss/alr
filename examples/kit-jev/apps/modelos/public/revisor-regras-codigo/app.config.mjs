@@ -37,7 +37,7 @@ export default {
     janela: 'PR review · loja-web',
     rotulo: 'PR description and diff',
     placeholder: 'Paste the PR description and diff here (lines with + and -)…',
-    dica: 'Jev checks the 8 team rules at once, on every change to the text.',
+    dica: `Jev checks all ${REGRAS.length} team rules at once, whenever the text changes.`,
     digitar: false,
     mono: true,
     pausa: 7000,

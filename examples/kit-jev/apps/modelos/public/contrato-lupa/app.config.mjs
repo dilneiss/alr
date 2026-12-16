@@ -4,66 +4,66 @@ const LIMIAR = 0.7;
 
 export default {
   id: 'contrato-lupa',
-  titulo: 'Contract Under a Magnifier',
+  titulo: "Contract Under a Magnifier",
   emoji: '🔍',
   categoria: 'juridico',
   ordem: 80,
-  resumo: 'Before you sign, Jev reads the contract clause by clause and sorts it: fine to proceed, needs a look, or take it to a lawyer.',
-  descricao: 'Cada cláusula é uma decisão separada: o assunto (multa, renovação, foro, exclusividade, dados…), se pesa só para um lado e em que pilha vai. O Jev não dá parecer jurídico (no LegalBench ele foi mal em interpretar): ele só sinaliza o que um advogado precisa ler, e o que vem com dúvida vai direto para o advogado.',
-  marcas: ['volume', 'limiar'],
+  resumo: "Before you sign, Jev reads the contract clause by clause and sorts it: fine to proceed, needs a look, or take it to a lawyer.",
+  descricao: "Each clause is reviewed on its own. Jev sorts it by subject (penalties, renewal, jurisdiction, exclusivity, or data) and by how much risk it creates for the client. Jev does not give legal advice: he flags clauses that a lawyer should review, and uncertain clauses go to the lawyer.",
+  marcas: ["volume", "threshold"],
   motor: 'fluxo',
   tema: { acento: '#a16207', acento2: '#1d4ed8', modo: 'claro', fonte: 'serif' },
-  origem: 'ressalva medida pela comunidade: no LegalBench o Jev foi mal em interpretar, então aqui ele só sinaliza',
+  origem: "caveat measured by the community: in LegalBench Jev was bad at interpreting, so here he just signals",
 
   contexto: {
-    contrato: 'Contrato de prestação de serviços de marketing digital entre a Agência Faro Digital Ltda. (CONTRATADA, sede em Manaus/AM) e a Doceria Flor de Laranjeira ME (CONTRATANTE, em Campinas/SP)',
-    quem_le: 'a dona da doceria, que vai assinar como CONTRATANTE e quer saber o que levar ao advogado',
-    limite: 'o Jev não dá parecer jurídico: só separa as cláusulas para leitura',
+    contrato: "Contract for the provision of digital marketing services between Agência Faro Digital Ltda. (SERVICE PROVIDER, headquartered in Manaus/AM) and Doceria Flor de Laranjeira ME (CLIENT, in Campinas/SP)",
+    quem_le: "the owner of the candy shop, who will sign as CLIENT and wants to know what to take to the lawyer",
+    limite: "Jev does not give a legal opinion: he only separates the clauses for reading",
   },
 
   decisoes: [
     {
-      id: 'nivel', tipo: 'choice', titulo: 'Pilha',
-      pergunta: 'Para a doceria, que vai assinar como CONTRATANTE, em que pilha esta cláusula deve ir? Não dê parecer: só separe para leitura.',
+      id: 'nivel', tipo: 'choice', titulo: "Review tier",
+      pergunta: "For the candy shop signing as the CLIENT, which review tier should this clause go in? Do not give legal advice; only sort clauses for a lawyer to review.",
       opcoes: [
-        { id: 'ok', rotulo: 'Pode seguir', icone: '✅', cor: '#15803d', tom: 'bom', desc: 'cláusula comum e equilibrada: objeto das redes sociais, preço mensal claro em boleto, reajuste anual pelo IPCA, atraso no pagamento com multa de 2% e juros de 1%, cumprimento da LGPD com dados apagados ao final, aprovação prévia em 48 horas, sigilo mútuo de 2 anos, direitos autorais das artes e textos para a contratante após pagamento' },
-        { id: 'atencao', rotulo: 'Atenção', icone: '🟡', cor: '#b45309', tom: 'medio', desc: 'comum, mas vale anotar ou negociar: prazo com renovação automática por períodos iguais com 30 dias de aviso, descumprimento contratual com multa bilateral de 10% do valor anual para ambas as partes, prazo de aviso prévio para não renovar entre 90 e 60 dias por carta registrada' },
-        { id: 'advogado', rotulo: 'Levar ao advogado', icone: '🧑‍⚖️', cor: '#b91c1c', tom: 'ruim', desc: 'pesa muito contra a doceria ou cria risco abusivo: rescisão com multa de 100% das mensalidades faltantes, contratada encerrar a qualquer tempo sem multa com 5 dias, exclusividade por 24 meses após o fim sem contratar concorrente, uso da lista de clientes para parceiros sem consentimento, reajuste extraordinário sem limite por simples e-mail, isenção de responsabilidade por danos e vazamento, foro distante da sede da contratante' },
+        { id: 'ok', rotulo: "Safe to proceed", icone: '✅', cor: '#15803d', tom: 'bom', desc: "common and balanced clause: purpose of social networks, clear monthly price in bill, annual adjustment by IPCA, late payment with 2% fine and 1% interest, compliance with LGPD with data deleted at the end, prior approval in 48 hours, mutual secrecy of 2 years, copyright of the arts and texts to the client after payment" },
+        { id: 'atencao', rotulo: "Attention", icone: '🟡', cor: '#b45309', tom: 'medio', desc: "common, but worth noting or negotiating: term with automatic renewal for equal periods unless either party gives 30 days? notice, breach of contract with a bilateral fine of 10% of the annual value for both parties, notice period for non-renewal between 90 and 60 days by registered letter" },
+        { id: 'advogado', rotulo: "Take it to the lawyer", icone: '🧑‍⚖️', cor: '#b91c1c', tom: 'ruim', desc: "poses a serious risk to the client or creates an abusive risk: termination with a fine of 100% of the missing monthly payments, service provider termination at any time without a 5-day fine, exclusivity for 24 months after the end without hiring a competitor, use of the customer list for partners without consent, extraordinary adjustment without limit by simple email, exemption from liability for damages and leaks, jurisdiction far from the client's headquarters" },
       ],
     },
     {
-      id: 'tipo', tipo: 'choice', titulo: 'Assunto',
-      pergunta: 'Qual é o assunto principal desta cláusula?',
+      id: 'tipo', tipo: 'choice', titulo: "Subject",
+      pergunta: "What is the main subject of this clause?",
       opcoes: [
-        { id: 'multa', rotulo: 'Multa', icone: '💸', cor: '#b45309', desc: 'multa de atraso no pagamento (2% e juros) ou multa de 10% por descumprimento de cláusula' },
-        { id: 'renovacao_automatica', rotulo: 'Renovação automática', icone: '🔁', cor: '#7c3aed', desc: 'prazo de vigência de 12 meses e renovação automática por períodos iguais salvo aviso de 30 dias ou carta registrada para não renovar' },
-        { id: 'foro', rotulo: 'Foro', icone: '🏛️', cor: '#334155', desc: 'eleição de foro da sede da contratada para resolver disputas judiciais' },
-        { id: 'exclusividade', rotulo: 'Exclusividade', icone: '🔒', cor: '#be123c', desc: 'proibição de contratar outra agência ou profissional de marketing digital durante e após o fim' },
-        { id: 'lgpd', rotulo: 'Dados (LGPD)', icone: '🛡️', cor: '#0f766e', desc: 'uso da lista de clientes com nomes telefones e e-mails ou proteção e cumprimento da LGPD com dados apagados' },
-        { id: 'reajuste', rotulo: 'Reajuste', icone: '📈', cor: '#1d4ed8', desc: 'reajuste anual pela variação do IPCA ou reajuste extraordinário a qualquer momento sem limite' },
-        { id: 'rescisao', rotulo: 'Rescisão', icone: '🚪', cor: '#9a3412', desc: 'rescisão antecipada e encerramento antes do fim pagando multa de 100% ou encerramento a qualquer tempo sem multa com aviso prévio de 5 dias' },
-        { id: 'outro', rotulo: 'Outro', icone: '📄', cor: '#57534e', desc: 'objeto da gestão das redes sociais com 12 publicações, valor mensal do preço por boleto, aprovação de publicação com 48 horas de antecedência, direitos autorais das artes e textos, sigilo por 2 anos, isenção de responsabilidade por danos' },
+        { id: 'multa', rotulo: "Fine", icone: '💸', cor: '#b45309', desc: "late payment fine (2% and interest) or 10% fine for non-compliance with clause" },
+        { id: 'renovacao_automatica', rotulo: "Automatic renewal", icone: '🔁', cor: '#7c3aed', desc: "validity period of 12 months and automatic renewal for equal periods unless 30 days notice or registered letter not to renew" },
+        { id: 'foro', rotulo: "Jurisdiction", icone: '🏛️', cor: '#334155', desc: "election of jurisdiction for the client's headquarters to resolve legal disputes" },
+        { id: 'exclusividade', rotulo: "Exclusivity", icone: '🔒', cor: '#be123c', desc: "prohibition on hiring another agency or digital marketing professional during and after the end" },
+        { id: 'lgpd', rotulo: "Data (LGPD)", icone: '🛡️', cor: '#0f766e', desc: "use of the customer list with names, phones and emails or protection and compliance with LGPD with deleted data" },
+        { id: 'reajuste', rotulo: "Readjustment", icone: '📈', cor: '#1d4ed8', desc: "annual adjustment based on the IPCA variation or extraordinary adjustment at any time without limit" },
+        { id: 'rescisao', rotulo: "Termination", icone: '🚪', cor: '#9a3412', desc: "early termination and closure before the end paying a 100% fine or termination at any time without penalty with 5 days' notice" },
+        { id: 'outro', rotulo: "Other", icone: '📄', cor: '#57534e', desc: "object of social media management with 12 publications, monthly fee paid by bank slip, approval of publication 48 hours in advance, copyright of arts and texts, secrecy for 2 years, exemption from liability for damages" },
       ],
     },
     {
-      id: 'desequilibrada', tipo: 'noul', titulo: 'Só de um lado', rotulo: 'pesa só para a doceria', icone: '⚖️', tom: 'ruim', limiar: 0.5,
-      pergunta: 'A cláusula dá um direito ou uma vantagem só para a agência, sem o mesmo para a doceria, ou impõe uma obrigação ou um risco só para a doceria?',
+      id: 'desequilibrada', tipo: 'noul', titulo: "One-sided", rotulo: "One-sided against the candy shop", icone: '⚖️', tom: 'ruim', limiar: 0.5,
+      pergunta: "Does the clause give a right or an advantage only to the agency, without the same for the candy shop, or does it impose an obligation or a risk only for the candy shop?",
       criterios: {
-        true: 'cláusula abusiva, desequilibrada ou perigosa: multa de 100% para doceria sair antes do fim, agência poder sair a qualquer tempo sem multa com aviso de 5 dias, reajuste extraordinário sem limite por e-mail, exclusividade por 24 meses após o fim, uso de lista de clientes sem consentimento, isenção de responsabilidade por dano ou vazamento, foro distante da doceria',
-        false: 'cláusula equilibrada, bilateral ou padrão: objeto das redes sociais, valor mensal em boleto, reajuste anual por índice oficial IPCA, multa de atraso padrão de 2%, cumprimento da LGPD, aprovação com 48h, multa bilateral de descumprimento de 10%, direitos autorais das artes pagas, sigilo de 2 anos, contrato vale por 12 meses renovado automaticamente por iguais períodos'
+        true: "abusive, unbalanced or dangerous clause: 100% fine for candy shop leaving before the end, agency being able to leave at any time without fine with 5 days' notice, extraordinary adjustment without limit via email, exclusivity for 24 months after the end, use of customer list without consent, exemption from liability for damage or leakage, jurisdiction far from the candy shop",
+        false: "balanced, bilateral or standard clause: object of social networks, monthly amount in invoice, annual adjustment based on the official IPCA index, standard late fine of 2%, compliance with the LGPD, approval within 48 hours, bilateral fine for non-compliance of 10%, copyright of the artwork paid, secrecy of 2 years, contract valid for 12 months automatically renewed for equal periods"
       },
     },
   ],
 
   fluxo: {
     colunas: 'nivel',
-    rotuloItem: 'Cláusula',
+    rotuloItem: "Clause",
     lote: 4,
     ritmo: 5000,
-    humano: { limiar: LIMIAR, rotulo: 'Na dúvida, advogado', icone: '❓' },
+    humano: { limiar: LIMIAR, rotulo: "When in doubt, lawyer", icone: '❓' },
     cartao: { titulo: 'titulo', texto: 'texto', avatar: 'avatar' },
-    entrada: { placeholder: 'Cole uma cláusula do seu contrato e veja em que pilha ela vai…', botao: 'Ler cláusula' },
-    rotuloFeitos: 'cláusulas',
+    entrada: { placeholder: "Paste a clause from your contract and see which review tier it goes in…", botao: "Read clause" },
+    rotuloFeitos: "clauses",
   },
 
   aoDecidir(item, resp, extra) {
@@ -73,8 +73,8 @@ export default {
   },
   resumoExtra(extra, estado) {
     return [
-      { rotulo: 'para o advogado ler', valor: `${extra.advogado || 0} de ${estado.feitos}` },
-      { rotulo: 'pesam só para a doceria', valor: String(extra.deseq || 0) },
+      { rotulo: "for the lawyer to read", valor: `${extra.advogado || 0} of ${estado.feitos}` },
+      { rotulo: "One-sided against the candy shop", valor: String(extra.deseq || 0) },
     ];
   },
 

@@ -1,7 +1,7 @@
 (function () {
   'use strict';
   const { fmt, el, api, toast } = JevKit;
-  JevKit.mountTopbar({ title: 'Copiloto de Vendas', tagline: 'Objeções e sinais de compra em tempo real' });
+  JevKit.mountTopbar({ title: 'Sales Copilot', tagline: 'Real-time objection and buying-signal detection' });
 
   const $ = (id) => document.getElementById(id);
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -16,13 +16,22 @@
   const SENT_CORES = ['#FF3B3B', '#FF7A59', '#9A9A9A', '#6FE3A4', '#00D26A'];
   // cada card do copiloto é uma "ordem" com a sua tecla de função
   const ORDEM = {
-    objecao: { f: 'F1', nome: 'Contornar', cor: K.red, css: 'var(--red)', desc: 'o cliente levantou uma objeção' },
-    sinal: { f: 'F2', nome: 'Fechar', cor: K.green, css: 'var(--green)', desc: 'o cliente deu sinal de compra' },
-    risco: { f: 'F3', nome: 'Resgatar', cor: K.amber, css: 'var(--amber)', desc: 'risco real de perder a venda' },
-    sugestao: { f: 'F4', nome: 'Conduzir', cor: K.blue, css: 'var(--blue)', desc: 'sem objeção: o próximo passo da conversa' },
+    objecao: { f: 'F1', nome: 'Address', cor: K.red, css: 'var(--red)', desc: 'the customer raised an objection' },
+    sinal: { f: 'F2', nome: 'Close', cor: K.green, css: 'var(--green)', desc: 'the customer showed buying intent' },
+    risco: { f: 'F3', nome: 'Recover', cor: K.amber, css: 'var(--amber)', desc: 'real risk of losing the sale' },
+    sugestao: { f: 'F4', nome: 'Guide', cor: K.blue, css: 'var(--blue)', desc: 'no objection: the next conversational step' },
   };
   // códigos curtos das objeções (bandeiras no gráfico de cotação)
-  const COD_OBJ = { preco: 'PRÇ', tempo_prioridade: 'TMP', confianca_no_resultado: 'CNF', precisa_consultar_socio: 'SÓC', ja_usa_concorrente: 'CNC', nao_entendeu_valor: 'VLR', momento_ruim: 'MOM' };
+  const COD_OBJ = { preco: 'PRC', tempo_prioridade: 'TMP', confianca_no_resultado: 'CNF', precisa_consultar_socio: 'PAR', ja_usa_concorrente: 'CNC', nao_entendeu_valor: 'VAL', momento_ruim: 'MOM' };
+  const OBJECTION_LABEL = { nenhuma: 'No objection', preco: 'Price', tempo_prioridade: 'Time / priority', confianca_no_resultado: 'Confidence in results', precisa_consultar_socio: 'Needs partner approval', ja_usa_concorrente: 'Already uses a competitor', nao_entendeu_valor: 'Does not see the value', momento_ruim: 'Bad timing' };
+  const STAGE_LABEL = { abertura: 'Opening', descoberta: 'Discovery', apresentacao: 'Presentation', negociacao: 'Negotiation', fechamento: 'Close' };
+  const objectionLabel = (id) => OBJECTION_LABEL[id] || CFG.objecoes[id]?.label || id;
+  const stageLabel = (id) => STAGE_LABEL[id] || CFG.estagios.find((stage) => stage.id === id)?.label || id;
+  const sentimentLabel = (label) => ({
+    positiva: 'positive', positivo: 'positive', 'muito positiva': 'very positive', 'muito positivo': 'very positive',
+    neutra: 'neutral', neutro: 'neutral', negativa: 'negative', negativo: 'negative',
+    'muito negativa': 'very negative', 'muito negativo': 'very negative',
+  }[String(label).trim().toLowerCase()] || label);
   const ICO = {
     play: '<svg viewBox="0 0 16 16" fill="currentColor"><path d="M4 2.5v11l9.5-5.5z"/></svg>',
     pause: '<svg viewBox="0 0 16 16" fill="currentColor"><path d="M3.5 2.5h3.2v11H3.5zM9.3 2.5h3.2v11H9.3z"/></svg>',
@@ -83,13 +92,13 @@
   }
   function transcriptVazio() {
     return el('div', { class: 't-empty' }, [
-      el('div', { class: 't-empty-hd' }, ['Sem ligação na fita', el('i', { class: 'cur', 'aria-hidden': 'true' })]),
-      el('div', { html: 'Escolha uma <b>ligação</b> na barra de teclas para simular com legenda ao vivo, ligue o <b>microfone</b> ou digite uma fala do cliente na linha de comando aqui embaixo.' }),
+    el('div', { class: 't-empty-hd' }, ['No call on the timeline', el('i', { class: 'cur', 'aria-hidden': 'true' })]),
+    el('div', { html: 'Choose a <b>call</b> from the shortcut bar to simulate with live captions, turn on the <b>microphone</b>, or type a customer line below.' }),
     ]);
   }
   function feedVazio() {
     return el('div', { class: 'feed-empty' }, [
-      el('p', { html: 'As ordens aparecem aqui quando o cliente levanta uma <b>objeção</b> ou dá <b>sinal de compra</b> — com a frase exata para o vendedor responder.' }),
+    el('p', { html: 'Prompts appear here when the customer raises an <b>objection</b> or shows a <b>buying signal</b>, with suggested wording for the salesperson.' }),
       el('ul', { class: 'fe-keys' }, Object.entries(ORDEM).map(([k, o]) => el('li', { style: `--c:${o.css}`, 'data-tipo': k }, [el('kbd', { text: o.f }), el('b', { text: o.nome }), el('span', { text: o.desc })]))),
     ]);
   }
@@ -134,7 +143,7 @@
     } catch (e) {
       if (!C || C.gen !== gen) return;
       if (!parcial) delete t.el.dataset.analise;
-      toast(e instanceof TypeError ? 'Sem conexão com o servidor. Tente de novo.' : (e.message || 'Falha ao falar com o Jev.'), 'err'); // TypeError = falha de rede do fetch
+    toast(e instanceof TypeError ? 'No connection to the server. Try again.' : (e.message || 'Could not reach Jev.'), 'err'); // TypeError = fetch network error
       if (e.status === 429 || e.code === 'budget_exhausted' || e.code === 'rate_limited') { pararSim(); pararMic(); }
     } finally {
       if (C && C.gen === gen) C.pend--;
@@ -162,7 +171,7 @@
       desenhar($('chart'), C.finals, 10);
     }
     upsertCard(t, r, parcial, palavras);
-    $('rnote').innerHTML = `última análise: <b>${r.cached ? 'cache' : fmt.ms(r.latency_ms)}</b> · ${C.calls} chamada${C.calls > 1 ? 's' : ''} · ${fmt.usd(C.cost)}`;
+  $('rnote').innerHTML = `last analysis: <b>${r.cached ? 'cache' : fmt.ms(r.latency_ms)}</b> · ${C.calls} call${C.calls > 1 ? 's' : ''} · ${fmt.usd(C.cost)}`;
     fitaSet('lat', r.cached ? 'cache' : fmt.ms(r.latency_ms));
     fitaSet('custo', fmt.usd(C.cost));
     fitaSet('n', String(C.calls));
@@ -172,11 +181,11 @@
     const tags = [];
     if (r.objecao.detectada) {
       const o = CFG.objecoes[r.objecao.escolha];
-      tags.push(el('span', { class: 'tag obj' }, [`Objeção · ${o.label} `, el('i', { text: fmt.pct(r.objecao.p) })]));
-    } else tags.push(el('span', { class: 'tag ok', text: 'sem objeção' }));
-    if (r.sinal_compra >= 0.5) tags.push(el('span', { class: 'tag buy' }, ['sinal de compra ', el('i', { text: fmt.pct(r.sinal_compra) })]));
+      tags.push(el('span', { class: 'tag obj' }, [`Objection · ${OBJECTION_LABEL[r.objecao.escolha] || o.label} `, el('i', { text: fmt.pct(r.objecao.p) })]));
+    } else tags.push(el('span', { class: 'tag ok', text: 'no objection' }));
+    if (r.sinal_compra >= 0.5) tags.push(el('span', { class: 'tag buy' }, ['buying signal ', el('i', { text: fmt.pct(r.sinal_compra) })]));
     tags.push(el('span', { class: 'tag lat' }, [ico('bolt'), r.cached ? 'cache' : fmt.ms(r.latency_ms)]));
-    if (parcial && !t.final) tags.push(el('span', { class: 'tag prov', text: 'no meio da frase…' }));
+    if (parcial && !t.final) tags.push(el('span', { class: 'tag prov', text: 'mid-sentence…' }));
     t.tagsEl.replaceChildren(...tags);
     Object.assign(t.el.dataset, { analise: parcial ? 'parcial' : 'final', objecao: r.objecao.escolha, objecaoP: String(r.objecao.p), sinal: String(r.sinal_compra), estagio: r.estagio.escolha, alerta: tipoEvento(r) });
   }
@@ -186,18 +195,18 @@
     const qs = $('q-sym'); qs.textContent = C ? (C.persona.sym || '—') : '—';
     $('gauge').classList.add('idle');
     const ql = $('q-last'); ql.textContent = '—'; delete ql.dataset.dir;
-    const qc = $('q-chg'); qc.textContent = C ? 'aguardando a 1ª fala' : 'sem cotação'; delete qc.dataset.tone;
+  const qc = $('q-chg'); qc.textContent = C ? 'waiting for the first turn' : 'no quote'; delete qc.dataset.tone;
     $('q-tag').hidden = true;
     for (const id of ['q-open', 'q-max', 'q-min']) $(id).textContent = '—';
     $('q-n').textContent = '0';
     const st = $('stepper'); st.innerHTML = '';
-    st.append(el('span', { class: 'fillbar' }), ...CFG.estagios.map((e, i) => el('div', { class: 'st', 'data-i': String(i) }, [el('i'), el('span', { text: e.label }), el('b')])));
+    st.append(el('span', { class: 'fillbar' }), ...CFG.estagios.map((e, i) => el('div', { class: 'st', 'data-i': String(i) }, [el('i'), el('span', { text: STAGE_LABEL[e.id] || e.label }), el('b')])));
     medirTrilho();
     $('b-sinal').style.width = '0'; $('b-risco').style.width = '0';
     for (const id of ['v-sinal', 'v-risco', 'v-sent']) { const n = $(id); n.textContent = '—'; delete n.dataset.dir; delete n.dataset.tone; n.removeAttribute('title'); n.classList.remove('hot'); }
     $('sent').replaceChildren(...[0, 1, 2, 3, 4].map(() => el('i')));
-    $('rank').replaceChildren(el('li', { class: 'rk-empty', text: `o Jev escolhe entre ${Object.keys(CFG.cards).length} cartas a cada fala` }));
-    $('rnote').textContent = 'aguardando a primeira fala do cliente';
+  $('rank').replaceChildren(el('li', { class: 'rk-empty', text: `Jev chooses from ${Object.keys(CFG.cards).length} prompts on each turn` }));
+  $('rnote').textContent = 'waiting for the customer’s first turn';
     const ob = $('ob-now'); ob.className = 'ob-now'; ob.textContent = '—';
     const rd = $('radar'); delete rd.dataset.estagio; delete rd.dataset.estagioMax; delete rd.dataset.chance; delete rd.dataset.sinal;
     lampadas();
@@ -215,7 +224,7 @@
     const d = v - q.open, pp = Math.round(Math.abs(d) * 100);
     const qc = $('q-chg');
     qc.textContent = pp === 0 ? '■ 0 p.p.' : `${d > 0 ? '▲ +' : '▼ −'}${pp} p.p.`;
-    qc.title = 'variação desde a abertura (a primeira leitura da ligação)';
+  qc.title = 'Change since the opening quote (the call’s first reading)';
     qc.dataset.tone = pp === 0 ? 'flat' : d > 0 ? 'pos' : 'neg';
     $('q-tag').hidden = !parcial;
     $('q-open').textContent = fmt.pct(q.open); $('q-max').textContent = fmt.pct(q.hi); $('q-min').textContent = fmt.pct(q.lo);
@@ -235,12 +244,12 @@
     $('b-sinal').style.width = `${Math.round(r.sinal_compra * 100)}%`; $('v-sinal').textContent = fmt.pct(r.sinal_compra); tick($('v-sinal'), r.sinal_compra, prev.sinal, false); $('v-sinal').classList.toggle('hot', r.sinal_compra >= 0.6);
     $('b-risco').style.width = `${Math.round(r.risco_perder * 100)}%`; $('v-risco').textContent = fmt.pct(r.risco_perder); tick($('v-risco'), r.risco_perder, prev.risco, true); $('v-risco').classList.toggle('hot', r.risco_perder >= 0.7);
     const ob = $('ob-now');
-    if (r.objecao.detectada) { const o = CFG.objecoes[r.objecao.escolha]; ob.className = 'ob-now on'; ob.textContent = `${o.label} ${fmt.pct(r.objecao.p)}`; }
-    else { ob.className = 'ob-now none'; ob.textContent = `Nenhuma ${fmt.pct(r.objecao.probabilidades.nenhuma ?? r.objecao.p)}`; }
+    if (r.objecao.detectada) { ob.className = 'ob-now on'; ob.textContent = `${objectionLabel(r.objecao.escolha)} ${fmt.pct(r.objecao.p)}`; }
+    else { ob.className = 'ob-now none'; ob.textContent = `No objection ${fmt.pct(r.objecao.probabilidades.nenhuma ?? r.objecao.p)}`; }
     const n = r.sentimento.nivel;
     $('sent').querySelectorAll('i').forEach((seg, i) => { seg.style.background = i <= n ? SENT_CORES[n] : ''; });
     $('v-sent').textContent = fmt.num(r.sentimento.score, 1);
-    $('v-sent').title = r.sentimento.label;
+    $('v-sent').title = sentimentLabel(r.sentimento.label);
     tick($('v-sent'), r.sentimento.score / 4, prev.sent, false);
     const pp = r.proximo_passo, rk = (pp.ranking || []).slice(0, 3);
     $('rank').replaceChildren(...rk.map((c, i) => el('li', { class: 'rk' + (c.id === pp.escolha ? ' top' : ''), style: `--p:${Math.round(c.p * 100)}%` }, [
@@ -248,9 +257,9 @@
     Object.assign($('radar').dataset, { estagio: r.estagio.escolha, chance: String(r.chance_fechar), sinal: String(r.sinal_compra) });
     fitaSet('sinal', `${seta(r.sinal_compra, prev.sinal)}${fmt.pct(r.sinal_compra)}`, prev.sinal == null || Math.abs(r.sinal_compra - prev.sinal) < 0.005 ? '' : r.sinal_compra > prev.sinal ? 'pos' : 'neg');
     fitaSet('risco', `${seta(r.risco_perder, prev.risco)}${fmt.pct(r.risco_perder)}`, prev.risco == null || Math.abs(r.risco_perder - prev.risco) < 0.005 ? '' : r.risco_perder > prev.risco ? 'neg' : 'pos');
-    fitaSet('sent', `${fmt.num(r.sentimento.score, 1)} ${r.sentimento.label.toLowerCase()}`, n >= 3 ? 'pos' : n <= 1 ? 'neg' : '');
-    fitaSet('estagio', r.estagio.label);
-    fitaSet('obj', r.objecao.detectada ? `${CFG.objecoes[r.objecao.escolha].label} ${fmt.pct(r.objecao.p)}` : 'nenhuma', r.objecao.detectada ? 'neg' : 'pos');
+    fitaSet('sent', `${fmt.num(r.sentimento.score, 1)} ${sentimentLabel(r.sentimento.label).toLowerCase()}`, n >= 3 ? 'pos' : n <= 1 ? 'neg' : '');
+    fitaSet('estagio', stageLabel(r.estagio.escolha));
+    fitaSet('obj', r.objecao.detectada ? `${objectionLabel(r.objecao.escolha)} ${fmt.pct(r.objecao.p)}` : 'No objection', r.objecao.detectada ? 'neg' : 'pos');
     C.prev = { sinal: r.sinal_compra, risco: r.risco_perder, sent: r.sentimento.score / 4 };
   }
 
@@ -306,16 +315,16 @@
 
   function cardEvento(t, r, parcial, info) {
     let trig;
-    if (info.tipo === 'objecao') { const o = CFG.objecoes[r.objecao.escolha]; trig = [`Objeção · ${o.label} `, el('i', { text: fmt.pct(r.objecao.p) })]; }
+    if (info.tipo === 'objecao') { const o = CFG.objecoes[r.objecao.escolha]; trig = [`Objection · ${OBJECTION_LABEL[r.objecao.escolha] || o.label} `, el('i', { text: fmt.pct(r.objecao.p) })]; }
     else if (info.tipo === 'sinal') trig = ['Sinal de compra ', el('i', { text: fmt.pct(r.sinal_compra) })];
     else trig = ['Risco de perder a venda ', el('i', { text: fmt.pct(r.risco_perder) })];
     let badge;
     if (info.cedo) {
       const antes = t.final && t.tEnd > info.tShown ? (t.tEnd - info.tShown) / 1000 : null;
-      badge = el('span', { class: 'c-fast', title: 'O card apareceu enquanto o cliente ainda estava falando' }, [ico('bolt'), antes != null ? `${fmt.num(antes, 1)} s antes do fim da frase` : 'antes do fim da frase']);
+    badge = el('span', { class: 'c-fast', title: 'The prompt appeared while the customer was still speaking' }, [ico('bolt'), antes != null ? `${fmt.num(antes, 1)} s before the sentence ended` : 'before the sentence ended']);
     } else {
       const depois = t.final ? performance.now() - t.tEnd : null;
-      badge = el('span', { class: 'c-lat' }, [ico('bolt'), depois != null ? `na tela ${fmt.ms(depois)} após a fala` : fmt.ms(r.latency_ms)]);
+    badge = el('span', { class: 'c-lat' }, [ico('bolt'), depois != null ? `on screen ${fmt.ms(depois)} after the turn` : fmt.ms(r.latency_ms)]);
     }
     const pp = r.proximo_passo;
     const total = t.fala.split(/\s+/).length;
@@ -323,18 +332,18 @@
     return el('article', { class: 'card', style: `--c:${ORDEM[info.tipo].css}`, 'data-u': String(t.u), 'data-tipo': info.tipo, 'data-objecao': r.objecao.escolha, 'data-cedo': info.cedo ? '1' : '', 'data-final': parcial ? '' : '1', 'data-card': pp.escolha }, [
       el('div', { class: 'c-top' }, [tecla(info.tipo), el('span', { class: 'c-trig' }, trig), badge]),
       el('div', { class: 'c-title', text: pp.titulo }),
-      el('div', { class: 'c-say' }, [el('b', { text: 'Diga: ' }), `“${pp.frase}”`]),
-      el('div', { class: 'c-tip' }, [el('b', { text: 'Dica ' }), pp.dica]),
-      el('div', { class: 'c-meta', text: `fala ${t.u}: “${trecho(r._fala || t.fala, 64)}”${quando} · ${r.cached ? 'cache' : fmt.ms(r.latency_ms) + ' de Jev'} · ordem escolhida com ${fmt.pct(pp.confianca)}` }),
+      el('div', { class: 'c-say' }, [el('b', { text: 'Say: ' }), `“${pp.frase}”`]),
+      el('div', { class: 'c-tip' }, [el('b', { text: 'Tip ' }), pp.dica]),
+    el('div', { class: 'c-meta', text: `turn ${t.u}: “${trecho(r._fala || t.fala, 64)}”${quando} · ${r.cached ? 'cache' : fmt.ms(r.latency_ms) + ' from Jev'} · prompt selected with ${fmt.pct(pp.confianca)} confidence` }),
     ]);
   }
   function linhaSugestao(t, r) {
     const pp = r.proximo_passo;
-    const row = el('div', { class: 'frow', style: `--c:${ORDEM.sugestao.css}`, 'data-u': String(t.u), 'data-tipo': 'sugestao', 'data-objecao': r.objecao.escolha, title: `Diga: “${pp.frase}”`, tabindex: '0', role: 'button', 'aria-expanded': 'false' },
-      [tecla('sugestao', true), el('b', { text: pp.titulo }), el('span', { class: 'rp', text: `fala ${t.u} · sem objeção · ${fmt.pct(pp.confianca)}` })]);
+    const row = el('div', { class: 'frow', style: `--c:${ORDEM.sugestao.css}`, 'data-u': String(t.u), 'data-tipo': 'sugestao', 'data-objecao': r.objecao.escolha, title: `Say: “${pp.frase}”`, tabindex: '0', role: 'button', 'aria-expanded': 'false' },
+    [tecla('sugestao', true), el('b', { text: pp.titulo }), el('span', { class: 'rp', text: `turn ${t.u} · no objection · ${fmt.pct(pp.confianca)}` })]);
     const abrir = () => {
       if (row.nextSibling && row.nextSibling.classList && row.nextSibling.classList.contains('frow-say')) { row.nextSibling.remove(); row.setAttribute('aria-expanded', 'false'); return; }
-      row.after(el('div', { class: 'frow-say c-say', style: `--c:${ORDEM.sugestao.css}` }, [el('b', { text: 'Diga: ' }), `“${pp.frase}”`]));
+      row.after(el('div', { class: 'frow-say c-say', style: `--c:${ORDEM.sugestao.css}` }, [el('b', { text: 'Say: ' }), `“${pp.frase}”`]));
       row.setAttribute('aria-expanded', 'true');
     };
     row.addEventListener('click', abrir);
@@ -367,8 +376,8 @@
     s += `<text class="g-ax g-stl" x="${W - padR + 7}" y="${f(sTop + 9)}">SENT</text>`;
     if (!finals.length) {
       const cx = f((padL + W - padR) / 2), estreito = W - padL - padR < 400;
-      s += estreito ? `<text class="g-empty" x="${cx}" y="${f(y(0.69))}" text-anchor="middle">a linha do tempo se desenha</text><text class="g-empty" x="${cx}" y="${f(y(0.69) + 16)}" text-anchor="middle">a cada fala do cliente</text>`
-        : `<text class="g-empty" x="${cx}" y="${f(y(0.625) + 4)}" text-anchor="middle">a linha do tempo se desenha a cada fala do cliente</text>`;
+  s += estreito ? `<text class="g-empty" x="${cx}" y="${f(y(0.69))}" text-anchor="middle">timeline appears</text><text class="g-empty" x="${cx}" y="${f(y(0.69) + 16)}" text-anchor="middle">with each customer turn</text>`
+    : `<text class="g-empty" x="${cx}" y="${f(y(0.625) + 4)}" text-anchor="middle">timeline appears with each customer turn</text>`;
     } else {
       const slot = n <= 1 ? cw : cw / (n - 1);
       const bw = Math.max(3, Math.min(18, slot * 0.46));
@@ -402,7 +411,7 @@
   // ---------------- fita de ticker (rodapé) ----------------
   // campos de largura fixa (em ch), para a fita rolar sem saltos quando os valores mudam
   const FITA_CAMPOS = [['sym', '', 5], ['nome', '', 17], ['chance', 'Chance', 10], ['sinal', 'Sinal', 6], ['risco', 'Risco', 6], ['sent', 'Sentimento', 18],
-    ['estagio', 'Estágio', 12], ['obj', 'Objeção', 29], ['ordem', 'Última ordem', 40], ['lat', 'Latência', 7], ['custo', 'Custo', 12], ['n', 'Chamadas', 3]];
+    ['estagio', 'Stage', 12], ['obj', 'Objection', 29], ['ordem', 'Latest prompt', 40], ['lat', 'Latency', 7], ['custo', 'Cost', 12], ['n', 'Calls', 3]];
   const FITA = { slots: {}, pronta: false };
   function montarFita() {
     const track = $('tape-track');
@@ -413,9 +422,9 @@
         h.append(el('span', { class: `tk tk-${k}` }, [rot ? el('span', { class: 'tk-l', text: rot }) : null, v]));
         (FITA.slots[k] = FITA.slots[k] || []).push(v);
       }
-      h.append(el('span', { class: 'tk tk-wl' }, [el('span', { class: 'tk-l', text: 'Roteiros' }),
+      h.append(el('span', { class: 'tk tk-wl' }, [el('span', { class: 'tk-l', text: 'Scripts' }),
         ...CFG.roteiros.map((R) => el('span', { class: 'tk-r' }, [el('b', { text: simbolo(R) }), ` ${R.curto} · ${R.gancho}`]))]));
-      h.append(el('span', { class: 'tk tk-jev' }, [el('span', { class: 'tk-l', text: 'Jev' }), el('span', { class: 'tk-v', text: `${CFG.n_perguntas} perguntas por fala, numa chamada` })]));
+  h.append(el('span', { class: 'tk tk-jev' }, [el('span', { class: 'tk-l', text: 'Jev' }), el('span', { class: 'tk-v', text: `${CFG.n_perguntas} prompts per turn, in one call` })]));
       return h;
     };
     track.replaceChildren(metade(), metade());
@@ -438,9 +447,9 @@
   }
   function fitaReset() {
     fitaSet('sym', C ? (C.persona.sym || '—') : 'JEV');
-    fitaSet('nome', C ? C.persona.nome : 'sem ligação');
+  fitaSet('nome', C ? C.persona.nome : 'no call');
     for (const k of ['chance', 'sinal', 'risco', 'sent', 'estagio', 'obj', 'lat']) fitaSet(k, '—');
-    fitaSet('ordem', C ? 'aguardando a 1ª fala do cliente' : 'escolha uma ligação');
+  fitaSet('ordem', C ? 'waiting for the customer’s first turn' : 'choose a call');
     fitaSet('custo', C ? fmt.usd(C.cost) : 'US$ 0');
     fitaSet('n', C ? String(C.calls) : '0');
   }
@@ -452,7 +461,7 @@
     pararMic(true); pararSim();
     fecharResumo();
     S.roteiro = R.id; marcarRoteiro();
-    novaLigacao({ nome: R.cliente.nome, meta: `${R.cliente.cargo} · ${R.cliente.empresa}`, vendedor: `${R.vendedor} (vendas)`, cor: R.cor, sym: simbolo(R) }, R.id);
+  novaLigacao({ nome: R.cliente.nome, meta: `${R.cliente.cargo} · ${R.cliente.empresa}`, vendedor: `${R.vendedor} (sales)`, cor: R.cor, sym: simbolo(R) }, R.id);
     Object.assign(SIM, { on: true, paused: false, R, turn: 0, word: 0, words: [], cur: null, partials: 0, lastPartial: 0 });
     ui();
     agendar(450);
@@ -501,24 +510,24 @@
   // ---------------- microfone (Web Speech API) ----------------
   function micMensagem(err) {
     return ({
-      'not-allowed': 'O navegador bloqueou o microfone. Permita o acesso (ícone de cadeado na barra de endereço) e tente de novo.',
-      'service-not-allowed': 'O reconhecimento de voz não está disponível neste navegador. Use o Chrome — ou clique em “Simular ligação”.',
-      'audio-capture': 'Nenhum microfone encontrado. Conecte um microfone ou use a simulação.',
-      network: 'O reconhecimento de voz do navegador precisa de internet e falhou agora. Tente de novo ou use a simulação.',
-      'language-not-supported': 'O reconhecimento de voz em português não está disponível neste navegador.',
-    })[err] || `O microfone parou (${err}). Tente de novo ou use a simulação.`;
+    'not-allowed': 'Your browser blocked the microphone. Allow access (lock icon in the address bar) and try again.',
+    'service-not-allowed': 'Speech recognition is unavailable in this browser. Use Chrome or click “Simulate call”.',
+    'audio-capture': 'No microphone found. Connect one or use the simulation.',
+    network: 'Browser speech recognition needs an internet connection and failed. Try again or use the simulation.',
+    'language-not-supported': 'Portuguese speech recognition is unavailable in this browser.',
+  })[err] || `The microphone stopped (${err}). Try again or use the simulation.`;
   }
   function micLigar() {
     if (MIC.on) return pararMic();
-    if (!SR) { toast('Este navegador não tem reconhecimento de voz. Use o Chrome no computador ou no Android — ou clique em “Simular ligação”.', 'err'); return; }
-    if (!window.isSecureContext) { toast('O microfone só funciona em conexão segura (https).', 'err'); return; }
+  if (!SR) { toast('This browser does not support speech recognition. Use Chrome on a computer or Android, or click “Simulate call”.', 'err'); return; }
+  if (!window.isSecureContext) { toast('The microphone only works over a secure connection (https).', 'err'); return; }
     pararSim(); fecharResumo();
-    if (!C || C.roteiroId) novaLigacao({ nome: 'Cliente ao vivo', meta: 'fale como o cliente — ou alterne “quem está falando”', vendedor: 'Você (vendas)', cor: '#34d399', sym: 'VOZ' }, null);
+  if (!C || C.roteiroId) novaLigacao({ nome: 'Live customer', meta: 'speak as the customer or switch “who is speaking”', vendedor: 'You (sales)', cor: '#34d399', sym: 'VOICE' }, null);
     let rec;
-    try { rec = new SR(); } catch { toast('Não consegui iniciar o reconhecimento de voz neste navegador.', 'err'); return; }
+  try { rec = new SR(); } catch { toast('Could not start speech recognition in this browser.', 'err'); return; }
     rec.lang = 'pt-BR'; rec.continuous = true; rec.interimResults = true; rec.maxAlternatives = 1;
     let avisou = false;
-    rec.onstart = () => { if (!avisou && MIC.rec === rec) { avisou = true; toast('Ouvindo em português. Fale como o cliente (ou troque “quem está falando”).'); } };
+  rec.onstart = () => { if (!avisou && MIC.rec === rec) { avisou = true; toast('Listening for Portuguese. Speak as the customer (or switch “who is speaking”).'); } };
     rec.onresult = (e) => {
       let interim = '';
       for (let i = e.resultIndex; i < e.results.length; i++) {
@@ -537,7 +546,7 @@
     Object.assign(MIC, { on: true, rec, fatal: false, cur: null, lastPartial: '' });
     ui();
     try { rec.start(); }
-    catch { MIC.fatal = true; toast('Não foi possível ligar o microfone neste navegador.', 'err'); pararMic(true); }
+  catch { MIC.fatal = true; toast('Could not activate the microphone in this browser.', 'err'); pararMic(true); }
   }
   function micParcial(txt) {
     if (!C) return;
@@ -577,36 +586,36 @@
     const F = C.finals, first = F[0].x, last = F[F.length - 1].x;
     const dur = mmss((C.endedAt || performance.now()) - C.startedAt);
     const lat = mean(C.lat);
-    $('s-title').textContent = `Resumo da ligação — ${C.persona.nome}`;
+    $('s-title').textContent = `Call summary — ${C.persona.nome}`;
     $('s-kpis').replaceChildren(...[
-      ['Duração', dur], ['Falas do cliente', String(F.length)], ['Chamadas ao Jev', String(C.calls)],
-      ['Latência média', lat == null ? 'cache' : fmt.ms(lat)], ['Custo total', fmt.usd(C.cost)],
+    ['Duration', dur], ['Customer turns', String(F.length)], ['Jev calls', String(C.calls)],
+    ['Average latency', lat == null ? 'cache' : fmt.ms(lat)], ['Total cost', fmt.usd(C.cost)],
     ].map(([k, v]) => el('div', { class: 's-kpi' }, [el('div', { class: 'k', text: k }), el('div', { class: 'v', text: v })])));
     const cont = {};
     F.forEach((f) => { if (f.x.objecao.detectada) cont[f.x.objecao.escolha] = (cont[f.x.objecao.escolha] || 0) + 1; });
     const maxC = Math.max(1, ...Object.values(cont));
     const obj = Object.entries(cont).sort((a, b) => b[1] - a[1]);
-    $('s-obj').replaceChildren(...(obj.length ? obj.map(([k, n]) => { const o = CFG.objecoes[k]; return el('div', { class: 'ob-row', 'data-objecao': k }, [el('span', { text: o.label }), el('span', { class: 'trk' }, [el('i', { style: { width: `${(n / maxC) * 100}%` } })]), el('b', { text: String(n) })]); })
-      : [el('div', { class: 'dim', text: 'Nenhuma objeção detectada nesta ligação.' })]));
+    $('s-obj').replaceChildren(...(obj.length ? obj.map(([k, n]) => { return el('div', { class: 'ob-row', 'data-objecao': k }, [el('span', { text: objectionLabel(k) }), el('span', { class: 'trk' }, [el('i', { style: { width: `${(n / maxC) * 100}%` } })]), el('b', { text: String(n) })]); })
+    : [el('div', { class: 'dim', text: 'No objections detected in this call.' })]));
     const pior = F.reduce((a, b) => (b.x.risco_perder > a.x.risco_perder ? b : a));
     const po = pior.x.objecao;
     $('s-risk').replaceChildren(
       el('div', { class: 'quote', text: `“${pior.fala}”` }),
-      el('div', { class: 'quote-meta', html: `Fala ${pior.u} · risco de perder <b>${fmt.pct(pior.x.risco_perder)}</b>${po.detectada ? ` · objeção <b>${CFG.objecoes[po.escolha].label}</b>` : ''}<br>O copiloto sugeriu: <b>${pior.x.proximo_passo.titulo}</b>` }),
+      el('div', { class: 'quote-meta', html: `Turn ${pior.u} · risk of losing the sale <b>${fmt.pct(pior.x.risco_perder)}</b>${po.detectada ? ` · objection <b>${objectionLabel(po.escolha)}</b>` : ''}<br>The copilot suggested: <b>${pior.x.proximo_passo.titulo}</b>` }),
     );
     const seta2 = (a, b) => (b > a + 0.02 ? '<span class="up">▲</span>' : b < a - 0.02 ? '<span class="down">▼</span>' : '＝');
-    $('s-evo').innerHTML = `<span>Chance de fechar: <b>${fmt.pct(first.chance_fechar)}</b> → <b>${fmt.pct(last.chance_fechar)}</b> ${seta2(first.chance_fechar, last.chance_fechar)}</span>` +
-      `<span>Sentimento: <b>${first.sentimento.label.toLowerCase()}</b> → <b>${last.sentimento.label.toLowerCase()}</b> ${seta2(first.sentimento.score / 4, last.sentimento.score / 4)}</span>` +
-      `<span>Sinal de compra no fim: <b>${fmt.pct(last.sinal_compra)}</b></span>` +
-      `<span>Estágio final: <b>${last.estagio.label}</b> (máximo: ${CFG.estagios[Math.max(0, C.maxStage)].label})</span>`;
+  $('s-evo').innerHTML = `<span>Chance to close: <b>${fmt.pct(first.chance_fechar)}</b> → <b>${fmt.pct(last.chance_fechar)}</b> ${seta2(first.chance_fechar, last.chance_fechar)}</span>` +
+      `<span>Sentiment: <b>${sentimentLabel(first.sentimento.label).toLowerCase()}</b> → <b>${sentimentLabel(last.sentimento.label).toLowerCase()}</b> ${seta2(first.sentimento.score / 4, last.sentimento.score / 4)}</span>` +
+    `<span>Buying signal at the end: <b>${fmt.pct(last.sinal_compra)}</b></span>` +
+    `<span>Final stage: <b>${stageLabel(last.estagio.escolha)}</b> (maximum: ${stageLabel(CFG.estagios[Math.max(0, C.maxStage)].id)})</span>`;
     Object.assign($('summary').dataset, {
       objecoes: JSON.stringify(cont), estagioFinal: last.estagio.escolha, estagioMax: CFG.estagios[Math.max(0, C.maxStage)].id,
       chanceInicial: String(first.chance_fechar), chanceFinal: String(last.chance_fechar), sinalFinal: String(last.sinal_compra),
       sinalMax: String(Math.max(...F.map((f) => f.x.sinal_compra))),
     });
-    $('s-note').textContent = C.roteiroId ? `Roteiro simulado: ${roteiroPorId(C.roteiroId).titulo}` : 'Ligação ao vivo (microfone ou falas digitadas)';
+  $('s-note').textContent = C.roteiroId ? `Simulated script: ${roteiroPorId(C.roteiroId).titulo}` : 'Live call (microphone or typed turns)';
     const next = CFG.roteiros[(CFG.roteiros.findIndex((r) => r.id === (C.roteiroId || S.roteiro)) + 1) % CFG.roteiros.length];
-    $('s-next').replaceChildren(el('span', { text: `Próximo roteiro: ${next.curto}` }), ico('play')); $('s-next').dataset.id = next.id;
+  $('s-next').replaceChildren(el('span', { text: `Next script: ${next.curto}` }), ico('play')); $('s-next').dataset.id = next.id;
     $('summary').hidden = false;
     requestAnimationFrame(() => desenhar($('s-chart'), F, F.length));
     $('s-close').focus({ preventScroll: true });
@@ -619,24 +628,24 @@
     const sim = $('sim');
     sim.classList.toggle('running', SIM.on && !SIM.paused);
     const R = roteiroPorId(S.roteiro);
-    sim.replaceChildren(...[ico(SIM.on && !SIM.paused ? 'pause' : 'play'), el('span', { text: SIM.on ? (SIM.paused ? 'Continuar' : 'Pausar') : 'Simular' }), SIM.on ? null : el('span', { class: 'nm', text: R.curto })].filter(Boolean));
+    sim.replaceChildren(...[ico(SIM.on && !SIM.paused ? 'pause' : 'play'), el('span', { text: SIM.on ? (SIM.paused ? 'Resume' : 'Pause') : 'Simulate' }), SIM.on ? null : el('span', { class: 'nm', text: R.curto })].filter(Boolean));
     const ativo = SIM.on || MIC.on;
     const end = $('end');
-    end.replaceChildren(ico(ativo ? 'stop' : 'reset'), el('span', { text: ativo ? 'Encerrar' : 'Limpar' }));
+    end.replaceChildren(ico(ativo ? 'stop' : 'reset'), el('span', { text: ativo ? 'End' : 'Clear' }));
     end.disabled = !ativo && !(C && C.turns.length);
     const mic = $('mic');
     mic.setAttribute('aria-pressed', String(MIC.on));
-    mic.replaceChildren(ico(MIC.on ? 'rec' : 'mic'), el('span', { text: MIC.on ? 'Ouvindo… parar' : 'Microfone' }));
+  mic.replaceChildren(ico(MIC.on ? 'rec' : 'mic'), el('span', { text: MIC.on ? 'Listening… stop' : 'Microphone' }));
     mic.classList.toggle('unsupported', !SR);
     $('rec').classList.toggle('on', (SIM.on && !SIM.paused) || MIC.on);
-    $('fala').placeholder = S.who === 'cliente' ? '“tá caro demais pra mim agora”' : 'fala do vendedor (entra no histórico)';
-    $('prompt').textContent = S.who === 'cliente' ? 'Cliente' : 'Vendedor';
-    $('send').textContent = S.who === 'cliente' ? 'Analisar' : 'Adicionar';
+  $('fala').placeholder = S.who === 'cliente' ? 'Portuguese customer example: “tá caro demais pra mim agora”' : 'Salesperson line (added to the transcript)';
+  $('prompt').textContent = S.who === 'cliente' ? 'Customer' : 'Salesperson';
+  $('send').textContent = S.who === 'cliente' ? 'Analyze' : 'Add';
   }
   function limiteSessao() {
     if (S.capped) return;
     S.capped = true; pararSim(); pararMic(true);
-    toast(`Limite desta sessão atingido (${MAX_CHAMADAS} análises). Recarregue a página para continuar.`, 'err');
+  toast(`Session limit reached (${MAX_CHAMADAS} analyses). Reload the page to continue.`, 'err');
   }
 
   // ---------------- eventos ----------------
@@ -660,19 +669,19 @@
         pararSim(); pararMic(true);
         if (C) C.endedAt = performance.now();
         if (C && C.finals.length) setTimeout(abrirResumo, C.pend ? 900 : 150);
-      } else if (C) { S.gen++; C = null; $('transcript').replaceChildren(transcriptVazio()); $('feed').replaceChildren(feedVazio()); $('feed-count').textContent = ''; resetRadar(); desenhar($('chart'), [], 10); $('p-name').textContent = 'Nenhuma ligação ainda'; $('p-meta').textContent = 'Escolha um roteiro, ligue o microfone ou digite uma fala'; $('p-av').textContent = '—'; $('p-av').dataset.idle = '1'; }
+  } else if (C) { S.gen++; C = null; $('transcript').replaceChildren(transcriptVazio()); $('feed').replaceChildren(feedVazio()); $('feed-count').textContent = ''; resetRadar(); desenhar($('chart'), [], 10); $('p-name').textContent = 'No call yet'; $('p-meta').textContent = 'Choose a script, turn on the microphone, or type a line'; $('p-av').textContent = '—'; $('p-av').dataset.idle = '1'; }
       ui();
     });
     $('mic').addEventListener('click', micLigar);
     $('typer').addEventListener('submit', (e) => {
       e.preventDefault();
       const txt = $('fala').value.replace(/\s+/g, ' ').trim();
-      if (txt.length < CFG.limites.falaMin) { toast('Digite uma fala antes de analisar.'); $('fala').focus(); return; }
-      if (!C) novaLigacao({ nome: 'Cliente', meta: 'falas digitadas', vendedor: 'Você (vendas)', cor: '#9ca3af', sym: 'TXT' }, null);
+  if (txt.length < CFG.limites.falaMin) { toast('Type a line before analyzing.'); $('fala').focus(); return; }
+  if (!C) novaLigacao({ nome: 'Customer', meta: 'typed turns', vendedor: 'You (sales)', cor: '#9ca3af', sym: 'TXT' }, null);
       const t = addTurn(S.who);
       setText(t, txt.slice(0, CFG.limites.fala)); finalizar(t);
       $('fala').value = '';
-      if (t.quem === 'cliente') analisar(t, false); else toast('Fala do vendedor adicionada ao histórico — o Jev analisa as falas do cliente.');
+  if (t.quem === 'cliente') analisar(t, false); else toast('Salesperson line added to the transcript. Jev analyzes customer turns.');
       ui();
     });
     $('s-close').addEventListener('click', fecharResumo);
@@ -681,7 +690,7 @@
     $('summary').addEventListener('mousedown', (e) => { if (e.target.id === 'summary') fecharResumo(); });
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('summary').hidden) fecharResumo(); });
     document.addEventListener('visibilitychange', () => {
-      if (document.hidden) { clearTimeout(SIM.timer); if (MIC.on) { pararMic(true); toast('Microfone desligado enquanto a aba estava em segundo plano.'); } }
+  if (document.hidden) { clearTimeout(SIM.timer); if (MIC.on) { pararMic(true); toast('Microphone turned off while the tab was in the background.'); } }
       else if (SIM.on && !SIM.paused) agendar(300);
     });
     const redesenhar = () => { desenhar($('chart'), C ? C.finals : [], 10); if (!$('summary').hidden && C) desenhar($('s-chart'), C.finals, C.finals.length); };
@@ -702,7 +711,7 @@
 
   async function init() {
     try { CFG = await api('/api/config', undefined, { silent: true }); }
-    catch { $('transcript').replaceChildren(el('div', { class: 't-empty', text: 'Não consegui carregar o copiloto. Recarregue a página em alguns segundos.' })); $('feed').replaceChildren(); return; }
+  catch { $('transcript').replaceChildren(el('div', { class: 't-empty', text: 'Could not load the copilot. Reload the page in a few seconds.' })); $('feed').replaceChildren(); return; }
     wire();
     medirTopo();
     montarFita();

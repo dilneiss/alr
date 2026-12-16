@@ -1,61 +1,61 @@
-// Slides That Follow Your Speech — you present by talking and the slides follow you, with no clicking: on every pause in the speech, ONE
-// call to Jev decides which slide you are talking about, which bullets of the slide you already covered and whether you asked for
-// "próximo", "volta um" or "vai pro slide 5". To adapt: paste your deck into the play (markdown: "# título" and "- tópico")
-// or replace the DECKS below with yours; the thresholds live in "limiar" and the change rule, in palco.js (decidirTroca).
+// Slides That Follow Your Speech — present by talking and the slides follow without clicks. During each pause, ONE
+// call to Jev decides which slide you mean, which bullets you covered, and whether you asked for
+// "next", "back one" or "go to slide 5". To adapt: paste your deck into the playground (Markdown: "# title" and "- bullet")
+// or replace the DECKS below; thresholds are in "limiar" and the change rule is in palco.js (decidirTroca).
 
-// Each slide: kicker (the small top line), title, big emoji, subject (what it covers, in plain words:
-// it helps Jev recognise loose speech) and 3 or 4 bullets. The last slide is the summary ("vamos pro resumo").
+// Each slide has a kicker (small top line), title, large emoji, subject (what it covers, in plain words
+// that help Jev understand natural speech) and 3 or 4 bullets. The last slide is the summary ("go to the summary").
 const DECKS = {
   'erros-ia': {
-    id: 'erros-ia', titulo: '5 erros de quem começa a usar IA no trabalho', curto: '5 erros com IA', emoji: '🤖',
+    id: 'erros-ia', titulo: '5 mistakes people make when starting to use AI at work', curto: '5 AI mistakes', emoji: '🤖',
     slides: [
-      { kicker: 'Palestra rápida', titulo: '5 erros de quem começa a usar IA no trabalho', emoji: '🤖',
-        assunto: 'abertura da palestra: cumprimentar, apresentar o tema dos 5 erros e perguntar quem já usa IA',
-        topicos: ['Quase todo mundo já testou IA', 'Pouca gente usa de verdade no dia a dia', 'Os erros são sempre os mesmos', 'Dá para evitar cada um deles'] },
-      { kicker: 'Erro 1 de 5', titulo: 'Pedir sem dar contexto', emoji: '🎯', apelido: 'o slide do contexto',
-        assunto: 'pedido vago para a IA, sem dizer quem é o cliente, o objetivo, o público e o tom, e sem exemplo',
-        topicos: ['A IA não sabe quem é você nem o seu cliente', 'Diga o objetivo, o público e o tom', 'Mostre um exemplo do resultado que quer', 'Pedido curto, resposta genérica'] },
-      { kicker: 'Erro 2 de 5', titulo: 'Aceitar a primeira resposta', emoji: '🔁', apelido: 'o slide da primeira resposta',
-        assunto: 'usar a primeira versão que a IA devolve, sem pedir ajustes nem conversar',
-        topicos: ['A primeira resposta é só um rascunho', 'Peça ajustes: mais curto, mais direto', 'Converse em vez de perguntar uma vez só', 'Peça 3 versões e escolha a melhor'] },
-      { kicker: 'Erro 3 de 5', titulo: 'Não conferir os fatos', emoji: '🔍', apelido: 'o slide de conferir os fatos',
-        assunto: 'a IA inventa números, nomes, estudos e leis; conferir antes de usar',
-        topicos: ['A IA inventa com toda a confiança', 'Número, nome e lei: sempre confira', 'Peça a fonte e abra o link', 'Quem assina o texto é você'] },
-      { kicker: 'Erro 4 de 5', titulo: 'Colar dados sigilosos', emoji: '🔒', apelido: 'o slide dos dados sigilosos',
-        assunto: 'privacidade: colar contrato, CPF, senha, dados de cliente ou segredos da empresa no chat da IA',
-        topicos: ['Contrato, CPF e senha não vão no chat', 'Use a versão empresarial da ferramenta', 'Troque nomes reais por apelidos', 'Siga a política da sua empresa'] },
-      { kicker: 'Erro 5 de 5', titulo: 'Querer automatizar tudo de uma vez', emoji: '🐢', apelido: 'o slide de automatizar tudo',
-        assunto: 'começar grande demais: automatizar a empresa inteira em vez de uma tarefa por vez',
-        topicos: ['Comece por uma tarefa chata e repetida', 'Meça o tempo antes e depois', 'Um processo novo por mês', 'Leve o time junto'] },
-      { kicker: 'Resumo', titulo: 'Para começar amanhã', emoji: '🏁',
-        assunto: 'o resumo final: recapitular os cinco erros de uma vez, em poucas palavras, e encerrar a palestra',
-        topicos: ['Contexto e exemplo em todo pedido', 'Converse e revise antes de enviar', 'Dado sigiloso fica fora', 'Uma tarefa de cada vez'] },
+      { kicker: 'Quick talk', titulo: '5 mistakes people make when starting to use AI at work', emoji: '🤖',
+        assunto: 'opening the talk: greet the audience, introduce the five mistakes and ask who already uses AI',
+        topicos: ['Almost everyone has tried AI', 'Few people use it every day', 'The same mistakes keep happening', 'Each one can be avoided'] },
+      { kicker: 'Mistake 1 of 5', titulo: 'Asking without context', emoji: '🎯', apelido: 'the context slide',
+        assunto: 'a vague AI request without the client, goal, audience, tone or an example',
+        topicos: ['AI does not know you or your client', 'State the goal, audience and tone', 'Show an example of the result you want', 'Short request, generic answer'] },
+      { kicker: 'Mistake 2 of 5', titulo: 'Accepting the first answer', emoji: '🔁', apelido: 'the first answer slide',
+        assunto: 'using the first version from AI without asking for changes or continuing the conversation',
+        topicos: ['The first answer is only a draft', 'Ask for changes: shorter, more direct', 'Have a conversation instead of asking once', 'Ask for 3 versions and choose the best'] },
+      { kicker: 'Mistake 3 of 5', titulo: 'Not checking the facts', emoji: '🔍', apelido: 'the fact-checking slide',
+        assunto: 'AI invents numbers, names, studies and laws; check before using them',
+        topicos: ['AI can make things up confidently', 'Always check numbers, names and laws', 'Ask for the source and open the link', 'You sign your name to the text'] },
+      { kicker: 'Mistake 4 of 5', titulo: 'Pasting confidential data', emoji: '🔒', apelido: 'the confidential data slide',
+        assunto: 'privacy: pasting a contract, national ID, password, customer data or company secrets into an AI chat',
+        topicos: ['Keep contracts, IDs and passwords out of chat', 'Use the enterprise version of the tool', 'Replace real names with aliases', 'Follow your company policy'] },
+      { kicker: 'Mistake 5 of 5', titulo: 'Trying to automate everything at once', emoji: '🐢', apelido: 'the automate everything slide',
+        assunto: 'starting too big: automating the entire company instead of one task at a time',
+        topicos: ['Start with one boring, repetitive task', 'Measure the time before and after', 'Add one new process per month', 'Bring the team along'] },
+      { kicker: 'Summary', titulo: 'Start tomorrow', emoji: '🏁',
+        assunto: 'the final summary: recap all five mistakes briefly and close the talk',
+        topicos: ['Add context and examples to every request', 'Discuss and review before sending', 'Keep confidential data out', 'One task at a time'] },
     ],
   },
   'whatsapp-ia': {
-    id: 'whatsapp-ia', titulo: 'Como vender pelo WhatsApp com IA', curto: 'Vender no WhatsApp', emoji: '💬',
+    id: 'whatsapp-ia', titulo: 'How to sell on WhatsApp with AI', curto: 'Selling on WhatsApp', emoji: '💬',
     slides: [
-      { kicker: 'Palestra rápida', titulo: 'Como vender pelo WhatsApp com IA', emoji: '💬',
-        assunto: 'abertura da palestra: cumprimentar, apresentar o tema e por que vender pelo WhatsApp',
-        topicos: ['Seu cliente já está no WhatsApp', 'A venda se perde no meio de tanta conversa', 'A IA faz o repetitivo; você, a relação', '5 passos para começar hoje'] },
-      { kicker: 'Passo 1 de 5', titulo: 'Responda em segundos', emoji: '⚡', apelido: 'o slide de responder rápido',
-        assunto: 'velocidade de resposta: quem espera vai embora; boas-vindas e respostas automáticas',
-        topicos: ['Quem espera compra do concorrente', 'Boas-vindas automática na hora', 'Respostas prontas para as dúvidas comuns', 'Avise o horário de atendimento'] },
-      { kicker: 'Passo 2 de 5', titulo: 'Organize com etiquetas', emoji: '🏷️', apelido: 'o slide das etiquetas',
-        assunto: 'organizar os contatos por etapa da venda com etiquetas e ver todo mundo num relance',
-        topicos: ['Uma etiqueta para cada etapa da venda', 'Cada etiqueta tem uma próxima ação', 'A IA sugere a etiqueta pela conversa', 'Veja o funil inteiro num relance'] },
-      { kicker: 'Passo 3 de 5', titulo: 'Catálogo na conversa', emoji: '🛍️', apelido: 'o slide do catálogo',
-        assunto: 'mostrar os produtos: mandar foto, preço e link do catálogo em vez de digitar tudo, e a IA respondendo com o catálogo',
-        topicos: ['Foto, preço e descrição em cada produto', 'Mande o link em vez do textão', 'A IA responde usando o catálogo', 'Tire a dúvida antes da pergunta'] },
-      { kicker: 'Passo 4 de 5', titulo: 'Recupere quem sumiu', emoji: '🪃', apelido: 'o slide de quem sumiu',
-        assunto: 'retomar o cliente que parou de responder, sem ser chato',
-        topicos: ['Retome depois de 2 dias', 'Lembre o que a pessoa queria', 'Ofereça ajuda, não pressão', 'Pare depois de 2 tentativas'] },
-      { kicker: 'Passo 5 de 5', titulo: 'Feche na própria conversa', emoji: '💳', apelido: 'o slide de fechar a venda',
-        assunto: 'fechar a venda no WhatsApp: pagamento, confirmação do pedido, entrega e avaliação',
-        topicos: ['Link de pagamento ou Pix na hora', 'Confirme o pedido por escrito', 'Avise cada etapa da entrega', 'Peça a avaliação depois'] },
-      { kicker: 'Resumo', titulo: 'Os 5 passos', emoji: '🏁',
-        assunto: 'o resumo final: recapitular todos os passos de uma vez, em poucas palavras, e encerrar a palestra',
-        topicos: ['Responda rápido e organize', 'Mostre o catálogo', 'Retome quem sumiu', 'Feche na conversa'] },
+      { kicker: 'Quick talk', titulo: 'How to sell on WhatsApp with AI', emoji: '💬',
+        assunto: 'opening the talk: greet the audience, introduce the topic and explain why to sell on WhatsApp',
+        topicos: ['Your customer is already on WhatsApp', 'Sales get lost in all the conversations', 'AI handles repetition; you build relationships', '5 steps to get started today'] },
+      { kicker: 'Step 1 of 5', titulo: 'Reply in seconds', emoji: '⚡', apelido: 'the quick replies slide',
+        assunto: 'response speed: people who wait leave; welcome messages and automatic replies',
+        topicos: ['People who wait buy from competitors', 'An instant automated welcome', 'Ready answers for common questions', 'Share your support hours'] },
+      { kicker: 'Step 2 of 5', titulo: 'Organize with labels', emoji: '🏷️', apelido: 'the labels slide',
+        assunto: 'organize contacts by sales stage with labels and see everyone at a glance',
+        topicos: ['One label for each sales stage', 'Each label has a next action', 'AI suggests a label from the conversation', 'See the whole pipeline at a glance'] },
+      { kicker: 'Step 3 of 5', titulo: 'Catalog in the conversation', emoji: '🛍️', apelido: 'the catalog slide',
+        assunto: 'show products with a photo, price and catalog link instead of typing everything, and let AI answer from the catalog',
+        topicos: ['Photo, price and description for each product', 'Send a link instead of a long message', 'AI answers using the catalog', 'Answer questions before they are asked'] },
+      { kicker: 'Step 4 of 5', titulo: 'Reconnect with people who went quiet', emoji: '🪃', apelido: 'the follow-up slide',
+        assunto: 'follow up with a customer who stopped replying without being pushy',
+        topicos: ['Follow up after 2 days', 'Remember what they wanted', 'Offer help, not pressure', 'Stop after 2 attempts'] },
+      { kicker: 'Step 5 of 5', titulo: 'Close the sale in the conversation', emoji: '💳', apelido: 'the close the sale slide',
+        assunto: 'close the sale on WhatsApp: payment, order confirmation, delivery and review',
+        topicos: ['Send a payment link or Pix right away', 'Confirm the order in writing', 'Share each delivery update', 'Ask for a review afterward'] },
+      { kicker: 'Summary', titulo: 'The 5 steps', emoji: '🏁',
+        assunto: 'the final summary: briefly recap all the steps and close the talk',
+        topicos: ['Reply quickly and stay organized', 'Show the catalog', 'Follow up with people who went quiet', 'Close the sale in chat'] },
     ],
   },
 };
@@ -64,7 +64,7 @@ const DECKS = {
 const limpa = (s, n) => { s = String(s ?? '').replace(/\s+/g, ' ').trim(); return s.length > n ? s.slice(0, n - 1) + '…' : s; };
 const fim = (s, n) => { s = String(s ?? '').replace(/\s+/g, ' ').trim(); return s.length > n ? '…' + s.slice(-n) : s; };
 
-// deck pasted by the person: text only, up to 12 slides of up to 5 bullets (the rest is cut)
+// Deck pasted by the user: text only, up to 12 slides with up to 5 bullets each (excess is trimmed).
 function deckColado(x) {
   if (!x || typeof x !== 'object') return null;
   const slides = (Array.isArray(x.slides) ? x.slides : []).slice(0, 12).map((s) => ({
@@ -77,9 +77,9 @@ function deckColado(x) {
 const deckDe = (d) => DECKS[d && d.deck_id] || deckColado(d && d.deck) || DECKS['erros-ia'];
 const atualDe = (d, deck) => Math.max(0, Math.min(deck.slides.length - 1, Math.round(+(d && d.atual) || 0)));
 
-// one option per slide of the deck (closed list: Jev never picks a slide that does not exist) + keep.
-// The cover (slide 1) only enters when you are on it: measured, generic talk about the theme ("a IA hoje tá em todo lugar")
-// pulled to the cover 57–68% of the time. To go back to it, ask: "volta lá no começo".
+// One option per slide (closed list: Jev never picks a slide that does not exist), plus keep.
+// The cover (slide 1) is selected only when you are on it: generic topic talk ("AI is everywhere today")
+// matched the cover 57–68% of the time. To return to it, ask to go back to the beginning.
 function opcoesSlide(deck, atual = 0) {
   const n = deck.slides.length;
   return [
@@ -91,12 +91,12 @@ function opcoesSlide(deck, atual = 0) {
   ];
 }
 
-// the request: 4 fixed commands + "go to slide N" for every middle slide (the cover is "start"; the last one, "summary") + none
+// The request: 4 fixed commands + "go to slide N" for each middle slide (the cover is "start"; the last is "summary") + none
 const PEDIDOS = [
-  { id: 'avancar', rotulo: 'Next slide', icone: '⏭️', desc: 'go to the NEXT slide, without saying which: "próximo", "próximo slide", "pode passar", "passa", "vamos em frente", "pula esse"' },
-  { id: 'voltar', rotulo: 'Back one', icone: '⏮️', desc: 'go back ONE slide, without saying which: "volta um", "volta o slide", "slide anterior", "voltando um pouquinho"' },
-  { id: 'inicio', rotulo: 'Go to the start', icone: '⏪', desc: 'go to the start, the cover or the first slide: "volta lá no começo", "voltando lá no começo", "voltando ao início", "primeiro slide"' },
-  { id: 'resumo', rotulo: 'Go to the summary', icone: '⏩', desc: 'go to the summary, the end or the last slide: "vamos pro resumo", "pula pro final", "último slide", "pra fechar, o resumo"' },
+  { id: 'avancar', rotulo: 'Next slide', icone: '⏭️', desc: 'go to the NEXT slide without specifying which one: "next", "next slide", "move on", "skip this one"' },
+  { id: 'voltar', rotulo: 'Back one', icone: '⏮️', desc: 'go back ONE slide without specifying which one: "back one", "go back a slide", "previous slide"' },
+  { id: 'inicio', rotulo: 'Go to the start', icone: '⏪', desc: 'go to the start, cover or first slide: "go back to the beginning", "back to the beginning", "return to the start", "first slide"' },
+  { id: 'resumo', rotulo: 'Go to the summary', icone: '⏩', desc: 'go to the summary, end or last slide: "go to the summary", "skip to the end", "last slide", "to wrap up, the summary"' },
 ];
 const NENHUM = { id: 'nenhum', rotulo: 'No request', icone: '🗣️', desc: 'no request to change: only explaining, telling a case, joking, asking the audience or mentioning another slide without asking to go' };
 function opcoesPedido(deck) {
@@ -121,10 +121,10 @@ export default {
   tema: { acento: '#6366f1', acento2: '#22d3ee' },
   palco: {
     modulo: './palco.js', css: './palco.css', entrada: 'voz',
-    comoTestar: 'press the microphone and present in your own words, without reading the slide. Jump to another subject ("e tem gente que cola o contrato do cliente inteiro no chat…"), tell a joke, say "próximo" or "volta lá no começo".',
+      comoTestar: 'Press the microphone and present in your own words without reading the slide. Jump to another subject, tell a joke, say "next" or "go back to the beginning".',
   },
   decks: DECKS,
-  // quando a tela troca sozinha (medido com o Jev de verdade; ver os testes)
+// When the screen changes automatically (measured with Jev; see the tests).
   // when the screen changes by itself (measured with the real Jev; see the tests)
   // slide: confidence to change by the subject (measured: real jumps 97–100%; generic talk up to 52–68%).
   // saidaResumo: in the summary the person recaps every slide ("contexto e exemplo em todo pedido" pulled to slide 2
@@ -138,18 +138,18 @@ export default {
   },
   decisoes: [
     {
-      id: 'slide', tipo: 'choice', titulo: 'Which slide you are talking about',
-      pergunta: 'Voice-driven slide presentation: the person speaks live, in their own words, and the right slide has to appear by itself. Which slide are they talking about NOW? Read "fala_recente" (what they said since the last slide change; the end is the newest). Choose the slide whose SUBJECT they are explaining: in other words, with an example, a case or a story also counts, they do not need to read the title. If they asked for a slide by the number, by the name or by the subject ("vai pro slide 5", "agora o quarto erro", "volta no slide do contexto"), choose that slide. If they changed subject halfway, or corrected themselves ("não, pera…"), the last subject counts. A joke, a gag or a funny little story told in passing is manter, even if it recalls the subject of another slide; a case or example that EXPLAINS the subject of a slide counts as that slide. Choose manter also when the speech does not fall into the subject of any slide: loose chat, joke, greeting, question to the audience, "deixa eu ver", "é…", a comment about the presentation itself, or a request with no subject ("próximo", "volta um").',
+      id: 'slide', tipo: 'choice', titulo: 'Which slide are you talking about?',
+      pergunta: 'Voice-driven slide presentation: the person speaks live in their own words, and the right slide should appear automatically. Which slide are they talking about NOW? Read "fala_recente" (what they said since the last slide change; the end is the newest). Choose the slide whose SUBJECT they explain: examples, cases and stories count even if they do not read the title. If they request a slide by number, name or subject ("go to slide 5", "the fourth mistake", "the context slide"), choose that slide. If they change subject halfway or correct themselves ("no, wait…"), use the last subject. A joke or funny aside is manter even if it recalls another slide; a case or example that EXPLAINS a slide topic counts as that slide. Choose manter for speech that does not fit any slide: casual chat, jokes, greetings, audience questions, hesitation ("let me see", "uh…"), comments about the presentation itself or a request with no subject ("next", "back one").',
       opcoes: opcoesSlide(DECKS['erros-ia']),
     },
     {
-      id: 'pedido', tipo: 'choice', titulo: 'Request to the presentation',
-      pergunta: 'Voice-driven slide presentation. Did the person make a DIRECT REQUEST for the presentation to change slide NOW? Read "fala_recente" (the end is the newest). A request spoken to the presentation counts ("próximo", "pode passar", "volta um", "vamos pro resumo"). "Volta lá no começo" and "voltando lá no começo" count as a request to go to the start, even when they continue the sentence afterwards. If they asked for a specific slide by the number, by the name or by the subject ("vai pro slide 5", "agora o quarto erro", "volta no slide do contexto"), choose the "go to slide" of it. Mentioning a slide without asking to go ("como eu falei no começo", "mais pra frente eu mostro") is nenhum. If they corrected themselves ("próximo… não, pera"), what they said last counts.',
+      id: 'pedido', tipo: 'choice', titulo: 'Request to change the presentation',
+      pergunta: 'Did the person make a DIRECT REQUEST for the presentation to change slides NOW? Read "fala_recente" (the end is the newest). A request addressed to the presentation counts ("next", "move on", "back one", "go to the summary"). "Go back to the beginning" counts as a request to return to the start, even if the sentence continues. If they ask for a specific slide by number, name or subject ("go to slide 5", "the fourth mistake", "the context slide"), choose that slide. Mentioning a slide without asking to go there ("as I said at the beginning", "I will show that later") is no request. If they correct themselves ("next… no, wait"), use the last thing they said.',
       opcoes: opcoesPedido(DECKS['erros-ia']),
     },
     {
       id: 'topico', tipo: 'noul', titulo: 'Topic already covered', rotulo: 'already covered', limiar: 0.75,
-      pergunta: 'Voice-driven slide presentation. Has the person ALREADY TALKED about the bullet below, on this slide? Read "fala_no_slide" (everything they said since this slide appeared). YES when the idea of the bullet appeared in the speech, even in other words, in an example or a case: they do not need to repeat the words of the slide. NO when the idea has not appeared yet, when they talked about another similar bullet, or when they only promised to talk about it later ("daqui a pouco eu falo de…").',
+      pergunta: 'Has the person ALREADY TALKED about the bullet below on this slide? Read "fala_no_slide" (everything said since the slide appeared). YES if the idea appeared in different words, as an example or as a case; they do not need to repeat the slide text. NO if the idea has not appeared, they discussed another similar bullet or only promised to cover it later ("I will talk about that in a moment").',
     },
   ],
   jogadas: {
@@ -175,8 +175,8 @@ export default {
       },
     },
   },
-  // natural and disorganised speech (NOT the slide text). atual = index of the slide on screen (0 = cover).
-  // "fica" = keep or the current slide itself; the bullets t0…t3 are those of the current slide.
+  // Natural, unstructured speech (NOT the slide text). atual = index of the slide on screen (0 = cover).
+  // "keep" = stay on the current slide; bullets t0…t3 belong to the current slide.
   testes: [
     { titulo: 'opening: almost everyone has tried it', jogada: 'ouvir', dados: { deck_id: 'erros-ia', atual: 0, fala_recente: 'Bom dia, gente! Quem aqui já usou IA no trabalho? Pois é, quase todo mundo, né?', fala_no_slide: 'Bom dia, gente! Quem aqui já usou IA no trabalho? Pois é, quase todo mundo, né?' }, esperado: { slide: ['s1', 'manter'], pedido: 'nenhum', t0: true, t3: false } },
     { titulo: 'on the subject of slide 2: stays and lights up', jogada: 'ouvir', dados: { deck_id: 'erros-ia', atual: 1, fala_recente: 'o primeiro erro, e esse eu vejo todo santo dia: a pessoa escreve só faz um e-mail pro cliente e pronto, e a IA não faz a menor ideia de quem é esse cliente', fala_no_slide: 'então, o primeiro erro, e esse eu vejo todo santo dia: a pessoa escreve só faz um e-mail pro cliente e pronto, e a IA não faz a menor ideia de quem é esse cliente' }, esperado: { slide: ['s2', 'manter'], pedido: 'nenhum', t0: true, t2: false } },

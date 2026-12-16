@@ -1,14 +1,14 @@
-// Régua de Cobrança que Entende Respostas — lê o que o cliente respondeu ao lembrete de pagamento e deixa a próxima mensagem pronta.
-// Para adaptar: troque a empresa, o lembrete, as raias (os tipos de resposta), os MODELOS de mensagem e as respostas de exemplo.
-const LIMIAR = 0.7; // abaixo disso a resposta vai para um atendente conferir
-const AGRESSIVO = 0.6; // a partir disso a régua pausa e um atendente sênior assume
+// Reply-Aware Payment Follow-Up — reads a customer's response to a payment reminder and prepares the next message.
+// To adapt: change the company, reminder, response categories, message templates, and sample replies.
+const LIMIAR = 0.7; // Below this confidence, a human agent reviews the reply.
+const AGRESSIVO = 0.6; // At or above this confidence, pause automation and hand off to a senior agent.
 const MODELOS = {
-  promessa: (n) => `Combinado, ${n}! 🙌 Deixamos anotado. Se ajudar, o Pix é cobranca@fibraserra.com.br.`,
-  ja_pagou: (n) => `Obrigado, ${n}! Pode mandar o comprovante por aqui? Assim que confirmarmos, a cobrança para.`,
-  dificuldade: (n) => `${n}, obrigado por avisar. Podemos dividir em até 3x sem juros. Quer que eu mande a proposta?`,
-  contestacao: (n) => `Entendi, ${n}. Pausamos a cobrança e o financeiro revisa a sua fatura em até 1 dia útil.`,
-  numero_errado: () => 'Desculpe o engano! Vamos tirar este número da nossa lista agora mesmo.',
-  outro: (n) => `${n}, um atendente vai continuar esta conversa por aqui.`,
+  promessa: (n) => `Sounds good, ${n}! 🙌 We’ve made a note. If helpful, our Pix address is cobranca@fibraserra.com.br.`,
+  ja_pagou: (n) => `Thank you, ${n}! Could you send the receipt here? We’ll stop the reminder once we confirm the payment.`,
+  dificuldade: (n) => `${n}, thanks for letting us know. We can split the payment into up to three interest-free installments. Would you like a proposal?`,
+  contestacao: (n) => `I understand, ${n}. We’ve paused the reminder, and our finance team will review your bill within one business day.`,
+  numero_errado: () => 'Sorry about that! We’ll remove this number from our list right away.',
+  outro: (n) => `${n}, a team member will continue this conversation here.`,
 };
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const brl = (v) => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(v || 0);
@@ -21,59 +21,59 @@ export default {
   categoria: 'atendimento',
   ordem: 15,
   resumo: 'It reads every reply to a payment reminder ("paying Friday", "already paid", "that amount is wrong") and gets the next message ready.',
-  descricao: 'A régua manda o lembrete e o Jev lê cada resposta: promessa, já pagou, dificuldade, contestação, número errado ou outro, e se o cliente está agressivo. O código escolhe a próxima mensagem pelo modelo da raia; resposta agressiva pausa a régua e o que vier com confiança baixa vai para um atendente.',
-  marcas: ['volume', 'limiar'],
+  descricao: 'The follow-up sends a payment reminder, then Jev classifies each reply: payment promise, already paid, financial difficulty, dispute, wrong number, or other, and checks for aggression. The code selects a prepared response; aggressive replies pause automation, and low-confidence replies go to a human agent.',
+  marcas: ['volume', 'threshold'],
   motor: 'fluxo',
   tema: { acento: '#0891b2', acento2: '#34d399' },
 
   contexto: {
-    empresa: 'Fibra Serra — provedor de internet em Caxias do Sul (RS), 4 mil clientes',
-    lembrete_enviado: 'Oi, {nome}! Aqui é da Fibra Serra. A sua fatura de outubro venceu no dia 10. Se já pagou, desconsidere. Posso ajudar em algo?',
-    hoje: '20/10/2026',
+    empresa: 'Fibra Serra — internet provider in Caxias do Sul, Brazil, with 4,000 customers',
+    lembrete_enviado: 'Hi, {nome}! This is Fibra Serra. Your October bill was due on the 10th. If you have already paid, please disregard this message. Can I help with anything?',
+    hoje: 'October 20, 2026',
   },
 
   decisoes: [
     {
-      id: 'tipo', tipo: 'choice', titulo: 'Resposta',
-      pergunta: 'O cliente recebeu o lembrete de fatura vencida (contexto.lembrete_enviado) e respondeu isto. Que tipo de resposta é? Diz quando vai pagar ou pede boleto ou Pix para pagar → promessa. Diz que já pagou → já pagou. Quer pagar mas não consegue agora, ou pede parcelamento, desconto ou prazo → dificuldade. Discorda da cobrança (valor errado, serviço ruim, já cancelou) → contestação. Não é o cliente → número errado. O resto → outro.',
+      id: 'tipo', tipo: 'choice', titulo: 'Reply type',
+      pergunta: 'The customer received an overdue-bill reminder (context.lembrete_enviado) and replied. What kind of reply is it? Says when they will pay or asks for a bill or Pix details → payment promise. Says they already paid → already paid. Wants to pay but cannot now, or asks for installments, a discount, or more time → financial difficulty. Disputes the charge (wrong amount, poor service, already canceled) → dispute. Not the customer → wrong number. Anything else → other.',
       opcoes: [
-        { id: 'promessa', rotulo: 'Promessa de pagar', icone: '🤝', cor: '#22c55e', desc: 'diz que vai pagar e quando (hoje, amanhã, sexta, quando voltar de viagem) ou pede o boleto ou o Pix para pagar' },
-        { id: 'ja_pagou', rotulo: 'Já pagou', icone: '✅', cor: '#60a5fa', desc: 'diz que já pagou, que mandou o comprovante ou que a conta está no débito automático' },
-        { id: 'dificuldade', rotulo: 'Dificuldade', icone: '🆘', cor: '#f59e0b', desc: 'quer pagar mas não consegue agora: desemprego, aperto, pede parcelamento, desconto ou mais prazo' },
-        { id: 'contestacao', rotulo: 'Contestação', icone: '⚖️', cor: '#f87171', desc: 'discorda da cobrança: valor diferente do plano, internet que não funciona, serviço já cancelado' },
-        { id: 'numero_errado', rotulo: 'Número errado', icone: '📵', cor: '#94a3b8', desc: 'não é o cliente: não conhece a pessoa, número trocado, nunca foi cliente' },
-        { id: 'outro', rotulo: 'Outro', icone: '💬', cor: '#a78bfa', desc: 'qualquer outra resposta: só "ok", pede atendente, diz que outra pessoa paga a conta' },
+        { id: 'promessa', rotulo: 'Payment promise', icone: '🤝', cor: '#22c55e', desc: 'says when they will pay or asks for a bill or Pix details' },
+        { id: 'ja_pagou', rotulo: 'Already paid', icone: '✅', cor: '#60a5fa', desc: 'says they already paid, sent a receipt, or use automatic debit' },
+        { id: 'dificuldade', rotulo: 'Financial difficulty', icone: '🆘', cor: '#f59e0b', desc: 'wants to pay but cannot right now; asks for installments, a discount, or more time' },
+        { id: 'contestacao', rotulo: 'Dispute', icone: '⚖️', cor: '#f87171', desc: 'disputes the charge because of an incorrect amount, service issue, or prior cancellation' },
+        { id: 'numero_errado', rotulo: 'Wrong number', icone: '📵', cor: '#94a3b8', desc: 'the person is not the customer or the number is incorrect' },
+        { id: 'outro', rotulo: 'Other', icone: '💬', cor: '#a78bfa', desc: 'any other reply, such as “ok,” asking for an agent, or saying someone else pays the bill' },
       ],
     },
     {
-      id: 'agressivo', tipo: 'noul', titulo: 'Agressivo', rotulo: 'agressivo', icone: '🧯', tom: 'ruim', alerta: true, limiar: AGRESSIVO,
-      pergunta: 'A resposta é agressiva: xingamento, ofensa, ameaça ou raiva evidente (gritos em maiúsculas, "ladrões", "que saco")?',
+      id: 'agressivo', tipo: 'noul', titulo: 'Aggressive reply', rotulo: 'aggressive', icone: '🧯', tom: 'ruim', alerta: true, limiar: AGRESSIVO,
+      pergunta: 'Is the reply aggressive, with insults, threats, or clear anger (all-caps shouting, “thieves,” “this is ridiculous”)?',
     },
   ],
 
   fluxo: {
     colunas: 'tipo',
-    rotuloItem: 'Resposta do cliente',
-    rotuloFila: 'Respostas ao lembrete',
+    rotuloItem: 'Customer reply',
+    rotuloFila: 'Reminder replies',
     lote: 4,
     ritmo: 5500,
-    humano: { limiar: LIMIAR, rotulo: 'Atendente confere', icone: '🎧' },
+    humano: { limiar: LIMIAR, rotulo: 'Agent review', icone: '🎧' },
     cartao: { titulo: 'nome', texto: 'resposta', meta: 'hora', valor: 'valor', avatar: 'avatar' },
-    entrada: { placeholder: 'Cole uma resposta de cliente ao lembrete de pagamento…', botao: 'Ler resposta' },
-    rotuloFeitos: 'respostas',
+    entrada: { placeholder: 'Paste a customer reply to the payment reminder…', botao: 'Read reply' },
+    rotuloFeitos: 'replies',
   },
-  textoItem: (r) => `Cliente: ${r.nome} · fatura de ${brl(r.valor)} vencida em 10/10\nResposta ao lembrete: «${r.resposta}»`,
+  textoItem: (r) => `Customer: ${r.nome} · bill of ${brl(r.valor)} overdue since Oct 10\nReply to the reminder: “${r.resposta}”`,
 
-  // a próxima mensagem sai do MODELO da raia (texto da empresa); o Jev só escolheu a raia
+  // The company sends the prepared lane template; Jev only chooses the reply category.
   cartaoExtra(item, resp) {
     const a = resp.tipo;
     if (!a) return '';
     const conf = Math.max(...Object.values(a.probabilities || { x: 0 }));
     const nome = String(item.nome || 'tudo bem').split(' ')[0];
-    if (resp.agressivo && resp.agressivo.noul >= AGRESSIVO) return caixa('#f87171', '🧯 <b>Régua pausada:</b> um atendente sênior responde, nada automático.');
-    if (conf < LIMIAR) return caixa('#94a3b8', '🎧 <b>Atendente confere</b> antes de enviar qualquer coisa.');
+    if (resp.agressivo && resp.agressivo.noul >= AGRESSIVO) return caixa('#f87171', '🧯 <b>Automation paused:</b> a senior agent will reply; no automatic message will be sent.');
+    if (conf < LIMIAR) return caixa('#94a3b8', '🎧 <b>Agent review</b> is required before sending anything.');
     const m = MODELOS[a.choice];
-    return m ? caixa('var(--mj-acento)', `✉️ <b>Próxima:</b> ${esc(m(nome))}`) : '';
+    return m ? caixa('var(--mj-acento)', `✉️ <b>Next message:</b> ${esc(m(nome))}`) : '';
   },
   aoDecidir(item, resp, extra) {
     if (resp.tipo && resp.tipo.choice === 'promessa') extra.promessas = (extra.promessas || 0) + 1;
@@ -81,8 +81,8 @@ export default {
   },
   resumoExtra(extra) {
     return [
-      { rotulo: 'promessas de pagamento', valor: String(extra.promessas || 0) },
-      { rotulo: 'régua pausada (agressivo)', valor: String(extra.pausadas || 0) },
+      { rotulo: 'payment promises', valor: String(extra.promessas || 0) },
+      { rotulo: 'automation pauses (aggressive replies)', valor: String(extra.pausadas || 0) },
     ];
   },
 

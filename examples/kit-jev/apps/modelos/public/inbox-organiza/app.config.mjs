@@ -1,5 +1,5 @@
-// Inbox que se Organiza — cada e-mail vai para a pilha certa, com urgência e "precisa de resposta?".
-// Para adaptar: troque o contexto (o seu negócio), as opções de "tipo" (as suas pilhas) e os dados de exemplo.
+// Self-Organizing Inbox: every email goes to the right pile with its urgency and whether it needs a reply.
+// To adapt: replace the business context, the `tipo` options (your inbox piles), and the sample data.
 export default {
   id: 'inbox-organiza',
   titulo: 'An Inbox That Organizes Itself',
@@ -7,56 +7,56 @@ export default {
   categoria: 'atendimento',
   ordem: 10,
   resumo: 'Every email goes to the right pile, with urgency and "does it need an answer?" — and it only archives on its own when it is sure.',
-  descricao: 'O Jev lê cada e-mail que chega e decide o tipo, a urgência e se precisa de uma resposta escrita por alguém. O que vem com confiança baixa não é arquivado: vai para a pilha de revisão humana.',
-  marcas: ['volume', 'limiar'],
+  descricao: 'Jev reads each incoming email and decides its type, urgency, and whether someone needs to reply. Low-confidence messages are not archived; they go to the human-review pile.',
+  marcas: ['volume', 'threshold'],
   motor: 'fluxo',
   tema: { acento: '#4f8cff', acento2: '#22d3ee' },
 
   contexto: {
-    empresa: 'Raiz Viva — loja online de cosméticos naturais (site + Instagram), 6 pessoas na equipe',
-    quem_le: 'a dona da loja, que quer abrir a caixa de entrada e ver só o que precisa dela',
+    empresa: 'Raiz Viva — online natural cosmetics shop (website and Instagram), with a six-person team',
+    quem_le: 'the shop owner, who wants to open the inbox and see only messages that need her attention',
   },
 
   decisoes: [
     {
-      id: 'tipo', tipo: 'choice', titulo: 'Pilha',
-      pergunta: 'Em qual pilha da caixa de entrada da loja este e-mail deve ir?',
+      id: 'tipo', tipo: 'choice', titulo: 'Inbox pile',
+      pergunta: 'Which pile in the shop inbox should this email go to?',
       opcoes: [
-        { id: 'cliente', rotulo: 'Clientes', icone: '🛍️', cor: '#34d399', desc: 'cliente perguntando de pedido, entrega, troca, produto ou reclamando' },
-        { id: 'venda', rotulo: 'Vendas e parcerias', icone: '🤝', cor: '#a78bfa', desc: 'pedido de orçamento, atacado, revenda, proposta de parceria ou influenciador' },
-        { id: 'financeiro', rotulo: 'Financeiro', icone: '💳', cor: '#fbbf24', desc: 'boleto, nota fiscal, cobrança, pagamento, banco ou contador' },
-        { id: 'fornecedor', rotulo: 'Fornecedores', icone: '📦', cor: '#60a5fa', desc: 'fornecedor de matéria-prima, embalagem, transportadora ou gráfica' },
-        { id: 'arquivar', rotulo: 'Arquivar', icone: '🗂️', cor: '#6b7280', desc: 'newsletter, propaganda, notificação automática, spam ou algo que não exige ação' },
+        { id: 'cliente', rotulo: 'Customers', icone: '🛍️', cor: '#34d399', desc: 'A customer asks about an order, delivery, exchange, product, or makes a complaint.' },
+        { id: 'venda', rotulo: 'Sales and partnerships', icone: '🤝', cor: '#a78bfa', desc: 'A quote, wholesale, resale, partnership, or influencer proposal.' },
+        { id: 'financeiro', rotulo: 'Finance', icone: '💳', cor: '#fbbf24', desc: 'An invoice, tax document, collection, payment, bank, or accountant matter.' },
+        { id: 'fornecedor', rotulo: 'Suppliers', icone: '📦', cor: '#60a5fa', desc: 'A supplier of ingredients, packaging, shipping, or printing.' },
+        { id: 'arquivar', rotulo: 'Archive', icone: '🗂️', cor: '#6b7280', desc: 'A newsletter, promotion, automated notification, spam, or anything requiring no action.' },
       ],
     },
     {
-      id: 'urgencia', tipo: 'score', titulo: 'Urgência',
-      pergunta: 'Quão urgente é tratar este e-mail?',
+      id: 'urgencia', tipo: 'score', titulo: 'Urgency',
+      pergunta: 'How urgent is it to handle this email?',
       niveis: [
-        { rotulo: 'pode esperar', desc: 'nada acontece se ficar para a semana que vem' },
-        { rotulo: 'hoje', desc: 'precisa de atenção ainda hoje' },
-        { rotulo: 'agora', desc: 'prejuízo, cliente muito irritado, prazo vencendo ou risco de reclamação pública' },
+        { rotulo: 'can wait', desc: 'Nothing will happen if this waits until next week.' },
+        { rotulo: 'today', desc: 'Needs attention sometime today.' },
+        { rotulo: 'now', desc: 'Financial loss, a very upset customer, an expiring deadline, or risk of a public complaint.' },
       ],
     },
     {
-      id: 'responder', tipo: 'noul', titulo: 'Precisa de resposta', rotulo: 'responder', icone: '✍️', tom: 'acento', limiar: 0.6,
-      pergunta: 'Este e-mail precisa de uma resposta escrita por uma pessoa da loja (não basta ler ou arquivar)?',
+      id: 'responder', tipo: 'noul', titulo: 'Needs a reply', rotulo: 'reply needed', icone: '✍️', tom: 'acento', limiar: 0.6,
+      pergunta: 'Does someone at the shop need to write a reply to this email (reading or archiving it is not enough)?',
     },
     {
-      id: 'risco', tipo: 'noul', titulo: 'Risco de reclamação', rotulo: 'risco Reclame Aqui', icone: '🔥', tom: 'ruim', limiar: 0.55, alerta: true,
-      pergunta: 'A pessoa ameaça reclamar em público (Reclame Aqui, Procon, redes sociais) ou pedir reembolso na justiça?',
+      id: 'risco', tipo: 'noul', titulo: 'Complaint risk', rotulo: 'public complaint risk', icone: '🔥', tom: 'ruim', limiar: 0.55, alerta: true,
+      pergunta: 'Does the person threaten to complain publicly (on review sites, to consumer protection, or on social media) or seek a court-ordered refund?',
     },
   ],
 
   fluxo: {
     colunas: 'tipo',
-    rotuloItem: 'E-mail',
+    rotuloItem: 'Email',
     lote: 6,
     ritmo: 1200,
-    humano: { limiar: 0.7, rotulo: 'Revisão humana', icone: '🙋' },
-    cartao: { titulo: 'assunto', subtitulo: 'de', texto: 'corpo', meta: 'hora' },
-    entrada: { placeholder: 'Cole aqui um e-mail que você recebeu e veja para qual pilha ele vai…' },
-    rotuloFeitos: 'e-mails',
+    humano: { limiar: 0.7, rotulo: 'Human review', icone: '🙋' },
+    cartao: { titulo: 'subject', subtitulo: 'from', texto: 'body', meta: 'time' },
+    entrada: { placeholder: 'Paste a received email here to see which pile it belongs in…' },
+    rotuloFeitos: 'emails',
   },
 
   dados: [

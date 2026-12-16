@@ -11,7 +11,7 @@ use axum::{
 };
 use std::collections::HashMap;
 use std::net::{IpAddr, SocketAddr};
-use std::sync::Arc;
+use std::sync::{Arc, OnceLock};
 use tokio::net::TcpListener;
 
 // ==========================================================================
@@ -936,92 +936,47 @@ impl JevPlaygroundServer {
             .route(
                 "/static/alr-i18n.js",
                 get(|| async {
-                    let bytes = std::fs::read("static/alr-i18n.js")
-                        .or_else(|_| std::fs::read("../../static/alr-i18n.js"))
-                        .unwrap_or_default();
-                    (
-                        [(
-                            axum::http::header::CONTENT_TYPE,
-                            "application/javascript; charset=utf-8",
-                        )],
-                        bytes,
+                    serve_static_asset(
+                        "alr-i18n.js",
+                        "application/javascript; charset=utf-8",
                     )
                 }),
             )
             .route(
                 "/static/alr-i18n-en.json",
                 get(|| async {
-                    let bytes = std::fs::read("static/alr-i18n-en.json")
-                        .or_else(|_| std::fs::read("../../static/alr-i18n-en.json"))
-                        .unwrap_or_default();
-                    (
-                        [(
-                            axum::http::header::CONTENT_TYPE,
-                            "application/json; charset=utf-8",
-                        )],
-                        bytes,
-                    )
+                    serve_static_asset("alr-i18n-en.json", "application/json; charset=utf-8")
                 }),
             )
             .route(
                 "/static/alr-logo.webp",
-                get(|| async {
-                    let bytes = std::fs::read("static/alr-logo.webp")
-                        .or_else(|_| std::fs::read("../../static/alr-logo.webp"))
-                        .unwrap_or_default();
-                    ([(axum::http::header::CONTENT_TYPE, "image/webp")], bytes)
-                }),
+                get(|| async { serve_static_asset("alr-logo.webp", "image/webp") }),
             )
             .route(
                 "/static/alr-logo.png",
-                get(|| async {
-                    let bytes = std::fs::read("static/alr-logo.png")
-                        .or_else(|_| std::fs::read("../../static/alr-logo.png"))
-                        .unwrap_or_default();
-                    ([(axum::http::header::CONTENT_TYPE, "image/png")], bytes)
-                }),
+                get(|| async { serve_static_asset("alr-logo.png", "image/png") }),
             )
             .route(
                 "/static/three.min.js",
                 get(|| async {
-                    let bytes = std::fs::read("static/three.min.js")
-                        .or_else(|_| std::fs::read("../../static/three.min.js"))
-                        .unwrap_or_default();
-                    (
-                        [(
-                            axum::http::header::CONTENT_TYPE,
-                            "application/javascript; charset=utf-8",
-                        )],
-                        bytes,
+                    serve_static_asset(
+                        "three.min.js",
+                        "application/javascript; charset=utf-8",
                     )
                 }),
             )
             .route(
                 "/static/leaflet.js",
                 get(|| async {
-                    let bytes = std::fs::read("static/leaflet.js")
-                        .or_else(|_| std::fs::read("../../static/leaflet.js"))
-                        .unwrap_or_default();
-                    (
-                        [(
-                            axum::http::header::CONTENT_TYPE,
-                            "application/javascript; charset=utf-8",
-                        )],
-                        bytes,
+                    serve_static_asset(
+                        "leaflet.js",
+                        "application/javascript; charset=utf-8",
                     )
                 }),
             )
             .route(
                 "/static/leaflet.css",
-                get(|| async {
-                    let bytes = std::fs::read("static/leaflet.css")
-                        .or_else(|_| std::fs::read("../../static/leaflet.css"))
-                        .unwrap_or_default();
-                    (
-                        [(axum::http::header::CONTENT_TYPE, "text/css; charset=utf-8")],
-                        bytes,
-                    )
-                }),
+                get(|| async { serve_static_asset("leaflet.css", "text/css; charset=utf-8") }),
             )
             // Universal learning cycle (available to every screen)
             .route(
@@ -1669,8 +1624,15 @@ async fn handle_kit_page() -> Html<&'static str> {
 }
 
 async fn handle_kit_catalog() -> axum::response::Response {
-    match crate::kit_jev::load_catalog() {
-        Ok(catalogo) => Json(catalogo.resumo()).into_response(),
+    match crate::kit_jev::load_catalog_resumo_json() {
+        Ok(json) => (
+            [(
+                axum::http::header::CONTENT_TYPE,
+                "application/json; charset=utf-8",
+            )],
+            json.as_str().to_owned(),
+        )
+            .into_response(),
         Err(erro) => (
             axum::http::StatusCode::INTERNAL_SERVER_ERROR,
             Json(serde_json::json!({ "error": erro })),
@@ -1884,18 +1846,63 @@ async fn handle_health() -> Json<serde_json::Value> {
     }))
 }
 
-async fn handle_api_docs() -> impl IntoResponse {
-    let docs = std::fs::read_to_string("docs/api-reference.md")
-        .or_else(|_| std::fs::read_to_string("../../docs/api-reference.md"))
-        .unwrap_or_else(|_| {
-            "# Documentação da API ALR\nConsulte docs/api-reference.md.".to_string()
-        });
+const STATIC_ASSETS: &[&str] = &[
+    "alr-i18n.js",
+    "alr-i18n-en.json",
+    "alr-logo.webp",
+    "alr-logo.png",
+    "three.min.js",
+    "leaflet.js",
+    "leaflet.css",
+    "map_localizer.html",
+];
+
+static STATIC_CACHE: OnceLock<HashMap<&'static str, Vec<u8>>> = OnceLock::new();
+
+fn static_cache() -> &'static HashMap<&'static str, Vec<u8>> {
+    STATIC_CACHE.get_or_init(|| {
+        let mut cache = HashMap::new();
+        for name in STATIC_ASSETS {
+            let bytes = std::fs::read(format!("static/{name}"))
+                .or_else(|_| std::fs::read(format!("../../static/{name}")))
+                .unwrap_or_default();
+            cache.insert(*name, bytes);
+        }
+        cache
+    })
+}
+
+fn serve_static_asset(name: &'static str, content_type: &'static str) -> axum::response::Response {
+    let bytes = static_cache().get(name).cloned().unwrap_or_default();
     (
-        [(
-            axum::http::header::CONTENT_TYPE,
-            "text/markdown; charset=utf-8",
-        )],
-        docs,
+        [
+            (axum::http::header::CONTENT_TYPE, content_type),
+            (axum::http::header::CACHE_CONTROL, "public, max-age=3600"),
+        ],
+        bytes,
+    )
+        .into_response()
+}
+
+static API_DOCS: OnceLock<String> = OnceLock::new();
+
+async fn handle_api_docs() -> impl IntoResponse {
+    let docs = API_DOCS.get_or_init(|| {
+        std::fs::read_to_string("docs/api-reference.md")
+            .or_else(|_| std::fs::read_to_string("../../docs/api-reference.md"))
+            .unwrap_or_else(|_| {
+                "# ALR API documentation\nRead docs/api-reference.md in the repository.".to_string()
+            })
+    });
+    (
+        [
+            (
+                axum::http::header::CONTENT_TYPE,
+                "text/markdown; charset=utf-8",
+            ),
+            (axum::http::header::CACHE_CONTROL, "public, max-age=3600"),
+        ],
+        docs.clone(),
     )
 }
 
@@ -2657,14 +2664,7 @@ async fn handle_map_localizer(
 }
 
 async fn handle_map_localizer_page() -> axum::response::Response {
-    let bytes = std::fs::read("static/map_localizer.html")
-        .or_else(|_| std::fs::read("../../static/map_localizer.html"))
-        .unwrap_or_else(|_| b"<h1>Map localizer page not found</h1>".to_vec());
-    (
-        [(axum::http::header::CONTENT_TYPE, "text/html; charset=utf-8")],
-        bytes,
-    )
-        .into_response()
+    serve_static_asset("map_localizer.html", "text/html; charset=utf-8")
 }
 
 async fn handle_cctv_frame(
@@ -12478,8 +12478,8 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
                         <div style="color: var(--amber-text); font-weight: 700; font-size: 12px;">⚠️ OPERAÇÃO FINANCEIRA CRÍTICA: ESTORNO PIX</div>
                         <div style="font-size: 11px; color: #cbd5e1;">Ação proposta: UPDATE payments SET status = 'Refunded' WHERE order_id = 'ord_98721' AND amount = 14400.00</div>
                         <div style="display: flex; gap: 6px; margin-top: 4px;">
-                            <button class="btn-game-ctrl primary" onclick="alert('✓ Ação Aprovada! Estorno liberado com chave de idempotência.')" style="padding: 4px 8px; font-size: 10px;">✓ Aprovar</button>
-                            <button class="btn-game-ctrl" onclick="alert('✗ Ação Rejeitada pelo operador humano.')" style="padding: 4px 8px; font-size: 10px; border-color: #ef4444; color: #ef4444;">✗ Rejeitar</button>
+                            <button class="btn-game-ctrl primary" onclick="alert('✓ Action Approved! Refund released with idempotency key.')" style="padding: 4px 8px; font-size: 10px;">✓ Aprovar</button>
+                            <button class="btn-game-ctrl" onclick="alert('✗ Action Rejected by the human operator.')" style="padding: 4px 8px; font-size: 10px; border-color: #ef4444; color: #ef4444;">✗ Rejeitar</button>
                         </div>
                     </div>
 
@@ -13808,7 +13808,7 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
             outputEmptyState.style.display = 'flex';
             outputResult.style.display = 'none';
             outputMetrics.style.display = 'none';
-            outputJsonRaw.innerText = "// Clique em 'Executar decisão' para testar o motor ALR";
+            outputJsonRaw.innerText = "// Click 'Run decision' to test the ALR engine";
             lastResponseJson = null;
         }
 
@@ -14136,9 +14136,9 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
             try {
                 reqBody = JSON.parse(rawJsonEditor.value);
             } catch(e) {
-                alert("Payload JSON inválido: " + e.message);
+                alert("Invalid JSON payload: " + e.message);
                 btnRun.disabled = false;
-                btnRun.innerHTML = `<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg> Executar decisão`;
+                btnRun.innerHTML = `<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg> Run decision`;
                 return;
             }
 
@@ -14171,7 +14171,7 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
                 alrTrackTypedDecision(reqBody, data);
             } finally {
                 btnRun.disabled = false;
-                btnRun.innerHTML = `<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg> Executar decisão`;
+                btnRun.innerHTML = `<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg> Run decision`;
             }
         }
 
@@ -14251,7 +14251,7 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
             const answer = answers[qKey];
 
             if (!answer) {
-                outputResult.innerHTML = "<div>Nenhuma resposta foi retornada pelo motor</div>";
+                outputResult.innerHTML = "<div>No response was returned by the engine</div>";
                 return;
             }
 
@@ -14491,7 +14491,7 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
                 keys.forEach(k => {
                     const probVal = probs[k] || 0;
                     const pctStr = (probVal * 100).toFixed(1) + "%";
-                    const labelText = legend[k] || (p.rubric && p.rubric[parseInt(k)]) || `Nível ${k}`;
+                    const labelText = legend[k] || (p.rubric && p.rubric[parseInt(k)]) || `Level ${k}`;
                     const isDominant = probVal >= 0.5;
 
                     barsHtml += `
@@ -16674,7 +16674,7 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
         };
 
         window.triggerEmergencyKillSwitch = async function() {
-            if (!confirm('Deseja realmente disparar a PARADA ATÔMICA GLOBAL (Kill Switch)?')) return;
+            if (!confirm('Do you really want to trigger the GLOBAL ATOMIC STOP (Kill Switch)?')) return;
             const resp = await fetch('/api/v1/os/emergency', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
@@ -16721,7 +16721,7 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
         btnCopyJson.addEventListener('click', () => {
             navigator.clipboard.writeText(outputJsonRaw.innerText);
             btnCopyJson.innerText = "Copiado!";
-            setTimeout(() => { btnCopyJson.innerText = "Copiar JSON"; }, 2000);
+            setTimeout(() => { btnCopyJson.innerText = "Copy JSON"; }, 2000);
         });
 
         // Shared cURL tutorial panel helpers
@@ -16905,7 +16905,7 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
 
             const chip = document.getElementById('alr-learn-confidence');
             if (chip) {
-                chip.textContent = `confiança ${alrFormatConfidence(track.confidence)}`;
+                chip.textContent = `confidence ${alrFormatConfidence(track.confidence)}`;
                 chip.className = 'alr-assistant-chip ' + (track.confidence >= 80 ? 'ok' : (track.confidence >= 50 ? 'warn' : 'bad'));
             }
 
@@ -16964,14 +16964,14 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
 
         async function suggestAlrAnswer() {
             if (!lastTrackedDecision) {
-                alrSetResult('Execute um teste em qualquer tela do Playground primeiro.', true);
+                alrSetResult('Run a test on any Playground screen first.', true);
                 return;
             }
 
             const btn = document.getElementById('btn-alr-suggest');
             if (btn) {
                 btn.disabled = true;
-                btn.textContent = '⏳ Consultando o motor local...';
+                btn.textContent = '⏳ Querying the local engine...';
             }
 
             const payload = { module: lastTrackedDecision.module, state: lastTrackedDecision.state };
@@ -17001,7 +17001,7 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
                         suggestionEl.textContent = alrLastSuggestion.answer;
                         suggestionEl.className = 'alr-assistant-suggestion';
                     } else {
-                        suggestionEl.textContent = 'Sem evidência local decisiva para este estado. Informe abaixo a resposta correta.';
+                        suggestionEl.textContent = 'No decisive local evidence for this state. Enter the correct answer below.';
                         suggestionEl.className = 'alr-assistant-suggestion muted';
                     }
                     suggestionEl.style.display = '';
@@ -17046,16 +17046,16 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
                 }
 
                 if (data.already_learned === true) {
-                    alrSetResult('Este estado já possui regra cristalizada: o replay responde sem novo professor.', false);
+                    alrSetResult('This state already has a crystallized rule: replay answers without a new teacher.', false);
                 } else {
                     alrSetResult('', false);
                 }
             } catch (err) {
-                alrSetResult(`Falha ao consultar /api/v1/learning/suggest: ${err.message}`, true);
+                alrSetResult(`Failed to query /api/v1/learning/suggest: ${err.message}`, true);
             } finally {
                 if (btn) {
                     btn.disabled = false;
-                    btn.textContent = '🤖 Sugerir a resposta correta';
+                    btn.textContent = '🤖 Suggest the correct answer';
                 }
             }
         }
@@ -17063,14 +17063,14 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
 
         async function crystallizeAlrAnswer() {
             if (!lastTrackedDecision) {
-                alrSetResult('Execute um teste em qualquer tela do Playground primeiro.', true);
+                alrSetResult('Run a test on any Playground screen first.', true);
                 return;
             }
 
             const input = document.getElementById('alr-learn-input');
             const correctAnswer = input ? input.value.trim() : '';
             if (!correctAnswer) {
-                alrSetResult('Informe a resposta correta no campo acima antes de cristalizar.', true);
+                alrSetResult('Enter the correct answer in the field above before crystallizing.', true);
                 return;
             }
 
@@ -17106,7 +17106,7 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
 
                 await loadAlrSkills();
             } catch (err) {
-                alrSetResult(`Falha ao cristalizar em /api/v1/learning/correct: ${err.message}`, true);
+                alrSetResult(`Failed to crystallize in /api/v1/learning/correct: ${err.message}`, true);
             } finally {
                 if (btn) {
                     btn.disabled = false;
@@ -17129,15 +17129,15 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
                 const data = await resp.json();
 
                 if (data.matched === true) {
-                    proof.textContent = `✅ Mesmo estado agora responde "${data.answer}" com ${data.confidence}% de confiança via ${data.method} (reuso #${data.times_reused}, ${data.latency_micros} µs, $0.00)`;
+                    proof.textContent = `✅ The same state now answers "${data.answer}" with ${data.confidence}% confidence via ${data.method} (reuse #${data.times_reused}, ${data.latency_micros} µs, $0.00)`;
                     proof.className = 'alr-assistant-proof';
                 } else {
-                    proof.textContent = '⚠️ Nenhuma regra aprendida encontrada para este estado no replay.';
+                    proof.textContent = '⚠️ No learned rule found for this state in replay.';
                     proof.className = 'alr-assistant-proof error';
                 }
                 proof.style.display = '';
             } catch (err) {
-                proof.textContent = `⚠️ Falha ao comprovar o reuso: ${err.message}`;
+                proof.textContent = `⚠️ Failed to prove reuse: ${err.message}`;
                 proof.className = 'alr-assistant-proof error';
                 proof.style.display = '';
             }
@@ -17163,7 +17163,7 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
                 if (skills.length === 0) {
                     const empty = document.createElement('div');
                     empty.className = 'alr-assistant-empty';
-                    empty.textContent = 'Nenhuma skill aprendida ainda. Corrija um teste para cristalizar a primeira.';
+                    empty.textContent = 'No learned skill yet. Fix a test to crystallize the first one.';
                     container.appendChild(empty);
                     return;
                 }
@@ -17209,7 +17209,7 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
                     container.textContent = '';
                     const failure = document.createElement('div');
                     failure.className = 'alr-assistant-empty';
-                    failure.textContent = `Não foi possível carregar as skills: ${err.message}`;
+                    failure.textContent = `Could not load the skills: ${err.message}`;
                     container.appendChild(failure);
                 }
             }
@@ -17257,7 +17257,7 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
   }'`;
             navigator.clipboard.writeText(curlText);
             btnCopyCurl.innerText = "Copiado!";
-            setTimeout(() => { btnCopyCurl.innerText = "Copiar cURL"; }, 2000);
+            setTimeout(() => { btnCopyCurl.innerText = "Copy cURL"; }, 2000);
         });
 
         // ==========================================================================
@@ -17508,7 +17508,7 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
 
             // Update Pagination
             const totalPages = Math.max(1, Math.ceil(total / dbPageSize));
-            dbPaginationInfo.textContent = `Página ${dbCurrentPage} de ${totalPages} (Total: ${total} registros)`;
+            dbPaginationInfo.textContent = `Page ${dbCurrentPage} of ${totalPages} (Total: ${total} records)`;
             btnDbPrevPage.disabled = (dbCurrentPage <= 1);
             btnDbNextPage.disabled = (dbCurrentPage >= totalPages);
         }
@@ -17589,7 +17589,7 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
                 if (selectedRecordObj) {
                     navigator.clipboard.writeText(JSON.stringify(selectedRecordObj, null, 2));
                     btnCopyDrawerJson.textContent = 'Copiado!';
-                    setTimeout(() => { btnCopyDrawerJson.textContent = 'Copiar JSON'; }, 2000);
+                    setTimeout(() => { btnCopyDrawerJson.textContent = 'Copy JSON'; }, 2000);
                 }
             });
         }
@@ -17668,10 +17668,10 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
 
             if (btn) {
                 btn.disabled = true;
-                btn.textContent = 'Executando testes de QA...';
+                btn.textContent = 'Running QA tests...';
             }
             if (panel) panel.style.display = 'block';
-            if (list) list.innerHTML = '<div style="color: #94a3b8;">Disparando asserções web e de processo no backend ALR...</div>';
+            if (list) list.innerHTML = '<div style="color: #94a3b8;">Running web and process assertions on the ALR backend...</div>';
 
             try {
                 const res = await fetch('/api/v1/qa/run-demo', { method: 'POST' });
@@ -17705,11 +17705,11 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
                     `).join('');
                 }
             } catch (err) {
-                if (list) list.innerHTML = `<div style="color: #ef4444;">Erro ao disparar bateria de QA: ${err.message}</div>`;
+                if (list) list.innerHTML = `<div style="color: #ef4444;">Error running QA suite: ${err.message}</div>`;
             } finally {
                 if (btn) {
                     btn.disabled = false;
-                    btn.textContent = '▶️ Executar Bateria de Testes Agora';
+                    btn.textContent = '▶️ Run Test Suite Now';
                 }
             }
         };
@@ -17781,7 +17781,7 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
                 visionCtx.fillRect(40, 170, 280, 24);
                 visionCtx.fillStyle = '#bbfb00'; // Swoosh neon
                 visionCtx.fillRect(120, 120, 90, 16);
-                visionDimensions.textContent = 'Dimensões: 400x300 px • Fundo Branco Limpo';
+                visionDimensions.textContent = 'Dimensions: 400x300 px • Clean White Background';
             } else if (presetKey === 'iphone_titanio') {
                 visionCtx.fillStyle = '#090d14';
                 visionCtx.fillRect(0, 0, 360, 270);
@@ -17791,7 +17791,7 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
                 visionCtx.fillRect(116, 40, 128, 190);
                 visionCtx.fillStyle = '#0f172a'; // Câmeras
                 visionCtx.fillRect(122, 48, 38, 38);
-                visionDimensions.textContent = 'Dimensões: 300x400 px • Fundo Transparente';
+                visionDimensions.textContent = 'Dimensions: 300x400 px • Transparent Background';
             } else if (presetKey === 'cadeira_ergonomica') {
                 visionCtx.fillStyle = '#f8fafc';
                 visionCtx.fillRect(0, 0, 360, 270);
@@ -17802,7 +17802,7 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
                 visionCtx.fillStyle = '#4b5563'; // Base
                 visionCtx.fillRect(170, 185, 20, 50);
                 visionCtx.fillRect(125, 235, 110, 12);
-                visionDimensions.textContent = 'Dimensões: 350x350 px • Fundo Claro';
+                visionDimensions.textContent = 'Dimensions: 350x350 px • Light Background';
             } else if (presetKey === 'tela_erro_500') {
                 visionCtx.fillStyle = '#991b1b'; // Fundo vermelho erro
                 visionCtx.fillRect(0, 0, 360, 270);
@@ -17816,7 +17816,7 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
                 visionCtx.fillStyle = '#1e293b';
                 visionCtx.font = '11px monospace';
                 visionCtx.fillText('Application Crashed Unexpectedly', 50, 110);
-                visionDimensions.textContent = 'Dimensões: 400x300 px • Alerta Crítico';
+                visionDimensions.textContent = 'Dimensions: 400x300 px • Critical Alert';
             }
         }
 
@@ -17826,7 +17826,7 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
                 if (!visionCtx) return;
                 visionCtx.clearRect(0, 0, 360, 270);
                 visionCtx.drawImage(img, 0, 0, 360, 270);
-                visionDimensions.textContent = `Dimensões: ${img.width}x${img.height} px (Carregada pelo Usuário)`;
+                visionDimensions.textContent = `Dimensions: ${img.width}x${img.height} px (Loaded by User)`;
             };
             img.src = dataUrl;
         }
@@ -17875,7 +17875,7 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
                 // Screen error verdict
                 if (data.error_verdict && data.error_verdict.is_error) {
                     visionErrorBox.style.display = 'block';
-                    visionErrorDesc.textContent = `${data.error_verdict.description} • Parada de Emergência: ${data.error_verdict.should_emergency_stop ? 'SIM' : 'NÃO'}`;
+                    visionErrorDesc.textContent = `${data.error_verdict.description} • Emergency Stop: ${data.error_verdict.should_emergency_stop ? 'YES' : 'NO'}`;
                 } else {
                     visionErrorBox.style.display = 'none';
                 }
@@ -17913,7 +17913,7 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
             if (btnToggleCctv) {
                 btnToggleCctv.onclick = () => {
                     cctvRunning = !cctvRunning;
-                    btnToggleCctv.innerHTML = cctvRunning ? '<span>⏸ Pausar Vigilância</span>' : '<span>▶ Iniciar Monitoramento</span>';
+                    btnToggleCctv.innerHTML = cctvRunning ? '<span>⏸ Pause Monitoring</span>' : '<span>▶ Start Monitoring</span>';
                     if (cctvRunning) {
                         cctvInterval = setInterval(cctvTick, 120);
                     } else {
@@ -17938,7 +17938,7 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
                         headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify({ reason: 'Teste manual de alerta de vigilância' })
                     });
-                    alert('🔔 Alerta acústico e evento de vigilância processados no motor!');
+                    alert('🔔 Acoustic alert and monitoring event processed by the engine!');
                 };
             }
 
@@ -17991,7 +17991,7 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
                 cctvThreatVal.textContent = data.highest_threat;
                 cctvThreatVal.style.color = (data.highest_threat === 'Invasão Crítica' || data.highest_threat === 'InvasaoCritica') ? '#ef4444' : '#10b981';
                 cctvLatencyVal.textContent = `<${data.latency_micros} µs (CPU)`;
-                cctvEntityVal.textContent = (data.events && data.events.length > 0) ? data.events[0].kind : 'Nenhuma';
+                cctvEntityVal.textContent = (data.events && data.events.length > 0) ? data.events[0].kind : 'None';
                 const motion = Math.max(0, ...data.events.map(event => event.motion_intensity));
                 cctvMotionVal.textContent = Number.isFinite(motion) ? (100 * motion).toFixed(1) + '%' : '—';
 
@@ -18093,7 +18093,7 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
             if (btnRunBatchDemo) {
                 btnRunBatchDemo.onclick = async () => {
                     btnRunBatchDemo.disabled = true;
-                    btnRunBatchDemo.textContent = 'Processando 100 itens em CPU...';
+                    btnRunBatchDemo.textContent = 'Processing 100 items on CPU...';
                     const sampleItems = [];
                     const titles = [
                         "Smartphone Samsung Galaxy S24 Ultra 512GB", "Tênis Adidas Ultraboost Light Corrida",
@@ -18116,12 +18116,12 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
                         });
                         const data = await resp.json();
                         ecomBatchResultsPanel.style.display = 'block';
-                        ecomBatchSummary.textContent = `✓ ${data.total_items} produtos categorizados em ${(data.total_time_micros / 1000).toFixed(2)} ms! Throughput real da CPU: ${data.throughput_items_per_sec.toLocaleString('pt-BR')} produtos/segundo.`;
+                        ecomBatchSummary.textContent = `✓ ${data.total_items} products categorized in ${(data.total_time_micros / 1000).toFixed(2)} ms! Real CPU throughput: ${data.throughput_items_per_sec.toLocaleString('en-US')} products/second.`;
                     } catch (err) {
                         console.error("Erro no batch:", err);
                     } finally {
                         btnRunBatchDemo.disabled = false;
-                        btnRunBatchDemo.textContent = '🚀 Executar Teste em Lote (Batch 100 Itens)';
+                        btnRunBatchDemo.textContent = '🚀 Run Batch Test (100 Items)';
                     }
                 };
             }
@@ -18251,7 +18251,7 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
             }
 
             learnPanel.style.display = 'block';
-            learnReason.textContent = `Confiança: ${confPct}% (limiar: 80%)`;
+            learnReason.textContent = `Confidence: ${confPct}% (threshold: 80%)`;
 
             suggestions.innerHTML = '';
             fetch('/api/v1/ecommerce/taxonomy').then(r => r.json()).then(tax => {
@@ -18276,7 +18276,7 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
             const correctCategory = catInput ? catInput.value.trim() : '';
 
             if (!correctCategory || !title) {
-                alert('Selecione ou digite a categoria correta.');
+                alert('Select or type the correct category.');
                 return;
             }
 
@@ -20324,7 +20324,7 @@ Content-Type: application/json
             }
 
             if (filtered.length === 0) {
-                container.innerHTML = '<div style="padding: 20px; text-align: center; color: var(--text-dim); font-size: 11px;">🔍 Nenhum guia encontrado para esta busca.</div>';
+                container.innerHTML = '<div style="padding: 20px; text-align: center; color: var(--text-dim); font-size: 11px;">🔍 No guides found for this search.</div>';
                 return;
             }
 
@@ -20371,10 +20371,10 @@ Content-Type: application/json
 
         window.copySnippet = function(buttonElem) {
             const parent = buttonElem.parentElement;
-            const textToCopy = parent.innerText.replace('Copiar', '').trim();
+            const textToCopy = parent.innerText.replace(/^(Copy|Copiar)$/i, '').trim();
             navigator.clipboard.writeText(textToCopy);
             buttonElem.textContent = 'Copiado!';
-            setTimeout(() => { buttonElem.textContent = 'Copiar'; }, 2000);
+            setTimeout(() => { buttonElem.textContent = 'Copy'; }, 2000);
         };
 
         // ==========================================================================
@@ -20691,7 +20691,7 @@ Content-Type: application/json
             if (vanAnimationRunning) {
                 clearInterval(vanAnimationTimer);
                 vanAnimationRunning = false;
-                btnRoutesAnimateVan.innerHTML = '<span>▶ Simular Trajeto da Van (60 FPS)</span>';
+                btnRoutesAnimateVan.innerHTML = '<span>▶ Simulate Van Route (60 FPS)</span>';
                 if (vanMarker && routesMap) {
                     routesMap.removeLayer(vanMarker);
                     vanMarker = null;
@@ -20700,7 +20700,7 @@ Content-Type: application/json
                 if (!currentRoutePlan || !currentRoutePlan.route_lat_lng_polyline || currentRoutePlan.route_lat_lng_polyline.length === 0) return;
                 vanAnimationRunning = true;
                 vanAnimationIdx = 0;
-                btnRoutesAnimateVan.innerHTML = '<span>⏸ Pausar Simulação</span>';
+                btnRoutesAnimateVan.innerHTML = '<span>⏸ Pause Simulation</span>';
 
                 const poly = currentRoutePlan.route_lat_lng_polyline;
                 const vanIcon = L.divIcon({
@@ -20727,7 +20727,7 @@ Content-Type: application/json
 
         function renderRoutesKpis() {
             if (!currentRoutePlan) return;
-            kpiCompletedStops.textContent = `${currentRoutePlan.completed_in_shift} de ${currentRoutePlan.total_deliveries}`;
+            kpiCompletedStops.textContent = `${currentRoutePlan.completed_in_shift} of ${currentRoutePlan.total_deliveries}`;
             kpiTotalDistance.textContent = `${currentRoutePlan.total_distance_km} km`;
 
             const hrs = Math.floor(currentRoutePlan.total_journey_hours);
@@ -20741,10 +20741,10 @@ Content-Type: application/json
             routesLatencyBadge.textContent = `<${currentRoutePlan.optimization_latency_micros} µs (CPU)`;
 
             if (currentRoutePlan.is_shift_exceeded) {
-                routesPlanStatusBadge.textContent = 'EXCEDENTE DE TURNO (+1 VEÍCULO)';
+                routesPlanStatusBadge.textContent = 'OVERTIME EXCESS (+1 VEHICLE)';
                 routesPlanStatusBadge.style.color = '#f59e0b';
             } else {
-                routesPlanStatusBadge.textContent = 'TURNO 100% VIÁVEL';
+                routesPlanStatusBadge.textContent = '100% FEASIBLE SHIFT';
                 routesPlanStatusBadge.style.color = '#10b981';
             }
         }
@@ -20871,7 +20871,7 @@ Lead Frio: apenas olhando, documentação, onde posso baixar`;
         function renderWorkbenchResults() {
             if (!wbResultsTbody || !wbProcessedData) return;
             wbResultsTbody.innerHTML = '';
-            wbThroughputBadge.textContent = `${wbProcessedData.total_rows} linhas em ${wbProcessedData.latency_micros} µs (${wbProcessedData.throughput_lines_per_sec.toLocaleString('pt-BR')} linhas/s)`;
+            wbThroughputBadge.textContent = `${wbProcessedData.total_rows} rows in ${wbProcessedData.latency_micros} µs (${wbProcessedData.throughput_lines_per_sec.toLocaleString('en-US')} rows/s)`;
 
             (wbProcessedData.rows || []).forEach(r => {
                 const tr = document.createElement('tr');
@@ -20932,46 +20932,46 @@ Lead Frio: apenas olhando, documentação, onde posso baixar`;
                 recipeInputLabel.textContent = 'Texto contendo valores monetários (BRL / USD / EUR):';
                 recipeInputText.value = 'O contrato enterprise para 40 licenças custa R$ 14.400,50 com desconto anual de R$ 2.500,00.';
             } else if (rec === 'phone') {
-                recipeInputLabel.textContent = 'Texto contendo telefone / WhatsApp com DDD:';
+                recipeInputLabel.textContent = 'Text containing phone / WhatsApp with area code:';
                 recipeInputText.value = 'Entre em contato pelo WhatsApp (11) 98455-1234 ou celular +55 21 99123-8877.';
             } else if (rec === 'align') {
-                recipeInputLabel.textContent = 'Campos de tabela de banco de dados (separados por vírgula):';
+                recipeInputLabel.textContent = 'Database table fields (comma separated):';
                 recipeInputText.value = 'cli_nome, num_ped, vlr_total, dt_transacao, doc_cpf, email_contato, situacao';
             } else if (rec === 'citation') {
-                recipeInputLabel.textContent = 'Formato: RESPOSTA ||| CONTEXTO CANÔNICO:';
+                recipeInputLabel.textContent = 'Format: ANSWER ||| CANONICAL CONTEXT:';
                 recipeInputText.value = 'A quantização escalar int8 no Qdrant reduz 75% da RAM com perda inferior a 0.3% na busca híbrida. ||| Contexto: A quantização int8 no Qdrant reduz em 75% o consumo de RAM mantendo a precisão quase intacta.';
             } else if (rec === 'sql') {
                 recipeInputLabel.textContent = 'Query SQL a ser auditada pelo RiskEngine:';
                 recipeInputText.value = "SELECT * FROM customers WHERE id = 101; DROP TABLE users; --";
             } else if (rec === 'rerank') {
-                recipeInputLabel.textContent = 'Consulta de busca para rerank em passagens:';
+                recipeInputLabel.textContent = 'Search query for passage reranking:';
                 recipeInputText.value = 'qual o prazo para devolução e estorno?';
             } else if (rec === 'search') {
-                recipeInputLabel.textContent = 'Pergunta para busca semântica em linhas:';
+                recipeInputLabel.textContent = 'Question for semantic search over rows:';
                 recipeInputText.value = 'quando expiram os reembolsos?';
             } else if (rec === 'ragfilter') {
-                recipeInputLabel.textContent = 'Consulta RAG para filtrar relevância e injeção de prompt:';
+                recipeInputLabel.textContent = 'RAG query to filter relevance and prompt injection:';
                 recipeInputText.value = 'política de devolução e garantias';
             } else if (rec === 'date') {
-                recipeInputLabel.textContent = 'Texto contendo menções de datas e prazos relativos:';
+                recipeInputLabel.textContent = 'Text containing relative dates and deadlines:';
                 recipeInputText.value = 'A fatura vence amanhã e o boleto foi gerado ontem 2026-09-24.';
             } else if (rec === 'structure') {
-                recipeInputLabel.textContent = 'Blocos de texto desestruturados (separados por linha vazia):';
+                recipeInputLabel.textContent = 'Unstructured text blocks (separated by a blank line):';
                 recipeInputText.value = "Guia de Instalação do ALR\n\nExecute o comando de build abaixo:\n\ncargo run -p alr-cli -- web-demo\n\n- Zero tokens de custo\n- Latência de 20 microssegundos";
             } else if (rec === 'func') {
-                recipeInputLabel.textContent = 'Intenção do usuário para seleção de ferramenta e argumentos:';
+                recipeInputLabel.textContent = 'User intent for tool selection and arguments:';
                 recipeInputText.value = 'Ajuste a lâmpada da mesa para o brilho baixo.';
             } else if (rec === 'skill') {
-                recipeInputLabel.textContent = 'Objetivo do usuário para recomendação de skill:';
+                recipeInputLabel.textContent = 'User goal for skill recommendation:';
                 recipeInputText.value = 'Extraia tabelas financeiras de um documento PDF de balanço patrimonial.';
             } else if (rec === 'hierarchy') {
-                recipeInputLabel.textContent = 'Texto de produto ou demanda para taxonomia hierárquica:';
+                recipeInputLabel.textContent = 'Product or request text for hierarchical taxonomy:';
                 recipeInputText.value = 'Lâmpada LED recarregável de mesa com bateria de lítio';
             } else if (rec === 'verify') {
-                recipeInputLabel.textContent = 'Texto base para verificação de campos comprovados:';
+                recipeInputLabel.textContent = 'Base text for verifying evidenced fields:';
                 recipeInputText.value = 'Contrato firmado com a empresa Acme Corp no valor de R$ 25.000,00 via PIX.';
             } else if (rec === 'features') {
-                recipeInputLabel.textContent = 'Mensagem para extração de métricas (urgência, sentimento, churn, risco):';
+                recipeInputLabel.textContent = 'Message for metric extraction (urgency, sentiment, churn, risk):';
                 recipeInputText.value = 'A entrega atrasou mas o produto é excelente e funciona muito bem!';
             }
             recipeInputLabel.textContent = alrExample(recipeInputLabel.textContent);
@@ -21080,7 +21080,7 @@ Lead Frio: apenas olhando, documentação, onde posso baixar`;
 
         function updateDomainTemplate(dom, autoRun) {
             if (dom === 'customer') {
-                domainInputLabel.textContent = 'Formulário de Atendimento (Refund, Replacement, Address, Cancel):';
+                domainInputLabel.textContent = 'Support Form (Refund, Replacement, Address, Cancel):';
                 domainInputJson.value = JSON.stringify({
                     workflow: "refund",
                     order_id: "ORD-98721",
@@ -21089,7 +21089,7 @@ Lead Frio: apenas olhando, documentação, onde posso baixar`;
                     reason: "Produto não atendeu expectativas"
                 }, null, 2);
             } else if (dom === 'browser') {
-                domainInputLabel.textContent = 'Snapshot de Elemento DOM para Supervisão de Ação:';
+                domainInputLabel.textContent = 'DOM Element Snapshot for Action Supervision:';
                 domainInputJson.value = JSON.stringify({
                     tag: "button",
                     element_id: "btn-delete-acc",
@@ -21098,7 +21098,7 @@ Lead Frio: apenas olhando, documentação, onde posso baixar`;
                     is_enabled: true
                 }, null, 2);
             } else if (dom === 'drone') {
-                domainInputLabel.textContent = 'Telemetria do Drone (Altitude, Bateria, Obstáculo, Vento):';
+                domainInputLabel.textContent = 'Drone Telemetry (Altitude, Battery, Obstacle, Wind):';
                 domainInputJson.value = JSON.stringify({
                     altitude: 45.0,
                     vertical_speed: -0.5,
@@ -21108,14 +21108,14 @@ Lead Frio: apenas olhando, documentação, onde posso baixar`;
                     wind_speed: 22.0
                 }, null, 2);
             } else if (dom === 'silent') {
-                domainInputLabel.textContent = 'Sonda HTTP para Detecção de Falha Silenciosa em API:';
+                domainInputLabel.textContent = 'HTTP Probe for Silent API Failure Detection:';
                 domainInputJson.value = JSON.stringify({
                     http_status: 200,
                     body_text: "{\"status\": \"error\", \"code\": \"rate_limit_exceeded\"}",
                     content_type: "application/json"
                 }, null, 2);
             } else if (dom === 'media') {
-                domainInputLabel.textContent = 'Trecho de Transcrição de Vídeo para Classificação de Segmento:';
+                domainInputLabel.textContent = 'Video Transcript Excerpt for Segment Classification:';
                 domainInputJson.value = JSON.stringify({
                     text: "Este vídeo é patrocinado por NordVPN! Use o código ALR20 para 20% off no link da descrição."
                 }, null, 2);
@@ -21188,14 +21188,14 @@ Lead Frio: apenas olhando, documentação, onde posso baixar`;
 
         function updateOpsTemplate(op, autoRun) {
             if (op === 'offload') {
-                opsInputLabel.textContent = 'Payload Volumoso de Ferramenta para Descarregamento (> 1KB):';
+                opsInputLabel.textContent = 'Bulky Tool Payload to Offload (> 1KB):';
                 let sample = [];
                 for (let i = 1; i <= 60; i++) {
                     sample.push(`Linha #${i}: Auditoria de pacote transacional [hash: 0x${(i * 12345).toString(16)}] status: OK latency: 12us`);
                 }
                 opsInputText.value = sample.join('\n');
             } else if (op === 'compact') {
-                opsInputLabel.textContent = 'Histórico JSON de Conversa com Passos de Ferramentas:';
+                opsInputLabel.textContent = 'JSON Conversation History with Tool Steps:';
                 opsInputText.value = JSON.stringify({
                     turns: [
                         { role: "user", content: "Execute o pipeline completo de deploy e validação", is_crucial: true },
@@ -21206,7 +21206,7 @@ Lead Frio: apenas olhando, documentação, onde posso baixar`;
                     ]
                 }, null, 2);
             } else if (op === 'tasks') {
-                opsInputLabel.textContent = 'Configuração da Tarefa Demorada em Background:';
+                opsInputLabel.textContent = 'Long-Running Background Task Configuration:';
                 opsInputText.value = JSON.stringify({
                     agent_id: "agent_super_eval",
                     tool_name: "dataset_heavy_eval",
@@ -21802,7 +21802,7 @@ Lead Frio: apenas olhando, documentação, onde posso baixar`;
             });
 
             if (filtered.length === 0) {
-                container.innerHTML = `<div style="padding: 30px; text-align: center; color: var(--text-muted); font-size: 13px;">Nenhum endpoint localizado com o filtro atual.</div>`;
+                container.innerHTML = `<div style="padding: 30px; text-align: center; color: var(--text-muted); font-size: 13px;">No endpoints found with the current filter.</div>`;
                 return;
             }
 
@@ -21922,7 +21922,7 @@ Lead Frio: apenas olhando, documentação, onde posso baixar`;
             if (!text) return;
 
             resultBox.style.display = 'block';
-            resultBox.innerHTML = `<span style="color: var(--text-muted);">Consultando /v1/systemone do ALR em tempo real...</span>`;
+            resultBox.innerHTML = `<span style="color: var(--text-muted);">Querying ALR /v1/systemone in real time...</span>`;
 
             const t0 = performance.now();
 
@@ -21973,7 +21973,7 @@ Lead Frio: apenas olhando, documentação, onde posso baixar`;
                     <pre style="color: #94a3b8; font-size: 10px; margin: 0; overflow-x: auto; white-space: pre-wrap; word-break: break-all;">${JSON.stringify(data, null, 2)}</pre>
                 `;
             } catch (err) {
-                resultBox.innerHTML = `<span style="color: #ef4444;">Erro ao consultar /v1/systemone: ${err.message}</span>`;
+                resultBox.innerHTML = `<span style="color: #ef4444;">Error querying /v1/systemone: ${err.message}</span>`;
             }
         };
 
@@ -22009,7 +22009,7 @@ Lead Frio: apenas olhando, documentação, onde posso baixar`;
             if (!text) return;
 
             resultBox.style.display = 'flex';
-            resultBox.innerHTML = '<span style="color: var(--accent-cyan);">⚡ Consultando motor ALR System 1 (/v1/systemone)...</span>';
+            resultBox.innerHTML = '<span style="color: var(--accent-cyan);">⚡ Querying ALR System 1 engine (/v1/systemone)...</span>';
 
             const payload = {
                 state: `Vendedor: O que achou das condições?\nCliente: ${text}`,
@@ -22060,7 +22060,7 @@ Lead Frio: apenas olhando, documentação, onde posso baixar`;
                 });
                 const data = await resp.json();
                 const elapsedMs = data.latency_micros ? (data.latency_micros / 1000.0) : (performance.now() - t0);
-                if (latencyBadge) latencyBadge.textContent = `Latência: ${Math.round(elapsedMs * 1000)} µs`;
+                if (latencyBadge) latencyBadge.textContent = `Latency: ${Math.round(elapsedMs * 1000)} µs`;
 
                 const temObjecao = data.answers?.tem_objecao?.noul ?? 0;
                 const objAns = data.answers?.objecao || {};
@@ -22115,7 +22115,7 @@ Lead Frio: apenas olhando, documentação, onde posso baixar`;
                     </div>
                 `;
             } catch (err) {
-                resultBox.innerHTML = `<span style="color: #ef4444;">Erro na consulta System 1: ${err.message}</span>`;
+                resultBox.innerHTML = `<span style="color: #ef4444;">System 1 query error: ${err.message}</span>`;
             }
         };
 
@@ -22142,7 +22142,7 @@ Lead Frio: apenas olhando, documentação, onde posso baixar`;
                     body: JSON.stringify({ customer_speech: text })
                 });
                 const data = await resp.json();
-                if (!data.success) throw new Error(data.error || 'Falha no auto-aprendizado');
+                if (!data.success) throw new Error(data.error || 'Auto-learning failed');
 
                 const obj = data.learned_objection;
                 resultBox.innerHTML = `
@@ -22167,13 +22167,13 @@ Lead Frio: apenas olhando, documentação, onde posso baixar`;
                     </div>
                 `;
             } catch (err) {
-                resultBox.innerHTML = `<span style="color: #ef4444;">Erro no auto-aprendizado: ${err.message}</span>`;
+                resultBox.innerHTML = `<span style="color: #ef4444;">Auto-learning error: ${err.message}</span>`;
             }
         };
 
         window.runSalesCopilotReplayTest = async function(speechText) {
             const feedback = document.getElementById('sales-replay-feedback');
-            if (feedback) feedback.textContent = 'Executando replay local...';
+            if (feedback) feedback.textContent = 'Running local replay...';
 
             try {
                 const resp = await fetch('/api/v1/learning/replay', {
@@ -22184,13 +22184,13 @@ Lead Frio: apenas olhando, documentação, onde posso baixar`;
                 const data = await resp.json();
                 if (data.matched) {
                     if (feedback) {
-                        feedback.innerHTML = `<span style="color: var(--accent-lime); font-weight:700;">✓ Replay 100% Local! Latência: ${data.latency_micros} µs • Método: ${data.method} • Custo: $0.00 (Zero chamadas a LLM)!</span>`;
+                        feedback.innerHTML = `<span style="color: var(--accent-lime); font-weight:700;">✓ 100% Local Replay! Latency: ${data.latency_micros} µs • Method: ${data.method} • Cost: $0.00 (Zero LLM calls)!</span>`;
                     }
                 } else {
-                    if (feedback) feedback.textContent = 'Nenhuma regra correspondente encontrada no ledger.';
+                    if (feedback) feedback.textContent = 'No matching rule found in the ledger.';
                 }
             } catch (err) {
-                if (feedback) feedback.textContent = `Erro no replay: ${err.message}`;
+                if (feedback) feedback.textContent = `Replay error: ${err.message}`;
             }
         };
 
@@ -22335,7 +22335,7 @@ Lead Frio: apenas olhando, documentação, onde posso baixar`;
         window.loadLeadPreset = async function(presetKey) {
             const chatBox = document.getElementById('wa-chat-messages');
             if (chatBox) {
-                chatBox.innerHTML = '<div style="color: #8696a0; font-size: 12px; text-align: center; margin-top: 20px;">Carregando cenário...</div>';
+                chatBox.innerHTML = '<div style="color: #8696a0; font-size: 12px; text-align: center; margin-top: 20px;">Loading scenario...</div>';
             }
             try {
                 const resp = await fetch('/api/v1/leads/reset', {
@@ -22418,19 +22418,19 @@ Lead Frio: apenas olhando, documentação, onde posso baixar`;
                     statusChip.style.background = 'rgba(0, 255, 136, 0.15)';
                     statusChip.style.color = '#00ff88';
                     statusChip.style.borderColor = 'rgba(0, 255, 136, 0.3)';
-                    if (scoreDesc) scoreDesc.textContent = 'Caso com alta probabilidade de êxito judicial/administrativo';
+                    if (scoreDesc) scoreDesc.textContent = 'Case with high probability of judicial/administrative success';
                 } else if (s.includes('discard')) {
-                    statusChip.textContent = 'DESCARTADO (FORA DE ESCOPO)';
+                    statusChip.textContent = 'DISCARDED (OUT OF SCOPE)';
                     statusChip.style.background = 'rgba(255, 68, 68, 0.15)';
                     statusChip.style.color = '#ff4444';
                     statusChip.style.borderColor = 'rgba(255, 68, 68, 0.3)';
-                    if (scoreDesc) scoreDesc.textContent = 'Não previdenciário ou sem requisitos mínimos atendidos';
+                    if (scoreDesc) scoreDesc.textContent = 'Not social-security or minimum requirements not met';
                 } else {
                     statusChip.textContent = 'EM TRIAGEM ATIVA';
                     statusChip.style.background = 'rgba(255, 170, 0, 0.15)';
                     statusChip.style.color = '#ffaa00';
                     statusChip.style.borderColor = 'rgba(255, 170, 0, 0.3)';
-                    if (scoreDesc) scoreDesc.textContent = 'Coletando dados cadastrais e tempo de contribuição';
+                    if (scoreDesc) scoreDesc.textContent = 'Collecting registration data and contribution time';
                 }
             }
 
@@ -22438,7 +22438,7 @@ Lead Frio: apenas olhando, documentação, onde posso baixar`;
             const benEl = document.getElementById('wa-ent-benefit');
             if (benEl) {
                 const rawBen = lead.benefit_type || '';
-                benEl.textContent = BENEFIT_LABELS[rawBen] || rawBen || 'Não identificado';
+                benEl.textContent = BENEFIT_LABELS[rawBen] || rawBen || 'Not identified';
             }
             const ageEl = document.getElementById('wa-ent-age');
             if (ageEl) {
@@ -22463,14 +22463,14 @@ Lead Frio: apenas olhando, documentação, onde posso baixar`;
             }
             const timeEl = document.getElementById('wa-ent-time');
             if (timeEl) {
-                timeEl.textContent = lead.contribution_years != null ? `${lead.contribution_years} anos de contribuição` : '-';
+                timeEl.textContent = lead.contribution_years != null ? `${lead.contribution_years} years of contribution` : '-';
             }
             const inssEl = document.getElementById('wa-ent-inss');
             if (inssEl) {
                 if (lead.has_inss_denial === true) {
-                    inssEl.innerHTML = '<span style="color: #ff4444; font-weight: 700;">Sim (Negativa Formal)</span>';
+                    inssEl.innerHTML = '<span style="color: #ff4444; font-weight: 700;">Yes (Formal Denial)</span>';
                 } else if (lead.has_inss_denial === false) {
-                    inssEl.textContent = 'Não (Ainda não solicitou)';
+                    inssEl.textContent = 'No (Not requested yet)';
                 } else {
                     inssEl.textContent = '-';
                 }
@@ -22478,7 +22478,7 @@ Lead Frio: apenas olhando, documentação, onde posso baixar`;
             const docsEl = document.getElementById('wa-ent-docs');
             if (docsEl) {
                 if (lead.has_medical_report === true) {
-                    docsEl.innerHTML = '<span style="color: #00ff88; font-weight: 600;">Sim (Laudo / Atestado Médico)</span>';
+                    docsEl.innerHTML = '<span style="color: #00ff88; font-weight: 600;">Yes (Medical report / certificate)</span>';
                 } else if (lead.notes && lead.notes.length > 0) {
                     docsEl.textContent = lead.notes.join(', ');
                 } else {
@@ -22496,14 +22496,14 @@ Lead Frio: apenas olhando, documentação, onde posso baixar`;
             if (waUrl) {
                 if (handoverBox) handoverBox.style.display = 'block';
                 if (handoverLink) handoverLink.href = waUrl;
-                if (handoverReason) handoverReason.textContent = summaryText || 'Lead previdenciário com documentação mínima atendida.';
+                if (handoverReason) handoverReason.textContent = summaryText || 'Social-security lead with minimum documentation met.';
             } else if (score >= 70) {
                 if (handoverBox) handoverBox.style.display = 'block';
                 const clientName = lead.customer_name || lead.name || 'Cliente';
                 const benName = BENEFIT_LABELS[lead.benefit_type] || lead.benefit_type || 'Previdenciário';
                 const textMsg = encodeURIComponent(`Olá Dr(a), novo lead qualificado pelo ALR:\nNome: ${clientName}\nBenefício: ${benName}\nScore: ${score}%\nNegativa INSS: ${lead.has_inss_denial ? 'Sim' : 'Não'}`);
                 if (handoverLink) handoverLink.href = `https://wa.me/5511999998888?text=${textMsg}`;
-                if (handoverReason) handoverReason.textContent = `Caso de ${benName} com alta probabilidade. Encaminhe diretamente para a equipe jurídica.`;
+                if (handoverReason) handoverReason.textContent = `Case of ${benName} with high probability. Forward directly to the legal team.`;
             } else {
                 if (handoverBox) handoverBox.style.display = 'none';
             }
@@ -22579,7 +22579,7 @@ Lead Frio: apenas olhando, documentação, onde posso baixar`;
                 }
             } catch (err) {
                 console.error('Erro ao enviar mensagem:', err);
-                if (latencyBadge) latencyBadge.textContent = 'Erro de Rede';
+                if (latencyBadge) latencyBadge.textContent = 'Network Error';
             } finally {
                 isLeadProcessing = false;
             }
@@ -22610,7 +22610,7 @@ Lead Frio: apenas olhando, documentação, onde posso baixar`;
                     resultBox.innerHTML = '<span style="color: #ff4444;">ALR could not score this profile.</span>';
                 }
             } catch (err) {
-                resultBox.innerHTML = `<span style="color: #ff4444;">Erro de conexão: ${err.message}</span>`;
+                resultBox.innerHTML = `<span style="color: #ff4444;">Connection error: ${err.message}</span>`;
             }
         };
 
@@ -22636,10 +22636,10 @@ Lead Frio: apenas olhando, documentação, onde posso baixar`;
                         : 'ALR · ' + data.answer + ' · ' + data.latency_micros + ' µs';
                     if (!data.needs_review) answer.value = '';
                 } else {
-                    feedback.innerHTML = '<span style="color: #ff4444;">Erro ao memorizar pergunta jurídica.</span>';
+                    feedback.innerHTML = '<span style="color: #ff4444;">Error saving legal question.</span>';
                 }
             } catch (err) {
-                feedback.innerHTML = `<span style="color: #ff4444;">Erro de conexão: ${err.message}</span>`;
+                feedback.innerHTML = `<span style="color: #ff4444;">Connection error: ${err.message}</span>`;
             }
         };
 

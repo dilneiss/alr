@@ -8,7 +8,7 @@ export default {
   ordem: 29,
   resumo: 'It checks whether the competitor listing is the same product before comparing prices: it catches 110 V versus 220 V, 128 versus 256 GB, color and bundle.',
   descricao: 'Comparing the price of different products leads to cutting prices for nothing. For every candidate pair, Jev decides whether it is the same product in the same variation and what the difference is. Only pairs above 70% certainty enter the price comparison (green row); if a data point is missing, such as the voltage, certainty drops and the pair stays out.',
-  marcas: ['volume', 'limiar', 'lista fechada'],
+  marcas: ['volume', 'threshold', 'closed list'],
   motor: 'pares',
   tema: { acento: '#7c3aed', acento2: '#22d3ee' },
 
@@ -19,7 +19,7 @@ export default {
 
   decisoes: [
     {
-      id: 'mesmo', tipo: 'noul', titulo: 'Mesmo produto', limiar: 0.7,
+      id: 'mesmo', tipo: 'noul', titulo: 'Same product', limiar: 0.7,
       pergunta: 'Do listings A and B sell EXACTLY the same product, in the same variation (same model, color, voltage, capacity and quantity)? A difference in spelling, word order or abbreviation does not count. If the color changes, the voltage (110 V × 220 V), the capacity (128 GB × 256 GB), the model (e.g. "Pro"), kit × single piece, or if one is an accessory of the other, answer no.',
     },
     {
@@ -50,7 +50,7 @@ export default {
     rotuloNaoCurto: 'do not compare',
     tituloPlacar: 'Pairs checked',
     tituloLista: 'Pairs evaluated (compare price only above 70%)',
-    cartao: { titulo: 'anuncio', subtitulo: 'preco', texto: 'ficha' },
+    cartao: { titulo: 'listing', subtitulo: 'price', texto: 'details' },
   },
   textoItem: (p) => `${p.anuncio} — ${p.ficha}`,
 

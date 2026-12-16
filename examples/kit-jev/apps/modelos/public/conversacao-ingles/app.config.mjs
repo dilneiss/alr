@@ -55,7 +55,7 @@ export default {
       ],
     },
     {
-      id: 'erro', tipo: 'choice', papel: 'destaque', titulo: 'Erro principal',
+      id: 'erro', tipo: 'choice', papel: 'destaque', titulo: 'Main mistake',
       pergunta: 'What is the MOST important English mistake in this student turn? If there is no relevant mistake, choose "none".',
       opcoes: [
         { id: 'tempo_verbal', rotulo: 'Verb tense', icone: '⏳', tom: 'medio', desc: 'verb in the wrong tense or form: "yesterday I go", "I have went", "since 2019 I work", "I am work"' },

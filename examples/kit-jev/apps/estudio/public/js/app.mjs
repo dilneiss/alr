@@ -90,7 +90,7 @@ function aoFalar(final, parcial, origem) {
   final = normal(final);
   if (origem === 'texto') { S.base = []; S.sessaoSegs = final ? [{ texto: final, tipo: 'descricao' }] : []; S.sessaoConhecido = final; }
   else if (final !== S.sessaoConhecido) {
-    // cada frase que o reconhecedor fecha vira um trecho; o roteador do Jev diz se ele descreve ou manda mudar algo
+    // each finalized speech-recognition phrase becomes a segment; Jev’s router decides whether it describes the business or requests a change
     const criar = (texto) => {
       const seg = { texto, tipo: null };
       if (!(S.R.marca && S.R.site) || palavras(texto) < 2) seg.tipo = 'descricao'; // nothing created yet: everything is description
@@ -180,7 +180,7 @@ async function atualizar() {
     const res = await fetch('/api/decidir', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corpo), signal: S.ctrl.signal });
     if (!res.ok) {
       const j = await res.json().catch(() => ({}));
-      throw Object.assign(new Error(j.error || `Erro ${res.status}`), { status: res.status, code: j.code });
+      throw Object.assign(new Error(j.error || `Error ${res.status}`), { status: res.status, code: j.code });
     }
     await lerSSE(res, (ev, d) => {
       if (gen !== S.gen) return;
@@ -291,7 +291,7 @@ function renderIdent(ctx) {
   o.title = ctx.origemNome === 'provisorio' ? 'Provisional segment name — say “it is called …” / “the name is …” or edit it here' : ctx.origemNome === 'fala' ? 'Name taken from your speech' : 'Name edited by you';
   const c = $('cidade');
   c.hidden = !ctx.cidade;
-  if (ctx.cidade) { c.textContent = ctx.cidade.nome; c.title = `${ctx.cidade.nome}/${ctx.cidade.uf} — cidade tirada da sua fala`; }
+  if (ctx.cidade) { c.textContent = ctx.cidade.nome; c.title = `${ctx.cidade.nome}/${ctx.cidade.uf} — city detected from your speech`; }
   $('url').textContent = ctx.dominio;
   $('modal-url').textContent = 'https://' + ctx.dominio;
 }
@@ -539,7 +539,7 @@ async function escreverComIA() {
   const campos0 = {};
   try {
     const res = await fetch('/api/escrever', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ texto: textoAtual(), decisoes: d }), signal: ctrl.signal });
-    if (!res.ok) { const j = await res.json().catch(() => ({})); throw Object.assign(new Error(j.error || `Erro ${res.status}`), { code: j.code, status: res.status }); }
+    if (!res.ok) { const j = await res.json().catch(() => ({})); throw Object.assign(new Error(j.error || `Error ${res.status}`), { code: j.code, status: res.status }); }
     let modelo = '';
     await lerSSE(res, (ev, x) => {
       if (ev === 'inicio') { modelo = x.modelo; botaoIA(`${ic('parar')} Stop`, `${esc(modelo)} reading the speech + ${TOTAL} decisions${x.fila ? ` · queue: #${x.fila}` : ''}…`, 0.05); }
@@ -578,7 +578,7 @@ async function escreverComIA() {
     const fr = SITE.pronto && $('site-frame').contentDocument; if (fr) fr.querySelectorAll('.ia-escrevendo').forEach((x) => x.classList.remove('ia-escrevendo'));
     $('b-ia').classList.remove('escrevendo');
     $('b-ia').style.removeProperty('--prog');
-    $('b-ia').innerHTML = `${ic('caneta')}<span>${Object.keys(S.ia).length ? 'Reescrever com IA de texto' : 'Escrever textos com IA de texto'}</span>`;
+    $('b-ia').innerHTML = `${ic('caneta')}<span>${Object.keys(S.ia).length ? 'Rewrite with text AI' : 'Write copy with text AI'}</span>`;
     if (Object.keys(S.ia).length) render('ia');
   }
 }
@@ -759,7 +759,7 @@ async function aplicarAjustes(novos, { texto, alvo, resp }) {
   const modo = resp.modo || 'ajuste';
   // "ambos": besides the free style, Jev swapped ready-made options for the piece — those go in and lock as in a command
   const mud = (modo === 'ambos' || modo === 'biblioteca') && ALVOS[alvo] ? aplicarEscolhas(resp, alvo) : [];
-  if (mud.length) travarAlvo(alvo, 'seu comando');
+  if (mud.length) travarAlvo(alvo, 'your command');
   guardarAjustes(novos);
   render('ajuste');
   const pecas = pecasDe(novos);
@@ -779,7 +779,7 @@ function removerAjuste(id) {
   versao({ motivo: 'ajuste', alvo: alvoDasPecas(a.pecas), rotulo: `✕ ${a.rotulo}` });
 }
 
-// ------------------------------------------------------------------ 🎯 comandos por voz ("agora muda o logo pra ficar tipo selo")
+// ------------------------------------------------------------------ 🎯 comandos por voz ("change the logo to look like a badge")
 function mostrarCmdVivo(html, classe = '') { const e = $('cmd-vivo'); e.innerHTML = html; e.className = 'cmd-vivo ' + classe; e.hidden = false; clearTimeout(e._t); }
 function ocultarCmdVivo(depois = 0) { const e = $('cmd-vivo'); if (!e) return; clearTimeout(e._t); if (depois) e._t = setTimeout(() => { e.hidden = true; }, depois); else e.hidden = true; }
 function aoRotearComando(d, seg) {
@@ -798,7 +798,7 @@ async function rotearSeg(seg) {
   try { d = await window.JevKit.api('/api/rota', { ultima: seg.texto, exemplo: S.exemplo || undefined }, { label: '🎯 Roteador', silent: true }); }
   catch { d = { tipo: 'descrever_negocio', p_tipo: 0 }; }
   seg.roteando = false;
-  if (!S.segs.includes(seg)) return; // a fala foi trocada enquanto isso
+  if (!S.segs.includes(seg)) return; // the utterance changed in the meantime
   const eComando = (TIPOS_COMANDO.includes(d.tipo) && d.p_tipo >= 0.55) || (d.tipo === 'outra' && d.p_tipo >= 0.8);
   const antes = seg.otimista;
   if (eComando) {
@@ -835,10 +835,10 @@ function travarAlvo(alvo, motivo) {
   S.travas[alvo] = { motivo, t: Date.now() };
 }
 function motivoTravaVisivel(motivo) {
-  if (motivo === 'seu comando') return 'your command';
+  if (motivo === 'your command') return 'your command';
   const daVersao = /^da v(\d+)$/.exec(motivo || '');
   if (daVersao) return `from v${daVersao[1]}`;
-  const voltouPara = /^voltou para a v(\d+)$/.exec(motivo || '');
+  const voltouPara = /^restored version v(\d+)$/.exec(motivo || '');
   if (voltouPara) return `restored to v${voltouPara[1]}`;
   return motivo;
 }
@@ -853,7 +853,7 @@ function acenderAlvo(alvo) { const id = { marca: 'painel-marca', site: 'painel-s
 function renderTravas() {
   const por = { marca: [], site: [], posts: [], email: [], ads: [] };
   for (const [alvo, t] of Object.entries(S.travas)) if (por[PAINEL_ALVO[alvo]]) por[PAINEL_ALVO[alvo]].push([alvo, t]);
-  // os ajustes de estilo ativos: uma fita em cada monitor que o ajuste muda, logo abaixo da trava
+  // active style adjustments: a ribbon appears on each monitor changed by the adjustment, just below the lock
   const aj = { site: [], posts: [], email: [], ads: [] };
   for (const a of S.ajustes) for (const x of a.pecas) aj[TV_PECA[x]].push(a);
   for (const [painel, lista] of Object.entries(por)) {
@@ -912,11 +912,11 @@ async function executarComando({ texto, tipo, alvo, p, pAlvo }) {
     try { resp = await pedirComando({ comando: texto, tipo, alvo, atuais: rotulosAlvo(alvo) }); }
     catch (e) {
       if (alvo !== 'tudo') { mostrarCmdVivo(`${ic('alerta')}Could not apply it: ${esc(e.message)}`, 'erro'); ocultarCmdVivo(5000); return; }
-      resp = null; // sem resposta, "tudo" segue como antes: refaz tudo com o pedido
+      resp = null; // without a response, "all" works as before: rebuild everything from the request
     }
   }
   const novos = ajustesDe(resp);
-  if (novos.length) { await aplicarAjustes(novos, { texto, alvo, resp }); return; } // estilo livre: aplica por cima, sem refazer nada
+  if (novos.length) { await aplicarAjustes(novos, { texto, alvo, resp }); return; } // free-form style: apply on top without rebuilding
   if (alvo === 'tudo' && tipo === 'comando_de_edicao') { // overall style with no possible adjustment: becomes a description and rebuilds everything (locks still apply)
     const seg = [...S.segs].reverse().find((x) => x.texto === texto); if (seg) seg.tipo = 'descricao';
     mostrarFala(); mostrarCmdVivo(`${ic('alvo')}Overall style: rebuilding everything from your request`, 'feito'); ocultarCmdVivo(3500);
@@ -934,7 +934,7 @@ async function executarComando({ texto, tipo, alvo, p, pAlvo }) {
   mostrarCmdVivo(`${ic('alvo')}Changing <b>${esc(nome)}</b>: “${esc(texto)}”…`, 'executando');
   await versao({ motivo: 'fala' }); // guarantees the version from before the command (does not duplicate an existing one)
   const mud = aplicarEscolhas(resp, alvo);
-  travarAlvo(alvo, 'seu comando');
+  travarAlvo(alvo, 'your command');
   render('comando'); acenderAlvo(alvo);
   const txt = mud.length ? mud.slice(0, 4).map((m) => `${esc(META[m.q].rotulo)}: <b>${esc(rotuloOpcao(m.q, m.id))}</b> <span class="dim">${fmt.pct(m.p)}</span>`).join(' · ') : 'Jev thought it was already like that';
   mostrarCmdVivo(`${ic('alvo')}<b>${esc(cap(nome))}</b> → ${txt} · ${ic('cadeado')}`, 'feito'); ocultarCmdVivo(6500);
@@ -973,7 +973,7 @@ async function desfazerAlvo(alvo, texto) {
   const mudouSel = !!ant.sel && qs.some((q) => ant.sel[q] != null) && selDe(ant.sel) !== atual;
   if (mudouSel) {
     for (const q of qs) if (ant.sel[q] != null) S.T[q] = ant.sel[q];
-    S.travas[alvo] = { motivo: `voltou para a v${ant.n}`, t: Date.now() };
+    S.travas[alvo] = { motivo: `restored version v${ant.n}`, t: Date.now() };
   }
   const pecasAj = ajAnt ? pecasDe([...S.ajustes.filter(toca), ...ajAnt]) : [];
   if (ajAnt) S.ajustes = S.ajustes.filter((a) => !toca(a)).concat(ajAnt);
@@ -1183,7 +1183,7 @@ window.estudio = {
   get ajustes() { return JSON.parse(JSON.stringify(S.ajustes)); },
   // sem tipo/alvo = comando digitado (o servidor roteia); com tipo/alvo = caminho da voz (como se o roteador tivesse decidido)
   comando: (t, tipo, alvo) => enfileirarComando(tipo && alvo ? { texto: t, tipo, alvo, p: 1, pAlvo: 1 } : { texto: t }),
-  forcar: (q, id) => { S.T[q] = id; render('teste'); return ultimoCtx && ultimoCtx.marca.estilo; }, // gancho de teste
+  forcar: (q, id) => { S.T[q] = id; render('teste'); return ultimoCtx && ultimoCtx.marca.estilo; }, // test hook
   soltar: (q) => { delete S.T[q]; render('teste'); },
   get filaComandos() { return S.filaCmd; },
 };

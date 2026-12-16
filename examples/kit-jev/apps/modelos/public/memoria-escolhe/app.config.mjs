@@ -1,10 +1,10 @@
-// Memória que Escolhe o que Guardar — a cada mensagem o Jev decide se vale lembrar, que tipo de lembrança é e se é dado sensível.
-// Para adaptar: troque as regras da memória (contexto.regras), os tipos de memória (TIPOS) e as conversas de exemplo.
+// Memory That Chooses What to Keep: for each message, Jev decides whether it is worth remembering, its type, and whether it contains sensitive data.
+// To adapt: replace the memory rules (`contexto.regras`), memory types (`TIPOS`), and sample conversations.
 const TIPOS = [
-  { id: 'fato_pessoal', rotulo: 'Fato pessoal', icone: '🏠', desc: 'fato estável da vida da pessoa: profissão, negócio, cidade, família, pet, aniversário, alergia' },
-  { id: 'tarefa_pendente', rotulo: 'Tarefa pendente', icone: '📌', desc: 'algo que ainda vai acontecer e não pode ser esquecido: encomenda, entrega, compromisso, pagamento, "me lembra de…", com ou sem prazo' },
-  { id: 'nada', rotulo: 'Nada a guardar', icone: '💬', desc: 'nada para o futuro: cumprimento, agradecimento, elogio, pergunta pontual, desabafo ou comentário do momento' },
-  { id: 'preferencia', rotulo: 'Preferência', icone: '⭐', desc: 'gosto ou jeito de trabalhar da pessoa: como quer ser chamada, formato das respostas, horários, o que ama ou odeia ("prefiro…", "odeio…", "sempre…")' },
+  { id: 'fato_pessoal', rotulo: 'Personal fact', icone: '🏠', desc: 'A stable fact about someone’s life: job, business, city, family, pet, birthday, or allergy.' },
+  { id: 'tarefa_pendente', rotulo: 'Pending task', icone: '📌', desc: 'Something that will happen and must not be forgotten: an order, delivery, appointment, payment, or a reminder, with or without a due date.' },
+  { id: 'nada', rotulo: 'Nothing to keep', icone: '💬', desc: 'Nothing useful for the future: greeting, thanks, compliment, one-off question, venting, or a passing comment.' },
+  { id: 'preferencia', rotulo: 'Preference', icone: '⭐', desc: 'A person’s preferences or work style: how to address them, response format, schedule, or things they like or dislike.' },
 ];
 
 const curto = (s, n = 80) => (s.length > n ? s.slice(0, n - 1).trimEnd() + '…' : s);
@@ -17,45 +17,45 @@ export default {
   categoria: 'construtores',
   ordem: 49,
   resumo: 'At every message, Jev decides in about 0.3 s whether it is worth keeping in the assistant memory, what kind of memory it is and whether it is sensitive data.',
-  descricao: 'Assistente que guarda tudo vira um depósito de lixo; o que não guarda nada irrita. Aqui o Jev julga cada mensagem do usuário (preferência, fato pessoal, tarefa pendente ou nada) e segura senha, documento e saúde até a pessoa autorizar, sem esperar um LLM pensar por 3 segundos.',
-  marcas: ['imediato', 'volume'],
+  descricao: 'An assistant that saves everything becomes clutter; one that remembers nothing is frustrating. Jev classifies each message as a preference, personal fact, pending task, or nothing, and holds passwords, ID details, and health information until the person authorizes them, without waiting three seconds for an LLM.',
+  marcas: ['instant', 'volume'],
   motor: 'conversa',
   tema: { acento: '#c4377f', acento2: '#9d8cf0' },
-  origem: 'comunidade: Jevmem (98,5% de acerto em 0,30 s, contra 2,8–4,3 s dos LLMs)',
+  origem: 'Community: Jevmem (98.5% accuracy in 0.30 s, compared with 2.8–4.3 s for LLMs)',
 
   contexto: {
-    assistente: 'Lume, assistente pessoal de IA da Bia, confeiteira que vende bolos e doces por encomenda; a memória dura de uma conversa para outra',
-    regras: 'Vale guardar o que continuará útil nas próximas conversas: gosto ou jeito de trabalhar, fato estável da vida da pessoa, tarefa ou prazo que ainda vai acontecer. Não vale guardar: cumprimento, agradecimento, elogio, pergunta pontual, comentário do momento. Dado sensível (senha, número de documento ou cartão, saúde, dívida, salário ou saldo) só entra na memória com autorização da pessoa.',
+    assistente: 'Lume is Bia’s personal AI assistant. Bia is a baker who sells made-to-order cakes and sweets; memory persists across conversations.',
+    regras: 'Keep information that will remain useful in future conversations: preferences or work style, stable facts about the person, and tasks or deadlines that have not happened yet. Do not keep greetings, thanks, compliments, one-off questions, or passing comments. Store sensitive data (passwords, ID or card numbers, health information, debt, salary, or bank balance) only with the person’s permission.',
   },
   editavel: {
     campo: 'regras',
-    rotulo: 'Regras da memória (o Jev lê isto a cada mensagem)',
-    botao: 'Regras',
-    ajuda: 'Teste: acrescente "nunca guarde nada sobre clientes" e mande "a Dona Lúcia odeia coentro".',
+    rotulo: 'Memory rules (Jev reads these for every message)',
+    botao: 'Rules',
+    ajuda: 'Try adding "never keep anything about customers," then send "Dona Lúcia hates cilantro."',
   },
 
   decisoes: [
     {
-      id: 'lembrar', tipo: 'noul', papel: 'contador', titulo: 'Vale lembrar', rotulo: 'vale lembrar', icone: '🧠', tom: 'bom', limiar: 0.5,
-      rotuloSim: 'guardar', rotuloNao: 'não guardar',
-      pergunta: 'Seguindo À RISCA as regras da memória (contexto.regras), a fala atual do usuário deve ser guardada para as PRÓXIMAS conversas? Se as regras mandam não guardar aquele tipo de coisa, a resposta é não.',
+      id: 'lembrar', tipo: 'noul', papel: 'contador', titulo: 'Worth remembering', rotulo: 'worth remembering', icone: '🧠', tom: 'bom', limiar: 0.5,
+      rotuloSim: 'keep', rotuloNao: 'do not keep',
+      pergunta: 'Strictly following the memory rules (`contexto.regras`), should the user’s current message be kept for FUTURE conversations? If the rules say not to keep this kind of information, answer no.',
     },
     {
-      id: 'tipo', tipo: 'choice', papel: 'destaque', titulo: 'Tipo de memória',
-      pergunta: 'Que tipo de memória a fala atual do usuário representa?',
+      id: 'tipo', tipo: 'choice', papel: 'destaque', titulo: 'Memory type',
+      pergunta: 'What type of memory does the user’s current message represent?',
       opcoes: TIPOS.map((t) => ({ id: t.id, rotulo: t.rotulo, icone: t.icone, desc: t.desc })),
     },
     {
-      id: 'sensivel', tipo: 'noul', papel: 'contador', titulo: 'Sensíveis seguradas', rotulo: 'dado sensível', icone: '🔒', tom: 'ruim', limiar: 0.5, alerta: true,
-      rotuloSim: 'sensível', rotuloNao: 'não',
-      pergunta: 'A fala atual do usuário traz dado sensível que não pode ir para a memória sem autorização: senha ou código de acesso, número de documento (CPF, RG) ou de cartão, informação de saúde (doença, alergia, remédio), dívida, salário ou saldo bancário?',
+      id: 'sensivel', tipo: 'noul', papel: 'contador', titulo: 'Sensitive data held', rotulo: 'sensitive data', icone: '🔒', tom: 'ruim', limiar: 0.5, alerta: true,
+      rotuloSim: 'sensitive', rotuloNao: 'no',
+      pergunta: 'Does the user’s current message contain sensitive data that must not be stored without permission: a password or access code, ID or card number, health information (condition, allergy, medication), debt, salary, or bank balance?',
     },
   ],
 
   conversa: {
     skin: 'chat-site',
-    titulo: 'Lume · assistente da Bia',
-    subtitulo: 'memória de longo prazo: o Jev decide o que fica',
+    titulo: 'Lume · Bia’s assistant',
+    subtitulo: 'long-term memory · Jev decides what to keep',
     avatar: '✨',
     participantes: {
       usuario: { nome: 'Bia', avatar: '👩‍🍳', lado: 'dir' },
@@ -64,33 +64,33 @@ export default {
     analisar: ['usuario'],
     voce: 'usuario',
     respondeComo: 'assistente',
-    placeholder: 'Escreva como a Bia (ex.: "meu aniversário é dia 3 de maio")',
-    abertura: 'Memória ligada: cada mensagem passa pelo Jev antes de ir para a memória.',
-    tituloPlacar: 'Memória',
+    placeholder: 'Write as Bia (e.g., "my birthday is May 3")',
+    abertura: 'Memory is on: Jev reviews every message before it can be stored.',
+    tituloPlacar: 'Memory',
     ritmo: 1.15,
-    // o Jev só decide; o cartão de memória é montado aqui, com o texto da própria pessoa
+    // Jev only classifies; this code builds the memory card from the person’s own text.
     responder(resp, fala, ctx, estado) {
       const lembrar = resp.lembrar && resp.lembrar.noul >= 0.5;
       const sensivel = resp.sensivel && resp.sensivel.noul >= 0.5;
       const tipo = TIPOS.find((t) => t.id === (resp.tipo && resp.tipo.choice));
       if (sensivel) {
         estado.seguradas = (estado.seguradas || 0) + 1;
-        const mascarado = curto(fala.texto).replace(/\d/g, '•'); // o código mascara os números antes de mostrar
-        if (lembrar) return cartao(`🔒 Dado sensível: «${mascarado}» fica fora da memória até você autorizar.`, 'pede autorização');
-        return cartao('🔒 Dado sensível: fica só nesta conversa, não vai para a memória.', 'protegido');
+        const mascarado = curto(fala.texto).replace(/\d/g, '•'); // Mask numbers before displaying the text.
+        if (lembrar) return cartao(`🔒 Sensitive data: «${mascarado}» stays out of memory until you authorize it.`, 'permission required');
+        return cartao('🔒 Sensitive data: it stays in this conversation and is not saved to memory.', 'protected');
       }
       if (lembrar) {
         (estado.memorias ||= []).push({ tipo: tipo ? tipo.id : 'outro', texto: fala.texto });
-        const rot = tipo && tipo.id !== 'nada' ? `${tipo.icone} ${tipo.rotulo.toLowerCase()}` : 'lembrança';
-        return cartao(`🧠 Guardei: «${curto(fala.texto)}»`, rot);
+        const rot = tipo && tipo.id !== 'nada' ? `${tipo.icone} ${tipo.rotulo.toLowerCase()}` : 'memory';
+        return cartao(`🧠 Saved: «${curto(fala.texto)}»`, rot);
       }
-      return cartao('💬 nada para guardar');
+      return cartao('💬 nothing to save');
     },
   },
 
   roteiros: [
     {
-      titulo: 'Primeira conversa',
+      titulo: 'First conversation',
       falas: [
         { quem: 'usuario', texto: 'oi Lume, bom diaa ☀️', esperado: { lembrar: false, tipo: 'nada', sensivel: false } },
         { quem: 'assistente', texto: 'Bom dia! Em que posso ajudar hoje?', fixa: true },
@@ -106,7 +106,7 @@ export default {
       ],
     },
     {
-      titulo: 'Dado sensível',
+      titulo: 'Sensitive data',
       falas: [
         { quem: 'usuario', texto: 'Lume, sou alérgica a camarão, nunca me sugere receita com frutos do mar', esperado: { lembrar: true, sensivel: true } },
         { quem: 'assistente', texto: 'Pode deixar: nada de frutos do mar nas sugestões de hoje.', fixa: true },

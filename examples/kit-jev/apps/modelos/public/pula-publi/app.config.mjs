@@ -1,5 +1,5 @@
-// Pula-Publi do YouTube — lê a transcrição trecho a trecho, marca publi, autopromoção, abertura e encerramento, e soma o tempo pulável.
-// Para adaptar: cole a transcrição do vídeo em trechos (inicio/fim em segundos + fala) e ajuste o contexto do canal.
+// YouTube Ad Skipper — reads the transcript section by section, labels ads, self-promotion, intros, and outros, and totals the skippable time.
+// To adapt: paste the video transcript as timed segments and update the channel context.
 const TRECHOS = [
   { id: 't1', inicio: 0, fim: 20, fala: '[vinheta] Fala, galera! Bem-vindos de volta ao Teste Sincero.', esperado: { tipo: 'abertura_encerramento', pular: true } },
   { id: 't2', inicio: 20, fim: 55, fala: 'Hoje eu passei 30 dias com o Sonora Air, um fone de R$ 199, pra ver se ele encara um de R$ 1.000. Spoiler: em uma coisa ele ganha.', esperado: { tipo: ['abertura_encerramento', 'conteudo'] } },
@@ -30,51 +30,51 @@ export default {
   categoria: 'vendas',
   ordem: 39,
   resumo: 'It reads the video transcript section by section and marks on the timeline the ad, the self-promo, the intro and the outro, with the time you can skip.',
-  descricao: 'Falar do produto testado é conteúdo; falar do banco que patrocina é publi, mesmo quando entra no meio de uma frase ("e falando em barulho…"). O Jev separa um do outro em cada trecho, as estrelas marcam a publi e o código soma quantos minutos dá para pular.',
-  marcas: ['volume', 'lista fechada'],
+  descricao: 'Talking about the product being reviewed is content; talking about the sponsoring bank is an ad, even when it appears mid-sentence (“speaking of noise…”). Jev separates them by segment, stars mark ads, and the code totals how much time can be skipped.',
+  marcas: ['volume', 'closed list'],
   motor: 'fluxo',
   tema: { acento: '#8fd400', acento2: '#22d3ee' },
 
   contexto: {
     canal: 'Teste Sincero — canal de reviews de tecnologia (fictício)',
-    video: '"Fone de R$ 199 vale a pena? Testei por 30 dias": review do fone Sonora Air, 15 minutos',
-    quem_usa: 'quem quer assistir só ao conteúdo e pular o resto',
+    video: '“Is the R$ 199 earbud worth it? I tested it for 30 days”: a 15-minute review of the Sonora Air',
+    quem_usa: 'someone who wants to watch only the main content and skip the rest',
   },
 
   decisoes: [
     {
-      id: 'tipo', tipo: 'choice', titulo: 'Tipo de trecho',
-      pergunta: 'Que tipo de trecho é este? Regras: marca patrocinadora pagando (cupom, link do patrocinador, "patrocinado por", vantagens do produto do patrocinador) → publi, mesmo quando entra no meio de uma frase sobre o assunto; o criador divulgando a si mesmo (like, inscrição, rede social, outro vídeo, curso ou loja dele) → autopromoção; vinheta, saudação e despedida → abertura ou encerramento; falar do produto analisado no vídeo é conteúdo, não publi.',
+      id: 'tipo', tipo: 'choice', titulo: 'Segment type',
+      pergunta: 'What kind of segment is this? Rules: paid sponsor promotion (coupon, sponsor link, “sponsored by,” or benefits of the sponsor’s product) → ad, even when it interrupts a sentence about the topic; creator promoting themself (like, subscribe, social media, another video, course, or store) → self-promotion; intro music, greeting, or goodbye → intro/outro; discussing the product being reviewed is content, not an ad.',
       opcoes: [
-        { id: 'conteudo', rotulo: 'Conteúdo', icone: '🎬', cor: '#22d3ee', desc: 'o assunto do vídeo: teste, explicação, opinião, prós e contras do produto analisado, veredito' },
-        { id: 'publi', rotulo: 'Publi', icone: '💰', cor: '#f43f5e', desc: 'propaganda paga de uma marca patrocinadora: "patrocinado por", cupom, link do patrocinador, vantagens do produto do patrocinador' },
-        { id: 'autopromocao', rotulo: 'Autopromoção', icone: '📣', cor: '#f59e0b', desc: 'o criador divulgando o próprio canal ou negócio: like, inscrição, sininho, Instagram, outro vídeo, curso ou loja dele' },
-        { id: 'abertura_encerramento', rotulo: 'Abertura / encerramento', icone: '👋', cor: '#a78bfa', desc: 'vinheta, saudação de boas-vindas, despedida, "até o próximo vídeo"' },
-        { id: 'outro', rotulo: 'Sem fala útil', icone: '⏸️', cor: '#64748b', desc: 'música, silêncio, erro de gravação ou fala cortada, sem conteúdo' },
+        { id: 'conteudo', rotulo: 'Content', icone: '🎬', cor: '#22d3ee', desc: 'the video topic: test, explanation, opinion, pros and cons of the reviewed product, or verdict' },
+        { id: 'publi', rotulo: 'Ad', icone: '💰', cor: '#f43f5e', desc: 'paid promotion from a sponsor: “sponsored by,” coupon, sponsor link, or sponsor-product benefits' },
+        { id: 'autopromocao', rotulo: 'Self-promotion', icone: '📣', cor: '#f59e0b', desc: 'the creator promoting their own channel or business: likes, subscriptions, Instagram, another video, course, or store' },
+        { id: 'abertura_encerramento', rotulo: 'Intro / outro', icone: '👋', cor: '#a78bfa', desc: 'intro music, welcome, goodbye, or “see you in the next video”' },
+        { id: 'outro', rotulo: 'No useful speech', icone: '⏸️', cor: '#64748b', desc: 'music, silence, recording error, or clipped speech with no content' },
       ],
     },
     {
-      id: 'pular', tipo: 'noul', titulo: 'Pode pular', rotulo: 'pular', icone: '⏭️', tom: 'acento', limiar: 0.6,
-      pergunta: 'Quem quer só o assunto do vídeo pode pular este trecho sem perder nada do conteúdo (teste, opinião, dica ou veredito sobre o produto analisado)?',
+      id: 'pular', tipo: 'noul', titulo: 'Can skip', rotulo: 'skip', icone: '⏭️', tom: 'acento', limiar: 0.6,
+      pergunta: 'Can someone who only wants the main topic skip this segment without missing any content (a test, opinion, tip, or verdict about the reviewed product)?',
     },
   ],
 
   fluxo: {
     layout: 'linha',
     colunas: 'tipo',
-    rotuloItem: 'Trecho da transcrição',
+    rotuloItem: 'Transcript segment',
     lote: 4,
     ritmo: 5500,
-    linha: { titulo: 'Linha do tempo do vídeo (★ = publi)', inicio: 'inicio', fim: 'fim', duracao: 900, estrela: { decisao: 'tipo', opcoes: ['publi'], alerta: true } },
+    linha: { titulo: 'Video timeline (★ = ad)', inicio: 'inicio', fim: 'fim', duracao: 900, estrela: { decisao: 'tipo', opcoes: ['publi'], alerta: true } },
     cartao: { titulo: 'tempo', texto: 'fala' },
-    entrada: { placeholder: 'Cole a fala de um trecho de vídeo e veja se é publi…', botao: 'Avaliar trecho' },
-    rotuloFeitos: 'trechos',
+    entrada: { placeholder: 'Paste a video segment transcript to see whether it is an ad…', botao: 'Review segment' },
+    rotuloFeitos: 'segments',
   },
 
-  // o que vai para o Jev: a posição do trecho no vídeo (ajuda a ver abertura e encerramento) e a fala
+  // Jev receives the segment position (useful for intros and outros) and the transcript.
   textoItem: (t) => `[${t.tempo} de 15:00] ${t.fala}`,
 
-  // contas do código: a duração de cada trecho somada por tipo
+  // The code totals each segment's duration by type.
   aoDecidir(item, resp, extra) {
     if (typeof item.inicio !== 'number') return;
     const dur = item.fim - item.inicio;
@@ -84,7 +84,7 @@ export default {
   },
   resumoExtra: (extra) => [
     { rotulo: 'publi', valor: mmss(extra.publi || 0) },
-    { rotulo: 'tempo pulável', valor: `${mmss(extra.pulavel || 0)} (${extra.total ? Math.round(((extra.pulavel || 0) / extra.total) * 100) : 0}%)` },
+    { rotulo: 'skippable time', valor: `${mmss(extra.pulavel || 0)} (${extra.total ? Math.round(((extra.pulavel || 0) / extra.total) * 100) : 0}%)` },
   ],
 
   dados: TRECHOS.map((t) => ({ ...t, tempo: `${mmss(t.inicio)}–${mmss(t.fim)}` })),

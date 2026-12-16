@@ -1,9 +1,9 @@
-// Caçador de Projetos para Freelancer — cada projeto novo da plataforma é lido contra o seu perfil: candidatar já, talvez ou pular.
-// Para adaptar: troque o perfil (contexto.perfil, editável na tela), o seu valor mínimo (MINIMO) e os projetos de exemplo.
+// Freelance Project Hunter — each new listing is compared with your profile: apply now, maybe, or skip.
+// To adapt: change the profile (editable on screen), minimum budget, and sample projects.
 
-const MINIMO = 500; // abaixo disto você nem abre o projeto (comparação feita pelo código, não pelo Jev)
-const reais = (v) => 'R$ ' + Math.round(v).toLocaleString('pt-BR');
-const LIMIAR_GOLPE = 0.6; // o alerta vermelho só acende com folga
+const MINIMO = 500; // The code filters out projects below this amount before Jev sees them.
+const reais = (v) => 'R$ ' + Math.round(v).toLocaleString('en-US');
+const LIMIAR_GOLPE = 0.6; // The red warning appears only above this confidence threshold.
 const golpe = (resp) => !!resp.sinal_de_golpe && resp.sinal_de_golpe.noul >= LIMIAR_GOLPE;
 
 export default {
@@ -13,61 +13,61 @@ export default {
   categoria: 'radares',
   ordem: 76,
   resumo: 'Every new project on the platform is read against your profile in seconds: apply now, maybe or skip, with a scam warning.',
-  descricao: 'O Jev lê cada projeto assim que ele é publicado e decide se combina com o que você faz, se o orçamento é justo para o escopo e se tem cara de golpe. Quem manda a proposta primeiro costuma levar: o aviso chega em segundos, e o golpe fica marcado em vermelho.',
-  marcas: ['volume', 'imediato'],
+  descricao: 'Jev reads each project as soon as it is posted and decides whether it matches your skills, whether the budget is fair for the scope, and whether it looks like a scam. Early proposals often win: alerts arrive in seconds, and suspected scams are marked in red.',
+  marcas: ['volume', 'immediate'],
   motor: 'fluxo',
   tema: { acento: '#d946ef', acento2: '#8b5cf6' },
-  origem: 'IDEIAS-100-APPS #76 — combina com você? orçamento? cliente com cara de problema?',
+  origem: 'IDEAS-100-APPS #76 — is it a fit, is the budget fair, and does the client look risky?',
 
   contexto: {
-    perfil: 'Sou a Bia Moreira, designer e especialista em automação no-code. Faço: identidade visual, embalagens e rótulos, landing pages no Framer e no Webflow, automações com Make, Zapier e n8n (planilhas, CRM, e-mail, WhatsApp), Notion e Airtable. NÃO faço: programação de backend, aplicativos nativos, edição de vídeo, ilustração, tráfego pago nem gestão de redes sociais.',
+    perfil: 'I am Bia Moreira, a designer and no-code automation specialist. I do brand identity, packaging and labels, Framer and Webflow landing pages, Make, Zapier, and n8n automations (spreadsheets, CRM, email, WhatsApp), Notion, and Airtable. I do NOT do backend development, native apps, video editing, illustration, paid advertising, or social media management.',
   },
-  editavel: { campo: 'perfil', rotulo: 'Seu perfil (o Jev lê isto)', botao: 'Perfil', ajuda: 'Escreva o que você faz e o que não faz. Ex.: tire "edição de vídeo" do NÃO faço e aperte ▶ de novo.' },
+  editavel: { campo: 'perfil', rotulo: 'Your profile (Jev reads this)', botao: 'Profile', ajuda: 'Describe what you do and do not do. For example, remove “video editing” from NOT in my services and press ▶ again.' },
 
   decisoes: [
     {
-      id: 'acao', tipo: 'choice', titulo: 'O que fazer',
-      pergunta: 'Pelo perfil da freelancer (contexto.perfil), o que ela deve fazer com este projeto? Regra: candidatar já = o trabalho é do perfil, o escopo está claro e não há sinal de golpe; talvez = só parte do trabalho é do perfil ou o escopo está vago; pular = o trabalho não é do perfil, o orçamento é irrisório para o escopo ou há sinal de golpe (pagar para começar, teste grátis, sair da plataforma).',
+      id: 'acao', tipo: 'choice', titulo: 'Next step',
+      pergunta: 'Based on the freelancer’s profile (context.profile), what should she do with this project? Apply now = the work matches her profile, the scope is clear, and there are no scam signs; maybe = only part of the work matches or the scope is vague; skip = the work does not match, the budget is far too low for the scope, or there are scam signs (pay-to-start fee, unpaid test, or moving off-platform).',
       opcoes: [
-        { id: 'candidatar_ja', rotulo: 'Candidatar já', icone: '🚀', cor: '#34d399', desc: 'o trabalho é do perfil (design, landing page, automação no-code, Notion, Airtable) e o escopo está claro' },
-        { id: 'talvez', rotulo: 'Talvez', icone: '🤔', cor: '#fbbf24', desc: 'só parte do trabalho é do perfil, ou o escopo está vago: vale perguntar antes de propor' },
-        { id: 'pular', rotulo: 'Pular', icone: '⏭️', cor: '#94a3b8', desc: 'o trabalho não é do perfil, o orçamento é irrisório para o escopo, ou o projeto tem cara de golpe' },
+        { id: 'candidatar_ja', rotulo: 'Apply now', icone: '🚀', cor: '#34d399', desc: 'the work matches the profile (design, landing pages, no-code automation, Notion, Airtable) and the scope is clear' },
+        { id: 'talvez', rotulo: 'Maybe', icone: '🤔', cor: '#fbbf24', desc: 'only part of the work matches the profile or the scope is vague; ask before proposing' },
+        { id: 'pular', rotulo: 'Skip', icone: '⏭️', cor: '#94a3b8', desc: 'the work does not match the profile, the budget is far too low, or the project looks like a scam' },
       ],
     },
     {
-      id: 'sinal_de_golpe', tipo: 'noul', titulo: 'Sinal de golpe', rotulo: 'sinal de golpe', icone: '🚩', tom: 'ruim', alerta: true, limiar: LIMIAR_GOLPE,
-      pergunta: 'O projeto tem sinal de golpe: pede para pagar taxa, kit ou cadastro para começar; pede trabalho grande de graça como "teste" ou concurso; quer levar a conversa para fora da plataforma logo de cara; ou promete ganho muito acima do normal para tarefa fácil?',
+      id: 'sinal_de_golpe', tipo: 'noul', titulo: 'Scam warning', rotulo: 'scam risk', icone: '🚩', tom: 'ruim', alerta: true, limiar: LIMIAR_GOLPE,
+      pergunta: 'Does the project show scam signs: an upfront fee, kit, or registration payment; a substantial unpaid “test” or contest; an immediate request to move off-platform; or unusually high pay for an easy task?',
     },
     {
-      id: 'orcamento_justo', tipo: 'score', titulo: 'Orçamento', inverter: true,
-      pergunta: 'O orçamento oferecido é justo para o escopo descrito, pelos preços comuns de freelancer no Brasil?',
+      id: 'orcamento_justo', tipo: 'score', titulo: 'Budget fairness', inverter: true,
+      pergunta: 'Is the offered budget fair for the described scope, based on typical freelance rates in Brazil?',
       niveis: [
-        { rotulo: 'irrisório', desc: 'paga uma pequena fração do que o trabalho vale' },
-        { rotulo: 'baixo', desc: 'abaixo do que o mercado cobra por esse escopo' },
-        { rotulo: 'justo', desc: 'compatível com o mercado para esse escopo' },
-        { rotulo: 'generoso', desc: 'acima do mercado para esse escopo, ou bom demais para ser verdade' },
+        { rotulo: 'far too low', desc: 'pays only a small fraction of the work’s value' },
+        { rotulo: 'low', desc: 'below the market rate for this scope' },
+        { rotulo: 'fair', desc: 'in line with the market rate for this scope' },
+        { rotulo: 'generous', desc: 'above the market rate for this scope, or too good to be true' },
       ],
     },
   ],
 
   fluxo: {
     colunas: 'acao',
-    rotuloItem: 'Projeto',
+    rotuloItem: 'Project',
     lote: 4,
     ritmo: 3800,
     cartao: { titulo: 'titulo', subtitulo: 'cliente', texto: 'descricao', meta: 'publicado', valor: 'orcamento', avatar: 'avatar' },
-    entrada: { placeholder: 'Cole a descrição de um projeto e veja se vale se candidatar…', botao: 'Avaliar projeto' },
-    rotuloFila: 'Projetos novos',
-    rotuloFeitos: 'projetos',
+    entrada: { placeholder: 'Paste a project description to see whether it is worth applying…', botao: 'Review project' },
+    rotuloFila: 'New projects',
+    rotuloFeitos: 'projects',
   },
   textoItem: (it) => `${it.titulo} — ${it.cliente} — ${it.descricao} — Orçamento: ${it.orcamento}`,
 
-  // o seu mínimo é conferido pelo código; o aviso no celular sai quando o Jev diz "candidatar já" com folga e sem golpe
+  // The code checks the minimum budget; send a phone alert for a confident, non-scam apply-now decision.
   cartaoExtra(item, resp) {
     const out = [];
-    if (typeof item.valorNum === 'number' && item.valorNum < MINIMO) out.push(`<span class="mj-chip medio" title="Seu mínimo: ${reais(MINIMO)}">💸 abaixo do seu mínimo</span>`);
+    if (typeof item.valorNum === 'number' && item.valorNum < MINIMO) out.push(`<span class="mj-chip medio" title="Your minimum: ${reais(MINIMO)}">💸 below your minimum</span>`);
     const a = resp.acao;
-    if (a && a.choice === 'candidatar_ja' && (a.probabilities?.candidatar_ja || 0) >= 0.7 && !golpe(resp)) out.push('<span class="mj-chip bom" title="Aviso enviado no celular em segundos">🔔 aviso enviado</span>');
+    if (a && a.choice === 'candidatar_ja' && (a.probabilities?.candidatar_ja || 0) >= 0.7 && !golpe(resp)) out.push('<span class="mj-chip bom" title="Alert sent to your phone in seconds">🔔 alert sent</span>');
     return out.join(' ');
   },
   aoDecidir(item, resp, extra) {
@@ -79,8 +79,8 @@ export default {
   resumoExtra(extra) {
     if (!extra.total) return [];
     return [
-      { rotulo: 'avisos no celular', valor: `${extra.avisos || 0} de ${extra.total}` },
-      { rotulo: 'golpes marcados', valor: String(extra.golpes || 0) },
+      { rotulo: 'phone alerts', valor: `${extra.avisos || 0} of ${extra.total}` },
+      { rotulo: 'scams flagged', valor: String(extra.golpes || 0) },
     ];
   },
 

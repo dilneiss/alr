@@ -1,8 +1,8 @@
-// A Fonte Diz Isso Mesmo? — para cada afirmação com citação, o Jev compara com a frase citada: sustenta, em parte, não sustenta ou contradiz.
-// Para adaptar: troque os pares (afirmação + frase da fonte) pelos do seu texto e, se quiser, as regras da pergunta "veredito".
-const LIMIAR = 0.7; // abaixo desta confiança o par vai para revisão humana
+// Does the Source Really Say That? Jev compares each cited claim with its quote and labels it supported, partly supported, unsupported, or contradicted.
+// To adapt: replace the claim/source pairs with your text and, if needed, adjust the `veredito` decision rules.
+const LIMIAR = 0.7; // Below this confidence, send the pair for human review.
 
-// um par = a afirmação do texto + a frase da fonte que ela cita
+// A pair consists of a claim in the text and the source sentence it cites.
 const par = (id, afirmacao, fonte, pagina, esperado) => ({ id, afirmacao, fonte, citacao: `📄 «${fonte}»`, onde: `relatório anual 2025, p. ${pagina}`, esperado });
 
 export default {
@@ -12,54 +12,54 @@ export default {
   categoria: 'construtores',
   ordem: 53,
   resumo: 'For every claim with a citation, Jev checks whether the quoted sentence supports what was said, and measures the overreach.',
-  descricao: 'Texto escrito por IA (ou por gente com pressa) cita a fonte e diz outra coisa. O Jev compara cada afirmação com a frase citada e decide em lote: sustenta, em parte, não sustenta ou contradiz. O que vem com pouca confiança vai para uma pessoa conferir.',
-  marcas: ['volume', 'limiar'],
+  descricao: 'AI-written text (or a rushed draft) cites a source but may say something different. Jev compares each claim with its quote and labels it in a batch: supported, partly supported, unsupported, or contradicted. Low-confidence pairs go to a person for review.',
+  marcas: ['volume', 'threshold'],
   motor: 'fluxo',
   tema: { acento: '#b8475f', acento2: '#7f8cf0' },
-  origem: 'TypeSafe: cookbook de checagem de citação; na Vals, empatou com modelos de ponta em afirmações de balanço (10-K)',
-  tarefa: 'checar se a frase citada da fonte sustenta cada afirmação de um texto',
+  origem: 'TypeSafe: citation-checking cookbook; tied with leading models on financial statement (10-K) claims in Vals',
+  tarefa: 'check whether the cited source sentence supports each claim in a text',
 
   contexto: {
-    texto_checado: 'rascunho de newsletter de investimentos, escrito com ajuda de IA, sobre a Ferragens Boa Obra S.A. (rede fictícia de lojas de material de construção do Sul)',
-    fonte: 'relatório anual 2025 da Ferragens Boa Obra S.A.',
-    regra: 'compare só a afirmação com a frase citada; não use conhecimento de fora',
+    texto_checado: 'Draft investment newsletter, written with AI assistance, about Ferragens Boa Obra S.A. (a fictional building-supply retailer in southern Brazil)',
+    fonte: 'Ferragens Boa Obra S.A. 2025 annual report',
+    regra: 'Compare only the claim with its cited sentence; do not use outside knowledge.',
   },
 
   decisoes: [
     {
-      id: 'veredito', tipo: 'choice', titulo: 'A fonte sustenta?',
-      pergunta: 'A frase citada da fonte sustenta a afirmação? Compare só as duas, sem usar conhecimento de fora. Regras: diz a mesma coisa, mesmo com outras palavras → sustenta; confirma uma parte, mas a afirmação acrescenta número, prazo, certeza, recorde ou "todos" que a frase não tem → em_parte; a frase fala de outra coisa e não confirma nem nega o ponto central → nao_sustenta; a frase diz o contrário do ponto central (direção oposta, negação, fato incompatível) → contradiz.',
+      id: 'veredito', tipo: 'choice', titulo: 'Does the source support it?',
+      pergunta: 'Does the cited source sentence support the claim? Compare only the two; do not use outside knowledge. Rules: it says the same thing, even in different words → Supported (`sustenta`); it confirms part but the claim adds a number, deadline, certainty, record, or "all" not in the quote → Partly supported (`em_parte`); it discusses something else and neither confirms nor denies the central point → Unsupported (`nao_sustenta`); it says the opposite of the claim’s central point (opposite direction, negation, or incompatible fact) → Contradicted (`contradiz`).',
       opcoes: [
-        { id: 'em_parte', rotulo: 'Em parte', icone: '🌗', cor: '#fb923c', desc: 'confirma uma parte, mas a afirmação vai além: acrescenta número, prazo, certeza, recorde ou "todos" que a frase da fonte não diz' },
-        { id: 'contradiz', rotulo: 'Contradiz', icone: '❌', cor: '#f87171', desc: 'a frase da fonte diz o contrário do ponto central da afirmação: direção oposta (caiu × subiu), negação ou fato incompatível' },
-        { id: 'sustenta', rotulo: 'Sustenta', icone: '✅', cor: '#34d399', desc: 'a frase da fonte diz a mesma coisa que a afirmação, mesmo com outras palavras, e a afirmação não acrescenta nada' },
-        { id: 'nao_sustenta', rotulo: 'Não sustenta', icone: '❔', cor: '#94a3b8', desc: 'a frase da fonte fala de outra coisa: não confirma nem nega o ponto central da afirmação' },
+        { id: 'em_parte', rotulo: 'Partly supported', icone: '🌗', cor: '#fb923c', desc: 'The quote confirms part of the claim, but the claim goes further by adding a number, deadline, certainty, record, or "all".' },
+        { id: 'contradiz', rotulo: 'Contradicted', icone: '❌', cor: '#f87171', desc: 'The source says the opposite of the claim’s central point: opposite direction (fell vs. rose), negation, or incompatible fact.' },
+        { id: 'sustenta', rotulo: 'Supported', icone: '✅', cor: '#34d399', desc: 'The source says the same thing as the claim, even in different words, and the claim adds nothing.' },
+        { id: 'nao_sustenta', rotulo: 'Unsupported', icone: '❔', cor: '#94a3b8', desc: 'The source discusses something else and neither confirms nor denies the claim’s central point.' },
       ],
     },
     {
-      id: 'exagero', tipo: 'score', titulo: 'Exagero',
-      pergunta: 'Quanto a afirmação vai além do que a frase citada permite dizer?',
+      id: 'exagero', tipo: 'score', titulo: 'Overstatement',
+      pergunta: 'How far does the claim go beyond what the cited sentence supports?',
       niveis: [
-        { rotulo: 'nenhum', desc: 'diz o mesmo que a fonte, ou menos: resume, fica mais vaga ou mais cautelosa' },
-        { rotulo: 'leve', desc: 'estica um pouco: arredonda um número ou generaliza de leve' },
-        { rotulo: 'forte', desc: 'vai muito além: inventa número, prazo, certeza, recorde ou "todos", ou afirma o que a fonte não diz' },
+        { rotulo: 'none', desc: 'Says the same as the source or less: summarizes, is vaguer, or is more cautious.' },
+        { rotulo: 'mild', desc: 'Stretches the quote a little: rounds a number or makes a small generalization.' },
+        { rotulo: 'strong', desc: 'Goes much further: adds a number, deadline, certainty, record, or "all," or asserts something the source does not say.' },
       ],
     },
   ],
 
   fluxo: {
     colunas: 'veredito',
-    rotuloItem: 'Par para checar',
-    rotuloFila: 'Afirmações do rascunho',
+    rotuloItem: 'Claim to check',
+    rotuloFila: 'Draft claims',
     lote: 3,
     ritmo: 3800,
-    humano: { limiar: LIMIAR, rotulo: 'Revisão humana', icone: '🙋' },
-    cartao: { titulo: 'afirmacao', texto: 'citacao', meta: 'onde' },
+    humano: { limiar: LIMIAR, rotulo: 'Human review', icone: '🙋' },
+    cartao: { titulo: 'claim', texto: 'quote', meta: 'source location' },
     avatar: '📝',
-    entrada: { placeholder: 'Cole a afirmação e a frase da fonte. Ex.: Afirmação: as vendas dobraram. Fonte: "as vendas cresceram 18% no ano".', botao: 'Checar' },
-    rotuloFeitos: 'afirmações',
+    entrada: { placeholder: 'Paste the claim and source sentence. Example: Claim: sales doubled. Source: "sales grew 18% this year."', botao: 'Check' },
+    rotuloFeitos: 'claims',
   },
-  textoItem: (item) => `afirmação: "${item.afirmacao}" | frase citada da fonte: "${item.fonte}"`,
+  textoItem: (item) => `Claim: "${item.afirmacao}" | quoted source sentence: "${item.fonte}"`,
 
   aoDecidir(item, resp, extra) {
     const a = resp && resp.veredito;
@@ -72,8 +72,8 @@ export default {
   resumoExtra(extra) {
     if (!extra.total) return [];
     return [
-      { rotulo: 'afirmações com problema', valor: `${extra.problemas || 0} de ${extra.total}` },
-      { rotulo: 'para revisão humana', valor: String(extra.revisar || 0) },
+      { rotulo: 'claims with issues', valor: `${extra.problemas || 0} of ${extra.total}` },
+      { rotulo: 'for human review', valor: String(extra.revisar || 0) },
     ];
   },
 

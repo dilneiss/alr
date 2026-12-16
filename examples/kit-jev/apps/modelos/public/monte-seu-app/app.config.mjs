@@ -10,30 +10,30 @@ const CATALOGO = (await import(new URL('./catalogo.mjs' + new URL(import.meta.ur
 
 // sectors: [id, chip label, icon, criterion for Jev, how the business calls the customer]
 const SETORES = [
-  ['saude', 'Clinic', '🩺', 'health: clinic, practice, dentist, doctor, psychologist, physiotherapy, laboratory', 'paciente'],
-  ['beleza', 'Salon and aesthetics', '💇', 'beauty: hair salon, barbershop, manicure, aesthetics clinic, spa', 'cliente'],
-  ['moda', 'Clothing store', '👗', 'fashion: clothing store, shoes, accessories, jewellery, thrift store (physical or online)', 'cliente'],
-  ['varejo', 'Store and e-commerce', '🛍️', 'retail of other products: e-commerce, electronics, gifts, home and decor, cosmetics, grocery, pharmacy', 'cliente'],
-  ['comida', 'Restaurant', '🍕', 'food and drink: restaurant, pizzeria, snack bar, burger place, bar, bakery, sweet shop, food delivery', 'cliente'],
-  ['contabil', 'Accounting', '🧾', 'accounting firm, accountant, tax department serving companies', 'cliente'],
-  ['juridico', 'Law firm', '⚖️', 'law firm, lawyer, legal department, notary office', 'cliente'],
-  ['imoveis', 'Real estate', '🏠', 'real estate agency, estate agent, rentals, building management, construction company', 'cliente'],
-  ['educacao', 'School or course', '🎓', 'education: school, course, college, exam prep, language school, private tutor', 'aluno'],
-  ['fitness', 'Gym', '🏋️', 'gym, personal trainer, pilates studio, crossfit, sports school', 'aluno'],
-  ['servicos', 'Workshop and services', '🔧', 'technical services: car workshop, electrician, plumber, renovation, repair shop, cleaning', 'cliente'],
-  ['transporte', 'Transport', '🚚', 'transport: moving, freight, carrier, logistics, courier, deliveries', 'cliente'],
-  ['marketing', 'Marketing agency', '📣', 'marketing agency, advertising, social media, paid traffic manager', 'cliente'],
-  ['criador', 'Content creator', '🎬', 'content creator: youtuber, influencer, podcaster, streamer, whoever lives on videos and posts', 'seguidor'],
-  ['software', 'Software and AI', '💻', 'technology: programmer, developer, software company, startup, whoever builds with AI agents', 'usuário'],
-  ['consultoria', 'Consulting and B2B', '💼', 'consulting, services for companies, B2B sales, HR and recruitment, freelancer serving companies', 'cliente'],
-  ['pet', 'Pet shop', '🐾', 'pet shop, grooming, veterinary clinic, dog trainer', 'cliente'],
-  ['turismo', 'Hotel and tourism', '🏨', 'hotel, guesthouse, holiday rental, travel agency, tours', 'hóspede'],
-  ['financas', 'Finance and insurance', '🏦', 'finance: bank, fintech, insurance broker, credit, investments', 'cliente'],
-  ['industria', 'Industry and wholesale', '🏭', 'industry, factory, distributor, wholesale, supplier, sales representative', 'cliente'],
-  ['eventos', 'Events and photography', '🎉', 'events, parties, catering, wedding, photography, live music', 'cliente'],
-  ['pessoal', 'Personal use', '🏡', 'personal use, no company: the person talks about their own life, the house, the family (mother, children), studies or the job', 'você'],
-  ['outro', 'Other business', '🏷️', 'a business that is not in any option above', 'cliente'],
-  ['nao_disse', '', '❔', 'still impossible to tell: the person has not talked about a business, a job or their own life', 'cliente'],
+  ['saude', 'Clinic', '🩺', 'health: clinic, practice, dentist, doctor, psychologist, physiotherapy, laboratory', 'patient'],
+  ['beleza', 'Salon and aesthetics', '💇', 'beauty: hair salon, barbershop, manicure, aesthetics clinic, spa', 'client'],
+  ['moda', 'Clothing store', '👗', 'fashion: clothing store, shoes, accessories, jewellery, thrift store (physical or online)', 'client'],
+  ['varejo', 'Store and e-commerce', '🛍️', 'retail of other products: e-commerce, electronics, gifts, home and decor, cosmetics, grocery, pharmacy', 'client'],
+  ['comida', 'Restaurant', '🍕', 'food and drink: restaurant, pizzeria, snack bar, burger place, bar, bakery, sweet shop, food delivery', 'customer'],
+  ['contabil', 'Accounting', '🧾', 'accounting firm, accountant, tax department serving companies', 'client'],
+  ['juridico', 'Law firm', '⚖️', 'law firm, lawyer, legal department, notary office', 'client'],
+  ['imoveis', 'Real estate', '🏠', 'real estate agency, estate agent, rentals, building management, construction company', 'client'],
+  ['educacao', 'School or course', '🎓', 'education: school, course, college, exam prep, language school, private tutor', 'student'],
+  ['fitness', 'Gym', '🏋️', 'gym, personal trainer, pilates studio, crossfit, sports school', 'member'],
+  ['servicos', 'Workshop and services', '🔧', 'technical services: car workshop, electrician, plumber, renovation, repair shop, cleaning', 'client'],
+  ['transporte', 'Transport', '🚚', 'transport: moving, freight, carrier, logistics, courier, deliveries', 'client'],
+  ['marketing', 'Marketing agency', '📣', 'marketing agency, advertising, social media, paid traffic manager', 'client'],
+  ['criador', 'Content creator', '🎬', 'content creator: youtuber, influencer, podcaster, streamer, whoever lives on videos and posts', 'follower'],
+  ['software', 'Software and AI', '💻', 'technology: programmer, developer, software company, startup, whoever builds with AI agents', 'user'],
+  ['consultoria', 'Consulting and B2B', '💼', 'consulting, services for companies, B2B sales, HR and recruitment, freelancer serving companies', 'client'],
+  ['pet', 'Pet shop', '🐾', 'pet shop, grooming, veterinary clinic, dog trainer', 'pet owner'],
+  ['turismo', 'Hotel and tourism', '🏨', 'hotel, guesthouse, holiday rental, travel agency, tours', 'guest'],
+  ['financas', 'Finance and insurance', '🏦', 'finance: bank, fintech, insurance broker, credit, investments', 'client'],
+  ['industria', 'Industry and wholesale', '🏭', 'industry, factory, distributor, wholesale, supplier, sales representative', 'client'],
+  ['eventos', 'Events and photography', '🎉', 'events, parties, catering, wedding, photography, live music', 'client'],
+  ['pessoal', 'Personal use', '🏡', 'personal use, no company: the person talks about their own life, the house, the family (mother, children), studies or the job', 'you'],
+  ['outro', 'Other business', '🏷️', 'a business that is not in any option above', 'client'],
+  ['nao_disse', '', '❔', 'still impossible to tell: the person has not talked about a business, a job or their own life', 'client'],
 ].map(([id, rotulo, icone, desc, cliente]) => ({ id, rotulo, icone, desc, cliente }));
 
 // channels: how the customer arrives or where the problem happens
@@ -49,7 +49,7 @@ const CANAIS = [
   ['nao_disse', '', '❔', 'the person has not said yet how the customer arrives or where the problem happens'],
 ].map(([id, rotulo, icone, desc]) => ({ id, rotulo, icone, desc }));
 
-// pains: the problem the person wants to solve ({cliente} becomes "paciente", "aluno"… according to the sector)
+// Pains: the problem the person wants to solve ({cliente} becomes "patient", "student", etc. by sector)
 const DORES = [
   ['atendimento', 'customer service', '🙋', 'customer service: answering questions, taking orders without mistakes, booking times, serving well and fast (the problem is answering and serving)'],
   ['some', '{cliente} who vanishes', '👻', 'customer who vanishes: books and does not show, cancels, reschedules, gives up, stops replying, does not buy again'],
@@ -91,7 +91,7 @@ export default {
   ordem: 0.95,
   resumo: 'Tell it your business and your problem out loud: the hub apps rearrange as you speak and the right one rises to the top.',
   descricao: 'On every pause in your speech, ONE call to Jev builds your profile (sector, channel and pain) and judges every app in the hub, one by one: "does this one solve what you told?" There are ~100 decisions in under a second, and the whole wall changes places while you speak. To adapt, replace the catalog with your products or services: "describe what you need and the right one rises".',
-  marcas: ['imediato', 'volume', 'lista fechada', 'limiar'],
+  marcas: ['instant', 'volume', 'closed list', 'threshold'],
   motor: 'palco',
   tema: { acento: '#B23A22', acento2: '#17140F', modo: 'claro' },
   palco: {
@@ -100,12 +100,12 @@ export default {
   },
   catalogo: CATALOGO,
   setores: SETORES, canais: CANAIS, dores: DORES,
-  chaveDe,   // id do app → chave da pergunta (a_recepcionista_whatsapp)
-  // podium: ≥ 35% enters (below 50% stays "maybe"), and only after the person said the problem or an app passed 60%
+  chaveDe,   // app ID → question key (a_recepcionista_whatsapp)
+  // The podium starts at ≥ 35% (below 50% it remains "maybe"), only after the person named a problem or an app passed 60%.
   limiar: { podio: 0.5, combina: 0.35, forte: 0.6, minimoPalavras: 4 },
   contexto: {
     app: 'Jev app hub: the person tells their business and the problem they want to solve out loud, and the hub shows which apps solve it',
-    // the rule for "does it help?" lives here, once, and not repeated in the ~100 questions (measured: same accuracy, 40% cheaper)
+    // Keep the "does it help?" rule here once instead of repeating it in ~100 questions (same measured accuracy, 40% cheaper).
     regras_do_sim_e_nao: `YES when the app attacks the pain the person told, in their day to day. NO when the app is about another subject, even if it serves their sector; NO for technical pieces of whoever programs with AI (cache, model or tool router, context compression, assistant memory, proof bench, playground), unless they program with AI; NO for games and demos; NO if they have not told any problem yet. If they corrected themselves (see depois_da_correcao), what they said last counts: what they said before and does not match the correction no longer counts.`,
   },
   decisoes: [
@@ -130,7 +130,7 @@ export default {
     },
   ],
   jogadas: {
-    // on every pause in the speech: the profile (3 choices) + a "does it help?" per app. The page may send `ids` to judge only a few.
+    // On every speech pause: the profile (3 choices) plus one "does it help?" question per app. The page may pass `ids` to limit the set.
     ouvir: {
       estado: (d) => {
         const fala = corta(d.texto, 1400), depois = depoisDaCorrecao(fala);
@@ -148,7 +148,7 @@ export default {
       },
     },
   },
-  // common businesses, spoken the way people speak: the expected profile and some apps that MUST answer YES or NO
+  // Common business descriptions as spoken by people: expected profile and apps that MUST answer YES or NO.
   testes: [
     t('clinic losing patients', 'Eu tenho uma clínica odontológica. Os pacientes marcam pelo WhatsApp e depois simplesmente não aparecem, nem avisam.', { setor: 'saude', canal: 'whatsapp', dor: 'some' }, { 'recepcionista-whatsapp': true, 'trava-comandos': false, 'mestre-rpg': false }),
     t('clothing store on Instagram', 'Eu tenho uma loja de roupa feminina e vendo tudo pelo Instagram. Chega muita mensagem no direct perguntando preço e tamanho e eu não dou conta de responder.', { setor: 'moda', canal: 'redes', dor: ['atendimento', 'excesso'] }, { 'trava-comandos': false, 'contrato-lupa': false, 'redacao-enem': false }),

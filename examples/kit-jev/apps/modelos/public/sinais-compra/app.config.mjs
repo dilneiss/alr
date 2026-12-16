@@ -1,7 +1,7 @@
-// Radar de Sinais de Compra — posts, vagas e notícias das empresas-alvo viram sinal forte, médio ou nenhum, e o vendedor é avisado.
-// Para adaptar: troque o que você vende e o cliente ideal (contexto), os tipos de sinal e os posts de exemplo.
+// Buying Signal Radar — posts, job openings and news from target companies become strong, medium or no signals; alert the salesperson when appropriate.
+// To adapt: replace what you sell and your ideal customer (context), signal types and sample posts.
 
-const LIMIAR_AVISO = 0.75; // P(sinal forte) a partir da qual o código avisa o vendedor
+const LIMIAR_AVISO = 0.75; // Alert the salesperson when the probability of a strong signal reaches this threshold.
 
 export default {
   id: 'sinais-compra',
@@ -10,38 +10,38 @@ export default {
   categoria: 'radares',
   ordem: 78,
   resumo: 'Posts, job openings and news from target companies become a strong, medium or no signal, and the salesperson is only called when it is worth it.',
-  descricao: 'O Jev lê cada post, vaga ou notícia das empresas que você quer vender e decide a força do sinal de compra e o tipo (contratando, captou dinheiro, expansão, reclamou do concorrente, troca de liderança…). O aviso ao vendedor é regra do código, só para sinal forte com folga.',
+  descricao: 'Jev reads each post, job opening or news item from a target company and classifies the buying signal by strength and type (hiring, funding, expansion, competitor complaint, leadership change…). Code alerts the salesperson only when a strong signal clears the threshold.',
   marcas: ['volume', 'limiar'],
   motor: 'fluxo',
   tema: { acento: '#2ec27e', acento2: '#f6d32d' },
-  origem: 'IDEIAS-100-APPS #78 — contratando para X? captou dinheiro? reclamou do concorrente? → avisa o vendedor',
+  origem: 'IDEAS-100-APPS #78 — hiring for X? raised money? unhappy with a competitor? → alert the salesperson',
 
   contexto: {
-    o_que_vendemos: 'Somos a Atende+ (fictícia): automação de atendimento com chatbot de IA no WhatsApp e no site, triagem de mensagens e painel para a equipe de atendimento.',
-    cliente_ideal: 'empresas de 50 a 500 funcionários com muito contato de clientes: varejo, saúde, educação e serviços',
+    o_que_vendemos: 'We are Atende+ (fictional): customer support automation with an AI chatbot for WhatsApp and websites, message triage and a support team dashboard.',
+    cliente_ideal: 'Companies with 50 to 500 employees and high customer contact: retail, healthcare, education and services',
   },
 
   decisoes: [
     {
-      id: 'forca', tipo: 'choice', titulo: 'Força do sinal',
-      pergunta: 'Para quem vende automação de atendimento (contexto), qual é a força do sinal de compra neste post, vaga ou notícia? Regra: forte = dor de atendimento agora ou mudança que vira compra em semanas; médio = mudança que pode virar compra em meses; sem sinal = nada a ver com atendimento nem com compra.',
+      id: 'forca', tipo: 'choice', titulo: 'Signal strength',
+      pergunta: 'For a company selling customer support automation (context), how strong is the buying signal in this post, job opening or news item? Strong = an immediate support pain or a change likely to lead to a purchase within weeks; medium = a change that could lead to a purchase in months; no signal = unrelated to support or buying.',
       opcoes: [
-        { id: 'sinal_forte', rotulo: 'Sinal forte', icone: '🔥', cor: '#84cc16', desc: 'contratando vários atendentes ou montando central de atendimento, reclamação do atendimento ou da ferramenta atual, nova liderança de atendimento ou de experiência do cliente, expansão grande que vai multiplicar os clientes' },
-        { id: 'sinal_medio', rotulo: 'Sinal médio', icone: '🌤️', cor: '#fbbf24', desc: 'captou investimento, expansão pequena, contratando para tecnologia ou marketing, troca de liderança fora do atendimento' },
-        { id: 'sem_sinal', rotulo: 'Sem sinal', icone: '💤', cor: '#64748b', desc: 'prêmio, data comemorativa, post motivacional ou institucional, vaga sem relação com atendimento, empresa fora do perfil' },
+        { id: 'sinal_forte', rotulo: 'Strong signal', icone: '🔥', cor: '#84cc16', desc: 'hiring many support agents or building a support center; complaints about current support or tools; new customer experience or support leadership; major expansion that will multiply customers' },
+        { id: 'sinal_medio', rotulo: 'Medium signal', icone: '🌤️', cor: '#fbbf24', desc: 'raised funding, small expansion, hiring for technology or marketing, or a leadership change outside support' },
+        { id: 'sem_sinal', rotulo: 'No signal', icone: '💤', cor: '#64748b', desc: 'award, holiday, motivational or corporate post, job unrelated to support, or a company outside the target profile' },
       ],
     },
     {
-      id: 'tipo_sinal', tipo: 'choice', titulo: 'Tipo de sinal',
-      pergunta: 'Que tipo de acontecimento este post, vaga ou notícia mostra?',
+      id: 'tipo_sinal', tipo: 'choice', titulo: 'Signal type',
+      pergunta: 'What type of event does this post, job opening or news item show?',
       opcoes: [
-        { id: 'contratando', rotulo: 'contratando', icone: '🧑‍💼', desc: 'vaga aberta ou anúncio de contratação' },
-        { id: 'captou_investimento', rotulo: 'captou investimento', icone: '💰', desc: 'recebeu aporte, rodada de investimento ou empréstimo grande' },
-        { id: 'expansao', rotulo: 'expansão', icone: '📍', desc: 'abriu ou vai abrir lojas, unidades, cidades ou um produto novo' },
-        { id: 'dor_no_atendimento', rotulo: 'dor no atendimento', icone: '😩', desc: 'a empresa reclama do próprio atendimento: fila, volume de mensagens, demora, equipe sobrecarregada' },
-        { id: 'reclamou_de_concorrente', rotulo: 'reclamou do concorrente', icone: '🗯️', desc: 'reclama da ferramenta ou do fornecedor de atendimento que usa hoje, ou procura alternativa a ele' },
-        { id: 'troca_de_lideranca', rotulo: 'troca de liderança', icone: '🔄', desc: 'chegou diretor, gerente ou executivo novo' },
-        { id: 'nenhum', rotulo: 'nenhum', icone: '•', esconderChip: true, desc: 'nenhum desses acontecimentos (prêmio, data comemorativa, post motivacional, novidade de produto sem relação)' },
+        { id: 'contratando', rotulo: 'hiring', icone: '🧑‍💼', desc: 'an open role or hiring announcement' },
+        { id: 'captou_investimento', rotulo: 'raised funding', icone: '💰', desc: 'received funding, an investment round or a major loan' },
+        { id: 'expansao', rotulo: 'expansion', icone: '📍', desc: 'opened or plans to open stores, locations, cities or a new product line' },
+        { id: 'dor_no_atendimento', rotulo: 'support pain', icone: '😩', desc: 'the company complains about its support: queues, message volume, delays or an overloaded team' },
+        { id: 'reclamou_de_concorrente', rotulo: 'competitor complaint', icone: '🗯️', desc: 'complains about its current support tool or provider, or is looking for an alternative' },
+        { id: 'troca_de_lideranca', rotulo: 'leadership change', icone: '🔄', desc: 'a new director, manager or executive joined' },
+        { id: 'nenhum', rotulo: 'none', icone: '•', esconderChip: true, desc: 'none of these events (award, holiday, motivational post or unrelated product news)' },
       ],
     },
   ],
@@ -52,16 +52,16 @@ export default {
     lote: 4,
     ritmo: 3800,
     cartao: { titulo: 'empresa', subtitulo: 'fonte', texto: 'texto', meta: 'quando', avatar: 'avatar' },
-    entrada: { placeholder: 'Cole um post, vaga ou notícia de uma empresa-alvo e veja a força do sinal…', botao: 'Avaliar sinal' },
-    rotuloFila: 'Posts das empresas-alvo',
+    entrada: { placeholder: 'Paste a post, job opening or news item from a target company to see the signal strength…', botao: 'Assess signal' },
+    rotuloFila: 'Posts from target companies',
     rotuloFeitos: 'posts',
   },
   textoItem: (it) => `${it.empresa} (${it.fonte}): ${it.texto}`,
 
-  // o aviso ao vendedor é regra do código: sinal forte com folga
+  // Code alerts the salesperson only for a strong signal above the threshold.
   cartaoExtra(item, resp) {
     const pf = resp.forca && resp.forca.probabilities ? resp.forca.probabilities.sinal_forte || 0 : 0;
-    return pf >= LIMIAR_AVISO ? `<span class="mj-chip bom" title="P(sinal forte) = ${Math.round(pf * 100)}%">📣 avisar o vendedor</span>` : '';
+    return pf >= LIMIAR_AVISO ? `<span class="mj-chip bom" title="P(strong signal) = ${Math.round(pf * 100)}%">📣 alert the salesperson</span>` : '';
   },
   aoDecidir(item, resp, extra) {
     if (!resp.forca) return;
@@ -73,8 +73,8 @@ export default {
   resumoExtra(extra) {
     if (!extra.total) return [];
     return [
-      { rotulo: 'avisos ao vendedor', valor: `${extra.avisos || 0} de ${extra.total}` },
-      { rotulo: 'ruído ignorado', valor: String(extra.ruido || 0) },
+      { rotulo: 'salesperson alerts', valor: `${extra.avisos || 0} of ${extra.total}` },
+      { rotulo: 'noise ignored', valor: String(extra.ruido || 0) },
     ];
   },
 

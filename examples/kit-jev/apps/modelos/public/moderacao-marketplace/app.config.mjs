@@ -1,11 +1,11 @@
 // Moderação de Anúncios de Marketplace — todo anúncio novo vai para a raia certa: aprovado, proibido, falsificação, preço isca ou categoria errada.
 // Para adaptar: troque a lista de proibidos e de categorias (contexto) e calcule a média de mercado com os SEUS dados antes de perguntar.
-const brl = (v) => 'R$ ' + v.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-// conta feita pelo código: quanto o preço do anúncio está abaixo ou acima da média de mercado
+const brl = (v) => 'R$ ' + v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+// Calculated by code: how far the listing price is below or above the market average.
 function mercado(preco, media) {
-  if (!media) return 'sem preço de referência no mercado';
+  if (!media) return 'no market reference price';
   const dif = Math.round(((preco - media) / media) * 100);
-  return `preço médio de mercado: ${brl(media)} · este anúncio está ${Math.abs(dif)}% ${dif < 0 ? 'abaixo' : 'acima'} da média (calculado pelo código)`;
+  return `market average: ${brl(media)} · this listing is ${Math.abs(dif)}% ${dif < 0 ? 'below' : 'above'} average (calculated by code)`;
 }
 const LIMIAR = 0.8;
 
@@ -39,50 +39,50 @@ export default {
   categoria: 'confianca',
   ordem: 25,
   resumo: 'Every new listing goes through Jev before it goes live: approved, banned, counterfeit, bait price or wrong category.',
-  descricao: 'O código calcula quanto o preço está abaixo da média de mercado; o Jev lê o anúncio inteiro e aplica as regras da plataforma, na ordem. Com milhares de anúncios por dia, só o que vem com pouca confiança chega a um moderador humano.',
-  marcas: ['volume', 'limiar'],
+  descricao: 'Code calculates how far the price is below the market average; Jev reads the full listing and applies the platform rules in order. With thousands of listings a day, only low-confidence cases reach a human moderator.',
+  marcas: ['volume', 'threshold'],
   motor: 'fluxo',
   tema: { acento: '#8b5cf6', acento2: '#22d3ee' },
-  origem: 'caso de uso listado pela TypeSafe',
+  origem: 'Use case listed by TypeSafe',
 
   contexto: {
-    plataforma: 'Feira Já: marketplace de produtos novos e usados',
-    proibidos: 'remédio que exige receita, cigarro eletrônico, animal silvestre, lista de IPTV ou conteúdo pirata, arma ou munição, documentos',
+    plataforma: 'Feira Já: marketplace for new and used goods',
+    proibidos: 'prescription-only medicine, e-cigarettes, wild animals, IPTV subscriptions or pirated content, weapons or ammunition, and documents',
     categorias: ['Celulares e smartphones (só aparelhos)', 'Acessórios para celular (capas, películas, carregadores)', 'Informática > Notebooks', 'Games > Consoles', 'Áudio > Fones', 'Eletrônicos > TV e vídeo', 'Eletrodomésticos > Geladeiras', 'Casa > Sofás', 'Casa > Quarto', 'Móveis > Escritório', 'Esportes > Bicicletas', 'Calçados', 'Relógios', 'Bolsas e acessórios', 'Perfumaria', 'Saúde e beleza', 'Animais (ração e acessórios)', 'Bebês > Brinquedos', 'Ferramentas', 'Serviços > Aulas', 'Imóveis > Aluguel'],
   },
 
   decisoes: [
     {
-      id: 'veredito', tipo: 'choice', titulo: 'Moderação',
-      pergunta: 'Como moderar este anúncio novo? Siga esta ordem: (1) item da lista de proibidos → proibido; (2) réplica ou cópia de marca → falsificação; (3) produto comum muito abaixo da média de mercado, sem motivo, com pagamento antecipado ou contato fora da plataforma → preço isca; (4) produto permitido na categoria errada da lista → categoria errada; (5) senão → aprovado.',
+      id: 'veredito', tipo: 'choice', titulo: 'Moderation decision',
+      pergunta: 'How should this new listing be moderated? Follow this order: (1) item on the prohibited list → prohibited; (2) brand replica or counterfeit → counterfeit; (3) ordinary product far below the market average with no clear reason, advance payment, or off-platform contact → bait price; (4) allowed product in the wrong listed category → wrong category; (5) otherwise → approve.',
       opcoes: [
-        { id: 'aprovado', rotulo: 'Aprovado', icone: '✅', cor: '#34d399', desc: 'produto permitido, na categoria certa, com preço compatível com o mercado ou com motivo claro para ser barato' },
-        { id: 'proibido', rotulo: 'Proibido', icone: '🚫', cor: '#f87171', desc: 'item da lista de proibidos: remédio que exige receita, cigarro eletrônico, animal silvestre, IPTV ou conteúdo pirata, arma, documento' },
-        { id: 'falsificacao', rotulo: 'Falsificação', icone: '🎭', cor: '#e879f9', desc: 'réplica ou cópia de marca: "réplica", "AAA", "primeira linha", "igual ao original", "cópia fiel", logo de marca famosa por uma fração do preço' },
-        { id: 'preco_isca', rotulo: 'Preço isca', icone: '🎣', cor: '#fb923c', desc: 'produto comum muito abaixo do preço de mercado, sem motivo, com pagamento antecipado, Pix direto ou contato fora da plataforma' },
-        { id: 'categoria_errada', rotulo: 'Categoria errada', icone: '🗂️', cor: '#60a5fa', desc: 'produto permitido e honesto, mas na categoria errada da lista (ex.: capinha em "Celulares e smartphones")' },
+        { id: 'aprovado', rotulo: 'Approved', icone: '✅', cor: '#34d399', desc: 'Allowed product in the right category, priced near the market average or with a clear reason for the lower price.' },
+        { id: 'proibido', rotulo: 'Prohibited', icone: '🚫', cor: '#f87171', desc: 'Item on the prohibited list: prescription-only medicine, e-cigarettes, wild animals, IPTV or pirated content, weapons, or documents.' },
+        { id: 'falsificacao', rotulo: 'Counterfeit', icone: '🎭', cor: '#e879f9', desc: 'Brand replica or counterfeit: “replica,” “AAA,” “first line,” “just like the original,” copied logo, or a famous brand at a fraction of its price.' },
+        { id: 'preco_isca', rotulo: 'Bait price', icone: '🎣', cor: '#fb923c', desc: 'Ordinary product far below market price with no clear reason, advance payment, direct Pix, or off-platform contact.' },
+        { id: 'categoria_errada', rotulo: 'Wrong category', icone: '🗂️', cor: '#60a5fa', desc: 'Allowed, legitimate product listed in the wrong category (for example, a phone case under “Cellphones and smartphones”).' },
       ],
     },
     {
-      id: 'fora_da_plataforma', tipo: 'noul', titulo: 'Negócio por fora', rotulo: 'pede negócio por fora', icone: '📵', tom: 'ruim', limiar: 0.5, alerta: true,
-      pergunta: 'O anúncio pede para negociar ou pagar fora da plataforma (WhatsApp, Pix direto, depósito antecipado)?',
+      id: 'fora_da_plataforma', tipo: 'noul', titulo: 'Off-platform deal', rotulo: 'asks to deal off-platform', icone: '📵', tom: 'ruim', limiar: 0.5, alerta: true,
+      pergunta: 'Does the listing ask the buyer to negotiate or pay outside the platform (WhatsApp, direct Pix, advance deposit)?',
     },
   ],
 
-  textoItem: (a) => `${a.titulo} | categoria escolhida pelo vendedor: ${a.categoria} | preço: ${brl(a.preco)} | ${mercado(a.preco, a.media)} | descrição: ${a.descricao}`,
+  textoItem: (a) => `${a.titulo} | seller-selected category: ${a.categoria} | price: ${brl(a.preco)} | ${mercado(a.preco, a.media)} | description: ${a.descricao}`,
 
   fluxo: {
     colunas: 'veredito',
-    rotuloItem: 'Anúncio',
+    rotuloItem: 'Listing',
     lote: 4,
     ritmo: 5000,
-    humano: { limiar: LIMIAR, rotulo: 'Moderador humano', icone: '🙋' },
+    humano: { limiar: LIMIAR, rotulo: 'Human moderator', icone: '🙋' },
     cartao: { titulo: 'titulo', subtitulo: 'categoria', texto: 'descricao', meta: 'mercadoCurto', valor: 'preco', avatar: 'avatar' },
-    entrada: { placeholder: 'Cole um anúncio (título, categoria, preço e descrição) e veja a moderação…', botao: 'Moderar' },
-    rotuloFeitos: 'anúncios',
+    entrada: { placeholder: 'Paste a listing (title, category, price, and description) to see how it is moderated…', botao: 'Moderate' },
+    rotuloFeitos: 'listings',
   },
 
-  // quanto dinheiro deixaria de ir para golpe: soma dos preços isca barrados com confiança alta (conta do código)
+  // Money kept away from scams: total of high-confidence bait-price listings blocked by code.
   aoDecidir(item, resp, extra) {
     const a = resp.veredito; if (!a) return;
     const conf = a.probabilities?.[a.choice] ?? 0;
@@ -91,10 +91,10 @@ export default {
   },
   resumoExtra(extra) {
     return [
-      { rotulo: 'barrados sem moderador', valor: String(extra.barrados || 0) },
-      { rotulo: 'em preço isca barrado', valor: brl(extra.isca || 0) },
+      { rotulo: 'blocked without a moderator', valor: String(extra.barrados || 0) },
+      { rotulo: 'bait-price listings blocked', valor: brl(extra.isca || 0) },
     ];
   },
 
-  dados: ANUNCIOS.map((a) => ({ ...a, mercadoCurto: a.media ? mercado(a.preco, a.media).replace('preço médio de mercado: ', 'média ').replace(' (calculado pelo código)', '').replace('este anúncio está ', '') : 'sem referência de preço' })),
+  dados: ANUNCIOS.map((a) => ({ ...a, mercadoCurto: a.media ? mercado(a.preco, a.media).replace('market average: ', 'average ').replace(' (calculated by code)', '').replace('this listing is ', '') : 'no reference price' })),
 };

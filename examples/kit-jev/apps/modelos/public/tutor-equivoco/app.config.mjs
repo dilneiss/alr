@@ -3,11 +3,11 @@
 // Em matemática, a conta fica com o código: o código confere se a resposta está certa e o Jev só diz qual equívoco a explica.
 
 const EXERCICIOS = {
-  distancia_do_sol: { curto: '📘 Natal em Lisboa × Porto Alegre', longo: 'Se a distância explicasse, os dois hemisférios teriam verão ao mesmo tempo. Compare a temperatura do Natal em Lisboa e em Porto Alegre.' },
-  sol_mais_forte: { curto: '📘 Lanterna de frente × de lado', longo: 'Aponte uma lanterna de frente e depois inclinada para uma folha quadriculada: a mesma luz, espalhada, aquece menos cada quadradinho.' },
-  clima_nuvens: { curto: '📘 Horas de sol: junho × dezembro', longo: 'Tabela de nascer e pôr do sol em Curitiba em junho e em dezembro: o dia muda de tamanho, com ou sem nuvem.' },
-  inclinacao_eixo: { curto: '🚀 Desafio: e sem inclinação?', longo: 'O que aconteceria com as estações do ano se o eixo da Terra não fosse inclinado?' },
-  outro: { curto: '🗣️ Retomar com o professor', longo: 'Refazer a pergunta em dupla, com um globo e uma lanterna, antes de um exercício novo.' },
+  distancia_do_sol: { curto: '📘 Christmas in Lisbon vs. Porto Alegre', longo: 'If distance explained the seasons, both hemispheres would have summer at the same time. Compare the Christmas temperatures in Lisbon and Porto Alegre.' },
+  sol_mais_forte: { curto: '📘 Flashlight: straight vs. angled', longo: 'Shine a flashlight straight at graph paper, then at an angle: the same light spreads out and warms each square less.' },
+  clima_nuvens: { curto: '📘 Daylight hours: June vs. December', longo: 'Compare a table of sunrise and sunset times in Curitiba in June and December: day length changes, with or without clouds.' },
+  inclinacao_eixo: { curto: '🚀 Challenge: what if there were no tilt?', longo: 'What would happen to the seasons if Earth’s axis were not tilted?' },
+  outro: { curto: '🗣️ Review with the teacher', longo: 'Work through the question with a partner, using a globe and a flashlight, before trying a new exercise.' },
 };
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -18,55 +18,55 @@ export default {
   categoria: 'educacao',
   ordem: 68,
   resumo: 'The teacher pastes the class answers and each one lands in the lane of the misconception that explains it, with the right next exercise for that student.',
-  descricao: 'O Jev não dá nota: ele escolhe, numa lista fechada de equívocos conhecidos, qual ideia explica a resposta de cada aluno. Resposta ambígua vai para o professor, e a conta da turma (quantos acertaram, qual equívoco domina) é feita pelo código.',
-  marcas: ['volume', 'lista fechada', 'limiar'],
+  descricao: 'Jev does not grade students: it selects the known misconception that best explains each answer from a closed list. Ambiguous answers go to the teacher, and code calculates class statistics, including correct answers and the most common misconception.',
+  marcas: ['high volume', 'closed list', 'confidence threshold'],
   motor: 'fluxo',
   tema: { acento: '#f9c74f', acento2: '#43aa8b' },
-  origem: 'IDEIAS-100-APPS #68 — sonda em frações: 7/8, e o único erro foi o caso que dependia de conta',
+  origem: 'IDEAS-100-APPS #68 — a fractions probe: 7/8 answers were correct; the only mistake was the one requiring a calculation',
 
   contexto: {
-    turma: '7º ano B — Ciências, Escola Estadual Monte Azul (fictícia)',
-    pergunta: 'Por que é verão no Brasil quando é inverno na Europa?',
-    resposta_certa: 'O eixo da Terra é inclinado (cerca de 23,5°). Em dezembro o Hemisfério Sul recebe a luz do Sol mais de frente e por mais horas no dia; o Hemisfério Norte recebe de lado. Em junho é o contrário. A distância até o Sol quase não muda e não explica as estações.',
+    turma: '7th grade, class B — Science, Monte Azul State School (fictional)',
+    pergunta: 'Why is it summer in Brazil when it is winter in Europe?',
+    resposta_certa: 'Earth’s axis is tilted (about 23.5°). In December, the Southern Hemisphere receives more direct sunlight and has longer days; the Northern Hemisphere receives sunlight at an angle. It is the opposite in June. The distance from the Sun barely changes and does not explain the seasons.',
   },
 
   decisoes: [
     {
-      id: 'equivoco', tipo: 'choice', titulo: 'Equívoco',
-      pergunta: 'Qual ideia o aluno usa para explicar por que é verão no Brasil quando é inverno na Europa? Regra: se a resposta cita a inclinação do eixo da Terra (ou que cada hemisfério recebe a luz do Sol mais de frente numa época do ano), escolha a inclinação, mesmo que venha junto com outra ideia.',
+      id: 'equivoco', tipo: 'choice', titulo: 'Misconception',
+      pergunta: 'Which idea does the student use to explain why it is summer in Brazil when it is winter in Europe? Rule: if the answer mentions Earth’s tilted axis (or that each hemisphere receives more direct sunlight during part of the year), choose the tilt option even if another idea is also mentioned.',
       opcoes: [
-        { id: 'distancia_do_sol', rotulo: 'Distância do Sol', icone: '🪐', cor: '#fb923c', desc: 'a Terra, o Brasil ou a Europa fica mais perto ou mais longe do Sol (órbita oval, "afastada do Sol")' },
-        { id: 'sol_mais_forte', rotulo: 'Sol mais forte', icone: '🔥', cor: '#f87171', desc: 'o próprio Sol muda: "esquenta mais", "brilha mais forte", "solta mais calor" numa época do ano ou num lugar' },
-        { id: 'clima_nuvens', rotulo: 'Clima e nuvens', icone: '🌧️', cor: '#60a5fa', desc: 'explica pelo tempo ou pela geografia: nuvens, chuva, neve, vento, mar, florestas, polo gelado, "o Brasil é tropical"' },
-        { id: 'inclinacao_eixo', rotulo: 'Inclinação do eixo ✔', icone: '🌍', cor: '#34d399', desc: 'resposta certa: o eixo da Terra é inclinado, então cada hemisfério recebe a luz do Sol mais de frente (ou por mais horas) numa época do ano' },
-        { id: 'outro', rotulo: 'Outro / sem causa', icone: '❔', cor: '#94a3b8', desc: 'confunde com dia e noite (rotação), diz que o Sol gira em volta da Terra, chuta, "não sei" ou não explica a causa' },
+        { id: 'distancia_do_sol', rotulo: 'Distance from the Sun', icone: '🪐', cor: '#fb923c', desc: 'Earth, Brazil or Europe is closer to or farther from the Sun (oval orbit, "farther from the Sun")' },
+        { id: 'sol_mais_forte', rotulo: 'Stronger Sun', icone: '🔥', cor: '#f87171', desc: 'the Sun itself changes: "heats more", "shines brighter" or "gives off more heat" at a certain time of year or in a certain place' },
+        { id: 'clima_nuvens', rotulo: 'Weather and clouds', icone: '🌧️', cor: '#60a5fa', desc: 'explains it through weather or geography: clouds, rain, snow, wind, ocean, forests, frozen poles or "Brazil is tropical"' },
+        { id: 'inclinacao_eixo', rotulo: 'Tilted axis ✔', icone: '🌍', cor: '#34d399', desc: 'correct answer: Earth’s axis is tilted, so each hemisphere receives more direct sunlight (or longer daylight) during part of the year' },
+        { id: 'outro', rotulo: 'Other / no cause', icone: '❔', cor: '#94a3b8', desc: 'confuses it with day and night (rotation), says the Sun revolves around Earth, guesses, says "I do not know" or gives no cause' },
       ],
     },
     {
-      id: 'mistura', tipo: 'noul', titulo: 'Mistura ideias', rotulo: 'mistura com ideia errada', icone: '🧩', tom: 'medio', limiar: 0.6,
-      pergunta: 'A resposta cita a inclinação do eixo da Terra E TAMBÉM uma ideia errada (distância do Sol, Sol mais forte ou clima)? Se não cita a inclinação, responda não.',
+      id: 'mistura', tipo: 'noul', titulo: 'Mixed ideas', rotulo: 'mixes in a misconception', icone: '🧩', tom: 'medio', limiar: 0.6,
+      pergunta: 'Does the answer mention Earth’s tilted axis AND an incorrect idea (distance from the Sun, a stronger Sun or weather)? If it does not mention the tilt, answer no.',
     },
   ],
 
   fluxo: {
     colunas: 'equivoco',
-    rotuloItem: 'Resposta do aluno',
+    rotuloItem: 'Student answer',
     lote: 4,
     ritmo: 3800,
-    humano: { limiar: 0.75, rotulo: 'Professor revisa', icone: '🧑‍🏫' },
+    humano: { limiar: 0.75, rotulo: 'Teacher reviews', icone: '🧑‍🏫' },
     cartao: { titulo: 'aluno', subtitulo: 'turma', texto: 'resposta', avatar: 'avatar' },
-    entrada: { placeholder: 'Escreva uma resposta de aluno (ex.: "é porque o Sol fica mais perto da gente no verão")…', botao: 'Diagnosticar' },
-    rotuloFila: 'Respostas chegando',
-    rotuloFeitos: 'respostas',
+    entrada: { placeholder: 'Enter a student answer (for example: "the Sun is closer to us in summer")…', botao: 'Diagnose' },
+    rotuloFila: 'Incoming answers',
+    rotuloFeitos: 'answers',
   },
   textoItem: (it) => it.resposta,
 
-  // o próximo exercício sai do equívoco escolhido (texto nosso, não do Jev)
+  // The next exercise comes from our content, not from Jev.
   cartaoExtra(item, resp) {
     const ex = EXERCICIOS[resp.equivoco && resp.equivoco.choice];
     return ex ? `<span class="mj-chip info" title="${esc(ex.longo)}">${esc(ex.curto)}</span>` : '';
   },
-  // a conta da turma fica com o código
+  // Code calculates class statistics.
   aoDecidir(item, resp, extra) {
     const c = resp.equivoco && resp.equivoco.choice;
     if (!c) return;
@@ -76,12 +76,12 @@ export default {
   resumoExtra(extra) {
     const total = extra.total || 0;
     if (!total) return [];
-    const nomes = { distancia_do_sol: 'distância do Sol', sol_mais_forte: 'Sol mais forte', clima_nuvens: 'clima e nuvens', outro: 'outro / sem causa' };
+    const nomes = { distancia_do_sol: 'distance from the Sun', sol_mais_forte: 'stronger Sun', clima_nuvens: 'weather and clouds', outro: 'other / no cause' };
     const certos = extra.inclinacao_eixo || 0;
     const [pior, n] = Object.keys(nomes).map((k) => [k, extra[k] || 0]).sort((a, b) => b[1] - a[1])[0];
     return [
-      { rotulo: 'acertaram', valor: `${certos} de ${total} (${Math.round((certos / total) * 100)}%)` },
-      { rotulo: 'equívoco mais comum', valor: n ? `${nomes[pior]} (${n})` : '—' },
+      { rotulo: 'correct answers', valor: `${certos} of ${total} (${Math.round((certos / total) * 100)}%)` },
+      { rotulo: 'most common misconception', valor: n ? `${nomes[pior]} (${n})` : '—' },
     ];
   },
 

@@ -1,8 +1,8 @@
 // jev.js — a camada do Jev. Pergunta ao Jev (POST /api/decidir) no ritmo certo e aplica cada resposta em duas camadas:
 //  • contínua (não interrompe): porta recomendada + chip "Próximo para você", portas fechadas que se reorganizam,
-//    "Para você" dentro da lista aberta, "Sua trilha", chamada sob medida, inclusos que combinam, Lente do Jev;
+//    "Para você" dentro da lista aberta, "Your path", chamada sob medida, inclusos que combinam, Lente do Jev;
 //  • de ação (interrompe pouco): guiar, destacar item, responder a dúvida, montar a trilha, mostrar depoimento,
-//    convidar e segurar a saída — no máx. 1 a cada 10 s, sem repetir em 25 s, nunca com o pagamento/contato aberto.
+//    convidar e segurar a exit — no max. 1 a cada 10 s, sem repetir em 25 s, nunca com o pagamento/contato aberto.
 import {
   S, $, $$, html, raw, el, ICON, ICONE_SEC, now, RM, EASE, on, emit, pct, nomeSecao, emojiSecao, item, nomeItem, SEC, OFERTA,
   FAQ, faqItem, PRECO, precoTxt, comPreco, FORM, preencher, juntar, reordenar, fracaoVisivel, celular, novaVisitaEstado,
@@ -36,14 +36,14 @@ async function enviar() {
   if (document.hidden) return; // volta no visibilitychange
   const s = sinais(), k = chave(s);
   if (k === L.ultimaChave) { L.pendente = false; return; } // nada mudou: não chama
-  if (L.chamadas >= TETO) { L.pendente = false; lenteStatus('Limite desta visita atingido', 'erro'); return; }
+  if (L.chamadas >= TETO) { L.pendente = false; lenteStatus('This visit’s limit has been reached', 'erro'); return; }
   L.pendente = false; L.emVoo = true; L.ultimaEnvio = now(); L.ultimaChave = k; L.chamadas++;
   const visita = S.visita;
   lenteStatus('lendo…', 'lendo');
   S.enviados.push(s);
   if (S.enviados.length > 60) S.enviados.shift();
   try {
-    const r = await J().api('/api/decidir', { sinais: s }, { silent: true, label: S.simulando ? 'simulação' : 'visitante' });
+    const r = await J().api('/api/decidir', { sinais: s }, { silent: true, label: S.simulando ? 'simulation' : 'visitor' });
     L.erros = 0;
     if (visita === S.visita) aplicar(r, s);
   } catch (e) {
@@ -51,7 +51,7 @@ async function enviar() {
     L.ultimaChave = '';
     const semVerba = !!e && (e.code === 'budget_exhausted' || e.code === 'no_credits'); // orçamento do dia acabou: pausa longa
     L.pausaAte = now() + (semVerba ? 60000 : e && (e.status === 429 || e.code === 'rate_limited') ? 8000 : Math.min(15000, 2500 * L.erros));
-    lenteStatus(semVerba ? 'o orçamento de demonstração do Jev acabou por hoje' : e && e.status === 429 ? 'muitas leituras seguidas, pausando' : 'Jev indisponível, tentando de novo', 'erro');
+    lenteStatus(semVerba ? 'Jev’s demo budget ran out for today' : e && e.status === 429 ? 'Too many readings in a row; pausing' : 'Jev is unavailable; trying again', 'erro');
   } finally {
     L.emVoo = false;
     if (L.pendente) agendar(0);
@@ -101,7 +101,7 @@ function aplicar(r, s) {
 function montarLente() {
   $('#lente').innerHTML = String(html`<div class="lente-cab">
       <span class="lente-marca"><span class="jev-marca">${ICON('brilho')} Lente do Jev</span></span>
-      <span class="lente-st" id="lenteSt" data-st="espera"><i></i><span>aguardando você</span></span>
+      <span class="lente-st" id="lenteSt" data-st="espera"><i></i><span>waiting for you</span></span>
       <button type="button" class="lente-rec" id="lenteRec" aria-expanded="true" aria-controls="lenteCorpo" title="Recolher a lente">${ICON('chev', 'chev')}</button>
     </div>
     <div class="lente-corpo" id="lenteCorpo">
@@ -149,8 +149,8 @@ function lente(r) {
   trocaTexto($('#lvObjecao'), lab('objecoes', r.objecao.escolha)); $('#lpObjecao').textContent = pct(r.objecao.p);
   $('#lbEntrar').style.transform = `scaleX(${Math.max(0.02, Math.min(1, r.prob_entrar || 0))})`;
   $('#lvEntrar').textContent = pct(r.prob_entrar);
-  $('#lvLat').textContent = `última decisão ${J().fmt.ms(r.latency_ms)}`;
-  $('#lvDec').textContent = `${J().fmt.int(L.perguntas)} decisões em ${L.chamadas} ${L.chamadas === 1 ? 'chamada' : 'chamadas'}`;
+  $('#lvLat').textContent = `last decision ${J().fmt.ms(r.latency_ms)}`;
+  $('#lvDec').textContent = `${J().fmt.int(L.perguntas)} decisions in ${L.chamadas} ${L.chamadas === 1 ? 'call' : 'calls'}`;
   lenteStatus(`lido em ${J().fmt.ms(r.latency_ms)}`, 'ok');
   const [e, t] = LAB('perfis', r.perfil.escolha);
   const pill = $('#docaJev b');
@@ -193,7 +193,7 @@ function duvida(r) {
   if (!DUV.logadas.has(fid)) {
     DUV.logadas.add(fid);
     const f = faqItem(fid);
-    adaptou('duvida', `Dúvida do momento: ${emo} “${f.pergunta}” (${pct(ob.p)}), com a resposta oficial à mão`, { faq: fid, objecao: ob.escolha, p: ob.p });
+    adaptou('duvida', `Current question: ${emo} “${f.pergunta}” (${pct(ob.p)}), com a resposta oficial à mão`, { faq: fid, objecao: ob.escolha, p: ob.p });
   }
 }
 function marcarFaq() {
@@ -203,7 +203,7 @@ function marcarFaq() {
   it.classList.add('jev-duvida');
   let b = it.querySelector('.faq-jev');
   if (!b) { b = el(String(html`<span class="faq-jev"></span>`)); it.prepend(b); if (!RM()) b.animate([{ opacity: 0, transform: 'translateY(4px)' }, { opacity: 1, transform: 'none' }], { duration: 400, easing: EASE }); }
-  b.innerHTML = String(html`${ICON('brilho')}<b>Dúvida do momento</b><i>${pct(DUV.p)}</i>`);
+  b.innerHTML = String(html`${ICON('brilho')}<b>Current question</b><i>${pct(DUV.p)}</i>`);
 }
 function limparDuvida() {
   DUV.fid = null;
@@ -221,7 +221,7 @@ function atualizarChipDuvida(forcar) {
   const mostrar = !!DUV.fid && !DUV.vistas.has(DUV.fid) && !modal;
   if (DUV.fid) {
     const f = faqItem(DUV.fid);
-    const h = String(html`<span class="chip-rot">${ICON('brilho')} Dúvida do momento:</span><b>${f.pergunta}</b><span class="chip-abrir chip-abrir--sec">Ver a resposta oficial</span>`);
+    const h = String(html`<span class="chip-rot">${ICON('brilho')} Current question:</span><b>${f.pergunta}</b><span class="chip-abrir chip-abrir--sec">View the official answer</span>`);
     if (chip.dataset.html !== h) { chip.innerHTML = h; chip.dataset.html = h; }
   }
   if (mostrar !== DUV.visivel || forcar) {
@@ -240,7 +240,7 @@ function cartaoObjecao(fid, p, rot, porAcao) {
     <p class="cartao-tit">“${f.pergunta}”</p>
     <p class="cartao-resp">${f.resposta}</p>
     <span class="cartao-fonte">Resposta oficial · Perguntas frequentes</span>
-    <div class="cartao-bts"><button type="button" class="bt-cartao" data-objecao="sim" data-rot="${rot}">Era isso</button><button type="button" class="bt-cartao bt-cartao--sec" data-objecao="nao" data-rot="${rot}">Não era</button></div>`, porAcao ? 22000 : 30000);
+    <div class="cartao-bts"><button type="button" class="bt-cartao" data-objecao="sim" data-rot="${rot}">That’s it</button><button type="button" class="bt-cartao bt-cartao--sec" data-objecao="nao" data-rot="${rot}">That wasn’t it</button></div>`, porAcao ? 22000 : 30000);
   atualizarChipDuvida(true);
   return f;
 }
@@ -276,9 +276,9 @@ function seloDe(sec, tipo) {
   const s = sec.querySelector('.porta-selo');
   if (!tipo) { s.hidden = true; s.innerHTML = ''; return; }
   const txt = tipo === 'rec'
-    ? html`${ICON('brilho')}<b>Para você</b><span>${REC.motivo || 'pelo que você abriu'}</span><i>${pct(REC.p)}</i>`
-    : tipo === 'aceitou' ? html`${ICON('ok')}<b>Você abriu a sugestão do Jev</b>`
-      : html`${ICON('cima')}<b>Subiu para você</b><span>na nova ordem da página</span>`;
+    ? html`${ICON('brilho')}<b>Para você</b><span>${REC.motivo || 'based on what you opened'}</span><i>${pct(REC.p)}</i>`
+    : tipo === 'aceitou' ? html`${ICON('ok')}<b>You opened Jev’s suggestion</b>`
+      : html`${ICON('cima')}<b>Moved up for you</b><span>in the new page order</span>`;
   const novo = String(txt);
   if (s.innerHTML === novo && !s.hidden) return;
   s.innerHTML = novo; s.dataset.tipo = tipo; s.hidden = false;
@@ -303,7 +303,7 @@ on('secao', ({ id, aberta, origem }) => {
     sec.classList.remove('rec');
     seloDe(sec, 'aceitou');
     setTimeout(() => { if (!sec.classList.contains('rec')) seloDe(sec, null); }, 3200);
-    adaptou('aceitou', `Você abriu a sugestão do Jev: ${nomeSecao(id)}${origem === 'jev' ? ' (pelo chip)' : ''}`);
+    adaptou('aceitou', `You opened Jev’s suggestion: ${nomeSecao(id)}${origem === 'jev' ? ' (pelo chip)' : ''}`);
     REC = null;
     atualizarChip(true);
   } else if (sec.classList.contains('subiu')) { sec.classList.remove('subiu'); seloDe(sec, null); }
@@ -315,7 +315,7 @@ on('secao', () => { if (ULT) chamada(ULT); });
 const CHIP = { visivel: false, modo: 'normal', ate: 0 };
 function montarPalco() {
   $('#palco').innerHTML = String(html`<div class="cartao" id="cartao" hidden></div><button type="button" class="chip-prox chip-duvida" id="chipDuvida" hidden></button><button type="button" class="chip-prox" id="chipProx" data-origem="jev" hidden></button>`);
-  $('#chipDuvida').addEventListener('click', () => { if (!DUV.fid) return; evento(`pediu a resposta da dúvida: ${DUV.rot}`, true); cartaoObjecao(DUV.fid, DUV.p, DUV.rot, false); adaptou('resposta-pedida', `Você pediu a resposta oficial: ${DUV.rot}`, { faq: DUV.fid }); });
+  $('#chipDuvida').addEventListener('click', () => { if (!DUV.fid) return; evento(`requested an answer to the question: ${DUV.rot}`, true); cartaoObjecao(DUV.fid, DUV.p, DUV.rot, false); adaptou('resposta-pedida', `You requested the official answer: ${DUV.rot}`, { faq: DUV.fid }); });
   $('#palco').addEventListener('mouseenter', () => { CART.pausado = true; });
   $('#palco').addEventListener('mouseleave', () => { CART.pausado = false; });
 }
@@ -330,7 +330,7 @@ function atualizarChip(forcar) {
     baixo = sec.getBoundingClientRect().top > window.innerHeight / 2;
   }
   if (CHIP.modo === 'guiar' && now() > CHIP.ate) CHIP.modo = 'normal';
-  const conteudo = REC ? String(html`${CHIP.modo === 'guiar' ? html`<span class="chip-frase">${ICON('brilho')} Pelo que você abriu, isto é a sua cara</span>` : ''}
+  const conteudo = REC ? String(html`${CHIP.modo === 'guiar' ? html`<span class="chip-frase">${ICON('brilho')} Based on what you opened, this looks right for you</span>` : ''}
     <span class="chip-linha"><span class="chip-rot">Próximo para você:</span>${ICONE_SEC(REC.id)}<b>${nomeSecao(REC.id)}</b>${ICON(baixo ? 'baixo' : 'cima', 'chip-seta')}${CHIP.modo === 'guiar' ? html`<span class="chip-abrir">Abrir</span>` : ''}</span>`) : '';
   if (REC) { chip.dataset.ir = REC.id; if (chip.dataset.html !== conteudo) { chip.innerHTML = conteudo; chip.dataset.html = conteudo; } }
   chip.classList.toggle('guiar', CHIP.modo === 'guiar');
@@ -371,8 +371,8 @@ function reorganizar(r) {
   atualizarMapa(true);
   $('#mapaNota').textContent = 'reorganizada para você';
   const nomes = subiram.map((id) => `${emojiSecao(id)} ${nomeSecao(id)}`);
-  aviso(html`${ICON('reorg')}<span><b>A página se reorganizou para você.</b> ${nomes.length ? html`${juntar(nomes)} ${nomes.length === 1 ? 'subiu' : 'subiram'}` : ''}</span>${ICON('baixo')}`);
-  adaptou('reorg', nomes.length ? `A página se reorganizou: ${juntar(nomes)} ${nomes.length === 1 ? 'subiu' : 'subiram'}` : 'A página se reorganizou: nova ordem das portas fechadas', { ordem: [...cont.children].map((p) => p.dataset.sec) });
+  aviso(html`${ICON('reorg')}<span><b>The page has been rearranged for you.</b> ${nomes.length ? html`${juntar(nomes)} ${nomes.length === 1 ? 'subiu' : 'subiram'}` : ''}</span>${ICON('baixo')}`);
+  adaptou('reorg', nomes.length ? `The page was rearranged: ${juntar(nomes)} ${nomes.length === 1 ? 'subiu' : 'subiram'}` : 'The page was rearranged: nova ordem das portas fechadas', { ordem: [...cont.children].map((p) => p.dataset.sec) });
 }
 let avisoTm;
 function aviso(conteudo) {
@@ -403,7 +403,7 @@ function pinsDaLista(r) {
   S.pinsMax[d.secao] = Math.max(S.pinsMax[d.secao] || 0, pins[0] ? pins[0].p : 0);
 }
 
-// ------------------------------------------------------------------ Sua trilha (monta sozinha)
+// ------------------------------------------------------------------ Your path (monta sozinha)
 let TRILHA = null; // { chaves: {k: html} }
 const TRI = () => SEC(S.TIPO.trilhas);
 const DEPO = () => (S.TIPO.depoimentos ? SEC(S.TIPO.depoimentos) : null);
@@ -431,19 +431,19 @@ function suaTrilha(r, forcar) {
     { k: 'comece', rot: 'Comece por', corpo: html`<button type="button" class="mt-link" data-ir="${tri.id}" data-item="${tr.id}" data-origem="jev">${tr.nome}</button><span class="mt-sub">${tr.n} ${tr.n === 1 ? tri.unidade[0] : tri.unidade[1]}</span>` },
     { k: 'experimente', rot: st.rotulo_experimente || 'Experimente', corpo: exp ? html`<button type="button" class="mt-link" data-ir="${exp.secao}" data-item="${exp.id}" data-origem="jev">${nomeItem(exp.secao, exp.id)}</button><span class="mt-sub">${nomeSecao(exp.secao)}</span>`
       : html`<button type="button" class="mt-link" data-ir="${st.experimente_padrao.secao}" data-origem="jev">${preencher(st.experimente_padrao.texto)}</button>` },
-    { k: 'duvidas', rot: 'Tire dúvidas', corpo: html`${duv.length > 1 ? html`${duv[0]} e ${duv[1]}` : duv[0]}` },
-    { k: 'proximo', rot: 'Seu próximo passo', corpo: prox ? html`<button type="button" class="mt-link" data-ir="${prox}" data-origem="jev">${ICONE_SEC(prox)} ${nomeSecao(prox)}</button>` : html`<button type="button" class="mt-link" data-cta="trilha">${comPreco(S.D.conversao.cta)}</button>` },
+    { k: 'duvidas', rot: 'Get answers', corpo: html`${duv.length > 1 ? html`${duv[0]} e ${duv[1]}` : duv[0]}` },
+    { k: 'proximo', rot: 'Your next step', corpo: prox ? html`<button type="button" class="mt-link" data-ir="${prox}" data-origem="jev">${ICONE_SEC(prox)} ${nomeSecao(prox)}</button>` : html`<button type="button" class="mt-link" data-cta="trilha">${comPreco(S.D.conversao.cta)}</button>` },
   ];
   const box = $('#minhaTrilha');
   const [pe, pt] = LAB('perfis', r.perfil.escolha);
   const novo = !TRILHA;
   if (novo) {
-    box.innerHTML = String(html`<div class="mt-cab"><span class="jev-marca">${ICON('mapa')} Sua trilha</span><span class="mt-para" id="mtPara"></span></div><ol class="mt-passos" id="mtPassos"></ol>`);
+    box.innerHTML = String(html`<div class="mt-cab"><span class="jev-marca">${ICON('mapa')} Your path</span><span class="mt-para" id="mtPara"></span></div><ol class="mt-passos" id="mtPassos"></ol>`);
     TRILHA = { chaves: {} };
     box.hidden = false;
   }
-  if (r.perfil.escolha !== 'indefinido') trocaTexto($('#mtPara'), `montada pelo Jev para ${pe} ${pt}`);
-  else if (novo) trocaTexto($('#mtPara'), 'montada pelo Jev com o que você abriu');
+  if (r.perfil.escolha !== 'indefinido') trocaTexto($('#mtPara'), `put together by Jev for ${pe} ${pt}`);
+  else if (novo) trocaTexto($('#mtPara'), 'put together by Jev from what you opened');
   const ol = $('#mtPassos');
   passos.forEach((p, i) => {
     const k = String(p.corpo);
@@ -458,7 +458,7 @@ function suaTrilha(r, forcar) {
   });
   if (novo) {
     if (!RM()) box.animate([{ opacity: 0, transform: 'translateY(12px) scale(.98)' }, { opacity: 1, transform: 'none' }], { duration: 520, easing: EASE });
-    adaptou('trilha', `Sua trilha montada: comece ${tr.pelo} ${tr.nome}; depois ${exp ? nomeItem(exp.secao, exp.id) : preencher(st.experimente_padrao.texto)}`, { trilha: tr.id });
+    adaptou('trilha', `Your path is ready: start with ${tr.pelo} ${tr.nome}; then ${exp ? nomeItem(exp.secao, exp.id) : preencher(st.experimente_padrao.texto)}`, { trilha: tr.id });
     const doca = $('#docaJev');
     if (doca) doca.classList.add('tem-trilha');
   }
@@ -481,7 +481,7 @@ function montarCTA() {
   const v = OFERTA(), cta = S.D.conversao.cta;
   const btn = (onde) => String(html`<button type="button" class="cta-jev" data-cta="${onde}"><span class="cta-txt">${cta}</span>${PRECO() && FORM() === 'pagamento' ? html`<span class="cta-preco">· ${precoTxt()}</span>` : ''}</button>`);
   $('#trilhoCta').innerHTML = btn('trilho') + (v.selos.length ? String(html`<p class="cta-miuda">${v.selos.slice(0, 2).join(' · ')}</p>`) : '');
-  $('#doca').innerHTML = String(html`<button type="button" class="doca-jev" id="docaJev" aria-expanded="false" aria-controls="trilho">${ICON('brilho')}<span>Jev</span><b>abra algo</b></button>`) + btn('doca');
+  $('#doca').innerHTML = String(html`<button type="button" class="doca-jev" id="docaJev" aria-expanded="false" aria-controls="trilho">${ICON('brilho')}<span>Jev</span><b>open something</b></button>`) + btn('doca');
   $('#docaJev').addEventListener('click', () => folha());
 }
 function chamada(r) {
@@ -510,17 +510,17 @@ function inclusos(r, forcar) {
   const k = pts.join();
   if (k === incluiChave && !forcar) return;
   incluiChave = k;
-  ordenarInclui(pts, `pelo que você abriu e pelo perfil ${LAB('perfis', r.perfil.escolha)[1].toLowerCase()}`);
-  if (pts.length) adaptou('inclui', `Na oferta, ${pts.length} ${pts.length === 1 ? 'incluso que combina' : 'inclusos que combinam'} com você ${pts.length === 1 ? 'subiu' : 'subiram'}: ${pts.map((i) => inc[i].texto).slice(0, 2).join('; ')}…`);
+  ordenarInclui(pts, `based on what you opened and your profile ${LAB('perfis', r.perfil.escolha)[1].toLowerCase()}`);
+  if (pts.length) adaptou('inclui', `In the offer, ${pts.length} relevant item${pts.length === 1 ? '' : 's'} moved up for you: ${pts.map((i) => inc[i].texto).slice(0, 2).join('; ')}…`);
 }
 
 // ------------------------------------------------------------------ prova sob medida: na oferta aberta, o depoimento de alguém parecido
 let provaAtual = '';
 const quemDepo = (dep, ex) => html`<span class="cartao-quem"><span class="av">${dep.nome[0]}</span><span><b>${dep.nome}</b>${dep.papel ? `, ${dep.papel}` : ''}</span>${ex ? html`<em class="tag-exemplo">exemplo</em>` : ''}</span>`;
 const quemTxt = (dep) => `${dep.nome}${dep.papel ? ', ' + dep.papel : ''}`;
-// com 2 ou mais depoimentos, o Jev escolhe o mais parecido; com 1 só, não há escolha: ele aparece sem "parecido com você"
+// com 2 ou mais depoimentos, o Jev escolhe o mais parecido; com 1 só, não há escolha: ele aparece sem "like you"
 const depoEscolhido = (r) => { const dp = DEPO(); if (!dp) return null; if (dp.itens.length === 1) return { dep: dp.itens[0], p: null }; const d = r && r.depoimento; const dep = d && dp.itens.find((x) => x.id === d.escolha); return dep ? { dep, p: d.p } : null; };
-const kickerDepo = (dp, p) => (p == null ? (dp.exemplo ? 'Exemplo de depoimento' : 'Depoimento') : `${dp.exemplo ? 'Exemplo de alguém' : 'Alguém'} parecido com você`);
+const kickerDepo = (dp, p) => (p == null ? (dp.exemplo ? 'Sample testimonial' : 'Testimonial') : `${dp.exemplo ? 'Someone from the sample' : 'Someone'} like you`);
 function provaSobMedida(r) {
   const box = $(`#c-${S.TIPO.oferta} .oferta-prova`), dp = DEPO();
   if (!dp || !box || !S.sec[S.TIPO.oferta].aberta) return;
@@ -545,7 +545,7 @@ function politicaAcao(r) {
   if (!a || a === 'nenhuma') return 'não interromper';
   if (p < POL.minP) return `${a} com ${pct(p)}: abaixo de 50%, segurou`;
   if (S.cta.checkout_aberto || $('#checkout').open) return `${a}: ${FORM()} aberto, não interrompe`;
-  if ($('#dlgSaida').open) return `${a}: aviso de saída aberto`;
+  if ($('#dlgSaida').open) return `${a}: exit warning is open`;
   const t = now();
   if (a === 'segurar_saida') {
     if (t - AT.saida < POL.saida) return 'segurar_saida: já mostrado há menos de 60 s';
@@ -592,7 +592,7 @@ const ACOES = {
       batuta(sec.querySelector('.porta-acao'));
       sec.classList.add('guiada');
       setTimeout(() => sec.classList.remove('guiada'), 7000);
-      const bal = el(String(html`<div class="balao-guia" role="status">${ICON('brilho')}<span>Pelo que você abriu, isto é a sua cara</span><button type="button" data-ir="${id}" data-origem="jev">Abrir</button></div>`));
+      const bal = el(String(html`<div class="balao-guia" role="status">${ICON('brilho')}<span>Based on what you opened, this looks right for you</span><button type="button" data-ir="${id}" data-origem="jev">Abrir</button></div>`));
       sec.querySelectorAll('.balao-guia').forEach((x) => x.remove());
       sec.appendChild(bal);
       if (!RM()) bal.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 420, delay: 500, easing: EASE, fill: 'backwards' });
@@ -603,7 +603,7 @@ const ACOES = {
       const chip = $('#chipProx');
       if (!RM() && chip && !chip.hidden) chip.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.05)' }, { transform: 'scale(1)' }], { duration: 700, easing: EASE, iterations: 2 });
     }
-    adaptou('acao:guiar', `Guiou até ${emojiSecao(id)} ${nomeSecao(id)}: “Pelo que você abriu, isto é a sua cara”`, { secao: id });
+    adaptou('acao:guiar', `Guiou até ${emojiSecao(id)} ${nomeSecao(id)}: “Based on what you opened, this looks right for you”`, { secao: id });
     return true;
   },
   destacar_item() {
@@ -613,12 +613,12 @@ const ACOES = {
     const nome = nomeItem(secao, pins[0].id);
     if (card && fracaoVisivel(card) >= 0.3) {
       card.classList.remove('pulso-jev'); void card.offsetWidth; card.classList.add('pulso-jev');
-      const b = el(String(html`<div class="balao-item" role="status">${ICON('brilho')}<span>Pelo que você viu, este combina com você</span></div>`));
+      const b = el(String(html`<div class="balao-item" role="status">${ICON('brilho')}<span>Based on what you viewed, this is a good fit</span></div>`));
       card.querySelectorAll('.balao-item').forEach((x) => x.remove());
       card.appendChild(b);
       setTimeout(() => { b.remove(); card.classList.remove('pulso-jev'); }, 6500);
     } else {
-      cartao('destaque', html`<span class="cartao-kicker">${ICON('brilho')} Para você em ${nomeSecao(secao)}</span><p class="cartao-tit">${nome}</p><p>Está no topo da lista, ${pct(pins[0].p)} de chance de ser o que você procura.</p><button type="button" class="bt-cartao" data-ir="${secao}" data-item="${pins[0].id}" data-origem="jev">Ver ${nome}</button>`, 10000);
+      cartao('destaque', html`<span class="cartao-kicker">${ICON('brilho')} Para você em ${nomeSecao(secao)}</span><p class="cartao-tit">${nome}</p><p>At the top of the list, ${pct(pins[0].p)} chance of being what you are looking for.</p><button type="button" class="bt-cartao" data-ir="${secao}" data-item="${pins[0].id}" data-origem="jev">Ver ${nome}</button>`, 10000);
     }
     adaptou('acao:destacar_item', `Destacou ${nome} em ${nomeSecao(secao)} (${pct(pins[0].p)})`, { secao, id: pins[0].id });
     return true;
@@ -638,8 +638,8 @@ const ACOES = {
     const box = $('#minhaTrilha');
     box.classList.remove('pulso-jev'); void box.offsetWidth; box.classList.add('pulso-jev');
     setTimeout(() => box.classList.remove('pulso-jev'), 2600);
-    if (celular()) cartao('trilha', html`<span class="cartao-kicker">${ICON('mapa')} Sua trilha está pronta</span><p>O Jev montou por onde começar, o que experimentar primeiro e onde tirar dúvidas.</p><button type="button" class="bt-cartao" data-abrir-folha>Ver a minha trilha</button>`, 9000);
-    adaptou('acao:montar_trilha', 'Abriu a sua trilha (montada pelo Jev)');
+    if (celular()) cartao('trilha', html`<span class="cartao-kicker">${ICON('mapa')} Your path is ready</span><p>Jev put together where to start, what to try first, and where to get answers.</p><button type="button" class="bt-cartao" data-abrir-folha>View my path</button>`, 9000);
+    adaptou('acao:montar_trilha', 'Opened your path, put together by Jev');
     return true;
   },
   mostrar_prova(r) {
@@ -656,12 +656,12 @@ const ACOES = {
     const { secs, itens } = abriuResumo();
     const v = OFERTA();
     for (const b of $$('.cta-jev')) { b.classList.remove('convite'); void b.offsetWidth; b.classList.add('convite'); setTimeout(() => b.classList.remove('convite'), 6500); }
-    cartao('convite', html`<span class="cartao-kicker">${ICON('brilho')} Feito para você</span>
-      <p class="cartao-tit">${secs.length || itens.length ? 'Tudo o que você abriu está incluso' : v.rotulo}</p>
+    cartao('convite', html`<span class="cartao-kicker">${ICON('brilho')} Made for you</span>
+      <p class="cartao-tit">${secs.length || itens.length ? 'Everything you opened is included' : v.rotulo}</p>
       ${secs.length || itens.length ? html`<div class="chips-linha">${secs.map((id) => html`<span class="chip-s">${ICONE_SEC(id)}${nomeSecao(id)}</span>`)}${itens.map((n) => html`<span class="chip-s chip-s--it">${n}</span>`)}</div>` : ''}
-      <p class="cartao-preco"${PRECO() ? raw(' data-preco') : ''}>${[PRECO() ? precoTxt() : 'Fale com a gente', ...v.selos.slice(0, 2)].join(' · ')}</p>
+      <p class="cartao-preco"${PRECO() ? raw(' data-preco') : ''}>${[PRECO() ? precoTxt() : 'Talk to us', ...v.selos.slice(0, 2)].join(' · ')}</p>
       <button type="button" class="bt-cartao" data-cta="convite">${comPreco($('.cta-jev .cta-txt').textContent)}</button>`, 12000);
-    adaptou('acao:convidar', 'Convite sob medida: “Tudo o que você abriu está incluso”');
+    adaptou('acao:convidar', 'Tailored invite: “Everything you opened is included”');
     return true;
   },
   segurar_saida() {
@@ -673,19 +673,19 @@ const ACOES = {
     const v = OFERTA(), g = v.garantia;
     const lista = juntar([...secs.map((id) => nomeSecao(id)), ...itens.slice(0, 2)]);
     const pr = PRECO();
-    const cond = pr ? html`Tudo isso ${pr.a_partir ? 'a partir de' : 'por'} <b data-preco>${pr.por}${pr.periodo}</b>${g ? html`, com <b>${g.frase}</b>` : ''}.` : html`Quer conversar sobre isso? <b>Fale com a gente</b>.`;
+    const cond = pr ? html`All this ${pr.a_partir ? 'starting at' : 'for'} <b data-preco>${pr.por}${pr.periodo}</b>${g ? html`, with <b>${g.frase}</b>` : ''}.` : html`Want to talk about it? <b>Talk to us</b>.`;
     const dlg = $('#dlgSaida');
     dlg.innerHTML = String(html`<div class="dlg-in saida-in">
-      <span class="kicker"><span class="jev-marca">${ICON('brilho')} Jev</span> antes de você ir</span>
-      <h2 id="saidaTitulo">Antes de ir: você abriu ${lista}.</h2>
+      <span class="kicker"><span class="jev-marca">${ICON('brilho')} Jev</span> before you go</span>
+      <h2 id="saidaTitulo">Before you go: you opened ${lista}.</h2>
       <p class="saida-txt">${cond}</p>
       <div class="chips-linha">${secs.map((id) => html`<span class="chip-s">${ICONE_SEC(id)}${nomeSecao(id)}</span>`)}${itens.slice(0, 3).map((n) => html`<span class="chip-s chip-s--it">${n}</span>`)}</div>
-      <div class="saida-bts"><button type="button" class="bt-cta bt-cta--grande" data-cta="saida">${S.D.conversao.cta}</button><button type="button" class="bt-sec" data-fecha-saida>Continuar vendo</button></div>
+      <div class="saida-bts"><button type="button" class="bt-cta bt-cta--grande" data-cta="saida">${S.D.conversao.cta}</button><button type="button" class="bt-sec" data-fecha-saida>Keep browsing</button></div>
       ${v.selos.length ? html`<p class="saida-miuda">${v.selos.join(' · ')}</p>` : ''}
     </div>`);
     dlg.showModal();
     if (!RM()) dlg.animate([{ opacity: 0, transform: 'translateY(18px) scale(.985)' }, { opacity: 1, transform: 'none' }], { duration: 380, easing: EASE });
-    adaptou('acao:segurar_saida', `Segurou a saída: “Antes de ir: você abriu ${lista}. ${$('#dlgSaida .saida-txt').textContent}”`);
+    adaptou('acao:segurar_saida', `Held the exit: “Before you go: you opened ${lista}. ${$('#dlgSaida .saida-txt').textContent}”`);
     return true;
   },
 };
@@ -710,7 +710,7 @@ function batuta(alvo) {
   svg.animate([{ opacity: 1 }, { opacity: 1, offset: 0.75 }, { opacity: 0 }], { duration: 2600, easing: 'linear' }).onfinish = () => { svg.classList.remove('on'); svg.innerHTML = ''; };
 }
 
-// cliques nos cartões, na saída e na folha do celular
+// cliques nos cartões, na exit e na folha do celular
 document.addEventListener('click', (e) => {
   const t = e.target;
   if (!t || !t.closest) return;
@@ -721,7 +721,7 @@ document.addEventListener('click', (e) => {
     if (sim) S.guia.aceitou++; else { S.guia.ignorou++; limparDuvida(); }
     evento(sim ? `confirmou a dúvida: ${ob.dataset.rot}` : `a dúvida não era: ${ob.dataset.rot}`, true);
     const c = $('#cartao');
-    c.querySelector('.cartao-bts').innerHTML = String(html`<span class="cartao-ok">${ICON('ok')} ${sim ? 'Anotado. O Jev usa isso nas próximas sugestões.' : 'Certo, o Jev não vai insistir nisso.'}</span>`);
+    c.querySelector('.cartao-bts').innerHTML = String(html`<span class="cartao-ok">${ICON('ok')} ${sim ? 'Noted. Jev will use this in future suggestions.' : 'Got it. Jev won’t push this again.'}</span>`);
     CART.ate = now() + 2600;
     adaptou('resposta', sim ? `Você confirmou a dúvida: ${ob.dataset.rot}` : `Você disse que a dúvida não era: ${ob.dataset.rot}`);
     return;
@@ -770,34 +770,34 @@ function renderRaiox(ja) {
   const labs = (grupo) => Object.fromEntries(Object.keys((S.CFG && S.CFG[grupo]) || {}).map((k) => [k, lab(grupo, k)]));
   const rankObj = (rk) => Object.fromEntries((rk || []).map((x) => [x.id, x.p]));
   const dec = S.decisoes[S.decisoes.length - 1];
-  rx.innerHTML = String(html`<header class="rx-cab"><span class="jev-logo">⚡ JEV</span><h3 id="rxTitulo">Raio-X do visitante</h3><span class="rx-sp"></span><button type="button" class="jev-btn jev-btn--sm rx-x" aria-label="Fechar o Raio-X">${ICON('x')}</button></header>
+  rx.innerHTML = String(html`<header class="rx-cab"><span class="jev-logo">⚡ JEV</span><h3 id="rxTitulo">Visitor insights</h3><span class="rx-sp"></span><button type="button" class="jev-btn jev-btn--sm rx-x" aria-label="Close visitor insights">${ICON('x')}</button></header>
   <div class="rx-corpo">
-    <p class="rx-explica">A página não decide nada sozinha. A cada sinal que importa, ela manda ao Jev um resumo do que você abriu, leu e buscou, e o Jev responde ${r ? r.n_perguntas : 8} perguntas tipadas numa chamada só, com probabilidades. A página só muda o que as respostas mandam.</p>
+    <p class="rx-explica">The page does not decide anything on its own. For each useful signal, it sends Jev a summary of what you opened, read, and searched. Jev answers ${r ? r.n_perguntas : 8} typed questions in one call with probabilities. The page changes only what those answers recommend.</p>
     ${r ? html`
-    <section class="rx-sec"><h4>Quem é você, para o Jev</h4><div class="rx-2">
+    <section class="rx-sec"><h4>How Jev sees you</h4><div class="rx-2">
       <div><span class="rx-rot">Perfil</span>${raw(bars(r.perfil.probabilidades, labs('perfis'), 4))}</div>
-      <div><span class="rx-rot">O que quer agora</span>${raw(bars(r.interesse.probabilidades, labs('interesses'), 4))}</div></div></section>
-    <section class="rx-sec"><h4>Próxima porta que vale abrir</h4>${raw(bars(rankObj(r.proxima.ranking), Object.fromEntries(S.SECOES.concat('nenhuma').map((id) => [id, id === 'nenhuma' ? 'nenhuma' : `${emojiSecao(id)} ${nomeSecao(id)}`])), 6))}
-      <p class="rx-nota">Porta recomendada só com 30% ou mais. ${REC ? `Agora: ${nomeSecao(REC.id)}.` : 'Agora: nenhuma.'}</p></section>
-    <section class="rx-sec"><h4>Destaque na lista em foco ${r.destaque ? html`<i>${nomeSecao(r.destaque.secao)}</i>` : ''}</h4>${r.destaque ? raw(bars(rankObj(r.destaque.ranking), Object.fromEntries(r.destaque.ranking.map((x) => [x.id, nomeItem(r.destaque.secao, x.id)])), 3)) : html`<p class="rx-nota">Só existe quando uma lista aberta está na tela.</p>`}</section>
-    <section class="rx-sec"><h4>Dúvida do momento</h4>${raw(bars(r.objecao.probabilidades, labs('objecoes'), 4))}</section>
-    <section class="rx-sec"><h4>O que a página deve fazer</h4>${raw(bars(r.acao.probabilidades, labs('acoes'), 5))}<p class="rx-nota">Regra: ação só com 50% ou mais, no máximo 1 a cada 10 s, sem repetir em 25 s, nunca com o ${FORM()} aberto. Veredito: <b>${dec ? dec.politica : '—'}</b></p></section>
-    <section class="rx-sec"><h4>Por onde começar <i>${nomeSecao(S.TIPO.trilhas)}</i></h4>${raw(bars(rankObj(r.trilha.ranking), Object.fromEntries(TRI().itens.map((t) => [t.id, t.nome])), 5))}
-      <p class="rx-nota">${DEPO() && r.depoimento ? html`${DEPO().exemplo ? 'Exemplo de depoimento' : 'Depoimento'} mais parecido: <b>${(DEPO().itens.find((x) => x.id === r.depoimento.escolha) || {}).nome || '—'}</b> (${pct(r.depoimento.p)}) · ` : ''}chance de ${S.D.conversao.verbo} nesta visita: <b>${pct(r.prob_entrar)}</b> · ${J().fmt.ms(r.latency_ms)} · ${J().fmt.usd(r.cost)}</p></section>` : html`<p class="rx-nota">Nenhuma decisão ainda. Abra alguma porta.</p>`}
-    <section class="rx-sec"><h4>O que a página fez por você (${S.adaptacoes.length})</h4>
-      <ol class="rx-log">${S.adaptacoes.length ? S.adaptacoes.slice(-14).reverse().map((a) => html`<li><time>${a.t} s</time><span>${a.txt}</span></li>`) : html`<li class="vazio">nada ainda</li>`}</ol></section>
-    <section class="rx-sec"><h4>Sinais enviados na última chamada</h4>${s ? html`<dl class="rx-sinais">
-        <div><dt>tempo</dt><dd>${s.t} s · olhando ${s.secao_atual === 'topo' ? 'o topo' : nomeSecao(s.secao_atual)}${s.lista_em_foco ? ` · lista em foco: ${nomeSecao(s.lista_em_foco)}` : ''}</dd></div>
-        <div><dt>abertas</dt><dd>${s.abertas.length ? s.abertas.map((a) => `${nomeSecao(a.id)} (${a.aberta_s} s${a.aberta_agora ? '' : ', fechada'})`).join(' · ') : '—'}</dd></div>
-        <div><dt>itens</dt><dd>${s.itens.length ? s.itens.map((i) => `${nomeItem(i.secao, i.id)} (${i.acao}, ${i.s} s)`).join(' · ') : '—'}</dd></div>
-        <div><dt>blocos</dt><dd>${s.subitens.blocos.join(' · ') || '—'}</dd></div>
-        <div><dt>buscas</dt><dd>${s.buscas.map((b) => `“${b}”`).join(' · ') || '—'}</dd></div>
-        <div><dt>perguntas</dt><dd>${s.faq.join(' · ') || '—'}</dd></div>
-        <div><dt>preço</dt><dd>${s.preco.vezes} passada(s) · ${s.preco.hover_s} s${s.preco.copiou ? ' · copiou' : ''}</dd></div>
-        <div><dt>rolagem</dt><dd>${s.rolagem.atual}% (máx. ${s.rolagem.max}%)${s.rolagem.subiu_rapido ? ' · subiu rápido' : ''}${s.rolagem.desceu_rapido ? ' · desceu rápido' : ''}</dd></div>
-        <div><dt>saída</dt><dd>${s.saida.vezes ? `${s.saida.vezes}× pelo topo` : '—'} · parado há ${s.ocioso_s} s</dd></div>
-        <div><dt>eventos</dt><dd>${s.eventos.slice(-6).join(' · ')}</dd></div>
-      </dl><details class="rx-json"><summary>Ver o JSON exato</summary><pre>${JSON.stringify(s, null, 1)}</pre></details>` : html`<p class="rx-nota">—</p>`}</section>
+      <div><span class="rx-rot">What you want now</span>${raw(bars(r.interesse.probabilidades, labs('interesses'), 4))}</div></div></section>
+    <section class="rx-sec"><h4>Next section worth opening</h4>${raw(bars(rankObj(r.proxima.ranking), Object.fromEntries(S.SECOES.concat('nenhuma').map((id) => [id, id === 'nenhuma' ? 'None' : `${emojiSecao(id)} ${nomeSecao(id)}`])), 6))}
+      <p class="rx-nota">A section is recommended only at 30% or higher. ${REC ? `Now: ${nomeSecao(REC.id)}.` : 'Now: none.'}</p></section>
+    <section class="rx-sec"><h4>Highlight in the active list ${r.destaque ? html`<i>${nomeSecao(r.destaque.secao)}</i>` : ''}</h4>${r.destaque ? raw(bars(rankObj(r.destaque.ranking), Object.fromEntries(r.destaque.ranking.map((x) => [x.id, nomeItem(r.destaque.secao, x.id)])), 3)) : html`<p class="rx-nota">Available only when an open list is on screen.</p>`}</section>
+    <section class="rx-sec"><h4>Current question</h4>${raw(bars(r.objecao.probabilidades, labs('objecoes'), 4))}</section>
+    <section class="rx-sec"><h4>What the page should do</h4>${raw(bars(r.acao.probabilidades, labs('acoes'), 5))}<p class="rx-nota">Rule: act only at 50% or higher, at most once every 10 s, no repeats within 25 s, and never while ${FORM()} is open. Result: <b>${dec ? dec.politica : '—'}</b></p></section>
+    <section class="rx-sec"><h4>Where to start <i>${nomeSecao(S.TIPO.trilhas)}</i></h4>${raw(bars(rankObj(r.trilha.ranking), Object.fromEntries(TRI().itens.map((t) => [t.id, t.nome])), 5))}
+      <p class="rx-nota">${DEPO() && r.depoimento ? html`${DEPO().exemplo ? 'Sample testimonial' : 'Testimonial'} closest match: <b>${(DEPO().itens.find((x) => x.id === r.depoimento.escolha) || {}).nome || '—'}</b> (${pct(r.depoimento.p)}) · ` : ''}chance to ${S.D.conversao.verbo} during this visit: <b>${pct(r.prob_entrar)}</b> · ${J().fmt.ms(r.latency_ms)} · ${J().fmt.usd(r.cost)}</p></section>` : html`<p class="rx-nota">No decisions yet. Open a section.</p>`}
+    <section class="rx-sec"><h4>What the page did for you (${S.adaptacoes.length})</h4>
+      <ol class="rx-log">${S.adaptacoes.length ? S.adaptacoes.slice(-14).reverse().map((a) => html`<li><time>${a.t} s</time><span>${a.txt}</span></li>`) : html`<li class="vazio">Nothing yet</li>`}</ol></section>
+    <section class="rx-sec"><h4>Signals sent in the last call</h4>${s ? html`<dl class="rx-sinais">
+        <div><dt>Time</dt><dd>${s.t} s · viewing ${s.secao_atual === 'topo' ? 'the top' : nomeSecao(s.secao_atual)}${s.lista_em_foco ? ` · active list: ${nomeSecao(s.lista_em_foco)}` : ''}</dd></div>
+        <div><dt>Sections opened</dt><dd>${s.abertas.length ? s.abertas.map((a) => `${nomeSecao(a.id)} (${a.aberta_s} s${a.aberta_agora ? '' : ', closed'})`).join(' · ') : '—'}</dd></div>
+        <div><dt>Items</dt><dd>${s.itens.length ? s.itens.map((i) => `${nomeItem(i.secao, i.id)} (${i.acao}, ${i.s} s)`).join(' · ') : '—'}</dd></div>
+        <div><dt>Blocks</dt><dd>${s.subitens.blocos.join(' · ') || '—'}</dd></div>
+        <div><dt>Searches</dt><dd>${s.buscas.map((b) => `“${b}”`).join(' · ') || '—'}</dd></div>
+        <div><dt>Questions</dt><dd>${s.faq.join(' · ') || '—'}</dd></div>
+        <div><dt>Price</dt><dd>${s.preco.vezes} passes · ${s.preco.hover_s} s${s.preco.copiou ? ' · copied' : ''}</dd></div>
+        <div><dt>scrolling</dt><dd>${s.rolagem.atual}% (max. ${s.rolagem.max}%)${s.rolagem.subiu_rapido ? ' · scrolled up quickly' : ''}${s.rolagem.desceu_rapido ? ' · scrolled down quickly' : ''}</dd></div>
+        <div><dt>exit</dt><dd>${s.saida.vezes ? `${s.saida.vezes}× via the top` : '—'} · idle for ${s.ocioso_s} s</dd></div>
+        <div><dt>Events</dt><dd>${s.eventos.slice(-6).join(' · ')}</dd></div>
+      </dl><details class="rx-json"><summary>View the exact JSON</summary><pre>${JSON.stringify(s, null, 1)}</pre></details>` : html`<p class="rx-nota">—</p>`}</section>
   </div>
   <footer class="rx-pe"><span>${L.chamadas} chamadas · ${J().fmt.int(L.perguntas)} decisões · ${J().fmt.usd(L.custo)}</span><span class="rx-sp"></span>
     <button type="button" class="jev-btn jev-btn--sm" data-inspetor>Chamadas brutas</button><button type="button" class="jev-btn jev-btn--sm" data-nova-visita>↺ Nova visita</button></footer>`);
@@ -832,9 +832,9 @@ export function novaVisita() {
   $('#chipProx').hidden = true;
   $('#avisoReorg').hidden = true;
   for (const b of $$('.cta-jev')) { b.classList.remove('sob-medida', 'convite'); b.querySelector('.cta-txt').textContent = S.D.conversao.cta; }
-  const dj = $('#docaJev'); if (dj) { dj.classList.remove('tem-trilha'); dj.querySelector('b').textContent = 'abra algo'; }
+  const dj = $('#docaJev'); if (dj) { dj.classList.remove('tem-trilha'); dj.querySelector('b').textContent = 'open something'; }
   montarLente(); montarMapa();
-  lenteStatus('aguardando você', 'espera');
+  lenteStatus('waiting for you', 'espera');
   window.scrollTo({ top: 0, behavior: 'instant' });
   renderRaiox();
   emit('nova-visita', { visita: S.visita });

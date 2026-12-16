@@ -1,18 +1,18 @@
-// Secretária de Agenda — lê cada convite de reunião e decide: aceitar, propor outro horário, delegar, pedir a pauta ou recusar.
-// Para adaptar: troque as regras da pessoa (editáveis na tela), a AGENDA já marcada e os convites; o conflito é o código que calcula.
+// Calendar Secretary — reads each meeting invitation and decides whether to accept, suggest another time, delegate, request an agenda or decline.
+// To adapt: replace the person's rules (editable on screen), existing calendar events and invitations; code calculates scheduling conflicts.
 const AGENDA = [
   { dia: '2026-10-21', das: '15:00', ate: '16:00', oque: 'dentista' },
   { dia: '2026-10-22', das: '10:00', ate: '11:00', oque: 'apresentação da campanha de Natal para a Óticas Lume' },
   { dia: '2026-10-23', das: '14:00', ate: '18:00', oque: 'tarde reservada com o filho' },
   { dia: '2026-10-26', das: '09:00', ate: '12:00', oque: 'oficina de planejamento 2027 com os sócios' },
 ];
-const DIAS = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
+const DIAS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const min = (h) => { const [a, b] = h.split(':').map(Number); return a * 60 + b; };
-const hora = (m) => `${Math.floor(m / 60)}h${String(m % 60).padStart(2, '0')}`;
+const hora = (m) => `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`;
 const dur = (n) => (n >= 60 ? `${Math.floor(n / 60)}h${n % 60 ? String(n % 60).padStart(2, '0') : ''}` : `${n} min`);
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
-// a conta fica com o código: o convite choca com algum compromisso já marcado?
+// Code checks whether an invitation overlaps an existing event.
 function choque(dia, das, duracao) {
   const i = min(das), f = i + duracao;
   return AGENDA.find((x) => x.dia === dia && i < min(x.ate) && min(x.das) < f) || null;
@@ -22,9 +22,9 @@ const convite = (c) => {
   const ch = choque(c.dia, c.das, c.duracao);
   return {
     ...c,
-    quando: `${DIAS[new Date(c.dia + 'T12:00:00').getDay()]} ${dd}/${mes} · ${hora(min(c.das))} · ${dur(c.duracao)}`,
+    quando: `${DIAS[new Date(c.dia + 'T12:00:00').getDay()]} ${mes}/${dd} · ${hora(min(c.das))} · ${dur(c.duracao)}`,
     choque: ch ? `${ch.oque} (${hora(min(ch.das))}–${hora(min(ch.ate))})` : '',
-    conflito: ch ? `sim — bate com "${ch.oque}", das ${hora(min(ch.das))} às ${hora(min(ch.ate))}` : 'não',
+    conflito: ch ? `yes — overlaps "${ch.oque}", ${hora(min(ch.das))}–${hora(min(ch.ate))}` : 'no',
   };
 };
 
@@ -35,52 +35,52 @@ export default {
   categoria: 'atendimento',
   ordem: 14,
   resumo: 'It reads every meeting invite against your rules and decides: accept, propose another time, delegate, ask for an agenda or decline.',
-  descricao: 'O código confere a agenda e diz se o convite bate com outro compromisso; o Jev lê quem convida, a pauta e as suas regras escritas em português e escolhe o destino. O que vier com confiança baixa fica para você decidir, e as regras mudam com um texto.',
+  descricao: 'Code checks the calendar and detects scheduling conflicts; Jev reads the sender, agenda and written rules to choose what to do. Low-confidence invitations are left for you, and you can change the rules by editing text.',
   marcas: ['volume', 'limiar'],
   motor: 'fluxo',
   tema: { acento: '#9333ea', acento2: '#fbbf24' },
 
   contexto: {
-    pessoa: 'Marina Torres, sócia-diretora da Faro Digital, agência de marketing com 12 pessoas',
-    hoje: 'terça-feira, 20/10/2026',
-    regras: '- Aceito: clientes, possíveis clientes, os sócios e a entrevista final de cargo sênior, quando o convite tem pauta e não tem conflito com a agenda.\n- Divulgação da agência (podcast, palestra, imprensa) também é importante para mim.\n- Se é importante mas tem conflito com a agenda: proponho outro horário.\n- Reunião operacional, de rotina ou com fornecedor atual, em que não sou eu quem decide: delego para a Júlia, coordenadora de projetos.\n- Vendedor ou ferramenta que ninguém pediu, webinar genérico e evento que não traz nada para a agência: recuso.\n- Convite sem pauta (mesmo de cliente), de quem eu não conheço ou que não diz o que esperam de mim: peço a pauta antes de decidir.',
+    pessoa: 'Marina Torres, managing partner at Faro Digital, a 12-person marketing agency',
+    hoje: 'Tuesday, 10/20/2026',
+    regras: '- Accept: clients, prospects, partners and final interviews for senior roles when the invitation has an agenda and does not conflict with the calendar.\n- Agency publicity (podcasts, talks, press) is also important to me.\n- If it matters but conflicts with the calendar, suggest another time.\n- Delegate operational or routine meetings, or meetings with current vendors, when I am not the decision-maker, to Júlia, the project coordinator.\n- Decline unsolicited sales pitches, generic webinars and events that do not benefit the agency.\n- Before deciding, request an agenda for invitations without one (even from a client), from someone I do not know or that do not say what is expected of me.',
     agenda_ja_marcada: AGENDA.map((a) => `${a.dia} ${a.das}–${a.ate}: ${a.oque}`),
   },
-  editavel: { campo: 'regras', rotulo: 'Regras da Marina (o Jev lê isto)', botao: 'Regras', ajuda: 'Teste: troque a regra de delegar por "não delego nada, eu mesma vou" ou diga que aceita cliente mesmo sem pauta, e aperte ▶ de novo.' },
+  editavel: { campo: 'regras', rotulo: "Marina's rules (Jev reads this)", botao: 'Rules', ajuda: 'Try changing the delegation rule to "I do not delegate; I will attend myself" or say you accept client meetings without an agenda, then press ▶ again.' },
 
   decisoes: [
     {
-      id: 'acao', tipo: 'choice', titulo: 'Decisão',
-      pergunta: 'O que a Marina faz com este convite? Siga as regras dela (contexto.regras): são elas que dizem quando aceitar, delegar, pedir a pauta ou recusar. Se o convite é importante para ela mas o campo "Conflito com a agenda" diz "sim", não dá para aceitar: proponha outro horário.',
+      id: 'acao', tipo: 'choice', titulo: 'Decision',
+      pergunta: 'What should Marina do with this invitation? Follow contexto.regras to decide whether to accept, delegate, request an agenda or decline. If the invitation matters but "Calendar conflict" says "yes", suggest another time.',
       opcoes: [
-        { id: 'aceitar', rotulo: 'Aceitar', icone: '✅', cor: '#22c55e', desc: 'ir à reunião: as regras mandam aceitar este tipo de convite e NÃO há conflito com a agenda' },
-        { id: 'propor_outro_horario', rotulo: 'Propor outro horário', icone: '🔁', cor: '#f59e0b', desc: 'a reunião importa para a Marina, mas TEM conflito com a agenda: sugerir outro dia ou horário' },
-        { id: 'delegar', rotulo: 'Delegar para a Júlia', icone: '👥', cor: '#60a5fa', desc: 'mandar a Júlia no lugar dela, quando as regras dizem que não é a Marina quem precisa estar (ex.: rotina, operacional)' },
-        { id: 'perguntar', rotulo: 'Pedir a pauta', icone: '❓', cor: '#a78bfa', desc: 'responder pedindo a pauta antes de decidir, quando as regras pedem (ex.: convite vago ou de desconhecido)' },
-        { id: 'recusar', rotulo: 'Recusar', icone: '🚫', cor: '#f87171', desc: 'dizer não, quando as regras mandam recusar (ex.: vendedor que ninguém pediu, webinar genérico)' },
+        { id: 'aceitar', rotulo: 'Accept', icone: '✅', cor: '#22c55e', desc: 'attend the meeting: the rules say to accept this kind of invitation and there is NO calendar conflict' },
+        { id: 'propor_outro_horario', rotulo: 'Suggest another time', icone: '🔁', cor: '#f59e0b', desc: 'the meeting matters to Marina, but it DOES conflict with the calendar: suggest another day or time' },
+        { id: 'delegar', rotulo: 'Delegate to Júlia', icone: '👥', cor: '#60a5fa', desc: 'send Júlia in her place when the rules say Marina does not need to attend (for example, a routine or operational meeting)' },
+        { id: 'perguntar', rotulo: 'Request an agenda', icone: '❓', cor: '#a78bfa', desc: 'reply asking for an agenda before deciding, when the rules require it (for example, a vague invitation or one from a stranger)' },
+        { id: 'recusar', rotulo: 'Decline', icone: '🚫', cor: '#f87171', desc: 'say no when the rules require declining (for example, an unsolicited sales pitch or generic webinar)' },
       ],
     },
     {
-      id: 'preparar', tipo: 'noul', titulo: 'Preparar material', rotulo: 'preparar material', icone: '📎', tom: 'acento', limiar: 0.6,
-      pergunta: 'Se a Marina for a esta reunião, ela precisa levar algo pronto (números, apresentação, proposta, peças para aprovar)?',
+      id: 'preparar', tipo: 'noul', titulo: 'Prepare materials', rotulo: 'prepare materials', icone: '📎', tom: 'acento', limiar: 0.6,
+      pergunta: 'If Marina attends this meeting, does she need to bring prepared materials (numbers, a presentation, a proposal or creative work to approve)?',
     },
   ],
 
   fluxo: {
     colunas: 'acao',
-    rotuloItem: 'Convite',
-    rotuloFila: 'Convites chegando',
+    rotuloItem: 'Invitation',
+    rotuloFila: 'Incoming invitations',
     lote: 4,
     ritmo: 5500,
-    humano: { limiar: 0.8, rotulo: 'Marina decide', icone: '🙋‍♀️' },
+    humano: { limiar: 0.8, rotulo: 'Marina decides', icone: '🙋‍♀️' },
     cartao: { titulo: 'assunto', subtitulo: 'de', texto: 'descricao', meta: 'quando', avatar: 'avatar' },
-    entrada: { placeholder: 'Cole um convite (quem, assunto, quando, pauta) e veja o que a secretária faria…', botao: 'Decidir' },
-    rotuloFeitos: 'convites',
+    entrada: { placeholder: 'Paste an invitation (who, subject, when, agenda) to see what the secretary would do…', botao: 'Decide' },
+    rotuloFeitos: 'invitations',
   },
-  // o que vai ao Jev: o convite inteiro + o conflito que o código calculou
-  textoItem: (c) => `De: ${c.de}\nAssunto: ${c.assunto}\nQuando: ${c.quando}\nPauta: ${c.descricao || '(sem descrição)'}\nConflito com a agenda: ${c.conflito}`,
+  // Jev receives the full invitation plus the conflict calculated by code.
+  textoItem: (c) => `From: ${c.de}\nSubject: ${c.assunto}\nWhen: ${c.quando}\nAgenda: ${c.descricao || '(no description)'}\nCalendar conflict: ${c.conflito}`,
   cartaoExtra(item) {
-    return item.choque ? `<span class="mj-chip ruim" title="calculado pelo código, comparando com a agenda">⚠ choca com: ${esc(item.choque)}</span>` : '';
+    return item.choque ? `<span class="mj-chip ruim" title="calculated by comparing against the calendar">⚠ conflicts with: ${esc(item.choque)}</span>` : '';
   },
 
   dados: [

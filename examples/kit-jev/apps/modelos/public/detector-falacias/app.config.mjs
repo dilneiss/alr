@@ -1,16 +1,16 @@
-// Detector de Falácias ao Vivo — num debate, o Jev dá nome à falácia de cada fala (de uma lista fechada) e mede a força do argumento.
-// Para adaptar: troque o tema e os debatedores nos roteiros; para outras falácias, edite FALACIAS (o "desc" é o critério do Jev).
+// Live Fallacy Detector — labels each statement's fallacy from a closed list and measures argument strength.
+// To adapt: replace the topic and speakers in the scripts; edit FALACIAS to change the available fallacies.
 const FALACIAS = [
-  { id: 'ad_hominem', rotulo: 'Ataque à pessoa', icone: '🎯', desc: 'ataca QUEM argumenta (cargo, idade, formação, interesse, caráter) em vez do argumento: "você nem cozinha, não pode falar do cardápio"' },
-  { id: 'espantalho', rotulo: 'Espantalho', icone: '🧟', desc: 'distorce ou exagera o que o outro DISSE e rebate a versão distorcida, muitas vezes como pergunta: "ele quer menos açúcar? então quer proibir sobremesa?"' },
-  { id: 'falsa_dicotomia', rotulo: 'Falsa dicotomia', icone: '⚖️', desc: 'apresenta só duas saídas quando existem outras: "ou a gente abre domingo, ou a loja fecha"' },
-  { id: 'apelo_autoridade', rotulo: 'Apelo à autoridade', icone: '🎓', desc: 'usa a opinião de alguém famoso ou importante, sem dado, como prova: "um ator famoso usa esse tênis, então é o melhor"' },
-  { id: 'ladeira_escorregadia', rotulo: 'Ladeira escorregadia', icone: '🛝', desc: 'um primeiro passo levaria a uma cadeia de consequências extremas, sem provar cada elo: "se deixar trazer o cachorro, amanhã o escritório vira um zoológico"' },
-  { id: 'generalizacao_apressada', rotulo: 'Generalização apressada', icone: '🔍', desc: 'conclusão sobre todos a partir de um ou poucos casos: "dois clientes reclamaram, então o produto é ruim"' },
-  { id: 'apelo_popularidade', rotulo: 'Apelo à popularidade', icone: '👥', desc: '"todo mundo faz ou pensa assim" usado como prova: "todo mundo já usa esse app, então ele é seguro"' },
-  { id: 'falsa_causa', rotulo: 'Falsa causa', icone: '🔗', desc: 'conclui que A causou B só porque B veio depois de A ou junto com A: "trocamos o logo e o faturamento subiu, então foi o logo"' },
-  { id: 'tu_quoque', rotulo: 'Você também', icone: '🪞', desc: 'rebate a crítica dizendo que o outro faz o mesmo, sem responder ao mérito: "você reclama do meu atraso, mas também atrasa"' },
-  { id: 'nenhuma', rotulo: 'Nenhuma', icone: '✅', desc: 'não há falácia: argumento com dado ou razão que se sustenta, opinião, pergunta, concordância ou relato' },
+  { id: 'ad_hominem', rotulo: 'Ad hominem', icone: '🎯', desc: 'attacks WHO is making the argument (their role, age, education, interests, or character) instead of addressing the argument: "you cannot talk about the menu if you cannot even cook"' },
+  { id: 'espantalho', rotulo: 'Straw man', icone: '🧟', desc: 'distorts or exaggerates what the other person SAID and argues against that distorted version, often as a question: "he wants less sugar? so he wants to ban dessert?"' },
+  { id: 'falsa_dicotomia', rotulo: 'False dilemma', icone: '⚖️', desc: 'offers only two choices when more exist: "either we open on Sunday or the store closes"' },
+  { id: 'apelo_autoridade', rotulo: 'Appeal to authority', icone: '🎓', desc: 'uses a famous or important person’s opinion as proof without supporting evidence: "a famous actor wears these shoes, so they must be the best"' },
+  { id: 'ladeira_escorregadia', rotulo: 'Slippery slope', icone: '🛝', desc: 'claims one first step will cause a chain of extreme consequences without proving each link: "if dogs are allowed, tomorrow the office will be a zoo"' },
+  { id: 'generalizacao_apressada', rotulo: 'Hasty generalization', icone: '🔍', desc: 'draws a conclusion about everyone from one or a few cases: "two customers complained, so the product is bad"' },
+  { id: 'apelo_popularidade', rotulo: 'Appeal to popularity', icone: '👥', desc: 'uses "everyone does or thinks this" as proof: "everyone already uses this app, so it is safe"' },
+  { id: 'falsa_causa', rotulo: 'False cause', icone: '🔗', desc: 'concludes that A caused B only because B followed or happened alongside A: "we changed the logo and revenue rose, so the logo caused it"' },
+  { id: 'tu_quoque', rotulo: 'Tu quoque', icone: '🪞', desc: 'answers criticism by saying the other person does the same, without addressing the point: "you complain that I am late, but you are late too"' },
+  { id: 'nenhuma', rotulo: 'No fallacy', icone: '✅', desc: 'there is no fallacy: the claim is supported by evidence or sound reasoning, or it is an opinion, question, agreement, or report' },
 ];
 const LIMIAR = 0.5;
 const nivelDe = (a) => (a && a.probabilities ? +Object.entries(a.probabilities).sort((x, y) => y[1] - x[1])[0][0] : 0);
@@ -22,63 +22,63 @@ export default {
   categoria: 'voz',
   ordem: 65,
   resumo: 'In a live debate, every statement gets the name of the fallacy it commits (or none) and a score for how strong the argument is.',
-  descricao: 'O Jev escolhe a falácia numa lista fechada de nove (mais "nenhuma") e pontua a força do argumento numa escala de quatro níveis. Como ele só escolhe da lista, nenhum nome de falácia é inventado, e quem traz dado de verdade aparece como argumento forte.',
+  descricao: 'Jev chooses from a closed list of nine fallacies (plus "no fallacy") and scores each argument on a four-level scale. Because it selects only from the list, it cannot invent a fallacy label; claims backed by real evidence can score as strong arguments.',
   marcas: ['imediato', 'lista fechada'],
   motor: 'conversa',
   tema: { acento: '#f43f5e', acento2: '#a855f7' },
-  origem: 'Jev Voice (detector de falácias da aula ao vivo)',
+  origem: 'Jev Voice (live debate fallacy detector)',
 
   contexto: {
-    evento: 'debate interno da Vértice Logística (fictícia) sobre políticas de trabalho',
-    regra: 'Discordar não é falácia. Opinião sem argumento também não: só aponte falácia quando a fala tira uma conclusão por um caminho defeituoso.',
+    evento: 'internal debate at fictional Vértice Logistics about workplace policies',
+    regra: 'Disagreement is not a fallacy, and an opinion without an argument is not one either. Identify a fallacy only when a statement reaches its conclusion through faulty reasoning.',
   },
 
   decisoes: [
     {
-      id: 'falacia', tipo: 'choice', papel: 'destaque', titulo: 'Falácia',
-      pergunta: 'Qual falácia a fala atual comete? Julgue o MOVIMENTO que a fala atual faz e use a conversa só como contexto (para o espantalho e o "você também", compare com o que o outro disse antes). Escolha "nenhuma" quando a fala traz dado ou razão que se sustenta, ou quando é só opinião, pergunta, concordância ou relato. Discordar não é falácia.',
+      id: 'falacia', tipo: 'choice', papel: 'destaque', titulo: 'Fallacy',
+      pergunta: 'Which fallacy, if any, does the current statement use? Judge its REASONING MOVE and use earlier conversation only as context (for a straw man or tu quoque, compare it with what the other person said). Choose "no fallacy" when the statement offers sound evidence or reasoning, or is only an opinion, question, agreement, or report. Disagreement is not a fallacy.',
       opcoes: FALACIAS,
     },
     {
-      id: 'forca_argumento', tipo: 'score', papel: 'medidor', titulo: 'Força do argumento',
-      pergunta: 'Quão forte é o argumento da fala atual, pela razão que ela oferece? Falácia, ataque pessoal e provocação são fracos; razão plausível sem dado é razoável; dado concreto, teste ou lógica clara é forte.',
+      id: 'forca_argumento', tipo: 'score', papel: 'medidor', titulo: 'Argument strength',
+      pergunta: 'How strong is the argument in the current statement, based on its reasoning? Fallacies, personal attacks, and provocation are weak; plausible reasoning without evidence is reasonable; concrete evidence, a test, or clear logic is strong.',
       niveis: [
-        { rotulo: 'sem argumento', desc: 'só ataque, provocação ou opinião sem razão nenhuma' },
-        { rotulo: 'fraco', desc: 'a razão é uma falácia ou não sustenta a conclusão' },
-        { rotulo: 'razoável', desc: 'razão plausível, mas sem dado' },
-        { rotulo: 'forte', desc: 'dado concreto, teste ou lógica clara que sustenta a conclusão' },
+        { rotulo: 'No argument', desc: 'only an attack, provocation, or unsupported opinion' },
+        { rotulo: 'Weak', desc: 'the reasoning is fallacious or does not support the conclusion' },
+        { rotulo: 'Reasonable', desc: 'plausible reasoning without evidence' },
+        { rotulo: 'Strong', desc: 'concrete evidence, a test, or clear logic supports the conclusion' },
       ],
     },
   ],
 
   conversa: {
     skin: 'debate',
-    titulo: 'Debate: políticas de trabalho',
-    subtitulo: 'Vértice Logística · transmissão interna',
+    titulo: 'Debate: workplace policies',
+    subtitulo: 'Vértice Logistics · internal stream',
     avatar: '🥊',
-    abertura: '🥊 Detector ligado: cada fala dos debatedores passa pelo Jev',
+    abertura: '🥊 Detector on: Jev reviews each debater’s statement',
     participantes: {
-      mediadora: { nome: 'Lúcia · mediadora', avatar: '🎙️', lado: 'esq' },
-      marina: { nome: 'Marina · a favor', avatar: '👩🏻', lado: 'esq' },
-      otavio: { nome: 'Otávio · contra', avatar: '👨🏽', lado: 'dir' },
+      mediadora: { nome: 'Lúcia · moderator', avatar: '🎙️', lado: 'esq' },
+      marina: { nome: 'Marina · in favor', avatar: '👩🏻', lado: 'esq' },
+      otavio: { nome: 'Otávio · against', avatar: '👨🏽', lado: 'dir' },
     },
     analisar: ['marina', 'otavio'],
     voce: 'marina',
     escolherQuem: true,
-    placeholder: 'Argumente como Marina ou Otávio (ex.: "todo mundo usa, então é bom")',
-    tituloPlacar: 'No debate agora',
+    placeholder: 'Make an argument as Marina or Otávio (e.g., "everyone uses it, so it must be good")',
+    tituloPlacar: 'Current debate',
     selo(resp) {
       const a = resp.falacia;
       const f = FALACIAS.find((x) => x.id === (a && a.choice));
       if (f && f.id !== 'nenhuma' && a.probabilities[a.choice] >= LIMIAR) return { texto: f.rotulo, tom: 'ruim', icone: '⚠️' };
-      if (nivelDe(resp.forca_argumento) >= 3) return { texto: 'argumento forte', tom: 'bom', icone: '💪' };
+      if (nivelDe(resp.forca_argumento) >= 3) return { texto: 'strong argument', tom: 'bom', icone: '💪' };
       return null;
     },
   },
 
   roteiros: [
     {
-      titulo: 'Semana de 4 dias',
+      titulo: 'Four-day workweek',
       falas: [
         { quem: 'mediadora', texto: 'Tema de hoje: a empresa deve testar a semana de quatro dias? Marina, você começa.' },
         { quem: 'marina', texto: 'Num piloto com sessenta empresas, a produtividade se manteve e os pedidos de demissão caíram. Vale testar com um time aqui.', esperado: { falacia: 'nenhuma', forca_argumento: [2, 3] } },
@@ -88,7 +88,7 @@ export default {
       ],
     },
     {
-      titulo: 'Volta ao escritório',
+      titulo: 'Return to the office',
       falas: [
         { quem: 'mediadora', texto: 'Próximo tema: voltar ao escritório cinco dias por semana.' },
         { quem: 'otavio', texto: 'Todas as grandes empresas já voltaram pro presencial. Se todo mundo está fazendo, é porque funciona.', esperado: { falacia: 'apelo_popularidade', forca_argumento: [0, 1] } },
@@ -98,7 +98,7 @@ export default {
       ],
     },
     {
-      titulo: 'IA no atendimento',
+      titulo: 'AI in customer support',
       falas: [
         { quem: 'mediadora', texto: 'Último bloco: usar IA no atendimento ao cliente.' },
         { quem: 'marina', texto: 'Um empresário famoso da moda disse que IA no atendimento é o futuro. Pra mim, isso basta.', esperado: { falacia: 'apelo_autoridade', forca_argumento: [0, 1] } },

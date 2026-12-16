@@ -1,24 +1,24 @@
-// Tela do "Narre o Jogo": a transmissão de TV de uma partida imaginária. Campo visto de cima (SVG) com 22 jogadores que
-// correm para a bola, bola com rastro, juiz e bandeirinhas; placar de TV com relógio; GOL com rede balançando, faixa,
-// confete e torcida; cartões e apito animados; lance a lance e linha do tempo.
+// "Call the Match": a TV broadcast of an imaginary game. Top-down pitch (SVG) with 22 players running to the ball, a trailing ball,
+// referee and assistant referees; TV scoreboard and clock; GOAL animation with a moving net, banner, confetti, and crowd;
+// animated cards and whistle; play-by-play feed and timeline.
 // O Jev entra por duas portas, com a mesma jogada "lance":
-//   · a cada pausa da fala (frase ainda aberta) → api.ultima(): só a resposta mais nova mexe a tela;
-//   · a cada frase fechada → uma fila, uma chamada por vez e nenhuma descartada (é ela que fecha o lance).
-// O placar é do código: gol só com o "sim" do Jev em "gol novo?" (nunca dois na mesma frase, nem dois em 10 s sem jogada
-// nova no meio); "gol anulado?" desfaz só o gol mais recente, até 3 frases depois (na pausa, com 2 palavras ou mais).
+//   · At each speech pause (sentence still open), api.ultima(): only the latest response changes the screen.
+//   · At each closed sentence: queue one call at a time without dropping any; that is what closes the event.
+// The score is controlled by code: a goal counts only when Jev answers "yes" to "new goal?" (never two in one sentence or two
+// within 10 s without a new play between them); "goal disallowed?" reverses only the latest goal, for up to 3 sentences (2+ words at a pause).
 
-const W = 1050, H = 680;                 // o campo, em decímetros (105 × 68 m)
+const W = 1050, H = 680;                 // pitch dimensions in decimetres (105 × 68 m)
 const MX = 175, MY = 70;                 // arquibancada em volta
 const VBW = W + 2 * MX, VBH = H + 2 * MY;
 const NS = 'http://www.w3.org/2000/svg';
-const VEL = 20;                          // o relógio do jogo corre 20× (45 min ≈ 2 min 15 s)
+const VEL = 20;                          // The match clock runs 20× faster (45 min ≈ 2 min 15 s).
 const LADOS = ['casa', 'visitante'];
-// 4-4-2 de quem ataca para a direita: [número, papel, u = distância do próprio gol, v = a partir da esquerda do time]
+// 4-4-2 formation attacking to the right: [number, role, u = distance from own goal, v = position from the team's left]
 const FORMACAO = [
   [1, 'gk', 46, 340], [2, 'def', 255, 592], [3, 'def', 212, 418], [4, 'def', 212, 262], [6, 'def', 255, 88],
   [7, 'mid', 428, 580], [5, 'mid', 382, 402], [8, 'mid', 382, 278], [11, 'mid', 428, 100], [9, 'fw', 522, 292], [10, 'fw', 506, 408],
 ];
-// as 9 zonas, do ponto de vista de quem tem a bola: terço do campo × faixa (a "área" é o terço de ataque pelo meio)
+// Nine zones from the ball team's point of view: pitch third × lane (the "box" is the central attacking third).
 const ZONA = {
   def_esq: ['def', 'esq'], def_centro: ['def', 'centro'], def_dir: ['def', 'dir'],
   meio_esq: ['meio', 'esq'], meio_centro: ['meio', 'centro'], meio_dir: ['meio', 'dir'],
@@ -32,7 +32,7 @@ const MIOLO_V = { esq: [70, 190], centro: [258, 422], dir: [490, 610] };
 const MARCA = new Set(['gol', 'amarelo', 'vermelho', 'penalti', 'trave', 'substituicao']);
 const JOGADA_NOVA = new Set(['inicio', 'passe', 'drible', 'cruzamento', 'chute', 'escanteio', 'penalti', 'falta', 'defesa', 'fora', 'trave', 'impedimento']);
 
-// demonstração (▶): 50 s de jogo com gol, cartão e um gol anulado na virada
+// Demo (▶): 50 seconds of play with a goal, a card, and a disallowed equalizer.
 const ROTEIRO = [
   'Rola a bola no Estádio da Vila!',
   'O Unidos da Vila toca no meio de campo.',
@@ -91,20 +91,20 @@ export async function montar(api) {
   // ---------- estado da partida ----------
   let par = PARES[0];
   const times = () => ({ casa: par.casa, visitante: par.visitante });
-  let estado = 'pre';                      // pre · jogo · intervalo · fim
+  let estado = 'pre';                      // State values: pre · jogo · intervalo · fim (stable runtime keys).
   let tempo = 1;                           // 1º ou 2º tempo
-  let seg = 0;                             // relógio do jogo, em segundos
+  let seg = 0;                             // Match clock, in seconds.
   let placar = { casa: 0, visitante: 0 };
-  let dir = { casa: 1, visitante: -1 };    // para onde cada time ataca (troca no intervalo)
+  let dir = { casa: 1, visitante: -1 };    // Direction of each team's attack (reversed at half-time).
   let posse = null;                        // casa · visitante · null
-  let frases = [];                         // as frases fechadas desta partida (a fila usa o índice)
+  let frases = [];                         // Closed sentences for this match (the queue uses the index).
   let lances = [];                         // os lances registrados: { id, tipo, time, min, slot, t, anulado, trecho }
-  let est = null;                          // estatísticas da TV
-  let partida = 0;                         // muda a cada jogo novo: respostas velhas são ignoradas
+  let est = null;                          // Broadcast statistics.
+  let partida = 0;                         // Increments on a new match so stale responses are ignored.
   let versaoEnviada = 0, versaoAplicada = 0, versaoDoUltimoLance = 0, emVoo = 0, naFila = 0;
   let fila = Promise.resolve();
   let modo = 'saida';                      // jogo · saida · festa · escanteio · penalti · parado
-  let saiQuem = 'casa';                    // quem dá a saída de bola
+  let saiQuem = 'casa';                    // Team taking the kickoff.
   let festa = null;                        // { time, canto }
   let timerFesta = null, timerDepois = null;
   let ultimaAnulacao = null;               // { slot, t }
@@ -113,11 +113,11 @@ export async function montar(api) {
   const zerarEst = () => Object.fromEntries(LADOS.map((l) => [l, { chutes: 0, escanteios: 0, faltas: 0, amarelos: 0, vermelhos: 0, posseS: 0 }]));
   est = zerarEst();
 
-  // ---------- a tela ----------
+// ---------- screen ----------
   const raiz = el('div', { class: 'nf' });
   const svg = s('svg', { class: 'nf-svg', viewBox: `${-MX} ${-MY} ${VBW} ${VBH}`, 'aria-hidden': 'true' });
   const quadro = el('div', { class: 'nf-quadro' }, [svg]);
-  const campo = el('div', { class: 'nf-campo', role: 'img', 'aria-label': 'Campo de futebol visto de cima, com os 22 jogadores, a bola e o placar' }, [quadro]);
+  const campo = el('div', { class: 'nf-campo', role: 'img', 'aria-label': 'Top-down football pitch with 22 players, the ball, and the scoreboard' }, [quadro]);
 
   // placar de TV
   const plCasa = el('span', { class: 'g mj-num', text: '0' }), plVis = el('span', { class: 'g mj-num', text: '0' });
@@ -130,12 +130,12 @@ export async function montar(api) {
     el('div', { class: 'tm vis' }, [plCartVis, plSigVis, el('i', { class: 'esc' })]),
     el('div', { class: 'relogio' }, [plRel, plTempo]),
   ]);
-  const aoVivo = el('div', { class: 'nf-aovivo' }, [el('span', { class: 'pt' }, [el('i', { text: '●' }), ' AO VIVO'])]);
+  const aoVivo = el('div', { class: 'nf-aovivo' }, [el('span', { class: 'pt' }, [el('i', { text: '●' }), ' LIVE'])]);
   const dicaT = el('b'), dicaS = el('span');
   const dica = el('div', { class: 'nf-dica' }, [dicaT, dicaS]);
   const textoDica = (fim) => {
-    dicaT.textContent = fim ? '⏱️ Fim de jogo' : '🎙️ Narre o jogo';
-    dicaS.textContent = fim ? 'Aperte ↺ Novo jogo ou diga “começa o jogo” para outra partida.' : 'Aperte o microfone e fale como na TV: “Rola a bola! Lá vai ele pela esquerda…”';
+    dicaT.textContent = fim ? '⏱️ Full time' : '🎙️ Call the match';
+    dicaS.textContent = fim ? 'Click ↺ New match or say “começa o jogo” to start another game.' : 'Click the microphone and call it like on TV: “Rola a bola! Lá vai ele pela esquerda…”';
   };
   textoDica(false);
   const tarja = el('div', { class: 'nf-tarja', 'aria-live': 'polite' });
@@ -156,31 +156,31 @@ export async function montar(api) {
   ]);
 
   // lateral: seletor, o que o Jev leu, lance a lance
-  const btClassico = el('button', { class: 'nf-bt nf-classico', type: 'button', title: 'Trocar os times', onclick: () => escolherClassico() });
-  const btNovo = el('button', { class: 'nf-bt', type: 'button', title: 'Começar outra partida, zerada', onclick: () => novoJogo() }, ['↺ ', el('span', { class: 'tx', text: 'Novo jogo' })]);
-  const leuLance = el('div', { class: 'nf-leu-lance' }, [el('span', { class: 'ic', text: '🎙️' }), el('b', { text: 'Esperando a narração' }), el('span', { class: 'pc mj-num' })]);
+  const btClassico = el('button', { class: 'nf-bt nf-classico', type: 'button', title: 'Change teams', onclick: () => escolherClassico() });
+  const btNovo = el('button', { class: 'nf-bt', type: 'button', title: 'Start a new match from the beginning', onclick: () => novoJogo() }, ['↺ ', el('span', { class: 'tx', text: 'New match' })]);
+  const leuLance = el('div', { class: 'nf-leu-lance' }, [el('span', { class: 'ic', text: '🎙️' }), el('b', { text: 'Waiting for commentary' }), el('span', { class: 'pc mj-num' })]);
   const leuPosseCasa = el('i', { class: 'casa' }), leuPosseVis = el('i', { class: 'vis' });
   const leuPosseTx = el('span', { class: 'pc mj-num', text: '' });
   const leuZona = el('b', { text: '—' }), leuZonaPc = el('span', { class: 'pc mj-num' });
   const leuTorcida = el('b', { text: 'calma' });
   const leuSegs = el('span', { class: 'segs' }, [0, 1, 2, 3, 4].map(() => el('i')));
-  const leu = el('section', { class: 'nf-leu', 'aria-label': 'O que o Jev leu na última fala' }, [
-    el('h3', { text: 'O Jev leu agora' }),
+  const leu = el('section', { class: 'nf-leu', 'aria-label': 'What Jev read in the latest passage' }, [
+    el('h3', { text: 'Jev just read' }),
     leuLance,
-    el('div', { class: 'nf-leu-linha posse' }, [el('span', { class: 'r', text: 'Posse' }), el('span', { class: 'trk' }, [leuPosseCasa, leuPosseVis]), leuPosseTx]),
-    el('div', { class: 'nf-leu-linha' }, [el('span', { class: 'r', text: 'Bola' }), leuZona, leuZonaPc]),
-    el('div', { class: 'nf-leu-linha' }, [el('span', { class: 'r', text: 'Torcida' }), leuSegs, leuTorcida]),
+    el('div', { class: 'nf-leu-linha posse' }, [el('span', { class: 'r', text: 'Possession' }), el('span', { class: 'trk' }, [leuPosseCasa, leuPosseVis]), leuPosseTx]),
+    el('div', { class: 'nf-leu-linha' }, [el('span', { class: 'r', text: 'Ball' }), leuZona, leuZonaPc]),
+    el('div', { class: 'nf-leu-linha' }, [el('span', { class: 'r', text: 'Crowd' }), leuSegs, leuTorcida]),
   ]);
   const feed = el('ol', { class: 'nf-feed-lista', 'aria-live': 'polite' });
-  const feedVazio = el('li', { class: 'nf-feed-vazio', text: 'Os lances aparecem aqui assim que você narrar.' });
-  const feedBox = el('section', { class: 'nf-feed' }, [el('h3', { text: 'Lance a lance' }), feed]);
+  const feedVazio = el('li', { class: 'nf-feed-vazio', text: 'Events will appear here as you call the match.' });
+  const feedBox = el('section', { class: 'nf-feed' }, [el('h3', { text: 'Play by play' }), feed]);
   const btSom = el('button', { class: 'nf-bt nf-som', type: 'button' });
   const desenharSom = () => { btSom.textContent = som.ligado ? '🔊' : '🔇'; btSom.setAttribute('aria-pressed', String(som.ligado)); btSom.setAttribute('aria-label', som.ligado ? 'Desligar o som' : 'Ligar o som'); btSom.title = som.ligado ? 'Som ligado' : 'Som desligado'; };
   btSom.addEventListener('click', () => { som.ligado = !som.ligado; desenharSom(); if (som.ligado) som.apito(); });
   desenharSom();
   const lado = el('aside', { class: 'nf-lado' }, [el('div', { class: 'nf-acoes' }, [btClassico, btNovo, btSom]), leu, feedBox]);
   const vozBox = el('div', { class: 'nf-voz' });
-  // mexer na barra de voz (microfone, exemplo, digitar) tira o quadro do intervalo da frente
+// Interacting with the voice bar (microphone, example, typing) brings the match view in front of the half-time overlay.
   vozBox.addEventListener('click', () => estatNo.classList.remove('mostra'));
 
   raiz.append(el('div', { class: 'nf-palco' }, [el('section', { class: 'nf-tv' }, [campo, linha]), lado]), vozBox);
@@ -201,7 +201,7 @@ export async function montar(api) {
   svg.append(defs);
   const gradRastro = defs.querySelector('#nf-rastro');
 
-  // arquibancada: as organizadas atrás de cada gol (casa à esquerda, visitante à direita) e as laterais divididas
+// Stands: supporter sections behind each goal (home on the left, away on the right) and split side sections.
   const gArq = s('g', { class: 'nf-arq' });
   gArq.append(s('rect', { x: -MX + 4, y: -MY + 4, width: VBW - 8, height: VBH - 8, rx: 46, class: 'concreto' }));
   const setores = { casa: [], visitante: [] };
@@ -209,17 +209,17 @@ export async function montar(api) {
     const g = s('g', { class: `nf-setor ${ladoT === 'casa' ? 'casa' : 'vis'}`, style: `--i:${i}` }, [s('rect', { x, y, width: w, height: h, rx: 10, fill: `url(#nf-povo-${ladoT === 'casa' ? 'casa' : 'vis'})` })]);
     setores[ladoT].push(g); gArq.append(g);
   };
-  // atrás dos gols (as organizadas)
+// Behind the goals (supporter sections).
   const alto = (VBH - 20) / 4;
   for (let i = 0; i < 4; i++) setor('casa', -MX + 12, -MY + 10 + i * alto, MX - 60, alto - 6, i);
   for (let i = 0; i < 4; i++) setor('visitante', W + 48, -MY + 10 + i * alto, MX - 60, alto - 6, i + 2);
-  // laterais (em cima e embaixo, atrás das placas), metade para cada torcida
+// Side stands (top and bottom, behind the boards), split between the supporters.
   for (let i = 0; i < 6; i++) {
     const ladoT = i < 3 ? 'casa' : 'visitante', w = (W + 80) / 6;
     setor(ladoT, -40 + i * w, -MY + 4, w - 8, 25, i);
     setor(ladoT, -40 + i * w, H + 41, w - 8, 25, i + 1);
   }
-  // bandeiras das torcidas (tremulam quando a torcida ferve)
+// Supporter flags (wave when the crowd gets loud).
   for (const [ladoT, x, y] of [['casa', -MX + 44, 70], ['casa', -MX + 58, 450], ['visitante', W + 70, 120], ['visitante', W + 84, 500]]) {
     gArq.append(s('g', { class: `nf-bandeira-torc ${ladoT === 'casa' ? 'casa' : 'vis'}`, transform: `translate(${x} ${y})` }, [
       s('line', { x1: 0, y1: 0, x2: 0, y2: 64, class: 'mastro' }), s('path', { d: 'M0 0 L52 7 L47 22 L52 37 L0 34 Z', class: 'pano' }),
@@ -232,12 +232,12 @@ export async function montar(api) {
   const gLed = s('g', { class: 'nf-led' });
   for (const y of [-38, H + 22]) {
     gLed.append(s('rect', { x: -12, y, width: W + 24, height: 16, rx: 3, class: 'placa' }));
-    const t = s('text', { x: W / 2, y: y + 12.4, class: 'txt', 'text-anchor': 'middle' }, ['NARRE O JOGO  ·  ⚡ JEV  ·  O LANCE SAI QUANDO VOCÊ FALA  ·  NARRE O JOGO']);
+    const t = s('text', { x: W / 2, y: y + 12.4, class: 'txt', 'text-anchor': 'middle' }, ['CALL THE MATCH  ·  ⚡ JEV  ·  EVENTS APPEAR AS YOU SPEAK  ·  CALL THE MATCH']);
     ledTxt.push(t); gLed.append(t);
   }
   svg.append(gLed);
 
-  // gramado com listras, luz de estádio e as linhas oficiais
+// Striped pitch with stadium lighting and official markings.
   const gGrama = s('g', { class: 'nf-grama' });
   gGrama.append(s('rect', { x: -30, y: -21, width: W + 60, height: H + 42, class: 'entorno' }));
   for (let i = 0; i < 14; i++) gGrama.append(s('rect', { x: (i * W) / 14, y: 0, width: W / 14 + 0.6, height: H, class: i % 2 ? 'lista b' : 'lista a' }));
@@ -257,7 +257,7 @@ export async function montar(api) {
   gGrama.append(gLinhas);
   svg.append(gGrama);
 
-  // calor das zonas (o que o Jev leu sobre onde está a bola)
+// Zone heatmap (Jev's reading of the ball position).
   const gCalor = s('g', { class: 'nf-calor' });
   const calor = {};
   for (const z of Object.keys(ZONA)) { calor[z] = s('rect', { rx: 18, class: 'zona' }); gCalor.append(calor[z]); }
@@ -268,7 +268,7 @@ export async function montar(api) {
   const spray = s('path', { class: 'nf-spray', d: '' });
   svg.append(impedLinha, spray);
 
-  // os dois gols (vistos de cima: a rede atrás da linha)
+// Both goals (top view, with the net behind the line).
   const redes = {};
   for (const ladoG of ['esq', 'dir']) {
     const x0 = ladoG === 'esq' ? -26 : W;
@@ -311,7 +311,7 @@ export async function montar(api) {
   const bolaG = s('g', { class: 'nf-bola' }, [s('circle', { r: 9, fill: 'url(#nf-bola)', class: 'couro' }), s('path', { d: 'M-3 -3.5 L3 -3.5 L4.6 1.6 L0 4.8 L-4.6 1.6 Z', class: 'gomo' })]);
   svg.append(rastro, bolaSombra, bolaG);
 
-  // tamanho do quadro: o campo cabe inteiro no espaço que sobrar (e os letreiros acompanham o campo)
+// Frame sizing: fit the full pitch in the available space and scale the signs with it.
   const ajustar = () => {
     const r = campo.getBoundingClientRect();
     if (r.width < 10 || r.height < 10) return;
@@ -322,7 +322,7 @@ export async function montar(api) {
   new ResizeObserver(ajustar).observe(campo);
   ajustar();
 
-  // ---------- simulação: bola e jogadores ----------
+// ---------- ball and player simulation ----------
   const bola = { x: W / 2, y: H / 2, z: 0, modo: 'parada', de: null, para: null, t0: 0, dur: 0, alto: 0, curva: 0, depois: null, carregador: null, alvo: null };
   const trilha = [];
   const ladoDe = (p) => (elenco.casa.includes(p) ? 'casa' : 'visitante');
@@ -351,7 +351,7 @@ export async function montar(api) {
   }
   function conduzir(p, alvo) { Object.assign(bola, { modo: 'conduzida', carregador: p, alvo }); }
   function parar(pt) { Object.assign(bola, { modo: 'parada', carregador: null, x: pt ? pt.x : bola.x, y: pt ? pt.y : bola.y, z: 0 }); }
-  // o passe vai para o companheiro mais perto do ponto, que corre para lá
+// The pass goes to the teammate nearest the target, who runs to meet it.
   function passar(t, alvo, { alto = 0 } = {}) {
     const rec = maisPerto(t, alvo) || maisPerto(t, bola);
     if (!rec) return;
@@ -368,11 +368,11 @@ export async function montar(api) {
         if (p.fora) { p.tx = p.x; p.ty = H + MY - 24; continue; }
         let a = null, u = p.u, v = p.v;
         if (modo === 'saida' || modo === 'parado' || (modo === 'festa' && festa && t !== festa.time)) {
-          // cada time no seu campo; quem dá a saída põe os dois atacantes no círculo central
+// Each team stays in its half; the kickoff taker places both forwards in the centre circle.
           u = p.papel === 'gk' ? 40 : Math.min(p.u * 0.94, 478);
           if (modo === 'saida' && t === saiQuem && p.papel === 'fw') { u = 518; v = p.num === 9 ? 316 : 364; }
         } else if (modo === 'festa' && festa) {
-          // comemoração: todo mundo corre para a bandeirinha de escanteio
+// Celebration: everyone runs to the corner flag.
           if (p.papel === 'gk') { u = 150; v = 340; }
           else { const sx = festa.canto.x > W / 2 ? -1 : 1; a = { x: festa.canto.x + sx * (14 + ((p.num * 29) % 64)), y: festa.canto.y + (((p.num * 47) % 76) - 38) * (festa.canto.y > H / 2 ? -1 : 1) * 0.5 + (festa.canto.y > H / 2 ? -30 : 30) }; }
         } else if (modo === 'escanteio') {
@@ -381,7 +381,7 @@ export async function montar(api) {
           else if (p.num === 9) { u = 470; v = 340; }
           else { u = 30 + (p.num % 3) * 26; v = 245 + ((p.num * 47) % 190); }
         } else if (modo === 'penalti') {
-          // só o batedor e o goleiro dentro da área
+// Only the shooter and goalkeeper are inside the box.
           if (p.papel === 'gk') { u = atacando ? 70 : 4; v = 340; }
           else if (atacando) { u = 805 + (p.num % 3) * 24; v = 130 + ((p.num * 53) % 420); }
           else { u = 192 + (p.num % 3) * 24; v = 130 + ((p.num * 61) % 420); }
@@ -417,7 +417,7 @@ export async function montar(api) {
     if (bola.mergulho && performance.now() < bola.mergulho.ate) { const g = bola.mergulho.g; g.tx = bola.mergulho.x; g.ty = bola.mergulho.y; }
   }
 
-  // o juiz acompanha de perto; os bandeirinhas correm na linha do penúltimo defensor
+// The referee follows play; assistant referees run along the line of the second-last defender.
   function moverArbitragem(dt) {
     const d = posse ? dir[posse] : 1;
     const jt = juiz.alvo && performance.now() < juiz.alvo.ate ? juiz.alvo : { x: clamp(bola.x - 70 * d, 60, W - 60), y: clamp(bola.y + (bola.y < H / 2 ? 90 : -90), 40, H - 40) };
@@ -500,7 +500,7 @@ export async function montar(api) {
     juiz.x = W / 2 - 70; juiz.y = H / 2 + 110;
   }
 
-  // ---------- tela: placar, relógio, cores ----------
+// ---------- screen: scoreboard, clock, colors ----------
   function aplicarCores() {
     const T = times();
     const v = (k, t) => {
@@ -513,8 +513,8 @@ export async function montar(api) {
     plSigCasa.textContent = T.casa.sigla; plSigVis.textContent = T.visitante.sigla;
     btClassico.innerHTML = '';
     btClassico.append(el('i', { class: 'esc casa' }), el('b', { text: `${T.casa.sigla} × ${T.visitante.sigla}` }), el('i', { class: 'esc vis' }), el('span', { class: 'seta', text: '▾' }));
-    btClassico.setAttribute('aria-label', `Trocar os times (agora: ${T.casa.nome} × ${T.visitante.nome})`);
-    campo.setAttribute('aria-label', `Campo de futebol visto de cima: ${T.casa.nome} × ${T.visitante.nome}`);
+    btClassico.setAttribute('aria-label', `Change teams (current: ${T.casa.nome} × ${T.visitante.nome})`);
+    campo.setAttribute('aria-label', `Top-down football pitch: ${T.casa.nome} × ${T.visitante.nome}`);
     leuPosseTx.textContent = '';
   }
 
@@ -527,7 +527,7 @@ export async function montar(api) {
     ltBarra.style.width = (pc * 100).toFixed(2) + '%';
   }
   function desenharTempo() {
-    plTempo.textContent = estado === 'intervalo' ? 'INTERVALO' : estado === 'fim' ? 'FIM' : `${tempo}ºT`;
+    plTempo.textContent = estado === 'intervalo' ? 'HT' : estado === 'fim' ? 'FT' : `${tempo}H`;
     placarNo.classList.toggle('parado', estado === 'intervalo' || estado === 'fim');
   }
   function trocarNumero(no_, valor, volta) {
@@ -549,7 +549,7 @@ export async function montar(api) {
     }
   }
 
-  // ---------- tela: o que o Jev leu ----------
+// ---------- screen: Jev's reading ----------
   function mostrarLeitura(r, lanceVisto) {
     const T = times();
     if (lanceVisto) {
@@ -568,9 +568,9 @@ export async function montar(api) {
     const z = r.zona;
     if (z && z.choice) {
       const pz = conf(z);
-      leuZona.textContent = z.choice === 'mesma' ? 'mesmo lugar' : ZONA_ROT[z.choice] || z.choice;
+      leuZona.textContent = z.choice === 'mesma' ? 'same place' : ZONA_ROT[z.choice] || z.choice;
       leuZonaPc.textContent = fmt.pct(pz);
-      // calor das zonas: probabilidade de cada uma, no lado de quem tem a bola
+// Zone heatmap: probability for each zone, from the ball team's perspective.
       const lida = r.posse && r.posse.choice !== 'indefinido' && conf(r.posse) >= LIM.posse ? r.posse.choice : null;
       const tz = lida || posse || 'casa', d = dir[tz];
       for (const [id, [ter, fx]] of Object.entries(ZONA)) {
@@ -592,7 +592,7 @@ export async function montar(api) {
     }
   }
 
-  // ---------- tela: torcida ----------
+// ---------- screen: crowd ----------
   function mexerTorcida(nivel, quem) {
     torcidaNivel = nivel;
     raiz.classList.toggle('torcida-ferve', nivel >= 2.6);
@@ -605,7 +605,7 @@ export async function montar(api) {
     setTimeout(() => raiz.classList.remove(`festa-${k}`), ms);
   }
 
-  // ---------- tela: tarja, faixas, cartão, confete ----------
+// ---------- screen: event ticker, banners, card, confetti ----------
   let tarjaTimer = null;
   function mostrarTarja(icone, titulo, t, p) {
     const T = times();
@@ -637,7 +637,7 @@ export async function montar(api) {
     const T = times();
     cartaoNo.innerHTML = '';
     cartaoNo.className = `nf-cartao ${cor}`;
-    cartaoNo.append(el('div', { class: 'papel' }), el('div', { class: 'txt' }, [el('b', { text: cor === 'amarelo' ? 'CARTÃO AMARELO' : 'CARTÃO VERMELHO' }), el('span', { text: T[t].nome })]));
+    cartaoNo.append(el('div', { class: 'papel' }), el('div', { class: 'txt' }, [el('b', { text: cor === 'amarelo' ? 'YELLOW CARD' : 'RED CARD' }), el('span', { text: T[t].nome })]));
     void cartaoNo.offsetWidth; cartaoNo.classList.add('mostra');
     setTimeout(() => cartaoNo.classList.remove('mostra'), 2400);
     juiz.g.classList.remove('amarelo', 'vermelho'); juiz.g.classList.add(cor);
@@ -667,9 +667,9 @@ export async function montar(api) {
   }
   function piscarLed(t) {
     const T = times()[t];
-    for (const x of ledTxt) x.textContent = `GOOOOL ⚽ ${T.sigla} ⚽ GOOOOL ⚽ ${T.sigla} ⚽ GOOOOL`;
+    for (const x of ledTxt) x.textContent = `GOOOAL ⚽ ${T.sigla} ⚽ GOOOAL ⚽ ${T.sigla} ⚽ GOOOAL`;
     gLed.classList.add('gol', t === 'casa' ? 'casa' : 'vis');
-    setTimeout(() => { gLed.classList.remove('gol', 'casa', 'vis'); for (const x of ledTxt) x.textContent = 'NARRE O JOGO  ·  ⚡ JEV  ·  O LANCE SAI QUANDO VOCÊ FALA  ·  NARRE O JOGO'; }, 4200);
+    setTimeout(() => { gLed.classList.remove('gol', 'casa', 'vis'); for (const x of ledTxt) x.textContent = 'CALL THE MATCH  ·  ⚡ JEV  ·  EVENTS APPEAR AS YOU SPEAK  ·  CALL THE MATCH'; }, 4200);
   }
   function levantarBandeira(xLinha) {
     const a = xLinha > W / 2 ? assist[0] : assist[1];
@@ -688,26 +688,27 @@ export async function montar(api) {
 
   // ---------- lance a lance e linha do tempo ----------
   function textoDoLance(l) {
-    const T = times(), t = l.time ? T[l.time] : null, o = l.time ? T[outro(l.time)] : null;
+    const T = times(), t = l.time ? T[l.time] : null;
+    const team = t ? t.nome : '';
     switch (l.tipo) {
-      case 'gol': return `GOL ${de(t)}!`;
-      case 'chute': return `Chute ${de(t)}`;
-      case 'defesa': return `Defesa do goleiro ${de(o)}`;
-      case 'fora': return `Pra fora! Chute ${de(t)}`;
-      case 'trave': return `Na trave! Chute ${de(t)}`;
-      case 'passe': return `Passe ${de(t)}`;
-      case 'drible': return `Drible ${de(t)}`;
-      case 'cruzamento': return `Cruzamento ${de(t)}`;
-      case 'falta': return `Falta ${de(t)}`;
-      case 'amarelo': return `Amarelo ${para(t)}`;
-      case 'vermelho': return `Vermelho! Expulsão ${no(t)}`;
-      case 'escanteio': return `Escanteio ${para(t)}`;
-      case 'impedimento': return `Impedimento ${de(t)}`;
-      case 'penalti': return `Pênalti ${para(t)}!`;
-      case 'substituicao': return `Substituição ${no(t)}${l.extra ? ` (${l.extra})` : ''}`;
-      case 'inicio': return l.extra || 'Bola rolando!';
-      case 'fim': return l.extra || 'Fim do tempo';
-      case 'anulado': return l.extra || 'Lance anulado';
+      case 'gol': return `GOAL for ${team}!`;
+      case 'chute': return `Shot by ${team}`;
+      case 'defesa': return `Save against ${team}`;
+      case 'fora': return `Shot wide by ${team}`;
+      case 'trave': return `Shot by ${team} hits the woodwork`;
+      case 'passe': return `Pass by ${team}`;
+      case 'drible': return `Dribble by ${team}`;
+      case 'cruzamento': return `Cross by ${team}`;
+      case 'falta': return `Foul by ${team}`;
+      case 'amarelo': return `Yellow card for ${team}`;
+      case 'vermelho': return `Red card for ${team}`;
+      case 'escanteio': return `Corner for ${team}`;
+      case 'impedimento': return `Offside against ${team}`;
+      case 'penalti': return `Penalty for ${team}!`;
+      case 'substituicao': return `Substitution by ${team}${l.extra ? ` (${l.extra})` : ''}`;
+      case 'inicio': return l.extra || 'Kick-off!';
+      case 'fim': return l.extra || 'End of period';
+      case 'anulado': return l.extra || 'Event disallowed';
       default: return LANCE[l.tipo] ? LANCE[l.tipo].rotulo : l.tipo;
     }
   }
@@ -730,7 +731,7 @@ export async function montar(api) {
   function naLinha(l) {
     if (!MARCA.has(l.tipo)) return;
     const pos = clamp(l.min / 90, 0, 1) * 100;
-    // marcas do mesmo lado que cairiam umas sobre as outras andam um pouco para a direita
+// Markers on the same side that would overlap are nudged to the right.
     const lado_ = l.time === 'casa' ? 'casa' : 'vis', larg = ltMarcas.getBoundingClientRect().width || 600;
     const perto = [...ltMarcas.children].filter((x) => x.classList.contains(lado_) && Math.abs((+x.dataset.pos - pos) / 100 * larg) < 22).length;
     const m = el('span', { class: `marca ${lado_} ${l.tipo}`, 'data-pos': pos.toFixed(2), style: { left: `calc(${pos.toFixed(1)}% + ${perto * 22}px)` }, title: `${l.min}' ${textoDoLance(l)}`, text: LANCE[l.tipo].icone });
@@ -765,7 +766,7 @@ export async function montar(api) {
   }
   const ultimoGol = () => { for (let i = lances.length - 1; i >= 0; i--) if (lances[i].tipo === 'gol' && !lances[i].anulado) return lances[i]; return null; };
 
-  // o relógio começa no primeiro lance; no intervalo, um lance de jogo já é o 2º tempo
+// The clock starts with the first event; after half-time, the next play is already in the second half.
   function comecarSeAindaNao(ctx) {
     if (estado === 'pre') { estado = 'jogo'; modo = 'jogo'; dica.classList.add('some'); desenharTempo(); }
     else if (estado === 'intervalo' && ctx) inicioOuFim('inicio', ctx, null);
@@ -787,7 +788,7 @@ export async function montar(api) {
     som.torcida(1); som.aplauso(1); setTimeout(() => som.acerto(), 250);
     raiz.classList.remove('treme'); void raiz.offsetWidth; if (!reduz) raiz.classList.add('treme');
     mostrarTarja('⚽', 'GOL!', t, p);
-    // depois da festa, saída de bola para quem levou o gol
+// After the celebration, kick off with the team that conceded the goal.
     clearTimeout(timerFesta);
     timerFesta = setTimeout(() => {
       if (l.anulado || estado !== 'jogo') return;
@@ -806,7 +807,7 @@ export async function montar(api) {
     if (g.marca) g.marca.classList.add('cancelado');
     const txt = semAcento(ctx.trecho || '');
     const porque = /\bvar\b/.test(txt) ? '📺 o VAR anulou' : /imped|bandeir/.test(txt) ? '🚩 impedimento' : /falta/.test(txt) ? '🛑 falta no lance' : 'o juiz anulou';
-    const l = registrar('anulado', g.time, motivo, ctx, `Gol anulado: ${porque.replace(/^\S+ /, '')}`);
+    const l = registrar('anulado', g.time, motivo, ctx, `Goal disallowed: ${porque.replace(/^\S+ /, '')}`);
     l.motivoDito = porque !== 'o juiz anulou';
     ultimaAnulacao = { slot: ctx.slot, t: performance.now() };
     esconderFaixa(); clearTimeout(timerFesta); clearTimeout(timerDepois);
@@ -814,7 +815,7 @@ export async function montar(api) {
     setTimeout(() => mostrarFaixa('anulado', 'GOL ANULADO', porque, g.time, 3400), 120);
     apitar(); som.erro(); setTimeout(() => som.torcida(0.35), 350);
     festaDaTorcida(outro(g.time), 2400);
-    // a bandeira sobe na linha de impedimento (onde estava o atacante) e a bola vai para a defesa
+// Raise the flag on the offside line (where the attacker was) and award the ball to the defense.
     const atacante = dir[g.time] > 0 ? W - 165 - rnd(10, 90) : 165 + rnd(10, 90);
     levantarBandeira(atacante);
     festa = null; modo = 'jogo'; posse = outro(g.time);
@@ -826,23 +827,23 @@ export async function montar(api) {
     return l;
   }
 
-  // o narrador diz o motivo depois de anular ("…o bandeirinha levantou a bandeira!"): o letreiro e a lista acompanham
+// The commentator explains the decision after it is reversed ("…o bandeirinha levantou a bandeira!"); update the banner and feed.
   function explicarAnulacao(ctx) {
     const a = [...lances].reverse().find((x) => x.tipo === 'anulado');
     if (!a || a.motivoDito) return;
     const txt = semAcento(ctx.trecho || '');
     const porque = /\bvar\b/.test(txt) ? 'VAR' : /imped|bandeir/.test(txt) ? 'impedimento' : null;
     if (!porque) return;
-    a.motivoDito = true; a.extra = `Gol anulado: ${porque}`;
+    a.motivoDito = true; a.extra = `Goal disallowed: ${porque}`;
     if (a.li) a.li.querySelector('b').textContent = a.extra;
     levantarBandeira(dir[a.time] > 0 ? W - 200 : 200);
     mostrarTarja(porque === 'VAR' ? '📺' : '🚩', porque === 'VAR' ? 'O VAR anulou' : 'Impedimento', a.time, null);
   }
 
-  // anima o lance já registrado (o placar e a lista já mudaram)
+// Animate the already-recorded event (the score and feed have already changed).
   function animarLance(l, r) {
     const T = times(), t = l.time, d = t ? dir[t] : 1, L = LANCE[l.tipo];
-    // a cobrança (pênalti, escanteio) acabou quando sai o desfecho: todo mundo volta a jogar
+// A set piece (penalty, corner) ends when its outcome is known; everyone returns to open play.
     if (['chute', 'defesa', 'fora', 'trave', 'passe', 'drible', 'cruzamento'].includes(l.tipo) && (modo === 'penalti' || modo === 'escanteio')) modo = 'jogo';
     switch (l.tipo) {
       case 'passe': case 'drible': case 'cruzamento': {
@@ -903,7 +904,7 @@ export async function montar(api) {
         posse = outro(t); modo = 'jogo';
         parar({ x: clamp(bola.x, 20, W - 20), y: clamp(bola.y, 20, H - 20) });
         juiz.alvo = { x: clamp(bola.x - 40, 20, W - 20), y: clamp(bola.y + 50, 20, H - 20), ate: performance.now() + 2600 };
-        // spray do juiz quando a falta é perto da área
+// Referee spray for a foul near the box.
         const ub = dir[posse] > 0 ? bola.x : W - bola.x;
         if (ub > 680) {
           const gx = dir[posse] > 0 ? W : 0, ang = Math.atan2(H / 2 - bola.y, gx - bola.x);
@@ -912,7 +913,7 @@ export async function montar(api) {
           spray.classList.remove('mostra'); void spray.getBoundingClientRect(); spray.classList.add('mostra');
           setTimeout(() => spray.classList.remove('mostra'), 4200);
         }
-        if (l.tipo === 'falta') mostrarTarja('🛑', 'Falta', t, l.p);
+        if (l.tipo === 'falta') mostrarTarja('🛑', 'Foul', t, l.p);
         else {
           mostrarCartao(l.tipo, t);
           desenharPlacar();
@@ -920,7 +921,7 @@ export async function montar(api) {
             const vitima = ativos(t).filter((p) => p.papel !== 'gk').sort((a, b) => dist(a, bola) - dist(b, bola))[0];
             if (vitima) { vitima.fora = true; vitima.g.classList.add('expulso'); }
           }
-          mostrarTarja(l.tipo === 'amarelo' ? '🟨' : '🟥', l.tipo === 'amarelo' ? 'Cartão amarelo' : 'Cartão vermelho', t, l.p);
+          mostrarTarja(l.tipo === 'amarelo' ? '🟨' : '🟥', l.tipo === 'amarelo' ? 'Yellow card' : 'Red card', t, l.p);
         }
         break;
       }
@@ -934,7 +935,7 @@ export async function montar(api) {
         modo = 'escanteio';
         const ck = (x > W / 2 ? (y < H / 2 ? 'ne' : 'se') : (y < H / 2 ? 'no' : 'so'));
         cantos[ck].classList.add('agita'); setTimeout(() => cantos[ck].classList.remove('agita'), 3000);
-        mostrarTarja('⛳', 'Escanteio', t, l.p);
+        mostrarTarja('⛳', 'Corner', t, l.p);
         clearTimeout(timerDepois); timerDepois = setTimeout(() => { if (modo === 'escanteio') modo = 'jogo'; }, 6000);
         break;
       }
@@ -944,7 +945,7 @@ export async function montar(api) {
         levantarBandeira(xl);
         posse = outro(t); modo = 'jogo';
         parar({ x: clamp(bola.x, 20, W - 20), y: clamp(bola.y, 20, H - 20) });
-        mostrarTarja('🚩', 'Impedimento', t, l.p);
+        mostrarTarja('🚩', 'Offside', t, l.p);
         break;
       }
       case 'penalti': {
@@ -953,7 +954,7 @@ export async function montar(api) {
         const marcaP = dir[t] > 0 ? { x: W - 110, y: H / 2 } : { x: 110, y: H / 2 };
         voar(marcaP, { dur: 650, depois: () => parar(marcaP) });
         modo = 'penalti';
-        mostrarFaixa('penalti', 'PÊNALTI!', para(T[t]), t, 2600);
+        mostrarFaixa('penalti', 'PENALTY!', T[t].nome, t, 2600);
         som.torcida(0.7);
         clearTimeout(timerDepois); timerDepois = setTimeout(() => { if (modo === 'penalti') modo = 'jogo'; }, 9000);
         break;
@@ -965,7 +966,7 @@ export async function montar(api) {
           const p = elenco[t].find((x) => String(x.num) === sai) || ativos(t).find((x) => x.papel !== 'gk');
           if (p) { p.num = +entra; p.numero.textContent = entra; p.g.classList.remove('entrou'); void p.g.getBoundingClientRect(); p.g.classList.add('entrou'); }
         }
-        mostrarFaixa('troca', 'SUBSTITUIÇÃO', `${T[t].nome}${sai && entra ? ` · sai o ${sai}, entra o ${entra}` : ''}`, t, 2600);
+        mostrarFaixa('troca', 'SUBSTITUTION', `${T[t].nome}${sai && entra ? ` · off ${sai}, on ${entra}` : ''}`, t, 2600);
         break;
       }
     }
@@ -980,31 +981,31 @@ export async function montar(api) {
         estatNo.classList.remove('mostra'); saiQuem = 'visitante'; posse = saiQuem;
         estado = 'jogo'; modo = 'saida'; parar({ x: W / 2, y: H / 2 });
         desenharTempo(); apitar();
-        registrar('inicio', null, p, ctx, 'Começa o 2º tempo!');
-        mostrarFaixa('inicio', '2º TEMPO', 'bola rolando', null, 2000);
+        registrar('inicio', null, p, ctx, 'The 2nd half begins!');
+        mostrarFaixa('inicio', '2ND HALF', 'Kick-off', null, 2000);
         clearTimeout(timerDepois); timerDepois = setTimeout(() => { if (modo === 'saida') modo = 'jogo'; }, 1800);
         return;
       }
       if (estado === 'pre') {
         estado = 'jogo'; dica.classList.add('some'); desenharTempo(); apitar();
         posse = posse || 'casa'; saiQuem = posse; modo = 'saida'; parar({ x: W / 2, y: H / 2 });
-        registrar('inicio', null, p, ctx, 'Bola rolando!');
-        mostrarTarja('📣', 'Bola rolando!', null, p);
+        registrar('inicio', null, p, ctx, 'Kick-off!');
+        mostrarTarja('📣', 'Kick-off!', null, p);
         clearTimeout(timerDepois); timerDepois = setTimeout(() => { if (modo === 'saida') modo = 'jogo'; }, 1200);
         return;
       }
-      // "recomeça o jogo" com a bola já rolando: é a saída de bola
+// "recomeça o jogo" while the ball is already moving means kick-off.
       if (modo === 'saida' || modo === 'festa') { modo = 'jogo'; festa = null; }
       return;
     }
-    // fim: intervalo no 1º tempo (a não ser que ele diga "fim de jogo"), fim de jogo no 2º
+// End of play: half-time in the first half (unless the commentator says "fim de jogo"), full time in the second.
     if (estado === 'pre' || estado === 'intervalo' || estado === 'fim') return;
     const fimDeJogo = tempo === 2 || /fim de (jogo|papo|partida)|acabou o jogo|termina a partida|apita o final|final de jogo/.test(txt);
     estado = fimDeJogo ? 'fim' : 'intervalo';
     desenharTempo(); apitar(3);
-    registrar('fim', null, p, ctx, fimDeJogo ? 'Fim de jogo!' : 'Fim do 1º tempo');
+    registrar('fim', null, p, ctx, fimDeJogo ? 'Full time!' : 'Half time');
     modo = 'parado'; festa = null; parar({ x: W / 2, y: H / 2 }); posse = null;
-    mostrarFaixa('fim', fimDeJogo ? 'FIM DE JOGO' : 'INTERVALO', `${times().casa.sigla} ${placar.casa} × ${placar.visitante} ${times().visitante.sigla}`, null, 2600);
+    mostrarFaixa('fim', fimDeJogo ? 'FULL TIME' : 'HALF TIME', `${times().casa.sigla} ${placar.casa} × ${placar.visitante} ${times().visitante.sigla}`, null, 2600);
     setTimeout(() => mostrarEstatisticas(fimDeJogo), 2300);
   }
 
@@ -1020,15 +1021,15 @@ export async function montar(api) {
       ]);
     };
     estatNo.innerHTML = '';
-    const fechar = el('button', { class: 'nf-bt fecha', type: 'button', onclick: () => { estatNo.classList.remove('mostra'); if (estado === 'fim') { textoDica(true); dica.classList.remove('some'); } } }, [fimDeJogo ? 'Fechar' : 'Narrar o 2º tempo →']);
+    const fechar = el('button', { class: 'nf-bt fecha', type: 'button', onclick: () => { estatNo.classList.remove('mostra'); if (estado === 'fim') { textoDica(true); dica.classList.remove('some'); } } }, [fimDeJogo ? 'Close' : 'Call the 2nd half →']);
     estatNo.append(el('div', { class: 'cx' }, [
-      el('p', { class: 'tt', text: fimDeJogo ? 'FIM DE JOGO' : 'FIM DO 1º TEMPO' }),
+      el('p', { class: 'tt', text: fimDeJogo ? 'FULL TIME' : 'HALF TIME' }),
       el('div', { class: 'pl' }, [el('span', { class: 'n casa', text: T.casa.nome }), el('b', { class: 'mj-num', text: `${placar.casa} × ${placar.visitante}` }), el('span', { class: 'n vis', text: T.visitante.nome })]),
-      linhaE('Posse de bola', Math.round(pc * 100), 100 - Math.round(pc * 100), (x) => x + '%'),
-      linhaE('Finalizações', est.casa.chutes, est.visitante.chutes),
-      linhaE('Escanteios', est.casa.escanteios, est.visitante.escanteios),
-      linhaE('Faltas', est.casa.faltas, est.visitante.faltas),
-      linhaE('Cartões', est.casa.amarelos + est.casa.vermelhos, est.visitante.amarelos + est.visitante.vermelhos),
+      linhaE('Possession', Math.round(pc * 100), 100 - Math.round(pc * 100), (x) => x + '%'),
+      linhaE('Shots', est.casa.chutes, est.visitante.chutes),
+      linhaE('Corners', est.casa.escanteios, est.visitante.escanteios),
+      linhaE('Fouls', est.casa.faltas, est.visitante.faltas),
+      linhaE('Cards', est.casa.amarelos + est.casa.vermelhos, est.visitante.amarelos + est.visitante.vermelhos),
       fechar,
     ]));
     estatNo.classList.add('mostra');
@@ -1061,8 +1062,8 @@ export async function montar(api) {
   }
 
   function aoPausar(texto, { parcial }) {
-    if (!parcial || palavras(parcial) < 2) return;   // a frase acabou de fechar: quem cuida é a fila
-    if (emVoo >= 3) return;                          // rede lenta: não empilha
+  if (!parcial || palavras(parcial) < 2) return;   // The sentence just closed; the queue handles it.
+  if (emVoo >= 3) return;                          // Avoid queueing more work on a slow network.
     chamar('pausa', parcial, frases.length);
   }
   function aoFechar(frase) {
@@ -1075,7 +1076,7 @@ export async function montar(api) {
     fila = fila.then(async () => { try { if (minha === partida) await chamar('frase', f, slot); } catch { /* segue */ } finally { naFila--; } });
   }
 
-  // decide o que a resposta muda; o placar só muda aqui
+// Decide what the response changes; the score changes only here.
   function aplicar(r, ctx) {
     const visual = ctx.v >= versaoAplicada;
     if (visual) versaoAplicada = ctx.v;
@@ -1084,24 +1085,24 @@ export async function montar(api) {
     const pg = r.gol ? r.gol.noul : 0, pa = r.anulou ? r.anulou.noul : 0;
     const ev = r.evento, evId = ev && ev.choice, evP = conf(ev);
     const ug = ultimoGol();
-    // só o gol mais recente pode ser anulado, até 3 frases depois; a chamada precisa ter visto o gol (ou ser a frase
-    // inteira em que ele foi gritado: "gol… não, não, impedimento!")
+// Only the latest goal can be disallowed, for up to 3 sentences; the call must have seen that goal (or be the full sentence
+// in which it was shouted: "gol… não, não, impedimento!").
     const ultimoQualquer = (() => { for (let i = lances.length - 1; i >= 0; i--) if (lances[i].tipo === 'gol') return lances[i]; return null; })();
     const recente = ug && ug === ultimoQualquer && ctx.slot >= ug.slot && ctx.slot - ug.slot <= 3 && agora - ug.t < 45000 && (ctx.enviado > ug.t || (ctx.origem === 'frase' && ctx.slot === ug.slot));
-    // na pausa (frase aberta) um "não" solto é pouca pista: medido 0,37–0,61; "não, não" já passa de 0,68
+// At a pause (open sentence), a standalone "não" is weak evidence (measured 0.37–0.61); "não, não" already exceeds 0.68.
     const pausa = ctx.origem === 'pausa';
     const limAnula = pausa ? Math.max(LIM.anulou, 0.66) : LIM.anulou;
     const sinalAnula = (!pausa || palavras(ctx.trecho) >= 2) && (pa >= limAnula || (evId === 'anulado' && evP >= (pausa ? 0.75 : 0.6)) || (evId === 'impedimento' && evP >= 0.75));
     const posseAntes = festa ? festa.time : posse;
     let lance = null;
 
-    // 1) anulação do gol que acabou de sair
+// 1) Reverse the goal that was just scored.
     if (estado === 'fim' && evId !== 'inicio') {
-      // jogo encerrado: nada mexe no placar até "começa o jogo" ou "Novo jogo"
+// Match ended: nothing changes the score until "começa o jogo" or "New match".
     } else if (recente && sinalAnula) {
       lance = anular(ug, ctx, Math.max(pa, evId === 'anulado' ? evP : 0));
     } else if (pg >= LIM.gol && pa < LIM.anulou) {
-      // 2) gol: nunca dois na mesma frase; e, em menos de 10 s, só se houve uma jogada nova depois do último gol
+// 2) Goals: never two in one sentence; within 10 s, require a new play after the previous goal.
       const t = timeDoLance('gol', r, posseAntes);
       const jogadaNova = ug && lances.some((x) => x.t > ug.t && JOGADA_NOVA.has(x.tipo));
       if (!(ug && (ug.slot === ctx.slot || (agora - ug.t < 10000 && !jogadaNova)))) lance = gol(t, pg, ctx);
@@ -1129,7 +1130,7 @@ export async function montar(api) {
         }
       }
     } else if (evId === 'anulado' && ctx.origem === 'frase' && evP >= 0.7 && !lances.some((x) => x.slot === ctx.slot && x.tipo === 'anulado')) {
-      // "gol… não, impedimento" numa frase só, sem gol registrado: o placar não muda, mas a tela mostra
+// "gol… não, impedimento" in one sentence, with no goal recorded: the score stays the same, but show the event.
       comecarSeAindaNao(ctx);
       const t = timeDoLance('anulado', r, posseAntes);
       registrar('anulado', t, evP, ctx, 'Lance anulado');
@@ -1138,17 +1139,17 @@ export async function montar(api) {
     }
 
     if (lance) versaoDoUltimoLance = Math.max(versaoDoUltimoLance, ctx.v);
-    // logo depois de anular, o narrador costuma dizer o motivo ("o bandeirinha deu impedimento", "o VAR…")
+// Right after reversing a goal, the commentator often gives the reason ("o bandeirinha deu impedimento", "o VAR…").
     if (ultimaAnulacao && ctx.slot - ultimaAnulacao.slot <= 2 && (!lance || lance.tipo !== 'anulado')) explicarAnulacao(ctx);
 
-    // o que o Jev leu (sempre da resposta mais nova) e a torcida
+// Jev's reading (always from the newest response) and the crowd.
     if (visual) {
       const comum = evId && !['nada_novo', 'gol', 'anulado'].includes(evId) && LANCE[evId] && evP >= 0.5;
-      const visto = lance ? { icone: LANCE[lance.tipo].icone, rotulo: LANCE[lance.tipo].rotulo, p: lance.p } : comum ? { icone: LANCE[evId].icone, rotulo: LANCE[evId].rotulo, p: evP } : { icone: '🎙️', rotulo: 'Narração', p: null };
+    const visto = lance ? { icone: LANCE[lance.tipo].icone, rotulo: LANCE[lance.tipo].rotulo, p: lance.p } : comum ? { icone: LANCE[evId].icone, rotulo: LANCE[evId].rotulo, p: evP } : { icone: '🎙️', rotulo: 'Commentary', p: null };
       mostrarLeitura(r, visto);
       if (r.emocao) mexerTorcida(lance && lance.tipo === 'gol' ? 4 : clamp(r.emocao.score ?? 0, 0, 4), lance && lance.tipo === 'gol');
     }
-    // sem lance novo (ou lance miúdo já animado): a bola vai para a zona lida e a posse acompanha
+// With no new event (or a minor event already animated), move the ball to the chosen zone and update possession.
     if (visual && !lance && estado === 'jogo' && (modo === 'jogo' || modo === 'escanteio' || modo === 'penalti')) moverPelaLeitura(r);
   }
 
@@ -1182,7 +1183,7 @@ export async function montar(api) {
     }
   }
 
-  // ---------- partida nova ----------
+// ---------- new match ----------
   function novoJogo(p, { manterBarra = false } = {}) {
     partida++;
     if (p) par = p;
@@ -1201,7 +1202,7 @@ export async function montar(api) {
     desenharPlacar(); desenharRelogio(); desenharTempo();
     esconderFaixa(); estatNo.classList.remove('mostra'); cartaoNo.classList.remove('mostra'); tarja.classList.remove('mostra'); confete.innerHTML = '';
     textoDica(false); dica.classList.remove('some');
-    leuLance.querySelector('.ic').textContent = '🎙️'; leuLance.querySelector('b').textContent = 'Esperando a narração'; leuLance.querySelector('.pc').textContent = '';
+    leuLance.querySelector('.ic').textContent = '🎙️'; leuLance.querySelector('b').textContent = 'Waiting for commentary'; leuLance.querySelector('.pc').textContent = '';
     leuZona.textContent = '—'; leuZonaPc.textContent = ''; leuPosseCasa.style.width = '50%'; leuPosseVis.style.width = '50%'; leuPosseTx.textContent = '';
     for (const r_ of Object.values(calor)) r_.style.setProperty('--p', '0');
     mexerTorcida(0, true);
@@ -1218,26 +1219,26 @@ export async function montar(api) {
         el('span', { class: 'est', text: p.estadio }),
       ]), { '--c1': p.casa.cor, '--c2': p.visitante.cor }));
     }
-    caixa = ui.modal('Escolha o clássico', el('div', {}, [el('p', { class: 'nf-modal-dica', text: 'Times inventados, com as cores na tela. Trocar começa um jogo novo.' }), lista]));
+    caixa = ui.modal('Choose a matchup', el('div', {}, [el('p', { class: 'nf-modal-dica', text: 'Fictional teams, shown in their colors. Changing teams starts a new match.' }), lista]));
   }
 
-  // ---------- a barra de voz (refeita a cada clássico, com os nomes dos times nos exemplos) ----------
+// ---------- voice bar (rebuilt for each matchup with the team names in its examples) ----------
   let barra = null;
   function criarBarra() {
     const T = times();
     const nova = api.voz.barraVoz({
       exemplos: [
-        { rotulo: '⚽ Gol', texto: `Lá vai ele pela esquerda, passou por um, passou por dois… bateu cruzado… GOOOOL! É ${de(T.casa)}!` },
-        { rotulo: '🚩 Gol anulado', texto: `Lançamento para o camisa 9, ele dominou na cara do goleiro… bateu! GOOOOL! Não, não, não! O bandeirinha deu impedimento!` },
-        { rotulo: '🟨 Cartão', texto: `Entrada dura no meio de campo! O juiz tá mostrando o amarelo para o zagueiro ${de(T.visitante)}.` },
-        { rotulo: '🧤 Defesaça', texto: `Contra-ataque ${de(T.visitante)} pela direita, cruzou na área, cabeceou… que defesa do goleiro! Escanteio.` },
-        { rotulo: '🥅 Na trave', texto: 'Soltou a bomba de fora da área… NA TRAVE! Por pouco!' },
-        { rotulo: '❗ Pênalti', texto: `Invadiu a área, derrubaram ele! Pênalti ${para(T.casa)}!` },
-        { rotulo: '⏱️ Intervalo', texto: 'Apita o árbitro: fim do primeiro tempo!' },
+        { rotulo: '⚽ Goal', texto: `Lá vai ele pela esquerda, passou por um, passou por dois… bateu cruzado… GOOOOL! É ${de(T.casa)}!` },
+        { rotulo: '🚩 Disallowed goal', texto: `Lançamento para o camisa 9, ele dominou na cara do goleiro… bateu! GOOOOL! Não, não, não! O bandeirinha deu impedimento!` },
+        { rotulo: '🟨 Card', texto: `Entrada dura no meio de campo! O juiz tá mostrando o amarelo para o zagueiro ${de(T.visitante)}.` },
+        { rotulo: '🧤 Great save', texto: `Contra-ataque ${de(T.visitante)} pela direita, cruzou na área, cabeceou… que defesa do goleiro! Escanteio.` },
+        { rotulo: '🥅 Off the woodwork', texto: 'Soltou a bomba de fora da área… NA TRAVE! Por pouco!' },
+        { rotulo: '❗ Penalty', texto: `Invadiu a área, derrubaram ele! Pênalti ${para(T.casa)}!` },
+        { rotulo: '⏱️ Half time', texto: 'Apita o árbitro: fim do primeiro tempo!' },
       ],
-      dica: 'Aperte o microfone e narre: o lance sai quando você fala',
-      placeholder: 'Ou digite um lance e aperte Enter',
-      rotuloExemplos: 'Lances',
+      dica: 'Click the microphone and call the match; events appear as you speak.',
+      placeholder: 'Or type a match event and press Enter',
+      rotuloExemplos: 'Examples',
       onPausa: aoPausar,
       onFrase: aoFechar,
     });
@@ -1248,7 +1249,7 @@ export async function montar(api) {
   novoJogo(PARES[0]);
   requestAnimationFrame((t) => { ultimoQuadro = t; quadroDaAnimacao(t); });
 
-  // ---------- demonstração ----------
+// ---------- demonstration playback ----------
   async function esperarJev(sinal) {
     await sleep(160, sinal);
     for (let i = 0; i < 50 && (emVoo > 0 || naFila > 0); i++) await sleep(90, sinal);

@@ -1,13 +1,13 @@
-// Pesquisa Aberta → Temas — cada resposta aberta do NPS cai num tema fixo, com o sentimento e o alerta de quem ameaça sair.
-// Para adaptar: troque as opções de "tema" pelos temas da sua pesquisa (defina uma vez, a partir de uma amostra) e as respostas.
+// Open Survey → Themes — each open-ended NPS answer maps to a fixed theme, with sentiment and a churn warning.
+// To adapt: replace the theme options with themes for your survey, define them once from a sample, and add responses.
 const TEMAS = [
-  { id: 'entrega_atrasada', rotulo: 'Entrega atrasada', icone: '🕒', cor: '#f97316', desc: 'o pedido demorou, chegou depois do previsto, a previsão mudou várias vezes ou o entregador sumiu' },
-  { id: 'preco_taxa', rotulo: 'Preço e taxa', icone: '💸', cor: '#facc15', desc: 'reclama do preço dos pratos, da taxa de entrega, da taxa de serviço, do pedido mínimo ou de cupom' },
-  { id: 'atendimento', rotulo: 'Atendimento', icone: '🎧', cor: '#a78bfa', desc: 'reclama do suporte ou do chat de ajuda, de estorno ou reembolso que não sai, ou de atendente ou entregador mal-educado' },
-  { id: 'app_bugado', rotulo: 'App com erro', icone: '🐞', cor: '#f43f5e', desc: 'o aplicativo trava, fecha sozinho, não deixa entrar, dá erro no pagamento ou o mapa do rastreio não funciona' },
-  { id: 'qualidade_comida', rotulo: 'Comida', icone: '🍔', cor: '#fb7185', desc: 'comida fria, errada, faltando item, vazada, mal embalada ou sem gosto' },
-  { id: 'elogio', rotulo: 'Elogio', icone: '💚', cor: '#34d399', desc: 'só elogia (rapidez, comida boa, app fácil, suporte que resolveu) sem reclamar e sem sugerir nada' },
-  { id: 'sugestao', rotulo: 'Sugestão ou outro', icone: '💡', cor: '#60a5fa', desc: 'pede um recurso novo (agendar pedido, nova forma de pagamento, filtro) ou fala de assunto fora destes temas' },
+  { id: 'entrega_atrasada', rotulo: 'Late delivery', icone: '🕒', cor: '#f97316', desc: 'the order was delayed, arrived later than promised, the estimate changed several times, or the courier disappeared' },
+  { id: 'preco_taxa', rotulo: 'Price and fees', icone: '💸', cor: '#facc15', desc: 'complains about menu prices, delivery or service fees, minimum order, or coupons' },
+  { id: 'atendimento', rotulo: 'Customer service', icone: '🎧', cor: '#a78bfa', desc: 'complains about support or help chat, a refund that has not arrived, or a rude agent or courier' },
+  { id: 'app_bugado', rotulo: 'App issues', icone: '🐞', cor: '#f43f5e', desc: 'the app freezes, closes, will not sign in, has a payment error, or its tracking map does not work' },
+  { id: 'qualidade_comida', rotulo: 'Food quality', icone: '🍔', cor: '#fb7185', desc: 'food was cold, incorrect, missing, spilled, poorly packed, or tasteless' },
+  { id: 'elogio', rotulo: 'Praise', icone: '💚', cor: '#34d399', desc: 'only praises speed, good food, an easy app, or helpful support, with no complaint or suggestion' },
+  { id: 'sugestao', rotulo: 'Suggestion or other', icone: '💡', cor: '#60a5fa', desc: 'requests a new feature, such as scheduled orders, another payment method, or a filter, or mentions a topic outside these themes' },
 ];
 
 const RESPOSTAS = [
@@ -42,55 +42,55 @@ export default {
   categoria: 'vendas',
   ordem: 33,
   resumo: 'Every open NPS survey answer falls into a fixed theme, with its sentiment, and at the end you see the most mentioned theme.',
-  descricao: 'Os temas são definidos uma vez; depois o Jev encaixa cada comentário num deles, mede o sentimento e acende o alerta de quem ameaça trocar de app. Custando centavos por mil respostas, dá para ler 100% da pesquisa em vez de uma amostra.',
-  marcas: ['volume', 'lista fechada'],
+  descricao: 'Define themes once, then Jev sorts every comment into one of them, measures sentiment, and flags customers who may switch apps. At pennies per thousand responses, you can read the whole survey instead of a sample.',
+  marcas: ['volume', 'closed set'],
   motor: 'fluxo',
   tema: { acento: '#ff8a3d', acento2: '#fde047' },
-  origem: 'comunidade: MotherDuck classificou 100 mil respostas abertas em 40 s',
+  origem: 'Community example: MotherDuck classified 100,000 open-ended responses in 40 seconds.',
 
   contexto: {
-    empresa: 'Garfo Voador — app de delivery de comida (fictício) em 40 cidades',
-    pesquisa: 'NPS de outubro: "De 0 a 10, quanto você recomendaria o Garfo Voador? Por quê?"',
-    temas: 'definidos uma vez pela equipe de produto; cada resposta vai para um deles',
+    empresa: 'Garfo Voador, a fictional food delivery app serving 40 cities',
+    pesquisa: 'October NPS: “From 0 to 10, how likely are you to recommend Garfo Voador? Why?”',
+    temas: 'defined once by the product team; every response maps to one of them',
   },
 
   decisoes: [
     {
-      id: 'tema', tipo: 'choice', titulo: 'Tema',
-      pergunta: 'Qual é o tema principal desta resposta da pesquisa? Regras: se houver qualquer reclamação, escolha o tema da reclamação principal, mesmo que a pessoa também elogie; "elogio" só quando não há reclamação nem sugestão; "sugestão ou outro" para pedido de recurso novo ou assunto fora destes temas.',
+      id: 'tema', tipo: 'choice', titulo: 'Theme',
+      pergunta: 'What is the main theme of this survey response? Rules: if there is any complaint, choose the main complaint theme, even if the person also praises something; choose “praise” only when there is no complaint or suggestion; choose “suggestion or other” for a feature request or a topic outside these themes.',
       opcoes: TEMAS,
     },
     {
-      id: 'sentimento', tipo: 'score', titulo: 'Sentimento', inverter: true,
-      pergunta: 'Qual é o sentimento da pessoa neste comentário?',
+      id: 'sentimento', tipo: 'score', titulo: 'Sentiment', inverter: true,
+      pergunta: 'What is the customer’s sentiment in this comment?',
       niveis: [
-        { rotulo: 'muito negativo', desc: 'raiva, ironia pesada ou ameaça de largar o app' },
-        { rotulo: 'negativo', desc: 'reclamação ou decepção' },
-        { rotulo: 'misto ou neutro', desc: 'elogia e reclama na mesma medida, ou só sugere algo' },
-        { rotulo: 'positivo', desc: 'satisfeita, elogiando' },
+        { rotulo: 'very negative', desc: 'anger, strong sarcasm, or a threat to leave the app' },
+        { rotulo: 'negative', desc: 'complaint or disappointment' },
+        { rotulo: 'mixed or neutral', desc: 'equal praise and complaint, or a suggestion only' },
+        { rotulo: 'positive', desc: 'satisfied and praising' },
       ],
     },
     {
-      id: 'vai_sair', tipo: 'noul', titulo: 'Ameaça sair', rotulo: 'vai sair', icone: '🚪', tom: 'ruim', limiar: 0.6, alerta: true,
-      pergunta: 'A pessoa avisa que vai deixar de usar o Garfo Voador (ex.: "nunca mais peço", "vou desinstalar", "vou pedir direto no restaurante", "desisti de pedir pelo app")? Só reclamar, sem dizer que vai sair, não conta.',
+      id: 'vai_sair', tipo: 'noul', titulo: 'Churn risk', rotulo: 'may leave', icone: '🚪', tom: 'ruim', limiar: 0.6, alerta: true,
+      pergunta: 'Does the customer say they will stop using Garfo Voador (e.g. “I will never order again,” “I will uninstall,” “I will order directly from the restaurant,” “I have given up ordering in the app”)? A complaint alone does not count unless they say they will leave.',
     },
   ],
 
   fluxo: {
     colunas: 'tema',
-    rotuloItem: 'Resposta da pesquisa',
+    rotuloItem: 'Survey response',
     lote: 4,
     ritmo: 5500,
-    humano: { limiar: 0.8, rotulo: 'Revisão humana', icone: '🙋' },
+    humano: { limiar: 0.8, rotulo: 'Human review', icone: '🙋' },
     cartao: { titulo: 'nome', subtitulo: 'cidade', texto: 'comentario', meta: 'notaTxt', avatar: 'avatar' },
-    entrada: { placeholder: 'Cole aqui uma resposta da sua pesquisa e veja em qual tema ela cai…', botao: 'Classificar' },
-    rotuloFeitos: 'respostas',
+    entrada: { placeholder: 'Paste a survey response here to see which theme it belongs to…', botao: 'Classify' },
+    rotuloFeitos: 'responses',
   },
 
-  // o que vai para o Jev: a nota e o comentário (nome e cidade ficam só na tela)
+  // Input to Jev: rating and comment (name and city are display-only).
   textoItem: (r) => `nota ${r.nota}/10 — "${r.comentario}"`,
 
-  // somas feitas pelo código (o Jev não faz conta): temas, NPS da amostra e quem ameaça sair
+  // Code-calculated totals (Jev does not do the math): themes, sample NPS, and churn risks.
   aoDecidir(item, resp, extra) {
     const t = resp.tema && resp.tema.choice;
     if (t) (extra.temas ||= {})[t] = (extra.temas[t] || 0) + 1;
@@ -106,9 +106,9 @@ export default {
     const t = top && TEMAS.find((x) => x.id === top[0]);
     const nps = extra.n ? Math.round((((extra.promotores || 0) - (extra.detratores || 0)) / extra.n) * 100) : null;
     return [
-      { rotulo: 'tema mais citado', valor: t ? `${t.icone} ${t.rotulo} (${top[1]})` : '—' },
-      { rotulo: 'NPS da amostra', valor: nps == null ? '—' : String(nps) },
-      { rotulo: 'ameaçam sair', valor: String(extra.saindo || 0) },
+      { rotulo: 'most mentioned theme', valor: t ? `${t.icone} ${t.rotulo} (${top[1]})` : '—' },
+      { rotulo: 'sample NPS', valor: nps == null ? '—' : String(nps) },
+      { rotulo: 'at risk of leaving', valor: String(extra.saindo || 0) },
     ];
   },
 

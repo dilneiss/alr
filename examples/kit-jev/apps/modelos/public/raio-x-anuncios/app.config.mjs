@@ -12,7 +12,7 @@ const ANGULOS = [
 const GANCHOS = [
   { id: 'pergunta', rotulo: 'question', icone: '❓', desc: 'the first sentence ends with a question mark' },
   { id: 'numero', rotulo: 'number', icone: '🔢', desc: 'the first sentence starts with a number, a percentage or a price' },
-  { id: 'historia', rotulo: 'story', icone: '📖', desc: 'the first sentence tells a scene or someone case (me, him, dona Lúcia, my grandfather)' },
+  { id: 'historia', rotulo: 'story', icone: '📖', desc: 'the first sentence tells a scene or someone’s story (me, him, Dona Lúcia, my grandfather)' },
   { id: 'polemica', rotulo: 'controversy', icone: '🔥', desc: 'the first sentence goes against common sense, tells you to stop a habit or attacks a product ("stop…", "it is the worst thing…")' },
   { id: 'promessa', rotulo: 'promise', icone: '🎯', desc: 'the first sentence promises the reader a result or an experience ("wake up with…", "take…", "have…")' },
   { id: 'direto', rotulo: 'straight', icone: '➡️', desc: 'no hook: starts with the brand name, the offer, a notice or "we are hiring"' },
@@ -67,7 +67,7 @@ export default {
     ritmo: 3600,
     humano: { limiar: LIMIAR_MISTO, rotulo: 'Mixed angle', icone: '🔀' },
     cartao: { titulo: 'marca', subtitulo: 'formato', texto: 'texto', meta: 'ativo' },
-    entrada: { placeholder: 'Paste here the text of an ad (yours or a competitor) and see the angle and the hook…', botao: 'Analyse' },
+    entrada: { placeholder: 'Paste here the text of an ad (yours or a competitor) and see the angle and the hook…', botao: 'Analyze' },
     rotuloFeitos: 'ads',
     rotuloFila: 'Active competitor ads',
   },

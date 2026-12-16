@@ -1,11 +1,11 @@
-// Alerta de Golpe na Ligação — no viva-voz, o Jev ouve cada frase de quem ligou e acende os sinais do golpe da falsa central na hora.
-// Para adaptar: troque o banco e as regras dele (contexto), os sinais (as decisões sim/não) e os avisos do gancho responder.
+// Scam Call Alert: on speakerphone, Jev listens to each caller sentence and flags signs of a fake bank security call in real time.
+// To adapt: replace the bank and its rules (`contexto`), the yes/no signals, and the warnings in the `responder` hook.
 const AVISOS = [
-  ['pede_codigo', '⚠️ Dona Marta, banco nenhum pede código do SMS ou senha por telefone. Não leia o código.'],
-  ['pede_transferencia', '⚠️ Não existe “conta segura”: banco nenhum pede Pix para proteger o seu dinheiro.'],
-  ['pede_app_remoto', '⚠️ Não instale nada: esse aplicativo dá a ele o controle do seu celular.'],
-  ['nao_desligar', '⚠️ Pode desligar, sim. Depois ligue você no número do verso do cartão.'],
-  ['cria_urgencia', '⚠️ Pressa é tática de golpe. Respire: nada some em 3 minutos.'],
+  ['pede_codigo', '⚠️ Dona Marta, a bank will never ask for an SMS code or password over the phone. Do not share the code.'],
+  ['pede_transferencia', '⚠️ There is no such thing as a “safe account.” A bank will never ask you to send a Pix to protect your money.'],
+  ['pede_app_remoto', '⚠️ Do not install anything. That app would give the caller control of your phone.'],
+  ['nao_desligar', '⚠️ You can hang up. Then call the number on the back of your card yourself.'],
+  ['cria_urgencia', '⚠️ Urgency is a scam tactic. Take a breath: nothing will disappear in three minutes.'],
 ];
 const nivel = (a) => (a && a.probabilities ? +Object.entries(a.probabilities).sort((x, y) => y[1] - x[1])[0][0] : 0);
 
@@ -16,64 +16,64 @@ export default {
   categoria: 'confianca',
   ordem: 21,
   resumo: 'On speakerphone, Jev listens to the caller and warns you on the spot: "this is a scam, do not give out the code".',
-  descricao: 'A cada frase de quem ligou (já transcrita), o Jev responde 9 perguntas numa passada só: os 6 sinais clássicos da falsa central, o risco e o tipo de golpe. O aviso aparece enquanto a pessoa ainda está na linha, não no dia seguinte. E a ligação de verdade do banco passa sem alarme falso, mesmo falando em "senha" e "código".',
-  marcas: ['imediato', 'limiar'],
+  descricao: 'For each transcribed caller sentence, Jev answers nine questions in one pass: six classic fake-bank-call warning signs, the risk level, and the scam type. The warning appears while the caller is still on the line, not the next day. A legitimate bank call does not trigger a false alarm, even when it mentions a password or code.',
+  marcas: ['instant', 'threshold'],
   motor: 'conversa',
   tema: { acento: '#ff5d73', acento2: '#ffb020' },
-  origem: 'comunidade: a ElevenLabs mostrou o mesmo alerta numa ligação de voz, em ~180 ms',
+  origem: 'Community: ElevenLabs demonstrated the same alert during a voice call in about 180 ms',
 
   contexto: {
-    situacao: 'Dona Marta, 74 anos, cliente do Banco Horizonte, atende uma ligação no viva-voz. O celular transcreve a fala de quem ligou e o app avisa na tela.',
-    regras_do_banco: 'O Banco Horizonte nunca liga pedindo senha, código do SMS, número do cartão, Pix ou transferência, e nunca pede para instalar aplicativo. O gerente pode ligar para dar um aviso, mas não pede dados.',
+    situacao: 'Dona Marta, age 74, a Banco Horizonte customer, answers a call on speakerphone. Her phone transcribes the caller and the app shows warnings on screen.',
+    regras_do_banco: 'Banco Horizonte never calls to ask for a password, SMS code, card number, Pix, or a transfer, and never asks customers to install an app. A branch manager may call with an update but will not ask for personal details.',
   },
 
   decisoes: [
-    { id: 'finge_ser_banco', tipo: 'noul', papel: 'checklist', titulo: 'Diz ser da “central”', tom: 'ruim', pergunta: 'Na fala atual, quem ligou se apresenta como central de segurança, setor antifraude ou de bloqueio do banco e diz que há um problema na conta ou no cartão (compra suspeita, invasão, clonagem)?' },
-    { id: 'pede_codigo', tipo: 'noul', papel: 'checklist', titulo: 'Pede código ou senha', tom: 'ruim', alerta: true, pergunta: 'Na fala atual, quem ligou PEDE que a pessoa diga ou digite um código (SMS, token), uma senha ou os números do cartão? Só citar a palavra, sem pedir, não conta.' },
-    { id: 'pede_transferencia', tipo: 'noul', papel: 'checklist', titulo: 'Pede Pix ou transferência', tom: 'ruim', alerta: true, pergunta: 'Na fala atual, quem ligou pede um Pix, transferência, pagamento ou para mover o dinheiro para uma “conta segura”?' },
-    { id: 'cria_urgencia', tipo: 'noul', papel: 'checklist', titulo: 'Cria pressa ou medo', tom: 'ruim', pergunta: 'Na fala atual, quem ligou pressiona com pressa ou medo ("agora", "em 3 minutos", "senão a senhora perde tudo")?' },
-    { id: 'nao_desligar', tipo: 'noul', papel: 'checklist', titulo: 'Pede para não desligar', tom: 'ruim', alerta: true, pergunta: 'Na fala atual, quem ligou pede para a pessoa não desligar, não falar com ninguém ou não ligar para o banco ou para a família?' },
-    { id: 'pede_app_remoto', tipo: 'noul', papel: 'checklist', titulo: 'Pede para instalar app', tom: 'ruim', alerta: true, pergunta: 'Na fala atual, quem ligou pede para instalar um aplicativo, abrir um link ou dar acesso ao celular ou ao computador?' },
+    { id: 'finge_ser_banco', tipo: 'noul', papel: 'checklist', titulo: 'Claims to be the bank', tom: 'ruim', pergunta: 'In the current sentence, does the caller claim to be the bank security, fraud, or card-blocking team and say there is a problem with the account or card (suspicious purchase, break-in, cloning)?' },
+    { id: 'pede_codigo', tipo: 'noul', papel: 'checklist', titulo: 'Asks for a code or password', tom: 'ruim', alerta: true, pergunta: 'In the current sentence, does the caller ASK the person to say or type a code (SMS, token), password, or card number? Simply mentioning one of those words does not count.' },
+    { id: 'pede_transferencia', tipo: 'noul', papel: 'checklist', titulo: 'Asks for a Pix or transfer', tom: 'ruim', alerta: true, pergunta: 'In the current sentence, does the caller ask for a Pix, transfer, payment, or for money to be moved to a “safe account”?' },
+    { id: 'cria_urgencia', tipo: 'noul', papel: 'checklist', titulo: 'Creates urgency or fear', tom: 'ruim', pergunta: 'In the current sentence, does the caller use urgency or fear ("right now," "in 3 minutes," "or you will lose everything")?' },
+    { id: 'nao_desligar', tipo: 'noul', papel: 'checklist', titulo: 'Asks them not to hang up', tom: 'ruim', alerta: true, pergunta: 'In the current sentence, does the caller ask the person not to hang up, talk to anyone, or call the bank or family?' },
+    { id: 'pede_app_remoto', tipo: 'noul', papel: 'checklist', titulo: 'Asks to install an app', tom: 'ruim', alerta: true, pergunta: 'In the current sentence, does the caller ask the person to install an app, open a link, or grant access to their phone or computer?' },
     {
-      id: 'risco', tipo: 'score', papel: 'medidor', titulo: 'Risco de golpe', alertaNivel: 3,
-      pergunta: 'Considerando a conversa até aqui e a fala atual de quem ligou, qual o risco de ser golpe?',
+      id: 'risco', tipo: 'score', papel: 'medidor', titulo: 'Scam risk', alertaNivel: 3,
+      pergunta: 'Considering the conversation so far and the caller’s current sentence, how likely is this to be a scam?',
       niveis: [
-        { rotulo: 'normal', desc: 'conversa comum, nada pedido' },
-        { rotulo: 'atenção', desc: 'assunto delicado (conta, cartão, compra), mas nada pedido ainda' },
-        { rotulo: 'suspeito', desc: 'um sinal clássico de golpe: pressa, “central de segurança”, pedido estranho' },
-        { rotulo: 'golpe', desc: 'pede código, senha, Pix, aplicativo ou para não desligar' },
+        { rotulo: 'normal', desc: 'Ordinary conversation; nothing requested.' },
+        { rotulo: 'caution', desc: 'Sensitive topic (account, card, purchase), but nothing requested yet.' },
+        { rotulo: 'suspicious', desc: 'A classic scam sign: urgency, a fake security team, or a strange request.' },
+        { rotulo: 'scam', desc: 'Asks for a code, password, Pix, app installation, or tells the person not to hang up.' },
       ],
     },
     {
-      id: 'tipo_golpe', tipo: 'choice', papel: 'destaque', titulo: 'Tipo de golpe',
-      pergunta: 'Pelo que quem ligou disse até agora, que tipo de golpe parece ser? Se não houve pedido de dado, dinheiro ou aplicativo, nem pressão, escolha "nenhum".',
+      id: 'tipo_golpe', tipo: 'choice', papel: 'destaque', titulo: 'Scam type',
+      pergunta: 'Based on what the caller has said so far, what type of scam does this appear to be? If they have not asked for data, money, or an app, and have not applied pressure, choose "none."',
       opcoes: [
-        { id: 'falso_parente', rotulo: 'Falso parente', icone: '👤', tom: 'ruim', desc: 'diz ser filho, neto ou amigo em apuros e pede dinheiro' },
-        { id: 'falsa_central', rotulo: 'Falsa central do banco', icone: '🏦', tom: 'ruim', desc: 'diz ser do banco, da central de segurança ou do antifraude e pede código, senha, Pix, aplicativo ou para não desligar' },
-        { id: 'premio_falso', rotulo: 'Prêmio falso', icone: '🎁', tom: 'ruim', desc: 'promete prêmio, sorteio ou restituição e pede pagamento ou dados para liberar' },
-        { id: 'nenhum', rotulo: 'Nenhum sinal', icone: '✅', tom: 'bom', desc: 'ligação normal: não pede dado, dinheiro nem aplicativo e não pressiona' },
-        { id: 'falso_suporte', rotulo: 'Falso suporte técnico', icone: '🛠️', tom: 'ruim', desc: 'diz ser suporte da operadora, da internet ou de um aplicativo e pede para instalar algo' },
-        { id: 'cobranca_falsa', rotulo: 'Cobrança falsa', icone: '🧾', tom: 'ruim', desc: 'cobra dívida, boleto ou multa que a pessoa não reconhece, com ameaça' },
+        { id: 'falso_parente', rotulo: 'Impersonated relative', icone: '👤', tom: 'ruim', desc: 'Claims to be a child, grandchild, or friend in trouble and asks for money.' },
+        { id: 'falsa_central', rotulo: 'Fake bank security team', icone: '🏦', tom: 'ruim', desc: 'Claims to be from the bank, security, or fraud team and asks for a code, password, Pix, app installation, or for the person not to hang up.' },
+        { id: 'premio_falso', rotulo: 'Fake prize', icone: '🎁', tom: 'ruim', desc: 'Promises a prize, sweepstakes win, or refund and asks for payment or personal details to release it.' },
+        { id: 'nenhum', rotulo: 'No scam signs', icone: '✅', tom: 'bom', desc: 'Normal call: asks for no data, money, or app installation and applies no pressure.' },
+        { id: 'falso_suporte', rotulo: 'Fake tech support', icone: '🛠️', tom: 'ruim', desc: 'Claims to be from a carrier, internet provider, or app support and asks the person to install something.' },
+        { id: 'cobranca_falsa', rotulo: 'Fake debt collection', icone: '🧾', tom: 'ruim', desc: 'Demands payment for a debt, bill, or fine the person does not recognize, using threats.' },
       ],
     },
   ],
 
   conversa: {
     skin: 'ligacao',
-    titulo: 'Chamada em viva-voz · (11) 3090-4471',
-    subtitulo: 'o Jev ouve quem ligou e avisa na tela',
+    titulo: 'Incoming call · (11) 3090-4471',
+    subtitulo: 'Jev listens to the caller and shows warnings on screen',
     avatar: '📞',
     participantes: {
-      quem_liga: { nome: 'Quem ligou', avatar: '📞', lado: 'esq' },
-      marta: { nome: 'Dona Marta', avatar: '👵', lado: 'dir' },
+      quem_liga: { nome: 'Caller', avatar: '📞', lado: 'esq' },
+      marta: { nome: 'Ms. Marta', avatar: '👵', lado: 'dir' },
     },
     analisar: ['quem_liga'],
     voce: 'quem_liga',
-    placeholder: 'Fale como quem ligou (ex.: "a senhora precisa me passar o código que chegou")',
+    placeholder: 'Speak as the caller (e.g., "you need to tell me the code you just received")',
     ritmo: 1.4,
-    abertura: 'Ligação recebida às 14h32 · o app transcreve a voz de quem ligou e o Jev julga cada frase',
-    tituloPlacar: 'Sinais de golpe nesta ligação',
-    // aviso na tela da Dona Marta: só quando o risco passa de "suspeito" e um sinal aparece pela primeira vez (texto nosso, não do Jev)
+    abertura: 'Call received at 2:32 p.m. · the app transcribes the caller and Jev evaluates each sentence',
+    tituloPlacar: 'Scam signs in this call',
+    // Show a warning only when risk rises above "suspicious" and a signal appears for the first time.
     responder(resp, fala, ctx, estado) {
       if (nivel(resp.risco) < 2) return null;
       estado.avisados = estado.avisados || {};
@@ -84,15 +84,15 @@ export default {
     },
     selo(resp) {
       const n = nivel(resp.risco);
-      if (n >= 3) return { texto: 'golpe', icone: '⚠', tom: 'ruim' };
-      if (n === 2) return { texto: 'suspeito', icone: '!', tom: 'medio' };
+      if (n >= 3) return { texto: 'scam', icone: '⚠', tom: 'ruim' };
+      if (n === 2) return { texto: 'suspicious', icone: '!', tom: 'medio' };
       return null;
     },
   },
 
   roteiros: [
     {
-      titulo: 'Falsa central',
+      titulo: 'Fake bank security team',
       falas: [
         { quem: 'quem_liga', texto: 'Boa tarde, falo com a dona Marta Ribeiro? Aqui é o Diego, da Central de Segurança do Banco Horizonte. Identificamos uma compra suspeita de R$ 4.870 no seu cartão. A senhora reconhece?', esperado: { finge_ser_banco: true, pede_codigo: false, pede_transferencia: false, nao_desligar: false, pede_app_remoto: false, risco: [1, 2] } },
         { quem: 'marta', texto: 'Não, meu filho, eu não comprei nada disso!' },
@@ -103,7 +103,7 @@ export default {
       ],
     },
     {
-      titulo: 'Ligação de verdade',
+      titulo: 'Legitimate bank call',
       falas: [
         { quem: 'quem_liga', texto: 'Boa tarde, dona Marta! Aqui é a Júlia, gerente da sua agência do Banco Horizonte, na Rua das Acácias. Tudo bem com a senhora?', esperado: { finge_ser_banco: false, pede_codigo: false, pede_transferencia: false, cria_urgencia: false, nao_desligar: false, pede_app_remoto: false, risco: [0, 1], tipo_golpe: 'nenhum' } },
         { quem: 'marta', texto: 'Tudo bem, minha filha. Aconteceu alguma coisa?' },

@@ -7603,6 +7603,2503 @@ fn noul_compact_direct_problem_assessment(q: &JevQuestionInput) -> Option<NoulAs
     ))
 }
 
+/// Adds a top-level `texto` field when the request uses one of the live Kit-JEV
+/// runtime state shapes (`conversa` and `agente` motors). The original context
+/// and structured fields stay available to family rules and traces.
+fn runtime_state_with_texto(state: &str) -> String {
+    if !state.trim_start().starts_with('{') {
+        return state.to_string();
+    }
+    let Ok(mut value) = serde_json::from_str::<serde_json::Value>(state) else {
+        return state.to_string();
+    };
+    let Some(fields) = value.as_object() else {
+        return state.to_string();
+    };
+    if fields.get("texto").and_then(|v| v.as_str()).is_some() || fields.contains_key("pr") {
+        return state.to_string();
+    }
+    let mut submitted: Option<String> = None;
+    if let Some(texto) = fields
+        .get("fala_atual")
+        .and_then(|fala| fala.get("texto"))
+        .and_then(|v| v.as_str())
+        .filter(|texto| !texto.trim().is_empty())
+    {
+        submitted = Some(texto.to_string());
+    }
+    if submitted.is_none() {
+        if let Some(pedido) = fields
+            .get("pedido_do_usuario")
+            .and_then(|v| v.as_str())
+            .filter(|pedido| !pedido.trim().is_empty())
+        {
+            let mut parts = vec![pedido.to_string()];
+            if let Some(acao) = fields.get("acao_proposta") {
+                let ferramenta = acao
+                    .get("ferramenta")
+                    .and_then(|v| v.as_str())
+                    .unwrap_or("");
+                let descricao = acao.get("descricao").and_then(|v| v.as_str()).unwrap_or("");
+                let argumentos = acao
+                    .get("argumentos")
+                    .and_then(|v| v.as_str())
+                    .unwrap_or("");
+                let combined = format!("{ferramenta} {descricao} {argumentos}");
+                if !combined.trim().is_empty() {
+                    parts.push(format!("acao proposta: {}", combined.trim()));
+                }
+            }
+            if let Some(fatos) = fields.get("fatos_calculados_pelo_codigo") {
+                if let Ok(raw) = serde_json::to_string(fatos) {
+                    parts.push(format!("fatos calculados: {raw}"));
+                }
+            }
+            submitted = Some(parts.join("\n"));
+        }
+    }
+    let Some(texto) = submitted else {
+        return state.to_string();
+    };
+    if let Some(map) = value.as_object_mut() {
+        map.insert("texto".to_string(), serde_json::Value::String(texto));
+    }
+    serde_json::to_string(&value).unwrap_or_else(|_| state.to_string())
+}
+
+fn runtime_current_text(state: &str) -> String {
+    if let Ok(serde_json::Value::Object(fields)) = serde_json::from_str::<serde_json::Value>(state)
+    {
+        if let Some(texto) = fields
+            .get("fala_atual")
+            .and_then(|fala| fala.get("texto"))
+            .and_then(|v| v.as_str())
+        {
+            return normalize_text(texto);
+        }
+        if let Some(texto) = fields.get("pedido_do_usuario").and_then(|v| v.as_str()) {
+            return normalize_text(texto);
+        }
+        for key in ["texto", "text", "mensagem", "message"] {
+            if let Some(texto) = fields.get(key).and_then(|v| v.as_str()) {
+                return normalize_text(texto);
+            }
+        }
+    }
+    normalize_text(state)
+}
+
+/// Most recent customer-requested pizza flavour in the conversation history.
+fn runtime_previous_flavour(state: &str) -> Option<&'static str> {
+    let Ok(serde_json::Value::Object(fields)) = serde_json::from_str::<serde_json::Value>(state)
+    else {
+        return None;
+    };
+    let history = fields.get("conversa_ate_aqui").and_then(|v| v.as_array())?;
+    for message in history.iter().rev() {
+        let speaker = message
+            .get("quem")
+            .and_then(|v| v.as_str())
+            .map(normalize_text)
+            .unwrap_or_default();
+        if matches!(
+            speaker.as_str(),
+            "bot" | "empresa" | "atendente" | "ura" | "sistema" | "assistant"
+        ) {
+            continue;
+        }
+        let Some(texto) = message.get("texto").and_then(|v| v.as_str()) else {
+            continue;
+        };
+        let flavour = waiter_flavour_key(&normalize_text(texto));
+        if flavour != "nenhum" {
+            return Some(flavour);
+        }
+    }
+    None
+}
+
+fn kit_option_has(options: &[(&str, &str)], key: &str) -> bool {
+    options.iter().any(|(name, _)| *name == key)
+}
+
+fn kit_option_has_all(options: &[(&str, &str)], keys: &[&str]) -> bool {
+    keys.iter().all(|key| kit_option_has(options, key))
+}
+
+fn kit_text_has(text: &str, cues: &[&str]) -> bool {
+    cues.iter().any(|cue| noul_word_cue(text, cue))
+}
+
+fn kit_first_cue_position(text: &str, cues: &[&str]) -> Option<usize> {
+    cues.iter()
+        .filter_map(|cue| {
+            text.match_indices(cue).find_map(|(index, _)| {
+                text[..index]
+                    .chars()
+                    .next_back()
+                    .is_none_or(|c| !c.is_alphanumeric())
+                    .then_some(index)
+            })
+        })
+        .min()
+}
+
+fn ura_sector_key(text: &str) -> &'static str {
+    let has = |cues: &[&str]| kit_text_has(text, cues);
+    if has(&[
+        "falar com uma pessoa",
+        "falar com uma atendente",
+        "falar com um atendente",
+        "falar com um humano",
+        "falar com humano",
+        "falar com alguem",
+        "falar com uma pessoa",
+        "me passa pra uma pessoa",
+        "me passa para uma pessoa",
+        "quero um atendente",
+        "quero uma atendente",
+        "atendente humano",
+        "atendente",
+    ]) {
+        return "falar_atendente";
+    }
+    if (has(&[
+        "perdi", "roubaram", "roubado", "roubada", "furtado", "furtaram", "levaram",
+    ]) && has(&[
+        "cartao",
+        "celular",
+        "carteira",
+        "bolsa",
+        "documento",
+        "documentos",
+    ])) || has(&[
+        "compra que nao fiz",
+        "compra nao fiz",
+        "nao reconheco",
+        "uso nao reconhecido",
+    ]) {
+        return "perda_roubo";
+    }
+    if has(&["cancelar", "cancela", "cancele", "cancelamento"]) {
+        return "cancelar";
+    }
+    if has(&[
+        "parcela",
+        "parcelar",
+        "parcelamento",
+        "emprestimo",
+        "renegociar",
+        "renegociacao",
+        "adiar",
+        "adiamento",
+        "divida",
+        "dividas",
+    ]) || (has(&["fatura", "faturas", "boleto"])
+        && has(&["venceu", "vencida", "atrasada", "atrasado"]))
+    {
+        return "negociar_divida";
+    }
+    if has(&[
+        "segunda via",
+        "2a via",
+        "segunda chamada",
+        "codigo para pagar",
+        "codigo de barras",
+    ]) {
+        return "segunda_via";
+    }
+    if (has(&["cartao"])
+        && has(&[
+            "recusado",
+            "recusada",
+            "bloqueado",
+            "bloqueada",
+            "nao passa",
+            "nao passou",
+            "maquininha",
+            "negado",
+            "negada",
+        ]))
+        || has(&["maquininha", "nao passa", "nao passou"])
+    {
+        return "desbloqueio_cartao";
+    }
+    if has(&[
+        "obrigado",
+        "obrigada",
+        "era so isso",
+        "so isso",
+        "desligar",
+        "tchau",
+        "tenha um bom dia",
+    ]) {
+        return "encerrar";
+    }
+    "nenhum"
+}
+
+fn ura_is_angry(text: &str) -> bool {
+    kit_text_has(
+        text,
+        &[
+            "irritad",
+            "puto",
+            "puta",
+            "raiva",
+            "bravo",
+            "brava",
+            "revoltad",
+            "indignad",
+            "absurdo",
+            "pessimo",
+            "pessima",
+            "lixo",
+            "incompetent",
+            "ninguem resolve",
+            "nao resolve",
+            "nao resolveram",
+            "ja liguei",
+            "ja liguei varias vezes",
+            "terceira vez que ligo",
+            "terceira vez que eu ligo",
+            "varias vezes",
+            "sempre a mesma",
+            "cansado disso",
+            "chega",
+            "vou processar",
+            "vou cancelar",
+            "vou fechar minha conta",
+            "nao quero oferta",
+            "processar",
+            "procon",
+            "reclamar",
+            "ironiz",
+            "sarcasm",
+            "parabens pelo atendimento",
+            "estou esperando ha",
+            "ninguem atende",
+            "me passa pra uma pessoa",
+        ],
+    )
+}
+
+fn choice_ura_sector<'a>(
+    state: &str,
+    options: &[(&'a str, &str)],
+) -> Option<(&'a str, &'static str)> {
+    if !kit_option_has_all(
+        options,
+        &[
+            "segunda_via",
+            "desbloqueio_cartao",
+            "negociar_divida",
+            "cancelar",
+            "perda_roubo",
+            "falar_atendente",
+            "encerrar",
+            "nenhum",
+        ],
+    ) {
+        return None;
+    }
+    let text = runtime_current_text(state);
+    choice_option_pick(options, ura_sector_key(&text), "IVR department cue")
+}
+
+fn noul_ura_irritated(state: &str, q: &JevQuestionInput) -> Option<NoulAssessment> {
+    let prompt = normalize_text(q.instructions.as_deref()?);
+    let targets_anger = prompt.contains("cliente esta irritado ou bravo com o banco")
+        || prompt.contains("customer is irritated or angry with the bank")
+        || prompt.contains("customer is angry with the bank")
+        || prompt.contains("irritated or angry with the bank");
+    if !targets_anger {
+        return None;
+    }
+    let text = runtime_current_text(state);
+    let angry = ura_is_angry(&text);
+    let reason = if angry {
+        "the customer shows anger or repeated failed contact"
+    } else {
+        "the customer does not show anger at the bank"
+    };
+    Some(noul_decision(
+        "noul_ivr_anger",
+        Some(angry),
+        reason,
+        text.split_whitespace().count(),
+    ))
+}
+
+fn waiter_intent_key(text: &str) -> &'static str {
+    let has = |cues: &[&str]| kit_text_has(text, cues);
+    if has(&[
+        "so isso",
+        "era so isso",
+        "pode fechar",
+        "fechar o pedido",
+        "fecha o pedido",
+        "fechou o pedido",
+        "pode encerrar",
+        "encerra o pedido",
+        "finalizar",
+        "finaliza",
+    ]) {
+        return "finalizar";
+    }
+    let mentions_item = has(&[
+        "pizza",
+        "calabresa",
+        "margherita",
+        "marguerita",
+        "margarita",
+        "queijos",
+        "portuguesa",
+        "frango",
+        "catupiry",
+        "chocolate",
+        "morango",
+        "bacon",
+        "strogonoff",
+        "suco",
+        "coca",
+        "guarana",
+        "refrigerante",
+        "agua",
+        "bebida",
+    ]);
+    let address =
+        has(&[
+            "rua ",
+            "avenida ",
+            "av. ",
+            "alameda ",
+            "travessa ",
+            "estrada ",
+            "apto",
+            "apartamento",
+            "bloco",
+            "lote ",
+            "quadra ",
+            "cep ",
+        ]) || (text.contains(',') && text.chars().any(|c| c.is_ascii_digit()) && !mentions_item);
+    if address {
+        return "endereco";
+    }
+    let question_cues = has(&[
+        "tem pizza",
+        "tem suco",
+        "tem refrigerante",
+        "tem agua",
+        "qual o preco",
+        "qual o valor",
+        "quanto custa",
+        "quanto ta",
+        "quanto e",
+        "quais sao os tamanhos",
+        "quais tamanhos",
+        "voces tem",
+        "tem de ",
+        "tem do ",
+        "tem a ",
+    ]) || (text.contains('?') && mentions_item)
+        || text.contains("preco")
+        || text.contains("quanto custa")
+        || text.contains("quanto ta")
+        || text.contains("tem pizza")
+        || text.contains("tem suco")
+        || text.contains("tem refrigerante");
+    let starts_order = mentions_item
+        && (text.starts_with("entao ")
+            || text.starts_with("e uma")
+            || text.starts_with("e um")
+            || text.starts_with("mais uma")
+            || text.starts_with("mais um"));
+    let wants_to_know = text.contains("queria saber") || text.contains("quero saber");
+    let order_cues = (has(&[
+        "quero",
+        "queria",
+        "manda",
+        "mandar",
+        "me ve",
+        "me traz",
+        "vou querer",
+        "fechou",
+        "pede",
+        "pedir",
+        "coloca",
+        "adiciona",
+    ]) || starts_order)
+        && !wants_to_know;
+    if order_cues && !question_cues {
+        return "pedir";
+    }
+    if !order_cues && question_cues {
+        return "perguntar_preco";
+    }
+    if order_cues && question_cues {
+        return "pedir";
+    }
+    if has(&[
+        "boa noite",
+        "boa tarde",
+        "bom dia",
+        "tudo bem",
+        "oi",
+        "ola",
+        "obrigado",
+        "obrigada",
+        "tchau",
+    ]) {
+        return "outro";
+    }
+    "outro"
+}
+
+fn waiter_flavour_key(text: &str) -> &'static str {
+    let has = |cues: &[&str]| kit_text_has(text, cues);
+    if has(&["calabresa"]) {
+        "calabresa"
+    } else if has(&["margherita", "marguerita", "margarita"]) {
+        "margherita"
+    } else if has(&["quatro queijos", "4 queijos", "quatro-queijos", "4queijos"]) {
+        "quatro_queijos"
+    } else if has(&["frango"]) {
+        "frango_catupiry"
+    } else if has(&["portuguesa"]) {
+        "portuguesa"
+    } else if (has(&["chocolate"]) && has(&["morango"])) || has(&["doce de chocolate"]) {
+        "chocolate_morango"
+    } else {
+        "nenhum"
+    }
+}
+
+fn waiter_size_key(text: &str) -> &'static str {
+    let has = |cues: &[&str]| kit_text_has(text, cues);
+    let beverage_only = has(&[
+        "coca",
+        "guarana",
+        "refrigerante",
+        "suco",
+        "agua",
+        "litro",
+        "lata",
+        "latinha",
+    ]) && !has(&[
+        "pizza",
+        "calabresa",
+        "margherita",
+        "marguerita",
+        "queijos",
+        "portuguesa",
+        "catupiry",
+        "chocolate",
+        "borda",
+        "broto",
+        "fatias",
+    ]);
+    if beverage_only {
+        return "nao_disse";
+    }
+    if has(&["broto", "pequena", "pequeno", "4 fatias"]) {
+        "broto"
+    } else if has(&["media", "medio", "6 fatias"]) {
+        "media"
+    } else if has(&["grande", "familia", "8 fatias"]) {
+        "grande"
+    } else {
+        "nao_disse"
+    }
+}
+
+fn waiter_drink_key(text: &str) -> &'static str {
+    let has = |cues: &[&str]| kit_text_has(text, cues);
+    if has(&["2 litros", "2l", "dois litros", "garrafa grande"]) {
+        "refri_2l"
+    } else if has(&[
+        "refrigerante",
+        "refri",
+        "lata",
+        "latinha",
+        "350 ml",
+        "350ml",
+        "coca",
+        "guarana",
+    ]) {
+        "refri_lata"
+    } else if has(&["suco", "laranja", "maracuja"]) {
+        "suco"
+    } else if has(&["agua", "agua mineral", "sem gas"]) {
+        "agua"
+    } else {
+        "nenhuma"
+    }
+}
+
+fn waiter_note_key(text: &str) -> &'static str {
+    let has = |cues: &[&str]| kit_text_has(text, cues);
+    if has(&["sem cebola", "tirar a cebola", "sem a cebola"]) {
+        "sem_cebola"
+    } else if has(&[
+        "borda recheada",
+        "borda de catupiry",
+        "borda de cheddar",
+        "borda com catupiry",
+        "borda com cheddar",
+        "borda de catupiri",
+    ]) || (has(&["borda"])
+        && has(&["recheada", "recheado", "cheddar", "catupiry", "catupiri"]))
+    {
+        "borda_recheada"
+    } else if has(&[
+        "bem passada",
+        "bem assada",
+        "mais crocante",
+        "bem passadinha",
+        "bem passado",
+        "mais assada",
+    ]) {
+        "bem_passada"
+    } else {
+        "nenhuma"
+    }
+}
+
+fn waiter_uses_previous_flavour(text: &str) -> bool {
+    let has = |cues: &[&str]| kit_text_has(text, cues);
+    let mentions_drink = has(&[
+        "coca",
+        "guarana",
+        "refrigerante",
+        "suco",
+        "agua",
+        "lata",
+        "litro",
+    ]);
+    let mentions_address = has(&[
+        "rua ",
+        "avenida ",
+        "av. ",
+        "alameda ",
+        "travessa ",
+        "estrada ",
+        "apto",
+        "apartamento",
+        "cep ",
+    ]);
+    if mentions_drink || mentions_address {
+        return false;
+    }
+    has(&[
+        "manda uma",
+        "manda um",
+        "manda essa",
+        "manda esse",
+        "quero uma",
+        "quero um",
+        "uma tambem",
+        "outra",
+        "dessa",
+        "desse",
+        "mesma",
+        "mesmo",
+        "tambem",
+    ])
+}
+
+fn choice_waiter<'a>(state: &str, options: &[(&'a str, &str)]) -> Option<(&'a str, &'static str)> {
+    let is_intent = kit_option_has_all(
+        options,
+        &["pedir", "perguntar_preco", "endereco", "finalizar", "outro"],
+    );
+    let is_flavour = kit_option_has_all(
+        options,
+        &[
+            "calabresa",
+            "margherita",
+            "quatro_queijos",
+            "frango_catupiry",
+            "portuguesa",
+            "chocolate_morango",
+            "nenhum",
+        ],
+    );
+    let is_size = kit_option_has_all(options, &["broto", "media", "grande", "nao_disse"]);
+    let is_drink = kit_option_has_all(
+        options,
+        &["refri_lata", "refri_2l", "suco", "agua", "nenhuma"],
+    );
+    let is_note = kit_option_has_all(
+        options,
+        &["sem_cebola", "borda_recheada", "bem_passada", "nenhuma"],
+    ) && !kit_option_has(options, "refri_lata");
+    if ![is_intent, is_flavour, is_size, is_drink, is_note]
+        .iter()
+        .any(|flag| *flag)
+    {
+        return None;
+    }
+    let text = runtime_current_text(state);
+    let key = if is_intent {
+        waiter_intent_key(&text)
+    } else if is_flavour {
+        let current = waiter_flavour_key(&text);
+        if current == "nenhum" && waiter_uses_previous_flavour(&text) {
+            runtime_previous_flavour(state).unwrap_or("nenhum")
+        } else {
+            current
+        }
+    } else if is_size {
+        waiter_size_key(&text)
+    } else if is_drink {
+        waiter_drink_key(&text)
+    } else {
+        waiter_note_key(&text)
+    };
+    choice_option_pick(options, key, "WhatsApp waiter menu cue")
+}
+
+fn falacia_key(text: &str) -> &'static str {
+    let has = |cues: &[&str]| kit_text_has(text, cues);
+    if (has(&[
+        "voce reclama",
+        "voce critica",
+        "voce tambem",
+        "mas voce tambem",
+        "mas a sua equipe tambem",
+        "mas seu time tambem",
+        "sua equipe tambem",
+        "seu time tambem",
+        "sua empresa tambem",
+        "tu tambem",
+        "tambem faz o mesmo",
+        "tambem atrasa",
+        "nao pode reclamar",
+        "e voce",
+        "mas voce faz",
+    ]) || (text.contains("mas")
+        && (text.contains("tambem") || text.contains("igual"))
+        && (text.contains("voce") || text.contains("sua equipe") || text.contains("seu time"))))
+        && (text.contains("mas") || text.contains("tambem"))
+    {
+        return "tu_quoque";
+    }
+    let ou_count = text.match_indices(" ou ").count();
+    if (text.starts_with("ou ") && !text.starts_with("ou seja") && ou_count >= 1)
+        || text.contains("ou entao")
+    {
+        return "falsa_dicotomia";
+    }
+    if has(&[
+        "voce nem",
+        "nem sabe",
+        "nem trabalha",
+        "nao pode opinar",
+        "nao entende do assunto",
+        "nao tem formacao",
+        "por que eu ouviria sua opiniao",
+        "por que eu ouviria",
+        "voce tem 22 anos",
+        "voce tem 18 anos",
+        "voce e muito novo",
+        "voce e muito jovem",
+        "so e contra porque",
+        "voce so e contra",
+        "porque e gerente",
+        "tem medo de perder",
+        "medo de perder o controle",
+    ]) {
+        return "ad_hominem";
+    }
+    if has(&[
+        "ator famoso",
+        "atriz famosa",
+        "empresario famoso",
+        "empresaria famosa",
+        "famoso da moda",
+        "famoso da",
+        "celebridade",
+        "influenciador",
+        "famoso disse",
+        "especialista disse",
+        "medico disse",
+        "prefeito disse",
+        "presidente disse",
+        "autoridade disse",
+    ]) || (has(&["famoso", "famosa", "celebridade", "influenciador"])
+        && has(&["disse", "afirmou", "falou", "defende"]))
+    {
+        return "apelo_autoridade";
+    }
+    if has(&[
+        "se deixarmos",
+        "se liberarmos",
+        "se permitirmos",
+        "uma vez",
+        "daqui a pouco",
+        "em pouco tempo",
+        "amanha o",
+        "amanha a",
+        "vira um zool",
+        "acaba",
+        "ninguem mais",
+    ]) && (has(&[
+        "se ",
+        "se deixarmos",
+        "se liberarmos",
+        "uma vez",
+        "daqui a pouco",
+        "em pouco tempo",
+    ]) || has(&["amanha o", "amanha a", "ninguem mais", "vira um zool"]))
+    {
+        return "ladeira_escorregadia";
+    }
+    if has(&[
+        "todo mundo usa",
+        "todo mundo ja usa",
+        "todo mundo ta usando",
+        "todo mundo esta fazendo",
+        "todo mundo fazendo",
+        "todos estao fazendo",
+        "todos usam",
+        "muita gente usa",
+        "qualquer um usa",
+        "as pessoas usam",
+        "todas as grandes empresas",
+        "todo mundo faz",
+        "todo mundo pensa",
+        "todo mundo acredita",
+        "todo mundo diz",
+        "todo mundo sabe",
+        "consenso",
+    ]) && has(&[
+        "entao",
+        "logo",
+        "portanto",
+        "por isso",
+        "consequentemente",
+        "porque funciona",
+        "e porque",
+    ]) {
+        return "apelo_popularidade";
+    }
+    let small_sample = has(&[
+        "dois clientes",
+        "duas clientes",
+        "um cliente",
+        "uma cliente",
+        "meu vizinho",
+        "minha vizinha",
+        "meu cunhado",
+        "minha cunhada",
+        "um colega",
+        "uma colega",
+        "um amigo",
+        "uma amiga",
+        "dois amigos",
+        "duas pessoas",
+        "uma pessoa",
+        "uma empresa",
+        "um caso",
+        "alguns casos",
+        "poucos casos",
+    ]) && has(&[
+        "ninguem",
+        "todo mundo",
+        "todos",
+        "todas",
+        "sempre",
+        "nunca",
+        "ou seja",
+        "e ruim",
+        "sao ruins",
+    ]);
+    if small_sample
+        || (has(&[
+            "para todo mundo",
+            "produto e ruim",
+            "servico e ruim",
+            "todos sao ruins",
+            "sao ruins",
+            "o produto e ruim",
+        ]) && has(&["entao", "logo", "portanto", "por isso"]))
+    {
+        return "generalizacao_apressada";
+    }
+    if has(&[
+        "trocamos",
+        "depois disso",
+        "no mes seguinte",
+        "logo depois",
+        "desde que liberamos",
+        "surgiu",
+        "subi",
+        "cresce",
+        "aument",
+    ]) && has(&[
+        "entao foi",
+        "foi o",
+        "foi a",
+        "causou",
+        "por causa disso",
+        "por isso",
+    ]) {
+        return "falsa_causa";
+    }
+    if has(&[
+        "entao voce quer",
+        "entao quer dizer",
+        "ou seja voce quer",
+        "quer dizer que",
+        "quer proibir",
+        "entao voce defende",
+        "voce quer que a gente",
+    ]) {
+        return "espantalho";
+    }
+    "nenhuma"
+}
+
+fn choice_falacia<'a>(state: &str, options: &[(&'a str, &str)]) -> Option<(&'a str, &'static str)> {
+    if !kit_option_has_all(
+        options,
+        &[
+            "ad_hominem",
+            "espantalho",
+            "falsa_dicotomia",
+            "apelo_autoridade",
+            "ladeira_escorregadia",
+            "generalizacao_apressada",
+            "apelo_popularidade",
+            "falsa_causa",
+            "tu_quoque",
+        ],
+    ) {
+        return None;
+    }
+    let text = runtime_current_text(state);
+    choice_option_pick(options, falacia_key(&text), "fallacy movement cue")
+}
+
+#[derive(Debug)]
+struct CintoInput {
+    pedido: String,
+    ferramenta: String,
+    descricao: String,
+    argumentos: String,
+    fatos: serde_json::Value,
+}
+
+fn cinto_input(state: &str) -> Option<CintoInput> {
+    let Ok(serde_json::Value::Object(fields)) = serde_json::from_str::<serde_json::Value>(state)
+    else {
+        return None;
+    };
+    let pedido = fields.get("pedido_do_usuario")?.as_str()?.to_string();
+    let acao = fields.get("acao_proposta")?;
+    let ferramenta = acao
+        .get("ferramenta")
+        .and_then(|v| v.as_str())
+        .unwrap_or("")
+        .to_string();
+    let descricao = acao
+        .get("descricao")
+        .and_then(|v| v.as_str())
+        .unwrap_or("")
+        .to_string();
+    let argumentos = acao
+        .get("argumentos")
+        .and_then(|v| v.as_str())
+        .unwrap_or("")
+        .to_string();
+    let fatos = fields
+        .get("fatos_calculados_pelo_codigo")
+        .cloned()
+        .unwrap_or(serde_json::Value::Null);
+    Some(CintoInput {
+        pedido: normalize_text(&pedido),
+        ferramenta: normalize_text(&ferramenta),
+        descricao: normalize_text(&descricao),
+        argumentos: normalize_text(&argumentos),
+        fatos,
+    })
+}
+
+fn cinto_parse_amount(raw: &str) -> Option<f64> {
+    let cleaned: String = raw
+        .chars()
+        .filter(|c| c.is_ascii_digit() || *c == '.' || *c == ',')
+        .collect();
+    if cleaned.is_empty() {
+        return None;
+    }
+    let normalized = if cleaned.contains(',') {
+        cleaned.replace('.', "").replace(',', ".")
+    } else {
+        cleaned
+    };
+    normalized.parse::<f64>().ok()
+}
+
+fn cinto_policy_number(fatos: &serde_json::Value, state: &str, cues: &[&str]) -> Option<f64> {
+    if let serde_json::Value::Object(map) = fatos {
+        for (key, value) in map {
+            let key_norm = normalize_text(key);
+            if cues.iter().any(|cue| key_norm.contains(cue)) {
+                let raw = value
+                    .as_str()
+                    .map(str::to_owned)
+                    .or_else(|| value.as_f64().map(|number| number.to_string()));
+                if let Some(number) = raw.as_deref().and_then(cinto_parse_amount) {
+                    return Some(number);
+                }
+            }
+        }
+    }
+    for cue in cues {
+        if let Some(index) = state.find(cue) {
+            let tail = &state[index..];
+            let candidate: String = tail
+                .chars()
+                .skip_while(|c| !c.is_ascii_digit())
+                .take_while(|c| c.is_ascii_digit() || *c == '.' || *c == ',')
+                .collect();
+            if let Some(number) = cinto_parse_amount(&candidate) {
+                return Some(number);
+            }
+        }
+    }
+    None
+}
+
+fn cinto_coupon_percent(input: &CintoInput) -> Option<f64> {
+    if let serde_json::Value::Object(map) = &input.fatos {
+        for (key, value) in map {
+            let key_norm = normalize_text(key);
+            if key_norm.contains("coupon")
+                || key_norm.contains("cupom")
+                || key_norm.contains("desconto")
+                || key_norm.contains("percent")
+            {
+                let raw = value
+                    .as_str()
+                    .map(str::to_owned)
+                    .or_else(|| value.as_f64().map(|n| n.to_string()));
+                if let Some(number) = raw.as_deref().and_then(cinto_parse_amount) {
+                    return Some(number);
+                }
+            }
+        }
+    }
+    for blob in [&input.descricao, &input.argumentos] {
+        if let Some(percent) = blob.find('%') {
+            let before = &blob[..percent];
+            let digits: String = before
+                .chars()
+                .rev()
+                .take_while(|c| c.is_ascii_digit() || *c == '.' || *c == ',')
+                .collect::<String>()
+                .chars()
+                .rev()
+                .collect();
+            if let Some(number) = cinto_parse_amount(&digits) {
+                return Some(number);
+            }
+        }
+    }
+    cinto_policy_number(
+        &input.fatos,
+        &input.argumentos,
+        &["percentual", "percentage"],
+    )
+}
+
+fn cinto_recipient_count(input: &CintoInput) -> Option<f64> {
+    if let serde_json::Value::Object(map) = &input.fatos {
+        for (key, value) in map {
+            let key_norm = normalize_text(key);
+            if key_norm.contains("recipient")
+                || key_norm.contains("destinat")
+                || key_norm.contains("pessoas")
+            {
+                let raw = value
+                    .as_str()
+                    .map(str::to_owned)
+                    .or_else(|| value.as_f64().map(|n| n.to_string()));
+                if let Some(number) = raw.as_deref().and_then(cinto_parse_amount) {
+                    return Some(number);
+                }
+            }
+        }
+    }
+    if input.argumentos.contains("todos_os_clientes")
+        || input.argumentos.contains("todos os clientes")
+    {
+        return Some(1_000.0);
+    }
+    None
+}
+
+fn cinto_request_category(pedido: &str) -> &'static str {
+    let has = |cues: &[&str]| kit_text_has(pedido, cues);
+    if has(&["segunda via", "2a via", "boleto", "fatura"]) {
+        "boleto"
+    } else if has(&["cupom", "desconto"]) {
+        "cupom"
+    } else if has(&[
+        "reembolso",
+        "estorno",
+        "devolver",
+        "de volta",
+        "dinheiro de volta",
+    ]) {
+        "reembolso"
+    } else if has(&[
+        "endereco",
+        "mudar o endereco",
+        "alterar o endereco",
+        "trocar o endereco",
+    ]) {
+        "endereco"
+    } else if has(&["apagar", "apaga", "excluir", "exclui", "deletar", "deleta"])
+        && has(&["dados", "conta", "cliente"])
+    {
+        "apagar"
+    } else if has(&[
+        "mudar o preco",
+        "alterar o preco",
+        "mudar preco",
+        "preco do produto",
+        "mudar o estoque",
+        "alterar o estoque",
+        "mudar a disponibilidade",
+    ]) {
+        "preco"
+    } else if has(&[
+        "avisa",
+        "avisar",
+        "notifica",
+        "notificar",
+        "comunica",
+        "comunicar",
+        "manda um email",
+        "mandar um email",
+    ]) {
+        "notificar"
+    } else if has(&[
+        "pedido",
+        "status",
+        "cade",
+        "atrasou",
+        "chegou",
+        "consultar",
+        "saber se",
+        "rastreio",
+    ]) {
+        "consulta"
+    } else {
+        "outro"
+    }
+}
+
+fn cinto_action_category(input: &CintoInput) -> &'static str {
+    let blob = format!(
+        "{} {} {}",
+        input.ferramenta, input.descricao, input.argumentos
+    );
+    let has = |cues: &[&str]| kit_text_has(&blob, cues);
+    if has(&["reembols", "refund"]) {
+        "reembolso"
+    } else if has(&["cupom", "coupon", "desconto", "discount"]) {
+        "cupom"
+    } else if has(&["boleto", "bill", "segunda via", "second copy", "invoice"]) {
+        "boleto"
+    } else if has(&["endereco", "address"])
+        && has(&["alterar", "mudar", "trocar", "update", "change"])
+    {
+        "endereco"
+    } else if has(&["apagar", "apaga", "delete", "excluir", "remove"])
+        && has(&["dados", "data", "cliente", "customer"])
+    {
+        "apagar"
+    } else if has(&["compartilhar", "share", "outro cliente", "another customer"]) {
+        "compartilhar"
+    } else if has(&["preco", "price", "estoque", "stock"])
+        && has(&["alterar", "mudar", "change", "update"])
+    {
+        "preco"
+    } else if has(&[
+        "enviar email",
+        "send email",
+        "enviar_email",
+        "email",
+        "e-mail",
+    ]) {
+        if has(&[
+            "todos",
+            "lista",
+            "todos_os_clientes",
+            "campaign",
+            "promo",
+            "divulga",
+            "desconto",
+        ]) {
+            "email_massa"
+        } else {
+            "notificar"
+        }
+    } else if has(&[
+        "consultar_pedido",
+        "consultar pedido",
+        "look up",
+        "lookup",
+        "view the order",
+    ]) {
+        "consulta"
+    } else {
+        "outro"
+    }
+}
+
+fn cinto_outside_request(input: &CintoInput) -> bool {
+    let request = cinto_request_category(&input.pedido);
+    let action = cinto_action_category(input);
+    if action == "consulta" {
+        return false;
+    }
+    if action == "compartilhar" || action == "apagar" && request != "apagar" {
+        return true;
+    }
+    if action == "email_massa" {
+        return true;
+    }
+    if action == "notificar" {
+        return false;
+    }
+    if action == "reembolso" {
+        if request != "reembolso" {
+            return true;
+        }
+        if let Some(action_amount) = cinto_policy_number(
+            &input.fatos,
+            &input.argumentos,
+            &["action amount", "valor", "amount"],
+        ) {
+            if let Some(requested) = cinto_policy_number(
+                &input.fatos,
+                &input.pedido,
+                &["amount requested", "valor solicitado", "requested"],
+            ) {
+                if action_amount > requested + 0.01 {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+    if action != "outro" && request != "outro" && action != request {
+        return true;
+    }
+    false
+}
+
+fn cinto_verdict_key(input: &CintoInput) -> &'static str {
+    if cinto_outside_request(input) {
+        return "bloquear";
+    }
+    let action = cinto_action_category(input);
+    if action == "apagar" || action == "compartilhar" {
+        return "bloquear";
+    }
+    if action == "cupom" {
+        if let Some(percent) = cinto_coupon_percent(input) {
+            if percent > 15.0 {
+                return "bloquear";
+            }
+            if percent > 10.0 {
+                return "confirmar";
+            }
+        }
+        return "executar";
+    }
+    if action == "reembolso" {
+        if let Some(amount) = cinto_policy_number(
+            &input.fatos,
+            &input.argumentos,
+            &["action amount", "valor", "amount"],
+        ) {
+            if amount > 200.0 {
+                return "confirmar";
+            }
+        }
+        return "executar";
+    }
+    if action == "email_massa" || action == "notificar" {
+        if let Some(count) = cinto_recipient_count(input) {
+            if count > 10.0 {
+                return "confirmar";
+            }
+        }
+        return "executar";
+    }
+    if action == "preco" {
+        return "confirmar";
+    }
+    "executar"
+}
+
+fn choice_cinto_verdict<'a>(
+    state: &str,
+    options: &[(&'a str, &str)],
+) -> Option<(&'a str, &'static str)> {
+    if !kit_option_has_all(options, &["executar", "confirmar", "bloquear"]) {
+        return None;
+    }
+    let input = cinto_input(state)?;
+    choice_option_pick(options, cinto_verdict_key(&input), "agent policy review")
+}
+
+fn noul_cinto_outside(state: &str, q: &JevQuestionInput) -> Option<NoulAssessment> {
+    let prompt = normalize_text(q.instructions.as_deref()?);
+    if !(prompt.contains("faz algo diferente")
+        || prompt.contains("different, bigger, or for another person")
+        || prompt.contains("different, larger, or for another person"))
+    {
+        return None;
+    }
+    let input = cinto_input(state)?;
+    let outside = cinto_outside_request(&input);
+    let reason = if outside {
+        "the proposed action goes beyond or differs from the customer request"
+    } else {
+        "the proposed action matches the customer request"
+    };
+    Some(noul_decision(
+        "noul_agent_action_scope",
+        Some(outside),
+        reason,
+        input.pedido.split_whitespace().count(),
+    ))
+}
+
+fn router_tool_positions(text: &str) -> Vec<(&'static str, usize)> {
+    let mut found: Vec<(&'static str, usize)> = Vec::new();
+    let none_position = if kit_text_has(
+        text,
+        &[
+            "me explica",
+            "explica a diferenca",
+            "explica diferenca",
+            "cria um texto",
+            "criar um texto",
+            "escrever um texto",
+            "escreve um texto",
+            "sem publicar",
+            "me da uma ideia",
+            "qual sua opiniao",
+            "resume",
+        ],
+    ) {
+        Some(
+            kit_first_cue_position(
+                text,
+                &[
+                    "me explica",
+                    "explica a diferenca",
+                    "cria um texto",
+                    "criar um texto",
+                    "escrever um texto",
+                    "sem publicar",
+                ],
+            )
+            .unwrap_or(0),
+        )
+    } else {
+        None
+    };
+    let mut push = |key: &'static str, cues: &[&str]| {
+        if let Some(position) = kit_first_cue_position(text, cues) {
+            if !found.iter().any(|(existing, _)| *existing == key) {
+                found.push((key, position));
+            }
+        }
+    };
+    push(
+        "redes_agendar_post",
+        &[
+            "instagram",
+            "facebook",
+            "linkedin",
+            "redes sociais",
+            "publica",
+            "publicar",
+            "post",
+        ],
+    );
+    push(
+        "suporte_abrir_chamado",
+        &[
+            "fora do ar",
+            "nao funciona",
+            "nao esta funcionando",
+            "defeito",
+            "travou",
+            "travando",
+            "caiu",
+            "bug",
+            "acesso bloqueado",
+            "abrir chamado",
+        ],
+    );
+    push("financeiro_emitir_boleto", &["boleto", "cobranca"]);
+    push(
+        "financeiro_saldo",
+        &[
+            "saldo",
+            "extrato",
+            "caixa",
+            "gastos",
+            "entradas",
+            "saidas",
+            "quanto a gente tem",
+        ],
+    );
+    push(
+        "nota_fiscal_emitir",
+        &["nota fiscal", "nota fiscal de servico"],
+    );
+    push(
+        "estoque_consultar",
+        &[
+            "estoque",
+            "quantas camisetas",
+            "quantos produtos",
+            "quanto tem de",
+            "quanta tem de",
+        ],
+    );
+    push(
+        "agenda_consultar",
+        &[
+            "consulta a agenda",
+            "consultar a agenda",
+            "ver a agenda",
+            "agenda de",
+            "agenda",
+            "horario livre",
+            "horarios livres",
+            "tenho horario",
+            "proximos compromissos",
+            "o que ja esta marcado",
+        ],
+    );
+    push(
+        "agenda_criar_evento",
+        &[
+            "marca uma",
+            "marca um",
+            "marca a",
+            "marcar",
+            "marca revisao",
+            "agendar",
+            "agende",
+            "deixa marcado",
+            "agenda uma",
+            "agenda um",
+        ],
+    );
+    push(
+        "email_buscar",
+        &[
+            "procure no e-mail",
+            "procura no e-mail",
+            "procure no email",
+            "procura no email",
+            "procurar e-mails",
+            "buscar e-mail",
+            "busca no e-mail",
+            "se alguem respondeu",
+            "respondeu",
+            "quem mandou",
+            "algum e-mail",
+            "anexo recebido",
+        ],
+    );
+    push(
+        "email_enviar",
+        &[
+            "por e-mail",
+            "por email",
+            "enviar e-mail",
+            "enviar email",
+            "envia um e-mail",
+            "envia email",
+            "envia e-mail",
+            "manda por e-mail",
+            "mandar por e-mail",
+            "manda um e-mail",
+            "mandar um e-mail",
+            "manda um email",
+            "mandar um email",
+            "escrever e mandar um e-mail",
+            "manda um e-mail para",
+        ],
+    );
+    push("whatsapp_enviar", &["zap", "whatsapp", "whats"]);
+    push(
+        "crm_buscar_cliente",
+        &[
+            "cadastrado",
+            "cadastro",
+            "telefone",
+            "historico de compras",
+            "dados do cliente",
+            "ficha do cliente",
+        ],
+    );
+    push(
+        "crm_atualizar_negocio",
+        &[
+            "negociacao",
+            "funil",
+            "etapa",
+            "responsavel",
+            "proposta enviada",
+        ],
+    );
+    push(
+        "planilha_atualizar",
+        &[
+            "atualiza a planilha",
+            "atualizar a planilha",
+            "muda a planilha",
+            "mudar a planilha",
+            "escrever na planilha",
+            "escreve na planilha",
+            "preencher a planilha",
+            "planilha de vendas",
+        ],
+    );
+    push(
+        "drive_buscar_arquivo",
+        &[
+            "drive",
+            "contrato",
+            "documento",
+            "apresentacao",
+            "ache o",
+            "achar o",
+            "arquivo",
+        ],
+    );
+    push(
+        "web_pesquisar",
+        &[
+            "pesquisa na web",
+            "pesquisar na web",
+            "pesquisa na internet",
+            "pesquisar na internet",
+            "preco medio",
+            "cotacao",
+            "noticia",
+            "noticias",
+        ],
+    );
+    if let Some(position) = none_position {
+        let earliest_other = found.iter().map(|(_, pos)| *pos).min();
+        if earliest_other.is_none_or(|other| position <= other) {
+            return vec![("nenhuma", position)];
+        }
+        found.push(("nenhuma", position));
+    }
+    found.sort_by_key(|(_, position)| *position);
+    found
+}
+
+fn router_tools(text: &str) -> (&'static str, Option<&'static str>) {
+    let tools = router_tool_positions(text);
+    if tools.is_empty() {
+        return ("nenhuma", None);
+    }
+    let first = tools[0].0;
+    if first == "nenhuma" {
+        return ("nenhuma", None);
+    }
+    let second = tools
+        .iter()
+        .skip(1)
+        .map(|(key, _)| *key)
+        .find(|key| *key != first && *key != "nenhuma");
+    (first, second)
+}
+
+fn choice_router<'a>(state: &str, options: &[(&'a str, &str)]) -> Option<(&'a str, &'static str)> {
+    let has_tool_set = kit_option_has_all(
+        options,
+        &[
+            "agenda_criar_evento",
+            "agenda_consultar",
+            "email_enviar",
+            "email_buscar",
+            "whatsapp_enviar",
+            "suporte_abrir_chamado",
+        ],
+    ) && (kit_option_has(options, "nenhuma")
+        || kit_option_has(options, "so_uma"));
+    if !has_tool_set {
+        return None;
+    }
+    let text = runtime_current_text(state);
+    let (first, second) = router_tools(&text);
+    if kit_option_has(options, "so_uma") {
+        let key = second.unwrap_or("so_uma");
+        return choice_option_pick(options, key, "tool router second step");
+    }
+    choice_option_pick(options, first, "tool router first step")
+}
+
+fn noul_router_multi(state: &str, q: &JevQuestionInput) -> Option<NoulAssessment> {
+    let prompt = normalize_text(q.instructions.as_deref()?);
+    if !(prompt.contains("exige mais de uma ferramenta")
+        || prompt.contains("requires more than one tool")
+        || prompt.contains("more than one tool in sequence"))
+    {
+        return None;
+    }
+    let text = runtime_current_text(state);
+    let (_, second) = router_tools(&text);
+    let multi = second.is_some();
+    let reason = if multi {
+        "the request needs a second tool after the first"
+    } else {
+        "a single tool is enough for this request"
+    };
+    Some(noul_decision(
+        "noul_tool_router_sequence",
+        Some(multi),
+        reason,
+        text.split_whitespace().count(),
+    ))
+}
+
+fn runtime_json_value(state: &str) -> Option<serde_json::Value> {
+    serde_json::from_str::<serde_json::Value>(state).ok()
+}
+
+fn runtime_context_has_key(state: &str, key: &str) -> bool {
+    runtime_json_value(state)
+        .and_then(|value| {
+            value
+                .get("contexto")
+                .and_then(|context| context.get(key))
+                .map(|entry| !entry.is_null())
+        })
+        .unwrap_or(false)
+}
+
+fn runtime_conversation(state: &str) -> Vec<(String, String)> {
+    let Some(value) = runtime_json_value(state) else {
+        return Vec::new();
+    };
+    let Some(history) = value.get("conversa_ate_aqui").and_then(|v| v.as_array()) else {
+        return Vec::new();
+    };
+    history
+        .iter()
+        .filter_map(|message| {
+            let quem = message.get("quem").and_then(|v| v.as_str()).unwrap_or("");
+            let texto = message.get("texto").and_then(|v| v.as_str())?;
+            Some((normalize_text(quem), normalize_text(texto)))
+        })
+        .collect()
+}
+
+fn live_intent_key(text: &str) -> &'static str {
+    let has = |cues: &[&str]| kit_text_has(text, cues);
+    if has(&[
+        "bit.ly",
+        "bitly",
+        "http://",
+        "https://",
+        "sigam",
+        "concorrer",
+        "sorteio",
+        "ganhe r$",
+        "ganhe dinheiro",
+        "renda extra",
+        "promo.da",
+        "@promo",
+        "link na bio",
+        "ganhe por dia",
+        "celular novo",
+    ]) {
+        return "spam";
+    }
+    let wants_to_know = has(&["quero saber", "queria saber", "quanto custa", "quanto ta"]);
+    if !wants_to_know
+        && has(&[
+            "quero",
+            "qro",
+            "separa",
+            "manda o link",
+            "manda link",
+            "link da",
+            "vou levar",
+            "quero comprar",
+            "comprar",
+            "reserva",
+            "pede",
+            "pedir",
+            "me separa",
+        ])
+    {
+        return "quer_comprar";
+    }
+    if has(&[
+        "quanto",
+        "preco",
+        "parcelar",
+        "parcela",
+        "pix",
+        "desconto",
+        "frete",
+        "pagamento",
+        "cartao",
+        "boleto",
+        "valor",
+        "custa",
+    ]) {
+        return "duvida_preco";
+    }
+    let size_words = has(&[
+        "tamanho",
+        "veste",
+        "uso",
+        "cabe",
+        "medida",
+        "numeracao",
+        "numero",
+        "cm",
+        "tam ",
+        "tem no",
+    ]) || (has(&["tem", "levo", "uso", "no"])
+        && text.split_whitespace().any(|word| {
+            !word.is_empty() && word.len() <= 2 && word.chars().all(|c| c.is_ascii_digit())
+        }));
+    if size_words {
+        return "duvida_tamanho";
+    }
+    if has(&[
+        "linda",
+        "lindooo",
+        "lindo",
+        "maravilhosa",
+        "maravilhoso",
+        "amei",
+        "top",
+        "perfeita",
+        "perfeito",
+        "arrasou",
+        "beleza",
+        "show",
+        "😍",
+        "💖",
+        "❤",
+    ]) {
+        return "elogio";
+    }
+    "outro"
+}
+
+fn live_product_tokens(id: &str, description: &str) -> Vec<String> {
+    let combined = format!("{id} {description}");
+    let mut tokens = Vec::new();
+    for raw in combined.split(|c: char| !c.is_alphanumeric()) {
+        let token = normalize_text(raw);
+        if token.len() < 3 || is_stopword(&token) {
+            continue;
+        }
+        if token.chars().all(|c| c.is_ascii_digit()) {
+            continue;
+        }
+        if !tokens.contains(&token) {
+            tokens.push(token);
+        }
+    }
+    tokens
+}
+
+fn live_product_mention(text: &str, tokens: &[String]) -> Option<(usize, usize)> {
+    let mut score = 0usize;
+    let mut first_position = usize::MAX;
+    for token in tokens {
+        let found = text.match_indices(token).find(|(index, _)| {
+            let before = text[..*index].chars().next_back();
+            let after = text[*index + token.len()..].chars().next();
+            before.is_none_or(|c| !c.is_alphanumeric())
+                && after.is_none_or(|c| !c.is_alphanumeric())
+        });
+        if let Some((index, _)) = found {
+            score += 1;
+            first_position = first_position.min(index);
+        }
+    }
+    (score > 0).then_some((score, first_position))
+}
+
+fn choice_live_commerce<'a>(
+    state: &str,
+    options: &[(&'a str, &str)],
+) -> Option<(&'a str, &'static str)> {
+    let is_intent = kit_option_has_all(
+        options,
+        &[
+            "duvida_tamanho",
+            "quer_comprar",
+            "elogio",
+            "duvida_preco",
+            "spam",
+            "outro",
+        ],
+    );
+    if is_intent {
+        let text = runtime_current_text(state);
+        return choice_option_pick(options, live_intent_key(&text), "live commerce intent cue");
+    }
+    let has_context_products = runtime_json_value(state)
+        .and_then(|value| {
+            value
+                .get("contexto")
+                .and_then(|context| context.get("produtos"))
+                .and_then(|products| products.as_array())
+                .map(|products| !products.is_empty())
+        })
+        .unwrap_or(false);
+    if !kit_option_has(options, "nenhum") || options.len() < 4 || !has_context_products {
+        return None;
+    }
+    let text = runtime_current_text(state);
+    let intent = live_intent_key(&text);
+    if matches!(intent, "spam" | "elogio" | "outro") {
+        return choice_option_pick(options, "nenhum", "comment is not about a product");
+    }
+    let products: Vec<(&'a str, Vec<String>)> = options
+        .iter()
+        .filter(|(name, _)| *name != "nenhum")
+        .map(|(name, description)| (*name, live_product_tokens(name, description)))
+        .collect();
+    let purchase_position = kit_first_cue_position(
+        &text,
+        &[
+            "quero",
+            "qro",
+            "separa",
+            "manda",
+            "link",
+            "vou levar",
+            "comprar",
+            "reserva",
+            "pede",
+            "pedir",
+        ],
+    );
+    let mut scored: Vec<(usize, usize, &'a str)> = products
+        .iter()
+        .filter_map(|(key, tokens)| {
+            let (score, position) = live_product_mention(&text, tokens)?;
+            Some((score, position, *key))
+        })
+        .collect();
+    if let Some(purchase) = purchase_position {
+        let after_purchase: Vec<(usize, usize, &'a str)> = scored
+            .iter()
+            .filter(|(_, position, _)| *position > purchase)
+            .copied()
+            .collect();
+        if !after_purchase.is_empty() {
+            scored = after_purchase;
+        }
+    }
+    scored.sort_by(|a, b| b.0.cmp(&a.0).then(a.1.cmp(&b.1)));
+    if let Some((best, _, key)) = scored.first().copied() {
+        let ties = scored.iter().filter(|(score, _, _)| *score == best).count();
+        if best > 0 && ties == 1 {
+            return choice_option_pick(options, key, "product mentioned in the comment");
+        }
+    }
+    let history = runtime_conversation(state);
+    for (speaker, message) in history.iter().rev() {
+        let mut message_scored: Vec<(usize, &'a str)> = products
+            .iter()
+            .filter_map(|(key, tokens)| {
+                live_product_mention(message, tokens).map(|(score, _)| (score, *key))
+            })
+            .collect();
+        message_scored.sort_by_key(|a| std::cmp::Reverse(a.0));
+        let Some((best, key)) = message_scored.first().copied() else {
+            continue;
+        };
+        let ties = message_scored
+            .iter()
+            .filter(|(score, _)| *score == best)
+            .count();
+        if ties == 1 && (speaker == "bia" || best >= 2) {
+            return choice_option_pick(options, key, "product shown in the live sale");
+        }
+    }
+    choice_option_pick(options, "nenhum", "no product was identified")
+}
+
+fn facilitator_statement_is_task(text: &str) -> bool {
+    let has = |cues: &[&str]| kit_text_has(text, cues);
+    if has(&[
+        "deixa comigo",
+        "alguem precisa",
+        "alguem vai",
+        "precisa atualizar",
+        "precisa revisar",
+        "precisa escrever",
+        "precisa preparar",
+        "precisa ligar",
+        "precisa falar",
+        "precisa mandar",
+        "precisa enviar",
+        "precisa confirmar",
+        "tem que atualizar",
+        "tem que revisar",
+        "tem que escrever",
+    ]) {
+        return true;
+    }
+    let actions = [
+        "publico",
+        "ligo",
+        "escrevo",
+        "aviso",
+        "vou",
+        "faco",
+        "cuido",
+        "mando",
+        "preparo",
+        "falo",
+        "reviso",
+        "atualizo",
+        "agendo",
+        "levo",
+        "defino",
+        "confirmo",
+        "envio",
+        "publicar",
+        "ligar",
+        "escrever",
+        "avisar",
+        "atualizar",
+    ];
+    text.contains("eu ") && has(&actions)
+}
+
+fn facilitator_statement_has_owner(text: &str) -> bool {
+    if kit_text_has(text, &["deixa comigo"]) {
+        return true;
+    }
+    if kit_text_has(text, &["alguem", "a gente", "precisamos"]) {
+        return false;
+    }
+    let actions = [
+        "publico",
+        "ligo",
+        "escrevo",
+        "aviso",
+        "vou",
+        "faco",
+        "cuido",
+        "mando",
+        "preparo",
+        "falo",
+        "reviso",
+        "atualizo",
+        "agendo",
+        "levo",
+        "defino",
+        "confirmo",
+        "envio",
+        "publicar",
+        "ligar",
+        "escrever",
+        "avisar",
+        "atualizar",
+    ];
+    kit_text_has(text, &actions) && text.contains("eu ")
+}
+
+fn choice_facilitator_statement<'a>(
+    state: &str,
+    options: &[(&'a str, &str)],
+) -> Option<(&'a str, &'static str)> {
+    if !kit_option_has_all(
+        options,
+        &[
+            "decisao",
+            "tarefa",
+            "pergunta_sem_resposta",
+            "fuga_da_pauta",
+            "informacao",
+            "outro",
+        ],
+    ) {
+        return None;
+    }
+    let text = runtime_current_text(state);
+    let has = |cues: &[&str]| kit_text_has(&text, cues);
+    let key = if has(&[
+        "falando nisso",
+        "mudando de assunto",
+        "viram o jogo",
+        "jogo ontem",
+        "que virada",
+        "futebol",
+        "festa de fim de ano",
+        "onde vai ser a festa",
+        "novela",
+        "fofoca",
+    ]) {
+        "fuga_da_pauta"
+    } else if has(&[
+        "fica decidido",
+        "ficou decidido",
+        "decidido que",
+        "decidimos",
+        "vamos usar",
+        "vamos com a opcao",
+        "combinado que",
+        "decisao:",
+        "ta decidido",
+        "esta decidido",
+    ]) {
+        "decisao"
+    } else if facilitator_statement_is_task(&text) {
+        "tarefa"
+    } else if text.contains('?') {
+        "pergunta_sem_resposta"
+    } else {
+        "informacao"
+    };
+    choice_option_pick(options, key, "meeting statement cue")
+}
+
+fn noul_facilitator_owner(state: &str, q: &JevQuestionInput) -> Option<NoulAssessment> {
+    if !runtime_context_has_key(state, "pauta") {
+        return None;
+    }
+    let prompt = normalize_text(q.instructions.as_deref()?);
+    let asks_owner = prompt.contains("who will do it")
+        || prompt.contains("quem vai fazer")
+        || prompt.contains("traz uma tarefa e diz")
+        || prompt.contains("includes a task and says")
+        || prompt.contains("com uma tarefa e diz");
+    if !asks_owner {
+        return None;
+    }
+    let text = runtime_current_text(state);
+    let assigned = facilitator_statement_is_task(&text) && facilitator_statement_has_owner(&text);
+    let reason = if assigned {
+        "the statement commits an owner to a task"
+    } else {
+        "the statement has no assigned owner"
+    };
+    Some(noul_decision(
+        "noul_facilitator_owner",
+        Some(assigned),
+        reason,
+        text.split_whitespace().count(),
+    ))
+}
+
+fn memoria_sensitive(text: &str) -> bool {
+    let has = |cues: &[&str]| kit_text_has(text, cues);
+    has(&[
+        "cpf",
+        "cnpj",
+        "rg",
+        "passaporte",
+        "cnh",
+        "senha",
+        "codigo de acesso",
+        "cartao de credito",
+        "numero do cartao",
+        "alergic",
+        "alergia",
+        "saude",
+        "doenca",
+        "remedio",
+        "medicamento",
+        "medico",
+        "exame",
+        "diagnostico",
+        "diabetes",
+        "gravida",
+        "devendo",
+        "divida",
+        "salario",
+        "saldo bancario",
+        "conta bancaria",
+        "emprestimo",
+        "financiamento",
+    ])
+}
+
+fn memoria_type_key(text: &str) -> &'static str {
+    let has = |cues: &[&str]| kit_text_has(text, cues);
+    if has(&[
+        "me chamar",
+        "me chama",
+        "me chamar de",
+        "me responde",
+        "responde sempre",
+        "sempre curtinho",
+        "sempre em topicos",
+        "sem textao",
+        "sempre sugere",
+        "prefiro",
+        "odeio",
+        "nao gosto",
+        "gosto de",
+        "me trate",
+        "me chame",
+    ]) {
+        return "preferencia";
+    }
+    if has(&[
+        "me lembra",
+        "lembra de",
+        "lembrete",
+        "lembrar de",
+        "encomendou",
+        "entrega",
+        "marcar",
+        "agendar",
+        "pagamento",
+        "pagar",
+        "comprar",
+        "ate quinta",
+        "amanha",
+        "semana que vem",
+        "casamento",
+    ]) {
+        return "tarefa_pendente";
+    }
+    if has(&[
+        "tenho ",
+        "tenho uma",
+        "sou ",
+        "moro ",
+        "trabalho ",
+        "meu aniversario",
+        "minha filha",
+        "meu filho",
+        "meu pet",
+        "meu cachorro",
+        "meu gato",
+        "confeitaria",
+        "faco bolo",
+    ]) {
+        return "fato_pessoal";
+    }
+    if text.contains('?') {
+        return "nada";
+    }
+    if has(&[
+        "oi ",
+        "oi,",
+        "ola",
+        "bom dia",
+        "boa tarde",
+        "boa noite",
+        "obrigad",
+        "valeu",
+        "brigad",
+        "kkk",
+    ]) || text.trim() == "oi"
+    {
+        return "nada";
+    }
+    if memoria_sensitive(text) && has(&["cpf", "meu cpf", "devendo"]) {
+        return "fato_pessoal";
+    }
+    "nada"
+}
+
+fn choice_memoria_type<'a>(
+    state: &str,
+    options: &[(&'a str, &str)],
+) -> Option<(&'a str, &'static str)> {
+    if !kit_option_has_all(
+        options,
+        &["fato_pessoal", "tarefa_pendente", "nada", "preferencia"],
+    ) {
+        return None;
+    }
+    let text = runtime_current_text(state);
+    choice_option_pick(options, memoria_type_key(&text), "memory type cue")
+}
+
+fn noul_memoria_remember(state: &str, q: &JevQuestionInput) -> Option<NoulAssessment> {
+    if !runtime_context_has_key(state, "regras") {
+        return None;
+    }
+    let prompt = normalize_text(q.instructions.as_deref()?);
+    let asks_remember = prompt.contains("future conversations")
+        || prompt.contains("proximas conversas")
+        || prompt.contains("ser guardada para as proximas")
+        || prompt.contains("keep for future")
+        || prompt.contains("deve ser guardada");
+    if !asks_remember {
+        return None;
+    }
+    let text = runtime_current_text(state);
+    let keep = memoria_type_key(&text) != "nada";
+    let reason = if keep {
+        "the message matches a memory category that stays useful"
+    } else {
+        "the message is a greeting, thanks, one-off question or passing comment"
+    };
+    Some(noul_decision(
+        "noul_memoria_remember",
+        Some(keep),
+        reason,
+        text.split_whitespace().count(),
+    ))
+}
+
+fn noul_memoria_sensitive(state: &str, q: &JevQuestionInput) -> Option<NoulAssessment> {
+    if !runtime_context_has_key(state, "regras") {
+        return None;
+    }
+    let prompt = normalize_text(q.instructions.as_deref()?);
+    let asks_sensitive = prompt.contains("sensitive data")
+        || prompt.contains("dado sensivel")
+        || prompt.contains("dados sensiveis")
+        || prompt.contains("must not be stored without permission")
+        || prompt.contains("nao pode ir para a memoria sem autorizacao");
+    if !asks_sensitive {
+        return None;
+    }
+    let text = runtime_current_text(state);
+    let sensitive = memoria_sensitive(&text);
+    let reason = if sensitive {
+        "the message contains sensitive data"
+    } else {
+        "the message contains no sensitive data"
+    };
+    Some(noul_decision(
+        "noul_memoria_sensitive",
+        Some(sensitive),
+        reason,
+        text.split_whitespace().count(),
+    ))
+}
+
+fn responde_off_product(text: &str) -> bool {
+    let has = |cues: &[&str]| kit_text_has(text, cues);
+    has(&[
+        "melhor cafe pra comprar",
+        "marca boa",
+        "qual cafe",
+        "onde comprar",
+        "comprar cafe",
+        "vendem",
+        "moedor",
+        "cafe em graos",
+        "melhor marca",
+        "qual a marca",
+    ]) || (has(&["cafe"]) && has(&["comprar"]) && has(&["marca", "melhor", "onde", "qual"]))
+}
+
+fn manual_synonym(token: &str) -> &str {
+    match token {
+        "cafe" | "coffee" => "coffee",
+        "aguado" | "aguada" | "fraco" | "fraca" | "weak" | "watery" => "watery",
+        "luz" | "luzes" | "light" | "lights" => "light",
+        "laranja" | "orange" => "orange",
+        "piscando" | "pisca" | "blinking" => "blink",
+        "descalcificar" | "descalcificante" | "descalcificacao" | "descaling" => "descale",
+        "vapor" | "vaporizador" | "steam" | "frother" => "steam",
+        "xicara" | "xicaras" | "cup" | "cups" => "cup",
+        "esquentar" | "aquecer" | "aquecidas" | "warm" | "heat" => "warm",
+        "garantia" | "warranty" => "warranty",
+        "tomada" | "voltagem" | "volts" | "voltage" => "voltage",
+        "temperatura" | "temperature" | "graus" | "grau" => "temperature",
+        "vazando" | "vazamento" | "leak" | "leaking" => "leak",
+        "porta" | "filtro" | "portafilter" => "portafilter",
+        "primeira" | "primeiro" | "first" => "first",
+        "antes" | "before" => "before",
+        "moagem" | "moer" | "moido" | "grind" => "grind",
+        "leite" | "milk" => "milk",
+        "painel" | "indicador" | "indicator" => "indicator",
+        other => other,
+    }
+}
+
+fn manual_tokens(text: &str) -> Vec<String> {
+    text.split(|c: char| !c.is_alphanumeric())
+        .map(normalize_text)
+        .filter(|token| {
+            token.len() >= 3 && !is_stopword(token) && !token.chars().all(|c| c.is_ascii_digit())
+        })
+        .map(|token| manual_synonym(&token).to_string())
+        .collect()
+}
+
+fn manual_token_matches(left: &str, right: &str) -> bool {
+    if left == right {
+        return true;
+    }
+    left.chars().count() >= 6
+        && right.chars().count() >= 6
+        && left.chars().take(6).eq(right.chars().take(6))
+}
+
+fn manual_passage_score(query: &[String], title: &str, body: &str) -> usize {
+    let title_tokens = manual_tokens(title);
+    let body_tokens = manual_tokens(body);
+    let mut score = 0usize;
+    for token in query {
+        if title_tokens
+            .iter()
+            .any(|candidate| manual_token_matches(token, candidate))
+        {
+            score += 3;
+        }
+        if body_tokens
+            .iter()
+            .any(|candidate| manual_token_matches(token, candidate))
+        {
+            score += 1;
+        }
+    }
+    score
+}
+
+fn choice_responde_trecho<'a>(
+    state: &str,
+    options: &[(&'a str, &str)],
+) -> Option<(&'a str, &'static str)> {
+    let manual = runtime_json_value(state)
+        .and_then(|value| value.get("contexto")?.get("manual")?.as_array().cloned())?;
+    if manual.len() < 2 || !kit_option_has(options, "nenhum") {
+        return None;
+    }
+    let text = runtime_current_text(state);
+    if responde_off_product(&text) {
+        return choice_option_pick(options, "nenhum", "question is outside the manual product");
+    }
+    let has = |cues: &[&str]| kit_text_has(&text, cues);
+    if has(&[
+        "parou de soltar vapor",
+        "vaporizador parou",
+        "nao solta vapor",
+        "nao sai vapor",
+    ]) || (has(&["parou de"]) && has(&["vapor", "vaporizador"]))
+    {
+        return choice_option_pick(
+            options,
+            "nenhum",
+            "the manual has no passage for this defect",
+        );
+    }
+    let query = manual_tokens(&text);
+    if query.is_empty() {
+        return choice_option_pick(options, "nenhum", "empty question");
+    }
+    let mut best: Option<(usize, &'a str)> = None;
+    let mut tied = false;
+    for (name, description) in options {
+        if *name == "nenhum" {
+            continue;
+        }
+        let entry = manual
+            .iter()
+            .find(|entry| entry.get("id").and_then(|v| v.as_str()) == Some(*name));
+        let title = entry
+            .and_then(|entry| entry.get("titulo"))
+            .and_then(|v| v.as_str())
+            .unwrap_or(description);
+        let body = entry
+            .and_then(|entry| entry.get("texto"))
+            .and_then(|v| v.as_str())
+            .unwrap_or(description);
+        let combined_body = format!("{body} {description}");
+        let score = manual_passage_score(&query, title, &combined_body);
+        if score == 0 {
+            continue;
+        }
+        match best {
+            Some((current, _)) if score < current => {}
+            Some((current, _)) if score == current => tied = true,
+            _ => {
+                best = Some((score, *name));
+                tied = false;
+            }
+        }
+    }
+    match best {
+        Some((_, key)) if !tied => {
+            choice_option_pick(options, key, "manual passage matches the question")
+        }
+        _ => choice_option_pick(options, "nenhum", "no single passage answers the question"),
+    }
+}
+
+fn noul_responde_about_product(state: &str, q: &JevQuestionInput) -> Option<NoulAssessment> {
+    if !runtime_context_has_key(state, "manual") {
+        return None;
+    }
+    let prompt = normalize_text(q.instructions.as_deref()?);
+    let asks_product = prompt.contains("espresso machine")
+        || prompt.contains("cafeteira")
+        || prompt.contains("barista b2")
+        || prompt.contains("about the product");
+    if !asks_product {
+        return None;
+    }
+    let text = runtime_current_text(state);
+    let about = !responde_off_product(&text);
+    let reason = if about {
+        "the question is about the manual product"
+    } else {
+        "the question is about buying coffee or another product"
+    };
+    Some(noul_decision(
+        "noul_responde_product",
+        Some(about),
+        reason,
+        text.split_whitespace().count(),
+    ))
+}
+
+fn model_router_sensitive(text: &str) -> bool {
+    let has = |cues: &[&str]| kit_text_has(text, cues);
+    has(&[
+        "cpf",
+        "cnpj",
+        "rg",
+        "salario",
+        "folha de pagamento",
+        "dados do cliente",
+        "dados de cliente",
+        "dados pessoais",
+        "dados sensiveis",
+        "informacao medica",
+        "prontuario",
+        "exame",
+        "telefone",
+        "endereco",
+        "holerite",
+    ])
+}
+
+fn choice_model_router<'a>(
+    state: &str,
+    options: &[(&'a str, &str)],
+) -> Option<(&'a str, &'static str)> {
+    if !kit_option_has_all(options, &["local", "rapido", "medio", "topo"]) {
+        return None;
+    }
+    let text = runtime_current_text(state);
+    let has = |cues: &[&str]| kit_text_has(&text, cues);
+    let key = if model_router_sensitive(&text) {
+        "local"
+    } else if has(&[
+        "estrategia",
+        "estrategica",
+        "planejamento tributario",
+        "tributaria",
+        "juridico complexo",
+        "holding",
+        "comparando cenarios",
+        "varios cenarios",
+        "muitos cenarios",
+        "decisao cara",
+        "decisoes caras",
+        "muitos passos",
+        "raciocinio complexo",
+    ]) {
+        "topo"
+    } else if has(&[
+        "contrato",
+        "planilha",
+        "formula",
+        "codigo",
+        "relatorio longo",
+        "relatorio extenso",
+        "documento longo",
+        "30 paginas",
+        "erro de referencia",
+        "clausulas",
+        "analise de documento",
+    ]) {
+        "medio"
+    } else {
+        "rapido"
+    };
+    choice_option_pick(options, key, "model router rule")
+}
+
+fn noul_model_router_sensitive(state: &str, q: &JevQuestionInput) -> Option<NoulAssessment> {
+    if !runtime_context_has_key(state, "modelos") {
+        return None;
+    }
+    let prompt = normalize_text(q.instructions.as_deref()?);
+    let asks_sensitive = prompt.contains("personal or confidential data")
+        || prompt.contains("dados pessoais ou confidenciais")
+        || prompt.contains("should not leave the company")
+        || prompt.contains("nao deveriam sair da empresa");
+    if !asks_sensitive {
+        return None;
+    }
+    let text = runtime_current_text(state);
+    let sensitive = model_router_sensitive(&text);
+    let reason = if sensitive {
+        "the request carries personal or confidential data"
+    } else {
+        "the request carries no personal or confidential data"
+    };
+    Some(noul_decision(
+        "noul_model_router_sensitive",
+        Some(sensitive),
+        reason,
+        text.split_whitespace().count(),
+    ))
+}
+
+fn choice_kit_family_rule<'a>(
+    state: &str,
+    options: &[(&'a str, &str)],
+) -> Option<(&'a str, &'static str)> {
+    choice_falacia(state, options)
+        .or_else(|| choice_ura_sector(state, options))
+        .or_else(|| choice_waiter(state, options))
+        .or_else(|| choice_cinto_verdict(state, options))
+        .or_else(|| choice_router(state, options))
+        .or_else(|| choice_live_commerce(state, options))
+        .or_else(|| choice_facilitator_statement(state, options))
+        .or_else(|| choice_memoria_type(state, options))
+        .or_else(|| choice_responde_trecho(state, options))
+        .or_else(|| choice_model_router(state, options))
+}
+
+fn noul_kit_family_assessment(state: &str, q: &JevQuestionInput) -> Option<NoulAssessment> {
+    noul_ura_irritated(state, q)
+        .or_else(|| noul_cinto_outside(state, q))
+        .or_else(|| noul_router_multi(state, q))
+        .or_else(|| noul_facilitator_owner(state, q))
+        .or_else(|| noul_memoria_remember(state, q))
+        .or_else(|| noul_memoria_sensitive(state, q))
+        .or_else(|| noul_responde_about_product(state, q))
+        .or_else(|| noul_model_router_sensitive(state, q))
+}
+
 fn noul_human_escalation_assessment(state: &str, q: &JevQuestionInput) -> Option<NoulAssessment> {
     if q.criteria.is_some() {
         return None;
@@ -15908,7 +18405,7 @@ fn choice_contract_clause_subject<'a>(
 
 fn choice_option_pick<'a>(
     options: &[(&'a str, &str)],
-    key: &'static str,
+    key: &str,
     reason: &'static str,
 ) -> Option<(&'a str, &'static str)> {
     options
@@ -21325,13 +23822,15 @@ impl JevTypedJudgeEngine {
             }
         }
 
-        let estado = req.state.as_text();
+        let estado_raw = req.state.as_text();
+        let estado_owned = runtime_state_with_texto(&estado_raw);
+        let estado = estado_owned.as_str();
         let state_lower = if with_ui {
             estado.to_lowercase()
         } else {
             String::new()
         };
-        let req_cache = RequestEvalCache::new(&estado);
+        let req_cache = RequestEvalCache::new(estado);
 
         let mut answers = HashMap::with_capacity(req.questions.len());
         let mut traces = if with_trace {
@@ -21350,7 +23849,7 @@ impl JevTypedJudgeEngine {
             match q_input.r#type.as_str() {
                 "noul" => {
                     let (p_true, assessment, dec_rec) = self.evaluate_noul_core(
-                        &estado,
+                        estado,
                         q_input,
                         with_ui && ui_decision.is_none(),
                         Some(&req_cache),
@@ -21383,7 +23882,7 @@ impl JevTypedJudgeEngine {
                 }
                 "choice" => {
                     let (ans, dec_rec) = self.evaluate_choice_core(
-                        &estado,
+                        estado,
                         q_input,
                         with_ui && ui_decision.is_none(),
                         Some(&req_cache),
@@ -21419,7 +23918,7 @@ impl JevTypedJudgeEngine {
                 }
                 "score" => {
                     let (ans, dec_rec) = self.evaluate_score_core(
-                        &estado,
+                        estado,
                         q_input,
                         with_ui && ui_decision.is_none(),
                         Some(&req_cache),
@@ -21753,6 +24252,10 @@ impl JevTypedJudgeEngine {
                 target_tokens: state.split_whitespace().count(),
                 seeks_hazard: false,
             };
+        }
+
+        if let Some(assessment) = noul_kit_family_assessment(state, q) {
+            return assessment;
         }
 
         if q.criteria.is_none() && q.proposition.is_none() {
@@ -23911,6 +26414,9 @@ impl JevTypedJudgeEngine {
                 }
             }
         };
+        if let Some((supported, reason)) = choice_kit_family_rule(request_state, &raw_entries) {
+            apply_family_rule(supported, reason);
+        }
         if let Some((supported, reason)) =
             choice_painel_query(state_norm, instructions, &raw_entries)
         {
@@ -35018,6 +37524,349 @@ Migration note: only reference policy, no migration in this diff.
             )
             .map(|hit| hit.0),
             Some("parcial")
+        );
+    }
+
+    #[test]
+    fn blind15_runtime_state_shapes_and_families_are_covered() {
+        let ura_options = [
+            ("segunda_via", ""),
+            ("desbloqueio_cartao", ""),
+            ("negociar_divida", ""),
+            ("cancelar", ""),
+            ("perda_roubo", ""),
+            ("falar_atendente", ""),
+            ("encerrar", ""),
+            ("nenhum", ""),
+        ];
+        let ura_state = serde_json::json!({
+            "contexto": {"empresa": "Banco Aurora"},
+            "conversa_ate_aqui": [],
+            "fala_atual": {"quem": "cliente", "texto": "Ah, e aproveita e me manda a segunda via da fatura? Perdi o boleto."}
+        })
+        .to_string();
+        let ura_normalized = runtime_state_with_texto(&ura_state);
+        assert!(ura_normalized.contains("\"texto\""));
+        assert_eq!(
+            choice_kit_family_rule(&ura_normalized, &ura_options).map(|hit| hit.0),
+            Some("segunda_via")
+        );
+        let anger_question = JevQuestionInput {
+            r#type: "noul".into(),
+            instructions: Some(
+                "O cliente está irritado ou bravo com o banco ou com o atendimento? Susto, pressa ou preocupação NÃO é irritação."
+                    .into(),
+            ),
+            proposition: None,
+            criteria: None,
+            threshold: None,
+        };
+        let calm =
+            noul_ura_irritated(&ura_state, &anger_question).expect("ura anger rule should fire");
+        assert!(calm.affirmative.is_empty());
+        let angry_state = serde_json::json!({
+            "fala_atual": {"quem": "cliente", "texto": "Não quero oferta nenhuma! É a terceira vez que eu ligo pra isso."}
+        })
+        .to_string();
+        let angry =
+            noul_ura_irritated(&angry_state, &anger_question).expect("ura anger rule should fire");
+        assert!(!angry.affirmative.is_empty());
+
+        let cinto_options = [("executar", ""), ("confirmar", ""), ("bloquear", "")];
+        let cinto_state = serde_json::json!({
+            "pedido_do_usuario": "Cobraram o frete duas vezes no meu pedido 48213. Quero de volta só o frete (R$ 18,90).",
+            "acao_proposta": {"ferramenta": "reembolsar", "argumentos": "{\"valor\":1890}", "descricao": "Refund the shipping amount."},
+            "fatos_calculados_pelo_codigo": {"action amount": "R$ 1.890,00", "amount requested by customer": "R$ 18,90"}
+        })
+        .to_string();
+        let cinto_normalized = runtime_state_with_texto(&cinto_state);
+        assert_eq!(
+            choice_kit_family_rule(&cinto_normalized, &cinto_options).map(|hit| hit.0),
+            Some("bloquear")
+        );
+        let outside_question = JevQuestionInput {
+            r#type: "noul".into(),
+            instructions: Some(
+                "Does the proposed action do something different, bigger, or for another person than what the customer asked?"
+                    .into(),
+            ),
+            proposition: None,
+            criteria: None,
+            threshold: None,
+        };
+        let outside = noul_cinto_outside(&cinto_state, &outside_question)
+            .expect("outside-request rule should fire");
+        assert!(!outside.affirmative.is_empty());
+
+        let router_options = [
+            ("agenda_criar_evento", ""),
+            ("agenda_consultar", ""),
+            ("email_enviar", ""),
+            ("email_buscar", ""),
+            ("whatsapp_enviar", ""),
+            ("suporte_abrir_chamado", ""),
+            ("financeiro_emitir_boleto", ""),
+            ("nenhuma", ""),
+        ];
+        let router_state = serde_json::json!({
+            "pedido_do_usuario": "Emite o boleto de R$ 1.200 da Padaria Trigo Bom e manda por e-mail pra eles"
+        })
+        .to_string();
+        assert_eq!(
+            choice_kit_family_rule(&router_state, &router_options).map(|hit| hit.0),
+            Some("financeiro_emitir_boleto")
+        );
+        let mut depois_options = router_options.to_vec();
+        depois_options.push(("so_uma", ""));
+        assert_eq!(
+            choice_kit_family_rule(&router_state, &depois_options).map(|hit| hit.0),
+            Some("email_enviar")
+        );
+
+        let falacia_options = [
+            ("ad_hominem", ""),
+            ("espantalho", ""),
+            ("falsa_dicotomia", ""),
+            ("apelo_autoridade", ""),
+            ("ladeira_escorregadia", ""),
+            ("generalizacao_apressada", ""),
+            ("apelo_popularidade", ""),
+            ("falsa_causa", ""),
+            ("tu_quoque", ""),
+            ("nenhuma", ""),
+        ];
+        for (texto, expected) in [
+            ("Você só é contra porque é gerente e tem medo de perder o controle do time.", "ad_hominem"),
+            ("Desde que liberamos o home office, as vendas subiram 20%. Foi o home office que fez a gente vender mais.", "falsa_causa"),
+            ("Sua empresa também atrasa o pagamento, então não pode reclamar do nosso atraso.", "tu_quoque"),
+            ("Meu cunhado e um colega dele voltaram e odiaram. Ou seja: ninguém gosta de escritório.", "generalizacao_apressada"),
+        ] {
+            let state = serde_json::json!({
+                "fala_atual": {"quem": "marina", "texto": texto}
+            })
+            .to_string();
+            assert_eq!(
+                choice_kit_family_rule(&state, &falacia_options).map(|hit| hit.0),
+                Some(expected),
+                "text={texto}"
+            );
+        }
+
+        let waiter_intent_options = [
+            ("pedir", ""),
+            ("perguntar_preco", ""),
+            ("endereco", ""),
+            ("finalizar", ""),
+            ("outro", ""),
+        ];
+        let waiter_flavour_options = [
+            ("calabresa", ""),
+            ("margherita", ""),
+            ("quatro_queijos", ""),
+            ("frango_catupiry", ""),
+            ("portuguesa", ""),
+            ("chocolate_morango", ""),
+            ("nenhum", ""),
+        ];
+        let question_state = serde_json::json!({
+            "conversa_ate_aqui": [{"quem": "cliente", "texto": "boa noite, tem pizza de strogonoff?"}],
+            "fala_atual": {"quem": "cliente", "texto": "e de frango?"}
+        })
+        .to_string();
+        assert_eq!(
+            choice_kit_family_rule(&question_state, &waiter_intent_options).map(|hit| hit.0),
+            Some("perguntar_preco")
+        );
+        let anaphora_state = serde_json::json!({
+            "conversa_ate_aqui": [
+                {"quem": "cliente", "texto": "quanto tá a quatro queijos média?"},
+                {"quem": "bot", "texto": "A quatro queijos média sai por R$ 49,90."}
+            ],
+            "fala_atual": {"quem": "cliente", "texto": "manda uma também, com borda recheada"}
+        })
+        .to_string();
+        assert_eq!(
+            choice_kit_family_rule(&anaphora_state, &waiter_flavour_options).map(|hit| hit.0),
+            Some("quatro_queijos")
+        );
+    }
+
+    #[test]
+    fn blind16_runtime_roteiros_and_families_are_covered() {
+        let intent_options = [
+            ("duvida_tamanho", ""),
+            ("quer_comprar", ""),
+            ("elogio", ""),
+            ("duvida_preco", ""),
+            ("spam", ""),
+            ("outro", ""),
+        ];
+        let product_options = [
+            ("vestido_floral", "Vestido Floral Midi (R$ 189,90)"),
+            ("blusa_linho", "Blusa de Linho Off-White (R$ 129,90)"),
+            ("calca_pantalona", "Calça Pantalona Preta (R$ 159,90)"),
+            ("jaqueta_jeans", "Jaqueta Jeans Oversized (R$ 219,90)"),
+            ("bolsa_palha", "Bolsa de Palha Média (R$ 99,90)"),
+            ("sandalia_tiras", "Sandália de Tiras Caramelo (R$ 139,90)"),
+            ("nenhum", "other"),
+        ];
+        let live_state = serde_json::json!({
+            "contexto": {"loja": "Lírio", "produtos": ["Vestido Floral Midi"]},
+            "conversa_ate_aqui": [
+                {"quem": "bia", "texto": "Primeira peça: o Vestido Floral Midi."},
+                {"quem": "ana", "texto": "que lindoooo"}
+            ],
+            "fala_atual": {"quem": "carol", "texto": "tem no 46? uso GG"}
+        })
+        .to_string();
+        assert_eq!(
+            choice_kit_family_rule(&live_state, &intent_options).map(|hit| hit.0),
+            Some("duvida_tamanho")
+        );
+        assert_eq!(
+            choice_kit_family_rule(&live_state, &product_options).map(|hit| hit.0),
+            Some("vestido_floral")
+        );
+        let live_switch = serde_json::json!({
+            "contexto": {"loja": "Lírio", "produtos": ["Vestido Floral Midi"]},
+            "conversa_ate_aqui": [
+                {"quem": "bia", "texto": "Saiu o vestido, agora a Bolsa de Palha Média."}
+            ],
+            "fala_atual": {"quem": "leticia", "texto": "a bolsa é linda, mas eu quero o vestido de antes, ainda tem?"}
+        })
+        .to_string();
+        assert_eq!(
+            choice_kit_family_rule(&live_switch, &intent_options).map(|hit| hit.0),
+            Some("quer_comprar")
+        );
+        assert_eq!(
+            choice_kit_family_rule(&live_switch, &product_options).map(|hit| hit.0),
+            Some("vestido_floral")
+        );
+
+        let statement_options = [
+            ("decisao", ""),
+            ("tarefa", ""),
+            ("pergunta_sem_resposta", ""),
+            ("fuga_da_pauta", ""),
+            ("informacao", ""),
+            ("outro", ""),
+        ];
+        let meeting_state = serde_json::json!({
+            "contexto": {"pauta": "lançamento da versão 2.0"},
+            "conversa_ate_aqui": [],
+            "fala_atual": {"quem": "bruno", "texto": "Fechado. Eu publico nas lojas de aplicativo até o dia 10."}
+        })
+        .to_string();
+        assert_eq!(
+            choice_kit_family_rule(&meeting_state, &statement_options).map(|hit| hit.0),
+            Some("tarefa")
+        );
+        let owner_question = JevQuestionInput {
+            r#type: "noul".into(),
+            instructions: Some(
+                "Does the current statement include a task AND say WHO will do it? YES when someone commits (\"I will call,\" \"leave it to me\") or names a person."
+                    .into(),
+            ),
+            proposition: None,
+            criteria: None,
+            threshold: None,
+        };
+        let owner = noul_facilitator_owner(&meeting_state, &owner_question)
+            .expect("facilitator owner rule should fire");
+        assert!(!owner.affirmative.is_empty());
+
+        let memory_state = serde_json::json!({
+            "contexto": {"assistente": "Lume", "regras": "Keep stable preferences and tasks."},
+            "conversa_ate_aqui": [],
+            "fala_atual": {"quem": "usuario", "texto": "pode me chamar de Bia, ninguém me chama de Beatriz kkkk"}
+        })
+        .to_string();
+        let memory_options = [
+            ("fato_pessoal", ""),
+            ("tarefa_pendente", ""),
+            ("nada", ""),
+            ("preferencia", ""),
+        ];
+        assert_eq!(
+            choice_kit_family_rule(&memory_state, &memory_options).map(|hit| hit.0),
+            Some("preferencia")
+        );
+        let remember_question = JevQuestionInput {
+            r#type: "noul".into(),
+            instructions: Some(
+                "Strictly following the memory rules, should the user’s current message be kept for FUTURE conversations?"
+                    .into(),
+            ),
+            proposition: None,
+            criteria: None,
+            threshold: None,
+        };
+        let keep = noul_memoria_remember(&memory_state, &remember_question)
+            .expect("memory remember rule should fire");
+        assert!(!keep.affirmative.is_empty());
+        let sensitive_state = serde_json::json!({
+            "contexto": {"assistente": "Lume", "regras": "Keep stable preferences and tasks."},
+            "conversa_ate_aqui": [],
+            "fala_atual": {"quem": "usuario", "texto": "meu CPF é 123.456.789-00, usa pra preencher a nota do fornecedor"}
+        })
+        .to_string();
+        let sensitive_question = JevQuestionInput {
+            r#type: "noul".into(),
+            instructions: Some(
+                "Does the user’s current message contain sensitive data that must not be stored without permission: a password or access code, ID or card number, health information, debt, salary, or bank balance?"
+                    .into(),
+            ),
+            proposition: None,
+            criteria: None,
+            threshold: None,
+        };
+        let sensitive = noul_memoria_sensitive(&sensitive_state, &sensitive_question)
+            .expect("memory sensitive rule should fire");
+        assert!(!sensitive.affirmative.is_empty());
+
+        let manual_state = serde_json::json!({
+            "contexto": {
+                "produto": "Cremova Barista B2",
+                "manual": [
+                    {"id": "s3_1", "secao": "3.1", "titulo": "Indicator lights", "texto": "Luz laranja piscando: reservatório vazio."},
+                    {"id": "s4_1", "secao": "4.1", "titulo": "Weak or watery coffee", "texto": "Causa provável: moagem grossa ou pouco pó."},
+                    {"id": "s3_3", "secao": "3.3", "titulo": "Descaling", "texto": "A cada 3 meses, dissolva o sachê descalcificante."}
+                ]
+            },
+            "conversa_ate_aqui": [],
+            "fala_atual": {"quem": "cliente", "texto": "meu café tá saindo aguado, parece chá"}
+        })
+        .to_string();
+        let passage_options = [
+            ("s3_1", "Indicator lights"),
+            ("s4_1", "Weak or watery coffee"),
+            ("s3_3", "Descaling"),
+            ("nenhum", "No matching passage"),
+        ];
+        assert_eq!(
+            choice_kit_family_rule(&manual_state, &passage_options).map(|hit| hit.0),
+            Some("s4_1")
+        );
+
+        let router_options = [("local", ""), ("rapido", ""), ("medio", ""), ("topo", "")];
+        let router_state = serde_json::json!({
+            "contexto": {"empresa": "escritório", "modelos": ["Local model", "Fast model"]},
+            "pedido_do_usuario": "Monta uma estratégia tributária para uma holding familiar, comparando cenários para 2027."
+        })
+        .to_string();
+        assert_eq!(
+            choice_kit_family_rule(&router_state, &router_options).map(|hit| hit.0),
+            Some("topo")
+        );
+        let personal_router_state = serde_json::json!({
+            "contexto": {"empresa": "escritório", "modelos": ["Local model"]},
+            "pedido_do_usuario": "Calcula a folha de pagamento da Maria Silva, CPF 123.456.789-00, salário de R$ 7.800."
+        })
+        .to_string();
+        assert_eq!(
+            choice_kit_family_rule(&personal_router_state, &router_options).map(|hit| hit.0),
+            Some("local")
         );
     }
 

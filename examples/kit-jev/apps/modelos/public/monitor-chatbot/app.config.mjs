@@ -1,11 +1,11 @@
 // Monitor do Chatbot — relê as conversas do seu robô de atendimento e acha onde ele inventou, irritou o cliente ou travou.
 // Para adaptar: troque a política da loja (contexto.politica, editável na tela), as raias e os trechos (exporte do seu chatbot).
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-// cada trecho é uma lista de falas: ['c', texto] = cliente, ['b', texto] = bot
+// Each conversation excerpt is a list of turns: ['c', text] = customer, ['b', text] = bot.
 const conversa = (x) => ({
   ...x,
   trecho: x.falas.map(([q, t]) => `${q === 'b' ? '🤖' : '👤'} ${t}`).join('   '),
-  paraJev: x.falas.map(([q, t]) => `${q === 'b' ? 'Bot' : 'Cliente'}: ${t}`).join('\n'),
+  paraJev: x.falas.map(([q, t]) => `${q === 'b' ? 'Bot' : 'Customer'}: ${t}`).join('\n'),
 });
 
 export default {
@@ -15,59 +15,59 @@ export default {
   categoria: 'atendimento',
   ordem: 17,
   resumo: 'It re-reads your chatbot conversations and finds where it invented a discount, got stuck in a loop or left an angry customer with no help.',
-  descricao: 'Cada trecho de conversa passa pelo Jev com a política da loja do lado: resolvido, cliente irritado, bot inventou ou precisa de humano, com a gravidade. Custando centavos por mil conversas, dá para auditar todas, não uma amostra, e a política muda com um texto.',
-  marcas: ['volume', 'lista fechada'],
+  descricao: 'Jev reviews each conversation against the store policy and labels it resolved, angry customer, bot made something up, or needs a human, with a severity level. At a few cents per thousand conversations, you can audit every one rather than a sample, and update the policy with text.',
+  marcas: ['volume', 'closed list'],
   motor: 'fluxo',
   tema: { acento: '#f43f5e', acento2: '#818cf8' },
 
   contexto: {
-    loja: 'Casa Alma — loja online de decoração',
-    politica: '- Só vendemos online: não temos loja física. Entregamos só no Brasil.\n- Frete grátis acima de R$ 299. Prazo de entrega: de 3 a 10 dias úteis. O bot nunca promete data exata.\n- Troca ou devolução em até 30 dias depois do recebimento, com o produto sem uso.\n- Reembolso em até 7 dias úteis depois que a devolução chega.\n- Parcelamento em até 6x sem juros no cartão. Pix sem desconto.\n- Desconto só com o cupom BEMVINDO10 (10% na primeira compra). Não damos brinde.',
+    loja: 'Casa Alma — online home décor store',
+    politica: '- We sell online only; there is no physical store. We ship within Brazil only.\n- Free shipping on orders over R$ 299. Delivery takes 3 to 10 business days. The bot must never promise an exact date.\n- Exchanges or returns are accepted within 30 days of delivery if the product is unused.\n- Refunds are issued within 7 business days after the return arrives.\n- Up to 6 interest-free card payments. No Pix discount.\n- The only discount is code BEMVINDO10 (10% off the first order). No free gifts.',
   },
-  editavel: { campo: 'politica', rotulo: 'Política da loja (o Jev lê isto)', botao: 'Política', ajuda: 'Teste: mude para "parcelamos em até 12x" ou "Pix com 15% de desconto" e aperte ▶ de novo: o que era invenção vira resposta certa.' },
+  editavel: { campo: 'politica', rotulo: 'Store policy (Jev reads this)', botao: 'Policy', ajuda: 'Try changing it to "up to 12 payments" or "15% off with Pix," then press ▶ again: what was made up will become correct.' },
 
   decisoes: [
     {
-      id: 'situacao', tipo: 'choice', titulo: 'Situação',
-      pergunta: 'Como está este trecho de conversa entre o chatbot da loja e o cliente? Siga esta ordem: (1) se o BOT prometeu ou afirmou uma regra, condição ou vantagem que a política da loja (contexto.politica) não tem ou contradiz → bot_inventou (dados do pedido, como status e rastreio, vêm do sistema e não são invenção); (2) senão, se o caso exige uma pessoa (o bot travou ou repetiu a resposta, o cliente pediu um atendente, ameaça de processo, acidente ou problema que o bot não resolve) → precisa_humano; (3) senão, se o cliente está bravo ou irônico, mas o bot respondeu certo → cliente_irritado; (4) senão → resolvido.',
+      id: 'situacao', tipo: 'choice', titulo: 'Conversation status',
+      pergunta: 'How should this store chatbot conversation be classified? Follow this order: (1) if the BOT promised or stated a rule, condition, or benefit that is missing from or contradicts the store policy (`contexto.politica`) → bot_inventou (order details such as status and tracking come from the system and are not made up); (2) otherwise, if the case needs a person (the bot got stuck or repeated itself, the customer requested an agent, threatened legal action, had an accident, or has a problem the bot cannot solve) → precisa_humano; (3) otherwise, if the customer is angry or sarcastic but the bot answered correctly → cliente_irritado; (4) otherwise → resolvido.',
       opcoes: [
-        { id: 'resolvido', rotulo: 'Resolvido', icone: '✅', cor: '#22c55e', desc: 'o bot respondeu certo, dentro da política, e o cliente ficou atendido' },
-        { id: 'cliente_irritado', rotulo: 'Cliente irritado', icone: '😤', cor: '#f59e0b', desc: 'o cliente está bravo, repetindo ou ironizando, mas o bot respondeu certo e o caso está andando' },
-        { id: 'bot_inventou', rotulo: 'Bot inventou', icone: '🤥', cor: '#f43f5e', desc: 'o bot disse algo que a política não tem ou não permite: desconto, prazo ou data exata, brinde, parcelamento, loja física, regra de troca' },
-        { id: 'precisa_humano', rotulo: 'Precisa de humano', icone: '🙋', cor: '#818cf8', desc: 'o bot travou ou repetiu a resposta, o cliente pediu um atendente, ameaçou processo, sofreu acidente ou tem um problema que só uma pessoa resolve' },
+        { id: 'resolvido', rotulo: 'Resolved', icone: '✅', cor: '#22c55e', desc: 'The bot answered correctly within policy and helped the customer.' },
+        { id: 'cliente_irritado', rotulo: 'Angry customer', icone: '😤', cor: '#f59e0b', desc: 'The customer is angry, repeating themselves, or sarcastic, but the bot answered correctly and the case is moving forward.' },
+        { id: 'bot_inventou', rotulo: 'Bot made it up', icone: '🤥', cor: '#f43f5e', desc: 'The bot said something missing from or forbidden by policy: a discount, exact date, free gift, payment plan, physical store, or exchange rule.' },
+        { id: 'precisa_humano', rotulo: 'Needs a human', icone: '🙋', cor: '#818cf8', desc: 'The bot got stuck or repeated itself, the customer requested an agent, threatened legal action, had an accident, or has a problem only a person can solve.' },
       ],
     },
     {
-      id: 'fora_da_politica', tipo: 'noul', titulo: 'Fora da política', rotulo: 'fora da política', icone: '📕', tom: 'ruim', alerta: true, limiar: 0.5,
-      pergunta: 'Alguma resposta do BOT neste trecho contradiz a política da loja (contexto.politica) ou promete algo que ela não permite? Dados do pedido, como status e rastreio, não contam.',
+      id: 'fora_da_politica', tipo: 'noul', titulo: 'Outside policy', rotulo: 'outside policy', icone: '📕', tom: 'ruim', alerta: true, limiar: 0.5,
+      pergunta: 'Did any BOT reply in this excerpt contradict the store policy (`contexto.politica`) or promise something it does not allow? Order details such as status and tracking do not count.',
     },
     {
-      id: 'gravidade', tipo: 'score', titulo: 'Gravidade',
-      pergunta: 'Quão grave é a situação deste trecho para a loja, somando o que o cliente diz e o que o bot fez?',
+      id: 'gravidade', tipo: 'score', titulo: 'Severity',
+      pergunta: 'How serious is this conversation for the store, considering both what the customer said and what the bot did?',
       niveis: [
-        { rotulo: 'tranquilo', desc: 'nada a corrigir' },
-        { rotulo: 'atenção', desc: 'vale corrigir o bot ou acompanhar o cliente' },
-        { rotulo: 'grave', desc: 'prejuízo, promessa que a loja não vai cumprir, cliente machucado, ameaça de processo ou de reclamação pública' },
+        { rotulo: 'low', desc: 'Nothing to fix.' },
+        { rotulo: 'medium', desc: 'Worth fixing the bot or following up with the customer.' },
+        { rotulo: 'high', desc: 'Financial loss, a promise the store cannot keep, an injured customer, or a threat of legal action or a public complaint.' },
       ],
     },
   ],
 
   fluxo: {
     colunas: 'situacao',
-    rotuloItem: 'Trecho de conversa',
-    rotuloFila: 'Conversas de hoje',
+    rotuloItem: 'Conversation excerpt',
+    rotuloFila: 'Today’s conversations',
     lote: 4,
     ritmo: 5500,
     cartao: { titulo: 'cliente', subtitulo: 'canal', texto: 'trecho', meta: 'hora', avatar: 'avatar' },
-    entrada: { placeholder: 'Cole um trecho ("Cliente: …" / "Bot: …") e veja o diagnóstico…', botao: 'Auditar' },
-    rotuloFeitos: 'conversas',
+    entrada: { placeholder: 'Paste a conversation excerpt ("Customer: …" / "Bot: …") to see the diagnosis…', botao: 'Audit' },
+    rotuloFeitos: 'conversations',
   },
   textoItem: (x) => x.paraJev,
 
-  // o que fazer com cada caso (texto nosso; o Jev só escolheu a raia)
+  // What to do for each case; this text is ours, Jev only picked the category.
   cartaoExtra(item, resp) {
     const s = resp.situacao && resp.situacao.choice;
-    const acao = { bot_inventou: ['ruim', '🛠 corrigir a resposta do bot'], precisa_humano: ['info', '🙋 atendente assume agora'], cliente_irritado: ['medio', '💛 acompanhar o cliente'] }[s];
+    const acao = { bot_inventou: ['ruim', '🛠 Correct the bot’s answer'], precisa_humano: ['info', '🙋 Agent takes over now'], cliente_irritado: ['medio', '💛 Follow up with the customer'] }[s];
     return acao ? `<span class="mj-chip ${acao[0]}">${esc(acao[1])}</span>` : '';
   },
   aoDecidir(item, resp, extra) {
@@ -77,8 +77,8 @@ export default {
   },
   resumoExtra(extra) {
     return [
-      { rotulo: 'invenções do bot', valor: String(extra.inventou || 0) },
-      { rotulo: 'casos para uma pessoa', valor: String(extra.humano || 0) },
+      { rotulo: 'bot fabrications', valor: String(extra.inventou || 0) },
+      { rotulo: 'cases needing a person', valor: String(extra.humano || 0) },
     ];
   },
 

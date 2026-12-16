@@ -1,7 +1,7 @@
-// Radar de Notícias — cada manchete de IA cai num de 4 níveis (a escala do radar que já roda no ar) e só o imperdível e fresco vira alerta.
-// Para adaptar: troque o público e as empresas que ele acompanha (contexto), as descrições dos níveis e as manchetes de exemplo.
+// News Radar — every AI headline falls into one of four levels; only must-see, fresh news becomes an alert.
+// To adapt: change the audience and companies it follows, level descriptions, and sample headlines.
 
-const CORTE_ALERTA = 0.5; // P(imperdível) a partir da qual o código manda o alerta (o radar real usa um corte baixo, de 0,15, para não perder furo)
+const CORTE_ALERTA = 0.5; // Confidence threshold for an alert (the live radar uses 0.15 to avoid missing a scoop).
 const p = (a, k) => (a && a.probabilities ? a.probabilities[k] || 0 : 0);
 const alerta = (resp) => p(resp.nivel, 'imperdivel') >= CORTE_ALERTA && !(resp.requentada && resp.requentada.noul >= 0.6);
 
@@ -12,50 +12,50 @@ export default {
   categoria: 'radares',
   ordem: 74,
   resumo: 'Hundreds of AI headlines per hour fall into 4 levels, and only the must-see that is actually new becomes a WhatsApp alert.',
-  descricao: 'O Jev classifica cada manchete numa escala de 4 níveis (ruído, nicho, bom post, imperdível) e percebe quando é notícia requentada. A regra do alerta fica no código e usa a probabilidade do Jev. É o desenho do radar que já está no ar (AUC 0,958 em 259 manchetes rotuladas).',
-  marcas: ['volume', 'limiar'],
+  descricao: 'Jev classifies each headline on a four-level scale (noise, niche, good post, must-see) and detects recycled news. The alert rule is in the code and uses Jev’s confidence. This demo mirrors the live radar (AUC 0.958 across 259 labeled headlines).',
+  marcas: ['volume', 'threshold'],
   motor: 'fluxo',
   tema: { acento: '#ff6b35', acento2: '#ffd166' },
-  origem: 'jev-news-radar: no ar desde 02/10/2026, 37 fontes, escala de 4 níveis (AUC 0,958)',
+  origem: 'jev-news-radar: live since Oct 2, 2026; 37 sources; four-level scale (AUC 0.958)',
 
   contexto: {
-    publico: 'criador de conteúdo brasileiro sobre IA, que quer ser o primeiro a postar o que importa e ignorar o resto',
-    empresas_grandes: 'nesta demonstração, os 4 maiores laboratórios de IA do mundo são (fictícios): Lumen AI (modelos Lumen e assistente Lumi), Nexo Labs (modelos Nexo), Órbita (buscador e assistente Órbita) e Prisma (redes sociais e Prisma AI). Modelo novo de qualquer um deles é lançamento de fronteira',
-    hoje: 'terça-feira, 20/10/2026',
+    publico: 'A Brazilian AI creator who wants to be first to post what matters and ignore the rest.',
+    empresas_grandes: 'In this demo, the four largest AI labs are fictional: Lumen AI (Lumen models and Lumi assistant), Nexo Labs (Nexo models), Órbita (Órbita search and assistant), and Prisma (social media and Prisma AI). A new model from any of them is a frontier release.',
+    hoje: 'Tuesday, October 20, 2026',
   },
 
   decisoes: [
     {
-      id: 'nivel', tipo: 'choice', titulo: 'Nível',
-      pergunta: 'Para o criador de conteúdo do contexto, em qual nível fica esta manchete? Regra: ruído = não é notícia dura; nicho = notícia dura, mas pequena; bom post = lançamento ou fato relevante de empresa grande; imperdível = modelo novo de um dos 4 grandes laboratórios ou recurso enorme liberado para todos os usuários de um assistente grande, que todo mundo de IA vai comentar hoje.',
+      id: 'nivel', tipo: 'choice', titulo: 'News level',
+      pergunta: 'Which level fits this headline for the creator in the context? Noise = not hard news; niche = hard news but small; good post = a major company’s relevant release or event; must-see = a new model from one of the four major labs or a major feature released to all users of a leading assistant, something everyone in AI will discuss today.',
       opcoes: [
-        { id: 'imperdivel', rotulo: 'Imperdível', icone: '🚨', cor: '#ef4444', desc: 'modelo novo da Lumen AI, da Nexo Labs, da Órbita ou da Prisma; recurso enorme liberado para todos os usuários do Lumi, do Órbita ou do Prisma AI; ou acontecimento que todo mundo de IA vai comentar hoje' },
-        { id: 'bom_post', rotulo: 'Bom post', icone: '📸', cor: '#f59e0b', desc: 'lançamento ou acontecimento relevante de empresa grande de IA ou de tecnologia, que o público gostaria de ver hoje' },
-        { id: 'nicho', rotulo: 'Nicho', icone: '🔎', cor: '#60a5fa', desc: 'notícia dura, mas pequena: startup ou empresa de nicho, recurso menor, investimento de bastidor, assunto regional ou acadêmico' },
-        { id: 'ruido', rotulo: 'Ruído', icone: '💤', cor: '#64748b', desc: 'não é notícia dura: opinião, análise, tutorial, lista, review, rumor, ações na bolsa ou retrospectiva' },
+        { id: 'imperdivel', rotulo: 'Must-see', icone: '🚨', cor: '#ef4444', desc: 'a new model from Lumen AI, Nexo Labs, Órbita, or Prisma; a major feature released to all Lumi, Órbita, or Prisma AI users; or an event everyone in AI will discuss today' },
+        { id: 'bom_post', rotulo: 'Good post', icone: '📸', cor: '#f59e0b', desc: 'a major AI or technology company release or event the audience would want to see today' },
+        { id: 'nicho', rotulo: 'Niche', icone: '🔎', cor: '#60a5fa', desc: 'hard but small news: a startup or niche company, minor feature, behind-the-scenes investment, or regional or academic topic' },
+        { id: 'ruido', rotulo: 'Noise', icone: '💤', cor: '#64748b', desc: 'not hard news: opinion, analysis, tutorial, list, review, rumor, stock movement, or retrospective' },
       ],
     },
     {
-      id: 'requentada', tipo: 'noul', titulo: 'Requentada', rotulo: 'requentada', icone: '♨️', tom: 'medio', limiar: 0.6,
-      pergunta: 'A manchete deixa claro que repercute um anúncio ou lançamento de OUTRO DIA (ex.: "uma semana depois", "relembre", "um mês após o lançamento", "o que mudou desde")? Tutorial, opinião, lista, review sem marca de tempo e notícia de hoje = não.',
+      id: 'requentada', tipo: 'noul', titulo: 'Recycled', rotulo: 'recycled news', icone: '♨️', tom: 'medio', limiar: 0.6,
+      pergunta: 'Does the headline clearly revisit an announcement or release from ANOTHER DAY (for example, “a week later,” “remember,” “one month after launch,” or “what has changed since”)? A tutorial, opinion, list, review with no time reference, or today’s news is not recycled.',
     },
   ],
 
   fluxo: {
     colunas: 'nivel',
-    rotuloItem: 'Manchete',
+    rotuloItem: 'Headline',
     lote: 4,
     ritmo: 3800,
     cartao: { titulo: 'manchete', subtitulo: 'veiculo', meta: 'hora', avatar: 'avatar' },
-    entrada: { placeholder: 'Cole uma manchete de IA e veja em que nível ela cai…', botao: 'Classificar' },
-    rotuloFila: 'Manchetes chegando',
-    rotuloFeitos: 'manchetes',
+    entrada: { placeholder: 'Paste an AI headline to see which level it falls into…', botao: 'Classify' },
+    rotuloFila: 'Incoming headlines',
+    rotuloFeitos: 'headlines',
   },
   textoItem: (it) => `${it.manchete} (${it.veiculo})`,
 
-  // a regra do alerta é do código: P(imperdível) acima do corte e não requentada
+  // The code triggers alerts when must-see confidence clears the threshold and the story is not recycled.
   cartaoExtra(item, resp) {
-    if (alerta(resp)) return `<span class="mj-chip ruim" title="P(imperdível) = ${Math.round(p(resp.nivel, 'imperdivel') * 100)}%: o código manda o alerta">📲 alerta no WhatsApp</span>`;
+    if (alerta(resp)) return `<span class="mj-chip ruim" title="Must-see confidence = ${Math.round(p(resp.nivel, 'imperdivel') * 100)}%: the code sends an alert">📲 WhatsApp alert</span>`;
     return '';
   },
   aoDecidir(item, resp, extra) {
@@ -68,9 +68,9 @@ export default {
   resumoExtra(extra) {
     if (!extra.total) return [];
     return [
-      { rotulo: 'alertas no WhatsApp', valor: String(extra.alertas || 0) },
-      { rotulo: 'ruído ignorado', valor: `${extra.ruido || 0} de ${extra.total}` },
-      { rotulo: 'requentadas barradas', valor: String(extra.requentadas || 0) },
+      { rotulo: 'WhatsApp alerts', valor: String(extra.alertas || 0) },
+      { rotulo: 'noise ignored', valor: `${extra.ruido || 0} of ${extra.total}` },
+      { rotulo: 'recycled stories blocked', valor: String(extra.requentadas || 0) },
     ];
   },
 

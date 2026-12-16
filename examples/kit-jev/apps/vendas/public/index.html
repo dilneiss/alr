@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Copiloto de Vendas ao Vivo · Jev</title>
-<meta name="description" content="O Jev escuta a ligação de vendas e, a cada fala do cliente, detecta objeções e sinais de compra e mostra na hora o card certo para o vendedor.">
+<title>Live Sales Copilot · Jev</title>
+<meta name="description" content="Jev listens to a sales call, detects objections and buying signals in each customer turn, and shows the salesperson the right prompt in real time.">
 <meta name="theme-color" content="#000000">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23000'/><rect x='2' y='2' width='28' height='28' fill='none' stroke='%23FF9F1C' stroke-width='2'/><path d='M6 22l6-7 5 4 9-11' fill='none' stroke='%2300D26A' stroke-width='3'/></svg>">
 <link rel="stylesheet" href="/_jev/jev.css">
@@ -14,102 +14,102 @@
 <header class="jev-topbar"></header>
 <main class="jev-shell cop">
   <section class="hero">
-    <div class="hero-t"><span class="mnem" aria-hidden="true">VEND</span><h1>Copiloto de Vendas ao Vivo</h1></div>
-    <p>O Jev escuta a ligação e, a cada fala do cliente — muitas vezes <b>antes de a frase terminar</b> —, detecta a objeção e o sinal de compra e mostra o <b>card certo para o vendedor</b>. Em ~300 ms: rápido o bastante para responder antes de a objeção passar.</p>
+    <div class="hero-t"><span class="mnem" aria-hidden="true">VEND</span><h1>Live Sales Copilot</h1></div>
+    <p>Jev listens to the call and detects objections and buying signals in each customer turn, often <b>before the sentence ends</b>, then shows the salesperson the <b>right prompt</b>. In about 300 ms: fast enough to respond before the objection passes.</p>
   </section>
 
   <div class="deck">
-    <section class="fbar" aria-label="Controles da ligação">
+    <section class="fbar" aria-label="Call controls">
       <div class="fgrp fg-scen">
-        <span class="fg-l" aria-hidden="true">Ligações</span>
-        <div class="scen" id="scen" role="radiogroup" aria-label="Roteiro da ligação simulada"></div>
+        <span class="fg-l" aria-hidden="true">Calls</span>
+        <div class="scen" id="scen" role="radiogroup" aria-label="Simulated call script"></div>
       </div>
       <div class="fgrp fg-run">
-        <button class="key key--go" id="sim" type="button">Simular ligação</button>
+        <button class="key key--go" id="sim" type="button">Simulate call</button>
         <div class="segctl" id="speed" role="radiogroup" aria-label="Velocidade">
           <button type="button" role="radio" data-v="1" aria-checked="true">1×</button>
           <button type="button" role="radio" data-v="2" aria-checked="false">2×</button>
         </div>
-        <button class="key key--stop" id="end" type="button">Encerrar</button>
+        <button class="key key--stop" id="end" type="button">End call</button>
       </div>
       <div class="fgrp fg-mic">
-        <button class="key key--mic" id="mic" type="button" aria-pressed="false" title="Transcrição ao vivo em português pelo reconhecimento de voz do navegador (no Chrome, feito pelos servidores do Google). Só o texto transcrito vai para o Jev.">Microfone</button>
-        <div class="segctl" id="who" role="radiogroup" aria-label="Quem está falando">
-          <button type="button" role="radio" data-v="cliente" aria-checked="true">Cliente</button>
-          <button type="button" role="radio" data-v="vendedor" aria-checked="false">Vendedor</button>
+        <button class="key key--mic" id="mic" type="button" aria-pressed="false" title="Live Portuguese transcription through your browser’s speech recognition (in Chrome, processed by Google servers). Only the transcript is sent to Jev.">Microphone</button>
+        <div class="segctl" id="who" role="radiogroup" aria-label="Current speaker">
+          <button type="button" role="radio" data-v="cliente" aria-checked="true">Customer</button>
+          <button type="button" role="radio" data-v="vendedor" aria-checked="false">Salesperson</button>
         </div>
       </div>
     </section>
-    <div class="fkeys" role="group" aria-label="Ordens do copiloto por tipo">
-      <span class="fk" data-tipo="objecao" title="F1 · Contornar: o cliente levantou uma objeção"><kbd>F1</kbd><span class="fk-n">Contornar</span><b class="fk-c">0</b></span>
-      <span class="fk" data-tipo="sinal" title="F2 · Fechar: o cliente deu sinal de compra"><kbd>F2</kbd><span class="fk-n">Fechar</span><b class="fk-c">0</b></span>
-      <span class="fk" data-tipo="risco" title="F3 · Resgatar: risco real de perder a venda"><kbd>F3</kbd><span class="fk-n">Resgatar</span><b class="fk-c">0</b></span>
-      <span class="fk" data-tipo="sugestao" title="F4 · Conduzir: sem objeção, o próximo passo da conversa"><kbd>F4</kbd><span class="fk-n">Conduzir</span><b class="fk-c">0</b></span>
+    <div class="fkeys" role="group" aria-label="Copilot prompts by type">
+      <span class="fk" data-tipo="objecao" title="F1 · Address: the customer raised an objection"><kbd>F1</kbd><span class="fk-n">Address</span><b class="fk-c">0</b></span>
+      <span class="fk" data-tipo="sinal" title="F2 · Close: the customer showed buying intent"><kbd>F2</kbd><span class="fk-n">Close</span><b class="fk-c">0</b></span>
+      <span class="fk" data-tipo="risco" title="F3 · Recover: real risk of losing the sale"><kbd>F3</kbd><span class="fk-n">Recover</span><b class="fk-c">0</b></span>
+      <span class="fk" data-tipo="sugestao" title="F4 · Guide: no objection, suggest the next conversational step"><kbd>F4</kbd><span class="fk-n">Guide</span><b class="fk-c">0</b></span>
       <span class="grow"></span>
-      <span class="rnote" id="rnote">aguardando a primeira fala do cliente</span>
+      <span class="rnote" id="rnote">waiting for the customer’s first turn</span>
     </div>
   </div>
 
   <div class="main">
-    <section class="pnl call" id="call" aria-label="Ligação">
-      <header class="ph"><span class="pn" aria-hidden="true">1</span><h2>Fita da ligação</h2><span class="grow"></span>
-        <span class="rec" id="rec"><i aria-hidden="true"></i><span class="rec-l">Ao vivo</span><b class="mono" id="clock">00:00</b></span></header>
+    <section class="pnl call" id="call" aria-label="Call">
+      <header class="ph"><span class="pn" aria-hidden="true">1</span><h2>Call timeline</h2><span class="grow"></span>
+        <span class="rec" id="rec"><i aria-hidden="true"></i><span class="rec-l">Live</span><b class="mono" id="clock">00:00</b></span></header>
       <div class="sec">
         <span class="sec-sym" id="p-av" aria-hidden="true" data-idle="1">—</span>
-        <div class="who-t"><b id="p-name">Nenhuma ligação ainda</b><span id="p-meta">Escolha um roteiro, ligue o microfone ou digite uma fala</span></div>
+        <div class="who-t"><b id="p-name">No call yet</b><span id="p-meta">Choose a script, turn on the microphone, or type a line</span></div>
       </div>
-      <div class="transcript" id="transcript" role="log" aria-label="Transcrição da ligação"><div class="t-empty t-loading">Conectando ao copiloto…</div></div>
+      <div class="transcript" id="transcript" role="log" aria-label="Call transcript"><div class="t-empty t-loading">Connecting to the copilot…</div></div>
       <form class="typer" id="typer" autocomplete="off">
-        <label class="prompt" id="prompt" for="fala">Cliente</label>
-        <input class="jev-input" id="fala" maxlength="600" placeholder="“tá caro demais pra mim agora”" aria-label="Fala para analisar">
-        <button class="key key--go" id="send" type="submit">Analisar</button>
+        <label class="prompt" id="prompt" for="fala">Customer</label>
+        <input class="jev-input" id="fala" maxlength="600" placeholder="“That’s too expensive for me right now”" aria-label="Line to analyze">
+        <button class="key key--go" id="send" type="submit">Analyze</button>
       </form>
     </section>
 
-    <section class="radar" id="radar" aria-label="Painéis da ligação">
-      <section class="pnl p-quote" aria-label="Chance de fechar">
-        <header class="ph"><span class="pn" aria-hidden="true">2</span><h2>Chance de fechar</h2><span class="grow"></span>
-          <span class="lg" aria-hidden="true"><i class="l-up"></i>sobe <i class="l-dn"></i>cai <i class="l-se"></i>sentimento <i class="l-ob"></i>objeção <i class="l-bu"></i>sinal de compra</span></header>
+    <section class="radar" id="radar" aria-label="Call panels">
+      <section class="pnl p-quote" aria-label="Chance to close">
+        <header class="ph"><span class="pn" aria-hidden="true">2</span><h2>Chance to close</h2><span class="grow"></span>
+          <span class="lg" aria-hidden="true"><i class="l-up"></i>up <i class="l-dn"></i>down <i class="l-se"></i>sentiment <i class="l-ob"></i>objection <i class="l-bu"></i>buying signal</span></header>
         <div class="qt idle" id="gauge">
           <div class="q-main">
             <span class="q-sym" id="q-sym">—</span>
             <b class="q-last" id="q-last">—</b>
-            <span class="q-side"><span class="q-chg" id="q-chg">sem cotação</span><span class="q-tag" id="q-tag" hidden>parcial</span></span>
+            <span class="q-side"><span class="q-chg" id="q-chg">no quote yet</span><span class="q-tag" id="q-tag" hidden>partial</span></span>
           </div>
           <dl class="q-stats">
-            <div><dt>Abertura</dt><dd id="q-open">—</dd></div>
-            <div><dt>Máx.</dt><dd id="q-max">—</dd></div>
-            <div><dt>Mín.</dt><dd id="q-min">—</dd></div>
-            <div><dt>Falas</dt><dd id="q-n">0</dd></div>
+            <div><dt>Open</dt><dd id="q-open">—</dd></div>
+            <div><dt>High</dt><dd id="q-max">—</dd></div>
+            <div><dt>Low</dt><dd id="q-min">—</dd></div>
+            <div><dt>Turns</dt><dd id="q-n">0</dd></div>
           </dl>
         </div>
-        <div class="chart-wrap"><svg id="chart" role="img" aria-label="Chance de fechar e sentimento ao longo da ligação"></svg></div>
+        <div class="chart-wrap"><svg id="chart" role="img" aria-label="Chance to close and sentiment over the call"></svg></div>
       </section>
 
-      <section class="pnl p-book" aria-label="Leitura da fala atual">
-        <header class="ph"><span class="pn" aria-hidden="true">3</span><h2>Livro da fala</h2></header>
+      <section class="pnl p-book" aria-label="Current turn analysis">
+        <header class="ph"><span class="pn" aria-hidden="true">3</span><h2>Turn breakdown</h2></header>
         <div class="book">
-          <div class="bk-row bk-obj"><span class="bk-l">Objeção</span><span class="ob-now" id="ob-now">—</span></div>
+          <div class="bk-row bk-obj"><span class="bk-l">Objection</span><span class="ob-now" id="ob-now">—</span></div>
           <div class="depth">
             <div class="dp dp-buy"><span class="bk-l">Sinal de compra</span><b class="mono dp-v" id="v-sinal">—</b><span class="trk"><i id="b-sinal"></i></span></div>
-            <div class="dp dp-sell"><span class="bk-l">Risco de perder</span><b class="mono dp-v" id="v-risco">—</b><span class="trk"><i id="b-risco"></i></span></div>
+            <div class="dp dp-sell"><span class="bk-l">Risk of losing the sale</span><b class="mono dp-v" id="v-risco">—</b><span class="trk"><i id="b-risco"></i></span></div>
           </div>
-          <div class="bk-row bk-sent"><span class="bk-l">Sentimento</span><span class="sent" id="sent"></span><b class="mono" id="v-sent">—</b></div>
+          <div class="bk-row bk-sent"><span class="bk-l">Sentiment</span><span class="sent" id="sent"></span><b class="mono" id="v-sent">—</b></div>
           <div class="bk-rank">
-            <div class="bk-l">Cartas mais prováveis</div>
-            <ol class="rank" id="rank"><li class="rk-empty">o Jev escolhe entre 14 cartas a cada fala</li></ol>
+            <div class="bk-l">Most likely prompts</div>
+            <ol class="rank" id="rank"><li class="rk-empty">Jev picks from 14 prompts on each turn</li></ol>
           </div>
         </div>
       </section>
 
-      <section class="pnl p-stage" aria-label="Estágio da conversa">
-        <header class="ph"><span class="pn" aria-hidden="true">4</span><h2>Estágio</h2></header>
+      <section class="pnl p-stage" aria-label="Conversation stage">
+        <header class="ph"><span class="pn" aria-hidden="true">4</span><h2>Stage</h2></header>
         <div class="stepper" id="stepper"></div>
       </section>
 
-      <section class="pnl p-orders" aria-label="Ordens do copiloto">
-        <header class="ph"><span class="pn" aria-hidden="true">5</span><h2>Ordens do copiloto</h2><span class="grow"></span><span class="ph-r" id="feed-count"></span></header>
-        <div class="feed" id="feed"><div class="feed-empty">Carregando…</div></div>
+      <section class="pnl p-orders" aria-label="Copilot prompts">
+        <header class="ph"><span class="pn" aria-hidden="true">5</span><h2>Copilot prompts</h2><span class="grow"></span><span class="ph-r" id="feed-count"></span></header>
+        <div class="feed" id="feed"><div class="feed-empty">Loading…</div></div>
       </section>
     </section>
   </div>
@@ -120,23 +120,23 @@
 <div class="modal" id="summary" hidden>
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="s-title">
     <header class="s-hd">
-      <h3 id="s-title">Resumo da ligação</h3>
+      <h3 id="s-title">Call summary</h3>
       <span class="grow"></span>
-      <button class="key key--sm" id="s-close" type="button" aria-label="Fechar">✕</button>
+      <button class="key key--sm" id="s-close" type="button" aria-label="Close">✕</button>
     </header>
     <div class="s-body">
       <div class="s-kpis" id="s-kpis"></div>
       <div class="s-grid">
-        <div class="s-blk"><h4>Objeções por tipo</h4><div id="s-obj"></div></div>
-        <div class="s-blk"><h4>Momento de maior risco</h4><div id="s-risk"></div></div>
+        <div class="s-blk"><h4>Objections by type</h4><div id="s-obj"></div></div>
+        <div class="s-blk"><h4>Highest-risk moment</h4><div id="s-risk"></div></div>
       </div>
-      <div class="s-blk"><h4>Evolução</h4><div class="s-evo" id="s-evo"></div><svg id="s-chart" role="img" aria-label="Evolução da ligação"></svg></div>
+        <div class="s-blk"><h4>Trend</h4><div class="s-evo" id="s-evo"></div><svg id="s-chart" role="img" aria-label="Call trend"></svg></div>
     </div>
     <footer class="s-ft">
       <span class="dim" id="s-note"></span>
       <span class="grow"></span>
-      <button class="key" id="s-again" type="button">↺ Simular de novo</button>
-      <button class="key key--go" id="s-next" type="button">Próximo roteiro</button>
+      <button class="key" id="s-again" type="button">↺ Simulate again</button>
+      <button class="key key--go" id="s-next" type="button">Next script</button>
     </footer>
   </div>
 </div>

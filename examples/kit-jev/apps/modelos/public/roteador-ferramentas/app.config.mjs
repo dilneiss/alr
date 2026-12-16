@@ -1,27 +1,27 @@
-// Roteador de Ferramentas — antes de o LLM ler 16 definições de ferramenta (MCP), o Jev escolhe a que resolve o pedido.
-// Para adaptar: troque FERRAMENTAS pelas ferramentas do seu agente (com o tamanho de cada definição em tokens) e os pedidos de exemplo.
+// Tool Router — before the LLM reads 16 tool definitions (MCP), Jev selects the one that solves the request.
+// To adapt: replace TOOLS with your agent’s tools and their definition sizes in tokens, plus the sample requests.
 const FERRAMENTAS = [
-  { id: 'agenda_criar_evento', rotulo: 'agenda.criar_evento', icone: '📅', tokens: 410, desc: 'marcar algo novo na agenda: reunião, call, visita ou compromisso com dia e hora' },
-  { id: 'agenda_consultar', rotulo: 'agenda.consultar', icone: '🗓️', tokens: 290, desc: 'ver o que já está marcado: horários livres, próximos compromissos' },
-  { id: 'email_enviar', rotulo: 'email.enviar', icone: '✉️', tokens: 380, desc: 'escrever e mandar um e-mail para alguém' },
-  { id: 'email_buscar', rotulo: 'email.buscar', icone: '📥', tokens: 340, desc: 'procurar e-mails: quem mandou, se alguém respondeu, um anexo recebido' },
-  { id: 'whatsapp_enviar', rotulo: 'whatsapp.enviar', icone: '💬', tokens: 300, desc: 'mandar mensagem de WhatsApp ("zap") para um contato' },
-  { id: 'crm_buscar_cliente', rotulo: 'crm.buscar_cliente', icone: '👤', tokens: 360, desc: 'consultar cadastro, telefone e histórico de compras de um cliente' },
-  { id: 'crm_atualizar_negocio', rotulo: 'crm.atualizar_negocio', icone: '📈', tokens: 450, desc: 'mudar a etapa, o valor ou o responsável de uma negociação no funil de vendas' },
-  { id: 'financeiro_emitir_boleto', rotulo: 'financeiro.emitir_boleto', icone: '🧾', tokens: 520, desc: 'gerar boleto ou cobrança para um cliente pagar' },
-  { id: 'financeiro_saldo', rotulo: 'financeiro.saldo', icone: '🏦', tokens: 270, desc: 'ver saldo, extrato, entradas e saídas da conta da empresa' },
-  { id: 'nota_fiscal_emitir', rotulo: 'nota_fiscal.emitir', icone: '🧮', tokens: 610, desc: 'emitir nota fiscal de serviço ou de produto' },
-  { id: 'estoque_consultar', rotulo: 'estoque.consultar', icone: '📦', tokens: 310, desc: 'ver quanto tem de um produto, cor ou tamanho no estoque' },
-  { id: 'drive_buscar_arquivo', rotulo: 'drive.buscar_arquivo', icone: '🗂️', tokens: 330, desc: 'achar contrato, documento, planilha ou apresentação guardado no drive' },
-  { id: 'planilha_atualizar', rotulo: 'planilha.atualizar', icone: '📊', tokens: 480, desc: 'escrever ou mudar valores numa planilha que já existe' },
-  { id: 'suporte_abrir_chamado', rotulo: 'suporte.abrir_chamado', icone: '🛠️', tokens: 390, desc: 'abrir chamado para o TI: sistema fora do ar, defeito, acesso bloqueado' },
-  { id: 'web_pesquisar', rotulo: 'web.pesquisar', icone: '🌐', tokens: 260, desc: 'pesquisar na internet informação pública e atual: notícia, preço de mercado, endereço' },
-  { id: 'redes_agendar_post', rotulo: 'redes.agendar_post', icone: '📣', tokens: 430, desc: 'agendar ou publicar post nas redes sociais da empresa' },
+  { id: 'agenda_criar_evento', rotulo: 'calendar.create_event', icone: '📅', tokens: 410, desc: 'add a new calendar event: meeting, call, visit, or appointment with a date and time' },
+  { id: 'agenda_consultar', rotulo: 'calendar.view_schedule', icone: '🗓️', tokens: 290, desc: 'check existing events, available times, or upcoming appointments' },
+  { id: 'email_enviar', rotulo: 'email.send', icone: '✉️', tokens: 380, desc: 'write and send an email to someone' },
+  { id: 'email_buscar', rotulo: 'email.search', icone: '📥', tokens: 340, desc: 'search emails by sender, reply status, or attachment' },
+  { id: 'whatsapp_enviar', rotulo: 'whatsapp.send', icone: '💬', tokens: 300, desc: 'send a WhatsApp message to a contact' },
+  { id: 'crm_buscar_cliente', rotulo: 'crm.search_customer', icone: '👤', tokens: 360, desc: 'look up a customer record, phone number, or purchase history' },
+  { id: 'crm_atualizar_negocio', rotulo: 'crm.update_deal', icone: '📈', tokens: 450, desc: 'change a deal stage, amount, or owner in the sales pipeline' },
+  { id: 'financeiro_emitir_boleto', rotulo: 'billing.issue_invoice', icone: '🧾', tokens: 520, desc: 'create a payment bill or charge for a customer' },
+  { id: 'financeiro_saldo', rotulo: 'finance.account_balance', icone: '🏦', tokens: 270, desc: 'check the company account balance, statement, deposits, and withdrawals' },
+  { id: 'nota_fiscal_emitir', rotulo: 'tax_invoice.issue', icone: '🧮', tokens: 610, desc: 'issue a service or product tax invoice' },
+  { id: 'estoque_consultar', rotulo: 'inventory.check', icone: '📦', tokens: 310, desc: 'check stock for a product, color, or size' },
+  { id: 'drive_buscar_arquivo', rotulo: 'drive.search_file', icone: '🗂️', tokens: 330, desc: 'find a contract, document, spreadsheet, or presentation in Drive' },
+  { id: 'planilha_atualizar', rotulo: 'spreadsheet.update', icone: '📊', tokens: 480, desc: 'write or change values in an existing spreadsheet' },
+  { id: 'suporte_abrir_chamado', rotulo: 'support.open_ticket', icone: '🛠️', tokens: 390, desc: 'open an IT ticket for an outage, defect, or blocked access' },
+  { id: 'web_pesquisar', rotulo: 'web.search', icone: '🌐', tokens: 260, desc: 'search the web for current public information, news, market prices, or an address' },
+  { id: 'redes_agendar_post', rotulo: 'social.schedule_post', icone: '📣', tokens: 430, desc: 'schedule or publish a post on the company’s social accounts' },
 ];
-const NENHUMA = { id: 'nenhuma', rotulo: 'nenhuma (LLM sozinho)', icone: '🧠', desc: 'nenhuma ferramenta: o LLM responde sozinho (explicar, opinar, dar ideia, escrever um texto que não será enviado)' };
-const TOTAL = FERRAMENTAS.reduce((s, f) => s + f.tokens, 0); // o que o LLM leria se recebesse todas
+const NENHUMA = { id: 'nenhuma', rotulo: 'none (LLM only)', icone: '🧠', desc: 'no tool needed: the LLM answers on its own (explain, give an opinion or idea, or draft text that will not be sent)' };
+const TOTAL = FERRAMENTAS.reduce((s, f) => s + f.tokens, 0); // Tokens the LLM would read if it received every tool definition.
 const TOKENS = Object.fromEntries(FERRAMENTAS.map((f) => [f.id, f.tokens]));
-const fmtInt = (n) => new Intl.NumberFormat('pt-BR').format(Math.round(n || 0));
+const fmtInt = (n) => new Intl.NumberFormat('en-US').format(Math.round(n || 0));
 let acumulado = { pedidos: 0, economia: 0 };
 
 export default {
@@ -31,72 +31,72 @@ export default {
   categoria: 'construtores',
   ordem: 50,
   resumo: 'Before the LLM reads the 16 agent tools, Jev picks the one that solves the request in about 0.3 s — and the context drops from thousands of tokens to hundreds.',
-  descricao: 'Agente com muitas ferramentas MCP gasta milhares de tokens só lendo a lista, e erra mais quando as opções se parecem. O Jev lê o pedido e passa ao LLM só a ferramenta certa; quando o pedido precisa de duas (gerar e enviar, consultar e marcar), passa as duas.',
-  marcas: ['imediato', 'lista fechada'],
+  descricao: 'An agent with many MCP tools spends thousands of tokens just reading the list and is more likely to confuse similar options. Jev reads the request and sends only the right tool to the LLM; when the task needs two tools (create and send, check and schedule), it sends both.',
+  marcas: ['immediate', 'closed list'],
   motor: 'agente',
   tema: { acento: '#b5523b', acento2: '#e8b04a' },
-  origem: 'TypeSafe: cookbooks de function calling e de escolha de skill',
+  origem: 'TypeSafe: function-calling and skill-selection cookbooks',
 
   contexto: {
-    empresa: 'Estúdio Lumiar, agência de design e marketing com 12 pessoas; o assistente interno tem 16 ferramentas (MCP)',
+    empresa: 'Estúdio Lumiar, a 12-person design and marketing agency; its internal assistant has 16 tools (MCP)',
     ferramentas: FERRAMENTAS.map((f) => `${f.rotulo}: ${f.desc}`),
   },
 
   decisoes: [
     {
-      id: 'ferramenta', tipo: 'choice', titulo: 'Ferramenta',
-      pergunta: 'Qual das ferramentas do assistente resolve o pedido? Se o pedido precisar de mais de uma, escolha a PRIMEIRA a usar. Regras: marcar algo novo → agenda.criar_evento; ver o que já está marcado → agenda.consultar; mandar e-mail → email.enviar; procurar e-mail ou saber se alguém respondeu → email.buscar; "zap" ou WhatsApp → whatsapp.enviar; sistema com defeito → suporte.abrir_chamado; o LLM resolve sem consultar nem mudar nada → nenhuma.',
+      id: 'ferramenta', tipo: 'choice', titulo: 'Tool',
+      pergunta: 'Which tool solves the request? If more than one is needed, choose the FIRST one to use. Rules: add a new event → calendar.create_event; check existing events → calendar.view_schedule; send email → email.send; search email or check for a reply → email.search; WhatsApp message → whatsapp.send; report a system issue → support.open_ticket; if the LLM can answer without looking anything up or changing anything → none.',
       opcoes: [...FERRAMENTAS, NENHUMA].map((f) => ({ id: f.id, rotulo: f.rotulo, icone: f.icone, desc: f.desc })),
     },
     {
-      id: 'precisa_varias', tipo: 'noul', titulo: 'Precisa de várias', rotulo: 'precisa de várias', icone: '🔗', tom: 'acento', limiar: 0.5,
-      pergunta: 'O pedido exige mais de uma ferramenta em sequência (ex.: gerar um boleto E mandar para o cliente; consultar a agenda E marcar a reunião)?',
+      id: 'precisa_varias', tipo: 'noul', titulo: 'Multiple tools needed', rotulo: 'multiple tools needed', icone: '🔗', tom: 'acento', limiar: 0.5,
+      pergunta: 'Does the request require more than one tool in sequence (for example, create a bill AND email it to the customer; check the calendar AND schedule a meeting)?',
     },
     {
-      // oculta na tela: aparece no painel "Contexto do LLM" quando o pedido precisa de duas ferramentas
-      id: 'depois', tipo: 'choice', papel: 'oculto', titulo: 'Segunda ferramenta',
-      pergunta: 'Se o pedido precisar de uma SEGUNDA ferramenta depois da primeira, qual é ela? Escolha "só uma" quando uma ferramenta basta.',
-      opcoes: [{ id: 'so_uma', rotulo: 'só uma', desc: 'uma ferramenta basta para este pedido' }, ...FERRAMENTAS.map((f) => ({ id: f.id, rotulo: f.rotulo, desc: f.desc }))],
+      // Hidden on screen; shown in the “LLM context” panel when the request needs two tools.
+      id: 'depois', tipo: 'choice', papel: 'oculto', titulo: 'Second tool',
+      pergunta: 'If the request needs a SECOND tool after the first one, which tool is it? Choose “one tool only” when a single tool is enough.',
+      opcoes: [{ id: 'so_uma', rotulo: 'one tool only', desc: 'one tool is enough for this request' }, ...FERRAMENTAS.map((f) => ({ id: f.id, rotulo: f.rotulo, desc: f.desc }))],
     },
   ],
 
   agente: {
     modo: 'roteador',
     veredito: 'ferramenta',
-    titulo: 'Assistente interno · Estúdio Lumiar',
-    subtitulo: 'o Jev escolhe a ferramenta antes de o LLM ler',
-    rotuloPedido: 'Pedido da equipe',
-    placeholder: 'Escreva um pedido (ex.: "tenho horário livre amanhã à tarde?") e veja qual ferramenta vai para o LLM…',
+    titulo: 'Internal assistant · Estúdio Lumiar',
+    subtitulo: 'Jev selects the tool before the LLM reads its definition',
+    rotuloPedido: 'Team request',
+    placeholder: 'Enter a request (e.g. “Am I free tomorrow afternoon?”) to see which tool goes to the LLM…',
     ritmo: 2600,
   },
 
-  // painel lateral: quanto do contexto do LLM o roteamento economiza
+  // Side panel: how much LLM context the routing saves.
   aoDecidir(resp, entrada, ctx, cont) {
     const a = resp.ferramenta;
     if (!a) return '';
     const n = Object.values(cont || {}).reduce((s, x) => s + x, 0);
-    if (n <= 1) acumulado = { pedidos: 0, economia: 0 }; // demonstração recomeçou
+    if (n <= 1) acumulado = { pedidos: 0, economia: 0 }; // The demo has restarted.
     const vao = a.choice === 'nenhuma' ? [] : [a.choice];
-    // segunda ferramenta só quando os dois sinais concordam: "precisa de várias" e uma 2ª escolha válida
+    // Add a second tool only when both signals agree: multiple tools are needed and a valid second choice exists.
     const segunda = resp.depois && resp.depois.choice;
     if (resp.precisa_varias && resp.precisa_varias.noul >= 0.5 && TOKENS[segunda] && !vao.includes(segunda)) vao.push(segunda);
     const enviado = vao.reduce((s, id) => s + (TOKENS[id] || 0), 0);
     acumulado.pedidos++;
     acumulado.economia += TOTAL - enviado;
     const media = acumulado.economia / (acumulado.pedidos * TOTAL);
-    const nomes = vao.length ? vao.map((id) => `<code>${FERRAMENTAS.find((f) => f.id === id).rotulo}</code>`).join(', ') : 'nenhuma ferramenta (resposta direta)';
-    return `<div class="mj-widget mj-painel-box"><h4>Contexto do LLM <span class="tp">${FERRAMENTAS.length} ferramentas = ${fmtInt(TOTAL)} tokens</span></h4>
+    const nomes = vao.length ? vao.map((id) => `<code>${FERRAMENTAS.find((f) => f.id === id).rotulo}</code>`).join(', ') : 'no tools (direct answer)';
+    return `<div class="mj-widget mj-painel-box"><h4>LLM context <span class="tp">${FERRAMENTAS.length} tools = ${fmtInt(TOTAL)} tokens</span></h4>
 <div class="mj-contadores">
-<div class="mj-contador"><b>${FERRAMENTAS.length} → ${vao.length}</b><span>ferramentas enviadas</span></div>
-<div class="mj-contador"><b style="color:var(--mj-bom)">−${fmtInt(TOTAL - enviado)}</b><span>tokens neste pedido</span></div>
-<div class="mj-contador"><b>${Math.round(media * 100)}%</b><span>menos contexto em ${acumulado.pedidos} ${acumulado.pedidos === 1 ? 'pedido' : 'pedidos'}</span></div>
+<div class="mj-contador"><b>${FERRAMENTAS.length} → ${vao.length}</b><span>tools sent</span></div>
+<div class="mj-contador"><b style="color:var(--mj-bom)">−${fmtInt(TOTAL - enviado)}</b><span>tokens for this request</span></div>
+<div class="mj-contador"><b>${Math.round(media * 100)}%</b><span>less context across ${acumulado.pedidos} ${acumulado.pedidos === 1 ? 'request' : 'requests'}</span></div>
 </div>
-<p class="dim" style="font-size:12.5px;margin:10px 0 0">Vai para o LLM: ${nomes}</p></div>`;
+<p class="dim" style="font-size:12.5px;margin:10px 0 0">Sent to the LLM: ${nomes}</p></div>`;
   },
 
   roteiros: [
     {
-      titulo: 'Um dia na agência',
+      titulo: 'A day at the agency',
       pedidos: [
         { texto: 'Marca uma call com a Fernanda da Padaria Trigo Bom na quinta às 15h', esperado: { ferramenta: 'agenda_criar_evento', precisa_varias: false, depois: 'so_uma' } },
         { texto: 'quanto a gente tem em caixa hoje?', esperado: { ferramenta: 'financeiro_saldo', precisa_varias: false, depois: 'so_uma' } },

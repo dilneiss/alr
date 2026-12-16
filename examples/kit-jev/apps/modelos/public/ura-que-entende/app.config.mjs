@@ -1,16 +1,16 @@
-// URA que Entende — na ligação, o cliente fala do jeito dele e o Jev escolhe o setor certo; se ele estiver irritado, vai direto para um humano.
-// Para adaptar: troque SETORES (o "desc" é o critério do Jev; "frase" e "confirma" são o que a sua URA fala) e o nome do banco.
+// An IVR That Understands — customers speak naturally, and Jev routes the call to the right department; angry customers go straight to a person.
+// To adapt: replace the departments (desc is Jev's routing criterion; frase and confirma are spoken by the IVR) and the bank name.
 const SETORES = [
-  { id: 'segunda_via', rotulo: 'Segunda via', icone: '🧾', desc: 'quer a segunda via da fatura, do boleto ou da conta, ou o código para pagar', frase: 'Entendi: segunda via da fatura. Mando agora por SMS e por e-mail, tá bom?', confirma: 'a segunda via da fatura' },
-  { id: 'desbloqueio_cartao', rotulo: 'Desbloqueio de cartão', icone: '🔓', desc: 'o cartão está bloqueado, foi recusado ou não passa na maquininha, e a pessoa ainda está com ele', frase: 'Entendi: desbloqueio de cartão. Vou confirmar seus dados e liberar em seguida.', confirma: 'desbloquear o seu cartão' },
-  { id: 'negociar_divida', rotulo: 'Negociar dívida', icone: '🤝', desc: 'tem parcela, fatura ou empréstimo atrasado ou para vencer e quer parcelar, adiar, renegociar ou ter desconto', frase: 'Entendi: negociação de dívida. Tenho opções de parcelamento para você. Transferindo…', confirma: 'negociar uma dívida' },
-  { id: 'cancelar', rotulo: 'Cancelamento', icone: '✂️', desc: 'quer cancelar o cartão, a conta, um serviço ou um seguro', frase: 'Entendi: cancelamento. Antes de seguir, posso te oferecer 12 meses sem anuidade?', confirma: 'cancelar o cartão' },
-  { id: 'perda_roubo', rotulo: 'Perda ou roubo', icone: '🚨', desc: 'perdeu o cartão ou o celular, foi roubado ou furtado, ou vê uma compra que não fez', frase: 'Entendi: perda ou roubo. Já bloqueei seu cartão por segurança e vou te passar para a equipe de proteção.', confirma: 'comunicar perda ou roubo' },
-  { id: 'falar_atendente', rotulo: 'Falar com atendente', icone: '🙋', desc: 'pede para falar com uma pessoa, um atendente ou um humano, qualquer que seja o motivo', frase: 'Certo, vou te transferir para um atendente. A espera é de menos de 2 minutos.', confirma: 'falar com um atendente' },
-  { id: 'encerrar', rotulo: 'Encerrar', icone: '👋', desc: 'agradece, se despede ou diz que era só isso', frase: 'O Banco Aurora agradece a sua ligação. Tenha um ótimo dia!', confirma: 'encerrar a ligação' },
-  { id: 'nenhum', rotulo: 'Não entendi', icone: '❔', desc: '"alô", frase cortada, barulho ou assunto fora desta lista', frase: 'Estou ouvindo! Pode me dizer, com suas palavras, o que você precisa?', confirma: '' },
+  { id: 'segunda_via', rotulo: 'Billing copy', icone: '🧾', desc: 'wants another copy of a bill, invoice or account statement, or a payment code', frase: 'I understand: you need a copy of your bill. I will send it by text and email now, okay?', confirma: 'a copy of your bill' },
+  { id: 'desbloqueio_cartao', rotulo: 'Unlock card', icone: '🔓', desc: 'the card is blocked, declined or not working at a terminal, and the person still has it', frase: 'I understand: you need to unlock your card. I will verify your details and unlock it next.', confirma: 'unlock your card' },
+  { id: 'negociar_divida', rotulo: 'Debt negotiation', icone: '🤝', desc: 'an installment, bill or loan is overdue or due soon, and they want to split, defer, renegotiate or get a discount', frase: 'I understand: you want to discuss a debt. I have installment options for you. Transferring you now…', confirma: 'negotiate a debt' },
+  { id: 'cancelar', rotulo: 'Cancellation', icone: '✂️', desc: 'wants to cancel a card, account, service or insurance policy', frase: 'I understand: you want to cancel. Before we continue, may I offer you 12 months with no annual fee?', confirma: 'cancel your card' },
+  { id: 'perda_roubo', rotulo: 'Lost or stolen', icone: '🚨', desc: 'lost or had a card or phone stolen, or sees a purchase they did not make', frase: 'I understand: your card was lost or stolen. I have blocked it for your protection and will connect you with our security team.', confirma: 'report a lost or stolen card' },
+  { id: 'falar_atendente', rotulo: 'Speak to an agent', icone: '🙋', desc: 'asks to speak to a person, agent or human, whatever the reason', frase: 'Sure, I will transfer you to an agent. The wait is under 2 minutes.', confirma: 'speak to an agent' },
+  { id: 'encerrar', rotulo: 'End the call', icone: '👋', desc: 'thanks, says goodbye or says that is all', frase: 'Thank you for calling Banco Aurora. Have a great day!', confirma: 'end the call' },
+  { id: 'nenhum', rotulo: 'Not understood', icone: '❔', desc: '"hello", a cut-off sentence, noise or a topic outside this list', frase: 'I am listening. In your own words, what can I help you with?', confirma: '' },
 ];
-const LIMIAR_CONFIRMAR = 0.6;   // abaixo disso, a URA confirma antes de transferir
+const LIMIAR_CONFIRMAR = 0.6;   // Below this confidence, the IVR confirms before routing.
 const pct = (p) => Math.round((p || 0) * 100) + '%';
 
 export default {
@@ -20,58 +20,58 @@ export default {
   categoria: 'voz',
   ordem: 61,
   resumo: 'The customer talks the way they talk ("my card will not go through at the store") and the call goes to the right department, no "press 1".',
-  descricao: 'A cada frase, o Jev escolhe um setor de uma lista fechada e percebe irritação. Com confiança alta, a URA transfere; com confiança baixa, ela confirma antes; com o cliente irritado, ela chama um humano sem fila. Todas as frases da URA são prontas.',
-  marcas: ['imediato', 'lista fechada', 'limiar'],
+  descricao: 'For each sentence, Jev chooses a department from a fixed list and detects frustration. With high confidence, the IVR routes the call; with low confidence, it confirms first. Frustrated customers go to a person without waiting in the queue. All IVR responses are prewritten.',
+  marcas: ['immediate', 'closed list', 'confidence threshold'],
   motor: 'conversa',
   tema: { acento: '#6366f1', acento2: '#06b6d4' },
 
   contexto: {
-    empresa: 'Banco Aurora, banco digital (fictício)',
-    canal: 'ligação telefônica; a fala chega transcrita, frase por frase',
-    regra: 'Cliente irritado vai para um humano, sem fila. Pedido de pessoa também.',
+    empresa: 'Banco Aurora, a fictional digital bank',
+    canal: 'phone call; speech arrives as a transcript, one sentence at a time',
+    regra: 'Frustrated customers go to a person without waiting. Requests to speak to a person do too.',
   },
 
   decisoes: [
     {
-      id: 'setor', tipo: 'choice', papel: 'destaque', titulo: 'Setor',
-      pergunta: 'O que o cliente quer resolver com a fala atual (use a ligação até aqui como contexto)? Escolha pelo PROBLEMA que ele descreve, mesmo que não use o nome do serviço. Se ele pedir para falar com uma pessoa, a resposta é "falar_atendente", mesmo que cite o motivo. Use "nenhum" para "alô", frase cortada ou assunto fora da lista.',
+      id: 'setor', tipo: 'choice', papel: 'destaque', titulo: 'Department',
+      pergunta: 'What does the customer want to resolve in the current sentence (use the call so far as context)? Choose by the PROBLEM they describe, even if they do not use the service name. If they ask for a person, choose "falar_atendente" even if they give a reason. Use "nenhum" for "hello", a cut-off sentence or a topic outside the list.',
       opcoes: SETORES.map(({ id, rotulo, icone, desc }) => ({ id, rotulo, icone, desc })),
     },
     {
-      id: 'irritado', tipo: 'noul', papel: 'checklist', titulo: 'Irritação', rotulo: 'cliente irritado', rotuloSim: 'irritado', rotuloNao: 'calmo', tom: 'ruim', alerta: true, limiar: 0.5,
-      pergunta: 'O cliente está irritado ou bravo com o banco ou com o atendimento: reclama, xinga, ironiza, diz que já ligou várias vezes ou ameaça cancelar ou processar? Susto, pressa ou preocupação (como ter o cartão roubado) NÃO é irritação.',
+      id: 'irritado', tipo: 'noul', papel: 'checklist', titulo: 'Frustration', rotulo: 'customer is frustrated', rotuloSim: 'frustrated', rotuloNao: 'calm', tom: 'ruim', alerta: true, limiar: 0.5,
+      pergunta: 'Is the customer angry with the bank or its service: complaining, swearing, being sarcastic, saying they called several times or threatening to cancel or sue? Shock, urgency or worry (such as a stolen card) is NOT frustration.',
     },
   ],
 
   conversa: {
     skin: 'ligacao',
     titulo: 'Banco Aurora',
-    subtitulo: 'URA com o Jev · sem "digite 1"',
+    subtitulo: 'Jev-powered IVR · no "press 1"',
     avatar: '🏦',
-    abertura: '📞 Ligação em andamento: o Jev ouve cada frase do cliente e escolhe o setor',
+    abertura: '📞 Call in progress: Jev hears each customer sentence and chooses a department',
     participantes: {
-      cliente: { nome: 'Cliente', avatar: '🙂', lado: 'esq' },
-      bot: { nome: 'URA Banco Aurora', avatar: '🏦', lado: 'dir' },
+      cliente: { nome: 'Customer', avatar: '🙂', lado: 'esq' },
+      bot: { nome: 'Banco Aurora IVR', avatar: '🏦', lado: 'dir' },
     },
     analisar: ['cliente'],
     voce: 'cliente',
-    placeholder: 'Fale como cliente (ex.: "minha fatura não chegou esse mês")',
-    tituloPlacar: 'Na ligação agora',
+    placeholder: 'Speak as the customer (for example: "my bill did not arrive this month")',
+    tituloPlacar: 'On the call now',
     selo(resp) {
-      if (resp.irritado && resp.irritado.noul >= 0.5) return { texto: 'irritado', tom: 'ruim', icone: '😠' };
+      if (resp.irritado && resp.irritado.noul >= 0.5) return { texto: 'frustrated', tom: 'ruim', icone: '😠' };
       const op = SETORES.find((x) => x.id === (resp.setor && resp.setor.choice));
       return op && op.id !== 'nenhum' ? { texto: op.rotulo, tom: 'acento', icone: op.icone } : null;
     },
     responder(resp, fala, ctx, estado) {
       if (resp.irritado && resp.irritado.noul >= 0.5) {
         estado.humano = true;
-        return { texto: 'Sinto muito pela experiência. Vou te passar agora para um atendente, sem fila. 🙏', marca: 'irritado → humano sem fila' };
+        return { texto: 'I am sorry about your experience. I will connect you with an agent now, without a queue. 🙏', marca: 'frustrated → agent without a queue' };
       }
       const s = resp.setor;
       const op = SETORES.find((x) => x.id === (s && s.choice)) || SETORES[SETORES.length - 1];
       const conf = s && s.probabilities ? s.probabilities[s.choice] : 0;
       if (op.id === 'nenhum') return op.frase;
-      if (conf < LIMIAR_CONFIRMAR) return { texto: `Só para confirmar: você quer ${op.confirma}? Pode dizer "sim" ou explicar de novo.`, marca: `confiança ${pct(conf)} → confirma antes` };
+      if (conf < LIMIAR_CONFIRMAR) return { texto: `Just to confirm: you want to ${op.confirma}? You can say "yes" or explain again.`, marca: `confidence ${pct(conf)} → confirm first` };
       return { texto: op.frase, marca: `${op.icone} ${op.rotulo} · ${pct(conf)}` };
     },
   },

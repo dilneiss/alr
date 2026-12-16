@@ -1,15 +1,15 @@
-// Corretor de Respostas Abertas — confere, em cada resposta de aluno, quais pontos-chave do gabarito apareceram.
-// Para adaptar: troque a pergunta e os 3 pontos do gabarito (PONTOS e contexto), as perguntas sim/não e as respostas de exemplo.
-// A soma dos pontos fica com o código; o professor só olha o que vier com confiança baixa ou com nota e soma em desacordo.
+// Open Answer Grader — checks which answer-key points appear in each student's response.
+// To adapt: replace the sample question, three answer-key points, yes/no questions, and sample responses.
+// Code totals the points; the teacher reviews only low-confidence cases or disagreements with the grade.
 
 const PONTOS = [
-  { id: 'p1_luz', curto: 'luz do Sol', texto: 'a planta usa a energia da luz do Sol' },
-  { id: 'p2_alimento', curto: 'alimento/glicose', texto: 'a planta produz o próprio alimento (glicose, um açúcar) a partir do gás carbônico e da água' },
-  { id: 'p3_oxigenio', curto: 'oxigênio', texto: 'a fotossíntese libera oxigênio para o ar' },
+  { id: 'p1_luz', curto: 'sunlight', texto: 'the plant uses energy from sunlight' },
+  { id: 'p2_alimento', curto: 'food/glucose', texto: 'the plant makes its own food (glucose, a sugar) from carbon dioxide and water' },
+  { id: 'p3_oxigenio', curto: 'oxygen', texto: 'photosynthesis releases oxygen into the air' },
 ];
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const cobertos = (resp) => PONTOS.filter((p) => resp[p.id] && resp[p.id].noul >= 0.5);
-const LIMIAR_PROFESSOR = 0.75; // abaixo desta confiança, a resposta vai para o professor
+const LIMIAR_PROFESSOR = 0.75; // Below this confidence, send the response to the teacher.
 
 export default {
   id: 'corretor-respostas',
@@ -18,64 +18,64 @@ export default {
   categoria: 'educacao',
   ordem: 69,
   resumo: 'Every open answer is checked point by point against the answer key: complete, partial or incomplete, and the teacher only reviews the uncertain ones.',
-  descricao: 'O Jev responde, para cada resposta de aluno, se cada ponto-chave do gabarito apareceu (sim ou não) e em que nível ela fica. O código soma os pontos e compara com a nota: quando os dois não batem, ou a confiança é baixa, a resposta vai para o professor.',
+  descricao: 'For each student response, Jev checks whether each key answer point is present and assigns a level. Code totals the points and compares them with the grade; low confidence or a disagreement sends the response to the teacher for review.',
   marcas: ['volume', 'limiar'],
   motor: 'fluxo',
   tema: { acento: '#12b886', acento2: '#ffd43b' },
-  origem: 'IDEIAS-100-APPS #69 — escritas ou faladas: cada ponto-chave do gabarito foi coberto?',
+  origem: 'IDEAS-100-APPS #69 — written or spoken: was each key answer point covered?',
 
   contexto: {
     turma: '6º ano A — Ciências, Colégio Ipê Amarelo (fictício)',
     pergunta: 'Explique o que é a fotossíntese e por que ela é importante para a vida na Terra.',
     gabarito: PONTOS.map((p, i) => `ponto ${i + 1}: ${p.texto}`),
-    criterio: 'vale a ideia, não a palavra exata: "comida" vale por alimento, "açúcar" vale por glicose, "solta" vale por libera; erro de português não tira ponto',
+    criterio: 'Assess the idea, not exact wording: "food" can mean nutrients, "sugar" can mean glucose, and "lets out" can mean releases; grammar errors do not lose points.',
   },
 
   decisoes: [
     {
-      id: 'nota', tipo: 'choice', titulo: 'Correção',
-      pergunta: 'Quantos destes 3 pontos-chave do gabarito a resposta do aluno cobre? (1) a planta usa a energia da luz do Sol; (2) a planta produz o próprio alimento (glicose, açúcar); (3) a fotossíntese libera oxigênio para o ar. Regra: completa = cobre os 3 pontos; parcial = cobre 1 ou 2 pontos; incompleta = não cobre nenhum ponto.',
+      id: 'nota', tipo: 'choice', titulo: 'Grade',
+      pergunta: 'How many of these three key answer points does the student response cover? (1) the plant uses sunlight; (2) the plant makes its own food (glucose, a sugar); (3) photosynthesis releases oxygen into the air. Complete = all three; partial = one or two; incomplete = none.',
       opcoes: [
-        { id: 'completa', rotulo: 'Completa', icone: '✅', cor: '#34d399', desc: 'cobre os 3 pontos: luz do Sol, produção do próprio alimento (glicose) e liberação de oxigênio' },
-        { id: 'parcial', rotulo: 'Parcial', icone: '🟡', cor: '#fbbf24', desc: 'cobre 1 ou 2 dos 3 pontos, e falta pelo menos um' },
-        { id: 'incompleta', rotulo: 'Incompleta', icone: '❌', cor: '#f87171', desc: 'não cobre nenhum dos 3 pontos: resposta errada, fora do assunto, "não sei" ou em branco' },
+        { id: 'completa', rotulo: 'Complete', icone: '✅', cor: '#34d399', desc: 'covers all three points: sunlight, making its own food (glucose), and releasing oxygen' },
+        { id: 'parcial', rotulo: 'Partial', icone: '🟡', cor: '#fbbf24', desc: 'covers one or two points, with at least one missing' },
+        { id: 'incompleta', rotulo: 'Incomplete', icone: '❌', cor: '#f87171', desc: 'covers none of the three points: incorrect, off-topic, "I do not know," or blank' },
       ],
     },
     {
-      id: 'p1_luz', tipo: 'noul', titulo: 'Ponto 1: luz do Sol', rotulo: 'luz do Sol', icone: '☀️', tom: 'bom',
-      pergunta: 'A resposta diz que a planta usa a luz do Sol (a energia da luz) para fazer a fotossíntese?',
+      id: 'p1_luz', tipo: 'noul', titulo: 'Point 1: sunlight', rotulo: 'sunlight', icone: '☀️', tom: 'bom',
+      pergunta: 'Does the response say that the plant uses sunlight (light energy) for photosynthesis?',
     },
     {
-      id: 'p2_alimento', tipo: 'noul', titulo: 'Ponto 2: produz alimento', rotulo: 'produz alimento', icone: '🍬', tom: 'bom',
-      pergunta: 'A resposta diz que a planta PRODUZ o próprio alimento (glicose, açúcar, "comida")? Pegar nutrientes do solo, beber água ou "respirar" não contam.',
+      id: 'p2_alimento', tipo: 'noul', titulo: 'Point 2: makes food', rotulo: 'makes its own food', icone: '🍬', tom: 'bom',
+      pergunta: 'Does the response say that the plant MAKES its own food (glucose, sugar, or "food")? Taking nutrients from soil, drinking water, or "breathing" does not count.',
     },
     {
-      id: 'p3_oxigenio', tipo: 'noul', titulo: 'Ponto 3: libera oxigênio', rotulo: 'libera oxigênio', icone: '🌬️', tom: 'bom',
-      pergunta: 'A resposta diz que a planta libera (solta, produz) oxigênio para o ar?',
+      id: 'p3_oxigenio', tipo: 'noul', titulo: 'Point 3: releases oxygen', rotulo: 'releases oxygen', icone: '🌬️', tom: 'bom',
+      pergunta: 'Does the response say that the plant releases oxygen into the air?',
     },
   ],
 
   fluxo: {
     colunas: 'nota',
-    rotuloItem: 'Resposta do aluno',
+    rotuloItem: 'Student response',
     lote: 4,
     ritmo: 3800,
-    humano: { limiar: LIMIAR_PROFESSOR, rotulo: 'Professor revisa', icone: '🧑‍🏫' },
-    cartao: { titulo: 'aluno', subtitulo: 'turma', texto: 'resposta', avatar: 'avatar' },
-    entrada: { placeholder: 'Escreva uma resposta de aluno sobre fotossíntese e veja a correção ponto a ponto…', botao: 'Corrigir' },
-    rotuloFila: 'Respostas para corrigir',
-    rotuloFeitos: 'respostas',
+    humano: { limiar: LIMIAR_PROFESSOR, rotulo: 'Teacher review', icone: '🧑‍🏫' },
+    cartao: { titulo: 'student', subtitulo: 'class', texto: 'response', avatar: 'avatar' },
+    entrada: { placeholder: 'Enter a student response about photosynthesis to see the point-by-point grade…', botao: 'Grade' },
+    rotuloFila: 'Responses to review',
+    rotuloFeitos: 'responses',
   },
   textoItem: (it) => it.resposta,
 
-  // soma dos pontos feita pelo código; nota e soma em desacordo = vale o professor olhar
+  // Code totals the points; a disagreement with the grade should be reviewed by the teacher.
   cartaoExtra(item, resp) {
     const ok = cobertos(resp);
     const falta = PONTOS.filter((p) => !ok.includes(p)).map((p) => p.curto);
     const pelaSoma = ok.length === 3 ? 'completa' : ok.length === 0 ? 'incompleta' : 'parcial';
-    let h = `<span class="mj-chip info" title="Soma feita pelo código a partir das 3 perguntas sim/não">${ok.length}/3 pontos</span>`;
-    if (falta.length && ok.length) h += ` <span class="mj-chip" title="Pontos do gabarito que não apareceram">faltou: ${esc(falta.join(', '))}</span>`;
-    if (resp.nota && resp.nota.choice && resp.nota.choice !== pelaSoma) h += ' <span class="mj-chip medio" title="A correção do Jev e a soma dos pontos não batem: o professor confere">⚠ conferir</span>';
+    let h = `<span class="mj-chip info" title="Code total from the three yes/no checks">${ok.length}/3 points</span>`;
+    if (falta.length && ok.length) h += ` <span class="mj-chip" title="Answer-key points not found">missing: ${esc(falta.join(', '))}</span>`;
+    if (resp.nota && resp.nota.choice && resp.nota.choice !== pelaSoma) h += ' <span class="mj-chip medio" title="Jev’s grade and the point total disagree; the teacher should review it">⚠ review</span>';
     return h;
   },
   aoDecidir(item, resp, extra) {
@@ -90,9 +90,9 @@ export default {
     const t = extra.total || 0;
     if (!t) return [];
     return [
-      { rotulo: 'média da turma', valor: `${(extra.pontos / t).toFixed(1).replace('.', ',')} de 3 pontos` },
-      { rotulo: 'completas', valor: `${extra.completas || 0} de ${t}` },
-      { rotulo: 'professor corrige', valor: `só ${extra.revisar || 0}` },
+      { rotulo: 'class average', valor: `${(extra.pontos / t).toFixed(1)} of 3 points` },
+      { rotulo: 'complete', valor: `${extra.completas || 0} of ${t}` },
+      { rotulo: 'teacher review', valor: `${extra.revisar || 0}` },
     ];
   },
 

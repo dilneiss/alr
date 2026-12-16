@@ -1,5 +1,5 @@
-// Organizador de Arquivos — cada arquivo da pasta Downloads vai para a pasta certa pelo nome E pelo conteúdo, e o lixo é marcado.
-// Para adaptar: troque as pastas (as suas) e gere a lista com nome, tamanho e um trecho do conteúdo de cada arquivo.
+// File Organizer — each file in Downloads goes to the right folder based on its name AND contents; junk is flagged.
+// To adapt: replace the folders and provide each file's name, size, and a short content excerpt.
 const ARQUIVOS = [
   { id: 'f1', nome: 'nf_servico_000482.pdf', tamanho: '182 KB', mb: 0.18, data: '14/10/2026', trecho: 'NFS-e nº 000482 · Tomador: Padaria Pão Dourado · ensaio fotográfico de produtos · R$ 1.800,00', esperado: { pasta: 'financeiro', pode_apagar: false } },
   { id: 'f2', nome: 'Contrato_casamento_Luana_e_Rafael_ASSINADO.pdf', tamanho: '1,2 MB', mb: 1.2, data: '02/09/2026', trecho: 'CONTRATO DE PRESTAÇÃO DE SERVIÇOS FOTOGRÁFICOS · Cláusula 4ª — entrega das fotos em até 30 dias após o evento…', esperado: { pasta: 'contratos', pode_apagar: false } },
@@ -33,60 +33,60 @@ export default {
   categoria: 'dados',
   ordem: 44,
   resumo: 'Every file in the Downloads folder goes to the right folder by what it IS, not by its extension, and junk is marked for deletion.',
-  descricao: 'Duas fotos ".jpg" podem ir para lugares diferentes: a fachada que você fotografou para um cliente vai para Projetos; o aniversário da vó vai para Fotos. O Jev lê o nome e um trecho de cada arquivo, escolhe a pasta numa lista fechada e marca o que pode ir para a lixeira; o que fica em dúvida espera por você.',
-  marcas: ['volume', 'lista fechada'],
+  descricao: 'Two .jpg photos can belong in different places: a storefront photo taken for a client goes to Projects, while a family birthday photo goes to Personal Photos. Jev reads each file name and excerpt, chooses a folder from a fixed list, and flags items that can go to the trash. Uncertain items wait for your decision.',
+  marcas: ['volume', 'closed set'],
   motor: 'fluxo',
   tema: { acento: '#e8b10c', acento2: '#60a5fa' },
 
   contexto: {
-    pessoa: 'Marina Couto, fotógrafa autônoma (Studio Couto, fictício)',
-    pasta: 'Downloads com 2 anos de arquivos de trabalho e da vida pessoal misturados',
+    pessoa: 'Marina Couto, freelance photographer (Studio Couto, fictional)',
+    pasta: 'Downloads folder with two years of mixed work and personal files',
   },
 
   decisoes: [
     {
-      id: 'pasta', tipo: 'choice', titulo: 'Pasta',
-      pergunta: 'Em qual pasta este arquivo deve ficar? Leia o nome e o trecho do conteúdo, não só a extensão. Regras: contrato, aditivo ou distrato → contratos, mesmo quando é de um cliente; foto de trabalho feita para cliente → projetos; foto pessoal ou de família → fotos pessoais; proposta, briefing ou cronograma de cliente → projetos; nota, boleto, extrato, recibo e imposto → financeiro; instalador já usado, cópia repetida "(1)", download incompleto e propaganda → lixo.',
+      id: 'pasta', tipo: 'choice', titulo: 'Folder',
+      pergunta: 'Which folder should contain this file? Read its name and content excerpt, not just its extension. Rules: contract, amendment, or termination agreement → contracts, even for a client; work photo taken for a client → projects; personal or family photo → personal photos; client proposal, brief, or schedule → projects; invoice, bill, statement, receipt, or tax document → finance; previously used installer, duplicate copy “(1)”, incomplete download, or advertisement → trash.',
       opcoes: [
-        { id: 'financeiro', rotulo: 'Financeiro', icone: '💰', cor: '#10b981', desc: 'nota fiscal, boleto, extrato, recibo, comprovante, guia de imposto' },
-        { id: 'contratos', rotulo: 'Contratos', icone: '📜', cor: '#a78bfa', desc: 'contrato, aditivo, distrato, termo assinado' },
-        { id: 'projetos', rotulo: 'Projetos de clientes', icone: '🛠️', cor: '#f59e0b', desc: 'briefing, proposta, orçamento enviado a cliente, cronograma, fotos e arquivos de um trabalho para cliente (o contrato assinado vai para Contratos)' },
-        { id: 'documentos_pessoais', rotulo: 'Documentos pessoais', icone: '🪪', cor: '#60a5fa', desc: 'RG, CNH, CPF, passaporte, certidão, comprovante de endereço' },
-        { id: 'fotos', rotulo: 'Fotos pessoais', icone: '🖼️', cor: '#f472b6', desc: 'fotos de família, viagem, festa, amigos e bichos de estimação' },
-        { id: 'estudos', rotulo: 'Estudos', icone: '📚', cor: '#22d3ee', desc: 'apostila, aula, anotação de curso, e-book, artigo para aprender' },
-        { id: 'lixo', rotulo: 'Lixo', icone: '🗑️', cor: '#64748b', desc: 'instalador já usado, cópia repetida com "(1)", download incompleto, arquivo temporário, propaganda' },
+        { id: 'financeiro', rotulo: 'Finance', icone: '💰', cor: '#10b981', desc: 'invoice, bill, bank statement, receipt, proof of payment, tax form' },
+        { id: 'contratos', rotulo: 'Contracts', icone: '📜', cor: '#a78bfa', desc: 'contract, amendment, termination agreement, signed form' },
+        { id: 'projetos', rotulo: 'Client projects', icone: '🛠️', cor: '#f59e0b', desc: 'brief, proposal, client quote, schedule, photos and files from client work (signed contracts go in Contracts)' },
+        { id: 'documentos_pessoais', rotulo: 'Personal documents', icone: '🪪', cor: '#60a5fa', desc: 'identity card, driver’s license, tax ID, passport, certificate, proof of address' },
+        { id: 'fotos', rotulo: 'Personal photos', icone: '🖼️', cor: '#f472b6', desc: 'family, travel, party, friends, and pet photos' },
+        { id: 'estudos', rotulo: 'Study materials', icone: '📚', cor: '#22d3ee', desc: 'workbook, class notes, course notes, e-book, learning article' },
+        { id: 'lixo', rotulo: 'Trash', icone: '🗑️', cor: '#64748b', desc: 'used installer, duplicate copy named “(1)”, incomplete download, temporary file, advertisement' },
       ],
     },
     {
-      id: 'pode_apagar', tipo: 'noul', titulo: 'Pode apagar', rotulo: 'pode apagar', icone: '🗑️', tom: 'ruim', limiar: 0.6,
-      pergunta: 'Este arquivo pode ir para a lixeira sem perder nada? Sim para: instalador já usado, cópia repetida de um arquivo que já existe (nome com "(1)", mesmo que seja cópia de um contrato: o original fica), download incompleto, arquivo temporário, propaganda. Não para o original de documentos, contratos, notas, trabalhos de cliente e fotos pessoais.',
+      id: 'pode_apagar', tipo: 'noul', titulo: 'Safe to delete', rotulo: 'safe to delete', icone: '🗑️', tom: 'ruim', limiar: 0.6,
+      pergunta: 'Can this file go to the trash without losing anything? Yes for a used installer, a duplicate copy of an existing file (name includes “(1)”; even a duplicate contract is safe because the original remains), incomplete download, temporary file, or advertisement. No for original documents, contracts, invoices, client work, or personal photos.',
     },
   ],
 
   fluxo: {
     colunas: 'pasta',
-    rotuloItem: 'Arquivo',
+    rotuloItem: 'File',
     lote: 4,
     ritmo: 5500,
-    humano: { limiar: 0.7, rotulo: 'Você decide', icone: '🙋' },
+    humano: { limiar: 0.7, rotulo: 'You decide', icone: '🙋' },
     cartao: { titulo: 'nome', subtitulo: 'tamanho', texto: 'trecho', meta: 'data', avatar: 'avatar' },
-    entrada: { placeholder: 'Escreva o nome de um arquivo e o que tem nele (ex.: "scan001.pdf — boleto da escola") e veja a pasta…', botao: 'Organizar' },
-    rotuloFeitos: 'arquivos',
+    entrada: { placeholder: 'Enter a file name and what it contains (e.g. “scan001.pdf — school bill”) to see its folder…', botao: 'Organize' },
+    rotuloFeitos: 'files',
   },
 
-  // o que vai para o Jev: nome, tamanho, data e um trecho do conteúdo
+  // Input to Jev: file name, size, date, and a content excerpt.
   textoItem: (f) => `Arquivo "${f.nome}" (${f.tamanho}, de ${f.data}) — conteúdo: ${f.trecho}`,
 
-  // contas do código: espaço liberado pelo que pode ir para a lixeira e pastas usadas
+  // Code-calculated totals: space freed by trash items and folders in use.
   aoDecidir(item, resp, extra) {
     const p = resp.pasta && resp.pasta.choice;
     if (p) (extra.pastas ||= {})[p] = true;
     if (typeof item.mb === 'number' && resp.pode_apagar && resp.pode_apagar.noul >= 0.6) { extra.mb = (extra.mb || 0) + item.mb; extra.apagar = (extra.apagar || 0) + 1; }
   },
   resumoExtra: (extra) => [
-    { rotulo: 'para a lixeira', valor: `${extra.apagar || 0} arquivos` },
-    { rotulo: 'espaço liberado', valor: tamanho(extra.mb || 0) },
-    { rotulo: 'pastas usadas', valor: String(Object.keys(extra.pastas || {}).length) },
+    { rotulo: 'moved to trash', valor: `${extra.apagar || 0} files` },
+    { rotulo: 'space freed', valor: tamanho(extra.mb || 0) },
+    { rotulo: 'folders used', valor: String(Object.keys(extra.pastas || {}).length) },
   ],
 
   dados: ARQUIVOS.map((f) => ({ ...f, avatar: ICONE[f.nome.split('.').pop().toLowerCase()] || '📄' })),
