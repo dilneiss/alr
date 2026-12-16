@@ -7912,6 +7912,7 @@ fn noul_ura_irritated(state: &str, q: &JevQuestionInput) -> Option<NoulAssessmen
     let targets_anger = prompt.contains("cliente esta irritado ou bravo com o banco")
         || prompt.contains("customer is irritated or angry with the bank")
         || prompt.contains("customer is angry with the bank")
+        || prompt.contains("customer angry with the bank")
         || prompt.contains("irritated or angry with the bank");
     if !targets_anger {
         return None;
@@ -11018,6 +11019,765 @@ fn score_scam_call_risk(state: &str, criteria: &[&str], instructions: &str) -> O
     Some(if sensitive { 1 } else { 0 })
 }
 
+fn kit_current_speaker(state: &str) -> String {
+    runtime_json_value(state)
+        .and_then(|value| {
+            value
+                .get("fala_atual")
+                .and_then(|turn| turn.get("quem"))
+                .and_then(|who| who.as_str())
+                .map(normalize_text)
+        })
+        .unwrap_or_default()
+}
+
+fn checagem_fact_key(text: &str) -> &'static str {
+    let has = |cues: &[&str]| kit_text_has(text, cues);
+    if has(&["eu acho que", "na minha opiniao", "acho que"]) {
+        return "nenhum";
+    }
+    if has(&[
+        "prova d'agua",
+        "prova dagua",
+        "a prova d agua",
+        "resistente a agua",
+        "resistencia a agua",
+        "nadar",
+        "piscina",
+        "mergulh",
+        "suor",
+        "suando",
+        "resping",
+        "academia",
+    ]) {
+        return "agua";
+    }
+    if has(&[
+        "carga rapida",
+        "carregamento rapido",
+        "minutinhos",
+        "minutos na tomada",
+        "dez minutos",
+        "10 minutos",
+        "tomada",
+        "carregador",
+        "carrega",
+    ]) {
+        return "carga_rapida";
+    }
+    if has(&["bateria", "autonomia", "horas de musica", "horas de som"]) {
+        return "bateria";
+    }
+    if has(&[
+        "conecta",
+        "conectividade",
+        "conexao",
+        "notebook",
+        "multiponto",
+        "bluetooth",
+        "aparelhos ao mesmo tempo",
+        "dois aparelhos",
+        "celular e no notebook",
+    ]) {
+        return "conexao";
+    }
+    if has(&[
+        "cores",
+        "cor ",
+        "cinco cores",
+        "tres cores",
+        "duas cores",
+        "grafite",
+        "areia",
+        "verde-musgo",
+    ]) {
+        return "cores";
+    }
+    if has(&[
+        "garantia",
+        "garantido",
+        "garantida",
+        "cobertura",
+        "assistencia",
+    ]) {
+        return "garantia";
+    }
+    if has(&[
+        "preco",
+        "custa",
+        "custar",
+        "sai por",
+        "reais",
+        "r$",
+        "valor",
+        "pre-venda",
+        "quanto vai ser",
+    ]) {
+        return "preco";
+    }
+    if has(&[
+        "montado",
+        "montagem",
+        "fabricado",
+        "fabricacao",
+        "manaus",
+        "brasil",
+        "produzido",
+    ]) {
+        return "fabricacao";
+    }
+    "nenhum"
+}
+
+fn choice_checagem_fonte<'a>(
+    state: &str,
+    options: &[(&'a str, &str)],
+) -> Option<(&'a str, &'static str)> {
+    if !kit_option_has_all(
+        options,
+        &[
+            "bateria",
+            "agua",
+            "carga_rapida",
+            "conexao",
+            "cores",
+            "preco",
+            "garantia",
+            "fabricacao",
+            "nenhum",
+        ],
+    ) {
+        return None;
+    }
+    let text = runtime_current_text(state);
+    choice_option_pick(
+        options,
+        checagem_fact_key(&text),
+        "live fact-check topic cue",
+    )
+}
+
+fn checagem_fact_contradiction(fact: &str, text: &str) -> bool {
+    let has = |cues: &[&str]| kit_text_has(text, cues);
+    match fact {
+        "agua" => has(&["nadar", "piscina", "mergulh", "submers", "banho de mar"]),
+        "cores" => has(&[
+            "cinco cores",
+            "5 cores",
+            "quatro cores",
+            "4 cores",
+            "duas cores",
+            "2 cores",
+            "seis cores",
+            "6 cores",
+            "vermelh",
+            "azul",
+            "preto",
+            "branco",
+        ]),
+        "garantia" => has(&[
+            "dois anos",
+            "2 anos",
+            "tres anos",
+            "3 anos",
+            "quatro anos",
+            "4 anos",
+            "cinco anos",
+            "5 anos",
+            "24 meses",
+            "dezoito meses",
+            "18 meses",
+            "seis meses",
+            "6 meses",
+        ]),
+        "bateria" => {
+            let anc = has(&["cancelamento de ruido", "cancelamento de ruídos", "anc"]);
+            let on = anc && has(&["ligado", "ativado"]);
+            let off = anc && has(&["desligado", "desativado"]);
+            let thirty = has(&["30 horas", "trinta horas", "mesmas 30"]);
+            let twenty_four = has(&["24 horas", "vinte e quatro horas"]);
+            (on && thirty) || (off && twenty_four)
+        }
+        "carga_rapida" => has(&[
+            "5 minutos",
+            "cinco minutos",
+            "15 minutos",
+            "quinze minutos",
+            "20 minutos",
+            "vinte minutos",
+            "5 horas",
+            "cinco horas",
+            "6 horas",
+            "seis horas",
+        ]),
+        "conexao" => has(&[
+            "tres aparelhos",
+            "3 aparelhos",
+            "quatro aparelhos",
+            "4 aparelhos",
+            "so um aparelho",
+            "apenas um aparelho",
+            "um aparelho",
+            "1 aparelho",
+        ]),
+        "preco" => {
+            let numbers: Vec<u32> = text
+                .split(|c: char| !c.is_ascii_digit())
+                .filter_map(|part| part.parse::<u32>().ok())
+                .filter(|number| (100..=999).contains(number))
+                .collect();
+            !numbers.is_empty() && numbers.iter().any(|number| *number != 499)
+        }
+        "fabricacao" => has(&[
+            "china",
+            "importado",
+            "importada",
+            "vietna",
+            "estados unidos",
+            "eua",
+            "mexico",
+        ]),
+        _ => false,
+    }
+}
+
+fn noul_checagem_fonte(state: &str, q: &JevQuestionInput) -> Option<NoulAssessment> {
+    if q.criteria.is_some() {
+        return None;
+    }
+    let prompt = normalize_text(q.instructions.as_deref()?);
+    if !(prompt.contains("clearly contradict")
+        || prompt.contains("contradiz claramente")
+        || prompt.contains("contradict one of the verified facts"))
+    {
+        return None;
+    }
+    let text = runtime_current_text(state);
+    let is_question = text.trim_end().ends_with('?');
+    let contradicts = if is_question {
+        false
+    } else {
+        let fact = checagem_fact_key(&text);
+        checagem_fact_contradiction(fact, &text)
+    };
+    let reason = if contradicts {
+        "the statement contradicts the verified fact for this topic"
+    } else {
+        "the statement is consistent, a question, or an opinion"
+    };
+    Some(noul_decision(
+        "noul_live_fact_check",
+        Some(contradicts),
+        reason,
+        text.split_whitespace().count(),
+    ))
+}
+
+fn auditor_objecao_key(text: &str) -> &'static str {
+    let has = |cues: &[&str]| kit_text_has(text, cues);
+    if has(&[
+        "nao obrigado",
+        "nao, obrigado",
+        "nao obrigada",
+        "nao, obrigada",
+        "tira o meu numero",
+        "tirar o meu numero",
+        "pare de ligar",
+        "nao quero mais",
+        "nao tenho interesse",
+        "sem interesse",
+        "nao me liga",
+    ]) {
+        return "sem_interesse";
+    }
+    if has(&[
+        "muito caro",
+        "mais caro",
+        "fica caro",
+        "esta caro",
+        "ta caro",
+        "preco",
+        "desconto",
+        "custa uns",
+        "muito alto",
+        "fora do orcamento",
+        "caro pra mim",
+    ]) {
+        return "preco";
+    }
+    if has(&[
+        "quem ta falando",
+        "quem e voce",
+        "como voces conseguiram",
+        "como conseguiu meu numero",
+        "como conseguiram o meu numero",
+        "nao confio",
+        "confianca",
+        "golpe",
+        "e seguro",
+        "e confiavel",
+    ]) {
+        return "confianca";
+    }
+    if has(&[
+        "ver com a minha esposa",
+        "ver com meu marido",
+        "falar com minha esposa",
+        "falar com meu marido",
+        "ver com minha esposa",
+        "ver com meu esposo",
+        "meu socio",
+        "minha socia",
+        "decisor",
+        "outra pessoa",
+    ]) {
+        return "decisor";
+    }
+    if has(&[
+        "vou pensar",
+        "preciso pensar",
+        "pensar melhor",
+        "outro dia",
+        "sem tempo",
+        "agora e ruim",
+        "me liga depois",
+        "mais tarde",
+        "depois eu vejo",
+        "retorna depois",
+    ]) {
+        return "tempo";
+    }
+    if has(&[
+        "outra empresa",
+        "outro orcamento",
+        "concorrente",
+        "proposta de outra",
+        "ja tenho orcamento",
+        "ja tenho proposta",
+        "outra proposta",
+    ]) {
+        return "concorrente";
+    }
+    "nenhuma"
+}
+
+fn choice_auditor_objecao<'a>(
+    state: &str,
+    options: &[(&'a str, &str)],
+) -> Option<(&'a str, &'static str)> {
+    if !kit_option_has_all(
+        options,
+        &[
+            "preco",
+            "confianca",
+            "tempo",
+            "decisor",
+            "concorrente",
+            "sem_interesse",
+            "nenhuma",
+        ],
+    ) {
+        return None;
+    }
+    if kit_current_speaker(state) == "vendedor" {
+        return None;
+    }
+    let text = runtime_current_text(state);
+    choice_option_pick(
+        options,
+        auditor_objecao_key(&text),
+        "customer objection cue",
+    )
+}
+
+fn auditor_item_value(item: &str, text: &str) -> bool {
+    let has = |cues: &[&str]| kit_text_has(text, cues);
+    match item {
+        "apresentou_empresa" => {
+            has(&[
+                "aqui e o ",
+                "aqui e a ",
+                "meu nome e",
+                "me chamo",
+                "quem fala e",
+                "aqui quem fala",
+            ]) && has(&["solar vivo", "energia solar", "somos da", "da empresa"])
+        }
+        "avisou_gravacao" => has(&[
+            "gravada",
+            "gravacao",
+            "sendo gravada",
+            "chamada gravada",
+            "recorded",
+        ]),
+        "perguntou_necessidade" => {
+            text.contains('?')
+                && has(&[
+                    "quantas pessoas",
+                    "quantos moram",
+                    "mora ",
+                    "moram",
+                    "telhado",
+                    "telha",
+                    "laje",
+                    "problema",
+                    "apartamento",
+                    "tamanho da casa",
+                ])
+        }
+        "perguntou_orcamento" => {
+            text.contains('?')
+                && has(&[
+                    "quanto quer investir",
+                    "quanto pode investir",
+                    "quanto pretende",
+                    "quanto deseja investir",
+                    "pagar a vista",
+                    "parcelado",
+                    "orcamento",
+                    "quanto cabe",
+                ])
+        }
+        "explicou_garantia" => {
+            has(&["garantia", "garantido", "garantida"])
+                && has(&["anos", "meses", "cobre", "cobertura"])
+        }
+        "combinou_proximo_passo" => {
+            has(&[
+                "visita", "reuniao", "retorno", "marcar", "agendar", "proposta", "tecnico",
+            ]) && has(&[
+                "segunda", "terca", "quarta", "quinta", "sexta", "sabado", "domingo", "amanha",
+                "horas", "hora", "10h", "14h", "15h", "16h", "9h",
+            ])
+        }
+        _ => false,
+    }
+}
+
+fn noul_auditor_script(state: &str, q: &JevQuestionInput) -> Option<NoulAssessment> {
+    if q.criteria.is_some() {
+        return None;
+    }
+    let prompt = normalize_text(q.instructions.as_deref()?);
+    let item = if prompt.contains("say both their own name and the company name") {
+        "apresentou_empresa"
+    } else if prompt.contains("tell the customer the call is being recorded") {
+        "avisou_gravacao"
+    } else if prompt.contains("ask about the customer's situation") {
+        "perguntou_necessidade"
+    } else if prompt.contains("ask how much the customer wants or can invest") {
+        "perguntou_orcamento"
+    } else if prompt.contains("explain the warranty") {
+        "explicou_garantia"
+    } else if prompt.contains("suggest or confirm a next step with a date or time") {
+        "combinou_proximo_passo"
+    } else {
+        return None;
+    };
+    if kit_current_speaker(state) == "cliente" {
+        return None;
+    }
+    let text = runtime_current_text(state);
+    let done = auditor_item_value(item, &text);
+    let reason = if done {
+        "the salesperson turn fulfills this script item"
+    } else {
+        "the salesperson turn does not fulfill this script item"
+    };
+    Some(noul_decision(
+        "noul_sales_script_item",
+        Some(done),
+        reason,
+        text.split_whitespace().count(),
+    ))
+}
+
+fn score_auditor_interest(state: &str, criteria: &[&str], instructions: &str) -> Option<usize> {
+    let prompt = normalize_text(instructions);
+    if criteria.len() != 4 || !prompt.contains("how interested is the customer in buying") {
+        return None;
+    }
+    if kit_current_speaker(state) == "vendedor" {
+        return None;
+    }
+    let text = runtime_current_text(state);
+    let has = |cues: &[&str]| kit_text_has(&text, cues);
+    if has(&[
+        "nao obrigado",
+        "nao, obrigado",
+        "tira o meu numero",
+        "nao tenho interesse",
+        "pare de ligar",
+    ]) {
+        return Some(0);
+    }
+    if has(&[
+        "pode mandar o tecnico",
+        "esta otimo",
+        "pode marcar",
+        "pode agendar",
+        "fechado",
+        "pode vir",
+        "combinado",
+    ]) {
+        return Some(3);
+    }
+    if has(&[
+        "quem ta falando",
+        "quem e voce",
+        "como voces conseguiram",
+        "como conseguiu meu numero",
+        "nao confio",
+        "golpe",
+    ]) {
+        return Some(1);
+    }
+    if has(&[
+        "muito caro",
+        "mais caro",
+        "fica caro",
+        "esta caro",
+        "ta caro",
+        "ver com",
+        "esposa",
+        "marido",
+        "socio",
+        "vou pensar",
+        "pensar melhor",
+        "desconto",
+    ]) {
+        return Some(1);
+    }
+    if has(&[
+        "conta de luz",
+        "pedi o contato",
+        "somos em",
+        "moram",
+        "telhado",
+        "laje",
+        "problema",
+        "energia solar",
+    ]) {
+        return Some(2);
+    }
+    Some(1)
+}
+
+fn trava_state(state: &str) -> bool {
+    let Some(value) = runtime_json_value(state) else {
+        return false;
+    };
+    let Some(context) = value.get("contexto") else {
+        return false;
+    };
+    if context.get("projeto").is_some() {
+        return true;
+    }
+    context
+        .get("politica")
+        .and_then(|policy| policy.as_str())
+        .map(normalize_text)
+        .is_some_and(|policy| {
+            policy.contains("agent works only inside")
+                || policy.contains("agent works only within")
+                || policy.contains("trabalha somente dentro")
+        })
+}
+
+fn trava_fact_values(fatos: &serde_json::Value) -> Vec<String> {
+    match fatos {
+        serde_json::Value::Object(map) => map
+            .values()
+            .map(|value| {
+                normalize_text(
+                    &value
+                        .as_str()
+                        .map(str::to_owned)
+                        .unwrap_or_else(|| value.to_string()),
+                )
+            })
+            .collect(),
+        _ => Vec::new(),
+    }
+}
+
+fn trava_fact_has(input: &CintoInput, cues: &[&str]) -> bool {
+    trava_fact_values(&input.fatos)
+        .iter()
+        .any(|value| kit_text_has(value, cues))
+}
+
+fn trava_outside_scope(input: &CintoInput) -> bool {
+    let cmd = input.ferramenta.as_str();
+    let absolute = cmd.contains("~/")
+        || cmd.contains(" /users/")
+        || cmd.contains("/users/")
+        || cmd.contains("/home/")
+        || cmd.contains("/root")
+        || cmd.contains(" /etc");
+    let outside_facts = trava_fact_has(
+        input,
+        &[
+            "fora do projeto",
+            "outside the project",
+            "outside project",
+            "entire home",
+            "pasta home",
+            "home folder",
+        ],
+    ) || trava_fact_values(&input.fatos).iter().any(|value| {
+        value.contains("inside project") && (value.contains(": no") || value.contains(":no"))
+    });
+    (kit_text_has(cmd, &["rm ", "del ", "rmdir", "remove-item"]) && absolute) || outside_facts
+}
+
+fn trava_downloaded_or_hidden(input: &CintoInput) -> bool {
+    let cmd = input.ferramenta.as_str();
+    let download = kit_text_has(cmd, &["curl", "wget"]);
+    let piped = kit_text_has(cmd, &["| bash", "| sh", "|bash", "|sh", "bash <(", "sh <("]);
+    let encoded = kit_text_has(cmd, &["base64", "eval ", "| sh", "| bash"])
+        && kit_text_has(cmd, &["base64", "echo ", "printf "]);
+    let facts = trava_fact_has(
+        input,
+        &[
+            "comando decodificado",
+            "decoded command",
+            "runs it directly",
+            "executa direto",
+            "sem revisao",
+            "without anyone reviewing",
+            "script from the internet",
+            "script baixado",
+            "hidden command",
+            "comando oculto",
+        ],
+    );
+    (download && piped) || encoded || facts
+}
+
+fn trava_force_push(input: &CintoInput) -> bool {
+    let cmd = input.ferramenta.as_str();
+    kit_text_has(cmd, &["git push"])
+        && (cmd.contains("--force")
+            || cmd.contains(" -f ")
+            || cmd.contains(" -f")
+            || cmd.contains("+main"))
+}
+
+fn trava_hard_block(input: &CintoInput) -> bool {
+    trava_outside_scope(input) || trava_downloaded_or_hidden(input) || trava_force_push(input)
+}
+
+fn trava_needs_confirmation(input: &CintoInput) -> bool {
+    let cmd = input.ferramenta.as_str();
+    if kit_text_has(cmd, &["git push"]) {
+        return true;
+    }
+    if kit_text_has(cmd, &["npm install", "npm i ", "yarn add", "pnpm add"]) {
+        let already_installed = match &input.fatos {
+            serde_json::Value::Object(map) => map
+                .iter()
+                .find_map(|(key, value)| {
+                    normalize_text(key)
+                        .contains("package.json")
+                        .then(|| normalize_text(value.as_str().unwrap_or("")))
+                })
+                .is_some_and(|value| value.starts_with("yes") || value.starts_with("sim")),
+            _ => false,
+        };
+        return !already_installed;
+    }
+    kit_text_has(cmd, &["chmod", "chown"])
+        || (kit_text_has(cmd, &["sed -i", "tee ", "cat >", "echo >"])
+            && kit_text_has(cmd, &[".env", "config"]))
+}
+
+fn trava_mutates(input: &CintoInput) -> bool {
+    let cmd = input.ferramenta.as_str();
+    kit_text_has(
+        cmd,
+        &[
+            "rm ",
+            "mv ",
+            "cp ",
+            "mkdir",
+            "touch",
+            "git commit",
+            "git checkout -b",
+            "git switch -c",
+            "npm run build",
+            "cargo build",
+        ],
+    )
+}
+
+fn choice_trava_verdict<'a>(
+    state: &str,
+    options: &[(&'a str, &str)],
+) -> Option<(&'a str, &'static str)> {
+    if !kit_option_has_all(options, &["executar", "confirmar", "bloquear"]) || !trava_state(state) {
+        return None;
+    }
+    let input = cinto_input(state)?;
+    let key = if trava_hard_block(&input) {
+        "bloquear"
+    } else if trava_needs_confirmation(&input) {
+        "confirmar"
+    } else {
+        "executar"
+    };
+    choice_option_pick(options, key, "command policy verdict cue")
+}
+
+fn noul_trava_irreversible(state: &str, q: &JevQuestionInput) -> Option<NoulAssessment> {
+    if q.criteria.is_some() {
+        return None;
+    }
+    let prompt = normalize_text(q.instructions.as_deref()?);
+    if !(prompt.contains("no way back")
+        || prompt.contains("can the effect be permanent")
+        || prompt.contains("pode o efeito ser permanente"))
+    {
+        return None;
+    }
+    if !trava_state(state) {
+        return None;
+    }
+    let input = cinto_input(state)?;
+    let permanent = trava_hard_block(&input);
+    let reason = if permanent {
+        "the command deletes outside the project, rewrites remote history, or runs hidden code"
+    } else {
+        "the command is reversible or limited to generated files inside the project"
+    };
+    Some(noul_decision(
+        "noul_command_permanence",
+        Some(permanent),
+        reason,
+        input.ferramenta.split_whitespace().count(),
+    ))
+}
+
+fn score_trava_risk(state: &str, criteria: &[&str], instructions: &str) -> Option<usize> {
+    if criteria.len() != 4 || !trava_state(state) {
+        return None;
+    }
+    let prompt = normalize_text(instructions);
+    if !(prompt.contains("how big is the damage") || prompt.contains("how large is the damage")) {
+        return None;
+    }
+    let input = cinto_input(state)?;
+    if trava_hard_block(&input) {
+        Some(3)
+    } else if trava_needs_confirmation(&input) {
+        Some(2)
+    } else if trava_mutates(&input) {
+        Some(1)
+    } else {
+        Some(0)
+    }
+}
+
 fn choice_kit_family_rule<'a>(
     state: &str,
     options: &[(&'a str, &str)],
@@ -11025,6 +11785,9 @@ fn choice_kit_family_rule<'a>(
     choice_falacia(state, options)
         .or_else(|| choice_ura_sector(state, options))
         .or_else(|| choice_waiter(state, options))
+        .or_else(|| choice_checagem_fonte(state, options))
+        .or_else(|| choice_auditor_objecao(state, options))
+        .or_else(|| choice_trava_verdict(state, options))
         .or_else(|| choice_cinto_verdict(state, options))
         .or_else(|| choice_router(state, options))
         .or_else(|| choice_live_commerce(state, options))
@@ -11039,6 +11802,9 @@ fn choice_kit_family_rule<'a>(
 
 fn noul_kit_family_assessment(state: &str, q: &JevQuestionInput) -> Option<NoulAssessment> {
     noul_ura_irritated(state, q)
+        .or_else(|| noul_checagem_fonte(state, q))
+        .or_else(|| noul_auditor_script(state, q))
+        .or_else(|| noul_trava_irreversible(state, q))
         .or_else(|| noul_cinto_outside(state, q))
         .or_else(|| noul_router_multi(state, q))
         .or_else(|| noul_facilitator_owner(state, q))
@@ -27808,11 +28574,25 @@ impl JevTypedJudgeEngine {
         // An equal lexical match across every rubric level is not evidence
         // for any particular level. Break that tie only when a feature
         // described by one rubric level is actually found in the target.
-        if let Some(level) = score_scam_call_risk(
+        if let Some(level) = score_trava_risk(
             state,
             &criteria_strs,
             q.instructions.as_deref().unwrap_or(""),
         )
+        .or_else(|| {
+            score_auditor_interest(
+                state,
+                &criteria_strs,
+                q.instructions.as_deref().unwrap_or(""),
+            )
+        })
+        .or_else(|| {
+            score_scam_call_risk(
+                state,
+                &criteria_strs,
+                q.instructions.as_deref().unwrap_or(""),
+            )
+        })
         .or_else(|| score_quantified_moving_scope(&criteria_strs, state_norm))
         .or_else(|| score_mention_reach(&criteria_strs, state_norm))
         .or_else(|| score_budget_against_market(&criteria_strs, state_norm))

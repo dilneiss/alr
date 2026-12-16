@@ -3,7 +3,6 @@
 // automáticos para detectar bugs. Cada achado volta ao Jev para triagem (bug real? severidade? categoria?).
 import fs from 'node:fs';
 import path from 'node:path';
-import { chromium } from 'playwright';
 
 // ---------------- vocabulário de ataque (critérios = política) ----------------
 export const VALORES = {
@@ -147,6 +146,12 @@ export class QaRun {
   async run() {
     const t0 = Date.now();
     this.emit('inicio', { maxSteps: this.maxSteps, maxMs: this.maxMs });
+    let chromium;
+    try {
+      ({ chromium } = await import('playwright'));
+    } catch {
+      throw new Error('Playwright is not installed for the QA app. Run "npm install" in examples/kit-jev/apps/qa to enable live browser runs.');
+    }
     // usa o Chrome instalado (o Chromium do Playwright pode não estar baixado nesta máquina).
     // Aqui é ESM: 'require' não existe, então a checagem usa o fs importado no topo — com require a lista
     // inteira dava false e o app morria em "Executable doesn't exist ... chrome-headless-shell".

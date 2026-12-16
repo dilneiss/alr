@@ -23,6 +23,8 @@ COPY Cargo.toml Cargo.lock ./
 COPY crates/ crates/
 COPY data/kit_jev_100.json data/
 COPY static/ static/
+COPY examples/kit-jev/apps/ examples/kit-jev/apps/
+COPY examples/kit-jev/shared/ examples/kit-jev/shared/
 
 # Build ALR release binary against the committed lockfile (pass --build-arg CARGO_FEATURE_FLAGS="--no-default-features" for zero-ONNX minimal image)
 ARG CARGO_FEATURE_FLAGS=""

@@ -9,10 +9,13 @@
 use parking_lot::Mutex;
 use serde_json::{json, Value};
 use std::collections::{HashMap, HashSet};
+use std::io::Read;
 use std::net::TcpListener;
-use std::path::PathBuf;
+use std::path::{Component, Path, PathBuf};
 use std::process::{Child, Command, Stdio};
 use std::time::{Duration, Instant};
+
+const EMBEDDED_SOURCES: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/kit_jev_sources.bin.gz"));
 
 struct RunningKitWork {
     child: Child,
@@ -23,7 +26,7 @@ struct RunningKitWork {
 
 pub struct KitWorkRuntime {
     playground_port: u16,
-    source_root: Option<PathBuf>,
+    source_root: Result<PathBuf, String>,
     base_dir: PathBuf,
     works: Mutex<HashMap<String, RunningKitWork>>,
     cancelled: Mutex<HashSet<String>>,
@@ -36,15 +39,121 @@ fn find_source_root() -> Option<PathBuf> {
             candidates.push(PathBuf::from(configured));
         }
     }
-    candidates.push(PathBuf::from("."));
-    candidates.push(PathBuf::from("../.."));
+    if let Ok(cwd) = std::env::current_dir() {
+        for ancestor in cwd.ancestors().take(5) {
+            candidates.push(ancestor.to_path_buf());
+        }
+    }
+    if let Ok(exe) = std::env::current_exe() {
+        if let Some(parent) = exe.parent() {
+            for ancestor in parent.ancestors().take(6) {
+                candidates.push(ancestor.to_path_buf());
+            }
+        }
+    }
     candidates.push(PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../.."));
     for candidate in candidates {
-        if candidate.join("examples/kit-jev/apps").is_dir() {
+        if candidate.join("examples/kit-jev/apps").is_dir()
+            && candidate.join("examples/kit-jev/shared").is_dir()
+        {
             return candidate.canonicalize().ok().or(Some(candidate));
         }
     }
     None
+}
+
+fn bundle_fingerprint(bytes: &[u8]) -> u64 {
+    let mut hash = 0xcbf29ce484222325u64;
+    for byte in bytes {
+        hash ^= u64::from(*byte);
+        hash = hash.wrapping_mul(0x100000001b3);
+    }
+    hash
+}
+
+fn read_u32(bytes: &[u8], cursor: &mut usize) -> Result<u32, String> {
+    let end = cursor
+        .checked_add(4)
+        .filter(|end| *end <= bytes.len())
+        .ok_or_else(|| "truncated Kit JEV source bundle".to_string())?;
+    let value = u32::from_le_bytes(bytes[*cursor..end].try_into().unwrap_or([0; 4]));
+    *cursor = end;
+    Ok(value)
+}
+
+fn read_u64(bytes: &[u8], cursor: &mut usize) -> Result<u64, String> {
+    let end = cursor
+        .checked_add(8)
+        .filter(|end| *end <= bytes.len())
+        .ok_or_else(|| "truncated Kit JEV source bundle".to_string())?;
+    let value = u64::from_le_bytes(bytes[*cursor..end].try_into().unwrap_or([0; 8]));
+    *cursor = end;
+    Ok(value)
+}
+
+/// Extracts the embedded Kit JEV sources once per binary fingerprint into the
+/// runtime data directory. This keeps the Playground usable from a standalone
+/// binary or any working directory outside the repository checkout.
+fn extract_embedded_sources(base_dir: &Path) -> Result<PathBuf, String> {
+    let target = base_dir.join("kit_sources");
+    let marker = target.join(".bundle-fingerprint");
+    let fingerprint = format!("{:016x}", bundle_fingerprint(EMBEDDED_SOURCES));
+    if target.join("examples/kit-jev/apps").is_dir()
+        && std::fs::read_to_string(&marker).ok().as_deref() == Some(fingerprint.as_str())
+    {
+        return Ok(target);
+    }
+    let _ = std::fs::remove_dir_all(&target);
+    std::fs::create_dir_all(&target).map_err(|error| {
+        format!("could not create the embedded Kit JEV source directory: {error}")
+    })?;
+    let mut decoder = flate2::read::GzDecoder::new(EMBEDDED_SOURCES);
+    let mut archive = Vec::new();
+    decoder
+        .read_to_end(&mut archive)
+        .map_err(|error| format!("could not decompress the embedded Kit JEV sources: {error}"))?;
+    if !archive.starts_with(b"ALRKS1\0") {
+        return Err("invalid embedded Kit JEV source bundle".to_string());
+    }
+    let mut cursor = 7usize;
+    while cursor < archive.len() {
+        let path_len = read_u32(&archive, &mut cursor)? as usize;
+        let data_len = read_u64(&archive, &mut cursor)? as usize;
+        let path_end = cursor
+            .checked_add(path_len)
+            .filter(|end| *end <= archive.len())
+            .ok_or_else(|| "truncated Kit JEV source path".to_string())?;
+        let relative = std::str::from_utf8(&archive[cursor..path_end])
+            .map_err(|_| "invalid Kit JEV source path encoding".to_string())?;
+        cursor = path_end;
+        let data_end = cursor
+            .checked_add(data_len)
+            .filter(|end| *end <= archive.len())
+            .ok_or_else(|| "truncated Kit JEV source data".to_string())?;
+        let relative_path = Path::new(relative);
+        if relative_path.is_absolute()
+            || relative_path
+                .components()
+                .any(|part| !matches!(part, Component::Normal(_)))
+        {
+            return Err(format!(
+                "unsafe path in embedded Kit JEV sources: {relative}"
+            ));
+        }
+        let destination = target.join("examples/kit-jev").join(relative_path);
+        if let Some(parent) = destination.parent() {
+            std::fs::create_dir_all(parent).map_err(|error| {
+                format!("could not create embedded Kit JEV source folder: {error}")
+            })?;
+        }
+        std::fs::write(&destination, &archive[cursor..data_end]).map_err(|error| {
+            format!("could not write embedded Kit JEV source {relative}: {error}")
+        })?;
+        cursor = data_end;
+    }
+    std::fs::write(&marker, fingerprint)
+        .map_err(|error| format!("could not write the Kit JEV bundle marker: {error}"))?;
+    Ok(target)
 }
 
 fn is_valid_work_id(id: &str) -> bool {
@@ -82,9 +191,12 @@ impl KitWorkRuntime {
     pub fn new(playground_port: u16, data_dir: &std::path::Path) -> Self {
         let base_dir = data_dir.join("kit_work_runtime");
         let _ = std::fs::create_dir_all(&base_dir);
+        let source_root = find_source_root()
+            .ok_or_else(|| "no Kit JEV checkout found".to_string())
+            .or_else(|_| extract_embedded_sources(&base_dir));
         Self {
             playground_port,
-            source_root: find_source_root(),
+            source_root,
             base_dir,
             works: Mutex::new(HashMap::new()),
             cancelled: Mutex::new(HashSet::new()),
@@ -106,7 +218,7 @@ impl KitWorkRuntime {
         let root = self
             .source_root
             .as_ref()
-            .ok_or_else(|| "Kit JEV work sources are not available in this checkout".to_string())?;
+            .map_err(|error| format!("Kit JEV work sources are unavailable: {error}"))?;
         let script = if app.modelo {
             root.join("examples")
                 .join("kit-jev")
@@ -200,7 +312,7 @@ impl KitWorkRuntime {
         let gateway_url = format!("http://127.0.0.1:{}", self.playground_port);
         let mut command = Command::new("node");
         command.arg(&script);
-        if let Some(root) = &self.source_root {
+        if let Ok(root) = &self.source_root {
             command.current_dir(root);
         }
         for (key, _) in std::env::vars_os() {

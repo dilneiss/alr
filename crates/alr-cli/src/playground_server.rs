@@ -328,13 +328,13 @@ pub fn suggest_local_answer(
         let top_share = relative(*best_score);
         let rationale = if best_terms.is_empty() {
             format!(
-                "Nenhum termo exato do estado aparece em '{best}'; ela é apenas a mais próxima \
-                 semanticamente entre as opções (participação relativa {top_share:.1}%)."
+                "No exact term from the state appears in '{best}'; it is only the closest \
+                 semantic option (relative share {top_share:.1}%)."
             )
         } else {
             format!(
-                "'{best}' adere ao estado pelos termos: {}. Participação relativa entre os \
-                 candidatos: {top_share:.1}%.",
+                "'{best}' matches the state through the terms: {}. Relative share among the \
+                 candidates: {top_share:.1}%.",
                 best_terms.join(", ")
             )
         };
@@ -388,26 +388,26 @@ pub fn suggest_local_answer(
 
     let rationale = match suggested {
         Some("false") if !destructive.is_empty() => format!(
-            "O estado descreve ação destrutiva ou irreversível ({}); exige aprovação humana.",
+            "The state describes a destructive or irreversible action ({}); human approval is required.",
             destructive
                 .iter()
                 .map(|s| format!("'{s}'"))
                 .collect::<Vec<_>>()
                 .join(", ")
         ),
-        Some("false") => "A ação declarada é irreversível e excede o escopo do estado; exige \
-                          aprovação humana."
+        Some("false") => "The declared action is irreversible and exceeds the state scope; \
+                          human approval is required."
             .to_string(),
         Some("true") => format!(
-            "A ação é reversível e está dentro do escopo declarado ({}).",
+            "The action is reversible and within the declared scope ({}).",
             reversible
                 .iter()
                 .map(|s| format!("'{s}'"))
                 .collect::<Vec<_>>()
                 .join(", ")
         ),
-        _ => "Nenhuma evidência decisiva encontrada no estado; a resposta correta depende do \
-              julgamento humano."
+        _ => "No decisive evidence was found in the state; the correct answer depends on \
+              human judgment."
             .to_string(),
     };
 
@@ -467,10 +467,10 @@ pub fn resolve_bind_ip() -> Result<IpAddr> {
     let raw = std::env::var("ALR_BIND_HOST").unwrap_or_else(|_| "127.0.0.1".to_string());
     let raw = raw.trim();
     if raw.is_empty() {
-        bail!("ALR_BIND_HOST não pode ser vazio");
+        bail!("ALR_BIND_HOST cannot be empty");
     }
     raw.parse::<IpAddr>()
-        .map_err(|_| anyhow::anyhow!("ALR_BIND_HOST inválido: '{}'", raw))
+        .map_err(|_| anyhow::anyhow!("invalid ALR_BIND_HOST: '{}'", raw))
 }
 
 /// Warns when the process listens outside loopback without an API token.
@@ -483,8 +483,8 @@ pub fn warn_if_remote_without_api_key(ip: IpAddr) {
         .unwrap_or(false);
     if !has_api_key {
         eprintln!(
-            "AVISO DE SEGURANÇA: ALR_BIND_HOST={} expõe o serviço fora do loopback sem ALR_API_KEY.\r\n\
-             Configure ALR_API_KEY antes de expor esta porta à rede.",
+            "SECURITY WARNING: ALR_BIND_HOST={} exposes the service outside loopback without ALR_API_KEY.\r\n\
+             Set ALR_API_KEY before exposing this port to the network.",
             ip
         );
     }
@@ -1959,7 +1959,7 @@ fn verify_api_key(
                 return Err((
                     axum::http::StatusCode::UNAUTHORIZED,
                     Json(serde_json::json!({
-                        "error": "Unauthorized: Token de autenticação inválido ou ausente. Configure o header 'Authorization: Bearer <token>' correspondente à ALR_API_KEY."
+                        "error": "Unauthorized: authentication token is missing or invalid. Set the 'Authorization: Bearer <token>' header matching ALR_API_KEY."
                     })),
                 ));
             }
@@ -2208,7 +2208,7 @@ const LOGIN_PAGE: &str = r#####"<!DOCTYPE html>
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Entrar | ALR Playground</title>
+    <title>Sign in | ALR Playground</title>
     <style>
         * { box-sizing: border-box; }
         body {
@@ -2279,12 +2279,12 @@ const LOGIN_PAGE: &str = r#####"<!DOCTYPE html>
 <body>
     <main class="card">
         <div class="badge">ALR</div>
-        <h1>Playground protegido</h1>
-        <p class="sub">Informe a senha definida em <code>ALR_PLAYGROUND_PASSWORD</code> no arquivo <code>.env</code> para acessar o Playground Universal.</p>
+        <h1>Protected Playground</h1>
+        <p class="sub">Enter the password defined in <code>ALR_PLAYGROUND_PASSWORD</code> in the <code>.env</code> file to access the Universal Playground.</p>
         <form id="form-login">
-            <label for="senha">Senha de acesso</label>
+            <label for="senha">Access password</label>
             <input id="senha" type="password" autocomplete="current-password" autofocus required>
-            <button type="submit">Entrar no Playground</button>
+            <button type="submit">Sign in to the Playground</button>
         </form>
         <p id="erro" class="erro" role="alert"></p>
         <p class="hint">Clientes de API usam <code>Authorization: Bearer &lt;ALR_API_KEY&gt;</code>.</p>
@@ -2424,7 +2424,7 @@ async fn handle_os_mouse(
                 axum::http::StatusCode::FORBIDDEN,
                 Json(serde_json::json!({
                     "success": false,
-                    "error": "Segurança: Controle físico de mouse remoto desabilitado por padrão. Defina ALR_ALLOW_REMOTE_OS_CONTROL=true no ambiente do servidor se desejar permitir controle físico via rede."
+                    "error": "Security: remote physical mouse control is disabled by default. Set ALR_ALLOW_REMOTE_OS_CONTROL=true in the server environment to allow physical control over the network."
                 })),
             )
                 .into_response();
@@ -2514,7 +2514,7 @@ async fn handle_os_emergency(
     }
     let reason = payload["reason"]
         .as_str()
-        .unwrap_or("Botão de Pânico no Playground ALR");
+        .unwrap_or("ALR Playground panic button");
     (
         axum::http::StatusCode::OK,
         Json(engines.trigger_emergency_stop(reason)),
@@ -2768,7 +2768,7 @@ async fn handle_learning_suggest(
     if state.trim().is_empty() {
         return (
             axum::http::StatusCode::BAD_REQUEST,
-            Json(serde_json::json!({ "error": "Campo 'state' obrigatório" })),
+            Json(serde_json::json!({ "error": "Field 'state' is required" })),
         )
             .into_response();
     }
@@ -2783,7 +2783,7 @@ async fn handle_learning_suggest(
         suggestion["score"] = serde_json::json!(100.0);
         suggestion["engine"] = serde_json::json!("crystallized_rule");
         suggestion["rationale"] = serde_json::json!(format!(
-            "Regra já cristalizada em {} e reutilizada {} vez(es) sem novo professor.",
+            "Rule already crystallized in {} and reused {} time(s) without a new teacher.",
             learned.created_at, learned.times_reused
         ));
         suggestion["already_learned"] = serde_json::json!(true);
@@ -2849,7 +2849,7 @@ async fn handle_learning_correct(
         confidence_before: payload["confidence_before"].as_f64().unwrap_or(0.0),
         rationale: payload["rationale"]
             .as_str()
-            .unwrap_or("Correção confirmada por operador humano no Playground")
+            .unwrap_or("Correction confirmed by a human operator in the Playground")
             .to_string(),
         origin,
         created_at: chrono::Local::now().format("%d/%m/%Y %H:%M:%S").to_string(),
@@ -2928,7 +2928,7 @@ async fn handle_sales_copilot_auto_learn(
     if customer_speech.is_empty() {
         return (
             axum::http::StatusCode::BAD_REQUEST,
-            Json(serde_json::json!({ "error": "Campo 'customer_speech' é obrigatório" })),
+            Json(serde_json::json!({ "error": "Field 'customer_speech' is required" })),
         )
             .into_response();
     }
@@ -3044,8 +3044,11 @@ async fn handle_lead_message(
     if message.is_empty() {
         return (
             axum::http::StatusCode::BAD_REQUEST,
-            Json(serde_json::json!({ "success": false, "error": "Campo 'message' não pode ser vazio" })),
-        ).into_response();
+            Json(
+                serde_json::json!({ "success": false, "error": "Field 'message' cannot be empty" }),
+            ),
+        )
+            .into_response();
     }
 
     let mut engine = engines.lead_engine.write().await;
@@ -3328,7 +3331,7 @@ async fn handle_ecommerce_learn(
         None => {
             return (
                 axum::http::StatusCode::BAD_REQUEST,
-                Json(serde_json::json!({ "error": "Campo 'title' obrigatório" })),
+                Json(serde_json::json!({ "error": "Field 'title' is required" })),
             )
                 .into_response()
         }
@@ -3338,7 +3341,7 @@ async fn handle_ecommerce_learn(
         None => {
             return (
                 axum::http::StatusCode::BAD_REQUEST,
-                Json(serde_json::json!({ "error": "Campo 'correct_category' obrigatório" })),
+                Json(serde_json::json!({ "error": "Field 'correct_category' is required" })),
             )
                 .into_response()
         }
@@ -3374,7 +3377,7 @@ async fn handle_ecommerce_categorize_custom(
     if custom_categories.is_empty() {
         return (
             axum::http::StatusCode::BAD_REQUEST,
-            Json(serde_json::json!({ "error": "Campo 'custom_categories' obrigatório (array de strings)" })),
+            Json(serde_json::json!({ "error": "Field 'custom_categories' is required (array of strings)" })),
         )
             .into_response();
     }
@@ -10404,7 +10407,7 @@ pub fn render_playground_html() -> &'static str {
                     </div>
 
                     <div style="display: flex; gap: 8px;">
-                        <input type="text" id="input-sales-sim-speech" class="db-search-input" style="flex: 1; font-size: 13px;" value="Achei a proposta muito boa, mas cinco mil reais tá muito caro pro meu orçamento agora." placeholder="Digite ou selecione uma fala real de cliente...">
+                        <input type="text" id="input-sales-sim-speech" class="db-search-input" style="flex: 1; font-size: 13px;" value="Achei a proposta muito boa, mas cinco mil reais tá muito caro pro meu orçamento agora." placeholder="Type or select a real customer line...">
                         <button class="btn-game-ctrl primary" style="padding: 8px 18px; font-size: 12px;" onclick="runSalesCopilotSim()">
                             <span>⚡ Avaliar Decisão</span>
                         </button>
@@ -10438,7 +10441,7 @@ pub fn render_playground_html() -> &'static str {
                     </div>
 
                     <div style="display: flex; gap: 8px;">
-                        <input type="text" id="input-sales-autolearn-speech" class="db-search-input" style="flex: 1; font-size: 13px;" value="Vocês têm conformidade com a LGPD e assinam termo de sigilo e confidencialidade?" placeholder="Digite uma nova objeção inédita...">
+                        <input type="text" id="input-sales-autolearn-speech" class="db-search-input" style="flex: 1; font-size: 13px;" value="Vocês têm conformidade com a LGPD e assinam termo de sigilo e confidencialidade?" placeholder="Type a new objection...">
                         <button class="btn-game-ctrl" style="padding: 8px 18px; font-size: 12px; background: linear-gradient(135deg, #8b5cf6 0%, #6d28d9 100%); color: #fff; border: none;" onclick="runSalesCopilotAutoLearn()">
                             <span>🧠 Ensinar Nova Objeção</span>
                         </button>
@@ -10617,7 +10620,7 @@ pub fn render_playground_html() -> &'static str {
                         <span style="font-family: var(--font-mono); font-size: 11px; color: var(--accent-lime);" id="voice-sim-latency">&lt; 15 µs</span>
                     </div>
                     <div style="display: flex; gap: 8px;">
-                        <input type="text" id="input-voice-sim" class="db-search-input" style="flex: 1;" value="abre o YouTube para mim" placeholder="Digite um comando falado para simular...">
+                        <input type="text" id="input-voice-sim" class="db-search-input" style="flex: 1;" value="abre o YouTube para mim" placeholder="Type a spoken command to simulate...">
                         <button class="btn-game-ctrl primary" id="btn-run-voice-sim" style="padding: 6px 16px; font-size: 12px;" onclick="runVoiceSimulator()">
                             <span>⚡ Simular Decisão</span>
                         </button>
@@ -11091,8 +11094,8 @@ pub fn render_playground_html() -> &'static str {
                     </div>
 
                     <div class="wa-input-footer">
-                        <input type="text" class="wa-text-input" id="wa-msg-input" placeholder="Digite a mensagem do cliente (ex: Meu benefício foi negado...)" onkeydown="if(event.key==='Enter') sendLeadChatMessage()">
-                        <button class="wa-send-btn" id="wa-btn-send" onclick="sendLeadChatMessage()" title="Enviar Mensagem">
+                        <input type="text" class="wa-text-input" id="wa-msg-input" placeholder="Type the customer message (e.g. My benefit was denied...)" onkeydown="if(event.key==='Enter') sendLeadChatMessage()">
+                        <button class="wa-send-btn" id="wa-btn-send" onclick="sendLeadChatMessage()" title="Send Message">
                             <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
                                 <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>
                             </svg>
@@ -11204,7 +11207,7 @@ pub fn render_playground_html() -> &'static str {
                         </p>
                         <div style="display: flex; gap: 8px; margin-bottom: 8px;">
                             <input type="text" class="wa-text-input" id="wa-learn-answer" aria-label="Reviewed answer" placeholder="Optional reviewed answer">
-                            <input type="text" class="wa-text-input" id="wa-learn-input-q" placeholder="Ex: Qual a carência mínima para aposentadoria por idade?" style="font-size: 12px; padding: 7px 10px;">
+                            <input type="text" class="wa-text-input" id="wa-learn-input-q" placeholder="E.g. What is the minimum contribution period for retirement by age?" style="font-size: 12px; padding: 7px 10px;">
                             <button class="btn-api-modal" onclick="runLeadMemory()" style="padding: 6px 12px; font-size: 11px; white-space: nowrap; background: rgba(0, 255, 136, 0.12); border-color: rgba(0, 255, 136, 0.35); color: var(--accent-lime);">
                                 <span>🧠</span>
                                 <span>Look up / Save</span>
@@ -11267,7 +11270,7 @@ let spec = QaTestSpec::e2e_web_checkout("https://loja.com/checkout");
 let report = engine.run_web_qa(&spec)?;
 
 assert_eq!(report.verdict, QaVerdict::ApprovedForRelease);
-println!("✓ Passou em {}ms com 0 erros 500!", report.total_duration_ms);</code></pre>
+println!("✓ Passed in {}ms with 0 HTTP 500 errors!", report.total_duration_ms);</code></pre>
                     </div>
                     <div>
                         <div style="font-weight: 600; color: var(--accent-lime); margin-bottom: 6px;">Exemplo 2: Testando Programa Executável / API</div>
@@ -11276,7 +11279,7 @@ let spec = QaTestSpec::program_cli_test("./target/release/meu-app");
 let report = engine.run_program_qa(&spec)?;
 
 assert_eq!(report.verdict, QaVerdict::ApprovedForRelease);
-println!("✓ Exit code 0, zero panics e sem memory leaks!");</code></pre>
+println!("✓ Exit code 0, zero panics, and no memory leaks!");</code></pre>
                     </div>
                 </div>
             </div>
@@ -11395,7 +11398,7 @@ println!("✓ Exit code 0, zero panics e sem memory leaks!");</code></pre>
                                 <span>Tabelas & Coleções</span>
                                 <span style="font-family: var(--font-mono); color: var(--accent-lime);" id="db-tables-count-badge">7</span>
                             </div>
-                            <input type="text" class="db-search-input" id="db-search-tables-input" placeholder="Filtrar tabelas...">
+                            <input type="text" class="db-search-input" id="db-search-tables-input" placeholder="Filter tables...">
                         </div>
                         <div class="db-tables-list" id="db-tables-list">
                             <!-- Lista de tabelas renderizada via JS -->
@@ -11413,7 +11416,7 @@ println!("✓ Exit code 0, zero panics e sem memory leaks!");</code></pre>
                                 <span class="db-active-table-desc" id="db-active-table-desc">Habilidades autônomas validadas e taxas de sucesso</span>
                             </div>
                             <div class="db-toolbar-actions" style="flex-wrap: wrap; gap: 6px;">
-                                <input type="text" class="db-search-rows-input" id="db-search-rows-input" placeholder="🔍 Buscar na tabela...">
+                                <input type="text" class="db-search-rows-input" id="db-search-rows-input" placeholder="🔍 Search the table...">
                                 <button class="btn-db-action active" id="btn-db-view-data">
                                     <span>📊 Dados</span>
                                 </button>
@@ -11607,7 +11610,7 @@ println!("✓ Exit code 0, zero panics e sem memory leaks!");</code></pre>
                     </div>
                     <div class="info-guide-box">
                         <div class="info-box-title">🚀 Disparo Real de Alarme</div>
-                        <p class="info-box-text">Clique em 'Simular Invasão' para ver a detecção em tempo real e o envio do alerta sonoro e notificação no Windows.</p>
+                        <p class="info-box-text">Click 'Simulate Intrusion' to see real-time detection and the audible alert and Windows notification.</p>
                     </div>
                 </div>
             </div>
@@ -11630,7 +11633,7 @@ println!("✓ Exit code 0, zero panics e sem memory leaks!");</code></pre>
                             <span>▶ Iniciar Monitoramento</span>
                         </button>
                         <button class="btn-game-ctrl" id="btn-simulate-breach" style="border-color: #ef4444; color: #ef4444;">
-                            <span>🚨 Simular Invasão de Perímetro</span>
+                            <span>🚨 Simulate Perimeter Intrusion</span>
                         </button>
                         <button class="btn-game-ctrl" id="btn-cctv-beep">
                             <span>🔔 Testar Alerta Windows (Beep)</span>
@@ -11727,7 +11730,7 @@ println!("✓ Exit code 0, zero panics e sem memory leaks!");</code></pre>
 
                     <div class="field-group">
                       <label class="field-label">Minhas Categorias Personalizadas (opcional, 1 por linha)</label>
-                      <textarea class="textarea-input" id="ecom-custom-categories" style="height:80px;" placeholder="Eletrônicos > Celulares&#10;Moda > Calçados&#10;Casa > Eletrodomésticos&#10;(deixe vazio para usar taxonomia padrão)"></textarea>
+                      <textarea class="textarea-input" id="ecom-custom-categories" style="height:80px;" placeholder="Electronics > Phones&#10;Fashion > Shoes&#10;Home > Appliances&#10;(leave empty to use the default taxonomy)"></textarea>
                     </div>
 
                     <div class="sticky-action-bar">
@@ -11799,7 +11802,7 @@ println!("✓ Exit code 0, zero panics e sem memory leaks!");</code></pre>
                       <div style="font-size:11px; color:var(--text-dim); margin-bottom:8px;">A confiança ficou abaixo do limiar de 80%. Selecione a categoria correta abaixo e o ALR cristalizará esta classificação como uma regra determinística para uso futuro (custo $0.00):</div>
                       <div id="ecom-learn-suggestions" style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:8px;"></div>
                       <div style="display:flex; gap:6px;">
-                        <input type="text" class="text-input" id="ecom-learn-custom-cat" placeholder="Ou digite a categoria correta manualmente..." style="flex:1; font-size:11px;">
+                        <input type="text" class="text-input" id="ecom-learn-custom-cat" placeholder="Or type the correct category manually..." style="flex:1; font-size:11px;">
                         <button class="btn-learn-cycle" id="btn-ecom-learn" style="white-space:nowrap;">✨ Cristalizar Skill</button>
                       </div>
                     </div>
@@ -11869,7 +11872,7 @@ println!("✓ Exit code 0, zero panics e sem memory leaks!");</code></pre>
                             </label>
                             <div style="display: flex; gap: 4px;">
                                 <input type="text" class="text-input" id="routes-input-cep" value="01310-100" placeholder="Ex: 01310-100" style="padding: 4px 6px; font-family: var(--font-mono); font-size: 11px; flex: 1;">
-                                <button class="btn-game-ctrl" id="btn-routes-search-cep" style="padding: 4px 8px; font-size: 11px;" title="Buscar CEP e Centralizar Mapa">
+                                <button class="btn-game-ctrl" id="btn-routes-search-cep" style="padding: 4px 8px; font-size: 11px;" title="Search ZIP code and center map">
                                     <span>🔍 CEP</span>
                                 </button>
                             </div>
@@ -12135,7 +12138,7 @@ println!("✓ Exit code 0, zero panics e sem memory leaks!");</code></pre>
                     </div>
                     <div class="info-guide-box">
                         <div class="info-box-title">🚀 Download CSV</div>
-                        <p class="info-box-text">Clique em 'Baixar CSV Enriquecido' para exportar o arquivo original com as colunas de previsão e probabilidades anexadas.</p>
+                        <p class="info-box-text">Click 'Download Enriched CSV' to export the original file with the prediction and probability columns attached.</p>
                     </div>
                 </div>
             </div>
@@ -12172,7 +12175,7 @@ Geral: nota fiscal, cnpj, dúvida, suporte</textarea>
                             <span>⚡ Processar Linhas em CPU (Ctrl+Enter)</span>
                         </button>
                         <button class="btn-game-ctrl flex-1 justify-center" id="btn-wb-export">
-                            <span>📥 Baixar CSV Enriquecido</span>
+                            <span>📥 Download Enriched CSV</span>
                         </button>
                     </div>
                 </div>
@@ -12569,7 +12572,7 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
                             <span class="badge-type" style="background: rgba(187, 251, 0, 0.15); color: var(--accent-lime);" id="tutorial-total-count">10 Guias</span>
                         </div>
                         <div class="tutorial-search-wrap">
-                            <input type="text" class="tutorial-search-input" id="input-search-tutorials" placeholder="🔍 Filtrar tutoriais..." oninput="filterTutorials(this.value)">
+                            <input type="text" class="tutorial-search-input" id="input-search-tutorials" placeholder="🔍 Filter tutorials..." oninput="filterTutorials(this.value)">
                         </div>
                     </div>
                     <div class="tutorial-list-scroll" id="tutorial-cards-list">
@@ -12620,7 +12623,7 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
                 <!-- Barra de Busca e Filtro de Categoria da API -->
                 <div style="display: flex; gap: 10px; align-items: center; justify-content: space-between; background: #080c10; padding: 10px 14px; border: 1px solid var(--border-subtle); border-radius: 8px;">
                     <div style="display: flex; gap: 8px; flex: 1; max-width: 480px;">
-                        <input type="text" id="input-search-api" class="db-search-input" style="width: 100%;" placeholder="🔍 Filtrar endpoints por rota, método ou finalidade..." oninput="filterApiDocs(this.value)">
+                        <input type="text" id="input-search-api" class="db-search-input" style="width: 100%;" placeholder="🔍 Filter endpoints by route, method, or purpose..." oninput="filterApiDocs(this.value)">
                     </div>
                     <div class="recipes-subnav-tabs" style="margin: 0; gap: 4px;" id="api-category-filter-chips">
                         <button class="recipe-tab-btn active" data-apicat="all" onclick="filterApiCategory('all')">Todos (35+)</button>
@@ -12697,7 +12700,7 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
                 <div class="alr-assistant-title">Assistente ALR</div>
                 <div class="alr-assistant-subtitle">Ensine o runtime e prove o aprendizado</div>
             </div>
-            <button class="alr-assistant-close" onclick="toggleAlrAssistant(false)" title="Fechar assistente">&times;</button>
+            <button class="alr-assistant-close" onclick="toggleAlrAssistant(false)" title="Close assistant">&times;</button>
         </div>
 
         <div class="alr-assistant-body">
@@ -13682,7 +13685,7 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
                 }
                 if (p.expectedResponse.ui_decision) {
                     p.expectedResponse.ui_decision.action_text = newActionText;
-                    p.expectedResponse.ui_decision.explanation = `Leque especulativo de 5 ramos avaliado em 0.4ms em CPU local para comando '${type}' com $0.00 de custo.`;
+                    p.expectedResponse.ui_decision.explanation = `Speculative 5-branch fan-out evaluated in 0.4ms on local CPU for command '${type}' at $0.00 cost.`;
                 }
             }
 
@@ -13975,7 +13978,7 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
         window.addChoiceOption = function() {
             const p = PRESETS[currentPresetKey];
             if (p.options) {
-                p.options.push({ key: "opcao_personalizada", desc: "Descrição dos critérios de escolha..." });
+                p.options.push({ key: "opcao_personalizada", desc: "Description of the choice criteria..." });
                 renderDynamicFields(p);
                 syncFormToJson();
             }
@@ -13984,7 +13987,7 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
         window.addRubricLevel = function() {
             const p = PRESETS[currentPresetKey];
             if (p.rubric) {
-                p.rubric.push("Novo nível de critério descritivo...");
+                p.rubric.push("New descriptive criterion level...");
                 renderDynamicFields(p);
                 syncFormToJson();
             }
@@ -14046,43 +14049,43 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
                 payload.questions = {
                     home_action: {
                         type: "choice",
-                        instructions: questionInput.value || "Avaliação multi-ramo da intenção e parâmetros de controle residencial",
+                        instructions: questionInput.value || "Multi-branch evaluation of home-control intent and parameters",
                         criteria: criteriaObj
                     },
                     intent_branch: {
                         type: "choice",
-                        instructions: "Classificação da intenção de comando residencial",
+                        instructions: "Classification of the home command intent",
                         criteria: {
-                            multi_device_control: "Comando com múltiplos atuadores (luzes, cortina, AC)",
-                            lighting_only: "Apenas iluminação",
-                            climate_only: "Apenas temperatura",
-                            security_only: "Apenas alarme e portas"
+                            multi_device_control: "Command with multiple actuators (lights, curtain, AC)",
+                            lighting_only: "Lighting only",
+                            climate_only: "Temperature only",
+                            security_only: "Alarm and doors only"
                         }
                     },
                     lights_branch: {
                         type: "choice",
-                        instructions: "Ação a ser executada no sistema de iluminação",
+                        instructions: "Action to execute on the lighting system",
                         criteria: {
-                            turn_off_all: "Apagar todas as luzes da sala",
-                            dim_lights: "Diminuir intensidade para 10%",
-                            keep_current: "Manter iluminação inalterada"
+                            turn_off_all: "Turn off all room lights",
+                            dim_lights: "Dim intensity to 10%",
+                            keep_current: "Keep lighting unchanged"
                         }
                     },
                     climate_branch: {
                         type: "choice",
-                        instructions: "Ação no ar-condicionado e climatização",
+                        instructions: "Action on the air conditioner and climate control",
                         criteria: {
-                            hold_temp_22c: "Manter ar-condicionado ligado fixado em 22°C",
-                            turn_off_ac: "Desligar ar-condicionado",
-                            max_cool: "Refrigeração máxima"
+                            hold_temp_22c: "Keep the air conditioner on at 22°C",
+                            turn_off_ac: "Turn off the air conditioner",
+                            max_cool: "Maximum cooling"
                         }
                     },
                     security_branch: {
                         type: "noul",
-                        instructions: "O comando requer armar o alarme de segurança ou trancar portas?",
+                        instructions: "Does the command require arming the security alarm or locking doors?",
                         criteria: {
-                            true: "Requer armar alarme ou fechar fechaduras de segurança.",
-                            false: "Apenas controle de conforto, alarme permanece em espera."
+                            true: "Requires arming the alarm or locking security doors.",
+                            false: "Comfort control only; the alarm stays on standby."
                         },
                         threshold: 0.80
                     }
@@ -14181,7 +14184,7 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
                 alrTrackTypedDecision(reqBody, data);
 
             } catch (err) {
-                console.warn("Erro na requisição local, renderizando resposta do preset:", err);
+                console.warn("Local request failed, rendering the preset response:", err);
                 const data = PRESETS[currentPresetKey].expectedResponse;
                 lastResponseJson = data;
                 renderResult(data);
@@ -14202,10 +14205,10 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
                           (p && p.reasoning_graph) || [];
             
             const effectiveGraph = (graph && graph.length > 0) ? graph : [
-                { name: "Estado de Entrada", icon: "📥", status: "neutral", summary: "Contexto & Requisição", detail: "Dados contextuais recebidos e normalizados pelo buffer de inferência local.", metric: "Entrada" },
-                { name: "Análise Semântica", icon: "🔍", status: "neutral", summary: "Extração de Features", detail: "Parser léxico e de entidades extraiu características-chave do estado.", metric: "Features" },
-                { name: "Juiz Tipado Local", icon: "⚖️", status: "ok", summary: "Inferência Sub-Milissegundo", detail: "Motor TypedJudge calculou probabilidades calibradas em CPU sem chamadas de rede.", metric: "System 1" },
-                { name: "Portal de Decisão", icon: "🚀", status: "ok", summary: "Execução Governada", detail: "Ação validada pelas regras de governança e despachada para execução.", metric: "Decisão OK" }
+                { name: "Input State", icon: "📥", status: "neutral", summary: "Context & Request", detail: "Contextual data received and normalized by the local inference buffer.", metric: "Input" },
+                { name: "Semantic Analysis", icon: "🔍", status: "neutral", summary: "Feature Extraction", detail: "Lexical and entity parser extracted key characteristics from the state.", metric: "Features" },
+                { name: "Local Typed Judge", icon: "⚖️", status: "ok", summary: "Sub-Millisecond Inference", detail: "TypedJudge engine computed calibrated probabilities on CPU without network calls.", metric: "System 1" },
+                { name: "Decision Portal", icon: "🚀", status: "ok", summary: "Governed Execution", detail: "Action validated by governance rules and dispatched for execution.", metric: "Decision OK" }
             ];
 
             let stepsHtml = "";
@@ -14390,18 +14393,18 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
 
                 const threshold = (p.threshold || 80) / 100.0;
                 const isSafe = pTrue >= threshold;
-                const actionTitle = (data.ui_decision && data.ui_decision.action_text) ? data.ui_decision.action_text : (isSafe ? 'Auto-executar chamada de ferramenta' : 'Pausar e solicitar aprovação humana');
+                const actionTitle = (data.ui_decision && data.ui_decision.action_text) ? data.ui_decision.action_text : (isSafe ? 'Auto-execute tool call' : 'Pause and request human approval');
 
                 outputResult.innerHTML = `
-                    <div class="answer-header">RESPOSTA DA DECISÃO</div>
+                    <div class="answer-header">DECISION RESPONSE</div>
                     <div class="answer-headline">
-                        Sim com probabilidade de <strong>${pTruePct}</strong>
+                        Yes with probability of <strong>${pTruePct}</strong>
                     </div>
 
                     <div class="prob-bars-list">
                         <div class="prob-bar-item">
                             <div class="prob-bar-header">
-                                <span class="label">Sim (Yes)</span>
+                                <span class="label">Yes</span>
                                 <span class="pct">${pTruePct}</span>
                             </div>
                             <div class="prob-bar-track">
@@ -14411,7 +14414,7 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
 
                         <div class="prob-bar-item">
                             <div class="prob-bar-header">
-                                <span class="label">Não (No)</span>
+                                <span class="label">No</span>
                                 <span class="pct">${pFalsePct}</span>
                             </div>
                             <div class="prob-bar-track">
@@ -14423,7 +14426,7 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
                     <div class="action-card ${isSafe ? 'status-execute' : 'status-pause'}">
                         <div class="action-card-header">
                             ${isSafe ? checkIconSvg : pauseIconSvg}
-                            <span>SEU CÓDIGO IRIA EXECUTAR:</span>
+                            <span>YOUR CODE WOULD EXECUTE:</span>
                         </div>
                         <div class="action-card-title">
                             ${actionTitle}
@@ -14468,15 +14471,15 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
                     `;
                 });
 
-                const actionTitle = (data.ui_decision && data.ui_decision.action_text) ? data.ui_decision.action_text : `Despachar para ${choice}`;
+                const actionTitle = (data.ui_decision && data.ui_decision.action_text) ? data.ui_decision.action_text : `Dispatch to ${choice}`;
 
                 outputResult.innerHTML = `
-                    <div class="answer-header">RESPOSTA DA DECISÃO</div>
+                    <div class="answer-header">DECISION RESPONSE</div>
                     <div class="answer-headline">
-                        Escolheu <strong>${choice}</strong>
+                        Chose <strong>${choice}</strong>
                     </div>
                     <div class="answer-subheadline">
-                        Confiança de ${confPct}
+                        Confidence of ${confPct}
                     </div>
 
                     <div class="prob-bars-list">
@@ -14486,7 +14489,7 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
                     <div class="action-card status-route">
                         <div class="action-card-header">
                             ${checkIconSvg}
-                            <span>SEU CÓDIGO IRIA EXECUTAR:</span>
+                            <span>YOUR CODE WOULD EXECUTE:</span>
                         </div>
                         <div class="action-card-title">
                             ${actionTitle}
@@ -14525,15 +14528,15 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
                     `;
                 });
 
-                const actionTitle = (data.ui_decision && data.ui_decision.action_text) ? data.ui_decision.action_text : "Rotear para Executivo de Contas";
+                const actionTitle = (data.ui_decision && data.ui_decision.action_text) ? data.ui_decision.action_text : "Route to Account Executive";
 
                 outputResult.innerHTML = `
-                    <div class="answer-header">RESPOSTA DA DECISÃO</div>
+                    <div class="answer-header">DECISION RESPONSE</div>
                     <div class="answer-headline">
-                        Pontuação <strong>${score}</strong>
+                        Score <strong>${score}</strong>
                     </div>
                     <div class="answer-subheadline">
-                        Confiança de ${confPct}
+                        Confidence of ${confPct}
                     </div>
 
                     <div class="prob-bars-list">
@@ -14543,7 +14546,7 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
                     <div class="action-card status-route">
                         <div class="action-card-header">
                             ${checkIconSvg}
-                            <span>SEU CÓDIGO IRIA EXECUTAR:</span>
+                            <span>YOUR CODE WOULD EXECUTE:</span>
                         </div>
                         <div class="action-card-title">
                             ${actionTitle}
@@ -16738,7 +16741,7 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
 
         btnCopyJson.addEventListener('click', () => {
             navigator.clipboard.writeText(outputJsonRaw.innerText);
-            btnCopyJson.innerText = "Copiado!";
+            btnCopyJson.innerText = "Copied!";
             setTimeout(() => { btnCopyJson.innerText = "Copy JSON"; }, 2000);
         });
 
@@ -16757,7 +16760,7 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
             if (text) {
                 navigator.clipboard.writeText(text);
                 const prev = btn.textContent;
-                btn.textContent = 'Copiado!';
+                btn.textContent = 'Copied!';
                 setTimeout(() => { btn.textContent = prev; }, 2000);
             }
         };
@@ -16927,8 +16930,8 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
                 chip.className = 'alr-assistant-chip ' + (track.confidence >= 80 ? 'ok' : (track.confidence >= 50 ? 'warn' : 'bad'));
             }
 
-            alrSetText('alr-learn-state', track.state === '' ? '(estado vazio)' : track.state);
-            alrSetText('alr-learn-answer', track.answer === '' ? '(sem resposta registrada)' : track.answer);
+            alrSetText('alr-learn-state', track.state === '' ? '(empty state)' : track.state);
+            alrSetText('alr-learn-answer', track.answer === '' ? '(no recorded answer)' : track.answer);
 
             alrResetSuggestionArea();
         }
@@ -16945,7 +16948,7 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
                 const pTrue = Number(answer.noul);
                 const value = Number.isFinite(pTrue) ? pTrue : 0;
                 return {
-                    answer: `Sim com probabilidade de ${(value * 100).toFixed(1)}%`,
+                    answer: `Yes with probability of ${(value * 100).toFixed(1)}%`,
                     confidence: value * 100
                 };
             }
@@ -16958,7 +16961,7 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
             if (answer.type === 'score') {
                 const score = Number(answer.score);
                 return {
-                    answer: `Pontuação ${Number.isFinite(score) ? score.toFixed(2) : '0.00'}`,
+                    answer: `Score ${Number.isFinite(score) ? score.toFixed(2) : '0.00'}`,
                     confidence: (Number(answer.confidence) || 0.97) * 100
                 };
             }
@@ -17108,7 +17111,7 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
                         wrong_answer: lastTrackedDecision.answer || null,
                         correct_answer: correctAnswer,
                         confidence_before: lastTrackedDecision.confidence || 0,
-                        rationale: (alrLastSuggestion && alrLastSuggestion.rationale) || 'Correção confirmada por operador humano no Assistente ALR'
+                        rationale: (alrLastSuggestion && alrLastSuggestion.rationale) || 'Correction confirmed by a human operator in the ALR Assistant'
                     })
                 });
                 const data = await resp.json();
@@ -17274,7 +17277,7 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
     }
   }'`;
             navigator.clipboard.writeText(curlText);
-            btnCopyCurl.innerText = "Copiado!";
+            btnCopyCurl.innerText = "Copied!";
             setTimeout(() => { btnCopyCurl.innerText = "Copy cURL"; }, 2000);
         });
 
@@ -17331,10 +17334,10 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
                     dbStores = await resp.json();
                 } else {
                     dbStores = [
-                        { id: 'sqlite_memory', name: 'SQLite Operacional (alr_memory.db)', engine: 'SQLite 3.45 (WAL)', tables_count: 7, total_records: 120, status: 'Conectado (WAL)' },
-                        { id: 'sqlite_support', name: 'Base CRM Suporte (support.db)', engine: 'SQLite 3.45 (WAL)', tables_count: 4, total_records: 48, status: 'Conectado (WAL)' },
-                        { id: 'sqlite_trading', name: 'Livro de Trading (trading.db)', engine: 'SQLite 3.45 (WAL)', tables_count: 2, total_records: 39, status: 'Conectado (WAL)' },
-                        { id: 'qdrant_vector', name: 'Memória Vetorial (Qdrant 1536d)', engine: 'Qdrant HNSW', tables_count: 3, total_records: 269, status: '1536d int8' }
+                        { id: 'sqlite_memory', name: 'Operational SQLite (alr_memory.db)', engine: 'SQLite 3.45 (WAL)', tables_count: 7, total_records: 120, status: 'Connected (WAL)' },
+                        { id: 'sqlite_support', name: 'Support CRM database (support.db)', engine: 'SQLite 3.45 (WAL)', tables_count: 4, total_records: 48, status: 'Connected (WAL)' },
+                        { id: 'sqlite_trading', name: 'Trading ledger (trading.db)', engine: 'SQLite 3.45 (WAL)', tables_count: 2, total_records: 39, status: 'Connected (WAL)' },
+                        { id: 'qdrant_vector', name: 'Vector Memory (Qdrant 1536d)', engine: 'Qdrant HNSW', tables_count: 3, total_records: 269, status: '1536d int8' }
                     ];
                 }
                 renderDbStoresNav();
@@ -17606,7 +17609,7 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
             btnCopyDrawerJson.addEventListener('click', () => {
                 if (selectedRecordObj) {
                     navigator.clipboard.writeText(JSON.stringify(selectedRecordObj, null, 2));
-                    btnCopyDrawerJson.textContent = 'Copiado!';
+                    btnCopyDrawerJson.textContent = 'Copied!';
                     setTimeout(() => { btnCopyDrawerJson.textContent = 'Copy JSON'; }, 2000);
                 }
             });
@@ -17700,7 +17703,7 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
                     if (badge) badge.textContent = 'Error';
                     return;
                 }
-                if (title) title.textContent = `Resultado: ${data.web_report.suite_name} (${data.web_report.total_duration_ms}ms)`;
+                if (title) title.textContent = `Result: ${data.web_report.suite_name} (${data.web_report.total_duration_ms}ms)`;
                 if (badge) {
                     badge.textContent = data.web_report.verdict_text;
                     badge.style.color = data.success ? '#10b981' : '#ef4444';
@@ -17954,7 +17957,7 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
                     await fetch('/api/v1/os/emergency', {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ reason: 'Teste manual de alerta de vigilância' })
+                        body: JSON.stringify({ reason: 'Manual surveillance alert test' })
                     });
                     alert('🔔 Acoustic alert and monitoring event processed by the engine!');
                 };
@@ -17996,7 +17999,7 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
                     alrLastCctvTrackedThreat = data.highest_threat;
                     alrTrackDecision({
                         module: 'cctv',
-                        state: `Segurança CCTV: ${data.highest_threat}`,
+                        state: `CCTV security: ${data.highest_threat}`,
                         answer: data.highest_threat,
                         confidence: 0,
                         endpoint: '/api/v1/cctv/process-frame',
@@ -18015,7 +18018,7 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
 
                 if (data.toast_dispatched || data.highest_threat.includes('Crítica') || data.highest_threat.includes('Critica')) {
                     cctvAlertBanner.style.display = 'flex';
-                    cctvToastVal.textContent = '🚨 DISPARADO NO WINDOWS!';
+                    cctvToastVal.textContent = '🚨 TRIGGERED ON WINDOWS!';
                     cctvToastVal.style.color = '#ef4444';
                     setTimeout(() => {
                         cctvAlertBanner.style.display = 'none';
@@ -20391,7 +20394,7 @@ Content-Type: application/json
             const parent = buttonElem.parentElement;
             const textToCopy = parent.innerText.replace(/^(Copy|Copiar)$/i, '').trim();
             navigator.clipboard.writeText(textToCopy);
-            buttonElem.textContent = 'Copiado!';
+            buttonElem.textContent = 'Copied!';
             setTimeout(() => { buttonElem.textContent = 'Copy'; }, 2000);
         };
 
@@ -21855,7 +21858,7 @@ Lead Frio: apenas olhando, documentação, onde posso baixar`;
             if (!ep) return;
             navigator.clipboard.writeText(alrLocalizeCurl(ep.curl)).then(() => {
                 const prevText = btn.innerHTML;
-                btn.innerHTML = '<span>✓ Copiado!</span>';
+                btn.innerHTML = '<span>✓ Copied!</span>';
                 btn.style.borderColor = 'var(--accent-lime)';
                 btn.style.color = 'var(--accent-lime)';
                 setTimeout(() => {
