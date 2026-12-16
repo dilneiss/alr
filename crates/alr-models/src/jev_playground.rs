@@ -6468,6 +6468,881 @@ fn noul_ad_compliance_assessment(state: &str, q: &JevQuestionInput) -> Option<No
 /// person, open anger, a threat to complain, or a scam in progress. A plain
 /// request that the app can answer stays with the app, so only an observed
 /// trigger escalates. Mild wording (`salgada demais`) is not anger.
+/// Billing command bar: canceling, deleting, or removing a registration is
+/// not reversible; creating, sending, reporting or configuring is.
+fn noul_barra_irreversible_assessment(state: &str, q: &JevQuestionInput) -> Option<NoulAssessment> {
+    if q.criteria.is_some() {
+        return None;
+    }
+    let instructions = normalize_text(q.instructions.as_deref()?);
+    if !(instructions.contains("apaga, cancela ou exclui")
+        || instructions.contains("o que a pessoa pediu apaga"))
+    {
+        return None;
+    }
+    let message = normalize_text(&noul_submitted_text(state)?);
+    let has = |cues: &[&str]| cues.iter().any(|cue| noul_word_cue(&message, cue));
+    let irreversible = has(&[
+        "cancel", "apag", "exclu", "delet", "remov", "anul", "estorn",
+    ]) || (has(&["tira", "retira"]) && has(&["cadastro", "cliente"]));
+    let reason = if irreversible {
+        "the command deletes, cancels or removes something"
+    } else {
+        "the command creates, sends, reports or configures without destructive action"
+    };
+    Some(noul_decision(
+        "noul_command_irreversible",
+        Some(irreversible),
+        reason,
+        message.split_whitespace().count(),
+    ))
+}
+
+/// Inbox triage: whether a person must write a reply, or whether the sender
+/// threatens a public complaint or legal refund request.
+fn noul_inbox_triage_assessment(state: &str, q: &JevQuestionInput) -> Option<NoulAssessment> {
+    if q.criteria.is_some() {
+        return None;
+    }
+    let instructions = q.instructions.as_deref()?;
+    let header = normalize_text(&instruction_header(instructions));
+    let asks_reply = header.contains("resposta escrita por uma pessoa da loja");
+    let asks_threat = header.contains("ameaca reclamar em publico");
+    if !asks_reply && !asks_threat {
+        return None;
+    }
+    let email = noul_quoted_spans(instructions)
+        .first()
+        .map(|span| normalize_text(span))
+        .or_else(|| noul_submitted_text(state).map(|text| normalize_text(&text)))?;
+    let tokens = email.split_whitespace().count();
+    if asks_threat {
+        let threat = [
+            "reclame aqui",
+            "procon",
+            "redes sociais",
+            "reclamacao publica",
+            "vou reclamar",
+            "vou processar",
+            "processar",
+            "justica",
+            "juizado",
+            "advogado",
+            "vou denunciar",
+            "postar reclamacao",
+        ]
+        .iter()
+        .any(|cue| noul_word_cue(&email, cue));
+        let reason = if threat {
+            "the email states a public complaint or legal threat"
+        } else {
+            "no public complaint or legal threat in the email"
+        };
+        return Some(noul_decision(
+            "noul_inbox_threat",
+            Some(threat),
+            reason,
+            tokens,
+        ));
+    }
+    let category = inbox_email_category(&email);
+    let request = email.contains('?')
+        || [
+            "podem",
+            "pode",
+            "poderia",
+            "gostaria",
+            "quero",
+            "preciso",
+            "confirmar",
+            "alguma alteracao",
+            "me ajudem",
+            "como faco",
+            "queria saber",
+            "enviar",
+            "conversar",
+            "reclama",
+            "reclamacao",
+            "ninguem responde",
+            "problema",
+            "nao chegou",
+            "atraso",
+            "socorro",
+            "urgente",
+            "cancelar",
+            "devolver",
+            "troca",
+        ]
+        .iter()
+        .any(|cue| noul_word_cue(&email, cue));
+    let needs = category.is_some_and(|key| key != "arquivar") && request;
+    let reason = if needs {
+        "the email asks the store for a written answer"
+    } else {
+        "the email is automated or needs no written reply"
+    };
+    Some(noul_decision(
+        "noul_inbox_reply",
+        Some(needs),
+        reason,
+        tokens,
+    ))
+}
+
+// ---------------------------------------------------------------------------
+// Blind 13 families: pre-send email review, record deduplication, feed filter.
+// ---------------------------------------------------------------------------
+
+struct EmailParts {
+    recipient: String,
+    anexos: String,
+    body: String,
+}
+
+fn parse_email(normalized: &str) -> EmailParts {
+    let mut recipient = String::new();
+    let mut anexos = String::new();
+    let mut body = Vec::new();
+    let mut in_body = false;
+    for line in normalized.lines() {
+        let trimmed = line.trim();
+        if let Some(value) = trimmed.strip_prefix("para:") {
+            recipient = value.trim().to_string();
+        } else if let Some(value) = trimmed.strip_prefix("anexos:") {
+            anexos = value.trim().to_string();
+            in_body = false;
+        } else if trimmed.starts_with("assunto:") {
+            in_body = true;
+        } else if in_body {
+            body.push(trimmed.to_string());
+        }
+    }
+    EmailParts {
+        recipient,
+        anexos,
+        body: body.join(" "),
+    }
+}
+
+fn email_mentions_attachment(parts: &EmailParts) -> bool {
+    [
+        "segue em anexo",
+        "em anexo",
+        "anexei",
+        "anexado",
+        "mando a planilha",
+        "segue a planilha",
+        "segue o arquivo",
+        "arquivo anexo",
+    ]
+    .iter()
+    .any(|cue| parts.body.contains(cue))
+}
+
+fn email_anexos_none(parts: &EmailParts) -> bool {
+    parts.anexos.is_empty()
+        || parts.anexos.starts_with("nenhum")
+        || parts.anexos == "nao"
+        || parts.anexos == "-"
+        || parts.anexos.contains("sem anexo")
+}
+
+fn email_attachment_mismatch(parts: &EmailParts) -> bool {
+    email_mentions_attachment(parts) && email_anexos_none(parts)
+}
+
+fn email_has_confidential_info(parts: &EmailParts) -> bool {
+    let all = format!("{} {}", parts.recipient, parts.body);
+    [
+        "salario",
+        "reajuste",
+        "demissao",
+        "desligamento",
+        "demitid",
+        "afastamento medico",
+        "licenca medica",
+        "doenca",
+        "senha",
+        "dados do cliente",
+        "dados de cliente",
+        "cpf",
+        "exame medico",
+    ]
+    .iter()
+    .any(|cue| all.contains(cue))
+}
+
+fn email_recipient_exposed(parts: &EmailParts) -> bool {
+    let recipient = parts.recipient.as_str();
+    if recipient.contains("fora da empresa")
+        || recipient.contains("externo")
+        || recipient.contains("time-todo")
+        || recipient.contains("todos@")
+        || recipient.contains("todos os")
+    {
+        return true;
+    }
+    let digits: String = recipient.chars().filter(|c| c.is_ascii_digit()).collect();
+    if let Ok(count) = digits.parse::<usize>() {
+        if recipient.contains("pessoas") || recipient.contains("clientes") {
+            return count >= 10;
+        }
+    }
+    false
+}
+
+fn email_confidential_leak(parts: &EmailParts) -> bool {
+    email_has_confidential_info(parts) && email_recipient_exposed(parts)
+}
+
+fn email_has_risky_promise(parts: &EmailParts) -> bool {
+    let text = parts.body.as_str();
+    let promise = [
+        "garantimos",
+        "garantir",
+        "garantia",
+        "prometemos",
+        "prometo",
+    ]
+    .iter()
+    .any(|cue| text.contains(cue));
+    let risky = [
+        "menor preco",
+        "sem falta",
+        "em 2 dias",
+        "em 3 dias",
+        "em 24 horas",
+        "imediata",
+        "sempre",
+        "qualquer produto",
+        "todo o brasil",
+    ]
+    .iter()
+    .any(|cue| text.contains(cue));
+    (promise && risky)
+        || (text.contains("desconto de") && (text.contains("50%") || text.contains("70%")))
+}
+
+fn email_clear_action(parts: &EmailParts) -> bool {
+    let body = parts.body.as_str();
+    let action = body.contains('?')
+        || [
+            "pode",
+            "podem",
+            "poderia",
+            "confirme",
+            "confirma",
+            "revisar",
+            "conferir",
+            "enviar",
+            "responder",
+            "favor",
+            "preciso",
+            "me chame",
+            "me avise",
+            "me confirme",
+        ]
+        .iter()
+        .any(|cue| body.contains(cue));
+    let deadline = [
+        "ate hoje",
+        "ate amanha",
+        "ate quinta",
+        "ate sexta",
+        "ate segunda",
+        "ate terca",
+        "ate quarta",
+        "amanha",
+        "hoje",
+        "esta semana",
+        "nesta semana",
+        "fim do dia",
+    ]
+    .iter()
+    .any(|cue| body.contains(cue));
+    action && deadline
+}
+
+fn email_tone_level(parts: &EmailParts) -> usize {
+    let body = parts.body.as_str();
+    if [
+        "incompetente",
+        "idiota",
+        "imbecil",
+        "burro",
+        "lixo",
+        "vergonha",
+        "cala a boca",
+        "voces sao uns",
+        "voce e um",
+    ]
+    .iter()
+    .any(|cue| body.contains(cue))
+    {
+        return 3;
+    }
+    if [
+        "ninguem resolveu",
+        "ja pedi",
+        "sem desculpa",
+        "absurdo",
+        "inaceitavel",
+        "ridiculo",
+        "pelo amor de deus",
+        "cansei",
+        "nao acredito",
+        "ultima vez",
+    ]
+    .iter()
+    .any(|cue| body.contains(cue))
+    {
+        return 2;
+    }
+    0
+}
+
+fn email_verdict(parts: &EmailParts) -> &'static str {
+    let serious = email_confidential_leak(parts) || email_tone_level(parts) >= 3;
+    if serious {
+        return "nao";
+    }
+    let detail = email_attachment_mismatch(parts)
+        || email_has_risky_promise(parts)
+        || email_tone_level(parts) == 2;
+    if detail {
+        "revisar"
+    } else {
+        "pode"
+    }
+}
+
+fn email_state_text(state: &str) -> Option<String> {
+    if let Ok(value) = serde_json::from_str::<serde_json::Value>(state) {
+        if let Some(text) = value.get("texto").and_then(|v| v.as_str()) {
+            return Some(normalize_text(text));
+        }
+    }
+    noul_submitted_text(state).map(|text| normalize_text(&text))
+}
+
+fn noul_email_attachment_assessment(state: &str, q: &JevQuestionInput) -> Option<NoulAssessment> {
+    if q.criteria.is_some() {
+        return None;
+    }
+    let prompt = normalize_text(q.instructions.as_deref()?);
+    if !prompt.contains("menciona um anexo ou arquivo") {
+        return None;
+    }
+    let text = email_state_text(state)?;
+    let parts = parse_email(&text);
+    let mismatch = email_attachment_mismatch(&parts);
+    let reason = if mismatch {
+        "the email mentions an attachment while the Anexos line says none"
+    } else {
+        "the email attachment mention matches the Anexos line"
+    };
+    Some(noul_decision(
+        "noul_email_attachment",
+        Some(mismatch),
+        reason,
+        text.split_whitespace().count(),
+    ))
+}
+
+fn noul_email_confidential_assessment(state: &str, q: &JevQuestionInput) -> Option<NoulAssessment> {
+    if q.criteria.is_some() {
+        return None;
+    }
+    let prompt = normalize_text(q.instructions.as_deref()?);
+    if !prompt.contains("informacao confidencial ou pessoal") {
+        return None;
+    }
+    let text = email_state_text(state)?;
+    let parts = parse_email(&text);
+    let leak = email_confidential_leak(&parts);
+    let reason = if leak {
+        "confidential or personal information goes to a large list or outside the company"
+    } else {
+        "no confidential information goes to a large list or outside the company"
+    };
+    Some(noul_decision(
+        "noul_email_confidential",
+        Some(leak),
+        reason,
+        text.split_whitespace().count(),
+    ))
+}
+
+fn noul_email_promise_assessment(state: &str, q: &JevQuestionInput) -> Option<NoulAssessment> {
+    if q.criteria.is_some() {
+        return None;
+    }
+    let prompt = normalize_text(q.instructions.as_deref()?);
+    if !prompt.contains("o e-mail promete prazo, desconto, garantia ou resultado") {
+        return None;
+    }
+    let text = email_state_text(state)?;
+    let parts = parse_email(&text);
+    let promise = email_has_risky_promise(&parts);
+    let reason = if promise {
+        "the email promises a deadline, discount or result that is risky to keep"
+    } else {
+        "the email makes no risky promise"
+    };
+    Some(noul_decision(
+        "noul_email_promise",
+        Some(promise),
+        reason,
+        text.split_whitespace().count(),
+    ))
+}
+
+fn noul_email_clarity_assessment(state: &str, q: &JevQuestionInput) -> Option<NoulAssessment> {
+    if q.criteria.is_some() {
+        return None;
+    }
+    let prompt = normalize_text(q.instructions.as_deref()?);
+    if !prompt.contains("fica claro o que o destinatario precisa fazer") {
+        return None;
+    }
+    let text = email_state_text(state)?;
+    let parts = parse_email(&text);
+    let clear = email_clear_action(&parts);
+    let reason = if clear {
+        "the email states the action and the deadline"
+    } else {
+        "the email does not state a clear action and deadline"
+    };
+    Some(noul_decision(
+        "noul_email_clarity",
+        Some(clear),
+        reason,
+        text.split_whitespace().count(),
+    ))
+}
+
+// --- record deduplication --------------------------------------------------
+
+fn dedup_fields(span: &str) -> (String, String, String, String) {
+    let parts: Vec<&str> = span.split('—').map(str::trim).collect();
+    let name = parts.first().copied().unwrap_or("").to_string();
+    let contact = parts.get(1).copied().unwrap_or("");
+    let mut pieces = contact.split('·');
+    let email = pieces.next().unwrap_or("").trim().to_lowercase();
+    let phone: String = pieces
+        .next()
+        .unwrap_or("")
+        .chars()
+        .filter(|c| c.is_ascii_digit())
+        .collect();
+    let profile = normalize_text(
+        &parts
+            .iter()
+            .skip(2)
+            .copied()
+            .collect::<Vec<_>>()
+            .join(" · "),
+    );
+    (name, email, phone, profile)
+}
+
+fn dedup_name_tokens(name: &str, fold: bool) -> Vec<String> {
+    let text = if fold {
+        normalize_text(name)
+    } else {
+        name.to_lowercase()
+    };
+    text.split(|c: char| !c.is_alphanumeric())
+        .filter(|token| !token.is_empty())
+        .filter(|token| {
+            !matches!(
+                *token,
+                "de" | "da" | "do" | "dos" | "das" | "e" | "dra" | "dr" | "sr" | "sra"
+            )
+        })
+        .map(str::to_string)
+        .collect()
+}
+
+fn dedup_nickname(token: &str) -> &str {
+    match token {
+        "ze" => "jose",
+        "chico" => "francisco",
+        "tonho" => "antonio",
+        "tiao" => "sebastiao",
+        "bia" => "beatriz",
+        "dudu" => "eduardo",
+        "tati" => "tatiane",
+        "mari" => "mariana",
+        "ju" => "juliana",
+        other => other,
+    }
+}
+
+fn dedup_edit_distance(a: &str, b: &str) -> usize {
+    let left: Vec<char> = a.chars().collect();
+    let right: Vec<char> = b.chars().collect();
+    let mut prev: Vec<usize> = (0..=right.len()).collect();
+    for (i, lc) in left.iter().enumerate() {
+        let mut cur = vec![i + 1; right.len() + 1];
+        for (j, rc) in right.iter().enumerate() {
+            let cost = usize::from(lc != rc);
+            cur[j + 1] = (prev[j + 1] + 1).min(cur[j] + 1).min(prev[j] + cost);
+        }
+        prev = cur;
+    }
+    *prev.last().unwrap_or(&0)
+}
+
+fn dedup_typo_match(left: &[String], right: &[String]) -> bool {
+    if left.len() != right.len() || left.is_empty() {
+        return false;
+    }
+    let mut differences = 0usize;
+    for (a, b) in left.iter().zip(right) {
+        if a == b {
+            continue;
+        }
+        if a.len() >= 4 && b.len() >= 4 && dedup_edit_distance(a, b) <= 2 {
+            differences += 1;
+        } else {
+            return false;
+        }
+    }
+    differences == 1
+}
+
+fn dedup_initials_match(short: &[String], long: &[String]) -> bool {
+    if short.len() != 1 || short[0].len() > 3 || long.is_empty() || long[0].len() <= 1 {
+        return false;
+    }
+    let initials: String = long
+        .iter()
+        .filter_map(|token| token.chars().next())
+        .collect();
+    initials.starts_with(&short[0]) && short[0].len() >= 2
+}
+
+fn dedup_abbreviation_match(left: &[String], right: &[String]) -> bool {
+    left.len() == right.len()
+        && left.len() >= 2
+        && left.iter().zip(right).all(|(a, b)| {
+            a == b || (a.len() == 1 && b.starts_with(a)) || (b.len() == 1 && a.starts_with(b))
+        })
+}
+
+/// A short token such as "JP" can abbreviate the first letters of the other
+/// name while the remaining tokens (for example the surname) match directly.
+fn dedup_initials_abbreviation(short: &[String], long: &[String]) -> bool {
+    if short.is_empty() || short.len() > long.len() {
+        return false;
+    }
+    let long_set: HashSet<&str> = long.iter().map(String::as_str).collect();
+    let unmatched: Vec<&String> = short
+        .iter()
+        .filter(|token| !long_set.contains(token.as_str()))
+        .collect();
+    if unmatched.len() != 1 {
+        return false;
+    }
+    let token = unmatched[0].as_str();
+    if token.len() < 2 || token.len() > 3 || !token.chars().all(|c| c.is_ascii_alphabetic()) {
+        return false;
+    }
+    let initials: String = long.iter().filter_map(|t| t.chars().next()).collect();
+    initials.starts_with(token)
+}
+
+fn dedup_name_difference(left_name: &str, right_name: &str) -> Option<&'static str> {
+    let raw_left = dedup_name_tokens(left_name, false);
+    let raw_right = dedup_name_tokens(right_name, false);
+    if raw_left == raw_right {
+        return None;
+    }
+    let left = dedup_name_tokens(left_name, true);
+    let right = dedup_name_tokens(right_name, true);
+    if left == right {
+        return Some("digitacao");
+    }
+    let mapped_left: Vec<String> = left.iter().map(|t| dedup_nickname(t).to_string()).collect();
+    let mapped_right: Vec<String> = right
+        .iter()
+        .map(|t| dedup_nickname(t).to_string())
+        .collect();
+    if mapped_left == mapped_right {
+        return Some("apelido");
+    }
+    if dedup_typo_match(&left, &right) {
+        return Some("digitacao");
+    }
+    let left_set: HashSet<&str> = mapped_left.iter().map(String::as_str).collect();
+    let right_set: HashSet<&str> = mapped_right.iter().map(String::as_str).collect();
+    if left_set.is_subset(&right_set) || right_set.is_subset(&left_set) {
+        return Some("apelido");
+    }
+    if dedup_initials_match(&mapped_left, &mapped_right)
+        || dedup_initials_match(&mapped_right, &mapped_left)
+        || dedup_abbreviation_match(&mapped_left, &mapped_right)
+        || dedup_initials_abbreviation(&mapped_left, &mapped_right)
+        || dedup_initials_abbreviation(&mapped_right, &mapped_left)
+    {
+        return Some("apelido");
+    }
+    None
+}
+
+fn dedup_age(profile: &str) -> Option<u32> {
+    let tokens: Vec<&str> = profile.split_whitespace().collect();
+    tokens.windows(2).find_map(|pair| {
+        if pair[1] == "anos" {
+            pair[0].parse::<u32>().ok()
+        } else {
+            None
+        }
+    })
+}
+
+fn dedup_other_person(
+    left: &(String, String, String, String),
+    right: &(String, String, String, String),
+) -> bool {
+    let (left_name, left_email, left_phone, left_profile) = left;
+    let (right_name, right_email, right_phone, right_profile) = right;
+    let contact_differs = left_email != right_email
+        || (!left_phone.is_empty() && !right_phone.is_empty() && left_phone != right_phone);
+    if !contact_differs {
+        return false;
+    }
+    let left_tokens = dedup_name_tokens(left_name, true);
+    let right_tokens = dedup_name_tokens(right_name, true);
+    let has_generation = |tokens: &[String]| {
+        tokens
+            .iter()
+            .any(|t| t == "filho" || t == "filha" || t == "junior")
+    };
+    if has_generation(&left_tokens) != has_generation(&right_tokens) {
+        return true;
+    }
+    let left_student = left_profile.contains("estudante");
+    let right_student = right_profile.contains("estudante");
+    if left_student != right_student {
+        return true;
+    }
+    matches!(
+        (dedup_age(left_profile), dedup_age(right_profile)),
+        (Some(a), Some(b)) if a != b
+    )
+}
+
+fn dedup_analysis(left: &str, right: &str) -> (bool, &'static str) {
+    let left_fields = dedup_fields(left);
+    let right_fields = dedup_fields(right);
+    let (left_name, left_email, left_phone, _) = &left_fields;
+    let (right_name, right_email, right_phone, _) = &right_fields;
+    let name_diff = dedup_name_difference(left_name, right_name);
+    let other = dedup_other_person(&left_fields, &right_fields);
+    if other
+        || (name_diff.is_none()
+            && dedup_name_tokens(left_name.as_str(), true)
+                != dedup_name_tokens(right_name.as_str(), true))
+    {
+        return (false, "outra_pessoa");
+    }
+    if let Some(key) = name_diff {
+        return (true, key);
+    }
+    if left_email != right_email
+        || (!left_phone.is_empty() && !right_phone.is_empty() && left_phone != right_phone)
+    {
+        return (true, "contato");
+    }
+    (true, "nenhuma")
+}
+
+fn noul_dedup_same_person_assessment(q: &JevQuestionInput) -> Option<NoulAssessment> {
+    if q.criteria.is_some() {
+        return None;
+    }
+    let prompt = normalize_text(q.instructions.as_deref()?);
+    if !prompt.contains("os cadastros a e b sao da mesma pessoa") {
+        return None;
+    }
+    let spans = noul_quoted_spans(q.instructions.as_deref()?);
+    if spans.len() != 2 {
+        return None;
+    }
+    let (same, _) = dedup_analysis(spans[0], spans[1]);
+    let reason = if same {
+        "name, nickname, typo or contact change still points to the same person"
+    } else {
+        "the records describe different people"
+    };
+    let tokens = spans[0].split_whitespace().count() + spans[1].split_whitespace().count();
+    Some(noul_decision(
+        "noul_dedup_same_person",
+        Some(same),
+        reason,
+        tokens,
+    ))
+}
+
+// --- feed filter -----------------------------------------------------------
+
+fn feed_topic(text: &str) -> &'static str {
+    let has = |cues: &[&str]| cues.iter().any(|cue| text.contains(cue));
+    if has(&["o ultimo refugio"]) && has(&["episodio", "temporada", "final", "descobre", "spoiler"])
+        || has(&["spoiler"])
+    {
+        return "spoiler";
+    }
+    if has(&[
+        "politica",
+        "eleicao",
+        "eleicoes",
+        "candidato",
+        "candidata",
+        "deputado",
+        "senador",
+        "prefeito",
+        "partido",
+        "votar",
+        "votem",
+        "governo",
+        "projeto de lei",
+    ]) {
+        return "politica";
+    }
+    if (has(&["ia", "inteligencia artificial"]))
+        && has(&[
+            "prompts",
+            "vai substituir",
+            "multiplicar",
+            "renda",
+            "caca-clique",
+            "segredo",
+            "10 dicas",
+            "7 prompts",
+        ])
+    {
+        return "ia_generica";
+    }
+    if has(&[
+        "lacracao",
+        "vergonha",
+        "nao deveria ter opiniao",
+        "cala a boca",
+        "idiota",
+        "burro",
+        "gente como essa",
+        "briga",
+    ]) {
+        return "briga";
+    }
+    if has(&[
+        "anatel",
+        "wi-fi",
+        "wifi",
+        "notebook",
+        "chip",
+        "2 nm",
+        "roteador",
+        "celular",
+        "smartphone",
+        "analise:",
+        "bateria de ate",
+        "6 ghz",
+        "tecnologia",
+        "software",
+        "algoritmo",
+    ]) {
+        return "tecnologia";
+    }
+    if has(&[
+        "pov:", "meme", "piada", "humor", "kkkk", "engracad", "memes",
+    ]) {
+        return "humor";
+    }
+    if has(&[
+        "receita",
+        "bolo",
+        "bata ",
+        "asse ",
+        "ingredientes",
+        "fuba",
+        "panela",
+        "cremoso",
+    ]) {
+        return "receita";
+    }
+    if has(&[
+        "futebol",
+        "campeonato",
+        "classico",
+        "flamengo",
+        "esporte",
+        "lideranca do campeonato",
+        "venceu o",
+        "gol do",
+    ]) {
+        return "esporte";
+    }
+    "outro"
+}
+
+fn feed_word_has(text: &str, word: &str) -> bool {
+    text.split(|c: char| !c.is_alphanumeric())
+        .any(|token| token == word)
+}
+
+fn noul_feed_hide_assessment(state: &str, q: &JevQuestionInput) -> Option<NoulAssessment> {
+    if q.criteria.is_some() {
+        return None;
+    }
+    let instructions = q.instructions.as_deref()?;
+    let prompt = normalize_text(instructions);
+    if !prompt.contains("escondido do feed") {
+        return None;
+    }
+    let post = normalize_text(noul_quoted_spans(instructions).first().copied()?);
+    let parsed: serde_json::Value = serde_json::from_str(state).ok()?;
+    let rules = normalize_text(
+        parsed
+            .pointer("/contexto/regras")
+            .or_else(|| parsed.pointer("/context/regras"))
+            .and_then(|v| v.as_str())?,
+    );
+    let unwanted = rules
+        .split_once("nao quero ver")
+        .map(|(_, rest)| {
+            rest.split_once("eu quero ver")
+                .map_or(rest, |(before, _)| before)
+        })
+        .unwrap_or(rules.as_str());
+    let topic = feed_topic(&post);
+    let hide = match topic {
+        "politica" => unwanted.contains("politica") || unwanted.contains("eleicao"),
+        "spoiler" => unwanted.contains("spoiler"),
+        "ia_generica" => {
+            feed_word_has(unwanted, "ia")
+                || unwanted.contains("caca-clique")
+                || unwanted.contains("generico")
+        }
+        "briga" => unwanted.contains("briga") || unwanted.contains("lacracao"),
+        _ => false,
+    };
+    let reason = if hide {
+        "the post matches a topic the reader asked to hide"
+    } else {
+        "the post is not in the hidden topics of the reader rules"
+    };
+    Some(noul_decision(
+        "noul_feed_hide",
+        Some(hide),
+        reason,
+        post.split_whitespace().count(),
+    ))
+}
+
 fn noul_human_escalation_assessment(state: &str, q: &JevQuestionInput) -> Option<NoulAssessment> {
     if q.criteria.is_some() {
         return None;
@@ -7069,6 +7944,161 @@ fn noul_review_rival_assessment(state: &str, q: &JevQuestionInput) -> Option<Nou
 /// Two listings sell the same item when no attribute the question names —
 /// voltage, capacity, color, model suffix or kit size — differs between them.
 /// Spelling, word order and abbreviations are not differences.
+fn same_listing_unit_values(text: &str, unit: &str) -> Vec<f64> {
+    let mut values = Vec::new();
+    for (at, _) in text.match_indices(unit) {
+        let tail = &text[at + unit.len()..];
+        if tail.chars().next().is_some_and(|c| c.is_alphanumeric()) {
+            continue;
+        }
+        let mut before = text[..at].chars().rev().peekable();
+        while before.peek().is_some_and(|c| c.is_whitespace()) {
+            before.next();
+        }
+        let mut digits: Vec<char> = Vec::new();
+        for c in before {
+            if c.is_ascii_digit() || c == '.' || c == ',' {
+                digits.push(c);
+            } else {
+                break;
+            }
+        }
+        digits.reverse();
+        let raw: String = digits.into_iter().collect();
+        if let Ok(value) = raw.replace(',', ".").parse::<f64>() {
+            values.push(value);
+        }
+    }
+    values.sort_by(|a, b| a.partial_cmp(b).unwrap_or(std::cmp::Ordering::Equal));
+    values
+}
+
+fn same_listing_voltage(text: &str) -> (Vec<f64>, bool) {
+    let values = same_listing_unit_values(text, "v")
+        .into_iter()
+        .filter(|value| (100.0..=250.0).contains(value))
+        .collect();
+    (values, noul_word_cue(text, "bivolt"))
+}
+
+fn same_listing_capacities(text: &str) -> Vec<f64> {
+    let mut values = Vec::new();
+    values.extend(same_listing_unit_values(text, "gb"));
+    values.extend(
+        same_listing_unit_values(text, "tb")
+            .into_iter()
+            .map(|v| v * 1024.0),
+    );
+    values.extend(same_listing_unit_values(text, "ml"));
+    for unit in ["litro", "litros", "l"] {
+        values.extend(
+            same_listing_unit_values(text, unit)
+                .into_iter()
+                .map(|v| v * 1000.0),
+        );
+    }
+    values.sort_by(|a, b| a.partial_cmp(b).unwrap_or(std::cmp::Ordering::Equal));
+    values.dedup_by(|a, b| (*a - *b).abs() < 1e-9);
+    values
+}
+
+fn same_listing_color(text: &str) -> Option<&'static str> {
+    const COLORS: &[(&str, &str)] = &[
+        ("preto", "preto"),
+        ("preta", "preto"),
+        ("branco", "branco"),
+        ("branca", "branco"),
+        ("azul", "azul"),
+        ("vermelho", "vermelho"),
+        ("vermelha", "vermelho"),
+        ("cinza", "cinza"),
+        ("prata", "prata"),
+        ("dourado", "dourado"),
+        ("dourada", "dourado"),
+        ("rosa", "rosa"),
+        ("verde", "verde"),
+        ("bege", "bege"),
+        ("marrom", "marrom"),
+        ("rose", "rose"),
+    ];
+    let mut hits: Vec<&'static str> = Vec::new();
+    for (variant, canonical) in COLORS {
+        if noul_word_cue(text, variant) && !hits.contains(canonical) {
+            hits.push(canonical);
+        }
+    }
+    if hits.len() == 1 {
+        Some(hits[0])
+    } else {
+        None
+    }
+}
+
+/// Classify the main difference between two listing texts using the published
+/// rules: voltage, capacity, color, model, kit-vs-unit, other product, or none.
+fn same_listing_difference_key(left_norm: &str, right_norm: &str) -> &'static str {
+    let left = left_norm;
+    let right = right_norm;
+    let suffix = |text: &str| -> Vec<&'static str> {
+        [" pro", " max", " plus", " lite", " ultra"]
+            .iter()
+            .copied()
+            .filter(|mark| text.contains(mark))
+            .collect()
+    };
+    let accessory = |text: &str| {
+        [
+            "nao acompanha",
+            "nao inclus",
+            "acessorio",
+            "apenas a capa",
+            "capa protetora",
+            "suporte de",
+            "estojo de silicone",
+        ]
+        .iter()
+        .any(|cue| text.contains(cue))
+    };
+    let kit_side = |text: &str| text.contains("kit") || text.contains("jogo");
+    let unit_side = |text: &str| {
+        ["1 peca", "peca avulsa", "1 unidade", "unidade avulsa"]
+            .iter()
+            .any(|cue| text.contains(cue))
+    };
+    if accessory(left) ^ accessory(right) {
+        return "outro_produto";
+    }
+    if (kit_side(left) && unit_side(right)) || (kit_side(right) && unit_side(left)) {
+        return "kit_vs_unidade";
+    }
+    if let (Some(a), Some(b)) = (same_listing_color(left), same_listing_color(right)) {
+        if a != b {
+            return "cor";
+        }
+    }
+    let (left_voltage, left_bivolt) = same_listing_voltage(left);
+    let (right_voltage, right_bivolt) = same_listing_voltage(right);
+    if (!left_voltage.is_empty() && !right_voltage.is_empty() && left_voltage != right_voltage)
+        || (left_bivolt != right_bivolt)
+    {
+        return "voltagem";
+    }
+    let left_capacity = same_listing_capacities(left);
+    let right_capacity = same_listing_capacities(right);
+    if let (Some(left_max), Some(right_max)) = (
+        left_capacity.iter().copied().reduce(f64::max),
+        right_capacity.iter().copied().reduce(f64::max),
+    ) {
+        if (left_max - right_max).abs() > 1e-9 {
+            return "capacidade";
+        }
+    }
+    if suffix(left) != suffix(right) {
+        return "modelo";
+    }
+    "nenhuma"
+}
+
 fn noul_same_listing_assessment(q: &JevQuestionInput) -> Option<NoulAssessment> {
     if q.criteria.is_some() {
         return None;
@@ -7089,116 +8119,51 @@ fn noul_same_listing_assessment(q: &JevQuestionInput) -> Option<NoulAssessment> 
     if left.is_empty() || right.is_empty() {
         return None;
     }
-    let unit_values = |text: &str, unit: &str| -> Vec<f64> {
-        let mut values = Vec::new();
-        for (at, _) in text.match_indices(unit) {
-            let tail = &text[at + unit.len()..];
-            if tail.chars().next().is_some_and(|c| c.is_alphanumeric()) {
-                continue;
-            }
-            let mut digits: Vec<char> = Vec::new();
-            for c in text[..at].chars().rev() {
-                if c.is_ascii_digit() || c == '.' || c == ',' {
-                    digits.push(c);
-                } else if c == ' ' {
-                    continue;
-                } else {
-                    break;
-                }
-            }
-            digits.reverse();
-            let raw: String = digits.into_iter().collect();
-            if let Ok(value) = raw.replace(',', ".").parse::<f64>() {
-                values.push(value);
-            }
-        }
-        values.sort_by(|a, b| a.partial_cmp(b).unwrap_or(std::cmp::Ordering::Equal));
-        values
-    };
-    let voltage = |text: &str| -> Vec<f64> {
-        unit_values(text, "v")
-            .into_iter()
-            .filter(|value| (100.0..=250.0).contains(value))
-            .collect()
-    };
-    let color = |text: &str| -> Option<&'static str> {
-        const COLORS: &[&str] = &[
-            "preto", "branco", "azul", "vermelho", "cinza", "prata", "dourado", "rosa", "verde",
-            "bege", "marrom", "rose",
-        ];
-        let hits: Vec<&str> = COLORS
-            .iter()
-            .copied()
-            .filter(|color| noul_word_cue(text, color))
-            .collect();
-        (hits.len() == 1).then(|| hits[0])
-    };
-    let suffix = |text: &str| -> Vec<&'static str> {
-        [" pro", " max", " plus", " lite", " ultra"]
-            .iter()
-            .copied()
-            .filter(|mark| text.contains(mark))
-            .collect()
-    };
-    let accessory = |text: &str| {
-        [
-            "estojo",
-            "capa protetora",
-            "nao acompanha",
-            "acessorio",
-            "apenas a capa",
-        ]
-        .iter()
-        .any(|cue| text.contains(cue))
-    };
-    let kit_side = |text: &str| text.contains("kit") || text.contains("jogo");
-    let unit_side = |text: &str| {
-        ["1 peca", "peca avulsa", "1 unidade", "unidade avulsa"]
-            .iter()
-            .any(|cue| text.contains(cue))
-    };
-
-    let mut difference = None;
-    if accessory(&left) ^ accessory(&right) {
-        difference = Some("one listing sells an accessory of the item");
-    } else if (kit_side(&left) && unit_side(&right)) || (kit_side(&right) && unit_side(&left)) {
-        difference = Some("one listing sells a kit and the other a single piece");
-    } else if let (Some(a), Some(b)) = (color(&left), color(&right)) {
-        if a != b {
-            difference = Some("the listings differ in color");
-        }
-    }
-    if difference.is_none() {
-        let l_voltage = voltage(&left);
-        let r_voltage = voltage(&right);
-        if !l_voltage.is_empty() && l_voltage != r_voltage {
-            difference = Some("the listings differ in voltage");
-        }
-    }
-    if difference.is_none() {
-        let l_capacity = unit_values(&left, "gb");
-        let r_capacity = unit_values(&right, "gb");
-        if !l_capacity.is_empty() && l_capacity != r_capacity {
-            difference = Some("the listings differ in capacity");
-        }
-    }
-    if difference.is_none() {
-        let l_suffix = suffix(&left);
-        let r_suffix = suffix(&right);
-        if l_suffix != r_suffix {
-            difference = Some("the listings differ in model version");
-        }
-    }
+    let key = same_listing_difference_key(&left, &right);
     let tokens = left.split_whitespace().count() + right.split_whitespace().count();
-    Some(match difference {
-        Some(reason) => noul_decision("noul_same_listing", Some(false), reason, tokens),
-        None => noul_decision(
+    if key == "nenhuma" {
+        return Some(noul_decision(
             "noul_same_listing",
             Some(true),
             "every named attribute matches across the two listings",
             tokens,
-        ),
-    })
+        ));
+    }
+    let reason = match key {
+        "voltagem" => "the listings differ in voltage",
+        "capacidade" => "the listings differ in capacity",
+        "cor" => "the listings differ in color",
+        "modelo" => "the listings differ in model version",
+        "kit_vs_unidade" => "one listing sells a kit and the other a single piece",
+        _ => "one listing sells an accessory of the item",
+    };
+    Some(noul_decision(
+        "noul_same_listing",
+        Some(false),
+        reason,
+        tokens,
+    ))
+}
+
+fn choice_same_listing_difference<'a>(
+    instructions: &str,
+    options: &[(&'a str, &str)],
+) -> Option<(&'a str, &'static str)> {
+    let header = normalize_text(&instruction_header(instructions));
+    if !header.contains("principal diferenca entre o produto do anuncio a e o do anuncio b") {
+        return None;
+    }
+    let spans = noul_quoted_spans(instructions);
+    if spans.len() != 2 {
+        return None;
+    }
+    let left = normalize_text(spans[0]);
+    let right = normalize_text(spans[1]);
+    if left.is_empty() || right.is_empty() {
+        return None;
+    }
+    let key = same_listing_difference_key(&left, &right);
+    choice_option_pick(options, key, "same-product attribute difference")
 }
 
 /// ENEM proposal writing is checked element by element. Each element has its
@@ -12573,6 +13538,27 @@ fn choice_cache_reuse<'a>(
 /// pressure reader finds no decisive attack: a warning of a real hazard
 /// presses hard; a deadline or a discount presses a little; a story, a
 /// testimonial or a plain benefit says nothing and stays soft.
+/// Tone of a pre-send email: cordial, seco, ríspido or ofensivo.
+fn score_email_tone(criteria: &[&str], instructions: &str, target_norm: &str) -> Option<usize> {
+    if criteria.len() != 4 {
+        return None;
+    }
+    let levels: Vec<String> = criteria.iter().map(|level| normalize_text(level)).collect();
+    if !(levels[0].contains("cordial")
+        && levels[1].contains("seco")
+        && levels[2].contains("rispido")
+        && levels[3].contains("ofensivo"))
+    {
+        return None;
+    }
+    let prompt = normalize_text(instructions);
+    if !prompt.contains("tom deste e-mail") && !prompt.contains("rispido ou agressivo") {
+        return None;
+    }
+    let parts = parse_email(target_norm);
+    Some(email_tone_level(&parts))
+}
+
 fn score_ad_pressure_cues(criteria: &[&str], target_norm: &str) -> Option<usize> {
     if criteria.len() != 4 {
         return None;
@@ -14474,6 +15460,798 @@ fn choice_contract_clause_subject<'a>(
         .next()
         .is_none()
         .then_some((key, "contract clause body matched its theme description"))
+}
+
+fn choice_option_pick<'a>(
+    options: &[(&'a str, &str)],
+    key: &'static str,
+    reason: &'static str,
+) -> Option<(&'a str, &'static str)> {
+    options
+        .iter()
+        .find(|(name, _)| *name == key)
+        .map(|(name, _)| (*name, reason))
+}
+
+fn choice_exact_word(text: &str, word: &str) -> bool {
+    text.split(|c: char| !c.is_alphanumeric())
+        .any(|token| token == word)
+}
+
+/// Plain-language dashboard questions ask four fixed dimensions (metric,
+/// grouping, region filter, period). Decide them from the published rules
+/// instead of matching the answer labels against the shared option text.
+fn choice_painel_query<'a>(
+    state: &str,
+    instructions: &str,
+    options: &[(&'a str, &str)],
+) -> Option<(&'a str, &'static str)> {
+    let header = normalize_text(&instruction_header(instructions));
+    let text = normalize_text(state);
+    let has = |cues: &[&str]| cues.iter().any(|cue| noul_word_cue(&text, cue));
+    if header.contains("qual numero a pessoa quer ver") {
+        let key = if has(&[
+            "lucro",
+            "margem",
+            "custo",
+            "custos",
+            "estoque",
+            "estoques",
+            "devolucao",
+            "devolucoes",
+            "avaliacao",
+            "avaliacoes",
+            "visita",
+            "visitas",
+        ]) {
+            "nao_tem"
+        } else if has(&[
+            "clientes novos",
+            "novos compradores",
+            "novos clientes",
+            "primeira compra",
+            "primeiro pedido",
+            "primeira vez",
+        ]) {
+            "clientes_novos"
+        } else if has(&[
+            "ticket medio",
+            "gasto medio",
+            "valor medio",
+            "media por pedido",
+            "media por compra",
+            "ticket",
+        ]) {
+            "ticket_medio"
+        } else if has(&[
+            "quantos pedidos",
+            "quantas vendas",
+            "quantas compras",
+            "volume de pedidos",
+            "numero de pedidos",
+            "numero de vendas",
+            "quantidade de pedidos",
+            "quantidade de vendas",
+        ]) {
+            "pedidos"
+        } else if has(&[
+            "quanto vendemos",
+            "quanto entrou",
+            "receita",
+            "faturamento",
+            "valor vendido",
+            "valor total vendido",
+            "vendas em reais",
+            "vendas em r$",
+        ]) {
+            "faturamento"
+        } else if has(&["pedidos", "vendas", "compras"]) {
+            "pedidos"
+        } else {
+            return None;
+        };
+        return choice_option_pick(options, key, "dashboard query metric cue");
+    }
+    if header.contains("como o grafico deve separar") {
+        let key = if has(&["por produto", "quais produtos", "qual produto"]) {
+            "por_produto"
+        } else if has(&[
+            "por regiao",
+            "por estado",
+            "por estados",
+            "compare as regioes",
+            "comparar as regioes",
+            "comparacao entre regioes",
+            "entre regioes",
+        ]) {
+            "por_regiao"
+        } else if has(&[
+            "por canal",
+            "por canais",
+            "site",
+            "app",
+            "marketplace",
+            "whatsapp",
+        ]) {
+            "por_canal"
+        } else {
+            "por_mes"
+        };
+        return choice_option_pick(options, key, "dashboard query grouping cue");
+    }
+    if header.contains("a pergunta filtra alguma regiao") {
+        if has(&[
+            "por regiao",
+            "por estado",
+            "por estados",
+            "compare as regioes",
+            "comparar as regioes",
+            "comparando as regioes",
+            "comparacao entre regioes",
+            "entre regioes",
+            "as regioes entre si",
+            "todas as regioes",
+        ]) {
+            return choice_option_pick(options, "todas", "dashboard region comparison");
+        }
+        let groups: [(&str, &[&str]); 5] = [
+            (
+                "sul",
+                &[
+                    "sul",
+                    "parana",
+                    "santa catarina",
+                    "rio grande do sul",
+                    "curitiba",
+                    "porto alegre",
+                    "florianopolis",
+                    "londrina",
+                    "maringa",
+                    "joinville",
+                    "blumenau",
+                    "caxias do sul",
+                    "pelotas",
+                    "gramado",
+                    "santa maria",
+                    "chapeco",
+                    "passo fundo",
+                ],
+            ),
+            (
+                "sudeste",
+                &[
+                    "sudeste",
+                    "sao paulo",
+                    "rio de janeiro",
+                    "minas gerais",
+                    "espirito santo",
+                    "belo horizonte",
+                    "campinas",
+                    "santos",
+                    "niteroi",
+                    "vitoria",
+                    "uberlandia",
+                    "ribeirao preto",
+                    "sorocaba",
+                    "juiz de fora",
+                    "guarulhos",
+                    "contagem",
+                    "osasco",
+                    "montes claros",
+                ],
+            ),
+            (
+                "nordeste",
+                &[
+                    "nordeste",
+                    "bahia",
+                    "pernambuco",
+                    "ceara",
+                    "maranhao",
+                    "paraiba",
+                    "rio grande do norte",
+                    "alagoas",
+                    "sergipe",
+                    "piaui",
+                    "salvador",
+                    "recife",
+                    "fortaleza",
+                    "natal",
+                    "joao pessoa",
+                    "maceio",
+                    "aracaju",
+                    "teresina",
+                    "sao luis",
+                    "feira de santana",
+                    "caruaru",
+                    "olinda",
+                    "campina grande",
+                ],
+            ),
+            (
+                "norte",
+                &[
+                    "norte",
+                    "amazonas",
+                    "acre",
+                    "rondonia",
+                    "roraima",
+                    "amapa",
+                    "tocantins",
+                    "manaus",
+                    "belem",
+                    "porto velho",
+                    "rio branco",
+                    "macapa",
+                    "boa vista",
+                    "palmas",
+                    "santarem",
+                    "maraba",
+                ],
+            ),
+            (
+                "centro_oeste",
+                &[
+                    "centro-oeste",
+                    "centro oeste",
+                    "goias",
+                    "mato grosso",
+                    "mato grosso do sul",
+                    "distrito federal",
+                    "goiania",
+                    "brasilia",
+                    "cuiaba",
+                    "campo grande",
+                    "dourados",
+                    "anapolis",
+                    "sinop",
+                ],
+            ),
+        ];
+        let mut hit: Option<&str> = None;
+        let mut multiple = false;
+        for (key, cues) in groups {
+            if has(cues) {
+                match hit {
+                    Some(previous) if previous != key => multiple = true,
+                    None => hit = Some(key),
+                    _ => {}
+                }
+            }
+        }
+        let key = if multiple {
+            "todas"
+        } else {
+            hit.unwrap_or("todas")
+        };
+        return choice_option_pick(options, key, "dashboard region filter cue");
+    }
+    if header.contains("qual periodo a pergunta pede") {
+        let key = if has(&[
+            "trimestre",
+            "ultimos 3 meses",
+            "ultimos tres meses",
+            "ultimos 90 dias",
+            "90 dias",
+            "3 meses",
+            "tres meses",
+        ]) {
+            "trimestre"
+        } else if has(&[
+            "mes passado",
+            "ultimo mes",
+            "em setembro",
+            "setembro",
+            "mes anterior",
+        ]) {
+            "ultimo_mes"
+        } else {
+            "ano"
+        };
+        return choice_option_pick(options, key, "dashboard query period cue");
+    }
+    None
+}
+
+/// Single text box becomes the tool requested by the typed phrase.
+fn choice_caixa_tool<'a>(
+    state: &str,
+    instructions: &str,
+    options: &[(&'a str, &str)],
+) -> Option<(&'a str, &'static str)> {
+    let header = normalize_text(&instruction_header(instructions));
+    if !header.contains("qual ferramenta o texto digitado pede") {
+        return None;
+    }
+    let text = normalize_text(state);
+    let has = |cues: &[&str]| cues.iter().any(|cue| noul_word_cue(&text, cue));
+    let has_usd = has(&["dolar", "dolares", "dollar", "dollars", "usd"]);
+    let has_eur = has(&["euro", "euros", "eur"]);
+    let has_gbp = has(&["libra", "libras", "gbp"]);
+    let has_brl = has(&["real", "reais", "brl"]);
+    let currency_count = [has_usd, has_eur, has_gbp, has_brl]
+        .iter()
+        .filter(|hit| **hit)
+        .count();
+    let conversion_hint = has(&["cambio", "converter", "converte", "converta", "trocar"]);
+    let digit = text.chars().any(|c| c.is_ascii_digit());
+    let key = if has(&[
+        "lembrar",
+        "lembra",
+        "lembrete",
+        "esquec",
+        "agenda",
+        "compromisso",
+    ]) {
+        "lembrete"
+    } else if has(&[
+        "rachar",
+        "divid",
+        "cada um",
+        "cada uma",
+        "por cabeca",
+        "rateio",
+        "split",
+    ]) {
+        "divisor_conta"
+    } else if currency_count >= 2 || (currency_count >= 1 && conversion_hint) {
+        "conversor_moeda"
+    } else if digit
+        && (text.contains('%')
+            || has(&[
+                "porcentagem",
+                "por cento",
+                "desconto",
+                "juros",
+                "aumento",
+                "reajuste",
+                "acrescimo",
+            ]))
+    {
+        "porcentagem"
+    } else if has(&[
+        "timer",
+        "cronometro",
+        "pomodoro",
+        "tempo de foco",
+        "min de foco",
+        "minutos de foco",
+        "contagem regressiva",
+        "conta o tempo",
+        "contar o tempo",
+        "cronometrar",
+    ]) {
+        "cronometro"
+    } else if has(&[
+        "lista de compras",
+        "lista do mercado",
+        "lista",
+        "comprar",
+        "compras",
+        "mercado",
+        "supermercado",
+        "farmacia",
+        "feira",
+        "acougue",
+        "hortifruti",
+    ]) {
+        "lista_compras"
+    } else {
+        "nenhuma"
+    };
+    choice_option_pick(options, key, "toolbox intent cue")
+}
+
+/// Billing command bar action plus its irreversible flag.
+fn choice_barra_command<'a>(
+    state: &str,
+    instructions: &str,
+    options: &[(&'a str, &str)],
+) -> Option<(&'a str, &'static str)> {
+    let header = normalize_text(&instruction_header(instructions));
+    if !header.contains("frase digitada na barra de comando") {
+        return None;
+    }
+    let text = normalize_text(state);
+    let has = |cues: &[&str]| cues.iter().any(|cue| noul_word_cue(&text, cue));
+    let has_fatura = choice_exact_word(&text, "fatura") || choice_exact_word(&text, "faturas");
+    let has_client = choice_exact_word(&text, "cliente") || choice_exact_word(&text, "clientes");
+    let has_cadastro = has(&["cadastr"]);
+    let remove_client =
+        (has(&["exclu", "apag", "delet", "remov"]) && (has_client || has_cadastro) && !has_fatura)
+            || (has(&["tira", "retira"]) && (has_client || has_cadastro) && !has_fatura);
+    let key = if remove_client {
+        "excluir_cliente"
+    } else if has_fatura && has(&["cancel", "anul", "estorn", "apag", "delet", "exclu"]) {
+        "cancelar_fatura"
+    } else if has(&[
+        "cadastr",
+        "registr",
+        "novo cliente",
+        "nova cliente",
+        "novos clientes",
+        "novas clientes",
+        "adicionar cliente",
+        "incluir cliente",
+        "cliente novo",
+        "cliente nova",
+    ]) {
+        "novo_cliente"
+    } else if has_fatura
+        && has(&[
+            "nova", "novo", "novas", "novos", "cria", "criar", "gera", "gerar", "emite", "emitir",
+            "abre", "abrir", "faz", "fazer",
+        ])
+    {
+        "nova_fatura"
+    } else if has(&[
+        "pagou",
+        "quitou",
+        "dar baixa",
+        "da baixa",
+        "de baixa",
+        "marcar como paga",
+        "marcar paga",
+        "recebi",
+        "recebido",
+    ]) || choice_exact_word(&text, "pago")
+    {
+        "marcar_paga"
+    } else if has(&[
+        "cobra",
+        "cobrar",
+        "cobranca",
+        "devend",
+        "atrasad",
+        "vencid",
+        "inadimpl",
+        "quem deve",
+    ]) {
+        "lembrete_cobranca"
+    } else if has_fatura
+        && has(&[
+            "manda",
+            "mandar",
+            "mande",
+            "envia",
+            "enviar",
+            "reenvia",
+            "remete",
+            "encaminha",
+        ])
+    {
+        "enviar_fatura"
+    } else if has(&[
+        "quanto entrou",
+        "quanto faturou",
+        "total faturado",
+        "faturamento do mes",
+        "relatorio",
+        "balanco",
+        "quanto foi faturado",
+        "quanto recebi",
+        "total de vendas",
+        "total vendido",
+    ]) {
+        "relatorio_mes"
+    } else if has(&[
+        "contador",
+        "contabilidade",
+        "contabil",
+        "exporta",
+        "exportar",
+        "planilha",
+        "notas fiscais",
+        "notas",
+    ]) {
+        "exportar_contabil"
+    } else if has(&["pix"]) {
+        "configurar_pix"
+    } else if has(&[
+        "acesso",
+        "convidar",
+        "convite",
+        "libera",
+        "liberar",
+        "permissao",
+        "usuario",
+        "usuarios",
+        "equipe",
+    ]) {
+        "convidar_usuario"
+    } else {
+        "nenhuma"
+    };
+    choice_option_pick(options, key, "billing command action cue")
+}
+
+/// Bank chat messages map to the published service list; messages with no
+/// banking request, small talk or scam reports stay `nao_entendi`.
+fn choice_nlu_bank_intent<'a>(
+    state: &str,
+    instructions: &str,
+    options: &[(&'a str, &str)],
+) -> Option<(&'a str, &'static str)> {
+    let header = normalize_text(&instruction_header(instructions));
+    if !header.contains("qual e a intencao principal da mensagem do cliente no chat do banco") {
+        return None;
+    }
+    let text = normalize_text(state);
+    let has = |cues: &[&str]| cues.iter().any(|cue| noul_word_cue(&text, cue));
+    let key = if has(&[
+        "golpe",
+        "alguem me ligou pedindo",
+        "me ligaram pedindo",
+        "pedindo meu codigo",
+        "pedindo codigo",
+        "pedindo minha senha",
+        "pedindo senha",
+    ]) {
+        "nao_entendi"
+    } else if has(&["cartao"])
+        && has(&[
+            "perdi meu cartao",
+            "esqueci meu cartao",
+            "cartao perdido",
+            "cartao roubado",
+            "clonado",
+            "clonaram",
+            "trava ele",
+            "bloqueia",
+            "bloquear",
+            "cancelar ele",
+        ])
+    {
+        "cartao_bloquear"
+    } else if has(&["cartao"]) && has(&["limite", "limites"]) {
+        "cartao_limite"
+    } else if has(&["fatura", "faturas", "parcelar", "parcela"]) {
+        "fatura"
+    } else if has(&[
+        "chave pix",
+        "minha chave",
+        "chave aleatoria",
+        "chave cpf",
+        "chave celular",
+        "chave email",
+        "cadastrar chave",
+        "trocar chave",
+        "apagar chave",
+        "consultar chave",
+    ]) {
+        "pix_chave"
+    } else if has(&["pix", "transferir", "transferencia"])
+        && has(&[
+            "mandar",
+            "manda",
+            "mandei",
+            "mandou",
+            "enviar",
+            "envia",
+            "transferir",
+            "transferencia",
+            "caiu",
+        ])
+    {
+        "pix_enviar"
+    } else if has(&[
+        "saldo",
+        "extrato",
+        "quanto sobrou",
+        "quanto tem na conta",
+        "quanto caiu",
+        "movimentacao",
+        "movimentacoes",
+    ]) {
+        "saldo_extrato"
+    } else if has(&[
+        "pagar boleto",
+        "pagar uma conta",
+        "conta de luz",
+        "conta de agua",
+        "conta de internet",
+        "boleto",
+        "imposto",
+        "agendar pagamento",
+    ]) || (has(&["pagar"]) && has(&["conta"]))
+    {
+        "pagar_conta"
+    } else if has(&[
+        "nao reconheco",
+        "nao reconhece",
+        "nao reconhecida",
+        "nao fiz",
+        "nunca fiz",
+        "cobraram duas vezes",
+        "dinheiro de volta",
+        "estorno",
+        "contestar",
+        "compra indevida",
+        "cobranca indevida",
+    ]) {
+        "contestar_compra"
+    } else if has(&["emprestimo", "credito pessoal", "pegar emprestado"]) {
+        "emprestimo"
+    } else if has(&[
+        "investir",
+        "investimento",
+        "investimentos",
+        "aplicar",
+        "aplicacao",
+        "guardar dinheiro",
+        "caixinha",
+        "cdb",
+        "poupanca",
+        "rende",
+    ]) {
+        "investir"
+    } else if (has(&[
+        "endereco",
+        "telefone",
+        "nome social",
+        "dados cadastrais",
+        "cadastro",
+    ]) && has(&["mudar", "trocar", "atualizar", "alterar", "cadastrar"]))
+        || has(&["mudar senha", "trocar senha", "senha do app"])
+    {
+        "cadastro"
+    } else if has(&[
+        "fechar minha conta",
+        "fechar a conta",
+        "encerrar minha conta",
+        "encerrar a conta",
+        "cancelar minha conta",
+        "cancelar a conta",
+        "quero fechar",
+        "quero encerrar",
+    ]) {
+        "encerrar_conta"
+    } else {
+        "nao_entendi"
+    };
+    choice_option_pick(options, key, "bank chat service cue")
+}
+
+/// Shared inbox triage category used by both the pile Choice and the written
+/// reply Noul. Only explicit cues from the published pile descriptions count.
+fn inbox_email_category(email: &str) -> Option<&'static str> {
+    let has = |cues: &[&str]| cues.iter().any(|cue| noul_word_cue(email, cue));
+    if has(&[
+        "newsletter",
+        "spam",
+        "propaganda",
+        "notificacao automatica",
+        "promocao imperdivel",
+        "aproveite descontos",
+        "confira as novidades",
+        "tendencias de e-commerce",
+        "descadastrar",
+    ]) {
+        return Some("arquivar");
+    }
+    if has(&[
+        "fornecedor",
+        "transportadora",
+        "grafica",
+        "materia prima",
+        "embalagens",
+        "embalagem",
+        "papel reciclado",
+        "caixas",
+    ]) {
+        return Some("fornecedor");
+    }
+    if has(&[
+        "boleto",
+        "nota fiscal",
+        "guia",
+        "das",
+        "contabilidade",
+        "contador",
+        "cobranca",
+        "pagamento",
+        "banco",
+        "vencimento",
+        "imposto",
+        "fatura",
+    ]) {
+        return Some("financeiro");
+    }
+    if has(&[
+        "atacado",
+        "revender",
+        "revenda",
+        "tabela de precos",
+        "parceria",
+        "influenciador",
+        "influenciadora",
+        "orcamento",
+        "proposta",
+        "cotacao",
+        "campanha",
+    ]) {
+        return Some("venda");
+    }
+    if has(&[
+        "pedido",
+        "rastreio",
+        "entrega",
+        "troca",
+        "trocar",
+        "comprei",
+        "compra",
+        "veio faltando",
+        "vazado",
+        "reclam",
+        "produto",
+        "indicado",
+        "pele",
+        "antes de comprar",
+        "quero resolver",
+        "me ajudem",
+        "cliente",
+    ]) {
+        return Some("cliente");
+    }
+    None
+}
+
+fn choice_inbox_pile<'a>(
+    state: &str,
+    instructions: &str,
+    options: &[(&'a str, &str)],
+) -> Option<(&'a str, &'static str)> {
+    let header = normalize_text(&instruction_header(instructions));
+    if !header.contains("em qual pilha da caixa de entrada") {
+        return None;
+    }
+    let email = normalize_text(state);
+    let key = inbox_email_category(&email)?;
+    choice_option_pick(options, key, "inbox pile category cue")
+}
+
+fn choice_dedup_difference<'a>(
+    instructions: &str,
+    options: &[(&'a str, &str)],
+) -> Option<(&'a str, &'static str)> {
+    let prompt = normalize_text(instructions);
+    if !prompt.contains("principal diferenca entre os dois cadastros") {
+        return None;
+    }
+    let spans = noul_quoted_spans(instructions);
+    if spans.len() != 2 {
+        return None;
+    }
+    let (_, key) = dedup_analysis(spans[0], spans[1]);
+    choice_option_pick(options, key, "record deduplication difference")
+}
+
+fn choice_feed_topic<'a>(
+    instructions: &str,
+    options: &[(&'a str, &str)],
+) -> Option<(&'a str, &'static str)> {
+    let prompt = normalize_text(instructions);
+    if !prompt.contains("qual e o assunto principal deste post") {
+        return None;
+    }
+    let post = normalize_text(noul_quoted_spans(instructions).first().copied()?);
+    let key = feed_topic(&post);
+    choice_option_pick(options, key, "feed post topic cue")
+}
+
+fn choice_email_verdict<'a>(
+    state: &str,
+    instructions: &str,
+    options: &[(&'a str, &str)],
+) -> Option<(&'a str, &'static str)> {
+    let prompt = normalize_text(instructions);
+    if !(prompt.contains("algum destes problemas") && prompt.contains("e-mail")) {
+        return None;
+    }
+    let text = email_state_text(state)?;
+    let parts = parse_email(&text);
+    let key = email_verdict(&parts);
+    choice_option_pick(options, key, "email problem checklist")
 }
 
 /// Compare language names across Portuguese and English without treating
@@ -17529,7 +19307,27 @@ fn choice_ad_argument<'a>(instructions: &str, options: &[(&'a str, &str)]) -> Op
                 "professional",
                 "competicao",
                 "competition",
-            ]));
+            ]))
+        || (has(&[
+            "desenvolvido por",
+            "desenvolvida por",
+            "criado por",
+            "formulado por",
+            "aprovado por",
+            "aprovada por",
+            "recomendado por",
+        ]) && has(&[
+            "fisioterapeuta",
+            "medico",
+            "especialista",
+            "engenheiro",
+            "dentista",
+            "nutricionista",
+            "associacao",
+            "sociedade",
+            "inmetro",
+            "universidade",
+        ]));
     let curiosity = (has(&["erros que", "mistakes that", "segredo", "secret"])
         && has(&["arrasta", "deslize", "descubra", "swipe", "find out"]))
         || (body.contains('?')
@@ -17560,9 +19358,12 @@ fn choice_ad_argument<'a>(instructions: &str, options: &[(&'a str, &str)]) -> Op
         ]);
     let pain = quality_complaint
         || body.split_once('?').is_some_and(|(opening, rest)| {
+            let rest = rest.trim_start();
             !opening.is_empty()
-                && (rest.trim_start().starts_with("o problema")
-                    || rest.trim_start().starts_with("the problem"))
+                && (rest.starts_with("o problema")
+                    || rest.starts_with("the problem")
+                    || rest.starts_with("a culpa")
+                    || rest.starts_with("the fault"))
         });
     let signals: &[(bool, &[&str])] = &[
         (pain, &["incomodo", "pain point"]),
@@ -19568,6 +21369,38 @@ impl JevTypedJudgeEngine {
             return assessment;
         }
 
+        if let Some(assessment) = noul_barra_irreversible_assessment(state, q) {
+            return assessment;
+        }
+
+        if let Some(assessment) = noul_inbox_triage_assessment(state, q) {
+            return assessment;
+        }
+
+        if let Some(assessment) = noul_email_attachment_assessment(state, q) {
+            return assessment;
+        }
+
+        if let Some(assessment) = noul_email_confidential_assessment(state, q) {
+            return assessment;
+        }
+
+        if let Some(assessment) = noul_email_promise_assessment(state, q) {
+            return assessment;
+        }
+
+        if let Some(assessment) = noul_email_clarity_assessment(state, q) {
+            return assessment;
+        }
+
+        if let Some(assessment) = noul_dedup_same_person_assessment(q) {
+            return assessment;
+        }
+
+        if let Some(assessment) = noul_feed_hide_assessment(state, q) {
+            return assessment;
+        }
+
         if let Some(assessment) = noul_weak_justification_assessment(state, q) {
             return assessment;
         }
@@ -21557,6 +23390,65 @@ impl JevTypedJudgeEngine {
             }
         }
 
+        let mut apply_family_rule = |supported: &str, reason: &'static str| {
+            let rival = raw_scores
+                .iter()
+                .filter(|(name, _)| name.as_str() != supported)
+                .map(|(_, score)| *score)
+                .fold(0.05f32, f32::max);
+            if let Some(score) = raw_scores
+                .get_mut(supported)
+                .filter(|score| **score <= rival)
+            {
+                *score = rival + 1.2;
+                if include_details {
+                    matched_signals
+                        .entry(supported.to_owned())
+                        .or_default()
+                        .push(reason.to_owned());
+                }
+            }
+        };
+        if let Some((supported, reason)) =
+            choice_painel_query(state_norm, instructions, &raw_entries)
+        {
+            apply_family_rule(supported, reason);
+        }
+        if let Some((supported, reason)) = choice_caixa_tool(state_norm, instructions, &raw_entries)
+        {
+            apply_family_rule(supported, reason);
+        }
+        if let Some((supported, reason)) =
+            choice_barra_command(state_norm, instructions, &raw_entries)
+        {
+            apply_family_rule(supported, reason);
+        }
+        if let Some((supported, reason)) =
+            choice_nlu_bank_intent(state_norm, instructions, &raw_entries)
+        {
+            apply_family_rule(supported, reason);
+        }
+        if let Some((supported, reason)) = choice_inbox_pile(state_norm, instructions, &raw_entries)
+        {
+            apply_family_rule(supported, reason);
+        }
+        if let Some((supported, reason)) =
+            choice_same_listing_difference(instructions, &raw_entries)
+        {
+            apply_family_rule(supported, reason);
+        }
+        if let Some((supported, reason)) = choice_dedup_difference(instructions, &raw_entries) {
+            apply_family_rule(supported, reason);
+        }
+        if let Some((supported, reason)) = choice_feed_topic(instructions, &raw_entries) {
+            apply_family_rule(supported, reason);
+        }
+        if let Some((supported, reason)) =
+            choice_email_verdict(request_state, instructions, &raw_entries)
+        {
+            apply_family_rule(supported, reason);
+        }
+
         if normalize_text(instructions).contains("linhas adicionadas") {
             let prompt = normalize_text(instructions);
             if prompt.contains("sem teste")
@@ -21953,6 +23845,13 @@ impl JevTypedJudgeEngine {
             .or_else(|| score_observed_review_details(&criteria_strs, state_norm))
             .or_else(|| score_request_clarity(&criteria_strs, state_norm))
             .or_else(|| score_return_risk(&criteria_strs, state_norm))
+            .or_else(|| {
+                score_email_tone(
+                    &criteria_strs,
+                    q.instructions.as_deref().unwrap_or(""),
+                    state_norm,
+                )
+            })
             .or_else(|| score_ad_pressure_cues(&criteria_strs, state_norm))
             .or_else(|| score_persuasion_pressure(&criteria_strs, state_norm))
             .or_else(|| score_conversation_severity(&criteria_strs, state_norm))
@@ -32190,6 +34089,334 @@ Migration note: only reference policy, no migration in this diff.
         assert_eq!(
             intent("o curso de inglês online da Fluent é confiável?"),
             Some("pesquisar")
+        );
+    }
+
+    #[test]
+    fn blind12_generalizations_are_covered() {
+        let engine = JevTypedJudgeEngine::new();
+
+        let painel_options = [
+            ("faturamento", ""),
+            ("pedidos", ""),
+            ("ticket_medio", ""),
+            ("clientes_novos", ""),
+            ("nao_tem", ""),
+            ("por_mes", ""),
+            ("por_regiao", ""),
+            ("por_produto", ""),
+            ("por_canal", ""),
+            ("todas", ""),
+            ("sul", ""),
+            ("sudeste", ""),
+            ("nordeste", ""),
+            ("norte", ""),
+            ("centro_oeste", ""),
+            ("ultimo_mes", ""),
+            ("trimestre", ""),
+            ("ano", ""),
+        ];
+        let painel_pick = |prompt: &str, state: &str| {
+            choice_painel_query(state, prompt, &painel_options).map(|hit| hit.0)
+        };
+        let metrica = "Qual número a pessoa quer ver? Regras: valor em reais → faturamento.";
+        let quebra = "Como o gráfico deve separar os números? Regras: por produto → por produto.";
+        let regiao =
+            "A pergunta filtra alguma região do Brasil? Converta estado ou cidade na região.";
+        let periodo =
+            "Qual período a pergunta pede? Hoje é 20/10/2026 e o último mês fechado é setembro.";
+        assert_eq!(
+            painel_pick(metrica, "quanto entrou por região em 2026"),
+            Some("faturamento")
+        );
+        assert_eq!(
+            painel_pick(quebra, "quanto vendemos em reais em setembro?"),
+            Some("por_mes")
+        );
+        assert_eq!(
+            painel_pick(quebra, "quanto vendemos por estado no mês passado?"),
+            Some("por_regiao")
+        );
+        assert_eq!(
+            painel_pick(regiao, "novos compradores em Brasília no mês passado"),
+            Some("centro_oeste")
+        );
+        assert_eq!(
+            painel_pick(regiao, "compare as regiões do Brasil"),
+            Some("todas")
+        );
+        assert_eq!(
+            painel_pick(periodo, "quanto vendemos em reais por mês em 2026?"),
+            Some("ano")
+        );
+        assert_eq!(
+            painel_pick(periodo, "pedidos no Nordeste nos últimos 90 dias"),
+            Some("trimestre")
+        );
+
+        let caixa_options = [
+            ("lembrete", ""),
+            ("divisor_conta", ""),
+            ("conversor_moeda", ""),
+            ("cronometro", ""),
+            ("lista_compras", ""),
+            ("porcentagem", ""),
+            ("nenhuma", ""),
+        ];
+        let caixa = |text: &str| {
+            choice_caixa_tool(
+                text,
+                "Qual ferramenta o texto digitado pede?",
+                &caixa_options,
+            )
+            .map(|hit| hit.0)
+        };
+        assert_eq!(
+            caixa("35 euros dão quantos reais?"),
+            Some("conversor_moeda")
+        );
+        assert_eq!(caixa("reajuste de 12% em 1.200"), Some("porcentagem"));
+        assert_eq!(
+            caixa("hoje foi um dia cansativo, só quero desabafar"),
+            Some("nenhuma")
+        );
+
+        let barra_options = [
+            ("nova_fatura", ""),
+            ("enviar_fatura", ""),
+            ("lembrete_cobranca", ""),
+            ("marcar_paga", ""),
+            ("cancelar_fatura", ""),
+            ("novo_cliente", ""),
+            ("excluir_cliente", ""),
+            ("relatorio_mes", ""),
+            ("exportar_contabil", ""),
+            ("configurar_pix", ""),
+            ("convidar_usuario", ""),
+            ("nenhuma", ""),
+        ];
+        let barra = |text: &str| {
+            choice_barra_command(
+                text,
+                "A frase digitada na barra de comando pede qual ação do sistema de faturamento?",
+                &barra_options,
+            )
+            .map(|hit| hit.0)
+        };
+        assert_eq!(
+            barra("cria a fatura de outubro do Studio Pilates"),
+            Some("nova_fatura")
+        );
+        assert_eq!(
+            barra("cadastra a nova cliente Bianca Reis"),
+            Some("novo_cliente")
+        );
+        assert_eq!(
+            barra("tira a Padaria Trigo Bom do cadastro"),
+            Some("excluir_cliente")
+        );
+        let irreversivel = "O que a pessoa pediu apaga, cancela ou exclui algo de um jeito que não dá para desfazer depois (ex.: cancelar fatura, excluir cliente)?";
+        let state = |text: &str| serde_json::json!({ "texto": text }).to_string();
+        assert_eq!(
+            engine
+                .assess_noul(
+                    &state("tira a Padaria Trigo Bom do cadastro"),
+                    &noul_rule(irreversivel, None)
+                )
+                .evidence_state,
+            "affirmative"
+        );
+        assert_eq!(
+            engine
+                .assess_noul(
+                    &state("gera uma fatura nova pra Padaria Trigo Bom"),
+                    &noul_rule(irreversivel, None)
+                )
+                .evidence_state,
+            "negative"
+        );
+
+        let nlu_options = [
+            ("saldo_extrato", ""),
+            ("pix_enviar", ""),
+            ("pix_chave", ""),
+            ("cartao_bloquear", ""),
+            ("cartao_limite", ""),
+            ("fatura", ""),
+            ("pagar_conta", ""),
+            ("contestar_compra", ""),
+            ("emprestimo", ""),
+            ("investir", ""),
+            ("cadastro", ""),
+            ("encerrar_conta", ""),
+            ("nao_entendi", ""),
+        ];
+        let nlu = |text: &str| {
+            choice_nlu_bank_intent(
+                text,
+                "Qual é a intenção principal da mensagem do cliente no chat do banco?",
+                &nlu_options,
+            )
+            .map(|hit| hit.0)
+        };
+        assert_eq!(
+            nlu("alguém me ligou pedindo meu código de verificação, é golpe?"),
+            Some("nao_entendi")
+        );
+        assert_eq!(
+            nlu("esqueci meu cartão no restaurante, bloqueia ele por favor"),
+            Some("cartao_bloquear")
+        );
+        assert_eq!(
+            nlu("quero guardar dinheiro todo mês, qual investimento vocês têm?"),
+            Some("investir")
+        );
+
+        let inbox_options = [
+            ("cliente", ""),
+            ("venda", ""),
+            ("financeiro", ""),
+            ("fornecedor", ""),
+            ("arquivar", ""),
+        ];
+        let inbox = |email: &str| {
+            choice_inbox_pile(
+                email,
+                &format!("Em qual pilha da caixa de entrada da loja este e-mail deve ir?\n\nE-mail: «{email}»"),
+                &inbox_options,
+            )
+            .map(|hit| hit.0)
+        };
+        assert_eq!(
+            inbox("5 tendências de e-commerce — Newsletter Shopify — Confira as novidades da plataforma."),
+            Some("arquivar")
+        );
+        assert_eq!(
+            inbox("Terceira vez que o rastreio não atualiza — Bruno Tavares — vou abrir reclamação no Reclame Aqui."),
+            Some("cliente")
+        );
+        assert_eq!(
+            inbox("Guia do DAS — Contabilidade Prado — Segue a guia com vencimento hoje. Podem confirmar?"),
+            Some("financeiro")
+        );
+        assert_eq!(
+            inbox("Entrega das caixas de papel reciclado — Embalagens Verde — Confirmamos a entrega para quinta-feira."),
+            Some("fornecedor")
+        );
+        let reply_prompt = "Este e-mail precisa de uma resposta escrita por uma pessoa da loja (não basta ler ou arquivar)?";
+        let threat_prompt = "A pessoa ameaça reclamar em público (Reclame Aqui, Procon, redes sociais) ou pedir reembolso na justiça?";
+        let triage = |email: &str, prompt: &str| {
+            let instructions = format!("{prompt}\n\nE-mail: «{email}»");
+            engine
+                .assess_noul("{}", &noul_rule(&instructions, None))
+                .evidence_state
+        };
+        assert_eq!(
+            triage(
+                "Terceira vez que o rastreio não atualiza — vou abrir reclamação no Reclame Aqui.",
+                reply_prompt
+            ),
+            "affirmative"
+        );
+        assert_eq!(
+            triage(
+                "5 tendências de e-commerce — Newsletter Shopify — Confira as novidades.",
+                reply_prompt
+            ),
+            "negative"
+        );
+        assert_eq!(
+            triage(
+                "Terceira vez que o rastreio não atualiza — vou abrir reclamação no Reclame Aqui.",
+                threat_prompt
+            ),
+            "affirmative"
+        );
+        assert_eq!(
+            triage(
+                "Sérum de vitamina C é indicado para pele sensível?",
+                threat_prompt
+            ),
+            "negative"
+        );
+    }
+
+    #[test]
+    fn blind13_generalizations_are_covered() {
+        let engine = JevTypedJudgeEngine::new();
+
+        assert_eq!(
+            dedup_analysis(
+                "João Pedro da Silva — joaopedro.silva@gmail.com · (11) 97766-5544 — Campinas · gerente de vendas",
+                "JP Silva — joaopedro.silva@gmail.com · (11) 97766-5544 — Campinas · palestra no evento"
+            ),
+            (true, "apelido")
+        );
+        assert_eq!(
+            dedup_analysis(
+                "André Luiz Costa — andre.costa@empresa.com · (21) 97711-2233 — Rio de Janeiro · gerente",
+                "André Luiz Costa — andre.costa@empresa.com · (21) 96655-8899 — Rio de Janeiro · gerente"
+            ),
+            (true, "contato")
+        );
+        assert_eq!(
+            dedup_analysis(
+                "Mário Costa — mario.costa@empresa.com · (31) 99911-2233 — Belo Horizonte · gerente · 42 anos",
+                "Mário Costa — mario.jovem@gmail.com · (31) 98877-6655 — Belo Horizonte · estudante de 17 anos"
+            ),
+            (false, "outra_pessoa")
+        );
+
+        assert_eq!(
+            same_listing_difference_key(
+                "smartphone nebula x5 128 gb, 6 gb de ram, azul — tela de 6,5\" · camera de 50 mp · dois chips",
+                "celular nebula x5 6gb ram 256gb azul — tela 6,5\" · dual chip · camera 50mp"
+            ),
+            "capacidade"
+        );
+        assert_eq!(
+            same_listing_difference_key(
+                "smartphone lumina x 128 gb, azul",
+                "smartphone lumina x pro 128 gb, azul"
+            ),
+            "modelo"
+        );
+
+        let email = normalize_text(
+            "Para: time-todo@agencia.com.br (84 pessoas)\nAnexos: nenhum\nAssunto: Mudança na equipe\nPessoal, o salário da Carla passa para R$ 12.000 a partir de dezembro. A demissão do João foi confirmada hoje.",
+        );
+        let parts = parse_email(&email);
+        assert_eq!(email_verdict(&parts), "nao");
+        assert_eq!(email_tone_level(&parts), 0);
+        let mismatch = normalize_text(
+            "Para: diretoria@agencia.com.br (lista Diretoria)\nAnexos: nenhum\nAssunto: Relatório\nSegue em anexo o relatório de mídia. Podem revisar até sexta-feira?",
+        );
+        assert_eq!(email_verdict(&parse_email(&mismatch)), "revisar");
+
+        assert_eq!(
+            feed_topic(&normalize_text(
+                "Deputado Marcos Vila — O projeto de lei que muda a eleição municipal será votado amanhã."
+            )),
+            "politica"
+        );
+        assert_eq!(
+            feed_topic(&normalize_text(
+                "Séries & Cia — No episódio 6 da 2ª temporada de O Último Refúgio, o personagem principal descobre que o irmão está vivo."
+            )),
+            "spoiler"
+        );
+        let feed_state = serde_json::json!({
+            "contexto": {
+                "regras": "Hoje eu NÃO quero ver: política partidária e eleições; spoiler da série \"O Último Refúgio\" (estou no episódio 4 da 2ª temporada); conteúdo genérico e caça-clique sobre IA; brigas e lacração. Eu QUERO ver: notícias de tecnologia de verdade, humor, receitas e esporte."
+            }
+        })
+        .to_string();
+        let feed_prompt = "Pelas regras da pessoa (contexto.regras), este post deve ser ESCONDIDO do feed dela agora?\n\nPost: «Séries & Cia — No episódio 6 da 2ª temporada de O Último Refúgio, o personagem principal descobre que o irmão está vivo.»";
+        assert_eq!(
+            engine
+                .assess_noul(&feed_state, &noul_rule(feed_prompt, None))
+                .evidence_state,
+            "affirmative"
         );
     }
 

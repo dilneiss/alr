@@ -62,9 +62,10 @@ pub struct KitCase {
     pub esperado: HashMap<String, serde_json::Value>,
 }
 
-/// Loads the catalog from disk (repository root or crate folder).
+/// Loads the catalog from disk (repository root or crate folder), falling back
+/// to the copy embedded at compile time so deployed binaries (for example the
+/// Docker image, which omits `data/`) still expose the Kit-JEV page.
 pub fn load_catalog() -> Result<KitCatalog, String> {
-    let mut ultimo_erro = String::from("data/kit_jev_100.json not found");
     for caminho in ["data/kit_jev_100.json", "../../data/kit_jev_100.json"] {
         let Ok(raw) = std::fs::read_to_string(caminho) else {
             continue;
@@ -72,10 +73,8 @@ pub fn load_catalog() -> Result<KitCatalog, String> {
         return serde_json::from_str(&raw)
             .map_err(|e| format!("invalid data/kit_jev_100.json: {e}"));
     }
-    ultimo_erro.push_str(
-        " — generate it with `node scripts/build_kit_jev_100.mjs` (source: examples/kit-jev)",
-    );
-    Err(ultimo_erro)
+    serde_json::from_str(include_str!("../../../data/kit_jev_100.json"))
+        .map_err(|e| format!("invalid embedded data/kit_jev_100.json: {e}"))
 }
 
 /// Summary returned by `GET /api/v1/kit/catalog` (without the heavy requests).

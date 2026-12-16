@@ -1,12 +1,12 @@
 (function () {
   'use strict';
   const { fmt, el, escapeHtml: esc, bars, scoreMeter, toast, debounce } = JevKit;
-  JevKit.mountTopbar({ title: 'Planilha Preditiva', tagline: 'Escreva o título da coluna — o Jev preenche a planilha' });
+JevKit.mountTopbar({ title: 'Predictive Spreadsheet', tagline: 'Type a column title — Jev fills the spreadsheet' });
 
   const $ = (id) => document.getElementById(id);
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   document.documentElement.classList.add('pp-entrada');
-  // Tintas do livro-razão: preenchimentos (marcas, barras, casas da escala) e, para texto, versões escuras com contraste AA no papel.
+// Ledger inks: fills for marks, bars, and scale boxes; dark text variants meet AA contrast on paper.
   const HEX = { verde: '#2F7F55', vermelho: '#C8372D', ambar: '#D4A020', cinza: '#A3A9A4', azul: '#3B6BB0', violeta: '#7B5AA6', rosa: '#B8487A', ciano: '#1F8A99', laranja: '#D46A2A', lima: '#8FA33A', teal: '#2A8A78', indigo: '#4B55B0', fucsia: '#A33B92' };
   const PALETAS = {
     risco: ['#3F8F5F', '#8FA33A', '#D4A020', '#D46A2A', '#C8372D'],
@@ -22,11 +22,11 @@
   };
   const TINTA = { verde: '#1E6B47', vermelho: '#B02E24', ocre: '#8A5A00', grafite: '#6E756F' };
   const W = { rn: 44, noul: 150, score: 176, choice: 196, novo: 260, texto: 150, numero: 96, estrelas: 96, longoMin: 300 };
-  // Ícones desenhados (sprite em index.html) no lugar de emoji.
+// Use the hand-drawn icon sprite in index.html instead of emoji.
   const ico = (nome, cls) => `<svg class="ico${cls ? ' ' + cls : ''}" aria-hidden="true" focusable="false"><use href="#i-${nome}"></use></svg>`;
   const icoEl = (nome, cls) => { const t = document.createElement('template'); t.innerHTML = ico(nome, cls); return t.content.firstChild; };
   const letra = (i) => (i >= 26 ? String.fromCharCode(64 + Math.floor(i / 26)) : '') + String.fromCharCode(65 + (i % 26));
-  const MSG_ORCAMENTO = 'O orçamento de demonstração do Jev acabou por hoje. Volte amanhã!';
+const MSG_ORCAMENTO = 'Jev’s demo budget is used up for today. Come back tomorrow!';
 
   const S = { cfg: null, lim: null, sheets: {}, order: [], active: null, queue: [], running: null, colSeq: 0, impSeq: 0, panel: null, menu: null, typing: false, budgetOut: false, ticker: 0 };
 
@@ -44,10 +44,10 @@
 
   function regra(t) {
     t = limpaTitulo(t);
-    if (!t) return { erro: 'Digite um título para a nova coluna.' };
+  if (!t) return { erro: 'Enter a title for the new column.' };
     if (t.endsWith('?')) {
-      if (t.replace(/[?\s¿]/g, '').length < 2) return { erro: 'Escreva uma pergunta, por exemplo "Quer comprar?".' };
-      return { regra: 'pergunta' };
+  if (t.replace(/[?\s¿]/g, '').length < 2) return { erro: 'Enter a question, for example "Buy?".' };
+    return { regra: 'pergunta' }; // i18n-exempt: stable schema rule value.
     }
     const i = t.indexOf(':');
     if (i > 0) {
@@ -58,14 +58,14 @@
     return { regra: 'modelo' };
   }
   function previewRegra(t) {
-    if (!limpaTitulo(t)) return 'ex.: <b>Urgência</b> · <b>Quer comprar?</b> · <b>Tema: a, b, c</b>';
+  if (!limpaTitulo(t)) return 'e.g. <b>Urgency</b> · <b>Buy?</b> · <b>Topic: a, b, c</b>';
     const r = regra(t);
     if (r.erro) return esc(r.erro);
-    if (r.regra === 'pergunta') return '→ coluna <b>sim/não</b> (chance de "sim")';
+  if (r.regra === 'pergunta') return '→ <b>yes/no</b> column (chance of "yes")'; // i18n-exempt: stable rule enum value
     if (r.regra === 'categorias') return `→ <b>${r.opcoes.length} categorias</b> + outro`;
     return '→ <b>o Jev escolhe o tipo</b> da coluna';
   }
-  const iconeRegra = (t) => { const r = regra(t); return r.regra === 'pergunta' ? 'sn' : r.regra === 'categorias' ? 'cat' : 'bolt'; };
+  const iconeRegra = (t) => { const r = regra(t); return r.regra === 'pergunta' ? 'sn' : r.regra === 'categorias' ? 'cat' : 'bolt'; }; // i18n-exempt: stable rule enum values
 
   function compactoNum(v) {
     if (typeof v !== 'number') return esc(v);
@@ -90,7 +90,7 @@
     try {
       S.cfg = await JevKit.api('/api/config', undefined, { silent: true });
     } catch (e) {
-      $('status').innerHTML = `<div class="l1 erro">${ico('alerta', 'li')} Não consegui falar com o servidor. Recarregue a página.</div>`;
+      $('status').innerHTML = `<div class="l1 erro">${ico('alerta', 'li')} Could not reach the server. Reload the page.</div>`; // i18n-exempt: stable CSS class and icon IDs.
       document.documentElement.classList.remove('pp-entrada');
       return;
     }
@@ -119,10 +119,10 @@
     renderTabs();
     if (!s.linhas) {
       $('tbody').innerHTML = `<tr><td class="pp-carrega" colspan="${2 + s.colunas.length}"><span class="jev-spinner"></span>Abrindo a folha ${esc(s.nome)}…</td></tr>`;
-      try { await carregar(s); } catch (e) { toast('Não consegui carregar a planilha. Tente de novo.', 'err'); return; }
+  try { await carregar(s); } catch (e) { toast('Could not load the spreadsheet. Try again.', 'err'); return; }
       if (S.active !== id) return;
     }
-    $('busca').value = s.busca;
+    $('busca').value = s.busca; // i18n-exempt: stable field and state keys.
     renderSheet(s);
     $('gridwrap').scrollTo({ top: 0, left: 0 });
   }
@@ -130,13 +130,13 @@
   // ------------------------------------------------------------------ abas
   function renderTabs() {
     const tabs = $('tabs'); tabs.innerHTML = '';
-    // Abas-índice: cada planilha ganha a letra do divisor (A, B, C…) no lugar do ícone.
+  // Index tabs use the sheet's divider letter (A, B, C…) instead of an icon.
     S.order.forEach((id, i) => {
       const s = S.sheets[id];
       tabs.append(el('button', { class: 'pp-tab' + (S.active === id ? ' active' : ''), type: 'button', role: 'tab', 'aria-selected': String(S.active === id), 'data-id': id, onclick: () => ativar(id) }, [
         el('span', { class: 'ix', 'aria-hidden': 'true', text: letra(i) }), el('span', { class: 'nm', text: s.nome }), el('span', { class: 'n', text: fmt.int(s.n) }),
         s.ai.length ? el('span', { class: 'ai-n', title: `${s.ai.length} coluna(s) IA`, html: ico('bolt') + s.ai.length }) : null,
-        s.importada ? el('span', { class: 'x', title: 'Fechar esta planilha', role: 'button', 'aria-label': 'Fechar planilha', html: ico('x'), onclick: (e) => { e.stopPropagation(); fecharImportada(id); } }) : null,
+    s.importada ? el('span', { class: 'x', title: 'Close this spreadsheet', role: 'button', 'aria-label': 'Close spreadsheet', html: ico('x'), onclick: (e) => { e.stopPropagation(); fecharImportada(id); } }) : null,
       ]));
     });
     tabs.append(el('button', { class: 'pp-tab imp' + (S.active === '__import' ? ' active' : ''), type: 'button', role: 'tab', 'aria-selected': String(S.active === '__import'), 'data-id': '__import', onclick: () => ativar('__import') }, [el('span', { class: 'ix', 'aria-hidden': 'true', html: ico('subir') }), el('span', { class: 'nm', text: 'Importar CSV' })]));
@@ -160,44 +160,44 @@
     box.append(el('span', { class: 'pp-lbl', text: 'Experimente:' }));
     for (const t of s.sugestoes) {
       const feita = s.ai.some((c) => norm(c.titulo) === norm(t));
-      box.append(el('button', { class: 'jev-chip' + (feita ? ' done' : ''), type: 'button', 'data-sug': t, title: feita ? 'Esta coluna já foi criada' : 'Criar esta coluna', onclick: () => criarColuna(t, { digitar: true }) }, [icoEl(iconeRegra(t), 'k'), el('span', { class: 't', text: t }), feita ? icoEl('tick', 'ok') : null]));
+  box.append(el('button', { class: 'jev-chip' + (feita ? ' done' : ''), type: 'button', 'data-sug': t, title: feita ? 'This column has already been created' : 'Create this column', onclick: () => criarColuna(t, { digitar: true }) }, [icoEl(iconeRegra(t), 'k'), el('span', { class: 't', text: t }), feita ? icoEl('tick', 'ok') : null]));
     }
   }
 
   // ---------- status / contador ao vivo ----------
   function linhaTipo(col) {
     const t = `<span class="em">«${esc(col.titulo)}»</span>`;
-    if (col.estado === 'fila') return `${ico('lapis', 'li')} ${t} está na fila…`;
-    if (col.estado === 'interpretando' || !col.spec) return `<span class="jev-spinner spin"></span> O Jev está entendendo o que ${t} quer dizer…`;
+  if (col.estado === 'fila') return `${ico('lapis', 'li')} ${t} is queued…`;
+  if (col.estado === 'interpretando' || !col.spec) return `<span class="jev-spinner spin"></span> Jev is figuring out what ${t} means…`; // i18n-exempt: stable state enum values
     const sp = col.spec;
-    if (sp.fonte === 'pergunta') return `${ico('sn', 'li')} ${t} → coluna <b>sim/não</b> <span class="dim">(o título termina com "?")</span> · a % é a chance de "sim"`;
+  if (sp.fonte === 'pergunta') return `${ico('sn', 'li')} ${t} → <b>yes/no</b> column <span class="dim">(the title ends with "?")</span> · % is the chance of "yes"`; // i18n-exempt: stable source enum value
     if (sp.fonte === 'categorias') return `${ico('cat', 'li')} ${t} → <b>categorias</b>: ${sp.opcoes.map(esc).join(' · ')}`;
-    if (col.interp && (!col.modelo || col.modelo === col.interp.modelo)) return `${ico('bolt', 'li')} O Jev entendeu ${t} como: <b>${esc(sp.rotulo)}</b> — <b>${pct(col.interp.confianca)}</b> <span class="dim">· decidido em ${fmt.ms(col.interp.latency_ms)}</span>`;
-    return `${ico('troca', 'li')} ${t} → <b>${esc(sp.rotulo)}</b> <span class="dim">(tipo escolhido por você)</span>`;
+  if (col.interp && (!col.modelo || col.modelo === col.interp.modelo)) return `${ico('bolt', 'li')} Jev understood ${t} as: <b>${esc(sp.rotulo)}</b> — <b>${pct(col.interp.confianca)}</b> <span class="dim">· decided in ${fmt.ms(col.interp.latency_ms)}</span>`;
+  return `${ico('troca', 'li')} ${t} → <b>${esc(sp.rotulo)}</b> <span class="dim">(type you selected)</span>`;
   }
 
   function linhaNumeros(s, col) {
     const st = col.stats || {};
-    if (col.estado === 'fila') return '<span>aguardando a coluna anterior terminar…</span>';
-    if (col.estado === 'erro') return `<span class="erro">${ico('alerta')} ${esc(col.erroMsg || 'Não foi possível preencher esta coluna.')}</span>`;
+  if (col.estado === 'fila') return '<span>Waiting for the previous column to finish…</span>';
+  if (col.estado === 'erro') return `<span class="erro">${ico('alerta')} ${esc(col.erroMsg || 'Could not fill this column.')}</span>`; // i18n-exempt: stable state enum value
     const n = st.n || s.n;
     const feitas = Object.keys(col.res).length;
-    if (col.estado === 'interpretando' || (running(col) && !st.tFill)) return `<span>lendo o título e a planilha para escolher o tipo de coluna…</span>`;
+  if (col.estado === 'interpretando' || (running(col) && !st.tFill)) return `<span>Reading the title and spreadsheet to choose a column type…</span>`; // i18n-exempt: stable state enum value
     if (running(col)) {
       const ms = st.tFill ? performance.now() - st.tFill : 0;
-      return `<span class="big"><b data-live="linhas">${fmt.int(feitas)}</b> / ${fmt.int(n)} linhas</span><span>${ico('relogio')}<b data-live="tempo">${secs(ms)}</b></span>` +
-        (st.lotesTotal ? `<span><b>${st.done || 0}</b>/${st.lotesTotal} lotes · ${st.conc} chamadas em paralelo</span>` : '');
+      return `<span class="big"><b data-live="linhas">${fmt.int(feitas)}</b> / ${fmt.int(n)} rows</span><span>${ico('relogio')}<b data-live="tempo">${secs(ms)}</b></span>` + // i18n-exempt: stable live-update attributes and icon ID.
+        (st.lotesTotal ? `<span><b>${st.done || 0}</b>/${st.lotesTotal} batches · ${st.conc} parallel calls</span>` : '');
     }
     const ms = st.tEnd && st.tFill ? st.tEnd - st.tFill : st.srvMs;
-    const custo = st.cost || 0;
-    const dezmil = feitas ? (custo / feitas) * 10000 : 0;
-    const falhas = n - feitas;
-    return `<span class="big"><b>${fmt.int(feitas)} linhas em ${secs(ms)}</b></span>` +
-      `<span><b>${fmt.int(feitas)}</b> decisões</span>` +
-      `<span><b>${st.chamadas || 0}</b> chamadas em paralelo (${st.tamanho || '—'} linhas cada)</span>` +
-      `<span class="money">custo <b>${fmt.usd(custo)}</b></span>` +
-      (dezmil ? `<span class="money">10 mil linhas custariam <b>${fmt.usd(dezmil)}</b></span>` : '') +
-      (falhas > 0 ? `<span class="erro">${fmt.int(falhas)} linha(s) falharam</span>` : '');
+    const cost = st.cost || 0;
+    const perTenThousand = feitas ? (cost / feitas) * 10000 : 0;
+    const failures = n - feitas;
+    return `<span class="big"><b>${fmt.int(feitas)} rows in ${secs(ms)}</b></span>` +
+    `<span><b>${fmt.int(feitas)}</b> decisions</span>` +
+    `<span><b>${st.chamadas || 0}</b> parallel calls (${st.tamanho || '—'} rows each)</span>` +
+    `<span class="money">cost <b>${fmt.usd(cost)}</b></span>` +
+      (perTenThousand ? `<span class="money">10,000 rows would cost <b>${fmt.usd(perTenThousand)}</b></span>` : '') +
+    (failures > 0 ? `<span class="erro">${fmt.int(failures)} row(s) failed</span>` : ''); // i18n-exempt: legacy CSS status class.
   }
 
   function renderStatus(s) {
@@ -206,12 +206,12 @@
     st.innerHTML = '';
     if (S.budgetOut) {
       st.className = 'pp-status';
-      st.append(el('div', { class: 'l1 erro', html: `${ico('alerta', 'li')} ${esc(MSG_ORCAMENTO)}` }));
+      st.append(el('div', { class: 'l1 erro', html: `${ico('alerta', 'li')} ${esc(MSG_ORCAMENTO)}` })); // i18n-exempt: stable CSS class and icon ID.
       return;
     }
     if (!col) {
       st.className = 'pp-status idle'; st.dataset.state = 'idle'; delete st.dataset.col;
-      st.append(el('div', { class: 'l1', html: `<b>Dê um título a uma nova coluna</b> no cabeçalho <span class="em">${ico('lapis')} Nova coluna IA</span> (à direita da tabela) — ou clique numa sugestão. O Jev lê as <b>${fmt.int(s.n)} linhas</b> e preenche tudo de uma vez.` }));
+  st.append(el('div', { class: 'l1', html: `<b>Give a new column a title</b> in the <span class="em">${ico('lapis')} New AI column</span> header (to the right of the table) — or click a suggestion. Jev reads all <b>${fmt.int(s.n)} rows</b> and fills them at once.` }));
       const t = s.sugestoes[0];
       if (t) st.append(el('div', { class: 'actions' }, [el('button', { class: 'jev-btn jev-btn--primary cta', id: 'cta', type: 'button', onclick: () => criarColuna(t, { digitar: true }) }, [icoEl('bolt'), `Preencher «${t}»`])]));
       return;
@@ -222,7 +222,7 @@
     st.append(left);
     const actions = el('div', { class: 'actions' });
     if (col.spec && !running(col) && col.estado !== 'fila') actions.append(seletorTipo(s, col));
-    if (col.estado === 'erro' || col.estado === 'parcial') actions.append(el('button', { class: 'jev-btn jev-btn--sm', type: 'button', onclick: () => refazer(s, col) }, [icoEl('refaz'), 'Tentar de novo']));
+  if (col.estado === 'erro' || col.estado === 'parcial') actions.append(el('button', { class: 'jev-btn jev-btn--sm', type: 'button', onclick: () => refazer(s, col) }, [icoEl('refaz'), 'Try again'])); // i18n-exempt: stable state enum values
     if (actions.childNodes.length) st.append(actions);
     const prog = el('div', { class: 'prog' + (running(col) ? '' : ' done') });
     const n = (col.stats && col.stats.n) || s.n;
@@ -237,8 +237,8 @@
     const interp = col.interp || col.interpOriginal;
     const r = regra(col.titulo);
     if (r.regra !== 'modelo') {
-      const g = el('optgroup', { label: 'Regra do título' });
-      add(g, '__regra', r.regra === 'pergunta' ? 'Sim/não (o título termina com "?")' : `Categorias: ${r.opcoes.join(', ')}`);
+    const g = el('optgroup', { label: 'Title rule' });
+    add(g, '__regra', r.regra === 'pergunta' ? 'Yes/no (the title ends with "?")' : `Categories: ${r.opcoes.join(', ')}`); // i18n-exempt: stable rule enum value
       sel.append(g);
     }
     if (interp) {
@@ -246,7 +246,7 @@
       interp.ranking.filter((x) => x.p >= 0.005).slice(0, 5).forEach((x) => add(g, x.id, `${x.rotulo} — ${pct(x.p)}`));
       sel.append(g);
     }
-    const g = el('optgroup', { label: 'Todos os tipos' });
+    const g = el('optgroup', { label: 'All types' });
     const nome = r.regra === 'categorias' ? r.prefixo : col.titulo.replace(/\?+$/, '');
     for (const m of S.cfg.modelos) if (!(interp && interp.ranking.slice(0, 5).some((x) => x.id === m.id && x.p >= 0.005))) add(g, m.id, m.rotulo.replaceAll('{t}', nome));
     sel.append(g);
@@ -261,12 +261,12 @@
     s.filtros = ativos;
     if (!ativos.length && !s.busca) { box.hidden = true; box.innerHTML = ''; return; }
     box.hidden = false; box.innerHTML = '';
-    box.append(el('span', { class: 'pp-lbl', text: 'Filtros:' }));
-    for (const f of ativos) box.append(el('button', { class: 'jev-chip', type: 'button', title: 'Remover filtro', onclick: () => { s.filtros = s.filtros.filter((x) => x !== f); atualizaVista(s); } }, [f.label, icoEl('x', 'rm')]));
-    if (s.busca) box.append(el('button', { class: 'jev-chip', type: 'button', title: 'Limpar busca', onclick: () => { s.busca = ''; $('busca').value = ''; atualizaVista(s); } }, [icoEl('busca'), `"${s.busca}"`, icoEl('x', 'rm')]));
+    box.append(el('span', { class: 'pp-lbl', text: 'Filters:' }));
+    for (const f of ativos) box.append(el('button', { class: 'jev-chip', type: 'button', title: 'Remove filter', onclick: () => { s.filtros = s.filtros.filter((x) => x !== f); atualizaVista(s); } }, [f.label, icoEl('x', 'rm')]));
+    if (s.busca) box.append(el('button', { class: 'jev-chip', type: 'button', title: 'Clear search', onclick: () => { s.busca = ''; $('busca').value = ''; atualizaVista(s); } }, [icoEl('busca'), `"${s.busca}"`, icoEl('x', 'rm')])); // i18n-exempt: stable field id
     const vis = visiveis(s).length;
-    box.append(el('span', { html: `Mostrando <b>${fmt.int(vis)}</b> de <b>${fmt.int(s.n)}</b> linhas` }));
-    if (ativos.length + (s.busca ? 1 : 0) > 1) box.append(el('button', { class: 'jev-btn jev-btn--sm jev-btn--ghost', type: 'button', onclick: () => { s.filtros = []; s.busca = ''; $('busca').value = ''; atualizaVista(s); } }, ['Limpar tudo']));
+    box.append(el('span', { html: `Showing <b>${fmt.int(vis)}</b> of <b>${fmt.int(s.n)}</b> rows` }));
+    if (ativos.length + (s.busca ? 1 : 0) > 1) box.append(el('button', { class: 'jev-btn jev-btn--sm jev-btn--ghost', type: 'button', onclick: () => { s.filtros = []; s.busca = ''; $('busca').value = ''; atualizaVista(s); } }, ['Clear all'])); // i18n-exempt: stable field id
   }
 
   function aplicaFiltro(s, col, f) {
@@ -362,7 +362,7 @@
     tr.append(el('th', { class: 'rn', text: '#' }));
     s.colunas.forEach((c, j) => {
       const key = 'src:' + c.key;
-      tr.append(el('th', { class: 'src' + (j === 0 ? ' first' : '') + (c.tipo === 'numero' || c.tipo === 'estrelas' ? ' num' : ''), title: `Ordenar por ${c.label}`, 'data-key': c.key, onclick: () => alternaOrdem(s, key) }, [el('span', { class: 'cl', 'aria-hidden': 'true', text: letra(j) }), c.label, indOrdem(s, key)]));
+  tr.append(el('th', { class: 'src' + (j === 0 ? ' first' : '') + (c.tipo === 'numero' || c.tipo === 'estrelas' ? ' num' : ''), title: `Sort by ${c.label}`, 'data-key': c.key, onclick: () => alternaOrdem(s, key) }, [el('span', { class: 'cl', 'aria-hidden': 'true', text: letra(j) }), c.label, indOrdem(s, key)])); // i18n-exempt: stable source type values
     });
     for (const col of s.ai) tr.append(cabecalhoIA(s, col));
     tr.append(cabecalhoNovo(s, valor));
@@ -372,22 +372,22 @@
 
   function linhaTipoCab(s, col) {
     if (col.estado === 'fila') return [el('span', { text: 'na fila…' })];
-    if (col.estado === 'interpretando' || !col.spec) return [el('span', { class: 'jev-spinner spin' }), el('span', { text: 'entendendo o título…' })];
+  if (col.estado === 'interpretando' || !col.spec) return [el('span', { class: 'jev-spinner spin' }), el('span', { text: 'understanding the title…' })]; // i18n-exempt: stable state enum value
     const sp = col.spec;
     const vals = Object.values(col.res);
-    const partes = [el('span', { class: 'ty', text: sp.fonte === 'pergunta' ? 'sim/não' : sp.fonte === 'categorias' ? `${sp.opcoes.length} categorias` : sp.curto })];
+  const partes = [el('span', { class: 'ty', text: sp.fonte === 'pergunta' ? 'yes/no' : sp.fonte === 'categorias' ? `${sp.opcoes.length} categories` : sp.curto })]; // i18n-exempt: stable source enum values
     if (running(col)) partes.push(el('span', { text: `· ${fmt.int(vals.length)}/${fmt.int((col.stats && col.stats.n) || s.n)}` }));
-    else if (col.estado === 'erro') partes.push(el('span', { class: 'cell-err', text: '· falhou' }));
+  else if (col.estado === 'erro') partes.push(el('span', { class: 'cell-err', text: '· failed' })); // i18n-exempt: stable state enum value
     else if (vals.length) {
       if (sp.kind === 'noul') partes.push(el('span', { text: `· ${vals.filter((a) => a.noul >= 0.7).length} ✓ · ${vals.filter((a) => a.noul > 0.3 && a.noul < 0.7).length} ?` }));
-      else if (sp.kind === 'score') { const m = vals.reduce((x, a) => x + a.score, 0) / vals.length; partes.push(el('span', { text: `· média ${fmt.num(m + (sp.base || 0), 1)}` })); }
-      else { const cont = {}; vals.forEach((a) => { cont[a.choice] = (cont[a.choice] || 0) + 1; }); const topo = Object.entries(cont).sort((a, b) => b[1] - a[1])[0]; if (topo && sp.fonte !== 'categorias') partes.push(el('span', { title: `mais comum: ${topo[0]} (${topo[1]})`, text: `· ${topo[0]}` })); }
+  else if (sp.kind === 'score') { const m = vals.reduce((x, a) => x + a.score, 0) / vals.length; partes.push(el('span', { text: `· average ${fmt.num(m + (sp.base || 0), 1)}` })); }
+  else { const cont = {}; vals.forEach((a) => { cont[a.choice] = (cont[a.choice] || 0) + 1; }); const topo = Object.entries(cont).sort((a, b) => b[1] - a[1])[0]; if (topo && sp.fonte !== 'categorias') partes.push(el('span', { title: `most common: ${topo[0]} (${topo[1]})`, text: `· ${topo[0]}` })); } // i18n-exempt: stable source enum value
     }
     return partes;
   }
 
   function faixas(s, col) {
-    // Distribuição da coluna (todas as linhas): [{label, n, cor, filtro}]
+  // Column distribution (all rows): [{label, n, color, filter}]
     const sp = col.spec; const vals = Object.values(col.res);
     if (!sp || !vals.length) return [];
     if (sp.kind === 'noul') {
@@ -395,7 +395,7 @@
       return [
         { label: 'sim (≥ 70%)', n: sim, cor: sp.alerta ? HEX.vermelho : HEX.verde, filtro: { op: 'gte', v: 0.7, label: `${tituloCurto(col)} ≥ 70%` } },
         { label: 'incerto', n: meio, cor: HEX.ambar, filtro: { op: 'mid', v: 0, label: `${tituloCurto(col)} incerto (30–70%)` } },
-        { label: 'não (≤ 30%)', n: nao, cor: sp.alerta ? '#9CC7AE' : '#CDD2CC', filtro: { op: 'lte', v: 0.3, label: `${tituloCurto(col)} ≤ 30%` } },
+    { label: 'no (≤ 30%)', n: nao, cor: sp.alerta ? '#9CC7AE' : '#CDD2CC', filtro: { op: 'lte', v: 0.3, label: `${tituloCurto(col)} ≤ 30%` } },
       ];
     }
     if (sp.kind === 'score') {
@@ -408,7 +408,7 @@
     const fx = faixas(s, col).filter((f) => f.n > 0);
     const d = el('div', { class: 'dist' + (fx.length ? '' : ' empty') });
     for (const f of fx) {
-      d.append(el('span', { style: { flexGrow: String(f.n), background: f.cor }, title: `${f.label}: ${f.n} linha(s) — clique para filtrar`, onclick: (e) => { e.stopPropagation(); aplicaFiltro(s, col, f.filtro); } }));
+  d.append(el('span', { style: { flexGrow: String(f.n), background: f.cor }, title: `${f.label}: ${f.n} row(s) — click to filter`, onclick: (e) => { e.stopPropagation(); aplicaFiltro(s, col, f.filtro); } }));
     }
     return d;
   }
@@ -416,11 +416,11 @@
   function tituloCurto(col) { const r = regra(col.titulo); return r.regra === 'categorias' ? r.prefixo : col.titulo; }
 
   function cabecalhoIA(s, col) {
-    const th = el('th', { class: 'ai' + (running(col) ? ' run' : '') + (col.estado === 'erro' ? ' err' : ''), 'data-col': col.id, 'data-state': col.estado, 'data-kind': col.spec ? col.spec.kind : '', 'data-modelo': col.spec ? (col.spec.modelo || col.spec.fonte) : '' });
+  const th = el('th', { class: 'ai' + (running(col) ? ' run' : '') + (col.estado === 'erro' ? ' err' : ''), 'data-col': col.id, 'data-state': col.estado, 'data-kind': col.spec ? col.spec.kind : '', 'data-modelo': col.spec ? (col.spec.modelo || col.spec.fonte) : '' }); // i18n-exempt: stable state enum value
     th.append(el('span', { class: 'cl', 'aria-hidden': 'true', text: letra(s.colunas.length + s.ai.indexOf(col)) }), el('div', { class: 'aih' }, [
       el('div', { class: 'aih-top' }, [
-        el('span', { class: 'aih-title', title: `${col.titulo} — clique para ordenar`, onclick: () => alternaOrdem(s, 'ai:' + col.id) }, [icoEl('bolt', 'spark'), tituloCurto(col), indOrdem(s, 'ai:' + col.id)]),
-        el('button', { class: 'aih-menu', type: 'button', title: 'Opções da coluna (ordenar, filtrar, trocar tipo…)', 'aria-label': `Opções da coluna ${col.titulo}`, html: ico('mais'), onclick: (e) => { e.stopPropagation(); abrirMenu(e.currentTarget, s, col); } }),
+    el('span', { class: 'aih-title', title: `${col.titulo} — click to sort`, onclick: () => alternaOrdem(s, 'ai:' + col.id) }, [icoEl('bolt', 'spark'), tituloCurto(col), indOrdem(s, 'ai:' + col.id)]),
+    el('button', { class: 'aih-menu', type: 'button', title: 'Column options (sort, filter, change type…)', 'aria-label': `Column options for ${col.titulo}`, html: ico('mais'), onclick: (e) => { e.stopPropagation(); abrirMenu(e.currentTarget, s, col); } }), // i18n-exempt: stable schema field and icon ID.
       ]),
       el('div', { class: 'aih-type' }, linhaTipoCab(s, col)),
       barraDist(s, col),
@@ -438,10 +438,10 @@
     const th = el('th', { class: 'new' });
     const max = (S.lim && S.lim.colunasIA) || 8;
     if (s.ai.length >= max) {
-      th.append(el('div', { class: 'newhint', style: { height: 'auto', whiteSpace: 'normal' }, text: `Limite de ${max} colunas IA nesta planilha. Remova uma (⋯) para criar outra.` }));
+  th.append(el('div', { class: 'newhint', style: { height: 'auto', whiteSpace: 'normal' }, text: `This spreadsheet allows up to ${max} AI columns. Remove one (⋯) to create another.` }));
       return th;
     }
-    const inp = el('input', { id: 'newcol', type: 'text', maxlength: String((S.lim && S.lim.titulo) || 80), placeholder: 'Nova coluna IA…', 'aria-label': 'Título da nova coluna IA', autocomplete: 'off', spellcheck: 'false' });
+  const inp = el('input', { id: 'newcol', type: 'text', maxlength: String((S.lim && S.lim.titulo) || 80), placeholder: 'New AI column…', 'aria-label': 'New AI column title', autocomplete: 'off', spellcheck: 'false' });
     inp.value = valor || '';
     const hint = el('div', { class: 'newhint', id: 'newhint', html: previewRegra(inp.value) });
     inp.addEventListener('input', () => { hint.innerHTML = previewRegra(inp.value); });
@@ -459,14 +459,14 @@
   function celulaFonte(c, v, primeira) {
     const cls = [];
     if (primeira) cls.push('first');
-    if (c.tipo === 'numero') {
+    if (c.tipo === 'numero') { // i18n-exempt: stable source type value.
       cls.push('num');
-      const txt = c.key === 'seguidores' ? compactoNum(v) : c.key === 'anos' && typeof v === 'number' ? `${v} ${v === 1 ? 'ano' : 'anos'}` : esc(v);
+      const txt = c.key === 'seguidores' ? compactoNum(v) : c.key === 'anos' && typeof v === 'number' ? `${v} ${v === 1 ? 'year' : 'years'}` : esc(v); // i18n-exempt: stable source column key.
       return `<td class="${cls.join(' ')}">${txt}</td>`;
     }
     if (c.tipo === 'estrelas') {
       const n = Math.max(0, Math.min(5, Math.round(Number(v) || 0)));
-      return `<td class="num"><span class="stars" title="${n} de 5 estrelas">${'★'.repeat(n)}<i>${'★'.repeat(5 - n)}</i></span></td>`;
+      return `<td class="num"><span class="stars" title="${n} out of 5 stars">${'★'.repeat(n)}<i>${'★'.repeat(5 - n)}</i></span></td>`;
     }
     if (c.tipo === 'longo') cls.push('longo');
     const s = String(v == null ? '' : v);
@@ -480,7 +480,7 @@
     return a.choice;
   }
 
-  // Célula do Jev = lançamento (a lápis → a tinta) + carimbo com a probabilidade que o sustenta.
+  // A Jev cell is an entry (pencil → ink) plus the stamp showing its supporting probability.
   function celulaIA(col, a, rid) {
     if (!a) {
       if (col.falhas && col.falhas[rid]) return `<span class="cell-err" title="${esc(col.falhas[rid])}">${ico('alerta')}falhou</span>`;
@@ -492,7 +492,7 @@
     if (a.type === 'noul') {
       const p = a.noul; const cls = p >= 0.7 ? 'yes' : p <= 0.3 ? 'no' : 'maybe';
       const marca = cls === 'yes' ? ico('tick', 'mk') : cls === 'no' ? ico('cross', 'mk') : '<b class="q">?</b>';
-      return `<span class="cel ${cls}${sp.alerta ? ' alert' : ''}" title="chance de &quot;sim&quot;: ${pct(p)}"><span class="v">${marca}<span class="nl-t">${cls === 'yes' ? 'sim' : cls === 'no' ? 'não' : 'incerto'}</span></span><span class="stamp">${pct(p)}</span></span>`;
+  return `<span class="cel ${cls}${sp.alerta ? ' alert' : ''}" title="chance of &quot;yes&quot;: ${pct(p)}"><span class="v">${marca}<span class="nl-t">${cls === 'yes' ? 'yes' : cls === 'no' ? 'no' : 'uncertain'}</span></span><span class="stamp">${pct(p)}</span></span>`;
     }
     if (a.type === 'score') {
       const lv = nivel(sp, a); const n = sp.curtos.length;
@@ -501,7 +501,7 @@
       return `<span class="cel sc" style="--c:${cor(sp, lv)}" title="${esc(sp.niveis ? sp.niveis[lv] : sp.curtos[lv])} · ${fmt.num(a.score + (sp.base || 0), 2)}"><span class="v"><span class="sc-l">${esc(sp.curtos[lv])}</span><span class="sc-q" aria-hidden="true">${casas}</span></span>${pl != null ? `<span class="stamp${pl < 0.6 ? ' low' : ''}">${pct(pl)}</span>` : ''}</span>`;
     }
     const c = a.choice; const conf = a.confidence;
-    return `<span class="cel ch" title="${esc(c)} · confiança ${pct(conf)}"><span class="v"><span class="tag t-${esc(sp.cores[c] || 'cinza')}"><span>${esc(c)}</span></span></span>${conf != null ? `<span class="stamp${conf < 0.6 ? ' low' : ''}">${pct(conf)}</span>` : ''}</span>`;
+  return `<span class="cel ch" title="${esc(c)} · confidence ${pct(conf)}"><span class="v"><span class="tag t-${esc(sp.cores[c] || 'cinza')}"><span>${esc(c)}</span></span></span>${conf != null ? `<span class="stamp${conf < 0.6 ? ' low' : ''}">${pct(conf)}</span>` : ''}</span>`; // i18n-exempt: internal palette token
   }
 
   function renderBody(s) {
@@ -523,7 +523,7 @@
     for (const tr of tb.rows) if (tr.dataset.rid) s._trs.set(tr.dataset.rid, tr);
   }
 
-  // Atualiza só as células de um lote (sem redesenhar a tabela) — é aqui que a "onda" acontece.
+  // Update only the cells in one batch without redrawing the table; this is where the "wave" happens.
   function atualizaCelulas(s, col, ids, animar) {
     if (!isActive(s)) return;
     const idx = 1 + s.colunas.length + s.ai.indexOf(col);
@@ -540,18 +540,18 @@
     });
   }
 
-  // ------------------------------------------------------------------ criar / preencher colunas
+// ------------------------------------------------------------------ create and fill columns
   function criarColuna(titulo, opts) {
     opts = opts || {};
     const s = cur();
-    if (!s || !s.linhas) { toast('Abra uma planilha primeiro.'); return false; }
+  if (!s || !s.linhas) { toast('Open a spreadsheet first.'); return false; }
     const t = limpaTitulo(titulo);
     const r = regra(t);
     if (r.erro) { toast(r.erro); return false; }
     const max = (S.lim && S.lim.colunasIA) || 8;
-    if (s.ai.length >= max) { toast(`Limite de ${max} colunas IA por planilha. Remova uma para criar outra.`); return false; }
+  if (s.ai.length >= max) { toast(`This spreadsheet allows up to ${max} AI columns. Remove one to create another.`); return false; }
     const dup = s.ai.find((c) => norm(c.titulo) === norm(t));
-    if (dup) { destacaColuna(s, dup); toast('Essa coluna já existe — use ⋯ › Refazer para rodar de novo.'); return false; }
+  if (dup) { destacaColuna(s, dup); toast('This column already exists — use ⋯ › Rerun to try again.'); return false; }
     if (S.budgetOut) { toast(MSG_ORCAMENTO, 'err'); return false; }
     if (opts.digitar) {
       if (S.typing) return false;
@@ -590,8 +590,8 @@
     enfileira(s, col);
   }
 
-  // Rola a grade para a coluna nova: no desktop mostra também o campo "+ Nova coluna IA";
-  // na tela estreita deixa a coluna IA na borda direita, com um pedaço do texto da linha à esquerda.
+  // Scroll the grid to the new column: on desktop, also show the "+ New AI column" field;
+  // on narrow screens, keep the AI column at the right edge with part of the row text visible on the left.
   function mostraColuna(col) {
     const w = $('gridwrap'); const th = $('thead').querySelector(`th[data-col="${col.id}"]`);
     if (!th) return;
@@ -611,12 +611,12 @@
     const s = S.sheets[job.sid]; const col = s && s.ai.find((c) => c.id === job.cid);
     if (!col) return bombeia();
     S.running = job;
-    try { await preenche(s, col); } catch (e) { console.warn('[planilha] preenchimento', e); falha(s, col, 'Falha inesperada ao preencher a coluna.'); }
+    try { await preenche(s, col); } catch (e) { console.warn('[spreadsheet] column fill', e); falha(s, col, 'Unexpected error while filling the column.'); }
     finally { S.running = null; bombeia(); }
   }
 
   function falha(s, col, msg, code) {
-    col.estado = 'erro'; col.erroMsg = msg;
+    col.estado = 'erro'; col.erroMsg = msg; // i18n-exempt: stable state enum and field names.
     if (code === 'budget_exhausted') S.budgetOut = true;
     if (isActive(s)) { atualizaCabecalhoIA(s, col); renderStatus(s); atualizaCelulas(s, col, (s.linhas || []).map((r) => r._rid), false); }
   }
@@ -639,13 +639,13 @@
     } catch (e) {
       col.ctrl = null;
       if (ctrl.signal.aborted) return;
-      falha(s, col, 'Sem conexão com o servidor. Tente de novo.'); toast('Sem conexão com o servidor. Tente de novo.', 'err');
+      falha(s, col, 'No connection to the server. Try again.'); toast('No connection to the server. Try again.', 'err');
       return;
     }
     if (!res.ok) {
       col.ctrl = null;
-      let j = {}; try { j = await res.json(); } catch (e) { /* corpo vazio */ }
-      const msg = j.code === 'budget_exhausted' ? MSG_ORCAMENTO : (j.error || `Erro ${res.status}`);
+      let j = {}; try { j = await res.json(); } catch (e) { /* empty body */ }
+      const msg = j.code === 'budget_exhausted' ? MSG_ORCAMENTO : (j.error || `Error ${res.status}`);
       falha(s, col, msg, j.code); toast(msg, 'err');
       if (S.budgetOut && isActive(s)) renderStatus(s);
       return;
@@ -665,10 +665,10 @@
       if (buf.trim()) evento(s, col, JSON.parse(buf));
     } catch (e) {
       if (ctrl.signal.aborted) return;
-      falha(s, col, 'A conexão caiu no meio do preenchimento. Tente de novo.');
+      falha(s, col, 'The connection dropped while filling the column. Try again.');
       return;
     } finally { col.ctrl = null; }
-    if (running(col)) falha(s, col, 'O preenchimento terminou sem resposta completa. Tente de novo.');
+    if (running(col)) falha(s, col, 'Filling ended without a complete response. Try again.');
   }
 
   function evento(s, col, ev) {
@@ -696,19 +696,19 @@
       col.stats.done++;
       if (ev.code === 'budget_exhausted') S.budgetOut = true;
       if (ativa) atualizaCelulas(s, col, ev.ids, false);
-    } else if (ev.t === 'erro') {
+    } else if (ev.t === 'erro') { // i18n-exempt: stable stream event key
       col.erroMsg = ev.message;
-    } else if (ev.t === 'fim') {
+    } else if (ev.t === 'fim') { // i18n-exempt: stable stream event key
       Object.assign(col.stats, { tEnd: performance.now(), srvMs: ev.ms, chamadas: ev.chamadas, cost: ev.cost, tokens: ev.tokens, tamanho: ev.tamanho });
-      col.estado = ev.ok === 0 ? 'erro' : ev.parcial ? 'parcial' : 'pronto';
-      if (ev.ok === 0) col.erroMsg = ev.code === 'budget_exhausted' ? MSG_ORCAMENTO : (ev.motivo || col.erroMsg || 'O Jev não respondeu. Tente de novo.');
+      col.estado = ev.ok === 0 ? 'erro' : ev.parcial ? 'parcial' : 'pronto'; // i18n-exempt: stable status values.
+      if (ev.ok === 0) col.erroMsg = ev.code === 'budget_exhausted' ? MSG_ORCAMENTO : (ev.motivo || col.erroMsg || 'Jev did not respond. Try again.');
       if (ev.motivo) toast(ev.code === 'budget_exhausted' ? MSG_ORCAMENTO : ev.motivo, 'err');
       if (ativa) {
         const dependeVista = (s.sort && s.sort.key === 'ai:' + col.id) || s.filtros.some((f) => f.col === col.id);
         if (dependeVista) { renderBody(s); renderFiltros(s); }
         atualizaCabecalhoIA(s, col); renderStatus(s); renderSugs(s);
-        // o cabeçalho a lápis passa a tinta quando a coluna fecha
-        const thT = $('thead').querySelector(`th[data-col="${col.id}"]`); if (thT && col.estado !== 'erro') thT.classList.add('tinta');
+        // The pencil header turns to ink when the column finishes.
+        const thT = $('thead').querySelector(`th[data-col="${col.id}"]`); if (thT && col.estado !== 'erro') thT.classList.add('tinta'); // i18n-exempt: stable state enum value
         if (S.panel && S.panel.sid === s.id) renderPainel();
       }
       renderTabs();
@@ -791,42 +791,42 @@
     const item = (txt, fn, extra) => { const b = el('button', { type: 'button', role: 'menuitem', ...(extra || {}), onclick: (e) => { e.stopPropagation(); fn(); } }, txt); m.append(b); return b; };
     const h = (t) => m.append(el('h5', { text: t }));
     if (modo === 'tipos') {
-      item(['← Voltar'], () => { montaMenu(s, col, 'principal'); posicionaMenu(S.menu.anchor); });
+      item(['← Back'], () => { montaMenu(s, col, 'principal'); posicionaMenu(S.menu.anchor); });
       const atual = col.modelo || (col.spec && col.spec.fonte === 'modelo' ? col.spec.modelo : '__regra');
       const r = regra(col.titulo);
-      if (r.regra !== 'modelo') { h('Regra do título'); item([r.regra === 'pergunta' ? 'Sim/não (termina com "?")' : 'Categorias do título'], () => trocarTipo(s, col, '__regra'), { class: atual === '__regra' ? 'on' : '' }); }
+      if (r.regra !== 'modelo') { h('Title rule'); item([r.regra === 'pergunta' ? 'Yes/no (ends with "?")' : 'Title categories'], () => trocarTipo(s, col, '__regra'), { class: atual === '__regra' ? 'on' : '' }); } // i18n-exempt: stable rule enum values
       const interp = col.interp || col.interpOriginal;
-      if (interp) { h('O Jev sugeriu'); interp.ranking.filter((x) => x.p >= 0.005).slice(0, 5).forEach((x) => item([x.rotulo, el('span', { class: 'r', text: pct(x.p) })], () => trocarTipo(s, col, x.id), { class: atual === x.id ? 'on' : '', 'data-modelo': x.id })); }
-      h('Todos os tipos');
+      if (interp) { h('Jev suggested'); interp.ranking.filter((x) => x.p >= 0.005).slice(0, 5).forEach((x) => item([x.rotulo, el('span', { class: 'r', text: pct(x.p) })], () => trocarTipo(s, col, x.id), { class: atual === x.id ? 'on' : '', 'data-modelo': x.id })); }
+      h('All types');
       const nome = r.regra === 'categorias' ? r.prefixo : col.titulo.replace(/\?+$/, '');
       for (const md of S.cfg.modelos) item([md.rotulo.replaceAll('{t}', nome)], () => trocarTipo(s, col, md.id), { class: atual === md.id ? 'on' : '', 'data-modelo': md.id });
       return;
     }
-    h('Ordenar');
+    h('Sort');
     const kind = col.spec && col.spec.kind;
-    item([kind === 'choice' ? '↑ Por categoria' : '↓ Maior primeiro'], () => { s.sort = { key: 'ai:' + col.id, dir: kind === 'choice' ? 1 : -1 }; fecharMenu(); atualizaVista(s); }, { 'data-acao': 'ordenar-desc' });
-    item([kind === 'choice' ? '↓ Categoria invertida' : '↑ Menor primeiro'], () => { s.sort = { key: 'ai:' + col.id, dir: kind === 'choice' ? -1 : 1 }; fecharMenu(); atualizaVista(s); }, { 'data-acao': 'ordenar-asc' });
+    item([kind === 'choice' ? '↑ By category' : '↓ Largest first'], () => { s.sort = { key: 'ai:' + col.id, dir: kind === 'choice' ? 1 : -1 }; fecharMenu(); atualizaVista(s); }, { 'data-acao': 'ordenar-desc' });
+    item([kind === 'choice' ? '↓ Reverse category order' : '↑ Smallest first'], () => { s.sort = { key: 'ai:' + col.id, dir: kind === 'choice' ? -1 : 1 }; fecharMenu(); atualizaVista(s); }, { 'data-acao': 'ordenar-asc' });
     if (col.spec && Object.keys(col.res).length) {
-      h('Filtrar');
+      h('Filter');
       const filtro = (f) => { fecharMenu(); aplicaFiltro(s, col, f); };
       const vals = Object.values(col.res);
       if (kind === 'noul') {
-        [[0.9, '≥ 90%'], [0.7, '≥ 70%'], [0.5, '≥ 50%']].forEach(([v, lbl]) => item([`Só "sim" ${lbl}`, el('span', { class: 'r', text: fmt.int(vals.filter((a) => a.noul >= v).length) })], () => filtro({ op: 'gte', v, label: `${tituloCurto(col)} ${lbl}` }), { 'data-acao': 'filtro-gte-' + v }));
-        item(['Só incertos (30–70%)', el('span', { class: 'r', text: fmt.int(vals.filter((a) => a.noul > 0.3 && a.noul < 0.7).length) })], () => filtro({ op: 'mid', v: 0, label: `${tituloCurto(col)} incerto` }));
-        item(['Só "não" (≤ 30%)', el('span', { class: 'r', text: fmt.int(vals.filter((a) => a.noul <= 0.3).length) })], () => filtro({ op: 'lte', v: 0.3, label: `${tituloCurto(col)} ≤ 30%` }));
+        [[0.9, '≥ 90%'], [0.7, '≥ 70%'], [0.5, '≥ 50%']].forEach(([v, lbl]) => item([`Only "yes" ${lbl}`, el('span', { class: 'r', text: fmt.int(vals.filter((a) => a.noul >= v).length) })], () => filtro({ op: 'gte', v, label: `${tituloCurto(col)} ${lbl}` }), { 'data-acao': 'filtro-gte-' + v }));
+        item(['Only uncertain (30–70%)', el('span', { class: 'r', text: fmt.int(vals.filter((a) => a.noul > 0.3 && a.noul < 0.7).length) })], () => filtro({ op: 'mid', v: 0, label: `${tituloCurto(col)} uncertain` }));
+        item(['Only "no" (≤ 30%)', el('span', { class: 'r', text: fmt.int(vals.filter((a) => a.noul <= 0.3).length) })], () => filtro({ op: 'lte', v: 0.3, label: `${tituloCurto(col)} ≤ 30%` }));
       } else if (kind === 'score') {
         const sp = col.spec;
-        for (let i = sp.curtos.length - 1; i >= 1; i--) item([el('span', { class: 'sw', style: { background: cor(sp, i) } }), `Nível ≥ ${sp.curtos[i]}`, el('span', { class: 'r', text: fmt.int(vals.filter((a) => nivel(sp, a) >= i).length) })], () => filtro({ op: 'gte', v: i, label: `${tituloCurto(col)} ≥ ${sp.curtos[i]}` }), { 'data-acao': 'filtro-nivel-' + i });
+        for (let i = sp.curtos.length - 1; i >= 1; i--) item([el('span', { class: 'sw', style: { background: cor(sp, i) } }), `Level ≥ ${sp.curtos[i]}`, el('span', { class: 'r', text: fmt.int(vals.filter((a) => nivel(sp, a) >= i).length) })], () => filtro({ op: 'gte', v: i, label: `${tituloCurto(col)} ≥ ${sp.curtos[i]}` }), { 'data-acao': 'filtro-nivel-' + i });
       } else {
         const sp = col.spec;
         sp.opcoes.forEach((o) => { const n = vals.filter((a) => a.choice === o).length; if (n) item([el('span', { class: 'sw', style: { background: HEX[sp.cores[o]] || '#94a3b8' } }), o, el('span', { class: 'r', text: fmt.int(n) })], () => filtro({ op: 'eq', v: o, label: `${tituloCurto(col)} = ${o}` }), { 'data-acao': 'filtro-' + o }); });
       }
-      if (s.filtros.some((f) => f.col === col.id)) item([icoEl('x'), 'Remover filtro desta coluna'], () => { fecharMenu(); s.filtros = s.filtros.filter((f) => f.col !== col.id); atualizaVista(s); });
+      if (s.filtros.some((f) => f.col === col.id)) item([icoEl('x'), 'Remove this column’s filter'], () => { fecharMenu(); s.filtros = s.filtros.filter((f) => f.col !== col.id); atualizaVista(s); });
     }
     m.append(el('hr'));
-    if (col.spec && !running(col)) item([icoEl('troca'), 'Trocar tipo da coluna…'], () => { montaMenu(s, col, 'tipos'); posicionaMenu(S.menu.anchor); }, { 'data-acao': 'tipos' });
-    item([icoEl('refaz'), 'Refazer (nova chamada ao Jev)'], () => refazer(s, col), { 'data-acao': 'refazer' });
-    item([icoEl('lixo'), 'Remover coluna'], () => removeColuna(s, col), { class: 'danger', 'data-acao': 'remover' });
+    if (col.spec && !running(col)) item([icoEl('troca'), 'Change column type…'], () => { montaMenu(s, col, 'tipos'); posicionaMenu(S.menu.anchor); }, { 'data-acao': 'tipos' });
+    item([icoEl('refaz'), 'Rerun (new Jev call)'], () => refazer(s, col), { 'data-acao': 'refazer' });
+    item([icoEl('lixo'), 'Remove column'], () => removeColuna(s, col), { class: 'danger', 'data-acao': 'remover' }); // i18n-exempt: stable UI action key.
   }
 
   function fecharMenu() { const m = $('menu'); if (m && !m.hidden) { m.hidden = true; m.innerHTML = ''; } S.menu = null; }
@@ -864,13 +864,13 @@
     const dl = el('dl', { class: 'src' });
     s.colunas.forEach((c) => {
       let v = r[c.key];
-      if (c.tipo === 'estrelas') v = `${'★'.repeat(Math.round(Number(v) || 0))} (${v} de 5)`;
+      if (c.tipo === 'estrelas') v = `${'★'.repeat(Math.round(Number(v) || 0))} (${v} out of 5)`;
       else if (c.key === 'seguidores' && typeof v === 'number') v = fmt.int(v);
-      else if (c.key === 'anos' && typeof v === 'number') v = `${v} ${v === 1 ? 'ano' : 'anos'}`;
+      else if (c.key === 'anos' && typeof v === 'number') v = `${v} ${v === 1 ? 'year' : 'years'}`; // i18n-exempt: stable source column key.
       dl.append(el('dt', { text: c.label }), el('dd', { text: v == null || v === '' ? '—' : String(v) }));
     });
     body.append(dl);
-    if (!s.ai.length) { body.append(el('div', { class: 'none', text: 'Crie uma coluna IA para ver aqui as probabilidades que o Jev deu para esta linha.' })); return; }
+    if (!s.ai.length) { body.append(el('div', { class: 'none', text: 'Create an AI column to see Jev’s probabilities for this row here.' })); return; }
     const ordem = [...s.ai].sort((a, b) => (b.id === S.panel.col) - (a.id === S.panel.col));
     for (const col of ordem) body.append(blocoPainel(s, col, r._rid, col.id === S.panel.col));
   }
@@ -878,29 +878,29 @@
   function blocoPainel(s, col, rid, hl) {
     const a = col.res[rid]; const sp = col.spec;
     const blk = el('div', { class: 'blk' + (hl ? ' hl' : ''), 'data-col': col.id });
-    blk.append(el('h4', {}, [icoEl('bolt'), col.titulo]), el('div', { class: 'ty', text: sp ? sp.rotulo : 'aguardando o Jev…' }));
-    if (!a) { blk.append(el('div', { class: 'none', text: running(col) || col.estado === 'fila' ? 'Preenchendo…' : col.falhas[rid] ? `Falhou: ${col.falhas[rid]}` : 'Sem resposta para esta linha.' })); return blk; }
+    blk.append(el('h4', {}, [icoEl('bolt'), col.titulo]), el('div', { class: 'ty', text: sp ? sp.rotulo : 'waiting for Jev…' }));
+    if (!a) { blk.append(el('div', { class: 'none', text: running(col) || col.estado === 'fila' ? 'Filling…' : col.falhas[rid] ? `Failed: ${col.falhas[rid]}` : 'No response for this row.' })); return blk; } // i18n-exempt: stable state enum value
     const box = el('div');
     if (a.type === 'noul') {
       const p = a.noul; const c = p >= 0.7 ? (sp.alerta ? TINTA.vermelho : TINTA.verde) : p <= 0.3 ? TINTA.grafite : TINTA.ocre;
-      blk.append(el('div', { class: 'big', html: `<span class="stamp" style="--st:${c}">${pct(p)}</span><span>chance de "sim" · ${p >= 0.7 ? 'sim ✓' : p <= 0.3 ? 'não ✗' : 'incerto — o Jev não tem certeza'}</span>` }));
+      blk.append(el('div', { class: 'big', html: `<span class="stamp" style="--st:${c}">${pct(p)}</span><span>chance of "yes" · ${p >= 0.7 ? 'yes ✓' : p <= 0.3 ? 'no ✗' : 'uncertain — Jev is not sure'}</span>` }));
       blk.append(box);
-      bars(box, { sim: p, 'não': 1 - p }, { order: 'keys', keys: ['sim', 'não'], labels: { sim: 'Sim', 'não': 'Não' }, tones: { sim: sp.alerta ? 'danger' : 'safe', 'não': sp.alerta ? 'safe' : 'danger' }, top: p >= 0.5 ? 'sim' : 'não' });
+      bars(box, { yes: p, no: 1 - p }, { order: 'keys', keys: ['yes', 'no'], labels: { yes: 'Yes', no: 'No' }, tones: { yes: sp.alerta ? 'danger' : 'safe', no: sp.alerta ? 'safe' : 'danger' }, top: p >= 0.5 ? 'yes' : 'no' });
     } else if (a.type === 'score') {
       const lv = nivel(sp, a); const n = sp.curtos.length;
-      blk.append(el('div', { class: 'big', html: `<b style="color:${corT(sp, lv)}">${esc(sp.curtos[lv])}</b><span>nota contínua ${fmt.num(a.score + (sp.base || 0), 2)} (escala ${sp.base || 0}–${n - 1 + (sp.base || 0)})</span>` }));
+      blk.append(el('div', { class: 'big', html: `<b style="color:${corT(sp, lv)}">${esc(sp.curtos[lv])}</b><span>continuous score ${fmt.num(a.score + (sp.base || 0), 2)} (scale ${sp.base || 0}–${n - 1 + (sp.base || 0)})</span>` }));
       const meter = el('div'); blk.append(meter);
       scoreMeter(meter, a, { levels: sp.curtos, short: sp.curtos, colors: sp.curtos.map((_, i) => cor(sp, i)) });
       blk.append(el('div', { style: { height: '10px' } }), box);
       const labels = {}; sp.curtos.forEach((c, i) => { labels[String(i)] = sp.niveis ? sp.niveis[i].split(':')[0] : c; });
       bars(box, a.probabilities, { order: 'keys', keys: sp.curtos.map((_, i) => String(i)), labels });
     } else {
-      blk.append(el('div', { class: 'big', html: `<span class="tag t-${esc(sp.cores[a.choice] || 'cinza')}"><span>${esc(a.choice)}</span></span><span>confiança ${pct(a.confidence)}</span>` }));
+      blk.append(el('div', { class: 'big', html: `<span class="tag t-${esc(sp.cores[a.choice] || 'cinza')}"><span>${esc(a.choice)}</span></span><span>confidence ${pct(a.confidence)}</span>` })); // i18n-exempt: internal palette token
       blk.append(box);
       const tones = {}; bars(box, a.probabilities, { labels: {}, tones, limit: 8 });
     }
     const li = col.lote[rid]; const lt = col.lotes[li];
-    if (lt) blk.append(el('div', { class: 'foot', html: `<span>lote <b>${li + 1}/${col.stats.lotesTotal || '?'}</b></span><span><b>${lt.n}</b> linhas na mesma chamada</span><span><b>${fmt.ms(lt.ms)}</b></span><span><b>${fmt.usd(lt.cost)}</b> o lote</span>` }));
+    if (lt) blk.append(el('div', { class: 'foot', html: `<span>batch <b>${li + 1}/${col.stats.lotesTotal || '?'}</b></span><span><b>${lt.n}</b> rows in the same call</span><span><b>${fmt.ms(lt.ms)}</b></span><span><b>${fmt.usd(lt.cost)}</b> per batch</span>` }));
     return blk;
   }
 
@@ -910,7 +910,7 @@
     if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
     return /[;"\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
   }
-  const dec = (x, d) => (x == null ? '' : Number(x).toFixed(d).replace('.', ','));
+  const dec = (x, d) => (x == null ? '' : Number(x).toFixed(d));
 
   function exportarCSV() {
     const s = cur(); if (!s || !s.linhas) return;
@@ -919,7 +919,7 @@
     const head = ['#', ...s.colunas.map((c) => c.label)];
     for (const col of cols) {
       head.push(col.titulo);
-      head.push(col.titulo + (col.spec.kind === 'noul' ? ' (prob. de sim)' : col.spec.kind === 'score' ? ` (nota ${col.spec.base || 0}–${col.spec.curtos.length - 1 + (col.spec.base || 0)})` : ' (confiança)'));
+      head.push(col.titulo + (col.spec.kind === 'noul' ? ' (yes probability)' : col.spec.kind === 'score' ? ` (score ${col.spec.base || 0}–${col.spec.curtos.length - 1 + (col.spec.base || 0)})` : ' (confidence)'));
     }
     const linhas = [head];
     for (const r of rows) {
@@ -927,7 +927,7 @@
       for (const col of cols) {
         const a = col.res[r._rid];
         if (!a) { l.push('', ''); continue; }
-        if (a.type === 'noul') l.push(a.noul >= 0.7 ? 'sim' : a.noul <= 0.3 ? 'não' : 'incerto', dec(a.noul, 2));
+        if (a.type === 'noul') l.push(a.noul >= 0.7 ? 'yes' : a.noul <= 0.3 ? 'no' : 'uncertain', dec(a.noul, 2));
         else if (a.type === 'score') l.push(col.spec.curtos[nivel(col.spec, a)], dec(a.score + (col.spec.base || 0), 2));
         else l.push(a.choice, dec(a.confidence, 2));
       }
@@ -940,11 +940,11 @@
     a.href = URL.createObjectURL(blob); a.download = `planilha-preditiva-${slug}.csv`;
     document.body.append(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-    toast(`CSV com ${fmt.int(rows.length)} linhas e ${cols.length} coluna(s) do Jev baixado.`, 'ok');
+    toast(`CSV with ${fmt.int(rows.length)} rows and ${cols.length} Jev column(s) downloaded.`, 'ok');
   }
 
   // ------------------------------------------------------------------ importar CSV
-  const SEPS = [[';', 'ponto e vírgula'], [',', 'vírgula'], ['\t', 'tab'], ['|', 'barra vertical']];
+  const SEPS = [[';', 'semicolon'], [',', 'comma'], ['\t', 'tab'], ['|', 'vertical bar']];
 
   function contaFora(linha, sep) {
     let n = 0, q = false;
@@ -987,20 +987,20 @@
     if (!txt.trim()) return null;
     const sep = detectaSeparador(txt);
     let rows = parseCSV(txt, sep).map((r) => r.map((v) => v.trim())).filter((r) => r.some((v) => v !== ''));
-    if (rows.length < 2) return { erro: 'Preciso de uma linha de cabeçalho e pelo menos uma linha de dados.', sep };
+    if (rows.length < 2) return { erro: 'Include a header row and at least one data row.', sep };
     const lim = S.lim || { linhas: 300, colunas: 12, celula: 500, rotulo: 40 };
     const avisos = [];
     let head = rows[0];
     let nCol = Math.max(...rows.slice(0, 50).map((r) => r.length));
-    if (nCol > lim.colunas) { avisos.push(`usei só as primeiras ${lim.colunas} colunas`); nCol = lim.colunas; }
-    head = Array.from({ length: nCol }, (_, j) => (head[j] || '').slice(0, lim.rotulo) || `Coluna ${j + 1}`);
+    if (nCol > lim.colunas) { avisos.push(`Using only the first ${lim.colunas} columns`); nCol = lim.colunas; }
+    head = Array.from({ length: nCol }, (_, j) => (head[j] || '').slice(0, lim.rotulo) || `Column ${j + 1}`);
     const vistos = new Set(); head = head.map((h) => { let x = h; let k = 2; while (vistos.has(norm(x))) x = `${h} (${k++})`; vistos.add(norm(x)); return x; });
     let dados = rows.slice(1);
-    if (dados.length > lim.linhas) { avisos.push(`importei só as primeiras ${lim.linhas} linhas (de ${fmt.int(dados.length)})`); dados = dados.slice(0, lim.linhas); }
+    if (dados.length > lim.linhas) { avisos.push(`Imported only the first ${lim.linhas} rows (out of ${fmt.int(dados.length)})`); dados = dados.slice(0, lim.linhas); }
     let cortes = 0;
     dados = dados.map((r) => Array.from({ length: nCol }, (_, j) => { let v = r[j] || ''; if (v.length > lim.celula) { v = v.slice(0, lim.celula - 1) + '…'; cortes++; } return v; }));
-    if (cortes) avisos.push(`${cortes} célula(s) longas cortadas em ${lim.celula} caracteres`);
-    // tipo de cada coluna
+    if (cortes) avisos.push(`${cortes} long cell(s) truncated to ${lim.celula} characters`);
+    // Infer each column's type.
     const tipos = head.map((_, j) => {
       const vals = dados.map((r) => r[j]).filter((v) => v !== '');
       const nums = vals.filter((v) => /^-?[\d.]+(,\d+)?$|^-?\d+(\.\d+)?$/.test(v)).length;
@@ -1009,7 +1009,7 @@
     });
     let longo = -1, maior = 38;
     tipos.forEach((t, j) => { if (!t.num && t.media > maior) { maior = t.media; longo = j; } });
-    const colunas = head.map((label, j) => ({ key: 'c' + j, label, tipo: tipos[j].num ? 'numero' : j === longo ? 'longo' : 'texto', w: tipos[j].num ? 100 : Math.round(Math.max(110, Math.min(260, tipos[j].media * 7.5 + 40))) }));
+    const colunas = head.map((label, j) => ({ key: 'c' + j, label, tipo: tipos[j].num ? 'numero' : j === longo ? 'longo' : 'texto', w: tipos[j].num ? 100 : Math.round(Math.max(110, Math.min(260, tipos[j].media * 7.5 + 40))) })); // i18n-exempt: stable imported column type values
     return { sep, sepNome: (SEPS.find((x) => x[0] === sep) || [0, sep])[1], colunas, dados, avisos };
   }
 
@@ -1019,26 +1019,26 @@
     const info = $('impInfo'), prev = $('impPrev');
     impAtual = analisaCSV(txt);
     info.innerHTML = '';
-    if (!impAtual) { prev.innerHTML = '<div class="imp-empty">Cole um CSV ou envie um arquivo para ver as primeiras linhas aqui.</div>'; $('impGo').disabled = true; return; }
+    if (!impAtual) { prev.innerHTML = '<div class="imp-empty">Paste a CSV or upload a file to preview its first rows here.</div>'; $('impGo').disabled = true; return; }
     if (impAtual.erro) { info.append(el('span', { class: 'jev-badge low', text: impAtual.erro })); prev.innerHTML = ''; $('impGo').disabled = true; return; }
     info.append(
-      el('span', { class: 'jev-badge info', id: 'impSep', text: `separador: ${impAtual.sepNome}` }),
-      el('span', { class: 'jev-badge violet', id: 'impDims', text: `${fmt.int(impAtual.dados.length)} linhas × ${impAtual.colunas.length} colunas` }),
+      el('span', { class: 'jev-badge info', id: 'impSep', text: `separator: ${impAtual.sepNome}` }),
+      el('span', { class: 'jev-badge violet', id: 'impDims', text: `${fmt.int(impAtual.dados.length)} rows × ${impAtual.colunas.length} columns` }),
     );
     impAtual.avisos.forEach((a) => info.append(el('span', { class: 'jev-badge mid', text: a })));
     const t = el('table');
-    t.append(el('thead', {}, [el('tr', {}, impAtual.colunas.map((c) => el('th', { text: c.label + (c.tipo === 'numero' ? ' (nº)' : '') })))]));
+    t.append(el('thead', {}, [el('tr', {}, impAtual.colunas.map((c) => el('th', { text: c.label + (c.tipo === 'numero' ? ' (No.)' : '') })))])); // i18n-exempt: stable imported column type value
     const tb = el('tbody');
     impAtual.dados.slice(0, 8).forEach((r) => tb.append(el('tr', {}, r.map((v) => el('td', { text: v, title: v })))));
     t.append(tb);
     prev.replaceChildren(t);
-    if (impAtual.dados.length > 8) prev.append(el('div', { class: 'imp-empty', style: { padding: '10px' }, text: `… e mais ${fmt.int(impAtual.dados.length - 8)} linhas` }));
+    if (impAtual.dados.length > 8) prev.append(el('div', { class: 'imp-empty', style: { padding: '10px' }, text: `… and ${fmt.int(impAtual.dados.length - 8)} more rows` }));
     $('impGo').disabled = false;
   }
 
   function lerArquivo(file) {
     if (!file) return;
-    if (file.size > 3_000_000) { toast('Arquivo grande demais (máximo 3 MB).', 'err'); return; }
+    if (file.size > 3_000_000) { toast('File is too large (maximum 3 MB).', 'err'); return; }
     const fr = new FileReader();
     fr.onload = () => {
       const buf = fr.result;
@@ -1048,53 +1048,53 @@
       if (!$('impNome').value) $('impNome').value = file.name.replace(/\.(csv|tsv|txt)$/i, '').slice(0, 60);
       atualizaImport();
     };
-    fr.onerror = () => toast('Não consegui ler o arquivo.', 'err');
+    fr.onerror = () => toast('Could not read the file.', 'err');
     fr.readAsArrayBuffer(file);
   }
 
   const EXEMPLO_CSV = [
-    'protocolo;cliente;canal;mensagem',
-    '48213;Marcos Vinícius;app;Fiz um Pix de R$ 1.200 que não caiu na conta do destinatário e o dinheiro sumiu do meu saldo. Preciso resolver HOJE, é o aluguel.',
-    '48214;Juliana Prado;chat;Oi! Queria saber como aumento o limite do cartão. Obrigada!',
-    '48215;Roberto Nunes;e-mail;Pela terceira vez cobraram uma anuidade que vocês disseram que era grátis. Se não estornarem até sexta, vou cancelar a conta e abrir reclamação no Banco Central.',
-    '48216;Fernanda Costa;app;O app trava na tela de login desde a atualização de ontem. Não consigo ver minha fatura.',
-    '48217;Luiz Otávio;chat;Vocês são demais, resolveram meu problema em 5 minutos. Nota 10 para a atendente Carla!',
-    '48218;Aline Moraes;telefone;Meu cartão foi clonado, tem 4 compras que eu não fiz em outro estado. Já bloqueei pelo app, e agora?',
-    '48219;Pedro Henrique;e-mail;Gostaria de saber se vocês têm conta PJ e quais são as tarifas.',
-    '48220;Sônia Ribeiro;chat;Não recebi o código de verificação por SMS, já tentei 6 vezes.',
-    '48221;Tiago Almeida;app;Quero encerrar minha conta. Como faço para transferir o saldo antes?',
-    '48222;Camila Duarte;e-mail;Parabéns pelo cashback novo, já usei duas vezes no mercado.',
-    '48223;Gustavo Lima;telefone;Minha fatura veio com juros de atraso, mas o boleto foi pago no dia do vencimento. Segue o comprovante.',
+    'protocolo;cliente;canal;mensagem', // i18n-exempt: Brazilian Portuguese demo fixture
+    '48213;Marcos Vinícius;app;Fiz um Pix de R$ 1.200 que não caiu na conta do destinatário e o dinheiro sumiu do meu saldo. Preciso resolver HOJE, é o aluguel.', // i18n-exempt: Brazilian Portuguese demo fixture
+    '48214;Juliana Prado;chat;Oi! Queria saber como aumento o limite do cartão. Obrigada!', // i18n-exempt: Brazilian Portuguese demo fixture
+    '48215;Roberto Nunes;e-mail;Pela terceira vez cobraram uma anuidade que vocês disseram que era grátis. Se não estornarem até sexta, vou cancelar a conta e abrir reclamação no Banco Central.', // i18n-exempt: Brazilian Portuguese demo fixture
+    '48216;Fernanda Costa;app;O app trava na tela de login desde a atualização de ontem. Não consigo ver minha fatura.', // i18n-exempt: Brazilian Portuguese demo fixture
+    '48217;Luiz Otávio;chat;Vocês são demais, resolveram meu problema em 5 minutos. Nota 10 para a atendente Carla!', // i18n-exempt: Brazilian Portuguese demo fixture
+    '48218;Aline Moraes;telefone;Meu cartão foi clonado, tem 4 compras que eu não fiz em outro estado. Já bloqueei pelo app, e agora?', // i18n-exempt: Brazilian Portuguese demo fixture
+    '48219;Pedro Henrique;e-mail;Gostaria de saber se vocês têm conta PJ e quais são as tarifas.', // i18n-exempt: Brazilian Portuguese demo fixture
+    '48220;Sônia Ribeiro;chat;Não recebi o código de verificação por SMS, já tentei 6 vezes.', // i18n-exempt: Brazilian Portuguese demo fixture
+    '48221;Tiago Almeida;app;Quero encerrar minha conta. Como faço para transferir o saldo antes?', // i18n-exempt: Brazilian Portuguese demo fixture
+    '48222;Camila Duarte;e-mail;Parabéns pelo cashback novo, já usei duas vezes no mercado.', // i18n-exempt: Brazilian Portuguese demo fixture
+    '48223;Gustavo Lima;telefone;Minha fatura veio com juros de atraso, mas o boleto foi pago no dia do vencimento. Segue o comprovante.', // i18n-exempt: Brazilian Portuguese demo fixture
     '48224;Beatriz Souza;chat;How do I change the app language to English?',
   ].join('\n');
 
   function confirmaImport() {
     if (!impAtual || impAtual.erro) return;
-    const nome = ($('impNome').value || '').trim().slice(0, 60) || `Planilha ${S.impSeq + 1}`;
+    const nome = ($('impNome').value || '').trim().slice(0, 60) || `Spreadsheet ${S.impSeq + 1}`;
     const contexto = ($('impCtx').value || '').trim().slice(0, 300);
     const importadas = S.order.filter((id) => S.sheets[id].importada);
     if (importadas.length >= 4) fecharImportada(importadas[0]);
     const id = 'imp' + (++S.impSeq);
     const colunas = impAtual.colunas;
     const linhas = impAtual.dados.map((r, i) => { const o = { _rid: 'r' + (i + 1), _i: i }; colunas.forEach((c, j) => { o[c.key] = r[j]; }); return o; });
-    const s = novaPlanilha({ id, nome, icone: '📄', descricao: contexto, colunas, n: linhas.length, sugestoes: ['Sentimento', 'Urgência', 'Assunto', 'Precisa de resposta hoje?', 'Idioma', 'Risco de cancelar'] });
+    const s = novaPlanilha({ id, nome, icone: '📄', descricao: contexto, colunas, n: linhas.length, sugestoes: ['Sentiment', 'Urgency', 'Topic', 'Needs a reply today?', 'Language', 'Cancellation risk'] });
     s.linhas = linhas; s.importada = true;
     s.imp = { nome, contexto, colunas: colunas.map((c) => c.label), linhas: impAtual.dados };
     S.sheets[id] = s; S.order.push(id);
     ativar(id);
-    toast(`Planilha "${nome}" aberta: ${fmt.int(linhas.length)} linhas. Agora crie uma coluna!`, 'ok');
+    toast(`Spreadsheet "${nome}" opened: ${fmt.int(linhas.length)} rows. Now create a column!`, 'ok');
   }
 
   // ------------------------------------------------------------------ eventos globais
   $('tbody').addEventListener('click', (e) => {
     const b = e.target.closest('[data-acao="limpar-filtros"]');
     const s = cur(); if (!s) return;
-    if (b) { s.filtros = []; s.busca = ''; $('busca').value = ''; atualizaVista(s); return; }
+    if (b) { s.filtros = []; s.busca = ''; $('busca').value = ''; atualizaVista(s); return; } // i18n-exempt: stable field id
     const tr = e.target.closest('tr[data-rid]'); if (!tr) return;
     const td = e.target.closest('td');
     abrirPainel(s, tr.dataset.rid, td && td.dataset.col ? td.dataset.col : null);
   });
-  $('busca').addEventListener('input', debounce(() => { const s = cur(); if (!s) return; s.busca = $('busca').value.trim().slice(0, 80); atualizaVista(s); }, 250));
+  $('busca').addEventListener('input', debounce(() => { const s = cur(); if (!s) return; s.busca = $('busca').value.trim().slice(0, 80); atualizaVista(s); }, 250)); // i18n-exempt: stable field id
   $('export').addEventListener('click', exportarCSV);
   $('pnClose').addEventListener('click', fecharPainel);
   $('pnPrev').addEventListener('click', () => movePainel(-1));
@@ -1109,7 +1109,7 @@
 
   $('csvText').addEventListener('input', debounce(atualizaImport, 250));
   $('csvFile').addEventListener('change', (e) => { lerArquivo(e.target.files[0]); e.target.value = ''; });
-  $('csvExemplo').addEventListener('click', () => { $('csvText').value = EXEMPLO_CSV; $('impNome').value = 'Chamados de suporte'; $('impCtx').value = 'Chamados de suporte recebidos por uma fintech de conta digital e cartão de crédito'; atualizaImport(); });
+  $('csvExemplo').addEventListener('click', () => { $('csvText').value = EXEMPLO_CSV; $('impNome').value = 'Support tickets'; $('impCtx').value = 'Support tickets received by a digital account and credit card fintech'; atualizaImport(); }); // i18n-exempt: stable field id
   $('impGo').addEventListener('click', confirmaImport);
   const drop = $('drop');
   ['dragenter', 'dragover'].forEach((t) => drop.addEventListener(t, (e) => { e.preventDefault(); drop.classList.add('over'); }));

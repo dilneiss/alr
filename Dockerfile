@@ -21,6 +21,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 # Copy workspace manifest, lockfile and sources
 COPY Cargo.toml Cargo.lock ./
 COPY crates/ crates/
+COPY data/kit_jev_100.json data/
 COPY static/ static/
 
 # Build ALR release binary against the committed lockfile (pass --build-arg CARGO_FEATURE_FLAGS="--no-default-features" for zero-ONNX minimal image)
@@ -30,9 +31,10 @@ RUN cargo build --release --locked -p alr-cli --bin alr ${CARGO_FEATURE_FLAGS}
 # Runtime Stage
 FROM debian:bookworm-slim
 
-RUN apt-get update && apt-get install -y --no-install-recommends \
+RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
     ca-certificates \
     curl \
+    tzdata \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app

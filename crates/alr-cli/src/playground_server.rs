@@ -9506,6 +9506,10 @@ pub fn render_playground_html() -> String {
                     <span>&lt;/&gt;</span>
                     <span>API &amp; cURL</span>
                 </button>
+                <a class="btn-api-modal" href="/kit" style="text-decoration: none; background: rgba(187, 251, 0, 0.1); border-color: rgba(187, 251, 0, 0.35); color: var(--accent-lime); display: inline-flex; align-items: center; gap: 6px; cursor: pointer;" title="Abrir os 100 apps do Kit JEV no Playground">
+                    <span>🧩</span>
+                    <span>Kit JEV 100</span>
+                </a>
                 <button class="btn-api-modal" onclick="selectCategory('apidocs')" style="background: rgba(0, 210, 255, 0.12); border-color: rgba(0, 210, 255, 0.35); color: var(--accent-cyan); display: inline-flex; align-items: center; gap: 6px; cursor: pointer;" title="Ler Documentação Completa da API">
                     <span>📡</span>
                     <span>Documentação da API</span>

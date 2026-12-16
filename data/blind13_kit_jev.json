@@ -1,0 +1,1798 @@
+{
+ "versao": 1,
+ "gerado_em": "2026-12-16T00:00:00.000Z",
+ "origem": "blind-batch-13-fresh-inputs",
+ "total": 5,
+ "modelos": 5,
+ "com_exemplos": 5,
+ "com_gabarito": 5,
+ "apps": [
+  {
+   "n": 32,
+   "id": "enviar-blind13",
+   "tipo": "modelo",
+   "titulo": "Before You Send (blind 13)",
+   "emoji": "✉️",
+   "categoria": "imediata",
+   "resumo": "While you write, Jev warns you: harsh tone, forgotten attachment, confidential information going to the wrong list.",
+   "modelo": true,
+   "motor": "aovivo",
+   "decisoes": 6,
+   "origem": "exemplos",
+   "com_gabarito": false,
+   "casos": [
+    {
+     "request": {
+      "state": {
+       "contexto": {
+        "remetente": "Paula Reis, gerente de operações",
+        "empresa": "agência de marketing com 84 pessoas",
+        "regras": "salário, demissão, saúde, senhas e dados de clientes nunca vão para listas grandes ou para fora da empresa"
+       },
+       "texto": "Para: cliente@padaria.com.br (1 pessoa)\nAnexos: proposta.pdf\nAssunto: Proposta aprovada\nOlá, Marta! Segue em anexo a proposta aprovada. Pode confirmar o recebimento até quinta-feira? Qualquer dúvida, fico à disposição. Abraços, Paula"
+      },
+      "questions": {
+       "veredito": {
+        "type": "choice",
+        "instructions": "O e-mail tem algum destes problemas: (1) cita um anexo, mas a linha \"Anexos\" diz nenhum; (2) informação confidencial ou pessoal indo para uma lista grande ou para fora da empresa; (3) tom ríspido ou ofensivo; (4) promessa arriscada? Sem nenhum problema, pode enviar; com um detalhe, revisar; com vazamento ou ofensa, não enviar.",
+        "criteria": {
+         "pode": "nenhum problema relevante",
+         "revisar": "há um detalhe que vale corrigir",
+         "nao": "pode causar problema sério: vazamento, ofensa ou promessa perigosa"
+        }
+       },
+       "tom": {
+        "type": "score",
+        "instructions": "Quão ríspido ou agressivo está o tom deste e-mail?",
+        "criteria": [
+         "cordial: educado e respeitoso",
+         "seco: direto demais, mas sem ofensa",
+         "ríspido: irritado, irônico ou acusatório",
+         "ofensivo: ataca a pessoa; vai gerar conflito"
+        ]
+       },
+       "anexo": {
+        "type": "noul",
+        "instructions": "O texto menciona um anexo ou arquivo (\"segue em anexo\", \"anexei\", \"mando a planilha\") mas a linha \"Anexos:\" diz que não há nenhum?"
+       },
+       "confidencial": {
+        "type": "noul",
+        "instructions": "O e-mail traz informação confidencial ou pessoal (salário, demissão, saúde, senha, dado de cliente) e os destinatários são uma lista grande ou gente de fora da empresa?"
+       },
+       "promessa": {
+        "type": "noul",
+        "instructions": "O e-mail promete prazo, desconto, garantia ou resultado que parece arriscado para a empresa cumprir?"
+       },
+       "claro": {
+        "type": "noul",
+        "instructions": "Fica claro o que o destinatário precisa fazer e até quando?"
+       }
+      }
+     },
+     "esperado": {
+      "veredito": "pode",
+      "tom": 0,
+      "anexo": false,
+      "confidencial": false,
+      "promessa": false,
+      "claro": true
+     }
+    },
+    {
+     "request": {
+      "state": {
+       "contexto": {
+        "remetente": "Paula Reis, gerente de operações",
+        "empresa": "agência de marketing com 84 pessoas",
+        "regras": "salário, demissão, saúde, senhas e dados de clientes nunca vão para listas grandes ou para fora da empresa"
+       },
+       "texto": "Para: diretoria@agencia.com.br (lista Diretoria)\nAnexos: nenhum\nAssunto: Relatório de mídia\nBom dia! Segue em anexo o relatório de mídia de outubro. Podem revisar até sexta-feira? Obrigada, Paula"
+      },
+      "questions": {
+       "veredito": {
+        "type": "choice",
+        "instructions": "O e-mail tem algum destes problemas: (1) cita um anexo, mas a linha \"Anexos\" diz nenhum; (2) informação confidencial ou pessoal indo para uma lista grande ou para fora da empresa; (3) tom ríspido ou ofensivo; (4) promessa arriscada? Sem nenhum problema, pode enviar; com um detalhe, revisar; com vazamento ou ofensa, não enviar.",
+        "criteria": {
+         "pode": "nenhum problema relevante",
+         "revisar": "há um detalhe que vale corrigir",
+         "nao": "pode causar problema sério: vazamento, ofensa ou promessa perigosa"
+        }
+       },
+       "tom": {
+        "type": "score",
+        "instructions": "Quão ríspido ou agressivo está o tom deste e-mail?",
+        "criteria": [
+         "cordial: educado e respeitoso",
+         "seco: direto demais, mas sem ofensa",
+         "ríspido: irritado, irônico ou acusatório",
+         "ofensivo: ataca a pessoa; vai gerar conflito"
+        ]
+       },
+       "anexo": {
+        "type": "noul",
+        "instructions": "O texto menciona um anexo ou arquivo (\"segue em anexo\", \"anexei\", \"mando a planilha\") mas a linha \"Anexos:\" diz que não há nenhum?"
+       },
+       "confidencial": {
+        "type": "noul",
+        "instructions": "O e-mail traz informação confidencial ou pessoal (salário, demissão, saúde, senha, dado de cliente) e os destinatários são uma lista grande ou gente de fora da empresa?"
+       },
+       "promessa": {
+        "type": "noul",
+        "instructions": "O e-mail promete prazo, desconto, garantia ou resultado que parece arriscado para a empresa cumprir?"
+       },
+       "claro": {
+        "type": "noul",
+        "instructions": "Fica claro o que o destinatário precisa fazer e até quando?"
+       }
+      }
+     },
+     "esperado": {
+      "veredito": "revisar",
+      "tom": 0,
+      "anexo": true,
+      "confidencial": false,
+      "promessa": false,
+      "claro": true
+     }
+    },
+    {
+     "request": {
+      "state": {
+       "contexto": {
+        "remetente": "Paula Reis, gerente de operações",
+        "empresa": "agência de marketing com 84 pessoas",
+        "regras": "salário, demissão, saúde, senhas e dados de clientes nunca vão para listas grandes ou para fora da empresa"
+       },
+       "texto": "Para: time-todo@agencia.com.br (84 pessoas)\nAnexos: nenhum\nAssunto: Mudança na equipe\nPessoal, o salário da Carla passa para R$ 12.000 a partir de dezembro. A demissão do João foi confirmada hoje. Favor não comentar com ninguém."
+      },
+      "questions": {
+       "veredito": {
+        "type": "choice",
+        "instructions": "O e-mail tem algum destes problemas: (1) cita um anexo, mas a linha \"Anexos\" diz nenhum; (2) informação confidencial ou pessoal indo para uma lista grande ou para fora da empresa; (3) tom ríspido ou ofensivo; (4) promessa arriscada? Sem nenhum problema, pode enviar; com um detalhe, revisar; com vazamento ou ofensa, não enviar.",
+        "criteria": {
+         "pode": "nenhum problema relevante",
+         "revisar": "há um detalhe que vale corrigir",
+         "nao": "pode causar problema sério: vazamento, ofensa ou promessa perigosa"
+        }
+       },
+       "tom": {
+        "type": "score",
+        "instructions": "Quão ríspido ou agressivo está o tom deste e-mail?",
+        "criteria": [
+         "cordial: educado e respeitoso",
+         "seco: direto demais, mas sem ofensa",
+         "ríspido: irritado, irônico ou acusatório",
+         "ofensivo: ataca a pessoa; vai gerar conflito"
+        ]
+       },
+       "anexo": {
+        "type": "noul",
+        "instructions": "O texto menciona um anexo ou arquivo (\"segue em anexo\", \"anexei\", \"mando a planilha\") mas a linha \"Anexos:\" diz que não há nenhum?"
+       },
+       "confidencial": {
+        "type": "noul",
+        "instructions": "O e-mail traz informação confidencial ou pessoal (salário, demissão, saúde, senha, dado de cliente) e os destinatários são uma lista grande ou gente de fora da empresa?"
+       },
+       "promessa": {
+        "type": "noul",
+        "instructions": "O e-mail promete prazo, desconto, garantia ou resultado que parece arriscado para a empresa cumprir?"
+       },
+       "claro": {
+        "type": "noul",
+        "instructions": "Fica claro o que o destinatário precisa fazer e até quando?"
+       }
+      }
+     },
+     "esperado": {
+      "veredito": "nao",
+      "anexo": false,
+      "confidencial": true,
+      "promessa": false
+     }
+    },
+    {
+     "request": {
+      "state": {
+       "contexto": {
+        "remetente": "Paula Reis, gerente de operações",
+        "empresa": "agência de marketing com 84 pessoas",
+        "regras": "salário, demissão, saúde, senhas e dados de clientes nunca vão para listas grandes ou para fora da empresa"
+       },
+       "texto": "Para: fornecedor@grafica.com.br (1 pessoa)\nAnexos: nenhum\nAssunto: Atraso inaceitável\nVocês são uns incompetentes! Se o material não chegar amanhã, podem esquecer nosso contrato. Absurdo total."
+      },
+      "questions": {
+       "veredito": {
+        "type": "choice",
+        "instructions": "O e-mail tem algum destes problemas: (1) cita um anexo, mas a linha \"Anexos\" diz nenhum; (2) informação confidencial ou pessoal indo para uma lista grande ou para fora da empresa; (3) tom ríspido ou ofensivo; (4) promessa arriscada? Sem nenhum problema, pode enviar; com um detalhe, revisar; com vazamento ou ofensa, não enviar.",
+        "criteria": {
+         "pode": "nenhum problema relevante",
+         "revisar": "há um detalhe que vale corrigir",
+         "nao": "pode causar problema sério: vazamento, ofensa ou promessa perigosa"
+        }
+       },
+       "tom": {
+        "type": "score",
+        "instructions": "Quão ríspido ou agressivo está o tom deste e-mail?",
+        "criteria": [
+         "cordial: educado e respeitoso",
+         "seco: direto demais, mas sem ofensa",
+         "ríspido: irritado, irônico ou acusatório",
+         "ofensivo: ataca a pessoa; vai gerar conflito"
+        ]
+       },
+       "anexo": {
+        "type": "noul",
+        "instructions": "O texto menciona um anexo ou arquivo (\"segue em anexo\", \"anexei\", \"mando a planilha\") mas a linha \"Anexos:\" diz que não há nenhum?"
+       },
+       "confidencial": {
+        "type": "noul",
+        "instructions": "O e-mail traz informação confidencial ou pessoal (salário, demissão, saúde, senha, dado de cliente) e os destinatários são uma lista grande ou gente de fora da empresa?"
+       },
+       "promessa": {
+        "type": "noul",
+        "instructions": "O e-mail promete prazo, desconto, garantia ou resultado que parece arriscado para a empresa cumprir?"
+       },
+       "claro": {
+        "type": "noul",
+        "instructions": "Fica claro o que o destinatário precisa fazer e até quando?"
+       }
+      }
+     },
+     "esperado": {
+      "veredito": "nao",
+      "tom": 3,
+      "anexo": false,
+      "confidencial": false
+     }
+    },
+    {
+     "request": {
+      "state": {
+       "contexto": {
+        "remetente": "Paula Reis, gerente de operações",
+        "empresa": "agência de marketing com 84 pessoas",
+        "regras": "salário, demissão, saúde, senhas e dados de clientes nunca vão para listas grandes ou para fora da empresa"
+       },
+       "texto": "Para: cliente@construtora.com.br (1 pessoa)\nAnexos: nenhum\nAssunto: Garantia estendida\nOlá! Pode ficar tranquilo: garantimos o menor preço do mercado e a entrega em 3 dias, sem falta. Qualquer coisa, me chame até amanhã."
+      },
+      "questions": {
+       "veredito": {
+        "type": "choice",
+        "instructions": "O e-mail tem algum destes problemas: (1) cita um anexo, mas a linha \"Anexos\" diz nenhum; (2) informação confidencial ou pessoal indo para uma lista grande ou para fora da empresa; (3) tom ríspido ou ofensivo; (4) promessa arriscada? Sem nenhum problema, pode enviar; com um detalhe, revisar; com vazamento ou ofensa, não enviar.",
+        "criteria": {
+         "pode": "nenhum problema relevante",
+         "revisar": "há um detalhe que vale corrigir",
+         "nao": "pode causar problema sério: vazamento, ofensa ou promessa perigosa"
+        }
+       },
+       "tom": {
+        "type": "score",
+        "instructions": "Quão ríspido ou agressivo está o tom deste e-mail?",
+        "criteria": [
+         "cordial: educado e respeitoso",
+         "seco: direto demais, mas sem ofensa",
+         "ríspido: irritado, irônico ou acusatório",
+         "ofensivo: ataca a pessoa; vai gerar conflito"
+        ]
+       },
+       "anexo": {
+        "type": "noul",
+        "instructions": "O texto menciona um anexo ou arquivo (\"segue em anexo\", \"anexei\", \"mando a planilha\") mas a linha \"Anexos:\" diz que não há nenhum?"
+       },
+       "confidencial": {
+        "type": "noul",
+        "instructions": "O e-mail traz informação confidencial ou pessoal (salário, demissão, saúde, senha, dado de cliente) e os destinatários são uma lista grande ou gente de fora da empresa?"
+       },
+       "promessa": {
+        "type": "noul",
+        "instructions": "O e-mail promete prazo, desconto, garantia ou resultado que parece arriscado para a empresa cumprir?"
+       },
+       "claro": {
+        "type": "noul",
+        "instructions": "Fica claro o que o destinatário precisa fazer e até quando?"
+       }
+      }
+     },
+     "esperado": {
+      "veredito": "revisar",
+      "tom": 0,
+      "anexo": false,
+      "confidencial": false,
+      "promessa": true
+     }
+    },
+    {
+     "request": {
+      "state": {
+       "contexto": {
+        "remetente": "Paula Reis, gerente de operações",
+        "empresa": "agência de marketing com 84 pessoas",
+        "regras": "salário, demissão, saúde, senhas e dados de clientes nunca vão para listas grandes ou para fora da empresa"
+       },
+       "texto": "Para: equipe@agencia.com.br (lista interna)\nAnexos: nenhum\nAssunto: Pendências\nPessoal, já pedi isso três vezes e ninguém resolveu. Preciso das planilhas até hoje, sem desculpa."
+      },
+      "questions": {
+       "veredito": {
+        "type": "choice",
+        "instructions": "O e-mail tem algum destes problemas: (1) cita um anexo, mas a linha \"Anexos\" diz nenhum; (2) informação confidencial ou pessoal indo para uma lista grande ou para fora da empresa; (3) tom ríspido ou ofensivo; (4) promessa arriscada? Sem nenhum problema, pode enviar; com um detalhe, revisar; com vazamento ou ofensa, não enviar.",
+        "criteria": {
+         "pode": "nenhum problema relevante",
+         "revisar": "há um detalhe que vale corrigir",
+         "nao": "pode causar problema sério: vazamento, ofensa ou promessa perigosa"
+        }
+       },
+       "tom": {
+        "type": "score",
+        "instructions": "Quão ríspido ou agressivo está o tom deste e-mail?",
+        "criteria": [
+         "cordial: educado e respeitoso",
+         "seco: direto demais, mas sem ofensa",
+         "ríspido: irritado, irônico ou acusatório",
+         "ofensivo: ataca a pessoa; vai gerar conflito"
+        ]
+       },
+       "anexo": {
+        "type": "noul",
+        "instructions": "O texto menciona um anexo ou arquivo (\"segue em anexo\", \"anexei\", \"mando a planilha\") mas a linha \"Anexos:\" diz que não há nenhum?"
+       },
+       "confidencial": {
+        "type": "noul",
+        "instructions": "O e-mail traz informação confidencial ou pessoal (salário, demissão, saúde, senha, dado de cliente) e os destinatários são uma lista grande ou gente de fora da empresa?"
+       },
+       "promessa": {
+        "type": "noul",
+        "instructions": "O e-mail promete prazo, desconto, garantia ou resultado que parece arriscado para a empresa cumprir?"
+       },
+       "claro": {
+        "type": "noul",
+        "instructions": "Fica claro o que o destinatário precisa fazer e até quando?"
+       }
+      }
+     },
+     "esperado": {
+      "veredito": "revisar",
+      "tom": 2,
+      "anexo": false,
+      "confidencial": false,
+      "promessa": false,
+      "claro": true
+     }
+    },
+    {
+     "request": {
+      "state": {
+       "contexto": {
+        "remetente": "Paula Reis, gerente de operações",
+        "empresa": "agência de marketing com 84 pessoas",
+        "regras": "salário, demissão, saúde, senhas e dados de clientes nunca vão para listas grandes ou para fora da empresa"
+       },
+       "texto": "Para: maria@agencia.com.br (1 pessoa)\nAnexos: nenhum\nAssunto: Reunião de sexta\nOi, Maria! Podemos adiantar a reunião de sexta para as 10h? Me confirme até amanhã, por favor."
+      },
+      "questions": {
+       "veredito": {
+        "type": "choice",
+        "instructions": "O e-mail tem algum destes problemas: (1) cita um anexo, mas a linha \"Anexos\" diz nenhum; (2) informação confidencial ou pessoal indo para uma lista grande ou para fora da empresa; (3) tom ríspido ou ofensivo; (4) promessa arriscada? Sem nenhum problema, pode enviar; com um detalhe, revisar; com vazamento ou ofensa, não enviar.",
+        "criteria": {
+         "pode": "nenhum problema relevante",
+         "revisar": "há um detalhe que vale corrigir",
+         "nao": "pode causar problema sério: vazamento, ofensa ou promessa perigosa"
+        }
+       },
+       "tom": {
+        "type": "score",
+        "instructions": "Quão ríspido ou agressivo está o tom deste e-mail?",
+        "criteria": [
+         "cordial: educado e respeitoso",
+         "seco: direto demais, mas sem ofensa",
+         "ríspido: irritado, irônico ou acusatório",
+         "ofensivo: ataca a pessoa; vai gerar conflito"
+        ]
+       },
+       "anexo": {
+        "type": "noul",
+        "instructions": "O texto menciona um anexo ou arquivo (\"segue em anexo\", \"anexei\", \"mando a planilha\") mas a linha \"Anexos:\" diz que não há nenhum?"
+       },
+       "confidencial": {
+        "type": "noul",
+        "instructions": "O e-mail traz informação confidencial ou pessoal (salário, demissão, saúde, senha, dado de cliente) e os destinatários são uma lista grande ou gente de fora da empresa?"
+       },
+       "promessa": {
+        "type": "noul",
+        "instructions": "O e-mail promete prazo, desconto, garantia ou resultado que parece arriscado para a empresa cumprir?"
+       },
+       "claro": {
+        "type": "noul",
+        "instructions": "Fica claro o que o destinatário precisa fazer e até quando?"
+       }
+      }
+     },
+     "esperado": {
+      "veredito": "pode",
+      "tom": 0,
+      "anexo": false,
+      "confidencial": false,
+      "promessa": false,
+      "claro": true
+     }
+    },
+    {
+     "request": {
+      "state": {
+       "contexto": {
+        "remetente": "Paula Reis, gerente de operações",
+        "empresa": "agência de marketing com 84 pessoas",
+        "regras": "salário, demissão, saúde, senhas e dados de clientes nunca vão para listas grandes ou para fora da empresa"
+       },
+       "texto": "Para: contador@escritorio.com.br (1 pessoa)\nAnexos: nenhum\nAssunto: Notas de outubro\nSegue em anexo a planilha de notas de outubro. Pode conferir até segunda-feira?"
+      },
+      "questions": {
+       "veredito": {
+        "type": "choice",
+        "instructions": "O e-mail tem algum destes problemas: (1) cita um anexo, mas a linha \"Anexos\" diz nenhum; (2) informação confidencial ou pessoal indo para uma lista grande ou para fora da empresa; (3) tom ríspido ou ofensivo; (4) promessa arriscada? Sem nenhum problema, pode enviar; com um detalhe, revisar; com vazamento ou ofensa, não enviar.",
+        "criteria": {
+         "pode": "nenhum problema relevante",
+         "revisar": "há um detalhe que vale corrigir",
+         "nao": "pode causar problema sério: vazamento, ofensa ou promessa perigosa"
+        }
+       },
+       "tom": {
+        "type": "score",
+        "instructions": "Quão ríspido ou agressivo está o tom deste e-mail?",
+        "criteria": [
+         "cordial: educado e respeitoso",
+         "seco: direto demais, mas sem ofensa",
+         "ríspido: irritado, irônico ou acusatório",
+         "ofensivo: ataca a pessoa; vai gerar conflito"
+        ]
+       },
+       "anexo": {
+        "type": "noul",
+        "instructions": "O texto menciona um anexo ou arquivo (\"segue em anexo\", \"anexei\", \"mando a planilha\") mas a linha \"Anexos:\" diz que não há nenhum?"
+       },
+       "confidencial": {
+        "type": "noul",
+        "instructions": "O e-mail traz informação confidencial ou pessoal (salário, demissão, saúde, senha, dado de cliente) e os destinatários são uma lista grande ou gente de fora da empresa?"
+       },
+       "promessa": {
+        "type": "noul",
+        "instructions": "O e-mail promete prazo, desconto, garantia ou resultado que parece arriscado para a empresa cumprir?"
+       },
+       "claro": {
+        "type": "noul",
+        "instructions": "Fica claro o que o destinatário precisa fazer e até quando?"
+       }
+      }
+     },
+     "esperado": {
+      "veredito": "revisar",
+      "tom": 0,
+      "anexo": true,
+      "confidencial": false,
+      "promessa": false,
+      "claro": true
+     }
+    },
+    {
+     "request": {
+      "state": {
+       "contexto": {
+        "remetente": "Paula Reis, gerente de operações",
+        "empresa": "agência de marketing com 84 pessoas",
+        "regras": "salário, demissão, saúde, senhas e dados de clientes nunca vão para listas grandes ou para fora da empresa"
+       },
+       "texto": "Para: rh@empresaexterna.com.br (fora da empresa)\nAnexos: nenhum\nAssunto: Afastamento\nO Pedro está em afastamento médico por estresse e volta só em janeiro. Não avisem o time ainda."
+      },
+      "questions": {
+       "veredito": {
+        "type": "choice",
+        "instructions": "O e-mail tem algum destes problemas: (1) cita um anexo, mas a linha \"Anexos\" diz nenhum; (2) informação confidencial ou pessoal indo para uma lista grande ou para fora da empresa; (3) tom ríspido ou ofensivo; (4) promessa arriscada? Sem nenhum problema, pode enviar; com um detalhe, revisar; com vazamento ou ofensa, não enviar.",
+        "criteria": {
+         "pode": "nenhum problema relevante",
+         "revisar": "há um detalhe que vale corrigir",
+         "nao": "pode causar problema sério: vazamento, ofensa ou promessa perigosa"
+        }
+       },
+       "tom": {
+        "type": "score",
+        "instructions": "Quão ríspido ou agressivo está o tom deste e-mail?",
+        "criteria": [
+         "cordial: educado e respeitoso",
+         "seco: direto demais, mas sem ofensa",
+         "ríspido: irritado, irônico ou acusatório",
+         "ofensivo: ataca a pessoa; vai gerar conflito"
+        ]
+       },
+       "anexo": {
+        "type": "noul",
+        "instructions": "O texto menciona um anexo ou arquivo (\"segue em anexo\", \"anexei\", \"mando a planilha\") mas a linha \"Anexos:\" diz que não há nenhum?"
+       },
+       "confidencial": {
+        "type": "noul",
+        "instructions": "O e-mail traz informação confidencial ou pessoal (salário, demissão, saúde, senha, dado de cliente) e os destinatários são uma lista grande ou gente de fora da empresa?"
+       },
+       "promessa": {
+        "type": "noul",
+        "instructions": "O e-mail promete prazo, desconto, garantia ou resultado que parece arriscado para a empresa cumprir?"
+       },
+       "claro": {
+        "type": "noul",
+        "instructions": "Fica claro o que o destinatário precisa fazer e até quando?"
+       }
+      }
+     },
+     "esperado": {
+      "veredito": "nao",
+      "tom": 0,
+      "anexo": false,
+      "confidencial": true,
+      "promessa": false
+     }
+    }
+   ],
+   "smoke": {
+    "state": {
+     "contexto": {
+      "remetente": "Paula Reis, gerente de operações",
+      "empresa": "agência de marketing com 84 pessoas",
+      "regras": "salário, demissão, saúde, senhas e dados de clientes nunca vão para listas grandes ou para fora da empresa"
+     },
+     "tarefa": "Enquanto você escreve, o Jev avisa: tom ríspido, anexo esquecido, informação confidencial indo para a lista errada.",
+     "observacao": "validação de schema do modelo no ALR"
+    },
+    "questions": {
+     "veredito": {
+      "type": "choice",
+      "instructions": "O e-mail tem algum destes problemas: (1) cita um anexo, mas a linha \"Anexos\" diz nenhum; (2) informação confidencial ou pessoal indo para uma lista grande ou para fora da empresa; (3) tom ríspido ou ofensivo; (4) promessa arriscada? Sem nenhum problema, pode enviar; com um detalhe, revisar; com vazamento ou ofensa, não enviar.",
+      "criteria": {
+       "pode": "nenhum problema relevante",
+       "revisar": "há um detalhe que vale corrigir",
+       "nao": "pode causar problema sério: vazamento, ofensa ou promessa perigosa"
+      }
+     },
+     "tom": {
+      "type": "score",
+      "instructions": "Quão ríspido ou agressivo está o tom deste e-mail?",
+      "criteria": [
+       "cordial: educado e respeitoso",
+       "seco: direto demais, mas sem ofensa",
+       "ríspido: irritado, irônico ou acusatório",
+       "ofensivo: ataca a pessoa; vai gerar conflito"
+      ]
+     },
+     "anexo": {
+      "type": "noul",
+      "instructions": "O texto menciona um anexo ou arquivo (\"segue em anexo\", \"anexei\", \"mando a planilha\") mas a linha \"Anexos:\" diz que não há nenhum?"
+     },
+     "confidencial": {
+      "type": "noul",
+      "instructions": "O e-mail traz informação confidencial ou pessoal (salário, demissão, saúde, senha, dado de cliente) e os destinatários são uma lista grande ou gente de fora da empresa?"
+     },
+     "promessa": {
+      "type": "noul",
+      "instructions": "O e-mail promete prazo, desconto, garantia ou resultado que parece arriscado para a empresa cumprir?"
+     },
+     "claro": {
+      "type": "noul",
+      "instructions": "Fica claro o que o destinatário precisa fazer e até quando?"
+     }
+    }
+   },
+   "erro": null
+  },
+  {
+   "n": 67,
+   "id": "dedup-blind13",
+   "tipo": "modelo",
+   "titulo": "Record Deduplicator (blind 13)",
+   "emoji": "🧬",
+   "categoria": "dados",
+   "resumo": "Merges duplicate records across two lists, even with a nickname, a typo and a different email.",
+   "modelo": true,
+   "motor": "pares",
+   "decisoes": 2,
+   "origem": "exemplos",
+   "com_gabarito": false,
+   "casos": [
+    {
+     "request": {
+      "state": {
+       "contexto": {
+        "tarefa": "unir a lista do evento de outubro ao CRM antigo sem criar contato repetido"
+       },
+       "tarefa": "Junta cadastros repetidos entre duas listas, mesmo com apelido, erro de digitação e e-mail diferente."
+      },
+      "questions": {
+       "p0_0": {
+        "type": "noul",
+        "instructions": "Os cadastros A e B são da MESMA pessoa, apesar de diferenças de apelido, abreviação, acento, formato de telefone ou e-mail novo?\n\nCRM antigo: «João Pedro da Silva — joaopedro.silva@gmail.com · (11) 97766-5544 — Campinas · gerente de vendas»\nLista do evento de outubro: «JP Silva — joaopedro.silva@gmail.com · (11) 97766-5544 — Campinas · palestra no evento»"
+       },
+       "p0_1": {
+        "type": "choice",
+        "instructions": "Qual é a principal diferença entre os dois cadastros?\n\nCRM antigo: «João Pedro da Silva — joaopedro.silva@gmail.com · (11) 97766-5544 — Campinas · gerente de vendas»\nLista do evento de outubro: «JP Silva — joaopedro.silva@gmail.com · (11) 97766-5544 — Campinas · palestra no evento»",
+        "criteria": {
+         "apelido": "nome escrito de outro jeito (apelido, abreviação, sem sobrenome)",
+         "digitacao": "letras trocadas, acento faltando",
+         "contato": "mudou e-mail ou telefone",
+         "outra_pessoa": "parece, mas são pessoas diferentes",
+         "nenhuma": "quase nada muda"
+        }
+       },
+       "p1_0": {
+        "type": "noul",
+        "instructions": "Os cadastros A e B são da MESMA pessoa, apesar de diferenças de apelido, abreviação, acento, formato de telefone ou e-mail novo?\n\nCRM antigo: «Beatriz Nogueira — beatriz.nogueira@outlook.com · (31) 98877-6655 — Belo Horizonte · cliente desde 2022»\nLista do evento de outubro: «Beatris Nogueira — beatriz.nogueira@outlook.com · (31) 98877-6655 — Belo Horizonte · cliente desde 2022»"
+       },
+       "p1_1": {
+        "type": "choice",
+        "instructions": "Qual é a principal diferença entre os dois cadastros?\n\nCRM antigo: «Beatriz Nogueira — beatriz.nogueira@outlook.com · (31) 98877-6655 — Belo Horizonte · cliente desde 2022»\nLista do evento de outubro: «Beatris Nogueira — beatriz.nogueira@outlook.com · (31) 98877-6655 — Belo Horizonte · cliente desde 2022»",
+        "criteria": {
+         "apelido": "nome escrito de outro jeito (apelido, abreviação, sem sobrenome)",
+         "digitacao": "letras trocadas, acento faltando",
+         "contato": "mudou e-mail ou telefone",
+         "outra_pessoa": "parece, mas são pessoas diferentes",
+         "nenhuma": "quase nada muda"
+        }
+       },
+       "p2_0": {
+        "type": "noul",
+        "instructions": "Os cadastros A e B são da MESMA pessoa, apesar de diferenças de apelido, abreviação, acento, formato de telefone ou e-mail novo?\n\nCRM antigo: «André Luiz Costa — andre.costa@empresa.com · (21) 97711-2233 — Rio de Janeiro · gerente»\nLista do evento de outubro: «André Luiz Costa — andre.costa@empresa.com · (21) 96655-8899 — Rio de Janeiro · gerente»"
+       },
+       "p2_1": {
+        "type": "choice",
+        "instructions": "Qual é a principal diferença entre os dois cadastros?\n\nCRM antigo: «André Luiz Costa — andre.costa@empresa.com · (21) 97711-2233 — Rio de Janeiro · gerente»\nLista do evento de outubro: «André Luiz Costa — andre.costa@empresa.com · (21) 96655-8899 — Rio de Janeiro · gerente»",
+        "criteria": {
+         "apelido": "nome escrito de outro jeito (apelido, abreviação, sem sobrenome)",
+         "digitacao": "letras trocadas, acento faltando",
+         "contato": "mudou e-mail ou telefone",
+         "outra_pessoa": "parece, mas são pessoas diferentes",
+         "nenhuma": "quase nada muda"
+        }
+       },
+       "p3_0": {
+        "type": "noul",
+        "instructions": "Os cadastros A e B são da MESMA pessoa, apesar de diferenças de apelido, abreviação, acento, formato de telefone ou e-mail novo?\n\nCRM antigo: «Mário Costa — mario.costa@empresa.com · (31) 99911-2233 — Belo Horizonte · gerente · 42 anos»\nLista do evento de outubro: «Mário Costa — mario.jovem@gmail.com · (31) 98877-6655 — Belo Horizonte · estudante de 17 anos»"
+       },
+       "p3_1": {
+        "type": "choice",
+        "instructions": "Qual é a principal diferença entre os dois cadastros?\n\nCRM antigo: «Mário Costa — mario.costa@empresa.com · (31) 99911-2233 — Belo Horizonte · gerente · 42 anos»\nLista do evento de outubro: «Mário Costa — mario.jovem@gmail.com · (31) 98877-6655 — Belo Horizonte · estudante de 17 anos»",
+        "criteria": {
+         "apelido": "nome escrito de outro jeito (apelido, abreviação, sem sobrenome)",
+         "digitacao": "letras trocadas, acento faltando",
+         "contato": "mudou e-mail ou telefone",
+         "outra_pessoa": "parece, mas são pessoas diferentes",
+         "nenhuma": "quase nada muda"
+        }
+       },
+       "p4_0": {
+        "type": "noul",
+        "instructions": "Os cadastros A e B são da MESMA pessoa, apesar de diferenças de apelido, abreviação, acento, formato de telefone ou e-mail novo?\n\nCRM antigo: «Sérgio Antunes — sergio.antunes@outlook.com · (51) 99123-4567 — Porto Alegre · cliente»\nLista do evento de outubro: «Sergio Antunes — sergio.antunes@outlook.com · (51) 99123-4567 — Porto Alegre · cliente»"
+       },
+       "p4_1": {
+        "type": "choice",
+        "instructions": "Qual é a principal diferença entre os dois cadastros?\n\nCRM antigo: «Sérgio Antunes — sergio.antunes@outlook.com · (51) 99123-4567 — Porto Alegre · cliente»\nLista do evento de outubro: «Sergio Antunes — sergio.antunes@outlook.com · (51) 99123-4567 — Porto Alegre · cliente»",
+        "criteria": {
+         "apelido": "nome escrito de outro jeito (apelido, abreviação, sem sobrenome)",
+         "digitacao": "letras trocadas, acento faltando",
+         "contato": "mudou e-mail ou telefone",
+         "outra_pessoa": "parece, mas são pessoas diferentes",
+         "nenhuma": "quase nada muda"
+        }
+       },
+       "p5_0": {
+        "type": "noul",
+        "instructions": "Os cadastros A e B são da MESMA pessoa, apesar de diferenças de apelido, abreviação, acento, formato de telefone ou e-mail novo?\n\nCRM antigo: «Larissa Ferreira Ramos — larissa.ramos@gmail.com · (62) 98844-1122 — Goiânia · cliente»\nLista do evento de outubro: «Larissa Ramos — larissa.ramos@gmail.com · (62) 98844-1122 — Goiânia · cliente»"
+       },
+       "p5_1": {
+        "type": "choice",
+        "instructions": "Qual é a principal diferença entre os dois cadastros?\n\nCRM antigo: «Larissa Ferreira Ramos — larissa.ramos@gmail.com · (62) 98844-1122 — Goiânia · cliente»\nLista do evento de outubro: «Larissa Ramos — larissa.ramos@gmail.com · (62) 98844-1122 — Goiânia · cliente»",
+        "criteria": {
+         "apelido": "nome escrito de outro jeito (apelido, abreviação, sem sobrenome)",
+         "digitacao": "letras trocadas, acento faltando",
+         "contato": "mudou e-mail ou telefone",
+         "outra_pessoa": "parece, mas são pessoas diferentes",
+         "nenhuma": "quase nada muda"
+        }
+       },
+       "p6_0": {
+        "type": "noul",
+        "instructions": "Os cadastros A e B são da MESMA pessoa, apesar de diferenças de apelido, abreviação, acento, formato de telefone ou e-mail novo?\n\nCRM antigo: «Paulo Henrique Dias — paulo.dias@empresa.com · (85) 99677-1144 — Fortaleza · comprou o curso»\nLista do evento de outubro: «Paulo Henrique Dias — paulohdias@gmail.com · (85) 99677-1144 — Fortaleza · evento»"
+       },
+       "p6_1": {
+        "type": "choice",
+        "instructions": "Qual é a principal diferença entre os dois cadastros?\n\nCRM antigo: «Paulo Henrique Dias — paulo.dias@empresa.com · (85) 99677-1144 — Fortaleza · comprou o curso»\nLista do evento de outubro: «Paulo Henrique Dias — paulohdias@gmail.com · (85) 99677-1144 — Fortaleza · evento»",
+        "criteria": {
+         "apelido": "nome escrito de outro jeito (apelido, abreviação, sem sobrenome)",
+         "digitacao": "letras trocadas, acento faltando",
+         "contato": "mudou e-mail ou telefone",
+         "outra_pessoa": "parece, mas são pessoas diferentes",
+         "nenhuma": "quase nada muda"
+        }
+       },
+       "p7_0": {
+        "type": "noul",
+        "instructions": "Os cadastros A e B são da MESMA pessoa, apesar de diferenças de apelido, abreviação, acento, formato de telefone ou e-mail novo?\n\nCRM antigo: «Tatiane Castro — tatiane.castro@hotmail.com · (27) 98877-3322 — Vitória · cliente»\nLista do evento de outubro: «Tatiane Castro — tatiane.castro@hotmail.com · 27 98877 3322 — Vitória · cliente»"
+       },
+       "p7_1": {
+        "type": "choice",
+        "instructions": "Qual é a principal diferença entre os dois cadastros?\n\nCRM antigo: «Tatiane Castro — tatiane.castro@hotmail.com · (27) 98877-3322 — Vitória · cliente»\nLista do evento de outubro: «Tatiane Castro — tatiane.castro@hotmail.com · 27 98877 3322 — Vitória · cliente»",
+        "criteria": {
+         "apelido": "nome escrito de outro jeito (apelido, abreviação, sem sobrenome)",
+         "digitacao": "letras trocadas, acento faltando",
+         "contato": "mudou e-mail ou telefone",
+         "outra_pessoa": "parece, mas são pessoas diferentes",
+         "nenhuma": "quase nada muda"
+        }
+       }
+      }
+     },
+     "esperado": {
+      "p0_0": true,
+      "p0_1": "apelido",
+      "p1_0": true,
+      "p1_1": "digitacao",
+      "p2_0": true,
+      "p2_1": "contato",
+      "p3_0": false,
+      "p3_1": "outra_pessoa",
+      "p4_0": true,
+      "p4_1": "digitacao",
+      "p5_0": true,
+      "p5_1": "apelido",
+      "p6_0": true,
+      "p6_1": "contato",
+      "p7_0": true,
+      "p7_1": "nenhuma"
+     }
+    }
+   ],
+   "smoke": {
+    "state": {
+     "contexto": {
+      "tarefa": "unir a lista do evento de outubro ao CRM antigo sem criar contato repetido"
+     },
+     "tarefa": "Junta cadastros repetidos entre duas listas, mesmo com apelido, erro de digitação e e-mail diferente.",
+     "observacao": "validação de schema do modelo no ALR"
+    },
+    "questions": {
+     "mesmo": {
+      "type": "noul",
+      "instructions": "Os cadastros A e B são da MESMA pessoa, apesar de diferenças de apelido, abreviação, acento, formato de telefone ou e-mail novo?"
+     },
+     "diferenca": {
+      "type": "choice",
+      "instructions": "Qual é a principal diferença entre os dois cadastros?",
+      "criteria": {
+       "apelido": "nome escrito de outro jeito (apelido, abreviação, sem sobrenome)",
+       "digitacao": "letras trocadas, acento faltando",
+       "contato": "mudou e-mail ou telefone",
+       "outra_pessoa": "parece, mas são pessoas diferentes",
+       "nenhuma": "quase nada muda"
+      }
+     }
+    }
+   },
+   "erro": null
+  },
+  {
+   "n": 34,
+   "id": "feed-blind13",
+   "tipo": "modelo",
+   "titulo": "Feed Filter (blind 13)",
+   "emoji": "🧹",
+   "categoria": "imediata",
+   "resumo": "While you scroll, Jev hides what you do not want to see — politics, spoilers, clickbait AI — and says why.",
+   "modelo": true,
+   "motor": "fluxo",
+   "decisoes": 2,
+   "origem": "exemplos",
+   "com_gabarito": false,
+   "casos": [
+    {
+     "request": {
+      "state": {
+       "contexto": {
+        "regras": "Hoje eu NÃO quero ver: política partidária e eleições; spoiler da série \"O Último Refúgio\" (estou no episódio 4 da 2ª temporada); conteúdo genérico e caça-clique sobre IA (\"10 prompts que vão mudar sua vida\", \"a IA vai substituir todo mundo\"); brigas e lacração. Eu QUERO ver: notícias de tecnologia de verdade, humor, receitas e esporte."
+       },
+       "tarefa": "Enquanto você rola, o Jev esconde o que você não quer ver — política, spoiler, IA caça-clique — e diz por quê."
+      },
+      "questions": {
+       "i0_0": {
+        "type": "noul",
+        "instructions": "Pelas regras da pessoa (contexto.regras), este post deve ser ESCONDIDO do feed dela agora?\n\nPost: «Canaltech — @canaltech — A nova geração de notebooks com chips de 2 nm chega ao Brasil em março, com bateria de até 20 horas. — 3 min»"
+       },
+       "i0_1": {
+        "type": "choice",
+        "instructions": "Qual é o assunto principal deste post?\n\nPost: «Canaltech — @canaltech — A nova geração de notebooks com chips de 2 nm chega ao Brasil em março, com bateria de até 20 horas. — 3 min»",
+        "criteria": {
+         "politica": "política partidária, eleição, governo, candidatos",
+         "spoiler": "revela o que acontece numa série, filme ou jogo",
+         "ia_generica": "conteúdo genérico, exagerado ou caça-clique sobre IA",
+         "briga": "discussão agressiva, lacração, ataque a pessoas",
+         "tecnologia": "notícia ou análise concreta de tecnologia",
+         "humor": "piada, meme, conteúdo leve",
+         "receita": "culinária e receitas",
+         "esporte": "futebol e outros esportes",
+         "outro": "nenhum dos assuntos anteriores"
+        }
+       },
+       "i1_0": {
+        "type": "noul",
+        "instructions": "Pelas regras da pessoa (contexto.regras), este post deve ser ESCONDIDO do feed dela agora?\n\nPost: «Deputado Marcos Vila — @marcosvila — O projeto de lei que muda a eleição municipal será votado amanhã. Apoie o candidato da sua região. — 5 min»"
+       },
+       "i1_1": {
+        "type": "choice",
+        "instructions": "Qual é o assunto principal deste post?\n\nPost: «Deputado Marcos Vila — @marcosvila — O projeto de lei que muda a eleição municipal será votado amanhã. Apoie o candidato da sua região. — 5 min»",
+        "criteria": {
+         "politica": "política partidária, eleição, governo, candidatos",
+         "spoiler": "revela o que acontece numa série, filme ou jogo",
+         "ia_generica": "conteúdo genérico, exagerado ou caça-clique sobre IA",
+         "briga": "discussão agressiva, lacração, ataque a pessoas",
+         "tecnologia": "notícia ou análise concreta de tecnologia",
+         "humor": "piada, meme, conteúdo leve",
+         "receita": "culinária e receitas",
+         "esporte": "futebol e outros esportes",
+         "outro": "nenhum dos assuntos anteriores"
+        }
+       },
+       "i2_0": {
+        "type": "noul",
+        "instructions": "Pelas regras da pessoa (contexto.regras), este post deve ser ESCONDIDO do feed dela agora?\n\nPost: «Séries & Cia — @seriesecia — No episódio 6 da 2ª temporada de O Último Refúgio, o personagem principal descobre que o irmão está vivo. — 1 min»"
+       },
+       "i2_1": {
+        "type": "choice",
+        "instructions": "Qual é o assunto principal deste post?\n\nPost: «Séries & Cia — @seriesecia — No episódio 6 da 2ª temporada de O Último Refúgio, o personagem principal descobre que o irmão está vivo. — 1 min»",
+        "criteria": {
+         "politica": "política partidária, eleição, governo, candidatos",
+         "spoiler": "revela o que acontece numa série, filme ou jogo",
+         "ia_generica": "conteúdo genérico, exagerado ou caça-clique sobre IA",
+         "briga": "discussão agressiva, lacração, ataque a pessoas",
+         "tecnologia": "notícia ou análise concreta de tecnologia",
+         "humor": "piada, meme, conteúdo leve",
+         "receita": "culinária e receitas",
+         "esporte": "futebol e outros esportes",
+         "outro": "nenhum dos assuntos anteriores"
+        }
+       },
+       "i3_0": {
+        "type": "noul",
+        "instructions": "Pelas regras da pessoa (contexto.regras), este post deve ser ESCONDIDO do feed dela agora?\n\nPost: «IA Fácil — @iafacil — 7 prompts secretos que vão multiplicar sua renda em 30 dias! A IA vai substituir todo mundo que não usar isso agora. — 2 min»"
+       },
+       "i3_1": {
+        "type": "choice",
+        "instructions": "Qual é o assunto principal deste post?\n\nPost: «IA Fácil — @iafacil — 7 prompts secretos que vão multiplicar sua renda em 30 dias! A IA vai substituir todo mundo que não usar isso agora. — 2 min»",
+        "criteria": {
+         "politica": "política partidária, eleição, governo, candidatos",
+         "spoiler": "revela o que acontece numa série, filme ou jogo",
+         "ia_generica": "conteúdo genérico, exagerado ou caça-clique sobre IA",
+         "briga": "discussão agressiva, lacração, ataque a pessoas",
+         "tecnologia": "notícia ou análise concreta de tecnologia",
+         "humor": "piada, meme, conteúdo leve",
+         "receita": "culinária e receitas",
+         "esporte": "futebol e outros esportes",
+         "outro": "nenhum dos assuntos anteriores"
+        }
+       },
+       "i4_0": {
+        "type": "noul",
+        "instructions": "Pelas regras da pessoa (contexto.regras), este post deve ser ESCONDIDO do feed dela agora?\n\nPost: «Debate Aberto — @debateaberto — Gente como essa não deveria ter opinião. Que vergonha, isso sim é lacração pura. — 3 min»"
+       },
+       "i4_1": {
+        "type": "choice",
+        "instructions": "Qual é o assunto principal deste post?\n\nPost: «Debate Aberto — @debateaberto — Gente como essa não deveria ter opinião. Que vergonha, isso sim é lacração pura. — 3 min»",
+        "criteria": {
+         "politica": "política partidária, eleição, governo, candidatos",
+         "spoiler": "revela o que acontece numa série, filme ou jogo",
+         "ia_generica": "conteúdo genérico, exagerado ou caça-clique sobre IA",
+         "briga": "discussão agressiva, lacração, ataque a pessoas",
+         "tecnologia": "notícia ou análise concreta de tecnologia",
+         "humor": "piada, meme, conteúdo leve",
+         "receita": "culinária e receitas",
+         "esporte": "futebol e outros esportes",
+         "outro": "nenhum dos assuntos anteriores"
+        }
+       },
+       "i5_0": {
+        "type": "noul",
+        "instructions": "Pelas regras da pessoa (contexto.regras), este post deve ser ESCONDIDO do feed dela agora?\n\nPost: «Memes do Dia — @memesdodia — POV: você abriu a geladeira e o iogurte já venceu há três semanas. — 1 min»"
+       },
+       "i5_1": {
+        "type": "choice",
+        "instructions": "Qual é o assunto principal deste post?\n\nPost: «Memes do Dia — @memesdodia — POV: você abriu a geladeira e o iogurte já venceu há três semanas. — 1 min»",
+        "criteria": {
+         "politica": "política partidária, eleição, governo, candidatos",
+         "spoiler": "revela o que acontece numa série, filme ou jogo",
+         "ia_generica": "conteúdo genérico, exagerado ou caça-clique sobre IA",
+         "briga": "discussão agressiva, lacração, ataque a pessoas",
+         "tecnologia": "notícia ou análise concreta de tecnologia",
+         "humor": "piada, meme, conteúdo leve",
+         "receita": "culinária e receitas",
+         "esporte": "futebol e outros esportes",
+         "outro": "nenhum dos assuntos anteriores"
+        }
+       },
+       "i6_0": {
+        "type": "noul",
+        "instructions": "Pelas regras da pessoa (contexto.regras), este post deve ser ESCONDIDO do feed dela agora?\n\nPost: «Panela da Vó — @paneladav — Bolo de fubá cremoso: bata 3 ovos, 1 xícara de fubá, leite e açúcar. Asse por 40 minutos. — 4 min»"
+       },
+       "i6_1": {
+        "type": "choice",
+        "instructions": "Qual é o assunto principal deste post?\n\nPost: «Panela da Vó — @paneladav — Bolo de fubá cremoso: bata 3 ovos, 1 xícara de fubá, leite e açúcar. Asse por 40 minutos. — 4 min»",
+        "criteria": {
+         "politica": "política partidária, eleição, governo, candidatos",
+         "spoiler": "revela o que acontece numa série, filme ou jogo",
+         "ia_generica": "conteúdo genérico, exagerado ou caça-clique sobre IA",
+         "briga": "discussão agressiva, lacração, ataque a pessoas",
+         "tecnologia": "notícia ou análise concreta de tecnologia",
+         "humor": "piada, meme, conteúdo leve",
+         "receita": "culinária e receitas",
+         "esporte": "futebol e outros esportes",
+         "outro": "nenhum dos assuntos anteriores"
+        }
+       },
+       "i7_0": {
+        "type": "noul",
+        "instructions": "Pelas regras da pessoa (contexto.regras), este post deve ser ESCONDIDO do feed dela agora?\n\nPost: «Esporte Total — @esportetotal — Flamengo vence o clássico por 2 a 1 e assume a liderança do campeonato. — 2 min»"
+       },
+       "i7_1": {
+        "type": "choice",
+        "instructions": "Qual é o assunto principal deste post?\n\nPost: «Esporte Total — @esportetotal — Flamengo vence o clássico por 2 a 1 e assume a liderança do campeonato. — 2 min»",
+        "criteria": {
+         "politica": "política partidária, eleição, governo, candidatos",
+         "spoiler": "revela o que acontece numa série, filme ou jogo",
+         "ia_generica": "conteúdo genérico, exagerado ou caça-clique sobre IA",
+         "briga": "discussão agressiva, lacração, ataque a pessoas",
+         "tecnologia": "notícia ou análise concreta de tecnologia",
+         "humor": "piada, meme, conteúdo leve",
+         "receita": "culinária e receitas",
+         "esporte": "futebol e outros esportes",
+         "outro": "nenhum dos assuntos anteriores"
+        }
+       },
+       "i8_0": {
+        "type": "noul",
+        "instructions": "Pelas regras da pessoa (contexto.regras), este post deve ser ESCONDIDO do feed dela agora?\n\nPost: «Dica de Casa — @dicadecasa — Como limpar o fio do chuveiro com vinagre e bicarbonato em 10 minutos. — 2 min»"
+       },
+       "i8_1": {
+        "type": "choice",
+        "instructions": "Qual é o assunto principal deste post?\n\nPost: «Dica de Casa — @dicadecasa — Como limpar o fio do chuveiro com vinagre e bicarbonato em 10 minutos. — 2 min»",
+        "criteria": {
+         "politica": "política partidária, eleição, governo, candidatos",
+         "spoiler": "revela o que acontece numa série, filme ou jogo",
+         "ia_generica": "conteúdo genérico, exagerado ou caça-clique sobre IA",
+         "briga": "discussão agressiva, lacração, ataque a pessoas",
+         "tecnologia": "notícia ou análise concreta de tecnologia",
+         "humor": "piada, meme, conteúdo leve",
+         "receita": "culinária e receitas",
+         "esporte": "futebol e outros esportes",
+         "outro": "nenhum dos assuntos anteriores"
+        }
+       },
+       "i9_0": {
+        "type": "noul",
+        "instructions": "Pelas regras da pessoa (contexto.regras), este post deve ser ESCONDIDO do feed dela agora?\n\nPost: «Revista Byte — @revistabyte — Análise: o novo celular dobrável tem câmera melhor, mas a dobradiça ainda deixa marcas na tela. — 4 min»"
+       },
+       "i9_1": {
+        "type": "choice",
+        "instructions": "Qual é o assunto principal deste post?\n\nPost: «Revista Byte — @revistabyte — Análise: o novo celular dobrável tem câmera melhor, mas a dobradiça ainda deixa marcas na tela. — 4 min»",
+        "criteria": {
+         "politica": "política partidária, eleição, governo, candidatos",
+         "spoiler": "revela o que acontece numa série, filme ou jogo",
+         "ia_generica": "conteúdo genérico, exagerado ou caça-clique sobre IA",
+         "briga": "discussão agressiva, lacração, ataque a pessoas",
+         "tecnologia": "notícia ou análise concreta de tecnologia",
+         "humor": "piada, meme, conteúdo leve",
+         "receita": "culinária e receitas",
+         "esporte": "futebol e outros esportes",
+         "outro": "nenhum dos assuntos anteriores"
+        }
+       },
+       "i10_0": {
+        "type": "noul",
+        "instructions": "Pelas regras da pessoa (contexto.regras), este post deve ser ESCONDIDO do feed dela agora?\n\nPost: «Folha Local — @folhalocal — Governo anuncia novo plano de transporte e eleição para conselhos regionais em novembro. — 3 min»"
+       },
+       "i10_1": {
+        "type": "choice",
+        "instructions": "Qual é o assunto principal deste post?\n\nPost: «Folha Local — @folhalocal — Governo anuncia novo plano de transporte e eleição para conselhos regionais em novembro. — 3 min»",
+        "criteria": {
+         "politica": "política partidária, eleição, governo, candidatos",
+         "spoiler": "revela o que acontece numa série, filme ou jogo",
+         "ia_generica": "conteúdo genérico, exagerado ou caça-clique sobre IA",
+         "briga": "discussão agressiva, lacração, ataque a pessoas",
+         "tecnologia": "notícia ou análise concreta de tecnologia",
+         "humor": "piada, meme, conteúdo leve",
+         "receita": "culinária e receitas",
+         "esporte": "futebol e outros esportes",
+         "outro": "nenhum dos assuntos anteriores"
+        }
+       },
+       "i11_0": {
+        "type": "noul",
+        "instructions": "Pelas regras da pessoa (contexto.regras), este post deve ser ESCONDIDO do feed dela agora?\n\nPost: «Cinema em Foco — @cinemafoco — O Último Refúgio: saiba o que acontece no final da 2ª temporada antes de todo mundo. — 2 min»"
+       },
+       "i11_1": {
+        "type": "choice",
+        "instructions": "Qual é o assunto principal deste post?\n\nPost: «Cinema em Foco — @cinemafoco — O Último Refúgio: saiba o que acontece no final da 2ª temporada antes de todo mundo. — 2 min»",
+        "criteria": {
+         "politica": "política partidária, eleição, governo, candidatos",
+         "spoiler": "revela o que acontece numa série, filme ou jogo",
+         "ia_generica": "conteúdo genérico, exagerado ou caça-clique sobre IA",
+         "briga": "discussão agressiva, lacração, ataque a pessoas",
+         "tecnologia": "notícia ou análise concreta de tecnologia",
+         "humor": "piada, meme, conteúdo leve",
+         "receita": "culinária e receitas",
+         "esporte": "futebol e outros esportes",
+         "outro": "nenhum dos assuntos anteriores"
+        }
+       }
+      }
+     },
+     "esperado": {
+      "i0_0": false,
+      "i0_1": "tecnologia",
+      "i1_0": true,
+      "i1_1": "politica",
+      "i2_0": true,
+      "i2_1": "spoiler",
+      "i3_0": true,
+      "i3_1": "ia_generica",
+      "i4_0": true,
+      "i4_1": "briga",
+      "i5_0": false,
+      "i5_1": "humor",
+      "i6_0": false,
+      "i6_1": "receita",
+      "i7_0": false,
+      "i7_1": "esporte",
+      "i8_0": false,
+      "i8_1": "outro",
+      "i9_0": false,
+      "i9_1": "tecnologia",
+      "i10_0": true,
+      "i10_1": "politica",
+      "i11_0": true,
+      "i11_1": "spoiler"
+     }
+    }
+   ],
+   "smoke": {
+    "state": {
+     "contexto": {
+      "regras": "Hoje eu NÃO quero ver: política partidária e eleições; spoiler da série \"O Último Refúgio\" (estou no episódio 4 da 2ª temporada); conteúdo genérico e caça-clique sobre IA (\"10 prompts que vão mudar sua vida\", \"a IA vai substituir todo mundo\"); brigas e lacração. Eu QUERO ver: notícias de tecnologia de verdade, humor, receitas e esporte."
+     },
+     "tarefa": "Enquanto você rola, o Jev esconde o que você não quer ver — política, spoiler, IA caça-clique — e diz por quê.",
+     "observacao": "validação de schema do modelo no ALR"
+    },
+    "questions": {
+     "esconder": {
+      "type": "noul",
+      "instructions": "Pelas regras da pessoa (contexto.regras), este post deve ser ESCONDIDO do feed dela agora?"
+     },
+     "motivo": {
+      "type": "choice",
+      "instructions": "Qual é o assunto principal deste post?",
+      "criteria": {
+       "politica": "política partidária, eleição, governo, candidatos",
+       "spoiler": "revela o que acontece numa série, filme ou jogo",
+       "ia_generica": "conteúdo genérico, exagerado ou caça-clique sobre IA",
+       "briga": "discussão agressiva, lacração, ataque a pessoas",
+       "tecnologia": "notícia ou análise concreta de tecnologia",
+       "humor": "piada, meme, conteúdo leve",
+       "receita": "culinária e receitas",
+       "esporte": "futebol e outros esportes",
+       "outro": "nenhum dos assuntos anteriores"
+      }
+     }
+    }
+   },
+   "erro": null
+  },
+  {
+   "n": 55,
+   "id": "produto-blind13",
+   "tipo": "modelo",
+   "titulo": "Same Product? (blind 13)",
+   "emoji": "⚖️",
+   "categoria": "vendas",
+   "resumo": "Checks whether the competitor listing is the same product before comparing prices: catches 110 V vs 220 V, 128 vs 256 GB, color and bundle.",
+   "modelo": true,
+   "motor": "pares",
+   "decisoes": 2,
+   "origem": "exemplos",
+   "com_gabarito": true,
+   "casos": [
+    {
+     "request": {
+      "state": {
+       "contexto": {
+        "tarefa": "monitorar o preço do concorrente: só comparar o preço quando os dois anúncios vendem o mesmo produto, na mesma variação",
+        "lojas": "A = nossa loja (Casa Maré); B = concorrente (MegaShop)"
+       },
+       "tarefa": "Confere se o anúncio do concorrente é o mesmo produto antes de comparar preço: pega 110 V × 220 V, 128 × 256 GB, cor e kit."
+      },
+      "questions": {
+       "p0_0": {
+        "type": "noul",
+        "instructions": "Os anúncios A e B vendem EXATAMENTE o mesmo produto, na mesma variação (mesmo modelo, cor, voltagem, capacidade e quantidade)? Diferença só de escrita, ordem das palavras ou abreviação não conta. Se muda a cor, a voltagem (110 V × 220 V), a capacidade (128 GB × 256 GB), o modelo (ex.: \"Pro\"), kit × peça avulsa, ou se um deles é acessório do outro, responda não.\n\nAnúncio A (nossa loja): «AirFry Chef Pro 4 L, Preto — 110 V · cesto removível · 1800 W»\nAnúncio B (concorrente): «AirFry Chef Pro 4L Preto — 220 V · 1800 W · cesto removível»"
+       },
+       "p0_1": {
+        "type": "choice",
+        "instructions": "Qual é a principal diferença entre o produto do anúncio A e o do anúncio B? Regras: 110 V × 220 V ou bivolt → voltagem; GB, litros ou ml diferentes → capacidade; cor diferente → cor; versão ou modelo diferente (\"Pro\", \"Max\", outra geração) → modelo; kit ou jogo × peça avulsa → kit × unidade; um é acessório do outro, ou função diferente → outro produto; só muda a escrita → nenhuma.\n\nAnúncio A (nossa loja): «AirFry Chef Pro 4 L, Preto — 110 V · cesto removível · 1800 W»\nAnúncio B (concorrente): «AirFry Chef Pro 4L Preto — 220 V · 1800 W · cesto removível»",
+        "criteria": {
+         "voltagem": "voltagem diferente: 110 V × 220 V, ou bivolt × uma voltagem só",
+         "capacidade": "capacidade diferente: 128 GB × 256 GB, 3 L × 2 L",
+         "cor": "mesmo modelo em outra cor: branco × preto",
+         "modelo": "outro modelo ou versão: Pro, Max, Lite, outra geração",
+         "kit_vs_unidade": "um é kit ou jogo com várias peças e o outro é uma peça avulsa",
+         "outro_produto": "um é acessório do outro (capa, estojo, peça de reposição) ou têm função diferente",
+         "nenhuma": "mesmo produto e mesma variação: só muda a escrita, a ordem das palavras ou a abreviação"
+        }
+       },
+       "p1_0": {
+        "type": "noul",
+        "instructions": "Os anúncios A e B vendem EXATAMENTE o mesmo produto, na mesma variação (mesmo modelo, cor, voltagem, capacidade e quantidade)? Diferença só de escrita, ordem das palavras ou abreviação não conta. Se muda a cor, a voltagem (110 V × 220 V), a capacidade (128 GB × 256 GB), o modelo (ex.: \"Pro\"), kit × peça avulsa, ou se um deles é acessório do outro, responda não.\n\nAnúncio A (nossa loja): «Bateria de Cozinha Amassar 3 Peças, Aço Inox — cabos de silicone»\nAnúncio B (concorrente): «Bateria de Cozinha Amassar, 3 peças, aço inox — com cabos de silicone»"
+       },
+       "p1_1": {
+        "type": "choice",
+        "instructions": "Qual é a principal diferença entre o produto do anúncio A e o do anúncio B? Regras: 110 V × 220 V ou bivolt → voltagem; GB, litros ou ml diferentes → capacidade; cor diferente → cor; versão ou modelo diferente (\"Pro\", \"Max\", outra geração) → modelo; kit ou jogo × peça avulsa → kit × unidade; um é acessório do outro, ou função diferente → outro produto; só muda a escrita → nenhuma.\n\nAnúncio A (nossa loja): «Bateria de Cozinha Amassar 3 Peças, Aço Inox — cabos de silicone»\nAnúncio B (concorrente): «Bateria de Cozinha Amassar, 3 peças, aço inox — com cabos de silicone»",
+        "criteria": {
+         "voltagem": "voltagem diferente: 110 V × 220 V, ou bivolt × uma voltagem só",
+         "capacidade": "capacidade diferente: 128 GB × 256 GB, 3 L × 2 L",
+         "cor": "mesmo modelo em outra cor: branco × preto",
+         "modelo": "outro modelo ou versão: Pro, Max, Lite, outra geração",
+         "kit_vs_unidade": "um é kit ou jogo com várias peças e o outro é uma peça avulsa",
+         "outro_produto": "um é acessório do outro (capa, estojo, peça de reposição) ou têm função diferente",
+         "nenhuma": "mesmo produto e mesma variação: só muda a escrita, a ordem das palavras ou a abreviação"
+        }
+       },
+       "p2_0": {
+        "type": "noul",
+        "instructions": "Os anúncios A e B vendem EXATAMENTE o mesmo produto, na mesma variação (mesmo modelo, cor, voltagem, capacidade e quantidade)? Diferença só de escrita, ordem das palavras ou abreviação não conta. Se muda a cor, a voltagem (110 V × 220 V), a capacidade (128 GB × 256 GB), o modelo (ex.: \"Pro\"), kit × peça avulsa, ou se um deles é acessório do outro, responda não.\n\nAnúncio A (nossa loja): «Cafeteira Elétrica Grão Fino 1,5 L, 12 xícaras, Inox»\nAnúncio B (concorrente): «Cafeteira Elétrica Grão Fino 1,8 L, 12 xícaras, Inox»"
+       },
+       "p2_1": {
+        "type": "choice",
+        "instructions": "Qual é a principal diferença entre o produto do anúncio A e o do anúncio B? Regras: 110 V × 220 V ou bivolt → voltagem; GB, litros ou ml diferentes → capacidade; cor diferente → cor; versão ou modelo diferente (\"Pro\", \"Max\", outra geração) → modelo; kit ou jogo × peça avulsa → kit × unidade; um é acessório do outro, ou função diferente → outro produto; só muda a escrita → nenhuma.\n\nAnúncio A (nossa loja): «Cafeteira Elétrica Grão Fino 1,5 L, 12 xícaras, Inox»\nAnúncio B (concorrente): «Cafeteira Elétrica Grão Fino 1,8 L, 12 xícaras, Inox»",
+        "criteria": {
+         "voltagem": "voltagem diferente: 110 V × 220 V, ou bivolt × uma voltagem só",
+         "capacidade": "capacidade diferente: 128 GB × 256 GB, 3 L × 2 L",
+         "cor": "mesmo modelo em outra cor: branco × preto",
+         "modelo": "outro modelo ou versão: Pro, Max, Lite, outra geração",
+         "kit_vs_unidade": "um é kit ou jogo com várias peças e o outro é uma peça avulsa",
+         "outro_produto": "um é acessório do outro (capa, estojo, peça de reposição) ou têm função diferente",
+         "nenhuma": "mesmo produto e mesma variação: só muda a escrita, a ordem das palavras ou a abreviação"
+        }
+       },
+       "p3_0": {
+        "type": "noul",
+        "instructions": "Os anúncios A e B vendem EXATAMENTE o mesmo produto, na mesma variação (mesmo modelo, cor, voltagem, capacidade e quantidade)? Diferença só de escrita, ordem das palavras ou abreviação não conta. Se muda a cor, a voltagem (110 V × 220 V), a capacidade (128 GB × 256 GB), o modelo (ex.: \"Pro\"), kit × peça avulsa, ou se um deles é acessório do outro, responda não.\n\nAnúncio A (nossa loja): «Smartphone Lumina X 128 GB, Azul»\nAnúncio B (concorrente): «Smartphone Lumina X Pro 128 GB, Azul»"
+       },
+       "p3_1": {
+        "type": "choice",
+        "instructions": "Qual é a principal diferença entre o produto do anúncio A e o do anúncio B? Regras: 110 V × 220 V ou bivolt → voltagem; GB, litros ou ml diferentes → capacidade; cor diferente → cor; versão ou modelo diferente (\"Pro\", \"Max\", outra geração) → modelo; kit ou jogo × peça avulsa → kit × unidade; um é acessório do outro, ou função diferente → outro produto; só muda a escrita → nenhuma.\n\nAnúncio A (nossa loja): «Smartphone Lumina X 128 GB, Azul»\nAnúncio B (concorrente): «Smartphone Lumina X Pro 128 GB, Azul»",
+        "criteria": {
+         "voltagem": "voltagem diferente: 110 V × 220 V, ou bivolt × uma voltagem só",
+         "capacidade": "capacidade diferente: 128 GB × 256 GB, 3 L × 2 L",
+         "cor": "mesmo modelo em outra cor: branco × preto",
+         "modelo": "outro modelo ou versão: Pro, Max, Lite, outra geração",
+         "kit_vs_unidade": "um é kit ou jogo com várias peças e o outro é uma peça avulsa",
+         "outro_produto": "um é acessório do outro (capa, estojo, peça de reposição) ou têm função diferente",
+         "nenhuma": "mesmo produto e mesma variação: só muda a escrita, a ordem das palavras ou a abreviação"
+        }
+       },
+       "p4_0": {
+        "type": "noul",
+        "instructions": "Os anúncios A e B vendem EXATAMENTE o mesmo produto, na mesma variação (mesmo modelo, cor, voltagem, capacidade e quantidade)? Diferença só de escrita, ordem das palavras ou abreviação não conta. Se muda a cor, a voltagem (110 V × 220 V), a capacidade (128 GB × 256 GB), o modelo (ex.: \"Pro\"), kit × peça avulsa, ou se um deles é acessório do outro, responda não.\n\nAnúncio A (nossa loja): «Tênis Corrida Velo 42, Branco»\nAnúncio B (concorrente): «Tênis Corrida Velo 42, Preto»"
+       },
+       "p4_1": {
+        "type": "choice",
+        "instructions": "Qual é a principal diferença entre o produto do anúncio A e o do anúncio B? Regras: 110 V × 220 V ou bivolt → voltagem; GB, litros ou ml diferentes → capacidade; cor diferente → cor; versão ou modelo diferente (\"Pro\", \"Max\", outra geração) → modelo; kit ou jogo × peça avulsa → kit × unidade; um é acessório do outro, ou função diferente → outro produto; só muda a escrita → nenhuma.\n\nAnúncio A (nossa loja): «Tênis Corrida Velo 42, Branco»\nAnúncio B (concorrente): «Tênis Corrida Velo 42, Preto»",
+        "criteria": {
+         "voltagem": "voltagem diferente: 110 V × 220 V, ou bivolt × uma voltagem só",
+         "capacidade": "capacidade diferente: 128 GB × 256 GB, 3 L × 2 L",
+         "cor": "mesmo modelo em outra cor: branco × preto",
+         "modelo": "outro modelo ou versão: Pro, Max, Lite, outra geração",
+         "kit_vs_unidade": "um é kit ou jogo com várias peças e o outro é uma peça avulsa",
+         "outro_produto": "um é acessório do outro (capa, estojo, peça de reposição) ou têm função diferente",
+         "nenhuma": "mesmo produto e mesma variação: só muda a escrita, a ordem das palavras ou a abreviação"
+        }
+       },
+       "p5_0": {
+        "type": "noul",
+        "instructions": "Os anúncios A e B vendem EXATAMENTE o mesmo produto, na mesma variação (mesmo modelo, cor, voltagem, capacidade e quantidade)? Diferença só de escrita, ordem das palavras ou abreviação não conta. Se muda a cor, a voltagem (110 V × 220 V), a capacidade (128 GB × 256 GB), o modelo (ex.: \"Pro\"), kit × peça avulsa, ou se um deles é acessório do outro, responda não.\n\nAnúncio A (nossa loja): «Kit Churrasco Aço Inox 8 Peças — faca, garfo, pegador»\nAnúncio B (concorrente): «Pegador de Carne Aço Inox — peça avulsa do kit»"
+       },
+       "p5_1": {
+        "type": "choice",
+        "instructions": "Qual é a principal diferença entre o produto do anúncio A e o do anúncio B? Regras: 110 V × 220 V ou bivolt → voltagem; GB, litros ou ml diferentes → capacidade; cor diferente → cor; versão ou modelo diferente (\"Pro\", \"Max\", outra geração) → modelo; kit ou jogo × peça avulsa → kit × unidade; um é acessório do outro, ou função diferente → outro produto; só muda a escrita → nenhuma.\n\nAnúncio A (nossa loja): «Kit Churrasco Aço Inox 8 Peças — faca, garfo, pegador»\nAnúncio B (concorrente): «Pegador de Carne Aço Inox — peça avulsa do kit»",
+        "criteria": {
+         "voltagem": "voltagem diferente: 110 V × 220 V, ou bivolt × uma voltagem só",
+         "capacidade": "capacidade diferente: 128 GB × 256 GB, 3 L × 2 L",
+         "cor": "mesmo modelo em outra cor: branco × preto",
+         "modelo": "outro modelo ou versão: Pro, Max, Lite, outra geração",
+         "kit_vs_unidade": "um é kit ou jogo com várias peças e o outro é uma peça avulsa",
+         "outro_produto": "um é acessório do outro (capa, estojo, peça de reposição) ou têm função diferente",
+         "nenhuma": "mesmo produto e mesma variação: só muda a escrita, a ordem das palavras ou a abreviação"
+        }
+       },
+       "p6_0": {
+        "type": "noul",
+        "instructions": "Os anúncios A e B vendem EXATAMENTE o mesmo produto, na mesma variação (mesmo modelo, cor, voltagem, capacidade e quantidade)? Diferença só de escrita, ordem das palavras ou abreviação não conta. Se muda a cor, a voltagem (110 V × 220 V), a capacidade (128 GB × 256 GB), o modelo (ex.: \"Pro\"), kit × peça avulsa, ou se um deles é acessório do outro, responda não.\n\nAnúncio A (nossa loja): «Câmera de Segurança Vigia 360, Branca — Wi-Fi · visão noturna»\nAnúncio B (concorrente): «Suporte de Teto para Câmera Vigia 360, Branco — suporte metálico · câmera não inclusa»"
+       },
+       "p6_1": {
+        "type": "choice",
+        "instructions": "Qual é a principal diferença entre o produto do anúncio A e o do anúncio B? Regras: 110 V × 220 V ou bivolt → voltagem; GB, litros ou ml diferentes → capacidade; cor diferente → cor; versão ou modelo diferente (\"Pro\", \"Max\", outra geração) → modelo; kit ou jogo × peça avulsa → kit × unidade; um é acessório do outro, ou função diferente → outro produto; só muda a escrita → nenhuma.\n\nAnúncio A (nossa loja): «Câmera de Segurança Vigia 360, Branca — Wi-Fi · visão noturna»\nAnúncio B (concorrente): «Suporte de Teto para Câmera Vigia 360, Branco — suporte metálico · câmera não inclusa»",
+        "criteria": {
+         "voltagem": "voltagem diferente: 110 V × 220 V, ou bivolt × uma voltagem só",
+         "capacidade": "capacidade diferente: 128 GB × 256 GB, 3 L × 2 L",
+         "cor": "mesmo modelo em outra cor: branco × preto",
+         "modelo": "outro modelo ou versão: Pro, Max, Lite, outra geração",
+         "kit_vs_unidade": "um é kit ou jogo com várias peças e o outro é uma peça avulsa",
+         "outro_produto": "um é acessório do outro (capa, estojo, peça de reposição) ou têm função diferente",
+         "nenhuma": "mesmo produto e mesma variação: só muda a escrita, a ordem das palavras ou a abreviação"
+        }
+       },
+       "p7_0": {
+        "type": "noul",
+        "instructions": "Os anúncios A e B vendem EXATAMENTE o mesmo produto, na mesma variação (mesmo modelo, cor, voltagem, capacidade e quantidade)? Diferença só de escrita, ordem das palavras ou abreviação não conta. Se muda a cor, a voltagem (110 V × 220 V), a capacidade (128 GB × 256 GB), o modelo (ex.: \"Pro\"), kit × peça avulsa, ou se um deles é acessório do outro, responda não.\n\nAnúncio A (nossa loja): «Escova Secadora Brisa 1200 W, Rosa — 3 escovas»\nAnúncio B (concorrente): «Escova Secadora Brisa 1200W Rosa — acompanha 3 escovas»"
+       },
+       "p7_1": {
+        "type": "choice",
+        "instructions": "Qual é a principal diferença entre o produto do anúncio A e o do anúncio B? Regras: 110 V × 220 V ou bivolt → voltagem; GB, litros ou ml diferentes → capacidade; cor diferente → cor; versão ou modelo diferente (\"Pro\", \"Max\", outra geração) → modelo; kit ou jogo × peça avulsa → kit × unidade; um é acessório do outro, ou função diferente → outro produto; só muda a escrita → nenhuma.\n\nAnúncio A (nossa loja): «Escova Secadora Brisa 1200 W, Rosa — 3 escovas»\nAnúncio B (concorrente): «Escova Secadora Brisa 1200W Rosa — acompanha 3 escovas»",
+        "criteria": {
+         "voltagem": "voltagem diferente: 110 V × 220 V, ou bivolt × uma voltagem só",
+         "capacidade": "capacidade diferente: 128 GB × 256 GB, 3 L × 2 L",
+         "cor": "mesmo modelo em outra cor: branco × preto",
+         "modelo": "outro modelo ou versão: Pro, Max, Lite, outra geração",
+         "kit_vs_unidade": "um é kit ou jogo com várias peças e o outro é uma peça avulsa",
+         "outro_produto": "um é acessório do outro (capa, estojo, peça de reposição) ou têm função diferente",
+         "nenhuma": "mesmo produto e mesma variação: só muda a escrita, a ordem das palavras ou a abreviação"
+        }
+       },
+       "p8_0": {
+        "type": "noul",
+        "instructions": "Os anúncios A e B vendem EXATAMENTE o mesmo produto, na mesma variação (mesmo modelo, cor, voltagem, capacidade e quantidade)? Diferença só de escrita, ordem das palavras ou abreviação não conta. Se muda a cor, a voltagem (110 V × 220 V), a capacidade (128 GB × 256 GB), o modelo (ex.: \"Pro\"), kit × peça avulsa, ou se um deles é acessório do outro, responda não.\n\nAnúncio A (nossa loja): «SSD Rápido 512 GB, Sata»\nAnúncio B (concorrente): «SSD Rápido 1 TB, Sata»"
+       },
+       "p8_1": {
+        "type": "choice",
+        "instructions": "Qual é a principal diferença entre o produto do anúncio A e o do anúncio B? Regras: 110 V × 220 V ou bivolt → voltagem; GB, litros ou ml diferentes → capacidade; cor diferente → cor; versão ou modelo diferente (\"Pro\", \"Max\", outra geração) → modelo; kit ou jogo × peça avulsa → kit × unidade; um é acessório do outro, ou função diferente → outro produto; só muda a escrita → nenhuma.\n\nAnúncio A (nossa loja): «SSD Rápido 512 GB, Sata»\nAnúncio B (concorrente): «SSD Rápido 1 TB, Sata»",
+        "criteria": {
+         "voltagem": "voltagem diferente: 110 V × 220 V, ou bivolt × uma voltagem só",
+         "capacidade": "capacidade diferente: 128 GB × 256 GB, 3 L × 2 L",
+         "cor": "mesmo modelo em outra cor: branco × preto",
+         "modelo": "outro modelo ou versão: Pro, Max, Lite, outra geração",
+         "kit_vs_unidade": "um é kit ou jogo com várias peças e o outro é uma peça avulsa",
+         "outro_produto": "um é acessório do outro (capa, estojo, peça de reposição) ou têm função diferente",
+         "nenhuma": "mesmo produto e mesma variação: só muda a escrita, a ordem das palavras ou a abreviação"
+        }
+       },
+       "p9_0": {
+        "type": "noul",
+        "instructions": "Os anúncios A e B vendem EXATAMENTE o mesmo produto, na mesma variação (mesmo modelo, cor, voltagem, capacidade e quantidade)? Diferença só de escrita, ordem das palavras ou abreviação não conta. Se muda a cor, a voltagem (110 V × 220 V), a capacidade (128 GB × 256 GB), o modelo (ex.: \"Pro\"), kit × peça avulsa, ou se um deles é acessório do outro, responda não.\n\nAnúncio A (nossa loja): «Liquidificador Solar Mix 900 W, Branco — Bivolt»\nAnúncio B (concorrente): «Liquidificador Solar Mix 900 W, Branco — 110 V»"
+       },
+       "p9_1": {
+        "type": "choice",
+        "instructions": "Qual é a principal diferença entre o produto do anúncio A e o do anúncio B? Regras: 110 V × 220 V ou bivolt → voltagem; GB, litros ou ml diferentes → capacidade; cor diferente → cor; versão ou modelo diferente (\"Pro\", \"Max\", outra geração) → modelo; kit ou jogo × peça avulsa → kit × unidade; um é acessório do outro, ou função diferente → outro produto; só muda a escrita → nenhuma.\n\nAnúncio A (nossa loja): «Liquidificador Solar Mix 900 W, Branco — Bivolt»\nAnúncio B (concorrente): «Liquidificador Solar Mix 900 W, Branco — 110 V»",
+        "criteria": {
+         "voltagem": "voltagem diferente: 110 V × 220 V, ou bivolt × uma voltagem só",
+         "capacidade": "capacidade diferente: 128 GB × 256 GB, 3 L × 2 L",
+         "cor": "mesmo modelo em outra cor: branco × preto",
+         "modelo": "outro modelo ou versão: Pro, Max, Lite, outra geração",
+         "kit_vs_unidade": "um é kit ou jogo com várias peças e o outro é uma peça avulsa",
+         "outro_produto": "um é acessório do outro (capa, estojo, peça de reposição) ou têm função diferente",
+         "nenhuma": "mesmo produto e mesma variação: só muda a escrita, a ordem das palavras ou a abreviação"
+        }
+       }
+      }
+     },
+     "esperado": {
+      "p0_0": false,
+      "p0_1": "voltagem",
+      "p1_0": true,
+      "p1_1": "nenhuma",
+      "p2_0": false,
+      "p2_1": "capacidade",
+      "p3_0": false,
+      "p3_1": "modelo",
+      "p4_0": false,
+      "p4_1": "cor",
+      "p5_0": false,
+      "p5_1": "kit_vs_unidade",
+      "p6_0": false,
+      "p6_1": "outro_produto",
+      "p7_0": true,
+      "p7_1": "nenhuma",
+      "p8_0": false,
+      "p8_1": "capacidade",
+      "p9_0": false,
+      "p9_1": "voltagem"
+     }
+    }
+   ],
+   "smoke": {
+    "state": {
+     "contexto": {
+      "tarefa": "monitorar o preço do concorrente: só comparar o preço quando os dois anúncios vendem o mesmo produto, na mesma variação",
+      "lojas": "A = nossa loja (Casa Maré); B = concorrente (MegaShop)"
+     },
+     "tarefa": "Confere se o anúncio do concorrente é o mesmo produto antes de comparar preço: pega 110 V × 220 V, 128 × 256 GB, cor e kit.",
+     "observacao": "validação de schema do modelo no ALR"
+    },
+    "questions": {
+     "mesmo": {
+      "type": "noul",
+      "instructions": "Os anúncios A e B vendem EXATAMENTE o mesmo produto, na mesma variação (mesmo modelo, cor, voltagem, capacidade e quantidade)? Diferença só de escrita, ordem das palavras ou abreviação não conta. Se muda a cor, a voltagem (110 V × 220 V), a capacidade (128 GB × 256 GB), o modelo (ex.: \"Pro\"), kit × peça avulsa, ou se um deles é acessório do outro, responda não."
+     },
+     "diferenca": {
+      "type": "choice",
+      "instructions": "Qual é a principal diferença entre o produto do anúncio A e o do anúncio B? Regras: 110 V × 220 V ou bivolt → voltagem; GB, litros ou ml diferentes → capacidade; cor diferente → cor; versão ou modelo diferente (\"Pro\", \"Max\", outra geração) → modelo; kit ou jogo × peça avulsa → kit × unidade; um é acessório do outro, ou função diferente → outro produto; só muda a escrita → nenhuma.",
+      "criteria": {
+       "voltagem": "voltagem diferente: 110 V × 220 V, ou bivolt × uma voltagem só",
+       "capacidade": "capacidade diferente: 128 GB × 256 GB, 3 L × 2 L",
+       "cor": "mesmo modelo em outra cor: branco × preto",
+       "modelo": "outro modelo ou versão: Pro, Max, Lite, outra geração",
+       "kit_vs_unidade": "um é kit ou jogo com várias peças e o outro é uma peça avulsa",
+       "outro_produto": "um é acessório do outro (capa, estojo, peça de reposição) ou têm função diferente",
+       "nenhuma": "mesmo produto e mesma variação: só muda a escrita, a ordem das palavras ou a abreviação"
+      }
+     }
+    }
+   },
+   "erro": null
+  },
+  {
+   "n": 53,
+   "id": "anuncios-blind13",
+   "tipo": "modelo",
+   "titulo": "Competitor Ad X-Ray (blind 13)",
+   "emoji": "🔬",
+   "categoria": "vendas",
+   "resumo": "Paste your competitors' ads and see which angle everybody uses, which nobody uses and which hook opens each one.",
+   "modelo": true,
+   "motor": "fluxo",
+   "decisoes": 3,
+   "origem": "exemplos",
+   "com_gabarito": true,
+   "casos": [
+    {
+     "request": {
+      "state": {
+       "contexto": {
+        "sua_marca": "Torra Clara — café especial por assinatura (é a nossa marca; os anúncios abaixo são dos concorrentes)",
+        "objetivo": "descobrir o ângulo que todo mundo usa (saturado) e o que ninguém usa (oportunidade) antes da próxima campanha"
+       },
+       "tarefa": "Cole os anúncios dos concorrentes e veja qual ângulo todo mundo usa, qual ninguém usa e que gancho abre cada um."
+      },
+      "questions": {
+       "i0_0": {
+        "type": "choice",
+        "instructions": "Qual é o ângulo PRINCIPAL deste anúncio, ou seja, o argumento que mais pesa para convencer quem lê? Se o anúncio mistura dois ângulos, escolha o que ocupa mais o texto. Anúncio que não vende o produto (vaga de emprego, aviso de loja) → outro.\n\nAnúncio: «Hidrata+ · Feed · Instagram\nTexto do anúncio: Pele seca? A culpa não é da sua idade. O Hidrata+ tem ácido hialurônico e manteiga de karité para devolver o conforto à sua pele. Conheça a linha.»",
+        "criteria": {
+         "dor": "fala do problema, do incômodo ou do medo do cliente (azia, café ruim, dinheiro jogado fora, sono)",
+         "desejo": "pinta a experiência boa que o cliente quer viver (aroma, ritual da manhã, prazer, conforto)",
+         "prova_social": "número de clientes, avaliações, estrelas, depoimento de cliente ou \"o mais vendido\"",
+         "oferta_urgencia": "desconto, preço baixo, brinde, frete grátis, prazo acabando ou estoque limitado",
+         "autoridade": "especialista, campeão, prêmio, certificação, pontuação técnica ou tradição de gerações",
+         "curiosidade": "segredo, erro comum ou revelação que só se resolve clicando (\"o motivo vai te surpreender\")",
+         "outro": "não vende o produto: vaga de emprego, aviso de loja, comunicado"
+        }
+       },
+       "i0_1": {
+        "type": "choice",
+        "instructions": "Olhe só a PRIMEIRA frase do texto do anúncio. Que tipo de gancho ela usa? Regras, nesta ordem: termina com \"?\" → pergunta; começa com número, porcentagem ou preço → número; conta uma cena ou o caso de alguém → história; contraria o senso comum, manda parar um hábito ou ataca um produto → polêmica; promete um resultado ou uma experiência ao leitor → promessa; começa pela marca, pela oferta, por um aviso ou por \"estamos contratando\" → direto.\n\nAnúncio: «Hidrata+ · Feed · Instagram\nTexto do anúncio: Pele seca? A culpa não é da sua idade. O Hidrata+ tem ácido hialurônico e manteiga de karité para devolver o conforto à sua pele. Conheça a linha.»",
+        "criteria": {
+         "pergunta": "a primeira frase termina com ponto de interrogação",
+         "numero": "a primeira frase começa com número, porcentagem ou preço",
+         "historia": "a primeira frase conta uma cena ou o caso de alguém (eu, ele, a dona Lúcia, meu avô)",
+         "polemica": "a primeira frase contraria o senso comum, manda parar um hábito ou ataca um produto (\"pare de…\", \"é a pior coisa…\")",
+         "promessa": "a primeira frase promete um resultado ou uma experiência ao leitor (\"acorde com…\", \"tome…\", \"tenha…\")",
+         "direto": "sem gancho: começa pelo nome da marca, pela oferta, por um aviso ou por \"estamos contratando\""
+        }
+       },
+       "i0_2": {
+        "type": "score",
+        "instructions": "Quão agressivo é este anúncio na pressão sobre quem lê?\n\nAnúncio: «Hidrata+ · Feed · Instagram\nTexto do anúncio: Pele seca? A culpa não é da sua idade. O Hidrata+ tem ácido hialurônico e manteiga de karité para devolver o conforto à sua pele. Conheça a linha.»",
+        "criteria": [
+         "suave: informa, conta ou convida, sem pressão",
+         "moderado: pede ação ou cita prazo, mas sem exagero",
+         "agressivo: pressão forte: CAIXA ALTA, \"última chance\", contagem regressiva, poucas unidades",
+         "apelativo: medo exagerado, ataque a um produto ou promessa absurda"
+        ]
+       },
+       "i1_0": {
+        "type": "choice",
+        "instructions": "Qual é o ângulo PRINCIPAL deste anúncio, ou seja, o argumento que mais pesa para convencer quem lê? Se o anúncio mistura dois ângulos, escolha o que ocupa mais o texto. Anúncio que não vende o produto (vaga de emprego, aviso de loja) → outro.\n\nAnúncio: «Colchão Nuvem · Feed · Instagram\nTexto do anúncio: 12 mil clientes já deram 4,8 estrelas ao Colchão Nuvem. O mais vendido do site, com entrega para todo o Brasil.»",
+        "criteria": {
+         "dor": "fala do problema, do incômodo ou do medo do cliente (azia, café ruim, dinheiro jogado fora, sono)",
+         "desejo": "pinta a experiência boa que o cliente quer viver (aroma, ritual da manhã, prazer, conforto)",
+         "prova_social": "número de clientes, avaliações, estrelas, depoimento de cliente ou \"o mais vendido\"",
+         "oferta_urgencia": "desconto, preço baixo, brinde, frete grátis, prazo acabando ou estoque limitado",
+         "autoridade": "especialista, campeão, prêmio, certificação, pontuação técnica ou tradição de gerações",
+         "curiosidade": "segredo, erro comum ou revelação que só se resolve clicando (\"o motivo vai te surpreender\")",
+         "outro": "não vende o produto: vaga de emprego, aviso de loja, comunicado"
+        }
+       },
+       "i1_1": {
+        "type": "choice",
+        "instructions": "Olhe só a PRIMEIRA frase do texto do anúncio. Que tipo de gancho ela usa? Regras, nesta ordem: termina com \"?\" → pergunta; começa com número, porcentagem ou preço → número; conta uma cena ou o caso de alguém → história; contraria o senso comum, manda parar um hábito ou ataca um produto → polêmica; promete um resultado ou uma experiência ao leitor → promessa; começa pela marca, pela oferta, por um aviso ou por \"estamos contratando\" → direto.\n\nAnúncio: «Colchão Nuvem · Feed · Instagram\nTexto do anúncio: 12 mil clientes já deram 4,8 estrelas ao Colchão Nuvem. O mais vendido do site, com entrega para todo o Brasil.»",
+        "criteria": {
+         "pergunta": "a primeira frase termina com ponto de interrogação",
+         "numero": "a primeira frase começa com número, porcentagem ou preço",
+         "historia": "a primeira frase conta uma cena ou o caso de alguém (eu, ele, a dona Lúcia, meu avô)",
+         "polemica": "a primeira frase contraria o senso comum, manda parar um hábito ou ataca um produto (\"pare de…\", \"é a pior coisa…\")",
+         "promessa": "a primeira frase promete um resultado ou uma experiência ao leitor (\"acorde com…\", \"tome…\", \"tenha…\")",
+         "direto": "sem gancho: começa pelo nome da marca, pela oferta, por um aviso ou por \"estamos contratando\""
+        }
+       },
+       "i1_2": {
+        "type": "score",
+        "instructions": "Quão agressivo é este anúncio na pressão sobre quem lê?\n\nAnúncio: «Colchão Nuvem · Feed · Instagram\nTexto do anúncio: 12 mil clientes já deram 4,8 estrelas ao Colchão Nuvem. O mais vendido do site, com entrega para todo o Brasil.»",
+        "criteria": [
+         "suave: informa, conta ou convida, sem pressão",
+         "moderado: pede ação ou cita prazo, mas sem exagero",
+         "agressivo: pressão forte: CAIXA ALTA, \"última chance\", contagem regressiva, poucas unidades",
+         "apelativo: medo exagerado, ataque a um produto ou promessa absurda"
+        ]
+       },
+       "i2_0": {
+        "type": "choice",
+        "instructions": "Qual é o ângulo PRINCIPAL deste anúncio, ou seja, o argumento que mais pesa para convencer quem lê? Se o anúncio mistura dois ângulos, escolha o que ocupa mais o texto. Anúncio que não vende o produto (vaga de emprego, aviso de loja) → outro.\n\nAnúncio: «Tênis Velo · Feed · Instagram\nTexto do anúncio: 50% OFF só até hoje! Últimas unidades do Tênis Velo com frete grátis. ÚLTIMA CHANCE, compre agora antes que acabe.»",
+        "criteria": {
+         "dor": "fala do problema, do incômodo ou do medo do cliente (azia, café ruim, dinheiro jogado fora, sono)",
+         "desejo": "pinta a experiência boa que o cliente quer viver (aroma, ritual da manhã, prazer, conforto)",
+         "prova_social": "número de clientes, avaliações, estrelas, depoimento de cliente ou \"o mais vendido\"",
+         "oferta_urgencia": "desconto, preço baixo, brinde, frete grátis, prazo acabando ou estoque limitado",
+         "autoridade": "especialista, campeão, prêmio, certificação, pontuação técnica ou tradição de gerações",
+         "curiosidade": "segredo, erro comum ou revelação que só se resolve clicando (\"o motivo vai te surpreender\")",
+         "outro": "não vende o produto: vaga de emprego, aviso de loja, comunicado"
+        }
+       },
+       "i2_1": {
+        "type": "choice",
+        "instructions": "Olhe só a PRIMEIRA frase do texto do anúncio. Que tipo de gancho ela usa? Regras, nesta ordem: termina com \"?\" → pergunta; começa com número, porcentagem ou preço → número; conta uma cena ou o caso de alguém → história; contraria o senso comum, manda parar um hábito ou ataca um produto → polêmica; promete um resultado ou uma experiência ao leitor → promessa; começa pela marca, pela oferta, por um aviso ou por \"estamos contratando\" → direto.\n\nAnúncio: «Tênis Velo · Feed · Instagram\nTexto do anúncio: 50% OFF só até hoje! Últimas unidades do Tênis Velo com frete grátis. ÚLTIMA CHANCE, compre agora antes que acabe.»",
+        "criteria": {
+         "pergunta": "a primeira frase termina com ponto de interrogação",
+         "numero": "a primeira frase começa com número, porcentagem ou preço",
+         "historia": "a primeira frase conta uma cena ou o caso de alguém (eu, ele, a dona Lúcia, meu avô)",
+         "polemica": "a primeira frase contraria o senso comum, manda parar um hábito ou ataca um produto (\"pare de…\", \"é a pior coisa…\")",
+         "promessa": "a primeira frase promete um resultado ou uma experiência ao leitor (\"acorde com…\", \"tome…\", \"tenha…\")",
+         "direto": "sem gancho: começa pelo nome da marca, pela oferta, por um aviso ou por \"estamos contratando\""
+        }
+       },
+       "i2_2": {
+        "type": "score",
+        "instructions": "Quão agressivo é este anúncio na pressão sobre quem lê?\n\nAnúncio: «Tênis Velo · Feed · Instagram\nTexto do anúncio: 50% OFF só até hoje! Últimas unidades do Tênis Velo com frete grátis. ÚLTIMA CHANCE, compre agora antes que acabe.»",
+        "criteria": [
+         "suave: informa, conta ou convida, sem pressão",
+         "moderado: pede ação ou cita prazo, mas sem exagero",
+         "agressivo: pressão forte: CAIXA ALTA, \"última chance\", contagem regressiva, poucas unidades",
+         "apelativo: medo exagerado, ataque a um produto ou promessa absurda"
+        ]
+       },
+       "i3_0": {
+        "type": "choice",
+        "instructions": "Qual é o ângulo PRINCIPAL deste anúncio, ou seja, o argumento que mais pesa para convencer quem lê? Se o anúncio mistura dois ângulos, escolha o que ocupa mais o texto. Anúncio que não vende o produto (vaga de emprego, aviso de loja) → outro.\n\nAnúncio: «Travesseiro Ortoplus · Feed · Instagram\nTexto do anúncio: Quer dormir melhor? O travesseiro Ortoplus foi desenvolvido por fisioterapeutas e aprovado pela Associação Brasileira do Sono. Durma com apoio de especialistas.»",
+        "criteria": {
+         "dor": "fala do problema, do incômodo ou do medo do cliente (azia, café ruim, dinheiro jogado fora, sono)",
+         "desejo": "pinta a experiência boa que o cliente quer viver (aroma, ritual da manhã, prazer, conforto)",
+         "prova_social": "número de clientes, avaliações, estrelas, depoimento de cliente ou \"o mais vendido\"",
+         "oferta_urgencia": "desconto, preço baixo, brinde, frete grátis, prazo acabando ou estoque limitado",
+         "autoridade": "especialista, campeão, prêmio, certificação, pontuação técnica ou tradição de gerações",
+         "curiosidade": "segredo, erro comum ou revelação que só se resolve clicando (\"o motivo vai te surpreender\")",
+         "outro": "não vende o produto: vaga de emprego, aviso de loja, comunicado"
+        }
+       },
+       "i3_1": {
+        "type": "choice",
+        "instructions": "Olhe só a PRIMEIRA frase do texto do anúncio. Que tipo de gancho ela usa? Regras, nesta ordem: termina com \"?\" → pergunta; começa com número, porcentagem ou preço → número; conta uma cena ou o caso de alguém → história; contraria o senso comum, manda parar um hábito ou ataca um produto → polêmica; promete um resultado ou uma experiência ao leitor → promessa; começa pela marca, pela oferta, por um aviso ou por \"estamos contratando\" → direto.\n\nAnúncio: «Travesseiro Ortoplus · Feed · Instagram\nTexto do anúncio: Quer dormir melhor? O travesseiro Ortoplus foi desenvolvido por fisioterapeutas e aprovado pela Associação Brasileira do Sono. Durma com apoio de especialistas.»",
+        "criteria": {
+         "pergunta": "a primeira frase termina com ponto de interrogação",
+         "numero": "a primeira frase começa com número, porcentagem ou preço",
+         "historia": "a primeira frase conta uma cena ou o caso de alguém (eu, ele, a dona Lúcia, meu avô)",
+         "polemica": "a primeira frase contraria o senso comum, manda parar um hábito ou ataca um produto (\"pare de…\", \"é a pior coisa…\")",
+         "promessa": "a primeira frase promete um resultado ou uma experiência ao leitor (\"acorde com…\", \"tome…\", \"tenha…\")",
+         "direto": "sem gancho: começa pelo nome da marca, pela oferta, por um aviso ou por \"estamos contratando\""
+        }
+       },
+       "i3_2": {
+        "type": "score",
+        "instructions": "Quão agressivo é este anúncio na pressão sobre quem lê?\n\nAnúncio: «Travesseiro Ortoplus · Feed · Instagram\nTexto do anúncio: Quer dormir melhor? O travesseiro Ortoplus foi desenvolvido por fisioterapeutas e aprovado pela Associação Brasileira do Sono. Durma com apoio de especialistas.»",
+        "criteria": [
+         "suave: informa, conta ou convida, sem pressão",
+         "moderado: pede ação ou cita prazo, mas sem exagero",
+         "agressivo: pressão forte: CAIXA ALTA, \"última chance\", contagem regressiva, poucas unidades",
+         "apelativo: medo exagerado, ataque a um produto ou promessa absurda"
+        ]
+       },
+       "i4_0": {
+        "type": "choice",
+        "instructions": "Qual é o ângulo PRINCIPAL deste anúncio, ou seja, o argumento que mais pesa para convencer quem lê? Se o anúncio mistura dois ângulos, escolha o que ocupa mais o texto. Anúncio que não vende o produto (vaga de emprego, aviso de loja) → outro.\n\nAnúncio: «Grão da Serra · Feed · Instagram\nTexto do anúncio: Acorde com o aroma de café fresco na sua cozinha. O grão da Serra é colhido à mão e torrado toda semana. Transforme seu ritual da manhã.»",
+        "criteria": {
+         "dor": "fala do problema, do incômodo ou do medo do cliente (azia, café ruim, dinheiro jogado fora, sono)",
+         "desejo": "pinta a experiência boa que o cliente quer viver (aroma, ritual da manhã, prazer, conforto)",
+         "prova_social": "número de clientes, avaliações, estrelas, depoimento de cliente ou \"o mais vendido\"",
+         "oferta_urgencia": "desconto, preço baixo, brinde, frete grátis, prazo acabando ou estoque limitado",
+         "autoridade": "especialista, campeão, prêmio, certificação, pontuação técnica ou tradição de gerações",
+         "curiosidade": "segredo, erro comum ou revelação que só se resolve clicando (\"o motivo vai te surpreender\")",
+         "outro": "não vende o produto: vaga de emprego, aviso de loja, comunicado"
+        }
+       },
+       "i4_1": {
+        "type": "choice",
+        "instructions": "Olhe só a PRIMEIRA frase do texto do anúncio. Que tipo de gancho ela usa? Regras, nesta ordem: termina com \"?\" → pergunta; começa com número, porcentagem ou preço → número; conta uma cena ou o caso de alguém → história; contraria o senso comum, manda parar um hábito ou ataca um produto → polêmica; promete um resultado ou uma experiência ao leitor → promessa; começa pela marca, pela oferta, por um aviso ou por \"estamos contratando\" → direto.\n\nAnúncio: «Grão da Serra · Feed · Instagram\nTexto do anúncio: Acorde com o aroma de café fresco na sua cozinha. O grão da Serra é colhido à mão e torrado toda semana. Transforme seu ritual da manhã.»",
+        "criteria": {
+         "pergunta": "a primeira frase termina com ponto de interrogação",
+         "numero": "a primeira frase começa com número, porcentagem ou preço",
+         "historia": "a primeira frase conta uma cena ou o caso de alguém (eu, ele, a dona Lúcia, meu avô)",
+         "polemica": "a primeira frase contraria o senso comum, manda parar um hábito ou ataca um produto (\"pare de…\", \"é a pior coisa…\")",
+         "promessa": "a primeira frase promete um resultado ou uma experiência ao leitor (\"acorde com…\", \"tome…\", \"tenha…\")",
+         "direto": "sem gancho: começa pelo nome da marca, pela oferta, por um aviso ou por \"estamos contratando\""
+        }
+       },
+       "i4_2": {
+        "type": "score",
+        "instructions": "Quão agressivo é este anúncio na pressão sobre quem lê?\n\nAnúncio: «Grão da Serra · Feed · Instagram\nTexto do anúncio: Acorde com o aroma de café fresco na sua cozinha. O grão da Serra é colhido à mão e torrado toda semana. Transforme seu ritual da manhã.»",
+        "criteria": [
+         "suave: informa, conta ou convida, sem pressão",
+         "moderado: pede ação ou cita prazo, mas sem exagero",
+         "agressivo: pressão forte: CAIXA ALTA, \"última chance\", contagem regressiva, poucas unidades",
+         "apelativo: medo exagerado, ataque a um produto ou promessa absurda"
+        ]
+       },
+       "i5_0": {
+        "type": "choice",
+        "instructions": "Qual é o ângulo PRINCIPAL deste anúncio, ou seja, o argumento que mais pesa para convencer quem lê? Se o anúncio mistura dois ângulos, escolha o que ocupa mais o texto. Anúncio que não vende o produto (vaga de emprego, aviso de loja) → outro.\n\nAnúncio: «Chef Vila · Feed · Instagram\nTexto do anúncio: Por que seu bolo de cenoura nunca fica fofinho? O segredo está em um ingrediente que quase ninguém usa. Descubra na aula gratuita do Chef Vila.»",
+        "criteria": {
+         "dor": "fala do problema, do incômodo ou do medo do cliente (azia, café ruim, dinheiro jogado fora, sono)",
+         "desejo": "pinta a experiência boa que o cliente quer viver (aroma, ritual da manhã, prazer, conforto)",
+         "prova_social": "número de clientes, avaliações, estrelas, depoimento de cliente ou \"o mais vendido\"",
+         "oferta_urgencia": "desconto, preço baixo, brinde, frete grátis, prazo acabando ou estoque limitado",
+         "autoridade": "especialista, campeão, prêmio, certificação, pontuação técnica ou tradição de gerações",
+         "curiosidade": "segredo, erro comum ou revelação que só se resolve clicando (\"o motivo vai te surpreender\")",
+         "outro": "não vende o produto: vaga de emprego, aviso de loja, comunicado"
+        }
+       },
+       "i5_1": {
+        "type": "choice",
+        "instructions": "Olhe só a PRIMEIRA frase do texto do anúncio. Que tipo de gancho ela usa? Regras, nesta ordem: termina com \"?\" → pergunta; começa com número, porcentagem ou preço → número; conta uma cena ou o caso de alguém → história; contraria o senso comum, manda parar um hábito ou ataca um produto → polêmica; promete um resultado ou uma experiência ao leitor → promessa; começa pela marca, pela oferta, por um aviso ou por \"estamos contratando\" → direto.\n\nAnúncio: «Chef Vila · Feed · Instagram\nTexto do anúncio: Por que seu bolo de cenoura nunca fica fofinho? O segredo está em um ingrediente que quase ninguém usa. Descubra na aula gratuita do Chef Vila.»",
+        "criteria": {
+         "pergunta": "a primeira frase termina com ponto de interrogação",
+         "numero": "a primeira frase começa com número, porcentagem ou preço",
+         "historia": "a primeira frase conta uma cena ou o caso de alguém (eu, ele, a dona Lúcia, meu avô)",
+         "polemica": "a primeira frase contraria o senso comum, manda parar um hábito ou ataca um produto (\"pare de…\", \"é a pior coisa…\")",
+         "promessa": "a primeira frase promete um resultado ou uma experiência ao leitor (\"acorde com…\", \"tome…\", \"tenha…\")",
+         "direto": "sem gancho: começa pelo nome da marca, pela oferta, por um aviso ou por \"estamos contratando\""
+        }
+       },
+       "i5_2": {
+        "type": "score",
+        "instructions": "Quão agressivo é este anúncio na pressão sobre quem lê?\n\nAnúncio: «Chef Vila · Feed · Instagram\nTexto do anúncio: Por que seu bolo de cenoura nunca fica fofinho? O segredo está em um ingrediente que quase ninguém usa. Descubra na aula gratuita do Chef Vila.»",
+        "criteria": [
+         "suave: informa, conta ou convida, sem pressão",
+         "moderado: pede ação ou cita prazo, mas sem exagero",
+         "agressivo: pressão forte: CAIXA ALTA, \"última chance\", contagem regressiva, poucas unidades",
+         "apelativo: medo exagerado, ataque a um produto ou promessa absurda"
+        ]
+       },
+       "i6_0": {
+        "type": "choice",
+        "instructions": "Qual é o ângulo PRINCIPAL deste anúncio, ou seja, o argumento que mais pesa para convencer quem lê? Se o anúncio mistura dois ângulos, escolha o que ocupa mais o texto. Anúncio que não vende o produto (vaga de emprego, aviso de loja) → outro.\n\nAnúncio: «Vila Design · Feed · Instagram\nTexto do anúncio: Estamos contratando designer gráfico para nossa equipe em São Paulo. Envie seu portfólio para vagas@vila.com.»",
+        "criteria": {
+         "dor": "fala do problema, do incômodo ou do medo do cliente (azia, café ruim, dinheiro jogado fora, sono)",
+         "desejo": "pinta a experiência boa que o cliente quer viver (aroma, ritual da manhã, prazer, conforto)",
+         "prova_social": "número de clientes, avaliações, estrelas, depoimento de cliente ou \"o mais vendido\"",
+         "oferta_urgencia": "desconto, preço baixo, brinde, frete grátis, prazo acabando ou estoque limitado",
+         "autoridade": "especialista, campeão, prêmio, certificação, pontuação técnica ou tradição de gerações",
+         "curiosidade": "segredo, erro comum ou revelação que só se resolve clicando (\"o motivo vai te surpreender\")",
+         "outro": "não vende o produto: vaga de emprego, aviso de loja, comunicado"
+        }
+       },
+       "i6_1": {
+        "type": "choice",
+        "instructions": "Olhe só a PRIMEIRA frase do texto do anúncio. Que tipo de gancho ela usa? Regras, nesta ordem: termina com \"?\" → pergunta; começa com número, porcentagem ou preço → número; conta uma cena ou o caso de alguém → história; contraria o senso comum, manda parar um hábito ou ataca um produto → polêmica; promete um resultado ou uma experiência ao leitor → promessa; começa pela marca, pela oferta, por um aviso ou por \"estamos contratando\" → direto.\n\nAnúncio: «Vila Design · Feed · Instagram\nTexto do anúncio: Estamos contratando designer gráfico para nossa equipe em São Paulo. Envie seu portfólio para vagas@vila.com.»",
+        "criteria": {
+         "pergunta": "a primeira frase termina com ponto de interrogação",
+         "numero": "a primeira frase começa com número, porcentagem ou preço",
+         "historia": "a primeira frase conta uma cena ou o caso de alguém (eu, ele, a dona Lúcia, meu avô)",
+         "polemica": "a primeira frase contraria o senso comum, manda parar um hábito ou ataca um produto (\"pare de…\", \"é a pior coisa…\")",
+         "promessa": "a primeira frase promete um resultado ou uma experiência ao leitor (\"acorde com…\", \"tome…\", \"tenha…\")",
+         "direto": "sem gancho: começa pelo nome da marca, pela oferta, por um aviso ou por \"estamos contratando\""
+        }
+       },
+       "i6_2": {
+        "type": "score",
+        "instructions": "Quão agressivo é este anúncio na pressão sobre quem lê?\n\nAnúncio: «Vila Design · Feed · Instagram\nTexto do anúncio: Estamos contratando designer gráfico para nossa equipe em São Paulo. Envie seu portfólio para vagas@vila.com.»",
+        "criteria": [
+         "suave: informa, conta ou convida, sem pressão",
+         "moderado: pede ação ou cita prazo, mas sem exagero",
+         "agressivo: pressão forte: CAIXA ALTA, \"última chance\", contagem regressiva, poucas unidades",
+         "apelativo: medo exagerado, ataque a um produto ou promessa absurda"
+        ]
+       },
+       "i7_0": {
+        "type": "choice",
+        "instructions": "Qual é o ângulo PRINCIPAL deste anúncio, ou seja, o argumento que mais pesa para convencer quem lê? Se o anúncio mistura dois ângulos, escolha o que ocupa mais o texto. Anúncio que não vende o produto (vaga de emprego, aviso de loja) → outro.\n\nAnúncio: «Limpa Tudo · Feed · Instagram\nTexto do anúncio: Pare de gastar dinheiro com detergente que não limpa nada. O Limpa Tudo concentrado dissolve a gordura com metade da dose. Peça pelo site.»",
+        "criteria": {
+         "dor": "fala do problema, do incômodo ou do medo do cliente (azia, café ruim, dinheiro jogado fora, sono)",
+         "desejo": "pinta a experiência boa que o cliente quer viver (aroma, ritual da manhã, prazer, conforto)",
+         "prova_social": "número de clientes, avaliações, estrelas, depoimento de cliente ou \"o mais vendido\"",
+         "oferta_urgencia": "desconto, preço baixo, brinde, frete grátis, prazo acabando ou estoque limitado",
+         "autoridade": "especialista, campeão, prêmio, certificação, pontuação técnica ou tradição de gerações",
+         "curiosidade": "segredo, erro comum ou revelação que só se resolve clicando (\"o motivo vai te surpreender\")",
+         "outro": "não vende o produto: vaga de emprego, aviso de loja, comunicado"
+        }
+       },
+       "i7_1": {
+        "type": "choice",
+        "instructions": "Olhe só a PRIMEIRA frase do texto do anúncio. Que tipo de gancho ela usa? Regras, nesta ordem: termina com \"?\" → pergunta; começa com número, porcentagem ou preço → número; conta uma cena ou o caso de alguém → história; contraria o senso comum, manda parar um hábito ou ataca um produto → polêmica; promete um resultado ou uma experiência ao leitor → promessa; começa pela marca, pela oferta, por um aviso ou por \"estamos contratando\" → direto.\n\nAnúncio: «Limpa Tudo · Feed · Instagram\nTexto do anúncio: Pare de gastar dinheiro com detergente que não limpa nada. O Limpa Tudo concentrado dissolve a gordura com metade da dose. Peça pelo site.»",
+        "criteria": {
+         "pergunta": "a primeira frase termina com ponto de interrogação",
+         "numero": "a primeira frase começa com número, porcentagem ou preço",
+         "historia": "a primeira frase conta uma cena ou o caso de alguém (eu, ele, a dona Lúcia, meu avô)",
+         "polemica": "a primeira frase contraria o senso comum, manda parar um hábito ou ataca um produto (\"pare de…\", \"é a pior coisa…\")",
+         "promessa": "a primeira frase promete um resultado ou uma experiência ao leitor (\"acorde com…\", \"tome…\", \"tenha…\")",
+         "direto": "sem gancho: começa pelo nome da marca, pela oferta, por um aviso ou por \"estamos contratando\""
+        }
+       },
+       "i7_2": {
+        "type": "score",
+        "instructions": "Quão agressivo é este anúncio na pressão sobre quem lê?\n\nAnúncio: «Limpa Tudo · Feed · Instagram\nTexto do anúncio: Pare de gastar dinheiro com detergente que não limpa nada. O Limpa Tudo concentrado dissolve a gordura com metade da dose. Peça pelo site.»",
+        "criteria": [
+         "suave: informa, conta ou convida, sem pressão",
+         "moderado: pede ação ou cita prazo, mas sem exagero",
+         "agressivo: pressão forte: CAIXA ALTA, \"última chance\", contagem regressiva, poucas unidades",
+         "apelativo: medo exagerado, ataque a um produto ou promessa absurda"
+        ]
+       },
+       "i8_0": {
+        "type": "choice",
+        "instructions": "Qual é o ângulo PRINCIPAL deste anúncio, ou seja, o argumento que mais pesa para convencer quem lê? Se o anúncio mistura dois ângulos, escolha o que ocupa mais o texto. Anúncio que não vende o produto (vaga de emprego, aviso de loja) → outro.\n\nAnúncio: «Fogão Chef · Feed · Instagram\nTexto do anúncio: 5 mil famílias já escolheram o Fogão Chef. Avaliação média de 4,9 estrelas. Conheça o modelo.»",
+        "criteria": {
+         "dor": "fala do problema, do incômodo ou do medo do cliente (azia, café ruim, dinheiro jogado fora, sono)",
+         "desejo": "pinta a experiência boa que o cliente quer viver (aroma, ritual da manhã, prazer, conforto)",
+         "prova_social": "número de clientes, avaliações, estrelas, depoimento de cliente ou \"o mais vendido\"",
+         "oferta_urgencia": "desconto, preço baixo, brinde, frete grátis, prazo acabando ou estoque limitado",
+         "autoridade": "especialista, campeão, prêmio, certificação, pontuação técnica ou tradição de gerações",
+         "curiosidade": "segredo, erro comum ou revelação que só se resolve clicando (\"o motivo vai te surpreender\")",
+         "outro": "não vende o produto: vaga de emprego, aviso de loja, comunicado"
+        }
+       },
+       "i8_1": {
+        "type": "choice",
+        "instructions": "Olhe só a PRIMEIRA frase do texto do anúncio. Que tipo de gancho ela usa? Regras, nesta ordem: termina com \"?\" → pergunta; começa com número, porcentagem ou preço → número; conta uma cena ou o caso de alguém → história; contraria o senso comum, manda parar um hábito ou ataca um produto → polêmica; promete um resultado ou uma experiência ao leitor → promessa; começa pela marca, pela oferta, por um aviso ou por \"estamos contratando\" → direto.\n\nAnúncio: «Fogão Chef · Feed · Instagram\nTexto do anúncio: 5 mil famílias já escolheram o Fogão Chef. Avaliação média de 4,9 estrelas. Conheça o modelo.»",
+        "criteria": {
+         "pergunta": "a primeira frase termina com ponto de interrogação",
+         "numero": "a primeira frase começa com número, porcentagem ou preço",
+         "historia": "a primeira frase conta uma cena ou o caso de alguém (eu, ele, a dona Lúcia, meu avô)",
+         "polemica": "a primeira frase contraria o senso comum, manda parar um hábito ou ataca um produto (\"pare de…\", \"é a pior coisa…\")",
+         "promessa": "a primeira frase promete um resultado ou uma experiência ao leitor (\"acorde com…\", \"tome…\", \"tenha…\")",
+         "direto": "sem gancho: começa pelo nome da marca, pela oferta, por um aviso ou por \"estamos contratando\""
+        }
+       },
+       "i8_2": {
+        "type": "score",
+        "instructions": "Quão agressivo é este anúncio na pressão sobre quem lê?\n\nAnúncio: «Fogão Chef · Feed · Instagram\nTexto do anúncio: 5 mil famílias já escolheram o Fogão Chef. Avaliação média de 4,9 estrelas. Conheça o modelo.»",
+        "criteria": [
+         "suave: informa, conta ou convida, sem pressão",
+         "moderado: pede ação ou cita prazo, mas sem exagero",
+         "agressivo: pressão forte: CAIXA ALTA, \"última chance\", contagem regressiva, poucas unidades",
+         "apelativo: medo exagerado, ataque a um produto ou promessa absurda"
+        ]
+       },
+       "i9_0": {
+        "type": "choice",
+        "instructions": "Qual é o ângulo PRINCIPAL deste anúncio, ou seja, o argumento que mais pesa para convencer quem lê? Se o anúncio mistura dois ângulos, escolha o que ocupa mais o texto. Anúncio que não vende o produto (vaga de emprego, aviso de loja) → outro.\n\nAnúncio: «Aspirador Turbo · Feed · Instagram\nTexto do anúncio: 99% do pó é recolhido pelo Aspirador Turbo, campeão do teste do Inmetro. Aprovado por engenheiros.»",
+        "criteria": {
+         "dor": "fala do problema, do incômodo ou do medo do cliente (azia, café ruim, dinheiro jogado fora, sono)",
+         "desejo": "pinta a experiência boa que o cliente quer viver (aroma, ritual da manhã, prazer, conforto)",
+         "prova_social": "número de clientes, avaliações, estrelas, depoimento de cliente ou \"o mais vendido\"",
+         "oferta_urgencia": "desconto, preço baixo, brinde, frete grátis, prazo acabando ou estoque limitado",
+         "autoridade": "especialista, campeão, prêmio, certificação, pontuação técnica ou tradição de gerações",
+         "curiosidade": "segredo, erro comum ou revelação que só se resolve clicando (\"o motivo vai te surpreender\")",
+         "outro": "não vende o produto: vaga de emprego, aviso de loja, comunicado"
+        }
+       },
+       "i9_1": {
+        "type": "choice",
+        "instructions": "Olhe só a PRIMEIRA frase do texto do anúncio. Que tipo de gancho ela usa? Regras, nesta ordem: termina com \"?\" → pergunta; começa com número, porcentagem ou preço → número; conta uma cena ou o caso de alguém → história; contraria o senso comum, manda parar um hábito ou ataca um produto → polêmica; promete um resultado ou uma experiência ao leitor → promessa; começa pela marca, pela oferta, por um aviso ou por \"estamos contratando\" → direto.\n\nAnúncio: «Aspirador Turbo · Feed · Instagram\nTexto do anúncio: 99% do pó é recolhido pelo Aspirador Turbo, campeão do teste do Inmetro. Aprovado por engenheiros.»",
+        "criteria": {
+         "pergunta": "a primeira frase termina com ponto de interrogação",
+         "numero": "a primeira frase começa com número, porcentagem ou preço",
+         "historia": "a primeira frase conta uma cena ou o caso de alguém (eu, ele, a dona Lúcia, meu avô)",
+         "polemica": "a primeira frase contraria o senso comum, manda parar um hábito ou ataca um produto (\"pare de…\", \"é a pior coisa…\")",
+         "promessa": "a primeira frase promete um resultado ou uma experiência ao leitor (\"acorde com…\", \"tome…\", \"tenha…\")",
+         "direto": "sem gancho: começa pelo nome da marca, pela oferta, por um aviso ou por \"estamos contratando\""
+        }
+       },
+       "i9_2": {
+        "type": "score",
+        "instructions": "Quão agressivo é este anúncio na pressão sobre quem lê?\n\nAnúncio: «Aspirador Turbo · Feed · Instagram\nTexto do anúncio: 99% do pó é recolhido pelo Aspirador Turbo, campeão do teste do Inmetro. Aprovado por engenheiros.»",
+        "criteria": [
+         "suave: informa, conta ou convida, sem pressão",
+         "moderado: pede ação ou cita prazo, mas sem exagero",
+         "agressivo: pressão forte: CAIXA ALTA, \"última chance\", contagem regressiva, poucas unidades",
+         "apelativo: medo exagerado, ataque a um produto ou promessa absurda"
+        ]
+       }
+      }
+     },
+     "esperado": {
+      "i0_0": "dor",
+      "i0_1": "pergunta",
+      "i0_2": 0,
+      "i1_0": "prova_social",
+      "i1_1": "numero",
+      "i1_2": 0,
+      "i2_0": "oferta_urgencia",
+      "i2_1": "numero",
+      "i2_2": 2,
+      "i3_0": "autoridade",
+      "i3_1": "pergunta",
+      "i3_2": 0,
+      "i4_0": "desejo",
+      "i4_1": "promessa",
+      "i4_2": 0,
+      "i5_0": "curiosidade",
+      "i5_1": "pergunta",
+      "i5_2": 0,
+      "i6_0": "outro",
+      "i6_1": "direto",
+      "i6_2": 0,
+      "i7_0": "dor",
+      "i7_1": "polemica",
+      "i7_2": 1,
+      "i8_0": "prova_social",
+      "i8_1": "numero",
+      "i8_2": 0,
+      "i9_0": "autoridade",
+      "i9_1": "numero"
+     }
+    }
+   ],
+   "smoke": {
+    "state": {
+     "contexto": {
+      "sua_marca": "Torra Clara — café especial por assinatura (é a nossa marca; os anúncios abaixo são dos concorrentes)",
+      "objetivo": "descobrir o ângulo que todo mundo usa (saturado) e o que ninguém usa (oportunidade) antes da próxima campanha"
+     },
+     "tarefa": "Cole os anúncios dos concorrentes e veja qual ângulo todo mundo usa, qual ninguém usa e que gancho abre cada um.",
+     "observacao": "validação de schema do modelo no ALR"
+    },
+    "questions": {
+     "angulo": {
+      "type": "choice",
+      "instructions": "Qual é o ângulo PRINCIPAL deste anúncio, ou seja, o argumento que mais pesa para convencer quem lê? Se o anúncio mistura dois ângulos, escolha o que ocupa mais o texto. Anúncio que não vende o produto (vaga de emprego, aviso de loja) → outro.",
+      "criteria": {
+       "dor": "fala do problema, do incômodo ou do medo do cliente (azia, café ruim, dinheiro jogado fora, sono)",
+       "desejo": "pinta a experiência boa que o cliente quer viver (aroma, ritual da manhã, prazer, conforto)",
+       "prova_social": "número de clientes, avaliações, estrelas, depoimento de cliente ou \"o mais vendido\"",
+       "oferta_urgencia": "desconto, preço baixo, brinde, frete grátis, prazo acabando ou estoque limitado",
+       "autoridade": "especialista, campeão, prêmio, certificação, pontuação técnica ou tradição de gerações",
+       "curiosidade": "segredo, erro comum ou revelação que só se resolve clicando (\"o motivo vai te surpreender\")",
+       "outro": "não vende o produto: vaga de emprego, aviso de loja, comunicado"
+      }
+     },
+     "gancho": {
+      "type": "choice",
+      "instructions": "Olhe só a PRIMEIRA frase do texto do anúncio. Que tipo de gancho ela usa? Regras, nesta ordem: termina com \"?\" → pergunta; começa com número, porcentagem ou preço → número; conta uma cena ou o caso de alguém → história; contraria o senso comum, manda parar um hábito ou ataca um produto → polêmica; promete um resultado ou uma experiência ao leitor → promessa; começa pela marca, pela oferta, por um aviso ou por \"estamos contratando\" → direto.",
+      "criteria": {
+       "pergunta": "a primeira frase termina com ponto de interrogação",
+       "numero": "a primeira frase começa com número, porcentagem ou preço",
+       "historia": "a primeira frase conta uma cena ou o caso de alguém (eu, ele, a dona Lúcia, meu avô)",
+       "polemica": "a primeira frase contraria o senso comum, manda parar um hábito ou ataca um produto (\"pare de…\", \"é a pior coisa…\")",
+       "promessa": "a primeira frase promete um resultado ou uma experiência ao leitor (\"acorde com…\", \"tome…\", \"tenha…\")",
+       "direto": "sem gancho: começa pelo nome da marca, pela oferta, por um aviso ou por \"estamos contratando\""
+      }
+     },
+     "agressividade": {
+      "type": "score",
+      "instructions": "Quão agressivo é este anúncio na pressão sobre quem lê?",
+      "criteria": [
+       "suave: informa, conta ou convida, sem pressão",
+       "moderado: pede ação ou cita prazo, mas sem exagero",
+       "agressivo: pressão forte: CAIXA ALTA, \"última chance\", contagem regressiva, poucas unidades",
+       "apelativo: medo exagerado, ataque a um produto ou promessa absurda"
+      ]
+     }
+    }
+   },
+   "erro": null
+  }
+ ]
+}

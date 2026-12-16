@@ -1,178 +1,179 @@
-// Planilha Preditiva — como um título de coluna vira perguntas tipadas para o Jev.
-// Regras do título: termina com "?" → sim/não (noul); "Prefixo: a, b, c" → categorias (choice + "outro");
-// qualquer outro título → o Jev escolhe um dos MODELOS abaixo (pergunta choice "meta").
-// Todo texto exibido é escrito aqui; o Jev só escolhe, pontua e estima.
+// Predictive Spreadsheet: how a column title becomes typed questions for Jev.
+// Title rules: ending in "?" → yes/no (noul); "Prefix: a, b, c" → categories (choice + "other");
+// any other title → Jev selects one of the MODELS below (a "meta" choice question).
+// All displayed text is written here; Jev only selects, scores, and estimates.
 
 export const MODELOS = {
   urgencia: {
-    kind: 'score', rotulo: 'Escala de urgência (0–4)', curto: 'urgência 0–4', paleta: 'risco',
-    meta: 'Urgência: quão rápido cada linha precisa de resposta ou ação (títulos como "Urgência", "Urgente", "Prazo de resposta", "Responder hoje")',
-    pergunta: 'qual a urgência desta linha — quão rápido ela precisa de resposta ou ação?',
-    niveis: ['Nenhuma: só comentário, elogio ou conversa; não pede nada', 'Baixa: dúvida ou pedido que pode esperar alguns dias', 'Média: vale responder em até 1 dia', 'Alta: precisa de resposta ainda hoje (venda quente, problema bloqueante)', 'Crítica: prejuízo em curso, ameaça (Procon, processo, cancelamento) ou prazo imediato'],
-    curtos: ['nenhuma', 'baixa', 'média', 'alta', 'crítica'],
+    kind: 'score', rotulo: 'Urgency scale (0–4)', curto: 'urgency 0–4', paleta: 'risco',
+    meta: 'Urgency: how quickly each row needs a response or action (titles such as "Urgency", "Urgent", "Response deadline", "Reply today")',
+    pergunta: 'how urgent is this row — how quickly does it need a response or action?',
+    niveis: ['None: only a comment, compliment, or conversation; no request', 'Low: a question or request that can wait a few days', 'Medium: worth replying within one day', 'High: needs a response today (hot lead, blocking issue)', 'Critical: ongoing loss, threat (consumer protection agency, lawsuit, cancellation), or immediate deadline'],
+    curtos: ['none', 'low', 'medium', 'high', 'critical'],
   },
   sentimento: {
-    kind: 'choice', rotulo: 'Sentimento (positivo · neutro · negativo · misto)', curto: 'sentimento',
-    meta: 'Sentimento ou emoção geral da linha (títulos como "Sentimento", "Humor", "Satisfação", "Positivo ou negativo", "Emoção")',
-    pergunta: 'qual o sentimento geral desta linha?',
-    opcoes: { positivo: 'Positivo: satisfeito, elogia, agradece ou demonstra entusiasmo', neutro: 'Neutro: informativo, pergunta ou pedido sem emoção clara', negativo: 'Negativo: insatisfeito, reclama, critica, está com raiva ou decepcionado (inclusive com ironia)', misto: 'Misto: tem pontos positivos e negativos ao mesmo tempo' },
-    cores: { positivo: 'verde', neutro: 'cinza', negativo: 'vermelho', misto: 'ambar' },
+    kind: 'choice', rotulo: 'Sentiment (positive · neutral · negative · mixed)', curto: 'sentiment',
+    meta: 'Overall sentiment or emotion in the row (titles such as "Sentiment", "Mood", "Satisfaction", "Positive or negative", "Emotion")',
+    pergunta: 'what is the overall sentiment of this row?',
+    opcoes: { positive: 'Positive: satisfied, praises, thanks, or shows enthusiasm', neutral: 'Neutral: informative, a question, or a request with no clear emotion', negative: 'Negative: dissatisfied, complains, criticizes, angry, or disappointed (including irony)', mixed: 'Mixed: positive and negative points at the same time' },
+    cores: { positive: 'verde', neutral: 'cinza', negative: 'vermelho', mixed: 'ambar' }, // i18n-exempt: internal palette tokens
   },
   intencao_compra: {
-    kind: 'score', rotulo: 'Intenção de compra (0–3)', curto: 'intenção 0–3', paleta: 'quente',
-    meta: 'Intensidade da intenção de compra em escala (títulos como "Intenção de compra", "Chance de fechar", "Temperatura do lead", "Lead quente", "Vai comprar")',
-    pergunta: 'qual o nível de intenção de compra de quem escreveu esta linha?',
-    niveis: ['Nenhuma: não demonstra interesse em comprar', 'Curiosidade: interesse vago no assunto, sem falar em compra', 'Interesse: pergunta preço, condições, conteúdo ou garantia', 'Pronto para comprar: pede link ou forma de pagamento, ou diz que vai comprar'],
-    curtos: ['nenhuma', 'curioso', 'interessado', 'pronto'],
+    kind: 'score', rotulo: 'Purchase intent (0–3)', curto: 'intent 0–3', paleta: 'quente',
+    meta: 'Strength of purchase intent on a scale (titles such as "Purchase intent", "Chance to close", "Lead temperature", "Hot lead", "Will buy")',
+    pergunta: 'what is the purchase intent level of the person who wrote this row?',
+    niveis: ['None: no interest in buying', 'Curious: vague interest in the topic, without mentioning a purchase', 'Interested: asks about price, terms, content, or warranty', 'Ready to buy: asks for a link or payment method, or says they will buy'],
+    curtos: ['none', 'curious', 'interested', 'ready'],
   },
   prioridade: {
-    kind: 'score', rotulo: 'Prioridade de atendimento (baixa → máxima)', curto: 'prioridade', paleta: 'quente',
-    meta: 'Prioridade para atender ou tratar a linha primeiro, combinando valor para o negócio e urgência (títulos como "Prioridade", "Atender primeiro", "Importância", "Fila")',
-    pergunta: 'qual a prioridade para a equipe tratar esta linha, considerando valor para o negócio e urgência?',
-    niveis: ['Baixa: pode ficar para depois ou ser ignorada', 'Normal: tratar na fila comum', 'Alta: tratar hoje, tem valor ou risco relevante', 'Máxima: tratar agora, alto valor ou risco grave'],
-    curtos: ['baixa', 'normal', 'alta', 'máxima'],
+    kind: 'score', rotulo: 'Support priority (low → highest)', curto: 'priority', paleta: 'quente',
+    meta: 'Priority for handling this row first, combining business value and urgency (titles such as "Priority", "Handle first", "Importance", "Queue")',
+    pergunta: 'what priority should the team assign to this row, considering business value and urgency?',
+    niveis: ['Low: can wait or be ignored', 'Normal: handle in the regular queue', 'High: handle today; meaningful value or risk', 'Highest: handle now; high value or serious risk'],
+    curtos: ['low', 'normal', 'high', 'highest'],
   },
   risco_churn: {
-    kind: 'score', rotulo: 'Risco de cancelar / perder o cliente (0–4)', curto: 'risco 0–4', paleta: 'risco',
-    meta: 'Risco de a pessoa cancelar, desistir, pedir reembolso ou não comprar de novo (títulos como "Risco de cancelar", "Churn", "Cliente em risco", "Vai voltar a comprar")',
-    pergunta: 'qual o risco de perdermos esta pessoa como cliente (cancelar, pedir reembolso ou nunca mais comprar)?',
-    niveis: ['Nenhum: satisfeita, tende a continuar cliente', 'Baixo: pequena insatisfação', 'Médio: insatisfeita, pode desistir', 'Alto: muito insatisfeita, fala em cancelar, devolver ou não comprar mais', 'Crítico: exige reembolso, ameaça Procon/processo ou já decidiu ir embora'],
-    curtos: ['nenhum', 'baixo', 'médio', 'alto', 'crítico'],
+    kind: 'score', rotulo: 'Cancellation / customer loss risk (0–4)', curto: 'risk 0–4', paleta: 'risco',
+    meta: 'Risk that the person will cancel, give up, request a refund, or never buy again (titles such as "Cancellation risk", "Churn", "At-risk customer", "Will buy again")',
+    pergunta: 'what is the risk of losing this person as a customer (cancellation, refund request, or never buying again)?',
+    niveis: ['None: satisfied and likely to remain a customer', 'Low: slight dissatisfaction', 'Medium: dissatisfied and may leave', 'High: very dissatisfied; mentions canceling, returning, or not buying again', 'Critical: demands a refund, threatens legal action, or has decided to leave'],
+    curtos: ['none', 'low', 'medium', 'high', 'critical'],
   },
   senioridade: {
-    kind: 'score', rotulo: 'Senioridade (estágio → especialista)', curto: 'senioridade', paleta: 'neutro',
-    meta: 'Nível de senioridade profissional da pessoa (títulos como "Senioridade", "Nível", "Júnior, pleno ou sênior", "Nível de experiência")',
-    pergunta: 'qual o nível de senioridade profissional desta pessoa na área em que atua?',
-    niveis: ['Estágio / iniciante: estudando ou sem experiência profissional', 'Júnior: até ~2 anos, precisa de supervisão', 'Pleno: 3 a 5 anos, trabalha com autonomia', 'Sênior: 6+ anos, referência técnica, mentora outras pessoas', 'Especialista / liderança: arquiteta sistemas, lidera times ou é referência no mercado'],
-    curtos: ['estágio', 'júnior', 'pleno', 'sênior', 'especialista'],
+    kind: 'score', rotulo: 'Seniority (intern → expert)', curto: 'seniority', paleta: 'neutro', // i18n-exempt: stable palette token.
+    meta: 'Professional seniority level (titles such as "Seniority", "Level", "Junior, mid-level, or senior", "Experience level")',
+    pergunta: 'what is this person’s professional seniority in their field?',
+    niveis: ['Intern / beginner: studying or no professional experience', 'Junior: up to about 2 years, needs supervision', 'Mid-level: 3 to 5 years, works independently', 'Senior: 6+ years, technical leader who mentors others', 'Expert / leadership: designs systems, leads teams, or is an industry authority'],
+    curtos: ['intern', 'junior', 'mid-level', 'senior', 'expert'],
   },
   fit_vaga: {
-    kind: 'score', rotulo: 'Fit para a vaga (0–4)', curto: 'fit 0–4', paleta: 'bom',
-    meta: 'Aderência de uma pessoa candidata à vaga descrita no contexto (títulos como "Fit para a vaga", "Match", "Aderência", "Contratar", "Combina com a vaga")',
-    pergunta: 'quão bem esta pessoa se encaixa na vaga descrita no contexto (stack, senioridade e experiência)?',
-    niveis: ['Nenhum: área ou stack sem relação com a vaga', 'Fraco: faltam os requisitos principais', 'Parcial: tem parte da stack ou da senioridade', 'Bom: atende quase todos os requisitos', 'Excelente: stack, senioridade e experiência ideais para a vaga'],
-    curtos: ['nenhum', 'fraco', 'parcial', 'bom', 'excelente'],
+    kind: 'score', rotulo: 'Role fit (0–4)', curto: 'fit 0–4', paleta: 'bom',
+    meta: 'Candidate fit for the role described in context (titles such as "Role fit", "Match", "Candidate fit", "Hire", "Fits the role")',
+    pergunta: 'how well does this person fit the role described in the context (stack, seniority, and experience)?',
+    niveis: ['None: field or stack is unrelated to the role', 'Weak: key requirements are missing', 'Partial: meets some stack or seniority requirements', 'Good: meets nearly all requirements', 'Excellent: ideal stack, seniority, and experience for the role'],
+    curtos: ['none', 'weak', 'partial', 'good', 'excellent'],
   },
   tom: {
-    kind: 'score', rotulo: 'Tom / formalidade (informal → formal)', curto: 'formalidade', paleta: 'neutro',
-    meta: 'Tom ou nível de formalidade da escrita (títulos como "Tom", "Formalidade", "Linguagem", "É formal")',
-    pergunta: 'qual o nível de formalidade do texto desta linha?',
-    niveis: ['Muito informal: gírias, abreviações, emojis, sem pontuação', 'Informal: conversa descontraída', 'Neutro', 'Formal: linguagem cuidada e educada', 'Muito formal: linguagem corporativa ou protocolar'],
-    curtos: ['muito informal', 'informal', 'neutro', 'formal', 'muito formal'],
+    kind: 'score', rotulo: 'Tone / formality (informal → formal)', curto: 'formality', paleta: 'neutro', // i18n-exempt: stable palette token.
+    meta: 'Tone or level of writing formality (titles such as "Tone", "Formality", "Language", "Is formal")',
+    pergunta: 'how formal is the writing in this row?',
+    niveis: ['Very informal: slang, abbreviations, emojis, no punctuation', 'Informal: casual conversation', 'Neutral', 'Formal: careful and polite language', 'Very formal: corporate or official language'],
+    curtos: ['very informal', 'informal', 'neutral', 'formal', 'very formal'],
   },
   toxicidade: {
-    kind: 'score', rotulo: 'Toxicidade (0–3)', curto: 'toxicidade 0–3', paleta: 'risco',
-    meta: 'Nível de agressividade, ofensa ou toxicidade (títulos como "Toxicidade", "Agressividade", "Grosseria", "Ofensivo")',
-    pergunta: 'qual o nível de toxicidade ou agressividade do texto desta linha?',
-    niveis: ['Respeitoso: educado ou neutro', 'Ríspido: irritado, impaciente ou sarcástico, sem ofensas', 'Ofensivo: xingamentos, deboche ou desrespeito', 'Abusivo: ameaças, ataques pessoais ou discurso de ódio'],
-    curtos: ['respeitoso', 'ríspido', 'ofensivo', 'abusivo'],
+    kind: 'score', rotulo: 'Toxicity (0–3)', curto: 'toxicity 0–3', paleta: 'risco',
+    meta: 'Level of aggression, insult, or toxicity (titles such as "Toxicity", "Aggression", "Rudeness", "Offensive")',
+    pergunta: 'how toxic or aggressive is the text in this row?',
+    niveis: ['Respectful: polite or neutral', 'Harsh: irritated, impatient, or sarcastic, without insults', 'Offensive: insults, mockery, or disrespect', 'Abusive: threats, personal attacks, or hate speech'],
+    curtos: ['respectful', 'harsh', 'offensive', 'abusive'],
   },
   qualidade_escrita: {
-    kind: 'score', rotulo: 'Qualidade da escrita (0–4)', curto: 'escrita 0–4', paleta: 'bom',
-    meta: 'Qualidade, clareza e correção da escrita (títulos como "Qualidade da escrita", "Português", "Clareza", "Bem escrito", "Erros de ortografia")',
-    pergunta: 'qual a qualidade da escrita desta linha (clareza, gramática e ortografia)?',
-    niveis: ['Péssima: confusa, com muitos erros', 'Fraca: vários erros ou pouco clara', 'Razoável: compreensível, com alguns erros', 'Boa: clara e quase sem erros', 'Excelente: clara, bem estruturada e sem erros'],
-    curtos: ['péssima', 'fraca', 'razoável', 'boa', 'excelente'],
+    kind: 'score', rotulo: 'Writing quality (0–4)', curto: 'writing 0–4', paleta: 'bom',
+    meta: 'Writing quality, clarity, and correctness (titles such as "Writing quality", "English", "Clarity", "Well written", "Spelling errors")',
+    pergunta: 'how good is the writing in this row (clarity, grammar, and spelling)?',
+    niveis: ['Very poor: confusing, with many errors', 'Weak: several errors or unclear', 'Fair: understandable, with some errors', 'Good: clear and nearly error-free', 'Excellent: clear, well-structured, and error-free'],
+    curtos: ['very poor', 'weak', 'fair', 'good', 'excellent'],
   },
   idioma: {
-    kind: 'choice', rotulo: 'Idioma', curto: 'idioma',
-    meta: 'Idioma em que a linha está escrita (títulos como "Idioma", "Língua", "Em que língua")',
-    pergunta: 'em que idioma o texto desta linha está escrito?',
-    opcoes: { português: 'Português', inglês: 'Inglês', espanhol: 'Espanhol', outro: 'Outro idioma, ou só emojis/números' },
-    cores: { português: 'verde', inglês: 'azul', espanhol: 'ambar', outro: 'cinza' },
+    kind: 'choice', rotulo: 'Language', curto: 'language',
+    meta: 'Language used in the row (titles such as "Language", "Which language", "Written in")',
+    pergunta: 'what language is the text in this row written in?',
+    opcoes: { Portuguese: 'Portuguese', English: 'English', Spanish: 'Spanish', Other: 'Another language, or only emojis/numbers' },
+    cores: { Portuguese: 'verde', English: 'azul', Spanish: 'ambar', Other: 'cinza' }, // i18n-exempt: internal palette tokens
   },
   spam: {
-    kind: 'noul', rotulo: 'É spam ou golpe? (sim/não)', curto: 'spam?', alerta: true,
-    meta: 'Detectar spam, golpe, bot ou propaganda não solicitada (títulos como "Spam", "Golpe", "Bot", "Fake", "Lixo")',
-    pergunta: 'esta linha é spam, golpe, bot ou propaganda não solicitada?',
+    kind: 'noul', rotulo: 'Is it spam or a scam? (yes/no)', curto: 'spam?', alerta: true,
+    meta: 'Detect spam, scams, bots, or unsolicited advertising (titles such as "Spam", "Scam", "Bot", "Fake", "Junk")',
+    pergunta: 'is this row spam, a scam, a bot, or unsolicited advertising?',
   },
   reembolso: {
-    kind: 'noul', rotulo: 'Pede reembolso ou troca? (sim/não)', curto: 'reembolso?', alerta: true,
-    meta: 'Detectar pedido de reembolso, estorno, devolução, troca ou cancelamento (títulos como "Pede reembolso", "Devolução", "Estorno", "Troca", "Cancelamento")',
-    pergunta: 'quem escreveu esta linha pede reembolso, estorno, devolução, troca ou cancelamento?',
+    kind: 'noul', rotulo: 'Requests a refund or exchange? (yes/no)', curto: 'refund?', alerta: true,
+    meta: 'Detect refund, chargeback, return, exchange, or cancellation requests (titles such as "Refund request", "Return", "Chargeback", "Exchange", "Cancellation")',
+    pergunta: 'does the person who wrote this row request a refund, chargeback, return, exchange, or cancellation?',
   },
   concorrente: {
-    kind: 'noul', rotulo: 'Menciona concorrente? (sim/não)', curto: 'concorrente?', alerta: true,
-    meta: 'Detectar menção a concorrentes, outras lojas, marcas ou plataformas alternativas (títulos como "Menciona concorrente", "Concorrência", "Cita outra loja")',
-    pergunta: 'esta linha menciona um concorrente, outra loja, marca ou plataforma alternativa?',
+    kind: 'noul', rotulo: 'Mentions a competitor? (yes/no)', curto: 'competitor?', alerta: true,
+    meta: 'Detect mentions of competitors, other stores, brands, or alternative platforms (titles such as "Mentions competitor", "Competition", "Mentions another store")',
+    pergunta: 'does this row mention a competitor, another store, brand, or alternative platform?',
   },
   sarcasmo: {
-    kind: 'noul', rotulo: 'É irônico ou sarcástico? (sim/não)', curto: 'ironia?', alerta: true,
-    meta: 'Detectar ironia ou sarcasmo (títulos como "Sarcasmo", "Ironia", "É irônico", "Deboche")',
-    pergunta: 'o texto desta linha é irônico ou sarcástico (diz o contrário do que quer dizer)?',
+    kind: 'noul', rotulo: 'Is it ironic or sarcastic? (yes/no)', curto: 'irony?', alerta: true,
+    meta: 'Detect irony or sarcasm (titles such as "Sarcasm", "Irony", "Is ironic", "Mockery")',
+    pergunta: 'is the text in this row ironic or sarcastic (saying the opposite of what it means)?',
   },
   intencao: {
-    kind: 'choice', rotulo: 'Intenção da mensagem', curto: 'intenção',
-    meta: 'Classificar a intenção ou o motivo do contato de quem escreveu (títulos como "Intenção", "Motivo do contato", "Tipo de lead", "O que a pessoa quer")',
-    pergunta: 'qual a principal intenção de quem escreveu esta linha?',
-    opcoes: { comprar: 'Quer comprar ou contratar', 'saber preço': 'Pergunta preço, condições ou detalhes antes de decidir', parceria: 'Propõe parceria, publicidade, collab, evento ou entrevista', suporte: 'Precisa de ajuda: problema de acesso, dúvida técnica ou reclamação', elogio: 'Elogia, agradece ou só interage', spam: 'Spam, golpe ou propaganda', outro: 'Outra intenção' },
-    cores: { comprar: 'verde', 'saber preço': 'lima', parceria: 'violeta', suporte: 'ambar', elogio: 'rosa', spam: 'vermelho', outro: 'cinza' },
+    kind: 'choice', rotulo: 'Message intent', curto: 'intent',
+    meta: 'Classify the intent or reason for contact (titles such as "Intent", "Reason for contact", "Lead type", "What the person wants")',
+    pergunta: 'what is the main intent of the person who wrote this row?',
+    opcoes: { buy: 'Wants to buy or hire', 'ask price': 'Asks about price, terms, or details before deciding', partnership: 'Proposes a partnership, advertising, collaboration, event, or interview', support: 'Needs help with access, a technical question, or a complaint', compliment: 'Praises, thanks, or simply interacts', spam: 'Spam, scam, or advertising', other: 'Another intent' },
+    cores: { buy: 'verde', 'ask price': 'lima', partnership: 'violeta', support: 'ambar', compliment: 'rosa', spam: 'vermelho', other: 'cinza' }, // i18n-exempt: internal palette tokens
   },
   assunto: {
-    kind: 'choice', rotulo: 'Assunto principal', curto: 'assunto',
-    meta: 'Assunto, tema ou categoria principal da linha quando NÃO foram listadas opções (títulos como "Assunto", "Tema", "Tópico", "Categoria", "Sobre o quê")',
-    pergunta: 'qual o assunto principal desta linha?',
-    opcoes: { produto: 'Produto: qualidade, funcionamento, características ou defeito', preço: 'Preço, valor, desconto ou pagamento', entrega: 'Entrega, frete, prazo ou envio', atendimento: 'Atendimento, suporte, SAC ou troca', 'dúvida técnica': 'Dúvida técnica ou sobre conteúdo', comercial: 'Proposta comercial, parceria ou vaga', outro: 'Outro assunto' },
-    cores: { produto: 'violeta', preço: 'lima', entrega: 'azul', atendimento: 'ambar', 'dúvida técnica': 'ciano', comercial: 'rosa', outro: 'cinza' },
+    kind: 'choice', rotulo: 'Main topic', curto: 'topic',
+    meta: 'Main subject, theme, or category in the row when no options were provided (titles such as "Subject", "Topic", "Category", "About")',
+    pergunta: 'what is the main topic of this row?',
+    opcoes: { product: 'Product quality, operation, features, or defect', price: 'Price, value, discount, or payment', delivery: 'Delivery, shipping, deadline, or dispatch', support: 'Customer service, support, or exchange', 'technical question': 'Technical or content question', business: 'Business proposal, partnership, or job opening', other: 'Another topic' },
+    cores: { product: 'violeta', price: 'lima', delivery: 'azul', support: 'ambar', 'technical question': 'ciano', business: 'rosa', other: 'cinza' }, // i18n-exempt: internal palette tokens
   },
   problema: {
-    kind: 'choice', rotulo: 'Problema relatado', curto: 'problema',
-    meta: 'Qual problema, defeito ou motivo de reclamação a linha relata (títulos como "Problema", "Defeito", "Motivo da reclamação", "O que deu errado")',
-    pergunta: 'qual o principal problema relatado nesta linha?',
-    opcoes: { nenhum: 'Nenhum problema: elogio ou comentário neutro', atraso: 'Atraso, extravio ou falha na entrega', defeito: 'Produto com defeito, quebrado ou que parou de funcionar', tamanho: 'Tamanho ou medida errada', 'diferente do anúncio': 'Produto diferente do anunciado (cor, modelo, peças faltando)', atendimento: 'Atendimento ruim ou sem resposta', cobrança: 'Preço alto ou cobrança errada', outro: 'Outro problema' },
-    cores: { nenhum: 'verde', atraso: 'azul', defeito: 'vermelho', tamanho: 'violeta', 'diferente do anúncio': 'rosa', atendimento: 'ambar', cobrança: 'laranja', outro: 'cinza' },
+    kind: 'choice', rotulo: 'Reported problem', curto: 'problem',
+    meta: 'Problem, defect, or reason for a complaint reported in the row (titles such as "Problem", "Defect", "Complaint reason", "What went wrong")',
+    pergunta: 'what is the main problem reported in this row?',
+    opcoes: { none: 'No problem: compliment or neutral comment', delay: 'Delay, lost package, or delivery failure', defect: 'Defective, broken, or non-working product', size: 'Wrong size or measurement', 'different from listing': 'Item differs from its listing (color, model, missing parts)', support: 'Poor customer service or no response', billing: 'High price or incorrect charge', other: 'Another problem' },
+    cores: { none: 'verde', delay: 'azul', defect: 'vermelho', size: 'violeta', 'different from listing': 'rosa', support: 'ambar', billing: 'laranja', other: 'cinza' }, // i18n-exempt: internal palette tokens
   },
   proxima_acao: {
-    kind: 'choice', rotulo: 'Próxima ação recomendada', curto: 'próxima ação',
-    meta: 'Recomendar a próxima ação ou o encaminhamento para a linha (títulos como "Próxima ação", "O que fazer", "Encaminhar para", "Como responder", "Ação")',
-    pergunta: 'qual deve ser a próxima ação da equipe para esta linha?',
-    opcoes: { 'enviar link de compra': 'Enviar o link de pagamento e fechar a venda', 'enviar preço': 'Mandar preço, condições e detalhes', 'passar ao suporte': 'Encaminhar ao suporte para resolver um problema', 'passar a parcerias': 'Encaminhar ao time comercial/parcerias', agradecer: 'Só agradecer e manter o relacionamento', 'ignorar / bloquear': 'Ignorar, bloquear ou denunciar (spam ou golpe)', 'pedir detalhes': 'Pedir mais informações antes de agir' },
-    cores: { 'enviar link de compra': 'verde', 'enviar preço': 'lima', 'passar ao suporte': 'ambar', 'passar a parcerias': 'violeta', agradecer: 'rosa', 'ignorar / bloquear': 'vermelho', 'pedir detalhes': 'azul' },
+    kind: 'choice', rotulo: 'Recommended next action', curto: 'next action',
+    meta: 'Recommend the next action or routing for the row (titles such as "Next action", "What to do", "Route to", "How to reply", "Action")',
+    pergunta: 'what should the team do next for this row?',
+    opcoes: { 'send purchase link': 'Send the payment link and close the sale', 'send pricing': 'Send price, terms, and details', 'send to support': 'Route to support to resolve an issue', 'send to partnerships': 'Route to the business or partnerships team', thank: 'Thank them and maintain the relationship', 'ignore / block': 'Ignore, block, or report spam or a scam', 'ask for details': 'Ask for more information before acting' },
+    cores: { 'send purchase link': 'verde', 'send pricing': 'lima', 'send to support': 'ambar', 'send to partnerships': 'violeta', thank: 'rosa', 'ignore / block': 'vermelho', 'ask for details': 'azul' }, // i18n-exempt: internal palette tokens
   },
   nota_prevista: {
-    kind: 'score', rotulo: 'Nota prevista (1 a 5 estrelas)', curto: 'estrelas 1–5', paleta: 'bom', base: 1,
-    meta: 'Prever a nota em estrelas ou a satisfação numérica a partir do texto (títulos como "Nota prevista", "Estrelas", "Nota do texto", "Satisfação de 1 a 5", "NPS")',
-    pergunta: 'pelo texto desta linha, que nota de 1 a 5 estrelas a pessoa daria?',
-    niveis: ['1 estrela: muito insatisfeita', '2 estrelas: insatisfeita', '3 estrelas: neutra ou dividida', '4 estrelas: satisfeita', '5 estrelas: encantada'],
+    kind: 'score', rotulo: 'Predicted rating (1–5 stars)', curto: 'stars 1–5', paleta: 'bom', base: 1,
+    meta: 'Predict the star rating or numeric satisfaction from the text (titles such as "Predicted rating", "Stars", "Text rating", "Satisfaction from 1 to 5", "NPS")',
+    pergunta: 'based on the text in this row, what rating from 1 to 5 stars would the person give?',
+    niveis: ['1 star: very dissatisfied', '2 stars: dissatisfied', '3 stars: neutral or divided', '4 stars: satisfied', '5 stars: delighted'],
     curtos: ['1 ★', '2 ★', '3 ★', '4 ★', '5 ★'],
   },
   potencial: {
-    kind: 'score', rotulo: 'Potencial comercial (0–4)', curto: 'potencial 0–4', paleta: 'quente',
-    meta: 'Potencial de receita, alcance ou influência que a linha representa para o negócio (títulos como "Potencial", "Valor do lead", "Influência", "Tamanho da oportunidade", "Vale a pena")',
-    pergunta: 'qual o potencial comercial desta linha para o negócio (receita, alcance ou influência)?',
-    niveis: ['Nenhum: sem valor comercial', 'Baixo', 'Médio', 'Alto', 'Muito alto: grande oportunidade de receita ou alcance'],
-    curtos: ['nenhum', 'baixo', 'médio', 'alto', 'muito alto'],
+    kind: 'score', rotulo: 'Business potential (0–4)', curto: 'potential 0–4', paleta: 'quente',
+    meta: 'Revenue, reach, or influence potential the row represents for the business (titles such as "Potential", "Lead value", "Influence", "Opportunity size", "Worth pursuing")',
+    pergunta: 'what business potential does this row represent (revenue, reach, or influence)?',
+    niveis: ['None: no business value', 'Low', 'Medium', 'High', 'Very high: major revenue or reach opportunity'],
+    curtos: ['none', 'low', 'medium', 'high', 'very high'],
   },
   escala: {
-    kind: 'score', generico: true, rotulo: 'Escala genérica (0–4): quanto demonstra «{t}»', curto: 'escala 0–4', paleta: 'neutro',
-    meta: 'Escala genérica de 0 a 4 para qualquer qualidade, grau ou intensidade sem modelo específico acima (títulos como "Criatividade", "Empolgação", "Nível de detalhe", "Profissionalismo", "Paciência")',
-    pergunta: 'numa escala de 0 a 4, quanto esta linha demonstra "{t}"?',
-    niveis: ['0 — nada: a linha não demonstra isso', '1 — pouco', '2 — moderadamente', '3 — bastante', '4 — muito forte ou totalmente'],
-    curtos: ['nada', 'pouco', 'médio', 'bastante', 'total'],
+    kind: 'score', generico: true, rotulo: 'Generic scale (0–4): how much does it show “{t}”?', curto: 'scale 0–4', paleta: 'neutro', // i18n-exempt: stable palette token.
+    meta: 'Generic 0–4 scale for a quality, degree, or intensity not covered by a specific model above (titles such as "Creativity", "Enthusiasm", "Level of detail", "Professionalism", "Patience")',
+    pergunta: 'on a scale from 0 to 4, how much does this row show "{t}"?',
+    niveis: ['0 — not at all: the row does not show it', '1 — a little', '2 — moderately', '3 — a lot', '4 — very strongly or completely'],
+    curtos: ['not at all', 'a little', 'medium', 'a lot', 'fully'],
   },
   simnao: {
-    kind: 'noul', generico: true, rotulo: 'Sim/não genérico: «{t}»', curto: 'sim/não',
-    meta: 'Sim/não genérico: uma característica que a linha tem ou não tem e que não corresponde a nenhum modelo acima (títulos como "Tem filhos", "Mora no Nordeste", "Fala de IA", "Menciona prazo", "Empresa")',
-    pergunta: 'para esta linha, é verdade que "{t}"?',
+    kind: 'noul', generico: true, rotulo: 'Generic yes/no: “{t}”', curto: 'yes/no',
+    meta: 'Generic yes/no: whether the row has a feature not covered by a model above (titles such as "Has children", "Lives in the Northeast", "Mentions AI", "Mentions a deadline", "Company")',
+    pergunta: 'for this row, is "{t}" true?',
   },
 };
 
 export const MODELO_IDS = Object.keys(MODELOS);
 
-const OUTRO_RE = /^(outro|outros|outra|outras|nenhum|nenhuma|n\/a|other)$/i;
+// i18n-exempt: recognize Portuguese category markers as user input.
+const OUTRO_RE = /^(other|others|another|none|n\/a|outro|outros|outra|outras|nenhum|nenhuma)$/i;
 export const LIMITES = { titulo: 80, opcoes: 12, opcao: 40 };
 
 export function limparTitulo(t) {
   return String(t == null ? '' : t).replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, LIMITES.titulo);
 }
 
-// Regras determinísticas do título (não precisam do Jev).
+// Deterministic title rules (do not require Jev).
 export function regraDoTitulo(titulo) {
   const t = limparTitulo(titulo);
-  if (!t) return { erro: 'Digite um título para a coluna.' };
+  if (!t) return { erro: 'Enter a title for the column.' };
   if (t.endsWith('?')) {
-    if (t.replace(/[?\s¿]/g, '').length < 2) return { erro: 'Escreva uma pergunta, por exemplo "Quer comprar?".' };
-    return { regra: 'pergunta', titulo: t };
+    if (t.replace(/[?\s¿]/g, '').length < 2) return { erro: 'Enter a question, for example "Buy?".' };
+    return { regra: 'pergunta', titulo: t }; // i18n-exempt: stable rule and schema values.
   }
   const i = t.indexOf(':');
   if (i > 0) {
@@ -195,22 +196,22 @@ export function regraDoTitulo(titulo) {
 
 const PALETA_CHOICE = ['violeta', 'ciano', 'ambar', 'rosa', 'verde', 'azul', 'laranja', 'lima', 'vermelho', 'teal', 'indigo', 'fucsia'];
 
-// Especificação da coluna (vai para o cliente renderizar e volta ao servidor só como {titulo, modelo}).
+// Column specification (sent to the client for rendering and returned to the server only as {title, model}).
 export function specDaColuna(titulo, modeloForcado) {
   const r = regraDoTitulo(titulo);
   if (r.erro) return r;
   const t = r.titulo;
-  if (!modeloForcado && r.regra === 'pergunta') {
-    return { kind: 'noul', titulo: t, fonte: 'pergunta', modelo: null, rotulo: 'Coluna sim/não', curto: 'sim/não', pergunta: t, explicacao: 'o título termina com "?" → cada linha recebe a probabilidade de "sim"' };
+  if (!modeloForcado && r.regra === 'pergunta') { // i18n-exempt: stable rule value.
+    return { kind: 'noul', titulo: t, fonte: 'pergunta', modelo: null, rotulo: 'Yes/no column', curto: 'yes/no', pergunta: t, explicacao: 'the title ends with "?" → each row receives a probability of "yes"' }; // i18n-exempt: stable schema field names and source value.
   }
   if (!modeloForcado && r.regra === 'categorias') {
-    const opcoes = [...r.opcoes, 'outro'];
-    const cores = {}; opcoes.forEach((o, i) => { cores[o] = o === 'outro' ? 'cinza' : PALETA_CHOICE[i % PALETA_CHOICE.length]; });
-    return { kind: 'choice', titulo: t, fonte: 'categorias', modelo: null, rotulo: `Categorias: ${r.opcoes.join(', ')} + outro`, curto: `${opcoes.length} categorias`, prefixo: r.prefixo, opcoes, cores, explicacao: `"${r.prefixo}:" seguido de opções → o Jev escolhe uma categoria por linha` };
+    const opcoes = [...r.opcoes, 'other'];
+    const cores = {}; opcoes.forEach((o, i) => { cores[o] = o === 'other' ? 'cinza' : PALETA_CHOICE[i % PALETA_CHOICE.length]; });
+    return { kind: 'choice', titulo: t, fonte: 'categorias', modelo: null, rotulo: `Categories: ${r.opcoes.join(', ')} + other`, curto: `${opcoes.length} categories`, prefixo: r.prefixo, opcoes, cores, explicacao: `"${r.prefixo}:" followed by options → Jev chooses one category per row` };
   }
   if (!modeloForcado) return { pendente: true, titulo: t };
   const m = MODELOS[modeloForcado];
-  if (!m) return { erro: 'Tipo de coluna desconhecido.' };
+  if (!m) return { erro: 'Unknown column type.' };
   const nome = r.regra === 'categorias' ? r.prefixo : t.replace(/\?+$/, '');
   const sub = (s) => s.replaceAll('{t}', nome);
   const base = { titulo: t, fonte: 'modelo', modelo: modeloForcado, kind: m.kind, rotulo: sub(m.rotulo), curto: m.curto, pergunta: sub(m.pergunta), alerta: !!m.alerta };
@@ -223,20 +224,20 @@ export function specDaColuna(titulo, modeloForcado) {
   return base;
 }
 
-// Pergunta do Jev para UMA linha (id) de acordo com a spec.
-// compacto=true (planilhas grandes): os critérios longos vão uma vez só no state (ver extrasDoEstado) e cada
-// pergunta leva só os rótulos curtos — ~25% menos tokens, medido com 88–95% de concordância nos níveis.
+// Jev question for ONE row (id), based on the specification.
+// compact=true (large spreadsheets): long criteria go into state once (see extrasDoEstado), and each
+// question carries only short labels — about 25% fewer tokens, measured with 88–95% agreement on score levels.
 export function perguntaDaLinha(spec, id, compacto = false) {
-  if (spec.fonte === 'pergunta') {
-    return { type: 'noul', instructions: `Linha ${id}: ${spec.pergunta}` };
+  if (spec.fonte === 'pergunta') { // i18n-exempt: stable source value.
+    return { type: 'noul', instructions: `Row ${id}: ${spec.pergunta}` }; // i18n-exempt: stable schema field name.
   }
   if (spec.fonte === 'categorias') {
     const criteria = {};
-    for (const o of spec.opcoes) criteria[o] = o === 'outro' ? 'Nenhuma das outras opções se aplica a esta linha' : `${spec.prefixo}: ${o}`;
-    return { type: 'choice', instructions: `Linha ${id}: qual opção de "${spec.prefixo}" melhor descreve esta linha?`, criteria };
+    for (const o of spec.opcoes) criteria[o] = o === 'other' ? 'None of the other options applies to this row' : `${spec.prefixo}: ${o}`;
+    return { type: 'choice', instructions: `Row ${id}: which "${spec.prefixo}" option best describes this row?`, criteria };
   }
   const m = MODELOS[spec.modelo];
-  const q = { type: m.kind, instructions: `Linha ${id}: ${spec.pergunta}` };
+  const q = { type: m.kind, instructions: `Row ${id}: ${spec.pergunta}` }; // i18n-exempt: stable schema field name.
   if (m.kind === 'score') q.criteria = compacto ? spec.curtos.map((c, i) => `${i} — ${c}`) : spec.niveis;
   if (m.kind === 'choice') { q.criteria = {}; for (const [k, d] of Object.entries(m.opcoes)) q.criteria[k] = compacto ? k : d; }
   return q;
@@ -250,7 +251,7 @@ export function extrasDoEstado(spec, compacto) {
   return {};
 }
 
-// Pergunta "meta": que tipo de coluna a pessoa quer, só pelo título?
+// "Meta" question: what kind of column does the person want, based only on the title?
 export function perguntaMeta(titulo, planilha) {
   const criteria = {};
   for (const [id, m] of Object.entries(MODELOS)) criteria[id] = m.meta;
@@ -264,7 +265,7 @@ export function perguntaMeta(titulo, planilha) {
   const questions = {
     modelo: {
       type: 'choice',
-      instructions: `Numa planilha, alguém criou uma nova coluna digitando só o título "${titulo}" e quer que cada linha seja preenchida automaticamente. Qual modelo de coluna corresponde melhor ao que essa pessoa quer? Prefira um modelo específico quando o título combinar com ele; use "escala" ou "simnao" (genéricos) só quando nenhum específico servir.`,
+      instructions: `In a spreadsheet, someone created a new column by typing only the title "${titulo}" and wants every row filled automatically. Which column model best matches what they want? Prefer a specific model when the title fits; use the generic "escala" or "simnao" models only when no specific model applies.`,
       criteria,
     },
   };

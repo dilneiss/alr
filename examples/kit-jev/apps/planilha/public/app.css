@@ -1,7 +1,7 @@
-/* Planilha Preditiva — "livro-razão de contador".
-   Papel pautado verde, margem vermelha dupla, cabeçalhos impressos em verde contábil.
-   As colunas do Jev nascem a lápis e passam a tinta, com marca-texto e um carimbo de probabilidade.
-   Fica por cima de /_jev/jev.css (topbar, inspetor e diagrama compartilhados). */
+/* Predictive Spreadsheet — "accountant's ledger."
+   Green ruled paper, a double red margin, and headers printed in accounting green.
+   Jev columns start in pencil and turn to ink, with a highlighter and a probability stamp.
+   This sits on top of /_jev/jev.css (shared top bar, inspector, and diagram). */
 
 @font-face { font-family: "Spline Sans"; src: url("/fonts/spline-sans-latin-wght.woff2") format("woff2"); font-weight: 300 700; font-style: normal; font-display: swap; }
 @font-face { font-family: "Spline Sans Mono"; src: url("/fonts/spline-sans-mono-latin-wght.woff2") format("woff2"); font-weight: 300 700; font-style: normal; font-display: swap; }
@@ -33,12 +33,12 @@
   --ai-tint: rgba(255, 242, 168, .2);
   --sel: #E3EFE6;
   --row-h: 38px;
-  --margin-x: 44px; /* = largura da coluna "#" (W.rn no app.js): a margem vermelha fica na borda dela */
+  --margin-x: 44px; /* = width of the "#" column (W.rn in app.js): the red margin sits at its edge */
 
   --font: "Spline Sans", ui-sans-serif, sans-serif;
   --mono: "Spline Sans Mono", ui-monospace, "SF Mono", Menlo, monospace;
 
-  /* variáveis do jev.css reapontadas para o papel */
+  /* Remap jev.css variables to the paper theme. */
   --bg: var(--paper);
   --bg-elev: #FFFFFF;
   --bg-elev-2: var(--paper-2);
@@ -58,11 +58,11 @@
   --radius-lg: 6px;
   --shadow: 0 14px 34px -14px rgba(26, 29, 27, .35);
 
-  /* ícones desenhados (máscaras) */
+  /* Hand-drawn icons (masks). */
   --m-lapis: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 20l1.2-4.6L15.6 5a2 2 0 0 1 2.8 0l.6.6a2 2 0 0 1 0 2.8L8.6 18.8zM13.8 6.8l3.4 3.4' fill='none' stroke='black' stroke-width='1.8' stroke-linejoin='round'/%3E%3C/svg%3E");
   --m-soma: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M17.5 5H6.5l6.5 7-6.5 7h11' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   --m-funil: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 5h16l-6.2 7.4V19l-3.6-1.8v-4.8z' fill='none' stroke='black' stroke-width='1.8' stroke-linejoin='round'/%3E%3C/svg%3E");
-  --m-busca: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='10.5' cy='10.5' r='6' fill='none' stroke='black' stroke-width='2'/%3E%3Cpath d='M15 15l5 5' stroke='black' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");
+  --m-busca: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='10.5' cy='10.5' r='6' fill='none' stroke='black' stroke-width='2'/%3E%3Cpath d='M15 15l5 5' stroke='black' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E"); /* i18n-exempt: stable CSS variable name */
   --m-relogio: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='13' r='7.5' fill='none' stroke='black' stroke-width='2'/%3E%3Cpath d='M12 9v4.2l2.6 1.6' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");
   --cursor-lapis: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath d='M3 21l1.3-4.8L16 4.5a2 2 0 0 1 2.8 0l.7.7a2 2 0 0 1 0 2.8L7.8 19.7z' fill='%23FFF2A8' stroke='%231A1D1B' stroke-width='1.4' stroke-linejoin='round'/%3E%3Cpath d='M3 21l1.3-4.8 3.5 3.5z' fill='%231A1D1B'/%3E%3Cpath d='M14.2 6.3l3.5 3.5' stroke='%231A1D1B' stroke-width='1.2'/%3E%3C/svg%3E") 3 21;
   --grao: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .32 0 0 0 0 .2 0 0 0 .045 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23g)'/%3E%3C/svg%3E");
@@ -88,7 +88,7 @@ h1, h2, h3, h4 { font-family: var(--font); letter-spacing: -.01em; }
 :where(button, a, input, select, textarea, label, [tabindex]):focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
 .jev-text { background: none; -webkit-background-clip: border-box; background-clip: border-box; color: var(--green); }
 
-/* ------------------------------------------------------------------ topbar = capa de pano do livro */
+/* ------------------------------------------------------------------ top bar = the ledger's cloth cover */
 .jev-topbar {
   background-color: var(--cover);
   background-image:
@@ -128,15 +128,15 @@ h1, h2, h3, h4 { font-family: var(--font); letter-spacing: -.01em; }
   border-radius: 4px; font: 600 13px/1 var(--font); box-shadow: none;
 }
 .jev-topbar .jev-btn:hover { background: var(--paper); color: var(--cover); border-color: var(--paper); filter: none; }
-/* o botão do inspetor traz um emoji no texto (camada compartilhada): some com font-size 0 e vira lupa desenhada */
+/* The shared inspector button includes an emoji label: hide it with font-size 0 and use the drawn magnifier. */
 .jev-topbar > button.jev-btn:not(.jev-arch-btn) { font-size: 0; gap: 8px; }
 .jev-topbar > button.jev-btn:not(.jev-arch-btn) > span { font-size: 13px; }
 .jev-topbar > button.jev-btn:not(.jev-arch-btn)::before {
   content: ""; width: 16px; height: 16px; flex: none; background: currentColor;
-  -webkit-mask: var(--m-busca) center / contain no-repeat; mask: var(--m-busca) center / contain no-repeat;
+  -webkit-mask: var(--m-busca) center / contain no-repeat; mask: var(--m-busca) center / contain no-repeat; /* i18n-exempt: stable CSS variable name */
 }
 
-/* ------------------------------------------------------------------ componentes compartilhados sobre o papel */
+/* ------------------------------------------------------------------ shared components on the paper */
 .jev-btn {
   min-height: 40px; border-radius: 4px; border: 1px solid var(--border-strong);
   background: var(--paper); color: var(--ink); font: 600 14px/1 var(--font); box-shadow: 0 1px 0 rgba(26, 29, 27, .06);
@@ -170,7 +170,7 @@ label.jev-label { font: 700 10.5px/1.3 var(--font); letter-spacing: .1em; color:
 .jev-footer a { color: var(--green); }
 .jev-empty { border-color: var(--rule-3); color: var(--muted); border-radius: 4px; }
 
-/* ---------- camada do Jev (inspetor e diagrama): continua escura, com tinta própria ---------- */
+/* ---------- Jev layer (inspector and diagram): stays dark, with its own ink ---------- */
 .jev-drawer, .jev-dg {
   --text: #EEF1EA; --text-muted: #AAB6AE; --text-dim: #808D85;
   --border: rgba(207, 229, 214, .13); --border-strong: rgba(207, 229, 214, .26);
@@ -199,7 +199,7 @@ label.jev-label { font: 700 10.5px/1.3 var(--font); letter-spacing: .1em; color:
 .jev-dg-hot:hover { box-shadow: inset 0 0 0 2px var(--hl), 0 0 28px rgba(255, 242, 168, .28); background: rgba(255, 242, 168, .05); }
 .jev-dg-hot-b { color: var(--ink); background: var(--hl); }
 
-/* ------------------------------------------------------------------ página */
+/* ------------------------------------------------------------------ page */
 main.pp { padding-top: 0; padding-bottom: 16px; }
 @media (min-width: 761px) and (min-height: 640px) {
   main.pp { height: calc(100vh - var(--topbar-h)); display: flex; flex-direction: column; min-height: 600px; }
@@ -208,7 +208,7 @@ main.pp { padding-top: 0; padding-bottom: 16px; }
   .pp-gridwrap { flex: 1; min-height: 0; }
 }
 
-/* a margem vermelha dupla: atravessa o cabeçalho, as abas e a folha na mesma linha vertical */
+/* The double red margin runs along the same vertical line through the header, tabs, and sheet. */
 .pp-hero, .pp-tabsbar, .pp-sheet, .pp-import { position: relative; }
 .pp-hero::before, .pp-tabsbar::before, .pp-sheet::before, .pp-import::before {
   content: ""; position: absolute; top: 0; bottom: 0; left: calc(var(--margin-x) - 3px); width: 4px;
@@ -217,7 +217,7 @@ main.pp { padding-top: 0; padding-bottom: 16px; }
 }
 .pp-hero::before, .pp-tabsbar::before { left: calc(var(--margin-x) - 2px); opacity: .9; }
 
-/* ---------- cabeçalho do livro ---------- */
+/* ---------- ledger header ---------- */
 .pp-hero {
   display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: end; gap: 8px 30px;
   padding: 14px 0 14px calc(var(--margin-x) + 20px);
@@ -239,7 +239,7 @@ main.pp { padding-top: 0; padding-bottom: 16px; }
 .pp-rule .vira { color: var(--ink); font-weight: 700; padding-left: 4px; }
 .pp-rule .vira::before { content: "→ "; color: var(--green); font-weight: 500; }
 
-/* ---------- abas-índice de cartolina, presas na borda de cima da folha ---------- */
+/* ---------- card stock index tabs attached to the top edge of the sheet ---------- */
 .pp-tabsbar { margin: 0 0 -4px; padding-left: calc(var(--margin-x) + 14px); }
 .pp-tabs {
   display: flex; align-items: flex-end; gap: 3px; height: 50px; padding-right: 14px;
@@ -297,7 +297,7 @@ main.pp { padding-top: 0; padding-bottom: 16px; }
   border-top: 1px solid var(--green); border-bottom: 1px solid var(--green); pointer-events: none; z-index: 1;
 }
 .pp-import::after { left: -1px; right: -1px; }
-/* ícones de margem (fora da pauta, à esquerda da linha vermelha) */
+/* Margin icons (outside the ruling, to the left of the red line). */
 .pp-bar::before, .pp-status::before, .pp-filters::before {
   content: ""; position: absolute; left: 12px; top: 50%; width: 17px; height: 17px; margin-top: -9px;
   background: var(--green); opacity: .85;
@@ -306,7 +306,7 @@ main.pp { padding-top: 0; padding-bottom: 16px; }
 .pp-status::before { -webkit-mask-image: var(--m-soma); mask-image: var(--m-soma); width: 18px; height: 18px; }
 .pp-filters::before { -webkit-mask-image: var(--m-funil); mask-image: var(--m-funil); }
 
-/* barra: sugestões como anotações a lápis na margem de cima */
+/* Bar: suggestions shown as pencil notes in the top margin. */
 .pp-bar {
   position: static; display: flex; align-items: center; gap: 8px 16px; flex-wrap: wrap; min-height: 54px;
   padding: 10px 14px 8px calc(var(--margin-x) + 16px); border-bottom: 1px solid var(--rule-2);
@@ -346,7 +346,7 @@ main.pp { padding-top: 0; padding-bottom: 16px; }
 .pp-status .l1 .dim { color: var(--pencil); }
 .pp-status .em { color: var(--ink); font-weight: 700; background: linear-gradient(transparent 58%, var(--hl) 58%, var(--hl) 92%, transparent 92%); padding: 0 2px; white-space: nowrap; }
 .pp-status .em .ico { width: 14px; height: 14px; vertical-align: -2px; color: var(--green); }
-/* separadores: a borda esquerda de quem abre uma linha fica cortada pelo overflow (nada de "|" solto) */
+/* Separators: overflow clips the left edge of the row opener (no stray "|" character). */
 .pp-status .l2 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 0; margin: 4px 0 0 -13px; overflow: hidden; font-size: 13px; color: var(--muted); }
 .pp-status .l2 > span { margin-left: -1px; padding: 0 12px 0 13px; border-left: 1px solid var(--rule-2); line-height: 1.5; }
 .pp-status .l2 b { font: 600 13.5px var(--mono); color: var(--ink); }
@@ -368,15 +368,15 @@ main.pp { padding-top: 0; padding-bottom: 16px; }
 .pp-status .prog[style*="width: 0%"]::after { display: none; }
 .pp-status .actions { display: flex; align-items: center; gap: 8px; }
 .pp-status .tipo-sel { width: 250px; min-height: 34px; padding: 4px 32px 4px 10px; font-size: 12.5px; text-overflow: ellipsis; }
-.pp-status .erro { color: var(--red-ink); }
-.pp-status .erro .ico { color: var(--red-ink); }
+.pp-status .erro { color: var(--red-ink); } /* i18n-exempt: stable CSS class */
+.pp-status .erro .ico { color: var(--red-ink); } /* i18n-exempt: stable CSS class */
 .pp-status .spin { width: 14px; height: 14px; border-width: 2px; margin-right: 5px; }
 .pp-status .cta { min-height: 44px; padding: 0 18px; font-size: 14.5px; gap: 9px; animation: ppCta 2.6s ease-in-out infinite; }
 .pp-status .cta .ico { width: 16px; height: 16px; color: var(--hl); }
 @keyframes ppCta { 0%, 100% { box-shadow: 0 2px 0 var(--green-2), 0 0 0 0 rgba(255, 242, 168, 0); } 50% { box-shadow: 0 2px 0 var(--green-2), 0 0 0 5px rgba(255, 242, 168, .95); } }
 .pp-status.idle .l1 { font-size: 14px; max-width: 900px; }
 
-/* ---------- filtros ativos ---------- */
+/* ---------- active filters ---------- */
 .pp-filters {
   position: relative; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 0;
   padding: 7px 16px 7px calc(var(--margin-x) + 16px); border-bottom: 1px solid var(--rule-2);
@@ -398,7 +398,7 @@ main.pp { padding-top: 0; padding-bottom: 16px; }
   border-bottom: 1px solid var(--rule); border-right: 1px solid var(--rule);
 }
 .pp-grid tbody tr:nth-child(5n) td { border-bottom-color: var(--rule-2); }
-/* cabeçalho impresso em verde contábil, com filete duplo embaixo */
+/* Header printed in accounting green, with a double rule underneath. */
 .pp-grid thead th {
   position: sticky; top: 0; z-index: 3; height: 92px; padding-bottom: 10px; vertical-align: bottom;
   background: var(--green-wash); color: var(--green); font: 700 10.5px/1.25 var(--font); letter-spacing: .1em; text-transform: uppercase;
@@ -429,7 +429,7 @@ main.pp { padding-top: 0; padding-bottom: 16px; }
 .pp-grid .muted-cell { color: var(--pencil); }
 .sorti { display: inline-block; margin-left: 5px; color: var(--margin); font-size: 9px; vertical-align: 1px; }
 
-/* ---------- colunas do Jev ("colunas a lápis") ---------- */
+/* ---------- Jev columns ("pencil columns") ---------- */
 .pp-grid td.ai { position: relative; background: var(--ai-tint); }
 .pp-grid td:not(.ai):not(.new) + td.ai, .pp-grid th.src + th.ai { border-left: 4px double var(--rule-3); }
 .pp-grid td:not(.ai):has(+ td.ai), .pp-grid th.src:has(+ th.ai) { border-right-color: transparent; }
@@ -471,7 +471,7 @@ main.pp { padding-top: 0; padding-bottom: 16px; }
 .dist span:hover { opacity: .75; transform: scaleY(1.35); }
 .dist.empty { background: repeating-linear-gradient(115deg, rgba(110, 117, 111, .35) 0 1px, transparent 1px 5px); box-shadow: none; }
 
-/* ---------- "Nova coluna IA": um cabeçalho em branco, esperando o lápis ---------- */
+/* ---------- "New AI column": a blank header waiting for the pencil ---------- */
 .pp-grid th.new { background: var(--paper); padding: 0 12px 10px; text-transform: none; letter-spacing: 0; border-right: 0; cursor: var(--cursor-lapis), text; }
 .newcol {
   display: flex; align-items: center; gap: 7px; height: 40px; padding: 0 6px 0 9px; border-radius: 3px;
@@ -493,24 +493,24 @@ main.pp { padding-top: 0; padding-bottom: 16px; }
 .newhint b { color: var(--green); font-weight: 700; font-style: normal; }
 .pp-grid td.new { background: transparent; border-right: 0; }
 
-/* ---------- células do Jev: lançamento + carimbo de probabilidade ---------- */
+/* ---------- Jev cells: entry + probability stamp ---------- */
 .cel { position: relative; z-index: 1; display: flex; align-items: center; gap: 8px; width: 100%; min-width: 0; }
 .cel .v { display: inline-flex; align-items: center; gap: 5px; min-width: 0; flex: 0 1 auto; font: 600 12.5px/1.2 var(--font); color: var(--ink); }
 .cel .mk { width: 14px; height: 14px; flex: none; }
 .cel .q { font: 700 13px/1 var(--mono); width: 14px; text-align: center; flex: none; }
 .cel .nl-t { overflow: hidden; text-overflow: ellipsis; }
-/* sim/não */
+/* yes/no */
 .cel.yes .v { color: var(--green); }
 .cel.no .v { color: var(--pencil); font-weight: 500; }
 .cel.no .mk { color: var(--red-ink); width: 12px; height: 12px; opacity: .8; }
 .cel.maybe .v { color: var(--ochre); }
 .cel.alert.yes .v { color: var(--red-ink); }
 .cel.alert.no .mk { color: var(--green); opacity: 1; }
-/* escala: rótulo + casas preenchidas (a nota é contínua: a última casa pode ficar pela metade) */
+/* Scale: label + filled boxes (the score is continuous, so the last box can be partially filled). */
 .cel .sc-l { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .cel .sc-q { display: inline-flex; gap: 2px; flex: none; }
 .cel .sc-q i { width: 6px; height: 11px; border: 1px solid rgba(26, 29, 27, .28); border-radius: 1px; background: linear-gradient(90deg, var(--c) calc(var(--f, 0) * 100%), transparent 0); }
-/* categoria: tinta própria + marca de cor */
+/* Category: its own ink + color mark. */
 .tag { display: inline-flex; align-items: center; gap: 6px; min-width: 0; max-width: 100%; font: 600 12.5px/1.2 var(--font); color: var(--k, var(--ink)); overflow: hidden; }
 .tag::before { content: ""; flex: none; width: 8px; height: 8px; border-radius: 2px; background: var(--kf, var(--pencil-2)); }
 .tag > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -552,7 +552,7 @@ main.pp { padding-top: 0; padding-bottom: 16px; }
 .cell-err { display: inline-flex; align-items: center; gap: 5px; color: var(--red-ink); font: 600 12px var(--font); }
 .cell-err .ico { width: 14px; height: 14px; }
 
-/* a passagem lápis → tinta quando o lote chega (a "onda") */
+/* The pencil-to-ink transition when a batch arrives (the "wave"). */
 .pp-grid td.ai.pop .v { animation: ppEscreve .7s cubic-bezier(.3, .6, .2, 1) var(--d, 0ms) backwards; }
 @keyframes ppEscreve {
   0% { clip-path: inset(-6px 100% -6px 0); filter: grayscale(1) opacity(.45); }
@@ -637,7 +637,7 @@ main.pp { padding-top: 0; padding-bottom: 16px; }
 .pp-panel .jev-score .seg { height: 11px; border-radius: 1px; background: var(--paper-3); box-shadow: inset 0 0 0 1px rgba(26, 29, 27, .12); }
 .pp-panel .jev-score-legend { color: var(--pencil); font: 500 10.5px var(--font); }
 
-/* ------------------------------------------------------------------ importação: folha de lançamentos em branco */
+/* ------------------------------------------------------------------ import: blank ledger sheet */
 .pp-import { overflow: auto; padding: 22px 22px 22px calc(var(--margin-x) + 22px); }
 .imp-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 20px 34px; }
 .imp-grid h3 { margin: 0 0 8px; font: 700 19px/1.2 var(--font); color: var(--ink); }
@@ -671,7 +671,7 @@ main.pp { padding-top: 0; padding-bottom: 16px; }
 .imp-prev th { position: sticky; top: 0; background: var(--green-wash); border-bottom: 4px double var(--green); font: 700 10.5px var(--font); text-transform: uppercase; letter-spacing: .1em; color: var(--green); }
 .imp-empty { padding: 44px 20px; text-align: center; color: var(--muted); font: italic 500 13px/1.5 var(--mono); background: repeating-linear-gradient(180deg, transparent 0 27px, var(--rule) 27px 28px); }
 
-/* ------------------------------------------------------------------ vazio e carregando */
+/* ------------------------------------------------------------------ empty and loading states */
 .pp-grid td.pp-vazio { height: auto; padding: 44px 20px; text-align: center; white-space: normal; background: repeating-linear-gradient(180deg, transparent 0 calc(var(--row-h) - 1px), var(--rule) calc(var(--row-h) - 1px) var(--row-h)); }
 .pp-vazio > .ico { width: 30px; height: 30px; color: var(--pencil-2); display: block; margin: 0 auto 10px; }
 .pp-vazio .jev-btn .ico { width: 14px; height: 14px; color: var(--red-ink); }
@@ -779,7 +779,7 @@ main.pp { padding-top: 0; padding-bottom: 16px; }
   .aih-menu::after { content: ""; position: absolute; inset: -6px; }
 }
 
-/* ------------------------------------------------------------------ impressão: só o livro */
+/* ------------------------------------------------------------------ print: ledger only */
 @media print {
   body { background: #fff; }
   .pp-tabs, .pp-bar, .pp-status, .pp-filters, .pp-panel, .pp-menu, .jev-footer, .pp-hero .pp-rules, th.new, td.new { display: none !important; }

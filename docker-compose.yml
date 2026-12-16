@@ -10,6 +10,7 @@ services:
       - "127.0.0.1:3800:3800" # Trading Desk
       - "127.0.0.1:4000:4000" # MCP Server
     environment:
+      - TZ=America/Sao_Paulo
       - PORT=3000
       - ALR_BIND_HOST=0.0.0.0
       - QDRANT_URL=http://qdrant:6333

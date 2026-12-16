@@ -9,6 +9,8 @@
 # entry here, so the rest of the file is still gated.
 
 data/**
+# Kit Jev spreadsheet rows are Brazilian Portuguese demo inputs used by the app.
+examples/kit-jev/apps/planilha/data/**
 models/**
 static/alr-i18n-en.json
 static/alr-i18n.js

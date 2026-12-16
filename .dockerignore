@@ -1,7 +1,8 @@
 target/
 .git/
 models/
-data/
+data/*
+!data/kit_jev_100.json
 .github/
 tests/
 examples/
