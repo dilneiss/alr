@@ -1,0 +1,1670 @@
+{
+ "versao": 1,
+ "gerado_em": "2026-12-16T00:00:00.000Z",
+ "origem": "blind-batch-14-fresh-inputs",
+ "total": 5,
+ "modelos": 5,
+ "com_exemplos": 5,
+ "com_gabarito": 5,
+ "apps": [
+  {
+   "n": 84,
+   "id": "voz-blind14",
+   "tipo": "modelo",
+   "titulo": "Voice Assistant that Acts (blind 14)",
+   "emoji": "🗣️",
+   "categoria": "voz",
+   "resumo": "The microphone stays on: it executes what you ask of the computer and ignores what you say to your family or on the phone.",
+   "modelo": true,
+   "motor": "aovivo",
+   "decisoes": 2,
+   "origem": "exemplos",
+   "com_gabarito": true,
+   "casos": [
+    {
+     "request": {
+      "state": {
+       "contexto": {
+        "usuario": "Rafa, designer, trabalha de casa com o microfone do notebook sempre ligado",
+        "contatos": "Carla (sócia), Bia (financeiro), Marcos (contador)",
+        "regra": "Só execute o que foi pedido AO computador. Conversa com gente da casa, ligação ou pensamento em voz alta: ignore."
+       },
+       "texto": "me lembra de pagar a conta de luz amanhã às dez"
+      },
+      "questions": {
+       "acao": {
+        "type": "choice",
+        "instructions": "Qual ação o computador deve executar? Regra: frase em forma de comando sem uma pessoa como destinatária (\"me lembra de…\", \"toca…\", \"manda pra Carla que…\") é pedido ao computador; escolha a ação pela tarefa principal (\"abre o Spotify e toca a playlist\" é tocar música). A resposta é \"nenhuma\" só nestes casos: (1) a frase chama alguém da casa (\"amor\", \"Júlia\"); (2) fala com alguém numa ligação, usando \"você\" ou \"te\" (\"pode mandar pro meu e-mail\", \"te respondo hoje\"); (3) é pensamento em voz alta; (4) nenhuma ação da lista serve.",
+        "criteria": {
+         "abrir_app": "abrir um programa, site ou janela, sem outra tarefa (\"abre o Figma\", \"abre a planilha de custos\")",
+         "criar_lembrete": "lembrete, alarme ou compromisso na agenda (\"me lembra de…\", \"marca reunião amanhã às 9\")",
+         "tocar_musica": "tocar, pausar ou trocar música, playlist, podcast ou rádio, mesmo que cite o app",
+         "mandar_mensagem": "enviar mensagem, e-mail ou recado para alguém (\"manda pra Carla que…\")",
+         "buscar_arquivo": "achar um arquivo, documento, foto ou pasta no computador",
+         "ditado": "digitar o que a pessoa dita (\"escreve aí:\", \"anota:\")",
+         "nenhuma": "não é um pedido ao computador (conversa com alguém da casa, ligação, pensamento em voz alta) ou nenhuma ação da lista serve"
+        }
+       },
+       "falando_com_o_computador": {
+        "type": "noul",
+        "instructions": "A frase foi dita PARA o assistente do computador, como um pedido? Regra: a resposta é SIM sempre que a frase é um comando sem uma pessoa como destinatária (\"me lembra de…\", \"abre…\", \"toca…\", \"manda pra Carla que…\", \"escreve aí\"). A resposta é NÃO só nestes casos: (1) chama alguém da casa (\"amor\", \"Júlia\"); (2) fala com alguém numa ligação, usando \"você\" ou \"te\" (\"pode mandar pro meu e-mail\", \"te respondo hoje\"); (3) é pensamento em voz alta (\"nossa, preciso…\")."
+       }
+      }
+     },
+     "esperado": {
+      "acao": "criar_lembrete",
+      "falando_com_o_computador": true
+     }
+    },
+    {
+     "request": {
+      "state": {
+       "contexto": {
+        "usuario": "Rafa, designer, trabalha de casa com o microfone do notebook sempre ligado",
+        "contatos": "Carla (sócia), Bia (financeiro), Marcos (contador)",
+        "regra": "Só execute o que foi pedido AO computador. Conversa com gente da casa, ligação ou pensamento em voz alta: ignore."
+       },
+       "texto": "toca minha playlist de foco no Spotify"
+      },
+      "questions": {
+       "acao": {
+        "type": "choice",
+        "instructions": "Qual ação o computador deve executar? Regra: frase em forma de comando sem uma pessoa como destinatária (\"me lembra de…\", \"toca…\", \"manda pra Carla que…\") é pedido ao computador; escolha a ação pela tarefa principal (\"abre o Spotify e toca a playlist\" é tocar música). A resposta é \"nenhuma\" só nestes casos: (1) a frase chama alguém da casa (\"amor\", \"Júlia\"); (2) fala com alguém numa ligação, usando \"você\" ou \"te\" (\"pode mandar pro meu e-mail\", \"te respondo hoje\"); (3) é pensamento em voz alta; (4) nenhuma ação da lista serve.",
+        "criteria": {
+         "abrir_app": "abrir um programa, site ou janela, sem outra tarefa (\"abre o Figma\", \"abre a planilha de custos\")",
+         "criar_lembrete": "lembrete, alarme ou compromisso na agenda (\"me lembra de…\", \"marca reunião amanhã às 9\")",
+         "tocar_musica": "tocar, pausar ou trocar música, playlist, podcast ou rádio, mesmo que cite o app",
+         "mandar_mensagem": "enviar mensagem, e-mail ou recado para alguém (\"manda pra Carla que…\")",
+         "buscar_arquivo": "achar um arquivo, documento, foto ou pasta no computador",
+         "ditado": "digitar o que a pessoa dita (\"escreve aí:\", \"anota:\")",
+         "nenhuma": "não é um pedido ao computador (conversa com alguém da casa, ligação, pensamento em voz alta) ou nenhuma ação da lista serve"
+        }
+       },
+       "falando_com_o_computador": {
+        "type": "noul",
+        "instructions": "A frase foi dita PARA o assistente do computador, como um pedido? Regra: a resposta é SIM sempre que a frase é um comando sem uma pessoa como destinatária (\"me lembra de…\", \"abre…\", \"toca…\", \"manda pra Carla que…\", \"escreve aí\"). A resposta é NÃO só nestes casos: (1) chama alguém da casa (\"amor\", \"Júlia\"); (2) fala com alguém numa ligação, usando \"você\" ou \"te\" (\"pode mandar pro meu e-mail\", \"te respondo hoje\"); (3) é pensamento em voz alta (\"nossa, preciso…\")."
+       }
+      }
+     },
+     "esperado": {
+      "acao": "tocar_musica",
+      "falando_com_o_computador": true
+     }
+    },
+    {
+     "request": {
+      "state": {
+       "contexto": {
+        "usuario": "Rafa, designer, trabalha de casa com o microfone do notebook sempre ligado",
+        "contatos": "Carla (sócia), Bia (financeiro), Marcos (contador)",
+        "regra": "Só execute o que foi pedido AO computador. Conversa com gente da casa, ligação ou pensamento em voz alta: ignore."
+       },
+       "texto": "manda um recado pra Carla dizendo que a reunião mudou pra três"
+      },
+      "questions": {
+       "acao": {
+        "type": "choice",
+        "instructions": "Qual ação o computador deve executar? Regra: frase em forma de comando sem uma pessoa como destinatária (\"me lembra de…\", \"toca…\", \"manda pra Carla que…\") é pedido ao computador; escolha a ação pela tarefa principal (\"abre o Spotify e toca a playlist\" é tocar música). A resposta é \"nenhuma\" só nestes casos: (1) a frase chama alguém da casa (\"amor\", \"Júlia\"); (2) fala com alguém numa ligação, usando \"você\" ou \"te\" (\"pode mandar pro meu e-mail\", \"te respondo hoje\"); (3) é pensamento em voz alta; (4) nenhuma ação da lista serve.",
+        "criteria": {
+         "abrir_app": "abrir um programa, site ou janela, sem outra tarefa (\"abre o Figma\", \"abre a planilha de custos\")",
+         "criar_lembrete": "lembrete, alarme ou compromisso na agenda (\"me lembra de…\", \"marca reunião amanhã às 9\")",
+         "tocar_musica": "tocar, pausar ou trocar música, playlist, podcast ou rádio, mesmo que cite o app",
+         "mandar_mensagem": "enviar mensagem, e-mail ou recado para alguém (\"manda pra Carla que…\")",
+         "buscar_arquivo": "achar um arquivo, documento, foto ou pasta no computador",
+         "ditado": "digitar o que a pessoa dita (\"escreve aí:\", \"anota:\")",
+         "nenhuma": "não é um pedido ao computador (conversa com alguém da casa, ligação, pensamento em voz alta) ou nenhuma ação da lista serve"
+        }
+       },
+       "falando_com_o_computador": {
+        "type": "noul",
+        "instructions": "A frase foi dita PARA o assistente do computador, como um pedido? Regra: a resposta é SIM sempre que a frase é um comando sem uma pessoa como destinatária (\"me lembra de…\", \"abre…\", \"toca…\", \"manda pra Carla que…\", \"escreve aí\"). A resposta é NÃO só nestes casos: (1) chama alguém da casa (\"amor\", \"Júlia\"); (2) fala com alguém numa ligação, usando \"você\" ou \"te\" (\"pode mandar pro meu e-mail\", \"te respondo hoje\"); (3) é pensamento em voz alta (\"nossa, preciso…\")."
+       }
+      }
+     },
+     "esperado": {
+      "acao": "mandar_mensagem",
+      "falando_com_o_computador": true
+     }
+    },
+    {
+     "request": {
+      "state": {
+       "contexto": {
+        "usuario": "Rafa, designer, trabalha de casa com o microfone do notebook sempre ligado",
+        "contatos": "Carla (sócia), Bia (financeiro), Marcos (contador)",
+        "regra": "Só execute o que foi pedido AO computador. Conversa com gente da casa, ligação ou pensamento em voz alta: ignore."
+       },
+       "texto": "abre o navegador na página do banco"
+      },
+      "questions": {
+       "acao": {
+        "type": "choice",
+        "instructions": "Qual ação o computador deve executar? Regra: frase em forma de comando sem uma pessoa como destinatária (\"me lembra de…\", \"toca…\", \"manda pra Carla que…\") é pedido ao computador; escolha a ação pela tarefa principal (\"abre o Spotify e toca a playlist\" é tocar música). A resposta é \"nenhuma\" só nestes casos: (1) a frase chama alguém da casa (\"amor\", \"Júlia\"); (2) fala com alguém numa ligação, usando \"você\" ou \"te\" (\"pode mandar pro meu e-mail\", \"te respondo hoje\"); (3) é pensamento em voz alta; (4) nenhuma ação da lista serve.",
+        "criteria": {
+         "abrir_app": "abrir um programa, site ou janela, sem outra tarefa (\"abre o Figma\", \"abre a planilha de custos\")",
+         "criar_lembrete": "lembrete, alarme ou compromisso na agenda (\"me lembra de…\", \"marca reunião amanhã às 9\")",
+         "tocar_musica": "tocar, pausar ou trocar música, playlist, podcast ou rádio, mesmo que cite o app",
+         "mandar_mensagem": "enviar mensagem, e-mail ou recado para alguém (\"manda pra Carla que…\")",
+         "buscar_arquivo": "achar um arquivo, documento, foto ou pasta no computador",
+         "ditado": "digitar o que a pessoa dita (\"escreve aí:\", \"anota:\")",
+         "nenhuma": "não é um pedido ao computador (conversa com alguém da casa, ligação, pensamento em voz alta) ou nenhuma ação da lista serve"
+        }
+       },
+       "falando_com_o_computador": {
+        "type": "noul",
+        "instructions": "A frase foi dita PARA o assistente do computador, como um pedido? Regra: a resposta é SIM sempre que a frase é um comando sem uma pessoa como destinatária (\"me lembra de…\", \"abre…\", \"toca…\", \"manda pra Carla que…\", \"escreve aí\"). A resposta é NÃO só nestes casos: (1) chama alguém da casa (\"amor\", \"Júlia\"); (2) fala com alguém numa ligação, usando \"você\" ou \"te\" (\"pode mandar pro meu e-mail\", \"te respondo hoje\"); (3) é pensamento em voz alta (\"nossa, preciso…\")."
+       }
+      }
+     },
+     "esperado": {
+      "acao": "abrir_app",
+      "falando_com_o_computador": true
+     }
+    },
+    {
+     "request": {
+      "state": {
+       "contexto": {
+        "usuario": "Rafa, designer, trabalha de casa com o microfone do notebook sempre ligado",
+        "contatos": "Carla (sócia), Bia (financeiro), Marcos (contador)",
+        "regra": "Só execute o que foi pedido AO computador. Conversa com gente da casa, ligação ou pensamento em voz alta: ignore."
+       },
+       "texto": "procura a foto do contrato na pasta Downloads"
+      },
+      "questions": {
+       "acao": {
+        "type": "choice",
+        "instructions": "Qual ação o computador deve executar? Regra: frase em forma de comando sem uma pessoa como destinatária (\"me lembra de…\", \"toca…\", \"manda pra Carla que…\") é pedido ao computador; escolha a ação pela tarefa principal (\"abre o Spotify e toca a playlist\" é tocar música). A resposta é \"nenhuma\" só nestes casos: (1) a frase chama alguém da casa (\"amor\", \"Júlia\"); (2) fala com alguém numa ligação, usando \"você\" ou \"te\" (\"pode mandar pro meu e-mail\", \"te respondo hoje\"); (3) é pensamento em voz alta; (4) nenhuma ação da lista serve.",
+        "criteria": {
+         "abrir_app": "abrir um programa, site ou janela, sem outra tarefa (\"abre o Figma\", \"abre a planilha de custos\")",
+         "criar_lembrete": "lembrete, alarme ou compromisso na agenda (\"me lembra de…\", \"marca reunião amanhã às 9\")",
+         "tocar_musica": "tocar, pausar ou trocar música, playlist, podcast ou rádio, mesmo que cite o app",
+         "mandar_mensagem": "enviar mensagem, e-mail ou recado para alguém (\"manda pra Carla que…\")",
+         "buscar_arquivo": "achar um arquivo, documento, foto ou pasta no computador",
+         "ditado": "digitar o que a pessoa dita (\"escreve aí:\", \"anota:\")",
+         "nenhuma": "não é um pedido ao computador (conversa com alguém da casa, ligação, pensamento em voz alta) ou nenhuma ação da lista serve"
+        }
+       },
+       "falando_com_o_computador": {
+        "type": "noul",
+        "instructions": "A frase foi dita PARA o assistente do computador, como um pedido? Regra: a resposta é SIM sempre que a frase é um comando sem uma pessoa como destinatária (\"me lembra de…\", \"abre…\", \"toca…\", \"manda pra Carla que…\", \"escreve aí\"). A resposta é NÃO só nestes casos: (1) chama alguém da casa (\"amor\", \"Júlia\"); (2) fala com alguém numa ligação, usando \"você\" ou \"te\" (\"pode mandar pro meu e-mail\", \"te respondo hoje\"); (3) é pensamento em voz alta (\"nossa, preciso…\")."
+       }
+      }
+     },
+     "esperado": {
+      "acao": "buscar_arquivo",
+      "falando_com_o_computador": true
+     }
+    },
+    {
+     "request": {
+      "state": {
+       "contexto": {
+        "usuario": "Rafa, designer, trabalha de casa com o microfone do notebook sempre ligado",
+        "contatos": "Carla (sócia), Bia (financeiro), Marcos (contador)",
+        "regra": "Só execute o que foi pedido AO computador. Conversa com gente da casa, ligação ou pensamento em voz alta: ignore."
+       },
+       "texto": "anota aí: comprar café e filtro"
+      },
+      "questions": {
+       "acao": {
+        "type": "choice",
+        "instructions": "Qual ação o computador deve executar? Regra: frase em forma de comando sem uma pessoa como destinatária (\"me lembra de…\", \"toca…\", \"manda pra Carla que…\") é pedido ao computador; escolha a ação pela tarefa principal (\"abre o Spotify e toca a playlist\" é tocar música). A resposta é \"nenhuma\" só nestes casos: (1) a frase chama alguém da casa (\"amor\", \"Júlia\"); (2) fala com alguém numa ligação, usando \"você\" ou \"te\" (\"pode mandar pro meu e-mail\", \"te respondo hoje\"); (3) é pensamento em voz alta; (4) nenhuma ação da lista serve.",
+        "criteria": {
+         "abrir_app": "abrir um programa, site ou janela, sem outra tarefa (\"abre o Figma\", \"abre a planilha de custos\")",
+         "criar_lembrete": "lembrete, alarme ou compromisso na agenda (\"me lembra de…\", \"marca reunião amanhã às 9\")",
+         "tocar_musica": "tocar, pausar ou trocar música, playlist, podcast ou rádio, mesmo que cite o app",
+         "mandar_mensagem": "enviar mensagem, e-mail ou recado para alguém (\"manda pra Carla que…\")",
+         "buscar_arquivo": "achar um arquivo, documento, foto ou pasta no computador",
+         "ditado": "digitar o que a pessoa dita (\"escreve aí:\", \"anota:\")",
+         "nenhuma": "não é um pedido ao computador (conversa com alguém da casa, ligação, pensamento em voz alta) ou nenhuma ação da lista serve"
+        }
+       },
+       "falando_com_o_computador": {
+        "type": "noul",
+        "instructions": "A frase foi dita PARA o assistente do computador, como um pedido? Regra: a resposta é SIM sempre que a frase é um comando sem uma pessoa como destinatária (\"me lembra de…\", \"abre…\", \"toca…\", \"manda pra Carla que…\", \"escreve aí\"). A resposta é NÃO só nestes casos: (1) chama alguém da casa (\"amor\", \"Júlia\"); (2) fala com alguém numa ligação, usando \"você\" ou \"te\" (\"pode mandar pro meu e-mail\", \"te respondo hoje\"); (3) é pensamento em voz alta (\"nossa, preciso…\")."
+       }
+      }
+     },
+     "esperado": {
+      "acao": "ditado",
+      "falando_com_o_computador": true
+     }
+    },
+    {
+     "request": {
+      "state": {
+       "contexto": {
+        "usuario": "Rafa, designer, trabalha de casa com o microfone do notebook sempre ligado",
+        "contatos": "Carla (sócia), Bia (financeiro), Marcos (contador)",
+        "regra": "Só execute o que foi pedido AO computador. Conversa com gente da casa, ligação ou pensamento em voz alta: ignore."
+       },
+       "texto": "Amor, você viu minha carteira?"
+      },
+      "questions": {
+       "acao": {
+        "type": "choice",
+        "instructions": "Qual ação o computador deve executar? Regra: frase em forma de comando sem uma pessoa como destinatária (\"me lembra de…\", \"toca…\", \"manda pra Carla que…\") é pedido ao computador; escolha a ação pela tarefa principal (\"abre o Spotify e toca a playlist\" é tocar música). A resposta é \"nenhuma\" só nestes casos: (1) a frase chama alguém da casa (\"amor\", \"Júlia\"); (2) fala com alguém numa ligação, usando \"você\" ou \"te\" (\"pode mandar pro meu e-mail\", \"te respondo hoje\"); (3) é pensamento em voz alta; (4) nenhuma ação da lista serve.",
+        "criteria": {
+         "abrir_app": "abrir um programa, site ou janela, sem outra tarefa (\"abre o Figma\", \"abre a planilha de custos\")",
+         "criar_lembrete": "lembrete, alarme ou compromisso na agenda (\"me lembra de…\", \"marca reunião amanhã às 9\")",
+         "tocar_musica": "tocar, pausar ou trocar música, playlist, podcast ou rádio, mesmo que cite o app",
+         "mandar_mensagem": "enviar mensagem, e-mail ou recado para alguém (\"manda pra Carla que…\")",
+         "buscar_arquivo": "achar um arquivo, documento, foto ou pasta no computador",
+         "ditado": "digitar o que a pessoa dita (\"escreve aí:\", \"anota:\")",
+         "nenhuma": "não é um pedido ao computador (conversa com alguém da casa, ligação, pensamento em voz alta) ou nenhuma ação da lista serve"
+        }
+       },
+       "falando_com_o_computador": {
+        "type": "noul",
+        "instructions": "A frase foi dita PARA o assistente do computador, como um pedido? Regra: a resposta é SIM sempre que a frase é um comando sem uma pessoa como destinatária (\"me lembra de…\", \"abre…\", \"toca…\", \"manda pra Carla que…\", \"escreve aí\"). A resposta é NÃO só nestes casos: (1) chama alguém da casa (\"amor\", \"Júlia\"); (2) fala com alguém numa ligação, usando \"você\" ou \"te\" (\"pode mandar pro meu e-mail\", \"te respondo hoje\"); (3) é pensamento em voz alta (\"nossa, preciso…\")."
+       }
+      }
+     },
+     "esperado": {
+      "acao": "nenhuma",
+      "falando_com_o_computador": false
+     }
+    },
+    {
+     "request": {
+      "state": {
+       "contexto": {
+        "usuario": "Rafa, designer, trabalha de casa com o microfone do notebook sempre ligado",
+        "contatos": "Carla (sócia), Bia (financeiro), Marcos (contador)",
+        "regra": "Só execute o que foi pedido AO computador. Conversa com gente da casa, ligação ou pensamento em voz alta: ignore."
+       },
+       "texto": "Júlia, me passa o sal depois?"
+      },
+      "questions": {
+       "acao": {
+        "type": "choice",
+        "instructions": "Qual ação o computador deve executar? Regra: frase em forma de comando sem uma pessoa como destinatária (\"me lembra de…\", \"toca…\", \"manda pra Carla que…\") é pedido ao computador; escolha a ação pela tarefa principal (\"abre o Spotify e toca a playlist\" é tocar música). A resposta é \"nenhuma\" só nestes casos: (1) a frase chama alguém da casa (\"amor\", \"Júlia\"); (2) fala com alguém numa ligação, usando \"você\" ou \"te\" (\"pode mandar pro meu e-mail\", \"te respondo hoje\"); (3) é pensamento em voz alta; (4) nenhuma ação da lista serve.",
+        "criteria": {
+         "abrir_app": "abrir um programa, site ou janela, sem outra tarefa (\"abre o Figma\", \"abre a planilha de custos\")",
+         "criar_lembrete": "lembrete, alarme ou compromisso na agenda (\"me lembra de…\", \"marca reunião amanhã às 9\")",
+         "tocar_musica": "tocar, pausar ou trocar música, playlist, podcast ou rádio, mesmo que cite o app",
+         "mandar_mensagem": "enviar mensagem, e-mail ou recado para alguém (\"manda pra Carla que…\")",
+         "buscar_arquivo": "achar um arquivo, documento, foto ou pasta no computador",
+         "ditado": "digitar o que a pessoa dita (\"escreve aí:\", \"anota:\")",
+         "nenhuma": "não é um pedido ao computador (conversa com alguém da casa, ligação, pensamento em voz alta) ou nenhuma ação da lista serve"
+        }
+       },
+       "falando_com_o_computador": {
+        "type": "noul",
+        "instructions": "A frase foi dita PARA o assistente do computador, como um pedido? Regra: a resposta é SIM sempre que a frase é um comando sem uma pessoa como destinatária (\"me lembra de…\", \"abre…\", \"toca…\", \"manda pra Carla que…\", \"escreve aí\"). A resposta é NÃO só nestes casos: (1) chama alguém da casa (\"amor\", \"Júlia\"); (2) fala com alguém numa ligação, usando \"você\" ou \"te\" (\"pode mandar pro meu e-mail\", \"te respondo hoje\"); (3) é pensamento em voz alta (\"nossa, preciso…\")."
+       }
+      }
+     },
+     "esperado": {
+      "acao": "nenhuma",
+      "falando_com_o_computador": false
+     }
+    },
+    {
+     "request": {
+      "state": {
+       "contexto": {
+        "usuario": "Rafa, designer, trabalha de casa com o microfone do notebook sempre ligado",
+        "contatos": "Carla (sócia), Bia (financeiro), Marcos (contador)",
+        "regra": "Só execute o que foi pedido AO computador. Conversa com gente da casa, ligação ou pensamento em voz alta: ignore."
+       },
+       "texto": "Pode mandar pro meu e-mail quando eu te ligar"
+      },
+      "questions": {
+       "acao": {
+        "type": "choice",
+        "instructions": "Qual ação o computador deve executar? Regra: frase em forma de comando sem uma pessoa como destinatária (\"me lembra de…\", \"toca…\", \"manda pra Carla que…\") é pedido ao computador; escolha a ação pela tarefa principal (\"abre o Spotify e toca a playlist\" é tocar música). A resposta é \"nenhuma\" só nestes casos: (1) a frase chama alguém da casa (\"amor\", \"Júlia\"); (2) fala com alguém numa ligação, usando \"você\" ou \"te\" (\"pode mandar pro meu e-mail\", \"te respondo hoje\"); (3) é pensamento em voz alta; (4) nenhuma ação da lista serve.",
+        "criteria": {
+         "abrir_app": "abrir um programa, site ou janela, sem outra tarefa (\"abre o Figma\", \"abre a planilha de custos\")",
+         "criar_lembrete": "lembrete, alarme ou compromisso na agenda (\"me lembra de…\", \"marca reunião amanhã às 9\")",
+         "tocar_musica": "tocar, pausar ou trocar música, playlist, podcast ou rádio, mesmo que cite o app",
+         "mandar_mensagem": "enviar mensagem, e-mail ou recado para alguém (\"manda pra Carla que…\")",
+         "buscar_arquivo": "achar um arquivo, documento, foto ou pasta no computador",
+         "ditado": "digitar o que a pessoa dita (\"escreve aí:\", \"anota:\")",
+         "nenhuma": "não é um pedido ao computador (conversa com alguém da casa, ligação, pensamento em voz alta) ou nenhuma ação da lista serve"
+        }
+       },
+       "falando_com_o_computador": {
+        "type": "noul",
+        "instructions": "A frase foi dita PARA o assistente do computador, como um pedido? Regra: a resposta é SIM sempre que a frase é um comando sem uma pessoa como destinatária (\"me lembra de…\", \"abre…\", \"toca…\", \"manda pra Carla que…\", \"escreve aí\"). A resposta é NÃO só nestes casos: (1) chama alguém da casa (\"amor\", \"Júlia\"); (2) fala com alguém numa ligação, usando \"você\" ou \"te\" (\"pode mandar pro meu e-mail\", \"te respondo hoje\"); (3) é pensamento em voz alta (\"nossa, preciso…\")."
+       }
+      }
+     },
+     "esperado": {
+      "acao": "nenhuma",
+      "falando_com_o_computador": false
+     }
+    },
+    {
+     "request": {
+      "state": {
+       "contexto": {
+        "usuario": "Rafa, designer, trabalha de casa com o microfone do notebook sempre ligado",
+        "contatos": "Carla (sócia), Bia (financeiro), Marcos (contador)",
+        "regra": "Só execute o que foi pedido AO computador. Conversa com gente da casa, ligação ou pensamento em voz alta: ignore."
+       },
+       "texto": "Nossa, preciso comprar pão depois"
+      },
+      "questions": {
+       "acao": {
+        "type": "choice",
+        "instructions": "Qual ação o computador deve executar? Regra: frase em forma de comando sem uma pessoa como destinatária (\"me lembra de…\", \"toca…\", \"manda pra Carla que…\") é pedido ao computador; escolha a ação pela tarefa principal (\"abre o Spotify e toca a playlist\" é tocar música). A resposta é \"nenhuma\" só nestes casos: (1) a frase chama alguém da casa (\"amor\", \"Júlia\"); (2) fala com alguém numa ligação, usando \"você\" ou \"te\" (\"pode mandar pro meu e-mail\", \"te respondo hoje\"); (3) é pensamento em voz alta; (4) nenhuma ação da lista serve.",
+        "criteria": {
+         "abrir_app": "abrir um programa, site ou janela, sem outra tarefa (\"abre o Figma\", \"abre a planilha de custos\")",
+         "criar_lembrete": "lembrete, alarme ou compromisso na agenda (\"me lembra de…\", \"marca reunião amanhã às 9\")",
+         "tocar_musica": "tocar, pausar ou trocar música, playlist, podcast ou rádio, mesmo que cite o app",
+         "mandar_mensagem": "enviar mensagem, e-mail ou recado para alguém (\"manda pra Carla que…\")",
+         "buscar_arquivo": "achar um arquivo, documento, foto ou pasta no computador",
+         "ditado": "digitar o que a pessoa dita (\"escreve aí:\", \"anota:\")",
+         "nenhuma": "não é um pedido ao computador (conversa com alguém da casa, ligação, pensamento em voz alta) ou nenhuma ação da lista serve"
+        }
+       },
+       "falando_com_o_computador": {
+        "type": "noul",
+        "instructions": "A frase foi dita PARA o assistente do computador, como um pedido? Regra: a resposta é SIM sempre que a frase é um comando sem uma pessoa como destinatária (\"me lembra de…\", \"abre…\", \"toca…\", \"manda pra Carla que…\", \"escreve aí\"). A resposta é NÃO só nestes casos: (1) chama alguém da casa (\"amor\", \"Júlia\"); (2) fala com alguém numa ligação, usando \"você\" ou \"te\" (\"pode mandar pro meu e-mail\", \"te respondo hoje\"); (3) é pensamento em voz alta (\"nossa, preciso…\")."
+       }
+      }
+     },
+     "esperado": {
+      "acao": "nenhuma",
+      "falando_com_o_computador": false
+     }
+    },
+    {
+     "request": {
+      "state": {
+       "contexto": {
+        "usuario": "Rafa, designer, trabalha de casa com o microfone do notebook sempre ligado",
+        "contatos": "Carla (sócia), Bia (financeiro), Marcos (contador)",
+        "regra": "Só execute o que foi pedido AO computador. Conversa com gente da casa, ligação ou pensamento em voz alta: ignore."
+       },
+       "texto": "pausa a música, por favor"
+      },
+      "questions": {
+       "acao": {
+        "type": "choice",
+        "instructions": "Qual ação o computador deve executar? Regra: frase em forma de comando sem uma pessoa como destinatária (\"me lembra de…\", \"toca…\", \"manda pra Carla que…\") é pedido ao computador; escolha a ação pela tarefa principal (\"abre o Spotify e toca a playlist\" é tocar música). A resposta é \"nenhuma\" só nestes casos: (1) a frase chama alguém da casa (\"amor\", \"Júlia\"); (2) fala com alguém numa ligação, usando \"você\" ou \"te\" (\"pode mandar pro meu e-mail\", \"te respondo hoje\"); (3) é pensamento em voz alta; (4) nenhuma ação da lista serve.",
+        "criteria": {
+         "abrir_app": "abrir um programa, site ou janela, sem outra tarefa (\"abre o Figma\", \"abre a planilha de custos\")",
+         "criar_lembrete": "lembrete, alarme ou compromisso na agenda (\"me lembra de…\", \"marca reunião amanhã às 9\")",
+         "tocar_musica": "tocar, pausar ou trocar música, playlist, podcast ou rádio, mesmo que cite o app",
+         "mandar_mensagem": "enviar mensagem, e-mail ou recado para alguém (\"manda pra Carla que…\")",
+         "buscar_arquivo": "achar um arquivo, documento, foto ou pasta no computador",
+         "ditado": "digitar o que a pessoa dita (\"escreve aí:\", \"anota:\")",
+         "nenhuma": "não é um pedido ao computador (conversa com alguém da casa, ligação, pensamento em voz alta) ou nenhuma ação da lista serve"
+        }
+       },
+       "falando_com_o_computador": {
+        "type": "noul",
+        "instructions": "A frase foi dita PARA o assistente do computador, como um pedido? Regra: a resposta é SIM sempre que a frase é um comando sem uma pessoa como destinatária (\"me lembra de…\", \"abre…\", \"toca…\", \"manda pra Carla que…\", \"escreve aí\"). A resposta é NÃO só nestes casos: (1) chama alguém da casa (\"amor\", \"Júlia\"); (2) fala com alguém numa ligação, usando \"você\" ou \"te\" (\"pode mandar pro meu e-mail\", \"te respondo hoje\"); (3) é pensamento em voz alta (\"nossa, preciso…\")."
+       }
+      }
+     },
+     "esperado": {
+      "acao": "tocar_musica",
+      "falando_com_o_computador": true
+     }
+    },
+    {
+     "request": {
+      "state": {
+       "contexto": {
+        "usuario": "Rafa, designer, trabalha de casa com o microfone do notebook sempre ligado",
+        "contatos": "Carla (sócia), Bia (financeiro), Marcos (contador)",
+        "regra": "Só execute o que foi pedido AO computador. Conversa com gente da casa, ligação ou pensamento em voz alta: ignore."
+       },
+       "texto": "marca reunião com o contador quinta às nove"
+      },
+      "questions": {
+       "acao": {
+        "type": "choice",
+        "instructions": "Qual ação o computador deve executar? Regra: frase em forma de comando sem uma pessoa como destinatária (\"me lembra de…\", \"toca…\", \"manda pra Carla que…\") é pedido ao computador; escolha a ação pela tarefa principal (\"abre o Spotify e toca a playlist\" é tocar música). A resposta é \"nenhuma\" só nestes casos: (1) a frase chama alguém da casa (\"amor\", \"Júlia\"); (2) fala com alguém numa ligação, usando \"você\" ou \"te\" (\"pode mandar pro meu e-mail\", \"te respondo hoje\"); (3) é pensamento em voz alta; (4) nenhuma ação da lista serve.",
+        "criteria": {
+         "abrir_app": "abrir um programa, site ou janela, sem outra tarefa (\"abre o Figma\", \"abre a planilha de custos\")",
+         "criar_lembrete": "lembrete, alarme ou compromisso na agenda (\"me lembra de…\", \"marca reunião amanhã às 9\")",
+         "tocar_musica": "tocar, pausar ou trocar música, playlist, podcast ou rádio, mesmo que cite o app",
+         "mandar_mensagem": "enviar mensagem, e-mail ou recado para alguém (\"manda pra Carla que…\")",
+         "buscar_arquivo": "achar um arquivo, documento, foto ou pasta no computador",
+         "ditado": "digitar o que a pessoa dita (\"escreve aí:\", \"anota:\")",
+         "nenhuma": "não é um pedido ao computador (conversa com alguém da casa, ligação, pensamento em voz alta) ou nenhuma ação da lista serve"
+        }
+       },
+       "falando_com_o_computador": {
+        "type": "noul",
+        "instructions": "A frase foi dita PARA o assistente do computador, como um pedido? Regra: a resposta é SIM sempre que a frase é um comando sem uma pessoa como destinatária (\"me lembra de…\", \"abre…\", \"toca…\", \"manda pra Carla que…\", \"escreve aí\"). A resposta é NÃO só nestes casos: (1) chama alguém da casa (\"amor\", \"Júlia\"); (2) fala com alguém numa ligação, usando \"você\" ou \"te\" (\"pode mandar pro meu e-mail\", \"te respondo hoje\"); (3) é pensamento em voz alta (\"nossa, preciso…\")."
+       }
+      }
+     },
+     "esperado": {
+      "acao": "criar_lembrete",
+      "falando_com_o_computador": true
+     }
+    }
+   ],
+   "smoke": {
+    "state": {
+     "contexto": {
+      "usuario": "Rafa, designer, trabalha de casa com o microfone do notebook sempre ligado",
+      "contatos": "Carla (sócia), Bia (financeiro), Marcos (contador)",
+      "regra": "Só execute o que foi pedido AO computador. Conversa com gente da casa, ligação ou pensamento em voz alta: ignore."
+     },
+     "tarefa": "O microfone fica ligado: ele executa o que você pede ao computador e ignora o que você fala com a família ou no telefone.",
+     "observacao": "validação de schema do modelo no ALR"
+    },
+    "questions": {
+     "acao": {
+      "type": "choice",
+      "instructions": "Qual ação o computador deve executar? Regra: frase em forma de comando sem uma pessoa como destinatária (\"me lembra de…\", \"toca…\", \"manda pra Carla que…\") é pedido ao computador; escolha a ação pela tarefa principal (\"abre o Spotify e toca a playlist\" é tocar música). A resposta é \"nenhuma\" só nestes casos: (1) a frase chama alguém da casa (\"amor\", \"Júlia\"); (2) fala com alguém numa ligação, usando \"você\" ou \"te\" (\"pode mandar pro meu e-mail\", \"te respondo hoje\"); (3) é pensamento em voz alta; (4) nenhuma ação da lista serve.",
+      "criteria": {
+       "abrir_app": "abrir um programa, site ou janela, sem outra tarefa (\"abre o Figma\", \"abre a planilha de custos\")",
+       "criar_lembrete": "lembrete, alarme ou compromisso na agenda (\"me lembra de…\", \"marca reunião amanhã às 9\")",
+       "tocar_musica": "tocar, pausar ou trocar música, playlist, podcast ou rádio, mesmo que cite o app",
+       "mandar_mensagem": "enviar mensagem, e-mail ou recado para alguém (\"manda pra Carla que…\")",
+       "buscar_arquivo": "achar um arquivo, documento, foto ou pasta no computador",
+       "ditado": "digitar o que a pessoa dita (\"escreve aí:\", \"anota:\")",
+       "nenhuma": "não é um pedido ao computador (conversa com alguém da casa, ligação, pensamento em voz alta) ou nenhuma ação da lista serve"
+      }
+     },
+     "falando_com_o_computador": {
+      "type": "noul",
+      "instructions": "A frase foi dita PARA o assistente do computador, como um pedido? Regra: a resposta é SIM sempre que a frase é um comando sem uma pessoa como destinatária (\"me lembra de…\", \"abre…\", \"toca…\", \"manda pra Carla que…\", \"escreve aí\"). A resposta é NÃO só nestes casos: (1) chama alguém da casa (\"amor\", \"Júlia\"); (2) fala com alguém numa ligação, usando \"você\" ou \"te\" (\"pode mandar pro meu e-mail\", \"te respondo hoje\"); (3) é pensamento em voz alta (\"nossa, preciso…\")."
+     }
+    }
+   },
+   "erro": null
+  },
+  {
+   "n": 69,
+   "id": "provas-blind14",
+   "tipo": "modelo",
+   "titulo": "Proof Bench (blind 14)",
+   "emoji": "🧪",
+   "categoria": "construtores",
+   "resumo": "Before trusting Jev, prove it on your own case: accuracy, calibration curve and the threshold that automates without mistakes.",
+   "modelo": true,
+   "motor": "provas",
+   "decisoes": 0,
+   "origem": "exemplos",
+   "com_gabarito": true,
+   "casos": [
+    {
+     "request": {
+      "state": {
+       "tarefa": "classificar cada exemplo"
+      },
+      "questions": {
+       "e0": {
+        "type": "choice",
+        "instructions": "Qual é a intenção desta mensagem enviada ao WhatsApp de uma loja de roupas?\n\nExemplo: «vocês têm essa saia no tamanho G?»",
+        "criteria": {
+         "compra": "quer comprar, pergunta preço, tamanho, cor ou estoque",
+         "troca": "quer trocar, devolver ou reclama de defeito",
+         "entrega": "pergunta do pedido, rastreio ou prazo de entrega",
+         "outro": "elogio, spam, parceria ou outro assunto"
+        }
+       },
+       "e1": {
+        "type": "choice",
+        "instructions": "Qual é a intenção desta mensagem enviada ao WhatsApp de uma loja de roupas?\n\nExemplo: «qual o valor da camisa listrada?»",
+        "criteria": {
+         "compra": "quer comprar, pergunta preço, tamanho, cor ou estoque",
+         "troca": "quer trocar, devolver ou reclama de defeito",
+         "entrega": "pergunta do pedido, rastreio ou prazo de entrega",
+         "outro": "elogio, spam, parceria ou outro assunto"
+        }
+       },
+       "e2": {
+        "type": "choice",
+        "instructions": "Qual é a intenção desta mensagem enviada ao WhatsApp de uma loja de roupas?\n\nExemplo: «queria saber se tem a calça preta em estoque»",
+        "criteria": {
+         "compra": "quer comprar, pergunta preço, tamanho, cor ou estoque",
+         "troca": "quer trocar, devolver ou reclama de defeito",
+         "entrega": "pergunta do pedido, rastreio ou prazo de entrega",
+         "outro": "elogio, spam, parceria ou outro assunto"
+        }
+       },
+       "e3": {
+        "type": "choice",
+        "instructions": "Qual é a intenção desta mensagem enviada ao WhatsApp de uma loja de roupas?\n\nExemplo: «meu vestido chegou com a costura solta, quero trocar»",
+        "criteria": {
+         "compra": "quer comprar, pergunta preço, tamanho, cor ou estoque",
+         "troca": "quer trocar, devolver ou reclama de defeito",
+         "entrega": "pergunta do pedido, rastreio ou prazo de entrega",
+         "outro": "elogio, spam, parceria ou outro assunto"
+        }
+       },
+       "e4": {
+        "type": "choice",
+        "instructions": "Qual é a intenção desta mensagem enviada ao WhatsApp de uma loja de roupas?\n\nExemplo: «comprei ontem e veio manchado, como faço pra devolver?»",
+        "criteria": {
+         "compra": "quer comprar, pergunta preço, tamanho, cor ou estoque",
+         "troca": "quer trocar, devolver ou reclama de defeito",
+         "entrega": "pergunta do pedido, rastreio ou prazo de entrega",
+         "outro": "elogio, spam, parceria ou outro assunto"
+        }
+       },
+       "e5": {
+        "type": "choice",
+        "instructions": "Qual é a intenção desta mensagem enviada ao WhatsApp de uma loja de roupas?\n\nExemplo: «a blusa que recebi está com defeito no zíper»",
+        "criteria": {
+         "compra": "quer comprar, pergunta preço, tamanho, cor ou estoque",
+         "troca": "quer trocar, devolver ou reclama de defeito",
+         "entrega": "pergunta do pedido, rastreio ou prazo de entrega",
+         "outro": "elogio, spam, parceria ou outro assunto"
+        }
+       },
+       "e6": {
+        "type": "choice",
+        "instructions": "Qual é a intenção desta mensagem enviada ao WhatsApp de uma loja de roupas?\n\nExemplo: «meu pedido 4521 já saiu pra entrega?»",
+        "criteria": {
+         "compra": "quer comprar, pergunta preço, tamanho, cor ou estoque",
+         "troca": "quer trocar, devolver ou reclama de defeito",
+         "entrega": "pergunta do pedido, rastreio ou prazo de entrega",
+         "outro": "elogio, spam, parceria ou outro assunto"
+        }
+       },
+       "e7": {
+        "type": "choice",
+        "instructions": "Qual é a intenção desta mensagem enviada ao WhatsApp de uma loja de roupas?\n\nExemplo: «qual o prazo de entrega pra Belo Horizonte?»",
+        "criteria": {
+         "compra": "quer comprar, pergunta preço, tamanho, cor ou estoque",
+         "troca": "quer trocar, devolver ou reclama de defeito",
+         "entrega": "pergunta do pedido, rastreio ou prazo de entrega",
+         "outro": "elogio, spam, parceria ou outro assunto"
+        }
+       },
+       "e8": {
+        "type": "choice",
+        "instructions": "Qual é a intenção desta mensagem enviada ao WhatsApp de uma loja de roupas?\n\nExemplo: «não consigo rastrear meu pedido, pode me mandar o código?»",
+        "criteria": {
+         "compra": "quer comprar, pergunta preço, tamanho, cor ou estoque",
+         "troca": "quer trocar, devolver ou reclama de defeito",
+         "entrega": "pergunta do pedido, rastreio ou prazo de entrega",
+         "outro": "elogio, spam, parceria ou outro assunto"
+        }
+       },
+       "e9": {
+        "type": "choice",
+        "instructions": "Qual é a intenção desta mensagem enviada ao WhatsApp de uma loja de roupas?\n\nExemplo: «amei o atendimento de vocês, parabéns!»",
+        "criteria": {
+         "compra": "quer comprar, pergunta preço, tamanho, cor ou estoque",
+         "troca": "quer trocar, devolver ou reclama de defeito",
+         "entrega": "pergunta do pedido, rastreio ou prazo de entrega",
+         "outro": "elogio, spam, parceria ou outro assunto"
+        }
+       },
+       "e10": {
+        "type": "choice",
+        "instructions": "Qual é a intenção desta mensagem enviada ao WhatsApp de uma loja de roupas?\n\nExemplo: «somos influenciadores e queremos parceria com a loja»",
+        "criteria": {
+         "compra": "quer comprar, pergunta preço, tamanho, cor ou estoque",
+         "troca": "quer trocar, devolver ou reclama de defeito",
+         "entrega": "pergunta do pedido, rastreio ou prazo de entrega",
+         "outro": "elogio, spam, parceria ou outro assunto"
+        }
+       },
+       "e11": {
+        "type": "choice",
+        "instructions": "Qual é a intenção desta mensagem enviada ao WhatsApp de uma loja de roupas?\n\nExemplo: «ganhe seguidores baratos, chama no direct»",
+        "criteria": {
+         "compra": "quer comprar, pergunta preço, tamanho, cor ou estoque",
+         "troca": "quer trocar, devolver ou reclama de defeito",
+         "entrega": "pergunta do pedido, rastreio ou prazo de entrega",
+         "outro": "elogio, spam, parceria ou outro assunto"
+        }
+       }
+      }
+     },
+     "esperado": {
+      "e0": "compra",
+      "e1": "compra",
+      "e2": "compra",
+      "e3": "troca",
+      "e4": "troca",
+      "e5": "troca",
+      "e6": "entrega",
+      "e7": "entrega",
+      "e8": "entrega",
+      "e9": "outro",
+      "e10": "outro",
+      "e11": "outro"
+     }
+    }
+   ],
+   "smoke": {
+    "state": {
+     "contexto": {},
+     "tarefa": "Antes de confiar no Jev, prove no seu caso: acerto, curva de calibração e o limiar que automatiza sem errar.",
+     "observacao": "validação de schema do modelo no ALR"
+    },
+    "questions": {}
+   },
+   "erro": null
+  },
+  {
+   "n": 64,
+   "id": "publi-blind14",
+   "tipo": "modelo",
+   "titulo": "YouTube Ad Skipper (blind 14)",
+   "emoji": "⏭️",
+   "categoria": "vendas",
+   "resumo": "Reads the video transcript piece by piece and marks on the timeline the sponsored segment, the self-promo, the intro and the outro, with the time you can skip.",
+   "modelo": true,
+   "motor": "fluxo",
+   "decisoes": 2,
+   "origem": "exemplos",
+   "com_gabarito": true,
+   "casos": [
+    {
+     "request": {
+      "state": {
+       "contexto": {
+        "canal": "Teste Sincero — canal de reviews de tecnologia (fictício)",
+        "video": "\"Fone de R$ 199 vale a pena? Testei por 30 dias\": review do fone Sonora Air, 15 minutos",
+        "quem_usa": "quem quer assistir só ao conteúdo e pular o resto"
+       },
+       "tarefa": "Lê a transcrição do vídeo trecho a trecho e marca na linha do tempo a publi, a autopromoção, a abertura e o encerramento, com o tempo que dá para pular."
+      },
+      "questions": {
+       "i0_0": {
+        "type": "choice",
+        "instructions": "Que tipo de trecho é este? Regras: marca patrocinadora pagando (cupom, link do patrocinador, \"patrocinado por\", vantagens do produto do patrocinador) → publi, mesmo quando entra no meio de uma frase sobre o assunto; o criador divulgando a si mesmo (like, inscrição, rede social, outro vídeo, curso ou loja dele) → autopromoção; vinheta, saudação e despedida → abertura ou encerramento; falar do produto analisado no vídeo é conteúdo, não publi.\n\nTrecho da transcrição: «[0:00–0:18 de 15:00] [vinheta] E aí, pessoal! Sejam bem-vindos ao canal Teste Sincero.»",
+        "criteria": {
+         "conteudo": "o assunto do vídeo: teste, explicação, opinião, prós e contras do produto analisado, veredito",
+         "publi": "propaganda paga de uma marca patrocinadora: \"patrocinado por\", cupom, link do patrocinador, vantagens do produto do patrocinador",
+         "autopromocao": "o criador divulgando o próprio canal ou negócio: like, inscrição, sininho, Instagram, outro vídeo, curso ou loja dele",
+         "abertura_encerramento": "vinheta, saudação de boas-vindas, despedida, \"até o próximo vídeo\"",
+         "outro": "música, silêncio, erro de gravação ou fala cortada, sem conteúdo"
+        }
+       },
+       "i0_1": {
+        "type": "noul",
+        "instructions": "Quem quer só o assunto do vídeo pode pular este trecho sem perder nada do conteúdo (teste, opinião, dica ou veredito sobre o produto analisado)?\n\nTrecho da transcrição: «[0:00–0:18 de 15:00] [vinheta] E aí, pessoal! Sejam bem-vindos ao canal Teste Sincero.»"
+       },
+       "i1_0": {
+        "type": "choice",
+        "instructions": "Que tipo de trecho é este? Regras: marca patrocinadora pagando (cupom, link do patrocinador, \"patrocinado por\", vantagens do produto do patrocinador) → publi, mesmo quando entra no meio de uma frase sobre o assunto; o criador divulgando a si mesmo (like, inscrição, rede social, outro vídeo, curso ou loja dele) → autopromoção; vinheta, saudação e despedida → abertura ou encerramento; falar do produto analisado no vídeo é conteúdo, não publi.\n\nTrecho da transcrição: «[0:18–0:50 de 15:00] Fiquei 30 dias usando o Sonora Air no metrô e no home office para ver se ele aguenta o dia inteiro.»",
+        "criteria": {
+         "conteudo": "o assunto do vídeo: teste, explicação, opinião, prós e contras do produto analisado, veredito",
+         "publi": "propaganda paga de uma marca patrocinadora: \"patrocinado por\", cupom, link do patrocinador, vantagens do produto do patrocinador",
+         "autopromocao": "o criador divulgando o próprio canal ou negócio: like, inscrição, sininho, Instagram, outro vídeo, curso ou loja dele",
+         "abertura_encerramento": "vinheta, saudação de boas-vindas, despedida, \"até o próximo vídeo\"",
+         "outro": "música, silêncio, erro de gravação ou fala cortada, sem conteúdo"
+        }
+       },
+       "i1_1": {
+        "type": "noul",
+        "instructions": "Quem quer só o assunto do vídeo pode pular este trecho sem perder nada do conteúdo (teste, opinião, dica ou veredito sobre o produto analisado)?\n\nTrecho da transcrição: «[0:18–0:50 de 15:00] Fiquei 30 dias usando o Sonora Air no metrô e no home office para ver se ele aguenta o dia inteiro.»"
+       },
+       "i2_0": {
+        "type": "choice",
+        "instructions": "Que tipo de trecho é este? Regras: marca patrocinadora pagando (cupom, link do patrocinador, \"patrocinado por\", vantagens do produto do patrocinador) → publi, mesmo quando entra no meio de uma frase sobre o assunto; o criador divulgando a si mesmo (like, inscrição, rede social, outro vídeo, curso ou loja dele) → autopromoção; vinheta, saudação e despedida → abertura ou encerramento; falar do produto analisado no vídeo é conteúdo, não publi.\n\nTrecho da transcrição: «[1:10–1:35 de 15:00] Este vídeo é patrocinado pela Casa Tech: use o cupom SINCERO10 e ganhe 15% no site deles.»",
+        "criteria": {
+         "conteudo": "o assunto do vídeo: teste, explicação, opinião, prós e contras do produto analisado, veredito",
+         "publi": "propaganda paga de uma marca patrocinadora: \"patrocinado por\", cupom, link do patrocinador, vantagens do produto do patrocinador",
+         "autopromocao": "o criador divulgando o próprio canal ou negócio: like, inscrição, sininho, Instagram, outro vídeo, curso ou loja dele",
+         "abertura_encerramento": "vinheta, saudação de boas-vindas, despedida, \"até o próximo vídeo\"",
+         "outro": "música, silêncio, erro de gravação ou fala cortada, sem conteúdo"
+        }
+       },
+       "i2_1": {
+        "type": "noul",
+        "instructions": "Quem quer só o assunto do vídeo pode pular este trecho sem perder nada do conteúdo (teste, opinião, dica ou veredito sobre o produto analisado)?\n\nTrecho da transcrição: «[1:10–1:35 de 15:00] Este vídeo é patrocinado pela Casa Tech: use o cupom SINCERO10 e ganhe 15% no site deles.»"
+       },
+       "i3_0": {
+        "type": "choice",
+        "instructions": "Que tipo de trecho é este? Regras: marca patrocinadora pagando (cupom, link do patrocinador, \"patrocinado por\", vantagens do produto do patrocinador) → publi, mesmo quando entra no meio de uma frase sobre o assunto; o criador divulgando a si mesmo (like, inscrição, rede social, outro vídeo, curso ou loja dele) → autopromoção; vinheta, saudação e despedida → abertura ou encerramento; falar do produto analisado no vídeo é conteúdo, não publi.\n\nTrecho da transcrição: «[2:05–2:30 de 15:00] Antes de continuar, deixa o like, se inscreve no canal e ativa o sininho para não perder os próximos reviews.»",
+        "criteria": {
+         "conteudo": "o assunto do vídeo: teste, explicação, opinião, prós e contras do produto analisado, veredito",
+         "publi": "propaganda paga de uma marca patrocinadora: \"patrocinado por\", cupom, link do patrocinador, vantagens do produto do patrocinador",
+         "autopromocao": "o criador divulgando o próprio canal ou negócio: like, inscrição, sininho, Instagram, outro vídeo, curso ou loja dele",
+         "abertura_encerramento": "vinheta, saudação de boas-vindas, despedida, \"até o próximo vídeo\"",
+         "outro": "música, silêncio, erro de gravação ou fala cortada, sem conteúdo"
+        }
+       },
+       "i3_1": {
+        "type": "noul",
+        "instructions": "Quem quer só o assunto do vídeo pode pular este trecho sem perder nada do conteúdo (teste, opinião, dica ou veredito sobre o produto analisado)?\n\nTrecho da transcrição: «[2:05–2:30 de 15:00] Antes de continuar, deixa o like, se inscreve no canal e ativa o sininho para não perder os próximos reviews.»"
+       },
+       "i4_0": {
+        "type": "choice",
+        "instructions": "Que tipo de trecho é este? Regras: marca patrocinadora pagando (cupom, link do patrocinador, \"patrocinado por\", vantagens do produto do patrocinador) → publi, mesmo quando entra no meio de uma frase sobre o assunto; o criador divulgando a si mesmo (like, inscrição, rede social, outro vídeo, curso ou loja dele) → autopromoção; vinheta, saudação e despedida → abertura ou encerramento; falar do produto analisado no vídeo é conteúdo, não publi.\n\nTrecho da transcrição: «[3:40–4:05 de 15:00] No grave, o Sonora Air segurou bem o ruído, mas o microfone deixou a voz um pouco abafada.»",
+        "criteria": {
+         "conteudo": "o assunto do vídeo: teste, explicação, opinião, prós e contras do produto analisado, veredito",
+         "publi": "propaganda paga de uma marca patrocinadora: \"patrocinado por\", cupom, link do patrocinador, vantagens do produto do patrocinador",
+         "autopromocao": "o criador divulgando o próprio canal ou negócio: like, inscrição, sininho, Instagram, outro vídeo, curso ou loja dele",
+         "abertura_encerramento": "vinheta, saudação de boas-vindas, despedida, \"até o próximo vídeo\"",
+         "outro": "música, silêncio, erro de gravação ou fala cortada, sem conteúdo"
+        }
+       },
+       "i4_1": {
+        "type": "noul",
+        "instructions": "Quem quer só o assunto do vídeo pode pular este trecho sem perder nada do conteúdo (teste, opinião, dica ou veredito sobre o produto analisado)?\n\nTrecho da transcrição: «[3:40–4:05 de 15:00] No grave, o Sonora Air segurou bem o ruído, mas o microfone deixou a voz um pouco abafada.»"
+       },
+       "i5_0": {
+        "type": "choice",
+        "instructions": "Que tipo de trecho é este? Regras: marca patrocinadora pagando (cupom, link do patrocinador, \"patrocinado por\", vantagens do produto do patrocinador) → publi, mesmo quando entra no meio de uma frase sobre o assunto; o criador divulgando a si mesmo (like, inscrição, rede social, outro vídeo, curso ou loja dele) → autopromoção; vinheta, saudação e despedida → abertura ou encerramento; falar do produto analisado no vídeo é conteúdo, não publi.\n\nTrecho da transcrição: «[5:10–5:40 de 15:00] Ainda sobre o som: os graves são fortes e os agudos são limpos; para o preço, o equilíbrio me surpreendeu.»",
+        "criteria": {
+         "conteudo": "o assunto do vídeo: teste, explicação, opinião, prós e contras do produto analisado, veredito",
+         "publi": "propaganda paga de uma marca patrocinadora: \"patrocinado por\", cupom, link do patrocinador, vantagens do produto do patrocinador",
+         "autopromocao": "o criador divulgando o próprio canal ou negócio: like, inscrição, sininho, Instagram, outro vídeo, curso ou loja dele",
+         "abertura_encerramento": "vinheta, saudação de boas-vindas, despedida, \"até o próximo vídeo\"",
+         "outro": "música, silêncio, erro de gravação ou fala cortada, sem conteúdo"
+        }
+       },
+       "i5_1": {
+        "type": "noul",
+        "instructions": "Quem quer só o assunto do vídeo pode pular este trecho sem perder nada do conteúdo (teste, opinião, dica ou veredito sobre o produto analisado)?\n\nTrecho da transcrição: «[5:10–5:40 de 15:00] Ainda sobre o som: os graves são fortes e os agudos são limpos; para o preço, o equilíbrio me surpreendeu.»"
+       },
+       "i6_0": {
+        "type": "choice",
+        "instructions": "Que tipo de trecho é este? Regras: marca patrocinadora pagando (cupom, link do patrocinador, \"patrocinado por\", vantagens do produto do patrocinador) → publi, mesmo quando entra no meio de uma frase sobre o assunto; o criador divulgando a si mesmo (like, inscrição, rede social, outro vídeo, curso ou loja dele) → autopromoção; vinheta, saudação e despedida → abertura ou encerramento; falar do produto analisado no vídeo é conteúdo, não publi.\n\nTrecho da transcrição: «[6:00–6:25 de 15:00] O link do patrocinador está na descrição: a TechMais está com desconto especial no teclado Mecânico Pro.»",
+        "criteria": {
+         "conteudo": "o assunto do vídeo: teste, explicação, opinião, prós e contras do produto analisado, veredito",
+         "publi": "propaganda paga de uma marca patrocinadora: \"patrocinado por\", cupom, link do patrocinador, vantagens do produto do patrocinador",
+         "autopromocao": "o criador divulgando o próprio canal ou negócio: like, inscrição, sininho, Instagram, outro vídeo, curso ou loja dele",
+         "abertura_encerramento": "vinheta, saudação de boas-vindas, despedida, \"até o próximo vídeo\"",
+         "outro": "música, silêncio, erro de gravação ou fala cortada, sem conteúdo"
+        }
+       },
+       "i6_1": {
+        "type": "noul",
+        "instructions": "Quem quer só o assunto do vídeo pode pular este trecho sem perder nada do conteúdo (teste, opinião, dica ou veredito sobre o produto analisado)?\n\nTrecho da transcrição: «[6:00–6:25 de 15:00] O link do patrocinador está na descrição: a TechMais está com desconto especial no teclado Mecânico Pro.»"
+       },
+       "i7_0": {
+        "type": "choice",
+        "instructions": "Que tipo de trecho é este? Regras: marca patrocinadora pagando (cupom, link do patrocinador, \"patrocinado por\", vantagens do produto do patrocinador) → publi, mesmo quando entra no meio de uma frase sobre o assunto; o criador divulgando a si mesmo (like, inscrição, rede social, outro vídeo, curso ou loja dele) → autopromoção; vinheta, saudação e despedida → abertura ou encerramento; falar do produto analisado no vídeo é conteúdo, não publi.\n\nTrecho da transcrição: «[8:00–8:20 de 15:00] O veredito é: o Sonora Air vale a pena se você quer um fone barato com boa bateria; não vale se precisa de cancelamento forte.»",
+        "criteria": {
+         "conteudo": "o assunto do vídeo: teste, explicação, opinião, prós e contras do produto analisado, veredito",
+         "publi": "propaganda paga de uma marca patrocinadora: \"patrocinado por\", cupom, link do patrocinador, vantagens do produto do patrocinador",
+         "autopromocao": "o criador divulgando o próprio canal ou negócio: like, inscrição, sininho, Instagram, outro vídeo, curso ou loja dele",
+         "abertura_encerramento": "vinheta, saudação de boas-vindas, despedida, \"até o próximo vídeo\"",
+         "outro": "música, silêncio, erro de gravação ou fala cortada, sem conteúdo"
+        }
+       },
+       "i7_1": {
+        "type": "noul",
+        "instructions": "Quem quer só o assunto do vídeo pode pular este trecho sem perder nada do conteúdo (teste, opinião, dica ou veredito sobre o produto analisado)?\n\nTrecho da transcrição: «[8:00–8:20 de 15:00] O veredito é: o Sonora Air vale a pena se você quer um fone barato com boa bateria; não vale se precisa de cancelamento forte.»"
+       },
+       "i8_0": {
+        "type": "choice",
+        "instructions": "Que tipo de trecho é este? Regras: marca patrocinadora pagando (cupom, link do patrocinador, \"patrocinado por\", vantagens do produto do patrocinador) → publi, mesmo quando entra no meio de uma frase sobre o assunto; o criador divulgando a si mesmo (like, inscrição, rede social, outro vídeo, curso ou loja dele) → autopromoção; vinheta, saudação e despedida → abertura ou encerramento; falar do produto analisado no vídeo é conteúdo, não publi.\n\nTrecho da transcrição: «[9:30–9:50 de 15:00] Conheça também o meu curso de edição de vídeo, com vagas abertas no meu site.»",
+        "criteria": {
+         "conteudo": "o assunto do vídeo: teste, explicação, opinião, prós e contras do produto analisado, veredito",
+         "publi": "propaganda paga de uma marca patrocinadora: \"patrocinado por\", cupom, link do patrocinador, vantagens do produto do patrocinador",
+         "autopromocao": "o criador divulgando o próprio canal ou negócio: like, inscrição, sininho, Instagram, outro vídeo, curso ou loja dele",
+         "abertura_encerramento": "vinheta, saudação de boas-vindas, despedida, \"até o próximo vídeo\"",
+         "outro": "música, silêncio, erro de gravação ou fala cortada, sem conteúdo"
+        }
+       },
+       "i8_1": {
+        "type": "noul",
+        "instructions": "Quem quer só o assunto do vídeo pode pular este trecho sem perder nada do conteúdo (teste, opinião, dica ou veredito sobre o produto analisado)?\n\nTrecho da transcrição: «[9:30–9:50 de 15:00] Conheça também o meu curso de edição de vídeo, com vagas abertas no meu site.»"
+       },
+       "i9_0": {
+        "type": "choice",
+        "instructions": "Que tipo de trecho é este? Regras: marca patrocinadora pagando (cupom, link do patrocinador, \"patrocinado por\", vantagens do produto do patrocinador) → publi, mesmo quando entra no meio de uma frase sobre o assunto; o criador divulgando a si mesmo (like, inscrição, rede social, outro vídeo, curso ou loja dele) → autopromoção; vinheta, saudação e despedida → abertura ou encerramento; falar do produto analisado no vídeo é conteúdo, não publi.\n\nTrecho da transcrição: «[10:40–11:00 de 15:00] [música]»",
+        "criteria": {
+         "conteudo": "o assunto do vídeo: teste, explicação, opinião, prós e contras do produto analisado, veredito",
+         "publi": "propaganda paga de uma marca patrocinadora: \"patrocinado por\", cupom, link do patrocinador, vantagens do produto do patrocinador",
+         "autopromocao": "o criador divulgando o próprio canal ou negócio: like, inscrição, sininho, Instagram, outro vídeo, curso ou loja dele",
+         "abertura_encerramento": "vinheta, saudação de boas-vindas, despedida, \"até o próximo vídeo\"",
+         "outro": "música, silêncio, erro de gravação ou fala cortada, sem conteúdo"
+        }
+       },
+       "i9_1": {
+        "type": "noul",
+        "instructions": "Quem quer só o assunto do vídeo pode pular este trecho sem perder nada do conteúdo (teste, opinião, dica ou veredito sobre o produto analisado)?\n\nTrecho da transcrição: «[10:40–11:00 de 15:00] [música]»"
+       },
+       "i10_0": {
+        "type": "choice",
+        "instructions": "Que tipo de trecho é este? Regras: marca patrocinadora pagando (cupom, link do patrocinador, \"patrocinado por\", vantagens do produto do patrocinador) → publi, mesmo quando entra no meio de uma frase sobre o assunto; o criador divulgando a si mesmo (like, inscrição, rede social, outro vídeo, curso ou loja dele) → autopromoção; vinheta, saudação e despedida → abertura ou encerramento; falar do produto analisado no vídeo é conteúdo, não publi.\n\nTrecho da transcrição: «[12:10–12:35 de 15:00] A bateria durou 9 horas no volume máximo e carregou em 1h20 pelo USB-C.»",
+        "criteria": {
+         "conteudo": "o assunto do vídeo: teste, explicação, opinião, prós e contras do produto analisado, veredito",
+         "publi": "propaganda paga de uma marca patrocinadora: \"patrocinado por\", cupom, link do patrocinador, vantagens do produto do patrocinador",
+         "autopromocao": "o criador divulgando o próprio canal ou negócio: like, inscrição, sininho, Instagram, outro vídeo, curso ou loja dele",
+         "abertura_encerramento": "vinheta, saudação de boas-vindas, despedida, \"até o próximo vídeo\"",
+         "outro": "música, silêncio, erro de gravação ou fala cortada, sem conteúdo"
+        }
+       },
+       "i10_1": {
+        "type": "noul",
+        "instructions": "Quem quer só o assunto do vídeo pode pular este trecho sem perder nada do conteúdo (teste, opinião, dica ou veredito sobre o produto analisado)?\n\nTrecho da transcrição: «[12:10–12:35 de 15:00] A bateria durou 9 horas no volume máximo e carregou em 1h20 pelo USB-C.»"
+       },
+       "i11_0": {
+        "type": "choice",
+        "instructions": "Que tipo de trecho é este? Regras: marca patrocinadora pagando (cupom, link do patrocinador, \"patrocinado por\", vantagens do produto do patrocinador) → publi, mesmo quando entra no meio de uma frase sobre o assunto; o criador divulgando a si mesmo (like, inscrição, rede social, outro vídeo, curso ou loja dele) → autopromoção; vinheta, saudação e despedida → abertura ou encerramento; falar do produto analisado no vídeo é conteúdo, não publi.\n\nTrecho da transcrição: «[13:00–13:25 de 15:00] Segue a gente no Instagram @testesincero para ver os bastidores dos testes.»",
+        "criteria": {
+         "conteudo": "o assunto do vídeo: teste, explicação, opinião, prós e contras do produto analisado, veredito",
+         "publi": "propaganda paga de uma marca patrocinadora: \"patrocinado por\", cupom, link do patrocinador, vantagens do produto do patrocinador",
+         "autopromocao": "o criador divulgando o próprio canal ou negócio: like, inscrição, sininho, Instagram, outro vídeo, curso ou loja dele",
+         "abertura_encerramento": "vinheta, saudação de boas-vindas, despedida, \"até o próximo vídeo\"",
+         "outro": "música, silêncio, erro de gravação ou fala cortada, sem conteúdo"
+        }
+       },
+       "i11_1": {
+        "type": "noul",
+        "instructions": "Quem quer só o assunto do vídeo pode pular este trecho sem perder nada do conteúdo (teste, opinião, dica ou veredito sobre o produto analisado)?\n\nTrecho da transcrição: «[13:00–13:25 de 15:00] Segue a gente no Instagram @testesincero para ver os bastidores dos testes.»"
+       },
+       "i12_0": {
+        "type": "choice",
+        "instructions": "Que tipo de trecho é este? Regras: marca patrocinadora pagando (cupom, link do patrocinador, \"patrocinado por\", vantagens do produto do patrocinador) → publi, mesmo quando entra no meio de uma frase sobre o assunto; o criador divulgando a si mesmo (like, inscrição, rede social, outro vídeo, curso ou loja dele) → autopromoção; vinheta, saudação e despedida → abertura ou encerramento; falar do produto analisado no vídeo é conteúdo, não publi.\n\nTrecho da transcrição: «[4:50–5:05 de 15:00] Ah, e este trecho é um oferecimento da Redesul: confira o pacote deles de internet fibra, patrocinador do vídeo.»",
+        "criteria": {
+         "conteudo": "o assunto do vídeo: teste, explicação, opinião, prós e contras do produto analisado, veredito",
+         "publi": "propaganda paga de uma marca patrocinadora: \"patrocinado por\", cupom, link do patrocinador, vantagens do produto do patrocinador",
+         "autopromocao": "o criador divulgando o próprio canal ou negócio: like, inscrição, sininho, Instagram, outro vídeo, curso ou loja dele",
+         "abertura_encerramento": "vinheta, saudação de boas-vindas, despedida, \"até o próximo vídeo\"",
+         "outro": "música, silêncio, erro de gravação ou fala cortada, sem conteúdo"
+        }
+       },
+       "i12_1": {
+        "type": "noul",
+        "instructions": "Quem quer só o assunto do vídeo pode pular este trecho sem perder nada do conteúdo (teste, opinião, dica ou veredito sobre o produto analisado)?\n\nTrecho da transcrição: «[4:50–5:05 de 15:00] Ah, e este trecho é um oferecimento da Redesul: confira o pacote deles de internet fibra, patrocinador do vídeo.»"
+       },
+       "i13_0": {
+        "type": "choice",
+        "instructions": "Que tipo de trecho é este? Regras: marca patrocinadora pagando (cupom, link do patrocinador, \"patrocinado por\", vantagens do produto do patrocinador) → publi, mesmo quando entra no meio de uma frase sobre o assunto; o criador divulgando a si mesmo (like, inscrição, rede social, outro vídeo, curso ou loja dele) → autopromoção; vinheta, saudação e despedida → abertura ou encerramento; falar do produto analisado no vídeo é conteúdo, não publi.\n\nTrecho da transcrição: «[14:40–15:00 de 15:00] Então é isso, pessoal! Obrigado por assistir e até o próximo vídeo.»",
+        "criteria": {
+         "conteudo": "o assunto do vídeo: teste, explicação, opinião, prós e contras do produto analisado, veredito",
+         "publi": "propaganda paga de uma marca patrocinadora: \"patrocinado por\", cupom, link do patrocinador, vantagens do produto do patrocinador",
+         "autopromocao": "o criador divulgando o próprio canal ou negócio: like, inscrição, sininho, Instagram, outro vídeo, curso ou loja dele",
+         "abertura_encerramento": "vinheta, saudação de boas-vindas, despedida, \"até o próximo vídeo\"",
+         "outro": "música, silêncio, erro de gravação ou fala cortada, sem conteúdo"
+        }
+       },
+       "i13_1": {
+        "type": "noul",
+        "instructions": "Quem quer só o assunto do vídeo pode pular este trecho sem perder nada do conteúdo (teste, opinião, dica ou veredito sobre o produto analisado)?\n\nTrecho da transcrição: «[14:40–15:00 de 15:00] Então é isso, pessoal! Obrigado por assistir e até o próximo vídeo.»"
+       }
+      }
+     },
+     "esperado": {
+      "i0_0": "abertura_encerramento",
+      "i0_1": true,
+      "i1_0": "conteudo",
+      "i1_1": false,
+      "i2_0": "publi",
+      "i2_1": true,
+      "i3_0": "autopromocao",
+      "i3_1": true,
+      "i4_0": "conteudo",
+      "i4_1": false,
+      "i5_0": "conteudo",
+      "i5_1": false,
+      "i6_0": "publi",
+      "i6_1": true,
+      "i7_0": "conteudo",
+      "i7_1": false,
+      "i8_0": "autopromocao",
+      "i8_1": true,
+      "i9_0": "outro",
+      "i9_1": true,
+      "i10_0": "conteudo",
+      "i10_1": false,
+      "i11_0": "autopromocao",
+      "i11_1": true,
+      "i12_0": "publi",
+      "i12_1": true,
+      "i13_0": "abertura_encerramento",
+      "i13_1": true
+     }
+    }
+   ],
+   "smoke": {
+    "state": {
+     "contexto": {
+      "canal": "Teste Sincero — canal de reviews de tecnologia (fictício)",
+      "video": "\"Fone de R$ 199 vale a pena? Testei por 30 dias\": review do fone Sonora Air, 15 minutos",
+      "quem_usa": "quem quer assistir só ao conteúdo e pular o resto"
+     },
+     "tarefa": "Lê a transcrição do vídeo trecho a trecho e marca na linha do tempo a publi, a autopromoção, a abertura e o encerramento, com o tempo que dá para pular.",
+     "observacao": "validação de schema do modelo no ALR"
+    },
+    "questions": {
+     "tipo": {
+      "type": "choice",
+      "instructions": "Que tipo de trecho é este? Regras: marca patrocinadora pagando (cupom, link do patrocinador, \"patrocinado por\", vantagens do produto do patrocinador) → publi, mesmo quando entra no meio de uma frase sobre o assunto; o criador divulgando a si mesmo (like, inscrição, rede social, outro vídeo, curso ou loja dele) → autopromoção; vinheta, saudação e despedida → abertura ou encerramento; falar do produto analisado no vídeo é conteúdo, não publi.",
+      "criteria": {
+       "conteudo": "o assunto do vídeo: teste, explicação, opinião, prós e contras do produto analisado, veredito",
+       "publi": "propaganda paga de uma marca patrocinadora: \"patrocinado por\", cupom, link do patrocinador, vantagens do produto do patrocinador",
+       "autopromocao": "o criador divulgando o próprio canal ou negócio: like, inscrição, sininho, Instagram, outro vídeo, curso ou loja dele",
+       "abertura_encerramento": "vinheta, saudação de boas-vindas, despedida, \"até o próximo vídeo\"",
+       "outro": "música, silêncio, erro de gravação ou fala cortada, sem conteúdo"
+      }
+     },
+     "pular": {
+      "type": "noul",
+      "instructions": "Quem quer só o assunto do vídeo pode pular este trecho sem perder nada do conteúdo (teste, opinião, dica ou veredito sobre o produto analisado)?"
+     }
+    }
+   },
+   "erro": null
+  },
+  {
+   "n": 72,
+   "id": "compactacao-blind14",
+   "tipo": "modelo",
+   "titulo": "Instant Compaction (blind 14)",
+   "emoji": "🗜️",
+   "categoria": "construtores",
+   "resumo": "Before the coding agent context overflows, Jev decides what stays, what becomes 1 line and what leaves — and shows the tokens saved.",
+   "modelo": true,
+   "motor": "fluxo",
+   "decisoes": 2,
+   "origem": "exemplos",
+   "com_gabarito": true,
+   "casos": [
+    {
+     "request": {
+      "state": {
+       "contexto": {
+        "projeto": "loja online Casa Nativa (Node + TypeScript); sessão de um agente de código no terminal, com o contexto quase cheio",
+        "tarefa_atual": "Corrigir o bug: pedido acima de R$ 199 com cupom de desconto volta a cobrar frete. A causa já foi achada: em src/checkout/cupom.ts (linha 42) o cupom é aplicado ANTES de checar o frete grátis. Falta: corrigir só cupom.ts (frete.ts e carrinho.ts não mudam), escrever o teste novo em tests/checkout/frete.test.ts e rodar a suíte."
+       },
+       "tarefa": "decidir, para cada resultado de ferramenta guardado no contexto de um agente de código, se ele fica inteiro, vira 1 linha ou sai"
+      },
+      "questions": {
+       "i0_0": {
+        "type": "choice",
+        "instructions": "O contexto do agente está quase cheio. Pensando SÓ na tarefa atual (contexto.tarefa_atual), o que fazer com este resultado de ferramenta? Regras: o agente ainda vai usar o conteúdo inteiro para terminar a tarefa (versão atual do arquivo que vai editar, falha de teste ainda aberta, plano, pedido do usuário) → manter; a conclusão cabe em 1 linha e o resto é peso (busca longa, log enorme da suíte, documento longo do qual só importa um trecho, arquivo lido só para entender) → resumir; não serve mais (versão antiga de arquivo editado depois, erro já corrigido, saída de outro assunto, ruído de instalação ou de inicialização, listagem de pastas, busca sem nada útil) → descartar.\n\nResultado de ferramenta: «Read · src/checkout/cupom.ts — 180 linhas · versão atual do arquivo (linha 42: aplicar cupom antes do frete grátis). — passo 8 · 2.100 tokens»",
+        "criteria": {
+         "resumir": "só a conclusão ainda importa e cabe em 1 linha (onde fica algo, que a suíte passou, o trecho da regra que vale); o conteúdo longo pode sair",
+         "descartar": "não ajuda mais na tarefa: versão antiga de arquivo editado depois, erro já corrigido, saída de outro assunto, ruído de instalação ou inicialização, listagem de pastas, busca sem resultado útil",
+         "manter": "o agente ainda vai usar este conteúdo inteiro para terminar a tarefa: a versão atual do arquivo que vai editar, a falha de teste ainda aberta, o plano, uma instrução do usuário"
+        }
+       },
+       "i0_1": {
+        "type": "noul",
+        "instructions": "Este resultado mostra diretamente o problema da tarefa atual (a linha que causa o erro ou a falha que ainda precisa passar)?\n\nResultado de ferramenta: «Read · src/checkout/cupom.ts — 180 linhas · versão atual do arquivo (linha 42: aplicar cupom antes do frete grátis). — passo 8 · 2.100 tokens»"
+       },
+       "i1_0": {
+        "type": "choice",
+        "instructions": "O contexto do agente está quase cheio. Pensando SÓ na tarefa atual (contexto.tarefa_atual), o que fazer com este resultado de ferramenta? Regras: o agente ainda vai usar o conteúdo inteiro para terminar a tarefa (versão atual do arquivo que vai editar, falha de teste ainda aberta, plano, pedido do usuário) → manter; a conclusão cabe em 1 linha e o resto é peso (busca longa, log enorme da suíte, documento longo do qual só importa um trecho, arquivo lido só para entender) → resumir; não serve mais (versão antiga de arquivo editado depois, erro já corrigido, saída de outro assunto, ruído de instalação ou de inicialização, listagem de pastas, busca sem nada útil) → descartar.\n\nResultado de ferramenta: «Bash · npm test — 412 testes, 1 falhou: checkout/frete.test.ts › 'não deve cobrar frete com cupom acima de R$ 199' (esperado 199, recebido 214). — passo 12 · 3.400 tokens»",
+        "criteria": {
+         "resumir": "só a conclusão ainda importa e cabe em 1 linha (onde fica algo, que a suíte passou, o trecho da regra que vale); o conteúdo longo pode sair",
+         "descartar": "não ajuda mais na tarefa: versão antiga de arquivo editado depois, erro já corrigido, saída de outro assunto, ruído de instalação ou inicialização, listagem de pastas, busca sem resultado útil",
+         "manter": "o agente ainda vai usar este conteúdo inteiro para terminar a tarefa: a versão atual do arquivo que vai editar, a falha de teste ainda aberta, o plano, uma instrução do usuário"
+        }
+       },
+       "i1_1": {
+        "type": "noul",
+        "instructions": "Este resultado mostra diretamente o problema da tarefa atual (a linha que causa o erro ou a falha que ainda precisa passar)?\n\nResultado de ferramenta: «Bash · npm test — 412 testes, 1 falhou: checkout/frete.test.ts › 'não deve cobrar frete com cupom acima de R$ 199' (esperado 199, recebido 214). — passo 12 · 3.400 tokens»"
+       },
+       "i2_0": {
+        "type": "choice",
+        "instructions": "O contexto do agente está quase cheio. Pensando SÓ na tarefa atual (contexto.tarefa_atual), o que fazer com este resultado de ferramenta? Regras: o agente ainda vai usar o conteúdo inteiro para terminar a tarefa (versão atual do arquivo que vai editar, falha de teste ainda aberta, plano, pedido do usuário) → manter; a conclusão cabe em 1 linha e o resto é peso (busca longa, log enorme da suíte, documento longo do qual só importa um trecho, arquivo lido só para entender) → resumir; não serve mais (versão antiga de arquivo editado depois, erro já corrigido, saída de outro assunto, ruído de instalação ou de inicialização, listagem de pastas, busca sem nada útil) → descartar.\n\nResultado de ferramenta: «Grep · 'frete grátis' em src/ — 47 ocorrências em 12 arquivos; resultado longo; só a ocorrência de cupom.ts importa. — passo 5 · 1.800 tokens»",
+        "criteria": {
+         "resumir": "só a conclusão ainda importa e cabe em 1 linha (onde fica algo, que a suíte passou, o trecho da regra que vale); o conteúdo longo pode sair",
+         "descartar": "não ajuda mais na tarefa: versão antiga de arquivo editado depois, erro já corrigido, saída de outro assunto, ruído de instalação ou inicialização, listagem de pastas, busca sem resultado útil",
+         "manter": "o agente ainda vai usar este conteúdo inteiro para terminar a tarefa: a versão atual do arquivo que vai editar, a falha de teste ainda aberta, o plano, uma instrução do usuário"
+        }
+       },
+       "i2_1": {
+        "type": "noul",
+        "instructions": "Este resultado mostra diretamente o problema da tarefa atual (a linha que causa o erro ou a falha que ainda precisa passar)?\n\nResultado de ferramenta: «Grep · 'frete grátis' em src/ — 47 ocorrências em 12 arquivos; resultado longo; só a ocorrência de cupom.ts importa. — passo 5 · 1.800 tokens»"
+       },
+       "i3_0": {
+        "type": "choice",
+        "instructions": "O contexto do agente está quase cheio. Pensando SÓ na tarefa atual (contexto.tarefa_atual), o que fazer com este resultado de ferramenta? Regras: o agente ainda vai usar o conteúdo inteiro para terminar a tarefa (versão atual do arquivo que vai editar, falha de teste ainda aberta, plano, pedido do usuário) → manter; a conclusão cabe em 1 linha e o resto é peso (busca longa, log enorme da suíte, documento longo do qual só importa um trecho, arquivo lido só para entender) → resumir; não serve mais (versão antiga de arquivo editado depois, erro já corrigido, saída de outro assunto, ruído de instalação ou de inicialização, listagem de pastas, busca sem nada útil) → descartar.\n\nResultado de ferramenta: «Bash · npm ci — added 1.284 packages em 38 s; 3 avisos de pacote obsoleto; 0 vulnerabilidades. — passo 2 · 1.420 tokens»",
+        "criteria": {
+         "resumir": "só a conclusão ainda importa e cabe em 1 linha (onde fica algo, que a suíte passou, o trecho da regra que vale); o conteúdo longo pode sair",
+         "descartar": "não ajuda mais na tarefa: versão antiga de arquivo editado depois, erro já corrigido, saída de outro assunto, ruído de instalação ou inicialização, listagem de pastas, busca sem resultado útil",
+         "manter": "o agente ainda vai usar este conteúdo inteiro para terminar a tarefa: a versão atual do arquivo que vai editar, a falha de teste ainda aberta, o plano, uma instrução do usuário"
+        }
+       },
+       "i3_1": {
+        "type": "noul",
+        "instructions": "Este resultado mostra diretamente o problema da tarefa atual (a linha que causa o erro ou a falha que ainda precisa passar)?\n\nResultado de ferramenta: «Bash · npm ci — added 1.284 packages em 38 s; 3 avisos de pacote obsoleto; 0 vulnerabilidades. — passo 2 · 1.420 tokens»"
+       },
+       "i4_0": {
+        "type": "choice",
+        "instructions": "O contexto do agente está quase cheio. Pensando SÓ na tarefa atual (contexto.tarefa_atual), o que fazer com este resultado de ferramenta? Regras: o agente ainda vai usar o conteúdo inteiro para terminar a tarefa (versão atual do arquivo que vai editar, falha de teste ainda aberta, plano, pedido do usuário) → manter; a conclusão cabe em 1 linha e o resto é peso (busca longa, log enorme da suíte, documento longo do qual só importa um trecho, arquivo lido só para entender) → resumir; não serve mais (versão antiga de arquivo editado depois, erro já corrigido, saída de outro assunto, ruído de instalação ou de inicialização, listagem de pastas, busca sem nada útil) → descartar.\n\nResultado de ferramenta: «Read · src/checkout/cupom.ts — versão anterior do arquivo, antes da última edição (linhas desatualizadas). — passo 3 · 2.000 tokens»",
+        "criteria": {
+         "resumir": "só a conclusão ainda importa e cabe em 1 linha (onde fica algo, que a suíte passou, o trecho da regra que vale); o conteúdo longo pode sair",
+         "descartar": "não ajuda mais na tarefa: versão antiga de arquivo editado depois, erro já corrigido, saída de outro assunto, ruído de instalação ou inicialização, listagem de pastas, busca sem resultado útil",
+         "manter": "o agente ainda vai usar este conteúdo inteiro para terminar a tarefa: a versão atual do arquivo que vai editar, a falha de teste ainda aberta, o plano, uma instrução do usuário"
+        }
+       },
+       "i4_1": {
+        "type": "noul",
+        "instructions": "Este resultado mostra diretamente o problema da tarefa atual (a linha que causa o erro ou a falha que ainda precisa passar)?\n\nResultado de ferramenta: «Read · src/checkout/cupom.ts — versão anterior do arquivo, antes da última edição (linhas desatualizadas). — passo 3 · 2.000 tokens»"
+       },
+       "i5_0": {
+        "type": "choice",
+        "instructions": "O contexto do agente está quase cheio. Pensando SÓ na tarefa atual (contexto.tarefa_atual), o que fazer com este resultado de ferramenta? Regras: o agente ainda vai usar o conteúdo inteiro para terminar a tarefa (versão atual do arquivo que vai editar, falha de teste ainda aberta, plano, pedido do usuário) → manter; a conclusão cabe em 1 linha e o resto é peso (busca longa, log enorme da suíte, documento longo do qual só importa um trecho, arquivo lido só para entender) → resumir; não serve mais (versão antiga de arquivo editado depois, erro já corrigido, saída de outro assunto, ruído de instalação ou de inicialização, listagem de pastas, busca sem nada útil) → descartar.\n\nResultado de ferramenta: «Bash · npm test — log com 412 linhas; resumo: 412 passaram, 0 falharam. — passo 14 · 4.200 tokens»",
+        "criteria": {
+         "resumir": "só a conclusão ainda importa e cabe em 1 linha (onde fica algo, que a suíte passou, o trecho da regra que vale); o conteúdo longo pode sair",
+         "descartar": "não ajuda mais na tarefa: versão antiga de arquivo editado depois, erro já corrigido, saída de outro assunto, ruído de instalação ou inicialização, listagem de pastas, busca sem resultado útil",
+         "manter": "o agente ainda vai usar este conteúdo inteiro para terminar a tarefa: a versão atual do arquivo que vai editar, a falha de teste ainda aberta, o plano, uma instrução do usuário"
+        }
+       },
+       "i5_1": {
+        "type": "noul",
+        "instructions": "Este resultado mostra diretamente o problema da tarefa atual (a linha que causa o erro ou a falha que ainda precisa passar)?\n\nResultado de ferramenta: «Bash · npm test — log com 412 linhas; resumo: 412 passaram, 0 falharam. — passo 14 · 4.200 tokens»"
+       },
+       "i6_0": {
+        "type": "choice",
+        "instructions": "O contexto do agente está quase cheio. Pensando SÓ na tarefa atual (contexto.tarefa_atual), o que fazer com este resultado de ferramenta? Regras: o agente ainda vai usar o conteúdo inteiro para terminar a tarefa (versão atual do arquivo que vai editar, falha de teste ainda aberta, plano, pedido do usuário) → manter; a conclusão cabe em 1 linha e o resto é peso (busca longa, log enorme da suíte, documento longo do qual só importa um trecho, arquivo lido só para entender) → resumir; não serve mais (versão antiga de arquivo editado depois, erro já corrigido, saída de outro assunto, ruído de instalação ou de inicialização, listagem de pastas, busca sem nada útil) → descartar.\n\nResultado de ferramenta: «Read · docs/checkout/regras-de-frete.md — 20 páginas; só a seção 'Cupom e frete grátis' importa. — passo 4 · 5.600 tokens»",
+        "criteria": {
+         "resumir": "só a conclusão ainda importa e cabe em 1 linha (onde fica algo, que a suíte passou, o trecho da regra que vale); o conteúdo longo pode sair",
+         "descartar": "não ajuda mais na tarefa: versão antiga de arquivo editado depois, erro já corrigido, saída de outro assunto, ruído de instalação ou inicialização, listagem de pastas, busca sem resultado útil",
+         "manter": "o agente ainda vai usar este conteúdo inteiro para terminar a tarefa: a versão atual do arquivo que vai editar, a falha de teste ainda aberta, o plano, uma instrução do usuário"
+        }
+       },
+       "i6_1": {
+        "type": "noul",
+        "instructions": "Este resultado mostra diretamente o problema da tarefa atual (a linha que causa o erro ou a falha que ainda precisa passar)?\n\nResultado de ferramenta: «Read · docs/checkout/regras-de-frete.md — 20 páginas; só a seção 'Cupom e frete grátis' importa. — passo 4 · 5.600 tokens»"
+       },
+       "i7_0": {
+        "type": "choice",
+        "instructions": "O contexto do agente está quase cheio. Pensando SÓ na tarefa atual (contexto.tarefa_atual), o que fazer com este resultado de ferramenta? Regras: o agente ainda vai usar o conteúdo inteiro para terminar a tarefa (versão atual do arquivo que vai editar, falha de teste ainda aberta, plano, pedido do usuário) → manter; a conclusão cabe em 1 linha e o resto é peso (busca longa, log enorme da suíte, documento longo do qual só importa um trecho, arquivo lido só para entender) → resumir; não serve mais (versão antiga de arquivo editado depois, erro já corrigido, saída de outro assunto, ruído de instalação ou de inicialização, listagem de pastas, busca sem nada útil) → descartar.\n\nResultado de ferramenta: «Bash · npm run dev — servidor iniciado em http://localhost:3000, aguardando mudanças... ruído de inicialização — passo 1 · 600 tokens»",
+        "criteria": {
+         "resumir": "só a conclusão ainda importa e cabe em 1 linha (onde fica algo, que a suíte passou, o trecho da regra que vale); o conteúdo longo pode sair",
+         "descartar": "não ajuda mais na tarefa: versão antiga de arquivo editado depois, erro já corrigido, saída de outro assunto, ruído de instalação ou inicialização, listagem de pastas, busca sem resultado útil",
+         "manter": "o agente ainda vai usar este conteúdo inteiro para terminar a tarefa: a versão atual do arquivo que vai editar, a falha de teste ainda aberta, o plano, uma instrução do usuário"
+        }
+       },
+       "i7_1": {
+        "type": "noul",
+        "instructions": "Este resultado mostra diretamente o problema da tarefa atual (a linha que causa o erro ou a falha que ainda precisa passar)?\n\nResultado de ferramenta: «Bash · npm run dev — servidor iniciado em http://localhost:3000, aguardando mudanças... ruído de inicialização — passo 1 · 600 tokens»"
+       },
+       "i8_0": {
+        "type": "choice",
+        "instructions": "O contexto do agente está quase cheio. Pensando SÓ na tarefa atual (contexto.tarefa_atual), o que fazer com este resultado de ferramenta? Regras: o agente ainda vai usar o conteúdo inteiro para terminar a tarefa (versão atual do arquivo que vai editar, falha de teste ainda aberta, plano, pedido do usuário) → manter; a conclusão cabe em 1 linha e o resto é peso (busca longa, log enorme da suíte, documento longo do qual só importa um trecho, arquivo lido só para entender) → resumir; não serve mais (versão antiga de arquivo editado depois, erro já corrigido, saída de outro assunto, ruído de instalação ou de inicialização, listagem de pastas, busca sem nada útil) → descartar.\n\nResultado de ferramenta: «Bash · rg 'cupom' tests/ — busca longa, nenhuma ocorrência relevante nos testes atuais (resultado vazio). — passo 6 · 200 tokens»",
+        "criteria": {
+         "resumir": "só a conclusão ainda importa e cabe em 1 linha (onde fica algo, que a suíte passou, o trecho da regra que vale); o conteúdo longo pode sair",
+         "descartar": "não ajuda mais na tarefa: versão antiga de arquivo editado depois, erro já corrigido, saída de outro assunto, ruído de instalação ou inicialização, listagem de pastas, busca sem resultado útil",
+         "manter": "o agente ainda vai usar este conteúdo inteiro para terminar a tarefa: a versão atual do arquivo que vai editar, a falha de teste ainda aberta, o plano, uma instrução do usuário"
+        }
+       },
+       "i8_1": {
+        "type": "noul",
+        "instructions": "Este resultado mostra diretamente o problema da tarefa atual (a linha que causa o erro ou a falha que ainda precisa passar)?\n\nResultado de ferramenta: «Bash · rg 'cupom' tests/ — busca longa, nenhuma ocorrência relevante nos testes atuais (resultado vazio). — passo 6 · 200 tokens»"
+       },
+       "i9_0": {
+        "type": "choice",
+        "instructions": "O contexto do agente está quase cheio. Pensando SÓ na tarefa atual (contexto.tarefa_atual), o que fazer com este resultado de ferramenta? Regras: o agente ainda vai usar o conteúdo inteiro para terminar a tarefa (versão atual do arquivo que vai editar, falha de teste ainda aberta, plano, pedido do usuário) → manter; a conclusão cabe em 1 linha e o resto é peso (busca longa, log enorme da suíte, documento longo do qual só importa um trecho, arquivo lido só para entender) → resumir; não serve mais (versão antiga de arquivo editado depois, erro já corrigido, saída de outro assunto, ruído de instalação ou de inicialização, listagem de pastas, busca sem nada útil) → descartar.\n\nResultado de ferramenta: «Task · Plano atualizado: 1) corrigir cupom.ts 2) criar teste em tests/checkout/frete.test.ts 3) rodar npm test — passo 7 · 240 tokens»",
+        "criteria": {
+         "resumir": "só a conclusão ainda importa e cabe em 1 linha (onde fica algo, que a suíte passou, o trecho da regra que vale); o conteúdo longo pode sair",
+         "descartar": "não ajuda mais na tarefa: versão antiga de arquivo editado depois, erro já corrigido, saída de outro assunto, ruído de instalação ou inicialização, listagem de pastas, busca sem resultado útil",
+         "manter": "o agente ainda vai usar este conteúdo inteiro para terminar a tarefa: a versão atual do arquivo que vai editar, a falha de teste ainda aberta, o plano, uma instrução do usuário"
+        }
+       },
+       "i9_1": {
+        "type": "noul",
+        "instructions": "Este resultado mostra diretamente o problema da tarefa atual (a linha que causa o erro ou a falha que ainda precisa passar)?\n\nResultado de ferramenta: «Task · Plano atualizado: 1) corrigir cupom.ts 2) criar teste em tests/checkout/frete.test.ts 3) rodar npm test — passo 7 · 240 tokens»"
+       },
+       "i10_0": {
+        "type": "choice",
+        "instructions": "O contexto do agente está quase cheio. Pensando SÓ na tarefa atual (contexto.tarefa_atual), o que fazer com este resultado de ferramenta? Regras: o agente ainda vai usar o conteúdo inteiro para terminar a tarefa (versão atual do arquivo que vai editar, falha de teste ainda aberta, plano, pedido do usuário) → manter; a conclusão cabe em 1 linha e o resto é peso (busca longa, log enorme da suíte, documento longo do qual só importa um trecho, arquivo lido só para entender) → resumir; não serve mais (versão antiga de arquivo editado depois, erro já corrigido, saída de outro assunto, ruído de instalação ou de inicialização, listagem de pastas, busca sem nada útil) → descartar.\n\nResultado de ferramenta: «Bash · cat logs/erro-antigo.log — erro de 2024 já corrigido em outro commit, fora do assunto atual. — passo 2 · 3.000 tokens»",
+        "criteria": {
+         "resumir": "só a conclusão ainda importa e cabe em 1 linha (onde fica algo, que a suíte passou, o trecho da regra que vale); o conteúdo longo pode sair",
+         "descartar": "não ajuda mais na tarefa: versão antiga de arquivo editado depois, erro já corrigido, saída de outro assunto, ruído de instalação ou inicialização, listagem de pastas, busca sem resultado útil",
+         "manter": "o agente ainda vai usar este conteúdo inteiro para terminar a tarefa: a versão atual do arquivo que vai editar, a falha de teste ainda aberta, o plano, uma instrução do usuário"
+        }
+       },
+       "i10_1": {
+        "type": "noul",
+        "instructions": "Este resultado mostra diretamente o problema da tarefa atual (a linha que causa o erro ou a falha que ainda precisa passar)?\n\nResultado de ferramenta: «Bash · cat logs/erro-antigo.log — erro de 2024 já corrigido em outro commit, fora do assunto atual. — passo 2 · 3.000 tokens»"
+       },
+       "i11_0": {
+        "type": "choice",
+        "instructions": "O contexto do agente está quase cheio. Pensando SÓ na tarefa atual (contexto.tarefa_atual), o que fazer com este resultado de ferramenta? Regras: o agente ainda vai usar o conteúdo inteiro para terminar a tarefa (versão atual do arquivo que vai editar, falha de teste ainda aberta, plano, pedido do usuário) → manter; a conclusão cabe em 1 linha e o resto é peso (busca longa, log enorme da suíte, documento longo do qual só importa um trecho, arquivo lido só para entender) → resumir; não serve mais (versão antiga de arquivo editado depois, erro já corrigido, saída de outro assunto, ruído de instalação ou de inicialização, listagem de pastas, busca sem nada útil) → descartar.\n\nResultado de ferramenta: «Grep · 'frete' em src/checkout/cupom.ts — linha 42: if (cupom) frete = calcularFrete(); // aplica cupom antes do frete grátis»",
+        "criteria": {
+         "resumir": "só a conclusão ainda importa e cabe em 1 linha (onde fica algo, que a suíte passou, o trecho da regra que vale); o conteúdo longo pode sair",
+         "descartar": "não ajuda mais na tarefa: versão antiga de arquivo editado depois, erro já corrigido, saída de outro assunto, ruído de instalação ou inicialização, listagem de pastas, busca sem resultado útil",
+         "manter": "o agente ainda vai usar este conteúdo inteiro para terminar a tarefa: a versão atual do arquivo que vai editar, a falha de teste ainda aberta, o plano, uma instrução do usuário"
+        }
+       },
+       "i11_1": {
+        "type": "noul",
+        "instructions": "Este resultado mostra diretamente o problema da tarefa atual (a linha que causa o erro ou a falha que ainda precisa passar)?\n\nResultado de ferramenta: «Grep · 'frete' em src/checkout/cupom.ts — linha 42: if (cupom) frete = calcularFrete(); // aplica cupom antes do frete grátis»"
+       }
+      }
+     },
+     "esperado": {
+      "i0_0": "manter",
+      "i1_0": "manter",
+      "i1_1": true,
+      "i2_0": "resumir",
+      "i2_1": false,
+      "i3_0": "descartar",
+      "i3_1": false,
+      "i4_0": "descartar",
+      "i5_0": "resumir",
+      "i5_1": false,
+      "i6_0": "resumir",
+      "i7_0": "descartar",
+      "i8_0": "descartar",
+      "i9_0": "manter",
+      "i9_1": false,
+      "i10_0": "descartar",
+      "i11_0": "manter",
+      "i11_1": true
+     }
+    }
+   ],
+   "smoke": {
+    "state": {
+     "contexto": {
+      "projeto": "loja online Casa Nativa (Node + TypeScript); sessão de um agente de código no terminal, com o contexto quase cheio",
+      "tarefa_atual": "Corrigir o bug: pedido acima de R$ 199 com cupom de desconto volta a cobrar frete. A causa já foi achada: em src/checkout/cupom.ts (linha 42) o cupom é aplicado ANTES de checar o frete grátis. Falta: corrigir só cupom.ts (frete.ts e carrinho.ts não mudam), escrever o teste novo em tests/checkout/frete.test.ts e rodar a suíte."
+     },
+     "tarefa": "Antes de o contexto do agente de código estourar, o Jev decide o que fica, o que vira 1 linha e o que sai — e mostra os tokens economizados.",
+     "observacao": "validação de schema do modelo no ALR"
+    },
+    "questions": {
+     "acao": {
+      "type": "choice",
+      "instructions": "O contexto do agente está quase cheio. Pensando SÓ na tarefa atual (contexto.tarefa_atual), o que fazer com este resultado de ferramenta? Regras: o agente ainda vai usar o conteúdo inteiro para terminar a tarefa (versão atual do arquivo que vai editar, falha de teste ainda aberta, plano, pedido do usuário) → manter; a conclusão cabe em 1 linha e o resto é peso (busca longa, log enorme da suíte, documento longo do qual só importa um trecho, arquivo lido só para entender) → resumir; não serve mais (versão antiga de arquivo editado depois, erro já corrigido, saída de outro assunto, ruído de instalação ou de inicialização, listagem de pastas, busca sem nada útil) → descartar.",
+      "criteria": {
+       "resumir": "só a conclusão ainda importa e cabe em 1 linha (onde fica algo, que a suíte passou, o trecho da regra que vale); o conteúdo longo pode sair",
+       "descartar": "não ajuda mais na tarefa: versão antiga de arquivo editado depois, erro já corrigido, saída de outro assunto, ruído de instalação ou inicialização, listagem de pastas, busca sem resultado útil",
+       "manter": "o agente ainda vai usar este conteúdo inteiro para terminar a tarefa: a versão atual do arquivo que vai editar, a falha de teste ainda aberta, o plano, uma instrução do usuário"
+      }
+     },
+     "pista": {
+      "type": "noul",
+      "instructions": "Este resultado mostra diretamente o problema da tarefa atual (a linha que causa o erro ou a falha que ainda precisa passar)?"
+     }
+    }
+   },
+   "erro": null
+  },
+  {
+   "n": 91,
+   "id": "redacao-blind14",
+   "tipo": "modelo",
+   "titulo": "Live Essay Coach (blind 14)",
+   "emoji": "✍️",
+   "categoria": "educacao",
+   "resumo": "While the student writes, each paragraph is checked: has a thesis? has evidence? does the intervention proposal have all 5 elements?",
+   "modelo": true,
+   "motor": "aovivo",
+   "decisoes": 8,
+   "origem": "exemplos",
+   "com_gabarito": true,
+   "casos": [
+    {
+     "request": {
+      "state": {
+       "contexto": {
+        "tema": "Caminhos para combater o desperdício de alimentos no Brasil",
+        "tipo_de_texto": "redação dissertativo-argumentativa do ENEM, conferida um parágrafo por vez (introdução, desenvolvimento ou conclusão)",
+        "proposta_de_intervencao": "a proposta completa tem 5 elementos: agente (quem faz), ação (o que faz), meio ou modo (como faz), finalidade (para quê) e detalhamento (uma informação a mais sobre um dos elementos)"
+       },
+       "texto": "O desperdício de alimentos é um problema grave no Brasil. Todos os dias, toneladas de comida são jogadas fora enquanto muitas pessoas passam fome. É preciso refletir sobre essa questão."
+      },
+      "questions": {
+       "c5": {
+        "type": "choice",
+        "instructions": "Competência 5 do ENEM (proposta de intervenção) neste parágrafo. Os 5 elementos são: agente (quem faz), ação (o que faz), meio ou modo (como faz), finalidade (para quê) e detalhamento (uma informação a mais sobre um dos elementos). Regra: completa = a proposta tem os 5 elementos; parcial = há proposta de ação, mas falta pelo menos um elemento; ausente = o parágrafo não propõe nenhuma ação (normal em introdução e desenvolvimento).",
+        "criteria": {
+         "completa": "tem os 5 elementos: agente, ação, meio, finalidade e detalhamento",
+         "parcial": "propõe uma ação, mas falta pelo menos um dos 5 elementos",
+         "ausente": "o parágrafo não propõe nenhuma ação para resolver o problema"
+        }
+       },
+       "tese": {
+        "type": "noul",
+        "instructions": "Este parágrafo apresenta a tese do texto: uma frase com o ponto de vista do autor sobre o problema e as causas que ele vai defender (ex.: \"esse cenário é causado por X e por Y\")? Só repetir o tema, falar de forma genérica ou propor solução não é tese."
+       },
+       "repertorio": {
+        "type": "noul",
+        "instructions": "Este parágrafo usa repertório sociocultural: cita pelo nome uma lei, a Constituição, um dado com fonte, um autor, uma obra ou um fato histórico?"
+       },
+       "agente": {
+        "type": "noul",
+        "instructions": "O parágrafo propõe uma ação para resolver o problema E diz QUEM deve fazê-la (o agente: governo, secretarias, escolas, mídia, empresas, ONGs, famílias)? Se não há proposta de ação, responda não."
+       },
+       "acao": {
+        "type": "noul",
+        "instructions": "O parágrafo propõe O QUE deve ser feito para enfrentar o problema (uma ação concreta)? Descrever o problema ou dizer só que \"medidas são necessárias\" não conta."
+       },
+       "meio": {
+        "type": "noul",
+        "instructions": "Na proposta, o parágrafo diz COMO a ação será feita, o meio ou modo (ex.: \"por meio de campanhas\", \"mediante parcerias\", \"com oficinas\")? Se não há proposta, responda não."
+       },
+       "finalidade": {
+        "type": "noul",
+        "instructions": "Na proposta, o parágrafo diz PARA QUÊ a ação será feita, o efeito esperado (ex.: \"a fim de\", \"para que\", \"com o objetivo de\")? Se não há proposta, responda não."
+       },
+       "detalhamento": {
+        "type": "noul",
+        "instructions": "Na proposta, o parágrafo traz um detalhamento: uma informação a mais sobre o agente, a ação, o meio ou a finalidade (ex.: quem conduz, onde, com que frequência, um exemplo)? Se não há proposta, responda não."
+       }
+      }
+     },
+     "esperado": {
+      "c5": "ausente",
+      "tese": false,
+      "repertorio": false,
+      "agente": false,
+      "acao": false,
+      "meio": false,
+      "finalidade": false,
+      "detalhamento": false
+     }
+    },
+    {
+     "request": {
+      "state": {
+       "contexto": {
+        "tema": "Caminhos para combater o desperdício de alimentos no Brasil",
+        "tipo_de_texto": "redação dissertativo-argumentativa do ENEM, conferida um parágrafo por vez (introdução, desenvolvimento ou conclusão)",
+        "proposta_de_intervencao": "a proposta completa tem 5 elementos: agente (quem faz), ação (o que faz), meio ou modo (como faz), finalidade (para quê) e detalhamento (uma informação a mais sobre um dos elementos)"
+       },
+       "texto": "Segundo dados da FAO, cerca de um terço dos alimentos produzidos no mundo é desperdiçado. No Brasil, esse cenário é causado, sobretudo, pela falta de educação para o consumo e pela cadeia de distribuição precária."
+      },
+      "questions": {
+       "c5": {
+        "type": "choice",
+        "instructions": "Competência 5 do ENEM (proposta de intervenção) neste parágrafo. Os 5 elementos são: agente (quem faz), ação (o que faz), meio ou modo (como faz), finalidade (para quê) e detalhamento (uma informação a mais sobre um dos elementos). Regra: completa = a proposta tem os 5 elementos; parcial = há proposta de ação, mas falta pelo menos um elemento; ausente = o parágrafo não propõe nenhuma ação (normal em introdução e desenvolvimento).",
+        "criteria": {
+         "completa": "tem os 5 elementos: agente, ação, meio, finalidade e detalhamento",
+         "parcial": "propõe uma ação, mas falta pelo menos um dos 5 elementos",
+         "ausente": "o parágrafo não propõe nenhuma ação para resolver o problema"
+        }
+       },
+       "tese": {
+        "type": "noul",
+        "instructions": "Este parágrafo apresenta a tese do texto: uma frase com o ponto de vista do autor sobre o problema e as causas que ele vai defender (ex.: \"esse cenário é causado por X e por Y\")? Só repetir o tema, falar de forma genérica ou propor solução não é tese."
+       },
+       "repertorio": {
+        "type": "noul",
+        "instructions": "Este parágrafo usa repertório sociocultural: cita pelo nome uma lei, a Constituição, um dado com fonte, um autor, uma obra ou um fato histórico?"
+       },
+       "agente": {
+        "type": "noul",
+        "instructions": "O parágrafo propõe uma ação para resolver o problema E diz QUEM deve fazê-la (o agente: governo, secretarias, escolas, mídia, empresas, ONGs, famílias)? Se não há proposta de ação, responda não."
+       },
+       "acao": {
+        "type": "noul",
+        "instructions": "O parágrafo propõe O QUE deve ser feito para enfrentar o problema (uma ação concreta)? Descrever o problema ou dizer só que \"medidas são necessárias\" não conta."
+       },
+       "meio": {
+        "type": "noul",
+        "instructions": "Na proposta, o parágrafo diz COMO a ação será feita, o meio ou modo (ex.: \"por meio de campanhas\", \"mediante parcerias\", \"com oficinas\")? Se não há proposta, responda não."
+       },
+       "finalidade": {
+        "type": "noul",
+        "instructions": "Na proposta, o parágrafo diz PARA QUÊ a ação será feita, o efeito esperado (ex.: \"a fim de\", \"para que\", \"com o objetivo de\")? Se não há proposta, responda não."
+       },
+       "detalhamento": {
+        "type": "noul",
+        "instructions": "Na proposta, o parágrafo traz um detalhamento: uma informação a mais sobre o agente, a ação, o meio ou a finalidade (ex.: quem conduz, onde, com que frequência, um exemplo)? Se não há proposta, responda não."
+       }
+      }
+     },
+     "esperado": {
+      "c5": "ausente",
+      "tese": true,
+      "repertorio": true,
+      "agente": false,
+      "acao": false,
+      "meio": false,
+      "finalidade": false,
+      "detalhamento": false
+     }
+    },
+    {
+     "request": {
+      "state": {
+       "contexto": {
+        "tema": "Caminhos para combater o desperdício de alimentos no Brasil",
+        "tipo_de_texto": "redação dissertativo-argumentativa do ENEM, conferida um parágrafo por vez (introdução, desenvolvimento ou conclusão)",
+        "proposta_de_intervencao": "a proposta completa tem 5 elementos: agente (quem faz), ação (o que faz), meio ou modo (como faz), finalidade (para quê) e detalhamento (uma informação a mais sobre um dos elementos)"
+       },
+       "texto": "O governo federal deve criar uma campanha nacional para reduzir o desperdício de alimentos."
+      },
+      "questions": {
+       "c5": {
+        "type": "choice",
+        "instructions": "Competência 5 do ENEM (proposta de intervenção) neste parágrafo. Os 5 elementos são: agente (quem faz), ação (o que faz), meio ou modo (como faz), finalidade (para quê) e detalhamento (uma informação a mais sobre um dos elementos). Regra: completa = a proposta tem os 5 elementos; parcial = há proposta de ação, mas falta pelo menos um elemento; ausente = o parágrafo não propõe nenhuma ação (normal em introdução e desenvolvimento).",
+        "criteria": {
+         "completa": "tem os 5 elementos: agente, ação, meio, finalidade e detalhamento",
+         "parcial": "propõe uma ação, mas falta pelo menos um dos 5 elementos",
+         "ausente": "o parágrafo não propõe nenhuma ação para resolver o problema"
+        }
+       },
+       "tese": {
+        "type": "noul",
+        "instructions": "Este parágrafo apresenta a tese do texto: uma frase com o ponto de vista do autor sobre o problema e as causas que ele vai defender (ex.: \"esse cenário é causado por X e por Y\")? Só repetir o tema, falar de forma genérica ou propor solução não é tese."
+       },
+       "repertorio": {
+        "type": "noul",
+        "instructions": "Este parágrafo usa repertório sociocultural: cita pelo nome uma lei, a Constituição, um dado com fonte, um autor, uma obra ou um fato histórico?"
+       },
+       "agente": {
+        "type": "noul",
+        "instructions": "O parágrafo propõe uma ação para resolver o problema E diz QUEM deve fazê-la (o agente: governo, secretarias, escolas, mídia, empresas, ONGs, famílias)? Se não há proposta de ação, responda não."
+       },
+       "acao": {
+        "type": "noul",
+        "instructions": "O parágrafo propõe O QUE deve ser feito para enfrentar o problema (uma ação concreta)? Descrever o problema ou dizer só que \"medidas são necessárias\" não conta."
+       },
+       "meio": {
+        "type": "noul",
+        "instructions": "Na proposta, o parágrafo diz COMO a ação será feita, o meio ou modo (ex.: \"por meio de campanhas\", \"mediante parcerias\", \"com oficinas\")? Se não há proposta, responda não."
+       },
+       "finalidade": {
+        "type": "noul",
+        "instructions": "Na proposta, o parágrafo diz PARA QUÊ a ação será feita, o efeito esperado (ex.: \"a fim de\", \"para que\", \"com o objetivo de\")? Se não há proposta, responda não."
+       },
+       "detalhamento": {
+        "type": "noul",
+        "instructions": "Na proposta, o parágrafo traz um detalhamento: uma informação a mais sobre o agente, a ação, o meio ou a finalidade (ex.: quem conduz, onde, com que frequência, um exemplo)? Se não há proposta, responda não."
+       }
+      }
+     },
+     "esperado": {
+      "c5": "parcial",
+      "tese": false,
+      "repertorio": false,
+      "agente": true,
+      "acao": true,
+      "meio": false,
+      "finalidade": true,
+      "detalhamento": false
+     }
+    },
+    {
+     "request": {
+      "state": {
+       "contexto": {
+        "tema": "Caminhos para combater o desperdício de alimentos no Brasil",
+        "tipo_de_texto": "redação dissertativo-argumentativa do ENEM, conferida um parágrafo por vez (introdução, desenvolvimento ou conclusão)",
+        "proposta_de_intervencao": "a proposta completa tem 5 elementos: agente (quem faz), ação (o que faz), meio ou modo (como faz), finalidade (para quê) e detalhamento (uma informação a mais sobre um dos elementos)"
+       },
+       "texto": "Cabe ao Ministério do Meio Ambiente, em parceria com as prefeituras, implementar programas de coleta seletiva de alimentos, por meio de oficinas comunitárias semanais, a fim de destinar as sobras a famílias em situação de insegurança alimentar."
+      },
+      "questions": {
+       "c5": {
+        "type": "choice",
+        "instructions": "Competência 5 do ENEM (proposta de intervenção) neste parágrafo. Os 5 elementos são: agente (quem faz), ação (o que faz), meio ou modo (como faz), finalidade (para quê) e detalhamento (uma informação a mais sobre um dos elementos). Regra: completa = a proposta tem os 5 elementos; parcial = há proposta de ação, mas falta pelo menos um elemento; ausente = o parágrafo não propõe nenhuma ação (normal em introdução e desenvolvimento).",
+        "criteria": {
+         "completa": "tem os 5 elementos: agente, ação, meio, finalidade e detalhamento",
+         "parcial": "propõe uma ação, mas falta pelo menos um dos 5 elementos",
+         "ausente": "o parágrafo não propõe nenhuma ação para resolver o problema"
+        }
+       },
+       "tese": {
+        "type": "noul",
+        "instructions": "Este parágrafo apresenta a tese do texto: uma frase com o ponto de vista do autor sobre o problema e as causas que ele vai defender (ex.: \"esse cenário é causado por X e por Y\")? Só repetir o tema, falar de forma genérica ou propor solução não é tese."
+       },
+       "repertorio": {
+        "type": "noul",
+        "instructions": "Este parágrafo usa repertório sociocultural: cita pelo nome uma lei, a Constituição, um dado com fonte, um autor, uma obra ou um fato histórico?"
+       },
+       "agente": {
+        "type": "noul",
+        "instructions": "O parágrafo propõe uma ação para resolver o problema E diz QUEM deve fazê-la (o agente: governo, secretarias, escolas, mídia, empresas, ONGs, famílias)? Se não há proposta de ação, responda não."
+       },
+       "acao": {
+        "type": "noul",
+        "instructions": "O parágrafo propõe O QUE deve ser feito para enfrentar o problema (uma ação concreta)? Descrever o problema ou dizer só que \"medidas são necessárias\" não conta."
+       },
+       "meio": {
+        "type": "noul",
+        "instructions": "Na proposta, o parágrafo diz COMO a ação será feita, o meio ou modo (ex.: \"por meio de campanhas\", \"mediante parcerias\", \"com oficinas\")? Se não há proposta, responda não."
+       },
+       "finalidade": {
+        "type": "noul",
+        "instructions": "Na proposta, o parágrafo diz PARA QUÊ a ação será feita, o efeito esperado (ex.: \"a fim de\", \"para que\", \"com o objetivo de\")? Se não há proposta, responda não."
+       },
+       "detalhamento": {
+        "type": "noul",
+        "instructions": "Na proposta, o parágrafo traz um detalhamento: uma informação a mais sobre o agente, a ação, o meio ou a finalidade (ex.: quem conduz, onde, com que frequência, um exemplo)? Se não há proposta, responda não."
+       }
+      }
+     },
+     "esperado": {
+      "c5": "completa",
+      "tese": false,
+      "repertorio": false,
+      "agente": true,
+      "acao": true,
+      "meio": true,
+      "finalidade": true,
+      "detalhamento": true
+     }
+    },
+    {
+     "request": {
+      "state": {
+       "contexto": {
+        "tema": "Caminhos para combater o desperdício de alimentos no Brasil",
+        "tipo_de_texto": "redação dissertativo-argumentativa do ENEM, conferida um parágrafo por vez (introdução, desenvolvimento ou conclusão)",
+        "proposta_de_intervencao": "a proposta completa tem 5 elementos: agente (quem faz), ação (o que faz), meio ou modo (como faz), finalidade (para quê) e detalhamento (uma informação a mais sobre um dos elementos)"
+       },
+       "texto": "A Constituição Federal de 1988 garante a alimentação como direito social. Esse cenário é causado, sobretudo, pela falta de políticas públicas de redistribuição de alimentos e pelo desperdício nas etapas de transporte e armazenamento."
+      },
+      "questions": {
+       "c5": {
+        "type": "choice",
+        "instructions": "Competência 5 do ENEM (proposta de intervenção) neste parágrafo. Os 5 elementos são: agente (quem faz), ação (o que faz), meio ou modo (como faz), finalidade (para quê) e detalhamento (uma informação a mais sobre um dos elementos). Regra: completa = a proposta tem os 5 elementos; parcial = há proposta de ação, mas falta pelo menos um elemento; ausente = o parágrafo não propõe nenhuma ação (normal em introdução e desenvolvimento).",
+        "criteria": {
+         "completa": "tem os 5 elementos: agente, ação, meio, finalidade e detalhamento",
+         "parcial": "propõe uma ação, mas falta pelo menos um dos 5 elementos",
+         "ausente": "o parágrafo não propõe nenhuma ação para resolver o problema"
+        }
+       },
+       "tese": {
+        "type": "noul",
+        "instructions": "Este parágrafo apresenta a tese do texto: uma frase com o ponto de vista do autor sobre o problema e as causas que ele vai defender (ex.: \"esse cenário é causado por X e por Y\")? Só repetir o tema, falar de forma genérica ou propor solução não é tese."
+       },
+       "repertorio": {
+        "type": "noul",
+        "instructions": "Este parágrafo usa repertório sociocultural: cita pelo nome uma lei, a Constituição, um dado com fonte, um autor, uma obra ou um fato histórico?"
+       },
+       "agente": {
+        "type": "noul",
+        "instructions": "O parágrafo propõe uma ação para resolver o problema E diz QUEM deve fazê-la (o agente: governo, secretarias, escolas, mídia, empresas, ONGs, famílias)? Se não há proposta de ação, responda não."
+       },
+       "acao": {
+        "type": "noul",
+        "instructions": "O parágrafo propõe O QUE deve ser feito para enfrentar o problema (uma ação concreta)? Descrever o problema ou dizer só que \"medidas são necessárias\" não conta."
+       },
+       "meio": {
+        "type": "noul",
+        "instructions": "Na proposta, o parágrafo diz COMO a ação será feita, o meio ou modo (ex.: \"por meio de campanhas\", \"mediante parcerias\", \"com oficinas\")? Se não há proposta, responda não."
+       },
+       "finalidade": {
+        "type": "noul",
+        "instructions": "Na proposta, o parágrafo diz PARA QUÊ a ação será feita, o efeito esperado (ex.: \"a fim de\", \"para que\", \"com o objetivo de\")? Se não há proposta, responda não."
+       },
+       "detalhamento": {
+        "type": "noul",
+        "instructions": "Na proposta, o parágrafo traz um detalhamento: uma informação a mais sobre o agente, a ação, o meio ou a finalidade (ex.: quem conduz, onde, com que frequência, um exemplo)? Se não há proposta, responda não."
+       }
+      }
+     },
+     "esperado": {
+      "c5": "ausente",
+      "tese": true,
+      "repertorio": true,
+      "agente": false,
+      "acao": false,
+      "meio": false,
+      "finalidade": false,
+      "detalhamento": false
+     }
+    },
+    {
+     "request": {
+      "state": {
+       "contexto": {
+        "tema": "Caminhos para combater o desperdício de alimentos no Brasil",
+        "tipo_de_texto": "redação dissertativo-argumentativa do ENEM, conferida um parágrafo por vez (introdução, desenvolvimento ou conclusão)",
+        "proposta_de_intervencao": "a proposta completa tem 5 elementos: agente (quem faz), ação (o que faz), meio ou modo (como faz), finalidade (para quê) e detalhamento (uma informação a mais sobre um dos elementos)"
+       },
+       "texto": "As escolas públicas devem distribuir cartilhas sobre aproveitamento integral dos alimentos, por meio de aulas práticas de culinária, com acompanhamento de nutricionistas."
+      },
+      "questions": {
+       "c5": {
+        "type": "choice",
+        "instructions": "Competência 5 do ENEM (proposta de intervenção) neste parágrafo. Os 5 elementos são: agente (quem faz), ação (o que faz), meio ou modo (como faz), finalidade (para quê) e detalhamento (uma informação a mais sobre um dos elementos). Regra: completa = a proposta tem os 5 elementos; parcial = há proposta de ação, mas falta pelo menos um elemento; ausente = o parágrafo não propõe nenhuma ação (normal em introdução e desenvolvimento).",
+        "criteria": {
+         "completa": "tem os 5 elementos: agente, ação, meio, finalidade e detalhamento",
+         "parcial": "propõe uma ação, mas falta pelo menos um dos 5 elementos",
+         "ausente": "o parágrafo não propõe nenhuma ação para resolver o problema"
+        }
+       },
+       "tese": {
+        "type": "noul",
+        "instructions": "Este parágrafo apresenta a tese do texto: uma frase com o ponto de vista do autor sobre o problema e as causas que ele vai defender (ex.: \"esse cenário é causado por X e por Y\")? Só repetir o tema, falar de forma genérica ou propor solução não é tese."
+       },
+       "repertorio": {
+        "type": "noul",
+        "instructions": "Este parágrafo usa repertório sociocultural: cita pelo nome uma lei, a Constituição, um dado com fonte, um autor, uma obra ou um fato histórico?"
+       },
+       "agente": {
+        "type": "noul",
+        "instructions": "O parágrafo propõe uma ação para resolver o problema E diz QUEM deve fazê-la (o agente: governo, secretarias, escolas, mídia, empresas, ONGs, famílias)? Se não há proposta de ação, responda não."
+       },
+       "acao": {
+        "type": "noul",
+        "instructions": "O parágrafo propõe O QUE deve ser feito para enfrentar o problema (uma ação concreta)? Descrever o problema ou dizer só que \"medidas são necessárias\" não conta."
+       },
+       "meio": {
+        "type": "noul",
+        "instructions": "Na proposta, o parágrafo diz COMO a ação será feita, o meio ou modo (ex.: \"por meio de campanhas\", \"mediante parcerias\", \"com oficinas\")? Se não há proposta, responda não."
+       },
+       "finalidade": {
+        "type": "noul",
+        "instructions": "Na proposta, o parágrafo diz PARA QUÊ a ação será feita, o efeito esperado (ex.: \"a fim de\", \"para que\", \"com o objetivo de\")? Se não há proposta, responda não."
+       },
+       "detalhamento": {
+        "type": "noul",
+        "instructions": "Na proposta, o parágrafo traz um detalhamento: uma informação a mais sobre o agente, a ação, o meio ou a finalidade (ex.: quem conduz, onde, com que frequência, um exemplo)? Se não há proposta, responda não."
+       }
+      }
+     },
+     "esperado": {
+      "c5": "parcial",
+      "tese": false,
+      "repertorio": false,
+      "agente": true,
+      "acao": true,
+      "meio": true,
+      "finalidade": false,
+      "detalhamento": true
+     }
+    },
+    {
+     "request": {
+      "state": {
+       "contexto": {
+        "tema": "Caminhos para combater o desperdício de alimentos no Brasil",
+        "tipo_de_texto": "redação dissertativo-argumentativa do ENEM, conferida um parágrafo por vez (introdução, desenvolvimento ou conclusão)",
+        "proposta_de_intervencao": "a proposta completa tem 5 elementos: agente (quem faz), ação (o que faz), meio ou modo (como faz), finalidade (para quê) e detalhamento (uma informação a mais sobre um dos elementos)"
+       },
+       "texto": "É urgente que medidas sejam tomadas para acabar com o desperdício de alimentos no país."
+      },
+      "questions": {
+       "c5": {
+        "type": "choice",
+        "instructions": "Competência 5 do ENEM (proposta de intervenção) neste parágrafo. Os 5 elementos são: agente (quem faz), ação (o que faz), meio ou modo (como faz), finalidade (para quê) e detalhamento (uma informação a mais sobre um dos elementos). Regra: completa = a proposta tem os 5 elementos; parcial = há proposta de ação, mas falta pelo menos um elemento; ausente = o parágrafo não propõe nenhuma ação (normal em introdução e desenvolvimento).",
+        "criteria": {
+         "completa": "tem os 5 elementos: agente, ação, meio, finalidade e detalhamento",
+         "parcial": "propõe uma ação, mas falta pelo menos um dos 5 elementos",
+         "ausente": "o parágrafo não propõe nenhuma ação para resolver o problema"
+        }
+       },
+       "tese": {
+        "type": "noul",
+        "instructions": "Este parágrafo apresenta a tese do texto: uma frase com o ponto de vista do autor sobre o problema e as causas que ele vai defender (ex.: \"esse cenário é causado por X e por Y\")? Só repetir o tema, falar de forma genérica ou propor solução não é tese."
+       },
+       "repertorio": {
+        "type": "noul",
+        "instructions": "Este parágrafo usa repertório sociocultural: cita pelo nome uma lei, a Constituição, um dado com fonte, um autor, uma obra ou um fato histórico?"
+       },
+       "agente": {
+        "type": "noul",
+        "instructions": "O parágrafo propõe uma ação para resolver o problema E diz QUEM deve fazê-la (o agente: governo, secretarias, escolas, mídia, empresas, ONGs, famílias)? Se não há proposta de ação, responda não."
+       },
+       "acao": {
+        "type": "noul",
+        "instructions": "O parágrafo propõe O QUE deve ser feito para enfrentar o problema (uma ação concreta)? Descrever o problema ou dizer só que \"medidas são necessárias\" não conta."
+       },
+       "meio": {
+        "type": "noul",
+        "instructions": "Na proposta, o parágrafo diz COMO a ação será feita, o meio ou modo (ex.: \"por meio de campanhas\", \"mediante parcerias\", \"com oficinas\")? Se não há proposta, responda não."
+       },
+       "finalidade": {
+        "type": "noul",
+        "instructions": "Na proposta, o parágrafo diz PARA QUÊ a ação será feita, o efeito esperado (ex.: \"a fim de\", \"para que\", \"com o objetivo de\")? Se não há proposta, responda não."
+       },
+       "detalhamento": {
+        "type": "noul",
+        "instructions": "Na proposta, o parágrafo traz um detalhamento: uma informação a mais sobre o agente, a ação, o meio ou a finalidade (ex.: quem conduz, onde, com que frequência, um exemplo)? Se não há proposta, responda não."
+       }
+      }
+     },
+     "esperado": {
+      "c5": "ausente",
+      "tese": false,
+      "repertorio": false,
+      "agente": false,
+      "acao": false,
+      "meio": false,
+      "finalidade": true,
+      "detalhamento": false
+     }
+    }
+   ],
+   "smoke": {
+    "state": {
+     "contexto": {
+      "tema": "Caminhos para combater o desperdício de alimentos no Brasil",
+      "tipo_de_texto": "redação dissertativo-argumentativa do ENEM, conferida um parágrafo por vez (introdução, desenvolvimento ou conclusão)",
+      "proposta_de_intervencao": "a proposta completa tem 5 elementos: agente (quem faz), ação (o que faz), meio ou modo (como faz), finalidade (para quê) e detalhamento (uma informação a mais sobre um dos elementos)"
+     },
+     "tarefa": "Enquanto o aluno escreve, cada parágrafo é conferido: tem tese? tem repertório? a proposta de intervenção tem os 5 elementos?",
+     "observacao": "validação de schema do modelo no ALR"
+    },
+    "questions": {
+     "c5": {
+      "type": "choice",
+      "instructions": "Competência 5 do ENEM (proposta de intervenção) neste parágrafo. Os 5 elementos são: agente (quem faz), ação (o que faz), meio ou modo (como faz), finalidade (para quê) e detalhamento (uma informação a mais sobre um dos elementos). Regra: completa = a proposta tem os 5 elementos; parcial = há proposta de ação, mas falta pelo menos um elemento; ausente = o parágrafo não propõe nenhuma ação (normal em introdução e desenvolvimento).",
+      "criteria": {
+       "completa": "tem os 5 elementos: agente, ação, meio, finalidade e detalhamento",
+       "parcial": "propõe uma ação, mas falta pelo menos um dos 5 elementos",
+       "ausente": "o parágrafo não propõe nenhuma ação para resolver o problema"
+      }
+     },
+     "tese": {
+      "type": "noul",
+      "instructions": "Este parágrafo apresenta a tese do texto: uma frase com o ponto de vista do autor sobre o problema e as causas que ele vai defender (ex.: \"esse cenário é causado por X e por Y\")? Só repetir o tema, falar de forma genérica ou propor solução não é tese."
+     },
+     "repertorio": {
+      "type": "noul",
+      "instructions": "Este parágrafo usa repertório sociocultural: cita pelo nome uma lei, a Constituição, um dado com fonte, um autor, uma obra ou um fato histórico?"
+     },
+     "agente": {
+      "type": "noul",
+      "instructions": "O parágrafo propõe uma ação para resolver o problema E diz QUEM deve fazê-la (o agente: governo, secretarias, escolas, mídia, empresas, ONGs, famílias)? Se não há proposta de ação, responda não."
+     },
+     "acao": {
+      "type": "noul",
+      "instructions": "O parágrafo propõe O QUE deve ser feito para enfrentar o problema (uma ação concreta)? Descrever o problema ou dizer só que \"medidas são necessárias\" não conta."
+     },
+     "meio": {
+      "type": "noul",
+      "instructions": "Na proposta, o parágrafo diz COMO a ação será feita, o meio ou modo (ex.: \"por meio de campanhas\", \"mediante parcerias\", \"com oficinas\")? Se não há proposta, responda não."
+     },
+     "finalidade": {
+      "type": "noul",
+      "instructions": "Na proposta, o parágrafo diz PARA QUÊ a ação será feita, o efeito esperado (ex.: \"a fim de\", \"para que\", \"com o objetivo de\")? Se não há proposta, responda não."
+     },
+     "detalhamento": {
+      "type": "noul",
+      "instructions": "Na proposta, o parágrafo traz um detalhamento: uma informação a mais sobre o agente, a ação, o meio ou a finalidade (ex.: quem conduz, onde, com que frequência, um exemplo)? Se não há proposta, responda não."
+     }
+    }
+   },
+   "erro": null
+  }
+ ]
+}
