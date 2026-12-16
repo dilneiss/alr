@@ -1,13 +1,13 @@
 // Classificador de Catálogo — cada título bagunçado de produto vai para a categoria certa da loja, com o público e o aviso de título ruim.
 // Para adaptar: troque as opções de "categoria" pelas categorias da sua loja (até 7), as regras na pergunta e cole os títulos do seu fornecedor em "dados".
 const CATEGORIAS = [
-  { id: 'casa_cozinha', rotulo: 'Casa e cozinha', icone: '🍳', cor: '#f59e0b', desc: 'panelas, utensílios, cama, mesa e banho, organização, decoração' },
-  { id: 'eletronicos', rotulo: 'Eletrônicos', icone: '🎧', cor: '#60a5fa', desc: 'fones, carregadores, cabos, caixas de som, smartwatch, acessórios de celular e computador' },
-  { id: 'moda', rotulo: 'Moda', icone: '👗', cor: '#f472b6', desc: 'roupas, calçados, bolsas e acessórios de vestir, inclusive esportivos, infantis e de bebê' },
-  { id: 'beleza', rotulo: 'Beleza', icone: '💄', cor: '#e879f9', desc: 'maquiagem, skincare, perfume, cabelo, barbear e aparelhos de cuidado pessoal (secador, chapinha)' },
-  { id: 'esporte', rotulo: 'Esporte e lazer', icone: '🏋️', cor: '#34d399', desc: 'equipamento de academia, ioga, ciclismo, trilha e camping (sem roupas e calçados)' },
+  { id: 'casa_cozinha', rotulo: 'Home and kitchen', icone: '🍳', cor: '#f59e0b', desc: 'cookware, utensils, bedding, tableware, bath items, organization, and decor' },
+  { id: 'eletronicos', rotulo: 'Electronics', icone: '🎧', cor: '#60a5fa', desc: 'headphones, chargers, cables, speakers, smartwatches, phone and computer accessories' },
+  { id: 'moda', rotulo: 'Fashion', icone: '👗', cor: '#f472b6', desc: 'clothing, shoes, bags, and wearable accessories, including sportswear, children’s and baby items' },
+  { id: 'beleza', rotulo: 'Beauty', icone: '💄', cor: '#e879f9', desc: 'makeup, skincare, fragrance, hair care, shaving, and personal-care devices such as dryers and flat irons' },
+  { id: 'esporte', rotulo: 'Sports and outdoors', icone: '🏋️', cor: '#34d399', desc: 'gym, yoga, cycling, hiking, and camping equipment, excluding clothing and shoes' },
   { id: 'pet', rotulo: 'Pet', icone: '🐾', cor: '#fb923c', desc: 'tudo para cães, gatos e outros animais: ração, coleira, cama, arranhador, brinquedo de pet' },
-  { id: 'outro', rotulo: 'Outro', icone: '❓', cor: '#94a3b8', desc: 'produto de outro tipo (ferramenta, papelaria, material escolar, automotivo) ou título sem nenhuma pista do que é (ex.: "item novo lote 45")' },
+  { id: 'outro', rotulo: 'Other', icone: '❓', cor: '#94a3b8', desc: 'another product type (tools, stationery, school supplies, automotive) or a title with no clue about the item (e.g. "new item batch 45")' },
 ];
 const LIMIAR_REVISAO = 0.7;
 
@@ -18,49 +18,49 @@ export default {
   categoria: 'vendas',
   ordem: 28,
   resumo: 'The supplier spreadsheet arrives a mess and every product lands in the right category, with an audience and a warning about a bad title.',
-  descricao: 'O Jev lê cada título de produto, do jeito que veio do fornecedor, e decide a categoria da loja, o público e se o título precisa ser reescrito antes de ir para o marketplace. Milhares de itens por minuto, sempre numa categoria que existe; o que fica em dúvida vai para revisão em vez de cair na categoria errada.',
-  marcas: ['volume', 'lista fechada', 'limiar'],
+  descricao: 'Jev reads each product title exactly as it came from the supplier and chooses the store category, intended audience, and whether the title needs rewriting before it goes to the marketplace. Thousands of items per minute, always assigned to an existing category; uncertain cases go to review instead of landing in the wrong category.',
+  marcas: ['volume', 'closed list', 'threshold'],
   motor: 'fluxo',
   tema: { acento: '#65a30d', acento2: '#2dd4bf' },
 
   contexto: {
-    loja: 'Bazar Estrela — loja de variedades que vende no próprio site e em marketplaces',
-    tarefa: 'cadastrar a planilha nova do fornecedor: cada produto precisa de categoria, público e um título limpo',
+    loja: 'Bazar Estrela — a variety store that sells on its own website and on marketplaces',
+    tarefa: 'process the supplier’s new spreadsheet: every product needs a category, an audience, and a clean title',
   },
 
   decisoes: [
     {
       id: 'categoria', tipo: 'choice', titulo: 'Categoria',
-      pergunta: 'Em qual categoria da loja este produto deve ser cadastrado? Regras: roupa e calçado, mesmo esportivo ou infantil → moda; aparelho eletrônico, mesmo de esporte (smartwatch, fone) → eletrônicos; aparelho de cuidado pessoal (secador, barbeador, chapinha) → beleza; equipamento de exercício, trilha ou camping → esporte e lazer; tudo para animais → pet; ferramenta, papelaria, material escolar, automotivo ou título sem nenhuma pista do produto → outro. Título bagunçado (caixa alta, abreviação) não muda a categoria.',
+      pergunta: 'Which store category should this product be assigned to? Rules: clothing and shoes, including sportswear and children’s items → fashion; electronic devices, including sports devices such as smartwatches and headphones → electronics; personal-care devices such as hair dryers, shavers, and flat irons → beauty; exercise, hiking, or camping equipment → sports and outdoors; anything for animals → pet; tools, stationery, school supplies, automotive items, or a title with no clue about the product → other. A messy title (uppercase or abbreviations) does not change the category.',
       opcoes: CATEGORIAS,
     },
     {
-      id: 'publico', tipo: 'choice', titulo: 'Público',
-      pergunta: 'Para quem é este produto? Regras: o título diz o gênero ("feminino", "fem", "masculino", "masc", "Dia dos Pais") → esse público; criança ou bebê → infantil; sem gênero nem idade no título (casa, eletrônicos, pet, equipamento de esporte) → todos.',
+      id: 'publico', tipo: 'choice', titulo: 'Audience',
+      pergunta: 'Who is this product for? Rules: if the title names a gender in English or Portuguese ("women’s", "women", "feminino", "fem", "men’s", "men", "masculino", "masc", "Father’s Day", "Dia dos Pais") → that audience; a child or baby → children; if the title gives no gender or age (home, electronics, pet, sports equipment) → everyone.',
       opcoes: [
-        { id: 'todos', rotulo: 'todos', icone: '🧑‍🤝‍🧑', tom: 'info', desc: 'sem gênero nem idade definidos: qualquer pessoa ou a casa toda' },
-        { id: 'feminino', rotulo: 'feminino', icone: '👩', tom: 'acento', desc: 'produto para mulheres' },
-        { id: 'masculino', rotulo: 'masculino', icone: '👨', tom: 'acento', desc: 'produto para homens' },
-        { id: 'infantil', rotulo: 'infantil', icone: '🧒', tom: 'acento', desc: 'produto para crianças ou bebês' },
+        { id: 'todos', rotulo: 'Everyone', icone: '🧑‍🤝‍🧑', tom: 'info', desc: 'no gender or age specified: for anyone or the whole household' },
+        { id: 'feminino', rotulo: 'Women', icone: '👩', tom: 'acento', desc: 'product for women' },
+        { id: 'masculino', rotulo: 'Men', icone: '👨', tom: 'acento', desc: 'product for men' },
+        { id: 'infantil', rotulo: 'Children', icone: '🧒', tom: 'acento', desc: 'product for children or babies' },
       ],
     },
     {
-      id: 'titulo_ruim', tipo: 'noul', titulo: 'Título ruim', rotulo: 'reescrever título', icone: '✏️', tom: 'ruim', alerta: true,
-      pergunta: 'Este título precisa ser reescrito antes de ir para o marketplace? Sim se: está todo em CAIXA ALTA ou todo em minúsculas; tem "promoção", "barato", "envio imediato", "original" ou "!!!"; usa abreviações como "c/", "p/", "pç", "fem", "masc"; ou não diz claramente o que é o produto.',
+      id: 'titulo_ruim', tipo: 'noul', titulo: 'Poor title', rotulo: 'rewrite title', icone: '✏️', tom: 'ruim', alerta: true,
+      pergunta: 'Does this title need to be rewritten before it goes to the marketplace? Answer yes if it is ALL UPPERCASE or all lowercase; contains promotional wording such as the Portuguese fixture terms "promoção", "barato", "envio imediato", or "original", or "!!!"; uses abbreviations such as the Portuguese "c/", "p/", "pç", "fem", or "masc"; or does not clearly say what the product is.',
     },
   ],
 
   fluxo: {
     colunas: 'categoria',
-    rotuloItem: 'Título do produto',
+    rotuloItem: 'Product title',
     lote: 4,
     ritmo: 3600,
-    humano: { limiar: LIMIAR_REVISAO, rotulo: 'Revisar categoria', icone: '🙋' },
+    humano: { limiar: LIMIAR_REVISAO, rotulo: 'Review category', icone: '🙋' },
     cartao: { titulo: 'titulo', subtitulo: 'fornecedor', meta: 'sku', valor: 'preco' },
     avatar: '📦',
-    entrada: { placeholder: 'Cole o título de um produto, do jeito que veio do fornecedor…', botao: 'Classificar' },
-    rotuloFeitos: 'produtos',
-    rotuloFila: 'Planilha do fornecedor',
+    entrada: { placeholder: 'Paste a product title exactly as it came from the supplier…', botao: 'Classify' },
+    rotuloFeitos: 'products',
+    rotuloFila: 'Supplier spreadsheet',
   },
   textoItem: (p) => p.titulo,
 
@@ -73,8 +73,8 @@ export default {
   resumoExtra(extra) {
     if (!extra.total) return [];
     return [
-      { rotulo: 'títulos para reescrever', valor: `${extra.ruins || 0} de ${extra.total}` },
-      { rotulo: 'categorias para revisar', valor: String(extra.revisar || 0) },
+      { rotulo: 'titles to rewrite', valor: `${extra.ruins || 0} of ${extra.total}` },
+      { rotulo: 'categories to review', valor: String(extra.revisar || 0) },
     ];
   },
 

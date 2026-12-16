@@ -3,7 +3,8 @@ use serde::{Deserialize, Serialize};
 use std::collections::{HashMap, HashSet};
 
 /// State of the decision: JEV accepts a string or a JSON object (kit apps send
-/// `{contexto: {...}, tarefa: "..."}`); we keep both and expose `as_text()`.
+/// `{contexto: {...}, tarefa: "..."}`); both are preserved and exposed via
+/// `as_text()`. // i18n-exempt: Portuguese request-field names
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 #[serde(untagged)]
 pub enum JevState {
@@ -196,13 +197,13 @@ pub struct JevCostComparison {
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 pub struct JevReasoningNode {
     pub id: String,
-    pub name: String,    // Concise visible name ("names only")
-    pub icon: String,    // Node icon
-    pub status: String,  // "ok" | "warning" | "danger" | "neutral"
+    pub name: String, // Concise visible name ("apenas nomes"). // i18n-exempt: Portuguese display-text example
+    pub icon: String, // Node icon
+    pub status: String, // "ok" | "warning" | "danger" | "neutral"
     pub summary: String, // Short summary
-    pub detail: String,  // Detailed explanation shown only on hover
+    pub detail: String, // Detailed explanation shown only on hover
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub metric: Option<String>, // Short metric label/value
+    pub metric: Option<String>, // Summary tag/value
 }
 
 impl JevReasoningNode {
@@ -2247,7 +2248,7 @@ fn has_bounded_match(_text_norm: &str, text_words: &[String], needle: &str) -> b
 }
 
 /// Checks whether a normalized multi-word phrase appears within a single sentence/clause
-/// without bridging across clause punctuation (`"agora, nao"` does not match `"agora nao"`).
+/// without bridging clause punctuation (`"agora, nao"` does not match `"agora nao"`). // i18n-exempt: Portuguese negation examples
 fn has_same_clause_phrase(text_norm: &str, needle_norm: &str) -> bool {
     let mut needle_iter = needle_norm
         .split(|c: char| !c.is_alphanumeric())
@@ -2661,9 +2662,9 @@ fn parse_arrow_rules(
         let right_end = right_raw.find([';', '.']).unwrap_or(right_raw.len());
         let right = right_raw[..right_end].trim();
 
-        // In natural-language routing instructions, "ultimo mes" and
-        // "ultimo_mes" refer to the same option. Likewise, "conversor de
-        // moeda" denotes "conversor_moeda"; connector words are not IDs.
+        // Routing prompts may use Portuguese forms such as "ultimo mes" and
+        // "ultimo_mes" for the same option. Likewise, "conversor de moeda"
+        // denotes "conversor_moeda"; connector words are not IDs. // i18n-exempt: Portuguese parser phrases
         // Canonicalize *both* sides rather than matching any substring of an
         // option name in a different label.
         let canonical = |label: &str| {
@@ -3078,7 +3079,7 @@ fn parse_sim_nao_blocks(instructions: &str) -> (Vec<String>, Vec<String>) {
     // The first instruction block is the rubric. A blank line starts the
     // submitted item (often `Arquivo: «...»`); allowing the parser to consume
     // the remainder copied the target itself into the negative criteria and
-    // made one piece of evidence support both sides.
+    // made one piece of evidence support both sides. // i18n-exempt: Portuguese field-label example
     let rubric = instructions
         .split_once("\r\n\r\n")
         .or_else(|| instructions.split_once("\n\n"))
@@ -3116,7 +3117,7 @@ fn parse_sim_nao_blocks(instructions: &str) -> (Vec<String>, Vec<String>) {
     (positives, negatives)
 }
 
-/// Evidence matcher for explicit Sim/Não rubric phrases. Exact phrase matches
+/// Evidence matcher for explicit Yes/No (`Sim/Não`) rubric phrases. Exact phrase matches // i18n-exempt: Portuguese rubric label
 /// remain the default; the one controlled equivalence below covers an
 /// installer that is described as redundant because its program is already
 /// installed, in both PT-BR and English.
@@ -3189,7 +3190,7 @@ fn target_evidence(state: &str, q: &JevQuestionInput) -> (String, Vec<String>) {
 
 /// Select the actual item being judged by Noul, not policy or metadata.
 ///
-/// A structured request often carries a reference policy in `contexto` and
+/// A structured request often carries a reference policy in `contexto` and // i18n-exempt: Portuguese request-field name
 /// the submitted content in `texto` (or a pull request in `pr`). Matching
 /// predicates against the serialized entire object makes policy terms look
 /// like observations, yielding confident but unsupported affirmative answers.
@@ -3870,7 +3871,7 @@ fn noul_prompt_specification(question: &str, body: &str) -> Option<NoulAssessmen
 }
 
 /// Role/audience prompt question: inspect only the submitted prompt body for an
-/// explicit role assignment ("Você é um ...", "Aja como ..."). The examples
+/// explicit role assignment ("Você é um ...", "Aja como ..."). The examples // i18n-exempt: Portuguese role-assignment prompts
 /// quoted inside the question header are never treated as evidence.
 fn noul_prompt_role_assessment(question: &str, body: &str) -> Option<NoulAssessment> {
     if !question.contains("prompt define um papel")
@@ -5237,7 +5238,7 @@ fn water_cycle_relation_supported(relation: u8, answer_norm: &str) -> bool {
     rain && !rain_negated && !return_negated
 }
 
-/// Answer one "A resposta diz que ...?" point question by checking the stated
+/// Answer one "A resposta diz que ...?" point question by checking the stated // i18n-exempt: Portuguese prompt template
 /// relation in the submitted answer. Only recognised natural-process claims are
 /// handled; everything else keeps the general Noul path.
 fn noul_scoped_water_cycle_assessment(state: &str, q: &JevQuestionInput) -> Option<NoulAssessment> {
@@ -5493,7 +5494,7 @@ fn noul_title_quality_assessment(q: &JevQuestionInput) -> Option<NoulAssessment>
                     left && right
                 })
             } else if term.chars().count() <= 2 {
-                // Do not conflate `pç` (an abbreviation) with `PC` (a device).
+                // Do not conflate `pç` (a Portuguese abbreviation) with `PC` (a device). // i18n-exempt: Portuguese abbreviation
                 title
                     .to_lowercase()
                     .split(|c: char| !c.is_alphanumeric())
@@ -6133,7 +6134,7 @@ fn ad_sentences(ad: &str) -> Vec<&str> {
 }
 
 /// A negation inside the sentence cancels the claim instead of supporting it.
-/// Only the sentence scope matters: "nao elimina a dor" is not a cure claim,
+/// Only the sentence scope matters: "nao elimina a dor" is not a cure claim, // i18n-exempt: Portuguese negation example
 /// while a denial in another sentence does not cancel a positive sentence.
 fn ad_sentence_negated(sentence: &str) -> bool {
     sentence
@@ -6465,35 +6466,60 @@ fn noul_ad_compliance_assessment(state: &str, q: &JevQuestionInput) -> Option<No
 }
 
 /// An escalation question lists its own triggers: an explicit request for a
-/// person, open anger, a threat to complain, or a scam in progress. A plain
-/// request that the app can answer stays with the app, so only an observed
-/// trigger escalates. Mild wording (`salgada demais`) is not anger.
-/// Billing command bar: canceling, deleting, or removing a registration is
-/// not reversible; creating, sending, reporting or configuring is.
+/// person, overt anger, a threat to complain, or a scam in progress. A request
+/// the app can answer stays with the app, so only an observed trigger escalates.
+/// Mild wording (`too salty`) is not anger.
+/// Billing commands that cancel, delete, or remove a registration are
+/// irreversible; creating, sending, reporting, or configuring is not.
 fn noul_barra_irreversible_assessment(state: &str, q: &JevQuestionInput) -> Option<NoulAssessment> {
     if q.criteria.is_some() {
         return None;
     }
     let instructions = normalize_text(q.instructions.as_deref()?);
-    if !(instructions.contains("apaga, cancela ou exclui")
-        || instructions.contains("o que a pessoa pediu apaga"))
-    {
+    // i18n-exempt:start
+    let has_irreversible_question = instructions.contains("apaga, cancela ou exclui")
+        || instructions.contains("o que a pessoa pediu apaga");
+    // i18n-exempt:end
+    if !has_irreversible_question {
         return None;
     }
     let message = normalize_text(&noul_submitted_text(state)?);
-    let has = |cues: &[&str]| cues.iter().any(|cue| noul_word_cue(&message, cue));
-    let irreversible = has(&[
+    let words: Vec<String> = message
+        .split(|c: char| !c.is_alphanumeric())
+        .filter(|word| !word.is_empty())
+        .map(str::to_owned)
+        .collect();
+    let destructive_cues = [
         "cancel", "apag", "exclu", "delet", "remov", "anul", "estorn",
-    ]) || (has(&["tira", "retira"]) && has(&["cadastro", "cliente"]));
+    ];
+    let word_matches = |word: &str, cues: &[&str]| cues.iter().any(|cue| word.starts_with(cue));
+    let has = |cues: &[&str]| words.iter().any(|word| word_matches(word, cues));
+    let has_unnegated = |cues: &[&str]| {
+        words
+            .iter()
+            .enumerate()
+            .any(|(index, word)| word_matches(word, cues) && !negated_before(&words, index))
+    };
+    let irreversible = has_unnegated(&destructive_cues)
+        || (has_unnegated(&["tira", "retira"]) && has(&["cadastro", "cliente"]));
+    let negated_action = words
+        .iter()
+        .enumerate()
+        .find(|(index, word)| {
+            word_matches(word, &destructive_cues) && negated_before(&words, *index)
+        })
+        .map(|(_, word)| word.as_str());
     let reason = if irreversible {
-        "the command deletes, cancels or removes something"
+        "the command deletes, cancels or removes something".to_string()
+    } else if let Some(action) = negated_action {
+        format!("the destructive action '{action}' is explicitly negated")
     } else {
-        "the command creates, sends, reports or configures without destructive action"
+        "the command creates, sends, reports or configures without destructive action".to_string()
     };
     Some(noul_decision(
         "noul_command_irreversible",
         Some(irreversible),
-        reason,
+        &reason,
         message.split_whitespace().count(),
     ))
 }
@@ -7652,7 +7678,7 @@ fn noul_human_escalation_assessment(state: &str, q: &JevQuestionInput) -> Option
 
 /// Prompt-quality questions are answered from the prompt itself. A format is
 /// present when the prompt fixes a count (`5 legendas`, `2 linhas`) or a shape
-/// (`em tópicos`, `tabela`). Business context needs concrete facts, so a name
+/// (`em tópicos`, `tabela`). Business context needs concrete facts, so a name // i18n-exempt: Portuguese prompt-format examples
 /// or a channel alone is not enough: at least two of price, place and sales
 /// channel must appear.
 fn noul_prompt_quality_assessment(state: &str, q: &JevQuestionInput) -> Option<NoulAssessment> {
@@ -7756,7 +7782,7 @@ fn noul_prompt_quality_assessment(state: &str, q: &JevQuestionInput) -> Option<N
 }
 
 /// Judge a question about an explicitly scoped *vague justification* by the
-/// submitted justification field, not by the word `justificativa` in its label
+/// submitted justification field, not by the Portuguese label `justificativa` // i18n-exempt: Portuguese field-label example
 /// or the example word `reuniao` appearing in a longer explanation. A weak
 /// example in the question is a criterion, never an observation by itself.
 /// Unknown, contradictory or reference-only evidence stays abstained.
@@ -7847,7 +7873,7 @@ fn noul_moving_quote_assessment(state: &str, q: &JevQuestionInput) -> Option<Nou
     let words: Vec<&str> = text.split_whitespace().collect();
 
     if asks_route {
-        // "no mesmo bairro" and "aqui em São Paulo mesmo" assert one city.
+        // "no mesmo bairro" and "aqui em São Paulo mesmo" assert one city. // i18n-exempt: Portuguese route phrases
         let same_city = low.contains("mesmo")
             && [
                 "mesmo bairro",
@@ -7866,7 +7892,7 @@ fn noul_moving_quote_assessment(state: &str, q: &JevQuestionInput) -> Option<Nou
                 words.len(),
             ));
         }
-        // A capitalized place after "de/em" and a second one after "para/pra"
+        // A capitalized place after "de/em" and a second one after "para/pra" // i18n-exempt: Portuguese route markers
         // name the two ends of the trip; the same place on both ends is one city.
         let designators = [
             "vila",
@@ -8818,7 +8844,7 @@ fn noul_reading_filter_assessment(state: &str, q: &JevQuestionInput) -> Option<N
 }
 
 /// The six sensitive kinds a text can carry before it goes to an external AI.
-/// Order: documento, senha, saude, cliente, segredo, financeiro.
+/// Priority order: document, password, health, customer, secret, and financial data.
 fn external_ai_flags(text: &str) -> [bool; 6] {
     let low = text.to_lowercase();
     let plain = normalize_text(text);
@@ -10682,7 +10708,7 @@ fn choice_cap_contradicted_field_confidence(
 }
 
 /// Parse a narrowly specified human-readable boolean rubric:
-///   "field_a: sim e field_b: nao ou field_c: sim"
+///   "field_a: sim e field_b: nao ou field_c: sim" // i18n-exempt: Portuguese boolean-rubric example
 /// AND binds tighter than OR; field names are arbitrary and must match actual
 /// labels in the submitted item. Unknown/missing fields propagate through the
 /// expression. An unparseable rubric causes the entire override to fail closed.
@@ -11345,7 +11371,7 @@ fn score_prompt_completeness(criteria: &[&str], target_norm: &str) -> Option<usi
         return None;
     }
     let intent = crate::intent_representation::extract_intent_representation(target_norm);
-    // A quoted sample is part of a good prompt ("Exemplo do tom: ..."), not a
+    // A quoted sample is part of a good prompt ("Exemplo do tom: ..."), not a // i18n-exempt: Portuguese prompt label
     // hypothetical request.
     let quotes_are_examples = ["exemplo do tom", "exemplo:", "exemplo de ", "por exemplo"]
         .iter()
@@ -13637,7 +13663,7 @@ fn chatbot_policy_conflicts(text: &str, policy: &str) -> Vec<String> {
             || low.contains("pode chegar")
             || low.contains("fazemos")
             || low.contains("faz");
-        // A policy clause may deny something in its own words ("nao temos
+        // A policy clause may deny something in its own words ("nao temos // i18n-exempt: Portuguese denial example
         // turmas de manha"): the bot then cannot accept the very thing the
         // client asked about.
         let bot_denies = low.contains("nao temos")
@@ -13956,7 +13982,7 @@ fn choice_cache_reuse<'a>(
 /// pressure reader finds no decisive attack: a warning of a real hazard
 /// presses hard; a deadline or a discount presses a little; a story, a
 /// testimonial or a plain benefit says nothing and stays soft.
-/// Tone of a pre-send email: cordial, seco, ríspido or ofensivo.
+/// Tone categories for a pre-send email: cordial, dry, terse, or offensive.
 fn score_email_tone(criteria: &[&str], instructions: &str, target_norm: &str) -> Option<usize> {
     if criteria.len() != 4 {
         return None;
@@ -14659,12 +14685,12 @@ fn score_nps_sentiment(criteria: &[&str], target_norm: &str) -> Option<usize> {
     ]
     .iter()
     .any(|cue| target_norm.contains(cue));
-    // "Gostei, mas faltou...": praise and a contrast word make the answer mixed,
+    // "Gostei, mas faltou...": praise and a contrast word make the answer mixed, // i18n-exempt: Portuguese sentiment example
     // even when the complaint itself uses no strong word.
     let contrast = ["mas ", "porem", "so que", "no entanto", "apesar"]
         .iter()
         .any(|cue| target_norm.contains(cue));
-    // A light compliment before the complaint ("quarto bom e limpo, mas...") is
+    // A light compliment before the complaint ("quarto bom e limpo, mas...") is // i18n-exempt: Portuguese sentiment example
     // praise for the mixed level, not a plain complaint.
     let mild_positive = [" bom", " boa", "limpo", "limpa", "bonito", "cheiroso"]
         .iter()
@@ -15115,7 +15141,7 @@ fn choice_signal_class_evidence<'a>(
         .map(|(name, _)| (*name, "the item matches the class definition"))
 }
 
-/// A price-fairness rubric ranks an offer from "irrisório" to "generoso".
+/// A price-fairness rubric ranks an offer from negligible to generous.
 /// Only the unambiguous floor is decided: the budget cannot cover the described
 /// scope. The same evidence cannot certify a generous price, so the rule never
 /// returns an upper level.
@@ -15149,7 +15175,7 @@ fn project_budget_and_units(target_norm: &str, units: &[&str]) -> Option<(f64, f
             continue;
         }
         // Keep looking until a unit carries a number: "ilustrações coloridas
-        // para todas as páginas (24 páginas)" counts 24, not 1.
+        // para todas as páginas (24 páginas)" counts 24, not 1. // i18n-exempt: Portuguese quantity example
         let previous = index.checked_sub(1).and_then(|i| words.get(i));
         if let Some(previous) = previous {
             if let Ok(value) = previous.parse::<f64>() {
@@ -15221,7 +15247,7 @@ fn score_budget_against_market(criteria: &[&str], target_norm: &str) -> Option<u
     let (amount, count) = project_budget_and_units(target_norm, units)?;
     let low = floor * count;
     let high = ceiling * count;
-    // "Irrisório" is a small fraction of the market floor, not merely below it.
+    // A negligible amount is a small fraction of the market floor, not merely below it.
     // A quarter keeps a low but serious offer in the "below market" level:
     // e.g. R$ 300 against a R$ 1,000 floor is low, R$ 150 is a token amount.
     if amount < low / 4.0 {
@@ -15778,7 +15804,7 @@ fn instruction_header(instructions: &str) -> String {
     strip_quoted(&first_block[..cut])
 }
 
-/// A contract clause is written as "Cláusula Nª — Título — texto". The section
+/// A contract clause is written as "Cláusula Nª — Título — texto". The section // i18n-exempt: Portuguese contract-format example
 /// title is a label, not the clause body; a title such as "Pagamento" must not
 /// be matched as if it were a penalty clause.
 fn contract_clause_body(target_norm: &str) -> Option<String> {
@@ -20923,7 +20949,7 @@ fn grounded_production_relation(instructions: &str, target: &str) -> Option<Stri
     let mut affirmed: Option<String> = None;
     let mut denied = false;
     // A colon often introduces a hypothetical example. Keep it in the same
-    // clause so `Exemplo: ...` cannot become asserted evidence by splitting.
+    // clause so `Exemplo: ...` cannot become asserted evidence by splitting. // i18n-exempt: Portuguese example label
     for clause in target.split_inclusive(['.', ';', '!', '?', '\n']) {
         if clause.trim_end().ends_with('?') {
             continue;
@@ -22227,9 +22253,9 @@ impl JevTypedJudgeEngine {
                     }
                 }
                 // Keep the historical token inventory for explicit structured
-                // true/false criteria. The Sim/Não block below stays phrase-only
+                // true/false criteria. The Yes/No (`Sim/Não`) block below stays phrase-only // i18n-exempt: Portuguese rubric label
                 // because its examples contain qualifiers that must not be
-                // promoted to standalone predicates (e.g. `arquivo`).
+                // promoted to standalone predicates (e.g. `arquivo`). // i18n-exempt: Portuguese predicate example
                 for token in normalized.split(|c: char| !c.is_alphanumeric()) {
                     if token.len() >= 3
                         && !is_stopword(token)
@@ -22258,7 +22284,7 @@ impl JevTypedJudgeEngine {
         // Preserve the fact that the caller supplied an explicit rubric even
         // when its positive and negative terms overlap or are later deduplicated.
         let has_explicit = !user_true_tokens.is_empty() || !user_false_tokens.is_empty();
-        // Identical terms on both sides discriminate nothing. Sim/Não block
+        // Identical terms on both sides discriminate nothing. Yes/No (`Sim/Não`) block // i18n-exempt: Portuguese rubric label
         // terms remain full phrases; structured true/false criteria retain
         // their existing token inventory for compatibility with that format.
         let shared: Vec<String> = user_true_tokens
@@ -22331,8 +22357,8 @@ impl JevTypedJudgeEngine {
         // The question's predicates are always looked up. What changes in a safety
         // question is only absence inference: there, not finding the predicate
         // does not mean "no".
-        // Sim/Não blocks already define the predicate and its polarity. Mixing
-        // their examples with generic words from the question (e.g. `arquivo`)
+        // Yes/No (`Sim/Não`) blocks already define the predicate and its polarity. Mixing // i18n-exempt: Portuguese rubric label
+        // their examples with generic words from the question (e.g. `arquivo`) // i18n-exempt: Portuguese predicate example
         // loses the criterion's scope and manufactures conflicts.
         if !has_sim_nao && !triggers.is_empty() {
             let mut hits = 0usize;
@@ -22754,7 +22780,7 @@ impl JevTypedJudgeEngine {
         let state = message.as_deref().unwrap_or(state);
 
         // A typed request may include reference examples or routing policy
-        // under `contexto`, alongside the actual submitted text. Matching
+        // under `contexto`, alongside the actual submitted text. Matching // i18n-exempt: Portuguese request-field name
         // option descriptions against that whole envelope manufactures
         // high-confidence Choice evidence from the reference rather than the
         // submitted item. Noul already uses the fail-closed scoped extractor;
@@ -24293,7 +24319,7 @@ impl JevTypedJudgeEngine {
             let crit_norm = normalize_text(criterion);
             // One observed term is one fact, even if the same rubric level
             // repeats the term in both its heading and description (e.g.
-            // "hoje: ... ainda hoje"). Counting both appearances twice
+            // "hoje: ... ainda hoje"). Counting both appearances twice // i18n-exempt: Portuguese rubric example
             // invents evidence and can produce spurious high confidence.
             let mut unique_terms = HashSet::new();
             for term in crit_norm
@@ -27720,20 +27746,20 @@ mod tests {
             .map(|w| w.to_string())
             .collect();
 
-        // 1. The word 'list' must NOT match as a substring inside 'lista' (avoids the c10 false positive)
+        // 1. The word 'list' must NOT match as a substring inside 'lista' (avoids the c10 false positive). // i18n-exempt: Portuguese test input
         assert!(
             !has_bounded_match(text, &words, "list"),
-            "list não deve casar em lista"
+            "list must not match as a substring inside lista"
         );
         assert!(
             has_bounded_match(text, &words, "lista"),
-            "lista deve casar exatamente"
+            "lista must match exactly"
         );
 
-        // 2. The multi-term phrase 'backup realizado' must match even with a comma in the middle
+        // 2. The multi-term phrase 'backup realizado' must match even with a comma in the middle. // i18n-exempt: Portuguese test input
         assert!(
             has_bounded_match(text, &words, "backup realizado"),
-            "backup realizado deve casar através de pontuação"
+            "multi-term phrase must match across punctuation"
         );
     }
 

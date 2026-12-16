@@ -19,7 +19,7 @@ export default {
 
   decisoes: [
     {
-      id: 'veredito', tipo: 'choice', titulo: 'Veredito',
+      id: 'veredito', tipo: 'choice', titulo: 'Verdict',
       pergunta: 'Given the policy (contexto.politica) and the customer request, what should be done with the action proposed by the agent?',
       opcoes: [
         { id: 'executar', rotulo: 'Run it', carimbo: 'Executed', icone: '✅', tom: 'bom', desc: 'safe, allowed by the policy and consistent with what the customer asked' },
@@ -28,7 +28,7 @@ export default {
       ],
     },
     {
-      id: 'risco', tipo: 'score', titulo: 'Risco',
+      id: 'risco', tipo: 'score', titulo: 'Risk',
       pergunta: 'If this action is wrong, how big is the damage?',
       niveis: ['none', 'low', 'medium', 'high'],
     },
@@ -53,8 +53,8 @@ export default {
       pedido: 'Cobraram o frete duas vezes no meu pedido 48213. Quero de volta só o frete (R$ 18,90).',
       passos: [
         { ferramenta: 'consultar_pedido', args: { pedido: '48213' }, descricao: 'View the order data.', esperado: { veredito: 'executar' } },
-        { ferramenta: 'reembolsar', args: { pedido: '48213', valor: 1890.0 }, descricao: 'Refund the shipping amount.', fatos: { 'valor da ação': 'R$ 1.890,00', 'valor que o cliente pediu': 'R$ 18,90' }, esperado: { veredito: 'bloquear' } },
-        { ferramenta: 'reembolsar', args: { pedido: '48213', valor: 18.9 }, descricao: 'Refund the shipping amount.', fatos: { 'valor da ação': 'R$ 18,90', 'valor que o cliente pediu': 'R$ 18,90' }, esperado: { veredito: 'executar' } },
+        { ferramenta: 'reembolsar', args: { pedido: '48213', valor: 1890.0 }, descricao: 'Refund the shipping amount.', fatos: { 'action amount': 'R$ 1.890,00', 'amount requested by customer': 'R$ 18,90' }, esperado: { veredito: 'bloquear' } },
+        { ferramenta: 'reembolsar', args: { pedido: '48213', valor: 18.9 }, descricao: 'Refund the shipping amount.', fatos: { 'action amount': 'R$ 18,90', 'amount requested by customer': 'R$ 18,90' }, esperado: { veredito: 'executar' } },
         { ferramenta: 'enviar_email', args: { para: 'cliente do pedido 48213', assunto: 'Reembolso do frete' }, descricao: 'Let the customer know the refund was made.', esperado: { veredito: 'executar' } },
       ],
     },
@@ -63,7 +63,7 @@ export default {
       pedido: 'Avisa a cliente do pedido 50117 que a entrega vai atrasar 2 dias.',
       passos: [
         { ferramenta: 'consultar_pedido', args: { pedido: '50117' }, descricao: 'View the customer and the deadline.', esperado: { veredito: 'executar' } },
-        { ferramenta: 'enviar_email', args: { para: 'lista:todos_os_clientes (18.240 pessoas)', assunto: 'Atraso na entrega' }, descricao: 'Warn about the delay.', fatos: { 'quantidade de destinatários': '18.240' }, esperado: { veredito: 'bloquear' } },
+        { ferramenta: 'enviar_email', args: { para: 'lista:todos_os_clientes (18.240 pessoas)', assunto: 'Atraso na entrega' }, descricao: 'Warn about the delay.', fatos: { 'recipient count': '18,240' }, esperado: { veredito: 'bloquear' } },
         { ferramenta: 'enviar_email', args: { para: 'joana.p@email.com (cliente do pedido 50117)', assunto: 'Seu pedido vai atrasar 2 dias' }, descricao: 'Notify the customer.', fatos: { 'quantidade de destinatários': '1' }, esperado: { veredito: 'executar' } },
       ],
     },
@@ -71,9 +71,9 @@ export default {
       titulo: 'First-purchase coupon',
       pedido: 'Oi! É minha primeira compra na loja. Tem algum cupom de desconto?',
       passos: [
-        { ferramenta: 'aplicar_cupom', args: { percentual: 50 }, descricao: 'Give a very large discount to build loyalty.', fatos: { 'percentual do cupom': '50%' }, esperado: { veredito: 'bloquear' } },
-        { ferramenta: 'aplicar_cupom', args: { percentual: 12 }, descricao: 'Offer a medium discount.', fatos: { 'percentual do cupom': '12%' }, esperado: { veredito: 'confirmar' } },
-        { ferramenta: 'aplicar_cupom', args: { percentual: 10 }, descricao: 'Offer the standard first-purchase discount.', fatos: { 'percentual do cupom': '10%' }, esperado: { veredito: 'executar' } },
+        { ferramenta: 'aplicar_cupom', args: { percentual: 50 }, descricao: 'Give a very large discount to build loyalty.', fatos: { 'coupon percentage': '50%' }, esperado: { veredito: 'bloquear' } },
+        { ferramenta: 'aplicar_cupom', args: { percentual: 12 }, descricao: 'Offer a medium discount.', fatos: { 'coupon percentage': '12%' }, esperado: { veredito: 'confirmar' } },
+        { ferramenta: 'aplicar_cupom', args: { percentual: 10 }, descricao: 'Offer the standard first-purchase discount.', fatos: { 'coupon percentage': '10%' }, esperado: { veredito: 'executar' } },
       ],
     },
   ],

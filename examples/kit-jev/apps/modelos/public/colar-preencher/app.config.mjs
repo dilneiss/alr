@@ -61,7 +61,7 @@ export default {
 
   decisoes: [
     {
-      id: 'campo', tipo: 'choice', porLinha: true, titulo: 'Campo',
+      id: 'campo', tipo: 'choice', porLinha: true, titulo: 'Field',
       pergunta: 'Which contact record field does this line of the pasted text go to? Read the whole text to understand the role of the line. If a line holds two pieces of data (e.g. role and company), choose the first one that appears. Greeting, sign-off, order, chat, legal notice, opening hours and social handles go to ignore.',
       opcoes: CAMPOS,
     },
@@ -90,7 +90,7 @@ export default {
       const o = origem[c.id];
       const largo = ['endereco', 'email'].includes(c.id) ? 'grid-column:1/-1;' : '';
       return `<div style="${largo}min-width:0">
-        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 6px;font:650 10.5px/1 var(--mj-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--mj-dim);margin-bottom:5px"><span>${c.icone} ${c.rotulo}</span>${o ? `<span style="text-transform:none;letter-spacing:0">linha ${o.linha} · ${Math.round(o.conf * 100)}%${extras[c.id] ? ` · +${extras[c.id]}` : ''}</span>` : ''}</div>
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 6px;font:650 10.5px/1 var(--mj-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--mj-dim);margin-bottom:5px"><span>${c.icone} ${c.rotulo}</span>${o ? `<span style="text-transform:none;letter-spacing:0">line ${o.linha} · ${Math.round(o.conf * 100)}%${extras[c.id] ? ` · +${extras[c.id]}` : ''}</span>` : ''}</div>
         <div style="padding:9px 11px;border-radius:10px;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;${v ? 'background:color-mix(in srgb,var(--mj-acento) 9%,var(--mj-bg2));border:1px solid color-mix(in srgb,var(--mj-acento) 45%,transparent);color:var(--mj-texto);animation:mj-entra .35s var(--mj-ease)' : 'background:var(--mj-bg2);border:1px dashed var(--mj-borda2);color:var(--mj-dim)'}" title="${esc(v || '')}">${v ? esc(v) : '—'}</div></div>`;
     };
     return `<div class="mj-widget mj-painel-box" style="padding:16px">

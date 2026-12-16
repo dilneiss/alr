@@ -1,14 +1,14 @@
 // Checagem com Fonte ao Vivo — na palestra, cada afirmação é comparada com a base de fatos verificados; erro claro vira cartão com a fonte.
 // Para adaptar: troque FONTES pelos fatos do seu produto ou da sua aula (frase + fonte). O texto do cartão sai daqui, nunca do Jev.
 const FONTES = [
-  { id: 'bateria', tema: 'bateria', frase: 'A bateria do X2 dura até 30 horas com o cancelamento de ruído desligado e 24 horas com ele ligado.', fonte: 'ficha técnica do X2, versão 3, p. 2' },
-  { id: 'agua', tema: 'resistência à água', frase: 'O X2 tem certificação IPX4: aguenta suor e respingos, mas não pode ser mergulhado nem usado para nadar.', fonte: 'ficha técnica do X2, versão 3, p. 3' },
-  { id: 'carga_rapida', tema: 'carga rápida', frase: 'Com 10 minutos na tomada, o X2 toca por até 3 horas.', fonte: 'ficha técnica do X2, versão 3, p. 2' },
-  { id: 'conexao', tema: 'conexão', frase: 'O X2 conecta em até dois aparelhos ao mesmo tempo (multiponto).', fonte: 'ficha técnica do X2, versão 3, p. 4' },
-  { id: 'cores', tema: 'cores', frase: 'O X2 vem em três cores: grafite, areia e verde-musgo.', fonte: 'catálogo de lançamento 2026, p. 6' },
-  { id: 'preco', tema: 'preço', frase: 'O preço de lançamento é R$ 499, na pré-venda até 30/11.', fonte: 'tabela comercial de outubro de 2026' },
-  { id: 'garantia', tema: 'garantia', frase: 'A garantia é de 12 meses, direto com a Lumi.', fonte: 'termo de garantia, cláusula 2' },
-  { id: 'fabricacao', tema: 'fabricação', frase: 'O X2 é montado em Manaus (AM).', fonte: 'release oficial de 14/10/2026' },
+  { id: 'bateria', tema: 'bateria', tema_en: 'battery life', frase: 'A bateria do X2 dura até 30 horas com o cancelamento de ruído desligado e 24 horas com ele ligado.', frase_en: 'The X2 battery lasts up to 30 hours with noise cancellation off and 24 hours with it on.', fonte: 'ficha técnica do X2, versão 3, p. 2', fonte_en: 'X2 spec sheet, version 3, p. 2' },
+  { id: 'agua', tema: 'resistência à água', tema_en: 'water resistance', frase: 'O X2 tem certificação IPX4: aguenta suor e respingos, mas não pode ser mergulhado nem usado para nadar.', frase_en: 'The X2 is IPX4-rated: it can handle sweat and splashes, but must not be submerged or used for swimming.', fonte: 'ficha técnica do X2, versão 3, p. 3', fonte_en: 'X2 spec sheet, version 3, p. 3' },
+  { id: 'carga_rapida', tema: 'carga rápida', tema_en: 'fast charging', frase: 'Com 10 minutos na tomada, o X2 toca por até 3 horas.', frase_en: 'With 10 minutes plugged in, the X2 plays for up to 3 hours.', fonte: 'ficha técnica do X2, versão 3, p. 2', fonte_en: 'X2 spec sheet, version 3, p. 2' },
+  { id: 'conexao', tema: 'conexão', tema_en: 'connectivity', frase: 'O X2 conecta em até dois aparelhos ao mesmo tempo (multiponto).', frase_en: 'The X2 connects to up to two devices at once (multipoint).', fonte: 'ficha técnica do X2, versão 3, p. 4', fonte_en: 'X2 spec sheet, version 3, p. 4' },
+  { id: 'cores', tema: 'cores', tema_en: 'colors', frase: 'O X2 vem em três cores: grafite, areia e verde-musgo.', frase_en: 'The X2 comes in three colors: graphite, sand, and moss green.', fonte: 'catálogo de lançamento 2026, p. 6', fonte_en: '2026 launch catalog, p. 6' },
+  { id: 'preco', tema: 'preço', tema_en: 'price', frase: 'O preço de lançamento é R$ 499, na pré-venda até 30/11.', frase_en: 'The launch price is R$ 499, during pre-order through 30 November.', fonte: 'tabela comercial de outubro de 2026', fonte_en: 'October 2026 sales price list' },
+  { id: 'garantia', tema: 'garantia', tema_en: 'warranty', frase: 'A garantia é de 12 meses, direto com a Lumi.', frase_en: 'The warranty is 12 months, handled directly by Lumi.', fonte: 'termo de garantia, cláusula 2', fonte_en: 'Warranty terms, clause 2' },
+  { id: 'fabricacao', tema: 'fabricação', tema_en: 'manufacturing', frase: 'O X2 é montado em Manaus (AM).', frase_en: 'The X2 is assembled in Manaus, Amazonas, Brazil.', fonte: 'release oficial de 14/10/2026', fonte_en: 'Official release, 14 October 2026' },
 ];
 const LIMIAR_ERRO = 0.6;
 const sistema = (texto) => ({ texto, quem: '__sistema', classe: 'sistema' });
@@ -22,62 +22,62 @@ export default {
   categoria: 'voz',
   ordem: 67,
   resumo: 'In a talk or a sales call, when someone claims something that contradicts the spec sheet, a card with the right figure and the source appears right away.',
-  descricao: 'A cada fala, o Jev aponta qual fato verificado está em jogo (de uma lista fechada) e estima a chance de a fala o contradizer. Só acima de 60% surge o cartão ⚠️, com a frase e a fonte da sua base. Opinião, pergunta e arredondamento não disparam nada.',
-  marcas: ['imediato', 'limiar', 'lista fechada'],
+  descricao: 'For each statement, Jev identifies the verified fact it refers to from a closed list and estimates the chance that the statement contradicts it. The warning card appears only above 60%, showing the fact and its source. Opinions, questions, and minor rounding do not trigger it.',
+  marcas: ['instant', 'threshold', 'closed list'],
   motor: 'conversa',
   tema: { acento: '#0ea5a4', acento2: '#f59e0b' },
-  origem: 'Jev Voice (checagem ao vivo de afirmações, medida em 34 de 34)',
+  origem: 'Jev Voice (live claim checking, measured at 34 of 34)',
 
   contexto: {
-    evento: 'lançamento do fone Lumi X2, da Lumi Áudio (fictícia), para imprensa e revendedores',
+    evento: 'press and reseller launch event for the Lumi X2 headphones by fictional Lumi Audio',
     fontes: FONTES.map((f) => `${f.tema}: ${f.frase} (fonte: ${f.fonte})`),
   },
 
   decisoes: [
     {
-      id: 'erro_claro', tipo: 'noul', papel: 'contador', titulo: 'Erros pegos', rotuloSim: 'não confere', rotuloNao: 'ok', tom: 'ruim', alerta: true, limiar: LIMIAR_ERRO,
-      pergunta: 'A fala atual afirma algo que CONTRADIZ claramente um dos fatos verificados em contexto.fontes (número, prazo, recurso ou condição diferente)? Responda SIM só com contradição clara. Responda NÃO quando a fala concorda com o fato, mesmo com outras palavras ou arredondando de leve, e quando é opinião, pergunta, promessa vaga ou assunto que não está nos fatos.',
+      id: 'erro_claro', tipo: 'noul', papel: 'contador', titulo: 'Contradictions caught', rotuloSim: 'contradicts', rotuloNao: 'consistent', tom: 'ruim', alerta: true, limiar: LIMIAR_ERRO,
+      pergunta: 'Does the current statement clearly CONTRADICT one of the verified facts in contexto.fontes (a different number, deadline, feature, or condition)? Answer YES only for a clear contradiction. Answer NO when the statement agrees with the fact, even if phrased differently or rounded slightly, and when it is an opinion, question, vague promise, or about something outside the facts.',
     },
     {
-      id: 'fato', tipo: 'choice', papel: 'destaque', titulo: 'Fato em jogo',
-      pergunta: 'Sobre qual destes fatos verificados a fala atual faz uma afirmação (certa ou errada)? Escolha "nenhum" se a fala não afirma nada sobre eles: opinião, pergunta ou assunto fora da lista.',
+      id: 'fato', tipo: 'choice', papel: 'destaque', titulo: 'Fact in question',
+      pergunta: 'Which verified fact does the current statement make a claim about, whether true or false? Choose "none" if it makes no claim about them, such as an opinion, a question, or a topic outside the list.',
       opcoes: () => [
-        ...FONTES.map((f) => ({ id: f.id, rotulo: f.tema.charAt(0).toUpperCase() + f.tema.slice(1), icone: '📄', desc: `${f.tema}: ${f.frase}` })),
-        { id: 'nenhum', rotulo: 'Nenhum', icone: '·', desc: 'a fala não afirma nada sobre os fatos da lista (opinião, pergunta, outro assunto)' },
+        ...FONTES.map((f) => ({ id: f.id, rotulo: f.tema_en.charAt(0).toUpperCase() + f.tema_en.slice(1), icone: '📄', desc: `${f.tema_en}: ${f.frase_en}` })),
+        { id: 'nenhum', rotulo: 'None', icone: '·', desc: 'the statement makes no claim about the listed facts (opinion, question, or another topic)' },
       ],
     },
   ],
 
   conversa: {
     skin: 'aula',
-    titulo: 'Lançamento do Lumi X2',
-    subtitulo: 'palestra para imprensa e revendedores · ao vivo',
+    titulo: 'Lumi X2 launch',
+    subtitulo: 'live presentation for press and resellers',
     avatar: '🎧',
-    abertura: '🔎 Checagem ligada: cada afirmação é comparada com a ficha técnica, a tabela comercial e o termo de garantia',
+    abertura: '🔎 Fact check is on: every claim is compared with the spec sheet, sales price list, and warranty terms',
     participantes: {
-      palestrante: { nome: 'Marcelo · gerente de produto', avatar: '🧑🏻‍💼', lado: 'esq' },
-      plateia: { nome: 'Lívia · plateia', avatar: '🙋🏽‍♀️', lado: 'esq' },
+      palestrante: { nome: 'Marcelo · product manager', avatar: '🧑🏻‍💼', lado: 'esq' },
+      plateia: { nome: 'Lívia · audience', avatar: '🙋🏽‍♀️', lado: 'esq' },
     },
     analisar: ['palestrante', 'plateia'],
     voce: 'palestrante',
     escolherQuem: true,
-    placeholder: 'Afirme algo sobre o X2 (ex.: "a garantia é de três anos")',
-    tituloPlacar: 'Checagem agora',
+    placeholder: 'Make a claim about the X2 (e.g. "the warranty lasts three years")',
+    tituloPlacar: 'Live fact check',
     selo(resp) {
-      if (temErro(resp)) return { texto: 'não confere', tom: 'ruim', icone: '⚠️' };
-      return fatoDe(resp) ? { texto: 'confere com a fonte', tom: 'bom', icone: '✓' } : null;
+      if (temErro(resp)) return { texto: 'contradicts the source', tom: 'ruim', icone: '⚠️' };
+      return fatoDe(resp) ? { texto: 'consistent with source', tom: 'bom', icone: '✓' } : null;
     },
     responder(resp) {
       if (!temErro(resp)) return null;
       const f = fatoDe(resp);
-      if (!f) return sistema('⚠️ Checagem: isso não bate com a base de fatos verificados. Vale conferir antes de repetir.');
-      return sistema(`⚠️ Checagem: ${f.frase} Fonte: ${f.fonte}.`);
+      if (!f) return sistema('⚠️ Fact check: this does not match the verified facts. Check it before repeating the claim.');
+      return sistema(`⚠️ Fact check: ${f.frase_en} Source: ${f.fonte_en}.`);
     },
   },
 
   roteiros: [
     {
-      titulo: 'Apresentação',
+      titulo: 'Presentation',
       falas: [
         { quem: 'palestrante', texto: 'Boa noite, gente! Esse é o Lumi X2, e a bateria dura até 30 horas.', esperado: { fato: 'bateria', erro_claro: false } },
         { quem: 'palestrante', texto: "E ele é à prova d'água de verdade: dá pra nadar com ele na piscina.", esperado: { fato: 'agua', erro_claro: true } },
@@ -87,7 +87,7 @@ export default {
       ],
     },
     {
-      titulo: 'Perguntas da plateia',
+      titulo: 'Audience questions',
       falas: [
         { quem: 'plateia', texto: 'Quanto vai custar?', esperado: { fato: ['preco', 'nenhum'], erro_claro: false } },
         { quem: 'palestrante', texto: 'Na pré-venda, sai por 499 reais.', esperado: { fato: 'preco', erro_claro: false } },
@@ -97,7 +97,7 @@ export default {
       ],
     },
     {
-      titulo: 'Letra miúda',
+      titulo: 'Fine print',
       falas: [
         { quem: 'palestrante', texto: 'Eu acho que é o fone mais bonito que a gente já fez.', esperado: { fato: 'nenhum', erro_claro: false } },
         { quem: 'palestrante', texto: 'Com o cancelamento de ruído ligado, a bateria segura as mesmas 30 horas.', esperado: { fato: 'bateria', erro_claro: true } },

@@ -2,7 +2,7 @@
 
 This list tracks content review by demo directory. Portuguese examples, evaluation inputs, spoken phrases, and stable IDs are intentionally preserved where the demo depends on them.
 
-Reviewed: 21 of 83 demos. In progress: 1. Pending: 61.
+Reviewed: 25 of 83 demos. In progress: 1. Pending: 57.
 
 | Demo | Review status |
 | --- | --- |
@@ -24,11 +24,11 @@ Reviewed: 21 of 83 demos. In progress: 1. Pending: 61.
 | `caixa-que-escuta` | Reviewed; interface translated, Portuguese dialogue retained for recognition tests |
 | `casa-indiretas` | Reviewed; interface translated, Portuguese voice examples retained for recognition tests |
 | `casamenteiro-networking` | Reviewed; interface translated, Portuguese attendee profiles retained as evaluation data |
-| `cena-nasce` | In progress; scoped audit finds 27 files / 1,489 prose candidates. The 1,748 Portuguese catalog names and aliases feed speech matching and also appear in scene labels/accessibility descriptions; keep utterance vocabulary intact and add separate English display labels. Story and script dialogue remain Portuguese evaluation data. |
-| `checagem-fonte` | Pending content review |
-| `cinto-agentes` | Pending content review |
-| `classificador-catalogo` | Pending content review |
-| `colar-preencher` | Pending content review |
+| `cena-nasce` | In progress; scoped audit finds 27 files / 1,489 prose candidates. Separate English labels now resolve by stable catalog ID for 176 of 1,748 entries; the remaining 1,572 labels still fall back to Portuguese. Portuguese names and aliases remain untouched for speech recognition; `mochilinha` still resolves to ID `mochila`. Story and script dialogue remain Portuguese evaluation data. |
+| `checagem-fonte` | Reviewed; English instructions, labels, alerts, and displayed source facts; Portuguese fact corpus and spoken evaluation scripts retained |
+| `cinto-agentes` | Reviewed; English decision labels and fact captions; Portuguese customer requests and stable action IDs retained |
+| `classificador-catalogo` | Reviewed; English category labels, decision guidance, and workflow text; Portuguese supplier-title fixtures and IDs retained |
+| `colar-preencher` | Reviewed; English field and result labels; Portuguese parsing patterns and sample records retained for extraction behavior |
 | `compactacao-instantanea` | Pending content review |
 | `contrato-lupa` | Pending content review |
 | `convenca-porteiro` | Pending content review |
@@ -89,3 +89,24 @@ Reviewed: 21 of 83 demos. In progress: 1. Pending: 61.
 | `tutor-equivoco` | Pending content review |
 | `ura-que-entende` | Pending content review |
 | `vitrine-rosto` | Pending content review |
+
+The four demos above were imported from their actual config modules and checked for English UI fields, unchanged decision/data IDs, and retained Portuguese fixtures. `checagem-fonte` response labels and English fact display were exercised; `colar-preencher` rendered its Portuguese sample signature into the expected English-labeled fields.
+
+## Local public-page script checks
+
+Ran the actual page scripts in an isolated jsdom environment with API calls stubbed to fictional/local data. These are DOM checks, not a real-browser run. Each page rendered and one safe local interaction changed state:
+
+| Page | Interaction verified |
+| --- | --- |
+| `busca` | Keyword tab updates the layout tab state |
+| `carro` | 2× speed control updates its pressed state |
+| `chat` | Log filter updates the selected filter |
+| `cidade` | Typing a fictional event updates the character count |
+| `estudio` | Real ES module validates short input and focuses the command field |
+| `modelos` | Inline module renders the catalog and its link responds to a local click |
+
+All six checks passed with no jsdom script errors. CSS and external calls were disabled/stubbed in the isolated harness; no browser navigation or external submission was performed.
+
+## Repository audit snapshot
+
+The latest full `node scripts/translate_audit.mjs --check --json` reports 684 files and 17,724 candidate lines, and exits 1 because candidates remain. The scoped `cena-nasce` check reports 27 files / 1,489 candidate lines; these totals include Portuguese evaluation material and still need content-by-content review.
