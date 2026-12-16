@@ -1,5 +1,5 @@
-// Caçador de Avaliações Falsas — cada avaliação da loja vai para a raia certa: genuína, incentivada, falsa ou fora do assunto.
-// Para adaptar: troque a loja e os concorrentes (contexto), e mande junto os sinais que a SUA plataforma já calcula (compra verificada, idade da conta).
+// Fake Review Hunter — every store review goes into the right lane: genuine, incentivized, fake, or off-topic.
+// To adapt: change the store and competitors (context), and include signals YOUR platform already calculates (verified purchase, account age).
 const LIMIAR = 0.7;
 const media = (s, n) => (n ? (s / n).toFixed(1).replace('.', ',') + ' ★' : '—');
 
@@ -10,55 +10,55 @@ export default {
   categoria: 'confianca',
   ordem: 24,
   resumo: 'Every store review goes through Jev: genuine, incentivized, fake or off-topic — and you see the real rating of the product.',
-  descricao: 'O Jev lê cada avaliação junto com os sinais que a plataforma já calcula (compra verificada, idade da conta, texto repetido) e decide a raia, o nível de detalhe e se cita concorrente. O que vem com pouca confiança vai para uma pessoa. Ironia, gíria e "ganhei em troca da minha opinião sincera" não enganam: é linguagem, não palavra-chave.',
+  descricao: 'Jev reads each review alongside signals the platform already calculates (verified purchase, account age, repeated text) and decides its lane, detail level, and whether it mentions a competitor. Low-confidence cases go to a person. Irony, slang, and "I got this in exchange for my honest opinion" do not fool it: it reads language, not keywords.',
   marcas: ['volume', 'limiar'],
   motor: 'fluxo',
   tema: { acento: '#fbbf24', acento2: '#fde047' },
-  origem: 'ideia sem dono da lista awesome-jev',
+  origem: 'unowned idea from the awesome-jev list',
 
   contexto: {
-    loja: 'Casa Brisa: loja de eletroportáteis num marketplace',
-    produtos: 'Air Fryer Brisa 5L e Liquidificador Turbo 900W',
-    concorrentes: 'Torvel e Krispo (marcas concorrentes)',
-    sinais_da_plataforma: 'cada avaliação vem com as estrelas, se a compra foi verificada, a idade da conta e alertas calculados pelo código (texto repetido, muitas avaliações no mesmo dia)',
+    loja: 'Casa Brisa: small-appliance store on a marketplace',
+    produtos: 'Brisa 5L Air Fryer and Turbo 900W Blender',
+    concorrentes: 'Torvel and Krispo (competing brands)',
+    sinais_da_plataforma: 'each review includes its star rating, whether the purchase was verified, account age, and code-generated alerts (repeated text, many reviews on the same day)',
   },
 
   decisoes: [
     {
       id: 'tipo', tipo: 'choice', titulo: 'Raia',
-      pergunta: 'Que tipo de avaliação é esta? Use também os sinais que a plataforma calculou (compra verificada, idade da conta, avaliações no mesmo dia, texto repetido).',
+      pergunta: 'What kind of review is this? Also use signals calculated by the platform (verified purchase, account age, reviews on the same day, repeated text).',
       opcoes: [
-        { id: 'genuina', rotulo: 'Genuína', icone: '✅', cor: '#34d399', desc: 'cliente de verdade contando a própria experiência com o produto, boa ou ruim, mesmo curta, irônica ou com erro de digitação' },
-        { id: 'incentivada', rotulo: 'Incentivada', icone: '🎁', cor: '#60a5fa', desc: 'diz que ganhou algo para avaliar ou que ganhou o produto: grátis, cupom, desconto, vale ou sorteio, mesmo dizendo "opinião sincera"' },
-        { id: 'falsa', rotulo: 'Falsa', icone: '🎭', cor: '#f87171', desc: 'escrita para enganar: elogio genérico e exagerado sem uso real, texto repetido, conta nova sem compra verificada, ou ataque e propaganda de concorrente' },
-        { id: 'fora_do_assunto', rotulo: 'Fora do assunto', icone: '💬', cor: '#94a3b8', desc: 'não avalia o produto: só reclama da entrega ou do marketplace, faz uma pergunta ou é spam' },
+        { id: 'genuina', rotulo: 'Genuine', icone: '✅', cor: '#34d399', desc: 'a real customer describing their own experience with the product, good or bad, even if brief, ironic, or misspelled' },
+        { id: 'incentivada', rotulo: 'Incentivized', icone: '🎁', cor: '#60a5fa', desc: 'says they received something to review or got the product for free: a coupon, discount, voucher, or giveaway, even if they say "honest opinion"' },
+        { id: 'falsa', rotulo: 'Fake', icone: '🎭', cor: '#f87171', desc: 'written to deceive: generic, exaggerated praise without real use, repeated text, a new account without verified purchase, or a competitor attack or ad' },
+        { id: 'fora_do_assunto', rotulo: 'Off-topic', icone: '💬', cor: '#94a3b8', desc: 'does not review the product: only complains about delivery or the marketplace, asks a question, or is spam' },
       ],
     },
     {
       id: 'detalhe', tipo: 'score', titulo: 'Detalhe',
-      pergunta: 'Quanto detalhe de uso real do produto esta avaliação traz?',
+      pergunta: 'How much detail about real product use does this review provide?',
       niveis: [
-        { rotulo: 'nenhum', desc: 'nada sobre o uso do produto: só elogio, xingamento, pergunta ou outro assunto' },
-        { rotulo: 'pouco', desc: 'um detalhe concreto' },
-        { rotulo: 'bom', desc: 'uso real com alguns detalhes' },
-        { rotulo: 'rico', desc: 'tempo de uso, situação concreta, prós e contras' },
+        { rotulo: 'None', desc: 'nothing about product use: only praise, an insult, a question, or another topic' },
+        { rotulo: 'A little', desc: 'one concrete detail' },
+        { rotulo: 'Good', desc: 'real use with a few details' },
+        { rotulo: 'Detailed', desc: 'length of use, a specific situation, pros and cons' },
       ],
     },
     {
       id: 'menciona_concorrente', tipo: 'noul', titulo: 'Cita concorrente', rotulo: 'cita concorrente', icone: '🏷️', tom: 'info', limiar: 0.5,
-      pergunta: 'A avaliação cita outra marca, loja ou produto concorrente (para comparar, recomendar ou atacar)?',
+      pergunta: 'Does the review mention another competing brand, store, or product (to compare, recommend, or criticize it)?',
     },
   ],
 
   fluxo: {
     colunas: 'tipo',
-    rotuloItem: 'Avaliação',
+    rotuloItem: 'Review',
     lote: 4,
     ritmo: 5000,
-    humano: { limiar: LIMIAR, rotulo: 'Revisão humana', icone: '🙋' },
+    humano: { limiar: LIMIAR, rotulo: 'Human review', icone: '🙋' },
     cartao: { titulo: 'autor', subtitulo: 'produto', texto: 'texto', meta: 'info', avatar: 'avatar' },
-    entrada: { placeholder: 'Cole uma avaliação (com as estrelas e os dados da conta, se tiver) e veja a raia…', botao: 'Julgar' },
-    rotuloFeitos: 'avaliações',
+    entrada: { placeholder: 'Paste a review (including its stars and account details, if available) to see its lane…', botao: 'Classify' },
+    rotuloFeitos: 'reviews',
   },
 
   // a nota "de verdade": média das estrelas só das genuínas com confiança alta (conta feita pelo código)
@@ -70,8 +70,8 @@ export default {
   },
   resumoExtra(extra) {
     return [
-      { rotulo: 'nota com todas', valor: media(extra.soma, extra.n) },
-      { rotulo: 'nota só das genuínas', valor: media(extra.somaG, extra.nG) },
+      { rotulo: 'rating across all reviews', valor: media(extra.soma, extra.n) },
+      { rotulo: 'rating for genuine reviews only', valor: media(extra.somaG, extra.nG) },
     ];
   },
 

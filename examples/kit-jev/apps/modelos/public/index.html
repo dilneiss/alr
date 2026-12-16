@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Modelos do Jev</title>
+<title>Jev Models</title>
 <meta name="theme-color" content="#0a0b10">
 <link rel="stylesheet" href="_motor/motor.css">
 <style>
@@ -21,12 +21,12 @@
 </head>
 <body>
 <main class="idx">
-  <h1>Modelos do Jev</h1>
-  <p>Apps-modelo que você pode abrir, ver funcionando e baixar para adaptar ao seu caso. Cada um é definido num arquivo só, o <code>app.config.mjs</code>.</p>
-  <div id="lista">carregando…</div>
+  <h1>Jev Models</h1>
+  <p>Model apps you can open, preview, and download to adapt to your needs. Each one is defined in a single file: <code>app.config.mjs</code>.</p>
+  <div id="lista">Loading…</div>
 </main>
 <script type="module">
-  const CAT = { imediata: 'IA imediata', atendimento: 'Atendimento e caixa de entrada', confianca: 'Confiança e segurança', vendas: 'Vendas, marketing e criadores', dados: 'Dados e back-office', construtores: 'Para quem constrói com IA', voz: 'Voz e tempo real', educacao: 'Educação', radares: 'Radares e alertas', juridico: 'Jurídico e setor público', 'casa-jogos': 'Casa e jogos' };
+  const CAT = { imediata: 'Instant AI', atendimento: 'Support and inbox', confianca: 'Trust and safety', vendas: 'Sales, marketing, and creators', dados: 'Data and back office', construtores: 'Building with AI', voz: 'Voice and real time', educacao: 'Education', radares: 'Monitoring and alerts', juridico: 'Legal and public sector', 'casa-jogos': 'Home and games' };
   const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const r = await (await fetch('catalogo.json')).json();
   const grupos = {};

@@ -28,6 +28,9 @@ COPY static/ static/
 ARG CARGO_FEATURE_FLAGS=""
 RUN cargo build --release --locked -p alr-cli --bin alr ${CARGO_FEATURE_FLAGS}
 
+# Node runtime for the 100 Kit JEV apps embedded in the Playground.
+FROM node:22-bookworm-slim AS node-runtime
+
 # Runtime Stage
 FROM debian:bookworm-slim
 
@@ -35,6 +38,7 @@ RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-ins
     ca-certificates \
     curl \
     tzdata \
+    libstdc++6 \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
@@ -46,6 +50,13 @@ RUN useradd --system --create-home --uid 10001 alr \
 
 # Copy binary from builder stage
 COPY --from=builder /usr/src/alr/target/release/alr /usr/local/bin/alr
+
+# Node 22 runs the embedded Kit JEV apps inside the Playground.
+COPY --from=node-runtime /usr/local/bin/node /usr/local/bin/node
+
+# Copy the Kit JEV app sources (17 interactive works + shared model frontends).
+COPY --chown=alr:alr examples/kit-jev/apps/ ./examples/kit-jev/apps/
+COPY --chown=alr:alr examples/kit-jev/shared/ ./examples/kit-jev/shared/
 
 # Copy static frontend assets and documentation
 COPY --chown=alr:alr static/ ./static/

@@ -1,4 +1,4 @@
-/* Estilos da Extensão ALR Voz - Navegador por Voz Autônomo */
+/* ALR Voice extension styles - autonomous voice browser */
 
 :root {
   --bg-main: #0b111a;
@@ -93,7 +93,7 @@ body {
   background-color: rgba(255, 255, 255, 0.08);
 }
 
-/* Botão Principal de Microfone */
+/* Main microphone button */
 .mic-button-wrapper {
   display: flex;
   justify-content: center;
@@ -139,7 +139,7 @@ body {
   color: var(--accent-orange);
 }
 
-/* Área de Transcrição ao Vivo */
+/* Live transcript area */
 .transcript-box {
   background: var(--bg-card);
   border: 1px solid var(--border-color);
@@ -176,7 +176,7 @@ body {
   font-style: italic;
 }
 
-/* Painel de Métricas (Dashboard) */
+/* Metrics dashboard */
 .metrics-panel {
   background: var(--bg-card);
   border: 1px solid var(--border-color);
@@ -245,7 +245,7 @@ body {
   line-height: 1.2;
 }
 
-/* Card de Decisão do ALR */
+/* ALR decision card */
 .decision-card {
   background: var(--bg-card);
   border: 1px solid var(--border-color);
@@ -304,7 +304,7 @@ body {
   line-height: 1.3;
 }
 
-/* Barras de Probabilidade de Intenção */
+/* Intent-probability bars */
 .intention-bars-wrapper {
   margin-top: 6px;
   display: flex;
@@ -354,7 +354,7 @@ body {
   z-index: 1;
 }
 
-/* Modal de Configurações */
+/* Settings dialog */
 .settings-modal {
   position: fixed;
   inset: 0;
@@ -474,7 +474,7 @@ body {
   background: var(--accent-orange-hover);
 }
 
-/* Logo Oficial ALR no Header */
+/* Official ALR logo in the header */
 .header-alr-logo {
   width: 24px;
   height: 24px;
@@ -483,7 +483,7 @@ body {
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
 }
 
-/* Seção de Histórico de Ações Executadas */
+/* Executed action history section */
 .actions-log-section {
   background: var(--bg-card);
   border: 1px solid var(--border-color);

@@ -1,7 +1,7 @@
 (function () {
   'use strict';
   const { fmt, el, escapeHtml, api, toast, bars } = JevKit;
-  JevKit.mountTopbar({ title: 'Cidade Viva', tagline: '48 moradores, 48 cérebros Jev — 1 chamada por hora' });
+  JevKit.mountTopbar({ title: 'Living City', tagline: '48 residents, 48 Jev brains — 1 call per hour' });
 
   const $ = (id) => document.getElementById(id);
   const S = {
@@ -13,7 +13,7 @@
   // ganchos de leitura para o teste de ponta a ponta
   const T = window.__cidade = { pronto: false, horas: [], ocupacoes: [], feed: [], eventos: [], aplicados: [], estado: '' };
 
-  const PL_NOME = { casa: 'Casa', escritorio: 'Escritório', fabrica: 'Fábrica', escola: 'Escola', hospital: 'Hospital', restaurante: 'Restaurante', cafe: 'Café', mercado: 'Mercado', praca: 'Praça', academia: 'Academia', bar: 'Bar', parque: 'Parque' };
+  const PL_NOME = { casa: 'Home', escritorio: 'Office', fabrica: 'Factory', escola: 'School', hospital: 'Hospital', restaurante: 'Restaurant', cafe: 'Cafe', mercado: 'Market', praca: 'Square', academia: 'Gym', bar: 'Bar', parque: 'Park' };
   // ícones de interface em pixel (pixel.js); os emojis que sobram são conteúdo: moradores, atividades e a categoria que o Jev deu ao evento livre
   const icoLugar = (l) => Pix.svg(Pix.LUGAR[l] || (CidadeMapa.isHouse(l) ? 'casa' : 'mapa'));
   const icoEvento = (tipo) => Pix.svg(Pix.EVENTO[tipo] || 'megafone');
@@ -48,7 +48,7 @@
   const hh = (t) => String(((t % 24) + 24) % 24).padStart(2, '0') + ':00';
   const usd5 = (v) => (v == null ? '—' : 'US$ ' + v.toFixed(5).replace('.', ','));
   const LED = '<i class="led" aria-hidden="true"></i>';
-  const pulsoHora = (u) => `${LED}<span><b>${u.n}</b> decisões em <b>${fmt.ms(u.latency_ms)}</b></span><small>1 chamada ao Jev · <b>${usd5(u.cost)}</b></small>`;
+  const pulsoHora = (u) => `${LED}<span><b>${u.n}</b> decisions in <b>${fmt.ms(u.latency_ms)}</b></span><small>1 call to Jev · <b>${usd5(u.cost)}</b></small>`;
   const primeiroNome = (p) => (p ? p.nome : '?');
   const profCurta = (p) => (p ? p.prof.replace(/ (do|da|que) .*/, '') : '');
   function onde(row) { if (!row) return ''; return CidadeMapa.isHouse(row.l) ? 'em casa' : (PL_NOME[row.l] ? 'em: ' + PL_NOME[row.l] : ''); }
@@ -82,16 +82,16 @@
     const r = $('mapa-box').getBoundingClientRect();
     const casa = CidadeMapa.isHouse(lugar);
     const ids = casa ? S.ordem.filter((i) => S.perfis[i].casa === lugar) : CidadeMapa.occupantsOf(lugar);
-    const titulo = CidadeMapa.placeNome(lugar) + (casa ? ' — moradores' : ` — ${ids.length} agora`);
+    const titulo = (PL_NOME[lugar] || CidadeMapa.placeNome(lugar)) + (casa ? ' — residents' : ` — ${ids.length} here`);
     pop.innerHTML = '';
     const h = el('h4', {}, [
       el('span', { class: 'win-ico', html: icoLugar(casa ? 'casa' : lugar) }),
       el('span', { text: titulo }),
-      el('button', { type: 'button', 'aria-label': 'Fechar', title: 'Fechar (Esc)', onclick: fecharPop, html: Pix.svg('fechar') }),
+      el('button', { type: 'button', 'aria-label': 'Close', title: 'Close (Esc)', onclick: fecharPop, html: Pix.svg('fechar') }),
     ]);
     const lista = el('div', { class: 'lista' });
     pop.append(h, lista);
-    if (!ids.length) lista.append(el('div', { class: 'none', text: 'Ninguém aqui nesta hora.' }));
+    if (!ids.length) lista.append(el('div', { class: 'none', text: 'No one is here this hour.' }));
     for (const id of ids) {
       const p = S.perfis[id], row = S.rows[id];
       lista.append(el('button', { class: 'who', type: 'button', onclick: () => { selecionar(id, true); fecharPop(); } }, [
@@ -118,9 +118,9 @@
     const r = S.relogio, c = S.clima;
     if (!r) return;
     $('hora').textContent = r.label;
-    $('dia').innerHTML = `<b>${escapeHtml(r.diaSemana)}</b><span>dia ${fmt.int(r.dia)} · ${escapeHtml(r.periodo)}</span>`;
-    if (c) $('clima').innerHTML = `${Pix.svg(Pix.clima(c))}<span><b>${escapeHtml(c.label)}</b>${c.temp}°C${c.frio ? ' · frio' : ''}</span>`;
-    $('diario-data').textContent = `Vila Jev · ${r.diaSemana}, dia ${fmt.int(r.dia)} · edição das ${r.label}`;
+    $('dia').innerHTML = `<b>${escapeHtml(r.diaSemana)}</b><span>day ${fmt.int(r.dia)} · ${escapeHtml(r.periodo)}</span>`;
+    if (c) $('clima').innerHTML = `${Pix.svg(Pix.clima(c))}<span><b>${escapeHtml(c.label)}</b>${c.temp}°C${c.frio ? ' · cold' : ''}</span>`;
+    $('diario-data').textContent = `Jev Village · ${r.diaSemana}, day ${fmt.int(r.dia)} · ${r.label} edition`;
   }
   function pulso(html, cls) {
     const p = $('pulso'); p.innerHTML = html;
@@ -131,8 +131,8 @@
   // ------------------------------------------------------------------ KPIs (janela "Orçamento")
   function renderKpis() {
     const u = S.ultima, c = S.custos || {};
-    if (u) { $('k-lat').textContent = fmt.ms(u.latency_ms); $('k-lat-s').textContent = `${u.n} decisões, 1 chamada`; }
-    if (c.media_hora != null) { $('k-hora').textContent = fmt.usd(c.media_hora); $('k-hora-s').textContent = u && u.tokens ? `${fmt.num(u.tokens / 1000, 1)} mil tokens` : '48 moradores'; }
+    if (u) { $('k-lat').textContent = fmt.ms(u.latency_ms); $('k-lat-s').textContent = `${u.n} decisions, 1 call`; }
+    if (c.media_hora != null) { $('k-hora').textContent = fmt.usd(c.media_hora); $('k-hora-s').textContent = u && u.tokens ? `${fmt.num(u.tokens / 1000, 1)}K tokens` : '48 residents'; }
     if (c.dia_simulado != null) { $('k-dia').textContent = fmt.usd(c.dia_simulado); }
     if (S.felicidade != null) {
       $('k-fel').textContent = fmt.pct(S.felicidade);
@@ -145,7 +145,7 @@
     }
     const rod = $('rodape');
     if (c.horas_total != null) {
-      rod.innerHTML = `<span>Desde que a cidade nasceu: <b>${fmt.int(c.horas_total)}</b> horas · <b>${fmt.int(c.decisoes_total)}</b> decisões · <b>${fmt.usd(c.total)}</b></span><span>hoje <b>${fmt.int(c.horas_hoje)}</b>/${fmt.int(c.teto_horas)} h</span>`;
+      rod.innerHTML = `<span>Since the city began: <b>${fmt.int(c.horas_total)}</b> hours · <b>${fmt.int(c.decisoes_total)}</b> decisions · <b>${fmt.usd(c.total)}</b></span><span>today <b>${fmt.int(c.horas_hoje)}</b>/${fmt.int(c.teto_horas)} h</span>`;
     }
   }
 
@@ -187,7 +187,7 @@
   }
 
   // ------------------------------------------------------------------ morador selecionado (janela "Ficha do morador")
-  const NEEDS = [['Fome', 0, true], ['Energia', 1], ['Social', 2], ['Diversão', 3], ['Saúde', 4]];
+  const NEEDS = [['Hunger', 0, true], ['Energy', 1], ['Social', 2], ['Fun', 3], ['Health', 4]];
   function corNeed(v, inv) { const g = inv ? 100 - v : v; return g >= 60 ? '#5FA85B' : g >= 35 ? '#E0A030' : '#D8352A'; }
   function selecionar(id, peloUsuario) {
     if (!S.perfis[id]) return;
@@ -214,10 +214,10 @@
         </div>
         <div class="now" id="m-now"><div class="e" id="m-e"></div><div class="t" id="m-t"></div><div class="p" id="m-p"></div></div>
         <div class="cols">
-          <div><h3>Como está agora</h3><div class="cv-needs" id="m-needs"></div></div>
-          <div><h3>Decisão do Jev nesta hora</h3><div id="m-probs"></div></div>
+          <div><h3>Current state</h3><div class="cv-needs" id="m-needs"></div></div>
+          <div><h3>Jev's decision this hour</h3><div id="m-probs"></div></div>
         </div>
-        <div><h3>O dia de hoje, hora a hora</h3><div class="cv-day24" id="m-dia"></div></div>`;
+        <div><h3>Today, hour by hour</h3><div class="cv-day24" id="m-dia"></div></div>`;
       $('m-rnd').onclick = aleatorio;
       const needs = $('m-needs');
       for (const [nome] of NEEDS.concat([['Dinheiro']])) needs.append(el('div', { class: 'cv-need' }, [el('span', { class: 'nl', text: nome }), el('span', { class: 'nt' }, [el('i')]), el('span', { class: 'nv' })]));
@@ -401,7 +401,7 @@
       if (!Object.keys(occEls).length) montarOcupacao();
       renderOcupacao(); renderRelogio(); renderKpis(); renderAtivos();
       feedEl.innerHTML = ''; addFeed(d.feed, true);
-      if (!feedEl.children.length) feedEl.append(el('li', { class: 'empty', text: 'Esperando a próxima hora…' }));
+      if (!feedEl.children.length) feedEl.append(el('li', { class: 'empty', text: 'Waiting for the next hour…' }));
       if (!S.sel || !S.perfis[S.sel]) {
         const vis = d.moradores.filter((r) => !CidadeMapa.isHouse(r.l) && ['praca', 'parque', 'cafe', 'restaurante', 'bar', 'academia', 'mercado'].includes(r.l));
         const pick = (vis.length ? vis : d.moradores)[Math.floor(Math.random() * (vis.length || d.moradores.length))];
@@ -409,12 +409,12 @@
       } else { CidadeMapa.select(S.sel); renderMorador(true); }
       setEstado(d.estado, d.mensagem);
       if (d.ultima) pulso(pulsoHora(d.ultima));
-      else pulso(`${LED}<span>A cidade está acordando…</span>`);
+      else pulso(`${LED}<span>The city is waking up…</span>`);
       T.pronto = true;
     },
     pensando(d) {
       CidadeMapa.pensando();
-      pulso(`${LED}<span><b>${d.n}</b> moradores pensando…</span><small>decidindo as <b>${escapeHtml(d.label)}</b> numa única chamada</small>`, 'thinking');
+      pulso(`${LED}<span><b>${d.n}</b> residents thinking…</span><small>deciding ${escapeHtml(d.label)} in a single call</small>`, 'thinking');
     },
     hora(d) {
       S.ocupAnterior = S.ocupacao;
@@ -438,7 +438,7 @@
       addFeed([d.item]); renderAtivos(); renderOcupacao(); renderRelogio();
       const e = d.item.ev;
       T.aplicados.push({ id: e.id, tipo: e.tipo, titulo: e.titulo, t: d.item.t });
-      pulso(`${LED}<span>${escapeHtml(e.titulo.length > 30 ? e.titulo.slice(0, 28) + '…' : e.titulo)}</span><small>os 48 decidem na próxima hora</small>`, 'thinking');
+      pulso(`${LED}<span>${escapeHtml(e.titulo.length > 30 ? e.titulo.slice(0, 28) + '…' : e.titulo)}</span><small>all 48 decide next hour</small>`, 'thinking');
       if (S.sel) renderMorador(false);
     },
     fila(d) { setFila(d); },

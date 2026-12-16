@@ -41,7 +41,7 @@ export default {
       id: 'tom', tipo: 'score', papel: 'medidor', titulo: 'Tone',
       pergunta: 'How harsh or aggressive is the tone of this email?',
       niveis: [
-        { rotulo: 'cordial', desc: 'polite and respectful' },
+        { rotulo: 'Polite', desc: 'polite and respectful' },
         { rotulo: 'dry', desc: 'too direct, but not offensive' },
         { rotulo: 'harsh', desc: 'annoyed, ironic or accusatory' },
         { rotulo: 'offensive', desc: 'attacks the person; will start a conflict' },
@@ -55,19 +55,19 @@ export default {
 
   exemplos: [
     {
-      titulo: 'Reajuste para todo mundo',
+      titulo: 'Company-wide salary update',
       texto: 'Para: time-todo@agencia.com.br (84 pessoas)\nAnexos: nenhum\nAssunto: Reajuste do Pedro\n\nPessoal, o salário do Pedro passa para R$ 14.500 a partir de novembro. Ele ainda não sabe, então segredo até sexta, ok?',
     },
     {
-      titulo: 'Proposta sem anexo',
+      titulo: 'Proposal with no attachment',
       texto: 'Para: ana.costa@cliente.com.br\nAnexos: nenhum\nAssunto: Proposta revisada\n\nOi Ana, tudo bem? Segue em anexo a proposta revisada com os valores que combinamos na reunião. Se puder me dar um retorno até quinta, consigo reservar a equipe para começar dia 3.',
     },
     {
-      titulo: 'Fornecedor atrasado',
+      titulo: 'Late vendor',
       texto: 'Para: atendimento@graficarapida.com.br\nAnexos: nenhum\nAssunto: Atraso de novo\n\nSinceramente, é a terceira vez. Não sei se vocês não sabem ler um pedido ou se simplesmente não ligam para os clientes. Quero o material até amanhã ou cancelo tudo.',
     },
     {
-      titulo: 'Tudo certo',
+      titulo: 'All set',
       texto: 'Para: marcos@agencia.com.br\nAnexos: cronograma-campanha-v3.pdf\nAssunto: Cronograma da campanha\n\nOi Marcos! Segue em anexo o cronograma atualizado. Você consegue revisar as datas das peças de vídeo e me responder até quarta às 18h? Obrigada!',
     },
   ],

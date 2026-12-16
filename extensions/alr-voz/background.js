@@ -1,21 +1,21 @@
-// Service Worker em Background para ALR Voz (Manifest V3)
+// Background service worker for ALR Voice (Manifest V3)
 
-// Cache de Idempotência para evitar qualquer disparo duplicado
+// Idempotency cache to prevent duplicate triggers
 const recentActions = new Map();
 
-// Configura o painel lateral (Side Panel) para abrir diretamente ao clicar no ícone
+// Configure the side panel to open directly when its icon is clicked
 chrome.runtime.onInstalled.addListener(() => {
   if (chrome.sidePanel && chrome.sidePanel.setPanelBehavior) {
     chrome.sidePanel.setPanelBehavior({ openPanelOnActionClick: true }).catch((err) => {
-      console.warn("Falha ao configurar comportamento do sidePanel:", err);
+  console.warn("Failed to configure side panel behavior:", err);
     });
   }
 });
 
-// Listener para mensagens vindas do painel lateral ou content scripts
+// Listen for messages from the side panel or content scripts
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (message.type === "EXECUTE_BROWSER_ACTION") {
-    // Trava de Idempotência: impede execução duplicada (2x) do mesmo comando em menos de 1800ms
+// Idempotency lock: prevent the same command from running twice within 1,800 ms
     const actionKey = `${message.action}:${JSON.stringify(message.params)}`;
     const now = Date.now();
     const lastTime = recentActions.get(actionKey) || 0;
@@ -30,7 +30,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     handleBrowserAction(message.action, message.params)
       .then((result) => sendResponse({ success: true, result }))
       .catch((err) => sendResponse({ success: false, error: err.toString() }));
-    return true; // Resposta assíncrona
+  return true; // Asynchronous response
   }
 
   if (message.type === "CAPTURE_AND_ANALYZE_SCREEN") {
@@ -41,7 +41,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   }
 });
 
-// Executa as ações reais de controle de navegador
+// Execute actual browser-control actions
 async function handleBrowserAction(action, params = {}) {
   switch (action) {
     case "abrir_site": {
@@ -52,12 +52,12 @@ async function handleBrowserAction(action, params = {}) {
 
       const [activeTab] = await chrome.tabs.query({ active: true, currentWindow: true });
 
-      // Se a aba ativa já for exatamente o site solicitado, apenas foca sem abrir abas duplicadas
+      // If the active tab is already on the requested site, focus it without opening a duplicate
       if (activeTab && activeTab.url && isSameDomain(activeTab.url, targetUrl)) {
-        return { updated: true, current_tab: activeTab.id, note: "Site já ativo nesta aba" };
+        return { updated: true, current_tab: activeTab.id, note: "The site is already active in this tab" };
       }
 
-      // Se a aba ativa estiver em branco ou página inicial, atualiza ela mesma
+      // If the active tab is blank or on the start page, navigate in that tab
       if (activeTab && (!activeTab.url || activeTab.url.startsWith("chrome://") || activeTab.url === "about:blank")) {
         return await chrome.tabs.update(activeTab.id, { url: targetUrl });
       } else {
@@ -72,7 +72,7 @@ async function handleBrowserAction(action, params = {}) {
 
       let searchUrl = "";
       if (currentUrl.includes("youtube.com") || (params.platform && params.platform.toLowerCase() === "youtube")) {
-        // Tenta primeiro preencher a busca na página ativa sem recarregar tudo
+      // First try to fill the search field on the active page without reloading it
         if (activeTab && activeTab.id && currentUrl.includes("youtube.com")) {
           try {
             const inPageResp = await chrome.tabs.sendMessage(activeTab.id, {
@@ -83,12 +83,12 @@ async function handleBrowserAction(action, params = {}) {
               return { in_page_search: true, platform: "youtube" };
             }
           } catch (e) {
-            // Continua para navegação direta caso a injeção falhe
+      // Continue with direct navigation if injection fails
           }
         }
         searchUrl = `https://www.youtube.com/results?search_query=${query}`;
       } else if (currentUrl.includes("mercadolivre.com") || params.platform === "mercadolivre") {
-        searchUrl = `https://lista.mercadolivre.com.br/${query}`;
+      searchUrl = `https://lista.mercadolivre.com.br/${query}`; // i18n-exempt: official Brazilian service hostname
       } else {
         searchUrl = `https://www.google.com/search?q=${query}`;
       }
@@ -120,12 +120,12 @@ async function handleBrowserAction(action, params = {}) {
 
     case "trocar_aba": {
       const tabs = await chrome.tabs.query({ currentWindow: true });
-      if (tabs.length <= 1) return { notice: "Apenas uma aba aberta" };
+  if (tabs.length <= 1) return { notice: "Only one tab is open" };
 
       const activeIndex = tabs.findIndex((t) => t.active);
       let targetIndex = 0;
 
-      if (params.direction === "anterior") {
+  if (params.direction === "anterior") { // i18n-exempt: stable internal direction value
         targetIndex = activeIndex > 0 ? activeIndex - 1 : tabs.length - 1;
       } else {
         targetIndex = (activeIndex + 1) % tabs.length;
@@ -191,12 +191,12 @@ async function handleBrowserAction(action, params = {}) {
     }
 
     default:
-      console.log("Ação não reconhecida:", action);
+    console.log("Unrecognized action:", action);
       return { status: "ignored" };
   }
 }
 
-// Captura a tela ativa do Chrome e envia para o motor de visão do ALR
+// Capture the active Chrome tab and send it to ALR's vision engine
 async function captureAndAnalyzeScreen(backendUrl) {
   const [activeTab] = await chrome.tabs.query({ active: true, currentWindow: true });
   if (!activeTab || !activeTab.id) throw new Error("Nenhuma aba ativa");
@@ -209,7 +209,7 @@ async function captureAndAnalyzeScreen(backendUrl) {
     body: JSON.stringify({ image_base64: dataUrl }),
   });
 
-  if (!resp.ok) throw new Error(`Falha no servidor ALR: ${resp.status}`);
+  if (!resp.ok) throw new Error(`ALR server request failed: ${resp.status}`);
   return await resp.json();
 }
 

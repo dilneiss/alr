@@ -164,7 +164,7 @@ async function atualizar() {
     if (d._jev) record({ ...d._jev }, `${ROT_GRUPO[d.grupo].icone} ${NOME_GRUPO_CURTO[d.grupo]}`);
     if (d.grupo === 'entender') {
       const segDepois = escolha(S.R, {}, 'seg');
-      if (segAntes && segDepois !== segAntes) { S.O = {}; if (Object.keys(S.ia).length && S.iaSeg !== segDepois) { S.ia = {}; toast('O segmento mudou — os textos da IA de texto foram trocados pelos da biblioteca.'); } }
+      if (segAntes && segDepois !== segAntes) { S.O = {}; if (Object.keys(S.ia).length && S.iaSeg !== segDepois) { S.ia = {}; toast('The section changed — text AI content was replaced with the library versions.'); } }
     }
     S.O = revalidar(S.R, S.O);
     chegou.push(d.grupo);
@@ -407,7 +407,7 @@ const AMPLIAR = {
 };
 function ampliarPeca(peca) {
   const ctx = ultimoCtx, A = AMPLIAR[peca];
-  if (!ctx || !A || !S.R[peca]) { toast('Fale ou simule uma fala primeiro.'); return; }
+  if (!ctx || !A || !S.R[peca]) { toast('Speak or simulate a speech first.'); return; }
   $('mp-titulo').textContent = A.titulo;
   const corpo = $('mp-corpo');
   corpo.innerHTML = A.html(ctx);
@@ -418,11 +418,11 @@ function ampliarPeca(peca) {
 }
 function fecharAmpliado() { if ($('modal-peca').hidden) return; $('modal-peca').hidden = true; $('mp-corpo').innerHTML = ''; }
 const arquivoDe = (ctx, fim) => `${ctx.handle || 'marca'}-${fim}`;
-function baixarEmail() { const ctx = ultimoCtx; if (!ctx || !S.R.email) return toast('Fale ou simule uma fala primeiro.'); baixarArquivo(emailExportavel(ctx), arquivoDe(ctx, 'email.html'), 'text/html'); toast('⬇️ E-mail em HTML de tabelas, pronto para Mailchimp, RD Station ou Brevo.', 'ok'); }
-function baixarAnuncios() { const ctx = ultimoCtx; if (!ctx || !S.R.anuncios) return toast('Fale ou simule uma fala primeiro.'); baixarArquivo(anunciosExportavel(ctx), arquivoDe(ctx, 'banners.html'), 'text/html'); toast('⬇️ Kit de banners HTML5 (todos os tamanhos num arquivo).', 'ok'); }
+function baixarEmail() { const ctx = ultimoCtx; if (!ctx || !S.R.email) return toast('Speak or simulate a speech first.'); baixarArquivo(emailExportavel(ctx), arquivoDe(ctx, 'email.html'), 'text/html'); toast('⬇️ Table-based HTML email, ready for Mailchimp, RD Station, or Brevo.', 'ok'); }
+function baixarAnuncios() { const ctx = ultimoCtx; if (!ctx || !S.R.anuncios) return toast('Speak or simulate a speech first.'); baixarArquivo(anunciosExportavel(ctx), arquivoDe(ctx, 'banners.html'), 'text/html'); toast('⬇️ HTML5 banner kit (all sizes in one file).', 'ok'); }
 async function copiarAssinatura() {
   const ctx = ultimoCtx;
-  if (!ctx || !S.R.email) return toast('Fale ou simule uma fala primeiro.');
+  if (!ctx || !S.R.email) return toast('Speak or simulate a speech first.');
   const html = assinaturaExportavel(ctx);
   const tmp = document.createElement('div'); tmp.innerHTML = html;
   try {
@@ -456,7 +456,7 @@ function renderRaioX(grupoNovo) {
   $('rx-resumo').textContent = u ? `${u.n} decisions · ${fmt.num(u.ms / 1000, 2)} s · ${fmt.usd(u.custo)}` : '';
   let html = '';
   for (const g of GRUPOS) {
-    html += `<div class="rx-grupo" data-grupo="${g.id}"><div class="rx-gcab"><i class="rx-led"></i>${esc(g.rotulo)} <span class="dim">· ${POR_GRUPO[g.id]} perguntas</span><span class="gl">${S.lat[g.id] != null ? (S.cache[g.id] ? 'cache' : fmt.ms(S.lat[g.id])) : 'aguardando'}</span></div>`;
+    html += `<div class="rx-grupo" data-grupo="${g.id}"><div class="rx-gcab"><i class="rx-led"></i>${esc(g.rotulo)} <span class="dim">· ${POR_GRUPO[g.id]} questions</span><span class="gl">${S.lat[g.id] != null ? (S.cache[g.id] ? 'cache' : fmt.ms(S.lat[g.id])) : 'waiting'}</span></div>`;
     for (const q of Object.keys(PERGUNTAS[g.id])) {
       const a = resposta(S.R, q), m = META[q];
       let escolhaTxt = '—', segundo = '', p = 0;
@@ -466,7 +466,7 @@ function renderRaioX(grupoNovo) {
           p = a.probabilities[id] || 0;
           escolhaTxt = rotuloOpcao(q, id);
           const s2 = r.find(([x]) => x !== id);
-          segundo = s2 ? `2º: ${rotuloOpcao(q, s2[0])} · ${fmt.pct(s2[1])}` : '';
+          segundo = s2 ? `2nd: ${rotuloOpcao(q, s2[0])} · ${fmt.pct(s2[1])}` : '';
         } else if (a.type === 'noul') {
           p = a.noul; escolhaTxt = a.noul >= 0.5 ? 'yes' : 'no'; segundo = a.noul >= 0.35 && a.noul < 0.65 ? 'near 50%: Jev is unsure' : '';
         } else {
@@ -479,7 +479,7 @@ function renderRaioX(grupoNovo) {
       const mudou = S.rxAnterior[q] && S.rxAnterior[q] !== chave;
       S.rxAnterior[q] = chave;
       const pTxt = a ? (a.type === 'score' ? fmt.num(a.score, 1) : fmt.pct(p)) : '';
-      html += `<div class="rx-l${S.O[q] != null ? ' dado' : ''}${S.T[q] != null ? ' trava' : ''}${mudou ? ' mudou' : ''}" data-q="${q}"><span class="q" title="${esc(m.rotulo)}${S.T[q] != null ? ' · travado por comando' : ''}">${S.T[q] != null ? ic('cadeado') : ''}${esc(m.rotulo)}</span><span class="c"><b title="${esc(escolhaTxt)}">${esc(escolhaTxt)}</b>${segundo ? `<small>${esc(segundo)}</small>` : ''}<span class="trk"><i style="width:${Math.round(Math.max(0, Math.min(1, p)) * 100)}%"></i></span></span><span class="p">${pTxt}</span></div>`;
+      html += `<div class="rx-l${S.O[q] != null ? ' dado' : ''}${S.T[q] != null ? ' trava' : ''}${mudou ? ' mudou' : ''}" data-q="${q}"><span class="q" title="${esc(m.rotulo)}${S.T[q] != null ? ' · locked by a command' : ''}">${S.T[q] != null ? ic('cadeado') : ''}${esc(m.rotulo)}</span><span class="c"><b title="${esc(escolhaTxt)}">${esc(escolhaTxt)}</b>${segundo ? `<small>${esc(segundo)}</small>` : ''}<span class="trk"><i style="width:${Math.round(Math.max(0, Math.min(1, p)) * 100)}%"></i></span></span><span class="p">${pTxt}</span></div>`;
     }
     html += '</div>';
   }
@@ -594,7 +594,7 @@ async function htmlParaBaixar(ctx = ultimoCtx) {
   return documento(ctx, { fontes: mapa });
 }
 async function baixarSite() {
-  if (!ultimoCtx || !S.R.site) { toast('Gere um site primeiro: fale, simule uma fala ou digite.'); return; }
+  if (!ultimoCtx || !S.R.site) { toast('Create a website first: speak, simulate a speech, or type.'); return; }
   const html = await htmlParaBaixar();
   const nome = `site-${ultimoCtx.handle}.html`;
   const url = URL.createObjectURL(new Blob([html], { type: 'text/html;charset=utf-8' }));
@@ -603,7 +603,7 @@ async function baixarSite() {
   toast(`⬇️ ${nome} — a single file (${fmt.int(html.length / 1024)} KB), opens in any browser, no internet needed.`, 'ok');
 }
 function ampliar() {
-  if (!ultimoCtx || !S.R.site) { toast('Gere um site primeiro.'); return; }
+  if (!ultimoCtx || !S.R.site) { toast('Create a website first.'); return; }
   $('modal-frame').srcdoc = documento(ultimoCtx);
   $('modal-site').hidden = false;
 }
@@ -741,7 +741,7 @@ const monitorPrincipal = (a) => TV_PECA[PECAS_AJUSTE.find((x) => a.pecas.include
 function chipAjuste(a, mini = false) {
   const onde = a.pecas.map((x) => ROT_PECA[x]).join(', ');
   const tit = `Style adjustment: ${a.rotulo}${a.p != null ? ` (Jev ${fmt.pct(a.p)})` : ''} · applies to ${onde}${a.comando ? ` · you asked: “${String(a.comando).slice(0, 120)}”` : ''}`;
-  return `<span class="ajuste-chip${mini ? ' ajuste-chip--mini' : ''}" data-id="${esc(a.id)}" title="${esc(tit)}">${amostraAjuste(a)}${mini ? '' : `<span class="aj-rot">${esc(a.rotulo)}</span>`}<button type="button" class="aj-x" data-id="${esc(a.id)}" aria-label="Remover o ajuste: ${esc(a.rotulo)}">✕</button></span>`;
+  return `<span class="ajuste-chip${mini ? ' ajuste-chip--mini' : ''}" data-id="${esc(a.id)}" title="${esc(tit)}">${amostraAjuste(a)}${mini ? '' : `<span class="aj-rot">${esc(a.rotulo)}</span>`}<button type="button" class="aj-x" data-id="${esc(a.id)}" aria-label="Remove adjustment: ${esc(a.rotulo)}">✕</button></span>`;
 }
 // on the monitor: up to 3 full strips (the latest for this monitor); older ones and echoes from other monitors become
 // samples with ✕ on a single row, so the stack does not cover the piece
@@ -752,7 +752,7 @@ function fitasAjustes(lista, painel) {
 }
 function avisoAjustes(novos) {
   const itens = novos.map((a) => `<b>${esc(a.rotulo)}</b>${a.p != null ? ` <span class="dim">Jev ${fmt.pct(a.p)}</span>` : ''}`).join(' · ');
-  return `${ic('fader')}${novos.length > 1 ? 'Ajustes aplicados' : 'Ajuste aplicado'}: ${itens}`;
+  return `${ic('fader')}${novos.length > 1 ? 'Adjustments applied' : 'Adjustment applied'}: ${itens}`;
 }
 async function aplicarAjustes(novos, { texto, alvo, resp }) {
   await versao({ motivo: 'fala' }); // guarantees the version from before the adjustment (does not duplicate an existing one)
@@ -775,7 +775,7 @@ function removerAjuste(id) {
   S.ajustes = S.ajustes.filter((x) => x.id !== id);
   render('ajuste');
   acenderPecas(a.pecas);
-  mostrarCmdVivo(`${ic('fader')}Ajuste removido: <b>${esc(a.rotulo)}</b>`, 'feito'); ocultarCmdVivo(4000);
+  mostrarCmdVivo(`${ic('fader')}Adjustment removed: <b>${esc(a.rotulo)}</b>`, 'feito'); ocultarCmdVivo(4000);
   versao({ motivo: 'ajuste', alvo: alvoDasPecas(a.pecas), rotulo: `✕ ${a.rotulo}` });
 }
 
@@ -789,7 +789,7 @@ function aoRotearComando(d, seg) {
     if (d.tipo === 'outra') { ocultarCmdVivo(); return; }
     enfileirarComando({ texto: seg.texto, tipo: d.tipo, alvo: d.alvo, p: d.p_tipo, pAlvo: d.p_alvo });
   } else if (d.tipo !== 'outra') {
-    mostrarCmdVivo(`${ic('alvo')}Ouvindo um comando para <b>${esc(ROT_ALVO[d.alvo] || d.alvo)}</b>… <span class="dim">Jev ${fmt.pct(d.p_tipo)}</span>`, 'ouvindo');
+  mostrarCmdVivo(`${ic('alvo')}Listening for a command about <b>${esc(ROT_ALVO[d.alvo] || d.alvo)}</b>… <span class="dim">Jev ${fmt.pct(d.p_tipo)}</span>`, 'ouvindo');
   }
 }
 async function rotearSeg(seg) {
@@ -834,6 +834,14 @@ function travarAlvo(alvo, motivo) {
   for (const q of ALVOS[alvo] || []) if (S.T[q] == null && atual[q] != null) S.T[q] = atual[q];
   S.travas[alvo] = { motivo, t: Date.now() };
 }
+function motivoTravaVisivel(motivo) {
+  if (motivo === 'seu comando') return 'your command';
+  const daVersao = /^da v(\d+)$/.exec(motivo || '');
+  if (daVersao) return `from v${daVersao[1]}`;
+  const voltouPara = /^voltou para a v(\d+)$/.exec(motivo || '');
+  if (voltouPara) return `restored to v${voltouPara[1]}`;
+  return motivo;
+}
 function destravarAlvo(alvo) {
   for (const q of ALVOS[alvo] || []) delete S.T[q];
   delete S.travas[alvo];
@@ -853,7 +861,7 @@ function renderTravas() {
     // 3 or more locks in the same panel (only the identity gets there) become a group on one row, so they do not cover the logo
     const html = (lista.length >= 3
       ? `<span class="trava-grupo" title="Locked: what you say next does not change these pieces. Click one to unlock it.">${ic('cadeado')}${lista.map(([alvo]) => `<button type="button" class="trava-chip trava-chip--mini" data-alvo="${alvo}" title="Unlock ${esc(ROT_ALVO[alvo])}">${esc(ROT_ALVO[alvo])}</button>`).join('<i>·</i>')}</span>`
-      : lista.map(([alvo, t]) => `<button type="button" class="trava-chip" data-alvo="${alvo}" title="Locked (${esc(t.motivo)}): what you say next does not change this. Click to unlock.">${ic('cadeado')}${esc(ROT_ALVO[alvo])} <span>✕</span></button>`).join(''))
+      : lista.map(([alvo, t]) => `<button type="button" class="trava-chip" data-alvo="${alvo}" title="Locked (${esc(motivoTravaVisivel(t.motivo))}): what you say next does not change this. Click to unlock.">${ic('cadeado')}${esc(ROT_ALVO[alvo])} <span>✕</span></button>`).join(''))
       + fitasAjustes(aj[painel] || [], painel);
     if (e._html !== html) {
       const foco = e.contains(document.activeElement) && document.activeElement.classList.contains('aj-x'); // ✕ tirado pelo teclado: o foco segue na fita
@@ -911,7 +919,7 @@ async function executarComando({ texto, tipo, alvo, p, pAlvo }) {
   if (novos.length) { await aplicarAjustes(novos, { texto, alvo, resp }); return; } // estilo livre: aplica por cima, sem refazer nada
   if (alvo === 'tudo' && tipo === 'comando_de_edicao') { // overall style with no possible adjustment: becomes a description and rebuilds everything (locks still apply)
     const seg = [...S.segs].reverse().find((x) => x.texto === texto); if (seg) seg.tipo = 'descricao';
-    mostrarFala(); mostrarCmdVivo(`${ic('alvo')}Estilo geral: refazendo tudo com o seu pedido`, 'feito'); ocultarCmdVivo(3500);
+    mostrarFala(); mostrarCmdVivo(`${ic('alvo')}Overall style: rebuilding everything from your request`, 'feito'); ocultarCmdVivo(3500);
     S.ultimoEnviado = ''; agendar(true); return;
   }
   if (!ALVOS[alvo]) { mostrarCmdVivo(`${ic('alvo')}I understood a request, but not which piece to change. Say “change the logo…”, “swap the colors…”, “the posts…”.`, 'erro'); ocultarCmdVivo(5000); return; }
@@ -970,7 +978,7 @@ async function desfazerAlvo(alvo, texto) {
   const pecasAj = ajAnt ? pecasDe([...S.ajustes.filter(toca), ...ajAnt]) : [];
   if (ajAnt) S.ajustes = S.ajustes.filter((a) => !toca(a)).concat(ajAnt);
   render('desfazer'); acenderAlvo(alvo); acenderPecas(pecasAj);
-  mostrarCmdVivo(`${ic('desfazer')}<b>${esc(cap(nome))}</b> de volta como na <b>v${ant.n}</b>${mudouSel ? ` · ${ic('cadeado')}` : ''}`, 'feito'); ocultarCmdVivo(5000);
+  mostrarCmdVivo(`${ic('desfazer')}<b>${esc(cap(nome))}</b> restored to version <b>v${ant.n}</b>${mudouSel ? ` · ${ic('cadeado')}` : ''}`, 'feito'); ocultarCmdVivo(5000);
   versao({ motivo: 'desfazer', alvo, rotulo: `↩ “${texto}” (v${ant.n})` });
 }
 
@@ -1242,7 +1250,7 @@ function ligar() {
   });
   $('texto').addEventListener('keydown', (e) => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) $('digitar').requestSubmit(); });
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden) { if (S.sim && S.sim.ativo) S.sim.pausar(); if (mic.ligado) { mic.desligar(true); toast('Microfone desligado enquanto a aba estava em segundo plano.'); } }
+  if (document.hidden) { if (S.sim && S.sim.ativo) S.sim.pausar(); if (mic.ligado) { mic.desligar(true); toast('Microphone turned off while the tab was in the background.'); } }
     else if (S.sim) S.sim.continuar();
   });
   const ro = new ResizeObserver(() => ajustarEscala());
@@ -1262,7 +1270,7 @@ async function init() {
     // every ready-made speech is a radio cartridge: the example’s emoji becomes the sticker and the name goes on the label
     const m = /^(\p{Extended_Pictographic}[️‍\p{Extended_Pictographic}]*)\s*(.*)$/u.exec(ex.rotulo);
     const partes = m ? [el('span', { class: 'cart-emo', 'aria-hidden': 'true', text: m[1] }), el('span', { class: 'cart-rot', text: m[2].replace(' · ', '\u00a0· ') })] : [el('span', { class: 'cart-rot', text: ex.rotulo })];
-    chips.append(el('button', { class: 'jev-chip' + (ex.par ? ' par' : ''), type: 'button', 'data-id': ex.id, title: ex.par ? `Diz a mesma coisa que “${(CFG.exemplos.find((x) => x.id === ex.par) || {}).rotulo}” com outras palavras` : ex.texto, onclick: () => simular(ex) }, partes));
+    chips.append(el('button', { class: 'jev-chip' + (ex.par ? ' par' : ''), type: 'button', 'data-id': ex.id, title: ex.par ? `Says the same thing as “${(CFG.exemplos.find((x) => x.id === ex.par) || {}).rotulo}” in different words` : ex.texto, onclick: () => simular(ex) }, partes));
   }
   const qs = new URLSearchParams(location.search);
   if (/^[a-z0-9]{10}$/.test(qs.get('projeto') || '')) abrirProjeto(qs.get('projeto'), true);

@@ -5,7 +5,11 @@ data/*
 !data/kit_jev_100.json
 .github/
 tests/
-examples/
+examples/*
+!examples/kit-jev/
+examples/kit-jev/*
+!examples/kit-jev/apps/
+!examples/kit-jev/shared/
 **/__pycache__/
 **/*.db
 **/*.db-wal

@@ -32,53 +32,53 @@ export default {
   categoria: 'vendas',
   ordem: 34,
   resumo: 'Every mention of the brand on social media, review sites and the news becomes a crisis, a heads-up, routine or praise — and the alarm rings for what needs an answer today.',
-  descricao: 'O Jev lê cada menção que o monitoramento captura e decide o nível, o alcance e se a marca precisa responder ainda hoje. Palavra-chave não separa "a air fryer da Vórtex pegou fogo" de "o vórtex polar chegou"; o Jev separa, e o que fica em dúvida vai para uma pessoa.',
+  descricao: 'Jev reads every mention captured by monitoring and decides its severity, reach, and whether the brand needs to respond today. A keyword cannot tell "the Vórtex air fryer caught fire" from "the polar vortex arrived"; Jev can, and uncertain cases go to a person.',
   marcas: ['volume', 'limiar'],
   motor: 'fluxo',
   tema: { acento: '#d7263d', acento2: '#f59e0b' },
 
   contexto: {
-    marca: 'Vórtex Casa — marca de eletroportáteis (fictícia): air fryers, liquidificadores, cafeteiras e ventiladores',
-    monitoramento: 'menções com a palavra "vórtex" no X, Instagram, TikTok, YouTube, Reclame Aqui, fóruns, grupos e portais de notícia',
-    hoje: 'terça-feira, 20/10/2026',
+    marca: 'Vórtex Casa — fictional small-appliance brand: air fryers, blenders, coffee makers, and fans',
+    monitoramento: 'mentions of "vórtex" on X, Instagram, TikTok, YouTube, Reclame Aqui, forums, groups, and news sites',
+    hoje: 'Tuesday, 10/20/2026',
   },
 
   decisoes: [
     {
-      id: 'nivel', tipo: 'choice', titulo: 'Nível',
-      pergunta: 'Que nível de atenção esta menção exige da marca Vórtex Casa? Regras: risco à segurança, dados vazados, imprensa ou problema se espalhando → crise; reclamação de um cliente → atenção; dúvida ou menção neutra → rotina; fala bem → elogio; se a palavra "vórtex" não se refere à marca → não é sobre nós.',
+      id: 'nivel', tipo: 'choice', titulo: 'Severity',
+      pergunta: 'How much attention does this mention require from Vórtex Casa? Rules: safety risk, leaked data, press coverage, or a spreading problem → crisis; one customer complaint → attention; a question or neutral mention → routine; positive feedback → praise; if "vortex" does not refer to the brand → not about us.',
       opcoes: [
-        { id: 'crise', rotulo: 'Crise', icone: '🚨', cor: '#e11d48', desc: 'risco à segurança (fogo, fumaça, choque, ferimento), suspeita de vazamento de dados, notícia em portal ou órgão de defesa do consumidor, ou o mesmo problema se espalhando (viral, hashtag, muitos compartilhamentos)' },
-        { id: 'atencao', rotulo: 'Atenção', icone: '⚠️', cor: '#f59e0b', desc: 'reclamação de um cliente sobre defeito, troca, cobrança, entrega ou atendimento, sem risco à segurança e sem viralizar' },
-        { id: 'rotina', rotulo: 'Rotina', icone: '📋', cor: '#60a5fa', desc: 'dúvida, pedido de indicação, comparação ou menção neutra: a pessoa só cita que usa o produto (numa receita, vídeo ou foto) sem dar opinião sobre ele' },
-        { id: 'elogio', rotulo: 'Elogio', icone: '💚', cor: '#34d399', desc: 'opinião positiva explícita sobre a marca, um produto, a entrega ou o atendimento ("amei", "nota 10", "recomendo", "tô apaixonado")' },
-        { id: 'nao_e_nos', rotulo: 'Não é sobre nós', icone: '🔇', cor: '#64748b', desc: 'a palavra "vórtex" em outro sentido (clima, ciência, filmes, séries, jogos) ou spam: não fala da marca Vórtex Casa' },
+        { id: 'crise', rotulo: 'Crisis', icone: '🚨', cor: '#e11d48', desc: 'safety risk (fire, smoke, electric shock, injury), suspected data leak, news coverage or consumer-protection agency, or the same problem spreading (viral post, hashtag, many shares)' },
+        { id: 'atencao', rotulo: 'Attention', icone: '⚠️', cor: '#f59e0b', desc: 'one customer complaint about a defect, exchange, charge, delivery, or service, without a safety risk or viral spread' },
+        { id: 'rotina', rotulo: 'Routine', icone: '📋', cor: '#60a5fa', desc: 'a question, recommendation request, comparison, or neutral mention: the person only says they use the product, without an opinion' },
+        { id: 'elogio', rotulo: 'Praise', icone: '💚', cor: '#34d399', desc: 'an explicit positive opinion about the brand, product, delivery, or service ("love it", "10/10", "recommend", "obsessed")' },
+        { id: 'nao_e_nos', rotulo: 'Not about us', icone: '🔇', cor: '#64748b', desc: 'the word "vortex" used in another sense (weather, science, movies, shows, games) or spam: it is not about Vórtex Casa' },
       ],
     },
     {
-      id: 'responder_hoje', tipo: 'noul', titulo: 'Responder hoje', rotulo: 'responder hoje', icone: '⏰', tom: 'ruim', limiar: 0.6, alerta: true,
-      pergunta: 'A marca precisa responder publicamente ou falar com esta pessoa AINDA HOJE? Sim para: risco à segurança, suspeita de vazamento de dados, imprensa, reclamação pública esperando resposta ou cliente muito irritado. Não para: elogio, dúvida simples, menção neutra ou menção que não é sobre a marca.',
+      id: 'responder_hoje', tipo: 'noul', titulo: 'Respond today', rotulo: 'respond today', icone: '⏰', tom: 'ruim', limiar: 0.6, alerta: true,
+      pergunta: 'Does the brand need to reply publicly or contact this person TODAY? Yes for: safety risk, suspected data leak, press coverage, public complaint awaiting a response, or a very upset customer. No for: praise, a simple question, a neutral mention, or something unrelated to the brand.',
     },
     {
-      id: 'alcance', tipo: 'score', titulo: 'Alcance',
-      pergunta: 'Até onde esta menção pode chegar? Use a fonte e os números de seguidores, visualizações ou compartilhamentos que vêm junto.',
+      id: 'alcance', tipo: 'score', titulo: 'Reach',
+      pergunta: 'How far could this mention spread? Use the source and the follower, view, or share counts provided.',
       niveis: [
-        { rotulo: 'baixo', desc: 'perfil pessoal com poucos seguidores ou comentário isolado' },
-        { rotulo: 'médio', desc: 'Reclame Aqui, fórum, grupo ou perfil com alguns milhares de seguidores' },
-        { rotulo: 'alto', desc: 'vídeo viral, hashtag com milhares de compartilhamentos, influenciador com centenas de milhares de seguidores ou portal de notícias' },
+        { rotulo: 'Low', desc: 'personal profile with few followers or an isolated comment' },
+        { rotulo: 'Medium', desc: 'Reclame Aqui, a forum, a group, or a profile with a few thousand followers' },
+        { rotulo: 'High', desc: 'viral video, hashtag with thousands of shares, influencer with hundreds of thousands of followers, or a news site' },
       ],
     },
   ],
 
   fluxo: {
     colunas: 'nivel',
-    rotuloItem: 'Menção',
+    rotuloItem: 'Mention',
     lote: 4,
     ritmo: 5500,
-    humano: { limiar: 0.85, rotulo: 'Uma pessoa decide', icone: '🙋' },
+    humano: { limiar: 0.85, rotulo: 'Needs human review', icone: '🙋' },
     cartao: { titulo: 'origem', subtitulo: 'numeros', texto: 'texto', meta: 'hora', avatar: 'avatar' },
-    entrada: { placeholder: 'Cole uma menção à sua marca (post, comentário, manchete) e veja o nível…', botao: 'Avaliar' },
-    rotuloFeitos: 'menções',
+    entrada: { placeholder: 'Paste a mention of your brand (post, comment, headline) to see its severity…', botao: 'Assess' },
+    rotuloFeitos: 'mentions',
   },
 
   // o que vai para o Jev: a fonte, o perfil, os números (já formatados) e o texto
@@ -92,8 +92,8 @@ export default {
   },
   resumoExtra: (extra) => [
     { rotulo: 'crises', valor: String(extra.crises || 0) },
-    { rotulo: 'responder hoje', valor: String(extra.hoje || 0) },
-    { rotulo: 'ruído descartado', valor: String(extra.ruido || 0) },
+    { rotulo: 'respond today', valor: String(extra.hoje || 0) },
+    { rotulo: 'irrelevant mentions dismissed', valor: String(extra.ruido || 0) },
   ],
 
   dados: MENCOES.map((m) => ({ ...m, origem: `${m.fonte === 'Portal' || m.fonte === 'Fórum' || m.fonte === 'Grupo' ? '' : m.fonte + ' · '}${m.perfil}`, avatar: FONTE[m.fonte] || '•' })),

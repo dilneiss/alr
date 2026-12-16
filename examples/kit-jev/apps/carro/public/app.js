@@ -5,7 +5,7 @@
 (function () {
   'use strict';
   const { fmt, el, bars, scoreMeter, toast, escapeHtml } = JevKit;
-  JevKit.mountTopbar({ title: 'Carro Autônomo', tagline: 'O Jev dirige: lê os sensores e decide a cada ~0,35 s' });
+  JevKit.mountTopbar({ title: 'Autonomous Car', tagline: 'Jev drives: reads sensors and decides every ~0.35 s' });
 
   const $ = (id) => document.getElementById(id);
   const C = window.CarroSim, RN = window.CarroRender;
@@ -16,28 +16,28 @@
 
   // manobras (a cor e o ícone de cada luz-espia estão em carro.css e no sprite SVG de index.html)
   const ACAO = {
-    acelerar: { label: 'Acelerar' },
-    manter: { label: 'Manter velocidade' },
-    frear_suave: { label: 'Frear suave' },
-    frear_forte: { label: 'Frear forte' },
-    mudar_para_esquerda: { label: 'Mudar p/ esquerda' },
-    mudar_para_direita: { label: 'Mudar p/ direita' },
+    acelerar: { label: 'Accelerate' },
+    manter: { label: 'Maintain speed' },
+    frear_suave: { label: 'Brake gently' },
+    frear_forte: { label: 'Brake hard' },
+    mudar_para_esquerda: { label: 'Change to left lane' },
+    mudar_para_direita: { label: 'Change to right lane' },
   };
   const ACAO_IDS = Object.keys(ACAO);
   const MOTIVO = {
-    pista_livre: { label: 'pista livre' },
-    carro_lento_a_frente: { label: 'carro lento à frente' },
-    semaforo_vermelho: { label: 'sinal vermelho' },
-    semaforo_amarelo: { label: 'sinal amarelo' },
-    pedestre: { label: 'pedestre' },
-    obstaculo: { label: 'obstáculo na faixa' },
-    limite_de_velocidade: { label: 'limite de velocidade' },
+    pista_livre: { label: 'clear road' },
+    carro_lento_a_frente: { label: 'slow car ahead' },
+    semaforo_vermelho: { label: 'red light' },
+    semaforo_amarelo: { label: 'yellow light' },
+    pedestre: { label: 'pedestrian' },
+    obstaculo: { label: 'obstacle in lane' },
+    limite_de_velocidade: { label: 'speed limit' },
   };
-  const MOTIVO_CURTO = { pista_livre: 'pista livre', carro_lento_a_frente: 'carro lento', semaforo_vermelho: 'sinal vermelho', semaforo_amarelo: 'sinal amarelo', pedestre: 'pedestre', obstaculo: 'obstáculo', limite_de_velocidade: 'limite' };
-  const PERIGO = ['seguro', 'atenção', 'risco', 'perigo iminente'];
+  const MOTIVO_CURTO = { pista_livre: 'clear road', carro_lento_a_frente: 'slow car', semaforo_vermelho: 'red light', semaforo_amarelo: 'yellow light', pedestre: 'pedestrian', obstaculo: 'obstacle', limite_de_velocidade: 'limit' };
+  const PERIGO = ['safe', 'caution', 'risk', 'imminent danger'];
   const PERIGO_COR = ['#6BE39B', '#FFD27A', '#FFB020', '#FF5A4E'];
   const SP_MAX = 80;           // fundo de escala do velocímetro (km/h)
-  const MOTIVOS_VAZIO = '<p class="empty">O motivo de cada decisão aparece aqui assim que o Jev assumir o volante.</p>';
+  const MOTIVOS_VAZIO = '<p class="empty">Each decision’s reason appears here when Jev takes the wheel.</p>';
 
   // ------------------------------------------------------------------ estado
   const sim = new C.Sim(7);
@@ -66,7 +66,7 @@
       } catch (e) {
         if (my !== epoch) return;
         if (e.code === 'budget_exhausted') { budgetOut = true; pause('orcamento'); return; }
-        if (e.code === 'rate_limited' || e.status === 429) { setLink('muitas decisões seguidas — aguardando', true); linkHold = performance.now() + 2500; await sleep(2500); continue; }
+        if (e.code === 'rate_limited' || e.status === 429) { setLink('Too many decisions — waiting', true); linkHold = performance.now() + 2500; await sleep(2500); continue; }
         if (e.status === 400) { await sleep(400); continue; }
         netErrors++;
         if (netErrors >= 5) { pause('rede'); return; }
@@ -114,8 +114,8 @@
     }
     $('decT').textContent = a.label;
     const pm = r.prob_motivo && r.prob_motivo[r.motivo];
-    $('decW').textContent = `motivo: ${m.label}` + (pm != null ? ` · ${fmt.pct(pm)}` : '');
-    $('decC').innerHTML = `${fmt.pct(pA)}<small>certeza</small>`;
+    $('decW').textContent = `reason: ${m.label}` + (pm != null ? ` · ${fmt.pct(pm)}` : '');
+    $('decC').innerHTML = `${fmt.pct(pA)}<small>confidence</small>`;
     const opc = new Set(r.opcoes || ACAO_IDS);
     for (const k of ACAO_IDS) {
       const t = TT[k]; if (!t) continue;
@@ -124,7 +124,7 @@
       t.li.classList.toggle('off', !ok);
       t.pc.textContent = ok ? fmt.pct(p) : '—';
       t.li.style.setProperty('--p', ok ? p.toFixed(3) : '0');
-      t.li.title = ok ? `${ACAO[k].label}: ${fmt.pct(p, 1)}` : `${ACAO[k].label}: indisponível agora (faixa inexistente, ocupada ao lado ou manobra sem propósito)`;
+      t.li.title = ok ? `${ACAO[k].label}: ${fmt.pct(p, 1)}` : `${ACAO[k].label}: unavailable now (lane missing, occupied, or maneuver unnecessary)`;
     }
     bars($('motivos'), r.prob_motivo || {}, { labels: MOTIVO_CURTO, limit: 3 });
     if (r.perigo) {
@@ -144,7 +144,7 @@
     const brain = $('brain');
     brain.dataset.acao = ''; brain.classList.remove('chg'); lastAcao = null;
     $('decIc').innerHTML = '<span class="gear">P</span>';
-    $('decT').textContent = 'Aguardando partida'; $('decW').textContent = 'O Jev decide o próximo comando a cada ~0,35 s'; $('decC').innerHTML = '—<small>certeza</small>';
+    $('decT').textContent = 'Waiting to start'; $('decW').textContent = 'Jev chooses the next command every ~0.35 s'; $('decC').innerHTML = '—<small>confidence</small>';
     for (const k of ACAO_IDS) { const t = TT[k]; if (!t) continue; t.li.classList.remove('on', 'off'); t.pc.textContent = '—'; t.li.style.setProperty('--p', '0'); t.li.removeAttribute('title'); }
     $('motivos').innerHTML = MOTIVOS_VAZIO;
     $('perigo').innerHTML = ''; $('perigoLbl').textContent = '—'; $('perigoLbl').style.color = ''; $('pgNum').textContent = '—'; $('pgNeedle').style.transform = '';
@@ -160,40 +160,40 @@
     const lider = sim.npcs.some((n) => sim._occupies(n, e.lc ? e.lc.to : e.lane) && C.rel(e.s, n.s) > 0 && C.rel(e.s, n.s) < 65);
     const passando = e.lane === 0 && sim.npcs.some((n) => sim._occupies(n, 1) && C.rel(e.s, n.s) > -12 && C.rel(e.s, n.s) < 70 && n.v < e.v + 0.5);
     if (a === 'acelerar') {
-      if (parado && sem && sem.l.cor === 'verde' && sem.d < 25) return 'Sinal abriu → <b>acelerar</b>';
-      if (m === 'carro_lento_a_frente' && (passando || (e.lc && e.lc.why === 'ultrapassar'))) return 'Ultrapassando o carro lento → <b>acelerar</b>';
-      if (e.lane === 0 || e.lc) return m === 'pista_livre' ? 'Faixa livre → <b>acelerar</b>' : `${cap(M.label)} → <b>acelerar</b>`;
-      return m === 'pista_livre' ? 'Pista livre → <b>acelerar</b>' : `${cap(M.label)} → <b>acelerar</b>`;
+      if (parado && sem && sem.l.cor === 'verde' && sem.d < 25) return 'Light turned green → <b>accelerate</b>';
+      if (m === 'carro_lento_a_frente' && (passando || (e.lc && e.lc.why === 'ultrapassar'))) return 'Passing the slow car → <b>accelerate</b>';
+      if (e.lane === 0 || e.lc) return m === 'pista_livre' ? 'Clear lane → <b>accelerate</b>' : `${cap(M.label)} → <b>accelerate</b>`;
+      return m === 'pista_livre' ? 'Clear road → <b>accelerate</b>' : `${cap(M.label)} → <b>accelerate</b>`;
     }
     if (a === 'manter') {
-      if (parado) return `${cap(M.label)} → <b>continuar parado</b>`;
-      if (e.lc && m === 'pista_livre') return 'Trocando de faixa → <b>manter a velocidade</b>';
-      if (m === 'limite_de_velocidade') return `No limite (${lim} km/h) → <b>manter</b>`;
-      if (m === 'carro_lento_a_frente') return lider ? 'Seguindo o carro da frente → <b>manter</b>' : passando || e.lc ? 'Ultrapassando o carro lento → <b>manter</b>' : 'Carro lento à frente → <b>manter</b>';
-      if (m === 'semaforo_amarelo') return 'Amarelo perto demais para parar → <b>seguir</b>';
-      return `${cap(M.label)} → <b>manter a velocidade</b>`;
+      if (parado) return `${cap(M.label)} → <b>stay stopped</b>`;
+      if (e.lc && m === 'pista_livre') return 'Changing lanes → <b>maintain speed</b>';
+      if (m === 'limite_de_velocidade') return `At the limit (${lim} km/h) → <b>maintain</b>`;
+      if (m === 'carro_lento_a_frente') return lider ? 'Following the car ahead → <b>maintain</b>' : passando || e.lc ? 'Passing the slow car → <b>maintain</b>' : 'Slow car ahead → <b>maintain</b>';
+      if (m === 'semaforo_amarelo') return 'Too close to stop at yellow → <b>proceed</b>';
+      return `${cap(M.label)} → <b>maintain speed</b>`;
     }
     if (a === 'frear_suave') {
-      if (m === 'semaforo_vermelho') return parado ? 'Sinal vermelho → <b>esperar parado</b>' : 'Sinal vermelho → <b>frear suave</b>';
-      if (m === 'semaforo_amarelo') return 'Sinal amarelo → <b>frear suave</b>';
-      if (m === 'pedestre') return parado ? 'Pedestre atravessando → <b>esperar</b>' : 'Pedestre à frente → <b>frear suave</b>';
-      if (m === 'carro_lento_a_frente') return parado ? 'Carro parado à frente → <b>esperar</b>' : 'Carro lento à frente → <b>reduzir</b>';
-      if (m === 'obstaculo') return parado ? 'Obstáculo → <b>esperar a faixa ao lado</b>' : 'Obstáculo na faixa → <b>frear suave</b>';
-      if (m === 'limite_de_velocidade') return lim < C.LIMITE || (sim.ego && nextZone()) ? 'Zona escolar 30 km/h → <b>reduzir</b>' : 'Acima do limite → <b>reduzir</b>';
-      if (m === 'pista_livre') return e.lc ? 'Trocando de faixa → <b>reduzir um pouco</b>' : 'Por precaução → <b>frear suave</b>';
-      return `${cap(M.label)} → <b>frear suave</b>`;
+      if (m === 'semaforo_vermelho') return parado ? 'Red light → <b>stay stopped</b>' : 'Red light → <b>brake gently</b>';
+      if (m === 'semaforo_amarelo') return 'Yellow light → <b>brake gently</b>';
+      if (m === 'pedestre') return parado ? 'Pedestrian crossing → <b>wait</b>' : 'Pedestrian ahead → <b>brake gently</b>';
+      if (m === 'carro_lento_a_frente') return parado ? 'Stopped car ahead → <b>wait</b>' : 'Slow car ahead → <b>slow down</b>';
+      if (m === 'obstaculo') return parado ? 'Obstacle → <b>wait for the next lane</b>' : 'Obstacle in lane → <b>brake gently</b>';
+      if (m === 'limite_de_velocidade') return lim < C.LIMITE || (sim.ego && nextZone()) ? 'School zone, 30 km/h → <b>slow down</b>' : 'Over the limit → <b>slow down</b>';
+      if (m === 'pista_livre') return e.lc ? 'Changing lanes → <b>slow down a little</b>' : 'As a precaution → <b>brake gently</b>';
+      return `${cap(M.label)} → <b>brake gently</b>`;
     }
-    if (a === 'frear_forte') return `${cap(M.label)} muito perto → <b>FREAR FORTE</b>`;
+    if (a === 'frear_forte') return `${cap(M.label)} very close → <b>BRAKE HARD</b>`;
     if (a === 'mudar_para_esquerda') {
-      if (m === 'carro_lento_a_frente') return 'Carro lento à frente → <b>ultrapassar pela esquerda</b>';
-      if (m === 'obstaculo') return 'Obstáculo na faixa → <b>desviar pela esquerda</b>';
-      return `${cap(M.label)} → <b>mudar para a esquerda</b>`;
+      if (m === 'carro_lento_a_frente') return 'Slow car ahead → <b>pass on the left</b>';
+      if (m === 'obstaculo') return 'Obstacle in lane → <b>swerve left</b>';
+      return `${cap(M.label)} → <b>change to the left lane</b>`;
     }
     if (a === 'mudar_para_direita') {
       const bl = sim._laneBlockedAhead(e.lc ? e.lc.from : e.lane);
-      if (bl === 'obstaculo') return 'Obstáculo na faixa → <b>desviar pela direita</b>';
-      if (bl === 'carro') return 'Carro lento à frente → <b>passar pela direita</b>';
-      return 'Ultrapassagem concluída → <b>voltar para a direita</b>';
+      if (bl === 'obstaculo') return 'Obstacle in lane → <b>swerve right</b>';
+      if (bl === 'carro') return 'Slow car ahead → <b>pass on the right</b>';
+      return 'Overtake complete → <b>return to the right</b>';
     }
     return escapeHtml(a);
   }
@@ -204,7 +204,7 @@
     const th = $('thought');
     const emerg = !!sim.ego.emerg;
     const acao = emerg ? 'frear_forte' : ACAO[r.acao] ? r.acao : 'manter';
-    const tx = emerg ? 'Freio de emergência <b>(rede de segurança)</b>' : thoughtFor(r);
+    const tx = emerg ? 'Emergency braking <b>(safety net)</b>' : thoughtFor(r);
     th.hidden = false;
     if (th.dataset.acao !== acao) { th.dataset.acao = acao; $('thIc').setAttribute('href', '#i-' + acao); }
     th.classList.toggle('emerg', emerg);
@@ -213,7 +213,7 @@
       lastThought = tx; th.classList.remove('flash'); void th.offsetWidth; th.classList.add('flash');
     }
     const pA = (r.prob_acao && r.prob_acao[r.acao]) || 0;
-    $('thSub').textContent = `certeza ${fmt.pct(pA)} · decidido em ${fmt.ms(r.latency_ms)}`;
+    $('thSub').textContent = `confidence ${fmt.pct(pA)} · decided in ${fmt.ms(r.latency_ms)}`;
   }
 
   // ------------------------------------------------------------------ instrumentos (10 Hz)
@@ -238,18 +238,18 @@
     const ped = $('pedal');
     if (e.a >= 0) { ped.style.left = '50%'; ped.style.width = Math.min(50, (e.a / 3) * 50) + '%'; ped.style.background = 'var(--jev)'; }
     else { const w = Math.min(50, (-e.a / 9) * 50); ped.style.left = 50 - w + '%'; ped.style.width = w + '%'; ped.style.background = e.emerg ? 'var(--vermelho-hi)' : 'var(--ambar)'; }
-    const laneTxt = e.lc ? `Trocando → ${e.lc.to === 0 ? 'esquerda' : 'direita'}` : `Faixa da ${e.lane === 0 ? 'esquerda' : 'direita'}`;
+    const laneTxt = e.lc ? `Changing → ${e.lc.to === 0 ? 'left' : 'right'}` : `${e.lane === 0 ? 'Left' : 'Right'} lane`;
     if ($('lane').textContent !== laneTxt) $('lane').textContent = laneTxt;
     const lb = $('laneBox'), laneNow = String(e.lc ? e.lc.to : e.lane);
     if (lb.dataset.lane !== laneNow) lb.dataset.lane = laneNow;
     lb.classList.toggle('moving', !!e.lc);
     const rate = decRate();
-    if (running) { if (performance.now() >= linkHold) setLink(e.link === 'lost' ? 'aguardando o Jev…' : `${rate} decisões/min`, e.link === 'lost'); }
-    else setLink(pausedReason === 'inicio' ? 'aguardando partida' : 'pausado', false);
+    if (running) { if (performance.now() >= linkHold) setLink(e.link === 'lost' ? 'waiting for Jev…' : `${rate} decisions/min`, e.link === 'lost'); }
+    else setLink(pausedReason === 'inicio' ? 'waiting to start' : 'paused', false);
     $('mRate').textContent = nDec ? String(rate) : '—';
     $('mCostMin').textContent = runTime > 3 ? ((costTotal / runTime) * 60).toFixed(4).replace('.', ',') : '—';
     const live = $('live'); live.classList.toggle('on', running);
-    const st0 = running ? 'ao vivo' : 'parado'; if (live.lastChild.textContent !== st0) live.lastChild.textContent = st0;
+    const st0 = running ? 'live' : 'stopped'; if (live.lastChild.textContent !== st0) live.lastChild.textContent = st0;
     const tt = mmss(runTime); if ($('tripTime').textContent !== tt) $('tripTime').textContent = tt;
     // placar (computador de bordo)
     const st = sim.stats;
@@ -260,7 +260,7 @@
     kpi('kQuase', st.quase, null, st.quase ? 'bad' : st.dist > 150 ? 'good' : '');
     kpi('kEm', st.emergencias, null, 'key ' + (st.emergencias ? 'bad' : st.dist > 150 ? 'good' : ''));
     const pl = (n, a, b) => `<b>${n}</b> ${n === 1 ? a : b}`;
-    const chips = `<span>${pl(st.paradasVermelho, 'parada no vermelho', 'paradas no vermelho')}</span><span>${pl(st.ultrapassagens, 'ultrapassagem', 'ultrapassagens')}</span><span>${pl(st.conesDesviados, 'cone desviado', 'cones desviados')}</span><span>${pl(st.pedestres, 'pedestre', 'pedestres')}</span>${st.vetos ? `<span>${pl(st.vetos, 'troca vetada', 'trocas vetadas')}</span>` : ''}`;
+    const chips = `<span>${pl(st.paradasVermelho, 'red-light stop', 'red-light stops')}</span><span>${pl(st.ultrapassagens, 'overtake', 'overtakes')}</span><span>${pl(st.conesDesviados, 'cone avoided', 'cones avoided')}</span><span>${pl(st.pedestres, 'pedestrian', 'pedestrians')}</span>${st.vetos ? `<span>${pl(st.vetos, 'lane change blocked', 'lane changes blocked')}</span>` : ''}`;
     if ($('chips').dataset.h !== chips) { $('chips').innerHTML = chips; $('chips').dataset.h = chips; }
   }
   function kpi(id, v, sub, cls) {
@@ -279,7 +279,7 @@
 
   // ------------------------------------------------------------------ log de viagem (e avisos no para-brisa)
   const mmss = (t) => `${String(Math.floor(t / 60)).padStart(2, '0')}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
-  const TAG = { sistema: 'Jev', usuario: 'Você', vermelho: 'Parou', obstaculo: 'Parou', sinal: 'Sinal', desvio: 'Desvio', ultrapassagem: 'Ultrap.', pedestre: 'Pedestre', troca: 'Faixa', veto: 'Veto', emergencia: 'Emerg.', colisao: 'Colisão', avanco: 'Avanço', quase: 'Quase', zona: 'Zona' };
+  const TAG = { sistema: 'Jev', usuario: 'You', vermelho: 'Stopped', obstaculo: 'Stopped', sinal: 'Signal', desvio: 'Detour', ultrapassagem: 'Overtake', pedestre: 'Pedestrian', troca: 'Lane', veto: 'Blocked', emergencia: 'Emergency', colisao: 'Collision', avanco: 'Run', quase: 'Near miss', zona: 'Zone' };
   function addLog(ev) {
     logs.unshift(ev); if (logs.length > 120) logs.pop();
     const kind = ev.kind || 'info', tag = TAG[kind] || 'Info';
@@ -335,15 +335,15 @@
     const resumo = nDec ? `<div class="fine">${nDec} decisões · ${fmt.num(sim.stats.dist / 1000, 2)} km · custo ${fmt.usd(costTotal)}</div>` : '';
     const btn = (label, icon, cls) => `<button class="ov-btn${cls ? ' ' + cls : ''}" id="ovGo" type="button">${iconSvg(icon)}${label}</button>`;
     const html = {
-      inicio: `<p class="eyebrow"><i></i>Pronto para a partida</p><h2>O <span class="jev-text">Jev</span> é o motorista</h2>
-        <p>A cada ~0,35 s o carro manda os sensores para o Jev — velocidade, carro da frente, semáforo, pedestres, faixas ao lado — e ele decide: <b>acelerar, manter, frear ou trocar de faixa</b>. Não há piloto automático escondido: sem decisão do Jev, o carro não anda.</p>
-        <ul class="route" aria-label="No percurso"><li>2 semáforos</li><li>faixas de pedestres</li><li>obras na pista</li><li>zona escolar 30 km/h</li><li>carros mais lentos</li></ul>
-        <button class="start-btn" id="ovGo" type="button">${iconSvg('power')}<span>Dar a partida</span></button>
-        <div class="fine">Cada decisão (3 perguntas numa chamada) custa ~US$ 0,00005 · pausa sozinha após 3 min</div>`,
-      usuario: `<h2>${iconSvg('pause', 'ov-ic')}Pausado</h2><p>O carro está parado no mesmo ponto. Solte cones na pista, chame um pedestre e continue para ver a reação do Jev.</p>${btn('Continuar', 'play')}${resumo}`,
-      auto: `${iconSvg('pause', 'ov-ic')}<h2>Pausa automática</h2><p>3 minutos seguidos dirigindo — pausamos para economizar decisões do Jev. É só continuar.</p>${btn('Continuar dirigindo', 'play')}${resumo}`,
-      orcamento: `${iconSvg('fuel', 'ov-ic')}<h2>O orçamento de demonstração acabou por hoje</h2><p>O Jev já dirigiu bastante hoje. Volte amanhã para ver o carro andar de novo!</p>${btn('Tentar de novo', 'reset', 'ghost')}${resumo}`,
-      rede: `${iconSvg('antena', 'ov-ic')}<h2>Sem conexão com o Jev</h2><p>O carro parou por segurança porque as decisões não estão chegando.</p>${btn('Tentar de novo', 'reset')}`,
+      inicio: `<p class="eyebrow"><i></i>Ready to start</p><h2><span class="jev-text">Jev</span> is the driver</h2>
+        <p>Every ~0.35 s, the car sends Jev its sensor readings — speed, car ahead, traffic lights, pedestrians, and adjacent lanes — and Jev decides whether to <b>accelerate, maintain speed, brake, or change lanes</b>. There is no hidden autopilot: without a decision from Jev, the car does not move.</p>
+        <ul class="route" aria-label="Route"><li>2 traffic lights</li><li>crosswalks</li><li>roadworks</li><li>30 km/h school zone</li><li>slower cars</li></ul>
+        <button class="start-btn" id="ovGo" type="button">${iconSvg('power')}<span>Start</span></button>
+        <div class="fine">Each decision (3 questions in one call) costs ~US$ 0.00005 · pauses automatically after 3 min</div>`,
+      usuario: `<h2>${iconSvg('pause', 'ov-ic')}Paused</h2><p>The car is stopped in place. Place cones or add a pedestrian, then continue to see how Jev reacts.</p>${btn('Continue', 'play')}${resumo}`,
+      auto: `${iconSvg('pause', 'ov-ic')}<h2>Automatic pause</h2><p>After 3 minutes of driving, the simulation pauses to save Jev decisions. Just continue when you are ready.</p>${btn('Continue driving', 'play')}${resumo}`,
+      orcamento: `${iconSvg('fuel', 'ov-ic')}<h2>Today's demo budget is used up</h2><p>Jev has done a lot of driving today. Come back tomorrow to drive again.</p>${btn('Try again', 'reset', 'ghost')}${resumo}`,
+      rede: `${iconSvg('antena', 'ov-ic')}<h2>Jev connection lost</h2><p>The car stopped for safety because decisions are not coming through.</p>${btn('Try again', 'reset')}`,
     }[kind] || '';
     card.innerHTML = html;
     const go = $('ovGo'); if (go) go.onclick = () => { if (kind === 'orcamento') budgetOut = false; start(); };
@@ -351,7 +351,7 @@
 
   // ------------------------------------------------------------------ controles
   // botão de partida (o mesmo botão liga e pausa, como o start/stop de um carro)
-  const PLAY = { idle: ['▶', 'power', 'Dar a partida'], running: ['⏸', 'pause', 'Pausar'], paused: ['▶', 'play', 'Continuar'] };
+  const PLAY = { idle: ['▶', 'power', 'Start'], running: ['⏸', 'pause', 'Pause'], paused: ['▶', 'play', 'Continue'] };
   function setPlay(state) {
     const b = $('play'), [g, ic, t] = PLAY[state];
     b.dataset.state = state;
@@ -365,7 +365,7 @@
     lastDecisionAt = performance.now();
     overlay(null);
     setPlay('running');
-    if (!logs.length || logs[0].kind !== 'sistema') addLog({ t: sim.t, icon: '▶', text: sim.t < 0.1 ? 'Partida: o Jev assumiu o volante' : 'O Jev retomou a direção', kind: 'sistema' });
+    if (!logs.length || logs[0].kind !== 'sistema') addLog({ t: sim.t, icon: '▶', text: sim.t < 0.1 ? 'Started: Jev took the wheel' : 'Jev resumed driving', kind: 'sistema' });
     epoch++; decisionLoop(epoch);
   }
   function pause(reason) {
@@ -373,7 +373,7 @@
     running = false; pausedReason = reason; epoch++;
     setPlay('paused');
     if (reason !== 'aba' && reason !== 'inspetor' && reason !== 'diagrama') overlay(reason);
-    if (reason === 'auto') addLog({ t: sim.t, icon: '⏸', text: 'Pausa automática após 3 min (controle de custo)', kind: 'sistema' });
+    if (reason === 'auto') addLog({ t: sim.t, icon: '⏸', text: 'Automatic pause after 3 min (cost control)', kind: 'sistema' });
     hud(0, true);
   }
   function reset() {
@@ -383,7 +383,7 @@
     nDec = 0; costTotal = 0; runTime = 0; runSinceStart = 0; lastR = null; lastThought = '';
     budgetOut = false;   // Reiniciar destrava a partida; se o orçamento seguir esgotado, o próximo pedido volta a avisar
     decTimes.length = 0; tape.length = 0; logs.length = 0; lastStats = {};
-    $('log').innerHTML = '<li class="empty-log">Percurso reiniciado. Os eventos aparecem aqui.</li>';
+    $('log').innerHTML = '<li class="empty-log">Trip reset. Events will appear here.</li>';
     $('feed').innerHTML = '';
     $('thought').hidden = true;
     resetBrain();
@@ -405,7 +405,7 @@
   cv.addEventListener('click', (ev) => {
     const r = cv.getBoundingClientRect();
     const p = rend.pickRoad(ev.clientX - r.left, ev.clientY - r.top);
-    if (!p || Math.abs(p.d) > C.ROAD + 0.4) { toast('Clique em cima do asfalto da avenida para soltar um cone.'); return; }
+    if (!p || Math.abs(p.d) > C.ROAD + 0.4) { toast('Click on the avenue pavement to place a cone.'); return; }
     const res = sim.dropCone(p.s, p.d);
     if (!res.ok) toast(res.why, 'err');
     drainEvents();

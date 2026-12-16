@@ -22,17 +22,19 @@ const WORKLET = `class EcCaptura extends AudioWorkletProcessor {
 }
 registerProcessor('ec-captura', EcCaptura);`;
 
-const SELO = { mantida: '✓ fica', suspensa: '… pela metade?', pendente: 'Jev decidindo…', cortada: '✂ sai' };
+const SELO = { mantida: '✓ kept', suspensa: '… incomplete?', pendente: 'Jev is deciding…', cortada: '✂ removed' };
 const ICONE = { hesitacao: '😶', bastidor: '🎬', metade: '✂️', repeticao: '🔁', refeita: '↻', apagada: '🗑️', comando: '🗣️', manual: '✋', sem_texto: '〰' };
+const MOTIVO_UI = { hesitacao: 'hesitation', bastidor: 'behind-the-scenes', metade: 'incomplete phrase', repeticao: 'repetition', refeita: 'restarted phrase', apagada: 'spoken cut command', comando: 'spoken command', manual: 'manual cut', sem_texto: 'no speech' };
+const motivoUI = (id) => MOTIVO_UI[id] || 'cut';
 const LIMITE_S = 600; // 10 minutos por gravação
 
 const bonito = (t) => { t = String(t || '').trim(); return t ? t[0].toUpperCase() + t.slice(1) : t; };
-const relogio = (s) => { s = Math.max(0, s || 0); const m = Math.floor(s / 60); const r = s - m * 60; return `${String(m).padStart(2, '0')}:${r.toFixed(1).padStart(4, '0').replace('.', ',')}`; };
+const relogio = (s) => { s = Math.max(0, s || 0); const m = Math.floor(s / 60); const r = s - m * 60; return `${String(m).padStart(2, '0')}:${r.toFixed(1).padStart(4, '0')}`; };
 
 export async function montar(api) {
   const { area, ui, som } = api;
   const { el, fmt, sleep, toast } = ui;
-  const seg = (x, d = 1) => fmt.num(x, d) + ' s';
+  const seg = (x, d = 1) => fmt.num(x, d).replace(',', '.') + ' s';
 
   // ---------- estado ----------
   let fase = 'pronto';        // pronto · gravando · fechando · editado
@@ -46,42 +48,42 @@ export async function montar(api) {
   let raf = 0, mostrado = 0, idleT = 0;
 
   // ---------- tela ----------
-  const btRec = el('button', { class: 'ec-rec', type: 'button', 'aria-label': 'Gravar', 'aria-pressed': 'false', title: 'Gravar (tecla R)' }, [el('span', { class: 'ec-rec-anel', 'aria-hidden': 'true' }), el('span', { class: 'ec-rec-ic', 'aria-hidden': 'true' }), el('span', { class: 'ec-rec-tx', text: 'REC' })]);
-  const elTempo = el('b', { class: 'ec-tempo mj-num', text: '00:00,0' });
-  const elEstado = el('span', { class: 'ec-estado', role: 'status', text: 'pronto para gravar' });
+  const btRec = el('button', { class: 'ec-rec', type: 'button', 'aria-label': 'Record', 'aria-pressed': 'false', title: 'Record (R key)' }, [el('span', { class: 'ec-rec-anel', 'aria-hidden': 'true' }), el('span', { class: 'ec-rec-ic', 'aria-hidden': 'true' }), el('span', { class: 'ec-rec-tx', text: 'REC' })]);
+  const elTempo = el('b', { class: 'ec-tempo mj-num', text: '00:00.0' });
+  const elEstado = el('span', { class: 'ec-estado', role: 'status', text: 'Ready to record' });
   const cvOnda = el('canvas', { class: 'ec-onda', 'aria-hidden': 'true' });
   const elFala = el('p', { class: 'ec-fala' });
   const elAnuncio = el('p', { class: 'ec-sr', 'aria-live': 'polite' });
   const elSelo = el('span', { class: 'ec-selo', text: '' });
-  const elCortado = el('b', { class: 'ec-cortado mj-num', text: '0,0 s' });
+  const elCortado = el('b', { class: 'ec-cortado mj-num', text: '0.0 s' });
   const elPct = el('span', { class: 'ec-pct mj-num', text: '0%' });
-  const elDe = el('span', { class: 'ec-de', text: 'cortado até agora' });
+  const elDe = el('span', { class: 'ec-de', text: 'removed so far' });
   const cvFaixa = el('canvas', { class: 'ec-faixa-c', 'aria-hidden': 'true' });
   const elLeg = el('div', { class: 'ec-faixa-leg' });
-  const lista = el('ol', { class: 'ec-blocos', 'aria-label': 'Frases da gravação, na ordem' });
+  const lista = el('ol', { class: 'ec-blocos', 'aria-label': 'Recording phrases, in order' });
   const vazio = el('div', { class: 'ec-vazio' }, [
-    el('p', { class: 'ec-vazio-t', text: 'Aperte REC e grave como num vídeo de verdade.' }),
-    el('p', { class: 'ec-vazio-d', html: 'Comece uma frase e diga <b>"não, peraí"</b>. Recomece a mesma frase quantas vezes quiser: só a <b>última tentativa</b> fica. Diga uma frase e emende <b>"corta isso"</b>: ela sai. Cada frase vira um bloco aqui, e o Jev decide na hora o que fica e o que sai.' }),
+    el('p', { class: 'ec-vazio-t', text: 'Press REC and record as if you were making a real video.' }),
+    el('p', { class: 'ec-vazio-d', html: 'Start a sentence and say <b>"não, peraí"</b> ("no, wait"). Restart the same sentence as many times as you like: only the <b>last attempt</b> stays. Say a sentence followed by <b>"corta isso"</b> ("cut that"): it is removed. Each sentence becomes a block here, and Jev decides what stays and what goes as you speak.' }),
   ]);
-  const btEditado = el('button', { class: 'ec-bt ec-bt-play', type: 'button', disabled: true }, ['▶ Ouvir a versão editada']);
-  const btOriginal = el('button', { class: 'ec-bt', type: 'button', disabled: true }, ['⇄ Comparar com o original']);
-  const btBaixar = el('button', { class: 'ec-bt', type: 'button', disabled: true }, ['⬇ Baixar .wav']);
-  const btOrigArq = el('button', { class: 'ec-bt ec-bt-fino', type: 'button', disabled: true, title: 'Baixar a gravação inteira, sem cortes' }, ['⬇ original']);
+  const btEditado = el('button', { class: 'ec-bt ec-bt-play', type: 'button', disabled: true }, ['▶ Play edited version']);
+  const btOriginal = el('button', { class: 'ec-bt', type: 'button', disabled: true }, ['⇄ Compare with original']);
+  const btBaixar = el('button', { class: 'ec-bt', type: 'button', disabled: true }, ['⬇ Download .wav']);
+  const btOrigArq = el('button', { class: 'ec-bt ec-bt-fino', type: 'button', disabled: true, title: 'Download the full recording, without cuts' }, ['⬇ Original']);
   const elResumo = el('p', { class: 'ec-resumo', 'aria-live': 'polite' });
-  const DICA = 'O Jev decide cada frase assim que você termina de dizê-la, em ~0,3 s.';
+  const DICA = 'Jev decides on each sentence as soon as you finish saying it, in about 0.3 seconds.';
   const elDica = el('p', { class: 'ec-dica', html: DICA });
   const controles = el('div', { class: 'ec-controles' }, [btEditado, btOriginal, btBaixar, btOrigArq]);
 
   const elFita = el('div', { class: 'ec-fita' }, [api.fita.no]);
   const elMonitor = el('div', { class: 'ec-monitor' }, [cvOnda, elSelo, elFita, elFala]);
-  const elPlacar = el('div', { class: 'ec-placar', 'aria-label': 'Tempo cortado' }, [el('span', { class: 'ec-placar-r', text: 'cortado' }), el('div', { class: 'ec-placar-n' }, [elCortado, elPct]), elDe]);
+  const elPlacar = el('div', { class: 'ec-placar', 'aria-label': 'Time removed' }, [el('span', { class: 'ec-placar-r', text: 'removed' }), el('div', { class: 'ec-placar-n' }, [elCortado, elPct]), elDe]);
   const raiz = el('div', { class: 'ec' }, [
     el('section', { class: 'ec-estudio' }, [
       el('div', { class: 'ec-rec-wrap' }, [btRec, el('div', { class: 'ec-relogio' }, [elTempo, elEstado])]),
       elMonitor,
       elPlacar,
     ]),
-    el('section', { class: 'ec-faixa', 'aria-label': 'A gravação inteira: verde fica, rosa sai' }, [cvFaixa, elLeg]),
+    el('section', { class: 'ec-faixa', 'aria-label': 'Full recording: green stays, pink is removed' }, [cvFaixa, elLeg]),
     el('section', { class: 'ec-trilha' }, [lista, vazio]),
     el('section', { class: 'ec-rodape' }, [el('div', { class: 'ec-rodape-txt' }, [elResumo, elDica]), controles, elAnuncio]),
   ]);
@@ -98,7 +100,7 @@ export async function montar(api) {
     medidor: false,   // a gravação já tem o próprio getUserMedia
     onTexto: (f, p) => { if (G && G.fonte === 'mic' && G.lendo) receberTexto(f, p); },
     onEstado: (tipo, msg) => {
-      if (tipo === 'erro') { erroMic = msg; if (G && G.fonte === 'mic' && fase === 'gravando') { toast(msg, 'erro'); estado('o reconhecedor parou: a gravação segue, sem texto'); } }
+      if (tipo === 'erro') { erroMic = msg; if (G && G.fonte === 'mic' && fase === 'gravando') { toast(msg, 'erro'); estado('Speech recognition stopped; recording continues without a transcript.'); } }
     },
   });
 
@@ -112,7 +114,7 @@ export async function montar(api) {
     if (ac.state === 'suspended') {
       await Promise.race([ac.resume().catch(() => {}), sleep(1200)]);
       if (ac.state === 'suspended') {
-        toast('Toque em qualquer lugar da página para liberar o som do navegador.');
+        toast('Click anywhere on the page to enable browser audio.');
         await new Promise((ok) => {
           const f = () => { document.removeEventListener('pointerdown', f, true); document.removeEventListener('keydown', f, true); ac.resume().catch(() => {}).finally(ok); };
           document.addEventListener('pointerdown', f, true); document.addEventListener('keydown', f, true);
@@ -173,7 +175,7 @@ export async function montar(api) {
     g.resto = x.slice(nq * g.q);
     g.S.quadros(dbs);
     if (g.eventos) entregarEventos(g);
-    if (g.fonte === 'mic' && agoraRec() >= LIMITE_S && fase === 'gravando') { toast('Limite de 10 minutos por gravação: parei aqui.', ''); parar(); }
+    if (g.fonte === 'mic' && agoraRec() >= LIMITE_S && fase === 'gravando') { toast('The 10-minute recording limit was reached. Recording stopped.', ''); parar(); }
   }
   function concat(a, b) { const c = new Float32Array(a.length + b.length); c.set(a); c.set(b, a.length); return c; }
 
@@ -223,7 +225,7 @@ export async function montar(api) {
       mud = g.ed.aplicar(fr, r);
     }
     for (const x of mud) desenharBloco(x, x !== fr);
-    elAnuncio.textContent = mud.map((x) => `Frase ${x.n}: ${x.status === 'cortada' ? 'sai, ' + (E.MOTIVO[x.motivo] || '') : x.status === 'mantida' ? 'fica' : 'pela metade, esperando a próxima'}`).join('. ');
+    elAnuncio.textContent = mud.map((x) => `Sentence ${x.n}: ${x.status === 'cortada' ? 'removed, ' + motivoUI(x.motivo) : x.status === 'mantida' ? 'kept' : 'incomplete, waiting for the next sentence'}`).join('. ');
     if (g.fonte === 'demo' && mud.some((x) => x !== fr && x.status === 'cortada')) som.tique();
     contar();
     rodarFila(g);
@@ -239,19 +241,19 @@ export async function montar(api) {
   });
 
   async function gravarMic() {
-    if (!temVoz) { toast('Este navegador não tem reconhecimento de voz (o Firefox não tem). Use o Chrome, o Edge ou o Safari, ou aperte ▶ para ver o exemplo.', 'erro'); return; }
-    if (!window.isSecureContext) { toast('O microfone só funciona em conexão segura (https ou localhost).', 'erro'); return; }
+    if (!temVoz) { toast('This browser does not support speech recognition (Firefox does not support it). Use Chrome, Edge, or Safari, or press ▶ to watch the demo.', 'erro'); return; }
+    if (!window.isSecureContext) { toast('The microphone works only on a secure connection (HTTPS or localhost).', 'erro'); return; }
     await contexto();
     let stream;
     try {
       stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 } });
     } catch (e) {
-      toast(e && e.name === 'NotAllowedError' ? 'O navegador bloqueou o microfone. Libere no cadeado da barra de endereço.' : 'Não encontrei um microfone. Conecte um e tente de novo.', 'erro');
+      toast(e && e.name === 'NotAllowedError' ? 'The browser blocked microphone access. Allow it from the lock icon in the address bar.' : 'No microphone found. Connect one and try again.', 'erro');
       return;
     }
     const g = novaGravacao('mic');
     g.stream = stream;
-    stream.getAudioTracks().forEach((t) => t.addEventListener('ended', () => { if (G === g && fase === 'gravando') { toast('O microfone foi desligado: fechei a gravação aqui.', 'erro'); parar(); } }));
+    stream.getAudioTracks().forEach((t) => t.addEventListener('ended', () => { if (G === g && fase === 'gravando') { toast('The microphone was disconnected. Recording has stopped.', 'erro'); parar(); } }));
     erroMic = null;
     if (!mic.ligar()) { stream.getTracks().forEach((t) => t.stop()); G = null; voltarPronto(); return; }
     const fonteMic = ac.createMediaStreamSource(stream);
@@ -267,12 +269,12 @@ export async function montar(api) {
   function entrarGravando(qual) {
     fonte = qual; fase = 'gravando';
     raiz.classList.add('gravando'); raiz.classList.toggle('demo', qual === 'demo');
-    btRec.classList.add('on'); btRec.setAttribute('aria-pressed', 'true'); btRec.setAttribute('aria-label', 'Parar a gravação');
-    btRec.querySelector('.ec-rec-tx').textContent = qual === 'demo' ? 'DEMO' : 'PARAR';
+    btRec.classList.add('on'); btRec.setAttribute('aria-pressed', 'true'); btRec.setAttribute('aria-label', 'Stop recording');
+    btRec.querySelector('.ec-rec-tx').textContent = qual === 'demo' ? 'DEMO' : 'STOP';
     btRec.disabled = qual === 'demo';
-    elSelo.textContent = qual === 'demo' ? 'SIMULAÇÃO · voz sintética' : '● GRAVANDO';
-    estado(qual === 'demo' ? 'gravando o exemplo' : 'gravando · fale à vontade');
-    elDica.innerHTML = qual === 'demo' ? 'O exemplo entra pelo caminho do microfone: o detector de fala mede os trechos e o Jev decide cada frase.' : 'Errou? Recomece a frase (só a última tentativa fica) ou diga <b>"corta isso"</b>. <b>PARAR</b> fecha a edição.';
+    elSelo.textContent = qual === 'demo' ? 'DEMO · synthetic voice' : '● RECORDING';
+    estado(qual === 'demo' ? 'Playing the demo' : 'Recording · speak freely');
+    elDica.innerHTML = qual === 'demo' ? 'The demo follows the microphone path: speech detection measures each segment and Jev decides on every sentence.' : 'Made a mistake? Restart the sentence (only the last attempt stays) or say <b>"corta isso"</b> ("cut that"). Press <b>STOP</b> to finish editing.';
     laco();
   }
 
@@ -282,7 +284,7 @@ export async function montar(api) {
     raiz.classList.remove('gravando');
     btRec.disabled = true;
     btRec.querySelector('.ec-rec-tx').textContent = '…';
-    estado('fechando a última frase…');
+    estado('Finishing the last sentence…');
     // para de gravar o áudio, mas deixa o reconhecedor entregar o final da última frase (até 1,5 s)
     if (g.pararCaptura) await g.pararCaptura();   // o worklet manda o último pedaço e para
     g.capturando = false;
@@ -313,14 +315,14 @@ export async function montar(api) {
     juntar(g.blocos, pcm); g.blocos = [];
     const dur = g.n / g.sr;
     fase = 'editado';
-    btRec.disabled = false; btRec.classList.remove('on'); btRec.setAttribute('aria-pressed', 'false'); btRec.setAttribute('aria-label', 'Gravar de novo');
+    btRec.disabled = false; btRec.classList.remove('on'); btRec.setAttribute('aria-pressed', 'false'); btRec.setAttribute('aria-label', 'Record again');
     btRec.querySelector('.ec-rec-tx').textContent = 'REC';
-    elSelo.textContent = g.fonte === 'demo' ? 'EXEMPLO · voz sintética' : '';
+    elSelo.textContent = g.fonte === 'demo' ? 'DEMO · synthetic voice' : '';
     raiz.classList.remove('demo');
     if (!g.ed.frases.length) {
-      estado(dur < 0.5 ? 'gravação curta demais' : 'não ouvi nenhuma frase');
-      elResumo.textContent = erroMic || 'O reconhecedor de voz não devolveu nenhuma frase.';
-      elDica.innerHTML = 'Use o Chrome, o Edge ou o Safari, fale perto do microfone e aperte <b>REC</b> de novo. Ou aperte <b>▶</b> para ver o exemplo.';
+      estado(dur < 0.5 ? 'Recording is too short' : 'No sentences detected');
+      elResumo.textContent = erroMic || 'Speech recognition did not return any sentences.';
+      elDica.innerHTML = 'Use Chrome, Edge, or Safari, speak close to the microphone, and press <b>REC</b> again. Or press <b>▶</b> to watch the demo.';
       btOriginal.disabled = !dur;
       parar_laco(); desenharTudo();
       return;
@@ -333,12 +335,12 @@ export async function montar(api) {
     // os blocos que ficam se juntam no alto e os cortes descem para a bandeja (FLIP, junto com o ripple da faixa)
     if (blocoVivo) { blocoVivo.remove(); blocoVivo = null; }
     flip(() => { raiz.classList.add('editado'); bandeja(); lista.scrollTop = 0; });
-    estado('edição pronta');
+    estado('Editing complete');
     resumo();
     mostrarPronta();
     animarRipple();
     if (g.fonte === 'demo') som.whoosh();
-    elDica.innerHTML = 'Clique num bloco para trocar <b>fica</b> ↔ <b>sai</b>.';
+    elDica.innerHTML = 'Click a block to switch between <b>keep</b> and <b>remove</b>.';
     contar(true);
   }
 
@@ -357,13 +359,13 @@ export async function montar(api) {
     if (!plano || !G) return;
     const n = G.ed.frases.filter((f) => f.status === 'cortada').length;
     elFala.className = 'ec-fala pronta';
-    elFala.textContent = `✓ Edição pronta: ${n} ${n === 1 ? 'frase saiu' : 'frases saíram'}, ficou com ${seg(plano.duracaoEditada)}`;
+    elFala.textContent = `✓ Editing complete: ${n} ${n === 1 ? 'sentence removed' : 'sentences removed'}, ${seg(plano.duracaoEditada)} kept`;
   }
 
   function resumo() {
     if (!plano) return;
     const fr = G.ed.frases, cortadas = fr.filter((f) => f.status === 'cortada').length;
-    elLeg.innerHTML = `<b>Original</b> ${seg(plano.duracao)} <span aria-hidden="true">→</span> <b>Editado</b> ${seg(plano.duracaoEditada)} <span class="sep" aria-hidden="true">·</span> <span class="ec-leg-n">${cortadas} de ${fr.length} frases cortadas</span>`;
+    elLeg.innerHTML = `<b>Original</b> ${seg(plano.duracao)} <span aria-hidden="true">→</span> <b>Edited</b> ${seg(plano.duracaoEditada)} <span class="sep" aria-hidden="true">·</span> <span class="ec-leg-n">${cortadas} of ${fr.length} sentences removed</span>`;
     elResumo.textContent = '';
   }
 
@@ -373,10 +375,10 @@ export async function montar(api) {
   // ---------- ouvir ----------
   btEditado.addEventListener('click', () => (tocando && tocando.qual === 'editado' ? pararTocar() : ouvir('editado')));
   btOriginal.addEventListener('click', () => (tocando && tocando.qual === 'original' ? pararTocar() : ouvir('original')));
-  btBaixar.addEventListener('click', () => { if (pcmEditado) baixar(new Blob([E.wav(pcmEditado, G.sr)], { type: 'audio/wav' }), `gravacao-editada-${carimbo()}.wav`); });
+  btBaixar.addEventListener('click', () => { if (pcmEditado) baixar(new Blob([E.wav(pcmEditado, G.sr)], { type: 'audio/wav' }), `edited-recording-${carimbo()}.wav`); });
   btOrigArq.addEventListener('click', () => {
-    if (blobOriginal) baixar(blobOriginal, `gravacao-original-${carimbo()}.${/mp4/.test(blobOriginal.type) ? 'm4a' : 'webm'}`);
-    else if (G && G.pcm) baixar(new Blob([E.wav(G.pcm, G.sr)], { type: 'audio/wav' }), `gravacao-original-${carimbo()}.wav`);
+    if (blobOriginal) baixar(blobOriginal, `original-recording-${carimbo()}.${/mp4/.test(blobOriginal.type) ? 'm4a' : 'webm'}`);
+    else if (G && G.pcm) baixar(new Blob([E.wav(G.pcm, G.sr)], { type: 'audio/wav' }), `original-recording-${carimbo()}.wav`);
   });
   function carimbo() { const d = new Date(); return `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}-${String(d.getHours()).padStart(2, '0')}${String(d.getMinutes()).padStart(2, '0')}`; }
   function baixar(blob, nome) { const a = el('a', { href: URL.createObjectURL(blob), download: nome }); document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500); }
@@ -403,9 +405,9 @@ export async function montar(api) {
       if (sinal) sinal.addEventListener('abort', () => { pararTocar(); ok(); }, { once: true });
       raiz.classList.add('tocando'); raiz.classList.toggle('tocando-original', qual === 'original');
       irPara(qual === 'original' ? 0 : 1, 0, 700);
-      (qual === 'editado' ? btEditado : btOriginal).textContent = '■ Parar';
-      estado(qual === 'editado' ? 'tocando a edição' : 'tocando o original');
-      elSelo.textContent = qual === 'editado' ? '▶ VERSÃO EDITADA' : '▶ ORIGINAL';
+      (qual === 'editado' ? btEditado : btOriginal).textContent = '■ Stop';
+      estado(qual === 'editado' ? 'Playing the edit' : 'Playing the original');
+      elSelo.textContent = qual === 'editado' ? '▶ EDITED VERSION' : '▶ ORIGINAL';
       laco();
     });
   }
@@ -415,10 +417,10 @@ export async function montar(api) {
     try { t.src.onended = null; t.src.stop(); } catch { /* já parou */ }
     raiz.classList.remove('tocando', 'tocando-original');
     if (t.qual === 'original' && plano) irPara(1, 150, 900);
-    btEditado.textContent = '▶ Ouvir a versão editada'; btOriginal.textContent = '⇄ Comparar com o original';
+    btEditado.textContent = '▶ Play edited version'; btOriginal.textContent = '⇄ Compare with original';
     for (const b of blocos.values()) b.li.classList.remove('agora');
     elFala.innerHTML = '';
-    if (fase === 'editado') { estado('edição pronta'); elSelo.textContent = G && G.fonte === 'demo' ? 'EXEMPLO · voz sintética' : ''; mostrarPronta(); }
+    if (fase === 'editado') { estado('Editing complete'); elSelo.textContent = G && G.fonte === 'demo' ? 'DEMO · synthetic voice' : ''; mostrarPronta(); }
     t.fim && t.fim();
   }
   const posTocando = () => (tocando ? Math.max(0, ac.currentTime - tocando.t0) : 0);
@@ -433,7 +435,7 @@ export async function montar(api) {
       tocando.linha = atual;
       elFala.innerHTML = '';
       elFala.className = 'ec-fala karaoke' + (atual.sai ? ' sai' : '');
-      if (atual.sai) elFala.append(el('span', { class: 'ec-fala-tag', text: `✂ ${E.MOTIVO[atual.f.motivo] || 'sai'}` }));
+      if (atual.sai) elFala.append(el('span', { class: 'ec-fala-tag', text: `✂ ${motivoUI(atual.f.motivo)}` }));
       for (const w of atual.ws) elFala.append(el('span', { class: 'w', text: w.p }), ' ');
       for (const b of blocos.values()) b.li.classList.toggle('agora', b.f === atual.f);
       const b = blocos.get(atual.f);
@@ -470,8 +472,8 @@ export async function montar(api) {
     raiz.classList.add('tem-blocos');
     const li = el('li', { class: 'ec-bloco st-semtexto entra' + (s.manter ? ' fica' : '') }, [
       el('div', { class: 'ec-b' }, [
-        el('span', { class: 'ec-b-topo' }, [el('span', { class: 'ec-b-n', text: '〰' }), el('span', { class: 'ec-b-tm mj-num', text: relogio(s.ini) }), el('span', { class: 'ec-b-selo', text: s.manter ? 'fica · sem texto' : '〰 sem fala' })]),
-        el('span', { class: 'ec-b-texto', text: s.manter ? 'trecho de fala sem texto' : 'som sem fala' }),
+        el('span', { class: 'ec-b-topo' }, [el('span', { class: 'ec-b-n', text: '〰' }), el('span', { class: 'ec-b-tm mj-num', text: relogio(s.ini) }), el('span', { class: 'ec-b-selo', text: s.manter ? 'kept · no transcript' : '〰 no speech' })]),
+        el('span', { class: 'ec-b-texto', text: s.manter ? 'speech without a transcript' : 'sound without speech' }),
       ]),
     ]);
     s.bloco = li;
@@ -488,22 +490,22 @@ export async function montar(api) {
     b.li.className = `ec-bloco st-${st}${f.manual ? ' manual' : ''}${virou ? ' virou' : ''}`;
     if (virou) setTimeout(() => b.li.classList.remove('virou'), 900);
     if (f.ini != null) { b.tm.textContent = `${relogio(f.ini)} · ${fmt.num(f.fim - f.ini, 1)} s`; b.li.style.setProperty('--d', Math.max(0.4, f.fim - f.ini).toFixed(2)); }
-    b.selo.textContent = f.manual ? (st === 'cortada' ? '✋ você cortou' : '✋ fica') : st === 'cortada' ? `${ICONE[f.motivo] || '✂'} ${E.MOTIVO[f.motivo] || 'sai'}` : SELO[st];
+    b.selo.textContent = f.manual ? (st === 'cortada' ? '✋ manually removed' : '✋ kept') : st === 'cortada' ? `${ICONE[f.motivo] || '✂'} ${motivoUI(f.motivo)}` : SELO[st];
     b.selo.dataset.n = f.n;
     const ex = [];
-    if (f.refez) ex.push(`↻ refez a frase ${f.refez}`);
-    if (f.refeitaPor && st === 'cortada') ex.push(`refeita na ${f.refeitaPor}`);
-    if (f.apagadaPor && st === 'cortada') ex.push(`cortada pelo comando ${f.apagadaPor}`);
-    if (f.comando && st === 'cortada' && !f.manual) ex.push(f.comando === 'tudo' ? '🗑️ apagou tudo antes' : f.comando === 'anterior' ? '🗑️ apagou o que veio antes' : 'só ele sai');
-    if (f.continua) ex.push(`↪ continua a ${f.continua}`);
-    if (f.gancho != null && st === 'mantida' && G && G.ed.frases.filter((x) => x.status === 'mantida' && x.gancho != null).indexOf(f) === 0) ex.push(`🎣 gancho ${['fraco', 'morno', 'bom', 'forte'][f.gancho]}`);
-    if (f.manual) ex.push('✋ você decidiu');
+    if (f.refez) ex.push(`↻ restarted sentence ${f.refez}`);
+    if (f.refeitaPor && st === 'cortada') ex.push(`restarted by sentence ${f.refeitaPor}`);
+    if (f.apagadaPor && st === 'cortada') ex.push(`removed by command ${f.apagadaPor}`);
+    if (f.comando && st === 'cortada' && !f.manual) ex.push(f.comando === 'tudo' ? '🗑️ removed everything before this' : f.comando === 'anterior' ? '🗑️ removed everything before this' : 'only this sentence removed');
+    if (f.continua) ex.push(`↪ continues with ${f.continua}`);
+    if (f.gancho != null && st === 'mantida' && G && G.ed.frases.filter((x) => x.status === 'mantida' && x.gancho != null).indexOf(f) === 0) ex.push(`🎣 hook: ${['weak', 'mild', 'good', 'strong'][f.gancho]}`);
+    if (f.manual) ex.push('✋ changed manually');
     b.extra.textContent = ex.join(' · ');
     b.extra.hidden = !ex.length;
-    const conf = f.confianca != null ? ` (${fmt.pct(f.confianca)} de certeza)` : '';
-    b.bt.setAttribute('aria-label', `Frase ${f.n}: ${bonito(f.texto)}. ${st === 'cortada' ? 'Sai: ' + (E.MOTIVO[f.motivo] || '') : st === 'mantida' ? 'Fica' : st === 'suspensa' ? 'Pela metade, esperando a próxima frase' : 'O Jev está decidindo'}${conf}. Clique para trocar.`);
+    const conf = f.confianca != null ? ` (${fmt.pct(f.confianca)} confidence)` : '';
+    b.bt.setAttribute('aria-label', `Sentence ${f.n}: ${bonito(f.texto)}. ${st === 'cortada' ? 'Removed: ' + motivoUI(f.motivo) : st === 'mantida' ? 'Kept' : st === 'suspensa' ? 'Incomplete, waiting for the next sentence' : 'Jev is deciding'}${conf}. Click to switch.`);
     b.bt.setAttribute('aria-pressed', String(st === 'cortada'));
-    b.bt.title = `«${bonito(f.texto)}» · clique para ${st === 'cortada' ? 'manter' : 'cortar'}`;
+    b.bt.title = `“${bonito(f.texto)}” · click to ${st === 'cortada' ? 'keep' : 'remove'}`;
   }
   function alternar(f) {
     const g = G; if (!g || f.status === 'pendente') return;
@@ -517,7 +519,7 @@ export async function montar(api) {
   // a bandeja dos cortes (só aparece com a edição pronta): uma quebra de linha e o rótulo
   function bandeja() {
     if (lista.querySelector('.ec-saiu')) return;
-    lista.append(el('li', { class: 'ec-quebra', 'aria-hidden': 'true' }), el('li', { class: 'ec-saiu', text: '✂ Saíram da edição' }));
+    lista.append(el('li', { class: 'ec-quebra', 'aria-hidden': 'true' }), el('li', { class: 'ec-saiu', text: '✂ Removed from the edit' }));
   }
 
   // FLIP: cada bloco sai de onde estava e desliza até o lugar novo
@@ -540,7 +542,7 @@ export async function montar(api) {
   function ouvindo(parcial) {
     if (!parcial || fase !== 'gravando') { if (blocoVivo) { blocoVivo.remove(); blocoVivo = null; } return; }
     if (!blocoVivo) {
-      blocoVivo = el('li', { class: 'ec-bloco st-vivo', 'aria-hidden': 'true' }, [el('div', { class: 'ec-b' }, [el('span', { class: 'ec-b-topo' }, [el('span', { class: 'ec-b-n', text: '●' }), el('span', { class: 'ec-b-selo', text: 'ouvindo…' })]), el('span', { class: 'ec-b-texto' })])]);
+      blocoVivo = el('li', { class: 'ec-bloco st-vivo', 'aria-hidden': 'true' }, [el('div', { class: 'ec-b' }, [el('span', { class: 'ec-b-topo' }, [el('span', { class: 'ec-b-n', text: '●' }), el('span', { class: 'ec-b-selo', text: 'Listening…' })]), el('span', { class: 'ec-b-texto' })])]);
       lista.append(blocoVivo); raiz.classList.add('tem-blocos');
     } else lista.append(blocoVivo);
     blocoVivo.querySelector('.ec-b-texto').textContent = bonito(parcial);
@@ -556,12 +558,12 @@ export async function montar(api) {
   let alvoCortado = 0, alvoPct = 0;
   function contar(final) {
     const g = G; if (!g) return;
-    if (final && plano) { alvoCortado = plano.cortado; alvoPct = plano.duracao ? plano.cortado / plano.duracao : 0; elDe.textContent = `de ${seg(plano.duracao)} · ficaram ${seg(plano.duracaoEditada)}`; return; }
+    if (final && plano) { alvoCortado = plano.cortado; alvoPct = plano.duracao ? plano.cortado / plano.duracao : 0; elDe.textContent = `of ${seg(plano.duracao)} · ${seg(plano.duracaoEditada)} kept`; return; }
     const ate = g.lig.cursor;
     if (ate <= 0) { alvoCortado = 0; alvoPct = 0; return; }
     const p = E.planoDaEmenda(E.itensDoPlano(g.ed.frases, g.lig.semTexto), ate, { aparar: false });
     alvoCortado = p.cortado; alvoPct = agoraRec() ? p.cortado / agoraRec() : 0;
-    elDe.textContent = `de ${seg(agoraRec())} gravados`;
+    elDe.textContent = `of ${seg(agoraRec())} recorded`;
   }
 
   // ---------- desenho (um laço só, enquanto grava ou toca) ----------
@@ -740,7 +742,7 @@ export async function montar(api) {
     if (fase === 'gravando' && G && G.fonte === 'mic') await parar();
     pararTocar();
     await contexto();
-    estado('carregando o exemplo…');
+    estado('Loading the demo…');
     await prepararExemplo();
     if (sinal.aborted) throw new DOMException('parou', 'AbortError');
     const g = novaGravacao('demo');
@@ -787,13 +789,13 @@ export async function montar(api) {
     fase = 'pronto';
     raiz.classList.remove('gravando', 'demo', 'editado', 'tocando', 'tem-blocos');
     lista.innerHTML = ''; blocos.clear(); blocoVivo = null;
-    btRec.disabled = false; btRec.classList.remove('on'); btRec.setAttribute('aria-pressed', 'false'); btRec.setAttribute('aria-label', 'Gravar');
+    btRec.disabled = false; btRec.classList.remove('on'); btRec.setAttribute('aria-pressed', 'false'); btRec.setAttribute('aria-label', 'Record');
     btRec.querySelector('.ec-rec-tx').textContent = 'REC';
     elSelo.textContent = ''; elFala.textContent = ''; elResumo.textContent = ''; elLeg.textContent = '';
-    alvoCortado = 0; alvoPct = 0; mostrado = 0; elDe.textContent = 'cortado até agora';
-    elTempo.textContent = '00:00,0';
+    alvoCortado = 0; alvoPct = 0; mostrado = 0; elDe.textContent = 'removed so far';
+    elTempo.textContent = '00:00.0';
     elDica.innerHTML = DICA;
-    estado('pronto para gravar');
+    estado('Ready to record');
     parar_laco(); desenharTudo();
   }
   function estado(t) { elEstado.textContent = t; }

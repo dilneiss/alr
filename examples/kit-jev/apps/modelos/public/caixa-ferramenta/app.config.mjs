@@ -5,7 +5,7 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 const num = (v, d = 2) => Number(v || 0).toLocaleString('pt-BR', { minimumFractionDigits: d, maximumFractionDigits: d });
 const reais = (v) => 'R$ ' + num(v);
 
-// números escritos por extenso que aparecem em "entre quatro", "pra duas"…
+// Number words that can appear in Portuguese requests such as "between four" or "for two".
 const EXTENSO = { um: 1, uma: 1, dois: 2, duas: 2, 'três': 3, tres: 3, quatro: 4, cinco: 5, seis: 6, sete: 7, oito: 8, nove: 9, dez: 10, onze: 11, doze: 12 };
 const EXT = Object.keys(EXTENSO).join('|');
 
@@ -197,7 +197,7 @@ const FERRAMENTAS = {
     const modo = /desconto|off|abatimento|tirar|menos|abaixo/.test(x) ? 'desconto' : /aumento|reajuste|acr[ée]scimo|juros|a\s+mais|subir/.test(x) ? 'aumento' : '';
     const largura = Math.max(2, Math.min(100, p.v));
     return cartao('%', 'Percentage',
-      GRANDE(reais(parte)) + LINHA(`${num(p.v, p.v % 1 ? 1 : 0)}% de ${reais(base)}`)
+      GRANDE(reais(parte)) + LINHA(`${num(p.v, p.v % 1 ? 1 : 0)}% of ${reais(base)}`)
       + `<div style="height:10px;border-radius:99px;background:var(--mj-card2);margin-top:12px;overflow:hidden"><span style="display:block;height:100%;width:${largura}%;border-radius:99px;background:linear-gradient(90deg,var(--mj-acento),var(--mj-acento2))"></span></div>`
       + (modo ? `<div style="margin-top:12px;font-size:15px">${modo === 'desconto' ? 'Price with the discount' : 'Value with the increase'}: <b style="font:800 20px var(--mj-mono);color:var(--mj-acento)">${reais(modo === 'desconto' ? base - parte : base + parte)}</b></div>` : ''));
   },
@@ -225,11 +225,11 @@ export default {
   categoria: 'imediata',
   ordem: 1,
   resumo: 'One text box: "split 230 between 4" becomes a bill splitter, "25 min of focus" becomes a timer, "100 dollars in euros" becomes a converter.',
-  descricao: 'On every typing pause Jev decides which tool the sentence asks for, among seven closed options (including "nenhuma"), in under half a second. The maths is always the code: Jev picks the tool, the code reads the numbers and draws the result.',
+  descricao: 'On every typing pause Jev decides which tool the sentence asks for, among seven fixed options (including "none"), in under half a second. The maths is handled by code: Jev picks the tool, and code reads the numbers and draws the result.',
   marcas: ['imediato', 'lista fechada'],
   motor: 'aovivo',
   tema: { acento: '#facc15', acento2: '#fb923c' },
-  origem: 'comunidade: Shapeshift (caixa de texto que muda de forma)',
+  origem: 'community: Shapeshift (a text box that changes shape)',
 
   contexto: {
     produto: 'single text box of a personal productivity app: the person writes the way they want and the box becomes the right tool',
@@ -240,7 +240,7 @@ export default {
   aovivo: {
     skin: 'caixa',
     janela: 'Magic box',
-    rotulo: 'Caixa de texto',
+    rotulo: 'Text box',
     placeholder: 'Write anything: “rachar 230 entre 4”, “25 min de foco”, “comprar pão e leite”…',
     dica: 'Jev picks the tool; the code reads the numbers.',
     minimo: 4,
@@ -253,12 +253,12 @@ export default {
       id: 'ferramenta', tipo: 'choice', papel: 'destaque', titulo: 'Tool',
       pergunta: 'Which tool does the typed text ask for? Decide by the intent, even with slang or half a sentence. Rules: split an amount between people → divisor_conta; count a time from now → cronometro; remember something on a set day or time → lembrete; convert an amount between currencies → conversor_moeda; work out a percentage, discount, interest or increase → porcentagem; items to buy → lista_compras; none of these → nenhuma.',
       opcoes: [
-        { id: 'lembrete', rotulo: 'Reminder', icone: '🔔', desc: 'remember a task on a set day or time: "lembrar de ligar pra mãe amanhã 10h", "não esquecer o boleto sexta"' },
-        { id: 'divisor_conta', rotulo: 'Bill splitter', icone: '🧾', desc: 'split a bill or amount between people: "rachar", "dividir", "cada um paga", "por cabeça"' },
+        { id: 'lembrete', rotulo: 'Reminder', icone: '🔔', desc: 'remember a task on a set day or time; accepts natural Portuguese date and time phrases' },
+        { id: 'divisor_conta', rotulo: 'Bill splitter', icone: '🧾', desc: 'split a bill or amount between people; understands common Portuguese wording' },
         { id: 'conversor_moeda', rotulo: 'Currency converter', icone: '💱', desc: 'convert an amount from one currency to another: dollar, euro, pound, real' },
-        { id: 'cronometro', rotulo: 'Timer', icone: '⏱️', desc: 'count a time from now: timer, "25 min de foco", pomodoro, oven time' },
-        { id: 'lista_compras', rotulo: 'Shopping list', icone: '🛒', desc: 'items to buy at the market or the chemist: "comprar pão, leite e café"' },
-        { id: 'porcentagem', rotulo: 'Percentage', icone: '%', desc: 'work out a percentage of an amount: discount, interest, increase, "15% de 480"' },
+        { id: 'cronometro', rotulo: 'Timer', icone: '⏱️', desc: 'count a time from now; accepts focus sessions, Pomodoro, and cooking times phrased in Portuguese' },
+        { id: 'lista_compras', rotulo: 'Shopping list', icone: '🛒', desc: 'items to buy at the market or pharmacy; recognizes common Portuguese item names' },
+        { id: 'porcentagem', rotulo: 'Percentage', icone: '%', desc: 'work out a percentage of an amount: discount, interest, or increase' },
         { id: 'nenhuma', rotulo: 'Text only', icone: '💬', desc: 'chat, loose note or request that none of the tools solves' },
       ],
     },

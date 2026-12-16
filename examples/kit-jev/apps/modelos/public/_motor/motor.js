@@ -24,7 +24,7 @@ export async function iniciar(spec) {
   const btAdapte = el('button', { class: 'mj-btn mj-btn--ghost', type: 'button', title: 'How to download and adapt this app to your case', onclick: () => abrirAdapte() }, ['🛠 ', el('span', { class: 'mj-some-celular', text: 'Adapt' })]);
   const acoes = [btPlay, btInsp, btAdapte];
   // stage apps (full screen): the description and the decisions go into a button, so the stage fills the window
-  if (spec.motor === 'palco') acoes.splice(1, 0, el('button', { class: 'mj-btn mj-btn--ghost', type: 'button', title: 'O que este app faz e como o Jev decide', onclick: () => abrirComo() }, ['ℹ️ ', el('span', { class: 'mj-some-celular', text: 'Como funciona' })]));
+  if (spec.motor === 'palco') acoes.splice(1, 0, el('button', { class: 'mj-btn mj-btn--ghost', type: 'button', title: 'What this app does and how Jev decides', onclick: () => abrirComo() }, ['ℹ️ ', el('span', { class: 'mj-some-celular', text: 'How it works' })]));
   if (hosted && !window.MJ_KIT) acoes.push(el('a', { class: 'mj-btn mj-btn--ghost', href: `../_baixar/${spec.id}.zip`, download: `${spec.id}.zip`, title: 'Download this app code (it runs on your computer with your OpenRouter key)' }, ['⬇ ', el('span', { class: 'mj-some-celular', text: 'Download' })]));
   const topo = el('header', { class: 'mj-topo' }, [
     el('a', { class: 'mj-marca', href: hosted ? '/' : './', title: hosted ? 'All Jev apps' : spec.titulo }, [el('span', { class: 'mj-logo', html: BOLT + 'JEV' })]),
@@ -38,7 +38,7 @@ export async function iniciar(spec) {
     ]),
   ]);
 
-  // ---------- faixa "como o Jev decide aqui" ----------
+  // ---------- “how Jev decides here” banner ----------
   const ctxBase = typeof spec.contexto === 'function' ? spec.contexto() : (spec.contexto || {});
   const faixa = el('section', { class: 'mj-faixa' }, [
     el('div', { class: 'mj-faixa-txt' }, [
@@ -46,7 +46,7 @@ export async function iniciar(spec) {
       el('div', { class: 'mj-marcas' }, (spec.marcas || []).map((m) => el('span', { class: 'mj-marca-tag', text: m }))),
     ]),
     !(spec.decisoes || []).some((d) => d.papel !== 'oculto') ? null : el('div', { class: 'mj-decide' }, [
-      el('span', { class: 'mj-decide-t', text: 'O Jev decide aqui' }),
+      el('span', { class: 'mj-decide-t', text: 'Jev decides here' }),
       el('div', { class: 'mj-decide-lista' }, (spec.decisoes || []).filter((d) => d.papel !== 'oculto').slice(0, 6).map((d) => {
         const det = d.tipo === 'choice' ? `${listaOpcoes(d, ctxBase).length} options` : d.tipo === 'score' ? `${listaNiveis(d).length} levels` : 'yes or no';
         return el('button', { class: 'mj-dec', type: 'button', title: 'See the question and the criteria', onclick: () => abrirDecisao(d) }, [
@@ -87,7 +87,7 @@ export async function iniciar(spec) {
       throw e;
     }
     if (!r.ok || dados.ok === false) {
-      const msg = dados.error || dados.erro || `Erro ${r.status}`;
+      const msg = dados.error || dados.erro || `Error ${r.status}`;
       avisar(msg, silencioso);
       const err = new Error(msg); err.status = r.status; err.codigo = dados.code; throw err;
     }
@@ -190,7 +190,7 @@ export async function iniciar(spec) {
       el('ol', {}, [
         el('li', { html: window.MJ_KIT ? `In the kit folder, open <code>apps/modelos/public/${spec.id}/app.config.mjs</code>.` : hosted ? 'Click <b>⬇ Download</b> and unzip the folder.' : 'Open this app folder.' }),
         el('li', { html: 'Replace the <b>context</b> (your business rules and data), the <b>decisions</b> (the questions Jev answers) and the example <b>data</b>.' }),
-        el('li', { html: window.MJ_KIT ? 'Ask your agent in the kit folder: "adapte o app ' + spec.id + ' to my clinic / store / office and publish it".' : 'Create a key at <b>openrouter.ai</b>, put it in the <code>.env</code> file and run <code>node server.mjs</code> (Node 22, nothing to install).' }),
+        el('li', { html: window.MJ_KIT ? 'Ask your agent in the kit folder: "adapt app ' + spec.id + ' to my clinic, store, or office and publish it".' : 'Create a key at <b>openrouter.ai</b>, put it in the <code>.env</code> file and run <code>node server.mjs</code> (Node 22, nothing to install).' }),
         el('li', { html: window.MJ_KIT ? 'To use it in another project: <code>node kit/jev-kit.mjs exportar ' + spec.id + '</code>.' : 'Ask any AI for help: "adapt this app.config.mjs to my clinic / store / office".' }),
       ]),
       el('p', { class: 'dim', text: 'The decisions of this app, as they are in the file (summary):' }),
@@ -222,7 +222,7 @@ export async function iniciar(spec) {
       if (e.name !== 'AbortError') { console.error(e); if (!e.status) toast('The demonstration stopped: ' + e.message, 'erro'); }
     } finally {
       ctl = null;
-      btPlay.classList.remove('tocando'); btPlay.querySelector('.ic').textContent = '▶'; btPlay.querySelector('.tx').textContent = 'Ver de novo';
+      btPlay.classList.remove('tocando'); btPlay.querySelector('.ic').textContent = '▶'; btPlay.querySelector('.tx').textContent = 'Watch again';
     }
   }
   btPlay.addEventListener('click', tocar);

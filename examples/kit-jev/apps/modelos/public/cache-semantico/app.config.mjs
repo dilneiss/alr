@@ -79,7 +79,7 @@ export default {
     if (!extra.total) return [];
     const c = extra.cache || 0;
     return [
-      { rotulo: 'served from the cache', valor: `${Math.round((c / extra.total) * 100)}% (${c} de ${extra.total})` },
+      { rotulo: 'served from the cache', valor: `${Math.round((c / extra.total) * 100)}% (${c} of ${extra.total})` },
       { rotulo: 'LLM calls avoided', valor: String(c) },
     ];
   },

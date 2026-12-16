@@ -1,7 +1,7 @@
 // Voice Studio — the person talks about the business and 5 pieces (site, visual identity, 3 Instagram carousels, email
 // marketing with signature and display ads) come together AT THE SAME TIME, changing as they speak. At every speech pause
 // the transcript comes here and we fire 6 PARALLEL calls to Jev (one per group, 89 typed questions in total).
-// Cada grupo volta por SSE assim que o Jev responde, para o painel correspondente acender na hora.
+// Each group streams back over SSE as soon as Jev responds, lighting up its panel immediately.
 // Extra (button): the text model rewrites the texts from the speech + Jev decisions, in streaming.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -88,7 +88,7 @@ app.post('/api/decidir', async ({ body, jev, ip, sse }) => {
       ch.send('grupo', { seq, grupo: g.id, n: nq, answers: r.answers, latency_ms: r.latency_ms, cost: r.cost, cached: r.cached, t: Math.round(performance.now() - t0), _jev: r.debug });
     } catch (e) {
       erros++;
-      ch.send('falha', { seq, grupo: g.id, code: e.code || 'erro', status: e.status || 500, mensagem: e.message || 'Falha no Jev' });
+      ch.send('falha', { seq, grupo: g.id, code: e.code || 'erro', status: e.status || 500, mensagem: e.message || 'Jev failed' });
     }
   })]);
   ch.send('fim', { seq, n, custo, erros, cacheados, latencia_max: maxLat, ms: Math.round(performance.now() - t0) });
@@ -130,7 +130,7 @@ app.post('/api/escrever', async ({ body, ip, sse }) => {
     ch.send('fim', { ms: r.ms, primeiro_ms: r.first_token_ms, tokens: r.tokens, tok_s: r.tok_s, modelo: r.model, custo: 0 });
     stats.textos_ia++; sujo = true;
   } catch (e) {
-    if (!ctrl.signal.aborted) ch.send('erro', { code: e.code || 'llm_error', mensagem: e.message || 'O modelo de texto falhou.', ms: Math.round(performance.now() - t0) });
+    if (!ctrl.signal.aborted) ch.send('erro', { code: e.code || 'llm_error', mensagem: e.message || 'The text model failed.', ms: Math.round(performance.now() - t0) });
   } finally {
     gerando.delete(ip);
     ch.close();

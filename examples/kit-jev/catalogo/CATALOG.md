@@ -11,7 +11,7 @@ This page is generated from `catalogo.json` by `node scripts/build_kit_catalog_m
 | No. | App | What it does | Where to change it |
 |---|---|---|---|
 | 18 | 🛍️ **The Storefront that Reads Your Face** | A store that notices from the camera when you like something, when you find it expensive and when you lose interest, and changes the storefront on the spot. | `apps/modelos/public/vitrine-rosto/app.config.mjs` |
-| 19 | 🔮 **Jev Guesses** | Describe something without naming it: at every pause in your speech, Jev weighs 196 guesses and tries to get it right before you finish. | `apps/modelos/public/jev-adivinha/app.config.mjs` |
+| 19 | 🔮 **Jev Guesses** | Describe something without naming it: at every pause in your speech, Jev weighs 197 guesses and tries to get it right before you finish. | `apps/modelos/public/jev-adivinha/app.config.mjs` |
 | 20 | 🎭 **Audience that Reacts** | Speak to 40 virtual people and watch each one react on the spot: who laughs, who yawns, who gets convinced. | `apps/modelos/public/plateia-ao-vivo/app.config.mjs` |
 | 21 | 🎬 **Speak and the Scene is Born** | Tell a story out loud and it becomes an animated cartoon in front of you: the setting, the characters and the weather change while you speak. | `apps/modelos/public/cena-nasce/app.config.mjs` |
 | 22 | 🚪 **Convince the Doorman** | You need to get to apartment 302 and Mr. Valdir will not let you in: convince the doorman by talking. He answers with his own voice, in half a second. | `apps/modelos/public/convenca-porteiro/app.config.mjs` |

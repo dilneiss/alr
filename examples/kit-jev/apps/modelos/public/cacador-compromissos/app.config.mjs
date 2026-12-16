@@ -1,5 +1,5 @@
-// Caçador de Compromissos — lê as mensagens da semana (WhatsApp, e-mail, Slack) e acha o que você prometeu e o que te prometeram.
-// Para adaptar: troque quem é "você" no contexto, as raias e as mensagens (exporte as conversas; "Você →" marca o que você escreveu).
+// Commitment Hunter — reads the week's messages (WhatsApp, email, Slack) and finds what you promised and what others promised you.
+// To adapt: change who "you" are in the context, the lanes, and the messages (export your conversations; "You →" marks what you wrote).
 export default {
   id: 'cacador-compromissos',
   titulo: 'Commitment Hunter',
@@ -7,54 +7,54 @@ export default {
   categoria: 'atendimento',
   ordem: 16,
   resumo: 'It reads your conversations and separates what you promised, what was promised to you, and the "I will check" nobody will remember.',
-  descricao: 'Cada mensagem passa pelo Jev: tem compromisso? De quem para quem? É firme ou só um "se der"? E tem prazo? Lendo centenas de mensagens por centavos, nenhum "mando amanhã" se perde, e o que for ambíguo fica para você conferir.',
+  descricao: 'Jev checks every message: is there a commitment? Who promised what to whom? Is it firm or just a "if I can"? Is there a deadline? It can read hundreds of messages for pennies, so no "I will send it tomorrow" gets lost, and anything ambiguous is left for you to review.',
   marcas: ['volume', 'limiar'],
   motor: 'fluxo',
   tema: { acento: '#b45309', acento2: '#38bdf8' },
 
   contexto: {
-    voce: 'Thiago Ramos, dono da TR Reformas (reformas residenciais em Belo Horizonte)',
-    como_ler: 'mensagens que começam com "Você →" foram escritas pelo Thiago; as outras foram recebidas por ele',
-    hoje: 'segunda-feira, 19/10/2026',
+    voce: 'Thiago Ramos, owner of TR Renovations (home renovations in Belo Horizonte)',
+    como_ler: 'messages starting with "You →" were written by Thiago; the others were received by him',
+    hoje: 'Monday, 10/19/2026',
   },
 
   decisoes: [
     {
       id: 'compromisso', tipo: 'choice', titulo: 'Compromisso',
-      pergunta: 'Esta mensagem tem um compromisso? Quem escreve é quem promete: "Você → …" é o Thiago prometendo (por ele ou pela equipe dele) → eu_prometi; "… → você" é outra pessoa prometendo ao Thiago → me_prometeram. Promessa vaga ou condicional ("vou ver", "se der", "vou tentar", "quem sabe"), venha de quem vier → talvez. Pedido, pergunta, aviso, agradecimento ou propaganda, sem ninguém se comprometer → nenhum.',
+      pergunta: 'Does this message contain a commitment? The writer is the person making the promise: "You → …" means Thiago promises (for himself or his team) → eu_prometi; "… → you" means someone else promises Thiago → me_prometeram. A vague or conditional promise ("I will see", "if I can", "I will try", "maybe"), from either side → talvez. A request, question, notice, thank-you, or ad with no commitment → nenhum.',
       opcoes: [
-        { id: 'eu_prometi', rotulo: 'Eu prometi', icone: '📌', cor: '#f59e0b', desc: 'mensagem escrita pelo Thiago ("Você → …") em que ele, ou alguém da equipe dele, vai fazer, mandar, pagar ou aparecer' },
-        { id: 'me_prometeram', rotulo: 'Me prometeram', icone: '⏳', cor: '#38bdf8', desc: 'mensagem escrita por outra pessoa ("… → você") em que ela se compromete com o Thiago: vai entregar, mandar, pagar ou aparecer' },
-        { id: 'talvez', rotulo: 'Talvez', icone: '🤷', cor: '#a78bfa', desc: 'promessa vaga ou condicional, de qualquer lado: "vou ver", "se der", "vou tentar", "quem sabe mês que vem"' },
-        { id: 'nenhum', rotulo: 'Sem compromisso', icone: '💬', cor: '#6b7280', desc: 'ninguém se compromete: pedido, pergunta, aviso, agradecimento, propaganda' },
+        { id: 'eu_prometi', rotulo: 'I promised', icone: '📌', cor: '#f59e0b', desc: 'message written by Thiago ("You → …") in which he or someone on his team will do, send, pay, or show up' },
+        { id: 'me_prometeram', rotulo: 'They promised me', icone: '⏳', cor: '#38bdf8', desc: 'message written by someone else ("… → you") who commits to Thiago: they will deliver, send, pay, or show up' },
+        { id: 'talvez', rotulo: 'Maybe', icone: '🤷', cor: '#a78bfa', desc: 'vague or conditional promise from either side: "I will see", "if I can", "I will try", "maybe next month"' },
+        { id: 'nenhum', rotulo: 'No commitment', icone: '💬', cor: '#6b7280', desc: 'no one commits: a request, question, notice, thank-you, or ad' },
       ],
     },
     {
       id: 'tem_prazo', tipo: 'noul', titulo: 'Tem prazo', rotulo: 'tem prazo', icone: '📅', tom: 'acento', limiar: 0.5,
-      pergunta: 'Alguém se compromete nesta mensagem E ela diz quando o compromisso vence (data, dia da semana, "amanhã", "até sexta", "esta semana" ou horário)? Se ninguém se compromete, a resposta é não.',
+      pergunta: 'Does someone make a commitment in this message AND does it say when it is due (date, day of the week, "tomorrow", "by Friday", "this week", or a time)? If no one commits, the answer is no.',
     },
   ],
 
   fluxo: {
     colunas: 'compromisso',
-    rotuloItem: 'Mensagem',
-    rotuloFila: 'Mensagens da semana',
+    rotuloItem: 'Message',
+    rotuloFila: 'Messages this week',
     lote: 4,
     ritmo: 5500,
-    humano: { limiar: 0.7, rotulo: 'Você confere', icone: '🔎' },
+    humano: { limiar: 0.7, rotulo: 'Review this', icone: '🔎' },
     cartao: { titulo: 'quem', subtitulo: 'canal', texto: 'texto', meta: 'quando', avatar: 'avatar' },
-    entrada: { placeholder: 'Cole uma mensagem (comece com "Você →" se foi você que escreveu)…', botao: 'Caçar' },
-    rotuloFeitos: 'mensagens',
+    entrada: { placeholder: 'Paste a message (start with "You →" if you wrote it)…', botao: 'Find commitments' },
+    rotuloFeitos: 'messages',
   },
   textoItem: (m) => `${m.quem} (${m.canal}, ${m.quando}): «${m.texto}»`,
 
-  // o que fazer com cada compromisso achado (texto nosso; o Jev só decidiu a raia e o prazo)
+  // What to do with each commitment found (our copy; Jev only chose the lane and deadline).
   cartaoExtra(item, resp) {
     const c = resp.compromisso && resp.compromisso.choice;
     const prazo = resp.tem_prazo && resp.tem_prazo.noul >= 0.5;
-    if (c === 'eu_prometi') return `<span class="mj-chip acento">${prazo ? '⏰ vira lembrete na sua agenda' : '📝 vai para a sua lista'}</span>`;
-    if (c === 'me_prometeram') return `<span class="mj-chip info">${prazo ? '🔔 cobrar se não vier no prazo' : '🔔 perguntar quando vem'}</span>`;
-    if (c === 'talvez') return '<span class="mj-chip">👀 acompanhar</span>';
+    if (c === 'eu_prometi') return `<span class="mj-chip acento">${prazo ? '⏰ add a reminder to your calendar' : '📝 add to your list'}</span>`;
+    if (c === 'me_prometeram') return `<span class="mj-chip info">${prazo ? '🔔 follow up if it is late' : '🔔 ask when it is due'}</span>`;
+    if (c === 'talvez') return '<span class="mj-chip">👀 keep an eye on it</span>';
     return '';
   },
   aoDecidir(item, resp, extra) {
@@ -64,8 +64,8 @@ export default {
   },
   resumoExtra(extra) {
     return [
-      { rotulo: 'promessas suas', valor: String(extra.minhas || 0) },
-      { rotulo: 'esperando dos outros', valor: String(extra.deles || 0) },
+      { rotulo: 'your promises', valor: String(extra.minhas || 0) },
+      { rotulo: 'waiting on others', valor: String(extra.deles || 0) },
     ];
   },
 

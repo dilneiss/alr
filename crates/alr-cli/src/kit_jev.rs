@@ -321,7 +321,7 @@ pub fn run_all(catalog: &KitCatalog, engine: &JevTypedJudgeEngine) -> KitTestRep
             res.erro = app
                 .erro
                 .clone()
-                .or_else(|| Some("modelo sem exemplo executável".to_string()));
+                .or_else(|| Some("model has no runnable example".to_string()));
             sem_exemplo += 1;
             res.latencia_us = app_inicio.elapsed().as_micros() as u64;
             resultados.push(res);
@@ -399,7 +399,7 @@ pub fn run_all(catalog: &KitCatalog, engine: &JevTypedJudgeEngine) -> KitTestRep
                         }
                     }
                     if res.erro.is_none() {
-                        res.status = "erro".to_string();
+                        res.status = "erro".to_string(); // i18n-exempt: legacy serialized API value retained for existing clients.
                         res.erro = Some(erro.to_string());
                     }
                 }
@@ -1129,32 +1129,21 @@ const KIT_PAGE: &str = r#####"<!DOCTYPE html>
         .btn-ghost { background: transparent; color: var(--muted); border: 1px solid var(--border); font-weight: 600; }
         .btn-ghost:hover { color: var(--text); border-color: var(--border-active); }
         .modal-body { display: flex; flex-direction: column; gap: 14px; }
-        .work-overlay[hidden] { display: none; }
-        .work-overlay {
-            position: fixed; inset: 0; z-index: 90; background: rgba(2, 5, 8, .9);
-            display: flex; padding: 14px;
-        }
-        .work-shell {
-            flex: 1; min-width: 0; display: flex; flex-direction: column;
-            background: var(--panel); border: 1px solid var(--border-active);
-            border-radius: 14px; overflow: hidden;
+        .work-panel {
+            display: flex; flex-direction: column; overflow: hidden;
+            border: 1px solid var(--border-active); border-radius: 12px; background: var(--card);
         }
         .work-bar {
-            display: flex; align-items: center; gap: 12px; padding: 10px 14px;
+            display: flex; align-items: center; gap: 12px; padding: 9px 12px;
             border-bottom: 1px solid var(--border); background: var(--card); flex-wrap: wrap;
         }
-        .work-bar strong { font-size: 14px; }
-        .work-status { color: var(--muted); font-size: 12px; flex: 1 1 260px; overflow-wrap: anywhere; }
+        .work-bar strong { font-size: 13px; }
+        .work-status { color: var(--muted); font-size: 12px; flex: 1 1 220px; overflow-wrap: anywhere; }
         .work-status.erro { color: var(--red); }
         .work-buttons { display: flex; gap: 8px; }
-        .work-buttons a {
-            display: inline-flex; align-items: center; padding: 8px 12px;
-            border-radius: 8px; text-decoration: none;
-        }
-        #work-frame { width: 100%; flex: 1; border: 0; background: #fff; min-height: 0; }
+        #work-frame { width: 100%; height: min(68vh, 720px); min-height: 420px; border: 0; background: #fff; }
         @media (max-width: 720px) {
-            .work-overlay { padding: 0; }
-            .work-shell { border-radius: 0; }
+            #work-frame { height: 62vh; min-height: 340px; }
         }
         .detalhe-aviso {
             background: rgba(245, 158, 11, .08); border: 1px solid rgba(245, 158, 11, .28);
@@ -1286,19 +1275,6 @@ const KIT_PAGE: &str = r#####"<!DOCTYPE html>
             <button id="fechar-modal" class="btn-ghost" type="button">Close ✕</button>
         </div>
         <div id="det-corpo" class="modal-body"></div>
-    </div>
-</div>
-<div id="work-overlay" class="work-overlay" hidden>
-    <div class="work-shell">
-        <div class="work-bar">
-            <strong id="work-title">Interactive work</strong>
-            <span id="work-status" class="work-status"></span>
-            <div class="work-buttons">
-                <a id="work-newtab" class="btn-ghost" target="_blank" rel="noopener">Open in new tab</a>
-                <button id="work-close" class="btn-ghost" type="button">Close work ✕</button>
-            </div>
-        </div>
-        <iframe id="work-frame" title="Interactive Kit JEV work" referrerpolicy="no-referrer"></iframe>
     </div>
 </div>
 <script>
@@ -1476,17 +1452,30 @@ const kitTitulo = document.getElementById('det-titulo');
 const kitMeta = document.getElementById('det-meta');
 const kitResumo = document.getElementById('det-resumo');
 const kitCorpo = document.getElementById('det-corpo');
-const workOverlay = document.getElementById('work-overlay');
-const workFrame = document.getElementById('work-frame');
-const workTitle = document.getElementById('work-title');
-const workStatus = document.getElementById('work-status');
-const workNewTab = document.getElementById('work-newtab');
+let workFrame = null;
+let workStatus = null;
 let kitWorkId = null;
+let kitWorkStart = null;
 let kitApp = null;
 let kitCasoAtual = 0;
 let kitCasos = [];
 
-function openApp(id) {
+async function stopActiveWork(hideFrame) {
+    const id = kitWorkId;
+    kitWorkId = null;
+    if (hideFrame && workFrame) workFrame.src = 'about:blank';
+    if (kitWorkStart) {
+        try { await kitWorkStart; } catch (_) {}
+    }
+    if (id) {
+        try {
+            await fetch(`/api/v1/kit/work/${encodeURIComponent(id)}/stop`, { method: 'POST' });
+        } catch (_) {}
+    }
+}
+
+async function openApp(id) {
+    await stopActiveWork(false);
     kitModal.hidden = false;
     document.body.style.overflow = 'hidden';
     kitTitulo.textContent = 'Loading…';
@@ -1507,52 +1496,50 @@ function openApp(id) {
         });
 }
 
-function closeKitModal() {
+async function closeKitModal() {
+    await stopActiveWork(true);
     kitModal.hidden = true;
     document.body.style.overflow = '';
 }
 
 async function openWork(app) {
     kitWorkId = app.id;
-    workOverlay.hidden = false;
-    workTitle.textContent = `${app.emoji || '•'} ${app.titulo}`;
-    workStatus.className = 'work-status';
-    workStatus.textContent = 'Starting the local Node work…';
-    workNewTab.removeAttribute('href');
-    workFrame.src = 'about:blank';
-    try {
-        const response = await fetch(`/api/v1/kit/work/${encodeURIComponent(app.id)}/start`, { method: 'POST' });
-        const data = await response.json();
-        if (!response.ok || !data.ok) throw new Error(data.error || `HTTP ${response.status}`);
-        workFrame.src = data.url;
-        workNewTab.href = data.url;
-        workStatus.textContent = `Running at ${data.url} · gateway: ${data.gateway_url || window.location.origin} (ALR local, cost 0)`;
-    } catch (err) {
-        kitWorkId = null;
-        workStatus.className = 'work-status erro';
-        workStatus.textContent = 'Could not start this work: ' + (err && err.message ? err.message : String(err));
+    if (workStatus) {
+        workStatus.className = 'work-status';
+        workStatus.textContent = 'Starting the Node app inside the Playground…';
     }
-}
-
-async function closeWork() {
-    const id = kitWorkId;
-    kitWorkId = null;
-    workOverlay.hidden = true;
-    workFrame.src = 'about:blank';
-    workNewTab.removeAttribute('href');
-    if (id) {
+    if (workFrame) workFrame.src = 'about:blank';
+    const start = (async () => {
         try {
-            await fetch(`/api/v1/kit/work/${encodeURIComponent(id)}/stop`, { method: 'POST' });
-        } catch (_) {}
-    }
+            const response = await fetch(`/api/v1/kit/work/${encodeURIComponent(app.id)}/start`, { method: 'POST' });
+            const data = await response.json();
+            if (!response.ok || !data.ok) throw new Error(data.error || `HTTP ${response.status}`);
+            if (kitWorkId !== app.id || !workFrame) {
+                await fetch(`/api/v1/kit/work/${encodeURIComponent(app.id)}/stop`, { method: 'POST' }).catch(() => {});
+                return;
+            }
+            workFrame.src = data.proxy_url || data.url;
+            if (workStatus) {
+                workStatus.textContent = `Running inside the Playground · ${data.provider || 'ALR local'} · cost 0`;
+            }
+        } catch (err) {
+            if (kitWorkId !== app.id) return;
+            kitWorkId = null;
+            if (workStatus) {
+                workStatus.className = 'work-status erro';
+                workStatus.textContent = 'Could not start this app: ' + (err && err.message ? err.message : String(err));
+            }
+        }
+    })();
+    kitWorkStart = start;
+    await start;
+    if (kitWorkStart === start) kitWorkStart = null;
 }
 
 document.getElementById('fechar-modal').addEventListener('click', closeKitModal);
-document.getElementById('work-close').addEventListener('click', closeWork);
 kitModal.addEventListener('click', (event) => { if (event.target === kitModal) closeKitModal(); });
 document.addEventListener('keydown', (event) => {
-    if (event.key !== 'Escape') return;
-    if (!workOverlay.hidden) { closeWork(); return; }
+    if (event.key !== 'Escape' && event.key !== 'Esc') return;
     if (!kitModal.hidden) closeKitModal();
 });
 
@@ -1574,73 +1561,33 @@ function renderKitApp(app) {
     }
     kitCorpo.appendChild(tags);
 
-    if (!app.modelo) {
-        kitCorpo.appendChild(el('div', 'detalhe-aviso',
-            `This is one of the 17 interactive apps from the kit (examples/kit-jev/apps/${app.id}). It is a full Node app with its own web interface. Use Open work in Playground to start it on a loopback port and show it inside this page; its decisions call POST /v1/decide on ALR. You can also run it manually with JEV_GATEWAY_URL=${window.location.origin} and JEV_GATEWAY_TOKEN=<ALR_API_KEY>.`));
-        const openBtn = el('button', 'btn-ghost', 'Open work in Playground');
-        openBtn.id = 'det-work-open';
-        openBtn.addEventListener('click', () => openWork(app));
-        kitCorpo.appendChild(openBtn);
-        const gatewayBox = el('div', 'gateway-box');
-        gatewayBox.appendChild(el('p', 'det-hint',
-            'Test this work on the local ALR gateway. The button sends a small choice + noul request to POST /v1/decide with the same contract the Node app uses.'));
-        const gatewayBtn = el('button', 'btn-ghost', 'Test ALR gateway');
-        gatewayBtn.id = 'det-gateway-btn';
-        const gatewayOut = el('pre', 'gateway-out', 'No gateway call yet.');
-        gatewayOut.id = 'det-gateway-out';
-        gatewayBtn.addEventListener('click', async () => {
-            gatewayBtn.disabled = true;
-            gatewayOut.textContent = 'Calling POST /v1/decide...';
-            try {
-                const response = await fetch('/v1/decide', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        app: app.id,
-                        state: {
-                            work: app.id,
-                            message: 'The customer asks whether this work is connected to the local ALR gateway.'
-                        },
-                        questions: {
-                            connected: {
-                                type: 'noul',
-                                instructions: 'Is the local ALR gateway answering this request?'
-                            },
-                            route: {
-                                type: 'choice',
-                                instructions: 'Which gateway handled this request?',
-                                criteria: {
-                                    local: 'Local ALR decision gateway',
-                                    remote: 'Remote external decision gateway'
-                                }
-                            }
-                        }
-                    })
-                });
-                const data = await response.json();
-                if (response.ok && data.ok) {
-                    gatewayOut.textContent = JSON.stringify({
-                        ok: data.ok,
-                        provider: data.provider,
-                        model: data.model,
-                        cost: data.cost,
-                        latency_ms: data.latency_ms,
-                        answers: data.answers
-                    }, null, 2);
-                } else {
-                    gatewayOut.textContent = JSON.stringify(data, null, 2);
-                }
-            } catch (err) {
-                gatewayOut.textContent = 'Gateway request failed: ' + (err && err.message ? err.message : String(err));
-            } finally {
-                gatewayBtn.disabled = false;
-            }
-        });
-        gatewayBox.appendChild(gatewayBtn);
-        gatewayBox.appendChild(gatewayOut);
-        kitCorpo.appendChild(gatewayBox);
-        return;
-    }
+    const workPanel = el('div', 'work-panel');
+    workPanel.id = 'det-work-panel';
+    const workBar = el('div', 'work-bar');
+    workBar.appendChild(el('strong', null, `${app.emoji || '•'} ${app.titulo} · Node app`));
+    workStatus = el('span', 'work-status', 'Starting the Node app inside the Playground…');
+    workStatus.id = 'work-status';
+    workBar.appendChild(workStatus);
+    const workButtons = el('div', 'work-buttons');
+    const stopBtn = el('button', 'btn-ghost', 'Stop app');
+    stopBtn.type = 'button';
+    stopBtn.addEventListener('click', async () => {
+        await stopActiveWork(true);
+        if (workStatus) {
+            workStatus.className = 'work-status';
+            workStatus.textContent = 'Stopped. Click the app card again to restart.';
+        }
+    });
+    workButtons.appendChild(stopBtn);
+    workBar.appendChild(workButtons);
+    workPanel.appendChild(workBar);
+    workFrame = document.createElement('iframe');
+    workFrame.id = 'work-frame';
+    workFrame.title = `${app.titulo} · Kit JEV inside the Playground`;
+    workFrame.referrerPolicy = 'no-referrer';
+    workPanel.appendChild(workFrame);
+    kitCorpo.appendChild(workPanel);
+    openWork(app);
     if (app.erro) {
         kitCorpo.appendChild(el('div', 'detalhe-aviso', `Catalog note: ${app.erro}`));
     }
@@ -1649,7 +1596,10 @@ function renderKitApp(app) {
         ? app.casos.map((c, i) => ({ request: c.request, esperado: c.esperado || {}, nome: `Example ${i + 1}`, lastResult: null }))
         : (app.smoke ? [{ request: app.smoke, esperado: {}, nome: 'Schema example', lastResult: null }] : []);
     if (!kitCasos.length) {
-        kitCorpo.appendChild(el('p', 'detalhe-aviso', 'No runnable example is declared for this app.'));
+        kitCorpo.appendChild(el('p', 'detalhe-aviso',
+            app.modelo
+                ? 'No runnable example is declared for this app.'
+                : 'This interactive Node app is running in the frame above.'));
         return;
     }
 

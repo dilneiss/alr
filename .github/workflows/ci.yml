@@ -384,6 +384,9 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+    outputs:
+      published: ${{ steps.release-tag.outputs.publish }}
+      tag: ${{ needs.prepare-release.outputs.tag }}
     steps:
       - uses: actions/checkout@v7
 
@@ -445,3 +448,27 @@ jobs:
           fail_on_unmatched_files: true
           files: |
             release-files/*
+
+  # Stage 4 - deploy only after every quality gate passed, the release was
+  # published, and only for the exact validated commit on main.
+  deploy:
+    name: Deploy Validated Release to VPS
+    needs: [ publish-release ]
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && needs.publish-release.outputs.published == 'true'
+    runs-on: ubuntu-latest
+    concurrency:
+      group: deploy-vps
+      cancel-in-progress: false
+    steps:
+      - name: Deploy audited commit via SSH
+        uses: appleboy/ssh-action@v1.2.0
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USER }}
+          key: ${{ secrets.VPS_SSH_KEY }}
+          script: |
+            set -e
+            cd /opt/stacks/alr
+            git fetch origin
+            git reset --hard ${{ github.sha }}
+            docker compose up -d --build

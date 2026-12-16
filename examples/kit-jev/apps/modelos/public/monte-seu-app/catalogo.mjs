@@ -167,7 +167,7 @@ export default [
  {
   "id": "jev-adivinha",
   "titulo": "O Jev Adivinha",
-  "resumo": "Descreva uma coisa sem dizer o nome: a cada pausa da sua fala, o Jev pesa 196 palpites e tenta acertar antes de você terminar.",
+  "resumo": "Descreva uma coisa sem dizer o nome: a cada pausa da sua fala, o Jev pesa 197 palpites e tenta acertar antes de você terminar.",
   "emoji": "🔮",
   "tipo": "modelo",
   "categoria": "ao-vivo",

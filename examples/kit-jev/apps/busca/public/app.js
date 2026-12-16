@@ -1,11 +1,11 @@
 (function () {
   'use strict';
   const { fmt, el, api, debounce, escapeHtml, toast } = JevKit;
-  JevKit.mountTopbar({ title: 'Busca que Entende', tagline: 'O Jev avalia o catálogo inteiro a cada pausa na digitação' });
+  JevKit.mountTopbar({ title: 'Search That Understands', tagline: 'Jev scores the full catalog whenever you pause typing' });
 
   const $ = (id) => document.getElementById(id);
   const qEl = $('q');
-  const NIVEIS = ['Irrelevante', 'Talvez', 'Boa opção', 'Perfeito'];
+  const NIVEIS = ['Irrelevant', 'Maybe', 'Good match', 'Perfect'];
   let CAT = [], CATS = {}, BY = new Map();
   let seq = 0, inflight = '', lastJev = null, lastJevKey = '';
   const MAX_LIST = 8;
@@ -20,7 +20,7 @@
   const UNDERSTOOD0 = $('understood').innerHTML; // o cupom em branco
   let speedEmpty = $('speed').innerHTML;         // o recibo antes da 1ª busca
   const DEP_INDEX = {};                           // departamento -> posição (cor do fundo da "foto")
-  const CHAVES = { intencao: 'Intenção', categoria: 'Departamento', para_quem: 'Destinatário', ocasiao: 'Ocasião', orcamento: 'Orçamento' };
+  const CHAVES = { intencao: 'Intent', categoria: 'Department', para_quem: 'Recipient', ocasiao: 'Occasion', orcamento: 'Budget' };
   const frag = (markup) => { const t = document.createElement('template'); t.innerHTML = markup.trim(); return t.content.firstChild; };
   // barbante: laço que passa pelo furo, nó logo depois da ponta e o rabo subindo (a etiqueta fica "pendurada")
   const TWINE = '<svg class="twine" viewBox="0 0 46 44" aria-hidden="true"><path d="M44.5 38.6C40 36.4 35.6 34 31.6 30.2M44.5 41.4C39.4 43.4 33.4 38.8 31.6 30.2C29.6 22.6 34.4 15.4 30.4 7.6 29 4.8 26.6 2.6 24.4 1"/><circle class="knot" cx="31.6" cy="30.2" r="2"/></svg>';
@@ -64,7 +64,7 @@
       const qp = new URLSearchParams(location.search).get('q');
       if (qp) { qEl.value = qp.slice(0, 300); onType(true); runJev(); }
     } catch (e) {
-      toast('Não consegui carregar o catálogo. Recarregue a página.', 'err');
+      toast('Could not load the catalog. Reload the page.', 'err');
     }
   }
 
@@ -72,9 +72,9 @@
     try {
       const s = await api('/api/stats', undefined, { silent: true });
       if (s.buscas > 0) {
-        speedEmpty = '<span class="rc-head">Recibo do Jev</span><span class="dim">Aparece aqui a cada busca: quanto tempo e quanto custou avaliar o catálogo inteiro.</span>' +
-          `<span class="rc-line"><span>buscas nesta loja</span><i></i><b>${fmt.int(s.buscas)}</b></span>` +
-          `<span class="rc-line"><span>notas dadas pelo Jev</span><i></i><b>${fmt.int(s.produtos_avaliados)}</b></span>`;
+        speedEmpty = '<span class="rc-head">Jev receipt</span><span class="dim">Each search shows how long it took and what it cost to score the full catalog.</span>' +
+          `<span class="rc-line"><span>searches in this store</span><i></i><b>${fmt.int(s.buscas)}</b></span>` +
+          `<span class="rc-line"><span>scores by Jev</span><i></i><b>${fmt.int(s.produtos_avaliados)}</b></span>`;
         if (!lastJev) $('speed').innerHTML = speedEmpty;
       }
     } catch {}
@@ -126,7 +126,7 @@
         const lv = nivel(sc[0]);
         const tj = el('span', { class: 'tj' }, [etiqueta(lv, NIVEIS[lv], 'mtag', false), el('span', { class: 'tp', text: `nota ${fmt.num(sc[0], 2)} de 3` })]);
         tip.append(tj);
-        if (acima) tip.append(el('span', { class: 'acima', text: 'acima do orçamento' }));
+        if (acima) tip.append(el('span', { class: 'acima', text: 'over budget' }));
       }
       tip.hidden = false;
       const r = t.getBoundingClientRect();
@@ -185,7 +185,7 @@
     cnt.textContent = results.length === 1 ? '1 resultado' : `${fmt.int(results.length)} resultados`;
     list.innerHTML = '';
     if (!results.length) {
-      list.append(el('li', { class: 'none', html: ICON_NADA + '<span>' + (terms.length ? `Nenhum produto contém <b>${escapeHtml(terms.map((t) => t.raw).join(', '))}</b>. A busca comum desiste aqui.` : 'Só palavras genéricas — a busca comum não tem o que procurar.') + '</span>' }));
+      list.append(el('li', { class: 'none', html: ICON_NADA + '<span>' + (terms.length ? `No products contain <b>${escapeHtml(terms.map((t) => t.raw).join(', '))}</b>. The regular search has no results.` : 'Only generic words — the regular search has nothing to look for.') + '</span>' }));
       return;
     }
     const jevOk = lastJev && keyOf(lastJev.q) === keyOf(q);
@@ -202,9 +202,9 @@
         thumb(p, i + 1),
         el('div', { class: 'info' }, [
           el('div', { class: 'nm', html: KeywordSearch.highlight(p.nome, r.termos), title: `${p.nome} · ${depLabel(p)}` }),
-          el('div', { class: 'meta' }, [priceEl(p.preco), el('span', { class: 'kwpos', text: 'casou: ' + r.termos.join(', ') })]),
+          el('div', { class: 'meta' }, [priceEl(p.preco), el('span', { class: 'kwpos', text: 'matched: ' + r.termos.join(', ') })]),
         ]),
-        el('div', { class: 'kwmeta' }, [verdict, el('span', { class: 'kwscore', text: `${r.nTermos}/${terms.length} palavra${terms.length > 1 ? 's' : ''}` })]),
+        el('div', { class: 'kwmeta' }, [verdict, el('span', { class: 'kwscore', text: `${r.nTermos}/${terms.length} word${terms.length > 1 ? 's' : ''}` })]),
       ]));
     });
   }
@@ -215,12 +215,12 @@
     $('mosaic').classList.toggle('scanning', on);
     $('jevlist').classList.toggle('stale', on);
     const cs = $('catstate');
-    if (on) { cs.className = 'jev-badge info'; cs.innerHTML = '<span class="jev-spinner" style="width:11px;height:11px"></span> avaliando…'; }
+    if (on) { cs.className = 'jev-badge info'; cs.innerHTML = '<span class="jev-spinner" style="width:11px;height:11px"></span> scoring…'; }
   }
 
   async function runJev() {
     const q = norm(qEl.value);
-    if (q.length < 2) { toast('Digite o que você procura (pelo menos 2 letras).'); return; }
+    if (q.length < 2) { toast('Enter what you are looking for (at least 2 characters).'); return; }
     const k = keyOf(q);
     if (k === inflight) return;
     if (lastJev && k === lastJevKey && !inflight) { $('jevlist').classList.remove('stale'); return; }
@@ -233,7 +233,7 @@
       r._client_ms = Math.round(performance.now() - t0);
       renderJev(r);
     } catch (e) {
-      if (my === seq) { $('catstate').className = 'jev-badge low'; $('catstate').textContent = e.code === 'budget_exhausted' ? 'orçamento do dia esgotado' : 'falhou — tente de novo'; }
+      if (my === seq) { $('catstate').className = 'jev-badge low'; $('catstate').textContent = e.code === 'budget_exhausted' ? 'daily budget exhausted' : 'failed — try again'; }
     } finally {
       if (my === seq) { setBusy(false); inflight = ''; }
     }
@@ -242,17 +242,17 @@
   // o cupom "O Jev entendeu": cada escolha do Jev vira um campo preenchido
   function renderPills(r) {
     const box = $('understood'); box.innerHTML = '';
-    box.append(el('span', { class: 'lbl', text: 'O Jev entendeu' }));
+    box.append(el('span', { class: 'lbl', text: 'Jev understood' }));
     r.entendimento.pilulas.forEach((p, i) => {
       const title = p.tipo === 'orcamento' && p.fonte === 'texto'
-        ? `Valor lido do texto pelo código; faixa escolhida pelo Jev: ${p.faixa} (${fmt.pct(p.p)})`
-        : `Escolha do Jev com ${fmt.pct(p.p)} de probabilidade`;
+        ? `Value parsed from text by code; range selected by Jev: ${p.faixa} (${fmt.pct(p.p)})`
+        : `Jev's choice with ${fmt.pct(p.p)} probability`;
       box.append(el('span', { class: 'pill' + (p.fonte === 'texto' ? ' fonte-texto' : ''), title, style: { animationDelay: i * 90 + 'ms' } }, [
         el('span', { class: 'k', text: CHAVES[p.tipo] || '' }), el('i', { class: 'lead', 'aria-hidden': 'true' }),
         el('span', { class: 'v', text: p.label }), el('small', { text: fmt.pct(p.p) }),
       ]));
     });
-    if (!r.entendimento.pilulas.length) box.append(el('span', { class: 'hint', text: 'Desta vez não deu para ler a intenção; as notas dos produtos valem.' }));
+    if (!r.entendimento.pilulas.length) box.append(el('span', { class: 'hint', text: 'Intent was unclear this time; product scores still apply.' }));
   }
 
   function ringBell() {
@@ -282,11 +282,11 @@
       none.hidden = false;
       none.className = 'none';
       none.innerHTML = ICON_NADA + '<span>' + (relac.length
-        ? '<b>Nada no catálogo atende bem a este pedido.</b> O Jev prefere dizer isso a empurrar qualquer coisa — abaixo, o que chega mais perto.'
-        : '<b>Nenhum produto desta loja tem relação com o pedido.</b> Nenhuma nota passou de "irrelevante".') + '</span>';
+        ? '<b>Nothing in the catalog is a good match for this request.</b> Jev would rather say so than push something — here are the closest matches.'
+        : '<b>No product in this store matches the request.</b> No score was above "irrelevant".') + '</span>';
     } else none.hidden = true;
     const cnt = $('jevcount'); cnt.hidden = false;
-    cnt.innerHTML = `<b>${bons.length}</b> ${bons.length === 1 ? 'boa opção' : 'boas opções'}`;
+    cnt.innerHTML = `<b>${bons.length}</b> ${bons.length === 1 ? 'good match' : 'good matches'}`;
     cnt.className = 'jev-badge ' + (bons.length ? 'info' : 'low');
     cnt.classList.remove('pop'); void cnt.offsetWidth; cnt.classList.add('pop');
 
@@ -302,7 +302,7 @@
           el('div', { class: 'nm', text: p.nome, title: `${p.nome} — ${p.desc} (${depLabel(p)})` }),
           el('div', { class: 'meta' }, [
             priceEl(p.preco),
-            el('span', { class: 'kwpos', html: pos ? `busca comum: ${pos}º` : 'busca comum: <b>não aparece</b>' }),
+            el('span', { class: 'kwpos', html: pos ? `regular search: #${pos}` : 'regular search: <b>not listed</b>' }),
           ]),
         ]),
         el('div', { class: 'rel', title: `Nota ${fmt.num(sc[0], 2)} de 3 · irrelevante ${fmt.pct(sc[1])} · talvez ${fmt.pct(sc[2])} · boa ${fmt.pct(sc[3])} · perfeito ${fmt.pct(sc[4])}` }, [
@@ -317,7 +317,7 @@
     const over = max != null ? r.ordem.filter((id) => BY.get(id).preco > max && r.scores[id][0] >= 1.5).slice(0, 3) : [];
     if (over.length) {
       ob.hidden = false;
-      ob.innerHTML = ICON_ACIMA + `Também combinam, mas passam de <b>${escapeHtml(brl(max))}</b>: ` + over.map((id) => `${escapeHtml(BY.get(id).nome)} (<b>${escapeHtml(brl(BY.get(id).preco))}</b>)`).join(' · ');
+      ob.innerHTML = ICON_ACIMA + `Also relevant, but over <b>${escapeHtml(brl(max))}</b>: ` + over.map((id) => `${escapeHtml(BY.get(id).nome)} (<b>${escapeHtml(brl(BY.get(id).preco))}</b>)`).join(' · ');
     } else ob.hidden = true;
 
     // o recibo: velocidade e custo

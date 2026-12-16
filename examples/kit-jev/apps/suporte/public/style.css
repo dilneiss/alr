@@ -1,8 +1,8 @@
 /* Central de Suporte com Triagem · painel de partidas de aeroporto
-   Cada ticket que chega aparece no painel split-flap e embarca num portão (o departamento).
-   A triagem do Jev é a atribuição de portão; a resposta pronta é o cartão de embarque.
-   Fontes servidas pelo próprio app: Sofia Sans Extra Condensed (painel), Red Hat Text (interface),
-   Red Hat Mono (códigos e números). */
+    Each incoming ticket appears on the split-flap board and boards at a gate (department).
+    Jev's triage assigns a gate; the suggested reply is the boarding pass.
+    Fonts are served by the app: Sofia Sans Extra Condensed (board), Red Hat Text (interface),
+    Red Hat Mono (codes and numbers). */
 
 @font-face { font-family: "Sofia Sans XC"; src: url("fonts/sofia-sans-extra-condensed-latin-wght.woff2") format("woff2"); font-weight: 1 1000; font-style: normal; font-display: swap; }
 @font-face { font-family: "Red Hat Text"; src: url("fonts/red-hat-text-latin-wght.woff2") format("woff2"); font-weight: 300 700; font-style: normal; font-display: swap; }
@@ -14,17 +14,17 @@
   --placa: #1C1D1F;       /* placa */
   --placa-2: #242528;
   --casco: #0A0B0C;       /* fundo do painel de partidas */
-  --trilho: #151618;      /* fundo dos portões */
+  --trilho: #151618;      /* gate background */
   --amarelo: #FFD23F;     /* split-flap */
-  --verde: #32D74B;       /* portão */
+  --verde: #32D74B;       /* gate */
   --vermelho: #FF453A;    /* atraso */
   --branco: #F5F5F0;
-  --papel: #F5F5F0;       /* cartão de embarque */
+  --papel: #F5F5F0;       /* boarding pass */
   --papel-2: #EAE8DF;
   --tinta: #0F1011;
   --tinta-2: #4A4A45;
   --tinta-3: #5C5C57;
-  --vermelho-tinta: #B3261E; /* vermelho legível sobre papel */
+  --vermelho-tinta: #B3261E; /* red with readable contrast on paper */
   --verde-tinta: #1E7A2E;
   --ambar-tinta: #8A6300;
   --filete: #26272A;
@@ -42,7 +42,7 @@
   --i-raio: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M13 2 3 14h7l-1 8 10-12h-7l1-8z'/%3E%3C/svg%3E");
   --i-lupa: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5'/%3E%3Cpath d='m20 20-4.8-4.8'/%3E%3C/svg%3E");
 
-  /* variáveis do design system compartilhado, reapontadas para o painel */
+  /* Shared design-system variables, remapped for the board */
   --bg: var(--preto);
   --bg-elev: var(--placa);
   --bg-elev-2: var(--placa-2);
@@ -84,7 +84,7 @@ body::before, body::after { content: none; display: none; }
 svg.i { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 svg.i.fill { fill: currentColor; stroke: none; }
 
-/* ---------------- botões ---------------- */
+/* ---------------- buttons ---------------- */
 .jev-btn { border-radius: 3px; border-color: var(--filete-2); background: #141517; font: 600 14px/1 var(--font); letter-spacing: .005em; }
 .jev-btn:hover { border-color: var(--amarelo); background: rgba(255, 210, 63, .07); }
 .jev-btn:focus-visible, .jev-chip:focus-visible, .segctl button:focus-visible { outline: 2px solid var(--amarelo); outline-offset: 2px; }
@@ -92,7 +92,7 @@ svg.i.fill { fill: currentColor; stroke: none; }
 .jev-btn--primary:hover { background: #FFDD6A; border-color: #FFDD6A; filter: none; }
 .jev-btn--ghost { background: transparent; }
 .jev-btn--sm { border-radius: 3px; }
-/* ícones de botões cujo texto o JS reescreve */
+/* Button icons whose text is updated by JavaScript */
 #play::before, #lote::before, #speed::before, #d-send::before {
   content: ""; flex: none; width: 15px; height: 15px; background: currentColor;
   -webkit-mask: var(--m) center / contain no-repeat; mask: var(--m) center / contain no-repeat;
@@ -141,7 +141,7 @@ svg.i.fill { fill: currentColor; stroke: none; }
 .lede { margin: 0; max-width: 690px; font-size: 15px; line-height: 1.5; color: var(--text-muted); }
 .lede b { color: var(--branco); font-weight: 600; }
 
-/* indicadores: contadores de plaquetas */
+/* Indicators: flap counters */
 .kpis { display: grid; grid-template-columns: minmax(0, .82fr) minmax(0, .95fr) minmax(0, 1.12fr) minmax(0, 1.12fr); gap: 8px; }
 .kpi { min-width: 0; padding: 11px 12px 10px; border-radius: 3px; background: var(--placa); border: 1px solid var(--filete); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .03); }
 .kpi .k { font: 700 13.5px/1.1 var(--disp); letter-spacing: .1em; text-transform: uppercase; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -200,7 +200,7 @@ svg.i.fill { fill: currentColor; stroke: none; }
 .arr-cols { padding: 8px 16px 6px; border-bottom: 1px solid #1B1C1E; font: 700 12.5px/1 var(--disp); letter-spacing: .18em; text-transform: uppercase; color: var(--text-dim); }
 .arr-cols span { white-space: nowrap; }
 
-/* altura fixa no desktop: os portões não pulam quando um ticket mais longo chega */
+/* Fixed desktop height keeps gates from jumping when a longer ticket arrives */
 .arr-stage { position: relative; display: flex; align-items: stretch; min-width: 0; height: 150px; overflow: hidden; padding: 12px 16px 13px; background: rgba(255, 255, 255, .012); border-bottom: 1px solid #1B1C1E; }
 .arr-empty { display: flex; flex-direction: column; justify-content: center; gap: 6px; min-width: 0; }
 .arr-empty b { font: 800 26px/1 var(--disp); letter-spacing: .05em; text-transform: uppercase; color: var(--amarelo); }
@@ -226,7 +226,7 @@ svg.i.fill { fill: currentColor; stroke: none; }
 .ico svg { width: 14px; height: 14px; }
 .arr-ticket .msg { margin-top: 5px; font-size: 14px; line-height: 1.45; color: #D9D9D2; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; word-break: break-word; }
 .arr-ticket .msg b { color: var(--branco); font-weight: 700; }
-/* cabeça de leitura: o Jev está lendo */
+/* Reading head: Jev is reading */
 .arr-ticket.reading .fl-cli::after { content: ""; position: absolute; left: 0; right: 0; bottom: -7px; height: 2px; background: linear-gradient(90deg, transparent, var(--amarelo), transparent) no-repeat; background-size: 34% 100%; animation: readhead .95s linear infinite; }
 @keyframes readhead { from { background-position: -40% 0; } to { background-position: 140% 0; } }
 .arr-decision { min-width: 0; display: grid; grid-template-columns: var(--c-dest) var(--c-gate) var(--c-sit); column-gap: var(--gap); row-gap: 9px; align-items: start; }
@@ -259,7 +259,7 @@ svg.i.fill { fill: currentColor; stroke: none; }
 .dim.fl-gate .flap { background: linear-gradient(#26272A 0 50%, #1C1D1F 50% 100%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .06), 0 1px 1px rgba(0, 0, 0, .7); }
 .dim.fl-gate .flap::after { background: rgba(0, 0, 0, .85); }
 
-/* chips da decisão */
+/* Decision chips */
 .dchips { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; max-height: 60px; overflow: hidden; }
 .dchip { display: inline-flex; align-items: center; gap: 6px; height: 27px; padding: 0 9px; border-radius: 2px; font: 600 12.5px/1 var(--font); color: var(--branco); background: #141517; border: 1px solid var(--filete-2); white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
 .dchips .dchip { animation: chipin .3s var(--ease) both; }
@@ -282,14 +282,14 @@ svg.i.fill { fill: currentColor; stroke: none; }
 .took svg[fill="none"] { fill: none; stroke: currentColor; }
 .took b { font: 600 12.5px/1 var(--mono); color: var(--branco); }
 .took .fast { color: var(--verde); }
-/* medidor de frustração (5 segmentos) */
+/* Frustration meter (5 segments) */
 .fm { display: inline-flex; gap: 2px; flex: none; }
 .fm i { width: 4px; height: 10px; border-radius: 1px; background: rgba(245, 245, 240, .16); }
 .fm i.on { background: var(--branco); }
 .fm.lv2 i.on { background: var(--amarelo); }
 .fm.lv3 i.on, .fm.lv4 i.on { background: var(--vermelho); }
 
-/* próximos da fila */
+/* Upcoming tickets in the queue */
 .arr-next { list-style: none; margin: 0; padding: 2px 16px 5px; }
 .arr-next:empty { display: none; }
 .nx { --th: 24px; --tf: 18px; align-items: center; min-height: 34px; padding: 5px 0; border-top: 1px solid #17181A; animation: nxin .45s var(--ease) both; animation-delay: calc(var(--k, 0) * 80ms); }
@@ -318,7 +318,7 @@ svg.i.fill { fill: currentColor; stroke: none; }
 .mini[data-p="P2"] b { color: var(--amarelo); }
 .mini[data-p="P4"] b { color: #9C9C95; }
 
-/* ---------------- portões (colunas por departamento) ---------------- */
+/* ---------------- gates (columns by department) ---------------- */
 .board { position: relative; margin-top: 18px; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; }
 .col { min-width: 0; display: flex; flex-direction: column; gap: 0; position: relative; overflow: hidden; border-radius: 3px; background: var(--trilho); border: 1px solid var(--filete); }
 .board.first .col { animation: rise .6s var(--ease) both; animation-delay: calc(420ms + var(--i, 0) * 60ms); }
@@ -330,18 +330,18 @@ svg.i.fill { fill: currentColor; stroke: none; }
 .lamp::before { content: ""; flex: none; width: 7px; height: 7px; border-radius: 50%; background: #3A3B3F; }
 .col.open .lamp { color: var(--verde); }
 .col.open .lamp::before { background: var(--verde); box-shadow: 0 0 8px rgba(50, 215, 75, .75); }
-/* o selo "N P1" divide a linha da lâmpada, sem roubar largura do nome do portão */
+/* The "N P1" badge shares the lamp row without taking width from the gate name */
 .col-hd .urg { grid-area: lamp; justify-self: end; padding: 3px 5px 2px; border-radius: 2px; font: 700 11px/1 var(--mono); color: var(--tinta); background: var(--vermelho); white-space: nowrap; }
 .col.hit .gate-code { animation: gatehit .9s ease; }
 @keyframes gatehit { 0%, 35% { background: var(--verde); } 100% { background: var(--amarelo); } }
 .col.hit .lamp::before { animation: lamp .3s steps(2, jump-none) 3; }
-/* marcação de piso: o código do portão, enorme e apagado, no fundo da coluna */
+/* Floor marking: the gate code is large and dimmed behind the column */
 .col::after { content: attr(data-gate); position: absolute; right: 6px; bottom: -18px; z-index: 0; font: 800 138px/1 var(--disp); letter-spacing: -.02em; color: rgba(245, 245, 240, .035); pointer-events: none; }
 .col-list { z-index: 1; position: relative; display: flex; flex-direction: column; gap: 8px; padding: 9px 8px 10px; height: max(262px, calc(100vh - 630px)); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #3A3B3F transparent; }
 .col-empty { margin: 2px 0; padding: 12px 10px; border: 1px dashed var(--filete-2); border-radius: 3px; font-size: 12.5px; line-height: 1.45; color: var(--text-dim); }
 .col-empty .ce-k { display: block; margin-bottom: 5px; font: 700 12.5px/1 var(--disp); letter-spacing: .16em; text-transform: uppercase; color: var(--text-muted); }
 
-/* o ticket no portão: canhoto de cartão de embarque */
+/* The ticket at the gate: a boarding-pass stub */
 .tk {
   position: relative; flex: none; display: flex; flex-direction: column; gap: 5px; padding: 9px 10px 8px; border-radius: 3px; cursor: pointer; text-align: left;
   color: var(--tinta); background: var(--papel); outline: none;
@@ -383,13 +383,13 @@ svg.i.fill { fill: currentColor; stroke: none; }
 .tk.done { opacity: .5; }
 .tk.done::after { content: "Respondido"; position: absolute; right: 8px; top: 30px; padding: 4px 7px 3px; border: 2px solid var(--verde-tinta); border-radius: 3px; transform: rotate(-8deg); font: 800 13px/1 var(--disp); letter-spacing: .16em; text-transform: uppercase; color: var(--verde-tinta); background: rgba(245, 245, 240, .72); pointer-events: none; }
 .tk.loading { cursor: progress; }
-.tk.loading::after { content: "Carregando detalhe…"; position: absolute; inset: 0; display: grid; place-items: center; border-radius: 3px; background: rgba(15, 16, 17, .8); font: 700 14px/1 var(--disp); letter-spacing: .14em; text-transform: uppercase; color: var(--amarelo); }
+.tk.loading::after { content: "Loading details…"; position: absolute; inset: 0; display: grid; place-items: center; border-radius: 3px; background: rgba(15, 16, 17, .8); font: 700 14px/1 var(--disp); letter-spacing: .14em; text-transform: uppercase; color: var(--amarelo); }
 .tk.landed { animation: landed 1.3s var(--ease); }
 @keyframes landed { 0% { box-shadow: 0 0 0 3px var(--amarelo), 0 0 28px rgba(255, 210, 63, .55); } 100% { box-shadow: 0 1px 0 rgba(0, 0, 0, .55), 0 8px 16px -10px rgba(0, 0, 0, .9); } }
 .tk.ghost { pointer-events: none; box-shadow: 0 26px 50px -10px rgba(0, 0, 0, .85), 0 0 0 2px var(--amarelo); }
 
 .foot-note { margin-top: 16px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 18px; font-size: 12.5px; color: var(--text-dim); }
-.foot-note:not(:empty)::before { content: "Painel global"; font: 700 12.5px/1 var(--disp); letter-spacing: .18em; text-transform: uppercase; color: var(--amarelo); }
+.foot-note:not(:empty)::before { content: "Global dashboard"; font: 700 12.5px/1 var(--disp); letter-spacing: .18em; text-transform: uppercase; color: var(--amarelo); }
 .foot-note b { font: 600 12.5px var(--mono); color: var(--branco); }
 
 /* ---------------- modais ---------------- */
@@ -404,7 +404,7 @@ svg.i.fill { fill: currentColor; stroke: none; }
 .d-hd .jev-btn.x { width: 36px; padding: 0; }
 .grow { flex: 1; }
 
-/* o cartão de embarque (detalhe do ticket) */
+/* The boarding pass (ticket details) */
 #detail .sheet {
   background: var(--papel); color: var(--tinta);
   -webkit-mask: radial-gradient(circle 12px at 55.556% 0, transparent 96%, #000 100%), radial-gradient(circle 12px at 55.556% 100%, transparent 96%, #000 100%);
@@ -500,7 +500,7 @@ svg.i.fill { fill: currentColor; stroke: none; }
     repeating-linear-gradient(90deg, transparent 0 5px, var(--tinta) 5px 8px, transparent 8px 13px); }
 .barcode span { font: 500 11px/1 var(--mono); letter-spacing: .24em; color: var(--tinta-2); text-align: center; }
 
-/* o balcão de check-in (escrever um ticket) */
+/* The check-in counter (write a ticket) */
 #composer .sheet { background: var(--placa); border: 1px solid var(--filete-2); box-shadow: 0 40px 100px rgba(0, 0, 0, .7); }
 #composer .d-hd h3 { display: flex; align-items: center; gap: 9px; margin: 0; font: 800 21px/1 var(--disp); letter-spacing: .08em; text-transform: uppercase; }
 .c-kick { padding: 4px 6px 3px; border-radius: 2px; background: var(--tinta); color: var(--amarelo); font: 600 11.5px/1 var(--mono); letter-spacing: .1em; text-transform: uppercase; }
@@ -528,14 +528,14 @@ svg.i.fill { fill: currentColor; stroke: none; }
 .jev-select { appearance: none; padding-right: 32px; background-image: linear-gradient(45deg, transparent 50%, var(--amarelo) 50%), linear-gradient(135deg, var(--amarelo) 50%, transparent 50%); background-position: calc(100% - 18px) 55%, calc(100% - 13px) 55%; background-size: 5px 5px; background-repeat: no-repeat; }
 .jev-select option { background: var(--placa); color: var(--branco); }
 
-/* ---------------- avisos (toasts) ---------------- */
+/* ---------------- alerts (toasts) ---------------- */
 .jev-toast { border-radius: 3px; background: var(--placa); border: 1px solid var(--filete-2); border-left: 4px solid var(--amarelo); box-shadow: 0 18px 40px -12px rgba(0, 0, 0, .8); font: 500 14px/1.4 var(--font); color: var(--branco); }
 .jev-toast.ok { border-left-color: var(--verde); }
 .jev-toast.err { border-left-color: var(--vermelho); }
 
 /* ---------------- camada do Jev (inspetor, arquitetura, chamadas): escura, com o acento do painel ---------------- */
 .jev-drawer { background: #111213; border-left: 1px solid var(--filete-2); box-shadow: none; transition: transform .25s var(--ease), box-shadow .25s ease; }
-.jev-drawer.open { box-shadow: -30px 0 80px rgba(0, 0, 0, .6); } /* sem sombra vazando na borda quando fechado */
+.jev-drawer.open { box-shadow: -30px 0 80px rgba(0, 0, 0, .6); } /* Prevent the shadow from spilling past the edge when closed */
 .jev-drawer header { background: var(--placa); border-bottom-color: #000; }
 .jev-drawer header h3 { font: 800 19px/1 var(--disp); letter-spacing: .06em; }
 .jev-drawer .explain { border-radius: 3px; background: rgba(255, 210, 63, .06); border-color: rgba(255, 210, 63, .25); }
@@ -570,7 +570,7 @@ dialog.jev-ch .jev-ch-logo { background: var(--amarelo); color: var(--tinta); }
   .col-hd b { font-size: 18px; letter-spacing: .03em; }
   .lamp { font-size: 11.5px; letter-spacing: .1em; }
 }
-/* tablet: a faixa vira duas linhas — letreiro e controles pequenos em cima, os três botões grandes embaixo */
+/* Tablet: the header wraps into two rows, with the compact controls above the three large buttons */
 @media (max-width: 1200px) {
   .top { grid-template-columns: 1fr; gap: 18px; }
   .lede { max-width: 820px; }
@@ -603,7 +603,7 @@ dialog.jev-ch .jev-ch-logo { background: var(--amarelo); color: var(--tinta); }
   .pf:nth-child(4) { padding-left: 0; border-left: 0; }
   .pf:nth-child(n + 4) { border-top: 1px solid rgba(15, 16, 17, .16); }
 }
-/* celular: letreiro em cima, o botão principal e o backlog em linhas próprias, escrever + velocidade + reiniciar juntos */
+/* Mobile: header on top, main button and backlog on separate rows, with write, speed, and reset controls together */
 @media (max-width: 760px) {
   .jev-topbar .jev-btn { min-height: 44px; min-width: 44px; padding: 0 11px; }
   .jev-apptitle b { font-size: 19px; }

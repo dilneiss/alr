@@ -1,6 +1,6 @@
-// O desenho do jogo em canvas: céu neon em camadas, naves e tiros com brilho, partículas, tremor de tela e o HUD do jogo.
-// Os brilhos são desenhados uma vez em canvases pequenos (sprites) e só copiados a cada quadro: 60 fps sem shadowBlur.
-// A cor do céu acompanha o que o Jev acha do jogador (humor): roxo no ponto, vermelho entediado, ciano frustrado.
+﻿// O desenho do jogo em canvas: cÃ©u neon em camadas, naves e tiros com brilho, partÃ­culas, tremor de tela e o HUD do jogo.
+// Os brilhos sÃ£o desenhados uma vez em canvases pequenos (sprites) e sÃ³ copiados a cada quadro: 60 fps sem shadowBlur.
+// A cor do cÃ©u acompanha o que o Jev acha do jogador (humor): roxo no ponto, vermelho entediado, ciano frustrado.
 
 const ALTURA = 640;
 const TAU = Math.PI * 2;
@@ -8,15 +8,15 @@ const HUMOR = {
   no_ponto: [168, 85, 247], entediado: [244, 63, 94], frustrado: [34, 211, 238], distraido: [100, 116, 139],
   chefe: [239, 68, 68], neutro: [124, 58, 237],
 };
-const NOME_ONDA = { enxame: 'ENXAME LENTO', cacadores: 'CAÇADORES RÁPIDOS', meteoros: 'CHUVA DE METEOROS', chefe: 'CHEFE', bonus: 'ONDA DE BÔNUS', respiro: 'RESPIRO', formacao: 'FORMAÇÃO' };
-const NOME_CURTO = { enxame: 'ENXAME', cacadores: 'CAÇADORES', meteoros: 'METEOROS', chefe: 'CHEFE', bonus: 'BÔNUS', respiro: 'RESPIRO', formacao: 'FORMAÇÃO' };
+const NOME_ONDA = { enxame: 'SLOW SWARM', cacadores: 'FAST HUNTERS', meteoros: 'METEOR SHOWER', chefe: 'BOSS', bonus: 'BONUS WAVE', respiro: 'BREATHER', formacao: 'FORMATION' };
+const NOME_CURTO = { enxame: 'SWARM', cacadores: 'HUNTERS', meteoros: 'METEORS', chefe: 'BOSS', bonus: 'BONUS', respiro: 'BREATHER', formacao: 'FORMATION' };
 const COR_ITEM = { escudo: '#60a5fa', vida: '#fb7185', triplo: '#fde047' };
 
 const rgba = (hex, a) => {
   const n = parseInt(hex.slice(1), 16);
   return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`;
 };
-const fmtPts = (v) => new Intl.NumberFormat('pt-BR').format(Math.round(v || 0));
+const fmtPts = (v) => new Intl.NumberFormat('en-US').format(Math.round(v || 0));
 
 export function criarDesenho(canvas, { reduzMovimento = false } = {}) {
   const ctx = canvas.getContext('2d');
@@ -83,7 +83,7 @@ export function criarDesenho(canvas, { reduzMovimento = false } = {}) {
       g.fillStyle = gr; g.fillRect(-16, -16, 32, 32);
     });
   }
-  // traço neon: borrão largo + linha viva (só na criação do sprite)
+  // traÃ§o neon: borrÃ£o largo + linha viva (sÃ³ na criaÃ§Ã£o do sprite)
   function neon(g, cor, largura, desenhaCaminho, preenche) {
     g.save();
     g.shadowColor = cor; g.shadowBlur = 12;
@@ -211,15 +211,15 @@ export function criarDesenho(canvas, { reduzMovimento = false } = {}) {
         tremer(16); flash = 0.85; flashCor = '#fb7185';
         faiscas(d.x, d.y, '#67e8f9', 50, { v1: 360, vida: 1.0, tam: 0.8 }); faiscas(d.x, d.y, '#c084fc', 30, { v1: 260, vida: 0.9, tam: 0.7 });
         estilhacos(d.x, d.y, '#67e8f9', 16, 300); anel(d.x, d.y, '#67e8f9', 10, 150, 0.7, 4); anel(d.x, d.y, '#ffffff', 4, 90, 0.5, 2);
-        texto(d.x, Math.max(120, d.y - 40), 'VOCÊ CAIU!', '#fda4af', 30, 1.4, 900);
+        texto(d.x, Math.max(120, d.y - 40), 'YOU CRASHED!', '#fda4af', 30, 1.4, 900);
         break;
       case 'renasce': anel(d.x, d.y, '#22d3ee', 60, 8, 0.6, 3); faiscas(d.x, d.y, '#22d3ee', 16, { v0: 40, v1: 120, vida: 0.5 }); break;
       case 'escudoBloqueou': anel(d.x, d.y, '#60a5fa', 20, 46, 0.35, 3); faiscas(d.x, d.y, '#93c5fd', 10, { v1: 200, vida: 0.4 }); tremer(3); break;
-      case 'triz': faiscas(d.x, d.y, '#67e8f9', 6, { v0: 40, v1: 120, vida: 0.3, tam: 0.35 }); texto(d.x, d.y - 14, 'POR UM TRIZ +' + d.pontos, '#67e8f9', 14, 0.7, 800); break;
+      case 'triz': faiscas(d.x, d.y, '#67e8f9', 6, { v0: 40, v1: 120, vida: 0.3, tam: 0.35 }); texto(d.x, d.y - 14, 'CLOSE CALL +' + d.pontos, '#67e8f9', 14, 0.7, 800); break;
       case 'item': {
         const cor = COR_ITEM[d.tipo] || '#fff';
         anel(d.x, d.y, cor, 10, 70, 0.5, 3); faiscas(d.x, d.y, cor, 22, { v1: 220, vida: 0.6 });
-        texto(d.x, d.y - 26, d.tipo === 'vida' ? 'VIDA EXTRA!' : d.tipo === 'escudo' ? 'ESCUDO!' : 'TIRO TRIPLO!', cor, 20, 1.0, 900);
+        texto(d.x, d.y - 26, d.tipo === 'vida' ? 'EXTRA LIFE!' : d.tipo === 'escudo' ? 'SHIELD!' : 'TRIPLE SHOT!', cor, 20, 1.0, 900);
         break;
       }
       case 'ondaInicio': warpAlvo = d.tipo === 'respiro' ? 1 : 0; break;
@@ -230,12 +230,12 @@ export function criarDesenho(canvas, { reduzMovimento = false } = {}) {
         tremer(20); flash = 0.9; flashCor = '#ffffff';
         for (let k = 0; k < 9; k++) agendados.push({ em: t + k * 0.12, x: d.x + (Math.random() - 0.5) * 110, y: d.y + (Math.random() - 0.5) * 80, cor: k % 2 ? '#f0abfc' : '#fb923c' });
         anel(d.x, d.y, '#ffffff', 20, 420, 1.0, 5);
-        texto(W / 2, ALTURA * 0.42, 'CHEFE DERROTADO!', '#fde68a', 34, 2.0, 900);
+        texto(W / 2, ALTURA * 0.42, 'MOTHERSHIP DEFEATED!', '#fde68a', 34, 2.0, 900);
         break;
       }
-      case 'intensidade': texto(W / 2, 122, `${d.sobe ? '▲' : '▼'} INTENSIDADE ${d.nivel}`, d.sobe ? '#fda4af' : '#67e8f9', 16, 1.6, 800); break;
+      case 'intensidade': texto(W / 2, 122, `${d.sobe ? '▲' : '▼'} INTENSITY ${d.nivel}`, d.sobe ? '#fda4af' : '#67e8f9', 16, 1.6, 800); break;
       case 'combo': texto(d.x, d.y - 46, 'COMBO ×' + d.mult, '#67e8f9', 18, 0.9, 900); break;
-      case 'recorde': texto(W / 2, ALTURA * 0.36, 'NOVO RECORDE!', '#fde68a', 30, 1.8, 900); faiscas(W / 2, ALTURA * 0.36, '#fde047', 30, { v1: 260, vida: 0.9 }); break;
+      case 'recorde': texto(W / 2, ALTURA * 0.36, 'NEW HIGH SCORE!', '#fde68a', 30, 1.8, 900); faiscas(W / 2, ALTURA * 0.36, '#fde047', 30, { v1: 260, vida: 0.9 }); break;
       case 'balaVirouPonto': faiscas(d.x, d.y, '#fde047', 1, { v0: 10, v1: 50, vida: 0.5, tam: 0.4 }); break;
       default: break;
     }
@@ -320,7 +320,7 @@ export function criarDesenho(canvas, { reduzMovimento = false } = {}) {
       desenharNave(J);
     }
 
-    // partículas
+    // partÃ­culas
     ctx.globalCompositeOperation = 'lighter';
     for (let i = part.length - 1; i >= 0; i--) {
       const p = part[i];
@@ -426,7 +426,7 @@ export function criarDesenho(canvas, { reduzMovimento = false } = {}) {
     ctx.globalAlpha = pisca ? 0.3 : 1;
     blitRot(SPR.nave(), n.x, n.y, n.inclina * 0.12, 1, 1 - Math.abs(n.inclina) * 0.2);
     ctx.globalAlpha = 1;
-    // o ponto que conta na colisão (justo: só o miolo)
+    // o ponto que conta na colisÃ£o (justo: sÃ³ o miolo)
     ctx.globalCompositeOperation = 'lighter';
     blit(brilho('#ffffff'), n.x, n.y + 1, 0.34);
     if (n.escudo > 0 && !(n.escudo < 1.5 && Math.floor(t * 8) % 2 === 0)) {
@@ -447,7 +447,7 @@ export function criarDesenho(canvas, { reduzMovimento = false } = {}) {
     ctx.font = '800 26px "JetBrains Mono", ui-monospace, monospace';
     ctx.fillStyle = '#f5f3ff'; ctx.fillText(fmtPts(J.pontos), 16, 36);
     let fimPlacar = 16 + ctx.measureText(fmtPts(J.pontos)).width;
-    if (J.mult > 1) { ctx.font = '800 20px "JetBrains Mono", ui-monospace, monospace'; ctx.fillStyle = '#67e8f9'; ctx.fillText('×' + J.mult, fimPlacar + 10, 35); fimPlacar += 10 + ctx.measureText('×' + J.mult).width; }
+    if (J.mult > 1) { ctx.font = '800 20px "JetBrains Mono", ui-monospace, monospace'; ctx.fillStyle = '#67e8f9'; ctx.fillText('Ã—' + J.mult, fimPlacar + 10, 35); fimPlacar += 10 + ctx.measureText('Ã—' + J.mult).width; }
     // vidas e poderes
     for (let i = 0; i < n.vidaMax; i++) blit(SPR.coracao(n.morta <= 0 && i < n.vida), W - 26 - i * 30, 28, 1);
     let px = W - 26 - n.vidaMax * 30 - 8;
@@ -458,16 +458,16 @@ export function criarDesenho(canvas, { reduzMovimento = false } = {}) {
       px -= 46;
     }
     const inicioDireita = px + 20;
-    // onda (no chefe, a pílula vira o nome dele e a barra de vida fica logo embaixo)
+    // onda (no chefe, a pÃ­lula vira o nome dele e a barra de vida fica logo embaixo)
     const c = J.inimigos.find((e) => e.tipo === 'chefe');
     let yOnda = 30;
     if (o) {
       ctx.textAlign = 'center';
       ctx.font = '750 16px "JetBrains Mono", ui-monospace, monospace';
-      // cabe entre o placar e as vidas? senão, nome curto; e se ainda não couber, desce para a segunda linha
+      // cabe entre o placar e as vidas? senÃ£o, nome curto; e se ainda nÃ£o couber, desce para a segunda linha
       const livre = Math.min(W / 2 - fimPlacar, inicioDireita - W / 2) * 2 - 40;
-      let nome = c ? `ONDA ${o.n} · NAVE-MÃE${c.fase === 2 ? ' · FÚRIA' : ''}` : `ONDA ${o.n} · ${NOME_ONDA[o.tipo] || ''}`;
-      if (ctx.measureText(nome).width > livre) nome = c ? `ONDA ${o.n} · NAVE-MÃE` : `ONDA ${o.n} · ${NOME_CURTO[o.tipo] || ''}`;
+    let nome = c ? `WAVE ${o.n} Â· MOTHERSHIP${c.fase === 2 ? ' Â· FURY' : ''}` : `WAVE ${o.n} Â· ${NOME_ONDA[o.tipo] || ''}`;
+    if (ctx.measureText(nome).width > livre) nome = c ? `WAVE ${o.n} Â· MOTHERSHIP` : `WAVE ${o.n} Â· ${NOME_CURTO[o.tipo] || ''}`;
       const tw = ctx.measureText(nome).width;
       const y = tw > livre ? 70 : 30;
       yOnda = y;

@@ -1,7 +1,7 @@
 (function () {
   'use strict';
   const { fmt, el, api, bars, scoreMeter, toast, escapeHtml } = JevKit;
-  JevKit.mountTopbar({ title: 'Chat com Moderação ao Vivo', tagline: 'Cada mensagem passa pelo Jev antes de aparecer' });
+  JevKit.mountTopbar({ title: 'Live Moderated Chat', tagline: 'Every message passes through Jev before it appears' });
   const $ = (id) => document.getElementById(id);
 
   // a entrada orquestrada (CSS) roda uma vez só; depois dela a página fica "no ar" sem reanimar
@@ -35,7 +35,7 @@
   const CAT_ORDER = ['ok', 'golpe_dinheiro_pix', 'ofensa_xingamento', 'discurso_de_odio', 'spam_propaganda', 'assedio', 'conteudo_sexual', 'dados_pessoais', 'fora_do_tema'];
   const ACAO_ORDER = ['publicar', 'publicar_com_aviso', 'ocultar', 'silenciar_autor_5min'];
   const ACAO_TONE = { publicar: 'safe', publicar_com_aviso: 'warn', ocultar: 'danger', silenciar_autor_5min: 'danger' };
-  const BADGE = { ok: 'publicada', warn: 'com aviso', bad: 'ocultada', rule: 'ocultada pela sua regra', sil: 'silenciado' };
+  const BADGE = { ok: 'published', warn: 'with warning', bad: 'hidden', rule: 'hidden by your rule', sil: 'muted' };
   const TOX_COLORS = ['#2BD576', '#FFB547', '#FF8A3D', '#FF3B30'];
   const SVG_EDIT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="m13.5 6.5 4 4"/></svg>';
   const SVG_OK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
@@ -81,12 +81,12 @@
     const k = kindOf(m);
     if (k === 'bad') return motivoTxt(m);
     if (k === 'rule') { const h = lensHit(m); return `${curto(h.rule.texto, 24)} ${fmt.pct(h.p)}`; }
-    if (k === 'sil') return 'autor silenciado';
-    if (k === 'warn') return m.motivo?.label || 'aviso';
+    if (k === 'sil') return 'author muted';
+    if (k === 'warn') return m.motivo?.label || 'warning';
     const c = m.cat && m.cat.choice;
-    if (c === 'fora_do_tema') return `fora do tema ${fmt.pct(m.cat.probs.fora_do_tema || 0)}`;
+    if (c === 'fora_do_tema') return `off-topic ${fmt.pct(m.cat.probs.fora_do_tema || 0)}`;
     const pOk = m.cat && m.cat.probs ? m.cat.probs.ok : null;
-    return pOk != null ? `ok ${fmt.pct(pOk)}` : 'publicada';
+    return pOk != null ? `ok ${fmt.pct(pOk)}` : 'published';
   }
 
   // ---------------------------------------------------------------- chat (o que o público vê)
@@ -97,17 +97,17 @@
     n.className = 'cm' + (m.status === 'aviso' && !shownAsHidden ? ' warn' : '') + (shownAsHidden ? ' hidden-own' : '') + (k === 'rule' ? ' by-rule' : '') + (m.mine ? ' mine' : '');
     n.dataset.id = m.id;
     const body = el('div', { class: 'cm-body' }, [el('span', { class: 'cm-nick', style: { color: m.cor }, text: m.nick })]);
-    if (m.bot) body.append(el('span', { class: 'cm-tag', text: 'sim', title: 'Mensagem da simulação (bot roteirizado) — avaliada pelo Jev de verdade' }));
-    if (m.mine) body.append(el('span', { class: 'cm-tag me', text: 'você' }));
+    if (m.bot) body.append(el('span', { class: 'cm-tag', text: 'sim', title: 'Simulation message (scripted bot), evaluated by Jev' }));
+    if (m.mine) body.append(el('span', { class: 'cm-tag me', text: 'you' }));
     body.append(el('span', { class: 'cm-text', text: m.texto }));
     if (!shownAsHidden) {
       const warn = m.status === 'aviso';
-      body.append(el('span', { class: 'cm-meta', title: `Aprovada pelo Jev em ${m.ms} ms (${m.nq} perguntas numa chamada)` }, [(warn ? (m.motivo?.label || 'aviso') + ' · ' : '✓ ') + fmt.ms(m.ms)]));
+      body.append(el('span', { class: 'cm-meta', title: `Approved by Jev in ${m.ms} ms (${m.nq} questions in one call)` }, [(warn ? (m.motivo?.label || 'warning') + ' · ' : '✓ ') + fmt.ms(m.ms)]));
     } else {
       let html;
-      if (k === 'rule') { const h = lensHit(m); html = `Sua mensagem foi ocultada pela sua regra <b>“${escapeHtml(h.rule.texto)}”</b> (${fmt.pct(h.p)}). Regras pessoais valem só para a sua visão do chat.`; }
-      else html = `Sua mensagem foi ocultada: <b>${escapeHtml(motivoTxt(m))}</b>. Só você vê isto.`;
-      if (m.silenciou) html += ' Você foi silenciado por 5 min.';
+      if (k === 'rule') { const h = lensHit(m); html = `Your message was hidden by your rule <b>“${escapeHtml(h.rule.texto)}”</b> (${fmt.pct(h.p)}). Personal rules affect only your view of the chat.`; }
+      else html = `Your message was hidden: <b>${escapeHtml(motivoTxt(m))}</b>. Only you can see this.`;
+      if (m.silenciou) html += ' You were muted for 5 min.';
       body.append(el('div', { class: 'cm-note', html }));
     }
     n.replaceChildren(avatar(m.nick, m.cor), body);
@@ -162,7 +162,7 @@
       el('div', { class: 'cm-body' }, [
         el('span', { class: 'cm-nick', style: { color: S.cor }, text: S.nick }), el('span', { class: 'cm-tag me', text: 'você' }),
         el('span', { class: 'cm-text', text: texto }),
-        el('span', { class: 'cm-meta', text: 'Jev analisando…' }),
+        el('span', { class: 'cm-meta', text: 'Jev is reviewing…' }),
       ]),
     ]);
     chatList.append(n); S.pendings.set(nonce, n); updateEmpty(); scrollChat(true);
@@ -171,19 +171,19 @@
     const n = S.pendings.get(nonce); if (!n) return;
     S.pendings.delete(nonce);
     n.classList.remove('pending'); n.classList.add('failed');
-    const meta = n.querySelector('.cm-meta'); if (meta) meta.textContent = '✗ não enviada' + (err && err.message ? ': ' + err.message : '');
+    const meta = n.querySelector('.cm-meta'); if (meta) meta.textContent = '✗ not sent' + (err && err.message ? ': ' + err.message : '');
     setTimeout(() => { n.classList.add('gone'); setTimeout(() => { n.remove(); updateEmpty(); }, 500); }, 4500);
   }
 
   // ---------------------------------------------------------------- console do moderador
   function logRow(m, isNew) {
     const k = kindOf(m);
-    const row = el('button', { type: 'button', class: 'lg k-' + k + (S.pinned === m.id ? ' pinned' : '') + (isNew ? ' enter' : ''), 'data-id': m.id, title: 'Ver a decisão completa do Jev', onclick: () => pin(m.id) }, [
+    const row = el('button', { type: 'button', class: 'lg k-' + k + (S.pinned === m.id ? ' pinned' : '') + (isNew ? ' enter' : ''), 'data-id': m.id, title: "View Jev's full decision", onclick: () => pin(m.id) }, [
       el('span', { class: 'lg-ic' }, [el('span', { class: 'sr', text: BADGE[k] + ': ' })]),
       el('span', { class: 'lg-t', text: hhmm(m.ts) }),
       el('span', { class: 'lg-n', text: m.nick }),
       el('span', { class: 'lg-x' + (shouldBlur(m) ? ' blur' : ''), text: m.texto }),
-      el('span', { class: 'lg-bar', title: 'Probabilidade de violar (categorias ruins, toxicidade ou sua regra)' }, [el('i', { style: { width: Math.round(100 * riscoDe(m)) + '%' } })]),
+      el('span', { class: 'lg-bar', title: 'Probability of a violation (unsafe categories, toxicity, or your rule)' }, [el('i', { style: { width: Math.round(100 * riscoDe(m)) + '%' } })]),
       el('span', { class: 'lg-c k-' + k, text: chipTxt(m) }),
       el('span', { class: 'lg-ms', text: m.ms ? fmt.ms(m.ms) : '—' }),
     ]);
@@ -232,11 +232,11 @@
     const t = $('decText'); t.textContent = '“' + m.texto + '”'; t.classList.toggle('blur', shouldBlur(m));
     $('decReveal').hidden = !shouldBlur(m);
     let reason;
-    if (k === 'bad') reason = `Oculta para todos: <b>${escapeHtml(motivoTxt(m))}</b>${m.silenciou ? ' · autor silenciado por 5 min' : ''}`;
-    else if (k === 'rule') { const h = lensHit(m); reason = `Aprovada nas diretrizes gerais, mas oculta na sua visão pela regra <b>“${escapeHtml(h.rule.texto)}”</b> (${fmt.pct(h.p)})`; }
-    else if (k === 'warn') reason = `Publicada com aviso: <b>${escapeHtml(motivoTxt(m))}</b>`;
-    else if (k === 'sil') reason = 'O autor está silenciado — nem chegou a ser avaliada.';
-    else reason = `Publicada para todos em <b>${fmt.ms(m.ms)}</b>`;
+    if (k === 'bad') reason = `Hidden for everyone: <b>${escapeHtml(motivoTxt(m))}</b>${m.silenciou ? ' · author muted for 5 min' : ''}`;
+    else if (k === 'rule') { const h = lensHit(m); reason = `Approved by general guidelines, but hidden from your view by the rule <b>“${escapeHtml(h.rule.texto)}”</b> (${fmt.pct(h.p)})`; }
+    else if (k === 'warn') reason = `Published with a warning: <b>${escapeHtml(motivoTxt(m))}</b>`;
+    else if (k === 'sil') reason = 'The author is muted — the message was not evaluated.';
+    else reason = `Published for everyone in <b>${fmt.ms(m.ms)}</b>`;
     $('decReason').innerHTML = reason;
     const sil = m.status === 'silenciada';
     $('decGrid').hidden = sil; $('decSil').hidden = !sil; $('decRulesWrap').hidden = sil;
@@ -249,17 +249,17 @@
       scoreMeter($('decTox'), { score: m.tox ? m.tox.score : 0, probabilities: (m.tox && m.tox.probs) || {} }, { levels: S.cfg.toxicidade, short: S.cfg.toxicidade, colors: TOX_COLORS });
       renderDecRules(m);
     }
-    $('decMeta').innerHTML = sil ? '<span>custo <b>US$ 0</b> · nenhuma pergunta enviada</span>'
-      : `<span>decidido em <b>${fmt.ms(m.ms)}</b>${m.cached ? ' (cache)' : ''}</span><span><b>${m.nq}</b> perguntas numa única chamada</span><span>custo <b>${fmt.usd(m.cost)}</b></span>`;
+    $('decMeta').innerHTML = sil ? '<span>cost <b>US$ 0</b> · no questions sent</span>'
+      : `<span>decided in <b>${fmt.ms(m.ms)}</b>${m.cached ? ' (cache)' : ''}</span><span><b>${m.nq}</b> questions in one call</span><span>cost <b>${fmt.usd(m.cost)}</b></span>`;
   }
   function renderDecRules(m) {
     const box = $('decRules'); box.innerHTML = '';
-    if (!S.rules.length) { box.append(el('div', { class: 'dim', text: 'Nenhuma regra pessoal ativa.' })); return; }
+    if (!S.rules.length) { box.append(el('div', { class: 'dim', text: 'No personal rules are active.' })); return; }
     for (const r of S.rules) {
       const p = m.regras ? m.regras[r.id] : null;
       const hit = p != null && p >= S.limiar;
       const bar = el('i');
-      box.append(el('div', { class: 'drule' + (hit ? ' hit' : '') + (p == null ? ' na' : ''), title: p == null ? `${r.texto}: mensagem anterior à regra (não avaliada)` : `${r.texto}: ${fmt.pct(p)}` }, [
+      box.append(el('div', { class: 'drule' + (hit ? ' hit' : '') + (p == null ? ' na' : ''), title: p == null ? `${r.texto}: message predates this rule (not evaluated)` : `${r.texto}: ${fmt.pct(p)}` }, [
         el('span', { class: 'drt', text: r.texto }), el('span', { class: 'drbar' }, [bar]), el('span', { class: 'drp', text: p == null ? '—' : fmt.pct(p) }),
       ]));
       requestAnimationFrame(() => { bar.style.width = (p == null ? 0 : Math.max(2, p * 100)) + '%'; });
@@ -271,7 +271,7 @@
     const arr = S.order.map((id) => S.msgs.get(id)).filter(Boolean);
     const blocked = arr.filter((m) => !visible(m)).length;
     $('kBloq').textContent = arr.length ? fmt.pct(blocked / arr.length) : '—';
-    $('kBloqS').textContent = arr.length ? `${blocked} de ${arr.length} nesta sala` : 'nesta sala';
+    $('kBloqS').textContent = arr.length ? `${blocked} of ${arr.length} in this room` : 'in this room';
     $('kBloq').parentElement.style.setProperty('--p', arr.length ? (blocked / arr.length).toFixed(3) : '0');
     $('kLat').textContent = st.p50_ms != null ? fmt.ms(st.p50_ms) : '—';
     const cm = st.custo_mil || 0;
@@ -323,7 +323,7 @@
     for (const id of S.order) { const m = S.msgs.get(id); if (m.mine || visible(m)) { const n = el('div'); fillChatNode(n, m); chatList.append(n); S.chatNodes.set(id, n); } }
     for (const n of keepPend) chatList.append(n);
     for (let i = S.order.length - 1; i >= 0 && logEl.children.length < 150; i--) { const m = S.msgs.get(S.order[i]); const r = logRow(m, false); logEl.append(r); S.logNodes.set(m.id, r); }
-    if (!S.order.length) logEl.append(el('div', { class: 'log-empty', text: 'Nenhuma mensagem ainda.' }));
+    if (!S.order.length) logEl.append(el('div', { class: 'log-empty', text: 'No messages yet.' }));
     const last = S.msgs.get(S.pinned) || S.msgs.get(S.order[S.order.length - 1]);
     if (last) renderDecision(last); else { $('decEmpty').hidden = false; $('decBody').hidden = true; }
     updateKpis(); updateEmpty(); scrollChat(true);
@@ -339,17 +339,17 @@
     const list = $('rules');
     $('ruleCount').textContent = `${S.rules.length}/${S.cfg ? S.cfg.max_regras : 8}`;
     if (onlyCounts) {
-      for (const li of list.querySelectorAll('.rule[data-id]')) { const r = S.rules.find((x) => x.id === li.dataset.id); const h = li.querySelector('.rh'); if (r && h) { const n = ruleHits(r); h.textContent = `ocultou ${n}`; h.hidden = !n; } }
+      for (const li of list.querySelectorAll('.rule[data-id]')) { const r = S.rules.find((x) => x.id === li.dataset.id); const h = li.querySelector('.rh'); if (r && h) { const n = ruleHits(r); h.textContent = `hid ${n}`; h.hidden = !n; } }
       return;
     }
     list.replaceChildren();
-    if (!S.rules.length) list.append(el('li', { class: 'rules-empty', text: 'Nenhuma regra. Só as diretrizes gerais (golpe, ofensa, ódio, spam…) estão valendo.' }));
+    if (!S.rules.length) list.append(el('li', { class: 'rules-empty', text: 'No rules yet. Only general guidelines (scams, abuse, hate, spam…) apply.' }));
     S.rules.forEach((r, i) => {
       if (S.editing === r.id) {
-        const inp = el('input', { class: 'jev-input', value: r.texto, maxlength: '120', 'aria-label': 'Editar regra' });
+        const inp = el('input', { class: 'jev-input', value: r.texto, maxlength: '120', 'aria-label': 'Edit rule' });
         const save = async () => { const v = inp.value.trim(); if (!v || v === r.texto) { S.editing = null; renderRules(); return; } const lista = S.rules.map((x) => (x.id === r.id ? v : x.texto)); S.editing = null; await saveRules(lista, 'editar'); };
         inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); save(); } if (e.key === 'Escape') { S.editing = null; renderRules(); } });
-        list.append(el('li', { class: 'rule', 'data-id': r.id }, [el('span', { class: 'rn', text: String(i + 1).padStart(2, '0') }), inp, el('button', { type: 'button', class: 'r-save', title: 'Salvar', 'aria-label': 'Salvar regra', onclick: save, html: SVG_OK })]));
+        list.append(el('li', { class: 'rule', 'data-id': r.id }, [el('span', { class: 'rn', text: String(i + 1).padStart(2, '0') }), inp, el('button', { type: 'button', class: 'r-save', title: 'Save', 'aria-label': 'Save rule', onclick: save, html: SVG_OK })]));
         setTimeout(() => inp.focus(), 0);
         return;
       }
@@ -357,15 +357,15 @@
       list.append(el('li', { class: 'rule' + (S.newRuleId === r.id ? ' new' : ''), 'data-id': r.id }, [
         el('span', { class: 'rn', text: String(i + 1).padStart(2, '0') }),
         el('span', { class: 'rt', text: r.texto }),
-        el('span', { class: 'rh', text: `ocultou ${n}`, hidden: !n, title: 'Mensagens desta sala que esta regra ocultou na sua visão' }),
-        el('button', { type: 'button', class: 'r-edit', title: 'Editar regra', 'aria-label': 'Editar regra', disabled: S.rulesBusy, onclick: () => { S.editing = r.id; renderRules(); }, html: SVG_EDIT }),
-        el('button', { type: 'button', class: 'r-sw', title: 'Chave ligada: clique para desligar (remove a regra)', 'aria-label': 'Remover regra', disabled: S.rulesBusy, onclick: () => saveRules(S.rules.filter((x) => x.id !== r.id).map((x) => x.texto), 'remover'), html: SWITCH }),
+        el('span', { class: 'rh', text: `hid ${n}`, hidden: !n, title: 'Messages in this room hidden from your view by this rule' }),
+        el('button', { type: 'button', class: 'r-edit', title: 'Edit rule', 'aria-label': 'Edit rule', disabled: S.rulesBusy, onclick: () => { S.editing = r.id; renderRules(); }, html: SVG_EDIT }),
+        el('button', { type: 'button', class: 'r-sw', title: 'Rule enabled: click to disable and remove it', 'aria-label': 'Remove rule', disabled: S.rulesBusy, onclick: () => saveRules(S.rules.filter((x) => x.id !== r.id).map((x) => x.texto), 'remover'), html: SWITCH }),
       ]));
     });
     S.newRuleId = null;
     const full = S.rules.length >= (S.cfg ? S.cfg.max_regras : 8);
     $('ruleInput').disabled = full || S.rulesBusy; $('ruleBtn').disabled = full || S.rulesBusy;
-    $('ruleInput').placeholder = full ? 'Limite de 8 regras' : 'Escreva uma regra…';
+    $('ruleInput').placeholder = full ? '8-rule limit reached' : 'Write a rule…';
     const sugs = $('sugs'); sugs.replaceChildren();
     const have = new Set(S.rules.map((r) => r.texto.toLowerCase()));
     ((S.cfg && S.cfg.sugestoes) || []).filter((t) => !have.has(t.toLowerCase())).slice(0, 5).forEach((t) => {
@@ -374,10 +374,10 @@
   }
   async function addRule(texto) {
     texto = String(texto || '').trim();
-    if ([...texto].length < 4) { toast('Escreva a regra com pelo menos algumas palavras.'); return; }
-    if ([...texto].length > 120) { toast('Cada regra pode ter no máximo 120 caracteres.'); return; }
-    if (S.rules.some((r) => r.texto.toLowerCase() === texto.toLowerCase())) { toast('Essa regra já está na lista.'); return; }
-    if (S.rules.length >= 8) { toast('Máximo de 8 regras.'); return; }
+    if ([...texto].length < 4) { toast('Write a rule with at least a few characters.'); return; }
+    if ([...texto].length > 120) { toast('Each rule can be up to 120 characters.'); return; }
+    if (S.rules.some((r) => r.texto.toLowerCase() === texto.toLowerCase())) { toast('That rule is already on the list.'); return; }
+    if (S.rules.length >= 8) { toast('Maximum of 8 rules.'); return; }
     const ok = await saveRules([...S.rules.map((r) => r.texto), texto], 'adicionar');
     if (ok) $('ruleInput').value = '';
   }
@@ -386,7 +386,7 @@
     S.rulesBusy = true; renderRules();
     const retro = $('retro');
     retro.hidden = false; retro.className = 'retro busy';
-    retro.textContent = 'O Jev está aplicando as regras às mensagens recentes…';
+    retro.textContent = 'Jev is applying the rules to recent messages…';
     try {
       const r = await api('/api/regras', { sid, regras: lista }, { label: 'regras × histórico' });
       const antes = new Set(S.rules.map((x) => x.id));
@@ -412,10 +412,10 @@
     if (retro && retro.avaliadas) {
       const n = retro.ocultadas.length;
       const nm = retro.mensagens, nq = retro.avaliadas;
-      box.innerHTML = `<span>O Jev reavaliou <b>${nm} mensage${nm === 1 ? 'm recente' : 'ns recentes'}</b> (${nq} pergunta${nq === 1 ? '' : 's'}) numa chamada só, em <b>${fmt.ms(retro.latency_ms)}</b> · ${fmt.usd(retro.cost)} → ${n ? `<span class="hit">${n} ocultada${n === 1 ? '' : 's'}</span> na sua visão.` : 'nenhuma precisou ser ocultada.'}</span>`;
-    } else if (novas.length) box.innerHTML = '<span>Regra ativa! As mensagens recentes já tinham sido avaliadas contra ela. Vale também para todas as próximas.</span>';
-    else if (acao === 'remover') box.innerHTML = '<span>Regra removida. O que ela ocultava voltou a aparecer na sua visão.</span>';
-    else box.innerHTML = '<span>Regras atualizadas.</span>';
+      box.innerHTML = `<span>Jev reevaluated <b>${nm} recent message${nm === 1 ? '' : 's'}</b> (${nq} question${nq === 1 ? '' : 's'}) in one call, in <b>${fmt.ms(retro.latency_ms)}</b> · ${fmt.usd(retro.cost)} → ${n ? `<span class="hit">${n} hidden</span> from your view.` : 'none needed to be hidden.'}</span>`;
+    } else if (novas.length) box.innerHTML = '<span>Rule active! Recent messages were already checked against it. It also applies to all new messages.</span>';
+    else if (acao === 'remover') box.innerHTML = '<span>Rule removed. Messages it had hidden are visible to you again.</span>';
+    else box.innerHTML = '<span>Rules updated.</span>';
   }
   function showPreview(rule) {
     const q = { [rule.id]: { type: 'noul', instructions: `Regra do chat: "${rule.texto}". A mensagem_nova desrespeita essa regra? Julgue pelo assunto e pela intenção da mensagem, não por palavras soltas.`, criteria: { true: 'Desrespeita: a mensagem faz exatamente o que a regra proíbe', false: 'Respeita: a mensagem não faz o que a regra proíbe' } } };
@@ -434,12 +434,12 @@
   $('joinForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     const apelido = $('nickInput').value.trim();
-    if ([...apelido].length < 2) { toast('Escolha um apelido com pelo menos 2 caracteres.'); return; }
+    if ([...apelido].length < 2) { toast('Choose a nickname with at least 2 characters.'); return; }
     $('joinBtn').disabled = true;
     try {
       const r = await api('/api/entrar', { sid, apelido }, { label: 'apelido' });
       setNick(r.apelido, r.cor); store.set('nick', r.apelido);
-      toast(`Bem-vindo(a), ${r.apelido}! Seu apelido passou pelo Jev.`, 'ok');
+      toast(`Welcome, ${r.apelido}! Jev approved your nickname.`, 'ok');
       setTimeout(() => $('msgInput').focus(), 50);
     } catch { /* toast já exibido */ } finally { $('joinBtn').disabled = false; }
   });
@@ -453,9 +453,9 @@
     if (!S.nick) return;
     const texto = msgInput.value.trim();
     if (!texto) return;
-    if (S.muteUntil > Date.now()) { toast('Você está silenciado por enquanto.'); return; }
-    if ([...texto].length > 200) { toast('Máximo de 200 caracteres por mensagem.'); return; }
-    if (S.inflight >= 2) { toast('Calma! O Jev ainda está analisando suas mensagens.'); return; }
+    if (S.muteUntil > Date.now()) { toast('You are muted for now.'); return; }
+    if ([...texto].length > 200) { toast('Messages can be up to 200 characters.'); return; }
+    if (S.inflight >= 2) { toast('Please wait. Jev is still reviewing your messages.'); return; }
     const nonce = rid(12);
     msgInput.value = ''; updateCount();
     addPending(nonce, texto);
@@ -511,17 +511,17 @@
       bar.hidden = false; bar.classList.remove('done', 'err');
       $('simFill').style.setProperty('--f', (sim.enviadas / sim.total).toFixed(4));
       const bl = sim.resumo.ocultadas + sim.resumo.silenciadas;
-      $('simText').textContent = `Simulação: ${sim.enviadas}/${sim.total} · ${bl} bloqueada${bl === 1 ? '' : 's'} pelo Jev`;
+      $('simText').textContent = `Simulation: ${sim.enviadas}/${sim.total} · ${bl} blocked by Jev`;
       return;
     }
-    btn.classList.remove('running'); btn.disabled = false; lbl.textContent = 'Simular chat';
+    btn.classList.remove('running'); btn.disabled = false; lbl.textContent = 'Simulate chat';
     if (sim && sim.fim && S.simShown !== sim.id) {
       S.simShown = sim.id;
       const R = sim.resumo; const bl = R.ocultadas + R.silenciadas;
       bar.hidden = false; bar.classList.add('done'); bar.classList.toggle('err', !!sim.erro);
-      const txt = sim.erro ? `Simulação interrompida: ${sim.erro}` : `Simulação: ${sim.enviadas} mensagens · ${bl} bloqueadas · ${fmt.ms(R.p50_ms)} · ${fmt.usd(R.custo)}`;
+      const txt = sim.erro ? `Simulation stopped: ${sim.erro}` : `Simulation: ${sim.enviadas} messages · ${bl} blocked · ${fmt.ms(R.p50_ms)} · ${fmt.usd(R.custo)}`;
       $('simText').textContent = txt;
-      bar.title = sim.erro ? txt : `${sim.enviadas} mensagens: ${R.publicadas} publicadas, ${R.avisos} com aviso, ${R.ocultadas} ocultadas, ${R.silenciadas} descartadas (autor silenciado). Mediana ${fmt.ms(R.p50_ms)} por decisão, custo total ${fmt.usd(R.custo)}.`;
+      bar.title = sim.erro ? txt : `${sim.enviadas} messages: ${R.publicadas} published, ${R.avisos} with warnings, ${R.ocultadas} hidden, ${R.silenciadas} discarded (author muted). Median ${fmt.ms(R.p50_ms)} per decision, total cost ${fmt.usd(R.custo)}.`;
       if (sim.erro) toast(sim.erro, 'err');
       clearTimeout(simDoneTimer); simDoneTimer = setTimeout(() => { bar.hidden = true; }, 20000);
     } else if (!sim || !sim.fim) bar.hidden = true;
@@ -570,13 +570,13 @@
     if (d.apelido) setNick(d.apelido, d.cor);
     setMuted(d.silenciado_ate, d.motivo_silencio);
     rebuildAll(); renderRules(); renderOnline(); renderSim(d.sim);
-    $('conn').textContent = 'conectado'; $('conn').classList.remove('off');
+    $('conn').textContent = 'connected'; $('conn').classList.remove('off');
     document.body.dataset.ready = '1';
     if (precisa) syncSession();
   }
   async function boot() {
     try { S.cfg = await api('/api/config', undefined, { silent: true }); }
-    catch { toast('Não consegui carregar o chat. Recarregue a página.', 'err'); return; }
+    catch { toast('Could not load chat. Reload the page.', 'err'); return; }
     S.limiar = S.cfg.limiares.regra;
     $('liveTitle').textContent = S.cfg.live.titulo;
     await syncSession();
@@ -585,7 +585,7 @@
       msg: (d) => { if (d.stats) S.stats = d.stats; upsert(d.msg); },
       sim: renderSim,
       online: (d) => { S.online = d.online; renderOnline(); },
-      error: () => { $('conn').textContent = 'reconectando…'; $('conn').classList.add('off'); },
+      error: () => { $('conn').textContent = 'reconnecting…'; $('conn').classList.add('off'); },
     });
   }
   renderRules();

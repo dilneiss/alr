@@ -1,5 +1,5 @@
-// Barra de Comando que Entende — um Ctrl+K que aceita qualquer frase e escolhe uma das ações reais do sistema de faturamento.
-// Para adaptar: troque as ações (opções da decisão "acao") pelas do seu app e os dados de exemplo (CLIENTES, FATURAS, RECEBIDO).
+// Command Bar That Understands — a Ctrl+K that accepts any sentence and picks one of the real actions in the billing system.
+// To adapt: replace the actions (options in the "acao" decision) with those in your app, and update the sample data (CLIENTES, FATURAS, RECEBIDO).
 
 const CLIENTES = [
   { nome: 'João Pedro Alves', chaves: ['joao'] },
@@ -24,7 +24,7 @@ const reais = (v) => 'R$ ' + Number(v || 0).toLocaleString('pt-BR', { minimumFra
 const norm = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
 
-// o código lê do texto o que dá para ler sem ambiguidade (cliente citado, mês, nome próprio); a AÇÃO é do Jev
+// The code reads unambiguous details from the text (mentioned client, month, proper name); Jev chooses the ACTION.
 const clienteDe = (t) => CLIENTES.find((c) => c.chaves.some((k) => norm(t).includes(k)));
 function mesDe(t) {
   const x = norm(t);
@@ -54,35 +54,35 @@ function faturaDe(t, cli, preferir) {
 }
 const fat = (f) => `#${f.n} (${esc(f.cliente)}, ${reais(f.valor)}${f.obs ? `, ${f.obs}` : ''})`;
 
-// o texto de cada "toast": o que o app faria com a ação escolhida
+// Each "toast" says what the app would do with the selected action.
 const TOAST = {
-  nova_fatura: (t, c) => `🧾 Abriria uma fatura nova${c ? ` para <b>${esc(c.nome)}</b>` : ''}. Falta só conferir os itens e o valor.`,
-  enviar_fatura: (t, c) => { const f = faturaDe(t, c, ['aberta', 'vencida', 'paga']); return f ? `📤 Enviaria a fatura <b>${fat(f)}</b>, referente a ${f.mes}, por e-mail.` : '📤 Enviaria uma fatura por e-mail. De qual cliente?'; },
-  lembrete_cobranca: (t, c) => { const v = FATURAS.filter((f) => f.status === 'vencida' && (!c || f.cliente === c.nome)); const total = v.reduce((s, f) => s + f.valor, 0); return v.length ? `🔔 Mandaria lembrete de cobrança para <b>${v.length} ${v.length === 1 ? 'cliente' : 'clientes'}</b> com fatura vencida: ${v.map((f) => esc(f.cliente)).join(' e ')} (${reais(total)}).` : '🔔 Ninguém com fatura vencida: nenhum lembrete a mandar.'; },
-  marcar_paga: (t, c) => { const f = faturaDe(t, c, ['vencida', 'aberta']); return f ? `✅ Daria baixa na fatura <b>${fat(f)}</b>: marcada como paga hoje.` : '✅ Daria baixa numa fatura. De qual cliente?'; },
-  cancelar_fatura: (t, c) => { const f = faturaDe(t, c, ['aberta', 'vencida']); return `🗑️ Cancelaria a fatura <b>${f ? fat(f) : 'escolhida'}</b>.`; },
-  novo_cliente: (t) => { const n = nomeProprio(t); return `👤 Abriria o cadastro de cliente novo${n ? ` já com o nome <b>${esc(n)}</b>` : ''}.`; },
-  excluir_cliente: (t, c) => `❌ Excluiria o cadastro de <b>${c ? esc(c.nome) : 'um cliente'}</b> e todo o histórico de faturas dele.`,
-  relatorio_mes: (t) => { const m = mesDe(t) || 'outubro'; return `📊 Abriria o relatório de <b>${m}</b>: ${RECEBIDO[m] != null ? `${reais(RECEBIDO[m])} recebidos${m === 'outubro' ? ' até hoje' : ''}` : 'sem faturas nesse mês'}.`; },
-  exportar_contabil: (t) => { const m = mesDe(t) || 'setembro'; return `🗂️ Exportaria as faturas e notas de <b>${m}</b> numa planilha para o contador.`; },
-  configurar_pix: () => '🔑 Abriria a tela da chave Pix de recebimento.',
-  convidar_usuario: (t) => { const n = nomeProprio(t); return `✉️ Mandaria um convite de acesso ao sistema${n ? ` para <b>${esc(n)}</b>` : ''}.`; },
-  nenhuma: () => '🤷 Isso não é um comando do Painel de Faturas, então nada foi feito.',
+  nova_fatura: (t, c) => `🧾 Would open a new invoice${c ? ` for <b>${esc(c.nome)}</b>` : ''}. You only need to confirm the items and amount.`,
+  enviar_fatura: (t, c) => { const f = faturaDe(t, c, ['aberta', 'vencida', 'paga']); return f ? `📤 Would email invoice <b>${fat(f)}</b>, for ${f.mes}.` : '📤 Would email an invoice. Which client?'; },
+  lembrete_cobranca: (t, c) => { const v = FATURAS.filter((f) => f.status === 'vencida' && (!c || f.cliente === c.nome)); const total = v.reduce((s, f) => s + f.valor, 0); return v.length ? `🔔 Would send a payment reminder to <b>${v.length} ${v.length === 1 ? 'client' : 'clients'}</b> with overdue invoices: ${v.map((f) => esc(f.cliente)).join(' and ')} (${reais(total)}).` : '🔔 No overdue invoices: no reminders to send.'; },
+  marcar_paga: (t, c) => { const f = faturaDe(t, c, ['vencida', 'aberta']); return f ? `✅ Would mark invoice <b>${fat(f)}</b> as paid today.` : '✅ Would mark an invoice as paid. Which client?'; },
+  cancelar_fatura: (t, c) => { const f = faturaDe(t, c, ['aberta', 'vencida']); return `🗑️ Would cancel invoice <b>${f ? fat(f) : 'selected'}</b>.`; },
+  novo_cliente: (t) => { const n = nomeProprio(t); return `👤 Would open a new client record${n ? ` with the name <b>${esc(n)}</b>` : ''}.`; },
+  excluir_cliente: (t, c) => `❌ Would delete the record for <b>${c ? esc(c.nome) : 'a client'}</b> and their entire invoice history.`,
+  relatorio_mes: (t) => { const m = mesDe(t) || 'outubro'; return `📊 Would open the <b>${m}</b> report: ${RECEBIDO[m] != null ? `${reais(RECEBIDO[m])} received${m === 'outubro' ? ' so far' : ''}` : 'no invoices for this month'}.`; },
+  exportar_contabil: (t) => { const m = mesDe(t) || 'setembro'; return `🗂️ Would export ${m} invoices and receipts to a spreadsheet for the accountant.`; },
+  configurar_pix: () => '🔑 Would open the payment Pix key settings.',
+  convidar_usuario: (t) => { const n = nomeProprio(t); return `✉️ Would send a system access invitation${n ? ` to <b>${esc(n)}</b>` : ''}.`; },
+  nenhuma: () => '🤷 This is not a command for the Billing Dashboard, so nothing was done.',
 };
 
 const ACOES = [
-  { id: 'nova_fatura', rotulo: 'Nova fatura', icone: '🧾', desc: 'criar uma fatura nova para um cliente' },
-  { id: 'enviar_fatura', rotulo: 'Enviar fatura', icone: '📤', desc: 'enviar ao cliente uma fatura que já existe, por e-mail ou WhatsApp' },
-  { id: 'lembrete_cobranca', rotulo: 'Cobrar atrasados', icone: '🔔', desc: 'mandar lembrete de cobrança para quem está com fatura vencida' },
-  { id: 'marcar_paga', rotulo: 'Dar baixa', icone: '✅', desc: 'registrar que o cliente pagou uma fatura (dar baixa)' },
-  { id: 'cancelar_fatura', rotulo: 'Cancelar fatura', icone: '🗑️', desc: 'cancelar uma fatura emitida' },
-  { id: 'novo_cliente', rotulo: 'Novo cliente', icone: '👤', desc: 'cadastrar um cliente novo' },
-  { id: 'excluir_cliente', rotulo: 'Excluir cliente', icone: '❌', desc: 'apagar o cadastro de um cliente' },
-  { id: 'relatorio_mes', rotulo: 'Relatório do mês', icone: '📊', desc: 'ver quanto entrou ou quanto foi faturado num mês' },
-  { id: 'exportar_contabil', rotulo: 'Exportar p/ contador', icone: '🗂️', desc: 'exportar faturas e notas em planilha para o contador' },
-  { id: 'configurar_pix', rotulo: 'Chave Pix', icone: '🔑', desc: 'configurar ou trocar a chave Pix de recebimento' },
-  { id: 'convidar_usuario', rotulo: 'Convidar pessoa', icone: '✉️', desc: 'dar acesso ao sistema para alguém da equipe' },
-  { id: 'nenhuma', rotulo: 'Nenhuma', icone: '🤷', desc: 'a frase não corresponde a nenhuma ação deste sistema' },
+  { id: 'nova_fatura', rotulo: 'New invoice', icone: '🧾', desc: 'create a new invoice for a client' },
+  { id: 'enviar_fatura', rotulo: 'Send invoice', icone: '📤', desc: 'send an existing invoice to a client by email or WhatsApp' },
+  { id: 'lembrete_cobranca', rotulo: 'Overdue reminders', icone: '🔔', desc: 'send payment reminders to clients with overdue invoices' },
+  { id: 'marcar_paga', rotulo: 'Mark as paid', icone: '✅', desc: 'record that a client paid an invoice' },
+  { id: 'cancelar_fatura', rotulo: 'Cancel invoice', icone: '🗑️', desc: 'cancel an issued invoice' },
+  { id: 'novo_cliente', rotulo: 'New client', icone: '👤', desc: 'add a new client' },
+  { id: 'excluir_cliente', rotulo: 'Delete client', icone: '❌', desc: 'delete a client record' },
+  { id: 'relatorio_mes', rotulo: 'Monthly report', icone: '📊', desc: 'see how much was received or invoiced in a month' },
+  { id: 'exportar_contabil', rotulo: 'Export for accountant', icone: '🗂️', desc: 'export invoices and receipts to a spreadsheet for the accountant' },
+  { id: 'configurar_pix', rotulo: 'Pix key', icone: '🔑', desc: 'set or change the Pix payment key' },
+  { id: 'convidar_usuario', rotulo: 'Invite a teammate', icone: '✉️', desc: 'give someone on the team access to the system' },
+  { id: 'nenhuma', rotulo: 'None', icone: '🤷', desc: 'the sentence does not match any action in this system' },
 ];
 
 const KBD = (t) => `<kbd style="font:600 11px/1 var(--mj-mono);padding:4px 7px;border-radius:6px;border:1px solid var(--mj-borda2);background:var(--mj-card2);color:var(--mj-mudo);white-space:nowrap">${t}</kbd>`;
@@ -94,24 +94,24 @@ export default {
   categoria: 'imediata',
   ordem: 2,
   resumo: 'A Ctrl+K that accepts any sentence ("dun the people who owe me") and picks one of the real actions of the app, with the 3 most likely in view.',
-  descricao: 'A cada pausa da digitação o Jev escolhe entre as 11 ações do sistema de faturamento, ou "nenhuma", e estima se a ação é irreversível. Como a resposta é sempre uma opção da lista, o app nunca inventa um comando; quando a confiança é baixa, ele pergunta em vez de executar.',
+  descricao: 'After each pause in typing, Jev chooses from the 11 actions in the billing system, or "none," and estimates whether the action is irreversible. Since the response is always an option from the list, the app never invents a command; when confidence is low, it asks instead of acting.',
   marcas: ['imediato', 'lista fechada', 'limiar'],
   motor: 'aovivo',
   tema: { acento: '#818cf8', acento2: '#22d3ee' },
-  origem: 'comunidade: launcher por tecla e o jev-chat do Syntax (ferramentas chamadas sem LLM)',
+  origem: 'community: keyboard launcher and Syntax jev-chat (tools called without an LLM)',
 
   contexto: {
-    app: 'Painel de Faturas — sistema de faturamento do Estúdio Aurora (design e fotografia)',
-    hoje: 'terça-feira, 20/10/2026',
+    app: 'Billing Dashboard — invoicing system for Aurora Studio (design and photography)',
+    hoje: 'Tuesday, 10/20/2026',
     clientes: CLIENTES.map((c) => c.nome),
   },
 
   aovivo: {
     skin: 'comando',
-    janela: 'Painel de Faturas · ⌘K',
-    rotulo: 'Barra de comando',
-    placeholder: 'Diga o que quer fazer, do seu jeito: “cobra quem tá devendo”, “a padaria pagou”…',
-    dica: 'Qualquer frase vira uma das 11 ações do sistema, ou nenhuma.',
+    janela: 'Billing Dashboard · ⌘K',
+    rotulo: 'Command bar',
+    placeholder: 'Say what you want to do in your own words: “chase overdue invoices”, “the bakery paid”…',
+    dica: 'Any sentence maps to one of the 11 system actions, or none.',
     minimo: 3,
     debounce: 300,
     velocidade: 1,
@@ -121,13 +121,13 @@ export default {
   decisoes: [
     {
       id: 'acao', tipo: 'choice', papel: 'destaque', titulo: 'Ação',
-      pergunta: 'A frase digitada na barra de comando pede qual ação do sistema de faturamento? Entenda gíria, apelido de cliente e frase pela metade. Se a frase não corresponde a nenhuma ação da lista, escolha nenhuma.',
+      pergunta: 'Which billing system action does the sentence in the command bar request? Understand slang, client nicknames, and incomplete sentences. If the sentence does not match an action in the list, choose none.',
       opcoes: ACOES,
     },
     {
       id: 'irreversivel', tipo: 'noul', papel: 'alerta', titulo: 'Irreversível', rotulo: 'ação irreversível', icone: '⚠️', limiar: 0.5,
-      mensagem: 'Ação irreversível: o app pede confirmação antes',
-      pergunta: 'O que a pessoa pediu apaga, cancela ou exclui algo de um jeito que não dá para desfazer depois (ex.: cancelar fatura, excluir cliente)?',
+      mensagem: 'Irreversible action: the app asks for confirmation first',
+      pergunta: 'Does the request delete, cancel, or remove something in a way that cannot be undone later (e.g., canceling an invoice or deleting a client)?',
     },
   ],
 
@@ -151,24 +151,24 @@ export default {
     let corpo, cor = 'var(--mj-acento)', fundo = 'var(--mj-bg3)', rodape = '';
     if (a.choice !== 'nenhuma' && conf < 0.6) {
       const [b, c] = top.map(([id]) => (ACOES.find((x) => x.id === id) || {}).rotulo);
-      corpo = `🤔 Não tenho certeza (${Math.round(conf * 100)}%). Você quis dizer <b>${b}</b>${c ? ` ou <b>${c}</b>` : ''}? Nada foi feito ainda.`;
+      corpo = `🤔 I am not sure (${Math.round(conf * 100)}%). Did you mean <b>${b}</b>${c ? ` or <b>${c}</b>` : ''}? Nothing has happened yet.`;
       cor = 'var(--mj-medio)';
     } else {
       corpo = (TOAST[a.choice] || TOAST.nenhuma)(texto, cli);
       if (a.choice === 'nenhuma') cor = 'var(--mj-dim)';
       if (irrev) {
         cor = 'var(--mj-ruim)'; fundo = 'color-mix(in srgb,var(--mj-ruim) 10%,var(--mj-bg3))';
-        rodape = `<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><span class="mj-chip ruim">⚠️ não dá para desfazer</span><span class="mj-chip">pede confirmação antes</span></div>`;
+        rodape = `<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><span class="mj-chip ruim">⚠️ cannot be undone</span><span class="mj-chip">confirmation required first</span></div>`;
       }
     }
     return `<div class="mj-widget mj-painel-box" style="padding:0;overflow:hidden">
       <div style="display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--mj-borda)">
         <span style="font-size:15px">🔎</span><span style="flex:1;min-width:0;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(texto)}</span>${KBD('⌘K')}</div>
       <div style="padding:8px">
-        <div style="font:650 10.5px/1 var(--mj-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--mj-dim);padding:6px 8px 8px">Ações mais prováveis</div>${linhas}</div>
+        <div style="font:650 10.5px/1 var(--mj-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--mj-dim);padding:6px 8px 8px">Most likely actions</div>${linhas}</div>
     </div>
     <div role="status" style="margin-top:12px;padding:13px 15px;border-radius:13px;background:${fundo};border:1px solid color-mix(in srgb,${cor} 45%,transparent);border-left:4px solid ${cor};box-shadow:var(--mj-sombra);font-size:14.5px;line-height:1.45;animation:mj-entra .35s var(--mj-ease)">
-      <div style="font:650 10.5px/1 var(--mj-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--mj-dim);margin-bottom:7px">Se você apertar ↵</div>${corpo}${rodape}</div>`;
+      <div style="font:650 10.5px/1 var(--mj-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--mj-dim);margin-bottom:7px">If you press ↵</div>${corpo}${rodape}</div>`;
   },
 
   exemplos: [

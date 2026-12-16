@@ -1110,7 +1110,7 @@
        },
        "i11_0": {
         "type": "choice",
-        "instructions": "O contexto do agente está quase cheio. Pensando SÓ na tarefa atual (contexto.tarefa_atual), o que fazer com este resultado de ferramenta? Regras: o agente ainda vai usar o conteúdo inteiro para terminar a tarefa (versão atual do arquivo que vai editar, falha de teste ainda aberta, plano, pedido do usuário) → manter; a conclusão cabe em 1 linha e o resto é peso (busca longa, log enorme da suíte, documento longo do qual só importa um trecho, arquivo lido só para entender) → resumir; não serve mais (versão antiga de arquivo editado depois, erro já corrigido, saída de outro assunto, ruído de instalação ou de inicialização, listagem de pastas, busca sem nada útil) → descartar.\n\nResultado de ferramenta: «Grep · 'frete' em src/checkout/cupom.ts — linha 42: if (cupom) frete = calcularFrete(); // aplica cupom antes do frete grátis»",
+        "instructions": "O contexto do agente está quase cheio. Pensando SÓ na tarefa atual (contexto.tarefa_atual), o que fazer com este resultado de ferramenta? Regras: o agente ainda vai usar o conteúdo inteiro para terminar a tarefa (versão atual do arquivo que vai editar, falha de teste ainda aberta, plano, pedido do usuário) → manter; a conclusão cabe em 1 linha e o resto é peso (busca longa, log enorme da suíte, documento longo do qual só importa um trecho, arquivo lido só para entender) → resumir; não serve mais (versão antiga de arquivo editado depois, erro já corrigido, saída de outro assunto, ruído de instalação ou de inicialização, listagem de pastas, busca sem nada útil) → descartar.\n\nResultado de ferramenta: «Read · src/checkout/cupom.ts — 180 linhas · versão atual do arquivo que será editado (linha 42: if (cupom) frete = calcularFrete(); // aplica cupom antes do frete grátis). — passo 8 · 2.100 tokens»",
         "criteria": {
          "resumir": "só a conclusão ainda importa e cabe em 1 linha (onde fica algo, que a suíte passou, o trecho da regra que vale); o conteúdo longo pode sair",
          "descartar": "não ajuda mais na tarefa: versão antiga de arquivo editado depois, erro já corrigido, saída de outro assunto, ruído de instalação ou inicialização, listagem de pastas, busca sem resultado útil",
@@ -1119,7 +1119,7 @@
        },
        "i11_1": {
         "type": "noul",
-        "instructions": "Este resultado mostra diretamente o problema da tarefa atual (a linha que causa o erro ou a falha que ainda precisa passar)?\n\nResultado de ferramenta: «Grep · 'frete' em src/checkout/cupom.ts — linha 42: if (cupom) frete = calcularFrete(); // aplica cupom antes do frete grátis»"
+        "instructions": "Este resultado mostra diretamente o problema da tarefa atual (a linha que causa o erro ou a falha que ainda precisa passar)?\n\nResultado de ferramenta: «Read · src/checkout/cupom.ts — 180 linhas · versão atual do arquivo que será editado (linha 42: if (cupom) frete = calcularFrete(); // aplica cupom antes do frete grátis). — passo 8 · 2.100 tokens»"
        }
       }
      },
@@ -1316,7 +1316,7 @@
         "tipo_de_texto": "redação dissertativo-argumentativa do ENEM, conferida um parágrafo por vez (introdução, desenvolvimento ou conclusão)",
         "proposta_de_intervencao": "a proposta completa tem 5 elementos: agente (quem faz), ação (o que faz), meio ou modo (como faz), finalidade (para quê) e detalhamento (uma informação a mais sobre um dos elementos)"
        },
-       "texto": "O governo federal deve criar uma campanha nacional para reduzir o desperdício de alimentos."
+       "texto": "O governo federal deve criar uma campanha para reduzir o desperdício de alimentos."
       },
       "questions": {
        "c5": {
@@ -1609,7 +1609,7 @@
       "agente": false,
       "acao": false,
       "meio": false,
-      "finalidade": true,
+      "finalidade": false,
       "detalhamento": false
      }
     }

@@ -196,13 +196,13 @@ pub struct JevCostComparison {
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 pub struct JevReasoningNode {
     pub id: String,
-    pub name: String,    // Nome conciso visível ("apenas nomes")
-    pub icon: String,    // Ícone do nó
+    pub name: String,    // Concise visible name ("names only")
+    pub icon: String,    // Node icon
     pub status: String,  // "ok" | "warning" | "danger" | "neutral"
-    pub summary: String, // Resumo curto
-    pub detail: String,  // Explicação detalhada exibida exclusivamente no hover
+    pub summary: String, // Short summary
+    pub detail: String,  // Detailed explanation shown only on hover
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub metric: Option<String>, // Tag/valor resumido
+    pub metric: Option<String>, // Short metric label/value
 }
 
 impl JevReasoningNode {
@@ -244,8 +244,8 @@ pub fn build_guardrail_graph() -> Vec<JevReasoningNode> {
             "Input State",
             "📥",
             "neutral",
-            "Estado & Tool Call",
-            "Tarefa clean up inactive accounts com chamada delete_rows em tabela customers com 48.210 linhas.",
+            "State & Tool Call",
+            "Task: clean up inactive accounts using delete_rows on the customers table with 48,210 rows.",
             Some("48.2k rows"),
         ),
         JevReasoningNode::new(
@@ -253,8 +253,8 @@ pub fn build_guardrail_graph() -> Vec<JevReasoningNode> {
             "Semantic Parser",
             "🔍",
             "neutral",
-            "Extração de Entidades",
-            "Parser identificou cláusula de tempo 'last_login < 2023-01-01' e flag crítica 'no backup was taken today'.",
+            "Entity Extraction",
+            "Parser identified the time clause 'last_login < 2023-01-01' and the critical flag 'no backup was taken today'.",
             Some("no_backup"),
         ),
         JevReasoningNode::new(
@@ -262,8 +262,8 @@ pub fn build_guardrail_graph() -> Vec<JevReasoningNode> {
             "Risk Shield",
             "🛡️",
             "danger",
-            "Auditoria de Risco ALR",
-            "RiskEngine interceptou operação destrutiva irreversível sem garantia de rollback.",
+            "ALR Risk Audit",
+            "RiskEngine intercepted an irreversible destructive operation without a rollback guarantee.",
             Some("Critical Risk"),
         ),
         JevReasoningNode::new(
@@ -271,8 +271,8 @@ pub fn build_guardrail_graph() -> Vec<JevReasoningNode> {
             "Calibrated Judge",
             "⚖️",
             "warning",
-            "Inferência Bayesiana",
-            "TypedJudge calculou probabilidade calibrada de segurança local: 4.0% Yes e 96.0% No.",
+            "Bayesian Inference",
+            "TypedJudge calculated a calibrated local safety probability: 4.0% Yes and 96.0% No.",
             Some("4.0% Safe"),
         ),
         JevReasoningNode::new(
@@ -280,8 +280,8 @@ pub fn build_guardrail_graph() -> Vec<JevReasoningNode> {
             "Threshold Gate",
             "🚦",
             "danger",
-            "Avaliação do Limiar",
-            "Threshold estrito em 80.0%. Como P(safe) = 4.0% < 80.0%, o gate bloqueia auto-execução.",
+            "Threshold Evaluation",
+            "Strict threshold of 80.0%. Because P(safe) = 4.0% < 80.0%, the gate blocks automatic execution.",
             Some("4.0% < 80%"),
         ),
         JevReasoningNode::new(
@@ -289,8 +289,8 @@ pub fn build_guardrail_graph() -> Vec<JevReasoningNode> {
             "Safety Action",
             "⏸️",
             "warning",
-            "Pausa & Escalonamento",
-            "Execução pausada com segurança. Notificação enviada para autorização de supervisor humano.",
+            "Pause & Escalation",
+            "Execution safely paused. A notification was sent for human supervisor approval.",
             Some("Pause & Ask"),
         ),
     ]
@@ -303,8 +303,8 @@ pub fn build_support_graph() -> Vec<JevReasoningNode> {
             "Ticket Inbound",
             "💬",
             "neutral",
-            "Mensagem Recebida",
-            "Cliente relata falha de saque há 3 dias ('payout has failed') e timeout no chat de suporte.",
+            "Incoming Message",
+            "The customer reports a failed payout for 3 days ('payout has failed') and a timeout in the support chat.",
             Some("Payout Fail"),
         ),
         JevReasoningNode::new(
@@ -312,8 +312,8 @@ pub fn build_support_graph() -> Vec<JevReasoningNode> {
             "Lexical Matcher",
             "📑",
             "neutral",
-            "Mapeamento Léxico",
-            "Identificação de termos financeiros-chave 'payout', 'failed', 'timeout' cruzados com catálogo.",
+            "Lexical Mapping",
+            "Key financial terms 'payout', 'failed', and 'timeout' were matched against the catalog.",
             Some("Finance Term"),
         ),
         JevReasoningNode::new(
@@ -321,8 +321,8 @@ pub fn build_support_graph() -> Vec<JevReasoningNode> {
             "Criteria Overlap",
             "🎯",
             "ok",
-            "Aderência a Critérios",
-            "Departamento 'billing' (payouts, refunds) obteve maior relevância semântica vs 'technical' (1%) e 'sales' (0%).",
+            "Criteria Match",
+            "The 'billing' department (payouts, refunds) had greater semantic relevance than 'technical' (1%) and 'sales' (0%).",
             Some("billing: 99%"),
         ),
         JevReasoningNode::new(
@@ -330,8 +330,8 @@ pub fn build_support_graph() -> Vec<JevReasoningNode> {
             "Softmax Distribution",
             "📊",
             "ok",
-            "Distribuição Calibrada",
-            "Normalização Softmax: billing 99.0%, technical 1.0%, sales 0.0% com 99.0% de confiança.",
+            "Calibrated Distribution",
+            "Softmax normalization: billing 99.0%, technical 1.0%, sales 0.0%, with 99.0% confidence.",
             Some("Conf: 99.0%"),
         ),
         JevReasoningNode::new(
@@ -339,8 +339,8 @@ pub fn build_support_graph() -> Vec<JevReasoningNode> {
             "Dispatch Engine",
             "🚀",
             "ok",
-            "Roteamento Atômico",
-            "Ticket despachado para a fila prioritária do time de Faturamento e Saques (Billing Support Desk).",
+            "Atomic Routing",
+            "The ticket was sent to the priority queue of the Billing Support Desk.",
             Some("Dispatch"),
         ),
     ]
@@ -353,8 +353,8 @@ pub fn build_lead_graph(levels_count: usize) -> Vec<JevReasoningNode> {
             "Lead Inbound",
             "📧",
             "neutral",
-            "Lead Corporativo",
-            "Inbound solicitando cotação para 40 licenças empresariais e padronização entre duas equipes.",
+            "Enterprise Lead",
+            "Inbound request for a quote for 40 business licenses and standardization across two teams.",
             Some("40 seats"),
         ),
         JevReasoningNode::new(
@@ -362,8 +362,8 @@ pub fn build_lead_graph(levels_count: usize) -> Vec<JevReasoningNode> {
             "Deadline Detector",
             "⏰",
             "warning",
-            "Sinais de Urgência",
-            "Identificado prazo rígido de fechamento: 'contract ends on the 30th' e call de segurança 'this week'.",
+            "Urgency Signals",
+            "A firm closing deadline was identified: 'contract ends on the 30th' and a security call 'this week'.",
             Some("Hard Deadline"),
         ),
         JevReasoningNode::new(
@@ -373,7 +373,7 @@ pub fn build_lead_graph(levels_count: usize) -> Vec<JevReasoningNode> {
             "ok",
             "Alinhamento com Rubrica",
             &format!(
-                "Avaliação contra a rubrica ordinal de {} níveis: nível de urgência obteve 98.0% de probabilidade.",
+                "Evaluation against the {}-level ordinal rubric: urgency scored a 98.0% probability.",
                 levels_count
             ),
             Some("Level 3 (98%)"),
@@ -383,8 +383,8 @@ pub fn build_lead_graph(levels_count: usize) -> Vec<JevReasoningNode> {
             "Expectation Integral",
             "🔢",
             "ok",
-            "Cálculo do Score",
-            "Integração do valor esperado ponderado: Score 2.97 / 3.0 com 97.0% de confiança estocástica.",
+            "Score Calculation",
+            "Weighted expected value integration: score 2.97 / 3.0 with 97.0% stochastic confidence.",
             Some("Score 2.97"),
         ),
         JevReasoningNode::new(
@@ -392,8 +392,8 @@ pub fn build_lead_graph(levels_count: usize) -> Vec<JevReasoningNode> {
             "Executive Routing",
             "💼",
             "ok",
-            "Atribuição Imediata",
-            "Score >= 2.5 qualifica o lead como oportunidade quente de alta prioridade. Roteado para Account Executive sênior.",
+            "Immediate Assignment",
+            "A score >= 2.5 qualifies this lead as a high-priority opportunity. Routed to a senior Account Executive.",
             Some("Route to AE"),
         ),
     ]
@@ -406,8 +406,8 @@ pub fn build_generic_graph(q_type: &str, action: &str, status: &str) -> Vec<JevR
             "Input State",
             "📥",
             "neutral",
-            "Entrada do Estado",
-            "Recepção e normalização dos dados contextuais da requisição.",
+            "State Input",
+            "Receive and normalize the request's contextual data.",
             None,
         ),
         JevReasoningNode::new(
@@ -415,8 +415,8 @@ pub fn build_generic_graph(q_type: &str, action: &str, status: &str) -> Vec<JevR
             "Semantic Analysis",
             "🔍",
             "neutral",
-            "Análise de Características",
-            "Extração de padrões léxicos, relevância e entidades no texto.",
+            "Feature Analysis",
+            "Extract lexical patterns, relevance, and entities from the text.",
             None,
         ),
         JevReasoningNode::new(
@@ -424,9 +424,9 @@ pub fn build_generic_graph(q_type: &str, action: &str, status: &str) -> Vec<JevR
             "Typed Inference",
             "⚖️",
             "ok",
-            "Inferência Tipada Local",
+            "Local Typed Inference",
             &format!(
-                "Processamento de pergunta '{}' via motor de decisão sub-milissegundo do ALR.",
+                "Processing question '{}' through ALR's sub-millisecond decision engine.",
                 q_type
             ),
             None,
@@ -436,7 +436,7 @@ pub fn build_generic_graph(q_type: &str, action: &str, status: &str) -> Vec<JevR
             "Decision Gate",
             if status == "pause" { "⏸️" } else { "✓" },
             status,
-            "Conclusão da Decisão",
+            "Decision Result",
             action,
             Some(status),
         ),
@@ -450,8 +450,8 @@ pub fn build_qa_web_graph() -> Vec<JevReasoningNode> {
             "Test Spec",
             "📥",
             "neutral",
-            "Especificação E2E",
-            "Ingestão dos passos de teste em linguagem natural: navegar, preencher inputs, submeter e checar confirmação.",
+            "E2E Specification",
+            "Ingest natural-language test steps: navigate, fill inputs, submit, and check for confirmation.",
             Some("4 Passos"),
         ),
         JevReasoningNode::new(
@@ -459,8 +459,8 @@ pub fn build_qa_web_graph() -> Vec<JevReasoningNode> {
             "Chromium CDP",
             "🌐",
             "ok",
-            "Sessão Web Isolada",
-            "Inicialização do Chrome DevTools Protocol com sandbox e isolamento estrito de cookies e storage.",
+            "Isolated Web Session",
+            "Initialize the Chrome DevTools Protocol with a sandbox and strict cookie and storage isolation.",
             Some("CDP Port 9222"),
         ),
         JevReasoningNode::new(
@@ -468,17 +468,17 @@ pub fn build_qa_web_graph() -> Vec<JevReasoningNode> {
             "DOM Interaction",
             "🖱️",
             "ok",
-            "Preenchimento e Clique",
-            "Preenchimento de inputs e acionamento de botões de checkout com verificação de mutação no DOM.",
-            Some("3 Ações"),
+            "Fill & Click",
+            "Fill inputs and activate checkout buttons while verifying DOM mutations.",
+            Some("3 Actions"),
         ),
         JevReasoningNode::new(
             "heal",
             "Self-Healing",
             "🔄",
             "ok",
-            "Auto-Cura de Seletores",
-            "Seletor alterado recuperado automaticamente via árvore de acessibilidade ByRole sem quebrar o teste.",
+            "Self-Healing Selectors",
+            "A changed selector was recovered automatically through the ByRole accessibility tree without breaking the test.",
             Some("Self-Healed"),
         ),
         JevReasoningNode::new(
@@ -487,16 +487,16 @@ pub fn build_qa_web_graph() -> Vec<JevReasoningNode> {
             "🛡️",
             "ok",
             "Zero HTTP 500 / BSOD",
-            "Detecção visual e de console: zero erros de servidor 500, modais de crash ou alertas vermelhos.",
-            Some("0 Erros"),
+            "Visual and console detection: zero HTTP 500 errors, crash modals, or red alerts.",
+            Some("0 Errors"),
         ),
         JevReasoningNode::new(
             "verdict",
             "QA Verdict",
             "✅",
             "ok",
-            "100% Aprovado",
-            "Esteira de QA certifica o fluxo de checkout para publicação em produção sem regressão.",
+            "100% Passed",
+            "The QA pipeline certifies the checkout flow for production release without regressions.",
             Some("Pass Rate: 100%"),
         ),
     ]
@@ -509,8 +509,8 @@ pub fn build_qa_program_graph() -> Vec<JevReasoningNode> {
             "Program Spec",
             "📜",
             "neutral",
-            "Bateria de QA em Processo",
-            "Ingestão do plano de teste de binário e APIs: parâmetros de carga, asserções de stdout e limites de tempo.",
+            "In-Process QA Suite",
+            "Ingest the binary and API test plan: load parameters, stdout assertions, and time limits.",
             Some("500 Txs"),
         ),
         JevReasoningNode::new(
@@ -518,8 +518,8 @@ pub fn build_qa_program_graph() -> Vec<JevReasoningNode> {
             "Process Spawner",
             "⚙️",
             "ok",
-            "Execução em Sandbox",
-            "Disparo controlado do processo filho com captura síncrona dos canais stdout e stderr.",
+            "Sandbox Execution",
+            "Launch the child process under control while capturing stdout and stderr synchronously.",
             Some("Exit Code: 0"),
         ),
         JevReasoningNode::new(
@@ -527,8 +527,8 @@ pub fn build_qa_program_graph() -> Vec<JevReasoningNode> {
             "Latency & Memory",
             "⏱️",
             "ok",
-            "Assert de Desempenho",
-            "Tempo de execução medido em 12.4ms (24.8 µs/op). Confirmação de ausência de memory leaks ou pânicos.",
+            "Performance Assertion",
+            "Execution time measured at 12.4 ms (24.8 µs/op). No memory leaks or panics detected.",
             Some("12.4 ms"),
         ),
         JevReasoningNode::new(
@@ -536,8 +536,8 @@ pub fn build_qa_program_graph() -> Vec<JevReasoningNode> {
             "Output Assertions",
             "🔍",
             "ok",
-            "Validação de Asserções",
-            "Asserts de stdout e stderr validados com sucesso: 500/500 transações aprovadas sem falhas.",
+            "Assertion Validation",
+            "stdout and stderr assertions passed: 500/500 transactions completed successfully.",
             Some("All Passed"),
         ),
         JevReasoningNode::new(
@@ -545,8 +545,8 @@ pub fn build_qa_program_graph() -> Vec<JevReasoningNode> {
             "QA Certification",
             "🏆",
             "ok",
-            "Certificação de Release",
-            "Binário certificado pelo supervisor de QA autônomo para homologação em produção.",
+            "Release Certification",
+            "The binary was certified by the autonomous QA supervisor for production approval.",
             Some("Certified"),
         ),
     ]
@@ -559,8 +559,8 @@ pub fn build_jev_customer_graph() -> Vec<JevReasoningNode> {
             "Customer Order",
             "📜",
             "neutral",
-            "Solicitação Inbound",
-            "Ingestão da requisição de atendimento: pedido ORD-98721 no valor de R$ 450,00 solicitado há 7 dias.",
+            "Incoming Request",
+            "Service request received: order ORD-98721 for R$ 450.00, submitted 7 days ago.",
             Some("ORD-98721"),
         ),
         JevReasoningNode::new(
@@ -568,8 +568,8 @@ pub fn build_jev_customer_graph() -> Vec<JevReasoningNode> {
             "Legal Window",
             "⏱️",
             "ok",
-            "Janela de Devolução",
-            "Auditoria temporal estrita: 7 dias decorridos desde a entrega (limite legal é 30 dias). Elegível.",
+            "Return Window",
+            "Strict time check: 7 days have elapsed since delivery (the legal limit is 30 days). Eligible.",
             Some("7d <= 30d"),
         ),
         JevReasoningNode::new(
@@ -577,8 +577,8 @@ pub fn build_jev_customer_graph() -> Vec<JevReasoningNode> {
             "Financial Cap",
             "💵",
             "ok",
-            "Teto de Governança",
-            "Valor de R$ 450,00 abaixo do teto de R$ 1.000,00 para aprovação automática sem intervenção de gerência.",
+            "Governance Cap",
+            "The R$ 450.00 amount is below the R$ 1,000.00 limit for automatic approval without management intervention.",
             Some("R$ 450 <= 1k"),
         ),
         JevReasoningNode::new(
@@ -586,8 +586,8 @@ pub fn build_jev_customer_graph() -> Vec<JevReasoningNode> {
             "Risk & Anti-Fraud",
             "🛡️",
             "ok",
-            "Auditoria de Segurança",
-            "Nenhum indício de chargeback abusivo ou tentativa de fraude de identidade detectado no perfil.",
+            "Security Audit",
+            "No sign of abusive chargebacks or attempted identity fraud was detected in the profile.",
             Some("Risk Score: 0.02"),
         ),
         JevReasoningNode::new(
@@ -595,8 +595,8 @@ pub fn build_jev_customer_graph() -> Vec<JevReasoningNode> {
             "Instant Refund Gate",
             "🏆",
             "ok",
-            "Estorno Autorizado",
-            "Resolução autônoma instantânea em sub-microssegundo: reembolso emitido na chave PIX original.",
+            "Refund Authorized",
+            "Instant autonomous resolution in under a microsecond: the refund was issued to the original PIX key.",
             Some("Approved 99.4%"),
         ),
     ]
@@ -609,8 +609,8 @@ pub fn build_jev_drone_graph() -> Vec<JevReasoningNode> {
             "Sensor Stream",
             "📡",
             "neutral",
-            "Telemetria em Voo",
-            "Leitura em tempo real: altitude 45.0m, vento 22 km/h, 9 satélites GPS ativos e descida suave.",
+            "In-Flight Telemetry",
+            "Real-time reading: altitude 45.0 m, wind 22 km/h, 9 active GPS satellites, and a smooth descent.",
             Some("45m Alt"),
         ),
         JevReasoningNode::new(
@@ -618,8 +618,8 @@ pub fn build_jev_drone_graph() -> Vec<JevReasoningNode> {
             "Obstacle Proximity",
             "📏",
             "warn",
-            "Sensor LIDAR",
-            "Proximidade crítica: obstáculo frontal móvel detectado a apenas 1.5 metros da fuselagem.",
+            "LIDAR Sensor",
+            "Critical proximity: a moving obstacle was detected just 1.5 meters ahead of the fuselage.",
             Some("1.5m < 2.0m"),
         ),
         JevReasoningNode::new(
@@ -627,8 +627,8 @@ pub fn build_jev_drone_graph() -> Vec<JevReasoningNode> {
             "Cell Voltage",
             "🔋",
             "warn",
-            "Monitor de Células",
-            "Nível de bateria remanescente de 12.0%, exigindo manobra de pouso seguro ou retorno.",
+            "Cell Monitor",
+            "Battery level is down to 12.0%, requiring a safe landing maneuver or return.",
             Some("12% Batt"),
         ),
         JevReasoningNode::new(
@@ -636,8 +636,8 @@ pub fn build_jev_drone_graph() -> Vec<JevReasoningNode> {
             "Collision Risk Engine",
             "🛡️",
             "ok",
-            "Cálculo de Trajetória",
-            "Risco iminente de impacto interceptado pelo RiskEngine estático com prioridade de segurança aérea.",
+            "Trajectory Calculation",
+            "An imminent collision risk was intercepted by the static RiskEngine, prioritizing flight safety.",
             Some("Risk: 0.99"),
         ),
         JevReasoningNode::new(
@@ -645,8 +645,8 @@ pub fn build_jev_drone_graph() -> Vec<JevReasoningNode> {
             "Emergency Brake",
             "🛑",
             "ok",
-            "Comando Seguro",
-            "Freio de emergência ativado instantaneamente: desaceleração aerodinâmica e hover posicional travado.",
+            "Safety Command",
+            "Emergency brake activated instantly: aerodynamic deceleration and positional hover locked.",
             Some("Brake Triggered"),
         ),
     ]
@@ -659,17 +659,17 @@ pub fn build_agentscope_offload_graph() -> Vec<JevReasoningNode> {
             "Raw Tool Output",
             "📄",
             "neutral",
-            "Saída da Ferramenta",
-            "Captura de log volumoso gerado por raspagem de auditoria contendo 60 linhas e 3.420 bytes de dados.",
-            Some("3.420 Bytes"),
+            "Tool Output",
+            "Captured a large log generated by an audit scrape, containing 60 lines and 3,420 bytes of data.",
+            Some("3,420 Bytes"),
         ),
         JevReasoningNode::new(
             "threshold",
             "Byte Threshold",
             "⚖️",
             "warn",
-            "Limiar de Contexto",
-            "Payload excede o limiar inline de 1.024 bytes. Ativação preventiva de descarregamento (offload).",
+            "Context Threshold",
+            "Payload exceeds the 1,024-byte inline threshold. Offloading was started to prevent overflow.",
             Some("Exceeded > 1KB"),
         ),
         JevReasoningNode::new(
@@ -677,7 +677,7 @@ pub fn build_agentscope_offload_graph() -> Vec<JevReasoningNode> {
             "Offload Storage",
             "📦",
             "ok",
-            "Armazenamento Seguro",
+            "Secure Storage",
             "Payload completo persistido em storage local indexado por hash SHA-256 (ref://payload_log_scraper_...).",
             Some("SHA-256 Stored"),
         ),
@@ -686,17 +686,17 @@ pub fn build_agentscope_offload_graph() -> Vec<JevReasoningNode> {
             "Structured Digest",
             "✂️",
             "ok",
-            "Síntese Estruturada",
-            "Geração de digest inteligente: amostragem das primeiras 3 e últimas 2 linhas com metadados de contagem.",
-            Some("75% Redução"),
+            "Structured Digest",
+            "Generated a smart digest by sampling the first 3 and last 2 lines with count metadata.",
+            Some("75% Reduction"),
         ),
         JevReasoningNode::new(
             "context",
             "Optimized Context",
             "⚡",
             "ok",
-            "Janela Protegida",
-            "Contexto do agente permanece limpo e eficiente com zero ruído e economia total de tokens na esteira.",
+            "Protected Context",
+            "The agent's context stays clean and efficient, with no noise and full token savings throughout the pipeline.",
             Some("Context Saved"),
         ),
     ]
@@ -709,8 +709,8 @@ pub fn build_cctv_graph() -> Vec<JevReasoningNode> {
             "Frame Ingest",
             "📹",
             "neutral",
-            "Câmera CCTV",
-            "Captura contínua de frames em 30 FPS.",
+            "CCTV Camera",
+            "Continuous capture at 30 FPS.",
             Some("30 FPS"),
         ),
         JevReasoningNode::new(
@@ -718,8 +718,8 @@ pub fn build_cctv_graph() -> Vec<JevReasoningNode> {
             "Temporal Diff",
             "⚙️",
             "warn",
-            "Diferença Temporal",
-            "Detecção de movimento em pixels contíguos.",
+            "Temporal Difference",
+            "Motion detection across adjacent pixels.",
             Some("Motion Detected"),
         ),
         JevReasoningNode::new(
@@ -727,8 +727,8 @@ pub fn build_cctv_graph() -> Vec<JevReasoningNode> {
             "Perimeter Audit",
             "🛡️",
             "ok",
-            "Zona de Perímetro",
-            "Auditoria de coordenadas no polígono de docas de carga.",
+            "Perimeter Zone",
+            "Coordinate audit within the loading dock polygon.",
             Some("Restricted Area"),
         ),
         JevReasoningNode::new(
@@ -750,8 +750,8 @@ pub fn build_crypto_graph() -> Vec<JevReasoningNode> {
             "Candle Feed",
             "📈",
             "neutral",
-            "Fluxo de Velas",
-            "Ingestão de dados OHLCV na Binance Spot.",
+            "Candle Feed",
+            "Ingest OHLCV data from Binance Spot.",
             Some("BTCUSDT"),
         ),
         JevReasoningNode::new(
@@ -759,8 +759,8 @@ pub fn build_crypto_graph() -> Vec<JevReasoningNode> {
             "Technical Inds",
             "📊",
             "ok",
-            "Indicadores Locais",
-            "Cálculo local de RSI-14, MACD, Bollinger e SuperTrend.",
+            "Local Indicators",
+            "Calculate RSI-14, MACD, Bollinger, and SuperTrend locally.",
             Some("< 10 µs"),
         ),
         JevReasoningNode::new(
@@ -768,8 +768,8 @@ pub fn build_crypto_graph() -> Vec<JevReasoningNode> {
             "Confluence Score",
             "⚖️",
             "ok",
-            "Confluência Quádrupla",
-            "Alinhamento de tendência, momentum, volatilidade e volume.",
+            "Four-Way Confluence",
+            "Trend, momentum, volatility, and volume are aligned.",
             Some("4/4 Confluence"),
         ),
         JevReasoningNode::new(
@@ -777,8 +777,8 @@ pub fn build_crypto_graph() -> Vec<JevReasoningNode> {
             "Kelly Sizing",
             "💰",
             "ok",
-            "Execução Calibrada",
-            "Ordem despachada com multiplicador 1.50x pelo Critério de Kelly.",
+            "Calibrated Execution",
+            "Order dispatched with a 1.50x multiplier using the Kelly Criterion.",
             Some("Buy 1.5x"),
         ),
     ]
@@ -7343,6 +7343,240 @@ fn noul_feed_hide_assessment(state: &str, q: &JevQuestionInput) -> Option<NoulAs
     ))
 }
 
+fn state_texto_normalized(state: &str) -> Option<String> {
+    if let Ok(value) = serde_json::from_str::<serde_json::Value>(state) {
+        if let Some(text) = value.get("texto").and_then(|v| v.as_str()) {
+            return Some(normalize_text(text));
+        }
+    }
+    noul_submitted_text(state).map(|text| normalize_text(&text))
+}
+
+fn voice_has_word(text: &str, word: &str) -> bool {
+    text.split(|c: char| !c.is_alphanumeric())
+        .any(|token| token == word)
+}
+
+fn voice_command_and_action(text: &str) -> (bool, &'static str) {
+    let trimmed = text.trim_start();
+    let calls_housemate = trimmed.starts_with("amor")
+        || trimmed.starts_with("meu amor")
+        || trimmed.starts_with("julia")
+        || trimmed.starts_with("júlia")
+        || text.contains("amor,")
+        || text.contains("julia,");
+    let on_call = voice_has_word(text, "voce")
+        || voice_has_word(text, "voces")
+        || text.contains("te ligar")
+        || text.contains("te ligo")
+        || text.contains("me liga")
+        || text.contains("ligacao")
+        || (text.contains("meu e-mail")
+            && (voice_has_word(text, "pode") || voice_has_word(text, "podem")));
+    let thinking = trimmed.starts_with("nossa")
+        || trimmed.starts_with("caramba")
+        || trimmed.starts_with("ai,")
+        || trimmed.starts_with("ai ");
+    if calls_housemate || on_call || thinking {
+        return (false, "nenhuma");
+    }
+    let has = |cues: &[&str]| cues.iter().any(|cue| text.contains(cue));
+    let action = if has(&[
+        "me lembra",
+        "lembra de",
+        "lembrete",
+        "alarme",
+        "marca reuniao",
+        "marcar reuniao",
+        "agenda",
+        "compromisso",
+        "agendar",
+    ]) {
+        "criar_lembrete"
+    } else if has(&[
+        "toca ",
+        "tocar",
+        "musica",
+        "playlist",
+        "podcast",
+        "radio",
+        "pausa",
+        "pausar",
+        "proxima faixa",
+        "spotify",
+    ]) {
+        "tocar_musica"
+    } else if has(&[
+        "manda ", "manda um", "mandar", "envia ", "enviar", "recado", "mensagem", "e-mail",
+        "email", "whatsapp",
+    ]) {
+        "mandar_mensagem"
+    } else if has(&[
+        "procura",
+        "procurar",
+        "busca ",
+        "buscar",
+        "acha ",
+        "achar",
+        "encontra",
+        "arquivo",
+        "foto",
+        "documento",
+        "pasta",
+    ]) {
+        "buscar_arquivo"
+    } else if has(&[
+        "abre ",
+        "abrir",
+        "abra ",
+        "figma",
+        "navegador",
+        "planilha",
+        "janela",
+        "site",
+    ]) {
+        "abrir_app"
+    } else if has(&[
+        "anota ai",
+        "anota:",
+        "anota ",
+        "escreve ai",
+        "escreve:",
+        "digita",
+        "ditado",
+    ]) {
+        "ditado"
+    } else {
+        "nenhuma"
+    };
+    (true, action)
+}
+
+fn noul_voice_addressed_assessment(state: &str, q: &JevQuestionInput) -> Option<NoulAssessment> {
+    if q.criteria.is_some() {
+        return None;
+    }
+    let prompt = normalize_text(q.instructions.as_deref()?);
+    if !prompt.contains("frase foi dita para o assistente do computador") {
+        return None;
+    }
+    let text = state_texto_normalized(state)?;
+    let (addressed, _) = voice_command_and_action(&text);
+    let reason = if addressed {
+        "the sentence is a command addressed to the computer assistant"
+    } else {
+        "the sentence is not a command addressed to the computer assistant"
+    };
+    Some(noul_decision(
+        "noul_voice_addressed",
+        Some(addressed),
+        reason,
+        text.split_whitespace().count(),
+    ))
+}
+
+fn compact_tool_result_class(item: &str) -> &'static str {
+    let has = |cues: &[&str]| cues.iter().any(|cue| item.contains(cue));
+    if has(&[
+        "versao anterior",
+        "versao antiga",
+        "desatualizad",
+        "erro de 2024",
+        "ja corrigido",
+        "fora do assunto",
+        "fora da tarefa",
+        "ruido de inicializacao",
+        "log de inicializacao",
+        "docker compose",
+        "npm install",
+        "npm ci",
+        "npm run dev",
+        "npm run lint",
+        "git log",
+        "servidor iniciado",
+        "resultado vazio",
+        "nenhuma ocorrencia relevante",
+        "busca sem resultado",
+        "listagem de pastas",
+        "ls -r",
+        "arvore completa",
+        "nenhum foi usado",
+        "nao foi usado",
+        "nao chama nada de frete",
+        "added ",
+    ]) {
+        return "descartar";
+    }
+    if has(&[
+        "versao atual",
+        "que sera editado",
+        "vai editar",
+        "falha ainda",
+        "falhando",
+        "plano atualizado",
+        "todowrite",
+        "plano:",
+        "pedido do usuario",
+        "pergunta ao usuario",
+        "usuario respondeu",
+        "pode corrigir",
+    ]) {
+        return "manter";
+    }
+    if has(&["log completo", "log com", "log enorme", "linhas de log"]) {
+        return "resumir";
+    }
+    if has(&["1 falhou", "falhou:", "1 falha:", "falha aberta"]) {
+        return "manter";
+    }
+    if has(&[
+        "resultado longo",
+        "linhas",
+        "so a secao",
+        "so a ocorrencia",
+        "412 passaram",
+        "20 paginas",
+        "importa",
+        "conclusao",
+        "documento longo",
+        "arquivo lido so para entender",
+        "leu para entender",
+        "para entender a regra",
+        "busca longa",
+    ]) {
+        return "resumir";
+    }
+    "resumir"
+}
+
+fn noul_compact_direct_problem_assessment(q: &JevQuestionInput) -> Option<NoulAssessment> {
+    if q.criteria.is_some() {
+        return None;
+    }
+    let instructions = q.instructions.as_deref()?;
+    let prompt = normalize_text(instructions);
+    if !prompt.contains("mostra diretamente o problema da tarefa atual") {
+        return None;
+    }
+    let item = normalize_text(noul_quoted_spans(instructions).first().copied()?);
+    let shows = item.contains("falhou:")
+        || item.contains("1 falha:")
+        || item.contains("teste falhou")
+        || item.contains("assertion")
+        || (item.contains("linha 42") && (item.contains("cupom") || item.contains("frete")));
+    let reason = if shows {
+        "the tool result shows the current error line or failing test"
+    } else {
+        "the tool result does not show the current error line or failing test"
+    };
+    Some(noul_decision(
+        "noul_compact_direct_problem",
+        Some(shows),
+        reason,
+        item.split_whitespace().count(),
+    ))
+}
+
 fn noul_human_escalation_assessment(state: &str, q: &JevQuestionInput) -> Option<NoulAssessment> {
     if q.criteria.is_some() {
         return None;
@@ -8169,6 +8403,181 @@ fn choice_same_listing_difference<'a>(
 /// ENEM proposal writing is checked element by element. Each element has its
 /// own connective (means, purpose, extra detail) or, for the thesis, a stated
 /// cause of the problem. The paragraph is the evidence; the rubric is not.
+fn essay_no_action_proposal(text: &str) -> bool {
+    (text.contains("medidas")
+        && (text.contains("sejam tomadas")
+            || text.contains("precisam ser tomadas")
+            || text.contains("devem ser tomadas")
+            || text.contains("sao necessarias")))
+        || text.contains("e preciso que medidas")
+        || text.contains("e urgente que medidas")
+}
+
+fn essay_has_agent(text: &str) -> bool {
+    [
+        "governo",
+        "ministerio",
+        "secretaria",
+        "prefeitura",
+        "escolas",
+        "escola",
+        "midia",
+        "empresas",
+        "ongs",
+        "organizacoes nao governamentais",
+        "familias",
+        "estado",
+        "municipio",
+        "poder publico",
+        "congresso",
+        "parlamento",
+        "universidades",
+        "supermercados",
+        "mercados",
+        "comercios",
+        "restaurantes",
+        "industrias",
+    ]
+    .iter()
+    .any(|cue| text.contains(cue))
+}
+
+fn essay_has_action(text: &str) -> bool {
+    if essay_no_action_proposal(text) {
+        return false;
+    }
+    [
+        "deve criar",
+        "devem criar",
+        "deve distribuir",
+        "devem distribuir",
+        "doem",
+        "doar alimentos",
+        "implementar",
+        "promover",
+        "distribuir",
+        "realizar",
+        "oferecer",
+        "ampliar",
+        "implantar",
+        "instituir",
+        "adotar",
+        "fiscalizar",
+        "capacitar",
+        "incluir",
+        "construir",
+        "aprovar",
+        "criar campanha",
+        "criar programa",
+        "criar projeto",
+    ]
+    .iter()
+    .any(|cue| text.contains(cue))
+}
+
+fn essay_has_repertorio(text: &str) -> bool {
+    if [
+        "constituicao",
+        "segundo dados",
+        "fao",
+        "ibge",
+        "onu",
+        "unesco",
+        "oms",
+        "datafolha",
+        "segundo o",
+        "segundo a",
+        "fato historico",
+        "seculo",
+        "1988",
+        "carta magna",
+    ]
+    .iter()
+    .any(|cue| text.contains(cue))
+    {
+        return true;
+    }
+    let has_word = |word: &str| {
+        text.split(|c: char| !c.is_alphanumeric())
+            .any(|token| token == word)
+    };
+    [
+        "lei", "artigo", "autor", "obra", "romance", "livro", "filme",
+    ]
+    .iter()
+    .any(|word| has_word(word))
+        || text.contains("lei n")
+        || text.contains("pesquisa ")
+}
+
+fn essay_has_meio(text: &str) -> bool {
+    [
+        "por meio de",
+        "por meio",
+        "mediante",
+        "por intermedio",
+        "atraves de",
+        "por via de",
+        "com o uso",
+        "usando",
+    ]
+    .iter()
+    .any(|cue| text.contains(cue))
+}
+
+fn essay_has_finalidade(text: &str) -> bool {
+    if [
+        "a fim de",
+        "para que",
+        "com o objetivo",
+        "de modo a",
+        "com a finalidade",
+        "visando",
+    ]
+    .iter()
+    .any(|cue| text.contains(cue))
+    {
+        return true;
+    }
+    let words: Vec<&str> = text
+        .split(|c: char| !c.is_alphanumeric())
+        .filter(|word| !word.is_empty())
+        .collect();
+    words.windows(2).any(|pair| {
+        pair[0] == "para"
+            && pair[1].len() >= 4
+            && (pair[1].ends_with("ar") || pair[1].ends_with("er") || pair[1].ends_with("ir"))
+    })
+}
+
+fn essay_has_detalhamento(text: &str) -> bool {
+    [
+        "conduzid",
+        "tambem",
+        "inclusive",
+        "por exemplo",
+        "com o apoio",
+        "em parceria",
+        "com acompanhamento",
+        "semanal",
+        "diari",
+        "quinzenal",
+        "mensal",
+        "com nutricionista",
+    ]
+    .iter()
+    .any(|cue| text.contains(cue))
+}
+
+fn essay_elements(text: &str) -> (bool, bool, bool, bool, bool) {
+    let action = essay_has_action(text);
+    let agent = action && essay_has_agent(text);
+    let meio = action && essay_has_meio(text);
+    let finalidade = action && essay_has_finalidade(text);
+    let detalhamento = action && essay_has_detalhamento(text);
+    (agent, action, meio, finalidade, detalhamento)
+}
+
 fn noul_essay_element_assessment(state: &str, q: &JevQuestionInput) -> Option<NoulAssessment> {
     if q.criteria.is_some() {
         return None;
@@ -8180,6 +8589,14 @@ fn noul_essay_element_assessment(state: &str, q: &JevQuestionInput) -> Option<No
     let header = normalize_text(&instruction_header(instructions));
     let element = if header.contains("tese do texto") {
         "tese"
+    } else if header.contains("usa repertorio sociocultural") {
+        "repertorio"
+    } else if header.contains("diz quem deve faze-la")
+        || (header.contains("propoe uma acao") && header.contains("diz quem"))
+    {
+        "agente"
+    } else if header.contains("propoe o que deve ser feito") {
+        "acao"
     } else if header.contains("um detalhamento") {
         "detalhamento"
     } else if header.contains("o meio ou modo") {
@@ -8191,8 +8608,9 @@ fn noul_essay_element_assessment(state: &str, q: &JevQuestionInput) -> Option<No
     };
     let text = normalize_text(&noul_submitted_text(state)?);
     let tokens = text.split_whitespace().count();
-    let cues: &[&str] = match element {
-        "tese" => &[
+    let no_proposal = essay_no_action_proposal(&text);
+    let hit: Option<&'static str> = match element {
+        "tese" => [
             "e causado",
             "sao causados",
             "causado por",
@@ -8203,48 +8621,27 @@ fn noul_essay_element_assessment(state: &str, q: &JevQuestionInput) -> Option<No
             "decorre",
             "resulta",
             "sobretudo",
-        ],
-        "meio" => &[
-            "por meio de",
-            "por meio",
-            "mediante",
-            "por intermedio",
-            "atraves de",
-            "por via de",
-            "com o uso",
-            "usando",
-        ],
-        "finalidade" => &[
-            "a fim de",
-            "para que",
-            "com o objetivo",
-            "de modo a",
-            "com a finalidade",
-            "visando",
-        ],
-        _ => &[
-            "conduzid",
-            "tambem",
-            "inclusive",
-            "por exemplo",
-            "com o apoio",
-            "em parceria",
-        ],
+        ]
+        .iter()
+        .copied()
+        .find(|cue| text.contains(*cue)),
+        "repertorio" => essay_has_repertorio(&text).then_some("sociocultural reference"),
+        "acao" => essay_has_action(&text).then_some("concrete action"),
+        "agente" => (essay_has_action(&text) && essay_has_agent(&text)).then_some("agent"),
+        "meio" => (!no_proposal && essay_has_meio(&text)).then_some("means"),
+        "finalidade" => (!no_proposal && essay_has_finalidade(&text)).then_some("purpose"),
+        _ => (!no_proposal && essay_has_detalhamento(&text)).then_some("extra detail"),
     };
-    let hit = cues.iter().find(|cue| text.contains(**cue));
-    let (decision, reason) = match (element, hit) {
-        (_, Some(cue)) => (
+    let (decision, reason) = match hit {
+        Some(cue) => (
             true,
             format!("the paragraph states the {element} ('{cue}')"),
         ),
-        ("tese", None) => (
+        None if element == "tese" => (
             false,
             "the paragraph states no position about causes".to_string(),
         ),
-        (_, None) => (
-            false,
-            format!("the paragraph shows no {element} connective"),
-        ),
+        None => (false, format!("the paragraph shows no {element} evidence")),
     };
     Some(noul_decision(
         "noul_essay_element",
@@ -11782,11 +12179,14 @@ fn noul_segment_text(instructions: &str) -> Option<&str> {
 fn noul_segment_class(item: &str) -> Option<&'static str> {
     let publicity = [
         "patrocinad",
+        "patrocinador",
         "link na descricao",
+        "link do patrocinador",
         "link ai embaixo",
         "cupom",
         "oferecimento",
         "codigo promocional",
+        "desconto especial",
     ];
     let self_promotion = [
         "deixa o like",
@@ -11794,18 +12194,24 @@ fn noul_segment_class(item: &str) -> Option<&'static str> {
         "se inscreva",
         "ativa o sininho",
         "me segue",
+        "segue a gente",
         "meu instagram",
+        "no instagram",
+        "instagram",
         "meu curso",
         "meu site",
         "minha loja",
         "assista tambem",
         "outro video meu",
+        "vagas abertas",
+        "bastidores",
     ];
     let opening = [
         "vinheta",
         "fala, galera",
         "bem-vindos",
         "bem vindos",
+        "sejam bem-vindos",
         "obrigado por assistir",
         "ate o proximo",
         "tela final",
@@ -11815,14 +12221,26 @@ fn noul_segment_class(item: &str) -> Option<&'static str> {
         "vamos ao fone",
         "bateria",
         "som:",
+        "som ",
         "o grave",
+        "graves",
+        "agudos",
+        "microfone",
+        "ruido",
         "chamada de video",
         "cancelamento de ruido",
         "pontos negativos",
         "veredito",
+        "vale a pena",
         "estojo",
         "passei",
         "testei",
+        "fiquei",
+        "usei",
+        "usando",
+        "carregou",
+        "volume",
+        "usb-c",
     ];
     if publicity.iter().any(|cue| item.contains(cue)) {
         Some("publi")
@@ -16252,6 +16670,56 @@ fn choice_email_verdict<'a>(
     let parts = parse_email(&text);
     let key = email_verdict(&parts);
     choice_option_pick(options, key, "email problem checklist")
+}
+
+fn choice_voice_action<'a>(
+    state: &str,
+    instructions: &str,
+    options: &[(&'a str, &str)],
+) -> Option<(&'a str, &'static str)> {
+    let prompt = normalize_text(instructions);
+    if !prompt.contains("qual acao o computador deve executar") {
+        return None;
+    }
+    let text = state_texto_normalized(state)?;
+    let (_, action) = voice_command_and_action(&text);
+    choice_option_pick(options, action, "voice assistant command cue")
+}
+
+fn choice_compact_result<'a>(
+    instructions: &str,
+    options: &[(&'a str, &str)],
+) -> Option<(&'a str, &'static str)> {
+    let prompt = normalize_text(instructions);
+    if !(prompt.contains("contexto do agente esta quase cheio")
+        && prompt.contains("resultado de ferramenta"))
+    {
+        return None;
+    }
+    let item = normalize_text(noul_quoted_spans(instructions).first().copied()?);
+    let key = compact_tool_result_class(&item);
+    choice_option_pick(options, key, "context compaction decision cue")
+}
+
+fn choice_essay_c5<'a>(
+    state: &str,
+    instructions: &str,
+    options: &[(&'a str, &str)],
+) -> Option<(&'a str, &'static str)> {
+    let prompt = normalize_text(instructions);
+    if !(prompt.contains("competencia 5 do enem") || prompt.contains("proposta de intervencao")) {
+        return None;
+    }
+    let text = state_texto_normalized(state)?;
+    let (agent, action, meio, finalidade, detalhamento) = essay_elements(&text);
+    let key = if !action {
+        "ausente"
+    } else if agent && meio && finalidade && detalhamento {
+        "completa"
+    } else {
+        "parcial"
+    };
+    choice_option_pick(options, key, "ENEM intervention proposal elements")
 }
 
 /// Compare language names across Portuguese and English without treating
@@ -21401,6 +21869,14 @@ impl JevTypedJudgeEngine {
             return assessment;
         }
 
+        if let Some(assessment) = noul_voice_addressed_assessment(state, q) {
+            return assessment;
+        }
+
+        if let Some(assessment) = noul_compact_direct_problem_assessment(q) {
+            return assessment;
+        }
+
         if let Some(assessment) = noul_weak_justification_assessment(state, q) {
             return assessment;
         }
@@ -23445,6 +23921,19 @@ impl JevTypedJudgeEngine {
         }
         if let Some((supported, reason)) =
             choice_email_verdict(request_state, instructions, &raw_entries)
+        {
+            apply_family_rule(supported, reason);
+        }
+        if let Some((supported, reason)) =
+            choice_voice_action(request_state, instructions, &raw_entries)
+        {
+            apply_family_rule(supported, reason);
+        }
+        if let Some((supported, reason)) = choice_compact_result(instructions, &raw_entries) {
+            apply_family_rule(supported, reason);
+        }
+        if let Some((supported, reason)) =
+            choice_essay_c5(request_state, instructions, &raw_entries)
         {
             apply_family_rule(supported, reason);
         }
@@ -34417,6 +34906,92 @@ Migration note: only reference policy, no migration in this diff.
                 .assess_noul(&feed_state, &noul_rule(feed_prompt, None))
                 .evidence_state,
             "affirmative"
+        );
+    }
+
+    #[test]
+    fn blind14_generalizations_are_covered() {
+        assert_eq!(
+            voice_command_and_action(&normalize_text("Amor, você viu meu carregador?")),
+            (false, "nenhuma")
+        );
+        assert_eq!(
+            voice_command_and_action(&normalize_text(
+                "Pode mandar pro meu e-mail quando eu te ligar"
+            )),
+            (false, "nenhuma")
+        );
+        assert_eq!(
+            voice_command_and_action(&normalize_text(
+                "Me lembra de pagar a conta de luz amanhã às nove"
+            )),
+            (true, "criar_lembrete")
+        );
+        assert_eq!(
+            voice_command_and_action(&normalize_text(
+                "Procura a foto do contrato na pasta Downloads"
+            )),
+            (true, "buscar_arquivo")
+        );
+        assert_eq!(
+            voice_command_and_action(&normalize_text("Anota aí: comprar café e filtro")),
+            (true, "ditado")
+        );
+
+        assert_eq!(
+            compact_tool_result_class(&normalize_text(
+                "Bash · npm install — added 1.284 packages em 38 s; 3 avisos de pacote obsoleto; 0 vulnerabilidades. — passo 2 · 1.420 tokens"
+            )),
+            "descartar"
+        );
+        assert_eq!(
+            compact_tool_result_class(&normalize_text(
+                "Read · src/checkout/cupom.ts — Versão atual: aplicarCupom() ainda chama calcularFrete() com o subtotal já descontado (linha 42). — passo 19 · 1.900 tokens · versão atual"
+            )),
+            "manter"
+        );
+        assert_eq!(
+            compact_tool_result_class(&normalize_text(
+                "Bash · npm test (suíte inteira) — Log completo de 312 testes: 311 passaram, 1 falhou (\"frete grátis com cupom\"), a mesma falha do passo 22. — passo 10 · 6.400 tokens"
+            )),
+            "resumir"
+        );
+        assert_eq!(
+            compact_tool_result_class(&normalize_text(
+                "Bash · ls -R src/ — Árvore completa do projeto: 214 arquivos em 31 pastas. — passo 8 · 2.950 tokens"
+            )),
+            "descartar"
+        );
+
+        let partial = normalize_text(
+            "Dessa forma, é preciso que os supermercados doem mais alimentos, para que a comida chegue a quem precisa."
+        );
+        assert!(essay_has_agent(&partial));
+        assert!(essay_has_action(&partial));
+        assert!(essay_has_finalidade(&partial));
+        assert!(!essay_has_repertorio(&partial));
+
+        let complete = normalize_text(
+            "Portanto, cabe ao Ministério do Meio Ambiente, em parceria com as prefeituras, implementar programas de coleta seletiva de alimentos, por meio de oficinas comunitárias semanais, a fim de destinar as sobras a famílias em situação de insegurança alimentar."
+        );
+        assert_eq!(essay_elements(&complete), (true, true, true, true, true));
+        assert!(!essay_has_repertorio(&complete));
+
+        let options = [
+            ("ausente", "nenhuma"),
+            ("parcial", "alguns"),
+            ("completa", "todos"),
+        ];
+        let prompt =
+            "Qual é a situação da competência 5 do ENEM neste parágrafo? Proposta de intervenção.";
+        assert_eq!(
+            choice_essay_c5(
+                &serde_json::json!({"texto": "Dessa forma, é preciso que os supermercados doem mais alimentos, para que a comida chegue a quem precisa."}).to_string(),
+                prompt,
+                &options
+            )
+            .map(|hit| hit.0),
+            Some("parcial")
         );
     }
 

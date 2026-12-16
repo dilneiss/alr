@@ -6,7 +6,7 @@ use anyhow::{bail, Result};
 use axum::{
     extract::{Json, Path, Query},
     response::{Html, IntoResponse},
-    routing::{get, post},
+    routing::{any, get, post},
     Router,
 };
 use std::collections::HashMap;
@@ -1151,7 +1151,17 @@ impl JevPlaygroundServer {
                         let runtime = runtime.clone();
                         async move {
                             match runtime.start(&id).await {
-                                Ok(value) => Json(value).into_response(),
+                                Ok(value) => {
+                                    let mut response = Json(value).into_response();
+                                    if let Ok(cookie) = axum::http::HeaderValue::from_str(&format!(
+                                        "alr_kit_work={id}; HttpOnly; SameSite=Lax; Path=/"
+                                    )) {
+                                        response
+                                            .headers_mut()
+                                            .insert(axum::http::header::SET_COOKIE, cookie);
+                                    }
+                                    response
+                                }
                                 Err(error) => (
                                     axum::http::StatusCode::BAD_REQUEST,
                                     Json(serde_json::json!({ "ok": false, "error": error })),
@@ -1169,14 +1179,21 @@ impl JevPlaygroundServer {
                     move |Path(id): Path<String>| {
                         let runtime = runtime.clone();
                         async move {
-                            match runtime.stop(&id) {
+                            let mut response = match runtime.stop(&id) {
                                 Ok(value) => Json(value).into_response(),
                                 Err(error) => (
                                     axum::http::StatusCode::BAD_REQUEST,
                                     Json(serde_json::json!({ "ok": false, "error": error })),
                                 )
                                     .into_response(),
-                            }
+                            };
+                            response.headers_mut().insert(
+                                axum::http::header::SET_COOKIE,
+                                axum::http::HeaderValue::from_static(
+                                    "alr_kit_work=; HttpOnly; SameSite=Lax; Path=/; Max-Age=0",
+                                ),
+                            );
+                            response
                         }
                     }
                 }),
@@ -1200,6 +1217,62 @@ impl JevPlaygroundServer {
                     }
                 }),
             )
+            // Same-origin embedding of every Kit JEV app inside the Playground.
+            .route(
+                "/__kit_work/:id",
+                get({
+                    let runtime = self.kit_works.clone();
+                    move |Path(id): Path<String>| {
+                        let _ = runtime.running_port(&id);
+                        async move {
+                            axum::response::Redirect::temporary(&format!("/__kit_work/{id}/"))
+                        }
+                    }
+                }),
+            )
+            .route(
+                "/__kit_work/:id/*rest",
+                any({
+                    let runtime = self.kit_works.clone();
+                    move |Path((id, rest)): Path<(String, String)>,
+                          req: axum::extract::Request| {
+                        let runtime = runtime.clone();
+                        async move {
+                            let query = req
+                                .uri()
+                                .query()
+                                .map(|value| format!("?{value}"))
+                                .unwrap_or_default();
+                            let path = if rest.is_empty() {
+                                format!("/{query}")
+                            } else {
+                                format!("/{rest}{query}")
+                            };
+                            proxy_kit_work_request(runtime, id, path, req, true).await
+                        }
+                    }
+                }),
+            )
+            // Root-relative URLs used by the embedded Node apps (`/api/...`,
+            // `/_jev/...`) resolve through the selected work cookie.
+            .fallback({
+                let runtime = self.kit_works.clone();
+                move |req: axum::extract::Request| {
+                    let runtime = runtime.clone();
+                    async move {
+                        let Some(id) = kit_work_cookie_id(req.headers()) else {
+                            return (axum::http::StatusCode::NOT_FOUND, "Not found").into_response();
+                        };
+                        let query = req
+                            .uri()
+                            .query()
+                            .map(|value| format!("?{value}"))
+                            .unwrap_or_default();
+                        let path = format!("{}{query}", req.uri().path());
+                        proxy_kit_work_request(runtime, id, path, req, false).await
+                    }
+                }
+            })
             // Jev-compatible gateway used by the interactive Kit JEV works.
             .route(
                 "/v1/decide",
@@ -1424,6 +1497,171 @@ impl JevPlaygroundServer {
         axum::serve(listener, app).await?;
         Ok(())
     }
+}
+
+fn kit_work_cookie_id(headers: &axum::http::HeaderMap) -> Option<String> {
+    for value in headers.get_all(axum::http::header::COOKIE) {
+        let Ok(raw) = value.to_str() else {
+            continue;
+        };
+        for part in raw.split(';') {
+            let part = part.trim();
+            if let Some(id) = part.strip_prefix("alr_kit_work=") {
+                if !id.is_empty() {
+                    return Some(id.to_string());
+                }
+            }
+        }
+    }
+    None
+}
+
+fn kit_proxy_client() -> &'static reqwest::Client {
+    static CLIENT: std::sync::OnceLock<reqwest::Client> = std::sync::OnceLock::new();
+    CLIENT.get_or_init(|| {
+        reqwest::Client::builder()
+            .no_proxy()
+            .build()
+            .unwrap_or_else(|_| reqwest::Client::new())
+    })
+}
+
+async fn proxy_kit_work_request(
+    runtime: Arc<crate::kit_work_runtime::KitWorkRuntime>,
+    id: String,
+    upstream_path: String,
+    request: axum::extract::Request,
+    rewrite_location: bool,
+) -> axum::response::Response {
+    use axum::http::{header, HeaderMap, HeaderName, HeaderValue, StatusCode};
+    let Some(port) = runtime.running_port(&id) else {
+        return (
+            StatusCode::NOT_FOUND,
+            axum::Json(serde_json::json!({ "ok": false, "error": "work is not running" })),
+        )
+            .into_response();
+    };
+    let (parts, body) = request.into_parts();
+    let body = match axum::body::to_bytes(body, 8 * 1024 * 1024).await {
+        Ok(bytes) => bytes,
+        Err(_) => {
+            return (StatusCode::PAYLOAD_TOO_LARGE, "Request body too large").into_response();
+        }
+    };
+    let upstream_path = if upstream_path.starts_with('/') {
+        upstream_path
+    } else {
+        format!("/{upstream_path}")
+    };
+    let url = format!("http://127.0.0.1:{port}{upstream_path}");
+    let method = reqwest::Method::from_bytes(parts.method.as_str().as_bytes())
+        .unwrap_or(reqwest::Method::GET);
+    let mut headers = reqwest::header::HeaderMap::new();
+    let mut app_cookies = Vec::new();
+    for value in parts.headers.get_all(header::COOKIE) {
+        let Ok(raw) = value.to_str() else { continue };
+        for cookie in raw.split(';') {
+            let cookie = cookie.trim();
+            if cookie.is_empty()
+                || cookie.starts_with("alr_playground_session=")
+                || cookie.starts_with("alr_kit_work=")
+            {
+                continue;
+            }
+            app_cookies.push(cookie.to_string());
+        }
+    }
+    for (name, value) in &parts.headers {
+        let lower = name.as_str().to_ascii_lowercase();
+        if matches!(
+            lower.as_str(),
+            "host"
+                | "connection"
+                | "keep-alive"
+                | "proxy-authenticate"
+                | "proxy-authorization"
+                | "te"
+                | "trailer"
+                | "transfer-encoding"
+                | "upgrade"
+                | "content-length"
+                | "accept-encoding"
+                | "cookie"
+                | "authorization"
+        ) {
+            continue;
+        }
+        if let Ok(header_name) = HeaderName::from_bytes(lower.as_bytes()) {
+            if let Ok(header_value) = value.to_str() {
+                if let Ok(header_value) = reqwest::header::HeaderValue::from_str(header_value) {
+                    headers.append(header_name, header_value);
+                }
+            }
+        }
+    }
+    if !app_cookies.is_empty() {
+        if let Ok(cookie_header) = reqwest::header::HeaderValue::from_str(&app_cookies.join("; ")) {
+            headers.insert(reqwest::header::COOKIE, cookie_header);
+        }
+    }
+    let response = match kit_proxy_client()
+        .request(method, &url)
+        .headers(headers)
+        .body(body.to_vec())
+        .send()
+        .await
+    {
+        Ok(response) => response,
+        Err(error) => {
+            return (
+                StatusCode::BAD_GATEWAY,
+                axum::Json(serde_json::json!({ "ok": false, "error": format!("work proxy failed: {error}") })),
+            )
+                .into_response();
+        }
+    };
+    let status =
+        StatusCode::from_u16(response.status().as_u16()).unwrap_or(StatusCode::BAD_GATEWAY);
+    let mut out_headers = HeaderMap::new();
+    for (name, value) in response.headers() {
+        let lower = name.as_str().to_ascii_lowercase();
+        if matches!(
+            lower.as_str(),
+            "connection"
+                | "keep-alive"
+                | "transfer-encoding"
+                | "content-length"
+                | "content-encoding"
+        ) {
+            continue;
+        }
+        if lower == "location" && rewrite_location {
+            if let Ok(location) = value.to_str() {
+                let rewritten =
+                    if location.starts_with('/') && !location.starts_with("/__kit_work/") {
+                        format!("/__kit_work/{id}{location}")
+                    } else {
+                        location.to_string()
+                    };
+                if let Ok(header_value) = HeaderValue::from_str(&rewritten) {
+                    if let Ok(header_name) = HeaderName::from_bytes(lower.as_bytes()) {
+                        out_headers.append(header_name, header_value);
+                    }
+                }
+                continue;
+            }
+        }
+        if let Ok(header_name) = HeaderName::from_bytes(lower.as_bytes()) {
+            if let Ok(header_value) = HeaderValue::from_bytes(value.as_bytes()) {
+                out_headers.append(header_name, header_value);
+            }
+        }
+    }
+    let body = axum::body::Body::from_stream(response.bytes_stream());
+    let mut out = axum::response::Response::new(body);
+    *out.status_mut() = status;
+    *out.headers_mut() = out_headers;
+    out
 }
 
 async fn handle_kit_page() -> Html<&'static str> {

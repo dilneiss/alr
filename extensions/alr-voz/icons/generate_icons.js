@@ -2,7 +2,7 @@ const fs = require('fs');
 const path = require('path');
 const zlib = require('zlib');
 
-// Gera PNG binário puro com cor sólida ou gradiente usando zlib nativo do Node.js
+// Generate a raw PNG with a solid color or gradient using Node.js's built-in zlib
 function createPng(width, height, r, g, b, a = 255) {
   // Assinatura PNG
   const signature = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
@@ -36,8 +36,8 @@ function createPng(width, height, r, g, b, a = 255) {
       const dist = Math.sqrt(dx * dx + dy * dy);
 
       if (dist <= radius) {
-        // Círculo Laranja (#f97316)
-        // Adiciona um micro-detalhe branco no centro para simular o microfone
+// Orange circle (#f97316)
+// Add a small white detail in the center to represent a microphone
         const isMicBody = Math.abs(dx) <= (width * 0.12) && dy >= -(height * 0.22) && dy <= (height * 0.10);
         const isMicBase = Math.abs(dx) <= (width * 0.20) && dy >= (height * 0.20) && dy <= (height * 0.26);
 
@@ -83,7 +83,7 @@ function makeChunk(type, data) {
   return buf;
 }
 
-// Implementação simples de CRC32 para PNG
+// Simple CRC32 implementation for PNG
 const crcTable = [];
 for (let n = 0; n < 256; n++) {
   let c = n;
@@ -103,8 +103,8 @@ function crc32(buf) {
 }
 
 const iconsDir = __dirname;
-// Laranja ALR Oficial: #f97316 -> (249, 115, 22)
+// Official ALR orange: #f97316 -> (249, 115, 22)
 fs.writeFileSync(path.join(iconsDir, 'icon16.png'), createPng(16, 16, 249, 115, 22));
 fs.writeFileSync(path.join(iconsDir, 'icon48.png'), createPng(48, 48, 249, 115, 22));
 fs.writeFileSync(path.join(iconsDir, 'icon128.png'), createPng(128, 128, 249, 115, 22));
-console.log('Ícones PNG gerados com sucesso!');
+console.log('PNG icons generated successfully!');

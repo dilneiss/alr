@@ -7,7 +7,7 @@ export default {
   categoria: 'construtores',
   ordem: 45,
   resumo: 'Before trusting Jev, prove it on your own case: accuracy, calibration curve and the threshold that automates without guessing wrong.',
-  descricao: 'Paste labeled examples from your business. Jev classifies all of them without seeing the labels, and the screen shows the accuracy, whether its confidence means anything (calibration curve) and how much can be automated while keeping accuracy high. It is the honest answer to "can I trust it?".',
+  descricao: 'Paste labeled examples from your business. Jev classifies all of them without seeing the labels, and the screen shows accuracy, whether its confidence is meaningful (calibration curve), and how much can be automated while keeping accuracy high. It is the honest answer to "can I trust it?".',
   marcas: ['limiar'],
   motor: 'provas',
   tema: { acento: '#10b981', acento2: '#a78bfa' },
@@ -17,7 +17,7 @@ export default {
     lote: 10,
     pergunta: {
       tipo: 'choice',
-      pergunta: 'What is the intent of this message sent to the WhatsApp of a clothing store?',
+      pergunta: 'What is the intent of this message sent to a clothing store on WhatsApp?',
       opcoes: [
         { id: 'compra', desc: 'wants to buy, asks about price, size, color or stock' },
         { id: 'troca', desc: 'wants to exchange, return or complains about a defect' },

@@ -179,45 +179,43 @@ try {
     await setFilter('f-gabarito', false);
     assert.equal((await visibleIds()).length, 100);
 
-    // Interactive work opens metadata only, with no ALR run button.
+    // Interactive app runs embedded inside the Playground modal in Node.
     await openCard('cluely');
     const workDetail = await evaluate(`({
         title: document.getElementById('det-titulo').textContent,
-        notice: document.querySelector('.detalhe-aviso')?.textContent || '',
         run: Boolean(document.getElementById('det-run')),
-        chips: document.querySelectorAll('.caso-chip').length
+        chips: document.querySelectorAll('.caso-chip').length,
+        panel: Boolean(document.getElementById('det-work-panel'))
     })`);
     assert.ok(workDetail.title.includes('Mini Cluely'));
-    assert.ok(workDetail.notice.includes('17 interactive apps') && workDetail.notice.includes('examples/kit-jev/apps/cluely'));
-    assert.ok(workDetail.notice.includes('JEV_GATEWAY_URL') && workDetail.notice.includes('POST /v1/decide'));
+    assert.equal(workDetail.panel, true);
     assert.equal(workDetail.run, false);
     assert.equal(workDetail.chips, 0);
-    await evaluate(`document.getElementById('det-gateway-btn').click(); true`);
-    await waitFor(`document.getElementById('det-gateway-out').textContent.includes('"provider": "ALR local"')`, 'cluely gateway result');
-    const gatewayResult = await evaluate(`document.getElementById('det-gateway-out').textContent`);
-    assert.ok(gatewayResult.includes('"answers"') && gatewayResult.includes('"cost": 0'),
-        'interactive gateway test must show answers and zero cost');
-    assert.ok(gatewayResult.includes('"type": "noul"') && gatewayResult.includes('"type": "choice"'),
-        'interactive gateway test must show noul and choice answers');
-    await evaluate(`document.getElementById('det-work-open').click(); true`);
     await waitFor(
-        `(() => { const s = document.getElementById('work-status').textContent; return s.startsWith('Running at') || s.startsWith('Could not start'); })()`,
-        'cluely managed work',
+        `(() => { const s = document.getElementById('work-status').textContent; return s.startsWith('Running inside') || s.startsWith('Could not start'); })()`,
+        'cluely embedded work',
         30000,
     );
     const workStatus = await evaluate(`document.getElementById('work-status').textContent`);
-    assert.ok(workStatus.startsWith('Running at'), `cluely work did not start: ${workStatus}`);
+    assert.ok(workStatus.startsWith('Running inside'), `cluely work did not start: ${workStatus}`);
     const workUrl = await evaluate(`document.getElementById('work-frame').src`);
-    assert.ok(workUrl.startsWith('http://127.0.0.1:'), `cluely work frame URL: ${workUrl}`);
-    await evaluate(`document.getElementById('work-close').click(); true`);
-    await waitFor(`document.getElementById('work-overlay').hidden`, 'cluely work overlay close');
-    await waitFor(`fetch('/api/v1/kit/work/cluely/status').then((r) => r.json()).then((d) => d.running === false)`, 'cluely work stop');
-    await evaluate(`document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })); true`);
+    assert.ok(workUrl.includes('/__kit_work/cluely/'), `cluely work frame URL: ${workUrl}`);
+    await evaluate(`document.querySelector('#det-work-panel .work-buttons button').click(); true`);
+    await waitFor(
+        `fetch('/api/v1/kit/work/cluely/status').then((r) => r.json()).then((d) => d.running === false)`,
+        'cluely work stop',
+    );
+    await evaluate(`document.getElementById('fechar-modal').click(); true`);
     await closeModal();
 
-    // Model with examples: case switch, editable state, edited run, original run.
+    // Model with examples: its Node app is embedded too, then test examples.
     await openCard('caixa-ferramenta');
     await waitFor(`Boolean(document.getElementById('det-run'))`, 'caixa detail');
+    await waitFor(
+        `(() => { const f = document.getElementById('work-frame'); return Boolean(f) && f.src.includes('/__kit_work/caixa-ferramenta/caixa-ferramenta/') && f.contentDocument && f.contentDocument.readyState === 'complete' && f.contentDocument.body && f.contentDocument.body.innerText.trim().length > 10; })()`,
+        'caixa embedded Node app',
+        30000,
+    );
     const caseInfo = await evaluate(`({
         chips: Array.from(document.querySelectorAll('.caso-chip')).map((n) => n.textContent),
         questions: document.querySelectorAll('.q-card').length,
@@ -344,38 +342,31 @@ try {
             try {
                 await openCard(summary.id);
                 if (!summary.modelo) {
-                    const notice = await evaluate(`document.querySelector('.detalhe-aviso')?.textContent || ''`);
-                    assert.ok(notice.includes(`examples/kit-jev/apps/${summary.id}`),
-                        'interactive notice must name the source folder');
                     assert.equal(await evaluate(`Boolean(document.getElementById('det-run'))`), false);
-                    await evaluate(`document.getElementById('det-gateway-btn').click(); true`);
                     await waitFor(
-                        `document.getElementById('det-gateway-out').textContent.includes('"provider": "ALR local"')`,
-                        `gateway test ${summary.id}`,
-                    );
-                    const gatewayText = await evaluate(`document.getElementById('det-gateway-out').textContent`);
-                    assert.ok(gatewayText.includes('"answers"') && gatewayText.includes('"cost": 0'),
-                        `gateway test ${summary.id} missing answers`);
-                    await evaluate(`document.getElementById('det-work-open').click(); true`);
-                    await waitFor(
-                        `(() => { const s = document.getElementById('work-status').textContent; return s.startsWith('Running at') || s.startsWith('Could not start'); })()`,
+                        `(() => { const s = document.getElementById('work-status').textContent; return s.startsWith('Running inside') || s.startsWith('Could not start'); })()`,
                         `managed work ${summary.id}`,
                         30000,
                     );
                     const status = await evaluate(`document.getElementById('work-status').textContent`);
-                    assert.ok(status.startsWith('Running at'), `managed work ${summary.id} failed: ${status}`);
+                    assert.ok(status.startsWith('Running inside'), `managed work ${summary.id} failed: ${status}`);
                     const frameUrl = await evaluate(`document.getElementById('work-frame').src`);
-                    assert.ok(frameUrl.startsWith('http://127.0.0.1:'), `managed work ${summary.id} frame: ${frameUrl}`);
-                    await evaluate(`document.getElementById('work-close').click(); true`);
-                    await waitFor(`document.getElementById('work-overlay').hidden`, `close work ${summary.id}`);
+                    assert.ok(frameUrl.includes(`/__kit_work/${summary.id}/`), `managed work ${summary.id} frame: ${frameUrl}`);
+                    await evaluate(`document.getElementById('fechar-modal').click(); true`);
+                    await closeModal();
                     await waitFor(
                         `fetch('/api/v1/kit/work/${summary.id}/status').then((r) => r.json()).then((d) => d.running === false)`,
                         `stop work ${summary.id}`,
                     );
                     sweep.works += 1;
-                    await evaluate(`document.getElementById('fechar-modal').click(); true`);
-                    await closeModal();
                     continue;
+                }
+                if (summary.id === 'cena-nasce') {
+                    await waitFor(
+                        `(() => { const f = document.getElementById('work-frame'); return Boolean(f) && f.src.includes('/__kit_work/cena-nasce/cena-nasce/') && f.contentDocument && f.contentDocument.body && f.contentDocument.body.innerText.trim().length > 10; })()`,
+                        'cena-nasce embedded Node app',
+                        30000,
+                    );
                 }
                 const detail = await evaluate(
                     `fetch('/api/v1/kit/app/${encodeURIComponent(summary.id)}').then((r) => r.json())`,

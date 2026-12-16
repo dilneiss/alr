@@ -6,10 +6,10 @@ import { criarDesenho } from './desenho.js';
 
 // a "voz" do diretor: frases nossas, curtas (cabem numa linha), sorteadas pelo estado que o Jev leu
 const FALAS = {
-  entediado: ['Fácil demais? Vou apertar.', 'Bocejando? Segura essa.', 'Tá voando. Hora do chefe.'],
-  no_ponto: ['Assim que eu gosto.', 'Desafio na medida certa.', 'Ritmo bom. Vou manter.'],
-  frustrado: ['Calma, eu te ajudo.', 'Vou aliviar um pouco.', 'Respira. Toma uma ajuda.'],
-  distraido: ['Ei, ainda está aí?', 'Parou? Deixo tudo calmo.', 'Esperando você voltar.'],
+  entediado: ['Too easy? Let’s raise the stakes.', 'Yawning? Try this.', 'You’re cruising. Time for the boss.'],
+  no_ponto: ['That’s what I like to see.', 'Just the right challenge.', 'Good pace. I’ll keep it.'],
+  frustrado: ['Easy, I’ll help you out.', 'I’ll ease up a bit.', 'Breathe. Here’s some help.'],
+  distraido: ['Hey, still there?', 'Stopped? I’ll calm things down.', 'Waiting for you to return.'],
 };
 const ICONE_SINAL = { tempo: '⏱️', tiros: '💥', mortes: '💔', vida: '❤️', escudo: '🛡️', semdano: '⏳', chefe: '👑', calma: '🌙', abates: '✨', mira: '🎯', movimento: '↔️', comando: '🎮', triz: '⚡' };
 const SEMENTE_DEMO = 20261021;
@@ -24,27 +24,27 @@ export async function montar(api) {
 
   // ---------------- tela ----------------
   const raiz = el('div', { class: 'jl' });
-  const canvas = el('canvas', { class: 'jl-tela', tabindex: '0', 'aria-label': 'Jogo de nave. Mova com as setas, WASD ou o mouse; no celular, arraste o dedo. A nave atira sozinha.' });
+  const canvas = el('canvas', { class: 'jl-tela', tabindex: '0', 'aria-label': 'Spaceship game. Move with the arrow keys, WASD, or the mouse; on a phone, drag your finger. The ship fires automatically.' });
   const piloto = el('div', { class: 'jl-piloto', hidden: true, role: 'status' });
   const banner = el('div', { class: 'jl-banner', 'aria-live': 'polite' });
   const aviso = el('div', { class: 'jl-aviso', 'aria-live': 'polite' });
   const capa = el('div', { class: 'jl-capa' });
-  const btPausa = el('button', { class: 'jl-bt-pausa', type: 'button', 'aria-label': 'Pausar o jogo', title: 'Pausar (P)', onclick: () => (pausado ? continuar() : pausar('botao')) }, ['⏸']);
-  const jogoBox = el('section', { class: 'jl-jogo', 'aria-label': 'O jogo' }, [canvas, piloto, banner, aviso, capa, btPausa]);
+  const btPausa = el('button', { class: 'jl-bt-pausa', type: 'button', 'aria-label': 'Pause game', title: 'Pause (P)', onclick: () => (pausado ? continuar() : pausar('botao')) }, ['⏸']);
+  const jogoBox = el('section', { class: 'jl-jogo', 'aria-label': 'Game' }, [canvas, piloto, banner, aviso, capa, btPausa]);
 
   // painel do diretor (direita)
   const ritmo = el('div', { class: 'jl-ritmo', 'aria-hidden': 'true' }, [el('i')]);
   const fitaBox = el('div', { class: 'jl-fita' }, [api.fita.no]);
   const leEmo = el('span', { class: 'emo', text: '🎬' });
-  const leNome = el('b', { class: 'nome', text: 'lendo você…' });
+  const leNome = el('b', { class: 'nome', text: 'Reading your play…' });
   const lePct = el('span', { class: 'pct mj-num', text: '' });
-  const leFala = el('p', { class: 'jl-fala', text: 'A primeira leitura sai em 4 s de jogo.' });
+  const leFala = el('p', { class: 'jl-fala', text: 'The first reading appears after 4 seconds of play.' });
   const leitura = el('div', { class: 'jl-leitura' }, [
-    el('p', { class: 'jl-rot', text: 'O Jev acha que você está:' }),
+    el('p', { class: 'jl-rot', text: 'Jev thinks you are:' }),
     el('div', { class: 'jl-estado' }, [leEmo, leNome, lePct]),
     leFala,
   ]);
-  const barras = el('ul', { class: 'jl-barras', 'aria-label': 'Probabilidade de cada estado' });
+  const barras = el('ul', { class: 'jl-barras', 'aria-label': 'Probability of each state' });
   const linhaEstado = {};
   for (const e of spec.estados) {
     const li = el('li', { style: { '--cor': e.cor } }, [el('i', { class: 'fil' }), el('span', { class: 'emo', text: e.emoji }), el('span', { class: 'nm', text: e.rotulo }), el('span', { class: 'pc mj-num', text: '—' })]);
@@ -54,23 +54,23 @@ export async function montar(api) {
   const plInt = el('b', { text: '—' }), plSeg = el('span', { class: 'seg', 'aria-hidden': 'true' }, [0, 1, 2, 3, 4].map(() => el('i')));
   const plAj = el('b', { text: '—' }), plAjP = el('span', { class: 'p mj-num', text: '' });
   const plano = el('div', { class: 'jl-plano' }, [
-    el('div', { class: 'jl-pl' }, [el('span', { class: 'r', text: 'Próxima onda' }), el('span', { class: 'v' }, [plOnda, plOndaP])]),
-    el('div', { class: 'jl-pl' }, [el('span', { class: 'r', text: 'Intensidade' }), el('span', { class: 'v' }, [plSeg, plInt])]),
-    el('div', { class: 'jl-pl' }, [el('span', { class: 'r', text: 'Ajuda agora' }), el('span', { class: 'v' }, [plAj, plAjP])]),
+    el('div', { class: 'jl-pl' }, [el('span', { class: 'r', text: 'Next wave' }), el('span', { class: 'v' }, [plOnda, plOndaP])]),
+    el('div', { class: 'jl-pl' }, [el('span', { class: 'r', text: 'Intensity' }), el('span', { class: 'v' }, [plSeg, plInt])]),
+    el('div', { class: 'jl-pl' }, [el('span', { class: 'r', text: 'Help now' }), el('span', { class: 'v' }, [plAj, plAjP])]),
   ]);
   const registro = el('ol', { class: 'jl-reg-lista', 'aria-live': 'polite' });
-  const dir = el('aside', { class: 'jl-dir', 'aria-label': 'O diretor' }, [
-    el('header', { class: 'jl-cab linha', title: `O Jev lê você a cada ${CAD} s de jogo` }, [el('h3', { text: '🎬 O diretor' }), fitaBox]),
+  const dir = el('aside', { class: 'jl-dir', 'aria-label': 'The director' }, [
+    el('header', { class: 'jl-cab linha', title: `Jev reads your play every ${CAD} seconds` }, [el('h3', { text: '🎬 The director' }), fitaBox]),
     ritmo, leitura, barras, plano,
-    el('section', { class: 'jl-reg' }, [el('h4', { text: 'Registro das decisões' }), registro]),
+    el('section', { class: 'jl-reg' }, [el('h4', { text: 'Decision log' }), registro]),
   ]);
 
   // painel do que o Jev leu (esquerda)
-  const sinais = el('ul', { class: 'jl-sinais' }, [el('li', { class: 'vazio', text: 'As medidas do seu jogo aparecem aqui na primeira leitura.' })]);
-  const leu = el('aside', { class: 'jl-leu', 'aria-label': 'O que o Jev leu' }, [
-    el('header', { class: 'jl-cab' }, [el('div', {}, [el('h3', { text: '📡 O que o Jev leu' }), el('p', { text: 'últimos 15 s, em palavras' })])]),
+  const sinais = el('ul', { class: 'jl-sinais' }, [el('li', { class: 'vazio', text: 'Your gameplay stats will appear here after the first reading.' })]);
+  const leu = el('aside', { class: 'jl-leu', 'aria-label': 'What Jev read' }, [
+    el('header', { class: 'jl-cab' }, [el('div', {}, [el('h3', { text: '📡 What Jev read' }), el('p', { text: 'Last 15 seconds, in words' })])]),
     sinais,
-    el('footer', { class: 'jl-leu-pe' }, [som.botao(el), el('span', { class: 'jl-dica', text: 'o código mede, o Jev decide' })]),
+    el('footer', { class: 'jl-leu-pe' }, [som.botao(el), el('span', { class: 'jl-dica', text: 'The code measures; Jev decides.' })]),
   ]);
 
   raiz.append(leu, jogoBox, dir);
@@ -161,7 +161,7 @@ export async function montar(api) {
       if (minhaPartida !== partida) return;
       D.erros++;
       D.esperaAte = J.t + Math.min(30, CAD * 2 ** D.erros);
-      leFala.textContent = 'Sem sinal do Jev agora: o jogo segue com as ondas padrão.';
+      leFala.textContent = 'No signal from Jev right now. The game will use its default waves.';
     } finally {
       if (meu === D.seq) D.emVoo = false;
     }
@@ -204,14 +204,14 @@ export async function montar(api) {
     plSeg.style.setProperty('--n', String(nivel));
     const aj = r.ajudar ? r.ajudar.noul : 0;
     const sim = aj >= ((spec.diretor && spec.diretor.limiarAjuda) || 0.6);
-    plAj.textContent = sim ? (out.ajuda ? (out.ajuda.tipo === 'vida' ? '❤️ vida já' : '🛡️ escudo já') : 'sim') : 'não';
+    plAj.textContent = sim ? (out.ajuda ? (out.ajuda.tipo === 'vida' ? '❤️ Extra life' : '🛡️ Shield') : 'Yes') : 'No';
     plAj.parentElement.classList.toggle('sim', sim);
     plAjP.textContent = fmt.pct(sim ? aj : 1 - aj);
     // o que o Jev leu
     desenharSinais(spec.emPalavras(dados).itens);
     // registro
     if (D.estado && D.estado !== est.id && p >= 0.5) {
-      registrar('🧠 Mudou de ideia', `${ESTADO[D.estado].emoji} ${ESTADO[D.estado].rotulo} → ${est.emoji} ${est.rotulo} (${fmt.pct(p)})`, 'muda');
+      registrar('🧠 Changed its mind', `${ESTADO[D.estado].emoji} ${ESTADO[D.estado].rotulo} → ${est.emoji} ${est.rotulo} (${fmt.pct(p)})`, 'muda');
       D.mudancas.push(est.id);
       som.tique();
     }
@@ -219,11 +219,11 @@ export async function montar(api) {
     if (p >= 0.5) D.estado = est.id;
     if (out.corte) {
       const c = out.corte;
-      if (c.para === 'chefe') registrar('✂️ Cortou a onda: chefe já', `você está ${est.emoji} ${est.rotulo} (${fmt.pct(c.p)})`, 'corte');
-      else registrar(J.onda && J.onda.tipo === 'chefe' ? '✂️ Aliviou: o chefe recuou' : '✂️ Aliviou: fim da onda', `você está ${est.emoji} ${est.rotulo} (${fmt.pct(c.p)})`, 'corte');
+      if (c.para === 'chefe') registrar('✂️ Cut the wave: boss next', `you seem ${est.emoji} ${est.rotulo} (${fmt.pct(c.p)})`, 'corte');
+      else registrar(J.onda && J.onda.tipo === 'chefe' ? '✂️ Eased up: the boss retreated' : '✂️ Eased up: wave ended', `you seem ${est.emoji} ${est.rotulo} (${fmt.pct(c.p)})`, 'corte');
       som.apito();
     }
-    if (out.ajuda) registrar(out.ajuda.tipo === 'vida' ? '❤️ Vida extra agora' : '🛡️ Escudo agora', `você está ${est.emoji} ${est.rotulo} (${fmt.pct(p)})`, 'ajuda');
+    if (out.ajuda) registrar(out.ajuda.tipo === 'vida' ? '❤️ Extra life now' : '🛡️ Shield now', `you seem ${est.emoji} ${est.rotulo} (${fmt.pct(p)})`, 'ajuda');
     const chefeVem = (J.onda && J.onda.tipo === 'chefe' && !J.onda.acabou) || J.proximaTipo === 'chefe';
     desenho.humor(chefeVem ? 'chefe' : est.id);
   }
@@ -267,24 +267,24 @@ export async function montar(api) {
       case 'chefeMorreu':
         tocarSom('explosao', 0, 2.2); tocarSom('torcida', 0, 0.7); tocarSom('aplauso', 0, 1);
         if (vivo) camLenta(800, 0.3);
-        if (vivo) { D.chefeVencido = true; registrar('👑 Chefe derrotado!', `+${fmt.int(d.pontos)} pontos`, 'ajuda'); }
+        if (vivo) { D.chefeVencido = true; registrar('👑 Boss defeated!', `+${fmt.int(d.pontos)} points`, 'ajuda'); }
         break;
-      case 'chefeFugiu': if (vivo && !(J.onda && J.onda.encurtada)) registrar('👑 O chefe fugiu', 'demorou demais', ''); break;
-      case 'ajuda': if (vivo) { tocarSom('ding', 0); mostrarAviso(d.tipo === 'vida' ? '❤️ O diretor te mandou uma vida' : '🛡️ O diretor te mandou um escudo', d.tipo); } break;
+      case 'chefeFugiu': if (vivo && !(J.onda && J.onda.encurtada)) registrar('👑 The boss escaped', 'took too long', ''); break;
+      case 'ajuda': if (vivo) { tocarSom('ding', 0); mostrarAviso(d.tipo === 'vida' ? '❤️ The director sent you an extra life' : '🛡️ The director sent you a shield', d.tipo); } break;
       case 'chefeAviso':
-        if (vivo) { tocarSom('alarme', 0); mostrarBanner({ alerta: true, titulo: '⚠ CHEFE A CAMINHO', motivo: d.motivo }); desenho.humor('chefe'); }
+        if (vivo) { tocarSom('alarme', 0); mostrarBanner({ alerta: true, titulo: '⚠ BOSS INCOMING', motivo: d.motivo }); desenho.humor('chefe'); }
         break;
       case 'ondaInicio': {
         if (!vivo) break;
         const o = ONDA[d.tipo];
         const m = d.motivo || {};
         let porque;
-        if (m.estado && ESTADO[m.estado]) porque = `porque você está ${ESTADO[m.estado].emoji} ${ESTADO[m.estado].rotulo} (${fmt.pct(m.p)})`;
-        else if (m.padrao === 'aquecimento') porque = 'aquecimento: o Jev ainda está lendo você';
-        else porque = 'onda padrão: o Jev não respondeu a tempo';
+        if (m.estado && ESTADO[m.estado]) porque = `because you seem ${ESTADO[m.estado].emoji} ${ESTADO[m.estado].rotulo} (${fmt.pct(m.p)})`;
+        else if (m.padrao === 'aquecimento') porque = 'warm-up: Jev is still reading your play';
+        else porque = 'default wave: Jev did not respond in time';
         if (d.tipo !== 'chefe') tocarSom('whoosh', 0);
         mostrarBanner({ n: d.n, titulo: `${o.icone} ${o.nome.toUpperCase()}`, sub: porque });
-        registrar(`Onda ${d.n}: ${o.icone} ${o.nome}`, porque, d.tipo === 'chefe' ? 'chefe' : 'onda');
+        registrar(`Wave ${d.n}: ${o.icone} ${o.nome}`, porque, d.tipo === 'chefe' ? 'chefe' : 'onda');
         if (d.tipo === 'chefe') desenho.humor('chefe');
         else if (D.estado) desenho.humor(D.estado);
         break;
@@ -297,9 +297,9 @@ export async function montar(api) {
   function mostrarBanner({ n, titulo, sub, alerta, motivo }) {
     banner.innerHTML = '';
     banner.className = 'jl-banner' + (alerta ? ' alerta' : '');
-    if (n) banner.append(el('span', { class: 'n mj-num', text: `ONDA ${n}` }));
+    if (n) banner.append(el('span', { class: 'n mj-num', text: `WAVE ${n}` }));
     banner.append(el('b', { text: titulo }));
-    if (alerta && motivo && motivo.estado && ESTADO[motivo.estado]) sub = `o Jev acha que você está ${ESTADO[motivo.estado].emoji} ${ESTADO[motivo.estado].rotulo} (${fmt.pct(motivo.p)})`;
+    if (alerta && motivo && motivo.estado && ESTADO[motivo.estado]) sub = `Jev thinks you seem ${ESTADO[motivo.estado].emoji} ${ESTADO[motivo.estado].rotulo} (${fmt.pct(motivo.p)})`;
     if (sub) banner.append(el('span', { class: 's', text: sub }));
     void banner.offsetWidth; banner.classList.add('on');
     clearTimeout(bannerT); bannerT = setTimeout(() => banner.classList.remove('on'), alerta ? 2600 : 2400);
@@ -313,12 +313,12 @@ export async function montar(api) {
   // ---------------- partidas ----------------
   function zerarHud(titulo, motivo) {
     D.proxima = CAD; D.ultima = 0; D.emVoo = false; D.seq++; D.erros = 0; D.esperaAte = 0; D.leituras = 0; D.estado = null; D.chefeVencido = false; D.ondaVista = 0; D.mudancas = []; D.assumiu = false; D.avisouRecorde = false; D.intAnterior = 2;
-    leEmo.textContent = '🎬'; leNome.textContent = 'lendo você…'; lePct.textContent = ''; leitura.style.removeProperty('--cor'); leitura.classList.remove('certo');
-    leFala.textContent = `A primeira leitura sai em ${CAD} s de jogo.`;
+    leEmo.textContent = '🎬'; leNome.textContent = 'Reading your play…'; lePct.textContent = ''; leitura.style.removeProperty('--cor'); leitura.classList.remove('certo');
+    leFala.textContent = `The first reading appears after ${CAD} seconds of play.`;
     for (const s of spec.estados) { const li = linhaEstado[s.id]; li.style.setProperty('--p', '0'); li.querySelector('.pc').textContent = '—'; li.classList.remove('top'); }
     plOnda.textContent = '—'; plOndaP.textContent = ''; plInt.textContent = NIVEIS[2]; [...plSeg.children].forEach((s, i) => s.classList.toggle('on', i <= 2)); plSeg.style.setProperty('--n', '2');
     plAj.textContent = '—'; plAjP.textContent = ''; plAj.parentElement.classList.remove('sim');
-    sinais.innerHTML = ''; sinais.append(el('li', { class: 'vazio', text: 'As medidas do seu jogo aparecem aqui na primeira leitura.' }));
+    sinais.innerHTML = ''; sinais.append(el('li', { class: 'vazio', text: 'Your gameplay stats will appear here after the first reading.' }));
     registro.innerHTML = '';
     registrar(titulo, motivo, 'inicio');
     desenho.humor('neutro');
@@ -328,19 +328,19 @@ export async function montar(api) {
     partida++;
     salvarRecorde();
     pausado = false; ultimo = performance.now();
-    btPausa.textContent = '⏸'; btPausa.setAttribute('aria-label', 'Pausar o jogo');
+    btPausa.textContent = '⏸'; btPausa.setAttribute('aria-label', 'Pause game');
     esconderCapa();
     if (qual === 'demo') {
       modo = 'demo';
       jogo.novaPartida({ semente: SEMENTE_DEMO, primeira: 'cacadores', intensidade: 2 });
       J.piloto = 'mal';
-      zerarHud('▶ Demonstração', 'um piloto automático joga mal por 10 s e depois bem');
+    zerarHud('▶ Demo', 'an autopilot plays poorly for 10 seconds, then plays well');
       mostrarPiloto('mal');
     } else {
       modo = 'jogo';
       jogo.novaPartida({ semente: (Date.now() & 0x7fffffff) || 1, primeira: 'enxame', intensidade: 2 });
       J.piloto = null;
-      zerarHud('🎮 Partida nova', `o diretor lê você a cada ${CAD} s`);
+    zerarHud('🎮 New game', `the director reads your play every ${CAD} seconds`);
       mostrarPiloto(null);
       try { canvas.focus({ preventScroll: true }); } catch { /* sem foco */ }
     }
@@ -355,7 +355,7 @@ export async function montar(api) {
     jogo.reiniciarMedidas();
     D.proxima = J.t + CAD; D.ultima = J.t;
     mostrarPiloto(null);
-    registrar('🎮 Você assumiu o controle', 'agora o diretor lê você', 'inicio');
+    registrar('🎮 You took control', 'the director is reading your play now', 'inicio');
     try { canvas.focus({ preventScroll: true }); } catch { /* sem foco */ }
   }
 
@@ -372,40 +372,40 @@ export async function montar(api) {
     piloto.hidden = !qual;
     piloto.className = 'jl-piloto ' + (qual || '');
     piloto.innerHTML = '';
-    if (qual) piloto.append(el('p', {}, [el('b', { text: '🤖 Piloto automático: ' }), el('span', { text: qual === 'mal' ? 'jogando MAL de propósito' : 'agora jogando BEM' })]), el('small', { text: 'aperte uma seta para assumir' }));
+    if (qual) piloto.append(el('p', {}, [el('b', { text: '🤖 Autopilot: ' }), el('span', { text: qual === 'mal' ? 'playing POORLY on purpose' : 'now playing WELL' })]), el('small', { text: 'press an arrow key to take over' }));
   }
 
   // ---------------- capa: início, pausa e fim da demonstração ----------------
   function mostrarCapa(tipo) {
     capa.innerHTML = '';
     capa.className = 'jl-capa on c-' + tipo;
-    const btJogar = el('button', { class: 'jl-bt', type: 'button', onclick: () => iniciar('jogo') }, ['▶ ', tipo === 'fim' ? 'Jogar agora' : 'Jogar']);
-    const ctrl = el('p', { class: 'jl-ctrl' }, [el('span', { text: '⌨️ setas ou WASD' }), el('span', { text: '🖱️ mouse' }), el('span', { text: '📱 arraste o dedo' })]);
+    const btJogar = el('button', { class: 'jl-bt', type: 'button', onclick: () => iniciar('jogo') }, ['▶ ', tipo === 'fim' ? 'Play now' : 'Play']);
+    const ctrl = el('p', { class: 'jl-ctrl' }, [el('span', { text: '⌨️ Arrow keys or WASD' }), el('span', { text: '🖱️ Mouse' }), el('span', { text: '📱 Drag to move' })]);
     let cartao;
     if (tipo === 'inicio') {
       cartao = el('div', { class: 'jl-cartao' }, [
         el('span', { class: 'jl-logo', text: '👾', 'aria-hidden': 'true' }),
-        el('h2', { text: 'O Jogo que Lê Você' }),
-        el('p', { class: 'jl-sub', text: `A nave atira sozinha: você só desvia. A cada ${CAD} s o Jev lê o seu jeito de jogar e escolhe a próxima onda.` }),
+        el('h2', { text: 'The Game That Reads You' }),
+        el('p', { class: 'jl-sub', text: `Your ship fires automatically; just dodge. Every ${CAD} seconds, Jev reads how you play and chooses the next wave.` }),
         btJogar, ctrl,
-        recorde > 0 ? el('p', { class: 'jl-recorde mj-num', text: `Seu recorde: ${fmt.int(recorde)}` }) : null,
-        el('p', { class: 'jl-mini', text: 'Ou aperte ▶ Ver funcionando lá em cima: um piloto automático joga mal e depois bem.' }),
+        recorde > 0 ? el('p', { class: 'jl-recorde mj-num', text: `Your high score: ${fmt.int(recorde)}` }) : null,
+        el('p', { class: 'jl-mini', text: 'Or press ▶ Watch the demo above: an autopilot plays poorly, then well.' }),
       ]);
     } else if (tipo === 'pausa') {
       cartao = el('div', { class: 'jl-cartao' }, [
         el('span', { class: 'jl-logo', text: '⏸', 'aria-hidden': 'true' }),
-        el('h2', { text: 'Pausado' }),
-        el('p', { class: 'jl-sub', text: 'A aba perdeu o foco, e o Jev parou de ler você. Nada acontece enquanto você está fora.' }),
-        el('button', { class: 'jl-bt', type: 'button', onclick: () => continuar() }, ['▶ Continuar']),
-        el('p', { class: 'jl-mini', text: 'Atalho: P pausa e continua.' }),
+        el('h2', { text: 'Paused' }),
+        el('p', { class: 'jl-sub', text: 'The tab lost focus, so Jev stopped reading your play. Nothing happens while you are away.' }),
+        el('button', { class: 'jl-bt', type: 'button', onclick: () => continuar() }, ['▶ Resume']),
+        el('p', { class: 'jl-mini', text: 'Shortcut: P pauses and resumes.' }),
       ]);
     } else {
       const caminho = D.mudancas.filter((x, i, a) => i === 0 || a[i - 1] !== x).map((x) => (ESTADO[x] ? `${ESTADO[x].emoji} ${ESTADO[x].rotulo}` : x));
       cartao = el('div', { class: 'jl-cartao' }, [
         el('span', { class: 'jl-logo', text: '🎮', 'aria-hidden': 'true' }),
-        el('h2', { text: 'Sua vez!' }),
-        el('p', { class: 'jl-sub', text: 'Jogue mal de propósito e veja o diretor ajudar. Jogue bem e ele manda o chefe.' }),
-        caminho.length > 1 ? el('p', { class: 'jl-caminho', text: `Com o piloto, o Jev mudou de ideia: ${caminho.join(' → ')}` }) : null,
+        el('h2', { text: 'Your turn!' }),
+        el('p', { class: 'jl-sub', text: 'Play poorly on purpose and watch the director help. Play well and it sends the boss.' }),
+        caminho.length > 1 ? el('p', { class: 'jl-caminho', text: `With the autopilot, Jev changed its mind: ${caminho.join(' → ')}` }) : null,
         btJogar, ctrl,
       ]);
     }
@@ -419,14 +419,14 @@ export async function montar(api) {
   function pausar(porque) {
     if (pausado || !(modo === 'jogo' || modo === 'demo')) return;
     pausado = true; teclas.clear(); atualizarDirecao();
-    btPausa.textContent = '▶'; btPausa.setAttribute('aria-label', 'Continuar o jogo');
+    btPausa.textContent = '▶'; btPausa.setAttribute('aria-label', 'Resume game');
     mostrarCapa('pausa');
-    if (porque === 'botao' || porque === 'tecla' || porque === 'modal') capa.querySelector('.jl-sub').textContent = 'Jogo parado. O Jev também não lê você enquanto isso.';
+    if (porque === 'botao' || porque === 'tecla' || porque === 'modal') capa.querySelector('.jl-sub').textContent = 'Game paused. Jev is not reading your play while it is paused.';
   }
   function continuar() {
     if (!pausado) return;
     pausado = false; ultimo = performance.now();
-    btPausa.textContent = '⏸'; btPausa.setAttribute('aria-label', 'Pausar o jogo');
+    btPausa.textContent = '⏸'; btPausa.setAttribute('aria-label', 'Pause game');
     esconderCapa();
     try { canvas.focus({ preventScroll: true }); } catch { /* sem foco */ }
   }
@@ -531,7 +531,7 @@ export async function montar(api) {
       if (D.assumiu) return;
       J.piloto = 'bem';
       mostrarPiloto('bem');
-      registrar('🤖 O piloto passou a jogar bem', 'nenhum tiro, abate quase tudo', 'inicio');
+    registrar('🤖 The autopilot started playing well', 'no hits taken; almost every enemy defeated', 'inicio');
       const t0 = J.t;
       await esperarAte(() => D.assumiu || D.chefeVencido || J.t - t0 > 42, sinal);
       if (D.chefeVencido && !D.assumiu) await esperarJogo(2.6, sinal);

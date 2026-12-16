@@ -1,15 +1,15 @@
 {
   "manifest_version": 3,
-  "name": "ALR Voz - Navegador por Voz Autônomo",
+  "name": "ALR Voice - Autonomous Voice Browser",
   "version": "1.0.0",
-  "description": "Controle o seu navegador Chrome por voz em tempo real alimentado pelo motor de inteligência e decisões tipadas do ALR.",
+  "description": "Control Chrome by voice in real time, powered by ALR's intelligence and typed-decision engine.",
   "icons": {
     "16": "icons/icon16.png",
     "48": "icons/icon48.png",
     "128": "icons/icon128.png"
   },
   "action": {
-    "default_title": "Abrir ALR Voz (Painel Lateral)",
+    "default_title": "Open ALR Voice (Side Panel)",
     "default_icon": {
       "16": "icons/icon16.png",
       "48": "icons/icon48.png"

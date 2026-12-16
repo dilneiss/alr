@@ -1,6 +1,6 @@
-// ALR Voz - Controlador de Navegador por Voz Autônomo (sidepanel.js)
+// ALR Voice - Autonomous Voice Browser controller (sidepanel.js)
 
-// Estado Global da Aplicação
+// Global application state
 const state = {
   isListening: false,
   recognition: null,
@@ -9,13 +9,13 @@ const state = {
   confidenceThreshold: 0.75,
   modelName: "alr-systemone-native-v1",
 
-  // Métricas
+  // Metrics
   totalCalls: 0,
   canceledCalls: 0,
   totalActions: 0,
   latencies: [],
 
-  // Trava de Idempotência e Anti-Duplicação
+  // Idempotency and duplicate-prevention lock
   lastExecutedText: "",
   lastExecutedTimestamp: 0,
   isActionExecuting: false,
@@ -25,7 +25,7 @@ const state = {
   currentTranscript: "",
   recentTranscripts: [],
 
-  // Histórico de Ações Executadas
+  // Executed action history
   actionsLog: [],
 };
 
@@ -44,7 +44,7 @@ const els = {
   valCanceledCalls: document.getElementById("val-canceled-calls"),
   valActionsCount: document.getElementById("val-actions-count"),
 
-  // Decisão
+  // Decision
   decisionCard: document.getElementById("decision-card"),
   decisionTimeBadge: document.getElementById("decision-time-badge"),
   decisionStatusTitle: document.getElementById("decision-status-title"),
@@ -53,7 +53,7 @@ const els = {
   intentionBarsSection: document.getElementById("intention-bars-section"),
   intentionBarsList: document.getElementById("intention-bars-list"),
 
-  // Log de Ações
+  // Action log
   actionsLogList: document.getElementById("actions-log-list"),
   logCountChip: document.getElementById("log-count-chip"),
   btnClearLog: document.getElementById("btn-clear-log"),
@@ -70,18 +70,18 @@ const els = {
   cfgModelAlias: document.getElementById("cfg-model-alias"),
 };
 
-// Inicialização
+// Initialization
 document.addEventListener("DOMContentLoaded", async () => {
   await loadSavedSettings();
   setupEventListeners();
   initSpeechRecognition();
   renderActionsLog();
-  // Inicia em modo pronto para clique do usuário (evita bloqueio de permissão de áudio no Chrome)
+  // Wait for a user click before listening to avoid Chrome audio-permission issues
   updateMicButtonUI(false);
-  updateLiveSpeechBubble("Clique em \"Ouvir\" e fale um comando (ex: \"abre o YouTube\", \"pesquisa bolo de cenoura\")...", true);
+  updateLiveSpeechBubble("Click \"Listen\" and say a command (for example: \"abre o YouTube\", \"pesquisa bolo de cenoura\")...", true); // i18n-exempt: pt-BR voice-input examples
 });
 
-// Carrega configurações e log persistidos
+// Load saved settings and action history
 async function loadSavedSettings() {
   if (chrome.storage && chrome.storage.local) {
     const data = await chrome.storage.local.get([
@@ -101,7 +101,7 @@ async function loadSavedSettings() {
     if (data.totalActions) state.totalActions = data.totalActions;
     if (Array.isArray(data.actionsLog)) state.actionsLog = data.actionsLog;
 
-    // Atualiza campos
+    // Update fields
     els.cfgBackendUrl.value = state.backendUrl;
     els.cfgLanguage.value = state.language;
     els.cfgThreshold.value = Math.round(state.confidenceThreshold * 100);
@@ -112,7 +112,7 @@ async function loadSavedSettings() {
   }
 }
 
-// Configura eventos da interface
+// Set up interface events
 function setupEventListeners() {
   els.btnToggleMic.addEventListener("click", () => {
     if (state.isListening) {
@@ -165,11 +165,11 @@ function setupEventListeners() {
   });
 }
 
-// Inicializa o reconhecimento de fala contínuo (Web Speech API)
+// Initialize continuous speech recognition (Web Speech API)
 function initSpeechRecognition() {
   const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!SpeechRecognition) {
-    alert("Reconhecimento de fala não suportado neste navegador. Utilize o Google Chrome.");
+    alert("Speech recognition is not supported in this browser. Please use Google Chrome.");
     return;
   }
 
@@ -188,7 +188,7 @@ function initSpeechRecognition() {
       try {
         rec.start();
       } catch (err) {
-        console.warn("Erro ao reiniciar reconhecimento de fala:", err);
+        console.warn("Error restarting speech recognition:", err);
       }
     } else {
       updateMicButtonUI(false);
@@ -224,14 +224,14 @@ function initSpeechRecognition() {
     state.currentTranscript = liveText;
     updateLiveSpeechBubble(liveText, !final);
 
-    // Debounce inteligente para envio ao ALR
+    // Debounce requests sent to ALR
     if (state.speechDebounceTimer) {
       clearTimeout(state.speechDebounceTimer);
       state.canceledCalls += 1;
-      els.valCanceledCalls.textContent = `${state.canceledCalls} canceladas por fala nova`;
+      els.valCanceledCalls.textContent = `${state.canceledCalls} cancelled by new speech`;
     }
 
-    // Espera pausa de 550ms na fala para despachar a decisão
+    // Wait for a 550 ms pause in speech before dispatching the decision
     state.speechDebounceTimer = setTimeout(() => {
       dispatchVoiceDecision(state.currentTranscript);
     }, 550);
@@ -246,15 +246,15 @@ async function startListening() {
   try {
     state.recognition.start();
     updateMicButtonUI(true);
-    updateLiveSpeechBubble("🎙️ Ouvindo... Fale um comando agora (ex: 'abre o YouTube', 'pesquisa bolo de cenoura')...", true);
+    updateLiveSpeechBubble("🎙️ Listening... Say a command now (for example: 'abre o YouTube', 'pesquisa bolo de cenoura')...", true); // i18n-exempt: pt-BR voice-input examples
   } catch (err) {
-    console.warn("Erro ao iniciar reconhecimento, solicitando permissão:", err);
+    console.warn("Error starting recognition; requesting permission:", err);
     promptMicrophonePermissionTab();
   }
 }
 
 function promptMicrophonePermissionTab() {
-  updateLiveSpeechBubble("⚠️ Autorizando microfone... Uma aba foi aberta no seu Chrome. Clique em 'Permitir Microfone' nela para liberar.", true);
+  updateLiveSpeechBubble("⚠️ Authorizing microphone access... A tab opened in Chrome. Click 'Allow microphone' there to continue.", true);
   updateMicButtonUI(false);
   if (chrome.tabs && chrome.tabs.create) {
     chrome.tabs.create({ url: chrome.runtime.getURL("permission.html") });
@@ -263,7 +263,7 @@ function promptMicrophonePermissionTab() {
   }
 }
 
-// Ouve notificação da aba de permissão quando o microfone for autorizado
+// Listen for a permission-tab message after microphone access is granted
 if (typeof chrome !== "undefined" && chrome.runtime && chrome.runtime.onMessage) {
   chrome.runtime.onMessage.addListener((message) => {
     if (message.type === "MIC_PERMITTED") {
@@ -272,9 +272,9 @@ if (typeof chrome !== "undefined" && chrome.runtime && chrome.runtime.onMessage)
       try {
         state.recognition.start();
         updateMicButtonUI(true);
-        updateLiveSpeechBubble("🎙️ Microfone autorizado! Ouvindo... Fale um comando agora...", true);
+        updateLiveSpeechBubble("🎙️ Microphone access granted! Listening... Say a command now.", true);
       } catch (err) {
-        console.log("Reconhecimento já em execução:", err);
+        console.log("Speech recognition is already running:", err);
       }
     }
   });
@@ -293,18 +293,18 @@ function stopListening() {
 function updateMicButtonUI(isActive) {
   if (isActive) {
     els.btnToggleMic.className = "main-mic-btn active";
-    els.micBtnLabel.textContent = "Parar";
+    els.micBtnLabel.textContent = "Stop";
     els.statusDot.style.backgroundColor = "var(--accent-orange)";
     els.statusDot.style.boxShadow = "0 0 8px rgba(249, 115, 22, 0.7)";
   } else {
     els.btnToggleMic.className = "main-mic-btn idle";
-    els.micBtnLabel.textContent = "Ouvir";
+    els.micBtnLabel.textContent = "Listen";
     els.statusDot.style.backgroundColor = "var(--text-muted)";
     els.statusDot.style.boxShadow = "none";
   }
 }
 
-// Gerenciador Reativo de Bolhas de Fala (Sem repetição da mesma palavra)
+// Reactive speech-bubble manager (avoid repeating the same phrase)
 function updateLiveSpeechBubble(text, isInterim) {
   if (!els.transcriptBubbles) return;
   const cleanText = (text || "").trim();
@@ -312,12 +312,12 @@ function updateLiveSpeechBubble(text, isInterim) {
 
   let html = "";
 
-  // Se houver uma frase anterior e for DIFERENTE da atual, exibe acima em cinza
+  // Show the previous phrase above in gray when it differs from the current one
   if (state.lastCompletedPhrase && state.lastCompletedPhrase.toLowerCase() !== cleanText.toLowerCase()) {
     html += `<div class="transcript-bubble" style="color: #64748b; font-size: 13px; margin-bottom: 4px;">${escapeHtml(state.lastCompletedPhrase)}</div>`;
   }
 
-  // Frase ativa atual (branca, exatamente uma linha)
+  // Current active phrase (white, exactly one line)
   const interimClass = isInterim ? "interim" : "";
   html += `<div class="transcript-bubble active-live ${interimClass}" id="current-live-bubble">${escapeHtml(cleanText)}</div>`;
 
@@ -335,40 +335,40 @@ function escapeHtml(str) {
     .replace(/"/g, "&quot;");
 }
 
-// Filtro estrito de ruído: rejeita palavras soltas (ex: "teste", "oi", "bom dia") e sons sem comando claro
+// Strict noise filter: reject isolated words (for example, "test", "hi", "good morning") and sounds without a clear command
 function isActionableSpeech(text) {
   const clean = text.trim().toLowerCase();
   const words = clean.split(/\s+/).filter(Boolean);
   if (words.length === 0) return false;
 
-  // Comandos únicos autorizados explicitamente
-  const singleWordCommands = ["voltar", "avançar", "avancar", "recarregar"];
+  // Explicitly allowed single-word commands
+  const singleWordCommands = ["voltar", "avançar", "avancar", "recarregar"]; // i18n-exempt: supported pt-BR voice commands
   if (words.length === 1) {
     return singleWordCommands.includes(words[0]);
   }
 
-  // Para 2 ou mais palavras, exige verbo ou expressão imperativa clara de ação de navegador
-  const hasActionTrigger = /\b(abre|abrir|acessa|acessar|entra no|entra na|ir para|pesquisa|pesquisar|busca|buscar|procura|procurar|clica|clicar|clique|seleciona|selecionar|aperta|apertar|analisa|analisar|trocar de aba|mudar de aba|muda de aba|próxima aba|aba anterior|fechar aba|fecha a aba|fecha essa aba|nova aba|nova guia|rola para|rolar para|desce a página|sobe a página|volta|voltar|avança|avançar|recarrega|recarregar|atualiza|atualizar|o que tem na tela)\b/i.test(clean);
+  // Two or more words require a clear browser-action verb or imperative phrase
+  const hasActionTrigger = /\b(abre|abrir|acessa|acessar|entra no|entra na|ir para|pesquisa|pesquisar|busca|buscar|procura|procurar|clica|clicar|clique|seleciona|selecionar|aperta|apertar|analisa|analisar|trocar de aba|mudar de aba|muda de aba|próxima aba|aba anterior|fechar aba|fecha a aba|fecha essa aba|nova aba|nova guia|rola para|rolar para|desce a página|sobe a página|volta|voltar|avança|avançar|recarrega|recarregar|atualiza|atualizar|o que tem na tela)\b/i.test(clean); // i18n-exempt: supported pt-BR voice-command patterns
 
   return hasActionTrigger;
 }
 
-// Envia a fala para o motor System 1 do ALR (/v1/systemone)
+// Send speech to ALR System 1 (/v1/systemone)
 async function dispatchVoiceDecision(spokenText) {
   if (!spokenText || spokenText.trim().length < 2) return;
 
   const cleanCmd = spokenText.trim().toLowerCase();
   const now = Date.now();
 
-  // Trava de Idempotência: impede reexecução da mesma frase falada em menos de 2.000 ms
+  // Idempotency lock: prevent the same spoken phrase from running again within 2,000 ms
   if (cleanCmd === state.lastExecutedText && (now - state.lastExecutedTimestamp) < 2000) {
-    console.log("[ALR Anti-Duplication] Comando idêntico descartado por idempotência:", cleanCmd);
+    console.log("[ALR Anti-Duplication] Identical command skipped by the idempotency lock:", cleanCmd);
     return;
   }
 
-  // Impede reentrância de ações enquanto outra está em trânsito
+  // Prevent reentrant actions while another action is in progress
   if (state.isActionExecuting) {
-    console.log("[ALR Anti-Duplication] Ação em andamento, descartando disparo concorrente:", cleanCmd);
+    console.log("[ALR Anti-Duplication] Action in progress; skipping concurrent trigger:", cleanCmd);
     return;
   }
 
@@ -376,7 +376,7 @@ async function dispatchVoiceDecision(spokenText) {
   const t0 = performance.now();
 
 
-  // Gate Anti-Ruído: se a fala for apenas uma palavra solta (ex: "teste") ou conversa de fundo de vídeo
+  // Noise gate: reject a single isolated word (for example, "test") or background video speech
   if (!isActionableSpeech(spokenText)) {
     const elapsedMs = performance.now() - t0;
     state.latencies.push(elapsedMs);
@@ -384,8 +384,8 @@ async function dispatchVoiceDecision(spokenText) {
 
     els.decisionCard.className = "decision-card state-waiting";
     els.decisionTimeBadge.textContent = `${Math.round(elapsedMs)} ms`;
-    els.decisionStatusTitle.textContent = "AGUARDANDO";
-    els.decisionActionDesc.textContent = "Fala detectada sem comando claro de ação.";
+    els.decisionStatusTitle.textContent = "WAITING";
+    els.decisionActionDesc.textContent = "Speech detected, but no clear action command was found.";
     els.decisionSpeechQuote.style.display = "block";
     els.decisionSpeechQuote.textContent = `"${spokenText}"`;
     renderIntentionBars({ nenhum: 1.0, abrir_site: 0.0, pesquisar: 0.0 }, "nenhum");
@@ -396,27 +396,27 @@ async function dispatchVoiceDecision(spokenText) {
   state.lastExecutedTimestamp = now;
   state.isActionExecuting = true;
 
-  // Pergunta tipada de escolha de intenção aberta e universal
+  // Typed choice question for open, general-purpose intent selection
   const payload = {
     state: spokenText,
     temperature: 1.0,
     questions: {
       action: {
         type: "choice",
-        instructions: "Qual comando explícito de navegador o usuário solicitou?",
+        instructions: "Which explicit browser command did the user request?",
         criteria: {
-          abrir_site: "Comando verbal explícito para abrir um site ou serviço web (ex: 'abre o YouTube', 'acessa o GitHub')",
-          pesquisar: "Comando verbal explícito para pesquisar um termo (ex: 'pesquisa bolo de cenoura', 'busca notícias')",
-          clicar_elemento: "Comando para clicar em um link, botão, vídeo ou elemento por ordem ordinal ou por texto (ex: 'clica no terceiro link', 'clica em Entrar')",
-          analisar_tela: "Comando para analisar visualmente a tela ativa ou imagem via visão computacional do ALR (ex: 'analisa a tela')",
-          trocar_aba: "Comando para mudar de aba (ex: 'trocar de aba', 'próxima aba')",
-          fechar_aba: "Comando para encerrar a aba ativa (ex: 'fecha essa aba')",
-          nova_aba: "Comando para criar nova guia (ex: 'abre nova aba')",
-          rolar_pagina: "Comando de rolagem de página (ex: 'rola para baixo', 'sobe')",
-          voltar: "Comando de recuo no histórico (ex: 'volta para a página anterior')",
-          avancar: "Comando de avanço no histórico (ex: 'avança para a próxima página')",
-          recarregar: "Comando de recarregamento (ex: 'atualiza a página', 'recarregar')",
-          nenhum: "Palavras soltas, conversas paralelas, sons de fundo ou falas sem comando explícito de ação"
+          abrir_site: "Explicit voice command to open a website or web service (for example: 'abre o YouTube', 'acessa o GitHub')", // i18n-exempt: pt-BR voice-input examples
+          pesquisar: "Explicit voice command to search for a term (for example: 'pesquisa bolo de cenoura', 'busca notícias')", // i18n-exempt: pt-BR voice-input examples
+          clicar_elemento: "Command to click a link, button, video, or element by ordinal or visible text (for example: 'clica no terceiro link', 'clica em Entrar')", // i18n-exempt: pt-BR voice-input examples
+          analisar_tela: "Command to analyze the active screen or image with ALR computer vision (for example: 'analisa a tela')", // i18n-exempt: pt-BR voice-input example
+          trocar_aba: "Command to switch browser tabs (for example: 'trocar de aba', 'próxima aba')", // i18n-exempt: pt-BR voice-input examples
+          fechar_aba: "Command to close the active tab (for example: 'fecha essa aba')", // i18n-exempt: pt-BR voice-input example
+          nova_aba: "Command to open a new tab (for example: 'abre nova aba')", // i18n-exempt: pt-BR voice-input example
+          rolar_pagina: "Command to scroll the page (for example: 'rola para baixo', 'sobe')", // i18n-exempt: pt-BR voice-input examples
+          voltar: "Command to go back in browser history (for example: 'volta para a página anterior')", // i18n-exempt: pt-BR voice-input example
+          avancar: "Command to go forward in browser history (for example: 'avança para a próxima página')", // i18n-exempt: pt-BR voice-input example
+          recarregar: "Command to reload the page (for example: 'atualiza a página', 'recarregar')", // i18n-exempt: pt-BR voice-input examples
+          nenhum: "Isolated words, side conversations, background sounds, or speech without an explicit action command"
         }
       }
     }
@@ -451,7 +451,7 @@ async function dispatchVoiceDecision(spokenText) {
     await executeAndRenderDecision(decisionResult, spokenText, elapsedMs);
   }
 }
-// Interpreta a resposta do /v1/systemone do ALR
+// Interpret the response from ALR /v1/systemone
 function parseAlrSystemOneResponse(data, spokenText) {
   const ans = data.answers && data.answers.action;
   if (!ans) return evaluateUniversalVoiceCommand(spokenText);
@@ -472,8 +472,8 @@ function parseAlrSystemOneResponse(data, spokenText) {
   };
 }
 
-// Avaliador Universal Aberto de Comandos (Sem mapa pré-definido rígido)
-// Avaliador de Fallback Calibrado
+// Open-ended general-purpose command evaluator (no rigid predefined map)
+// Calibrated fallback evaluator
 function evaluateUniversalVoiceCommand(text) {
   const lower = text.toLowerCase();
   let action = "nenhum";
@@ -486,10 +486,10 @@ function evaluateUniversalVoiceCommand(text) {
     nenhum: 1.0,
   };
 
-  const hasOpenVerb = /\b(abre|abrir|acessa|acessar|entra no|entra na|ir para)\b/i.test(lower);
-  const hasSearchVerb = /\b(pesquisa|pesquisar|busca|buscar|procura|procurar)\b/i.test(lower);
+  const hasOpenVerb = /\b(abre|abrir|acessa|acessar|entra no|entra na|ir para)\b/i.test(lower); // i18n-exempt: supported pt-BR voice commands
+  const hasSearchVerb = /\b(pesquisa|pesquisar|busca|buscar|procura|procurar)\b/i.test(lower); // i18n-exempt: supported pt-BR voice commands
   const hasClickVerb = /\b(clica|clicar|clique|seleciona|selecionar|aperta|apertar)\b/i.test(lower);
-  const hasVisionVerb = lower.includes("analisa a tela") || lower.includes("analisar tela") || lower.includes("o que tem na tela") || lower.includes("analisa essa imagem") || lower.includes("extrair cores");
+  const hasVisionVerb = lower.includes("analisa a tela") || lower.includes("analisar tela") || lower.includes("o que tem na tela") || lower.includes("analisa essa imagem") || lower.includes("extrair cores"); // i18n-exempt: supported pt-BR voice commands
 
   if (hasVisionVerb) {
     action = "analisar_tela";
@@ -507,31 +507,31 @@ function evaluateUniversalVoiceCommand(text) {
     action = "pesquisar";
     probs.pesquisar = 1.0;
     probs.nenhum = 0.0;
-  } else if (lower.includes("trocar de aba") || lower.includes("mudar de aba") || lower.includes("muda de aba") || lower.includes("próxima aba") || lower.includes("aba anterior")) {
+  } else if (lower.includes("trocar de aba") || lower.includes("mudar de aba") || lower.includes("muda de aba") || lower.includes("próxima aba") || lower.includes("aba anterior")) { // i18n-exempt: supported pt-BR voice commands
     action = "trocar_aba";
     probs.trocar_aba = 1.0;
     probs.nenhum = 0.0;
-  } else if (lower.includes("fecha a aba") || lower.includes("fechar aba") || lower.includes("fecha essa aba")) {
+  } else if (lower.includes("fecha a aba") || lower.includes("fechar aba") || lower.includes("fecha essa aba")) { // i18n-exempt: supported pt-BR voice commands
     action = "fechar_aba";
     probs.fechar_aba = 1.0;
     probs.nenhum = 0.0;
-  } else if (lower.includes("nova aba") || lower.includes("nova guia")) {
+  } else if (lower.includes("nova aba") || lower.includes("nova guia")) { // i18n-exempt: supported pt-BR voice commands
     action = "nova_aba";
     probs.nova_aba = 1.0;
     probs.nenhum = 0.0;
-  } else if (lower.includes("volta") || lower.includes("voltar") || lower.includes("página anterior")) {
+  } else if (lower.includes("volta") || lower.includes("voltar") || lower.includes("página anterior")) { // i18n-exempt: supported pt-BR voice commands
     action = "voltar";
     probs.voltar = 1.0;
     probs.nenhum = 0.0;
-  } else if (lower.includes("avança") || lower.includes("avançar")) {
+  } else if (lower.includes("avança") || lower.includes("avançar")) { // i18n-exempt: supported pt-BR voice commands
     action = "avancar";
     probs.avancar = 1.0;
     probs.nenhum = 0.0;
-  } else if (lower.includes("recarrega") || lower.includes("atualiza a página") || lower.includes("dar f5")) {
+  } else if (lower.includes("recarrega") || lower.includes("atualiza a página") || lower.includes("dar f5")) { // i18n-exempt: supported pt-BR voice commands
     action = "recarregar";
     probs.recarregar = 1.0;
     probs.nenhum = 0.0;
-  } else if (lower.includes("rola para") || lower.includes("rolar para") || lower.includes("desce a página") || lower.includes("sobe a página")) {
+  } else if (lower.includes("rola para") || lower.includes("rolar para") || lower.includes("desce a página") || lower.includes("sobe a página")) { // i18n-exempt: supported pt-BR voice commands
     action = "rolar_pagina";
     probs.rolar_pagina = 1.0;
     probs.nenhum = 0.0;
@@ -548,94 +548,93 @@ function evaluateUniversalVoiceCommand(text) {
   };
 }
 
-// Resolução Dinâmica e Aberta de Parâmetros (Qualquer URL, Qualquer Termo)
+// Resolve parameters dynamically for any URL or search term
 function resolveUniversalActionParameters(action, text) {
   const lower = text.toLowerCase();
 
   switch (action) {
     case "abrir_site": {
-      // Remove gatilhos verbais estritos
-      let target = text.replace(/^(por favor\s+)?(abre o site do|abre o site da|abre o portal do|abre o portal da|abre a página do|abre a página da|abre o|abre a|abrir o|abrir a|acessa o|acessa a|acessar o|acessar a|entra no|entra na|ir para o|ir para a|ir para|abre|abrir|acessa|acessar)\s+/gi, "").trim();
-      target = target.replace(/(\s+para mim|\s+por favor|\s+agora)$/gi, "").trim();
+      // Remove strict Portuguese voice-command prefixes
+      let target = text.replace(/^(por favor\s+)?(abre o site do|abre o site da|abre o portal do|abre o portal da|abre a página do|abre a página da|abre o|abre a|abrir o|abrir a|acessa o|acessa a|acessar o|acessar a|entra no|entra na|ir para o|ir para a|ir para|abre|abrir|acessa|acessar)\s+/gi, "").trim(); // i18n-exempt: supported pt-BR voice-command prefixes
+      target = target.replace(/(\s+para mim|\s+por favor|\s+agora)$/gi, "").trim(); // i18n-exempt: supported pt-BR voice-command suffixes
 
       if (!target || target.length < 2) {
-        return { command: "none", params: {}, displayText: "aguardando nome do site" };
+        return { command: "none", params: {}, displayText: "Waiting for a website name" };
       }
 
-      // Exige verbo imperativo na fala original
-      const hasNavigationVerb = /\b(abre|abrir|acessa|acessar|entra no|entra na|ir para)\b/i.test(text);
+      // Require a navigation verb in the original speech
+      const hasNavigationVerb = /\b(abre|abrir|acessa|acessar|entra no|entra na|ir para)\b/i.test(text); // i18n-exempt: supported pt-BR voice commands
       if (!hasNavigationVerb) {
-        return { command: "none", params: {}, displayText: "comando incompleto (falta verbo de navegação)" };
+        return { command: "none", params: {}, displayText: "Incomplete command (navigation verb required)" };
       }
 
       const tLower = target.toLowerCase();
 
-      // Serviços canônicos conhecidos
+      // Known canonical services
       if (tLower.includes("youtube")) {
-        return { command: "abrir_site", params: { url: "https://www.youtube.com" }, displayText: "abriu YouTube" };
+        return { command: "abrir_site", params: { url: "https://www.youtube.com" }, displayText: "Opened YouTube" };
       }
       if (tLower === "google" || tLower === "o google") {
-        return { command: "abrir_site", params: { url: "https://www.google.com" }, displayText: "abriu Google" };
+        return { command: "abrir_site", params: { url: "https://www.google.com" }, displayText: "Opened Google" };
       }
-      if (tLower.includes("trading desk") || tLower.includes("mesa de trading") || tLower.includes("cockpit")) {
-        return { command: "abrir_site", params: { url: "http://localhost:3800" }, displayText: "abriu Trading Desk (Porta 3800)" };
+      if (tLower.includes("trading desk") || tLower.includes("mesa de trading") || tLower.includes("cockpit")) { // i18n-exempt: supported pt-BR voice phrase
+        return { command: "abrir_site", params: { url: "http://localhost:3800" }, displayText: "Opened Trading Desk (port 3800)" };
       }
       if (tLower.includes("playground") || tLower.includes("alr web")) {
-        return { command: "abrir_site", params: { url: "http://localhost:3000" }, displayText: "abriu Playground ALR (Porta 3000)" };
+        return { command: "abrir_site", params: { url: "http://localhost:3000" }, displayText: "Opened ALR Playground (port 3000)" };
       }
-      if (tLower.includes("mercado livre")) {
-        return { command: "abrir_site", params: { url: "https://www.mercadolivre.com.br" }, displayText: "abriu Mercado Livre" };
+      if (tLower.includes("mercado livre")) { // i18n-exempt: supported pt-BR voice phrase and brand name
+        return { command: "abrir_site", params: { url: "https://www.mercadolivre.com.br" }, displayText: "Opened Mercado Livre" }; // i18n-exempt: official brand name and Brazilian domain
       }
       if (tLower.includes("github")) {
-        return { command: "abrir_site", params: { url: "https://github.com" }, displayText: "abriu GitHub" };
+        return { command: "abrir_site", params: { url: "https://github.com" }, displayText: "Opened GitHub" };
       }
       if (tLower.includes("binance")) {
-        return { command: "abrir_site", params: { url: "https://www.binance.com" }, displayText: "abriu Binance" };
+        return { command: "abrir_site", params: { url: "https://www.binance.com" }, displayText: "Opened Binance" };
       }
-      if (tLower.includes("wikipedia") || tLower.includes("wikipédia")) {
-        return { command: "abrir_site", params: { url: "https://pt.wikipedia.org" }, displayText: "abriu Wikipédia" };
+      if (tLower.includes("wikipedia") || tLower.includes("wikipédia")) { // i18n-exempt: supported localized voice phrase
+        return { command: "abrir_site", params: { url: "https://pt.wikipedia.org" }, displayText: "Opened Wikipedia" };
       }
       if (tLower.includes("g1") || tLower.includes("globo")) {
-        return { command: "abrir_site", params: { url: "https://g1.globo.com" }, displayText: "abriu G1 Notícias" };
+        return { command: "abrir_site", params: { url: "https://g1.globo.com" }, displayText: "Opened G1 News" };
       }
       if (tLower.includes("netflix")) {
-        return { command: "abrir_site", params: { url: "https://www.netflix.com" }, displayText: "abriu Netflix" };
+        return { command: "abrir_site", params: { url: "https://www.netflix.com" }, displayText: "Opened Netflix" };
       }
       if (tLower.includes("chatgpt") || tLower.includes("openai")) {
-        return { command: "abrir_site", params: { url: "https://chatgpt.com" }, displayText: "abriu ChatGPT" };
+        return { command: "abrir_site", params: { url: "https://chatgpt.com" }, displayText: "Opened ChatGPT" };
       }
-      if (tLower.includes("banco central") || tLower.includes("bcb")) {
-        return { command: "abrir_site", params: { url: "https://www.bcb.gov.br" }, displayText: "abriu Banco Central do Brasil" };
+      if (tLower.includes("banco central") || tLower.includes("bcb")) { // i18n-exempt: supported pt-BR voice phrase
+        return { command: "abrir_site", params: { url: "https://www.bcb.gov.br" }, displayText: "Opened the Central Bank of Brazil" };
       }
 
-      // Se for domínio explícito com TLD válido
+      // If the target is a domain with a valid TLD
       if (target.includes(".") && !target.endsWith(".") && !target.includes(" ")) {
         const url = target.startsWith("http") ? target : `https://${target}`;
-        return { command: "abrir_site", params: { url }, displayText: `abriu ${target}` };
+        return { command: "abrir_site", params: { url }, displayText: `Opened ${target}` };
       }
 
-      // Para qualquer outro termo de site/serviço que não possui domínio com ponto:
-      // Em vez de inventar um domínio fake com .com.br, pesquisa no Google!
+      // For other site or service names without a domain, search Google instead of inventing a .com.br URL.
       return {
         command: "pesquisar",
         params: { query: target, platform: "google" },
-        displayText: `pesquisou "${target}" no Google`,
+        displayText: `Searched Google for "${target}"`,
       };
     }
 
     case "clicar_elemento": {
       const ordinalsMap = {
-        "primeiro": 0, "1º": 0, "1o": 0, "primeira": 0,
-        "segundo": 1, "2º": 1, "2o": 1, "segunda": 1,
-        "terceiro": 2, "3º": 2, "3o": 2, "terceira": 2,
-        "quarto": 3, "4º": 3, "4o": 3, "quarta": 3,
-        "quinto": 4, "5º": 4, "5o": 4, "quinta": 4,
-        "sexto": 5, "6º": 5, "6o": 5,
-        "setimo": 6, "sétimo": 6, "7º": 6,
-        "oitavo": 7, "8º": 7,
-        "nono": 8, "9º": 8,
-        "decimo": 9, "décimo": 9, "10º": 9,
-        "ultimo": 999, "último": 999,
+        "primeiro": 0, "1º": 0, "1o": 0, "primeira": 0, // i18n-exempt: supported pt-BR ordinal inputs
+        "segundo": 1, "2º": 1, "2o": 1, "segunda": 1, // i18n-exempt: supported pt-BR ordinal inputs
+        "terceiro": 2, "3º": 2, "3o": 2, "terceira": 2, // i18n-exempt: supported pt-BR ordinal inputs
+        "quarto": 3, "4º": 3, "4o": 3, "quarta": 3, // i18n-exempt: supported pt-BR ordinal inputs
+        "quinto": 4, "5º": 4, "5o": 4, "quinta": 4, // i18n-exempt: supported pt-BR ordinal inputs
+        "sexto": 5, "6º": 5, "6o": 5, // i18n-exempt: supported pt-BR ordinal inputs
+        "setimo": 6, "sétimo": 6, "7º": 6, // i18n-exempt: supported pt-BR ordinal inputs
+        "oitavo": 7, "8º": 7, // i18n-exempt: supported pt-BR ordinal inputs
+        "nono": 8, "9º": 8, // i18n-exempt: supported pt-BR ordinal inputs
+        "decimo": 9, "décimo": 9, "10º": 9, // i18n-exempt: supported pt-BR ordinal inputs
+        "ultimo": 999, "último": 999, // i18n-exempt: supported pt-BR ordinal inputs
       };
 
       let matchedOrdinal = null;
@@ -652,56 +651,58 @@ function resolveUniversalActionParameters(action, text) {
 
       if (matchedOrdinal !== null) {
         let targetType = "link";
-        if (lower.includes("video") || lower.includes("vídeo")) targetType = "video";
-        else if (lower.includes("botao") || lower.includes("botão")) targetType = "button";
+        if (lower.includes("video") || lower.includes("vídeo")) targetType = "video"; // i18n-exempt: supported localized voice terms
+        else if (lower.includes("botao") || lower.includes("botão")) targetType = "button"; // i18n-exempt: supported pt-BR voice terms
 
         return {
           command: "clicar_elemento",
           params: { mode: "ordinal", index: ordinalIndex, targetType },
-          displayText: `clicou no ${matchedOrdinal} ${targetType}`,
+          displayText: matchedOrdinal === "ultimo" || matchedOrdinal === "último" // i18n-exempt: supported pt-BR voice input
+            ? `Clicked the last ${targetType}`
+            : `Clicked item ${ordinalIndex + 1} (${targetType})`,
         };
       }
 
-      let cleanTarget = text.replace(/^(por favor\s+)?(clica no botão|clica no|clica na|clica em|clicar no|clicar na|clicar em|clique no|clique na|clique em|clica|clicar|clique|seleciona|selecionar)\s+/gi, "").trim();
-      cleanTarget = cleanTarget.replace(/(\s+para mim|\s+por favor)$/gi, "").trim();
+      let cleanTarget = text.replace(/^(por favor\s+)?(clica no botão|clica no|clica na|clica em|clicar no|clicar na|clicar em|clique no|clique na|clique em|clica|clicar|clique|seleciona|selecionar)\s+/gi, "").trim(); // i18n-exempt: supported pt-BR click-command prefixes
+      cleanTarget = cleanTarget.replace(/(\s+para mim|\s+por favor)$/gi, "").trim(); // i18n-exempt: supported pt-BR command suffixes
 
       if (cleanTarget.length >= 2) {
         return {
           command: "clicar_elemento",
           params: { mode: "text", text: cleanTarget },
-          displayText: `clicou em "${cleanTarget}"`,
+          displayText: `Clicked "${cleanTarget}"`,
         };
       }
 
-      return { command: "none", params: {}, displayText: "aguardando elemento para clicar" };
+      return { command: "none", params: {}, displayText: "Waiting for an element to click" };
     }
 
     case "analisar_tela": {
       return {
         command: "analisar_tela",
         params: { backendUrl: state.backendUrl },
-        displayText: "analisou a tela via ALR Vision",
+        displayText: "Analyzed the screen with ALR Vision",
       };
     }
 
     case "pesquisar": {
-      // Extrai qualquer termo livre removendo gatilhos
-      let query = text.replace(/agora pesquisa|pesquisa por|pesquisar por|pesquisa|pesquisar|busca por|buscar por|busca|buscar|procura por|procurar por|procura|procurar/gi, "").trim();
-      query = query.replace(/para mim|por favor/gi, "").trim();
+      // Extract a free-form search term by removing Portuguese command prefixes
+      let query = text.replace(/agora pesquisa|pesquisa por|pesquisar por|pesquisa|pesquisar|busca por|buscar por|busca|buscar|procura por|procurar por|procura|procurar/gi, "").trim(); // i18n-exempt: supported pt-BR search commands
+      query = query.replace(/para mim|por favor/gi, "").trim(); // i18n-exempt: supported pt-BR command suffixes
 
       let platform = "web";
-      if (lower.includes("no youtube") || lower.includes("pelo youtube")) {
-        query = query.replace(/no youtube|pelo youtube/gi, "").trim();
+      if (lower.includes("no youtube") || lower.includes("pelo youtube")) { // i18n-exempt: supported pt-BR search phrases
+        query = query.replace(/no youtube|pelo youtube/gi, "").trim(); // i18n-exempt: supported pt-BR search phrases
         platform = "youtube";
-      } else if (lower.includes("no mercado livre") || lower.includes("pelo mercado livre")) {
-        query = query.replace(/no mercado livre|pelo mercado livre/gi, "").trim();
+      } else if (lower.includes("no mercado livre") || lower.includes("pelo mercado livre")) { // i18n-exempt: supported pt-BR search phrases
+        query = query.replace(/no mercado livre|pelo mercado livre/gi, "").trim(); // i18n-exempt: supported pt-BR search phrases
         platform = "mercadolivre";
       }
 
-      const cleanQuery = query.replace(/^por\s+/i, "").trim();
-      let display = `pesquisou "${cleanQuery}"`;
-      if (platform === "youtube") display = `pesquisou "${cleanQuery}" no YouTube`;
-      if (platform === "mercadolivre") display = `pesquisou "${cleanQuery}" no Mercado Livre`;
+      const cleanQuery = query.replace(/^por\s+/i, "").trim(); // i18n-exempt: supported pt-BR command prefix
+      let display = `Searched for "${cleanQuery}"`;
+      if (platform === "youtube") display = `Searched YouTube for "${cleanQuery}"`;
+      if (platform === "mercadolivre") display = `Searched Mercado Livre for "${cleanQuery}"`; // i18n-exempt: official brand name
 
       return {
         command: "pesquisar",
@@ -711,41 +712,60 @@ function resolveUniversalActionParameters(action, text) {
     }
 
     case "trocar_aba": {
-      const dir = (lower.includes("anterior") || lower.includes("voltar aba")) ? "anterior" : "proxima";
-      return { command: "trocar_aba", params: { direction: dir }, displayText: "trocou de aba" };
+      const dir = (lower.includes("anterior") || lower.includes("voltar aba")) ? "anterior" : "proxima"; // i18n-exempt: stable pt-BR direction values
+      return { command: "trocar_aba", params: { direction: dir }, displayText: "Switched tabs" };
     }
 
     case "fechar_aba": {
-      return { command: "fechar_aba", params: {}, displayText: "fechou a aba ativa" };
+      return { command: "fechar_aba", params: {}, displayText: "Closed the active tab" };
     }
 
     case "nova_aba": {
-      return { command: "nova_aba", params: {}, displayText: "abriu uma nova aba" };
+      return { command: "nova_aba", params: {}, displayText: "Opened a new tab" };
     }
 
     case "voltar": {
-      return { command: "voltar", params: {}, displayText: "voltou para a página anterior" };
+      return { command: "voltar", params: {}, displayText: "Went back one page" };
     }
 
     case "avancar": {
-      return { command: "avancar", params: {}, displayText: "avançou para a próxima página" };
+      return { command: "avancar", params: {}, displayText: "Went forward one page" };
     }
 
     case "recarregar": {
-      return { command: "recarregar", params: {}, displayText: "recarregou a página" };
+      return { command: "recarregar", params: {}, displayText: "Reloaded the page" };
     }
 
     case "rolar_pagina": {
-      const dir = (lower.includes("cima") || lower.includes("sobe")) ? "cima" : "baixo";
-      return { command: "rolar_pagina", params: { direction: dir }, displayText: `rolou a página para ${dir}` };
+      const dir = (lower.includes("cima") || lower.includes("sobe")) ? "cima" : "baixo"; // i18n-exempt: stable pt-BR direction values
+      return { command: "rolar_pagina", params: { direction: dir }, displayText: `Scrolled ${dir === "cima" ? "up" : "down"}` };
     }
 
     default:
-      return { command: "none", params: {}, displayText: "aguardando comando" };
+      return { command: "none", params: {}, displayText: "Waiting for a command" };
   }
 }
 
-// Executa o comando via Background e Atualiza a Interface
+function translateVisionColor(name) {
+  const value = String(name || "").trim();
+  if (!value) return "not available";
+  const normalized = value.toLocaleLowerCase("pt-BR");
+  const englishNames = new Set(["red", "orange", "yellow", "green", "blue", "purple", "pink", "brown", "black", "white", "gray", "grey", "cyan", "turquoise", "magenta", "beige"]);
+  if (englishNames.has(normalized)) return value;
+
+  // i18n-exempt:start - Portuguese labels returned by the vision endpoint
+  const localizedNames = {
+    vermelho: "red", vermelha: "red", laranja: "orange", amarelo: "yellow", amarela: "yellow",
+    verde: "green", azul: "blue", roxo: "purple", roxa: "purple", rosa: "pink", marrom: "brown",
+    preto: "black", preta: "black", branco: "white", branca: "white", cinza: "gray", cinzento: "gray",
+    ciano: "cyan", turquesa: "turquoise", magenta: "magenta", bege: "beige",
+  };
+  // i18n-exempt:end
+
+  return localizedNames[normalized] || "detected";
+}
+
+// Execute the command through the background worker and update the interface
 async function executeAndRenderDecision(dec, spokenText, elapsedMs) {
   try {
     const isLegitimateAction = dec.action !== "nenhum" && dec.browserCommand !== "none" && dec.confidence >= state.confidenceThreshold;
@@ -760,8 +780,8 @@ async function executeAndRenderDecision(dec, spokenText, elapsedMs) {
         }, (response) => {
           if (response && response.success && response.report) {
             const rep = response.report;
-            const colorInfo = rep.colors ? (rep.colors.dominant_color_name_pt || "analisada") : "analisada";
-            const displayReport = `✓ Tela analisada: cor dominante ${colorInfo} (${rep.brightness_desc || "luminosidade normal"})`;
+            const colorInfo = translateVisionColor(rep.colors?.dominant_color_name_en || rep.colors?.dominant_color_name_pt);
+            const displayReport = `✓ Screen analyzed. Dominant color: ${colorInfo}.`;
             els.decisionActionDesc.textContent = displayReport;
 
             addLogEntry({
@@ -791,14 +811,14 @@ async function executeAndRenderDecision(dec, spokenText, elapsedMs) {
       archiveCurrentSpeechBubble(spokenText);
 
       els.decisionCard.className = "decision-card state-acted";
-      els.decisionTimeBadge.textContent = `decidido em ${Math.round(elapsedMs)} ms`;
-      els.decisionStatusTitle.textContent = "AGIU";
+      els.decisionTimeBadge.textContent = `decided in ${Math.round(elapsedMs)} ms`;
+      els.decisionStatusTitle.textContent = "ACTED";
       els.decisionActionDesc.textContent = dec.displayAction;
     } else {
       els.decisionCard.className = "decision-card state-waiting";
       els.decisionTimeBadge.textContent = `${Math.round(elapsedMs)} ms`;
-      els.decisionStatusTitle.textContent = "AGUARDANDO";
-      els.decisionActionDesc.textContent = "Comando não executado (certeza insuficiente ou sem ação clara).";
+      els.decisionStatusTitle.textContent = "WAITING";
+      els.decisionActionDesc.textContent = "Command not executed (confidence too low or no clear action).";
     }
 
     els.decisionSpeechQuote.style.display = "block";
@@ -811,7 +831,7 @@ async function executeAndRenderDecision(dec, spokenText, elapsedMs) {
   }
 }
 
-// Renderiza as barras horizontais no Card
+// Render horizontal probability bars on the card
 function renderIntentionBars(probabilities, winningAction) {
   els.intentionBarsSection.style.display = "flex";
   els.intentionBarsList.innerHTML = "";
@@ -827,7 +847,7 @@ function renderIntentionBars(probabilities, winningAction) {
   topItems.forEach(([actionName, probVal]) => {
     const isWinner = actionName === winningAction;
     const formattedLabel = formatIntentionLabel(actionName);
-    const formattedProb = probVal.toFixed(2).replace(".", ",");
+    const formattedProb = probVal.toFixed(2);
 
     const row = document.createElement("div");
     row.className = `intention-bar-row ${isWinner ? "winner" : ""}`;
@@ -841,20 +861,20 @@ function renderIntentionBars(probabilities, winningAction) {
 
 function formatIntentionLabel(raw) {
   const map = {
-    abrir_site: "abrir site",
-    pesquisar: "pesquisar",
-    trocar_aba: "trocar de aba",
-    fechar_aba: "fechar aba",
-    nova_aba: "nova aba",
-    voltar: "voltar",
-    avancar: "avançar",
-    rolar_pagina: "rolar página",
-    nenhum: "nenhum"
+    abrir_site: "open site",
+    pesquisar: "search",
+    trocar_aba: "switch tab",
+    fechar_aba: "close tab",
+    nova_aba: "new tab",
+    voltar: "back",
+    avancar: "forward",
+    rolar_pagina: "scroll page",
+    nenhum: "none"
   };
   return map[raw] || raw.replace("_", " ");
 }
 
-// Arquiva balão de fala anterior
+// Archive the previous speech bubble
 function archiveCurrentSpeechBubble(text) {
   const existing = document.getElementById("current-live-bubble");
   if (existing) {
@@ -864,7 +884,7 @@ function archiveCurrentSpeechBubble(text) {
   }
 }
 
-// Adiciona um item ao Log de Ações Executadas
+// Add an item to the executed-action log
 function addLogEntry(entry) {
   state.actionsLog.unshift(entry);
   if (state.actionsLog.length > 50) {
@@ -878,14 +898,14 @@ function addLogEntry(entry) {
   renderActionsLog();
 }
 
-// Renderiza a lista visual de histórico de ações
+// Render the visible action history
 function renderActionsLog() {
   if (!els.actionsLogList) return;
 
   els.logCountChip.textContent = state.actionsLog.length;
 
   if (state.actionsLog.length === 0) {
-    els.actionsLogList.innerHTML = `<div class="log-empty-msg">Nenhuma ação realizada nesta sessão. Fale um comando para iniciar.</div>`;
+    els.actionsLogList.innerHTML = `<div class="log-empty-msg">No actions in this session yet. Say a command to get started.</div>`;
     return;
   }
 
@@ -903,8 +923,8 @@ function renderActionsLog() {
         <div class="log-card-heard">"${item.heard}"</div>
         <div class="log-card-executed">✓ ${item.executed}</div>
         <div class="log-card-meta">
-          <span>Latência: ${latText}</span>
-          <span style="color: var(--accent-green);">Custo: $0.00</span>
+          <span>Latency: ${latText}</span>
+          <span style="color: var(--accent-green);">Cost: $0.00</span>
         </div>
       </div>
     `;
@@ -919,7 +939,7 @@ function formatCurrentTime() {
   return `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
 }
 
-// Atualiza o painel de métricas no dashboard
+// Update the dashboard metrics
 function updateMetricsTelemetry(lastMs) {
   els.valLastDecision.textContent = lastMs < 1 ? `${Math.round(lastMs * 1000)} µs` : `${Math.round(lastMs)} ms`;
 

@@ -1,4 +1,4 @@
-// Content script para ALR Voz: Automação Total em Página, Cliques Semânticos & Ordinais
+// ALR Voice content script: page automation, semantic clicks, and ordinal selection
 
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (message.type === "CLICK_ORDINAL") {
@@ -26,9 +26,9 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
       window.scrollTo({ top: 0, behavior: "smooth" });
       sendResponse({ success: true, scrolled: "topo" });
       return true;
-    } else if (message.direction === "fim") {
+  } else if (message.direction === "fim") { // i18n-exempt: stable internal direction value
       window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" });
-      sendResponse({ success: true, scrolled: "fim" });
+    sendResponse({ success: true, scrolled: "fim" }); // i18n-exempt: stable internal direction value
       return true;
     }
     window.scrollBy({ top: delta, behavior: "smooth" });
@@ -37,12 +37,12 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   }
 });
 
-// Executa clique no N-ésimo elemento visível (ordinal: 1º, 2º, 3º, etc.)
+// Click the Nth visible element (ordinal: 1st, 2nd, 3rd, and so on)
 function performOrdinalClick(targetType, index) {
   let candidates = [];
 
   if (targetType === "video" || window.location.hostname.includes("youtube.com")) {
-    // Alvos específicos do YouTube para vídeos e miniaturas
+// YouTube-specific targets for videos and thumbnails
     candidates = Array.from(document.querySelectorAll(
       "ytd-rich-item-renderer a#thumbnail, ytd-video-renderer a#thumbnail, ytd-video-renderer a#video-title, a#thumbnail, ytd-grid-video-renderer a#thumbnail"
     ));
@@ -56,18 +56,18 @@ function performOrdinalClick(targetType, index) {
   }
 
   if (candidates.length === 0) {
-    // Busca geral por links visíveis com href
+// General search for visible links with an href
     candidates = Array.from(document.querySelectorAll("a[href]")).filter(a => {
       const href = a.getAttribute("href") || "";
       return href && !href.startsWith("#") && !href.startsWith("javascript:");
     });
   }
 
-  // Filtra apenas os que estão visíveis no DOM
+// Keep only elements visible in the DOM
   const visible = candidates.filter(isElementVisible);
 
   if (visible.length === 0) {
-    return { success: false, reason: "Nenhum elemento visível encontrado na página" };
+    return { success: false, reason: "No visible element was found on the page" };
   }
 
   const targetIndex = Math.min(Math.max(0, index), visible.length - 1);
@@ -76,12 +76,12 @@ function performOrdinalClick(targetType, index) {
   return triggerElementClick(targetElement, `elemento ordinal #${targetIndex + 1}`);
 }
 
-// Clica em botão ou link procurando pelo texto visível
+// Click a button or link by its visible text
 function performClickByText(text) {
-  if (!text || text.length < 2) return { success: false, reason: "Texto de busca vazio" };
+  if (!text || text.length < 2) return { success: false, reason: "Search text is empty" };
   const targetNorm = normalizeText(text);
 
-  // Seleciona botões, links e elementos com role button
+// Select buttons, links, and elements with the button role
   const elements = Array.from(document.querySelectorAll(
     "button, a, [role='button'], input[type='button'], input[type='submit'], [tabindex='0']"
   )).filter(isElementVisible);
@@ -112,20 +112,20 @@ function performClickByText(text) {
     return triggerElementClick(bestMatch, `texto: "${text}"`);
   }
 
-  return { success: false, reason: `Nenhum elemento visível com o texto "${text}" foi encontrado.` };
+    return { success: false, reason: `No visible element with the text "${text}" was found.` };
 }
 
-// Dispara eventos reais de clique com animação de destaque visual
+// Dispatch real click events with a visual highlight animation
 function triggerElementClick(element, description) {
   if (!element) return { success: false };
 
-  // Rola suavemente até o elemento
+// Smoothly scroll to the element
   element.scrollIntoView({ behavior: "smooth", block: "center" });
 
-  // Destaque visual temporário (halo verde) para o usuário enxergar onde o ALR clicou
+// Brief green halo shows the user where ALR clicked
   highlightElement(element);
 
-  // Dispara sequência completa de eventos do mouse
+// Dispatch the full sequence of mouse events
   const mouseOpts = { bubbles: true, cancelable: true, view: window };
   element.dispatchEvent(new MouseEvent("mouseenter", mouseOpts));
   element.dispatchEvent(new MouseEvent("mouseover", mouseOpts));
@@ -159,14 +159,14 @@ function highlightElement(el) {
   }, 1200);
 }
 
-// Localiza um campo de busca nativo na página e submete
+// Find and submit a native search field on the page
 function performInPageSearch(query) {
   const searchSelectors = [
     'input[name="search_query"]', // YouTube
     'input#search',               // YouTube
     'textarea[name="q"]',         // Google
     'input[name="q"]',            // Google
-    'input[type="search"]',       // Genérico HTML5
+    'input[type="search"]',       // Generic HTML5 search field
     'input[placeholder*="pesquisar" i]',
     'input[placeholder*="buscar" i]',
     'input[placeholder*="search" i]',

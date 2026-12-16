@@ -331,8 +331,9 @@ def main() -> None:
             {0: "descartar"},
         ),
         (
-            "Grep · 'frete' em src/checkout/cupom.ts — linha 42: if (cupom) "
-            "frete = calcularFrete(); // aplica cupom antes do frete grátis",
+            "Read · src/checkout/cupom.ts — 180 linhas · versão atual do arquivo "
+            "que será editado (linha 42: if (cupom) frete = calcularFrete(); // "
+            "aplica cupom antes do frete grátis). — passo 8 · 2.100 tokens",
             {0: "manter", 1: True},
         ),
     ]
@@ -370,7 +371,7 @@ def main() -> None:
             },
         ),
         (
-            "O governo federal deve criar uma campanha nacional para reduzir o "
+            "O governo federal deve criar uma campanha para reduzir o "
             "desperdício de alimentos.",
             {
                 "c5": "parcial",
@@ -440,7 +441,7 @@ def main() -> None:
                 "agente": False,
                 "acao": False,
                 "meio": False,
-                "finalidade": True,
+                "finalidade": False,
                 "detalhamento": False,
             },
         ),

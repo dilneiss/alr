@@ -26,7 +26,12 @@ const MUNDO_L = 1600, MUNDO_A = 900;
 const PROF = { longe: 0.22, meio: 0.55, perto: 1, frente: 1.35, luzes: 0.55 };
 const CHAO_PERS = 716, CHAO_FUNDO = 664, CHAO_FRENTE = 742;
 const ESCALA = { personagem: 1.25, objeto: 1.1 };      // tamanho em cena (o catálogo guarda a altura-base)
-const FALAS_ACAO = { parado: 'parado', andando: 'andando', correndo: 'correndo', pulando: 'pulando', voando: 'voando', nadando: 'nadando', dormindo: 'dormindo', dancando: 'dançando', chorando: 'chorando', rindo: 'rindo', com_medo: 'com medo', bravo: 'bravo', comendo: 'comendo' };
+const FALAS_ACAO = { parado: 'standing still', andando: 'walking', correndo: 'running', pulando: 'jumping', voando: 'flying', nadando: 'swimming', dormindo: 'sleeping', dancando: 'dancing', chorando: 'crying', rindo: 'laughing', com_medo: 'scared', bravo: 'angry', comendo: 'eating' };
+// UI labels use stable catalog IDs; nome/apelidos remain Brazilian Portuguese for speech matching.
+const ROTULOS_CATALOGO_EN = {
+  menina: 'girl', menino: 'boy', vovo: 'grandmother', cachorro: 'dog', gato: 'cat', dragao: 'dragon', robo: 'robot', alienigena: 'alien', fantasma: 'ghost', pirata: 'pirate', astronauta: 'astronaut', sereia: 'mermaid', unicornio: 'unicorn', dinossauro: 'dinosaur', coruja: 'owl', macaco: 'monkey', leao: 'lion', sapo: 'frog', pinguim: 'penguin', bruxa: 'witch', mago: 'wizard', fada: 'fairy', super_heroi: 'superhero', zumbi: 'zombie', esqueleto: 'skeleton', castelo: 'castle', casa: 'house', arvore: 'tree', palmeira: 'palm tree', barco: 'boat', foguete: 'rocket', disco_voador: 'flying saucer', carro: 'car', bolo: 'cake', presente: 'gift', bau: 'treasure chest', balao: 'balloon', flor: 'flower', cogumelo: 'mushroom', boneco_neve: 'snowman', professora: 'teacher', medico: 'doctor', enfermeira: 'nurse', bombeiro: 'firefighter', policial: 'police officer', carteiro: 'mail carrier', padeiro: 'baker', cozinheiro: 'cook', dentista: 'dentist', veterinario: 'veterinarian', engenheiro: 'engineer', cientista: 'scientist', astronomo: 'astronomer', piloto: 'pilot', motorista: 'driver', jogador: 'soccer player', bailarina: 'ballerina', cantor: 'singer', musico: 'musician', pintor: 'painter', escritor: 'writer', fotografo: 'photographer', jornalista: 'journalist', advogado: 'lawyer', juiz: 'judge', garcom: 'waiter', vendedor: 'salesperson', caixa: 'cashier', agricultor: 'farmer', pescador: 'fisher', soldado: 'soldier', guardiao: 'traffic officer', carteiro_ajudante: 'delivery person', mecanico: 'mechanic', eletricista: 'electrician', encanador: 'plumber', programador: 'programmer', professor_edf: 'PE teacher', atleta: 'athlete', nadador: 'swimmer', ciclista: 'cyclist', carteira_velha: 'elderly woman', senhor_idoso: 'elderly man', bebe: 'baby', crianca: 'child', amigo: 'friend', irmao: 'brother', mae: 'mother', pai: 'father', tio: 'uncle', primo: 'cousin', avo_idoso: 'grandfather', gemeos_id: 'twins', heroi_cidade: 'city hero', mago_real: 'party magician', palhaco: 'clown', dublador: 'host', astronauta_real: 'cosmonaut', mergulhador: 'diver', domador: 'animal trainer', guia: 'tour guide', porco: 'pig', vaca: 'cow', galinha: 'chicken', pato: 'duck', ovelha: 'sheep', cavalo: 'horse', coelho: 'rabbit', urso: 'bear', urso_polar: 'polar bear', panda: 'panda', tigre: 'tiger', elefante: 'elephant', girafa: 'giraffe', zebra: 'zebra', lobo: 'wolf', raposa: 'fox', jacare: 'alligator', tartaruga: 'turtle', polvo: 'octopus', golfinho: 'dolphin', baleia: 'whale', tubarao: 'shark', peixe: 'fish', peixe_palhaco: 'clownfish', caranguejo: 'crab', estrela_do_mar: 'starfish', formiga: 'ant', abelha: 'bee', borboleta: 'butterfly', joaninha: 'ladybug', aranha: 'spider', escorpiao: 'scorpion', cobra: 'snake', lagarto: 'lizard', tatu: 'armadillo', morcego: 'bat', aguia: 'eagle', papagaio: 'parrot', tucano: 'toucan', avestruz: 'ostrich', cisne: 'swan', pavao: 'peacock', flamingo: 'flamingo', camelo: 'camel', lama: 'llama', esquilo: 'squirrel', rato: 'mouse', hamster: 'hamster', porco_espinho: 'porcupine', gamba: 'skunk', bode: 'goat', ganso: 'goose', pintinho: 'chick', peru: 'turkey', corvo: 'crow', pomba: 'dove', minhoca: 'earthworm', caracol: 'snail', grilo: 'cricket', libelula: 'dragonfly', mochila: 'backpack', lapis: 'pencil', caderno: 'notebook', livro: 'book', bola: 'ball', bola_basquete: 'basketball', bicicleta: 'bicycle', patinete: 'scooter', skate: 'skateboard', chuteira: 'soccer cleat', chapeu: 'hat', guarda_chuva: 'umbrella', oculos: 'glasses', relogio: 'watch', telefone: 'phone', computador: 'computer', televisao: 'TV', radio: 'radio', camera: 'camera',
+};
+export const nomeExibicao = (item) => item.rotulo_en || ROTULOS_CATALOGO_EN[item.id] || item.nome;
 
 const semAcento = (s) => String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 const palavras = (t) => (String(t).match(/[\p{L}\p{N}]+/gu) || []).length;
@@ -122,7 +127,7 @@ export async function montar(api) {
 
   // painel do Jev: a fita (latência) e o que ele decidiu
   const chip = (cls, rot) => el('div', { class: 'cn-chip ' + cls, title: rot }, [el('span', { class: 'ic', 'aria-hidden': 'true' }), el('span', { class: 'tx' }), el('b', { class: 'pc mj-num' })]);
-  const chips = { lugar: chip('k-lugar', 'Lugar'), hora: chip('k-hora', 'Hora do dia'), clima: chip('k-clima', 'Tempo'), humor: chip('k-humor', 'Clima da cena') };
+  const chips = { lugar: chip('k-lugar', 'Place'), hora: chip('k-hora', 'Time of day'), clima: chip('k-clima', 'Weather'), humor: chip('k-humor', 'Scene mood') };
   const fita = el('div', { class: 'cn-fita' }, [api.fita.no]);
   const hud = el('div', { class: 'cn-hud' }, [fita, el('div', { class: 'cn-chips', 'aria-live': 'polite' }, Object.values(chips))]);
   const evento = el('div', { class: 'cn-evento', 'aria-live': 'polite', 'aria-atomic': 'true' });
@@ -136,8 +141,8 @@ export async function montar(api) {
   // teleprompter: a frase atual do roteiro, com contador e controles
   const teleFrase = el('p', { class: 'cn-tele-frase', 'aria-live': 'polite', 'aria-atomic': 'true', text: '' });
   const teleContador = el('span', { class: 'cn-tele-progresso', text: '' });
-  const teleModo = el('span', { class: 'cn-tele-modo', text: '🎙 fale a frase' });
-  const teleParar = el('button', { class: 'cn-tele-btn ghost', type: 'button', onclick: () => pararRoteiro() }, ['Parar']);
+  const teleModo = el('span', { class: 'cn-tele-modo', text: '🎙 Read the line' });
+  const teleParar = el('button', { class: 'cn-tele-btn ghost', type: 'button', onclick: () => pararRoteiro() }, ['Stop']);
   const teleprompter = el('div', { class: 'cn-teleprompter oculto' }, [
     el('div', { class: 'cn-tele-cab' }, [teleModo, teleContador]),
     teleFrase,
@@ -147,12 +152,12 @@ export async function montar(api) {
   // o roteiro é um teleprompter: aparece o texto e a pessoa conta em voz alta
   const modoDosCartoes = () => (modoMinecraft ? 'minecraft' : presetAtual === 'livre' ? 'livre' : presetAtual);
   const ROTULO_MODOS = {
-    livre: 'ou pratique com uma história livre:',
-    minecraft: 'ou pratique uma aventura no Minecraft:',
-    hubiss: 'ou pratique uma apresentação da Hubiss:',
-    celit: 'ou pratique uma apresentação do CELIT:',
-    datasnap: 'ou pratique uma apresentação do DataSnap:',
-    qualhora: 'ou pratique uma apresentação da QualHora:',
+    livre: 'or practice with a free-form story:',
+    minecraft: 'or practice a Minecraft adventure:',
+    hubiss: 'or practice a Hubiss presentation:',
+    celit: 'or practice a CELIT presentation:',
+    datasnap: 'or practice a DataSnap presentation:',
+    qualhora: 'or practice a QualHora presentation:',
   };
 
   const prontasCont = el('div', { class: 'cn-prontas' });
@@ -167,9 +172,9 @@ export async function montar(api) {
           el('button', {
             class: 'cn-cartao-acao',
             type: 'button',
-            title: 'Mostra o texto e a cena nasce conforme você conta em voz alta',
+            title: 'Show the text and watch the scene appear as you tell the story aloud',
             onclick: () => iniciarRoteiro(rot.id),
-          }, ['🎙 falar agora']),
+          }, ['🎙 Speak now']),
         ]),
       ]);
       prontasCont.append(cartao);
@@ -179,18 +184,18 @@ export async function montar(api) {
   const papel = el('div', { class: 'cn-papel' }, [
     el('div', { class: 'cn-rabiscos', 'aria-hidden': 'true', html: `<svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice"><g fill="none" stroke="#7cc8f0" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" opacity=".55"><path class="risco" d="M-20 700 C200 660 420 690 640 676 C880 660 1100 694 1340 676 C1460 668 1540 676 1620 690"/><circle class="risco" cx="230" cy="190" r="58"/><path class="risco" d="M230 106 v-26 M230 274 v26 M146 190 h-26 M314 190 h26 M170 130 l-18 -18 M290 130 l18 -18 M170 250 l-18 18 M290 250 l18 18"/><path class="risco" d="M1180 220 c-40 0 -54 -50 -14 -62 c6 -40 66 -46 82 -12 c30 -18 70 6 60 40 c34 10 30 56 -8 58 Z"/><path class="risco" d="M1330 610 l60 -130 l60 130 M1352 560 h76 M260 640 c0 -60 30 -90 60 -90 c30 0 60 30 60 90"/></g></svg>` }),
     el('div', { class: 'cn-papel-txt' }, [
-      el('p', { class: 'cn-papel-sobre', text: 'Fale e a cena nasce' }),
-      el('h2', { text: 'Era uma vez…' }),
-      el('p', { class: 'cn-papel-dica', text: 'Aperte o microfone e conte uma história: o lugar, quem aparece e o que cada um faz viram desenho enquanto você fala.' }),
+      el('p', { class: 'cn-papel-sobre', text: 'Speak and the scene appears' }),
+      el('h2', { text: 'Once upon a time…' }),
+      el('p', { class: 'cn-papel-dica', text: 'Press the microphone and tell a story: the setting, characters, and their actions become a cartoon as you speak.' }),
       prontasCont,
     ]),
   ]);
 
-  const tela = el('div', { class: 'cn-tela h-dia', role: 'img', 'aria-label': 'Cena em branco: conte uma história para ela nascer' }, [ceu, mundo, mundoLuz, mundoAtores, canvas, flash, vinheta, etiquetas, hud, papel]);
+  const tela = el('div', { class: 'cn-tela h-dia', role: 'img', 'aria-label': 'Blank scene: tell a story and watch it appear' }, [ceu, mundo, mundoLuz, mundoAtores, canvas, flash, vinheta, etiquetas, hud, papel]);
 
   const barra = api.voz.barraVoz({
-    dica: 'Aperte o microfone e conte uma história',
-    placeholder: 'Ou digite um pedaço da história e aperte Enter',
+    dica: 'Press the microphone and tell a story',
+    placeholder: 'Or type part of the story and press Enter',
     onTexto: (fin, par) => {
       mostrarLegenda(fin, par);
       if (playerAtual) alimentarLeitura(fin);
@@ -199,13 +204,13 @@ export async function montar(api) {
     // no modo leitura a fala NÃO fecha o roteiro nem reescreve a cena: ela é a leitura do texto
     onPausa: (texto) => { if (!playerAtual) aoFalar(texto); },
   });
-  const btNova = el('button', { class: 'cn-nova', type: 'button', onclick: () => { pararDemo(); pararRoteiro(); novaHistoria(); } }, ['↺ Nova história']);
+  const btNova = el('button', { class: 'cn-nova', type: 'button', onclick: () => { pararDemo(); pararRoteiro(); novaHistoria(); } }, ['↺ New story']);
   const btMinecraft = el('button', { class: 'cn-btn-minecraft' + (modoMinecraft ? ' ativo' : ''), type: 'button', onclick: () => alternarModoMinecraft() }, [
     el('span', { text: '⛏️' }),
     el('span', { class: 'cn-txt-mc', text: modoMinecraft ? 'Minecraft: ON' : 'Minecraft: OFF' }),
   ]);
   const FORMATOS_ESTUDIO = ['off', '16:9', '9:16'];
-  const ROTULOS_ESTUDIO = { 'off': '🎬 Estúdio', '16:9': '🎬 16:9 (YouTube)', '9:16': '📱 9:16 (TikTok)' };
+  const ROTULOS_ESTUDIO = { 'off': '🎬 Studio', '16:9': '🎬 16:9 (YouTube)', '9:16': '📱 9:16 (TikTok)' };
   const btEstudio = el('button', { class: 'cn-btn-estudio', type: 'button', onclick: () => alternarFormatoEstudio() }, [
     el('span', { class: 'cn-txt-estudio', text: ROTULOS_ESTUDIO['off'] }),
   ]);
@@ -216,7 +221,7 @@ export async function montar(api) {
     { id: 'celit', label: '📱 CELIT', lugar: 'loja_celit' },
     { id: 'datasnap', label: '⚡ DataSnap', lugar: 'datacenter_datasnap' },
     { id: 'qualhora', label: '⏰ QualHora', lugar: 'clinica_qualhora' },
-    { id: 'livre', label: '🎨 Modo Livre', lugar: 'praia' },
+    { id: 'livre', label: '🎨 Free Play', lugar: 'praia' },
   ];
   const barPresets = el('div', { class: 'cn-presets-marcas' });
   marcasPresets.forEach((m) => {
@@ -437,7 +442,7 @@ export async function montar(api) {
     a.el.classList.add('entra');
     palcoAtores.append(a.el);
     garantirMundo();
-    mostrarTag(a, a.item.nome, atraso + 380);
+    mostrarTag(a, nomeExibicao(a.item), atraso + 380);
     setTimeout(() => { if (!a.saindo) { if (modoMinecraft) tocarSomPop({ mudo: !som.ligado }); else som.pop(); } }, atraso + 60);
   }
 
@@ -771,9 +776,9 @@ export async function montar(api) {
     marcarChip('humor', HUM[cena.humor].icone, HUM[cena.humor].nome, mudou.humor ? p('humor') : null, mudou.humor);
   }
   function descrever() {
-    const quem = [...atores.values()].filter((a) => !a.saindo).map((a) => `${a.item.nome}${a.item.tipo === 'personagem' ? ' ' + FALAS_ACAO[a.acao] : ''}`);
-    tela.setAttribute('aria-label', papelAberto ? 'Cena em branco: conte uma história para ela nascer'
-      : `Cena: ${cena.lugar ? (LUG[cena.lugar]?.nome || cena.lugar) : 'campo'}, ${HOR[cena.hora].nome.toLowerCase()}, ${CLI[cena.clima].nome.toLowerCase()}, clima ${HUM[cena.humor].nome.toLowerCase()}. ${quem.length ? 'Em cena: ' + quem.join(', ') + '.' : 'Ninguém em cena.'}`);
+    const quem = [...atores.values()].filter((a) => !a.saindo).map((a) => `${nomeExibicao(a.item)}${a.item.tipo === 'personagem' ? ' ' + FALAS_ACAO[a.acao] : ''}`);
+    tela.setAttribute('aria-label', papelAberto ? 'Blank scene: tell a story and watch it appear'
+      : `Scene: ${cena.lugar ? (LUG[cena.lugar]?.nome || cena.lugar) : 'field'}, ${HOR[cena.hora].nome.toLowerCase()}, ${CLI[cena.clima].nome.toLowerCase()}, ${HUM[cena.humor].nome.toLowerCase()} mood. ${quem.length ? 'On stage: ' + quem.join(', ') + '.' : 'No one on stage.'}`);
   }
 
   // ---------- conversa com o Jev ----------
@@ -927,8 +932,8 @@ export async function montar(api) {
         delete alvo.expressao; delete alvo.el.dataset.expressao;
       }
     }, 750);
-    mostrarTag(alvo, '💥 ' + alvo.item.nome + ' sentiu o impacto');
-    anunciarEvento(`⚔️ ${atacante.item.nome} atingiu ${alvo.item.nome}`);
+    mostrarTag(alvo, '💥 ' + nomeExibicao(alvo.item) + ' was hit');
+    anunciarEvento(`⚔️ ${nomeExibicao(atacante.item)} hit ${nomeExibicao(alvo.item)}`);
     if (modoMinecraft) tocarSomDano({ mudo: !som.ligado });
     else som.pop();
   }
@@ -956,7 +961,7 @@ export async function montar(api) {
       else a.y = Math.max(CHAO_FUNDO, a.y - 58);
     }
     posicionar();
-    emitirChipDirecao(direcao[1], `${alvos.map((a) => a.item.nome).join(', ')} ${direcao[2]}`);
+    emitirChipDirecao(direcao[1], `${alvos.map((a) => nomeExibicao(a.item)).join(', ')} ${direcao[2]}`);
   }
   function atualizarCasaNarrada(texto) {
     if (!casaAtual) casaAtual = [...atores.values()].find((a) => !a.saindo && a.item.casa)?.item || null;
@@ -1009,7 +1014,7 @@ export async function montar(api) {
     const delta = texto.startsWith(ultimoDito) ? texto.slice(ultimoDito.length) : texto;
     ultimoDito = texto;
     if (delta.trim() && playerAtual) {
-      teleModo.textContent = '🎙 ouvindo você';
+      teleModo.textContent = '🎙 Listening to you';
       playerAtual.receberFala(delta);
     }
   }
@@ -1028,7 +1033,7 @@ export async function montar(api) {
   function aoFrase(frase, indice) {
     const total = playerAtual ? playerAtual.total : 0;
     teleFrase.textContent = frase;
-    teleContador.textContent = `frase ${indice + 1} de ${total}`;
+    teleContador.textContent = `line ${indice + 1} of ${total}`;
   }
 
   // leitura reconhecida: só agora a transcrição anda e a cena recebe o trecho
@@ -1052,9 +1057,9 @@ export async function montar(api) {
     novaHistoria();
     desenharProntas();
     transcriptSessao = '';
-    teleModo.textContent = '🎙 fale a frase';
+    teleModo.textContent = '🎙 Read the line';
     teleFrase.textContent = '';
-    teleContador.textContent = 'preparando…';
+    teleContador.textContent = 'Getting ready…';
     teleprompter.classList.remove('oculto');
     await sleep(280);
     if (minhaSessao !== sessaoRoteiro) return;   // outra escolha venceu esta
@@ -1062,7 +1067,7 @@ export async function montar(api) {
       roteiro: rot,
       aoFrase: (frase, indice) => { if (minhaSessao === sessaoRoteiro) aoFrase(frase, indice); },
       aoConsumir: (frase, indice) => { if (minhaSessao === sessaoRoteiro) aoConsumir(frase, indice); },
-      aoFim: () => { teleModo.textContent = '✓ concluído'; teleContador.textContent = 'fim da história'; fecharEscuta(); },
+      aoFim: () => { teleModo.textContent = '✓ Complete'; teleContador.textContent = 'End of story'; fecharEscuta(); },
     });
     playerAtual.tocar();
     abrirEscuta();
@@ -1154,12 +1159,12 @@ export async function montar(api) {
   function detectarMetricasDeNegocio(t) {
     const norm = semAcento(t);
     const metricas = [
-      { regex: /zero comiss(ao|oes)|sem comiss(ao|oes)/, icone: '⭐', texto: '0% DE COMISSÃO' },
-      { regex: /98%|98 por cento|redu(cao|z) de faltas/, icone: '🎯', texto: '98% MENOS FALTAS' },
-      { regex: /80%|80 por cento|economia de nuvem/, icone: '💰', texto: '80% ECONOMIA EM NUVEM' },
-      { regex: /garantia de 90 dias|termo legal/, icone: '🛡️', texto: 'GARANTIA DE 90 DIAS' },
-      { regex: /milissegundos|clickhouse/, icone: '⚡', texto: 'CONSULTAS EM MILISSEGUNDOS' },
-      { regex: /logistica 100% automatizada|etiqueta oficial/, icone: '🚚', texto: 'LOGÍSTICA AUTOMATIZADA' },
+      { regex: /zero comiss(ao|oes)|sem comiss(ao|oes)/, icone: '⭐', texto: '0% COMMISSION' },
+      { regex: /98%|98 por cento|redu(cao|z) de faltas/, icone: '🎯', texto: '98% FEWER ABSENCES' },
+      { regex: /80%|80 por cento|economia de nuvem/, icone: '💰', texto: '80% CLOUD SAVINGS' },
+      { regex: /garantia de 90 dias|termo legal/, icone: '🛡️', texto: '90-DAY WARRANTY' },
+      { regex: /milissegundos|clickhouse/, icone: '⚡', texto: 'MILLISECOND QUERIES' },
+      { regex: /logistica 100% automatizada|etiqueta oficial/, icone: '🚚', texto: 'AUTOMATED LOGISTICS' },
     ];
     for (const m of metricas) {
       if (m.regex.test(norm)) {
@@ -1196,7 +1201,7 @@ export async function montar(api) {
         await sleep(frase.includes('nevar') || frase.includes('bolo') ? 1900 : 1300, s);
       }
       historiaDaDemo = true;
-      barra.dica('Sua vez: aperte o microfone e conte uma história nova');
+      barra.dica('Your turn: press the microphone and tell a new story');
     } finally {
       if (ctlDemo === meu) ctlDemo = null;
     }

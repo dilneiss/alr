@@ -1,5 +1,5 @@
 // Jev Guess It — you describe a thing without saying its name and Jev tries to guess BEFORE you finish: on every
-// pause in the speech, 196 guesses are weighed in a single call. To adapt: replace the CATALOGO with your products and it becomes
+// pause in the speech, 197 guesses are weighed in a single call. To adapt: replace the CATALOGO with your products and it becomes
 // "describe what you are looking for and the right product appears".
 
 // 8 categories, ~24 items each (with lookalikes on purpose: pinguim × urso-polar × foca): [id, name shown, emoji, optional hint sent along with the name to Jev]
@@ -64,8 +64,8 @@ const CATALOGO = [
 
 const corta = (s, n) => { s = String(s ?? '').replace(/\s+/g, ' ').trim(); return s.length > n ? '…' + s.slice(-n) : s; };
 const opcoesDaCategoria = (cat, fora = []) => [
+  ...cat.itens.filter(([id]) => !fora.includes(id)).map(([id, nome, , pista]) => ({ id, desc: pista ? `${nome} (${pista})` : nome })),
   { id: 'nenhum', desc: 'none of these matches the clues' },
-  { id: 'nenhum', desc: 'nenhum destes combina com as pistas' },
 ];
 
 export default {
@@ -74,8 +74,8 @@ export default {
   emoji: '🔮',
   categoria: 'ao-vivo',
   ordem: 0.2,
-  resumo: 'Describe something without saying its name: at every pause in your speech, Jev weighs 196 guesses and tries to get it before you finish.',
-  descricao: 'You talk, and on every pause a single call weighs 196 guesses across 8 categories, in ~0.4 s. The race shows Jev calibrated probabilities, and it only takes a shot when it passes 85%. Replace the catalog with your products and it becomes a search by description.',
+  resumo: 'Describe something without saying its name: at every pause in your speech, Jev weighs 197 guesses and tries to get it before you finish.',
+  descricao: 'You talk, and on every pause a single call weighs 197 guesses across 8 categories, in ~0.4 s. The race shows Jev calibrated probabilities, and it only takes a shot when it passes 85%. Replace the catalog with your products and it becomes a search by description.',
   marcas: ['imediato', 'volume', 'lista fechada', 'limiar'],
   motor: 'palco',
   tema: { acento: '#ff4fa3', acento2: '#ffc93c' },

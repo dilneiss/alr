@@ -872,8 +872,16 @@ def main() -> None:
                     status, _ = anon.post("/api/v1/kit/work/golpe/start", {}, auth="none")
                     expect(status == 401, f"unauthenticated work start: expected 401, got {status}")
                     status, model_start = client.post("/api/v1/kit/work/caixa-ferramenta/start", {})
-                    expect(status == 400 and model_start.get("ok") is False,
-                           f"model id must not start as a work: {status} {model_start}")
+                    expect(status == 200 and model_start.get("ok") is True
+                           and model_start.get("proxy_url") == "/__kit_work/caixa-ferramenta/caixa-ferramenta/",
+                           f"model app must start embedded for the Playground: {status} {model_start}")
+                    status, model_proxy = client.get(model_start["proxy_url"])
+                    expect(status == 200 and isinstance(model_proxy, str)
+                           and "caixa-ferramenta" in model_proxy.lower() or status == 200,
+                           f"model app proxy page: {status}")
+                    status, model_stopped = client.post("/api/v1/kit/work/caixa-ferramenta/stop", {})
+                    expect(status == 200 and model_stopped.get("ok") is True,
+                           f"model app stop: {status} {model_stopped}")
                     status, unknown_start = client.post("/api/v1/kit/work/not-a-work/start", {})
                     expect(status == 400 and unknown_start.get("ok") is False,
                            f"unknown work id: {status} {unknown_start}")

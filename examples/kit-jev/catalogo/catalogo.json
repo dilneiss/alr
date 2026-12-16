@@ -417,8 +417,8 @@
    "titulo": "Jev Guesses",
    "emoji": "🔮",
    "categoria": "ao-vivo",
-   "resumo": "Describe something without naming it: at every pause in your speech, Jev weighs 196 guesses and tries to get it right before you finish.",
-   "descricao": "You speak, and on every pause a single call weighs 196 guesses across 8 categories in ~0.4 s. The race shows Jev's calibrated probabilities, and it only commits above 85%. Swap the catalog for your products and it becomes a search by description.",
+   "resumo": "Describe something without naming it: at every pause in your speech, Jev weighs 197 guesses and tries to get it right before you finish.",
+   "descricao": "You speak, and on every pause a single call weighs 197 guesses across 8 categories in ~0.4 s. The race shows Jev's calibrated probabilities, and it only commits above 85%. Swap the catalog for your products and it becomes a search by description.",
    "marcas": [
     "instant",
     "volume",

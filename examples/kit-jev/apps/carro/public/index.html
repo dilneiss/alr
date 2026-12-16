@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Carro Autônomo · Jev</title>
-<meta name="description" content="O Jev é o cérebro de um carro autônomo: a cada ~0,35 s ele lê os sensores e decide acelerar, frear ou trocar de faixa — ao vivo.">
+<title>Autonomous Car · Jev</title>
+<meta name="description" content="Jev is the brain of an autonomous car: every ~0.35 s it reads the sensors and decides whether to accelerate, brake, or change lanes, live.">
 <meta name="theme-color" content="#0A1426">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230A1426'/%3E%3Cpath d='M6.5 22.5a9.5 9.5 0 1 1 19 0' fill='none' stroke='%23E5322D' stroke-width='3' stroke-linecap='round' stroke-dasharray='6 40' stroke-dashoffset='-24'/%3E%3Cpath d='M6.5 22.5a9.5 9.5 0 1 1 19 0' fill='none' stroke='%233AA0FF' stroke-width='3' stroke-linecap='round' stroke-dasharray='22 40'/%3E%3Cpath d='M16 22.5l5.2-6.6' stroke='%23F2F4F7' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="/_jev/jev.css">
@@ -40,15 +40,15 @@
 <header class="jev-topbar"></header>
 
 <main class="cockpit">
-  <!-- ============================================================ para-brisa -->
-  <section class="windshield" aria-label="Para-brisa">
-    <div class="stage" id="stage" aria-label="Simulador: avenida vista de cima">
-      <canvas id="cv" aria-label="Simulador do carro autônomo"></canvas>
+  <!-- ============================================================ windshield -->
+  <section class="windshield" aria-label="Windshield">
+    <div class="stage" id="stage" aria-label="Simulator: overhead view of the avenue">
+      <canvas id="cv" aria-label="Autonomous car simulator"></canvas>
       <div class="glass" aria-hidden="true"></div>
       <div class="feed" id="feed" aria-hidden="true"></div>
       <div class="nav" aria-hidden="true"><canvas class="minimap" id="minimap"></canvas><span class="nav-lbl">Nav</span></div>
       <div class="thought" id="thought" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use id="thIc" href="#i-manter"/></svg><span class="tx"><span id="thTx">—</span><span class="sub" id="thSub"></span></span></div>
-      <p class="hint"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-cursor"/></svg>Clique em qualquer ponto da <b>pista</b> para soltar um cone ali</p>
+      <p class="hint"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-cursor"/></svg>Click anywhere on the <b>road</b> to place a cone</p>
       <span class="pillar l" aria-hidden="true"></span><span class="pillar r" aria-hidden="true"></span>
       <div class="overlay" id="overlay">
         <div class="ov-card" id="ovCard"></div>
@@ -57,9 +57,9 @@
   </section>
 
   <!-- ============================================================ cluster -->
-  <section class="cluster" aria-label="Painel de instrumentos">
+  <section class="cluster" aria-label="Dashboard">
     <div class="binnacle">
-      <!-- velocímetro -->
+      <!-- speedometer -->
       <div class="pod pod-speed">
         <svg class="dial" viewBox="0 0 200 200" aria-hidden="true">
           <circle class="bezel" cx="100" cy="100" r="97"/>
@@ -74,34 +74,34 @@
           <g class="sweep-in"><g class="needle" id="spNeedle"><path d="M141 97.7 187 99.4v1.2L141 102.3z"/></g></g>
         </svg>
         <div class="readout"><b class="num" id="spNum">0</b><span class="unit">km/h</span></div>
-        <div class="pedal-row" title="Pedal: freio à esquerda, acelerador à direita"><span>freio</span><div class="pedal"><i id="pedal"></i></div><span>acel.</span></div>
-        <div class="limit" id="limit" title="Limite de velocidade">50</div>
+        <div class="pedal-row" title="Pedals: brake on the left, accelerator on the right"><span>brake</span><div class="pedal"><i id="pedal"></i></div><span>accel.</span></div>
+        <div class="limit" id="limit" title="Speed limit">50</div>
       </div>
 
-      <!-- tela central: a decisão do Jev -->
+      <!-- center display: Jev's decision -->
       <div class="mfd" id="brain" data-acao="">
         <div class="mfd-hd">
-          <span class="live" id="live"><i></i><span class="who">Jev</span><span class="st">parado</span></span>
-          <span class="lane" id="laneBox" data-lane="1" title="Faixa em que o carro está"><i class="lane-car" aria-hidden="true"></i><span id="lane">Faixa da direita</span></span>
-          <span class="link" id="link">aguardando partida</span>
+          <span class="live" id="live"><i></i><span class="who">Jev</span><span class="st">stopped</span></span>
+          <span class="lane" id="laneBox" data-lane="1" title="Current lane"><i class="lane-car" aria-hidden="true"></i><span id="lane">Right lane</span></span>
+          <span class="link" id="link">waiting to start</span>
         </div>
         <div class="dec" id="dec">
           <div class="ic" id="decIc"><span class="gear">P</span></div>
-          <div class="dec-tx"><div class="t" id="decT">Aguardando partida</div><div class="w" id="decW">O Jev decide o próximo comando a cada ~0,35 s</div></div>
-          <div class="c" id="decC">—<small>certeza</small></div>
+          <div class="dec-tx"><div class="t" id="decT">Waiting to start</div><div class="w" id="decW">Jev chooses the next command every ~0.35 s</div></div>
+          <div class="c" id="decC">—<small>confidence</small></div>
         </div>
-        <ol class="tts" id="bars" aria-label="Probabilidade de cada manobra, segundo o Jev">
-          <li class="tt" data-k="acelerar"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-acelerar"/></svg><b class="pc">—</b><span class="nm">Acelerar</span><i class="led"><i></i></i></li>
-          <li class="tt" data-k="manter"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-manter"/></svg><b class="pc">—</b><span class="nm">Manter</span><i class="led"><i></i></i></li>
-          <li class="tt" data-k="frear_suave"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-frear_suave"/></svg><b class="pc">—</b><span class="nm"><i>Frear </i>suave</span><i class="led"><i></i></i></li>
-          <li class="tt" data-k="frear_forte"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-frear_forte"/></svg><b class="pc">—</b><span class="nm"><i>Frear </i>forte</span><i class="led"><i></i></i></li>
-          <li class="tt" data-k="mudar_para_esquerda"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-mudar_para_esquerda"/></svg><b class="pc">—</b><span class="nm">Esquerda</span><i class="led"><i></i></i></li>
-          <li class="tt" data-k="mudar_para_direita"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-mudar_para_direita"/></svg><b class="pc">—</b><span class="nm">Direita</span><i class="led"><i></i></i></li>
+        <ol class="tts" id="bars" aria-label="Jev's probability for each driving maneuver">
+          <li class="tt" data-k="acelerar"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-acelerar"/></svg><b class="pc">—</b><span class="nm">Accelerate</span><i class="led"><i></i></i></li>
+          <li class="tt" data-k="manter"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-manter"/></svg><b class="pc">—</b><span class="nm">Maintain</span><i class="led"><i></i></i></li>
+          <li class="tt" data-k="frear_suave"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-frear_suave"/></svg><b class="pc">—</b><span class="nm"><i>Brake </i>gently</span><i class="led"><i></i></i></li>
+          <li class="tt" data-k="frear_forte"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-frear_forte"/></svg><b class="pc">—</b><span class="nm"><i>Brake </i>hard</span><i class="led"><i></i></i></li>
+          <li class="tt" data-k="mudar_para_esquerda"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-mudar_para_esquerda"/></svg><b class="pc">—</b><span class="nm">Left</span><i class="led"><i></i></i></li>
+          <li class="tt" data-k="mudar_para_direita"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-mudar_para_direita"/></svg><b class="pc">—</b><span class="nm">Right</span><i class="led"><i></i></i></li>
         </ol>
         <div class="tape"><canvas id="tape" aria-hidden="true"></canvas></div>
       </div>
 
-      <!-- medidor de perigo (a nota contínua do Jev, 0 a 3) -->
+      <!-- danger gauge (Jev's continuous score, 0 to 3) -->
       <div class="pod pod-risk">
         <svg class="dial" viewBox="0 0 200 200" aria-hidden="true">
           <circle class="bezel" cx="100" cy="100" r="97"/>
@@ -114,68 +114,68 @@
           <circle class="disc" cx="100" cy="100" r="37"/>
           <g class="sweep-in"><g class="needle" id="pgNeedle"><path d="M141 97.7 187 99.4v1.2L141 102.3z"/></g></g>
         </svg>
-        <div class="readout"><span class="cap">Perigo</span><b class="num" id="pgNum">—</b></div>
+        <div class="readout"><span class="cap">Risk</span><b class="num" id="pgNum">—</b></div>
         <span class="perigo-lbl" id="perigoLbl">—</span>
-        <div class="risk-levels" id="perigo" title="Probabilidade de cada nível de perigo"></div>
+        <div class="risk-levels" id="perigo" title="Probability of each risk level"></div>
       </div>
     </div>
   </section>
 
   <div class="stack">
-    <!-- ============================================================ computador de bordo -->
-    <aside class="board" id="scoreCard" aria-label="Computador de bordo">
+    <!-- ============================================================ trip computer -->
+    <aside class="board" id="scoreCard" aria-label="Trip computer">
       <header class="board-hd">
-        <span class="board-t">Computador de bordo</span>
-        <span class="clock" title="Tempo de direção nesta sessão">tempo <b id="tripTime">00:00</b></span>
+        <span class="board-t">Trip computer</span>
+        <span class="clock" title="Driving time in this session">time <b id="tripTime">00:00</b></span>
       </header>
       <section class="page pg-percurso" aria-labelledby="pg1">
-        <h3 class="page-t" id="pg1"><span class="pn">01</span>Percurso</h3>
+        <h3 class="page-t" id="pg1"><span class="pn">01</span>Trip</h3>
         <div class="kpis">
-          <div class="kpi hi" id="kDist"><div class="k">Distância dirigida</div><div class="v">0 m</div></div>
-          <div class="kpi" id="kSin"><div class="k">Sinais respeitados</div><div class="v">0</div></div>
-          <div class="kpi" id="kAv" title="Avanços de sinal vermelho"><div class="k">Avanços no vermelho</div><div class="v">0</div></div>
-          <div class="kpi" id="kCol"><div class="k">Colisões</div><div class="v">0</div></div>
-          <div class="kpi" id="kQuase" title="Momentos em que uma colisão estava a menos de 1,3 s"><div class="k">Quase-acidentes</div><div class="v">0</div></div>
-          <div class="kpi key" id="kEm" title="Vezes em que a rede de segurança (tempo até colisão menor que 0,7 s) teve de frear no lugar do Jev. Meta: 0"><div class="k">Freio de emergência <span class="meta">meta 0</span></div><div class="v">0</div></div>
+          <div class="kpi hi" id="kDist"><div class="k">Distance driven</div><div class="v">0 m</div></div>
+          <div class="kpi" id="kSin"><div class="k">Signals obeyed</div><div class="v">0</div></div>
+          <div class="kpi" id="kAv" title="Red lights run"><div class="k">Red lights run</div><div class="v">0</div></div>
+          <div class="kpi" id="kCol"><div class="k">Collisions</div><div class="v">0</div></div>
+          <div class="kpi" id="kQuase" title="Times a collision was less than 1.3 s away"><div class="k">Near misses</div><div class="v">0</div></div>
+          <div class="kpi key" id="kEm" title="Times the safety net had to brake for Jev because a collision was less than 0.7 s away. Target: 0"><div class="k">Emergency braking <span class="meta">target 0</span></div><div class="v">0</div></div>
         </div>
         <div class="chips-row" id="chips"></div>
       </section>
       <section class="page pg-consumo" aria-labelledby="pg2">
-        <h3 class="page-t" id="pg2"><span class="pn">02</span>Consumo do Jev</h3>
+        <h3 class="page-t" id="pg2"><span class="pn">02</span>Jev usage</h3>
         <div class="metrics">
-          <div title="Latência da última decisão (ida e volta até o modelo)"><b id="mLat">—</b><span>latência</span></div>
-          <div title="Decisões do Jev no último minuto de direção"><b id="mRate">—</b><span>decisões/min</span></div>
-          <div title="Custo médio de uma decisão (3 perguntas numa chamada)"><b id="mCost1">—</b><span>US$ / decisão</span></div>
-          <div title="Custo por minuto de simulação rodando"><b id="mCostMin">—</b><span>US$ / minuto</span></div>
+          <div title="Round-trip latency for the latest decision"><b id="mLat">—</b><span>latency</span></div>
+          <div title="Jev decisions in the last driving minute"><b id="mRate">—</b><span>decisions/min</span></div>
+          <div title="Average cost per decision (3 questions in one call)"><b id="mCost1">—</b><span>US$ / decision</span></div>
+          <div title="Cost per minute of simulation time"><b id="mCostMin">—</b><span>US$ / minute</span></div>
         </div>
       </section>
       <section class="page pg-motivo" aria-labelledby="pg3">
-        <h3 class="page-t" id="pg3"><span class="pn">03</span>Motivo <small>os 3 mais prováveis</small></h3>
-        <div id="motivos"><p class="empty">O motivo de cada decisão aparece aqui assim que o Jev assumir o volante.</p></div>
+        <h3 class="page-t" id="pg3"><span class="pn">03</span>Reason <small>top 3</small></h3>
+        <div id="motivos"><p class="empty">Each decision's reason appears here when Jev takes the wheel.</p></div>
       </section>
       <section class="page pg-log" aria-labelledby="pg4">
-        <h3 class="page-t" id="pg4"><span class="pn">04</span>Log de viagem</h3>
-        <ol id="log" aria-live="polite"><li class="empty-log">Os eventos do percurso aparecem aqui: sinais, desvios, pedestres, ultrapassagens.</li></ol>
+        <h3 class="page-t" id="pg4"><span class="pn">04</span>Trip log</h3>
+        <ol id="log" aria-live="polite"><li class="empty-log">Trip events appear here: signals, detours, pedestrians, and overtakes.</li></ol>
         <div class="odo" id="global"></div>
       </section>
     </aside>
 
     <!-- ============================================================ console -->
-    <section class="console" aria-label="Comandos do carro">
-      <div class="toolbar" role="toolbar" aria-label="Controles do simulador">
-        <button class="ignition" id="play" type="button" data-state="idle"><span class="g" aria-hidden="true">▶</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-power"/></svg><span class="t">Dar a partida</span></button>
+    <section class="console" aria-label="Car controls">
+      <div class="toolbar" role="toolbar" aria-label="Simulator controls">
+        <button class="ignition" id="play" type="button" data-state="idle"><span class="g" aria-hidden="true">▶</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-power"/></svg><span class="t">Start</span></button>
         <div class="mode">
-          <span class="mode-lbl">Velocidade da simulação</span>
-          <div class="seg speed" role="group" aria-label="Velocidade da simulação">
+          <span class="mode-lbl">Simulation speed</span>
+          <div class="seg speed" role="group" aria-label="Simulation speed">
             <button type="button" data-speed="1" class="on" aria-pressed="true">1×</button>
             <button type="button" data-speed="2" aria-pressed="false">2×</button>
           </div>
         </div>
-        <button class="tool reset" id="btnReset" type="button" title="Reiniciar o percurso" aria-label="Reiniciar o percurso"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-reset"/></svg></button>
+        <button class="tool reset" id="btnReset" type="button" title="Restart trip" aria-label="Restart trip"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-reset"/></svg></button>
         <div class="switches">
-          <button class="tool" id="btnCone" type="button" title="Solta cones na faixa do carro, mais à frente (tecla C)"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-cone"/></svg><span class="lbl">Cone</span><kbd>C</kbd></button>
-          <button class="tool" id="btnPed" type="button" title="Um pedestre atravessa na próxima faixa de pedestres (tecla P)"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-pedestre"/></svg><span class="lbl">Pedestre</span><kbd>P</kbd></button>
-          <button class="tool" id="btnSlow" type="button" title="Um carro lento (20 km/h) entra à frente (tecla L)"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-carro"/></svg><span class="lbl">Carro lento</span><kbd>L</kbd></button>
+          <button class="tool" id="btnCone" type="button" title="Place a cone in the car's lane ahead (C)"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-cone"/></svg><span class="lbl">Cone</span><kbd>C</kbd></button>
+          <button class="tool" id="btnPed" type="button" title="A pedestrian crosses at the next crosswalk (P)"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-pedestre"/></svg><span class="lbl">Pedestrian</span><kbd>P</kbd></button>
+          <button class="tool" id="btnSlow" type="button" title="A slow car (20 km/h) pulls in ahead (L)"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-carro"/></svg><span class="lbl">Slow car</span><kbd>L</kbd></button>
         </div>
       </div>
     </section>

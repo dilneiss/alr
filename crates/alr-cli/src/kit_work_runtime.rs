@@ -1,13 +1,14 @@
-//! Managed local runtime for the 17 interactive Kit JEV works.
+//! Managed local runtime for every Kit JEV app (17 interactive works and 83
+//! decision-model frontends).
 //!
-//! Each work is a Node app under `examples/kit-jev/apps/<id>`. The runtime
-//! starts it on a loopback port with its own data directory, a temporary
-//! Playground session for `POST /v1/decide`, and stops it when the user closes
-//! the work or when the server exits.
+//! Each app runs in Node on a loopback port with its own data directory and a
+//! temporary Playground session for `POST /v1/decide`. The Playground proxies the
+//! app on the same origin so it stays embedded in the Playground page, including
+//! when the Playground is reached through a remote host.
 
 use parking_lot::Mutex;
 use serde_json::{json, Value};
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::net::TcpListener;
 use std::path::PathBuf;
 use std::process::{Child, Command, Stdio};
@@ -25,6 +26,7 @@ pub struct KitWorkRuntime {
     source_root: Option<PathBuf>,
     base_dir: PathBuf,
     works: Mutex<HashMap<String, RunningKitWork>>,
+    cancelled: Mutex<HashSet<String>>,
 }
 
 fn find_source_root() -> Option<PathBuf> {
@@ -71,12 +73,13 @@ impl KitWorkRuntime {
             source_root: find_source_root(),
             base_dir,
             works: Mutex::new(HashMap::new()),
+            cancelled: Mutex::new(HashSet::new()),
         }
     }
 
-    fn require_interactive_work(&self, id: &str) -> Result<PathBuf, String> {
+    fn require_work_script(&self, id: &str) -> Result<(PathBuf, bool), String> {
         if !is_valid_work_id(id) {
-            return Err("invalid interactive work id".to_string());
+            return Err("invalid kit work id".to_string());
         }
         let catalog = crate::kit_jev::load_catalog().map_err(|error| {
             format!("could not load the Kit JEV catalog to validate the work: {error}")
@@ -86,25 +89,39 @@ impl KitWorkRuntime {
             .iter()
             .find(|app| app.id == id)
             .ok_or_else(|| format!("unknown Kit JEV app: {id}"))?;
-        if app.modelo {
-            return Err(format!("{id} is a decision model, not an interactive work"));
-        }
-        let root = self.source_root.as_ref().ok_or_else(|| {
-            "interactive work sources are not available in this checkout".to_string()
-        })?;
-        let script = root
-            .join("examples")
-            .join("kit-jev")
-            .join("apps")
-            .join(id)
-            .join("server.mjs");
+        let root = self
+            .source_root
+            .as_ref()
+            .ok_or_else(|| "Kit JEV work sources are not available in this checkout".to_string())?;
+        let script = if app.modelo {
+            root.join("examples")
+                .join("kit-jev")
+                .join("apps")
+                .join("modelos")
+                .join("server.mjs")
+        } else {
+            root.join("examples")
+                .join("kit-jev")
+                .join("apps")
+                .join(id)
+                .join("server.mjs")
+        };
         if !script.is_file() {
             return Err(format!(
-                "interactive work source not found: {}",
+                "Kit JEV work source not found: {}",
                 script.display()
             ));
         }
-        Ok(script)
+        Ok((script, app.modelo))
+    }
+
+    /// Returns the loopback port of a running work for same-origin proxying.
+    pub fn running_port(&self, id: &str) -> Option<u16> {
+        if !is_valid_work_id(id) {
+            return None;
+        }
+        self.reap_stale(id);
+        self.works.lock().get(id).map(|work| work.port)
     }
 
     fn release_work(&self, mut work: RunningKitWork) {
@@ -131,16 +148,23 @@ impl KitWorkRuntime {
         }
     }
 
-    /// Starts one interactive work if it is not running and returns its local URL.
+    /// Starts one Kit JEV app if it is not running and returns its local and proxied URLs.
     pub async fn start(&self, id: &str) -> Result<Value, String> {
-        let script = self.require_interactive_work(id)?;
+        let (script, is_model) = self.require_work_script(id)?;
         self.reap_stale(id);
+        self.cancelled.lock().remove(id);
+        let proxy_url = if is_model {
+            format!("/__kit_work/{id}/{id}/")
+        } else {
+            format!("/__kit_work/{id}/")
+        };
         if let Some(work) = self.works.lock().get(id) {
             return Ok(json!({
                 "ok": true,
                 "id": id,
                 "already_running": true,
                 "url": work.url,
+                "proxy_url": proxy_url,
                 "port": work.port,
                 "gateway_url": format!("http://127.0.0.1:{}", self.playground_port),
                 "provider": "ALR local"
@@ -242,7 +266,15 @@ impl KitWorkRuntime {
             session,
             url: url.clone(),
         };
-        let replaced = self.works.lock().insert(id.to_string(), work);
+        let replaced = {
+            let mut works = self.works.lock();
+            if self.cancelled.lock().remove(id) {
+                drop(works);
+                self.release_work(work);
+                return Err(format!("work {id} was stopped before it finished starting"));
+            }
+            works.insert(id.to_string(), work)
+        };
         if let Some(old) = replaced {
             self.release_work(old);
         }
@@ -251,6 +283,7 @@ impl KitWorkRuntime {
             "id": id,
             "already_running": false,
             "url": url,
+            "proxy_url": proxy_url,
             "port": port,
             "gateway_url": gateway_url,
             "provider": "ALR local"
@@ -259,7 +292,7 @@ impl KitWorkRuntime {
 
     pub fn status(&self, id: &str) -> Result<Value, String> {
         if !is_valid_work_id(id) {
-            return Err("invalid interactive work id".to_string());
+            return Err("invalid kit work id".to_string());
         }
         self.reap_stale(id);
         let works = self.works.lock();
@@ -278,10 +311,15 @@ impl KitWorkRuntime {
 
     pub fn stop(&self, id: &str) -> Result<Value, String> {
         if !is_valid_work_id(id) {
-            return Err("invalid interactive work id".to_string());
+            return Err("invalid kit work id".to_string());
         }
-        let removed = self.works.lock().remove(id);
+        let mut works = self.works.lock();
+        let removed = works.remove(id);
         let stopped = removed.is_some();
+        if !stopped {
+            self.cancelled.lock().insert(id.to_string());
+        }
+        drop(works);
         if let Some(work) = removed {
             self.release_work(work);
         }

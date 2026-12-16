@@ -1,5 +1,5 @@
-// Casamenteiro de Networking — num evento, cruza "o que eu busco" com "o que eu ofereço" e sugere as apresentações com negócio real.
-// Para adaptar: troque as listas (lado 'a' = o que busca; 'b' = o que oferece) e os pares candidatos, que o seu código pré-filtra.
+// Networking Matchmaker — at an event, compares "what I am looking for" with "what I offer" and suggests introductions with real business potential.
+// To adapt: update the lists (side 'a' = what they seek; 'b' = what they offer) and candidate pairs pre-filtered by your code.
 export default {
   id: 'casamenteiro-networking',
   titulo: 'Networking Matchmaker',
@@ -7,30 +7,30 @@ export default {
   categoria: 'vendas',
   ordem: 35,
   resumo: 'It crosses what each attendee wants with what the others offer and suggests the introductions with a real chance of business.',
-  descricao: '"Busco embalagem compostável" e "vendo composto para horta" têm palavras parecidas e nenhum negócio; "frete refrigerado" e "laticínios com frete caro" não têm palavra em comum e são um ótimo par. O Jev julga cada par pelo sentido, diz o motivo (cliente, fornecedor, parceria ou mentoria), e só os pares acima de 70% viram apresentação.',
+  descricao: '"I need compostable packaging" and "I sell garden compost" share similar words but have no business fit; "refrigerated shipping" and "dairy products with expensive shipping" share no words but are a great match. Jev judges each pair by meaning, explains the reason (customer, supplier, partnership, or mentorship), and only pairs above 70% become introductions.',
   marcas: ['volume', 'limiar'],
   motor: 'pares',
   tema: { acento: '#b83dba', acento2: '#818cf8' },
 
   contexto: {
-    evento: 'Encontro de Empreendedores de Campinas (fictício): 300 inscritos, cada um escreveu o que busca e o que oferece',
-    objetivo: 'sugerir apresentações 1 a 1 que tenham chance real de virar negócio',
+    evento: 'Fictional Campinas Entrepreneurs Meetup: 300 attendees, each described what they seek and offer',
+    objetivo: 'suggest one-to-one introductions with a real chance of becoming business',
   },
 
   decisoes: [
     {
       id: 'bom_par', tipo: 'noul', titulo: 'Bom par',
-      pergunta: 'O que B oferece atende ao que A BUSCA (escrito por A), a ponto de valer apresentar os dois no evento? Palavras parecidas não bastam: precisa haver negócio real.',
+      pergunta: 'Does what B offers meet what A IS SEEKING (written by A), enough to make an introduction worthwhile at the event? Similar words are not enough: there must be real business potential.',
     },
     {
       id: 'motivo', tipo: 'choice', titulo: 'Motivo',
-      pergunta: 'Que tipo de negócio pode sair deste par, do ponto de vista do que A busca? Escolha "nenhum" se o que B oferece não atende ao que A busca.',
+      pergunta: 'What kind of business could come from this pair, based on what A is seeking? Choose "none" if what B offers does not meet A’s needs.',
       opcoes: [
-        { id: 'cliente', rotulo: 'B vira cliente', icone: '🛒', tom: 'bom', desc: 'B tem o perfil de quem COMPRARIA o que A vende (A procura clientes e B tem exatamente essa necessidade)' },
-        { id: 'fornecedor', rotulo: 'B vira fornecedor', icone: '📦', tom: 'info', desc: 'B VENDE o produto ou serviço que A quer comprar' },
-        { id: 'parceria', rotulo: 'parceria', icone: '🤝', tom: 'acento', desc: 'A e B atendem o mesmo público e podem trocar indicações ou vender juntos, sem um comprar do outro' },
-        { id: 'mentoria', rotulo: 'mentoria', icone: '🧭', tom: 'medio', desc: 'B tem experiência ou capital para orientar ou investir em A (mentor, investidor, conselheiro)' },
-        { id: 'nenhum', rotulo: 'sem encaixe', icone: '🚫', tom: 'ruim', desc: 'o que B oferece não atende ao que A busca' },
+        { id: 'cliente', rotulo: 'B becomes a customer', icone: '🛒', tom: 'bom', desc: 'B is likely to BUY what A sells (A is looking for customers and B has that need)' },
+        { id: 'fornecedor', rotulo: 'B becomes a supplier', icone: '📦', tom: 'info', desc: 'B SELLS the product or service A wants to buy' },
+        { id: 'parceria', rotulo: 'Partnership', icone: '🤝', tom: 'acento', desc: 'A and B serve the same audience and could exchange referrals or sell together, without buying from each other' },
+        { id: 'mentoria', rotulo: 'Mentorship', icone: '🧭', tom: 'medio', desc: 'B has experience or capital to advise or invest in A (mentor, investor, advisor)' },
+        { id: 'nenhum', rotulo: 'No fit', icone: '🚫', tom: 'ruim', desc: 'what B offers does not meet what A is seeking' },
       ],
     },
   ],
@@ -40,14 +40,14 @@ export default {
     limiar: 0.7,
     lote: 2,
     ritmo: 3800,
-    rotuloA: 'Quem busca',
-    rotuloB: 'Quem oferece',
-    rotuloSim: 'apresentações',
-    rotuloNao: 'sem encaixe',
-    rotuloSimCurto: 'apresentar',
-    rotuloNaoCurto: 'não apresentar',
-    tituloPlacar: 'Rodada de networking',
-    tituloLista: 'Pares avaliados (apresentar só acima de 70%)',
+    rotuloA: 'Seeking',
+    rotuloB: 'Offering',
+    rotuloSim: 'introductions',
+    rotuloNao: 'no fit',
+    rotuloSimCurto: 'introduce',
+    rotuloNaoCurto: 'do not introduce',
+    tituloPlacar: 'Networking round',
+    tituloLista: 'Pairs reviewed (introduce only above 70%)',
     cartao: { titulo: 'nome', subtitulo: 'empresa', texto: 'texto', avatar: 'avatar' },
   },
 
@@ -70,7 +70,7 @@ export default {
     { id: 'b9', lado: 'b', avatar: '🌱', nome: 'Fabiana Reis', empresa: 'Horta Viva', texto: 'Vendo adubo orgânico e composto para hortas, em sacos de 5 kg.' },
   ],
 
-  // pares candidatos (o seu código acha por setor, cidade ou palavra-chave); o 3º elemento é o esperado
+  // Candidate pairs (your code can find them by industry, city, or keyword); the third element is the expected result.
   paresDemo: [
     ['a1', 'b1', { bom_par: true, motivo: 'fornecedor' }],
     ['a1', 'b9', { bom_par: false, motivo: 'nenhum' }],
