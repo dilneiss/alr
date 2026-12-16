@@ -162,11 +162,22 @@ const PROBE = `(() => {
   const clone = document.body.cloneNode(true);
   clone.querySelectorAll(skip).forEach((node) => node.remove());
   const text = clone.textContent || '';
-  const pt = /\\b(de|da|do|das|dos|para|com|sem|não|uma|que|você|seu|sua|pelo|pela|aos|nas|nos|é|são|está|será)\\b/i;
+  // Strong Portuguese markers avoid false positives from English homonyms
+  // such as "do" in "Do not ..." and the loanword "Bézier".
+  const ptStrong = /\\b(não|uma|que|você|seu|sua|pelo|pela|são|está|será|erro|falha|nenhum|carregando|salvar|cancelar|fechar|abrir|excluir|editar|buscar|pesquisar|mostrar|ocultar|gerar|criar|aguarde|sucesso|concluído|opção|nível|adicionar|copiar|executar|testar|baixar|limpar|iniciar|parar|rodar|passo|passos|tarefas|compactação)\\b/i;
+  const single = /^(Abrir|Fechar|Enviar|Salvar|Cancelar|Copiar|Executar|Testar|Parar|Iniciar|Limpar|Baixar|Excluir|Editar|Buscar|Pesquisar|Mostrar|Ocultar|Gerar|Criar|Adicionar|Sim|Não|Erro|Falha|Sucesso|Concluído|Carregando)$/i;
   const accents = /[ãõçáéíóúâêôà]/i;
+  const accentWords = /[ãõçáéíóúâêôà]/gi;
   const leftovers = text.split('\\n')
     .map((line) => line.trim())
-    .filter((line) => line.length > 3 && (accents.test(line) || (pt.test(line) && line.split(' ').length > 1)));
+    .filter((line) => {
+      if (line.length <= 3) return false;
+      if (single.test(line)) return true;
+      if (ptStrong.test(line) && line.split(' ').length > 1) return true;
+      if (!accents.test(line)) return false;
+      const words = line.match(/[A-Za-zÀ-ÿ]+/g) || [];
+      return words.some((word) => accents.test(word) && !/^Bézier$/i.test(word));
+    });
   return {
     lang: document.documentElement.lang,
     title: document.title,

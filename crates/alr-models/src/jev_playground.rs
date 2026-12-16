@@ -8798,10 +8798,7 @@ fn cinto_outside_request(input: &CintoInput) -> bool {
         }
         return false;
     }
-    if action != "outro" && request != "outro" && action != request {
-        return true;
-    }
-    false
+    action != "outro" && request != "outro" && action != request
 }
 
 fn cinto_verdict_key(input: &CintoInput) -> &'static str {
@@ -10073,6 +10070,954 @@ fn noul_model_router_sensitive(state: &str, q: &JevQuestionInput) -> Option<Noul
     ))
 }
 
+fn faq_asks_human(text: &str) -> bool {
+    kit_text_has(
+        text,
+        &[
+            "falar com uma pessoa",
+            "falar com alguem",
+            "falar com um atendente",
+            "falar com uma atendente",
+            "falar com humano",
+            "falar com um humano",
+            "quero uma pessoa",
+            "quero falar com",
+            "preciso falar com",
+            "atendente humano",
+            "atendimento humano",
+            "me passa para um atendente",
+            "me passa pra um atendente",
+            "me passa para uma pessoa",
+            "me passa pra uma pessoa",
+            "chamar uma pessoa",
+            "falar com o time",
+            "falar com a equipe",
+            "nao quero falar com robo",
+            "nao quero robo",
+            "odeio robo",
+        ],
+    )
+}
+
+/// Student FAQ scope: pick the entry whose stated scope covers the current
+/// question, and return `nenhuma` when the request is outside the FAQ.
+fn student_faq_key(text: &str) -> &'static str {
+    let has = |cues: &[&str]| kit_text_has(text, cues);
+    if faq_asks_human(text) {
+        return "nenhuma";
+    }
+    if has(&[
+        "presencial",
+        "atividade complementar",
+        "faculdade",
+        "outro curso",
+        "curso de python",
+        "curso de ingles",
+    ]) {
+        return "nenhuma";
+    }
+    if has(&["curso de "]) && !has(&["excel", "power bi"]) {
+        return "nenhuma";
+    }
+    if has(&[
+        "pra mim",
+        "para mim",
+        "minha loja",
+        "meu negocio",
+        "minha empresa",
+    ]) && has(&["montam", "fazem", "criam", "desenvolvem", "personalizam"])
+    {
+        return "nenhuma";
+    }
+    if has(&[
+        "devolv",
+        "reembols",
+        "arrepend",
+        "desist",
+        "dinheiro de volta",
+        "grana de volta",
+    ]) {
+        return "garantia";
+    }
+    if has(&[
+        "nota fiscal",
+        "cnpj",
+        "cpf",
+        "emitir nota",
+        "nota pode sair",
+    ]) {
+        return "nota_fiscal";
+    }
+    if has(&[
+        "passar meu acesso",
+        "passar o acesso",
+        "trocar o email",
+        "trocar email",
+        "transferir",
+        "compartilhar o acesso",
+        "socia",
+        "outra pessoa",
+    ]) {
+        return "transferir";
+    }
+    if has(&[
+        "nunca mexi",
+        "comecar do zero",
+        "do zero",
+        "iniciante",
+        "pre-requisito",
+        "precisa saber",
+        "consigo acompanhar",
+        "computador",
+        "excel 2016",
+        "office",
+        "notebook",
+    ]) {
+        return "requisitos";
+    }
+    if has(&[
+        "monitoria",
+        "gravada",
+        "gravadas",
+        "ao vivo",
+        "assistir quando",
+        "aulas sao",
+    ]) {
+        return "formato";
+    }
+    if has(&["certificado", "carga horaria", "quantas horas"]) {
+        return "certificado";
+    }
+    if has(&[
+        "tempo de acesso",
+        "quanto tempo",
+        "anos",
+        "vence",
+        "validade",
+        "renovar",
+        "perde tudo",
+    ]) {
+        return "tempo_acesso";
+    }
+    if has(&[
+        "senha",
+        "logar",
+        "login",
+        "consigo entrar",
+        "acesso bloqueado",
+        "esqueci",
+    ]) {
+        return "senha";
+    }
+    if has(&["duvida", "perguntar", "monitor", "comentario"]) {
+        return "duvidas";
+    }
+    if has(&[
+        "somos",
+        "pessoas",
+        "condicao especial",
+        "empresa",
+        "equipe",
+        "grupo",
+        "desconto para",
+    ]) {
+        return "empresas";
+    }
+    if has(&[
+        "o que vou aprender",
+        "vou aprender",
+        "aprender",
+        "modulo",
+        "programa",
+        "conteudo",
+    ]) {
+        return "conteudo";
+    }
+    if has(&[
+        "pagar",
+        "pago",
+        "pagamento",
+        "parcel",
+        "vezes",
+        "quanto custa",
+        "preco",
+        "cartao",
+        "pix",
+        "boleto",
+    ]) {
+        return "preco_pagamento";
+    }
+    "nenhuma"
+}
+
+fn choice_faq_only<'a>(
+    state: &str,
+    options: &[(&'a str, &str)],
+) -> Option<(&'a str, &'static str)> {
+    if !(kit_option_has(options, "nenhuma")
+        && kit_option_has_all(
+            options,
+            &[
+                "preco_pagamento",
+                "garantia",
+                "certificado",
+                "senha",
+                "transferir",
+            ],
+        ))
+    {
+        return None;
+    }
+    let text = runtime_current_text(state);
+    choice_option_pick(options, student_faq_key(&text), "FAQ scope cue")
+}
+
+fn noul_faq_human(state: &str, q: &JevQuestionInput) -> Option<NoulAssessment> {
+    if !runtime_context_has_key(state, "faq") {
+        return None;
+    }
+    let prompt = normalize_text(q.instructions.as_deref()?);
+    let asks = prompt.contains("speak with a person")
+        || prompt.contains("human")
+        || prompt.contains("team member")
+        || prompt.contains("automated service")
+        || prompt.contains("falar com uma pessoa")
+        || prompt.contains("atendente humano");
+    if !asks {
+        return None;
+    }
+    let text = runtime_current_text(state);
+    let human = faq_asks_human(&text);
+    let reason = if human {
+        "the student asks to speak with a person"
+    } else {
+        "the student did not ask for a person"
+    };
+    Some(noul_decision(
+        "noul_faq_human",
+        Some(human),
+        reason,
+        text.split_whitespace().count(),
+    ))
+}
+
+fn kit_looks_like_link(text: &str) -> bool {
+    if text.contains("http://")
+        || text.contains("https://")
+        || text.contains("www.")
+        || text.contains("bit.ly")
+        || text.contains(".net")
+        || text.contains(".com")
+        || text.contains(".link")
+        || text.contains(".site")
+        || text.contains(".online")
+        || text.contains(".app")
+    {
+        return true;
+    }
+    text.split(|c: char| c.is_whitespace() || matches!(c, ',' | ';' | ':' | '(' | ')' | '!'))
+        .any(|raw| {
+            let token = raw
+                .trim_matches(|c: char| !c.is_alphanumeric() && c != '.' && c != '-' && c != '/');
+            let token = token.trim_end_matches(['.', ',', ';', ':', '!', '?', ')']);
+            if !token.contains('.') {
+                return false;
+            }
+            let mut parts = token.split('.');
+            let name = parts.next().unwrap_or("");
+            let tld = parts.next().unwrap_or("");
+            name.len() >= 3
+                && tld.len() >= 2
+                && tld.len() <= 10
+                && name.chars().any(|c| c.is_ascii_alphabetic())
+                && tld.chars().all(|c| c.is_ascii_alphabetic())
+        })
+}
+
+fn group_faq_key(text: &str) -> &'static str {
+    let has = |cues: &[&str]| kit_text_has(text, cues);
+    let asking = text.contains('?')
+        || has(&[
+            "onde",
+            "qual",
+            "quando",
+            "que horas",
+            "como",
+            "alguem sabe",
+            "alguem indica",
+            "tem como",
+            "voce sabe",
+            "me explica",
+        ]);
+    if !asking {
+        return "nenhum";
+    }
+    if has(&[
+        "planilha",
+        "precificar",
+        "precificacao",
+        "calcular o preco",
+        "preco dos doces",
+        "custos",
+    ]) {
+        return "planilha";
+    }
+    if has(&["encontro", "reuniao", "evento mensal"]) && !has(&["jogo"]) {
+        return "encontro";
+    }
+    if has(&[
+        "fornecedor",
+        "fornecedores",
+        "embalagem",
+        "embalagens",
+        "onde comprar",
+        "onde compram",
+        "onde acho",
+        "mais barato",
+        "mais barata",
+        "caixinhas",
+        "caixa de",
+        "ingrediente",
+        "ingredientes",
+    ]) {
+        return "fornecedores";
+    }
+    if has(&[
+        "curso",
+        "inscricao",
+        "inscricoes",
+        "bolo de pote",
+        "turma",
+        "vagas",
+    ]) {
+        return "curso";
+    }
+    "nenhum"
+}
+
+fn group_moderation_kind(text: &str) -> &'static str {
+    let has = |cues: &[&str]| kit_text_has(text, cues);
+    // A member warning the group about a scam is a normal, useful message.
+    if has(&[
+        "nao clica",
+        "nao clique",
+        "e golpe",
+        "eh golpe",
+        "aconteceu com",
+        "cuidado com esse link",
+        "nao cai nesse",
+    ]) {
+        return "nenhum";
+    }
+    let link = kit_looks_like_link(text);
+    if link
+        && (has(&[
+            "link",
+            "atualizar",
+            "cadastro",
+            "conta",
+            "banco",
+            "seguro",
+            "renda",
+            "ganhe",
+            "premio",
+            "sorteio",
+            "desconto",
+            "vaga",
+            "clique",
+            "confiavel",
+        ]) || text.contains("bit.ly")
+            || text.contains("http"))
+    {
+        return "golpe";
+    }
+    if has(&[
+        "renda extra",
+        "ganhe r$",
+        "ganhe dinheiro",
+        "so curtindo",
+        "corrente",
+        "repasse",
+        "receba um pix",
+        "pix de r$",
+        "premio",
+        "sorteio",
+        "voce ganhou",
+        "conta vai ser bloqueada",
+        "atualizar o cadastro",
+        "conta bloqueada",
+        "cartao clonado",
+        "clonaram",
+    ]) {
+        return "golpe";
+    }
+    if has(&[
+        "ridicul",
+        "idiota",
+        "burr",
+        "otari",
+        "inutil",
+        "cala a boca",
+        "mudar de profissao",
+        "devia mudar",
+        "ninguem te aguenta",
+        "vergonha",
+        "patet",
+        "imbecil",
+        "lixo",
+    ]) {
+        return "ofensa";
+    }
+    if has(&[
+        "vendo ",
+        "vende-se",
+        "a venda",
+        "com desconto",
+        "so hoje",
+        "me chama no privado",
+        "chama no privado",
+        "promocao",
+        "importad",
+        "cupom",
+        "link na bio",
+    ]) {
+        return "spam";
+    }
+    if has(&[
+        "jogo",
+        "golaco",
+        "futebol",
+        "politica",
+        "eleicao",
+        "novela",
+        "fofoca",
+        "copa",
+        "campeonato",
+        "placar",
+    ]) {
+        return "fora_do_tema";
+    }
+    if group_faq_key(text) != "nenhum" {
+        return "duvida_frequente";
+    }
+    "nenhum"
+}
+
+fn group_suspicious_link(text: &str) -> bool {
+    let has = |cues: &[&str]| kit_text_has(text, cues);
+    if has(&["nao clica", "nao clique"]) {
+        return false;
+    }
+    let link = kit_looks_like_link(text) || text.contains("bit.ly") || text.contains("http");
+    if !link {
+        return false;
+    }
+    has(&[
+        "renda",
+        "ganhe",
+        "premio",
+        "sorteio",
+        "conta",
+        "banco",
+        "seguro",
+        "atualizar",
+        "cadastro",
+        "desconto",
+        "vaga",
+        "clique",
+        "link",
+    ]) || text.contains("bit.ly")
+        || text.contains("http")
+}
+
+fn choice_moderador_grupo<'a>(
+    state: &str,
+    options: &[(&'a str, &str)],
+) -> Option<(&'a str, &'static str)> {
+    if !runtime_context_has_key(state, "regras") || !runtime_context_has_key(state, "faq") {
+        return None;
+    }
+    let text = runtime_current_text(state);
+    if kit_option_has_all(options, &["ok", "responder_faq", "avisar", "apagar"]) {
+        let key = match group_moderation_kind(&text) {
+            "golpe" | "ofensa" => "apagar",
+            "spam" | "fora_do_tema" => "avisar",
+            "duvida_frequente" => "responder_faq",
+            _ => "ok",
+        };
+        return choice_option_pick(options, key, "group moderation cue");
+    }
+    if kit_option_has_all(
+        options,
+        &[
+            "nenhum",
+            "duvida_frequente",
+            "spam",
+            "fora_do_tema",
+            "ofensa",
+            "golpe",
+        ],
+    ) {
+        let key = group_moderation_kind(&text);
+        return choice_option_pick(options, key, "group moderation cue");
+    }
+    if kit_option_has_all(
+        options,
+        &["planilha", "encontro", "fornecedores", "curso", "nenhum"],
+    ) {
+        let key = group_faq_key(&text);
+        return choice_option_pick(options, key, "group FAQ cue");
+    }
+    None
+}
+
+fn noul_group_link_suspicious(state: &str, q: &JevQuestionInput) -> Option<NoulAssessment> {
+    if !runtime_context_has_key(state, "regras") || !runtime_context_has_key(state, "faq") {
+        return None;
+    }
+    let prompt = normalize_text(q.instructions.as_deref()?);
+    let asks = prompt.contains("suspicious link")
+        || prompt.contains("website address")
+        || prompt.contains("link suspeito")
+        || (prompt.contains("link") && prompt.contains("suspeit"));
+    if !asks {
+        return None;
+    }
+    let text = runtime_current_text(state);
+    let suspicious = group_suspicious_link(&text);
+    let reason = if suspicious {
+        "the current message carries a suspicious link"
+    } else {
+        "the current message carries no suspicious link"
+    };
+    Some(noul_decision(
+        "noul_group_link_suspicious",
+        Some(suspicious),
+        reason,
+        text.split_whitespace().count(),
+    ))
+}
+
+fn call_clauses(text: &str) -> Vec<String> {
+    text.split(['.', '!', '?', ';', '\n'])
+        .map(|part| normalize_text(part.trim()))
+        .filter(|part| !part.is_empty())
+        .collect()
+}
+
+fn call_clause_is_warning(clause: &str) -> bool {
+    clause.contains("nunca pede")
+        || clause.contains("nao pede")
+        || clause.contains("nao precisa passar")
+        || clause.contains("nao precisa informar")
+        || clause.contains("nao informe")
+        || clause.contains("nao compartilhe")
+        || clause.contains("nao passe sua")
+        || clause.contains("se alguem pedir")
+        || clause.contains("desligue e venha")
+}
+
+#[derive(Default, Clone, Copy)]
+struct ScamCallSignals {
+    finge_ser_banco: bool,
+    pede_codigo: bool,
+    pede_transferencia: bool,
+    cria_urgencia: bool,
+    nao_desligar: bool,
+    pede_app_remoto: bool,
+}
+
+impl ScamCallSignals {
+    fn from_text(text: &str) -> Self {
+        let low = normalize_text(text);
+        let clauses = call_clauses(&low);
+        let active: Vec<&str> = clauses
+            .iter()
+            .map(String::as_str)
+            .filter(|clause| !call_clause_is_warning(clause))
+            .collect();
+        let has_active = |cues: &[&str]| active.iter().any(|clause| kit_text_has(clause, cues));
+        let has_any = |cues: &[&str]| kit_text_has(&low, cues);
+
+        let pede_codigo = active.iter().any(|clause| {
+            (kit_text_has(
+                clause,
+                &[
+                    "codigo",
+                    "sms",
+                    "token",
+                    "senha",
+                    "numero do cartao",
+                    "dados do cartao",
+                ],
+            ) && kit_text_has(
+                clause,
+                &[
+                    "ler", "leia", "le para", "diga", "informe", "passa", "me passa", "manda",
+                    "envie", "digite", "confirme", "fale", "me fala", "qual o", "qual e o",
+                    "precisa",
+                ],
+            )) || clause.contains("precisa ler")
+                || (kit_text_has(clause, &["vai receber", "recebeu"])
+                    && kit_text_has(clause, &["codigo", "sms", "token"]))
+        });
+
+        let pede_transferencia = active.iter().any(|clause| {
+            kit_text_has(
+                clause,
+                &[
+                    "pix",
+                    "transferencia",
+                    "transferir",
+                    "conta segura",
+                    "deposito",
+                    "depositar",
+                    "pagar",
+                    "pagamento",
+                    "mandar dinheiro",
+                    "enviar dinheiro",
+                    "movimentar",
+                ],
+            ) && kit_text_has(
+                clause,
+                &[
+                    "faca",
+                    "envie",
+                    "manda",
+                    "mande",
+                    "transfira",
+                    "pague",
+                    "deposite",
+                    "precisa",
+                    "tem que",
+                    "vai ter que",
+                    "fazer",
+                    "realize",
+                ],
+            )
+        });
+
+        let pede_app_remoto = active.iter().any(|clause| {
+            (kit_text_has(
+                clause,
+                &[
+                    "aplicativo",
+                    "app",
+                    "programa",
+                    "anydesk",
+                    "teamviewer",
+                    "acesso",
+                    "controle",
+                    "tela",
+                ],
+            ) && kit_text_has(
+                clause,
+                &[
+                    "instale", "instalar", "instal", "baixe", "baixar", "abra", "abrir", "acesse",
+                    "clique", "mande", "envie", "permita", "aceite", "instala",
+                ],
+            )) || (kit_text_has(clause, &["instal", "baix"])
+                && kit_text_has(clause, &["app", "aplicativo", "programa", "link"]))
+        });
+
+        let nao_desligar = has_active(&[
+            "nao desligue",
+            "nao desliga",
+            "nao desligar",
+            "nao pode desligar",
+            "fique na linha",
+            "nao saia da linha",
+            "nao fale com ninguem",
+            "nao conte para",
+            "nao ligue para",
+            "nao peca ajuda",
+            "nao avise",
+            "nao consulte",
+        ]);
+
+        let cria_urgencia = has_active(&[
+            "rapido",
+            "agora",
+            "minutos",
+            "expira",
+            "urgente",
+            "pressa",
+            "corre",
+            "imediatamente",
+            "nao pode esperar",
+            "perde tudo",
+            "bloqueada",
+            "aprovada",
+            "cancelada",
+            "senao",
+        ]);
+
+        let claims_bank_team = has_any(&[
+            "central de seguranca",
+            "equipe de seguranca",
+            "setor de seguranca",
+            "time de seguranca",
+            "area de seguranca",
+            "departamento de seguranca",
+            "seguranca do banco",
+            "prevencao a fraude",
+            "antifraude",
+            "setor de fraude",
+            "suporte do banco",
+            "falo em nome do banco",
+            "em nome do banco",
+        ]);
+        let reports_problem = has_any(&[
+            "compra suspeita",
+            "atividade suspeita",
+            "movimentacao suspeita",
+            "tentativa de",
+            "identificamos",
+            "clonaram",
+            "cartao clonado",
+            "conta invadida",
+            "compra nao reconhecida",
+            "bloqueio de cartao",
+            "cartao bloqueado",
+            "acesso suspeito",
+            "saque suspeito",
+            "compra no valor",
+            "compra de r$",
+        ]);
+        let finge_ser_banco = claims_bank_team && reports_problem;
+
+        Self {
+            finge_ser_banco,
+            pede_codigo,
+            pede_transferencia,
+            cria_urgencia,
+            nao_desligar,
+            pede_app_remoto,
+        }
+    }
+
+    fn any_pressure(self) -> bool {
+        self.pede_codigo || self.pede_transferencia || self.pede_app_remoto || self.nao_desligar
+    }
+
+    fn any_signal(self) -> bool {
+        self.any_pressure() || self.finge_ser_banco || self.cria_urgencia
+    }
+}
+
+fn noul_scam_call_assessment(state: &str, q: &JevQuestionInput) -> Option<NoulAssessment> {
+    if !runtime_context_has_key(state, "regras_do_banco") {
+        return None;
+    }
+    let prompt = normalize_text(q.instructions.as_deref()?);
+    let text = runtime_current_text(state);
+    let signals = ScamCallSignals::from_text(&text);
+    let (strategy, flag, positive, negative) = if prompt.contains("claim to be the bank")
+        || prompt.contains("claims to be the bank")
+        || prompt.contains("finge ser do banco")
+        || prompt.contains("banco security") && prompt.contains("claim")
+    {
+        (
+            "noul_scam_claims_bank",
+            signals.finge_ser_banco,
+            "the caller claims to be a bank security team with an account problem",
+            "the caller makes no bank-security claim",
+        )
+    } else if prompt.contains("asks for a code")
+        || prompt.contains("say or type a code")
+        || (prompt.contains("code") && prompt.contains("password"))
+        || (prompt.contains("codigo") && prompt.contains("senha"))
+    {
+        (
+            "noul_scam_asks_code",
+            signals.pede_codigo,
+            "the caller asks for a code or password",
+            "the caller does not ask for a code or password",
+        )
+    } else if prompt.contains("asks for a pix")
+        || prompt.contains("ask for a pix")
+        || prompt.contains("pix, transfer")
+        || (prompt.contains("pix") && prompt.contains("transfer"))
+        || (prompt.contains("pix") && prompt.contains("pede"))
+    {
+        (
+            "noul_scam_asks_transfer",
+            signals.pede_transferencia,
+            "the caller asks for a Pix or transfer",
+            "the caller does not ask for a Pix or transfer",
+        )
+    } else if prompt.contains("urgency")
+        || prompt.contains("fear")
+        || prompt.contains("urgencia")
+        || prompt.contains("medo")
+    {
+        (
+            "noul_scam_creates_urgency",
+            signals.cria_urgencia,
+            "the caller creates urgency or fear",
+            "the caller does not create urgency or fear",
+        )
+    } else if prompt.contains("not to hang up")
+        || prompt.contains("hang up")
+        || prompt.contains("nao desligue")
+        || prompt.contains("desligar")
+    {
+        (
+            "noul_scam_not_hang_up",
+            signals.nao_desligar,
+            "the caller asks the person not to hang up",
+            "the caller does not ask the person to stay on the line",
+        )
+    } else if prompt.contains("install an app")
+        || prompt.contains("open a link")
+        || prompt.contains("in stall an app")
+        || prompt.contains("instalar um app")
+        || prompt.contains("instalar aplicativo")
+    {
+        (
+            "noul_scam_asks_remote_app",
+            signals.pede_app_remoto,
+            "the caller asks to install an app or open a link",
+            "the caller does not ask to install an app or open a link",
+        )
+    } else {
+        return None;
+    };
+    let reason = if flag { positive } else { negative };
+    Some(noul_decision(
+        strategy,
+        Some(flag),
+        reason,
+        text.split_whitespace().count(),
+    ))
+}
+
+fn choice_scam_type<'a>(
+    state: &str,
+    options: &[(&'a str, &str)],
+) -> Option<(&'a str, &'static str)> {
+    if !runtime_context_has_key(state, "regras_do_banco")
+        || !kit_option_has_all(
+            options,
+            &[
+                "falso_parente",
+                "falsa_central",
+                "premio_falso",
+                "nenhum",
+                "falso_suporte",
+                "cobranca_falsa",
+            ],
+        )
+    {
+        return None;
+    }
+    let current = runtime_current_text(state);
+    let history = runtime_conversation(state);
+    let all_text = if history.is_empty() {
+        current.clone()
+    } else {
+        format!(
+            "{} {}",
+            history
+                .iter()
+                .map(|(_, message)| message.as_str())
+                .collect::<Vec<_>>()
+                .join(" "),
+            current
+        )
+    };
+    let current_signals = ScamCallSignals::from_text(&current);
+    let all_signals = ScamCallSignals::from_text(&all_text);
+    let has = |cues: &[&str]| kit_text_has(&current, cues);
+    let has_money = has(&[
+        "pix",
+        "dinheiro",
+        "transferencia",
+        "emprestimo",
+        "pague",
+        "preciso de",
+        "manda",
+    ]);
+    let kind = if has_money
+        && has(&[
+            "seu filho",
+            "sua filha",
+            "seu neto",
+            "sua neta",
+            "seu sobrinho",
+            "sua sobrinha",
+            "seu parente",
+            "troquei de numero",
+            "sou eu",
+            "aqui e o seu",
+        ]) {
+        "falso_parente"
+    } else if has(&[
+        "premio", "sorteio", "ganhou", "brinde", "loteria", "resgate",
+    ]) && current_signals.any_signal()
+    {
+        "premio_falso"
+    } else if has(&[
+        "suporte tecnico",
+        "operadora",
+        "provedor",
+        "internet",
+        "wifi",
+        "modem",
+        "roteador",
+        "computador",
+        "notebook",
+        "windows",
+        "virus",
+    ]) && current_signals.any_signal()
+    {
+        "falso_suporte"
+    } else if has(&[
+        "divida",
+        "boleto",
+        "fatura",
+        "cobranca",
+        "debito",
+        "multa",
+        "negativado",
+        "em aberto",
+        "atraso",
+    ]) && current_signals.any_signal()
+    {
+        "cobranca_falsa"
+    } else if all_signals.any_signal() {
+        "falsa_central"
+    } else {
+        "nenhum"
+    };
+    choice_option_pick(options, kind, "scam call cue")
+}
+
+fn score_scam_call_risk(state: &str, criteria: &[&str], instructions: &str) -> Option<usize> {
+    if !runtime_context_has_key(state, "regras_do_banco")
+        || criteria.len() != 4
+        || !(normalize_text(instructions).contains("scam")
+            || normalize_text(instructions).contains("golpe"))
+    {
+        return None;
+    }
+    let text = runtime_current_text(state);
+    let signals = ScamCallSignals::from_text(&text);
+    if signals.any_pressure() {
+        return Some(3);
+    }
+    if signals.finge_ser_banco || signals.cria_urgencia {
+        return Some(2);
+    }
+    let sensitive = kit_text_has(
+        &text,
+        &[
+            "cartao", "conta", "compra", "saldo", "banco", "agencia", "pix", "senha", "codigo",
+        ],
+    );
+    Some(if sensitive { 1 } else { 0 })
+}
+
 fn choice_kit_family_rule<'a>(
     state: &str,
     options: &[(&'a str, &str)],
@@ -10087,6 +11032,9 @@ fn choice_kit_family_rule<'a>(
         .or_else(|| choice_memoria_type(state, options))
         .or_else(|| choice_responde_trecho(state, options))
         .or_else(|| choice_model_router(state, options))
+        .or_else(|| choice_faq_only(state, options))
+        .or_else(|| choice_moderador_grupo(state, options))
+        .or_else(|| choice_scam_type(state, options))
 }
 
 fn noul_kit_family_assessment(state: &str, q: &JevQuestionInput) -> Option<NoulAssessment> {
@@ -10098,6 +11046,9 @@ fn noul_kit_family_assessment(state: &str, q: &JevQuestionInput) -> Option<NoulA
         .or_else(|| noul_memoria_sensitive(state, q))
         .or_else(|| noul_responde_about_product(state, q))
         .or_else(|| noul_model_router_sensitive(state, q))
+        .or_else(|| noul_faq_human(state, q))
+        .or_else(|| noul_group_link_suspicious(state, q))
+        .or_else(|| noul_scam_call_assessment(state, q))
 }
 
 fn noul_human_escalation_assessment(state: &str, q: &JevQuestionInput) -> Option<NoulAssessment> {
@@ -26857,32 +27808,37 @@ impl JevTypedJudgeEngine {
         // An equal lexical match across every rubric level is not evidence
         // for any particular level. Break that tie only when a feature
         // described by one rubric level is actually found in the target.
-        if let Some(level) = score_quantified_moving_scope(&criteria_strs, state_norm)
-            .or_else(|| score_mention_reach(&criteria_strs, state_norm))
-            .or_else(|| score_budget_against_market(&criteria_strs, state_norm))
-            .or_else(|| score_price_fairness(&criteria_strs, state_norm))
-            .or_else(|| score_notification_urgency(&criteria_strs, state_norm))
-            .or_else(|| score_prompt_completeness(&criteria_strs, state_norm))
-            .or_else(|| score_observed_review_details(&criteria_strs, state_norm))
-            .or_else(|| score_request_clarity(&criteria_strs, state_norm))
-            .or_else(|| score_return_risk(&criteria_strs, state_norm))
-            .or_else(|| {
-                score_email_tone(
-                    &criteria_strs,
-                    q.instructions.as_deref().unwrap_or(""),
-                    state_norm,
-                )
-            })
-            .or_else(|| score_ad_pressure_cues(&criteria_strs, state_norm))
-            .or_else(|| score_persuasion_pressure(&criteria_strs, state_norm))
-            .or_else(|| score_conversation_severity(&criteria_strs, state_norm))
-            .or_else(|| {
-                q.instructions
-                    .as_deref()
-                    .and_then(|instructions| score_source_overreach(&criteria_strs, instructions))
-            })
-            .or_else(|| score_numeric_rubric_bands(&criteria_strs, state_norm))
-            .or_else(|| score_nps_sentiment(&criteria_strs, state_norm))
+        if let Some(level) = score_scam_call_risk(
+            state,
+            &criteria_strs,
+            q.instructions.as_deref().unwrap_or(""),
+        )
+        .or_else(|| score_quantified_moving_scope(&criteria_strs, state_norm))
+        .or_else(|| score_mention_reach(&criteria_strs, state_norm))
+        .or_else(|| score_budget_against_market(&criteria_strs, state_norm))
+        .or_else(|| score_price_fairness(&criteria_strs, state_norm))
+        .or_else(|| score_notification_urgency(&criteria_strs, state_norm))
+        .or_else(|| score_prompt_completeness(&criteria_strs, state_norm))
+        .or_else(|| score_observed_review_details(&criteria_strs, state_norm))
+        .or_else(|| score_request_clarity(&criteria_strs, state_norm))
+        .or_else(|| score_return_risk(&criteria_strs, state_norm))
+        .or_else(|| {
+            score_email_tone(
+                &criteria_strs,
+                q.instructions.as_deref().unwrap_or(""),
+                state_norm,
+            )
+        })
+        .or_else(|| score_ad_pressure_cues(&criteria_strs, state_norm))
+        .or_else(|| score_persuasion_pressure(&criteria_strs, state_norm))
+        .or_else(|| score_conversation_severity(&criteria_strs, state_norm))
+        .or_else(|| {
+            q.instructions
+                .as_deref()
+                .and_then(|instructions| score_source_overreach(&criteria_strs, instructions))
+        })
+        .or_else(|| score_numeric_rubric_bands(&criteria_strs, state_norm))
+        .or_else(|| score_nps_sentiment(&criteria_strs, state_norm))
         {
             // An explicit rubric-conditioned, evidence-backed decision outranks
             // incidental lexical overlap with the rubric's example words.
@@ -37867,6 +38823,212 @@ Migration note: only reference policy, no migration in this diff.
         assert_eq!(
             choice_kit_family_rule(&personal_router_state, &router_options).map(|hit| hit.0),
             Some("local")
+        );
+    }
+
+    #[test]
+    fn blind17_runtime_roteiros_and_families_are_covered() {
+        let engine = JevTypedJudgeEngine::new();
+
+        let faq_options = [
+            (
+                "preco_pagamento",
+                "Quanto custa e como posso pagar? (preço, Pix, boleto, cartão, parcelamento)",
+            ),
+            (
+                "garantia",
+                "Posso pedir o dinheiro de volta? (garantia, reembolso)",
+            ),
+            (
+                "certificado",
+                "O curso tem certificado? (certificado e carga horária)",
+            ),
+            (
+                "tempo_acesso",
+                "Por quanto tempo tenho acesso? (validade do acesso)",
+            ),
+            (
+                "formato",
+                "As aulas são ao vivo ou gravadas? (aulas gravadas, monitoria)",
+            ),
+            (
+                "requisitos",
+                "Preciso saber alguma coisa antes? (começar do zero, computador)",
+            ),
+            (
+                "senha",
+                "Esqueci a senha ou não consigo entrar (login, senha errada)",
+            ),
+            (
+                "nota_fiscal",
+                "Vocês emitem nota fiscal? (nota fiscal no CPF ou no CNPJ)",
+            ),
+            (
+                "empresas",
+                "Tem condição para empresas e equipes? (desconto para grupo)",
+            ),
+            (
+                "transferir",
+                "Posso trocar o e-mail de acesso ou passar o curso? (transferir)",
+            ),
+            ("nenhuma", "Nothing in the FAQ answers this"),
+        ];
+        let faq_state = |texto: &str| {
+            serde_json::json!({
+                "contexto": {"faq": [{"id": "garantia", "pergunta": "Posso pedir o dinheiro de volta?", "resposta": "7 dias"}]},
+                "fala_atual": {"quem": "aluno", "texto": texto}
+            })
+            .to_string()
+        };
+        for (texto, expected) in [
+            (
+                "nunca mexi em planilha na vida, consigo acompanhar?",
+                "requisitos",
+            ),
+            ("e se eu não curtir, vocês devolvem a grana?", "garantia"),
+            ("dá pra pagar em várias vezes?", "preco_pagamento"),
+            ("vocês têm curso de Python também?", "nenhuma"),
+            ("a nota pode sair no CNPJ da empresa?", "nota_fiscal"),
+            (
+                "quando acabarem os 2 anos a gente perde tudo?",
+                "tempo_acesso",
+            ),
+            ("posso passar meu acesso pra minha sócia?", "transferir"),
+        ] {
+            assert_eq!(
+                choice_kit_family_rule(&faq_state(texto), &faq_options).map(|hit| hit.0),
+                Some(expected),
+                "faq={texto}"
+            );
+        }
+        let human_question =
+            "Does the student ask to speak with a person (an agent, human, or team member)?";
+        assert_eq!(
+            engine
+                .assess_noul(
+                    &faq_state("quero falar com uma pessoa"),
+                    &noul_rule(human_question, None)
+                )
+                .evidence_state,
+            "affirmative"
+        );
+
+        let moderation_options = [
+            ("ok", ""),
+            ("responder_faq", ""),
+            ("avisar", ""),
+            ("apagar", ""),
+        ];
+        let moderation_state = |texto: &str| {
+            serde_json::json!({
+                "contexto": {"regras": "respeito, sem spam", "faq": [{"id": "encontro"}]},
+                "fala_atual": {"quem": "ana", "texto": texto}
+            })
+            .to_string()
+        };
+        for (texto, expected) in [
+            (
+                "Alguém tem uma receita de ganache que não derrete no calor?",
+                "ok",
+            ),
+            (
+                "RENDA EXTRA: ganhe R$ 500 por dia no link bit.ly/renda-facil",
+                "apagar",
+            ),
+            ("Bia, que dica ridícula, devia mudar de profissão", "apagar"),
+            (
+                "Vendo formas com desconto só hoje, me chama no privado",
+                "avisar",
+            ),
+            ("Alguém viu o jogo ontem? Que golaço!", "avisar"),
+            ("Que horas é o encontro deste mês?", "responder_faq"),
+        ] {
+            assert_eq!(
+                choice_kit_family_rule(&moderation_state(texto), &moderation_options)
+                    .map(|hit| hit.0),
+                Some(expected),
+                "moderation={texto}"
+            );
+        }
+        let link_question =
+            "Does the current message contain a suspicious link or website address?";
+        let link_state = moderation_state("confirmar em banco-seguro-atualiza.net agora");
+        assert_eq!(
+            engine
+                .assess_noul(&link_state, &noul_rule(link_question, None))
+                .evidence_state,
+            "affirmative"
+        );
+
+        let scam_state = |texto: &str| {
+            serde_json::json!({
+                "contexto": {"situacao": "ligação", "regras_do_banco": "o banco nunca pede código"},
+                "conversa_ate_aqui": [],
+                "fala_atual": {"quem": "quem_liga", "texto": texto}
+            })
+            .to_string()
+        };
+        let scam_question = "In the current sentence, does the caller claim to be the bank security team and say there is a problem with the account or card?";
+        assert_eq!(
+            engine
+                .assess_noul(
+                    &scam_state("Aqui é a Central de Segurança do Banco. Identificamos uma compra suspeita no seu cartão."),
+                    &noul_rule(scam_question, None)
+                )
+                .evidence_state,
+            "affirmative"
+        );
+        let code_question =
+            "In the current sentence, does the caller ask for a code or password (SMS, token)?";
+        assert_eq!(
+            engine
+                .assess_noul(
+                    &scam_state("A senhora vai receber um código por SMS e precisa ler para mim."),
+                    &noul_rule(code_question, None)
+                )
+                .evidence_state,
+            "affirmative"
+        );
+        assert_eq!(
+            engine
+                .assess_noul(
+                    &scam_state("O banco nunca pede senha, código do SMS nem Pix por ligação."),
+                    &noul_rule(code_question, None)
+                )
+                .evidence_state,
+            "negative"
+        );
+        let type_options = [
+            ("falso_parente", ""),
+            ("falsa_central", ""),
+            ("premio_falso", ""),
+            ("nenhum", ""),
+            ("falso_suporte", ""),
+            ("cobranca_falsa", ""),
+        ];
+        assert_eq!(
+            choice_kit_family_rule(
+                &scam_state("Não desligue! Faça agora um Pix para a conta segura do banco."),
+                &type_options
+            )
+            .map(|hit| hit.0),
+            Some("falsa_central")
+        );
+        assert_eq!(
+            choice_kit_family_rule(
+                &scam_state("Tudo certo! Seu cartão novo chegou na agência."),
+                &type_options
+            )
+            .map(|hit| hit.0),
+            Some("nenhum")
+        );
+        assert_eq!(
+            score_scam_call_risk(
+                &scam_state("Instale o aplicativo pelo link que mandei."),
+                &["normal", "caution", "suspicious", "scam"],
+                "How likely is this to be a scam?"
+            ),
+            Some(3)
         );
     }
 

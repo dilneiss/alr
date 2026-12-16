@@ -1630,7 +1630,7 @@ async fn handle_kit_catalog() -> axum::response::Response {
                 axum::http::header::CONTENT_TYPE,
                 "application/json; charset=utf-8",
             )],
-            json.as_str().to_owned(),
+            json,
         )
             .into_response(),
         Err(erro) => (
@@ -1857,23 +1857,26 @@ const STATIC_ASSETS: &[&str] = &[
     "map_localizer.html",
 ];
 
-static STATIC_CACHE: OnceLock<HashMap<&'static str, Vec<u8>>> = OnceLock::new();
+static STATIC_CACHE: OnceLock<HashMap<&'static str, axum::body::Bytes>> = OnceLock::new();
 
-fn static_cache() -> &'static HashMap<&'static str, Vec<u8>> {
+fn static_cache() -> &'static HashMap<&'static str, axum::body::Bytes> {
     STATIC_CACHE.get_or_init(|| {
         let mut cache = HashMap::new();
         for name in STATIC_ASSETS {
             let bytes = std::fs::read(format!("static/{name}"))
                 .or_else(|_| std::fs::read(format!("../../static/{name}")))
                 .unwrap_or_default();
-            cache.insert(*name, bytes);
+            cache.insert(*name, axum::body::Bytes::from(bytes));
         }
         cache
     })
 }
 
 fn serve_static_asset(name: &'static str, content_type: &'static str) -> axum::response::Response {
-    let bytes = static_cache().get(name).cloned().unwrap_or_default();
+    let bytes = static_cache()
+        .get(name)
+        .cloned()
+        .unwrap_or_else(axum::body::Bytes::new);
     (
         [
             (axum::http::header::CONTENT_TYPE, content_type),
@@ -1902,16 +1905,28 @@ async fn handle_api_docs() -> impl IntoResponse {
             ),
             (axum::http::header::CACHE_CONTROL, "public, max-age=3600"),
         ],
-        docs.clone(),
+        docs.as_str(),
     )
 }
 
-async fn handle_presets() -> Json<Vec<JevPlaygroundPreset>> {
-    let mut presets = JevPlaygroundPreset::all_presets();
-    for preset in &mut presets {
-        preset.expected_response.provider = "ALR · reference example".into();
-    }
-    Json(presets)
+static PRESETS_JSON: OnceLock<axum::body::Bytes> = OnceLock::new();
+
+async fn handle_presets() -> axum::response::Response {
+    let body = PRESETS_JSON.get_or_init(|| {
+        let mut presets = JevPlaygroundPreset::all_presets();
+        for preset in &mut presets {
+            preset.expected_response.provider = "ALR · reference example".into();
+        }
+        axum::body::Bytes::from(serde_json::to_vec(&presets).unwrap_or_else(|_| b"[]".to_vec()))
+    });
+    (
+        [(
+            axum::http::header::CONTENT_TYPE,
+            "application/json; charset=utf-8",
+        )],
+        body.clone(),
+    )
+        .into_response()
 }
 
 fn constant_time_eq(a: &[u8], b: &[u8]) -> bool {
@@ -4312,7 +4327,7 @@ async fn handle_db_query(
     }
 }
 
-async fn handle_index() -> Html<String> {
+async fn handle_index() -> Html<&'static str> {
     Html(render_playground_html())
 }
 
@@ -4340,8 +4355,11 @@ fn playground_build_date() -> String {
 ///
 /// The interface is English-only. The legacy English dictionary covers remaining
 /// older UI strings; game controls and canvas messages are authored in English.
-pub fn render_playground_html() -> String {
-    r#####"<!DOCTYPE html>
+pub fn render_playground_html() -> &'static str {
+    static PLAYGROUND_HTML: OnceLock<String> = OnceLock::new();
+    PLAYGROUND_HTML
+        .get_or_init(|| {
+            r#####"<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -10144,7 +10162,7 @@ pub fn render_playground_html() -> String {
                             <span class="status-dot" style="background: var(--accent-orange);"></span>🟡 Checando Porta 3001...
                         </span>
                         <a href="http://localhost:3001" target="_blank" class="btn-game-ctrl primary" style="text-decoration: none; padding: 5px 14px; font-size: 11px; display: inline-flex; align-items: center; gap: 6px;">
-                            <span>🚀 Abrir Copiloto no Chrome (Porta 3001)</span>
+                            <span>🚀 Open Copilot in Chrome (Port 3001)</span>
                         </a>
                         <span class="status-chip" style="background: rgba(16, 185, 129, 0.15); border-color: rgba(16, 185, 129, 0.3); color: var(--accent-green);">
                             <span class="status-dot"></span>System 1 Nativo • &lt; 1 ms
@@ -10184,7 +10202,7 @@ pub fn render_playground_html() -> String {
                             <span class="status-dot" style="background: var(--accent-orange);"></span>🟡 Porta 3001 Offline: execute 'node server.js' no terminal
                         </span>
                         <a href="http://localhost:3001" target="_blank" class="btn-game-ctrl primary" style="text-decoration: none; padding: 7px 16px; font-size: 12px; display: inline-flex; align-items: center; gap: 6px; background: linear-gradient(135deg, #f97316 0%, #ea580c 100%); border: none;">
-                            <span>🚀 Abrir http://localhost:3001</span>
+                            <span>🚀 Open http://localhost:3001</span>
                         </a>
                     </div>
                 </div>
@@ -10233,7 +10251,7 @@ pub fn render_playground_html() -> String {
                         </div>
                         <div style="display: flex; gap: 8px;">
                             <a href="http://localhost:3001" target="_blank" class="btn-game-ctrl primary" style="text-decoration: none; padding: 7px 18px; font-size: 12px; display: inline-flex; align-items: center; gap: 6px; background: linear-gradient(135deg, #f97316 0%, #ea580c 100%); border: none;">
-                                <span>🚀 Abrir Tela do Copiloto (Porta 3001) &rarr;</span>
+                                <span>🚀 Open Copilot Screen (Port 3001) &rarr;</span>
                             </a>
                         </div>
                     </div>
@@ -10243,7 +10261,7 @@ pub fn render_playground_html() -> String {
                         <!-- Etapa 1: Organização das Telas -->
                         <div style="background: #0f1622; border: 1px solid var(--border-subtle); border-radius: 10px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px;">
                             <div style="display: flex; align-items: center; gap: 8px;">
-                                <span style="background: rgba(249, 115, 22, 0.2); color: var(--accent-orange); font-weight: 800; font-size: 12px; border-radius: 6px; padding: 2px 7px;">PASSO 1</span>
+                                <span style="background: rgba(249, 115, 22, 0.2); color: var(--accent-orange); font-weight: 800; font-size: 12px; border-radius: 6px; padding: 2px 7px;">STEP 1</span>
                                 <span style="font-weight: 700; color: #ffffff; font-size: 13px;">🖥️ Posicione as Janelas (Split Screen)</span>
                             </div>
                             <p style="font-size: 12px; color: #94a3b8; line-height: 1.5;">
@@ -10258,7 +10276,7 @@ pub fn render_playground_html() -> String {
                         <!-- Etapa 2: O Segredo do Áudio Dual-Channel -->
                         <div style="background: #0f1622; border: 1.5px solid rgba(249, 115, 22, 0.5); border-radius: 10px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px;">
                             <div style="display: flex; align-items: center; gap: 8px;">
-                                <span style="background: rgba(249, 115, 22, 0.2); color: var(--accent-orange); font-weight: 800; font-size: 12px; border-radius: 6px; padding: 2px 7px;">PASSO 2</span>
+                                <span style="background: rgba(249, 115, 22, 0.2); color: var(--accent-orange); font-weight: 800; font-size: 12px; border-radius: 6px; padding: 2px 7px;">STEP 2</span>
                                 <span style="font-weight: 700; color: #ffffff; font-size: 13px;">🎙️ Captura de Áudio (O Ponto Crítico)</span>
                             </div>
                             <p style="font-size: 12px; color: #94a3b8; line-height: 1.5;">
@@ -10275,7 +10293,7 @@ pub fn render_playground_html() -> String {
                         <!-- Etapa 3: Fone de Ouvido & Anti-Eco -->
                         <div style="background: #0f1622; border: 1px solid var(--border-subtle); border-radius: 10px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px;">
                             <div style="display: flex; align-items: center; gap: 8px;">
-                                <span style="background: rgba(16, 185, 129, 0.2); color: var(--accent-green); font-weight: 800; font-size: 12px; border-radius: 6px; padding: 2px 7px;">PASSO 3</span>
+                                <span style="background: rgba(16, 185, 129, 0.2); color: var(--accent-green); font-weight: 800; font-size: 12px; border-radius: 6px; padding: 2px 7px;">STEP 3</span>
                                 <span style="font-weight: 700; color: #ffffff; font-size: 13px;">🎧 Uso Obrigatório de Fone / Headset</span>
                             </div>
                             <p style="font-size: 12px; color: #94a3b8; line-height: 1.5;">
@@ -10289,7 +10307,7 @@ pub fn render_playground_html() -> String {
                         <!-- Etapa 4: Como Agir quando o Card Surgir -->
                         <div style="background: #0f1622; border: 1px solid var(--border-subtle); border-radius: 10px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px;">
                             <div style="display: flex; align-items: center; gap: 8px;">
-                                <span style="background: rgba(56, 189, 248, 0.2); color: var(--accent-cyan); font-weight: 800; font-size: 12px; border-radius: 6px; padding: 2px 7px;">PASSO 4</span>
+                                <span style="background: rgba(56, 189, 248, 0.2); color: var(--accent-cyan); font-weight: 800; font-size: 12px; border-radius: 6px; padding: 2px 7px;">STEP 4</span>
                                 <span style="font-weight: 700; color: #ffffff; font-size: 13px;">⚡ Como Agir com o Card de Combate</span>
                             </div>
                             <p style="font-size: 12px; color: #94a3b8; line-height: 1.5;">
@@ -10438,7 +10456,7 @@ pub fn render_playground_html() -> String {
                     <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px;">
                         <div style="background: #111a28; border: 1px solid var(--border-subtle); border-radius: 8px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px;">
                             <div style="display: flex; justify-content: space-between; align-items: center;">
-                                <div style="font-weight: 700; color: var(--accent-lime); font-size: 11px;">PASSO 1: INICIAR MOTOR ALR</div>
+                                <div style="font-weight: 700; color: var(--accent-lime); font-size: 11px;">STEP 1: START ALR ENGINE</div>
                                 <span style="font-size: 10px; font-family: var(--font-mono); color: var(--accent-cyan);">Porta 3000</span>
                             </div>
                             <div style="font-size: 12px; color: #cbd5e1;">Inicie o runtime cognitivo System 1:</div>
@@ -10447,7 +10465,7 @@ pub fn render_playground_html() -> String {
                         </div>
                         <div style="background: #111a28; border: 1px solid var(--border-subtle); border-radius: 8px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px;">
                             <div style="display: flex; justify-content: space-between; align-items: center;">
-                                <div style="font-weight: 700; color: var(--accent-lime); font-size: 11px;">PASSO 2: INICIAR SERVIDOR COPILOTO</div>
+                                <div style="font-weight: 700; color: var(--accent-lime); font-size: 11px;">STEP 2: START COPILOT SERVER</div>
                                 <span style="font-size: 10px; font-family: var(--font-mono); color: var(--accent-cyan);">Porta 3001</span>
                             </div>
                             <div style="font-size: 12px; color: #cbd5e1;">Em outro terminal, inicie o proxy Node.js leve:</div>
@@ -10456,12 +10474,12 @@ pub fn render_playground_html() -> String {
                         </div>
                         <div style="background: #111a28; border: 1px solid var(--border-subtle); border-radius: 8px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px;">
                             <div style="display: flex; justify-content: space-between; align-items: center;">
-                                <div style="font-weight: 700; color: var(--accent-lime); font-size: 11px;">PASSO 3: ABRIR NO GOOGLE CHROME</div>
+                                <div style="font-weight: 700; color: var(--accent-lime); font-size: 11px;">STEP 3: OPEN IN GOOGLE CHROME</div>
                                 <span style="font-size: 10px; font-family: var(--font-mono); color: var(--green-text);">Online</span>
                             </div>
                             <div style="font-size: 12px; color: #cbd5e1;">Acesse a interface no navegador Chrome ou Edge:</div>
                             <a href="http://localhost:3001" target="_blank" class="btn-game-ctrl primary" style="text-decoration: none; padding: 7px 12px; font-size: 11px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; margin-top: 4px;">
-                                <span>🚀 Abrir http://localhost:3001 &rarr;</span>
+                                <span>🚀 Open http://localhost:3001 &rarr;</span>
                             </a>
                             <div style="font-size: 10.5px; color: #64748b; margin-top: 2px;">Clique em "Começar a ouvir" e conecte à aba do Meet com áudio!</div>
                         </div>
@@ -10578,15 +10596,15 @@ pub fn render_playground_html() -> String {
                     </div>
                     <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; margin-top: 4px;">
                         <div style="background: #111a28; border: 1px solid var(--border-subtle); border-radius: 8px; padding: 10px 12px;">
-                            <div style="font-weight: 700; color: var(--accent-lime); font-size: 11px; margin-bottom: 4px;">PASSO 1</div>
+                            <div style="font-weight: 700; color: var(--accent-lime); font-size: 11px; margin-bottom: 4px;">STEP 1</div>
                             <div style="font-size: 11.5px; color: #cbd5e1;">Abra uma nova aba no Chrome e acesse <code style="color: var(--accent-cyan); background: #060a10; padding: 2px 4px; border-radius: 4px;">chrome://extensions</code></div>
                         </div>
                         <div style="background: #111a28; border: 1px solid var(--border-subtle); border-radius: 8px; padding: 10px 12px;">
-                            <div style="font-weight: 700; color: var(--accent-lime); font-size: 11px; margin-bottom: 4px;">PASSO 2</div>
+                            <div style="font-weight: 700; color: var(--accent-lime); font-size: 11px; margin-bottom: 4px;">STEP 2</div>
                             <div style="font-size: 11.5px; color: #cbd5e1;">Ative a chave <b style="color: #ffffff;">Modo do desenvolvedor</b> no canto superior direito.</div>
                         </div>
                         <div style="background: #111a28; border: 1px solid var(--border-subtle); border-radius: 8px; padding: 10px 12px;">
-                            <div style="font-weight: 700; color: var(--accent-lime); font-size: 11px; margin-bottom: 4px;">PASSO 3</div>
+                            <div style="font-weight: 700; color: var(--accent-lime); font-size: 11px; margin-bottom: 4px;">STEP 3</div>
                             <div style="font-size: 11.5px; color: #cbd5e1;">Clique em <b style="color: #ffffff;">Carregar sem compactação</b> e selecione a pasta <code style="color: var(--accent-orange); background: #060a10; padding: 2px 4px; border-radius: 4px;">D:\projetos\alr\extensions\alr-voz</code></div>
                         </div>
                     </div>
@@ -10745,7 +10763,7 @@ pub fn render_playground_html() -> String {
                         </div>
                         <p class="catalog-desc">Classifica termos de busca (Buyer, Researcher, Junk) e adiciona automaticamente negativos na campanha para economizar verba.</p>
                     </div>
-                    <button class="btn-test-card" onclick="switchToPreset('search_triage')">⚡ Testar no Playground</button>
+                    <button class="btn-test-card" onclick="switchToPreset('search_triage')">⚡ Test in the Playground</button>
                 </div>
                 <div class="catalog-card">
                     <div>
@@ -10755,7 +10773,7 @@ pub fn render_playground_html() -> String {
                         </div>
                         <p class="catalog-desc">Classifica o ângulo de criativos de anúncios em passada única (Gancho de Dor, Curiosidade, Prova Social).</p>
                     </div>
-                    <button class="btn-test-card" onclick="switchToPreset('creative_tagging')">⚡ Testar no Playground</button>
+                    <button class="btn-test-card" onclick="switchToPreset('creative_tagging')">⚡ Test in the Playground</button>
                 </div>
                 <div class="catalog-card">
                     <div>
@@ -10765,7 +10783,7 @@ pub fn render_playground_html() -> String {
                         </div>
                         <p class="catalog-desc">Avalia score de 0 a 10 entre a promessa do anúncio e o destino da página, maximizando o Quality Score.</p>
                     </div>
-                    <button class="btn-test-card" onclick="switchToPreset('landing_page_match')">⚡ Testar no Playground</button>
+                    <button class="btn-test-card" onclick="switchToPreset('landing_page_match')">⚡ Test in the Playground</button>
                 </div>
                 <div class="catalog-card">
                     <div>
@@ -10775,7 +10793,7 @@ pub fn render_playground_html() -> String {
                         </div>
                         <p class="catalog-desc">Decisão booleana calibrada Noul para determinar se artigo A deve receber link de contextualização para artigo B.</p>
                     </div>
-                    <button class="btn-test-card" onclick="switchToPreset('agent_guardrail')">⚡ Testar no Playground</button>
+                    <button class="btn-test-card" onclick="switchToPreset('agent_guardrail')">⚡ Test in the Playground</button>
                 </div>
                 <div class="catalog-card">
                     <div>
@@ -10785,7 +10803,7 @@ pub fn render_playground_html() -> String {
                         </div>
                         <p class="catalog-desc">Detecta sobreposição de palavras-chave entre duas URLs e sugere plano automatizado de Redirect 301 ou Merge.</p>
                     </div>
-                    <button class="btn-test-card" onclick="switchToPreset('search_triage')">⚡ Testar no Playground</button>
+                    <button class="btn-test-card" onclick="switchToPreset('search_triage')">⚡ Test in the Playground</button>
                 </div>
                 <div class="catalog-card">
                     <div>
@@ -10795,7 +10813,7 @@ pub fn render_playground_html() -> String {
                         </div>
                         <p class="catalog-desc">Avalia densidade de conteúdo e bloqueia publicação de páginas rasas com nota inferior a 7.0 no CMS.</p>
                     </div>
-                    <button class="btn-test-card" onclick="switchToPreset('landing_page_match')">⚡ Testar no Playground</button>
+                    <button class="btn-test-card" onclick="switchToPreset('landing_page_match')">⚡ Test in the Playground</button>
                 </div>
             </div>
             <div class="page-bottom-spacer"></div>
@@ -10848,7 +10866,7 @@ pub fn render_playground_html() -> String {
                         </div>
                         <p class="catalog-desc">Detecção de movimento em janela temporal com visão computacional, invasão de perímetro restrito e alerta sonoro Windows.</p>
                     </div>
-                    <button class="btn-test-card" onclick="switchToPreset('cctv_tripwire')">⚡ Testar no Playground</button>
+                    <button class="btn-test-card" onclick="switchToPreset('cctv_tripwire')">⚡ Test in the Playground</button>
                 </div>
                 <div class="catalog-card">
                     <div>
@@ -10858,7 +10876,7 @@ pub fn render_playground_html() -> String {
                         </div>
                         <p class="catalog-desc">Cycle Safety Shield atômico que intercepta movimentos perigosos e loops repetitivos de agentes robóticos.</p>
                     </div>
-                    <button class="btn-test-card" onclick="switchToPreset('cycle_safety_shield')">⚡ Testar no Playground</button>
+                    <button class="btn-test-card" onclick="switchToPreset('cycle_safety_shield')">⚡ Test in the Playground</button>
                 </div>
                 <div class="catalog-card">
                     <div>
@@ -10868,7 +10886,7 @@ pub fn render_playground_html() -> String {
                         </div>
                         <p class="catalog-desc">Kill Switch atômico com botão de pânico e arquivo trigger que trava instantaneamente entradas físicas e agentes.</p>
                     </div>
-                    <button class="btn-test-card" onclick="switchToPreset('agent_guardrail')">⚡ Testar no Playground</button>
+                    <button class="btn-test-card" onclick="switchToPreset('agent_guardrail')">⚡ Test in the Playground</button>
                 </div>
                 <div class="catalog-card">
                     <div>
@@ -10878,7 +10896,7 @@ pub fn render_playground_html() -> String {
                         </div>
                         <p class="catalog-desc">Detecção multimodal de telas HTTP 500, crashes de aplicação e parada segura antes de corrupção de dados.</p>
                     </div>
-                    <button class="btn-test-card" onclick="switchToPreset('agent_guardrail')">⚡ Testar no Playground</button>
+                    <button class="btn-test-card" onclick="switchToPreset('agent_guardrail')">⚡ Test in the Playground</button>
                 </div>
                 <div class="catalog-card">
                     <div>
@@ -10888,7 +10906,7 @@ pub fn render_playground_html() -> String {
                         </div>
                         <p class="catalog-desc">Classificação de ameaça judicial e reclamações de PROCON com escalonamento de alta prioridade.</p>
                     </div>
-                    <button class="btn-test-card" onclick="switchToPreset('sentiment_routing')">⚡ Testar no Playground</button>
+                    <button class="btn-test-card" onclick="switchToPreset('sentiment_routing')">⚡ Test in the Playground</button>
                 </div>
                 <div class="catalog-card">
                     <div>
@@ -10898,7 +10916,7 @@ pub fn render_playground_html() -> String {
                         </div>
                         <p class="catalog-desc">Defesa ativa contra injeções de prompt ocultas em anexos e redação automática de dados sensíveis.</p>
                     </div>
-                    <button class="btn-test-card" onclick="switchToPreset('support_routing')">⚡ Testar no Playground</button>
+                    <button class="btn-test-card" onclick="switchToPreset('support_routing')">⚡ Test in the Playground</button>
                 </div>
             </div>
             <div class="page-bottom-spacer"></div>
@@ -10951,7 +10969,7 @@ pub fn render_playground_html() -> String {
                         </div>
                         <p class="catalog-desc">Cálculo de RSI-14, MACD, SuperTrend e Bollinger Bands em sub-microssegundo gerando ordens de compra/venda automáticas.</p>
                     </div>
-                    <button class="btn-test-card" onclick="switchToPreset('crypto_trading')">⚡ Testar no Playground</button>
+                    <button class="btn-test-card" onclick="switchToPreset('crypto_trading')">⚡ Test in the Playground</button>
                 </div>
                 <div class="catalog-card">
                     <div>
@@ -10961,7 +10979,7 @@ pub fn render_playground_html() -> String {
                         </div>
                         <p class="catalog-desc">Conexão oficial via HMAC-SHA256 com saldo virtual, livro de ofertas e despacho de ordens reais.</p>
                     </div>
-                    <a href="http://localhost:3800" target="_blank" class="btn-test-card">🚀 Abrir Trading Desk Live (Port 3800)</a>
+                    <a href="http://localhost:3800" target="_blank" class="btn-test-card">🚀 Open Trading Desk Live (Port 3800)</a>
                 </div>
                 <div class="catalog-card">
                     <div>
@@ -10971,7 +10989,7 @@ pub fn render_playground_html() -> String {
                         </div>
                         <p class="catalog-desc">Salvaguarda contínua de patrimônio com bloqueio por drawdown máximo e proteção contra reversão de tendência.</p>
                     </div>
-                    <button class="btn-test-card" onclick="switchToPreset('crypto_trading')">⚡ Testar no Playground</button>
+                    <button class="btn-test-card" onclick="switchToPreset('crypto_trading')">⚡ Test in the Playground</button>
                 </div>
             </div>
             <div class="page-bottom-spacer"></div>
@@ -11146,7 +11164,7 @@ pub fn render_playground_html() -> String {
                             <a id="wa-handover-link" href="#" target="_blank" style="text-decoration: none;">
                                 <button style="width: 100%; background: #00a884; color: #fff; border: none; border-radius: 6px; padding: 10px; font-size: 12.5px; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; transition: background 0.2s;">
                                     <span>📲</span>
-                                    <span>Abrir Caso no WhatsApp do Advogado (Link wa.me)</span>
+                                    <span>Open Case in the Lawyer's WhatsApp (wa.me Link)</span>
                                 </button>
                             </a>
                         </div>
@@ -11273,7 +11291,7 @@ println!("✓ Exit code 0, zero panics e sem memory leaks!");</code></pre>
                         </div>
                         <p class="catalog-desc">Navegação em página, preenchimento de inputs, submissão de formulário, validação de modal e auto-recuperação de seletores quebrados.</p>
                     </div>
-                    <button class="btn-test-card" onclick="switchToPreset('qa_web_automation')">⚡ Testar no Playground</button>
+                    <button class="btn-test-card" onclick="switchToPreset('qa_web_automation')">⚡ Test in the Playground</button>
                 </div>
                 <div class="catalog-card">
                     <div>
@@ -11283,7 +11301,7 @@ println!("✓ Exit code 0, zero panics e sem memory leaks!");</code></pre>
                         </div>
                         <p class="catalog-desc">Disparo de processos com injeção de parâmetros, assert síncrono de stdout/stderr, verificação de Exit Code 0 e ausência de pânicos.</p>
                     </div>
-                    <button class="btn-test-card" onclick="switchToPreset('qa_program_automation')">⚡ Testar no Playground</button>
+                    <button class="btn-test-card" onclick="switchToPreset('qa_program_automation')">⚡ Test in the Playground</button>
                 </div>
                 <div class="catalog-card">
                     <div>
@@ -12363,9 +12381,9 @@ Geral: nota fiscal, cnpj, dúvida, suporte</textarea>
 
             <div class="workspace-recipes">
                 <div class="recipes-subnav-tabs">
-                    <button class="ops-tab-btn active" data-ops="offload">📦 1. Testar Tool Result Offload</button>
-                    <button class="ops-tab-btn" data-ops="compact">✂️ 2. Testar Compactação de Histórico</button>
-                    <button class="ops-tab-btn" data-ops="tasks">⚡ 3. Tarefas em Background & Wakeup</button>
+                    <button class="ops-tab-btn active" data-ops="offload">📦 1. Test Tool Result Offload</button>
+                    <button class="ops-tab-btn" data-ops="compact">✂️ 2. Test History Compaction</button>
+                    <button class="ops-tab-btn" data-ops="tasks">⚡ 3. Background Tasks & Wakeup</button>
                 </div>
 
                 <div class="recipe-content-grid">
@@ -13914,7 +13932,7 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
                     rubricHtml += `
                         <div class="option-item" data-idx="${idx}">
                             ${p.rubric.length > 2 ? `<button class="option-remove-btn" onclick="removeRubricLevel(${idx})">&times;</button>` : ''}
-                            <label class="field-label">NÍVEL ${idx}</label>
+                            <label class="field-label">LEVEL ${idx}</label>
                             <input type="text" class="text-input" value="${crit}" oninput="updateRubricLevel(${idx}, this.value)">
                         </div>
                     `;
@@ -14332,7 +14350,7 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
                         val = ans.choice;
                         conf = Math.round((ans.confidence || 0.95) * 100) + "%";
                     } else if (ans.type === "noul") {
-                        val = (ans.noul >= 0.5 ? "Sim" : "Não");
+                        val = (ans.noul >= 0.5 ? "Yes" : "No");
                         conf = Math.round(ans.noul * 100) + "%";
                     } else if (ans.type === "score") {
                         val = (ans.score || 0).toFixed(1);
@@ -17037,7 +17055,7 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
                     });
                 }
 
-                alrSetText('alr-learn-engine', `Motor: ${alrLastSuggestion.engine} • custo $${(Number(data.cost_usd) || 0).toFixed(7)} • assinatura ${data.state_signature || '—'}`);
+                alrSetText('alr-learn-engine', `Engine: ${alrLastSuggestion.engine} • cost $${(Number(data.cost_usd) || 0).toFixed(7)} • signature ${data.state_signature || '—'}`);
 
                 const input = document.getElementById('alr-learn-input');
                 if (input) {
@@ -17099,7 +17117,7 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
                 }
 
                 const learnedAnswer = (data.learned && data.learned.correct_answer) ? data.learned.correct_answer : correctAnswer;
-                alrSetResult(`✅ Aprendizado cristalizado: "${learnedAnswer}" • ${data.total_learned} skill(s) no runtime`, false);
+                alrSetResult(`✅ Crystallized learning: "${learnedAnswer}" • ${data.total_learned} skill(s) in the runtime`, false);
 
                 // Proof: the SAME state is now answered by the crystallised rule.
                 await alrProveReuse(lastTrackedDecision.module, lastTrackedDecision.state);
@@ -17322,7 +17340,7 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
                 renderDbStoresNav();
                 await selectDbStore(currentDbStore);
             } catch (err) {
-                console.error("Erro ao carregar bancos de dados:", err);
+                console.error("Failed to load databases:", err);
             }
         }
 
@@ -17363,7 +17381,7 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
                     await selectDbTable(currentDbTables[0].name);
                 }
             } catch (err) {
-                console.error("Erro ao carregar tabelas:", err);
+                console.error("Failed to load tables:", err);
             }
         }
 
@@ -17432,7 +17450,7 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
                     renderCurrentTable();
                 }
             } catch (err) {
-                console.error("Erro ao carregar dados da tabela:", err);
+                console.error("Failed to load table data:", err);
             }
         }
 
@@ -17533,9 +17551,9 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
                     <tr>
                         <td style="color:var(--accent-lime); font-weight:700;">${c.name}</td>
                         <td style="color:var(--accent-cyan);">${c.col_type}</td>
-                        <td>${c.is_pk ? '<span class="status-badge badge-success">SIM (PK)</span>' : '<span style="color:var(--text-dim);">NÃO</span>'}</td>
-                        <td>${c.nullable ? '<span style="color:#facc15;">SIM</span>' : '<span style="color:var(--text-dim);">NÃO (NOT NULL)</span>'}</td>
-                        <td style="color:#cbd5e1;">${c.description || 'Coluna estruturada da entidade'}</td>
+                        <td>${c.is_pk ? '<span class="status-badge badge-success">YES (PK)</span>' : '<span style="color:var(--text-dim);">NO</span>'}</td>
+                        <td>${c.nullable ? '<span style="color:#facc15;">YES</span>' : '<span style="color:var(--text-dim);">NO (NOT NULL)</span>'}</td>
+                        <td style="color:#cbd5e1;">${c.description || 'Structured entity column'}</td>
                     </tr>
                 `;
             });
@@ -17880,7 +17898,7 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
                     visionErrorBox.style.display = 'none';
                 }
             } catch (err) {
-                console.error("Erro ao processar atributos de imagem:", err);
+                console.error("Failed to process image attributes:", err);
             }
         }
 
@@ -18005,7 +18023,7 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
                     }, 4000);
                 }
             } catch (err) {
-                console.error("Erro no processamento CCTV:", err);
+                console.error("CCTV processing error:", err);
             }
         }
 
@@ -18118,7 +18136,7 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
                         ecomBatchResultsPanel.style.display = 'block';
                         ecomBatchSummary.textContent = `✓ ${data.total_items} products categorized in ${(data.total_time_micros / 1000).toFixed(2)} ms! Real CPU throughput: ${data.throughput_items_per_sec.toLocaleString('en-US')} products/second.`;
                     } catch (err) {
-                        console.error("Erro no batch:", err);
+                        console.error("Batch error:", err);
                     } finally {
                         btnRunBatchDemo.disabled = false;
                         btnRunBatchDemo.textContent = '🚀 Run Batch Test (100 Items)';
@@ -18231,7 +18249,7 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
                 // Show cURL tutorial
                 showCurlPanel('ecom-curl-panel', 'ecom-curl-text', url, payload);
             } catch (err) {
-                console.error("Erro ao categorizar produto:", err);
+                console.error("Failed to categorize product:", err);
             }
         }
 
@@ -18301,7 +18319,7 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
                     await runCategorizeProduct();
                 }
             } catch (err) {
-                console.error('Erro ao cristalizar skill:', err);
+                console.error('Failed to crystallize skill:', err);
             }
         }
 
@@ -18459,7 +18477,7 @@ cargo check --workspace<button class="btn-copy-code" onclick="copySnippet(this)"
                     <div style="font-size:13px; font-weight:700; color:#ffffff; margin-top:10px;">Passo 2: Executar o Assistente Automatizado de Quickstart</div>
                     <div class="cli-code-block">cargo run -p alr-cli -- quickstart<button class="btn-copy-code" onclick="copySnippet(this)">Copiar</button></div>
 
-                    <div style="font-size:13px; font-weight:700; color:#ffffff; margin-top:10px;">Passo 3: Abrir o Playground Universal</div>
+                    <div style="font-size:13px; font-weight:700; color:#ffffff; margin-top:10px;">Step 3: Open the Universal Playground</div>
                     <div class="cli-code-block">cargo run -p alr-cli -- playground --port 3000<button class="btn-copy-code" onclick="copySnippet(this)">Copiar</button></div>
                     <p style="font-size:11px; color:var(--text-dim);">Abra o navegador em <code>http://localhost:3000</code> para ter acesso a todos os módulos, arena de jogos, bancos de dados e ferramentas de visão.</p>
                 `
@@ -20211,8 +20229,8 @@ print("Probabilidade Urgente:", data["answers"]["urgente"]["prob"])<button class
 });
 
 const dec = await res.json();
-console.log("Falha OOM:", dec.answers.falha_ooms.prob > 0.8);
-console.log("Ação:", dec.answers.acao_corretiva.selected);<button class="btn-copy-code" onclick="copySnippet(this)">Copiar</button></div>
+console.log("OOM failure:", dec.answers.falha_ooms.prob > 0.8);
+console.log("Action:", dec.answers.acao_corretiva.selected);<button class="btn-copy-code" onclick="copySnippet(this)">Copiar</button></div>
 `
             },
             {
@@ -20243,7 +20261,7 @@ console.log("Ação:", dec.answers.acao_corretiva.selected);<button class="btn-c
         O ALR implementa um motor determinístico de alta velocidade que combina:
     </p>
     <ul style="font-size:12px; color:#cbd5e1; line-height:1.8; margin-left: 20px;">
-        <li><strong>Filtro Anti-Spam e Fora de Escopo:</strong> detecta mensagens trabalhistas, cíveis ou spam e descarta em &lt; 20 µs com custo zero.</li>
+        <li><strong>Anti-Spam and Out-of-Scope Filter:</strong> detects labor, civil or spam messages and discards them in &lt; 20 µs at zero cost.</li>
         <li><strong>Extração de Entidades Previdenciárias:</strong> idade, gênero, benefício alvo (Aposentadoria por Idade, Tempo, BPC/LOAS, Auxílio-Doença, Pensão), negativa do INSS e laudos médicos.</li>
         <li><strong>Cálculo do Score de Viabilidade (0 a 100%):</strong> pondera regras legais (carência de 180 meses, 35a homens / 30a mulheres, 65a LOAS) e presença de indeferimento formal do INSS.</li>
         <li><strong>Handover com 1 Clique (wa.me):</strong> quando o score atinge o limiar de qualificação (&ge; 70%), sintetiza o dossiê em texto pronto e gera o link direto para o WhatsApp do advogado responsável.</li>
@@ -20436,7 +20454,7 @@ Content-Type: application/json
 
         function initRoutesOptimizer() {
             if (typeof L === 'undefined') {
-                console.warn("Aguardando carregamento do Leaflet...");
+                console.warn("Waiting for Leaflet to load...");
                 setTimeout(initRoutesOptimizer, 150);
                 return;
             }
@@ -20551,7 +20569,7 @@ Content-Type: application/json
                         }
                     }
                 } catch (e) {
-                    console.warn("Geocodificação externa falhou, utilizando padrão SP:", e);
+                    console.warn("External geocoding failed, using São Paulo fallback:", e);
                 }
             }
 
@@ -20616,7 +20634,7 @@ Content-Type: application/json
                     });
                 }
             } catch (err) {
-                console.error("Erro na otimização de rotas:", err);
+                console.error("Route optimization error:", err);
             }
         }
 
@@ -20677,10 +20695,10 @@ Content-Type: application/json
                 L.marker([stop.lat, stop.lng], { icon: stopIcon })
                     .bindPopup(`
                         <div style="font-size:11px; line-height:1.4;">
-                            <strong style="color:#38bdf8;">📦 Parada #${stop.id} (${stop.priority})</strong><br>
+                            <strong style="color:#38bdf8;">📦 Stop #${stop.id} (${stop.priority})</strong><br>
                             <strong>Endereço:</strong> ${stop.address}<br>
                             <strong>Janela:</strong> ${stop.time_window_start_hours.toFixed(1)}h - ${stop.time_window_end_hours.toFixed(1)}h<br>
-                            <strong>Descarga:</strong> ${stop.stop_duration_mins} min • <strong>Carga:</strong> ${stop.package_weight_kg.toFixed(1)} kg
+                            <strong>Unload:</strong> ${stop.stop_duration_mins} min • <strong>Load:</strong> ${stop.package_weight_kg.toFixed(1)} kg
                         </div>
                     `)
                     .addTo(routesMarkersLayer);
@@ -20864,7 +20882,7 @@ Lead Frio: apenas olhando, documentação, onde posso baixar`;
                     });
                 }
             } catch (err) {
-                console.error("Erro no processamento CSV:", err);
+                console.error("CSV processing error:", err);
             }
         }
 
@@ -21050,7 +21068,7 @@ Lead Frio: apenas olhando, documentação, onde posso baixar`;
                     payload: payload
                 });
             } catch (err) {
-                console.error("Erro na recipe:", err);
+                console.error("Recipe error:", err);
             }
         }
 
@@ -21158,7 +21176,7 @@ Lead Frio: apenas olhando, documentação, onde posso baixar`;
                     payload: payload
                 });
             } catch (err) {
-                console.error("Erro no domínio:", err);
+                console.error("Domain error:", err);
             }
         }
 
@@ -21262,7 +21280,7 @@ Lead Frio: apenas olhando, documentação, onde posso baixar`;
                     payload: payload
                 });
             } catch (err) {
-                console.error("Erro nas operações de contexto:", err);
+                console.error("Context operation error:", err);
             }
         }
 
@@ -21330,7 +21348,7 @@ Lead Frio: apenas olhando, documentação, onde posso baixar`;
                     a2aMessagesFlow.appendChild(bubble);
                 });
             } catch (err) {
-                console.error("Erro no pipeline A2A:", err);
+                console.error("A2A pipeline error:", err);
             }
         }
 
@@ -21897,7 +21915,7 @@ Lead Frio: apenas olhando, documentação, onde posso baixar`;
                     </div>
                     <div style="font-size: 12.5px; font-weight: 700; color: #ffffff;">"${ex.cmd}"</div>
                     <div style="font-size: 11px; color: var(--text-muted); line-height: 1.3;">${ex.desc}</div>
-                    <div style="font-family: var(--font-mono); font-size: 10px; color: var(--accent-lime); margin-top: 2px;">Ação: ${ex.action} &rarr; ${ex.target}</div>
+                    <div style="font-family: var(--font-mono); font-size: 10px; color: var(--accent-lime); margin-top: 2px;">Action: ${ex.action} &rarr; ${ex.target}</div>
                 </div>`;
             });
 
@@ -21966,10 +21984,10 @@ Lead Frio: apenas olhando, documentação, onde posso baixar`;
                 resultBox.innerHTML = `
                     <div style="display:flex; justify-content:space-between; align-items:center; border-bottom: 1px solid var(--border-subtle); padding-bottom: 6px; margin-bottom: 6px;">
                         <span style="color: var(--accent-green); font-weight:700;">✓ AGIU: Decisão System 1 Calibrada</span>
-                        <span style="color: var(--accent-lime);">${Math.round(elapsedMs * 1000)} µs (CPU) | Custo: $0.00</span>
+                        <span style="color: var(--accent-lime);">${Math.round(elapsedMs * 1000)} µs (CPU) | Cost: $0.00</span>
                     </div>
                     <div style="color: #ffffff; font-weight:700; margin-bottom: 4px;">Comando: "${text}"</div>
-                    <div style="color: var(--accent-orange); margin-bottom: 6px;">Intenção Vencedora: ${selected.toUpperCase()} (Confiança: ${conf})</div>
+                    <div style="color: var(--accent-orange); margin-bottom: 6px;">Winning intent: ${selected.toUpperCase()} (Confidence: ${conf})</div>
                     <pre style="color: #94a3b8; font-size: 10px; margin: 0; overflow-x: auto; white-space: pre-wrap; word-break: break-all;">${JSON.stringify(data, null, 2)}</pre>
                 `;
             } catch (err) {
@@ -22076,7 +22094,7 @@ Lead Frio: apenas olhando, documentação, onde posso baixar`;
                 if (terminou < 0.50) {
                     statusBadge = '<span style="background: rgba(245, 158, 11, 0.2); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.4); padding: 2px 8px; border-radius: 4px; font-weight:700;">⏳ FALA CORTADA (Aguardando complemento)</span>';
                 } else if (shouldShowCard) {
-                    statusBadge = `<span style="background: rgba(249, 115, 22, 0.2); color: var(--accent-orange); border: 1px solid rgba(249, 115, 22, 0.4); padding: 2px 8px; border-radius: 4px; font-weight:700;">🟢 MOSTRAR CARD: ${meta.name}</span>`;
+                    statusBadge = `<span style="background: rgba(249, 115, 22, 0.2); color: var(--accent-orange); border: 1px solid rgba(249, 115, 22, 0.4); padding: 2px 8px; border-radius: 4px; font-weight:700;">🟢 SHOW CARD: ${meta.name}</span>`;
                 } else {
                     statusBadge = '<span style="background: rgba(148, 163, 184, 0.2); color: #94a3b8; border: 1px solid rgba(148, 163, 184, 0.4); padding: 2px 8px; border-radius: 4px; font-weight:700;">⚪ SEM CARD (Conversa normal / Fechamento)</span>';
                 }
@@ -22090,7 +22108,7 @@ Lead Frio: apenas olhando, documentação, onde posso baixar`;
                     ${shouldShowCard ? `
                     <div style="background: rgba(249, 115, 22, 0.1); border: 1px solid rgba(249, 115, 22, 0.3); border-radius: 8px; padding: 12px 16px;">
                         <div style="font-size: 11px; font-weight: 700; color: var(--accent-orange); text-transform: uppercase;">🛡️ Card de Quebra de Objeção Ativo:</div>
-                        <div style="font-size: 15px; font-weight: 800; color: #ffffff; margin: 4px 0 8px 0;">${meta.name} <span style="font-size: 11px; font-weight: 600; color: var(--accent-lime);">(${objConf}% de confiança)</span></div>
+                        <div style="font-size: 15px; font-weight: 800; color: #ffffff; margin: 4px 0 8px 0;">${meta.name} <span style="font-size: 11px; font-weight: 600; color: var(--accent-lime);">(${objConf}% confidence)</span></div>
                         <div style="font-size: 13px; color: #e2e8f0; line-height: 1.5; background: rgba(0,0,0,0.3); padding: 10px 12px; border-radius: 6px;">${meta.arg}</div>
                     </div>
                     ` : ''}
@@ -22328,7 +22346,7 @@ Lead Frio: apenas olhando, documentação, onde posso baixar`;
                     }
                 }
             } catch (err) {
-                console.warn('Erro ao carregar lead inicial:', err);
+                console.warn('Failed to load initial lead:', err);
             }
         };
 
@@ -22578,7 +22596,7 @@ Lead Frio: apenas olhando, documentação, onde posso baixar`;
                     }
                 }
             } catch (err) {
-                console.error('Erro ao enviar mensagem:', err);
+                console.error('Failed to send message:', err);
                 if (latencyBadge) latencyBadge.textContent = 'Network Error';
             } finally {
                 isLeadProcessing = false;
@@ -22601,10 +22619,10 @@ Lead Frio: apenas olhando, documentação, onde posso baixar`;
                     const v = data.validation;
                     resultBox.innerHTML = `
                         <div style="color: ${v.is_approved_for_human ? '#00ff88' : '#ffaa00'}; font-weight: 600; margin-bottom: 4px;">
-                            ${v.is_approved_for_human ? '✅ AUDITORIA CONFORME (VALIDADO)' : '⚠️ AUDITORIA COM RESSALVAS'}
+                            ${v.is_approved_for_human ? '✅ AUDIT PASSED (VALIDATED)' : '⚠️ AUDIT WITH CAVEATS'}
                         </div>
                         <div style="margin-bottom: 4px; color: #e9edef;">${escapeHtml(v.legal_thesis_summary || '')}</div>
-                        <div style="font-size: 11px; color: #8696a0;">Recomendação: ${escapeHtml(v.recommended_action || '')}</div>
+                        <div style="font-size: 11px; color: #8696a0;">Recommendation: ${escapeHtml(v.recommended_action || '')}</div>
                     `;
                 } else {
                     resultBox.innerHTML = '<span style="color: #ff4444;">ALR could not score this profile.</span>';
@@ -22871,6 +22889,8 @@ Lead Frio: apenas olhando, documentação, onde posso baixar`;
 </body>
 </html>
 "#####
-    .replace("__ALR_VERSION__", env!("CARGO_PKG_VERSION"))
-    .replace("__ALR_BUILD_DATE__", &playground_build_date())
+                .replace("__ALR_VERSION__", env!("CARGO_PKG_VERSION"))
+                .replace("__ALR_BUILD_DATE__", &playground_build_date())
+        })
+        .as_str()
 }

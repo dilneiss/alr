@@ -89,17 +89,18 @@ fn load_catalog_from_source() -> Result<std::sync::Arc<KitCatalog>, String> {
         .map_err(|e| format!("invalid embedded data/kit_jev_100.json: {e}"))
 }
 
-static CATALOG_RESUMO_CACHE: std::sync::OnceLock<Result<std::sync::Arc<String>, String>> =
+static CATALOG_RESUMO_CACHE: std::sync::OnceLock<Result<axum::body::Bytes, String>> =
     std::sync::OnceLock::new();
 
 /// Serialized catalog summary, built once and shared by every
-/// `GET /api/v1/kit/catalog` request.
-pub fn load_catalog_resumo_json() -> Result<std::sync::Arc<String>, String> {
+/// `GET /api/v1/kit/catalog` request. `Bytes` clones are reference-counted,
+/// so serving the response does not copy the payload.
+pub fn load_catalog_resumo_json() -> Result<axum::body::Bytes, String> {
     CATALOG_RESUMO_CACHE
         .get_or_init(|| {
             let catalog = load_catalog()?;
-            serde_json::to_string(&catalog.resumo())
-                .map(std::sync::Arc::new)
+            serde_json::to_vec(&catalog.resumo())
+                .map(axum::body::Bytes::from)
                 .map_err(|error| format!("could not serialize kit catalog summary: {error}"))
         })
         .clone()
