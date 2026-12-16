@@ -4,6 +4,8 @@ use alr_agent::recipes as rec;
 use alr_agent::systemone::*;
 use std::collections::HashMap;
 
+// i18n-exempt:start: Portuguese prompts and messages are locale-aware NLP test fixtures.
+
 // =============================================================================
 // 1. SYSTEM ONE PRIMITIVES (CHOICE, NOUL, SCORE)
 // =============================================================================
@@ -63,7 +65,7 @@ fn test_systemone_engine_full_lifecycle() {
     // 1. Noul Answer
     match resp.answers.get("q_urgencia").unwrap() {
         SystemOneAnswer::Noul(noul) => {
-            assert!(noul.noul >= 0.50, "Deve indicar urgência elevada");
+            assert!(noul.noul >= 0.50, "Must indicate high urgency");
             assert_eq!(noul.answer_type, "noul");
         }
         _ => panic!("Expected Noul answer"),
@@ -105,7 +107,7 @@ fn test_systemone_confidence_math() {
 }
 
 // =============================================================================
-// 2. TODAS AS 15 RECIPES COGNITIVAS DO JEV
+// 2. ALL 15 JEV COGNITIVE RECIPES
 // =============================================================================
 
 #[test]
@@ -154,7 +156,7 @@ fn test_recipe_02_phone_validator() {
     assert!(cel.is_mobile);
     assert_eq!(cel.e164_format, "+5511987654321");
 
-    // Telefone Fixo BR
+    // Brazilian landline phone
     let fixo = validator.validate("021 3245-8900").unwrap();
     assert!(fixo.is_valid);
     assert!(!fixo.is_mobile);
@@ -162,7 +164,7 @@ fn test_recipe_02_phone_validator() {
     // Repeated fake sequence
     let fake = validator.validate("+55 11 99999-9999").unwrap();
     assert!(!fake.is_valid);
-    assert!(fake.validation_notes.contains("repetidos"));
+    assert!(fake.validation_notes.contains("repeated digits"));
 }
 
 #[test]
@@ -204,14 +206,14 @@ fn test_recipe_04_citation_checker() {
 fn test_recipe_05_sql_guardrail() {
     let guardrail = rec::SqlGuardrail::new();
 
-    // Query segura
+    // Safe query
     let safe = guardrail
         .audit_sql("SELECT id, name, email FROM customers WHERE tenant_id = 't1' LIMIT 50;")
         .unwrap();
     assert!(safe.is_allowed);
     assert_eq!(safe.safety_level, rec::SqlSafetyLevel::SafeReadOnly);
 
-    // DELETE sem WHERE (Perigoso)
+    // DELETE without WHERE (dangerous)
     let danger_delete = guardrail.audit_sql("DELETE FROM orders;").unwrap();
     assert!(!danger_delete.is_allowed);
     assert_eq!(
@@ -219,7 +221,7 @@ fn test_recipe_05_sql_guardrail() {
         rec::SqlSafetyLevel::DestructiveBlocked
     );
 
-    // DROP TABLE (Bloqueado)
+    // DROP TABLE (blocked)
     let danger_drop = guardrail.audit_sql("DROP TABLE users;").unwrap();
     assert!(!danger_drop.is_allowed);
     assert_eq!(
@@ -227,7 +229,7 @@ fn test_recipe_05_sql_guardrail() {
         rec::SqlSafetyLevel::DestructiveBlocked
     );
 
-    // Tentativa de SQL Injection
+    // SQL injection attempt
     let injection = guardrail
         .audit_sql("SELECT * FROM users WHERE username = 'admin' OR 1=1 --")
         .unwrap();
@@ -475,7 +477,7 @@ fn test_domain_01_customer_workflow() {
         .unwrap();
     assert!(r2.requires_human_review);
 
-    // Reembolso fora do prazo (> 30 dias) -> Negado
+    // Refund outside the allowed window (> 30 days) -> rejected
     let r3 = engine
         .evaluate_refund("ord_103", 200.0, 45, "Não gostei da cor")
         .unwrap();
@@ -610,7 +612,7 @@ fn test_domain_05_media_segment_classifier() {
 }
 
 // =============================================================================
-// 4. TODAS AS 9 TAREFAS DE MARKETING OPS DO JEV CATALOG
+// 4. ALL 9 JEV CATALOG MARKETING OPS TASKS
 // =============================================================================
 
 #[test]
@@ -647,3 +649,4 @@ fn test_marketing_ops_all_9_tasks_suite() {
             > 0
     );
 }
+// i18n-exempt:end

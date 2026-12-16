@@ -139,7 +139,7 @@ fn test_knowledge_response_synthesis_zero_tokens() {
         "Order ID must be interpolated"
     );
     assert!(
-        res.text.contains("5 a 10 dias úteis"), // i18n-exempt: Brazilian Portuguese test fixture
+        res.text.contains("5 to 10 business days"),
         "Response must carry KB policy deadlines"
     );
 

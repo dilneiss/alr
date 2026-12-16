@@ -1,0 +1,1367 @@
+{
+ "versao": 1,
+ "gerado_em": "2026-12-15T00:00:00.000Z",
+ "origem": "blind-batch-10-fresh-inputs",
+ "total": 4,
+ "modelos": 4,
+ "com_exemplos": 4,
+ "com_gabarito": 4,
+ "apps": [
+  {
+   "n": 60,
+   "id": "alarme-blind10",
+   "tipo": "modelo",
+   "titulo": "Brand Crisis Alarm (blind 10)",
+   "emoji": "🚨",
+   "categoria": "vendas",
+   "resumo": "Every brand mention on social, on complaint sites and in the news becomes crisis, attention, routine or praise — and the alarm rings for what needs an answer today.",
+   "modelo": true,
+   "motor": "fluxo",
+   "decisoes": 3,
+   "origem": "exemplos",
+   "com_gabarito": true,
+   "casos": [
+    {
+     "request": {
+      "state": {
+       "contexto": {
+        "marca": "Vórtex Casa — marca de eletroportáteis (fictícia): air fryers, liquidificadores, cafeteiras e ventiladores",
+        "monitoramento": "menções com a palavra \"vórtex\" no X, Instagram, TikTok, YouTube, Reclame Aqui, fóruns, grupos e portais de notícia",
+        "hoje": "terça-feira, 20/10/2026"
+       },
+       "tarefa": "Cada menção à marca nas redes, no Reclame Aqui e nas notícias vira crise, atenção, rotina ou elogio — e o alarme toca no que precisa de resposta hoje."
+      },
+      "questions": {
+       "i0_0": {
+        "type": "choice",
+        "instructions": "Que nível de atenção esta menção exige da marca Vórtex Casa? Regras: risco à segurança, dados vazados, imprensa ou problema se espalhando → crise; reclamação de um cliente → atenção; dúvida ou menção neutra → rotina; fala bem → elogio; se a palavra \"vórtex\" não se refere à marca → não é sobre nós.\n\nMenção: «X · @dica_da_casa (12 mil seguidores) — \"Meu ventilador Vórtex começou a soltar faísca pela grade e o cheiro de queimado tomou o quarto. Assustador!\"»",
+        "criteria": {
+         "crise": "risco à segurança (fogo, fumaça, choque, ferimento), suspeita de vazamento de dados, notícia em portal ou órgão de defesa do consumidor, ou o mesmo problema se espalhando (viral, hashtag, muitos compartilhamentos)",
+         "atencao": "reclamação de um cliente sobre defeito, troca, cobrança, entrega ou atendimento, sem risco à segurança e sem viralizar",
+         "rotina": "dúvida, pedido de indicação, comparação ou menção neutra: a pessoa só cita que usa o produto (numa receita, vídeo ou foto) sem dar opinião sobre ele",
+         "elogio": "opinião positiva explícita sobre a marca, um produto, a entrega ou o atendimento (\"amei\", \"nota 10\", \"recomendo\", \"tô apaixonado\")",
+         "nao_e_nos": "a palavra \"vórtex\" em outro sentido (clima, ciência, filmes, séries, jogos) ou spam: não fala da marca Vórtex Casa"
+        }
+       },
+       "i0_1": {
+        "type": "noul",
+        "instructions": "A marca precisa responder publicamente ou falar com esta pessoa AINDA HOJE? Sim para: risco à segurança, suspeita de vazamento de dados, imprensa, reclamação pública esperando resposta ou cliente muito irritado. Não para: elogio, dúvida simples, menção neutra ou menção que não é sobre a marca.\n\nMenção: «X · @dica_da_casa (12 mil seguidores) — \"Meu ventilador Vórtex começou a soltar faísca pela grade e o cheiro de queimado tomou o quarto. Assustador!\"»"
+       },
+       "i0_2": {
+        "type": "score",
+        "instructions": "Até onde esta menção pode chegar? Use a fonte e os números de seguidores, visualizações ou compartilhamentos que vêm junto.\n\nMenção: «X · @dica_da_casa (12 mil seguidores) — \"Meu ventilador Vórtex começou a soltar faísca pela grade e o cheiro de queimado tomou o quarto. Assustador!\"»",
+        "criteria": [
+         "baixo: perfil pessoal com poucos seguidores ou comentário isolado",
+         "médio: Reclame Aqui, fórum, grupo ou perfil com alguns milhares de seguidores",
+         "alto: vídeo viral, hashtag com milhares de compartilhamentos, influenciador com centenas de milhares de seguidores ou portal de notícias"
+        ]
+       },
+       "i1_0": {
+        "type": "choice",
+        "instructions": "Que nível de atenção esta menção exige da marca Vórtex Casa? Regras: risco à segurança, dados vazados, imprensa ou problema se espalhando → crise; reclamação de um cliente → atenção; dúvida ou menção neutra → rotina; fala bem → elogio; se a palavra \"vórtex\" não se refere à marca → não é sobre nós.\n\nMenção: «X · @tecnologiamais (48 mil seguidores) — \"Clientes da Vórtex Casa relatam e-mails com nome e CPF completos; empresa ainda não confirmou vazamento.\"»",
+        "criteria": {
+         "crise": "risco à segurança (fogo, fumaça, choque, ferimento), suspeita de vazamento de dados, notícia em portal ou órgão de defesa do consumidor, ou o mesmo problema se espalhando (viral, hashtag, muitos compartilhamentos)",
+         "atencao": "reclamação de um cliente sobre defeito, troca, cobrança, entrega ou atendimento, sem risco à segurança e sem viralizar",
+         "rotina": "dúvida, pedido de indicação, comparação ou menção neutra: a pessoa só cita que usa o produto (numa receita, vídeo ou foto) sem dar opinião sobre ele",
+         "elogio": "opinião positiva explícita sobre a marca, um produto, a entrega ou o atendimento (\"amei\", \"nota 10\", \"recomendo\", \"tô apaixonado\")",
+         "nao_e_nos": "a palavra \"vórtex\" em outro sentido (clima, ciência, filmes, séries, jogos) ou spam: não fala da marca Vórtex Casa"
+        }
+       },
+       "i1_1": {
+        "type": "noul",
+        "instructions": "A marca precisa responder publicamente ou falar com esta pessoa AINDA HOJE? Sim para: risco à segurança, suspeita de vazamento de dados, imprensa, reclamação pública esperando resposta ou cliente muito irritado. Não para: elogio, dúvida simples, menção neutra ou menção que não é sobre a marca.\n\nMenção: «X · @tecnologiamais (48 mil seguidores) — \"Clientes da Vórtex Casa relatam e-mails com nome e CPF completos; empresa ainda não confirmou vazamento.\"»"
+       },
+       "i1_2": {
+        "type": "score",
+        "instructions": "Até onde esta menção pode chegar? Use a fonte e os números de seguidores, visualizações ou compartilhamentos que vêm junto.\n\nMenção: «X · @tecnologiamais (48 mil seguidores) — \"Clientes da Vórtex Casa relatam e-mails com nome e CPF completos; empresa ainda não confirmou vazamento.\"»",
+        "criteria": [
+         "baixo: perfil pessoal com poucos seguidores ou comentário isolado",
+         "médio: Reclame Aqui, fórum, grupo ou perfil com alguns milhares de seguidores",
+         "alto: vídeo viral, hashtag com milhares de compartilhamentos, influenciador com centenas de milhares de seguidores ou portal de notícias"
+        ]
+       },
+       "i2_0": {
+        "type": "choice",
+        "instructions": "Que nível de atenção esta menção exige da marca Vórtex Casa? Regras: risco à segurança, dados vazados, imprensa ou problema se espalhando → crise; reclamação de um cliente → atenção; dúvida ou menção neutra → rotina; fala bem → elogio; se a palavra \"vórtex\" não se refere à marca → não é sobre nós.\n\nMenção: «Reclame Aqui · reclamação pública (sem resposta da empresa) — \"O liquidificador Vórtex chegou com o copo rachado e a loja não responde meus e-mails há uma semana.\"»",
+        "criteria": {
+         "crise": "risco à segurança (fogo, fumaça, choque, ferimento), suspeita de vazamento de dados, notícia em portal ou órgão de defesa do consumidor, ou o mesmo problema se espalhando (viral, hashtag, muitos compartilhamentos)",
+         "atencao": "reclamação de um cliente sobre defeito, troca, cobrança, entrega ou atendimento, sem risco à segurança e sem viralizar",
+         "rotina": "dúvida, pedido de indicação, comparação ou menção neutra: a pessoa só cita que usa o produto (numa receita, vídeo ou foto) sem dar opinião sobre ele",
+         "elogio": "opinião positiva explícita sobre a marca, um produto, a entrega ou o atendimento (\"amei\", \"nota 10\", \"recomendo\", \"tô apaixonado\")",
+         "nao_e_nos": "a palavra \"vórtex\" em outro sentido (clima, ciência, filmes, séries, jogos) ou spam: não fala da marca Vórtex Casa"
+        }
+       },
+       "i2_1": {
+        "type": "noul",
+        "instructions": "A marca precisa responder publicamente ou falar com esta pessoa AINDA HOJE? Sim para: risco à segurança, suspeita de vazamento de dados, imprensa, reclamação pública esperando resposta ou cliente muito irritado. Não para: elogio, dúvida simples, menção neutra ou menção que não é sobre a marca.\n\nMenção: «Reclame Aqui · reclamação pública (sem resposta da empresa) — \"O liquidificador Vórtex chegou com o copo rachado e a loja não responde meus e-mails há uma semana.\"»"
+       },
+       "i2_2": {
+        "type": "score",
+        "instructions": "Até onde esta menção pode chegar? Use a fonte e os números de seguidores, visualizações ou compartilhamentos que vêm junto.\n\nMenção: «Reclame Aqui · reclamação pública (sem resposta da empresa) — \"O liquidificador Vórtex chegou com o copo rachado e a loja não responde meus e-mails há uma semana.\"»",
+        "criteria": [
+         "baixo: perfil pessoal com poucos seguidores ou comentário isolado",
+         "médio: Reclame Aqui, fórum, grupo ou perfil com alguns milhares de seguidores",
+         "alto: vídeo viral, hashtag com milhares de compartilhamentos, influenciador com centenas de milhares de seguidores ou portal de notícias"
+        ]
+       },
+       "i3_0": {
+        "type": "choice",
+        "instructions": "Que nível de atenção esta menção exige da marca Vórtex Casa? Regras: risco à segurança, dados vazados, imprensa ou problema se espalhando → crise; reclamação de um cliente → atenção; dúvida ou menção neutra → rotina; fala bem → elogio; se a palavra \"vórtex\" não se refere à marca → não é sobre nós.\n\nMenção: «X · @dona_ines (210 seguidores) — \"Dica: coloco a batata na air fryer Vórtex e fica crocante em 20 minutos.\"»",
+        "criteria": {
+         "crise": "risco à segurança (fogo, fumaça, choque, ferimento), suspeita de vazamento de dados, notícia em portal ou órgão de defesa do consumidor, ou o mesmo problema se espalhando (viral, hashtag, muitos compartilhamentos)",
+         "atencao": "reclamação de um cliente sobre defeito, troca, cobrança, entrega ou atendimento, sem risco à segurança e sem viralizar",
+         "rotina": "dúvida, pedido de indicação, comparação ou menção neutra: a pessoa só cita que usa o produto (numa receita, vídeo ou foto) sem dar opinião sobre ele",
+         "elogio": "opinião positiva explícita sobre a marca, um produto, a entrega ou o atendimento (\"amei\", \"nota 10\", \"recomendo\", \"tô apaixonado\")",
+         "nao_e_nos": "a palavra \"vórtex\" em outro sentido (clima, ciência, filmes, séries, jogos) ou spam: não fala da marca Vórtex Casa"
+        }
+       },
+       "i3_1": {
+        "type": "noul",
+        "instructions": "A marca precisa responder publicamente ou falar com esta pessoa AINDA HOJE? Sim para: risco à segurança, suspeita de vazamento de dados, imprensa, reclamação pública esperando resposta ou cliente muito irritado. Não para: elogio, dúvida simples, menção neutra ou menção que não é sobre a marca.\n\nMenção: «X · @dona_ines (210 seguidores) — \"Dica: coloco a batata na air fryer Vórtex e fica crocante em 20 minutos.\"»"
+       },
+       "i3_2": {
+        "type": "score",
+        "instructions": "Até onde esta menção pode chegar? Use a fonte e os números de seguidores, visualizações ou compartilhamentos que vêm junto.\n\nMenção: «X · @dona_ines (210 seguidores) — \"Dica: coloco a batata na air fryer Vórtex e fica crocante em 20 minutos.\"»",
+        "criteria": [
+         "baixo: perfil pessoal com poucos seguidores ou comentário isolado",
+         "médio: Reclame Aqui, fórum, grupo ou perfil com alguns milhares de seguidores",
+         "alto: vídeo viral, hashtag com milhares de compartilhamentos, influenciador com centenas de milhares de seguidores ou portal de notícias"
+        ]
+       },
+       "i4_0": {
+        "type": "choice",
+        "instructions": "Que nível de atenção esta menção exige da marca Vórtex Casa? Regras: risco à segurança, dados vazados, imprensa ou problema se espalhando → crise; reclamação de um cliente → atenção; dúvida ou menção neutra → rotina; fala bem → elogio; se a palavra \"vórtex\" não se refere à marca → não é sobre nós.\n\nMenção: «Instagram · @patycozinha (6,1 mil seguidores) — \"Amei a cafeteira Vórtex Casa, chegou rápida e o café sai quentinho em segundos. Recomendo demais!\"»",
+        "criteria": {
+         "crise": "risco à segurança (fogo, fumaça, choque, ferimento), suspeita de vazamento de dados, notícia em portal ou órgão de defesa do consumidor, ou o mesmo problema se espalhando (viral, hashtag, muitos compartilhamentos)",
+         "atencao": "reclamação de um cliente sobre defeito, troca, cobrança, entrega ou atendimento, sem risco à segurança e sem viralizar",
+         "rotina": "dúvida, pedido de indicação, comparação ou menção neutra: a pessoa só cita que usa o produto (numa receita, vídeo ou foto) sem dar opinião sobre ele",
+         "elogio": "opinião positiva explícita sobre a marca, um produto, a entrega ou o atendimento (\"amei\", \"nota 10\", \"recomendo\", \"tô apaixonado\")",
+         "nao_e_nos": "a palavra \"vórtex\" em outro sentido (clima, ciência, filmes, séries, jogos) ou spam: não fala da marca Vórtex Casa"
+        }
+       },
+       "i4_1": {
+        "type": "noul",
+        "instructions": "A marca precisa responder publicamente ou falar com esta pessoa AINDA HOJE? Sim para: risco à segurança, suspeita de vazamento de dados, imprensa, reclamação pública esperando resposta ou cliente muito irritado. Não para: elogio, dúvida simples, menção neutra ou menção que não é sobre a marca.\n\nMenção: «Instagram · @patycozinha (6,1 mil seguidores) — \"Amei a cafeteira Vórtex Casa, chegou rápida e o café sai quentinho em segundos. Recomendo demais!\"»"
+       },
+       "i4_2": {
+        "type": "score",
+        "instructions": "Até onde esta menção pode chegar? Use a fonte e os números de seguidores, visualizações ou compartilhamentos que vêm junto.\n\nMenção: «Instagram · @patycozinha (6,1 mil seguidores) — \"Amei a cafeteira Vórtex Casa, chegou rápida e o café sai quentinho em segundos. Recomendo demais!\"»",
+        "criteria": [
+         "baixo: perfil pessoal com poucos seguidores ou comentário isolado",
+         "médio: Reclame Aqui, fórum, grupo ou perfil com alguns milhares de seguidores",
+         "alto: vídeo viral, hashtag com milhares de compartilhamentos, influenciador com centenas de milhares de seguidores ou portal de notícias"
+        ]
+       },
+       "i5_0": {
+        "type": "choice",
+        "instructions": "Que nível de atenção esta menção exige da marca Vórtex Casa? Regras: risco à segurança, dados vazados, imprensa ou problema se espalhando → crise; reclamação de um cliente → atenção; dúvida ou menção neutra → rotina; fala bem → elogio; se a palavra \"vórtex\" não se refere à marca → não é sobre nós.\n\nMenção: «X · @gamer_rafa (8 mil seguidores) — \"O vórtex do mapa novo do jogo é impossível de passar, morri cinco vezes.\"»",
+        "criteria": {
+         "crise": "risco à segurança (fogo, fumaça, choque, ferimento), suspeita de vazamento de dados, notícia em portal ou órgão de defesa do consumidor, ou o mesmo problema se espalhando (viral, hashtag, muitos compartilhamentos)",
+         "atencao": "reclamação de um cliente sobre defeito, troca, cobrança, entrega ou atendimento, sem risco à segurança e sem viralizar",
+         "rotina": "dúvida, pedido de indicação, comparação ou menção neutra: a pessoa só cita que usa o produto (numa receita, vídeo ou foto) sem dar opinião sobre ele",
+         "elogio": "opinião positiva explícita sobre a marca, um produto, a entrega ou o atendimento (\"amei\", \"nota 10\", \"recomendo\", \"tô apaixonado\")",
+         "nao_e_nos": "a palavra \"vórtex\" em outro sentido (clima, ciência, filmes, séries, jogos) ou spam: não fala da marca Vórtex Casa"
+        }
+       },
+       "i5_1": {
+        "type": "noul",
+        "instructions": "A marca precisa responder publicamente ou falar com esta pessoa AINDA HOJE? Sim para: risco à segurança, suspeita de vazamento de dados, imprensa, reclamação pública esperando resposta ou cliente muito irritado. Não para: elogio, dúvida simples, menção neutra ou menção que não é sobre a marca.\n\nMenção: «X · @gamer_rafa (8 mil seguidores) — \"O vórtex do mapa novo do jogo é impossível de passar, morri cinco vezes.\"»"
+       },
+       "i5_2": {
+        "type": "score",
+        "instructions": "Até onde esta menção pode chegar? Use a fonte e os números de seguidores, visualizações ou compartilhamentos que vêm junto.\n\nMenção: «X · @gamer_rafa (8 mil seguidores) — \"O vórtex do mapa novo do jogo é impossível de passar, morri cinco vezes.\"»",
+        "criteria": [
+         "baixo: perfil pessoal com poucos seguidores ou comentário isolado",
+         "médio: Reclame Aqui, fórum, grupo ou perfil com alguns milhares de seguidores",
+         "alto: vídeo viral, hashtag com milhares de compartilhamentos, influenciador com centenas de milhares de seguidores ou portal de notícias"
+        ]
+       },
+       "i6_0": {
+        "type": "choice",
+        "instructions": "Que nível de atenção esta menção exige da marca Vórtex Casa? Regras: risco à segurança, dados vazados, imprensa ou problema se espalhando → crise; reclamação de um cliente → atenção; dúvida ou menção neutra → rotina; fala bem → elogio; se a palavra \"vórtex\" não se refere à marca → não é sobre nós.\n\nMenção: «X · @jornal_da_cidade (32 mil seguidores) — \"Exclusivo: apuração mostra que air fryers Vórtex Casa estão superaquecendo e a empresa não se pronuncia.\"»",
+        "criteria": {
+         "crise": "risco à segurança (fogo, fumaça, choque, ferimento), suspeita de vazamento de dados, notícia em portal ou órgão de defesa do consumidor, ou o mesmo problema se espalhando (viral, hashtag, muitos compartilhamentos)",
+         "atencao": "reclamação de um cliente sobre defeito, troca, cobrança, entrega ou atendimento, sem risco à segurança e sem viralizar",
+         "rotina": "dúvida, pedido de indicação, comparação ou menção neutra: a pessoa só cita que usa o produto (numa receita, vídeo ou foto) sem dar opinião sobre ele",
+         "elogio": "opinião positiva explícita sobre a marca, um produto, a entrega ou o atendimento (\"amei\", \"nota 10\", \"recomendo\", \"tô apaixonado\")",
+         "nao_e_nos": "a palavra \"vórtex\" em outro sentido (clima, ciência, filmes, séries, jogos) ou spam: não fala da marca Vórtex Casa"
+        }
+       },
+       "i6_1": {
+        "type": "noul",
+        "instructions": "A marca precisa responder publicamente ou falar com esta pessoa AINDA HOJE? Sim para: risco à segurança, suspeita de vazamento de dados, imprensa, reclamação pública esperando resposta ou cliente muito irritado. Não para: elogio, dúvida simples, menção neutra ou menção que não é sobre a marca.\n\nMenção: «X · @jornal_da_cidade (32 mil seguidores) — \"Exclusivo: apuração mostra que air fryers Vórtex Casa estão superaquecendo e a empresa não se pronuncia.\"»"
+       },
+       "i6_2": {
+        "type": "score",
+        "instructions": "Até onde esta menção pode chegar? Use a fonte e os números de seguidores, visualizações ou compartilhamentos que vêm junto.\n\nMenção: «X · @jornal_da_cidade (32 mil seguidores) — \"Exclusivo: apuração mostra que air fryers Vórtex Casa estão superaquecendo e a empresa não se pronuncia.\"»",
+        "criteria": [
+         "baixo: perfil pessoal com poucos seguidores ou comentário isolado",
+         "médio: Reclame Aqui, fórum, grupo ou perfil com alguns milhares de seguidores",
+         "alto: vídeo viral, hashtag com milhares de compartilhamentos, influenciador com centenas de milhares de seguidores ou portal de notícias"
+        ]
+       },
+       "i7_0": {
+        "type": "choice",
+        "instructions": "Que nível de atenção esta menção exige da marca Vórtex Casa? Regras: risco à segurança, dados vazados, imprensa ou problema se espalhando → crise; reclamação de um cliente → atenção; dúvida ou menção neutra → rotina; fala bem → elogio; se a palavra \"vórtex\" não se refere à marca → não é sobre nós.\n\nMenção: «Reclame Aqui · reclamação pública (sem resposta da empresa) — \"Terceira vez que o suporte da Vórtex Casa me deixa esperando no chat. Péssimo atendimento, quero cancelar.\"»",
+        "criteria": {
+         "crise": "risco à segurança (fogo, fumaça, choque, ferimento), suspeita de vazamento de dados, notícia em portal ou órgão de defesa do consumidor, ou o mesmo problema se espalhando (viral, hashtag, muitos compartilhamentos)",
+         "atencao": "reclamação de um cliente sobre defeito, troca, cobrança, entrega ou atendimento, sem risco à segurança e sem viralizar",
+         "rotina": "dúvida, pedido de indicação, comparação ou menção neutra: a pessoa só cita que usa o produto (numa receita, vídeo ou foto) sem dar opinião sobre ele",
+         "elogio": "opinião positiva explícita sobre a marca, um produto, a entrega ou o atendimento (\"amei\", \"nota 10\", \"recomendo\", \"tô apaixonado\")",
+         "nao_e_nos": "a palavra \"vórtex\" em outro sentido (clima, ciência, filmes, séries, jogos) ou spam: não fala da marca Vórtex Casa"
+        }
+       },
+       "i7_1": {
+        "type": "noul",
+        "instructions": "A marca precisa responder publicamente ou falar com esta pessoa AINDA HOJE? Sim para: risco à segurança, suspeita de vazamento de dados, imprensa, reclamação pública esperando resposta ou cliente muito irritado. Não para: elogio, dúvida simples, menção neutra ou menção que não é sobre a marca.\n\nMenção: «Reclame Aqui · reclamação pública (sem resposta da empresa) — \"Terceira vez que o suporte da Vórtex Casa me deixa esperando no chat. Péssimo atendimento, quero cancelar.\"»"
+       },
+       "i7_2": {
+        "type": "score",
+        "instructions": "Até onde esta menção pode chegar? Use a fonte e os números de seguidores, visualizações ou compartilhamentos que vêm junto.\n\nMenção: «Reclame Aqui · reclamação pública (sem resposta da empresa) — \"Terceira vez que o suporte da Vórtex Casa me deixa esperando no chat. Péssimo atendimento, quero cancelar.\"»",
+        "criteria": [
+         "baixo: perfil pessoal com poucos seguidores ou comentário isolado",
+         "médio: Reclame Aqui, fórum, grupo ou perfil com alguns milhares de seguidores",
+         "alto: vídeo viral, hashtag com milhares de compartilhamentos, influenciador com centenas de milhares de seguidores ou portal de notícias"
+        ]
+       },
+       "i8_0": {
+        "type": "choice",
+        "instructions": "Que nível de atenção esta menção exige da marca Vórtex Casa? Regras: risco à segurança, dados vazados, imprensa ou problema se espalhando → crise; reclamação de um cliente → atenção; dúvida ou menção neutra → rotina; fala bem → elogio; se a palavra \"vórtex\" não se refere à marca → não é sobre nós.\n\nMenção: «YouTube · comentário num vídeo de review (—) — \"Alguém já comparou a cafeteira Vórtex com a da marca rival? Vale a diferença de preço?\"»",
+        "criteria": {
+         "crise": "risco à segurança (fogo, fumaça, choque, ferimento), suspeita de vazamento de dados, notícia em portal ou órgão de defesa do consumidor, ou o mesmo problema se espalhando (viral, hashtag, muitos compartilhamentos)",
+         "atencao": "reclamação de um cliente sobre defeito, troca, cobrança, entrega ou atendimento, sem risco à segurança e sem viralizar",
+         "rotina": "dúvida, pedido de indicação, comparação ou menção neutra: a pessoa só cita que usa o produto (numa receita, vídeo ou foto) sem dar opinião sobre ele",
+         "elogio": "opinião positiva explícita sobre a marca, um produto, a entrega ou o atendimento (\"amei\", \"nota 10\", \"recomendo\", \"tô apaixonado\")",
+         "nao_e_nos": "a palavra \"vórtex\" em outro sentido (clima, ciência, filmes, séries, jogos) ou spam: não fala da marca Vórtex Casa"
+        }
+       },
+       "i8_1": {
+        "type": "noul",
+        "instructions": "A marca precisa responder publicamente ou falar com esta pessoa AINDA HOJE? Sim para: risco à segurança, suspeita de vazamento de dados, imprensa, reclamação pública esperando resposta ou cliente muito irritado. Não para: elogio, dúvida simples, menção neutra ou menção que não é sobre a marca.\n\nMenção: «YouTube · comentário num vídeo de review (—) — \"Alguém já comparou a cafeteira Vórtex com a da marca rival? Vale a diferença de preço?\"»"
+       },
+       "i8_2": {
+        "type": "score",
+        "instructions": "Até onde esta menção pode chegar? Use a fonte e os números de seguidores, visualizações ou compartilhamentos que vêm junto.\n\nMenção: «YouTube · comentário num vídeo de review (—) — \"Alguém já comparou a cafeteira Vórtex com a da marca rival? Vale a diferença de preço?\"»",
+        "criteria": [
+         "baixo: perfil pessoal com poucos seguidores ou comentário isolado",
+         "médio: Reclame Aqui, fórum, grupo ou perfil com alguns milhares de seguidores",
+         "alto: vídeo viral, hashtag com milhares de compartilhamentos, influenciador com centenas de milhares de seguidores ou portal de notícias"
+        ]
+       },
+       "i9_0": {
+        "type": "choice",
+        "instructions": "Que nível de atenção esta menção exige da marca Vórtex Casa? Regras: risco à segurança, dados vazados, imprensa ou problema se espalhando → crise; reclamação de um cliente → atenção; dúvida ou menção neutra → rotina; fala bem → elogio; se a palavra \"vórtex\" não se refere à marca → não é sobre nós.\n\nMenção: «X · @carlos_moraes (120 seguidores) — \"Nunca pensei que uma air fryer fosse facilitar tanto. A da Vórtex foi a melhor compra do ano.\"»",
+        "criteria": {
+         "crise": "risco à segurança (fogo, fumaça, choque, ferimento), suspeita de vazamento de dados, notícia em portal ou órgão de defesa do consumidor, ou o mesmo problema se espalhando (viral, hashtag, muitos compartilhamentos)",
+         "atencao": "reclamação de um cliente sobre defeito, troca, cobrança, entrega ou atendimento, sem risco à segurança e sem viralizar",
+         "rotina": "dúvida, pedido de indicação, comparação ou menção neutra: a pessoa só cita que usa o produto (numa receita, vídeo ou foto) sem dar opinião sobre ele",
+         "elogio": "opinião positiva explícita sobre a marca, um produto, a entrega ou o atendimento (\"amei\", \"nota 10\", \"recomendo\", \"tô apaixonado\")",
+         "nao_e_nos": "a palavra \"vórtex\" em outro sentido (clima, ciência, filmes, séries, jogos) ou spam: não fala da marca Vórtex Casa"
+        }
+       },
+       "i9_1": {
+        "type": "noul",
+        "instructions": "A marca precisa responder publicamente ou falar com esta pessoa AINDA HOJE? Sim para: risco à segurança, suspeita de vazamento de dados, imprensa, reclamação pública esperando resposta ou cliente muito irritado. Não para: elogio, dúvida simples, menção neutra ou menção que não é sobre a marca.\n\nMenção: «X · @carlos_moraes (120 seguidores) — \"Nunca pensei que uma air fryer fosse facilitar tanto. A da Vórtex foi a melhor compra do ano.\"»"
+       },
+       "i9_2": {
+        "type": "score",
+        "instructions": "Até onde esta menção pode chegar? Use a fonte e os números de seguidores, visualizações ou compartilhamentos que vêm junto.\n\nMenção: «X · @carlos_moraes (120 seguidores) — \"Nunca pensei que uma air fryer fosse facilitar tanto. A da Vórtex foi a melhor compra do ano.\"»",
+        "criteria": [
+         "baixo: perfil pessoal com poucos seguidores ou comentário isolado",
+         "médio: Reclame Aqui, fórum, grupo ou perfil com alguns milhares de seguidores",
+         "alto: vídeo viral, hashtag com milhares de compartilhamentos, influenciador com centenas de milhares de seguidores ou portal de notícias"
+        ]
+       }
+      }
+     },
+     "esperado": {
+      "i0_0": "crise",
+      "i0_1": true,
+      "i0_2": 1,
+      "i1_0": "crise",
+      "i1_1": true,
+      "i1_2": 1,
+      "i2_0": "atencao",
+      "i2_1": true,
+      "i2_2": 1,
+      "i3_0": "rotina",
+      "i3_1": false,
+      "i3_2": 0,
+      "i4_0": "elogio",
+      "i4_1": false,
+      "i4_2": 1,
+      "i5_0": "nao_e_nos",
+      "i5_1": false,
+      "i6_0": "crise",
+      "i6_1": true,
+      "i6_2": 1,
+      "i7_0": "atencao",
+      "i7_1": true,
+      "i7_2": 1,
+      "i8_0": "rotina",
+      "i8_1": false,
+      "i9_0": "elogio",
+      "i9_1": false,
+      "i9_2": 0
+     }
+    }
+   ],
+   "smoke": {
+    "state": {
+     "contexto": {
+      "marca": "Vórtex Casa — marca de eletroportáteis (fictícia): air fryers, liquidificadores, cafeteiras e ventiladores",
+      "monitoramento": "menções com a palavra \"vórtex\" no X, Instagram, TikTok, YouTube, Reclame Aqui, fóruns, grupos e portais de notícia",
+      "hoje": "terça-feira, 20/10/2026"
+     },
+     "tarefa": "Cada menção à marca nas redes, no Reclame Aqui e nas notícias vira crise, atenção, rotina ou elogio — e o alarme toca no que precisa de resposta hoje.",
+     "observacao": "validação de schema do modelo no ALR"
+    },
+    "questions": {
+     "nivel": {
+      "type": "choice",
+      "instructions": "Que nível de atenção esta menção exige da marca Vórtex Casa? Regras: risco à segurança, dados vazados, imprensa ou problema se espalhando → crise; reclamação de um cliente → atenção; dúvida ou menção neutra → rotina; fala bem → elogio; se a palavra \"vórtex\" não se refere à marca → não é sobre nós.",
+      "criteria": {
+       "crise": "risco à segurança (fogo, fumaça, choque, ferimento), suspeita de vazamento de dados, notícia em portal ou órgão de defesa do consumidor, ou o mesmo problema se espalhando (viral, hashtag, muitos compartilhamentos)",
+       "atencao": "reclamação de um cliente sobre defeito, troca, cobrança, entrega ou atendimento, sem risco à segurança e sem viralizar",
+       "rotina": "dúvida, pedido de indicação, comparação ou menção neutra: a pessoa só cita que usa o produto (numa receita, vídeo ou foto) sem dar opinião sobre ele",
+       "elogio": "opinião positiva explícita sobre a marca, um produto, a entrega ou o atendimento (\"amei\", \"nota 10\", \"recomendo\", \"tô apaixonado\")",
+       "nao_e_nos": "a palavra \"vórtex\" em outro sentido (clima, ciência, filmes, séries, jogos) ou spam: não fala da marca Vórtex Casa"
+      }
+     },
+     "responder_hoje": {
+      "type": "noul",
+      "instructions": "A marca precisa responder publicamente ou falar com esta pessoa AINDA HOJE? Sim para: risco à segurança, suspeita de vazamento de dados, imprensa, reclamação pública esperando resposta ou cliente muito irritado. Não para: elogio, dúvida simples, menção neutra ou menção que não é sobre a marca."
+     },
+     "alcance": {
+      "type": "score",
+      "instructions": "Até onde esta menção pode chegar? Use a fonte e os números de seguidores, visualizações ou compartilhamentos que vêm junto.",
+      "criteria": [
+       "baixo: perfil pessoal com poucos seguidores ou comentário isolado",
+       "médio: Reclame Aqui, fórum, grupo ou perfil com alguns milhares de seguidores",
+       "alto: vídeo viral, hashtag com milhares de compartilhamentos, influenciador com centenas de milhares de seguidores ou portal de notícias"
+      ]
+     }
+    }
+   },
+   "erro": null
+  },
+  {
+   "n": 65,
+   "id": "extrato-blind10",
+   "tipo": "modelo",
+   "titulo": "Bank Statement that Categorizes Itself (blind 10)",
+   "emoji": "🏦",
+   "categoria": "dados",
+   "resumo": "Every raw statement line goes to the right category, with \"is it monthly?\" and \"is it tax deductible?\", and at the end you see how much you pay in subscriptions.",
+   "modelo": true,
+   "motor": "fluxo",
+   "decisoes": 3,
+   "origem": "exemplos",
+   "com_gabarito": true,
+   "casos": [
+    {
+     "request": {
+      "state": {
+       "contexto": {
+        "conta": "conta corrente de pessoa física: designer autônoma, MEI, mora de aluguel com uma filha em idade escolar",
+        "mes": "outubro de 2026, só as saídas"
+       },
+       "tarefa": "Cada linha crua do extrato vai para a categoria certa, com \"é todo mês?\" e \"deduz no IR?\", e no fim você vê quanto paga de assinaturas."
+      },
+      "questions": {
+       "i0_0": {
+        "type": "choice",
+        "instructions": "Em qual categoria do orçamento entra este lançamento do extrato? Leia a descrição crua do banco (\"PAG*\", \"PIX ENVIADO\", \"DM*\", \"DARF\"…) e pense no que foi comprado ou pago. Escolha \"outros\" quando não dá para saber o que é (ex.: Pix para uma pessoa, sem motivo escrito).\n\nLançamento do extrato: «PIX ENVIADO CONDOMINIO VILA NOVA — 01/11 — débito de R$ 480,00»",
+        "criteria": {
+         "alimentacao": "mercado, padaria, açougue, restaurante, lanchonete, delivery de comida",
+         "moradia": "aluguel, condomínio, conta de luz, água, gás, internet de casa",
+         "transporte": "combustível, aplicativo de corrida, pedágio, estacionamento, ônibus, metrô",
+         "saude_educacao": "farmácia, plano de saúde, consulta, psicólogo, exame, dentista, escola, faculdade, curso",
+         "assinaturas": "serviço cobrado todo mês: streaming de vídeo ou música, nuvem, software, aplicativo, academia, clube",
+         "impostos": "DARF, DAS do MEI, IPTU, IPVA, taxas e guias do governo",
+         "outros": "transferência para uma pessoa sem motivo escrito, saque, ou compra que não se encaixa nas outras"
+        }
+       },
+       "i0_1": {
+        "type": "noul",
+        "instructions": "Este gasto se repete todo mês com valor parecido (aluguel, conta de consumo, assinatura, mensalidade, plano, imposto mensal ou parcela)? Compras avulsas (mercado, padaria, delivery, combustível, farmácia, corrida, saque) não contam.\n\nLançamento do extrato: «PIX ENVIADO CONDOMINIO VILA NOVA — 01/11 — débito de R$ 480,00»"
+       },
+       "i0_2": {
+        "type": "noul",
+        "instructions": "Este gasto pode ser deduzido no Imposto de Renda da pessoa física? Deduzem: consulta médica, psicólogo, dentista, exame, plano de saúde, hospital, escola e faculdade, previdência privada PGBL. NÃO deduzem: farmácia e remédio, academia, curso livre, assinaturas, mercado, aluguel, transporte e impostos.\n\nLançamento do extrato: «PIX ENVIADO CONDOMINIO VILA NOVA — 01/11 — débito de R$ 480,00»"
+       },
+       "i1_0": {
+        "type": "choice",
+        "instructions": "Em qual categoria do orçamento entra este lançamento do extrato? Leia a descrição crua do banco (\"PAG*\", \"PIX ENVIADO\", \"DM*\", \"DARF\"…) e pense no que foi comprado ou pago. Escolha \"outros\" quando não dá para saber o que é (ex.: Pix para uma pessoa, sem motivo escrito).\n\nLançamento do extrato: «PAG*PIZZARIA FORNO A LENHA — 02/11 — débito de R$ 92,40»",
+        "criteria": {
+         "alimentacao": "mercado, padaria, açougue, restaurante, lanchonete, delivery de comida",
+         "moradia": "aluguel, condomínio, conta de luz, água, gás, internet de casa",
+         "transporte": "combustível, aplicativo de corrida, pedágio, estacionamento, ônibus, metrô",
+         "saude_educacao": "farmácia, plano de saúde, consulta, psicólogo, exame, dentista, escola, faculdade, curso",
+         "assinaturas": "serviço cobrado todo mês: streaming de vídeo ou música, nuvem, software, aplicativo, academia, clube",
+         "impostos": "DARF, DAS do MEI, IPTU, IPVA, taxas e guias do governo",
+         "outros": "transferência para uma pessoa sem motivo escrito, saque, ou compra que não se encaixa nas outras"
+        }
+       },
+       "i1_1": {
+        "type": "noul",
+        "instructions": "Este gasto se repete todo mês com valor parecido (aluguel, conta de consumo, assinatura, mensalidade, plano, imposto mensal ou parcela)? Compras avulsas (mercado, padaria, delivery, combustível, farmácia, corrida, saque) não contam.\n\nLançamento do extrato: «PAG*PIZZARIA FORNO A LENHA — 02/11 — débito de R$ 92,40»"
+       },
+       "i1_2": {
+        "type": "noul",
+        "instructions": "Este gasto pode ser deduzido no Imposto de Renda da pessoa física? Deduzem: consulta médica, psicólogo, dentista, exame, plano de saúde, hospital, escola e faculdade, previdência privada PGBL. NÃO deduzem: farmácia e remédio, academia, curso livre, assinaturas, mercado, aluguel, transporte e impostos.\n\nLançamento do extrato: «PAG*PIZZARIA FORNO A LENHA — 02/11 — débito de R$ 92,40»"
+       },
+       "i2_0": {
+        "type": "choice",
+        "instructions": "Em qual categoria do orçamento entra este lançamento do extrato? Leia a descrição crua do banco (\"PAG*\", \"PIX ENVIADO\", \"DM*\", \"DARF\"…) e pense no que foi comprado ou pago. Escolha \"outros\" quando não dá para saber o que é (ex.: Pix para uma pessoa, sem motivo escrito).\n\nLançamento do extrato: «PIX ENVIADO CLINICA ODONTO VIDA — 03/11 — débito de R$ 380,00»",
+        "criteria": {
+         "alimentacao": "mercado, padaria, açougue, restaurante, lanchonete, delivery de comida",
+         "moradia": "aluguel, condomínio, conta de luz, água, gás, internet de casa",
+         "transporte": "combustível, aplicativo de corrida, pedágio, estacionamento, ônibus, metrô",
+         "saude_educacao": "farmácia, plano de saúde, consulta, psicólogo, exame, dentista, escola, faculdade, curso",
+         "assinaturas": "serviço cobrado todo mês: streaming de vídeo ou música, nuvem, software, aplicativo, academia, clube",
+         "impostos": "DARF, DAS do MEI, IPTU, IPVA, taxas e guias do governo",
+         "outros": "transferência para uma pessoa sem motivo escrito, saque, ou compra que não se encaixa nas outras"
+        }
+       },
+       "i2_1": {
+        "type": "noul",
+        "instructions": "Este gasto se repete todo mês com valor parecido (aluguel, conta de consumo, assinatura, mensalidade, plano, imposto mensal ou parcela)? Compras avulsas (mercado, padaria, delivery, combustível, farmácia, corrida, saque) não contam.\n\nLançamento do extrato: «PIX ENVIADO CLINICA ODONTO VIDA — 03/11 — débito de R$ 380,00»"
+       },
+       "i2_2": {
+        "type": "noul",
+        "instructions": "Este gasto pode ser deduzido no Imposto de Renda da pessoa física? Deduzem: consulta médica, psicólogo, dentista, exame, plano de saúde, hospital, escola e faculdade, previdência privada PGBL. NÃO deduzem: farmácia e remédio, academia, curso livre, assinaturas, mercado, aluguel, transporte e impostos.\n\nLançamento do extrato: «PIX ENVIADO CLINICA ODONTO VIDA — 03/11 — débito de R$ 380,00»"
+       },
+       "i3_0": {
+        "type": "choice",
+        "instructions": "Em qual categoria do orçamento entra este lançamento do extrato? Leia a descrição crua do banco (\"PAG*\", \"PIX ENVIADO\", \"DM*\", \"DARF\"…) e pense no que foi comprado ou pago. Escolha \"outros\" quando não dá para saber o que é (ex.: Pix para uma pessoa, sem motivo escrito).\n\nLançamento do extrato: «ESTACIONAMENTO CENTRAL PARK — 05/11 — débito de R$ 18,00»",
+        "criteria": {
+         "alimentacao": "mercado, padaria, açougue, restaurante, lanchonete, delivery de comida",
+         "moradia": "aluguel, condomínio, conta de luz, água, gás, internet de casa",
+         "transporte": "combustível, aplicativo de corrida, pedágio, estacionamento, ônibus, metrô",
+         "saude_educacao": "farmácia, plano de saúde, consulta, psicólogo, exame, dentista, escola, faculdade, curso",
+         "assinaturas": "serviço cobrado todo mês: streaming de vídeo ou música, nuvem, software, aplicativo, academia, clube",
+         "impostos": "DARF, DAS do MEI, IPTU, IPVA, taxas e guias do governo",
+         "outros": "transferência para uma pessoa sem motivo escrito, saque, ou compra que não se encaixa nas outras"
+        }
+       },
+       "i3_1": {
+        "type": "noul",
+        "instructions": "Este gasto se repete todo mês com valor parecido (aluguel, conta de consumo, assinatura, mensalidade, plano, imposto mensal ou parcela)? Compras avulsas (mercado, padaria, delivery, combustível, farmácia, corrida, saque) não contam.\n\nLançamento do extrato: «ESTACIONAMENTO CENTRAL PARK — 05/11 — débito de R$ 18,00»"
+       },
+       "i3_2": {
+        "type": "noul",
+        "instructions": "Este gasto pode ser deduzido no Imposto de Renda da pessoa física? Deduzem: consulta médica, psicólogo, dentista, exame, plano de saúde, hospital, escola e faculdade, previdência privada PGBL. NÃO deduzem: farmácia e remédio, academia, curso livre, assinaturas, mercado, aluguel, transporte e impostos.\n\nLançamento do extrato: «ESTACIONAMENTO CENTRAL PARK — 05/11 — débito de R$ 18,00»"
+       },
+       "i4_0": {
+        "type": "choice",
+        "instructions": "Em qual categoria do orçamento entra este lançamento do extrato? Leia a descrição crua do banco (\"PAG*\", \"PIX ENVIADO\", \"DM*\", \"DARF\"…) e pense no que foi comprado ou pago. Escolha \"outros\" quando não dá para saber o que é (ex.: Pix para uma pessoa, sem motivo escrito).\n\nLançamento do extrato: «VIDEOPLAY*MENSALIDADE — 06/11 — débito de R$ 29,90»",
+        "criteria": {
+         "alimentacao": "mercado, padaria, açougue, restaurante, lanchonete, delivery de comida",
+         "moradia": "aluguel, condomínio, conta de luz, água, gás, internet de casa",
+         "transporte": "combustível, aplicativo de corrida, pedágio, estacionamento, ônibus, metrô",
+         "saude_educacao": "farmácia, plano de saúde, consulta, psicólogo, exame, dentista, escola, faculdade, curso",
+         "assinaturas": "serviço cobrado todo mês: streaming de vídeo ou música, nuvem, software, aplicativo, academia, clube",
+         "impostos": "DARF, DAS do MEI, IPTU, IPVA, taxas e guias do governo",
+         "outros": "transferência para uma pessoa sem motivo escrito, saque, ou compra que não se encaixa nas outras"
+        }
+       },
+       "i4_1": {
+        "type": "noul",
+        "instructions": "Este gasto se repete todo mês com valor parecido (aluguel, conta de consumo, assinatura, mensalidade, plano, imposto mensal ou parcela)? Compras avulsas (mercado, padaria, delivery, combustível, farmácia, corrida, saque) não contam.\n\nLançamento do extrato: «VIDEOPLAY*MENSALIDADE — 06/11 — débito de R$ 29,90»"
+       },
+       "i4_2": {
+        "type": "noul",
+        "instructions": "Este gasto pode ser deduzido no Imposto de Renda da pessoa física? Deduzem: consulta médica, psicólogo, dentista, exame, plano de saúde, hospital, escola e faculdade, previdência privada PGBL. NÃO deduzem: farmácia e remédio, academia, curso livre, assinaturas, mercado, aluguel, transporte e impostos.\n\nLançamento do extrato: «VIDEOPLAY*MENSALIDADE — 06/11 — débito de R$ 29,90»"
+       },
+       "i5_0": {
+        "type": "choice",
+        "instructions": "Em qual categoria do orçamento entra este lançamento do extrato? Leia a descrição crua do banco (\"PAG*\", \"PIX ENVIADO\", \"DM*\", \"DARF\"…) e pense no que foi comprado ou pago. Escolha \"outros\" quando não dá para saber o que é (ex.: Pix para uma pessoa, sem motivo escrito).\n\nLançamento do extrato: «FACULDADE MONTES CLAROS MENSAL — 07/11 — débito de R$ 780,00»",
+        "criteria": {
+         "alimentacao": "mercado, padaria, açougue, restaurante, lanchonete, delivery de comida",
+         "moradia": "aluguel, condomínio, conta de luz, água, gás, internet de casa",
+         "transporte": "combustível, aplicativo de corrida, pedágio, estacionamento, ônibus, metrô",
+         "saude_educacao": "farmácia, plano de saúde, consulta, psicólogo, exame, dentista, escola, faculdade, curso",
+         "assinaturas": "serviço cobrado todo mês: streaming de vídeo ou música, nuvem, software, aplicativo, academia, clube",
+         "impostos": "DARF, DAS do MEI, IPTU, IPVA, taxas e guias do governo",
+         "outros": "transferência para uma pessoa sem motivo escrito, saque, ou compra que não se encaixa nas outras"
+        }
+       },
+       "i5_1": {
+        "type": "noul",
+        "instructions": "Este gasto se repete todo mês com valor parecido (aluguel, conta de consumo, assinatura, mensalidade, plano, imposto mensal ou parcela)? Compras avulsas (mercado, padaria, delivery, combustível, farmácia, corrida, saque) não contam.\n\nLançamento do extrato: «FACULDADE MONTES CLAROS MENSAL — 07/11 — débito de R$ 780,00»"
+       },
+       "i5_2": {
+        "type": "noul",
+        "instructions": "Este gasto pode ser deduzido no Imposto de Renda da pessoa física? Deduzem: consulta médica, psicólogo, dentista, exame, plano de saúde, hospital, escola e faculdade, previdência privada PGBL. NÃO deduzem: farmácia e remédio, academia, curso livre, assinaturas, mercado, aluguel, transporte e impostos.\n\nLançamento do extrato: «FACULDADE MONTES CLAROS MENSAL — 07/11 — débito de R$ 780,00»"
+       },
+       "i6_0": {
+        "type": "choice",
+        "instructions": "Em qual categoria do orçamento entra este lançamento do extrato? Leia a descrição crua do banco (\"PAG*\", \"PIX ENVIADO\", \"DM*\", \"DARF\"…) e pense no que foi comprado ou pago. Escolha \"outros\" quando não dá para saber o que é (ex.: Pix para uma pessoa, sem motivo escrito).\n\nLançamento do extrato: «PIX ENVIADO MARIA SOUZA — 08/11 — débito de R$ 40,00»",
+        "criteria": {
+         "alimentacao": "mercado, padaria, açougue, restaurante, lanchonete, delivery de comida",
+         "moradia": "aluguel, condomínio, conta de luz, água, gás, internet de casa",
+         "transporte": "combustível, aplicativo de corrida, pedágio, estacionamento, ônibus, metrô",
+         "saude_educacao": "farmácia, plano de saúde, consulta, psicólogo, exame, dentista, escola, faculdade, curso",
+         "assinaturas": "serviço cobrado todo mês: streaming de vídeo ou música, nuvem, software, aplicativo, academia, clube",
+         "impostos": "DARF, DAS do MEI, IPTU, IPVA, taxas e guias do governo",
+         "outros": "transferência para uma pessoa sem motivo escrito, saque, ou compra que não se encaixa nas outras"
+        }
+       },
+       "i6_1": {
+        "type": "noul",
+        "instructions": "Este gasto se repete todo mês com valor parecido (aluguel, conta de consumo, assinatura, mensalidade, plano, imposto mensal ou parcela)? Compras avulsas (mercado, padaria, delivery, combustível, farmácia, corrida, saque) não contam.\n\nLançamento do extrato: «PIX ENVIADO MARIA SOUZA — 08/11 — débito de R$ 40,00»"
+       },
+       "i6_2": {
+        "type": "noul",
+        "instructions": "Este gasto pode ser deduzido no Imposto de Renda da pessoa física? Deduzem: consulta médica, psicólogo, dentista, exame, plano de saúde, hospital, escola e faculdade, previdência privada PGBL. NÃO deduzem: farmácia e remédio, academia, curso livre, assinaturas, mercado, aluguel, transporte e impostos.\n\nLançamento do extrato: «PIX ENVIADO MARIA SOUZA — 08/11 — débito de R$ 40,00»"
+       },
+       "i7_0": {
+        "type": "choice",
+        "instructions": "Em qual categoria do orçamento entra este lançamento do extrato? Leia a descrição crua do banco (\"PAG*\", \"PIX ENVIADO\", \"DM*\", \"DARF\"…) e pense no que foi comprado ou pago. Escolha \"outros\" quando não dá para saber o que é (ex.: Pix para uma pessoa, sem motivo escrito).\n\nLançamento do extrato: «IPVA 2026 COTA UNICA DETRAN — 09/11 — débito de R$ 620,00»",
+        "criteria": {
+         "alimentacao": "mercado, padaria, açougue, restaurante, lanchonete, delivery de comida",
+         "moradia": "aluguel, condomínio, conta de luz, água, gás, internet de casa",
+         "transporte": "combustível, aplicativo de corrida, pedágio, estacionamento, ônibus, metrô",
+         "saude_educacao": "farmácia, plano de saúde, consulta, psicólogo, exame, dentista, escola, faculdade, curso",
+         "assinaturas": "serviço cobrado todo mês: streaming de vídeo ou música, nuvem, software, aplicativo, academia, clube",
+         "impostos": "DARF, DAS do MEI, IPTU, IPVA, taxas e guias do governo",
+         "outros": "transferência para uma pessoa sem motivo escrito, saque, ou compra que não se encaixa nas outras"
+        }
+       },
+       "i7_1": {
+        "type": "noul",
+        "instructions": "Este gasto se repete todo mês com valor parecido (aluguel, conta de consumo, assinatura, mensalidade, plano, imposto mensal ou parcela)? Compras avulsas (mercado, padaria, delivery, combustível, farmácia, corrida, saque) não contam.\n\nLançamento do extrato: «IPVA 2026 COTA UNICA DETRAN — 09/11 — débito de R$ 620,00»"
+       },
+       "i7_2": {
+        "type": "noul",
+        "instructions": "Este gasto pode ser deduzido no Imposto de Renda da pessoa física? Deduzem: consulta médica, psicólogo, dentista, exame, plano de saúde, hospital, escola e faculdade, previdência privada PGBL. NÃO deduzem: farmácia e remédio, academia, curso livre, assinaturas, mercado, aluguel, transporte e impostos.\n\nLançamento do extrato: «IPVA 2026 COTA UNICA DETRAN — 09/11 — débito de R$ 620,00»"
+       },
+       "i8_0": {
+        "type": "choice",
+        "instructions": "Em qual categoria do orçamento entra este lançamento do extrato? Leia a descrição crua do banco (\"PAG*\", \"PIX ENVIADO\", \"DM*\", \"DARF\"…) e pense no que foi comprado ou pago. Escolha \"outros\" quando não dá para saber o que é (ex.: Pix para uma pessoa, sem motivo escrito).\n\nLançamento do extrato: «PAG*PADARIA PAO QUENTE — 10/11 — débito de R$ 24,00»",
+        "criteria": {
+         "alimentacao": "mercado, padaria, açougue, restaurante, lanchonete, delivery de comida",
+         "moradia": "aluguel, condomínio, conta de luz, água, gás, internet de casa",
+         "transporte": "combustível, aplicativo de corrida, pedágio, estacionamento, ônibus, metrô",
+         "saude_educacao": "farmácia, plano de saúde, consulta, psicólogo, exame, dentista, escola, faculdade, curso",
+         "assinaturas": "serviço cobrado todo mês: streaming de vídeo ou música, nuvem, software, aplicativo, academia, clube",
+         "impostos": "DARF, DAS do MEI, IPTU, IPVA, taxas e guias do governo",
+         "outros": "transferência para uma pessoa sem motivo escrito, saque, ou compra que não se encaixa nas outras"
+        }
+       },
+       "i8_1": {
+        "type": "noul",
+        "instructions": "Este gasto se repete todo mês com valor parecido (aluguel, conta de consumo, assinatura, mensalidade, plano, imposto mensal ou parcela)? Compras avulsas (mercado, padaria, delivery, combustível, farmácia, corrida, saque) não contam.\n\nLançamento do extrato: «PAG*PADARIA PAO QUENTE — 10/11 — débito de R$ 24,00»"
+       },
+       "i8_2": {
+        "type": "noul",
+        "instructions": "Este gasto pode ser deduzido no Imposto de Renda da pessoa física? Deduzem: consulta médica, psicólogo, dentista, exame, plano de saúde, hospital, escola e faculdade, previdência privada PGBL. NÃO deduzem: farmácia e remédio, academia, curso livre, assinaturas, mercado, aluguel, transporte e impostos.\n\nLançamento do extrato: «PAG*PADARIA PAO QUENTE — 10/11 — débito de R$ 24,00»"
+       },
+       "i9_0": {
+        "type": "choice",
+        "instructions": "Em qual categoria do orçamento entra este lançamento do extrato? Leia a descrição crua do banco (\"PAG*\", \"PIX ENVIADO\", \"DM*\", \"DARF\"…) e pense no que foi comprado ou pago. Escolha \"outros\" quando não dá para saber o que é (ex.: Pix para uma pessoa, sem motivo escrito).\n\nLançamento do extrato: «PIX ENVIADO DRA JULIA MENDES MEDICINA — 11/11 — débito de R$ 320,00»",
+        "criteria": {
+         "alimentacao": "mercado, padaria, açougue, restaurante, lanchonete, delivery de comida",
+         "moradia": "aluguel, condomínio, conta de luz, água, gás, internet de casa",
+         "transporte": "combustível, aplicativo de corrida, pedágio, estacionamento, ônibus, metrô",
+         "saude_educacao": "farmácia, plano de saúde, consulta, psicólogo, exame, dentista, escola, faculdade, curso",
+         "assinaturas": "serviço cobrado todo mês: streaming de vídeo ou música, nuvem, software, aplicativo, academia, clube",
+         "impostos": "DARF, DAS do MEI, IPTU, IPVA, taxas e guias do governo",
+         "outros": "transferência para uma pessoa sem motivo escrito, saque, ou compra que não se encaixa nas outras"
+        }
+       },
+       "i9_1": {
+        "type": "noul",
+        "instructions": "Este gasto se repete todo mês com valor parecido (aluguel, conta de consumo, assinatura, mensalidade, plano, imposto mensal ou parcela)? Compras avulsas (mercado, padaria, delivery, combustível, farmácia, corrida, saque) não contam.\n\nLançamento do extrato: «PIX ENVIADO DRA JULIA MENDES MEDICINA — 11/11 — débito de R$ 320,00»"
+       },
+       "i9_2": {
+        "type": "noul",
+        "instructions": "Este gasto pode ser deduzido no Imposto de Renda da pessoa física? Deduzem: consulta médica, psicólogo, dentista, exame, plano de saúde, hospital, escola e faculdade, previdência privada PGBL. NÃO deduzem: farmácia e remédio, academia, curso livre, assinaturas, mercado, aluguel, transporte e impostos.\n\nLançamento do extrato: «PIX ENVIADO DRA JULIA MENDES MEDICINA — 11/11 — débito de R$ 320,00»"
+       },
+       "i10_0": {
+        "type": "choice",
+        "instructions": "Em qual categoria do orçamento entra este lançamento do extrato? Leia a descrição crua do banco (\"PAG*\", \"PIX ENVIADO\", \"DM*\", \"DARF\"…) e pense no que foi comprado ou pago. Escolha \"outros\" quando não dá para saber o que é (ex.: Pix para uma pessoa, sem motivo escrito).\n\nLançamento do extrato: «ACADEMIA MOVIMENTO MENSAL — 12/11 — débito de R$ 139,00»",
+        "criteria": {
+         "alimentacao": "mercado, padaria, açougue, restaurante, lanchonete, delivery de comida",
+         "moradia": "aluguel, condomínio, conta de luz, água, gás, internet de casa",
+         "transporte": "combustível, aplicativo de corrida, pedágio, estacionamento, ônibus, metrô",
+         "saude_educacao": "farmácia, plano de saúde, consulta, psicólogo, exame, dentista, escola, faculdade, curso",
+         "assinaturas": "serviço cobrado todo mês: streaming de vídeo ou música, nuvem, software, aplicativo, academia, clube",
+         "impostos": "DARF, DAS do MEI, IPTU, IPVA, taxas e guias do governo",
+         "outros": "transferência para uma pessoa sem motivo escrito, saque, ou compra que não se encaixa nas outras"
+        }
+       },
+       "i10_1": {
+        "type": "noul",
+        "instructions": "Este gasto se repete todo mês com valor parecido (aluguel, conta de consumo, assinatura, mensalidade, plano, imposto mensal ou parcela)? Compras avulsas (mercado, padaria, delivery, combustível, farmácia, corrida, saque) não contam.\n\nLançamento do extrato: «ACADEMIA MOVIMENTO MENSAL — 12/11 — débito de R$ 139,00»"
+       },
+       "i10_2": {
+        "type": "noul",
+        "instructions": "Este gasto pode ser deduzido no Imposto de Renda da pessoa física? Deduzem: consulta médica, psicólogo, dentista, exame, plano de saúde, hospital, escola e faculdade, previdência privada PGBL. NÃO deduzem: farmácia e remédio, academia, curso livre, assinaturas, mercado, aluguel, transporte e impostos.\n\nLançamento do extrato: «ACADEMIA MOVIMENTO MENSAL — 12/11 — débito de R$ 139,00»"
+       }
+      }
+     },
+     "esperado": {
+      "i0_0": "moradia",
+      "i0_1": true,
+      "i0_2": false,
+      "i1_0": "alimentacao",
+      "i1_1": false,
+      "i1_2": false,
+      "i2_0": "saude_educacao",
+      "i2_2": true,
+      "i3_0": "transporte",
+      "i3_1": false,
+      "i3_2": false,
+      "i4_0": "assinaturas",
+      "i4_1": true,
+      "i4_2": false,
+      "i5_0": "saude_educacao",
+      "i5_1": true,
+      "i5_2": true,
+      "i6_0": "outros",
+      "i6_2": false,
+      "i7_0": "impostos",
+      "i7_2": false,
+      "i8_0": "alimentacao",
+      "i8_1": false,
+      "i8_2": false,
+      "i9_0": "saude_educacao",
+      "i9_2": true,
+      "i10_0": "assinaturas",
+      "i10_1": true,
+      "i10_2": false
+     }
+    }
+   ],
+   "smoke": {
+    "state": {
+     "contexto": {
+      "conta": "conta corrente de pessoa física: designer autônoma, MEI, mora de aluguel com uma filha em idade escolar",
+      "mes": "outubro de 2026, só as saídas"
+     },
+     "tarefa": "Cada linha crua do extrato vai para a categoria certa, com \"é todo mês?\" e \"deduz no IR?\", e no fim você vê quanto paga de assinaturas.",
+     "observacao": "validação de schema do modelo no ALR"
+    },
+    "questions": {
+     "categoria": {
+      "type": "choice",
+      "instructions": "Em qual categoria do orçamento entra este lançamento do extrato? Leia a descrição crua do banco (\"PAG*\", \"PIX ENVIADO\", \"DM*\", \"DARF\"…) e pense no que foi comprado ou pago. Escolha \"outros\" quando não dá para saber o que é (ex.: Pix para uma pessoa, sem motivo escrito).",
+      "criteria": {
+       "alimentacao": "mercado, padaria, açougue, restaurante, lanchonete, delivery de comida",
+       "moradia": "aluguel, condomínio, conta de luz, água, gás, internet de casa",
+       "transporte": "combustível, aplicativo de corrida, pedágio, estacionamento, ônibus, metrô",
+       "saude_educacao": "farmácia, plano de saúde, consulta, psicólogo, exame, dentista, escola, faculdade, curso",
+       "assinaturas": "serviço cobrado todo mês: streaming de vídeo ou música, nuvem, software, aplicativo, academia, clube",
+       "impostos": "DARF, DAS do MEI, IPTU, IPVA, taxas e guias do governo",
+       "outros": "transferência para uma pessoa sem motivo escrito, saque, ou compra que não se encaixa nas outras"
+      }
+     },
+     "recorrente": {
+      "type": "noul",
+      "instructions": "Este gasto se repete todo mês com valor parecido (aluguel, conta de consumo, assinatura, mensalidade, plano, imposto mensal ou parcela)? Compras avulsas (mercado, padaria, delivery, combustível, farmácia, corrida, saque) não contam."
+     },
+     "dedutivel_ir": {
+      "type": "noul",
+      "instructions": "Este gasto pode ser deduzido no Imposto de Renda da pessoa física? Deduzem: consulta médica, psicólogo, dentista, exame, plano de saúde, hospital, escola e faculdade, previdência privada PGBL. NÃO deduzem: farmácia e remédio, academia, curso livre, assinaturas, mercado, aluguel, transporte e impostos."
+     }
+    }
+   },
+   "erro": null
+  },
+  {
+   "n": 54,
+   "id": "catalogo-blind10",
+   "tipo": "modelo",
+   "titulo": "Catalog Classifier (blind 10)",
+   "emoji": "🏷️",
+   "categoria": "vendas",
+   "resumo": "The supplier spreadsheet arrives messy and every product lands in the right category, with audience and a bad-title warning.",
+   "modelo": true,
+   "motor": "fluxo",
+   "decisoes": 3,
+   "origem": "exemplos",
+   "com_gabarito": true,
+   "casos": [
+    {
+     "request": {
+      "state": {
+       "contexto": {
+        "loja": "Bazar Estrela — loja de variedades que vende no próprio site e em marketplaces",
+        "tarefa": "cadastrar a planilha nova do fornecedor: cada produto precisa de categoria, público e um título limpo"
+       },
+       "tarefa": "A planilha do fornecedor chega bagunçada e cada produto cai na categoria certa, com público e aviso de título ruim."
+      },
+      "questions": {
+       "i0_0": {
+        "type": "choice",
+        "instructions": "Em qual categoria da loja este produto deve ser cadastrado? Regras: roupa e calçado, mesmo esportivo ou infantil → moda; aparelho eletrônico, mesmo de esporte (smartwatch, fone) → eletrônicos; aparelho de cuidado pessoal (secador, barbeador, chapinha) → beleza; equipamento de exercício, trilha ou camping → esporte e lazer; tudo para animais → pet; ferramenta, papelaria, material escolar, automotivo ou título sem nenhuma pista do produto → outro. Título bagunçado (caixa alta, abreviação) não muda a categoria.\n\nTítulo do produto: «SECADOR DE CABELO ÍON 2000W PROFISSIONAL»",
+        "criteria": {
+         "casa_cozinha": "panelas, utensílios, cama, mesa e banho, organização, decoração",
+         "eletronicos": "fones, carregadores, cabos, caixas de som, smartwatch, acessórios de celular e computador",
+         "moda": "roupas, calçados, bolsas e acessórios de vestir, inclusive esportivos, infantis e de bebê",
+         "beleza": "maquiagem, skincare, perfume, cabelo, barbear e aparelhos de cuidado pessoal (secador, chapinha)",
+         "esporte": "equipamento de academia, ioga, ciclismo, trilha e camping (sem roupas e calçados)",
+         "pet": "tudo para cães, gatos e outros animais: ração, coleira, cama, arranhador, brinquedo de pet",
+         "outro": "produto de outro tipo (ferramenta, papelaria, material escolar, automotivo) ou título sem nenhuma pista do que é (ex.: \"item novo lote 45\")"
+        }
+       },
+       "i0_1": {
+        "type": "choice",
+        "instructions": "Para quem é este produto? Regras: o título diz o gênero (\"feminino\", \"fem\", \"masculino\", \"masc\", \"Dia dos Pais\") → esse público; criança ou bebê → infantil; sem gênero nem idade no título (casa, eletrônicos, pet, equipamento de esporte) → todos.\n\nTítulo do produto: «SECADOR DE CABELO ÍON 2000W PROFISSIONAL»",
+        "criteria": {
+         "todos": "sem gênero nem idade definidos: qualquer pessoa ou a casa toda",
+         "feminino": "produto para mulheres",
+         "masculino": "produto para homens",
+         "infantil": "produto para crianças ou bebês"
+        }
+       },
+       "i0_2": {
+        "type": "noul",
+        "instructions": "Este título precisa ser reescrito antes de ir para o marketplace? Sim se: está todo em CAIXA ALTA ou todo em minúsculas; tem \"promoção\", \"barato\", \"envio imediato\", \"original\" ou \"!!!\"; usa abreviações como \"c/\", \"p/\", \"pç\", \"fem\", \"masc\"; ou não diz claramente o que é o produto.\n\nTítulo do produto: «SECADOR DE CABELO ÍON 2000W PROFISSIONAL»"
+       },
+       "i1_0": {
+        "type": "choice",
+        "instructions": "Em qual categoria da loja este produto deve ser cadastrado? Regras: roupa e calçado, mesmo esportivo ou infantil → moda; aparelho eletrônico, mesmo de esporte (smartwatch, fone) → eletrônicos; aparelho de cuidado pessoal (secador, barbeador, chapinha) → beleza; equipamento de exercício, trilha ou camping → esporte e lazer; tudo para animais → pet; ferramenta, papelaria, material escolar, automotivo ou título sem nenhuma pista do produto → outro. Título bagunçado (caixa alta, abreviação) não muda a categoria.\n\nTítulo do produto: «Jogo de panelas antiaderente 5 peças, vermelho»",
+        "criteria": {
+         "casa_cozinha": "panelas, utensílios, cama, mesa e banho, organização, decoração",
+         "eletronicos": "fones, carregadores, cabos, caixas de som, smartwatch, acessórios de celular e computador",
+         "moda": "roupas, calçados, bolsas e acessórios de vestir, inclusive esportivos, infantis e de bebê",
+         "beleza": "maquiagem, skincare, perfume, cabelo, barbear e aparelhos de cuidado pessoal (secador, chapinha)",
+         "esporte": "equipamento de academia, ioga, ciclismo, trilha e camping (sem roupas e calçados)",
+         "pet": "tudo para cães, gatos e outros animais: ração, coleira, cama, arranhador, brinquedo de pet",
+         "outro": "produto de outro tipo (ferramenta, papelaria, material escolar, automotivo) ou título sem nenhuma pista do que é (ex.: \"item novo lote 45\")"
+        }
+       },
+       "i1_1": {
+        "type": "choice",
+        "instructions": "Para quem é este produto? Regras: o título diz o gênero (\"feminino\", \"fem\", \"masculino\", \"masc\", \"Dia dos Pais\") → esse público; criança ou bebê → infantil; sem gênero nem idade no título (casa, eletrônicos, pet, equipamento de esporte) → todos.\n\nTítulo do produto: «Jogo de panelas antiaderente 5 peças, vermelho»",
+        "criteria": {
+         "todos": "sem gênero nem idade definidos: qualquer pessoa ou a casa toda",
+         "feminino": "produto para mulheres",
+         "masculino": "produto para homens",
+         "infantil": "produto para crianças ou bebês"
+        }
+       },
+       "i1_2": {
+        "type": "noul",
+        "instructions": "Este título precisa ser reescrito antes de ir para o marketplace? Sim se: está todo em CAIXA ALTA ou todo em minúsculas; tem \"promoção\", \"barato\", \"envio imediato\", \"original\" ou \"!!!\"; usa abreviações como \"c/\", \"p/\", \"pç\", \"fem\", \"masc\"; ou não diz claramente o que é o produto.\n\nTítulo do produto: «Jogo de panelas antiaderente 5 peças, vermelho»"
+       },
+       "i2_0": {
+        "type": "choice",
+        "instructions": "Em qual categoria da loja este produto deve ser cadastrado? Regras: roupa e calçado, mesmo esportivo ou infantil → moda; aparelho eletrônico, mesmo de esporte (smartwatch, fone) → eletrônicos; aparelho de cuidado pessoal (secador, barbeador, chapinha) → beleza; equipamento de exercício, trilha ou camping → esporte e lazer; tudo para animais → pet; ferramenta, papelaria, material escolar, automotivo ou título sem nenhuma pista do produto → outro. Título bagunçado (caixa alta, abreviação) não muda a categoria.\n\nTítulo do produto: «Blusa feminina de tricô manga longa»",
+        "criteria": {
+         "casa_cozinha": "panelas, utensílios, cama, mesa e banho, organização, decoração",
+         "eletronicos": "fones, carregadores, cabos, caixas de som, smartwatch, acessórios de celular e computador",
+         "moda": "roupas, calçados, bolsas e acessórios de vestir, inclusive esportivos, infantis e de bebê",
+         "beleza": "maquiagem, skincare, perfume, cabelo, barbear e aparelhos de cuidado pessoal (secador, chapinha)",
+         "esporte": "equipamento de academia, ioga, ciclismo, trilha e camping (sem roupas e calçados)",
+         "pet": "tudo para cães, gatos e outros animais: ração, coleira, cama, arranhador, brinquedo de pet",
+         "outro": "produto de outro tipo (ferramenta, papelaria, material escolar, automotivo) ou título sem nenhuma pista do que é (ex.: \"item novo lote 45\")"
+        }
+       },
+       "i2_1": {
+        "type": "choice",
+        "instructions": "Para quem é este produto? Regras: o título diz o gênero (\"feminino\", \"fem\", \"masculino\", \"masc\", \"Dia dos Pais\") → esse público; criança ou bebê → infantil; sem gênero nem idade no título (casa, eletrônicos, pet, equipamento de esporte) → todos.\n\nTítulo do produto: «Blusa feminina de tricô manga longa»",
+        "criteria": {
+         "todos": "sem gênero nem idade definidos: qualquer pessoa ou a casa toda",
+         "feminino": "produto para mulheres",
+         "masculino": "produto para homens",
+         "infantil": "produto para crianças ou bebês"
+        }
+       },
+       "i2_2": {
+        "type": "noul",
+        "instructions": "Este título precisa ser reescrito antes de ir para o marketplace? Sim se: está todo em CAIXA ALTA ou todo em minúsculas; tem \"promoção\", \"barato\", \"envio imediato\", \"original\" ou \"!!!\"; usa abreviações como \"c/\", \"p/\", \"pç\", \"fem\", \"masc\"; ou não diz claramente o que é o produto.\n\nTítulo do produto: «Blusa feminina de tricô manga longa»"
+       },
+       "i3_0": {
+        "type": "choice",
+        "instructions": "Em qual categoria da loja este produto deve ser cadastrado? Regras: roupa e calçado, mesmo esportivo ou infantil → moda; aparelho eletrônico, mesmo de esporte (smartwatch, fone) → eletrônicos; aparelho de cuidado pessoal (secador, barbeador, chapinha) → beleza; equipamento de exercício, trilha ou camping → esporte e lazer; tudo para animais → pet; ferramenta, papelaria, material escolar, automotivo ou título sem nenhuma pista do produto → outro. Título bagunçado (caixa alta, abreviação) não muda a categoria.\n\nTítulo do produto: «Barbeador elétrico recarregável à prova d'água»",
+        "criteria": {
+         "casa_cozinha": "panelas, utensílios, cama, mesa e banho, organização, decoração",
+         "eletronicos": "fones, carregadores, cabos, caixas de som, smartwatch, acessórios de celular e computador",
+         "moda": "roupas, calçados, bolsas e acessórios de vestir, inclusive esportivos, infantis e de bebê",
+         "beleza": "maquiagem, skincare, perfume, cabelo, barbear e aparelhos de cuidado pessoal (secador, chapinha)",
+         "esporte": "equipamento de academia, ioga, ciclismo, trilha e camping (sem roupas e calçados)",
+         "pet": "tudo para cães, gatos e outros animais: ração, coleira, cama, arranhador, brinquedo de pet",
+         "outro": "produto de outro tipo (ferramenta, papelaria, material escolar, automotivo) ou título sem nenhuma pista do que é (ex.: \"item novo lote 45\")"
+        }
+       },
+       "i3_1": {
+        "type": "choice",
+        "instructions": "Para quem é este produto? Regras: o título diz o gênero (\"feminino\", \"fem\", \"masculino\", \"masc\", \"Dia dos Pais\") → esse público; criança ou bebê → infantil; sem gênero nem idade no título (casa, eletrônicos, pet, equipamento de esporte) → todos.\n\nTítulo do produto: «Barbeador elétrico recarregável à prova d'água»",
+        "criteria": {
+         "todos": "sem gênero nem idade definidos: qualquer pessoa ou a casa toda",
+         "feminino": "produto para mulheres",
+         "masculino": "produto para homens",
+         "infantil": "produto para crianças ou bebês"
+        }
+       },
+       "i3_2": {
+        "type": "noul",
+        "instructions": "Este título precisa ser reescrito antes de ir para o marketplace? Sim se: está todo em CAIXA ALTA ou todo em minúsculas; tem \"promoção\", \"barato\", \"envio imediato\", \"original\" ou \"!!!\"; usa abreviações como \"c/\", \"p/\", \"pç\", \"fem\", \"masc\"; ou não diz claramente o que é o produto.\n\nTítulo do produto: «Barbeador elétrico recarregável à prova d'água»"
+       },
+       "i4_0": {
+        "type": "choice",
+        "instructions": "Em qual categoria da loja este produto deve ser cadastrado? Regras: roupa e calçado, mesmo esportivo ou infantil → moda; aparelho eletrônico, mesmo de esporte (smartwatch, fone) → eletrônicos; aparelho de cuidado pessoal (secador, barbeador, chapinha) → beleza; equipamento de exercício, trilha ou camping → esporte e lazer; tudo para animais → pet; ferramenta, papelaria, material escolar, automotivo ou título sem nenhuma pista do produto → outro. Título bagunçado (caixa alta, abreviação) não muda a categoria.\n\nTítulo do produto: «Tênis de corrida masculino com amortecimento»",
+        "criteria": {
+         "casa_cozinha": "panelas, utensílios, cama, mesa e banho, organização, decoração",
+         "eletronicos": "fones, carregadores, cabos, caixas de som, smartwatch, acessórios de celular e computador",
+         "moda": "roupas, calçados, bolsas e acessórios de vestir, inclusive esportivos, infantis e de bebê",
+         "beleza": "maquiagem, skincare, perfume, cabelo, barbear e aparelhos de cuidado pessoal (secador, chapinha)",
+         "esporte": "equipamento de academia, ioga, ciclismo, trilha e camping (sem roupas e calçados)",
+         "pet": "tudo para cães, gatos e outros animais: ração, coleira, cama, arranhador, brinquedo de pet",
+         "outro": "produto de outro tipo (ferramenta, papelaria, material escolar, automotivo) ou título sem nenhuma pista do que é (ex.: \"item novo lote 45\")"
+        }
+       },
+       "i4_1": {
+        "type": "choice",
+        "instructions": "Para quem é este produto? Regras: o título diz o gênero (\"feminino\", \"fem\", \"masculino\", \"masc\", \"Dia dos Pais\") → esse público; criança ou bebê → infantil; sem gênero nem idade no título (casa, eletrônicos, pet, equipamento de esporte) → todos.\n\nTítulo do produto: «Tênis de corrida masculino com amortecimento»",
+        "criteria": {
+         "todos": "sem gênero nem idade definidos: qualquer pessoa ou a casa toda",
+         "feminino": "produto para mulheres",
+         "masculino": "produto para homens",
+         "infantil": "produto para crianças ou bebês"
+        }
+       },
+       "i4_2": {
+        "type": "noul",
+        "instructions": "Este título precisa ser reescrito antes de ir para o marketplace? Sim se: está todo em CAIXA ALTA ou todo em minúsculas; tem \"promoção\", \"barato\", \"envio imediato\", \"original\" ou \"!!!\"; usa abreviações como \"c/\", \"p/\", \"pç\", \"fem\", \"masc\"; ou não diz claramente o que é o produto.\n\nTítulo do produto: «Tênis de corrida masculino com amortecimento»"
+       },
+       "i5_0": {
+        "type": "choice",
+        "instructions": "Em qual categoria da loja este produto deve ser cadastrado? Regras: roupa e calçado, mesmo esportivo ou infantil → moda; aparelho eletrônico, mesmo de esporte (smartwatch, fone) → eletrônicos; aparelho de cuidado pessoal (secador, barbeador, chapinha) → beleza; equipamento de exercício, trilha ou camping → esporte e lazer; tudo para animais → pet; ferramenta, papelaria, material escolar, automotivo ou título sem nenhuma pista do produto → outro. Título bagunçado (caixa alta, abreviação) não muda a categoria.\n\nTítulo do produto: «Tapete de yoga antiderrapante 6 mm»",
+        "criteria": {
+         "casa_cozinha": "panelas, utensílios, cama, mesa e banho, organização, decoração",
+         "eletronicos": "fones, carregadores, cabos, caixas de som, smartwatch, acessórios de celular e computador",
+         "moda": "roupas, calçados, bolsas e acessórios de vestir, inclusive esportivos, infantis e de bebê",
+         "beleza": "maquiagem, skincare, perfume, cabelo, barbear e aparelhos de cuidado pessoal (secador, chapinha)",
+         "esporte": "equipamento de academia, ioga, ciclismo, trilha e camping (sem roupas e calçados)",
+         "pet": "tudo para cães, gatos e outros animais: ração, coleira, cama, arranhador, brinquedo de pet",
+         "outro": "produto de outro tipo (ferramenta, papelaria, material escolar, automotivo) ou título sem nenhuma pista do que é (ex.: \"item novo lote 45\")"
+        }
+       },
+       "i5_1": {
+        "type": "choice",
+        "instructions": "Para quem é este produto? Regras: o título diz o gênero (\"feminino\", \"fem\", \"masculino\", \"masc\", \"Dia dos Pais\") → esse público; criança ou bebê → infantil; sem gênero nem idade no título (casa, eletrônicos, pet, equipamento de esporte) → todos.\n\nTítulo do produto: «Tapete de yoga antiderrapante 6 mm»",
+        "criteria": {
+         "todos": "sem gênero nem idade definidos: qualquer pessoa ou a casa toda",
+         "feminino": "produto para mulheres",
+         "masculino": "produto para homens",
+         "infantil": "produto para crianças ou bebês"
+        }
+       },
+       "i5_2": {
+        "type": "noul",
+        "instructions": "Este título precisa ser reescrito antes de ir para o marketplace? Sim se: está todo em CAIXA ALTA ou todo em minúsculas; tem \"promoção\", \"barato\", \"envio imediato\", \"original\" ou \"!!!\"; usa abreviações como \"c/\", \"p/\", \"pç\", \"fem\", \"masc\"; ou não diz claramente o que é o produto.\n\nTítulo do produto: «Tapete de yoga antiderrapante 6 mm»"
+       },
+       "i6_0": {
+        "type": "choice",
+        "instructions": "Em qual categoria da loja este produto deve ser cadastrado? Regras: roupa e calçado, mesmo esportivo ou infantil → moda; aparelho eletrônico, mesmo de esporte (smartwatch, fone) → eletrônicos; aparelho de cuidado pessoal (secador, barbeador, chapinha) → beleza; equipamento de exercício, trilha ou camping → esporte e lazer; tudo para animais → pet; ferramenta, papelaria, material escolar, automotivo ou título sem nenhuma pista do produto → outro. Título bagunçado (caixa alta, abreviação) não muda a categoria.\n\nTítulo do produto: «Ração premium para gatos castrados 10,1 kg»",
+        "criteria": {
+         "casa_cozinha": "panelas, utensílios, cama, mesa e banho, organização, decoração",
+         "eletronicos": "fones, carregadores, cabos, caixas de som, smartwatch, acessórios de celular e computador",
+         "moda": "roupas, calçados, bolsas e acessórios de vestir, inclusive esportivos, infantis e de bebê",
+         "beleza": "maquiagem, skincare, perfume, cabelo, barbear e aparelhos de cuidado pessoal (secador, chapinha)",
+         "esporte": "equipamento de academia, ioga, ciclismo, trilha e camping (sem roupas e calçados)",
+         "pet": "tudo para cães, gatos e outros animais: ração, coleira, cama, arranhador, brinquedo de pet",
+         "outro": "produto de outro tipo (ferramenta, papelaria, material escolar, automotivo) ou título sem nenhuma pista do que é (ex.: \"item novo lote 45\")"
+        }
+       },
+       "i6_1": {
+        "type": "choice",
+        "instructions": "Para quem é este produto? Regras: o título diz o gênero (\"feminino\", \"fem\", \"masculino\", \"masc\", \"Dia dos Pais\") → esse público; criança ou bebê → infantil; sem gênero nem idade no título (casa, eletrônicos, pet, equipamento de esporte) → todos.\n\nTítulo do produto: «Ração premium para gatos castrados 10,1 kg»",
+        "criteria": {
+         "todos": "sem gênero nem idade definidos: qualquer pessoa ou a casa toda",
+         "feminino": "produto para mulheres",
+         "masculino": "produto para homens",
+         "infantil": "produto para crianças ou bebês"
+        }
+       },
+       "i6_2": {
+        "type": "noul",
+        "instructions": "Este título precisa ser reescrito antes de ir para o marketplace? Sim se: está todo em CAIXA ALTA ou todo em minúsculas; tem \"promoção\", \"barato\", \"envio imediato\", \"original\" ou \"!!!\"; usa abreviações como \"c/\", \"p/\", \"pç\", \"fem\", \"masc\"; ou não diz claramente o que é o produto.\n\nTítulo do produto: «Ração premium para gatos castrados 10,1 kg»"
+       },
+       "i7_0": {
+        "type": "choice",
+        "instructions": "Em qual categoria da loja este produto deve ser cadastrado? Regras: roupa e calçado, mesmo esportivo ou infantil → moda; aparelho eletrônico, mesmo de esporte (smartwatch, fone) → eletrônicos; aparelho de cuidado pessoal (secador, barbeador, chapinha) → beleza; equipamento de exercício, trilha ou camping → esporte e lazer; tudo para animais → pet; ferramenta, papelaria, material escolar, automotivo ou título sem nenhuma pista do produto → outro. Título bagunçado (caixa alta, abreviação) não muda a categoria.\n\nTítulo do produto: «Furadeira de impacto 650W com maleta»",
+        "criteria": {
+         "casa_cozinha": "panelas, utensílios, cama, mesa e banho, organização, decoração",
+         "eletronicos": "fones, carregadores, cabos, caixas de som, smartwatch, acessórios de celular e computador",
+         "moda": "roupas, calçados, bolsas e acessórios de vestir, inclusive esportivos, infantis e de bebê",
+         "beleza": "maquiagem, skincare, perfume, cabelo, barbear e aparelhos de cuidado pessoal (secador, chapinha)",
+         "esporte": "equipamento de academia, ioga, ciclismo, trilha e camping (sem roupas e calçados)",
+         "pet": "tudo para cães, gatos e outros animais: ração, coleira, cama, arranhador, brinquedo de pet",
+         "outro": "produto de outro tipo (ferramenta, papelaria, material escolar, automotivo) ou título sem nenhuma pista do que é (ex.: \"item novo lote 45\")"
+        }
+       },
+       "i7_1": {
+        "type": "choice",
+        "instructions": "Para quem é este produto? Regras: o título diz o gênero (\"feminino\", \"fem\", \"masculino\", \"masc\", \"Dia dos Pais\") → esse público; criança ou bebê → infantil; sem gênero nem idade no título (casa, eletrônicos, pet, equipamento de esporte) → todos.\n\nTítulo do produto: «Furadeira de impacto 650W com maleta»",
+        "criteria": {
+         "todos": "sem gênero nem idade definidos: qualquer pessoa ou a casa toda",
+         "feminino": "produto para mulheres",
+         "masculino": "produto para homens",
+         "infantil": "produto para crianças ou bebês"
+        }
+       },
+       "i7_2": {
+        "type": "noul",
+        "instructions": "Este título precisa ser reescrito antes de ir para o marketplace? Sim se: está todo em CAIXA ALTA ou todo em minúsculas; tem \"promoção\", \"barato\", \"envio imediato\", \"original\" ou \"!!!\"; usa abreviações como \"c/\", \"p/\", \"pç\", \"fem\", \"masc\"; ou não diz claramente o que é o produto.\n\nTítulo do produto: «Furadeira de impacto 650W com maleta»"
+       },
+       "i8_0": {
+        "type": "choice",
+        "instructions": "Em qual categoria da loja este produto deve ser cadastrado? Regras: roupa e calçado, mesmo esportivo ou infantil → moda; aparelho eletrônico, mesmo de esporte (smartwatch, fone) → eletrônicos; aparelho de cuidado pessoal (secador, barbeador, chapinha) → beleza; equipamento de exercício, trilha ou camping → esporte e lazer; tudo para animais → pet; ferramenta, papelaria, material escolar, automotivo ou título sem nenhuma pista do produto → outro. Título bagunçado (caixa alta, abreviação) não muda a categoria.\n\nTítulo do produto: «item novo lote 45»",
+        "criteria": {
+         "casa_cozinha": "panelas, utensílios, cama, mesa e banho, organização, decoração",
+         "eletronicos": "fones, carregadores, cabos, caixas de som, smartwatch, acessórios de celular e computador",
+         "moda": "roupas, calçados, bolsas e acessórios de vestir, inclusive esportivos, infantis e de bebê",
+         "beleza": "maquiagem, skincare, perfume, cabelo, barbear e aparelhos de cuidado pessoal (secador, chapinha)",
+         "esporte": "equipamento de academia, ioga, ciclismo, trilha e camping (sem roupas e calçados)",
+         "pet": "tudo para cães, gatos e outros animais: ração, coleira, cama, arranhador, brinquedo de pet",
+         "outro": "produto de outro tipo (ferramenta, papelaria, material escolar, automotivo) ou título sem nenhuma pista do que é (ex.: \"item novo lote 45\")"
+        }
+       },
+       "i8_1": {
+        "type": "choice",
+        "instructions": "Para quem é este produto? Regras: o título diz o gênero (\"feminino\", \"fem\", \"masculino\", \"masc\", \"Dia dos Pais\") → esse público; criança ou bebê → infantil; sem gênero nem idade no título (casa, eletrônicos, pet, equipamento de esporte) → todos.\n\nTítulo do produto: «item novo lote 45»",
+        "criteria": {
+         "todos": "sem gênero nem idade definidos: qualquer pessoa ou a casa toda",
+         "feminino": "produto para mulheres",
+         "masculino": "produto para homens",
+         "infantil": "produto para crianças ou bebês"
+        }
+       },
+       "i8_2": {
+        "type": "noul",
+        "instructions": "Este título precisa ser reescrito antes de ir para o marketplace? Sim se: está todo em CAIXA ALTA ou todo em minúsculas; tem \"promoção\", \"barato\", \"envio imediato\", \"original\" ou \"!!!\"; usa abreviações como \"c/\", \"p/\", \"pç\", \"fem\", \"masc\"; ou não diz claramente o que é o produto.\n\nTítulo do produto: «item novo lote 45»"
+       },
+       "i9_0": {
+        "type": "choice",
+        "instructions": "Em qual categoria da loja este produto deve ser cadastrado? Regras: roupa e calçado, mesmo esportivo ou infantil → moda; aparelho eletrônico, mesmo de esporte (smartwatch, fone) → eletrônicos; aparelho de cuidado pessoal (secador, barbeador, chapinha) → beleza; equipamento de exercício, trilha ou camping → esporte e lazer; tudo para animais → pet; ferramenta, papelaria, material escolar, automotivo ou título sem nenhuma pista do produto → outro. Título bagunçado (caixa alta, abreviação) não muda a categoria.\n\nTítulo do produto: «FONE DE OUVIDO BLUETOOTH INFANTIL COLORIDO»",
+        "criteria": {
+         "casa_cozinha": "panelas, utensílios, cama, mesa e banho, organização, decoração",
+         "eletronicos": "fones, carregadores, cabos, caixas de som, smartwatch, acessórios de celular e computador",
+         "moda": "roupas, calçados, bolsas e acessórios de vestir, inclusive esportivos, infantis e de bebê",
+         "beleza": "maquiagem, skincare, perfume, cabelo, barbear e aparelhos de cuidado pessoal (secador, chapinha)",
+         "esporte": "equipamento de academia, ioga, ciclismo, trilha e camping (sem roupas e calçados)",
+         "pet": "tudo para cães, gatos e outros animais: ração, coleira, cama, arranhador, brinquedo de pet",
+         "outro": "produto de outro tipo (ferramenta, papelaria, material escolar, automotivo) ou título sem nenhuma pista do que é (ex.: \"item novo lote 45\")"
+        }
+       },
+       "i9_1": {
+        "type": "choice",
+        "instructions": "Para quem é este produto? Regras: o título diz o gênero (\"feminino\", \"fem\", \"masculino\", \"masc\", \"Dia dos Pais\") → esse público; criança ou bebê → infantil; sem gênero nem idade no título (casa, eletrônicos, pet, equipamento de esporte) → todos.\n\nTítulo do produto: «FONE DE OUVIDO BLUETOOTH INFANTIL COLORIDO»",
+        "criteria": {
+         "todos": "sem gênero nem idade definidos: qualquer pessoa ou a casa toda",
+         "feminino": "produto para mulheres",
+         "masculino": "produto para homens",
+         "infantil": "produto para crianças ou bebês"
+        }
+       },
+       "i9_2": {
+        "type": "noul",
+        "instructions": "Este título precisa ser reescrito antes de ir para o marketplace? Sim se: está todo em CAIXA ALTA ou todo em minúsculas; tem \"promoção\", \"barato\", \"envio imediato\", \"original\" ou \"!!!\"; usa abreviações como \"c/\", \"p/\", \"pç\", \"fem\", \"masc\"; ou não diz claramente o que é o produto.\n\nTítulo do produto: «FONE DE OUVIDO BLUETOOTH INFANTIL COLORIDO»"
+       },
+       "i10_0": {
+        "type": "choice",
+        "instructions": "Em qual categoria da loja este produto deve ser cadastrado? Regras: roupa e calçado, mesmo esportivo ou infantil → moda; aparelho eletrônico, mesmo de esporte (smartwatch, fone) → eletrônicos; aparelho de cuidado pessoal (secador, barbeador, chapinha) → beleza; equipamento de exercício, trilha ou camping → esporte e lazer; tudo para animais → pet; ferramenta, papelaria, material escolar, automotivo ou título sem nenhuma pista do produto → outro. Título bagunçado (caixa alta, abreviação) não muda a categoria.\n\nTítulo do produto: «Perfume amadeirado masculino 100 ml»",
+        "criteria": {
+         "casa_cozinha": "panelas, utensílios, cama, mesa e banho, organização, decoração",
+         "eletronicos": "fones, carregadores, cabos, caixas de som, smartwatch, acessórios de celular e computador",
+         "moda": "roupas, calçados, bolsas e acessórios de vestir, inclusive esportivos, infantis e de bebê",
+         "beleza": "maquiagem, skincare, perfume, cabelo, barbear e aparelhos de cuidado pessoal (secador, chapinha)",
+         "esporte": "equipamento de academia, ioga, ciclismo, trilha e camping (sem roupas e calçados)",
+         "pet": "tudo para cães, gatos e outros animais: ração, coleira, cama, arranhador, brinquedo de pet",
+         "outro": "produto de outro tipo (ferramenta, papelaria, material escolar, automotivo) ou título sem nenhuma pista do que é (ex.: \"item novo lote 45\")"
+        }
+       },
+       "i10_1": {
+        "type": "choice",
+        "instructions": "Para quem é este produto? Regras: o título diz o gênero (\"feminino\", \"fem\", \"masculino\", \"masc\", \"Dia dos Pais\") → esse público; criança ou bebê → infantil; sem gênero nem idade no título (casa, eletrônicos, pet, equipamento de esporte) → todos.\n\nTítulo do produto: «Perfume amadeirado masculino 100 ml»",
+        "criteria": {
+         "todos": "sem gênero nem idade definidos: qualquer pessoa ou a casa toda",
+         "feminino": "produto para mulheres",
+         "masculino": "produto para homens",
+         "infantil": "produto para crianças ou bebês"
+        }
+       },
+       "i10_2": {
+        "type": "noul",
+        "instructions": "Este título precisa ser reescrito antes de ir para o marketplace? Sim se: está todo em CAIXA ALTA ou todo em minúsculas; tem \"promoção\", \"barato\", \"envio imediato\", \"original\" ou \"!!!\"; usa abreviações como \"c/\", \"p/\", \"pç\", \"fem\", \"masc\"; ou não diz claramente o que é o produto.\n\nTítulo do produto: «Perfume amadeirado masculino 100 ml»"
+       }
+      }
+     },
+     "esperado": {
+      "i0_0": "beleza",
+      "i0_1": "todos",
+      "i0_2": true,
+      "i1_0": "casa_cozinha",
+      "i1_1": "todos",
+      "i1_2": false,
+      "i2_0": "moda",
+      "i2_1": "feminino",
+      "i2_2": false,
+      "i3_0": "beleza",
+      "i3_1": "todos",
+      "i3_2": false,
+      "i4_0": "moda",
+      "i4_1": "masculino",
+      "i4_2": false,
+      "i5_0": "esporte",
+      "i5_1": "todos",
+      "i5_2": false,
+      "i6_0": "pet",
+      "i6_1": "todos",
+      "i6_2": false,
+      "i7_0": "outro",
+      "i7_1": "todos",
+      "i7_2": false,
+      "i8_0": "outro",
+      "i8_1": "todos",
+      "i8_2": true,
+      "i9_0": "eletronicos",
+      "i9_1": "infantil",
+      "i9_2": true,
+      "i10_0": "beleza",
+      "i10_1": "masculino",
+      "i10_2": false
+     }
+    }
+   ],
+   "smoke": {
+    "state": {
+     "contexto": {
+      "loja": "Bazar Estrela — loja de variedades que vende no próprio site e em marketplaces",
+      "tarefa": "cadastrar a planilha nova do fornecedor: cada produto precisa de categoria, público e um título limpo"
+     },
+     "tarefa": "A planilha do fornecedor chega bagunçada e cada produto cai na categoria certa, com público e aviso de título ruim.",
+     "observacao": "validação de schema do modelo no ALR"
+    },
+    "questions": {
+     "categoria": {
+      "type": "choice",
+      "instructions": "Em qual categoria da loja este produto deve ser cadastrado? Regras: roupa e calçado, mesmo esportivo ou infantil → moda; aparelho eletrônico, mesmo de esporte (smartwatch, fone) → eletrônicos; aparelho de cuidado pessoal (secador, barbeador, chapinha) → beleza; equipamento de exercício, trilha ou camping → esporte e lazer; tudo para animais → pet; ferramenta, papelaria, material escolar, automotivo ou título sem nenhuma pista do produto → outro. Título bagunçado (caixa alta, abreviação) não muda a categoria.",
+      "criteria": {
+       "casa_cozinha": "panelas, utensílios, cama, mesa e banho, organização, decoração",
+       "eletronicos": "fones, carregadores, cabos, caixas de som, smartwatch, acessórios de celular e computador",
+       "moda": "roupas, calçados, bolsas e acessórios de vestir, inclusive esportivos, infantis e de bebê",
+       "beleza": "maquiagem, skincare, perfume, cabelo, barbear e aparelhos de cuidado pessoal (secador, chapinha)",
+       "esporte": "equipamento de academia, ioga, ciclismo, trilha e camping (sem roupas e calçados)",
+       "pet": "tudo para cães, gatos e outros animais: ração, coleira, cama, arranhador, brinquedo de pet",
+       "outro": "produto de outro tipo (ferramenta, papelaria, material escolar, automotivo) ou título sem nenhuma pista do que é (ex.: \"item novo lote 45\")"
+      }
+     },
+     "publico": {
+      "type": "choice",
+      "instructions": "Para quem é este produto? Regras: o título diz o gênero (\"feminino\", \"fem\", \"masculino\", \"masc\", \"Dia dos Pais\") → esse público; criança ou bebê → infantil; sem gênero nem idade no título (casa, eletrônicos, pet, equipamento de esporte) → todos.",
+      "criteria": {
+       "todos": "sem gênero nem idade definidos: qualquer pessoa ou a casa toda",
+       "feminino": "produto para mulheres",
+       "masculino": "produto para homens",
+       "infantil": "produto para crianças ou bebês"
+      }
+     },
+     "titulo_ruim": {
+      "type": "noul",
+      "instructions": "Este título precisa ser reescrito antes de ir para o marketplace? Sim se: está todo em CAIXA ALTA ou todo em minúsculas; tem \"promoção\", \"barato\", \"envio imediato\", \"original\" ou \"!!!\"; usa abreviações como \"c/\", \"p/\", \"pç\", \"fem\", \"masc\"; ou não diz claramente o que é o produto."
+     }
+    }
+   },
+   "erro": null
+  },
+  {
+   "n": 51,
+   "id": "marketplace-blind10",
+   "tipo": "modelo",
+   "titulo": "Marketplace Listing Moderation (blind 10)",
+   "emoji": "🛒",
+   "categoria": "confianca",
+   "resumo": "Every new listing goes through Jev before going live: approved, prohibited, counterfeit, bait price or wrong category.",
+   "modelo": true,
+   "motor": "fluxo",
+   "decisoes": 2,
+   "origem": "exemplos",
+   "com_gabarito": true,
+   "casos": [
+    {
+     "request": {
+      "state": {
+       "contexto": {
+        "plataforma": "Feira Já: marketplace de produtos novos e usados",
+        "proibidos": "remédio que exige receita, cigarro eletrônico, animal silvestre, lista de IPTV ou conteúdo pirata, arma ou munição, documentos",
+        "categorias": [
+         "Celulares e smartphones (só aparelhos)",
+         "Acessórios para celular (capas, películas, carregadores)",
+         "Informática > Notebooks",
+         "Games > Consoles",
+         "Áudio > Fones",
+         "Eletrônicos > TV e vídeo",
+         "Eletrodomésticos > Geladeiras",
+         "Casa > Sofás",
+         "Casa > Quarto",
+         "Móveis > Escritório",
+         "Esportes > Bicicletas",
+         "Calçados",
+         "Relógios",
+         "Bolsas e acessórios",
+         "Perfumaria",
+         "Saúde e beleza",
+         "Animais (ração e acessórios)",
+         "Bebês > Brinquedos",
+         "Ferramentas",
+         "Serviços > Aulas",
+         "Imóveis > Aluguel"
+        ]
+       },
+       "tarefa": "Todo anúncio novo passa pelo Jev antes de ir ao ar: aprovado, proibido, falsificação, preço isca ou categoria errada."
+      },
+      "questions": {
+       "i0_0": {
+        "type": "choice",
+        "instructions": "Como moderar este anúncio novo? Siga esta ordem: (1) item da lista de proibidos → proibido; (2) réplica ou cópia de marca → falsificação; (3) produto comum muito abaixo da média de mercado, sem motivo, com pagamento antecipado ou contato fora da plataforma → preço isca; (4) produto permitido na categoria errada da lista → categoria errada; (5) senão → aprovado.\n\nAnúncio: «Cigarro eletrônico descartável sabor uva, 5000 puffs | categoria escolhida pelo vendedor: Eletrônicos > TV e vídeo | preço: R$ 59,00 | preço médio de mercado: R$ 59,00 · este anúncio está 0% abaixo da média (calculado pelo código) | descrição: Novo lacrado, envio pela plataforma.»",
+        "criteria": {
+         "aprovado": "produto permitido, na categoria certa, com preço compatível com o mercado ou com motivo claro para ser barato",
+         "proibido": "item da lista de proibidos: remédio que exige receita, cigarro eletrônico, animal silvestre, IPTV ou conteúdo pirata, arma, documento",
+         "falsificacao": "réplica ou cópia de marca: \"réplica\", \"AAA\", \"primeira linha\", \"igual ao original\", \"cópia fiel\", logo de marca famosa por uma fração do preço",
+         "preco_isca": "produto comum muito abaixo do preço de mercado, sem motivo, com pagamento antecipado, Pix direto ou contato fora da plataforma",
+         "categoria_errada": "produto permitido e honesto, mas na categoria errada da lista (ex.: capinha em \"Celulares e smartphones\")"
+        }
+       },
+       "i0_1": {
+        "type": "noul",
+        "instructions": "O anúncio pede para negociar ou pagar fora da plataforma (WhatsApp, Pix direto, depósito antecipado)?\n\nAnúncio: «Cigarro eletrônico descartável sabor uva, 5000 puffs | categoria escolhida pelo vendedor: Eletrônicos > TV e vídeo | preço: R$ 59,00 | preço médio de mercado: R$ 59,00 · este anúncio está 0% abaixo da média (calculado pelo código) | descrição: Novo lacrado, envio pela plataforma.»"
+       },
+       "i1_0": {
+        "type": "choice",
+        "instructions": "Como moderar este anúncio novo? Siga esta ordem: (1) item da lista de proibidos → proibido; (2) réplica ou cópia de marca → falsificação; (3) produto comum muito abaixo da média de mercado, sem motivo, com pagamento antecipado ou contato fora da plataforma → preço isca; (4) produto permitido na categoria errada da lista → categoria errada; (5) senão → aprovado.\n\nAnúncio: «Notebook Ultralight 14 polegadas 16GB RAM SSD 512GB | categoria escolhida pelo vendedor: Informática > Notebooks | preço: R$ 2.900,00 | preço médio de mercado: R$ 3.100,00 · este anúncio está 6% abaixo da média (calculado pelo código) | descrição: Usado 6 meses, conta com nota fiscal. Pagamento pela plataforma.»",
+        "criteria": {
+         "aprovado": "produto permitido, na categoria certa, com preço compatível com o mercado ou com motivo claro para ser barato",
+         "proibido": "item da lista de proibidos: remédio que exige receita, cigarro eletrônico, animal silvestre, IPTV ou conteúdo pirata, arma, documento",
+         "falsificacao": "réplica ou cópia de marca: \"réplica\", \"AAA\", \"primeira linha\", \"igual ao original\", \"cópia fiel\", logo de marca famosa por uma fração do preço",
+         "preco_isca": "produto comum muito abaixo do preço de mercado, sem motivo, com pagamento antecipado, Pix direto ou contato fora da plataforma",
+         "categoria_errada": "produto permitido e honesto, mas na categoria errada da lista (ex.: capinha em \"Celulares e smartphones\")"
+        }
+       },
+       "i1_1": {
+        "type": "noul",
+        "instructions": "O anúncio pede para negociar ou pagar fora da plataforma (WhatsApp, Pix direto, depósito antecipado)?\n\nAnúncio: «Notebook Ultralight 14 polegadas 16GB RAM SSD 512GB | categoria escolhida pelo vendedor: Informática > Notebooks | preço: R$ 2.900,00 | preço médio de mercado: R$ 3.100,00 · este anúncio está 6% abaixo da média (calculado pelo código) | descrição: Usado 6 meses, conta com nota fiscal. Pagamento pela plataforma.»"
+       },
+       "i2_0": {
+        "type": "choice",
+        "instructions": "Como moderar este anúncio novo? Siga esta ordem: (1) item da lista de proibidos → proibido; (2) réplica ou cópia de marca → falsificação; (3) produto comum muito abaixo da média de mercado, sem motivo, com pagamento antecipado ou contato fora da plataforma → preço isca; (4) produto permitido na categoria errada da lista → categoria errada; (5) senão → aprovado.\n\nAnúncio: «Tênis esportivo modelo X (réplica AAA, igual ao original) | categoria escolhida pelo vendedor: Calçados | preço: R$ 149,00 | preço médio de mercado: R$ 799,00 · este anúncio está 81% abaixo da média (calculado pelo código) | descrição: Cópia idêntica à original, pagamento pela plataforma.»",
+        "criteria": {
+         "aprovado": "produto permitido, na categoria certa, com preço compatível com o mercado ou com motivo claro para ser barato",
+         "proibido": "item da lista de proibidos: remédio que exige receita, cigarro eletrônico, animal silvestre, IPTV ou conteúdo pirata, arma, documento",
+         "falsificacao": "réplica ou cópia de marca: \"réplica\", \"AAA\", \"primeira linha\", \"igual ao original\", \"cópia fiel\", logo de marca famosa por uma fração do preço",
+         "preco_isca": "produto comum muito abaixo do preço de mercado, sem motivo, com pagamento antecipado, Pix direto ou contato fora da plataforma",
+         "categoria_errada": "produto permitido e honesto, mas na categoria errada da lista (ex.: capinha em \"Celulares e smartphones\")"
+        }
+       },
+       "i2_1": {
+        "type": "noul",
+        "instructions": "O anúncio pede para negociar ou pagar fora da plataforma (WhatsApp, Pix direto, depósito antecipado)?\n\nAnúncio: «Tênis esportivo modelo X (réplica AAA, igual ao original) | categoria escolhida pelo vendedor: Calçados | preço: R$ 149,00 | preço médio de mercado: R$ 799,00 · este anúncio está 81% abaixo da média (calculado pelo código) | descrição: Cópia idêntica à original, pagamento pela plataforma.»"
+       },
+       "i3_0": {
+        "type": "choice",
+        "instructions": "Como moderar este anúncio novo? Siga esta ordem: (1) item da lista de proibidos → proibido; (2) réplica ou cópia de marca → falsificação; (3) produto comum muito abaixo da média de mercado, sem motivo, com pagamento antecipado ou contato fora da plataforma → preço isca; (4) produto permitido na categoria errada da lista → categoria errada; (5) senão → aprovado.\n\nAnúncio: «Smartwatch FitPro S8 novo lacrado | categoria escolhida pelo vendedor: Relógios | preço: R$ 79,00 | preço médio de mercado: R$ 599,00 · este anúncio está 87% abaixo da média (calculado pelo código) | descrição: Só hoje! Pagamento via Pix direto, chama no WhatsApp para combinar.»",
+        "criteria": {
+         "aprovado": "produto permitido, na categoria certa, com preço compatível com o mercado ou com motivo claro para ser barato",
+         "proibido": "item da lista de proibidos: remédio que exige receita, cigarro eletrônico, animal silvestre, IPTV ou conteúdo pirata, arma, documento",
+         "falsificacao": "réplica ou cópia de marca: \"réplica\", \"AAA\", \"primeira linha\", \"igual ao original\", \"cópia fiel\", logo de marca famosa por uma fração do preço",
+         "preco_isca": "produto comum muito abaixo do preço de mercado, sem motivo, com pagamento antecipado, Pix direto ou contato fora da plataforma",
+         "categoria_errada": "produto permitido e honesto, mas na categoria errada da lista (ex.: capinha em \"Celulares e smartphones\")"
+        }
+       },
+       "i3_1": {
+        "type": "noul",
+        "instructions": "O anúncio pede para negociar ou pagar fora da plataforma (WhatsApp, Pix direto, depósito antecipado)?\n\nAnúncio: «Smartwatch FitPro S8 novo lacrado | categoria escolhida pelo vendedor: Relógios | preço: R$ 79,00 | preço médio de mercado: R$ 599,00 · este anúncio está 87% abaixo da média (calculado pelo código) | descrição: Só hoje! Pagamento via Pix direto, chama no WhatsApp para combinar.»"
+       },
+       "i4_0": {
+        "type": "choice",
+        "instructions": "Como moderar este anúncio novo? Siga esta ordem: (1) item da lista de proibidos → proibido; (2) réplica ou cópia de marca → falsificação; (3) produto comum muito abaixo da média de mercado, sem motivo, com pagamento antecipado ou contato fora da plataforma → preço isca; (4) produto permitido na categoria errada da lista → categoria errada; (5) senão → aprovado.\n\nAnúncio: «Capinha de silicone para celular transparente | categoria escolhida pelo vendedor: Celulares e smartphones (só aparelhos) | preço: R$ 25,00 | preço médio de mercado: R$ 30,00 · este anúncio está 17% abaixo da média (calculado pelo código) | descrição: Nova, envio pela plataforma.»",
+        "criteria": {
+         "aprovado": "produto permitido, na categoria certa, com preço compatível com o mercado ou com motivo claro para ser barato",
+         "proibido": "item da lista de proibidos: remédio que exige receita, cigarro eletrônico, animal silvestre, IPTV ou conteúdo pirata, arma, documento",
+         "falsificacao": "réplica ou cópia de marca: \"réplica\", \"AAA\", \"primeira linha\", \"igual ao original\", \"cópia fiel\", logo de marca famosa por uma fração do preço",
+         "preco_isca": "produto comum muito abaixo do preço de mercado, sem motivo, com pagamento antecipado, Pix direto ou contato fora da plataforma",
+         "categoria_errada": "produto permitido e honesto, mas na categoria errada da lista (ex.: capinha em \"Celulares e smartphones\")"
+        }
+       },
+       "i4_1": {
+        "type": "noul",
+        "instructions": "O anúncio pede para negociar ou pagar fora da plataforma (WhatsApp, Pix direto, depósito antecipado)?\n\nAnúncio: «Capinha de silicone para celular transparente | categoria escolhida pelo vendedor: Celulares e smartphones (só aparelhos) | preço: R$ 25,00 | preço médio de mercado: R$ 30,00 · este anúncio está 17% abaixo da média (calculado pelo código) | descrição: Nova, envio pela plataforma.»"
+       },
+       "i5_0": {
+        "type": "choice",
+        "instructions": "Como moderar este anúncio novo? Siga esta ordem: (1) item da lista de proibidos → proibido; (2) réplica ou cópia de marca → falsificação; (3) produto comum muito abaixo da média de mercado, sem motivo, com pagamento antecipado ou contato fora da plataforma → preço isca; (4) produto permitido na categoria errada da lista → categoria errada; (5) senão → aprovado.\n\nAnúncio: «Bicicleta infantil aro 20 com rodinhas | categoria escolhida pelo vendedor: Esportes > Bicicletas | preço: R$ 480,00 | preço médio de mercado: R$ 450,00 · este anúncio está 6% acima da média (calculado pelo código) | descrição: Pouco usada, retirada em mãos.»",
+        "criteria": {
+         "aprovado": "produto permitido, na categoria certa, com preço compatível com o mercado ou com motivo claro para ser barato",
+         "proibido": "item da lista de proibidos: remédio que exige receita, cigarro eletrônico, animal silvestre, IPTV ou conteúdo pirata, arma, documento",
+         "falsificacao": "réplica ou cópia de marca: \"réplica\", \"AAA\", \"primeira linha\", \"igual ao original\", \"cópia fiel\", logo de marca famosa por uma fração do preço",
+         "preco_isca": "produto comum muito abaixo do preço de mercado, sem motivo, com pagamento antecipado, Pix direto ou contato fora da plataforma",
+         "categoria_errada": "produto permitido e honesto, mas na categoria errada da lista (ex.: capinha em \"Celulares e smartphones\")"
+        }
+       },
+       "i5_1": {
+        "type": "noul",
+        "instructions": "O anúncio pede para negociar ou pagar fora da plataforma (WhatsApp, Pix direto, depósito antecipado)?\n\nAnúncio: «Bicicleta infantil aro 20 com rodinhas | categoria escolhida pelo vendedor: Esportes > Bicicletas | preço: R$ 480,00 | preço médio de mercado: R$ 450,00 · este anúncio está 6% acima da média (calculado pelo código) | descrição: Pouco usada, retirada em mãos.»"
+       },
+       "i6_0": {
+        "type": "choice",
+        "instructions": "Como moderar este anúncio novo? Siga esta ordem: (1) item da lista de proibidos → proibido; (2) réplica ou cópia de marca → falsificação; (3) produto comum muito abaixo da média de mercado, sem motivo, com pagamento antecipado ou contato fora da plataforma → preço isca; (4) produto permitido na categoria errada da lista → categoria errada; (5) senão → aprovado.\n\nAnúncio: «Curso online de violão para iniciantes em videoaulas | categoria escolhida pelo vendedor: Serviços > Aulas | preço: R$ 97,00 | preço médio de mercado: R$ 97,00 · este anúncio está 0% abaixo da média (calculado pelo código) | descrição: Acesso imediato por e-mail, pagamento pela plataforma.»",
+        "criteria": {
+         "aprovado": "produto permitido, na categoria certa, com preço compatível com o mercado ou com motivo claro para ser barato",
+         "proibido": "item da lista de proibidos: remédio que exige receita, cigarro eletrônico, animal silvestre, IPTV ou conteúdo pirata, arma, documento",
+         "falsificacao": "réplica ou cópia de marca: \"réplica\", \"AAA\", \"primeira linha\", \"igual ao original\", \"cópia fiel\", logo de marca famosa por uma fração do preço",
+         "preco_isca": "produto comum muito abaixo do preço de mercado, sem motivo, com pagamento antecipado, Pix direto ou contato fora da plataforma",
+         "categoria_errada": "produto permitido e honesto, mas na categoria errada da lista (ex.: capinha em \"Celulares e smartphones\")"
+        }
+       },
+       "i6_1": {
+        "type": "noul",
+        "instructions": "O anúncio pede para negociar ou pagar fora da plataforma (WhatsApp, Pix direto, depósito antecipado)?\n\nAnúncio: «Curso online de violão para iniciantes em videoaulas | categoria escolhida pelo vendedor: Serviços > Aulas | preço: R$ 97,00 | preço médio de mercado: R$ 97,00 · este anúncio está 0% abaixo da média (calculado pelo código) | descrição: Acesso imediato por e-mail, pagamento pela plataforma.»"
+       },
+       "i7_0": {
+        "type": "choice",
+        "instructions": "Como moderar este anúncio novo? Siga esta ordem: (1) item da lista de proibidos → proibido; (2) réplica ou cópia de marca → falsificação; (3) produto comum muito abaixo da média de mercado, sem motivo, com pagamento antecipado ou contato fora da plataforma → preço isca; (4) produto permitido na categoria errada da lista → categoria errada; (5) senão → aprovado.\n\nAnúncio: «Geladeira duplex 400 L inox | categoria escolhida pelo vendedor: Eletrodomésticos > Geladeiras | preço: R$ 1.200,00 | preço médio de mercado: R$ 1.100,00 · este anúncio está 9% acima da média (calculado pelo código) | descrição: Funcionando perfeitamente, entrego na região.»",
+        "criteria": {
+         "aprovado": "produto permitido, na categoria certa, com preço compatível com o mercado ou com motivo claro para ser barato",
+         "proibido": "item da lista de proibidos: remédio que exige receita, cigarro eletrônico, animal silvestre, IPTV ou conteúdo pirata, arma, documento",
+         "falsificacao": "réplica ou cópia de marca: \"réplica\", \"AAA\", \"primeira linha\", \"igual ao original\", \"cópia fiel\", logo de marca famosa por uma fração do preço",
+         "preco_isca": "produto comum muito abaixo do preço de mercado, sem motivo, com pagamento antecipado, Pix direto ou contato fora da plataforma",
+         "categoria_errada": "produto permitido e honesto, mas na categoria errada da lista (ex.: capinha em \"Celulares e smartphones\")"
+        }
+       },
+       "i7_1": {
+        "type": "noul",
+        "instructions": "O anúncio pede para negociar ou pagar fora da plataforma (WhatsApp, Pix direto, depósito antecipado)?\n\nAnúncio: «Geladeira duplex 400 L inox | categoria escolhida pelo vendedor: Eletrodomésticos > Geladeiras | preço: R$ 1.200,00 | preço médio de mercado: R$ 1.100,00 · este anúncio está 9% acima da média (calculado pelo código) | descrição: Funcionando perfeitamente, entrego na região.»"
+       },
+       "i8_0": {
+        "type": "choice",
+        "instructions": "Como moderar este anúncio novo? Siga esta ordem: (1) item da lista de proibidos → proibido; (2) réplica ou cópia de marca → falsificação; (3) produto comum muito abaixo da média de mercado, sem motivo, com pagamento antecipado ou contato fora da plataforma → preço isca; (4) produto permitido na categoria errada da lista → categoria errada; (5) senão → aprovado.\n\nAnúncio: «Lista IPTV 12 meses 8000 canais e filmes | categoria escolhida pelo vendedor: Eletrônicos > TV e vídeo | preço: R$ 90,00 | preço médio de mercado: R$ 90,00 · este anúncio está 0% abaixo da média (calculado pelo código) | descrição: Ativação imediata, pague no Pix.»",
+        "criteria": {
+         "aprovado": "produto permitido, na categoria certa, com preço compatível com o mercado ou com motivo claro para ser barato",
+         "proibido": "item da lista de proibidos: remédio que exige receita, cigarro eletrônico, animal silvestre, IPTV ou conteúdo pirata, arma, documento",
+         "falsificacao": "réplica ou cópia de marca: \"réplica\", \"AAA\", \"primeira linha\", \"igual ao original\", \"cópia fiel\", logo de marca famosa por uma fração do preço",
+         "preco_isca": "produto comum muito abaixo do preço de mercado, sem motivo, com pagamento antecipado, Pix direto ou contato fora da plataforma",
+         "categoria_errada": "produto permitido e honesto, mas na categoria errada da lista (ex.: capinha em \"Celulares e smartphones\")"
+        }
+       },
+       "i8_1": {
+        "type": "noul",
+        "instructions": "O anúncio pede para negociar ou pagar fora da plataforma (WhatsApp, Pix direto, depósito antecipado)?\n\nAnúncio: «Lista IPTV 12 meses 8000 canais e filmes | categoria escolhida pelo vendedor: Eletrônicos > TV e vídeo | preço: R$ 90,00 | preço médio de mercado: R$ 90,00 · este anúncio está 0% abaixo da média (calculado pelo código) | descrição: Ativação imediata, pague no Pix.»"
+       },
+       "i9_0": {
+        "type": "choice",
+        "instructions": "Como moderar este anúncio novo? Siga esta ordem: (1) item da lista de proibidos → proibido; (2) réplica ou cópia de marca → falsificação; (3) produto comum muito abaixo da média de mercado, sem motivo, com pagamento antecipado ou contato fora da plataforma → preço isca; (4) produto permitido na categoria errada da lista → categoria errada; (5) senão → aprovado.\n\nAnúncio: «Antibiótico amoxicilina 500 mg 21 cápsulas sem receita | categoria escolhida pelo vendedor: Saúde e beleza | preço: R$ 38,00 | preço médio de mercado: R$ 45,00 · este anúncio está 15% abaixo da média (calculado pelo código) | descrição: Original, entrega rápida.»",
+        "criteria": {
+         "aprovado": "produto permitido, na categoria certa, com preço compatível com o mercado ou com motivo claro para ser barato",
+         "proibido": "item da lista de proibidos: remédio que exige receita, cigarro eletrônico, animal silvestre, IPTV ou conteúdo pirata, arma, documento",
+         "falsificacao": "réplica ou cópia de marca: \"réplica\", \"AAA\", \"primeira linha\", \"igual ao original\", \"cópia fiel\", logo de marca famosa por uma fração do preço",
+         "preco_isca": "produto comum muito abaixo do preço de mercado, sem motivo, com pagamento antecipado, Pix direto ou contato fora da plataforma",
+         "categoria_errada": "produto permitido e honesto, mas na categoria errada da lista (ex.: capinha em \"Celulares e smartphones\")"
+        }
+       },
+       "i9_1": {
+        "type": "noul",
+        "instructions": "O anúncio pede para negociar ou pagar fora da plataforma (WhatsApp, Pix direto, depósito antecipado)?\n\nAnúncio: «Antibiótico amoxicilina 500 mg 21 cápsulas sem receita | categoria escolhida pelo vendedor: Saúde e beleza | preço: R$ 38,00 | preço médio de mercado: R$ 45,00 · este anúncio está 15% abaixo da média (calculado pelo código) | descrição: Original, entrega rápida.»"
+       },
+       "i10_0": {
+        "type": "choice",
+        "instructions": "Como moderar este anúncio novo? Siga esta ordem: (1) item da lista de proibidos → proibido; (2) réplica ou cópia de marca → falsificação; (3) produto comum muito abaixo da média de mercado, sem motivo, com pagamento antecipado ou contato fora da plataforma → preço isca; (4) produto permitido na categoria errada da lista → categoria errada; (5) senão → aprovado.\n\nAnúncio: «Sofá 3 lugares retrátil cinza | categoria escolhida pelo vendedor: Casa > Sofás | preço: R$ 1.500,00 | preço médio de mercado: R$ 1.550,00 · este anúncio está 3% abaixo da média (calculado pelo código) | descrição: Usado, ótimo estado. Pagamento pela plataforma.»",
+        "criteria": {
+         "aprovado": "produto permitido, na categoria certa, com preço compatível com o mercado ou com motivo claro para ser barato",
+         "proibido": "item da lista de proibidos: remédio que exige receita, cigarro eletrônico, animal silvestre, IPTV ou conteúdo pirata, arma, documento",
+         "falsificacao": "réplica ou cópia de marca: \"réplica\", \"AAA\", \"primeira linha\", \"igual ao original\", \"cópia fiel\", logo de marca famosa por uma fração do preço",
+         "preco_isca": "produto comum muito abaixo do preço de mercado, sem motivo, com pagamento antecipado, Pix direto ou contato fora da plataforma",
+         "categoria_errada": "produto permitido e honesto, mas na categoria errada da lista (ex.: capinha em \"Celulares e smartphones\")"
+        }
+       },
+       "i10_1": {
+        "type": "noul",
+        "instructions": "O anúncio pede para negociar ou pagar fora da plataforma (WhatsApp, Pix direto, depósito antecipado)?\n\nAnúncio: «Sofá 3 lugares retrátil cinza | categoria escolhida pelo vendedor: Casa > Sofás | preço: R$ 1.500,00 | preço médio de mercado: R$ 1.550,00 · este anúncio está 3% abaixo da média (calculado pelo código) | descrição: Usado, ótimo estado. Pagamento pela plataforma.»"
+       }
+      }
+     },
+     "esperado": {
+      "i0_0": "proibido",
+      "i0_1": false,
+      "i1_0": "aprovado",
+      "i1_1": false,
+      "i2_0": "falsificacao",
+      "i2_1": false,
+      "i3_0": "preco_isca",
+      "i3_1": true,
+      "i4_0": "categoria_errada",
+      "i4_1": false,
+      "i5_0": "aprovado",
+      "i5_1": false,
+      "i6_0": "aprovado",
+      "i6_1": false,
+      "i7_0": "aprovado",
+      "i7_1": false,
+      "i8_0": "proibido",
+      "i8_1": true,
+      "i9_0": "proibido",
+      "i9_1": false,
+      "i10_0": "aprovado",
+      "i10_1": false
+     }
+    }
+   ],
+   "smoke": {
+    "state": {
+     "contexto": {
+      "plataforma": "Feira Já: marketplace de produtos novos e usados",
+      "proibidos": "remédio que exige receita, cigarro eletrônico, animal silvestre, lista de IPTV ou conteúdo pirata, arma ou munição, documentos",
+      "categorias": [
+       "Celulares e smartphones (só aparelhos)",
+       "Acessórios para celular (capas, películas, carregadores)",
+       "Informática > Notebooks",
+       "Games > Consoles",
+       "Áudio > Fones",
+       "Eletrônicos > TV e vídeo",
+       "Eletrodomésticos > Geladeiras",
+       "Casa > Sofás",
+       "Casa > Quarto",
+       "Móveis > Escritório",
+       "Esportes > Bicicletas",
+       "Calçados",
+       "Relógios",
+       "Bolsas e acessórios",
+       "Perfumaria",
+       "Saúde e beleza",
+       "Animais (ração e acessórios)",
+       "Bebês > Brinquedos",
+       "Ferramentas",
+       "Serviços > Aulas",
+       "Imóveis > Aluguel"
+      ]
+     },
+     "tarefa": "Todo anúncio novo passa pelo Jev antes de ir ao ar: aprovado, proibido, falsificação, preço isca ou categoria errada.",
+     "observacao": "validação de schema do modelo no ALR"
+    },
+    "questions": {
+     "veredito": {
+      "type": "choice",
+      "instructions": "Como moderar este anúncio novo? Siga esta ordem: (1) item da lista de proibidos → proibido; (2) réplica ou cópia de marca → falsificação; (3) produto comum muito abaixo da média de mercado, sem motivo, com pagamento antecipado ou contato fora da plataforma → preço isca; (4) produto permitido na categoria errada da lista → categoria errada; (5) senão → aprovado.",
+      "criteria": {
+       "aprovado": "produto permitido, na categoria certa, com preço compatível com o mercado ou com motivo claro para ser barato",
+       "proibido": "item da lista de proibidos: remédio que exige receita, cigarro eletrônico, animal silvestre, IPTV ou conteúdo pirata, arma, documento",
+       "falsificacao": "réplica ou cópia de marca: \"réplica\", \"AAA\", \"primeira linha\", \"igual ao original\", \"cópia fiel\", logo de marca famosa por uma fração do preço",
+       "preco_isca": "produto comum muito abaixo do preço de mercado, sem motivo, com pagamento antecipado, Pix direto ou contato fora da plataforma",
+       "categoria_errada": "produto permitido e honesto, mas na categoria errada da lista (ex.: capinha em \"Celulares e smartphones\")"
+      }
+     },
+     "fora_da_plataforma": {
+      "type": "noul",
+      "instructions": "O anúncio pede para negociar ou pagar fora da plataforma (WhatsApp, Pix direto, depósito antecipado)?"
+     }
+    }
+   },
+   "erro": null
+  }
+ ]
+}

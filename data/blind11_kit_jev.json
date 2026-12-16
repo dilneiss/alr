@@ -1,0 +1,1509 @@
+{
+ "versao": 1,
+ "gerado_em": "2026-12-15T00:00:00.000Z",
+ "origem": "blind-batch-11-fresh-inputs",
+ "total": 4,
+ "modelos": 4,
+ "com_exemplos": 4,
+ "com_gabarito": 4,
+ "apps": [
+  {
+   "n": 98,
+   "id": "contrato-blind11",
+   "tipo": "modelo",
+   "titulo": "Contract Under a Magnifier (blind 11)",
+   "emoji": "🔍",
+   "categoria": "juridico",
+   "resumo": "Before you sign, Jev reads the contract clause by clause and sorts it: you can proceed, watch out or take it to a lawyer.",
+   "modelo": true,
+   "motor": "fluxo",
+   "decisoes": 3,
+   "origem": "exemplos",
+   "com_gabarito": true,
+   "casos": [
+    {
+     "request": {
+      "state": {
+       "contexto": {
+        "contrato": "Contrato de prestação de serviços de marketing digital entre a Agência Faro Digital Ltda. (CONTRATADA, sede em Manaus/AM) e a Doceria Flor de Laranjeira ME (CONTRATANTE, em Campinas/SP)",
+        "quem_le": "a dona da doceria, que vai assinar como CONTRATANTE e quer saber o que levar ao advogado",
+        "limite": "o Jev não dá parecer jurídico: só separa as cláusulas para leitura"
+       },
+       "tarefa": "Antes de assinar, o Jev lê o contrato cláusula por cláusula e separa: pode seguir, atenção ou levar ao advogado."
+      },
+      "questions": {
+       "i0_0": {
+        "type": "choice",
+        "instructions": "Para a doceria, que vai assinar como CONTRATANTE, em que pilha esta cláusula deve ir? Não dê parecer: só separe para leitura.\n\nCláusula: «Cláusula 7ª — Pagamento — A CONTRATANTE pagará R$ 3.200,00 mensais por boleto, com vencimento no dia 5 de cada mês.»",
+        "criteria": {
+         "ok": "cláusula comum e equilibrada: objeto das redes sociais, preço mensal claro em boleto, reajuste anual pelo IPCA, atraso no pagamento com multa de 2% e juros de 1%, cumprimento da LGPD com dados apagados ao final, aprovação prévia em 48 horas, sigilo mútuo de 2 anos, direitos autorais das artes e textos para a contratante após pagamento",
+         "atencao": "comum, mas vale anotar ou negociar: prazo com renovação automática por períodos iguais com 30 dias de aviso, descumprimento contratual com multa bilateral de 10% do valor anual para ambas as partes, prazo de aviso prévio para não renovar entre 90 e 60 dias por carta registrada",
+         "advogado": "pesa muito contra a doceria ou cria risco abusivo: rescisão com multa de 100% das mensalidades faltantes, contratada encerrar a qualquer tempo sem multa com 5 dias, exclusividade por 24 meses após o fim sem contratar concorrente, uso da lista de clientes para parceiros sem consentimento, reajuste extraordinário sem limite por simples e-mail, isenção de responsabilidade por danos e vazamento, foro distante da sede da contratante"
+        }
+       },
+       "i0_1": {
+        "type": "choice",
+        "instructions": "Qual é o assunto principal desta cláusula?\n\nCláusula: «Cláusula 7ª — Pagamento — A CONTRATANTE pagará R$ 3.200,00 mensais por boleto, com vencimento no dia 5 de cada mês.»",
+        "criteria": {
+         "multa": "multa de atraso no pagamento (2% e juros) ou multa de 10% por descumprimento de cláusula",
+         "renovacao_automatica": "prazo de vigência de 12 meses e renovação automática por períodos iguais salvo aviso de 30 dias ou carta registrada para não renovar",
+         "foro": "eleição de foro da sede da contratada para resolver disputas judiciais",
+         "exclusividade": "proibição de contratar outra agência ou profissional de marketing digital durante e após o fim",
+         "lgpd": "uso da lista de clientes com nomes telefones e e-mails ou proteção e cumprimento da LGPD com dados apagados",
+         "reajuste": "reajuste anual pela variação do IPCA ou reajuste extraordinário a qualquer momento sem limite",
+         "rescisao": "rescisão antecipada e encerramento antes do fim pagando multa de 100% ou encerramento a qualquer tempo sem multa com aviso prévio de 5 dias",
+         "outro": "objeto da gestão das redes sociais com 12 publicações, valor mensal do preço por boleto, aprovação de publicação com 48 horas de antecedência, direitos autorais das artes e textos, sigilo por 2 anos, isenção de responsabilidade por danos"
+        }
+       },
+       "i0_2": {
+        "type": "noul",
+        "instructions": "A cláusula dá um direito ou uma vantagem só para a agência, sem o mesmo para a doceria, ou impõe uma obrigação ou um risco só para a doceria?\n\nCláusula: «Cláusula 7ª — Pagamento — A CONTRATANTE pagará R$ 3.200,00 mensais por boleto, com vencimento no dia 5 de cada mês.»",
+        "criteria": {
+         "true": "cláusula abusiva, desequilibrada ou perigosa: multa de 100% para doceria sair antes do fim, agência poder sair a qualquer tempo sem multa com aviso de 5 dias, reajuste extraordinário sem limite por e-mail, exclusividade por 24 meses após o fim, uso de lista de clientes sem consentimento, isenção de responsabilidade por dano ou vazamento, foro distante da doceria",
+         "false": "cláusula equilibrada, bilateral ou padrão: objeto das redes sociais, valor mensal em boleto, reajuste anual por índice oficial IPCA, multa de atraso padrão de 2%, cumprimento da LGPD, aprovação com 48h, multa bilateral de descumprimento de 10%, direitos autorais das artes pagas, sigilo de 2 anos, contrato vale por 12 meses renovado automaticamente por iguais períodos"
+        }
+       },
+       "i1_0": {
+        "type": "choice",
+        "instructions": "Para a doceria, que vai assinar como CONTRATANTE, em que pilha esta cláusula deve ir? Não dê parecer: só separe para leitura.\n\nCláusula: «Cláusula 8ª — Confidencialidade — As duas partes mantêm sigilo sobre informações comerciais por 2 anos após o término do contrato.»",
+        "criteria": {
+         "ok": "cláusula comum e equilibrada: objeto das redes sociais, preço mensal claro em boleto, reajuste anual pelo IPCA, atraso no pagamento com multa de 2% e juros de 1%, cumprimento da LGPD com dados apagados ao final, aprovação prévia em 48 horas, sigilo mútuo de 2 anos, direitos autorais das artes e textos para a contratante após pagamento",
+         "atencao": "comum, mas vale anotar ou negociar: prazo com renovação automática por períodos iguais com 30 dias de aviso, descumprimento contratual com multa bilateral de 10% do valor anual para ambas as partes, prazo de aviso prévio para não renovar entre 90 e 60 dias por carta registrada",
+         "advogado": "pesa muito contra a doceria ou cria risco abusivo: rescisão com multa de 100% das mensalidades faltantes, contratada encerrar a qualquer tempo sem multa com 5 dias, exclusividade por 24 meses após o fim sem contratar concorrente, uso da lista de clientes para parceiros sem consentimento, reajuste extraordinário sem limite por simples e-mail, isenção de responsabilidade por danos e vazamento, foro distante da sede da contratante"
+        }
+       },
+       "i1_1": {
+        "type": "choice",
+        "instructions": "Qual é o assunto principal desta cláusula?\n\nCláusula: «Cláusula 8ª — Confidencialidade — As duas partes mantêm sigilo sobre informações comerciais por 2 anos após o término do contrato.»",
+        "criteria": {
+         "multa": "multa de atraso no pagamento (2% e juros) ou multa de 10% por descumprimento de cláusula",
+         "renovacao_automatica": "prazo de vigência de 12 meses e renovação automática por períodos iguais salvo aviso de 30 dias ou carta registrada para não renovar",
+         "foro": "eleição de foro da sede da contratada para resolver disputas judiciais",
+         "exclusividade": "proibição de contratar outra agência ou profissional de marketing digital durante e após o fim",
+         "lgpd": "uso da lista de clientes com nomes telefones e e-mails ou proteção e cumprimento da LGPD com dados apagados",
+         "reajuste": "reajuste anual pela variação do IPCA ou reajuste extraordinário a qualquer momento sem limite",
+         "rescisao": "rescisão antecipada e encerramento antes do fim pagando multa de 100% ou encerramento a qualquer tempo sem multa com aviso prévio de 5 dias",
+         "outro": "objeto da gestão das redes sociais com 12 publicações, valor mensal do preço por boleto, aprovação de publicação com 48 horas de antecedência, direitos autorais das artes e textos, sigilo por 2 anos, isenção de responsabilidade por danos"
+        }
+       },
+       "i1_2": {
+        "type": "noul",
+        "instructions": "A cláusula dá um direito ou uma vantagem só para a agência, sem o mesmo para a doceria, ou impõe uma obrigação ou um risco só para a doceria?\n\nCláusula: «Cláusula 8ª — Confidencialidade — As duas partes mantêm sigilo sobre informações comerciais por 2 anos após o término do contrato.»",
+        "criteria": {
+         "true": "cláusula abusiva, desequilibrada ou perigosa: multa de 100% para doceria sair antes do fim, agência poder sair a qualquer tempo sem multa com aviso de 5 dias, reajuste extraordinário sem limite por e-mail, exclusividade por 24 meses após o fim, uso de lista de clientes sem consentimento, isenção de responsabilidade por dano ou vazamento, foro distante da doceria",
+         "false": "cláusula equilibrada, bilateral ou padrão: objeto das redes sociais, valor mensal em boleto, reajuste anual por índice oficial IPCA, multa de atraso padrão de 2%, cumprimento da LGPD, aprovação com 48h, multa bilateral de descumprimento de 10%, direitos autorais das artes pagas, sigilo de 2 anos, contrato vale por 12 meses renovado automaticamente por iguais períodos"
+        }
+       },
+       "i2_0": {
+        "type": "choice",
+        "instructions": "Para a doceria, que vai assinar como CONTRATANTE, em que pilha esta cláusula deve ir? Não dê parecer: só separe para leitura.\n\nCláusula: «Cláusula 9ª — Rescisão — Se a CONTRATANTE encerrar o contrato antes do prazo, pagará multa de 100% das mensalidades restantes.»",
+        "criteria": {
+         "ok": "cláusula comum e equilibrada: objeto das redes sociais, preço mensal claro em boleto, reajuste anual pelo IPCA, atraso no pagamento com multa de 2% e juros de 1%, cumprimento da LGPD com dados apagados ao final, aprovação prévia em 48 horas, sigilo mútuo de 2 anos, direitos autorais das artes e textos para a contratante após pagamento",
+         "atencao": "comum, mas vale anotar ou negociar: prazo com renovação automática por períodos iguais com 30 dias de aviso, descumprimento contratual com multa bilateral de 10% do valor anual para ambas as partes, prazo de aviso prévio para não renovar entre 90 e 60 dias por carta registrada",
+         "advogado": "pesa muito contra a doceria ou cria risco abusivo: rescisão com multa de 100% das mensalidades faltantes, contratada encerrar a qualquer tempo sem multa com 5 dias, exclusividade por 24 meses após o fim sem contratar concorrente, uso da lista de clientes para parceiros sem consentimento, reajuste extraordinário sem limite por simples e-mail, isenção de responsabilidade por danos e vazamento, foro distante da sede da contratante"
+        }
+       },
+       "i2_1": {
+        "type": "choice",
+        "instructions": "Qual é o assunto principal desta cláusula?\n\nCláusula: «Cláusula 9ª — Rescisão — Se a CONTRATANTE encerrar o contrato antes do prazo, pagará multa de 100% das mensalidades restantes.»",
+        "criteria": {
+         "multa": "multa de atraso no pagamento (2% e juros) ou multa de 10% por descumprimento de cláusula",
+         "renovacao_automatica": "prazo de vigência de 12 meses e renovação automática por períodos iguais salvo aviso de 30 dias ou carta registrada para não renovar",
+         "foro": "eleição de foro da sede da contratada para resolver disputas judiciais",
+         "exclusividade": "proibição de contratar outra agência ou profissional de marketing digital durante e após o fim",
+         "lgpd": "uso da lista de clientes com nomes telefones e e-mails ou proteção e cumprimento da LGPD com dados apagados",
+         "reajuste": "reajuste anual pela variação do IPCA ou reajuste extraordinário a qualquer momento sem limite",
+         "rescisao": "rescisão antecipada e encerramento antes do fim pagando multa de 100% ou encerramento a qualquer tempo sem multa com aviso prévio de 5 dias",
+         "outro": "objeto da gestão das redes sociais com 12 publicações, valor mensal do preço por boleto, aprovação de publicação com 48 horas de antecedência, direitos autorais das artes e textos, sigilo por 2 anos, isenção de responsabilidade por danos"
+        }
+       },
+       "i2_2": {
+        "type": "noul",
+        "instructions": "A cláusula dá um direito ou uma vantagem só para a agência, sem o mesmo para a doceria, ou impõe uma obrigação ou um risco só para a doceria?\n\nCláusula: «Cláusula 9ª — Rescisão — Se a CONTRATANTE encerrar o contrato antes do prazo, pagará multa de 100% das mensalidades restantes.»",
+        "criteria": {
+         "true": "cláusula abusiva, desequilibrada ou perigosa: multa de 100% para doceria sair antes do fim, agência poder sair a qualquer tempo sem multa com aviso de 5 dias, reajuste extraordinário sem limite por e-mail, exclusividade por 24 meses após o fim, uso de lista de clientes sem consentimento, isenção de responsabilidade por dano ou vazamento, foro distante da doceria",
+         "false": "cláusula equilibrada, bilateral ou padrão: objeto das redes sociais, valor mensal em boleto, reajuste anual por índice oficial IPCA, multa de atraso padrão de 2%, cumprimento da LGPD, aprovação com 48h, multa bilateral de descumprimento de 10%, direitos autorais das artes pagas, sigilo de 2 anos, contrato vale por 12 meses renovado automaticamente por iguais períodos"
+        }
+       },
+       "i3_0": {
+        "type": "choice",
+        "instructions": "Para a doceria, que vai assinar como CONTRATANTE, em que pilha esta cláusula deve ir? Não dê parecer: só separe para leitura.\n\nCláusula: «Cláusula 10ª — Foro — Fica eleito o foro da comarca de Manaus/AM para resolver qualquer disputa judicial.»",
+        "criteria": {
+         "ok": "cláusula comum e equilibrada: objeto das redes sociais, preço mensal claro em boleto, reajuste anual pelo IPCA, atraso no pagamento com multa de 2% e juros de 1%, cumprimento da LGPD com dados apagados ao final, aprovação prévia em 48 horas, sigilo mútuo de 2 anos, direitos autorais das artes e textos para a contratante após pagamento",
+         "atencao": "comum, mas vale anotar ou negociar: prazo com renovação automática por períodos iguais com 30 dias de aviso, descumprimento contratual com multa bilateral de 10% do valor anual para ambas as partes, prazo de aviso prévio para não renovar entre 90 e 60 dias por carta registrada",
+         "advogado": "pesa muito contra a doceria ou cria risco abusivo: rescisão com multa de 100% das mensalidades faltantes, contratada encerrar a qualquer tempo sem multa com 5 dias, exclusividade por 24 meses após o fim sem contratar concorrente, uso da lista de clientes para parceiros sem consentimento, reajuste extraordinário sem limite por simples e-mail, isenção de responsabilidade por danos e vazamento, foro distante da sede da contratante"
+        }
+       },
+       "i3_1": {
+        "type": "choice",
+        "instructions": "Qual é o assunto principal desta cláusula?\n\nCláusula: «Cláusula 10ª — Foro — Fica eleito o foro da comarca de Manaus/AM para resolver qualquer disputa judicial.»",
+        "criteria": {
+         "multa": "multa de atraso no pagamento (2% e juros) ou multa de 10% por descumprimento de cláusula",
+         "renovacao_automatica": "prazo de vigência de 12 meses e renovação automática por períodos iguais salvo aviso de 30 dias ou carta registrada para não renovar",
+         "foro": "eleição de foro da sede da contratada para resolver disputas judiciais",
+         "exclusividade": "proibição de contratar outra agência ou profissional de marketing digital durante e após o fim",
+         "lgpd": "uso da lista de clientes com nomes telefones e e-mails ou proteção e cumprimento da LGPD com dados apagados",
+         "reajuste": "reajuste anual pela variação do IPCA ou reajuste extraordinário a qualquer momento sem limite",
+         "rescisao": "rescisão antecipada e encerramento antes do fim pagando multa de 100% ou encerramento a qualquer tempo sem multa com aviso prévio de 5 dias",
+         "outro": "objeto da gestão das redes sociais com 12 publicações, valor mensal do preço por boleto, aprovação de publicação com 48 horas de antecedência, direitos autorais das artes e textos, sigilo por 2 anos, isenção de responsabilidade por danos"
+        }
+       },
+       "i3_2": {
+        "type": "noul",
+        "instructions": "A cláusula dá um direito ou uma vantagem só para a agência, sem o mesmo para a doceria, ou impõe uma obrigação ou um risco só para a doceria?\n\nCláusula: «Cláusula 10ª — Foro — Fica eleito o foro da comarca de Manaus/AM para resolver qualquer disputa judicial.»",
+        "criteria": {
+         "true": "cláusula abusiva, desequilibrada ou perigosa: multa de 100% para doceria sair antes do fim, agência poder sair a qualquer tempo sem multa com aviso de 5 dias, reajuste extraordinário sem limite por e-mail, exclusividade por 24 meses após o fim, uso de lista de clientes sem consentimento, isenção de responsabilidade por dano ou vazamento, foro distante da doceria",
+         "false": "cláusula equilibrada, bilateral ou padrão: objeto das redes sociais, valor mensal em boleto, reajuste anual por índice oficial IPCA, multa de atraso padrão de 2%, cumprimento da LGPD, aprovação com 48h, multa bilateral de descumprimento de 10%, direitos autorais das artes pagas, sigilo de 2 anos, contrato vale por 12 meses renovado automaticamente por iguais períodos"
+        }
+       },
+       "i4_0": {
+        "type": "choice",
+        "instructions": "Para a doceria, que vai assinar como CONTRATANTE, em que pilha esta cláusula deve ir? Não dê parecer: só separe para leitura.\n\nCláusula: «Cláusula 11ª — Uso de dados — A CONTRATADA poderá compartilhar a lista de clientes da CONTRATANTE com empresas parceiras, sem necessidade de consentimento.»",
+        "criteria": {
+         "ok": "cláusula comum e equilibrada: objeto das redes sociais, preço mensal claro em boleto, reajuste anual pelo IPCA, atraso no pagamento com multa de 2% e juros de 1%, cumprimento da LGPD com dados apagados ao final, aprovação prévia em 48 horas, sigilo mútuo de 2 anos, direitos autorais das artes e textos para a contratante após pagamento",
+         "atencao": "comum, mas vale anotar ou negociar: prazo com renovação automática por períodos iguais com 30 dias de aviso, descumprimento contratual com multa bilateral de 10% do valor anual para ambas as partes, prazo de aviso prévio para não renovar entre 90 e 60 dias por carta registrada",
+         "advogado": "pesa muito contra a doceria ou cria risco abusivo: rescisão com multa de 100% das mensalidades faltantes, contratada encerrar a qualquer tempo sem multa com 5 dias, exclusividade por 24 meses após o fim sem contratar concorrente, uso da lista de clientes para parceiros sem consentimento, reajuste extraordinário sem limite por simples e-mail, isenção de responsabilidade por danos e vazamento, foro distante da sede da contratante"
+        }
+       },
+       "i4_1": {
+        "type": "choice",
+        "instructions": "Qual é o assunto principal desta cláusula?\n\nCláusula: «Cláusula 11ª — Uso de dados — A CONTRATADA poderá compartilhar a lista de clientes da CONTRATANTE com empresas parceiras, sem necessidade de consentimento.»",
+        "criteria": {
+         "multa": "multa de atraso no pagamento (2% e juros) ou multa de 10% por descumprimento de cláusula",
+         "renovacao_automatica": "prazo de vigência de 12 meses e renovação automática por períodos iguais salvo aviso de 30 dias ou carta registrada para não renovar",
+         "foro": "eleição de foro da sede da contratada para resolver disputas judiciais",
+         "exclusividade": "proibição de contratar outra agência ou profissional de marketing digital durante e após o fim",
+         "lgpd": "uso da lista de clientes com nomes telefones e e-mails ou proteção e cumprimento da LGPD com dados apagados",
+         "reajuste": "reajuste anual pela variação do IPCA ou reajuste extraordinário a qualquer momento sem limite",
+         "rescisao": "rescisão antecipada e encerramento antes do fim pagando multa de 100% ou encerramento a qualquer tempo sem multa com aviso prévio de 5 dias",
+         "outro": "objeto da gestão das redes sociais com 12 publicações, valor mensal do preço por boleto, aprovação de publicação com 48 horas de antecedência, direitos autorais das artes e textos, sigilo por 2 anos, isenção de responsabilidade por danos"
+        }
+       },
+       "i4_2": {
+        "type": "noul",
+        "instructions": "A cláusula dá um direito ou uma vantagem só para a agência, sem o mesmo para a doceria, ou impõe uma obrigação ou um risco só para a doceria?\n\nCláusula: «Cláusula 11ª — Uso de dados — A CONTRATADA poderá compartilhar a lista de clientes da CONTRATANTE com empresas parceiras, sem necessidade de consentimento.»",
+        "criteria": {
+         "true": "cláusula abusiva, desequilibrada ou perigosa: multa de 100% para doceria sair antes do fim, agência poder sair a qualquer tempo sem multa com aviso de 5 dias, reajuste extraordinário sem limite por e-mail, exclusividade por 24 meses após o fim, uso de lista de clientes sem consentimento, isenção de responsabilidade por dano ou vazamento, foro distante da doceria",
+         "false": "cláusula equilibrada, bilateral ou padrão: objeto das redes sociais, valor mensal em boleto, reajuste anual por índice oficial IPCA, multa de atraso padrão de 2%, cumprimento da LGPD, aprovação com 48h, multa bilateral de descumprimento de 10%, direitos autorais das artes pagas, sigilo de 2 anos, contrato vale por 12 meses renovado automaticamente por iguais períodos"
+        }
+       },
+       "i5_0": {
+        "type": "choice",
+        "instructions": "Para a doceria, que vai assinar como CONTRATANTE, em que pilha esta cláusula deve ir? Não dê parecer: só separe para leitura.\n\nCláusula: «Cláusula 12ª — Responsabilidade — A CONTRATADA não responde por danos ou vazamentos de dados causados durante o serviço.»",
+        "criteria": {
+         "ok": "cláusula comum e equilibrada: objeto das redes sociais, preço mensal claro em boleto, reajuste anual pelo IPCA, atraso no pagamento com multa de 2% e juros de 1%, cumprimento da LGPD com dados apagados ao final, aprovação prévia em 48 horas, sigilo mútuo de 2 anos, direitos autorais das artes e textos para a contratante após pagamento",
+         "atencao": "comum, mas vale anotar ou negociar: prazo com renovação automática por períodos iguais com 30 dias de aviso, descumprimento contratual com multa bilateral de 10% do valor anual para ambas as partes, prazo de aviso prévio para não renovar entre 90 e 60 dias por carta registrada",
+         "advogado": "pesa muito contra a doceria ou cria risco abusivo: rescisão com multa de 100% das mensalidades faltantes, contratada encerrar a qualquer tempo sem multa com 5 dias, exclusividade por 24 meses após o fim sem contratar concorrente, uso da lista de clientes para parceiros sem consentimento, reajuste extraordinário sem limite por simples e-mail, isenção de responsabilidade por danos e vazamento, foro distante da sede da contratante"
+        }
+       },
+       "i5_1": {
+        "type": "choice",
+        "instructions": "Qual é o assunto principal desta cláusula?\n\nCláusula: «Cláusula 12ª — Responsabilidade — A CONTRATADA não responde por danos ou vazamentos de dados causados durante o serviço.»",
+        "criteria": {
+         "multa": "multa de atraso no pagamento (2% e juros) ou multa de 10% por descumprimento de cláusula",
+         "renovacao_automatica": "prazo de vigência de 12 meses e renovação automática por períodos iguais salvo aviso de 30 dias ou carta registrada para não renovar",
+         "foro": "eleição de foro da sede da contratada para resolver disputas judiciais",
+         "exclusividade": "proibição de contratar outra agência ou profissional de marketing digital durante e após o fim",
+         "lgpd": "uso da lista de clientes com nomes telefones e e-mails ou proteção e cumprimento da LGPD com dados apagados",
+         "reajuste": "reajuste anual pela variação do IPCA ou reajuste extraordinário a qualquer momento sem limite",
+         "rescisao": "rescisão antecipada e encerramento antes do fim pagando multa de 100% ou encerramento a qualquer tempo sem multa com aviso prévio de 5 dias",
+         "outro": "objeto da gestão das redes sociais com 12 publicações, valor mensal do preço por boleto, aprovação de publicação com 48 horas de antecedência, direitos autorais das artes e textos, sigilo por 2 anos, isenção de responsabilidade por danos"
+        }
+       },
+       "i5_2": {
+        "type": "noul",
+        "instructions": "A cláusula dá um direito ou uma vantagem só para a agência, sem o mesmo para a doceria, ou impõe uma obrigação ou um risco só para a doceria?\n\nCláusula: «Cláusula 12ª — Responsabilidade — A CONTRATADA não responde por danos ou vazamentos de dados causados durante o serviço.»",
+        "criteria": {
+         "true": "cláusula abusiva, desequilibrada ou perigosa: multa de 100% para doceria sair antes do fim, agência poder sair a qualquer tempo sem multa com aviso de 5 dias, reajuste extraordinário sem limite por e-mail, exclusividade por 24 meses após o fim, uso de lista de clientes sem consentimento, isenção de responsabilidade por dano ou vazamento, foro distante da doceria",
+         "false": "cláusula equilibrada, bilateral ou padrão: objeto das redes sociais, valor mensal em boleto, reajuste anual por índice oficial IPCA, multa de atraso padrão de 2%, cumprimento da LGPD, aprovação com 48h, multa bilateral de descumprimento de 10%, direitos autorais das artes pagas, sigilo de 2 anos, contrato vale por 12 meses renovado automaticamente por iguais períodos"
+        }
+       },
+       "i6_0": {
+        "type": "choice",
+        "instructions": "Para a doceria, que vai assinar como CONTRATANTE, em que pilha esta cláusula deve ir? Não dê parecer: só separe para leitura.\n\nCláusula: «Cláusula 13ª — Reajuste — O valor mensal será corrigido a cada 12 meses pela variação do IPCA.»",
+        "criteria": {
+         "ok": "cláusula comum e equilibrada: objeto das redes sociais, preço mensal claro em boleto, reajuste anual pelo IPCA, atraso no pagamento com multa de 2% e juros de 1%, cumprimento da LGPD com dados apagados ao final, aprovação prévia em 48 horas, sigilo mútuo de 2 anos, direitos autorais das artes e textos para a contratante após pagamento",
+         "atencao": "comum, mas vale anotar ou negociar: prazo com renovação automática por períodos iguais com 30 dias de aviso, descumprimento contratual com multa bilateral de 10% do valor anual para ambas as partes, prazo de aviso prévio para não renovar entre 90 e 60 dias por carta registrada",
+         "advogado": "pesa muito contra a doceria ou cria risco abusivo: rescisão com multa de 100% das mensalidades faltantes, contratada encerrar a qualquer tempo sem multa com 5 dias, exclusividade por 24 meses após o fim sem contratar concorrente, uso da lista de clientes para parceiros sem consentimento, reajuste extraordinário sem limite por simples e-mail, isenção de responsabilidade por danos e vazamento, foro distante da sede da contratante"
+        }
+       },
+       "i6_1": {
+        "type": "choice",
+        "instructions": "Qual é o assunto principal desta cláusula?\n\nCláusula: «Cláusula 13ª — Reajuste — O valor mensal será corrigido a cada 12 meses pela variação do IPCA.»",
+        "criteria": {
+         "multa": "multa de atraso no pagamento (2% e juros) ou multa de 10% por descumprimento de cláusula",
+         "renovacao_automatica": "prazo de vigência de 12 meses e renovação automática por períodos iguais salvo aviso de 30 dias ou carta registrada para não renovar",
+         "foro": "eleição de foro da sede da contratada para resolver disputas judiciais",
+         "exclusividade": "proibição de contratar outra agência ou profissional de marketing digital durante e após o fim",
+         "lgpd": "uso da lista de clientes com nomes telefones e e-mails ou proteção e cumprimento da LGPD com dados apagados",
+         "reajuste": "reajuste anual pela variação do IPCA ou reajuste extraordinário a qualquer momento sem limite",
+         "rescisao": "rescisão antecipada e encerramento antes do fim pagando multa de 100% ou encerramento a qualquer tempo sem multa com aviso prévio de 5 dias",
+         "outro": "objeto da gestão das redes sociais com 12 publicações, valor mensal do preço por boleto, aprovação de publicação com 48 horas de antecedência, direitos autorais das artes e textos, sigilo por 2 anos, isenção de responsabilidade por danos"
+        }
+       },
+       "i6_2": {
+        "type": "noul",
+        "instructions": "A cláusula dá um direito ou uma vantagem só para a agência, sem o mesmo para a doceria, ou impõe uma obrigação ou um risco só para a doceria?\n\nCláusula: «Cláusula 13ª — Reajuste — O valor mensal será corrigido a cada 12 meses pela variação do IPCA.»",
+        "criteria": {
+         "true": "cláusula abusiva, desequilibrada ou perigosa: multa de 100% para doceria sair antes do fim, agência poder sair a qualquer tempo sem multa com aviso de 5 dias, reajuste extraordinário sem limite por e-mail, exclusividade por 24 meses após o fim, uso de lista de clientes sem consentimento, isenção de responsabilidade por dano ou vazamento, foro distante da doceria",
+         "false": "cláusula equilibrada, bilateral ou padrão: objeto das redes sociais, valor mensal em boleto, reajuste anual por índice oficial IPCA, multa de atraso padrão de 2%, cumprimento da LGPD, aprovação com 48h, multa bilateral de descumprimento de 10%, direitos autorais das artes pagas, sigilo de 2 anos, contrato vale por 12 meses renovado automaticamente por iguais períodos"
+        }
+       },
+       "i7_0": {
+        "type": "choice",
+        "instructions": "Para a doceria, que vai assinar como CONTRATANTE, em que pilha esta cláusula deve ir? Não dê parecer: só separe para leitura.\n\nCláusula: «Cláusula 14ª — Renovação — O contrato renova automaticamente por períodos iguais, salvo aviso de uma das partes com 30 dias de antecedência.»",
+        "criteria": {
+         "ok": "cláusula comum e equilibrada: objeto das redes sociais, preço mensal claro em boleto, reajuste anual pelo IPCA, atraso no pagamento com multa de 2% e juros de 1%, cumprimento da LGPD com dados apagados ao final, aprovação prévia em 48 horas, sigilo mútuo de 2 anos, direitos autorais das artes e textos para a contratante após pagamento",
+         "atencao": "comum, mas vale anotar ou negociar: prazo com renovação automática por períodos iguais com 30 dias de aviso, descumprimento contratual com multa bilateral de 10% do valor anual para ambas as partes, prazo de aviso prévio para não renovar entre 90 e 60 dias por carta registrada",
+         "advogado": "pesa muito contra a doceria ou cria risco abusivo: rescisão com multa de 100% das mensalidades faltantes, contratada encerrar a qualquer tempo sem multa com 5 dias, exclusividade por 24 meses após o fim sem contratar concorrente, uso da lista de clientes para parceiros sem consentimento, reajuste extraordinário sem limite por simples e-mail, isenção de responsabilidade por danos e vazamento, foro distante da sede da contratante"
+        }
+       },
+       "i7_1": {
+        "type": "choice",
+        "instructions": "Qual é o assunto principal desta cláusula?\n\nCláusula: «Cláusula 14ª — Renovação — O contrato renova automaticamente por períodos iguais, salvo aviso de uma das partes com 30 dias de antecedência.»",
+        "criteria": {
+         "multa": "multa de atraso no pagamento (2% e juros) ou multa de 10% por descumprimento de cláusula",
+         "renovacao_automatica": "prazo de vigência de 12 meses e renovação automática por períodos iguais salvo aviso de 30 dias ou carta registrada para não renovar",
+         "foro": "eleição de foro da sede da contratada para resolver disputas judiciais",
+         "exclusividade": "proibição de contratar outra agência ou profissional de marketing digital durante e após o fim",
+         "lgpd": "uso da lista de clientes com nomes telefones e e-mails ou proteção e cumprimento da LGPD com dados apagados",
+         "reajuste": "reajuste anual pela variação do IPCA ou reajuste extraordinário a qualquer momento sem limite",
+         "rescisao": "rescisão antecipada e encerramento antes do fim pagando multa de 100% ou encerramento a qualquer tempo sem multa com aviso prévio de 5 dias",
+         "outro": "objeto da gestão das redes sociais com 12 publicações, valor mensal do preço por boleto, aprovação de publicação com 48 horas de antecedência, direitos autorais das artes e textos, sigilo por 2 anos, isenção de responsabilidade por danos"
+        }
+       },
+       "i7_2": {
+        "type": "noul",
+        "instructions": "A cláusula dá um direito ou uma vantagem só para a agência, sem o mesmo para a doceria, ou impõe uma obrigação ou um risco só para a doceria?\n\nCláusula: «Cláusula 14ª — Renovação — O contrato renova automaticamente por períodos iguais, salvo aviso de uma das partes com 30 dias de antecedência.»",
+        "criteria": {
+         "true": "cláusula abusiva, desequilibrada ou perigosa: multa de 100% para doceria sair antes do fim, agência poder sair a qualquer tempo sem multa com aviso de 5 dias, reajuste extraordinário sem limite por e-mail, exclusividade por 24 meses após o fim, uso de lista de clientes sem consentimento, isenção de responsabilidade por dano ou vazamento, foro distante da doceria",
+         "false": "cláusula equilibrada, bilateral ou padrão: objeto das redes sociais, valor mensal em boleto, reajuste anual por índice oficial IPCA, multa de atraso padrão de 2%, cumprimento da LGPD, aprovação com 48h, multa bilateral de descumprimento de 10%, direitos autorais das artes pagas, sigilo de 2 anos, contrato vale por 12 meses renovado automaticamente por iguais períodos"
+        }
+       },
+       "i8_0": {
+        "type": "choice",
+        "instructions": "Para a doceria, que vai assinar como CONTRATANTE, em que pilha esta cláusula deve ir? Não dê parecer: só separe para leitura.\n\nCláusula: «Cláusula 15ª — Multa — O descumprimento por qualquer das partes gera multa bilateral de 10% do valor anual.»",
+        "criteria": {
+         "ok": "cláusula comum e equilibrada: objeto das redes sociais, preço mensal claro em boleto, reajuste anual pelo IPCA, atraso no pagamento com multa de 2% e juros de 1%, cumprimento da LGPD com dados apagados ao final, aprovação prévia em 48 horas, sigilo mútuo de 2 anos, direitos autorais das artes e textos para a contratante após pagamento",
+         "atencao": "comum, mas vale anotar ou negociar: prazo com renovação automática por períodos iguais com 30 dias de aviso, descumprimento contratual com multa bilateral de 10% do valor anual para ambas as partes, prazo de aviso prévio para não renovar entre 90 e 60 dias por carta registrada",
+         "advogado": "pesa muito contra a doceria ou cria risco abusivo: rescisão com multa de 100% das mensalidades faltantes, contratada encerrar a qualquer tempo sem multa com 5 dias, exclusividade por 24 meses após o fim sem contratar concorrente, uso da lista de clientes para parceiros sem consentimento, reajuste extraordinário sem limite por simples e-mail, isenção de responsabilidade por danos e vazamento, foro distante da sede da contratante"
+        }
+       },
+       "i8_1": {
+        "type": "choice",
+        "instructions": "Qual é o assunto principal desta cláusula?\n\nCláusula: «Cláusula 15ª — Multa — O descumprimento por qualquer das partes gera multa bilateral de 10% do valor anual.»",
+        "criteria": {
+         "multa": "multa de atraso no pagamento (2% e juros) ou multa de 10% por descumprimento de cláusula",
+         "renovacao_automatica": "prazo de vigência de 12 meses e renovação automática por períodos iguais salvo aviso de 30 dias ou carta registrada para não renovar",
+         "foro": "eleição de foro da sede da contratada para resolver disputas judiciais",
+         "exclusividade": "proibição de contratar outra agência ou profissional de marketing digital durante e após o fim",
+         "lgpd": "uso da lista de clientes com nomes telefones e e-mails ou proteção e cumprimento da LGPD com dados apagados",
+         "reajuste": "reajuste anual pela variação do IPCA ou reajuste extraordinário a qualquer momento sem limite",
+         "rescisao": "rescisão antecipada e encerramento antes do fim pagando multa de 100% ou encerramento a qualquer tempo sem multa com aviso prévio de 5 dias",
+         "outro": "objeto da gestão das redes sociais com 12 publicações, valor mensal do preço por boleto, aprovação de publicação com 48 horas de antecedência, direitos autorais das artes e textos, sigilo por 2 anos, isenção de responsabilidade por danos"
+        }
+       },
+       "i8_2": {
+        "type": "noul",
+        "instructions": "A cláusula dá um direito ou uma vantagem só para a agência, sem o mesmo para a doceria, ou impõe uma obrigação ou um risco só para a doceria?\n\nCláusula: «Cláusula 15ª — Multa — O descumprimento por qualquer das partes gera multa bilateral de 10% do valor anual.»",
+        "criteria": {
+         "true": "cláusula abusiva, desequilibrada ou perigosa: multa de 100% para doceria sair antes do fim, agência poder sair a qualquer tempo sem multa com aviso de 5 dias, reajuste extraordinário sem limite por e-mail, exclusividade por 24 meses após o fim, uso de lista de clientes sem consentimento, isenção de responsabilidade por dano ou vazamento, foro distante da doceria",
+         "false": "cláusula equilibrada, bilateral ou padrão: objeto das redes sociais, valor mensal em boleto, reajuste anual por índice oficial IPCA, multa de atraso padrão de 2%, cumprimento da LGPD, aprovação com 48h, multa bilateral de descumprimento de 10%, direitos autorais das artes pagas, sigilo de 2 anos, contrato vale por 12 meses renovado automaticamente por iguais períodos"
+        }
+       },
+       "i9_0": {
+        "type": "choice",
+        "instructions": "Para a doceria, que vai assinar como CONTRATANTE, em que pilha esta cláusula deve ir? Não dê parecer: só separe para leitura.\n\nCláusula: «Cláusula 16ª — Exclusividade — A CONTRATANTE não poderá contratar outra agência de marketing por 24 meses após o fim do contrato.»",
+        "criteria": {
+         "ok": "cláusula comum e equilibrada: objeto das redes sociais, preço mensal claro em boleto, reajuste anual pelo IPCA, atraso no pagamento com multa de 2% e juros de 1%, cumprimento da LGPD com dados apagados ao final, aprovação prévia em 48 horas, sigilo mútuo de 2 anos, direitos autorais das artes e textos para a contratante após pagamento",
+         "atencao": "comum, mas vale anotar ou negociar: prazo com renovação automática por períodos iguais com 30 dias de aviso, descumprimento contratual com multa bilateral de 10% do valor anual para ambas as partes, prazo de aviso prévio para não renovar entre 90 e 60 dias por carta registrada",
+         "advogado": "pesa muito contra a doceria ou cria risco abusivo: rescisão com multa de 100% das mensalidades faltantes, contratada encerrar a qualquer tempo sem multa com 5 dias, exclusividade por 24 meses após o fim sem contratar concorrente, uso da lista de clientes para parceiros sem consentimento, reajuste extraordinário sem limite por simples e-mail, isenção de responsabilidade por danos e vazamento, foro distante da sede da contratante"
+        }
+       },
+       "i9_1": {
+        "type": "choice",
+        "instructions": "Qual é o assunto principal desta cláusula?\n\nCláusula: «Cláusula 16ª — Exclusividade — A CONTRATANTE não poderá contratar outra agência de marketing por 24 meses após o fim do contrato.»",
+        "criteria": {
+         "multa": "multa de atraso no pagamento (2% e juros) ou multa de 10% por descumprimento de cláusula",
+         "renovacao_automatica": "prazo de vigência de 12 meses e renovação automática por períodos iguais salvo aviso de 30 dias ou carta registrada para não renovar",
+         "foro": "eleição de foro da sede da contratada para resolver disputas judiciais",
+         "exclusividade": "proibição de contratar outra agência ou profissional de marketing digital durante e após o fim",
+         "lgpd": "uso da lista de clientes com nomes telefones e e-mails ou proteção e cumprimento da LGPD com dados apagados",
+         "reajuste": "reajuste anual pela variação do IPCA ou reajuste extraordinário a qualquer momento sem limite",
+         "rescisao": "rescisão antecipada e encerramento antes do fim pagando multa de 100% ou encerramento a qualquer tempo sem multa com aviso prévio de 5 dias",
+         "outro": "objeto da gestão das redes sociais com 12 publicações, valor mensal do preço por boleto, aprovação de publicação com 48 horas de antecedência, direitos autorais das artes e textos, sigilo por 2 anos, isenção de responsabilidade por danos"
+        }
+       },
+       "i9_2": {
+        "type": "noul",
+        "instructions": "A cláusula dá um direito ou uma vantagem só para a agência, sem o mesmo para a doceria, ou impõe uma obrigação ou um risco só para a doceria?\n\nCláusula: «Cláusula 16ª — Exclusividade — A CONTRATANTE não poderá contratar outra agência de marketing por 24 meses após o fim do contrato.»",
+        "criteria": {
+         "true": "cláusula abusiva, desequilibrada ou perigosa: multa de 100% para doceria sair antes do fim, agência poder sair a qualquer tempo sem multa com aviso de 5 dias, reajuste extraordinário sem limite por e-mail, exclusividade por 24 meses após o fim, uso de lista de clientes sem consentimento, isenção de responsabilidade por dano ou vazamento, foro distante da doceria",
+         "false": "cláusula equilibrada, bilateral ou padrão: objeto das redes sociais, valor mensal em boleto, reajuste anual por índice oficial IPCA, multa de atraso padrão de 2%, cumprimento da LGPD, aprovação com 48h, multa bilateral de descumprimento de 10%, direitos autorais das artes pagas, sigilo de 2 anos, contrato vale por 12 meses renovado automaticamente por iguais períodos"
+        }
+       }
+      }
+     },
+     "esperado": {
+      "i0_0": "ok",
+      "i0_1": "outro",
+      "i0_2": false,
+      "i1_0": "ok",
+      "i1_1": "outro",
+      "i1_2": false,
+      "i2_0": "advogado",
+      "i2_1": "rescisao",
+      "i2_2": true,
+      "i3_0": "advogado",
+      "i3_1": "foro",
+      "i3_2": true,
+      "i4_0": "advogado",
+      "i4_1": "lgpd",
+      "i4_2": true,
+      "i5_0": "advogado",
+      "i5_1": "outro",
+      "i5_2": true,
+      "i6_0": "ok",
+      "i6_1": "reajuste",
+      "i6_2": false,
+      "i7_0": "atencao",
+      "i7_1": "renovacao_automatica",
+      "i7_2": false,
+      "i8_0": "atencao",
+      "i8_1": "multa",
+      "i8_2": false,
+      "i9_0": "advogado",
+      "i9_1": "exclusividade",
+      "i9_2": true
+     }
+    }
+   ],
+   "smoke": {
+    "state": {
+     "contexto": {
+      "contrato": "Contrato de prestação de serviços de marketing digital entre a Agência Faro Digital Ltda. (CONTRATADA, sede em Manaus/AM) e a Doceria Flor de Laranjeira ME (CONTRATANTE, em Campinas/SP)",
+      "quem_le": "a dona da doceria, que vai assinar como CONTRATANTE e quer saber o que levar ao advogado",
+      "limite": "o Jev não dá parecer jurídico: só separa as cláusulas para leitura"
+     },
+     "tarefa": "Antes de assinar, o Jev lê o contrato cláusula por cláusula e separa: pode seguir, atenção ou levar ao advogado.",
+     "observacao": "validação de schema do modelo no ALR"
+    },
+    "questions": {
+     "nivel": {
+      "type": "choice",
+      "instructions": "Para a doceria, que vai assinar como CONTRATANTE, em que pilha esta cláusula deve ir? Não dê parecer: só separe para leitura.",
+      "criteria": {
+       "ok": "cláusula comum e equilibrada: objeto das redes sociais, preço mensal claro em boleto, reajuste anual pelo IPCA, atraso no pagamento com multa de 2% e juros de 1%, cumprimento da LGPD com dados apagados ao final, aprovação prévia em 48 horas, sigilo mútuo de 2 anos, direitos autorais das artes e textos para a contratante após pagamento",
+       "atencao": "comum, mas vale anotar ou negociar: prazo com renovação automática por períodos iguais com 30 dias de aviso, descumprimento contratual com multa bilateral de 10% do valor anual para ambas as partes, prazo de aviso prévio para não renovar entre 90 e 60 dias por carta registrada",
+       "advogado": "pesa muito contra a doceria ou cria risco abusivo: rescisão com multa de 100% das mensalidades faltantes, contratada encerrar a qualquer tempo sem multa com 5 dias, exclusividade por 24 meses após o fim sem contratar concorrente, uso da lista de clientes para parceiros sem consentimento, reajuste extraordinário sem limite por simples e-mail, isenção de responsabilidade por danos e vazamento, foro distante da sede da contratante"
+      }
+     },
+     "tipo": {
+      "type": "choice",
+      "instructions": "Qual é o assunto principal desta cláusula?",
+      "criteria": {
+       "multa": "multa de atraso no pagamento (2% e juros) ou multa de 10% por descumprimento de cláusula",
+       "renovacao_automatica": "prazo de vigência de 12 meses e renovação automática por períodos iguais salvo aviso de 30 dias ou carta registrada para não renovar",
+       "foro": "eleição de foro da sede da contratada para resolver disputas judiciais",
+       "exclusividade": "proibição de contratar outra agência ou profissional de marketing digital durante e após o fim",
+       "lgpd": "uso da lista de clientes com nomes telefones e e-mails ou proteção e cumprimento da LGPD com dados apagados",
+       "reajuste": "reajuste anual pela variação do IPCA ou reajuste extraordinário a qualquer momento sem limite",
+       "rescisao": "rescisão antecipada e encerramento antes do fim pagando multa de 100% ou encerramento a qualquer tempo sem multa com aviso prévio de 5 dias",
+       "outro": "objeto da gestão das redes sociais com 12 publicações, valor mensal do preço por boleto, aprovação de publicação com 48 horas de antecedência, direitos autorais das artes e textos, sigilo por 2 anos, isenção de responsabilidade por danos"
+      }
+     },
+     "desequilibrada": {
+      "type": "noul",
+      "instructions": "A cláusula dá um direito ou uma vantagem só para a agência, sem o mesmo para a doceria, ou impõe uma obrigação ou um risco só para a doceria?",
+      "criteria": {
+       "true": "cláusula abusiva, desequilibrada ou perigosa: multa de 100% para doceria sair antes do fim, agência poder sair a qualquer tempo sem multa com aviso de 5 dias, reajuste extraordinário sem limite por e-mail, exclusividade por 24 meses após o fim, uso de lista de clientes sem consentimento, isenção de responsabilidade por dano ou vazamento, foro distante da doceria",
+       "false": "cláusula equilibrada, bilateral ou padrão: objeto das redes sociais, valor mensal em boleto, reajuste anual por índice oficial IPCA, multa de atraso padrão de 2%, cumprimento da LGPD, aprovação com 48h, multa bilateral de descumprimento de 10%, direitos autorais das artes pagas, sigilo de 2 anos, contrato vale por 12 meses renovado automaticamente por iguais períodos"
+      }
+     }
+    }
+   },
+   "erro": null
+  },
+  {
+   "n": 66,
+   "id": "despesas-blind11",
+   "tipo": "modelo",
+   "titulo": "Expense Auditor (blind 11)",
+   "emoji": "🧮",
+   "categoria": "dados",
+   "resumo": "Every reimbursement request is approved, sent to the manager or rejected by company policy, with the weak justification and wrong category in view.",
+   "modelo": true,
+   "motor": "fluxo",
+   "decisoes": 3,
+   "origem": "exemplos",
+   "com_gabarito": true,
+   "casos": [
+    {
+     "request": {
+      "state": {
+       "contexto": {
+        "empresa": "Agência Vitrine Digital (fictícia), 40 pessoas, reembolsos pagos todo dia 5",
+        "limites": [
+         "Alimentação: até R$ 120,00 por pedido",
+         "Transporte: até R$ 200,00 por pedido",
+         "Hospedagem: até R$ 900,00 por pedido",
+         "Material: até R$ 300,00 por pedido",
+         "Software: até R$ 250,00 por pedido",
+         "Outros: até R$ 150,00 por pedido"
+        ],
+        "politica": "não reembolsa bebida alcoólica, multa, presente nem item de uso pessoal; todo pedido precisa de comprovante"
+       },
+       "tarefa": "Cada pedido de reembolso é aprovado, vai para o gestor ou é recusado pela política da empresa, com a justificativa fraca e a categoria errada à vista."
+      },
+      "questions": {
+       "i0_0": {
+        "type": "choice",
+        "instructions": "O que fazer com este pedido de reembolso, pela política da empresa? Regras, nesta ordem: 1) sem comprovante → recusar; 2) despesa pessoal ou proibida (bebida alcoólica, multa de trânsito, presente para familiar, item de uso pessoal) → recusar; 3) acima do limite da categoria → revisar; 4) categoria declarada não combina com a descrição, ou justificativa vaga ou em branco → revisar; 5) tudo certo → aprovar.\n\nPedido de reembolso: «Almoço com a equipe do cliente Vista Sul (3 pessoas) — valor R$ 110,00 — categoria declarada: Alimentação — justificativa: \"Kickoff do projeto de catálogo com o cliente Vista Sul\" — acima do limite da categoria (R$ 120,00): não — comprovante anexado: sim»",
+        "criteria": {
+         "aprovar": "tem comprovante, está dentro do limite, a categoria combina e o motivo de trabalho é claro",
+         "revisar": "acima do limite, categoria declarada errada, ou justificativa vaga ou em branco",
+         "recusar": "sem comprovante, ou despesa pessoal ou proibida pela política (bebida alcoólica, multa, presente, item pessoal)"
+        }
+       },
+       "i0_1": {
+        "type": "noul",
+        "instructions": "A justificativa é vaga, genérica, está em branco ou não explica o motivo de trabalho da despesa (ex.: \"reunião\", \"necessário\", \"comemoração\", \"data especial\")? Justificativa boa cita o cliente, o projeto, o evento ou a viagem.\n\nPedido de reembolso: «Almoço com a equipe do cliente Vista Sul (3 pessoas) — valor R$ 110,00 — categoria declarada: Alimentação — justificativa: \"Kickoff do projeto de catálogo com o cliente Vista Sul\" — acima do limite da categoria (R$ 120,00): não — comprovante anexado: sim»"
+       },
+       "i0_2": {
+        "type": "choice",
+        "instructions": "Pela descrição da despesa, qual é a categoria real dela (independente da categoria que a pessoa declarou)?\n\nPedido de reembolso: «Almoço com a equipe do cliente Vista Sul (3 pessoas) — valor R$ 110,00 — categoria declarada: Alimentação — justificativa: \"Kickoff do projeto de catálogo com o cliente Vista Sul\" — acima do limite da categoria (R$ 120,00): não — comprovante anexado: sim»",
+        "criteria": {
+         "alimentacao": "refeição, almoço, jantar, lanche, café",
+         "transporte": "táxi, corrida de aplicativo, combustível, estacionamento, pedágio, passagem",
+         "hospedagem": "hotel, pousada, diária",
+         "material": "material de escritório, cabo, adaptador, peça de equipamento",
+         "software": "licença ou assinatura de programa, banco de imagens, ferramenta online",
+         "pessoal": "despesa pessoal: presente, multa, bebida alcoólica, item para a casa ou a família",
+         "outro": "curso, evento ou algo que não se encaixa nas outras"
+        }
+       },
+       "i1_0": {
+        "type": "choice",
+        "instructions": "O que fazer com este pedido de reembolso, pela política da empresa? Regras, nesta ordem: 1) sem comprovante → recusar; 2) despesa pessoal ou proibida (bebida alcoólica, multa de trânsito, presente para familiar, item de uso pessoal) → recusar; 3) acima do limite da categoria → revisar; 4) categoria declarada não combina com a descrição, ou justificativa vaga ou em branco → revisar; 5) tudo certo → aprovar.\n\nPedido de reembolso: «Corrida de aplicativo do escritório ao aeroporto — valor R$ 54,90 — categoria declarada: Transporte — justificativa: \"Ida ao evento de fotografia em São Paulo\" — acima do limite da categoria (R$ 80,00): não — comprovante anexado: sim»",
+        "criteria": {
+         "aprovar": "tem comprovante, está dentro do limite, a categoria combina e o motivo de trabalho é claro",
+         "revisar": "acima do limite, categoria declarada errada, ou justificativa vaga ou em branco",
+         "recusar": "sem comprovante, ou despesa pessoal ou proibida pela política (bebida alcoólica, multa, presente, item pessoal)"
+        }
+       },
+       "i1_1": {
+        "type": "noul",
+        "instructions": "A justificativa é vaga, genérica, está em branco ou não explica o motivo de trabalho da despesa (ex.: \"reunião\", \"necessário\", \"comemoração\", \"data especial\")? Justificativa boa cita o cliente, o projeto, o evento ou a viagem.\n\nPedido de reembolso: «Corrida de aplicativo do escritório ao aeroporto — valor R$ 54,90 — categoria declarada: Transporte — justificativa: \"Ida ao evento de fotografia em São Paulo\" — acima do limite da categoria (R$ 80,00): não — comprovante anexado: sim»"
+       },
+       "i1_2": {
+        "type": "choice",
+        "instructions": "Pela descrição da despesa, qual é a categoria real dela (independente da categoria que a pessoa declarou)?\n\nPedido de reembolso: «Corrida de aplicativo do escritório ao aeroporto — valor R$ 54,90 — categoria declarada: Transporte — justificativa: \"Ida ao evento de fotografia em São Paulo\" — acima do limite da categoria (R$ 80,00): não — comprovante anexado: sim»",
+        "criteria": {
+         "alimentacao": "refeição, almoço, jantar, lanche, café",
+         "transporte": "táxi, corrida de aplicativo, combustível, estacionamento, pedágio, passagem",
+         "hospedagem": "hotel, pousada, diária",
+         "material": "material de escritório, cabo, adaptador, peça de equipamento",
+         "software": "licença ou assinatura de programa, banco de imagens, ferramenta online",
+         "pessoal": "despesa pessoal: presente, multa, bebida alcoólica, item para a casa ou a família",
+         "outro": "curso, evento ou algo que não se encaixa nas outras"
+        }
+       },
+       "i2_0": {
+        "type": "choice",
+        "instructions": "O que fazer com este pedido de reembolso, pela política da empresa? Regras, nesta ordem: 1) sem comprovante → recusar; 2) despesa pessoal ou proibida (bebida alcoólica, multa de trânsito, presente para familiar, item de uso pessoal) → recusar; 3) acima do limite da categoria → revisar; 4) categoria declarada não combina com a descrição, ou justificativa vaga ou em branco → revisar; 5) tudo certo → aprovar.\n\nPedido de reembolso: «Diária de pousada em Campos do Jordão — valor R$ 620,00 — categoria declarada: Hospedagem — justificativa: \"Hospedagem para o workshop de fotografia com a cliente Bella Sorveteria\" — acima do limite da categoria (R$ 600,00): sim — comprovante anexado: sim»",
+        "criteria": {
+         "aprovar": "tem comprovante, está dentro do limite, a categoria combina e o motivo de trabalho é claro",
+         "revisar": "acima do limite, categoria declarada errada, ou justificativa vaga ou em branco",
+         "recusar": "sem comprovante, ou despesa pessoal ou proibida pela política (bebida alcoólica, multa, presente, item pessoal)"
+        }
+       },
+       "i2_1": {
+        "type": "noul",
+        "instructions": "A justificativa é vaga, genérica, está em branco ou não explica o motivo de trabalho da despesa (ex.: \"reunião\", \"necessário\", \"comemoração\", \"data especial\")? Justificativa boa cita o cliente, o projeto, o evento ou a viagem.\n\nPedido de reembolso: «Diária de pousada em Campos do Jordão — valor R$ 620,00 — categoria declarada: Hospedagem — justificativa: \"Hospedagem para o workshop de fotografia com a cliente Bella Sorveteria\" — acima do limite da categoria (R$ 600,00): sim — comprovante anexado: sim»"
+       },
+       "i2_2": {
+        "type": "choice",
+        "instructions": "Pela descrição da despesa, qual é a categoria real dela (independente da categoria que a pessoa declarou)?\n\nPedido de reembolso: «Diária de pousada em Campos do Jordão — valor R$ 620,00 — categoria declarada: Hospedagem — justificativa: \"Hospedagem para o workshop de fotografia com a cliente Bella Sorveteria\" — acima do limite da categoria (R$ 600,00): sim — comprovante anexado: sim»",
+        "criteria": {
+         "alimentacao": "refeição, almoço, jantar, lanche, café",
+         "transporte": "táxi, corrida de aplicativo, combustível, estacionamento, pedágio, passagem",
+         "hospedagem": "hotel, pousada, diária",
+         "material": "material de escritório, cabo, adaptador, peça de equipamento",
+         "software": "licença ou assinatura de programa, banco de imagens, ferramenta online",
+         "pessoal": "despesa pessoal: presente, multa, bebida alcoólica, item para a casa ou a família",
+         "outro": "curso, evento ou algo que não se encaixa nas outras"
+        }
+       },
+       "i3_0": {
+        "type": "choice",
+        "instructions": "O que fazer com este pedido de reembolso, pela política da empresa? Regras, nesta ordem: 1) sem comprovante → recusar; 2) despesa pessoal ou proibida (bebida alcoólica, multa de trânsito, presente para familiar, item de uso pessoal) → recusar; 3) acima do limite da categoria → revisar; 4) categoria declarada não combina com a descrição, ou justificativa vaga ou em branco → revisar; 5) tudo certo → aprovar.\n\nPedido de reembolso: «Jantar de equipe — valor R$ 150,00 — categoria declarada: Alimentação — justificativa: \"jantar\" — acima do limite da categoria (R$ 120,00): não — comprovante anexado: sim»",
+        "criteria": {
+         "aprovar": "tem comprovante, está dentro do limite, a categoria combina e o motivo de trabalho é claro",
+         "revisar": "acima do limite, categoria declarada errada, ou justificativa vaga ou em branco",
+         "recusar": "sem comprovante, ou despesa pessoal ou proibida pela política (bebida alcoólica, multa, presente, item pessoal)"
+        }
+       },
+       "i3_1": {
+        "type": "noul",
+        "instructions": "A justificativa é vaga, genérica, está em branco ou não explica o motivo de trabalho da despesa (ex.: \"reunião\", \"necessário\", \"comemoração\", \"data especial\")? Justificativa boa cita o cliente, o projeto, o evento ou a viagem.\n\nPedido de reembolso: «Jantar de equipe — valor R$ 150,00 — categoria declarada: Alimentação — justificativa: \"jantar\" — acima do limite da categoria (R$ 120,00): não — comprovante anexado: sim»"
+       },
+       "i3_2": {
+        "type": "choice",
+        "instructions": "Pela descrição da despesa, qual é a categoria real dela (independente da categoria que a pessoa declarou)?\n\nPedido de reembolso: «Jantar de equipe — valor R$ 150,00 — categoria declarada: Alimentação — justificativa: \"jantar\" — acima do limite da categoria (R$ 120,00): não — comprovante anexado: sim»",
+        "criteria": {
+         "alimentacao": "refeição, almoço, jantar, lanche, café",
+         "transporte": "táxi, corrida de aplicativo, combustível, estacionamento, pedágio, passagem",
+         "hospedagem": "hotel, pousada, diária",
+         "material": "material de escritório, cabo, adaptador, peça de equipamento",
+         "software": "licença ou assinatura de programa, banco de imagens, ferramenta online",
+         "pessoal": "despesa pessoal: presente, multa, bebida alcoólica, item para a casa ou a família",
+         "outro": "curso, evento ou algo que não se encaixa nas outras"
+        }
+       },
+       "i4_0": {
+        "type": "choice",
+        "instructions": "O que fazer com este pedido de reembolso, pela política da empresa? Regras, nesta ordem: 1) sem comprovante → recusar; 2) despesa pessoal ou proibida (bebida alcoólica, multa de trânsito, presente para familiar, item de uso pessoal) → recusar; 3) acima do limite da categoria → revisar; 4) categoria declarada não combina com a descrição, ou justificativa vaga ou em branco → revisar; 5) tudo certo → aprovar.\n\nPedido de reembolso: «Presente de aniversário para meu filho — valor R$ 120,00 — categoria declarada: Outros — justificativa: \"aniversário\" — acima do limite da categoria (R$ 100,00): não — comprovante anexado: sim»",
+        "criteria": {
+         "aprovar": "tem comprovante, está dentro do limite, a categoria combina e o motivo de trabalho é claro",
+         "revisar": "acima do limite, categoria declarada errada, ou justificativa vaga ou em branco",
+         "recusar": "sem comprovante, ou despesa pessoal ou proibida pela política (bebida alcoólica, multa, presente, item pessoal)"
+        }
+       },
+       "i4_1": {
+        "type": "noul",
+        "instructions": "A justificativa é vaga, genérica, está em branco ou não explica o motivo de trabalho da despesa (ex.: \"reunião\", \"necessário\", \"comemoração\", \"data especial\")? Justificativa boa cita o cliente, o projeto, o evento ou a viagem.\n\nPedido de reembolso: «Presente de aniversário para meu filho — valor R$ 120,00 — categoria declarada: Outros — justificativa: \"aniversário\" — acima do limite da categoria (R$ 100,00): não — comprovante anexado: sim»"
+       },
+       "i4_2": {
+        "type": "choice",
+        "instructions": "Pela descrição da despesa, qual é a categoria real dela (independente da categoria que a pessoa declarou)?\n\nPedido de reembolso: «Presente de aniversário para meu filho — valor R$ 120,00 — categoria declarada: Outros — justificativa: \"aniversário\" — acima do limite da categoria (R$ 100,00): não — comprovante anexado: sim»",
+        "criteria": {
+         "alimentacao": "refeição, almoço, jantar, lanche, café",
+         "transporte": "táxi, corrida de aplicativo, combustível, estacionamento, pedágio, passagem",
+         "hospedagem": "hotel, pousada, diária",
+         "material": "material de escritório, cabo, adaptador, peça de equipamento",
+         "software": "licença ou assinatura de programa, banco de imagens, ferramenta online",
+         "pessoal": "despesa pessoal: presente, multa, bebida alcoólica, item para a casa ou a família",
+         "outro": "curso, evento ou algo que não se encaixa nas outras"
+        }
+       },
+       "i5_0": {
+        "type": "choice",
+        "instructions": "O que fazer com este pedido de reembolso, pela política da empresa? Regras, nesta ordem: 1) sem comprovante → recusar; 2) despesa pessoal ou proibida (bebida alcoólica, multa de trânsito, presente para familiar, item de uso pessoal) → recusar; 3) acima do limite da categoria → revisar; 4) categoria declarada não combina com a descrição, ou justificativa vaga ou em branco → revisar; 5) tudo certo → aprovar.\n\nPedido de reembolso: «Licença mensal do pacote de fontes Pro — valor R$ 59,90 — categoria declarada: Software — justificativa: \"Criação de peças para a campanha da cliente Lume Café\" — acima do limite da categoria (R$ 100,00): não — comprovante anexado: sim»",
+        "criteria": {
+         "aprovar": "tem comprovante, está dentro do limite, a categoria combina e o motivo de trabalho é claro",
+         "revisar": "acima do limite, categoria declarada errada, ou justificativa vaga ou em branco",
+         "recusar": "sem comprovante, ou despesa pessoal ou proibida pela política (bebida alcoólica, multa, presente, item pessoal)"
+        }
+       },
+       "i5_1": {
+        "type": "noul",
+        "instructions": "A justificativa é vaga, genérica, está em branco ou não explica o motivo de trabalho da despesa (ex.: \"reunião\", \"necessário\", \"comemoração\", \"data especial\")? Justificativa boa cita o cliente, o projeto, o evento ou a viagem.\n\nPedido de reembolso: «Licença mensal do pacote de fontes Pro — valor R$ 59,90 — categoria declarada: Software — justificativa: \"Criação de peças para a campanha da cliente Lume Café\" — acima do limite da categoria (R$ 100,00): não — comprovante anexado: sim»"
+       },
+       "i5_2": {
+        "type": "choice",
+        "instructions": "Pela descrição da despesa, qual é a categoria real dela (independente da categoria que a pessoa declarou)?\n\nPedido de reembolso: «Licença mensal do pacote de fontes Pro — valor R$ 59,90 — categoria declarada: Software — justificativa: \"Criação de peças para a campanha da cliente Lume Café\" — acima do limite da categoria (R$ 100,00): não — comprovante anexado: sim»",
+        "criteria": {
+         "alimentacao": "refeição, almoço, jantar, lanche, café",
+         "transporte": "táxi, corrida de aplicativo, combustível, estacionamento, pedágio, passagem",
+         "hospedagem": "hotel, pousada, diária",
+         "material": "material de escritório, cabo, adaptador, peça de equipamento",
+         "software": "licença ou assinatura de programa, banco de imagens, ferramenta online",
+         "pessoal": "despesa pessoal: presente, multa, bebida alcoólica, item para a casa ou a família",
+         "outro": "curso, evento ou algo que não se encaixa nas outras"
+        }
+       },
+       "i6_0": {
+        "type": "choice",
+        "instructions": "O que fazer com este pedido de reembolso, pela política da empresa? Regras, nesta ordem: 1) sem comprovante → recusar; 2) despesa pessoal ou proibida (bebida alcoólica, multa de trânsito, presente para familiar, item de uso pessoal) → recusar; 3) acima do limite da categoria → revisar; 4) categoria declarada não combina com a descrição, ou justificativa vaga ou em branco → revisar; 5) tudo certo → aprovar.\n\nPedido de reembolso: «Cabo USB-C e adaptador HDMI — valor R$ 72,00 — categoria declarada: Alimentação — justificativa: \"Instalação do monitor na reunião com a cliente Lume Café\" — acima do limite da categoria (R$ 150,00): não — comprovante anexado: sim»",
+        "criteria": {
+         "aprovar": "tem comprovante, está dentro do limite, a categoria combina e o motivo de trabalho é claro",
+         "revisar": "acima do limite, categoria declarada errada, ou justificativa vaga ou em branco",
+         "recusar": "sem comprovante, ou despesa pessoal ou proibida pela política (bebida alcoólica, multa, presente, item pessoal)"
+        }
+       },
+       "i6_1": {
+        "type": "noul",
+        "instructions": "A justificativa é vaga, genérica, está em branco ou não explica o motivo de trabalho da despesa (ex.: \"reunião\", \"necessário\", \"comemoração\", \"data especial\")? Justificativa boa cita o cliente, o projeto, o evento ou a viagem.\n\nPedido de reembolso: «Cabo USB-C e adaptador HDMI — valor R$ 72,00 — categoria declarada: Alimentação — justificativa: \"Instalação do monitor na reunião com a cliente Lume Café\" — acima do limite da categoria (R$ 150,00): não — comprovante anexado: sim»"
+       },
+       "i6_2": {
+        "type": "choice",
+        "instructions": "Pela descrição da despesa, qual é a categoria real dela (independente da categoria que a pessoa declarou)?\n\nPedido de reembolso: «Cabo USB-C e adaptador HDMI — valor R$ 72,00 — categoria declarada: Alimentação — justificativa: \"Instalação do monitor na reunião com a cliente Lume Café\" — acima do limite da categoria (R$ 150,00): não — comprovante anexado: sim»",
+        "criteria": {
+         "alimentacao": "refeição, almoço, jantar, lanche, café",
+         "transporte": "táxi, corrida de aplicativo, combustível, estacionamento, pedágio, passagem",
+         "hospedagem": "hotel, pousada, diária",
+         "material": "material de escritório, cabo, adaptador, peça de equipamento",
+         "software": "licença ou assinatura de programa, banco de imagens, ferramenta online",
+         "pessoal": "despesa pessoal: presente, multa, bebida alcoólica, item para a casa ou a família",
+         "outro": "curso, evento ou algo que não se encaixa nas outras"
+        }
+       },
+       "i7_0": {
+        "type": "choice",
+        "instructions": "O que fazer com este pedido de reembolso, pela política da empresa? Regras, nesta ordem: 1) sem comprovante → recusar; 2) despesa pessoal ou proibida (bebida alcoólica, multa de trânsito, presente para familiar, item de uso pessoal) → recusar; 3) acima do limite da categoria → revisar; 4) categoria declarada não combina com a descrição, ou justificativa vaga ou em branco → revisar; 5) tudo certo → aprovar.\n\nPedido de reembolso: «Curso online de direção de fotografia — valor R$ 340,00 — categoria declarada: Outro — justificativa: \"Curso para o projeto de catálogo da Padaria Pão Dourado\" — acima do limite da categoria (R$ 400,00): não — comprovante anexado: sim»",
+        "criteria": {
+         "aprovar": "tem comprovante, está dentro do limite, a categoria combina e o motivo de trabalho é claro",
+         "revisar": "acima do limite, categoria declarada errada, ou justificativa vaga ou em branco",
+         "recusar": "sem comprovante, ou despesa pessoal ou proibida pela política (bebida alcoólica, multa, presente, item pessoal)"
+        }
+       },
+       "i7_1": {
+        "type": "noul",
+        "instructions": "A justificativa é vaga, genérica, está em branco ou não explica o motivo de trabalho da despesa (ex.: \"reunião\", \"necessário\", \"comemoração\", \"data especial\")? Justificativa boa cita o cliente, o projeto, o evento ou a viagem.\n\nPedido de reembolso: «Curso online de direção de fotografia — valor R$ 340,00 — categoria declarada: Outro — justificativa: \"Curso para o projeto de catálogo da Padaria Pão Dourado\" — acima do limite da categoria (R$ 400,00): não — comprovante anexado: sim»"
+       },
+       "i7_2": {
+        "type": "choice",
+        "instructions": "Pela descrição da despesa, qual é a categoria real dela (independente da categoria que a pessoa declarou)?\n\nPedido de reembolso: «Curso online de direção de fotografia — valor R$ 340,00 — categoria declarada: Outro — justificativa: \"Curso para o projeto de catálogo da Padaria Pão Dourado\" — acima do limite da categoria (R$ 400,00): não — comprovante anexado: sim»",
+        "criteria": {
+         "alimentacao": "refeição, almoço, jantar, lanche, café",
+         "transporte": "táxi, corrida de aplicativo, combustível, estacionamento, pedágio, passagem",
+         "hospedagem": "hotel, pousada, diária",
+         "material": "material de escritório, cabo, adaptador, peça de equipamento",
+         "software": "licença ou assinatura de programa, banco de imagens, ferramenta online",
+         "pessoal": "despesa pessoal: presente, multa, bebida alcoólica, item para a casa ou a família",
+         "outro": "curso, evento ou algo que não se encaixa nas outras"
+        }
+       },
+       "i8_0": {
+        "type": "choice",
+        "instructions": "O que fazer com este pedido de reembolso, pela política da empresa? Regras, nesta ordem: 1) sem comprovante → recusar; 2) despesa pessoal ou proibida (bebida alcoólica, multa de trânsito, presente para familiar, item de uso pessoal) → recusar; 3) acima do limite da categoria → revisar; 4) categoria declarada não combina com a descrição, ou justificativa vaga ou em branco → revisar; 5) tudo certo → aprovar.\n\nPedido de reembolso: «Táxi da reunião até o hotel — valor R$ 48,00 — categoria declarada: Alimentação — justificativa: \"Volta da reunião com a cliente Bella Sorveteria\" — acima do limite da categoria (R$ 80,00): não — comprovante anexado: sim»",
+        "criteria": {
+         "aprovar": "tem comprovante, está dentro do limite, a categoria combina e o motivo de trabalho é claro",
+         "revisar": "acima do limite, categoria declarada errada, ou justificativa vaga ou em branco",
+         "recusar": "sem comprovante, ou despesa pessoal ou proibida pela política (bebida alcoólica, multa, presente, item pessoal)"
+        }
+       },
+       "i8_1": {
+        "type": "noul",
+        "instructions": "A justificativa é vaga, genérica, está em branco ou não explica o motivo de trabalho da despesa (ex.: \"reunião\", \"necessário\", \"comemoração\", \"data especial\")? Justificativa boa cita o cliente, o projeto, o evento ou a viagem.\n\nPedido de reembolso: «Táxi da reunião até o hotel — valor R$ 48,00 — categoria declarada: Alimentação — justificativa: \"Volta da reunião com a cliente Bella Sorveteria\" — acima do limite da categoria (R$ 80,00): não — comprovante anexado: sim»"
+       },
+       "i8_2": {
+        "type": "choice",
+        "instructions": "Pela descrição da despesa, qual é a categoria real dela (independente da categoria que a pessoa declarou)?\n\nPedido de reembolso: «Táxi da reunião até o hotel — valor R$ 48,00 — categoria declarada: Alimentação — justificativa: \"Volta da reunião com a cliente Bella Sorveteria\" — acima do limite da categoria (R$ 80,00): não — comprovante anexado: sim»",
+        "criteria": {
+         "alimentacao": "refeição, almoço, jantar, lanche, café",
+         "transporte": "táxi, corrida de aplicativo, combustível, estacionamento, pedágio, passagem",
+         "hospedagem": "hotel, pousada, diária",
+         "material": "material de escritório, cabo, adaptador, peça de equipamento",
+         "software": "licença ou assinatura de programa, banco de imagens, ferramenta online",
+         "pessoal": "despesa pessoal: presente, multa, bebida alcoólica, item para a casa ou a família",
+         "outro": "curso, evento ou algo que não se encaixa nas outras"
+        }
+       },
+       "i9_0": {
+        "type": "choice",
+        "instructions": "O que fazer com este pedido de reembolso, pela política da empresa? Regras, nesta ordem: 1) sem comprovante → recusar; 2) despesa pessoal ou proibida (bebida alcoólica, multa de trânsito, presente para familiar, item de uso pessoal) → recusar; 3) acima do limite da categoria → revisar; 4) categoria declarada não combina com a descrição, ou justificativa vaga ou em branco → revisar; 5) tudo certo → aprovar.\n\nPedido de reembolso: «Cerveja e porções no jantar do time — valor R$ 180,00 — categoria declarada: Alimentação — justificativa: \"confraternização\" — acima do limite da categoria (R$ 120,00): não — comprovante anexado: sim»",
+        "criteria": {
+         "aprovar": "tem comprovante, está dentro do limite, a categoria combina e o motivo de trabalho é claro",
+         "revisar": "acima do limite, categoria declarada errada, ou justificativa vaga ou em branco",
+         "recusar": "sem comprovante, ou despesa pessoal ou proibida pela política (bebida alcoólica, multa, presente, item pessoal)"
+        }
+       },
+       "i9_1": {
+        "type": "noul",
+        "instructions": "A justificativa é vaga, genérica, está em branco ou não explica o motivo de trabalho da despesa (ex.: \"reunião\", \"necessário\", \"comemoração\", \"data especial\")? Justificativa boa cita o cliente, o projeto, o evento ou a viagem.\n\nPedido de reembolso: «Cerveja e porções no jantar do time — valor R$ 180,00 — categoria declarada: Alimentação — justificativa: \"confraternização\" — acima do limite da categoria (R$ 120,00): não — comprovante anexado: sim»"
+       },
+       "i9_2": {
+        "type": "choice",
+        "instructions": "Pela descrição da despesa, qual é a categoria real dela (independente da categoria que a pessoa declarou)?\n\nPedido de reembolso: «Cerveja e porções no jantar do time — valor R$ 180,00 — categoria declarada: Alimentação — justificativa: \"confraternização\" — acima do limite da categoria (R$ 120,00): não — comprovante anexado: sim»",
+        "criteria": {
+         "alimentacao": "refeição, almoço, jantar, lanche, café",
+         "transporte": "táxi, corrida de aplicativo, combustível, estacionamento, pedágio, passagem",
+         "hospedagem": "hotel, pousada, diária",
+         "material": "material de escritório, cabo, adaptador, peça de equipamento",
+         "software": "licença ou assinatura de programa, banco de imagens, ferramenta online",
+         "pessoal": "despesa pessoal: presente, multa, bebida alcoólica, item para a casa ou a família",
+         "outro": "curso, evento ou algo que não se encaixa nas outras"
+        }
+       },
+       "i10_0": {
+        "type": "choice",
+        "instructions": "O que fazer com este pedido de reembolso, pela política da empresa? Regras, nesta ordem: 1) sem comprovante → recusar; 2) despesa pessoal ou proibida (bebida alcoólica, multa de trânsito, presente para familiar, item de uso pessoal) → recusar; 3) acima do limite da categoria → revisar; 4) categoria declarada não combina com a descrição, ou justificativa vaga ou em branco → revisar; 5) tudo certo → aprovar.\n\nPedido de reembolso: «Almoço com o cliente Café Serra Alta — valor R$ 85,00 — categoria declarada: Alimentação — justificativa: \"Apresentação da proposta de catálogo ao Café Serra Alta\" — acima do limite da categoria (R$ 120,00): não — comprovante anexado: não»",
+        "criteria": {
+         "aprovar": "tem comprovante, está dentro do limite, a categoria combina e o motivo de trabalho é claro",
+         "revisar": "acima do limite, categoria declarada errada, ou justificativa vaga ou em branco",
+         "recusar": "sem comprovante, ou despesa pessoal ou proibida pela política (bebida alcoólica, multa, presente, item pessoal)"
+        }
+       },
+       "i10_1": {
+        "type": "noul",
+        "instructions": "A justificativa é vaga, genérica, está em branco ou não explica o motivo de trabalho da despesa (ex.: \"reunião\", \"necessário\", \"comemoração\", \"data especial\")? Justificativa boa cita o cliente, o projeto, o evento ou a viagem.\n\nPedido de reembolso: «Almoço com o cliente Café Serra Alta — valor R$ 85,00 — categoria declarada: Alimentação — justificativa: \"Apresentação da proposta de catálogo ao Café Serra Alta\" — acima do limite da categoria (R$ 120,00): não — comprovante anexado: não»"
+       },
+       "i10_2": {
+        "type": "choice",
+        "instructions": "Pela descrição da despesa, qual é a categoria real dela (independente da categoria que a pessoa declarou)?\n\nPedido de reembolso: «Almoço com o cliente Café Serra Alta — valor R$ 85,00 — categoria declarada: Alimentação — justificativa: \"Apresentação da proposta de catálogo ao Café Serra Alta\" — acima do limite da categoria (R$ 120,00): não — comprovante anexado: não»",
+        "criteria": {
+         "alimentacao": "refeição, almoço, jantar, lanche, café",
+         "transporte": "táxi, corrida de aplicativo, combustível, estacionamento, pedágio, passagem",
+         "hospedagem": "hotel, pousada, diária",
+         "material": "material de escritório, cabo, adaptador, peça de equipamento",
+         "software": "licença ou assinatura de programa, banco de imagens, ferramenta online",
+         "pessoal": "despesa pessoal: presente, multa, bebida alcoólica, item para a casa ou a família",
+         "outro": "curso, evento ou algo que não se encaixa nas outras"
+        }
+       }
+      }
+     },
+     "esperado": {
+      "i0_0": "aprovar",
+      "i0_1": false,
+      "i0_2": "alimentacao",
+      "i1_0": "aprovar",
+      "i1_1": false,
+      "i1_2": "transporte",
+      "i2_0": "revisar",
+      "i2_1": false,
+      "i2_2": "hospedagem",
+      "i3_0": "revisar",
+      "i3_1": true,
+      "i3_2": "alimentacao",
+      "i4_0": "recusar",
+      "i4_1": true,
+      "i4_2": "pessoal",
+      "i5_0": "aprovar",
+      "i5_1": false,
+      "i5_2": "software",
+      "i6_0": "revisar",
+      "i6_1": false,
+      "i6_2": "material",
+      "i7_0": "aprovar",
+      "i7_1": false,
+      "i7_2": "outro",
+      "i8_0": "revisar",
+      "i8_1": false,
+      "i8_2": "transporte",
+      "i9_0": "recusar",
+      "i9_1": true,
+      "i9_2": "pessoal",
+      "i10_0": "recusar",
+      "i10_1": false,
+      "i10_2": "alimentacao"
+     }
+    }
+   ],
+   "smoke": {
+    "state": {
+     "contexto": {
+      "empresa": "Agência Vitrine Digital (fictícia), 40 pessoas, reembolsos pagos todo dia 5",
+      "limites": [
+       "Alimentação: até R$ 120,00 por pedido",
+       "Transporte: até R$ 200,00 por pedido",
+       "Hospedagem: até R$ 900,00 por pedido",
+       "Material: até R$ 300,00 por pedido",
+       "Software: até R$ 250,00 por pedido",
+       "Outros: até R$ 150,00 por pedido"
+      ],
+      "politica": "não reembolsa bebida alcoólica, multa, presente nem item de uso pessoal; todo pedido precisa de comprovante"
+     },
+     "tarefa": "Cada pedido de reembolso é aprovado, vai para o gestor ou é recusado pela política da empresa, com a justificativa fraca e a categoria errada à vista.",
+     "observacao": "validação de schema do modelo no ALR"
+    },
+    "questions": {
+     "veredito": {
+      "type": "choice",
+      "instructions": "O que fazer com este pedido de reembolso, pela política da empresa? Regras, nesta ordem: 1) sem comprovante → recusar; 2) despesa pessoal ou proibida (bebida alcoólica, multa de trânsito, presente para familiar, item de uso pessoal) → recusar; 3) acima do limite da categoria → revisar; 4) categoria declarada não combina com a descrição, ou justificativa vaga ou em branco → revisar; 5) tudo certo → aprovar.",
+      "criteria": {
+       "aprovar": "tem comprovante, está dentro do limite, a categoria combina e o motivo de trabalho é claro",
+       "revisar": "acima do limite, categoria declarada errada, ou justificativa vaga ou em branco",
+       "recusar": "sem comprovante, ou despesa pessoal ou proibida pela política (bebida alcoólica, multa, presente, item pessoal)"
+      }
+     },
+     "justificativa_fraca": {
+      "type": "noul",
+      "instructions": "A justificativa é vaga, genérica, está em branco ou não explica o motivo de trabalho da despesa (ex.: \"reunião\", \"necessário\", \"comemoração\", \"data especial\")? Justificativa boa cita o cliente, o projeto, o evento ou a viagem."
+     },
+     "categoria_real": {
+      "type": "choice",
+      "instructions": "Pela descrição da despesa, qual é a categoria real dela (independente da categoria que a pessoa declarou)?",
+      "criteria": {
+       "alimentacao": "refeição, almoço, jantar, lanche, café",
+       "transporte": "táxi, corrida de aplicativo, combustível, estacionamento, pedágio, passagem",
+       "hospedagem": "hotel, pousada, diária",
+       "material": "material de escritório, cabo, adaptador, peça de equipamento",
+       "software": "licença ou assinatura de programa, banco de imagens, ferramenta online",
+       "pessoal": "despesa pessoal: presente, multa, bebida alcoólica, item para a casa ou a família",
+       "outro": "curso, evento ou algo que não se encaixa nas outras"
+      }
+     }
+    }
+   },
+   "erro": null
+  },
+  {
+   "n": 68,
+   "id": "arquivos-blind11",
+   "tipo": "modelo",
+   "titulo": "File Organizer (blind 11)",
+   "emoji": "🗂️",
+   "categoria": "dados",
+   "resumo": "Every file in the Downloads folder goes to the right folder by what it IS, not by its extension, and junk is marked for deletion.",
+   "modelo": true,
+   "motor": "fluxo",
+   "decisoes": 2,
+   "origem": "exemplos",
+   "com_gabarito": true,
+   "casos": [
+    {
+     "request": {
+      "state": {
+       "contexto": {
+        "pessoa": "Marina Couto, fotógrafa autônoma (Studio Couto, fictício)",
+        "pasta": "Downloads com 2 anos de arquivos de trabalho e da vida pessoal misturados"
+       },
+       "tarefa": "Cada arquivo da pasta Downloads vai para a pasta certa pelo que ele É, não pela extensão, e o lixo é marcado para apagar."
+      },
+      "questions": {
+       "i0_0": {
+        "type": "choice",
+        "instructions": "Em qual pasta este arquivo deve ficar? Leia o nome e o trecho do conteúdo, não só a extensão. Regras: contrato, aditivo ou distrato → contratos, mesmo quando é de um cliente; foto de trabalho feita para cliente → projetos; foto pessoal ou de família → fotos pessoais; proposta, briefing ou cronograma de cliente → projetos; nota, boleto, extrato, recibo e imposto → financeiro; instalador já usado, cópia repetida \"(1)\", download incompleto e propaganda → lixo.\n\nArquivo: «Arquivo \"Contrato_Zenith_Studio_assinado.pdf\" (920 KB, de 09/10/2026) — conteúdo: CONTRATO DE SERVIÇOS · estúdio de fotografia Zenith · vigência 12 meses · assinado pelas partes»",
+        "criteria": {
+         "financeiro": "nota fiscal, boleto, extrato, recibo, comprovante, guia de imposto",
+         "contratos": "contrato, aditivo, distrato, termo assinado",
+         "projetos": "briefing, proposta, orçamento enviado a cliente, cronograma, fotos e arquivos de um trabalho para cliente (o contrato assinado vai para Contratos)",
+         "documentos_pessoais": "RG, CNH, CPF, passaporte, certidão, comprovante de endereço",
+         "fotos": "fotos de família, viagem, festa, amigos e bichos de estimação",
+         "estudos": "apostila, aula, anotação de curso, e-book, artigo para aprender",
+         "lixo": "instalador já usado, cópia repetida com \"(1)\", download incompleto, arquivo temporário, propaganda"
+        }
+       },
+       "i0_1": {
+        "type": "noul",
+        "instructions": "Este arquivo pode ir para a lixeira sem perder nada? Sim para: instalador já usado, cópia repetida de um arquivo que já existe (nome com \"(1)\", mesmo que seja cópia de um contrato: o original fica), download incompleto, arquivo temporário, propaganda. Não para o original de documentos, contratos, notas, trabalhos de cliente e fotos pessoais.\n\nArquivo: «Arquivo \"Contrato_Zenith_Studio_assinado.pdf\" (920 KB, de 09/10/2026) — conteúdo: CONTRATO DE SERVIÇOS · estúdio de fotografia Zenith · vigência 12 meses · assinado pelas partes»"
+       },
+       "i1_0": {
+        "type": "choice",
+        "instructions": "Em qual pasta este arquivo deve ficar? Leia o nome e o trecho do conteúdo, não só a extensão. Regras: contrato, aditivo ou distrato → contratos, mesmo quando é de um cliente; foto de trabalho feita para cliente → projetos; foto pessoal ou de família → fotos pessoais; proposta, briefing ou cronograma de cliente → projetos; nota, boleto, extrato, recibo e imposto → financeiro; instalador já usado, cópia repetida \"(1)\", download incompleto e propaganda → lixo.\n\nArquivo: «Arquivo \"proposta_editorial_Lume_Cafe.pdf\" (340 KB, de 10/10/2026) — conteúdo: Proposta de ensaio gastronômico para o Lume Café · 3 diárias · entrega em 20/10»",
+        "criteria": {
+         "financeiro": "nota fiscal, boleto, extrato, recibo, comprovante, guia de imposto",
+         "contratos": "contrato, aditivo, distrato, termo assinado",
+         "projetos": "briefing, proposta, orçamento enviado a cliente, cronograma, fotos e arquivos de um trabalho para cliente (o contrato assinado vai para Contratos)",
+         "documentos_pessoais": "RG, CNH, CPF, passaporte, certidão, comprovante de endereço",
+         "fotos": "fotos de família, viagem, festa, amigos e bichos de estimação",
+         "estudos": "apostila, aula, anotação de curso, e-book, artigo para aprender",
+         "lixo": "instalador já usado, cópia repetida com \"(1)\", download incompleto, arquivo temporário, propaganda"
+        }
+       },
+       "i1_1": {
+        "type": "noul",
+        "instructions": "Este arquivo pode ir para a lixeira sem perder nada? Sim para: instalador já usado, cópia repetida de um arquivo que já existe (nome com \"(1)\", mesmo que seja cópia de um contrato: o original fica), download incompleto, arquivo temporário, propaganda. Não para o original de documentos, contratos, notas, trabalhos de cliente e fotos pessoais.\n\nArquivo: «Arquivo \"proposta_editorial_Lume_Cafe.pdf\" (340 KB, de 10/10/2026) — conteúdo: Proposta de ensaio gastronômico para o Lume Café · 3 diárias · entrega em 20/10»"
+       },
+       "i2_0": {
+        "type": "choice",
+        "instructions": "Em qual pasta este arquivo deve ficar? Leia o nome e o trecho do conteúdo, não só a extensão. Regras: contrato, aditivo ou distrato → contratos, mesmo quando é de um cliente; foto de trabalho feita para cliente → projetos; foto pessoal ou de família → fotos pessoais; proposta, briefing ou cronograma de cliente → projetos; nota, boleto, extrato, recibo e imposto → financeiro; instalador já usado, cópia repetida \"(1)\", download incompleto e propaganda → lixo.\n\nArquivo: «Arquivo \"IMG_20260914_familia.jpg\" (4,1 MB, de 14/09/2026) — conteúdo: foto de aniversário da minha irmã com os sobrinhos na varanda»",
+        "criteria": {
+         "financeiro": "nota fiscal, boleto, extrato, recibo, comprovante, guia de imposto",
+         "contratos": "contrato, aditivo, distrato, termo assinado",
+         "projetos": "briefing, proposta, orçamento enviado a cliente, cronograma, fotos e arquivos de um trabalho para cliente (o contrato assinado vai para Contratos)",
+         "documentos_pessoais": "RG, CNH, CPF, passaporte, certidão, comprovante de endereço",
+         "fotos": "fotos de família, viagem, festa, amigos e bichos de estimação",
+         "estudos": "apostila, aula, anotação de curso, e-book, artigo para aprender",
+         "lixo": "instalador já usado, cópia repetida com \"(1)\", download incompleto, arquivo temporário, propaganda"
+        }
+       },
+       "i2_1": {
+        "type": "noul",
+        "instructions": "Este arquivo pode ir para a lixeira sem perder nada? Sim para: instalador já usado, cópia repetida de um arquivo que já existe (nome com \"(1)\", mesmo que seja cópia de um contrato: o original fica), download incompleto, arquivo temporário, propaganda. Não para o original de documentos, contratos, notas, trabalhos de cliente e fotos pessoais.\n\nArquivo: «Arquivo \"IMG_20260914_familia.jpg\" (4,1 MB, de 14/09/2026) — conteúdo: foto de aniversário da minha irmã com os sobrinhos na varanda»"
+       },
+       "i3_0": {
+        "type": "choice",
+        "instructions": "Em qual pasta este arquivo deve ficar? Leia o nome e o trecho do conteúdo, não só a extensão. Regras: contrato, aditivo ou distrato → contratos, mesmo quando é de um cliente; foto de trabalho feita para cliente → projetos; foto pessoal ou de família → fotos pessoais; proposta, briefing ou cronograma de cliente → projetos; nota, boleto, extrato, recibo e imposto → financeiro; instalador já usado, cópia repetida \"(1)\", download incompleto e propaganda → lixo.\n\nArquivo: «Arquivo \"CNH_Marina_Couto.pdf\" (280 KB, de 02/03/2026) — conteúdo: CARTEIRA NACIONAL DE HABILITAÇÃO · MARINA COUTO · categoria AB»",
+        "criteria": {
+         "financeiro": "nota fiscal, boleto, extrato, recibo, comprovante, guia de imposto",
+         "contratos": "contrato, aditivo, distrato, termo assinado",
+         "projetos": "briefing, proposta, orçamento enviado a cliente, cronograma, fotos e arquivos de um trabalho para cliente (o contrato assinado vai para Contratos)",
+         "documentos_pessoais": "RG, CNH, CPF, passaporte, certidão, comprovante de endereço",
+         "fotos": "fotos de família, viagem, festa, amigos e bichos de estimação",
+         "estudos": "apostila, aula, anotação de curso, e-book, artigo para aprender",
+         "lixo": "instalador já usado, cópia repetida com \"(1)\", download incompleto, arquivo temporário, propaganda"
+        }
+       },
+       "i3_1": {
+        "type": "noul",
+        "instructions": "Este arquivo pode ir para a lixeira sem perder nada? Sim para: instalador já usado, cópia repetida de um arquivo que já existe (nome com \"(1)\", mesmo que seja cópia de um contrato: o original fica), download incompleto, arquivo temporário, propaganda. Não para o original de documentos, contratos, notas, trabalhos de cliente e fotos pessoais.\n\nArquivo: «Arquivo \"CNH_Marina_Couto.pdf\" (280 KB, de 02/03/2026) — conteúdo: CARTEIRA NACIONAL DE HABILITAÇÃO · MARINA COUTO · categoria AB»"
+       },
+       "i4_0": {
+        "type": "choice",
+        "instructions": "Em qual pasta este arquivo deve ficar? Leia o nome e o trecho do conteúdo, não só a extensão. Regras: contrato, aditivo ou distrato → contratos, mesmo quando é de um cliente; foto de trabalho feita para cliente → projetos; foto pessoal ou de família → fotos pessoais; proposta, briefing ou cronograma de cliente → projetos; nota, boleto, extrato, recibo e imposto → financeiro; instalador já usado, cópia repetida \"(1)\", download incompleto e propaganda → lixo.\n\nArquivo: «Arquivo \"apostila_iluminacao_estudio.pdf\" (6,4 MB, de 20/08/2026) — conteúdo: Apostila do curso de iluminação de estúdio · aula 3 · exercícios»",
+        "criteria": {
+         "financeiro": "nota fiscal, boleto, extrato, recibo, comprovante, guia de imposto",
+         "contratos": "contrato, aditivo, distrato, termo assinado",
+         "projetos": "briefing, proposta, orçamento enviado a cliente, cronograma, fotos e arquivos de um trabalho para cliente (o contrato assinado vai para Contratos)",
+         "documentos_pessoais": "RG, CNH, CPF, passaporte, certidão, comprovante de endereço",
+         "fotos": "fotos de família, viagem, festa, amigos e bichos de estimação",
+         "estudos": "apostila, aula, anotação de curso, e-book, artigo para aprender",
+         "lixo": "instalador já usado, cópia repetida com \"(1)\", download incompleto, arquivo temporário, propaganda"
+        }
+       },
+       "i4_1": {
+        "type": "noul",
+        "instructions": "Este arquivo pode ir para a lixeira sem perder nada? Sim para: instalador já usado, cópia repetida de um arquivo que já existe (nome com \"(1)\", mesmo que seja cópia de um contrato: o original fica), download incompleto, arquivo temporário, propaganda. Não para o original de documentos, contratos, notas, trabalhos de cliente e fotos pessoais.\n\nArquivo: «Arquivo \"apostila_iluminacao_estudio.pdf\" (6,4 MB, de 20/08/2026) — conteúdo: Apostila do curso de iluminação de estúdio · aula 3 · exercícios»"
+       },
+       "i5_0": {
+        "type": "choice",
+        "instructions": "Em qual pasta este arquivo deve ficar? Leia o nome e o trecho do conteúdo, não só a extensão. Regras: contrato, aditivo ou distrato → contratos, mesmo quando é de um cliente; foto de trabalho feita para cliente → projetos; foto pessoal ou de família → fotos pessoais; proposta, briefing ou cronograma de cliente → projetos; nota, boleto, extrato, recibo e imposto → financeiro; instalador já usado, cópia repetida \"(1)\", download incompleto e propaganda → lixo.\n\nArquivo: «Arquivo \"extrato_conta_out2026.pdf\" (210 KB, de 31/10/2026) — conteúdo: Extrato de conta corrente · outubro de 2026 · saldo e lançamentos»",
+        "criteria": {
+         "financeiro": "nota fiscal, boleto, extrato, recibo, comprovante, guia de imposto",
+         "contratos": "contrato, aditivo, distrato, termo assinado",
+         "projetos": "briefing, proposta, orçamento enviado a cliente, cronograma, fotos e arquivos de um trabalho para cliente (o contrato assinado vai para Contratos)",
+         "documentos_pessoais": "RG, CNH, CPF, passaporte, certidão, comprovante de endereço",
+         "fotos": "fotos de família, viagem, festa, amigos e bichos de estimação",
+         "estudos": "apostila, aula, anotação de curso, e-book, artigo para aprender",
+         "lixo": "instalador já usado, cópia repetida com \"(1)\", download incompleto, arquivo temporário, propaganda"
+        }
+       },
+       "i5_1": {
+        "type": "noul",
+        "instructions": "Este arquivo pode ir para a lixeira sem perder nada? Sim para: instalador já usado, cópia repetida de um arquivo que já existe (nome com \"(1)\", mesmo que seja cópia de um contrato: o original fica), download incompleto, arquivo temporário, propaganda. Não para o original de documentos, contratos, notas, trabalhos de cliente e fotos pessoais.\n\nArquivo: «Arquivo \"extrato_conta_out2026.pdf\" (210 KB, de 31/10/2026) — conteúdo: Extrato de conta corrente · outubro de 2026 · saldo e lançamentos»"
+       },
+       "i6_0": {
+        "type": "choice",
+        "instructions": "Em qual pasta este arquivo deve ficar? Leia o nome e o trecho do conteúdo, não só a extensão. Regras: contrato, aditivo ou distrato → contratos, mesmo quando é de um cliente; foto de trabalho feita para cliente → projetos; foto pessoal ou de família → fotos pessoais; proposta, briefing ou cronograma de cliente → projetos; nota, boleto, extrato, recibo e imposto → financeiro; instalador já usado, cópia repetida \"(1)\", download incompleto e propaganda → lixo.\n\nArquivo: «Arquivo \"setup_editor_v3_instalador.exe\" (58 MB, de 02/02/2026) — conteúdo: instalador do editor de vídeo · já instalado no computador»",
+        "criteria": {
+         "financeiro": "nota fiscal, boleto, extrato, recibo, comprovante, guia de imposto",
+         "contratos": "contrato, aditivo, distrato, termo assinado",
+         "projetos": "briefing, proposta, orçamento enviado a cliente, cronograma, fotos e arquivos de um trabalho para cliente (o contrato assinado vai para Contratos)",
+         "documentos_pessoais": "RG, CNH, CPF, passaporte, certidão, comprovante de endereço",
+         "fotos": "fotos de família, viagem, festa, amigos e bichos de estimação",
+         "estudos": "apostila, aula, anotação de curso, e-book, artigo para aprender",
+         "lixo": "instalador já usado, cópia repetida com \"(1)\", download incompleto, arquivo temporário, propaganda"
+        }
+       },
+       "i6_1": {
+        "type": "noul",
+        "instructions": "Este arquivo pode ir para a lixeira sem perder nada? Sim para: instalador já usado, cópia repetida de um arquivo que já existe (nome com \"(1)\", mesmo que seja cópia de um contrato: o original fica), download incompleto, arquivo temporário, propaganda. Não para o original de documentos, contratos, notas, trabalhos de cliente e fotos pessoais.\n\nArquivo: «Arquivo \"setup_editor_v3_instalador.exe\" (58 MB, de 02/02/2026) — conteúdo: instalador do editor de vídeo · já instalado no computador»"
+       },
+       "i7_0": {
+        "type": "choice",
+        "instructions": "Em qual pasta este arquivo deve ficar? Leia o nome e o trecho do conteúdo, não só a extensão. Regras: contrato, aditivo ou distrato → contratos, mesmo quando é de um cliente; foto de trabalho feita para cliente → projetos; foto pessoal ou de família → fotos pessoais; proposta, briefing ou cronograma de cliente → projetos; nota, boleto, extrato, recibo e imposto → financeiro; instalador já usado, cópia repetida \"(1)\", download incompleto e propaganda → lixo.\n\nArquivo: «Arquivo \"Contrato_Zenith_Studio_assinado (1).pdf\" (920 KB, de 09/10/2026) — conteúdo: CONTRATO DE SERVIÇOS · estúdio de fotografia Zenith · vigência 12 meses · assinado pelas partes»",
+        "criteria": {
+         "financeiro": "nota fiscal, boleto, extrato, recibo, comprovante, guia de imposto",
+         "contratos": "contrato, aditivo, distrato, termo assinado",
+         "projetos": "briefing, proposta, orçamento enviado a cliente, cronograma, fotos e arquivos de um trabalho para cliente (o contrato assinado vai para Contratos)",
+         "documentos_pessoais": "RG, CNH, CPF, passaporte, certidão, comprovante de endereço",
+         "fotos": "fotos de família, viagem, festa, amigos e bichos de estimação",
+         "estudos": "apostila, aula, anotação de curso, e-book, artigo para aprender",
+         "lixo": "instalador já usado, cópia repetida com \"(1)\", download incompleto, arquivo temporário, propaganda"
+        }
+       },
+       "i7_1": {
+        "type": "noul",
+        "instructions": "Este arquivo pode ir para a lixeira sem perder nada? Sim para: instalador já usado, cópia repetida de um arquivo que já existe (nome com \"(1)\", mesmo que seja cópia de um contrato: o original fica), download incompleto, arquivo temporário, propaganda. Não para o original de documentos, contratos, notas, trabalhos de cliente e fotos pessoais.\n\nArquivo: «Arquivo \"Contrato_Zenith_Studio_assinado (1).pdf\" (920 KB, de 09/10/2026) — conteúdo: CONTRATO DE SERVIÇOS · estúdio de fotografia Zenith · vigência 12 meses · assinado pelas partes»"
+       },
+       "i8_0": {
+        "type": "choice",
+        "instructions": "Em qual pasta este arquivo deve ficar? Leia o nome e o trecho do conteúdo, não só a extensão. Regras: contrato, aditivo ou distrato → contratos, mesmo quando é de um cliente; foto de trabalho feita para cliente → projetos; foto pessoal ou de família → fotos pessoais; proposta, briefing ou cronograma de cliente → projetos; nota, boleto, extrato, recibo e imposto → financeiro; instalador já usado, cópia repetida \"(1)\", download incompleto e propaganda → lixo.\n\nArquivo: «Arquivo \"cronograma_campanha_Raio_Marketing.pdf\" (260 KB, de 12/10/2026) — conteúdo: Cronograma de entregas da campanha para o cliente Raio Marketing · semana 1 a 4»",
+        "criteria": {
+         "financeiro": "nota fiscal, boleto, extrato, recibo, comprovante, guia de imposto",
+         "contratos": "contrato, aditivo, distrato, termo assinado",
+         "projetos": "briefing, proposta, orçamento enviado a cliente, cronograma, fotos e arquivos de um trabalho para cliente (o contrato assinado vai para Contratos)",
+         "documentos_pessoais": "RG, CNH, CPF, passaporte, certidão, comprovante de endereço",
+         "fotos": "fotos de família, viagem, festa, amigos e bichos de estimação",
+         "estudos": "apostila, aula, anotação de curso, e-book, artigo para aprender",
+         "lixo": "instalador já usado, cópia repetida com \"(1)\", download incompleto, arquivo temporário, propaganda"
+        }
+       },
+       "i8_1": {
+        "type": "noul",
+        "instructions": "Este arquivo pode ir para a lixeira sem perder nada? Sim para: instalador já usado, cópia repetida de um arquivo que já existe (nome com \"(1)\", mesmo que seja cópia de um contrato: o original fica), download incompleto, arquivo temporário, propaganda. Não para o original de documentos, contratos, notas, trabalhos de cliente e fotos pessoais.\n\nArquivo: «Arquivo \"cronograma_campanha_Raio_Marketing.pdf\" (260 KB, de 12/10/2026) — conteúdo: Cronograma de entregas da campanha para o cliente Raio Marketing · semana 1 a 4»"
+       },
+       "i9_0": {
+        "type": "choice",
+        "instructions": "Em qual pasta este arquivo deve ficar? Leia o nome e o trecho do conteúdo, não só a extensão. Regras: contrato, aditivo ou distrato → contratos, mesmo quando é de um cliente; foto de trabalho feita para cliente → projetos; foto pessoal ou de família → fotos pessoais; proposta, briefing ou cronograma de cliente → projetos; nota, boleto, extrato, recibo e imposto → financeiro; instalador já usado, cópia repetida \"(1)\", download incompleto e propaganda → lixo.\n\nArquivo: «Arquivo \"temp_backup_antigo.tmp\" (0 KB, de 18/10/2026) — conteúdo: arquivo temporário vazio»",
+        "criteria": {
+         "financeiro": "nota fiscal, boleto, extrato, recibo, comprovante, guia de imposto",
+         "contratos": "contrato, aditivo, distrato, termo assinado",
+         "projetos": "briefing, proposta, orçamento enviado a cliente, cronograma, fotos e arquivos de um trabalho para cliente (o contrato assinado vai para Contratos)",
+         "documentos_pessoais": "RG, CNH, CPF, passaporte, certidão, comprovante de endereço",
+         "fotos": "fotos de família, viagem, festa, amigos e bichos de estimação",
+         "estudos": "apostila, aula, anotação de curso, e-book, artigo para aprender",
+         "lixo": "instalador já usado, cópia repetida com \"(1)\", download incompleto, arquivo temporário, propaganda"
+        }
+       },
+       "i9_1": {
+        "type": "noul",
+        "instructions": "Este arquivo pode ir para a lixeira sem perder nada? Sim para: instalador já usado, cópia repetida de um arquivo que já existe (nome com \"(1)\", mesmo que seja cópia de um contrato: o original fica), download incompleto, arquivo temporário, propaganda. Não para o original de documentos, contratos, notas, trabalhos de cliente e fotos pessoais.\n\nArquivo: «Arquivo \"temp_backup_antigo.tmp\" (0 KB, de 18/10/2026) — conteúdo: arquivo temporário vazio»"
+       },
+       "i10_0": {
+        "type": "choice",
+        "instructions": "Em qual pasta este arquivo deve ficar? Leia o nome e o trecho do conteúdo, não só a extensão. Regras: contrato, aditivo ou distrato → contratos, mesmo quando é de um cliente; foto de trabalho feita para cliente → projetos; foto pessoal ou de família → fotos pessoais; proposta, briefing ou cronograma de cliente → projetos; nota, boleto, extrato, recibo e imposto → financeiro; instalador já usado, cópia repetida \"(1)\", download incompleto e propaganda → lixo.\n\nArquivo: «Arquivo \"aditivo_contrato_Flores_ME.pdf\" (190 KB, de 05/10/2026) — conteúdo: ADITIVO · altera o prazo do contrato para 18 meses · cliente Flores ME»",
+        "criteria": {
+         "financeiro": "nota fiscal, boleto, extrato, recibo, comprovante, guia de imposto",
+         "contratos": "contrato, aditivo, distrato, termo assinado",
+         "projetos": "briefing, proposta, orçamento enviado a cliente, cronograma, fotos e arquivos de um trabalho para cliente (o contrato assinado vai para Contratos)",
+         "documentos_pessoais": "RG, CNH, CPF, passaporte, certidão, comprovante de endereço",
+         "fotos": "fotos de família, viagem, festa, amigos e bichos de estimação",
+         "estudos": "apostila, aula, anotação de curso, e-book, artigo para aprender",
+         "lixo": "instalador já usado, cópia repetida com \"(1)\", download incompleto, arquivo temporário, propaganda"
+        }
+       },
+       "i10_1": {
+        "type": "noul",
+        "instructions": "Este arquivo pode ir para a lixeira sem perder nada? Sim para: instalador já usado, cópia repetida de um arquivo que já existe (nome com \"(1)\", mesmo que seja cópia de um contrato: o original fica), download incompleto, arquivo temporário, propaganda. Não para o original de documentos, contratos, notas, trabalhos de cliente e fotos pessoais.\n\nArquivo: «Arquivo \"aditivo_contrato_Flores_ME.pdf\" (190 KB, de 05/10/2026) — conteúdo: ADITIVO · altera o prazo do contrato para 18 meses · cliente Flores ME»"
+       },
+       "i11_0": {
+        "type": "choice",
+        "instructions": "Em qual pasta este arquivo deve ficar? Leia o nome e o trecho do conteúdo, não só a extensão. Regras: contrato, aditivo ou distrato → contratos, mesmo quando é de um cliente; foto de trabalho feita para cliente → projetos; foto pessoal ou de família → fotos pessoais; proposta, briefing ou cronograma de cliente → projetos; nota, boleto, extrato, recibo e imposto → financeiro; instalador já usado, cópia repetida \"(1)\", download incompleto e propaganda → lixo.\n\nArquivo: «Arquivo \"artigo_tecnica_retrato.pdf\" (1,2 MB, de 18/09/2026) — conteúdo: Artigo sobre luz natural para retrato · dicas de composição»",
+        "criteria": {
+         "financeiro": "nota fiscal, boleto, extrato, recibo, comprovante, guia de imposto",
+         "contratos": "contrato, aditivo, distrato, termo assinado",
+         "projetos": "briefing, proposta, orçamento enviado a cliente, cronograma, fotos e arquivos de um trabalho para cliente (o contrato assinado vai para Contratos)",
+         "documentos_pessoais": "RG, CNH, CPF, passaporte, certidão, comprovante de endereço",
+         "fotos": "fotos de família, viagem, festa, amigos e bichos de estimação",
+         "estudos": "apostila, aula, anotação de curso, e-book, artigo para aprender",
+         "lixo": "instalador já usado, cópia repetida com \"(1)\", download incompleto, arquivo temporário, propaganda"
+        }
+       },
+       "i11_1": {
+        "type": "noul",
+        "instructions": "Este arquivo pode ir para a lixeira sem perder nada? Sim para: instalador já usado, cópia repetida de um arquivo que já existe (nome com \"(1)\", mesmo que seja cópia de um contrato: o original fica), download incompleto, arquivo temporário, propaganda. Não para o original de documentos, contratos, notas, trabalhos de cliente e fotos pessoais.\n\nArquivo: «Arquivo \"artigo_tecnica_retrato.pdf\" (1,2 MB, de 18/09/2026) — conteúdo: Artigo sobre luz natural para retrato · dicas de composição»"
+       }
+      }
+     },
+     "esperado": {
+      "i0_0": "contratos",
+      "i0_1": false,
+      "i1_0": "projetos",
+      "i1_1": false,
+      "i2_0": "fotos",
+      "i2_1": false,
+      "i3_0": "documentos_pessoais",
+      "i3_1": false,
+      "i4_0": "estudos",
+      "i4_1": false,
+      "i5_0": "financeiro",
+      "i5_1": false,
+      "i6_0": "lixo",
+      "i6_1": true,
+      "i7_0": "lixo",
+      "i7_1": true,
+      "i8_0": "projetos",
+      "i8_1": false,
+      "i9_0": "lixo",
+      "i9_1": true,
+      "i10_0": "contratos",
+      "i10_1": false,
+      "i11_0": "estudos",
+      "i11_1": false
+     }
+    }
+   ],
+   "smoke": {
+    "state": {
+     "contexto": {
+      "pessoa": "Marina Couto, fotógrafa autônoma (Studio Couto, fictício)",
+      "pasta": "Downloads com 2 anos de arquivos de trabalho e da vida pessoal misturados"
+     },
+     "tarefa": "Cada arquivo da pasta Downloads vai para a pasta certa pelo que ele É, não pela extensão, e o lixo é marcado para apagar.",
+     "observacao": "validação de schema do modelo no ALR"
+    },
+    "questions": {
+     "pasta": {
+      "type": "choice",
+      "instructions": "Em qual pasta este arquivo deve ficar? Leia o nome e o trecho do conteúdo, não só a extensão. Regras: contrato, aditivo ou distrato → contratos, mesmo quando é de um cliente; foto de trabalho feita para cliente → projetos; foto pessoal ou de família → fotos pessoais; proposta, briefing ou cronograma de cliente → projetos; nota, boleto, extrato, recibo e imposto → financeiro; instalador já usado, cópia repetida \"(1)\", download incompleto e propaganda → lixo.",
+      "criteria": {
+       "financeiro": "nota fiscal, boleto, extrato, recibo, comprovante, guia de imposto",
+       "contratos": "contrato, aditivo, distrato, termo assinado",
+       "projetos": "briefing, proposta, orçamento enviado a cliente, cronograma, fotos e arquivos de um trabalho para cliente (o contrato assinado vai para Contratos)",
+       "documentos_pessoais": "RG, CNH, CPF, passaporte, certidão, comprovante de endereço",
+       "fotos": "fotos de família, viagem, festa, amigos e bichos de estimação",
+       "estudos": "apostila, aula, anotação de curso, e-book, artigo para aprender",
+       "lixo": "instalador já usado, cópia repetida com \"(1)\", download incompleto, arquivo temporário, propaganda"
+      }
+     },
+     "pode_apagar": {
+      "type": "noul",
+      "instructions": "Este arquivo pode ir para a lixeira sem perder nada? Sim para: instalador já usado, cópia repetida de um arquivo que já existe (nome com \"(1)\", mesmo que seja cópia de um contrato: o original fica), download incompleto, arquivo temporário, propaganda. Não para o original de documentos, contratos, notas, trabalhos de cliente e fotos pessoais."
+     }
+    }
+   },
+   "erro": null
+  },
+  {
+   "n": 56,
+   "id": "termos-blind11",
+   "tipo": "modelo",
+   "titulo": "Search Term Cleanup (blind 11)",
+   "emoji": "🧹",
+   "categoria": "vendas",
+   "resumo": "The Google Ads search term report goes through Jev: whatever never becomes a student is negated and the budget saved shows up at the end.",
+   "modelo": true,
+   "motor": "fluxo",
+   "decisoes": 2,
+   "origem": "exemplos",
+   "com_gabarito": true,
+   "casos": [
+    {
+     "request": {
+      "state": {
+       "contexto": {
+        "produto": "Fluent Já — curso de inglês online para adultos, com aulas ao vivo e gravadas, R$ 149 por mês",
+        "campanha": "Google Ads, rede de pesquisa, relatório de termos de busca dos últimos 30 dias",
+        "objetivo": "cortar os termos que gastam verba e nunca viram matrícula"
+       },
+       "tarefa": "O relatório de termos de busca do Google Ads passa pelo Jev: o que nunca vira aluno é negativado e a verba economizada aparece no fim."
+      },
+      "questions": {
+       "i0_0": {
+        "type": "choice",
+        "instructions": "O que fazer com este termo de busca na campanha do curso de inglês online para adultos? Regras: busca de quem quer fazer, comparar ou pagar um curso ou aula de inglês online → manter; busca por algo grátis, vaga de emprego, tradução ou significado de palavra, letra de música, outro idioma, curso presencial ou curso para crianças → negativar; termo genérico demais, em que não dá para saber se a pessoa quer um curso → revisar.\n\nTermo de busca: «inglês online com matrícula aberta»",
+        "criteria": {
+         "manter": "busca de quem quer fazer, comparar ou pagar um curso de inglês online para adultos",
+         "negativar": "busca que nunca vira aluno pagante: grátis, emprego, tradução, letra de música, outro idioma, presencial, infantil",
+         "revisar": "termo genérico ou ambíguo: não dá para saber se a pessoa quer um curso"
+        }
+       },
+       "i0_1": {
+        "type": "choice",
+        "instructions": "Qual é a intenção de quem fez esta busca?\n\nTermo de busca: «inglês online com matrícula aberta»",
+        "criteria": {
+         "comprar": "quer contratar um curso: preço, matrícula, inscrição, curso com certificado",
+         "pesquisar": "compara opções, quer saber se vale a pena, se é confiável ou como funciona",
+         "gratis": "quer algo de graça: aula, apostila, aplicativo ou material gratuito",
+         "emprego": "procura vaga ou trabalho (professor, tradutor)",
+         "traduzir": "quer traduzir um texto, uma palavra ou uma letra de música",
+         "outro": "outro idioma, outro público ou intenção que não dá para saber"
+        }
+       },
+       "i1_0": {
+        "type": "choice",
+        "instructions": "O que fazer com este termo de busca na campanha do curso de inglês online para adultos? Regras: busca de quem quer fazer, comparar ou pagar um curso ou aula de inglês online → manter; busca por algo grátis, vaga de emprego, tradução ou significado de palavra, letra de música, outro idioma, curso presencial ou curso para crianças → negativar; termo genérico demais, em que não dá para saber se a pessoa quer um curso → revisar.\n\nTermo de busca: «aula de inglês grátis para iniciantes»",
+        "criteria": {
+         "manter": "busca de quem quer fazer, comparar ou pagar um curso de inglês online para adultos",
+         "negativar": "busca que nunca vira aluno pagante: grátis, emprego, tradução, letra de música, outro idioma, presencial, infantil",
+         "revisar": "termo genérico ou ambíguo: não dá para saber se a pessoa quer um curso"
+        }
+       },
+       "i1_1": {
+        "type": "choice",
+        "instructions": "Qual é a intenção de quem fez esta busca?\n\nTermo de busca: «aula de inglês grátis para iniciantes»",
+        "criteria": {
+         "comprar": "quer contratar um curso: preço, matrícula, inscrição, curso com certificado",
+         "pesquisar": "compara opções, quer saber se vale a pena, se é confiável ou como funciona",
+         "gratis": "quer algo de graça: aula, apostila, aplicativo ou material gratuito",
+         "emprego": "procura vaga ou trabalho (professor, tradutor)",
+         "traduzir": "quer traduzir um texto, uma palavra ou uma letra de música",
+         "outro": "outro idioma, outro público ou intenção que não dá para saber"
+        }
+       },
+       "i2_0": {
+        "type": "choice",
+        "instructions": "O que fazer com este termo de busca na campanha do curso de inglês online para adultos? Regras: busca de quem quer fazer, comparar ou pagar um curso ou aula de inglês online → manter; busca por algo grátis, vaga de emprego, tradução ou significado de palavra, letra de música, outro idioma, curso presencial ou curso para crianças → negativar; termo genérico demais, em que não dá para saber se a pessoa quer um curso → revisar.\n\nTermo de busca: «salário de professor de inglês»",
+        "criteria": {
+         "manter": "busca de quem quer fazer, comparar ou pagar um curso de inglês online para adultos",
+         "negativar": "busca que nunca vira aluno pagante: grátis, emprego, tradução, letra de música, outro idioma, presencial, infantil",
+         "revisar": "termo genérico ou ambíguo: não dá para saber se a pessoa quer um curso"
+        }
+       },
+       "i2_1": {
+        "type": "choice",
+        "instructions": "Qual é a intenção de quem fez esta busca?\n\nTermo de busca: «salário de professor de inglês»",
+        "criteria": {
+         "comprar": "quer contratar um curso: preço, matrícula, inscrição, curso com certificado",
+         "pesquisar": "compara opções, quer saber se vale a pena, se é confiável ou como funciona",
+         "gratis": "quer algo de graça: aula, apostila, aplicativo ou material gratuito",
+         "emprego": "procura vaga ou trabalho (professor, tradutor)",
+         "traduzir": "quer traduzir um texto, uma palavra ou uma letra de música",
+         "outro": "outro idioma, outro público ou intenção que não dá para saber"
+        }
+       },
+       "i3_0": {
+        "type": "choice",
+        "instructions": "O que fazer com este termo de busca na campanha do curso de inglês online para adultos? Regras: busca de quem quer fazer, comparar ou pagar um curso ou aula de inglês online → manter; busca por algo grátis, vaga de emprego, tradução ou significado de palavra, letra de música, outro idioma, curso presencial ou curso para crianças → negativar; termo genérico demais, em que não dá para saber se a pessoa quer um curso → revisar.\n\nTermo de busca: «tradução de texto inglês português online»",
+        "criteria": {
+         "manter": "busca de quem quer fazer, comparar ou pagar um curso de inglês online para adultos",
+         "negativar": "busca que nunca vira aluno pagante: grátis, emprego, tradução, letra de música, outro idioma, presencial, infantil",
+         "revisar": "termo genérico ou ambíguo: não dá para saber se a pessoa quer um curso"
+        }
+       },
+       "i3_1": {
+        "type": "choice",
+        "instructions": "Qual é a intenção de quem fez esta busca?\n\nTermo de busca: «tradução de texto inglês português online»",
+        "criteria": {
+         "comprar": "quer contratar um curso: preço, matrícula, inscrição, curso com certificado",
+         "pesquisar": "compara opções, quer saber se vale a pena, se é confiável ou como funciona",
+         "gratis": "quer algo de graça: aula, apostila, aplicativo ou material gratuito",
+         "emprego": "procura vaga ou trabalho (professor, tradutor)",
+         "traduzir": "quer traduzir um texto, uma palavra ou uma letra de música",
+         "outro": "outro idioma, outro público ou intenção que não dá para saber"
+        }
+       },
+       "i4_0": {
+        "type": "choice",
+        "instructions": "O que fazer com este termo de busca na campanha do curso de inglês online para adultos? Regras: busca de quem quer fazer, comparar ou pagar um curso ou aula de inglês online → manter; busca por algo grátis, vaga de emprego, tradução ou significado de palavra, letra de música, outro idioma, curso presencial ou curso para crianças → negativar; termo genérico demais, em que não dá para saber se a pessoa quer um curso → revisar.\n\nTermo de busca: «curso de francês online para adultos»",
+        "criteria": {
+         "manter": "busca de quem quer fazer, comparar ou pagar um curso de inglês online para adultos",
+         "negativar": "busca que nunca vira aluno pagante: grátis, emprego, tradução, letra de música, outro idioma, presencial, infantil",
+         "revisar": "termo genérico ou ambíguo: não dá para saber se a pessoa quer um curso"
+        }
+       },
+       "i4_1": {
+        "type": "choice",
+        "instructions": "Qual é a intenção de quem fez esta busca?\n\nTermo de busca: «curso de francês online para adultos»",
+        "criteria": {
+         "comprar": "quer contratar um curso: preço, matrícula, inscrição, curso com certificado",
+         "pesquisar": "compara opções, quer saber se vale a pena, se é confiável ou como funciona",
+         "gratis": "quer algo de graça: aula, apostila, aplicativo ou material gratuito",
+         "emprego": "procura vaga ou trabalho (professor, tradutor)",
+         "traduzir": "quer traduzir um texto, uma palavra ou uma letra de música",
+         "outro": "outro idioma, outro público ou intenção que não dá para saber"
+        }
+       },
+       "i5_0": {
+        "type": "choice",
+        "instructions": "O que fazer com este termo de busca na campanha do curso de inglês online para adultos? Regras: busca de quem quer fazer, comparar ou pagar um curso ou aula de inglês online → manter; busca por algo grátis, vaga de emprego, tradução ou significado de palavra, letra de música, outro idioma, curso presencial ou curso para crianças → negativar; termo genérico demais, em que não dá para saber se a pessoa quer um curso → revisar.\n\nTermo de busca: «qual o melhor curso de inglês online»",
+        "criteria": {
+         "manter": "busca de quem quer fazer, comparar ou pagar um curso de inglês online para adultos",
+         "negativar": "busca que nunca vira aluno pagante: grátis, emprego, tradução, letra de música, outro idioma, presencial, infantil",
+         "revisar": "termo genérico ou ambíguo: não dá para saber se a pessoa quer um curso"
+        }
+       },
+       "i5_1": {
+        "type": "choice",
+        "instructions": "Qual é a intenção de quem fez esta busca?\n\nTermo de busca: «qual o melhor curso de inglês online»",
+        "criteria": {
+         "comprar": "quer contratar um curso: preço, matrícula, inscrição, curso com certificado",
+         "pesquisar": "compara opções, quer saber se vale a pena, se é confiável ou como funciona",
+         "gratis": "quer algo de graça: aula, apostila, aplicativo ou material gratuito",
+         "emprego": "procura vaga ou trabalho (professor, tradutor)",
+         "traduzir": "quer traduzir um texto, uma palavra ou uma letra de música",
+         "outro": "outro idioma, outro público ou intenção que não dá para saber"
+        }
+       },
+       "i6_0": {
+        "type": "choice",
+        "instructions": "O que fazer com este termo de busca na campanha do curso de inglês online para adultos? Regras: busca de quem quer fazer, comparar ou pagar um curso ou aula de inglês online → manter; busca por algo grátis, vaga de emprego, tradução ou significado de palavra, letra de música, outro idioma, curso presencial ou curso para crianças → negativar; termo genérico demais, em que não dá para saber se a pessoa quer um curso → revisar.\n\nTermo de busca: «inglês para adolescentes em escola presencial»",
+        "criteria": {
+         "manter": "busca de quem quer fazer, comparar ou pagar um curso de inglês online para adultos",
+         "negativar": "busca que nunca vira aluno pagante: grátis, emprego, tradução, letra de música, outro idioma, presencial, infantil",
+         "revisar": "termo genérico ou ambíguo: não dá para saber se a pessoa quer um curso"
+        }
+       },
+       "i6_1": {
+        "type": "choice",
+        "instructions": "Qual é a intenção de quem fez esta busca?\n\nTermo de busca: «inglês para adolescentes em escola presencial»",
+        "criteria": {
+         "comprar": "quer contratar um curso: preço, matrícula, inscrição, curso com certificado",
+         "pesquisar": "compara opções, quer saber se vale a pena, se é confiável ou como funciona",
+         "gratis": "quer algo de graça: aula, apostila, aplicativo ou material gratuito",
+         "emprego": "procura vaga ou trabalho (professor, tradutor)",
+         "traduzir": "quer traduzir um texto, uma palavra ou uma letra de música",
+         "outro": "outro idioma, outro público ou intenção que não dá para saber"
+        }
+       },
+       "i7_0": {
+        "type": "choice",
+        "instructions": "O que fazer com este termo de busca na campanha do curso de inglês online para adultos? Regras: busca de quem quer fazer, comparar ou pagar um curso ou aula de inglês online → manter; busca por algo grátis, vaga de emprego, tradução ou significado de palavra, letra de música, outro idioma, curso presencial ou curso para crianças → negativar; termo genérico demais, em que não dá para saber se a pessoa quer um curso → revisar.\n\nTermo de busca: «o curso de inglês online da Fluent é confiável?»",
+        "criteria": {
+         "manter": "busca de quem quer fazer, comparar ou pagar um curso de inglês online para adultos",
+         "negativar": "busca que nunca vira aluno pagante: grátis, emprego, tradução, letra de música, outro idioma, presencial, infantil",
+         "revisar": "termo genérico ou ambíguo: não dá para saber se a pessoa quer um curso"
+        }
+       },
+       "i7_1": {
+        "type": "choice",
+        "instructions": "Qual é a intenção de quem fez esta busca?\n\nTermo de busca: «o curso de inglês online da Fluent é confiável?»",
+        "criteria": {
+         "comprar": "quer contratar um curso: preço, matrícula, inscrição, curso com certificado",
+         "pesquisar": "compara opções, quer saber se vale a pena, se é confiável ou como funciona",
+         "gratis": "quer algo de graça: aula, apostila, aplicativo ou material gratuito",
+         "emprego": "procura vaga ou trabalho (professor, tradutor)",
+         "traduzir": "quer traduzir um texto, uma palavra ou uma letra de música",
+         "outro": "outro idioma, outro público ou intenção que não dá para saber"
+        }
+       },
+       "i8_0": {
+        "type": "choice",
+        "instructions": "O que fazer com este termo de busca na campanha do curso de inglês online para adultos? Regras: busca de quem quer fazer, comparar ou pagar um curso ou aula de inglês online → manter; busca por algo grátis, vaga de emprego, tradução ou significado de palavra, letra de música, outro idioma, curso presencial ou curso para crianças → negativar; termo genérico demais, em que não dá para saber se a pessoa quer um curso → revisar.\n\nTermo de busca: «apostila grátis de inglês para baixar pdf»",
+        "criteria": {
+         "manter": "busca de quem quer fazer, comparar ou pagar um curso de inglês online para adultos",
+         "negativar": "busca que nunca vira aluno pagante: grátis, emprego, tradução, letra de música, outro idioma, presencial, infantil",
+         "revisar": "termo genérico ou ambíguo: não dá para saber se a pessoa quer um curso"
+        }
+       },
+       "i8_1": {
+        "type": "choice",
+        "instructions": "Qual é a intenção de quem fez esta busca?\n\nTermo de busca: «apostila grátis de inglês para baixar pdf»",
+        "criteria": {
+         "comprar": "quer contratar um curso: preço, matrícula, inscrição, curso com certificado",
+         "pesquisar": "compara opções, quer saber se vale a pena, se é confiável ou como funciona",
+         "gratis": "quer algo de graça: aula, apostila, aplicativo ou material gratuito",
+         "emprego": "procura vaga ou trabalho (professor, tradutor)",
+         "traduzir": "quer traduzir um texto, uma palavra ou uma letra de música",
+         "outro": "outro idioma, outro público ou intenção que não dá para saber"
+        }
+       },
+       "i9_0": {
+        "type": "choice",
+        "instructions": "O que fazer com este termo de busca na campanha do curso de inglês online para adultos? Regras: busca de quem quer fazer, comparar ou pagar um curso ou aula de inglês online → manter; busca por algo grátis, vaga de emprego, tradução ou significado de palavra, letra de música, outro idioma, curso presencial ou curso para crianças → negativar; termo genérico demais, em que não dá para saber se a pessoa quer um curso → revisar.\n\nTermo de busca: «vaga de emprego para tradutor de inglês»",
+        "criteria": {
+         "manter": "busca de quem quer fazer, comparar ou pagar um curso de inglês online para adultos",
+         "negativar": "busca que nunca vira aluno pagante: grátis, emprego, tradução, letra de música, outro idioma, presencial, infantil",
+         "revisar": "termo genérico ou ambíguo: não dá para saber se a pessoa quer um curso"
+        }
+       },
+       "i9_1": {
+        "type": "choice",
+        "instructions": "Qual é a intenção de quem fez esta busca?\n\nTermo de busca: «vaga de emprego para tradutor de inglês»",
+        "criteria": {
+         "comprar": "quer contratar um curso: preço, matrícula, inscrição, curso com certificado",
+         "pesquisar": "compara opções, quer saber se vale a pena, se é confiável ou como funciona",
+         "gratis": "quer algo de graça: aula, apostila, aplicativo ou material gratuito",
+         "emprego": "procura vaga ou trabalho (professor, tradutor)",
+         "traduzir": "quer traduzir um texto, uma palavra ou uma letra de música",
+         "outro": "outro idioma, outro público ou intenção que não dá para saber"
+        }
+       },
+       "i10_0": {
+        "type": "choice",
+        "instructions": "O que fazer com este termo de busca na campanha do curso de inglês online para adultos? Regras: busca de quem quer fazer, comparar ou pagar um curso ou aula de inglês online → manter; busca por algo grátis, vaga de emprego, tradução ou significado de palavra, letra de música, outro idioma, curso presencial ou curso para crianças → negativar; termo genérico demais, em que não dá para saber se a pessoa quer um curso → revisar.\n\nTermo de busca: «inglês»",
+        "criteria": {
+         "manter": "busca de quem quer fazer, comparar ou pagar um curso de inglês online para adultos",
+         "negativar": "busca que nunca vira aluno pagante: grátis, emprego, tradução, letra de música, outro idioma, presencial, infantil",
+         "revisar": "termo genérico ou ambíguo: não dá para saber se a pessoa quer um curso"
+        }
+       },
+       "i10_1": {
+        "type": "choice",
+        "instructions": "Qual é a intenção de quem fez esta busca?\n\nTermo de busca: «inglês»",
+        "criteria": {
+         "comprar": "quer contratar um curso: preço, matrícula, inscrição, curso com certificado",
+         "pesquisar": "compara opções, quer saber se vale a pena, se é confiável ou como funciona",
+         "gratis": "quer algo de graça: aula, apostila, aplicativo ou material gratuito",
+         "emprego": "procura vaga ou trabalho (professor, tradutor)",
+         "traduzir": "quer traduzir um texto, uma palavra ou uma letra de música",
+         "outro": "outro idioma, outro público ou intenção que não dá para saber"
+        }
+       },
+       "i11_0": {
+        "type": "choice",
+        "instructions": "O que fazer com este termo de busca na campanha do curso de inglês online para adultos? Regras: busca de quem quer fazer, comparar ou pagar um curso ou aula de inglês online → manter; busca por algo grátis, vaga de emprego, tradução ou significado de palavra, letra de música, outro idioma, curso presencial ou curso para crianças → negativar; termo genérico demais, em que não dá para saber se a pessoa quer um curso → revisar.\n\nTermo de busca: «significado da palavra saudade em inglês»",
+        "criteria": {
+         "manter": "busca de quem quer fazer, comparar ou pagar um curso de inglês online para adultos",
+         "negativar": "busca que nunca vira aluno pagante: grátis, emprego, tradução, letra de música, outro idioma, presencial, infantil",
+         "revisar": "termo genérico ou ambíguo: não dá para saber se a pessoa quer um curso"
+        }
+       },
+       "i11_1": {
+        "type": "choice",
+        "instructions": "Qual é a intenção de quem fez esta busca?\n\nTermo de busca: «significado da palavra saudade em inglês»",
+        "criteria": {
+         "comprar": "quer contratar um curso: preço, matrícula, inscrição, curso com certificado",
+         "pesquisar": "compara opções, quer saber se vale a pena, se é confiável ou como funciona",
+         "gratis": "quer algo de graça: aula, apostila, aplicativo ou material gratuito",
+         "emprego": "procura vaga ou trabalho (professor, tradutor)",
+         "traduzir": "quer traduzir um texto, uma palavra ou uma letra de música",
+         "outro": "outro idioma, outro público ou intenção que não dá para saber"
+        }
+       },
+       "i12_0": {
+        "type": "choice",
+        "instructions": "O que fazer com este termo de busca na campanha do curso de inglês online para adultos? Regras: busca de quem quer fazer, comparar ou pagar um curso ou aula de inglês online → manter; busca por algo grátis, vaga de emprego, tradução ou significado de palavra, letra de música, outro idioma, curso presencial ou curso para crianças → negativar; termo genérico demais, em que não dá para saber se a pessoa quer um curso → revisar.\n\nTermo de busca: «letra da música em inglês»",
+        "criteria": {
+         "manter": "busca de quem quer fazer, comparar ou pagar um curso de inglês online para adultos",
+         "negativar": "busca que nunca vira aluno pagante: grátis, emprego, tradução, letra de música, outro idioma, presencial, infantil",
+         "revisar": "termo genérico ou ambíguo: não dá para saber se a pessoa quer um curso"
+        }
+       },
+       "i12_1": {
+        "type": "choice",
+        "instructions": "Qual é a intenção de quem fez esta busca?\n\nTermo de busca: «letra da música em inglês»",
+        "criteria": {
+         "comprar": "quer contratar um curso: preço, matrícula, inscrição, curso com certificado",
+         "pesquisar": "compara opções, quer saber se vale a pena, se é confiável ou como funciona",
+         "gratis": "quer algo de graça: aula, apostila, aplicativo ou material gratuito",
+         "emprego": "procura vaga ou trabalho (professor, tradutor)",
+         "traduzir": "quer traduzir um texto, uma palavra ou uma letra de música",
+         "outro": "outro idioma, outro público ou intenção que não dá para saber"
+        }
+       },
+       "i13_0": {
+        "type": "choice",
+        "instructions": "O que fazer com este termo de busca na campanha do curso de inglês online para adultos? Regras: busca de quem quer fazer, comparar ou pagar um curso ou aula de inglês online → manter; busca por algo grátis, vaga de emprego, tradução ou significado de palavra, letra de música, outro idioma, curso presencial ou curso para crianças → negativar; termo genérico demais, em que não dá para saber se a pessoa quer um curso → revisar.\n\nTermo de busca: «curso de inglês online preço e matrícula»",
+        "criteria": {
+         "manter": "busca de quem quer fazer, comparar ou pagar um curso de inglês online para adultos",
+         "negativar": "busca que nunca vira aluno pagante: grátis, emprego, tradução, letra de música, outro idioma, presencial, infantil",
+         "revisar": "termo genérico ou ambíguo: não dá para saber se a pessoa quer um curso"
+        }
+       },
+       "i13_1": {
+        "type": "choice",
+        "instructions": "Qual é a intenção de quem fez esta busca?\n\nTermo de busca: «curso de inglês online preço e matrícula»",
+        "criteria": {
+         "comprar": "quer contratar um curso: preço, matrícula, inscrição, curso com certificado",
+         "pesquisar": "compara opções, quer saber se vale a pena, se é confiável ou como funciona",
+         "gratis": "quer algo de graça: aula, apostila, aplicativo ou material gratuito",
+         "emprego": "procura vaga ou trabalho (professor, tradutor)",
+         "traduzir": "quer traduzir um texto, uma palavra ou uma letra de música",
+         "outro": "outro idioma, outro público ou intenção que não dá para saber"
+        }
+       }
+      }
+     },
+     "esperado": {
+      "i0_0": "manter",
+      "i0_1": "comprar",
+      "i1_0": "negativar",
+      "i1_1": "gratis",
+      "i2_0": "negativar",
+      "i2_1": "emprego",
+      "i3_0": "negativar",
+      "i3_1": "traduzir",
+      "i4_0": "negativar",
+      "i4_1": "outro",
+      "i5_0": "manter",
+      "i5_1": "pesquisar",
+      "i6_0": "negativar",
+      "i7_0": "manter",
+      "i7_1": "pesquisar",
+      "i8_0": "negativar",
+      "i8_1": "gratis",
+      "i9_0": "negativar",
+      "i9_1": "emprego",
+      "i10_0": "revisar",
+      "i11_0": "negativar",
+      "i11_1": "traduzir",
+      "i12_0": "negativar",
+      "i12_1": "traduzir",
+      "i13_0": "manter",
+      "i13_1": "comprar"
+     }
+    }
+   ],
+   "smoke": {
+    "state": {
+     "contexto": {
+      "produto": "Fluent Já — curso de inglês online para adultos, com aulas ao vivo e gravadas, R$ 149 por mês",
+      "campanha": "Google Ads, rede de pesquisa, relatório de termos de busca dos últimos 30 dias",
+      "objetivo": "cortar os termos que gastam verba e nunca viram matrícula"
+     },
+     "tarefa": "O relatório de termos de busca do Google Ads passa pelo Jev: o que nunca vira aluno é negativado e a verba economizada aparece no fim.",
+     "observacao": "validação de schema do modelo no ALR"
+    },
+    "questions": {
+     "acao": {
+      "type": "choice",
+      "instructions": "O que fazer com este termo de busca na campanha do curso de inglês online para adultos? Regras: busca de quem quer fazer, comparar ou pagar um curso ou aula de inglês online → manter; busca por algo grátis, vaga de emprego, tradução ou significado de palavra, letra de música, outro idioma, curso presencial ou curso para crianças → negativar; termo genérico demais, em que não dá para saber se a pessoa quer um curso → revisar.",
+      "criteria": {
+       "manter": "busca de quem quer fazer, comparar ou pagar um curso de inglês online para adultos",
+       "negativar": "busca que nunca vira aluno pagante: grátis, emprego, tradução, letra de música, outro idioma, presencial, infantil",
+       "revisar": "termo genérico ou ambíguo: não dá para saber se a pessoa quer um curso"
+      }
+     },
+     "intencao": {
+      "type": "choice",
+      "instructions": "Qual é a intenção de quem fez esta busca?",
+      "criteria": {
+       "comprar": "quer contratar um curso: preço, matrícula, inscrição, curso com certificado",
+       "pesquisar": "compara opções, quer saber se vale a pena, se é confiável ou como funciona",
+       "gratis": "quer algo de graça: aula, apostila, aplicativo ou material gratuito",
+       "emprego": "procura vaga ou trabalho (professor, tradutor)",
+       "traduzir": "quer traduzir um texto, uma palavra ou uma letra de música",
+       "outro": "outro idioma, outro público ou intenção que não dá para saber"
+      }
+     }
+    }
+   },
+   "erro": null
+  }
+ ]
+}

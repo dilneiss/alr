@@ -4,6 +4,8 @@ use alr_perception::{
 };
 use std::time::Instant;
 
+// i18n-exempt:start: Portuguese zone labels and notification payloads are test fixtures.
+
 fn create_background(width: u32, height: u32, bg_color: RgbaColor) -> RawImage {
     let mut img = RawImage::new(width, height, vec![0; (width * height * 4) as usize]);
     img.fill(bg_color);
@@ -52,11 +54,7 @@ fn test_cctv_motion_detection_walking_person() {
     engine.process_frame(&frame1);
     let events = engine.process_frame(&frame2);
 
-    assert_eq!(
-        events.len(),
-        1,
-        "Deve detectar exatamente 1 entidade em movimento"
-    );
+    assert_eq!(events.len(), 1, "Must detect exactly one moving entity");
     let event = &events[0];
     assert_eq!(
         event.entity_kind,
@@ -82,6 +80,7 @@ fn test_cctv_motion_detection_walking_person() {
 #[test]
 fn test_cctv_restricted_perimeter_breach_critical_threat() {
     let mut engine = CctvSurveillanceEngine::new();
+    // i18n-exempt: preserve a Portuguese zone label as localized input data.
     let zone = PerimeterZone::new("Servidores - Acesso Restrito", 140, 40, 100, 100, true);
     engine.add_zone(zone);
 
@@ -91,7 +90,7 @@ fn test_cctv_restricted_perimeter_breach_critical_threat() {
     let frame1 = create_background(320, 240, bg_color);
     let mut frame2 = create_background(320, 240, bg_color);
 
-    // Desenha pessoa dentro da zona restrita (x=160, y=60, w=20, h=52)
+    // Draw a person inside the restricted zone (x=160, y=60, w=20, h=52).
     frame2.draw_rect(160, 60, 20, 52, intruder_color);
 
     engine.process_frame(&frame1);
@@ -111,7 +110,7 @@ fn test_cctv_restricted_perimeter_breach_critical_threat() {
     );
     assert!(
         ev.summary
-            .contains("Invasão da zona restrita 'Servidores - Acesso Restrito' detectada!"),
+            .contains("CRITICAL ALERT: Intrusion into restricted zone 'Servidores - Acesso Restrito' detected!"),
         "The summary must contain the exact name of the violated zone"
     );
 }
@@ -145,7 +144,7 @@ fn test_cctv_vehicle_parking_detection() {
 
 #[test]
 fn test_cctv_windows_toast_notification_dispatch() {
-    let notifier = WindowsToastNotifier::new(true); // modo dry-run para testes automatizados determinísticos
+    let notifier = WindowsToastNotifier::new(true); // deterministic dry-run for automated tests
     assert_eq!(notifier.notification_count(), 0);
 
     // Fires a critical intrusion notification
@@ -157,7 +156,9 @@ fn test_cctv_windows_toast_notification_dispatch() {
     assert!(res.is_ok());
     assert_eq!(notifier.notification_count(), 1);
 
-    let last = notifier.last_notification().expect("Deve haver registro");
+    let last = notifier
+        .last_notification()
+        .expect("A notification must be recorded");
     assert_eq!(last.threat, ThreatLevel::InvasaoCritica);
     assert!(
         last.audible_alert,
@@ -304,6 +305,7 @@ fn test_cctv_ascii_feed_rendering() {
     assert!(ascii.contains('|'));
     assert!(
         ascii.contains('P'),
-        "Deve conter caractere 'P' representando pessoa no grid ASCII"
+        "Must contain the 'P' character representing a person in the ASCII grid"
     );
 }
+// i18n-exempt:end

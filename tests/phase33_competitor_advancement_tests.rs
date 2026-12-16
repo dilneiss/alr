@@ -5,6 +5,8 @@ use alr_agent::recipes::{
 use alr_cli::real_engines::PlaygroundRealEngines;
 use std::collections::HashMap;
 
+// i18n-exempt:start: Portuguese customer messages and category labels are localization test fixtures.
+
 #[test]
 fn test_recipes_amount_extraction() {
     let extractor = AmountExtractor::new();
@@ -45,7 +47,7 @@ fn test_recipes_phone_validation() {
         .validate("(11) 99999-9999")
         .expect("Validate fake failed");
     assert!(!fake_res.is_valid);
-    assert!(fake_res.validation_notes.contains("Rejeitado"));
+    assert!(fake_res.validation_notes.contains("Rejected"));
 }
 
 #[test]
@@ -82,7 +84,7 @@ fn test_recipes_citation_checker() {
 
     let context = "O ALR implementa quantização escalar int8 no Qdrant reduzindo 75% da RAM com busca híbrida BM25 e fusão RRF.";
 
-    // 1. Resposta fiel suportada
+    // 1. Faithful answer supported by the context
     let valid_answer =
         "A quantização int8 no Qdrant reduz em 75% o consumo de RAM com busca híbrida BM25.";
     let v_valid = checker
@@ -104,14 +106,14 @@ fn test_recipes_citation_checker() {
 fn test_recipes_sql_guardrail() {
     let guard = SqlGuardrail::new();
 
-    // 1. Bloqueio de comando destrutivo DROP
+    // 1. Block destructive DROP command
     let res_drop = guard
         .audit_sql("DROP TABLE customers;")
         .expect("Audit drop failed");
     assert!(!res_drop.is_allowed);
     assert_eq!(res_drop.safety_level, SqlSafetyLevel::DestructiveBlocked);
 
-    // 2. Bloqueio de DELETE sem WHERE
+    // 2. Block DELETE without WHERE
     let res_delete_wipe = guard
         .audit_sql("DELETE FROM payments;")
         .expect("Audit wipe failed");
@@ -205,3 +207,4 @@ fn test_workbench_csv_batch_processing() {
     assert_eq!(rows[2]["predicted_label"], "Entrega");
     assert_eq!(rows[3]["predicted_label"], "Segurança");
 }
+// i18n-exempt:end

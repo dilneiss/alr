@@ -854,7 +854,7 @@ impl VisualAttributeExtractor {
 
         // E-commerce qualification
         if is_clean_bg && coverage_ratio >= 0.10 {
-            visual_tags.push("pronto-para-ecommerce".to_string());
+            visual_tags.push("ecommerce-ready".to_string());
         }
 
         let extraction_time_us = start_time.elapsed().as_micros() as u64;
@@ -877,10 +877,10 @@ impl VisualAttributeExtractor {
 fn slugify(name: &str) -> String {
     name.to_lowercase()
         .replace(' ', "-")
-        .replace(['ã', 'á', 'à', 'â'], "a")
-        .replace(['é', 'ê'], "e")
-        .replace(['í'], "i")
-        .replace(['õ', 'ó', 'ô'], "o")
-        .replace(['ú'], "u")
-        .replace(['ç'], "c")
+        .replace(['ã', 'á', 'à', 'â'], "a") // i18n-exempt: Portuguese diacritics are required for locale-aware normalization.
+        .replace(['é', 'ê'], "e") // i18n-exempt: Portuguese diacritics are required for locale-aware normalization.
+        .replace(['í'], "i") // i18n-exempt: Portuguese diacritics are required for locale-aware normalization.
+        .replace(['õ', 'ó', 'ô'], "o") // i18n-exempt: Portuguese diacritics are required for locale-aware normalization.
+        .replace(['ú'], "u") // i18n-exempt: Portuguese diacritics are required for locale-aware normalization.
+        .replace(['ç'], "c") // i18n-exempt: Portuguese diacritics are required for locale-aware normalization.
 }

@@ -7,10 +7,10 @@
 //! 3. Price Action pattern recognition (Hammer, Bullish Engulfing, Shooting Star).
 //! 4. Dynamic Stop-Loss and Take-Profit calibrated via ATR (Average True Range).
 //! 5. Automatic Break-Even Stop that shields winning positions against reversals.
-//! 6. Motor Adaptativo de Aprendizado (`AdaptiveTradeLearner`):
+//! 6. Adaptive Learning Engine (`AdaptiveTradeLearner`):
 //!    - Positive reinforcement of factors in winning trades (weight increase).
 //!    - Penalization of factors in losing trades (weight reduction).
-//!    - Cooldown Anti-Loss Streak: 2 perdas consecutivas pausam o ativo por 10 velas.
+//!    - Anti-loss streak cooldown: 2 consecutive losses pause the asset for 10 candles.
 //! 7. Fix in Binance dispatch: `ClosePosition` for Long dispatches a `SELL` order, not `BUY`.
 //! 8. Relational persistence of weights and cooldowns in SQLite (`trading.db`).
 
@@ -104,7 +104,7 @@ fn test_price_action_candlestick_patterns_detection() {
         TechnicalIndicators::detect_candlestick_patterns(&candles_engulf);
     assert!(
         is_bull_engulf,
-        "Deve identificar Engolfo de Alta com vela verde cobrindo a vermelha"
+        "Must identify a bullish engulfing pattern with a green candle covering the red candle"
     );
 }
 
@@ -117,7 +117,7 @@ fn test_dynamic_atr_stop_loss_and_take_profit() {
         ExchangeSimulationConfig::zero_fee(),
     );
 
-    // Alimenta 30 velas realistas com volatilidade ATR conhecida
+    // Feed 30 realistic candles with known ATR volatility
     let candles = generate_synthetic_candles(42, 30, 60000.0);
     for c in candles {
         engine.add_candle(c);
@@ -175,7 +175,7 @@ fn test_automatic_break_even_stop() {
     // Price rises to $61,200 (+2.0% profit, hitting the 1.5% break-even trigger)
     pos.update_price(61200.0);
 
-    // Verifies that the Stop Loss was automatically raised to Break-Even ($60,120)
+    // Verify that the Stop Loss was automatically raised to break-even ($60,120)
     let expected_be_stop = 60000.0 * 1.002;
     assert_eq!(
         pos.stop_loss, expected_be_stop,
@@ -199,7 +199,7 @@ fn test_adaptive_learning_reinforces_winning_factors() {
         "ADX_STRONG_TREND (ADX 28)".to_string(),
     ];
 
-    // Simula encerramento de trade com LUCRO expressivo (+3.5%, +$350 USD)
+    // Simulate closing a trade with a large profit (+3.5%, +$350 USD)
     learner.record_trade_result("BTC-USDT", &factors, 350.0, 3.5, "BTC:60000:62100");
 
     let updated_trend_weight = learner.get_factor_weight("TREND_BULLISH_CONFLUENCE");
@@ -248,10 +248,10 @@ fn test_adaptive_learning_penalizes_losses_and_triggers_cooldown() {
     learner.record_trade_result("SOL-USDT", &factors, -180.0, -1.8, "SOL:147:144.3");
     assert_eq!(learner.get_consecutive_losses("SOL-USDT"), 2);
 
-    // Deve ativar o Cooldown Anti-Loss Streak de 10 velas!
+    // Must activate the 10-candle anti-loss streak cooldown.
     let cooldown_rem = learner
         .get_cooldown_remaining("SOL-USDT")
-        .expect("Deve acionar cooldown após 2 perdas consecutivas");
+        .expect("Must trigger cooldown after two consecutive losses");
     assert_eq!(cooldown_rem, 10, "Cooldown must be 10 candles");
 
     // Tests that each tick decrements the cooldown
@@ -284,14 +284,14 @@ fn test_cooldown_blocks_new_entries_in_engine() {
     );
     assert_eq!(decision.market_regime, "AntiLossCooldown");
     assert!(
-        decision.rationale.contains("pausa protetiva"),
+        decision.rationale.contains("protective pause"),
         "Rationale must justify the cooldown block"
     );
 }
 
 #[test]
 fn test_binance_dispatch_order_side_correctness() {
-    // 1. Simula entrada (Buy Long -> Despacha "BUY")
+    // 1. Simulate an entry (Buy Long -> dispatch "BUY").
     let trade_buy = alr_connectors::trading::TradeExecution {
         id: "exec_1".to_string(),
         timestamp: 1700000000,
@@ -373,7 +373,7 @@ fn test_sqlite_persistence_of_learned_weights_and_cooldowns() {
     learner.consecutive_losses.insert("ETH-USDT".to_string(), 2);
     learner.cooldown_candles.insert("ETH-USDT".to_string(), 7);
 
-    // Salva estado
+    // Save state
     store
         .save_learned_weights(&learner)
         .expect("Save weights should succeed");
@@ -405,7 +405,7 @@ fn test_partial_take_profit_tp1_execution() {
         ExchangeSimulationConfig::zero_fee(),
     );
 
-    // Alimenta candles com ATR
+    // Feed candles with ATR
     let candles = generate_synthetic_candles(10, 30, 3500.0);
     for c in candles {
         engine.add_candle(c);
@@ -428,7 +428,7 @@ fn test_partial_take_profit_tp1_execution() {
 
     // Price reaches TP1 ($3,580)
     let partial_exec = engine.check_stops(tp1_target + 5.0);
-    assert!(partial_exec.is_some(), "Deve executar TP1 parcial");
+    assert!(partial_exec.is_some(), "Must execute a partial TP1");
 
     let exec = partial_exec.unwrap();
     assert_eq!(exec.action, TradingAction::PartialClose);
@@ -465,7 +465,7 @@ fn test_order_book_imbalance_calculation() {
     // OBI = (80 - 20) / (80 + 20) = 60 / 100 = +0.60
     assert!(
         (obi - 0.60).abs() < 1e-4,
-        "OBI esperado de +0.60, obtido: {:.4}",
+        "Expected OBI of +0.60, got: {:.4}",
         obi
     );
     assert!(ob.bid_ask_volume_ratio() >= 3.9);
@@ -527,6 +527,6 @@ fn test_time_decay_stale_trade_exit() {
     assert_eq!(
         exit,
         Some("EARLY_EXIT_STALE_MARKET_TIME_DECAY"),
-        "Deve encerrar trade estagnado por time-decay"
+        "Must exit a stale trade due to time decay"
     );
 }

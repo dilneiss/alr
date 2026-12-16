@@ -12,28 +12,30 @@ async fn test_spam_and_out_of_scope_filtering() {
     let (reply, handover) = engine
         .process_lead_message(
             &mut lead,
-            "Olá, quero dar entrada no divórcio e pedir pensão para os meus filhos.",
+            "Olá, quero dar entrada no divórcio e pedir pensão para os meus filhos.", // i18n-exempt: localized lead-message fixture.
         )
         .await;
 
     assert_eq!(lead.status, LeadQualificationStatus::DiscardedOutOfScope);
     assert!(lead.qualification_score <= 10.0);
     assert!(handover.is_none());
-    assert!(reply.text.contains("previdenciários") || reply.text.contains("Direito"));
+    assert!(
+        reply.text.contains("social security claims") || reply.text.contains("Family law matter")
+    );
 
-    // Teste 2: Spam / golpe
+    // Test 2: Spam / scam
     let mut lead2 = LeadProfile::new("lead_spam_02".to_string(), "Spammer");
     let (reply2, handover2) = engine
         .process_lead_message(
             &mut lead2,
-            "Ganhe dinheiro fácil trabalhando 2 horas por dia com marketing multinível!",
+            "Ganhe dinheiro fácil trabalhando 2 horas por dia com marketing multinível!", // i18n-exempt: localized spam-message fixture.
         )
         .await;
 
     assert_eq!(lead2.status, LeadQualificationStatus::DiscardedJunk);
     assert!(lead2.qualification_score <= 5.0);
     assert!(handover2.is_none());
-    assert!(reply2.text.contains("spam") || reply2.text.contains("previdenciários"));
+    assert!(reply2.text.contains("spam") || reply2.text.contains("social security claims"));
 }
 
 #[tokio::test]
@@ -44,7 +46,7 @@ async fn test_retirement_contribution_qualification() {
     let (reply, handover) = engine
         .process_lead_message(
             &mut lead,
-            "Boa tarde. Dei entrada na minha aposentadoria com 35 anos de contribuição, mas o INSS indeferiu meu pedido na semana passada.",
+            "Boa tarde. Dei entrada na minha aposentadoria com 35 anos de contribuição, mas o INSS indeferiu meu pedido na semana passada.", // i18n-exempt: localized lead-message fixture.
         )
         .await;
 
@@ -58,13 +60,17 @@ async fn test_retirement_contribution_qualification() {
     assert!(lead.qualification_score >= 85.0);
     assert!(lead.status.is_qualified() || lead.status == LeadQualificationStatus::HandoverToHuman);
 
-    // Handover gerado com sucesso
+    // Handover generated successfully
     assert!(handover.is_some());
     let h = handover.unwrap();
     assert!(h.whatsapp_url.starts_with("https://wa.me/"));
     assert!(h.whatsapp_url.contains("Carlos"));
-    assert!(h.case_summary.contains("Aposentadoria por Tempo"));
-    assert!(reply.text.contains("Aposentadoria por Tempo") || reply.text.contains("INSS"));
+    assert!(h
+        .case_summary
+        .contains("Retirement Based on Contribution Time"));
+    assert!(
+        reply.text.contains("Retirement Based on Contribution Time") || reply.text.contains("INSS")
+    );
 }
 
 #[tokio::test]
@@ -75,7 +81,7 @@ async fn test_bpc_loas_qualification() {
     let (reply, handover) = engine
         .process_lead_message(
             &mut lead,
-            "Olá doutor, tenho 67 anos de idade, sou idosa, nunca consegui contribuir para o INSS e minha família passa necessidade. Posso receber o benefício LOAS?",
+            "Olá doutor, tenho 67 anos de idade, sou idosa, nunca consegui contribuir para o INSS e minha família passa necessidade. Posso receber o benefício LOAS?", // i18n-exempt: localized lead-message fixture.
         )
         .await;
 
@@ -85,7 +91,7 @@ async fn test_bpc_loas_qualification() {
     assert!(lead.status.is_qualified() || lead.status == LeadQualificationStatus::HandoverToHuman);
     assert!(
         reply.text.contains("BPC/LOAS")
-            || reply.text.contains("Benefício")
+            || reply.text.contains("Social Security Benefit")
             || reply.text.contains("INSS")
     );
     assert!(handover.is_some());
@@ -94,12 +100,12 @@ async fn test_bpc_loas_qualification() {
 #[tokio::test]
 async fn test_disability_auxilio_doenca_qualification() {
     let mut engine = LeadIntakeEngine::default();
-    let mut lead = LeadProfile::new("lead_joao_01".to_string(), "João Silva");
+    let mut lead = LeadProfile::new("lead_joao_01".to_string(), "João Silva"); // i18n-exempt: localized test identity fixture.
 
     let (reply, handover) = engine
         .process_lead_message(
             &mut lead,
-            "Sofri um acidente de trabalho, estou com laudo médico de hérnia de disco e afastamento temporário pelo médico, mas a perícia do INSS deu negado.",
+            "Sofri um acidente de trabalho, estou com laudo médico de hérnia de disco e afastamento temporário pelo médico, mas a perícia do INSS deu negado.", // i18n-exempt: localized lead-message fixture.
         )
         .await;
 
@@ -112,7 +118,7 @@ async fn test_disability_auxilio_doenca_qualification() {
     assert!(lead.qualification_score >= 80.0);
     assert!(lead.status.is_qualified() || lead.status == LeadQualificationStatus::HandoverToHuman);
     assert!(handover.is_some());
-    assert!(reply.text.contains("Auxílio-Doença") || reply.text.contains("INSS"));
+    assert!(reply.text.contains("Sickness/Disability Benefit") || reply.text.contains("INSS"));
 }
 
 #[tokio::test]
@@ -120,7 +126,7 @@ async fn test_qdrant_semantic_auto_learning_cycle() {
     let mut engine = LeadIntakeEngine::default();
     let teacher = MockPrevidenciarioLlmTeacher::new();
 
-    let question = "Qual a carência mínima exigida para a concessão de aposentadoria por idade?";
+    let question = "Qual a carência mínima exigida para a concessão de aposentadoria por idade?"; // i18n-exempt: localized knowledge-query fixture.
 
     // 1. First query: learns via the LLM and saves to memory
     let answer1 = engine
@@ -147,7 +153,7 @@ async fn test_llm_expert_validation_fallback() {
     let engine = LeadIntakeEngine::default();
     let teacher = MockPrevidenciarioLlmTeacher::new();
 
-    let mut lead = LeadProfile::new("lead_val_01".to_string(), "Validação Teste");
+    let mut lead = LeadProfile::new("lead_val_01".to_string(), "Validação Teste"); // i18n-exempt: localized test identity.
     lead.benefit_type = Some(PrevidenciarioBenefitType::AposentadoriaTempo);
     lead.contribution_years = Some(35.0);
     lead.has_inss_denial = Some(true);
@@ -155,16 +161,18 @@ async fn test_llm_expert_validation_fallback() {
     let val = engine
         .validate_lead_with_llm(&lead, &teacher)
         .await
-        .expect("Validação LLM falhou");
+        .expect("LLM validation failed");
 
     assert!(val.is_approved_for_human);
     assert!(val.confidence >= 0.90);
     assert!(
         val.legal_thesis_summary.contains("INSS")
-            || val.legal_thesis_summary.contains("Previdenciária")
+            || val.legal_thesis_summary.contains("social security")
     );
     assert!(
-        val.recommended_action.contains("Juizado") || val.recommended_action.contains("processo")
+        val.recommended_action
+            .contains("Federal Small Claims Court")
+            || val.recommended_action.contains("court petition")
     );
 }
 
@@ -182,19 +190,19 @@ async fn test_whatsapp_handover_generation() {
     assert!(handover.whatsapp_url.contains("wa.me/5511987654321"));
     assert!(handover.whatsapp_url.contains("Carlos"));
     assert!(handover.prefilled_message.contains("90"));
-    assert_eq!(handover.priority, "ALTA");
+    assert_eq!(handover.priority, "HIGH");
 }
 
 #[tokio::test]
 async fn test_contextual_age_and_gender_recognition() {
     let mut engine = LeadIntakeEngine::default();
-    let mut lead = LeadProfile::new("lead_invalidez_01".to_string(), "Segurado Teste");
+    let mut lead = LeadProfile::new("lead_invalidez_01".to_string(), "Segurado Teste"); // i18n-exempt: localized test identity fixture.
 
-    // Mensagem 1: Declara que busca invalidez
+    // Message 1: The lead asks about disability retirement.
     let (reply1, _) = engine
         .process_lead_message(
             &mut lead,
-            "Quero dar entrada em aposentadoria por invalidez.",
+            "Quero dar entrada em aposentadoria por invalidez.", // i18n-exempt: localized lead-message fixture.
         )
         .await;
 
@@ -202,18 +210,18 @@ async fn test_contextual_age_and_gender_recognition() {
         lead.benefit_type,
         Some(PrevidenciarioBenefitType::AposentadoriaInvalidez)
     );
-    assert!(reply1.text.contains("idade atual"));
-    assert!(reply1.text.contains("homem ou mulher"));
+    assert!(reply1.text.contains("current age"));
+    assert!(reply1.text.contains("male or female"));
 
-    // Mensagem 2: Responde "tenho 37, homem"
+    // Message 2: The lead answers "I am 37, male".
     let (reply2, _) = engine
-        .process_lead_message(&mut lead, "tenho 37, homem")
+        .process_lead_message(&mut lead, "tenho 37, homem") // i18n-exempt: localized short-reply fixture.
         .await;
 
     assert_eq!(lead.age, Some(37));
     assert_eq!(lead.gender, Some("M".to_string()));
     // It must move to the next question (contribution), not repeat age/gender!
-    assert!(reply2.text.contains("quantos anos de contribuição"));
+    assert!(reply2.text.contains("years of contributions"));
 }
 
 #[tokio::test]
@@ -227,7 +235,7 @@ async fn test_contextual_contribution_years_short_reply() {
     // Simulates that the assistant's last question was about contribution
     lead.dialogue_history.push(alr_agent::lead_intake::LeadDialogueMessage {
         sender: "assistant".to_string(),
-        text: "Muito importante: aproximadamente **quantos anos de contribuição** você já possui somando carteira de trabalho assinada, carnês ou tempo de trabalho na roça/rural?".to_string(),
+        text: "Muito importante: aproximadamente **quantos anos de contribuição** você já possui somando carteira de trabalho assinada, carnês ou tempo de trabalho na roça/rural?".to_string(), // i18n-exempt: localized prior-assistant-message fixture.
         timestamp: 100,
         message_type: "dialogue".to_string(),
         source: None,
@@ -238,7 +246,7 @@ async fn test_contextual_contribution_years_short_reply() {
 
     assert_eq!(lead.contribution_years, Some(20.0));
     // The assistant must NOT ask about contribution again!
-    assert!(!reply.text.contains("quantos anos de contribuição"));
+    assert!(!reply.text.contains("years of contributions"));
     // It must ask about the INSS denial
-    assert!(reply.text.contains("negado/indeferido"));
+    assert!(reply.text.contains("denied/rejected"));
 }

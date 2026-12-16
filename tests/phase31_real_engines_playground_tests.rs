@@ -1,6 +1,8 @@
 use alr_cli::real_engines::{decode_base64, PlaygroundRealEngines};
 use serde_json::json;
 
+// i18n-exempt:start: Portuguese product titles, taxonomy labels, and palette values are localization test fixtures.
+
 #[test]
 fn test_real_vision_attribute_extractor() {
     let engines = PlaygroundRealEngines::new();
@@ -11,7 +13,7 @@ fn test_real_vision_attribute_extractor() {
         .expect("Failed to process vision preset tenis_nike");
 
     assert_eq!(res["success"], true);
-    assert!(res["latency_micros"].as_u64().unwrap_or(999999) < 100_000); // Latência rápida em CPU
+    assert!(res["latency_micros"].as_u64().unwrap_or(999999) < 100_000); // Fast CPU latency
 
     // Validates the real color palette extracted
     let palette = res["palette"].as_array().expect("palette array missing");
@@ -26,7 +28,7 @@ fn test_real_vision_attribute_extractor() {
     let shape = res["detected_shape"].as_str().unwrap_or("");
     assert!(!shape.is_empty());
 
-    // Valida conformidade e-commerce
+    // Validate e-commerce compliance
     let bg_type = res["background"]["type"].as_str().unwrap_or("");
     assert!(!bg_type.is_empty());
 }
@@ -55,13 +57,13 @@ fn test_real_cctv_temporal_difference_and_breach() {
         .process_cctv_frame(0, false, 0, 0)
         .expect("Frame 0 failed");
 
-    // 2. Quadro 1 com intruso na zona restrita (Docas de Carga)
+    // 2. Frame 1 with an intruder in the restricted zone (Loading Docks)
     let res1 = engines
         .process_cctv_frame(1, true, 160, 110)
         .expect("Frame 1 breach failed");
 
     assert_eq!(res1["success"], true);
-    assert!(res1["latency_micros"].as_u64().unwrap_or(99999) < 15000); // < 15ms em debug
+    assert!(res1["latency_micros"].as_u64().unwrap_or(99999) < 15000); // < 15 ms in debug mode
 
     let events = res1["events"].as_array().expect("events array missing");
     assert!(!events.is_empty());
@@ -70,7 +72,7 @@ fn test_real_cctv_temporal_difference_and_breach() {
         ev["threat_level"]
             .as_str()
             .unwrap_or("")
-            .contains("Crítica")
+            .contains("Critical")
             || ev["tripwire_breached"].as_bool().unwrap_or(false)
     });
     assert!(breach_event.is_some());
@@ -94,7 +96,7 @@ fn test_real_ecommerce_product_categorizer() {
     assert_eq!(res_phone["success"], true);
     assert!(res_phone["confidence"].as_f64().unwrap_or(0.0) >= 70.0);
     let path = res_phone["category_path"].as_str().unwrap_or("");
-    assert!(path.contains("Celulares") || path.contains("Smartphones"));
+    assert!(path.contains("Mobile Phones") || path.contains("Smartphones"));
     assert_eq!(res_phone["cost_tokens"], 0);
 
     // 2. Nike Running Shoe
@@ -109,7 +111,7 @@ fn test_real_ecommerce_product_categorizer() {
 
     assert_eq!(res_shoes["success"], true);
     let path_shoes = res_shoes["category_path"].as_str().unwrap_or("");
-    assert!(path_shoes.contains("Calçados") || path_shoes.contains("Tênis"));
+    assert!(path_shoes.contains("Footwear") || path_shoes.contains("Athletic Shoes"));
 }
 
 #[test]
@@ -219,3 +221,4 @@ fn test_base64_pure_decoder() {
     let decoded = decode_base64(encoded).expect("Decode base64 failed");
     assert_eq!(decoded, original);
 }
+// i18n-exempt:end

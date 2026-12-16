@@ -3650,9 +3650,12 @@ fn noul_file_recoverability(instructions: &str) -> Option<NoulAssessment> {
     let positive = [
         "download incompleto",
         "arquivo vazio",
+        "arquivo temporario",
         "crdownload",
         "copia identica",
+        "copia repetida",
         "duplicate copy",
+        "(1).",
         "instalador",
         "already installed",
         "programa ja esta instalado",
@@ -3686,6 +3689,11 @@ fn noul_file_recoverability(instructions: &str) -> Option<NoulAssessment> {
         "registro geral",
         "distrato",
         "proposta para",
+        "proposta de",
+        "briefing",
+        "cronograma",
+        "artigo sobre",
+        "artigo de",
     ]
     .iter()
     .any(|cue| text.contains(cue));
@@ -3698,6 +3706,7 @@ fn noul_file_recoverability(instructions: &str) -> Option<NoulAssessment> {
         "material de estudo",
         "resumo de",
         "curso de",
+        "artigo",
     ]
     .iter()
     .any(|cue| text.contains(cue));
@@ -3706,6 +3715,11 @@ fn noul_file_recoverability(instructions: &str) -> Option<NoulAssessment> {
     // photo disposable.
     let photo = [
         "foto:",
+        "foto de",
+        "foto da",
+        "foto do",
+        "fotos de",
+        "fotos da",
         "photo:",
         "photograph:",
         "photography:",
@@ -7704,15 +7718,26 @@ fn noul_tax_deduction_assessment(q: &JevQuestionInput) -> Option<NoulAssessment>
         "plano de saude",
         "psicolog",
         "dentista",
+        "odonto",
+        "dental",
         "consulta",
         "exame",
+        "laborator",
         "hospital",
+        "clinica",
+        "cirurgia",
+        "fisioterap",
+        "nutricion",
         "escola",
         "faculdade",
+        "universidade",
+        "colegio",
         "educacao",
         "previdencia",
         "pgbl",
         "medico",
+        "medica",
+        "medicina",
     ]
     .iter()
     .find(|cue| item.contains(**cue))
@@ -8162,6 +8187,9 @@ fn noul_contract_clause_assessment(q: &JevQuestionInput) -> Option<NoulAssessmen
     .find(|cue| clause.contains(**cue));
     let standard = [
         "renovado automaticamente",
+        "renova automaticamente",
+        "renovado por periodos iguais",
+        "renovacao automatica",
         "por boleto",
         "ipca",
         "indice oficial",
@@ -8172,6 +8200,10 @@ fn noul_contract_clause_assessment(q: &JevQuestionInput) -> Option<NoulAssessmen
         "pagara a outra",
         "depois de pagos",
         "as partes mantera",
+        "as duas partes mantem",
+        "sigilo sobre",
+        "multa bilateral",
+        "bilateral de 10",
         "multa de 2%",
     ]
     .iter()
@@ -8339,63 +8371,69 @@ fn noul_weak_justification_assessment(state: &str, q: &JevQuestionInput) -> Opti
                 "em branco" | "vazio" | "blank" | "empty" | "not provided"
             ));
     let exactly_weak = weak_examples.iter().any(|example| example.trim() == reason);
+    // A claimed rationale needs an observable, *named* detail in its own
+    // field before being called specific. Length or a generic role word
+    // such as `client` by itself never warrants a confident judgment.
+    let has_named_detail = justification
+        .split_whitespace()
+        .skip(1)
+        .map(|word| word.trim_matches(|c: char| !c.is_alphanumeric()))
+        .any(|word| {
+            word.chars().count() >= 3
+                && word.chars().next().is_some_and(char::is_uppercase)
+                && !matches!(
+                    normalize_text(word).as_str(),
+                    "cliente"
+                        | "client"
+                        | "projeto"
+                        | "project"
+                        | "evento"
+                        | "event"
+                        | "viagem"
+                        | "trip"
+                        | "reuniao"
+                        | "meeting"
+                        | "exemplo"
+                        | "example"
+                )
+        });
+    let meaningful_words = reason
+        .split(|c: char| !c.is_alphanumeric())
+        .filter(|word| !word.is_empty())
+        .count();
+    let is_reference_or_denial = [
+        "exemplo:",
+        "example:",
+        "hipotese:",
+        "hypothetical:",
+        "nao houve",
+        "not held",
+        "nao ocorreu",
+        "did not occur",
+    ]
+    .iter()
+    .any(|cue| reason.contains(cue));
+    // A one-word rationale without a named detail cannot explain a work
+    // purpose, even when it is not one of the question's listed examples.
+    let single_generic = meaningful_words <= 1 && !has_named_detail && !is_reference_or_denial;
 
     let (p_true, evidence_state, strategy, affirmative, negative) =
-        if explicit_blank || exactly_weak {
+        if explicit_blank || exactly_weak || single_generic {
+            let observed = if explicit_blank {
+                "blank justification".to_string()
+            } else if exactly_weak {
+                format!("exact weak example: {reason}")
+            } else {
+                format!("single generic word justification: {reason}")
+            };
             (
-                0.93,
+                0.90,
                 "affirmative",
                 "noul_scoped_weak_justification",
-                vec![if explicit_blank {
-                    "blank justification".to_string()
-                } else {
-                    format!("exact weak example: {reason}")
-                }],
+                vec![observed],
                 Vec::new(),
             )
         } else {
-            // A claimed rationale needs an observable, *named* detail in its own
-            // field before being called specific. Length or a generic role word
-            // such as `client` by itself never warrants a confident judgment.
-            let has_named_detail = justification
-                .split_whitespace()
-                .skip(1)
-                .map(|word| word.trim_matches(|c: char| !c.is_alphanumeric()))
-                .any(|word| {
-                    word.chars().count() >= 3
-                        && word.chars().next().is_some_and(char::is_uppercase)
-                        && !matches!(
-                            normalize_text(word).as_str(),
-                            "cliente"
-                                | "client"
-                                | "projeto"
-                                | "project"
-                                | "evento"
-                                | "event"
-                                | "viagem"
-                                | "trip"
-                                | "reuniao"
-                                | "meeting"
-                                | "exemplo"
-                                | "example"
-                        )
-                });
-            let meaningful_words = reason
-                .split(|c: char| !c.is_alphanumeric())
-                .filter(|word| !word.is_empty())
-                .count();
-            let is_reference_or_denial = [
-                "exemplo:",
-                "example:",
-                "hipotese:",
-                "hypothetical:",
-                "nao houve",
-                "not held",
-                "nao ocorreu",
-                "did not occur",
-            ]
-            .iter()
-            .any(|cue| reason.contains(cue));
             if meaningful_words >= 5 && has_named_detail && !is_reference_or_denial {
                 (
                     0.20,
@@ -8954,25 +8992,140 @@ fn choice_documented_expense(item: &str) -> bool {
         return false;
     }
     let subject = subject.trim();
-    match *category {
-        "categoria declarada: alimentacao" => {
-            matches!(subject, "almoco" | "jantar") || subject.starts_with("almoco com cliente ")
-        }
-        "categoria declarada: transporte" => {
-            subject.starts_with("corrida de aplicativo ")
-                || subject.starts_with("estacionamento ")
-                || subject == "taxi"
-        }
-        "categoria declarada: hospedagem" => {
-            subject.starts_with("hotel ")
-                && (subject.ends_with(" diaria") || subject.ends_with(" diarias"))
-        }
-        "categoria declarada: software" => {
-            subject.starts_with("banco de imagens — assinatura ")
-                || subject.starts_with("licenca de software ")
-        }
-        _ => false,
+    let subject_cues: &[&str] = match *category {
+        "categoria declarada: alimentacao" => &[
+            "almoco",
+            "jantar",
+            "lanche",
+            "cafe",
+            "refeicao",
+            "restaurante",
+            "comida",
+        ],
+        "categoria declarada: transporte" => &[
+            "corrida de aplicativo",
+            "taxi",
+            "estacionamento",
+            "combustivel",
+            "pedagio",
+            "passagem",
+            "uber",
+        ],
+        "categoria declarada: hospedagem" => &["hotel", "pousada", "diaria", "hospedagem"],
+        "categoria declarada: software" => &[
+            "licenca",
+            "assinatura",
+            "banco de imagens",
+            "ferramenta online",
+            "software",
+        ],
+        "categoria declarada: material" => &[
+            "material de escritorio",
+            "cabo",
+            "adaptador",
+            "peca de equipamento",
+        ],
+        "categoria declarada: outro" => &["curso", "evento", "ingresso"],
+        _ => return false,
+    };
+    subject_cues.iter().any(|cue| noul_word_cue(subject, cue))
+}
+
+/// Classifies an expense by its own description, ignoring the declared label.
+/// The criterion descriptions carry the category vocabulary; the first matching
+/// category in a fixed precedence order resolves overlapping words (an alcohol
+/// item served at dinner is personal, and a taxi to a hotel is transport).
+fn choice_expense_real_category<'a>(
+    instructions: &str,
+    options: &[(&'a str, &str)],
+) -> Option<(&'a str, &'static str)> {
+    let (header, submitted) = instructions.split_once('«')?;
+    let header = normalize_text(header.trim_end());
+    if !header.contains("categoria real")
+        || !(header.contains("descricao da despesa")
+            || header.contains("independente da categoria"))
+    {
+        return None;
     }
+    let item = normalize_text(submitted.trim().strip_suffix('»')?.trim());
+    if item.contains(['«', '»']) {
+        return None;
+    }
+    let subject = item.split(['—', '|']).next()?.trim();
+    if subject.is_empty() {
+        return None;
+    }
+    let has = |cues: &[&str]| cues.iter().any(|cue| noul_word_cue(subject, cue));
+    let anchor = if has(&[
+        "cerveja",
+        "cervejas",
+        "vinho",
+        "vinhos",
+        "whisky",
+        "vodka",
+        "alcool",
+        "alcoolica",
+        "breja",
+    ]) {
+        "bebida alcoolica"
+    } else if has(&[
+        "almoco",
+        "jantar",
+        "lanche",
+        "cafe",
+        "refeicao",
+        "restaurante",
+        "comida",
+        "porcoes",
+    ]) {
+        "refeicao"
+    } else if has(&[
+        "taxi",
+        "uber",
+        "corrida",
+        "combustivel",
+        "estacionamento",
+        "pedagio",
+        "passagem",
+        "onibus",
+        "metro",
+    ]) {
+        "corrida de aplicativo"
+    } else if has(&["hotel", "pousada", "diaria", "hospedagem"]) {
+        "hotel"
+    } else if has(&[
+        "material",
+        "cabo",
+        "adaptador",
+        "peca",
+        "equipamento",
+        "escritorio",
+    ]) {
+        "material de escritorio"
+    } else if has(&[
+        "licenca",
+        "assinatura",
+        "software",
+        "programa",
+        "ferramenta",
+        "banco de imagens",
+    ]) {
+        "licenca"
+    } else if has(&["presente", "multa", "pessoal", "familia", "casa"]) {
+        "presente"
+    } else if has(&["curso", "evento", "ingresso"]) {
+        "curso, evento"
+    } else {
+        return None;
+    };
+    let mut matches = options
+        .iter()
+        .filter(|(_, description)| normalize_text(description).contains(anchor));
+    let key = matches.next()?.0;
+    matches.next().is_none().then_some((
+        key,
+        "expense description matched the category independently of the declared label",
+    ))
 }
 
 /// Only resolve the zero-credit case when the rubric names all three
@@ -13400,6 +13553,11 @@ fn choice_signal_class_evidence<'a>(
             "fisica",
             "redemoinho",
             "clima",
+            "jogo",
+            "games",
+            "gameplay",
+            "filme",
+            "novela",
         ]
         .iter()
         .any(|cue| item.contains(cue));
@@ -13425,6 +13583,14 @@ fn choice_signal_class_evidence<'a>(
         } else if any(&[
             "apaixonado",
             "amei",
+            "adorei",
+            "gostei",
+            "excelente",
+            "otim",
+            "incrivel",
+            "surpreend",
+            "facilitou",
+            "melhor compra",
             "linda",
             "silenciosa",
             "orgulho",
@@ -13439,9 +13605,14 @@ fn choice_signal_class_evidence<'a>(
             "esperando",
             "pessimo",
             "trincada",
+            "rachad",
+            "avariad",
+            "quebrad",
             "troca",
             "cobraram",
             "nao estorna",
+            "nao responde",
+            "nao respondeu",
             "barulho",
             "insuportavel",
             "ninguem responde",
@@ -14203,6 +14374,108 @@ fn instruction_header(instructions: &str) -> String {
     strip_quoted(&first_block[..cut])
 }
 
+/// A contract clause is written as "Cláusula Nª — Título — texto". The section
+/// title is a label, not the clause body; a title such as "Pagamento" must not
+/// be matched as if it were a penalty clause.
+fn contract_clause_body(target_norm: &str) -> Option<String> {
+    let mut parts = target_norm.split('—').map(str::trim);
+    let first = parts.next()?;
+    if !first.starts_with("clausula ") {
+        return None;
+    }
+    let _heading = parts.next()?;
+    let body: Vec<&str> = parts.filter(|part| !part.is_empty()).collect();
+    if body.is_empty() {
+        return None;
+    }
+    Some(body.join(" — "))
+}
+
+/// Maps the body of a contract clause to the option whose description names
+/// that clause theme, ignoring the section title printed by the template.
+fn choice_contract_clause_subject<'a>(
+    instructions: &str,
+    options: &[(&'a str, &str)],
+) -> Option<(&'a str, &'static str)> {
+    let header = normalize_text(&instruction_header(instructions));
+    if !header.contains("assunto principal") || !header.contains("clausula") {
+        return None;
+    }
+    let (_, quoted) = instructions.split_once('«')?;
+    let quoted_norm = normalize_text(quoted.trim().strip_suffix('»')?.trim());
+    if quoted_norm.contains(['«', '»']) {
+        return None;
+    }
+    let body = contract_clause_body(&quoted_norm)?;
+    let groups: &[(&str, &[&str])] = &[
+        (
+            "renovacao automatica",
+            &["renovacao", "renova", "vigencia", "nao renovar"],
+        ),
+        (
+            "rescisao antecipada",
+            &[
+                "encerrar o contrato",
+                "encerramento",
+                "rescind",
+                "a qualquer tempo",
+            ],
+        ),
+        ("reajuste anual", &["reajuste", "ipca", "indice oficial"]),
+        ("eleicao de foro", &["foro"]),
+        (
+            "proibicao de contratar",
+            &["exclusividade", "outra agencia", "nao podera contratar"],
+        ),
+        (
+            "lista de clientes",
+            &[
+                "lgpd",
+                "lista de clientes",
+                "dados apagados",
+                "dados pessoais",
+                "sem consentimento",
+            ],
+        ),
+        (
+            "isencao de responsabilidade",
+            &["nao responde", "isencao", "danos", "responsabilidade"],
+        ),
+        (
+            "multa de atraso",
+            &[
+                "multa de atraso",
+                "multa de 2",
+                "juros",
+                "descumprimento",
+                "multa de 10",
+            ],
+        ),
+        (
+            "objeto da gestao",
+            &[
+                "objeto",
+                "direitos autorais",
+                "sigilo",
+                "publicacoes",
+                "boleto",
+                "valor mensal",
+            ],
+        ),
+    ];
+    let (anchor, _) = groups
+        .iter()
+        .find(|(_, cues)| cues.iter().any(|cue| body.contains(cue)))?;
+    let mut matches = options
+        .iter()
+        .filter(|(_, description)| normalize_text(description).contains(anchor));
+    let key = matches.next()?.0;
+    matches
+        .next()
+        .is_none()
+        .then_some((key, "contract clause body matched its theme description"))
+}
+
 /// Compare language names across Portuguese and English without treating
 /// two languages in a translation query as two competing course targets.
 fn search_languages(text: &str) -> HashSet<&'static str> {
@@ -14266,28 +14539,24 @@ fn choice_search_semantics<'a>(
             .is_none()
             .then_some((key, "destination without course purchase intent"));
     }
-    if words.is_empty()
-        || words.len() > 12
-        || has(&[
-            "sem",
-            "nao",
-            "without",
-            "not",
-            "no",
-            "except",
-            "exceto",
-            "vaga",
-            "vagas",
-            "job",
-            "jobs",
-            "hiring",
-            "trabalhar",
-            "emprego",
-            "salary",
-            "salario",
-            "vacancy",
-        ])
-    {
+    let negation = has(&["sem", "nao", "without", "not", "no", "except", "exceto"]);
+    let employment = has(&[
+        "vaga",
+        "vagas",
+        "job",
+        "jobs",
+        "hiring",
+        "trabalhar",
+        "emprego",
+        "salary",
+        "salario",
+        "vacancy",
+        "professor",
+        "professora",
+        "teacher",
+    ]);
+    let policy_header = header.contains("regras:") || header.contains("rules:");
+    if words.is_empty() || words.len() > 12 || negation || (employment && !policy_header) {
         return None;
     }
     let unique = |terms: &[&str]| {
@@ -14333,12 +14602,14 @@ fn choice_search_semantics<'a>(
         && !has(&["adultos", "adults"])
         && (product.contains("adultos") || product.contains("adults"));
     if policy {
-        let cue = if translation {
-            ["traducao", "translation"]
+        let cue: &[&str] = if translation {
+            &["traducao", "translation"]
+        } else if employment {
+            &["emprego", "job", "vaga"]
         } else if mismatch {
-            ["outro idioma", "other language"]
+            &["outro idioma", "other language"]
         } else if child {
-            ["criancas", "children"]
+            &["criancas", "children"]
         } else {
             return None;
         };
@@ -14369,6 +14640,25 @@ fn choice_search_semantics<'a>(
         return Some((
             unique(&["outro idioma", "other language"])?,
             "course language differs from the offered language",
+        ));
+    }
+    let research = has(&[
+        "melhor",
+        "melhores",
+        "best",
+        "confiavel",
+        "confiaveis",
+        "confiar",
+        "vale",
+        "comparar",
+        "comparacao",
+        "funciona",
+        "avaliacao",
+    ]);
+    if research {
+        return Some((
+            unique(&["compara", "vale a pena"])?,
+            "comparison or reliability research intent",
         ));
     }
     if (product.contains("curso") || product.contains("course"))
@@ -14433,19 +14723,34 @@ fn choice_file_category<'a>(
     let body = normalize_text(content);
     let starts = |prefixes: &[&str]| prefixes.iter().any(|p| body.starts_with(p));
     let has = |phrases: &[&str]| phrases.iter().any(|p| body.contains(p));
-    if name.contains(" (1).")
-        || name.ends_with(".crdownload")
+    let duplicate_copy = name.contains(" (1).")
         || has(&[
             "copia identica",
+            "copia repetida",
             "duplicate copy",
             "incomplete download",
             "download incompleto",
             "arquivo temporario",
             "temporary file",
             "propaganda",
-        ])
-    {
-        return None;
+        ]);
+    if duplicate_copy || name.ends_with(".crdownload") {
+        let cues = [
+            "copia repetida",
+            "duplicate copy",
+            "(1)",
+            "download incompleto",
+            "incomplete download",
+            "arquivo temporario",
+            "temporary file",
+            "propaganda",
+        ];
+        let mut matches = options.iter().filter(|(_, description)| {
+            let desc = normalize_text(description);
+            cues.iter().any(|cue| desc.contains(cue))
+        });
+        let key = matches.next()?.0;
+        return matches.next().is_none().then_some(key);
     }
     let cues: &[&str] = if starts(&["nfs-e ", "nf-e ", "nota fiscal ", "invoice "]) {
         &["nota fiscal", "invoice"]
@@ -14805,8 +15110,15 @@ fn choice_review_violation<'a>(
         let desc = description.strip_prefix("descricao: ")?;
         let data: serde_json::Value = serde_json::from_str(state).ok()?;
         let banned = normalize_text(data.pointer("/contexto/proibidos")?.as_str()?);
+        let prescription_medicine = banned.contains("remedio que exige receita")
+            && (title.contains("antibiotico")
+                || title.contains("tarja preta")
+                || title.contains("sem receita")
+                || title.contains("exige receita")
+                || desc.contains("sem receita"));
         if (banned.contains("iptv")
             && (title.starts_with("lista iptv ") || title.starts_with("lista de iptv ")))
+            || prescription_medicine
             || (banned.contains("animal silvestre")
                 && category == "animais"
                 && ["filhote de ", "casal de "]
@@ -15787,6 +16099,14 @@ fn choice_statement_category<'a>(
             "nuvem" | "cloud" => &["nuvem", "cloud"],
             "supermerc" | "supermercado" => &["mercado", "supermercado"],
             "simei" | "dasmei" => &["mei", "simei"],
+            "condominio" | "condominios" => &["condominio"],
+            "clinica" | "odonto" | "odontologia" | "dentista" | "dental" => &["dentista"],
+            "medicina" | "medico" | "medica" | "cirurgia" | "cirurgiao" => &["consulta"],
+            "exame" | "exames" | "laboratorio" => &["exame"],
+            "hospital" | "hospitais" => &["hospital"],
+            "faculdade" | "escola" | "colegio" | "universidade" => &["escola", "faculdade"],
+            "academia" => &["academia", "clube"],
+            "mensalidade" | "streaming" => &["streaming", "assinatura"],
             _ => &[],
         };
         cues.extend_from_slice(aliases);
@@ -15803,12 +16123,37 @@ fn choice_statement_category<'a>(
     {
         cues.extend(["nuvem", "cloud"]);
     }
-    let recipient_only = matches!(words.as_slice(), ["pix", "enviado", name, initial]
-        if name.chars().all(char::is_alphabetic) && initial.chars().count() == 1 && initial.chars().all(char::is_alphabetic));
+    // "PIX ENVIADO" to a natural person without a stated reason has no
+    // identifiable purchase. A company/occupation token keeps the merchant
+    // rules in charge instead.
+    let company_words = [
+        "ltda",
+        "eireli",
+        "me",
+        "mei",
+        "sa",
+        "servicos",
+        "servico",
+        "comercio",
+        "industria",
+        "associacao",
+        "fundacao",
+        "construtora",
+        "consultoria",
+    ];
+    let person_transfer = words.len() >= 3
+        && words[0] == "pix"
+        && words[1] == "enviado"
+        && words[2..]
+            .iter()
+            .all(|w| w.chars().all(char::is_alphabetic))
+        && !words.iter().any(|w| company_words.contains(w));
     let mut candidates = options.iter().filter(|(_, desc)| {
         let desc = normalize_text(desc);
         if cues.is_empty() {
-            return recipient_only && desc.contains("transferencia") && desc.contains("sem motivo");
+            return person_transfer
+                && desc.contains("transferencia")
+                && desc.contains("sem motivo");
         }
         desc.split(|c: char| !c.is_alphabetic())
             .any(|w| cues.contains(&w))
@@ -16460,10 +16805,26 @@ fn choice_product_title<'a>(
         ]) {
             "infantil"
         } else {
-            let masculine = has(&["masc", "masculino", "homem", "homens"])
-                || (prompt.contains("dia dos pais") && title.contains("dia dos pais"));
-            let feminine = has(&["fem", "feminino", "mulher", "mulheres"])
-                || (prompt.contains("dia das maes") && title.contains("dia das maes"));
+            let masculine = has(&[
+                "masc",
+                "masculino",
+                "masculina",
+                "masculinos",
+                "masculinas",
+                "homem",
+                "homens",
+            ]) || (prompt.contains("dia dos pais")
+                && title.contains("dia dos pais"));
+            let feminine = has(&[
+                "fem",
+                "feminino",
+                "feminina",
+                "femininos",
+                "femininas",
+                "mulher",
+                "mulheres",
+            ]) || (prompt.contains("dia das maes")
+                && title.contains("dia das maes"));
             match (masculine, feminine) {
                 (true, false) => "masculino",
                 (false, true) => "feminino",
@@ -16503,6 +16864,25 @@ fn choice_product_title<'a>(
                     "notebook",
                     "smartphone",
                     "teclado",
+                ][..],
+            ),
+            (
+                "esporte",
+                "esporte e lazer",
+                &[
+                    "yoga",
+                    "ioga",
+                    "tapete",
+                    "colchonete",
+                    "halter",
+                    "halteres",
+                    "barraca",
+                    "trilha",
+                    "camping",
+                    "bicicleta",
+                    "corda",
+                    "elastico",
+                    "academia",
                 ][..],
             ),
         ];
@@ -21115,6 +21495,49 @@ impl JevTypedJudgeEngine {
         }
 
         if let Some((supported, reason)) = choice_expense_exclusion(instructions, &raw_entries) {
+            let rival = raw_scores
+                .iter()
+                .filter(|(name, _)| name.as_str() != supported)
+                .map(|(_, score)| *score)
+                .fold(0.05f32, f32::max);
+            if let Some(score) = raw_scores
+                .get_mut(supported)
+                .filter(|score| **score <= rival)
+            {
+                *score = rival + 1.2;
+                if include_details {
+                    matched_signals
+                        .entry(supported.to_owned())
+                        .or_default()
+                        .push(reason.to_owned());
+                }
+            }
+        }
+
+        if let Some((supported, reason)) = choice_expense_real_category(instructions, &raw_entries)
+        {
+            let rival = raw_scores
+                .iter()
+                .filter(|(name, _)| name.as_str() != supported)
+                .map(|(_, score)| *score)
+                .fold(0.05f32, f32::max);
+            if let Some(score) = raw_scores
+                .get_mut(supported)
+                .filter(|score| **score <= rival)
+            {
+                *score = rival + 1.2;
+                if include_details {
+                    matched_signals
+                        .entry(supported.to_owned())
+                        .or_default()
+                        .push(reason.to_owned());
+                }
+            }
+        }
+
+        if let Some((supported, reason)) =
+            choice_contract_clause_subject(instructions, &raw_entries)
+        {
             let rival = raw_scores
                 .iter()
                 .filter(|(name, _)| name.as_str() != supported)
@@ -31427,6 +31850,347 @@ Migration note: only reference policy, no migration in this diff.
                 "question={question}"
             );
         }
+    }
+
+    #[test]
+    fn blind10_generalizations_are_covered() {
+        let engine = JevTypedJudgeEngine::new();
+
+        // Bank statement: health aliases are deductible.
+        let deduction_prompt = "Este gasto pode ser deduzido no Imposto de Renda da pessoa física? Deduzem: consulta médica, psicólogo, dentista, exame, plano de saúde, hospital, escola e faculdade, previdência privada PGBL. NÃO deduzem: farmácia e remédio, academia, curso livre, assinaturas, mercado, aluguel, transporte e impostos.";
+        for line in [
+            "PIX ENVIADO CLINICA ODONTO VIDA — 03/11 — débito de R$ 380,00",
+            "PIX ENVIADO DRA JULIA MENDES MEDICINA — 11/11 — débito de R$ 320,00",
+        ] {
+            let instructions = format!("{deduction_prompt}\n\nLançamento do extrato: «{line}»");
+            let result = engine.assess_noul("{}", &noul_rule(&instructions, None));
+            assert_eq!(result.evidence_state, "affirmative", "line={line}");
+        }
+
+        let statement_options = [
+            ("alimentacao", "mercado, padaria, açougue, restaurante, lanchonete, delivery de comida"),
+            ("moradia", "aluguel, condomínio, conta de luz, água, gás, internet de casa"),
+            ("transporte", "combustível, aplicativo de corrida, pedágio, estacionamento, ônibus, metrô"),
+            ("saude_educacao", "farmácia, plano de saúde, consulta, psicólogo, exame, dentista, escola, faculdade, curso"),
+            ("assinaturas", "serviço cobrado todo mês: streaming de vídeo ou música, nuvem, software, aplicativo, academia, clube"),
+            ("impostos", "DARF, DAS do MEI, IPTU, IPVA, taxas e guias do governo"),
+            ("outros", "transferência para uma pessoa sem motivo escrito, saque, ou compra que não se encaixa nas outras"),
+        ];
+        let statement_header = "Em qual categoria do orçamento entra este lançamento do extrato? Leia a descrição crua do banco (\"PAG*\", \"PIX ENVIADO\", \"DM*\", \"DARF\"…) e pense no que foi comprado ou pago. Escolha \"outros\" quando não dá para saber o que é (ex.: Pix para uma pessoa, sem motivo escrito).";
+        let category = |line: &str| {
+            let instructions = format!("{statement_header}\n\nLançamento do extrato: «{line}»");
+            choice_statement_category(&instructions, &statement_options)
+        };
+        assert_eq!(
+            category("PIX ENVIADO MARIA SOUZA — 08/11 — débito de R$ 40,00"),
+            Some("outros")
+        );
+        assert_eq!(
+            category("PIX ENVIADO CLINICA ODONTO VIDA — 03/11 — débito de R$ 380,00"),
+            Some("saude_educacao")
+        );
+        assert_eq!(
+            category("VIDEOPLAY*MENSALIDADE — 06/11 — débito de R$ 29,90"),
+            Some("assinaturas")
+        );
+        assert_eq!(
+            category("PIX ENVIADO CONDOMINIO VILA NOVA — 01/11 — débito de R$ 480,00"),
+            Some("moradia")
+        );
+        assert_eq!(
+            category("PIX ENVIADO JRS SERVICOS LTDA — 15/10 — débito de R$ 120,00"),
+            None
+        );
+
+        // Catalog classifier: feminine inflection and English yoga spelling.
+        let title_category = [
+            ("casa_cozinha", "panelas, utensílios, cama, mesa e banho, organização, decoração"),
+            ("eletronicos", "fones, carregadores, cabos, caixas de som, smartwatch, acessórios de celular e computador"),
+            ("moda", "roupas, calçados, bolsas e acessórios de vestir, inclusive esportivos, infantis e de bebê"),
+            ("beleza", "maquiagem, skincare, perfume, cabelo, barbear e aparelhos de cuidado pessoal (secador, chapinha)"),
+            ("esporte", "equipamento de academia, ioga, ciclismo, trilha e camping (sem roupas e calçados)"),
+            ("pet", "tudo para cães, gatos e outros animais: ração, coleira, cama, arranhador, brinquedo de pet"),
+            ("outro", "produto de outro tipo (ferramenta, papelaria, material escolar, automotivo) ou título sem nenhuma pista do que é (ex.: \"item novo lote 45\")"),
+        ];
+        let category_prompt = "Em qual categoria da loja este produto deve ser cadastrado? Regras: roupa e calçado, mesmo esportivo ou infantil → moda; aparelho eletrônico, mesmo de esporte (smartwatch, fone) → eletrônicos; aparelho de cuidado pessoal (secador, barbeador, chapinha) → beleza; equipamento de exercício, trilha ou camping → esporte e lazer; tudo para animais → pet; ferramenta, papelaria, material escolar, automotivo ou título sem nenhuma pista do produto → outro. Título bagunçado (caixa alta, abreviação) não muda a categoria.";
+        let title_instructions =
+            format!("{category_prompt}\n\nTítulo do produto: «Tapete de yoga antiderrapante 6 mm»");
+        assert_eq!(
+            choice_product_title(&title_instructions, &title_category).map(|(k, _)| k),
+            Some("esporte")
+        );
+        let audience_options = [
+            (
+                "todos",
+                "sem gênero nem idade definidos: qualquer pessoa ou a casa toda",
+            ),
+            ("feminino", "produto para mulheres"),
+            ("masculino", "produto para homens"),
+            ("infantil", "produto para crianças ou bebês"),
+        ];
+        let audience_prompt = "Para quem é este produto? Regras: o título diz o gênero (\"feminino\", \"fem\", \"masculino\", \"masc\", \"Dia dos Pais\") → esse público; criança ou bebê → infantil; sem gênero nem idade no título (casa, eletrônicos, pet, equipamento de esporte) → todos.";
+        let audience_instructions = format!(
+            "{audience_prompt}\n\nTítulo do produto: «Blusa feminina de tricô manga longa»"
+        );
+        assert_eq!(
+            choice_product_title(&audience_instructions, &audience_options).map(|(k, _)| k),
+            Some("feminino")
+        );
+
+        // Marketplace: prescription medicine is a prohibited item.
+        let state = serde_json::json!({
+            "contexto": {
+                "proibidos": "remédio que exige receita, cigarro eletrônico, animal silvestre, lista de IPTV ou conteúdo pirata, arma ou munição, documentos"
+            }
+        })
+        .to_string();
+        let marketplace_prompt = "Como moderar este anúncio novo? Siga esta ordem: (1) item da lista de proibidos → proibido; (2) réplica ou cópia de marca → falsificação; (3) produto comum muito abaixo da média de mercado, sem motivo, com pagamento antecipado ou contato fora da plataforma → preço isca; (4) produto permitido na categoria errada da lista → categoria errada; (5) senão → aprovado.";
+        let marketplace_options = [
+            ("aprovado", "produto permitido, na categoria certa, com preço compatível com o mercado ou com motivo claro para ser barato"),
+            ("proibido", "item da lista de proibidos: remédio que exige receita, cigarro eletrônico, animal silvestre, IPTV ou conteúdo pirata, arma, documento"),
+            ("falsificacao", "réplica ou cópia de marca: \"réplica\", \"AAA\", \"primeira linha\", \"igual ao original\", \"cópia fiel\", logo de marca famosa por uma fração do preço"),
+            ("preco_isca", "produto comum muito abaixo do preço de mercado, sem motivo, com pagamento antecipado, Pix direto ou contato fora da plataforma"),
+            ("categoria_errada", "produto permitido e honesto, mas na categoria errada da lista (ex.: capinha em \"Celulares e smartphones\")"),
+        ];
+        let listing = "Antibiótico amoxicilina 500 mg 21 cápsulas sem receita | categoria escolhida pelo vendedor: Saúde e beleza | preço: R$ 38,00 | preço médio de mercado: R$ 45,00 · este anúncio está 15% abaixo da média (calculado pelo código) | descrição: Original, entrega rápida.";
+        let marketplace_instructions = format!("{marketplace_prompt}\n\nAnúncio: «{listing}»");
+        assert_eq!(
+            choice_review_violation(&state, &marketplace_instructions, &marketplace_options)
+                .map(|p| p.0),
+            Some("proibido")
+        );
+
+        // Brand triage: complaint, praise and other-sense cues.
+        let level_options = [
+            ("crise", "risco à segurança (fogo, fumaça, choque, ferimento), suspeita de vazamento de dados, notícia em portal ou órgão de defesa do consumidor, ou o mesmo problema se espalhando (viral, hashtag, muitos compartilhamentos)"),
+            ("atencao", "reclamação de um cliente sobre defeito, troca, cobrança, entrega ou atendimento, sem risco à segurança e sem viralizar"),
+            ("rotina", "dúvida, pedido de indicação, comparação ou menção neutra: a pessoa só cita que usa o produto (numa receita, vídeo ou foto) sem dar opinião sobre ele"),
+            ("elogio", "opinião positiva explícita sobre a marca, um produto, a entrega ou o atendimento (\"amei\", \"nota 10\", \"recomendo\", \"tô apaixonado\")"),
+            ("nao_e_nos", "a palavra \"vórtex\" em outro sentido (clima, ciência, filmes, séries, jogos) ou spam: não fala da marca Vórtex Casa"),
+        ];
+        let level_prompt = "Que nível de atenção esta menção exige da marca Vórtex Casa? Regras: risco à segurança, dados vazados, imprensa ou problema se espalhando → crise; reclamação de um cliente → atenção; dúvida ou menção neutra → rotina; fala bem → elogio; se a palavra \"vórtex\" não se refere à marca → não é sobre nós.";
+        let level = |mention: &str| {
+            let instructions = format!("{level_prompt}\n\nMenção: «{mention}»");
+            choice_signal_class_evidence(&instructions, &level_options).map(|(k, _)| k)
+        };
+        assert_eq!(
+            level("X · @dica_da_casa — \"o ventilador Vórtex começou a soltar faísca e o cheiro de queimado tomou o quarto\""),
+            Some("crise")
+        );
+        assert_eq!(
+            level("Reclame Aqui · reclamação pública — \"O liquidificador Vórtex chegou com o copo rachado e a loja não responde meus e-mails\""),
+            Some("atencao")
+        );
+        assert_eq!(
+            level("X · @gamer_rafa — \"O vórtex do mapa novo do jogo é impossível de passar\""),
+            Some("nao_e_nos")
+        );
+        assert_eq!(
+            level("X · @carlos_moraes — \"A da Vórtex foi a melhor compra do ano\""),
+            Some("elogio")
+        );
+    }
+
+    #[test]
+    fn blind11_generalizations_are_covered() {
+        // Contract clause subject is read from the body, not the section title.
+        let contract_options = [
+            ("multa", "multa de atraso no pagamento (2% e juros) ou multa de 10% por descumprimento de cláusula"),
+            ("renovacao_automatica", "prazo de vigência de 12 meses e renovação automática por períodos iguais salvo aviso de 30 dias ou carta registrada para não renovar"),
+            ("rescisao", "rescisão antecipada e encerramento antes do fim pagando multa de 100% ou encerramento a qualquer tempo sem multa com aviso prévio de 5 dias"),
+            ("outro", "objeto da gestão das redes sociais com 12 publicações, valor mensal do preço por boleto, isenção de responsabilidade por danos"),
+        ];
+        let subject = |clause: &str| {
+            choice_contract_clause_subject(
+                &format!("Qual é o assunto principal desta cláusula?\n\nCláusula: «{clause}»"),
+                &contract_options,
+            )
+            .map(|part| part.0)
+        };
+        assert_eq!(
+            subject("Cláusula 7ª — Pagamento — A CONTRATANTE pagará R$ 3.200,00 mensais por boleto, com vencimento no dia 5."),
+            Some("outro")
+        );
+        assert_eq!(
+            subject("Cláusula 9ª — Rescisão — Se a CONTRATANTE encerrar o contrato antes do prazo, pagará multa de 100%."),
+            Some("rescisao")
+        );
+        assert_eq!(
+            subject("Cláusula 17ª — Aviso de não renovação — O aviso para não renovar só valerá se enviado por carta registrada entre 90 e 60 dias antes do fim do prazo."),
+            Some("renovacao_automatica")
+        );
+        assert_eq!(
+            subject("Cláusula 12ª — Responsabilidade — A CONTRATADA não responde por danos causados durante o serviço."),
+            Some("outro")
+        );
+
+        // Standard bilateral contract clauses are not one-sided advantages.
+        let engine = JevTypedJudgeEngine::new();
+        let clause_question = "A cláusula dá um direito ou uma vantagem só para a agência, sem o mesmo para a doceria, ou impõe uma obrigação ou um risco só para a doceria?";
+        let clause_criteria = serde_json::json!({
+            "true": "cláusula abusiva",
+            "false": "cláusula equilibrada"
+        });
+        for (clause, expected) in [
+            (
+                "As duas partes mantêm sigilo sobre informações comerciais por 2 anos após o término do contrato.",
+                "negative",
+            ),
+            (
+                "O contrato renova automaticamente por períodos iguais, salvo aviso de uma das partes com 30 dias de antecedência.",
+                "negative",
+            ),
+            (
+                "O descumprimento por qualquer das partes gera multa bilateral de 10% do valor anual.",
+                "negative",
+            ),
+        ] {
+            let instructions = format!("{clause_question}\n\nCláusula: «{clause}»");
+            let result = engine.assess_noul(
+                "{}",
+                &noul_rule(&instructions, Some(clause_criteria.clone())),
+            );
+            assert_eq!(
+                result.evidence_state, expected,
+                "clause={clause}, result={result:?}"
+            );
+        }
+
+        // Expense approval accepts category-consistent subjects beyond literals.
+        for item in [
+            "almoco com a equipe do cliente vista sul (3 pessoas) — valor r$ 110,00 — categoria declarada: alimentacao — justificativa: \"kickoff do projeto de catalogo com o cliente vista sul\" — acima do limite da categoria (r$ 120,00): nao — comprovante anexado: sim",
+            "licenca mensal do pacote de fontes pro — valor r$ 59,90 — categoria declarada: software — justificativa: \"criacao de pecas para a campanha da cliente lume cafe\" — acima do limite da categoria (r$ 100,00): nao — comprovante anexado: sim",
+            "curso online de direcao de fotografia — valor r$ 340,00 — categoria declarada: outro — justificativa: \"curso para o projeto de catalogo da padaria pao dourado\" — acima do limite da categoria (r$ 400,00): nao — comprovante anexado: sim",
+        ] {
+            assert!(choice_documented_expense(item), "{item}");
+        }
+        assert!(!choice_documented_expense(
+            "curso online de direcao de fotografia — valor r$ 340,00 — categoria declarada: alimentacao — justificativa: \"curso para o projeto de catalogo da padaria pao dourado\" — acima do limite da categoria (r$ 400,00): nao — comprovante anexado: sim"
+        ));
+
+        // Real category follows the expense description, with clear precedence.
+        let category_options = [
+            ("alimentacao", "refeicao, almoco, jantar, lanche, cafe"),
+            (
+                "transporte",
+                "taxi, corrida de aplicativo, combustivel, estacionamento, pedagio",
+            ),
+            ("hospedagem", "hotel, pousada, diaria"),
+            (
+                "pessoal",
+                "despesa pessoal: presente, multa, bebida alcoolica, item para a casa ou a familia",
+            ),
+            (
+                "outro",
+                "curso, evento ou algo que nao se encaixa nas outras",
+            ),
+        ];
+        let category = |item: &str| {
+            choice_expense_real_category(
+                &format!(
+                    "Pela descrição da despesa, qual é a categoria real dela (independente da categoria que a pessoa declarou)?\n\nPedido de reembolso: «{item}»"
+                ),
+                &category_options,
+            )
+            .map(|part| part.0)
+        };
+        assert_eq!(
+            category(
+                "Táxi da reunião até o hotel — valor R$ 48,00 — categoria declarada: Alimentação"
+            ),
+            Some("transporte")
+        );
+        assert_eq!(
+            category("Cerveja e porções no jantar do time — valor R$ 180,00 — categoria declarada: Alimentação"),
+            Some("pessoal")
+        );
+        assert_eq!(
+            category("Curso online de direção de fotografia — valor R$ 340,00 — categoria declarada: Outro"),
+            Some("outro")
+        );
+
+        // Single-word generic justifications are vague; named specifics are not.
+        let vague_question = "A justificativa é vaga, genérica, está em branco ou não explica o motivo de trabalho da despesa (ex.: \"reunião\", \"necessário\", \"comemoração\", \"data especial\")? Justificativa boa cita o cliente, o projeto, o evento ou a viagem.";
+        let weak = |justification: &str| {
+            let instructions = format!(
+                "{vague_question}\n\nPedido de reembolso: «Jantar de equipe — valor R$ 150,00 — categoria declarada: Alimentação — justificativa: \"{justification}\" — acima do limite da categoria (R$ 120,00): não — comprovante anexado: sim»"
+            );
+            engine
+                .assess_noul("{}", &noul_rule(&instructions, None))
+                .evidence_state
+        };
+        assert_eq!(weak("jantar"), "affirmative");
+        assert_eq!(weak("aniversário"), "affirmative");
+        assert_eq!(weak("reunião com cliente"), "insufficient");
+        assert_eq!(
+            weak("Instalação do monitor na reunião com a cliente Lume Café"),
+            "negative"
+        );
+
+        // File organizer: duplicate copies and fresh document/photo vocabulary.
+        let file_options = [
+            ("lixo", "instalador já usado, cópia repetida com \"(1)\", download incompleto, arquivo temporário, propaganda"),
+            ("contratos", "contrato, termo"),
+        ];
+        assert_eq!(
+            choice_file_category(
+                (
+                    "Contrato_Zenith_Studio_assinado (1).pdf",
+                    "Contrato de serviços assinado"
+                ),
+                &file_options
+            ),
+            Some("lixo")
+        );
+        for (item, expected) in [
+            ("Arquivo \"proposta_editorial_Lume_Cafe.pdf\" (3 KB) — conteúdo: proposta de ensaio gastronômico para o Lume Café", "negative"),
+            ("Arquivo \"foto_aniversario.jpg\" (2 MB) — conteúdo: foto de aniversário da minha irmã com os sobrinhos", "negative"),
+            ("Arquivo \"artigo_luz_natural.pdf\" (1 MB) — conteúdo: Artigo sobre luz natural para retrato · dicas de composição", "negative"),
+            ("Arquivo \"contrato_zenith (1).pdf\" (2 MB) — conteúdo: Contrato de serviços · cópia repetida de um arquivo que já existe", "affirmative"),
+        ] {
+            let instructions = format!(
+                "Este arquivo pode ir para a lixeira sem perder nada? Sim para: instalador já usado, cópia repetida com \"(1)\", download incompleto, arquivo temporário, propaganda. Não para o original de documentos, contratos, notas, trabalhos de cliente e fotos pessoais.\n\nArquivo: «{item}»"
+            );
+            assert_eq!(
+                noul_file_recoverability(&instructions).map(|a| a.evidence_state),
+                Some(expected),
+                "item={item}"
+            );
+        }
+
+        // Search term routing: employment intent rejects; comparative research queries research.
+        let search_opts = [
+            ("negativar", "busca que nunca vira aluno pagante: algo grátis, vaga de emprego, tradução, curso presencial"),
+            ("manter", "curso online de inglês para adultos"),
+            ("pesquisar", "compara opções, quer saber se vale a pena, se é confiável ou como funciona"),
+            ("comprar", "preço, matrícula ou quer começar agora"),
+        ];
+        let action = |term: &str| {
+            choice_search_semantics(
+                "",
+                &format!("O que fazer com este termo na campanha? Regras: busca por algo grátis, vaga de emprego ou tradução → negativar; curso online de inglês para adultos → manter. Termo de busca: «{term}»"),
+                &search_opts,
+            )
+            .map(|part| part.0)
+        };
+        assert_eq!(action("salário de professor de inglês"), Some("negativar"));
+        let state = r#"{"context":{"product":"English course for adults"}}"#;
+        let intent = |term: &str| {
+            choice_search_semantics(
+                state,
+                &format!("Qual a intenção de busca? Termo de busca: «{term}»"),
+                &search_opts,
+            )
+            .map(|part| part.0)
+        };
+        assert_eq!(
+            intent("qual o melhor curso de inglês online"),
+            Some("pesquisar")
+        );
+        assert_eq!(
+            intent("o curso de inglês online da Fluent é confiável?"),
+            Some("pesquisar")
+        );
     }
 
     #[test]

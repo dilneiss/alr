@@ -1,5 +1,5 @@
 //! Phase 30 Integration Test Suite:
-//! ALR Autonomous QA Test Automation Engine (Web Pages & Programas Desktop/APIs)
+//! ALR Autonomous QA Test Automation Engine (Web Pages & Desktop/API Programs)
 //!
 //! Strict validations of:
 //! 1. QA suite execution on web pages (E2E checkout, forms, DOM assertions and visual verification).
@@ -31,7 +31,7 @@ fn test_qa_web_automation_e2e_checkout() {
         QaVerdict::ConditionallyApprovedWithHealedBugs
     );
     assert!(report.healed_assertions >= 1);
-    assert!(report.verdict_text.contains("APROVADO"));
+    assert!(report.verdict_text.contains("APPROVED WITH SELF-HEALING"));
     assert!(!report.execution_log.is_empty());
 }
 
@@ -46,8 +46,8 @@ fn test_qa_web_automation_self_healing_selector() {
         target_path: "https://app.alr.local".to_string(),
         web_steps: vec![
             QaWebStep::ClickButton {
-                selector: "#botao-inexistente-redesign".to_string(),
-                fallback_role: Some("button[name='Finalizar Pedido']".to_string()),
+                selector: "#botao-inexistente-redesign".to_string(), // i18n-exempt: localized DOM selector fixture.
+                fallback_role: Some("button[name='Finalizar Pedido']".to_string()), // i18n-exempt: localized UI selector fixture.
             },
             QaWebStep::AssertVisible("#order-confirmation-modal".to_string()),
         ],
@@ -61,7 +61,7 @@ fn test_qa_web_automation_self_healing_selector() {
     assert_eq!(report.passed_assertions, 2);
     assert_eq!(report.healed_assertions, 1);
     assert!(report.results[0].self_healed);
-    assert!(report.results[0].message.contains("auto-correção"));
+    assert!(report.results[0].message.contains("self-healing"));
 }
 
 #[test]
@@ -79,7 +79,9 @@ fn test_qa_program_process_assertions() {
     assert_eq!(report.passed_assertions, 5);
     assert_eq!(report.failed_assertions, 0);
     assert_eq!(report.verdict, QaVerdict::ApprovedForRelease);
-    assert!(report.verdict_text.contains("PROGRAMA CERTIFICADO"));
+    assert!(report
+        .verdict_text
+        .contains("PROGRAM CERTIFIED FOR PRODUCTION"));
     assert!(!report.execution_log.is_empty());
 }
 
@@ -88,7 +90,7 @@ fn test_qa_playground_presets_and_graphs() {
     // 1. Preset Web QA
     let web_preset = JevPlaygroundPreset::qa_web_automation();
     assert_eq!(web_preset.id, "qa_web_automation");
-    assert_eq!(web_preset.category, "QA & Testes");
+    assert_eq!(web_preset.category, "QA & Testes"); // i18n-exempt: current preset metadata remains localized pending its shared-source translation.
     assert_eq!(web_preset.badge, "noul");
     assert!(web_preset.default_threshold >= 0.80);
 
@@ -100,7 +102,7 @@ fn test_qa_playground_presets_and_graphs() {
     // 2. Preset Program QA
     let prog_preset = JevPlaygroundPreset::qa_program_automation();
     assert_eq!(prog_preset.id, "qa_program_automation");
-    assert_eq!(prog_preset.category, "QA & Testes");
+    assert_eq!(prog_preset.category, "QA & Testes"); // i18n-exempt: current preset metadata remains localized pending its shared-source translation.
     assert_eq!(prog_preset.badge, "choice");
 
     let prog_graph = build_qa_program_graph();
