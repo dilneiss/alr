@@ -55,13 +55,13 @@ fn exact_order(table: &[Vec<f64>], n: usize) -> Vec<usize> {
             if !base.is_finite() {
                 continue;
             }
-            for next in 0..n {
+            for (next, &distance_to_next) in table[last].iter().take(n).enumerate() {
                 if mask & (1 << next) != 0 {
                     continue;
                 }
                 let new_mask = mask | (1 << next);
                 let index = new_mask * n + next;
-                let candidate = base + table[last][next];
+                let candidate = base + distance_to_next;
                 if candidate + EPS < costs[index] {
                     costs[index] = candidate;
                     previous[index] = last as u8;
