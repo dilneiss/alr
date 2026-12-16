@@ -256,18 +256,21 @@ impl PrevidenciarioRuleEngine {
         }
 
         // 2. Outside the social-security scope (other areas of law)
+        // i18n-exempt:start: Portuguese family-law terms are localized lead-classifier inputs.
         if lower.contains("divorcio")
             || lower.contains("divórcio") // i18n-exempt: Portuguese legal lead phrases are localized classifier inputs.
             || lower.contains("separacao de bens")
             || lower.contains("guarda de filho")
             || lower.contains("pensao alimenticia")
-            || lower.contains("pensão alimentícia") /* i18n-exempt: Portuguese legal lead input */
+            || lower.contains("pensão alimentícia")
+        /* i18n-exempt: Portuguese legal lead input */
         {
             return Some((
                 LeadQualificationStatus::DiscardedOutOfScope,
                 "Family law matter (divorce/child support). Our firm specializes exclusively in social security claims involving the INSS.".to_string(),
             ));
         }
+        // i18n-exempt:end
 
         if lower.contains("acidente de transito")
             || lower.contains("batida de carro")
@@ -577,6 +580,7 @@ impl PrevidenciarioRuleEngine {
         let lower = text.to_lowercase();
 
         // 1. Mentions of zero contribution
+        // i18n-exempt:start: Portuguese legal phrases are localized lead-input data.
         if lower.contains("nunca contribu") // i18n-exempt: Portuguese legal lead phrases are localized classifier inputs.
             || lower.contains("nunca paguei") // i18n-exempt: Portuguese legal lead phrases are localized classifier inputs.
             || lower.contains("nenhum ano")
@@ -586,10 +590,12 @@ impl PrevidenciarioRuleEngine {
             || lower.trim() == "nenhum"
             || lower.trim() == "nenhuma"
             || lower.trim() == "nao tenho" // i18n-exempt: Portuguese answer phrase is localized lead input.
-            || lower.trim() == "não tenho" /* i18n-exempt: Portuguese lead answer input */
+            || lower.trim() == "não tenho"
+        /* i18n-exempt: Portuguese lead answer input */
         {
             return Some(0.0);
         }
+        // i18n-exempt:end
 
         let clean = lower.replace(
             [',', ';', ':', '!', '?', '/', '(', ')', '[', ']', '{', '}'],
@@ -619,16 +625,19 @@ impl PrevidenciarioRuleEngine {
                         .collect::<Vec<_>>()
                         .join(" ");
 
+                    // i18n-exempt:start: Portuguese work-history terms are localized classifier inputs.
                     if nearby_ctx.contains("carteira")
                         || nearby_ctx.contains("contribu")
                         || nearby_ctx.contains("trabalh")
                         || nearby_ctx.contains("inss")
                         || nearby_ctx.contains("carne")
                         || nearby_ctx.contains("carnê") // i18n-exempt: Portuguese legal lead phrases are localized classifier inputs.
-                        || nearby_ctx.contains("tempo de serviço") /* i18n-exempt: Portuguese lead phrase */
+                        || nearby_ctx.contains("tempo de serviço")
+                    /* i18n-exempt: Portuguese lead phrase */
                     {
                         return Some(num);
                     }
+                    // i18n-exempt:end
                 }
             }
         }
@@ -652,16 +661,19 @@ impl PrevidenciarioRuleEngine {
         }
 
         // 2. When it answers the INSS denial question
+        // i18n-exempt:start: Portuguese denial answers are localized conversation inputs.
         if is_answering_denial {
             let clean = lower.replace([',', '.', ';', ':', '!', '?', '-'], " ");
             let trimmed = clean.trim();
             let tokens: Vec<&str> = trimmed.split_whitespace().collect();
 
             for &t in &tokens {
-                if t == "sim" || t == "ja" || t == "já" || t == "foi" || t == "deu" { /* i18n-exempt: Portuguese lead answer tokens */
+                if t == "sim" || t == "ja" || t == "já" || t == "foi" || t == "deu" {
+                    /* i18n-exempt: Portuguese lead answer tokens */
                     return Some(true);
                 }
-                if t == "nao" || t == "não" || t == "nunca" || t == "ainda" { /* i18n-exempt: Portuguese lead answer tokens */
+                if t == "nao" || t == "não" || t == "nunca" || t == "ainda" {
+                    /* i18n-exempt: Portuguese lead answer tokens */
                     return Some(false);
                 }
             }
@@ -673,11 +685,13 @@ impl PrevidenciarioRuleEngine {
                 || trimmed.starts_with("nao") // i18n-exempt: Portuguese legal lead phrases are localized classifier inputs.
                 || trimmed.contains("ainda não") // i18n-exempt: Portuguese legal lead phrases are localized classifier inputs.
                 || trimmed.contains("ainda nao") // i18n-exempt: Portuguese legal lead phrases are localized classifier inputs.
-                || trimmed.contains("nunca dei") /* i18n-exempt: Portuguese lead answer phrase */
+                || trimmed.contains("nunca dei")
+            /* i18n-exempt: Portuguese lead answer phrase */
             {
                 return Some(false);
             }
         }
+        // i18n-exempt:end
 
         None
     }
@@ -965,13 +979,16 @@ impl LeadIntakeEngine {
             if lower.contains("aposentar") || lower.contains("aposentadoria") {
                 return Some(PrevidenciarioBenefitType::AposentadoriaTempo);
             }
+            // i18n-exempt:start: Portuguese benefit terms are localized lead inputs.
             if lower.contains("auxilio")
                 || lower.contains("auxílio") // i18n-exempt: Portuguese legal lead phrases are localized classifier inputs.
                 || lower.contains("doenca")
-                || lower.contains("doença") /* i18n-exempt: Portuguese legal lead input */
+                || lower.contains("doença")
+            /* i18n-exempt: Portuguese legal lead input */
             {
                 return Some(PrevidenciarioBenefitType::AuxilioDoenca);
             }
+            // i18n-exempt:end
             if lower.contains("bpc") || lower.contains("loas") {
                 return Some(PrevidenciarioBenefitType::BpcLoas);
             }
@@ -997,12 +1014,15 @@ impl LeadIntakeEngine {
             .find(|m| m.sender == "assistant")
             .map(|m| m.text.to_lowercase());
 
+        // i18n-exempt:start: Portuguese question text is read as localized dialogue input.
         let is_answering_age_gender = last_assistant_question
             .as_ref()
             .map(|q| {
-                q.contains("idade") || q.contains("homem ou mulher") || q.contains("você é homem") /* i18n-exempt: Portuguese lead question text */
+                q.contains("idade") || q.contains("homem ou mulher") || q.contains("você é homem")
+                /* i18n-exempt: Portuguese lead question text */
             })
             .unwrap_or(false);
+        // i18n-exempt:end
 
         let is_answering_contribution = last_assistant_question
             .as_ref()
@@ -1529,14 +1549,18 @@ impl PrevidenciarioLlmTeacher for MockPrevidenciarioLlmTeacher {
             return Ok(resp.clone());
         }
 
+        // i18n-exempt:start: Portuguese legal queries are localized input; responses remain English.
         let lower = user_prompt.to_lowercase();
-        if lower.contains("pedagio") || lower.contains("pedágio") { /* i18n-exempt: Portuguese legal lead query */
+        if lower.contains("pedagio") || lower.contains("pedágio") {
+            /* i18n-exempt: Portuguese legal lead query */
             Ok("The 50% transition toll rule requires completing half of the contribution time remaining at the date of the reform (November 13, 2019). The 100% toll rule requires a minimum age (57 for women / 60 for men) and twice the remaining contribution time, with retirement benefits calculated at 100% of the salary average without the social security factor.".to_string())
-        } else if lower.contains("carencia") || lower.contains("carência") { /* i18n-exempt: Portuguese legal lead query */
+        } else if lower.contains("carencia") || lower.contains("carência") {
+            /* i18n-exempt: Portuguese legal lead query */
             Ok("For urban or rural age-based retirement, Law 8.213/91 requires a minimum qualifying period of 180 monthly contributions (15 years), in addition to the minimum age set by social security law.".to_string())
         } else if lower.contains("insalubre") || lower.contains("especial") {
             Ok("Work in hazardous or unhealthy conditions before November 13, 2019 may be converted into standard contribution time with a 40% increase for men and 20% for women, potentially advancing retirement eligibility.".to_string())
-        } else if lower.contains("dossiê") || lower.contains("lead") { /* i18n-exempt: Portuguese legal lead query */
+        } else if lower.contains("dossiê") || lower.contains("lead") {
+            /* i18n-exempt: Portuguese legal lead query */
             Ok(serde_json::json!({
                 "is_approved": true,
                 "thesis_summary": "Strong basis for a social security action against the INSS, with back payments potentially due.",
@@ -1551,6 +1575,7 @@ impl PrevidenciarioLlmTeacher for MockPrevidenciarioLlmTeacher {
         } else {
             Ok("Under INSS rules and social security case law, the insured person must provide documents proving the legal age and qualifying-period requirements.".to_string())
         }
+        // i18n-exempt:end
     }
 }
 

@@ -601,13 +601,15 @@ impl CreativeTagging {
         let mut triggers = Vec::new();
 
         // 1. Detect the hook type.
+        // i18n-exempt:start: Portuguese advertising phrases are localized classifier inputs.
         let (hook_type, hook_conf) = if norm.contains("cansado de")
             || norm.contains("perdendo tempo")
             || norm.contains("frustrado com")
             || norm.contains("gargalo")
             || norm.contains("dor de cabeca")
             || norm.contains("prejuizo")
-            || norm.contains("erro que") /* i18n-exempt: Portuguese search phrase input */
+            || norm.contains("erro que")
+        /* i18n-exempt: Portuguese search phrase input */
         {
             triggers.push("Hook: Pain/Problem Agitation".to_string());
             (HookType::ProblemAgitation, 0.94)
@@ -615,7 +617,8 @@ impl CreativeTagging {
             || norm.contains("poucos sabem")
             || norm.contains("ninguem te conta")
             || norm.contains("metodo oculto")
-            || norm.contains("como descobri") /* i18n-exempt: Portuguese search phrase input */
+            || norm.contains("como descobri")
+        /* i18n-exempt: Portuguese search phrase input */
         {
             triggers.push("Hook: Curiosity Gap".to_string());
             (HookType::CuriosityGap, 0.92)
@@ -633,7 +636,8 @@ impl CreativeTagging {
             || norm.contains("o mito de")
             || norm.contains("esta errado") // i18n-exempt: Portuguese search phrases and accent data are localization inputs.
             || norm.contains("nunca mais faca") // i18n-exempt: Portuguese search phrases and accent data are localization inputs.
-            || norm.contains("mentiram para voce") /* i18n-exempt: Portuguese search phrase input */
+            || norm.contains("mentiram para voce")
+        /* i18n-exempt: Portuguese search phrase input */
         {
             triggers.push("Hook: Contrarian / Myth Busting".to_string());
             (HookType::Contrarian, 0.93)
@@ -641,14 +645,16 @@ impl CreativeTagging {
             || norm.contains("depois:") // i18n-exempt: Portuguese search phrases and accent data are localization inputs.
             || norm.contains("transformacao")
             || norm.contains("de 0 a")
-            || norm.contains("em apenas 30 dias") /* i18n-exempt: Portuguese search phrase input */
+            || norm.contains("em apenas 30 dias")
+        /* i18n-exempt: Portuguese search phrase input */
         {
             triggers.push("Hook: Before and After".to_string());
             (HookType::BeforeAfter, 0.90)
         } else if norm.contains("?")
             && (norm.starts_with("voce") // i18n-exempt: Portuguese search phrases and accent data are localization inputs.
                 || norm.starts_with("ja imaginou")
-                || norm.starts_with("como seria")) /* i18n-exempt: Portuguese search phrase input */
+                || norm.starts_with("como seria"))
+        /* i18n-exempt: Portuguese search phrase input */
         {
             triggers.push("Hook: Intriguing Question".to_string());
             (HookType::QuestionHook, 0.88)
@@ -661,11 +667,12 @@ impl CreativeTagging {
             triggers.push("Hook: Educacional / Framework".to_string());
             (HookType::Educational, 0.89)
         } else {
-            triggers.push("Hook: Oferta Direta".to_string());
+            triggers.push("Hook: Direct Offer".to_string());
             (HookType::DirectOffer, 0.85)
         };
+        // i18n-exempt:end
 
-        // 2. Detectar AdFormat
+        // 2. Detect the ad format.
         let (ad_format, format_conf) = if let Some(hint) = format_hint {
             let hnorm = normalize_marketing_text(hint);
             if hnorm.contains("ugc") || hnorm.contains("video selfie") {
@@ -700,7 +707,8 @@ impl CreativeTagging {
             (AdFormat::StaticSingleImage, 0.82)
         };
 
-        // 3. Detectar OfferType
+        // 3. Detect the offer type.
+        // i18n-exempt:start: Portuguese offer phrases are localized classifier inputs.
         let (offer_type, offer_conf) = if norm.contains("teste gratis") // i18n-exempt: Portuguese search phrases and accent data are localization inputs.
             || norm.contains("trial")
             || norm.contains("dias gratis")
@@ -715,50 +723,53 @@ impl CreativeTagging {
             || norm.contains("desconto")
             || norm.contains("cupom")
         {
-            triggers.push("Oferta: Desconto Percentual".to_string());
+            triggers.push("Offer: Percentage Discount".to_string());
             (OfferType::DiscountPercentage, 0.95)
         } else if norm.contains("compre 1 leve")
             || norm.contains("compre 2")
             || norm.contains("combo")
             || norm.contains("pacote completo")
         {
-            triggers.push("Oferta: Combo / Bundle".to_string());
+            triggers.push("Offer: Bundle".to_string());
             (OfferType::BundleDiscount, 0.91)
         } else if norm.contains("consultoria gratuita")
             || norm.contains("diagnostico gratuito")
             || norm.contains("sessao estrategica")
             || norm.contains("fale com um especialista")
         {
-            triggers.push("Oferta: Consultoria Gratuita".to_string());
+            triggers.push("Offer: Free Consultation".to_string());
             (OfferType::FreeConsultation, 0.94)
         } else if norm.contains("baixe o ebook")
             || norm.contains("template gratuito")
             || norm.contains("planilha gratis")
             || norm.contains("download do guia")
         {
-            triggers.push("Oferta: Lead Magnet / Material Rico".to_string());
+            triggers.push("Offer: Lead Magnet / Resource".to_string());
             (OfferType::LeadMagnet, 0.95)
         } else if norm.contains("workshop ao vivo")
             || norm.contains("masterclass")
             || norm.contains("aula gratuita")
             || norm.contains("webinar")
         {
-            triggers.push("Oferta: Webinar / Masterclass".to_string());
+            triggers.push("Offer: Webinar / Masterclass".to_string());
             (OfferType::WebinarMasterclass, 0.93)
         } else if norm.contains("faca o upgrade") || norm.contains("versao pro") {
-            triggers.push("Oferta: Upgrade Freemium".to_string());
+            triggers.push("Offer: Freemium Upgrade".to_string());
             (OfferType::FreemiumUpgrade, 0.89)
         } else {
-            triggers.push("Oferta: Venda Direta / Compra".to_string());
+            triggers.push("Offer: Direct Sale / Purchase".to_string());
             (OfferType::DirectSale, 0.86)
         };
+        // i18n-exempt:end
 
         // 4. Detect the target audience.
+        // i18n-exempt:start: Portuguese audience phrases are localized classifier inputs.
         let (target_audience, audience_conf) = if norm.contains("agencia")
             || norm.contains("gestor de trafego")
             || norm.contains("freelancer")
             || norm.contains("social media")
-            || norm.contains("seus clientes") /* i18n-exempt: Portuguese search phrase input */
+            || norm.contains("seus clientes")
+        /* i18n-exempt: Portuguese search phrase input */
         {
             triggers.push("Audience: Agency & Marketing Specialist".to_string());
             (TargetAudience::AgencyMarketer, 0.94)
@@ -777,7 +788,8 @@ impl CreativeTagging {
             || norm.contains("enterprise")
             || norm.contains("c-level")
             || norm.contains("sua equipe") // i18n-exempt: Portuguese search phrases and accent data are localization inputs.
-            || norm.contains("empresa com mais de") /* i18n-exempt: Portuguese search phrase input */
+            || norm.contains("empresa com mais de")
+        /* i18n-exempt: Portuguese search phrase input */
         {
             triggers.push("Audience: B2B Decision Maker".to_string());
             (TargetAudience::B2bDecisionMaker, 0.93)
@@ -809,6 +821,7 @@ impl CreativeTagging {
             triggers.push("Audience: Value-Conscious Consumer".to_string());
             (TargetAudience::ConsumerValueShopper, 0.85)
         };
+        // i18n-exempt:end
 
         let overall = (hook_conf + format_conf + offer_conf + audience_conf) / 4.0;
 
@@ -2244,13 +2257,14 @@ impl ConvertingTermsGapFinder {
                     (
                         ContentFormatRecommendation::ComparisonPage,
                         format!(
-                            "Comparativo Completo: {} - Prós, Contras e Qual Escolher", // i18n-exempt: Portuguese search phrases and accent data are localization inputs.
+                            "Complete Comparison: {} - Pros, Cons, and Which One to Choose",
                             term.query
                         ),
                     )
+                // i18n-exempt:start: Portuguese query terms are localized content-format inputs.
                 } else if norm_query.contains("calculadora")
                     || norm_query.contains("simulador") // i18n-exempt: Portuguese search phrases and accent data are localization inputs.
-                    || norm_query.contains("custo") /* i18n-exempt: Portuguese search phrase input */
+                    || norm_query.contains("custo")
                 {
                     (
                         ContentFormatRecommendation::InteractiveCalculator,
@@ -2264,6 +2278,7 @@ impl ConvertingTermsGapFinder {
                         ContentFormatRecommendation::HowToGuide,
                         format!("Step-by-Step Guide: Everything About {}", term.query),
                     )
+                // i18n-exempt:end
                 } else if norm_query.contains("checklist") || norm_query.contains("requisitos") {
                     (
                         ContentFormatRecommendation::BuyersChecklist,

@@ -553,6 +553,7 @@ impl NicheRegistry {
     }
 
     pub fn detect_niche(text: &str) -> BusinessNiche {
+        // i18n-exempt:start: Portuguese business terms are localized search inputs for niche classification.
         let t = text.to_lowercase();
         if t.contains("guincho")
             || t.contains("sinistro")
@@ -585,7 +586,8 @@ impl NicheRegistry {
             || t.contains("consulta")
             || t.contains("exame")
             || t.contains("receita médica") // i18n-exempt: Portuguese sample queries and tags are localized input data.
-            || t.contains("clínica") /* i18n-exempt: Portuguese niche keyword */
+            || t.contains("clínica")
+        /* i18n-exempt: Portuguese niche keyword */
         {
             BusinessNiche::Healthcare
         } else if t.contains("voo")
@@ -632,26 +634,30 @@ impl NicheRegistry {
             || t.contains("advogado")
             || t.contains("petição") // i18n-exempt: Portuguese sample queries and tags are localized input data.
             || t.contains("tribunal")
-            || t.contains("jurídic") /* i18n-exempt: Portuguese niche keyword */
+            || t.contains("jurídic")
+        /* i18n-exempt: Portuguese niche keyword */
         {
             BusinessNiche::Legal
         } else if t.contains("holerite")
             || t.contains("espelho de ponto")
             || t.contains("departamento pessoal")
             || t.contains("férias") // i18n-exempt: Portuguese sample queries and tags are localized input data.
-            || t.contains("recursos humanos") /* i18n-exempt: Portuguese niche keyword */
+            || t.contains("recursos humanos")
+        /* i18n-exempt: Portuguese niche keyword */
         {
             BusinessNiche::HumanResources
         } else if t.contains("corte e barba")
             || t.contains("estética") // i18n-exempt: Portuguese sample queries and tags are localized input data.
             || t.contains("barbearia")
             || t.contains("salão") // i18n-exempt: Portuguese sample queries and tags are localized input data.
-            || t.contains("procedimento estético") /* i18n-exempt: Portuguese niche keyword */
+            || t.contains("procedimento estético")
+        /* i18n-exempt: Portuguese niche keyword */
         {
             BusinessNiche::BeautyWellness
         } else if t.contains("material de construção") // i18n-exempt: Portuguese sample queries and tags are localized input data.
             || t.contains("reforma")
-            || (t.contains("obra") && !t.contains("cobrança")) /* i18n-exempt: Portuguese niche keywords */
+            || (t.contains("obra") && !t.contains("cobrança"))
+        /* i18n-exempt: Portuguese niche keywords */
         {
             BusinessNiche::Construction
         } else if t.contains("carga")
@@ -678,11 +684,13 @@ impl NicheRegistry {
             || t.contains("banco digital")
             || t.contains("cartão") // i18n-exempt: Portuguese sample queries and tags are localized input data.
             || t.contains("fatura")
-            || (t.contains("cobrança") && !t.contains("obra")) /* i18n-exempt: Portuguese niche keywords */
+            || (t.contains("cobrança") && !t.contains("obra"))
+        /* i18n-exempt: Portuguese niche keywords */
         {
             BusinessNiche::Fintech
         } else {
             BusinessNiche::Ecommerce
         }
+        // i18n-exempt:end
     }
 }
