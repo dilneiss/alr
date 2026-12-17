@@ -21,6 +21,8 @@ async function waitForHealth() {
   throw new Error(`health check failed: ${last}`);
 }
 
+await waitForHealth();
+
 const headers = { "content-type": "application/json" };
 let cookie = "";
 if (password) {
@@ -42,8 +44,6 @@ if (password) {
 }
 const authHeaders = cookie ? { ...headers, cookie } : headers;
 const getHeaders = cookie ? { cookie } : {};
-
-await waitForHealth();
 
 const catalogRes = await fetch(`${base}/api/v1/kit/catalog`, {
   headers: getHeaders,

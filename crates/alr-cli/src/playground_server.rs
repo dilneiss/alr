@@ -1641,7 +1641,7 @@ fn html_no_store(body: &'static str) -> axum::response::Response {
 }
 
 async fn handle_kit_page() -> axum::response::Response {
-    html_no_store(crate::kit_jev::render_kit_page())
+    axum::response::Redirect::temporary("/?view=kit_jev").into_response()
 }
 
 async fn handle_kit_embedded_js() -> axum::response::Response {
