@@ -1619,8 +1619,25 @@ async fn proxy_kit_work_request(
     out
 }
 
-async fn handle_kit_page() -> Html<&'static str> {
-    Html(crate::kit_jev::render_kit_page())
+/// Serves an HTML page that browsers must revalidate on every visit so a new
+/// deployment is visible immediately instead of keeping a cached old page.
+fn html_no_store(body: &'static str) -> axum::response::Response {
+    (
+        [
+            (
+                axum::http::header::CACHE_CONTROL,
+                "no-store, no-cache, must-revalidate, max-age=0",
+            ),
+            (axum::http::header::PRAGMA, "no-cache"),
+            (axum::http::header::EXPIRES, "0"),
+        ],
+        Html(body),
+    )
+        .into_response()
+}
+
+async fn handle_kit_page() -> axum::response::Response {
+    html_no_store(crate::kit_jev::render_kit_page())
 }
 
 async fn handle_kit_catalog() -> axum::response::Response {
@@ -2130,7 +2147,7 @@ async fn require_playground_password(
     }
 
     if (path == "/" || path == "/index.html") && req.method() == axum::http::Method::GET {
-        return Html(login_page_html()).into_response();
+        return html_no_store(login_page_html());
     }
 
     (
@@ -2142,8 +2159,8 @@ async fn require_playground_password(
         .into_response()
 }
 
-async fn handle_login_page() -> Html<&'static str> {
-    Html(login_page_html())
+async fn handle_login_page() -> axum::response::Response {
+    html_no_store(login_page_html())
 }
 
 async fn handle_login(Json(payload): Json<serde_json::Value>) -> axum::response::Response {
@@ -4330,8 +4347,8 @@ async fn handle_db_query(
     }
 }
 
-async fn handle_index() -> Html<&'static str> {
-    Html(render_playground_html())
+async fn handle_index() -> axum::response::Response {
+    html_no_store(render_playground_html())
 }
 
 /// Build stamp shown in the sidebar badge: `ALR_BUILD_DATE` when the packager sets it,
