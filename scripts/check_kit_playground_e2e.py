@@ -1,7 +1,8 @@
 """End-to-end verification of all 100 Kit-JEV apps inside the ALR Playground.
 
 Starts a disposable Playground server and checks:
-- access gates, login session and API token on every /kit route;
+- access gates, login session and API token on every Kit JEV route;
+- /kit redirect and the Playground modal with App and Test on ALR tabs;
 - catalog totals and every app detail (83 models and 17 interactive works);
 - every example batch, every schema request and every answer-key check;
 - edited-state requests on every model;
@@ -31,7 +32,13 @@ from http.cookiejar import CookieJar
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 from urllib.error import HTTPError
-from urllib.request import HTTPCookieProcessor, ProxyHandler, Request, build_opener
+from urllib.request import (
+    HTTPCookieProcessor,
+    HTTPRedirectHandler,
+    ProxyHandler,
+    Request,
+    build_opener,
+)
 
 ROOT = Path(__file__).resolve().parents[1]
 CATALOG_FILE = ROOT / "data" / "kit_jev_100.json"
@@ -58,11 +65,33 @@ def expect(condition: bool, message: str) -> None:
         raise AssertionError(message)
 
 
+class NoRedirect(HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
 class Client:
     def __init__(self, base_url: str, token: str) -> None:
         self.base_url = base_url
         self.token = token
-        self.http = build_opener(ProxyHandler({}), HTTPCookieProcessor(CookieJar()))
+        self.jar = CookieJar()
+        self.http = build_opener(ProxyHandler({}), HTTPCookieProcessor(self.jar))
+
+    def redirect_response(self, path: str, *, method: str = "GET", auth: str = "session"):
+        handlers = [ProxyHandler({})]
+        if auth != "none":
+            handlers.append(HTTPCookieProcessor(self.jar))
+        handlers.append(NoRedirect())
+        opener = build_opener(*handlers)
+        headers = {}
+        if auth == "token":
+            headers["Authorization"] = "Bearer " + self.token
+        req = Request(self.base_url + path, headers=headers, method=method)
+        try:
+            with opener.open(req, timeout=30) as res:
+                return res.status, {key.lower(): value for key, value in res.headers.items()}
+        except HTTPError as exc:
+            return exc.code, {key.lower(): value for key, value in exc.headers.items()}
 
     def request(
         self,
@@ -248,10 +277,27 @@ def main() -> None:
                 expect(status == 401 and wrong.get("success") is False, "wrong password must be rejected")
                 status, login = client.post("/api/auth/login", {"password": password}, auth="none")
                 expect(status == 200 and login.get("success") is True, f"login failed: {status} {login}")
-                status, kit_html = client.get("/kit")
-                expect(status == 200 and isinstance(kit_html, str), f"/kit after login: {status}")
-                expect("Kit JEV 100" in kit_html and 'id="kit-modal"' in kit_html, "/kit page markup missing")
-                expect("Search 100 apps by name" in kit_html and "Run on ALR" in kit_html, "/kit UI missing")
+                status, kit_redirect = client.redirect_response("/kit")
+                expect(
+                    status in (301, 302, 303, 307, 308)
+                    and kit_redirect.get("location") == "/",
+                    f"/kit must redirect to the Playground home: {status} {kit_redirect}",
+                )
+                status, playground_html = client.get("/")
+                expect(status == 200 and isinstance(playground_html, str), f"Playground home: {status}")
+                expect(
+                    'id="kjev-work-modal"' in playground_html
+                    and 'id="kjev-tab-app"' in playground_html
+                    and 'id="kjev-tab-test"' in playground_html
+                    and 'id="kjev-pane-test"' in playground_html
+                    and "/kit-embedded.js" in playground_html,
+                    "Playground Kit JEV modal markup missing",
+                )
+                expect(
+                    'id="view-kit_jev"' not in playground_html
+                    and 'data-category="kit_jev"' not in playground_html,
+                    "legacy Kit JEV page or dock entry must not exist",
+                )
                 print("Access gates and login session: OK")
 
                 # API token without a session cookie.

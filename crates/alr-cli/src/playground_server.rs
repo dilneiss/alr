@@ -9649,7 +9649,7 @@ pub fn render_playground_html() -> &'static str {
         .kjev-work-modal[hidden] { display: none !important; }
         .kjev-work-modal {
             position: fixed; inset: 0; z-index: 10000; width: 100vw; height: 100vh;
-            max-width: none; max-height: none; margin: 0; padding: 0; background: #05080a;
+            max-width: none; max-height: none; margin: 0; padding: 0; background: var(--bg-body);
             display: flex; align-items: stretch; justify-content: stretch;
         }
         .kjev-work-shell { display: flex; flex-direction: column; width: 100vw; height: 100vh; height: 100dvh; }
@@ -9661,9 +9661,19 @@ pub fn render_playground_html() -> &'static str {
         .kjev-work-title-wrap { display: flex; flex-direction: column; gap: 2px; min-width: 180px; }
         .kjev-work-kicker { color: var(--accent-cyan); font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .6px; }
         #kjev-work-title { font-size: 15px; color: var(--text-main); }
-        .kjev-work-status { flex: 1 1 240px; color: var(--text-muted); font-size: 12px; overflow-wrap: anywhere; }
+        .kjev-work-tabs {
+            display: inline-flex; gap: 4px; padding: 3px; background: var(--bg-card);
+            border: 1px solid var(--border-subtle); border-radius: 10px;
+        }
+        .kjev-work-tab {
+            border: 0; border-radius: 7px; background: transparent; color: var(--text-muted);
+            padding: 6px 12px; font-size: 12px; font-weight: 700; cursor: pointer; font-family: inherit;
+        }
+        .kjev-work-tab:hover { color: var(--text-main); }
+        .kjev-work-tab.active { background: rgba(187, 251, 0, .14); color: var(--accent-lime); }
+        .kjev-work-status { flex: 1 1 200px; color: var(--text-muted); font-size: 12px; overflow-wrap: anywhere; }
         .kjev-work-status.erro { color: #f87171; }
-        .kjev-work-actions { display: flex; gap: 8px; }
+        .kjev-work-actions { display: flex; gap: 8px; flex-wrap: wrap; }
         .kjev-work-btn {
             border: 1px solid var(--border-subtle); border-radius: 8px; padding: 8px 13px;
             font-size: 12.5px; font-weight: 700; cursor: pointer; background: var(--accent-lime); color: #05080a;
@@ -9671,7 +9681,138 @@ pub fn render_playground_html() -> &'static str {
         }
         .kjev-work-btn.ghost { background: transparent; color: var(--text-muted); }
         .kjev-work-btn.ghost:hover { color: var(--text-main); border-color: var(--border-active); }
+        .kjev-work-btn[hidden] { display: none !important; }
+        .kjev-work-body { flex: 1 1 auto; min-height: 0; display: flex; }
+        .kjev-work-pane { flex: 1 1 auto; min-height: 0; width: 100%; display: flex; flex-direction: column; }
+        .kjev-work-pane[hidden] { display: none !important; }
         #kjev-work-frame { flex: 1 1 auto; width: 100%; height: 100%; min-height: 0; border: 0; background: #fff; display: block; }
+
+        /* Kit JEV "Test on ALR" tab */
+        .kjev-test-pane { overflow-y: auto; padding: 18px 22px 46px; background: var(--bg-body); }
+        .kjev-test-shell { display: flex; flex-direction: column; gap: 14px; max-width: 1400px; width: 100%; margin: 0 auto; }
+        .kjev-test-toolbar {
+            display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px;
+            background: var(--bg-panel); border: 1px solid var(--border-subtle); border-radius: 12px; padding: 12px 14px;
+        }
+        .kjev-test-tags { display: flex; flex-wrap: wrap; gap: 6px; flex: 1 1 260px; }
+        .kjev-tag {
+            font-size: 10.5px; padding: 3px 8px; border-radius: 999px;
+            background: rgba(56, 189, 248, .08); color: var(--accent-cyan); border: 1px solid rgba(56, 189, 248, .25);
+        }
+        .kjev-tag.muted { background: rgba(139, 155, 180, .08); color: var(--text-muted); border-color: var(--border-subtle); }
+        .kjev-tag.key { background: rgba(187, 251, 0, .07); color: var(--accent-lime); border-color: rgba(187, 251, 0, .25); }
+        .kjev-tag.choice { background: rgba(56, 189, 248, .1); color: var(--accent-cyan); border-color: rgba(56, 189, 248, .3); }
+        .kjev-tag.noul { background: rgba(16, 185, 129, .1); color: var(--green-text); border-color: rgba(16, 185, 129, .3); }
+        .kjev-tag.score { background: rgba(245, 158, 11, .1); color: var(--amber-text); border-color: rgba(245, 158, 11, .3); }
+        .kjev-run-btn {
+            border: 1px solid transparent; border-radius: 9px; padding: 9px 14px; font-size: 12.5px; font-weight: 700;
+            cursor: pointer; background: var(--accent-cyan); color: #04131c; font-family: inherit;
+        }
+        .kjev-run-btn:disabled { opacity: .6; cursor: progress; }
+        .kjev-run-status { color: var(--text-muted); font-size: 12px; overflow-wrap: anywhere; }
+        .kjev-run-status.erro { color: #f87171; }
+        .kjev-notice {
+            background: rgba(245, 158, 11, .08); border: 1px solid rgba(245, 158, 11, .28);
+            color: #fcd34d; border-radius: 10px; padding: 12px 14px; font-size: 13px; line-height: 1.5;
+        }
+        .kjev-test-app { display: flex; flex-direction: column; gap: 12px; }
+        .kjev-test-case { display: flex; flex-direction: column; gap: 12px; }
+        .kjev-case-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+        .kjev-case-chip {
+            background: var(--bg-card); color: var(--text-muted); border: 1px solid var(--border-subtle);
+            border-radius: 999px; padding: 8px 12px; font-size: 12px; font-weight: 600; cursor: pointer; font-family: inherit;
+        }
+        .kjev-case-chip.active { background: rgba(187, 251, 0, .12); color: var(--accent-lime); border-color: rgba(187, 251, 0, .4); }
+        .kjev-test-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 16px; }
+        .kjev-test-col h3 { margin: 0 0 8px; font-size: 12px; color: var(--text-muted); text-transform: uppercase; letter-spacing: .5px; }
+        .kjev-state-editor {
+            width: 100%; min-height: 240px; background: var(--bg-input); color: var(--text-main);
+            border: 1px solid var(--border-subtle); border-radius: 10px; padding: 12px;
+            font-family: var(--font-mono); font-size: 12px; line-height: 1.5; resize: vertical;
+        }
+        .kjev-test-hint { color: var(--text-muted); font-size: 11.5px; margin: 8px 0 0; line-height: 1.5; }
+        .kjev-q-card { background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; }
+        .kjev-q-head { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 6px; }
+        .kjev-q-id { font-family: var(--font-mono); font-size: 11.5px; color: var(--text-main); font-weight: 700; }
+        .kjev-q-pre {
+            white-space: pre-wrap; word-break: break-word; margin: 4px 0 0; color: var(--text-muted);
+            font-family: var(--font-mono); font-size: 11.5px; line-height: 1.5;
+            background: rgba(0, 0, 0, .22); border-radius: 8px; padding: 8px;
+        }
+        .kjev-q-prop { margin: 6px 0 0; color: var(--text-main); font-size: 12.5px; }
+        .kjev-q-criteria { margin-top: 6px; }
+        .kjev-q-criteria summary { cursor: pointer; color: var(--text-muted); font-size: 11.5px; }
+        .kjev-test-actions-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+        .kjev-test-result, .kjev-test-all-results { display: flex; flex-direction: column; gap: 8px; }
+        .kjev-test-all-results[hidden] { display: none !important; }
+        .kjev-res-summary { display: flex; flex-wrap: wrap; gap: 8px; }
+        .kjev-res-pill {
+            font-size: 11.5px; border-radius: 999px; padding: 5px 10px;
+            background: var(--bg-card); border: 1px solid var(--border-subtle); color: var(--text-muted);
+        }
+        .kjev-res-pill.ok { color: var(--green-text); border-color: var(--green-border); background: var(--green-bg); }
+        .kjev-res-pill.erro { color: #f87171; border-color: rgba(248, 113, 113, .35); background: rgba(248, 113, 113, .08); }
+        .kjev-res-pill.absten { color: var(--amber-text); border-color: var(--amber-border); background: var(--amber-bg); }
+        .kjev-res-card { background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 10px; padding: 10px 12px; }
+        .kjev-res-card.correct { border-color: rgba(16, 185, 129, .45); }
+        .kjev-res-card.incorrect { border-color: rgba(248, 113, 113, .45); }
+        .kjev-res-card.abstained { border-color: rgba(245, 158, 11, .45); }
+        .kjev-res-badge { font-size: 11px; font-weight: 700; border-radius: 999px; padding: 3px 8px; margin-left: auto; }
+        .kjev-res-badge.correct { color: var(--green-text); background: rgba(16, 185, 129, .12); }
+        .kjev-res-badge.incorrect { color: #f87171; background: rgba(248, 113, 113, .12); }
+        .kjev-res-badge.abstained { color: var(--amber-text); background: rgba(245, 158, 11, .12); }
+        .kjev-res-badge.unlabeled { color: var(--text-muted); background: rgba(139, 155, 180, .12); }
+        .kjev-res-body { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+        .kjev-ans-block { background: rgba(0, 0, 0, .2); border-radius: 8px; padding: 8px 10px; }
+        .kjev-ans-title { color: var(--text-muted); font-size: 10.5px; text-transform: uppercase; letter-spacing: .5px; margin-bottom: 5px; }
+        .kjev-ans-line { color: var(--text-muted); font-size: 11.5px; margin-top: 3px; }
+        .kjev-ans-value { font-size: 13px; font-weight: 700; color: var(--text-main); }
+        .kjev-ans-value.pos { color: var(--green-text); }
+        .kjev-ans-value.neg { color: #f87171; }
+        .kjev-ans-value.expected { color: var(--accent-lime); font-family: var(--font-mono); font-size: 12px; }
+        .kjev-prob-row {
+            display: grid; grid-template-columns: minmax(74px, 1fr) minmax(60px, 1.4fr) 48px;
+            gap: 6px; align-items: center; margin-top: 5px; font-size: 11px; color: var(--text-muted);
+        }
+        .kjev-prob-name { overflow-wrap: anywhere; }
+        .kjev-prob-track { height: 6px; border-radius: 999px; background: rgba(139, 155, 180, .14); overflow: hidden; }
+        .kjev-prob-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--accent-cyan), var(--accent-lime)); }
+        .kjev-prob-val { text-align: right; font-family: var(--font-mono); }
+        .kjev-raw-response { margin-top: 4px; }
+        .kjev-raw-response summary { cursor: pointer; color: var(--text-muted); font-size: 11.5px; }
+        .kjev-test-all-panel {
+            background: var(--bg-panel); border: 1px solid var(--border-subtle); border-radius: 12px;
+            padding: 12px 14px; display: flex; flex-direction: column; gap: 10px;
+        }
+        .kjev-test-all-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+        .kjev-test-all-head h3 { margin: 0; font-size: 13px; }
+        .kjev-test-all-head .kjev-run-status { flex: 1 1 200px; }
+        .kjev-test-all-primitives { color: var(--text-muted); font-size: 11.5px; line-height: 1.5; }
+        .kjev-test-all-list { display: flex; flex-direction: column; gap: 6px; max-height: 38vh; overflow-y: auto; padding-right: 4px; }
+        .kjev-test-all-row {
+            display: grid; grid-template-columns: minmax(170px, 1.6fr) 68px 76px minmax(110px, 1fr) 78px;
+            gap: 8px; align-items: center; width: 100%; text-align: left;
+            background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 9px;
+            padding: 8px 10px; color: var(--text-main); cursor: pointer; font-family: inherit; font-size: 11.5px;
+        }
+        .kjev-test-all-row:hover { border-color: var(--border-active); }
+        .kjev-test-all-row.active { border-color: rgba(187, 251, 0, .45); }
+        .kjev-test-all-title { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .kjev-test-all-cell { color: var(--text-muted); font-family: var(--font-mono); font-size: 11px; }
+        .kjev-test-all-cell.ok { color: var(--green-text); }
+        .kjev-test-all-cell.erro { color: #f87171; }
+        @media (max-width: 860px) {
+            .kjev-test-grid { grid-template-columns: 1fr; }
+        }
+        @media (max-width: 720px) {
+            .kjev-work-head { padding: 8px 10px; gap: 8px; }
+            .kjev-work-title-wrap { min-width: 0; flex: 1 1 100%; }
+            .kjev-work-status { flex: 1 1 100%; order: 5; }
+            .kjev-work-actions { margin-left: auto; }
+            .kjev-test-pane { padding: 12px 10px 32px; }
+            .kjev-test-all-row { grid-template-columns: minmax(110px, 1fr) 52px 72px; }
+            .kjev-test-all-row .opt { display: none; }
+        }
     </style>
 </head>
 <body>
@@ -12690,7 +12831,7 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
     </main>
 </div>
 
-    <!-- Full-screen Kit JEV app modal -->
+    <!-- Full-screen Kit JEV app modal (App tab + Test on ALR tab) -->
     <div id="kjev-work-modal" class="kjev-work-modal" hidden>
         <div class="kjev-work-shell" role="dialog" aria-modal="true" aria-labelledby="kjev-work-title">
             <div class="kjev-work-head">
@@ -12698,13 +12839,23 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
                     <span class="kjev-work-kicker" id="kjev-work-meta"></span>
                     <strong id="kjev-work-title"></strong>
                 </div>
+                <div class="kjev-work-tabs" role="tablist" aria-label="Kit JEV app views">
+                    <button type="button" class="kjev-work-tab active" id="kjev-tab-app" role="tab" aria-selected="true" aria-controls="kjev-pane-app" data-kjev-tab="app">App</button>
+                    <button type="button" class="kjev-work-tab" id="kjev-tab-test" role="tab" aria-selected="false" aria-controls="kjev-pane-test" data-kjev-tab="test">Test on ALR</button>
+                </div>
                 <span class="kjev-work-status" id="kjev-work-status"></span>
                 <div class="kjev-work-actions">
+                    <button type="button" class="kjev-work-btn ghost" id="kjev-work-reload" title="Restart the embedded Node app">Reload app</button>
                     <button type="button" class="kjev-work-btn ghost" id="kjev-work-stop">Stop app</button>
                     <button type="button" class="kjev-work-btn" id="kjev-work-close">Close ✕</button>
                 </div>
             </div>
-            <iframe id="kjev-work-frame" title="Kit JEV app full screen" referrerpolicy="no-referrer"></iframe>
+            <div class="kjev-work-body">
+                <div class="kjev-work-pane" id="kjev-pane-app" role="tabpanel" aria-labelledby="kjev-tab-app">
+                    <iframe id="kjev-work-frame" title="Kit JEV app full screen" referrerpolicy="no-referrer"></iframe>
+                </div>
+                <div class="kjev-work-pane kjev-test-pane" id="kjev-pane-test" role="tabpanel" aria-labelledby="kjev-tab-test" hidden></div>
+            </div>
         </div>
     </div>
 
@@ -13404,7 +13555,11 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
                 let allItems = [];
                 Object.keys(MENU_CATEGORIES).forEach(k => {
                     MENU_CATEGORIES[k].items.forEach(it => {
-                        if (it.title.toLowerCase().includes(q) || it.sub.toLowerCase().includes(q) || it.badge.toLowerCase().includes(q)) {
+                        const kitText = it.kitApp
+                            ? ` ${it.kitApp.id} ${it.kitApp.titulo || ''} ${it.kitApp.resumo || ''} ${it.kitApp.categoria || ''}`
+                            : '';
+                        const haystack = `${it.title} ${it.sub} ${it.badge}${kitText}`.toLowerCase();
+                        if (haystack.includes(q)) {
                             allItems.push({ ...it, catKey: k });
                         }
                     });

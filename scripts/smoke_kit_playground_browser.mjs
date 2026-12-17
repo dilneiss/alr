@@ -1,6 +1,7 @@
-// Real-browser verification of the /kit page inside the ALR Playground.
-// Uses Node 24's built-in WebSocket and a local Chrome/Edge browser.
-// Usage: node scripts/smoke_kit_playground_browser.mjs URL PASSWORD [SCREENSHOT.png]
+// Real-browser verification of the Kit JEV items and testable full-screen
+// modal inside the ALR Playground. Uses Node 24's built-in WebSocket and a
+// local Chrome/Edge browser.
+// Usage: node scripts/smoke_kit_playground_browser.mjs URL PASSWORD [SCREENSHOT.png] [--full]
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { existsSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
@@ -13,7 +14,7 @@ const password = process.argv[3] || '';
 const extraArgs = process.argv.slice(4);
 const fullSweep = extraArgs.includes('--full');
 const screenshotPath = extraArgs.find((arg) => arg && !arg.startsWith('--')) || '';
-assert.ok(url, 'usage: node scripts/smoke_kit_playground_browser.mjs URL PASSWORD [SCREENSHOT.png]');
+assert.ok(url, 'usage: node scripts/smoke_kit_playground_browser.mjs URL PASSWORD [SCREENSHOT.png] [--full]');
 
 const browserPath = [
     process.env.CHROME_PATH,
@@ -86,40 +87,89 @@ try {
             await delay(25);
         }
     };
-    const modalHidden = () => evaluate(`document.getElementById('kit-modal').hidden`);
+
     const closeModal = async () => {
-        await waitFor(`document.getElementById('kit-modal').hidden`, 'modal to close');
+        await waitFor(`document.getElementById('kjev-work-modal').hidden`, 'modal to close');
     };
-    const visibleIds = () => evaluate(
-        `Array.from(document.querySelectorAll('#secoes .app')).filter((n) => n.style.display !== 'none').map((n) => n.dataset.id)`,
+    const waitWorkStopped = (appId) => waitFor(
+        `fetch('/api/v1/kit/work/${encodeURIComponent(appId)}/status').then((r) => r.json()).then((d) => d.running === false)`,
+        `work ${appId} stopped`,
+        15000,
     );
-    const setFilter = async (id, checked) => evaluate(`(() => {
-        const node = document.getElementById(${JSON.stringify(id)});
-        node.checked = ${checked};
-        node.dispatchEvent(new Event('input', { bubbles: true }));
-        return true;
-    })()`);
-    const setSearch = async (value) => evaluate(`(() => {
-        const node = document.getElementById('busca');
-        node.value = ${JSON.stringify(value)};
-        node.dispatchEvent(new Event('input', { bubbles: true }));
-        return true;
-    })()`);
-    const openCard = async (appId) => {
-        await evaluate(`document.querySelector('#secoes .app[data-id=${JSON.stringify(appId)}]').click(); true`);
+    const openKitItem = async (appId, tab = null) => {
+        const itemId = `kit_${appId}`;
+        const opened = await evaluate(`(() => {
+            const menu = window.ALR_MENU_CATEGORIES || {};
+            for (const key of Object.keys(menu)) {
+                const item = menu[key].items.find((it) => it.id === ${JSON.stringify(itemId)});
+                if (!item) continue;
+                window.selectCategory(key, false);
+                const node = document.querySelector('.submenu-item[data-item-id=' + JSON.stringify(item.id) + ']');
+                if (!node) return { ok: false, section: key };
+                node.click();
+                return { ok: true, section: key };
+            }
+            return { ok: false, section: null };
+        })()`);
+        assert.ok(opened.ok, `kit item ${itemId} not found in Playground sections (section=${opened.section})`);
         await waitFor(
-            `!document.getElementById('kit-modal').hidden && document.getElementById('det-titulo').textContent !== 'Loading…' && document.getElementById('det-meta').textContent.includes(${JSON.stringify(appId)})`,
+            `!document.getElementById('kjev-work-modal').hidden && document.getElementById('kjev-work-meta').textContent.includes(${JSON.stringify(appId)})`,
             `modal for ${appId}`,
         );
+        if (tab === 'test') {
+            await evaluate(`document.getElementById('kjev-tab-test').click(); true`);
+            await waitFor(
+                `document.getElementById('kjev-tab-test').classList.contains('active') && !document.getElementById('kjev-pane-test').hidden`,
+                `test tab for ${appId}`,
+            );
+        }
     };
-    const runDetail = async () => {
-        await evaluate(`document.getElementById('det-run').click(); true`);
+    const openKitById = async (appId, tab = 'test') => {
+        await evaluate(`window.openKitJevWorkById(${JSON.stringify(appId)}, ${JSON.stringify(tab)}); true`);
         await waitFor(
-            `(() => { const s = document.getElementById('det-run-status').textContent; return s.startsWith('Done in') || s.startsWith('Run failed'); })()`,
+            `!document.getElementById('kjev-work-modal').hidden && document.getElementById('kjev-work-meta').textContent.includes(${JSON.stringify(appId)})`,
+            `modal for ${appId}`,
+        );
+        await waitFor(
+            `document.getElementById('kjev-tab-${tab}').classList.contains('active')`,
+            `active ${tab} tab for ${appId}`,
+        );
+    };
+    const waitWorkStarted = async (label) => {
+        await waitFor(
+            `(() => { const s = document.getElementById('kjev-work-status').textContent; return s.startsWith('Running inside') || s.startsWith('Could not start'); })()`,
+            label,
+            30000,
+        );
+        const status = await evaluate(`document.getElementById('kjev-work-status').textContent`);
+        assert.ok(status.startsWith('Running inside'), `${label}: ${status}`);
+        return status;
+    };
+    const runCase = async () => {
+        await evaluate(`document.getElementById('kjev-test-run').click(); true`);
+        await waitFor(
+            `(() => { const s = document.getElementById('kjev-test-run-status'); return Boolean(s) && (s.textContent.startsWith('Done in') || s.textContent.startsWith('Run failed')); })()`,
             'kit run result',
             30000,
         );
-        return evaluate(`document.getElementById('det-run-status').textContent`);
+        return evaluate(`document.getElementById('kjev-test-run-status').textContent`);
+    };
+    const runProbe = async () => {
+        await waitFor(`Boolean(document.getElementById('kjev-test-probe'))`, 'gateway probe button');
+        await evaluate(`document.getElementById('kjev-test-probe').click(); true`);
+        await waitFor(
+            `(() => { const s = document.getElementById('kjev-test-probe-status'); return Boolean(s) && (s.textContent.startsWith('Gateway ok') || s.textContent.startsWith('Gateway check failed')); })()`,
+            'gateway probe result',
+            30000,
+        );
+        const status = await evaluate(`document.getElementById('kjev-test-probe-status').textContent`);
+        assert.ok(status.startsWith('Gateway ok'), `gateway probe: ${status}`);
+        return status;
+    };
+    const capture = async () => {
+        if (!screenshotPath) return;
+        const shot = await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true });
+        writeFileSync(screenshotPath, Buffer.from(shot.data, 'base64'));
     };
 
     await send('Runtime.enable');
@@ -134,276 +184,381 @@ try {
     }).then((r) => r.json())`);
     assert.equal(login.success, true, 'Playground login failed');
 
-    await send('Page.navigate', { url: `${url}/kit` });
-    await waitFor(`document.querySelectorAll('#secoes .app').length === 100`, '100 kit cards');
-    await waitFor(`document.getElementById('f-contagem').textContent === '100 of 100 apps'`, 'catalog count');
+    await send('Page.navigate', { url: `${url}/` });
+    await waitFor(`Boolean(window.ALR_MENU_CATEGORIES)`, 'Playground menu categories');
+    const catalog = await evaluate(`fetch('/api/v1/kit/catalog').then((r) => r.json())`);
+    await waitFor(`(() => {
+        const menu = window.ALR_MENU_CATEGORIES || {};
+        let count = 0;
+        for (const key of Object.keys(menu)) {
+            for (const item of menu[key].items) if (item.kitApp) count += 1;
+        }
+        return count === ${catalog.apps.length};
+    })()`, '100 kit items registered in Playground sections');
 
-    // Catalog structure and English labels.
-    const initial = await evaluate(`({
-        h1: document.querySelector('h1').textContent,
-        button: document.getElementById('btn-testar').textContent,
-        kpis: ['kpi-total', 'kpi-modelos', 'kpi-exemplos', 'kpi-gabarito'].map((id) => document.getElementById(id).textContent),
-        sections: Array.from(document.querySelectorAll('#secoes section')).map((s) => ({
-            title: s.querySelector('h2').textContent,
-            cards: s.querySelectorAll('.app').length
-        })),
-        labels: Array.from(document.querySelectorAll('.filtros label')).map((n) => n.textContent.trim())
-    })`);
-    assert.ok(initial.h1.includes('Kit JEV 100'));
-    assert.equal(initial.button, 'Test the 83 models with ALR');
-    assert.deepEqual(initial.kpis, ['100', '83', '49', '42']);
-    assert.deepEqual(initial.sections, [
-        { title: 'Runnable JEV models', cards: 83 },
-        { title: 'Interactive apps (works)', cards: 17 },
-    ]);
-    assert.ok(initial.labels.includes('Only runnable models') && initial.labels.includes('Only with answer key'));
+    // Every Kit JEV app is a regular item inside an existing section.
+    const menuState = await evaluate(`(() => {
+        const menu = window.ALR_MENU_CATEGORIES || {};
+        const kit = [];
+        const sections = {};
+        for (const key of Object.keys(menu)) {
+            const items = menu[key].items.filter((it) => it.kitApp);
+            if (items.length) sections[key] = items.length;
+            for (const it of items) {
+                kit.push({ id: it.kitApp.id, modelo: it.kitApp.modelo, section: key, itemId: it.id });
+            }
+        }
+        return {
+            kit,
+            sections,
+            legacyDock: document.querySelectorAll('.dock-item-btn[data-category="kit_jev"]').length,
+            legacyView: Boolean(document.getElementById('view-kit_jev')),
+            legacyModal: Boolean(document.getElementById('kit-modal')),
+            tabs: ['kjev-tab-app', 'kjev-tab-test'].map((id) => {
+                const node = document.getElementById(id);
+                return node ? node.textContent.trim() : null;
+            }),
+            modalHidden: document.getElementById('kjev-work-modal').hidden,
+        };
+    })()`);
+    assert.equal(menuState.kit.length, 100, 'kit items registered');
+    assert.equal(new Set(menuState.kit.map((item) => item.id)).size, 100, 'kit item ids unique');
+    assert.equal(menuState.kit.filter((item) => item.modelo).length, 83, 'kit models');
+    assert.equal(menuState.kit.filter((item) => !item.modelo).length, 17, 'kit interactive works');
+    assert.deepEqual(menuState.sections, {
+        decisions: 13,
+        games: 6,
+        database: 5,
+        automation: 30,
+        qa: 10,
+        agent_ops: 31,
+        tutorials: 5,
+    });
+    assert.equal(menuState.legacyDock, 0, 'legacy Kit JEV dock button must not exist');
+    assert.equal(menuState.legacyView, false, 'legacy Kit JEV view must not exist');
+    assert.equal(menuState.legacyModal, false, 'legacy kit-modal must not exist');
+    assert.deepEqual(menuState.tabs, ['App', 'Test on ALR']);
+    assert.equal(menuState.modalHidden, true);
 
-    // Search and filters.
-    await setSearch('caixa-ferramenta');
-    assert.deepEqual(await visibleIds(), ['caixa-ferramenta']);
-    assert.equal(await evaluate(`document.getElementById('f-contagem').textContent`), '1 of 100 apps');
-    assert.equal(await evaluate(`document.querySelectorAll('#secoes section')[1].style.display`), 'none');
-    await setSearch('');
-    assert.equal((await visibleIds()).length, 100);
+    // Legacy /kit URL lands on the Playground home.
+    const redirect = await evaluate(`fetch('/kit').then((r) => ({ url: r.url, status: r.status }))`);
+    assert.equal(redirect.status, 200);
+    assert.equal(new URL(redirect.url).pathname, '/', `/kit must land on /: ${redirect.url}`);
 
-    await setFilter('f-modelos', true);
-    assert.equal((await visibleIds()).length, 83);
-    assert.equal(await evaluate(`document.querySelectorAll('#secoes section')[1].style.display`), 'none');
-    await setFilter('f-modelos', false);
-    await setFilter('f-exemplos', true);
-    assert.equal((await visibleIds()).length, 49);
-    await setFilter('f-exemplos', false);
-    await setFilter('f-gabarito', true);
-    assert.equal((await visibleIds()).length, 42);
-    assert.equal(await evaluate(`document.getElementById('f-contagem').textContent`), '42 of 100 apps');
-    await setFilter('f-gabarito', false);
-    assert.equal((await visibleIds()).length, 100);
+    // Section submenu renders kit items and the Playground search finds them.
+    const submenuCheck = await evaluate(`(() => {
+        window.selectCategory('decisions', false);
+        const kitNodes = document.querySelectorAll('.submenu-item[data-kit-item="1"]').length;
+        window.filterSubmenuItems('caixa-ferramenta');
+        const found = Array.from(document.querySelectorAll('.submenu-item'))
+            .find((node) => node.dataset.itemId === 'kit_caixa-ferramenta');
+        window.filterSubmenuItems('');
+        window.selectCategory('decisions', false);
+        return { kitNodes, found: Boolean(found) };
+    })()`);
+    assert.ok(submenuCheck.kitNodes >= 1, 'decisions submenu must render kit items');
+    assert.equal(submenuCheck.found, true, 'Playground submenu search must find a kit item');
 
-    // Interactive app runs embedded inside the Playground modal in Node.
-    await openCard('cluely');
-    const workDetail = await evaluate(`({
-        title: document.getElementById('det-titulo').textContent,
-        run: Boolean(document.getElementById('det-run')),
-        chips: document.querySelectorAll('.caso-chip').length,
-        panel: Boolean(document.getElementById('det-work-panel'))
-    })`);
-    assert.ok(workDetail.title.includes('Mini Cluely'));
-    assert.equal(workDetail.panel, true);
-    assert.equal(workDetail.run, false);
-    assert.equal(workDetail.chips, 0);
+    // Interactive app opens full screen and exposes the gateway check.
+    await openKitItem('carro');
+    await waitWorkStarted('carro embedded work');
+    const carro = await evaluate(`(() => {
+        const modal = document.getElementById('kjev-work-modal');
+        const shell = modal.querySelector('.kjev-work-shell');
+        const frame = document.getElementById('kjev-work-frame');
+        return {
+            modalWidth: modal.getBoundingClientRect().width,
+            modalHeight: modal.getBoundingClientRect().height,
+            shellWidth: shell.getBoundingClientRect().width,
+            shellHeight: shell.getBoundingClientRect().height,
+            frameWidth: frame.getBoundingClientRect().width,
+            frameHeight: frame.getBoundingClientRect().height,
+            viewportWidth: window.innerWidth,
+            viewportHeight: window.innerHeight,
+            src: frame.src,
+            activeTab: document.getElementById('kjev-tab-app').classList.contains('active'),
+            reloadHidden: document.getElementById('kjev-work-reload').hidden,
+            stopHidden: document.getElementById('kjev-work-stop').hidden,
+        };
+    })()`);
+    assert.ok(carro.src.includes('/__kit_work/carro/'), `carro frame url: ${carro.src}`);
+    assert.ok(Math.abs(carro.modalWidth - carro.viewportWidth) <= 1
+        && Math.abs(carro.modalHeight - carro.viewportHeight) <= 1,
+        `full-screen modal size: ${carro.modalWidth}x${carro.modalHeight} vs ${carro.viewportWidth}x${carro.viewportHeight}`);
+    assert.ok(Math.abs(carro.shellWidth - carro.viewportWidth) <= 1
+        && Math.abs(carro.shellHeight - carro.viewportHeight) <= 1,
+        `full-screen shell size: ${carro.shellWidth}x${carro.shellHeight}`);
+    assert.ok(Math.abs(carro.frameWidth - carro.viewportWidth) <= 1,
+        `iframe width must fill the viewport: ${carro.frameWidth} vs ${carro.viewportWidth}`);
+    assert.ok(carro.frameHeight > carro.viewportHeight - 120,
+        `iframe height too small: ${carro.frameHeight} vs ${carro.viewportHeight}`);
+    assert.equal(carro.activeTab, true);
+    assert.equal(carro.reloadHidden, false);
+    assert.equal(carro.stopHidden, false);
+
+    await evaluate(`document.getElementById('kjev-tab-test').click(); true`);
     await waitFor(
-        `(() => { const s = document.getElementById('work-status').textContent; return s.startsWith('Running inside') || s.startsWith('Could not start'); })()`,
-        'cluely embedded work',
-        30000,
+        `!document.getElementById('kjev-pane-test').hidden && Boolean(document.getElementById('kjev-test-probe'))`,
+        'carro Test on ALR tab',
     );
-    const workStatus = await evaluate(`document.getElementById('work-status').textContent`);
-    assert.ok(workStatus.startsWith('Running inside'), `cluely work did not start: ${workStatus}`);
-    const workUrl = await evaluate(`document.getElementById('work-frame').src`);
-    assert.ok(workUrl.includes('/__kit_work/cluely/'), `cluely work frame URL: ${workUrl}`);
-    await evaluate(`document.querySelector('#det-work-panel .work-buttons button').click(); true`);
+    const carroTest = await evaluate(`({
+        activeTab: document.getElementById('kjev-tab-test').classList.contains('active'),
+        appPaneHidden: document.getElementById('kjev-pane-app').hidden,
+        stopHidden: document.getElementById('kjev-work-stop').hidden,
+        reloadHidden: document.getElementById('kjev-work-reload').hidden,
+        bodyText: document.getElementById('kjev-pane-test').textContent,
+    })`);
+    assert.equal(carroTest.activeTab, true);
+    assert.equal(carroTest.appPaneHidden, true);
+    assert.equal(carroTest.stopHidden, true);
+    assert.equal(carroTest.reloadHidden, true);
+    assert.ok(carroTest.bodyText.includes('POST /v1/decide'), 'interactive test tab must explain the gateway');
+    const probeStatus = await runProbe();
+    assert.ok(probeStatus.includes('ALR local'), `gateway probe provider: ${probeStatus}`);
+    const probeResult = await evaluate(`({
+        cards: document.querySelectorAll('#kjev-test-result .kjev-res-card').length,
+        tags: document.querySelectorAll('#kjev-test-result .kjev-tag').length,
+        pills: document.querySelectorAll('#kjev-test-result .kjev-res-pill').length,
+        values: Array.from(document.querySelectorAll('#kjev-test-result .kjev-ans-value')).map((n) => n.textContent),
+    })`);
+    assert.equal(probeResult.cards, 3, 'gateway probe must render noul, choice and score answers');
+    assert.ok(probeResult.pills >= 4, 'gateway probe summary pills missing');
+    assert.ok(probeResult.values.some((text) => text.includes('score =')), 'score answer missing');
+
+    // Back to App tab keeps the running work; stop and reload are testable.
+    await evaluate(`document.getElementById('kjev-tab-app').click(); true`);
     await waitFor(
-        `fetch('/api/v1/kit/work/cluely/status').then((r) => r.json()).then((d) => d.running === false)`,
-        'cluely work stop',
+        `!document.getElementById('kjev-pane-app').hidden && document.getElementById('kjev-tab-app').classList.contains('active')`,
+        'carro App tab back',
     );
-    await evaluate(`document.getElementById('fechar-modal').click(); true`);
+    const carroBack = await evaluate(`({
+        src: document.getElementById('kjev-work-frame').src,
+        status: document.getElementById('kjev-work-status').textContent,
+    })`);
+    assert.ok(carroBack.src.includes('/__kit_work/carro/'), `carro frame after tab switch: ${carroBack.src}`);
+    assert.ok(carroBack.status.startsWith('Running inside'), `carro status after tab switch: ${carroBack.status}`);
+    await evaluate(`document.getElementById('kjev-work-stop').click(); true`);
+    await waitFor(
+        `document.getElementById('kjev-work-status').textContent.startsWith('Stopped.')`,
+        'carro stop status',
+    );
+    await waitWorkStopped('carro');
+    await evaluate(`document.getElementById('kjev-work-reload').click(); true`);
+    await waitWorkStarted('carro reloaded');
+    await evaluate(`document.getElementById('kjev-work-close').click(); true`);
     await closeModal();
+    await waitWorkStopped('carro');
 
-    // Model with examples: its Node app is embedded too, then test examples.
-    await openCard('caixa-ferramenta');
-    await waitFor(`Boolean(document.getElementById('det-run'))`, 'caixa detail');
+    // Model with examples: embedded Node app in App tab, ALR tests in Test tab.
+    await openKitItem('caixa-ferramenta');
     await waitFor(
-        `(() => { const f = document.getElementById('work-frame'); return Boolean(f) && f.src.includes('/__kit_work/caixa-ferramenta/caixa-ferramenta/') && f.contentDocument && f.contentDocument.readyState === 'complete' && f.contentDocument.body && f.contentDocument.body.innerText.trim().length > 10; })()`,
+        `(() => {
+            const frame = document.getElementById('kjev-work-frame');
+            return Boolean(frame) && frame.src.includes('/__kit_work/caixa-ferramenta/caixa-ferramenta/')
+                && frame.contentDocument && frame.contentDocument.readyState === 'complete'
+                && frame.contentDocument.body && frame.contentDocument.body.innerText.trim().length > 10;
+        })()`,
         'caixa embedded Node app',
         30000,
     );
+    await evaluate(`document.getElementById('kjev-tab-test').click(); true`);
+    await waitFor(
+        `Boolean(document.getElementById('kjev-test-run')) && document.querySelectorAll('.kjev-case-chip').length === 6`,
+        'caixa test panel',
+    );
     const caseInfo = await evaluate(`({
-        chips: Array.from(document.querySelectorAll('.caso-chip')).map((n) => n.textContent),
-        questions: document.querySelectorAll('.q-card').length,
-        state: document.getElementById('det-state').value,
-        editable: !document.getElementById('det-state').readOnly
+        chips: Array.from(document.querySelectorAll('.kjev-case-chip')).map((node) => node.textContent),
+        questions: document.querySelectorAll('.kjev-q-card').length,
+        state: document.getElementById('kjev-test-state').value,
+        editable: !document.getElementById('kjev-test-state').readOnly,
+        tags: document.querySelectorAll('.kjev-q-card .kjev-tag').length,
     })`);
     assert.equal(caseInfo.chips.length, 6);
     assert.ok(caseInfo.chips[0].startsWith('Example 1'));
     assert.ok(caseInfo.questions >= 1);
     assert.ok(caseInfo.state.trim().length > 0 && caseInfo.editable);
+    assert.ok(caseInfo.tags >= 1, 'question tags missing');
 
-    await evaluate(`document.querySelectorAll('.caso-chip')[1].click(); true`);
-    await waitFor(`document.querySelectorAll('.caso-chip')[1].classList.contains('ativo')`, 'case 2 active');
-    const stateCase2 = await evaluate(`document.getElementById('det-state').value`);
+    await evaluate(`document.querySelectorAll('.kjev-case-chip')[1].click(); true`);
+    await waitFor(`document.querySelectorAll('.kjev-case-chip')[1].classList.contains('active')`, 'case 2 active');
+    const stateCase2 = await evaluate(`document.getElementById('kjev-test-state').value`);
     assert.notEqual(stateCase2, caseInfo.state, 'case switch must load a different state');
-    await evaluate(`document.querySelectorAll('.caso-chip')[0].click(); true`);
-    await waitFor(`document.querySelectorAll('.caso-chip')[0].classList.contains('ativo')`, 'case 1 active');
-    assert.equal(await evaluate(`document.getElementById('det-state').value`), caseInfo.state);
+    await evaluate(`document.querySelectorAll('.kjev-case-chip')[0].click(); true`);
+    await waitFor(`document.querySelectorAll('.kjev-case-chip')[0].classList.contains('active')`, 'case 1 active');
+    assert.equal(await evaluate(`document.getElementById('kjev-test-state').value`), caseInfo.state);
 
     await evaluate(`(() => {
-        const area = document.getElementById('det-state');
-        area.value = '{"contexto":{"empresa":"Edited in Playground"},"tarefa":"edited state"}';
-        area.dispatchEvent(new Event('input', { bubbles: true }));
+        const area = document.getElementById('kjev-test-state');
+        area.value = '{"contexto":{"empresa":"Edited in Playground"}}';
         return true;
     })()`);
-    const editedStatus = await runDetail();
-    assert.ok(editedStatus.startsWith('Done in'), `edited-state run failed: ${editedStatus}`);
-    let result = await evaluate(`({
-        cards: document.querySelectorAll('#det-resultado .res-card').length,
-        keys: document.querySelectorAll('#det-resultado .ans-value.expected-val').length,
-        raw: document.querySelector('#det-resultado details.raw-response pre')?.textContent || '',
-        questionCards: document.querySelectorAll('.q-card').length
+    const caixaStatus = await runCase();
+    assert.ok(caixaStatus.includes('1/1 labeled questions correct'), `caixa run: ${caixaStatus}`);
+    const caixaResult = await evaluate(`({
+        cards: document.querySelectorAll('#kjev-test-result .kjev-res-card').length,
+        correct: document.querySelectorAll('#kjev-test-result .kjev-res-badge.correct').length,
+        unl: document.querySelectorAll('#kjev-test-result .kjev-res-badge.unlabeled').length,
+        probabilities: document.querySelectorAll('#kjev-test-result .kjev-prob-row').length,
+        expected: document.querySelectorAll('#kjev-test-result .kjev-ans-value.expected').length,
+        raw: document.querySelector('#kjev-test-result details.kjev-raw-response pre')?.textContent || '',
     })`);
-    assert.equal(result.cards, result.questionCards);
-    assert.equal(result.keys, result.cards);
-    assert.ok(result.raw.includes('"answers"'), 'raw ALR response JSON missing');
-
-    await evaluate(`(() => {
-        const area = document.getElementById('det-state');
-        area.value = ${JSON.stringify(caseInfo.state)};
-        area.dispatchEvent(new Event('input', { bubbles: true }));
-        return true;
-    })()`);
-    const originalStatus = await runDetail();
-    assert.ok(originalStatus.includes('1/1 labeled questions correct'), `original run: ${originalStatus}`);
-    result = await evaluate(`({
-        correct: document.querySelectorAll('#det-resultado .res-badge.correct').length,
-        probabilities: document.querySelectorAll('#det-resultado .prob-row').length
-    })`);
-    assert.equal(result.correct, 1);
-    assert.ok(result.probabilities >= 2, 'choice probability bars missing');
-    await evaluate(`document.getElementById('fechar-modal').click(); true`);
+    assert.equal(caixaResult.correct, 1);
+    assert.ok(caixaResult.probabilities >= 2, 'choice probability bars missing');
+    assert.equal(caixaResult.expected, 1);
+    assert.ok(caixaResult.raw.includes('"answers"'));
+    await evaluate(`document.getElementById('kjev-work-close').click(); true`);
     await closeModal();
+    await waitWorkStopped('caixa-ferramenta');
 
     // Model with choice, noul and score questions in one batch.
-    await openCard('alarme-crise-marca');
-    await waitFor(`Boolean(document.getElementById('det-run'))`, 'alarme detail');
+    await openKitById('alarme-crise-marca', 'test');
+    await waitFor(`Boolean(document.getElementById('kjev-test-run')) && document.querySelectorAll('.kjev-q-card').length === 18`, 'alarme detail');
     const mixed = await evaluate(`({
-        questions: document.querySelectorAll('.q-card').length,
-        choice: document.querySelectorAll('.q-card .q-choice').length,
-        noul: document.querySelectorAll('.q-card .q-noul').length,
-        score: document.querySelectorAll('.q-card .q-score').length,
-        criteria: document.querySelectorAll('.q-criteria').length,
+        questions: document.querySelectorAll('.kjev-q-card').length,
+        choice: document.querySelectorAll('.kjev-q-card .kjev-tag.choice').length,
+        noul: document.querySelectorAll('.kjev-q-card .kjev-tag.noul').length,
+        score: document.querySelectorAll('.kjev-q-card .kjev-tag.score').length,
+        criteria: document.querySelectorAll('.kjev-q-criteria').length,
         labels: {
-            run: document.getElementById('det-run').textContent,
-            state: Array.from(document.querySelectorAll('.det-col h3')).map((n) => n.textContent)
-        }
+            run: document.getElementById('kjev-test-run').textContent,
+            state: Array.from(document.querySelectorAll('.kjev-test-col h3')).map((node) => node.textContent),
+        },
     })`);
     assert.equal(mixed.questions, 18);
     assert.ok(mixed.choice > 0 && mixed.noul > 0 && mixed.score > 0, 'expected all three primitives');
     assert.ok(mixed.labels.state.includes('State (editable)'));
     assert.equal(mixed.labels.run, '▶ Run on ALR');
-    const mixedStatus = await runDetail();
+    const mixedStatus = await runCase();
     assert.ok(mixedStatus.includes('15/15 labeled questions correct'), `mixed run: ${mixedStatus}`);
     const mixedResult = await evaluate(`({
-        cards: document.querySelectorAll('#det-resultado .res-card').length,
-        correct: document.querySelectorAll('#det-resultado .res-badge.correct').length,
-        unlabeled: document.querySelectorAll('#det-resultado .res-badge.unlabeled').length,
-        noulValues: document.querySelectorAll('#det-resultado .ans-value.pos, #det-resultado .ans-value.neg').length,
-        probabilities: document.querySelectorAll('#det-resultado .prob-row').length,
-        expected: document.querySelectorAll('#det-resultado .ans-value.expected-val').length,
-        legendLines: document.querySelectorAll('#det-resultado .ans-line').length,
-        raw: document.querySelector('#det-resultado details.raw-response pre')?.textContent || ''
+        cards: document.querySelectorAll('#kjev-test-result .kjev-res-card').length,
+        correct: document.querySelectorAll('#kjev-test-result .kjev-res-badge.correct').length,
+        unl: document.querySelectorAll('#kjev-test-result .kjev-res-badge.unlabeled').length,
+        noulValues: document.querySelectorAll('#kjev-test-result .kjev-ans-value.pos, #kjev-test-result .kjev-ans-value.neg').length,
+        probabilities: document.querySelectorAll('#kjev-test-result .kjev-prob-row').length,
+        expected: document.querySelectorAll('#kjev-test-result .kjev-ans-value.expected').length,
+        legendLines: document.querySelectorAll('#kjev-test-result .kjev-ans-line').length,
+        raw: document.querySelector('#kjev-test-result details.kjev-raw-response pre')?.textContent || '',
     })`);
     assert.equal(mixedResult.cards, 18);
     assert.equal(mixedResult.correct, 15);
-    assert.equal(mixedResult.unlabeled, 3);
+    assert.equal(mixedResult.unl, 3);
     assert.ok(mixedResult.noulValues > 0, 'noul values missing');
     assert.ok(mixedResult.probabilities > 0, 'choice/score probability bars missing');
     assert.equal(mixedResult.expected, 15);
     assert.ok(mixedResult.legendLines > 0, 'score legend lines missing');
     assert.ok(mixedResult.raw.includes('"answers"'));
-    await evaluate(`document.getElementById('kit-modal').click(); true`);
+    await evaluate(`document.getElementById('kjev-work-close').click(); true`);
     await closeModal();
 
     // Schema-only model (smoke example without answer key).
-    await openCard('vitrine-rosto');
-    await waitFor(`Boolean(document.getElementById('det-run'))`, 'vitrine detail');
+    await openKitById('vitrine-rosto', 'test');
+    await waitFor(`Boolean(document.getElementById('kjev-test-run')) && document.querySelectorAll('.kjev-case-chip').length === 1`, 'vitrine detail');
     const smokeInfo = await evaluate(`({
-        chips: Array.from(document.querySelectorAll('.caso-chip')).map((n) => n.textContent),
-        questions: document.querySelectorAll('.q-card').length
+        chips: Array.from(document.querySelectorAll('.kjev-case-chip')).map((node) => node.textContent),
+        questions: document.querySelectorAll('.kjev-q-card').length,
     })`);
-    assert.equal(smokeInfo.chips.length, 1);
     assert.ok(smokeInfo.chips[0].includes('Schema example'));
-    const smokeStatus = await runDetail();
+    const smokeStatus = await runCase();
     assert.ok(smokeStatus.startsWith('Done in') && smokeStatus.includes('example without answer key'),
         `smoke run: ${smokeStatus}`);
     const smokeResult = await evaluate(`({
-        cards: document.querySelectorAll('#det-resultado .res-card').length,
-        unlabeled: document.querySelectorAll('#det-resultado .res-badge.unlabeled').length,
-        expected: document.querySelectorAll('#det-resultado .ans-value.expected-val').length
+        cards: document.querySelectorAll('#kjev-test-result .kjev-res-card').length,
+        unl: document.querySelectorAll('#kjev-test-result .kjev-res-badge.unlabeled').length,
+        expected: document.querySelectorAll('#kjev-test-result .kjev-ans-value.expected').length,
     })`);
     assert.equal(smokeResult.cards, smokeInfo.questions);
-    assert.equal(smokeResult.unlabeled, smokeResult.cards);
+    assert.equal(smokeResult.unl, smokeResult.cards);
     assert.equal(smokeResult.expected, 0);
-    await evaluate(`document.getElementById('fechar-modal').click(); true`);
+    await evaluate(`document.getElementById('kjev-work-close').click(); true`);
     await closeModal();
 
-    // Optional full sweep: open all 100 cards and run every case in the real browser.
+    // Deep link to a specific tab of a kit item.
+    await send('Page.navigate', { url: `${url}/?kit=caixa-ferramenta&tab=test` });
+    await waitFor(
+        `Boolean(document.getElementById('kjev-work-modal')
+            && !document.getElementById('kjev-work-modal').hidden
+            && document.getElementById('kjev-tab-test')
+            && document.getElementById('kjev-tab-test').classList.contains('active')
+            && document.getElementById('kjev-test-run')
+            && document.querySelectorAll('.kjev-case-chip').length === 6)`,
+        'deep link to Test on ALR tab',
+        30000,
+    );
+    const deep = await evaluate(`({
+        search: window.location.search,
+        meta: document.getElementById('kjev-work-meta').textContent,
+        chips: document.querySelectorAll('.kjev-case-chip').length,
+        activeItem: (document.querySelector('.submenu-item.active[data-kit-item="1"]') || { dataset: {} }).dataset.itemId || null,
+    })`);
+    assert.ok(deep.meta.includes('caixa-ferramenta'));
+    assert.ok(deep.search.includes('kit=caixa-ferramenta') && deep.search.includes('tab=test'));
+    assert.equal(deep.chips, 6);
+    assert.equal(deep.activeItem, 'kit_caixa-ferramenta');
+    await evaluate(`document.getElementById('kjev-work-close').click(); true`);
+    await closeModal();
+    const afterClose = await evaluate(`window.location.search`);
+    assert.ok(!afterClose.includes('kit=') && !afterClose.includes('tab='), `URL after close: ${afterClose}`);
+
+    // Optional full sweep: test all 100 apps (17 works + 83 models, all batches).
     const sweep = { models: 0, batches: 0, questions: 0, labeled: 0, works: 0 };
     if (fullSweep) {
-        const catalog = await evaluate(`fetch('/api/v1/kit/catalog').then((r) => r.json())`);
-        for (const summary of catalog.apps) {
+        const fullCatalog = await evaluate(`fetch('/api/v1/kit/catalog').then((r) => r.json())`);
+        for (const summary of fullCatalog.apps) {
             try {
-                await openCard(summary.id);
                 if (!summary.modelo) {
-                    assert.equal(await evaluate(`Boolean(document.getElementById('det-run'))`), false);
-                    await waitFor(
-                        `(() => { const s = document.getElementById('work-status').textContent; return s.startsWith('Running inside') || s.startsWith('Could not start'); })()`,
-                        `managed work ${summary.id}`,
-                        30000,
-                    );
-                    const status = await evaluate(`document.getElementById('work-status').textContent`);
-                    assert.ok(status.startsWith('Running inside'), `managed work ${summary.id} failed: ${status}`);
-                    const frameUrl = await evaluate(`document.getElementById('work-frame').src`);
+                    await openKitItem(summary.id);
+                    await waitWorkStarted(`managed work ${summary.id}`);
+                    const frameUrl = await evaluate(`document.getElementById('kjev-work-frame').src`);
                     assert.ok(frameUrl.includes(`/__kit_work/${summary.id}/`), `managed work ${summary.id} frame: ${frameUrl}`);
-                    await evaluate(`document.getElementById('fechar-modal').click(); true`);
+                    await evaluate(`document.getElementById('kjev-tab-test').click(); true`);
+                    await waitFor(`Boolean(document.getElementById('kjev-test-probe'))`, `probe for ${summary.id}`);
+                    const status = await runProbe();
+                    assert.ok(status.startsWith('Gateway ok'), `managed work ${summary.id} probe: ${status}`);
+                    await evaluate(`document.getElementById('kjev-work-close').click(); true`);
                     await closeModal();
-                    await waitFor(
-                        `fetch('/api/v1/kit/work/${summary.id}/status').then((r) => r.json()).then((d) => d.running === false)`,
-                        `stop work ${summary.id}`,
-                    );
+                    await waitWorkStopped(summary.id);
                     sweep.works += 1;
                     continue;
                 }
-                if (summary.id === 'cena-nasce') {
-                    await waitFor(
-                        `(() => { const f = document.getElementById('work-frame'); return Boolean(f) && f.src.includes('/__kit_work/cena-nasce/cena-nasce/') && f.contentDocument && f.contentDocument.body && f.contentDocument.body.innerText.trim().length > 10; })()`,
-                        'cena-nasce embedded Node app',
-                        30000,
-                    );
-                }
+                await openKitById(summary.id, 'test');
+                await waitFor(`Boolean(document.getElementById('kjev-test-run'))`, `test panel ${summary.id}`, 30000);
                 const detail = await evaluate(
                     `fetch('/api/v1/kit/app/${encodeURIComponent(summary.id)}').then((r) => r.json())`,
                 );
                 const batches = detail.casos.length
                     ? detail.casos.map((item) => ({ request: item.request, esperado: item.esperado || {} }))
                     : [{ request: detail.smoke, esperado: {} }];
-                const chips = await evaluate(`document.querySelectorAll('.caso-chip').length`);
-                assert.equal(chips, batches.length, 'case chip count mismatch');
+                const chips = await evaluate(`document.querySelectorAll('.kjev-case-chip').length`);
+                assert.equal(chips, batches.length, `case chip count mismatch for ${summary.id}`);
                 for (let idx = 0; idx < batches.length; idx++) {
                     if (idx > 0) {
-                        await evaluate(`document.querySelectorAll('.caso-chip')[${idx}].click(); true`);
+                        await evaluate(`document.querySelectorAll('.kjev-case-chip')[${idx}].click(); true`);
                         await waitFor(
-                            `document.querySelectorAll('.caso-chip')[${idx}].classList.contains('ativo')`,
-                            `case ${idx + 1} active`,
+                            `document.querySelectorAll('.kjev-case-chip')[${idx}].classList.contains('active')`,
+                            `case ${idx + 1} active for ${summary.id}`,
                         );
                     }
                     const qCount = Object.keys(batches[idx].request.questions || {}).length;
                     const labeled = Object.keys(batches[idx].esperado || {}).length;
-                    const status = await runDetail();
-                    assert.ok(status.startsWith('Done in'), `run failed: ${status}`);
+                    const status = await runCase();
+                    assert.ok(status.startsWith('Done in'), `run failed for ${summary.id}: ${status}`);
                     const dom = await evaluate(`({
-                        questions: document.querySelectorAll('.q-card').length,
-                        cards: document.querySelectorAll('#det-resultado .res-card').length,
-                        correct: document.querySelectorAll('#det-resultado .res-badge.correct').length,
-                        incorrect: document.querySelectorAll('#det-resultado .res-badge.incorrect').length,
-                        abstained: document.querySelectorAll('#det-resultado .res-badge.abstained').length,
-                        unlabeled: document.querySelectorAll('#det-resultado .res-badge.unlabeled').length,
-                        expected: document.querySelectorAll('#det-resultado .ans-value.expected-val').length,
-                        raw: document.querySelector('#det-resultado details.raw-response pre')?.textContent || ''
+                        questions: document.querySelectorAll('.kjev-q-card').length,
+                        cards: document.querySelectorAll('#kjev-test-result .kjev-res-card').length,
+                        correct: document.querySelectorAll('#kjev-test-result .kjev-res-badge.correct').length,
+                        incorrect: document.querySelectorAll('#kjev-test-result .kjev-res-badge.incorrect').length,
+                        abstained: document.querySelectorAll('#kjev-test-result .kjev-res-badge.abstained').length,
+                        unl: document.querySelectorAll('#kjev-test-result .kjev-res-badge.unlabeled').length,
+                        expected: document.querySelectorAll('#kjev-test-result .kjev-ans-value.expected').length,
+                        raw: document.querySelector('#kjev-test-result details.kjev-raw-response pre')?.textContent || '',
                     })`);
                     assert.equal(dom.questions, qCount, 'question cards mismatch');
                     assert.equal(dom.cards, qCount, 'result cards mismatch');
                     assert.equal(dom.correct, labeled, 'correct badge mismatch');
                     assert.equal(dom.incorrect, 0, 'incorrect badge present');
                     assert.equal(dom.abstained, 0, 'abstained badge present');
-                    assert.equal(dom.unlabeled, qCount - labeled, 'unlabeled badge mismatch');
+                    assert.equal(dom.unl, qCount - labeled, 'unlabeled badge mismatch');
                     assert.equal(dom.expected, labeled, 'answer-key value mismatch');
                     assert.ok(dom.raw.includes('"answers"'), 'raw response missing');
                     sweep.batches += 1;
@@ -411,7 +566,7 @@ try {
                     sweep.labeled += labeled;
                 }
                 sweep.models += 1;
-                await evaluate(`document.getElementById('fechar-modal').click(); true`);
+                await evaluate(`document.getElementById('kjev-work-close').click(); true`);
                 await closeModal();
             } catch (err) {
                 throw new Error(`full UI sweep failed at ${summary.id}: ${err.message}`);
@@ -424,91 +579,116 @@ try {
         assert.equal(sweep.labeled, 1431, `labels: ${sweep.labeled}`);
     }
 
-    // Aggregate test-all from the browser session (session cookie, no bearer token).
-    await setSearch('caixa-ferramenta');
-    await evaluate(`document.getElementById('btn-testar').click(); true`);
+    // Aggregate "Test all" from the Test on ALR tab.
+    await openKitById('caixa-ferramenta', 'test');
+    await waitFor(`Boolean(document.getElementById('kjev-test-run'))`, 'caixa test panel for aggregate');
+    await evaluate(`document.getElementById('kjev-test-all-run').click(); true`);
     await waitFor(
-        `(() => { const b = document.getElementById('btn-testar'); const s = document.getElementById('status').textContent; return !b.disabled && s.includes('83/83 models run'); })()`,
+        `(() => { const b = document.getElementById('kjev-test-all-run'); const s = document.getElementById('kjev-test-all-status'); return Boolean(b) && !b.disabled && Boolean(s) && s.textContent.includes('83/83 models run'); })()`,
         'test-all completion',
         60000,
     );
     await waitFor(
-        `document.querySelectorAll('#secoes .resultado.ok').length === 83 && document.getElementById('f-contagem').textContent === '1 of 100 apps'`,
-        'test-all card results and filter reapply',
+        `!document.getElementById('kjev-test-all-results').hidden
+            && document.querySelectorAll('#kjev-test-all-results .kjev-test-all-row').length === 83`,
+        'test-all result rows',
         10000,
     );
     const aggregate = await evaluate(`({
-        status: document.getElementById('status').textContent,
-        errorClass: document.getElementById('status').classList.contains('erro'),
-        executed: document.getElementById('kpi-exec').textContent,
-        primitives: document.getElementById('primitive-metrics').textContent,
-        visible: Array.from(document.querySelectorAll('#secoes .app')).filter((n) => n.style.display !== 'none').map((n) => n.dataset.id),
-        okCards: document.querySelectorAll('#secoes .resultado.ok').length,
-        caixaResult: document.querySelector('#secoes .app[data-id="caixa-ferramenta"] .resultado')?.textContent || ''
+        status: document.getElementById('kjev-test-all-status').textContent,
+        errorClass: document.getElementById('kjev-test-all-status').classList.contains('erro'),
+        rows: document.querySelectorAll('#kjev-test-all-results .kjev-test-all-row').length,
+        okCells: document.querySelectorAll('#kjev-test-all-results .kjev-test-all-cell.ok').length,
+        primitives: document.querySelector('#kjev-test-all-results .kjev-test-all-primitives')?.textContent || '',
     })`);
     assert.equal(aggregate.errorClass, false);
     assert.ok(aggregate.status.includes('83/83 models run') && !aggregate.status.includes('failures'),
         `test-all status: ${aggregate.status}`);
     assert.ok(aggregate.status.includes('1431/1431 decided') && aggregate.status.includes('0 abstentions'));
-    assert.equal(aggregate.executed, '83/83 ok');
+    assert.equal(aggregate.rows, 83);
+    assert.equal(aggregate.okCells, 83);
     assert.ok(aggregate.primitives.includes('CHOICE:') && aggregate.primitives.includes('NOUL:')
         && aggregate.primitives.includes('SCORE:'));
-    assert.deepEqual(aggregate.visible, ['caixa-ferramenta'], 'search filter must survive test-all re-render');
-    assert.equal(aggregate.okCards, 83);
-    assert.ok(aggregate.caixaResult.includes('ALR ok'), 'card result missing after test-all');
-    await setSearch('');
-    assert.equal((await visibleIds()).length, 100);
-    await waitFor(`document.getElementById('f-contagem').textContent === '100 of 100 apps'`, 'count reset');
 
-    if (screenshotPath) {
-        const shot = await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true });
-        writeFileSync(screenshotPath, Buffer.from(shot.data, 'base64'));
-    }
+    // Clicking a result row opens that app in the Test on ALR tab.
+    await evaluate(`document.querySelector('#kjev-test-all-results .kjev-test-all-row[data-id="alarme-crise-marca"]').click(); true`);
+    await waitFor(
+        `document.getElementById('kjev-work-meta').textContent.includes('alarme-crise-marca')
+            && document.getElementById('kjev-tab-test').classList.contains('active')
+            && Boolean(document.getElementById('kjev-test-run'))`,
+        'test-all row navigation',
+        30000,
+    );
+    const navigated = await evaluate(`({
+        meta: document.getElementById('kjev-work-meta').textContent,
+        rowActive: document.querySelector('#kjev-test-all-results .kjev-test-all-row[data-id="alarme-crise-marca"]').classList.contains('active'),
+        chips: document.querySelectorAll('.kjev-case-chip').length,
+    })`);
+    assert.ok(navigated.meta.includes('alarme-crise-marca'));
+    assert.equal(navigated.rowActive, true);
+    assert.ok(navigated.chips > 0);
+    await capture();
+    await evaluate(`document.getElementById('kjev-work-close').click(); true`);
+    await closeModal();
 
-    // Narrow mobile viewport: catalog and modal must stack without overflow.
+    // Narrow mobile viewport: test pane stacks without horizontal overflow.
     await send('Emulation.setDeviceMetricsOverride', {
         width: 390, height: 844, deviceScaleFactor: 1, mobile: true,
     });
-    await send('Page.navigate', { url: `${url}/kit` });
-    await waitFor(`document.querySelectorAll('#secoes .app').length === 100`, 'mobile catalog');
-    await waitFor(`document.getElementById('f-contagem').textContent === '100 of 100 apps'`, 'mobile count');
-    const mobile = await evaluate(`({
-        width: window.innerWidth,
-        scrollWidth: document.documentElement.scrollWidth,
-        cardWidth: document.querySelector('#secoes .app').getBoundingClientRect().width
-    })`);
+    await send('Page.navigate', { url: `${url}/?kit=caixa-ferramenta&tab=test` });
+    await waitFor(
+        `Boolean(document.getElementById('kjev-work-modal')
+            && !document.getElementById('kjev-work-modal').hidden
+            && document.getElementById('kjev-test-run')
+            && document.querySelectorAll('.kjev-case-chip').length === 6)`,
+        'mobile test tab',
+        30000,
+    );
+    const mobile = await evaluate(`(() => {
+        const modal = document.getElementById('kjev-work-modal');
+        const pane = document.getElementById('kjev-pane-test');
+        const stateArea = document.getElementById('kjev-test-state');
+        const grid = document.querySelector('.kjev-test-grid');
+        return {
+            width: window.innerWidth,
+            scrollWidth: document.documentElement.scrollWidth,
+            modalWidth: modal.getBoundingClientRect().width,
+            paneScrollWidth: pane.scrollWidth,
+            paneClientWidth: pane.clientWidth,
+            stateWidth: stateArea.getBoundingClientRect().width,
+            columns: getComputedStyle(grid).gridTemplateColumns.trim().split(/\s+/).length,
+        };
+    })()`);
     assert.ok(mobile.width <= 400, `unexpected mobile viewport: ${mobile.width}`);
     assert.ok(mobile.scrollWidth <= mobile.width + 1,
         `mobile horizontal overflow: ${mobile.scrollWidth} > ${mobile.width}`);
-    assert.ok(mobile.cardWidth <= mobile.width, 'mobile card wider than viewport');
-    await openCard('caixa-ferramenta');
-    await waitFor(`Boolean(document.getElementById('det-run'))`, 'mobile detail');
-    const mobileModal = await evaluate(`({
-        panelWidth: document.querySelector('.modal-panel').getBoundingClientRect().width,
-        stateWidth: document.getElementById('det-state').getBoundingClientRect().width,
-        columns: getComputedStyle(document.querySelector('.det-grid')).gridTemplateColumns.trim().split(/\s+/).length
-    })`);
-    assert.ok(mobileModal.panelWidth <= 390, `mobile modal overflow: ${mobileModal.panelWidth}`);
-    assert.ok(mobileModal.stateWidth > 150, 'mobile state editor too narrow');
-    assert.equal(mobileModal.columns, 1, `mobile modal grid columns: ${mobileModal.columns}`);
-    const mobileStatus = await runDetail();
+    assert.ok(mobile.modalWidth <= 390, `mobile modal overflow: ${mobile.modalWidth}`);
+    assert.ok(mobile.paneScrollWidth <= mobile.paneClientWidth + 1,
+        `mobile test pane overflow: ${mobile.paneScrollWidth} > ${mobile.paneClientWidth}`);
+    assert.ok(mobile.stateWidth > 150, 'mobile state editor too narrow');
+    assert.equal(mobile.columns, 1, `mobile test grid columns: ${mobile.columns}`);
+    const mobileStatus = await runCase();
     assert.ok(mobileStatus.includes('1/1 labeled questions correct'), `mobile run: ${mobileStatus}`);
-    await evaluate(`document.getElementById('fechar-modal').click(); true`);
+    await evaluate(`document.getElementById('kjev-work-close').click(); true`);
     await closeModal();
     await send('Emulation.clearDeviceMetricsOverride');
 
     assert.deepEqual(browserErrors, [], `browser errors: ${browserErrors.join(' | ')}`);
     console.log(JSON.stringify({
-        cards: 100,
-        filters: { models: 83, examples: 49, answerKey: 42 },
+        kitItems: menuState.kit.length,
+        sections: menuState.sections,
+        modal: 'full viewport',
+        tabs: ['App', 'Test on ALR'],
+        work: { carro: 'embedded, gateway probe, stop, reload' },
         examples: { caixa: 6, alarme: 18, smokeOnly: smokeInfo.questions },
+        deepLink: 'ok',
         fullSweep: fullSweep ? sweep : 'skipped (use --full)',
         mobile: '390x844 ok',
         aggregate: {
-            executed: aggregate.executed,
-            labeled: '1431/1431',
-            failures: 0,
-            okCards: aggregate.okCards,
+            executed: '83/83',
+            decided: '1431/1431',
+            rows: aggregate.rows,
+            okCells: aggregate.okCells,
         },
         browserErrors: 0,
     }, null, 2));
