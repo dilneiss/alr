@@ -6,7 +6,7 @@ use anyhow::{bail, Result};
 use axum::{
     extract::{Json, Path, Query},
     response::{Html, IntoResponse},
-    routing::{any, get, post},
+    routing::{get, post},
     Router,
 };
 use std::collections::HashMap;
@@ -932,18 +932,12 @@ impl JevPlaygroundServer {
                     }
                 }),
             )
-            .route(
-                "/kit-embedded.js",
-                get(handle_kit_embedded_js),
-            )
+            .route("/kit-embedded.js", get(handle_kit_embedded_js))
             // Static assets
             .route(
                 "/static/alr-i18n.js",
                 get(|| async {
-                    serve_static_asset(
-                        "alr-i18n.js",
-                        "application/javascript; charset=utf-8",
-                    )
+                    serve_static_asset("alr-i18n.js", "application/javascript; charset=utf-8")
                 }),
             )
             .route(
@@ -963,19 +957,13 @@ impl JevPlaygroundServer {
             .route(
                 "/static/three.min.js",
                 get(|| async {
-                    serve_static_asset(
-                        "three.min.js",
-                        "application/javascript; charset=utf-8",
-                    )
+                    serve_static_asset("three.min.js", "application/javascript; charset=utf-8")
                 }),
             )
             .route(
                 "/static/leaflet.js",
                 get(|| async {
-                    serve_static_asset(
-                        "leaflet.js",
-                        "application/javascript; charset=utf-8",
-                    )
+                    serve_static_asset("leaflet.js", "application/javascript; charset=utf-8")
                 }),
             )
             .route(
@@ -1177,57 +1165,50 @@ impl JevPlaygroundServer {
                 }),
             )
             // Same-origin embedding of every Kit JEV app inside the Playground.
-            .route(
-                "/__kit_work/:id",
-                get({
-                    let runtime = self.kit_works.clone();
-                    move |Path(id): Path<String>| {
-                        let _ = runtime.running_port(&id);
-                        async move {
-                            axum::response::Redirect::temporary(&format!("/__kit_work/{id}/"))
-                        }
-                    }
-                }),
-            )
-            .route(
-                "/__kit_work/:id/*rest",
-                any({
-                    let runtime = self.kit_works.clone();
-                    move |Path((id, rest)): Path<(String, String)>,
-                          req: axum::extract::Request| {
-                        let runtime = runtime.clone();
-                        async move {
-                            let query = req
-                                .uri()
-                                .query()
-                                .map(|value| format!("?{value}"))
-                                .unwrap_or_default();
-                            let path = if rest.is_empty() {
-                                format!("/{query}")
-                            } else {
-                                format!("/{rest}{query}")
-                            };
-                            proxy_kit_work_request(runtime, id, path, req, true).await
-                        }
-                    }
-                }),
-            )
-            // Root-relative URLs used by the embedded Node apps (`/api/...`,
-            // `/_jev/...`) resolve through the selected work cookie.
+            // Handled in the fallback so `/__kit_work/:id/` (empty suffix) and
+            // `/__kit_work/:id/:path` share one code path. Root-relative URLs
+            // used by the embedded Node apps (`/api/...`, `/_jev/...`) resolve
+            // through the selected work cookie.
             .fallback({
                 let runtime = self.kit_works.clone();
                 move |req: axum::extract::Request| {
                     let runtime = runtime.clone();
                     async move {
-                        let Some(id) = kit_work_cookie_id(req.headers()) else {
-                            return (axum::http::StatusCode::NOT_FOUND, "Not found").into_response();
-                        };
+                        let request_path = req.uri().path().to_string();
                         let query = req
                             .uri()
                             .query()
                             .map(|value| format!("?{value}"))
                             .unwrap_or_default();
-                        let path = format!("{}{query}", req.uri().path());
+                        if let Some(after_prefix) = request_path.strip_prefix("/__kit_work/") {
+                            if let Some((id, rest)) = after_prefix.split_once('/') {
+                                if !id.is_empty() {
+                                    let upstream_path = if rest.is_empty() {
+                                        format!("/{query}")
+                                    } else {
+                                        format!("/{rest}{query}")
+                                    };
+                                    return proxy_kit_work_request(
+                                        runtime,
+                                        id.to_string(),
+                                        upstream_path,
+                                        req,
+                                        true,
+                                    )
+                                    .await;
+                                }
+                            } else if !after_prefix.is_empty() {
+                                return axum::response::Redirect::temporary(&format!(
+                                    "/__kit_work/{after_prefix}/"
+                                ))
+                                .into_response();
+                            }
+                        }
+                        let Some(id) = kit_work_cookie_id(req.headers()) else {
+                            return (axum::http::StatusCode::NOT_FOUND, "Not found")
+                                .into_response();
+                        };
+                        let path = format!("{request_path}{query}");
                         proxy_kit_work_request(runtime, id, path, req, false).await
                     }
                 }
