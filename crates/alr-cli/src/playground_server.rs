@@ -932,6 +932,10 @@ impl JevPlaygroundServer {
                     }
                 }),
             )
+            .route(
+                "/kit-embedded.js",
+                get(handle_kit_embedded_js),
+            )
             // Static assets
             .route(
                 "/static/alr-i18n.js",
@@ -1640,6 +1644,24 @@ async fn handle_kit_page() -> axum::response::Response {
     html_no_store(crate::kit_jev::render_kit_page())
 }
 
+async fn handle_kit_embedded_js() -> axum::response::Response {
+    let bytes = static_cache()
+        .get("kit-embedded.js")
+        .cloned()
+        .unwrap_or_else(axum::body::Bytes::new);
+    (
+        [
+            (
+                axum::http::header::CONTENT_TYPE,
+                "application/javascript; charset=utf-8",
+            ),
+            (axum::http::header::CACHE_CONTROL, "no-store"),
+        ],
+        bytes,
+    )
+        .into_response()
+}
+
 async fn handle_kit_catalog() -> axum::response::Response {
     match crate::kit_jev::load_catalog_resumo_json() {
         Ok(json) => (
@@ -1866,6 +1888,7 @@ async fn handle_health() -> Json<serde_json::Value> {
 const STATIC_ASSETS: &[&str] = &[
     "alr-i18n.js",
     "alr-i18n-en.json",
+    "kit-embedded.js",
     "alr-logo.webp",
     "alr-logo.png",
     "three.min.js",
@@ -9640,6 +9663,99 @@ pub fn render_playground_html() -> &'static str {
             flex-direction: column;
             gap: 10px;
         }
+
+        /* Kit JEV 100 embedded inside the Playground workspace */
+        #view-kit_jev { padding: 18px 22px 60px; }
+        .kjev-shell { display: flex; flex-direction: column; gap: 16px; max-width: 1500px; margin: 0 auto; }
+        .kjev-hero {
+            display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-end;
+            justify-content: space-between; background: var(--bg-panel);
+            border: 1px solid var(--border-subtle); border-radius: 14px; padding: 18px 20px;
+        }
+        .kjev-kicker { margin: 0 0 4px; color: var(--accent-cyan); font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .7px; }
+        .kjev-hero h2 { margin: 0 0 6px; font-size: 22px; }
+        .kjev-sub { margin: 0; color: var(--text-muted); font-size: 13px; line-height: 1.5; max-width: 760px; }
+        .kjev-kpis { display: flex; flex-wrap: wrap; gap: 10px; }
+        .kjev-kpi {
+            min-width: 120px; background: var(--bg-card); border: 1px solid var(--border-subtle);
+            border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; gap: 4px;
+        }
+        .kjev-kpi-label { color: var(--text-muted); font-size: 10.5px; text-transform: uppercase; letter-spacing: .5px; }
+        .kjev-kpi-value { font-size: 20px; font-weight: 800; color: var(--text-main); }
+        .kjev-kpi-value small { display: block; margin-top: 2px; font-size: 10.5px; font-weight: 500; color: var(--text-muted); }
+        .kjev-toolbar {
+            display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center;
+            background: var(--bg-panel); border: 1px solid var(--border-subtle);
+            border-radius: 12px; padding: 12px 14px;
+        }
+        #kjev-search {
+            flex: 1 1 280px; background: var(--bg-input); border: 1px solid var(--border-subtle);
+            border-radius: 9px; color: var(--text-main); padding: 10px 12px; font-size: 13px; outline: none;
+        }
+        #kjev-search:focus { border-color: var(--border-active); }
+        .kjev-filters { display: flex; flex-wrap: wrap; gap: 8px; }
+        .kjev-chip {
+            background: var(--bg-card); color: var(--text-muted); border: 1px solid var(--border-subtle);
+            border-radius: 999px; padding: 7px 12px; font-size: 12px; font-weight: 700; cursor: pointer;
+            font-family: inherit;
+        }
+        .kjev-chip.active { background: rgba(187, 251, 0, .12); color: var(--accent-lime); border-color: rgba(187, 251, 0, .4); }
+        .kjev-status { margin: 0; color: var(--text-muted); font-size: 12.5px; }
+        .kjev-status.erro { color: #f87171; }
+        .kjev-section { display: flex; flex-direction: column; gap: 10px; }
+        .kjev-section-head { display: flex; align-items: baseline; gap: 10px; margin-top: 8px; }
+        .kjev-section-head h3 { margin: 0; font-size: 15px; }
+        .kjev-section-head span { color: var(--text-muted); font-size: 12px; }
+        .kjev-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 10px; }
+        .kjev-card {
+            text-align: left; background: var(--bg-card); border: 1px solid var(--border-subtle);
+            border-radius: 12px; padding: 13px 14px; display: flex; flex-direction: column;
+            gap: 8px; cursor: pointer; color: var(--text-main); font-family: inherit;
+            transition: border-color .15s ease, transform .15s ease;
+        }
+        .kjev-card:hover { border-color: var(--accent-lime); transform: translateY(-1px); }
+        .kjev-card-top { display: flex; gap: 10px; align-items: flex-start; }
+        .kjev-card-emoji { font-size: 22px; line-height: 1.1; }
+        .kjev-card-titles { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+        .kjev-card-title { font-size: 13.5px; font-weight: 700; }
+        .kjev-card-meta { color: var(--text-muted); font-size: 10.5px; text-transform: uppercase; letter-spacing: .4px; }
+        .kjev-card-summary {
+            margin: 0; color: var(--text-muted); font-size: 12px; line-height: 1.45;
+            display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+        }
+        .kjev-card-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; }
+        .kjev-tag {
+            font-size: 10.5px; padding: 3px 7px; border-radius: 999px;
+            background: rgba(56, 189, 248, .08); color: var(--accent-cyan); border: 1px solid rgba(56, 189, 248, .25);
+        }
+        .kjev-tag.key { background: rgba(187, 251, 0, .07); color: var(--accent-lime); border-color: rgba(187, 251, 0, .25); }
+        .kjev-empty { color: var(--text-muted); font-size: 13px; }
+        .kjev-work-modal[hidden] { display: none !important; }
+        .kjev-work-modal {
+            position: fixed; inset: 0; z-index: 10000; width: 100vw; height: 100vh;
+            max-width: none; max-height: none; margin: 0; padding: 0; background: #05080a;
+            display: flex; align-items: stretch; justify-content: stretch;
+        }
+        .kjev-work-shell { display: flex; flex-direction: column; width: 100vw; height: 100vh; height: 100dvh; }
+        .kjev-work-head {
+            display: flex; align-items: center; flex-wrap: wrap; gap: 10px 14px;
+            padding: 10px 16px; background: var(--bg-panel);
+            border-bottom: 1px solid var(--border-subtle); flex-shrink: 0;
+        }
+        .kjev-work-title-wrap { display: flex; flex-direction: column; gap: 2px; min-width: 180px; }
+        .kjev-work-kicker { color: var(--accent-cyan); font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .6px; }
+        #kjev-work-title { font-size: 15px; color: var(--text-main); }
+        .kjev-work-status { flex: 1 1 240px; color: var(--text-muted); font-size: 12px; overflow-wrap: anywhere; }
+        .kjev-work-status.erro { color: #f87171; }
+        .kjev-work-actions { display: flex; gap: 8px; }
+        .kjev-work-btn {
+            border: 1px solid var(--border-subtle); border-radius: 8px; padding: 8px 13px;
+            font-size: 12.5px; font-weight: 700; cursor: pointer; background: var(--accent-lime); color: #05080a;
+            font-family: inherit;
+        }
+        .kjev-work-btn.ghost { background: transparent; color: var(--text-muted); }
+        .kjev-work-btn.ghost:hover { color: var(--text-main); border-color: var(--border-active); }
+        #kjev-work-frame { flex: 1 1 auto; width: 100%; height: 100%; min-height: 0; border: 0; background: #fff; display: block; }
     </style>
 </head>
 <body>
@@ -9659,6 +9775,11 @@ pub fn render_playground_html() -> &'static str {
             <button class="dock-item-btn active" data-category="decisions" onclick="selectCategory('decisions')" title="Decisões &amp; Modelos (System 1)">
                 <span class="dock-icon">⚗️</span>
                 <span class="dock-tooltip">Decisões &amp; Modelos</span>
+            </button>
+            <!-- Kit JEV 100 Apps -->
+            <button class="dock-item-btn" data-category="kit_jev" onclick="selectCategory('kit_jev')" title="Kit JEV 100 Apps">
+                <span class="dock-icon">🧩</span>
+                <span class="dock-tooltip">Kit JEV 100</span>
             </button>
             <!-- 2. Arenas & Jogos -->
             <button class="dock-item-btn" data-category="games" onclick="selectCategory('games')" title="Game Arenas (8)">
@@ -9782,10 +9903,10 @@ pub fn render_playground_html() -> &'static str {
                     <span>&lt;/&gt;</span>
                     <span>API &amp; cURL</span>
                 </button>
-                <a class="btn-api-modal" href="/kit" style="text-decoration: none; background: rgba(187, 251, 0, 0.1); border-color: rgba(187, 251, 0, 0.35); color: var(--accent-lime); display: inline-flex; align-items: center; gap: 6px; cursor: pointer;" title="Abrir os 100 apps do Kit JEV no Playground">
+                <button class="btn-api-modal" onclick="selectCategory('kit_jev')" style="text-decoration: none; background: rgba(187, 251, 0, 0.1); border-color: rgba(187, 251, 0, 0.35); color: var(--accent-lime); display: inline-flex; align-items: center; gap: 6px; cursor: pointer;" title="Abrir os 100 apps do Kit JEV no Playground">
                     <span>🧩</span>
                     <span>Kit JEV 100</span>
-                </a>
+                </button>
                 <button class="btn-api-modal" onclick="selectCategory('apidocs')" style="background: rgba(0, 210, 255, 0.12); border-color: rgba(0, 210, 255, 0.35); color: var(--accent-cyan); display: inline-flex; align-items: center; gap: 6px; cursor: pointer;" title="Ler Documentação Completa da API">
                     <span>📡</span>
                     <span>Documentação da API</span>
@@ -9848,10 +9969,10 @@ pub fn render_playground_html() -> &'static str {
                     <span class="badge-type">fan-out</span>
                     <span>Smart Home Assistant</span>
                 </button>
-                <a class="subnav-tab" href="/kit" style="text-decoration: none;">
+                <button class="subnav-tab" type="button" onclick="selectCategory('kit_jev')">
                     <span class="badge-type">100</span>
                     <span>Kit JEV 100 Apps</span>
-                </a>
+                </button>
                 <a class="subnav-tab" href="/map-localizer" style="text-decoration: none;">
                     <span class="badge-type">map</span>
                     <span>Map Localizer</span>
@@ -12662,9 +12783,51 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
             <div class="page-bottom-spacer"></div>
         </div>
 
+        <!-- Kit JEV 100 embedded view: every app lives inside the Playground -->
+        <div class="view-section" id="view-kit_jev">
+            <div class="kjev-shell">
+                <div class="kjev-hero">
+                    <div>
+                        <p class="kjev-kicker">Kit JEV inside ALR Playground</p>
+                        <h2>Kit JEV 100</h2>
+                        <p class="kjev-sub">All 100 Kit JEV apps are Playground items: 17 interactive Node works and 83 decision models. Each card opens the app in a full-screen modal.</p>
+                    </div>
+                    <div class="kjev-kpis" id="kjev-kpis"></div>
+                </div>
+                <div class="kjev-toolbar">
+                    <input id="kjev-search" type="search" placeholder="Search 100 Kit JEV apps by name, id, category, or summary…" data-i18n-skip>
+                    <div class="kjev-filters" id="kit_jev_filters">
+                        <button type="button" class="kjev-chip active" data-filter="all">All</button>
+                        <button type="button" class="kjev-chip" data-filter="works">Interactive works</button>
+                        <button type="button" class="kjev-chip" data-filter="models">Decision models</button>
+                    </div>
+                </div>
+                <p class="kjev-status" id="kjev-status">Loading the Kit JEV catalog…</p>
+                <div id="kjev-sections"></div>
+            </div>
+        </div>
+
         </div>
     </main>
 </div>
+
+    <!-- Full-screen Kit JEV app modal -->
+    <div id="kjev-work-modal" class="kjev-work-modal" hidden>
+        <div class="kjev-work-shell" role="dialog" aria-modal="true" aria-labelledby="kjev-work-title">
+            <div class="kjev-work-head">
+                <div class="kjev-work-title-wrap">
+                    <span class="kjev-work-kicker" id="kjev-work-meta"></span>
+                    <strong id="kjev-work-title"></strong>
+                </div>
+                <span class="kjev-work-status" id="kjev-work-status"></span>
+                <div class="kjev-work-actions">
+                    <button type="button" class="kjev-work-btn ghost" id="kjev-work-stop">Stop app</button>
+                    <button type="button" class="kjev-work-btn" id="kjev-work-close">Close ✕</button>
+                </div>
+            </div>
+            <iframe id="kjev-work-frame" title="Kit JEV app full screen" referrerpolicy="no-referrer"></iframe>
+        </div>
+    </div>
 
     <!-- API Integration Modal -->
     <div class="modal-overlay" id="api-modal">
@@ -13216,6 +13379,14 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
         let lastResponseJson = null;
 
         const MENU_CATEGORIES = {
+            kit_jev: {
+                title: "Kit JEV 100",
+                icon: "🧩",
+                desc: "All 100 Kit JEV apps as Playground items: 17 interactive works and 83 decision models",
+                items: [
+                    { id: "kit_jev_all", view: "kit_jev", title: "Kit JEV 100 Apps", sub: "Interactive works and decision models in one place", icon: "🧩", badge: "100 apps" }
+                ]
+            },
             decisions: {
                 title: "Decisions & Models",
                 icon: "⚗️",
@@ -13516,6 +13687,8 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
                 checkSalesCopilotHealth();
             } else if (activeView === 'whatsapp' && typeof initWhatsAppExplorer === 'function') {
                 initWhatsAppExplorer();
+            } else if (activeView === 'kit_jev' && typeof initKitEmbedded === 'function') {
+                initKitEmbedded();
             }
             const cat = MENU_CATEGORIES[activeCategory];
             const catTitle = cat ? cat.title : "ALR";
@@ -13588,7 +13761,7 @@ Linha de log de auditoria #5: Concluída checagem com sucesso.</textarea>
         }
         // Renderizar presets no carregamento e vincular subnav superior
         function initDecisionsSubnav() {
-            document.querySelectorAll('.subnav-tab').forEach(btn => {
+            document.querySelectorAll('.subnav-tab[data-preset]').forEach(btn => {
                 btn.onclick = () => {
                     const presetKey = btn.dataset.preset;
                     if (presetKey) {
@@ -22905,6 +23078,7 @@ Lead Frio: apenas olhando, documentação, onde posso baixar`;
         selectCategory('decisions');
         loadPreset('agent_guardrail');
     </script>
+    <script src="/kit-embedded.js" defer></script>
     <script src="/static/alr-i18n.js" defer></script>
 </body>
 </html>

@@ -472,3 +472,4 @@ jobs:
             git fetch origin
             git reset --hard ${{ github.sha }}
             docker compose up -d --build
+            docker exec -i alr-runtime node --input-type=module < scripts/smoke_kit_remote.mjs

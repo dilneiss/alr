@@ -21,7 +21,7 @@ struct RunningKitWork {
     child: Child,
     port: u16,
     session: String,
-    url: String,
+    proxy_url: String,
 }
 
 pub struct KitWorkRuntime {
@@ -289,8 +289,9 @@ impl KitWorkRuntime {
                 "ok": true,
                 "id": id,
                 "already_running": true,
-                "url": work.url,
+                "url": proxy_url.clone(),
                 "proxy_url": proxy_url,
+                "local_url": format!("http://127.0.0.1:{}/", work.port),
                 "port": work.port,
                 "gateway_url": format!("http://127.0.0.1:{}", self.playground_port),
                 "provider": "ALR local"
@@ -382,12 +383,12 @@ impl KitWorkRuntime {
             tokio::time::sleep(Duration::from_millis(100)).await;
         }
 
-        let url = format!("http://127.0.0.1:{port}/");
+        let local_url = format!("http://127.0.0.1:{port}/");
         let work = RunningKitWork {
             child,
             port,
             session,
-            url: url.clone(),
+            proxy_url: proxy_url.clone(),
         };
         let replaced = {
             let mut works = self.works.lock();
@@ -405,8 +406,9 @@ impl KitWorkRuntime {
             "ok": true,
             "id": id,
             "already_running": false,
-            "url": url,
+            "url": proxy_url.clone(),
             "proxy_url": proxy_url,
+            "local_url": local_url,
             "port": port,
             "gateway_url": gateway_url,
             "provider": "ALR local"
@@ -424,7 +426,9 @@ impl KitWorkRuntime {
                 "ok": true,
                 "id": id,
                 "running": true,
-                "url": work.url,
+                "url": work.proxy_url.clone(),
+                "proxy_url": work.proxy_url.clone(),
+                "local_url": format!("http://127.0.0.1:{}/", work.port),
                 "port": work.port,
                 "provider": "ALR local"
             }));
