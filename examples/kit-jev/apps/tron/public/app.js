@@ -1,16 +1,17 @@
 (function () {
   'use strict';
   const { fmt, el, api, bars, toast } = JevKit;
-  JevKit.mountTopbar({ title: 'Tron: Você vs Jev', tagline: 'Uma IA que decide cada curva em milissegundos' });
+  JevKit.mountTopbar({ title: 'Tron: You vs Jev', tagline: 'An AI that decides every turn in milliseconds' });
 
   const $ = (id) => document.getElementById(id);
   const body = document.body;
   const LS = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch {} } };
   const MOVE_IDS = ['seguir_reto', 'virar_esquerda', 'virar_direita'];
   const SETA = { seguir_reto: '↑', virar_esquerda: '↰', virar_direita: '↱' };
-  const NOME_MOVE = { seguir_reto: 'SEGUIR RETO', virar_esquerda: 'VIRAR À ESQUERDA', virar_direita: 'VIRAR À DIREITA' };
-  const LBL_MOVE = { seguir_reto: '↑ seguir reto', virar_esquerda: '↰ virar à esquerda', virar_direita: '↱ virar à direita' };
+  const NOME_MOVE = { seguir_reto: 'GO STRAIGHT', virar_esquerda: 'TURN LEFT', virar_direita: 'TURN RIGHT' };
+  const LBL_MOVE = { seguir_reto: '↑ straight', virar_esquerda: '↰ turn left', virar_direita: '↱ turn right' };
   const CORE = { '#22d3ee': '#e0fbff', '#fb923c': '#fff1e6', '#facc15': '#fffbe0', '#f472b6': '#ffe4f1' };
+  const COR_EN = { azul: 'blue', laranja: 'orange', amarela: 'yellow', rosa: 'pink' };
   const toque = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
   const reduz = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   // seta vetorial do painel de diagnóstico: um traço por movimento; o CSS mostra o da decisão (data-move) e o redesenha ao mudar
@@ -135,8 +136,8 @@
       ctx.font = '800 10px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
       ctx.textBaseline = 'middle';
       ctx.fillStyle = m.hex; ctx.fillText('JEV', bx + 9, by + 12);
-      ctx.fillStyle = '#cbd5e1'; ctx.fillText(d.fallback ? 'piloto auto' : (d.modo || ''), bx + 34, by + 12);
-      ctx.textAlign = 'right'; ctx.fillStyle = d.fallback ? '#f87171' : '#94a3b8'; ctx.fillText(d.fallback ? 'atrasou' : d.lat + ' ms', bx + bw - 9, by + 12); ctx.textAlign = 'left';
+      ctx.fillStyle = '#cbd5e1'; ctx.fillText(d.fallback ? 'autopilot' : (d.modo === 'atacar' ? 'attack' : d.modo === 'defender' ? 'defend' : d.modo === 'sobreviver' ? 'survive' : d.modo === 'fugir' ? 'escape' : (d.modo || '')), bx + 34, by + 12);
+      ctx.textAlign = 'right'; ctx.fillStyle = d.fallback ? '#f87171' : '#94a3b8'; ctx.fillText(d.fallback ? 'late' : d.lat + ' ms', bx + bw - 9, by + 12); ctx.textAlign = 'left';
       MOVE_IDS.forEach((id, j) => {
         const p = (d.probs && d.probs[id]) || 0, yy = by + 28 + j * 15, on = id === d.move;
         ctx.fillStyle = on ? '#ffffff' : '#94a3b8'; ctx.font = (on ? '900 ' : '700 ') + '11px ui-monospace, SFMono-Regular, Menlo, monospace';
@@ -193,8 +194,8 @@
   // ------------------------------------------------------------------ placar, legenda, painéis
   // tabela de recordes do fliperama: um bloco por confronto, iniciais de 3 letras e vitórias do dia
   const INI = {
-    jev: { ini: 'JEV', nome: 'Jev', cor: '#19E6FF' }, humano: { ini: 'HUM', nome: 'humanos', cor: '#FF8A00' },
-    robo: { ini: 'ROB', nome: 'robô clássico', cor: '#FACC15' }, azul: { ini: 'AZU', nome: 'Jev azul', cor: '#22D3EE' }, rosa: { ini: 'ROS', nome: 'Jev rosa', cor: '#F472B6' },
+    jev: { ini: 'JEV', nome: 'Jev', cor: '#19E6FF' }, humano: { ini: 'YOU', nome: 'humans', cor: '#FF8A00' },
+    robo: { ini: 'BOT', nome: 'classic bot', cor: '#FACC15' }, azul: { ini: 'AZU', nome: 'Blue Jev', cor: '#22D3EE' }, rosa: { ini: 'ROS', nome: 'Pink Jev', cor: '#F472B6' },
   };
   function renderPlacar(p) {
     if (!p) return;
@@ -202,28 +203,28 @@
     const bloco = (titulo, grupo, lados) => {
       const linhas = lados.map((k) => ({ ...INI[k], v: (grupo && grupo[k]) || 0 })).sort((a, b) => b.v - a.v);
       return `<tbody><tr class="hs-grupo"><th colspan="3" scope="rowgroup">${titulo}</th></tr>` + linhas.map((l, i) =>
-        `<tr style="--c:${l.cor}"><td class="hs-pos">${i && l.v < linhas[0].v ? i + 1 : 1}º</td><td class="hs-ini"><span class="hs-linha"><abbr title="${l.nome}">${l.ini}</abbr><span class="hs-pontos" aria-hidden="true"></span></span></td><td class="hs-pts">${dd(l.v)}</td></tr>`).join('') + '</tbody>';
+        `<tr style="--c:${l.cor}"><td class="hs-pos">#${i && l.v < linhas[0].v ? i + 1 : 1}</td><td class="hs-ini"><span class="hs-linha"><abbr title="${l.nome}">${l.ini}</abbr><span class="hs-pontos" aria-hidden="true"></span></span></td><td class="hs-pts">${dd(l.v)}</td></tr>`).join('') + '</tbody>';
     };
-    const dia = /^\d{4}-\d{2}-\d{2}$/.test(p.dia || '') ? `${p.dia.slice(8, 10)}/${p.dia.slice(5, 7)}` : 'hoje';
+    const dia = /^\d{4}-\d{2}-\d{2}$/.test(p.dia || '') ? `${p.dia.slice(8, 10)}/${p.dia.slice(5, 7)}` : 'today';
     $('placar').innerHTML =
-      `<table class="hs"><caption>vitórias · ${dia}</caption>` +
-      bloco('Você × Jev', p.humano, ['jev', 'humano']) + bloco('Jev × Robô clássico', p.robo, ['jev', 'robo']) + bloco('Jev × Jev', p.jevjev, ['azul', 'rosa']) +
-      `</table><p class="hs-rodape"><span>partidas <b>${dd(p.partidas)}</b></span>` +
-      `<span title="Decisões do Jev que chegaram antes do tick, em todas as partidas de hoje">no tempo <b>${p.pctNoTempo != null ? fmt.pct(p.pctNoTempo) : '—'}</b></span></p>`;
+      `<table class="hs"><caption>wins · ${dia}</caption>` +
+      bloco('You × Jev', p.humano, ['jev', 'humano']) + bloco('Jev × Classic Bot', p.robo, ['jev', 'robo']) + bloco('Jev × Jev', p.jevjev, ['azul', 'rosa']) +
+      `</table><p class="hs-rodape"><span>matches <b>${dd(p.partidas)}</b></span>` +
+      `<span title="Jev decisions that arrived before the tick, across all of today's matches">on time <b>${p.pctNoTempo != null ? fmt.pct(p.pctNoTempo) : '—'}</b></span></p>`;
   }
   function renderLegenda(motos) {
     $('legend').innerHTML = '';
-    motos.forEach((m) => $('legend').append(el('span', { class: 'lg' + (m.vivo ? '' : ' dead'), 'data-i': m.i }, [el('span', { class: 'sw', style: { background: m.hex, color: m.hex } }), m.ctrl === 'humano' ? 'Você (laranja)' : m.nome.includes(m.cor) ? m.nome : `${m.nome} (${m.cor})`])));
+    motos.forEach((m) => $('legend').append(el('span', { class: 'lg' + (m.vivo ? '' : ' dead'), 'data-i': m.i }, [el('span', { class: 'sw', style: { background: m.hex, color: m.hex } }), m.ctrl === 'humano' ? 'You (orange)' : m.nome === 'Jev' ? 'Jev (blue)' : `${m.nome} (${COR_EN[m.cor] || m.cor})`])));
   }
   function renderBrains(motos) {
     const jevs = motos.filter((m) => m.ctrl === 'jev');
     const box = $('brains'); box.innerHTML = '';
     jevs.forEach((m) => {
       const card = el('section', { class: 'brain' + (jevs.length > 1 ? ' compact' : ''), 'data-i': m.i, style: `--c:${m.hex}` });
-      card.innerHTML = `<div class="brain-head"><span class="dot" aria-hidden="true"></span><h3>Cérebro do ${jevs.length > 1 ? m.nome : 'Jev'}${jevs.length > 1 ? '' : ' · moto ' + m.cor}</h3><span class="modo-pill" hidden></span></div>
-        <div class="brain-dec"><span class="arrow" aria-hidden="true">${SETAS_SVG}</span><div><b>aguardando a largada</b><small>a primeira decisão já foi pedida na contagem</small></div></div>
+      card.innerHTML = `<div class="brain-head"><span class="dot" aria-hidden="true"></span><h3>${jevs.length > 1 ? m.nome + ' brain' : 'Jev\'s Brain'}${jevs.length > 1 ? '' : ' · bike ' + (COR_EN[m.cor] || m.cor)}</h3><span class="modo-pill" hidden></span></div>
+        <div class="brain-dec"><span class="arrow" aria-hidden="true">${SETAS_SVG}</span><div><b>waiting for the start</b><small>the first decision is already requested during the countdown</small></div></div>
         <div class="bb"></div>
-        <table class="sens"><thead><tr><th></th><th>↑ reto</th><th>↰ esquerda</th><th>↱ direita</th></tr></thead><tbody></tbody></table>`;
+        <table class="sens"><thead><tr><th></th><th>↑ straight</th><th>↰ left</th><th>↱ right</th></tr></thead><tbody></tbody></table>`;
       box.append(card);
       bars(card.querySelector('.bb'), { seguir_reto: 0, virar_esquerda: 0, virar_direita: 0 }, { order: 'keys', keys: MOVE_IDS, labels: LBL_MOVE });
     });
@@ -236,32 +237,32 @@
     piscar(card.querySelector('.dot'));
     const dec = card.querySelector('.brain-dec div');
     if (j.fallback) {
-      dec.innerHTML = `<b>${NOME_MOVE[j.move]}</b><small class="late"><i class="alerta" aria-hidden="true">!</i> a decisão atrasou → piloto automático (mais espaço)</small>`;
+      dec.innerHTML = `<b>${NOME_MOVE[j.move]}</b><small class="late"><i class="alerta" aria-hidden="true">!</i> decision was late → autopilot (most space)</small>`;
       card.querySelector('.bb').style.opacity = '.45';
       return;
     }
     card.querySelector('.bb').style.opacity = '1';
     const p = (j.probs || {})[j.move] || 0;
-    dec.innerHTML = `<b>${NOME_MOVE[j.move]}</b><small>${fmt.pct(p)} de certeza · <b>${j.lat} ms</b> · chegou no tempo ✓</small>`;
+    dec.innerHTML = `<b>${NOME_MOVE[j.move]}</b><small>${fmt.pct(p)} confidence · <b>${j.lat} ms</b> · on time ✓</small>`;
     bars(card.querySelector('.bb'), j.probs, { order: 'keys', keys: MOVE_IDS, labels: LBL_MOVE, top: j.move });
     const pill = card.querySelector('.modo-pill');
-    if (j.modo) { pill.hidden = false; pill.className = 'modo-pill ' + j.modo; pill.textContent = `modo: ${j.modo}`; }
+    if (j.modo) { pill.hidden = false; pill.className = 'modo-pill ' + j.modo; pill.textContent = 'mode: ' + (j.modo === 'atacar' ? 'attack' : j.modo === 'defender' ? 'defend' : j.modo === 'sobreviver' ? 'survive' : j.modo === 'fugir' ? 'escape' : j.modo); }
     const s = j.sensores || {};
     const livres = MOVE_IDS.filter((id) => s[id] && !s[id].bate);
     const maxE = Math.max(0, ...livres.map((id) => s[id].espaco));
     const maxT = Math.max(0, ...livres.map((id) => s[id].territorio));
     const cel = (id, campo) => {
       const o = s[id]; if (!o) return '<td>—</td>';
-      if (o.bate) return '<td class="bad">BATE</td>';
+      if (o.bate) return '<td class="bad">CRASH</td>';
       if (campo === 'espaco') return `<td class="${o.espaco === maxE ? 'best' : ''}">${fmt.int(o.espaco)}</td>`;
       if (campo === 'territorio') return `<td class="${o.territorio === maxT ? 'best' : ''}">${fmt.int(o.territorio)}</td>`;
       const beco = o.espaco < Math.min(60, maxE * 0.6);
-      return `<td class="${o.risco || beco ? 'warn' : ''}">${o.risco ? 'risco!' : beco ? 'beco' : 'livre'}</td>`;
+      return `<td class="${o.risco || beco ? 'warn' : ''}">${o.risco ? 'risk!' : beco ? 'dead end' : 'clear'}</td>`;
     };
     card.querySelector('.sens tbody').innerHTML =
-      `<tr><td>espaço acessível</td>${MOVE_IDS.map((id) => cel(id, 'espaco')).join('')}</tr>` +
-      `<tr><td>território</td>${MOVE_IDS.map((id) => cel(id, 'territorio')).join('')}</tr>` +
-      `<tr><td>situação</td>${MOVE_IDS.map((id) => cel(id, 'sit')).join('')}</tr>`;
+      `<tr><td>accessible space</td>${MOVE_IDS.map((id) => cel(id, 'espaco')).join('')}</tr>` +
+      `<tr><td>territory</td>${MOVE_IDS.map((id) => cel(id, 'territorio')).join('')}</tr>` +
+      `<tr><td>status</td>${MOVE_IDS.map((id) => cel(id, 'sit')).join('')}</tr>`;
   }
 
   // gráfico de latência × prazo
@@ -279,14 +280,14 @@
     });
     const yT = h - (spark.T / teto) * (h - 4);
     g.strokeStyle = 'rgba(255,176,0,0.95)'; g.setLineDash([4, 4]); g.lineWidth = 1; g.beginPath(); g.moveTo(0, yT); g.lineTo(w, yT); g.stroke(); g.setLineDash([]);
-    g.fillStyle = 'rgba(255,176,0,1)'; g.font = '11px "Share Tech Mono", ui-monospace, Menlo, monospace'; g.fillText(`prazo ${Math.round(spark.T)} ms`, 6, Math.max(11, yT - 5));
+    g.fillStyle = 'rgba(255,176,0,1)'; g.font = '11px "Share Tech Mono", ui-monospace, Menlo, monospace'; g.fillText(`deadline ${Math.round(spark.T)} ms`, 6, Math.max(11, yT - 5));
   }
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => desenharSpark());
   function atualizarStats(s) {
     $('kDec').textContent = fmt.int(s.decisoes);
     $('kTempo').textContent = s.decisoes ? fmt.pct(s.pctNoTempo) : '—';
     $('kLat').textContent = s.latUltima != null ? `${s.latUltima} ms` : '—';
-    $('kLat').title = s.latMedia != null ? `média ${s.latMedia} ms · p90 ${s.latP90} ms` : '';
+    $('kLat').title = s.latMedia != null ? `average ${s.latMedia} ms · p90 ${s.latP90} ms` : '';
     $('kTick').textContent = `${s.T} ms`;
     $('kMedia').textContent = s.latMedia != null ? `${s.latMedia} ms` : '—';
     $('kCusto').textContent = fmt.usd(s.custo);
@@ -296,7 +297,7 @@
 
   // ------------------------------------------------------------------ fluxo da partida
   // o ícone do botão (pausa ▸ continuar) vem do CSS, pelo data-estado do body
-  function setEstado(e) { if (P) P.estado = e; body.dataset.estado = e; $('btnPausa').hidden = !(e === 'rodando' || e === 'pausada' || e === 'contagem'); $('btnSair').hidden = !(e === 'rodando' || e === 'pausada' || e === 'contagem'); $('btnPausa').textContent = e === 'pausada' ? 'Continuar' : 'Pausar'; }
+  function setEstado(e) { if (P) P.estado = e; body.dataset.estado = e; $('btnPausa').hidden = !(e === 'rodando' || e === 'pausada' || e === 'contagem'); $('btnSair').hidden = !(e === 'rodando' || e === 'pausada' || e === 'contagem'); $('btnPausa').textContent = e === 'pausada' ? 'Continue' : 'Pause'; }
   function mostrar(id) { ['ovIntro', 'ovCount', 'ovPausa', 'ovFim'].forEach((k) => { $(k).hidden = k !== id; }); }
   function aviso(txt) { const a = $('aviso'); a.textContent = txt; a.hidden = false; clearTimeout(aviso.t); aviso.t = setTimeout(() => { a.hidden = true; }, 7000); }
 
@@ -308,7 +309,7 @@
     LS.set('tron.modo', modo);
     $('dpad').hidden = !(modo === 'humano' && (toque || window.innerWidth < 760));
     try {
-      const r = await api('/api/partida', { modo }, { label: 'nova partida' });
+      const r = await api('/api/partida', { modo }, { label: 'new match' });
       P = { id: r.id, modo, estado: 'aguardando', T: r.T };
       spark.pts = []; spark.T = r.T; desenharSpark();
       conectar();
@@ -326,7 +327,7 @@
     es.addEventListener('tick', (e) => { if (!ok()) return; const d = JSON.parse(e.data); if (d._jev) JevKit.record(d._jev); onTick(d); });
     es.addEventListener('pausa', (e) => { if (ok()) { setEstado('pausada'); mostrar('ovPausa'); } });
     es.addEventListener('fim', (e) => { es.close(); if (ok()) onFim(JSON.parse(e.data)); });
-    es.onerror = () => { if (ok() && es.readyState === EventSource.CLOSED && P.estado !== 'fim') { aviso('A conexão com a arena caiu. Comece outra partida.'); setEstado('idle'); mostrar('ovIntro'); } };
+    es.onerror = () => { if (ok() && es.readyState === EventSource.CLOSED && P.estado !== 'fim') { aviso('The arena connection dropped. Start a new match.'); setEstado('idle'); mostrar('ovIntro'); } };
   }
 
   function onInicio(d) {
@@ -334,7 +335,7 @@
     R.reset(d);
     renderLegenda(d.motos); renderBrains(d.motos);
     atualizarStats(d.stats);
-    $('arenaInfo').innerHTML = `<span class="ai-modo">${d.nomeModo}</span><span class="ai-passo">passo <b id="kPasso">${passo3(d.k)}</b></span>`;
+    $('arenaInfo').innerHTML = `<span class="ai-modo">${d.nomeModo}</span><span class="ai-passo">step <b id="kPasso">${passo3(d.k)}</b></span>`;
     setEstado(d.estado);
     if (d.estado === 'pausada') mostrar('ovPausa');
   }
@@ -343,10 +344,10 @@
     mostrar('ovCount');
     const cn = $('countN');
     cn.classList.remove('go'); void cn.offsetWidth;
-    cn.textContent = n > 0 ? String(n) : 'VAI!';
+    cn.textContent = n > 0 ? String(n) : 'GO!';
     if (n === 0) cn.classList.add('go');
     cn.style.animation = 'none'; void cn.offsetWidth; cn.style.animation = '';
-    const sub = { humano: toque || window.innerWidth < 760 ? 'Você é a moto LARANJA · deslize ou use as setas abaixo' : 'Você é a moto LARANJA (à direita) · setas ou WASD', robo: 'Jev (azul) × Robô clássico (amarela)', jevjev: 'Jev azul × Jev rosa · uma chamada decide as duas' }[P.modo];
+    const sub = { humano: toque || window.innerWidth < 760 ? 'You are the ORANGE bike · swipe or use the arrows below' : 'You are the ORANGE bike (on the right) · arrow keys or WASD', robo: 'Jev (blue) × Classic Bot (yellow)', jevjev: 'Blue Jev × Pink Jev · one call decides both' }[P.modo];
     $('countSub').textContent = sub;
     if (n === 0) setTimeout(() => { if (P && P.estado !== 'pausada' && P.estado !== 'fim') { mostrar(null); setEstado('rodando'); } }, 650);
   }
@@ -375,17 +376,17 @@
     renderPlacar(r.placar);
     const v = r.vencedor;
     let titulo, cor = '#e8e8ec', lado = 'empate';
-    if (!v) titulo = 'EMPATE';
-    else if (P.modo === 'humano') { titulo = v.ctrl === 'humano' ? 'VOCÊ VENCEU!' : 'O JEV VENCEU'; lado = v.ctrl === 'humano' ? 'humano' : 'jev'; cor = v.hex; }
-    else if (P.modo === 'robo') { titulo = v.ctrl === 'jev' ? 'O JEV VENCEU' : 'O ROBÔ CLÁSSICO VENCEU'; lado = v.ctrl === 'jev' ? 'jev' : 'robo'; cor = v.hex; }
-    else { titulo = `JEV ${v.cor.toUpperCase()} VENCEU`; lado = v.cor; cor = v.hex; }
+    if (!v) titulo = 'DRAW';
+    else if (P.modo === 'humano') { titulo = v.ctrl === 'humano' ? 'YOU WIN!' : 'JEV WINS'; lado = v.ctrl === 'humano' ? 'humano' : 'jev'; cor = v.hex; }
+    else if (P.modo === 'robo') { titulo = v.ctrl === 'jev' ? 'JEV WINS' : 'CLASSIC BOT WINS'; lado = v.ctrl === 'jev' ? 'jev' : 'robo'; cor = v.hex; }
+    else { titulo = `JEV ${v.cor === 'azul' ? 'BLUE' : v.cor === 'rosa' ? 'PINK' : v.cor.toUpperCase()} WINS`; lado = v.cor; cor = v.hex; }
     body.dataset.vencedor = lado;
     const t = $('fimTitulo'); t.textContent = titulo; t.style.setProperty('--cor', cor); // o neon (camadas de brilho) sai do CSS
     $('fimMotivo').textContent = r.motivo;
     const s = r.stats;
     const k = (a, b) => `<div><span>${a}</span><b>${b}</b></div>`;
-    $('fimKpis').innerHTML = k('duração', `${(r.duracao_ms / 1000).toFixed(1).replace('.', ',')} s`) + k('passos', fmt.int(r.k)) + k('decisões do Jev', fmt.int(s.decisoes)) +
-      k('no tempo', s.decisoes ? fmt.pct(s.pctNoTempo) : '—') + k('latência média', s.latMedia != null ? `${s.latMedia} ms` : '—') + k('custo da partida', fmt.usd(s.custo));
+    $('fimKpis').innerHTML = k('duration', `${(r.duracao_ms / 1000).toFixed(1)} s`) + k('steps', fmt.int(r.k)) + k('Jev decisions', fmt.int(s.decisoes)) +
+      k('on time', s.decisoes ? fmt.pct(s.pctNoTempo) : '—') + k('average latency', s.latMedia != null ? `${s.latMedia} ms` : '—') + k('match cost', fmt.usd(s.custo));
     setTimeout(() => { if (P && P.estado === 'fim') mostrar('ovFim'); }, 900);
   }
   function sair(silencioso) {
@@ -446,7 +447,7 @@
   ] });
   setEstado('idle');
   api('/api/info', undefined, { silent: true }).then((r) => { renderPlacar(r.placar); spark.T = r.tick; desenharSpark(); })
-    .catch(() => { if (!$('placar').querySelector('.hs')) $('placar').innerHTML = '<p class="hs-carregando hs-off">placar indisponível agora</p>'; });
+    .catch(() => { if (!$('placar').querySelector('.hs')) $('placar').innerHTML = '<p class="hs-carregando hs-off">scoreboard unavailable right now</p>'; });
   const q = new URLSearchParams(location.search).get('modo');
   if (q && ['humano', 'robo', 'jevjev'].includes(q)) iniciar(q);
 })();

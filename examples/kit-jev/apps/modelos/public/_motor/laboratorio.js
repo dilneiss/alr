@@ -8,35 +8,35 @@ export function criar({ spec, area, decidir }) {
   const estado = el('textarea', { spellcheck: 'false', style: { minHeight: '150px' } });
   const lista = el('div', { style: { display: 'grid', gap: '10px' } });
   const presetSel = el('div', { class: 'mj-exemplos' }, presets.map((p, i) => el('button', { class: 'mj-btn mj-btn--sm', type: 'button', onclick: () => { carregar(i); rodar().catch(() => {}); } }, [p.titulo])));
-  const btAdd = el('button', { class: 'mj-btn mj-btn--sm', type: 'button', onclick: () => addPergunta({ id: 'p' + (lista.children.length + 1), type: 'noul', instructions: '' }) }, ['+ pergunta']);
-  const btRodar = el('button', { class: 'mj-btn mj-btn--primario', type: 'button', onclick: () => rodar().catch(() => {}) }, ['Perguntar ao Jev']);
+  const btAdd = el('button', { class: 'mj-btn mj-btn--sm', type: 'button', onclick: () => addPergunta({ id: 'p' + (lista.children.length + 1), type: 'noul', instructions: '' }) }, ['+ question']);
+  const btRodar = el('button', { class: 'mj-btn mj-btn--primario', type: 'button', onclick: () => rodar().catch(() => {}) }, ['Ask Jev']);
   const esquerda = el('section', { class: 'bloco mj-painel-box' }, [
-    el('h3', { class: 'mj-sec-t', text: 'Exemplos prontos' }), presetSel,
-    el('label', { text: 'Estado (os dados, em JSON ou texto)' }), estado,
+    el('h3', { class: 'mj-sec-t', text: 'Ready examples' }), presetSel,
+    el('label', { text: 'State (the data, as JSON or text)' }), estado,
     el('label', { text: 'Questions (up to 10)' }), lista,
     el('div', { style: { display: 'flex', gap: '8px', marginTop: '12px' } }, [btAdd, btRodar]),
   ]);
-  const saida = el('div', { style: { display: 'grid', gap: '10px' } }, [el('p', { class: 'dim', text: 'Escolha um exemplo ou monte o seu e aperte “Perguntar ao Jev”.' })]);
+  const saida = el('div', { style: { display: 'grid', gap: '10px' } }, [el('p', { class: 'dim', text: 'Choose an example or build your own and press “Ask Jev”.' })]);
   const codigo = el('pre', { class: 'mj-json', style: { maxHeight: '260px' } });
   const abas = el('div', { class: 'mj-abas', style: { borderRadius: '10px 10px 0 0' } });
   let ling = 'curl';
   for (const l of ['curl', 'javascript', 'python']) { const b = el('button', { type: 'button', class: l === ling ? 'on' : '', text: l }); b.onclick = () => { ling = l; abas.querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b)); mostrarCodigo(); }; abas.append(b); }
   const btCopiar = el('button', { class: 'mj-btn mj-btn--sm', type: 'button', onclick: () => { navigator.clipboard?.writeText(codigo.textContent).then(() => toast('Code copied.')); } }, ['Copy code']);
   const direita = el('section', { class: 'bloco mj-painel-box' }, [
-    el('h3', { class: 'mj-sec-t', text: 'Respostas do Jev' }), saida,
-    el('h3', { class: 'mj-sec-t', style: { marginTop: '16px' } }, ['Leve para o seu projeto', el('span', { class: 'n' }, [btCopiar])]), abas, codigo,
+    el('h3', { class: 'mj-sec-t', text: 'Jev answers' }), saida,
+    el('h3', { class: 'mj-sec-t', style: { marginTop: '16px' } }, ['Take it to your project', el('span', { class: 'n' }, [btCopiar])]), abas, codigo,
   ]);
   area.append(el('div', { class: 'mj-lab' }, [esquerda, direita]));
 
   function addPergunta(q) {
-    const id = el('input', { value: q.id, 'aria-label': 'id da pergunta', style: { width: '130px' } });
-    const tp = el('select', { 'aria-label': 'tipo' }, ['choice', 'score', 'noul'].map((t) => el('option', { value: t, text: t })));
+    const id = el('input', { value: q.id, 'aria-label': 'question id', style: { width: '130px' } });
+    const tp = el('select', { 'aria-label': 'type' }, ['choice', 'score', 'noul'].map((t) => el('option', { value: t, text: t })));
     tp.value = q.type;
     const ins = el('textarea', { style: { minHeight: '56px' }, 'aria-label': 'instructions' });
     ins.value = q.instructions || '';
     const crit = el('textarea', { style: { minHeight: '60px' }, placeholder: 'choice: id: description (one per line) · score: one level per line', 'aria-label': 'criteria' });
     crit.value = q.type === 'choice' ? Object.entries(q.criteria || {}).map(([k, v]) => `${k}: ${v}`).join('\n') : q.type === 'score' ? (q.criteria || []).join('\n') : '';
-    const rm = el('button', { class: 'mj-btn mj-btn--sm mj-btn--ghost', type: 'button', onclick: () => box.remove() }, ['remover']);
+    const rm = el('button', { class: 'mj-btn mj-btn--sm mj-btn--ghost', type: 'button', onclick: () => box.remove() }, ['remove']);
     const box = el('div', { class: 'mj-card-analise' }, [el('div', { style: { display: 'flex', gap: '6px', alignItems: 'center', marginBottom: '6px' } }, [id, tp, rm]), ins, crit]);
     box._ler = () => {
       const q2 = { type: tp.value, instructions: ins.value.trim() };
@@ -76,13 +76,13 @@ export function criar({ spec, area, decidir }) {
     try {
       const r = await decidir({ state, questions }, 'playground');
       saida.innerHTML = '';
-      saida.append(el('p', { class: 'dim', style: { margin: 0, fontSize: '12.5px' }, text: `${Object.keys(questions).length} pergunta(s) numa chamada · ${fmt.ms(r.latencia_ms)} · ${fmt.usd(r.custo)}` }));
+      saida.append(el('p', { class: 'dim', style: { margin: 0, fontSize: '12.5px' }, text: `${Object.keys(questions).length} question(s) in one call · ${fmt.ms(r.latencia_ms)} · ${fmt.usd(r.custo)}` }));
       for (const [id, a] of Object.entries(r.respostas || {})) {
         if (!a) continue;
         const b = el('div', { class: 'mj-card-analise' }, [el('div', { class: 'ref', html: `<b>${esc(id)}</b> · ${esc(a.type)}` })]);
         if (a.type === 'choice') b.append(barras(a.probabilities));
         else if (a.type === 'score') b.append(medidor(a, Object.values(a.legend || {}).map((x) => ({ rotulo: String(x).slice(0, 40) }))), barras(a.probabilities, { rotulos: a.legend || {} }));
-        else b.append(el('div', { style: { display: 'flex', gap: '10px', alignItems: 'center' } }, [anel(a.noul, { tamanho: 44 }), el('span', { text: `chance de "sim": ${fmt.pct(a.noul, 1)}` })]));
+        else b.append(el('div', { style: { display: 'flex', gap: '10px', alignItems: 'center' } }, [anel(a.noul, { tamanho: 44 }), el('span', { text: `chance of "yes": ${fmt.pct(a.noul, 1)}` })]));
         saida.append(b);
       }
       saida.append(el('details', {}, [el('summary', { class: 'dim', style: { cursor: 'pointer', fontSize: '12.5px' }, text: 'ver a resposta bruta (JSON)' }), el('pre', { class: 'mj-json', html: jsonCor(r.respostas) })]));

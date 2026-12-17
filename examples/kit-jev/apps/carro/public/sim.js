@@ -77,8 +77,8 @@
   const LIMITE = 50;                     // km/h
   const LIGHT_DEFS = [
     // off: fase inicial (s). O sinal 1 foi calibrado para ficar amarelo quando o carro se aproxima na largada.
-    { nome: 'Sinal 1', si: sTop(X_RUA), g: 12, y: 3, r: 9, off: 2.5 },
-    { nome: 'Sinal 2', si: sBot(X_RUA), g: 13, y: 3, r: 12, off: 11 },
+    { nome: 'Traffic Light 1', si: sTop(X_RUA), g: 12, y: 3, r: 9, off: 2.5 },
+    { nome: 'Traffic Light 2', si: sBot(X_RUA), g: 13, y: 3, r: 12, off: 11 },
   ];
   const BOX = 4.8;                       // meia largura da rua transversal (caixa do cruzamento)
   const CW_W = 4;                        // largura da faixa de pedestres (ao longo de s)
@@ -89,7 +89,7 @@
     { id: 2, s: 470, light: null },
     { id: 3, s: 1075, light: null },
   ];
-  const ZONES = [{ s0: 1030, s1: 1124, lim: 30, nome: 'zona escolar' }];
+  const ZONES = [{ s0: 1030, s1: 1124, lim: 30, nome: 'school zone' }];
   const ROADWORK = { s0: 860, s1: 884, lane: 1 };
   const ROADWORK_S = (ROADWORK.s0 + ROADWORK.s1) / 2, ROADWORK_LEN = ROADWORK.s1 - ROADWORK.s0;
 
@@ -337,12 +337,12 @@
       const lf = this.lightFor(front);
       if (lf && lf.l.cor !== 'verde') {
         const canStop = n.v * n.v / (2 * Math.max(0.5, lf.d)) < 3.2;
-        if (lf.l.cor === 'vermelho' || canStop) { const g = lf.d + 1.2; if (g < gap) { gap = g; vl = 0; what = 'sinal'; } }
+        if (lf.l.cor === 'vermelho' || canStop) { const g = lf.d + 1.2; if (g < gap) { gap = g; vl = 0; what = 'traffic light'; } }
       }
       const cb = this.crosswalkBlock(front, this._dAt(n, n.s + 20), 90);
       if (cb) {
         const canStop = cb.st === 'a' || n.v * n.v / (2 * Math.max(0.5, cb.d)) < 2.6;
-        if (canStop) { const g = cb.d + 0.6; if (g < gap) { gap = g; vl = 0; what = 'pedestre'; } }
+        if (canStop) { const g = cb.d + 0.6; if (g < gap) { gap = g; vl = 0; what = 'pedestrian'; } }
       }
       return { gap, vl, what };
     }
@@ -472,13 +472,13 @@
         const ds = rel(e.s, o.s); if (ds <= 0 || ds > 90) continue;
         if (Math.abs(o.d - this._dAt(e, o.s)) > (o.wid + e.wid) / 2 + 0.15) continue;
         const gap = ds - (o.len + e.len) / 2, cl = e.v - o.v;
-        hz.push({ key: 'v' + o.id, what: 'carro', gap, ttc: cl > 0.05 ? gap / cl : 1e9, obj: o });
+        hz.push({ key: 'v' + o.id, what: 'car', gap, ttc: cl > 0.05 ? gap / cl : 1e9, obj: o });
       }
       for (const c of this.cones) {
         const ds = rel(e.s, c.s); if (ds <= 0 || ds > 90) continue;
         if (Math.abs(c.d - this._dAt(e, c.s)) > (c.wid + e.wid) / 2 + 0.05) continue;
         const gap = ds - (c.len + e.len) / 2;
-        hz.push({ key: 'c' + c.id, what: c.fixed ? 'obras' : 'cone', gap, ttc: e.v > 0.05 ? gap / e.v : 1e9, obj: c });
+        hz.push({ key: 'c' + c.id, what: c.fixed ? 'roadwork' : 'cone', gap, ttc: e.v > 0.05 ? gap / e.v : 1e9, obj: c });
       }
       for (const p of this.peds) {
         if (p.st !== 'cross') continue;
@@ -487,14 +487,14 @@
         const toward = (dPath - p.d) * p.dir > 0; // indo em direção ao nosso caminho
         if (Math.abs(p.d - dPath) > e.wid / 2 + (toward ? 1.4 : 0.5)) continue;
         const gap = ds - e.len / 2 - 0.4;
-        hz.push({ key: 'p' + p.id, what: 'pedestre', gap, ttc: e.v > 0.05 ? gap / e.v : 1e9, obj: p });
+        hz.push({ key: 'p' + p.id, what: 'pedestrian', gap, ttc: e.v > 0.05 ? gap / e.v : 1e9, obj: p });
       }
       for (const c of this.cross) { // carros da rua transversal (só cruzam o caminho se o carro do Jev invadir o cruzamento)
         if (c.dAv == null) continue;
         const ds = rel(e.s, c.sc); if (ds <= 0 || ds > 60) continue;
         if (Math.abs(c.dAv - this._dAt(e, c.sc)) > (c.len + e.wid) / 2 + 0.2) continue;
         const gap = ds - (e.len + c.wid) / 2;
-        hz.push({ key: 'x' + c.id, what: 'carro', gap, ttc: e.v > 0.05 ? gap / e.v : 1e9, obj: c });
+        hz.push({ key: 'x' + c.id, what: 'car', gap, ttc: e.v > 0.05 ? gap / e.v : 1e9, obj: c });
       }
       return hz;
     }
@@ -506,22 +506,22 @@
       e.cmdAge = 0;
       if (dec.acao === 'mudar_para_esquerda' || dec.acao === 'mudar_para_direita') {
         const to = dec.acao === 'mudar_para_esquerda' ? 0 : 1;
-        if (e.lc) return { ok: false, why: 'manobra em andamento' };
-        if (e.lane === to) return { ok: false, why: 'já está nessa faixa' };
+        if (e.lc) return { ok: false, why: 'maneuver in progress' };
+        if (e.lane === to) return { ok: false, why: 'already in that lane' };
         if (!this.gate(e, to)) {
           this.stats.vetos++;
-          this.emit('veto', '⛔', `Troca de faixa vetada pela checagem de segurança (faixa ${to === 0 ? 'da esquerda' : 'da direita'} ocupada)`);
-          return { ok: false, why: 'vetada' };
+          this.emit('veto', '⛔', `Lane change vetoed by the safety check (${to === 0 ? 'left' : 'right'} lane occupied)`);
+          return { ok: false, why: 'vetoed' };
         }
         const bloq = this._laneBlockedAhead(e.lane);
         this._startLc(e, to);
-        e.lc.why = bloq === 'obstaculo' ? 'desviar' : bloq === 'carro' ? 'ultrapassar' : to === 1 ? 'voltar' : null;
+        e.lc.why = bloq === 'obstaculo' ? 'detour' : bloq === 'carro' ? 'overtake' : to === 1 ? 'return' : null;
         this.stats.trocas++;
-        const lado = to === 0 ? 'esquerda' : 'direita';
-        if (bloq === 'obstaculo') this.emit('troca', '↔️', `Mudou para a faixa da ${lado} para desviar do obstáculo`);
-        else if (bloq === 'carro') this.emit('troca', '↔️', `Mudou para a faixa da ${lado} para ultrapassar o carro lento`);
-        else if (to === 1) this.emit('troca', '↪️', 'Voltou para a faixa da direita (ultrapassagem concluída)');
-        else this.emit('troca', '↔️', `Mudou para a faixa da ${lado}`);
+        const lado = to === 0 ? 'left' : 'right';
+        if (bloq === 'obstaculo') this.emit('troca', '↔️', `Changed to the ${lado} lane to avoid the obstacle`);
+        else if (bloq === 'carro') this.emit('troca', '↔️', `Changed to the ${lado} lane to overtake the slow car`);
+        else if (to === 1) this.emit('troca', '↪️', 'Returned to the right lane (overtake complete)');
+        else this.emit('troca', '↔️', `Changed to the ${lado} lane`);
       }
       return { ok: true };
     }
@@ -565,12 +565,12 @@
       if (!e.emerg && minTtc < TTC_EMERG && e.v > 0.5) {
         e.emerg = true; e.emergT = this.t;
         this.stats.emergencias++;
-        this.emit('emergencia', '🚨', `Freio de emergência acionado (${worst.what} a ${worst.gap.toFixed(1).replace('.', ',')} m, colisão em ${minTtc.toFixed(1).replace('.', ',')} s)`);
+        this.emit('emergencia', '🚨', `Emergency brake applied (${worst.what} at ${worst.gap.toFixed(1)} m, collision in ${minTtc.toFixed(1)} s)`);
       }
       if (e.emerg && (minTtc > 1.8 || e.v < 0.15) && this.t - e.emergT > 0.4) e.emerg = false;
       if (worst && minTtc < TTC_QUASE && e.v > 1 && this.once('quase:' + worst.key, 8)) {
         this.stats.quase++;
-        if (!e.emerg) this.emit('quase', '😬', `Quase-acidente: ${worst.what} a ${Math.max(0, worst.gap).toFixed(1).replace('.', ',')} m (colisão em ${minTtc.toFixed(1).replace('.', ',')} s)`);
+        if (!e.emerg) this.emit('quase', '😬', `Near miss: ${worst.what} at ${Math.max(0, worst.gap).toFixed(1)} m (collision in ${minTtc.toFixed(1)} s)`);
       }
       if (e.emerg) aDes = -EBRAKE;
       e.aDes = aDes;
@@ -594,7 +594,7 @@
       for (const o of this.npcs) {
         const ds = Math.abs(rel(e.s, o.s)), dd = Math.abs(e.d - o.d);
         if (ds < (e.len + o.len) / 2 - 0.1 && dd < (e.wid + o.wid) / 2 - 0.1) {
-          if (this.once('col:v' + o.id, 5)) { this.stats.colisoes++; this.emit('colisao', '💥', 'Colisão com um carro'); this.fx.push({ k: 'boom', s: (e.s + (rel(e.s, o.s) / 2)), d: (e.d + o.d) / 2, t: this.t }); }
+          if (this.once('col:v' + o.id, 5)) { this.stats.colisoes++; this.emit('colisao', '💥', 'Collision with a car'); this.fx.push({ k: 'boom', s: (e.s + (rel(e.s, o.s) / 2)), d: (e.d + o.d) / 2, t: this.t }); }
           const back = (e.len + o.len) / 2 + 0.3;
           if (rel(e.s, o.s) > 0) { e.s = wrap(o.s - back); } else { o.s = wrap(e.s - back); }
           e.v = Math.min(e.v, o.v); o.v *= 0.5;
@@ -603,14 +603,14 @@
       for (const c of this.cross) {
         if (c.dAv == null) continue;
         if (Math.abs(rel(e.s, c.sc)) < (e.len + c.wid) / 2 - 0.1 && Math.abs(c.dAv - e.d) < (c.len + e.wid) / 2 - 0.1) {
-          if (this.once('col:x' + c.id, 5)) { this.stats.colisoes++; this.emit('colisao', '💥', 'Colisão com um carro no cruzamento'); }
+          if (this.once('col:x' + c.id, 5)) { this.stats.colisoes++; this.emit('colisao', '💥', 'Collision with a car at the intersection'); }
           e.v = 0; c.v = 0;
         }
       }
       this.cones = this.cones.filter((c) => {
         const ds = Math.abs(rel(e.s, c.s)), dd = Math.abs(e.d - c.d);
         if (ds < (e.len + c.len) / 2 - 0.05 && dd < (e.wid + c.wid) / 2 - 0.1) {
-          if (this.once('col:c' + c.id, 5)) { this.stats.colisoes++; this.emit('colisao', '💥', c.fixed ? 'Colisão com as obras' : 'Atropelou o cone'); this.fx.push({ k: 'cones', s: c.s, d: c.d, t: this.t }); }
+          if (this.once('col:c' + c.id, 5)) { this.stats.colisoes++; this.emit('colisao', '💥', c.fixed ? 'Collision with the roadwork' : 'Ran over the cone'); this.fx.push({ k: 'cones', s: c.s, d: c.d, t: this.t }); }
           if (c.fixed) { e.s = wrap(c.s - (e.len + c.len) / 2 - 0.3); e.v = 0; return true; }
           return false;
         }
@@ -619,7 +619,7 @@
       for (const p of this.peds) {
         if (p.st !== 'cross') continue;
         if (Math.abs(rel(e.s, p.s)) < e.len / 2 + 0.3 && Math.abs(e.d - p.d) < e.wid / 2 + 0.3) {
-          if (this.once('col:p' + p.id, 8)) { this.stats.colisoes++; this.emit('colisao', '💥', 'Atingiu um pedestre'); }
+          if (this.once('col:p' + p.id, 8)) { this.stats.colisoes++; this.emit('colisao', '💥', 'Hit a pedestrian'); }
           e.v = 0; p.st = 'away'; p.away = 0;
         }
       }
@@ -630,8 +630,8 @@
       // passagem pela linha de parada dos semáforos
       for (const l of this.lights) {
         if (moved < 30 && fwd(prev, l.stop) <= moved && fwd(prev, l.stop) > 0) {
-          if (l.cor === 'vermelho') { this.stats.avancos++; this.emit('avanco', '⚠️', `Avançou o ${l.nome.toLowerCase()} no vermelho`); }
-          else { this.stats.sinais++; this.emit('sinal', l.cor === 'verde' ? '🟢' : '🟡', `Passou no ${l.nome.toLowerCase()} com ${l.cor === 'verde' ? 'verde' : 'amarelo (sem tempo para parar)'}`); }
+          if (l.cor === 'vermelho') { this.stats.avancos++; this.emit('avanco', '⚠️', `Ran the ${l.nome.toLowerCase()} on red`); }
+          else { this.stats.sinais++; this.emit('sinal', l.cor === 'verde' ? '🟢' : '🟡', `Passed the ${l.nome.toLowerCase()} on ${l.cor === 'verde' ? 'green' : 'yellow (no time to stop)'}`); }
         }
       }
       this._prevFront = front;
@@ -640,23 +640,23 @@
         const lf = this.lightFor(front);
         if (lf && lf.l.cor === 'vermelho' && lf.d < 18 && this.once(`red:${lf.l.id}:${lf.l.fase}`, 60)) {
           this.stats.paradasVermelho++;
-          this.emit('vermelho', '🛑', `Parou no sinal vermelho, a ${lf.d.toFixed(1).replace('.', ',')} m da faixa`);
+          this.emit('vermelho', '🛑', `Stopped at the red light, ${lf.d.toFixed(1)} m from the line`);
         }
         const cb = this.crosswalkBlock(front, e.d, 30);
-        if (cb && cb.d < 16 && this.once('ped:' + cb.cw.id, 14)) this.emit('pedestre', '🚶', 'Parou para o pedestre atravessar');
-        for (const c of this.cones) { const ds = rel(e.s, c.s) - (c.len + e.len) / 2; if (ds > 0 && ds < 14 && Math.abs(c.d - e.d) < 2 && this.once('stopc:' + c.id, 20)) this.emit('obstaculo', '🛑', c.fixed ? 'Parou antes das obras, esperando a faixa ao lado liberar' : 'Parou antes do cone, esperando a faixa ao lado liberar'); }
+        if (cb && cb.d < 16 && this.once('ped:' + cb.cw.id, 14)) this.emit('pedestre', '🚶', 'Stopped to let the pedestrian cross');
+        for (const c of this.cones) { const ds = rel(e.s, c.s) - (c.len + e.len) / 2; if (ds > 0 && ds < 14 && Math.abs(c.d - e.d) < 2 && this.once('stopc:' + c.id, 20)) this.emit('obstaculo', '🛑', c.fixed ? 'Stopped before the roadwork, waiting for the next lane to clear' : 'Stopped before the cone, waiting for the next lane to clear'); }
       }
       // ultrapassagens e desvios
       for (const o of this.npcs) {
         const r = rel(e.s, o.s), p = this._prevRel.get(o.id);
-        if (p != null && p > 0 && r <= 0 && Math.abs(e.d - o.d) > 2 && o.v < e.v) { this.stats.ultrapassagens++; this.emit('ultrapassagem', '🏁', `Ultrapassou ${o.slow ? 'o carro lento' : o.kind === 'bus' ? 'o ônibus' : 'um carro mais lento'}`); }
+        if (p != null && p > 0 && r <= 0 && Math.abs(e.d - o.d) > 2 && o.v < e.v) { this.stats.ultrapassagens++; this.emit('ultrapassagem', '🏁', `Overtook ${o.slow ? 'the slow car' : o.kind === 'bus' ? 'the bus' : 'a slower car'}`); }
         this._prevRel.set(o.id, r);
       }
       for (const c of this.cones) {
         const r = rel(e.s, c.s), p = this._prevRel.get('c' + c.id);
         if (p != null && p > 0 && r <= 0 && Math.abs(e.d - c.d) > 2) {
-          if (c.fixed) this.emit('desvio', '✅', 'Desviou das obras na pista');
-          else { this.stats.conesDesviados++; this.emit('desvio', '✅', 'Desviou do cone'); c.passedAt = this.t; }
+          if (c.fixed) this.emit('desvio', '✅', 'Drove around the roadwork in the lane');
+          else { this.stats.conesDesviados++; this.emit('desvio', '✅', 'Drove around the cone'); c.passedAt = this.t; }
         }
         this._prevRel.set('c' + c.id, r);
       }
@@ -664,9 +664,9 @@
       const inZone = limitAt(e.s) !== LIMITE;
       if (inZone && !this._inZone) {
         const kmh = e.v * KMH, z = ZONES[0];
-        this.emit('zona', kmh <= z.lim + 3 ? '🏫' : '⚠️', `Entrou na ${z.nome} a ${Math.round(kmh)} km/h (limite ${z.lim})`);
+        this.emit('zona', kmh <= z.lim + 3 ? '🏫' : '⚠️', `Entered the ${z.nome} at ${Math.round(kmh)} km/h (limit ${z.lim})`);
       }
-      if (!inZone && this._inZone) this.emit('zona', '🏁', 'Saiu da zona escolar: limite volta a 50 km/h');
+      if (!inZone && this._inZone) this.emit('zona', '🏁', 'Left the school zone: limit returns to 50 km/h');
       this._inZone = inZone;
       // limpeza de cones soltos já ultrapassados
       this.cones = this.cones.filter((c) => c.fixed || !(c.passedAt && this.t - c.passedAt > 25) && !(rel(e.s, c.s) < -150));
@@ -686,15 +686,15 @@
 
     // ---------------------------------------------------------------- ações do usuário
     canDropAt(s, d) {
-      if (Math.abs(d) > ROAD + 0.4) return { ok: false, why: 'Clique em cima do asfalto da avenida.' };
+      if (Math.abs(d) > ROAD + 0.4) return { ok: false, why: 'Click on the avenue asphalt.' };
       const lane = d < 0 ? 0 : 1;
       const e = this.ego, ahead = rel(e.s, s);
-      if (Math.abs(ahead) < 6 && Math.abs(LANE_D[lane] - e.d) < 2.5) return { ok: false, why: 'Aí é em cima do carro! Solte o cone mais à frente.' };
+      if (Math.abs(ahead) < 6 && Math.abs(LANE_D[lane] - e.d) < 2.5) return { ok: false, why: 'That is right on the car! Drop the cone further ahead.' };
       const minAhead = Math.max(16, e.v * 1.8 + 6);
-      if (ahead > 0 && ahead < minAhead && Math.abs(LANE_D[lane] - this._dAt(e, s)) < 2.5) return { ok: false, why: `Perto demais para qualquer motorista reagir. Solte a mais de ${Math.round(minAhead)} m do carro.` };
-      for (const l of this.lights) if (Math.abs(rel(l.si, s)) < BOX + 1) return { ok: false, why: 'Não dá para soltar cone no meio do cruzamento.' };
-      for (const o of this.npcs) if (Math.abs(rel(o.s, s)) < o.len / 2 + 1.5 && Math.abs(o.d - LANE_D[lane]) < 1.6) return { ok: false, why: 'Tem um carro aí. Escolha outro ponto.' };
-      if (this.cones.filter((c) => !c.fixed).length >= 6) return { ok: false, why: 'Já há 6 cones na pista. Espere o carro passar por eles.' };
+      if (ahead > 0 && ahead < minAhead && Math.abs(LANE_D[lane] - this._dAt(e, s)) < 2.5) return { ok: false, why: `Too close for any driver to react. Drop it more than ${Math.round(minAhead)} m ahead of the car.` };
+      for (const l of this.lights) if (Math.abs(rel(l.si, s)) < BOX + 1) return { ok: false, why: 'You cannot drop a cone in the middle of the intersection.' };
+      for (const o of this.npcs) if (Math.abs(rel(o.s, s)) < o.len / 2 + 1.5 && Math.abs(o.d - LANE_D[lane]) < 1.6) return { ok: false, why: 'There is a car there. Choose another spot.' };
+      if (this.cones.filter((c) => !c.fixed).length >= 6) return { ok: false, why: 'There are already 6 cones on the lane. Wait for the car to pass them.' };
       return { ok: true, lane };
     }
     dropCone(s, d) {
@@ -703,7 +703,7 @@
       const c = { id: this.nextId++, s: wrap(s), lane: chk.lane, d: LANE_D[chk.lane], len: 2.4, wid: 2.4, fixed: false, kind: 'cone', t: this.t };
       this.cones.push(c);
       const ahead = rel(this.ego.s, s);
-      this.emit('usuario', '🚧', ahead > 0 ? `Você soltou um cone ${Math.round(ahead)} m à frente, na faixa da ${chk.lane === 0 ? 'esquerda' : 'direita'}` : `Você soltou um cone na faixa da ${chk.lane === 0 ? 'esquerda' : 'direita'}`);
+      this.emit('usuario', '🚧', ahead > 0 ? `You dropped a cone ${Math.round(ahead)} m ahead, in the ${chk.lane === 0 ? 'left' : 'right'} lane` : `You dropped a cone in the ${chk.lane === 0 ? 'left' : 'right'} lane`);
       return { ok: true, cone: c };
     }
     dropConeAhead() {
@@ -718,18 +718,18 @@
           if (crossOk) return this.dropCone(s, LANE_D[lane]);
         }
       }
-      return { ok: false, why: 'Sem espaço livre à frente agora. Tente em alguns segundos.' };
+      return { ok: false, why: 'No free space ahead right now. Try again in a few seconds.' };
     }
     spawnPedestrian() {
       const e = this.ego, front = e.s + e.len / 2;
       const minD = e.v > 5 ? Math.max(42, e.v * 3.2) : 20;
-      if (this.peds.filter((p) => p.forced && p.st !== 'away').length >= 3) return { ok: false, why: 'Já tem gente atravessando. Espere um pouco.' };
+      if (this.peds.filter((p) => p.forced && p.st !== 'away').length >= 3) return { ok: false, why: 'People are already crossing. Wait a moment.' };
       let best = null, bd = 1e9;
       for (const cw of CROSSWALKS) { const d = fwd(front, cw.s - CW_W / 2); if (d >= minD && d < bd) { bd = d; best = cw; } }
       const side = this.rnd() < 0.5 ? 1 : -1;
       if (best && bd <= 110) {
         this._spawnPed(best, { forced: true, side });
-        this.emit('usuario', '🚶', `Um pedestre vai atravessar na faixa de pedestres, ${Math.round(bd)} m à frente`);
+        this.emit('usuario', '🚶', `A pedestrian will cross at the crosswalk, ${Math.round(bd)} m ahead`);
         return { ok: true, dist: bd };
       }
       // longe de qualquer faixa: alguém atravessa fora da faixa, à frente do carro
@@ -739,14 +739,14 @@
         if (Math.abs(rel(ROADWORK_S, s)) < ROADWORK_LEN / 2 + 10) continue;
         if (this.cones.some((c) => Math.abs(rel(c.s, s)) < 8)) continue;
         this._spawnPed(null, { forced: true, side, s });
-        this.emit('usuario', '🚶', `Um pedestre vai atravessar fora da faixa, ${Math.round(gap)} m à frente`);
+        this.emit('usuario', '🚶', `A pedestrian will cross outside the crosswalk, ${Math.round(gap)} m ahead`);
         return { ok: true, dist: gap };
       }
-      return { ok: false, why: 'Sem lugar para o pedestre atravessar agora.' };
+      return { ok: false, why: 'No place for the pedestrian to cross right now.' };
     }
     spawnSlowCar() {
       const e = this.ego, lane = this._laneOf(e);
-      if (this.npcs.filter((n) => n.slow).length >= 3) return { ok: false, why: 'Já há 3 carros lentos na pista.' };
+      if (this.npcs.filter((n) => n.slow).length >= 3) return { ok: false, why: 'There are already 3 slow cars on the lane.' };
       for (let gap = 48; gap <= 120; gap += 8) {
         const s = wrap(e.s + gap);
         let free = true;
@@ -758,13 +758,13 @@
         n.v = 20 / KMH;
         this.npcs.push(n);
         if (this.npcs.length > 11) { const far = this.npcs.filter((x) => !x.slow).sort((a, b) => Math.abs(rel(e.s, b.s)) - Math.abs(rel(e.s, a.s)))[0]; if (far) this.npcs.splice(this.npcs.indexOf(far), 1); }
-        this.emit('usuario', '🚗', `Um carro lento (20 km/h) entrou ${Math.round(gap)} m à frente`);
+        this.emit('usuario', '🚗', `A slow car (20 km/h) entered ${Math.round(gap)} m ahead`);
         return { ok: true, dist: gap };
       }
-      return { ok: false, why: 'Sem espaço livre à frente agora.' };
+      return { ok: false, why: 'No free space ahead right now.' };
     }
 
-    // ---------------------------------------------------------------- sensores para o Jev (só números e enumerações)
+    // ---------------------------------------------------------------- sensors for Jev (só números e enumerações)
     // tau: latência esperada (s). A velocidade enviada é a prevista para quando a decisão chegar (compensação de latência).
     sensors(tau) {
       const e = this.ego, lane = this._laneOf(e), front = e.s + e.len / 2;

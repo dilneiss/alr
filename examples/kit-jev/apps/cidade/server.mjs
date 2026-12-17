@@ -1,6 +1,6 @@
-// Cidade Viva — 48 moradores, cada um com um cérebro Jev. A cada hora do jogo (~4 s), os 48 decidem o que fazer
-// NUMA ÚNICA chamada ao Jev (48 perguntas `choice`). O mundo é compartilhado por todos os espectadores (laço no
-// servidor + SSE), pausa quando ninguém está olhando e tem teto de horas simuladas por dia (controle de custo).
+// Living City — 48 residents, each with a Jev brain. Every in-game hour (~4 s), all 48 decide what to do
+// in a SINGLE call to Jev (48 `choice` questions). The world is shared by all viewers (server loop +
+// SSE), pauses when nobody is watching, and has a daily cap on simulated hours (cost control).
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -21,7 +21,7 @@ const MAX_CLIENTES = Math.max(10, +(process.env.CIDADE_MAX_CLIENTES || 400));
 const MAX_CLIENTES_IP = 8;
 const FEED_MAX = 90;
 
-// ---------------------------------------------------------------- mundo + persistência
+// ---------------------------------------------------------------- world + persistence
 let W;
 try { W = S.normalizarMundo(JSON.parse(fs.readFileSync(ARQ_MUNDO, 'utf8')), PERFIS); }
 catch { W = S.criarMundo(PERFIS); }
@@ -44,7 +44,7 @@ const hojeUTC = () => new Date().toISOString().slice(0, 10);
 function statsHoje() { return (W.stats.porData[hojeUTC()] ||= { horas: 0, custo: 0 }); }
 function podarDatas() { const ks = Object.keys(W.stats.porData).sort(); while (ks.length > 14) delete W.stats.porData[ks.shift()]; }
 
-// ---------------------------------------------------------------- payloads para o navegador
+// ---------------------------------------------------------------- payloads for the browser
 const ATV_IDX = Object.fromEntries(S.ORDEM_ATIVIDADES.map((a, i) => [a, i]));
 function linhaMorador(p) {
   const m = W.moradores[p.id];
@@ -94,13 +94,13 @@ function snapshot() {
 const clientes = new Set();
 function transmitir(evento, dados) { for (const c of clientes) c.ch.send(evento, dados); }
 
-// ---------------------------------------------------------------- laço da cidade
+// ---------------------------------------------------------------- city loop
 let estado = 'pausado';          // rodando | pausado | teto | orcamento | erro
 let timer = null, rodando = false, pausaAte = 0, ultimaHora = null, ultimaChamada = null;
 function mensagemEstado() {
-  if (estado === 'teto') return `A cidade já viveu ${HORAS_DIA} horas hoje — o teto diário que controla o custo do demo. Volte amanhã (o dia vira às 21h de Brasília)!`;
-  if (estado === 'orcamento') return 'O orçamento de demonstração do Jev acabou por hoje. A cidade volta amanhã!';
-  if (estado === 'erro') return 'O Jev não respondeu agora. Tentando de novo em alguns segundos…';
+  if (estado === 'teto') return `The city has already lived ${HORAS_DIA} hours today — the daily cap that controls the demo cost. Come back tomorrow (the day flips at 9pm Brasília time)!`;
+  if (estado === 'orcamento') return 'The Jev demo budget is exhausted for today. The city comes back tomorrow!';
+  if (estado === 'erro') return 'Jev did not respond right now. Trying again in a few seconds…';
   return null;
 }
 function agendar(ms) { clearTimeout(timer); timer = setTimeout(tick, ms); }
@@ -159,21 +159,21 @@ async function tick() {
   else estado = 'pausado';
 }
 
-// O inspector da página mostra a chamada real; para não mandar ~40 KB por hora a cada espectador,
-// o SSE leva uma amostra (6 fichas, 3 perguntas, 8 respostas). A chamada inteira fica em /api/ultima-chamada.
+// The page inspector shows the real call; to avoid sending ~40 KB per hour to every viewer,
+// SSE carries a sample (6 cards, 3 questions, 8 answers). The full call stays at /api/ultima-chamada.
 function debugResumido(r, chamada, rel) {
   const ids = PERFIS.map((p) => p.id);
   const pick = (obj, n) => Object.fromEntries(ids.slice(0, n).map((id) => [id, obj[id]]));
-  const st = { ...chamada.state, moradores: { ...pick(chamada.state.moradores, 6), '…': `+ ${ids.length - 6} moradores (chamada completa em /api/ultima-chamada)` } };
-  const qs = { ...pick(chamada.questions, 3), '…': `+ ${ids.length - 3} perguntas iguais, uma por morador, cada uma com as opções possíveis para ele agora` };
-  const ans = { ...pick(r.answers, 8), '…': `+ ${ids.length - 8} respostas` };
+  const st = { ...chamada.state, moradores: { ...pick(chamada.state.moradores, 6), '…': `+ ${ids.length - 6} residents (full call at /api/ultima-chamada)` } };
+  const qs = { ...pick(chamada.questions, 3), '…': `+ ${ids.length - 3} identical questions, one per resident, each with the options possible for them right now` };
+  const ans = { ...pick(r.answers, 8), '…': `+ ${ids.length - 8} answers` };
   return {
     request: { model: r.model, state: st, questions: qs }, response: { answers: ans, usage: r.usage },
-    latency_ms: r.latency_ms, cost: r.cost, cached: r.cached, n_questions: Object.keys(chamada.questions).length, label: `hora ${rel.label}`,
+    latency_ms: r.latency_ms, cost: r.cost, cached: r.cached, n_questions: Object.keys(chamada.questions).length, label: `hour ${rel.label}`,
   };
 }
 
-// ---------------------------------------------------------------- modo Deus: fila de eventos
+// ---------------------------------------------------------------- God Mode: event queue
 const fila = [];
 let ultimoEventoEm = 0, seqFila = 0;
 function processarFila() {
@@ -196,18 +196,18 @@ const EMOJI_TIPO = { festa: '🎉', comida: '🍕', perigo: '⚠️', clima: '�
 const Q_LIVRE = {
   adequado: {
     type: 'noul',
-    instructions: 'Este texto pode ser mostrado a todos como um acontecimento numa cidade de brinquedo pública, na internet?',
-    criteria: { true: 'Pode: acontecimento inofensivo, criativo, engraçado ou dramático sem ofender ninguém', false: 'Não pode: palavrão, ofensa, ódio, conteúdo sexual, violência gráfica, propaganda, link ou spam' },
+    instructions: 'Can this text be shown to everyone as an event in a public toy city on the internet?',
+    criteria: { true: 'Can: harmless, creative, funny or dramatic event without offending anyone', false: 'Cannot: profanity, insult, hate, sexual content, graphic violence, advertising, link or spam' },
   },
   lugar: {
-    type: 'choice', instructions: 'Em que lugar da cidade isso acontece?',
-    criteria: { praca: 'Na praça', parque: 'No parque', restaurante: 'No restaurante', cafe: 'Na cafeteria', bar: 'No bar', mercado: 'No mercado', academia: 'Na academia', hospital: 'No hospital', escola: 'Na escola', escritorio: 'No escritório', fabrica: 'Na fábrica', casa: 'Nas casas, no bairro residencial', cidade_toda: 'Na cidade inteira, ou sem lugar específico' },
+    type: 'choice', instructions: 'Where in the city does this happen?',
+    criteria: { praca: 'In the square', parque: 'In the park', restaurante: 'At the restaurant', cafe: 'At the cafe', bar: 'At the bar', mercado: 'At the market', academia: 'At the gym', hospital: 'At the hospital', escola: 'At the school', escritorio: 'At the office', fabrica: 'At the factory', casa: 'In the houses, in the residential neighborhood', cidade_toda: 'In the whole city, or with no specific place' },
   },
   tipo: {
-    type: 'choice', instructions: 'Que tipo de acontecimento é este?',
-    criteria: { festa: 'Festa, show, música ou comemoração', comida: 'Comida ou bebida', perigo: 'Perigo, acidente, crime ou emergência', clima: 'Clima ou natureza', saude: 'Saúde ou doença', esporte: 'Esporte ou exercício', compras: 'Compras, promoção ou dinheiro', animais: 'Animais', cultura: 'Arte, cultura, circo ou espetáculo', trabalho: 'Trabalho, escola ou política', tecnologia: 'Tecnologia, internet ou energia elétrica', outro: 'Outro tipo' },
+    type: 'choice', instructions: 'What kind of event is this?',
+    criteria: { festa: 'Party, show, music or celebration', comida: 'Food or drink', perigo: 'Danger, accident, crime or emergency', clima: 'Weather or nature', saude: 'Health or illness', esporte: 'Sports or exercise', compras: 'Shopping, sale or money', animais: 'Animals', cultura: 'Art, culture, circus or show', trabalho: 'Work, school or politics', tecnologia: 'Technology, internet or electricity', outro: 'Other kind' },
   },
-  animo: { type: 'score', instructions: 'Como os moradores devem se sentir com esse acontecimento?', criteria: ['Muito mal: medo ou tristeza', 'Mal: incomodados', 'Indiferentes', 'Bem: contentes', 'Muito bem: empolgados'] },
+  animo: { type: 'score', instructions: 'How should residents feel about this event?', criteria: ['Very bad: fear or sadness', 'Bad: annoyed', 'Indifferent', 'Good: happy', 'Very good: excited'] },
 };
 
 function limparTexto(v) {
@@ -217,9 +217,9 @@ function limparTexto(v) {
 const app = createApp({ name: 'cidade', publicDir: new URL('./public/', import.meta.url), maxBody: 20_000 });
 
 app.get('/api/stream', ({ sse, ip }) => {
-  if (clientes.size >= MAX_CLIENTES) throw new HttpError(503, 'A cidade está lotada de espectadores agora. Tente de novo em instantes.', 'lotado');
+  if (clientes.size >= MAX_CLIENTES) throw new HttpError(503, 'The city is full of viewers right now. Try again in a moment.', 'lotado');
   let n = 0; for (const c of clientes) if (c.ip === ip) n++;
-  if (n >= MAX_CLIENTES_IP) throw new HttpError(429, 'Muitas abas da cidade abertas ao mesmo tempo.', 'rate_limited');
+  if (n >= MAX_CLIENTES_IP) throw new HttpError(429, 'Too many city tabs open at the same time.', 'rate_limited');
   const ch = sse();
   const c = { ch, ip };
   clientes.add(c);
@@ -232,27 +232,27 @@ app.get('/api/stream', ({ sse, ip }) => {
 app.get('/api/estado', () => ({ ok: true, ...snapshot() }), { rate: 60 });
 
 app.get('/api/ultima-chamada', () => {
-  if (!ultimaChamada) throw new HttpError(404, 'Ainda não houve nenhuma hora simulada desde que o servidor ligou. Abra a cidade e espere uns segundos.');
+  if (!ultimaChamada) throw new HttpError(404, 'No simulated hour has happened since the server started. Open the city and wait a few seconds.');
   return { ok: true, ...ultimaChamada };
 }, { rate: 20 });
 
 app.post('/api/evento', async ({ body, jev }) => {
   const tipo = String(body.tipo || '');
-  if (!S.EVENTOS[tipo]) throw new HttpError(400, 'Evento desconhecido.');
-  if (fila.length >= FILA_MAX) throw new HttpError(429, 'A fila de eventos está cheia. Espere alguns segundos e tente de novo.', 'fila_cheia');
+  if (!S.EVENTOS[tipo]) throw new HttpError(400, 'Unknown event.');
+  if (fila.length >= FILA_MAX) throw new HttpError(429, 'The event queue is full. Wait a few seconds and try again.', 'fila_cheia');
   let extra = {}, _jev, classificacao;
   if (tipo === 'livre') {
     const texto = limparTexto(body.texto);
     const letras = [...texto].length;
-    if (letras < 4) throw new HttpError(400, 'Escreva um acontecimento (pelo menos 4 caracteres).');
-    if (letras > 100 || texto.length > 200) throw new HttpError(400, 'O evento livre tem no máximo 100 caracteres.');
-    if (/https?:\/\/|www\.|\b[\w-]+\.(com|net|org|br|io|xyz|ly)\b/i.test(texto)) throw new HttpError(400, 'Links não entram na cidade. Descreva um acontecimento!');
-    const r = await jev({ state: { cidade: 'Vila Jev, cidade pequena do interior do Brasil, uma simulação pública', acontecimento_proposto: texto }, questions: Q_LIVRE });
+    if (letras < 4) throw new HttpError(400, 'Write an event (at least 4 characters).');
+    if (letras > 100 || texto.length > 200) throw new HttpError(400, 'A custom event has at most 100 characters.');
+    if (/https?:\/\/|www\.|\b[\w-]+\.(com|net|org|br|io|xyz|ly)\b/i.test(texto)) throw new HttpError(400, 'Links cannot enter the city. Describe an event!');
+    const r = await jev({ state: { cidade: 'Jev Village, a small town in rural Brazil, a public simulation', acontecimento_proposto: texto }, questions: Q_LIVRE });
     _jev = r.debug;
     const a = r.answers;
     const ok = a.adequado?.noul ?? 0;
     classificacao = { adequado: ok, lugar: a.lugar?.choice, lugar_p: a.lugar?.confidence, tipo: a.tipo?.choice, animo: a.animo?.score };
-    if (ok < 0.4) return { ok: false, recusado: true, error: 'O Jev achou que esse texto não combina com uma cidade pública. Tente outro acontecimento!', classificacao, _jev };
+    if (ok < 0.4) return { ok: false, recusado: true, error: 'Jev thought this text does not fit a public city. Try another event!', classificacao, _jev };
     extra = { texto, lugar: a.lugar?.choice && a.lugar.choice !== 'cidade_toda' ? a.lugar.choice : null, emoji: EMOJI_TIPO[a.tipo?.choice] || '📣', categoria: a.tipo?.choice, animo: a.animo?.score };
   }
   const item = { id: ++seqFila, tipo, extra, em: Date.now() };

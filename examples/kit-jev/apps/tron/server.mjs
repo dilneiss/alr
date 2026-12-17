@@ -1,8 +1,8 @@
-// Tron: Você vs Jev — servidor autoritativo por partida.
-// A cada passo o Jev decide seguir_reto / virar_esquerda / virar_direita lendo sensores da arena (espaço por flood fill,
-// território, risco de batida). Pipeline: assim que um tick é aplicado, o pedido da decisão do próximo tick já sai.
-// O intervalo do tick se ajusta à latência medida do Jev; decisão que chega depois do tick vira fallback determinístico
-// (opção com mais espaço) e é contada honestamente como "fora do tempo".
+// Tron: You vs Jev — authoritative per-match server.
+// On every step Jev chooses seguir_reto / virar_esquerda / virar_direita by reading arena sensors (space via flood fill,
+// territory, crash risk). Pipeline: as soon as a tick is applied, the decision request for the next tick is already sent.
+// The tick interval adapts to Jev's measured latency; a decision that arrives after the tick becomes a deterministic fallback
+// (option with the most space) and is honestly counted as "late".
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
@@ -15,17 +15,17 @@ const DATA_DIR = process.env.DATA_DIR || path.join(DIR, 'data-runtime');
 fs.mkdirSync(DATA_DIR, { recursive: true });
 
 const MODOS = {
-  humano: { nome: 'Você vs Jev', motos: [{ id: 'jev', nome: 'Jev', cor: 'azul', hex: '#22d3ee', ctrl: 'jev' }, { id: 'voce', nome: 'Você', cor: 'laranja', hex: '#fb923c', ctrl: 'humano' }] },
-  robo: { nome: 'Jev vs Robô clássico', motos: [{ id: 'jev', nome: 'Jev', cor: 'azul', hex: '#22d3ee', ctrl: 'jev' }, { id: 'robo', nome: 'Robô clássico', cor: 'amarela', hex: '#facc15', ctrl: 'robo' }] },
-  jevjev: { nome: 'Jev vs Jev', motos: [{ id: 'jev', nome: 'Jev azul', cor: 'azul', hex: '#22d3ee', ctrl: 'jev' }, { id: 'jev2', nome: 'Jev rosa', cor: 'rosa', hex: '#f472b6', ctrl: 'jev' }] },
+  humano: { nome: 'You vs Jev', motos: [{ id: 'jev', nome: 'Jev', cor: 'azul', hex: '#22d3ee', ctrl: 'jev' }, { id: 'voce', nome: 'You', cor: 'laranja', hex: '#fb923c', ctrl: 'humano' }] },
+  robo: { nome: 'Jev vs Classic Bot', motos: [{ id: 'jev', nome: 'Jev', cor: 'azul', hex: '#22d3ee', ctrl: 'jev' }, { id: 'robo', nome: 'Classic Bot', cor: 'amarela', hex: '#facc15', ctrl: 'robo' }] },
+  jevjev: { nome: 'Jev vs Jev', motos: [{ id: 'jev', nome: 'Blue Jev', cor: 'azul', hex: '#22d3ee', ctrl: 'jev' }, { id: 'jev2', nome: 'Pink Jev', cor: 'rosa', hex: '#f472b6', ctrl: 'jev' }] },
 };
-const MAX_TICKS = 700;          // teto por partida (≈ US$ 0,03 no pior caso)
-const MAX_ATIVAS = 16;          // partidas simultâneas no servidor
-const MAX_POR_IP = 2;           // partidas simultâneas por IP
-const T_MIN = 240, T_MAX = 700; // limites do tick adaptativo (ms)
+const MAX_TICKS = 700;          // per-match cap (≈ US$ 0.03 worst case)
+const MAX_ATIVAS = 16;          // simultaneous matches on the server
+const MAX_POR_IP = 2;           // simultaneous matches per IP
+const T_MIN = 240, T_MAX = 700; // adaptive tick bounds (ms)
 const CONTAGEM = 3;
 
-// ---------------------------------------------------------------- placar do dia (persistido)
+// ---------------------------------------------------------------- daily scoreboard (persisted)
 const PLACAR_FILE = path.join(DATA_DIR, 'placar.json');
 const hoje = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(new Date());
 const placarVazio = () => ({ dia: hoje(), humano: { jev: 0, humano: 0, empate: 0 }, robo: { jev: 0, robo: 0, empate: 0 }, jevjev: { azul: 0, rosa: 0, empate: 0 }, partidas: 0, decisoes: 0, noTempo: 0, custo: 0 });
@@ -34,16 +34,16 @@ try { const p = JSON.parse(fs.readFileSync(PLACAR_FILE, 'utf8')); if (p && p.dia
 function placarHoje() { if (placar.dia !== hoje()) placar = placarVazio(); return placar; }
 const salvarPlacar = () => fs.writeFile(PLACAR_FILE, JSON.stringify(placar), () => {});
 
-// ---------------------------------------------------------------- latência global (para o tick inicial)
+// ---------------------------------------------------------------- global latency (for the initial tick)
 const latGlobal = [];
 const pct = (arr, p) => { if (!arr.length) return null; const s = [...arr].sort((a, b) => a - b); return s[Math.min(s.length - 1, Math.floor(p * s.length))]; };
 const clampT = (t) => Math.max(T_MIN, Math.min(T_MAX, Math.round(t)));
-// prazo do tick = folga sobre a latência medida: max(p90 + 90 ms, p95 + 40 ms)
+// tick deadline = margin over the measured latency: max(p90 + 90 ms, p95 + 40 ms)
 const alvoTick = (l) => clampT(Math.max(pct(l, 0.9) + 90, pct(l, 0.95) + 40));
 const tickInicial = () => { const l = latGlobal.slice(-60); return l.length < 8 ? 520 : alvoTick(l); };
 let orcamentoAcabouAte = 0;
 
-// ---------------------------------------------------------------- partida
+// ---------------------------------------------------------------- match
 const PARTIDAS = new Map();
 
 class Partida {
@@ -53,7 +53,7 @@ class Partida {
     this.A = novaArena(MODOS[modo].motos);
     for (const b of this.A.bikes) b.path = [[b.x, b.y]];
     this.T = tickInicial();
-    this.estado = 'aguardando'; // aguardando | contagem | rodando | pausada | fim
+    this.estado = 'aguardando'; // waiting | countdown | running | paused | over
     this.clientes = new Set();
     this.teclas = [];
     this.pend = new Map();      // tick alvo → { [moto]: decisão }
@@ -181,7 +181,7 @@ class Partida {
   pedirDecisoes(alvo) {
     const vivos = this.jevs.filter((b) => b.vivo);
     if (!vivos.length || this.pend.has(alvo) || this.pedindo === alvo) return;
-    if (Date.now() < orcamentoAcabouAte) { this.aviso = 'O orçamento de demonstração do Jev acabou por hoje: a moto do Jev está no piloto automático (heurística), e isso conta como decisão fora do tempo.'; return; }
+    if (Date.now() < orcamentoAcabouAte) { this.aviso = 'The Jev demo budget is exhausted for today: the Jev bike is on autopilot (heuristic), and that counts as a late decision.'; return; }
     this.pedindo = alvo;
     const dupla = this.modo === 'jevjev';
     const sens = new Map(vivos.map((b) => [b.i, sensores(this.A, b.i)]));
@@ -205,7 +205,7 @@ class Partida {
       this.st.custo += r.cost || 0;
       if (this.estado === 'contagem') this.T = clampT(Math.max(this.T, lat + 130)); // calibra o prazo antes da largada
       const aTempo = this.A.k < alvo && (this.estado === 'rodando' || this.estado === 'contagem');
-      this.debugs.push({ ...r.debug, label: aTempo ? `passo ${alvo}` : `passo ${alvo} · atrasou` });
+      this.debugs.push({ ...r.debug, label: aTempo ? `step ${alvo}` : `step ${alvo} · late` });
       if (this.debugs.length > 4) this.debugs.shift();
       if (!aTempo) return;
       const dec = {};
@@ -221,7 +221,7 @@ class Partida {
     }).catch((e) => {
       this.st.erros++;
       if (e.code === 'budget_exhausted') { orcamentoAcabouAte = Date.now() + 10 * 60 * 1000; this.aviso = e.message; }
-      else if (e.code === 'gateway_down') this.aviso = 'O Jev não respondeu agora (gateway indisponível): usando o piloto automático até ele voltar.';
+      else if (e.code === 'gateway_down') this.aviso = 'Jev did not respond right now (gateway unavailable): using autopilot until it returns.';
     }).finally(() => { if (this.pedindo === alvo) this.pedindo = null; });
   }
 
@@ -231,14 +231,14 @@ class Partida {
     const f = this.A.fim, bikes = this.A.bikes;
     const venc = f.vencedor == null ? null : bikes[f.vencedor];
     const perdedor = venc ? bikes.find((b) => b !== venc) : null;
-    const quem = (b) => (b.ctrl === 'humano' ? 'Você' : b.nome);
-    const deQuem = (b) => (b.ctrl === 'humano' ? 'que você deixou' : `do ${b.nome}`);
-    const CAUSA = { parede: () => 'bateu na parede', proprio: () => 'bateu no próprio rastro', rastro: (v) => `bateu no rastro ${deQuem(v)}`, frente: () => 'bateu de frente' };
+    const quem = (b) => (b.ctrl === 'humano' ? 'You' : b.nome);
+    const deQuem = (b) => (b.ctrl === 'humano' ? 'your' : `${b.nome}'s`);
+    const CAUSA = { parede: () => 'hit the wall', proprio: () => 'hit its own trail', rastro: (v) => `hit ${deQuem(v)} trail`, frente: () => 'crashed head-on' };
     let motivo;
-    if (f.isoladas) motivo = `Regiões isoladas: ${quem(bikes[0])} ficou com ${f.espacos[0]} casas livres e ${quem(bikes[1])} com ${f.espacos[1]}. Vence quem tem mais espaço.`;
-    else if (f.tempo) motivo = 'Tempo esgotado: empate.';
-    else if (!venc) motivo = 'As duas motos bateram no mesmo passo: empate.';
-    else motivo = `${quem(perdedor)} ${(CAUSA[perdedor.causa] || (() => 'bateu'))(venc)}.`;
+    if (f.isoladas) motivo = `Isolated regions: ${quem(bikes[0])} has ${f.espacos[0]} free cells and ${quem(bikes[1])} has ${f.espacos[1]}. Most space wins.`;
+    else if (f.tempo) motivo = 'Time expired: draw.';
+    else if (!venc) motivo = 'Both bikes crashed on the same step: draw.';
+    else motivo = `${quem(perdedor)} ${(CAUSA[perdedor.causa] || (() => 'crashed'))(venc)}.`;
     const P = placarHoje();
     const contou = this.A.k >= 5;
     if (contou) {
@@ -274,22 +274,22 @@ function placarPublico() {
 
 function partida(id) {
   const p = PARTIDAS.get(String(id || ''));
-  if (!p) throw new HttpError(404, 'Essa partida já acabou. Comece outra!', 'sem_partida');
+  if (!p) throw new HttpError(404, 'This match is already over. Start another one!', 'sem_partida');
   return p;
 }
 
-// ---------------------------------------------------------------- rotas
+// ---------------------------------------------------------------- routes
 const app = createApp({ name: 'tron', publicDir: new URL('./public/', import.meta.url) });
 
 app.get('/api/info', () => ({ ok: true, W, H, placar: placarPublico(), tick: tickInicial(), ativas: [...PARTIDAS.values()].filter((p) => p.estado !== 'fim').length }));
 
 app.post('/api/partida', ({ body, ip }) => {
   const modo = String(body.modo || '');
-  if (!MODOS[modo]) throw new HttpError(400, 'Modo inválido. Use "humano", "robo" ou "jevjev".');
-  if (Date.now() < orcamentoAcabouAte) throw new HttpError(429, 'O orçamento de demonstração do Jev acabou por hoje. Volte amanhã!', 'budget_exhausted');
+  if (!MODOS[modo]) throw new HttpError(400, 'Invalid mode. Use "humano", "robo" or "jevjev".');
+  if (Date.now() < orcamentoAcabouAte) throw new HttpError(429, 'The Jev demo budget is exhausted for today. Come back tomorrow!', 'budget_exhausted');
   const minhas = [...PARTIDAS.values()].filter((p) => p.ip === ip && p.estado !== 'fim').sort((a, b) => a.criada - b.criada);
   while (minhas.length >= MAX_POR_IP) minhas.shift().encerrar('substituida');
-  if ([...PARTIDAS.values()].filter((p) => p.estado !== 'fim').length >= MAX_ATIVAS) throw new HttpError(429, 'A arena está lotada agora. Tente de novo em alguns segundos!', 'arena_lotada');
+  if ([...PARTIDAS.values()].filter((p) => p.estado !== 'fim').length >= MAX_ATIVAS) throw new HttpError(429, 'The arena is full right now. Try again in a few seconds!', 'arena_lotada');
   const p = new Partida(modo, ip);
   PARTIDAS.set(p.id, p);
   return { ok: true, id: p.id, modo, nomeModo: MODOS[modo].nome, W, H, T: p.T };
@@ -304,9 +304,9 @@ app.get('/api/partida/:id/sse', ({ params, sse }) => {
 
 app.post('/api/partida/:id/tecla', ({ params, body }) => {
   const p = partida(params.id);
-  if (p.modo !== 'humano') throw new HttpError(400, 'Neste modo você só assiste.');
+  if (p.modo !== 'humano') throw new HttpError(400, 'In this mode you can only watch.');
   const dir = Number(body.dir);
-  if (![0, 1, 2, 3].includes(dir)) throw new HttpError(400, 'Direção inválida.');
+  if (![0, 1, 2, 3].includes(dir)) throw new HttpError(400, 'Invalid direction.');
   const aceita = (p.estado === 'rodando' || p.estado === 'contagem') && p.teclaHumano(dir);
   return { ok: true, aceita, buffer: p.teclas.length };
 }, { rate: 400 });

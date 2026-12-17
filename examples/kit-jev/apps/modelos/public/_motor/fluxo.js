@@ -24,17 +24,17 @@ export function criar({ spec, area, decidir, contexto }) {
   const fila = el('div', { class: 'mj-fila-lista', 'aria-live': 'polite' });
   const nFila = el('span', { class: 'n', text: '0' });
   const orbe = el('div', { class: 'mj-orbe', html: BOLT });
-  const info = el('div', { class: 'mj-nucleo-info', html: 'esperando<br>o primeiro lote' });
+  const info = el('div', { class: 'mj-nucleo-info', html: 'waiting for<br>the first batch' });
   const placar = el('div', { class: 'mj-placar mj-painel-box' });
   const kFeitos = el('b', { text: '0' }), kDec = el('b', { text: '0' }), kCusto = el('b', { text: 'US$ 0' }), kMil = el('b', { text: '—' });
   placar.append(
-    el('span', { class: 'k' }, [F.rotuloFeitos || 'itens decididos', kFeitos]),
+    el('span', { class: 'k' }, [F.rotuloFeitos || 'decided items', kFeitos]),
     el('span', { class: 'k' }, ['decisions', kDec]),
-    el('span', { class: 'k' }, ['custo', kCusto]),
+    el('span', { class: 'k' }, ['cost', kCusto]),
     el('span', { class: 'k', title: 'How much it would cost to decide 1 million items like this' }, ['1 million costs', kMil]),
   );
-  const entradaTxt = el('textarea', { placeholder: (F.entrada && F.entrada.placeholder) || 'Cole um item seu e o Jev decide na hora…', 'aria-label': (F.entrada && F.entrada.rotulo) || 'Seu item' });
-  const btEntrada = el('button', { class: 'mj-btn mj-btn--primario', type: 'button' }, [(F.entrada && F.entrada.botao) || 'Decidir']);
+  const entradaTxt = el('textarea', { placeholder: (F.entrada && F.entrada.placeholder) || 'Paste your own item and Jev decides right away…', 'aria-label': (F.entrada && F.entrada.rotulo) || 'Your item' });
+  const btEntrada = el('button', { class: 'mj-btn mj-btn--primario', type: 'button' }, [(F.entrada && F.entrada.botao) || 'Decide']);
   const entrada = el('form', { class: 'mj-entrada mj-painel-box', onsubmit: (e) => { e.preventDefault(); decidirMeu(); } }, [entradaTxt, btEntrada]);
   entradaTxt.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); decidirMeu(); } });
 
@@ -43,7 +43,7 @@ export function criar({ spec, area, decidir, contexto }) {
   if (spec.editavel && layout !== 'feed') {
     prefs = el('textarea', { 'aria-label': spec.editavel.rotulo || 'Rules', style: { width: '100%', minHeight: '180px', borderRadius: '10px', border: '1px solid var(--mj-borda2)', background: 'var(--mj-bg)', color: 'var(--mj-texto)', font: '13px/1.5 var(--mj-f)', padding: '10px' } });
     prefs.value = contexto[spec.editavel.campo] || '';
-    entrada.prepend(el('button', { class: 'mj-btn mj-btn--ghost', type: 'button', title: 'Edit the rules Jev uses', onclick: () => modal(spec.editavel.rotulo || 'Rules', el('div', {}, [el('p', { class: 'dim', text: spec.editavel.ajuda || 'Jev reads this text at every decision. Change it and press ▶ again.' }), prefs]), { largo: true }) }, ['✎ ' + (spec.editavel.botao || 'Regras')]));
+    entrada.prepend(el('button', { class: 'mj-btn mj-btn--ghost', type: 'button', title: 'Edit the rules Jev uses', onclick: () => modal(spec.editavel.rotulo || 'Rules', el('div', {}, [el('p', { class: 'dim', text: spec.editavel.ajuda || 'Jev reads this text at every decision. Change it and press ▶ again.' }), prefs]), { largo: true }) }, ['✎ ' + (spec.editavel.botao || 'Rules')]));
   }
   if (layout === 'colunas') montarColunas();
   else if (layout === 'feed') montarFeed();
@@ -86,7 +86,7 @@ export function criar({ spec, area, decidir, contexto }) {
     feed = el('div', { class: 'mj-feed', 'aria-live': 'polite' });
     kMost = el('b', { text: '0' }); kEsc = el('b', { text: '0' });
     const ED = spec.editavel;
-    if (ED) { prefs = el('textarea', { 'aria-label': ED.rotulo || 'Suas regras', style: { width: '100%', minHeight: '150px', borderRadius: '10px', border: '1px solid var(--mj-borda2)', background: 'var(--mj-bg)', color: 'var(--mj-texto)', font: '13px/1.5 var(--mj-f)', padding: '10px', resize: 'vertical' } }); prefs.value = contexto[ED.campo] || ''; }
+    if (ED) { prefs = el('textarea', { 'aria-label': ED.rotulo || 'Your rules', style: { width: '100%', minHeight: '150px', borderRadius: '10px', border: '1px solid var(--mj-borda2)', background: 'var(--mj-bg)', color: 'var(--mj-texto)', font: '13px/1.5 var(--mj-f)', padding: '10px', resize: 'vertical' } }); prefs.value = contexto[ED.campo] || ''; }
     const lado = el('aside', { class: 'mj-painel' }, [
       ED ? el('div', { class: 'mj-widget mj-painel-box' }, [el('h4', { text: ED.rotulo || 'Your rules (Jev reads this)' }), prefs, el('p', { class: 'dim', style: { fontSize: '12px', margin: '8px 0 0' }, text: ED.ajuda || 'Change the text and press ▶ again: Jev decides with the new rules.' })]) : null,
       el('div', { class: 'mj-widget mj-painel-box' }, [el('h4', { text: 'Placar' }), el('div', { class: 'mj-contadores' }, [
@@ -175,7 +175,7 @@ export function criar({ spec, area, decidir, contexto }) {
 
   function detalhe(item, resp) {
     const box = el('div', { class: 'mj-detalhe-dec' });
-    box.append(el('div', { class: 'bloco' }, [el('h4', { text: (F.rotuloItem || spec.rotuloItem || 'Item') + ' enviado ao Jev' }), el('p', { style: { margin: 0, whiteSpace: 'pre-wrap', fontSize: '13.5px' }, text: textoDe(item) })]));
+    box.append(el('div', { class: 'bloco' }, [el('h4', { text: (F.rotuloItem || spec.rotuloItem || 'Item') + ' sent to Jev' }), el('p', { style: { margin: 0, whiteSpace: 'pre-wrap', fontSize: '13.5px' }, text: textoDe(item) })]));
     if (!resp) { box.append(el('p', { class: 'dim', text: 'Jev has not decided this item yet.' })); modal('Detail', box); return; }
     for (const d of decs) {
       const a = resp[d.id]; if (!a) continue;
@@ -187,7 +187,7 @@ export function criar({ spec, area, decidir, contexto }) {
         const nv = listaNiveis(d);
         b.append(medidor(a, nv, { inverter: d.inverter }), barras(a.probabilities, { rotulos: Object.fromEntries(nv.map((n, i) => [String(i), n.rotulo])) }));
       } else {
-        b.append(el('div', { style: { display: 'flex', alignItems: 'center', gap: '10px' } }, [anel(a.noul, { tamanho: 44 }), el('span', { text: `chance de "sim": ${fmt.pct(a.noul, 1)}` })]));
+        b.append(el('div', { style: { display: 'flex', alignItems: 'center', gap: '10px' } }, [anel(a.noul, { tamanho: 44 }), el('span', { text: `chance of "yes": ${fmt.pct(a.noul, 1)}` })]));
       }
       box.append(b);
     }
@@ -213,17 +213,17 @@ export function criar({ spec, area, decidir, contexto }) {
   // ---------- decidir um lote ----------
   async function decidirLote(itens, nos) {
     nos.forEach((n) => n.classList.add('pensando'));
-    nucleo(true, `<b>${itens.length}</b> ${itens.length === 1 ? 'item' : 'itens'} no lote<br>${itens.length * decs.filter((d) => d.papel !== 'so-tela').length} perguntas`);
+    nucleo(true, `<b>${itens.length}</b> ${itens.length === 1 ? 'item' : 'items'} in the batch<br>${itens.length * decs.filter((d) => d.papel !== 'so-tela').length} questions`);
     let r;
     try {
-      r = await decidir({ itens: itens.map((it) => (it.__meu ? { texto: it.texto, chave: it.id } : { ref: it.id, chave: it.id })), ajustes: prefs && spec.editavel && prefs.value !== (contexto[spec.editavel.campo] || '') ? prefs.value : undefined }, `lote de ${itens.length}`);
+      r = await decidir({ itens: itens.map((it) => (it.__meu ? { texto: it.texto, chave: it.id } : { ref: it.id, chave: it.id })), ajustes: prefs && spec.editavel && prefs.value !== (contexto[spec.editavel.campo] || '') ? prefs.value : undefined }, `batch of ${itens.length}`);
     } catch (e) {
       nos.forEach((n) => n.classList.remove('pensando'));
       nucleo(false, 'Jev did not answer<br>try again');
       throw e;
     }
     atualizarPlacar(r, itens.length);
-    nucleo(false, `lote de <b>${itens.length}</b><br><b>${fmt.ms(r.latencia_ms)}</b> · ${fmt.usd(r.custo)}`);
+    nucleo(false, `batch of <b>${itens.length}</b><br><b>${fmt.ms(r.latencia_ms)}</b> · ${fmt.usd(r.custo)}`);
     return r;
   }
 
@@ -322,7 +322,7 @@ export function criar({ spec, area, decidir, contexto }) {
     const t = entradaTxt.value.trim();
     if (!t || ocupado) return;
     ocupado = true; btEntrada.disabled = true;
-    const it = { id: 'meu-' + Date.now(), texto: t, __meu: true, [campos.titulo]: 'Seu item' };
+    const it = { id: 'meu-' + Date.now(), texto: t, __meu: true, [campos.titulo]: 'Your item' };
     if (campos.texto !== 'texto') it[campos.texto] = t;
     try {
       if (layout === 'feed') {
@@ -345,7 +345,7 @@ export function criar({ spec, area, decidir, contexto }) {
       el('div', { class: 'pc' }, [el('span', { class: 'av', text: v('avatar') || '🙂' }), el('div', {}, [el('b', { text: v('titulo') || 'You' }), el('span', { text: [v('subtitulo'), v('meta')].filter(Boolean).join(' · ') })])]),
       el('div', { class: 'pt', text: v('texto') || item.texto || '' }),
       el('div', { class: 'chips' }),
-      el('div', { class: 'faixa-esc' }, [el('span', { text: 'Escondido pelo Jev' }), el('button', { class: 'mj-btn mj-btn--sm mj-btn--ghost', type: 'button', onclick: () => no.classList.remove('escondido') }, ['mostrar mesmo assim'])]),
+      el('div', { class: 'faixa-esc' }, [el('span', { text: 'Hidden by Jev' }), el('button', { class: 'mj-btn mj-btn--sm mj-btn--ghost', type: 'button', onclick: () => no.classList.remove('escondido') }, ['show anyway'])]),
     ]);
     return no;
   }
@@ -362,7 +362,7 @@ export function criar({ spec, area, decidir, contexto }) {
     if (feed) { feed.innerHTML = ''; kMost.textContent = '0'; kEsc.textContent = '0'; }
     if (trilho) trilho.querySelectorAll('.mj-seg').forEach((s) => { s.style.background = ''; s.textContent = ''; s.classList.remove('estrela', 'pensando'); });
     if (listaLinha) listaLinha.innerHTML = '';
-    nucleo(false, 'esperando<br>o primeiro lote');
+    nucleo(false, 'waiting for<br>the first batch');
   }
 
   async function tocar(sinal) {
@@ -409,10 +409,10 @@ export function criar({ spec, area, decidir, contexto }) {
   function mostrarResumo(msTotal) {
     const extra = typeof spec.resumoExtra === 'function' ? (() => { try { return spec.resumoExtra(estado.extra, estado, contexto) || []; } catch { return []; } })() : [];
     resumoEl = el('div', { class: 'mj-resumo', role: 'status' }, [
-      el('span', { class: 'k destaque' }, [F.rotuloFeitos || 'itens', el('b', { text: fmt.int(estado.feitos) })]),
+      el('span', { class: 'k destaque' }, [F.rotuloFeitos || 'items', el('b', { text: fmt.int(estado.feitos) })]),
       el('span', { class: 'k' }, ['Jev decisions', el('b', { text: fmt.int(estado.decisoes) })]),
       el('span', { class: 'k' }, ['tempo de Jev', el('b', { text: fmt.s(estado.ms) })]),
-      el('span', { class: 'k' }, ['custo', el('b', { text: fmt.usd(estado.custo) })]),
+      el('span', { class: 'k' }, ['cost', el('b', { text: fmt.usd(estado.custo) })]),
       ...extra.map((x) => el('span', { class: 'k' }, [x.rotulo, el('b', { class: String(x.valor).length > 12 ? 'texto' : '', text: x.valor })])),
       el('button', { class: 'mj-btn mj-btn--sm', type: 'button', onclick: () => { resumoEl.remove(); resumoEl = null; } }, ['✕']),
     ]);

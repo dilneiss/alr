@@ -20,11 +20,11 @@ export function criar({ spec, area, decidir, contexto }) {
   }
 
   // ---------- editor ----------
-  const campo = el('textarea', { placeholder: A.placeholder || 'Escreva aqui…', 'aria-label': A.rotulo || 'Texto', spellcheck: 'false', class: A.mono ? 'mono' : '' });
+  const campo = el('textarea', { placeholder: A.placeholder || 'Write here…', 'aria-label': A.rotulo || 'Text', spellcheck: 'false', class: A.mono ? 'mono' : '' });
   const estadoJev = el('span', { class: 'mj-estado-jev' }, [el('i'), el('span', { text: 'waiting for you to type' })]);
   const cab = el('div', { class: 'mj-editor-cab' }, [el('span', { class: 'bolas' }, [el('i'), el('i'), el('i')]), el('span', { text: A.janela || spec.titulo }), el('span', { style: { marginLeft: 'auto' } }, [estadoJev])]);
   const campos = A.cabecalho ? el('div', { class: 'mj-editor-campos' }, Object.entries(A.cabecalho).map(([k, v]) => el('div', {}, [el('span', { text: k }), el('b', { text: v, style: { fontWeight: 500 } })]))) : null;
-  const botoesEx = el('div', { class: 'mj-exemplos' }, exemplos.map((ex, i) => el('button', { class: 'mj-btn mj-btn--sm', type: 'button', onclick: () => usarExemplo(i) }, [ex.titulo || `Exemplo ${i + 1}`])));
+  const botoesEx = el('div', { class: 'mj-exemplos' }, exemplos.map((ex, i) => el('button', { class: 'mj-btn mj-btn--sm', type: 'button', onclick: () => usarExemplo(i) }, [ex.titulo || `Example ${i + 1}`])));
   const editor = el('section', { class: 'mj-editor mj-painel-box skin-' + (A.skin || 'padrao') }, [
     cab, campos, campo,
     el('div', { class: 'mj-editor-pe' }, [el('span', { class: 'dim', text: A.dica || 'Jev re-evaluates at every typing pause.' }), botoesEx]),
@@ -83,7 +83,7 @@ export function criar({ spec, area, decidir, contexto }) {
     catch { marcar('', 'failed — try again'); return null; }
     if (meu !== seq) return r; // chegou uma resposta mais nova
     ultimoTexto = texto; ultima = r;
-    marcar('ok', `decidido em ${fmt.ms(r.latencia_ms)}`);
+    marcar('ok', `decided in ${fmt.ms(r.latencia_ms)}`);
     pintar(r, texto);
     const p = el('span', { class: 'ponto', html: `<b>${fmt.ms(r.latencia_ms)}</b>` });
     trilha.append(p); while (trilha.children.length > 18) trilha.children[1].remove();
@@ -126,7 +126,7 @@ export function criar({ spec, area, decidir, contexto }) {
       } else if (d.papel === 'alerta') {
         const lim = d.limiar ?? 0.5;
         w.innerHTML = '';
-        if (a.noul >= lim) w.append(el('div', { class: 'mj-alerta-box' }, [el('span', { class: 'ic', text: d.icone || '⚠️' }), el('div', {}, [el('b', { text: d.mensagem || d.rotulo || d.titulo }), el('div', { class: 'dim', style: { fontSize: '12.5px' }, text: `${fmt.pct(a.noul)} de chance · ${d.pergunta}` })])]));
+        if (a.noul >= lim) w.append(el('div', { class: 'mj-alerta-box' }, [el('span', { class: 'ic', text: d.icone || '⚠️' }), el('div', {}, [el('b', { text: d.mensagem || d.rotulo || d.titulo }), el('div', { class: 'dim', style: { fontSize: '12.5px' }, text: `${fmt.pct(a.noul)} chance · ${d.pergunta}` })])]));
         else if (d.mensagemOk) w.append(el('div', { class: 'mj-alerta-box ok' }, [el('span', { class: 'ic', text: '✅' }), el('div', { text: d.mensagemOk })]));
       }
     }

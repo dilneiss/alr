@@ -1,17 +1,17 @@
-// Motor do Tron: arena, colisões, sensores (flood fill + território) e o robô clássico.
-// O Jev recebe os sensores de cada opção (reto/esquerda/direita) e ESCOLHE; nada aqui decide pelo Jev,
-// exceto o "robô clássico" (adversário) e o fallback honesto quando a decisão do Jev chega atrasada.
+// Tron engine: arena, collisions, sensors (flood fill + territory) and the classic bot.
+// Jev receives the sensors for each option (straight/left/right) and CHOOSES; nothing here decides for Jev,
+// except the "classic bot" (opponent) and the honest fallback when Jev's decision arrives late.
 
 export const W = 48, H = 32;
 export const DIRS = [[0, -1], [1, 0], [0, 1], [-1, 0]]; // 0 norte (cima), 1 leste, 2 sul, 3 oeste
-export const DIR_NOME = ['norte (para cima)', 'leste (para a direita)', 'sul (para baixo)', 'oeste (para a esquerda)'];
+export const DIR_NOME = ['north (up)', 'east (right)', 'south (down)', 'west (left)'];
 export const MOVES = { seguir_reto: 0, virar_esquerda: 3, virar_direita: 1 };
 export const MOVE_IDS = Object.keys(MOVES);
 const idx = (x, y) => y * W + x;
 const dentro = (x, y) => x >= 0 && y >= 0 && x < W && y < H;
 
-// ------------------------------------------------------------------ partida
-// Largadas sorteadas (frente a frente), nunca simétricas: com estados espelhados, dois Jevs jogariam espelhado.
+// ------------------------------------------------------------------ match
+// Random starts (facing each other), never symmetric: with mirrored states, two Jevs would play mirrored.
 export function largadas(rnd = Math.random) {
   const r = (a, b) => a + Math.floor(rnd() * (b - a + 1));
   for (;;) {
@@ -34,7 +34,7 @@ export function destino(b, move) {
   return { d, x: b.x + DIRS[d][0], y: b.y + DIRS[d][1] };
 }
 
-// Aplica um passo simultâneo. moves[i] = 'seguir_reto' | 'virar_esquerda' | 'virar_direita'.
+// Applies a simultaneous step. moves[i] = 'seguir_reto' | 'virar_esquerda' | 'virar_direita'.
 export function passo(A, moves) {
   A.k++;
   const vivos = A.bikes.filter((b) => b.vivo);
@@ -60,7 +60,7 @@ export function passo(A, moves) {
   return mortes.map((m) => ({ i: m.b.i, causa: m.causa }));
 }
 
-// ------------------------------------------------------------------ busca em largura
+// ------------------------------------------------------------------ breadth-first search
 const Q = new Int32Array(W * H);
 function bfs(board, sx, sy, dist0, bloqueio = -1) {
   const dist = new Int16Array(W * H).fill(-1);
@@ -77,7 +77,7 @@ function bfs(board, sx, sy, dist0, bloqueio = -1) {
   return { dist, n: t };
 }
 
-// ------------------------------------------------------------------ sensores de uma moto
+// ------------------------------------------------------------------ sensors for one bike
 export function sensores(A, bi) {
   const b = A.bikes[bi];
   const o = A.bikes.find((x) => x.i !== bi);
@@ -88,7 +88,7 @@ export function sensores(A, bi) {
     const n = destino(b, id);
     if (!dentro(n.x, n.y) || A.board[idx(n.x, n.y)]) {
       const cel = dentro(n.x, n.y) ? A.board[idx(n.x, n.y)] : 0;
-      opcoes[id] = { bate: true, motivo: !dentro(n.x, n.y) ? 'na parede' : cel === b.i + 1 ? 'no próprio rastro' : 'no rastro do oponente' };
+      opcoes[id] = { bate: true, motivo: !dentro(n.x, n.y) ? 'into the wall' : cel === b.i + 1 ? 'into its own trail' : 'into the opponent trail' };
       continue;
     }
     const c = idx(n.x, n.y);
@@ -96,7 +96,7 @@ export function sensores(A, bi) {
     const meu = bfs(A.board, n.x, n.y, 1);
     let reta = 0; { let x = n.x + DIRS[n.d][0], y = n.y + DIRS[n.d][1]; while (dentro(x, y) && !A.board[idx(x, y)]) { reta++; x += DIRS[n.d][0]; y += DIRS[n.d][1]; } }
     A.board[c] = 0;
-    // espaço: casas vazias alcançáveis a partir da casa nova (inclui a própria)
+    // space: empty cells reachable from the new cell (including itself)
     let espaco = 1, terr = 1, terrOp = 0, contato = false;
     const md = meu.dist;
     for (let v = 0; v < W * H; v++) if (md[v] > 1) espaco++;
@@ -126,14 +126,14 @@ export function sensores(A, bi) {
       frente: dx * f[0] + dy * f[1],
       esquerda: dx * l[0] + dy * l[1],
       distancia: Math.abs(dx) + Math.abs(dy),
-      direcao: ['a mesma direção que você', 'para a sua direita', 'na direção contrária à sua', 'para a sua esquerda'][rel],
+      direcao: ['the same direction as you', 'to your right', 'opposite your direction', 'to your left'][rel],
     };
   }
   return { opcoes, oponente };
 }
 
-// ------------------------------------------------------------------ robô clássico (e fallback)
-// Heurística clássica de Tron: nunca bater, maximizar o espaço acessível, preferir seguir reto.
+// ------------------------------------------------------------------ classic bot (and fallback)
+// Classic Tron heuristic: never crash, maximize reachable space, prefer going straight.
 export function roboClassico(A, bi, s = sensores(A, bi)) {
   let best = 'seguir_reto', score = -Infinity;
   for (const id of MOVE_IDS) {
@@ -144,8 +144,8 @@ export function roboClassico(A, bi, s = sensores(A, bi)) {
   return best;
 }
 
-// ------------------------------------------------------------------ regiões isoladas (fim antecipado)
-// Se as motos ficam em regiões que não se tocam, a partida é decidida pelo espaço de cada uma.
+// ------------------------------------------------------------------ isolated regions (early finish)
+// If the bikes end up in regions that do not touch, the match is decided by each one's space.
 export function espacoDaMoto(A, bi) {
   const b = A.bikes[bi];
   let melhor = 0;
@@ -164,16 +164,16 @@ export function isoladas(A) {
   return true;
 }
 
-// ------------------------------------------------------------------ o que vai para o Jev
+// ------------------------------------------------------------------ what goes to Jev
 function textoOponente(op, cor) {
-  if (!op) return 'sem oponente';
-  if (!op.vivo) return `a moto ${cor} já bateu`;
-  const fr = op.frente === 0 ? 'na sua altura' : op.frente > 0 ? `${op.frente} casas à frente` : `${-op.frente} casas atrás`;
-  const lado = op.esquerda === 0 ? 'na mesma linha' : op.esquerda > 0 ? `${op.esquerda} à esquerda` : `${-op.esquerda} à direita`;
-  return `moto ${cor}: ${fr} e ${lado} (distância ${op.distancia}), indo ${op.direcao}`;
+  if (!op) return 'no opponent';
+  if (!op.vivo) return `bike ${cor} already crashed`;
+  const fr = op.frente === 0 ? 'level with you' : op.frente > 0 ? `${op.frente} cells ahead` : `${-op.frente} cells behind`;
+  const lado = op.esquerda === 0 ? 'on the same line' : op.esquerda > 0 ? `${op.esquerda} to the left` : `${-op.esquerda} to the right`;
+  return `bike ${cor}: ${fr} and ${lado} (distance ${op.distancia}), heading ${op.direcao}`;
 }
 
-// Visão de uma moto: sensores de cada opção, já calculados pelo código (o Jev só compara e escolhe).
+// View for one bike: sensors for each option, already computed by code (Jev only compares and chooses).
 export function visaoMoto(A, bi, s = sensores(A, bi)) {
   const b = A.bikes[bi];
   const o = A.bikes.find((x) => x.i !== bi);
@@ -182,9 +182,9 @@ export function visaoMoto(A, bi, s = sensores(A, bi)) {
   const opcoes = {};
   for (const id of MOVE_IDS) {
     const x = s.opcoes[id];
-    if (x.bate) { opcoes[id] = `BATE ${x.motivo} (derrota)`; continue; }
+    if (x.bate) { opcoes[id] = `CRASHES ${x.motivo} (defeat)`; continue; }
     opcoes[id] = {
-      casa: x.risco_de_frente ? 'livre, mas o oponente pode entrar nela junto: risco de batida de frente' : 'livre',
+      casa: x.risco_de_frente ? 'free, but the opponent may enter it at the same time: head-on crash risk' : 'free',
       espaco: x.espaco,
       beco: x.espaco < Math.min(60, maxEsp * 0.6),
       territorio: x.territorio,
@@ -195,34 +195,34 @@ export function visaoMoto(A, bi, s = sensores(A, bi)) {
   }
   const separados = livres.length > 0 && livres.every((id) => s.opcoes[id].separados);
   return {
-    voce: `moto ${b.cor} na coluna ${b.x + 1} de ${W} e linha ${b.y + 1} de ${H}, indo para o ${DIR_NOME[b.dir]}`,
+    voce: `bike ${b.cor} at column ${b.x + 1} of ${W} and row ${b.y + 1} of ${H}, heading ${DIR_NOME[b.dir]}`,
     oponente: textoOponente(s.oponente, o ? o.cor : ''),
-    situacao: !o || !o.vivo ? 'sozinho na arena' : separados ? 'regiões separadas: só importa o espaço' : 'disputando a mesma região',
+    situacao: !o || !o.vivo ? 'alone in the arena' : separados ? 'separate regions: only space matters' : 'contesting the same region',
     opcoes,
   };
 }
 
-export const REGRAS = 'Tron 48×32: cada moto deixa rastro; bater na parede ou em qualquer rastro é derrota; duas motos na mesma casa batem as duas. espaco = casas que você ainda alcança; territorio = casas que você alcança antes do oponente.';
+export const REGRAS = 'Tron 48×32: every bike leaves a trail; hitting the wall or any trail is defeat; two bikes in the same cell crash both. espaco = cells you can still reach; territorio = cells you reach before the opponent.';
 
 export function perguntasMoto(cor, chave = '') {
   const s = chave ? `_${chave}` : '';
   return {
     [`movimento${s}`]: {
       type: 'choice',
-      instructions: `Você pilota a moto ${cor}. Escolha o movimento deste passo: nunca uma opção que BATE; evite risco de batida de frente e beco; prefira mais espaço; com espaços parecidos, prefira mais vantagem de território (cortar o oponente).`,
+      instructions: `You pilot bike ${cor}. Choose this step's move: never an option that CRASHES; avoid head-on crash risk and dead ends; prefer more space; with similar space, prefer more territory advantage (cut off the opponent).`,
       criteria: {
-        seguir_reto: 'Seguir reto: manter a direção',
-        virar_esquerda: 'Virar à esquerda',
-        virar_direita: 'Virar à direita',
+        seguir_reto: 'Go straight: keep the direction',
+        virar_esquerda: 'Turn left',
+        virar_direita: 'Turn right',
       },
     },
     [`modo${s}`]: {
       type: 'choice',
-      instructions: `Qual estratégia descreve o momento da moto ${cor}?`,
+      instructions: `Which strategy describes bike ${cor}'s moment?`,
       criteria: {
-        sobreviver: 'Sobreviver: regiões separadas, espaço apertado ou becos por perto; o foco é não bater',
-        atacar: 'Atacar: disputando a região, alguma opção dá vantagem de território clara; cortar o caminho do oponente',
-        fugir: 'Fugir: oponente a poucas casas ou risco de batida de frente; abrir distância',
+        sobreviver: 'Survive: separate regions, tight space or dead ends nearby; the focus is not crashing',
+        atacar: 'Attack: contesting the region, some option gives a clear territory advantage; cut off the opponent',
+        fugir: 'Escape: opponent a few cells away or head-on crash risk; open distance',
       },
     },
   };

@@ -21,7 +21,7 @@
     <div class="cv-logo"><span class="cv-logo-ico" data-px="cidade"></span><h1>Living City</h1></div>
     <p class="cv-lead"><span>Every in-game hour, <b>all 48 residents decide together in a single call to Jev</b> — in ~0.5 s and for less than US$ 0.001.</span></p>
     <div class="cv-clock" id="relogio" aria-live="polite">
-      <div class="cv-time" title="Hora do jogo: 1 hora a cada ~4 segundos">
+      <div class="cv-time" title="Game time: 1 hour every ~4 seconds">
         <div class="cv-hour" id="hora">--:--</div>
         <div class="cv-hourbar" aria-hidden="true"><i id="anel"></i></div>
       </div>
@@ -47,7 +47,7 @@
           </div>
           <form class="cv-free" id="livre-form" autocomplete="off">
             <label class="cv-lbl" for="livre">Custom event</label>
-            <input class="cv-field" id="livre" maxlength="100" placeholder="“chegou um circo no parque”" aria-label="Custom event (up to 100 characters)">
+            <input class="cv-field" id="livre" maxlength="100" placeholder="“a circus arrived in the park”" aria-label="Custom event (up to 100 characters)">
             <div class="row2">
               <span class="cnt" id="livre-n">0/100</span>
               <button class="btn btn--padrao" id="livre-go" type="submit" title="Jev reads the text, finds the place, and residents react"><span class="ico" data-px="megafone"></span>Trigger</button>
@@ -69,7 +69,7 @@
       </section>
     </div>
 
-    <!-- centro: a janela do jogo (o mapa) e o jornal em faixa -->
+    <!-- center: the game window (the map) and the newspaper strip -->
     <div class="cv-col cv-col--c">
       <section class="win cv-mapwin" style="--i:2" aria-labelledby="t-mapa">
         <header class="win-t">
@@ -121,7 +121,7 @@
       </section>
     </div>
 
-    <!-- coluna da direita: a ficha do morador e o censo -->
+    <!-- right column: resident profile and census -->
     <div class="cv-col cv-col--r">
       <section class="win cv-fichawin" style="--i:3" aria-labelledby="t-ficha">
         <header class="win-t"><span class="win-ico" data-px="ficha"></span><h2 id="t-ficha">Resident profile</h2></header>

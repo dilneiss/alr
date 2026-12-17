@@ -18,40 +18,40 @@
   const icoLugar = (l) => Pix.svg(Pix.LUGAR[l] || (CidadeMapa.isHouse(l) ? 'casa' : 'mapa'));
   const icoEvento = (tipo) => Pix.svg(Pix.EVENTO[tipo] || 'megafone');
   const ATV_AGORA = {
-    dormir: 'Dormindo', trabalhar: 'Trabalhando', comer_no_restaurante: 'Comendo no restaurante', cozinhar_em_casa: 'Cozinhando em casa',
-    fazer_compras: 'Fazendo compras', socializar_na_praca: 'Na praça', tomar_cafe: 'Tomando café', treinar_na_academia: 'Treinando',
-    ir_ao_bar: 'No bar', ir_ao_medico: 'No médico', descansar_em_casa: 'Descansando em casa', passear_no_parque: 'Passeando no parque',
+    dormir: 'Sleeping', trabalhar: 'Working', comer_no_restaurante: 'Eating at the restaurant', cozinhar_em_casa: 'Cooking at home',
+    fazer_compras: 'Shopping', socializar_na_praca: 'In the square', tomar_cafe: 'Having coffee', treinar_na_academia: 'Working out',
+    ir_ao_bar: 'At the bar', ir_ao_medico: 'At the doctor', descansar_em_casa: 'Resting at home', passear_no_parque: 'Walking in the park',
   };
   const ATV_CURTO = {
-    dormir: 'dormir', trabalhar: 'trabalhar', comer_no_restaurante: 'comer fora', cozinhar_em_casa: 'cozinhar', fazer_compras: 'ir ao mercado',
-    socializar_na_praca: 'ir à praça', tomar_cafe: 'tomar café', treinar_na_academia: 'treinar', ir_ao_bar: 'ir ao bar', ir_ao_medico: 'ir ao médico',
-    descansar_em_casa: 'descansar', passear_no_parque: 'passear no parque',
+    dormir: 'sleep', trabalhar: 'work', comer_no_restaurante: 'eat out', cozinhar_em_casa: 'cook', fazer_compras: 'go to the market',
+    socializar_na_praca: 'go to the square', tomar_cafe: 'have coffee', treinar_na_academia: 'work out', ir_ao_bar: 'go to the bar', ir_ao_medico: 'see a doctor',
+    descansar_em_casa: 'rest', passear_no_parque: 'walk in the park',
   };
   function verbo(atv, hora, p) {
-    const refeicao = hora >= 5 && hora < 10 ? 'o café da manhã' : hora >= 11 && hora < 15 ? 'o almoço' : hora >= 18 && hora < 23 ? 'o jantar' : null;
+    const refeicao = hora >= 5 && hora < 10 ? 'breakfast' : hora >= 11 && hora < 15 ? 'lunch' : hora >= 18 && hora < 23 ? 'dinner' : null;
     switch (atv) {
-      case 'dormir': return 'foi dormir';
-      case 'trabalhar': return p && p.estudante ? 'foi para a aula' : 'foi trabalhar';
-      case 'comer_no_restaurante': return hora >= 11 && hora < 15 ? 'foi almoçar no restaurante' : hora >= 18 ? 'foi jantar no restaurante' : 'foi comer no restaurante';
-      case 'cozinhar_em_casa': return refeicao ? `fez ${refeicao} em casa` : 'cozinhou em casa';
-      case 'fazer_compras': return 'foi ao mercado';
-      case 'socializar_na_praca': return S.eventos.some((e) => e.tipo === 'show') ? 'foi ao show na praça 🎸' : 'foi à praça';
-      case 'tomar_cafe': return 'foi tomar café';
-      case 'treinar_na_academia': return 'foi treinar';
-      case 'ir_ao_bar': return 'foi ao bar';
-      case 'ir_ao_medico': return 'foi ao médico';
-      case 'descansar_em_casa': return 'foi descansar em casa';
-      case 'passear_no_parque': return 'foi passear no parque';
+      case 'dormir': return 'went to sleep';
+      case 'trabalhar': return p && p.estudante ? 'went to class' : 'went to work';
+      case 'comer_no_restaurante': return hora >= 11 && hora < 15 ? 'went out for lunch at the restaurant' : hora >= 18 ? 'went out for dinner at the restaurant' : 'went to eat at the restaurant';
+      case 'cozinhar_em_casa': return refeicao ? `made ${refeicao} at home` : 'cooked at home';
+      case 'fazer_compras': return 'went to the market';
+      case 'socializar_na_praca': return S.eventos.some((e) => e.tipo === 'show') ? 'went to the concert in the square 🎸' : 'went to the square';
+      case 'tomar_cafe': return 'went for coffee';
+      case 'treinar_na_academia': return 'went to work out';
+      case 'ir_ao_bar': return 'went to the bar';
+      case 'ir_ao_medico': return 'went to the doctor';
+      case 'descansar_em_casa': return 'went to rest at home';
+      case 'passear_no_parque': return 'went for a walk in the park';
       default: return atv;
     }
   }
   const hh = (t) => String(((t % 24) + 24) % 24).padStart(2, '0') + ':00';
-  const usd5 = (v) => (v == null ? '—' : 'US$ ' + v.toFixed(5).replace('.', ','));
+  const usd5 = (v) => (v == null ? '—' : 'US$ ' + v.toFixed(5));
   const LED = '<i class="led" aria-hidden="true"></i>';
   const pulsoHora = (u) => `${LED}<span><b>${u.n}</b> decisions in <b>${fmt.ms(u.latency_ms)}</b></span><small>1 call to Jev · <b>${usd5(u.cost)}</b></small>`;
   const primeiroNome = (p) => (p ? p.nome : '?');
-  const profCurta = (p) => (p ? p.prof.replace(/ (do|da|que) .*/, '') : '');
-  function onde(row) { if (!row) return ''; return CidadeMapa.isHouse(row.l) ? 'em casa' : (PL_NOME[row.l] ? 'em: ' + PL_NOME[row.l] : ''); }
+  const profCurta = (p) => (p ? p.prof : '');
+  function onde(row) { if (!row) return ''; return CidadeMapa.isHouse(row.l) ? 'at home' : (PL_NOME[row.l] ? 'at: ' + PL_NOME[row.l] : ''); }
 
   // ------------------------------------------------------------------ mapa
   const tip = $('tip'), pop = $('pop');
@@ -69,7 +69,7 @@
         const nome = CidadeMapa.placeNome(lugar);
         html = CidadeMapa.isHouse(lugar)
           ? `${icoLugar('casa')}<b>${escapeHtml(nome)}</b> — ${escapeHtml(S.ordem.filter((i) => S.perfis[i].casa === lugar).map((i) => S.perfis[i].nome).join(', '))}`
-          : `${icoLugar(lugar)}<b>${escapeHtml(nome)}</b> — ${ids.length} ${ids.length === 1 ? 'pessoa' : 'pessoas'} · clique para ver quem`;
+          : `${icoLugar(lugar)}<b>${escapeHtml(nome)}</b> — ${ids.length} ${ids.length === 1 ? 'person' : 'people'} · click to see who is here`;
       }
       tip.innerHTML = html; tip.hidden = false;
       tip.style.left = clampN(ev.clientX - r.left, 90, r.width - 90) + 'px'; tip.style.top = (ev.clientY - r.top) + 'px';
@@ -181,9 +181,9 @@
       up.className = 'up' + (d < 0 ? ' dn' : '');
       t.classList.toggle('hot', evLug.has(l));
       t.classList.remove('mudou'); if (d !== 0) { void t.offsetWidth; t.classList.add('mudou'); }
-      t.title = `${PL_NOME[l]}: ${n} ${n === 1 ? 'pessoa' : 'pessoas'} agora`;
+      t.title = `${PL_NOME[l]}: ${n} ${n === 1 ? 'person' : 'people'} now`;
     }
-    if (S.relogio) $('censo-sub').textContent = `às ${S.relogio.label}`;
+    if (S.relogio) $('censo-sub').textContent = `at ${S.relogio.label}`;
   }
 
   // ------------------------------------------------------------------ morador selecionado (janela "Ficha do morador")
@@ -210,7 +210,7 @@
         <div class="top">
           <div class="av" id="m-av"></div>
           <div class="who"><div class="nm" id="m-nm"></div><div class="pf" id="m-pf"></div><div class="trs" id="m-tr"></div></div>
-          <button class="btn btn--sm cv-dado" type="button" id="m-rnd" title="Ver outro morador" aria-label="Ver outro morador">${Pix.svg('dado')}Outro</button>
+          <button class="btn btn--sm cv-dado" type="button" id="m-rnd" title="See another resident" aria-label="See another resident">${Pix.svg('dado')}Another</button>
         </div>
         <div class="now" id="m-now"><div class="e" id="m-e"></div><div class="t" id="m-t"></div><div class="p" id="m-p"></div></div>
         <div class="cols">
@@ -220,16 +220,16 @@
         <div><h3>Today, hour by hour</h3><div class="cv-day24" id="m-dia"></div></div>`;
       $('m-rnd').onclick = aleatorio;
       const needs = $('m-needs');
-      for (const [nome] of NEEDS.concat([['Dinheiro']])) needs.append(el('div', { class: 'cv-need' }, [el('span', { class: 'nl', text: nome }), el('span', { class: 'nt' }, [el('i')]), el('span', { class: 'nv' })]));
+      for (const [nome] of NEEDS.concat([['Money']])) needs.append(el('div', { class: 'cv-need' }, [el('span', { class: 'nl', text: nome }), el('span', { class: 'nt' }, [el('i')]), el('span', { class: 'nv' })]));
       atvMostrada = null;
     }
     $('m-av').textContent = p.emoji;
     $('m-nm').textContent = `${p.nome}, ${p.idade}`;
-    const turno = p.turno ? ` · ${p.estudante ? 'aula' : 'turno'} ${p.turno[0]}h–${p.turno[1]}h` : '';
+    const turno = p.turno ? ` · ${p.estudante ? 'class' : 'shift'} ${p.turno[0]}h–${p.turno[1]}h` : '';
     $('m-pf').textContent = `${p.prof.charAt(0).toUpperCase() + p.prof.slice(1)}${turno}`;
-    $('m-tr').innerHTML = p.tracos.map((t) => `<span class="tr">${escapeHtml(t)}</span>`).join('') + (row.g ? `<span class="tr tr--gripe">${Pix.svg('gripe')}gripado</span>` : '');
+    $('m-tr').innerHTML = p.tracos.map((t) => `<span class="tr">${escapeHtml(t)}</span>`).join('') + (row.g ? `<span class="tr tr--gripe">${Pix.svg('gripe')}sick</span>` : '');
     $('m-e').textContent = S.atividades[row.a]?.emoji || '❔';
-    $('m-t').innerHTML = `${escapeHtml(ATV_AGORA[row.a] || row.a)}${row.h > 1 ? ` <span class="ha">· há ${row.h}h</span>` : ''}<span class="lug">${escapeHtml(CidadeMapa.isHouse(row.l) ? CidadeMapa.placeNome(row.l) : PL_NOME[row.l] || '')}${row.alt ? ` · quase foi ${escapeHtml(ATV_CURTO[row.alt.atv] || row.alt.atv)} (${fmt.pct(row.alt.p)})` : ''}</span>`;
+    $('m-t').innerHTML = `${escapeHtml(ATV_AGORA[row.a] || row.a)}${row.h > 1 ? ` <span class="ha">· for ${row.h}h</span>` : ''}<span class="lug">${escapeHtml(CidadeMapa.isHouse(row.l) ? CidadeMapa.placeNome(row.l) : PL_NOME[row.l] || '')}${row.alt ? ` · almost did ${escapeHtml(ATV_CURTO[row.alt.atv] || row.alt.atv)} (${fmt.pct(row.alt.p)})` : ''}</span>`;
     $('m-p').textContent = row.p != null ? fmt.pct(row.p) : '';
     // a faixa do "agora" pisca quando o Jev muda a atividade deste morador
     const agora = $('m-now');
@@ -242,7 +242,7 @@
       e.querySelector('i').style.width = (inv ? v : v) + '%';
       e.querySelector('i').style.background = corNeed(v, inv);
       e.querySelector('.nv').textContent = String(v);
-      e.title = inv ? `Fome ${v} (0 = satisfeito, 100 = faminto)` : `${nome} ${v} de 100`;
+      e.title = inv ? `Hunger ${v} (0 = full, 100 = starving)` : `${nome} ${v} of 100`;
     });
     const dn = nv[5];
     dn.querySelector('i').style.width = Math.min(100, row.$ / 6) + '%';
@@ -252,7 +252,7 @@
     if (pr) {
       const labels = {}; for (const k of Object.keys(pr)) labels[k] = `${S.atividades[k]?.emoji || ''} ${S.atividades[k]?.label || k}`;
       bars($('m-probs'), pr, { labels, limit: 5 });
-    } else $('m-probs').innerHTML = '<div class="espera">Esperando a próxima decisão…</div>';
+    } else $('m-probs').innerHTML = '<div class="espera">Waiting for the next decision…</div>';
     const dia = $('m-dia'); dia.innerHTML = '';
     const hora = S.relogio ? S.relogio.hora : 0;
     const hist = row.hist || [];
@@ -270,21 +270,21 @@
   function itemFeed(it) {
     if (it.k === 'ev') {
       const e = it.ev || {};
-      const txt = e.tipo === 'livre' ? `Modo Deus: “${e.titulo}”` : `Modo Deus: ${e.titulo}`;
+      const txt = e.tipo === 'livre' ? `God Mode: “${e.titulo}”` : `God Mode: ${e.titulo}`;
       const extra = (it.efeitos || []).join(' · ');
       // evento livre: o emoji é a categoria que o Jev escolheu (conteúdo); os eventos prontos ganham o ícone em pixel
       const marca = e.tipo === 'livre' ? el('span', { class: 'e', text: e.emoji || '📣' }) : el('span', { class: 'e', html: icoEvento(e.tipo) });
       return el('li', { class: 'ev', 'data-k': 'ev' }, [
         el('span', { class: 'h', text: hh(it.t) }), marca,
-        el('span', { class: 'x' }, [el('span', { class: 'kick', text: 'Extra' }), el('span', { text: txt }), extra ? el('span', { class: 'q', text: extra }) : null, el('span', { class: 'q', text: `vale a partir das ${hh(it.t + 1)}${e.ate_label ? ' até ' + e.ate_label : ''} — os 48 decidem na próxima hora` })]),
+        el('span', { class: 'x' }, [el('span', { class: 'kick', text: 'Extra' }), el('span', { text: txt }), extra ? el('span', { class: 'q', text: extra }) : null, el('span', { class: 'q', text: `starts at ${hh(it.t + 1)}${e.ate_label ? ' until ' + e.ate_label : ''} — all 48 decide next hour` })]),
         el('span'),
       ]);
     }
-    if (it.k === 'mais') return el('li', { class: 'mais' }, [el('span', { class: 'h', text: hh(it.t) }), el('span'), el('span', { class: 'x', text: `+ ${it.n} outras mudanças nesta hora` }), el('span')]);
+    if (it.k === 'mais') return el('li', { class: 'mais' }, [el('span', { class: 'h', text: hh(it.t) }), el('span'), el('span', { class: 'x', text: `+ ${it.n} other changes this hour` }), el('span')]);
     const p = S.perfis[it.id]; if (!p) return null;
     const hora = ((it.t % 24) + 24) % 24;
-    const q = it.alt && it.alt.p >= 0.2 ? `quase foi ${ATV_CURTO[it.alt.atv] || it.alt.atv} (${fmt.pct(it.alt.p)})` : null;
-    const li = el('li', { title: 'Clique para ver este morador', onclick: () => selecionar(it.id, true) }, [
+    const q = it.alt && it.alt.p >= 0.2 ? `almost did ${ATV_CURTO[it.alt.atv] || it.alt.atv} (${fmt.pct(it.alt.p)})` : null;
+    const li = el('li', { title: 'Click to see this resident', onclick: () => selecionar(it.id, true) }, [
       el('span', { class: 'h', text: hh(it.t) }), el('span', { class: 'e', text: p.emoji }),
       el('span', { class: 'x' }, [el('b', { text: p.nome }), `, ${profCurta(p)}, ${verbo(it.atv, hora, p)}`, q ? el('span', { class: 'q', text: q }) : null]),
       it.p != null ? el('span', { class: 'pp' + (it.p < 0.5 ? ' low' : ''), text: fmt.pct(it.p) }) : el('span'),
@@ -323,9 +323,9 @@
     const total = S.fila.intervalo_s || 20;
     const st = $('fila-status');
     let txt, estado;
-    if (filaLocal.n > 0) { txt = `<b>${filaLocal.n}</b> na fila · próximo em <b>${rest}s</b>`; estado = 'fila'; }
-    else if (rest > 0) { txt = `Próximo evento liberado em <b>${rest}s</b> <span class="dim">(1 a cada 20 s)</span>`; estado = 'espera'; }
-    else { txt = 'Pronto: 1 evento a cada 20 s para toda a cidade'; estado = 'pronto'; }
+    if (filaLocal.n > 0) { txt = `<b>${filaLocal.n}</b> in queue · next in <b>${rest}s</b>`; estado = 'fila'; }
+    else if (rest > 0) { txt = `Next event available in <b>${rest}s</b> <span class="dim">(1 every 20 s)</span>`; estado = 'espera'; }
+    else { txt = 'Ready: 1 event every 20 s for the whole city'; estado = 'pronto'; }
     const cheios = estado === 'pronto' ? 10 : Math.round((1 - Math.min(rest, total) / total) * 10);
     st.dataset.estado = estado;
     st.innerHTML = `<span>${txt}</span><span class="fl-bar" aria-hidden="true">${'<i class="on"></i>'.repeat(cheios)}${'<i></i>'.repeat(10 - cheios)}</span>`;
@@ -334,21 +334,21 @@
   function renderAtivos() {
     const box = $('ativos'); box.innerHTML = '';
     for (const e of S.eventos) {
-      box.append(el('span', { class: 'cv-chip-ev', title: e.titulo }, [el('span', { html: icoEvento(e.tipo) }), el('span', { class: 'tt', text: e.titulo }), el('i', { text: `até ${e.ate_label}` })]));
+      box.append(el('span', { class: 'cv-chip-ev', title: e.titulo }, [el('span', { html: icoEvento(e.tipo) }), el('span', { class: 'tt', text: e.titulo }), el('i', { text: `until ${e.ate_label}` })]));
     }
     document.querySelectorAll('.cv-ev').forEach((b) => b.classList.toggle('on', S.eventos.some((e) => e.tipo === b.dataset.evento)));
   }
   async function dispararEvento(tipo, texto, btn) {
     if (btn) { btn.disabled = true; setTimeout(() => { btn.disabled = false; }, 1200); }
     try {
-      const r = await api('/api/evento', tipo === 'livre' ? { tipo, texto } : { tipo }, { label: 'evento livre' });
+      const r = await api('/api/evento', tipo === 'livre' ? { tipo, texto } : { tipo }, { label: 'custom event' });
       T.eventos.push({ tipo, texto, r: { aplicado: r.aplicado, posicao: r.posicao } });
       const nome = r.evento.titulo;
       if (tipo === 'livre' && r.classificacao) {
-        const lug = r.classificacao.lugar && r.classificacao.lugar !== 'cidade_toda' ? `no lugar “${PL_NOME[r.classificacao.lugar] || r.classificacao.lugar}”` : 'na cidade toda';
-        toast(`O Jev leu o evento e colocou ${lug}. ${r.aplicado ? 'Os 48 moradores reagem na próxima hora!' : `Na fila: acontece em ~${r.espera_s}s.`}`, 'ok');
+        const lug = r.classificacao.lugar && r.classificacao.lugar !== 'cidade_toda' ? `at “${PL_NOME[r.classificacao.lugar] || r.classificacao.lugar}”` : 'across the whole city';
+        toast(`Jev read the event and placed it ${lug}. ${r.aplicado ? 'All 48 residents react next hour!' : `In queue: happens in ~${r.espera_s}s.`}`, 'ok');
       } else {
-        toast(r.aplicado ? `${nome}! Os 48 moradores decidem na próxima hora.` : `${nome} entrou na fila (posição ${r.posicao}): acontece em ~${r.espera_s}s.`, 'ok');
+        toast(r.aplicado ? `${nome}! All 48 residents decide next hour.` : `${nome} entered the queue (position ${r.posicao}): happens in ~${r.espera_s}s.`, 'ok');
       }
       return r;
     } catch (e) { return null; }
@@ -359,7 +359,7 @@
   $('livre-form').addEventListener('submit', async (ev) => {
     ev.preventDefault();
     const texto = livre.value.trim();
-    if ([...texto].length < 4) { toast('Escreva um acontecimento (ex.: “chegou um circo no parque”).'); livre.focus(); return; }
+    if ([...texto].length < 4) { toast('Write an event (e.g. “a circus arrived in the park”).'); livre.focus(); return; }
     const btn = $('livre-go'); btn.disabled = true;
     const r = await dispararEvento('livre', texto);
     btn.disabled = false;
@@ -377,7 +377,7 @@
     if (d.espectadores != null) {
       const n = d.espectadores, v = $('espectadores');
       v.innerHTML = `${Pix.svg('olho')}<b>${fmt.int(n)}</b>`;
-      v.title = `${fmt.int(n)} ${n === 1 ? 'pessoa vendo' : 'pessoas vendo'} esta cidade agora`;
+      v.title = `${fmt.int(n)} ${n === 1 ? 'person watching' : 'people watching'} this city right now`;
     }
     if (d.moradores) for (const r of d.moradores) S.rows[r.id] = r;
     if (d.probs) S.probs = d.probs;
@@ -387,11 +387,11 @@
     const b = $('banner');
     if (mensagem) { b.textContent = mensagem; b.hidden = false; } else b.hidden = true;
     $('live').classList.toggle('off', estado !== 'rodando');
-    if (estado === 'teto' || estado === 'orcamento') pulso(`${LED}<span>Cidade dormindo até amanhã</span>`);
+    if (estado === 'teto' || estado === 'orcamento') pulso(`${LED}<span>City sleeping until tomorrow</span>`);
   }
   const handlers = {
     open() { if (S.estado === 'desconectado') setEstado('pausado'); },
-    error() { if (!parado) { setEstado('desconectado', null); pulso(`${LED}<span>Reconectando à cidade…</span>`, 'thinking'); } },
+    error() { if (!parado) { setEstado('desconectado', null); pulso(`${LED}<span>Reconnecting to the city…</span>`, 'thinking'); } },
     snapshot(d) {
       S.perfis = Object.fromEntries(d.perfis.map((p) => [p.id, p])); S.ordem = d.perfis.map((p) => p.id);
       S.atividades = d.atividades; S.ordemAtv = d.ordem_atividades; S.ordemLugares = d.ordem_lugares; S.segPorHora = d.seg_por_hora || 4;
@@ -461,7 +461,7 @@
     else if ($('pausado').hidden) conectar();
   });
   setInterval(() => {
-    if (stream && Date.now() - ultimaInteracao > 12 * 60 * 1000) { desconectar(); $('pausado').hidden = false; pulso(`${LED}<span>Cidade pausada</span>`); }
+    if (stream && Date.now() - ultimaInteracao > 12 * 60 * 1000) { desconectar(); $('pausado').hidden = false; pulso(`${LED}<span>City paused</span>`); }
   }, 10000);
   $('continuar').addEventListener('click', () => { $('pausado').hidden = true; ultimaInteracao = Date.now(); conectar(); });
   $('ver-chamada').addEventListener('click', () => window.open('/api/ultima-chamada', '_blank', 'noopener'));

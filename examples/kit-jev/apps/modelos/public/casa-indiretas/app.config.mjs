@@ -51,7 +51,7 @@ export default {
   ordem: 82,
   resumo: '"It is an oven in here" turns on the living room AC; "honey, have you seen my phone?" turns on nothing. The house gets the hint and knows when it is not about it.',
   descricao: 'For each phrase, Jev answers three questions in one call: which device, which action, and whether the phrase was meant for the house, based on the time, who is home, and each device state. If confidence is low or the combination does not exist, the house asks instead of acting.',
-  marcas: ['imediato', 'lista fechada'],
+  marcas: ['instant', 'closed list'],
   motor: 'aovivo',
   // Current house state (including changes from previous phrases) replaces contexto.aparelhos on each call.
   editavel: { campo: 'aparelhos' },
@@ -72,7 +72,7 @@ export default {
     skin: 'casa',
     janela: '🎙️ Living room microphone',
     rotulo: 'What the house heard',
-    placeholder: 'Talk to the house in your own words (Portuguese examples: “tá um forno aqui”, “tá escuro pra ler”)…',
+    placeholder: 'Talk to the house in your own words (e.g. “it is an oven in here”, “it is too dark to read”)…',
     dica: 'Hints count. A conversation with someone else does not.',
     tituloChecklist: 'Was it meant for the house?',
     velocidade: 0.85,
@@ -82,14 +82,14 @@ export default {
 
   decisoes: [
     {
-      id: 'dispositivo', tipo: 'choice', papel: 'destaque', titulo: 'Aparelho',
+      id: 'dispositivo', tipo: 'choice', papel: 'destaque', titulo: 'Device',
       pergunta: 'Which device, if any, does the phrase ask the house to control, directly or indirectly? Consider what the person wants to solve, where they are, the current device states, and the house routines. If the phrase is a conversation with someone else or asks nothing of the house, choose none.',
       opcoes: [
         { id: 'ar_sala', rotulo: 'Living room AC', icone: '❄️', desc: 'living room air conditioner: heat, cold, stuffiness' },
         { id: 'luz_sala', rotulo: 'Living room light', icone: '💡', desc: 'main light: light to read, darkness, brightness' },
         { id: 'luz_quarto', rotulo: 'Bedroom light', icone: '🛏️', desc: 'bedroom light' },
         { id: 'cortina', rotulo: 'Curtain', icone: '🪟', desc: 'living room curtain: sunlight, privacy, a neighbor looking in' },
-        { id: 'tv', rotulo: 'TV', icone: '📺', desc: 'televisão da sala: filme, novela, volume da TV' },
+        { id: 'tv', rotulo: 'TV', icone: '📺', desc: 'living room TV: movie, show, TV volume' },
         { id: 'cafeteira', rotulo: 'Coffee maker', icone: '☕', desc: 'kitchen coffee maker: coffee, sleepiness' },
         { id: 'portao', rotulo: 'Gate', icone: '🚪', desc: 'garage gate: visitor, delivery, arriving car' },
         { id: 'som', rotulo: 'Speaker', icone: '🎵', desc: 'speaker: music' },
@@ -97,7 +97,7 @@ export default {
       ],
     },
     {
-      id: 'acao', tipo: 'choice', papel: 'barras', limite: 3, titulo: 'Ação',
+      id: 'acao', tipo: 'choice', papel: 'barras', limite: 3, titulo: 'Action',
       pergunta: 'Which action on the device solves what the person wants, considering its current state? If the phrase asks nothing of the house, choose none.',
       opcoes: [
         { id: 'ligar', rotulo: 'Turn on', icone: '🔌', desc: 'turn on something that is off' },
@@ -110,7 +110,7 @@ export default {
       ],
     },
     {
-      id: 'falando_com_a_casa', tipo: 'noul', papel: 'checklist', tom: 'bom', titulo: 'Falando com a casa', rotulo: 'A frase era para a casa',
+      id: 'falando_com_a_casa', tipo: 'noul', papel: 'checklist', tom: 'bom', titulo: 'Talking to the house', rotulo: 'The phrase was meant for the house',
       pergunta: 'Is the phrase meant for the house? An offhand comment about the environment or routine counts as an indirect request. It is not meant for the house if it addresses another person by name or nickname, or asks something only a person can answer.',
     },
   ],
@@ -128,7 +128,7 @@ export default {
     // The latest decision for this phrase is used (the phrase is re-evaluated at each typing pause).
     if (ouviu) pendente = comigo && !perguntar ? { texto, id: d.choice, ligado: !['desligar', 'fechar'].includes(ac.choice), estado: (FIM[d.choice] || {})[ac.choice] || novo } : null;
     let faixa;
-    if (!ouviu) faixa = `<span style="font-size:22px">🎙️</span><div><b>The house is listening.</b><div style="font-size:12.5px;color:var(--mj-mudo)">Speak naturally (Portuguese examples: “tá um forno aqui”, “tá escuro pra ler”). Direct commands work too.</div></div>`;
+    if (!ouviu) faixa = `<span style="font-size:22px">🎙️</span><div><b>The house is listening.</b><div style="font-size:12.5px;color:var(--mj-mudo)">Speak naturally (e.g. “it is an oven in here”, “it is too dark to read”). Direct commands work too.</div></div>`;
     else if (!comigo) faixa = `<span style="font-size:22px">🙊</span><div><b>That was not for me.</b><div style="font-size:12.5px;color:var(--mj-mudo)">It sounds like a conversation with someone else: the house will not change anything (${Math.round((1 - fala.noul) * 100)}% confidence).</div></div>`;
     else if (perguntar && !novo) faixa = `<span style="font-size:22px">🤔</span><div><b>I do not know how to ${esc(ac.choice)} ${alvo ? alvo.artigo : 'that'}.</b><div style="font-size:12.5px;color:var(--mj-mudo)">This combination is not available in this house. Better to ask than guess.</div></div>`;
     else if (perguntar) faixa = `<span style="font-size:22px">🤔</span><div><b>Should I ${PEDIDO[ac.choice]} ${alvo.artigo}?</b><div style="font-size:12.5px;color:var(--mj-mudo)">I am not sure (${Math.round(confD * 100)}% confidence), so the house asks before acting.</div></div>`;
@@ -161,10 +161,10 @@ export default {
   },
 
   exemplos: [
-    { titulo: 'Calor', texto: 'tá um forno aqui', esperado: { dispositivo: 'ar_sala', acao: 'ligar', falando_com_a_casa: true } },
-    { titulo: 'Leitura', texto: 'tá escuro pra ler', esperado: { dispositivo: 'luz_sala', acao: 'ligar', falando_com_a_casa: true } },
-    { titulo: 'Sono', texto: 'vou dormir', esperado: { dispositivo: 'tv', acao: 'desligar', falando_com_a_casa: true } },
-    { titulo: 'Visita', texto: 'chegou visita no portão', esperado: { dispositivo: 'portao', acao: 'abrir', falando_com_a_casa: true } },
-    { titulo: 'Não era comigo', texto: 'amor, viu meu celular?', esperado: { dispositivo: 'nenhum', acao: 'nenhuma', falando_com_a_casa: false } },
+    { titulo: 'Heat', texto: 'it is an oven in here', esperado: { dispositivo: 'ar_sala', acao: 'ligar', falando_com_a_casa: true } },
+    { titulo: 'Reading', texto: 'it is too dark to read', esperado: { dispositivo: 'luz_sala', acao: 'ligar', falando_com_a_casa: true } },
+    { titulo: 'Sleep', texto: 'I am going to bed', esperado: { dispositivo: 'tv', acao: 'desligar', falando_com_a_casa: true } },
+    { titulo: 'Visitor', texto: 'a visitor arrived at the gate', esperado: { dispositivo: 'portao', acao: 'abrir', falando_com_a_casa: true } },
+    { titulo: 'Not for me', texto: 'honey, have you seen my phone?', esperado: { dispositivo: 'nenhum', acao: 'nenhuma', falando_com_a_casa: false } },
   ],
 };

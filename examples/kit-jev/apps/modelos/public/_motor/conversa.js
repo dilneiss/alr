@@ -23,10 +23,10 @@ export function criar({ spec, area, decidir, contexto }) {
     botoesRot,
   ]);
   const voce = C.voce || analisar[0];
-  const campo = el('input', { type: 'text', placeholder: C.placeholder || `Escreva como ${(part[voce] && part[voce].nome) || voce}…`, 'aria-label': 'Sua mensagem' });
-  const quemSel = nomes.length > 1 && C.escolherQuem ? el('select', { 'aria-label': 'Quem fala' }, nomes.map((n) => el('option', { value: n, text: (part[n] && part[n].nome) || n }))) : null;
+  const campo = el('input', { type: 'text', placeholder: C.placeholder || `Write as ${(part[voce] && part[voce].nome) || voce}…`, 'aria-label': 'Your message' });
+  const quemSel = nomes.length > 1 && C.escolherQuem ? el('select', { 'aria-label': 'Who speaks' }, nomes.map((n) => el('option', { value: n, text: (part[n] && part[n].nome) || n }))) : null;
   if (quemSel) quemSel.value = voce;
-  const btEnviar = el('button', { class: 'mj-btn mj-btn--primario', type: 'submit' }, ['Enviar']);
+  const btEnviar = el('button', { class: 'mj-btn mj-btn--primario', type: 'submit' }, ['Send']);
   const compor = el('form', { class: 'mj-compor', onsubmit: (e) => { e.preventDefault(); enviarMeu(); } }, [quemSel, campo, btEnviar]);
   const extraTopo = skin === 'live' ? el('div', { class: 'mj-live-video' }, [el('span', { class: 'ao-vivo', text: 'AO VIVO' }), el('span', { text: C.avatar || '🎥' })]) : null;
   const telaCliente = skin === 'balcao' ? el('div', { class: 'mj-tela-cliente' }, [el('div', {}, [el('div', { class: 'rot', text: C.rotuloTela || 'Client screen' }), el('div', { class: 'dim', style: { fontSize: '13px', marginTop: '6px' }, text: 'The suggestion appears here only when Jev thinks it is time.' })])]) : null;
@@ -44,7 +44,7 @@ export function criar({ spec, area, decidir, contexto }) {
   const cards = el('div', { class: 'mj-cards' });
   const analise = el('section', { class: 'mj-analise' }, [
     placarDecs.length ? el('div', { class: 'mj-placar-conv mj-painel-box' }, [el('h3', { class: 'mj-sec-t', text: C.tituloPlacar || 'Painel ao vivo' }), placarBox]) : null,
-    el('h3', { class: 'mj-sec-t', style: { margin: '2px 0 0' } }, [C.tituloAnalise || 'O Jev julgou cada fala', el('span', { class: 'n', text: '' })]),
+    el('h3', { class: 'mj-sec-t', style: { margin: '2px 0 0' } }, [C.tituloAnalise || 'Jev judged each line', el('span', { class: 'n', text: '' })]),
     cards,
   ]);
   area.append(el('div', { class: 'mj-conversa' }, [palco, analise]));
@@ -80,10 +80,10 @@ export function criar({ spec, area, decidir, contexto }) {
   async function analisarFala(quem, texto, no) {
     no.classList.add('analisando');
     let r;
-    try { r = await decidir({ historico, atual: { quem, texto }, ajustes: regrasTa && regrasTa.value !== (contexto[spec.editavel.campo] || '') ? regrasTa.value : undefined }, `fala de ${(part[quem] && part[quem].nome) || quem}`); }
+    try { r = await decidir({ historico, atual: { quem, texto }, ajustes: regrasTa && regrasTa.value !== (contexto[spec.editavel.campo] || '') ? regrasTa.value : undefined }, `line from ${(part[quem] && part[quem].nome) || quem}`); }
     finally { no.classList.remove('analisando'); }
     nAnalises++;
-    analise.querySelector('.mj-sec-t .n').textContent = `${nAnalises} ${nAnalises === 1 ? 'fala' : 'falas'}`;
+    analise.querySelector('.mj-sec-t .n').textContent = `${nAnalises} ${nAnalises === 1 ? 'line' : 'lines'}`;
     const resp = r.respostas || {};
     pintarCard(quem, texto, resp, r);
     pintarPlacar(resp);
@@ -212,14 +212,14 @@ export function criar({ spec, area, decidir, contexto }) {
 
   // editable rules (spec.editavel): the text goes along in every call and replaces the context field
   if (spec.editavel) {
-    const ta = el('textarea', { 'aria-label': spec.editavel.rotulo || 'Regras' });
+    const ta = el('textarea', { 'aria-label': spec.editavel.rotulo || 'Rules' });
     ta.value = contexto[spec.editavel.campo] || '';
     regrasTa = ta;
     cab.querySelector('.roteiros').prepend(el('button', { class: 'mj-btn mj-btn--sm mj-btn--ghost', type: 'button', onclick: () => {
       const box = el('div', {}, [el('p', { class: 'dim', text: spec.editavel.ajuda || 'Jev reads this text at every decision. Change it and send a new line.' }), ta]);
       ta.style.cssText = 'width:100%;min-height:180px;border-radius:10px;border:1px solid var(--mj-borda2);background:var(--mj-bg);color:var(--mj-texto);font:13px/1.5 var(--mj-f);padding:10px';
-      import('./ui.js').then(({ modal }) => modal(spec.editavel.rotulo || 'Regras', box, { largo: true }));
-    } }, ['✎ ' + (spec.editavel.botao || 'Regras')]));
+      import('./ui.js').then(({ modal }) => modal(spec.editavel.rotulo || 'Rules', box, { largo: true }));
+    } }, ['✎ ' + (spec.editavel.botao || 'Rules')]));
   }
 
   async function tocar(sinal) {

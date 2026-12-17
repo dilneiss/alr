@@ -13657,6 +13657,21 @@ fn house_addressed_to_person(state: &str, raw_text: &str) -> bool {
         "minha chave",
         "meu carregador",
         "meu copo",
+        "honey",
+        "dear",
+        "sweetheart",
+        "darling",
+        "babe",
+        "did you see",
+        "have you seen",
+        "where is my",
+        "where are my",
+        "my phone",
+        "my keys",
+        "my charger",
+        "my cup",
+        "my glass",
+        "my wallet",
     ];
     if addressee.iter().any(|cue| noul_word_cue(&spoken, cue)) {
         return true;
@@ -13680,7 +13695,30 @@ fn house_addressed_to_person(state: &str, raw_text: &str) -> bool {
     people
         .split(|c: char| !c.is_alphanumeric())
         .filter(|word| {
-            word.chars().count() >= 2 && word.chars().next().is_some_and(char::is_uppercase)
+            word.chars().count() >= 2
+                && word.chars().next().is_some_and(char::is_uppercase)
+                && !matches!(
+                    normalize_text(word).as_str(),
+                    "the"
+                        | "a"
+                        | "an"
+                        | "in"
+                        | "on"
+                        | "at"
+                        | "when"
+                        | "she"
+                        | "he"
+                        | "they"
+                        | "it"
+                        | "is"
+                        | "and"
+                        | "or"
+                        | "if"
+                        | "for"
+                        | "with"
+                        | "this"
+                        | "that"
+                )
         })
         .any(|name| normalize_text(name) == first)
 }
@@ -13700,7 +13738,11 @@ fn noul_indirect_house_request_assessment(
         return None;
     }
     let header = normalize_text(&instruction_header(instructions));
-    if !header.contains("a frase e para a casa") && !header.contains("frase e para a casa") {
+    if !header.contains("a frase e para a casa")
+        && !header.contains("frase e para a casa")
+        && !header.contains("is the phrase meant for the house")
+        && !header.contains("phrase meant for the house")
+    {
         return None;
     }
     let raw = noul_submitted_text(state)?;
@@ -13733,6 +13775,38 @@ fn noul_indirect_house_request_assessment(
         "vizinho em pe",
         "vizinho na janela",
         "vizinho espiando",
+        "oven",
+        "hot",
+        "heat",
+        "warm",
+        "stuffy",
+        "boiling",
+        "roasting",
+        "cold",
+        "freezing",
+        "frozen",
+        "chilly",
+        "dark",
+        "no light",
+        "cannot see",
+        "cant see",
+        "can't see",
+        "too dark",
+        "going to bed",
+        "going to sleep",
+        "go to bed",
+        "bedtime",
+        "visitor",
+        "someone at the door",
+        "at the door",
+        "at the gate",
+        "doorbell",
+        "knocking",
+        "neighbor",
+        "neighbour",
+        "watching",
+        "looking in",
+        "peeking",
     ]
     .iter()
     .any(|cue| noul_word_cue(&spoken, cue));
@@ -17177,23 +17251,49 @@ fn house_device_token(action: &str) -> Option<&'static str> {
         .filter(|word| !word.is_empty())
         .collect();
     let has_word = |cue: &str| words.contains(&cue);
-    if action.contains("tv") || action.contains("televis") {
+    if action.contains("tv")
+        || action.contains("televis")
+        || has_word("tv")
+        || has_word("television")
+    {
         Some("tv")
-    } else if action.contains("portao") {
+    } else if action.contains("portao") || has_word("gate") || action.contains("garage door") {
         Some("portao")
-    } else if action.contains("cortina") || action.contains("persiana") {
+    } else if action.contains("cortina")
+        || action.contains("persiana")
+        || has_word("curtain")
+        || has_word("curtains")
+        || has_word("blinds")
+    {
         Some("cortina")
-    } else if action.contains("cafeteira") {
+    } else if action.contains("cafeteira") || action.contains("coffee") {
         Some("cafeteira")
-    } else if action.contains("luz do quarto") || action.contains("luz_quarto") {
+    } else if action.contains("luz do quarto")
+        || action.contains("luz_quarto")
+        || action.contains("bedroom light")
+    {
         Some("luz_quarto")
-    } else if action.contains("luz") {
+    } else if action.contains("luz") || has_word("light") || has_word("lights") || has_word("lamp")
+    {
         Some("luz_sala")
-    } else if action.contains("robo") || action.contains("aspirador") {
+    } else if action.contains("robo")
+        || action.contains("aspirador")
+        || has_word("robot")
+        || has_word("vacuum")
+    {
         Some("robo")
-    } else if has_word("ar") || action.contains("climatizador") {
+    } else if has_word("ar")
+        || action.contains("climatizador")
+        || action.contains("air conditioner")
+        || action.contains("air conditioning")
+        || has_word("ac")
+    {
         Some("ar_sala")
-    } else if action.contains("som") || action.contains("caixa de ") {
+    } else if action.contains("som")
+        || action.contains("caixa de ")
+        || has_word("speaker")
+        || has_word("speakers")
+    {
         Some("som")
     } else {
         None
@@ -17209,7 +17309,33 @@ fn house_routine_match(texto: &str, rotinas: &str) -> Option<(&'static str, &'st
         let trigger_norm = normalize_text(trigger);
         // Generic subjects name who triggers the routine, not the condition
         // itself, so they cannot match on their own.
-        let fillers = ["alguem", "pessoa", "gente", "diz", "fala", "coisa"];
+        let fillers = [
+            "alguem",
+            "pessoa",
+            "gente",
+            "diz",
+            "fala",
+            "coisa",
+            "when",
+            "someone",
+            "says",
+            "they",
+            "are",
+            "going",
+            "the",
+            "and",
+            "for",
+            "with",
+            "this",
+            "that",
+            "your",
+            "you",
+            "have",
+            "has",
+            "some",
+            "any",
+            "something",
+        ];
         let triggers: Vec<&str> = trigger_norm
             .split(|c: char| !c.is_alphanumeric())
             .filter(|word| word.len() >= 3 && !is_stopword(word) && !fillers.contains(word))
@@ -17218,21 +17344,53 @@ fn house_routine_match(texto: &str, rotinas: &str) -> Option<(&'static str, &'st
             continue;
         }
         let action_norm = normalize_text(action);
+        let english_verb = if ["turn off", "switch off", "shut off", "power off"]
+            .iter()
+            .any(|cue| action_norm.contains(cue))
+        {
+            Some("desligar")
+        } else if ["turn on", "switch on", "power on"]
+            .iter()
+            .any(|cue| action_norm.contains(cue))
+        {
+            Some("ligar")
+        } else if ["close", "shut"]
+            .iter()
+            .any(|cue| action_norm.contains(cue))
+        {
+            Some("fechar")
+        } else if action_norm.contains("open") {
+            Some("abrir")
+        } else if ["increase", "raise", "turn up"]
+            .iter()
+            .any(|cue| action_norm.contains(cue))
+        {
+            Some("aumentar")
+        } else if ["decrease", "lower", "turn down", "dim"]
+            .iter()
+            .any(|cue| action_norm.contains(cue))
+        {
+            Some("diminuir")
+        } else {
+            None
+        };
         let verb = [
             "desligar", "ligar", "abrir", "fechar", "aumentar", "diminuir",
         ]
         .iter()
         .find(|verb| action_norm.contains(**verb))
+        .copied()
         .or_else(|| {
             if ["limpar", "aspirar", "passar pano", "lavar"]
                 .iter()
                 .any(|cue| action_norm.contains(cue))
             {
-                Some(&"ligar")
+                Some("ligar")
             } else {
                 None
             }
-        })?;
+        })
+        .or(english_verb)?;
         let device = house_device_token(&action_norm)?;
         return Some((device, verb));
     }
@@ -17242,8 +17400,10 @@ fn house_routine_match(texto: &str, rotinas: &str) -> Option<(&'static str, &'st
 /// Device and action for an indirect request heard by the house.
 fn house_request_target(state: &str, instructions: &str) -> Option<(Option<String>, &'static str)> {
     let header = normalize_text(&instruction_header(instructions));
-    let wants_device = header.contains("a frase que a casa ouviu pede");
-    let wants_action = header.contains("que acao no aparelho resolve");
+    let wants_device =
+        header.contains("a frase que a casa ouviu pede") || header.contains("which device");
+    let wants_action = header.contains("que acao no aparelho resolve")
+        || header.contains("which action on the device");
     if !wants_device && !wants_action {
         return None;
     }
@@ -17253,39 +17413,78 @@ fn house_request_target(state: &str, instructions: &str) -> Option<(Option<Strin
         return Some((None, "nenhuma"));
     }
     let texto = normalize_text(&raw_texto);
-    let aparelhos = data.pointer("/contexto/aparelhos")?;
+    let aparelhos: std::collections::HashMap<String, String> =
+        match data.pointer("/contexto/aparelhos")? {
+            serde_json::Value::Object(map) => map
+                .iter()
+                .map(|(key, value)| (key.clone(), value.as_str().unwrap_or("").to_string()))
+                .collect(),
+            serde_json::Value::String(raw) => raw
+                .split(';')
+                .filter_map(|part| {
+                    let (key, value) = part.split_once(':')?;
+                    let key = key.trim();
+                    (!key.is_empty()).then(|| (key.to_string(), value.trim().to_string()))
+                })
+                .collect(),
+            _ => return None,
+        };
     let is_on = |name: &str| {
         aparelhos
             .get(name)
-            .and_then(|value| value.as_str())
             .map(|value| {
                 let value = normalize_text(value);
+                let words: Vec<&str> = value
+                    .split(|c: char| !c.is_alphanumeric())
+                    .filter(|word| !word.is_empty())
+                    .collect();
+                let has_word = |word: &str| words.contains(&word);
+                if value.contains("desligad") || value.contains("apagad") {
+                    return false;
+                }
+                if has_word("off") || has_word("closed") || has_word("closing") {
+                    return false;
+                }
                 (value.contains("ligad") && !value.contains("desligad"))
                     || value.contains("aces")
                     || value.contains("aberta")
                     || value.contains("tocando")
+                    || has_word("on")
+                    || has_word("open")
+                    || has_word("playing")
+                    || has_word("brewing")
+                    || has_word("opening")
             })
             .unwrap_or(false)
     };
     let is_off = |name: &str| {
         aparelhos
             .get(name)
-            .and_then(|value| value.as_str())
             .map(|value| {
                 let value = normalize_text(value);
-                value.contains("desligad") || value.contains("apagad")
+                let words: Vec<&str> = value
+                    .split(|c: char| !c.is_alphanumeric())
+                    .filter(|word| !word.is_empty())
+                    .collect();
+                value.contains("desligad")
+                    || value.contains("apagad")
+                    || words.contains(&"off")
+                    || words.contains(&"closed")
+                    || words.contains(&"closing")
             })
             .unwrap_or(false)
     };
     let routine_text = if texto.contains("deitar") || texto.contains("deita") {
         format!("{texto} dormir")
+    } else if texto.contains("bed") || texto.contains("sleep") {
+        format!("{texto} bed")
     } else {
         texto.clone()
     };
     // The room the sentence talks about decides which unit answers.
-    let room = if texto.contains("quarto") {
+    let room = if texto.contains("quarto") || texto.contains("bedroom") {
         Some("quarto")
-    } else if texto.contains("sala") {
+    } else if texto.contains("sala") || texto.contains("living room") || texto.contains("lounge") {
         Some("sala")
     } else {
         None
@@ -17294,7 +17493,7 @@ fn house_request_target(state: &str, instructions: &str) -> Option<(Option<Strin
     let pick = |stem: &str| -> Option<String> {
         let mut fallback: Option<String> = None;
         let mut shared: Option<String> = None;
-        for key in aparelhos.as_object()?.keys() {
+        for key in aparelhos.keys() {
             let low = normalize_text(key);
             if !low.contains(stem) {
                 continue;
@@ -17321,22 +17520,58 @@ fn house_request_target(state: &str, instructions: &str) -> Option<(Option<Strin
         };
         return Some((device, verb));
     }
-    let privacy = texto.contains("vizinho")
-        && [
-            "olhando",
-            "vendo",
-            "espiando",
-            "em pe",
-            "na janela",
-            "pra ca",
-        ]
-        .iter()
-        .any(|cue| texto.contains(cue));
-    let arrival = ["campainha", "tocou a porta", "tocando a porta", "bateram"]
-        .iter()
-        .any(|cue| texto.contains(cue));
-    let hot = texto.contains("forno") || texto.contains("calor") || texto.contains("quente");
-    let cold = texto.contains("congelando") || texto.contains("gelado") || texto.contains("frio");
+    let privacy =
+        (texto.contains("vizinho") || texto.contains("neighbor") || texto.contains("neighbour"))
+            && [
+                "olhando",
+                "vendo",
+                "espiando",
+                "em pe",
+                "na janela",
+                "pra ca",
+                "watching",
+                "looking",
+                "peeking",
+                "standing",
+                "at the window",
+                "looking in",
+            ]
+            .iter()
+            .any(|cue| texto.contains(cue));
+    let arrival = [
+        "campainha",
+        "tocou a porta",
+        "tocando a porta",
+        "bateram",
+        "doorbell",
+        "at the door",
+        "at the gate",
+        "knocking",
+        "knock",
+        "visitor",
+        "someone is here",
+        "someones here",
+        "someone s here",
+    ]
+    .iter()
+    .any(|cue| texto.contains(cue));
+    let hot = texto.contains("forno")
+        || texto.contains("calor")
+        || texto.contains("quente")
+        || texto.contains("oven")
+        || texto.contains("hot")
+        || texto.contains("heat")
+        || texto.contains("warm")
+        || texto.contains("stuffy")
+        || texto.contains("boiling")
+        || texto.contains("roasting");
+    let cold = texto.contains("congelando")
+        || texto.contains("gelado")
+        || texto.contains("frio")
+        || texto.contains("cold")
+        || texto.contains("freezing")
+        || texto.contains("frozen")
+        || texto.contains("chilly");
     let target = if privacy {
         pick("cortina").map(|name| {
             let verb = if is_on(&name) { "fechar" } else { "abrir" };
@@ -17362,9 +17597,22 @@ fn house_request_target(state: &str, instructions: &str) -> Option<(Option<Strin
             "ligar"
         };
         ar.map(|name| (Some(name), verb))
-    } else if ["escuro", "claro", "nao enxergo", "nao vejo nada", "sem luz"]
-        .iter()
-        .any(|cue| texto.contains(cue))
+    } else if [
+        "escuro",
+        "claro",
+        "nao enxergo",
+        "nao vejo nada",
+        "sem luz",
+        "dark",
+        "no light",
+        "cannot see",
+        "cant see",
+        "can't see",
+        "need light",
+        "too dark",
+    ]
+    .iter()
+    .any(|cue| texto.contains(cue))
     {
         pick("luz").map(|name| (Some(name), "ligar"))
     } else {
@@ -17400,8 +17648,10 @@ fn choice_house_request<'a>(
     options: &[(&'a str, &str)],
 ) -> Option<(&'a str, &'static str)> {
     let header = normalize_text(&instruction_header(instructions));
-    let wants_device = header.contains("a frase que a casa ouviu pede");
-    let wants_action = header.contains("que acao no aparelho resolve");
+    let wants_device =
+        header.contains("a frase que a casa ouviu pede") || header.contains("which device");
+    let wants_action = header.contains("que acao no aparelho resolve")
+        || header.contains("which action on the device");
     if !wants_device && !wants_action {
         return None;
     }
@@ -19071,18 +19321,37 @@ fn price_rises_from_de_to(low: &str) -> bool {
 /// Device words of a plain command, most specific first (a tie keeps the
 /// narrower cue: "luz do quarto" before "luz").
 const HOUSE_DEVICE_CUES: [(&str, &[&str]); 9] = [
-    ("luz_quarto", &["luz do quarto", "luz da suite"]),
-    ("luz_sala", &["luz", "abajur"]),
-    ("cortina", &["persiana", "cortina"]),
+    (
+        "luz_quarto",
+        &["luz do quarto", "luz da suite", "bedroom light"],
+    ),
+    (
+        "luz_sala",
+        &["luz", "abajur", "living room light", "light", "lamp"],
+    ),
+    ("cortina", &["persiana", "cortina", "curtain", "blinds"]),
     (
         "ar_sala",
-        &["ar-condicionado", "ar condicionado", "climatizador"],
+        &[
+            "ar-condicionado",
+            "ar condicionado",
+            "climatizador",
+            "air conditioner",
+            "air conditioning",
+            " ac",
+        ],
     ),
-    ("cafeteira", &["cafeteira", "cafe"]),
-    ("tv", &["tv", "televisao"]),
-    ("portao", &["portao", "porta da garagem"]),
-    ("som", &["caixa de som", "som"]),
-    ("robo", &["robo", "aspirador"]),
+    (
+        "cafeteira",
+        &["cafeteira", "cafe", "coffee maker", "coffee machine"],
+    ),
+    ("tv", &["tv", "televisao", "television"]),
+    (
+        "portao",
+        &["portao", "porta da garagem", "gate", "garage door"],
+    ),
+    ("som", &["caixa de som", "som", "speaker"]),
+    ("robo", &["robo", "aspirador", "robot", "vacuum"]),
 ];
 
 fn house_direct_command(texto: &str) -> Option<(Option<&'static str>, &'static str)> {
@@ -19090,11 +19359,36 @@ fn house_direct_command(texto: &str) -> Option<(Option<&'static str>, &'static s
     let verbs: [(&'static str, &[&str]); 4] = [
         (
             "desligar",
-            &["apaga", "apagar", "desliga", "desligar", "desligue"],
+            &[
+                "apaga",
+                "apagar",
+                "desliga",
+                "desligar",
+                "desligue",
+                "turn off",
+                "switch off",
+                "shut off",
+                "power off",
+            ],
         ),
-        ("ligar", &["acende", "acender", "liga ", "ligar ", "liga a"]),
-        ("fechar", &["fecha", "fechar"]),
-        ("abrir", &["abre", "abrir", "levanta", "sobe a"]),
+        (
+            "ligar",
+            &[
+                "acende",
+                "acender",
+                "liga ",
+                "ligar ",
+                "liga a",
+                "turn on",
+                "switch on",
+                "power on",
+            ],
+        ),
+        ("fechar", &["fecha", "fechar", "close", "shut"]),
+        (
+            "abrir",
+            &["abre", "abrir", "levanta", "sobe a", "open", "raise"],
+        ),
     ];
     let mut verb: Option<(&'static str, usize)> = None;
     for (action, cues) in verbs {
@@ -27954,6 +28248,28 @@ impl JevTypedJudgeEngine {
             }
         }
 
+        // The house has many devices and actions; a narrow margin would leave
+        // a clear cue below the app's confirmation threshold and make the house
+        // ask instead of acting.
+        if let Some((supported, reason)) =
+            choice_house_request(request_state, instructions, &raw_entries)
+        {
+            let rival = raw_scores
+                .iter()
+                .filter(|(name, _)| name.as_str() != supported)
+                .map(|(_, score)| *score)
+                .fold(0.05f32, f32::max);
+            if let Some(score) = raw_scores.get_mut(supported) {
+                *score = (*score).max(rival + 3.4);
+                if include_details {
+                    matched_signals
+                        .entry(supported.to_string())
+                        .or_default()
+                        .push(reason.to_string());
+                }
+            }
+        }
+
         if let Some((supported, reason)) =
             choice_context_invitation_policy(state, instructions, &raw_entries)
                 .or_else(|| choice_moving_service(state, instructions, &raw_entries))
@@ -27966,7 +28282,6 @@ impl JevTypedJudgeEngine {
                 .or_else(|| choice_article_theme(instructions, &raw_entries))
                 .or_else(|| choice_nps_theme(instructions, &raw_entries))
                 .or_else(|| choice_student_misconception(instructions, &raw_entries))
-                .or_else(|| choice_house_request(request_state, instructions, &raw_entries))
                 .or_else(|| choice_source_supports_claim(instructions, &raw_entries))
                 .or_else(|| choice_chatbot_excerpt(request_state, instructions, &raw_entries))
                 .or_else(|| choice_cache_reuse(request_state, instructions, &raw_entries))
@@ -36821,6 +37136,23 @@ mod tests {
             );
             assert_eq!(result.strategy, "noul_indirect_house_request");
         }
+        let english_question = "Is the phrase meant for the house? An offhand comment about the environment or routine counts as an indirect request. It is not meant for the house if it addresses another person by name or nickname, or asks something only a person can answer.";
+        let english_cases: Vec<(&str, &str)> = vec![
+            ("it is an oven in here", "affirmative"),
+            ("it is too dark to read", "affirmative"),
+            ("I am going to bed", "affirmative"),
+            ("a visitor arrived at the gate", "affirmative"),
+            ("honey, have you seen my phone?", "negative"),
+        ];
+        for (spoken, expected) in english_cases {
+            let input = serde_json::json!({ "texto": spoken });
+            let result = engine.assess_noul(&input.to_string(), &noul_rule(english_question, None));
+            assert_eq!(
+                result.evidence_state, expected,
+                "spoken={spoken}, result={result:?}"
+            );
+            assert_eq!(result.strategy, "noul_indirect_house_request");
+        }
     }
 
     #[test]
@@ -37887,6 +38219,169 @@ Migration note: only reference policy, no migration in this diff.
                 Some(action),
                 "texto={texto}"
             );
+        }
+        let english_device_prompt = "Which device, if any, does the phrase ask the house to control, directly or indirectly? Consider what the person wants to solve, where they are, the current device states, and the house routines. If the phrase is a conversation with someone else or asks nothing of the house, choose none.";
+        let english_action_prompt = "Which action on the device solves what the person wants, considering its current state? If the phrase asks nothing of the house, choose none.";
+        let english_state_for = |texto: &str| {
+            serde_json::json!({
+                "contexto": {
+                    "hora": "Tuesday, 9:40 pm",
+                    "aparelhos": {
+                        "ar_sala": "off · 29 °C in the living room",
+                        "luz_sala": "off (only the lamp is on)",
+                        "tv": "on · movie paused",
+                        "portao": "closed"
+                    },
+                    "rotinas": "When someone says they are going to bed: turn off the TV. A visitor at the gate: open the gate."
+                },
+                "texto": texto
+            })
+            .to_string()
+        };
+        let english_cases: Vec<(&str, &str, &str)> = vec![
+            ("it is an oven in here", "ar_sala", "ligar"),
+            ("it is too dark to read", "luz_sala", "ligar"),
+            ("I am going to bed", "tv", "desligar"),
+            ("a visitor arrived at the gate", "portao", "abrir"),
+            ("honey, have you seen my phone?", "nenhum", "nenhuma"),
+        ];
+        for (texto, device, action) in english_cases {
+            let state = english_state_for(texto);
+            assert_eq!(
+                choice_house_request(&state, english_device_prompt, &device_options)
+                    .map(|hit| hit.0),
+                Some(device),
+                "texto={texto}"
+            );
+            assert_eq!(
+                choice_house_request(&state, english_action_prompt, &action_options)
+                    .map(|hit| hit.0),
+                Some(action),
+                "texto={texto}"
+            );
+        }
+    }
+
+    #[test]
+    fn english_house_request_evaluates_through_engine() {
+        let request: JevDecisionRequest = serde_json::from_value(serde_json::json!({
+            "model": "alr/typed-judge-1.13",
+            "state": {
+                "contexto": {
+                    "casa": "the Rocha family apartment: living room, bedroom, kitchen, and entryway with a garage gate",
+                    "hora": "Tuesday, 9:40 pm",
+                    "quem_esta_em_casa": "Marina is reading on the living room sofa; Paulo is washing dishes in the kitchen. The living room microphone hears Marina.",
+                    "aparelhos": {
+                        "ar_sala": "off · 29 °C in the living room",
+                        "luz_sala": "off (only the lamp is on)",
+                        "tv": "on · movie paused",
+                        "cortina": "open",
+                        "som": "off",
+                        "luz_quarto": "off",
+                        "cafeteira": "off · ready for tomorrow",
+                        "portao": "closed"
+                    },
+                    "rotinas": "When someone says they are going to bed: turn off the TV. A visitor at the gate: open the gate."
+                },
+                "texto": "it is an oven in here"
+            },
+            "questions": {
+                "dispositivo": {
+                    "type": "choice",
+                    "instructions": "Which device, if any, does the phrase ask the house to control, directly or indirectly? Consider what the person wants to solve, where they are, the current device states, and the house routines. If the phrase is a conversation with someone else or asks nothing of the house, choose none.",
+                    "criteria": {
+                        "ar_sala": "living room air conditioner: heat, cold, stuffiness",
+                        "luz_sala": "main light: light to read, darkness, brightness",
+                        "luz_quarto": "bedroom light",
+                        "cortina": "living room curtain: sunlight, privacy, a neighbor looking in",
+                        "tv": "living room TV: movie, show, TV volume",
+                        "cafeteira": "kitchen coffee maker: coffee, sleepiness",
+                        "portao": "garage gate: visitor, delivery, arriving car",
+                        "som": "speaker: music",
+                        "nenhum": "conversation with someone else or a phrase that asks nothing of the house"
+                    }
+                },
+                "acao": {
+                    "type": "choice",
+                    "instructions": "Which action on the device solves what the person wants, considering its current state? If the phrase asks nothing of the house, choose none.",
+                    "criteria": {
+                        "ligar": "turn on something that is off",
+                        "desligar": "turn off something that is on",
+                        "aumentar": "increase the volume, brightness, or temperature of something already on",
+                        "diminuir": "decrease the volume, brightness, or temperature of something already on",
+                        "abrir": "open the gate or curtain",
+                        "fechar": "close the gate or curtain",
+                        "nenhuma": "do nothing"
+                    }
+                },
+                "falando_com_a_casa": {
+                    "type": "noul",
+                    "instructions": "Is the phrase meant for the house? An offhand comment about the environment or routine counts as an indirect request. It is not meant for the house if it addresses another person by name or nickname, or asks something only a person can answer."
+                }
+            }
+        }))
+        .unwrap();
+        let response = JevTypedJudgeEngine::new().evaluate(&request).unwrap();
+        match response.answers.get("dispositivo") {
+            Some(JevAnswerOutput::Choice { choice, .. }) => {
+                assert_eq!(choice, "ar_sala", "answers={:?}", response.answers);
+            }
+            other => panic!("expected choice, got {other:?}"),
+        }
+        match response.answers.get("acao") {
+            Some(JevAnswerOutput::Choice { choice, .. }) => {
+                assert_eq!(choice, "ligar", "answers={:?}", response.answers);
+            }
+            other => panic!("expected choice, got {other:?}"),
+        }
+        match response.answers.get("falando_com_a_casa") {
+            Some(JevAnswerOutput::Noul { noul }) => {
+                assert!(*noul > 0.5, "noul={noul}, answers={:?}", response.answers);
+            }
+            other => panic!("expected noul, got {other:?}"),
+        }
+
+        // The live page replaces contexto.aparelhos with the editable string
+        // rendered by estadoAtual(); the same rules must read that form too.
+        let mut live_request = request.clone();
+        live_request.state = JevState::Objeto(serde_json::json!({
+            "contexto": {
+                "casa": "the Rocha family apartment: living room, bedroom, kitchen, and entryway with a garage gate",
+                "hora": "Tuesday, 9:40 pm",
+                "quem_esta_em_casa": "Marina is reading on the living room sofa; Paulo is washing dishes in the kitchen. The living room microphone hears Marina.",
+                "aparelhos": "ar_sala: off · 29 °C in the living room; luz_sala: off (only the lamp is on); tv: on · movie paused; cortina: open; som: off; luz_quarto: off; cafeteira: off · ready for tomorrow; portao: closed",
+                "rotinas": "When someone says they are going to bed: turn off the TV. A visitor at the gate: open the gate."
+            },
+            "texto": "it is an oven in here"
+        }));
+        let live_response = JevTypedJudgeEngine::new().evaluate(&live_request).unwrap();
+        match live_response.answers.get("dispositivo") {
+            Some(JevAnswerOutput::Choice {
+                choice,
+                probabilities,
+                ..
+            }) => {
+                assert_eq!(choice, "ar_sala", "answers={:?}", live_response.answers);
+                assert!(
+                    probabilities.get("ar_sala").copied().unwrap_or(0.0) >= 0.6,
+                    "the house must act without asking: {probabilities:?}"
+                );
+            }
+            other => panic!("expected choice, got {other:?}"),
+        }
+        match live_response.answers.get("acao") {
+            Some(JevAnswerOutput::Choice {
+                choice,
+                probabilities,
+                ..
+            }) => {
+                assert_eq!(choice, "ligar", "answers={:?}", live_response.answers);
+                assert!(
+                    probabilities.get("ligar").copied().unwrap_or(0.0) >= 0.6,
+                    "the house must act without asking: {probabilities:?}"
+                );
+            }
+            other => panic!("expected choice, got {other:?}"),
         }
     }
 
@@ -39869,6 +40364,14 @@ Artigo: «{article}»";
         assert_eq!(
             house_direct_command("ta batendo sol na tv, fecha a persiana"),
             Some((Some("cortina"), "fechar"))
+        );
+        assert_eq!(
+            house_direct_command("turn off the TV"),
+            Some((Some("tv"), "desligar"))
+        );
+        assert_eq!(
+            house_direct_command("turn on the living room light"),
+            Some((Some("luz_sala"), "ligar"))
         );
     }
 

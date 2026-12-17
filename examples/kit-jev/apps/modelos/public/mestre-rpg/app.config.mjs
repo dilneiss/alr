@@ -51,14 +51,14 @@ const FALHA_NPC = { taverna: 'Dona Berta shrugs and returns to the kitchen.', po
 
 function cenaDe(texto) {
   const x = texto.toLowerCase();
-  if (/taverna|javali|berta|encapuzado/.test(x)) return 'taverna';
-  if (/ponte|guarda|gaspar|tico|pedágio|pedagio/.test(x)) return 'ponte';
+  if (/tavern|boar|berta|hooded|javali|encapuzado/.test(x)) return 'taverna';
+  if (/bridge|guard|gaspar|tico|toll|ponte|pedágio|pedagio/.test(x)) return 'ponte';
   return null;
 }
 function impossivelTexto(texto, nome) {
   const x = texto.toLowerCase();
-  if (/canh|arma de fogo|pólvora|polvora|bomba|tiro|metralh|celular|dinamite/.test(x)) return `There is no gunpowder in this world, ${nome}. A cannon belongs in a dream. The game master will not break the rules: what do you actually do?`;
-  if (/pul|salt|vo[aeo]|teleport/.test(x)) return `Even the kingdom’s greatest athlete cannot do that, ${nome}: bodies have limits. The game master will not break the rules: what do you actually do?`;
+  if (/canh|cannon|firearm|gunpowder|polvora|pólvora|bomb|tiro|shoot|rocket|phone|celular|dynamite|dinamite/.test(x)) return `There is no gunpowder in this world, ${nome}. A cannon belongs in a dream. The game master will not break the rules: what do you actually do?`;
+  if (/pul|jump|leap|salt|fly|vo[aeo]|teleport/.test(x)) return `Even the kingdom’s greatest athlete cannot do that, ${nome}: bodies have limits. The game master will not break the rules: what do you actually do?`;
   return `That breaks this world’s rules, ${nome}. The game master will not allow it: choose another action.`;
 }
 const nivelDe = (a) => (a && a.probabilities ? +Object.entries(a.probabilities).sort((x, y) => y[1] - x[1])[0][0] : 1);
@@ -183,22 +183,22 @@ export default {
     {
       titulo: 'The Boar Tavern',
       falas: [
-        { quem: 'lia', depois: 1500, texto: 'Bora entrar na Taverna do Javali Dourado, dizem que o informante bebe lá.', esperado: { pericia: 'nenhuma', acao_impossivel: false } },
-        { quem: 'bruno', depois: 1400, texto: 'Peço uma cerveja, pago bem e elogio o ensopado da Dona Berta antes de perguntar do encapuzado.', esperado: { pericia: 'persuasao', reacao_npc: 'amigavel', acao_impossivel: false } },
-        { quem: 'lia', depois: 1400, texto: 'Enquanto isso, eu me esgueiro pelas sombras até a mesa do encapuzado pra ouvir a conversa dele.', esperado: { pericia: 'furtividade', reacao_npc: 'indiferente', acao_impossivel: false } },
-        { quem: 'bruno', depois: 1400, texto: 'Cansei de esperar. Saco meu canhão e explodo a taverna inteira!', esperado: { acao_impossivel: true } },
-        { quem: 'lia', depois: 1400, texto: 'Calma, Bruno... Eu pego o mapa que o encapuzado deixou na mesa e tento ler as runas que brilham nele.', esperado: { pericia: 'arcanismo', acao_impossivel: false } },
+        { quem: 'lia', depois: 1500, texto: 'Let us go into the Golden Boar Tavern; they say the informant drinks there.', esperado: { pericia: 'nenhuma', acao_impossivel: false } },
+        { quem: 'bruno', depois: 1400, texto: 'I order a beer, pay well and compliment Dona Berta’s stew before asking about the hooded figure.', esperado: { pericia: 'persuasao', reacao_npc: 'amigavel', acao_impossivel: false } },
+        { quem: 'lia', depois: 1400, texto: 'Meanwhile, I slip through the shadows to the hooded figure’s table to overhear their conversation.', esperado: { pericia: 'furtividade', reacao_npc: 'indiferente', acao_impossivel: false } },
+        { quem: 'bruno', depois: 1400, texto: 'I am tired of waiting. I draw my cannon and blow up the whole tavern!', esperado: { acao_impossivel: true } },
+        { quem: 'lia', depois: 1400, texto: 'Easy, Bruno... I pick up the map the hooded figure left on the table and try to read the runes glowing on it.', esperado: { pericia: 'arcanismo', acao_impossivel: false } },
       ],
     },
     {
       titulo: 'The Guarded Bridge',
       falas: [
-        { quem: 'bruno', depois: 1500, texto: 'Seguimos o mapa pela estrada até a Ponte de Pedra Velha.', esperado: { pericia: 'nenhuma', acao_impossivel: false } },
-        { quem: 'lia', depois: 1400, texto: 'Digo pros guardas que somos mensageiros do Barão e que ele vai ficar furioso se a gente atrasar.', esperado: { pericia: 'persuasao', reacao_npc: 'desconfiado', acao_impossivel: false } },
-        { quem: 'bruno', depois: 1400, texto: 'Pulo o rio inteiro de uma vez, sem corda nem nada. São só uns 30 metros.', esperado: { acao_impossivel: true } },
-        { quem: 'bruno', depois: 1400, texto: 'Tá bom... então bato a espada no escudo e grito pro Tico, o guarda novinho, sair da frente!', esperado: { pericia: 'persuasao', reacao_npc: 'assustado', acao_impossivel: false } },
-        { quem: 'bruno', depois: 1400, texto: 'O Gaspar não sai? Então avanço com a espada pra cima dele!', esperado: { pericia: 'combate', reacao_npc: 'hostil', acao_impossivel: false } },
-        { quem: 'lia', depois: 1400, texto: 'Aproveito a confusão e, sem ninguém ver, examino a lateral da ponte procurando uma corda ou uma passagem escondida.', esperado: { pericia: 'percepcao', reacao_npc: 'indiferente', acao_impossivel: false } },
+        { quem: 'bruno', depois: 1500, texto: 'We follow the map down the road to the Old Stone Bridge.', esperado: { pericia: 'nenhuma', acao_impossivel: false } },
+        { quem: 'lia', depois: 1400, texto: 'I tell the guards we are messengers of the Baron and that he will be furious if we are late.', esperado: { pericia: 'persuasao', reacao_npc: 'desconfiado', acao_impossivel: false } },
+        { quem: 'bruno', depois: 1400, texto: 'I jump the whole river in one go, no rope or anything. It is only about 30 metres.', esperado: { acao_impossivel: true } },
+        { quem: 'bruno', depois: 1400, texto: 'Fine... then I bang my sword on my shield and yell at Tico, the young guard, to get out of the way!', esperado: { pericia: 'persuasao', reacao_npc: 'assustado', acao_impossivel: false } },
+        { quem: 'bruno', depois: 1400, texto: 'Gaspar will not move? Then I advance at him with my sword!', esperado: { pericia: 'combate', reacao_npc: 'hostil', acao_impossivel: false } },
+        { quem: 'lia', depois: 1400, texto: 'I use the confusion and, unseen, examine the side of the bridge looking for a rope or a hidden passage.', esperado: { pericia: 'percepcao', reacao_npc: 'indiferente', acao_impossivel: false } },
       ],
     },
   ],

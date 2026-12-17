@@ -11,10 +11,10 @@ export function mensagemErro(err) {
   return ({
     'not-allowed': 'The browser blocked the microphone. Allow it in the address bar lock — or use the examples, or type.',
     'service-not-allowed': 'Speech recognition is not allowed in this browser. Use Chrome, Edge or Safari — or type.',
-    'audio-capture': 'Nenhum microfone encontrado. Conecte um microfone — ou use os exemplos, ou digite.',
-    network: 'O reconhecimento de voz do navegador precisa de internet e falhou agora. Tente de novo — ou digite.',
+    'audio-capture': 'No microphone found. Connect a microphone — or use the examples, or type.',
+    network: 'Browser speech recognition needs the internet and failed right now. Try again — or type.',
     'language-not-supported': 'Speech recognition for this language is not available in this browser.',
-  })[err] || `O microfone parou (${err}). Tente de novo — ou digite.`;
+  })[err] || `The microphone stopped (${err}). Try again — or type.`;
 }
 
 // Continuous-recognition microphone. onTexto(final, parcial): final = everything closed since start().
@@ -134,20 +134,20 @@ export function simularFala(texto, { onTexto, onNivel, onFim, velocidade = 1 }) 
 //   onExemplo(texto, ex)        → before "falar" a clicked example (e.g. clear() to start a fresh round);
 //                                 return false to keep it quiet
 //   onNivel(v)                  → voice volume, 0 to 1 (microphone or simulated speech), several times per second
-export function barraVoz({ exemplos = [], dica = 'Aperte o microfone e fale — ou digite', placeholder = 'Digite e aperte Enter', pausaMs = 380, onTexto, onPausa, onFrase, onExemplo, onNivel, rotuloExemplos = 'Exemplos' } = {}) {
+export function barraVoz({ exemplos = [], dica = 'Press the microphone and speak — or type', placeholder = 'Type and press Enter', pausaMs = 380, onTexto, onPausa, onFrase, onExemplo, onNivel, rotuloExemplos = 'Examples' } = {}) {
   // final = what closed since the last clear(); prefix = what already existed when the current source (microphone or
   // simulated speech) started; the microphone returns the session's accumulated text, so micBase keeps what came before clear()
   let final = '', parcial = '', ultimaPausa = '', tPausa = null, sim = null, prefixo = '', micBase = '', micTotal = '';
   const junta = (a, b) => (a + ' ' + b).replace(/\s+/g, ' ').trim();
   const nivel = el('span', { class: 'mj-voz-nivel', 'aria-hidden': 'true' });
-  const btMic = el('button', { class: 'mj-voz-mic', type: 'button', 'aria-label': 'Ligar o microfone', 'aria-pressed': 'false', title: 'Falar' }, [nivel, el('span', { class: 'mj-voz-ic', html: MIC })]);
+  const btMic = el('button', { class: 'mj-voz-mic', type: 'button', 'aria-label': 'Turn on the microphone', 'aria-pressed': 'false', title: 'Speak' }, [nivel, el('span', { class: 'mj-voz-ic', html: MIC })]);
   const fin = el('span', { class: 'fin' }), par = el('span', { class: 'par' });
   const linha = el('p', { class: 'mj-voz-linha', 'aria-live': 'polite' }, [fin, par]);
   const estado = el('p', { class: 'mj-voz-estado', text: dica });
   const campo = el('input', { class: 'mj-voz-campo', type: 'text', placeholder, 'aria-label': 'Type what you would say', autocomplete: 'off', enterkeyhint: 'send' });
-  const btTec = el('button', { class: 'mj-voz-tec', type: 'button', title: 'Digitar em vez de falar', 'aria-label': 'Digitar em vez de falar', html: TECLADO });
+  const btTec = el('button', { class: 'mj-voz-tec', type: 'button', title: 'Type instead of speaking', 'aria-label': 'Type instead of speaking', html: TECLADO });
   const botaoEx = (ex) => el('button', {
-    class: 'mj-voz-ex', type: 'button', title: 'Simular esta fala',
+    class: 'mj-voz-ex', type: 'button', title: 'Simulate this speech',
     text: typeof ex === 'string' ? ex : (ex.rotulo || ex.texto),
     onclick: () => { const t = typeof ex === 'string' ? ex : ex.texto; if (onExemplo && onExemplo(t, ex) === false) return; simular(t); },
   });
@@ -196,7 +196,7 @@ export function barraVoz({ exemplos = [], dica = 'Aperte o microfone e fale — 
     no.classList.toggle('ouvindo', tipo === 'ouvindo');
     no.classList.toggle('erro', tipo === 'erro');
     btMic.setAttribute('aria-pressed', String(tipo === 'ouvindo'));
-    btMic.setAttribute('aria-label', tipo === 'ouvindo' ? 'Desligar o microfone' : 'Ligar o microfone');
+    btMic.setAttribute('aria-label', tipo === 'ouvindo' ? 'Turn off the microphone' : 'Turn on the microphone');
     estado.textContent = tipo === 'ouvindo' ? 'Listening… go ahead' : (msg || dica);
   }
 

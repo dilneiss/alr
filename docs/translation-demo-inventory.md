@@ -22,7 +22,7 @@ Reviewed: 83 of 83 demos. In progress: 0. Pending: 0.
 | `cache-semantico` | Reviewed; English UI, Portuguese cache questions retained as functional fixtures |
 | `caixa-ferramenta` | Reviewed; interface translated, Portuguese command examples retained for parser behavior |
 | `caixa-que-escuta` | Reviewed; interface translated, Portuguese dialogue retained for recognition tests |
-| `casa-indiretas` | Reviewed; interface translated, Portuguese voice examples retained for recognition tests |
+| `casa-indiretas` | Reviewed; interface and voice examples translated to English; local compatibility rules recognize English and Portuguese hints |
 | `casamenteiro-networking` | Reviewed; interface translated, Portuguese attendee profiles retained as evaluation data |
 | `cena-nasce` | Reviewed; checked the English display interface and all 1,748 catalog records (779 characters, 969 objects) by category, including ambiguous, literal, and repeated labels. The display resolver returns a nonempty name for every record; 95 use unchanged English/international terms or proper/culture-specific names. A normalized collision check found no repeated English label for distinct Portuguese source names. `nomeExibicao` feeds stage tags and event/status messages. Recognition names, aliases, catalog IDs, and Portuguese speech/story fixtures remain unchanged. |
 | `checagem-fonte` | Reviewed; English instructions, labels, alerts, and displayed source facts; Portuguese fact corpus and spoken evaluation scripts retained |
@@ -52,7 +52,7 @@ Reviewed: 83 of 83 demos. In progress: 0. Pending: 0.
 | `jornal-so-seu` | Reviewed; translated topic guidance and feed labels; Portuguese interest profile and article corpus retained as evaluation fixtures |
 | `memoria-escolhe` | Reviewed; translated memory categories, rules, and conversation labels; Portuguese scripts retained as evaluation fixtures |
 | `mesmo-produto` | Reviewed; translated product-match guidance, difference labels, and pair controls; Portuguese product listings and pair IDs retained as evaluation fixtures |
-| `mestre-rpg` | Reviewed; translated generated scenes, NPC reactions, narration, impossible-action messages, and visible controls; 11 Portuguese player dialogue fixtures and skill/decision IDs unchanged |
+| `mestre-rpg` | Reviewed; translated generated scenes, NPC reactions, narration, impossible-action messages, visible controls, and 11 player dialogue fixtures to English; scene and impossible-action matching supports English and Portuguese; skill/decision IDs unchanged |
 | `moderacao-marketplace` | Reviewed; interface, decision prompts, policy, flow labels, and display summaries translated; Portuguese listings and stable IDs retained |
 | `moderador-grupo` | Reviewed; interface, rules, prompts, FAQ labels, and moderation responses translated; Portuguese FAQ answers, group messages, and scripts retained as demo content |
 | `monitor-chatbot` | Reviewed; policy, decision guidance, workflow labels, and summaries translated; Portuguese customer logs retained as evaluation data |

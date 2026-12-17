@@ -34,19 +34,19 @@
 
   // Lugares. rect = prédio; area = onde os moradores ficam visíveis; ways = portões → rua.
   const PLACES = {
-    escola: { nome: 'Escola', emoji: '🏫', rect: [282, 22, 140, 106], label: [398, 26], hidden: true, ways: [{ gate: [352, 128], via: [], road: 'H1', at: 352 }] },
-    escritorio: { nome: 'Escritório', emoji: '🏢', rect: [548, 8, 92, 130], label: [594, 16], hidden: true, ways: [{ gate: [594, 138], via: [], road: 'H1', at: 594 }] },
-    cafe: { nome: 'Café', emoji: '☕', rect: [652, 52, 84, 60], area: [652, 116, 84, 44], label: [694, 50], ways: [{ gate: [694, 160], via: [], road: 'H1', at: 694 }] },
+    escola: { nome: 'School', emoji: '🏫', rect: [282, 22, 140, 106], label: [398, 26], hidden: true, ways: [{ gate: [352, 128], via: [], road: 'H1', at: 352 }] },
+    escritorio: { nome: 'Office', emoji: '🏢', rect: [548, 8, 92, 130], label: [594, 16], hidden: true, ways: [{ gate: [594, 138], via: [], road: 'H1', at: 594 }] },
+    cafe: { nome: 'Cafe', emoji: '☕', rect: [652, 52, 84, 60], area: [652, 116, 84, 44], label: [694, 50], ways: [{ gate: [694, 160], via: [], road: 'H1', at: 694 }] },
     hospital: { nome: 'Hospital', emoji: '🏥', rect: [790, 14, 156, 118], label: [868, 20], hidden: true, ways: [{ gate: [868, 132], via: [], road: 'H1', at: 868 }] },
-    praca: { nome: 'Praça', emoji: '⛲', area: [270, 200, 230, 190], label: [306, 214], ways: [
+    praca: { nome: 'Square', emoji: '⛲', area: [270, 200, 230, 190], label: [306, 214], ways: [
       { gate: [272, 312], via: [], road: 'V1', at: 312 }, { gate: [498, 312], via: [], road: 'V2', at: 312 }, { gate: [385, 388], via: [], road: 'H2', at: 385 }] },
-    restaurante: { nome: 'Restaurante', emoji: '🍝', rect: [548, 206, 88, 64], area: [548, 276, 88, 70], label: [592, 204], ways: [{ gate: [592, 350], via: [], road: 'H2', at: 592 }] },
+    restaurante: { nome: 'Restaurant', emoji: '🍝', rect: [548, 206, 88, 64], area: [548, 276, 88, 70], label: [592, 204], ways: [{ gate: [592, 350], via: [], road: 'H2', at: 592 }] },
     bar: { nome: 'Bar', emoji: '🍺', rect: [652, 206, 84, 64], area: [652, 276, 84, 70], label: [694, 204], ways: [{ gate: [694, 350], via: [], road: 'H2', at: 694 }] },
-    academia: { nome: 'Academia', emoji: '🏋️', rect: [790, 206, 110, 70], area: [790, 284, 160, 96], label: [845, 204], ways: [{ gate: [870, 382], via: [], road: 'H2', at: 870 }] },
-    parque: { nome: 'Parque', emoji: '🌳', area: [270, 430, 230, 166], label: [306, 444], ways: [
+    academia: { nome: 'Gym', emoji: '🏋️', rect: [790, 206, 110, 70], area: [790, 284, 160, 96], label: [845, 204], ways: [{ gate: [870, 382], via: [], road: 'H2', at: 870 }] },
+    parque: { nome: 'Park', emoji: '🌳', area: [270, 430, 230, 166], label: [306, 444], ways: [
       { gate: [385, 432], via: [], road: 'H2', at: 385 }, { gate: [272, 520], via: [], road: 'V1', at: 520 }, { gate: [498, 520], via: [], road: 'V2', at: 520 }] },
-    mercado: { nome: 'Mercado', emoji: '🛒', rect: [552, 436, 176, 76], area: [556, 516, 168, 38], label: [640, 438], ways: [{ gate: [640, 556], via: [[640, 568]], road: 'V2', at: 568 }] },
-    fabrica: { nome: 'Fábrica', emoji: '🏭', rect: [788, 440, 162, 100], label: [869, 444], hidden: true, ways: [{ gate: [868, 540], via: [[868, 572]], road: 'V3', at: 572 }] },
+    mercado: { nome: 'Market', emoji: '🛒', rect: [552, 436, 176, 76], area: [556, 516, 168, 38], label: [640, 438], ways: [{ gate: [640, 556], via: [[640, 568]], road: 'V2', at: 568 }] },
+    fabrica: { nome: 'Factory', emoji: '🏭', rect: [788, 440, 162, 100], label: [869, 444], hidden: true, ways: [{ gate: [868, 540], via: [[868, 572]], road: 'V3', at: 572 }] },
   };
   const STAGE = [385, 222];
   const FOUNTAIN = [385, 305];
@@ -276,7 +276,7 @@
     g.fillStyle = 'rgba(255,255,255,.2)'; for (let i = 1; i < 5; i++) g.fillRect(x + 4, y + i * 12, w - 8, 1);
     windowsRow(g, x + 2, y + 70, w - 4, 7, 11, 11, '#8fc8ee');
     g.fillStyle = '#6b4226'; g.fillRect(x + w / 2 - 9, y + h - 20, 18, 20);
-    sign(g, x + w / 2, y + 90 - 26, 'ESCOLA', '#1e3a8a', '#fff');
+    sign(g, x + w / 2, y + 90 - 26, 'SCHOOL', '#1e3a8a', '#fff');
     // quadra
     g.fillStyle = 'rgba(15,30,15,.25)'; g.fillRect(436, 20, 62, 104);
     g.fillStyle = '#d9824f'; g.fillRect(432, 16, 62, 104);
@@ -445,7 +445,7 @@
     roof(g, x, y, w, 42, '#e5e7eb', '#cfd4da');
     g.fillStyle = '#b6bcc5'; for (const vx of [x + 20, x + 60, x + 110, x + 150]) g.fillRect(vx, y + 10, 14, 8);
     awning(g, x + 2, y + 42, w - 4, '#16a34a', '#ffffff');
-    sign(g, x + w / 2, y + 24, 'MERCADO', '#15803d', '#fff');
+    sign(g, x + w / 2, y + 24, 'MARKET', '#15803d', '#fff');
     g.fillStyle = '#8fc8ee'; g.fillRect(x + 10, y + 56, 50, 14); g.fillRect(x + w - 60, y + 56, 50, 14);
     g.fillStyle = '#bfdbfe'; g.fillRect(x + w / 2 - 12, y + h - 18, 24, 18);
     g.fillStyle = '#9ca3af'; for (let i = 0; i < 4; i++) g.fillRect(x + w - 26 + i * 4, y + h + 6, 3, 5);
@@ -486,7 +486,7 @@
     g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(40, 452, 128, 26);
     g.fillStyle = '#8b5a3c'; g.fillRect(52, 470, 3, 16); g.fillRect(150, 470, 3, 16);
     g.fillStyle = '#a0693f'; rr(g, 36, 446, 128, 26, 5); g.fill();
-    g.fillStyle = '#fef3c7'; g.font = `800 10px ${UI_FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('Bem-vindo a VILA JEV', 100, 455); g.font = `600 7.5px ${UI_FONT}`; g.fillText('48 moradores · 48 cérebros', 100, 465);
+    g.fillStyle = '#fef3c7'; g.font = `800 10px ${UI_FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('Welcome to JEV VILLAGE', 100, 455); g.font = `600 7.5px ${UI_FONT}`; g.fillText('48 residents · 48 brains', 100, 465);
     for (const [tx, ty, r] of [[20, 446, 10], [200, 446, 9], [30, 580, 12], [110, 584, 11], [190, 580, 12], [226, 548, 8], [124, 548, 7]]) tree(g, tx, ty, r);
     for (let i = 0; i < 50; i++) { g.fillStyle = ['#f472b6', '#facc15', '#fff'][i % 3]; g.fillRect(6 + hash(i + 900) * 220, 432 + hash(i + 1200) * 160, 2, 2); }
   }
@@ -899,9 +899,9 @@
         i++;
       }
       if (e.tipo === 'desconto') { const [x, y] = [PLACES.restaurante.rect[0] + 44, PLACES.restaurante.rect[1] + 14]; if (Math.sin(tt * 5) > -0.3) sign(g, x, y, '50% OFF', '#facc15', '#7c2d12'); }
-      if (e.tipo === 'folga') sign(g, PLACES.fabrica.rect[0] + 81, PLACES.fabrica.rect[1] + 76, 'FOLGA HOJE', '#0f172a', '#fde68a');
+      if (e.tipo === 'folga') sign(g, PLACES.fabrica.rect[0] + 81, PLACES.fabrica.rect[1] + 76, 'DAY OFF TODAY', '#0f172a', '#fde68a');
       if (e.tipo === 'feriado') {
-        for (const l of ['escola', 'escritorio', 'fabrica']) { const P = PLACES[l]; sign(g, P.rect[0] + P.rect[2] / 2, P.rect[1] + P.rect[3] - 30, 'FERIADO', '#1F3F8F', '#fff'); }
+        for (const l of ['escola', 'escritorio', 'fabrica']) { const P = PLACES[l]; sign(g, P.rect[0] + P.rect[2] / 2, P.rect[1] + P.rect[3] - 30, 'HOLIDAY', '#1F3F8F', '#fff'); }
         g.strokeStyle = 'rgba(255,255,255,.7)'; g.lineWidth = 0.8;
         for (let r = 0; r < 2; r++) { const y0 = 246 + r * 110; g.beginPath(); g.moveTo(272, y0); g.quadraticCurveTo(385, y0 + 16, 498, y0); g.stroke(); for (let j = 0; j < 18; j++) { const x = 278 + j * 12.4; const t = (x - 272) / 226; const y = (1 - t) * (1 - t) * y0 + 2 * (1 - t) * t * (y0 + 16) + t * t * y0; g.fillStyle = ['#ef4444', '#facc15', '#22c55e', '#3b82f6', '#f472b6'][j % 5]; g.beginPath(); g.moveTo(x - 3, y); g.lineTo(x + 3, y); g.lineTo(x, y + 6); g.fill(); } }
       }
@@ -1010,7 +1010,7 @@
     init, setSnapshot, onHora, pensando, setWorld,
     select(id) { selected = id; },
     get selected() { return selected; },
-    occupantsOf, screenPos, placeScreenPos, isHouse, placeNome: (l) => (isHouse(l) ? `Casa ${parseInt(l.slice(1), 10)}` : PLACES[l]?.nome || l),
+    occupantsOf, screenPos, placeScreenPos, isHouse, placeNome: (l) => (isHouse(l) ? `House ${parseInt(l.slice(1), 10)}` : PLACES[l]?.nome || l),
     visiveis() { return [...people.values()].filter((p) => p.alpha > 0.9 && !p.path).map((p) => p.id); },
   };
 })();

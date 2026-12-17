@@ -106,3 +106,57 @@ if (failures.length > 0) {
   process.exit(1);
 }
 console.log(`Kit JEV smoke passed for ${apps.length}/${apps.length} apps.`);
+
+// Real API tests: every interactive work must answer through the local ALR
+// engine. This verifies the games actually communicate with ALR on the
+// deployed container, not only that their pages are served.
+const workTestsRes = await fetch(`${base}/api/v1/kit/test-all-works`, {
+  method: "POST",
+  headers: authHeaders,
+  body: "{}",
+});
+if (!workTestsRes.ok) {
+  throw new Error(`kit work tests failed: HTTP ${workTestsRes.status}`);
+}
+const workTests = await workTestsRes.json();
+const workRows = Array.isArray(workTests.apps) ? workTests.apps : [];
+const workFailures = workRows.filter((row) => row.status === "error");
+for (const row of workRows) {
+  if (row.status === "ok") {
+    console.log(
+      `ok work ${row.id}: ${row.steps} step(s), alr=${row.alr_called}, provider=${row.provider}`,
+    );
+    if (!row.alr_called) {
+      workFailures.push({ id: row.id, reason: "answered without calling ALR" });
+    }
+  } else if (row.status === "unavailable") {
+    console.log(`unavailable work ${row.id}: ${row.reason || "unavailable"}`);
+  } else {
+    console.error(`failed work ${row.id}: ${row.reason || JSON.stringify(row)}`);
+  }
+}
+for (const required of ["carro", "cidade", "escape", "tron"]) {
+  const row = workRows.find((item) => item.id === required);
+  if (!row || row.status !== "ok" || !row.alr_called) {
+    workFailures.push({
+      id: required,
+      reason: `required work not confirmed on ALR: ${JSON.stringify(row || null)}`,
+    });
+  }
+}
+const executados = Number(workTests.executados || 0);
+const alrConfirmados = Number(workTests.alr_confirmados || 0);
+if (
+  Number(workTests.falhas || 0) > 0 ||
+  workFailures.length > 0 ||
+  executados < 1 ||
+  alrConfirmados !== executados
+) {
+  console.error(
+    `Kit JEV ALR work tests failed: ${JSON.stringify({ total: workTests.total, executados, falhas: workTests.falhas, indisponiveis: workTests.indisponiveis, alr_confirmados: alrConfirmados, failures: workFailures }, null, 2)}`,
+  );
+  process.exit(1);
+}
+console.log(
+  `Kit JEV ALR work tests passed: ${executados}/${workTests.verificaveis} works OK, ${alrConfirmados} ALR calls confirmed, ${workTests.indisponiveis} unavailable.`,
+);

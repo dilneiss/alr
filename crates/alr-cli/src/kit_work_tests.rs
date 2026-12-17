@@ -461,7 +461,7 @@ async fn test_carro(client: &reqwest::Client, port: u16, ip: &str) -> Vec<Value>
 async fn test_cidade(client: &reqwest::Client, port: u16, ip: &str) -> Vec<Value> {
     let body = json!({
         "tipo": "livre",
-        "texto": "Um mercado abriu na praça central"
+        "texto": "A market opened in the central square"
     });
     let (step, _) = request_step(
         client,

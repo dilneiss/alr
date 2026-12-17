@@ -59,7 +59,7 @@ export async function criar({ spec, area, decidir, contexto }) {
   }
 
   const mod = await import(url(P.modulo));
-  if (typeof mod.montar !== 'function') throw new Error(`${P.modulo} precisa exportar montar(api)`);
+  if (typeof mod.montar !== 'function') throw new Error(`${P.modulo} must export montar(api)`);
   const app = await mod.montar({
     spec, area, contexto, jev, ultima, voz, som, fita, url,
     ui: { el, esc, fmt, toast, modal, sleep, debounce, reduzMovimento, barras, anel, topo, confiancaDe, nivelDe },

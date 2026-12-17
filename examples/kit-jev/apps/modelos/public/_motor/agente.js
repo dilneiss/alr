@@ -17,7 +17,7 @@ export function criar({ spec, area, decidir, contexto }) {
   const lista = el('div', { class: 'mj-sessao-lista', 'aria-live': 'polite' });
   const botoesRot = el('div', { class: 'mj-exemplos' }, roteiros.map((r, i) => el('button', { class: 'mj-btn mj-btn--sm' + (i === 0 ? ' mj-btn--primario' : ''), type: 'button', onclick: () => trocar(i) }, [r.titulo || `Scenario ${i + 1}`])));
   const pagina = skin === 'navegador' ? el('div', { class: 'mj-pagina' }) : null;
-  const campo = el('input', { type: 'text', placeholder: G.placeholder || (modo === 'roteador' ? 'Escreva um pedido e veja para onde o Jev manda…' : 'Escreva um pedido para o agente…'), style: { flex: 1, minWidth: 0, height: '38px', borderRadius: '10px', border: '1px solid var(--mj-borda2)', background: 'var(--mj-bg)', color: 'var(--mj-texto)', padding: '0 12px', font: '14px var(--mj-f)' } });
+  const campo = el('input', { type: 'text', placeholder: G.placeholder || (modo === 'roteador' ? 'Type a request and see where Jev routes it…' : 'Type a request for the agent…'), style: { flex: 1, minWidth: 0, height: '38px', borderRadius: '10px', border: '1px solid var(--mj-borda2)', background: 'var(--mj-bg)', color: 'var(--mj-texto)', padding: '0 12px', font: '14px var(--mj-f)' } });
   const meu = el('form', { class: 'mj-compor', onsubmit: (e) => { e.preventDefault(); pedidoMeu(); } }, [campo, el('button', { class: 'mj-btn mj-btn--primario', type: 'submit' }, [modo === 'roteador' ? 'Rotear' : 'Avaliar'])]);
   const sessao = el('section', { class: 'mj-sessao mj-painel-box skin-' + skin }, [
     el('div', { class: 'mj-palco-cab' }, [el('span', { class: 'av', text: G.avatar || spec.emoji }), el('div', {}, [el('b', { text: G.titulo || spec.titulo }), el('span', { text: G.subtitulo || '' })]), el('div', { style: { marginLeft: 'auto' } }, [botoesRot])]),
@@ -36,7 +36,7 @@ export function criar({ spec, area, decidir, contexto }) {
   const nCont = {};
   const porOpcao = modo === 'passos' && opsVer.length <= 5;
   if (porOpcao) for (const o of opsVer) { const b = el('b', { text: '0', style: { color: corTom(o.tom) } }); nCont[o.id] = b; contadores.append(el('div', { class: 'mj-contador' }, [b, el('span', { text: (o.icone ? o.icone + ' ' : '') + o.rotulo })])); }
-  else if (modo === 'passos') for (const [k, rot, cor] of [['__total', 'passos decididos', 'var(--mj-texto)'], ['__conf', 'o Jev decidiu', 'var(--mj-bom)'], ['__inc', G.rotuloIncerto || 'incertos', 'var(--mj-medio)']]) { const b = el('b', { text: '0', style: { color: cor } }); nCont[k] = b; contadores.append(el('div', { class: 'mj-contador' }, [b, el('span', { text: rot })])); }
+  else if (modo === 'passos') for (const [k, rot, cor] of [['__total', 'decided steps', 'var(--mj-texto)'], ['__conf', 'Jev decided', 'var(--mj-bom)'], ['__inc', G.rotuloIncerto || 'uncertain', 'var(--mj-medio)']]) { const b = el('b', { text: '0', style: { color: cor } }); nCont[k] = b; contadores.append(el('div', { class: 'mj-contador' }, [b, el('span', { text: rot })])); }
   const grade = el('div', { class: 'mj-opcoes-grade' });
   const tiles = {};
   if (modo === 'roteador') {
@@ -84,7 +84,7 @@ export function criar({ spec, area, decidir, contexto }) {
       const conf = a.probabilities?.[a.choice] ?? 0;
       let tom = o.tom || 'info';
       let rot = o.carimbo || o.rotulo;
-      if (G.limiarHumano && conf < G.limiarHumano) { tom = 'medio'; rot = G.rotuloIncerto || 'LLM assume'; }
+      if (G.limiarHumano && conf < G.limiarHumano) { tom = 'medio'; rot = G.rotuloIncerto || 'LLM takes over'; }
       slot.append(el('span', { class: 'mj-carimbo ' + tom }, [(o.icone ? o.icone + ' ' : '') + rot, el('small', { text: `${fmt.pct(conf)} · ${fmt.ms(r.latencia_ms)}` })]));
       cont[o.id] = (cont[o.id] || 0) + 1; if (nCont[o.id]) nCont[o.id].textContent = cont[o.id];
       const incerto = !!(G.limiarHumano && conf < G.limiarHumano);

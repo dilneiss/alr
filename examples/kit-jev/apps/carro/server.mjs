@@ -1,6 +1,6 @@
-// Carro Autônomo — o Jev é o cérebro de um carro num simulador 2D. O navegador roda a física a 60 fps e, a cada
-// ~0,35 s, manda os sensores (só números) para /api/decidir; aqui montamos o estado e as 3 perguntas tipadas
-// (ação, motivo, perigo), chamamos o Jev UMA vez e devolvemos a decisão com as probabilidades.
+// Autonomous Car — Jev is the brain of a car in a 2D simulator. The browser runs physics at 60 fps and, every
+// ~0.35 s, sends the sensors (numbers only) to /api/decidir; here we build the state and the 3 typed questions
+// (action, reason, danger), call Jev ONCE and return the decision with probabilities.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -16,7 +16,7 @@ try { stats = { ...stats, ...JSON.parse(fs.readFileSync(STATS, 'utf8')) }; } cat
 let dirty = false;
 setInterval(() => { if (dirty) { dirty = false; fs.writeFile(STATS, JSON.stringify(stats), () => {}); } }, 4000).unref();
 
-// Teto por IP (além do limite por minuto da rota): o front pausa sozinho após 3 min, isto protege contra abuso.
+// Per-IP cap (besides the route's per-minute limit): the front end pauses itself after 3 min; this guards against abuse.
 const POR_HORA = +(process.env.CARRO_DECISOES_POR_HORA || 2400);
 const porIp = new Map();
 function permitido(ip) {
@@ -26,7 +26,7 @@ function permitido(ip) {
   b.n++;
   return b.n <= POR_HORA;
 }
-// Odômetro global ("o Jev já dirigiu X km"): cada sessão manda o próprio odômetro; somamos só o avanço plausível.
+// Global odometer ("Jev has driven X km"): each session sends its own odometer; we add only plausible progress.
 const sessoes = new Map();
 setInterval(() => {
   const cut = Date.now() - 3600_000;
@@ -40,13 +40,13 @@ app.get('/api/stats', () => ({ ok: true, decisoes: stats.decisoes, km: +(stats.m
 app.get('/api/politica', () => ({ ok: true, acoes: ACOES, motivos: MOTIVOS }));
 
 app.post('/api/decidir', async ({ body, jev, ip }) => {
-  if (!permitido(ip)) throw new HttpError(429, 'Você já dirigiu bastante nesta hora — o Jev precisa de uma pausa. Volte em alguns minutos!', 'rate_limited');
+  if (!permitido(ip)) throw new HttpError(429, 'You have driven a lot this hour — Jev needs a break. Come back in a few minutes!', 'rate_limited');
   let b;
-  try { b = build(body && body.s); } catch (e) { throw new HttpError(400, e.message || 'Sensores inválidos.'); }
+  try { b = build(body && body.s); } catch (e) { throw new HttpError(400, e.message || 'Invalid sensors.'); }
   const r = await jev({ state: b.state, questions: b.questions });
   const a = r.answers;
   const acao = b.opcoes.includes(a.acao?.choice) ? a.acao.choice : 'frear_suave';
-  // estatística global
+  // global stat
   stats.decisoes++; stats.custo += r.cost || 0; dirty = true;
   const sid = typeof body.sid === 'string' ? body.sid.slice(0, 40) : '';
   const odo = Number(body.odo);

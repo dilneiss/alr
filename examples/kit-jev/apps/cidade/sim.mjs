@@ -1,50 +1,50 @@
-// Cidade Viva — núcleo da simulação (sem rede, sem I/O). Usado pelo server.mjs.
-// O mundo avança de hora em hora. A cada hora, TODOS os moradores decidem numa única chamada ao Jev:
-// o `state` leva a cidade (hora, dia, clima, eventos) + a ficha compacta de cada morador,
-// e há uma pergunta `choice` por morador. As opções de cada morador já vêm filtradas pelas regras do
-// mundo (lugar fechado, sem dinheiro, menor de idade no bar…) — o Jev escolhe entre o que é possível.
+// Living City — simulation core (no network, no I/O). Used by server.mjs.
+// The world advances hour by hour. Every hour, ALL residents decide in a single call to Jev:
+// `state` carries the city (hour, day, weather, events) + each resident's compact card,
+// and there is one `choice` question per resident. Each resident's options are already filtered by the
+// world rules (closed venue, no money, underage at the bar…) — Jev chooses among what is possible.
 
-export const DIAS = ['domingo', 'segunda-feira', 'terça-feira', 'quarta-feira', 'quinta-feira', 'sexta-feira', 'sábado'];
+export const DIAS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 const DIAS_SET = {
   'seg-sex': [1, 2, 3, 4, 5], 'seg-sab': [1, 2, 3, 4, 5, 6], 'ter-dom': [2, 3, 4, 5, 6, 0],
   'qua-dom': [3, 4, 5, 6, 0], todos: [0, 1, 2, 3, 4, 5, 6], dom: [0],
 };
-const DIAS_TXT = { 'seg-sex': 'seg. a sex.', 'seg-sab': 'seg. a sáb.', 'ter-dom': 'ter. a dom.', 'qua-dom': 'qua. a dom.' };
-const START_WEEKDAY = 5; // t = 0 é sexta-feira, 00:00 do dia 1 (um mundo novo nasce numa sexta de manhã)
+const DIAS_TXT = { 'seg-sex': 'Mon to Fri', 'seg-sab': 'Mon to Sat', 'ter-dom': 'Tue to Sun', 'qua-dom': 'Wed to Sun' };
+const START_WEEKDAY = 5; // t = 0 is Friday, 00:00 of day 1 (a new world is born on a Friday morning)
 
-// ---------------------------------------------------------------- lugares
-// `ate` pode passar de 24 (bar fecha às 3h do dia seguinte). `feriado` = fecha em feriado.
+// ---------------------------------------------------------------- venues
+// `ate` may pass 24 (the bar closes at 3am the next day). `feriado` = closed on holidays.
 export const LUGARES = {
-  casa: { nome: 'Casa', emoji: '🏠' },
-  escritorio: { nome: 'Escritório', emoji: '🏢', horario: [{ dias: 'seg-sex', de: 7, ate: 20 }], feriado: true },
-  fabrica: { nome: 'Fábrica', emoji: '🏭', horario: [{ dias: 'seg-sab', de: 5, ate: 23 }], feriado: true },
-  escola: { nome: 'Escola', emoji: '🏫', horario: [{ dias: 'seg-sex', de: 6, ate: 19 }], feriado: true },
+  casa: { nome: 'Home', emoji: '🏠' },
+  escritorio: { nome: 'Office', emoji: '🏢', horario: [{ dias: 'seg-sex', de: 7, ate: 20 }], feriado: true },
+  fabrica: { nome: 'Factory', emoji: '🏭', horario: [{ dias: 'seg-sab', de: 5, ate: 23 }], feriado: true },
+  escola: { nome: 'School', emoji: '🏫', horario: [{ dias: 'seg-sex', de: 6, ate: 19 }], feriado: true },
   hospital: { nome: 'Hospital', emoji: '🏥' },
-  restaurante: { nome: 'Restaurante', emoji: '🍝', horario: [{ dias: 'ter-dom', de: 10, ate: 24 }] },
-  cafe: { nome: 'Café', emoji: '☕', horario: [{ dias: 'todos', de: 6, ate: 19 }] },
-  mercado: { nome: 'Mercado', emoji: '🛒', horario: [{ dias: 'seg-sab', de: 7, ate: 22 }, { dias: 'dom', de: 8, ate: 14 }] },
-  praca: { nome: 'Praça', emoji: '⛲' },
-  academia: { nome: 'Academia', emoji: '🏋️', horario: [{ dias: 'seg-sab', de: 5, ate: 23 }, { dias: 'dom', de: 8, ate: 14 }] },
+  restaurante: { nome: 'Restaurant', emoji: '🍝', horario: [{ dias: 'ter-dom', de: 10, ate: 24 }] },
+  cafe: { nome: 'Cafe', emoji: '☕', horario: [{ dias: 'todos', de: 6, ate: 19 }] },
+  mercado: { nome: 'Market', emoji: '🛒', horario: [{ dias: 'seg-sab', de: 7, ate: 22 }, { dias: 'dom', de: 8, ate: 14 }] },
+  praca: { nome: 'Square', emoji: '⛲' },
+  academia: { nome: 'Gym', emoji: '🏋️', horario: [{ dias: 'seg-sab', de: 5, ate: 23 }, { dias: 'dom', de: 8, ate: 14 }] },
   bar: { nome: 'Bar', emoji: '🍺', horario: [{ dias: 'ter-dom', de: 17, ate: 27 }] },
-  parque: { nome: 'Parque', emoji: '🌳' },
+  parque: { nome: 'Park', emoji: '🌳' },
 };
 export const ORDEM_LUGARES = ['casa', 'escritorio', 'fabrica', 'escola', 'hospital', 'restaurante', 'cafe', 'mercado', 'praca', 'academia', 'bar', 'parque'];
 
-// ---------------------------------------------------------------- atividades
-// d = variação por hora (fome sobe = mais fome; as demais sobem = melhor). `$` = custo em R$.
+// ---------------------------------------------------------------- activities
+// d = change per hour (hunger up = more hungry; the rest up = better). `$` = cost in BRL.
 export const ATIVIDADES = {
-  dormir: { emoji: '😴', label: 'Dormir', lugar: 'casa', agora: 'dormindo', d: { fome: 2, energia: 14, social: 0, diversao: 0, saude: 1 } },
-  trabalhar: { emoji: '💼', label: 'Trabalhar', lugar: 'trabalho', agora: 'trabalhando', d: { fome: 6, energia: -7, social: 2, diversao: -4, saude: 0 } },
-  comer_no_restaurante: { emoji: '🍝', label: 'Comer no restaurante', lugar: 'restaurante', agora: 'comendo no restaurante', d: { fome: -55, energia: -1, social: 10, diversao: 8, saude: 0 } },
-  cozinhar_em_casa: { emoji: '🍳', label: 'Cozinhar em casa', lugar: 'casa', agora: 'cozinhando e comendo em casa', d: { fome: -45, energia: -3, social: -2, diversao: 2, saude: 1 } },
-  fazer_compras: { emoji: '🛒', label: 'Fazer compras', lugar: 'mercado', agora: 'fazendo compras no mercado', d: { fome: 5, energia: -4, social: 3, diversao: 2, saude: 0 } },
-  socializar_na_praca: { emoji: '💬', label: 'Socializar na praça', lugar: 'praca', agora: 'na praça com outras pessoas', d: { fome: 5, energia: -3, social: 22, diversao: 12, saude: 0 } },
-  tomar_cafe: { emoji: '☕', label: 'Tomar café', lugar: 'cafe', agora: 'tomando café na cafeteria', d: { fome: -15, energia: 12, social: 8, diversao: 4, saude: 0 } },
-  treinar_na_academia: { emoji: '🏋️', label: 'Treinar na academia', lugar: 'academia', agora: 'treinando na academia', d: { fome: 9, energia: -12, social: 4, diversao: 8, saude: 5 } },
-  ir_ao_bar: { emoji: '🍺', label: 'Ir ao bar', lugar: 'bar', agora: 'no bar', d: { fome: -5, energia: -6, social: 20, diversao: 24, saude: -3 } },
-  ir_ao_medico: { emoji: '🩺', label: 'Ir ao médico', lugar: 'hospital', agora: 'no médico', d: { fome: 5, energia: -3, social: 1, diversao: -4, saude: 35 } },
-  descansar_em_casa: { emoji: '🛋️', label: 'Descansar em casa', lugar: 'casa', agora: 'descansando em casa', d: { fome: 5, energia: 7, social: -3, diversao: 6, saude: 1 } },
-  passear_no_parque: { emoji: '🌳', label: 'Passear no parque', lugar: 'parque', agora: 'passeando no parque', d: { fome: 5, energia: -3, social: 6, diversao: 10, saude: 3 } },
+  dormir: { emoji: '😴', label: 'Sleep', lugar: 'casa', agora: 'sleeping', d: { fome: 2, energia: 14, social: 0, diversao: 0, saude: 1 } },
+  trabalhar: { emoji: '💼', label: 'Work', lugar: 'trabalho', agora: 'working', d: { fome: 6, energia: -7, social: 2, diversao: -4, saude: 0 } },
+  comer_no_restaurante: { emoji: '🍝', label: 'Eat at the restaurant', lugar: 'restaurante', agora: 'eating at the restaurant', d: { fome: -55, energia: -1, social: 10, diversao: 8, saude: 0 } },
+  cozinhar_em_casa: { emoji: '🍳', label: 'Cook at home', lugar: 'casa', agora: 'cooking and eating at home', d: { fome: -45, energia: -3, social: -2, diversao: 2, saude: 1 } },
+  fazer_compras: { emoji: '🛒', label: 'Go shopping', lugar: 'mercado', agora: 'shopping at the market', d: { fome: 5, energia: -4, social: 3, diversao: 2, saude: 0 } },
+  socializar_na_praca: { emoji: '💬', label: 'Socialize in the square', lugar: 'praca', agora: 'in the square with other people', d: { fome: 5, energia: -3, social: 22, diversao: 12, saude: 0 } },
+  tomar_cafe: { emoji: '☕', label: 'Have coffee', lugar: 'cafe', agora: 'having coffee at the cafe', d: { fome: -15, energia: 12, social: 8, diversao: 4, saude: 0 } },
+  treinar_na_academia: { emoji: '🏋️', label: 'Work out at the gym', lugar: 'academia', agora: 'working out at the gym', d: { fome: 9, energia: -12, social: 4, diversao: 8, saude: 5 } },
+  ir_ao_bar: { emoji: '🍺', label: 'Go to the bar', lugar: 'bar', agora: 'at the bar', d: { fome: -5, energia: -6, social: 20, diversao: 24, saude: -3 } },
+  ir_ao_medico: { emoji: '🩺', label: 'See a doctor', lugar: 'hospital', agora: 'at the doctor', d: { fome: 5, energia: -3, social: 1, diversao: -4, saude: 35 } },
+  descansar_em_casa: { emoji: '🛋️', label: 'Rest at home', lugar: 'casa', agora: 'resting at home', d: { fome: 5, energia: 7, social: -3, diversao: 6, saude: 1 } },
+  passear_no_parque: { emoji: '🌳', label: 'Walk in the park', lugar: 'parque', agora: 'walking in the park', d: { fome: 5, energia: -3, social: 6, diversao: 10, saude: 3 } },
 };
 export const ORDEM_ATIVIDADES = Object.keys(ATIVIDADES);
 const AO_AR_LIVRE = new Set(['praca', 'parque']);
@@ -52,15 +52,15 @@ const COMER = new Set(['comer_no_restaurante', 'cozinhar_em_casa']); // refeiç�
 const DESPENSA_MAX = 12;
 const PRECO = { restaurante: 45, restaurante_desconto: 22, cafe: 12, mercado: 60, academia: 10, bar: 50 };
 
-// ---------------------------------------------------------------- eventos (modo Deus)
+// ---------------------------------------------------------------- events (God Mode)
 export const EVENTOS = {
-  show: { emoji: '🎸', titulo: 'Show grátis na praça', dur: 4, lugar: 'praca', estado: (ate) => `🎸 SHOW GRÁTIS de música ao vivo na praça, acontecendo agora (até ${ate}). Todo mundo está convidado.` },
-  tempestade: { emoji: '⛈️', titulo: 'Tempestade', dur: 5, lugar: null, estado: (ate) => `⛈️ TEMPESTADE forte com raios e ventania (até ${ate}). Perigoso ficar na rua ou ao ar livre.` },
-  desconto: { emoji: '🍝', titulo: 'Restaurante com 50% de desconto', dur: 5, lugar: 'restaurante', estado: (ate) => `🍝 PROMOÇÃO: restaurante com 50% de desconto em todo o cardápio (R$ ${PRECO.restaurante_desconto} em vez de R$ ${PRECO.restaurante}, até ${ate}).` },
-  gripe: { emoji: '🤒', titulo: 'Surto de gripe', dur: 12, lugar: 'hospital', estado: (ate) => `🤒 SURTO DE GRIPE na cidade: muitos moradores com febre (alerta da saúde até ${ate}). O hospital atende de graça.` },
-  folga: { emoji: '🏭', titulo: 'Fábrica dá folga', dur: 24, lugar: 'fabrica', estado: (ate) => `🏭 A fábrica deu FOLGA para todos os funcionários e está fechada (até ${ate}).` },
-  feriado: { emoji: '🎉', titulo: 'Feriado', dur: 24, lugar: null, estado: (ate) => `🎉 FERIADO na cidade (até ${ate}): escritório, escola e fábrica fechados.` },
-  livre: { emoji: '📣', titulo: 'Evento livre', dur: 4, lugar: null },
+  show: { emoji: '🎸', titulo: 'Free concert in the square', dur: 4, lugar: 'praca', estado: (ate) => `🎸 FREE LIVE MUSIC CONCERT in the square, happening now (until ${ate}). Everyone is invited.` },
+  tempestade: { emoji: '⛈️', titulo: 'Storm', dur: 5, lugar: null, estado: (ate) => `⛈️ STRONG STORM with lightning and wind (until ${ate}). Dangerous to stay outside or in the open.` },
+  desconto: { emoji: '🍝', titulo: 'Restaurant 50% off', dur: 5, lugar: 'restaurante', estado: (ate) => `🍝 PROMO: restaurant 50% off the whole menu (R$ ${PRECO.restaurante_desconto} instead of R$ ${PRECO.restaurante}, until ${ate}).` },
+  gripe: { emoji: '🤒', titulo: 'Flu outbreak', dur: 12, lugar: 'hospital', estado: (ate) => `🤒 FLU OUTBREAK in the city: many residents with fever (health alert until ${ate}). The hospital treats for free.` },
+  folga: { emoji: '🏭', titulo: 'Factory gives a day off', dur: 24, lugar: 'fabrica', estado: (ate) => `🏭 The factory gave all workers a DAY OFF and is closed (until ${ate}).` },
+  feriado: { emoji: '🎉', titulo: 'Public holiday', dur: 24, lugar: null, estado: (ate) => `🎉 PUBLIC HOLIDAY in the city (until ${ate}): office, school and factory closed.` },
+  livre: { emoji: '📣', titulo: 'Custom event', dur: 4, lugar: null },
 };
 
 // ---------------------------------------------------------------- utilidades
@@ -74,13 +74,13 @@ export function relogio(t) {
   const dia = Math.floor(t / 24) + 1;
   const hora = ((t % 24) + 24) % 24;
   const dow = (START_WEEKDAY + Math.floor(t / 24)) % 7;
-  const periodo = hora < 5 ? 'madrugada' : hora < 12 ? 'manhã' : hora < 18 ? 'tarde' : 'noite';
+  const periodo = hora < 5 ? 'dawn' : hora < 12 ? 'morning' : hora < 18 ? 'afternoon' : 'night';
   return { t, dia, hora, dow, diaSemana: DIAS[dow], periodo, label: pad(hora) };
 }
 export function rotuloHoraAbs(tAbs, tAgora) {
   const a = relogio(tAbs), b = relogio(tAgora);
   if (a.dia === b.dia) return pad(a.hora);
-  if (a.dia === b.dia + 1) return (a.hora === 0 ? 'meia-noite' : 'amanhã ' + pad(a.hora));
+  if (a.dia === b.dia + 1) return (a.hora === 0 ? 'midnight' : 'tomorrow ' + pad(a.hora));
   return `${a.diaSemana} ${pad(a.hora)}`;
 }
 
@@ -112,7 +112,7 @@ export function turno(p, w, t = w.t) {
   const [a, b] = p.turno;
   const dias = DIAS_SET[p.dias];
   const estudante = p.trabalho === 'escola' && p.salario === 0;
-  const nomeT = estudante ? 'aula' : 'turno';
+  const nomeT = estudante ? 'class' : 'shift';
   const faixa = `${a}h–${b}h`;
   const fechado = !aberto(p.trabalho, w, t) && (
     (LUGARES[p.trabalho].feriado && eventoAtivo(w, 'feriado')) || (p.trabalho === 'fabrica' && eventoAtivo(w, 'folga')));
@@ -120,11 +120,11 @@ export function turno(p, w, t = w.t) {
   if (a < b) agora = dias.includes(dow) && hora >= a && hora < b;
   else agora = (dias.includes(dow) && hora >= a) || (dias.includes((dow + 6) % 7) && hora < b);
   const diaTxt = DIAS_TXT[p.dias] || '';
-  if (fechado) return { tem: true, agora: false, txt: `hoje está de folga (${eventoAtivo(w, 'feriado') ? 'feriado' : 'a fábrica deu folga'})` };
-  if (agora) return { tem: true, agora: true, txt: `EM HORÁRIO DE ${estudante ? 'AULA' : 'TRABALHO'} (${nomeT} ${faixa})` };
-  if (dias.includes(dow) && hora < a) return { tem: true, agora: false, txt: `${nomeT} hoje começa às ${a}h (${faixa})` };
-  if (dias.includes(dow) && a < b && hora >= b) return { tem: true, agora: false, txt: `${nomeT} de hoje já acabou (${faixa})` };
-  return { tem: true, agora: false, txt: `hoje não tem ${nomeT} (${nomeT} ${faixa}, ${diaTxt})` };
+  if (fechado) return { tem: true, agora: false, txt: `off today (${eventoAtivo(w, 'feriado') ? 'public holiday' : 'the factory gave a day off'})` };
+  if (agora) return { tem: true, agora: true, txt: `DURING ${estudante ? 'CLASS' : 'WORK'} HOURS (${nomeT} ${faixa})` };
+  if (dias.includes(dow) && hora < a) return { tem: true, agora: false, txt: `${nomeT} today starts at ${a}h (${faixa})` };
+  if (dias.includes(dow) && a < b && hora >= b) return { tem: true, agora: false, txt: `today's ${nomeT} is already over (${faixa})` };
+  return { tem: true, agora: false, txt: `no ${nomeT} today (${nomeT} ${faixa}, ${diaTxt})` };
 }
 
 // ---------------------------------------------------------------- clima
@@ -151,9 +151,9 @@ export function climaInfo(w) {
   const noite = hora < 6 || hora >= 19;
   const c = w.clima.cond, temp = w.clima.temp;
   const frio = temp <= 14;
-  const base = { sol: noite ? ['🌙', 'Céu limpo'] : ['☀️', 'Sol'], nublado: ['☁️', 'Nublado'], chuva: ['🌧️', 'Chuva'], tempestade: ['⛈️', 'Tempestade'] }[c] || ['☀️', 'Sol'];
-  const txtJev = { sol: noite ? 'céu limpo' : 'sol', nublado: 'nublado', chuva: 'chovendo', tempestade: 'tempestade com raios' }[c];
-  return { cond: c, temp, frio, noite, emoji: frio && c !== 'tempestade' && c !== 'chuva' ? '🥶' : base[0], label: frio && c !== 'tempestade' ? `${base[1]} e frio` : base[1], jev: `${txtJev}, ${temp}°C${frio ? ' (frio)' : ''}` };
+  const base = { sol: noite ? ['🌙', 'Clear sky'] : ['☀️', 'Sunny'], nublado: ['☁️', 'Cloudy'], chuva: ['🌧️', 'Rain'], tempestade: ['⛈️', 'Storm'] }[c] || ['☀️', 'Sunny'];
+  const txtJev = { sol: noite ? 'clear sky' : 'sunny', nublado: 'cloudy', chuva: 'raining', tempestade: 'storm with lightning' }[c];
+  return { cond: c, temp, frio, noite, emoji: frio && c !== 'tempestade' && c !== 'chuva' ? '🥶' : base[0], label: frio && c !== 'tempestade' ? `${base[1]} and cold` : base[1], jev: `${txtJev}, ${temp}°C${frio ? ' (cold)' : ''}` };
 }
 
 // ---------------------------------------------------------------- mundo
@@ -168,7 +168,7 @@ export function criarMundo(perfis, seed = 20260923) {
   for (const p of perfis) w.casas[p.casa] ||= { despensa: Math.round(r(4, 9)) }; // a despensa é da casa (a família divide)
   for (const p of perfis) {
     const adulto = p.idade >= 18;
-    const dinheiro = p.trabalho ? (adulto ? Math.round(r(160, 620)) : Math.round(r(25, 90))) : p.prof.startsWith('aposentad') ? Math.round(r(180, 480)) : Math.round(r(30, 70));
+    const dinheiro = p.trabalho ? (adulto ? Math.round(r(160, 620)) : Math.round(r(25, 90))) : p.prof.startsWith('retired') ? Math.round(r(180, 480)) : Math.round(r(30, 70));
     w.moradores[p.id] = {
       atv: 'dormir', lugar: p.casa, horas: 7, p: 1,
       fome: Math.round(r(22, 50)), energia: Math.round(r(62, 92)), social: Math.round(r(35, 75)), diversao: Math.round(r(35, 75)),
@@ -212,76 +212,75 @@ export function opcoes(p, m, w) {
   if (aberto('cafe', w) && m.dinheiro >= PRECO.cafe) out.push('tomar_cafe');
   if (aberto('academia', w) && m.dinheiro >= PRECO.academia) out.push('treinar_na_academia');
   if (aberto('bar', w) && p.idade >= 18 && m.dinheiro >= 25) out.push('ir_ao_bar');
-  if (m.gripe || m.saude < 75 || /preocupad/.test(p.tracos.join(' '))) out.push('ir_ao_medico');
+  if (m.gripe || m.saude < 75 || /health-conscious/.test(p.tracos.join(' '))) out.push('ir_ao_medico');
   out.push('socializar_na_praca', 'passear_no_parque');
   const fraco = fracoDeFome(m);
   return ORDEM_ATIVIDADES.filter((a) => out.includes(a) && !(fraco && LAZER.has(a)));
 }
 
-// Critérios = a política. Formato "O quê (preço). Para quem …": o Jev casa a ficha do morador ("com sono",
-// "FAMINTA", "EM HORÁRIO DE TRABALHO", "bem disposta") com o "para quem" de cada opção. Lazer é "para quem está bem
-// disposto": sem isso, quem estava faminto havia 30 h seguia correndo atrás de show e circo (medido: P(comer) 6–17%
-// → 45–84% com este texto + a ficha "precisa comer antes de qualquer outra coisa").
+// Criteria = the policy. Format "What (price). For whom …": Jev matches the resident card ("sleepy",
+// "STARVING", "DURING WORK HOURS", "in a good mood") with each option's "for whom". Leisure is "for whoever is in a
+// good mood": without that, someone starving for 30 h kept chasing concerts and circuses (measured: P(eat) 6–17%
+// → 45–84% with this text + the card "needs to eat before anything else").
 export function criterio(atv, p, w) {
   switch (atv) {
-    case 'dormir': return 'Dormir. Para quem está com sono ou cansado; o normal de madrugada.';
-    case 'descansar_em_casa': return 'Relaxar em casa (TV, leitura). Para quem quer sossego.';
+    case 'dormir': return 'Sleep. For whoever is sleepy or tired; the normal choice at dawn.';
+    case 'descansar_em_casa': return 'Relax at home (TV, reading). For whoever wants quiet.';
     case 'trabalhar':
-      if (p.trabalho === 'escola' && p.salario === 0) return 'Ir à aula. Para quem está em horário de aula.';
-      return `Trabalhar (${LUGARES[p.trabalho].nome.toLowerCase()}, R$ ${p.salario}/h). Para quem está em horário de trabalho.`;
-    case 'cozinhar_em_casa': return 'Cozinhar em casa. Para quem está com fome e quer economizar.';
-    case 'comer_no_restaurante': return `Restaurante (R$ ${precoRestaurante(w)}${eventoAtivo(w, 'desconto') ? ', 50% off' : ''}). Para quem está com fome e quer comer fora.`;
-    case 'fazer_compras': return `Mercado (R$ ${PRECO.mercado}). Para quem está com a despensa de casa vazia.`;
-    case 'tomar_cafe': return `Cafeteria (R$ ${PRECO.cafe}). Para quem quer despertar ou lanchar.`;
-    case 'treinar_na_academia': return `Academia (R$ ${PRECO.academia}). Para quem está bem disposto e gosta de se exercitar.`;
-    case 'ir_ao_bar': return `Bar (R$ ${PRECO.bar}). Para quem está bem disposto e quer festa e conversa à noite.`;
-    case 'ir_ao_medico': return 'Médico no hospital (grátis). Para quem está com gripe, febre ou doente.';
-    case 'socializar_na_praca': return 'Praça (grátis). Para quem está bem disposto e quer ver gente e curtir o que rola lá.';
-    case 'passear_no_parque': return 'Parque (grátis). Para quem está bem disposto e quer ar livre e movimento.';
+      if (p.trabalho === 'escola' && p.salario === 0) return 'Go to class. For whoever is in class hours.';
+      return `Work (${LUGARES[p.trabalho].nome.toLowerCase()}, R$ ${p.salario}/h). For whoever is in work hours.`;
+    case 'cozinhar_em_casa': return 'Cook at home. For whoever is hungry and wants to save money.';
+    case 'comer_no_restaurante': return `Restaurant (R$ ${precoRestaurante(w)}${eventoAtivo(w, 'desconto') ? ', 50% off' : ''}). For whoever is hungry and wants to eat out.`;
+    case 'fazer_compras': return `Market (R$ ${PRECO.mercado}). For whoever has an empty home pantry.`;
+    case 'tomar_cafe': return `Cafe (R$ ${PRECO.cafe}). For whoever wants to wake up or grab a snack.`;
+    case 'treinar_na_academia': return `Gym (R$ ${PRECO.academia}). For whoever is in a good mood and likes to exercise.`;
+    case 'ir_ao_bar': return `Bar (R$ ${PRECO.bar}). For whoever is in a good mood and wants party and conversation at night.`;
+    case 'ir_ao_medico': return 'Doctor at the hospital (free). For whoever has the flu, a fever or is sick.';
+    case 'socializar_na_praca': return 'Square (free). For whoever is in a good mood and wants to see people and enjoy what is going on there.';
+    case 'passear_no_parque': return 'Park (free). For whoever is in a good mood and wants fresh air and movement.';
     default: return atv;
   }
 }
 
 export function estadoEmPalavras(p, m, w) {
-  const o = (masc, fem) => (p.g === 'f' ? fem : masc);
   const h = relogio(w.t).hora;
   const noite = h >= 23 || h < 6;
   const s = [];
-  if (m.gripe) s.push('COM GRIPE E FEBRE');
-  if (m.fome >= 88) s.push(`${o('FAMINTO', 'FAMINTA')}, com muita fome há ${Math.max(1, m.semComer || 0)}h — precisa comer antes de qualquer outra coisa`);
-  else if (m.fome >= 75) s.push(o('FAMINTO', 'FAMINTA'));
-  else if (m.fome >= 55) s.push('com fome');
-  else if (m.fome >= 38) s.push('com um pouco de fome');
-  if (m.energia < 20) s.push('caindo de sono');
-  else if (m.atv !== 'dormir' && (m.acordado >= 16 || (noite && m.energia < 80))) s.push('com sono');
-  else if (m.energia < 40) s.push(o('cansado', 'cansada'));
-  if (m.atv === 'dormir' && m.energia >= 90 && m.horas >= 6) s.push('sono em dia, hora de levantar');
-  if (m.saude < 40 && !m.gripe) s.push('com a saúde fraca');
-  if (m.social < 25) s.push(o('se sentindo sozinho', 'se sentindo sozinha'));
-  if (m.diversao < 25) s.push(o('entediado', 'entediada'));
-  if (m.dinheiro < 30) s.push('quase sem dinheiro');
-  if (!s.length) s.push(o('bem disposto', 'bem disposta') + ', sem nenhuma necessidade urgente');
+  if (m.gripe) s.push('WITH FLU AND FEVER');
+  if (m.fome >= 88) s.push(`STARVING, very hungry for ${Math.max(1, m.semComer || 0)}h — needs to eat before anything else`);
+  else if (m.fome >= 75) s.push('STARVING');
+  else if (m.fome >= 55) s.push('hungry');
+  else if (m.fome >= 38) s.push('a little hungry');
+  if (m.energia < 20) s.push('falling asleep');
+  else if (m.atv !== 'dormir' && (m.acordado >= 16 || (noite && m.energia < 80))) s.push('sleepy');
+  else if (m.energia < 40) s.push('tired');
+  if (m.atv === 'dormir' && m.energia >= 90 && m.horas >= 6) s.push('well rested, time to get up');
+  if (m.saude < 40 && !m.gripe) s.push('in poor health');
+  if (m.social < 25) s.push('feeling lonely');
+  if (m.diversao < 25) s.push('bored');
+  if (m.dinheiro < 30) s.push('almost out of money');
+  if (!s.length) s.push('in a good mood, with no urgent needs');
   return s.join(', ');
 }
 
-// Ficha compacta do morador para o `state`. Necessidades vão em PALAVRAS ("FAMINTA", "com sono"):
-// medimos que o Jev reage muito melhor a palavras salientes do que a números (ver README).
-// A atividade da última hora NÃO entra: ela ancorava o Jev e criava inércia (gente 20h seguidas na praça).
+// Compact resident card for `state`. Needs are expressed in WORDS ("STARVING", "sleepy"):
+// we measured that Jev reacts much better to salient words than to numbers (see README).
+// Last hour's activity is NOT included: it anchored Jev and created inertia (people stayed in the square 20h in a row).
 export function ficha(p, m, w) {
   const tu = turno(p, w);
-  const partes = [`${p.nome}, ${p.idade} anos, ${p.prof} (${p.tracos.join(', ')})`];
+  const partes = [`${p.nome}, ${p.idade} years old, ${p.prof} (${p.tracos.join(', ')})`];
   if (tu.txt) partes.push(tu.txt);
-  partes.push(`agora está: ${estadoEmPalavras(p, m, w)}`);
-  const sono = m.atv === 'dormir' ? `dormindo há ${m.horas}h` : `sem dormir há ${m.acordado}h`;
-  partes.push(`comeu há ${m.semComer}h, ${sono}`);
+  partes.push(`right now: ${estadoEmPalavras(p, m, w)}`);
+  const sono = m.atv === 'dormir' ? `has slept ${m.horas}h` : `awake for ${m.acordado}h`;
+  partes.push(`last meal ${m.semComer}h ago, ${sono}`);
   const desp = despensaDe(p, w);
-  partes.push(`R$ ${m.dinheiro}, despensa de casa com ${desp} refeiç${desp === 1 ? 'ão' : 'ões'}`);
+  partes.push(`R$ ${m.dinheiro}, home pantry with ${desp} meal${desp === 1 ? '' : 's'}`);
   return partes.join(' | ');
 }
 
 function dicaPeriodo(h) {
-  return h >= 23 || h < 5 ? 'madrugada, hora de dormir' : h < 7 ? 'começo da manhã' : h < 11 ? 'manhã' : h < 14 ? 'hora do almoço'
-    : h < 18 ? 'tarde' : h < 21 ? 'noite, hora do jantar e de sair' : 'noite';
+  return h >= 23 || h < 5 ? 'dawn, bedtime' : h < 7 ? 'early morning' : h < 11 ? 'morning' : h < 14 ? 'lunch time'
+    : h < 18 ? 'afternoon' : h < 21 ? 'evening, dinner and going-out time' : 'night';
 }
 
 // Monta a chamada da hora `t` (a hora que está começando). Devolve { state, questions, opcoes }.
@@ -289,19 +288,19 @@ export function montarChamada(w, perfis) {
   const rel = relogio(w.t);
   const clima = climaInfo(w);
   const fechados = ORDEM_LUGARES.filter((l) => LUGARES[l].horario || l === 'fabrica').filter((l) => !aberto(l, w));
-  const diaTipo = eventoAtivo(w, 'feriado') ? 'feriado' : rel.dow === 0 || rel.dow === 6 ? 'fim de semana' : 'dia útil';
+  const diaTipo = eventoAtivo(w, 'feriado') ? 'public holiday' : rel.dow === 0 || rel.dow === 6 ? 'weekend' : 'weekday';
   const eventos = w.eventos.map((e) => e.estado);
   const state = {
-    cidade: 'Vila Jev, uma cidade pequena do interior do Brasil',
+    cidade: 'Jev Village, a small town in rural Brazil',
     agora: `${rel.diaSemana}, ${rel.label} (${dicaPeriodo(rel.hora)}) — ${diaTipo}`,
     clima: clima.jev,
-    eventos_na_cidade: eventos.length ? eventos : 'nenhum evento especial agora',
-    lugares_fechados_agora: fechados.length ? fechados.map((l) => LUGARES[l].nome.toLowerCase()).join(', ') : 'nenhum',
-    precos: `restaurante R$ ${precoRestaurante(w)} · café R$ ${PRECO.cafe} · bar R$ ${PRECO.bar} · compras no mercado R$ ${PRECO.mercado} · academia R$ ${PRECO.academia} · médico grátis`,
+    eventos_na_cidade: eventos.length ? eventos : 'no special event right now',
+    lugares_fechados_agora: fechados.length ? fechados.map((l) => LUGARES[l].nome.toLowerCase()).join(', ') : 'none',
+    precos: `restaurant R$ ${precoRestaurante(w)} · cafe R$ ${PRECO.cafe} · bar R$ ${PRECO.bar} · market groceries R$ ${PRECO.mercado} · gym R$ ${PRECO.academia} · doctor free`,
     moradores: {},
   };
   const questions = {}; const ops = {};
-  const prox = `${rel.label} às ${pad((rel.hora + 1) % 24)}`;
+  const prox = `${rel.label} to ${pad((rel.hora + 1) % 24)}`;
   for (const p of perfis) {
     const m = w.moradores[p.id];
     state.moradores[p.id] = ficha(p, m, w);
@@ -311,7 +310,7 @@ export function montarChamada(w, perfis) {
     for (const a of o) criteria[a] = criterio(a, p, w);
     questions[p.id] = {
       type: 'choice',
-      instructions: `O que ${p.nome} (${p.id}) faz das ${prox}? Veja moradores.${p.id}, a hora, o clima e os eventos.`,
+      instructions: `What does ${p.nome} (${p.id}) do from ${prox}? Check moradores.${p.id}, the hour, the weather and the events.`,
       criteria,
     };
   }
@@ -329,13 +328,13 @@ function aplicarEfeitos(p, m, atv, w) {
   const d = { ...ATIVIDADES[atv].d };
   const tr = p.tracos.join(' ');
   const acordado = atv !== 'dormir';
-  if (/soci[aá]vel/.test(tr)) d.social = d.social <= 0 ? d.social - 2 : Math.round(d.social * 1.3);
-  if (/caseir/.test(tr)) { if (d.social < 0) d.social += 2; if (atv === 'descansar_em_casa' || atv === 'cozinhar_em_casa') d.diversao += 3; }
-  if (/festeir/.test(tr)) { if (d.diversao <= 0 && acordado) d.diversao -= 2; if (atv === 'ir_ao_bar') d.diversao = Math.round(d.diversao * 1.4); }
-  if (/comil/.test(tr) && d.fome >= 0) d.fome += 2;
-  if (/dorminhoc/.test(tr) && acordado && d.energia < 0) d.energia -= 2;
+  if (/sociable/.test(tr)) d.social = d.social <= 0 ? d.social - 2 : Math.round(d.social * 1.3);
+  if (/homebody/.test(tr)) { if (d.social < 0) d.social += 2; if (atv === 'descansar_em_casa' || atv === 'cozinhar_em_casa') d.diversao += 3; }
+  if (/party lover/.test(tr)) { if (d.diversao <= 0 && acordado) d.diversao -= 2; if (atv === 'ir_ao_bar') d.diversao = Math.round(d.diversao * 1.4); }
+  if (/foodie/.test(tr) && d.fome >= 0) d.fome += 2;
+  if (/sleepyhead/.test(tr) && acordado && d.energia < 0) d.energia -= 2;
   if (/fitness/.test(tr) && (atv === 'treinar_na_academia' || atv === 'passear_no_parque')) d.diversao += 8;
-  if (/viciad/.test(tr)) { if (atv === 'tomar_cafe') d.energia += 6; else if (acordado) d.energia -= 1; }
+  if (/coffee lover/.test(tr)) { if (atv === 'tomar_cafe') d.energia += 6; else if (acordado) d.energia -= 1; }
   const lugar = ATIVIDADES[atv].lugar;
   if (AO_AR_LIVRE.has(lugar)) {
     const c = w.clima.cond;
@@ -343,7 +342,7 @@ function aplicarEfeitos(p, m, atv, w) {
     if (c === 'tempestade') { d.diversao -= 18; d.saude -= 5; }
     if (w.clima.temp <= 14) d.diversao -= 4;
   }
-  if (atv === 'socializar_na_praca' && eventoAtivo(w, 'show')) { d.diversao += /festeir/.test(tr) ? 28 : 20; d.social += 8; }
+  if (atv === 'socializar_na_praca' && eventoAtivo(w, 'show')) { d.diversao += /party lover/.test(tr) ? 28 : 20; d.social += 8; }
   // Quem trabalha 4 h+ sem comer faz uma refeição no serviço (marmita/refeitório) — senão ninguém almoça no turno.
   let comeuNoTrabalho = false;
   if (atv === 'trabalhar' && (m.semComer || 0) >= 4 && m.fome >= 40) { d.fome -= 45; comeuNoTrabalho = true; }
@@ -373,9 +372,9 @@ function viradaDoDia(w, perfis) {
   for (const p of perfis) {
     const m = w.moradores[p.id];
     if (p.idade >= 18) m.dinheiro = Math.max(0, m.dinheiro - 30);
-    if (p.prof.startsWith('aposentad')) m.dinheiro += 85;
+    if (p.prof.startsWith('retired')) m.dinheiro += 85;
     if (p.idade < 18) m.dinheiro += 20;
-    if (p.prof === 'desempregado') m.dinheiro += 25;
+    if (p.prof === 'unemployed') m.dinheiro += 25;
     m.hist = [];
   }
 }
@@ -473,8 +472,8 @@ export function criarEvento(w, tipo, extra = {}, perfis = []) {
   const ateTxt = rotuloHoraAbs(ate, w.t + 1);
   let ev;
   if (tipo === 'livre') {
-    const lugarTxt = extra.lugar && extra.lugar !== 'cidade_toda' ? ` (perto de: ${LUGARES[extra.lugar]?.nome.toLowerCase() || extra.lugar})` : '';
-    ev = { id, tipo, emoji: extra.emoji || '📣', titulo: extra.texto, lugar: extra.lugar && LUGARES[extra.lugar] ? extra.lugar : null, ate, criado: w.t, estado: `📣 Acontecendo na cidade agora (até ${ateTxt}): "${extra.texto}"${lugarTxt}` };
+    const lugarTxt = extra.lugar && extra.lugar !== 'cidade_toda' ? ` (near: ${LUGARES[extra.lugar]?.nome.toLowerCase() || extra.lugar})` : '';
+    ev = { id, tipo, emoji: extra.emoji || '📣', titulo: extra.texto, lugar: extra.lugar && LUGARES[extra.lugar] ? extra.lugar : null, ate, criado: w.t, estado: `📣 Happening in the city now (until ${ateTxt}): "${extra.texto}"${lugarTxt}` };
   } else {
     ev = { id, tipo, emoji: def.emoji, titulo: def.titulo, lugar: def.lugar, ate, criado: w.t, estado: def.estado(ateTxt) };
   }
@@ -487,7 +486,7 @@ export function criarEvento(w, tipo, extra = {}, perfis = []) {
   if (tipo === 'gripe') {
     const alvos = perfis.filter(() => Math.random() < 0.38);
     for (const p of alvos) { const m = w.moradores[p.id]; m.gripe = true; m.saude = Math.min(m.saude, irnd(24, 42)); m.energia = Math.max(0, m.energia - 15); }
-    efeitos.push(`${alvos.length} moradores pegaram gripe`);
+    efeitos.push(`${alvos.length} residents caught the flu`);
   }
   return { ev, efeitos };
 }

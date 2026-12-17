@@ -21,9 +21,9 @@ export function criar({ spec, area, decidir }) {
   carregar({ pergunta: B.pergunta || { tipo: 'choice', pergunta: '' }, exemplos: B.exemplos || [] });
   const btRodar = el('button', { class: 'mj-btn mj-btn--primario', type: 'button', onclick: () => rodar().catch(() => {}) }, ['Run the test']);
   const esquerda = el('section', { class: 'bloco mj-painel-box' }, [
-    el('h3', { class: 'mj-sec-t', text: 'A prova (troque pelos seus dados)' }),
-    el('label', { text: 'Tipo de pergunta' }), tipo,
-    el('label', { text: 'Pergunta ao Jev' }), pergunta,
+    el('h3', { class: 'mj-sec-t', text: 'The test (replace with your own data)' }),
+    el('label', { text: 'Question type' }), tipo,
+    el('label', { text: 'Question for Jev' }), pergunta,
     el('label', { text: 'Options (choice only)' }), opcoes,
     el('label', { text: `Labeled examples (up to 120; Jev sees the text, never the label)` }), exemplos,
     el('div', { style: { display: 'flex', gap: '8px', marginTop: '12px' } }, [btRodar]),
@@ -32,9 +32,9 @@ export function criar({ spec, area, decidir }) {
   // ---------- resultados ----------
   const kAc = el('b', { class: 'mj-num', text: '—' }), kAuto = el('b', { class: 'mj-num', text: '—' }), kAcAuto = el('b', { class: 'mj-num', text: '—' });
   const grandes = el('div', { class: 'mj-grandes' }, [
-    el('div', { class: 'mj-contador' }, [kAc, el('span', { text: 'acerto geral' })]),
-    el('div', { class: 'mj-contador' }, [kAuto, el('span', { text: 'automatizado' })]),
-    el('div', { class: 'mj-contador' }, [kAcAuto, el('span', { text: 'acerto do automatizado' })]),
+    el('div', { class: 'mj-contador' }, [kAc, el('span', { text: 'overall accuracy' })]),
+    el('div', { class: 'mj-contador' }, [kAuto, el('span', { text: 'automated' })]),
+    el('div', { class: 'mj-contador' }, [kAcAuto, el('span', { text: 'automated accuracy' })]),
   ]);
   const slider = el('input', { type: 'range', min: '0.3', max: '0.99', step: '0.01', value: '0.8', 'aria-label': 'Confidence threshold' });
   const vSlider = el('b', { class: 'mj-num', text: '80%' });
@@ -43,7 +43,7 @@ export function criar({ spec, area, decidir }) {
   const tabela = el('table', { class: 'mj-tabela' });
   const custoEl = el('p', { class: 'dim', style: { fontSize: '12.5px', margin: '8px 0 0' } });
   const direita = el('section', { class: 'bloco mj-painel-box' }, [
-    el('h3', { class: 'mj-sec-t', text: 'O que a prova mostrou' }), grandes,
+    el('h3', { class: 'mj-sec-t', text: 'What the test showed' }), grandes,
     el('div', { class: 'mj-limiar' }, [el('span', { text: 'Automate when confidence is ≥' }), slider, vSlider]),
     el('p', { class: 'dim', style: { fontSize: '12.5px', margin: '0 0 10px' }, text: 'Above the threshold the system acts on its own; below it, the decision goes to a person. The curve shows whether Jev confidence thatr dizer alguma coisa no SEU caso.' }),
     curva, custoEl,
@@ -93,14 +93,14 @@ export function criar({ spec, area, decidir }) {
 
   async function rodar(sinal) {
     const { pg, ex } = ler();
-    if (!pg.pergunta) { toast('Escreva a pergunta.', 'erro'); return; }
-    if (ex.length < 4) { toast('Coloque pelo menos 4 exemplos rotulados.', 'erro'); return; }
+    if (!pg.pergunta) { toast('Write the question.', 'erro'); return; }
+    if (ex.length < 4) { toast('Add at least 4 labeled examples.', 'erro'); return; }
     res = []; tabela.innerHTML = ''; btRodar.disabled = true;
     let custo = 0;
     try {
       for (let i = 0; i < ex.length; i += lote) {
         const bloco = ex.slice(i, i + lote);
-        const r = await decidir({ pergunta: pg, exemplos: bloco.map((e) => ({ id: e.id, texto: e.texto })) }, `prova ${i + 1}–${i + bloco.length}`);
+        const r = await decidir({ pergunta: pg, exemplos: bloco.map((e) => ({ id: e.id, texto: e.texto })) }, `test ${i + 1}–${i + bloco.length}`);
         custo += r.custo || 0;
         for (const e of bloco) {
           const a = (r.itens || {})[e.id];
