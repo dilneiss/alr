@@ -1,14 +1,15 @@
-// Kit JEV 100 embedded directly in the Playground workspace.
-// Every app opens in a full-viewport modal through the same-origin proxy.
+// Registers the 100 Kit JEV apps as regular Playground items in existing
+// sections. Clicking any item opens the app in a full-viewport modal through
+// the same-origin proxy.
 (() => {
   const state = {
     apps: [],
     loaded: false,
     loading: false,
-    filter: "all",
-    query: "",
     activeId: null,
     listenersBound: false,
+    registered: false,
+    itemsById: new Map(),
   };
 
   const CATEGORY_LABELS = {
@@ -24,46 +25,42 @@
     radares: "Radar",
     juridico: "Legal",
     "casa-jogos": "Home & Games",
-    modelos: "Decision models",
   };
-  const CATEGORY_ORDER = Object.keys(CATEGORY_LABELS);
 
-  function el(tag, className, text) {
-    const node = document.createElement(tag);
-    if (className) node.className = className;
-    if (text != null) node.textContent = text;
-    return node;
-  }
+  // Existing Playground sections that host each Kit JEV category.
+  const SECTION_BY_CATEGORY = {
+    construtores: "decisions",
+    "casa-jogos": "games",
+    dados: "database",
+    voz: "automation",
+    atendimento: "automation",
+    imediata: "automation",
+    juridico: "automation",
+    confianca: "qa",
+    vendas: "agent_ops",
+    radares: "agent_ops",
+    "ao-vivo": "agent_ops",
+    educacao: "tutorials",
+  };
 
   function categoryLabel(slug) {
     if (CATEGORY_LABELS[slug]) return CATEGORY_LABELS[slug];
-    if (!slug) return "Other";
+    if (!slug) return "Kit JEV";
     return String(slug)
       .replace(/[-_]+/g, " ")
       .replace(/\b\w/g, (letter) => letter.toUpperCase());
   }
 
+  function sectionFor(app) {
+    return (
+      SECTION_BY_CATEGORY[app.categoria] ||
+      (app.modelo ? "decisions" : "automation")
+    );
+  }
+
   function bindControls() {
     if (state.listenersBound) return;
     state.listenersBound = true;
-
-    const search = document.getElementById("kjev-search");
-    if (search) {
-      search.addEventListener("input", () => {
-        state.query = search.value.trim().toLowerCase();
-        render();
-      });
-    }
-
-    document.querySelectorAll("#kit_jev_filters .kjev-chip").forEach((button) => {
-      button.addEventListener("click", () => {
-        state.filter = button.dataset.filter || "all";
-        document
-          .querySelectorAll("#kit_jev_filters .kjev-chip")
-          .forEach((chip) => chip.classList.toggle("active", chip === button));
-        render();
-      });
-    });
 
     const modal = document.getElementById("kjev-work-modal");
     const closeBtn = document.getElementById("kjev-work-close");
@@ -75,7 +72,8 @@
         const status = document.getElementById("kjev-work-status");
         if (status) {
           status.className = "kjev-work-status";
-          status.textContent = "Stopped. Close this window or choose another app.";
+          status.textContent =
+            "Stopped. Close this window or choose another Playground item.";
         }
       });
     }
@@ -91,114 +89,31 @@
     });
   }
 
-  function filteredApps() {
-    return state.apps.filter((app) => {
-      if (state.filter === "works" && app.modelo) return false;
-      if (state.filter === "models" && !app.modelo) return false;
-      if (!state.query) return true;
-      const haystack = [
-        app.id,
-        app.titulo,
-        app.resumo,
-        app.categoria,
-        app.tipo,
-        app.motor,
-      ]
-        .filter(Boolean)
-        .join(" ")
-        .toLowerCase();
-      return haystack.includes(state.query);
-    });
-  }
+  function registerCatalog(apps) {
+    const menu = window.ALR_MENU_CATEGORIES;
+    if (!menu || state.registered) return;
+    state.registered = true;
 
-  function renderKpis() {
-    const host = document.getElementById("kjev-kpis");
-    if (!host) return;
-    host.innerHTML = "";
-    const works = state.apps.filter((app) => !app.modelo).length;
-    const models = state.apps.filter((app) => app.modelo).length;
-    const withKey = state.apps.filter((app) => app.com_gabarito).length;
-    const items = [
-      ["Total apps", `${state.apps.length}`, "inside Playground"],
-      ["Interactive works", `${works}`, "Node apps"],
-      ["Decision models", `${models}`, "choice · noul · score"],
-      ["With answer key", `${withKey}`, "local evaluation"],
-    ];
-    for (const [label, value, hint] of items) {
-      const card = el("div", "kjev-kpi");
-      card.appendChild(el("span", "kjev-kpi-label", label));
-      const strong = el("strong", "kjev-kpi-value", value);
-      strong.appendChild(el("small", null, hint));
-      card.appendChild(strong);
-      host.appendChild(card);
-    }
-  }
-
-  function appCard(app) {
-    const card = el("button", "kjev-card");
-    card.type = "button";
-    card.title = `Open ${app.titulo} full screen`;
-    const top = el("div", "kjev-card-top");
-    top.appendChild(el("span", "kjev-card-emoji", app.emoji || "🧩"));
-    const title = el("div", "kjev-card-titles");
-    title.appendChild(el("strong", "kjev-card-title", app.titulo || app.id));
-    const meta = app.modelo
-      ? `Decision model${app.motor ? ` · ${app.motor}` : ""}`
-      : "Interactive work";
-    title.appendChild(el("span", "kjev-card-meta", meta));
-    top.appendChild(title);
-    card.appendChild(top);
-    card.appendChild(el("p", "kjev-card-summary", app.resumo || ""));
-    const tags = el("div", "kjev-card-tags");
-    tags.appendChild(el("span", "kjev-tag", app.modelo ? "model" : "interactive"));
-    if (app.categoria) tags.appendChild(el("span", "kjev-tag", categoryLabel(app.categoria)));
-    if (app.com_gabarito) tags.appendChild(el("span", "kjev-tag key", "answer key"));
-    card.appendChild(tags);
-    card.addEventListener("click", () => openKjevWork(app));
-    return card;
-  }
-
-  function render() {
-    const host = document.getElementById("kjev-sections");
-    const status = document.getElementById("kjev-status");
-    if (!host) return;
-    host.innerHTML = "";
-    const apps = filteredApps();
-    if (status) {
-      status.className = "kjev-status";
-      status.textContent = `${apps.length} of ${state.apps.length} Kit JEV apps shown · click any card to open it full screen`;
-    }
-    if (apps.length === 0) {
-      host.appendChild(el("p", "kjev-empty", "No Kit JEV app matches this search."));
-      return;
-    }
-
-    const groups = new Map();
     for (const app of apps) {
-      const key = app.categoria || "other";
-      if (!groups.has(key)) groups.set(key, []);
-      groups.get(key).push(app);
+      const sectionKey = sectionFor(app);
+      const section = menu[sectionKey];
+      if (!section || !Array.isArray(section.items)) continue;
+      const label = categoryLabel(app.categoria);
+      const sub = app.resumo ? `${label} — ${app.resumo}` : label;
+      const item = {
+        id: `kit_${app.id}`,
+        view: `kit_${app.id}`,
+        title: app.titulo || app.id,
+        sub,
+        icon: app.emoji || "🧩",
+        badge: app.modelo ? "Model" : "App",
+        kitApp: app,
+      };
+      section.items.push(item);
+      state.itemsById.set(app.id, { item, sectionKey });
     }
-    const keys = [...groups.keys()].sort((a, b) => {
-      const ai = CATEGORY_ORDER.indexOf(a);
-      const bi = CATEGORY_ORDER.indexOf(b);
-      if (ai === -1 && bi === -1) return a.localeCompare(b);
-      if (ai === -1) return 1;
-      if (bi === -1) return -1;
-      return ai - bi;
-    });
-
-    for (const key of keys) {
-      const group = groups.get(key);
-      const section = el("section", "kjev-section");
-      const head = el("div", "kjev-section-head");
-      head.appendChild(el("h3", null, categoryLabel(key)));
-      head.appendChild(el("span", null, `${group.length} app${group.length === 1 ? "" : "s"}`));
-      section.appendChild(head);
-      const grid = el("div", "kjev-grid");
-      for (const app of group) grid.appendChild(appCard(app));
-      section.appendChild(grid);
-      host.appendChild(section);
+    if (typeof window.refreshPlaygroundSubmenu === "function") {
+      window.refreshPlaygroundSubmenu();
     }
   }
 
@@ -223,6 +138,7 @@
   }
 
   async function openKjevWork(app) {
+    if (!app) return;
     const modal = document.getElementById("kjev-work-modal");
     const title = document.getElementById("kjev-work-title");
     const meta = document.getElementById("kjev-work-meta");
@@ -279,11 +195,6 @@
     bindControls();
     if (state.loading || state.loaded) return;
     state.loading = true;
-    const status = document.getElementById("kjev-status");
-    if (status) {
-      status.className = "kjev-status";
-      status.textContent = "Loading the Kit JEV catalog…";
-    }
     try {
       const response = await fetch("/api/v1/kit/catalog", {
         cache: "no-store",
@@ -291,28 +202,36 @@
       const catalog = await response.json();
       if (!response.ok) throw new Error(catalog.error || `HTTP ${response.status}`);
       state.apps = Array.isArray(catalog.apps) ? catalog.apps : [];
+      registerCatalog(state.apps);
       state.loaded = true;
-      renderKpis();
-      render();
-    } catch (err) {
-      if (status) {
-        status.className = "kjev-status erro";
-        status.textContent =
-          "Could not load the Kit JEV catalog: " +
-          (err && err.message ? err.message : String(err));
+
+      const params = new URLSearchParams(window.location.search);
+      const requestedApp = params.get("kit") || params.get("app");
+      if (requestedApp) {
+        const entry = state.itemsById.get(requestedApp);
+        if (entry) {
+          if (typeof window.selectCategory === "function") {
+            window.selectCategory(entry.sectionKey, false);
+          }
+          window.__activeKitItemId = entry.item.id;
+          if (typeof window.activateSubmenuItem === "function") {
+            window.activateSubmenuItem(entry.item);
+          }
+        }
       }
+    } catch (err) {
+      console.error("Could not load the Kit JEV catalog:", err);
     } finally {
       state.loading = false;
     }
   }
 
+  window.openKitJevWork = openKjevWork;
   window.initKitEmbedded = initKitEmbedded;
 
-  const params = new URLSearchParams(window.location.search);
-  const requestedView = params.get("view") || params.get("category");
-  if (requestedView === "kit_jev" || requestedView === "kit-jev") {
-    if (typeof window.selectCategory === "function") {
-      window.selectCategory("kit_jev");
-    }
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initKitEmbedded);
+  } else {
+    initKitEmbedded();
   }
 })();
