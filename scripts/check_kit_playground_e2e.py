@@ -199,6 +199,7 @@ def main() -> None:
     parser.add_argument("--full-ui", action="store_true", help="With --browser, open all 100 cards and run all 188 batches in the browser")
     parser.add_argument("--node-works", action="store_true", help="Also start the 17 interactive Node works with ALR as their Jev gateway")
     parser.add_argument("--managed-works", action="store_true", help="Also test the managed Playground runtime that starts and stops all 17 works")
+    parser.add_argument("--work-tests", action="store_true", help="Also run the real app API tests for all 17 works through ALR")
     parser.add_argument("--screenshot", help="Optional path for a browser screenshot")
     args = parser.parse_args()
 
@@ -269,6 +270,10 @@ def main() -> None:
                 expect(status == 401, f"unauthenticated POST kit/run: expected 401, got {status}")
                 status, _ = anon.post("/api/v1/kit/test-all", {}, auth="none")
                 expect(status == 401, f"unauthenticated POST kit/test-all: expected 401, got {status}")
+                status, _ = anon.post("/api/v1/kit/work/carro/test", {}, auth="none")
+                expect(status == 401, f"unauthenticated POST kit/work/carro/test: expected 401, got {status}")
+                status, _ = anon.post("/api/v1/kit/test-all-works", {}, auth="none")
+                expect(status == 401, f"unauthenticated POST kit/test-all-works: expected 401, got {status}")
                 status, _ = anon.get("/api/v1/kit/catalog", auth="bad-token")
                 expect(status == 401, f"bad API token: expected 401, got {status}")
 
@@ -989,6 +994,82 @@ def main() -> None:
                     print(
                         f"Managed work runtime: {managed_started}/17 started, served HTML, ran "
                         f"through ALR and stopped cleanly; {managed_gateway_calls} real work action verified"
+                    )
+
+                if args.work_tests:
+                    interactive = [item for item in summaries if not item.get("modelo")]
+                    expect(len(interactive) == 17, f"expected 17 interactive works, found {len(interactive)}")
+                    status, unknown = client.post("kit/work/not-a-work/test", {})
+                    expect(status == 404 and "unknown" in str(unknown.get("reason", "")),
+                           f"unknown work test: {status} {unknown}")
+                    status, model_test = client.post("kit/work/caixa-ferramenta/test", {})
+                    expect(status == 404 and "unknown" in str(model_test.get("reason", "")),
+                           f"model app work test must be rejected: {status} {model_test}")
+                    status, qa_report = client.post("kit/work/qa/test", {})
+                    expect(status == 200 and qa_report.get("status") == "unavailable"
+                           and qa_report.get("ok") is False and qa_report.get("alr_called") is False
+                           and "Playwright" in str(qa_report.get("reason", "")),
+                           f"qa work test must be unavailable: {status} {qa_report}")
+                    status, qa_state = client.get("kit/work/qa/status")
+                    expect(status == 200 and qa_state.get("running") is False,
+                           f"qa work test must not start an app: {qa_state}")
+
+                    # A work that is already running stays running after its test.
+                    status, started = client.post("kit/work/carro/start", {})
+                    expect(status == 200 and started.get("ok") is True,
+                           f"carro start before work test: {status} {started}")
+                    status, carro_report = client.post("kit/work/carro/test", {})
+                    expect(status == 200 and carro_report.get("ok") is True
+                           and carro_report.get("status") == "ok"
+                           and carro_report.get("alr_called") is True
+                           and carro_report.get("provider") == "ALR local",
+                           f"carro work test failed: {status} {carro_report}")
+                    carro_steps = carro_report.get("steps", [])
+                    expect(len(carro_steps) >= 1 and all(step.get("ok") is True for step in carro_steps),
+                           f"carro work steps: {carro_steps}")
+                    expect(any(item.get("label") == "Action" for item in carro_steps[0].get("highlights", [])),
+                           f"carro work highlights: {carro_steps[0].get('highlights')}")
+                    status, still_running = client.get("kit/work/carro/status")
+                    expect(status == 200 and still_running.get("running") is True,
+                           f"carro must stay running after work test: {still_running}")
+                    status, stopped = client.post("kit/work/carro/stop", {})
+                    expect(status == 200 and stopped.get("ok") is True,
+                           f"carro stop after work test: {status} {stopped}")
+
+                    status, report = client.post("kit/test-all-works", {})
+                    expect(status == 200, f"work tests aggregate failed: {status} {report}")
+                    for key, value in (
+                        ("total", 17),
+                        ("verificaveis", 16),
+                        ("executados", 16),
+                        ("falhas", 0),
+                        ("indisponiveis", 1),
+                        ("alr_confirmados", 16),
+                    ):
+                        expect(report.get(key) == value,
+                               f"test-all-works.{key}: {report.get(key)} != {value}")
+                    rows = report.get("apps", [])
+                    expect(len(rows) == 17, f"test-all-works rows: {len(rows)}")
+                    for row in rows:
+                        for field in ("n", "id", "titulo", "categoria", "status", "latencia_ms",
+                                      "steps", "alr_called", "provider", "reason"):
+                            expect(field in row, f"test-all-works row missing {field}: {row}")
+                        if row["id"] == "qa":
+                            expect(row["status"] == "unavailable" and row["alr_called"] is False
+                                   and "Playwright" in str(row.get("reason", "")),
+                                   f"qa aggregate row: {row}")
+                        else:
+                            expect(row["status"] == "ok" and row["alr_called"] is True
+                                   and row["provider"] == "ALR local" and row["steps"] >= 1,
+                                   f"work aggregate row {row['id']}: {row}")
+                    for app_id in ("carro", "tron", "comentarios", "busca", "escape"):
+                        status, after = client.get(f"kit/work/{app_id}/status")
+                        expect(status == 200 and after.get("running") is False,
+                               f"work {app_id} must stop after the API test: {after}")
+                    print(
+                        f"Work API tests: {report['executados']}/{report['verificaveis']} works OK with ALR, "
+                        f"{report['alr_confirmados']} ALR calls confirmed, {report['indisponiveis']} unavailable, "
+                        f"{report['falhas']} failures in {report['latencia_total_ms']} ms"
                     )
 
                 if args.browser:

@@ -241,6 +241,12 @@ impl KitWorkRuntime {
         Ok((script, app.modelo))
     }
 
+    /// Data directory owned by one managed work. Tests write small local
+    /// fixtures (for example a cached video record) inside this directory.
+    pub fn work_data_dir(&self, id: &str) -> PathBuf {
+        self.base_dir.join(id)
+    }
+
     /// Returns the loopback port of a running work for same-origin proxying.
     pub fn running_port(&self, id: &str) -> Option<u16> {
         if !is_valid_work_id(id) {

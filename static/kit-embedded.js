@@ -20,6 +20,10 @@
     testAll: null,
     testAllStatus: "",
     testAllError: false,
+    workResults: new Map(),
+    testAllWorks: null,
+    testAllWorksStatus: "",
+    testAllWorksError: false,
     session: 0,
     workRunningId: null,
     workStartedFor: null,
@@ -402,15 +406,35 @@
 
     const actions = el("div", "kjev-test-actions-row");
     const modelCount = state.apps.filter((item) => item.modelo).length;
+    const workCount = state.apps.filter((item) => !item.modelo).length;
     const testAllBtn = el("button", "kjev-run-btn", `Test all ${modelCount} models`);
     testAllBtn.type = "button";
     testAllBtn.id = "kjev-test-all-run";
     testAllBtn.addEventListener("click", () => runTestAll(testAllBtn, testAllStatus));
     actions.appendChild(testAllBtn);
+    const testAllWorksBtn = el(
+      "button",
+      "kjev-run-btn secondary",
+      `Test all ${workCount} works`,
+    );
+    testAllWorksBtn.type = "button";
+    testAllWorksBtn.id = "kjev-test-all-works-run";
+    testAllWorksBtn.addEventListener("click", () =>
+      runTestAllWorks(testAllWorksBtn, testAllWorksStatus),
+    );
+    actions.appendChild(testAllWorksBtn);
     const testAllStatus = el("span", "kjev-run-status", state.testAllStatus || "");
     testAllStatus.id = "kjev-test-all-status";
     if (state.testAllError) testAllStatus.classList.add("erro");
     actions.appendChild(testAllStatus);
+    const testAllWorksStatus = el(
+      "span",
+      "kjev-run-status",
+      state.testAllWorksStatus || "",
+    );
+    testAllWorksStatus.id = "kjev-test-all-works-status";
+    if (state.testAllWorksError) testAllWorksStatus.classList.add("erro");
+    actions.appendChild(testAllWorksStatus);
     toolbar.appendChild(actions);
     shell.appendChild(toolbar);
 
@@ -422,12 +446,21 @@
     allResults.id = "kjev-test-all-results";
     allResults.hidden = true;
     shell.appendChild(allResults);
+
+    const allWorksResults = el("div", "kjev-test-all-results");
+    allWorksResults.id = "kjev-test-all-works-results";
+    allWorksResults.hidden = true;
+    shell.appendChild(allWorksResults);
     pane.appendChild(shell);
     pane.scrollTop = 0;
 
     if (state.testAll) {
       allResults.hidden = false;
       renderTestAll(allResults);
+    }
+    if (state.testAllWorks) {
+      allWorksResults.hidden = false;
+      renderTestAllWorks(allWorksResults);
     }
     if (app.modelo) renderModelTest(app, appHost);
     else renderWorkTest(app, appHost);
@@ -960,13 +993,296 @@
     }
   }
 
+  function renderTestAllWorks(host) {
+    if (!host || !state.testAllWorks) return;
+    host.innerHTML = "";
+    const report = state.testAllWorks;
+    const summary = el("div", "kjev-res-summary");
+    summary.appendChild(
+      el(
+        "span",
+        `kjev-res-pill ${report.falhas ? "erro" : "ok"}`,
+        `${report.executados}/${report.verificaveis} works OK with ALR`,
+      ),
+    );
+    if (report.falhas) {
+      summary.appendChild(
+        el("span", "kjev-res-pill erro", `${report.falhas} failed`),
+      );
+    }
+    if (report.indisponiveis) {
+      summary.appendChild(
+        el(
+          "span",
+          "kjev-res-pill absten",
+          `${report.indisponiveis} not testable here`,
+        ),
+      );
+    }
+    summary.appendChild(
+      el(
+        "span",
+        "kjev-res-pill",
+        `${report.alr_confirmados} ALR calls confirmed`,
+      ),
+    );
+    summary.appendChild(
+      el("span", "kjev-res-pill", `${report.latencia_total_ms ?? 0} ms total`),
+    );
+    summary.appendChild(el("span", "kjev-res-pill", "$0.00"));
+    host.appendChild(summary);
+    const panel = el("div", "kjev-test-all-panel");
+    panel.appendChild(
+      el(
+        "div",
+        "kjev-test-all-primitives",
+        "Each work starts only when needed, calls its own HTTP API against the local ALR gateway, stops again, then reports the app response and the ALR evidence. Click a row to open its App tab.",
+      ),
+    );
+    const list = el("div", "kjev-test-all-list");
+    for (const item of report.apps || []) {
+      const row = el(
+        "button",
+        `kjev-test-all-row${item.id === state.activeId ? " active" : ""}`,
+      );
+      row.type = "button";
+      row.dataset.id = item.id;
+      row.title = `Open ${item.titulo} in the App tab`;
+      row.appendChild(
+        el(
+          "span",
+          "kjev-test-all-title",
+          `${item.n ? `#${String(item.n).padStart(2, "0")} ` : ""}${item.titulo}`,
+        ),
+      );
+      const ok = item.status === "ok";
+      const unavailable = item.status === "unavailable";
+      row.appendChild(
+        el(
+          "span",
+          `kjev-test-all-cell ${ok ? "ok" : unavailable ? "warn" : "erro"}`,
+          ok ? "ok" : unavailable ? "n/a" : "error",
+        ),
+      );
+      row.appendChild(
+        el(
+          "span",
+          `kjev-test-all-cell ${item.alr_called ? "ok" : "erro"}`,
+          item.alr_called ? "ALR ✓" : "no ALR",
+        ),
+      );
+      row.appendChild(
+        el(
+          "span",
+          "kjev-test-all-cell opt",
+          unavailable ? "playwright needed" : `${item.steps ?? 0} API steps`,
+        ),
+      );
+      row.appendChild(
+        el("span", "kjev-test-all-cell", `${item.latencia_ms ?? 0} ms`),
+      );
+      row.addEventListener("click", () => openKjevWorkById(item.id, "app"));
+      list.appendChild(row);
+    }
+    panel.appendChild(list);
+    host.appendChild(panel);
+  }
+
+  async function runTestAllWorks(button, status) {
+    if (button) button.disabled = true;
+    state.testAllWorksError = false;
+    state.testAllWorksStatus = "Starting and testing all interactive works through ALR…";
+    if (status) {
+      status.className = "kjev-run-status";
+      status.textContent = state.testAllWorksStatus;
+    }
+    try {
+      const response = await fetch("/api/v1/kit/test-all-works", {
+        method: "POST",
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || `HTTP ${response.status}`);
+      state.testAllWorks = data;
+      state.testAllWorksStatus =
+        `${data.executados}/${data.verificaveis} works OK with ALR · ` +
+        `${data.alr_confirmados} ALR calls confirmed · ${data.latencia_total_ms ?? 0} ms total` +
+        (data.indisponiveis ? ` · ${data.indisponiveis} not testable` : "") +
+        (data.falhas ? ` · ${data.falhas} failed` : "");
+      if (data.falhas) state.testAllWorksError = true;
+      if (status) {
+        status.className = `kjev-run-status${data.falhas ? " erro" : ""}`;
+        status.textContent = state.testAllWorksStatus;
+      }
+      const host = document.getElementById("kjev-test-all-works-results");
+      if (host) {
+        host.hidden = false;
+        renderTestAllWorks(host);
+        if (typeof host.scrollIntoView === "function") {
+          host.scrollIntoView({ block: "start" });
+        }
+      }
+    } catch (err) {
+      state.testAllWorksError = true;
+      state.testAllWorksStatus = `Works test failed: ${
+        err && err.message ? err.message : String(err)
+      }`;
+      if (status) {
+        status.className = "kjev-run-status erro";
+        status.textContent = state.testAllWorksStatus;
+      }
+    } finally {
+      if (button) button.disabled = false;
+    }
+  }
+
+  function renderWorkTestReport(host, data) {
+    if (!host) return;
+    host.innerHTML = "";
+    const summary = el("div", "kjev-res-summary");
+    const ok = data.ok === true;
+    const unavailable = data.status === "unavailable";
+    summary.appendChild(
+      el(
+        "span",
+        `kjev-res-pill ${ok ? "ok" : unavailable ? "absten" : "erro"}`,
+        ok ? "App + ALR OK" : unavailable ? "Not testable here" : "App test failed",
+      ),
+    );
+    if (data.alr_called) {
+      summary.appendChild(el("span", "kjev-res-pill ok", "ALR called"));
+      if (data.provider) {
+        summary.appendChild(el("span", "kjev-res-pill", String(data.provider)));
+      }
+      if (data.alr_latency_ms != null) {
+        summary.appendChild(
+          el(
+            "span",
+            "kjev-res-pill",
+            `ALR ${Math.round(Number(data.alr_latency_ms))} ms`,
+          ),
+        );
+      }
+    } else if (!unavailable) {
+      summary.appendChild(el("span", "kjev-res-pill erro", "ALR not called"));
+    }
+    summary.appendChild(
+      el(
+        "span",
+        "kjev-res-pill",
+        `${(data.steps || []).length} API steps`,
+      ),
+    );
+    summary.appendChild(
+      el("span", "kjev-res-pill", `Total ${data.latencia_ms ?? 0} ms`),
+    );
+    summary.appendChild(el("span", "kjev-res-pill", "$0.00"));
+    host.appendChild(summary);
+    if (data.reason) {
+      host.appendChild(el("div", "kjev-notice", String(data.reason)));
+    }
+    for (const step of data.steps || []) {
+      const card = el("div", `kjev-work-step${step.ok ? "" : " erro"}`);
+      const head = el("div", "kjev-work-step-head");
+      head.appendChild(el("span", "kjev-work-method", String(step.method || "GET")));
+      head.appendChild(el("span", "kjev-work-path", String(step.path || "")));
+      head.appendChild(
+        el("span", "kjev-work-step-label", String(step.label || "")),
+      );
+      const stepStatus = el(
+        "span",
+        "kjev-run-status",
+        step.status != null
+          ? `HTTP ${step.status} · ${step.latency_ms ?? 0} ms`
+          : `${step.latency_ms ?? 0} ms`,
+      );
+      if (!step.ok) stepStatus.classList.add("erro");
+      head.appendChild(stepStatus);
+      card.appendChild(head);
+      const highlights = Array.isArray(step.highlights)
+        ? step.highlights
+        : [];
+      if (highlights.length) {
+        const grid = el("div", "kjev-work-hl-grid");
+        for (const item of highlights) {
+          const cell = el("div", "kjev-work-hl");
+          cell.appendChild(
+            el("div", "kjev-work-hl-label", String(item.label || "")),
+          );
+          cell.appendChild(
+            el("div", "kjev-work-hl-value", String(item.value ?? "—")),
+          );
+          grid.appendChild(cell);
+        }
+        card.appendChild(grid);
+      }
+      if (step.error) {
+        card.appendChild(el("div", "kjev-run-status erro", String(step.error)));
+      }
+      const details = document.createElement("details");
+      details.className = "kjev-raw-response";
+      const summaryEl = document.createElement("summary");
+      summaryEl.textContent = "Raw request and response JSON";
+      details.appendChild(summaryEl);
+      const pre = el("pre", "kjev-q-pre");
+      pre.textContent = JSON.stringify(
+        {
+          request: step.request ?? null,
+          response: step.response ?? null,
+          status: step.status ?? null,
+        },
+        null,
+        2,
+      );
+      details.appendChild(pre);
+      card.appendChild(details);
+      host.appendChild(card);
+    }
+  }
+
+  async function runWorkTest(app, button, status) {
+    button.disabled = true;
+    status.className = "kjev-run-status";
+    status.textContent = "Starting the app and calling its API through ALR…";
+    try {
+      const response = await fetch(
+        `/api/v1/kit/work/${encodeURIComponent(app.id)}/test`,
+        { method: "POST" },
+      );
+      const data = await response.json();
+      if (!response.ok) {
+        throw new Error(data.error || data.reason || `HTTP ${response.status}`);
+      }
+      state.workResults.set(app.id, data);
+      const host = document.getElementById("kjev-test-work-result");
+      if (host) renderWorkTestReport(host, data);
+      if (data.ok) {
+        const alr = data.alr_latency_ms != null
+          ? ` · ALR ${Math.round(Number(data.alr_latency_ms))} ms`
+          : "";
+        status.textContent = `App + ALR OK in ${data.latencia_ms ?? 0} ms · ALR called${alr} · $0.00`;
+      } else if (data.status === "unavailable") {
+        status.textContent = "Not testable in this server image";
+      } else {
+        status.className = "kjev-run-status erro";
+        status.textContent = `App test failed${data.reason ? `: ${data.reason}` : ""}`;
+      }
+    } catch (err) {
+      status.className = "kjev-run-status erro";
+      status.textContent = `App test failed: ${
+        err && err.message ? err.message : String(err)
+      }`;
+    } finally {
+      button.disabled = false;
+    }
+  }
+
   function renderWorkTest(app, host) {
     host.innerHTML = "";
     host.appendChild(
       el(
         "p",
         "kjev-test-hint",
-        "This is an interactive work. Open the App tab to use it live; every decision it makes goes through the same local ALR engine at POST /v1/decide. Use the gateway check below to verify that route.",
+        "This is an interactive work. Run its real API test below to call the app endpoints through the local ALR engine (POST /v1/decide). The work starts only when needed and stops again after the test.",
       ),
     );
     const actions = el("div", "kjev-test-actions-row");
@@ -975,15 +1291,33 @@
     openBtn.id = "kjev-test-open-app";
     openBtn.addEventListener("click", () => setTab("app"));
     actions.appendChild(openBtn);
-    const probeBtn = el("button", "kjev-run-btn", "Run ALR gateway check");
-    probeBtn.type = "button";
-    probeBtn.id = "kjev-test-probe";
+    const runBtn = el("button", "kjev-run-btn", "▶ Run app API test on ALR");
+    runBtn.type = "button";
+    runBtn.id = "kjev-test-work-run";
     const status = el("span", "kjev-run-status", "");
-    status.id = "kjev-test-probe-status";
-    probeBtn.addEventListener("click", () => runGatewayProbe(app, probeBtn, status));
-    actions.appendChild(probeBtn);
+    status.id = "kjev-test-work-status";
+    runBtn.addEventListener("click", () => runWorkTest(app, runBtn, status));
+    actions.appendChild(runBtn);
     actions.appendChild(status);
     host.appendChild(actions);
+    const workResultHost = el("div", "kjev-test-result");
+    workResultHost.id = "kjev-test-work-result";
+    host.appendChild(workResultHost);
+    const cached = state.workResults.get(app.id);
+    if (cached) renderWorkTestReport(workResultHost, cached);
+
+    const probeRow = el("div", "kjev-test-actions-row");
+    const probeBtn = el("button", "kjev-run-btn secondary", "Run ALR gateway check");
+    probeBtn.type = "button";
+    probeBtn.id = "kjev-test-probe";
+    const probeStatus = el("span", "kjev-run-status", "");
+    probeStatus.id = "kjev-test-probe-status";
+    probeBtn.addEventListener("click", () =>
+      runGatewayProbe(app, probeBtn, probeStatus),
+    );
+    probeRow.appendChild(probeBtn);
+    probeRow.appendChild(probeStatus);
+    host.appendChild(probeRow);
     const resultHost = el("div", "kjev-test-result");
     resultHost.id = "kjev-test-result";
     host.appendChild(resultHost);

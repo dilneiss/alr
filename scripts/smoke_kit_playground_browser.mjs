@@ -166,6 +166,16 @@ try {
         assert.ok(status.startsWith('Gateway ok'), `gateway probe: ${status}`);
         return status;
     };
+    const runWorkApiTest = async (timeoutMs = 90000) => {
+        await waitFor(`Boolean(document.getElementById('kjev-test-work-run'))`, 'work API test button');
+        await evaluate(`document.getElementById('kjev-test-work-run').click(); true`);
+        await waitFor(
+            `(() => { const s = document.getElementById('kjev-test-work-status'); return Boolean(s) && (s.textContent.startsWith('App + ALR OK') || s.textContent.startsWith('App test failed') || s.textContent.startsWith('Not testable')); })()`,
+            'work API test result',
+            timeoutMs,
+        );
+        return evaluate(`document.getElementById('kjev-test-work-status').textContent`);
+    };
     const capture = async () => {
         if (!screenshotPath) return;
         const shot = await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true });
@@ -313,6 +323,28 @@ try {
     assert.equal(carroTest.stopHidden, true);
     assert.equal(carroTest.reloadHidden, true);
     assert.ok(carroTest.bodyText.includes('POST /v1/decide'), 'interactive test tab must explain the gateway');
+    const carroWorkStatus = await runWorkApiTest();
+    assert.ok(carroWorkStatus.startsWith('App + ALR OK'), `carro work API test: ${carroWorkStatus}`);
+    assert.ok(carroWorkStatus.includes('ALR called') && carroWorkStatus.includes('$0.00'),
+        `carro work API test evidence: ${carroWorkStatus}`);
+    const carroWorkResult = await evaluate(`({
+        pills: Array.from(document.querySelectorAll('#kjev-test-work-result .kjev-res-pill')).map((n) => n.textContent),
+        steps: document.querySelectorAll('#kjev-test-work-result .kjev-work-step').length,
+        okSteps: document.querySelectorAll('#kjev-test-work-result .kjev-work-step:not(.erro)').length,
+        highlights: Array.from(document.querySelectorAll('#kjev-test-work-result .kjev-work-hl-label')).map((n) => n.textContent),
+        values: Array.from(document.querySelectorAll('#kjev-test-work-result .kjev-work-hl-value')).map((n) => n.textContent),
+        raw: document.querySelector('#kjev-test-work-result details.kjev-raw-response pre')?.textContent || '',
+        notice: document.querySelector('#kjev-test-work-result .kjev-notice')?.textContent || '',
+    })`);
+    assert.ok(carroWorkResult.pills.includes('App + ALR OK'), `carro work pills: ${carroWorkResult.pills}`);
+    assert.ok(carroWorkResult.pills.includes('ALR called'), `carro work ALR pill: ${carroWorkResult.pills}`);
+    assert.ok(carroWorkResult.highlights.includes('Action'), `carro work highlights: ${carroWorkResult.highlights}`);
+    assert.ok(carroWorkResult.values.length >= 4, 'carro work highlights missing');
+    assert.ok(carroWorkResult.steps >= 1 && carroWorkResult.okSteps === carroWorkResult.steps,
+        `carro work step cards: ${carroWorkResult.steps}/${carroWorkResult.okSteps}`);
+    assert.ok(carroWorkResult.raw.includes('"request"') && carroWorkResult.raw.includes('"response"')
+        && carroWorkResult.raw.includes('"_jev"'), 'carro work raw JSON missing');
+    assert.equal(carroWorkResult.notice, '');
     const probeStatus = await runProbe();
     assert.ok(probeStatus.includes('ALR local'), `gateway probe provider: ${probeStatus}`);
     const probeResult = await evaluate(`({
@@ -610,6 +642,51 @@ try {
     assert.ok(aggregate.primitives.includes('CHOICE:') && aggregate.primitives.includes('NOUL:')
         && aggregate.primitives.includes('SCORE:'));
 
+    // Aggregate "Test all works" runs the 16 verifiable interactive works through ALR.
+    await waitFor(`Boolean(document.getElementById('kjev-test-all-works-run'))`, 'test all works button');
+    await evaluate(`document.getElementById('kjev-test-all-works-run').click(); true`);
+    await waitFor(
+        `(() => { const b = document.getElementById('kjev-test-all-works-run'); const s = document.getElementById('kjev-test-all-works-status'); return Boolean(b) && !b.disabled && Boolean(s) && (s.textContent.includes('works OK with ALR') || s.textContent.startsWith('Works test failed')); })()`,
+        'test-all-works completion',
+        180000,
+    );
+    await waitFor(
+        `!document.getElementById('kjev-test-all-works-results').hidden
+            && document.querySelectorAll('#kjev-test-all-works-results .kjev-test-all-row').length === 17`,
+        'works result rows',
+        10000,
+    );
+    const worksAggregate = await evaluate(`(() => {
+        const rows = Array.from(document.querySelectorAll('#kjev-test-all-works-results .kjev-test-all-row'));
+        const cells = rows.map((row) => Array.from(row.querySelectorAll('.kjev-test-all-cell')).map((n) => n.textContent));
+        const status = document.getElementById('kjev-test-all-works-status');
+        return {
+            text: status.textContent,
+            errorClass: status.classList.contains('erro'),
+            rows: rows.length,
+            statuses: cells.map((row) => row[0]),
+            alrCells: cells.map((row) => row[1]),
+            stepCells: cells.map((row) => row[2]),
+            pills: Array.from(document.querySelectorAll('#kjev-test-all-works-results .kjev-res-pill')).map((n) => n.textContent),
+        };
+    })()`);
+    assert.equal(worksAggregate.errorClass, false);
+    assert.ok(worksAggregate.text.includes('16/16 works OK with ALR')
+        && worksAggregate.text.includes('16 ALR calls confirmed')
+        && worksAggregate.text.includes('1 not testable')
+        && !worksAggregate.text.includes('failed'), `test-all-works status: ${worksAggregate.text}`);
+    assert.equal(worksAggregate.rows, 17);
+    assert.equal(worksAggregate.statuses.filter((text) => text === 'ok').length, 16);
+    assert.equal(worksAggregate.statuses.filter((text) => text === 'n/a').length, 1);
+    assert.equal(worksAggregate.statuses.filter((text) => text === 'error').length, 0);
+    assert.equal(worksAggregate.alrCells.filter((text) => text === 'ALR ✓').length, 16);
+    assert.equal(worksAggregate.alrCells.filter((text) => text === 'no ALR').length, 1);
+    assert.ok(worksAggregate.stepCells.includes('playwright needed'), 'qa row must explain Playwright');
+    assert.ok(worksAggregate.stepCells.some((text) => /^\d+ API steps$/.test(text)), 'API step count missing');
+    assert.ok(worksAggregate.pills.some((text) => text.includes('works OK with ALR')));
+    assert.ok(worksAggregate.pills.some((text) => text.includes('16 ALR calls confirmed')));
+    assert.ok(worksAggregate.pills.includes('$0.00'));
+
     // Clicking a result row opens that app in the Test on ALR tab.
     await evaluate(`document.querySelector('#kjev-test-all-results .kjev-test-all-row[data-id="alarme-crise-marca"]').click(); true`);
     await waitFor(
@@ -679,7 +756,7 @@ try {
         sections: menuState.sections,
         modal: 'full viewport',
         tabs: ['App', 'Test on ALR'],
-        work: { carro: 'embedded, gateway probe, stop, reload' },
+        work: { carro: 'embedded, app API test, gateway probe, stop, reload' },
         examples: { caixa: 6, alarme: 18, smokeOnly: smokeInfo.questions },
         deepLink: 'ok',
         fullSweep: fullSweep ? sweep : 'skipped (use --full)',
@@ -689,6 +766,12 @@ try {
             decided: '1431/1431',
             rows: aggregate.rows,
             okCells: aggregate.okCells,
+        },
+        worksAggregate: {
+            executed: '16/16',
+            alrConfirmed: 16,
+            unavailable: 1,
+            rows: worksAggregate.rows,
         },
         browserErrors: 0,
     }, null, 2));

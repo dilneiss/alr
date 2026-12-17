@@ -1164,6 +1164,57 @@ impl JevPlaygroundServer {
                     }
                 }),
             )
+            // Real app API tests for the 17 interactive Kit JEV works. Each
+            // test calls the work's own HTTP API, which answers through the
+            // local ALR `/v1/decide` gateway.
+            .route(
+                "/api/v1/kit/work/:id/test",
+                post({
+                    let runtime = self.kit_works.clone();
+                    move |Path(id): Path<String>| {
+                        let runtime = runtime.clone();
+                        async move {
+                            let known = crate::kit_jev::load_catalog()
+                                .map(|catalog| {
+                                    catalog.apps.iter().any(|app| app.id == id && !app.modelo)
+                                })
+                                .unwrap_or(false);
+                            if !known {
+                                return (
+                                    axum::http::StatusCode::NOT_FOUND,
+                                    Json(serde_json::json!({
+                                        "ok": false,
+                                        "status": "error",
+                                        "reason": format!("unknown interactive kit work: {id}")
+                                    })),
+                                )
+                                    .into_response();
+                            }
+                            Json(crate::kit_work_tests::run_work_test(runtime.as_ref(), &id).await)
+                                .into_response()
+                        }
+                    }
+                }),
+            )
+            .route(
+                "/api/v1/kit/test-all-works",
+                post({
+                    let runtime = self.kit_works.clone();
+                    move || {
+                        let runtime = runtime.clone();
+                        async move {
+                            match crate::kit_work_tests::run_all_works(runtime.as_ref()).await {
+                                Ok(report) => Json(report).into_response(),
+                                Err(error) => (
+                                    axum::http::StatusCode::INTERNAL_SERVER_ERROR,
+                                    Json(serde_json::json!({ "error": error })),
+                                )
+                                    .into_response(),
+                            }
+                        }
+                    }
+                }),
+            )
             // Same-origin embedding of every Kit JEV app inside the Playground.
             // Handled in the fallback so `/__kit_work/:id/` (empty suffix) and
             // `/__kit_work/:id/:path` share one code path. Root-relative URLs
@@ -9709,6 +9760,10 @@ pub fn render_playground_html() -> &'static str {
             cursor: pointer; background: var(--accent-cyan); color: #04131c; font-family: inherit;
         }
         .kjev-run-btn:disabled { opacity: .6; cursor: progress; }
+        .kjev-run-btn.secondary {
+            background: transparent; color: var(--accent-cyan); border-color: rgba(56, 189, 248, .4);
+        }
+        .kjev-run-btn.secondary:hover { background: rgba(56, 189, 248, .08); }
         .kjev-run-status { color: var(--text-muted); font-size: 12px; overflow-wrap: anywhere; }
         .kjev-run-status.erro { color: #f87171; }
         .kjev-notice {
@@ -9801,6 +9856,29 @@ pub fn render_playground_html() -> &'static str {
         .kjev-test-all-cell { color: var(--text-muted); font-family: var(--font-mono); font-size: 11px; }
         .kjev-test-all-cell.ok { color: var(--green-text); }
         .kjev-test-all-cell.erro { color: #f87171; }
+        .kjev-test-all-cell.warn { color: var(--amber-text); }
+        .kjev-work-step {
+            background: var(--bg-panel); border: 1px solid var(--border-subtle); border-radius: 11px;
+            padding: 11px 12px; display: flex; flex-direction: column; gap: 9px;
+        }
+        .kjev-work-step.erro { border-color: rgba(248, 113, 113, .4); }
+        .kjev-work-step-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+        .kjev-work-step-label { font-size: 12.5px; font-weight: 700; color: var(--text-main); }
+        .kjev-work-method {
+            font-family: var(--font-mono); font-size: 10.5px; padding: 2px 6px; border-radius: 6px;
+            background: rgba(56, 189, 248, .12); color: var(--accent-cyan);
+        }
+        .kjev-work-path { font-family: var(--font-mono); font-size: 11.5px; color: var(--text-muted); overflow-wrap: anywhere; }
+        .kjev-work-step-head .kjev-run-status { margin-left: auto; }
+        .kjev-work-hl-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 8px; }
+        .kjev-work-hl {
+            background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 9px;
+            padding: 9px 11px; display: flex; flex-direction: column; gap: 3px; min-width: 0;
+        }
+        .kjev-work-hl-label {
+            color: var(--text-muted); font-size: 10.5px; text-transform: uppercase; letter-spacing: .4px;
+        }
+        .kjev-work-hl-value { color: var(--text-main); font-size: 12.5px; font-weight: 700; overflow-wrap: anywhere; }
         @media (max-width: 860px) {
             .kjev-test-grid { grid-template-columns: 1fr; }
         }
